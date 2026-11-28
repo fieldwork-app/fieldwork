@@ -3061,7 +3061,7 @@ function renderPointTable(){
   // THE NOTES BELOW IN THE STANDARD'S ORDER (2026-11-28): column notes by number, the small-cell marks, notes, source.
   const shownColumns=(()=>{const a=activeOutput() as {kind?:string}|undefined;
     if(a?.kind==='data-table')return dataTableColumns(a as unknown as import('./data-table.js').DataTable).map(c=>c.name);
-    return pointTableColumns(a as unknown as TableValue,{attributePage:tableAttributePage}).columns.map(c=>c.label);})();
+    return pointTableColumns(a as unknown as TableValue,{attributePage:tableAttributePage,present}).labels;})();
   notes.innerHTML=tableNotesHtml(present,shownColumns,esc);
   notes.hidden=!notes.innerHTML;
   $('#table-panel').classList.toggle('table-shaded',!!present?.shade);

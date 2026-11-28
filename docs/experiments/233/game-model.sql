@@ -140,6 +140,9 @@ create table game.move (
   reconsider_if   text,
   made_at         timestamptz not null,
   late            boolean not null,   -- made after its turn had ended: kept, never counted
+  -- The mission's turn when the move was made. With the team and role it fixes the move's snapshot: everything released
+  -- to that team and role up to this turn, earlier turns included -- what its maker could see (review of #9).
+  seen_through_turn int not null,
   foreign key (mission_id, turn_number) references game.turn (mission_id, number),
   -- A decision carries its reason, one receipt or artifact with its digest, and what would make the team reconsider.
   check (kind = 'proposal' or (
@@ -316,10 +319,11 @@ begin
     raise exception 'Turn % has not opened', p_turn using errcode = '55000';
   end if;
   insert into game.move (mission_id, team_id, turn_number, membership_id, role_id, user_id, kind, action, reason,
-                         evidence_ref, evidence_sha256, reconsider_if, made_at, late)
+                         evidence_ref, evidence_sha256, reconsider_if, made_at, late, seen_through_turn)
     values (p_mission, s.team_id, p_turn, s.id, s.role_id, s.user_id, p_kind, p_action, p_reason,
             p_evidence_ref, p_evidence_sha256, p_reconsider_if, clock_timestamp(),
-            exists (select 1 from game.turn_end where mission_id = p_mission and turn_number = p_turn))
+            exists (select 1 from game.turn_end where mission_id = p_mission and turn_number = p_turn),
+            m.current_turn)
     returning * into mv;
   return mv;
 end $$;

@@ -157,3 +157,11 @@ test('a searched row withholds the percentage paired with a hidden count',async(
   assert.match(searched,/1\.2/,'the unpaired rate is still shown');
   assert.match(dataTableMarkup(DISTRICTS,esc,{present,query:'South'}),/28\.3/,'a shown count keeps its percentage');
 });
+/** THE NOTE ROUNDS AS THE CELLS DO (review of #9): to one place, 0.05 and 0.15 are written 0.1 and 0.2 and their total
+ *  0.2, which do not add up; the check rounded 0.15 its own way, to 0.1, found 0.1 + 0.1 = 0.2, and said nothing. */
+test('the rounding note rounds a tie the way the cells are written',async()=>{
+  const {roundingShows}=await import('../build/table-presentation.js');
+  const present={decimals:1};
+  assert.equal(presentValue(0.15,'share',present,esc).html,'0.2','the cell is written 0.2');
+  assert.equal(roundingShows([{column:'share',value:0.05},{column:'share',value:0.15}],0.2,present),true,'0.1 + 0.2 is not 0.2');
+});

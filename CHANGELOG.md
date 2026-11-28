@@ -47,6 +47,18 @@ shown in a local build is not a claim that it has been published.
   `tests/ruleset-published-preview.browser.mjs`, `tests/snow-map2-by-hand.browser.mjs` (the not-ready case),
   `tests/table-sort.test.mjs` and `tests/table-presentation.test.mjs` (pairs and rounding) each failed on the code
   before. Not run on WebKit.
+- **From the review of #9, three.** A point table with a count 12th and its percentage 13th showed the pair as [c] on
+  the first page of attributes and the percentage raw on the second; pairs are now folded before the attributes are
+  paged, so partners never split. The rounding note checked 0.15 rounded by `toFixed`, to 0.1, while the cell showed
+  0.2, and stayed silent under "0.1 | 0.2 | Total 0.2"; the cells and the check now round with one function. And in the
+  game's draft, a move's snapshot was the turn's release as the exporter could read it, so a field officer's move was
+  said to have used a laboratory-only release; a move now keeps the turn the mission was at, which with its team and
+  role fixes what its maker could see, earlier turns included, and every export names the same snapshot. Each case
+  failed on the old code: `tests/table-sort.test.mjs`, `tests/table-presentation.test.mjs`, `tests/game-model.test.mjs`.
+- **The training mission, recorded:** the practitioner's notes of 2026-11-28 in experiment 233 (a GIS scenario, what a
+  turn is, players joining by a token, simple and complex moves, a team chat, three levels in an afternoon, hosting by
+  training programs, and the name F.I.S.H. with its logo), and a draft classification of the palette by level and by
+  input, process and output, for the practitioner to judge (`docs/audits/widget-levels.md`).
 
 ## 0.205.0 — In development
 

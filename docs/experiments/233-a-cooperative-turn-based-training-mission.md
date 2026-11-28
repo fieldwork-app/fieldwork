@@ -339,10 +339,11 @@ A mission's record is written in PROV-O with the terms a run's receipts already 
 | --- | --- | --- |
 | The mission | `prov:Activity`, `prov:used` the template (a `prov:Plan` at its commit) and the kernel (with `<urn:fieldwork:sha256>`) | Run plans; digests on study areas |
 | A turn, and its end | `prov:Activity` with `prov:startedAtTime`, `prov:endedAtTime` | Each run step's receipt |
-| A move | `prov:Activity`, `prov:wasAssociatedWith` the person, `prov:qualifiedAssociation` with `prov:hadRole` the role; `prov:used` the turn's snapshot and the evidence cited | — (`prov:Role` is used for reference roles) |
+| A move | `prov:Activity`, `prov:wasAssociatedWith` the person, `prov:qualifiedAssociation` with `prov:hadRole` the role; `prov:used` its snapshot and the evidence cited | — (`prov:Role` is used for reference roles) |
 | A decision | `prov:Entity`, `prov:wasAttributedTo` the person, `prov:generatedAtTime` | A drawn study area's author |
 | A person | `prov:Agent`, their GitHub account where known, `fw:githubLogin`, `fw:identityBasis` | `fw:Author` |
-| A snapshot | `prov:Collection`, `prov:hadMember` each released item; the turn's end `prov:generated` it, and `prov:used` the accepted decisions | — |
+| A release | `prov:Collection`, `prov:hadMember` each item a turn's start released; the previous turn's end `prov:generated` it, and `prov:used` the accepted decisions | — |
+| A snapshot | `prov:Collection` of what a move's maker could see: everything released to their team and role up to the turn the mission was at, earlier turns included. Named by that turn, team and role, so every export names the same one; each export lists only the members its reader can read. *Corrected 2026-11-28* after review of #9: it was the turn's release, read from the exporter's view, so a field officer's move was said to have used a laboratory-only release | — |
 | Evidence cited | A Fieldwork run's receipt (`urn:fieldwork:run:…`) or an https address, with its digest | Run receipts |
 
 The record is built from what the reader may read, so a player's copy holds only their team's moves and the evidence
@@ -370,6 +371,30 @@ investigation". A reasoner reading a mission's record will conclude every player
 9. **The `game` schema.** Supabase serves only its `public` schema until another is added in its settings. Keep a
    schema of its own?
 10. **Scoring** is not drafted, as whether to score is still open.
+
+### The practitioner's notes, 2026-11-28
+
+Recorded as said, not settled:
+
+- Create a hypothetical game scenario; a GIS example could be tried.
+- A turn needs defining. Is it a widget on the canvas?
+- The game is collaborative, so transparency and communication are important.
+- Perhaps only the facilitator needs credentials. Players get a token with the link to the game and keep it in their
+  credentials. The facilitator adds the team identity. Whether Supabase allows row-level read and write by token was
+  an open question.
+- Some moves are complex and some are simple.
+- Team communication: perhaps a chat held in Supabase.
+- Smaller groups: larger teams are hard to manage, so fewer than 30 players could be better. Free alternatives to
+  Supabase are worth looking for.
+- Supabase is perhaps still the best option; PocketBase could be tested too, if there is a Docker image.
+- The game is played in one afternoon, at three levels. Higher levels use more advanced widgets and more complex
+  workflows, so the widgets need classifying by input, process and output. A draft is in
+  [the palette by level](../audits/widget-levels.md).
+- In a typical future, training programs install the game themselves for their trainees, so their hosting their own
+  DHIS2 and PocketBase or Supabase servers is fair game. This is a prototype: it has to demonstrate its value first,
+  and validate that the server-backed set-up works.
+- The game's name: F.I.S.H., for Fieldwork Intelligence; the words for S and H are not chosen. The logo is a plain
+  fish with a closed, rounded tail and a ring eye, [fish-logo.svg](233/fish-logo.svg). A mascot comes later.
 
 ### Observation to make, written before it is known
 

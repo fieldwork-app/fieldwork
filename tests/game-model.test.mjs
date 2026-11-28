@@ -262,7 +262,7 @@ test('provenance: each move is an activity by a person in a role, at a time, usi
   assert.ok(has(qs,move,PROV+'wasAssociatedWith',agent));
   assert.ok(has(qs,null,PROV+'hadRole',`${M}:role:field-officer`));
   assert.ok(has(qs,move,PROV+'endedAtTime',T(3)));
-  assert.ok(has(qs,move,PROV+'used',`${M}:snapshot:1`));
+  assert.ok(has(qs,move,PROV+'used',`${M}:snapshot:1:team:A:role:field-officer`));
   assert.ok(has(qs,move,PROV+'used','urn:fieldwork:run:r1:step:rate'));
   assert.ok(has(qs,'urn:fieldwork:run:r1:step:rate','urn:fieldwork:sha256',H('c')));
   assert.ok(has(qs,decision,PROV+'wasAttributedTo',agent));
@@ -271,14 +271,14 @@ test('provenance: each move is an activity by a person in a role, at a time, usi
   assert.ok(has(qs,agent,'urn:fieldwork:identityBasis','attested'));
 });
 
-test('provenance: a turn\'s end uses the accepted decisions, not the late one, and generates the next snapshot', ()=>{
+test('provenance: a turn\'s end uses the accepted decisions, not the late one, and generates the next release', ()=>{
   const qs=quads(missionProvenanceN3(played(),USERS.facilitator,'M'));
   const end=`${M}:turn:1:end`;
   assert.ok(has(qs,end,PROV+'used',`${M}:decision:mA`));
   assert.ok(has(qs,end,PROV+'used',`${M}:decision:mB`));
   assert.ok(!has(qs,end,PROV+'used',`${M}:decision:mLate`));
-  assert.ok(has(qs,end,PROV+'generated',`${M}:snapshot:2`));
-  assert.ok(has(qs,`${M}:snapshot:2`,PROV+'hadMember',`${M}:evidence:e4`));
+  assert.ok(has(qs,end,PROV+'generated',`${M}:release:2`));
+  assert.ok(has(qs,`${M}:release:2`,PROV+'hadMember',`${M}:evidence:e4`));
   assert.ok(has(qs,`${M}:turn:1`,PROV+'endedAtTime',T(5)));
   assert.ok(has(qs,M,PROV+'used','https://github.com/digital-twin-ph/example-training-mission/tree/'+'a'.repeat(40)));
   assert.ok(has(qs,`urn:fieldwork:kernel:sha256:${H('b')}`,'urn:fieldwork:sha256',H('b')));
@@ -291,6 +291,30 @@ test('provenance as a player reads it: no other team, no evidence they cannot re
   for(const absent of [':move:mB>',':decision:mB>',':evidence:e2>',':evidence:e3>','1729','Kalinga ward','u-a-field','u-fac','hidden/'])
     assert.ok(!n3.includes(absent),absent);
   assert.equal(missionProvenanceN3(s,USERS.outsider,'M'),'');
+});
+
+/** A MOVE'S SNAPSHOT IS WHAT ITS MAKER COULD SEE (review of #9): turn 2 opened with a laboratory-only release, and a field
+ *  officer's move in turn 2 was said, in the facilitator's export, to have used a snapshot holding that release, while the
+ *  field officer's own export gave the same move no snapshot. The snapshot is fixed by the move's turn, team and role,
+ *  earlier evidence still visible included, and each export lists only the members its reader can read. */
+test('provenance: a move uses the snapshot its maker could see, the same in every export', ()=>{
+  const s=started();
+  s.evidence.push({id:'e5',missionId:'M',forTurn:2,teamId:null,roleId:'r-lab',label:'Laboratory results, week 2',path:'hidden/e5.csv',sha256:H('5')});
+  endTurn(s,USERS.facilitator,{missionId:'M',turn:1,requestId:'q1'},T(5));
+  submitMove(s,USERS.aField,decision(2),T(6),'m2');
+  submitMove(s,USERS.aLab,decision(2),T(6),'m2lab');
+  const snapshotOf=(qs,move)=>qs.filter(q=>q.subject.value===`${M}:move:${move}`&&q.predicate.value===PROV+'used'&&q.object.value.startsWith(`${M}:snapshot:`)).map(q=>q.object.value);
+  const members=(qs,snapshot)=>qs.filter(q=>q.subject.value===snapshot&&q.predicate.value===PROV+'hadMember').map(q=>q.object.value.split(':').at(-1)).sort();
+  const facilitator=quads(missionProvenanceN3(s,USERS.facilitator,'M')),field=quads(missionProvenanceN3(s,USERS.aField,'M'));
+  const [snapshot]=snapshotOf(facilitator,'m2');
+  assert.ok(snapshot,'the field officer\'s move uses a snapshot');
+  assert.deepEqual(snapshotOf(field,'m2'),[snapshot],'and the field officer\'s own export names the same one');
+  assert.deepEqual(members(facilitator,snapshot),['e1','e4'],'turn 1\'s line list still visible, turn 2\'s, and no laboratory results');
+  assert.deepEqual(members(field,snapshot),['e1','e4']);
+  const [lab]=snapshotOf(facilitator,'m2lab');
+  assert.notEqual(lab,snapshot,'the laboratory lead saw more');
+  assert.deepEqual(members(facilitator,lab),['e1','e2','e4','e5']);
+  assert.deepEqual(members(field,lab),['e1','e4'],'the field officer\'s export lists only what they can read of it');
 });
 
 // ── The SQL draft says the same ──────────────────────────────────────────────────────────────────────────────────

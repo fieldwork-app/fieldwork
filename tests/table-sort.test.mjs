@@ -90,3 +90,18 @@ test('a paired count and percentage share a cell in the point table, the percent
   assert.match(hidden.body,/\[c\]/,'a hidden count is hidden with its percentage');
   assert.doesNotMatch(hidden.body,/1\.2/,'and its percentage does not give it away');
 });
+
+/** A PAIR IS NEVER SPLIT ACROSS ATTRIBUTE PAGES (review of #9): with cases 12th and share 13th, the first page showed
+ *  "cases (share)" as [c] and the second page showed share on its own, raw. Pairs are folded before the attributes are
+ *  paged. */
+test('a count and its percentage stay together when the attributes run to a second page', () => {
+  const filler=Object.fromEntries(Array.from({length:11},(_,i)=>[`field${String(i+1).padStart(2,'0')}`,i]));
+  const t=table([row('a','North',{...filler,cases:4,share:7.25}),row('b','South',{...filler,cases:120,share:34.5})]);
+  const present={pairs:[{count:'cases',percent:'share'}],suppress:{below:5,columns:['cases'],reason:'confidentiality'}};
+  const pages=[0,1].map(attributePage=>pointTableMarkup(t,esc,{present,attributePage}));
+  assert.match(pages[0].head,/>cases \(share\)/,'the pair is on the first page');
+  for(const [i,page] of pages.entries()){
+    assert.doesNotMatch(page.head,/>share</,`page ${i+1} has no share column of its own`);
+    assert.doesNotMatch(page.body,/7\.25/,`page ${i+1} does not give North's 4 away`);}
+  assert.doesNotMatch(pages[0].controls,/Next attributes/,'twelve columns once the pair is folded: one page');
+});

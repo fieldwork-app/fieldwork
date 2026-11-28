@@ -109,10 +109,15 @@ export function sortRows<T>(rows:readonly T[],read:(row:T)=>Scalar|undefined,dir
 }
 
 interface TableColumn {key:string; label:string; read:(r:PointRow & Partial<CoverageRow>)=>Scalar|undefined}
-export function pointTableColumns(output:TableValue|CoverageValue,{attributePage=0}={}):{columns:TableColumn[];attributeKeys:string[]}{
-  const attributeKeys=[...new Set(output.rows.flatMap(r=>Object.keys(r.attributes).filter(k=>k!=='name')))];
+/** The point table's columns on one page of attributes. A PAIR IS FOLDED BEFORE THE ATTRIBUTES ARE PAGED (review of #9): with
+ *  a count 12th and its percentage 13th, the percentage was shown raw on the second page beside nothing. `attributeKeys`
+ *  are the attributes as drawn, a folded percentage left out; `labels` are the drawn columns with each count's partner. */
+export function pointTableColumns(output:TableValue|CoverageValue,{attributePage=0,present}:{attributePage?:number;present?:TablePresentation}={}):
+  {columns:TableColumn[];attributeKeys:string[];percentOf:Map<string,string>;labels:string[]}{
+  const allKeys=[...new Set(output.rows.flatMap(r=>Object.keys(r.attributes).filter(k=>k!=='name')))];
+  const {shown:attributeKeys,percentOf}=pairedColumns(allKeys,present);
   const reviewed=output.kind==='spatial-coverage';
-  return {attributeKeys,columns:[
+  const columns:TableColumn[]=[
     {key:'layerLabel',label:'Layer',read:r=>r.layerLabel},
     {key:'recordId',label:'Record ID',read:r=>r.recordId},
     {key:'name',label:'Name',read:r=>r.name},
@@ -125,15 +130,13 @@ export function pointTableColumns(output:TableValue|CoverageValue,{attributePage
     ]:[]),
     ...attributeKeys.slice(attributePage*ATTRIBUTE_PAGE_SIZE,(attributePage+1)*ATTRIBUTE_PAGE_SIZE)
       .map(k=>({key:`attribute:${k}`,label:k,read:(r:PointRow & Partial<CoverageRow>)=>r.attributes[k]})),
-  ]};
+  ];
+  return {attributeKeys,percentOf,columns,labels:columns.flatMap(c=>c.key.startsWith('attribute:')&&percentOf.has(c.label)?[c.label,percentOf.get(c.label)!]:[c.label])};
 }
 export function pointTableMarkup(output:TableValue|CoverageValue,esc:Escape,{query='',page=0,attributePage=0,sort,present}:{query?:string;page?:number;attributePage?:number;sort?:TableSort;present?:TablePresentation}={}){
-  const {columns:all,attributeKeys}=pointTableColumns(output,{attributePage});
   // A COUNT AND ITS PERCENTAGE IN ONE CELL, in a table of points or of polygon summaries too (2026-11-28; Table 0.16.0
   // had them only in a table of rows). Only two attributes pair: a name, an identifier or a coordinate is not a count.
-  const {percentOf}=pairedColumns(all.filter(c=>c.key.startsWith('attribute:')).map(c=>c.label),present);
-  const folded=new Set(percentOf.values());
-  const columns=all.filter(c=>!(c.key.startsWith('attribute:')&&folded.has(c.label)));
+  const {columns,attributeKeys,percentOf,labels}=pointTableColumns(output,{attributePage,present});
   const metres=(output.spatialReference as {units?:string}|undefined)?.units==='metre';
   const needle=query.trim().toLowerCase(),filtered=output.rows.filter((r:PointRow & Partial<CoverageRow>)=>!needle||[r.name,r.recordId,r.layerLabel,r.sourceNodeId,...(r.coordinates||[]),r.relation?relationLabel(r.relation):'',action(r),r.exclusionReason||'',...Object.values(r.attributes).map(display)].join(' ').toLowerCase().includes(needle));
   const sorted=sort&&columns.some(c=>c.key===sort.column)?sortRows(filtered,columns.find(c=>c.key===sort.column)!.read,sort.direction):null;
@@ -141,7 +144,7 @@ export function pointTableMarkup(output:TableValue|CoverageValue,esc:Escape,{que
   const pages=Math.max(1,Math.ceil(ordered.length/TABLE_PAGE_SIZE));page=Math.min(page,pages-1);
   const shown=ordered.slice(page*TABLE_PAGE_SIZE,(page+1)*TABLE_PAGE_SIZE);
   const sortedColumn=sort?columns.find(c=>c.key===sort.column):undefined;
-  const noted=noteNumbers(present,all.map(c=>c.label));
+  const noted=noteNumbers(present,labels);
   return {
     head:columns.map(c=>{
       const active=sort&&sort.column===c.key?sort.direction:'none';

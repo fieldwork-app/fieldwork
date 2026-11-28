@@ -29,7 +29,8 @@ export interface Evidence {id:string;missionId:string;forTurn:number;teamId:stri
 export interface Release {missionId:string;evidenceId:string;turnNumber:number;releasedAt:string}
 export type MoveKind='proposal'|'decision';
 export interface Move {id:string;seq:number;missionId:string;teamId:string;turnNumber:number;membershipId:string;roleId:string;userId:string;
-  kind:MoveKind;action:string;reason?:string;evidenceRef?:string;evidenceSha256?:string;reconsiderIf?:string;madeAt:string;late:boolean}
+  kind:MoveKind;action:string;reason?:string;evidenceRef?:string;evidenceSha256?:string;reconsiderIf?:string;madeAt:string;late:boolean;
+  /** The mission's turn when the move was made: with the team and role, it fixes what its maker could see. */ seenThroughTurn:number}
 export interface Resolution {missionId:string;turnNumber:number;teamId:string;decisionMoveId:string|null;resolvedAt:string}
 
 export interface Rows {mission:Mission;mission_secret:MissionSecret;team:Team;role:Role;membership:Membership;turn:Turn;turn_end:TurnEnd;
@@ -127,7 +128,7 @@ export function submitMove(s:GameState,userId:string,request:MoveRequest,now:str
     ...(request.reason!==undefined?{reason:request.reason}:{}),...(request.evidenceRef!==undefined?{evidenceRef:request.evidenceRef}:{}),
     ...(request.evidenceSha256!==undefined?{evidenceSha256:request.evidenceSha256}:{}),
     ...(request.reconsiderIf!==undefined?{reconsiderIf:request.reconsiderIf}:{}),
-    madeAt:now,late});
+    madeAt:now,late,seenThroughTurn:m.currentTurn});
 }
 
 export interface TurnEnded {endedTurn:number;openedTurn:number|null;replayed:boolean}
@@ -199,15 +200,26 @@ export function missionProvenanceN3(state:GameState,userId:string,missionId:stri
     n3+=`${iri('evidence:'+ev.id)} a prov:Entity; rdfs:label ${lit(ev.label)}; <urn:fieldwork:sha256> ${lit(ev.sha256)}`
       +(released?`; dcterms:available ${time(released.releasedAt)}`:'')+'.\n';
   }
-  // A turn's snapshot: the evidence this reader saw released at its start.
-  const snapshots=new Set(releases.map(r=>r.turnNumber));
-  for(const turn of snapshots){
+  // A TURN'S RELEASE: what its start made available, as far as this reader can read it.
+  for(const turn of new Set(releases.map(r=>r.turnNumber))){
     const members=releases.filter(r=>r.turnNumber===turn).map(r=>iri('evidence:'+r.evidenceId));
-    n3+=`${iri('snapshot:'+turn)} a prov:Collection, prov:Entity; prov:hadMember ${members.join(', ')}.\n`;
+    n3+=`${iri('release:'+turn)} a prov:Collection, prov:Entity; prov:hadMember ${members.join(', ')}.\n`;
   }
+  // A MOVE'S SNAPSHOT IS WHAT ITS MAKER COULD SEE (review of #9): everything released to their team and role up to the
+  // turn the mission was at, earlier turns included. It is named by that turn, team and role and found in the whole
+  // state, so every export names the same snapshot; each lists only the members its reader can read.
+  const readableEvidence=new Set(s.evidence.map(e=>e.id));
+  const snapshotOf=(mv:Move)=>{const role=state.role.find(r=>r.id===mv.roleId);
+    return {iri:iri(`snapshot:${mv.seenThroughTurn}:team:${mv.teamId}:role:${role?.key??mv.roleId}`),
+      members:state.release.filter(r=>r.missionId===m.id&&r.turnNumber<=mv.seenThroughTurn).map(r=>state.evidence.find(e=>e.id===r.evidenceId)!)
+        .filter(e=>(e.teamId===null||e.teamId===mv.teamId)&&(e.roleId===null||e.roleId===mv.roleId)).map(e=>e.id)};};
+  const written=new Set<string>();
   for(const mv of s.move.filter(x=>x.missionId===m.id)){
     const decision=iri('decision:'+mv.id);
-    const used=[...(snapshots.has(mv.turnNumber)?[iri('snapshot:'+mv.turnNumber)]:[]),...(mv.evidenceRef?[`<${mv.evidenceRef}>`]:[])];
+    const snapshot=snapshotOf(mv),shown=snapshot.members.filter(id=>readableEvidence.has(id));
+    if(!written.has(snapshot.iri)){written.add(snapshot.iri);
+      n3+=`${snapshot.iri} a prov:Collection, prov:Entity`+(shown.length?`; prov:hadMember ${shown.map(id=>iri('evidence:'+id)).join(', ')}`:'')+'.\n';}
+    const used=[snapshot.iri,...(mv.evidenceRef?[`<${mv.evidenceRef}>`]:[])];
     n3+=`${iri('move:'+mv.id)} a prov:Activity; dcterms:isPartOf ${iri('turn:'+mv.turnNumber)}; ${association(mv.membershipId,mv.roleId)}; `
       +`prov:endedAtTime ${time(mv.madeAt)}; prov:generated ${decision}`
       +(used.length?`; prov:used ${used.join(', ')}`:'')+'.\n';
@@ -223,7 +235,7 @@ export function missionProvenanceN3(state:GameState,userId:string,missionId:stri
       +(facilitator&&memberships.has(facilitator.id)?association(facilitator.id,facilitator.roleId)+'; ':'')
       +`prov:startedAtTime ${time(end.endedAt)}; prov:endedAtTime ${time(end.endedAt)}`
       +(accepted.length?`; prov:used ${accepted.join(', ')}`:'')
-      +(releases.some(r=>r.turnNumber===end.turnNumber+1)?`; prov:generated ${iri('snapshot:'+(end.turnNumber+1))}`:'')+'.\n';
+      +(releases.some(r=>r.turnNumber===end.turnNumber+1)?`; prov:generated ${iri('release:'+(end.turnNumber+1))}`:'')+'.\n';
   }
   return n3;
 }
