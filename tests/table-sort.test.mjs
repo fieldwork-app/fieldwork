@@ -77,3 +77,31 @@ test('sorting applies to the filtered set, and resets to its own first page', ()
   assert.match(out.controls,/of 2 records/);
   assert.match(out.body.split('</tr>')[0],/Clinic C/,'the farthest of what is shown, not of what is hidden');
 });
+
+/** A COUNT AND ITS PERCENTAGE IN ONE CELL in a table of points or polygon summaries (2026-11-28): Table 0.16.0 paired them
+ *  only in a table of rows. */
+test('a paired count and percentage share a cell in the point table, the percentage not shown on its own', () => {
+  const t=table([row('a','North',{cases:120,share:34.5}),row('b','South',{cases:4,share:1.2})]);
+  const out=pointTableMarkup(t,esc,{present:{pairs:[{count:'cases',percent:'share'}],columns:{share:{decimals:1}}}});
+  assert.match(out.head,/>cases \(share\)/,'the heading names both');
+  assert.doesNotMatch(out.head,/>share</,'no column of its own');
+  assert.match(out.body,/<td data-number>120 \(34\.5\)<\/td>/);
+  const hidden=pointTableMarkup(t,esc,{present:{pairs:[{count:'cases',percent:'share'}],suppress:{below:5,columns:['cases'],reason:'confidentiality'}}});
+  assert.match(hidden.body,/\[c\]/,'a hidden count is hidden with its percentage');
+  assert.doesNotMatch(hidden.body,/1\.2/,'and its percentage does not give it away');
+});
+
+/** A PAIR IS NEVER SPLIT ACROSS ATTRIBUTE PAGES (review of #9): with cases 12th and share 13th, the first page showed
+ *  "cases (share)" as [c] and the second page showed share on its own, raw. Pairs are folded before the attributes are
+ *  paged. */
+test('a count and its percentage stay together when the attributes run to a second page', () => {
+  const filler=Object.fromEntries(Array.from({length:11},(_,i)=>[`field${String(i+1).padStart(2,'0')}`,i]));
+  const t=table([row('a','North',{...filler,cases:4,share:7.25}),row('b','South',{...filler,cases:120,share:34.5})]);
+  const present={pairs:[{count:'cases',percent:'share'}],suppress:{below:5,columns:['cases'],reason:'confidentiality'}};
+  const pages=[0,1].map(attributePage=>pointTableMarkup(t,esc,{present,attributePage}));
+  assert.match(pages[0].head,/>cases \(share\)/,'the pair is on the first page');
+  for(const [i,page] of pages.entries()){
+    assert.doesNotMatch(page.head,/>share</,`page ${i+1} has no share column of its own`);
+    assert.doesNotMatch(page.body,/7\.25/,`page ${i+1} does not give North's 4 away`);}
+  assert.doesNotMatch(pages[0].controls,/Next attributes/,'twelve columns once the pair is folded: one page');
+});

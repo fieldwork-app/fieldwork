@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" width="480" height="320" role="img" aria-labelledby="t">
+  <title id="t">F.I.S.H. logo: a fish with a closed, rounded tail and a ring eye</title>
+  <g fill="none" stroke="#14324a" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 40 C 40 2, 78 8, 108 62" stroke-width="7"/>
+    <path d="M12 40 C 40 78, 78 72, 108 18" stroke-width="7"/>
+    <path d="M108 18 Q 118 40 108 62" stroke-width="7"/>
+    <circle cx="32" cy="35" r="5.5" stroke-width="3.5"/>
+  </g>
+</svg>
