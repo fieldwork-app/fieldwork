@@ -1,2 +1,2 @@
-import{a,b,c,d,e,f}from"./chunks/chunk-VQG63G7V.js";import"./chunks/chunk-KVMUXFPB.js";export{a as ABSENT_CHOICES,d as presentCell,c as presentValue,f as presentationFields,e as presentedTable,b as validatePresentation};
+import{a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p}from"./chunks/chunk-ILXETOTR.js";import"./chunks/chunk-KVMUXFPB.js";export{b as ABSENT_CHOICES,a as SUPPRESSION_REASONS,j as anySuppressed,g as columnUnit,i as headingMarks,m as hiddenInRow,h as noteNumbers,l as pairedColumns,n as pairedValue,f as presentCell,e as presentValue,p as presentationFields,o as presentedTable,d as suppressedMark,k as tableNotesHtml,c as validatePresentation};
 //# sourceMappingURL=table-presentation.js.map
