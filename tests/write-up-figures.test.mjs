@@ -175,3 +175,29 @@ test('a draft\'s attached CSV hides what the table hides, and keeps one value a 
   assert.match(csv,/1520/,'full precision, no separators');
   assert.match(csv.split('\r\n')[0],/percent/,'the percentage stays a column of its own');
 });
+/** A HIDDEN COUNT'S PERCENTAGE IS WITHHELD IN THE CSV TOO (review of #8): the table and Notes showed only [c] for South, but
+ *  the attached CSV wrote South's percentage beside the mark, and with the total known the count follows from it. */
+test('the attached CSV withholds a hidden count\'s paired percentage as well',async()=>{
+  const {tableCsv}=await import('../build/write-up-figures.js');
+  const csv=tableCsv(COUNTS,{suppress:{below:5,columns:['cases'],reason:'confidentiality'},pairs:[{count:'cases',percent:'percent'}]});
+  assert.doesNotMatch(csv,/1\.667/,'South\'s percentage gives its 4 away');
+  assert.match(csv,/^South,\[c\],\[c\],2\.5\r$/m,'both fields of the pair carry the mark; the rate is unpaired and stays');
+  assert.match(csv,/^North,1520,63\.333,41\.27\r$/m,'a count shown keeps its percentage');
+});
+/** THE FIGURE AND THE CSV ARE READ THE WAY RESULTS DRAWS THE TABLE (review of #8): keyed Measure, District with no reading
+ *  declared, Results drew the districts across, so Configure offered North and Results hid North's 4; the Notes figure
+ *  turned the table the other way, made North a row, and printed the 4. */
+test('a count hidden in Results stays hidden in the write-up\'s figure and CSV when the keys are Measure, District',async()=>{
+  const {tableCsv}=await import('../build/write-up-figures.js');
+  const {drawnColumns,dataTableMarkup}=await import('../build/data-table-ui.js');
+  const table={kind:'data-table',keys:['Measure','District'],valueField:'value',rowCount:6,missingValueCount:0,rows:[
+    {key:{Measure:'Cases',District:'North'},value:4},{key:{Measure:'Cases',District:'South'},value:13},{key:{Measure:'Cases',District:'East'},value:20},
+    {key:{Measure:'Rate',District:'North'},value:1.5},{key:{Measure:'Rate',District:'South'},value:3.25},{key:{Measure:'Rate',District:'East'},value:6.75}]};
+  assert.ok(drawnColumns(table).columns.some(c=>c.name==='North'),'Configure offers North, as the reviewer found');
+  const present={suppress:{below:5,columns:['North'],reason:'confidentiality'}};
+  assert.doesNotMatch(dataTableMarkup(table,esc,{present}),/>4</,'Results hides it');
+  const html=tableFigure(table,'Cases and rates',esc,present);
+  assert.match(html,/\[c\]/,'the figure hides it');
+  assert.doesNotMatch(html,/>4</);
+  assert.match(tableCsv(table,present),/^Cases,\[c\],13,20\r$/m,'the CSV is laid out as Results draws it, and hides it');
+});

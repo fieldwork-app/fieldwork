@@ -61,8 +61,9 @@
 import type {DataTable} from './data-table.js';
 import type {ChartSummary} from './results.js';
 import type {Escape} from './types.js';
-import {tableViewOf} from './table-viewer.js';
-import {presentValue,pairedValue,pairedColumns,headingMarks,noteNumbers,tableNotesHtml,suppressedMark,type TablePresentation} from './table-presentation.js';
+import {tableViewOf,type TableView} from './table-viewer.js';
+import {crossTab} from './data-table-ui.js';
+import {presentValue,pairedValue,pairedColumns,headingMarks,noteNumbers,tableNotesHtml,hiddenInRow,type TablePresentation} from './table-presentation.js';
 import {chartMarkup} from './chart-output.js';
 import {twoByTwoMarkup} from './two-by-two-view.js';
 import type {TwoByTwoResult} from './two-by-two.js';
@@ -113,6 +114,17 @@ const cell=(shown:{html:string;number:boolean;absent:boolean}):string=>
   shown.absent?`<td class="figure-empty" title="unknown, not zero">${shown.html||'—'}</td>`
   :shown.number?`<td class="figure-number">${shown.html}</td>`:`<td>${shown.html}</td>`;
 
+/** THE TABLE TURNED AS RESULTS TURNS IT (review of #8): a cross-tab where Results draws one, otherwise the view Quick Look
+ *  reads. Keyed Measure, District with no reading declared, Results drew the districts across and Configure offered North,
+ *  while the figure made North a row and printed the count hidden under North. Presentation names Results' columns, so the
+ *  figure and the CSV take Results' shape. */
+function figureView(table:DataTable,title:string):TableView{
+  const grid=crossTab(table);
+  if(!grid)return tableViewOf(table,title);
+  return {title,...(table.headings?{headings:table.headings}:{}),columns:[grid.rowKey,...grid.columns],
+    rows:grid.rows.map(r=>({[grid.rowKey]:r.label,...Object.fromEntries(grid.columns.map((c,i)=>[c,r.cells[i]??null]))})),
+    note:`${grid.rows.length} ${grid.rowKey} by ${grid.colKey}.`};
+}
 /** A table as a reader of the write-up meets it, TO THE TABLE STANDARD (2026-11-28): the same rules Results applies, read
  *  from the Presentation of the Table step that published it. Its title above, real header cells with each column's
  *  unit and note number, its numbers right-aligned to one precision a column, small counts hidden, a count and its
@@ -121,7 +133,7 @@ const cell=(shown:{html:string;number:boolean;absent:boolean}):string=>
 export function tableFigure(table:DataTable|undefined,label:string|undefined,
   esc:Escape,present?:TablePresentation):string|null{
   if(table?.kind!=='data-table')return null;
-  const view=tableViewOf(table,label||'');
+  const view=figureView(table,label||'');
   if(!view.columns.length)return null;
   const drawn=view.rows.slice(0,FIGURE_ROW_CEILING);
   const over=view.rows.length-drawn.length;
@@ -233,15 +245,18 @@ export function figureFor(nodeId:string,run:RunArtifacts|undefined,esc:Escape):s
 /** A TABLE AS CSV, its columns spelled as the table holds them and an unknown cell left empty, never written as zero.
  *  For the files attached to a draft (experiment 202, 2026-11-19), where a table too long to print goes. */
 export function tableCsv(table:DataTable,present?:TablePresentation):string{
-  const view=tableViewOf(table,'');
+  const view=figureView(table,'');
   // A SMALL COUNT HIDDEN ON THE PAGE IS HIDDEN HERE TOO (2026-11-28): otherwise the file beside the draft hands on what the
   // table withheld. Its mark is written instead, and nothing else of the presentation: a CSV keeps one value a cell.
-  const field=(value:unknown,name='')=>{
-    const hidden=suppressedMark(value,name,present);if(hidden)return hidden;
+  // A PAIRED PERCENTAGE IS WITHHELD WITH ITS COUNT (review of #8): the file keeps the two in fields of their own, so the
+  // percentage beside a hidden count carries the count's mark, or the count follows from it and the total.
+  const field=(value:unknown)=>{
     if(value===null||value===undefined)return '';
     const text=String(value);
     return /[",\r\n]/.test(text)?`"${text.replace(/"/g,'""')}"`:text;};
-  return [view.columns.map(c=>field(c)).join(','),...view.rows.map(row=>view.columns.map(name=>field(row[name],name)).join(','))].join('\r\n')+'\r\n';
+  return [view.columns.map(c=>field(c)).join(','),...view.rows.map(row=>{
+    const hidden=hiddenInRow(name=>row[name],view.columns,present);
+    return view.columns.map(name=>hidden.get(name)??field(row[name])).join(',');})].join('\r\n')+'\r\n';
 }
 /** How many rows a table holds, as its view counts them. */
-export const tableRowCount=(table:DataTable):number=>tableViewOf(table,'').rows.length;
+export const tableRowCount=(table:DataTable):number=>figureView(table,'').rows.length;

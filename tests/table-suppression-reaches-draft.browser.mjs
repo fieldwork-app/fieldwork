@@ -46,3 +46,37 @@ test('counts hidden after a run are hidden in Notes and in the draft\'s attached
   expect(csv).not.toContain('District 1,4');
   expect(errors).toEqual([]);
 });
+
+/** A HIDDEN COUNT'S PERCENTAGE IS WITHHELD IN THE DRAFT'S CSV AND IN A SEARCH (review of #8, 2026-11-28). Sixty districts,
+ *  Cases paired with Share of a known 100: the table and Notes showed only [c] for District 1, while a search showed its
+ *  Share of 4 and the ZIP held "District 1,[c],4". */
+test('a percentage paired with a hidden count is withheld in a search and in the draft\'s CSV',async({page})=>{
+  test.setTimeout(120000);
+  const errors=collectPageErrors(page);
+  const paired=Array.from({length:60},(_,i)=>{const n=i===0?4:20+i;return [
+    {key:{district:`District ${i+1}`,measure:'Cases'},value:n},{key:{district:`District ${i+1}`,measure:'Share'},value:n}];}).flat();
+  const table={kind:'data-table',keys:['district','measure'],valueField:'value',rows:paired,rowCount:120,missingValueCount:0};
+  await seedWorkflow(page,{nodes:[{id:'cases',type:'table_input',x:20,y:40,params:{label:'Cases by district',keys:['district','measure'],valueField:'value',data:table}},
+    {id:'table',type:'table_output',x:400,y:40,params:{label:'Cases',inputMode:'table',presentation:{
+      pairs:[{count:'Cases',percent:'Share'}],suppress:{below:5,columns:['Cases'],reason:'confidentiality'}}}}],
+    edges:[{id:'e-table',from:'cases',to:'table',port:'table'}]});
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  // Searched, District 1's Share is not listed beside its hidden count.
+  await page.locator('[data-view="results"]').click();
+  await page.locator('#result-search').fill('District 1');
+  await page.locator('[data-view="results"]').click();
+  const first=page.locator('tr').filter({has:page.locator('td',{hasText:/^District 1$/})}).filter({has:page.locator('td',{hasText:/^Share$/})});
+  await expect(first).toContainText('[c]');
+  await expect(first.locator('td',{hasText:/^4$/})).toHaveCount(0);
+  await page.locator('[data-view="notes"]').click();
+  await page.locator('[data-publication]').click();
+  await page.locator('#publication-view [data-publication-kind]').selectOption('sitrep-who');
+  const [file]=await Promise.all([page.waitForEvent('download'),page.locator('[data-publication-files]').click()]);
+  const entries=unzipSync(readFileSync(await file.path()));
+  const csv=Object.keys(entries).filter(f=>f.endsWith('.csv')).map(f=>strFromU8(entries[f])).join('\n');
+  expect(csv).toContain('District 1,[c],[c]');
+  expect(csv).not.toMatch(/District 1,\[c\],4\b/);
+  expect(csv).toContain('District 2,21,21');
+  expect(errors).toEqual([]);
+});

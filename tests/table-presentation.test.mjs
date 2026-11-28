@@ -147,3 +147,13 @@ test('rounded parts that do not add to the total shown are said so, and only the
   assert.doesNotMatch(dataTableMarkup(T,esc,{assertTotals:true,present:{}}),/may not add up/,'unrounded, nothing to say');
   assert.doesNotMatch(dataTableMarkup(T,esc,{assertTotals:true,present:{decimals:2}}),/may not add up/,'to two places they add exactly');
 });
+/** SEARCHING DOES NOT HAND BACK A WITHHELD PERCENTAGE (review of #8): the table showed only [c] for North, but a search
+ *  for North listed the long rows one by one, and Percent's 8.7 stood alone beside the hidden Cases. */
+test('a searched row withholds the percentage paired with a hidden count',async()=>{
+  const {dataTableMarkup}=await import('../build/data-table-ui.js');
+  const present={pairs:[{count:'Cases',percent:'Percent'}],suppress:{below:5,columns:['Cases'],reason:'confidentiality'}};
+  const searched=dataTableMarkup(DISTRICTS,esc,{present,query:'North'});
+  assert.doesNotMatch(searched,/8\.7/,'North\'s 8.7% gives its 4 away');
+  assert.match(searched,/1\.2/,'the unpaired rate is still shown');
+  assert.match(dataTableMarkup(DISTRICTS,esc,{present,query:'South'}),/28\.3/,'a shown count keeps its percentage');
+});
