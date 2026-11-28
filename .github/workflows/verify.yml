@@ -51,8 +51,9 @@ jobs:
     # minutes on the machine this is developed on and 34.5 under load; a shared runner is slower
     # than both. Raised with headroom rather than to just past the one run that has finished,
     # for the same reason recorded above.
-    # Raised from 75 on 2026-11-28, with two workers below, on the practitioner's word ("let's try both increase limit
-    # and add workers"). Run 46158678955 (da67e317) was cancelled at 75 minutes with 690 of 707 tests run.
+    # Raised from 75 on 2026-11-28 on the practitioner's word ("let's try both increase limit and add workers"). Run
+    # 46158678955 (da67e317) was cancelled at 75 minutes with 690 of 707 tests run. Two workers were tried and withdrawn
+    # the same day (below).
     timeout-minutes: 120
     # ONE JOB PER BROWSER, side by side. On 2026-11-04 the run for 94d4e50 was cancelled at the 75-minute bound with
     # Chromium and WebKit in one job, one after the other; the last complete run had taken 56 minutes. Split, each job
@@ -63,9 +64,9 @@ jobs:
       # Measured on the first run at two (0.170.1): Chromium's verify took 34 minutes where it took 46 to 61 at one, and
       # passed; WebKit's failed 17 tests, 9 of them WebKit's service worker refusing the reasoning worker "due to access
       # control checks", which at one file at a time it had passed. WebKit stayed at one until that was understood.
-      # Tried at two again on 2026-11-28, with the time bound raised to 120 (above). The refusal is not understood yet:
-      # if it returns, this run is where it is measured, and the setting goes back to one.
-      FIELDWORK_WORKERS: 2
+      # Tried at two again on 2026-11-28 (run 46178042621, on main at 53a2289b): 662 passed and 15 failed in 52 minutes,
+      # and the refusal came back, on 3 tests, with 2 more reading "Load failed". Back to one; the 120-minute bound stays.
+      FIELDWORK_WORKERS: 1
     # A superseded verify is verifying a commit nobody is looking at any more, and two 30-minute
     # gates queued behind each other is how the old lag was built. The newest commit is the one
     # that gets checked; an older one that was cancelled is recorded as cancelled, not as green.
