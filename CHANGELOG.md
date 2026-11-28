@@ -44,6 +44,13 @@ shown in a local build is not a claim that it has been published.
   across wherever the table says which key holds them, and Configure offers the columns Results draws. And a hidden
   count's percentage was still shown beside its mark, "[c] (1.2)", which gives the count away to anyone who knows the
   total; a hidden count now hides its percentage too.
+- **From the third review of #8, two more.** The percentage paired with a hidden count was still handed on where the
+  two are kept apart: a search of Results listed District 1's share beside its hidden count, and the draft's attached
+  CSV held "District 1,[c],4". Both now write the share with the count's mark. And a table keyed Measure, District with
+  no reading declared was turned one way in Results, with the districts across, and the other way in the Notes figure,
+  which printed a count Results hid; the figure and its CSV now take the shape Results draws. Validation, Chromium only:
+  new cases in `tests/write-up-figures.test.mjs`, `tests/table-presentation.test.mjs` and
+  `tests/table-suppression-reaches-draft.browser.mjs`, each failing on the old code; 2,094 unit tests pass.
 - Validation, Chromium only: `tests/table-presentation.test.mjs`, `tests/write-up-figures.test.mjs` (the write-up's
   table and its CSV failed on the old figure), `tests/table-output-standard.browser.mjs` (the preview and Results
   alike on Snow's geoprivacy example), `tests/layout.test.mjs` and `tests/added-widgets-clear.browser.mjs` (failed

@@ -171,6 +171,17 @@ export function pairedColumns(columns:readonly string[],p:TablePresentation|unde
   const folded=new Set(percentOf.values());
   return {shown:columns.filter(c=>!folded.has(c)),percentOf};
 }
+/** WHAT A ROW HIDES, by column: each count hidden as small, and the percentage paired with it, both under the count's mark
+ *  (review of #8). Every writer that keeps a pair's two values apart -- the attached CSV, a searched row -- asks this, so a
+ *  percentage the table withholds is not handed on beside the mark. */
+export function hiddenInRow(value:(column:string)=>unknown,columns:readonly string[],p:TablePresentation|undefined):Map<string,string>{
+  const marks=new Map<string,string>();
+  if(!p?.suppress)return marks;
+  const {percentOf}=pairedColumns(columns,p);
+  for(const c of columns){const mark=suppressedMark(value(c),c,p);if(!mark)continue;
+    marks.set(c,mark);const pc=percentOf.get(c);if(pc)marks.set(pc,mark);}
+  return marks;
+}
 /** A count and its percentage in one cell: "120 (34.5)", each written as its own column would write it. */
 export function pairedValue(count:unknown,percent:unknown,countColumn:string,percentColumn:string,p:TablePresentation|undefined,esc:Escape):{html:string;number:boolean;absent:boolean}{
   const c=presentValue(count,countColumn,p,esc),pc=presentValue(percent,percentColumn,p,esc);

@@ -2,7 +2,7 @@ import {editedTitle,type EditedCells} from './cell-edits.js';
 import type {Escape,Workflow,WorkflowNode} from './types.js';
 import {PREVIEW_ROWS,scrollLongTables} from './long-tables.js';
 import {escapeHtml} from './html-escape.js';
-import {presentValue,pairedValue,pairedColumns,headingMarks,noteNumbers,anySuppressed,type TablePresentation} from './table-presentation.js';
+import {presentValue,pairedValue,pairedColumns,headingMarks,noteNumbers,anySuppressed,suppressedMark,type TablePresentation} from './table-presentation.js';
 import {type OwnInspector,type StepKit} from './inspector-kit.js';
 import {describableColumns,isDescribed,dictionaryKeyOf} from './column-metadata.js';
 import type {DataTable,DataTableSource,TableSelection} from './data-table.js';
@@ -1469,12 +1469,19 @@ export function dataTableMarkup(table:DataTable,esc:Escape,{query='',page=0,page
   // the table's value field; a count hidden in the wide table under its measure's name was shown raw once searched.
   const measureKey=drawnColumns(table).measureKey;
   const columnOf=(row:{key:Record<string,unknown>})=>measureKey&&row.key[measureKey]!==undefined?String(row.key[measureKey]):table.valueField;
+  // A PERCENTAGE PAIRED WITH A HIDDEN COUNT IS WITHHELD in its own row too (review of #8): found by the row's other keys,
+  // it is written as its count is, so a search does not list North's 8.7 beside North's hidden 4.
+  const pairOf=measureKey?pairedColumns(drawnColumns(table).columns.map(c=>c.name),present).percentOf:new Map<string,string>();
+  const subjectOf=(row:{key:Record<string,unknown>},column:string)=>JSON.stringify([...table.keys.filter(k=>k!==measureKey).map(k=>row.key[k]),column]);
+  const hiddenCount=new Map<string,{value:number;column:string}>();
+  if(present?.suppress)for(const row of table.rows){const c=columnOf(row),pc=pairOf.get(c);
+    if(pc&&typeof row.value==='number'&&suppressedMark(row.value,c,present))hiddenCount.set(subjectOf(row,pc),{value:row.value,column:c});}
   return `<div class="table-meta muted">${matching.length} of ${recordsSaid(table)}${valued&&table.missingValueCount?` · ${table.missingValueCount} values absent and kept as unknown`:''}${valued?` · value in ${unit}`:''}</div>`
     +`<table><thead><tr>${table.keys.map(k=>roleHead(roles,k,esc)).join('')}${valued?roleHead(roles,table.valueField,esc):''}</tr></thead><tbody>`
     // A CELL EDITED BY HAND IS MARKED, with what it was on hover (experiment 214).
     +shown.map(row=>{const edited=(row as {edited?:EditedCells}).edited;
       const cell=(c:string)=>roleAttr(roles,c,edited?.[c]?'cell-edited':'')+(edited?.[c]?` data-cell-edited title="${esc(editedTitle(edited[c]!))}"`:'');
-      return `<tr>${table.keys.map(k=>`<td${cell(k)}>${esc(row.key[k])}</td>`).join('')}${valued?value(row.value,columnOf(row),cell(table.valueField)):''}</tr>`;}).join('')
+      return `<tr>${table.keys.map(k=>`<td${cell(k)}>${esc(row.key[k])}</td>`).join('')}${valued?(withheld=>withheld?value(withheld.value,withheld.column,cell(table.valueField)):value(row.value,columnOf(row),cell(table.valueField)))(hiddenCount.get(subjectOf(row,columnOf(row)))):''}</tr>`;}).join('')
     +`</tbody></table>`+(limit!==undefined?'':pager(page,pages));
 }
 
