@@ -137,6 +137,16 @@ test('a hidden count hides its percentage too, wherever a pair is drawn',async()
   assert.equal(pairedValue(4,8.7,'Cases','Percent',present,esc).html.includes('8.7'),false);
   assert.doesNotMatch(dataTableMarkup(DISTRICTS,esc,{present}),/8\.7/,'North\'s 8.7% would give its 4 away');
 });
+/** ROUNDED PARTS AND THEIR TOTAL (2026-11-28): shares rounded on their own can add to 99.9 or 100.1; the table says so. */
+test('rounded parts that do not add to the total shown are said so, and only then',async()=>{
+  const {dataTableMarkup}=await import('../build/data-table-ui.js');
+  const T={kind:'data-table',keys:['district','sex'],valueField:'share',rowCount:6,missingValueCount:0,unit:'percent',
+    rows:['North','South','East'].flatMap((d,i)=>[{key:{district:d,sex:'F'},value:[33.33,40.04,20.06][i]},{key:{district:d,sex:'M'},value:[33.33,6.64,0.02][i]}])};
+  const rounded=dataTableMarkup(T,esc,{assertTotals:true,present:{decimals:1}});
+  assert.match(rounded,/Figures may not add up to the totals shown, because each is rounded on its own\./);
+  assert.doesNotMatch(dataTableMarkup(T,esc,{assertTotals:true,present:{}}),/may not add up/,'unrounded, nothing to say');
+  assert.doesNotMatch(dataTableMarkup(T,esc,{assertTotals:true,present:{decimals:2}}),/may not add up/,'to two places they add exactly');
+});
 /** SEARCHING DOES NOT HAND BACK A WITHHELD PERCENTAGE (review of #8): the table showed only [c] for North, but a search
  *  for North listed the long rows one by one, and Percent's 8.7 stood alone beside the hidden Cases. */
 test('a searched row withholds the percentage paired with a hidden count',async()=>{
@@ -146,4 +156,12 @@ test('a searched row withholds the percentage paired with a hidden count',async(
   assert.doesNotMatch(searched,/8\.7/,'North\'s 8.7% gives its 4 away');
   assert.match(searched,/1\.2/,'the unpaired rate is still shown');
   assert.match(dataTableMarkup(DISTRICTS,esc,{present,query:'South'}),/28\.3/,'a shown count keeps its percentage');
+});
+/** THE NOTE ROUNDS AS THE CELLS DO (review of #9): to one place, 0.05 and 0.15 are written 0.1 and 0.2 and their total
+ *  0.2, which do not add up; the check rounded 0.15 its own way, to 0.1, found 0.1 + 0.1 = 0.2, and said nothing. */
+test('the rounding note rounds a tie the way the cells are written',async()=>{
+  const {roundingShows}=await import('../build/table-presentation.js');
+  const present={decimals:1};
+  assert.equal(presentValue(0.15,'share',present,esc).html,'0.2','the cell is written 0.2');
+  assert.equal(roundingShows([{column:'share',value:0.05},{column:'share',value:0.15}],0.2,present),true,'0.1 + 0.2 is not 0.2');
 });
