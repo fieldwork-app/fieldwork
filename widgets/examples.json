@@ -401,7 +401,7 @@
       "id": "urn:fieldwork:example:nyc-asthma-ozone-2016-2025",
       "title": "Ozone and child asthma emergency visits, New York City, 2016–2025",
       "repository": "https://github.com/digital-twin-ph/example-2025-nyc-ozone",
-      "commit": "736430322c29fb7425ae8d3947ddb8173aafc008",
+      "commit": "06f369ca5b37182b094a38709d776ec8d33de744",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2025-nyc-ozone",
       "licence": {
         "data": "Not redistributed",
@@ -452,8 +452,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "d27a6e3709e82c7a4010e71752dcc79e3bd1d18d73d12c5742b42348471874ff",
-          "bytes": 46805
+          "sha256": "3ed7117179f9ac711ef14695e9b12f9405efd7b2718cdeb6195bd54cdce1f226",
+          "bytes": 46608
         }
       ],
       "workflowCount": 6
@@ -462,7 +462,7 @@
       "id": "urn:fieldwork:example:brazil-dengue-rj-2024",
       "title": "Dengue in Rio de Janeiro state, Brazil, 2024",
       "repository": "https://github.com/digital-twin-ph/example-2024-brazil-dengue",
-      "commit": "b7b1f1fa4afb0342c94e977a56bef6c0b26e145e",
+      "commit": "4e99a278758cc1c0fcfddd6efde7de15620e2a20",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2024-brazil-dengue",
       "licence": {
         "data": "CC-BY-4.0",
@@ -537,8 +537,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "2f8e6d7688b3c265d0f0f5a32a1898ca0667e3c9aea3850cc32045d5f23219ce",
-          "bytes": 88119
+          "sha256": "f94846ecf7b1ec4c72309d3d5a0160d5106ae4ac30f7613db1c7478c4c8e1a9a",
+          "bytes": 87919
         },
         {
           "path": "notes/what-aedes-mosquitoes-meet.md",

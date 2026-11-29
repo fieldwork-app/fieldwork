@@ -15,6 +15,9 @@ shown in a local build is not a claim that it has been published.
   so a census's "total" stays "total"; several are held under "value". The preview after the settings shows a wide
   read wide. Where tables meet with differently named values, Append rows' new **Value column** stacks them under one
   name, the units still compared. Saved workflows keep the names they were saved with.
+  Two worked examples named the measure column "variable" in a step that no longer exists, Dengue in Rio de Janeiro
+  and Ozone in New York City: their manuals name "measure" now, re-pinned, both walkthroughs passing on Chromium.
+- **The manual's contents links meet AA contrast**: they were 3.44 to 1, found by the gate's accessibility scan.
 - **Keep points inside the area's 0.4.1 release is recorded**: the fix below was in the manual's History without a
   release in the registry.
 - **Keep points inside the area runs with a polygon layer alone** (reported 2026-11-28). From 0.4.0 it accepted a polygon
