@@ -1,6 +1,6 @@
 # 232 · Terms looked up in a published source, and appraised
 
-_Created 2026-11-24 · Updated 2026-11-27_
+_Created 2026-11-24 · Updated 2026-11-29_
 
 **Status:** asked. The three questions are settled (2026-11-27, below); the literature search is designed, and its
 query translators are built and unit-tested (2026-11-28, below); the widget, its search and its appraisal are not.
@@ -192,6 +192,38 @@ The practitioner: *"Regarding #1: Two widgets for 232. Agree with plans for #2 a
 2. **Appraisal records the reason**, not only the verdict, with each work's open-access status beside it when it is
    judged.
 3. **The names** are those two. `map_terms_to_vocabulary` 0.1.0 stands; no migration.
+
+## Revised, 2026-11-29: appraisal is a widget of its own
+
+The practitioner, after the search's first slice and its list of works found: *"I think it may make more sense to have
+a separate appraisal widget where we can make the adjudication. The DOI should be clickable so full text access can be
+both validated and reviewed for inclusion, exclusion."*
+
+This moves the literature side from option (b) to option (c) of Question 1: **Find literature for each term** finds
+and keeps; a separate step appraises. The settlement above stands as the record of 2026-11-27. What changes:
+
+- Adjudication is its own node, downstream of the search, so a search can be appraised again, by someone else, without
+  searching again, and a set of works found another way can be appraised by the same step.
+- Each work's DOI is a link, so the reader opens it, finds whether the full text can be reached, and reads it before
+  deciding. Whether the full text was reached is part of what a decision records, beside open-access status.
+- The practitioner, the same day: *"The second widget is also where we make authored notes for the Notes UI render
+  targets."* Appraising a work is where its **authored note** is written: in the practitioner's own words (they write
+  the notes; Fieldwork does not), placed in a **part of the write-up** such as Introduction or Discussion, attributed to
+  its author, about the appraisal node, and citing the work by its DOI. Notes already carry each of these
+  (`AuthoredNote`: `section`, `author`, `about`, its citations), and References lists every work a note cites
+  (`src/references.ts`), so an included work reaches the reference list by being written about, not by being included.
+- The practitioner, then: *"So essentially what will happen here is the search and critical appraisal become
+  workflows and are integrated into the reproducible inputs, process and outputs of a fieldwork project."* Recorded as
+  said. In the terms already built: the terms table is an input; the search is kept on its node, with who and when, and
+  a run replays it rather than searching again; the appraisal's decisions are kept on its node the same way; the
+  authored notes go to the project's write-up, and the works they cite to its References. **What this does not
+  establish:** that a search is repeatable. Searching again on another day asks the sources what they hold then, which
+  is why each search is kept beside the earlier ones and the run reads the last.
+- **Not settled:** whether Map a column's terms to a vocabulary keeps its own choosing dialog or uses the new step; its
+  judgement is picking one, which the 2026-11-27 reasoning held to be a different act.
+
+The new widget owes its design and admission review (D1 to D9, [ontology audit](../audits/ontology-audit.md)) in this
+record before it is built.
 
 ## The literature search, designed 2026-11-27
 

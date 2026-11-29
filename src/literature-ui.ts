@@ -50,6 +50,25 @@ function runSummary(run:LiteratureSearchRun,esc:(v:string)=>string):string{
         :`<strong>${esc(s.message??s.outcome)}</strong>`)+'</span></li>').join('')+'</ul>';
 }
 
+/** THE WORKS THE LAST SEARCH KEPT, to read before applying (2026-11-29: "there is no way to review the retrieved search
+ *  results"). One row each: the title, linked to its DOI where it has one, the year, where it appeared, which sources
+ *  found it and whether it is open. Matched words, not evidence: the heading says so. */
+function worksFound(run:LiteratureSearchRun,esc:(v:string)=>string):string{
+  if(!run.works.length)return '<p class="description">No works came back.</p>';
+  const doi=(d:string)=>`https://doi.org/${encodeURI(d)}`;
+  return `<h4 class="lit-works-heading">The ${run.works.length.toLocaleString('en')} works found</h4>`
+    +'<p class="description">Each matched the words searched for. Read one before relying on it.</p>'
+    +'<div class="table-scroll lit-works"><table><thead><tr><th scope="col">Title</th><th scope="col">Year</th>'
+    +'<th scope="col">Where</th><th scope="col">Found by</th><th scope="col">Open</th></tr></thead><tbody>'
+    +run.works.map(w=>'<tr data-lit-work>'
+      +`<td>${w.doi?`<a href="${esc(doi(w.doi))}" target="_blank" rel="noopener noreferrer">${esc(w.title)}</a>`:esc(w.title)}`
+      +(w.authors?`<div class="muted">${esc(w.authors)}</div>`:'')+'</td>'
+      +`<td>${w.year??''}</td><td>${esc(w.venue??'')}</td>`
+      +`<td>${esc(w.foundIn.map(s=>SOURCE_NAMES[s]).join(', '))}</td>`
+      +`<td>${w.openAccess===undefined?'':w.openAccess?'yes':'no'}</td></tr>`).join('')
+    +'</tbody></table></div>';
+}
+
 function openLiteratureConfig(kit:LiteratureKit,nodeId:string){
   const workflow=kit.workflow(),esc=kit.esc,node=workflow.nodes.find(x=>x.id===nodeId);
   if(node?.type!=='find_literature_for_terms')return;
@@ -112,7 +131,7 @@ function openLiteratureConfig(kit:LiteratureKit,nodeId:string){
         +`<button type="button" class="button primary" id="lit-search"${!who||!q||why||searching||!d.sources.length?' disabled':''}>`
         +(searching?'Searching…':runs.length?'Search again':'Search')+'</button>'
         +(failed?`<p class="notice" role="alert">${esc(failed)}</p>`:'')
-        +(runs.length?runSummary(runs.at(-1)!,esc)
+        +(runs.length?runSummary(runs.at(-1)!,esc)+worksFound(runs.at(-1)!,esc)
           +(runs.length>1?`<p class="description">${runs.length-1} earlier search${runs.length===2?' is':'es are'} kept too; a run reads the last.</p>`:'')
           +(runs.at(-1)!.id&&!node.params.search?.items?.some(r=>r.id===runs.at(-1)!.id)?'<p class="notice">Apply keeps this search on the step.</p>':'')
           :'<p class="description">Nothing searched yet. A run reads what a search kept, and never searches itself.</p>')

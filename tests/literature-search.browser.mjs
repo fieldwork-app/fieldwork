@@ -83,6 +83,10 @@ test('a terms table searched in three sources, kept with who and when, and read 
   await expect(dialog.locator('[data-lit-search]')).toContainText('14 works kept',{timeout:30000});
   await expect(dialog.locator('[data-lit-search]')).toContainText('5 received of 953');
   await expect(dialog.locator('[data-lit-search]')).toContainText('5 received of 369');
+  // THE WORKS FOUND CAN BE READ BEFORE APPLYING (2026-11-29), each title linked to its DOI where it has one.
+  await expect(dialog.locator('[data-lit-work]')).toHaveCount(14);
+  await expect(dialog.locator('.lit-works')).toContainText('Mapping the zoonotic niche of Ebola virus disease in Africa');
+  await expect(dialog.locator('.lit-works a[href="https://doi.org/10.7554/elife.04395"]')).toBeVisible();
   expect(asked.map(a=>a.source)).toEqual(['openalex','europe-pmc','semantic-scholar']);
   expect(asked.some(a=>a.source==='hand'),'Google Scholar and Global Index Medicus are never fetched').toBe(false);
   await dialog.screenshot({path:'test-results/literature-config.png'});

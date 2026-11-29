@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-11-28_
+_Created 2026-10-10 · Updated 2026-11-29_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -111,8 +111,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   `find_literature_for_terms` from [232](docs/experiments/232-terms-looked-up-and-appraised.md)'s design, its two
   syntaxes read against their current documentation first. **Built 2026-11-28, first slice:** the widget, its query for five sources, Search with an
   open identity, what came back kept with who and when, a run reading it (`src/literature-*.ts`, 21 unit tests, a
-  browser test). **Left:** the appraisal dialog shared with Map to a vocabulary, with a reason for each decision and
-  PRISMA-S counts; works found by hand added by DOI; following references through OpenCitations; more than each
+  browser test). **Left:** appraisal as a widget of its own (revised 2026-11-29, see 232), each DOI a link, a reason
+  and whether the full text was reached for each decision, and PRISMA-S counts; works found by hand added by DOI; following references through OpenCitations; more than each
   source's first page; a worked example.
 - **A cooperative, turn-based training mission** ([233](docs/experiments/233-a-cooperative-turn-based-training-mission.md)):
   a research proposal written in a ChatGPT session, given 2026-11-26 to be written up and reviewed later. Nothing

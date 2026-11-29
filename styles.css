@@ -1914,3 +1914,5 @@ tr.detect-signal-row td{font-weight:700}
 .lit-notes{margin:0;padding-left:20px;font-size:14px}
 .field-row{display:flex;flex-wrap:wrap;gap:12px}
 .field-row>.field{flex:1 1 120px}
+
+.lit-works{max-height:420px;overflow:auto;margin:8px 0 12px}.lit-works td{vertical-align:top;font-size:14px}.lit-works td .muted{margin-top:2px}.lit-works-heading{margin:18px 0 4px;font-size:15px}

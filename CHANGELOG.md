@@ -5,6 +5,11 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.207.0 — In development
 
+- **The works a search found can be read in Configure…** (the practitioner, 2026-11-29): each title linked to its DOI,
+  its authors, year, journal, which sources found it and whether it is open. And **Data quality shows a list with its
+  own columns**, where an empty value column drew a column of "not recorded".
+- **Appraisal becomes a widget of its own** (experiment 232, revised 2026-11-29): recorded, not built. It is where a
+  work is judged with its DOI open, and where its authored note for the write-up is written.
 - **Radio buttons and checkboxes in a dialog's fields keep their own size** (the practitioner, 2026-11-29, on Find
   literature's "What is searched"). A rule meant for text boxes stretched them across the box, which pushed their
   labels outside it. Every dialog shares the fix; the literature browser test measures the radios and their labels.

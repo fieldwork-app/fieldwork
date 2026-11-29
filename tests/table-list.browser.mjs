@@ -23,6 +23,14 @@ test('a CSV of text columns only is imported as a list, and kept by the step',as
   await page.locator('#table-save').click();
   await expect(page.locator('#table-dialog')).toBeHidden();
   await expect(page.locator('.inspector .standard-sentence')).toHaveText('Reads literature-terms.csv, a list: one row per concept and term.');
+  // DATA QUALITY'S RECORDS ARE THE LIST'S OWN COLUMNS: no unnamed column of "not recorded" (2026-11-29).
+  await page.locator('#table-quality').click();
+  const quality=page.locator('#data-quality');
+  await quality.getByRole('tab',{name:/Records/}).click();
+  await expect(quality.locator('[data-edit-column="term"]').first()).toBeVisible();
+  const columns=await quality.locator('[data-edit-record="row 1"]').evaluateAll(cells=>cells.map(c=>c.dataset.editColumn));
+  expect(columns).toEqual(['concept','term']);
+  await expect(quality).not.toContainText('not recorded');
   expect(errors).toEqual([]);
 });
 

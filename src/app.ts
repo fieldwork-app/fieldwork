@@ -1884,12 +1884,13 @@ function tableQualityView(n:WorkflowNode<'table_input'>):import('./data-quality-
   // `DataTable.wide` is written by the melt itself (`data-table.ts`), so it is present exactly when the shape a
   // reader expects is the wide one and absent when the file really is long.
   const frame=data.wide||data.shownWide?wideFrame(data):null;
-  const columns=frame?[frame.subject,...frame.attributes,...frame.columns]:[...data.keys,data.valueField];
+  // A LIST HAS NO VALUE COLUMN (2026-11-29), so none is drawn: an empty name drew a column of "not recorded".
+  const columns=frame?[frame.subject,...frame.attributes,...frame.columns]:[...data.keys,...(data.valueField?[data.valueField]:[])];
   const rows=frame
     ?frame.rows.map(r=>({[frame.subject]:r.label,
       ...Object.fromEntries(frame.attributes.map((name,i)=>[name,r.attributes[i]])),
       ...Object.fromEntries(frame.columns.map((name,i)=>[name,r.cells[i]??null]))}))
-    :data.rows.map(row=>({...row.key,[data.valueField]:row.value}));
+    :data.rows.map(row=>data.valueField?{...row.key,[data.valueField]:row.value}:{...row.key});
   return {title:`${n.params.label||'Tabular data'} · data quality`,
     findings:[...(table.data.findings??[]),...metadataFindings(table.data,table.columns,table.dictionaryCheck,table.wide)],
     columns,
