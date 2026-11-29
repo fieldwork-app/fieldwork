@@ -121,7 +121,7 @@ export function openMapConfig(nodeId:string){
   type Draft=WorkflowNode<'map_output'>['params']&{view?:'map'|'table'|'bars'};
   let note='';
   openConfigDialog<Draft>({
-    id:'map-config',widget:'Map',step:node.params.label||TYPES.map_output.title,draft:structuredClone(node.params),
+    id:'map-config',spatialReference:true,widget:'Map',step:node.params.label||TYPES.map_output.title,draft:structuredClone(node.params),
     sections:draft=>({settings:mapSettings({...node,params:draft}),
       // THE MAP ITSELF, AS IT WILL LOOK (the practitioner, 2026-11-10: "the Preview is empty. I think it's helpful to be
       // able to preview the map esp if updating mark size and viewing PM Tiles"). The last run, drawn with the draft.

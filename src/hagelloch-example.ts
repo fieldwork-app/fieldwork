@@ -287,13 +287,13 @@ export function hagellochPeopleExample():Workflow{
     {id:'age-chart',type:'chart_output',x:780,y:40,params:{label:'Age and gender pyramid',keyColumn:'age',panelsBy:'gender',figure:'pyramid' as const,
       chartTitle:'Measles cases by age and gender, Hagelloch, 1861',yAxisTitle:'Age in years'}},
     {id:'age-table',type:'table_output',x:780,y:250,params:{label:'Cases by age and gender'}},
-    {id:'by-class',type:'group_table',x:400,y:420,params:{label:'Cases by school class',by:['class'],aggregate:'count'}},
-    {id:'class-table',type:'table_output',x:780,y:420,params:{label:'Cases by school class'}},
+    {id:'by-class',type:'group_table',x:400,y:450,params:{label:'Cases by school class',by:['class'],aggregate:'count'}},
+    {id:'class-table',type:'table_output',x:780,y:450,params:{label:'Cases by school class'}},
     // WHEN, AMONG WHICH CLASS (experiment 210, 2026-11-12): the epidemic curve stacked by school class, a related question
     // the data already answer. Class as the file codes it, 0 to 2, every child carrying one.
-    {id:'class-curve',type:'case_series',x:400,y:620,params:{label:'Cases by day of prodrome, by school class',source:'points',
+    {id:'class-curve',type:'case_series',x:400,y:650,params:{label:'Cases by day of prodrome, by school class',source:'points',
       dateField:'date_of_prodrome',dateKind:'onset',period:'week',splitBy:'class'}},
-    {id:'class-curve-chart',type:'chart_output',x:780,y:620,params:{label:'Epidemic curve by school class',figure:'stacked' as const,
+    {id:'class-curve-chart',type:'chart_output',x:780,y:650,params:{label:'Epidemic curve by school class',figure:'stacked' as const,
       chartTitle:'Measles cases by week of prodrome and school class, Hagelloch, 1861',yAxisTitle:'Cases',
       // The codes as the file holds them, their meaning as its provenance records it.
       subtitle:'School class as the file codes it: 0 pre-school, 1 first class, 2 second class.'}},

@@ -39,6 +39,10 @@ The melt itself is disclosed where it is chosen. It is not disclosed anywhere af
 The N3 carries its own reason: *"A receipt that recorded only the long result would describe a table the file does not
 contain."* The principle is already stated in the code; it is the later surfaces that do not keep it.
 
+**2026-11-29.** The import dialog no longer asks for a name for the measure column or the value column of a wide read,
+and its After preview shows a wide read wide (Tabular data 0.26.0). The reconcile and status lines above still say
+the melted arithmetic; the surfaces below are unchanged.
+
 ## Where it is not disclosed
 
 | # | Surface | What it says | Reaches |

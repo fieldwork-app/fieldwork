@@ -12,6 +12,16 @@ import {rangeSentence,selectRange,selectRows} from './select-rows.js';
 import type {StepContext} from './core.js';
 import {TYPES,portSourceName} from './core.js';
 
+export async function runFindLiteratureForTerms(ctx:StepContext<'find_literature_for_terms'>):Promise<unknown>{
+  const {inputs,node,receipts,runId,workflow}=ctx;
+  // NO NETWORK HERE. The search happened in Configure…; this reads what it kept.
+  const {literatureTable}=await import('./literature-search.js');
+  const edge=workflow.edges.find(e=>e.to===node.id&&e.port==='terms');
+  if(!edge)throw new Error('Connect the table of search terms.');
+  const made=literatureTable(node,runId,edge.from,inputs.terms as never);
+  receipts.push(made.receipt);return made.value as unknown as DisplayValue;
+}
+
 export async function runMapTermsToVocabulary(ctx:StepContext<'map_terms_to_vocabulary'>):Promise<unknown>{
   const {inputs,node,receipts,runId,workflow}=ctx;
   let value:unknown;

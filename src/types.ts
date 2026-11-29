@@ -331,7 +331,9 @@ export interface ParamsByType {
     /** How many tables it stacks, 2 and up; absent is 2 (experiment 181). */ tableCount?:number;
     labels?:string[];labelsAreNumbers?:{unit:string};
     /** A table's own column stacked under the first table's name for it (2026-11-20). */
-    stackUnder?:{table:number;column:string;as:string}[]};
+    stackUnder?:{table:number;column:string;as:string}[];
+    /** Every table's value column stacked under this one name (2026-11-29). */
+    valuesAs?:string};
   /** A POLYGON LAYER READ FROM A FILE, which nothing could do until 2026-10-28.
    *
    *  Seven node types emit `polygons` and every one of them DERIVES polygons from something else --
@@ -583,6 +585,12 @@ export interface ParamsByType {
   /** A COLUMN'S TERMS LINKED TO WIKIDATA (experiment 232). `decisions` is the whole of what this step keeps: a
    *  person's judgement per distinct term, `null` where they looked and chose none. A run reads only this, so it
    *  touches no network and a saved workflow reproduces exactly. */
+  /** LITERATURE FOR EACH TERM (experiment 232). The query is the settings; `search` keeps every search a person ran,
+   *  with who and when, by digest under `searchRef`. A run reads the last and never searches. */
+  find_literature_for_terms:{label:string;conceptColumn:string;termColumn:string;
+    exclude?:string[];years?:{from?:number;to?:number};openAccessOnly?:boolean;language?:string;
+    scope?:'title-abstract'|'everything';sources:import('./literature-query.js').LiteratureSource[];
+    search?:import('./literature-search.js').LiteratureHistory;searchRef?:string};
   map_terms_to_vocabulary:{label:string;column:string;
     /** WHICH PUBLISHED VOCABULARY the terms are mapped to. One today; the name says "a vocabulary" because adding
      *  GeoNames or a clinical code system is a value here rather than another widget. */

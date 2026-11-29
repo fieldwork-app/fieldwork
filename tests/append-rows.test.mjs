@@ -79,7 +79,7 @@ test('three tables: a repeated label, a different measure, and the third table n
   assert.throws(()=>appendTables([cases,cases,other]),/table 3 has "n" as the value column, where table 1 and table 2 have "age"/);
   // THE ODD ONE OUT IS NAMED, wherever it is: a census read with "level" first, beside three population tables (2026-11-20).
   assert.throws(()=>appendTables([other,cases,cases,cases],{},['Census 1984','WorldPop','GRID3','GHS-POP']),
-    /"Census 1984" has "n" as the value column, where "WorldPop", "GRID3", and "GHS-POP" have "age"\. .*open "Census 1984"'s Configure… and choose the column holding the same quantity as its value, named "age"/);
+    /"Census 1984" has "n" as the value column, where "WorldPop", "GRID3", and "GHS-POP" have "age"\. .*stack them under one name in this step's Configure…, under Value column/);
   const result=appendTables([cases,cases,matched]);
   assert.deepEqual(result.missing,[{column:'plz',rows:2,table:1},{column:'plz',rows:2,table:2}]);
   assert.match(appendSentence(result,{}),/"plz" is empty on the 2 rows from table 1/);
@@ -187,4 +187,18 @@ test('a column lined up under two names fills both',()=>{
   const made=appendTables([census,model(),model()],{tableCount:3,nameSource:true,sourceColumn:'source',labels:['census','a','b']});
   assert.deepEqual(made.table.rows.slice(0,3).map(r=>[r.key.id,r.key.name]),names.map(n=>[n,n]));
   assert.ok(!made.table.keys.includes('geoboundaries_name'));
+});
+
+/** ONE NAME FOR EVERY VALUE COLUMN, chosen where the tables meet (2026-11-29). A wide read names its value from the file,
+ *  so a census's "total" meets the models' "population"; the stack names them, and the units are still compared. */
+test('value columns named differently stack under a chosen name, and the units still have to agree',()=>{
+  const t=(valueField,unit,name,value)=>({kind:'data-table',keys:['name'],valueField,unit,
+    rows:[{key:{name},value}],rowCount:1,missingValueCount:0});
+  const census=t('total','persons','Gasabo',530907),model=t('population','people','Gasabo',512000);
+  assert.throws(()=>appendTables([census,model],{}),/as the value column.*under Value column/);
+  const {table}=appendTables([census,model],{valuesAs:'population'});
+  assert.equal(table.valueField,'population');
+  assert.deepEqual(table.rows.map(r=>r.value),[530907,512000]);
+  assert.throws(()=>appendTables([census,t('population','houses','Gasabo',1)],{valuesAs:'population'}),/unit|counts in/i);
+  assert.throws(()=>appendTables([census,model],{valuesAs:'name'}),/already a column/);
 });

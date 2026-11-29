@@ -51,10 +51,14 @@ function OperationNode({id,data,selected}:NodeProps<OperationFlowNode>) {
   // keyboard or screen reader is the Inspector's list for each input (the Section 508 audit, 2026-11-16).
   return <div data-node-role={role} className={`node ${t.color} ${selected?'selected':''} ${data.status==='running'?'running':''} ${data.status==='failed'?'failed':''} ${data.glow?'just-finished':''} ${data.flagged??data.alert?'alerting':''}`}>
     <div className="node-heading">{sourceSymbol(type)?<span className="node-icon"><Symbol symbol={sourceSymbol(type)!}/></span>:<span className="node-icon">{t.icon}</span>}<div><strong>{data.label}</strong><span className="node-id">{t.group}</span></div></div>
-    {/* THE WIDGET'S OWN DESCRIPTION, THE SAME ON EVERY NODE OF ITS KIND, ON THE SELECTED NODE ONLY (the practitioner,
-        2026-11-27): Point data's ran four lines on every Point data node, and the port rows of 0.204.0 made nodes tall
-        enough to overlap in nine of eleven examples. A subtitle that says something about this node stays. */}
-    {(selected||data.subtitle!==t.description)&&<div className="node-subtitle">{data.subtitle}</div>}
+    {/* THE WIDGET'S OWN DESCRIPTION, THE SAME ON EVERY NODE OF ITS KIND, IS NOT ON THE CANVAS. From 2026-11-27 it showed
+        on the selected node only; selected, a node grew by it over the node beneath (Hagelloch's Point data node, 145 to
+        236 px on Chromium), and a click meant for that node landed on the selected one. The practitioner, 2026-11-28:
+        a node is the same size selected as not. A subtitle that says something about this node stays. */}
+    {data.subtitle!==t.description&&<div className="node-subtitle">{data.subtitle}</div>}
+    {/* ON HOVER INSTEAD (the practitioner, 2026-11-28: "Description can also be on hover"), over the canvas and not in
+        the node's height, at 14 px: the browser's own title box draws smaller system text. */}
+    <div className="hover-description" aria-hidden="true">{t.description}</div>
     {t.inputs.length>0&&<div className="node-ports">
       {inputsIn.map(({port,kind,from})=>{const symbol=symbolOf(kind),role=roleOf(port);
         return <div className="node-port-row" key={port} title={`${role?`${role}: `:''}${SYMBOL_WORDS[symbol]} from ${from}`}>

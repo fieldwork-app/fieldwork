@@ -251,6 +251,62 @@ Then:
    running and accepted this key*, or why not.
 3. Press **Download encrypted credentials** to keep it.
 
+## Make an OpenAlex API key
+
+OpenAlex is an open catalogue of research papers. Fieldwork's literature search will read it (experiment 232; not yet
+built). It answers without a key, but a free key gives you ten times the daily allowance, about 1,000 searches a day
+instead of 100, and is needed to see more than the first page of results.
+
+1. Go to [openalex.org/signup](https://openalex.org/signup). Either press **Sign up with ORCID**, or type **Your name**
+   and **Email address** and press **Send signup link**.
+2. If you used your email, open the link OpenAlex sends you. There is no password: next time, **Log in** sends you a
+   new link, or use ORCID. The key does not work until your email address is confirmed.
+3. Go to **Settings**, **API key** ([openalex.org/settings/api-key](https://openalex.org/settings/api-key)) and press
+   **Copy**. (**Show** displays it, if you would rather select it.)
+
+You can come back to that page to copy the key again. **Rotate** replaces it with a new one; the old one stops working,
+at once or after the delay you choose.
+
+## Fill in the form for an OpenAlex key
+
+| Field | What to type | Example |
+| --- | --- | --- |
+| **Reference** | A short name of your own, unique in this file. | `openalex` |
+| **Provider identifier** | Exactly `openalex`, lower case. | `openalex` |
+| **Label** | Optional: what you will recognise in a list. | `OpenAlex` |
+| **Allowed HTTPS origin** | Exactly `https://api.openalex.org`, with no slash at the end. | `https://api.openalex.org` |
+| **Repository it is for** | Leave empty. | |
+| **API key** | Paste the key you copied. | |
+
+Then press **Add and activate**, and **Download encrypted credentials** to keep it.
+
+Everyone makes their own key: what it is used for is counted against your account.
+
+## Make a Semantic Scholar API key
+
+Semantic Scholar is a catalogue of research papers with their citations. Fieldwork's literature search will read it
+(experiment 232; not yet built). It answers without a key, but then you share one allowance with everyone else who has
+none, and are often refused. A key gives you 1 request a second of your own.
+
+1. Ask for a key on Semantic Scholar's API page,
+   [semanticscholar.org/product/api](https://www.semanticscholar.org/product/api), with the request form there.
+2. The form asks you to agree to back off when refused, and to its API licence agreement. A key not used for about 60
+   days may be removed.
+3. The key arrives by email. Copy it.
+
+## Fill in the form for a Semantic Scholar key
+
+| Field | What to type | Example |
+| --- | --- | --- |
+| **Reference** | A short name of your own, unique in this file. | `semantic-scholar` |
+| **Provider identifier** | Exactly `semantic-scholar`, lower case, with the hyphen. | `semantic-scholar` |
+| **Label** | Optional: what you will recognise in a list. | `Semantic Scholar` |
+| **Allowed HTTPS origin** | Exactly `https://api.semanticscholar.org`, with no slash at the end. | `https://api.semanticscholar.org` |
+| **Repository it is for** | Leave empty. | |
+| **API key** | Paste the key from Semantic Scholar's email. | |
+
+Then press **Add and activate**, and **Download encrypted credentials** to keep it.
+
 ## When something does not work
 
 - **"No repositories found" when choosing the repository on GitHub's token page**: the **Resource owner** at the top of
@@ -281,5 +337,13 @@ Then:
 - **Supabase answered with another number, or could not be reached**: a free project pauses after a week without use.
   Open it in Supabase's dashboard and restore it. Check too that **Allowed HTTPS origin** is `https://`, the Project
   ID and `.supabase.co`, exactly.
+- **OpenAlex refuses the key**: confirm your email address from OpenAlex's message first; the key does not work until
+  then. If it was rotated on OpenAlex's site, copy the new one from **Settings**, **API key**, and add it again under the
+  same **Reference**.
+- **OpenAlex says the day's allowance is used up (429)**: it starts again at midnight UTC, which is 8 in the morning in
+  Manila and 7 in the evening the day before in Washington.
+- **Semantic Scholar refuses the key (403)**: a key unused for about 60 days may have been removed. Ask for a new one.
+- **Semantic Scholar says too many requests (429)**: Fieldwork waits and asks again, longer each time, as the key
+  request form promised. Without a key this happens often, because everyone without one shares a single allowance.
 - **A lost laptop**: on GitHub, **Fine-grained tokens**, delete that laptop's token. The file on the laptop is then
   useless even to someone who learns its passphrase.

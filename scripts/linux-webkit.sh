@@ -25,6 +25,12 @@ IMAGE_DIGEST='sha256:06a9939e57531807f8d5fd76ce44b53165ffb7d7501d87ab10e285c20b1
 IMAGE="mcr.microsoft.com/playwright@${IMAGE_DIGEST}"
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# THE SIBLING REPOSITORIES (2026-11-28). Tests find the example repos, boundaries, census-tables and
+# the rest as siblings of this checkout (`new URL('../../example-…', import.meta.url)`), as CI puts
+# them, and skip when they are absent: draft-products, outline and note-image were never run here.
+# The parent directory is mounted read-only and each sibling linked beside the copy, so the
+# container sees what this machine has checked out, at whatever commit it is on.
+PARENT="$(cd "$REPO/.." && pwd)"
 
 # The image ships the browser builds for exactly one Playwright version. Installing a different one
 # from the lockfile leaves `npx playwright test` looking for a browser revision that is not in the
@@ -56,6 +62,7 @@ if [ -n "${FIELDWORK_DOCKER_MEMORY:-}" ]; then LIMITS+=("--memory=${FIELDWORK_DO
 # script takes a browser list and FIELDWORK_BROWSERS=chromium is a legitimate thing to ask for.
 exec docker run --rm -t --init --ipc=host "${LIMITS[@]}" \
   -v "$REPO:/src:ro" \
+  -v "$PARENT:/siblings:ro" \
   -v "$OUT:/out" \
   -e "FIELDWORK_BROWSERS=${FIELDWORK_BROWSERS:-webkit}" \
   -e "CI=${CI:-1}" \
@@ -63,6 +70,15 @@ exec docker run --rm -t --init --ipc=host "${LIMITS[@]}" \
     mkdir -p /work
     tar -C /src --exclude=./node_modules --exclude=./.git --exclude=./test-results \
       --exclude=./playwright-report -cf - . | tar -C /work -xf -
+    # The copy is /work, so its siblings are at /. A name the system already uses there (etc, build
+    # and the like) is left alone; no repository is named so.
+    linked=0
+    for d in /siblings/*/; do
+      n=$(basename "$d")
+      [ -e "/$n" ] && continue
+      ln -s "$d" "/$n"; linked=$((linked+1))
+    done
+    echo "$linked sibling repositories linked from $(basename "'"$PARENT"'")."
     cd /work
     echo "node $(node --version) on $(uname -m) $(. /etc/os-release && echo "$PRETTY_NAME")"
     npm ci --no-audit --no-fund

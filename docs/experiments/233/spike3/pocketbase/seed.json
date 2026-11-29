@@ -1,0 +1,7 @@
+{
+  "note": "Synthetic test credentials for experiment 233 spike 3 only. Generated 2026-11-28T16:40:29Z. Not real people.",
+  "superuser": {"email": "superuser@example.test", "password": "z0hApoSM0gFxELpWpderEj1a"},
+  "facilitator": {"email": "facilitator@example.test", "password": "TskaCDH6edUIj_yZaoH5xmjG"},
+  "otherFacilitator": {"email": "facilitator-n@example.test", "password": "6NswNCQSRUIxjxx3YWM-Kn86"},
+  "outsider": {"email": "outsider@example.test", "password": "sgEe_BKR0ACZeL1DlwCemkFQ"}
+}

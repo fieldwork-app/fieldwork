@@ -44,7 +44,7 @@
   "parity only": 10,
   "example, lab not applicable": 7,
   "example+parity": 22,
-  "neither applies": 1
+  "neither applies": 2
  },
  "compositionsUsedByNoExample": [
   "compute_walking_catchment"
@@ -238,6 +238,15 @@
    "labOwed": true,
    "fieldUse": [],
    "rung": "example only"
+  },
+  {
+   "nodeType": "find_literature_for_terms",
+   "exampleUses": [],
+   "exampleUseCount": 0,
+   "lab": "none",
+   "labOwed": false,
+   "fieldUse": [],
+   "rung": "neither applies"
   },
   {
    "nodeType": "find_satellite_products",

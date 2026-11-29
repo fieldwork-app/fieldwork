@@ -1,0 +1,193 @@
+{
+ "source": "semantic-scholar",
+ "recorded": "2026-11-29T04:11:01.720Z",
+ "request": "https://api.semanticscholar.org/graph/v1/paper/search/bulk?query=%28Ebola+%7C+%22Ebola+virus+disease%22%29+%2B+%28bats+%7C+%22fruit+bats%22%29+%2B+mining&fields=paperId%2CexternalIds%2Ctitle%2Cyear%2CpublicationDate%2Cauthors%2Cvenue%2CpublicationTypes%2CisOpenAccess%2CopenAccessPdf%2CcitationCount%2Cabstract&year=2014-2024",
+ "status": 200,
+ "body": {
+  "total": 4,
+  "token": null,
+  "data": [
+   {
+    "paperId": "3f0d7d1e49d664f8034c56a837be0aab3a4eee39",
+    "externalIds": {
+     "MAG": "2345114094",
+     "CorpusId": 75238759
+    },
+    "title": "Analysis of J48 Algorithm in Classification-Ebola Virus",
+    "venue": "",
+    "year": 2014,
+    "citationCount": 2,
+    "isOpenAccess": false,
+    "openAccessPdf": {
+     "url": "",
+     "status": null,
+     "license": null
+    },
+    "publicationTypes": null,
+    "publicationDate": "2014-10-18",
+    "authors": [
+     {
+      "authorId": "2562407929",
+      "name": "J. Mahesh"
+     },
+     {
+      "authorId": "2095474055",
+      "name": "K. V. Naganjaneyulu"
+     },
+     {
+      "authorId": "83263998",
+      "name": "P. Likitha"
+     },
+     {
+      "authorId": "2535115314",
+      "name": "K. N. S. Sindhu Aishwarya"
+     }
+    ],
+    "abstract": null
+   },
+   {
+    "paperId": "6311b3833125af130fb73fbfe4db220bf7e4dbba",
+    "externalIds": {
+     "MAG": "2765340839",
+     "CorpusId": 80387415
+    },
+    "title": "Mining industry must adapt to Ebola, Indaba delegates warned",
+    "venue": "",
+    "year": 2015,
+    "citationCount": 0,
+    "isOpenAccess": false,
+    "openAccessPdf": {
+     "url": "",
+     "status": null,
+     "license": null
+    },
+    "publicationTypes": null,
+    "publicationDate": null,
+    "authors": [
+     {
+      "authorId": "1801571",
+      "name": "Laura Syrett"
+     }
+    ],
+    "abstract": null
+   },
+   {
+    "paperId": "99aa0a01374ce67aa0539606f8fb6ff6d0a3787b",
+    "externalIds": {
+     "MAG": "3158096864",
+     "PubMedCentral": "9461520",
+     "DOI": "10.1016/j.puhip.2021.100095",
+     "CorpusId": 235516264,
+     "PubMed": "36101577"
+    },
+    "title": "The need to adopt planetary health approach in understanding the potential influence of climate change and biodiversity loss on zoonotic diseases outbreaks",
+    "venue": "Public Health in Practice",
+    "year": 2021,
+    "citationCount": 13,
+    "isOpenAccess": true,
+    "openAccessPdf": {
+     "url": "https://www.sciencedirect.com/science/article/pii/S2666535221000203/pdf",
+     "status": "GOLD",
+     "license": "CCBYNCND",
+     "disclaimer": "Notice: Paper or abstract available at https://pmc.ncbi.nlm.nih.gov/articles/PMC9461520, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationTypes": [
+     "JournalArticle",
+     "Review"
+    ],
+    "publicationDate": "2021-02-08",
+    "authors": [
+     {
+      "authorId": "2105483996",
+      "name": "Y. Tajudeen"
+     },
+     {
+      "authorId": "2105482653",
+      "name": "I. Oladunjoye"
+     },
+     {
+      "authorId": "2114371586",
+      "name": "A. Adebayo"
+     },
+     {
+      "authorId": "121465944",
+      "name": "Y. Adebisi"
+     }
+    ],
+    "abstract": "license (http://creativecommons.org/licenses/by-nc-nd/4.0/). Zoonoses, which are diseases that are transmitted naturally from animals to humans, are one of the leading public health threats [1]. Globally, the World Health Organization estimated about 1 billion cases of illness and millions of death per annum from zoonoses, thus a public health concern to the human population [1]. Apparently, only a few existing scientific publications on zoonoses show that climate change and biodiversity loss have a part to play in the incidence and distributions of zoonotic diseases in the human population. Impact of climate change and biodiversity loss on zoonotic diseases which is evident by shifts in distribution and behavioral changes of vectors and animals’ species contribute to the spread and emergence of zoonotic diseases [2]. Several studies allude to the fact that a common factor in the emergence of zoonotic disease outbreaks is their coincidence with climate change and biodiversity loss. Outbreaks of Chikungunya fever, West Nile fever, Hantavirus, Lyme disease, Lujo virus, and Ebola disease have been linked with climate change and biodiversity loss as shown in reviews by Rajan and colleagues, and Naicker respectively [2,3]. Therefore, understanding the potential effects of climate change and biodiversity loss on the spread of zoonotic diseases, as well as addressing the diverse threats to human health and well-being in today’s world requires a ‘planetary health’ approach. Emergence and re-emergence of zoonotic diseases are increasingly high as a result of human exploitation of earth’s natural resources and ecosystems through anthropogenic activities that lead to land-use change (mining, deforestation, land conversion, bush burning) and agricultural practices to respond to the rising human population’s increasing needs for animal-derived foods and energy—are the main drivers of climate change and biodiversity loss, thus posing a risk to the human population [4]. Consequently, the 15th edition of the 2020 Global Risks Report placed environmental risks like climate change and loss of biodiversity as the top recognized and impactful risk globally [5], and not the risk of zoonotic diseases caused by human pathogens. Evidently, the Global Risks Report is right as the origins of zoonotic diseases like Ebola virus outbreak between the years, 2014–2016 in West Africa stem from environmental degradation particularly, deforestation, which probably forced bats—the vector of the disease, out of their usual habitat into new"
+   },
+   {
+    "paperId": "d7772aa0098f2da906f3252c727d710e207e9b69",
+    "externalIds": {
+     "MAG": "3040304153",
+     "PubMedCentral": "7329513",
+     "DOI": "10.1186/s12879-020-05187-0",
+     "CorpusId": 220293842,
+     "PubMed": "32611400"
+    },
+    "title": "A retrospective cohort investigation of seroprevalence of Marburg virus and ebolaviruses in two different ecological zones in Uganda",
+    "venue": "BMC Infectious Diseases",
+    "year": 2020,
+    "citationCount": 20,
+    "isOpenAccess": true,
+    "openAccessPdf": {
+     "url": "https://bmcinfectdis.biomedcentral.com/track/pdf/10.1186/s12879-020-05187-0",
+     "status": "GOLD",
+     "license": "CCBY",
+     "disclaimer": "Notice: Paper or abstract available at https://pmc.ncbi.nlm.nih.gov/articles/PMC7329513, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationTypes": [
+     "JournalArticle"
+    ],
+    "publicationDate": "2020-01-15",
+    "authors": [
+     {
+      "authorId": "5721097",
+      "name": "L. Nyakarahuka"
+     },
+     {
+      "authorId": "5476450",
+      "name": "I. Schafer"
+     },
+     {
+      "authorId": "49116606",
+      "name": "S. Balinandi"
+     },
+     {
+      "authorId": "4644328",
+      "name": "S. Mulei"
+     },
+     {
+      "authorId": "13667803",
+      "name": "A. Tumusiime"
+     },
+     {
+      "authorId": "35560782",
+      "name": "J. Kyondo"
+     },
+     {
+      "authorId": "6630369",
+      "name": "B. Knust"
+     },
+     {
+      "authorId": "144243372",
+      "name": "J. Lutwama"
+     },
+     {
+      "authorId": "49096766",
+      "name": "P. Rollin"
+     },
+     {
+      "authorId": "6246797",
+      "name": "S. Nichol"
+     },
+     {
+      "authorId": "4499744",
+      "name": "T. Shoemaker"
+     }
+    ],
+    "abstract": "Background Uganda has experienced seven Ebola Virus Disease (EVD) outbreaks and four Marburg Virus Disease (MVD) outbreaks between 2000 and 2019. We investigated the seroprevalence and risk factors for Marburg virus and ebolaviruses in gold mining communities around Kitaka gold mine in Western Uganda and compared them to non-mining communities in Central Uganda. Methods A questionnaire was administered and human blood samples were collected from three exposure groups in Western Uganda (gold miners, household members of miners, non-miners living within 50 km of Kitaka mine). The unexposed controls group sampled was community members in Central Uganda far away from any gold mining activity which we considered as low-risk for filovirus infection. ELISA serology was used to analyse samples, detecting IgG antibodies against Marburg virus and ebolaviruses (filoviruses). Data were analysed in STATA software using risk ratios and odds ratios. Results Miners in western Uganda were 5.4 times more likely to be filovirus seropositive compared to the control group in central Uganda (RR = 5.4; 95% CI 1.5–19.7) whereas people living in high-risk areas in Ibanda and Kamwenge districts were 3.6 more likely to be seropositive compared to control group in Luweeero district (RR = 3.6; 95% CI 1.1–12.2). Among all participants, filovirus seropositivity was 2.6% (19/724) of which 2.3% (17/724) were reactive to Sudan virus only and 0.1% (1/724) to Marburg virus. One individual seropositive for Sudan virus also had IgG antibodies reactive to Bundibugyo virus. The risk factors for filovirus seropositivity identified included mining (AOR = 3.4; 95% CI 1.3–8.5), male sex (AOR = 3.1; 95% CI 1.01–9.5), going inside mines (AOR = 3.1; 95% CI 1.2–8.2), cleaning corpses (AOR = 3.1; 95% CI 1.04–9.1) and contact with suspect filovirus cases (AOR = 3.9, 95% CI 1.04–14.5). Conclusions These findings indicate that filovirus outbreaks may go undetected in Uganda and people involved in artisan gold mining are more likely to be exposed to infection with either Marburg virus or ebolaviruses, likely due to increased risk of exposure to bats. This calls for active surveillance in known high-risk areas for early detection and response to prevent filovirus epidemics."
+   }
+  ]
+ }
+}

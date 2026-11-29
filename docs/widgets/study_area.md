@@ -27,8 +27,8 @@ level is checked before anything is downloaded, so you see how many units there 
 detailed they are before committing. You then pick the units you want, and the shape you get is the
 one the source published, vertex for vertex.
 
-The shape is stored in longitude, latitude order (CRS84). Applying it writes N3 facts you can read
-in the **N3 & evidence** tab.
+The shape is stored in longitude, latitude order (WGS84, EPSG:4326; CRS84), shown under **Coordinate reference system**
+in the editor. Applying it writes N3 facts you can read in the **N3 & evidence** tab.
 
 ## What you connect
 
@@ -106,6 +106,17 @@ Beside its countries, **Its units are called** says, once, what the area's units
 and maps read it where their text says {units} or {unit}. Where it is left empty, the boundary's own name for its level
 is used, if it gives one; geoBoundaries gives *Unknown* for some, and a file read from disk none. Editing the area on
 the map keeps it, and the countries.
+
+### Measuring in metres: the UTM zone
+
+A study area has no zone of its own, but it is where the zone is decided: whatever measures in metres afterwards (area,
+distance, a buffer, travel time) projects to a UTM zone, and the first measuring step is offered the zone that holds most
+of the coordinates on the canvas. Nothing is set by the study area. Each measuring step shows the zone it suggests in its
+own Configure dialog, with how far that zone stretches ground distance over this area.
+
+An area that spans two zones has no single right one. The choice is which side to keep whole: the zone holding most of
+the area stretches the far side more. A zone off by one costs about 0.17% at London's latitude and 0.47% at 15°N; a
+coordinate more than 6 degrees from the zone's central meridian is refused.
 
 ## What it will not do
 

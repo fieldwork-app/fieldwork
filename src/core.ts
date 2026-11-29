@@ -50,7 +50,7 @@ import type {Reasoner} from './worker-types.js';
 import type {AreaValue,CoverageValue,DisplayValue,WorkflowRun,Output,Receipt,NearestRow,StepSummary} from './results.js';
 import {declarationGaps,dataIssuesOf} from './results.js';
 import {isRecord,required} from './guards.js';
-export interface ExecutionInputs {samples:PointCollection&{sourceNodeId?:string;sourceKind?:string};area:import('./results.js').AreaValue;area2:AreaValue;polygons:Polygons;subjects:PointCollection;network:Network;sites:PointCollection;reached:PointCollection;points:PointCollection&{spatialReference?:import('./types.js').AnySpatialReference};original:PointCollection;moved:PointCollection;pumps:PointCollection;originalCenter:MeanCenter;movedCenter:MeanCenter;comparison:PointComparison;raster:RasterGrid;friction:RasterGrid;origins:PointCollection;places:PointCollection;table:import('./data-table.js').DataTable;projections:import('./sea-level.js').ProjectionTable;series:import('./case-series.js').SeriesTable;records:PointCollection;cases:import('./data-table.js').DataTable;related:import('./data-table.js').DataTable;list:import('./data-table.js').DataTable;rates:import('./data-table.js').DataTable&{rate?:import('./rate.js').RateResult};assignments:import('./sea-level.js').AssignmentTable;coverage?:CoverageValue;candidates:PointCollection;distances:{rows:NearestRow[];centers:PointFeature[];method:string};alert:ParamsByType['alert'];decisions:DisplayValue;design:import('./study-design.js').DeclaredDesign}
+export interface ExecutionInputs {samples:PointCollection&{sourceNodeId?:string;sourceKind?:string};area:import('./results.js').AreaValue;area2:AreaValue;polygons:Polygons;subjects:PointCollection;network:Network;sites:PointCollection;reached:PointCollection;points:PointCollection&{spatialReference?:import('./types.js').AnySpatialReference};original:PointCollection;moved:PointCollection;pumps:PointCollection;originalCenter:MeanCenter;movedCenter:MeanCenter;comparison:PointComparison;raster:RasterGrid;friction:RasterGrid;origins:PointCollection;places:PointCollection;table:import('./data-table.js').DataTable;projections:import('./sea-level.js').ProjectionTable;series:import('./case-series.js').SeriesTable;records:PointCollection;cases:import('./data-table.js').DataTable;terms:import('./data-table.js').DataTable;related:import('./data-table.js').DataTable;list:import('./data-table.js').DataTable;rates:import('./data-table.js').DataTable&{rate?:import('./rate.js').RateResult};assignments:import('./sea-level.js').AssignmentTable;coverage?:CoverageValue;candidates:PointCollection;distances:{rows:NearestRow[];centers:PointFeature[];method:string};alert:ParamsByType['alert'];decisions:DisplayValue;design:import('./study-design.js').DeclaredDesign}
 /** WHAT A STEP IS GIVEN TO RUN (code review, 2026-11-25): its node, the values on its inputs, and the run's shared
  *  records. Each step type's function in a run-*.ts module takes this rather than closing over the executor, so what a
  *  step can reach is written down. `markDrawn` tells the executor a step has just let the page draw. */
@@ -247,6 +247,11 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   // states what crossing a metre of each cell costs, and the walk accumulates that cost cell to cell.
   // A COLUMN'S TERMS LINKED TO WIKIDATA (experiment 232). Semantic reasoning, beside Apply ruleset: attaching an
   // identity from an outside authority is a semantic act, not a summary.
+  // LITERATURE FOR EACH TERM (experiment 232), beside Map to a vocabulary: both take terms to an outside authority, and
+  // both keep what a person did there rather than asking again at run time.
+  find_literature_for_terms:{title:'Find literature for each term',group:'Semantic reasoning',icon:'\u2261',color:'purple',
+    description:'Search published literature for a table of terms, grouped as concepts, and keep what each source returned, when and by whom, as a table of works',
+    inputs:[['terms','table']],output:'table'},
   map_terms_to_vocabulary:{title:'Map a column\u2019s terms to a vocabulary',group:'Semantic reasoning',icon:'\u2387',color:'purple',
     description:'Give each term in a column the entity a person judged it to name in a published vocabulary, so the rows carry an identifier that means something outside this workflow',
     inputs:[['records','table']],output:'table'},
@@ -920,7 +925,9 @@ export function validateWorkflow(raw:unknown):Workflow {
       // contract is checked once a table exists, and execution refuses to run without one.
       if(t.rows.length){
         if(!Array.isArray(n.params.keys)||!n.params.keys.length)throw new Error('Tabular input needs at least one key column.');
-        if(typeof n.params.valueField!=='string'||!n.params.valueField)throw new Error('Tabular input needs a value column.');
+        // A LIST, read wide with no value column, holds none (2026-11-29).
+        const list=n.params.wide!==undefined&&Array.isArray(n.params.wide.valueFields)&&!n.params.wide.valueFields.length;
+        if(typeof n.params.valueField!=='string'||(!n.params.valueField&&!list))throw new Error('Tabular input needs a value column.');
         if(t.keys.join('\u0000')!==n.params.keys.join('\u0000')||t.valueField!==n.params.valueField)throw new Error('The saved table does not match its declared key and value columns.');
         // THE WIDE SELECTION, checked against the table it claims to have produced. A wide file
         // melts to keys = [...subject keys, measureKey], so the two descriptions are redundant
@@ -930,11 +937,12 @@ export function validateWorkflow(raw:unknown):Workflow {
         if(wide!==undefined){
           if(!Array.isArray(wide.keys)||!wide.keys.length||!wide.keys.every(k=>typeof k==='string'&&k))
             throw new Error('A wide table input needs the subject key columns it was read with.');
-          if(!Array.isArray(wide.valueFields)||!wide.valueFields.length||!wide.valueFields.every(k=>typeof k==='string'&&k))
+          if(!Array.isArray(wide.valueFields)||!wide.valueFields.every(k=>typeof k==='string'&&k))
             throw new Error('A wide table input needs the value columns it was read with.');
           if(typeof wide.measureKey!=='string'||!wide.measureKey)
             throw new Error('A wide table input needs the name of the column holding the variable names.');
-          if([...wide.keys,wide.measureKey].join('\u0000')!==n.params.keys.join('\u0000'))
+          // A list, read with no value column, adds no measure column (2026-11-29).
+          if([...wide.keys,...(wide.valueFields.length?[wide.measureKey]:[])].join('\u0000')!==n.params.keys.join('\u0000'))
             throw new Error('The wide selection does not describe this table: its subject keys and '
               +'measure column must together be the table\'s key columns.');
           if(new Set(wide.valueFields).size!==wide.valueFields.length)
@@ -996,6 +1004,18 @@ export function validateWorkflow(raw:unknown):Workflow {
     }
     if(n.type==='clip_raster'&&n.params.cutline!==undefined){if(!n.params.cutline||!['bbox','polygon'].includes(n.params.cutline.selectionMode))throw new Error('Invalid clip boundary settings.');validateDrawnGeometry(n.params.cutline.geometry);}
     if(n.type==='raster_input'||n.type==='clip_raster'){if(typeof n.params.label!=='string'||!n.params.label.trim()||n.params.label.length>60)throw new Error('Raster node names require 1-60 characters.');if(n.type==='raster_input'&&n.params.asset)validateRasterAsset(n.params.asset);if(n.type==='clip_raster'){if(!n.params.method)throw new Error('Choose a raster mask method.');validateClipOptions(n.params);}}
+    if(n.type==='find_literature_for_terms'){
+      if(typeof n.params.conceptColumn!=='string'||typeof n.params.termColumn!=='string')
+        throw new Error('Choose which column of the terms table names the concept and which holds the term.');
+      const sources=n.params.sources;
+      if(!Array.isArray(sources)||sources.some(x=>!['openalex','europe-pmc','semantic-scholar'].includes(x)))
+        throw new Error('The sources searched are OpenAlex, Europe PMC and Semantic Scholar.');
+      const years=n.params.years;
+      if(years!==undefined)for(const y of [years.from,years.to])
+        if(y!==undefined&&!(Number.isInteger(y)&&y>=1000&&y<=9999))throw new Error(`${y} is not a year.`);
+      if(n.params.search!==undefined&&(typeof n.params.search!=='object'||!Array.isArray(n.params.search?.items)))
+        throw new Error('The searches kept on this step could not be read.');
+    }
     if(n.type==='map_terms_to_vocabulary'){
       if(typeof n.params.column!=='string')throw new Error('Choose the column whose terms are linked.');
       if(n.params.linkColumn!==undefined&&(typeof n.params.linkColumn!=='string'||n.params.linkColumn.length>60))
@@ -1029,6 +1049,7 @@ export function validateWorkflow(raw:unknown):Workflow {
       if(!['file','border','drawn'].includes(n.params.inputMethod))throw new Error('A line layer is read from a file, taken from two study areas\' border, or drawn on a map.');
       if(n.params.toleranceM!==undefined&&!(n.params.toleranceM>0&&n.params.toleranceM<=10_000))throw new Error('The distance within which two outlines count as one border is more than 0 m and at most 10 km.');}
     if(n.type==='detect_unusual_counts'){if(typeof n.params.label!=='string'||!n.params.label.trim()||n.params.label.length>100)throw new Error('Name the detection using 1–100 characters.');detectSettings(n.params);}
+    if(n.type==='append_rows'&&n.params.valuesAs!==undefined&&(typeof n.params.valuesAs!=='string'||!n.params.valuesAs.trim()))throw new Error('Name the value column the tables are stacked under, or leave each its own.');
     if(n.type==='append_rows'&&n.params.tableCount!==undefined&&(!Number.isInteger(n.params.tableCount)||n.params.tableCount<2))throw new Error('Append rows stacks two tables or more.');
     if((n.type==='map_output'||n.type==='table_output'||n.type==='deduplicate_points')&&n.params.pointInputCount!==undefined&&(!Number.isInteger(n.params.pointInputCount)||n.params.pointInputCount<1||n.params.pointInputCount>MAX_POINT_LAYERS))throw new Error(`Use 1–${MAX_POINT_LAYERS} point input ports.`);
     if(n.type==='space_time_scan')validateScanParams(n.params as never);

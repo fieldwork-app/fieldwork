@@ -215,6 +215,33 @@ fw:linkAuthority a owl:DatatypeProperty; rdfs:domain fw:TermLinking; rdfs:range 
 fw:namedByTerm a owl:DatatypeProperty; rdfs:range xsd:string;
   rdfs:label "A term a person judged to name this entity";
   rdfs:comment "No domain: the subject is an entity in an outside authority rather than anything this vocabulary defines, which is the point of asserting it. It reads from the entity back to the local term, so a reader following the link can see what it was taken to mean here.".
+fw:LiteratureSearch a owl:Class; rdfs:subClassOf prov:Activity;
+  rdfs:label "Literature searched for a set of terms"; fw:implementationStatus "implemented";
+  rdfs:comment "A PERSON'S ACT, AT A TIME: a query built from concepts and their terms, sent to one or more bibliographic sources, and what each returned kept as it was. A work it found matched the words of the query; it is not evidence for the question until a person has judged it. A later run reads what was kept and does not search again, so the result describes what the sources held on the day of the search, not today. Experiment 232.".
+fw:SourceSearch a owl:Class;
+  rdfs:label "One source asked, within a literature search";
+  rdfs:comment "Its request as sent, without any key; whether it answered, refused or could not be reached; what it reported holding and how many works it returned, which is its first page. A refusal is kept and named, never counted as nothing found.".
+fw:searchedBy a owl:DatatypeProperty; rdfs:domain fw:LiteratureSearch; rdfs:range xsd:string;
+  rdfs:label "Who searched, as their open identity names them".
+fw:searcherIdentifier a owl:DatatypeProperty; rdfs:domain fw:LiteratureSearch; rdfs:range xsd:string;
+  rdfs:label "The searcher's identifier, where their identity carries one".
+fw:searchStrategy a owl:DatatypeProperty; rdfs:domain fw:LiteratureSearch; rdfs:range xsd:string;
+  rdfs:label "The query as asked, as JSON";
+  rdfs:comment "Concepts and their terms, excluded terms, years, open access, language and whether full text was searched: what the person asked, before any source's translation of it.".
+fw:foundWorkCount a owl:DatatypeProperty; rdfs:domain fw:LiteratureSearch; rdfs:range xsd:nonNegativeInteger;
+  rdfs:label "Works kept, after duplicates by DOI".
+fw:receivedWorkCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger;
+  rdfs:label "Works received, before duplicates were merged".
+fw:searchedSource a owl:ObjectProperty; rdfs:domain fw:LiteratureSearch; rdfs:range fw:SourceSearch;
+  rdfs:label "A source asked in this search".
+fw:sourceName a owl:DatatypeProperty; rdfs:domain fw:SourceSearch; rdfs:range xsd:string;
+  rdfs:label "The source's name".
+fw:sourceRequest a owl:DatatypeProperty; rdfs:domain fw:SourceSearch; rdfs:range xsd:string;
+  rdfs:label "The request as sent, without any key".
+fw:sourceOutcome a owl:DatatypeProperty; rdfs:domain fw:SourceSearch; rdfs:range xsd:string;
+  rdfs:label "Answered, refused or failed".
+fw:reportedWorkCount a owl:DatatypeProperty; rdfs:domain fw:SourceSearch; rdfs:range xsd:nonNegativeInteger;
+  rdfs:label "How many works the source said it held".
 fw:GroundTravelTime a owl:Class;
   rdfs:label "Travel time over ground"; fw:implementationStatus "implemented"; rdfs:subClassOf fw:SpatialOperation;
   rdfs:comment "Cheapest accumulated cost from the nearest of several origins across a friction surface -- a raster whose cell value is the cost of crossing one metre of that cell -- read at stated places. Distinct from fw:NetworkReachability, which traverses a published street graph at one assumed speed: this traverses ground, and the cost comes from the file rather than from an assumption. It is NOT a route. The walk steps between cell centres in eight directions and charges the metres between them times the mean friction of the pair, so no line it implies is a path anybody takes, and two places in one cell cannot be told apart. The answer is asserted at points and never as a raster, because a computed surface has no file and would otherwise carry the source raster's digest while holding values those bytes do not produce.".

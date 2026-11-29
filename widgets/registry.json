@@ -613,7 +613,7 @@
   {
    "id": "urn:fieldwork:widget:clip_points_to_area",
    "nodeType": "clip_points_to_area",
-   "currentVersion": "0.4.0",
+   "currentVersion": "0.4.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -634,6 +634,11 @@
      "version": "0.4.0",
      "path": "widgets/releases/clip_points_to_area/0.4.0.json",
      "sha256": "95935a688e22372901e6787f2ce84caec29232c9a27e31d9fbb53fe779c7d6d2"
+    },
+    {
+     "version": "0.4.1",
+     "path": "widgets/releases/clip_points_to_area/0.4.1.json",
+     "sha256": "55514593916ac6873136930bf7ce5d14ff8db0abe3341d6fdf11fe0068d4afe9"
     }
    ]
   },
@@ -2663,7 +2668,7 @@
   {
    "id": "urn:fieldwork:widget:append_rows",
    "nodeType": "append_rows",
-   "currentVersion": "0.6.0",
+   "currentVersion": "0.7.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2714,6 +2719,11 @@
      "version": "0.6.0",
      "path": "widgets/releases/append_rows/0.6.0.json",
      "sha256": "ae6ec54aeb9cef3e156a8ffd5c624cd45462e15e13665412bed64ac2959e3d9f"
+    },
+    {
+     "version": "0.7.0",
+     "path": "widgets/releases/append_rows/0.7.0.json",
+     "sha256": "3ccf5525572475ebf9bb2f4cab5fbbcbc9f5072886dc8028757491806729c73a"
     }
    ]
   },
@@ -3071,7 +3081,7 @@
   {
    "id": "urn:fieldwork:widget:table_input",
    "nodeType": "table_input",
-   "currentVersion": "0.25.0",
+   "currentVersion": "0.26.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3232,6 +3242,11 @@
      "version": "0.25.0",
      "path": "widgets/releases/table_input/0.25.0.json",
      "sha256": "44ce34d3f06506233bc9bf77d00c23dc4cbba6b17a0faab5d4039ff6d9aa2a4f"
+    },
+    {
+     "version": "0.26.0",
+     "path": "widgets/releases/table_input/0.26.0.json",
+     "sha256": "58197bb5e66b3e55ab47190a625af5b1dce356184c2fba444a038dbf4a4a0fa6"
     }
    ]
   },
@@ -3852,6 +3867,18 @@
      "version": "0.1.0",
      "path": "widgets/releases/travel_over_ground/0.1.0.json",
      "sha256": "92efed7fa0382c6e88b39377de28c9d641371580e7cc7bc0b00b5587a90af2bb"
+    }
+   ]
+  },
+  {
+   "id": "urn:fieldwork:widget:find_literature_for_terms",
+   "nodeType": "find_literature_for_terms",
+   "currentVersion": "0.1.0",
+   "releases": [
+    {
+     "version": "0.1.0",
+     "path": "widgets/releases/find_literature_for_terms/0.1.0.json",
+     "sha256": "cee545c511842f1cc88e8422ce45d6a43b49146b5cd37c5a82602cef45698953"
     }
    ]
   },

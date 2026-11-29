@@ -207,14 +207,20 @@ export async function runClipPointsToArea(ctx:StepContext<'clip_points_to_area'>
     ?clipPointsToPolygons(inputs.points,layer as never,node.params.keepBoundary!==false,
       node.params.insideAttribute?.trim()||'inside_polygon')
     :clipPointsToArea(inputs.points,inputs.area.boundary,node.params.keepBoundary!==false);
+  // THE MASK IS WHICHEVER IS CONNECTED, for the message and the receipt as for the clip (reported 2026-11-28: a polygon
+  // layer alone was clipped by, then the study area it did not have was read, and every such run failed).
+  const maskEdge=workflow.edges.find(e=>e.to===node.id&&e.port===(layer?'polygons':'area'));
+  const maskNode=workflow.nodes.find(n=>n.id===maskEdge?.from);
+  const maskLabel=layer?((layer as {label?:string}).label||(maskNode?.params as {label?:string}|undefined)?.label||'the polygon layer')
+    :(inputs.area.label||'the study area');
   if(!clipped.collection.features.length)throw new Error(
-    `No points fall inside "${inputs.area.label||'the study area'}". `
+    `No points fall inside "${maskLabel}". `
     +`${clipped.outside} of ${clipped.inside+clipped.boundary+clipped.outside+clipped.missing} are outside it`
     +(clipped.missing?` and ${clipped.missing} carry no usable location`:'')+`. `
     +`Check that the area is the one you meant.`);
-  const areaEdge=workflow.edges.find(e=>e.to===node.id&&e.port==='area');
   const pointsEdge=workflow.edges.find(e=>e.to===node.id&&e.port==='points');
-  receipts.push(clipPointsReceipt(node,clipped,runId,areaEdge?.from??node.id,pointsEdge?.from??node.id,inputs.area.areaFacts));
+  receipts.push(clipPointsReceipt(node,clipped,runId,maskEdge?.from??node.id,pointsEdge?.from??node.id,
+    layer?undefined:inputs.area.areaFacts,layer?{kind:'polygons',label:maskLabel}:undefined));
   const from=inputs.points as unknown as {sourceNodeId?:string;sourceKind?:string};
   value={...clipped.collection,sourceNodeId:from.sourceNodeId??node.id,
     sourceKind:from.sourceKind??'input-points',

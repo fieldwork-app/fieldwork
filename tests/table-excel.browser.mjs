@@ -31,9 +31,8 @@ test('a workbook sheet is chosen, read as a table, and named on the step',async(
     mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:workbook()});
   // TWO SHEETS, so the choice is offered; the first is read until another is chosen.
   await expect(page.locator('#table-sheet-row')).toBeVisible();
-  // The first sheet, a note of one column, is no table: said, and the other sheet can be chosen.
+  // The first sheet, a note of one column, is read as a list (2026-11-29), and the other sheet can be chosen.
   await expect(page.locator('#table-sheet')).toHaveValue('About');
-  await expect(page.locator('#table-error')).toBeVisible();
   await page.locator('#table-sheet').selectOption('Cases');
   await expect(page.locator('#table-workbook')).toContainText('Excel workbook, sheet "Cases": 3 rows of 3 columns');
   await expect(page.locator('#table-keys')).toContainText('district');

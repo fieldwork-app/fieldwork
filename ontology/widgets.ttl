@@ -135,5 +135,7 @@
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/line_input.md>.
 <urn:fieldwork:widget:travel_over_ground> a fw:WidgetDefinition; fw:nodeType "travel_over_ground"; rdfs:label "Travel time over ground";
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/travel_over_ground.md>.
+<urn:fieldwork:widget:find_literature_for_terms> a fw:WidgetDefinition; fw:nodeType "find_literature_for_terms"; rdfs:label "Find literature for each term";
+  fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/find_literature_for_terms.md>.
 <urn:fieldwork:widget:map_terms_to_vocabulary> a fw:WidgetDefinition; fw:nodeType "map_terms_to_vocabulary"; rdfs:label "Map a column’s terms to a vocabulary";
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/map_terms_to_vocabulary.md>.

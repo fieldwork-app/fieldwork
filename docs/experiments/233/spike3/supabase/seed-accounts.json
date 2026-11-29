@@ -1,0 +1,17 @@
+{
+  "note": "Synthetic accounts for spike 3 of experiment 233. Local stack only; passwords generated 2026-11-28 with crypto.randomBytes(18).",
+  "accounts": {
+    "facilitator": {
+      "email": "facilitator@example.test",
+      "password": "dJnWNWQY5xV1nymY3k6ZldTi"
+    },
+    "otherFacilitator": {
+      "email": "other-facilitator@example.test",
+      "password": "IdnGLOHeld6pAfi4hLYqP4Ql"
+    },
+    "outsider": {
+      "email": "outsider@example.test",
+      "password": "qYoeEd6aSjIBL4AnBudgYHfE"
+    }
+  }
+}

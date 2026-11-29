@@ -7,7 +7,7 @@ import {execFileSync} from 'node:child_process';
  *  out as the example's project holds them; every piece of data comes in through the dialog a practitioner would use: the
  *  boundaries through the study area, each raster through Raster input, the census through Tabular data's Census tables,
  *  as a hand-built workflow reads it (2026-11-20): each country's districts with geoBoundaries' name for each, read wide
- *  with its total named "population", its unit from the data dictionary, and lined up under "name" by Append rows.
+ *  with its total, its unit from the data dictionary, lined up under "name" and stacked as "population" by Append rows.
  *
  *  POP_FILES names a folder holding the downloads (see the example's README); REFERENCE a JSON of rasterio's district
  *  totals over the same files. POP_EXPORT saves the project for the example repository. */
@@ -43,7 +43,7 @@ function layout(code,tableParams){
     raster('worldpop','WorldPop 2025',320,40),raster('grid3','GRID3 2025',320,220),raster('ghs','GHS-POP 2025',320,400),
     sample('by-worldpop','WorldPop 2025 by district',620,40),sample('by-grid3','GRID3 2025 by district',620,220),sample('by-ghs','GHS-POP 2025 by district',620,400),
     {id:'census',type:'table_input',x:620,y:580,params:{...tableParams,label:'Census 2022 by district'}},
-    {id:'stacked',type:'append_rows',x:920,y:300,params:{label:'Four sources, row by row',tableCount:4,nameSource:true,sourceColumn:'source',labels:LABELS}},
+    {id:'stacked',type:'append_rows',x:920,y:300,params:{label:'Four sources, row by row',tableCount:4,nameSource:true,sourceColumn:'source',labels:LABELS,valuesAs:'population'}},
     {id:'shares',type:'group_table',x:1220,y:300,params:{label:'Each district’s share, by source',by:['source','name'],aggregate:'sum',share:{within:['source']}}},
     {id:'only-shares',type:'select_rows',x:1520,y:300,params:{label:'The shares',keyColumn:'statistic',values:['% within source']}},
     {id:'table',type:'table_output',x:1820,y:200,params:{label:'Shares by district and source'}},
@@ -112,9 +112,9 @@ async function census(page,code){
   await page.locator('#table-tab-census').click();
   await page.locator(`[data-census="${code}"]`).click();
   await expect(page.locator('#table-keys')).toBeVisible({timeout:60000});
-  // WIDE, THE TOTAL ALONE, NAMED "population", as the DR Congo workflow read its census.
+  // WIDE, THE TOTAL ALONE, keeping the file's own name "total"; Append rows stacks it as "population" (2026-11-29).
   for(const value of ['men','women'])await page.locator(`#table-values input[value="${value}"]`).uncheck().catch(()=>{});
-  await page.locator('#table-value-name').fill('population');await page.locator('#table-value-name').press('Tab');
+  await expect(page.locator('#table-value-name')).toHaveCount(0);
   // THE UNIT FROM THE DATA DICTIONARY, not typed.
   await expect(page.locator('#table-unit')).toHaveValue('persons');
   await page.locator('#table-save').click();

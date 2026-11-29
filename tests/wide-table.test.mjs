@@ -142,8 +142,9 @@ test('a wide selection that does not describe the table is refused',()=>{
   // Empty selections are refused by name rather than producing an empty receipt.
   assert.throws(()=>validateWorkflow(tableNode(
     {keys:[],valueFields:['houses'],measureKey:'measure'})),/subject key columns/);
+  // No value columns reads a list (2026-11-29), which has no measure column, so it does not describe a melted table.
   assert.throws(()=>validateWorkflow(tableNode(
-    {keys:['supplier'],valueFields:[],measureKey:'measure'})),/value columns/);
+    {keys:['supplier'],valueFields:[],measureKey:'measure'})),/must together be the table's key columns/);
   assert.throws(()=>validateWorkflow(tableNode(
     {keys:['supplier'],valueFields:['houses','houses'],measureKey:'measure'})),/distinct/);
 });
@@ -298,4 +299,52 @@ test('the receipt records the rename, so a reader can follow a measure back to i
   // Applying a rename without recording it would leave a reader unable to check "population"
   // against a file whose column is `population_1851`.
   assert.equal((receipt.facts.match(/fw:measureRenaming/g)||[]).length,2);
+});
+
+/** A LIST HAS NO VALUE COLUMN (2026-11-29). A table of search terms is concept and term, two key columns and no
+ *  numbers, and "Choose at least one column holding a value" refused it. Read with no value column, each row is one
+ *  subject and nothing is melted: no measure column is added, and no value is counted as absent. */
+test('a file of key columns only is read as a list: one row per subject, no measure column, nothing absent',()=>{
+  const terms={headers:['concept','term'],rows:[['disease','Ebola'],['disease','Ebola virus disease'],['exposure','mining']]};
+  const table=wideDataTable(terms,{keys:['concept','term'],valueFields:[],measureKey:'measure',valueField:'value'});
+  assert.deepEqual(table.keys,['concept','term']);
+  assert.equal(table.rowCount,3);
+  assert.equal(table.missingValueCount,0);
+  assert.deepEqual(table.rows[1],{key:{concept:'disease',term:'Ebola virus disease'},value:null});
+  const node={id:'t',type:'table_input',x:0,y:0,params:{label:'Search terms',keys:table.keys,valueField:table.valueField,
+    data:table,wide:{keys:['concept','term'],valueFields:[],measureKey:'measure'}}};
+  assert.doesNotThrow(()=>validateWorkflow({schema:'fieldwork/workflow/1',name:'w',nodes:[node],edges:[]}));
+});
+
+/** THE NAMES A WIDE READ GIVES ITS COLUMNS COME FROM THE FILE (2026-11-29). "Name for the column holding the variable
+ *  names" and "... values" put the long frame in front of a reader of a wide file; they are gone, and these names are
+ *  what the steps after it read. */
+test('a wide read names its value from the file: one column keeps its own name, several are "value"',async()=>{
+  const {wideNamesOf}=await import('../build/data-table-ui.js');
+  assert.deepEqual(wideNamesOf(['province'],['total']),{measureKey:'measure',valueField:'total'});
+  assert.deepEqual(wideNamesOf(['supplier'],['houses','deaths']),{measureKey:'measure',valueField:'value'});
+  // A name the file already uses is not taken twice.
+  assert.deepEqual(wideNamesOf(['measure','value'],['a','b']),{measureKey:'measure_2',valueField:'value_2'});
+  assert.deepEqual(wideNamesOf(['concept','term'],[]),{measureKey:'measure',valueField:'value'});
+});
+
+/** PR #12 review, 2026-11-29: a list holds no value column at all, so no view shows one. */
+test('a list has no value field, and a saved list validates with none',()=>{
+  const terms={headers:['concept','term'],rows:[['disease','Ebola']]};
+  const table=wideDataTable(terms,{keys:['concept','term'],valueFields:[],measureKey:'measure',valueField:'value'});
+  assert.equal(table.valueField,'');
+  const node={id:'t',type:'table_input',x:0,y:0,params:{label:'Search terms',keys:table.keys,valueField:'',
+    data:table,wide:{keys:['concept','term'],valueFields:[],measureKey:'measure'}}};
+  assert.doesNotThrow(()=>validateWorkflow({schema:'fieldwork/workflow/1',name:'w',nodes:[node],edges:[]}));
+});
+
+/** PR #12 review, 2026-11-29: reopening a saved wide import keeps the names it was saved with where they were chosen. */
+test('a saved import keeps names that were chosen; names it never chose are derived again',async()=>{
+  const {wideNamesFor}=await import('../build/data-table-ui.js');
+  const saved={keys:['District'],valueFields:['total'],measureKey:'indicator',valueField:'population'};
+  assert.deepEqual(wideNamesFor(['District'],['total'],saved),{measureKey:'indicator',valueField:'population'});
+  // Saved with the derived names: a new choice of columns derives again.
+  const derived={keys:['District'],valueFields:['total'],measureKey:'measure',valueField:'total'};
+  assert.deepEqual(wideNamesFor(['District'],['men','women'],derived),{measureKey:'measure',valueField:'value'});
+  assert.deepEqual(wideNamesFor(['District'],['total']),{measureKey:'measure',valueField:'total'});
 });

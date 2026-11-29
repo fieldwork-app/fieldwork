@@ -105,10 +105,10 @@ test('a reopened step given another census table starts from that table\'s defau
   // Saved with "total" as a key, as the DR Congo step had it.
   await page.locator('#table-keys input[value="total"]').check();
   await expect(page.locator('#table-values input[value="total"]')).toBeDisabled();
-  // A refused read shows no table beside the refusal.
+  // No value column is a list (2026-11-29), not a refusal.
   for(const box of await page.locator('#table-values input[type=checkbox]:enabled').all())await box.uncheck();
-  await expect(page.locator('#table-error')).toContainText('Choose at least one column holding a value');
-  await expect(page.locator('#table-after')).toContainText('Nothing to import while the message below stands');
+  await expect(page.locator('#table-error')).toBeHidden();
+  await expect(page.locator('#table-status')).toContainText('read as a list');
   await page.locator('#table-values input[value="men"]').check();
   await page.locator('#table-save').click();
   await expect(page.locator('#table-save')).toBeHidden();

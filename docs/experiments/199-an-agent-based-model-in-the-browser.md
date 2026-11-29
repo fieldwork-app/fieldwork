@@ -458,6 +458,13 @@ that fixes the time to the rash fits a record whose rash dates may have been set
 prodrome is split (2 days) is assumed. The runs end sooner than the record: the last child by day 42 (38 to 50), the
 record's on day 82, a tail of a few late cases no model here has made.
 
+## The responses on the fitted model, 2026-11-28
+
+The 7-1-7 scenarios run on the best fit, and each action swept across the day it starts: in
+[220](220-a-disease-model-configured-from-its-evidence.md#the-responses-on-the-fitted-model-and-a-teams-day-to-act-2026-11-28).
+Meeting 7-1-7 saves about 2 of 188 on the fitted model; shutting the school and the village's mixing together stops the
+outbreak only before about day 30.
+
 ## Left for later, step by step, if the spike says yes
 
 1. The care cascade.

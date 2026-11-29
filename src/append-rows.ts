@@ -28,6 +28,10 @@ export interface AppendParams {
   /** A TABLE'S OWN NAME FOR A COLUMN, stacked under another (2026-11-20): DR Congo's census names its provinces in
    *  "province", the population models in "name". `table` is the port, from 0. */
   stackUnder?:StackUnder[];
+  /** EVERY TABLE'S VALUE COLUMN UNDER ONE NAME (2026-11-29). A wide read names its value from the file -- a census's
+   *  "total", a model's "population" -- so the name a stack needs is chosen here, where the tables meet, and not typed
+   *  into each import. The units are still compared: one name over two quantities is refused as before. */
+  valuesAs?:string;
 }
 /** LINED UP WITHOUT ASKING WHERE EVERY NAME MATCHES (2026-11-20, the practitioner: *"The last few errors could have been
  *  prevented with automation instead of consistency checking and hand typing."*). Where the person has made no choice
@@ -127,7 +131,7 @@ export function valueMismatch(tables:readonly {valueField:string}[],names?:reado
   const list=(ix:number[])=>ix.map(called).join(ix.length>2?', ':' and ').replace(/, ([^,]*)$/,', and $1');
   return `${list(odd)} ${odd.length===1?'has':'have'} ${[...new Set(odd.map(i=>`"${fields[i]}"`))].join(' and ')} as the value column, `
     +`where ${list(even)} ${even.length===1?'has':'have'} "${usual}". Rows can be stacked only where the value column is the same quantity `
-    +`under the same name: open ${called(odd[0]!)}'s Configure… and choose the column holding the same quantity as its value, named "${usual}".`;
+    +`under the same name. If they are the same quantity, stack them under one name in this step's Configure…, under Value column.`;
 }
 /** THE YEARS BEING STACKED, as one sentence, and the periods to carry on the stacked table (experiment 230).
  *
@@ -256,6 +260,10 @@ export function appendTables(given:DataTable[],params:AppendParams={},names?:rea
       +(u.matched<u.of?`, and check the ${u.of-u.matched} that are not: they may be spelled another way, or held in another column`:'')
       +'.'+(unstacked.length>1?` ${unstacked.length-1} other column${unstacked.length===2?' is':'s are'} offered the same way there.`:''));
   }
+  const valuesAs=params.valuesAs?.trim();
+  if(valuesAs&&tables.some(t=>t.keys.includes(valuesAs)))
+    throw new Error(`"${valuesAs}" is already a column, so the values cannot be stacked under it. Choose another name.`);
+  if(valuesAs)tables.forEach((t,i)=>{tables[i]={...t,valueField:valuesAs};});
   const [first]=tables as [DataTable,...DataTable[]];
   const mismatch=valueMismatch(tables,names);if(mismatch)throw new Error(mismatch);
   const unitMismatch=valueMismatch(tables.map(t=>({valueField:sameUnit(t.unit)})),names);
@@ -336,7 +344,8 @@ export function appendSentence(result:AppendResult,params:AppendParams):string{
     +`${total} in all`
     +(source?`; "${source}" says which`:'')
     +(source&&params.labelsAreNumbers?`, as a number${params.labelsAreNumbers.unit.trim()?` in ${params.labelsAreNumbers.unit.trim()}`:''}`:'')
-    +(params.newKey?.trim()?`; "${params.newKey.trim()}" numbers them 1 to ${total} as the new key`:'')+'.'
+    +(params.newKey?.trim()?`; "${params.newKey.trim()}" numbers them 1 to ${total} as the new key`:'')
+    +(params.valuesAs?.trim()?`; every table's values stacked as "${params.valuesAs.trim()}"`:'')+'.'
     +(said.length?` ${said.join('; ')}.`:'')
     +(result.automatic?.length?` Lined up without asking, every name matching: ${result.automatic.map(m=>`${which(m.table+1)}'s "${m.column}" under "${m.as}"`).join('; ')}.`:'')
     // THE YEARS, LAST, because they are what a reader judges rather than what the step did (experiment 230).

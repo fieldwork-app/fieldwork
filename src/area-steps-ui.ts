@@ -390,7 +390,7 @@ export const measureAreaInspector:OwnInspector<'measure_area'>={
   wire:(n,kit,root)=>{
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
       const node=nodeIn(kit,n);if(!node)return;
-      openConfigDialog({id:'measure-area-dialog',widget:'Calculate area',step:node.params.label||'',
+      openConfigDialog({id:'measure-area-dialog',spatialReference:true,widget:'Calculate area',step:node.params.label||'',
         draft:{unit:node.params.unit},
         sections:d=>({settings:`<div class="field"><label class="field-label" for="area-unit">Area unit</label>`
           +`<select id="area-unit">${areaUnitOptions(d.unit)}</select></div>`,

@@ -3,6 +3,105 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.207.0 — In development
+
+- **From the review of PR #12**, six findings, each reproduced and each with a test that failed first:
+  - A saved wide import keeps names somebody chose, such as "indicator" and "population"; only derived names are
+    derived again on reopening.
+  - A saved literature search cites the connected terms table only when it holds the terms that were searched;
+    otherwise the receipt leaves it out and says so.
+  - A source answering 200 with something that is not a list of works is a failed search, not "nothing found".
+  - A year that is not four digits stays as typed and blocks Search and Apply, where it was dropped and the search
+    sent with one bound.
+  - Search is ready as soon as the identity dialog closes.
+  - A list has no value field, so Results shows its own columns, not an empty "value" or a grid of concepts by terms.
+- **A CSV with no number column is read as a list** (Tabular data 0.26.0, 2026-11-29). Tabular data refused a file
+  whose columns are all keys, such as a table of search terms, with "Choose at least one column holding a value." Not
+  every CSV has numbers. Each row is now one record, and the step says "a list: one row per concept and term". A test
+  failed before the fix and passes, with a browser test on Chromium.
+- **A wide file keeps its own names** (Tabular data 0.26.0, Append rows 0.7.0; the practitioner, 2026-11-29). The
+  import no longer asks for "Name for the column holding the variable names" and "... values": the long frame they
+  name is Fieldwork's, and the 2026-11-23 decision keeps it off every surface. One value column keeps its file name,
+  so a census's "total" stays "total"; several are held under "value". The preview after the settings shows a wide
+  read wide. Where tables meet with differently named values, Append rows' new **Value column** stacks them under one
+  name, the units still compared. Saved workflows keep the names they were saved with.
+  Two worked examples named the measure column "variable" in a step that no longer exists, Dengue in Rio de Janeiro
+  and Ozone in New York City: their manuals name "measure" now, re-pinned, both walkthroughs passing on Chromium.
+- **The manual's contents links meet AA contrast**: they were 3.44 to 1, found by the gate's accessibility scan.
+- **Keep points inside the area's 0.4.1 release is recorded**: the fix below was in the manual's History without a
+  release in the registry.
+- **Keep points inside the area runs with a polygon layer alone** (reported 2026-11-28). From 0.4.0 it accepted a polygon
+  layer, such as a 10-mile buffer, as the mask and then read a study area for its receipt, so every run without one
+  failed. Its receipt and its "no points inside" message now name the layer. A test of that path failed before the fix
+  and passes; the widget's other tests pass (14 unit, 1 browser on Chromium).
+- **A node is the same size selected as not** (the practitioner, 2026-11-28). From 0.204.0 the selected node showed its
+  widget's description and grew by it over the node beneath: Hagelloch's Point data node went from 145 to 236 px on
+  Chromium, and on Linux WebKit, whose text runs wider, it covered the study area and took clicks meant for it. The
+  widget's description is no longer drawn on the canvas. A test selects a node and checks its size does not change.
+- **A widget's description on hover** (the practitioner, 2026-11-28: *"Description can also be on hover"*), on a node and
+  on a widget in the library, and on a library widget reached by Tab: Fieldwork's own box at 15 px, since the browser's
+  title box draws smaller system text, over the canvas and not in the node's height.
+- **A library widget's description is on top, and inside the library** (the practitioner, 2026-11-28: it *"displays
+  behind the widget itself"*, and in Safari *"does not appear at all"*). The tiles below a hovered one were drawn over its
+  description, and the description, wider than the library, was cut off at its edge. The hovered tile now rises over
+  its neighbours and its description is the tile's width. A test reads what is on top across the description; it failed
+  before the change on Chromium and WebKit and passes on both.
+- **Hagelloch's "Who fell ill?" no longer opens with one node over another on Linux WebKit**: the school-class rows
+  moved down 30 px.
+- Validation: the node size test failed before the change (Chromium, 145 against 236 px) and passes after; the size,
+  overlap, country and shared-input tests pass on Linux WebKit in Docker (21) and the Hagelloch, example and canvas
+  tests on Chromium (23). The hover tests failed before the change and pass after. The whole browser suite on
+  Chromium: 708 passed, 17 skipped, 1 failed, a test finding library widgets by any text in the tile, which the
+  descriptions now match; it finds them by title and passes. The note-image test now waits for start-up after its reload; that failure was read from a
+  CI trace and has not been reproduced here.
+- **Linux WebKit in Docker sees the sibling repositories** (`npm run test:browser:linux`). The folder this checkout sits
+  in is mounted read-only and each repository in it linked beside the copy, as CI places them, so the tests that open
+  an example repository run instead of skipping. First run: note-image and outline pass on Linux WebKit; draft-products
+  fails there, a click on Draft taking more than 15 seconds while the Notes board rebuilt about every 3 seconds. CI's
+  nightly passed it at one worker.
+- **The reasoner refusal on WebKit at two workers was the test, not the app.** "…reasoning-worker.js due to access
+  control checks." and "Load failed" came from a test leaving its first page while that page's opening run was still
+  loading the reasoner, 8 to 106 ms after the next `goto`. A load that fails outright raises neither, and the app
+  reports it (new test). The page-error filter, which already passed the same message for `sw.js`, now passes these
+  two. Linux WebKit in Docker, two workers on two CPUs: 14 of 56 failed before, 60 of 60 passed after.
+- **When the reasoner fails, the notice says so, not that a file was too large** (the practitioner, 2026-11-28). A
+  reasoner that did not load was reported as "A file could not be read. It may be too large for this browser tab." It
+  now reads "The reasoner did not load. Reload the page and run the workflow again."; one that stops mid-run says "The
+  reasoner stopped with an error:" and the browser's own message, which was dropped before. The test failed on the old
+  notice on Chromium and WebKit and passes on both.
+- **No coordinate reference system, N3 link or zone advice in the Inspector** (the practitioner, 2026-11-28). WGS84 is
+  what every step stores, and a step using another names it, so the reference system moved from the Inspector of Study
+  area, Point data, Calculate area, Map and Table into Configure, as a section of its own, and into the study area
+  editor. The study area's "Inspect N3 facts and rule" link is gone: *"There should be no links to N3 in Inspector
+  panels."* So is its "Measuring in metres will use UTM zone …" (from 2026-10-15), which *"can be in the Manual"*: it is
+  in the study area's manual page, and each measuring step's Configure still offers the zone. A test of all five failed
+  on main and passes on Chromium and WebKit; the zone advice's own test is retired with it.
+- **Snow's Map 2 credited to UCLA; Project Gutenberg's scans removed from the example** (pinned at 0d6fc25). The plate's
+  credit names UCLA's John Snow website; Gutenberg is named as the scans the georeference was fitted on, at their URLs
+  and digests. 125 pinned digests verified; the catalog and Map 2 browser tests pass on Chromium (12, 1 skipped).
+- **The literature search's query, translated for OpenAlex and Semantic Scholar** (experiment 232). Concepts, each a term
+  and its synonyms, are searched in the full text each source holds (titles and abstracts when narrowed; Semantic
+  Scholar searches only those), with years, open access and language as filters; each
+  translation says what its source did not apply. Read against both sources' documentation first. Not yet a widget.
+  Validation: 9 unit tests; one live call to each source with experiment 232's Ebola, bats and mining query.
+- **Find literature for each term**, a new widget under Semantic reasoning (experiment 232). A table of search terms,
+  one column naming the concept and one the term, searched in OpenAlex, Europe PMC and Semantic Scholar, with each
+  source's query shown before anything is sent and links to search Google Scholar and Global Index Medicus by hand. A
+  search needs an open identity and is kept with who searched and when; a run reads what was kept as a table of works
+  and never searches. Keys for OpenAlex and Semantic Scholar come from Credentials and travel in headers. Not yet:
+  judging each work with a reason, and following references. Validation: 21 unit tests answered from recorded
+  responses; a browser test on Chromium and WebKit, the same recordings, the service worker blocked.
+- **Compare point sets, audited for retirement** (`docs/audits/compare-point-sets-retirement.md`). Two Mean centers and
+  Measure distance reproduce its centre shift and nearest pumps to the tenth of a metre on Snow's geoprivacy example;
+  how far each point moved does not come from parts (nearest-point distance reads 12.3 m where the points moved 88.3).
+  Retirement recommended, not done. Mean center needed no change.
+- **Europe PMC, Global Index Medicus and Google Scholar join the query's translations** (experiment 232). Europe PMC is
+  searched by Fieldwork, titles and abstracts or the full text it holds; Global Index Medicus and Google Scholar have no
+  API Fieldwork may use, so each is a link the person opens, saying which filters to set there. 13 unit tests; the
+  Europe PMC request run live (3 and 369 works).
+- **The Credentials manual says how to make an OpenAlex key** and what to type in the form for it, read against
+  OpenAlex's help page and its sign-up page (the key settings page needs an account, and was not seen).
+
 ## 0.206.0 — In development
 
 - **Snow's Map 2 at full resolution** (the practitioner, 2026-11-28: the plate was blurry when zoomed in and nothing

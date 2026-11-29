@@ -160,12 +160,12 @@
    ]
   },
   "clip_points_to_area": {
-   "version": "0.4.0",
-   "released": "2026-11-24",
+   "version": "0.4.1",
+   "released": "2026-11-29",
    "changes": [
     {
-     "kind": "added",
-     "description": "The mask may be a polygon layer as well as a study area. Both ports are always offered and neither is required on its own; the run refuses two masks, because a point inside one and outside the other has no single answer. A point kept by a layer records WHICH polygon held it, since a layer is many masks and “inside the buffer” loses which one. Built because a buffer around 656 km of border spans 3.59°, which the one-degree scope limit rightly refuses to call a study area, leaving the buffer as a polygon layer that nothing could clip by."
+     "kind": "fixed",
+     "description": "A polygon layer alone runs. From 0.4.0 the step accepted a polygon layer, such as a 10-mile buffer, as the mask and then read a study area for its receipt, so every run without one failed. Its receipt and its \"no points inside\" message now name the layer."
     }
    ],
    "breaking": false,
@@ -691,12 +691,12 @@
    "migrationFrom": []
   },
   "append_rows": {
-   "version": "0.6.0",
-   "released": "2026-11-24",
+   "version": "0.7.0",
+   "released": "2026-11-29",
    "changes": [
     {
      "kind": "added",
-     "description": "THE YEARS BEING STACKED, said in the step's own sentence, and one period per source carried on the stacked table (experiment 230). The population example stacks a 2025 model under a 2022 census and nothing said they were three years apart. Deliberately UNLIKE the unit difference beside it: stacking counts of people under counts of houses is refused, because it is wrong; stacking 2022 under 2025 is said, and the rows are stacked. Silent where no table states a period -- the sentence would otherwise appear on every run and mean only that nobody has said anything -- and where some do, the ones that do not are named, because then the silence is a gap. The WIDEST gap is reported: three tables of 1984, 2022 and 2025 are 41 years apart at their extremes, and \"3 years apart\" would be true of a pair and false of the stack."
+     "description": "Every table's value column can be stacked under one name, chosen in Configure… under Value column where the tables name theirs differently. A wide read now names its value from the file, so a census's \"total\" meets the models' \"population\" here rather than being renamed at each import. The units are still compared, so one name over two quantities is refused as before, and the refusal now points to this choice."
     }
    ],
    "breaking": false,
@@ -841,12 +841,12 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.25.0",
-   "released": "2026-11-25",
+   "version": "0.26.0",
+   "released": "2026-11-29",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A display choice no longer changes what is computed. \"Always show this table wide\" wrote `DataTable.wide`, which is PROVENANCE -- it says the file arrived wide, and `isWide` gates on it so Apply ruleset evaluates rules over rebuilt subjects rather than over rows. Keeping the preference turned six rule inputs into three and replaced the measure and value fields with measure-named ones. The preference is `DataTable.shownWide` now; views read either, nothing that computes reads the second. Two more from the same review: a key that varies within a subject is drawn as a column and not only grouped by, so two years of counts for one district no longer appear as two rows neither of which says its year; and the offer to keep a reading is bound on every render, having been bound once while filtering rebuilds the dialog on each keystroke, so the button stayed visible and did nothing."
+     "kind": "changed",
+     "description": "A wide read takes its names from the file and asks for none. \"Name for the column holding the variable names\" and \"Name for the column holding variable values\" put the internal long frame in front of a reader of a wide file, which the 2026-11-23 decision keeps out of every surface. One value column keeps its own name as the value, so a census's \"total\" is \"total\" downstream; several are held under \"value\", each row naming its column. The After preview of a wide read shows the table wide, one row per record. And a file with no number column, such as a table of search terms, is read as a list instead of refused with \"Choose at least one column holding a value.\""
     }
    ],
    "breaking": false,
@@ -1066,6 +1066,18 @@
     {
      "kind": "added",
      "description": "Minutes to the nearest starting point across a friction surface, written onto each place, for where the walk is not along mapped streets (experiment 231)."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "find_literature_for_terms": {
+   "version": "0.1.0",
+   "released": "2026-11-28",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "A table of terms, grouped as concepts, searched in OpenAlex, Europe PMC and Semantic Scholar, with Google Scholar and Global Index Medicus as links a person opens; what came back kept with who searched and when, as a table of works (experiment 232). A run reads what was kept and never searches."
     }
    ],
    "breaking": false,

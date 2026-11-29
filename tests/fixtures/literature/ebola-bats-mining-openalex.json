@@ -1,0 +1,5387 @@
+{
+ "source": "openalex",
+ "recorded": "2026-11-29T04:10:59.190Z",
+ "request": "https://api.openalex.org/works?search=%28Ebola+OR+%22Ebola+virus+disease%22%29+AND+%28bats+OR+%22fruit+bats%22%29+AND+mining&filter=publication_year%3A%3E2013%2Cpublication_year%3A%3C2025&per_page=100&select=id%2Cdoi%2Ctitle%2Cpublication_year%2Cauthorships%2Cprimary_location%2Copen_access%2Clanguage%2Ctype%2Ccited_by_count%2Cabstract_inverted_index",
+ "status": 200,
+ "body": {
+  "meta": {
+   "notice": "No API key, so this request shares one free daily budget ($0.10) with everyone on your network's IP address. Get a free key with its own $1/day at https://openalex.org/settings/api and add api_key=YOUR_KEY to your requests. An AI agent can get one for its user in one call: POST https://api.openalex.org/api-keys with {\"email\": \"<your user's email>\"}; we email them a link, and the key works once they click it. Docs for agents: https://help.openalex.org/llms.txt",
+   "count": 953,
+   "db_response_time_ms": 301,
+   "page": 1,
+   "per_page": 100,
+   "groups_count": null,
+   "x_query": {
+    "oql": "get works from 2014–2024 with (mining AND (Ebola OR stemmed \"Ebola virus disease\") AND (stemmed \"fruit bats\" OR bats)) in the title, abstract, or full text",
+    "x_new_oql": "get works from 2014–2024 with (mining AND (Ebola OR stemmed \"Ebola virus disease\") AND (stemmed \"fruit bats\" OR bats)) in the title, abstract, or full text",
+    "oqo": {
+     "get_rows": "works",
+     "filter_rows": [
+      {
+       "column_id": "fulltext.search",
+       "value": "mining",
+       "operator": "has"
+      },
+      {
+       "column_id": "publication_year",
+       "value": 2013,
+       "operator": ">"
+      },
+      {
+       "column_id": "publication_year",
+       "value": 2025,
+       "operator": "<"
+      },
+      {
+       "join": "or",
+       "filters": [
+        {
+         "column_id": "fulltext.search",
+         "value": "Ebola",
+         "operator": "has"
+        },
+        {
+         "column_id": "fulltext.search",
+         "value": "\"Ebola virus disease\"",
+         "operator": "has"
+        }
+       ]
+      },
+      {
+       "join": "or",
+       "filters": [
+        {
+         "column_id": "fulltext.search",
+         "value": "\"fruit bats\"",
+         "operator": "has"
+        },
+        {
+         "column_id": "fulltext.search",
+         "value": "bats",
+         "operator": "has"
+        }
+       ]
+      }
+     ]
+    },
+    "url": "/works?filter=fulltext.search:mining,publication_year:%3E2013,publication_year:%3C2025,fulltext.search:Ebola|%22Ebola virus disease%22,fulltext.search:%22fruit bats%22|bats&per_page=100",
+    "order": "best matches first",
+    "order_default": true
+   },
+   "cost_usd": 0.001
+  },
+  "results": [
+   {
+    "id": "https://openalex.org/W2144009507",
+    "doi": "https://doi.org/10.7554/elife.04395",
+    "title": "Mapping the zoonotic niche of Ebola virus disease in Africa",
+    "publication_year": 2014,
+    "authorships": [
+     {
+      "author_position": "first",
+      "author": {
+       "id": "https://openalex.org/A5059822337",
+       "display_name": "David M. Pigott",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-6731-4034",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-6731-4034"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I40120149",
+        "display_name": "University of Oxford",
+        "ror": "https://ror.org/052gg0110",
+        "country_code": "GB",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ],
+      "countries": [
+       "GB"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "David M Pigott",
+      "raw_affiliation_strings": [
+       "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom"
+      ],
+      "raw_orcid": "https://orcid.org/0000-0002-6731-4034",
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom",
+        "institution_ids": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5057963770",
+       "display_name": "Nick Golding",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-8916-5570",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-8916-5570"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I40120149",
+        "display_name": "University of Oxford",
+        "ror": "https://ror.org/052gg0110",
+        "country_code": "GB",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ],
+      "countries": [
+       "GB"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Nick Golding",
+      "raw_affiliation_strings": [
+       "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom"
+      ],
+      "raw_orcid": "https://orcid.org/0000-0001-8916-5570",
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom",
+        "institution_ids": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": null,
+       "display_name": "Adrian Mylne",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I40120149",
+        "display_name": "University of Oxford",
+        "ror": "https://ror.org/052gg0110",
+        "country_code": "GB",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ],
+      "countries": [
+       "GB"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Adrian Mylne",
+      "raw_affiliation_strings": [
+       "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom",
+        "institution_ids": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": null,
+       "display_name": "Zhi Huang",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I40120149",
+        "display_name": "University of Oxford",
+        "ror": "https://ror.org/052gg0110",
+        "country_code": "GB",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ],
+      "countries": [
+       "GB"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Zhi Huang",
+      "raw_affiliation_strings": [
+       "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom",
+        "institution_ids": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": null,
+       "display_name": "Andrew J Henry",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I40120149",
+        "display_name": "University of Oxford",
+        "ror": "https://ror.org/052gg0110",
+        "country_code": "GB",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ],
+      "countries": [
+       "GB"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Andrew J Henry",
+      "raw_affiliation_strings": [
+       "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom",
+        "institution_ids": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5109587390",
+       "display_name": "Daniel J. Weiss",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-6175-5648",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-6175-5648"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I40120149",
+        "display_name": "University of Oxford",
+        "ror": "https://ror.org/052gg0110",
+        "country_code": "GB",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ],
+      "countries": [
+       "GB"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Daniel J Weiss",
+      "raw_affiliation_strings": [
+       "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom",
+        "institution_ids": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5029644779",
+       "display_name": "Oliver J. Brady",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-3235-2129",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-3235-2129"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I40120149",
+        "display_name": "University of Oxford",
+        "ror": "https://ror.org/052gg0110",
+        "country_code": "GB",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ],
+      "countries": [
+       "GB"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Oliver J Brady",
+      "raw_affiliation_strings": [
+       "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom",
+        "institution_ids": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5053988551",
+       "display_name": "Moritz U. G. Kraemer",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-8838-7147",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-8838-7147"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I40120149",
+        "display_name": "University of Oxford",
+        "ror": "https://ror.org/052gg0110",
+        "country_code": "GB",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ],
+      "countries": [
+       "GB"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Moritz UG Kraemer",
+      "raw_affiliation_strings": [
+       "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom",
+        "institution_ids": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5101494251",
+       "display_name": "David L. Smith",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0003-4367-3849",
+       "observed_orcids": [
+        "https://orcid.org/0000-0003-4367-3849"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I40120149",
+        "display_name": "University of Oxford",
+        "ror": "https://ror.org/052gg0110",
+        "country_code": "GB",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I40120149"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I4210089633",
+        "display_name": "Sanaria",
+        "ror": "https://ror.org/0092qhe76",
+        "country_code": "US",
+        "type": "company",
+        "lineage": [
+         "https://openalex.org/I4210089633"
+        ]
+       }
+      ],
+      "countries": [
+       "GB",
+       "US"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "David L Smith",
+      "raw_affiliation_strings": [
+       "Sanaria Institute for Global Health and Tropical Medicine, Rockville, United States",
+       "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom"
+      ],
+      "raw_orcid": "https://orcid.org/0000-0003-4367-3849",
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Sanaria Institute for Global Health and Tropical Medicine, Rockville, United States",
+        "institution_ids": [
+         "https://openalex.org/I4210089633"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom",
+        "institution_ids": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5012334708",
+       "display_name": "Catherine L. Moyes",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-8028-4079",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-8028-4079"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I40120149",
+        "display_name": "University of Oxford",
+        "ror": "https://ror.org/052gg0110",
+        "country_code": "GB",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ],
+      "countries": [
+       "GB"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Catherine L Moyes",
+      "raw_affiliation_strings": [
+       "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom",
+        "institution_ids": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5091290326",
+       "display_name": "Samir Bhatt",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-0891-4611",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-0891-4611"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I40120149",
+        "display_name": "University of Oxford",
+        "ror": "https://ror.org/052gg0110",
+        "country_code": "GB",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ],
+      "countries": [
+       "GB"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Samir Bhatt",
+      "raw_affiliation_strings": [
+       "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom",
+        "institution_ids": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5088968784",
+       "display_name": "Peter W. Gething",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-6759-5449",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-6759-5449"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I40120149",
+        "display_name": "University of Oxford",
+        "ror": "https://ror.org/052gg0110",
+        "country_code": "GB",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ],
+      "countries": [
+       "GB"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Peter W Gething",
+      "raw_affiliation_strings": [
+       "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom",
+        "institution_ids": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5055026576",
+       "display_name": "Peter Horby",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-9822-1586",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-9822-1586"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I40120149",
+        "display_name": "University of Oxford",
+        "ror": "https://ror.org/052gg0110",
+        "country_code": "GB",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ],
+      "countries": [
+       "GB"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Peter W Horby",
+      "raw_affiliation_strings": [
+       "Epidemic Diseases Research Group, Centre for Tropical Medicine and Global Health, University of Oxford, Oxford, United Kingdom"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Epidemic Diseases Research Group, Centre for Tropical Medicine and Global Health, University of Oxford, Oxford, United Kingdom",
+        "institution_ids": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5085839891",
+       "display_name": "Isaac I. Bogoch",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0003-1590-6748",
+       "observed_orcids": [
+        "https://orcid.org/0000-0003-1590-6748"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I1325899441",
+        "display_name": "University Health Network",
+        "ror": "https://ror.org/042xt5161",
+        "country_code": "CA",
+        "type": "healthcare",
+        "lineage": [
+         "https://openalex.org/I1325899441"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I185261750",
+        "display_name": "University of Toronto",
+        "ror": "https://ror.org/03dbr7087",
+        "country_code": "CA",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I185261750"
+        ]
+       }
+      ],
+      "countries": [
+       "CA"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Isaac I Bogoch",
+      "raw_affiliation_strings": [
+       "Department of Medicine, Division of Infectious Diseases, University of Toronto, Toronto, Canada",
+       "Divisions of Internal Medicine and Infectious Diseases, University Health Network, Toronto, Toronto, Canada"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Department of Medicine, Division of Infectious Diseases, University of Toronto, Toronto, Canada",
+        "institution_ids": [
+         "https://openalex.org/I185261750"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Divisions of Internal Medicine and Infectious Diseases, University Health Network, Toronto, Toronto, Canada",
+        "institution_ids": [
+         "https://openalex.org/I1325899441"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5087882430",
+       "display_name": "John S. Brownstein",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-8568-5317",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-8568-5317"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I1288882113",
+        "display_name": "Boston Children's Hospital",
+        "ror": "https://ror.org/00dvg7y05",
+        "country_code": "US",
+        "type": "healthcare",
+        "lineage": [
+         "https://openalex.org/I1288882113"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I136199984",
+        "display_name": "Harvard University",
+        "ror": "https://ror.org/03vek6s52",
+        "country_code": "US",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I136199984"
+        ]
+       }
+      ],
+      "countries": [
+       "US"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "John S Brownstein",
+      "raw_affiliation_strings": [
+       "Children's Hospital Informatics Program, Boston Children's Hospital, Boston, United States",
+       "Department of Pediatrics, Harvard Medical School, Boston, United States"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Children's Hospital Informatics Program, Boston Children's Hospital, Boston, United States",
+        "institution_ids": [
+         "https://openalex.org/I1288882113"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Department of Pediatrics, Harvard Medical School, Boston, United States",
+        "institution_ids": [
+         "https://openalex.org/I136199984"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5024529432",
+       "display_name": "Sumiko R. Mekaru",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-9782-3833",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-9782-3833"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I1288882113",
+        "display_name": "Boston Children's Hospital",
+        "ror": "https://ror.org/00dvg7y05",
+        "country_code": "US",
+        "type": "healthcare",
+        "lineage": [
+         "https://openalex.org/I1288882113"
+        ]
+       }
+      ],
+      "countries": [
+       "US"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Sumiko R Mekaru",
+      "raw_affiliation_strings": [
+       "Children's Hospital Informatics Program, Boston Children's Hospital, Boston, United States"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Children's Hospital Informatics Program, Boston Children's Hospital, Boston, United States",
+        "institution_ids": [
+         "https://openalex.org/I1288882113"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5026395399",
+       "display_name": "Andrew J. Tatem",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-7270-941X",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-7270-941X"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I1299303238",
+        "display_name": "National Institutes of Health",
+        "ror": "https://ror.org/01cwqze88",
+        "country_code": "US",
+        "type": "government",
+        "lineage": [
+         "https://openalex.org/I1299022934",
+         "https://openalex.org/I1299303238"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I4210117958",
+        "display_name": "Flowminder Foundation",
+        "ror": "https://ror.org/02tr89m76",
+        "country_code": "SE",
+        "type": "nonprofit",
+        "lineage": [
+         "https://openalex.org/I4210117958"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I43439940",
+        "display_name": "University of Southampton",
+        "ror": "https://ror.org/01ryk1543",
+        "country_code": "GB",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I43439940"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I874236823",
+        "display_name": "Fogarty International Center",
+        "ror": "https://ror.org/02xey9a22",
+        "country_code": "US",
+        "type": "healthcare",
+        "lineage": [
+         "https://openalex.org/I1299022934",
+         "https://openalex.org/I1299303238",
+         "https://openalex.org/I874236823"
+        ]
+       }
+      ],
+      "countries": [
+       "GB",
+       "SE",
+       "US"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Andrew J Tatem",
+      "raw_affiliation_strings": [
+       "Department of Geography and Environment, University of Southampton, Southampton, United Kingdom",
+       "Flowminder Foundation, Stockholm, Sweden",
+       "Fogarty International Center, National Institutes of Health, Bethesda, United States"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Department of Geography and Environment, University of Southampton, Southampton, United Kingdom",
+        "institution_ids": [
+         "https://openalex.org/I43439940"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Flowminder Foundation, Stockholm, Sweden",
+        "institution_ids": [
+         "https://openalex.org/I4210117958"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Fogarty International Center, National Institutes of Health, Bethesda, United States",
+        "institution_ids": [
+         "https://openalex.org/I1299303238",
+         "https://openalex.org/I874236823"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": null,
+       "display_name": "Kamran Khan",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I1297363086",
+        "display_name": "St. Michael's Hospital",
+        "ror": "https://ror.org/04skqfp25",
+        "country_code": "CA",
+        "type": "healthcare",
+        "lineage": [
+         "https://openalex.org/I1297363086",
+         "https://openalex.org/I4399598460"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I185261750",
+        "display_name": "University of Toronto",
+        "ror": "https://ror.org/03dbr7087",
+        "country_code": "CA",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I185261750"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I4405292432",
+        "display_name": "Li Ka Shing Knowledge Institute",
+        "ror": "https://ror.org/051djqn87",
+        "country_code": "CA",
+        "type": "facility",
+        "lineage": [
+         "https://openalex.org/I4399598460",
+         "https://openalex.org/I4405292432"
+        ]
+       }
+      ],
+      "countries": [
+       "CA"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Kamran Khan",
+      "raw_affiliation_strings": [
+       "Department of Medicine, Division of Infectious Diseases, University of Toronto, Toronto, Canada",
+       "Li Ka Shing Knowledge Institute, St. Michael's Hospital, Toronto, Canada"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Department of Medicine, Division of Infectious Diseases, University of Toronto, Toronto, Canada",
+        "institution_ids": [
+         "https://openalex.org/I185261750"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Li Ka Shing Knowledge Institute, St. Michael's Hospital, Toronto, Canada",
+        "institution_ids": [
+         "https://openalex.org/I1297363086",
+         "https://openalex.org/I4405292432"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "last",
+      "author": {
+       "id": "https://openalex.org/A5031889135",
+       "display_name": "Simon Iain Hay",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-0611-7272",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-0611-7272"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I1299303238",
+        "display_name": "National Institutes of Health",
+        "ror": "https://ror.org/01cwqze88",
+        "country_code": "US",
+        "type": "government",
+        "lineage": [
+         "https://openalex.org/I1299022934",
+         "https://openalex.org/I1299303238"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I40120149",
+        "display_name": "University of Oxford",
+        "ror": "https://ror.org/052gg0110",
+        "country_code": "GB",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I40120149"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I874236823",
+        "display_name": "Fogarty International Center",
+        "ror": "https://ror.org/02xey9a22",
+        "country_code": "US",
+        "type": "healthcare",
+        "lineage": [
+         "https://openalex.org/I1299022934",
+         "https://openalex.org/I1299303238",
+         "https://openalex.org/I874236823"
+        ]
+       }
+      ],
+      "countries": [
+       "GB",
+       "US"
+      ],
+      "is_corresponding": true,
+      "contributor_roles": [],
+      "raw_author_name": "Simon I Hay",
+      "raw_affiliation_strings": [
+       "Fogarty International Center, National Institutes of Health, Bethseda, United States",
+       "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom"
+      ],
+      "raw_orcid": "https://orcid.org/0000-0002-0611-7272",
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Fogarty International Center, National Institutes of Health, Bethseda, United States",
+        "institution_ids": [
+         "https://openalex.org/I1299303238",
+         "https://openalex.org/I874236823"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Spatial Ecology and Epidemiology Group, Department of Zoology, University of Oxford, Oxford, United Kingdom",
+        "institution_ids": [
+         "https://openalex.org/I40120149"
+        ]
+       }
+      ]
+     }
+    ],
+    "primary_location": {
+     "id": "doi:10.7554/elife.04395",
+     "doi": "https://doi.org/10.7554/elife.04395",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.7554/elife.04395",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S1336409049",
+      "display_name": "eLife",
+      "issn_l": "2050-084X",
+      "issn": [
+       "2050-084X"
+      ],
+      "is_oa": true,
+      "is_in_doaj": true,
+      "is_core": true,
+      "listed_in": [
+       "anvur-scientific",
+       "cwts-core",
+       "doaj",
+       "dongbi-a",
+       "jufo-2",
+       "ki-jl-2",
+       "medline",
+       "norway-2",
+       "oarl",
+       "poland-200",
+       "russia-white-list-1",
+       "vabb-shw"
+      ],
+      "host_organization": "https://openalex.org/P4310311710",
+      "host_organization_name": "eLife Sciences Publications Ltd",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310311710"
+      ],
+      "host_organization_lineage_names": [
+       "eLife Sciences Publications Ltd"
+      ],
+      "type": "journal"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "eLife",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "gold",
+     "oa_url": "https://doi.org/10.7554/elife.04395",
+     "any_repository_has_fulltext": true
+    },
+    "language": "en",
+    "type": "article",
+    "cited_by_count": 499,
+    "abstract_inverted_index": {
+     "22": [
+      72,
+      96
+     ],
+     "1976": [
+      129
+     ],
+     "Ebola": [
+      0,
+      45
+     ],
+     "virus": [
+      1,
+      46
+     ],
+     "disease": [
+      2
+     ],
+     "(EVD)": [
+      3
+     ],
+     "is": [
+      4,
+      9,
+      20
+     ],
+     "a": [
+      5,
+      67
+     ],
+     "complex": [
+      6
+     ],
+     "zoonosis": [
+      7
+     ],
+     "that": [
+      8,
+      131
+     ],
+     "highly": [
+      10
+     ],
+     "virulent": [
+      11
+     ],
+     "in": [
+      12,
+      22,
+      48,
+      128,
+      138
+     ],
+     "humans.": [
+      13,
+      113
+     ],
+     "The": [
+      14
+     ],
+     "largest": [
+      15
+     ],
+     "recorded": [
+      16,
+      39
+     ],
+     "outbreak": [
+      17
+     ],
+     "of": [
+      18,
+      26,
+      102,
+      110,
+      126,
+      134,
+      147
+     ],
+     "EVD": [
+      19,
+      127
+     ],
+     "ongoing": [
+      21
+     ],
+     "West": [
+      23,
+      77
+     ],
+     "Africa,": [
+      24
+     ],
+     "outside": [
+      25
+     ],
+     "its": [
+      27
+     ],
+     "previously": [
+      28
+     ],
+     "reported": [
+      29
+     ],
+     "and": [
+      30,
+      44,
+      50,
+      76,
+      83,
+      117
+     ],
+     "predicted": [
+      31
+     ],
+     "niche.": [
+      32
+     ],
+     "We": [
+      33
+     ],
+     "assembled": [
+      34
+     ],
+     "location": [
+      35
+     ],
+     "data": [
+      36,
+      59
+     ],
+     "on": [
+      37
+     ],
+     "all": [
+      38
+     ],
+     "zoonotic": [
+      40,
+      68
+     ],
+     "transmission": [
+      41,
+      69,
+      111,
+      137
+     ],
+     "to": [
+      42,
+      65,
+      112,
+      145
+     ],
+     "humans": [
+      43
+     ],
+     "infection": [
+      47
+     ],
+     "bats": [
+      49
+     ],
+     "primates": [
+      51
+     ],
+     "(1976-2014).": [
+      52
+     ],
+     "Using": [
+      53
+     ],
+     "species": [
+      54
+     ],
+     "distribution": [
+      55
+     ],
+     "models,": [
+      56
+     ],
+     "these": [
+      57
+     ],
+     "occurrence": [
+      58
+     ],
+     "were": [
+      60
+     ],
+     "paired": [
+      61
+     ],
+     "with": [
+      62
+     ],
+     "environmental": [
+      63
+     ],
+     "covariates": [
+      64
+     ],
+     "predict": [
+      66
+     ],
+     "niche": [
+      70
+     ],
+     "covering": [
+      71
+     ],
+     "countries": [
+      73
+     ],
+     "across": [
+      74
+     ],
+     "Central": [
+      75
+     ],
+     "Africa.": [
+      78
+     ],
+     "Vegetation,": [
+      79
+     ],
+     "elevation,": [
+      80
+     ],
+     "temperature,": [
+      81
+     ],
+     "evapotranspiration,": [
+      82
+     ],
+     "suspected": [
+      84
+     ],
+     "reservoir": [
+      85
+     ],
+     "bat": [
+      86
+     ],
+     "distributions": [
+      87
+     ],
+     "define": [
+      88
+     ],
+     "this": [
+      89
+     ],
+     "relationship.": [
+      90
+     ],
+     "At-risk": [
+      91
+     ],
+     "areas": [
+      92
+     ],
+     "are": [
+      93
+     ],
+     "inhabited": [
+      94
+     ],
+     "by": [
+      95,
+      120
+     ],
+     "million": [
+      97
+     ],
+     "people;": [
+      98
+     ],
+     "however,": [
+      99
+     ],
+     "the": [
+      100,
+      106,
+      123,
+      132,
+      148
+     ],
+     "rarity": [
+      101
+     ],
+     "human": [
+      103
+     ],
+     "outbreaks": [
+      104,
+      140
+     ],
+     "emphasises": [
+      105
+     ],
+     "very": [
+      107,
+      143
+     ],
+     "low": [
+      108
+     ],
+     "probability": [
+      109
+     ],
+     "Increasing": [
+      114
+     ],
+     "population": [
+      115
+     ],
+     "sizes": [
+      116
+     ],
+     "international": [
+      118
+     ],
+     "connectivity": [
+      119
+     ],
+     "air": [
+      121
+     ],
+     "since": [
+      122
+     ],
+     "first": [
+      124
+     ],
+     "detection": [
+      125
+     ],
+     "suggest": [
+      130
+     ],
+     "dynamics": [
+      133
+     ],
+     "human-to-human": [
+      135
+     ],
+     "secondary": [
+      136
+     ],
+     "contemporary": [
+      139
+     ],
+     "will": [
+      141
+     ],
+     "be": [
+      142
+     ],
+     "different": [
+      144
+     ],
+     "those": [
+      146
+     ],
+     "past.": [
+      149
+     ]
+    }
+   },
+   {
+    "id": "https://openalex.org/W2493048554",
+    "doi": null,
+    "title": "Ebola Virus Disease in Domestic and Wild Animals: A Review",
+    "publication_year": 2016,
+    "authorships": [
+     {
+      "author_position": "first",
+      "author": {
+       "id": "https://openalex.org/A5050845626",
+       "display_name": "Hailu Hambese",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [],
+      "countries": [],
+      "is_corresponding": true,
+      "contributor_roles": [],
+      "raw_author_name": "Hailu Hambese",
+      "raw_affiliation_strings": [],
+      "raw_orcid": null,
+      "affiliations": []
+     }
+    ],
+    "primary_location": {
+     "id": "mag:2493048554",
+     "doi": null,
+     "is_oa": false,
+     "landing_page_url": "https://iiste.org/Journals/index.php/JPAM/article/download/31752/32624",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S2764552851",
+      "display_name": "Journal of Pharmacy and Alternative Medicine",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "listed_in": [],
+      "host_organization": null,
+      "host_organization_name": null,
+      "host_organization_lineage": [],
+      "host_organization_lineage_names": [],
+      "type": "journal"
+     },
+     "license": null,
+     "license_id": null,
+     "version": null,
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": "Journal of Pharmacy and Alternative Medicine",
+     "raw_type": null
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "green",
+     "oa_url": "https://iiste.org/Journals/index.php/JPAM/article/download/31752/32624",
+     "any_repository_has_fulltext": true
+    },
+    "language": "en",
+    "type": "article",
+    "cited_by_count": 3,
+    "abstract_inverted_index": {
+     "Ebola": [
+      0,
+      4,
+      38,
+      40,
+      98,
+      171,
+      209
+     ],
+     "virus": [
+      1,
+      41,
+      195
+     ],
+     "disease": [
+      2,
+      33,
+      152
+     ],
+     "(formerly": [
+      3,
+      55
+     ],
+     "hemorrhagic": [
+      5
+     ],
+     "fever)": [
+      6
+     ],
+     "is": [
+      7,
+      22,
+      34,
+      108,
+      134,
+      177
+     ],
+     "an": [
+      8,
+      17,
+      122,
+      143
+     ],
+     "acute": [
+      9
+     ],
+     "viral": [
+      10
+     ],
+     "syndrome": [
+      11
+     ],
+     "that": [
+      12,
+      21,
+      139
+     ],
+     "presents": [
+      13
+     ],
+     "with": [
+      14,
+      81,
+      215
+     ],
+     "fever": [
+      15
+     ],
+     "and": [
+      16,
+      29,
+      62,
+      75,
+      167,
+      238,
+      240
+     ],
+     "ensuing": [
+      18
+     ],
+     "bleeding": [
+      19
+     ],
+     "diathesis": [
+      20
+     ],
+     "marked": [
+      23
+     ],
+     "by": [
+      24,
+      36,
+      105,
+      170,
+      179,
+      188,
+      196
+     ],
+     "high": [
+      25
+     ],
+     "mortality": [
+      26
+     ],
+     "in": [
+      27,
+      84,
+      147
+     ],
+     "human": [
+      28,
+      113
+     ],
+     "nonhuman": [
+      30
+     ],
+     "primates.": [
+      31,
+      130
+     ],
+     "The": [
+      32,
+      173
+     ],
+     "caused": [
+      35
+     ],
+     "genus": [
+      37
+     ],
+     "virus.": [
+      39,
+      99,
+      172
+     ],
+     "consists": [
+      42
+     ],
+     "five": [
+      43
+     ],
+     "species": [
+      44,
+      162
+     ],
+     "namely": [
+      45
+     ],
+     "Zaire": [
+      46,
+      72
+     ],
+     "ebolavirus": [
+      47,
+      50,
+      54,
+      58,
+      61,
+      64,
+      70,
+      73,
+      77
+     ],
+     ",": [
+      48,
+      51,
+      71,
+      74
+     ],
+     "Sudan": [
+      49,
+      76
+     ],
+     "Taï": [
+      52
+     ],
+     "Forest": [
+      53
+     ],
+     "Cote": [
+      56
+     ],
+     "d’Ivoire": [
+      57
+     ],
+     "),": [
+      59
+     ],
+     "Reston": [
+      60
+     ],
+     "Bundibugyo": [
+      63,
+      69
+     ],
+     ".": [
+      65
+     ],
+     "Among": [
+      66
+     ],
+     "them": [
+      67
+     ],
+     "the": [
+      68,
+      92,
+      97,
+      112,
+      118,
+      148,
+      151,
+      159,
+      181,
+      194,
+      229,
+      244,
+      256,
+      259
+     ],
+     "have": [
+      78
+     ],
+     "been": [
+      79
+     ],
+     "associated": [
+      80
+     ],
+     "large": [
+      82
+     ],
+     "outbreaks": [
+      83
+     ],
+     "Africa.": [
+      85
+     ],
+     "Fruit": [
+      86
+     ],
+     "bats": [
+      87
+     ],
+     "are": [
+      88,
+      102
+     ],
+     "considered": [
+      89
+     ],
+     "to": [
+      90,
+      110,
+      117,
+      153,
+      157,
+      164,
+      227,
+      251
+     ],
+     "be": [
+      91,
+      158,
+      165,
+      225
+     ],
+     "only": [
+      93
+     ],
+     "natural": [
+      94
+     ],
+     "host": [
+      95
+     ],
+     "of": [
+      96,
+      121,
+      150,
+      175,
+      212,
+      218,
+      222,
+      231,
+      246,
+      258
+     ],
+     "Nonhuman": [
+      100
+     ],
+     "primates": [
+      101
+     ],
+     "severely": [
+      103
+     ],
+     "affected": [
+      104
+     ],
+     "filoviruses.": [
+      106
+     ],
+     "EBOV": [
+      107
+     ],
+     "thought": [
+      109
+     ],
+     "enter": [
+      111
+     ],
+     "population": [
+      114
+     ],
+     "through": [
+      115
+     ],
+     "exposure": [
+      116
+     ],
+     "bodily": [
+      119
+     ],
+     "fluids": [
+      120
+     ],
+     "infected": [
+      123,
+      169,
+      213,
+      249
+     ],
+     "fruit": [
+      124
+     ],
+     "bat": [
+      125
+     ],
+     "or": [
+      126,
+      136,
+      186,
+      190,
+      220,
+      242
+     ],
+     "mammal,": [
+      127
+     ],
+     "especially": [
+      128
+     ],
+     "non-human": [
+      129
+     ],
+     "In": [
+      131
+     ],
+     "general": [
+      132
+     ],
+     "there": [
+      133
+     ],
+     "no": [
+      135
+     ],
+     "little": [
+      137
+     ],
+     "evidence": [
+      138
+     ],
+     "domestic": [
+      140
+     ],
+     "animals": [
+      141,
+      247
+     ],
+     "play": [
+      142
+     ],
+     "active": [
+      144
+     ],
+     "epidemiological": [
+      145
+     ],
+     "role": [
+      146
+     ],
+     "transmission": [
+      149
+     ],
+     "humans.": [
+      154
+     ],
+     "Dogs": [
+      155
+     ],
+     "appear": [
+      156
+     ],
+     "first": [
+      160
+     ],
+     "animal": [
+      161,
+      206
+     ],
+     "shown": [
+      163
+     ],
+     "naturally": [
+      166
+     ],
+     "asymptomatically": [
+      168
+     ],
+     "diagnosis": [
+      174
+     ],
+     "EVD": [
+      176
+     ],
+     "confirmed": [
+      178
+     ],
+     "isolating": [
+      180
+     ],
+     "virus,": [
+      182,
+      210
+     ],
+     "detecting": [
+      183,
+      191
+     ],
+     "its": [
+      184
+     ],
+     "RNA": [
+      185
+     ],
+     "proteins": [
+      187
+     ],
+     "PCR,": [
+      189
+     ],
+     "antibodies": [
+      192
+     ],
+     "against": [
+      193
+     ],
+     "ELISA.": [
+      197
+     ],
+     "To": [
+      198
+     ],
+     "control": [
+      199
+     ],
+     "EBV": [
+      200
+     ],
+     "disease,": [
+      201
+     ],
+     "good": [
+      202
+     ],
+     "food": [
+      203
+     ],
+     "preparation": [
+      204
+     ],
+     "practices,": [
+      205
+     ],
+     "testing": [
+      207
+     ],
+     "for": [
+      208
+     ],
+     "culling": [
+      211
+     ],
+     "animals,": [
+      214
+     ],
+     "close": [
+      216
+     ],
+     "supervision": [
+      217
+     ],
+     "burial": [
+      219
+     ],
+     "incineration": [
+      221
+     ],
+     "carcasses,": [
+      223
+     ],
+     "may": [
+      224
+     ],
+     "necessary": [
+      226
+     ],
+     "reduce": [
+      228,
+      255
+     ],
+     "risk": [
+      230
+     ],
+     "animal-to-human": [
+      232
+     ],
+     "transmission.": [
+      233
+     ],
+     "Disease": [
+      234
+     ],
+     "reporting,": [
+      235
+     ],
+     "routine": [
+      236
+     ],
+     "cleaning": [
+      237
+     ],
+     "disinfection": [
+      239
+     ],
+     "restricting": [
+      241
+     ],
+     "banning": [
+      243
+     ],
+     "movement": [
+      245
+     ],
+     "from": [
+      248
+     ],
+     "farms": [
+      250
+     ],
+     "other": [
+      252
+     ],
+     "areas": [
+      253
+     ],
+     "can": [
+      254
+     ],
+     "spread": [
+      257
+     ],
+     "disease.": [
+      260
+     ]
+    }
+   },
+   {
+    "id": "https://openalex.org/W2601361458",
+    "doi": "https://doi.org/10.1080/01652176.2017.1309474",
+    "title": "Ebola virus – epidemiology, diagnosis, and control: threat to humans, lessons learnt, and preparedness plans – an update on its 40 year's journey",
+    "publication_year": 2017,
+    "authorships": [
+     {
+      "author_position": "first",
+      "author": {
+       "id": "https://openalex.org/A5020581174",
+       "display_name": "Raj Kumar Singh",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0003-4649-2015",
+       "observed_orcids": [
+        "https://orcid.org/0000-0003-4649-2015"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I185790649",
+        "display_name": "Indian Veterinary Research Institute",
+        "ror": "https://ror.org/02jcfzc36",
+        "country_code": "IN",
+        "type": "facility",
+        "lineage": [
+         "https://openalex.org/I179420787",
+         "https://openalex.org/I185790649"
+        ]
+       }
+      ],
+      "countries": [
+       "IN"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Raj Kumar Singh",
+      "raw_affiliation_strings": [
+       "ICAR-Indian Veterinary Research Institute, Bareilly, India"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "ICAR-Indian Veterinary Research Institute, Bareilly, India",
+        "institution_ids": [
+         "https://openalex.org/I185790649"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5048647653",
+       "display_name": "Kuldeep Dhama",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-7469-4752",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-7469-4752"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I185790649",
+        "display_name": "Indian Veterinary Research Institute",
+        "ror": "https://ror.org/02jcfzc36",
+        "country_code": "IN",
+        "type": "facility",
+        "lineage": [
+         "https://openalex.org/I179420787",
+         "https://openalex.org/I185790649"
+        ]
+       }
+      ],
+      "countries": [
+       "IN"
+      ],
+      "is_corresponding": true,
+      "contributor_roles": [],
+      "raw_author_name": "Kuldeep Dhama",
+      "raw_affiliation_strings": [
+       "Division of Pathology, ICAR-Indian Veterinary Research Institute, Bareilly, India"
+      ],
+      "raw_orcid": "https://orcid.org/0000-0001-7469-4752",
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Division of Pathology, ICAR-Indian Veterinary Research Institute, Bareilly, India",
+        "institution_ids": [
+         "https://openalex.org/I185790649"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5074165694",
+       "display_name": "Yashpal Singh Malik",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-2832-4854",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-2832-4854"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I185790649",
+        "display_name": "Indian Veterinary Research Institute",
+        "ror": "https://ror.org/02jcfzc36",
+        "country_code": "IN",
+        "type": "facility",
+        "lineage": [
+         "https://openalex.org/I179420787",
+         "https://openalex.org/I185790649"
+        ]
+       }
+      ],
+      "countries": [
+       "IN"
+      ],
+      "is_corresponding": true,
+      "contributor_roles": [],
+      "raw_author_name": "Yashpal Singh Malik",
+      "raw_affiliation_strings": [
+       "Division of Biological Standardization, ICAR-Indian Veterinary Research Institute, Bareilly, India"
+      ],
+      "raw_orcid": "https://orcid.org/0000-0002-2832-4854",
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Division of Biological Standardization, ICAR-Indian Veterinary Research Institute, Bareilly, India",
+        "institution_ids": [
+         "https://openalex.org/I185790649"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5084955549",
+       "display_name": "Muthannan Andavar Ramakrishnan",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-7789-328X",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-7789-328X"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I185790649",
+        "display_name": "Indian Veterinary Research Institute",
+        "ror": "https://ror.org/02jcfzc36",
+        "country_code": "IN",
+        "type": "facility",
+        "lineage": [
+         "https://openalex.org/I179420787",
+         "https://openalex.org/I185790649"
+        ]
+       }
+      ],
+      "countries": [
+       "IN"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Muthannan Andavar Ramakrishnan",
+      "raw_affiliation_strings": [
+       "Division of Virology, ICAR-Indian Veterinary Research Institute, Bareilly, India"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Division of Virology, ICAR-Indian Veterinary Research Institute, Bareilly, India",
+        "institution_ids": [
+         "https://openalex.org/I185790649"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5034896752",
+       "display_name": "Kumaragurubaran Karthik",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-9215-6306",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-9215-6306"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I185790649",
+        "display_name": "Indian Veterinary Research Institute",
+        "ror": "https://ror.org/02jcfzc36",
+        "country_code": "IN",
+        "type": "facility",
+        "lineage": [
+         "https://openalex.org/I179420787",
+         "https://openalex.org/I185790649"
+        ]
+       }
+      ],
+      "countries": [
+       "IN"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Kumaragurubaran Karthik",
+      "raw_affiliation_strings": [
+       "Divison of Bacteriology and Mycology, ICAR-Indian Veterinary Research Institute, Bareilly, India"
+      ],
+      "raw_orcid": "https://orcid.org/0000-0002-9215-6306",
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Divison of Bacteriology and Mycology, ICAR-Indian Veterinary Research Institute, Bareilly, India",
+        "institution_ids": [
+         "https://openalex.org/I185790649"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5062851622",
+       "display_name": "Rekha Khandia",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-9961-3127",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-9961-3127"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I464993",
+        "display_name": "Barkatullah University",
+        "ror": "https://ror.org/02ax13658",
+        "country_code": "IN",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I464993"
+        ]
+       }
+      ],
+      "countries": [
+       "IN"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Rekha Khandia",
+      "raw_affiliation_strings": [
+       "Department of Biochemistry and Genetics, Barkatullah University, Bhopal, India"
+      ],
+      "raw_orcid": "https://orcid.org/0000-0002-9961-3127",
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Department of Biochemistry and Genetics, Barkatullah University, Bhopal, India",
+        "institution_ids": [
+         "https://openalex.org/I464993"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5083369547",
+       "display_name": "Ruchi Tiwari",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-7763-5547",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-7763-5547"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I4210141180",
+        "display_name": "Uttar Pradesh Pandit Deen Dayal Upadhyaya Pashu Chikitsa Vigyan Vishwavidyalaya Evam Go-Anusandhan Sansthan",
+        "ror": "https://ror.org/04td8e917",
+        "country_code": "IN",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I4210141180"
+        ]
+       }
+      ],
+      "countries": [
+       "IN"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Ruchi Tiwari",
+      "raw_affiliation_strings": [
+       "Department of Veterinary Microbiology and Immunology, College of Veterinary Sciences, Deen Dayal Upadhayay Pashu Chikitsa Vigyan Vishwavidyalay Evum Go-Anusandhan Sansthan (DUVASU), Mathura, India"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Department of Veterinary Microbiology and Immunology, College of Veterinary Sciences, Deen Dayal Upadhayay Pashu Chikitsa Vigyan Vishwavidyalay Evum Go-Anusandhan Sansthan (DUVASU), Mathura, India",
+        "institution_ids": [
+         "https://openalex.org/I4210141180"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5040888276",
+       "display_name": "Ashok Kumar Munjal",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-6294-1584",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-6294-1584"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I464993",
+        "display_name": "Barkatullah University",
+        "ror": "https://ror.org/02ax13658",
+        "country_code": "IN",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I464993"
+        ]
+       }
+      ],
+      "countries": [
+       "IN"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Ashok Munjal",
+      "raw_affiliation_strings": [
+       "Department of Biochemistry and Genetics, Barkatullah University, Bhopal, India"
+      ],
+      "raw_orcid": "https://orcid.org/0000-0001-6294-1584",
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Department of Biochemistry and Genetics, Barkatullah University, Bhopal, India",
+        "institution_ids": [
+         "https://openalex.org/I464993"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5075046631",
+       "display_name": "M. Saminathan",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0003-0557-7194",
+       "observed_orcids": [
+        "https://orcid.org/0000-0003-0557-7194"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I185790649",
+        "display_name": "Indian Veterinary Research Institute",
+        "ror": "https://ror.org/02jcfzc36",
+        "country_code": "IN",
+        "type": "facility",
+        "lineage": [
+         "https://openalex.org/I179420787",
+         "https://openalex.org/I185790649"
+        ]
+       }
+      ],
+      "countries": [
+       "IN"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Mani Saminathan",
+      "raw_affiliation_strings": [
+       "Division of Pathology, ICAR-Indian Veterinary Research Institute, Bareilly, India"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Division of Pathology, ICAR-Indian Veterinary Research Institute, Bareilly, India",
+        "institution_ids": [
+         "https://openalex.org/I185790649"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5022178328",
+       "display_name": "Swati Sachan",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I179420787",
+        "display_name": "Indian Council of Agricultural Research",
+        "ror": "https://ror.org/04fw54a43",
+        "country_code": "IN",
+        "type": "government",
+        "lineage": [
+         "https://openalex.org/I179420787"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I185790649",
+        "display_name": "Indian Veterinary Research Institute",
+        "ror": "https://ror.org/02jcfzc36",
+        "country_code": "IN",
+        "type": "facility",
+        "lineage": [
+         "https://openalex.org/I179420787",
+         "https://openalex.org/I185790649"
+        ]
+       }
+      ],
+      "countries": [
+       "IN"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Swati Sachan",
+      "raw_affiliation_strings": [
+       "Immunology Section, ICAR-Indian Veterinary Research Institute, Bareilly, India"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Immunology Section, ICAR-Indian Veterinary Research Institute, Bareilly, India",
+        "institution_ids": [
+         "https://openalex.org/I179420787",
+         "https://openalex.org/I185790649"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5031956198",
+       "display_name": "Perumal Arumugam Desingu",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0003-4395-4472",
+       "observed_orcids": [
+        "https://orcid.org/0000-0003-4395-4472",
+        "https://orcid.org/0000-0003-0011-3948"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I185790649",
+        "display_name": "Indian Veterinary Research Institute",
+        "ror": "https://ror.org/02jcfzc36",
+        "country_code": "IN",
+        "type": "facility",
+        "lineage": [
+         "https://openalex.org/I179420787",
+         "https://openalex.org/I185790649"
+        ]
+       }
+      ],
+      "countries": [
+       "IN"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Perumal Arumugam Desingu",
+      "raw_affiliation_strings": [
+       "Division of Pathology, ICAR-Indian Veterinary Research Institute, Bareilly, India"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Division of Pathology, ICAR-Indian Veterinary Research Institute, Bareilly, India",
+        "institution_ids": [
+         "https://openalex.org/I185790649"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5046456335",
+       "display_name": "Jobin Jose Kattoor",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-0391-0064",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-0391-0064"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I185790649",
+        "display_name": "Indian Veterinary Research Institute",
+        "ror": "https://ror.org/02jcfzc36",
+        "country_code": "IN",
+        "type": "facility",
+        "lineage": [
+         "https://openalex.org/I179420787",
+         "https://openalex.org/I185790649"
+        ]
+       }
+      ],
+      "countries": [
+       "IN"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Jobin Jose Kattoor",
+      "raw_affiliation_strings": [
+       "Division of Biological Standardization, ICAR-Indian Veterinary Research Institute, Bareilly, India"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Division of Biological Standardization, ICAR-Indian Veterinary Research Institute, Bareilly, India",
+        "institution_ids": [
+         "https://openalex.org/I185790649"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5043578051",
+       "display_name": "Hafiz M.N. Iqbal",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0003-4855-2720",
+       "observed_orcids": [
+        "https://orcid.org/0000-0003-4855-2720"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I98461037",
+        "display_name": "Tecnológico de Monterrey",
+        "ror": "https://ror.org/03ayjn504",
+        "country_code": "MX",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I98461037"
+        ]
+       }
+      ],
+      "countries": [
+       "MX"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Hafiz M.N. Iqbal",
+      "raw_affiliation_strings": [
+       "School of Engineering and Science, Tecnologico de Monterrey, Monterrey, Mexico"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "School of Engineering and Science, Tecnologico de Monterrey, Monterrey, Mexico",
+        "institution_ids": [
+         "https://openalex.org/I98461037"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "last",
+      "author": {
+       "id": null,
+       "display_name": "Sunil Kumar Joshi",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I81365321",
+        "display_name": "Old Dominion University",
+        "ror": "https://ror.org/04zjtrb98",
+        "country_code": "US",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I81365321"
+        ]
+       }
+      ],
+      "countries": [
+       "US"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Sunil Kumar Joshi",
+      "raw_affiliation_strings": [
+       "Cellular Immunology Lab, Frank Reidy Research Center for Bioelectrics, School of Medical Diagnostics & Translational Sciences, Old Dominion University, Norfolk, VA, USA"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Cellular Immunology Lab, Frank Reidy Research Center for Bioelectrics, School of Medical Diagnostics & Translational Sciences, Old Dominion University, Norfolk, VA, USA",
+        "institution_ids": [
+         "https://openalex.org/I81365321"
+        ]
+       }
+      ]
+     }
+    ],
+    "primary_location": {
+     "id": "doi:10.1080/01652176.2017.1309474",
+     "doi": "https://doi.org/10.1080/01652176.2017.1309474",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.1080/01652176.2017.1309474",
+     "pdf_url": "https://www.tandfonline.com/doi/pdf/10.1080/01652176.2017.1309474?needAccess=true",
+     "source": {
+      "id": "https://openalex.org/S159297636",
+      "display_name": "Veterinary Quarterly",
+      "issn_l": "0165-2176",
+      "issn": [
+       "0165-2176",
+       "1875-5941"
+      ],
+      "is_oa": true,
+      "is_in_doaj": true,
+      "is_core": true,
+      "listed_in": [
+       "cwts-core",
+       "doaj",
+       "dongbi-d",
+       "jufo-2",
+       "medline",
+       "norway-1",
+       "oarl",
+       "poland-70",
+       "russia-white-list-1",
+       "vabb-shw"
+      ],
+      "host_organization": "https://openalex.org/P4310320547",
+      "host_organization_name": "Taylor & Francis",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310320547",
+       "https://openalex.org/P4310320449"
+      ],
+      "host_organization_lineage_names": [
+       "Taylor & Francis",
+       "Informa"
+      ],
+      "type": "journal"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Veterinary Quarterly",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "gold",
+     "oa_url": "https://www.tandfonline.com/doi/pdf/10.1080/01652176.2017.1309474?needAccess=true",
+     "any_repository_has_fulltext": true
+    },
+    "language": "en",
+    "type": "review",
+    "cited_by_count": 62,
+    "abstract_inverted_index": {
+     "56": [
+      209
+     ],
+     "1976": [
+      218
+     ],
+     "2016": [
+      220
+     ],
+     "Ebola": [
+      0,
+      21
+     ],
+     "virus": [
+      1,
+      22,
+      41
+     ],
+     "(EBOV)": [
+      2
+     ],
+     "is": [
+      3
+     ],
+     "an": [
+      4,
+      35
+     ],
+     "extremely": [
+      5
+     ],
+     "contagious": [
+      6
+     ],
+     "pathogen": [
+      7
+     ],
+     "and": [
+      8,
+      16,
+      43,
+      48,
+      78,
+      96,
+      123,
+      129,
+      136,
+      141,
+      173,
+      181,
+      193,
+      219
+     ],
+     "causes": [
+      9
+     ],
+     "lethal": [
+      10
+     ],
+     "hemorrhagic": [
+      11
+     ],
+     "fever": [
+      12
+     ],
+     "disease": [
+      13,
+      23,
+      62
+     ],
+     "in": [
+      14,
+      26,
+      69,
+      179,
+      221
+     ],
+     "man": [
+      15
+     ],
+     "animals.": [
+      17
+     ],
+     "The": [
+      18,
+      86
+     ],
+     "recently": [
+      19
+     ],
+     "occurred": [
+      20
+     ],
+     "(EVD)": [
+      24
+     ],
+     "outbreaks": [
+      25,
+      192
+     ],
+     "the": [
+      27,
+      40,
+      45,
+      61,
+      70,
+      106,
+      113,
+      150,
+      156,
+      163,
+      190,
+      194,
+      200
+     ],
+     "West": [
+      28
+     ],
+     "African": [
+      29
+     ],
+     "countries": [
+      30,
+      148
+     ],
+     "have": [
+      31,
+      54,
+      204
+     ],
+     "categorized": [
+      32
+     ],
+     "it": [
+      33
+     ],
+     "as": [
+      34
+     ],
+     "international": [
+      36
+     ],
+     "health": [
+      37
+     ],
+     "concern.": [
+      38
+     ],
+     "For": [
+      39,
+      59
+     ],
+     "maintenance": [
+      42
+     ],
+     "transmission,": [
+      44
+     ],
+     "non-human": [
+      46
+     ],
+     "primates": [
+      47
+     ],
+     "reservoir": [
+      49
+     ],
+     "hosts": [
+      50
+     ],
+     "like": [
+      51,
+      90
+     ],
+     "fruit": [
+      52
+     ],
+     "bats": [
+      53
+     ],
+     "played": [
+      55
+     ],
+     "a": [
+      56,
+      91,
+      206
+     ],
+     "vital": [
+      57
+     ],
+     "role.": [
+      58
+     ],
+     "curbing": [
+      60
+     ],
+     "timely,": [
+      63
+     ],
+     "we": [
+      64,
+      160,
+      203
+     ],
+     "need": [
+      65
+     ],
+     "effective": [
+      66,
+      110
+     ],
+     "therapeutics/prophylactics,": [
+      67
+     ],
+     "however,": [
+      68
+     ],
+     "absence": [
+      71,
+      107
+     ],
+     "of": [
+      72,
+      80,
+      83,
+      108,
+      115,
+      118,
+      127,
+      143,
+      152,
+      166,
+      208,
+      212
+     ],
+     "any": [
+      73,
+      109
+     ],
+     "approved": [
+      74
+     ],
+     "vaccine,": [
+      75,
+      93
+     ],
+     "timely": [
+      76
+     ],
+     "diagnosis": [
+      77,
+      180
+     ],
+     "monitoring": [
+      79,
+      130
+     ],
+     "EBOV": [
+      81,
+      157,
+      167,
+      214
+     ],
+     "remains": [
+      82,
+      149
+     ],
+     "utmost": [
+      84
+     ],
+     "importance.": [
+      85
+     ],
+     "technologically": [
+      87
+     ],
+     "advanced": [
+      88
+     ],
+     "vaccines": [
+      89
+     ],
+     "viral-vectored": [
+      92
+     ],
+     "DNA": [
+      94
+     ],
+     "vaccine": [
+      95
+     ],
+     "virus-like": [
+      97
+     ],
+     "particles": [
+      98
+     ],
+     "are": [
+      99
+     ],
+     "underway": [
+      100
+     ],
+     "for": [
+      101,
+      154
+     ],
+     "testing": [
+      102
+     ],
+     "against": [
+      103
+     ],
+     "EBOV.": [
+      104
+     ],
+     "In": [
+      105
+     ],
+     "control": [
+      111,
+      182
+     ],
+     "measure,": [
+      112
+     ],
+     "adaptation": [
+      114
+     ],
+     "high": [
+      116
+     ],
+     "standards": [
+      117
+     ],
+     "biosecurity": [
+      119
+     ],
+     "measures,": [
+      120
+     ],
+     "strict": [
+      121
+     ],
+     "sanitary": [
+      122
+     ],
+     "hygienic": [
+      124
+     ],
+     "practices,": [
+      125
+     ],
+     "strengthening": [
+      126
+     ],
+     "surveillance": [
+      128
+     ],
+     "systems,": [
+      131
+     ],
+     "imposing": [
+      132
+     ],
+     "appropriate": [
+      133
+     ],
+     "quarantine": [
+      134
+     ],
+     "checks": [
+      135
+     ],
+     "vigilance": [
+      137
+     ],
+     "on": [
+      138,
+      171
+     ],
+     "trade,": [
+      139
+     ],
+     "transport,": [
+      140
+     ],
+     "movement": [
+      142
+     ],
+     "visitors": [
+      144
+     ],
+     "from": [
+      145,
+      189
+     ],
+     "EVD": [
+      146
+     ],
+     "endemic": [
+      147
+     ],
+     "answer": [
+      151
+     ],
+     "choice": [
+      153
+     ],
+     "tackling": [
+      155
+     ],
+     "spread.": [
+      158
+     ],
+     "Herein,": [
+      159
+     ],
+     "converse": [
+      161
+     ],
+     "with": [
+      162,
+      177
+     ],
+     "current": [
+      164
+     ],
+     "scenario": [
+      165
+     ],
+     "giving": [
+      168
+     ],
+     "due": [
+      169
+     ],
+     "emphasis": [
+      170
+     ],
+     "animal": [
+      172
+     ],
+     "veterinary": [
+      174
+     ],
+     "perspectives": [
+      175
+     ],
+     "along": [
+      176
+     ],
+     "advances": [
+      178
+     ],
+     "strategies": [
+      183
+     ],
+     "to": [
+      184
+     ],
+     "be": [
+      185
+     ],
+     "adopted,": [
+      186
+     ],
+     "lessons": [
+      187
+     ],
+     "learned": [
+      188
+     ],
+     "recent": [
+      191
+     ],
+     "global": [
+      195
+     ],
+     "preparedness": [
+      196
+     ],
+     "plans.": [
+      197
+     ],
+     "To": [
+      198
+     ],
+     "retrieve": [
+      199
+     ],
+     "evolutionary": [
+      201
+     ],
+     "information,": [
+      202
+     ],
+     "analyzed": [
+      205
+     ],
+     "total": [
+      207
+     ],
+     "genome": [
+      210
+     ],
+     "sequences": [
+      211
+     ],
+     "various": [
+      213
+     ],
+     "species": [
+      215
+     ],
+     "submitted": [
+      216
+     ],
+     "between": [
+      217
+     ],
+     "public": [
+      222
+     ],
+     "databases.": [
+      223
+     ]
+    }
+   },
+   {
+    "id": "https://openalex.org/W2986531559",
+    "doi": "https://doi.org/10.1016/j.epidem.2019.100366",
+    "title": "Predicting Ebola virus disease risk and the role of African bat birthing",
+    "publication_year": 2019,
+    "authorships": [
+     {
+      "author_position": "first",
+      "author": {
+       "id": "https://openalex.org/A5076607227",
+       "display_name": "Carter Reed Hranac",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-6145-4784",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-6145-4784"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I51158804",
+        "display_name": "Massey University",
+        "ror": "https://ror.org/052czxv31",
+        "country_code": "NZ",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I51158804"
+        ]
+       }
+      ],
+      "countries": [
+       "NZ"
+      ],
+      "is_corresponding": true,
+      "contributor_roles": [],
+      "raw_author_name": "C. Reed Hranac",
+      "raw_affiliation_strings": [
+       "Molecular Epidemiology and Public Health Laboratory, Hopkirk Research Institute, Massey University, Private Bag, 11 222, Palmerston North 4442, New Zealand. Electronic address: c.r.hranac@massey.ac.nz",
+       "Molecular Epidemiology and Public Health Laboratory, Hopkirk Research Institute, Massey University, Private Bag, 11 222, Palmerston North 4442, New Zealand"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Molecular Epidemiology and Public Health Laboratory, Hopkirk Research Institute, Massey University, Private Bag, 11 222, Palmerston North 4442, New Zealand. Electronic address: c.r.hranac@massey.ac.nz",
+        "institution_ids": [
+         "https://openalex.org/I51158804"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Molecular Epidemiology and Public Health Laboratory, Hopkirk Research Institute, Massey University, Private Bag, 11 222, Palmerston North 4442, New Zealand",
+        "institution_ids": [
+         "https://openalex.org/I51158804"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5074224187",
+       "display_name": "Jonathan C. Marshall",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0003-0758-9658",
+       "observed_orcids": [
+        "https://orcid.org/0000-0003-0758-9658"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I51158804",
+        "display_name": "Massey University",
+        "ror": "https://ror.org/052czxv31",
+        "country_code": "NZ",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I51158804"
+        ]
+       }
+      ],
+      "countries": [
+       "NZ"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Jonathan C. Marshall",
+      "raw_affiliation_strings": [
+       "Institute of Fundamental Sciences, Massey University, Private Bag 11 222, Palmerston North 4442, New Zealand"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Institute of Fundamental Sciences, Massey University, Private Bag 11 222, Palmerston North 4442, New Zealand",
+        "institution_ids": [
+         "https://openalex.org/I51158804"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5000526448",
+       "display_name": "Ara Monadjem",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0003-1906-4023",
+       "observed_orcids": [
+        "https://orcid.org/0000-0003-1906-4023"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I16969244",
+        "display_name": "University of Eswatini",
+        "ror": "https://ror.org/05nv2rz39",
+        "country_code": "SZ",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I16969244"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I69552723",
+        "display_name": "University of Pretoria",
+        "ror": "https://ror.org/00g0p6g84",
+        "country_code": "ZA",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I69552723"
+        ]
+       }
+      ],
+      "countries": [
+       "SZ",
+       "ZA"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Ara Monadjem",
+      "raw_affiliation_strings": [
+       "Department of Biological Sciences, University of Eswatini, Private Bag 4, Kwaluseni, Eswatini; Mammal Research Institute, Department of Zoology and Entomology, University of Pretoria, Pretoria, Republic of South Africa",
+       "Department of Biological Sciences, University of Eswatini, Private Bag 4, Kwaluseni, Eswatini",
+       "Mammal Research Institute, Department of Zoology and Entomology, University of Pretoria, Pretoria, Republic of South Africa"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Department of Biological Sciences, University of Eswatini, Private Bag 4, Kwaluseni, Eswatini; Mammal Research Institute, Department of Zoology and Entomology, University of Pretoria, Pretoria, Republic of South Africa",
+        "institution_ids": [
+         "https://openalex.org/I16969244",
+         "https://openalex.org/I69552723"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Department of Biological Sciences, University of Eswatini, Private Bag 4, Kwaluseni, Eswatini",
+        "institution_ids": [
+         "https://openalex.org/I16969244"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Mammal Research Institute, Department of Zoology and Entomology, University of Pretoria, Pretoria, Republic of South Africa",
+        "institution_ids": [
+         "https://openalex.org/I69552723"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "last",
+      "author": {
+       "id": "https://openalex.org/A5025384154",
+       "display_name": "David T. S. Hayman",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0003-0087-3015",
+       "observed_orcids": [
+        "https://orcid.org/0000-0003-0087-3015"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I51158804",
+        "display_name": "Massey University",
+        "ror": "https://ror.org/052czxv31",
+        "country_code": "NZ",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I51158804"
+        ]
+       }
+      ],
+      "countries": [
+       "NZ"
+      ],
+      "is_corresponding": true,
+      "contributor_roles": [],
+      "raw_author_name": "David T.S. Hayman",
+      "raw_affiliation_strings": [
+       "Molecular Epidemiology and Public Health Laboratory, Hopkirk Research Institute, Massey University, Private Bag, 11 222, Palmerston North 4442, New Zealand. Electronic address: d.t.s.hayman@massey.ac.nz",
+       "Molecular Epidemiology and Public Health Laboratory, Hopkirk Research Institute, Massey University, Private Bag, 11 222, Palmerston North 4442, New Zealand"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Molecular Epidemiology and Public Health Laboratory, Hopkirk Research Institute, Massey University, Private Bag, 11 222, Palmerston North 4442, New Zealand. Electronic address: d.t.s.hayman@massey.ac.nz",
+        "institution_ids": [
+         "https://openalex.org/I51158804"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Molecular Epidemiology and Public Health Laboratory, Hopkirk Research Institute, Massey University, Private Bag, 11 222, Palmerston North 4442, New Zealand",
+        "institution_ids": [
+         "https://openalex.org/I51158804"
+        ]
+       }
+      ]
+     }
+    ],
+    "primary_location": {
+     "id": "doi:10.1016/j.epidem.2019.100366",
+     "doi": "https://doi.org/10.1016/j.epidem.2019.100366",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.1016/j.epidem.2019.100366",
+     "pdf_url": "https://www.sciencedirect.com/science/article/pii/S1755436519300222/pdf",
+     "source": {
+      "id": "https://openalex.org/S24717195",
+      "display_name": "Epidemics",
+      "issn_l": "1878-0067",
+      "issn": [
+       "1878-0067",
+       "1755-4365"
+      ],
+      "is_oa": true,
+      "is_in_doaj": true,
+      "is_core": true,
+      "listed_in": [
+       "anvur-scientific",
+       "cwts-core",
+       "doaj",
+       "dongbi-c",
+       "doyens",
+       "jufo-1",
+       "ki-jl-1",
+       "medline",
+       "norway-1",
+       "oarl",
+       "poland-100",
+       "vabb-shw"
+      ],
+      "host_organization": "https://openalex.org/P4310320990",
+      "host_organization_name": "Elsevier BV",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310320990"
+      ],
+      "host_organization_lineage_names": [
+       "Elsevier BV"
+      ],
+      "type": "journal"
+     },
+     "license": "cc-by-nc-nd",
+     "license_id": "https://openalex.org/licenses/cc-by-nc-nd",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Epidemics",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "gold",
+     "oa_url": "https://www.sciencedirect.com/science/article/pii/S1755436519300222/pdf",
+     "any_repository_has_fulltext": true
+    },
+    "language": "en",
+    "type": "article",
+    "cited_by_count": 34,
+    "abstract_inverted_index": {
+     "25": [
+      207,
+      209
+     ],
+     "2018": [
+      188
+     ],
+     "Ebola": [
+      0
+     ],
+     "virus": [
+      1
+     ],
+     "disease": [
+      2
+     ],
+     "(EVD)": [
+      3
+     ],
+     "presents": [
+      4
+     ],
+     "a": [
+      5,
+      36,
+      48,
+      62,
+      116
+     ],
+     "threat": [
+      6
+     ],
+     "to": [
+      7,
+      65,
+      91,
+      225
+     ],
+     "public": [
+      8
+     ],
+     "health": [
+      9
+     ],
+     "throughout": [
+      10
+     ],
+     "equatorial": [
+      11
+     ],
+     "Africa.": [
+      12,
+      216
+     ],
+     "Despite": [
+      13
+     ],
+     "numerous": [
+      14
+     ],
+     "'spillover'": [
+      15
+     ],
+     "events": [
+      16
+     ],
+     "into": [
+      17
+     ],
+     "humans": [
+      18
+     ],
+     "and": [
+      19,
+      24,
+      45,
+      60,
+      76,
+      97,
+      132,
+      156,
+      203
+     ],
+     "apes,": [
+      20
+     ],
+     "the": [
+      21,
+      80,
+      120,
+      125,
+      150,
+      186,
+      192,
+      196,
+      200
+     ],
+     "maintenance": [
+      22
+     ],
+     "reservoirs": [
+      23
+     ],
+     "mechanism": [
+      25
+     ],
+     "of": [
+      26,
+      51,
+      70,
+      83,
+      135,
+      180,
+      185,
+      195,
+      205
+     ],
+     "spillover": [
+      27,
+      122,
+      182
+     ],
+     "are": [
+      28
+     ],
+     "poorly": [
+      29
+     ],
+     "understood.": [
+      30
+     ],
+     "Evidence": [
+      31
+     ],
+     "suggests": [
+      32
+     ],
+     "fruit": [
+      33,
+      72
+     ],
+     "bats": [
+      34,
+      46,
+      114
+     ],
+     "play": [
+      35
+     ],
+     "role": [
+      37
+     ],
+     "in": [
+      38,
+      149,
+      165,
+      191,
+      214
+     ],
+     "both": [
+      39,
+      154
+     ],
+     "instances,": [
+      40
+     ],
+     "yet": [
+      41
+     ],
+     "data": [
+      42,
+      59,
+      221
+     ],
+     "remain": [
+      43
+     ],
+     "sparse": [
+      44,
+      58,
+      220
+     ],
+     "exhibit": [
+      47
+     ],
+     "wide": [
+      49
+     ],
+     "range": [
+      50
+     ],
+     "life": [
+      52
+     ],
+     "history": [
+      53
+     ],
+     "traits.": [
+      54
+     ],
+     "Here": [
+      55
+     ],
+     "we": [
+      56
+     ],
+     "pool": [
+      57
+     ],
+     "use": [
+      61
+     ],
+     "mechanistic": [
+      63
+     ],
+     "approach": [
+      64
+     ],
+     "examine": [
+      66
+     ],
+     "how": [
+      67
+     ],
+     "birthing": [
+      68,
+      96,
+      110,
+      146
+     ],
+     "cycles": [
+      69
+     ],
+     "African": [
+      71,
+      113,
+      140
+     ],
+     "bats,": [
+      73,
+      75
+     ],
+     "molossid": [
+      74
+     ],
+     "non-molossid": [
+      77
+     ],
+     "microbats": [
+      78
+     ],
+     "inform": [
+      79
+     ],
+     "spatio-temporal": [
+      81,
+      101
+     ],
+     "occurrence": [
+      82
+     ],
+     "EVD": [
+      84,
+      121,
+      181,
+      189
+     ],
+     "spillover.": [
+      85
+     ],
+     "We": [
+      86,
+      105
+     ],
+     "create": [
+      87
+     ],
+     "ensemble": [
+      88
+     ],
+     "niche": [
+      89
+     ],
+     "models": [
+      90,
+      123,
+      152,
+      171
+     ],
+     "predict": [
+      92,
+      106
+     ],
+     "spatio-temporally": [
+      93
+     ],
+     "varying": [
+      94
+     ],
+     "bat": [
+      95,
+      141,
+      145,
+      166
+     ],
+     "model": [
+      98,
+      177
+     ],
+     "outbreaks": [
+      99,
+      158,
+      190
+     ],
+     "as": [
+      100
+     ],
+     "Poisson": [
+      102
+     ],
+     "point": [
+      103
+     ],
+     "processes.": [
+      104
+     ],
+     "three": [
+      107
+     ],
+     "distinct": [
+      108
+     ],
+     "annual": [
+      109
+     ],
+     "patterns": [
+      111
+     ],
+     "among": [
+      112
+     ],
+     "along": [
+      115
+     ],
+     "latitudinal": [
+      117
+     ],
+     "gradient.": [
+      118
+     ],
+     "Of": [
+      119
+     ],
+     "tested,": [
+      124
+     ],
+     "best": [
+      126,
+      151,
+      176
+     ],
+     "by": [
+      127,
+      133
+     ],
+     "quasi-Akaike": [
+      128
+     ],
+     "information": [
+      129
+     ],
+     "criterion": [
+      130
+     ],
+     "(qAIC)": [
+      131
+     ],
+     "out": [
+      134
+     ],
+     "sample": [
+      136
+     ],
+     "prediction": [
+      137
+     ],
+     "included": [
+      138
+     ],
+     "significant": [
+      139
+     ],
+     "birth-related": [
+      142
+     ],
+     "terms.": [
+      143
+     ],
+     "Temporal": [
+      144
+     ],
+     "terms": [
+      147
+     ],
+     "fit": [
+      148
+     ],
+     "for": [
+      153
+     ],
+     "human": [
+      155
+     ],
+     "animal": [
+      157
+     ],
+     "were": [
+      159
+     ],
+     "consistent": [
+      160
+     ],
+     "with": [
+      161
+     ],
+     "hypothesized": [
+      162
+     ],
+     "viral": [
+      163
+     ],
+     "dynamics": [
+      164
+     ],
+     "populations,": [
+      167
+     ],
+     "but": [
+      168
+     ],
+     "purely": [
+      169
+     ],
+     "spatial": [
+      170,
+      211
+     ],
+     "also": [
+      172
+     ],
+     "performed": [
+      173
+     ],
+     "well.": [
+      174
+     ],
+     "Our": [
+      175
+     ],
+     "predicted": [
+      178
+     ],
+     "risk": [
+      179
+     ],
+     "at": [
+      183
+     ],
+     "locations": [
+      184
+     ],
+     "two": [
+      187
+     ],
+     "Democratic": [
+      193
+     ],
+     "Republic": [
+      194
+     ],
+     "Congo": [
+      197
+     ],
+     "was": [
+      198
+     ],
+     "within": [
+      199
+     ],
+     "top": [
+      201
+     ],
+     "12-35%": [
+      202
+     ],
+     "0.1%": [
+      204
+     ],
+     "all": [
+      206
+     ],
+     "×": [
+      208
+     ],
+     "km": [
+      210
+     ],
+     "cells": [
+      212
+     ],
+     "analyzed": [
+      213
+     ],
+     "sub-Saharan": [
+      215
+     ],
+     "Results": [
+      217
+     ],
+     "suggest": [
+      218
+     ],
+     "that": [
+      219
+     ],
+     "can": [
+      222
+     ],
+     "be": [
+      223
+     ],
+     "leveraged": [
+      224
+     ],
+     "help": [
+      226
+     ],
+     "understand": [
+      227
+     ],
+     "complex": [
+      228
+     ],
+     "systems.": [
+      229
+     ]
+    }
+   },
+   {
+    "id": "https://openalex.org/W3041345169",
+    "doi": "https://doi.org/10.46912/napas.1",
+    "title": "Ebola Virus Disease – An Emergent Public Health Threat of th the Late 20 Century",
+    "publication_year": 2015,
+    "authorships": [
+     {
+      "author_position": "first",
+      "author": {
+       "id": "https://openalex.org/A5109466069",
+       "display_name": "Ikechukwu N S Dozie",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I11892038",
+        "display_name": "University of Nigeria",
+        "ror": "https://ror.org/01sn1yx84",
+        "country_code": "NG",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I11892038"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I16443873",
+        "display_name": "Federal University of Technology Owerri",
+        "ror": "https://ror.org/05xzf9508",
+        "country_code": "NG",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I16443873"
+        ]
+       }
+      ],
+      "countries": [
+       "NG"
+      ],
+      "is_corresponding": true,
+      "contributor_roles": [],
+      "raw_author_name": "I NS Dozie",
+      "raw_affiliation_strings": [
+       ".Department of Microbiology, University of Nigeria Nsukka, Nigeria",
+       ".Department of Public Health Technology, Federal University of Technology Owerri, Owerri"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": ".Department of Microbiology, University of Nigeria Nsukka, Nigeria",
+        "institution_ids": [
+         "https://openalex.org/I11892038"
+        ]
+       },
+       {
+        "raw_affiliation_string": ".Department of Public Health Technology, Federal University of Technology Owerri, Owerri",
+        "institution_ids": [
+         "https://openalex.org/I16443873"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5109800380",
+       "display_name": "Bertram E B Nwoke",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [],
+      "countries": [],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "B EB Nwoke",
+      "raw_affiliation_strings": [],
+      "raw_orcid": null,
+      "affiliations": []
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": null,
+       "display_name": "A N Amadi",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [],
+      "countries": [],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "A N Amadi",
+      "raw_affiliation_strings": [],
+      "raw_orcid": null,
+      "affiliations": []
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5054094773",
+       "display_name": "Uchechukwu Madukaku Chukwuocha",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-4986-6847",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-4986-6847"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [],
+      "countries": [],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "U M Chukwuocha",
+      "raw_affiliation_strings": [],
+      "raw_orcid": null,
+      "affiliations": []
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5081173659",
+       "display_name": "Ugonma Winnie Dozie",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0003-0764-7109",
+       "observed_orcids": [
+        "https://orcid.org/0000-0003-0764-7109"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I11892038",
+        "display_name": "University of Nigeria",
+        "ror": "https://ror.org/01sn1yx84",
+        "country_code": "NG",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I11892038"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I16443873",
+        "display_name": "Federal University of Technology Owerri",
+        "ror": "https://ror.org/05xzf9508",
+        "country_code": "NG",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I16443873"
+        ]
+       }
+      ],
+      "countries": [
+       "NG"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "W U Dozie",
+      "raw_affiliation_strings": [
+       ".Department of Microbiology, University of Nigeria Nsukka, Nigeria",
+       ".Department of Public Health Technology, Federal University of Technology Owerri, Owerri"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": ".Department of Microbiology, University of Nigeria Nsukka, Nigeria",
+        "institution_ids": [
+         "https://openalex.org/I11892038"
+        ]
+       },
+       {
+        "raw_affiliation_string": ".Department of Public Health Technology, Federal University of Technology Owerri, Owerri",
+        "institution_ids": [
+         "https://openalex.org/I16443873"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5021321445",
+       "display_name": "J Ezelote",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [],
+      "countries": [],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "J Ezelote",
+      "raw_affiliation_strings": [],
+      "raw_orcid": null,
+      "affiliations": []
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5014453609",
+       "display_name": "Nathaniel Isaiah Lerum",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [],
+      "countries": [],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "N I Lerum",
+      "raw_affiliation_strings": [],
+      "raw_orcid": null,
+      "affiliations": []
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5006484901",
+       "display_name": "Paul Ekene Chidebelu",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-8331-2576",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-8331-2576"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [],
+      "countries": [],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "P E Chidebelu",
+      "raw_affiliation_strings": [],
+      "raw_orcid": null,
+      "affiliations": []
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5054942881",
+       "display_name": "E O Enweani",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [],
+      "countries": [],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "E O Enweani",
+      "raw_affiliation_strings": [],
+      "raw_orcid": null,
+      "affiliations": []
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5082192051",
+       "display_name": "F O Faro",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I11892038",
+        "display_name": "University of Nigeria",
+        "ror": "https://ror.org/01sn1yx84",
+        "country_code": "NG",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I11892038"
+        ]
+       }
+      ],
+      "countries": [
+       "NG"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "F O Faro",
+      "raw_affiliation_strings": [
+       ".Department of Microbiology, University of Nigeria Nsukka, Nigeria"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": ".Department of Microbiology, University of Nigeria Nsukka, Nigeria",
+        "institution_ids": [
+         "https://openalex.org/I11892038"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "last",
+      "author": {
+       "id": "https://openalex.org/A5033389393",
+       "display_name": "Ifunanya NWABUEZE",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [],
+      "countries": [],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "I C Nwabueze",
+      "raw_affiliation_strings": [],
+      "raw_orcid": null,
+      "affiliations": []
+     }
+    ],
+    "primary_location": {
+     "id": "doi:10.46912/napas.1",
+     "doi": "https://doi.org/10.46912/napas.1",
+     "is_oa": true,
+     "landing_page_url": "http://doi.org/10.46912/napas.1",
+     "pdf_url": "https://napas.org.ng/index.php/napas/article/download/1/18",
+     "source": {
+      "id": "https://openalex.org/S4210240202",
+      "display_name": "NIGERIAN ANNALS OF PURE AND APPLIED SCIENCES",
+      "issn_l": "2682-6623",
+      "issn": [
+       "2682-6623",
+       "2705-3997"
+      ],
+      "is_oa": true,
+      "is_in_doaj": false,
+      "is_core": false,
+      "listed_in": [],
+      "host_organization": null,
+      "host_organization_name": null,
+      "host_organization_lineage": [],
+      "host_organization_lineage_names": [],
+      "type": "journal"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "NIGERIAN ANNALS OF PURE AND APPLIED SCIENCES",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "diamond",
+     "oa_url": "https://napas.org.ng/index.php/napas/article/download/1/18",
+     "any_repository_has_fulltext": false
+    },
+    "language": "en",
+    "type": "article",
+    "cited_by_count": 0,
+    "abstract_inverted_index": {
+     "2": [
+      196
+     ],
+     "20": [
+      14
+     ],
+     "21": [
+      198
+     ],
+     "2014": [
+      62
+     ],
+     "Ebola": [
+      0,
+      41,
+      63,
+      79,
+      120,
+      210,
+      235,
+      308
+     ],
+     "virus": [
+      1,
+      42,
+      80,
+      121,
+      211,
+      236,
+      265
+     ],
+     "disease": [
+      2,
+      81
+     ],
+     "is": [
+      3,
+      17,
+      43,
+      48,
+      65,
+      83,
+      200,
+      322
+     ],
+     "one": [
+      4
+     ],
+     "of": [
+      5,
+      11,
+      36,
+      87,
+      110,
+      119,
+      181,
+      188,
+      194,
+      209,
+      219,
+      234,
+      285,
+      307,
+      326,
+      329,
+      338,
+      351,
+      358
+     ],
+     "the": [
+      6,
+      12,
+      59,
+      88,
+      114,
+      141,
+      148,
+      165,
+      185,
+      203,
+      207,
+      223,
+      232,
+      243,
+      349,
+      359
+     ],
+     "new": [
+      7
+     ],
+     "emerged": [
+      8
+     ],
+     "infectious": [
+      9
+     ],
+     "diseases": [
+      10
+     ],
+     "late": [
+      13
+     ],
+     "century.": [
+      15
+     ],
+     "It": [
+      16
+     ],
+     "a": [
+      18,
+      228
+     ],
+     "severe,": [
+      19
+     ],
+     "often": [
+      20
+     ],
+     "fatal": [
+      21
+     ],
+     "illness": [
+      22
+     ],
+     "in": [
+      23,
+      53,
+      58,
+      67,
+      140,
+      147,
+      231,
+      242
+     ],
+     "humans": [
+      24
+     ],
+     "marked": [
+      25
+     ],
+     "by": [
+      26,
+      51,
+      85,
+      245,
+      267
+     ],
+     "severe": [
+      27
+     ],
+     "bleeding": [
+      28
+     ],
+     "(haemorrhage),": [
+      29
+     ],
+     "organ": [
+      30
+     ],
+     "failure": [
+      31
+     ],
+     "and": [
+      32,
+      39,
+      47,
+      55,
+      77,
+      106,
+      143,
+      179,
+      264,
+      295,
+      301,
+      355
+     ],
+     "with": [
+      33,
+      91,
+      164,
+      190,
+      312,
+      333
+     ],
+     "fatality": [
+      34
+     ],
+     "rates": [
+      35
+     ],
+     "between": [
+      37,
+      195
+     ],
+     "50%": [
+      38
+     ],
+     "90%.": [
+      40
+     ],
+     "native": [
+      44
+     ],
+     "to": [
+      45,
+      113,
+      134,
+      138,
+      150,
+      197,
+      278,
+      288
+     ],
+     "Africa": [
+      46
+     ],
+     "previously": [
+      49
+     ],
+     "characterized": [
+      50
+     ],
+     "outbreaks": [
+      52
+     ],
+     "isolated": [
+      54
+     ],
+     "remote": [
+      56
+     ],
+     "communities": [
+      57
+     ],
+     "rainforest.": [
+      60
+     ],
+     "The": [
+      61,
+      117,
+      304
+     ],
+     "outbreak": [
+      64
+     ],
+     "reported": [
+      66
+     ],
+     "four": [
+      68
+     ],
+     "West": [
+      69
+     ],
+     "African": [
+      70
+     ],
+     "countries": [
+      71
+     ],
+     "namely,": [
+      72
+     ],
+     "Guinea,": [
+      73
+     ],
+     "Liberia,": [
+      74
+     ],
+     "Sierra": [
+      75
+     ],
+     "Leone,": [
+      76
+     ],
+     "Nigeria.": [
+      78
+     ],
+     "(EVD)": [
+      82
+     ],
+     "caused": [
+      84
+     ],
+     "members": [
+      86
+     ],
+     "genus": [
+      89
+     ],
+     "Ebolavirus": [
+      90
+     ],
+     "five": [
+      92
+     ],
+     "(5)": [
+      93
+     ],
+     "recognized": [
+      94
+     ],
+     "species": [
+      95
+     ],
+     "namely": [
+      96
+     ],
+     "Zaire": [
+      97
+     ],
+     "Ebolavirus,": [
+      98,
+      100,
+      103,
+      105,
+      108
+     ],
+     "Sudan": [
+      99
+     ],
+     "Ivory": [
+      101
+     ],
+     "Coast": [
+      102
+     ],
+     "Reston": [
+      104
+     ],
+     "Bundibugyo": [
+      107
+     ],
+     "all": [
+      109
+     ],
+     "which": [
+      111
+     ],
+     "belongs": [
+      112
+     ],
+     "family,": [
+      115
+     ],
+     "Filoviridae.": [
+      116
+     ],
+     "transmission": [
+      118,
+      153
+     ],
+     "involve": [
+      122
+     ],
+     "two": [
+      123
+     ],
+     "major": [
+      124
+     ],
+     "steps;": [
+      125
+     ],
+     "firstly": [
+      126
+     ],
+     "from": [
+      127,
+      145,
+      319
+     ],
+     "suspected": [
+      128
+     ],
+     "natural": [
+      129
+     ],
+     "hosts": [
+      130
+     ],
+     "or": [
+      131,
+      161,
+      169,
+      276,
+      280
+     ],
+     "reservoir": [
+      132
+     ],
+     "believed": [
+      133
+     ],
+     "be": [
+      135,
+      240
+     ],
+     "fruit": [
+      136
+     ],
+     "bats": [
+      137
+     ],
+     "animals": [
+      139,
+      146
+     ],
+     "wild": [
+      142,
+      149
+     ],
+     "secondly,": [
+      144
+     ],
+     "humans.": [
+      151
+     ],
+     "Human-to-human": [
+      152
+     ],
+     "occurs": [
+      154
+     ],
+     "through": [
+      155
+     ],
+     "direct": [
+      156
+     ],
+     "contact": [
+      157,
+      332
+     ],
+     "(through": [
+      158
+     ],
+     "broken": [
+      159
+     ],
+     "skin": [
+      160
+     ],
+     "mucous": [
+      162
+     ],
+     "membranes)": [
+      163
+     ],
+     "blood,": [
+      166
+     ],
+     "secretions,": [
+      167
+     ],
+     "organs": [
+      168
+     ],
+     "other": [
+      170
+     ],
+     "bodily": [
+      171
+     ],
+     "fluids": [
+      172
+     ],
+     "(vomit,": [
+      173
+     ],
+     "faeces,": [
+      174
+     ],
+     "urine,": [
+      175
+     ],
+     "breast": [
+      176
+     ],
+     "milk,": [
+      177
+     ],
+     "semen,": [
+      178
+     ],
+     "sweat)": [
+      180
+     ],
+     "infected": [
+      182
+     ],
+     "persons.": [
+      183
+     ],
+     "Although": [
+      184
+     ],
+     "clinical": [
+      186,
+      302
+     ],
+     "course": [
+      187
+     ],
+     "infection": [
+      189
+     ],
+     "an": [
+      191
+     ],
+     "incubation": [
+      192
+     ],
+     "period": [
+      193
+     ],
+     "days": [
+      199
+     ],
+     "well": [
+      201
+     ],
+     "known,": [
+      202
+     ],
+     "specific": [
+      204
+     ],
+     "mechanisms": [
+      205
+     ],
+     "underlying": [
+      206
+     ],
+     "pathogenicity": [
+      208
+     ],
+     "have": [
+      212
+     ],
+     "not": [
+      213
+     ],
+     "been": [
+      214
+     ],
+     "clearly": [
+      215
+     ],
+     "understood.": [
+      216
+     ],
+     "Several": [
+      217
+     ],
+     "lines": [
+      218
+     ],
+     "evidence": [
+      220
+     ],
+     "suggest": [
+      221
+     ],
+     "that": [
+      222
+     ],
+     "viral": [
+      224
+     ],
+     "glycoprotein": [
+      225
+     ],
+     "(GP)": [
+      226
+     ],
+     "plays": [
+      227
+     ],
+     "key": [
+      229
+     ],
+     "role": [
+      230
+     ],
+     "manifestation": [
+      233
+     ],
+     "infection.": [
+      237
+     ],
+     "EVD": [
+      238,
+      327
+     ],
+     "can": [
+      239
+     ],
+     "diagnosed": [
+      241
+     ],
+     "laboratory": [
+      244
+     ],
+     "reverse": [
+      246
+     ],
+     "transcriptase": [
+      247
+     ],
+     "polymerase": [
+      248
+     ],
+     "chain": [
+      249
+     ],
+     "reaction": [
+      250
+     ],
+     "(RT-PCR)": [
+      251
+     ],
+     "assay,": [
+      252
+     ],
+     "antibody-capture": [
+      253
+     ],
+     "enzyme-linked": [
+      254
+     ],
+     "immunosorbent": [
+      255
+     ],
+     "assay": [
+      256
+     ],
+     "(ELISA),": [
+      257
+     ],
+     "antigen": [
+      258
+     ],
+     "detection": [
+      259
+     ],
+     "tests,": [
+      260
+     ],
+     "serum": [
+      261
+     ],
+     "neutralization": [
+      262
+     ],
+     "tests": [
+      263
+     ],
+     "isolation": [
+      266
+     ],
+     "cell": [
+      268
+     ],
+     "culture.": [
+      269
+     ],
+     "Currently,": [
+      270
+     ],
+     "there": [
+      271
+     ],
+     "are": [
+      272,
+      298
+     ],
+     "no": [
+      273
+     ],
+     "approved": [
+      274
+     ],
+     "drugs": [
+      275,
+      297
+     ],
+     "vaccines": [
+      277,
+      294
+     ],
+     "treat": [
+      279
+     ],
+     "prevent": [
+      281
+     ],
+     "Ebola.": [
+      282
+     ],
+     "Treatment": [
+      283
+     ],
+     "consists": [
+      284,
+      328
+     ],
+     "supportive": [
+      286
+     ],
+     "therapy": [
+      287,
+      315
+     ],
+     "maintain": [
+      289
+     ],
+     "electrolyte": [
+      290
+     ],
+     "balance.": [
+      291
+     ],
+     "However": [
+      292
+     ],
+     "experimental": [
+      293
+     ],
+     "antiviral": [
+      296
+     ],
+     "undergoing": [
+      299
+     ],
+     "development": [
+      300
+     ],
+     "trials.": [
+      303
+     ],
+     "potential": [
+      305
+     ],
+     "treatment": [
+      306
+     ],
+     "Haemorrhagic": [
+      309
+     ],
+     "fever": [
+      310
+     ],
+     "patients": [
+      311,
+      321
+     ],
+     "passive": [
+      313
+     ],
+     "immune": [
+      314
+     ],
+     "(i.e.": [
+      316
+     ],
+     "blood": [
+      317
+     ],
+     "transfusion)": [
+      318
+     ],
+     "convalescent": [
+      320
+     ],
+     "being": [
+      323
+     ],
+     "explored.": [
+      324
+     ],
+     "Prevention": [
+      325
+     ],
+     "avoiding": [
+      330
+     ],
+     "close": [
+      331
+     ],
+     "gravely": [
+      334
+     ],
+     "ill": [
+      335
+     ],
+     "patients,": [
+      336
+     ],
+     "improvement": [
+      337
+     ],
+     "personal": [
+      339,
+      352
+     ],
+     "hygiene": [
+      340
+     ],
+     "especially": [
+      341
+     ],
+     "hand": [
+      342
+     ],
+     "hygiene,": [
+      343
+     ],
+     "strict": [
+      344
+     ],
+     "barrier": [
+      345
+     ],
+     "nursing": [
+      346
+     ],
+     "techniques": [
+      347
+     ],
+     "including": [
+      348
+     ],
+     "use": [
+      350
+     ],
+     "protective": [
+      353
+     ],
+     "equipment": [
+      354
+     ],
+     "safe": [
+      356
+     ],
+     "burial": [
+      357
+     ],
+     "dead.": [
+      360
+     ]
+    }
+   }
+  ],
+  "group_by": []
+ }
+}

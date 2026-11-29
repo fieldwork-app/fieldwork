@@ -1,0 +1,1793 @@
+{
+ "source": "europe-pmc",
+ "recorded": "2026-11-29T04:11:01.315Z",
+ "request": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=%28%28Ebola+OR+%22Ebola+virus+disease%22%29+AND+%28bats+OR+%22fruit+bats%22%29+AND+mining%29+AND+PUB_YEAR%3A%5B2014+TO+2024%5D&format=json&resultType=core&pageSize=100&cursorMark=*",
+ "status": 200,
+ "body": {
+  "version": "6.9",
+  "hitCount": 369,
+  "nextCursorMark": "AoIIP9zNnSgzMzMzMjE5MQ==",
+  "nextPageUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=%28%28Ebola+OR+%22Ebola+virus+disease%22%29+AND+%28bats+OR+%22fruit+bats%22%29+AND+mining%29+AND+PUB_YEAR%3A%5B2014+TO+2024%5D&cursorMark=AoIIP9zNnSgzMzMzMjE5MQ%3D%3D&resultType=core&pageSize=100&format=json",
+  "request": {
+   "queryString": "((Ebola OR \"Ebola virus disease\") AND (bats OR \"fruit bats\") AND mining) AND PUB_YEAR:[2014 TO 2024]",
+   "resultType": "core",
+   "cursorMark": "*",
+   "pageSize": 100,
+   "sort": "",
+   "synonym": false
+  },
+  "resultList": {
+   "result": [
+    {
+     "id": "40018565",
+     "source": "MED",
+     "pmid": "40018565",
+     "pmcid": "PMC11816409",
+     "fullTextIdList": {
+      "fullTextId": [
+       "PMC11816409"
+      ]
+     },
+     "doi": "10.1136/bmjph-2024-001267",
+     "title": "Perceived drivers of the Ebola virus disease outbreak in Mubende and Kassanda districts, Uganda: a qualitative study.",
+     "authorString": "Ninsiima LR, Mor SM, Romano JS, Namakula LN, Kankya C, Kungu J, Mugisha L, Klein J, Nyakarahuka L.",
+     "authorList": {
+      "author": [
+       {
+        "fullName": "Ninsiima LR",
+        "lastName": "Ninsiima",
+        "firstName": "Lesley Rose",
+        "initials": "LR",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0003-3771-0527"
+        },
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Department of Biosecurity, Ecosystems and Veterinary Public Health, Makerere University, Kampala, Uganda."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Mor SM",
+        "lastName": "Mor",
+        "firstName": "Siobhan M",
+        "initials": "SM",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0003-0121-2016"
+        },
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "University of Liverpool, Liverpool, UK."
+          },
+          {
+           "affiliation": "International Livestock Research Institute, Addis Ababa, Ethiopia."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Romano JS",
+        "lastName": "Romano",
+        "firstName": "Javier Sánchez",
+        "initials": "JS",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Department of Medical Biology, The Artic University of Norway, Tromsø, Norway."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Namakula LN",
+        "lastName": "Namakula",
+        "firstName": "Lydia Nabawanuka",
+        "initials": "LN",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Department of Disease Control and Environmental Health, Makerere University, Kampala, Uganda."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Kankya C",
+        "lastName": "Kankya",
+        "firstName": "Clovice",
+        "initials": "C",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Department of Biosecurity Ecosystems and Veterinary Public Health, Makerere University College of Veterinary Medicine Animal Resources and Biosecurity, Kampala, Uganda."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Kungu J",
+        "lastName": "Kungu",
+        "firstName": "Joseph",
+        "initials": "J",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Department of Biosecurity, Ecosystems and Veterinary Public Health, Makerere University, Kampala, Uganda."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Mugisha L",
+        "lastName": "Mugisha",
+        "firstName": "Lawrence",
+        "initials": "L",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Department of Wildlife and Aquatic Animal Resources, Makerere University, Kampala, Uganda."
+          },
+          {
+           "affiliation": "Conservation and Ecosystem Health Alliance, Kampala, Uganda."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Klein J",
+        "lastName": "Klein",
+        "firstName": "Jörn",
+        "initials": "J",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0002-1803-4167"
+        },
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "University of South-Eastern Norway, Porsgrunn, Uganda."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Nyakarahuka L",
+        "lastName": "Nyakarahuka",
+        "firstName": "Luke",
+        "initials": "L",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Department of Biosecurity, Ecosystems and Veterinary Public Health, Makerere University, Kampala, Uganda."
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "authorIdList": {
+      "authorId": [
+       {
+        "type": "ORCID",
+        "value": "0000-0002-1803-4167"
+       },
+       {
+        "type": "ORCID",
+        "value": "0000-0003-0121-2016"
+       },
+       {
+        "type": "ORCID",
+        "value": "0000-0003-3771-0527"
+       }
+      ]
+     },
+     "dataLinksTagsList": {
+      "dataLinkstag": [
+       "supporting_data"
+      ]
+     },
+     "journalInfo": {
+      "issue": "2",
+      "volume": "2",
+      "journalIssueId": 3906477,
+      "dateOfPublication": "2024 Dec",
+      "monthOfPublication": 12,
+      "yearOfPublication": 2024,
+      "journal": {
+       "medlineAbbreviation": "BMJ Public Health",
+       "title": "BMJ public health",
+       "essn": "2753-4294",
+       "issn": "2753-4294",
+       "isoabbreviation": "BMJ Public Health",
+       "nlmid": "9918697578906676"
+      },
+      "printPublicationDate": "2024-12-01"
+     },
+     "pubYear": "2024",
+     "pageInfo": "e001267",
+     "abstractText": "<h4>Introduction</h4>During the most recent Ebola virus disease (EVD) outbreak in Uganda, a cluster of community deaths with epidemiological linkages to the first reported case were identified to have occurred in Mubende, Kassanda and Kampala districts in September 2022. This study aimed to explore perceived drivers of EVD outbreak among affected communities in Mubende and Kassanda districts, Uganda.<h4>Methods</h4>We conducted a descriptive qualitative and participatory epidemiology study using focus group discussions (n=4), in-depth interviews (n=12), key informant interviews (n=12) and participatory landscape mapping. The subcounties of Madudu (Mubende district) and Kikandwa (Kassanda district) were purposively selected within each district because Ebola cases were known to have occurred within these areas. The community expressed their own understanding and perceptions of the drivers of Ebola virus outbreak within these subcounties. Qualitative data were analysed using thematic content analysis in Nvivo V.12 software. Data were analysed using both inductive and deductive approaches, where codes, subthemes and themes in the data were merged with global themes. The results were interpreted in the context of the broader literature on the topic using the social-ecological model and the epidemiological triad using the specific experiences and insights of the study participants. Participant responses were categorised in terms of their themes.<h4>Results</h4>A total of five themes were identified which described the perceived drivers of Ebola virus outbreaks. These included (1) individual: knowledge about EVD (source of the disease and fear due to death of some suspected cases); (2) interpersonal: perceived sources of Ebola virus spillover (ecological, anthropogenic, environmental and cultural); (3) community: impact of EVD to the community (economic loss and survivors lack of support from the government); (4) organisational: health system challenges in outbreaks (delayed laboratory results, poor recording and reporting systems in the facilities and poor surveillance); and (5) policy: recommendations (use of One Health approach and continuous sensitisation).<h4>Conclusions</h4>This study underscores the complex interplay of factors shaping the dynamics of EVD. Understanding Ebola requires not only scientific knowledge but also an appreciation of sociocultural contexts and systemic vulnerabilities within health systems. We therefore recommend comprehensive approaches which integrate scientific expertise with community participation, strengthen health systems and foster collaboration across sectors to mitigate the impact of future outbreaks to address these challenges effectively. Additionally, raising awareness, sensitising the public and safeguarding natural habitats are crucial steps to mitigate the risk of future disease outbreaks.",
+     "affiliation": "Department of Biosecurity, Ecosystems and Veterinary Public Health, Makerere University, Kampala, Uganda.",
+     "publicationStatus": "epublish",
+     "language": "eng",
+     "pubModel": "Electronic-eCollection",
+     "pubTypeList": {
+      "pubType": [
+       "research-article",
+       "Journal Article"
+      ]
+     },
+     "grantsList": {
+      "grant": [
+       {
+        "agency": "Direktoratet for Utviklingssamarbeid",
+        "grantId": "68802",
+        "orderIn": 0
+       }
+      ]
+     },
+     "keywordList": {
+      "keyword": [
+       "epidemics",
+       "Public Health",
+       "Disease Outbreaks",
+       "Epidemiologic Research Design",
+       "Disease Transmission, Infectious"
+      ]
+     },
+     "fullTextUrlList": {
+      "fullTextUrl": [
+       {
+        "availability": "Subscription required",
+        "availabilityCode": "S",
+        "documentStyle": "doi",
+        "site": "DOI",
+        "url": "https://doi.org/10.1136/bmjph-2024-001267"
+       },
+       {
+        "availability": "Open access",
+        "availabilityCode": "OA",
+        "documentStyle": "html",
+        "site": "Europe_PMC",
+        "url": "https://europepmc.org/articles/PMC11816409"
+       },
+       {
+        "availability": "Open access",
+        "availabilityCode": "OA",
+        "documentStyle": "pdf",
+        "site": "Europe_PMC",
+        "url": "https://europepmc.org/articles/PMC11816409?pdf=render"
+       }
+      ]
+     },
+     "isOpenAccess": "Y",
+     "inEPMC": "Y",
+     "inPMC": "Y",
+     "citedByCount": 4,
+     "hasReferences": "Y",
+     "hasTextMinedTerms": "Y",
+     "hasDbCrossReferences": "N",
+     "hasPDF": "Y",
+     "hasBook": "N",
+     "hasSuppl": "Y",
+     "hasLabsLinks": "Y",
+     "hasData": "Y",
+     "license": "cc by-nc",
+     "authMan": "N",
+     "epmcAuthMan": "N",
+     "nihAuthMan": "N",
+     "hasTMAccessionNumbers": "Y",
+     "tmAccessionTypeList": {
+      "accessionType": [
+       "doi"
+      ]
+     },
+     "dateOfCreation": "2025-02-28",
+     "dateOfRevision": "2025-03-01",
+     "electronicPublicationDate": "2024-12-10",
+     "firstPublicationDate": "2024-12-10",
+     "firstIndexDate": "2025-02-28",
+     "fullTextReceivedDate": "2025-11-27",
+     "hasEvaluations": "N"
+    },
+    {
+     "id": "39205153",
+     "source": "MED",
+     "pmid": "39205153",
+     "pmcid": "PMC11359311",
+     "fullTextIdList": {
+      "fullTextId": [
+       "PMC11359311"
+      ]
+     },
+     "doi": "10.3390/v16081179",
+     "title": "Non-Ebola Filoviruses: Potential Threats to Global Health Security.",
+     "authorString": "Munyeku-Bazitama Y, Edidi-Atani F, Takada A.",
+     "authorList": {
+      "author": [
+       {
+        "fullName": "Munyeku-Bazitama Y",
+        "lastName": "Munyeku-Bazitama",
+        "firstName": "Yannick",
+        "initials": "Y",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0001-8303-318X"
+        },
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Division of Global Epidemiology, International Institute for Zoonosis Control, Hokkaido University, Sapporo 001-0020, Japan."
+          },
+          {
+           "affiliation": "Institut National de Recherche Biomédicale, Kinshasa P.O. Box 1197, Democratic Republic of the Congo."
+          },
+          {
+           "affiliation": "Département de Biologie Médicale, Faculté de Médecine, Université de Kinshasa, Kinshasa P.O. Box 123, Democratic Republic of the Congo."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Edidi-Atani F",
+        "lastName": "Edidi-Atani",
+        "firstName": "Francois",
+        "initials": "F",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0009-0009-9984-7263"
+        },
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Division of Global Epidemiology, International Institute for Zoonosis Control, Hokkaido University, Sapporo 001-0020, Japan."
+          },
+          {
+           "affiliation": "Institut National de Recherche Biomédicale, Kinshasa P.O. Box 1197, Democratic Republic of the Congo."
+          },
+          {
+           "affiliation": "Département de Biologie Médicale, Faculté de Médecine, Université de Kinshasa, Kinshasa P.O. Box 123, Democratic Republic of the Congo."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Takada A",
+        "lastName": "Takada",
+        "firstName": "Ayato",
+        "initials": "A",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0003-2464-6642"
+        },
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Division of Global Epidemiology, International Institute for Zoonosis Control, Hokkaido University, Sapporo 001-0020, Japan."
+          },
+          {
+           "affiliation": "International Collaboration Unit, International Institute for Zoonosis Control, Hokkaido University, Sapporo 001-0020, Japan."
+          },
+          {
+           "affiliation": "One Health Research Center, Hokkaido University, Sapporo 001-0020, Japan."
+          },
+          {
+           "affiliation": "Department of Disease Control, School of Veterinary Medicine, University of Zambia, Lusaka 10101, Zambia."
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "authorIdList": {
+      "authorId": [
+       {
+        "type": "ORCID",
+        "value": "0000-0001-8303-318X"
+       },
+       {
+        "type": "ORCID",
+        "value": "0000-0003-2464-6642"
+       },
+       {
+        "type": "ORCID",
+        "value": "0009-0009-9984-7263"
+       }
+      ]
+     },
+     "dataLinksTagsList": {
+      "dataLinkstag": [
+       "altmetrics",
+       "supporting_data"
+      ]
+     },
+     "journalInfo": {
+      "issue": "8",
+      "volume": "16",
+      "journalIssueId": 3820387,
+      "dateOfPublication": "2024 Jul",
+      "monthOfPublication": 7,
+      "yearOfPublication": 2024,
+      "journal": {
+       "medlineAbbreviation": "Viruses",
+       "title": "Viruses",
+       "essn": "1999-4915",
+       "issn": "1999-4915",
+       "isoabbreviation": "Viruses",
+       "nlmid": "101509722"
+      },
+      "printPublicationDate": "2024-07-01"
+     },
+     "pubYear": "2024",
+     "pageInfo": "1179",
+     "abstractText": "Filoviruses are negative-sense single-stranded RNA viruses often associated with severe and highly lethal hemorrhagic fever in humans and nonhuman primates, with case fatality rates as high as 90%. Of the known filoviruses, Ebola virus (EBOV), the prototype of the genus <i>Orthoebolavirus</i>, has been a major public health concern as it frequently causes outbreaks and was associated with an unprecedented outbreak in several Western African countries in 2013-2016, affecting 28,610 people, 11,308 of whom died. Thereafter, filovirus research mostly focused on EBOV, paying less attention to other equally deadly orthoebolaviruses (Sudan, Bundibugyo, and Taï Forest viruses) and orthomarburgviruses (Marburg and Ravn viruses). Some of these filoviruses have emerged in nonendemic areas, as exemplified by four Marburg disease outbreaks recorded in Guinea, Ghana, Tanzania, and Equatorial Guinea between 2021 and 2023. Similarly, the Sudan virus has reemerged in Uganda 10 years after the last recorded outbreak. Moreover, several novel bat-derived filoviruses have been discovered in the last 15 years (Lloviu virus, Bombali virus, Měnglà virus, and Dehong virus), most of which are poorly characterized but may display a wide host range. These novel viruses have the potential to cause outbreaks in humans. Several gaps are yet to be addressed regarding known and emerging filoviruses. These gaps include the virus ecology and pathogenicity, mechanisms of zoonotic transmission, host range and susceptibility, and the development of specific medical countermeasures. In this review, we summarize the current knowledge on non-Ebola filoviruses (Bombali virus, Bundibugyo virus, Reston virus, Sudan virus, Tai Forest virus, Marburg virus, Ravn virus, Lloviu virus, Měnglà virus, and Dehong virus) and suggest some strategies to accelerate specific countermeasure development.",
+     "affiliation": "Division of Global Epidemiology, International Institute for Zoonosis Control, Hokkaido University, Sapporo 001-0020, Japan.",
+     "publicationStatus": "epublish",
+     "language": "eng",
+     "pubModel": "Electronic",
+     "pubTypeList": {
+      "pubType": [
+       "Research Support, Non-U.S. Gov't",
+       "review-article",
+       "Review",
+       "Journal Article"
+      ]
+     },
+     "grantsList": {
+      "grant": [
+       {
+        "agency": "Japan Agency for Medical Research and Development (AMED)",
+        "grantId": "2023a018",
+        "orderIn": 0
+       },
+       {
+        "agency": "Japan Program for Infectious Diseases Research and Infrastructure from AMED",
+        "grantId": "2023a018",
+        "orderIn": 0
+       },
+       {
+        "agency": "Kaketsuken (Japan)",
+        "grantId": "2023a018",
+        "orderIn": 0
+       },
+       {
+        "agency": "Japan Agency for Medical Research and Development",
+        "grantId": "JP23wm0125008",
+        "orderIn": 0
+       },
+       {
+        "agency": "Japan Program for Infectious Diseases Research and Infrastructure from AMED",
+        "grantId": "JP23wm0125008",
+        "orderIn": 0
+       },
+       {
+        "agency": "Japan Agency for Medical Research and Development",
+        "grantId": "JP23jm0110019",
+        "orderIn": 0
+       },
+       {
+        "agency": "Japan Agency for Medical Research and Development (AMED)",
+        "grantId": "JP23jm0110019",
+        "orderIn": 0
+       },
+       {
+        "agency": "Chemo-Sero-Therapeutic Research Institute (Kaketsuken)",
+        "grantId": "2023a018",
+        "orderIn": 0
+       },
+       {
+        "agency": "Chemo-Sero-Therapeutic Research Institute (Kaketsuken)",
+        "grantId": "JP23jm0110019",
+        "orderIn": 0
+       },
+       {
+        "agency": "Japan Program for Infectious Diseases Research and Infrastructure from AMED",
+        "grantId": "JP23jm0110019",
+        "orderIn": 0
+       },
+       {
+        "agency": "Chemo-Sero-Therapeutic Research Institute (Kaketsuken)",
+        "grantId": "JP23wm0125008",
+        "orderIn": 0
+       },
+       {
+        "agency": "Japan Agency for Medical Research and Development (AMED)",
+        "grantId": "JP23wm0125008",
+        "orderIn": 0
+       }
+      ]
+     },
+     "meshHeadingList": {
+      "meshHeading": [
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Animals"
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Humans"
+       },
+       {
+        "majorTopic_YN": "Y",
+        "descriptorName": "Filoviridae",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "PY",
+           "qualifierName": "pathogenicity"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Zoonoses",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "EP",
+           "qualifierName": "epidemiology"
+          },
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "VI",
+           "qualifierName": "virology"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Hemorrhagic Fever, Ebola",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "EP",
+           "qualifierName": "epidemiology"
+          },
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "TM",
+           "qualifierName": "transmission"
+          },
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "VI",
+           "qualifierName": "virology"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "Y",
+        "descriptorName": "Filoviridae Infections",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "EP",
+           "qualifierName": "epidemiology"
+          },
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "VI",
+           "qualifierName": "virology"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "Y",
+        "descriptorName": "Disease Outbreaks"
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Ebolavirus",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "PY",
+           "qualifierName": "pathogenicity"
+          },
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "PH",
+           "qualifierName": "physiology"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "Y",
+        "descriptorName": "Global Health"
+       }
+      ]
+     },
+     "keywordList": {
+      "keyword": [
+       "Filovirus",
+       "Marburg Virus",
+       "Sudan Virus",
+       "Bundibugyo Virus",
+       "Ravn Virus",
+       "Reston Virus",
+       "Taï Forest Virus",
+       "Lloviu Virus",
+       "Dehong Virus",
+       "Mengla Virus",
+       "Non-ebola Filovirus",
+       "Bombali Virus"
+      ]
+     },
+     "subsetList": {
+      "subset": [
+       {
+        "code": "IM",
+        "name": "Index Medicus"
+       }
+      ]
+     },
+     "fullTextUrlList": {
+      "fullTextUrl": [
+       {
+        "availability": "Open access",
+        "availabilityCode": "OA",
+        "documentStyle": "doi",
+        "site": "Unpaywall",
+        "url": "https://doi.org/10.3390/v16081179"
+       },
+       {
+        "availability": "Subscription required",
+        "availabilityCode": "S",
+        "documentStyle": "doi",
+        "site": "DOI",
+        "url": "https://doi.org/10.3390/v16081179"
+       },
+       {
+        "availability": "Open access",
+        "availabilityCode": "OA",
+        "documentStyle": "html",
+        "site": "Europe_PMC",
+        "url": "https://europepmc.org/articles/PMC11359311"
+       },
+       {
+        "availability": "Open access",
+        "availabilityCode": "OA",
+        "documentStyle": "pdf",
+        "site": "Europe_PMC",
+        "url": "https://europepmc.org/articles/PMC11359311?pdf=render"
+       }
+      ]
+     },
+     "isOpenAccess": "Y",
+     "inEPMC": "Y",
+     "inPMC": "Y",
+     "citedByCount": 14,
+     "hasReferences": "Y",
+     "hasTextMinedTerms": "Y",
+     "hasDbCrossReferences": "N",
+     "hasPDF": "Y",
+     "hasBook": "N",
+     "hasSuppl": "Y",
+     "hasLabsLinks": "Y",
+     "hasData": "Y",
+     "license": "cc by",
+     "authMan": "N",
+     "epmcAuthMan": "N",
+     "nihAuthMan": "N",
+     "hasTMAccessionNumbers": "N",
+     "dateOfCompletion": "2024-08-29",
+     "dateOfCreation": "2024-08-29",
+     "dateOfRevision": "2026-09-23",
+     "electronicPublicationDate": "2024-07-23",
+     "firstPublicationDate": "2024-07-23",
+     "firstIndexDate": "2024-09-01",
+     "fullTextReceivedDate": "2025-02-04",
+     "hasEvaluations": "N"
+    },
+    {
+     "id": "38526081",
+     "source": "MED",
+     "pmid": "38526081",
+     "pmcid": "PMC10977825",
+     "fullTextIdList": {
+      "fullTextId": [
+       "PMC10977825"
+      ]
+     },
+     "doi": "10.3201/eid3004.231034",
+     "title": "Geographic Disparities in Domestic Pig Population Exposure to Ebola Viruses, Guinea, 2017-2019.",
+     "authorString": "Grayo S, Camara A, Doukouré B, Ellis I, Troupin C, Fischer K, Vanhomwegen J, White M, Groschup MH, Diederich S, Tordo N.",
+     "authorList": {
+      "author": [
+       {
+        "fullName": "Grayo S",
+        "lastName": "Grayo",
+        "firstName": "Solène",
+        "initials": "S",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0002-4994-9749"
+        }
+       },
+       {
+        "fullName": "Camara A",
+        "lastName": "Camara",
+        "firstName": "Alimou",
+        "initials": "A"
+       },
+       {
+        "fullName": "Doukouré B",
+        "lastName": "Doukouré",
+        "firstName": "Bakary",
+        "initials": "B",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0009-0001-4572-9482"
+        }
+       },
+       {
+        "fullName": "Ellis I",
+        "lastName": "Ellis",
+        "firstName": "Isabelle",
+        "initials": "I"
+       },
+       {
+        "fullName": "Troupin C",
+        "lastName": "Troupin",
+        "firstName": "Cécile",
+        "initials": "C",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0001-9173-4525"
+        }
+       },
+       {
+        "fullName": "Fischer K",
+        "lastName": "Fischer",
+        "firstName": "Kerstin",
+        "initials": "K"
+       },
+       {
+        "fullName": "Vanhomwegen J",
+        "lastName": "Vanhomwegen",
+        "firstName": "Jessica",
+        "initials": "J"
+       },
+       {
+        "fullName": "White M",
+        "lastName": "White",
+        "firstName": "Michael",
+        "initials": "M"
+       },
+       {
+        "fullName": "Groschup MH",
+        "lastName": "Groschup",
+        "firstName": "Martin H",
+        "initials": "MH"
+       },
+       {
+        "fullName": "Diederich S",
+        "lastName": "Diederich",
+        "firstName": "Sandra",
+        "initials": "S",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0001-6740-3312"
+        }
+       },
+       {
+        "fullName": "Tordo N",
+        "lastName": "Tordo",
+        "firstName": "Noël",
+        "initials": "N"
+       }
+      ]
+     },
+     "authorIdList": {
+      "authorId": [
+       {
+        "type": "ORCID",
+        "value": "0000-0001-6740-3312"
+       },
+       {
+        "type": "ORCID",
+        "value": "0000-0001-9173-4525"
+       },
+       {
+        "type": "ORCID",
+        "value": "0000-0002-4994-9749"
+       },
+       {
+        "type": "ORCID",
+        "value": "0009-0001-4572-9482"
+       }
+      ]
+     },
+     "dataLinksTagsList": {
+      "dataLinkstag": [
+       "altmetrics",
+       "supporting_data"
+      ]
+     },
+     "journalInfo": {
+      "issue": "4",
+      "volume": "30",
+      "journalIssueId": 3743714,
+      "dateOfPublication": "2024 Apr",
+      "monthOfPublication": 4,
+      "yearOfPublication": 2024,
+      "journal": {
+       "medlineAbbreviation": "Emerg Infect Dis",
+       "title": "Emerging infectious diseases",
+       "essn": "1080-6059",
+       "issn": "1080-6040",
+       "isoabbreviation": "Emerg Infect Dis",
+       "nlmid": "9508155"
+      },
+      "printPublicationDate": "2024-04-01"
+     },
+     "pubYear": "2024",
+     "pageInfo": "681-690",
+     "abstractText": "Although pigs are naturally susceptible to Reston virus and experimentally to Ebola virus (EBOV), their role in Orthoebolavirus ecology remains unknown. We tested 888 serum samples collected from pigs in Guinea during 2017-2019 (between the 2013-16 epidemic and its resurgence in 2021) by indirect ELISA against the EBOV nucleoprotein. We identified 2 hotspots of possible pig exposure by IgG titer levels: the northern coast had 48.7% of positive serum samples (37/76), and Forest Guinea, bordering Sierra Leone and Liberia, where the virus emerged and reemerged, had 50% of positive serum samples (98/196). The multitarget Luminex approach confirms ELISA results against Ebola nucleoprotein and highlights cross-reactivities to glycoprotein of EBOV, Reston virus, and Bundibugyo virus. Those results are consistent with previous observations of the circulation of Orthoebolavirus species in pig farming regions in Sierra Leone and Ghana, suggesting potential risk for Ebola virus disease in humans, especially in Forest Guinea.",
+     "publicationStatus": "ppublish",
+     "language": "eng",
+     "pubModel": "Print",
+     "pubTypeList": {
+      "pubType": [
+       "research-article",
+       "Journal Article"
+      ]
+     },
+     "meshHeadingList": {
+      "meshHeading": [
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Animals"
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Swine"
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Sus scrofa"
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Humans"
+       },
+       {
+        "majorTopic_YN": "Y",
+        "descriptorName": "Hemorrhagic Fever, Ebola",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "EP",
+           "qualifierName": "epidemiology"
+          },
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "VE",
+           "qualifierName": "veterinary"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Nucleoproteins",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "GE",
+           "qualifierName": "genetics"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Guinea",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "EP",
+           "qualifierName": "epidemiology"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Sierra Leone",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "EP",
+           "qualifierName": "epidemiology"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "Y",
+        "descriptorName": "Ebolavirus"
+       }
+      ]
+     },
+     "keywordList": {
+      "keyword": [
+       "Viruses",
+       "Serology",
+       "Swine",
+       "Pigs",
+       "Guinea",
+       "Ebola Virus",
+       "West Africa"
+      ]
+     },
+     "chemicalList": {
+      "chemical": [
+       {
+        "name": "Nucleoproteins",
+        "registryNumber": "0"
+       }
+      ]
+     },
+     "subsetList": {
+      "subset": [
+       {
+        "code": "IM",
+        "name": "Index Medicus"
+       }
+      ]
+     },
+     "fullTextUrlList": {
+      "fullTextUrl": [
+       {
+        "availability": "Open access",
+        "availabilityCode": "OA",
+        "documentStyle": "pdf",
+        "site": "Unpaywall",
+        "url": "https://wwwnc.cdc.gov/eid/article/30/4/pdfs/23-1034.pdf"
+       },
+       {
+        "availability": "Subscription required",
+        "availabilityCode": "S",
+        "documentStyle": "doi",
+        "site": "DOI",
+        "url": "https://doi.org/10.3201/eid3004.231034"
+       },
+       {
+        "availability": "Open access",
+        "availabilityCode": "OA",
+        "documentStyle": "html",
+        "site": "Europe_PMC",
+        "url": "https://europepmc.org/articles/PMC10977825"
+       },
+       {
+        "availability": "Open access",
+        "availabilityCode": "OA",
+        "documentStyle": "pdf",
+        "site": "Europe_PMC",
+        "url": "https://europepmc.org/articles/PMC10977825?pdf=render"
+       }
+      ]
+     },
+     "isOpenAccess": "Y",
+     "inEPMC": "Y",
+     "inPMC": "Y",
+     "citedByCount": 3,
+     "hasReferences": "Y",
+     "hasTextMinedTerms": "Y",
+     "hasDbCrossReferences": "N",
+     "hasPDF": "Y",
+     "hasBook": "N",
+     "hasSuppl": "Y",
+     "hasLabsLinks": "Y",
+     "hasData": "Y",
+     "license": "cc by",
+     "authMan": "N",
+     "epmcAuthMan": "N",
+     "nihAuthMan": "N",
+     "hasTMAccessionNumbers": "Y",
+     "tmAccessionTypeList": {
+      "accessionType": [
+       "doi"
+      ]
+     },
+     "dateOfCompletion": "2024-03-26",
+     "dateOfCreation": "2024-03-25",
+     "dateOfRevision": "2024-04-02",
+     "firstPublicationDate": "2024-04-01",
+     "firstIndexDate": "2024-03-26",
+     "fullTextReceivedDate": "2024-04-04",
+     "embargoDate": "2024-04-01",
+     "hasEvaluations": "N"
+    },
+    {
+     "id": "39599470",
+     "source": "MED",
+     "pmid": "39599470",
+     "pmcid": "PMC11597086",
+     "fullTextIdList": {
+      "fullTextId": [
+       "PMC11597086"
+      ]
+     },
+     "doi": "10.3390/pathogens13110917",
+     "title": "Serological Evidence of Potential Marburg Virus Circulation in Livestock and Dogs in Ghana.",
+     "authorString": "Odoom T, Johnson SAM, Tasiame W, Ziekah MY, Abuh JK, Anderson B, Danso F, Abbiw RK, Nuokpem FY, Allegye-Cudjoe E, Lewis C, Faburay B.",
+     "authorList": {
+      "author": [
+       {
+        "fullName": "Odoom T",
+        "lastName": "Odoom",
+        "firstName": "Theophilus",
+        "initials": "T",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0002-7092-7237"
+        },
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Veterinary Services Department, Ministry of Food and Agriculture, Accra M-37, Ghana."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Johnson SAM",
+        "lastName": "Johnson",
+        "firstName": "Sherry Ama Mawuko",
+        "initials": "SAM",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0003-0829-5774"
+        },
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "School of Veterinary Medicine, University of Ghana, Accra LG-25, Ghana."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Tasiame W",
+        "lastName": "Tasiame",
+        "firstName": "William",
+        "initials": "W",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0003-2125-6382"
+        },
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Department of Veterinary Public Health and Epidemiology, School of Veterinary Medicine, Kwame Nkrumah University of Science and Technology, Kumasi 00233, Ghana."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Ziekah MY",
+        "lastName": "Ziekah",
+        "firstName": "Meyir Y",
+        "initials": "MY",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0009-0008-8133-0234"
+        },
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Kumasi Zoological Gardens, Wildlife Division, Forestry Commission, Kumasi AK-181-1074, Ghana."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Abuh JK",
+        "lastName": "Abuh",
+        "firstName": "Joseph K",
+        "initials": "JK",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Veterinary Services Department, Ministry of Food and Agriculture, Accra M-37, Ghana."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Anderson B",
+        "lastName": "Anderson",
+        "firstName": "Benita",
+        "initials": "B",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0009-0001-1509-691X"
+        },
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "School of Veterinary Medicine, University of Ghana, Accra LG-25, Ghana."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Danso F",
+        "lastName": "Danso",
+        "firstName": "Fenteng",
+        "initials": "F",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Veterinary Services Department, Ministry of Food and Agriculture, Accra M-37, Ghana."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Abbiw RK",
+        "lastName": "Abbiw",
+        "firstName": "Richard K",
+        "initials": "RK",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0001-6126-6994"
+        },
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "West African Centre for Cell Biology of Infectious Pathogens, University of Ghana, Accra LG-25, Ghana."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Nuokpem FY",
+        "lastName": "Nuokpem",
+        "firstName": "Franklin Y",
+        "initials": "FY",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0001-5281-5058"
+        },
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "West African Centre for Cell Biology of Infectious Pathogens, University of Ghana, Accra LG-25, Ghana."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Allegye-Cudjoe E",
+        "lastName": "Allegye-Cudjoe",
+        "firstName": "Emmanuel",
+        "initials": "E",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Veterinary Services Department, Ministry of Food and Agriculture, Accra M-37, Ghana."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Lewis C",
+        "lastName": "Lewis",
+        "firstName": "Charles",
+        "initials": "C",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0002-2489-0605"
+        },
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Foreign Animal Disease Diagnostic Laboratory, National Bio and Agrodefense Facility, Animal and Plant Health Inspection Service, United States Department of Agriculture, Manhattan, KS 66506, USA."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Faburay B",
+        "lastName": "Faburay",
+        "firstName": "Bonto",
+        "initials": "B",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Foreign Animal Disease Diagnostic Laboratory, National Bio and Agrodefense Facility, Animal and Plant Health Inspection Service, United States Department of Agriculture, Manhattan, KS 66506, USA."
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "authorIdList": {
+      "authorId": [
+       {
+        "type": "ORCID",
+        "value": "0000-0001-5281-5058"
+       },
+       {
+        "type": "ORCID",
+        "value": "0000-0001-6126-6994"
+       },
+       {
+        "type": "ORCID",
+        "value": "0000-0002-2489-0605"
+       },
+       {
+        "type": "ORCID",
+        "value": "0000-0002-7092-7237"
+       },
+       {
+        "type": "ORCID",
+        "value": "0000-0003-0829-5774"
+       },
+       {
+        "type": "ORCID",
+        "value": "0000-0003-2125-6382"
+       },
+       {
+        "type": "ORCID",
+        "value": "0009-0001-1509-691X"
+       },
+       {
+        "type": "ORCID",
+        "value": "0009-0008-8133-0234"
+       }
+      ]
+     },
+     "dataLinksTagsList": {
+      "dataLinkstag": [
+       "altmetrics",
+       "supporting_data"
+      ]
+     },
+     "journalInfo": {
+      "issue": "11",
+      "volume": "13",
+      "journalIssueId": 3860265,
+      "dateOfPublication": "2024 Oct",
+      "monthOfPublication": 10,
+      "yearOfPublication": 2024,
+      "journal": {
+       "medlineAbbreviation": "Pathogens",
+       "title": "Pathogens (Basel, Switzerland)",
+       "essn": "2076-0817",
+       "issn": "2076-0817",
+       "isoabbreviation": "Pathogens",
+       "nlmid": "101596317"
+      },
+      "printPublicationDate": "2024-10-01"
+     },
+     "pubYear": "2024",
+     "pageInfo": "917",
+     "abstractText": "Marburg virus disease (MVD) is a zoonotic hemorrhagic disease with an estimated case fatality rate of up to 88%. Ghana recorded its first human MVD outbreak in June 2022 and although the outbreak was quickly brought under control, the transmission dynamics of the disease remained unclear. We assessed the presence of Marburg virus (MARV) antibodies in livestock and dogs and identified associated risk factors that increased the risk of these animals being exposed to MARV in five regions of Ghana. Sera collected from 3113 livestock and dogs in 2 climatic seasons (rainy and dry seasons) were tested for MARV antibodies using an indirect ELISA test. The samples were further tested using dot blotting to substantiate the presence of antibodies against MARV glycoprotein (GP). Overall, MARV antibodies were detected in 20.6% of the animals. The species-specific prevalence was 28.7% in cattle, 21.8% in sheep, 19.5% in goats, 15.3% in dogs and 11.2% in pigs. The seropositivity was higher in the rainy season [RR 1.5; 95% CI 1.3-1.8] and in older animals [RR = 2.6; 95% CI 1.9-3.4]. The findings underscore the importance of regular surveillance using the one health approach and future studies into the role of livestock and dogs as potential intermediaries in the circulation of MARV.",
+     "affiliation": "Veterinary Services Department, Ministry of Food and Agriculture, Accra M-37, Ghana.",
+     "publicationStatus": "epublish",
+     "language": "eng",
+     "pubModel": "Electronic",
+     "pubTypeList": {
+      "pubType": [
+       "research-article",
+       "Research Support, U.S. Gov't, Non-P.H.S.",
+       "Journal Article"
+      ]
+     },
+     "grantsList": {
+      "grant": [
+       {
+        "agency": "Plant Health Inspection Service (APHIS)",
+        "orderIn": 0
+       },
+       {
+        "agency": "United States Department of Agriculture (USDA)",
+        "orderIn": 0
+       },
+       {
+        "agency": "United States Department of Agriculture",
+        "grantId": "Not available",
+        "orderIn": 0
+       },
+       {
+        "agency": "Global Partnership for Animal and Zoonotic Disease Surveillance (GPAZDS)",
+        "orderIn": 0
+       }
+      ]
+     },
+     "meshHeadingList": {
+      "meshHeading": [
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Animals"
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Cattle"
+       },
+       {
+        "majorTopic_YN": "Y",
+        "descriptorName": "Goats",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "VI",
+           "qualifierName": "virology"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Sheep"
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Swine"
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Dogs"
+       },
+       {
+        "majorTopic_YN": "Y",
+        "descriptorName": "Marburg Virus Disease",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "BL",
+           "qualifierName": "blood"
+          },
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "IM",
+           "qualifierName": "immunology"
+          },
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "EP",
+           "qualifierName": "epidemiology"
+          },
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "VI",
+           "qualifierName": "virology"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Dog Diseases",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "BL",
+           "qualifierName": "blood"
+          },
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "IM",
+           "qualifierName": "immunology"
+          },
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "EP",
+           "qualifierName": "epidemiology"
+          },
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "VI",
+           "qualifierName": "virology"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "Y",
+        "descriptorName": "Antibodies, Viral",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "BL",
+           "qualifierName": "blood"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Enzyme-Linked Immunosorbent Assay"
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Seroepidemiologic Studies"
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Seasons"
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Ghana",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "EP",
+           "qualifierName": "epidemiology"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Female"
+       },
+       {
+        "majorTopic_YN": "Y",
+        "descriptorName": "Marburgvirus",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "IM",
+           "qualifierName": "immunology"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "Y",
+        "descriptorName": "Livestock",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "VI",
+           "qualifierName": "virology"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "keywordList": {
+      "keyword": [
+       "Livestock",
+       "Ghana",
+       "Emerging Zoonosis",
+       "Marv",
+       "Marburg Exposure",
+       "Marburg Virus Antibodies"
+      ]
+     },
+     "chemicalList": {
+      "chemical": [
+       {
+        "name": "Antibodies, Viral",
+        "registryNumber": "0"
+       }
+      ]
+     },
+     "subsetList": {
+      "subset": [
+       {
+        "code": "IM",
+        "name": "Index Medicus"
+       }
+      ]
+     },
+     "fullTextUrlList": {
+      "fullTextUrl": [
+       {
+        "availability": "Subscription required",
+        "availabilityCode": "S",
+        "documentStyle": "doi",
+        "site": "DOI",
+        "url": "https://doi.org/10.3390/pathogens13110917"
+       },
+       {
+        "availability": "Open access",
+        "availabilityCode": "OA",
+        "documentStyle": "html",
+        "site": "Europe_PMC",
+        "url": "https://europepmc.org/articles/PMC11597086"
+       },
+       {
+        "availability": "Open access",
+        "availabilityCode": "OA",
+        "documentStyle": "pdf",
+        "site": "Europe_PMC",
+        "url": "https://europepmc.org/articles/PMC11597086?pdf=render"
+       }
+      ]
+     },
+     "isOpenAccess": "Y",
+     "inEPMC": "Y",
+     "inPMC": "Y",
+     "citedByCount": 3,
+     "hasReferences": "Y",
+     "hasTextMinedTerms": "Y",
+     "hasDbCrossReferences": "N",
+     "hasPDF": "Y",
+     "hasBook": "N",
+     "hasSuppl": "Y",
+     "hasLabsLinks": "Y",
+     "hasData": "Y",
+     "license": "cc by",
+     "authMan": "N",
+     "epmcAuthMan": "N",
+     "nihAuthMan": "N",
+     "hasTMAccessionNumbers": "Y",
+     "tmAccessionTypeList": {
+      "accessionType": [
+       "doi"
+      ]
+     },
+     "dateOfCompletion": "2025-03-03",
+     "dateOfCreation": "2024-11-27",
+     "dateOfRevision": "2026-08-22",
+     "electronicPublicationDate": "2024-10-22",
+     "firstPublicationDate": "2024-10-22",
+     "firstIndexDate": "2024-11-28",
+     "fullTextReceivedDate": "2025-02-05",
+     "hasEvaluations": "N"
+    },
+    {
+     "id": "38306200",
+     "source": "MED",
+     "pmid": "38306200",
+     "pmcid": "PMC11932451",
+     "fullTextIdList": {
+      "fullTextId": [
+       "PMC11932451"
+      ]
+     },
+     "doi": "10.1001/amajethics.2024.109",
+     "title": "Bat-Borne Pathogens and Public Health in Rural African Artisanal Gold Mines.",
+     "authorString": "Towner JS, Nyakarahuka L, Atimnedi P.",
+     "authorList": {
+      "author": [
+       {
+        "fullName": "Towner JS",
+        "lastName": "Towner",
+        "firstName": "Jonathan S",
+        "initials": "JS",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Lead virologist for the Virus Host Ecology Section within the Viral Special Pathogens Branch at the Centers for Disease Control and Prevention in Atlanta, Georgia."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Nyakarahuka L",
+        "lastName": "Nyakarahuka",
+        "firstName": "Luke",
+        "initials": "L",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0002-2944-9157"
+        },
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "ecturer at Makerere University in Kampala, Uganda."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Atimnedi P",
+        "lastName": "Atimnedi",
+        "firstName": "Patrick",
+        "initials": "P",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Senior veterinary manager at the Uganda Wildlife Authority."
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "authorIdList": {
+      "authorId": [
+       {
+        "type": "ORCID",
+        "value": "0000-0002-2944-9157"
+       }
+      ]
+     },
+     "dataLinksTagsList": {
+      "dataLinkstag": [
+       "altmetrics"
+      ]
+     },
+     "journalInfo": {
+      "issue": "2",
+      "volume": "26",
+      "journalIssueId": 3706782,
+      "dateOfPublication": "2024 Feb",
+      "monthOfPublication": 2,
+      "yearOfPublication": 2024,
+      "journal": {
+       "medlineAbbreviation": "AMA J Ethics",
+       "title": "AMA journal of ethics",
+       "essn": "2376-6980",
+       "issn": "2376-6980",
+       "isoabbreviation": "AMA J Ethics",
+       "nlmid": "101649265"
+      },
+      "printPublicationDate": "2024-02-01"
+     },
+     "pubYear": "2024",
+     "pageInfo": "E109-115",
+     "abstractText": "Marburg virus, the first filovirus discovered and a close cousin to the Ebola virus, is carried by the Egyptian rousette bat, a common cave-dwelling fruit bat endemic to sub-Saharan Africa whose populations can exceed 50 000 individuals. Community outbreaks of Marburg virus can result in high morbidity rates. In eastern Africa, favorite habitats of these bats include rural subterranean gold mines-sometimes worked illegally-that create environments conducive to zoonotic virus transmission. This commentary on a case describes how outbreaks of Marburg virus disease among people exposed to sub-Saharan African caves and mines containing these bats cause tensions among miners, companies, public health officials, and conservationists.",
+     "affiliation": "Lead virologist for the Virus Host Ecology Section within the Viral Special Pathogens Branch at the Centers for Disease Control and Prevention in Atlanta, Georgia.",
+     "publicationStatus": "epublish",
+     "language": "eng",
+     "pubModel": "Electronic",
+     "pubTypeList": {
+      "pubType": [
+       "research-article",
+       "Journal Article"
+      ]
+     },
+     "grantsList": {
+      "grant": [
+       {
+        "agency": "Intramural CDC HHS",
+        "acronym": "ImCDC",
+        "grantId": "CC999999",
+        "orderIn": 0
+       }
+      ]
+     },
+     "meshHeadingList": {
+      "meshHeading": [
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Animals"
+       },
+       {
+        "majorTopic_YN": "Y",
+        "descriptorName": "Chiroptera"
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Humans"
+       },
+       {
+        "majorTopic_YN": "Y",
+        "descriptorName": "Marburg Virus Disease",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "EP",
+           "qualifierName": "epidemiology"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Public Health"
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Disease Outbreaks"
+       },
+       {
+        "majorTopic_YN": "Y",
+        "descriptorName": "Marburgvirus"
+       }
+      ]
+     },
+     "subsetList": {
+      "subset": [
+       {
+        "code": "IM",
+        "name": "Index Medicus"
+       }
+      ]
+     },
+     "fullTextUrlList": {
+      "fullTextUrl": [
+       {
+        "availability": "Free",
+        "availabilityCode": "F",
+        "documentStyle": "pdf",
+        "site": "Unpaywall",
+        "url": "https://journalofethics.ama-assn.org/sites/joedb/files/2024-01/cscm2-peer-2402.pdf"
+       },
+       {
+        "availability": "Subscription required",
+        "availabilityCode": "S",
+        "documentStyle": "doi",
+        "site": "DOI",
+        "url": "https://doi.org/10.1001/amajethics.2024.109"
+       },
+       {
+        "availability": "Free",
+        "availabilityCode": "F",
+        "documentStyle": "html",
+        "site": "Europe_PMC",
+        "url": "https://europepmc.org/articles/PMC11932451"
+       },
+       {
+        "availability": "Free",
+        "availabilityCode": "F",
+        "documentStyle": "pdf",
+        "site": "Europe_PMC",
+        "url": "https://europepmc.org/articles/PMC11932451?pdf=render"
+       },
+       {
+        "availability": "Free",
+        "availabilityCode": "F",
+        "documentStyle": "doi",
+        "site": "DOI",
+        "url": "https://doi.org/10.1001/amajethics.2024.109"
+       }
+      ]
+     },
+     "isOpenAccess": "N",
+     "inEPMC": "Y",
+     "inPMC": "Y",
+     "citedByCount": 5,
+     "hasReferences": "Y",
+     "hasTextMinedTerms": "Y",
+     "hasDbCrossReferences": "N",
+     "hasPDF": "Y",
+     "hasBook": "N",
+     "hasSuppl": "N",
+     "hasLabsLinks": "Y",
+     "hasData": "N",
+     "authMan": "Y",
+     "epmcAuthMan": "N",
+     "nihAuthMan": "Y",
+     "manuscriptId": "NIHMS2067112",
+     "hasTMAccessionNumbers": "N",
+     "dateOfCompletion": "2024-02-05",
+     "dateOfCreation": "2024-02-02",
+     "dateOfRevision": "2026-04-28",
+     "electronicPublicationDate": "2024-02-01",
+     "firstPublicationDate": "2024-02-01",
+     "firstIndexDate": "2024-02-03",
+     "fullTextReceivedDate": "2025-12-02",
+     "hasEvaluations": "N"
+    }
+   ]
+  }
+ }
+}

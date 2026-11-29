@@ -50,6 +50,9 @@ test('a note carries a picture with its alt text and caption, kept by digest, an
 
   // KEPT, so it is there after a reload: the note holds the digest, the store holds the bytes.
   await page.reload();
+  // READY BEFORE THE CLICK: on Linux WebKit (2026-11-28) Notes was clicked 370 ms after the reload, before start-up
+  // restored the saved view, which put Workflow back and left .notes-part never shown.
+  await page.waitForSelector('html[data-ready]');
   await page.locator('[data-view="notes"]').click();
   await page.locator('.notes-part').first().waitFor();
   await expect(page.locator(INTRO).locator('figure.notes-image img')).toHaveAttribute('src',/^data:image\/svg\+xml;base64,/);
