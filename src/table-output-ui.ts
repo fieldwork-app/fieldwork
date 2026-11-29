@@ -209,7 +209,7 @@ function openTableConfig(kit:TableOutputKit,nodeId:string){
   const points=mode!=='table'&&mode!=='polygons';
   const held=node.params.coordinates,suggested=kit.zoneAdvice(30,'north');
   openConfigDialog<Draft>({
-    id:'table-config',widget:'Table',step:node.params.label||kit.title('table_output'),draft:{...structuredClone(node.params),present:structuredClone(node.params.presentation??{}),rowsShown:10,coord:{metres:!!held,zone:String(held?.zone??suggested?.zone??30),hemisphere:held?.hemisphere??suggested?.hemisphere??'north'}},
+    id:'table-config',spatialReference:true,widget:'Table',step:node.params.label||kit.title('table_output'),draft:{...structuredClone(node.params),present:structuredClone(node.params.presentation??{}),rowsShown:10,coord:{metres:!!held,zone:String(held?.zone??suggested?.zone??30),hemisphere:held?.hemisphere??suggested?.hemisphere??'north'}},
     sections:draft=>{
       let settings='';
       // THE MARGINS AN EPIDEMIOLOGIST READS FIRST, and the claim that earns them (2026-10-26). Offered only for a table,

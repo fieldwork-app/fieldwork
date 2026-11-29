@@ -85,7 +85,10 @@ An estimate's interval, declared by Regression, survives the stacking when every
 
 ## What it will not do
 
-- Stack tables whose value columns or units differ. They measure different things, and one column cannot mean both.
+- Stack tables whose units differ. Counts of people under counts of houses measure different things, and one column
+  cannot mean both.
+- Stack value columns named differently until you choose one name for them under **Value column** in **Configure…**.
+  Choose one only if they are the same quantity: a census's *total* and a model's *population* are.
 - Stack a table whose names are held under another column than the others', until you line it up.
 - Use a source column name any table already has, or one label for two tables.
 - Check that the two tables were collected the same way. Two surveys with different questions stack without
@@ -94,6 +97,11 @@ An estimate's interval, declared by Regression, survives the stacking when every
 - Read a label as a number unless you say the labels are numbers.
 
 ## History
+
+### 2026-11-29 · One name for every value column (0.7.0)
+
+Tabular data now names a wide file's value after its own column, so a census arrives as *total* beside models'
+*population*. **Value column**, in **Configure…**, stacks them under one name. The units are still compared.
 
 ### 2026-11-24 · The years you are stacking are said (0.6.0)
 

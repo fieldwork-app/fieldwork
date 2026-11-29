@@ -18,14 +18,16 @@ type Params=ParamsByType['append_rows'];
 export interface AppendDraft {count:number; nameSource:boolean; sourceColumn:string; labels:string[];
   numbers:boolean; unit:string; newKey:boolean; keyColumn:string;
   /** Each table's own column stacked under another name: the one most of the tables use, or one given. */
-  stackUnder?:StackUnder[]}
+  stackUnder?:StackUnder[];
+  /** Every table's value column stacked under this name; empty, each keeps its own. */
+  valuesAs:string}
 
 export function appendDraftOf(p:Params):AppendDraft{
   const count=appendTableCount(p);
   return {count,nameSource:!!p.nameSource,sourceColumn:p.sourceColumn??'source',
     labels:Array.from({length:count},(_,i)=>p.labels?.[i]??(i===0?p.firstLabel:i===1?p.secondLabel:undefined)??''),
     numbers:!!p.labelsAreNumbers,unit:p.labelsAreNumbers?.unit??'',newKey:p.newKey!==undefined,keyColumn:p.newKey??'row',
-    ...(p.stackUnder?{stackUnder:p.stackUnder.map(m=>({...m}))}:{})};
+    ...(p.stackUnder?{stackUnder:p.stackUnder.map(m=>({...m}))}:{}),valuesAs:p.valuesAs??''};
 }
 export function applyAppendDraft(p:Params,d:AppendDraft):void{
   if(d.count<=2)delete p.tableCount;else p.tableCount=d.count;
@@ -36,6 +38,7 @@ export function applyAppendDraft(p:Params,d:AppendDraft):void{
   else delete p.labelsAreNumbers;
   if(d.newKey)p.newKey=d.keyColumn.trim()||'row';else delete p.newKey;
   // Undefined: no choice made, so a complete match is lined up automatically; an array, even empty, is the person's.
+  if(d.valuesAs.trim())p.valuesAs=d.valuesAs.trim();else delete p.valuesAs;
   if(d.stackUnder)p.stackUnder=d.stackUnder.filter(m=>m.table<d.count).map(m=>({...m}));else delete p.stackUnder;
 }
 const asParams=(d:AppendDraft):Params=>{const p={label:''} as Params;applyAppendDraft(p,d);return p;};
@@ -46,7 +49,8 @@ export function appendSettingsSentence(p:Params):string{
   return `Stacks the rows of ${count} tables, columns lined up by name`
     +(p.nameSource?`; "${p.sourceColumn||'source'}" says which: ${labels.join(', ')}${p.labelsAreNumbers?`, as numbers${p.labelsAreNumbers.unit?` in ${p.labelsAreNumbers.unit}`:''}`:''}`:'')
     +(p.newKey?`; "${p.newKey}" numbers every row as a new key`:'')
-    +(p.stackUnder?.length?`; ${p.stackUnder.map(m=>`table ${m.table+1}'s "${m.column}" under "${m.as}"`).join(', ')}`:'')+'.';
+    +(p.stackUnder?.length?`; ${p.stackUnder.map(m=>`table ${m.table+1}'s "${m.column}" under "${m.as}"`).join(', ')}`:'')
+    +(p.valuesAs?`; values stacked as "${p.valuesAs}"`:'')+'.';
 }
 
 export interface AppendConfigView {
@@ -74,6 +78,7 @@ export function openAppendConfig(view:AppendConfigView,esc:Escape):void{
         +`<div class="inspector-actions"><button type="button" id="append-add-table" class="button small">＋ Add a table</button>`
         +`<button type="button" id="append-remove-table" class="button small"${d.count<=2?' disabled':''}>Remove the last table</button></div>`
         +`<p class="muted">${d.count} tables, one input each${view.sources.some(Boolean)?`: ${view.sources.slice(0,d.count).map((s,i)=>esc(s||`${name(i)}, not connected`)).join('; ')}`:''}.</p>`
+        +'<!--values-->'
         +'<!--columns-->'
         +`<label class="check"><input type="checkbox" id="append-name-source"${d.nameSource?' checked':''}> Name the source of each row</label>`
         +(d.nameSource
@@ -92,16 +97,29 @@ export function openAppendConfig(view:AppendConfigView,esc:Escape):void{
           +`<input id="append-key" maxlength="60" value="${esc(d.keyColumn)}"></div>`
           +`<p class="muted">Numbers every row 1 to N. The old key column stays${d.nameSource?', and source with the old key is kept as a second unique key':''}.</p>`:'');
       shown=undefined;
+      // THE VALUE COLUMN, where the tables name theirs differently (2026-11-29): each table's own name, as its step gives
+      // it, and the one to stack them all under. Offered only where there is a choice to make.
+      const own=(view.tables.slice(0,d.count).map((t,i)=>t?.valueField??view.values?.[i])).filter((v):v is string=>!!v);
+      const differ=new Set(own).size>1;
+      const valuesBlock=differ||d.valuesAs
+        ?'<fieldset><legend>Value column</legend><p class="muted">The tables name their values '
+          +[...new Set(own)].map(v=>`"${esc(v)}"`).join(', ')+'. Stack them under one name only if they are the same quantity.</p>'
+          +`<label class="field-label" for="append-values-as">Stack every value column as</label>`
+          +`<select id="append-values-as"><option value="">each its own (refused while they differ)</option>`
+          +[...new Set([...own,...(d.valuesAs?[d.valuesAs]:[])])].map(v=>`<option value="${esc(v)}"${v===d.valuesAs?' selected':''}>${esc(v)}</option>`).join('')
+          +'</select></fieldset>'
+        :'';
+      const withValues=(html:string)=>html.replace('<!--values-->',valuesBlock);
       const tables=view.tables.slice(0,d.count);
       const names=view.sources.slice(0,d.count);
       if(tables.length<d.count||tables.some(t=>!t)){
         // EACH STEP'S VALUE COLUMN, as each declares it, and the one that differs, said before a run (2026-11-20).
         const values=(view.values??[]).slice(0,d.count);
         const known=values.length===d.count&&values.every(v=>!!v);
-        const mismatch=known?valueMismatch(values.map(v=>({valueField:v!})),names):null;
+        const mismatch=known&&!d.valuesAs.trim()?valueMismatch(values.map(v=>({valueField:v!})),names):null;
         const list=values.some(Boolean)?'<ul class="append-values">'+Array.from({length:d.count},(_,i)=>
           `<li>${esc(names[i]||`${name(i)}, not connected`)}: value column ${values[i]?`<strong>${esc(values[i]!)}</strong>`:'not known until a run'}</li>`).join('')+'</ul>':'';
-        return {settings,preview:list+'<p class="muted">Run the workflow once every table is connected, '
+        return {settings:withValues(settings),preview:list+'<p class="muted">Run the workflow once every table is connected, '
           +'and the stacked table these settings make is shown here before they are applied.</p>',
           ...(mismatch?{message:{tone:'warning' as const,text:mismatch}}:{})};
       }
@@ -140,8 +158,8 @@ export function openAppendConfig(view:AppendConfigView,esc:Escape):void{
           +'</tbody></table></div></details>').join('')+'</fieldset>';
       try{
         const result=appendTables(tables as DataTable[],asParams(d),names);shown=result.table;
-        return {settings:settings.replace('<!--columns-->',lineUp),preview:`<p><strong>After: the stacked table.</strong> ${esc(appendSentence(result,asParams(d)))}</p><div class="append-preview">${dataTableMarkup(result.table,esc,{pageSize:PREVIEW_ROWS})}</div>`};
-      }catch(error){return {settings:settings.replace('<!--columns-->',lineUp),message:{tone:'refusal',text:error instanceof Error?error.message:String(error)},blocked:true};}
+        return {settings:withValues(settings).replace('<!--columns-->',lineUp),preview:`<p><strong>After: the stacked table.</strong> ${esc(appendSentence(result,asParams(d)))}</p><div class="append-preview">${dataTableMarkup(result.table,esc,{pageSize:PREVIEW_ROWS})}</div>`};
+      }catch(error){return {settings:withValues(settings).replace('<!--columns-->',lineUp),message:{tone:'refusal',text:error instanceof Error?error.message:String(error)},blocked:true};}
     },
     wire:(root,d,redraw)=>{
       if(shown)wireTablePages(root.querySelector<HTMLElement>('.append-preview'),shown,esc,{pageSize:PREVIEW_ROWS});
@@ -158,6 +176,7 @@ export function openAppendConfig(view:AppendConfigView,esc:Escape):void{
       on('#append-numbers-unit',el=>{d.unit=el.value;});
       on('#append-new-key',el=>{d.newKey=el.checked;});
       on('#append-key',el=>{d.keyColumn=el.value;});
+      root.querySelector<HTMLSelectElement>('#append-values-as')?.addEventListener('change',e=>{d.valuesAs=(e.target as HTMLSelectElement).value;redraw();});
       const ts=view.tables.slice(0,d.count) as DataTable[];
       root.querySelectorAll<HTMLSelectElement>('[data-grid-table]').forEach(el=>el.addEventListener('change',()=>{
         const under=lineUpOf(ts,asParams(d)),row=columnGrid(ts,under)[Number(el.dataset.gridRow)];if(!row)return;

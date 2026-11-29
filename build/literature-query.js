@@ -1,0 +1,2 @@
+import{a,b,c,d,e,f,g,h,i,j,k,l,m,n}from"./chunks/chunk-PTFBKZMY.js";import"./chunks/chunk-KVMUXFPB.js";export{c as EUROPE_PMC_SEARCH,d as GLOBAL_INDEX_MEDICUS,e as GOOGLE_SCHOLAR,b as OPENALEX_SELECT,a as OPENALEX_WORKS,f as SEMANTIC_SCHOLAR_BULK,g as SEMANTIC_SCHOLAR_FIELDS,h as checkQuery,l as toEuropePmc,m as toGlobalIndexMedicus,k as toGoogleScholar,i as toOpenAlex,j as toSemanticScholar,n as translate};
+//# sourceMappingURL=literature-query.js.map

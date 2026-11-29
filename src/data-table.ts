@@ -246,7 +246,6 @@ export function wideDataTable(table:TableRows,selection:WideSelection):DataTable
   if(!keys.length)throw new Error('Choose at least one column identifying the subject of a row. '
     +'A wide table has one row per subject, and something has to say which subject.');
   if(new Set(keys).size!==keys.length)throw new Error('Key columns must be distinct.');
-  if(!valueFields.length)throw new Error('Choose at least one column holding a value.');
   if(new Set(valueFields).size!==valueFields.length)throw new Error('Value columns must be distinct.');
   for(const name of valueFields)
     if(keys.includes(name))throw new Error(`${JSON.stringify(name)} cannot be both a key column and a value column.`);
@@ -278,6 +277,20 @@ export function wideDataTable(table:TableRows,selection:WideSelection):DataTable
       +'names one variable, so two columns cannot share a name.');
   }
   if(!table.rows.length)throw new Error('The selected file contains no rows.');
+  // A LIST HAS NO VALUE COLUMN (2026-11-29): a table of search terms is concept and term, and refusing it refused the
+  // file. Each row is one subject, nothing is melted, no measure column is added and no value is absent.
+  if(!valueFields.length){
+    const at=(name:string)=>headers.indexOf(name);
+    const subjects=table.rows.map(row=>Object.fromEntries(keys.map(name=>[name,trimmed(row[at(name)]??'')])));
+    const listFindings:TableFinding[]=[];
+    subjects.forEach((key,position)=>{for(const name of keys)if(!key[name])listFindings.push({kind:'missing-key',
+      rows:[position+1],column:name,text:`Row ${position+1} has no value in key column ${JSON.stringify(name)}.`});});
+    listFindings.push(...fileFindings(table),...trimFindings(table.rows,keys,at));
+    const declared=declaredKeys(selection,keys);
+    listFindings.push(...repeatedKeys(subjects,declared.primaryKey??keys));
+    return {kind:'data-table',keys,valueField,...declared,...summed(listFindings),
+      rows:subjects.map(key=>({key,value:null})),rowCount:subjects.length,missingValueCount:0};
+  }
   const melted=table.rows.length*valueFields.length;
   if(melted>MAX_TABLE_ROWS)throw new Error(`${table.rows.length.toLocaleString()} rows across `
     +`${valueFields.length} value columns is ${melted.toLocaleString()} values, and tabular input `

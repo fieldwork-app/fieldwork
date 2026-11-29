@@ -108,7 +108,9 @@ export function clipPointsToArea(points:PointCollection,area:Boundary,keepBounda
 }
 
 export function clipPointsReceipt(node:WorkflowNode<'clip_points_to_area'>,result:ClipPointsResult,
-  runId:string,areaNodeId:string,pointsNodeId:string,areaFacts?:string):Receipt{
+  runId:string,areaNodeId:string,pointsNodeId:string,areaFacts?:string,
+  /** A POLYGON LAYER, when that is what the points were kept inside, rather than a study area. */
+  against?:{kind:'polygons';label:string}):Receipt{
   const entity=`urn:fieldwork:run:${runId}:output:${node.id}`,activity=`${entity}:activity`;
   const kept=result.inside+(node.params.keepBoundary?result.boundary:0);
   // THE AREA'S OWN FACTS COME FIRST. The retired coverage check prepended `area.areaFacts`, so a
@@ -125,7 +127,7 @@ export function clipPointsReceipt(node:WorkflowNode<'clip_points_to_area'>,resul
     +`fw:missingLocationCount ${result.missing}.\n`
     +`<${entity}> a fw:PointDataset, prov:Entity; fw:recordCount ${kept}; prov:wasGeneratedBy <${activity}>.\n`;
   return {nodeId:node.id,kind:'presentation',facts,input:facts,rules:'',conclusions:[],
-    method:`Point-in-polygon against the study area: ${result.inside} inside, ${result.boundary} on the boundary `
+    method:`Point-in-polygon against ${against?`the polygon layer "${against.label}"`:'the study area'}: ${result.inside} inside, ${result.boundary} on the boundary `
       +`(${node.params.keepBoundary?'kept':'dropped'}), ${result.outside} outside and ${result.missing} without a usable location. `
       +`The test is the same one the map uses, so a point counted inside here is inside there.`};
 }

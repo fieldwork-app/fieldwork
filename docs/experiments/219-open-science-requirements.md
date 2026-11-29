@@ -208,6 +208,14 @@ reproducible and the query to be part of provenance, ontology tracked"*; *"Make 
 
 Built: nothing yet. The row is in the [open science inventory](../audits/open-science-inventory.md).
 
+## An open identity for open-science operations, 2026-11-28
+
+The practitioner, asked whether a literature search with no identity open is refused or recorded as not identified:
+*"Yes for Open Science related operations, identity should be unlocked."* The first operation it applies to is the
+literature search ([232](232-terms-looked-up-and-appraised.md)), which asks for an identity
+([218](218-an-identity-you-carry.md)) before it runs. Which other operations count as open-science ones is not
+listed here; it is to be asked as each is built.
+
 ## Open questions
 
 1. Which open-science frameworks to check against: the UNESCO Recommendation on Open Science (2021) and the FAIR

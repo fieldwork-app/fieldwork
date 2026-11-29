@@ -368,6 +368,61 @@ populations (e.g., FSW, MSM)."* Recorded as said. What it would ask of the forma
 form and end over months and years rather than fixed groups, a step longer than a day, infectiousness that changes
 with stage and treatment, and a care cascade like TB's.
 
+## The responses on the fitted model, and a team's day to act, 2026-11-28
+
+The practitioner, 2026-11-28: *"Let's also work on the ABM Hagelloch, since that will have a bearing on game
+development"*, and *"experiment 220 is also connected - disease model for ABM"*. The 7-1-7 scenarios above ran on the
+spike's unfitted model, whose outbreak was too slow. They are declared again for the best fit of
+[199](199-an-agent-based-model-in-the-browser.md) (`measles-hagelloch-fitted-rash-fixed-split`, deviance 126), with
+the same values: `hagelloch-7-1-7-met-rash-fixed-split`, `hagelloch-7-1-7-missed-rash-fixed-split` and
+`hagelloch-school-closed-from-day-0-rash-fixed-split`. Then each action is started on a chosen day, as a team in the
+training game ([233](233-a-cooperative-turn-based-training-mission.md)) would choose it, on 1861's calendar (the school
+shut on Sundays, care sought). `scripts/abm-hagelloch-responses.mjs`, 500 seeds a point, 17 s for all of it.
+
+Days are the model's: day 0 is the index child's infection. Its rash comes 12 to 13 days later, which the record puts
+on 6 November 1861, so model day 36 is about 29 November, the day Pfeilsticker and the district physician went out.
+
+**The scenarios** (median, 10th to 90th percentile):
+
+| Response scenario | Children infected | Peak day | Detected | 7-1-7 met |
+| --- | --- | --- | --- | --- |
+| As in 1861 | 188 (188–188) | 43 (37–45) | day 27 (20–35) | 0% |
+| School closed from day 0 | 188 (187–188) | 45 (43–49) | — | — |
+| 7-1-7 met | 186 (183–187) | 47 (43–55) | day 12 (8–19) | 77% |
+| 7-1-7 missed | 188 (188–188) | 43 (37–45) | day 27 (20–35) | 0% |
+
+**A network shut from a chosen day** (children infected, of 188):
+
+| Shut from day | The school | The village's mixing between households | Both |
+| --- | --- | --- | --- |
+| 0 to 8 | 188 | 143 (133–150) | 1 |
+| 12 | 188 | 146 (139–152) | 17 (6–32) |
+| 20 | 188 | 150 (141–157) | 45 (19–84) |
+| 24 | 188 | 159 (151–166) | 109 (71–137) |
+| 30 | 188 | 169 (157–180) | 151 (107–175) |
+| 36 | 188 | 185 (178–187) | 184 (173–187) |
+| 42 on | 188 | 188 | 188 |
+
+**Found:**
+
+- **On the fitted model, meeting 7-1-7 saves about 2 children, not 11.** The fitted outbreak is fast enough that a
+  response a week after detection meets most of it already infected.
+- **Shutting the school alone changes nothing at any day.** Groendyke's result holds on the fitted model too.
+- **Only both together stop it, and only early.** Shut on the first days, the index child (an only child) infects no
+  one. By day 20 about a quarter are infected, by day 30 four in five, and from day 36, the day the physicians went out
+  in 1861, nothing changes.
+- **For the game,** the window is days 12 to 30. A turn that releases the record up to about day 20 leaves a team a
+  decision that matters. One that releases it after day 36 leaves none.
+
+**What this does not establish:**
+
+- **The shut networks are absolute.** The village's mixing shut is a factor of 0; the 7-1-7 scenario's keeping apart
+  is 0.5. Nothing about 1861 says a village could stop its children meeting.
+- **Every detection chance and every action's effect is assumed,** as above.
+- **One index child, an only child.** A first case with siblings would carry it on in the household, whatever else
+  is shut.
+- **The tail is not modelled.** The record's late cases to day 82 are still not made by any run.
+
 ## Teams as agents: a campaign microplan simulated, raised 2026-11-18
 
 The practitioner, after a CDC GIS Day talk on polio microplanning: *"There's two things to consider: 1-the planning

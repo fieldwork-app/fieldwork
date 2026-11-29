@@ -237,3 +237,13 @@ test('a network met on given dates only is open those days and no others',async(
   assert.deepEqual(open.flatMap((o,d)=>o?[d]:[]),[11]); // 10 November 1861 is day 11 from 30 October
   assert.throws(()=>validateResponseScenario({...sc,calendar:{...sc.calendar,only:{gathering:['1861-10-01']}}},st),/on or after the calendar's start/);
 });
+
+/** THE RESPONSES ON THE FITTED MODEL (2026-11-28): the 7-1-7 scenarios, declared again for the structure the best fit
+ *  uses, validate against it and not against the structure they were first written for. */
+test('the 7-1-7 scenarios declared for the fitted model validate against its structure',()=>{
+  const fitted=json('structures/measles-rash-fixed-split-household-class-village/1.0.0.json');
+  validateParameterSet(json('parameter-sets/measles-hagelloch-fitted-rash-fixed-split/1.0.0.json'),fitted);
+  for(const id of ['hagelloch-7-1-7-met','hagelloch-7-1-7-missed','hagelloch-school-closed-from-day-0']){
+    validateResponseScenario(scenario(`${id}-rash-fixed-split`),fitted);
+    assert.throws(()=>validateResponseScenario(scenario(`${id}-rash-fixed-split`),split),/is for measles-rash-fixed-split/);}
+});

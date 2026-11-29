@@ -13,7 +13,6 @@ export interface StudyAreaKit extends StepKit {
   /** The map, to select or edit the area. */
   edit:(nodeId:string)=>void;
   /** The N3 view, at this step's facts. */
-  viewN3:()=>void;
 }
 
 export function geometryVertices(geometry:{type:string;coordinates:unknown}|undefined):number{
@@ -79,8 +78,8 @@ export const studyAreaInspector:OwnInspector<'study_area'>={
         // ITS PARTS, BY NAME (2026-11-20): a boundary from geoBoundaries holds a table of its units, which a join matches
         // against, and which was seen only downstream, once joined.
         +(boundary?.units?.length?`<p data-area-parts>${boundary.units.length.toLocaleString('en')} parts, each named as its boundary names it. `
-          +'<button type="button" class="text-button" id="area-view-parts">View the parts</button></p>':'')
-        +(geometry?'<button id="area-view-n3" class="text-button">Inspect N3 facts and rule \u2197</button>':'');
+          +'<button type="button" class="text-button" id="area-view-parts">View the parts</button></p>':'');
+        // NO LINK TO N3 FROM AN INSPECTOR (the practitioner, 2026-11-28).
         if(n.params.source==='drawn'&&(n.params.revisions?.length??0)>1){
           const history=n.params.revisions!;
           held+=`<span class="inspector-section">Extent history</span>`
@@ -130,7 +129,6 @@ export const studyAreaInspector:OwnInspector<'study_area'>={
       kit.change(w=>{const t=w.nodes.find(x=>x.id===n.id);if(t?.type!=='study_area')return;const q=t.params as {unitName?:string};
         if(v)q.unitName=v;else delete q.unitName;});});
     root.querySelector('#edit-study-area')?.addEventListener('click',()=>k.edit(n.id));
-    root.querySelector('#area-view-n3')?.addEventListener('click',()=>k.viewN3());
     root.querySelector('#area-view-parts')?.addEventListener('click',()=>{
       const t=kit.workflow().nodes.find(x=>x.id===n.id);if(t?.type!=='study_area'||t.params.source!=='drawn')return;
       const units=t.params.boundary?.units??[];

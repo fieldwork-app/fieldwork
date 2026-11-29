@@ -58,7 +58,7 @@ function openPointsFromTableConfig(kit:PointKit,nodeId:string){
   const proposed:Draft={x:columnFor('longitude',columns)??'',y:columnFor('latitude',columns)??'',
     ...(columnFor('id',columns)?{id:columnFor('id',columns)}:{}),...(columnFor('name',columns)?{name:columnFor('name',columns)}:{})};
   openConfigDialog<Draft>({
-    id:'points-config',widget:'Point data',step:node.params.label||TYPES.point_input.title,
+    id:'points-config',spatialReference:true,widget:'Point data',step:node.params.label||TYPES.point_input.title,
     draft:{...proposed,...(node.params.fromTable??{})},
     sections:draft=>{
       const pick=(id:string,key:keyof Draft,label:string,optional:boolean)=>

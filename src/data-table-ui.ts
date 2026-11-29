@@ -283,9 +283,6 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
     +'<fieldset id="table-values" hidden><legend>Value columns</legend><p class="muted">The variables to take. Named rather than inferred, so a column the file gains later is absent from this analysis by decision rather than by accident.</p></fieldset>'
     +'<div id="table-long-value"><label class="field-label" for="table-value">Value column</label><select id="table-value" disabled></select>'
     +'<label class="field-label" for="table-long-value-name">Name for the value column</label><input id="table-long-value-name" maxlength="40" placeholder="its column\u2019s own name"></div>'
-    +'<div id="table-wide-names" hidden><label class="field-label" for="table-measure-key">Name for the column holding the variable names</label><input id="table-measure-key" maxlength="40" value="measure">'
-    +'<label class="field-label" for="table-value-name">Name for the column holding variable values</label><input id="table-value-name" maxlength="40" value="value">'
-    +'<p class="muted">Both are your words, because every downstream step names them: a Rate takes its measure key, and a derived value names two of its values.</p></div>'
     +'<label class="field-label" for="table-unit">Unit of the value</label><input id="table-unit" maxlength="40" placeholder="for example metre; leave empty if unstated">'
     +'<p id="table-unit-from" class="muted" hidden></p>'
     +'<p class="muted">A unit is recorded as you state it and is never inferred from the file. An empty value cell is kept as unknown and counted, never read as zero.</p>'
@@ -314,8 +311,7 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
   const q=<T extends HTMLElement>(id:string)=>dialog.querySelector<T>(id)!;
   const fileInput=q<HTMLInputElement>('#table-file'),keysBox=q<HTMLFieldSetElement>('#table-keys'),valueSelect=q<HTMLSelectElement>('#table-value');
   const shapeSelect=q<HTMLSelectElement>('#table-shape'),valuesBox=q<HTMLFieldSetElement>('#table-values');
-  const longValue=q<HTMLElement>('#table-long-value'),wideNames=q<HTMLElement>('#table-wide-names');
-  const measureKeyInput=q<HTMLInputElement>('#table-measure-key'),valueNameInput=q<HTMLInputElement>('#table-value-name');
+  const longValue=q<HTMLElement>('#table-long-value');
   const keysSays=q<HTMLElement>('#table-keys-says');
   const shapeAlert=q<HTMLElement>('#table-shape-alert'),shapeSays=q<HTMLElement>('#table-shape-says');
   const shapeAccept=q<HTMLButtonElement>('#table-shape-accept');
@@ -335,6 +331,20 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
   // AFTER: THE ROWS AS STORED, then the same table as a crosstab, labelled (2026-11-20). The crosstab alone showed a long
   // table as a grid it is not, so what the step holds, one row per key and value, was never seen before Apply.
   const showAfter=(table:DataTable)=>{
+    // A WIDE READ IS SHOWN WIDE (2026-11-29): one row per record with the file's columns, as the steps after it are
+    // shown it. The melted frame, with its "measure" and "value", is this application's and stays out of sight.
+    if(shape()==='wide'){
+      const list=!chosenValues().length;
+      afterPane.innerHTML=`<p class="table-meta"><strong>As read:</strong> ${(list?table.rowCount:new Set(table.rows.map(r=>JSON.stringify(
+          table.keys.filter(k=>k!==table.keys.at(-1)).map(k=>r.key[k])))).size).toLocaleString('en')} rows.</p>`
+        +(list
+          ?'<div class="table-scroll"><table><thead><tr>'+table.keys.map(k=>`<th scope="col">${esc(k)}</th>`).join('')+'</tr></thead><tbody>'
+            +table.rows.slice(0,AFTER_ROWS).map(r=>'<tr>'+table.keys.map(k=>`<td>${esc(r.key[k]??'')}</td>`).join('')+'</tr>').join('')
+            +'</tbody></table></div>'
+          :dataTableMarkup(table,esc,{limit:AFTER_ROWS}));
+      scrollLongTables(afterPane);
+      return;
+    }
     const shown=table.rows.slice(0,AFTER_ROWS),cols=[...table.keys,table.valueField];
     afterPane.innerHTML=`<p class="table-meta"><strong>As stored:</strong> ${table.rowCount.toLocaleString('en')} rows, one per `
       +`${table.keys.map(k=>esc(k)).join(' and ')}, each with its ${esc(table.valueField)}.</p>`
@@ -358,7 +368,7 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
   const renderDistinct=(keys:string[])=>{
     distinctBox.hidden=!keys.length;
     // THE COLUMN A WIDE READ MAKES, SAID AS SUCH (2026-11-20): "measure" stood among the file's columns as if it were one.
-    const made=shape()==='wide'?(measureKeyInput.value.trim()||'measure'):undefined;
+    const made=shape()==='wide'&&chosenValues().length?wideNamesOf(chosenKeys(),chosenValues()).measureKey:undefined;
     distinctBoxes.innerHTML=keys.map(k=>`<label class="check"><input type="checkbox" value="${esc(k)}"${distinctChosen.has(k)?' checked':''}> ${esc(k)}`
       +(k===made?' <span class="muted">(made by this read: the names of the value columns taken)</span>':'')+'</label>').join('');
   };
@@ -371,7 +381,6 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
   // no `wide` block and was read long; re-reading it as wide would change the table under
   // whatever was built on it.
   shapeSelect.value=existing?(existing.wide?'wide':'long'):'wide';
-  if(existing?.wide){measureKeyInput.value=existing.wide.measureKey;valueNameInput.value=existing.valueField;}
   let stata:StataTable|undefined;
   let dictionaryFile:{name:string;bytes:Uint8Array;sheets:Sheet[]}|undefined;
   const dictionaryInput=q<HTMLInputElement>('#table-dictionary-file'),dictionarySays=q<HTMLElement>('#table-dictionary-says');
@@ -503,8 +512,9 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
       let table:DataTable,imported:TableImport;
       if(wide){
         const valueFields=chosenValues();
-        const measureKey=measureKeyInput.value.trim()||'measure';
-        const valueField=valueNameInput.value.trim()||'value';
+        // THE NAMES COME FROM THE FILE (2026-11-29): the long frame is this application's, and a wide read never asks
+        // for words for it. See `wideNamesOf`.
+        const {measureKey,valueField}=wideNamesOf(keys,valueFields);
         // THE ALERT. Raised before the read, so the practitioner meets the diagnosis rather than
         // `wideDataTable`'s refusal, and with the one action that resolves it.
         // TWO SIGNATURES OF A LONG FILE, and the second was missing until a browser test caught
@@ -531,7 +541,7 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
             shapeSays.textContent=`This file looks like it is already in LONG format. A wide table `
               +`has a column per variable, and only one column here is left to be a value `
               +`(${valueFields[0]}), so reading it as wide adds a "${measureKey}" column `
-              +`holding one value. Read it as long, or keep it wide to name the value yourself.`;
+              +`holding one value. Read it as long, or keep it wide.`;
             shapeAccept.textContent='Read it as long instead';
             shapeAlert.hidden=false;
           }
@@ -557,7 +567,15 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
           source_table:{headers:parsed.headers.map(h=>h.trim()),rows:parsed.rows}};
         const untaken=renderBefore(keys,valueFields);
         showAfter(table);
-        renderReconcile([
+        // A LIST (2026-11-29): no value column taken, so nothing is melted and nothing is counted as a cell.
+        if(!valueFields.length)renderReconcile([
+          `<strong>${table.rowCount.toLocaleString()} rows, read as a list</strong>: no value column is taken, so each `
+            +`row is one ${esc(keys.join(' and '))} and nothing is counted.`,
+          untaken.length
+            ?`<strong>Not taken:</strong> ${untaken.map(h=>esc(h)).join(', ')}. `
+              +'These columns stay in the file and are absent from the analysis.'
+            :'Every column in the file is taken.']);
+        else renderReconcile([
           `<strong>${parsed.rows.length.toLocaleString()} subjects \u00d7 ${valueFields.length} `
             +`variable${valueFields.length===1?'':'s'} = `
             +`${table.rowCount.toLocaleString()} cells</strong>, which is what the table above holds.`,
@@ -569,11 +587,10 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
             ?`<strong>Not taken:</strong> ${untaken.map(h=>esc(h)).join(', ')}. `
               +'These columns stay in the file and are absent from the analysis.'
             :'Every column in the file is taken as a subject or a variable.',
-          `The variables are named <strong>${esc(measureKey)}</strong> and their values `
-            +`<strong>${esc(valueField)}</strong>. Every later step uses those words.`,
           unit?`The value is in ${esc(unit)}, as you stated it.`
             :'<strong>No unit stated.</strong> It is recorded as unstated, never guessed.']);
-        status.textContent=`${parsed.rows.length} subjects \u00d7 ${valueFields.length} value `
+        status.textContent=!valueFields.length?`${table.rowCount} rows, read as a list.`
+          :`${parsed.rows.length} subjects \u00d7 ${valueFields.length} value `
           +`column${valueFields.length===1?'':'s'} = ${table.rowCount} rows, `
           +`${table.missingValueCount} values absent.`;
       }else{
@@ -700,7 +717,7 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
   /** Which controls belong to the chosen shape, and what the key columns are called in it. */
   function applyShape(){
     const wide=shape()==='wide';
-    valuesBox.hidden=!wide;wideNames.hidden=!wide;longValue.hidden=wide;
+    valuesBox.hidden=!wide;longValue.hidden=wide;
     const many=(parsed?.headers.length??0)>MANY_COLUMNS;
     keysSays.textContent=wide
       ?'The columns that identify the subject of a row. A wide file has one row per subject, so together these must be unique.'
@@ -977,7 +994,7 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
   // A long read's value named otherwise is named so again when the step reopens.
   if(existing&&!existing.wide&&existing.valueColumn)q<HTMLInputElement>('#table-long-value-name').value=existing.valueField;
   valueSelect.onchange=build;unitInput.onchange=()=>{unitTyped=!!unitInput.value.trim();unitFrom.hidden=true;build();};
-  measureKeyInput.onchange=build;valueNameInput.onchange=build;
+  
   cancel.onclick=()=>dialog.close();dialog.oncancel=e=>{if(busy)e.preventDefault();};
   q<HTMLButtonElement>('#table-close').onclick=()=>{if(!busy)dialog.close();};
   // THE SETTING ALONE can be applied without reading the file again.
@@ -1510,6 +1527,17 @@ export async function tableFromFetched(file:File,settings:{keys:string[];valueFi
   return {data:dataTable(parsed,{keys:settings.keys,valueField:settings.valueField,...roles,...(settings.unit?{unit:settings.unit}:{})})};
 }
 
+/** THE NAMES A WIDE READ GIVES ITS OWN COLUMNS (2026-11-29), taken from the file, never asked for. One value column
+ *  keeps its own name as the value, so a census's "total" is "total" downstream; several are held under "value", each
+ *  row naming its column in "measure". A name the file already uses as a key is not taken twice. A list, with no value
+ *  column, holds none: "value" stands for the empty value every row has. */
+export function wideNamesOf(keys:readonly string[],valueFields:readonly string[]):{measureKey:string;valueField:string}{
+  const free=(name:string,taken:readonly string[])=>{let n=name,i=2;while(taken.includes(n))n=`${name}_${i++}`;return n;};
+  const measureKey=free('measure',[...keys,...valueFields]);
+  const valueField=valueFields.length===1?valueFields[0]!:free('value',[...keys,...valueFields,measureKey]);
+  return {measureKey,valueField};
+}
+
 /** TABLE INPUT'S ONE SENTENCE: what it reads, in what shape, and in what unit (experiment 186). */
 export function tableSentence(p:WorkflowNode<'table_input'>['params']):string{
   const from=p.remote?new URL(p.remote.url).hostname:'';
@@ -1517,9 +1545,10 @@ export function tableSentence(p:WorkflowNode<'table_input'>['params']):string{
   if(!p.keys.length&&!p.remote)return 'No table yet: import one in Configure\u2026';
   const what=`Reads ${file||'a table'}${(p.source?.sheet??p.data.source?.sheet)?`, sheet ${p.source?.sheet??p.data.source?.sheet}`:''}${from?` from ${from}`:''}`;
   const shape=p.wide
-    ?`wide: one row per ${p.wide.keys.join(' and ')}, ${p.wide.valueFields.length} variable${p.wide.valueFields.length===1?'':'s'}`
+    ?(!p.wide.valueFields.length?`a list: one row per ${p.wide.keys.join(' and ')}`
+      :`wide: one row per ${p.wide.keys.join(' and ')}, ${p.wide.valueFields.length} variable${p.wide.valueFields.length===1?'':'s'}`)
     :`long: one row per ${p.keys.join(', ')}, values in ${p.valueField}`;
-  const unit=p.unit?.trim()?`, in ${p.unit.trim()}`:', unit unstated';
+  const unit=p.wide&&!p.wide.valueFields.length?'':p.unit?.trim()?`, in ${p.unit.trim()}`:', unit unstated';
   return `${what}, ${shape}${unit}${p.convertOnRun&&p.sourceTable?', converted on each run':''}.`;
 }
 

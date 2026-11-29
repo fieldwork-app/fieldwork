@@ -31,7 +31,14 @@
  *  79 ms later cancels the first page's fetch of `sw.js` or `build/asset-manifest.json`, and WebKit reports it as a page
  *  error, "/127.0.0.1:4174/sw.js due to access control checks." (as received in CI), though the application catches both. Only those two files, only that
  *  wording: a real failure to register the worker still sets `#offline-status` to `data-state="unavailable"`, which tests read. */
-const CANCELLED_BY_NAVIGATION=/^(?:Fetch API cannot load https?:\/)?\/(?:127\.0\.0\.1|localhost):\d+\/(?:sw\.js|build\/asset-manifest\.json) due to access control checks\.$/;
+/** **And the reasoner's worker** (WebKit, 2026-11-28). A test that opens `/` and at once opens it again leaves the first
+ *  page while its opening run is still loading `build/reasoning-worker.js`, and WebKit reports that as the same
+ *  "…reasoning-worker.js due to access control checks.", or as a NetworkError "Load failed" from the worker's own
+ *  script loading. On the nightly at two workers it failed five tests; Linux WebKit in Docker at two CPUs and two
+ *  workers, 14 of 60; in every trace read the error came 8 to 106 ms after the test's next `goto`. A load that fails
+ *  outright raises neither (`reasoner-load-failure.browser.mjs`, both engines and Linux WebKit): the app reports it. */
+const CANCELLED_BY_NAVIGATION=/^(?:Fetch API cannot load https?:\/)?\/(?:127\.0\.0\.1|localhost):\d+\/(?:sw\.js|build\/asset-manifest\.json|build\/reasoning-worker\.js) due to access control checks\.$/;
+const WORKER_LOAD_CANCELLED=e=>e.name==='NetworkError'&&e.message==='Load failed';
 const BROWSER_OWN=[
   'Context is stopped',
   'ResizeObserver loop completed with undelivered notifications.',
@@ -40,6 +47,6 @@ const BROWSER_OWN=[
 
 export function collectPageErrors(page){
   const errors=[];
-  page.on('pageerror',e=>{if(!BROWSER_OWN.includes(e.message)&&!CANCELLED_BY_NAVIGATION.test(e.message))errors.push(e.message);});
+  page.on('pageerror',e=>{if(!BROWSER_OWN.includes(e.message)&&!CANCELLED_BY_NAVIGATION.test(e.message)&&!WORKER_LOAD_CANCELLED(e))errors.push(e.message);});
   return errors;
 }

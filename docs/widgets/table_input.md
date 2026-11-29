@@ -16,7 +16,8 @@ opens the import.
 
 1. Choose where the table comes from, in the tabs **Your file**, **From an address**, **Census tables**, **Tide gauges** or **DHIS2**, and say
    whether it is wide or long.
-2. Tick the key columns and choose the value column or columns.
+2. Tick the key columns and choose the value column or columns. A file with no number column, such as a list of
+   search terms, needs no value column: leave them all unticked and it is read as a list, one row per line.
 3. Under **What identifies a row?**, mark any primary and secondary keys.
 4. **Apply.** Nothing changes until you do; **Cancel** or **×** leaves the step as it was.
 
@@ -233,6 +234,15 @@ after (`fw:CellEdit`). Experiment 214.
 It does not choose between rows that disagree. The table stays as read until a later step changes it.
 
 ## History
+
+### 2026-11-29 · A wide file keeps its own names; a list needs no numbers (0.26.0)
+
+A wide file is no longer asked for names for a column of variable names and a column of values: those are how
+Fieldwork holds the table, not part of the file. One value column keeps its own name, so a census's *total* is
+*total* in every step after it; to stack it with tables that call theirs *population*, choose the name in **Append
+rows**. The preview after the settings shows the table as the file has it, one row per record.
+
+A file with no number column was refused with "Choose at least one column holding a value." It is read as a list.
 
 ### 2026-11-25 · A display choice stays a display choice (0.25.0)
 

@@ -46,7 +46,9 @@ test('a canvas with no input offers the input stage, and everything after one is
   // study areas only once it is set to take a border. Experiment 229.
   for(const name of ['Study area','Point data','Tabular data','Street network',
     'Georeferenced map image','Polygon layer','Line layer','Study design','Find satellite products'])
-    await expect(page.locator('#node-library [data-add]').filter({hasText:name})).toHaveCount(1);
+    // By the title, not the tile's whole text: from 2026-11-28 each tile also holds its description for hover, and
+    // four descriptions mention a study area.
+    await expect(page.locator('#node-library [data-add]').filter({has:page.locator('strong').getByText(name,{exact:true})})).toHaveCount(1);
   // Nothing that needs something is offered yet. Asserted by NODE TYPE rather than by title
   // text: `hasText:'Map'` also matched "Georeferenced map image" once a plate joined the input
   // stage, so a title that merely contains another widget's name could fail this on its own.

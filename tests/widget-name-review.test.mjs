@@ -149,7 +149,9 @@ test('the shipped ledger passes and covers every live widget', ()=>{
   // name pending the practitioner's review.
   // 53 on 2026-11-24: map_terms_to_vocabulary, a column's terms given the entity a person judged each to name
   // (experiment 232); its name pending the practitioner's review.
-  assert.equal(review.reviews.length,53);
+  // 54 on 2026-11-28: find_literature_for_terms, a table of terms searched in published literature, what came back
+  // kept with who searched and when (experiment 232).
+  assert.equal(review.reviews.length,54);
 });
 
 test('the generated table shows the palette words beside the identifier', ()=>{

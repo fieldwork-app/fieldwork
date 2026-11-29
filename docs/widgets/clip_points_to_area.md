@@ -92,6 +92,14 @@ None yet. It was built on 2026-10-20, from a defect found in a real study area.
 
 ## History
 
+### 2026-11-28 · A polygon layer alone runs (0.4.1)
+
+From 0.4.0 the step clipped by a polygon layer, and then read the study area it did not have: every run with only a
+polygon layer connected failed with *Cannot read properties of undefined*, and so did its message when no point fell
+inside. Found against a 10-mile buffer across the South Sudan–DR Congo border and confirmed with synthetic
+inputs. The receipt now names the polygon layer it used, and the message names it too. A test
+runs a polygon layer with no study area; it failed before the change.
+
 ### 2026-11-24 · The mask may be a polygon layer (0.4.0)
 
 Until now every clip in Fieldwork masked by a **study area** — this one, Clip polygons and Clip raster alike — and

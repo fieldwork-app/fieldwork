@@ -109,7 +109,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   second spike~~, drafted in 0.206.0 and not created anywhere; the SQL has not been run on a database, and ten questions
   for the practitioner are in 233's Spike 2; (4)
   `find_literature_for_terms` from [232](docs/experiments/232-terms-looked-up-and-appraised.md)'s design, its two
-  syntaxes read against their current documentation first.
+  syntaxes read against their current documentation first. **Built 2026-11-28, first slice:** the widget, its query for five sources, Search with an
+  open identity, what came back kept with who and when, a run reading it (`src/literature-*.ts`, 21 unit tests, a
+  browser test). **Left:** the appraisal dialog shared with Map to a vocabulary, with a reason for each decision and
+  PRISMA-S counts; works found by hand added by DOI; following references through OpenCitations; more than each
+  source's first page; a worked example.
 - **A cooperative, turn-based training mission** ([233](docs/experiments/233-a-cooperative-turn-based-training-mission.md)):
   a research proposal written in a ChatGPT session, given 2026-11-26 to be written up and reviewed later. Nothing
   built. It is one more kind of teaching material, loosely coupled to Dive Deeper. For review: it would add

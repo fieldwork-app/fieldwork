@@ -1,6 +1,6 @@
 # 233 · A cooperative, turn-based training mission
 
-_Created 2026-11-26 · Updated 2026-11-27_
+_Created 2026-11-26 · Updated 2026-11-28_
 
 **Status:** tried, one spike; a second drafted, not run. A research proposal, kept for review. The first piece is
 tried: a Supabase key made by the practitioner and checked from Fieldwork's Credentials dialog, which Supabase accepted
@@ -395,6 +395,19 @@ Recorded as said, not settled:
   and validate that the server-backed set-up works.
 - The game's name: F.I.S.H., for Fieldwork Intelligence; the words for S and H are not chosen. The logo is a plain
   fish with a closed, rounded tail and a ring eye, [fish-logo.svg](233/fish-logo.svg). A mascot comes later.
+- How players and facilitators reach the game from Fieldwork: games show up under projects, so both players and
+  facilitators can open them there. Each team gets a token and a team ID.
+- The IDs needed: a game instance ID, facilitator IDs (there can be more than one), team IDs and player IDs. The
+  Supabase token should enable the use of one database for the game.
+- Probably also a turn ID.
+- The first game: a level 1 GIS game that the practitioner and JLT can play. Its repository links to the data sets;
+  the data is not built in but downloaded, so players exercise loading it into Tabular data. Players use their own
+  Fieldwork canvas as a scratch pad, testing workflows to make informed decisions about moves. The scenario: a past
+  outbreak with open data sets.
+- The first game's outbreak, chosen from Hagelloch measles 1861 and Malawi cholera 2022–23: Malawi.
+- After Malawi is developed as a game, abstract it as a game development template, as was done for the project
+  template ([150](150-can-several-authors-collaborate-in-a-project-repository.md),
+  `digital-twin-ph/fieldwork-project-template`).
 
 ### Observation to make, written before it is known
 

@@ -16,7 +16,7 @@
       "id": "urn:fieldwork:example:south-london-1854",
       "title": "Snow's South London water supply study, 1854",
       "repository": "https://github.com/digital-twin-ph/example-1855-cholera-south-london",
-      "commit": "ec1772a343521b2580f382c0f4ca36e10347c699",
+      "commit": "0d6fc25fc8eb6b29c27c53478a33e0e3de87cb06",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-1855-cholera-south-london",
       "licence": {
         "data": "CC0-1.0, except geo/sub-districts-csds.geojson which is BSD-2-Clause and geo/thames-reaches.geojson and geo/thames-tidal-limit.geojson which are ODbL-1.0",
@@ -38,13 +38,13 @@
         },
         {
           "path": "README.md",
-          "sha256": "ebec45381ed47fb982fd2c11abea683898d641eba4fa4736c747b4f45d9bde12",
-          "bytes": 42765
+          "sha256": "f2edc3f84a7e51383d32d4c8ff7a233f0abedc30558e2ed51a11b432980f0d10",
+          "bytes": 42906
         },
         {
           "path": "NOTICE.txt",
-          "sha256": "dc144a58708e33dd84b31a008f77ad9718547158b0fc6c70e209d032c4d97c28",
-          "bytes": 13334
+          "sha256": "b954490c6c8e853f23704501b4a69651d95cb5c656b6c3ffb8ce862a9f5e6df4",
+          "bytes": 13861
         },
         {
           "path": "LICENSE",
@@ -53,8 +53,8 @@
         },
         {
           "path": "provenance.json",
-          "sha256": "0d0d3d9f3a023368613eb5c5e5704188cc51c92b7758c506d50a9feb6594f2bd",
-          "bytes": 10602
+          "sha256": "c9786f6424649c1d1506e1666b87693ff607219f8a3dbd3e79049e761e241fbc",
+          "bytes": 10386
         },
         {
           "path": "data/table-ix-first-seven-weeks.csv",
@@ -78,8 +78,8 @@
         },
         {
           "path": "geo/map2-georeference.json",
-          "sha256": "10139e82adae6c7fd1e9e25427c6742ec298c34ff49e1c90a08795dc310d32bf",
-          "bytes": 6829
+          "sha256": "cbceb37cd2e6a7e2d3c63d6ecb6af3c139f99fcd8eaace065fac838d16072d1e",
+          "bytes": 7235
         },
         {
           "path": "geo/map2-water-supply-zones.geojson",
@@ -100,11 +100,6 @@
           "path": "geo/sub-districts-csds.geojson",
           "sha256": "8fb2a298458dd2b1b08fc39447d2ca51419c252e14b0e7cf1e7062a588ba0ec3",
           "bytes": 120806
-        },
-        {
-          "path": "geo/map2.jpg",
-          "sha256": "a3131c5fc9ad7605ae1c9b79d58ad3f54baab1cda26bfa176b9a2cfa2cc297f0",
-          "bytes": 260535
         },
         {
           "path": "geo/map2-ucla.jgw",

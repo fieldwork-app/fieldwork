@@ -8,10 +8,10 @@
   },
   "measuredAt": "2026-11-26",
   "counts": {
-    "widgets": 53,
+    "widgets": 54,
     "covered": 32,
     "awaiting": 12,
-    "none": 8,
+    "none": 9,
     "blocked": 1
   },
   "widgets": [
@@ -315,6 +315,12 @@
       "expectation": "none",
       "computes": "Nothing numerical. The run maps each term to the entity a person chose for it and counts the outcomes; the judgement is the practitioner's and the arithmetic is a lookup in a table they wrote.",
       "reason": "NOTHING TO RECOMPUTE. A parity check asks whether another implementation gets the same number from the same input; here the input IS the answer, so recomputing it would only confirm that a dictionary lookup works, which the unit tests do offline. What WOULD be worth measuring is not parity but coverage \u2014 what share of a country's administrative units can be resolved at all, and how often the first candidate is wrong \u2014 and that is a finding about Wikidata rather than a check of this widget. Recorded here so the absence is a decision and not an omission."
+    },
+    {
+      "nodeType": "find_literature_for_terms",
+      "expectation": "none",
+      "computes": "Nothing numerical beyond counts. A run reads works a person's search kept and lays them out as a table; duplicates are merged by DOI.",
+      "reason": "NOTHING TO RECOMPUTE. Parity asks whether another implementation gets the same number from the same input; here the input is what each source returned on a day, and the arithmetic is counting rows and matching DOIs, which the unit tests check offline from recorded answers. What would be worth measuring is not parity but recall: how much of the literature on a question each source finds, against a reference set a person has judged, which is a finding about the sources rather than a check of this widget."
     }
   ]
 }

@@ -21,6 +21,9 @@ export interface ConfigSections {
   preview?:string;
   /** Anything the step will not decide for the person. */
   decisions?:string;
+  /** AN ACT OF THE STEP'S OWN, under a heading that names it (2026-11-28: a literature search's Search button sat under
+   *  "Decisions", which said nothing about it). After Preview and Decisions. */
+  act?:{heading:string;body:string};
   /** One message, above the footer, saying what to change. */
   message?:ConfigMessage;
   /** Apply is disabled while this is set, and the reason is the message. */
@@ -45,6 +48,10 @@ export interface ConfigDialog<D> {
   /** Called before every rebuild of the sections, and before the dialog closes either way: release what `wire` mounted
    *  (Map's preview, a Leaflet map) while its box is still in the page. */
   beforeRedraw?:()=>void;
+  /** THE COORDINATE REFERENCE SYSTEM, for a step that holds coordinates (the practitioner, 2026-11-28): shown here, in
+   *  Configure, and not in the Inspector, since it is the default every step stores and another is named where a step
+   *  uses one. */
+  spatialReference?:boolean;
   /** A PUBLISHED THING SHOWN, NOT EDITED (experiment 192): every control disabled, and the footer is one Close. */
   readOnly?:boolean;
   /** Wider than a setting needs, for a body that is itself a form: the rules dialog. */
@@ -57,6 +64,11 @@ export interface ConfigDialog<D> {
    *  keeps the draft current, since only the draft is compared with what the step holds. */
   bodyOnce?:boolean;
 }
+
+/** What every step holding coordinates stores. One text, for Configure and the study area editor. */
+export const SPATIAL_REFERENCE='<div data-spatial-reference><p><strong>WGS84 · EPSG:4326</strong></p><p>Stored coordinates: longitude, '
+  +'latitude in degrees (OGC:CRS84). A source reads degrees or a UTM zone and converts on import; Table output can show '
+  +'points in metres, in a UTM zone.</p></div>';
 
 export const CONFIG_APPLY='config-apply', CONFIG_CANCEL='config-cancel', CONFIG_CLOSE='config-close';
 
@@ -168,7 +180,9 @@ export function openConfigDialog<D>(spec:ConfigDialog<D>,esc:Escape):void{
     const rebuild=!(spec.bodyOnce&&built);built=true;
     if(rebuild)spec.beforeRedraw?.();
     if(rebuild)body.innerHTML=spec.report?`<section class="config-section" data-config-section="report">${parts.settings}</section>`
-      :section('Settings',parts.settings)+section('Presentation',parts.presentation)+section('Preview',parts.preview)+section('Decisions',parts.decisions);
+      :section('Settings',parts.settings)+section('Presentation',parts.presentation)+section('Preview',parts.preview)+section('Decisions',parts.decisions)
+        +(parts.act?section(parts.act.heading,parts.act.body):'')
+        +(spec.spatialReference?section('Coordinate reference system',SPATIAL_REFERENCE):'');
     slot.innerHTML=confirming
       ?`<div class="config-message config-message-warning" role="alert"><p>These changes are not applied. Discard them?</p>`
         +`<div class="config-message-actions"><button class="button" id="config-keep-editing">Keep editing</button>`

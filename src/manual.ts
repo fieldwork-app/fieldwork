@@ -28,7 +28,9 @@ export function openManual(nodeType:string,title:string,esc:(v:string)=>string):
     +`<div class="inspector-actions"><button class="button" id="manual-detach-page">Detach</button>`
     +`<button class="button" id="manual-close">Close</button></div></div>`
     +pageBody(nodeType,page,esc);
+  if(dialog.querySelector('.manual-contents'))dialog.classList.add('manual-wide');
   document.body.append(dialog);
+  wireContents(dialog);
   const close=()=>{dialog.close();dialog.remove();};
   dialog.querySelector<HTMLButtonElement>('#manual-close')!.onclick=close;
   dialog.querySelector<HTMLButtonElement>('#manual-detach-page')!.onclick=()=>{
@@ -37,10 +39,37 @@ export function openManual(nodeType:string,title:string,esc:(v:string)=>string):
   dialog.showModal();
 }
 
-const pageBody=(nodeType:string,page:string,esc:(v:string)=>string)=>`<article class="manual-body">${page}</article>`
+/** A PAGE'S CONTENTS (the practitioner, 2026-11-28: "Our Credentials Manual is now a long scroll. Let's add a side panel
+ *  or top level menu"). From the page's own sections, on a page with five or more: beside the text where the window is
+ *  wide enough, a menu above it where it is not (the detached panel). An entry scrolls to its section; no address
+ *  changes, so nothing else in the application reads it as a navigation. */
+const CONTENTS_FROM=5;
+function withContents(page:string):{page:string;contents:string}{
+  const found:{id:string;label:string}[]=[];
+  const marked=page.replace(/<h3>([\s\S]*?)<\/h3>/g,(_,inner:string)=>{
+    const id=`manual-section-${found.length+1}`;
+    found.push({id,label:inner.replace(/<[^>]+>/g,'').trim()});
+    return `<h3 id="${id}">${inner}</h3>`;});
+  if(found.length<CONTENTS_FROM)return {page,contents:''};
+  // The labels are the page's own heading text with its tags removed, so already escaped by the page's renderer.
+  return {page:marked,contents:`<details class="manual-contents" open><summary>On this page</summary><ul>`
+    +found.map(f=>`<li><a href="#${f.id}" data-manual-section="${f.id}">${f.label}</a></li>`).join('')+`</ul></details>`};
+}
+/** Each entry scrolls its section into view within the window or panel that holds it. */
+function wireContents(root:HTMLElement):void{
+  root.addEventListener('click',event=>{
+    const link=(event.target as HTMLElement).closest<HTMLAnchorElement>('a[data-manual-section]');
+    if(!link)return;
+    event.preventDefault();
+    root.querySelector<HTMLElement>(`#${CSS.escape(link.dataset.manualSection!)}`)?.scrollIntoView({block:'start'});
+  });
+}
+const pageBody=(nodeType:string,raw:string,esc:(v:string)=>string)=>{const {page,contents}=withContents(raw);
+  // TWO BOXES: a container query styles what is inside the container, never the container itself.
+  return `<div class="manual-layout"><div class="manual-grid${contents?' has-contents':''}">${contents}<article class="manual-body">${page}</article></div></div>`
   +`<p class="muted">This page is part of the manual carried in this build. Its source is `
   +`<a href="${manualSource(nodeType)}" target="_blank" rel="noopener noreferrer">${esc(sourcePath(nodeType))}</a>`
-  +(surfaceOf(nodeType)?'.</p>':`, and the widget's ontology entry points at it with <code>fw:userManual</code>.</p>`);
+  +(surfaceOf(nodeType)?'.</p>':`, and the widget's ontology entry points at it with <code>fw:userManual</code>.</p>`);};
 
 /** A WIDGET'S PAGE, DETACHED (the practitioner, 2026-11-14: "Can the Manual be detached?"), as a worked example's manual
  *  is (experiment 173): a panel that is not modal, so the step can be configured while the page is read; dragged by its
@@ -66,6 +95,9 @@ export function renderManualPage(scroll=0):void{
     panel.style.left=`${Math.max(0,Math.min(state.left,innerWidth-120))}px`;panel.style.top=`${Math.max(0,Math.min(state.top,innerHeight-60))}px`;
     panel.style.right='auto';panel.style.bottom='auto';}
   panel.querySelector<HTMLElement>('.manual-float-body')!.scrollTop=scroll;
+  // NARROW, SO A MENU ABOVE THE PAGE, closed until asked for.
+  panel.querySelector<HTMLDetailsElement>('.manual-contents')?.removeAttribute('open');
+  if(!panel.dataset.contentsWired){wireContents(panel);panel.dataset.contentsWired='1';}
   panel.querySelector<HTMLButtonElement>('#widget-manual-float-close')!.onclick=()=>{keepPage(undefined);renderManualPage();};
   const head=panel.querySelector<HTMLElement>('.manual-float-head')!;
   head.onpointerdown=e=>{

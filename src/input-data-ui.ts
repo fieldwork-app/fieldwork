@@ -48,7 +48,7 @@ const bodyMarkup=`<div class="input-editor-body"><label class="field-label" for=
 export function openInputDataEditor(node:WorkflowNode<'point_input'>,areas:{id:string;label:string;geometry:Boundary}[],validateData:(data:unknown)=>PointCollection,onApply:(params:ObservationParams)=>boolean|void,
   photoStore:{read:(sha:string)=>NoteImagePayload|undefined;keep:(sha:string,payload:NoteImagePayload)=>Promise<boolean>}={read:()=>undefined,keep:async()=>false}){
   let applyNow:()=>Promise<boolean>=async()=>false,release:()=>void=()=>{};
-  openConfigDialog<{params:ObservationParams;touched:boolean}>({id:'input-dialog',widget:'Point data',step:node.params.label||'Point data',bodyOnce:true,
+  openConfigDialog<{params:ObservationParams;touched:boolean}>({id:'input-dialog',spatialReference:true,widget:'Point data',step:node.params.label||'Point data',bodyOnce:true,
     draft:{params:node.params,touched:false},sections:()=>({settings:bodyMarkup}),
     wire:(root,draft)=>editor(root.closest('dialog') as HTMLDialogElement,draft),
     apply:()=>{},applyAsync:async()=>applyNow(),beforeRedraw:()=>release()},esc);

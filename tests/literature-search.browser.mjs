@@ -1,0 +1,84 @@
+import {test,expect} from './fixtures.mjs';
+import {readFileSync} from 'node:fs';
+import {collectPageErrors} from './page-errors.mjs';
+
+/** FIND LITERATURE FOR EACH TERM, in the application (experiment 232). A terms table, the query shown per source before
+ *  anything is sent, the search refused until an identity is open, then searched and kept with who and when, and a run
+ *  that reads what was kept. Every source answers from what it said on 2026-11-28; nothing reaches a network. */
+test.use({serviceWorkers:'block'});
+const recorded=source=>JSON.parse(readFileSync(new URL(`./fixtures/literature/ebola-bats-mining-${source}.json`,import.meta.url)));
+const PASS='literature-test-passphrase';
+const terms=[['disease','Ebola'],['disease','Ebola virus disease'],['reservoir','bats'],['reservoir','fruit bats'],['exposure','mining']];
+const workflow={schema:'fieldwork/workflow/1',exampleId:'blank',name:'Ebola, bats and mining',nodes:[
+  {id:'terms',type:'table_input',x:20,y:20,params:{label:'Search terms',keys:['concept','term'],valueField:'n',
+    data:{kind:'data-table',keys:['concept','term'],valueField:'n',rowCount:5,missingValueCount:5,
+      rows:terms.map(([concept,term])=>({key:{concept,term},value:null}))}}},
+  {id:'lit',type:'find_literature_for_terms',x:320,y:20,params:{label:'Find literature for each term',conceptColumn:'',termColumn:'',
+    sources:['openalex','europe-pmc','semantic-scholar'],years:{from:2014,to:2024}}},
+  {id:'works',type:'table_output',x:640,y:20,params:{label:'Works found'}}],
+  edges:[{id:'a',from:'terms',to:'lit',port:'terms'},{id:'b',from:'lit',to:'works',port:'table'}]};
+
+test('a terms table searched in three sources, kept with who and when, and read by a run',async({page})=>{
+  test.setTimeout(120000);
+  const errors=collectPageErrors(page);
+  const asked=[];
+  for(const [pattern,source] of [[/api\.openalex\.org\/works/,'openalex'],[/ebi\.ac\.uk\/europepmc/,'europe-pmc'],
+    [/api\.semanticscholar\.org\/graph/,'semantic-scholar']])
+    await page.route(pattern,route=>{asked.push({source,url:route.request().url(),headers:route.request().headers()});
+      route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(recorded(source).body)});});
+  await page.route(/scholar\.google\.com|bvsalud\.org/,route=>{asked.push({source:'hand',url:route.request().url()});route.abort();});
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
+  await page.locator('#workflow-file').setInputFiles({name:'literature.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(workflow))});
+  await page.locator('[data-view="workflow"]').click();
+  // THE FIRST RUN reads the terms; the search step has nothing to read yet, and says so.
+  await page.locator('#run-button').click();
+  await page.locator('.react-flow__node[data-id="lit"]').click();
+  const inspector=page.locator('#inspector-content');
+  await expect(inspector).toContainText('Find literature for each term');
+  await inspector.locator('#configure-step').click();
+  const dialog=page.locator('#literature-config');
+  await expect(dialog).toBeVisible();
+  // EACH SOURCE'S QUERY, VERBATIM, BEFORE ANYTHING IS SENT.
+  await expect(dialog.locator('[data-lit-translation="openalex"] .lit-query')).toHaveText('(Ebola OR "Ebola virus disease") AND (bats OR "fruit bats") AND mining');
+  await expect(dialog.locator('[data-lit-translation="europe-pmc"] .lit-query')).toContainText('PUB_YEAR:[2014 TO 2024]');
+  await expect(dialog.locator('[data-lit-translation="semantic-scholar"]')).toContainText('does not search full text');
+  await expect(dialog.locator('[data-lit-translation="google-scholar"] a')).toHaveAttribute('href',/scholar\.google\.com\/scholar\?q=/);
+  await expect(dialog.locator('[data-lit-translation="global-index-medicus"]')).toContainText('Created by AI');
+  // NO IDENTITY, NO SEARCH.
+  await expect(dialog.locator('#lit-search')).toBeDisabled();
+  await expect(dialog.locator('[data-lit-search]')).toContainText('Open your identity first');
+  expect(asked).toEqual([]);
+  await dialog.locator('#lit-open-identity').click();
+  const identity=page.locator('#identity-dialog');
+  await identity.locator('#identity-name').fill('Test Practitioner');
+  await identity.locator('#identity-new-passphrase').fill(PASS);await identity.locator('#identity-confirm').fill(PASS);
+  const saving=page.waitForEvent('download');
+  await identity.locator('#identity-create').click();await saving;
+  await identity.locator('#identity-close').click();
+  // The dialog reads the identity when it is drawn again: a change of setting redraws it.
+  await dialog.locator('#lit-from').fill('2014');await dialog.locator('#lit-from').dispatchEvent('change');
+  await expect(dialog.locator('[data-lit-search]')).toContainText('Searching as Test Practitioner');
+  await dialog.locator('#lit-search').click();
+  await expect(dialog.locator('[data-lit-search]')).toContainText('14 works kept',{timeout:30000});
+  await expect(dialog.locator('[data-lit-search]')).toContainText('5 received of 953');
+  await expect(dialog.locator('[data-lit-search]')).toContainText('5 received of 369');
+  expect(asked.map(a=>a.source)).toEqual(['openalex','europe-pmc','semantic-scholar']);
+  expect(asked.some(a=>a.source==='hand'),'Google Scholar and Global Index Medicus are never fetched').toBe(false);
+  await dialog.screenshot({path:'test-results/literature-config.png'});
+  await dialog.locator('#config-apply').click();
+  await expect(dialog).toHaveCount(0);
+  // THE RUN READS WHAT WAS KEPT, and asks nothing.
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  expect(asked.length).toBe(3);
+  await page.locator('.react-flow__node[data-id="lit"]').click();
+  await expect(inspector).toContainText('by Test Practitioner');
+  await expect(inspector).toContainText('14 works kept');
+  // KEPT THROUGH A RELOAD, by digest.
+  await page.reload();await page.waitForSelector('html[data-ready]');
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="lit"]').click();
+  await expect(page.locator('#inspector-content')).toContainText('14 works kept');
+  expect(errors).toEqual([]);
+});
