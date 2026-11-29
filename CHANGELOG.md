@@ -5,6 +5,9 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.207.0 — In development
 
+- **Radio buttons and checkboxes in a dialog's fields keep their own size** (the practitioner, 2026-11-29, on Find
+  literature's "What is searched"). A rule meant for text boxes stretched them across the box, which pushed their
+  labels outside it. Every dialog shares the fix; the literature browser test measures the radios and their labels.
 - **From the review of PR #12**, six findings, each reproduced and each with a test that failed first:
   - A saved wide import keeps names somebody chose, such as "indicator" and "population"; only derived names are
     derived again on reopening.

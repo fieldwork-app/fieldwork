@@ -45,6 +45,17 @@ test('a terms table searched in three sources, kept with who and when, and read 
   await expect(dialog.locator('[data-lit-translation="semantic-scholar"]')).toContainText('does not search full text');
   await expect(dialog.locator('[data-lit-translation="google-scholar"] a')).toHaveAttribute('href',/scholar\.google\.com\/scholar\?q=/);
   await expect(dialog.locator('[data-lit-translation="global-index-medicus"]')).toContainText('Created by AI');
+  // THE SCOPE CHOICES ARE RADIOS OF THEIR OWN SIZE, labels beside them inside the dialog (2026-11-29: a rule for text
+  // boxes stretched them across the box and pushed the labels out of it).
+  const box=await dialog.boundingBox();
+  for(const value of ['everything','title-abstract']){
+    const radio=await dialog.locator(`input[name="lit-scope"][value="${value}"]`).boundingBox();
+    expect(radio.width,`the ${value} radio`).toBeLessThan(40);
+    const label=await dialog.locator(`label:has(> input[name="lit-scope"][value="${value}"])`).boundingBox();
+    expect(label.x+label.width,`the ${value} label`).toBeLessThanOrEqual(box.x+box.width);
+    expect(label.height,`the ${value} label on one line`).toBeLessThan(60);
+  }
+  await dialog.locator('fieldset:has(input[name="lit-scope"])').screenshot({path:'test-results/literature-scope.png'});
   // NO IDENTITY, NO SEARCH.
   await expect(dialog.locator('#lit-search')).toBeDisabled();
   await expect(dialog.locator('[data-lit-search]')).toContainText('Open your identity first');
