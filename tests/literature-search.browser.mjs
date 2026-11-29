@@ -56,9 +56,18 @@ test('a terms table searched in three sources, kept with who and when, and read 
   const saving=page.waitForEvent('download');
   await identity.locator('#identity-create').click();await saving;
   await identity.locator('#identity-close').click();
-  // The dialog reads the identity when it is drawn again: a change of setting redraws it.
-  await dialog.locator('#lit-from').fill('2014');await dialog.locator('#lit-from').dispatchEvent('change');
+  // READY WHEN THE IDENTITY DIALOG CLOSES, nothing else touched (PR #12 review).
   await expect(dialog.locator('[data-lit-search]')).toContainText('Searching as Test Practitioner');
+  await expect(dialog.locator('#lit-search')).toBeEnabled();
+  // A YEAR THAT IS NOT ONE stays as typed and blocks Search and Apply; it is never dropped (PR #12 review).
+  await dialog.locator('#lit-from').fill('20');await dialog.locator('#lit-from').press('Tab');
+  await expect(dialog.locator('#lit-from')).toHaveValue('20');
+  await expect(dialog.locator('#lit-search')).toBeDisabled();
+  await expect(dialog.locator('#config-apply')).toBeDisabled();
+  await expect(dialog).toContainText('"20" is not a year');
+  expect(asked).toEqual([]);
+  await dialog.locator('#lit-from').fill('2014');await dialog.locator('#lit-from').press('Tab');
+  await expect(dialog.locator('#lit-search')).toBeEnabled();
   await dialog.locator('#lit-search').click();
   await expect(dialog.locator('[data-lit-search]')).toContainText('14 works kept',{timeout:30000});
   await expect(dialog.locator('[data-lit-search]')).toContainText('5 received of 953');

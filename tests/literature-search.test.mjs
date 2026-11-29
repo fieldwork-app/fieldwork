@@ -133,3 +133,27 @@ test('a run reads the last search kept and never searches; with none, it says to
   const table=run.outputs.find(o=>o.nodeId==='out');
   assert.ok(table,'the run reached the table output');
 });
+
+/** PR #12 review, 2026-11-29. */
+test('a source that answers 200 with something that is not its result is a failure, not "nothing found"',async()=>{
+  const run=await searchLiterature({query,sources:['openalex','europe-pmc','semantic-scholar'],by:ME,now,
+    fetchJson:async url=>url.includes('openalex')?{status:200,body:null}
+      :url.includes('europepmc')?{status:200,body:{hitCount:0,resultList:{result:[]}}}:{status:200,body:{oops:true}}});
+  assert.deepEqual(run.sources.map(s=>s.outcome),['failed','answered','failed']);
+  assert.match(run.sources[0].message,/not a list of works/);
+  assert.equal(run.sources[1].reported,0,'a valid empty answer is an answer');
+});
+
+test('a saved search credits the connected terms table only when it holds the terms that were searched',async()=>{
+  const search=await searchLiterature({query,sources:['europe-pmc'],by:ME,now,fetchJson:fetchFrom()});
+  const node={id:'lit',type:'find_literature_for_terms',params:{label:'L',conceptColumn:'concept',termColumn:'term',
+    sources:['europe-pmc'],years:{from:2014,to:2024},search:{items:[search]}}};
+  const same=literatureTable(node,'r1','terms',termsTable());
+  assert.match(same.receipt.facts,/prov:used <urn:fieldwork:run:r1:terms>/);
+  const other={kind:'data-table',keys:['concept','term'],valueField:'',rowCount:1,missingValueCount:0,
+    rows:[{key:{concept:'place',term:'Coastal paths'},value:null}]};
+  const changed=literatureTable(node,'r1','terms',other);
+  assert.doesNotMatch(changed.receipt.facts,/prov:used/);
+  assert.match(changed.receipt.method,/not the terms that were searched/);
+  assert.equal(changed.value.rows.length,search.works.length,'the saved results are still what the run reads');
+});

@@ -4351,7 +4351,8 @@ function literatureKit():LiteratureKit{
         const ref=credentials.references().find(r=>r.provider===provider&&r.origin===origin);
         if(ref)keys[provider]=credentials.resolve(ref.ref,provider,origin);}
       return keys;},
-    openIdentity:()=>$('#identity-button').click(),
+    openIdentity:then=>{$('#identity-button').click();
+      document.getElementById('identity-dialog')?.addEventListener('close',()=>then?.(),{once:true});},
     fetchJson:async(url,headers)=>{
       const response=await fetch(url,{headers:{Accept:'application/json',...headers}});
       const retry=Number(response.headers.get('Retry-After'));

@@ -5,6 +5,16 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.207.0 — In development
 
+- **From the review of PR #12**, six findings, each reproduced and each with a test that failed first:
+  - A saved wide import keeps names somebody chose, such as "indicator" and "population"; only derived names are
+    derived again on reopening.
+  - A saved literature search cites the connected terms table only when it holds the terms that were searched;
+    otherwise the receipt leaves it out and says so.
+  - A source answering 200 with something that is not a list of works is a failed search, not "nothing found".
+  - A year that is not four digits stays as typed and blocks Search and Apply, where it was dropped and the search
+    sent with one bound.
+  - Search is ready as soon as the identity dialog closes.
+  - A list has no value field, so Results shows its own columns, not an empty "value" or a grid of concepts by terms.
 - **A CSV with no number column is read as a list** (Tabular data 0.26.0, 2026-11-29). Tabular data refused a file
   whose columns are all keys, such as a table of search terms, with "Choose at least one column holding a value." Not
   every CSV has numbers. Each row is now one record, and the step says "a list: one row per concept and term". A test

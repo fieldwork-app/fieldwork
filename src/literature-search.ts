@@ -151,6 +151,14 @@ export function readSemanticScholar(body:unknown):{reported?:number;works:Work[]
   });
   return {...(num(b?.total)!==undefined?{reported:num(b?.total)}:{}),works};
 }
+/** WHAT EACH SOURCE'S ANSWER LOOKS LIKE (PR #12 review, 2026-11-29). A 200 carrying a page of HTML, or nothing, was read
+ *  as an answer holding no works, and recorded as "answered": that is not evidence that the source found nothing. A
+ *  valid answer with no works keeps its envelope, so it still counts as one. */
+const ANSWERS:Record<LiteratureSource,(body:unknown)=>boolean>={
+  openalex:b=>Array.isArray((b as {results?:unknown})?.results),
+  'europe-pmc':b=>num((b as {hitCount?:unknown})?.hitCount)!==undefined,
+  'semantic-scholar':b=>num((b as {total?:unknown})?.total)!==undefined,
+};
 const READERS:Record<LiteratureSource,(body:unknown)=>{reported?:number;works:Work[]}>=
   {openalex:readOpenAlex,'europe-pmc':readEuropePmc,'semantic-scholar':readSemanticScholar};
 
@@ -238,6 +246,12 @@ export async function searchLiterature(opts:SearchOptions):Promise<LiteratureSea
           message:refusal(source,answer.status,!!opts.keys?.[source]),received:0,notes:t.notes});
         continue;
       }
+      if(!ANSWERS[source](answer.body)){
+        sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'failed',
+          message:`${SOURCE_NAMES[source]} answered with something that is not a list of works, so nothing is known about what it holds.`,
+          received:0,notes:t.notes});
+        continue;
+      }
       const read=READERS[source](answer.body);
       lists.push(read.works);
       sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'answered',
@@ -257,9 +271,15 @@ export const WORK_COLUMNS=['work','title','authors','year','venue','doi','open_a
   'openalex','pmid','pmcid','semantic_scholar'] as const;
 
 /** THE STEP ITSELF, and it touches no network: the last saved search, as a table, with its receipt. */
-export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,runId:string,sourceNodeId:string):{value:DataTable;receipt:Receipt}{
+export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,runId:string,sourceNodeId:string,
+  terms?:DataTable):{value:DataTable;receipt:Receipt}{
   const search=node.params.search?.items?.at(-1);
   if(!search)throw new Error('Nothing has been searched yet. Open Configure… and press Search: a run reads what a search kept, and never searches itself.');
+  // THE TABLE CREDITED IS THE ONE SEARCHED (PR #12 review, 2026-11-29). The run reads the saved search whatever is
+  // connected now, so the connected table is cited only where its terms are the ones the search sent.
+  const searchedHere=(()=>{if(!terms)return false;
+    try{return JSON.stringify(termsQuery(terms,node.params.conceptColumn,node.params.termColumn))
+      ===JSON.stringify(search.query.blocks);}catch{return false;}})();
   const rows=search.works.map(w=>({key:{
     work:w.key,title:w.title,authors:w.authors,year:w.year===undefined?'':String(w.year),venue:w.venue??'',doi:w.doi??'',
     open_access:w.openAccess===undefined?'':w.openAccess?'yes':'no',open_access_detail:w.openAccessDetail??'',
@@ -278,6 +298,8 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
     'A WORK FOUND MATCHED THE WORDS; IT IS NOT EVIDENCE FOR THE QUESTION until a person has judged it. Each source sent its '
       +'first page: what it reported holding is beside what it sent.',
     'A run reads this saved search and never searches again, so it shows what the sources held on that day.',
+    ...(searchedHere?[]:['The table of terms connected now is not the terms that were searched, so it is not cited as the search\'s input. '
+      +'Search again to search these terms.']),
   ];
   const activity=`urn:fieldwork:run:${runId}:${node.id}:literature-search`;
   const lit=(v:string)=>JSON.stringify(v);
@@ -288,8 +310,8 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
     +`fw:searchedBy ${lit(search.by.name)}; `
     +(search.by.id?`fw:searcherIdentifier ${lit(search.by.id)}; `:'')
     +`fw:searchStrategy ${lit(JSON.stringify(search.query))}; `
-    +`fw:foundWorkCount ${search.works.length}; fw:receivedWorkCount ${received}; `
-    +`prov:used <urn:fieldwork:run:${runId}:${sourceNodeId}>.\n`
+    +`fw:foundWorkCount ${search.works.length}; fw:receivedWorkCount ${received}`
+    +(searchedHere?`; prov:used <urn:fieldwork:run:${runId}:${sourceNodeId}>`:'')+'.\n'
     +search.sources.map(s=>`<${activity}> fw:searchedSource [ a fw:SourceSearch; fw:sourceName ${lit(SOURCE_NAMES[s.source])}; fw:sourceRequest ${lit(s.request)}; `
       +`fw:sourceOutcome ${lit(s.outcome)}; fw:receivedWorkCount ${s.received}`
       +(s.reported!==undefined?`; fw:reportedWorkCount ${s.reported}`:'')

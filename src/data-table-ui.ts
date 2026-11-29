@@ -368,7 +368,8 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
   const renderDistinct=(keys:string[])=>{
     distinctBox.hidden=!keys.length;
     // THE COLUMN A WIDE READ MAKES, SAID AS SUCH (2026-11-20): "measure" stood among the file's columns as if it were one.
-    const made=shape()==='wide'&&chosenValues().length?wideNamesOf(chosenKeys(),chosenValues()).measureKey:undefined;
+    const made=shape()==='wide'&&chosenValues().length?wideNamesFor(chosenKeys(),chosenValues(),existing?.wide&&existing.valueField!==undefined
+      ?{keys:existing.wide.keys,valueFields:existing.wide.valueFields,measureKey:existing.wide.measureKey,valueField:existing.valueField}:undefined).measureKey:undefined;
     distinctBoxes.innerHTML=keys.map(k=>`<label class="check"><input type="checkbox" value="${esc(k)}"${distinctChosen.has(k)?' checked':''}> ${esc(k)}`
       +(k===made?' <span class="muted">(made by this read: the names of the value columns taken)</span>':'')+'</label>').join('');
   };
@@ -514,7 +515,9 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
         const valueFields=chosenValues();
         // THE NAMES COME FROM THE FILE (2026-11-29): the long frame is this application's, and a wide read never asks
         // for words for it. See `wideNamesOf`.
-        const {measureKey,valueField}=wideNamesOf(keys,valueFields);
+        const named=wideNamesFor(keys,valueFields,existing?.wide&&existing.valueField!==undefined
+          ?{keys:existing.wide.keys,valueFields:existing.wide.valueFields,measureKey:existing.wide.measureKey,valueField:existing.valueField}:undefined);
+        const measureKey=named.measureKey,valueField=valueFields.length?named.valueField:'';
         // THE ALERT. Raised before the read, so the practitioner meets the diagnosis rather than
         // `wideDataTable`'s refusal, and with the one action that resolves it.
         // TWO SIGNATURES OF A LONG FILE, and the second was missing until a browser test caught
@@ -1279,6 +1282,9 @@ export function crossTab(table:DataTable,{assertCommensurable=false}={}):{rowKey
   rows:{label:string;cells:(number|null|undefined)[];total:number|null}[];
   columnTotals:(number|null)[];grandTotal:number|null}|null{
   if(table.keys.length!==2)return null;
+  // NO VALUE, NO GRID (PR #12 review, 2026-11-29): a list of concepts and terms drawn as concepts by terms was a grid of
+  // empty cells. As wideFrame does above, a table with no value column is its rows.
+  if(!table.valueField)return null;
   // THE MEASURES ARE THE COLUMNS where the table says which key holds them (review of #8): a table keyed Measure, District
   // with a reading of District by Measure was drawn with the districts across, so Configure offered Cases, Results had no
   // Cases column, and a count hidden under Cases was shown.
@@ -1536,6 +1542,18 @@ export function wideNamesOf(keys:readonly string[],valueFields:readonly string[]
   const measureKey=free('measure',[...keys,...valueFields]);
   const valueField=valueFields.length===1?valueFields[0]!:free('value',[...keys,...valueFields,measureKey]);
   return {measureKey,valueField};
+}
+
+/** THE NAMES ON REOPENING A SAVED IMPORT (PR #12 review, 2026-11-29). A workflow saved before 0.26.0 may hold names
+ *  somebody chose, "indicator" and "population", that later steps group and filter by. Those stay. Names the import only
+ *  ever derived are derived again, so a new choice of columns names itself. A list's empty value field is no choice. */
+export function wideNamesFor(keys:readonly string[],valueFields:readonly string[],
+  saved?:{keys:readonly string[];valueFields:readonly string[];measureKey:string;valueField:string}):{measureKey:string;valueField:string}{
+  if(saved&&saved.valueFields.length){
+    const derived=wideNamesOf(saved.keys,saved.valueFields);
+    if(saved.measureKey!==derived.measureKey||saved.valueField!==derived.valueField)return {measureKey:saved.measureKey,valueField:saved.valueField};
+  }
+  return wideNamesOf(keys,valueFields);
 }
 
 /** TABLE INPUT'S ONE SENTENCE: what it reads, in what shape, and in what unit (experiment 186). */

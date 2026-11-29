@@ -288,7 +288,8 @@ export function wideDataTable(table:TableRows,selection:WideSelection):DataTable
     listFindings.push(...fileFindings(table),...trimFindings(table.rows,keys,at));
     const declared=declaredKeys(selection,keys);
     listFindings.push(...repeatedKeys(subjects,declared.primaryKey??keys));
-    return {kind:'data-table',keys,valueField,...declared,...summed(listFindings),
+    // NO VALUE FIELD AT ALL (PR #12 review): a name here, even "value", is shown by every view as an empty column.
+    return {kind:'data-table',keys,valueField:'',...declared,...summed(listFindings),
       rows:subjects.map(key=>({key,value:null})),rowCount:subjects.length,missingValueCount:0};
   }
   const melted=table.rows.length*valueFields.length;
