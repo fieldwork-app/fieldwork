@@ -88,6 +88,10 @@ kept and how many rows went, so the choice is at least visible to a reader.
 
 ## History
 
+### 2026-11-30 · A column of a wide file selects whole records (0.6.0)
+
+On a wide file, the file's own columns can be chosen: ticking values of one, or a range on it (counties whose total is at least 150), keeps or leaves out whole records, every column of each, and what is kept is counted in records. The melt's key, which keeps some of the file's columns, is offered once as "which of its columns: ...".
+
 ### 2026-11-19 · Shown on a made-up example (0.5.0)
 
 **Show me how it works**, in Configure…, steps through a made-up table checked row by row under the way of choosing you have picked: values to keep, values to leave out, or a range; a row with an empty cell is set aside by keeping values and kept by leaving one out, as this step does. Back, Step and Play; nothing moves where reduced motion

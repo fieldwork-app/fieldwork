@@ -12,22 +12,48 @@ export interface SelectResult {table:DataTable; kept:number; dropped:number; abs
  *  A named value the table does not have is reported rather than ignored: asking for a row that
  *  is not there is usually a typo or a changed upstream table, and silently returning fewer rows
  *  than asked for is how a figure ends up missing a category nobody noticed. */
+/** A COLUMN OF THE TABLE, READ FOR EACH ROW (2026-11-30, group C of the pickers): a key column as it stands, or, on a
+ *  melted wide file, one of the file's columns, each row reading its record's value there, so a filter on it keeps or
+ *  drops whole records. Throws naming the columns the table has, the file's own where it was wide. */
+function columnReader(table:DataTable,column:string):(row:DataTable['rows'][number])=>string{
+  if(table.keys.includes(column))return row=>String(row.key[column]??'');
+  const made=table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+  const measures=made?[...new Set(table.rows.map(r=>String(r.key[made]??'')))]:[];
+  if(!made||!measures.includes(column))
+    throw new Error(`This table has no "${column}" column. Its columns are ${(made?[...table.keys.filter(k=>k!==made),...measures]:table.keys).join(', ')}.`);
+  const subject=table.keys.filter(k=>k!==made);
+  const id=(row:DataTable['rows'][number])=>subject.map(k=>row.key[k]??'').join('\u0000');
+  const held=new Map<string,string>();
+  for(const r of table.rows)if(String(r.key[made]??'')===column)held.set(id(r),r.value===null?'':String(r.value));
+  return row=>held.get(id(row))??'';
+}
+
+/** RECORDS, NOT MELTED ROWS (2026-11-30): on a wide file a record is one row per column, so what is kept and left out
+ *  is counted in records; selecting among its columns themselves counts rows, which is what changes. */
+function inRecords(table:DataTable,keyColumn:string,result:SelectResult):SelectResult{
+  const made=table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+  if(!made||keyColumn===made)return result;
+  const n=new Set(table.rows.map(r=>String(r.key[made]??''))).size||1;
+  return {...result,kept:Math.round(result.kept/n),dropped:Math.round(result.dropped/n)};
+}
 export function selectRows(table:DataTable,keyColumn:string,values:string[],leaveOut=false):SelectResult {
-  if(!table.keys.includes(keyColumn))
-    throw new Error(`This table has no "${keyColumn}" column. Its columns are ${table.keys.join(', ')}.`);
+  return inRecords(table,keyColumn,selectRowsOf(table,keyColumn,values,leaveOut));
+}
+function selectRowsOf(table:DataTable,keyColumn:string,values:string[],leaveOut=false):SelectResult {
+  const read=columnReader(table,keyColumn);
   const wanted=values.map(value=>value.trim()).filter(Boolean);
   if(!wanted.length)throw new Error(`Name at least one value of "${keyColumn}" to ${leaveOut?'leave out':'keep'}.`);
   // EVERY VALUE BUT THESE (experiment 182): twelve doubled weeks out of 833, which a list of values to keep would need
   // 821 ticks to say. Rows keep the table's order; a value named and not present is reported, as for keeping.
   if(leaveOut){
-    const present=new Set(table.rows.map(row=>row.key[keyColumn]));
+    const present=new Set(table.rows.map(row=>read(row)));
     const absent=wanted.filter(value=>!present.has(value)),out=new Set(wanted);
-    const rows=table.rows.filter(row=>!out.has(row.key[keyColumn]??''));
+    const rows=table.rows.filter(row=>!out.has(read(row)));
     if(!rows.length)throw new Error(`Leaving out ${wanted.length===1?`"${wanted[0]}"`:`those ${wanted.length} values`} of "${keyColumn}" leaves no rows.`);
     return {table:{...table,rows,rowCount:rows.length,missingValueCount:rows.filter(row=>row.value===null).length},
       kept:rows.length,dropped:table.rows.length-rows.length,absent};
   }
-  const present=new Set(table.rows.map(row=>row.key[keyColumn]));
+  const present=new Set(table.rows.map(row=>read(row)));
   const absent=wanted.filter(value=>!present.has(value));
   if(absent.length===wanted.length)
     throw new Error(`None of ${wanted.map(v=>`"${v}"`).join(', ')} is a value of "${keyColumn}" in this `
@@ -35,8 +61,8 @@ export function selectRows(table:DataTable,keyColumn:string,values:string[],leav
   // Ordered by the values as named, so a 2x2 reads in the order the practitioner asked for
   // rather than the order the file happened to be written in.
   const rank=new Map(wanted.map((value,index)=>[value,index]));
-  const rows=table.rows.filter(row=>rank.has(row.key[keyColumn]))
-    .sort((x,y)=>(rank.get(x.key[keyColumn])??0)-(rank.get(y.key[keyColumn])??0));
+  const rows=table.rows.filter(row=>rank.has(read(row)))
+    .sort((x,y)=>(rank.get(read(x))??0)-(rank.get(read(y))??0));
   return {table:{...table,rows,rowCount:rows.length,
     missingValueCount:rows.filter(row=>row.value===null).length},
     kept:rows.length,dropped:table.rows.length-rows.length,absent};
@@ -71,11 +97,13 @@ export function inRange(value:string,order:ValueOrder,from:string,to:string):boo
 /** Keeps the rows whose `keyColumn` lies from `from` to `to`, both included, in the table's own
  *  order. A row with no value in the column is outside every range, so it is dropped and counted. */
 export function selectRange(table:DataTable,keyColumn:string,from:string,to:string):SelectResult {
-  if(!table.keys.includes(keyColumn))
-    throw new Error(`This table has no "${keyColumn}" column. Its columns are ${table.keys.join(', ')}.`);
+  return inRecords(table,keyColumn,selectRangeOf(table,keyColumn,from,to));
+}
+function selectRangeOf(table:DataTable,keyColumn:string,from:string,to:string):SelectResult {
+  const read=columnReader(table,keyColumn);
   from=from.trim();to=to.trim();
   if(!from&&!to)throw new Error(`Give "${keyColumn}" a from, a to, or both.`);
-  const values=table.rows.map(row=>String(row.key[keyColumn]??''));
+  const values=table.rows.map(read);
   const order=orderOf(values);
   if(!order)throw new Error(`"${keyColumn}" holds values that are not all dates or all numbers, so it has no order `
     +'to take a range of. Choose the values to keep instead.');

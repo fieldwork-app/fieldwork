@@ -139,3 +139,28 @@ test('Relate brings a wide second table\'s column by its name',async({page})=>{
   await expect(dialog).not.toContainText('more than one');
   expect(errors).toEqual([]);
 });
+
+/** GROUP C, SELECT ROWS BY VALUE (decided 2026-11-29): "counties whose total is at least 150" could not be asked; only
+ *  "measure" could be chosen. The file's columns are offered, and a range on one keeps whole records. */
+test('Select rows keeps the counties whose total is in range, counted in records',async({page})=>{
+  const errors=collectPageErrors(page);
+  const select={id:'s',type:'select_rows',x:420,y:20,params:{label:'Large counties',keyColumn:'',values:[]}};
+  const wf={schema:'fieldwork/workflow/1',exampleId:'blank',name:'Select',nodes:[wide,select],edges:[{id:'e',from:'t',to:'s',port:'records'}]};
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
+  await page.locator('#workflow-file').setInputFiles({name:'s.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(wf))});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="s"]').click();
+  await page.locator('#inspector-content #configure-step').click();
+  const dialog=page.locator('#select-config');
+  await expect(dialog).toBeVisible();
+  const offered=(await dialog.locator('#select-key option').allInnerTexts()).map(t=>t.trim());
+  expect(offered,offered.join(' | ')).toContain('total');
+  expect(offered).toContain('which of its columns: total, male, female');
+  expect(offered).not.toContain('measure');
+  await dialog.locator('#select-key').selectOption('total');
+  await dialog.locator('#select-mode').selectOption('range');
+  await dialog.locator('#select-from').fill('150');await dialog.locator('#select-from').press('Tab');
+  await expect(dialog.locator('.select-preview-count')).toHaveText('Keeps 1 of 2 records; 1 left out.');
+  expect(errors).toEqual([]);
+});

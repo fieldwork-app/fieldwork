@@ -66,14 +66,21 @@ export function openSelectConfig(view:SelectConfigView,esc:Escape):void{
   // aid, not a setting, so it is kept here and survives the rebuild a tick causes.
   let filterText='',tickedOnly=false;
   let shown:{table:DataTable;options:{pageSize:number;roles:Record<string,'key'>}}|undefined;
-  const columns=Object.keys(view.shape);
+  // A WIDE FILE'S OWN COLUMNS, each with its values (2026-11-30, group C): choosing one keeps or drops whole records.
+  // The melt's key, which keeps or drops columns, is offered once and said as the file's columns.
+  const t=view.table,made=t?.wide&&t.keys.includes(t.wide.measureKey)?t.wide.measureKey:undefined;
+  const shape:Record<string,string[]>={...view.shape};
+  if(made&&t)for(const m of new Set(t.rows.map(r=>String(r.key[made]??''))))
+    shape[m]=[...new Set(t.rows.filter(r=>String(r.key[made]??'')===m).map(r=>r.value===null?'':String(r.value)))];
+  const columns=Object.keys(shape);
+  const nameOf=(c:string)=>c===made?`which of its columns: ${[...new Set(t!.rows.map(r=>String(r.key[made]??'')))].join(', ')}`:c;
 
   openConfigDialog<SelectDraft>({
     id:'select-config',widget:'Select rows by value',step:view.step,draft:view.initial,
     sections:draft=>{
-      const held=view.shape[draft.keyColumn]??[],order=orderOf(held);
+      const held=shape[draft.keyColumn]??[],order=orderOf(held);
       // The column is known but its values are not: a table whose rows are not on this device yet.
-      const unseen=!held.length&&!!draft.keyColumn&&draft.keyColumn in view.shape;
+      const unseen=!held.length&&!!draft.keyColumn&&draft.keyColumn in shape;
       const rangeOffered=!!order||unseen||draft.mode==='range';
       const keep=draft.mode==='leave-out'?'Values to leave out':'Values to keep';
 
@@ -85,7 +92,7 @@ export function openSelectConfig(view:SelectConfigView,esc:Escape):void{
         +`<select id="select-key"${columns.length?'':' disabled'}>`
         +(columns.length?(draft.keyColumn&&columns.includes(draft.keyColumn)?'':'<option value="">Choose a column…</option>')
           :`<option value="">Connect a table first</option>`)
-        +columns.map(c=>`<option value="${esc(c)}"${c===draft.keyColumn?' selected':''}>${esc(c)}</option>`).join('')
+        +columns.map(c=>`<option value="${esc(c)}"${c===draft.keyColumn?' selected':''}>${esc(nameOf(c))}</option>`).join('')
         +'</select></div>';
       if(draft.keyColumn){
         settings+=`<div class="field"><label class="field-label" for="select-mode">Keep</label><select id="select-mode">`
@@ -131,7 +138,7 @@ export function openSelectConfig(view:SelectConfigView,esc:Escape):void{
       const picked=selection(view.table,draft);
       if('refusal' in picked)return {settings,message:{tone:'refusal',text:picked.refusal},blocked:true};
       const preview=`<p class="select-preview-count">Keeps <strong>${count(picked.kept)}</strong> of `
-        +`${count(picked.kept+picked.dropped)} rows; ${count(picked.dropped)} left out.</p>`
+        +`${count(picked.kept+picked.dropped)} ${view.table?.wide&&draft.keyColumn!==view.table.wide.measureKey?"records":"rows"}; ${count(picked.dropped)} left out.</p>`
         +`<div class="relate-preview">${dataTableMarkup(picked.table,esc,{pageSize:PREVIEW_ROWS,roles:{[draft.keyColumn]:'key'}})}</div>`;
       shown={table:picked.table,options:{pageSize:PREVIEW_ROWS,roles:{[draft.keyColumn]:'key'}}};
       const decisions=picked.absent.length
@@ -149,7 +156,7 @@ export function openSelectConfig(view:SelectConfigView,esc:Escape):void{
       root.querySelector<HTMLSelectElement>('#select-key')?.addEventListener('change',e=>{
         const column=(e.target as HTMLSelectElement).value;
         if(column!==draft.keyColumn){draft.keyColumn=column;draft.values=[];draft.range={from:'',to:''};
-          if(draft.mode==='range'&&!orderOf(view.shape[column]??[])&&(view.shape[column]??[]).length)draft.mode='values';}
+          if(draft.mode==='range'&&!orderOf(shape[column]??[])&&(shape[column]??[]).length)draft.mode='values';}
         filterText='';tickedOnly=false;redraw();});
       root.querySelector<HTMLSelectElement>('#select-mode')?.addEventListener('change',e=>{
         draft.mode=(e.target as HTMLSelectElement).value as SelectDraft['mode'];redraw();});
