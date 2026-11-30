@@ -421,13 +421,17 @@ export function tableReceipt(node:{id:string;params:{label:string;unit?:string;d
  *  receipt. The practitioner: *"And could be a dangerous interpretation."* It is, because an epidemiologist reads the
  *  row count of a line list as a count of cases, and the number is true of the long table the application holds and
  *  false of the thing it is taken for. Counted from the subject keys the melt declared, never inferred. */
-export function recordsOf(table:Pick<DataTable,'wide'|'rows'|'rowCount'>):{count:number; noun:'record'|'row'}{
+export function recordsOf(table:Pick<DataTable,'wide'|'rows'|'rowCount'>&{keys?:string[]}):{count:number; noun:'record'|'row'}{
   const measureKey=table.wide?.measureKey;
   if(!measureKey||!table.rows.length)return {count:table.rowCount,noun:'row'};
   // ONE ROW PER RECORD, NOT PER DISTINCT SUBJECT. The melt emits one row per record per variable, so the rows carrying
   // any one variable's name are the records. Counting distinct subject keys instead collapsed the 84 bat records that
   // repeat every column, reporting 18,325 for 18,409 -- a smaller misstatement of the same kind as the one this counts
   // against, and two identical rows of a line list are two records.
+  // EVERY RECORD, WHATEVER COLUMNS IT HAS (PR #14's Copilot review): counting the first column's rows missed a record
+  // that column was empty for, in a ragged file, so the grid showed two records under a label saying one.
+  if(table.keys?.includes(measureKey)){const whole=wideRecords(table as Parameters<typeof wideRecords>[0]);
+    if(whole?.records.length)return {count:whole.records.length,noun:'record'};}
   const first=String(table.rows[0]!.key[measureKey]??'');
   const count=table.rows.filter(row=>String(row.key[measureKey]??'')===first).length;
   return count?{count,noun:'record'}:{count:table.rowCount,noun:'row'};
@@ -465,7 +469,7 @@ export function fileKeyColumns(table:Pick<DataTable,'keys'|'wide'>):string[]{
   return made?table.keys.filter(k=>k!==made):[...table.keys];
 }
 /** That count said: "18,409 records" for a melted table, "92,045 rows" for one the file already held long. */
-export const recordsSaid=(table:Pick<DataTable,'wide'|'rows'|'rowCount'>):string=>{
+export const recordsSaid=(table:Pick<DataTable,'wide'|'rows'|'rowCount'>&{keys?:string[]}):string=>{
   const {count,noun}=recordsOf(table);
   return `${count.toLocaleString('en-US')} ${noun}${count===1?'':'s'}`;
 };

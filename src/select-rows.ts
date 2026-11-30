@@ -3,7 +3,7 @@
  *  Selection is a different operation from arithmetic, useful wherever a table carries more rows than a figure should
  *  show. It sat beside Derive a value until that widget was retired into Apply ruleset (experiment 188, 2026-11-08).
  */
-import type {DataTable} from './data-table.js';
+import {wideRecords,type DataTable} from './data-table.js';
 
 export interface SelectResult {table:DataTable; kept:number; dropped:number; absent:string[]}
 
@@ -21,11 +21,12 @@ function columnReader(table:DataTable,column:string):(row:DataTable['rows'][numb
   const measures=made?[...new Set(table.rows.map(r=>String(r.key[made]??'')))]:[];
   if(!made||!measures.includes(column))
     throw new Error(`This table has no "${column}" column. Its columns are ${(made?[...table.keys.filter(k=>k!==made),...measures]:table.keys).join(', ')}.`);
-  const subject=table.keys.filter(k=>k!==made);
-  const id=(row:DataTable['rows'][number])=>subject.map(k=>row.key[k]??'').join('\u0000');
-  const held=new Map<string,string>();
-  for(const r of table.rows)if(String(r.key[made]??'')===column)held.set(id(r),r.value===null?'':String(r.value));
-  return row=>held.get(id(row))??'';
+  // EACH ROW READS ITS OWN RECORD (PR #14's Copilot review): read by its keys, two records sharing them both took the
+  // last one's value, and "total = 20" kept the Alpha whose total was 10 beside the one whose total was 20.
+  const held=new Map<DataTable['rows'][number],string>();
+  for(const record of wideRecords(table)!.records){const v=record.values[column];
+    for(const at of record.rows)held.set(table.rows[at]!,v===null||v===undefined?'':String(v));}
+  return row=>held.get(row)??'';
 }
 
 /** RECORDS, NOT MELTED ROWS (2026-11-30): on a wide file a record is one row per column, so what is kept and left out
@@ -33,8 +34,9 @@ function columnReader(table:DataTable,column:string):(row:DataTable['rows'][numb
 function inRecords(table:DataTable,keyColumn:string,result:SelectResult):SelectResult{
   const made=table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
   if(!made||keyColumn===made)return result;
-  const n=new Set(table.rows.map(r=>String(r.key[made]??''))).size||1;
-  return {...result,kept:Math.round(result.kept/n),dropped:Math.round(result.dropped/n)};
+  // COUNTED, NOT DIVIDED: a ragged file's records do not each have every column.
+  const all=wideRecords(table)!.records.length,kept=wideRecords(result.table)?.records.length??0;
+  return {...result,kept,dropped:all-kept};
 }
 export function selectRows(table:DataTable,keyColumn:string,values:string[],leaveOut=false):SelectResult {
   return inRecords(table,keyColumn,selectRowsOf(table,keyColumn,values,leaveOut));

@@ -152,3 +152,22 @@ test('a wide file with a repeated key is rebuilt in time that grows with its row
   assert.deepEqual(r.records[19999].values,Object.assign(Object.create(null),{a:19999,b:19999}));
   assert.ok(took<500,`${Math.round(took)} ms for 40,000 rows`);
 });
+
+/** PR #14's Copilot review, fifth round (2026-11-30). */
+import {selectRows,selectRange} from '../build/select-rows.js';
+import {recordsSaid} from '../build/data-table.js';
+
+test('Select rows reads each record\'s own value, though two records share their keys',()=>{
+  const t=wide([['Alpha',10],['Alpha',20]],['total']);
+  assert.equal(selectRows(t,'total',['20']).table.rows.length,1);
+  const r=selectRange(t,'total','15','');
+  assert.equal(r.table.rows.length,1);
+  assert.deepEqual([r.kept,r.dropped],[1,1]);
+});
+
+test('a ragged wide file is said in all its records',()=>{
+  const t={kind:'data-table',keys:['county','measure'],valueField:'value',missingValueCount:0,rowCount:3,
+    rows:[{key:{county:'A',measure:'total'},value:10},{key:{county:'A',measure:'male'},value:4},{key:{county:'B',measure:'male'},value:6}],
+    wide:{measureKey:'measure',subjectKeys:['county']}};
+  assert.equal(recordsSaid(t),'2 records');
+});
