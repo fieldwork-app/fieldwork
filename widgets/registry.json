@@ -416,7 +416,7 @@
   {
    "id": "urn:fieldwork:widget:chart_output",
    "nodeType": "chart_output",
-   "currentVersion": "0.25.4",
+   "currentVersion": "0.26.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -612,6 +612,11 @@
      "version": "0.25.4",
      "path": "widgets/releases/chart_output/0.25.4.json",
      "sha256": "56167ddc53ea59d1c933095e4f90d913b142f9dfba314107e2716b56133f8976"
+    },
+    {
+     "version": "0.26.0",
+     "path": "widgets/releases/chart_output/0.26.0.json",
+     "sha256": "af4765825ff138cd9ef6877e85171859797840ad750cc33ef4738b664b27a5a3"
     }
    ]
   },
@@ -815,7 +820,7 @@
   {
    "id": "urn:fieldwork:widget:deduplicate_points",
    "nodeType": "deduplicate_points",
-   "currentVersion": "0.4.1",
+   "currentVersion": "0.5.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -846,6 +851,11 @@
      "version": "0.4.1",
      "path": "widgets/releases/deduplicate_points/0.4.1.json",
      "sha256": "16d49f38341687cef96b35143c6afbc424e7df96a8ac672260ce19776a118623"
+    },
+    {
+     "version": "0.5.0",
+     "path": "widgets/releases/deduplicate_points/0.5.0.json",
+     "sha256": "9385a5a5c5cc2515f6248208ce39505879ec0791ad2844b54bf0594674f9d36d"
     }
    ]
   },

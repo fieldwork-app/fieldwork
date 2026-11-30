@@ -122,6 +122,10 @@ thresholds licence.
 
 ## History
 
+### 2026-11-30 · A wide file's records compared whole (0.5.0)
+
+On a wide file, records are compared whole, the file's rows with its columns by name, where each record's own columns were compared with each other as candidate pairs; the file's columns can be chosen to compare; a record removed takes all its columns with it, and rows are numbered as the file's rows.
+
 ### 2026-11-30 · The file's own columns (0.4.1)
 
 On a wide file, the columns to block and compare on are the file's own key columns; the melted table's measure key and value are not offered.

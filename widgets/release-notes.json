@@ -142,16 +142,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.25.4",
+   "version": "0.26.0",
    "released": "2026-11-30",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "On a wide file, the transmission tree's case, source and date pickers no longer offer the melted table's measure key."
-    },
-    {
-     "kind": "fixed",
-     "description": "On a wide file, \"One panel per\" and \"One series per\" offer the file's columns as one choice, said as its columns (\"each of its columns: cases, tests\"), not a column called measure; the category picker no longer offers it, and \"Or one panel per column\", which could not read a wide file, is not offered there."
+     "kind": "changed",
+     "description": "A wide file with no panels chosen is drawn one panel per column, each on its own scale and a bar per subject in each, where it drew a bar per melted row (each county once per column, on one scale) captioned \"keyed also by measure\"; panels by its columns are captioned \"one panel for each of its columns\"."
     }
    ],
    "breaking": false,
@@ -240,12 +236,12 @@
    "replacementCandidate": "urn:fieldwork:widget:clip_points_to_area"
   },
   "deduplicate_points": {
-   "version": "0.4.1",
+   "version": "0.5.0",
    "released": "2026-11-30",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "On a wide file, the columns to block and compare on are the file's own key columns; the melted table's measure key and value are not offered."
+     "kind": "changed",
+     "description": "On a wide file, records are compared whole, the file's rows with its columns by name, where each record's own columns were compared with each other as candidate pairs; the file's columns can be chosen to compare; a record removed takes all its columns with it, and rows are numbered as the file's rows."
     }
    ],
    "breaking": false,

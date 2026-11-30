@@ -14,6 +14,11 @@ shown in a local build is not a claim that it has been published.
   chains, Two-by-two, Deduplicate, Detect unusual counts, Find health facilities and Chart's transmission tree no longer
   offer the melted table's measure key, nor its value where a column must be text. No result changes. Detect's period
   picker offered it too, found by the test. Patch releases of all seven.
+- **Chart draws a wide file a panel per column** (group C, the last): with no panels chosen it drew each county once
+  per column on one scale ("Alpha", "Alpha#2"). 70 chart and walkthrough tests ran with no figure broken; six needing
+  outside packages were not run. `chart_output` 0.26.0.
+- **Deduplicate compares a wide file's records whole** (group C): blocking on a record's key put its own columns
+  together as candidate pairs; records are now compared as the file's rows, its columns chosen by name. `deduplicate_points` 0.5.0.
 - **Regression on a wide file is fitted on its records** (group C): one row per record, each of the file's columns a
   variable named by its own name, where it was fitted on melted rows. `regression` 0.10.0.
 - **Point data from a wide file: one point per record, coordinates from its own columns** (group C): a point was

@@ -31,9 +31,40 @@ export interface TableDeduplicateResult {
 const cell=(table:DataTable,row:DataTable['rows'][number],column:string)=>
   column===table.valueField?(row.value===null?null:String(row.value)):row.key[column]??null;
 
+/** A WIDE FILE'S ROWS, PUT BACK TOGETHER (2026-11-30, group C of the pickers): the melt emits each of the file's rows as
+ *  one row per column, in the same order of columns, so the file's rows are runs of that length. Undefined where the
+ *  table was not melted, or its rows are not such runs. */
+function fileRows(table:DataTable):{records:DataTable;chunk:number}|undefined{
+  const made=table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+  if(!made||!table.rows.length)return undefined;
+  const order:string[]=[];
+  for(const row of table.rows){const m=String(row.key[made]??'');if(order.includes(m))break;order.push(m);}
+  const chunk=order.length;
+  if(table.rows.length%chunk||!table.rows.every((row,i)=>String(row.key[made]??'')===order[i%chunk]))return undefined;
+  const subject=table.keys.filter(k=>k!==made);
+  const rows=Array.from({length:table.rows.length/chunk},(_,r)=>{const run=table.rows.slice(r*chunk,(r+1)*chunk);
+    return {key:{...Object.fromEntries(subject.map(k=>[k,run[0]!.key[k]??''])),
+      ...Object.fromEntries(run.map(x=>[String(x.key[made]),x.value===null?'':String(x.value)]))},value:null};});
+  const {wide:_wide,findings:_findings,...rest}=table;
+  return {records:{...rest,keys:[...subject,...order],valueField:'',rows,rowCount:rows.length,missingValueCount:0},chunk};
+}
+
 export function deduplicateTable(table:DataTable,sourceNodeId:string,sourceLabel:string,
   params:TableDeduplicateParams,decisions:PairDecision[]=[]):TableDeduplicateResult{
-  const columns=[...table.keys,table.valueField];
+  // RECORDS ARE COMPARED WHOLE ON A WIDE FILE: each file row, its columns by name; the melted rows of a record removed go
+  // with it, so what is handed on is still the melted table, one record fewer.
+  const whole=fileRows(table);
+  if(!whole)return deduplicateRows(table,sourceNodeId,sourceLabel,params,decisions);
+  const r=deduplicateRows(whole.records,sourceNodeId,sourceLabel,params,decisions);
+  const gone=new Set(r.removedRows);
+  const rows=table.rows.filter((_,at)=>!gone.has(Math.floor(at/whole.chunk)+1));
+  return {...r,table:{...table,rows,rowCount:rows.length,missingValueCount:rows.filter(x=>x.value===null).length,
+    ...(r.table.findings?{findings:r.table.findings}:{})}};
+}
+
+function deduplicateRows(table:DataTable,sourceNodeId:string,sourceLabel:string,
+  params:TableDeduplicateParams,decisions:PairDecision[]=[]):TableDeduplicateResult{
+  const columns=[...table.keys,...(table.valueField?[table.valueField]:[])];
   const blocking=(params.blockColumns?.length?params.blockColumns:table.primaryKey??[]).filter(c=>columns.includes(c));
   if(!blocking.length)throw new Error('Choose the columns that should identify a row, or declare a primary key '
     +'on the table. Rows are compared only when they share those columns.');

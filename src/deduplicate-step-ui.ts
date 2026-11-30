@@ -36,7 +36,9 @@ function dedupSettings(kit:DedupKit,n:WorkflowNode<'deduplicate_points'>,p:impor
       const up=edge?workflow.nodes.find(m=>m.id===edge.from):undefined;
       return up?.type==='table_input'?{...up.params.data,...(up.params.wide?{wide:{measureKey:up.params.wide.measureKey,subjectKeys:up.params.wide.keys}}:{})}:undefined;})();
     // A WIDE FILE'S OWN KEY COLUMNS (2026-11-30): the melt's measure key and its value are not columns of the file.
-    const tableColumns=upTable?(upTable.wide?fileKeyColumns(upTable):[...upTable.keys,upTable.valueField]):offered;
+    // ITS OWN COLUMNS, compared whole per record since 2026-11-30 (group C): the file's columns its values came from too.
+    const tableColumns=upTable?(upTable.wide?[...fileKeyColumns(upTable),...new Set(upTable.rows.map(r=>String(r.key[upTable.wide!.measureKey]??'')))]
+      :[...upTable.keys,upTable.valueField]):offered;
     const pick=(key:'blockColumns'|'compareColumns',legend:string,fallback:string[])=>
       `<fieldset class="field exposure-list"><legend class="field-label">${legend}</legend>`
       +tableColumns.map(name=>`<label class="check"><input type="checkbox" data-dedup-columns="${key}" value="${esc(name)}" `

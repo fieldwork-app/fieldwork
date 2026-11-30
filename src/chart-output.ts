@@ -47,6 +47,10 @@ export function tableChart(table:DataTable,keyColumn?:string,panelsBy?:string,
     said:Record<string,{scale?:Scale;codes?:readonly Code[]}>={},panelColumns?:readonly string[]):ChartSummary{
   if(panelsBy?.trim())return panelChart(table,keyColumn,panelsBy.trim());
   if(panelColumns?.length)return columnPanelChart(table,keyColumn,panelColumns);
+  // A WIDE FILE IS DRAWN A PANEL PER COLUMN (2026-11-30, group C of the pickers): with no panels chosen it drew a bar per
+  // melted row, each subject once per column on one scale. Each column its own panel and scale, a bar per subject.
+  const made=table.kind==='data-table'&&table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+  if(made&&keyColumn?.trim()!==made)return panelChart(table,keyColumn,made);
   if(table.kind!=='data-table')throw new Error('A chart of a table needs a table.');
   if(table.interval)return intervalChart(table,keyColumn);
   const column=keyColumn?.trim()||table.keys[0];
@@ -173,7 +177,9 @@ function panelChart(table:DataTable,keyColumn:string|undefined,panelsBy:string):
     return [name,text?`${text}${m!.unit?.trim()?` (${m!.unit.trim()})`:''}`:''];}).filter(([,m])=>m));
   return {field:'value',measure:'value',...(table.unit?{unit:table.unit}:{}),categoryTitle:columnTitle(table,column),
     ...(Object.keys(meanings).length?{meanings}:{}),
-    caption:`${measured(table)} by ${columnTitle(table,column)}, one panel per ${columnTitle(table,panelsBy)}`
+    // A WIDE FILE'S COLUMNS ARE SAID AS ITS COLUMNS (2026-11-30): "value by county, one panel per measure" named the melt.
+    caption:panelsBy===table.wide?.measureKey?`${columnTitle(table,column)}, one panel for each of its columns`
+      :`${measured(table)} by ${columnTitle(table,column)}, one panel per ${columnTitle(table,panelsBy)}`
       +(absent?` · ${absent} point${absent===1?'':'s'} with no value, left as gaps`:''),
     total:table.rows.length,panels,temporal,bins};
 }
