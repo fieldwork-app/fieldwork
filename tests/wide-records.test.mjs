@@ -171,3 +171,21 @@ test('a ragged wide file is said in all its records',()=>{
     wide:{measureKey:'measure',subjectKeys:['county']}};
   assert.equal(recordsSaid(t),'2 records');
 });
+
+/** PR #14's Copilot review, sixth round (2026-11-30). */
+test('Group by totals two records of one county, grouped by the county alone',()=>{
+  const t=wide([['Alpha',4,40],['Alpha',5,41]],['cases','tests']);
+  const {table}=groupTable(t,{by:['site']});
+  assert.deepEqual(table.rows.map(r=>[r.key.measure,r.value]),[['cases',9],['tests',81]]);
+  const counted=groupTable(t,{by:['site'],aggregate:'count'}).table;
+  assert.equal(counted.rows[0].value,2);
+});
+
+test('Group by on a ragged wide file says its records and groups as they are',()=>{
+  const t={kind:'data-table',keys:['county','region','measure'],valueField:'value',missingValueCount:0,rowCount:4,
+    rows:[{key:{county:'A',region:'North',measure:'total'},value:10},{key:{county:'A',region:'North',measure:'male'},value:4},
+      {key:{county:'A',region:'North',measure:'female'},value:6},{key:{county:'B',region:'South',measure:'male'},value:3}],
+    wide:{measureKey:'measure',subjectKeys:['county','region']}};
+  const r=groupTable(t,{by:['region']});
+  assert.deepEqual([r.collapsedFrom,r.groups],[2,2]);
+});

@@ -238,3 +238,29 @@ test('Regression\'s preview counts a wide file\'s records',async({page})=>{
   await expect(preview).toContainText('1 row is left out: vanilla missing (1)');
   expect(errors).toEqual([]);
 });
+
+/** PR #14's Copilot review, sixth round (2026-11-30): a declared wide file whose population is a key column, as Relate
+ *  brings one, offered only its measures, so the population could not be the denominator. */
+test('Rate offers a declared file\'s numeric key column as a denominator',async({page})=>{
+  const errors=collectPageErrors(page);
+  const deaths={id:'t',type:'table_input',x:20,y:20,params:{label:'Districts',keys:['district','population','measure'],valueField:'value',
+    wide:{keys:['district','population'],valueFields:['deaths'],measureKey:'measure'},
+    data:{kind:'data-table',keys:['district','population','measure'],valueField:'value',rowCount:2,missingValueCount:0,
+      rows:[{key:{district:'North',population:'4000',measure:'deaths'},value:12},{key:{district:'South',population:'3000',measure:'deaths'},value:3}]}}};
+  const rate={id:'r',type:'rate',x:380,y:20,params:{label:'Death rate',source:'table',numeratorField:'',denominatorField:'',
+    denominatorUnit:'people',rateKind:'proportion',multiplier:1000,minimumDenominator:0,numeratorPeriod:'',denominatorVintage:''}};
+  const wf={schema:'fieldwork/workflow/1',exampleId:'blank',name:'Rate',nodes:[deaths,rate],edges:[{id:'e',from:'t',to:'r',port:'records'}]};
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
+  await page.locator('#workflow-file').setInputFiles({name:'r.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(wf))});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="r"]').click();
+  await page.locator('#inspector-content #configure-step').click();
+  const dialog=page.locator('#rate-config');
+  await expect(dialog.locator('#rate-denominator option[value="population"]')).toBeAttached();
+  await expect(dialog.locator('#rate-denominator option[value="district"]'),'a name is not a number').toHaveCount(0);
+  await dialog.locator('#rate-numerator').selectOption('deaths');
+  await dialog.locator('#rate-denominator').selectOption('population');
+  await expect(dialog.locator('#rate-form')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

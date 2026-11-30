@@ -147,6 +147,7 @@ export function groupTable(table:DataTable,request:GroupRequest):GroupResult {
   // groups, so the result stays wide, a column per measure. A count counts records: one column's rows, never one row
   // per record per column.
   const made=table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+  const records=made?wideRecords(table)?.records.length:undefined;
   if(made&&!request.total&&!request.by.map(n=>n.trim()).includes(made)){
     if((request.aggregate??'sum')==='count'){
       // EVERY RECORD, whatever columns it has (PR #14's Copilot review): one column's rows missed a record that column was
@@ -161,8 +162,12 @@ export function groupTable(table:DataTable,request:GroupRequest):GroupResult {
   const totalled=!!request.total&&request.total!==table.valueField&&(request.aggregate??'sum')!=='count';
   if(totalled)table=totalling(table,request.total!);
   const counted=groupTotals(table,request,totalled);
-  // RECORDS AND GROUPS, NOT MELTED ROWS: with each column apart, a group's rows are one per column.
-  const grouped=apart?{...counted,eachColumn:apart,collapsedFrom:Math.round(counted.collapsedFrom/apart),groups:Math.round(counted.groups/apart),
+  // RECORDS AND GROUPS, NOT MELTED ROWS: with each column apart, a group's rows are one per column. Counted, not divided
+  // (PR #14's Copilot review): a ragged file's records do not each have every column, so two records over four cells in
+  // three columns were said as one record and one group.
+  const subjectBy=request.by.map(n=>n.trim()).filter(n=>n&&n!==made);
+  const grouped=apart?{...counted,eachColumn:apart,collapsedFrom:records??counted.collapsedFrom,
+    groups:new Set(counted.table.rows.map(r=>subjectBy.map(k=>r.key[k]??'').join('\u0000'))).size,
     dropped:counted.dropped.filter(k=>k!==made)}:counted;
   // SHARES WITHIN EACH COLUMN OF A WIDE FILE (PR #14's Copilot review): its columns are totalled apart, so each is its
   // own whole; pooled, North's total was 300 of 700 where it is 300 of 350. Labelled as asked, never "within measure".
@@ -234,7 +239,11 @@ function groupTotals(table:DataTable,request:GroupRequest,totalled=false):GroupR
   const dropped=table.keys.filter(name=>!by.includes(name));
   // A COLUMN CHOSEN TO TOTAL CHANGES THE TABLE even where every row is its own group: that column becomes what the
   // table hands on, as a Land's count of cases does for a map (Salmonella, 2026-11-15).
-  if(!dropped.length&&!totalled)
+  // ONLY WHERE THE ROWS ARE EACH THEIR OWN GROUP (PR #14's Copilot review): two records of one county in a wide file, or
+  // two rows sharing every key, are rows to add up, and grouping by all the keys totals them.
+  const repeats=()=>{const met=new Set<string>();return table.rows.some(row=>{
+    const id=by.map(name=>row.key[name]??'').join('\u0000');if(met.has(id))return true;met.add(id);return false;});};
+  if(!dropped.length&&!totalled&&!repeats())
     throw new Error('Those are all of this table\'s key columns, so every row is already its own '
       +'group and totalling would change nothing. Leave out the column whose rows should be added up.');
 

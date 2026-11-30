@@ -197,3 +197,17 @@ test('a work added by DOI is read from Crossref and joins the run\'s table, once
   assert.match(receipt.method,/1 work added by DOI, found by hand: 10\.1590\/0074-02760150048 \(SciELO, by A\. Practitioner/);
   assert.match(receipt.facts,/fw:addedWorkCount 1/);
 });
+
+/** PR #14's Copilot review, sixth round (2026-11-30): IDs, then a summary that is not one. */
+test('PubMed Central: a summary carrying an error, or missing its records, is not an answer',async()=>{
+  const found={esearchresult:{count:'2',idlist:['111','222']}};
+  const failed=await searchLiterature({query,sources:['pmc'],by:ME,now,
+    fetchJson:async url=>url.includes('esummary')?{status:200,body:{error:'Database is not supported'}}:{status:200,body:found}});
+  assert.equal(failed.sources[0].outcome,'failed');
+  assert.match(failed.sources[0].message,/did not describe them: Database is not supported/);
+  const partial=await searchLiterature({query,sources:['pmc'],by:ME,now,
+    fetchJson:async url=>url.includes('esummary')?{status:200,body:{result:{uids:['111'],111:{title:'One.'}}}}:{status:200,body:found}});
+  assert.equal(partial.sources[0].outcome,'answered');
+  assert.equal(partial.sources[0].received,1);
+  assert.ok(partial.sources[0].notes.some(n=>/described 1 of the 2 works/.test(n)));
+});

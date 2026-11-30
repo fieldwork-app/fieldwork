@@ -276,6 +276,18 @@ export async function searchLiterature(opts:SearchOptions):Promise<LiteratureSea
           if(summary.status<200||summary.status>=300){
             sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'refused',
               message:refusal(source,summary.status,false),received:0,notes});continue;}
+          // A SUMMARY THAT IS NOT ONE IS NOT AN ANSWER (PR #14's Copilot review): a 200 carrying {error:"..."} was read as a
+          // source that found nothing. The envelope and the records asked for are checked; a record missing is said.
+          const result=(summary.body as {result?:{uids?:unknown}}|undefined)?.result;
+          const uids=Array.isArray(result?.uids)?(result!.uids as unknown[]).map(String):undefined;
+          const missing=uids?ids.filter(id=>!uids.includes(String(id))).length:ids.length;
+          if(!uids||missing===ids.length){
+            const said=text((summary.body as {error?:unknown}|undefined)?.error);
+            sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'failed',
+              message:`PubMed Central found ${ids.length.toLocaleString('en-US')} work${ids.length===1?'':'s'} but did not describe them`
+                +(said?`: ${said}`:'')+'. Nothing is known about what they are.',received:0,notes});continue;}
+          if(missing)notes=[...notes,`PubMed Central described ${(ids.length-missing).toLocaleString('en-US')} of the `
+            +`${ids.length.toLocaleString('en-US')} works it found; the other ${missing.toLocaleString('en-US')} are not in this search.`];
           read=readPmc(summary.body,reported);
         }
       }else read=READERS[source](answer.body);

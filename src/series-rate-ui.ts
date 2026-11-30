@@ -185,7 +185,11 @@ function openRateConfig(kit:SeriesRateKit,nodeId:string){
           :`<input id="${id}" data-rate="${String(key)}" maxlength="80" value="${esc(held)}" placeholder="${esc(placeholder)}">`)+'</div>';};
       const text=(id:string,label:string,key:keyof Draft,placeholder:string)=>`<div class="field"><label class="field-label" for="${id}">${label}</label>`
         +`<input id="${id}" data-rate="${String(key)}" maxlength="80" value="${esc(String(draft[key]??''))}" placeholder="${esc(placeholder)}"></div>`;
-      const fields=wide?columns:measures;
+      // A DECLARED FILE'S KEY COLUMNS THAT HOLD NUMBERS are columns of its records too (PR #14's Copilot review): a
+      // population brought in by Relate is a key column, and `fromTable` carries it into every record.
+      const numericKeys=declared&&table?columns.filter(k=>{const vs=table.rows.map(r=>String(r.key[k]??'').trim()).filter(Boolean);
+        return vs.length>0&&vs.every(v=>Number.isFinite(Number(v)));}):[];
+      const fields=wide?columns:[...measures,...numericKeys.filter(k=>!measures.includes(k))];
       const settings='<p class="description">Divides counted events by a declared population at risk.</p>'
         +`<div class="field"><label class="field-label" for="rate-source">Records arrive as</label><select id="rate-source">`
         +[['points','points, one per subject'],['table','a table']].map(([v,t])=>`<option value="${v}" ${(draft.source||'points')===v?'selected':''}>${t}</option>`).join('')+'</select></div>'
