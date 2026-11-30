@@ -146,7 +146,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   measure CORS, paging and the time for 10,000 records from a page; whether the public HAPI test server answers a page,
   read only. Synthetic patients only in tests and examples. **Open:** which resource first (Observation or Condition
   proposed, the case-count shape the epidemiology widgets read). Not scheduled.
-- **0.210, agreed 2026-11-29:** the ontology audit's fixes (moved from 0.209 on 2026-11-30); Appraise works built ([232](docs/experiments/232-terms-looked-up-and-appraised.md));
+- **0.210, agreed 2026-11-29:** the ontology audit's fixes (moved from 0.209 on 2026-11-30); Appraise works built ([232](docs/experiments/232-terms-looked-up-and-appraised.md)), its predefined tables the marts of the works (the practitioner, 2026-11-30: *"Appraise works for marts"*): works, one row per author, per country of a work, journal by year, decisions with reasons, notes; an NLP pipeline and parameters from literature recorded in 232 as a direction, not scheduled;
   **Edit records**, out of Data quality (the practitioner: *"For edit records move edit out of data quality"*), with
   records added and removed and the table downloaded as CSV ([214](docs/experiments/214-editing-a-table-inline.md));
   the Botswana walkthrough, its `geoBoundaries-BWA-ADM2.geojson` download approved the same day (*"OK for download of

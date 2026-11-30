@@ -816,8 +816,39 @@ Read against what exists, not yet a design: the table shape left undecided above
 for screening, authorships for networks, work by country for the map, journal by year for reach, decisions with
 reasons for the PRISMA flow, the notes), each a fixed shape the table widgets already read. A note about a full text
 could be anchored without the text, by the work's DOI and the passage quoted with its surrounding words (the W3C Web
-Annotation model's text quote selector), so no licence decides what is kept. **Open:** which marts, and whether
-Appraise works or Find literature gives them; what a note does when a revised paper no longer holds its passage.
+Annotation model's text quote selector), so no licence decides what is kept. **Open:** which marts; what a note does
+when a revised paper no longer holds its passage.
+
+**Decided, 2026-11-30:** *"Appraise works for marts."* Find literature keeps one works table and the JSON lines; the
+predefined tables come from Appraise works. The table shape left undecided above is decided by this: one row per
+author, or per country, of a work are marts of Appraise works.
+
+### Concepts, NLP and parameters from literature, 2026-11-30
+
+The practitioner, recorded as said:
+
+- *"On the other hand if we want to extract concepts and ontology annotations from full text through a service like
+  bioontology.org we can keep the results from the service as well. I have the API key for that service."*
+- *"This is good for latent semantic analysis, topic clusters."*
+- *"We are entering NLP territory so now is the time to think of basic NLP pipelines"*
+- *"Then for ABM when we use literature to extract parameters for disease models we need a way to record that from
+  literature. Parameters derived from literature are like special notes. They hold classes of model parameters plus
+  any authored narratives."*
+- *"So should it be JSONL or JSON?"*
+
+Answered the same day, a proposal and not a design: JSON lines for collections of records, each a line pointing to its
+work by `@id`, each collection its own file with its own digest, so a receipt naming one stays true when another grows
+(works; annotations from a service; authored notes; parameters from literature); JSON for single documents (the
+context, a review's criteria, a model's parameter set citing the parameter records it uses). Annotations would keep
+the ontology class, the matched words and their offsets, the service, its version and the time, and not the text sent;
+a parameter from literature would keep the work, the passage, the parameter's class, value, unit, distribution and
+uncertainty, and the person's reasoning. A pipeline would add one collection a step (works, text read and not kept,
+annotations, topics or LSA, marts), each with a receipt naming what it read and wrote by digest. BioPortal's Annotator
+matches terms against ontologies; it is not a generative model.
+
+**Open:** BioPortal's terms of use and limits on the text sent, and what a licence allows to be sent (open-access works
+and abstracts are the safe start); whether a standard vocabulary for disease-model parameters exists; which topic and
+LSA methods run in one browser tab. The key the practitioner holds was not read or used.
 
 ## What exists (inventory, by input and output)
 
