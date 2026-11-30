@@ -124,14 +124,28 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   question, the search the literature browser test already answers from recordings.
 - **Carried from 0.209 to 0.210 (2026-11-30, when PR #14 was made ready to merge):** literature as data (each source's
   results past its first page, journals by ISSN, every author with ORCID, institutions and countries, counts said as
-  works, the receipt naming its works in standard terms); the repository `example-2026-open-access-epi-journals`;
-  Compare point sets retired; the `webkit-time-and-workers` branch folded in.
+  works, the receipt naming its works in standard terms); the repository `example-2026-open-access-epi-journals`.
+  Compare point sets retired and the `webkit-time-and-workers` branch folded in went out in 0.209 after all (PR #14,
+  merged 2026-11-30, the practitioner's choice of the carried items).
+- **Copilot findings on PR #14 after its last push** come here, not onto the merged branch (the practitioner,
+  2026-11-30: *"If there are any more Copilot fixes needed for 0.209, can we include them in 0.210?"*). Each is
+  recorded as Copilot wrote it, its thread answered that it is carried and resolved, and fixed with a test that fails
+  first.
 - **An audit of what Overture Maps could add to Fieldwork's widgets** (the practitioner, 2026-11-30: *"let's conduct an
   exhaustive audit for how Overture Maps can enhance various FW widgets"*), in `docs/audits/`: each Overture theme
   (places, buildings, transportation, divisions, addresses, base) against each widget it could serve, starting from
   Find health facilities' Overture source (`src/overture-places.ts`); coverage in the worked examples' countries, each
   theme's licence, how it is read in a browser, and what it would replace or add, measured on one study area before
   anything is proposed. Asks before downloading any file, with its name and size. Not scheduled.
+- **Read data from a FHIR server** (the practitioner, 2026-11-30: *"Can we make FW read data from a FHIR server?"*). As
+  a sixth tab of Tabular data, beside DHIS2: a server's address, one resource type and its search filters; every page
+  followed by the Bundle's `next` link; records flattened to a table by an HL7 SQL on FHIR view definition rather than a
+  mapping of our own; open servers first, then a bearer token from Credentials with a Check, SMART on FHIR later; the
+  receipt naming server, query, time and view. **Spike first**, as DHIS2's was: a local HAPI FHIR server in Docker
+  loaded with Synthea's synthetic patients (each download named, with its source and size, and approved first), to
+  measure CORS, paging and the time for 10,000 records from a page; whether the public HAPI test server answers a page,
+  read only. Synthetic patients only in tests and examples. **Open:** which resource first (Observation or Condition
+  proposed, the case-count shape the epidemiology widgets read). Not scheduled.
 - **0.210, agreed 2026-11-29:** the ontology audit's fixes (moved from 0.209 on 2026-11-30); Appraise works built ([232](docs/experiments/232-terms-looked-up-and-appraised.md));
   **Edit records**, out of Data quality (the practitioner: *"For edit records move edit out of data quality"*), with
   records added and removed and the table downloaded as CSV ([214](docs/experiments/214-editing-a-table-inline.md));
