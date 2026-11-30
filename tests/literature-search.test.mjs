@@ -269,3 +269,27 @@ test('PubMed Central: the IDs, then their summaries 200 at a time, a third of a 
   assert.ok(waits.every(ms=>ms===PMC_GAP_MS)&&waits.length===3);
   assert.deepEqual([run.sources[0].received,run.sources[0].reported,run.sources[0].pages],[450,450,4]);
 });
+
+/** JOURNALS BY ISSN (2026-11-30, the second gap of experiment 234's spike: by name, Total within groups found "BMJ Global
+ *  Health" and "BMJ global health" as two journals). */
+import {linkJournals} from '../build/literature-search.js';
+test('each source\'s ISSNs are kept, and OpenAlex\'s linking ISSN and name are given to the same journal from any source',()=>{
+  const oa=readOpenAlex(OA.body).works[0],ep=readEuropePmc(EPMC.body).works[0];
+  assert.equal(oa.issn,'2050-084X');assert.equal(oa.journal,'eLife');
+  assert.deepEqual(ep.issns,['2753-4294']);assert.equal(ep.journal,undefined,'Europe PMC names no linking ISSN');
+  const bmj=(venue,issns,openalex)=>({key:venue+issns,title:'t',authors:'',venue,issn:issns[0],issns,
+    ...(openalex?{journal:'BMJ Global Health',issn:'2059-7908'}:{}),ids:openalex?{openalex:'W1'}:{},foundIn:[openalex?'openalex':'europe-pmc']});
+  const linked=linkJournals([bmj('BMJ Global Health',['2059-7908'],true),bmj('BMJ global health',['2059-7908'],false),
+    bmj('Another journal',['1234-5678'],false)]);
+  assert.deepEqual(linked.map(w=>[w.venue,w.issn,w.journal]),[
+    ['BMJ Global Health','2059-7908','BMJ Global Health'],['BMJ global health','2059-7908','BMJ Global Health'],
+    ['Another journal','1234-5678',undefined]]);
+});
+test('the works table has the journal\'s ISSN and name beside each source\'s own spelling',async()=>{
+  const search=await searchLiterature({query,sources:['openalex','europe-pmc'],by:ME,now,wait:noWait,fetchJson:fetchFrom()});
+  const {value}=literatureTable({id:'lit',type:'find_literature_for_terms',params:{label:'L',conceptColumn:'concept',termColumn:'term',
+    sources:['openalex'],search:{items:[search]}}},'r1','terms');
+  const elife=value.rows.find(r=>r.key.venue==='eLife');
+  assert.deepEqual([elife.key.issn,elife.key.journal],['2050-084X','eLife']);
+  assert.ok(value.rows.filter(r=>r.key.issn).length>=8,'most works carry an ISSN');
+});

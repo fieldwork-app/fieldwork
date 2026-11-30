@@ -11,7 +11,9 @@ shown in a local build is not a claim that it has been published.
   PMC by its cursor; PubMed Central 10,000 IDs, then their summaries 200 at a time. Progress is shown as it comes, and
   **Stop** keeps what came and says so; the receipt states each source's requests and why reading stopped early.
   Measured with a key: three terms, open access, 2020 to 2025, 25,634 works in 282 s, where the spike kept 186; the
-  search is 48 MB saved. `find_literature_for_terms` 0.4.0.
+  search is 48 MB saved. **Journals by ISSN** (the second gap): each work keeps its source's ISSNs, and the works table
+  adds `issn`, the journal's linking ISSN where OpenAlex names it, and `journal`, OpenAlex's name for it, so one journal
+  spelled two ways counts once; `venue` keeps each source's spelling. `find_literature_for_terms` 0.4.0.
 
 ## 0.209.0 — In development
 

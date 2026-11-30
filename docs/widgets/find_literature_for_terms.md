@@ -8,6 +8,11 @@ Searches published research for a table of search terms and keeps what came back
 table of works: one row each, with its title, authors, year, journal, DOI, open-access status and which sources found
 it. Its citation count is the table's number.
 
+Each work's journal is given three ways: **venue**, as the source spelled it; **issn**, the journal's linking ISSN; and
+**journal**, OpenAlex's name for that ISSN. Count by **issn** or **journal**: by **venue**, one journal spelled two ways
+by two sources counts twice. A journal OpenAlex did not name in the search keeps the first ISSN its source gave, and
+no **journal**.
+
 It is a step that **takes a table** (`terms`) and **gives a table**. It sits under **Semantic reasoning**, beside **Map
 a column's terms to a vocabulary**.
 
@@ -74,7 +79,7 @@ by two sources are kept twice, since nothing else reliably says they are the sam
 
 It reads every page each source holds, where it read the first 100 works of each. A search of three terms, open access,
 2020 to 2025, kept 25,634 works where it had kept 186. It shows how many have come as they come, and **Stop** keeps what
-came.
+came. Each work's journal has its linking ISSN and OpenAlex's name for it, in **issn** and **journal**.
 
 ### 2026-11-30 · New sources (0.3.0)
 
