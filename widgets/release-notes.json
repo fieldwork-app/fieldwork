@@ -367,6 +367,10 @@
     {
      "kind": "fixed",
      "description": "Configure…'s Before pane counts the records coming in, not the stored rows of a wide file."
+    },
+    {
+     "kind": "fixed",
+     "description": "On a wide file, grouping by its subject totals each of its columns on its own, where it added them into one number (a region's total, male and female summed to 600 where its total is 300); a count counts records, not records times columns; and the receipt counts records and groups, saying each column was totalled on its own. Decided by the practitioner, 2026-11-29. No worked example's numbers moved among the 59 tests run; six needing outside packages were not run."
     }
    ],
    "breaking": false,

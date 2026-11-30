@@ -14,6 +14,10 @@ shown in a local build is not a claim that it has been published.
   chains, Two-by-two, Deduplicate, Detect unusual counts, Find health facilities and Chart's transmission tree no longer
   offer the melted table's measure key, nor its value where a column must be text. No result changes. Detect's period
   picker offered it too, found by the test. Patch releases of all seven.
+- **Total within groups on a wide file totals each column on its own** (group C, decided by the practitioner
+  2026-11-29): grouped by region, a melted table of total, male and female added all three into one number (600 where
+  the total is 300); a count counted records times columns. The receipt counts records and groups. No worked example's
+  numbers moved among the 59 tests run; six that need outside packages were not run. `group_table` 0.7.1.
 - **The column pickers, group B:** Rate reads a wide file as it was declared, its columns as numerator and denominator,
   and stops asking whether the table holds one row per measure; Chart offers a wide file's columns as panels or series
   in the file's words (*each of its columns*), not as a column called measure. `rate` 0.6.1, `chart_output` 0.25.4.

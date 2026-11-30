@@ -117,6 +117,8 @@ export const shareName=(within:readonly string[])=>within.length?`% within ${wit
 export interface GroupGap {group:string; rowsSummed:number; rowsEmpty:number}
 export interface GroupResult {
   table:DataTable; groups:number; collapsedFrom:number; dropped:string[]; gaps:GroupGap[];
+  /** A wide file's columns, each totalled on its own: how many. Absent for a table read long. */
+  eachColumn?:number;
   /** Which aggregate produced the values, so a receipt and a caption need not infer it. */
   aggregate:Aggregate;
   /** What the override covered: how many empty cells were left out, from how many groups, and
@@ -139,9 +141,27 @@ const decimalsOf=(v:number):number=>{
   return Math.max(0,frac-(exp?Number(exp):0));
 };
 export function groupTable(table:DataTable,request:GroupRequest):GroupResult {
+  // A WIDE FILE'S COLUMNS ARE TOTALLED EACH ON ITS OWN (the practitioner, 2026-11-29, group C of the pickers): grouped
+  // by its subject alone, a melted table added total, male and female into one number. The melt's key joins the
+  // groups, so the result stays wide, a column per measure. A count counts records: one column's rows, never one row
+  // per record per column.
+  const made=table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+  if(made&&!request.total&&!request.by.map(n=>n.trim()).includes(made)){
+    if((request.aggregate??'sum')==='count'){
+      const first=String(table.rows[0]?.key[made]??'');
+      const {wide:_wide,...rest}=table;
+      table={...rest,keys:table.keys.filter(k=>k!==made),
+        rows:table.rows.filter(r=>String(r.key[made]??'')===first).map(r=>({...r,key:Object.fromEntries(Object.entries(r.key).filter(([k])=>k!==made))}))};
+      table.rowCount=table.rows.length;
+    }else request={...request,by:[...request.by,made]};
+  }
+  const apart=made&&request.by.includes(made)&&!request.total?new Set(table.rows.map(r=>String(r.key[made]??''))).size:0;
   const totalled=!!request.total&&request.total!==table.valueField&&(request.aggregate??'sum')!=='count';
   if(totalled)table=totalling(table,request.total!);
-  const grouped=groupTotals(table,request,totalled);
+  const counted=groupTotals(table,request,totalled);
+  // RECORDS AND GROUPS, NOT MELTED ROWS: with each column apart, a group's rows are one per column.
+  const grouped=apart?{...counted,eachColumn:apart,collapsedFrom:Math.round(counted.collapsedFrom/apart),groups:Math.round(counted.groups/apart),
+    dropped:counted.dropped.filter(k=>k!==made)}:counted;
   const result=request.share?withShares(grouped,request.by.map(n=>n.trim()).filter(Boolean),request.share.within):grouped;
   return {...result,...keyFindings(table,request.by.map(n=>n.trim()).filter(Boolean))};
 }
