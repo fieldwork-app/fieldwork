@@ -1649,7 +1649,17 @@ function render(){
   if(!workflow.nodes.length)$('#workflow-state').textContent='Add Study area to begin';
   renderN3();
 }
-function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='compare_point_sets'){d.subtitle='Original + moved + two centers + pumps';d.detail=`UTM zone ${n.params.zone}${n.params.hemisphere==='north'?'N':'S'} · metres`;}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=n.params.keys.length?`${n.params.keys.length} key columns -> ${n.params.valueField}`:'Choose key and value columns';d.detail=n.params.data.rows.length?`${n.params.data.rowCount} rows`:'Import a long-format CSV';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · spherical calculation`;}return d;}
+/** A TABULAR DATA NODE, SAID AS ITS FILE IS (2026-11-29): "1 key columns -> value" and the melted table's rows were the
+ *  long shape, on the canvas, for a file that was wide. A wide file says its subject and its columns; a list its
+ *  columns; only a file that was long says its keys and value column. */
+function tableNodeSubtitle(p:WorkflowNode<'table_input'>['params']):string{
+  const values=p.wide?.valueFields??[];
+  if(p.wide&&!values.length)return `A list: ${p.wide.keys.join(', ')}`;
+  if(p.wide)return `One row per ${p.wide.keys.join(' and ')} \u00b7 ${values.length} column${values.length===1?'':'s'}`;
+  if(!p.keys.length)return 'Choose a file and its columns';
+  return `${p.keys.join(', ')} \u2192 ${p.valueField}`;
+}
+function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='compare_point_sets'){d.subtitle='Original + moved + two centers + pumps';d.detail=`UTM zone ${n.params.zone}${n.params.hemisphere==='north'?'N':'S'} · metres`;}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=tableNodeSubtitle(n.params);d.detail=n.params.data.rows.length?recordsSaid(declaredWide(n.params.data,n.params.wide)):'Choose a file in Configure\u2026';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · spherical calculation`;}return d;}
 function runEvidenceText(){return result?result.receipts.map(receiptText).join('\n\n')+(result.provenanceN3?'\n\n# WORKFLOW, WIDGET AND REFERENCE PROVENANCE (recorded metadata, not rule premises)\n'+result.provenanceN3:''):'';}
 // A DECLARATION NODE STATES FACTS AND INFERS NOTHING, which is a third kind and not a rule with
 // an empty conclusion list. Added 2026-10-31 with `study_design`: without it a declaration fell
@@ -1863,7 +1873,9 @@ function restoreEdits(nodeId:string,to:number):import('./data-quality-ui.js').Qu
 const qualityViewOf=(nodeId:string)=>{const n=workflow.nodes.find(x=>x.id===nodeId)!;return n.type==='table_input'?tableQualityView(n as WorkflowNode<'table_input'>):qualityViewFor(n);};
 function tableQualityView(n:WorkflowNode<'table_input'>):import('./data-quality-ui.js').QualityView{
   const table=n.params,edits=table.edits??[];
-  const edited=applyTableEdits(table.data,editsAt(edits)),data=edited.table;
+  // THE STEP'S OWN READING, ATTACHED (2026-11-29): the stored table is held without its wide reading, which lives on the
+  // step as `wide`, so without it a wide file was listed here as measure and value.
+  const edited=applyTableEdits(table.data,editsAt(edits)),data=declaredWide(edited.table,table.wide);
   // WIDE, BECAUSE EVERY USER-FACING TABLE IS (the practitioner, 2026-11-24, on finding this dialog showing a wide
   // table melted: *"We should decrease the friction for the user, which means consistency in user-facing views of
   // the tables. We can be efficient using long formats but will result in cognitive dissonance in the user."*).
@@ -2610,7 +2622,7 @@ function renderInspector(){
   optionalElement('#quick-look')?.addEventListener('click',()=>{
     const table=getNode(workflow,n.id,'table_input').params;
     // AS HANDED ON, edits applied and marked (experiment 214).
-    openTableViewer({...tableViewOf(applyTableEdits(table.data,editsAt(table.edits??[])).table,n.params.label||'Tabular data'),
+    openTableViewer({...tableViewOf(declaredWide(applyTableEdits(table.data,editsAt(table.edits??[])).table,table.wide),n.params.label||'Tabular data'),
       scales:scalesOf(table.columns),
       // KEPT ON THE TABLE, NOT ON THE VIEW (2026-11-25). The practitioner: *"Let's always give the user the option
       // to view them wide and this user decision should cascade downstream for user facing views of that table."*

@@ -3,7 +3,7 @@ import {wordsHint} from './figure-words.js';
  *  is). The Inspector says in one sentence what is stacked; how many tables, the column naming each row's source and
  *  its labels, whether the labels are numbers, and a new key are here, with the stacked table as the preview, and
  *  nothing reaches the workflow until Apply. The controls keep the ids they had in the Inspector. */
-import type {DataTable} from './data-table.js';
+import {recordsSaid,type DataTable} from './data-table.js';
 import {PREVIEW_ROWS} from './long-tables.js';
 import type {Escape,ParamsByType} from './types.js';
 import {openConfigDialog} from './config-dialog.js';
@@ -150,12 +150,12 @@ export function openAppendConfig(view:AppendConfigView,esc:Escape):void{
               +(cell.suggested?`<p class="notice">Its "${esc(cell.suggested.column)}" may be this: ${cell.suggested.matched} of ${cell.suggested.of} of its names are here in another table.</p>`:'')+'</td>';}).join('')+'</tr>').join('')
         +'</tbody></table></div></fieldset>'
         +'<fieldset class="append-before"><legend>Before: each table as read</legend>'
-        +ts.map((t,i)=>`<details${i===0?' open':''}><summary>${esc(names[i]||name(i))} \u00b7 ${t.rows.length.toLocaleString('en')} rows</summary>`
-          +'<div class="table-scroll"><table><thead><tr>'+t.keys.map(k=>{const as=placedAs(i,k);
-            return `<th scope="col">${esc(k)}${as!==k?`<span class="muted role-note">stacked as ${esc(as)}</span>`:''}</th>`;}).join('')
-          +`<th scope="col">${esc(t.valueField)}</th></tr></thead><tbody>`
-          +t.rows.slice(0,PREVIEW_ROWS).map(row=>'<tr>'+t.keys.map(k=>`<td>${esc(row.key[k]??'')}</td>`).join('')+`<td>${row.value??''}</td></tr>`).join('')
-          +'</tbody></table></div></details>').join('')+'</fieldset>';
+        // EACH TABLE AS IT IS READ, WIDE WHERE ITS FILE WAS (2026-11-29): this grid drew every table's stored long rows,
+        // its keys and one value column, and counted those rows. The renamings are said above each table.
+        +ts.map((t,i)=>{const renamed=t.keys.filter(k=>placedAs(i,k)!==k);
+          return `<details${i===0?' open':''}><summary>${esc(names[i]||name(i))} \u00b7 ${esc(recordsSaid(t as DataTable))}</summary>`
+            +(renamed.length?`<p class="muted">${renamed.map(k=>`${esc(k)} stacked as ${esc(placedAs(i,k))}`).join('; ')}</p>`:'')
+            +dataTableMarkup(t as DataTable,esc,{limit:PREVIEW_ROWS})+'</details>';}).join('')+'</fieldset>';
       try{
         const result=appendTables(tables as DataTable[],asParams(d),names);shown=result.table;
         return {settings:withValues(settings).replace('<!--columns-->',lineUp),preview:`<p><strong>After: the stacked table.</strong> ${esc(appendSentence(result,asParams(d)))}</p><div class="append-preview">${dataTableMarkup(result.table,esc,{pageSize:PREVIEW_ROWS})}</div>`};

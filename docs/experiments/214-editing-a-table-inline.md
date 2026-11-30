@@ -79,6 +79,16 @@ D1: no new widget. Data quality gains a tab on the two inputs it already serves.
   one the playback of a manual's steps); passing. WebKit runs in CI after the push.
 - The practitioner observation above has not been made.
 
+## Next: editing leaves Data quality, 2026-11-29
+
+The practitioner, 2026-11-29, on the Records tab of Data quality: *"is there a way to add rows to the table and export
+the updated table as CSV to persist the changes in a new CSV?"*, then *"I am also wondering why we need the table edit
+under Data Quality."* Proposed the same day: editing moves to its own place in Tabular data's Inspector, **Edit
+records…**, with a record added and a record removed as versioned edits beside a changed value, and **Download as
+CSV** writing the table with its edits applied, wide, as a new file. Data quality keeps showing what is wrong and
+where, and links to the edit. Decided: *"For edit records move edit out of data quality"*, for 0.210. Adding and
+removing records were *Not in this experiment* when it was validated; they are now its next step.
+
 ## What this does not establish
 
 That an edit is right: the application records it, and does not check it against anything. That a learner who edits

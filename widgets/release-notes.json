@@ -361,12 +361,12 @@
    "migrationFrom": []
   },
   "group_table": {
-   "version": "0.7.0",
-   "released": "2026-11-22",
+   "version": "0.7.1",
+   "released": "2026-11-29",
    "changes": [
     {
-     "kind": "added",
-     "description": "Says what its keys hide, in the step's sentence of what it did: rows with a blank key, totalled as a group of their own, and names differing only in capitals or spaces, totalled apart; nothing merged or dropped. Found by the table stress tests."
+     "kind": "fixed",
+     "description": "Configure…'s Before pane counts the records coming in, not the stored rows of a wide file."
     }
    ],
    "breaking": false,
@@ -691,12 +691,12 @@
    "migrationFrom": []
   },
   "append_rows": {
-   "version": "0.7.0",
+   "version": "0.7.1",
    "released": "2026-11-29",
    "changes": [
     {
-     "kind": "added",
-     "description": "Every table's value column can be stacked under one name, chosen in Configure… under Value column where the tables name theirs differently. A wide read now names its value from the file, so a census's \"total\" meets the models' \"population\" here rather than being renamed at each import. The units are still compared, so one name over two quantities is refused as before, and the refusal now points to this choice."
+     "kind": "fixed",
+     "description": "Configure…'s Before pane shows each table as it was read, wide where its file was, with its records counted; it drew every table's stored long rows. Columns stacked under another name are said above each table."
     }
    ],
    "breaking": false,
@@ -841,12 +841,12 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.26.0",
+   "version": "0.26.1",
    "released": "2026-11-29",
    "changes": [
     {
-     "kind": "changed",
-     "description": "A wide read takes its names from the file and asks for none. \"Name for the column holding the variable names\" and \"Name for the column holding variable values\" put the internal long frame in front of a reader of a wide file, which the 2026-11-23 decision keeps out of every surface. One value column keeps its own name as the value, so a census's \"total\" is \"total\" downstream; several are held under \"value\", each row naming its column. The After preview of a wide read shows the table wide, one row per record. And a file with no number column, such as a table of search terms, is read as a list instead of refused with \"Choose at least one column holding a value.\""
+     "kind": "fixed",
+     "description": "A wide file is shown wide wherever the step is read: Data quality's Records and Quick look list the file's own columns, not measure and value; the import status counts the file's rows and values, not the stored rows; and the node on the canvas says its subject and columns and its records, where it said \"1 key columns -> value\" and the melted table's rows."
     }
    ],
    "breaking": false,

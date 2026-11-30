@@ -62,13 +62,15 @@ test('a percentage paired with a hidden count is withheld in a search and in the
     edges:[{id:'e-table',from:'cases',to:'table',port:'table'}]});
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
-  // Searched, District 1's Share is not listed beside its hidden count.
+  // Searched, District 1's Share is not listed beside its hidden count. The search keeps the table wide (2026-11-29):
+  // District 1 is one row, its count and share paired in one cell.
   await page.locator('[data-view="results"]').click();
   await page.locator('#result-search').fill('District 1');
   await page.locator('[data-view="results"]').click();
-  const first=page.locator('tr').filter({has:page.locator('td',{hasText:/^District 1$/})}).filter({has:page.locator('td',{hasText:/^Share$/})});
+  const first=page.locator('tr').filter({has:page.locator('th,td',{hasText:/^District 1$/})});
   await expect(first).toContainText('[c]');
   await expect(first.locator('td',{hasText:/^4$/})).toHaveCount(0);
+  await expect(page.locator('main td',{hasText:/^Share$/})).toHaveCount(0);
   await page.locator('[data-view="notes"]').click();
   await page.locator('[data-publication]').click();
   await page.locator('#publication-view [data-publication-kind]').selectOption('sitrep-who');

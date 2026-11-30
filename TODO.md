@@ -103,6 +103,23 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   are read in the run; five of the six display steps have a reason recorded. Apply ruleset (published) shows the rows
   and what a directly evaluated ruleset concludes; one that goes to the reasoner says why not. **Left:** 9 transforms
   neither draw nor show rows, each with a reason recorded. **Raster input** shows numbers with no reason. Measure: transforms that neither render nor say why.
+- **0.209, agreed 2026-11-29** (the practitioner: *"Let's add all except the Build appraise works widget"*), gated in
+  parts, each pushed when green: (1) **long-table leftovers first**, the practitioner's priority of 2026-11-29 (*"make
+  sure there are no left overs"*), which slipped from 0.208: Data quality and Quick look read wide, search and counts,
+  the pickers from one reading of the wide columns, Append rows' wide preview; (2) **literature sources**: Semantic
+  Scholar removed (*"It's not very reliable"*: 4 of 12 keyed requests answered, measured), PubMed Central added, medRxiv
+  preprints through Europe PMC, a Cochrane-reviews-only option, SciELO, LILACS and the Cochrane Library as hand-search
+  links, a work added by DOI through Crossref, BIREME's terms for a BVS key researched; (3) **literature as data**, the
+  gaps of [234](docs/experiments/234-journal-requirements-as-a-fetch.md)'s spike: past the first page, journals by
+  ISSN, every author with ORCID, institutions and countries, counts said as works in Total within groups and Chart, and
+  the receipt naming its works in standard terms; (4) the repository `example-2026-open-access-epi-journals`; (5) the
+  [ontology audit](docs/audits/ontology-gaps-and-drift-2026-11-29.md)'s quick fixes, Compare point sets retired
+  ([its audit](docs/audits/compare-point-sets-retirement.md)), and the `webkit-time-and-workers` branch folded in.
+- **0.210, agreed 2026-11-29:** Appraise works built ([232](docs/experiments/232-terms-looked-up-and-appraised.md));
+  **Edit records**, out of Data quality (the practitioner: *"For edit records move edit out of data quality"*), with
+  records added and removed and the table downloaded as CSV ([214](docs/experiments/214-editing-a-table-inline.md));
+  the Botswana walkthrough, its `geoBoundaries-BWA-ADM2.geojson` download approved the same day (*"OK for download of
+  BWA geoboundaries"*), its size stated when fetched.
 - **Next batch, agreed 2026-11-27, in order:** (1) ~~an edit applied during a run~~, done in 0.204.7: Apply waits for the
   run and then applies; (2) ~~the write-up's and the export's tables to the table standard~~, done in 0.205.0; (3) ~~the
   cooperative game's data model drafted in [233](docs/experiments/233-a-cooperative-turn-based-training-mission.md) as a

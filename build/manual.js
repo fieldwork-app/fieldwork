@@ -1,2 +1,2 @@
-import{a,b,c,d,e}from"./chunks/chunk-IRFXJI6E.js";import"./chunks/chunk-ECBMDVFT.js";import"./chunks/chunk-WZJ2VNYH.js";import"./chunks/chunk-WWKXR2II.js";import"./chunks/chunk-KVMUXFPB.js";export{a as MANUAL_PAGES,b as hasManual,c as manualSource,d as openManual,e as renderManualPage};
+import{a,b,c,d,e}from"./chunks/chunk-CKTLLYWW.js";import"./chunks/chunk-RHBIUTHV.js";import"./chunks/chunk-DOIDH54W.js";import"./chunks/chunk-WWKXR2II.js";import"./chunks/chunk-KVMUXFPB.js";export{a as MANUAL_PAGES,b as hasManual,c as manualSource,d as openManual,e as renderManualPage};
 //# sourceMappingURL=manual.js.map

@@ -22,3 +22,19 @@ test('shownRows counts what dataTableMarkup draws, whichever shape it chooses',(
   // twelve districts across and draws the two years as rows, as the wide frame and Configure do.
   assert.equal(shownRows(byYear),2,'the two years, with the twelve districts across');
 });
+
+/** A SEARCH KEEPS THE TABLE'S SHAPE (2026-11-29, the long-table sweep): typing in Results' search dropped a wide table to
+ *  its stored long rows, one per county and measure, with "measure" and "value" as columns nobody's file had. The rows
+ *  that match are the wide rows whose label, attributes or values hold the search. */
+test('a search over a wide table shows the matching wide rows, never the long ones',()=>{
+  const counties=table(['county','measure'],[[{county:'Alpha',measure:'total'},100],[{county:'Alpha',measure:'male'},48],
+    [{county:'Beta',measure:'total'},200],[{county:'Beta',measure:'male'},99]],{wide:{measureKey:'measure',subjectKeys:['county']}});
+  const html=dataTableMarkup(counties,esc,{query:'beta'});
+  const head=(html.match(/<thead>([\s\S]*?)<\/thead>/)?.[1]??'');
+  assert.match(head,/total/);assert.match(head,/male/);
+  assert.doesNotMatch(head,/>measure</);assert.doesNotMatch(head,/>cases</);
+  assert.equal(bodyRows(html),1,'Beta only');
+  assert.match(html,/Beta/);assert.doesNotMatch(html,/Alpha/);
+  // A value is searched too, as it is shown.
+  assert.equal(bodyRows(dataTableMarkup(counties,esc,{query:'99'})),1);
+});

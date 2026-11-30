@@ -135,6 +135,10 @@ offered, because this step cannot tell a count from a rate.
 
 ## History
 
+### 2026-11-29 · The Before pane counts records (0.7.1)
+
+Configure…'s Before pane says how many records come in, where it counted the stored rows of a wide file.
+
 ### 2026-11-22 · What the keys hide, said (0.7.0)
 
 Found by the stress tests of the table operations. Rows whose key was blank were totalled as a group with nothing to

@@ -3,6 +3,14 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.209.0 — In development
+
+- **A wide file is shown wide in every view of its step** (the practitioner, 2026-11-29: *"make sure there are no left
+  overs"*): Data quality's Records and Quick look list the file's own columns, not *measure* and *value*; Results' search
+  keeps a wide table wide, with "N of M rows"; Tabular data's import status and its node on the canvas count records and
+  name the file's subject and columns; Total within groups' and Append rows' Before panes show each table wide, with its
+  records counted. `table_input` 0.26.1, `group_table` 0.7.1, `append_rows` 0.7.1. The column pickers are next.
+
 ## 0.208.0 — In development
 
 - **PR #13's review, four findings, each with a test that failed first:** a year read back from a shared workflow is

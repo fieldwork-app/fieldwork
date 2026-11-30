@@ -593,9 +593,10 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
           unit?`The value is in ${esc(unit)}, as you stated it.`
             :'<strong>No unit stated.</strong> It is recorded as unstated, never guessed.']);
         status.textContent=!valueFields.length?`${table.rowCount} rows, read as a list.`
-          :`${parsed.rows.length} subjects \u00d7 ${valueFields.length} value `
-          +`column${valueFields.length===1?'':'s'} = ${table.rowCount} rows, `
-          +`${table.missingValueCount} values absent.`;
+          // THE FILE'S ROWS AND ITS VALUES (2026-11-29): "= 9 rows" counted the stored long rows, a shape nobody's file had.
+          :`${parsed.rows.length} row${parsed.rows.length===1?'':'s'} \u00d7 ${valueFields.length} value `
+          +`column${valueFields.length===1?'':'s'} = ${table.rowCount} values, `
+          +`${table.missingValueCount} absent.`;
       }else{
         const valueField=valueSelect.value;
         if(!valueField){status.textContent='Choose the value column: the one holding the numbers.';save.disabled=true;return;}
@@ -1418,7 +1419,11 @@ export function dataTableMarkup(table:DataTable,esc:Escape,{query='',page=0,page
   // below -- the internal long shape, shown to a reader who never asked for it. A relate result
   // has three keys, so the table a practitioner opens to check a join was the one they could
   // least read it in.
-  const frame=grid||query?null:wideFrame(table);
+  // A SEARCH KEEPS THE SHAPE (2026-11-29): the matching rows are the frame's own, a row kept where its label, an
+  // attribute or a value holds the search, so searching never drops a wide table to its stored long rows.
+  const whole=grid?null:wideFrame(table),needle=query.toLowerCase();
+  const frame=whole&&query?{...whole,rows:whole.rows.filter(r=>[r.label,...r.attributes,...r.cells]
+    .some(v=>v!==null&&v!==undefined&&String(v).toLowerCase().includes(needle)))}:whole;
   const framePages=(n:number)=>Math.max(1,Math.ceil(n/FRAME_PAGE_ROWS)),framePage=(n:number)=>Math.min(page,framePages(n)-1);
   const onPage=<T,>(rows:readonly T[])=>{if(limit!==undefined)return rows.slice(0,limit);const at=framePage(rows.length);return rows.slice(at*FRAME_PAGE_ROWS,(at+1)*FRAME_PAGE_ROWS);};
   const pages_=(at:number,n:number)=>limit!==undefined?'':pager(at,n);
@@ -1432,7 +1437,7 @@ export function dataTableMarkup(table:DataTable,esc:Escape,{query='',page=0,page
       if(pc===undefined)return value(v,c,roleAttr(roles,c));
       const shown=pairedValue(v,r.cells[at(pc)]??null,c,pc,present,esc);
       return `<td${roleAttr(roles,c)}${shown.number?' data-number':''}${shown.absent?' data-absent':''}>${shown.html}</td>`;};
-    return `<div class="table-meta muted">${frame.rows.length} rows \u00b7 `
+    return `<div class="table-meta muted">${query&&whole?`${frame.rows.length} of ${whole.rows.length}`:frame.rows.length} rows \u00b7 `
       +`${esc(frame.subject)}${frame.attributes.length?' with '+frame.attributes.map(esc).join(', '):''}`
       +` \u00b7 ${frame.columns.length} variable${frame.columns.length===1?'':'s'} \u00b7 value in ${unit}</div>`
       +'<div class="table-scroll"><table class="wide-frame"><thead><tr>'
