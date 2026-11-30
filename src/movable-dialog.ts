@@ -5,11 +5,17 @@
  *  reachable to drag it back. */
 const placed=new Map<string,{left:number;top:number}>();
 export function makeMovable(dialog:HTMLDialogElement,handle:HTMLElement,key:string):void{
-  const keep=(left:number,top:number)=>{
+  // WHERE IT WAS LEFT IS KEPT, and where it is shown is clamped to the window as it is now (PR #14's Copilot review):
+  // a window narrowed after a drag left the title, the only way to move it back, off screen behind a modal.
+  const show=({left,top}:{left:number;top:number})=>{
     const l=Math.max(0,Math.min(left,innerWidth-160)),t=Math.max(0,Math.min(top,innerHeight-60));
     dialog.style.position='fixed';dialog.style.margin='0';dialog.style.left=`${l}px`;dialog.style.top=`${t}px`;
-    placed.set(key,{left:l,top:t});};
-  const at=placed.get(key);if(at)keep(at.left,at.top);
+    return {left:l,top:t};};
+  const keep=(left:number,top:number)=>placed.set(key,show({left,top}));
+  const at=placed.get(key);if(at)show(at);
+  const resized=()=>{const at=placed.get(key);if(at)show(at);};
+  addEventListener('resize',resized);
+  dialog.addEventListener('close',()=>removeEventListener('resize',resized),{once:true});
   handle.classList.add('dialog-handle');handle.title='Drag to move';
   handle.onpointerdown=e=>{
     if((e.target as HTMLElement).closest('button,a,input,select,textarea'))return;

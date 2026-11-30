@@ -108,3 +108,24 @@ test('shares within the columns, asked for explicitly, are not asked for twice',
   const north=table.rows.find(r=>r.key.region==='North'&&r.key.measure==='total'&&r.key.statistic!=='value');
   assert.equal(Math.round(north.value*10)/10,66.7,'100 of 150 within total');
 });
+
+/** PR #14's Copilot review, third round (2026-11-30). */
+test('a wide chart keeps a column\'s declared codes: their order and their meanings',()=>{
+  const melted=(severity,values)=>Object.entries(values).map(([measure,value])=>({key:{severity,measure},value}));
+  const t={kind:'data-table',keys:['severity','measure'],valueField:'value',missingValueCount:0,
+    rows:[...melted('2',{cases:4}),...melted('1',{cases:9})],wide:{measureKey:'measure',subjectKeys:['severity']}};
+  t.rowCount=t.rows.length;
+  const r=tableChart(t,'severity',undefined,{severity:{scale:'ordinal',codes:[{value:'1',label:'mild'},{value:'2',label:'severe'}]}});
+  assert.deepEqual(r.bins.map(b=>b.label),['1 mild','2 severe']);
+});
+
+test('a wide file by date with a second key held constant stays a date axis',()=>{
+  const melted=(day,values)=>Object.entries(values).map(([measure,value])=>({key:{day,county:'Alpha',measure},value}));
+  const t={kind:'data-table',keys:['day','county','measure'],valueField:'value',missingValueCount:0,
+    rows:[...melted('2023-06-05',{visits:12,ozone:61}),...melted('2023-06-06',{visits:9,ozone:55})],
+    wide:{measureKey:'measure',subjectKeys:['day','county']}};
+  t.rowCount=t.rows.length;
+  const r=tableChart(t,'day');
+  assert.deepEqual([...new Set(r.bins.map(b=>b.label))],['2023-06-05','2023-06-06']);
+  assert.equal(r.temporal,true);
+});
