@@ -2,7 +2,7 @@
  *  step totals; the columns kept, the aggregate, empty cells and shares are here, with the table the draft would make,
  *  and nothing reaches the workflow until Apply. The controls keep the ids they had in the Inspector, so a manual names
  *  the same control in its new place. */
-import type {DataTable} from './data-table.js';
+import {recordsSaid,type DataTable} from './data-table.js';
 import {PREVIEW_ROWS} from './long-tables.js';
 import type {ParamsByType,Escape} from './types.js';
 import {openWalkthrough} from './table-walkthrough.js';
@@ -96,7 +96,7 @@ export function openGroupConfig(view:GroupConfigView,esc:Escape):void{
         shown=result.table;
         // BEFORE AND AFTER, as Apply ruleset's and Select rows' dialogs show them (2026-11-14: "the two total within
         // groups have no before and after preview"): the rows coming in, then the table these settings make.
-        const preview=`<h4>Before: ${esc(view.sourceLabel)}, ${view.table.rows.length.toLocaleString()} rows</h4>`
+        const preview=`<h4>Before: ${esc(view.sourceLabel)}, ${esc(recordsSaid(view.table))}</h4>`
           +`<div class="group-before">${dataTableMarkup(view.table,esc,{pageSize:PREVIEW_ROWS})}</div>`
           +`<h4>After</h4><p class="select-preview-count">${result.collapsedFrom.toLocaleString()} rows into <strong>${result.groups.toLocaleString()}</strong> groups`
           +`${result.shares?`, each with its ${esc(result.shares.name)}`:''}.</p>`

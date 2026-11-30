@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-11-29_
+_Created 2026-10-10 · Updated 2026-11-30_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -103,6 +103,30 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   are read in the run; five of the six display steps have a reason recorded. Apply ruleset (published) shows the rows
   and what a directly evaluated ruleset concludes; one that goes to the reasoner says why not. **Left:** 9 transforms
   neither draw nor show rows, each with a reason recorded. **Raster input** shows numbers with no reason. Measure: transforms that neither render nor say why.
+- **0.209, agreed 2026-11-29** (the practitioner: *"Let's add all except the Build appraise works widget"*), gated in
+  parts, each pushed when green: (1) **long-table leftovers first**, the practitioner's priority of 2026-11-29 (*"make
+  sure there are no left overs"*), which slipped from 0.208: Data quality and Quick look read wide, search and counts,
+  the pickers from one reading of the wide columns, Append rows' wide preview; (2) **literature sources**: Semantic
+  Scholar removed (*"It's not very reliable"*: 4 of 12 keyed requests answered, measured), PubMed Central added, medRxiv
+  preprints through Europe PMC, a Cochrane-reviews-only option, SciELO, LILACS and the Cochrane Library as hand-search
+  links, a work added by DOI through Crossref, BIREME's terms for a BVS key researched; (3) **literature as data**, the
+  gaps of [234](docs/experiments/234-journal-requirements-as-a-fetch.md)'s spike: past the first page, journals by
+  ISSN, every author with ORCID, institutions and countries, counts said as works in Total within groups and Chart, and
+  the receipt naming its works in standard terms; (4) the repository `example-2026-open-access-epi-journals`; (5) **done
+  2026-11-30, on PR #14** (the practitioner chose these two of the carried items): Compare point sets retired
+  ([its audit](docs/audits/compare-point-sets-retirement.md)), and the `webkit-time-and-workers` branch folded in.
+  Items (3) and (4) are carried to 0.210. The [ontology audit](docs/audits/ontology-gaps-and-drift-2026-11-29.md)'s
+  fixes moved to 0.210 (the practitioner, 2026-11-30: *"Let's add the ontology fixes to next batch"*). Added the same
+  day, first: a test-reliance audit, false successes and false failures, after a test passed on a release note.
+- **After the open-access example is solid** (the practitioner, 2026-11-29: *"For our DRC ebola worked example we can
+  include the find literature workflow as a test of the widgets. We can do this after our open science worked example
+  is rock solid."*): the DRC Ebola worked example gains a Find literature workflow on the Ebola, bats and mining
+  question, the search the literature browser test already answers from recordings.
+- **0.210, agreed 2026-11-29:** the ontology audit's fixes (moved from 0.209 on 2026-11-30); Appraise works built ([232](docs/experiments/232-terms-looked-up-and-appraised.md));
+  **Edit records**, out of Data quality (the practitioner: *"For edit records move edit out of data quality"*), with
+  records added and removed and the table downloaded as CSV ([214](docs/experiments/214-editing-a-table-inline.md));
+  the Botswana walkthrough, its `geoBoundaries-BWA-ADM2.geojson` download approved the same day (*"OK for download of
+  BWA geoboundaries"*), its size stated when fetched.
 - **Next batch, agreed 2026-11-27, in order:** (1) ~~an edit applied during a run~~, done in 0.204.7: Apply waits for the
   run and then applies; (2) ~~the write-up's and the export's tables to the table standard~~, done in 0.205.0; (3) ~~the
   cooperative game's data model drafted in [233](docs/experiments/233-a-cooperative-turn-based-training-mission.md) as a
@@ -125,7 +149,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
 - **The Validation Lab** ([audit](docs/audits/validation-lab-audit.md)): items 1 to 5 acted on in 0.200.0, the lab's
   CI green again on 2026-11-26. **Left:**
   - item 6: every notebook in plain language, drafted and merged (validation-lab PR 1, 2026-11-26);
-  - item 7: 12 widgets owe a check (Keep points inside the area, Compare point sets, Move points in a donut, Network isochrone, Measure
+  - item 7: 11 widgets owe a check (Keep points inside the area, Move points in a donut, Network isochrone, Measure
     distance, Point grid, Polygon layer, Rate with a denominator, Tabular data, Transmission chains, Line layer, Travel time over ground),
     and Find health facilities is blocked on a frozen response;
   - the ruleset extract-contract has no check; checks 23 and 25 record rulesets that are retired; check 50 needs its

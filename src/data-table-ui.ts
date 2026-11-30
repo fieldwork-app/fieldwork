@@ -593,9 +593,10 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
           unit?`The value is in ${esc(unit)}, as you stated it.`
             :'<strong>No unit stated.</strong> It is recorded as unstated, never guessed.']);
         status.textContent=!valueFields.length?`${table.rowCount} rows, read as a list.`
-          :`${parsed.rows.length} subjects \u00d7 ${valueFields.length} value `
-          +`column${valueFields.length===1?'':'s'} = ${table.rowCount} rows, `
-          +`${table.missingValueCount} values absent.`;
+          // THE FILE'S ROWS AND ITS VALUES (2026-11-29): "= 9 rows" counted the stored long rows, a shape nobody's file had.
+          :`${parsed.rows.length} row${parsed.rows.length===1?'':'s'} \u00d7 ${valueFields.length} value `
+          +`column${valueFields.length===1?'':'s'} = ${table.rowCount} values, `
+          +`${table.missingValueCount} absent.`;
       }else{
         const valueField=valueSelect.value;
         if(!valueField){status.textContent='Choose the value column: the one holding the numbers.';save.disabled=true;return;}
@@ -1230,7 +1231,9 @@ export function wideFrame(table:DataTable):WideFrame|null{
 /** One row per subject, its keys all shown, one column per value of the declared measure key. */
 function declaredFrame(table:DataTable,measureKey:string,subjectKeys:string[]):WideFrame|null{
   const columns=[...new Set(table.rows.map(r=>String(r.key[measureKey])))];
-  if(!columns.length||columns.length>CROSSTAB_MAX_COLUMNS)return null;
+  // NO WIDTH LIMIT WHERE THE SHAPE WAS DECLARED (PR #14 review): a CSV of thirteen value columns was read wide and shown
+  // as measure and value. The limit is for guessing a frame nobody asked for; a declared one scrolls.
+  if(!columns.length)return null;
   // A KEY THE RECORD DOES NOT NAME IS STILL A COLUMN OF THE TABLE (gate, 2026-11-25). The melt records which key
   // holds the measure and which keys name the record; a table can acquire more after it. Relate brings
   // `water_supply` onto Snow's South London table, which arrives keyed by sub_district and measure, so the joined
@@ -1410,15 +1413,21 @@ export function dataTableMarkup(table:DataTable,esc:Escape,{query='',page=0,page
   const matching=query?table.rows.filter(row=>Object.values(row.key).some(v=>String(v).toLowerCase().includes(query.toLowerCase()))):table.rows;
   const pages=Math.max(1,Math.ceil(matching.length/pageSize)),shown=limit!==undefined?matching.slice(0,limit):matching.slice(page*pageSize,page*pageSize+pageSize);
   const unit=table.unit?esc(table.unit):'<span class="muted">unit unstated</span>';
-  // The grid, where the shape allows one and nothing is being searched -- a filter is about
-  // finding a row, and a matrix has no rows to page through in the same sense.
-  const grid=query?null:crossTab(table,{assertCommensurable:assertTotals});
+  // THE GRID, WHERE THE SHAPE ALLOWS ONE, SEARCHED OR NOT (PR #14 review): a search chose another shape, whose column
+  // names no longer matched the table's suppression, and a masked count appeared. A search filters what is drawn.
+  const grid=crossTab(table,{assertCommensurable:assertTotals});
   // THE FRAME, where a tabulation is not available and nothing is being searched. Before this a
   // table with any number of keys but two fell through to the paged list of key-value pairs
   // below -- the internal long shape, shown to a reader who never asked for it. A relate result
   // has three keys, so the table a practitioner opens to check a join was the one they could
   // least read it in.
-  const frame=grid||query?null:wideFrame(table);
+  const frame=grid?null:wideFrame(table);
+  // A SEARCH MATCHES ONLY WHAT IS SHOWN (2026-11-29; PR #14 review): a row is kept where its label, an attribute or a
+  // cell AS DRAWN holds the search, so a hidden count or a withheld share never decides whether its row appears.
+  const needle=query.toLowerCase();
+  const textOf=(html:string)=>html.replace(/<[^>]*>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"')
+    .replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+  const matches=(texts:string[])=>texts.some(t=>t.toLowerCase().includes(needle));
   const framePages=(n:number)=>Math.max(1,Math.ceil(n/FRAME_PAGE_ROWS)),framePage=(n:number)=>Math.min(page,framePages(n)-1);
   const onPage=<T,>(rows:readonly T[])=>{if(limit!==undefined)return rows.slice(0,limit);const at=framePage(rows.length);return rows.slice(at*FRAME_PAGE_ROWS,(at+1)*FRAME_PAGE_ROWS);};
   const pages_=(at:number,n:number)=>limit!==undefined?'':pager(at,n);
@@ -1432,7 +1441,8 @@ export function dataTableMarkup(table:DataTable,esc:Escape,{query='',page=0,page
       if(pc===undefined)return value(v,c,roleAttr(roles,c));
       const shown=pairedValue(v,r.cells[at(pc)]??null,c,pc,present,esc);
       return `<td${roleAttr(roles,c)}${shown.number?' data-number':''}${shown.absent?' data-absent':''}>${shown.html}</td>`;};
-    return `<div class="table-meta muted">${frame.rows.length} rows \u00b7 `
+    const rowsShown=query?frame.rows.filter(r=>matches([r.label,...r.attributes,...measures.map(c=>textOf(cellOf(r,c)))])):frame.rows;
+    return `<div class="table-meta muted">${query?`${rowsShown.length} of ${frame.rows.length}`:frame.rows.length} rows \u00b7 `
       +`${esc(frame.subject)}${frame.attributes.length?' with '+frame.attributes.map(esc).join(', '):''}`
       +` \u00b7 ${frame.columns.length} variable${frame.columns.length===1?'':'s'} \u00b7 value in ${unit}</div>`
       +'<div class="table-scroll"><table class="wide-frame"><thead><tr>'
@@ -1442,11 +1452,11 @@ export function dataTableMarkup(table:DataTable,esc:Escape,{query='',page=0,page
       +frame.attributes.map(a=>roleHead(roles,a,esc,'frame-attribute')).join('')
       +measures.map(c=>roleHead(roles,c,esc,'',table.headings?.[c],percentOf.get(c))).join('')
       +'</tr></thead><tbody>'
-      +onPage(frame.rows).map(r=>`<tr><th scope="row"${roleAttr(roles,frame.subject)}>${esc(r.label)}</th>`
+      +onPage(rowsShown).map(r=>`<tr><th scope="row"${roleAttr(roles,frame.subject)}>${esc(r.label)}</th>`
         +r.attributes.map((a,i)=>`<td${roleAttr(roles,frame.attributes[i]!,'frame-attribute')}>${esc(a)}</td>`).join('')
         +measures.map(c=>cellOf(r,c)).join('')
         +'</tr>').join('')
-      +'</tbody></table></div>'+pages_(framePage(frame.rows.length),framePages(frame.rows.length));}
+      +'</tbody></table></div>'+pages_(framePage(rowsShown.length),framePages(rowsShown.length));}
   if(grid){
     // A COUNT AND ITS PERCENTAGE IN ONE CELL here too, where the measures are the columns (2026-11-28).
     const {shown:gridColumns,percentOf:gridPercent}=pairedColumns(grid.columns,present);
@@ -1456,7 +1466,8 @@ export function dataTableMarkup(table:DataTable,esc:Escape,{query='',page=0,page
     // hidden count be worked out, and so do a column's total and the grand total. Until complementary suppression is
     // built, a table hiding any count shows no totals, and says why.
     const withheld=grid.grandTotal!==null&&anySuppressed(grid.rows.flatMap(r=>grid.columns.map((c,i)=>({column:c,value:r.cells[i]}))),present);
-    const showTotals=grid.grandTotal!==null&&!withheld;
+    // NO TOTALS WHILE SEARCHING: they would be of every row, beside some.
+    const showTotals=grid.grandTotal!==null&&!withheld&&!query;
     // ROUNDED PARTS THAT DO NOT ADD TO THEIR TOTAL ARE SAID SO, under the table, where a reader checking a margin looks.
     const numbersIn=(cells:readonly (number|null|undefined)[])=>grid.columns.flatMap((c,i)=>typeof cells[i]==='number'?[{column:c,value:cells[i] as number}]:[]);
     const roundingOff=showTotals&&(grid.rows.some(r=>r.total!==null&&roundingShows(numbersIn(r.cells),r.total,present))
@@ -1466,14 +1477,15 @@ export function dataTableMarkup(table:DataTable,esc:Escape,{query='',page=0,page
       if(pc===undefined)return value(v,c,'');
       const both=pairedValue(v,cells[gi(pc)]??null,c,pc,present,esc);
       return `<td${both.number?' data-number':''}${both.absent?' data-absent':''}>${both.html}</td>`;};
-    return `<div class="table-meta muted">${table.rowCount} cells · ${esc(grid.rowKey)} by ${esc(grid.colKey)}`
+    const gridShown=query?grid.rows.filter(r=>matches([r.label,...gridColumns.map(c=>textOf(gridCell(r.cells,c)))])):grid.rows;
+    return `<div class="table-meta muted">${query?`${gridShown.length} of ${grid.rows.length} rows · `:''}${table.rowCount} cells · ${esc(grid.rowKey)} by ${esc(grid.colKey)}`
       +` · value in ${unit}</div>`
       +`<table class="crosstab"><thead><tr>${roleHead(roles,grid.rowKey,esc)}`
       +gridColumns.map(c=>`<th scope="col">${esc(c)}${gridPercent.get(c)?` (${esc(gridPercent.get(c)!)})`:''}${headingMarks(c,present,esc,gridNotes,undefined,gridPercent.get(c))}${table.headings?.[c]?`<span class="meaning">: ${esc(table.headings[c]!)}</span>`:''}</th>`).join('')
       +(showTotals?'<th scope="col">Total</th>':'')
       +`</tr></thead><tbody>`
       // A ROW'S MEANING BESIDE ITS NAME, where the table carries one (a regression's terms, experiment 172).
-      +onPage(grid.rows).map(r=>`<tr><th scope="row">${esc(r.label)}${table.meanings?.[r.label]?`<span class="meaning"> · ${esc(table.meanings[r.label]!)}</span>`:''}</th>`
+      +onPage(gridShown).map(r=>`<tr><th scope="row">${esc(r.label)}${table.meanings?.[r.label]?`<span class="meaning"> · ${esc(table.meanings[r.label]!)}</span>`:''}</th>`
         +gridColumns.map(c=>gridCell(r.cells,c)).join('')
         +(!showTotals||r.total===null?'':value(r.total,'Total',' class="crosstab-total"'))
         +'</tr>').join('')
@@ -1482,7 +1494,7 @@ export function dataTableMarkup(table:DataTable,esc:Escape,{query='',page=0,page
       +(!showTotals?'':`<tfoot><tr><th scope="row">Total</th>`
         +gridColumns.map(c=>grid.columnTotals[gi(c)]??null).map(v=>v===null?'<td class="crosstab-total"><span class="muted">—</span></td>':value(v,'Total',' class="crosstab-total"')).join('')
         +value(grid.grandTotal,'Total',' class="crosstab-total"')+'</tr></tfoot>')
-      +`</table>`+pages_(framePage(grid.rows.length),framePages(grid.rows.length))
+      +`</table>`+pages_(framePage(gridShown.length),framePages(gridShown.length))
       // WHO SAID THESE COULD BE ADDED. A reader checking a margin is entitled to know whether
       // the table claimed its values count the same thing or a person did, because the two carry
       // different weight -- and because the person can be wrong in a way the file cannot.

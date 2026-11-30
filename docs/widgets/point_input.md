@@ -1,6 +1,6 @@
 # Point data
 
-_Created 2026-10-19 · Updated 2026-11-26_
+_Created 2026-10-19 · Updated 2026-11-30_
 
 **An input widget.** It brings located records into a workflow — one row per thing, each with a
 position and whatever attributes came with it.
@@ -149,6 +149,10 @@ events is something your labels and your weights have to say.
 1861** loads a 188-case line list.
 
 ## History
+
+### 2026-11-30 · One point per record of a wide file (0.20.0)
+
+From a wide file, each record is one point, where a point was made for each of its columns; a column the file had among its values, such as Latitude or Longitude, is offered by name for the coordinates, the record ID and the label; and the melt's key and its value are no longer offered.
 
 ### 2026-11-26 · Its code out of app.ts (0.19.1)
 

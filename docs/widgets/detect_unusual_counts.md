@@ -1,6 +1,6 @@
 # Detect unusual counts
 
-_Created 2026-11-21 · Updated 2026-11-21_
+_Created 2026-11-21 · Updated 2026-11-30_
 
 **An epidemiology widget.** It reads a table of counts per period, such as Cases by period gives, and flags each period
 whose count passes a threshold set from the series' own past. A signal says a count passed a threshold set for few
@@ -65,6 +65,10 @@ formula. Sources: Hutwagner and colleagues, J Urban Health 2003 (EARS, open at P
 (CUSUM); Roberts, Technometrics 1959 (EWMA).
 
 ## History
+
+### 2026-11-30 · The file's own columns (0.3.1)
+
+On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them. Both the period and the series pickers read the table's own measure key, where the series picker had filtered the literal word.
 
 ### 2026-11-21 · The method's computation drawn (0.2.0)
 

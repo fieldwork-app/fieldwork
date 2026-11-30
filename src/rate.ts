@@ -1,5 +1,5 @@
 import type {PointCollection,Scalar,WorkflowNode} from './types.js';
-import type {DataTable} from './data-table.js';
+import {wideRecords,type DataTable} from './data-table.js';
 import type {ChartSummary,Receipt} from './results.js';
 import {sameYear,yearGap} from './reference-period.js';
 
@@ -154,19 +154,18 @@ export function fromTable(table:DataTable,measureKey:string):{id:string;properti
     throw new Error(`"${measureKey}" is the table's only key column, so every row describes the `
       +'same subject and there is nothing to compute a rate for. A rate needs a subject -- a '
       +'supplier, a district, a health zone -- and a measure.');
-  const subjects=new Map<string,{id:string;properties:Record<string,Scalar>}>();
-  for(const row of table.rows){
-    const id=subjectKeys.map(key=>row.key[key]).join(' \u00b7 ');
-    let subject=subjects.get(id);
-    if(!subject){
-      subject={id,properties:Object.fromEntries(subjectKeys.map(key=>[key,row.key[key]]))};
-      subjects.set(id,subject);
-    }
+  // EVERY RECORD, NOT EVERY SUBJECT (PR #14's Copilot review): two records of Alpha, cases 10 and 20 on a population of
+  // 100 each, were one subject, the second overwriting the first: 20 of 100 where the file holds 30 of 200. A record
+  // repeating its keys is numbered in its id, so each stays its own.
+  const whole=wideRecords({keys:table.keys,wide:{measureKey},rows:table.rows})!;
+  const seen=new Map<string,number>();
+  return whole.records.map(record=>{
+    const base=subjectKeys.map(key=>String(record.key[key]??'')).join(' \u00b7 '),n=(seen.get(base)??0)+1;seen.set(base,n);
     // A missing value is left absent rather than written as zero: `computeRate` refuses a
     // denominator it cannot read, and a zero would be a number nobody measured.
-    if(row.value!==null)subject.properties[row.key[measureKey]]=row.value;
-  }
-  return [...subjects.values()];
+    return {id:n>1?`${base} #${n}`:base,properties:{...Object.fromEntries(subjectKeys.map(key=>[key,record.key[key] as Scalar])),
+      ...Object.fromEntries(Object.entries(record.values).filter(([,v])=>v!==null))}};
+  });
 }
 
 /** A WIDE TABLE, ONE ROW PER SUBJECT (2026-11-09): the numerator and the denominator are columns of the same row, a

@@ -6,10 +6,12 @@ import {quadToN3} from '../build/study-area.js';
 const {namedNode:n}=DataFactory,fw='urn:fieldwork:',rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#';
 export async function auditRuntimeRun(run){
   const graph=await loadGraph(ontologyFiles),issues=[];
-  for(const text of [run.provenanceN3,...run.receipts.map(r=>r.facts)])graph.addQuads(new Parser().parse(text));
+  // A RECEIPT WITH NO N3 is a known gap, not a parse error (docs/audits/ontology-gaps-and-drift-2026-11-29.md: Append rows
+  // and Measure distance among the 16 widgets that state none). The facts that are there are still checked.
+  for(const text of [run.provenanceN3,...run.receipts.map(r=>r.facts??'')])graph.addQuads(new Parser().parse(text));
   // N3 formula syntax is checked separately; quoted rule graphs are not data for SHACL.
-  for(const receipt of run.receipts)new Parser({format:'N3'}).parse(receipt.input);
-  for(const receipt of run.receipts)graph.addQuads(new Parser().parse(receipt.conclusions.map(quadToN3).join('\n')));
+  for(const receipt of run.receipts)new Parser({format:'N3'}).parse(receipt.input??'');
+  for(const receipt of run.receipts)graph.addQuads(new Parser().parse((receipt.conclusions??[]).map(quadToN3).join('\n')));
   const catalog=JSON.parse(await readFile('widgets/registry.json','utf8'));
   for(const step of run.trace){const plan=n(`${fw}run:${run.runId}:plan:${step.nodeId}`),binding=catalog.widgets.find(w=>w.nodeType===step.type),version=graph.getObjects(plan,n(fw+'catalogVersion'),null)[0]?.value,ref=binding?.releases.find(r=>r.version===version);
     for(const [property,expected] of [['widget',binding?.id],['nodeType',step.type],['catalogVersion',ref?.version],['catalogDigest',ref?.sha256]]){

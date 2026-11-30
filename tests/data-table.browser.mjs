@@ -141,8 +141,8 @@ test('a wide table imports, and the refusals each shape can state still hold',as
     buffer:Buffer.from('psgc_code,y2050,y2100\n1380100000,0.21,0.52\n0303500000,0.19,0.44\n')});
   await expect(page.locator('#table-keys')).toBeVisible();
   await expect(page.locator('#table-shape-alert')).toBeHidden();
-  await expect(page.locator('#table-status')).toContainText('2 subjects');
-  await expect(page.locator('#table-status')).toContainText('4 rows');
+  await expect(page.locator('#table-status')).toContainText('2 rows × 2 value columns');
+  await expect(page.locator('#table-status')).toContainText('= 4 values');
   await expect(page.locator('#table-save')).toBeEnabled();
 
   // A column cannot be both the subject and a variable of it. Reflected in the controls -- the

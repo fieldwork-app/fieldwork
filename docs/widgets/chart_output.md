@@ -1,6 +1,6 @@
 # Chart
 
-_Created 2026-10-28 · Updated 2026-11-26_
+_Created 2026-10-28 · Updated 2026-11-30_
 
 **An output widget.** It draws bars: a set of labelled categories with a number each. It creates a
 named tab in Results and changes nothing about the data it is given.
@@ -246,6 +246,16 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-11-30 · A wide file drawn a panel per column (0.26.0)
+
+A wide file with no panels chosen is drawn one panel per column, each on its own scale and a bar per subject in each, where it drew a bar per melted row (each county once per column, on one scale) captioned "keyed also by measure"; panels by its columns are captioned "one panel for each of its columns".
+
+### 2026-11-30 · The file's own columns (0.25.4)
+
+On a wide file, the transmission tree's case, source and date pickers no longer offer the melted table's measure key.
+"One panel per" and "One series per" offer the file's columns as one choice, *each of its columns*, and "Or one panel
+per column" is not offered there.
 
 ### 2026-11-26 · Its code out of app.ts (0.25.3)
 

@@ -1,4 +1,5 @@
 import type {PointCollection,PointFeature,Position} from './types.js';
+import {wideRecords} from './data-table.js';
 import {readCoordinate,coordinateReport,coordinateSentence,type ReadCoordinate,type CoordinateReport} from './coordinates.js';
 
 const feature=(id:string,name:string,coordinates:Position|null):PointFeature=>({type:'Feature',id,properties:{name},geometry:coordinates?{type:'Point',coordinates}:null});
@@ -22,6 +23,16 @@ type TableRows={keys:string[]; valueField:string; rows:{key:Record<string,unknow
   /** Set where the table was read wide: which key column holds the variable's NAME. See the melt below. */
   wide?:{measureKey?:string}};
 export function tablePoints(table:TableRows,mapping:TableMapping):TablePointsResult{
+  // ONE POINT PER RECORD OF A WIDE FILE (2026-11-30, group C of the pickers): a melted table holds each record once per
+  // column, so a point was made per column and a coordinate column the file had, such as Latitude, was a value of the
+  // melt's key that could not be chosen. The records are put back together first: the subject's keys and every column
+  // of the file, as it had them.
+  const made=table.wide?.measureKey&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+  // A row naming no column keeps the melt's columns rather than inventing one (table-points-melt.test.mjs). Records are
+  // rebuilt whatever the rows' order, and two sharing every key stay two (PR #14's Copilot review).
+  const whole=made&&table.rows.every(row=>String(row.key[made]??'').trim()!=='')?wideRecords(table):undefined;
+  if(whole)table={keys:[...whole.subject,...whole.columns],valueField:'',
+    rows:whole.records.map(r=>({key:{...r.key,...r.values},value:null}))};
   const columns=[...table.keys,...(table.valueField?[table.valueField]:[])];
   for(const [role,column] of [['x (longitude)',mapping.x],['y (latitude)',mapping.y]] as const)
     if(!column||!columns.includes(column))

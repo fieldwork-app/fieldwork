@@ -1,0 +1,72 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:compare_point_sets",
+ "nodeType": "compare_point_sets",
+ "version": "1.0.0",
+ "title": "Compare point sets",
+ "released": "2026-11-30",
+ "implementationStatus": "retired",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['compare_point_sets']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": []
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "original",
+    "type": "points"
+   },
+   {
+    "name": "moved",
+    "type": "points"
+   },
+   {
+    "name": "pumps",
+    "type": "points"
+   }
+  ],
+  "output": "table"
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:PointSetComparison",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Retired into its parts; no activity of this kind is made.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/core.ts",
+   "src/types.ts"
+  ],
+  "definition": "src/core.ts#TYPES"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "major",
+   "description": "Retired into its parts. The practitioner, 2026-11-28: \"Can't compare point sets be addressed by two mean center widgets plus measure distance widget?\" How far the mean centre moved and each centre to its nearest pump are three Measure distance steps on the two Mean centers, stacked by Append rows; they agree with it to the tenth of a metre on Snow's geoprivacy example. How far each point moved, least, median and most, is stated by Move points in a donut, the only step that can pair each moved point with its own original. A saved workflow holding it opens rewritten as those parts, the Append rows under its id and label, with Mean centers made from its point layers where it was given none. Retired outright, with no deprecation period, because nobody outside this project uses it (AGENTS.md). docs/audits/compare-point-sets-retirement.md."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "tests/geoprivacy.test.mjs and tests/compare-by-parts.test.mjs, 2026-11-30: a saved Compare point sets opens as its parts and they give 4.5, 19.4 and 14.9 m, the distances it gave; given no Mean centers it is given them. Node. NOT established: that the parts state in N3 what it stated (fw:centerShift, the nearest pumps); Append rows and Measure distance state no facts, a gap the ontology audit of 2026-11-29 records."
+ }
+}

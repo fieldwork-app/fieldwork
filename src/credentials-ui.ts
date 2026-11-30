@@ -4,6 +4,7 @@ import {credentialsFileName,openIdentity} from './identity-ui.js';
 import {keep,restore,extend,drop} from './session-keep.js';
 import {openManual} from './manual.js';
 import {supabaseKeyProblem} from './supabase-check.js';
+import {makeMovable} from './movable-dialog.js';
 import {checkCredential,hasCheck,type CredentialCheck} from './credential-checks.js';
 export interface CredentialAccess {
  /** Resolve one secret, or throw. Never returns the collection. */
@@ -38,7 +39,18 @@ const OPEN_PADLOCK='<svg class="padlock" aria-hidden="true" viewBox="0 0 16 16" 
 const CLOSED_PADLOCK='<svg class="padlock" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5.5 7V4.5a2.5 2.5 0 0 1 5 0V7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 
 export function installCredentials(button:HTMLButtonElement,identify?:Identify):CredentialAccess{
- let dialog:HTMLDialogElement|undefined,dirty=false,operation=0,lastInteraction=Date.now();
+ let dialog:HTMLDialogElement|undefined,editing:string|undefined,dirty=false,operation=0,lastInteraction=Date.now();
+/** AN ENTRY LOADED INTO THE FORM TO EDIT (the practitioner, 2026-11-30): its reference, provider, label, origin and
+ *  repository; never its key, which is typed again. */
+function editEntry(entry:{ref:string;provider:string;label:string;origin:string;repository?:string}):void{
+  if(!dialog)return;editing=entry.ref;
+  const field=(id:string,value:string)=>{dialog!.querySelector<HTMLInputElement>('#credential-'+id)!.value=value;};
+  field('ref',entry.ref);field('provider',entry.provider);field('label',entry.label===entry.ref?'':entry.label);field('origin',entry.origin);
+  field('repository',entry.repository??'');field('secret','');
+  dialog.querySelector<HTMLElement>('#credential-error')!.hidden=true;refresh();
+  const secret=dialog.querySelector<HTMLInputElement>('#credential-secret')!;
+  dialog.querySelector<HTMLElement>('#credential-edit')!.scrollIntoView({block:'nearest'});secret.focus();
+}
  // KEPT THROUGH A RELOAD while unlocked (2026-11-16, `session-keep.ts`), encrypted; dropped the moment it locks.
  let resuming=false,extendedAt=0;
  // HOW MANY KEYS ARE OPEN, not only that the session is (2026-11-18: the practitioner saw "unlocked" having opened no
@@ -62,7 +74,11 @@ export function installCredentials(button:HTMLButtonElement,identify?:Identify):
   :count===0
    ?'New collection, empty and active in this tab. Add a credential below, then download an encrypted file to keep it.'
    :`${count} credential${count===1?'':'s'} active in this tab. ${dirty?'Not yet saved to a file \u2014 download to keep them.':'Download again after editing.'}`;
-  const list=dialog.querySelector<HTMLElement>('#credential-list')!;list.replaceChildren();for(const entry of session.list()){const row=document.createElement('div'),text=document.createElement('span'),remove=document.createElement('button');text.textContent=`${entry.label} (${entry.ref}) · ${entry.provider} · ${entry.origin}${entry.repository?` · for ${entry.repository}`:''} `;remove.type='button';remove.className='button small';remove.textContent='Delete';remove.setAttribute('aria-label',`Delete ${entry.ref}`);remove.onclick=()=>{session.replace(session.snapshot().filter(v=>v.ref!==entry.ref));dirty=true;refresh();};row.append(text,remove);
+  const list=dialog.querySelector<HTMLElement>('#credential-list')!;list.replaceChildren();for(const entry of session.list()){const row=document.createElement('div'),text=document.createElement('span'),remove=document.createElement('button');text.textContent=`${entry.label} (${entry.ref}) · ${entry.provider} · ${entry.origin}${entry.repository?` · for ${entry.repository}`:''} `;remove.type='button';remove.className='button small';remove.textContent='Delete';remove.setAttribute('aria-label',`Delete ${entry.ref}`);remove.onclick=()=>{session.replace(session.snapshot().filter(v=>v.ref!==entry.ref));if(editing===entry.ref)editing=undefined;dirty=true;refresh();};
+   // EDIT (the practitioner, 2026-11-30): the entry's settings loaded into the form below, its key left to type again.
+   const edit=document.createElement('button');edit.type='button';edit.className='button small';edit.textContent='Edit';
+   edit.setAttribute('aria-label',`Edit ${entry.ref}`);edit.onclick=()=>editEntry(entry);
+   row.append(text,edit,remove);
    // EVERY KEY WITH A CHECK IS CHECKED HERE, ON THE SPOT (experiment 233's spike for Supabase; every provider with a
    // check from 2026-11-29, `credential-checks.ts`): one request, and what came back in words beneath the row.
    if(hasCheck(entry.provider)){const check=document.createElement('button'),said=checks.get(entry.ref);
@@ -74,10 +90,15 @@ export function installCredentials(button:HTMLButtonElement,identify?:Identify):
       .catch(()=>({ok:false,said:'The check stopped before it had an answer. Check again.'}))
       .then(result=>{if(generation!==session.generation)return;
        if(result)checks.set(entry.ref,result);else checks.delete(entry.ref);refresh();});};
-    row.insertBefore(check,remove);
-    if(said&&said!=='asking'){const line=document.createElement('p');line.className=`field-check ${said.ok?'is-good':'is-bad'}`;line.setAttribute('role','status');line.textContent=said.said;row.append(line);}}
+    row.insertBefore(check,edit);
+    if(said&&said!=='asking'){const line=document.createElement('p');line.className=`field-check ${said.ok?'is-good':said.unknown?'':'is-bad'}`;line.setAttribute('role','status');line.textContent=said.said;row.append(line);}}
    list.append(row);}
-  dialog.querySelector<HTMLFieldSetElement>('#credential-edit')!.disabled=!session.unlocked;dialog.querySelector<HTMLButtonElement>('#credential-download')!.disabled=!session.unlocked;
+  dialog.querySelector<HTMLFieldSetElement>('#credential-edit')!.disabled=!session.unlocked;
+  // AN EDIT SAYS SO: the form's legend and its button, until it is saved or cancelled.
+  if(editing&&!session.list().some(e=>e.ref===editing))editing=undefined;
+  dialog.querySelector<HTMLElement>('#credential-edit-legend')!.textContent=editing?`Edit ${editing}`:'Add or replace a credential';
+  dialog.querySelector<HTMLElement>('#credential-add')!.textContent=editing?'Update and activate':'Add and activate';
+  dialog.querySelector<HTMLElement>('#credential-cancel-edit')!.hidden=!editing;dialog.querySelector<HTMLButtonElement>('#credential-download')!.disabled=!session.unlocked;
  // Confirmation guards against a typo that would make a NEW file permanently unopenable.
  // Unlocking an existing file needs none: a wrong passphrase fails and can simply be retried.
  dialog.querySelector<HTMLElement>('#credential-download-passphrase')!.hidden=!session.unlocked;
@@ -99,16 +120,21 @@ export function installCredentials(button:HTMLButtonElement,identify?:Identify):
  button.onclick=()=>{
   if(dialog){dialog.focus();return;}
   lastInteraction=Date.now();const d=document.createElement('dialog');dialog=d;d.id='credential-dialog';d.setAttribute('aria-labelledby','credential-title');
-  d.innerHTML=`<h2 id="credential-title">Credentials</h2><p><button type="button" class="text-button manual-button" id="credential-manual"><span aria-hidden="true">\u25a4</span> Read the manual for Credentials</button></p><p>Keep credentials in a separate encrypted file on your computer. Unlocked keys stay unlocked through a reload, kept encrypted in this browser, and lock after ${Math.round(session.idleMs/60000)} minutes without use or when you press Lock. Unlocking a GitHub token also confirms who you are, so projects you create carry your name.</p><p id="credential-status" role="status"></p><p id="credential-identity" role="status"></p><div id="credential-list"></div><label class="field-label" for="credential-file">Encrypted credential file</label><input id="credential-file" type="file" accept=".fwcredentials"><label class="field-label" for="credential-password">File passphrase</label><input id="credential-password" type="password" autocomplete="off" maxlength="1024"><div id="credential-download-passphrase" hidden><label class="field-label" for="credential-confirm">Confirm download passphrase</label><input id="credential-confirm" type="password" autocomplete="off" maxlength="1024"><p id="credential-match" class="field-check" aria-live="polite"></p><p class="muted">To download, enter a long unique passphrase, at least 12 characters, in both boxes above. There is no password recovery. This creates a new file; it does not overwrite your original.</p></div><button id="credential-unlock" class="button">Unlock and activate</button><button id="credential-new" class="button">Start a new collection</button><p>Loading or creating replaces the current session collection. Download edits first if you want to keep them.</p><fieldset id="credential-edit"><legend>Add or replace a credential</legend><label class="field-label" for="credential-ref">Reference (same reference replaces an existing key)</label><input id="credential-ref" maxlength="64"><label class="field-label" for="credential-provider">Provider identifier</label><input id="credential-provider" maxlength="64"><label class="field-label" for="credential-label">Label (optional; the reference if left empty)</label><input id="credential-label" maxlength="120"><label class="field-label" for="credential-origin">Allowed HTTPS origin</label><input id="credential-origin" maxlength="200"><label class="field-label" for="credential-repository">Repository it is for (GitHub tokens; owner/name)</label><input id="credential-repository" maxlength="141" autocomplete="off" spellcheck="false"><label class="field-label" for="credential-secret">API key</label><input id="credential-secret" type="password" autocomplete="off" maxlength="4096"><button id="credential-add" class="button">Add and activate</button></fieldset><p id="credential-error" role="alert" hidden></p><div class="credential-actions"><button id="credential-close" class="button">Close</button><button id="credential-lock" class="button">Lock and discard session</button><button id="credential-download" class="button primary">Download encrypted credentials</button></div>`;
-  document.body.append(d);const input=(id:string)=>d.querySelector<HTMLInputElement>('#credential-'+id)!,error=d.querySelector<HTMLElement>('#credential-error')!;let busy=false;
+  d.innerHTML=`<h2 id="credential-title">Credentials</h2><p><button type="button" class="text-button manual-button" id="credential-manual"><span aria-hidden="true">\u25a4</span> Read the manual for Credentials</button></p><p>Keep credentials in a separate encrypted file on your computer. Unlocked keys stay unlocked through a reload, kept encrypted in this browser, and lock after ${Math.round(session.idleMs/60000)} minutes without use or when you press Lock. Unlocking a GitHub token also confirms who you are, so projects you create carry your name.</p><p id="credential-status" role="status"></p><p id="credential-identity" role="status"></p><div id="credential-list"></div><label class="field-label" for="credential-file">Encrypted credential file</label><input id="credential-file" type="file" accept=".fwcredentials"><label class="field-label" for="credential-password">File passphrase</label><input id="credential-password" type="password" autocomplete="off" maxlength="1024"><div id="credential-download-passphrase" hidden><label class="field-label" for="credential-confirm">Confirm download passphrase</label><input id="credential-confirm" type="password" autocomplete="off" maxlength="1024"><p id="credential-match" class="field-check" aria-live="polite"></p><p class="muted">To download, enter a long unique passphrase, at least 12 characters, in both boxes above. There is no password recovery. This creates a new file; it does not overwrite your original.</p></div><button id="credential-unlock" class="button">Unlock and activate</button><button id="credential-new" class="button">Start a new collection</button><p>Loading or creating replaces the current session collection. Download edits first if you want to keep them.</p><fieldset id="credential-edit"><legend id="credential-edit-legend">Add or replace a credential</legend><label class="field-label" for="credential-ref">Reference (same reference replaces an existing key)</label><input id="credential-ref" maxlength="64"><label class="field-label" for="credential-provider">Provider identifier</label><input id="credential-provider" maxlength="64"><label class="field-label" for="credential-label">Label (optional; the reference if left empty)</label><input id="credential-label" maxlength="120"><label class="field-label" for="credential-origin">Allowed HTTPS origin</label><input id="credential-origin" maxlength="200"><label class="field-label" for="credential-repository">Repository it is for (GitHub tokens; owner/name)</label><input id="credential-repository" maxlength="141" autocomplete="off" spellcheck="false"><label class="field-label" for="credential-secret">API key</label><input id="credential-secret" type="password" autocomplete="off" maxlength="4096"><button id="credential-add" class="button">Add and activate</button><button id="credential-cancel-edit" class="button" type="button" hidden>Cancel</button></fieldset><p id="credential-error" role="alert" hidden></p><div class="credential-actions"><button id="credential-close" class="button">Close</button><button id="credential-lock" class="button">Lock and discard session</button><button id="credential-download" class="button primary">Download encrypted credentials</button></div>`;
+  document.body.append(d);makeMovable(d,d.querySelector<HTMLElement>('#credential-title')!,'credentials');const input=(id:string)=>d.querySelector<HTMLInputElement>('#credential-'+id)!,error=d.querySelector<HTMLElement>('#credential-error')!;let busy=false;
   const clear=()=>{for(const el of d.querySelectorAll<HTMLInputElement>('input'))el.value='';};
-  d.onclose=()=>{operation++;clear();d.remove();if(dialog===d)dialog=undefined;};
+  d.onclose=()=>{operation++;editing=undefined;clear();d.remove();if(dialog===d)dialog=undefined;};
   const fail=(e:unknown)=>{error.textContent=e instanceof Error?e.message:'Credential operation failed.';error.hidden=false;error.scrollIntoView({block:'nearest'});};
   const action=(name:string,fn:()=>void)=>{d.querySelector<HTMLButtonElement>('#credential-'+name)!.onclick=()=>{error.hidden=true;try{fn();}catch(e){fail(e);}};};
+  d.querySelector<HTMLButtonElement>('#credential-cancel-edit')!.onclick=()=>{editing=undefined;
+    for(const f of ['ref','provider','label','origin','repository','secret'])input(f).value='';error.hidden=true;refresh();};
   action('close',()=>d.close());action('lock',()=>session.lock());action('new',()=>{if(busy)return;session.replace([]);dirty=true;refresh();});
   action('add',()=>{if(busy)return;const entry={ref:input('ref').value.trim(),provider:input('provider').value.trim(),label:input('label').value.trim()||input('ref').value.trim(),origin:input('origin').value.trim(),secret:input('secret').value,...(input('repository').value.trim()?{repository:input('repository').value.trim()}:{})};
    // A SECRET KEY NEVER ENTERS THE FILE: it is refused here, whatever provider it is entered under.
-   const problem=supabaseKeyProblem(entry.secret);if(problem){input('secret').value='';throw new Error(problem);}checks.delete(entry.ref);session.replace([...session.snapshot().filter(v=>v.ref!==entry.ref),entry]);input('secret').value='';dirty=true;refresh();});
+   if(editing&&!entry.secret){input('secret').focus();throw new Error('Enter the API key again: it is not shown, so an edit needs it typed.');}
+   const problem=supabaseKeyProblem(entry.secret);if(problem){input('secret').value='';throw new Error(problem);}checks.delete(entry.ref);
+   const was=editing;if(was)checks.delete(was);
+   session.replace([...session.snapshot().filter(v=>v.ref!==entry.ref&&v.ref!==was),entry]);input('secret').value='';editing=undefined;dirty=true;refresh();});
   /** WHO THIS TOKEN BELONGS TO, asked once at unlock and never again until the next one.
    *
    *  Failure here is NOT an unlock failure and must not be shown as one: the credentials are

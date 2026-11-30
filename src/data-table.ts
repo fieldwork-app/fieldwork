@@ -421,19 +421,55 @@ export function tableReceipt(node:{id:string;params:{label:string;unit?:string;d
  *  receipt. The practitioner: *"And could be a dangerous interpretation."* It is, because an epidemiologist reads the
  *  row count of a line list as a count of cases, and the number is true of the long table the application holds and
  *  false of the thing it is taken for. Counted from the subject keys the melt declared, never inferred. */
-export function recordsOf(table:Pick<DataTable,'wide'|'rows'|'rowCount'>):{count:number; noun:'record'|'row'}{
+export function recordsOf(table:Pick<DataTable,'wide'|'rows'|'rowCount'>&{keys?:string[]}):{count:number; noun:'record'|'row'}{
   const measureKey=table.wide?.measureKey;
   if(!measureKey||!table.rows.length)return {count:table.rowCount,noun:'row'};
   // ONE ROW PER RECORD, NOT PER DISTINCT SUBJECT. The melt emits one row per record per variable, so the rows carrying
   // any one variable's name are the records. Counting distinct subject keys instead collapsed the 84 bat records that
   // repeat every column, reporting 18,325 for 18,409 -- a smaller misstatement of the same kind as the one this counts
   // against, and two identical rows of a line list are two records.
+  // EVERY RECORD, WHATEVER COLUMNS IT HAS (PR #14's Copilot review): counting the first column's rows missed a record
+  // that column was empty for, in a ragged file, so the grid showed two records under a label saying one.
+  if(table.keys?.includes(measureKey)){const whole=wideRecords(table as Parameters<typeof wideRecords>[0]);
+    if(whole?.records.length)return {count:whole.records.length,noun:'record'};}
   const first=String(table.rows[0]!.key[measureKey]??'');
   const count=table.rows.filter(row=>String(row.key[measureKey]??'')===first).length;
   return count?{count,noun:'record'}:{count:table.rowCount,noun:'row'};
 }
+/** A WIDE FILE'S RECORDS, PUT BACK TOGETHER (PR #14's Copilot review, 2026-11-30): whatever order the melted rows are in,
+ *  and never merging two records that share every key. A row joins the first record with its keys whose column is
+ *  still empty; a filled column starts another record, as the table frame does (`declaredFrame`). Records in the order
+ *  they first appear, each with the melted rows it came from. Undefined for a table that was not melted. */
+export interface WideRecord {key:Record<string,unknown>;values:Record<string,number|null>;rows:number[]}
+export function wideRecords(table:{keys:string[];wide?:{measureKey?:string};rows:{key:Record<string,unknown>;value:unknown}[]}):
+  {subject:string[];columns:string[];records:WideRecord[]}|undefined{
+  const made=table.wide?.measureKey&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+  if(!made)return undefined;
+  const subject=table.keys.filter(k=>k!==made),columns:string[]=[],records:WideRecord[]=[];
+  // THE N-TH ROW OF A COLUMN FOR ONE SUBJECT GOES TO THAT SUBJECT'S N-TH RECORD, which is the first record still lacking
+  // that column; counted, not searched for (PR #14's Copilot review: the search made a file whose key repeats take time
+  // in the square of its rows, 4.4 s for 40,000).
+  const open=new Map<string,{records:WideRecord[];filled:Map<string,number>}>(),seenColumns=new Set<string>();
+  table.rows.forEach((row,i)=>{
+    const column=String(row.key[made]??''),id=subject.map(k=>String(row.key[k]??'')).join('\u0000');
+    if(!seenColumns.has(column)){seenColumns.add(column);columns.push(column);}
+    let held=open.get(id);if(!held){held={records:[],filled:new Map()};open.set(id,held);}
+    const at=held.filled.get(column)??0;held.filled.set(column,at+1);
+    let record=held.records[at];
+    if(!record){record={key:Object.fromEntries(subject.map(k=>[k,row.key[k]])),values:Object.create(null) as Record<string,number|null>,rows:[]};held.records.push(record);records.push(record);}
+    record.values[column]=typeof row.value==='number'?row.value:row.value===null||row.value===undefined?null:Number(row.value);
+    record.rows.push(i);
+  });
+  return {subject,columns,records};
+}
+/** THE KEY COLUMNS AS THE FILE HAD THEM (2026-11-30, the column pickers): a melted table's keys less the key the melt
+ *  made, which holds the file's column names and is not a column of the file. A table read long keeps all its keys. */
+export function fileKeyColumns(table:Pick<DataTable,'keys'|'wide'>):string[]{
+  const made=table.wide?.measureKey;
+  return made?table.keys.filter(k=>k!==made):[...table.keys];
+}
 /** That count said: "18,409 records" for a melted table, "92,045 rows" for one the file already held long. */
-export const recordsSaid=(table:Pick<DataTable,'wide'|'rows'|'rowCount'>):string=>{
+export const recordsSaid=(table:Pick<DataTable,'wide'|'rows'|'rowCount'>&{keys?:string[]}):string=>{
   const {count,noun}=recordsOf(table);
   return `${count.toLocaleString('en-US')} ${noun}${count===1?'':'s'}`;
 };

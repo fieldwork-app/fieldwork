@@ -1,6 +1,6 @@
 # Two-by-two table
 
-_Created 2026-10-26 · Updated 2026-11-19_
+_Created 2026-10-26 · Updated 2026-11-30_
 
 **The analysis under the table.** It takes four counts — two groups by two outcomes — and reports
 the risk in each group, the risk ratio, the odds ratio and the risk difference, each naming the
@@ -232,6 +232,10 @@ house supplied by each water company?*
 The MERS-CoV example: *Death by sex, a two-by-two*.
 
 ## History
+
+### 2026-11-30 · The file's own columns (0.8.4)
+
+On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them.
 
 ### 2026-11-19 · What to do is the application's, not the draft's (0.8.2)
 

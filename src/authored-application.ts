@@ -15,7 +15,7 @@
  */
 import type {PointCollection,PointFeature,Scalar} from './types.js';
 import {closestColumn} from './ruleset-json.js';
-import type {DataTable} from './data-table.js';
+import {wideRecords,type DataTable} from './data-table.js';
 import type {ReasonerQuad} from './worker-types.js';
 
 /** One thing the rules are applied to, whatever shape it arrived in.
@@ -88,23 +88,19 @@ export const isWide=(table:DataTable):table is DataTable&{wide:NonNullable<DataT
  *  subject reaches every one of its rows. A measure with no value is left absent, never written as zero. */
 export function wideSubjects(table:DataTable&{wide:NonNullable<DataTable['wide']>}):
   {records:SubjectRecord[];rowSubject:number[];subjectKey:Record<string,string>[]}{
-  const {measureKey,subjectKeys}=table.wide;
-  const index=new Map<string,number>(),records:SubjectRecord[]=[],subjectKey:Record<string,string>[]=[],rowSubject:number[]=[];
-  for(const row of table.rows){
-    const id=subjectKeys.map(k=>row.key[k]??'').join('\u001f');
-    let at=index.get(id);
-    if(at===undefined){
-      at=records.length;index.set(id,at);
-      const key=Object.fromEntries(Object.entries(row.key).filter(([k])=>k!==measureKey));
-      subjectKey.push(key);
-      records.push({id:`subject-${at}`,label:subjectKeys.map(k=>row.key[k]).join(' · ')||`Subject ${at+1}`,
-        // A number brought as a key, by Relate, read as a number here too (2026-11-14: a census share related onto a
-        // wide table of shares was unreadable to the rules, while the same column on a long table was read).
-        properties:{...key,...numbersOf(key,table.numericKeys)}});
-    }
-    rowSubject.push(at);
-    if(row.value!==null)records[at]!.properties[row.key[measureKey]!]=row.value;
-  }
+  const {subjectKeys}=table.wide;
+  // EVERY RECORD, NOT EVERY SUBJECT (PR #14's Copilot review, 2026-11-30): two records sharing their keys were one subject,
+  // the second's values written over the first's, as Rate's were. Rebuilt by `wideRecords`, whatever the rows' order.
+  const whole=wideRecords(table)!,records:SubjectRecord[]=[],subjectKey:Record<string,string>[]=[],rowSubject:number[]=new Array(table.rows.length);
+  whole.records.forEach((record,at)=>{
+    const key=Object.fromEntries(Object.entries(record.key).map(([k,v])=>[k,String(v??'')]));
+    subjectKey.push(key);
+    records.push({id:`subject-${at}`,label:subjectKeys.map(k=>key[k]).join(' · ')||`Subject ${at+1}`,
+      // A number brought as a key, by Relate, read as a number here too (2026-11-14: a census share related onto a
+      // wide table of shares was unreadable to the rules, while the same column on a long table was read).
+      properties:{...key,...numbersOf(key,table.numericKeys),...Object.fromEntries(Object.entries(record.values).filter(([,v])=>v!==null))}});
+    for(const r of record.rows)rowSubject[r]=at;
+  });
   return {records,rowSubject,subjectKey};
 }
 

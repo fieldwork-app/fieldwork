@@ -73,7 +73,7 @@ const CUSTOM_STUDS={
   'access':'Retired 2026-10-12 with the access widget; kept so archived definitions resolve.',
   'coverage-check':'Produced by the retired coverage check and consumed by nothing live.',
   'ground':'A printed map must not reach clip_raster or sample_raster: sampling it returns the colour of a line. Resolved by a second producer (Natural Earth as ground), or folded back.',
-  'mean-center':'The mean of point coordinates is not a polygon centroid; compare_point_sets is its consumer.',
+  'mean-center':'The mean of point coordinates is not a polygon centroid. Read by any step taking points (portAccepts, 2026-11-20); compare_point_sets, retired 2026-11-30, declared it.',
   'point-comparison':'A two-set comparison drawn only by its own map.',
   'satellite-product':'A catalog search without a chosen product searches nothing (experiment 179, D4). One producer, find_satellite_products; one consumer, search_satellite_catalog.',
   // 'satellite-files' left this list 2026-11-11: Sample a raster reads it, and so does the archived definition of the

@@ -3,6 +3,93 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.209.0 — In development
+
+- **PR #14's Copilot review, five findings, each with a test that failed first:** a wide file's records are rebuilt by
+  one function (`wideRecords`) whatever the order of its rows, and two records sharing every key stay two. Deduplicate
+  no longer falls back to comparing single cells when rows are sorted by column, which removed records that were not
+  repeats, and keeps the input's other findings; Point data and Regression no longer merge records that share their
+  keys; Total within groups' shares are taken within each column of a wide file (North's total, 85.7% where it said 42.9%).
+- **PR #14's Copilot review, rounds two to seven, twenty-one findings, each with a test that failed first.** On a wide file:
+  Select rows, Total within groups, Regression's preview, Chart and every record count read records, not melted rows, a
+  record missing a column among them; two records sharing their keys keep their own values and can be totalled; a chart
+  keeps a column's declared codes and a date axis; Relate refuses a name the first file already has as a column;
+  Deduplicate reads the table that arrives and refuses a column it lacks; Rate offers a numeric key column, and Rate and
+  Apply ruleset count two records sharing their keys as two (30 of 200, where the second had overwritten the first). Records are
+  rebuilt in time that grows with the rows (40,000 under one key took 4.4 s). PubMed Central's summary is checked, an
+  error recorded as a failure. A moved Credentials dialog comes back on screen when the window narrows.
+- **Compare point sets retired into its parts** ([the audit](docs/audits/compare-point-sets-retirement.md); the
+  practitioner, 2026-11-28: *"Can't compare point sets be addressed by two mean center widgets plus measure distance
+  widget?"*). Snow's geoprivacy example measures the centre shift and each centre's nearest pump with three Measure
+  distance steps, stacked by Append rows: 4.5, 19.4 and 14.9 m, as before. **Move points in a donut** states how far its
+  points moved, least, median and most, in its Result and receipt, `donut_geomask` 0.6.0. A saved workflow holding
+  Compare point sets opens as its parts. **Not kept:** the centre shift and nearest pumps as N3 facts; Append rows and
+  Measure distance state none yet, a gap the ontology audit of 2026-11-29 records. `compare_point_sets` 1.0.0, retired.
+- **Credentials: Edit** (the practitioner, 2026-11-30). Each key has an **Edit** button that loads its reference,
+  provider, label, address and repository into the form, which then reads **Update and activate**; the key itself is
+  typed again, never shown. A new reference in an edit replaces the entry. **Cancel** leaves it as it was.
+- **Opening an identity file saves nothing** (the practitioner, 2026-11-30: *"It should not be automatic, unless I added
+  a new identity item"*). A file made before 2026-11-21, with no key for encrypted backups, used to be given one and
+  downloaded on every Open. It now opens as it is, says it has no such key, and offers **Add the key and save the new
+  file**.
+- **CI's WebKit verify: 120 minutes, one test file at a time** (from the `webkit-time-and-workers` branch). A run was
+  cancelled at 75 minutes with 690 of 707 tests run; two files at a time brought back the service worker's refusal.
+- **Find literature's sources, revised** (the practitioner, 2026-11-30): Semantic Scholar removed for its unreliability
+  (4 of 12 keyed requests answered); PubMed Central added; medRxiv's preprints reached through Europe PMC, with a choice
+  to leave preprints out; Cochrane systematic reviews only, by ISSN, in every source; SciELO, LILACS and the Cochrane
+  Library as searches run by hand, none of them searchable from a page (measured). Semantic Scholar's Check in
+  Credentials, and its manual sections, are gone. A work found by hand is added by its DOI, looked up in Crossref and
+  shown first, recorded with who added it and where it was found. `find_literature_for_terms` 0.3.0.
+- **A wide file is shown wide in every view of its step** (the practitioner, 2026-11-29: *"make sure there are no left
+  overs"*): Data quality's Records and Quick look list the file's own columns, not *measure* and *value*; Results' search
+  keeps a wide table wide, with "N of M rows"; Tabular data's import status and its node on the canvas count records and
+  name the file's subject and columns; Total within groups' and Append rows' Before panes show each table wide, with its
+  records counted. `table_input` 0.26.1, `group_table` 0.7.1, `append_rows` 0.7.1. The column pickers are next.
+- **The column pickers, group A** (decided 2026-11-29): on a wide file, Map terms to a vocabulary, Transmission
+  chains, Two-by-two, Deduplicate, Detect unusual counts, Find health facilities and Chart's transmission tree no longer
+  offer the melted table's measure key, nor its value where a column must be text. No result changes. Detect's period
+  picker offered it too, found by the test. Patch releases of all seven.
+- **Chart draws a wide file a panel per column** (group C, the last): with no panels chosen it drew each county once
+  per column on one scale ("Alpha", "Alpha#2"). 70 chart and walkthrough tests ran with no figure broken; six needing
+  outside packages were not run. `chart_output` 0.26.0.
+- **Deduplicate compares a wide file's records whole** (group C): blocking on a record's key put its own columns
+  together as candidate pairs; records are now compared as the file's rows, its columns chosen by name. `deduplicate_points` 0.5.0.
+- **Regression on a wide file is fitted on its records** (group C): one row per record, each of the file's columns a
+  variable named by its own name, where it was fitted on melted rows. `regression` 0.10.0.
+- **Point data from a wide file: one point per record, coordinates from its own columns** (group C): a point was
+  made per column, and Latitude or Longitude read among the values could not be chosen. `point_input` 0.20.0.
+- **Select rows by a column of a wide file** (group C): ticking values of one of the file's columns, or a range on it,
+  keeps or leaves out whole records, counted in records; "counties whose total is at least 150" can now be asked.
+  `select_rows` 0.6.0.
+- **Relate brings a wide second table's column by its name** (group C): its own columns are offered and the one chosen
+  is brought once per row, where only the value, a mix of every column, could be. `relate_table` 0.16.0.
+- **Join table to area maps one chosen column of a wide file** (group C): its columns are offered as the column to
+  map, the first taken and said to be where none is chosen; each part takes it once, where the first stored row won and
+  every part was "more than one row". `join_table_to_area` 0.8.0.
+- **Total within groups on a wide file totals each column on its own** (group C, decided by the practitioner
+  2026-11-29): grouped by region, a melted table of total, male and female added all three into one number (600 where
+  the total is 300); a count counted records times columns. The receipt counts records and groups. No worked example's
+  numbers moved among the 59 tests run; six that need outside packages were not run. Grouped by its whole subject,
+  a wide table is now refused as having nothing to total, where it summed each row's columns. `group_table` 0.7.1.
+- **The column pickers, group B:** Rate reads a wide file as it was declared, its columns as numerator and denominator,
+  and stops asking whether the table holds one row per measure; Chart offers a wide file's columns as panels or series
+  in the file's words (*each of its columns*), not as a column called measure. `rate` 0.6.1, `chart_output` 0.25.4.
+- **Credentials: Check for Esri and CARTO keys, and the dialog moves** (the practitioner, 2026-11-30). Esri refuses a
+  wrong key in its own words; CARTO's tiles answer any key or none (measured), so its Check says it cannot confirm the
+  key. The dialog is dragged by its title, so it sits beside the detached manual, and reopens where it was left.
+- **Tests that passed on text nobody could see** (`docs/audits/test-reliance-audit.md`, asked by the practitioner): six
+  of 192 tests reading a whole container passed on the hidden N3 tab or a closed fold. Each now asserts what a person
+  sees; all six still pass, so no defect was hidden behind them. Whole-container assertions are counted in the gate,
+  139, and may only fall (`validate:test-assertions`). Of 17 past gate failures, 7 were real defects.
+- **PR #14's review, five findings, each with a test that failed first:** Results' search filters the grid or frame
+  already drawn, so it never re-pivots a table out from under its suppression (a masked count was shown); a row
+  matches only on what is visible, so a hidden count or a withheld share never decides whether it appears; a declared
+  wide table keeps its shape at any width (13 columns fell back to measure and value); Undo and Redo clear a stopped
+  step's reason; and a stopped step is no longer described as one the run went on without.
+- **The step that stops a run says why, in its own Inspector**: it said *Not run yet*, and only a passing toast named
+  the reason. Found because a browser test that claimed this passed on a release note holding the same words; it now
+  reads the step's Result.
+
 ## 0.208.0 — In development
 
 - **PR #13's review, four findings, each with a test that failed first:** a year read back from a shared workflow is

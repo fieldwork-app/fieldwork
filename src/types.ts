@@ -590,6 +590,8 @@ export interface ParamsByType {
   find_literature_for_terms:{label:string;conceptColumn:string;termColumn:string;
     exclude?:string[];years?:{from?:number;to?:number};openAccessOnly?:boolean;language?:string;
     scope?:'title-abstract'|'everything';sources:import('./literature-query.js').LiteratureSource[];
+    /** Cochrane systematic reviews only (2026-11-30). */ cochraneOnly?:boolean;
+    /** Preprints, medRxiv's among them, kept unless left out (2026-11-30). */ preprints?:'include'|'exclude';
     search?:import('./literature-search.js').LiteratureHistory;searchRef?:string};
   map_terms_to_vocabulary:{label:string;column:string;
     /** WHICH PUBLISHED VOCABULARY the terms are mapped to. One today; the name says "a vocabulary" because adding
@@ -659,6 +661,8 @@ export interface ParamsByType {
    *  rather than assumed, because folding punctuation is what takes South London from 23 of 32
    *  matches to 32 of 32 and a reader is owed the chance to disagree with it. */
   join_table_to_area:{label:string;keyField:string;normalisation:'exact'|'fuzzy';
+    /** WHICH COLUMN OF A WIDE FILE IS MAPPED (2026-11-30). Unset: the file's first. Ignored for a table read long. */
+    valueColumn?:string;
     /** A key column whose values are frames, so each part carries one value per frame. Experiment 168. */
     frameField?:string;
     /** A SECOND COLUMN TO CARRY, as the class each part belongs to rather than as a quantity.
@@ -810,7 +814,7 @@ export type NodeType = keyof ParamsByType;
 export type NodeSpec<K extends NodeType = NodeType> = {[T in K]:{type:T; params:ParamsByType[T] & {label?:string}}}[K];
 /** The node types a saved workflow may still name and no canvas may still hold. A retired widget
  *  never runs, so loading one is a rewrite that must say so, or a refusal that names it. */
-export type RetiredNodeType='places'|'centers'|'output'|'policy'|'access_policy'|'xpert'|'coverage_check'|'rate_ratio'|'derive_value'|'sample_satellite_files_at_points'|'stack_polygons'|'comparison_map'|'reproject';
+export type RetiredNodeType='places'|'centers'|'output'|'policy'|'access_policy'|'xpert'|'coverage_check'|'rate_ratio'|'derive_value'|'sample_satellite_files_at_points'|'stack_polygons'|'comparison_map'|'reproject'|'compare_point_sets';
 /** A node type that still exists but whose contract changed, so a node saved under the old one is
  *  migrated to a different type. `reproject` was a Source holding an imported file; from
  *  2026-10-13 it is a points-to-points transform, and the saved nodes become the `point_input`

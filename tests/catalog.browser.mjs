@@ -58,7 +58,10 @@ test('the widget catalog lists the widgets that can be used and the worked examp
     await page.locator('[data-view="workflow"]').click();
   }
   await page.locator('[data-add="summarize_hull"]').click();
-  await expect(page.locator('.inspector')).toContainText(`summarize_hull ${hull.currentVersion}`);
+  // WHAT A PERSON SEES (docs/audits/test-reliance-audit.md, 2026-11-30): this read the whole Inspector and passed on the closed Version fold.
+  await page.locator('.inspector details.standard-version > summary').click();
+  await expect(page.locator('.inspector .widget-identity')).toBeVisible();
+  await expect(page.locator('.inspector .widget-identity')).toContainText(`summarize_hull ${hull.currentVersion}`);
   await expect(page.locator('.inspector')).toContainText('Compiled into this build');
   if(parity.entries.some(e=>e.widget.endsWith(':summarize_hull'))){
     await page.locator('.inspector details',{hasText:'What was checked'}).first().click();

@@ -25,7 +25,6 @@ import {setupLabEvaluation} from './lab-evaluation-ui.js';
 import {canvasN3} from './canvas-semantics.js';
 import appPackage from '../package.json';
 import {johnSnowExample} from './john-snow.js';
-import {compareInspector,type CompareKit} from './point-comparison-ui.js';
 import {CATCHMENT_TYPES} from './catchments.js';
 import {networkInspector,networkDownloadTick,type NetworkKit} from './network-input-ui.js';
 import {mountCatchmentMap,mountDensityPanel,mountDensityLayers,BASEMAP_OPTIONS,placeOnMap} from './catchment-map.js';
@@ -54,7 +53,7 @@ import type {RegisterEntry} from './facility-matching.js';
 import facilityRegistersJson from '../widgets/facility-registers.json';
 const FACILITY_REGISTERS=facilityRegistersJson.registers as RegisterEntry[];
 import {shiftColumnName} from './relate-table.js';
-import {wideDataTable,declaredWide,recordsSaid} from './data-table.js';
+import {wideDataTable,declaredWide,recordsSaid,fileKeyColumns} from './data-table.js';
 import {columnFor} from './input-data.js';
 import {authoredSubjects} from './authored-application.js';
 import {searchCatalogInspector} from './satellite-catalog-ui.js';
@@ -360,7 +359,7 @@ let sharedSignature='';
 /** A backup about to be imported into a shared repository, set by its button and taken by the import. */
 let pendingShare:{repository:NonNullable<Project['repository']>;at:number}|null=null;
 let incompleteShown=false;
-let workflow=EXAMPLE_TEMPLATES.hagelloch(),selected:string|null|undefined='cases',result:WorkflowRun|null=null,runWorkflow:Workflow|null=null,busy=false,dirty=true,runFailed=false,runIncomplete=false,statuses:Record<string,string>={},history:Workflow[]=[],future:Workflow[]=[],flow:CanvasAPI|null=null,worker:Worker|null=null,seq=0,importNode:string|null=null;
+let workflow=EXAMPLE_TEMPLATES.hagelloch(),selected:string|null|undefined='cases',result:WorkflowRun|null=null,runWorkflow:Workflow|null=null,busy=false,dirty=true,runFailed=false,runIncomplete=false,stoppedWhy:{nodeId:string;message:string}|null=null,statuses:Record<string,string>={},history:Workflow[]=[],future:Workflow[]=[],flow:CanvasAPI|null=null,worker:Worker|null=null,seq=0,importNode:string|null=null;
 let toastTimer:ReturnType<typeof setTimeout>|undefined,activeOutputId:string|null=null,tablePage=0,tableAttributePage=0;
 let tableSort:import('./table-output.js').TableSort|undefined;
 let lastRunMs:number|null=null;
@@ -1033,7 +1032,7 @@ function drawRunProgress(){
 /** THE WIDGETS WHOSE INSPECTOR FOLLOWS THE STANDARD (experiment 186): Name, Inputs, Settings, Result, the links,
  *  Actions, in that order and nothing else, with every setting in the widget's configuration dialog. One at a time,
  *  Relate first; the set grows as each widget is moved, and a check holds them to it. */
-export const STANDARD_INSPECTOR=new Set<NodeType>(['find_literature_for_terms','line_input','search_satellite_catalog','find_satellite_products','transmission_chains','detect_unusual_counts','case_series','regression','point_input','chart_output','raster_input','sample_raster','measure_distance','table_output','relate_table','select_rows','table_input','find_health_facilities','group_table','apply_ruleset','map_output','deduplicate_points','rate','study_area','space_time_scan','map_image_input','two_by_two','append_rows','clip_raster','buffer_point','measure_area','clip_polygons','join_table_to_area','compare_point_sets','clip_points_to_area','summarize_points_to_polygon','summarize_hull','voronoi','isochrone','mean_center','donut_geomask','aggregate_points_to_h3_cell','reachable_nodes','network_input','travel_over_ground','map_terms_to_vocabulary']);
+export const STANDARD_INSPECTOR=new Set<NodeType>(['find_literature_for_terms','line_input','search_satellite_catalog','find_satellite_products','transmission_chains','detect_unusual_counts','case_series','regression','point_input','chart_output','raster_input','sample_raster','measure_distance','table_output','relate_table','select_rows','table_input','find_health_facilities','group_table','apply_ruleset','map_output','deduplicate_points','rate','study_area','space_time_scan','map_image_input','two_by_two','append_rows','clip_raster','buffer_point','measure_area','clip_polygons','join_table_to_area','clip_points_to_area','summarize_points_to_polygon','summarize_hull','voronoi','isochrone','mean_center','donut_geomask','aggregate_points_to_h3_cell','reachable_nodes','network_input','travel_over_ground','map_terms_to_vocabulary']);
 function samplerProduct(node:WorkflowNode){
   const up=(id:string,port:string)=>{const e=workflow.edges.find(x=>x.to===id&&x.port===port);return e?workflow.nodes.find(m=>m.id===e.from):undefined;};
   const search=up(node.id,'files'),find=search?up(search.id,'product'):undefined;
@@ -1216,7 +1215,7 @@ function upstreamKeyValues(node:WorkflowNode,seen=new Set<string>(),
  *  the run instead of failing: Hagelloch runs itself on open, and Describe columns saved while it ran said "The
  *  descriptions could not be saved" (gate 146, 2026-11-13). */
 const runFinished=():Promise<void>=>new Promise(resolve=>{const wait=()=>busy?setTimeout(wait,200):resolve();wait();});
-function change(fn:(w:Workflow)=>void,{spatial=true,requirePersistence=false}={}){if(busy)return false;const previous=structuredClone(workflow);const heldPayloads=heldPayloadsOf(workflow);try{fn(workflow);reconcilePayloadRefs(heldPayloads,workflow);syncProjectManifest(workflow,true);workflow=validateWorkflow(workflow);const persisted=save();if(requirePersistence&&!persisted){const bytes=JSON.stringify(workflow).length;workflow=previous;dropFocus();render();toast(storageRefusal(bytes),{tone:'failure'});return false;}history.push(previous);if(history.length>40)history.shift();future=[];if(spatial){dirty=true;runFailed=false;statuses={};}
+function change(fn:(w:Workflow)=>void,{spatial=true,requirePersistence=false}={}){if(busy)return false;const previous=structuredClone(workflow);const heldPayloads=heldPayloadsOf(workflow);try{fn(workflow);reconcilePayloadRefs(heldPayloads,workflow);syncProjectManifest(workflow,true);workflow=validateWorkflow(workflow);const persisted=save();if(requirePersistence&&!persisted){const bytes=JSON.stringify(workflow).length;workflow=previous;dropFocus();render();toast(storageRefusal(bytes),{tone:'failure'});return false;}history.push(previous);if(history.length>40)history.shift();future=[];if(spatial){dirty=true;runFailed=false;stoppedWhy=null;statuses={};}
   // A WORKFLOW NOT READY TO RUN IS CHECKED AGAIN ON EACH CHANGE (2026-11-20): the message saying what was missing stayed
   // on screen after the practitioner had connected it. Now it goes, and "Not ready to run" with it, once nothing is missing.
   if(runIncomplete){try{executionPlan(workflow);runIncomplete=false;if(incompleteShown){$('#toast').classList.remove('visible');incompleteShown=false;}}
@@ -1649,7 +1648,17 @@ function render(){
   if(!workflow.nodes.length)$('#workflow-state').textContent='Add Study area to begin';
   renderN3();
 }
-function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='compare_point_sets'){d.subtitle='Original + moved + two centers + pumps';d.detail=`UTM zone ${n.params.zone}${n.params.hemisphere==='north'?'N':'S'} · metres`;}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=n.params.keys.length?`${n.params.keys.length} key columns -> ${n.params.valueField}`:'Choose key and value columns';d.detail=n.params.data.rows.length?`${n.params.data.rowCount} rows`:'Import a long-format CSV';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · spherical calculation`;}return d;}
+/** A TABULAR DATA NODE, SAID AS ITS FILE IS (2026-11-29): "1 key columns -> value" and the melted table's rows were the
+ *  long shape, on the canvas, for a file that was wide. A wide file says its subject and its columns; a list its
+ *  columns; only a file that was long says its keys and value column. */
+function tableNodeSubtitle(p:WorkflowNode<'table_input'>['params']):string{
+  const values=p.wide?.valueFields??[];
+  if(p.wide&&!values.length)return `A list: ${p.wide.keys.join(', ')}`;
+  if(p.wide)return `One row per ${p.wide.keys.join(' and ')} \u00b7 ${values.length} column${values.length===1?'':'s'}`;
+  if(!p.keys.length)return 'Choose a file and its columns';
+  return `${p.keys.join(', ')} \u2192 ${p.valueField}`;
+}
+function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=tableNodeSubtitle(n.params);d.detail=n.params.data.rows.length?recordsSaid(declaredWide(n.params.data,n.params.wide)):'Choose a file in Configure\u2026';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · spherical calculation`;}return d;}
 function runEvidenceText(){return result?result.receipts.map(receiptText).join('\n\n')+(result.provenanceN3?'\n\n# WORKFLOW, WIDGET AND REFERENCE PROVENANCE (recorded metadata, not rule premises)\n'+result.provenanceN3:''):'';}
 // A DECLARATION NODE STATES FACTS AND INFERS NOTHING, which is a third kind and not a rule with
 // an empty conclusion list. Added 2026-10-31 with `study_design`: without it a declaration fell
@@ -1863,7 +1872,9 @@ function restoreEdits(nodeId:string,to:number):import('./data-quality-ui.js').Qu
 const qualityViewOf=(nodeId:string)=>{const n=workflow.nodes.find(x=>x.id===nodeId)!;return n.type==='table_input'?tableQualityView(n as WorkflowNode<'table_input'>):qualityViewFor(n);};
 function tableQualityView(n:WorkflowNode<'table_input'>):import('./data-quality-ui.js').QualityView{
   const table=n.params,edits=table.edits??[];
-  const edited=applyTableEdits(table.data,editsAt(edits)),data=edited.table;
+  // THE STEP'S OWN READING, ATTACHED (2026-11-29): the stored table is held without its wide reading, which lives on the
+  // step as `wide`, so without it a wide file was listed here as measure and value.
+  const edited=applyTableEdits(table.data,editsAt(edits)),data=declaredWide(edited.table,table.wide);
   // WIDE, BECAUSE EVERY USER-FACING TABLE IS (the practitioner, 2026-11-24, on finding this dialog showing a wide
   // table melted: *"We should decrease the friction for the user, which means consistency in user-facing views of
   // the tables. We can be efficient using long formats but will result in cognitive dissonance in the user."*).
@@ -2052,8 +2063,8 @@ function renderLibrary(search=''){
     const type=b.dataset.add as NodeType,sample=structuredClone(type==='measure_distance'?{type:'measure_distance' as const,params:{unit:'kilometres' as const}}
       :type==='facility_audit'?{type:'facility_audit' as const,params:{} as Record<string,never>}
       :type==='apply_ruleset'?{type:'apply_ruleset' as const,params:{label:'Apply ruleset',parameters:{}}}
-      :type==='point_grid'?{type:'point_grid' as const,params:{spacingM:250}}:type==='mean_center'?{type:'mean_center' as const,params:{label:'Mean center',zone:30,hemisphere:'north' as const}}:type==='compare_point_sets'?{type:'compare_point_sets' as const,params:{label:'Compare point sets',zone:30,hemisphere:'north' as const}}:type==='comparison_map'?{type:'comparison_map' as const,params:{label:'Point comparison map'}}:type==='donut_geomask'?{type:'donut_geomask' as const,params:{label:'Donut geomasking',innerM:50,outerM:125,seed:42}}:type==='aggregate_points_to_h3_cell'?{type:'aggregate_points_to_h3_cell' as const,params:{label:'H3 cell aggregation',resolution:9,minOccupancy:2}}:type==='network_input'?{type:'network_input' as const,params:{label:'Street network',data:{nodes:[],edges:[],source:'Not prepared'},inputMethod:'file' as const,marginM:250}}:Object.hasOwn(CATCHMENT_TYPES,type)?[...johnSnowExample('snow-voronoi').nodes,...johnSnowExample('snow-isochrone').nodes].find(n=>n.type===type):type==='join_table_to_area'?{type:'join_table_to_area' as const,params:{label:'Values on the study area',keyField:'',normalisation:'fuzzy' as const}}:type==='regression'?{type:'regression' as const,params:{label:'Regression',family:'logistic' as const,outcome:'',exposure:{column:'',as:'categorical' as const},adjust:[],errors:'profile' as const}}:type==='append_rows'?{type:'append_rows' as const,params:{label:'Append rows'}}:type==='select_rows'?{type:'select_rows' as const,params:{label:'Select rows by value',keyColumn:'measure',values:[]}}:type==='relate_table'?{type:'relate_table' as const,params:{label:'Relate a column from another table',on:'',bring:''}}:type==='transmission_chains'?{type:'transmission_chains' as const,params:{label:'Transmission chains'}}:type==='detect_unusual_counts'?{type:'detect_unusual_counts' as const,params:{label:'Detect unusual counts',timeField:'',method:'ears-c1' as const}}
-      :type==='line_input'?{type:'line_input' as const,params:{label:'Line layer',inputMethod:'file' as const}}:type==='group_table'?{type:'group_table' as const,params:{label:'Total within groups',by:[]}}:type==='space_time_scan'?{type:'space_time_scan' as const,params:{label:'Space-time scan',dateField:'',...SCAN_DEFAULTS,seed:newScanSeed()}}:type==='find_satellite_products'?{type:'find_satellite_products' as const,params:{label:'Find satellite products'}}:type==='search_satellite_catalog'?{type:'search_satellite_catalog' as const,params:{label:'Search a satellite catalog',from:'',until:''}}:type==='study_design'?{type:'study_design' as const,params:{label:'Study design',design:'cohort' as const,period:'',unitOfAnalysis:'',note:''}}:type==='two_by_two'?{type:'two_by_two' as const,params:{label:'Two-by-two table',exposureColumn:'',exposed:'',unexposed:'',outcomeColumn:'',caseValue:'',nonCaseValue:'',level:95 as const}}:type==='rate'?{type:'rate' as const,params:{label:'Rate with a denominator',numeratorField:'',denominatorField:'',denominatorUnit:'people' as const,rateKind:'proportion' as const,multiplier:100,minimumDenominator:20,numeratorPeriod:'',denominatorVintage:''}}:type==='case_series'?{type:'case_series' as const,params:{label:'Cases by period',dateField:'',dateKind:'onset' as const,period:'week' as const}}:type==='polygon_input'?{type:'polygon_input' as const,params:{label:'Polygon layer',data:{features:[]}}}:type==='map_image_input'?{type:'map_image_input' as const,params:{label:'Georeferenced map image',image:{width:0,height:0,bytes:0,sha256:''},bounds:[0,0,0,0] as [number,number,number,number],opacity:0.85}}:type==='table_input'?{type:'table_input' as const,params:{label:'Tabular data',keys:[],valueField:'',data:{kind:'data-table' as const,keys:[],valueField:'',rows:[],rowCount:0,missingValueCount:0}}}:type==='deduplicate_points'?{type:'deduplicate_points' as const,params:{label:'Deduplicated records',pointInputCount:2,nameField:'name',nameMatch:'fuzzy' as const,fuzzyThreshold:0.88,blockDistanceM:500,nearDistanceM:50,matchThreshold:2,reviewThreshold:1,decisions:[]}}:type==='clip_points_to_area'?{type:'clip_points_to_area' as const,params:{label:'Points inside the area',keepBoundary:true,showExcluded:true}}:type==='raster_input'?{type:'raster_input' as const,params:{label:'Raster input'}}:type==='fill_interior_gaps'?{type:'fill_interior_gaps' as const,params:{label:'Filled gaps'}}:type==='stack_polygons'?{type:'stack_polygons' as const,params:{label:'Collected polygon layers'}}:type==='travel_time_band'?{type:'travel_time_band' as const,params:{label:'Travel time band',minutes:5}}:type==='reachable_corridor'?{type:'reachable_corridor' as const,params:{label:'Reachable corridor',bufferM:25,zone:30,hemisphere:'north' as const}}:type==='reachable_nodes'?{type:'reachable_nodes' as const,params:{label:'Reachable junctions',minutes:10,speedMPerMin:80,direction:'outbound' as const,travelMode:'walking' as const}}:type==='snap_to_network'?{type:'snap_to_network' as const,params:{label:'Snap sites to the network',zone:30,hemisphere:'north' as const,maxSnapM:150}}:type==='summarize_combined_area'?{type:'summarize_combined_area' as const,params:{label:'Combined area',zone:30,hemisphere:'north' as const}}:type==='summarize_hull'?{type:'summarize_hull' as const,params:{label:'Convex hull',zone:30,hemisphere:'north' as const}}:type==='find_health_facilities'?{type:'find_health_facilities' as const,params:{label:'Find health facilities',source:'openstreetmap-live' as const,kinds:['hospital','clinic'],requireName:true,country:'',minConfidence:0.7,data:null,retrieved:null}}:type==='buffer_point'?{type:'buffer_point' as const,params:{label:'Geometry buffer',pointId:'',distanceM:5000}}:type==='sample_raster'?{type:'sample_raster' as const,params:{label:'Sample a raster',attribute:'',valueUnit:''}}:type==='travel_over_ground'?{type:'travel_over_ground' as const,params:{label:'Travel time over ground',attribute:'minutes'}}:type==='find_literature_for_terms'?{type:'find_literature_for_terms' as const,params:{label:'Find literature for each term',conceptColumn:'',termColumn:'',sources:['openalex','europe-pmc','semantic-scholar'] as ('openalex'|'europe-pmc'|'semantic-scholar')[]}}
+      :type==='point_grid'?{type:'point_grid' as const,params:{spacingM:250}}:type==='mean_center'?{type:'mean_center' as const,params:{label:'Mean center',zone:30,hemisphere:'north' as const}}:type==='comparison_map'?{type:'comparison_map' as const,params:{label:'Point comparison map'}}:type==='donut_geomask'?{type:'donut_geomask' as const,params:{label:'Donut geomasking',innerM:50,outerM:125,seed:42}}:type==='aggregate_points_to_h3_cell'?{type:'aggregate_points_to_h3_cell' as const,params:{label:'H3 cell aggregation',resolution:9,minOccupancy:2}}:type==='network_input'?{type:'network_input' as const,params:{label:'Street network',data:{nodes:[],edges:[],source:'Not prepared'},inputMethod:'file' as const,marginM:250}}:Object.hasOwn(CATCHMENT_TYPES,type)?[...johnSnowExample('snow-voronoi').nodes,...johnSnowExample('snow-isochrone').nodes].find(n=>n.type===type):type==='join_table_to_area'?{type:'join_table_to_area' as const,params:{label:'Values on the study area',keyField:'',normalisation:'fuzzy' as const}}:type==='regression'?{type:'regression' as const,params:{label:'Regression',family:'logistic' as const,outcome:'',exposure:{column:'',as:'categorical' as const},adjust:[],errors:'profile' as const}}:type==='append_rows'?{type:'append_rows' as const,params:{label:'Append rows'}}:type==='select_rows'?{type:'select_rows' as const,params:{label:'Select rows by value',keyColumn:'measure',values:[]}}:type==='relate_table'?{type:'relate_table' as const,params:{label:'Relate a column from another table',on:'',bring:''}}:type==='transmission_chains'?{type:'transmission_chains' as const,params:{label:'Transmission chains'}}:type==='detect_unusual_counts'?{type:'detect_unusual_counts' as const,params:{label:'Detect unusual counts',timeField:'',method:'ears-c1' as const}}
+      :type==='line_input'?{type:'line_input' as const,params:{label:'Line layer',inputMethod:'file' as const}}:type==='group_table'?{type:'group_table' as const,params:{label:'Total within groups',by:[]}}:type==='space_time_scan'?{type:'space_time_scan' as const,params:{label:'Space-time scan',dateField:'',...SCAN_DEFAULTS,seed:newScanSeed()}}:type==='find_satellite_products'?{type:'find_satellite_products' as const,params:{label:'Find satellite products'}}:type==='search_satellite_catalog'?{type:'search_satellite_catalog' as const,params:{label:'Search a satellite catalog',from:'',until:''}}:type==='study_design'?{type:'study_design' as const,params:{label:'Study design',design:'cohort' as const,period:'',unitOfAnalysis:'',note:''}}:type==='two_by_two'?{type:'two_by_two' as const,params:{label:'Two-by-two table',exposureColumn:'',exposed:'',unexposed:'',outcomeColumn:'',caseValue:'',nonCaseValue:'',level:95 as const}}:type==='rate'?{type:'rate' as const,params:{label:'Rate with a denominator',numeratorField:'',denominatorField:'',denominatorUnit:'people' as const,rateKind:'proportion' as const,multiplier:100,minimumDenominator:20,numeratorPeriod:'',denominatorVintage:''}}:type==='case_series'?{type:'case_series' as const,params:{label:'Cases by period',dateField:'',dateKind:'onset' as const,period:'week' as const}}:type==='polygon_input'?{type:'polygon_input' as const,params:{label:'Polygon layer',data:{features:[]}}}:type==='map_image_input'?{type:'map_image_input' as const,params:{label:'Georeferenced map image',image:{width:0,height:0,bytes:0,sha256:''},bounds:[0,0,0,0] as [number,number,number,number],opacity:0.85}}:type==='table_input'?{type:'table_input' as const,params:{label:'Tabular data',keys:[],valueField:'',data:{kind:'data-table' as const,keys:[],valueField:'',rows:[],rowCount:0,missingValueCount:0}}}:type==='deduplicate_points'?{type:'deduplicate_points' as const,params:{label:'Deduplicated records',pointInputCount:2,nameField:'name',nameMatch:'fuzzy' as const,fuzzyThreshold:0.88,blockDistanceM:500,nearDistanceM:50,matchThreshold:2,reviewThreshold:1,decisions:[]}}:type==='clip_points_to_area'?{type:'clip_points_to_area' as const,params:{label:'Points inside the area',keepBoundary:true,showExcluded:true}}:type==='raster_input'?{type:'raster_input' as const,params:{label:'Raster input'}}:type==='fill_interior_gaps'?{type:'fill_interior_gaps' as const,params:{label:'Filled gaps'}}:type==='stack_polygons'?{type:'stack_polygons' as const,params:{label:'Collected polygon layers'}}:type==='travel_time_band'?{type:'travel_time_band' as const,params:{label:'Travel time band',minutes:5}}:type==='reachable_corridor'?{type:'reachable_corridor' as const,params:{label:'Reachable corridor',bufferM:25,zone:30,hemisphere:'north' as const}}:type==='reachable_nodes'?{type:'reachable_nodes' as const,params:{label:'Reachable junctions',minutes:10,speedMPerMin:80,direction:'outbound' as const,travelMode:'walking' as const}}:type==='snap_to_network'?{type:'snap_to_network' as const,params:{label:'Snap sites to the network',zone:30,hemisphere:'north' as const,maxSnapM:150}}:type==='summarize_combined_area'?{type:'summarize_combined_area' as const,params:{label:'Combined area',zone:30,hemisphere:'north' as const}}:type==='summarize_hull'?{type:'summarize_hull' as const,params:{label:'Convex hull',zone:30,hemisphere:'north' as const}}:type==='find_health_facilities'?{type:'find_health_facilities' as const,params:{label:'Find health facilities',source:'openstreetmap-live' as const,kinds:['hospital','clinic'],requireName:true,country:'',minConfidence:0.7,data:null,retrieved:null}}:type==='buffer_point'?{type:'buffer_point' as const,params:{label:'Geometry buffer',pointId:'',distanceM:5000}}:type==='sample_raster'?{type:'sample_raster' as const,params:{label:'Sample a raster',attribute:'',valueUnit:''}}:type==='travel_over_ground'?{type:'travel_over_ground' as const,params:{label:'Travel time over ground',attribute:'minutes'}}:type==='find_literature_for_terms'?{type:'find_literature_for_terms' as const,params:{label:'Find literature for each term',conceptColumn:'',termColumn:'',sources:['openalex','europe-pmc','pmc'] as ('openalex'|'europe-pmc'|'pmc')[]}}
       :type==='map_terms_to_vocabulary'?{type:'map_terms_to_vocabulary' as const,params:{label:'Map to a vocabulary',column:'',decisions:{}}}:type==='clip_raster'?{type:'clip_raster' as const,params:{label:'Clipped raster',method:'all-touched' as const,marginPixels:0}}:type==='chart_output'?{type:'chart_output' as const,params:{label:'Chart'}}:type==='table_output'?newTableOutput():type==='map_output'?newMapOutput():type==='point_input'?newObservations():type==='measure_area'?newAreaMeasurement():['blank','coverage'].includes(exampleKey(workflow))&&type==='study_area'?newStudyArea():template(exampleKey(workflow)).nodes.find(n=>n.type===type));
     // Every zone-taking widget was defaulted to Soho's 30/north in the branches above, which is
     // wrong anywhere else and said nothing about it. Suggest the zone the workflow's own data is
@@ -2258,8 +2269,6 @@ function renderInspector(){
   if(Object.hasOwn(AREA_STEP_INSPECTORS,n.type)){
     // THE FOUR AREA STEPS ON THE STANDARD (area-steps-ui.ts, 2026-11-20).
     content+=(AREA_STEP_INSPECTORS[n.type as keyof typeof AREA_STEP_INSPECTORS] as OwnInspector<NodeType>).markup(n as never,areaStepKit());
-  }else if(n.type==='compare_point_sets'){
-    content+=compareInspector.markup(n,compareKit());
   }else if(n.type==='network_input'){
     content+=networkInspector.markup(n,networkKit());
   }else if(n.type==='map_output'){
@@ -2417,10 +2426,11 @@ function renderInspector(){
         // read as "this widget has no table view". The practitioner, 2026-11-06, of Select rows by value and Total
         // within groups: *"does not have a before and after table view in the inspector"*. It runs, then opens it.
         // A STEP UNDER CONSTRUCTION the last run tried and could not compute says why (experiment 182).
-        const why=result?.unfinished?.find(u=>u.nodeId===n.id)?.message;
+        // A STOPPED RUN IS NOT A SKIPPED STEP (PR #14 review): only a step set aside lets the run go on without it.
+        const why=whyUnfinished(n.id),setAside=!!result?.unfinished?.some(u=>u.nodeId===n.id);
         block.innerHTML='<div class="inspector-actions">'
           +'<button id="output-run-look" class="button">\u2922 Run and view this table</button></div>'
-          +(why?`<p class="notice notice-warning">The last run could not compute this step: ${esc(why)} It leads to no output yet, so the run went on without it.</p>`
+          +(why?`<p class="notice notice-warning">The last run could not compute this step: ${esc(why)}${setAside?' It leads to no output yet, so the run went on without it.':' The run stopped here.'}</p>`
             :'<p class="description">This step emits a table, made when the workflow runs.</p>');
       }
       // AT THE TOP, under what the widget does. Appended, it sat below "Remove node", 1,500 pixels
@@ -2553,7 +2563,6 @@ function renderInspector(){
   optionalElement('#add-point-input')?.addEventListener('click',()=>change(w=>{const node=required(w.nodes.find(x=>x.id===n.id)) as WorkflowNode<'map_output'|'table_output'>;node.params.pointInputCount=(node.params.pointInputCount??1)+1;}));
   optionalElement('#remove-point-input')?.addEventListener('click',()=>change(w=>{const node=required(w.nodes.find(x=>x.id===n.id)) as WorkflowNode<'map_output'|'table_output'>,count=node.params.pointInputCount??1;if(count>1){w.edges=w.edges.filter(e=>!(e.to===n.id&&e.port===pointPort(count-1)));node.params.pointInputCount=count-1;}}));
   document.querySelectorAll<HTMLInputElement>('#map-label,#table-label').forEach(el=>el.addEventListener('change',e=>change(w=>required(w.nodes.find(x=>x.id===n.id)).params.label=control(e).value.trim()||TYPES[n.type].title)));
-  if(n.type==='compare_point_sets')compareInspector.wire(n,compareKit(),document);
   optionalElement('#polygon-label')?.addEventListener('change',event=>change(w=>{
     getNode(w,n.id,'polygon_input').params.label=(event.target as HTMLInputElement).value;}));
   // WHICH PROPERTY NAMES A LAYER'S MARKS. Stored per source node, beside the pin class.
@@ -2610,7 +2619,7 @@ function renderInspector(){
   optionalElement('#quick-look')?.addEventListener('click',()=>{
     const table=getNode(workflow,n.id,'table_input').params;
     // AS HANDED ON, edits applied and marked (experiment 214).
-    openTableViewer({...tableViewOf(applyTableEdits(table.data,editsAt(table.edits??[])).table,n.params.label||'Tabular data'),
+    openTableViewer({...tableViewOf(declaredWide(applyTableEdits(table.data,editsAt(table.edits??[])).table,table.wide),n.params.label||'Tabular data'),
       scales:scalesOf(table.columns),
       // KEPT ON THE TABLE, NOT ON THE VIEW (2026-11-25). The practitioner: *"Let's always give the user the option
       // to view them wide and this user decision should cascade downstream for user facing views of that table."*
@@ -3919,7 +3928,7 @@ async function run(){if(busy)return;
   // the image; Run said "Run failed". It now says what it waits for, as Run workflows does, and points at the step.
   {const waiting=workflow.nodes.find(n=>n.type==='map_image_input'&&(n as WorkflowNode<'map_image_input'>).params.offered&&!(n as WorkflowNode<'map_image_input'>).params.image?.width);
    if(waiting){runIncomplete=true;showIncomplete(new IncompleteWorkflow(`${waiting.params.label||'The map image'} is not placed yet. Choose the image and place it in Configure\u2026, then run.`,waiting.id));render();return;}}
-  busy=true;runStartedAt=performance.now();statuses={};justFinished.clear();lastRunMs=null;/* THE LAST RUN'S RASTER IS LET GO AS THIS ONE STARTS (2026-11-17): held while the next run loaded its own, two windows were in memory at once, measured on Nigeria at 100 m. */if(result?.outputs.some(o=>o.raster)){result=null;renderResults();}{const key=storageKey(workflow);if(key&&runsByWorkflow.get(key)?.run.outputs.some(o=>o.raster))runsByWorkflow.delete(key);}render();try{await fillPlacedImages();}catch(e){busy=false;queueMicrotask(runSettled);toast(errorMessage(e),{tone:'failure'});runFailed=true;render();return;}const snapshot=structuredClone(workflow);const started=performance.now();try{const next=await executeWorkflow(snapshot,reason,(id,state)=>{statuses[id]=state;if(state==='done'){justFinished.add(id);setTimeout(()=>{justFinished.delete(id);if(!busy||statuses[id]==='done')flow?.update(playbackView(),selected,statuses);},FINISH_GLOW_MS);}flow?.update(playbackView(),selected,statuses);});lastRunMs=performance.now()-started;
+  busy=true;runStartedAt=performance.now();statuses={};stoppedWhy=null;justFinished.clear();lastRunMs=null;/* THE LAST RUN'S RASTER IS LET GO AS THIS ONE STARTS (2026-11-17): held while the next run loaded its own, two windows were in memory at once, measured on Nigeria at 100 m. */if(result?.outputs.some(o=>o.raster)){result=null;renderResults();}{const key=storageKey(workflow);if(key&&runsByWorkflow.get(key)?.run.outputs.some(o=>o.raster))runsByWorkflow.delete(key);}render();try{await fillPlacedImages();}catch(e){busy=false;queueMicrotask(runSettled);toast(errorMessage(e),{tone:'failure'});runFailed=true;render();return;}const snapshot=structuredClone(workflow);const started=performance.now();try{const next=await executeWorkflow(snapshot,reason,(id,state)=>{statuses[id]=state;if(state==='done'){justFinished.add(id);setTimeout(()=>{justFinished.delete(id);if(!busy||statuses[id]==='done')flow?.update(playbackView(),selected,statuses);},FINISH_GLOW_MS);}flow?.update(playbackView(),selected,statuses);});lastRunMs=performance.now()-started;
     // THE CANVAS CAN MOVE WHILE A RUN IS IN FLIGHT, and this run is then nobody's results.
     //
     // `renderResults` discards a result whose workflow is no longer the open one -- the rule
@@ -3975,6 +3984,7 @@ async function run(){if(busy)return;
     const stoppedAt=Object.entries(statuses).find(([,state])=>state==='failed')?.[0];
     const stoppedNode=stoppedAt?workflow.nodes.find(n=>n.id===stoppedAt):undefined;
     const stoppedName=stoppedNode?((stoppedNode.params as {label?:string}).label||TYPES[stoppedNode.type].title):'';
+    stoppedWhy=stoppedAt?{nodeId:stoppedAt,message:errorMessage(e)}:null;
     toast(`${stoppedName?`“${stoppedName}” stopped the workflow`:'Workflow stopped'}: ${errorMessage(e)}`,{tone:'failure',...(asset?{action:{
       label:needed.remembered?`Allow reading ${asset.source.filename}`:`Choose ${asset.source.filename}\u2026`,
       run:()=>{void (async()=>{
@@ -4188,6 +4198,11 @@ function pointKit():PointKit{
     tableColumns:id=>{const node=getNode(workflow,id,'point_input'),edge=workflow.edges.find(e=>e.to===id&&e.port==='records');
       const ran=edge?result?.tables?.[edge.from] as import('./data-table.js').DataTable|undefined:undefined;
       const declared=Object.keys(upstreamKeyValues(node)??{});
+      // A WIDE FILE'S OWN COLUMNS (2026-11-30, group C): its key columns and the columns its values came from, such as
+      // Latitude; never the melt's key or its value.
+      const table=edge?tableOnPort(workflow,id,'records')??ran:ran;
+      const made=table?.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+      if(made&&table)return [...new Set([...fileKeyColumns(table),...table.rows.map(r=>String(r.key[made]??''))])];
       return [...new Set([...(ran?.keys??[]),...(ran?.valueField?[ran.valueField]:[]),...declared])];},
     records:(id,data)=>recordsPanel(id,data),
     openEditor:id=>openInputDataEditor(getNode(workflow,id,'point_input'),generationAreas(id),data=>validateGeoJSON(data,{attributes:true}),params=>{const persisted=change(w=>getNode(w,id,'point_input').params=params,{requirePersistence:true});if(persisted)toast('Input edits saved on this device. Rerun the workflow to update results.');return persisted;},
@@ -4273,7 +4288,8 @@ function facilitiesKit():FacilitiesKit{
   return {...stepKit(),catalogue:FACILITY_REGISTERS,countries:COUNTRIES,stated:id=>upstreamCountry(workflow,id),
     listOn:id=>{const table=tableOnPort(workflow,id,'list');
       if(!table){const up=workflow.nodes.find(x=>x.id===workflow.edges.find(e=>e.to===id&&e.port==='list')?.from);return {columns:[...tableKeyColumns(up)]};}
-      return {columns:[...table.keys,...(table.valueField&&!table.keys.includes(table.valueField)?[table.valueField]:[])],
+      // A NAME OR AN AREA IS TEXT (2026-11-30): the file's key columns, never the melt's measure key or the value.
+      return {columns:[...fileKeyColumns(table),...(!table.wide&&table.valueField&&!table.keys.includes(table.valueField)?[table.valueField]:[])],
         rows:table.rows.map(r=>({key:{...Object.fromEntries(Object.entries(r.key).map(([k,v])=>[k,String(v??'')])),
           ...(table.valueField?{[table.valueField]:String(r.value??'')}:{})}}))};},
     boundary:id=>previewArea(workflow,id).boundary,
@@ -4291,9 +4307,15 @@ function networkKit():NetworkKit{
     saved:edit=>change(edit,{requirePersistence:true})!==false,
     say:(message,failure)=>toast(message,failure?{tone:'failure'}:undefined)};
 }
+/** WHY A STEP DID NOT FINISH IN THE LAST RUN: a step under construction set aside, or the step that stopped the run
+ *  (2026-11-29). The second said "Not run yet." in its own Inspector, and only a toast said why. */
+function whyUnfinished(id:string):string|undefined{
+  return result?.unfinished?.find(u=>u.nodeId===id)?.message
+    ??(stoppedWhy?.nodeId===id?stoppedWhy.message:undefined);
+}
 function stepKit():StepKit{
   return {...inspectorKit(),method:id=>result?.receipts.find(r=>r.nodeId===id)?.method,
-    unfinished:id=>result?.unfinished?.find(u=>u.nodeId===id)?.message,
+    unfinished:id=>whyUnfinished(id),
     tableOn:(id,port)=>tableOnPort(workflow,id,port)??undefined,title:type=>TYPES[type].title,
     keep:edit=>{change(edit,{requirePersistence:true});}};
 }
@@ -4308,15 +4330,6 @@ function relateKit():RelateKit{
     relation:id=>result?.relations?.[id],shifted:id=>result?.relateShifts?.[id],
     keyColumns:(id,port)=>{const node=workflow.nodes.find(x=>x.id===id);return node?Object.keys(upstreamKeyValues(node,new Set(),port)??{}):[];},
     valueOn:(id,port)=>{const e=workflow.edges.find(x=>x.to===id&&x.port===port);return valueFieldOf(e&&workflow.nodes.find(m=>m.id===e.from));}};
-}
-/** COMPARE POINT SETS' KIT (point-comparison-ui.ts): the step kit, with the table of distances its last run made. */
-function compareKit():CompareKit{
-  return {...stepKit(),made:id=>result?.tables?.[id],
-    pointsOn:(id,port)=>{
-      const held=layerOnPort(id,port);if(held)return held;
-      const e=workflow.edges.find(x=>x.to===id&&x.port===port),made=e&&!dirty?result?.computed?.[e.from]:undefined;
-      return made?.features.length?{type:'FeatureCollection',features:made.features.map((f,i)=>({type:'Feature',id:`p${i+1}`,
-        properties:{name:f.name},geometry:f.geometry as {type:'Point';coordinates:[number,number]}}))}:undefined;}};
 }
 /** JOIN'S KIT (area-join-ui.ts): the step kit, with what feeds each port, the table's columns, the parts joined to, and
  *  what the last run joined. */
@@ -4341,14 +4354,14 @@ function sampleKit():SampleKit{
 /** THE LITERATURE SEARCH'S REACH (experiment 232): the open identity it records, the keys the unlocked credentials hold
  *  for OpenAlex and Semantic Scholar by the addresses the Credentials manual gives, and one request at a time. A
  *  locked file answers no key, and the search goes ahead with the smaller allowance. */
-const LITERATURE_KEY_ORIGINS={openalex:'https://api.openalex.org','semantic-scholar':'https://api.semanticscholar.org'} as const;
+const LITERATURE_KEY_ORIGINS={openalex:'https://api.openalex.org'} as const;
 function literatureKit():LiteratureKit{
   return {...stepKit(),now:()=>new Date(),
     identity:()=>{const id=openIdentity();if(!id)return undefined;
       return {name:id.profile.name,...(id.profile.orcid?{id:id.profile.orcid}:id.profile.login?{id:id.profile.login}:{})};},
-    keys:()=>{const keys:Partial<Record<'openalex'|'semantic-scholar',string>>={};
+    keys:()=>{const keys:Partial<Record<'openalex',string>>={};
       if(!credentials?.unlocked)return keys;
-      for(const [provider,origin] of Object.entries(LITERATURE_KEY_ORIGINS) as ['openalex'|'semantic-scholar',string][]){
+      for(const [provider,origin] of Object.entries(LITERATURE_KEY_ORIGINS) as ['openalex',string][]){
         const ref=credentials.references().find(r=>r.provider===provider&&r.origin===origin);
         if(ref)keys[provider]=credentials.resolve(ref.ref,provider,origin);}
       return keys;},
@@ -4729,8 +4742,8 @@ $('#reset-example').onclick=async()=>{
   recordRevision(key);
   toast('Reloaded as published.');
 };
-$('#undo-button').onclick=()=>{if(busy||!history.length)return;future.push(structuredClone(workflow));workflow=history.pop()!;dirty=true;statuses={};save();render();};
-$('#redo-button').onclick=()=>{if(busy||!future.length)return;history.push(structuredClone(workflow));workflow=future.pop()!;dirty=true;statuses={};save();render();};
+$('#undo-button').onclick=()=>{if(busy||!history.length)return;future.push(structuredClone(workflow));workflow=history.pop()!;dirty=true;statuses={};stoppedWhy=null;save();render();};
+$('#redo-button').onclick=()=>{if(busy||!future.length)return;history.push(structuredClone(workflow));workflow=future.pop()!;dirty=true;statuses={};stoppedWhy=null;save();render();};
 // THE LIBRARY'S OWN "Restore example" AND ITS SLOGAN ARE GONE (the practitioner, 2026-11-18: "What's the use of this 'Your
 // data stays here' and the text below, looks stale"): the slogan was commentary and no longer true of basemaps, shared
 // projects or remote files, and the button restored without asking. Reset example, in the bar, asks first.

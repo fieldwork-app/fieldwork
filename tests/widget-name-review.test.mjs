@@ -151,7 +151,8 @@ test('the shipped ledger passes and covers every live widget', ()=>{
   // (experiment 232); its name pending the practitioner's review.
   // 54 on 2026-11-28: find_literature_for_terms, a table of terms searched in published literature, what came back
   // kept with who searched and when (experiment 232).
-  assert.equal(review.reviews.length,54);
+  // 53 on 2026-11-30: compare_point_sets retired into its parts (docs/audits/compare-point-sets-retirement.md).
+  assert.equal(review.reviews.length,53);
 });
 
 test('the generated table shows the palette words beside the identifier', ()=>{

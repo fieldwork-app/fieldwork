@@ -81,7 +81,10 @@ test('a setting is chosen by name, and the template syntax never reaches the sur
   // Named, and SET TO WHAT -- "does this not look like fixed on context" was the practitioner's
   // reading of `the cluster setting` on 2026-10-17: a phrase composed around the name, carrying
   // nothing the name did not. The figure the rule turns on now travels with it.
-  await expect(page.locator('#inspector-content')).toContainText('busy · 20 deaths');
+  // WHAT A PERSON SEES (docs/audits/test-reliance-audit.md, 2026-11-30): this read the whole Inspector and passed on a closed fold.
+  await page.locator('#inspector-content details.standard-rules > summary').click();
+  await expect(page.locator('#inspector-content .authored-rules')).toBeVisible();
+  await expect(page.locator('#inspector-content .authored-rules')).toContainText('busy · 20 deaths');
   expect(await page.locator('#inspector-content').innerText()).not.toContain('{{');
 
   await page.locator('#configure-step').click();

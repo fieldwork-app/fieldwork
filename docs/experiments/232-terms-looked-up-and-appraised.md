@@ -1,6 +1,6 @@
 # 232 · Terms looked up in a published source, and appraised
 
-_Created 2026-11-24 · Updated 2026-11-29_
+_Created 2026-11-24 · Updated 2026-11-30_
 
 **Status:** asked. The three questions are settled (2026-11-27, below); the literature search is designed, and its
 query translators are built and unit-tested (2026-11-28, below); `find_literature_for_terms` is built (0.1.0,
@@ -740,6 +740,35 @@ past each source's first page; the place of each study with how it was found; th
 gives it. **Not established:** any of it run on a works table; whether OpenAlex gives the total works a year; how much
 of a search carries MeSH geographic headings; whether OpenAlex's institutions carry ROR in the recorded answers.
 A direction, not a plan: no dates.
+
+## The sources, revised, 2026-11-30
+
+**Semantic Scholar removed.** The practitioner: *"It's not very reliable, let's remove it from our list of resources."*
+And: *"The unreliability is a tradeoff to what it offers."* Measured first: from a page, a refused key (403) and too many
+requests (429) both arrive without the header a browser needs, so neither can be read; with the practitioner's own key,
+outside a browser, 4 of 12 requests three seconds apart were answered, and from a page 2 of 6, without a key 0 of 6. A
+step saved with it opens without it; a search kept before still names what it found.
+
+**Added, each measured from a page before it was built** (*"We can add some more options to our list that we did not
+add yet"*, *"Pubmed Central, MedArxiv"*, *"Let's add SciELO and LILAC"*, *"What about the COCHRANE database for
+systematic reviews?"*):
+
+| Source | How | Measured |
+| --- | --- | --- |
+| PubMed Central | searched, through NCBI's E-utilities: the IDs, then their summaries | 5 of 5 answers readable; 16,038 works for *field epidemiology*; Entrez adds MeSH headings, and what it searched is kept |
+| medRxiv | inside Europe PMC, which holds its preprints; *Leave out preprints* removes them | medRxiv's own API has no keyword search (404); 64 of its works for *field epidemiology* in Europe PMC |
+| Cochrane reviews | *Cochrane systematic reviews only*, by ISSN 1469-493X in every source | the Cochrane Library refused an automated request (419); 34 reviews for *ebola* in OpenAlex, 41 in Europe PMC |
+| SciELO, LILACS, the Cochrane Library | links a person opens, as Google Scholar and Global Index Medicus are | SciELO's and the Virtual Health Library's searches answered with a security check (403); the BVS API needs a key |
+
+**BIREME's terms, read 2026-11-29:** the BVS search API is a beta for registered users, each with an identification key
+sent in an `apikey` header and asked for through a form; no terms of use, licence or rate limit were found. LILACS
+stays a hand search until a key is granted and its terms are read.
+
+**A work found by hand is added by its DOI** (built 2026-11-30), closing what the hand searches left open: the person
+types the DOI and where they found it; Crossref's record is shown (Crossref answered a page readably, and a DOI it does
+not know with 404, measured); the person adds it, recorded with who, when and where; the run's table lists it after the
+works searched, once. Nothing is sent to Crossref but the DOI. **Not established:** that a SciELO or LILACS link
+opens the right search on every browser; it was not opened.
 
 ## What exists (inventory, by input and output)
 

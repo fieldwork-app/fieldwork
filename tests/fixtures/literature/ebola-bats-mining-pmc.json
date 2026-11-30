@@ -1,0 +1,39 @@
+{
+ "source": "pmc",
+ "recorded": "2026-11-30T11:08:20.967Z",
+ "request": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pmc&term=%28%28Ebola+OR+%22Ebola+virus+disease%22%29+AND+%28bats+OR+%22fruit+bats%22%29+AND+mining%29+AND+2014%3A2024%5Bpdat%5D&retmode=json&retmax=100&tool=fieldwork",
+ "status": 200,
+ "body": {
+  "header": {
+   "type": "esearch",
+   "version": "0.3"
+  },
+  "esearchresult": {
+   "count": "582",
+   "retmax": "5",
+   "retstart": "0",
+   "idlist": [
+    "7618146",
+    "11467463",
+    "12345411",
+    "12039705",
+    "11382704"
+   ],
+   "translationset": [
+    {
+     "from": "Ebola",
+     "to": "\"ebola's\"[All Fields] OR \"hemorrhagic fever, ebola\"[MeSH Terms] OR (\"hemorrhagic\"[All Fields] AND \"fever\"[All Fields] AND \"ebola\"[All Fields]) OR \"ebola hemorrhagic fever\"[All Fields] OR \"ebola\"[All Fields] OR \"ebolavirus\"[MeSH Terms] OR \"ebolavirus\"[All Fields]"
+    },
+    {
+     "from": "bats",
+     "to": "\"chiroptera\"[MeSH Terms] OR \"chiroptera\"[All Fields] OR \"bats\"[All Fields]"
+    },
+    {
+     "from": "mining",
+     "to": "\"mine's\"[All Fields] OR \"mined\"[All Fields] OR \"mining\"[MeSH Terms] OR \"mining\"[All Fields] OR \"mines\"[All Fields]"
+    }
+   ],
+   "querytranslation": "(\"ebola s\"[All Fields] OR \"hemorrhagic fever ebola\"[MeSH Terms] OR (\"hemorrhagic\"[All Fields] AND \"fever\"[All Fields] AND \"ebola\"[All Fields]) OR \"ebola hemorrhagic fever\"[All Fields] OR \"ebola\"[All Fields] OR \"ebolavirus\"[MeSH Terms] OR \"ebolavirus\"[All Fields] OR \"Ebola virus disease\"[All Fields]) AND (\"chiroptera\"[MeSH Terms] OR \"chiroptera\"[All Fields] OR \"bats\"[All Fields] OR \"fruit bats\"[All Fields]) AND (\"mine s\"[All Fields] OR \"mined\"[All Fields] OR \"mining\"[MeSH Terms] OR \"mining\"[All Fields] OR \"mines\"[All Fields]) AND 2014/01/01:2024/12/31[Date - Publication]"
+  }
+ }
+}

@@ -1,6 +1,6 @@
 # Find health facilities
 
-_Created 2026-11-08 · Updated 2026-11-24_
+_Created 2026-11-08 · Updated 2026-11-30_
 
 **A source of facility points**, two ways: every facility a source records inside a study area, or the facility each
 row of a list names.
@@ -72,6 +72,10 @@ country's names: it was checked by hand on Sierra Leone's. That OpenStreetMap's 
 Sierra Leone's names, 4 of 7 that could be checked against GRID3 were the wrong facility.
 
 ## History
+
+### 2026-11-30 · The file's own columns (0.5.1)
+
+On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them. Nor its value: a name or an area is text.
 
 ### 2026-11-24 · The Inspector on the standard (0.5.0)
 

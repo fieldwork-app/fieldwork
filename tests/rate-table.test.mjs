@@ -88,3 +88,16 @@ test('a table_input wired to a rate node runs and carries the rates into its out
   assert.equal(by['Lambeth'].toFixed(2),'37.54');
   assert.equal(by['Rest of London'].toFixed(2),'55.46');
 });
+
+/** PR #14's Copilot review, seventh round (2026-11-30): two records sharing their keys are two records. */
+test('two records of one subject are both counted, not the second in place of the first',()=>{
+  const alpha=(cases)=>[{key:{county:'Alpha',measure:'cases'},value:cases},{key:{county:'Alpha',measure:'population'},value:100}];
+  const t={kind:'data-table',keys:['county','measure'],valueField:'value',rowCount:4,missingValueCount:0,
+    rows:[...alpha(10),...alpha(20)],wide:{measureKey:'measure',subjectKeys:['county']}};
+  const records=fromTable(t,'measure');
+  assert.deepEqual(records.map(r=>[r.id,r.properties.cases]),[['Alpha',10],['Alpha #2',20]]);
+  const r=computeRate(records,{numeratorField:'cases',denominatorField:'population',groupBy:'county',denominatorUnit:'people',
+    rateKind:'proportion',multiplier:100,minimumDenominator:1,numeratorPeriod:'2024',denominatorVintage:'2024'});
+  assert.ok(JSON.stringify(r).includes('"numerator":30'),JSON.stringify(r).slice(0,400));
+  assert.ok(JSON.stringify(r).includes('"denominator":200'),JSON.stringify(r).slice(0,400));
+});

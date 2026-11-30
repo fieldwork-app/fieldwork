@@ -235,6 +235,11 @@ It does not choose between rows that disagree. The table stays as read until a l
 
 ## History
 
+### 2026-11-29 · Shown wide in every view (0.26.1)
+
+Data quality's Records, Quick look, the import's status line and the node on the canvas now show a wide file as
+the file is: its own columns and its records, not the melted table's *measure*, *value* and rows.
+
 ### 2026-11-29 · A wide file keeps its own names; a list needs no numbers (0.26.0)
 
 A wide file is no longer asked for names for a column of variable names and a column of values: those are how

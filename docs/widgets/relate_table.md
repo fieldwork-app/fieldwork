@@ -1,6 +1,6 @@
 # Relate a column from another table
 
-_Created 2026-10-26 · Updated 2026-11-24_
+_Created 2026-10-26 · Updated 2026-11-30_
 
 **A join, narrowly.** It takes two tables that name the same subjects, and brings a *category* from the
 second one onto the rows of the first.
@@ -244,6 +244,10 @@ What it does not reach: Snow's two tables spell every sub-district identically, 
 differing by punctuation or case — the case you will actually meet — is never exercised.
 
 ## History
+
+### 2026-11-30 · A wide file's column, brought by its name (0.16.0)
+
+From a wide second table, Bring across offers the file's own columns and brings the one chosen by its name, once per row; it offered only the value, a mix of every column, and matching on the subject found one row per column. The melt's key and the bare value are no longer offered there, and a column the file does not have is refused naming the ones it has.
 
 ### 2026-11-24 · Show me how keeps the rows it has matched (0.15.0)
 

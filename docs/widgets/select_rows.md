@@ -1,6 +1,6 @@
 # Select rows by value
 
-_Created 2026-10-26 · Updated 2026-11-19_
+_Created 2026-10-26 · Updated 2026-11-30_
 
 **A selection.** It keeps the rows whose chosen column holds one of the values you name, in the
 order you name them, and drops the rest.
@@ -87,6 +87,10 @@ disagree with you as readily as the ones that double-count. The evidence records
 kept and how many rows went, so the choice is at least visible to a reader.
 
 ## History
+
+### 2026-11-30 · A column of a wide file selects whole records (0.6.0)
+
+On a wide file, the file's own columns can be chosen: ticking values of one, or a range on it (counties whose total is at least 150), keeps or leaves out whole records, every column of each, and what is kept is counted in records. The melt's key, which keeps some of the file's columns, is offered once as "which of its columns: ...".
 
 ### 2026-11-19 · Shown on a made-up example (0.5.0)
 

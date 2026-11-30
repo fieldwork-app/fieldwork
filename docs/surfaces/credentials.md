@@ -1,6 +1,6 @@
 # Credentials
 
-_Created 2026-11-17 · Updated 2026-11-29_
+_Created 2026-11-17 · Updated 2026-11-30_
 
 ## What it does
 
@@ -34,9 +34,19 @@ There is no way to recover a forgotten passphrase. Write it in your password man
 
 ### Check a key
 
-Press **Check** beside a GitHub, DHIS2, Supabase, OpenAlex or Semantic Scholar key in the list. Fieldwork makes one
-request with it, as it would when working, and says beneath the key what came back: accepted, or why not. CARTO and
-Esri keys have no **Check**; a map that draws is their check.
+Press **Check** beside a key in the list. (Semantic Scholar left Fieldwork's literature search on 30 November 2026, so a
+key for it does nothing now and can be deleted from the list.) Fieldwork makes one request with it, as it would when working, and says
+beneath the key what came back: accepted, or why not. A CARTO key cannot be confirmed this way: CARTO's basemap tiles
+answer with any key or none, and **Check** says so.
+
+### Change a key's settings
+
+Press **Edit** beside a key. Its reference, provider, label, address and repository fill the form below, and the
+button reads **Update and activate**. Type the API key again: it is never shown, so Fieldwork cannot fill it in. Press
+**Update and activate**, then **Download encrypted credentials** to keep the change. **Cancel** leaves the key as it was.
+
+**To read this manual while you fill in the form,** detach the manual, then drag the Credentials dialog by its title
+to one side. It stays where you leave it until the page is reloaded.
 
 It stays unlocked for 15 minutes after you last use it, or until you press **Lock and discard session**. Using it
 means working in this dialog, or Fieldwork reading a key for a request; working elsewhere in Fieldwork does not keep
@@ -288,31 +298,6 @@ Then press **Add and activate**, and **Download encrypted credentials** to keep 
 
 Everyone makes their own key: what it is used for is counted against your account.
 
-## Make a Semantic Scholar API key
-
-Semantic Scholar is a catalogue of research papers with their citations. Fieldwork's literature search will read it
-(experiment 232; not yet built). It answers without a key, but then you share one allowance with everyone else who has
-none, and are often refused. A key gives you 1 request a second of your own.
-
-1. Ask for a key on Semantic Scholar's API page,
-   [semanticscholar.org/product/api](https://www.semanticscholar.org/product/api), with the request form there.
-2. The form asks you to agree to back off when refused, and to its API licence agreement. A key not used for about 60
-   days may be removed.
-3. The key arrives by email. Copy it.
-
-## Fill in the form for a Semantic Scholar key
-
-| Field | What to type | Example |
-| --- | --- | --- |
-| **Reference** | A short name of your own, unique in this file. | `semantic-scholar` |
-| **Provider identifier** | Exactly `semantic-scholar`, lower case, with the hyphen. | `semantic-scholar` |
-| **Label** | Optional: what you will recognise in a list. | `Semantic Scholar` |
-| **Allowed HTTPS origin** | Exactly `https://api.semanticscholar.org`, with no slash at the end. | `https://api.semanticscholar.org` |
-| **Repository it is for** | Leave empty. | |
-| **API key** | Paste the key from Semantic Scholar's email. | |
-
-Then press **Add and activate**, and **Download encrypted credentials** to keep it.
-
 ## When something does not work
 
 - **"No repositories found" when choosing the repository on GitHub's token page**: the **Resource owner** at the top of
@@ -348,12 +333,5 @@ Then press **Add and activate**, and **Download encrypted credentials** to keep 
   same **Reference**.
 - **OpenAlex says the day's allowance is used up (429)**: it starts again at midnight UTC, which is 8 in the morning in
   Manila and 7 in the evening the day before in Washington.
-- **Semantic Scholar refuses the key (403)**: a key unused for about 60 days may have been removed. Ask for a new one.
-- **Semantic Scholar "could not be reached"**: a page can read only Semantic Scholar's successful answers; a refused
-  key and too many requests both arrive as a failed request, and a page cannot tell which. Press **Check** beside its
-  key: it tries three times, a little apart. If none can be read, wait a minute and check again; if it never answers,
-  the key may have been removed after about 60 days unused, and a new one can be asked for.
-- **Semantic Scholar says too many requests (429)**: Fieldwork waits and asks again, longer each time, as the key
-  request form promised. Without a key this happens often, because everyone without one shares a single allowance.
 - **A lost laptop**: on GitHub, **Fine-grained tokens**, delete that laptop's token. The file on the laptop is then
   useless even to someone who learns its passphrase.

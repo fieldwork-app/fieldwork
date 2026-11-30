@@ -1,6 +1,6 @@
 # Transmission chains
 
-_Created 2026-11-14 · Updated 2026-11-22_
+_Created 2026-11-14 · Updated 2026-11-30_
 
 **Each case its chain.** It takes a table of cases, each naming its recorded source, follows the sources back to the
 case each chain starts with, and hands on every row with four more columns.
@@ -50,6 +50,10 @@ The preview shows what the last run's table makes with these settings.
 Chart's **Who infected whom** tree is drawn by the same computation, so the tree and these columns agree.
 
 ## History
+
+### 2026-11-30 · The file's own columns (0.1.2)
+
+On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them.
 
 ### 2026-11-22 · Out of the application's main file (0.1.1)
 

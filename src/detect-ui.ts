@@ -2,6 +2,7 @@
  *  run found. Every setting is in the dialog, with the counts Before and each period's threshold and signal After, drawn
  *  as well as listed, and Show me how on a made-up series. Nothing reaches the workflow until Apply. */
 import type {DataTable} from './data-table.js';
+import {fileKeyColumns} from './data-table.js';
 import {wideCells} from './data-table-ui.js';
 import type {Escape,ParamsByType} from './types.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
@@ -150,7 +151,8 @@ const HELP:Record<DetectMethod,string>={
   ewma:'A weighted average that leans on recent periods, held to limits set from a fixed baseline: for slow shifts.'};
 
 export function openDetectConfig(view:DetectView,esc:Escape):void{
-  const columns=view.table?.keys??[];
+  // THE FILE'S COLUMNS (2026-11-30): a melted table's measure key holds its column names and is no period or series.
+  const columns=view.table?fileKeyColumns(view.table):[];
   const draft:DetectDraft={...view.initial,...(!view.initial.timeField&&columns.length?{timeField:proposeTimeField(columns)}:{})};
   const field=(id:string,label:string,value:number|undefined,placeholder:number,step='any',hint='')=>
     `<div class="field"><label class="field-label" for="${id}">${esc(label)}</label><input id="${id}" type="number" step="${step}" min="0" `
@@ -163,7 +165,7 @@ export function openDetectConfig(view:DetectView,esc:Escape):void{
       const settings=`<p class="description">Flags the periods in <strong>${esc(view.source)}</strong> whose count passes a threshold set from the series’ own past.</p>`
         +'<p><button type="button" class="button" id="detect-show-me" data-show-me>Show me how it works</button></p>'
         +select('detect-time','Column holding each period',columns,d.timeField,columns.length?'Choose a column…':'Run the workflow once to choose')
-        +select('detect-group','A series for each (optional)',columns.filter(c=>c!==d.timeField&&c!=='measure'),d.groupField??'','One series')
+        +select('detect-group','A series for each (optional)',columns.filter(c=>c!==d.timeField),d.groupField??'','One series')
         +`<div class="field"><label class="field-label" for="detect-method">Method</label><select id="detect-method">`
         +METHODS.map(m=>`<option value="${m}"${m===d.method?' selected':''}>${esc(METHOD_NAMES[m])}</option>`).join('')+`</select><small>${esc(HELP[d.method])}</small></div>`
         +(d.method.startsWith('ears')

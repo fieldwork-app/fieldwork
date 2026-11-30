@@ -1,6 +1,6 @@
 # Total within groups
 
-_Created 2026-10-26 · Updated 2026-11-22_
+_Created 2026-10-26 · Updated 2026-11-30_
 
 **Addition, or a count.** It takes a table, keeps the key columns you name, and adds up the values
 of every row that agrees on them, or counts those rows.
@@ -134,6 +134,12 @@ What no check can verify is the protection that matters most here: summing is th
 offered, because this step cannot tell a count from a rate.
 
 ## History
+
+### 2026-11-29 · The Before pane counts records (0.7.1)
+
+Configure…'s Before pane says how many records come in, where it counted the stored rows of a wide file.
+Grouped by its subject, a wide file's columns are each totalled on their own, where they were added into one
+number, and a count counts records.
 
 ### 2026-11-22 · What the keys hide, said (0.7.0)
 

@@ -30,8 +30,7 @@
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/clip_polygons.md>.
 <urn:fieldwork:widget:clip_raster> a fw:WidgetDefinition; fw:nodeType "clip_raster"; rdfs:label "Clip raster";
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/clip_raster.md>.
-<urn:fieldwork:widget:compare_point_sets> a fw:WidgetDefinition; fw:nodeType "compare_point_sets"; rdfs:label "Compare point sets";
-  fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/compare_point_sets.md>.
+<urn:fieldwork:widget:compare_point_sets> a fw:WidgetDefinition; fw:nodeType "compare_point_sets"; rdfs:label "Compare point sets".
 <urn:fieldwork:widget:comparison_map> a fw:WidgetDefinition; fw:nodeType "comparison_map"; rdfs:label "Comparison map".
 <urn:fieldwork:widget:coverage_check> a fw:WidgetDefinition; fw:nodeType "coverage_check"; rdfs:label "Check spatial coverage".
 <urn:fieldwork:widget:deduplicate_points> a fw:WidgetDefinition; fw:nodeType "deduplicate_points"; rdfs:label "Deduplicate records";

@@ -17,7 +17,6 @@ import {aggregateHex,moveDonut,privacyReceipt} from './geoprivacy.js';
 import {facilitiesValue} from './health-facilities.js';
 import {computeMeanCenter,type MeanCenter,meanCenterReceipt} from './mean-center.js';
 import {snapToNetwork} from './network-snap.js';
-import {comparePointSets,comparisonReceipt,comparisonTable} from './point-comparison.js';
 import {GRID_METHOD,gridPoints} from './point-grid.js';
 import {reachableCorridor} from './reachable-corridor.js';
 import {reachableNodes} from './reachable-nodes.js';
@@ -33,17 +32,11 @@ export async function runMeanCenter(ctx:StepContext<'mean_center'>):Promise<unkn
   value=computeMeanCenter(inputs.points,node.params);receipts.push(meanCenterReceipt(node,value as MeanCenter,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='points')!.from));return value;
 }
 
-export async function runComparePointSets(ctx:StepContext<'compare_point_sets'>):Promise<unknown>{
-  const {inputs,node,receipts,runId,workflow}=ctx;
-  let value:unknown;
-  const compared=comparePointSets(inputs.original,inputs.moved,inputs.pumps,node.params,node.params.centers?inputs.originalCenter:undefined,node.params.centers?inputs.movedCenter:undefined);const sources=Object.fromEntries(workflow.edges.filter(e=>e.to===node.id).map(e=>[e.port,e.from])) as {original:string;moved:string;pumps:string;originalCenter?:string;movedCenter?:string};value=comparisonTable(compared);receipts.push(comparisonReceipt(node,compared,runId,sources));return value;
-}
-
 export async function runGeomask(ctx:StepContext<'donut_geomask'|'aggregate_points_to_h3_cell'>):Promise<unknown>{
   const {inputs,node,receipts,runId,workflow}=ctx;
   let value:unknown;
   value=node.type==='donut_geomask'?moveDonut(inputs.points,node.params):aggregateHex(inputs.points,node.params);
-  receipts.push(privacyReceipt(node,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='points')!.from,inputs.points.features.length,value as PointCollection|Polygons));return value;
+  receipts.push(privacyReceipt(node,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='points')!.from,inputs.points.features.length,value as PointCollection|Polygons,inputs.points));return value;
 }
 
 export async function runFillInteriorGaps(ctx:StepContext<'fill_interior_gaps'>):Promise<unknown>{
@@ -182,7 +175,8 @@ export async function runJoinTableToArea(ctx:StepContext<'join_table_to_area'>):
   const keyField=node.params.keyField||keyColumnForRun(table,units,node.params.normalisation??'fuzzy');
   const joined=joinTableToAreas(units,table,
     {keyField,normalisation:node.params.normalisation,
-      categoryField:node.params.categoryField,frameField:node.params.frameField});
+      categoryField:node.params.categoryField,frameField:node.params.frameField,
+      ...(node.params.valueColumn?{valueColumn:node.params.valueColumn}:{})});
   joins[node.id]=joined;
   value=layer?joinedPolygons(undefined,joined,node.params.label,
     layer.features.map(f=>f.geometry as import('./types.js').Boundary),

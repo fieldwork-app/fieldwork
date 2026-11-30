@@ -52,6 +52,7 @@
  *  reported by name, which is the same choice `deriveValue` makes about a missing operand.
  */
 import type {DataTable} from './data-table.js';
+import {wideRecords} from './data-table.js';
 import type {Workflow} from './types.js';
 
 /** THE AGGREGATES THIS STEP CAN POLICE, and no others.
@@ -117,6 +118,8 @@ export const shareName=(within:readonly string[])=>within.length?`% within ${wit
 export interface GroupGap {group:string; rowsSummed:number; rowsEmpty:number}
 export interface GroupResult {
   table:DataTable; groups:number; collapsedFrom:number; dropped:string[]; gaps:GroupGap[];
+  /** A wide file's columns, each totalled on its own: how many. Absent for a table read long. */
+  eachColumn?:number;
   /** Which aggregate produced the values, so a receipt and a caption need not infer it. */
   aggregate:Aggregate;
   /** What the override covered: how many empty cells were left out, from how many groups, and
@@ -139,10 +142,40 @@ const decimalsOf=(v:number):number=>{
   return Math.max(0,frac-(exp?Number(exp):0));
 };
 export function groupTable(table:DataTable,request:GroupRequest):GroupResult {
+  // A WIDE FILE'S COLUMNS ARE TOTALLED EACH ON ITS OWN (the practitioner, 2026-11-29, group C of the pickers): grouped
+  // by its subject alone, a melted table added total, male and female into one number. The melt's key joins the
+  // groups, so the result stays wide, a column per measure. A count counts records: one column's rows, never one row
+  // per record per column.
+  const made=table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+  const records=made?wideRecords(table)?.records.length:undefined;
+  if(made&&!request.total&&!request.by.map(n=>n.trim()).includes(made)){
+    if((request.aggregate??'sum')==='count'){
+      // EVERY RECORD, whatever columns it has (PR #14's Copilot review): one column's rows missed a record that column was
+      // empty for, in a ragged file.
+      const {wide:_wide,...rest}=table;
+      table={...rest,keys:table.keys.filter(k=>k!==made),
+        rows:wideRecords(table)!.records.map(r=>({key:r.key as Record<string,string>,value:1}))};
+      table.rowCount=table.rows.length;
+    }else request={...request,by:[...request.by,made]};
+  }
+  const apart=made&&request.by.includes(made)&&!request.total?new Set(table.rows.map(r=>String(r.key[made]??''))).size:0;
   const totalled=!!request.total&&request.total!==table.valueField&&(request.aggregate??'sum')!=='count';
   if(totalled)table=totalling(table,request.total!);
-  const grouped=groupTotals(table,request,totalled);
-  const result=request.share?withShares(grouped,request.by.map(n=>n.trim()).filter(Boolean),request.share.within):grouped;
+  const counted=groupTotals(table,request,totalled);
+  // RECORDS AND GROUPS, NOT MELTED ROWS: with each column apart, a group's rows are one per column. Counted, not divided
+  // (PR #14's Copilot review): a ragged file's records do not each have every column, so two records over four cells in
+  // three columns were said as one record and one group.
+  const subjectBy=request.by.map(n=>n.trim()).filter(n=>n&&n!==made);
+  const grouped=apart?{...counted,eachColumn:apart,collapsedFrom:records??counted.collapsedFrom,
+    groups:new Set(counted.table.rows.map(r=>subjectBy.map(k=>r.key[k]??'').join('\u0000'))).size,
+    dropped:counted.dropped.filter(k=>k!==made)}:counted;
+  // SHARES WITHIN EACH COLUMN OF A WIDE FILE (PR #14's Copilot review): its columns are totalled apart, so each is its
+  // own whole; pooled, North's total was 300 of 700 where it is 300 of 350. Labelled as asked, never "within measure".
+  const within=request.share?(apart&&made&&!request.share.within.includes(made)?[...request.share.within,made]:request.share.within):[];
+  const shared=request.share?withShares(grouped,request.by.map(n=>n.trim()).filter(Boolean),within):grouped;
+  const asked=request.share?shareName(request.share.within):'',said=request.share?shareName(within):'';
+  const result=asked!==said?{...shared,table:{...shared.table,rows:shared.table.rows.map(r=>r.key[SHARE_MEASURE]===said
+    ?{...r,key:{...r.key,[SHARE_MEASURE]:asked}}:r)},...(shared.shares?{shares:{...shared.shares,within:[...request.share!.within],name:asked}}:{})}:shared;
   return {...result,...keyFindings(table,request.by.map(n=>n.trim()).filter(Boolean))};
 }
 /** What the key columns hold that a total hides: blank keys, and names that differ only in capitals or spaces. */
@@ -206,7 +239,11 @@ function groupTotals(table:DataTable,request:GroupRequest,totalled=false):GroupR
   const dropped=table.keys.filter(name=>!by.includes(name));
   // A COLUMN CHOSEN TO TOTAL CHANGES THE TABLE even where every row is its own group: that column becomes what the
   // table hands on, as a Land's count of cases does for a map (Salmonella, 2026-11-15).
-  if(!dropped.length&&!totalled)
+  // ONLY WHERE THE ROWS ARE EACH THEIR OWN GROUP (PR #14's Copilot review): two records of one county in a wide file, or
+  // two rows sharing every key, are rows to add up, and grouping by all the keys totals them.
+  const repeats=()=>{const met=new Set<string>();return table.rows.some(row=>{
+    const id=by.map(name=>row.key[name]??'').join('\u0000');if(met.has(id))return true;met.add(id);return false;});};
+  if(!dropped.length&&!totalled&&!repeats())
     throw new Error('Those are all of this table\'s key columns, so every row is already its own '
       +'group and totalling would change nothing. Leave out the column whose rows should be added up.');
 

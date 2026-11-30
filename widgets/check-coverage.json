@@ -8,9 +8,9 @@
   },
   "measuredAt": "2026-11-26",
   "counts": {
-    "widgets": 54,
+    "widgets": 53,
     "covered": 32,
-    "awaiting": 12,
+    "awaiting": 11,
     "none": 9,
     "blocked": 1
   },
@@ -62,12 +62,6 @@
       "check": "02-clip"
     },
     {
-      "nodeType": "compare_point_sets",
-      "expectation": "parity",
-      "check": null,
-      "computes": "Computes the displacement between two point sets and the centre of each."
-    },
-    {
       "nodeType": "deduplicate_points",
       "expectation": "parity",
       "computes": "Cross-source record linkage: a blocking distance, a Jaro-Winkler or exact name comparison, binary contributions to a score, and three classes from two thresholds. The merge is what the classification licences.",
@@ -78,7 +72,7 @@
       "nodeType": "donut_geomask",
       "expectation": "parity",
       "check": null,
-      "computes": "Displaces each point by a seeded random distance within an annulus."
+      "computes": "Displaces each point by a seeded random distance within an annulus, and states how far its points moved, least, median and most."
     },
     {
       "nodeType": "fill_interior_gaps",
@@ -314,7 +308,7 @@
       "nodeType": "map_terms_to_vocabulary",
       "expectation": "none",
       "computes": "Nothing numerical. The run maps each term to the entity a person chose for it and counts the outcomes; the judgement is the practitioner's and the arithmetic is a lookup in a table they wrote.",
-      "reason": "NOTHING TO RECOMPUTE. A parity check asks whether another implementation gets the same number from the same input; here the input IS the answer, so recomputing it would only confirm that a dictionary lookup works, which the unit tests do offline. What WOULD be worth measuring is not parity but coverage \u2014 what share of a country's administrative units can be resolved at all, and how often the first candidate is wrong \u2014 and that is a finding about Wikidata rather than a check of this widget. Recorded here so the absence is a decision and not an omission."
+      "reason": "NOTHING TO RECOMPUTE. A parity check asks whether another implementation gets the same number from the same input; here the input IS the answer, so recomputing it would only confirm that a dictionary lookup works, which the unit tests do offline. What WOULD be worth measuring is not parity but coverage — what share of a country's administrative units can be resolved at all, and how often the first candidate is wrong — and that is a finding about Wikidata rather than a check of this widget. Recorded here so the absence is a decision and not an omission."
     },
     {
       "nodeType": "find_literature_for_terms",

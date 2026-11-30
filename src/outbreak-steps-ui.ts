@@ -3,6 +3,7 @@
  *  The chains' and the scan's dialogs moved as they were; Study design came onto the standard here, its period, unit and
  *  note moving from the Inspector into its dialog's first page. What they read of the application comes through the kit. */
 import type {WorkflowNode} from './types.js';
+import {fileKeyColumns} from './data-table.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import type {Receipt} from './results.js';
 import type {ChecklistItem} from './study-design-checklist.js';
@@ -146,7 +147,8 @@ function openChainsConfig(kit:OutbreakKit,node:WorkflowNode<'transmission_chains
   const esc=kit.esc;
   type Draft={id:string;parent:string;none:string;date:string};
   const values=kit.shape(node.id),table=kit.tableOn(node.id,'records');
-  const columns=table?.keys??Object.keys(values);
+  // THE FILE'S COLUMNS (2026-11-30): a melted table's measure key names its value columns and is no case, source or date.
+  const columns=table?fileKeyColumns(table):Object.keys(values);
   const pick=(id:string,label:string,chosen:string,optional=false)=>`<div class="field"><label class="field-label" for="${id}">${label}</label>`
     +`<select id="${id}">${optional||!chosen?`<option value="">${optional?'None':'Choose a column'}</option>`:''}`
     +columns.map(c=>`<option value="${esc(c)}" ${c===chosen?'selected':''}>${esc(c)}</option>`).join('')+`</select></div>`;

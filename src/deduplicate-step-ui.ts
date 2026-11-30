@@ -3,6 +3,7 @@
  *  found, with the review one button away -- its sentence, settings and dialog. Moved as they were; the Inspector's own
  *  controls for the settings, left over from before the dialog, went with nothing to attach to. */
 import type {WorkflowNode} from './types.js';
+import {fileKeyColumns} from './data-table.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import type {DeduplicateResult} from './deduplicate-points.js';
 import {pairSignature} from './deduplicate-points.js';
@@ -31,10 +32,13 @@ function dedupSettings(kit:DedupKit,n:WorkflowNode<'deduplicate_points'>,p:impor
     +`<select id="dedup-format"><option value="points" ${!tabular?'selected':''}>Points, in two or more sources</option>`
     +`<option value="table" ${tabular?'selected':''}>Rows of one table</option></select></div>`;
     const offered=tabular?kit.upstreamKeys(n.id):[];
-    const upTable=(()=>{const edge=workflow.edges.find(e=>e.to===n.id&&e.port==='records');
-      const up=edge?workflow.nodes.find(m=>m.id===edge.from):undefined;
-      return up?.type==='table_input'?up.params.data:undefined;})();
-    const tableColumns=upTable?[...upTable.keys,upTable.valueField]:offered;
+    // THE TABLE THAT ARRIVES, whatever step made it (PR #14's Copilot review): read only from a Table input, a selected
+    // or grouped wide file offered its melt's columns.
+    const upTable=tabular?kit.tableOn(n.id,'records'):undefined;
+    // A WIDE FILE'S OWN KEY COLUMNS (2026-11-30): the melt's measure key and its value are not columns of the file.
+    // ITS OWN COLUMNS, compared whole per record since 2026-11-30 (group C): the file's columns its values came from too.
+    const tableColumns=upTable?(upTable.wide?[...fileKeyColumns(upTable),...new Set(upTable.rows.map(r=>String(r.key[upTable.wide!.measureKey]??'')))]
+      :[...upTable.keys,upTable.valueField]):offered;
     const pick=(key:'blockColumns'|'compareColumns',legend:string,fallback:string[])=>
       `<fieldset class="field exposure-list"><legend class="field-label">${legend}</legend>`
       +tableColumns.map(name=>`<label class="check"><input type="checkbox" data-dedup-columns="${key}" value="${esc(name)}" `

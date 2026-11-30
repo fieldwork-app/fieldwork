@@ -20,7 +20,7 @@ test('the manual window lists a long page\'s sections beside it, and each goes t
   const contents=manual.locator('.manual-contents');
   await expect(contents).toBeVisible();
   await expect(contents).toContainText('Make an OpenAlex API key');
-  await expect(contents).toContainText('Fill in the form for a Semantic Scholar key');
+  await expect(contents).toContainText('Fill in the form for an OpenAlex key');
   // BESIDE THE TEXT, not above it, where there is room.
   const [nav,body]=await Promise.all([contents.boundingBox(),manual.locator('.manual-body').boundingBox()]);
   expect(nav.x+nav.width).toBeLessThanOrEqual(body.x+1);

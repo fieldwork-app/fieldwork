@@ -75,7 +75,10 @@ test('a rule reading the previous row waits for a sort, then is previewed before
   await expect(dialog).toBeHidden();
   await expect(page.locator('#inspector-content [data-rule-order]')).toHaveText(
     "Sorted by week_start within each place; the previous row is the previous week's.");
-  await expect(page.locator('#inspector-content')).toContainText('cumulative_cases minus cumulative_cases in the previous row');
+  // WHAT A PERSON SEES (docs/audits/test-reliance-audit.md, 2026-11-30): this read the whole Inspector and passed on a closed fold.
+  await page.locator('#inspector-content details.standard-rules > summary').click();
+  await expect(page.locator('#inspector-content .authored-rules')).toBeVisible();
+  await expect(page.locator('#inspector-content .authored-rules')).toContainText('cumulative_cases minus cumulative_cases in the previous row');
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')));

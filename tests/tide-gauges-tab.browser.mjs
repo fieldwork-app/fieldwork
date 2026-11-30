@@ -48,7 +48,7 @@ test('the tab maps every pinned gauge, reads a country’s index with its dictio
   await expect(page.locator('#gauge-chosen')).toContainText(`Philippines: ${phl.stations} gauges`);
   await page.locator('[data-gauges="PHL"]').click();
   // 22 columns: the column lists are summarised in the dialog (more than twenty), so the read is known by its status.
-  await expect(page.locator('#table-status')).toContainText(`${phl.stations} subjects`,{timeout:60000});
+  await expect(page.locator('#table-status')).toContainText(`${phl.stations} rows ×`,{timeout:60000});
   await expect(page.locator('#table-gauges-says')).toContainText(`its data dictionary, ${catalogue.columns.path}, has 22 variables`);
   await page.locator('#table-save').click();
   await expect(page.locator('#table-save')).toBeHidden();

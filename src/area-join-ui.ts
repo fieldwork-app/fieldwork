@@ -6,7 +6,7 @@
 import type {Escape,WorkflowNode} from './types.js';
 import {wideCells} from './data-table-ui.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
-import type {DataTable} from './data-table.js';
+import {recordsSaid,type DataTable} from './data-table.js';
 import {joinTableToAreas,proposeKeyColumn,type AreaJoinResult} from './area-join.js';
 export {proposeKeyColumn};
 import {openConfigDialog} from './config-dialog.js';
@@ -47,12 +47,12 @@ export function joinLevelWarning(workflow:Workflow,nodeId:string):string|undefin
 /** One sentence of what the step will do, or what it still needs. */
 export function joinSentence(p:JoinParams,table:string,area:string):string{
   if(!p.keyField)return `Puts a value from ${table} onto each part of ${area}, once the column naming each part is chosen.`;
-  return `Puts ${table}'s value onto each part of ${area} whose name its column "${p.keyField}" gives, `
+  return `Puts ${table}'s ${p.valueColumn?`"${p.valueColumn}"`:'value'} onto each part of ${area} whose name its column "${p.keyField}" gives, `
     +(p.normalisation==='exact'?'written exactly as the part’s name':'ignoring capitals, punctuation and spacing')
     +(p.frameField?`, one value per "${p.frameField}"`:'')+(p.categoryField?`, each part classed by "${p.categoryField}"`:'')+'.';
 }
 
-interface JoinDraft {keyField:string;normalisation:Match;frameField:string;categoryField:string;proposed?:number;proposedRows?:number}
+interface JoinDraft {keyField:string;normalisation:Match;frameField:string;categoryField:string;valueColumn:string;proposed?:number;proposedRows?:number}
 export interface JoinConfigView {
   step:string; tableName:string; areaName:string; levels?:string;
   columns:string[]; table?:DataTable; parts?:Part[];
@@ -72,12 +72,14 @@ export function openJoinConfig(view:JoinConfigView,esc:Escape):void{
   openConfigDialog<JoinDraft>({
     id:'join-config',widget:'Join a table to the study area',step:view.step,draft:view.initial,wide:true,
     sections:d=>{
-      const others=view.columns.filter(c=>c!==d.keyField);
+      const made=view.table?.wide&&view.table.keys.includes(view.table.wide.measureKey)?view.table.wide.measureKey:undefined;
+      const valueColumns=made?[...new Set(view.table!.rows.map(r=>String(r.key[made]??'')))]:[];
+      const others=view.columns.filter(c=>c!==d.keyField&&c!==made);
       const settings=`<p class="description">Puts a value from <strong>${esc(view.tableName)}</strong> onto each part of `
         +`<strong>${esc(view.areaName)}</strong> its row names.</p>`
         +(view.levels?`<p class="notice notice-warning" data-join-levels>${esc(view.levels)}</p>`:'')
         +'<p><button type="button" class="button" id="join-show-me" data-show-me>Show me how it works</button></p>'
-        +select('join-key','Column naming each part',view.columns,d.keyField,'Choose a column…')
+        +select('join-key','Column naming each part',view.columns.filter(c=>c!==made),d.keyField,'Choose a column…')
         +(d.proposed!==undefined&&d.keyField?`<p class="notice" data-join-proposed>Proposed: "${esc(d.keyField)}" names ${n(d.proposed)} of `
           +`${n(view.parts?.length??0)} parts. Choose another if it is not the column naming them.</p>`
           +(d.proposedRows!==undefined&&d.proposedRows>d.proposed?`<p class="notice notice-warning" data-join-repeats>It names them in ${n(d.proposedRows)} rows, `
@@ -86,12 +88,17 @@ export function openJoinConfig(view:JoinConfigView,esc:Escape):void{
         +`<div class="field"><label class="field-label" for="join-normalisation">Match names</label><select id="join-normalisation">`
         +`<option value="fuzzy"${d.normalisation==='fuzzy'?' selected':''}>Ignoring capitals, punctuation and spacing</option>`
         +`<option value="exact"${d.normalisation==='exact'?' selected':''}>Exactly as written, capitals aside</option></select></div>`
+        // THE COLUMN TO MAP, where the file was wide (2026-11-30): its own columns, the first where none is chosen.
+        +(valueColumns.length&&d.frameField!==made?select('join-value','Column to map',valueColumns,d.valueColumn,`The first · ${valueColumns[0]}`):'')
+        // FRAMES FROM THE FILE'S COLUMNS, one frame per column, said as its columns (Nigeria's years, 2026-11-30): the melt's
+        // key is a frame axis, never a column to name parts by or to class them by.
         +select('join-frames','Frames from (optional)',others,d.frameField,'No frames: one value per part')
+          .replace('</select>',made?`<option value="${esc(made)}"${d.frameField===made?' selected':''}>${esc(`each of its columns: ${valueColumns.join(', ')}`)}</option></select>`:'</select>')
         +select('join-category','Shade by a class (optional)',others.filter(c=>c!==d.frameField),d.categoryField,'No class: shade by the value');
       // BEFORE: the table as it reaches the step, and the parts of the area, by name.
       const t=view.table,parts=view.parts;
       const before='<fieldset class="join-before"><legend>Before</legend>'
-        +(t?`<details open><summary>${esc(view.tableName)} · ${n(t.rows.length)} rows</summary>`
+        +(t?`<details open><summary>${esc(view.tableName)} · ${esc(recordsSaid(t))}</summary>`
           // WIDE, as every user-facing table is (2026-11-24): the file's shape where one can be rebuilt.
           +((cells=>scroll(cells.columns,cells.rows.slice(0,ROWS_SHOWN),esc))(wideCells(t)))
           +(t.rows.length>ROWS_SHOWN?`<p class="muted">The first ${n(ROWS_SHOWN)} of ${n(t.rows.length)} rows.</p>`:'')+'</details>'
@@ -104,7 +111,7 @@ export function openJoinConfig(view:JoinConfigView,esc:Escape):void{
         ...(!d.keyField&&view.columns.length?{message:{tone:'warning' as const,text:'Choose the column naming each part.'},blocked:true}:{})};
       let joined:AreaJoinResult;
       try{joined=joinTableToAreas(parts,t,{keyField:d.keyField,normalisation:d.normalisation,
-        ...(d.categoryField?{categoryField:d.categoryField}:{}),...(d.frameField?{frameField:d.frameField}:{})});}
+        ...(d.categoryField?{categoryField:d.categoryField}:{}),...(d.frameField?{frameField:d.frameField}:{}),...(d.valueColumn?{valueColumn:d.valueColumn}:{})});}
       catch(error){return {settings,preview:before,message:{tone:'refusal',text:error instanceof Error?error.message:String(error)},blocked:true};}
       // AFTER: each part with what it receives, then what was left over, each named.
       const c=joined.counts;
@@ -131,6 +138,7 @@ export function openJoinConfig(view:JoinConfigView,esc:Escape):void{
       on('#join-key',v=>{d.keyField=v;delete d.proposed;delete d.proposedRows;if(d.frameField===v)d.frameField='';if(d.categoryField===v)d.categoryField='';});
       on('#join-normalisation',v=>{d.normalisation=v==='exact'?'exact':'fuzzy';});
       on('#join-frames',v=>{d.frameField=v;if(d.categoryField===v)d.categoryField='';});
+      on('#join-value',v=>{d.valueColumn=v;});
       on('#join-category',v=>{d.categoryField=v;});
     },
     apply:draft=>view.apply(draft),
@@ -139,7 +147,7 @@ export function openJoinConfig(view:JoinConfigView,esc:Escape):void{
 
 /** The draft the dialog opens on: the step's settings, with the column proposed where none is chosen. */
 export function joinDraftOf(p:JoinParams,table:DataTable|undefined,parts:Part[]|undefined,columns:string[]):JoinDraft{
-  const draft:JoinDraft={keyField:p.keyField,normalisation:p.normalisation??'fuzzy',frameField:p.frameField??'',categoryField:p.categoryField??''};
+  const draft:JoinDraft={keyField:p.keyField,normalisation:p.normalisation??'fuzzy',frameField:p.frameField??'',categoryField:p.categoryField??'',valueColumn:p.valueColumn??''};
   if(!draft.keyField&&table&&parts){const proposed=proposeKeyColumn(table,parts,columns,draft.normalisation);
     if(proposed){draft.keyField=proposed.column;draft.proposed=proposed.named;draft.proposedRows=proposed.rows;}}
   return draft;
@@ -147,6 +155,7 @@ export function joinDraftOf(p:JoinParams,table:DataTable|undefined,parts:Part[]|
 export function applyJoinDraft(p:JoinParams,d:JoinDraft):void{
   p.keyField=d.keyField;p.normalisation=d.normalisation;
   if(d.frameField)p.frameField=d.frameField;else delete p.frameField;
+  if(d.valueColumn)p.valueColumn=d.valueColumn;else delete p.valueColumn;
   // Deleted rather than set empty: a class exists only where one was asked for, which keeps a figure from becoming
   // categorical by accident.
   if(d.categoryField)p.categoryField=d.categoryField;else delete p.categoryField;

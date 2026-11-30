@@ -14,7 +14,7 @@ const workflow={schema:'fieldwork/workflow/1',exampleId:'blank',name:'Ebola, bat
     data:{kind:'data-table',keys:['concept','term'],valueField:'n',rowCount:5,missingValueCount:5,
       rows:terms.map(([concept,term])=>({key:{concept,term},value:null}))}}},
   {id:'lit',type:'find_literature_for_terms',x:320,y:20,params:{label:'Find literature for each term',conceptColumn:'',termColumn:'',
-    sources:['openalex','europe-pmc','semantic-scholar'],years:{from:2014,to:2024}}},
+    sources:['openalex','europe-pmc','pmc'],years:{from:2014,to:2024}}},
   {id:'works',type:'table_output',x:640,y:20,params:{label:'Works found'}}],
   edges:[{id:'a',from:'terms',to:'lit',port:'terms'},{id:'b',from:'lit',to:'works',port:'table'}]};
 
@@ -24,10 +24,10 @@ test('a terms table searched in three sources, kept with who and when, and read 
   const asked=[];
   const chunks=[];page.on('request',r=>{if(/\/chunks\/literature-config-/.test(r.url()))chunks.push(r.url());});
   for(const [pattern,source] of [[/api\.openalex\.org\/works/,'openalex'],[/ebi\.ac\.uk\/europepmc/,'europe-pmc'],
-    [/api\.semanticscholar\.org\/graph/,'semantic-scholar']])
+    [/eutils\.ncbi\.nlm\.nih\.gov\/entrez\/eutils\/esearch/,'pmc'],[/eutils\.ncbi\.nlm\.nih\.gov\/entrez\/eutils\/esummary/,'pmc-summary']])
     await page.route(pattern,route=>{asked.push({source,url:route.request().url(),headers:route.request().headers()});
       route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(recorded(source).body)});});
-  await page.route(/scholar\.google\.com|bvsalud\.org/,route=>{asked.push({source:'hand',url:route.request().url()});route.abort();});
+  await page.route(/scholar\.google\.com|bvsalud\.org|scielo\.org|cochranelibrary\.com/,route=>{asked.push({source:'hand',url:route.request().url()});route.abort();});
   await page.goto('/');await page.evaluate(()=>localStorage.clear());
   await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
   await page.locator('#workflow-file').setInputFiles({name:'literature.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(workflow))});
@@ -47,7 +47,11 @@ test('a terms table searched in three sources, kept with who and when, and read 
   // EACH SOURCE'S QUERY, VERBATIM, BEFORE ANYTHING IS SENT.
   await expect(dialog.locator('[data-lit-translation="openalex"] .lit-query')).toHaveText('(Ebola OR "Ebola virus disease") AND (bats OR "fruit bats") AND mining');
   await expect(dialog.locator('[data-lit-translation="europe-pmc"] .lit-query')).toContainText('PUB_YEAR:[2014 TO 2024]');
-  await expect(dialog.locator('[data-lit-translation="semantic-scholar"]')).toContainText('does not search full text');
+  await expect(dialog.locator('[data-lit-translation="pmc"]')).toContainText('MeSH');
+  // MEDRXIV, THROUGH EUROPE PMC, AND THREE MORE SEARCHED BY HAND (2026-11-30).
+  await expect(dialog.locator('[data-lit-translation="europe-pmc"] .lit-notes')).toContainText('medRxiv');
+  for(const hand of ['scielo','lilacs','cochrane-library'])
+    await expect(dialog.locator(`[data-lit-translation="${hand}"] a`),hand).toHaveAttribute('href',/^https:\/\//);
   await expect(dialog.locator('[data-lit-translation="google-scholar"] a')).toHaveAttribute('href',/scholar\.google\.com\/scholar\?q=/);
   await expect(dialog.locator('[data-lit-translation="global-index-medicus"]')).toContainText('Created by AI');
   // THE SCOPE CHOICES ARE RADIOS OF THEIR OWN SIZE, labels beside them inside the dialog (2026-11-29: a rule for text
@@ -85,29 +89,47 @@ test('a terms table searched in three sources, kept with who and when, and read 
   await dialog.locator('#lit-from').fill('2014');await dialog.locator('#lit-from').press('Tab');
   await expect(dialog.locator('#lit-search')).toBeEnabled();
   await dialog.locator('#lit-search').click();
-  await expect(dialog.locator('[data-lit-search]')).toContainText('14 works kept',{timeout:30000});
+  await expect(dialog.locator('[data-lit-search]')).toContainText('15 works kept',{timeout:30000});
   await expect(dialog.locator('[data-lit-search]')).toContainText('5 received of 953');
   await expect(dialog.locator('[data-lit-search]')).toContainText('5 received of 369');
   // THE WORKS FOUND CAN BE READ BEFORE APPLYING (2026-11-29), each title linked to its DOI where it has one.
-  await expect(dialog.locator('[data-lit-work]')).toHaveCount(14);
+  await expect(dialog.locator('[data-lit-work]')).toHaveCount(15);
   await expect(dialog.locator('.lit-works')).toContainText('Mapping the zoonotic niche of Ebola virus disease in Africa');
   await expect(dialog.locator('.lit-works a[href="https://doi.org/10.7554/elife.04395"]')).toBeVisible();
-  expect(asked.map(a=>a.source)).toEqual(['openalex','europe-pmc','semantic-scholar']);
-  expect(asked.some(a=>a.source==='hand'),'Google Scholar and Global Index Medicus are never fetched').toBe(false);
+  expect(asked.map(a=>a.source).slice(0,4)).toEqual(['openalex','europe-pmc','pmc','pmc-summary']);
+  expect(asked.some(a=>a.source==='hand'),'no source searched by hand is ever fetched').toBe(false);
+  // A WORK FOUND BY HAND, ADDED BY ITS DOI (2026-11-30): looked up in Crossref, shown, then added as the person's.
+  const crossref=JSON.parse(readFileSync(new URL('./fixtures/literature/crossref-scielo-bats.json',import.meta.url)));
+  await page.route(/api\.crossref\.org\/works\//,route=>{asked.push({source:'crossref',url:route.request().url()});
+    route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(crossref.body)});});
+  await dialog.locator('#lit-doi').fill('https://doi.org/10.1590/0074-02760150048');
+  await dialog.locator('#lit-doi-via').selectOption('SciELO');
+  await dialog.locator('#lit-doi-look').click();
+  await expect(dialog.locator('[data-lit-looked]')).toContainText('Bats and zoonotic viruses');
+  await dialog.locator('#lit-doi-add').click();
+  await expect(dialog.locator('[data-lit-added]')).toHaveCount(1);
+  await expect(dialog.locator('[data-lit-added]')).toContainText('SciELO, added by Test Practitioner');
+  // A DOI already among the works is said to be, not looked up again.
+  await dialog.locator('#lit-doi').fill('10.7554/elife.04395');await dialog.locator('#lit-doi-look').click();
+  await expect(dialog.locator('[data-lit-hand] [role="alert"]')).toContainText('already among the works');
+  // THE NEW CHOICES ARE KEPT BY APPLY (2026-11-30: they were dropped).
+  await dialog.locator('#lit-cochrane').check();await dialog.locator('#lit-preprints').check();
   await dialog.screenshot({path:'test-results/literature-config.png'});
   await dialog.locator('#config-apply').click();
   await expect(dialog).toHaveCount(0);
+  const kept=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id==='lit').params);
+  expect([kept.cochraneOnly,kept.preprints,kept.search.added.length]).toEqual([true,'exclude',1]);
   // THE RUN READS WHAT WAS KEPT, and asks nothing.
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
-  expect(asked.length).toBe(3);
+  expect(asked.length).toBe(5);
   await page.locator('.react-flow__node[data-id="lit"]').click();
   await expect(inspector).toContainText('by Test Practitioner');
-  await expect(inspector).toContainText('14 works kept');
+  await expect(inspector).toContainText('15 works kept');
   // KEPT THROUGH A RELOAD, by digest.
   await page.reload();await page.waitForSelector('html[data-ready]');
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="lit"]').click();
-  await expect(page.locator('#inspector-content')).toContainText('14 works kept');
+  await expect(page.locator('#inspector-content')).toContainText('15 works kept');
   expect(errors).toEqual([]);
 });

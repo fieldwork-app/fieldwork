@@ -98,6 +98,11 @@ An estimate's interval, declared by Regression, survives the stacking when every
 
 ## History
 
+### 2026-11-29 · Each table shown as it was read (0.7.1)
+
+Configure…'s Before pane draws each table wide where its file was, with its records counted, and names the
+columns stacked under another name above it.
+
 ### 2026-11-29 · One name for every value column (0.7.0)
 
 Tabular data now names a wide file's value after its own column, so a census arrives as *total* beside models'

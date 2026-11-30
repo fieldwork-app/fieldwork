@@ -46,7 +46,9 @@ export function identityMarkup(nodeType:string,esc:Escape):string{
   const identity=widgetIdentity(nodeType);
   if(!identity)return '';
   const parity=identity.parity??identity.stale;
-  return '<div class="inspector-divider"></div><span class="inspector-section">Definition</span>'
+  // WRAPPED, so a test can be run without it (docs/audits/test-reliance-audit.md): its release notes sit folded here,
+  // and a test reading the whole Inspector can pass on them.
+  return '<div class="widget-identity"><div class="inspector-divider"></div><span class="inspector-section">Definition</span>'
     +`<div class="detail-row"><span>Widget</span><strong>${esc(identity.id.replace('urn:fieldwork:widget:',''))} ${esc(identity.version)}</strong></div>`
     +`<div class="detail-row"><span>Release digest</span><strong><code>${esc(identity.digest.slice(0,12))}</code></strong></div>`
     +`<div class="detail-row"><span>Kind</span><strong>${identity.classification==='domain'?`Domain widget · ${esc(String(packName(identity.pack)))}`:'Standard widget · any domain'}</strong></div>`
@@ -64,7 +66,7 @@ export function identityMarkup(nodeType:string,esc:Escape):string{
           +`${esc(change.description)}${change.migration?` <strong>To move:</strong> ${esc(change.migration)}`:''}</p>`).join('')
         +`<p class="muted">Released ${esc(String(identity.notes.released??'date not stated'))}. Earlier releases stay in the registry because a saved workflow may cite one; the palette offers this one.</p></details>`
       :'')
-    +'<p class="muted">Compiled into this build. No widget is fetched at runtime.</p>';
+    +'<p class="muted">Compiled into this build. No widget is fetched at runtime.</p></div>';
 }
 
 

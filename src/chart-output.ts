@@ -1,6 +1,7 @@
 import type {WorkflowNode} from './types.js';
 import type {BarOrder,ChartSummary,DisplayValue,Receipt} from './results.js';
 import type {DataTable} from './data-table.js';
+import {fileKeyColumns} from './data-table.js';
 import {chartSpecificationFacts} from './chart-vega.js';
 import {orderOf} from './select-rows.js';
 import {inDeclaredOrder,type Scale,type Code} from './column-metadata.js';
@@ -45,8 +46,12 @@ export const columnTitle=(table:DataTable,column:string):string=>{
 };
 export function tableChart(table:DataTable,keyColumn?:string,panelsBy?:string,
     said:Record<string,{scale?:Scale;codes?:readonly Code[]}>={},panelColumns?:readonly string[]):ChartSummary{
-  if(panelsBy?.trim())return panelChart(table,keyColumn,panelsBy.trim());
+  if(panelsBy?.trim())return panelChart(table,keyColumn,panelsBy.trim(),said);
   if(panelColumns?.length)return columnPanelChart(table,keyColumn,panelColumns);
+  // A WIDE FILE IS DRAWN A PANEL PER COLUMN (2026-11-30, group C of the pickers): with no panels chosen it drew a bar per
+  // melted row, each subject once per column on one scale. Each column its own panel and scale, a bar per subject.
+  const made=table.kind==='data-table'&&table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+  if(made&&keyColumn?.trim()!==made)return panelChart(table,keyColumn,made,said);
   if(table.kind!=='data-table')throw new Error('A chart of a table needs a table.');
   if(table.interval)return intervalChart(table,keyColumn);
   const column=keyColumn?.trim()||table.keys[0];
@@ -142,7 +147,8 @@ function intervalChart(table:DataTable,keyColumn?:string):ChartSummary{
  *  line breaks there instead of diving to nothing. */
 /** The table's own limit, measured (experiment 175): 250,000 points drew in 32 s in Chromium, 100,000 in 10 s. */
 export const PANEL_POINT_LIMIT=250_000;
-function panelChart(table:DataTable,keyColumn:string|undefined,panelsBy:string):ChartSummary{
+function panelChart(table:DataTable,keyColumn:string|undefined,panelsBy:string,
+    said:Record<string,{scale?:Scale;codes?:readonly Code[]}>={}):ChartSummary{
   if(table.kind!=='data-table')throw new Error('A chart of a table needs a table.');
   const column=keyColumn?.trim()||table.keys.find(key=>key!==panelsBy);
   if(!column)throw new Error('Panels need a key column to run along, besides the one the panels are made from.');
@@ -152,10 +158,21 @@ function panelChart(table:DataTable,keyColumn:string|undefined,panelsBy:string):
   if(!table.rows.length)throw new Error('This table holds no rows, so there is nothing to chart.');
   if(table.rows.length>PANEL_POINT_LIMIT)throw new Error(`Panels draw at most ${PANEL_POINT_LIMIT.toLocaleString('en')} `
     +`points, and this table has ${table.rows.length.toLocaleString('en')}. Select a period first.`);
-  const panels:string[]=[],seen=new Set<string>();
-  const bins=table.rows.map(row=>{
-    const panel=row.key[panelsBy]??'',label=row.key[column]??'';
-    if(!panels.includes(panel))panels.push(panel);
+  // THE PANELS IN THE TABLE'S OWN ORDER, whatever order the axis is declared in.
+  const panels=[...new Set(table.rows.map(row=>row.key[panelsBy]??''))],seen=new Set<string>();
+  // A WIDE FILE WITH SEVERAL SUBJECT KEYS (PR #14's Copilot review): county by year is one record per pair, so along
+  // county each panel holds a point per year. The other subject keys tell those points apart instead of refusing them,
+  // and only where the axis repeats within a panel: a date axis whose dates are each once stays a date axis.
+  const repeats=(()=>{const met=new Set<string>();return table.rows.some(row=>{
+    const k=`${row.key[panelsBy]??''}\u0000${row.key[column]??''}`;if(met.has(k))return true;met.add(k);return false;});})();
+  const others=repeats&&panelsBy===table.wide?.measureKey?fileKeyColumns(table).filter(k=>k!==column):[];
+  // WHAT THE AXIS COLUMN WAS DECLARED TO BE (experiment 211), as for a chart without panels: its declared order, and a
+  // code's meaning beside the code.
+  const declared=said[column];
+  const meaning=(value:string)=>declared?.codes?.find(c=>c.value===value)?.label;
+  const bins=inDeclaredOrder(table.rows,row=>row.key[column]??'',declared).map(row=>{
+    const panel=row.key[panelsBy]??'',value=row.key[column]??'',
+      label=[meaning(value)?`${value} ${meaning(value)}`:value,...others.map(k=>row.key[k]??'')].filter((v,i)=>i===0||v!=='').join(' · ');
     // Unique within its panel, which is what the renderer needs; two rows on one date in one panel is a repeated key,
     // already a finding of the table, and is refused here rather than drawn as two points on one day.
     const key=`${panel}\u0000${label}`;
@@ -173,7 +190,9 @@ function panelChart(table:DataTable,keyColumn:string|undefined,panelsBy:string):
     return [name,text?`${text}${m!.unit?.trim()?` (${m!.unit.trim()})`:''}`:''];}).filter(([,m])=>m));
   return {field:'value',measure:'value',...(table.unit?{unit:table.unit}:{}),categoryTitle:columnTitle(table,column),
     ...(Object.keys(meanings).length?{meanings}:{}),
-    caption:`${measured(table)} by ${columnTitle(table,column)}, one panel per ${columnTitle(table,panelsBy)}`
+    // A WIDE FILE'S COLUMNS ARE SAID AS ITS COLUMNS (2026-11-30): "value by county, one panel per measure" named the melt.
+    caption:(panelsBy===table.wide?.measureKey?`${columnTitle(table,column)}, one panel for each of its columns`
+      :`${measured(table)} by ${columnTitle(table,column)}, one panel per ${columnTitle(table,panelsBy)}`)
       +(absent?` · ${absent} point${absent===1?'':'s'} with no value, left as gaps`:''),
     total:table.rows.length,panels,temporal,bins};
 }

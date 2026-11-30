@@ -313,8 +313,27 @@ interface RelatePlan {
   left:DataTable;
 }
 
+/** ONE COLUMN OF A WIDE SECOND TABLE, BROUGHT BY ITS NAME (2026-11-30, group C of the pickers): a melted second table
+ *  holds each subject once per column, so matching on the subject found several rows, and the only thing to bring was
+ *  the value, a mix of every column. Asked for one of the file's columns, the second table is that column: its rows,
+ *  the melt's key dropped, the value named after it. A column the file does not have is refused naming the ones it has. */
+function asBrought(right:DataTable,request:RelateRequest):DataTable{
+  const made=right.wide&&right.keys.includes(right.wide.measureKey)?right.wide.measureKey:undefined;
+  const bring=request.bring.trim();
+  if(!made||!bring||right.keys.includes(bring)&&bring!==made)return right;
+  const columns=[...new Set(right.rows.map(r=>String(r.key[made]??'')))];
+  const keys=right.keys.filter(k=>k!==made);
+  if(!columns.includes(bring))
+    throw new Error(`The second table has no "${bring}" column. Its columns are ${[...keys,...columns].join(', ')}.`);
+  const {wide:_wide,...rest}=right;
+  const rows=right.rows.filter(r=>String(r.key[made]??'')===bring)
+    .map(r=>({...r,key:Object.fromEntries(Object.entries(r.key).filter(([k])=>k!==made))}));
+  return {...rest,keys,valueField:bring,rows,rowCount:rows.length};
+}
+
 /** Everything both entry points need, and every refusal that does not depend on the decision. */
 function planRelate(left:DataTable,right:DataTable,request:RelateRequest):RelatePlan {
+  right=asBrought(right,request);
   const keys=[request.on.trim(),...(request.alsoOn??[]).map(k=>k.trim()).filter(Boolean)].filter((k,i,all)=>all.indexOf(k)===i);
   const on=keys.join(' and '),bring=request.bring.trim();
   const normalisation=request.normalisation??DEFAULT_NORMALISATION;
@@ -335,7 +354,7 @@ function planRelate(left:DataTable,right:DataTable,request:RelateRequest):Relate
     throw new Error(`The second table has no "${key}" column. Its columns are ${right.keys.join(', ')}.`);
   const spelling=request.spelling;
   const matchColumn=spelling?`${keys[0]} match`:undefined;
-  if(matchColumn&&left.keys.includes(matchColumn))
+  if(matchColumn&&(left.keys.includes(matchColumn)||left.wide&&left.rows.some(r=>r.key[left.wide!.measureKey]===matchColumn)))
     throw new Error(`The first table already has a "${matchColumn}" column, which would say how each name matched. Rename it first.`);
   const bringsValue=!right.keys.includes(bring)&&bring===right.valueField;
   if(!right.keys.includes(bring)&&!bringsValue)
@@ -343,8 +362,12 @@ function planRelate(left:DataTable,right:DataTable,request:RelateRequest):Relate
   // The second table's spelling of a key IS something to bring where spelling was allowed: Fabala beside Falaba.
   if(keys.includes(bring)||(!spelling&&rightKeys.includes(bring)))
     throw new Error(`"${bring}" is a column being matched on, so bringing it across would add nothing.`);
+  // THE FIRST TABLE'S OWN COLUMNS, a wide file's among them (PR #14's Copilot review): its "total" is a column of the file
+  // though not a key of the melt, and a "total" brought beside it was overwritten by it when the records were rebuilt.
+  const leftMade=left.wide&&left.keys.includes(left.wide.measureKey)?left.wide.measureKey:undefined;
+  const leftColumns=new Set([...left.keys,...(leftMade?left.rows.map(r=>String(r.key[leftMade]??'')):[])]);
   const as=request.bringAs?.trim()||bring;
-  if(left.keys.includes(as))
+  if(leftColumns.has(as))
     throw new Error(`The first table already has a "${as}" column. Relating would give its rows two `
       +'values for one key, which is a table nobody can read.'
       +(as===bring?` Name what it is brought in as, such as "${bring}_related".`:''));
@@ -548,6 +571,7 @@ export interface ShiftColumn {column:string; shiftDays:number; matched:number; e
 export const shiftColumnName=(bring:string,shiftDays:number)=>`${bring}_${shiftDays>0?'+':''}${shiftDays}d`;
 export function relateAtShifts(left:DataTable,right:DataTable,request:RelateRequest,shifts:readonly number[]):
   {table:DataTable;columns:ShiftColumn[]}{
+  right=asBrought(right,request);
   if(!request.within)throw new Error('Several shifts need a date matched to a period: choose the date and the period first.');
   if(!shifts.length)throw new Error('Give at least one shift.');
   for(const d of shifts)if(!Number.isInteger(d)||Math.abs(d)>3660)
@@ -575,6 +599,7 @@ export function relateAtShifts(left:DataTable,right:DataTable,request:RelateRequ
 }
 
 export function relateShape(left:DataTable,right:DataTable,request:RelateRequest):RelateShape {
+  right=asBrought(right,request);
   ({left,right,request}=alignToPeriods(left,right,request));
   const plan=planRelate(left,right,request);
   const label=request.unmatched?.decision==='keep'?request.unmatched.label:undefined;
@@ -588,6 +613,7 @@ export function relateShape(left:DataTable,right:DataTable,request:RelateRequest
 }
 
 export function relateTable(left:DataTable,right:DataTable,request:RelateRequest):RelateResult {
+  right=asBrought(right,request);
   ({left,right,request}=alignToPeriods(left,right,request));
   const plan=planRelate(left,right,request);
   const {gaps,signature,normalisation}=plan;

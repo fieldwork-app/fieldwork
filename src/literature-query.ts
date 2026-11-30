@@ -7,33 +7,39 @@
  *  Read against each source's own documentation, 2026-11-28:
  *  - OpenAlex, help.openalex.org /api/searching/ and /api/filtering/: `search=` takes AND, OR and NOT in upper case,
  *    parentheses and quoted phrases; a minus sign does NOT exclude. Filters are `filter=a:b,c:d`, the comma an AND.
- *  - Semantic Scholar, graph/v1/swagger.json, GET /paper/search/bulk: `+` AND, `|` OR, `-` negates, quotes make a
- *    phrase, parentheses group; with no operator every term must be present. The relevance search, /paper/search,
- *    supports "No special query syntax", so the bulk endpoint is the one translated to. `openAccessPdf` "does not
- *    accept any values". There is no language filter.
+ *  - PubMed Central, NCBI E-utilities, read and tried 2026-11-30 (below). Semantic Scholar's translator was removed
+ *    on 2026-11-30 with the source.
  *
- *  What is the same is not assumed to mean the same: Semantic Scholar's `openAccessPdf` is "a public PDF", OpenAlex's
- *  `open_access.is_oa` an open-access status; each translation says which it applied, and a filter one source lacks is
- *  said to apply to the other only. */
+ *  What is the same is not assumed to mean the same: each source's open-access test is its own, and each translation
+ *  says which it applied; a filter one source lacks is said not to apply there. */
 
-export type LiteratureSource='openalex'|'semantic-scholar'|'europe-pmc';
+/** THE SOURCES SEARCHED. Semantic Scholar left on 2026-11-30 (the practitioner: "It's not very reliable, let's remove it
+ *  from our list of resources"; measured that day, 4 of 12 keyed requests answered). PubMed Central came the same day. */
+export type LiteratureSource='openalex'|'europe-pmc'|'pmc';
+/** A SOURCE A SEARCH ONCE ASKED: kept searches still name the works Semantic Scholar found, so their record stays true. */
+export type RecordedSource=LiteratureSource|'semantic-scholar';
 /** GOOGLE SCHOLAR IS SEARCHED BY A PERSON, NOT BY FIELDWORK (2026-11-28): it has no API and its terms forbid automated
  *  querying, so its translation is a link opened in the browser, and what was found there comes in by DOI. */
-export type HandSearchSource='google-scholar'|'global-index-medicus';
+export type HandSearchSource='google-scholar'|'global-index-medicus'|'scielo'|'lilacs'|'cochrane-library';
 export interface ConceptBlock {concept:string; terms:string[]}
 export interface LiteratureQuery {
   blocks:ConceptBlock[];
   exclude?:string[];
   years?:{from?:number; to?:number};
   openAccessOnly?:boolean;
-  /** ISO 639-1, lower case. Applied by OpenAlex and Europe PMC; Semantic Scholar has no language filter. */
+  /** ISO 639-1, lower case. Applied by OpenAlex, Europe PMC and PubMed Central. */
   language?:string;
   /** WHAT IS SEARCHED. Full text wherever a source holds it, by default (the practitioner, 2026-11-28: "yes full text is
    *  better"): Ebola, bats and mining, 2014 to 2024, found 953 works in OpenAlex and 369 in Europe PMC that way against
    *  13 and 3 in titles and abstracts, and five or six of Google Scholar's first ten against one. `title-abstract`
-   *  narrows a source that can be narrowed; Semantic Scholar searches titles and abstracts whatever is chosen. */
+   *  narrows a source that can be narrowed. */
   scope?:'title-abstract'|'everything';
+  /** ONE JOURNAL ONLY, by ISSN: the Cochrane Database of Systematic Reviews (2026-11-30, the practitioner's question). */
+  journal?:{issn:string;name:string};
+  /** PREPRINTS, medRxiv's among them (2026-11-30): kept unless left out. */
+  preprints?:'include'|'exclude';
 }
+export const COCHRANE={issn:'1469-493X',name:'Cochrane Database of Systematic Reviews'} as const;
 export interface Translation {
   source:LiteratureSource|HandSearchSource;
   /** The query string exactly as sent. */
@@ -49,9 +55,11 @@ export const OPENALEX_SELECT='id,doi,title,publication_year,authorships,primary_
 export const EUROPE_PMC_SEARCH='https://www.ebi.ac.uk/europepmc/webservices/rest/search';
 export const GLOBAL_INDEX_MEDICUS='https://pesquisa.bvsalud.org/gim/';
 export const GOOGLE_SCHOLAR='https://scholar.google.com/scholar';
-export const SEMANTIC_SCHOLAR_BULK='https://api.semanticscholar.org/graph/v1/paper/search/bulk';
-/** What a saved result needs of each Semantic Scholar paper: its identifiers, metadata and open-access fields. */
-export const SEMANTIC_SCHOLAR_FIELDS='paperId,externalIds,title,year,publicationDate,authors,venue,publicationTypes,isOpenAccess,openAccessPdf,citationCount,abstract';
+export const PMC_SEARCH='https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi';
+export const PMC_SUMMARY='https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi';
+export const SCIELO_SEARCH='https://search.scielo.org/';
+export const LILACS_SEARCH='https://pesquisa.bvsalud.org/portal/';
+export const COCHRANE_LIBRARY='https://www.cochranelibrary.com/advanced-search';
 
 const clean=(term:string)=>term.replace(/["“”]/g,' ').replace(/\s+/g,' ').trim();
 /** Every term is literal: quoted when it is more than one word, holds anything but letters and digits, or is one of
@@ -86,6 +94,8 @@ export function toOpenAlex(q:LiteratureQuery):Translation{
   if(to!==undefined)filters.push(`publication_year:<${to+1}`);
   if(q.openAccessOnly){filters.push('open_access.is_oa:true');notes.push('Open access: OpenAlex\'s open-access status.');}
   if(q.language)filters.push(`language:${q.language}`);
+  if(q.journal){filters.push(`primary_location.source.issn:${q.journal.issn}`);notes.push(`Only ${q.journal.name}.`);}
+  if(q.preprints==='exclude'){filters.push('type:!preprint');notes.push('Preprints left out.');}
   // BOTH TAKE THE SAME SYNTAX: `search.title_and_abstract` accepted this boolean query, tried 2026-11-28.
   const params=new URLSearchParams({[everything?'search':'search.title_and_abstract']:query});
   if(filters.length)params.set('filter',filters.join(','));
@@ -95,23 +105,6 @@ export function toOpenAlex(q:LiteratureQuery):Translation{
   return {source:'openalex',query,url:`${OPENALEX_WORKS}?${params}`,notes};
 }
 
-export function toSemanticScholar(q:LiteratureQuery):Translation{
-  refuse(q);
-  const none=/^$/;
-  const blocks=q.blocks.map(b=>termsOf(b.terms).map(t=>literal(t,none))).filter(t=>t.length);
-  const exclude=termsOf(q.exclude??[]).map(t=>literal(t,none));
-  const query=[...blocks.map(b=>group(b,' | ')),...exclude.map(t=>`-${t}`)].join(' + ').replace(/ \+ -/g,' -');
-  const params=new URLSearchParams({query,fields:SEMANTIC_SCHOLAR_FIELDS});
-  const notes=[q.scope==='title-abstract'?'Searched: titles and abstracts.'
-    :'Searched: titles and abstracts only. Semantic Scholar does not search full text, which OpenAlex and Europe PMC do.'];
-  const {from,to}=q.years??{};
-  if(from!==undefined||to!==undefined)params.set('year',from===to?String(from):`${from??''}-${to??''}`);
-  let url=`${SEMANTIC_SCHOLAR_BULK}?${params}`;
-  // A FLAG WITH NO VALUE, as the documentation says; URLSearchParams would write `openAccessPdf=`.
-  if(q.openAccessOnly){url+='&openAccessPdf';notes.push('Open access: Semantic Scholar holds a public PDF, which is not the same test as OpenAlex\'s open-access status.');}
-  if(q.language)notes.push(`Language ${q.language} applied to OpenAlex only: Semantic Scholar has no language filter.`);
-  return {source:'semantic-scholar',query,url,notes};
-}
 
 /** Google Scholar's own syntax: words side by side must all appear, OR between alternatives, a minus excludes, quotes
  *  make a phrase. It searches the full text it holds and cannot be held to titles and abstracts, has no open-access
@@ -157,7 +150,12 @@ export function toEuropePmc(q:LiteratureQuery):Translation{
   if(q.language){const codes=LANGUAGE_3[q.language];
     if(codes)clauses.push(`LANG:${codes.length===1?codes[0]:`(${codes.join(' OR ')})`}`);
     else notes.push(`Language ${q.language} not applied in Europe PMC: its three-letter code is not known here.`);}
-  const query=clauses.join(' AND ');
+  if(q.journal){clauses.push(`ISSN:"${q.journal.issn}"`);notes.push(`Only ${q.journal.name}.`);}
+  // MEDRXIV THROUGH EUROPE PMC (2026-11-30): medRxiv's own API has no keyword search (measured: 404); Europe PMC holds its
+  // preprints with bioRxiv's and others', and searches them unless they are left out.
+  if(q.preprints==='exclude')notes.push('Preprints left out.');
+  else notes.push('Preprints included: medRxiv, bioRxiv and others Europe PMC holds.');
+  const query=clauses.join(' AND ')+(q.preprints==='exclude'?' NOT SRC:PPR':'');
   const params=new URLSearchParams({query,format:'json',resultType:'core',pageSize:'100',cursorMark:'*'});
   return {source:'europe-pmc',query,url:`${EUROPE_PMC_SEARCH}?${params}`,notes};
 }
@@ -182,6 +180,56 @@ export function toGlobalIndexMedicus(q:LiteratureQuery):Translation{
   return {source:'global-index-medicus',query,url:`${GLOBAL_INDEX_MEDICUS}?${new URLSearchParams({lang:'en',q:query})}`,notes};
 }
 
+/** PUBMED CENTRAL, THROUGH NCBI'S E-UTILITIES (measured 2026-11-30: 5 of 5 answers readable from a page, no key).
+ *  Entrez syntax: AND, OR, NOT, quoted phrases, [tiab] for titles and abstracts, [pdat] for years, filters by name.
+ *  Entrez maps a term to MeSH by itself, "Ebola" to the heading for Ebola haemorrhagic fever as well, so its own reading
+ *  of the query is what it searched, and the search keeps it. Two requests: the IDs, then their summaries. */
+const LANGUAGE_NAME:Record<string,string>={en:'english',fr:'french',es:'spanish',pt:'portuguese',de:'german',ar:'arabic',
+  zh:'chinese',ru:'russian',it:'italian',ja:'japanese',nl:'dutch',sw:'swahili',id:'indonesian',vi:'vietnamese',th:'thai',ko:'korean'};
+export function toPmc(q:LiteratureQuery):Translation{
+  refuse(q);
+  const word=/^(AND|OR|NOT)$/i;
+  const tiab=q.scope==='title-abstract';
+  const term=(t:string)=>`${literal(t,word)}${tiab?'[tiab]':''}`;
+  const blocks=q.blocks.map(b=>termsOf(b.terms).map(term)).filter(t=>t.length);
+  const exclude=termsOf(q.exclude??[]).map(term);
+  const clauses=[blocks.map(b=>group(b,' OR ')).join(' AND ')+(exclude.length?` NOT ${group(exclude,' OR ')}`:'')];
+  const notes=[tiab?'Searched: titles and abstracts.':'Searched: the full text of every article PubMed Central holds.',
+    'PubMed Central maps a term to its MeSH heading as well; what it searched is kept with the search.'];
+  const {from,to}=q.years??{};
+  if(from!==undefined||to!==undefined)clauses.push(`${from??1000}:${to??3000}[pdat]`);
+  if(q.openAccessOnly){clauses.push('"open access"[filter]');notes.push('Open access: PubMed Central\'s open-access subset.');}
+  if(q.language){const name=LANGUAGE_NAME[q.language];
+    if(name)clauses.push(`${name}[la]`);else notes.push(`Language ${q.language} not applied in PubMed Central.`);}
+  if(q.journal){clauses.push(`"${q.journal.issn}"[issn]`);notes.push(`Only ${q.journal.name}.`);}
+  let query=clauses.map((c,i)=>i===0&&clauses.length>1&&/ OR | NOT /.test(c)?`(${c})`:c).join(' AND ');
+  if(q.preprints==='exclude'){query+=' NOT preprint[filter]';notes.push('Preprints left out.');}
+  const params=new URLSearchParams({db:'pmc',term:query,retmode:'json',retmax:'100',tool:'fieldwork'});
+  return {source:'pmc',query,url:`${PMC_SEARCH}?${params}`,notes};
+}
+/** The summaries of the IDs a PubMed Central search found: the second of its two requests. */
+export const pmcSummaryUrl=(ids:string[])=>`${PMC_SUMMARY}?${new URLSearchParams({db:'pmc',id:ids.join(','),retmode:'json',tool:'fieldwork'})}`;
+
+/** SCIELO, LILACS AND THE COCHRANE LIBRARY, BY HAND (measured 2026-11-30): SciELO's and the Virtual Health Library's
+ *  searches answer an automated request with a security check, and the Cochrane Library refused one (419); none can be
+ *  searched from a page. Links a person opens, as Google Scholar and Global Index Medicus are; what is found there comes
+ *  in by DOI. */
+export function toHandSearch(q:LiteratureQuery,source:'scielo'|'lilacs'|'cochrane-library'):Translation{
+  refuse(q);
+  const word=/^(AND|OR|NOT)$/i;
+  const blocks=q.blocks.map(b=>termsOf(b.terms).map(t=>literal(t,word))).filter(t=>t.length);
+  const exclude=termsOf(q.exclude??[]).map(t=>literal(t,word));
+  const query=blocks.map(b=>group(b,' OR ')).join(' AND ')+(exclude.length?` AND NOT ${group(exclude,' OR ')}`:'');
+  const name={scielo:'SciELO',lilacs:'LILACS','cochrane-library':'the Cochrane Library'}[source];
+  const notes=[`Run by hand in ${name}: Fieldwork does not fetch or save its results.`];
+  if(q.years||q.openAccessOnly||q.language)notes.push('Years, open access and language are set with its own filters, not in the link.');
+  const url=source==='scielo'?`${SCIELO_SEARCH}?${new URLSearchParams({q:query,lang:'en'})}`
+    :source==='lilacs'?`${LILACS_SEARCH}?${new URLSearchParams({lang:'en',q:query,'filter[db][]':'LILACS'})}`
+    :COCHRANE_LIBRARY;
+  if(source==='cochrane-library')notes.push('The link opens its advanced search; paste the query there.');
+  return {source,query,url,notes};
+}
+
 export function translate(q:LiteratureQuery,source:LiteratureSource):Translation{
-  return source==='openalex'?toOpenAlex(q):source==='europe-pmc'?toEuropePmc(q):toSemanticScholar(q);
+  return source==='openalex'?toOpenAlex(q):source==='europe-pmc'?toEuropePmc(q):toPmc(q);
 }

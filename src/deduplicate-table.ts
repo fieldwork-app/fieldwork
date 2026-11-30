@@ -1,4 +1,5 @@
 import type {DataTable,TableFinding} from './data-table.js';
+import {wideRecords} from './data-table.js';
 import type {Candidate,CandidateRecord,NameMatch,PairDecision} from './deduplicate-points.js';
 import {jaroWinkler,normaliseName,pairSignature} from './deduplicate-points.js';
 
@@ -33,10 +34,37 @@ const cell=(table:DataTable,row:DataTable['rows'][number],column:string)=>
 
 export function deduplicateTable(table:DataTable,sourceNodeId:string,sourceLabel:string,
   params:TableDeduplicateParams,decisions:PairDecision[]=[]):TableDeduplicateResult{
-  const columns=[...table.keys,table.valueField];
+  // RECORDS ARE COMPARED WHOLE ON A WIDE FILE, rebuilt whatever the rows' order and never merged by their keys (PR #14's
+  // Copilot review: rows sorted by column fell back to comparing single cells, with no column left to compare, and
+  // removed records that were not repeats). A record removed takes its melted rows with it; the input's other findings
+  // stay for the records that stay, and repeated keys are found again.
+  const whole=wideRecords(table);
+  if(!whole)return deduplicateRows(table,sourceNodeId,sourceLabel,params,decisions);
+  const {wide:_wide,findings,...rest}=table;
+  const records:DataTable={...rest,keys:[...whole.subject,...whole.columns],valueField:'',missingValueCount:0,
+    rows:whole.records.map(r=>({key:{...Object.fromEntries(Object.entries(r.key).map(([k,v])=>[k,String(v??'')])),
+      ...Object.fromEntries(whole.columns.map(c=>[c,r.values[c]===undefined||r.values[c]===null?'':String(r.values[c])]))},value:null})),
+    rowCount:whole.records.length};
+  const r=deduplicateRows(records,sourceNodeId,sourceLabel,params,decisions);
+  const gone=new Set(r.removedRows),goneRows=new Set(whole.records.flatMap((rec,i)=>gone.has(i+1)?rec.rows:[]));
+  const rows=table.rows.filter((_,at)=>!goneRows.has(at));
+  const kept=[...(findings??[]).filter(f=>f.kind!=='repeated-key'&&f.rows.every(n=>!gone.has(n))),
+    ...(r.table.findings??[]).filter(f=>f.kind==='repeated-key')];
+  return {...r,table:{...rest,wide:table.wide!,rows,rowCount:rows.length,missingValueCount:rows.filter(x=>x.value===null).length,
+    ...(kept.length?{findings:kept}:{})}};
+}
+
+function deduplicateRows(table:DataTable,sourceNodeId:string,sourceLabel:string,
+  params:TableDeduplicateParams,decisions:PairDecision[]=[]):TableDeduplicateResult{
+  const columns=[...table.keys,...(table.valueField?[table.valueField]:[])];
   const blocking=(params.blockColumns?.length?params.blockColumns:table.primaryKey??[]).filter(c=>columns.includes(c));
   if(!blocking.length)throw new Error('Choose the columns that should identify a row, or declare a primary key '
     +'on the table. Rows are compared only when they share those columns.');
+  // A COLUMN ASKED FOR AND NOT THERE IS SAID, not dropped (PR #14's Copilot review): comparing fewer columns than chosen
+  // merges rows that differ in the one left out.
+  const absent=(params.compareColumns??[]).find(c=>!columns.includes(c));
+  if(absent!==undefined)throw new Error(`This table has no "${absent}" column to compare. Its columns are ${columns.join(', ')}. `
+    +'Choose the columns to compare again.');
   const comparing=(params.compareColumns?.length?params.compareColumns:columns.filter(c=>!blocking.includes(c)))
     .filter(c=>columns.includes(c)&&!blocking.includes(c));
   const record=(at:number):CandidateRecord=>{

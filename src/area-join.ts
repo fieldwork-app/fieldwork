@@ -78,6 +78,8 @@ export interface AreaJoinResult {
     /** 'id' where the key column gives the parts' IDs rather than their names (Nigeria's geoboundaries_id, 2026-11-21:
      *  five LGA names are each two LGAs in two states, and matched by name both took one row's count). */
     matchedOn?:'id'|'name';
+    /** True where a wide file's column to map was not chosen and its first was taken. */
+    valueColumnDefaulted?:boolean;
     /** What the joined value is, in words, for the map's key: a share where every row is one, such as "% within source",
      *  else the value column and its unit (2026-11-13: GHS-POP's shares were keyed "the joined value"). */
     valueName?:string};
@@ -131,8 +133,21 @@ export function keyColumnForRun(table:DataTable,parts:readonly {name:string;id?:
 
 export function joinTableToAreas(
   units:{id:string;name:string}[], table:DataTable,
-  options:{keyField:string; normalisation?:'exact'|'fuzzy'; categoryField?:string; frameField?:string}
+  options:{keyField:string; normalisation?:'exact'|'fuzzy'; categoryField?:string; frameField?:string; valueColumn?:string}
 ):AreaJoinResult{
+  // ONE COLUMN OF A WIDE FILE IS MAPPED (2026-11-30, group C of the pickers): a melted table holds each part once per
+  // column, so the first stored row won and every part was "more than one row". The column chosen is mapped, the
+  // file's first where none is, and that is said; the value is named after it.
+  const made=table.wide&&table.keys.includes(table.wide.measureKey)&&options.frameField!==table.wide.measureKey?table.wide.measureKey:undefined;
+  let mapped:string|undefined,defaulted=false;
+  if(made){
+    const columns=[...new Set(table.rows.map(r=>String(r.key[made]??'')))];
+    const asked=options.valueColumn?.trim();
+    if(asked&&!columns.includes(asked))throw new Error(`The table has no column "${asked}" to map. Its columns are ${columns.join(', ')}.`);
+    mapped=asked||columns[0];defaulted=!asked;
+    table={...table,valueField:mapped??table.valueField,rows:table.rows.filter(r=>String(r.key[made]??'')===mapped)};
+    table.rowCount=table.rows.length;
+  }
   const normalisation=options.normalisation??'fuzzy';
   const keyField=options.keyField;
   const categoryField=options.categoryField?.trim()||undefined;
@@ -226,7 +241,7 @@ export function joinTableToAreas(
 
   const matchedParts=parts.filter(part=>part.matched).length;
   return {parts,diagnostics,
-    declared:{keyField,valueField:table.valueField,normalisation,matchedOn,valueName:(()=>{
+    declared:{keyField,valueField:table.valueField,normalisation,matchedOn,...(mapped&&defaulted?{valueColumnDefaulted:true}:{}),valueName:(()=>{
         const shares=table.keys.includes('statistic')?new Set(table.rows.map(r=>r.key.statistic)):undefined;
         const unit=table.unit?.trim();
         // A column named for its unit ("per 1,000 people") is not named twice.
@@ -309,5 +324,6 @@ export function areaJoinReceipt(node:WorkflowNode<'join_table_to_area'>,result:A
     method:`Keyed join of ${quote(declared.valueField)} onto the named parts of the study area, `
       +`matching ${quote(declared.keyField)} by equality after ${declared.normalisation} normalisation. `
       +`${counts.matchedParts} of ${counts.parts} parts carry a value. `
+      +(declared.valueColumnDefaulted?`${quote(declared.valueField)} is the file's first column, mapped because no column was chosen. `:'')
       +`Equality only: no similarity, no threshold, and no part is matched by resemblance.`};
 }
