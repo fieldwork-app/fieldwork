@@ -233,6 +233,10 @@ The MERS-CoV example: *Death by sex, a two-by-two*.
 
 ## History
 
+### 2026-11-30 · The file's own columns (0.8.4)
+
+On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them.
+
 ### 2026-11-19 · What to do is the application's, not the draft's (0.8.2)
 
 With no study design connected, the table says its measures are named by their arithmetic, in the application and in a

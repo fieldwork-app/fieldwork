@@ -11,10 +11,10 @@ const failing=async()=>{throw new TypeError('Failed to fetch');};
 const noWait=async()=>{};
 
 test('which providers have a check, and one without is sent nothing',async()=>{
-  for(const p of ['supabase','github','openalex','semantic-scholar','dhis2'])assert.equal(hasCheck(p),true,p);
-  assert.equal(hasCheck('carto'),false);
+  for(const p of ['supabase','github','openalex','semantic-scholar','dhis2','esri','carto'])assert.equal(hasCheck(p),true,p);
+  assert.equal(hasCheck('mapbox'),false);
   const {asked,fetchFn}=answering(200,{});
-  assert.equal(await checkCredential({provider:'carto',origin:'https://basemaps.cartocdn.com'},'k',fetchFn),undefined);
+  assert.equal(await checkCredential({provider:'mapbox',origin:'https://api.mapbox.com'},'k',fetchFn),undefined);
   assert.equal(asked.length,0);
 });
 
@@ -77,4 +77,19 @@ test('Semantic Scholar: a keyed refusal the page cannot read is inconclusive, ne
   assert.doesNotMatch(r.said,/refused the key|403/);
   assert.match(r.said,/cannot tell/);
   assert.ok(!asked.includes('none'),'no request without the key');
+});
+
+test('Esri: the token on the style description; a wrong one is refused in Esri\'s words (2026-11-30)',async()=>{
+  const {asked,fetchFn}=answering(200,{name:'streets'});
+  assert.deepEqual(await checkCredential({provider:'esri',origin:'https://static-map-tiles-api.arcgis.com'},'tok',fetchFn),{ok:true,said:'Esri accepted this key.'});
+  assert.match(asked[0].url,/static-basemap-tiles-service\/v1\/arcgis\/streets\/static\?f=json&token=tok$/);
+  const bad=await checkCredential({provider:'esri',origin:'https://static-map-tiles-api.arcgis.com'},'x',
+    answering(401,{error:{code:498,message:'Token Invalid.'}}).fetchFn);
+  assert.equal(bad.ok,false);assert.match(bad.said,/Esri answered 401, "Token Invalid\.": it does not accept this key/);
+});
+
+test('CARTO: answered, and said plainly that no answer can confirm a CARTO key (2026-11-30)',async()=>{
+  const r=await checkCredential({provider:'carto',origin:'https://basemaps.cartocdn.com'},'k',answering(200).fetchFn);
+  assert.equal(r.ok,false);assert.equal(r.unknown,true);
+  assert.match(r.said,/answer with any key or none, so this cannot confirm the key/);
 });

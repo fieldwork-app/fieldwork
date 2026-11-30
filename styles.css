@@ -1916,3 +1916,6 @@ tr.detect-signal-row td{font-weight:700}
 .field-row>.field{flex:1 1 120px}
 
 .lit-works{max-height:420px;overflow:auto;margin:8px 0 12px}.lit-works td{vertical-align:top;font-size:14px}.lit-works td .muted{margin-top:2px}.lit-works-heading{margin:18px 0 4px;font-size:15px}
+
+/* A dialog moved by its title (src/movable-dialog.ts). */
+.dialog-handle{cursor:move;user-select:none;touch-action:none}

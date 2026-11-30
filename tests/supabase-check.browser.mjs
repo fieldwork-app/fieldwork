@@ -19,7 +19,7 @@ test('a Supabase check pending when the credentials change can be pressed again'
     await page.locator('#credential-origin').fill(origin);await page.locator('#credential-secret').fill(secret);
     await page.locator('#credential-add').click();};
   await add('training','supabase',ORIGIN,'sb_publishable_test_value');
-  const check=page.locator('#credential-list button',{hasText:/^Check/});
+  const check=page.locator('#credential-list > div',{hasText:'(training)'}).locator('button',{hasText:/^Check/});
   await check.click();
   await expect(check).toHaveText('Checking…');
   await add('basemaps','carto','https://basemaps.cartocdn.com','test-value');
@@ -27,10 +27,10 @@ test('a Supabase check pending when the credentials change can be pressed again'
   await expect(check).toBeEnabled();
   answer();
   await page.waitForTimeout(500);
-  await expect(page.locator('#credential-list .field-check')).toHaveCount(0);
+  await expect(page.locator('#credential-list > div',{hasText:'(training)'}).locator('.field-check')).toHaveCount(0);
   // Pressed again, it asks and says what came back.
   await check.click();
-  await expect(page.locator('#credential-list .field-check')).toContainText('Supabase answered 200');
+  await expect(page.locator('#credential-list > div',{hasText:'(training)'}).locator('.field-check')).toContainText('Supabase answered 200');
 });
 
 /** A FINISHED CHECK IS ABOUT THE KEY IT WAS MADE WITH (PR 10's review): a key checked as accepted, then a different key
@@ -48,7 +48,7 @@ test('a different key under the same reference does not inherit the earlier resu
     await page.locator('#credential-origin').fill(ORIGIN);await page.locator('#credential-secret').fill(secret);
     await page.locator('#credential-add').click();};
   await add('sb_publishable_first');
-  const check=page.locator('#credential-list button',{hasText:/^Check/}),said=page.locator('#credential-list .field-check');
+  const check=page.locator('#credential-list > div',{hasText:'(training)'}).locator('button',{hasText:/^Check/}),said=page.locator('#credential-list > div',{hasText:'(training)'}).locator('.field-check');
   await check.click();
   await expect(said).toContainText('Supabase answered 200');
   // A new collection holding a different key under the same reference.

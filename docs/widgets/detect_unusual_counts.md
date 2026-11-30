@@ -66,6 +66,10 @@ formula. Sources: Hutwagner and colleagues, J Urban Health 2003 (EARS, open at P
 
 ## History
 
+### 2026-11-30 · The file's own columns (0.3.1)
+
+On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them. Both the period and the series pickers read the table's own measure key, where the series picker had filtered the literal word.
+
 ### 2026-11-21 · The method's computation drawn (0.2.0)
 
 A `limit` measure, the decision limit on the statistic's own scale, and a chart of the statistic against it in

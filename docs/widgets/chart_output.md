@@ -247,6 +247,10 @@ it.
 
 ## History
 
+### 2026-11-30 · The file's own columns (0.25.4)
+
+On a wide file, the transmission tree's case, source and date pickers no longer offer the melted table's measure key.
+
 ### 2026-11-26 · Its code out of app.ts (0.25.3)
 
 The Inspector moved into `src/chart-ui.ts`, beside Configure…. Nothing it shows or does changed.

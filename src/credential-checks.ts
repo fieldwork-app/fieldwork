@@ -8,11 +8,12 @@
  *  that a refused request failed, and says it cannot tell which. */
 import {checkSupabase,SUPABASE_PROVIDER} from './supabase-check.js';
 
-export interface CredentialCheck {ok:boolean; said:string}
+/** `unknown`: the service answered, and what it answered cannot say whether the key is right. */
+export interface CredentialCheck {ok:boolean; said:string; unknown?:boolean}
 type Fetch=typeof fetch;
 
 /** The providers with a check. A provider not listed has no Check button: nothing is sent for it. */
-export const CHECKED_PROVIDERS=[SUPABASE_PROVIDER,'github','openalex','semantic-scholar','dhis2'] as const;
+export const CHECKED_PROVIDERS=[SUPABASE_PROVIDER,'github','openalex','semantic-scholar','dhis2','esri','carto'] as const;
 export const hasCheck=(provider:string)=>(CHECKED_PROVIDERS as readonly string[]).includes(provider);
 
 const ask=async(fetchFn:Fetch,url:string,headers:Record<string,string>):Promise<Response|undefined>=>{
@@ -73,6 +74,26 @@ export async function checkCredential(entry:{provider:string;origin:string;repos
     if(!user)return {ok:false,said:`${base} answered ${r.status} but not with a user, so this token was not confirmed. Check `
       +'that the address is the DHIS2 server itself, not a sign-in page in front of it.'};
     return {ok:true,said:`${base} accepted this token, for ${user}.`};
+  }
+  if(provider==='esri'){
+    // ESRI'S STYLE DESCRIPTION, WITH THE TOKEN AS FIELDWORK SENDS IT (measured 2026-11-30): a wrong token is answered 401,
+    // "Token Invalid" (code 498), readable from a page; a right one, the style.
+    const r=await ask(fetchFn,'https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/streets/static?f=json&token='
+      +encodeURIComponent(key),{});
+    if(!r)return {ok:false,said:'Could not reach Esri. Check that this computer is online.'};
+    const body=await json(r),error=(body.error??{}) as {code?:unknown;message?:unknown};
+    if(r.status===401||r.status===403||body.error)return {ok:false,said:`Esri answered ${r.status}${typeof error.message==='string'?`, "${error.message}"`:''}: `
+      +'it does not accept this key. It may have expired, or not be allowed the Basemap styles service; see the Credentials manual.'};
+    if(!r.ok)return {ok:false,said:`Esri answered ${r.status}.`};
+    return {ok:true,said:'Esri accepted this key.'};
+  }
+  if(provider==='carto'){
+    // CARTO'S TILES ANSWER ANY KEY, OR NONE (measured 2026-11-30: 200 for a made-up key and for no key), so no request
+    // can say whether this one is right. Said so, rather than reporting an answer as acceptance.
+    const r=await ask(fetchFn,`https://basemaps.cartocdn.com/rastertiles/voyager/0/0/0.png?key=${encodeURIComponent(key)}`,{});
+    if(!r)return {ok:false,said:'Could not reach CARTO. Check that this computer is online.'};
+    return {ok:false,unknown:true,said:`CARTO answered ${r.status}, but its basemap tiles answer with any key or none, so this `
+      +'cannot confirm the key is right. A map that draws shows the tiles are reachable, not that this key was used.'};
   }
   return undefined;
 }

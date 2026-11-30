@@ -51,6 +51,10 @@ Chart's **Who infected whom** tree is drawn by the same computation, so the tree
 
 ## History
 
+### 2026-11-30 · The file's own columns (0.1.2)
+
+On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them.
+
 ### 2026-11-22 · Out of the application's main file (0.1.1)
 
 Its Inspector and its dialog moved into a module of their own. Nothing it does changed.

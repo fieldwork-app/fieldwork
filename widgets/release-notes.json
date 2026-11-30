@@ -142,12 +142,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.25.3",
-   "released": "2026-11-26",
+   "version": "0.25.4",
+   "released": "2026-11-30",
    "changes": [
     {
-     "kind": "patch",
-     "description": "Its Inspector moved out of app.ts into src/chart-ui.ts, beside its Configure…, unchanged in what it does. The handlers app.ts still held for controls drawn only in Configure… (enhancement, mark, orientation, bar order, log scale, the line at 1, panels, shading, category column, titles, legend) were removed; Configure… wires each to its own draft, written by Apply."
+     "kind": "fixed",
+     "description": "On a wide file, the transmission tree's case, source and date pickers no longer offer the melted table's measure key."
     }
    ],
    "breaking": false,
@@ -236,12 +236,12 @@
    "replacementCandidate": "urn:fieldwork:widget:clip_points_to_area"
   },
   "deduplicate_points": {
-   "version": "0.4.0",
-   "released": "2026-11-22",
+   "version": "0.4.1",
+   "released": "2026-11-30",
    "changes": [
     {
-     "kind": "changed",
-     "description": "A pair whose compared column is empty in both waits for a person rather than merging, and the review says so; its Inspector and dialog moved to deduplicate-step-ui.ts."
+     "kind": "fixed",
+     "description": "On a wide file, the columns to block and compare on are the file's own key columns; the melted table's measure key and value are not offered."
     }
    ],
    "breaking": false,
@@ -327,16 +327,12 @@
    "migrationFrom": []
   },
   "find_health_facilities": {
-   "version": "0.5.0",
-   "released": "2026-11-24",
+   "version": "0.5.1",
+   "released": "2026-11-30",
    "changes": [
     {
-     "kind": "changed",
-     "description": "THE INSPECTOR IS ON THE STANDARD. Settings holds Configure... alone and primary, as every other standard step's does; Retrieve facilities -- or Fetch the registers -- moves to Result, beside what it produces, and is primary until there is something and again when what is held is not what the settings now ask for. The two shared one row before, with the emphasis moving between them by state, so the one thing to do next was whichever the markup had decided. The retrieval is a different kind of act from Configure...: it reaches the network and changes what the step holds, where Configure... only opens a dialog."
-    },
-    {
      "kind": "fixed",
-     "description": "The Configure... dialog told the reader to retrieve \"under Settings\", which is not where the button is. It names Result now, and says to apply the settings first. The matching dialog and the refusal raised when no register has been fetched said the same wrong place and now say the right one."
+     "description": "On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them. Nor its value: a name or an area is text."
     }
    ],
    "breaking": false,
@@ -935,12 +931,12 @@
    "migrationFrom": []
   },
   "two_by_two": {
-   "version": "0.8.3",
-   "released": "2026-11-22",
+   "version": "0.8.4",
+   "released": "2026-11-30",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Its Inspector and what opens its Configure… moved out of app.ts into its own module, reached through the kit; nothing it does changed."
+     "kind": "fixed",
+     "description": "On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them."
     }
    ],
    "breaking": false,
@@ -1024,24 +1020,24 @@
    ]
   },
   "transmission_chains": {
-   "version": "0.1.1",
-   "released": "2026-11-22",
+   "version": "0.1.2",
+   "released": "2026-11-30",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Its Inspector and its Configure… dialog moved out of app.ts into outbreak-steps-ui.ts, reached through the kit; nothing it does changed."
+     "kind": "fixed",
+     "description": "On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "detect_unusual_counts": {
-   "version": "0.3.0",
-   "released": "2026-11-25",
+   "version": "0.3.1",
+   "released": "2026-11-30",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The Before shows the table in the file's shape, through the same `wideCells` as Join."
+     "kind": "fixed",
+     "description": "On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them. Both the period and the series pickers read the table's own measure key, where the series picker had filtered the literal word."
     }
    ],
    "breaking": false,
@@ -1096,12 +1092,12 @@
    "migrationFrom": []
   },
   "map_terms_to_vocabulary": {
-   "version": "0.1.0",
-   "released": "2026-11-24",
+   "version": "0.1.1",
+   "released": "2026-11-30",
    "changes": [
     {
-     "kind": "added",
-     "description": "Each term in a column given the Wikidata entity a person judged it to name, so rows carry an identifier that means something outside this workflow (experiment 232). The choosing happens in Configure…; a run asks Wikidata nothing."
+     "kind": "fixed",
+     "description": "On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them. Nor its value: a term is text."
     }
    ],
    "breaking": false,

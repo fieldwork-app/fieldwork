@@ -75,3 +75,9 @@ input, and here the input *is* the answer: the judgement is yours and the arithm
 
 *How this widget is built, what it assumes, and what has been measured about it:
 [docs/widget-specs/map_terms_to_vocabulary.md](../widget-specs/map_terms_to_vocabulary.md).*
+
+## History
+
+### 2026-11-30 · The file's own columns (0.1.1)
+
+On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them. Nor its value: a term is text.

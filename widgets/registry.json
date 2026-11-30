@@ -416,7 +416,7 @@
   {
    "id": "urn:fieldwork:widget:chart_output",
    "nodeType": "chart_output",
-   "currentVersion": "0.25.3",
+   "currentVersion": "0.25.4",
    "releases": [
     {
      "version": "0.1.0",
@@ -607,6 +607,11 @@
      "version": "0.25.3",
      "path": "widgets/releases/chart_output/0.25.3.json",
      "sha256": "60f3200d516e5d9f3dceed76bf6c1209620ba55054a66353c1b32152d9913462"
+    },
+    {
+     "version": "0.25.4",
+     "path": "widgets/releases/chart_output/0.25.4.json",
+     "sha256": "a7285ec6811891e6861baad6dd1ba3e1a1ea587cf13b61722c4e9ae659a9e220"
     }
    ]
   },
@@ -810,7 +815,7 @@
   {
    "id": "urn:fieldwork:widget:deduplicate_points",
    "nodeType": "deduplicate_points",
-   "currentVersion": "0.4.0",
+   "currentVersion": "0.4.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -836,6 +841,11 @@
      "version": "0.4.0",
      "path": "widgets/releases/deduplicate_points/0.4.0.json",
      "sha256": "b5030b5fee806bfd0d652c9feab8c2fdf38615a617e5f50fe9179ae8b57e3f2f"
+    },
+    {
+     "version": "0.4.1",
+     "path": "widgets/releases/deduplicate_points/0.4.1.json",
+     "sha256": "16d49f38341687cef96b35143c6afbc424e7df96a8ac672260ce19776a118623"
     }
    ]
   },
@@ -947,7 +957,7 @@
   {
    "id": "urn:fieldwork:widget:find_health_facilities",
    "nodeType": "find_health_facilities",
-   "currentVersion": "0.5.0",
+   "currentVersion": "0.5.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -988,6 +998,11 @@
      "version": "0.5.0",
      "path": "widgets/releases/find_health_facilities/0.5.0.json",
      "sha256": "c9689788c97927aba7270e3fffcfe23e9baed298eb58422f4ac5825ddfdd0bbb"
+    },
+    {
+     "version": "0.5.1",
+     "path": "widgets/releases/find_health_facilities/0.5.1.json",
+     "sha256": "51a47e1c46102198d975f784b7f0c735bef75e5697061bf2fa81bf5a8ad15b9f"
     }
    ]
   },
@@ -3466,7 +3481,7 @@
   {
    "id": "urn:fieldwork:widget:two_by_two",
    "nodeType": "two_by_two",
-   "currentVersion": "0.8.3",
+   "currentVersion": "0.8.4",
    "releases": [
     {
      "version": "0.1.0",
@@ -3532,6 +3547,11 @@
      "version": "0.8.3",
      "path": "widgets/releases/two_by_two/0.8.3.json",
      "sha256": "eff8a53c3b9f0b5cd7e6c569eccb2e87e09bc16828a2495a6c6cba8b94ec391c"
+    },
+    {
+     "version": "0.8.4",
+     "path": "widgets/releases/two_by_two/0.8.4.json",
+     "sha256": "e0e13ec817a5f165e7d7ae91713dc17f8e237cf3889130e88f6499e5a2d3b931"
     }
    ]
   },
@@ -3805,7 +3825,7 @@
   {
    "id": "urn:fieldwork:widget:transmission_chains",
    "nodeType": "transmission_chains",
-   "currentVersion": "0.1.1",
+   "currentVersion": "0.1.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -3816,13 +3836,18 @@
      "version": "0.1.1",
      "path": "widgets/releases/transmission_chains/0.1.1.json",
      "sha256": "aa224140736fb466051bcc7f1a2cc805444f98c6527ca0f050f8c9c8df55beba"
+    },
+    {
+     "version": "0.1.2",
+     "path": "widgets/releases/transmission_chains/0.1.2.json",
+     "sha256": "d8d8bb55c31683c6fd3c58b8de9226fd0f3f3588b21647c44e1d40a5e393a09b"
     }
    ]
   },
   {
    "id": "urn:fieldwork:widget:detect_unusual_counts",
    "nodeType": "detect_unusual_counts",
-   "currentVersion": "0.3.0",
+   "currentVersion": "0.3.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -3838,6 +3863,11 @@
      "version": "0.3.0",
      "path": "widgets/releases/detect_unusual_counts/0.3.0.json",
      "sha256": "e7939c33be3f31d41c792d70a95bedac5abf67005d728bd608bd5e6252991e3e"
+    },
+    {
+     "version": "0.3.1",
+     "path": "widgets/releases/detect_unusual_counts/0.3.1.json",
+     "sha256": "2415b545ee966ece1deaaeaff121ead1bb4b7ecaf8584d730a99ade4ba13578b"
     }
    ]
   },
@@ -3905,12 +3935,17 @@
   {
    "id": "urn:fieldwork:widget:map_terms_to_vocabulary",
    "nodeType": "map_terms_to_vocabulary",
-   "currentVersion": "0.1.0",
+   "currentVersion": "0.1.1",
    "releases": [
     {
      "version": "0.1.0",
      "path": "widgets/releases/map_terms_to_vocabulary/0.1.0.json",
      "sha256": "99744578b93e7e6d8ed18d3715612545b2da81c4f508cd475549c0b3606c4513"
+    },
+    {
+     "version": "0.1.1",
+     "path": "widgets/releases/map_terms_to_vocabulary/0.1.1.json",
+     "sha256": "ba9b18fae7c96ca992abbb182a5835d90b6b52a1939159fa32aaffbaa57ce368"
     }
    ]
   }

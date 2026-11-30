@@ -34,9 +34,12 @@ There is no way to recover a forgotten passphrase. Write it in your password man
 
 ### Check a key
 
-Press **Check** beside a GitHub, DHIS2, Supabase, OpenAlex or Semantic Scholar key in the list. Fieldwork makes one
-request with it, as it would when working, and says beneath the key what came back: accepted, or why not. CARTO and
-Esri keys have no **Check**; a map that draws is their check.
+Press **Check** beside a key in the list. Fieldwork makes one request with it, as it would when working, and says
+beneath the key what came back: accepted, or why not. A CARTO key cannot be confirmed this way: CARTO's basemap tiles
+answer with any key or none, and **Check** says so.
+
+**To read this manual while you fill in the form,** detach the manual, then drag the Credentials dialog by its title
+to one side. It stays where you leave it until the page is reloaded.
 
 It stays unlocked for 15 minutes after you last use it, or until you press **Lock and discard session**. Using it
 means working in this dialog, or Fieldwork reading a key for a request; working elsewhere in Fieldwork does not keep

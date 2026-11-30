@@ -10,6 +10,13 @@ shown in a local build is not a claim that it has been published.
   keeps a wide table wide, with "N of M rows"; Tabular data's import status and its node on the canvas count records and
   name the file's subject and columns; Total within groups' and Append rows' Before panes show each table wide, with its
   records counted. `table_input` 0.26.1, `group_table` 0.7.1, `append_rows` 0.7.1. The column pickers are next.
+- **The column pickers, group A** (decided 2026-11-29): on a wide file, Map terms to a vocabulary, Transmission
+  chains, Two-by-two, Deduplicate, Detect unusual counts, Find health facilities and Chart's transmission tree no longer
+  offer the melted table's measure key, nor its value where a column must be text. No result changes. Detect's period
+  picker offered it too, found by the test. Patch releases of all seven.
+- **Credentials: Check for Esri and CARTO keys, and the dialog moves** (the practitioner, 2026-11-30). Esri refuses a
+  wrong key in its own words; CARTO's tiles answer any key or none (measured), so its Check says it cannot confirm the
+  key. The dialog is dragged by its title, so it sits beside the detached manual, and reopens where it was left.
 - **Tests that passed on text nobody could see** (`docs/audits/test-reliance-audit.md`, asked by the practitioner): six
   of 192 tests reading a whole container passed on the hidden N3 tab or a closed fold. Each now asserts what a person
   sees; all six still pass, so no defect was hidden behind them. Whole-container assertions are counted in the gate,

@@ -122,6 +122,10 @@ thresholds licence.
 
 ## History
 
+### 2026-11-30 · The file's own columns (0.4.1)
+
+On a wide file, the columns to block and compare on are the file's own key columns; the melted table's measure key and value are not offered.
+
 ### 2026-11-22 · Blank on both sides is not agreement (0.4.0)
 
 Found by the stress tests of the table operations. Two rows with no name, in the same district, were merged as one
