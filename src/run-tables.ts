@@ -15,10 +15,16 @@ import {TYPES,portSourceName} from './core.js';
 export async function runFindLiteratureForTerms(ctx:StepContext<'find_literature_for_terms'>):Promise<unknown>{
   const {inputs,node,receipts,runId,workflow}=ctx;
   // NO NETWORK HERE. The search happened in Configure…; this reads what it kept.
-  const {literatureTable}=await import('./literature-search.js');
+  const {literatureTable,worksJsonl}=await import('./literature-search.js');
   const edge=workflow.edges.find(e=>e.to===node.id&&e.port==='terms');
   if(!edge)throw new Error('Connect the table of search terms.');
-  const made=literatureTable(node,runId,edge.from,inputs.terms as never);
+  // THE STORE THE RECEIPT NAMES: the same JSON lines Configure… saves, hashed, so a file saved from the same search is
+  // the file the receipt describes.
+  const search=node.params.search?.items?.at(-1);
+  const store=search?await (async()=>{const lines=worksJsonl(search,node.params.search?.added??[]);
+    const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(lines)));
+    return {sha256:[...digest].map(b=>b.toString(16).padStart(2,'0')).join(''),works:lines?lines.split('\n').length-1:0};})():undefined;
+  const made=literatureTable(node,runId,edge.from,inputs.terms as never,store);
   receipts.push(made.receipt);return made.value as unknown as DisplayValue;
 }
 

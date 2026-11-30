@@ -16,7 +16,10 @@ no **journal**.
 Every author of each work is kept, as their source described them: from OpenAlex, with their ORCID iD, their
 institutions with ROR IDs, and the institutions' countries; from Europe PMC, with ORCID and the affiliation as written;
 from PubMed Central, the name only. No country is guessed from an affiliation's text. **Save the works as JSON lines**,
-under the search, saves all of it, one work a line, for any tool that reads JSON.
+under the search, saves all of it, one work a line, for any tool that reads JSON. Each line names its work in standard
+terms (the DOI's address, its journal by ISSN, each author by ORCID iD where known), so tools that read linked data can
+read it too. The run's receipt names this file by its SHA-256 and the number of works in it: a file saved from the
+same search can be checked against the receipt.
 
 It is a step that **takes a table** (`terms`) and **gives a table**. It sits under **Semantic reasoning**, beside **Map
 a column's terms to a vocabulary**.
@@ -85,7 +88,8 @@ by two sources are kept twice, since nothing else reliably says they are the sam
 It reads every page each source holds, where it read the first 100 works of each. A search of three terms, open access,
 2020 to 2025, kept 25,634 works where it had kept 186. It shows how many have come as they come, and **Stop** keeps what
 came. Each work's journal has its linking ISSN and OpenAlex's name for it, in **issn** and **journal**. Every author is
-kept, with ORCID, institution and country where the source gave them, and the works can be saved as JSON lines.
+kept, with ORCID, institution and country where the source gave them, and the works can be saved as JSON lines, which
+the receipt names by their SHA-256.
 
 ### 2026-11-30 · New sources (0.3.0)
 

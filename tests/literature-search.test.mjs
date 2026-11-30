@@ -315,7 +315,7 @@ test('the works as JSON lines: one a line, every field, read back as written',as
   assert.equal(lines.length,run.works.length);
   const pigott=lines.find(w=>w.authorships?.[0]?.orcid==='0000-0002-6731-4034');
   assert.equal(pigott.authorships[0].institutions[0].country,'GB');
-  assert.equal(pigott.issn,'2050-084X');
+  assert.deepEqual([pigott.partOf['@type'],pigott.partOf.issn,pigott.partOf.title],['Journal','2050-084X','eLife'],'BIBO gives the ISSN to the journal');
   const added=worksJsonl(run,[{work:{key:'10.1/x',doi:'10.1/x',title:'By hand',authors:'',ids:{},foundIn:[]},by:{name:'A. Practitioner'},at:'2026-11-30T12:00:00Z',via:'SciELO'}]);
   assert.deepEqual(JSON.parse(added.trimEnd().split('\n').at(-1)).foundBy,'SciELO');
 });
@@ -339,4 +339,30 @@ test('a table of works counts works: Total within groups names the count, Chart 
   // A table that does not say what a row is still counts rows, in no unit.
   const plain=groupTable({...value,record:undefined},{by:['year'],aggregate:'count'}).table;
   assert.deepEqual([plain.valueField,plain.unit],['rows',undefined]);
+});
+
+/** THE RECEIPT POINTS TO THE STORE (the practitioner, 2026-11-30: a receipt naming every work would hold some 400,000
+ *  statements for one search). The store's lines are in standard terms; the receipt names it by SHA-256 and count. */
+import {createHash} from 'node:crypto';
+test('each line names its work in standard terms, by the context Fieldwork publishes',async()=>{
+  const context=JSON.parse(readFileSync(new URL('../ontology/literature-works.context.jsonld',import.meta.url)))['@context'];
+  assert.equal(context.title,'dcterms:title');assert.equal(context.doi,'bibo:doi');
+  assert.equal(context.Journal,'bibo:Journal');assert.equal(context.BibliographicResource,'dcterms:BibliographicResource');
+  assert.equal(context.authorships['@id'],'dcterms:creator');assert.equal(context.partOf['@context'].issn,'bibo:issn');
+  const run=await searchLiterature({query,sources:['openalex'],by:ME,now,wait:noWait,fetchJson:fetchFrom()});
+  const line=JSON.parse(worksJsonl(run).split('\n')[0]);
+  assert.match(line['@context'],/ontology\/literature-works\.context\.jsonld$/);
+  assert.equal(line['@type'],'BibliographicResource');
+  assert.match(line['@id'],/^https:\/\/doi\.org\/10\./);
+  assert.ok(line.authorships.some(a=>/^https:\/\/orcid\.org\/\d{4}-/.test(a['@id']??'')),'an author with an ORCID iD is that iD');
+});
+test('a run\'s receipt names the works by the SHA-256 of the file Configure… saves, and their count',async()=>{
+  const search=await searchLiterature({query,sources:['openalex','europe-pmc','pmc'],by:ME,now,wait:noWait,fetchJson:fetchFrom()});
+  const run=await executeWorkflow(validateWorkflow(workflow({items:[search]})),async()=>[]);
+  const facts=run.receipts.find(r=>r.nodeId==='lit').facts;
+  const sha=createHash('sha256').update(worksJsonl(search)).digest('hex');
+  assert.match(facts,new RegExp(`spdx:checksumValue "${sha}"\\^\\^xsd:hexBinary`));
+  assert.match(facts,/a dcat:Distribution, prov:Entity; fw:recordCount 15;/);
+  assert.match(facts,/spdx:algorithm spdx:checksumAlgorithm_sha256/);
+  assert.doesNotMatch(facts,/dcat:mediaType/,'no media type is registered for JSON Lines');
 });

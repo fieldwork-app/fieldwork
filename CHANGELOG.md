@@ -19,6 +19,12 @@ shown in a local build is not a claim that it has been published.
   the details of the results"*). Measured on the same search: 191,818 authors, 59% with ORCID, 69% with a country; 71%
   of works with at least one country, 195 countries; the saved search grows from 50 MB to 85 MB.
   `find_literature_for_terms` 0.4.0.
+- **The receipt names the works by their store** (the practitioner's choice, 2026-11-30: naming every work would put
+  some 400,000 statements in one search's receipt). The JSON lines are named as a `dcat:Distribution`, by SHA-256
+  (`spdx:checksum`) and count; each line names its work in standard terms through a published JSON-LD context
+  (`ontology/literature-works.context.jsonld`): the DOI's IRI, a `dcterms:BibliographicResource`, in a `bibo:Journal` by
+  ISSN, its authors `dcterms:creator` by ORCID iD. Read against DCAT 3, SPDX 2.2 and BIBO 1.3 the same day; no media
+  type is registered for JSON Lines, so none is stated.
 - **A count says what it counts** (the fourth gap: the spike's charts read *rows by venue*, the axis *value*). A table
   can say what one row is; Find literature's says *work*, so Count rows in Total within groups gives **works**, in
   works, and Chart reads *works by year*. Other tables count rows, as before. `group_table` 0.8.0, which also records

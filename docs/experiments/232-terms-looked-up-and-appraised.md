@@ -789,6 +789,17 @@ saved search is 85 MB, 50 MB before the authors were kept.
 **Not decided:** the table shape for authors and countries (one row per work, author or country of a work, chosen on
 the step, was proposed and not chosen).
 
+### The receipt points to the store, 2026-11-30
+
+The receipt proposed above names every work. With every page read, the 25,634-work search would make it some 400,000
+statements, where 200 were estimated for 14 works. Asked, the practitioner chose to point to the store: the receipt
+names the JSON lines by SHA-256 (`spdx:checksum`, `spdx:checksumAlgorithm_sha256`) and count, as a `dcat:Distribution`,
+and each line carries the standard names through `ontology/literature-works.context.jsonld`. Read the same day: DCAT 3
+(`spdx:checksum`, its range `spdx:Checksum`, `spdx:checksumValue` an `xsd:hexBinary`; `dcat:mediaType` an IANA type),
+SPDX 2.2's terms, BIBO 1.3 (`bibo:doi`; `bibo:issn` on a `bibo:Collection`, so on the journal, not the article), and
+IANA's register, which has no JSON Lines type. **Not done:** FaBiO genres; the context is checked by its mappings, not
+expanded by a JSON-LD processor, none being installed.
+
 ### The works as a store, its tables as marts, 2026-11-30
 
 The practitioner, the same day, recorded as said:

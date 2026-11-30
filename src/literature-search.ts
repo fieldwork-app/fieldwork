@@ -17,6 +17,7 @@ import {checkQuery,translate,pmcSummaryUrl,type ConceptBlock,type LiteratureQuer
 
 export const SEARCHED_SOURCES:readonly LiteratureSource[]=['openalex','europe-pmc','pmc'];
 import {SOURCE_NAMES} from './literature-sources.js';
+import {SITE_URL} from './site.js';
 export {SOURCE_NAMES};
 
 /** One work as kept: enough to cite it, find it again and judge it, from whichever sources found it. */
@@ -250,8 +251,20 @@ export function worksJsonl(run:LiteratureSearchRun,added:readonly {work:Work;by:
   const found=new Set(run.works.map(w=>w.key));
   const byHand=added.filter(a=>!found.has(a.work.key));
   const all=linkJournals([...run.works,...byHand.map(a=>a.work)]);
-  return all.map((w,i)=>JSON.stringify(i<run.works.length?w:{...w,addedBy:byHand[i-run.works.length]!.by.name,
-    addedAt:byHand[i-run.works.length]!.at,foundBy:byHand[i-run.works.length]!.via})).join('\n')+(all.length?'\n':'');
+  return all.map((w,i)=>JSON.stringify(linked(i<run.works.length?w:{...w,addedBy:byHand[i-run.works.length]!.by.name,
+    addedAt:byHand[i-run.works.length]!.at,foundBy:byHand[i-run.works.length]!.via}))).join('\n')+(all.length?'\n':'');
+}
+/** EACH LINE IN STANDARD TERMS (2026-11-30, the receipt pointing to the store): the work is its DOI's IRI, a
+ *  dcterms:BibliographicResource; its journal a bibo:Journal by ISSN (BIBO gives an ISSN to a journal, not an article);
+ *  an author with an ORCID iD is that iD's IRI. The context, `ontology/literature-works.context.jsonld`, names the rest.
+ *  Read against DCMI Terms, BIBO 1.3, DCAT 3 and SPDX 2.2 on 2026-11-30. */
+export const WORKS_CONTEXT=`${SITE_URL}ontology/literature-works.context.jsonld`;
+function linked(w:Work&{addedBy?:string;addedAt?:string;foundBy?:string}):Record<string,unknown>{
+  const {issn,issns,journal,authorships,...rest}=w;
+  return {'@context':WORKS_CONTEXT,'@id':w.doi?`https://doi.org/${w.doi}`:w.ids.openalex?`https://openalex.org/${w.ids.openalex}`:`urn:fieldwork:work:${w.key}`,
+    '@type':'BibliographicResource',...rest,
+    ...(authorships?{authorships:authorships.map(a=>({...(a.orcid?{'@id':`https://orcid.org/${a.orcid}`}:{}),...a}))}:{}),
+    ...(issn||journal?{partOf:{'@type':'Journal',...(journal?{title:journal}:{}),...(issn?{issn}:{}),...(issns?.length?{issns}:{})}}:{})};
 }
 /** ONE JOURNAL, ONE ISSN, ACROSS THE SOURCES (2026-11-30). OpenAlex names each journal's linking ISSN (ISSN-L) and the
  *  others it goes by; a work another source placed under any of those is given the same ISSN-L and OpenAlex's name for
@@ -462,7 +475,7 @@ export const WORK_COLUMNS=['work','title','authors','year','venue','issn','journ
 
 /** THE STEP ITSELF, and it touches no network: the last saved search, as a table, with its receipt. */
 export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,runId:string,sourceNodeId:string,
-  terms?:DataTable):{value:DataTable;receipt:Receipt}{
+  terms?:DataTable,store?:{sha256:string;works:number}):{value:DataTable;receipt:Receipt}{
   const search=node.params.search?.items?.at(-1);
   if(!search)throw new Error('Nothing has been searched yet. Open Configure… and press Search: a run reads what a search kept, and never searches itself.');
   // THE TABLE CREDITED IS THE ONE SEARCHED (PR #12 review, 2026-11-29). The run reads the saved search whatever is
@@ -506,8 +519,16 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
   ];
   const activity=`urn:fieldwork:run:${runId}:${node.id}:literature-search`;
   const lit=(v:string)=>JSON.stringify(v);
+  // THE WORKS, BY THE STORE THAT HOLDS THEM (the practitioner, 2026-11-30, of a receipt that would hold some 400,000
+  // statements for one search): the JSON lines, named by their SHA-256 and their count, each line in standard terms.
+  // No IANA media type is registered for JSON Lines (checked 2026-11-30), so dcat:mediaType is not stated.
+  const works=`urn:fieldwork:run:${runId}:${node.id}:works`;
+  const storeFacts=store?`<${activity}> prov:generated <${works}>.\n<${works}> a dcat:Distribution, prov:Entity; fw:recordCount ${store.works}; `
+    +`dcterms:conformsTo <${WORKS_CONTEXT}>; spdx:checksum [ a spdx:Checksum; spdx:algorithm spdx:checksumAlgorithm_sha256; `
+    +`spdx:checksumValue "${store.sha256}"^^xsd:hexBinary ].\n`:'';
   const facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n`
-    +`@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.\n`
+    +`@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.\n@prefix dcat: <http://www.w3.org/ns/dcat#>.\n`
+    +`@prefix dcterms: <http://purl.org/dc/terms/>.\n@prefix spdx: <http://spdx.org/rdf/terms#>.\n`+storeFacts
     +`<${activity}> a fw:LiteratureSearch, prov:Activity; `
     +`prov:startedAtTime ${lit(search.startedAt)}^^xsd:dateTime; prov:endedAtTime ${lit(search.endedAt)}^^xsd:dateTime; `
     +`fw:searchedBy ${lit(search.by.name)}; `
