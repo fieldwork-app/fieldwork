@@ -1195,7 +1195,7 @@
   {
    "id": "urn:fieldwork:widget:join_table_to_area",
    "nodeType": "join_table_to_area",
-   "currentVersion": "0.7.0",
+   "currentVersion": "0.8.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1241,6 +1241,11 @@
      "version": "0.7.0",
      "path": "widgets/releases/join_table_to_area/0.7.0.json",
      "sha256": "0729837bce27cdd6daf70e7034d44c340609f361561fdbeb181f7e0afd10a5cc"
+    },
+    {
+     "version": "0.8.0",
+     "path": "widgets/releases/join_table_to_area/0.8.0.json",
+     "sha256": "f4fc2c63292821336aeaaf2571cc85133076bcf14340e68d4204a241ceb734cd"
     }
    ]
   },

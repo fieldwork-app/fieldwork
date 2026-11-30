@@ -182,7 +182,8 @@ export async function runJoinTableToArea(ctx:StepContext<'join_table_to_area'>):
   const keyField=node.params.keyField||keyColumnForRun(table,units,node.params.normalisation??'fuzzy');
   const joined=joinTableToAreas(units,table,
     {keyField,normalisation:node.params.normalisation,
-      categoryField:node.params.categoryField,frameField:node.params.frameField});
+      categoryField:node.params.categoryField,frameField:node.params.frameField,
+      ...(node.params.valueColumn?{valueColumn:node.params.valueColumn}:{})});
   joins[node.id]=joined;
   value=layer?joinedPolygons(undefined,joined,node.params.label,
     layer.features.map(f=>f.geometry as import('./types.js').Boundary),

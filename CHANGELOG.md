@@ -14,6 +14,9 @@ shown in a local build is not a claim that it has been published.
   chains, Two-by-two, Deduplicate, Detect unusual counts, Find health facilities and Chart's transmission tree no longer
   offer the melted table's measure key, nor its value where a column must be text. No result changes. Detect's period
   picker offered it too, found by the test. Patch releases of all seven.
+- **Join table to area maps one chosen column of a wide file** (group C): its columns are offered as the column to
+  map, the first taken and said to be where none is chosen; each part takes it once, where the first stored row won and
+  every part was "more than one row". `join_table_to_area` 0.8.0.
 - **Total within groups on a wide file totals each column on its own** (group C, decided by the practitioner
   2026-11-29): grouped by region, a melted table of total, male and female added all three into one number (600 where
   the total is 300); a count counted records times columns. The receipt counts records and groups. No worked example's

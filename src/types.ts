@@ -659,6 +659,8 @@ export interface ParamsByType {
    *  rather than assumed, because folding punctuation is what takes South London from 23 of 32
    *  matches to 32 of 32 and a reader is owed the chance to disagree with it. */
   join_table_to_area:{label:string;keyField:string;normalisation:'exact'|'fuzzy';
+    /** WHICH COLUMN OF A WIDE FILE IS MAPPED (2026-11-30). Unset: the file's first. Ignored for a table read long. */
+    valueColumn?:string;
     /** A key column whose values are frames, so each part carries one value per frame. Experiment 168. */
     frameField?:string;
     /** A SECOND COLUMN TO CARRY, as the class each part belongs to rather than as a quantity.

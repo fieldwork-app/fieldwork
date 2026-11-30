@@ -152,3 +152,35 @@ test('a census table at another level than the study area is said to be, before 
   await page.locator('#configure-step').click();
   await expect(page.locator('#join-config [data-join-levels]')).toContainText('Choose “Its 37 states');
 });
+
+/** A WIDE FILE ON THE PROVINCES (group C of the pickers, 2026-11-30): its columns are offered as the column to map, the
+ *  melt's own key is offered nowhere, and the run maps the column chosen, each province once. */
+test('a wide file\'s column to map is chosen, and its first is mapped where none is',async({page})=>{
+  const errors=collectPageErrors(page);
+  await page.route(/tile\.openstreetmap\.org|basemaps|tiles/,route=>route.abort('failed'));
+  const census=ROWS.filter(([,name])=>PROVINCES.includes(name));
+  const wide={id:'census',type:'table_input',x:20,y:300,params:{label:'Census by sex',keys:['province','measure'],valueField:'value',
+    wide:{keys:['province'],valueFields:['total','women'],measureKey:'measure'},
+    data:{kind:'data-table',keys:['province','measure'],valueField:'value',rowCount:census.length*2,missingValueCount:0,
+      rows:census.flatMap(([,province,total])=>[{key:{province,measure:'total'},value:total},{key:{province,measure:'women'},value:total/2}])}}};
+  const wf={...workflow,nodes:workflow.nodes.map(n=>n.id==='census'?wide:n.id==='join'?{...n,params:{...n.params,keyField:'province'}}:n)};
+  await page.goto('/?example=blank');
+  await page.locator('#workflow-file').setInputFiles({name:'join.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(wf))});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="join"]').click({timeout:45000});
+  await page.locator('#inspector-content #configure-step').click();
+  const dialog=page.locator('#join-config');
+  await expect(dialog.locator('#join-value')).toBeVisible();
+  expect(await dialog.locator('#join-value option').allInnerTexts()).toEqual(['The first · total','total','women']);
+  await expect(dialog.locator('option[value="measure"]')).toHaveCount(0);
+  await dialog.locator('#join-value').selectOption('women');
+  await dialog.locator('#config-apply').click();
+  await expect(page.locator('#inspector-content .standard-sentence')).toContainText('"women"');
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await page.locator('.react-flow__node[data-id="join"]').click();
+  await expect(page.locator('#inspector-content .standard-result')).toContainText('3 of 4 parts took a value');
+  const params=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id==='join').params);
+  expect(params.valueColumn).toBe('women');
+  expect(errors).toEqual([]);
+});
