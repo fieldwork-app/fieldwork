@@ -52,6 +52,7 @@
  *  reported by name, which is the same choice `deriveValue` makes about a missing operand.
  */
 import type {DataTable} from './data-table.js';
+import {wideRecords} from './data-table.js';
 import type {Workflow} from './types.js';
 
 /** THE AGGREGATES THIS STEP CAN POLICE, and no others.
@@ -148,10 +149,11 @@ export function groupTable(table:DataTable,request:GroupRequest):GroupResult {
   const made=table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
   if(made&&!request.total&&!request.by.map(n=>n.trim()).includes(made)){
     if((request.aggregate??'sum')==='count'){
-      const first=String(table.rows[0]?.key[made]??'');
+      // EVERY RECORD, whatever columns it has (PR #14's Copilot review): one column's rows missed a record that column was
+      // empty for, in a ragged file.
       const {wide:_wide,...rest}=table;
       table={...rest,keys:table.keys.filter(k=>k!==made),
-        rows:table.rows.filter(r=>String(r.key[made]??'')===first).map(r=>({...r,key:Object.fromEntries(Object.entries(r.key).filter(([k])=>k!==made))}))};
+        rows:wideRecords(table)!.records.map(r=>({key:r.key as Record<string,string>,value:1}))};
       table.rowCount=table.rows.length;
     }else request={...request,by:[...request.by,made]};
   }
@@ -164,7 +166,7 @@ export function groupTable(table:DataTable,request:GroupRequest):GroupResult {
     dropped:counted.dropped.filter(k=>k!==made)}:counted;
   // SHARES WITHIN EACH COLUMN OF A WIDE FILE (PR #14's Copilot review): its columns are totalled apart, so each is its
   // own whole; pooled, North's total was 300 of 700 where it is 300 of 350. Labelled as asked, never "within measure".
-  const within=request.share?(apart&&made?[...request.share.within,made]:request.share.within):[];
+  const within=request.share?(apart&&made&&!request.share.within.includes(made)?[...request.share.within,made]:request.share.within):[];
   const shared=request.share?withShares(grouped,request.by.map(n=>n.trim()).filter(Boolean),within):grouped;
   const asked=request.share?shareName(request.share.within):'',said=request.share?shareName(within):'';
   const result=asked!==said?{...shared,table:{...shared.table,rows:shared.table.rows.map(r=>r.key[SHARE_MEASURE]===said

@@ -32,9 +32,9 @@ function dedupSettings(kit:DedupKit,n:WorkflowNode<'deduplicate_points'>,p:impor
     +`<select id="dedup-format"><option value="points" ${!tabular?'selected':''}>Points, in two or more sources</option>`
     +`<option value="table" ${tabular?'selected':''}>Rows of one table</option></select></div>`;
     const offered=tabular?kit.upstreamKeys(n.id):[];
-    const upTable=(()=>{const edge=workflow.edges.find(e=>e.to===n.id&&e.port==='records');
-      const up=edge?workflow.nodes.find(m=>m.id===edge.from):undefined;
-      return up?.type==='table_input'?{...up.params.data,...(up.params.wide?{wide:{measureKey:up.params.wide.measureKey,subjectKeys:up.params.wide.keys}}:{})}:undefined;})();
+    // THE TABLE THAT ARRIVES, whatever step made it (PR #14's Copilot review): read only from a Table input, a selected
+    // or grouped wide file offered its melt's columns.
+    const upTable=tabular?kit.tableOn(n.id,'records'):undefined;
     // A WIDE FILE'S OWN KEY COLUMNS (2026-11-30): the melt's measure key and its value are not columns of the file.
     // ITS OWN COLUMNS, compared whole per record since 2026-11-30 (group C): the file's columns its values came from too.
     const tableColumns=upTable?(upTable.wide?[...fileKeyColumns(upTable),...new Set(upTable.rows.map(r=>String(r.key[upTable.wide!.measureKey]??'')))]

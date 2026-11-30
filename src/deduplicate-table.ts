@@ -60,6 +60,11 @@ function deduplicateRows(table:DataTable,sourceNodeId:string,sourceLabel:string,
   const blocking=(params.blockColumns?.length?params.blockColumns:table.primaryKey??[]).filter(c=>columns.includes(c));
   if(!blocking.length)throw new Error('Choose the columns that should identify a row, or declare a primary key '
     +'on the table. Rows are compared only when they share those columns.');
+  // A COLUMN ASKED FOR AND NOT THERE IS SAID, not dropped (PR #14's Copilot review): comparing fewer columns than chosen
+  // merges rows that differ in the one left out.
+  const absent=(params.compareColumns??[]).find(c=>!columns.includes(c));
+  if(absent!==undefined)throw new Error(`This table has no "${absent}" column to compare. Its columns are ${columns.join(', ')}. `
+    +'Choose the columns to compare again.');
   const comparing=(params.compareColumns?.length?params.compareColumns:columns.filter(c=>!blocking.includes(c)))
     .filter(c=>columns.includes(c)&&!blocking.includes(c));
   const record=(at:number):CandidateRecord=>{

@@ -56,3 +56,55 @@ test('[P2] Deduplicate on a wide file keeps the input\'s other findings and refr
   assert.ok(kinds.includes('blank-cell'),'an unrelated finding on a surviving record is kept');
   assert.ok(!kinds.includes('repeated-key'),'the resolved repeat is gone');
 });
+
+/** PR #14's Copilot review, second round (2026-11-30). */
+import {wideRecords} from '../build/data-table.js';
+import {tableChart} from '../build/chart-output.js';
+
+test('a column called constructor or toString is a column like any other',()=>{
+  const t=wide([['Cave A',29.1,7]],['Longitude','constructor']);
+  const r=wideRecords(t);
+  assert.equal(r.records.length,1,'one record, not split on an inherited name');
+  assert.equal(r.records[0].values.constructor,7);
+});
+
+test('Deduplicate refuses a column to compare that the table does not have, instead of dropping it',()=>{
+  const sites=wide([['Cave A',40,1952],['Cave A',41,1952]],['bats','year']);
+  assert.throws(()=>deduplicateTable(sites,'s','Sites',{blockColumns:['site'],compareColumns:['measure'],nameMatch:'exact',fuzzyThreshold:0.9}),
+    /no "measure" column to compare/);
+});
+
+test('a wide file with two subject keys is drawn, its points told apart by both',()=>{
+  const melted=(county,year,values)=>Object.entries(values).map(([measure,value])=>({key:{county,year,measure},value}));
+  const t={kind:'data-table',keys:['county','year','measure'],valueField:'value',missingValueCount:0,
+    rows:[...melted('Alpha','2023',{cases:4,tests:40}),...melted('Alpha','2024',{cases:5,tests:41}),
+      ...melted('Beta','2023',{cases:7,tests:52}),...melted('Beta','2024',{cases:8,tests:60})],wide:{measureKey:'measure',subjectKeys:['county','year']}};
+  t.rowCount=t.rows.length;
+  for(const axis of ['county','year']){const r=tableChart(t,axis);assert.deepEqual(r.panels,['cases','tests'],axis);
+    assert.equal(r.bins.length,8,axis);}
+});
+
+test('a wide chart with an empty cell still says so in its caption',()=>{
+  const t=wide([['Cave A',4,null],['Cave B',7,52]],['cases','tests']);
+  assert.match(tableChart(t,'site').caption,/1 point with no value, left as gaps/);
+});
+
+test('a count on a ragged wide file counts every record, whatever columns it has',()=>{
+  const t={kind:'data-table',keys:['county','region','measure'],valueField:'value',missingValueCount:0,
+    rows:[{key:{county:'A',region:'North',measure:'total'},value:10},{key:{county:'A',region:'North',measure:'male'},value:4},
+      {key:{county:'B',region:'North',measure:'male'},value:6}],wide:{measureKey:'measure',subjectKeys:['county','region']}};
+  t.rowCount=3;
+  const {table}=groupTable(t,{by:['region'],aggregate:'count'});
+  assert.equal(table.rows.find(r=>r.key.region==='North').value,2,'two counties, not one');
+});
+
+test('shares within the columns, asked for explicitly, are not asked for twice',()=>{
+  const melted=(county,region,values)=>Object.entries(values).map(([measure,value])=>({key:{county,region,measure},value}));
+  const t={kind:'data-table',keys:['county','region','measure'],valueField:'value',missingValueCount:0,
+    rows:[...melted('Alpha','North',{total:100,male:48}),...melted('Gamma','South',{total:50,male:24})],
+    wide:{measureKey:'measure',subjectKeys:['county','region']}};
+  t.rowCount=t.rows.length;
+  const {table}=groupTable(t,{by:['region','measure'],share:{within:['measure']}});
+  const north=table.rows.find(r=>r.key.region==='North'&&r.key.measure==='total'&&r.key.statistic!=='value');
+  assert.equal(Math.round(north.value*10)/10,66.7,'100 of 150 within total');
+});

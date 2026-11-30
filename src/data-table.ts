@@ -447,8 +447,8 @@ export function wideRecords(table:{keys:string[];wide?:{measureKey?:string};rows
     const column=String(row.key[made]??''),id=subject.map(k=>String(row.key[k]??'')).join('\u0000');
     if(!columns.includes(column))columns.push(column);
     const held=open.get(id)??(open.set(id,[]),open.get(id)!);
-    let record=held.find(r=>!(column in r.values));
-    if(!record){record={key:Object.fromEntries(subject.map(k=>[k,row.key[k]])),values:{},rows:[]};held.push(record);records.push(record);}
+    let record=held.find(r=>!Object.hasOwn(r.values,column));
+    if(!record){record={key:Object.fromEntries(subject.map(k=>[k,row.key[k]])),values:Object.create(null) as Record<string,number|null>,rows:[]};held.push(record);records.push(record);}
     record.values[column]=typeof row.value==='number'?row.value:row.value===null||row.value===undefined?null:Number(row.value);
     record.rows.push(i);
   });

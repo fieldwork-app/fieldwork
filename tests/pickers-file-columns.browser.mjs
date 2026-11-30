@@ -190,3 +190,51 @@ test('Regression offers a wide file\'s columns as outcome and exposure',async({p
   expect(exposures).toContain('ozone');expect(exposures).not.toContain('measure');expect(exposures).not.toContain('value');
   expect(errors).toEqual([]);
 });
+
+/** PR #14's Copilot review, second round (2026-11-30): Deduplicate read the file's columns only from a Table input
+ *  connected straight to it, so a wide file arriving through Select rows offered the melt's "measure" and "value". */
+test('Deduplicate offers a wide file\'s columns when the file arrives through another step',async({page})=>{
+  const errors=collectPageErrors(page);
+  const select={id:'s',type:'select_rows',x:380,y:20,params:{label:'Both counties',keyColumn:'county',values:['Alpha','Beta']}};
+  const dedup={id:'dd',type:'deduplicate_points',x:720,y:20,params:{label:'Repeats',...SETTINGS.deduplicate_points,blockColumns:['county']}};
+  const wf={schema:'fieldwork/workflow/1',exampleId:'blank',name:'Dedup',nodes:[wide,select,dedup,{id:'out',type:'table_output',x:1060,y:20,params:{label:'Kept'}}],
+    edges:[{id:'e1',from:'t',to:'s',port:'records'},{id:'e2',from:'s',to:'dd',port:'records'},{id:'e3',from:'dd',to:'out',port:'table'}]};
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
+  await page.locator('#workflow-file').setInputFiles({name:'d.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(wf))});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="dd"]').click();
+  await page.locator('#inspector-content #configure-step').click();
+  const boxes=page.locator('input[data-dedup-columns="compareColumns"]');
+  await expect(boxes.first()).toBeAttached();
+  const offered=await boxes.evaluateAll(els=>els.map(e=>e.value));
+  expect(offered,offered.join(' | ')).toEqual(['county','total','male','female']);
+  expect(errors).toEqual([]);
+});
+
+/** PR #14's Copilot review, second round (2026-11-30): Regression's preview counted a wide file's melted rows, each
+ *  holding one of a record's columns, so no row carried both the outcome and the exposure. It counts records. */
+test('Regression\'s preview counts a wide file\'s records',async({page})=>{
+  const errors=collectPageErrors(page);
+  const rec=(person,values)=>Object.entries(values).map(([measure,value])=>({key:{person,measure},value}));
+  const people={id:'p',type:'table_input',x:20,y:20,params:{label:'People',keys:['person','measure'],valueField:'value',
+    wide:{keys:['person'],valueFields:['ill','vanilla'],measureKey:'measure'},
+    data:{kind:'data-table',keys:['person','measure'],valueField:'value',rowCount:7,missingValueCount:0,
+      rows:[...rec('p1',{ill:1,vanilla:1}),...rec('p2',{ill:1,vanilla:0}),...rec('p3',{ill:0,vanilla:0}),...rec('p4',{ill:0})]}}};
+  const model={id:'m',type:'regression',x:380,y:20,params:{label:'Illness on vanilla',family:'logistic',outcome:'ill',
+    cases:['1'],controls:['0'],exposure:{column:'vanilla',as:'categorical'},adjust:[],errors:'profile'}};
+  const wf={schema:'fieldwork/workflow/1',exampleId:'blank',name:'Model',nodes:[people,model],edges:[{id:'e',from:'p',to:'m',port:'records'}]};
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
+  await page.locator('#workflow-file').setInputFiles({name:'m.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(wf))});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="m"]').click();
+  await page.locator('#inspector-content #configure-step').click();
+  const preview=page.locator('#regression-config [data-config-section="preview"]');
+  await expect(preview).toContainText('3 of 4 rows are usable by this model');
+  await expect(preview).toContainText('1 row is left out: vanilla missing (1)');
+  expect(errors).toEqual([]);
+});

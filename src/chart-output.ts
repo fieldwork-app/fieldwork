@@ -1,6 +1,7 @@
 import type {WorkflowNode} from './types.js';
 import type {BarOrder,ChartSummary,DisplayValue,Receipt} from './results.js';
 import type {DataTable} from './data-table.js';
+import {fileKeyColumns} from './data-table.js';
 import {chartSpecificationFacts} from './chart-vega.js';
 import {orderOf} from './select-rows.js';
 import {inDeclaredOrder,type Scale,type Code} from './column-metadata.js';
@@ -157,8 +158,12 @@ function panelChart(table:DataTable,keyColumn:string|undefined,panelsBy:string):
   if(table.rows.length>PANEL_POINT_LIMIT)throw new Error(`Panels draw at most ${PANEL_POINT_LIMIT.toLocaleString('en')} `
     +`points, and this table has ${table.rows.length.toLocaleString('en')}. Select a period first.`);
   const panels:string[]=[],seen=new Set<string>();
+  // A WIDE FILE WITH SEVERAL SUBJECT KEYS (PR #14's Copilot review): county by year is one record per pair, so along
+  // county each panel holds a point per year. The other subject keys tell those points apart instead of refusing them.
+  const others=panelsBy===table.wide?.measureKey?fileKeyColumns(table).filter(k=>k!==column):[];
   const bins=table.rows.map(row=>{
-    const panel=row.key[panelsBy]??'',label=row.key[column]??'';
+    const panel=row.key[panelsBy]??'',
+      label=[row.key[column]??'',...others.map(k=>row.key[k]??'')].filter((v,i)=>i===0||v!=='').join(' · ');
     if(!panels.includes(panel))panels.push(panel);
     // Unique within its panel, which is what the renderer needs; two rows on one date in one panel is a repeated key,
     // already a finding of the table, and is refused here rather than drawn as two points on one day.
@@ -178,8 +183,8 @@ function panelChart(table:DataTable,keyColumn:string|undefined,panelsBy:string):
   return {field:'value',measure:'value',...(table.unit?{unit:table.unit}:{}),categoryTitle:columnTitle(table,column),
     ...(Object.keys(meanings).length?{meanings}:{}),
     // A WIDE FILE'S COLUMNS ARE SAID AS ITS COLUMNS (2026-11-30): "value by county, one panel per measure" named the melt.
-    caption:panelsBy===table.wide?.measureKey?`${columnTitle(table,column)}, one panel for each of its columns`
-      :`${measured(table)} by ${columnTitle(table,column)}, one panel per ${columnTitle(table,panelsBy)}`
+    caption:(panelsBy===table.wide?.measureKey?`${columnTitle(table,column)}, one panel for each of its columns`
+      :`${measured(table)} by ${columnTitle(table,column)}, one panel per ${columnTitle(table,panelsBy)}`)
       +(absent?` · ${absent} point${absent===1?'':'s'} with no value, left as gaps`:''),
     total:table.rows.length,panels,temporal,bins};
 }

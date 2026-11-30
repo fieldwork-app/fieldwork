@@ -3,7 +3,7 @@
  *  opens each dialog. Regression's dialog moved here as it was; the other three's were already in their own modules.
  *  What they read of the application comes through the kit. */
 import type {NodeType,WorkflowNode} from './types.js';
-import {fileKeyColumns} from './data-table.js';
+import {fileKeyColumns,wideRecords} from './data-table.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import type {Receipt} from './results.js';
 import {openConfigDialog} from './config-dialog.js';
@@ -61,8 +61,13 @@ function regressionPreview(kit:TableStepKit,nodeId:string,d:import('./types.js')
   const table=kit.recordsTable(nodeId);
   if(!table)return plan+'<p class="muted">Connect the table, and the rows this model would be fitted on are counted here.</p>';
   if(!d.outcome||!d.exposure.column)return plan;
-  const valueOf=(r:{key:Record<string,string>;value:number|null},column:string):string=>
-    column===table.valueField?(r.value===null||r.value===undefined?'':String(r.value)):String(r.key[column]??'');
+  // A WIDE FILE'S RECORDS, as the model reads them (PR #14's Copilot review): a melted row holds one of a record's
+  // columns, so every row lacked the others and none was usable.
+  type Row=Record<string,string|number|null>;
+  const whole=wideRecords(table);
+  const rows:Row[]=whole?whole.records.map(r=>({...r.key as Record<string,string>,...r.values}))
+    :table.rows.map(r=>({...r.key,...(table.valueField?{[table.valueField]:r.value}:{})}));
+  const valueOf=(r:Row,column:string):string=>{const v=r[column];return v===null||v===undefined?'':String(v);};
   // LOGISTIC NEEDS BOTH SIDES NAMED before any row can be judged; the run refuses without them, and counting here
   // as though every row were excluded would report nonsense instead of the reason.
   if(d.family==='logistic'&&!(d.cases?.length&&d.controls?.length))
@@ -76,14 +81,12 @@ function regressionPreview(kit:TableStepKit,nodeId:string,d:import('./types.js')
   // the rows ITS own variables are missing on. This reported the first exposure's sample as though it were all of
   // them: 4 of 4 usable where the second exposure had 2 (review of 0.198.0). `modelParams` is the run's own
   // enumeration, moved beside the rule so the two cannot drift.
-  const asRow=(r:{key:Record<string,string>;value:number|null}):Record<string,string|number|null>=>
-    ({...r.key,...(table.valueField?{[table.valueField]:r.value}:{})});
   const sampleFor=(p:typeof d)=>{
     const rule={family:p.family,outcome:p.outcome,cases:p.cases,controls:p.controls,
       terms:[p.exposure,...p.adjust],strata:p.strata,offset:p.offset};
     const out=new Map<string,number>();
-    const kept=table.rows.filter(r=>{
-      const why=exclusionReason(asRow(r),rule);
+    const kept=rows.filter(r=>{
+      const why=exclusionReason(r,rule);
       if(why)out.set(why,(out.get(why)??0)+1);
       return !why;});
     return {kept,out};
@@ -108,7 +111,7 @@ function regressionPreview(kit:TableStepKit,nodeId:string,d:import('./types.js')
     for(const r of complete){const v=asText(valueOf(r,d.exposure.column));levels.set(v,(levels.get(v)??0)+1);}
   const smallest=[...levels.entries()].sort((a,b)=>a[1]-b[1])[0];
   return plan
-    +`<p class="standard-result"><strong>${n(complete.length)}</strong> of ${n(table.rows.length)} rows `
+    +`<p class="standard-result"><strong>${n(complete.length)}</strong> of ${n(rows.length)} rows `
     +`${complete.length===1?'is':'are'} usable by this model `
     +`(${[d.outcome,d.exposure.column,...d.adjust.map(t=>t.column),...strataOf(d.strata),
         ...(d.offset?[d.offset]:[])].filter(Boolean).map(esc).join(', ')}).</p>`
@@ -129,11 +132,11 @@ function regressionPreview(kit:TableStepKit,nodeId:string,d:import('./types.js')
     // EACH MODEL'S OWN SAMPLE, where the run will fit more than one.
     +(models.length>1
       ?`<p class="description">One model per exposure column, each on its own rows: `
-        +models.map(m=>`${esc(m.column)} ${n(m.kept.length)}`).join(', ')+` of ${n(table.rows.length)}.</p>`
+        +models.map(m=>`${esc(m.column)} ${n(m.kept.length)}`).join(', ')+` of ${n(rows.length)}.</p>`
       :'')
-    +(complete.length<table.rows.length
-      ?`<p class="profile-flag">${n(table.rows.length-complete.length)} row`
-        +`${table.rows.length-complete.length===1?' is':'s are'} left out: `
+    +(complete.length<rows.length
+      ?`<p class="profile-flag">${n(rows.length-complete.length)} row`
+        +`${rows.length-complete.length===1?' is':'s are'} left out: `
         +[...left.entries()].sort((a,b)=>b[1]-a[1]).map(([why,count])=>`${esc(why)} (${n(count)})`).join(', ')+'.</p>'
       :'');
 }
