@@ -1072,12 +1072,16 @@
    "migrationFrom": []
   },
   "find_literature_for_terms": {
-   "version": "0.1.0",
-   "released": "2026-11-28",
+   "version": "0.2.0",
+   "released": "2026-11-29",
    "changes": [
     {
      "kind": "added",
-     "description": "A table of terms, grouped as concepts, searched in OpenAlex, Europe PMC and Semantic Scholar, with Google Scholar and Global Index Medicus as links a person opens; what came back kept with who searched and when, as a table of works (experiment 232). A run reads what was kept and never searches."
+     "description": "The works found can be read in Configure… before applying: each work's title, linked to its DOI where it has one, its authors, year, journal, the sources that found it, and whether it is open access."
+    },
+    {
+     "kind": "changed",
+     "description": "Configure… and the search load when Configure… is first pressed, not when Fieldwork opens; the Inspector is drawn without them. They are stored for offline use with the rest of the build."
     }
    ],
    "breaking": false,

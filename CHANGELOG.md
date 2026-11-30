@@ -3,8 +3,17 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.207.0 — In development
+## 0.208.0 — In development
 
+- **Find literature loads its dialog when Configure… is first pressed** (the practitioner, 2026-11-29: *"can we make
+  the 2 widgets lazy load?"*). The query translators, the search and the dialog are a chunk of their own, about 15 kB
+  less at startup, still stored for offline use. `find_literature_for_terms` 0.2.0, which also carries the works list.
+- **An ontology audit for gaps and drift** (`docs/audits/ontology-gaps-and-drift-2026-11-29.md`): no live widget's
+  mapping is complete, 168 declared terms are said by no code and 88 are referenced by nothing, alignment last
+  recorded when the vocabulary was half its size. Its fixes are proposed, not made.
+- **Appraise works, designed** (experiment 232): two screening stages as PRISMA counts them, criteria met or failed
+  for inclusion and exclusion, works and authored notes as two tables, notes editable in the step and in Notes, DOIs
+  checked against their titles, full-screen Configure…, and each part mapped to a standard for its receipt. Not built.
 - **The works a search found can be read in Configure…** (the practitioner, 2026-11-29): each title linked to its DOI,
   its authors, year, journal, which sources found it and whether it is open. And **Data quality shows a list with its
   own columns**, where an empty value column drew a column of "not recorded".
@@ -13,6 +22,9 @@ shown in a local build is not a claim that it has been published.
 - **Radio buttons and checkboxes in a dialog's fields keep their own size** (the practitioner, 2026-11-29, on Find
   literature's "What is searched"). A rule meant for text boxes stretched them across the box, which pushed their
   labels outside it. Every dialog shares the fix; the literature browser test measures the radios and their labels.
+
+## 0.207.0 — In development
+
 - **From the review of PR #12**, six findings, each reproduced and each with a test that failed first:
   - A saved wide import keeps names somebody chose, such as "indicator" and "population"; only derived names are
     derived again on reopening.

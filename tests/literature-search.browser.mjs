@@ -22,6 +22,7 @@ test('a terms table searched in three sources, kept with who and when, and read 
   test.setTimeout(120000);
   const errors=collectPageErrors(page);
   const asked=[];
+  const chunks=[];page.on('request',r=>{if(/\/chunks\/literature-config-/.test(r.url()))chunks.push(r.url());});
   for(const [pattern,source] of [[/api\.openalex\.org\/works/,'openalex'],[/ebi\.ac\.uk\/europepmc/,'europe-pmc'],
     [/api\.semanticscholar\.org\/graph/,'semantic-scholar']])
     await page.route(pattern,route=>{asked.push({source,url:route.request().url(),headers:route.request().headers()});
@@ -36,9 +37,13 @@ test('a terms table searched in three sources, kept with who and when, and read 
   await page.locator('.react-flow__node[data-id="lit"]').click();
   const inspector=page.locator('#inspector-content');
   await expect(inspector).toContainText('Find literature for each term');
+  // LOADED ON FIRST USE (2026-11-29): the dialog, the query translators and the search are not fetched until
+  // Configure… is pressed; the Inspector above was drawn without them.
+  expect(chunks,'the literature dialog is not loaded at startup').toEqual([]);
   await inspector.locator('#configure-step').click();
   const dialog=page.locator('#literature-config');
   await expect(dialog).toBeVisible();
+  expect(chunks.length,'the literature dialog loaded when Configure… was pressed').toBe(1);
   // EACH SOURCE'S QUERY, VERBATIM, BEFORE ANYTHING IS SENT.
   await expect(dialog.locator('[data-lit-translation="openalex"] .lit-query')).toHaveText('(Ebola OR "Ebola virus disease") AND (bats OR "fruit bats") AND mining');
   await expect(dialog.locator('[data-lit-translation="europe-pmc"] .lit-query')).toContainText('PUB_YEAR:[2014 TO 2024]');

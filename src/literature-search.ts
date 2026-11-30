@@ -16,7 +16,8 @@ import type {WorkflowNode} from './types.js';
 import {checkQuery,translate,type ConceptBlock,type LiteratureQuery,type LiteratureSource} from './literature-query.js';
 
 export const SEARCHED_SOURCES:readonly LiteratureSource[]=['openalex','europe-pmc','semantic-scholar'];
-export const SOURCE_NAMES:Record<LiteratureSource,string>={openalex:'OpenAlex','europe-pmc':'Europe PMC','semantic-scholar':'Semantic Scholar'};
+import {SOURCE_NAMES} from './literature-sources.js';
+export {SOURCE_NAMES};
 
 /** One work as kept: enough to cite it, find it again and judge it, from whichever sources found it. */
 export interface Work {
