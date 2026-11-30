@@ -17,7 +17,7 @@ addresses carrying 489 deaths have two different centres.
 | --- | --- |
 | **points** | the points to find the centre of |
 
-Out comes one point. **Compare point sets** reads two of them to say how far a centre moved.
+Out comes one point. **Measure distance** reads two of them to say how far a centre moved.
 
 ## How to use it
 

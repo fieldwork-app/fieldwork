@@ -2,9 +2,11 @@
 
 _Created 2026-11-29 · Updated 2026-11-29_
 
-**Result:** retirement recommended, not done. Two of the three things `compare_point_sets` 0.3.0 computes come from
-Mean center and Measure distance as they stand. The third, how far each point moved, does not, and belongs with the step
-that moved them.
+**Result:** retired 2026-11-30 (`compare_point_sets` 1.0.0). Two of the three things it computed come from Mean center and
+Measure distance as they stand. The third, how far each point moved, is now stated by the step that moved them,
+`donut_geomask` 0.6.0.
+
+Recommended 2026-11-29; the record below is as written then, with what the retirement did under **Done**.
 
 ## Why
 
@@ -51,6 +53,23 @@ point sets would open with it replaced by the same five, as Comparison map's did
 ## Regime
 
 No deprecation period: nobody outside this project uses it (AGENTS.md, *Retiring a widget*).
+
+## Done, 2026-11-30
+
+The practitioner chose it for PR #14, with the WebKit branch, of the items carried from 0.209.
+
+| | What changed |
+| --- | --- |
+| The example | Three Measure distance steps on the two Mean centers, stacked by Append rows (three tables) into the table the Map stood beside: 4.5, 19.4 and 14.9 m, as before. Six nodes for the comparison, where the plan above said five: the stack keeps one table. |
+| How far each point moved | Move points in a donut states least, median and most in its Result and its receipt (`fw:displacementMinimum`, `fw:displacementMedian`, `fw:displacementMaximum`), measured on the sphere it draws on, so the band lies inside the radii asked for. On Snow's deaths the median is within a metre of the 88.3 m measured in UTM. |
+| A saved workflow | Opens with the step rewritten as its parts: the Append rows under its id and label, so what read its table reads theirs; Mean centers made from its point layers where it was given none. |
+| The ontology | `fw:PointSetComparison` and `fw:PointComparisonResult` deprecated, with their replacements named. |
+| Comparison map | 1.0.1, still retired: 1.0.0 named `src/point-comparison.ts`, which is gone. |
+
+**What was lost, until the ontology fixes of 0.210:** Compare point sets asserted the centre shift and the nearest pumps
+as N3 facts. Append rows and Measure distance state no facts (gap 16 of the [ontology audit](ontology-gaps-and-drift-2026-11-29.md)),
+so the run's N3 holds the band and the mean centres but not the three distances. The runtime N3 audit now reads a
+receipt with no facts as empty rather than failing to parse it; `tests/geoprivacy.test.mjs` asserts the absence.
 
 ## Not established
 

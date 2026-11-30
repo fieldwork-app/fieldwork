@@ -1,0 +1,63 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:comparison_map",
+ "nodeType": "comparison_map",
+ "version": "1.0.1",
+ "title": "Comparison map",
+ "released": "2026-11-30",
+ "implementationStatus": "retired",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['comparison_map']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": []
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "comparison",
+    "type": "point-comparison"
+   }
+  ],
+  "output": null
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:MapView",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Map presentation of the comparison result; no center recomputation.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/core.ts"
+  ],
+  "definition": "src/core.ts#TYPES"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "patch",
+   "description": "Still retired. src/point-comparison.ts, which 1.0.0 named, was removed with Compare point sets on 2026-11-30; the migration that rewrites a saved Comparison map lives in src/core.ts."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Projection, count, display and SHACL checks; no privacy guarantee or independent scientific certification."
+ }
+}

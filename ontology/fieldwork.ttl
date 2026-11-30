@@ -343,19 +343,28 @@ fw:MeanCenterResult a owl:Class;
   rdfs:comment "One arithmetic centre of a point set, computed in a projected CRS and returned in CRS84. Weighted by a named record attribute when one is given, unweighted otherwise. Not a privacy metric.";
   rdfs:label "Mean centre result"; rdfs:subClassOf prov:Entity.
 fw:PointSetComparison a owl:Class;
-  rdfs:label "Point-set comparison"; fw:implementationStatus "implemented"; rdfs:subClassOf fw:SpatialOperation; rdfs:comment "Compare unweighted projected mean centers and their distances with a contextual reference-point layer.".
+  rdfs:label "Point-set comparison"; fw:implementationStatus "retired"; rdfs:subClassOf fw:SpatialOperation; rdfs:comment "Compare unweighted projected mean centers and their distances with a contextual reference-point layer. Retired 2026-11-30 with compare_point_sets.";
+  owl:deprecated true;
+  dcterms:isReplacedBy fw:MeanCenterComputation, fw:DonutGeomasking;
+  skos:changeNote "Retired 2026-11-30 into its parts (docs/audits/compare-point-sets-retirement.md): two Mean center computations and three Measure distance steps give the centre shift and the nearest reference points; how far each point moved is asserted on the Donut geomasking activity, the only one that can pair each moved point with its own original.".
 fw:PointComparisonResult a owl:Class;
-  rdfs:comment "The computed comparison of two point sets, their projected mean centres and their distances to reference sites. A private evaluation result, not a geomasking operation.";
-  rdfs:label "Point-set comparison result"; rdfs:subClassOf prov:Entity.
+  rdfs:comment "The computed comparison of two point sets, their projected mean centres and their distances to reference sites. A private evaluation result, not a geomasking operation. Retired 2026-11-30 with compare_point_sets.";
+  rdfs:label "Point-set comparison result"; rdfs:subClassOf prov:Entity;
+  owl:deprecated true;
+  dcterms:isReplacedBy fw:MeanCenterResult;
+  skos:changeNote "Retired 2026-11-30 with fw:PointSetComparison. The two centres are each a Mean centre result; the distances are Measure distance rows.";
+  fw:implementationStatus "retired".
 fw:referenceCount a owl:DatatypeProperty.
 fw:centerShift a owl:ObjectProperty; rdfs:range qudt:QuantityValue.
 fw:originalNearestPumpDistance a owl:ObjectProperty; rdfs:range qudt:QuantityValue.
 fw:movedNearestPumpDistance a owl:ObjectProperty; rdfs:range qudt:QuantityValue.
-# How far the individual points moved, measured by pairing the two layers in order. Recorded on
-# the comparison rather than on the moved layer: a displacement published beside a moved point
-# would let anyone holding the shareable file walk the mask backwards.
+# How far the individual points moved, measured by pairing the two layers in order. Recorded on an
+# activity, never on the moved layer: a displacement published beside a moved point would let
+# anyone holding the shareable file walk the mask backwards. On the comparison until 2026-11-30;
+# since then on the Donut geomasking activity, which moved the points, measured on the sphere the
+# donut is drawn on (compare_point_sets retired; docs/audits/compare-point-sets-retirement.md).
 fw:displacementMinimum a owl:ObjectProperty; rdfs:range qudt:QuantityValue;
-  rdfs:comment "Smallest distance any point moved, in the stated computation CRS.".
+  rdfs:comment "Smallest distance any point moved, in metres.".
 fw:displacementMedian a owl:ObjectProperty; rdfs:range qudt:QuantityValue;
   rdfs:comment "Median distance moved. Reported with the extremes because a band is not a distribution.".
 fw:displacementMaximum a owl:ObjectProperty; rdfs:range qudt:QuantityValue;

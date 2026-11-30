@@ -107,6 +107,11 @@ const notRun='<p class="notice">Not run yet, or changed since the last run.</p>'
 const row=(kit:InspectorKit,label:string,value:string)=>`<div class="detail-row"><span>${kit.esc(label)}</span><strong>${kit.esc(value)}</strong></div>`;
 const nodeIn=<T extends WorkflowNode['type']>(kit:InspectorKit,n:WorkflowNode<T>)=>kit.workflow().nodes.find(x=>x.id===n.id) as WorkflowNode<T>|undefined;
 const kept=(kit:InspectorKit,n:WorkflowNode)=>(kit as AreaStepKit).summary(n.id)?.features;
+/** HOW FAR THEY MOVED, as the run's receipt states it (2026-11-30, from Compare point sets, retired): only this step can
+ *  pair each moved point with its own original. */
+const moved=(kit:InspectorKit,n:WorkflowNode)=>{
+  const band=(kit as AreaStepKit).method?.(n.id)?.match(/Each point moved ([\d.]+) to ([\d.]+) m, median ([\d.]+) m/);
+  return band?row(kit,'How far they moved',`${band[1]} to ${band[2]} m, median ${band[3]} m`):'';};
 const NOTEBOOKS='<p class="muted">Calibrating a mask to a stated risk is not done here. The <a href="https://git.cdc.gov/jupyterlite/2026-Map-Encryption-Library" target="_blank" rel="noopener noreferrer">geoprivacy notebooks</a> go further.</p>';
 function refusal(check:()=>void):{blocked?:boolean;message?:{tone:'refusal';text:string}}{
   try{check();return {};}catch(error){return {blocked:true,message:{tone:'refusal',text:errorMessage(error)}};}
@@ -121,7 +126,7 @@ export const donutInspector:OwnInspector<'donut_geomask'>={
       +kit.section('Inputs',kit.inputs(n,{points:'The points to move'}))
       +kit.section('Settings',sentence(kit,`Moves each point in a random direction, between ${p.innerM.toLocaleString('en')} and ${p.outerM.toLocaleString('en')} m from where it was, `
         +'and gives it a new name and id; nothing else of the record is carried. A teaching transformation, not a privacy guarantee.')+configure)
-      +kit.section('Result',out!==undefined?row(kit,'Points moved',Number(out).toLocaleString('en')):notRun);},
+      +kit.section('Result',out!==undefined?row(kit,'Points moved',Number(out).toLocaleString('en'))+moved(kit,n):notRun);},
   wire:(n,kit,root)=>{
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
       const node=nodeIn(kit,n);if(!node)return;const p=node.params;

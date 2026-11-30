@@ -10,7 +10,6 @@ export function receiptActivities(node:WorkflowNode,runId:string):string[]{
   const base=`urn:fieldwork:run:${runId}:`,id=node.id;
   if(['network_input','voronoi','isochrone','clip_polygons','summarize_points_to_polygon'].includes(node.type))return [base+'output:'+id+':activity'];
   if(node.type==='donut_geomask'||node.type==='aggregate_points_to_h3_cell')return [base+'output:'+id+':activity'];
-  if(node.type==='compare_point_sets')return [base+'output:'+id+':activity'];
   if(node.type==='mean_center')return [base+'output:'+id+':activity'];
   if(node.type==='comparison_map')return [base+'output:'+id+':view'];
   if(node.type==='raster_input'||node.type==='clip_raster')return [base+'raster:'+id];

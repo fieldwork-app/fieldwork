@@ -19,8 +19,6 @@ import {validEdits} from './cell-edits.js';
 import {isRasterPort,rasterPort,validRasterShading,MAX_RASTER_LAYERS} from './raster-panels.js';
 import {validateFillNode} from './fill-interior-gaps.js';
 import {validatePrivacyNode} from './geoprivacy.js';
-import {validatePointComparisonNode} from './point-comparison.js';
-import type {PointComparison} from './point-comparison.js';
 import {validateMeanCenterNode} from './mean-center.js';
 import type {MeanCenter} from './mean-center.js';
 import {detectSettings} from './aberration.js';
@@ -50,7 +48,7 @@ import type {Reasoner} from './worker-types.js';
 import type {AreaValue,CoverageValue,DisplayValue,WorkflowRun,Output,Receipt,NearestRow,StepSummary} from './results.js';
 import {declarationGaps,dataIssuesOf} from './results.js';
 import {isRecord,required} from './guards.js';
-export interface ExecutionInputs {samples:PointCollection&{sourceNodeId?:string;sourceKind?:string};area:import('./results.js').AreaValue;area2:AreaValue;polygons:Polygons;subjects:PointCollection;network:Network;sites:PointCollection;reached:PointCollection;points:PointCollection&{spatialReference?:import('./types.js').AnySpatialReference};original:PointCollection;moved:PointCollection;pumps:PointCollection;originalCenter:MeanCenter;movedCenter:MeanCenter;comparison:PointComparison;raster:RasterGrid;friction:RasterGrid;origins:PointCollection;places:PointCollection;table:import('./data-table.js').DataTable;projections:import('./sea-level.js').ProjectionTable;series:import('./case-series.js').SeriesTable;records:PointCollection;cases:import('./data-table.js').DataTable;terms:import('./data-table.js').DataTable;related:import('./data-table.js').DataTable;list:import('./data-table.js').DataTable;rates:import('./data-table.js').DataTable&{rate?:import('./rate.js').RateResult};assignments:import('./sea-level.js').AssignmentTable;coverage?:CoverageValue;candidates:PointCollection;distances:{rows:NearestRow[];centers:PointFeature[];method:string};alert:ParamsByType['alert'];decisions:DisplayValue;design:import('./study-design.js').DeclaredDesign}
+export interface ExecutionInputs {samples:PointCollection&{sourceNodeId?:string;sourceKind?:string};area:import('./results.js').AreaValue;area2:AreaValue;polygons:Polygons;subjects:PointCollection;network:Network;sites:PointCollection;reached:PointCollection;points:PointCollection&{spatialReference?:import('./types.js').AnySpatialReference};original:PointCollection;moved:PointCollection;pumps:PointCollection;originalCenter:MeanCenter;movedCenter:MeanCenter;comparison:unknown;raster:RasterGrid;friction:RasterGrid;origins:PointCollection;places:PointCollection;table:import('./data-table.js').DataTable;projections:import('./sea-level.js').ProjectionTable;series:import('./case-series.js').SeriesTable;records:PointCollection;cases:import('./data-table.js').DataTable;terms:import('./data-table.js').DataTable;related:import('./data-table.js').DataTable;list:import('./data-table.js').DataTable;rates:import('./data-table.js').DataTable&{rate?:import('./rate.js').RateResult};assignments:import('./sea-level.js').AssignmentTable;coverage?:CoverageValue;candidates:PointCollection;distances:{rows:NearestRow[];centers:PointFeature[];method:string};alert:ParamsByType['alert'];decisions:DisplayValue;design:import('./study-design.js').DeclaredDesign}
 /** WHAT A STEP IS GIVEN TO RUN (code review, 2026-11-25): its node, the values on its inputs, and the run's shared
  *  records. Each step type's function in a run-*.ts module takes this rather than closing over the executor, so what a
  *  step can reach is written down. `markDrawn` tells the executor a step has just let the page draw. */
@@ -105,7 +103,7 @@ export const groundPort=(index:number)=>index===0?'ground':`ground_${index+1}`;
 export const isGroundPort=(port:string)=>port==='ground'||/^ground_[2-4]$/.test(port);
 export const TYPES:Record<NodeType,NodeDefinition> = {
   mean_center:{title:'Mean center',group:'Spatial operations',icon:'⊙',color:'teal',description:'Compute the center of point locations in a metric CRS, optionally weighted by a record attribute',inputs:[['points','points']],output:'mean-center'},
-  compare_point_sets:{title:'Compare point sets',group:'Spatial operations',icon:'⊕',color:'teal',description:'Compare two mean centers and locate them against reference pumps, as a table of distances',inputs:[['original','points'],['moved','points'],['pumps','points']],output:'table'},
+  compare_point_sets:{title:'Compare point sets',group:'Spatial operations',icon:'⊕',color:'teal',description:'Retired — two Mean centers and Measure distance; how far each point moved is in Move points in a donut',inputs:[['original','points'],['moved','points'],['pumps','points']],output:'table'},
   // RETIRED 2026-11-20 into Map, which takes the original and moved points, their mean centres and the pumps as point
   // layers, and a Table output of Compare point sets' distances (docs/audits/comparison-map-retired.md). Kept so a saved
   // workflow naming it is migrated.
@@ -769,6 +767,7 @@ export function validateWorkflow(raw:unknown):Workflow {
   migrateSatelliteSampler(w);
   migrateCollectedPolygons(w);
   migrateComparisonMap(w);
+  migrateComparePointSets(w);
   migrateReproject(w);
   migrateChartSeriesPort(w);
   migrateHealthsitesNodes(w);
@@ -794,7 +793,6 @@ export function validateWorkflow(raw:unknown):Workflow {
       validateAreaParams(n.params);
     }
     validatePrivacyNode(n);
-    validatePointComparisonNode(n);
     validateMeanCenterNode(n);
     validateCatchmentNode(n);
     if (!Object.hasOwn(TYPES,n.type) || !/^[a-zA-Z0-9_-]{1,80}$/.test(n.id) || ids.has(n.id)) throw new Error('Invalid or duplicate node.');
@@ -1091,12 +1089,6 @@ export function validateWorkflow(raw:unknown):Workflow {
     const key=`${e.to}:${e.port}`;
     if (ports.has(key)) throw new Error('Each input port accepts one connection.');
     ports.add(key);
-  }
-  for(const n of w.nodes.filter(n=>n.type==='compare_point_sets')){const sources=w.edges.filter(e=>e.to===n.id).map(e=>e.from);if(new Set(sources).size!==sources.length)throw new Error('Compare point sets needs distinct original, moved, and pump sources.');}
-  for(const n of w.nodes.filter(n=>n.type==='compare_point_sets'&&n.params.centers))for(const [pointPort,centerPort] of [['original','originalCenter'],['moved','movedCenter']]){
-    const point=w.edges.find(e=>e.to===n.id&&e.port===pointPort)?.from,center=w.edges.find(e=>e.to===n.id&&e.port===centerPort)?.from;
-    if(!point||!center)continue;
-    if(w.nodes.find(x=>x.id===center)?.type!=='mean_center'||!w.edges.some(e=>e.to===center&&e.port==='points'&&e.from===point))throw new Error('Each Mean center must use the same point source as its comparison branch.');
   }
   const visited=new Set(), stack=new Set();
   for(const n of w.nodes.filter(n=>(n.type==='map_output'||n.type==='table_output'||n.type==='deduplicate_points'))){const sources=w.edges.filter(e=>e.to===n.id&&isPointPort(e.port)).map(e=>e.from);if(new Set(sources).size!==sources.length)throw new Error('Connect each point source once per operation.');}
@@ -1800,6 +1792,47 @@ function migrateComparisonMap(w:Workflow):void{
     if(area)w.edges.push({id:`${map.id}-area-${area}`,from:area,to:map.id,port:'area'});
     layers.forEach((id,i)=>w.edges.push({id:`${map.id}-${pointPort(i)}-${id}`,from:id,to:map.id,port:pointPort(i)}));
     w.edges.push({id:`${table.id}-table-${compare.id}`,from:compare.id,to:table.id,port:'table'});
+  }
+}
+/** COMPARE POINT SETS, RETIRED INTO ITS PARTS (2026-11-30; docs/audits/compare-point-sets-retirement.md). A saved one
+ *  opens as what it did: the two Mean centers it was given, or made from its two point layers, three Measure distance
+ *  steps (how far the centre moved, each centre to its nearest pump) and an Append rows of the three under its id and
+ *  label, so whatever read its table reads theirs. How far each point moved is stated by the step that moved them. */
+function migrateComparePointSets(w:Workflow):void{
+  for(const step of w.nodes.filter(n=>n&&(n.type as string)==='compare_point_sets')){
+    const p=step.params as {label?:string;zone?:number;hemisphere?:'north'|'south'};
+    const fed=new Map(w.edges.filter(e=>e&&e.to===step.id).map(e=>[e.port,e.from]));
+    const from=(port:string)=>fed.get(port);
+    w.edges=w.edges.filter(e=>e.to!==step.id);
+    const centre=(port:'originalCenter'|'movedCenter',points:'original'|'moved',y:number)=>{
+      const held=from(port);if(held)return held;
+      const layer=from(points);if(!layer)return undefined;
+      const id=`${step.id}-${points}-center`;
+      w.nodes.push({id,type:'mean_center',x:step.x-600,y:step.y+y,params:{label:points==='original'?'Original mean center':'Moved mean center',
+        zone:Number.isInteger(p.zone)?p.zone!:30,hemisphere:p.hemisphere==='south'?'south':'north'}} as unknown as WorkflowNode);
+      w.edges.push({id:`${layer}-${id}-points`,from:layer,to:id,port:'points'});
+      return id;};
+    const original=centre('originalCenter','original',-150),moved=centre('movedCenter','moved',150),pumps=from('pumps');
+    const migrated={fromType:'compare_point_sets' as RetiredNodeType,version:'1' as const};
+    if(!original||!moved){w.edges=w.edges.filter(e=>e.from!==step.id);w.nodes=w.nodes.filter(n=>n.id!==step.id);continue;}
+    const distance=(id:string,label:string,points:string,candidates:string,y:number)=>{
+      w.nodes.push({id,type:'measure_distance',x:step.x-300,y:step.y+y,params:{label,unit:'metres'},sourceMigration:migrated} as unknown as WorkflowNode);
+      w.edges.push({id:`${points}-${id}-points`,from:points,to:id,port:'points'},{id:`${candidates}-${id}-candidates`,from:candidates,to:id,port:'candidates'});};
+    const label=p.label||'Compare point sets';
+    if(!pumps){
+      // Nothing to locate the centres against: the centre shift alone, under the step's id.
+      w.nodes=w.nodes.filter(n=>n.id!==step.id);
+      w.nodes.push({id:step.id,type:'measure_distance',x:step.x,y:step.y,params:{label,unit:'metres'},sourceMigration:migrated} as unknown as WorkflowNode);
+      w.edges.push({id:`${original}-${step.id}-points`,from:original,to:step.id,port:'points'},{id:`${moved}-${step.id}-candidates`,from:moved,to:step.id,port:'candidates'});
+      continue;
+    }
+    distance(`${step.id}-shift`,'How far the mean centre moved',original,moved,-180);
+    distance(`${step.id}-original-pump`,'Original mean center to the nearest pump',original,pumps,0);
+    distance(`${step.id}-moved-pump`,'Moved mean center to the nearest pump',moved,pumps,180);
+    w.nodes=w.nodes.map(n=>n.id===step.id?{id:step.id,type:'append_rows',x:step.x,y:step.y,params:{label,tableCount:3},sourceMigration:migrated} as unknown as WorkflowNode:n);
+    w.edges.push({id:`${step.id}-shift-${step.id}-records`,from:`${step.id}-shift`,to:step.id,port:'records'},
+      {id:`${step.id}-original-pump-${step.id}-records_2`,from:`${step.id}-original-pump`,to:step.id,port:'records_2'},
+      {id:`${step.id}-moved-pump-${step.id}-records_3`,from:`${step.id}-moved-pump`,to:step.id,port:'records_3'});
   }
 }
 /** REPROJECT POINTS, RETIRED INTO TABLE OUTPUT (0.169.0; docs/audits/reproject-retired.md). Only a Table could take its

@@ -13,14 +13,17 @@ name and id, and nothing else of the record is carried.
 
 The **seed** makes the moves repeatable: the same seed moves the same points the same way.
 
+It says how far the points moved: the least, the median and the most, in metres, in its receipt. Only this step knows
+which moved point came from which original, so only it can say. It never says how far any one point moved.
+
 ## What you connect
 
 | Port | What goes there |
 | --- | --- |
 | **points** | the points to move |
 
-Out come the moved points. Compare them with the originals with **Mean center** and **Compare point sets** to see what
-the move cost.
+Out come the moved points. To see what the move cost, give the originals and the moved points each a **Mean center**,
+and measure between them, and from each to the places that matter, with **Measure distance**.
 
 ## How to use it
 
@@ -37,9 +40,16 @@ the move cost.
 
 ## How it was checked
 
-No lab notebook checks it yet. The browser test asserts that every point moved within the stated ring.
+No lab notebook checks it yet. The browser test asserts that every point moved within the stated ring. A unit test
+checks that the least, median and most it states agree with each point's own distance and lie inside the ring.
 
 ## History
+
+### 2026-11-30 · Says how far its points moved (0.6.0)
+
+The receipt states the least, median and most distance a point moved. This was measured by **Compare point sets**,
+retired the same day. Measured on a sphere, so it lies inside the distances set; on Snow's deaths the median is within
+a metre of the 88.3 m that step gave.
 
 ### 2026-11-28 · The Preview draws where the points move (0.5.0)
 

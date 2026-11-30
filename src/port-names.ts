@@ -42,7 +42,6 @@ export const shownPort=(type:NodeType,port:string):string=>
 export const PORT_ROLES:Partial<Record<NodeType,Record<string,string>>>={
   measure_distance:{points:'From',candidates:'To'},
   relate_table:{records:'Main',related:'Related'},
-  compare_point_sets:{original:'Original',moved:'Moved',pumps:'Reference'},
   travel_over_ground:{origins:'From',places:'To'},
   map_output:{context:'Context'},
 };

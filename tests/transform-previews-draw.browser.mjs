@@ -3,7 +3,7 @@ import {collectPageErrors} from './page-errors.mjs';
 
 // THE PREVIEWS THAT COUNTED AND DID NOT DRAW (2026-11-28). The preview audit's re-review of 2026-11-27
 // (docs/audits/preview-audit.md) listed Convex hull, Mean center, Move points in a donut, Aggregate points to H3 cells,
-// Compare point sets and Cases by period as steps that change data or shapes, whose Preview neither drew nor showed
+// Compare point sets (retired 2026-11-30) and Cases by period as steps that change data or shapes, whose Preview neither drew nor showed
 // rows, with no reason recorded. Each is opened here on the worked example that holds it, and its drawing checked.
 const open=async(page,example,id,dialog)=>{
   await page.goto(`/?example=${example}`);
@@ -69,15 +69,6 @@ test('Aggregate points to H3 cells draws the cells it keeps, shaded by count, an
   await d.locator('#h3-min').dispatchEvent('change');
   await expect.poll(()=>d.locator('.preview-drawing .walk-shape-result').count()).toBeLessThan(cells);
   expect(await d.locator('.preview-drawing .walk-point.walk-shape-gone').count()).toBeGreaterThan(0);
-});
-
-test('Compare point sets draws the two mean centres, the line between them and the pumps',async({page})=>{
-  const d=await open(page,'snow-geoprivacy','compare','#compare-config');
-  const drawing=d.locator('.preview-drawing');
-  await expect(drawing.locator('.walk-shape-label')).toHaveText(['Original centre','Moved centre']);
-  await expect(drawing.locator('.walk-shape-input.walk-point')).toHaveCount(8);
-  await expect(d).toContainText('The mean centre would move');
-  await expect(d).toContainText('Each point moved between');
 });
 
 test('Cases by period draws the curve it would make, one bar a day of the week',async({page})=>{

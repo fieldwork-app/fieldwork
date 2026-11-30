@@ -90,15 +90,6 @@
    "note": "Accepted 2026-10-26. A transform verb and what it acts on, which is the rule this ledger states."
   },
   {
-   "nodeType": "compare_point_sets",
-   "title": "Compare point sets",
-   "group": "Spatial operations",
-   "fingerprint": "3342491e3fec",
-   "verdict": "pending",
-   "reviewed": null,
-   "reviewedBy": null
-  },
-  {
    "nodeType": "deduplicate_points",
    "title": "Deduplicate records",
    "group": "Comparisons and checks",

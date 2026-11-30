@@ -10,6 +10,22 @@ shown in a local build is not a claim that it has been published.
   no longer falls back to comparing single cells when rows are sorted by column, which removed records that were not
   repeats, and keeps the input's other findings; Point data and Regression no longer merge records that share their
   keys; Total within groups' shares are taken within each column of a wide file (North's total, 85.7% where it said 42.9%).
+- **PR #14's Copilot review, rounds two to six, twenty findings, each with a test that failed first.** On a wide file:
+  Select rows, Total within groups, Regression's preview, Chart and every record count read records, not melted rows, a
+  record missing a column among them; two records sharing their keys keep their own values and can be totalled; a chart
+  keeps a column's declared codes and a date axis; Relate refuses a name the first file already has as a column;
+  Deduplicate reads the table that arrives and refuses a column it lacks; Rate offers a numeric key column. Records are
+  rebuilt in time that grows with the rows (40,000 under one key took 4.4 s). PubMed Central's summary is checked, an
+  error recorded as a failure. A moved Credentials dialog comes back on screen when the window narrows.
+- **Compare point sets retired into its parts** ([the audit](docs/audits/compare-point-sets-retirement.md); the
+  practitioner, 2026-11-28: *"Can't compare point sets be addressed by two mean center widgets plus measure distance
+  widget?"*). Snow's geoprivacy example measures the centre shift and each centre's nearest pump with three Measure
+  distance steps, stacked by Append rows: 4.5, 19.4 and 14.9 m, as before. **Move points in a donut** states how far its
+  points moved, least, median and most, in its Result and receipt, `donut_geomask` 0.6.0. A saved workflow holding
+  Compare point sets opens as its parts. **Not kept:** the centre shift and nearest pumps as N3 facts; Append rows and
+  Measure distance state none yet, a gap the ontology audit of 2026-11-29 records. `compare_point_sets` 1.0.0, retired.
+- **CI's WebKit verify: 120 minutes, one test file at a time** (from the `webkit-time-and-workers` branch). A run was
+  cancelled at 75 minutes with 690 of 707 tests run; two files at a time brought back the service worker's refusal.
 - **Find literature's sources, revised** (the practitioner, 2026-11-30): Semantic Scholar removed for its unreliability
   (4 of 12 keyed requests answered); PubMed Central added; medRxiv's preprints reached through Europe PMC, with a choice
   to leave preprints out; Cochrane systematic reviews only, by ISSN, in every source; SciELO, LILACS and the Cochrane

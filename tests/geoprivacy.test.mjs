@@ -2,10 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {latLngToCell} from 'h3-js';
 import {geoprivacyExample} from '../build/geoprivacy-example.js';
-import {moveDonut,aggregateHex} from '../build/geoprivacy.js';
-import {comparePointSets} from '../build/point-comparison.js';
+import {moveDonut,aggregateHex,displacementBand} from '../build/geoprivacy.js';
 import {computeMeanCenter} from '../build/mean-center.js';
-import {metric} from '../build/catchments.js';
 import {distanceKm,executeWorkflow,validateWorkflow} from '../build/core.js';
 import {auditRuntimeRun} from '../scripts/audit-runtime-n3.mjs';
 
@@ -13,30 +11,34 @@ const ready=async()=>[{subject:'urn:fieldwork:area:study',predicate:'urn:fieldwo
 const input=geoprivacyExample().nodes.find(n=>n.id==='locations').params.data;
 const pumps=geoprivacyExample().nodes.find(n=>n.id==='pumps').params.data;
 
-test('projected mean-center comparison preserves pump context and rejects incomplete comparisons',()=>{
-  const moved=moveDonut(input,{label:'Donut',innerM:50,outerM:125,seed:42}),params={label:'Compare',zone:30,hemisphere:'north'};
-  const value=comparePointSets(input,moved,pumps,params),projection=metric(30,'north');
-  const arithmeticMean=points=>points.reduce(([x,y],point)=>{const [e,n]=projection.forward(point.geometry.coordinates);return [x+e,y+n];},[0,0]).map(v=>v/points.length);
-  const a=arithmeticMean(input.features),b=arithmeticMean(moved.features);
-  assert.ok(Math.hypot(...projection.forward(value.originalMean).map((v,i)=>v-a[i]))<1e-6);
-  assert.ok(Math.hypot(...projection.forward(value.movedMean).map((v,i)=>v-b[i]))<1e-6);
-  assert.ok(Math.abs(value.centerShiftM-Math.hypot(a[0]-b[0],a[1]-b[1]))<1e-6);
-  assert.equal(value.pumps.features.length,8);assert.ok(value.originalNearestPump.distanceM>0&&value.movedNearestPump.distanceM>0);
-  assert.throws(()=>comparePointSets(input,{...moved,features:moved.features.slice(1)},pumps,params),/equally sized/);
-  assert.throws(()=>comparePointSets(input,moved,{...pumps,features:[{...pumps.features[0],geometry:null}]},params),/known coordinates/);
-  assert.throws(()=>comparePointSets(input,moved,pumps,{...params,zone:1}),/UTM zone/);
-});
+/** AS THE EXAMPLE WAS SAVED BEFORE 2026-11-30: Compare point sets, given both Mean centers, feeding the distances table. */
+const savedWithCompare=()=>{
+  const w=geoprivacyExample(),parts=['centre-shift','original-pump','moved-pump','distances'];
+  w.nodes=w.nodes.filter(n=>!parts.includes(n.id)).concat({id:'compare',type:'compare_point_sets',x:1240,y:290,
+    params:{label:'Mean-center displacement',zone:30,hemisphere:'north',centers:true}});
+  w.edges=w.edges.filter(e=>!parts.includes(e.to)&&!parts.includes(e.from)).concat(
+    ...[['locations','original'],['move','moved'],['pumps','pumps'],['original-center','originalCenter'],['moved-center','movedCenter']]
+      .map(([from,port])=>({id:`${from}-compare-${port}`,from,to:'compare',port})),
+    {id:'compare-table',from:'compare',to:'comparison-distances',port:'table'});
+  return w;
+};
 
 test('Mean center is a reusable typed computation on each donut branch',()=>{
   const moved=moveDonut(input,{label:'Donut',innerM:50,outerM:125,seed:42});
   const params={label:'Mean center',zone:30,hemisphere:'north'};
   const originalCenter=computeMeanCenter(input,params),movedCenter=computeMeanCenter(moved,params);
-  const comparison=comparePointSets(input,moved,pumps,{...params,centers:true},originalCenter,movedCenter);
-  assert.deepEqual(comparison.originalMean,originalCenter.coordinates);
-  assert.deepEqual(comparison.movedMean,movedCenter.coordinates);
+  assert.equal(originalCenter.count,250);assert.equal(movedCenter.count,250);
   assert.throws(()=>computeMeanCenter({...input,features:[]},params),/at least one point/);
   assert.throws(()=>computeMeanCenter({...input,features:[{...input.features[0],geometry:null}]},params),/known coordinates/);
-  assert.throws(()=>comparePointSets(input,moved,pumps,{...params,centers:true},originalCenter,{...movedCenter,crs:'EPSG:32631'}),/CRS and source counts/);
+});
+
+/** HOW FAR EACH POINT MOVED, stated by the step that moved them (2026-11-30, Compare point sets retired). */
+test('the donut step states how far its points moved, least, median and most, inside the radii asked for',()=>{
+  const params={label:'Donut',innerM:50,outerM:125,seed:42},moved=moveDonut(input,params),band=displacementBand(input,moved);
+  const each=input.features.map((f,i)=>distanceKm(f.geometry.coordinates,moved.features[i].geometry.coordinates)*1000).sort((a,b)=>a-b);
+  assert.ok(band.minimum>=49.99&&band.maximum<=125.01,JSON.stringify(band));
+  for(const [k,v] of [['minimum',each[0]],['median',each[124]],['maximum',each[249]]])assert.ok(Math.abs(band[k]-v)<0.5,`${k} ${band[k]} against ${v}`);
+  assert.equal(displacementBand(input,{...moved,features:moved.features.slice(1)}),undefined,'unpaired sets give no band');
 });
 
 test('donut movement is reproducible, metre-bounded, and omits source identities and attributes',()=>{
@@ -59,10 +61,6 @@ test('H3 aggregates every located point once and omits sparse cells',()=>{
 });
 
 test('connected example exposes private before and derived after tabs with valid runtime RDF',async()=>{
-  const duplicate=geoprivacyExample();duplicate.edges.find(e=>e.to==='compare'&&e.port==='moved').from='locations';
-  assert.throws(()=>validateWorkflow(duplicate),/distinct original, moved, and pump sources/);
-  const wrongCenter=geoprivacyExample();wrongCenter.edges.find(e=>e.to==='moved-center'&&e.port==='points').from='locations';
-  assert.throws(()=>validateWorkflow(wrongCenter),/same point source/);
   const workflow=validateWorkflow(geoprivacyExample()),run=await executeWorkflow(workflow,ready);
   // COMPARISON MAP RETIRED INTO MAP (2026-11-20): the comparison is a Map of five point layers and a Table of distances.
   const ids=run.outputs.map(o=>o.nodeId);
@@ -70,11 +68,14 @@ test('connected example exposes private before and derived after tabs with valid
   const at=id=>run.outputs.find(o=>o.nodeId===id);
   assert.equal(at('after-move-map').rows.length,250);assert.equal(at('after-group-map').polygons.kind,'hexbin');
   assert.equal(at('comparison-map').rows.length,250+250+2+8);
-  assert.match(run.tables['compare'].rows[1].key.measure,/^original mean centre to its nearest pump, /);
-  assert.equal(run.tables['compare'].unit,'m');
-  assert.match(run.receipts.find(r=>r.nodeId==='compare').facts,/fw:metricCRS "EPSG:32630"/);
-  assert.match(run.receipts.find(r=>r.nodeId==='compare').facts,/fw:originalMeanCenter/);
-  assert.match(run.receipts.find(r=>r.nodeId==='compare').facts,/fw:originalNearestPumpId/);
+  // COMPARE POINT SETS FROM ITS PARTS (2026-11-30): the three distances it stated on 2026-11-28, to the tenth of a metre.
+  const distances=run.tables['distances'].rows.map(r=>[r.key.point_name,r.key.nearest_name,Math.round(r.value*10)/10]);
+  assert.deepEqual(distances,[['Original mean center','Moved mean center',4.5],['Original mean center','Broadwick Street',19.4],
+    ['Moved mean center','Broadwick Street',14.9]]);
+  // WHAT THE PARTS DO NOT YET STATE IN N3 (the ontology audit of 2026-11-29, fixes scheduled for 0.210): Compare point
+  // sets asserted fw:centerShift and the nearest pumps; Append rows and Measure distance state no facts.
+  assert.ok(!run.receipts.some(r=>/fw:centerShift/.test(r.facts??'')),'the centre shift is in the table, not yet in N3');
+  assert.match(run.receipts.find(r=>r.nodeId==='move').facts,/fw:displacementMedian \[ a qudt:QuantityValue; qudt:numericValue 8\d\./);
   assert.match(run.receipts.find(r=>r.nodeId==='original-center').facts,/fw:MeanCenterComputation/);
   assert.match(run.receipts.find(r=>r.nodeId==='moved-center').facts,/fw:MeanCenterResult/);
   assert.match(run.receipts.find(r=>r.nodeId==='move').facts,/fw:randomSeed 42/);
@@ -85,15 +86,13 @@ test('connected example exposes private before and derived after tabs with valid
   const audit=await auditRuntimeRun(run);assert.equal(audit.summary.conforms,true,JSON.stringify(audit.summary));
   const broken=structuredClone(run),receipt=broken.receipts.find(r=>r.nodeId==='group');receipt.facts=receipt.facts.replace(/fw:minimumOccupancy 2; /,'');receipt.input=receipt.facts;
   const negative=await auditRuntimeRun(broken);assert.equal(negative.summary.conforms,false);assert.match(JSON.stringify(negative.summary.shacl),/minimumOccupancy/);
-  const missingCenter=structuredClone(run),comparison=missingCenter.receipts.find(r=>r.nodeId==='compare');comparison.facts=comparison.facts.replace(/; fw:movedMeanCenter <[^>]+>/,'');comparison.input=comparison.facts;
-  const centerAudit=await auditRuntimeRun(missingCenter);assert.equal(centerAudit.summary.conforms,false);assert.match(JSON.stringify(centerAudit.summary.shacl),/movedMeanCenter/);
   const brokenMean=structuredClone(run),mean=brokenMean.receipts.find(r=>r.nodeId==='original-center');mean.facts=mean.facts.replace(/; fw:inputCount 250/,'');mean.input=mean.facts;
   const meanAudit=await auditRuntimeRun(brokenMean);assert.equal(meanAudit.summary.conforms,false);assert.match(JSON.stringify(meanAudit.summary.shacl),/inputCount/);
 });
 
 test('a saved Comparison map opens rewritten as a Map of what was compared and a Table of its distances',()=>{
   // As the example was saved before 2026-11-20: Compare point sets feeding a Comparison map.
-  const saved=geoprivacyExample();
+  const saved=savedWithCompare();
   saved.nodes=saved.nodes.filter(n=>n.id!=='comparison-distances').map(n=>n.id==='comparison-map'?{...n,type:'comparison_map',params:{label:'PRIVATE · original vs moved centers'}}:n);
   saved.edges=saved.edges.filter(e=>e.to!=='comparison-map'&&e.to!=='comparison-distances').concat({id:'old',from:'compare',to:'comparison-map',port:'comparison'});
   const w=validateWorkflow(saved);
@@ -102,5 +101,25 @@ test('a saved Comparison map opens rewritten as a Map of what was compared and a
   assert.deepEqual(w.edges.filter(e=>e.to==='comparison-map').map(e=>`${e.port}:${e.from}`).sort(),
     ['area:study','points:locations','points_2:move','points_3:original-center','points_4:moved-center','points_5:pumps']);
   const table=w.nodes.find(n=>n.type==='table_output'&&w.edges.some(e=>e.to===n.id&&e.from==='compare'));
-  assert.ok(table,'a Table reads the distances');
+  assert.ok(table,'a Table reads the distances, now stacked from the parts');
+  assert.equal(w.nodes.find(n=>n.id==='compare').type,'append_rows');
+});
+
+/** COMPARE POINT SETS, RETIRED INTO ITS PARTS (2026-11-30; docs/audits/compare-point-sets-retirement.md). */
+test('a saved Compare point sets opens as its parts, and they give the distances it gave',async()=>{
+  const w=validateWorkflow(savedWithCompare());
+  assert.ok(!w.nodes.some(n=>n.type==='compare_point_sets'));
+  const stacked=w.nodes.find(n=>n.id==='compare');
+  assert.equal(stacked.type,'append_rows');assert.equal(stacked.params.tableCount,3);
+  assert.equal(stacked.sourceMigration.fromType,'compare_point_sets');
+  assert.deepEqual(w.edges.filter(e=>e.to==='compare').map(e=>e.from).sort(),['compare-moved-pump','compare-original-pump','compare-shift']);
+  assert.deepEqual(w.edges.filter(e=>e.to==='compare-shift').map(e=>`${e.port}:${e.from}`).sort(),['candidates:moved-center','points:original-center']);
+  const run=await executeWorkflow(w,ready);
+  assert.deepEqual(run.tables['compare'].rows.map(r=>Math.round(r.value*10)/10),[4.5,19.4,14.9]);
+  // GIVEN NO MEAN CENTERS, it is given them, made from its two point layers.
+  const bare=savedWithCompare();bare.nodes.find(n=>n.id==='compare').params.centers=false;
+  bare.edges=bare.edges.filter(e=>!(e.to==='compare'&&/Center$/.test(e.port)));
+  const made=validateWorkflow(bare);
+  assert.deepEqual(made.nodes.filter(n=>n.type==='mean_center').map(n=>n.id).sort(),['compare-moved-center','compare-original-center','moved-center','original-center']);
+  assert.deepEqual(made.edges.filter(e=>e.to==='compare-original-center').map(e=>e.from),['locations']);
 });

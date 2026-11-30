@@ -112,9 +112,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   links, a work added by DOI through Crossref, BIREME's terms for a BVS key researched; (3) **literature as data**, the
   gaps of [234](docs/experiments/234-journal-requirements-as-a-fetch.md)'s spike: past the first page, journals by
   ISSN, every author with ORCID, institutions and countries, counts said as works in Total within groups and Chart, and
-  the receipt naming its works in standard terms; (4) the repository `example-2026-open-access-epi-journals`; (5) the
-  Compare point sets retired ([its audit](docs/audits/compare-point-sets-retirement.md)), and the
-  `webkit-time-and-workers` branch folded in. The [ontology audit](docs/audits/ontology-gaps-and-drift-2026-11-29.md)'s
+  the receipt naming its works in standard terms; (4) the repository `example-2026-open-access-epi-journals`; (5) **done
+  2026-11-30, on PR #14** (the practitioner chose these two of the carried items): Compare point sets retired
+  ([its audit](docs/audits/compare-point-sets-retirement.md)), and the `webkit-time-and-workers` branch folded in.
+  Items (3) and (4) are carried to 0.210. The [ontology audit](docs/audits/ontology-gaps-and-drift-2026-11-29.md)'s
   fixes moved to 0.210 (the practitioner, 2026-11-30: *"Let's add the ontology fixes to next batch"*). Added the same
   day, first: a test-reliance audit, false successes and false failures, after a test passed on a release note.
 - **After the open-access example is solid** (the practitioner, 2026-11-29: *"For our DRC ebola worked example we can
@@ -148,7 +149,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
 - **The Validation Lab** ([audit](docs/audits/validation-lab-audit.md)): items 1 to 5 acted on in 0.200.0, the lab's
   CI green again on 2026-11-26. **Left:**
   - item 6: every notebook in plain language, drafted and merged (validation-lab PR 1, 2026-11-26);
-  - item 7: 12 widgets owe a check (Keep points inside the area, Compare point sets, Move points in a donut, Network isochrone, Measure
+  - item 7: 11 widgets owe a check (Keep points inside the area, Move points in a donut, Network isochrone, Measure
     distance, Point grid, Polygon layer, Rate with a denominator, Tabular data, Transmission chains, Line layer, Travel time over ground),
     and Find health facilities is blocked on a frozen response;
   - the ruleset extract-contract has no check; checks 23 and 25 record rulesets that are retired; check 50 needs its

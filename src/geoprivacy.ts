@@ -32,16 +32,35 @@ export function aggregateHex(input:PointCollection,params:WorkflowNode<'aggregat
   const kept=[...groups].filter(([,count])=>count>=params.minOccupancy).sort(([a],[b])=>a.localeCompare(b));
   return {kind:'hexbin',valueName:'Points in the cell',features:kept.map(([id,count])=>({id,siteId:id,name:`H3 cell ${id}`,count,value:count,geometry:{type:'Polygon',coordinates:[cellToBoundary(id,true) as Position[]]}})),sites:kept.map(([id])=>{const [lat,lon]=cellToLatLng(id);return {type:'Feature',id,properties:{name:`H3 cell ${id}`},geometry:{type:'Point',coordinates:[lon,lat]}};}),crs:'OGC:CRS84',method:`H3 cell aggregation, resolution ${params.resolution}; minimum occupancy ${params.minOccupancy}`,notes:[`${groups.size-kept.length} sparse cells omitted. Occupancy is not an anonymity guarantee.`],summary:{records:input.features.length,matched:kept.reduce((sum,[,count])=>sum+count,0),unmatched:input.features.length-kept.reduce((sum,[,count])=>sum+count,0),missingLocation:0,multiple:0,valueField:''}};
 }
-export function privacyReceipt(node:WorkflowNode<'donut_geomask'|'aggregate_points_to_h3_cell'>,runId:string,sourceId:string,inputCount:number,output:PointCollection|Polygons):Receipt{
+/** HOW FAR EACH POINT MOVED, least, median and most (2026-11-30, Compare point sets retired;
+ *  docs/audits/compare-point-sets-retirement.md). Only the step that moved the points can pair each with its own original:
+ *  the moved layer carries nothing that points back, on purpose, and the nearest moved point to an original is mostly
+ *  another one's (12.3 m against 88.3 m on Snow's deaths). The great-circle distance on the sphere the donut is drawn
+ *  on, so the band lies inside the radii asked for. The band alone is stated; no point's own distance is. */
+export function displacementBand(input:PointCollection,output:PointCollection):{minimum:number;median:number;maximum:number}|undefined{
+  if(!input?.features?.length||input.features.length!==output.features.length)return undefined;
+  const r=6371008.8,rad=Math.PI/180;
+  const metres=input.features.map((f,i)=>{
+    const [x1,y1]=f.geometry!.coordinates,[x2,y2]=output.features[i]!.geometry!.coordinates;
+    const a=Math.sin((y2-y1)*rad/2)**2+Math.cos(y1*rad)*Math.cos(y2*rad)*Math.sin((x2-x1)*rad/2)**2;
+    return 2*r*Math.asin(Math.min(1,Math.sqrt(a)));}).sort((a,b)=>a-b);
+  return {minimum:metres[0]!,median:metres[(metres.length-1)>>1]!,maximum:metres.at(-1)!};
+}
+export function privacyReceipt(node:WorkflowNode<'donut_geomask'|'aggregate_points_to_h3_cell'>,runId:string,sourceId:string,inputCount:number,output:PointCollection|Polygons,input?:PointCollection):Receipt{
   const activity=`urn:fieldwork:run:${runId}:output:${node.id}:activity`,entity=`urn:fieldwork:run:${runId}:output:${node.id}`;
   const type=node.type==='donut_geomask'?'DonutGeomasking':'HexAggregation';
   const features=node.type==='donut_geomask'?(output as PointCollection).features:(output as Polygons).features;
   const outputCount=features.length;
-  const parameters=node.type==='donut_geomask'?`fw:innerRadius [ a qudt:QuantityValue; qudt:numericValue ${node.params.innerM}; qudt:unit <http://qudt.org/vocab/unit/M> ]; fw:outerRadius [ a qudt:QuantityValue; qudt:numericValue ${node.params.outerM}; qudt:unit <http://qudt.org/vocab/unit/M> ]; fw:randomSeed ${node.params.seed}`:`fw:h3Resolution ${node.params.resolution}; fw:minimumOccupancy ${node.params.minOccupancy}`;
+  const band=node.type==='donut_geomask'&&input?displacementBand(input,output as PointCollection):undefined;
+  const metres=(m:number)=>`[ a qudt:QuantityValue; qudt:numericValue ${m.toFixed(9)}; qudt:unit <http://qudt.org/vocab/unit/M> ]`;
+  const parameters=node.type==='donut_geomask'?`fw:innerRadius [ a qudt:QuantityValue; qudt:numericValue ${node.params.innerM}; qudt:unit <http://qudt.org/vocab/unit/M> ]; fw:outerRadius [ a qudt:QuantityValue; qudt:numericValue ${node.params.outerM}; qudt:unit <http://qudt.org/vocab/unit/M> ]; fw:randomSeed ${node.params.seed}`
+    +(band?`; fw:displacementMinimum ${metres(band.minimum)}; fw:displacementMedian ${metres(band.median)}; fw:displacementMaximum ${metres(band.maximum)}`:'')
+    :`fw:h3Resolution ${node.params.resolution}; fw:minimumOccupancy ${node.params.minOccupancy}`;
   let facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n@prefix geo: <http://www.opengis.net/ont/geosparql#>.\n@prefix qudt: <http://qudt.org/schema/qudt/>.\n<${activity}> a fw:${type}, prov:Activity; prov:used <urn:fieldwork:run:${runId}:output:${sourceId}>; ${parameters}; fw:inputCount ${inputCount}; fw:outputCount ${outputCount}.\n<${entity}> a ${node.type==='donut_geomask'?'fw:MovedPointDataset':'fw:HexCellDataset'}, geo:FeatureCollection, prov:Entity; fw:recordCount ${outputCount}; prov:wasGeneratedBy <${activity}>; prov:wasDerivedFrom <urn:fieldwork:run:${runId}:output:${sourceId}>.\n`;
   for(const feature of features){const item=`${entity}:feature:${feature.id}`,geometry=`${item}:geometry`;
     const wkt=node.type==='donut_geomask'?`POINT (${(feature as PointFeature).geometry!.coordinates.join(' ')})`:`POLYGON (${(feature as Polygons['features'][number]).geometry.type==='Polygon'?(feature as Polygons['features'][number]).geometry.coordinates.map(r=>`(${r.map(c=>c.join(' ')).join(', ')})`).join(', '):''})`;
     facts+=`<${entity}> fw:member <${item}>.\n<${item}> a ${node.type==='donut_geomask'?'fw:MovedPoint':'fw:HexCell'}, geo:Feature; geo:hasGeometry <${geometry}>${node.type==='aggregate_points_to_h3_cell'?`; fw:recordCount ${(feature as Polygons['features'][number]).count}`:''}.\n<${geometry}> a geo:Geometry; geo:asWKT ${JSON.stringify('<http://www.opengis.net/def/crs/OGC/1.3/CRS84> '+wkt)}^^geo:wktLiteral.\n`;
   }
-  return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],method:node.type==='donut_geomask'?'Reproducible educational displacement; seeded noncryptographic generator; no privacy guarantee.':'H3 aggregation with sparse-cell omission; no anonymity guarantee.'};
+  return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],method:node.type==='donut_geomask'?'Reproducible educational displacement; seeded noncryptographic generator; no privacy guarantee.'
+    +(band?` Each point moved ${band.minimum.toFixed(1)} to ${band.maximum.toFixed(1)} m, median ${band.median.toFixed(1)} m, on the sphere.`:''):'H3 aggregation with sparse-cell omission; no anonymity guarantee.'};
 }
