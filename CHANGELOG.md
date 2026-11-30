@@ -10,11 +10,12 @@ shown in a local build is not a claim that it has been published.
   no longer falls back to comparing single cells when rows are sorted by column, which removed records that were not
   repeats, and keeps the input's other findings; Point data and Regression no longer merge records that share their
   keys; Total within groups' shares are taken within each column of a wide file (North's total, 85.7% where it said 42.9%).
-- **PR #14's Copilot review, rounds two to six, twenty findings, each with a test that failed first.** On a wide file:
+- **PR #14's Copilot review, rounds two to seven, twenty-one findings, each with a test that failed first.** On a wide file:
   Select rows, Total within groups, Regression's preview, Chart and every record count read records, not melted rows, a
   record missing a column among them; two records sharing their keys keep their own values and can be totalled; a chart
   keeps a column's declared codes and a date axis; Relate refuses a name the first file already has as a column;
-  Deduplicate reads the table that arrives and refuses a column it lacks; Rate offers a numeric key column. Records are
+  Deduplicate reads the table that arrives and refuses a column it lacks; Rate offers a numeric key column, and Rate and
+  Apply ruleset count two records sharing their keys as two (30 of 200, where the second had overwritten the first). Records are
   rebuilt in time that grows with the rows (40,000 under one key took 4.4 s). PubMed Central's summary is checked, an
   error recorded as a failure. A moved Credentials dialog comes back on screen when the window narrows.
 - **Compare point sets retired into its parts** ([the audit](docs/audits/compare-point-sets-retirement.md); the

@@ -189,3 +189,14 @@ test('Group by on a ragged wide file says its records and groups as they are',()
   const r=groupTable(t,{by:['region']});
   assert.deepEqual([r.collapsedFrom,r.groups],[2,2]);
 });
+
+/** PR #14's Copilot review, seventh round (2026-11-30): Rate merged two records sharing their keys, and Apply ruleset's
+ *  subjects were rebuilt the same way. */
+import {wideSubjects} from '../build/authored-application.js';
+test('Apply ruleset reads two records sharing their keys as two subjects, each row with its own',()=>{
+  const t=wide([['Alpha',10,100],['Alpha',20,100]],['cases','population']);
+  const s=wideSubjects(t);
+  assert.equal(s.records.length,2);
+  assert.deepEqual(s.records.map(r=>r.properties.cases),[10,20]);
+  assert.deepEqual(s.rowSubject,[0,0,1,1]);
+});
