@@ -16,7 +16,7 @@ shown in a local build is not a claim that it has been published.
   checked against their titles, full-screen Configure…, and each part mapped to a standard for its receipt. Not built.
 - **Literature as data, a direction** (experiments 232 and 219, the practitioner, 2026-11-29): works read by time,
   place and person with the epidemiology tools already here, author and institution networks, and what that shows of
-  open-science inequality in who produces evidence and who can read it. Journal requirements added to TODO item 27.
+  open-science inequality in who produces evidence and who can read it. Journal requirements, curated in a repository so a lookup is a fetch: experiment 234, asked.
 - **The works a search found can be read in Configure…** (the practitioner, 2026-11-29): each title linked to its DOI,
   its authors, year, journal, which sources found it and whether it is open. And **Data quality shows a list with its
   own columns**, where an empty value column drew a column of "not recorded".

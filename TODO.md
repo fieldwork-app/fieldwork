@@ -1445,6 +1445,8 @@ thesis citation type, Word; the basemap under the cluster map is the practitione
    publishing."*). As census-tables is: each journal's profile with its sources and licence, pinned by commit and digest
    in Fieldwork, read offline once fetched; and reviewed on a schedule, with the date last checked in each profile,
    since author guidelines change. Where the repository lives, and creating it, are asked first.
+   **Now experiment [234](docs/experiments/234-journal-requirements-as-a-fetch.md)** (the practitioner, the same day:
+   *"can we curate enough of those requirements to make requirements look up as easy as a fetch?"*).
 
 ### 28. The 1854 map under the John Snow example
 
