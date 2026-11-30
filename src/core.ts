@@ -1826,9 +1826,9 @@ function migrateComparePointSets(w:Workflow):void{
       w.edges.push({id:`${original}-${step.id}-points`,from:original,to:step.id,port:'points'},{id:`${moved}-${step.id}-candidates`,from:moved,to:step.id,port:'candidates'});
       continue;
     }
-    distance(`${step.id}-shift`,'How far the mean centre moved',original,moved,-180);
+    distance(`${step.id}-shift`,'How far the mean centre moved',original,moved,-260);
     distance(`${step.id}-original-pump`,'Original mean center to the nearest pump',original,pumps,0);
-    distance(`${step.id}-moved-pump`,'Moved mean center to the nearest pump',moved,pumps,180);
+    distance(`${step.id}-moved-pump`,'Moved mean center to the nearest pump',moved,pumps,260);
     w.nodes=w.nodes.map(n=>n.id===step.id?{id:step.id,type:'append_rows',x:step.x,y:step.y,params:{label,tableCount:3},sourceMigration:migrated} as unknown as WorkflowNode:n);
     w.edges.push({id:`${step.id}-shift-${step.id}-records`,from:`${step.id}-shift`,to:step.id,port:'records'},
       {id:`${step.id}-original-pump-${step.id}-records_2`,from:`${step.id}-original-pump`,to:step.id,port:'records_2'},

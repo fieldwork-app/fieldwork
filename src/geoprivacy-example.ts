@@ -20,9 +20,9 @@ export function geoprivacyExample():Workflow{
     // THE COMPARISON FROM ITS PARTS (2026-11-30, Compare point sets retired; docs/audits/compare-point-sets-retirement.md):
     // how far the mean centre moved and each centre's nearest pump, one Measure distance each, stacked into one table.
     // How far each point moved is stated by the donut step, the only one that knows which moved point is whose.
-    {id:'centre-shift',type:'measure_distance',x:1240,y:150,params:{label:'How far the mean centre moved',unit:'metres'},references:[ref('donut-evaluation','Donut geomasking evaluation notebook',notebookUrl+'/-/blob/948eeda/00b-donut-geomasking-evaluation.ipynb','method','Adapted mean-center comparison; unweighted projected location means and pump context, not a privacy test.')]},
-    {id:'original-pump',type:'measure_distance',x:1240,y:330,params:{label:'Original mean center to the nearest pump',unit:'metres'}},
-    {id:'moved-pump',type:'measure_distance',x:1240,y:510,params:{label:'Moved mean center to the nearest pump',unit:'metres'}},
+    {id:'centre-shift',type:'measure_distance',x:1240,y:40,params:{label:'How far the mean centre moved',unit:'metres'},references:[ref('donut-evaluation','Donut geomasking evaluation notebook',notebookUrl+'/-/blob/948eeda/00b-donut-geomasking-evaluation.ipynb','method','Adapted mean-center comparison; unweighted projected location means and pump context, not a privacy test.')]},
+    {id:'original-pump',type:'measure_distance',x:1240,y:300,params:{label:'Original mean center to the nearest pump',unit:'metres'}},
+    {id:'moved-pump',type:'measure_distance',x:1240,y:560,params:{label:'Moved mean center to the nearest pump',unit:'metres'}},
     {id:'distances',type:'append_rows',x:1540,y:515,params:{label:'The three distances',tableCount:3}},
     // THE COMPARISON SHOWN AS A MAP AND A TABLE (2026-11-20, Comparison map retired into Map): the original and moved
     // points, their mean centres and the pumps as point layers, and the distances measured.
