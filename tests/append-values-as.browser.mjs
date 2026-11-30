@@ -28,6 +28,17 @@ test('value columns named differently are stacked under the name chosen in Appen
   // passed on 0.7.0's release note, which happened to hold the same words; the Result itself said "Not run yet."
   await expect(page.locator('#inspector-content .standard-result')).toContainText('The last run could not compute this step');
   await expect(page.locator('#inspector-content .standard-result')).toContainText('under Value column');
+  // A STOPPED RUN IS NOT A SKIPPED STEP (PR #14 review): nothing here says the run went on without it.
+  await expect(page.locator('#inspector-content')).not.toContainText('the run went on without it');
+  // UNDO TAKES THE REASON WITH IT (PR #14 review): what is restored was not what stopped.
+  // A layout change is recorded for Undo and leaves results alone, so only Undo can be what clears the reason.
+  await page.locator('#tidy-button').click();
+  await expect(page.locator('#undo-button')).toBeEnabled();
+  await page.locator('.react-flow__node[data-id="stack"]').click();
+  await expect(page.locator('#inspector-content .standard-result')).toContainText('under Value column');
+  await page.locator('#undo-button').click();
+  await page.locator('.react-flow__node[data-id="stack"]').click();
+  await expect(page.locator('#inspector-content .standard-result')).not.toContainText('under Value column');
   await page.locator('#configure-step').click();
   const dialog=page.locator('#append-config');
   await expect(dialog.locator('#append-values-as')).toBeVisible();

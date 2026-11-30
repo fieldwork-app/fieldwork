@@ -2429,10 +2429,11 @@ function renderInspector(){
         // read as "this widget has no table view". The practitioner, 2026-11-06, of Select rows by value and Total
         // within groups: *"does not have a before and after table view in the inspector"*. It runs, then opens it.
         // A STEP UNDER CONSTRUCTION the last run tried and could not compute says why (experiment 182).
-        const why=whyUnfinished(n.id);
+        // A STOPPED RUN IS NOT A SKIPPED STEP (PR #14 review): only a step set aside lets the run go on without it.
+        const why=whyUnfinished(n.id),setAside=!!result?.unfinished?.some(u=>u.nodeId===n.id);
         block.innerHTML='<div class="inspector-actions">'
           +'<button id="output-run-look" class="button">\u2922 Run and view this table</button></div>'
-          +(why?`<p class="notice notice-warning">The last run could not compute this step: ${esc(why)} It leads to no output yet, so the run went on without it.</p>`
+          +(why?`<p class="notice notice-warning">The last run could not compute this step: ${esc(why)}${setAside?' It leads to no output yet, so the run went on without it.':' The run stopped here.'}</p>`
             :'<p class="description">This step emits a table, made when the workflow runs.</p>');
       }
       // AT THE TOP, under what the widget does. Appended, it sat below "Remove node", 1,500 pixels
@@ -4748,8 +4749,8 @@ $('#reset-example').onclick=async()=>{
   recordRevision(key);
   toast('Reloaded as published.');
 };
-$('#undo-button').onclick=()=>{if(busy||!history.length)return;future.push(structuredClone(workflow));workflow=history.pop()!;dirty=true;statuses={};save();render();};
-$('#redo-button').onclick=()=>{if(busy||!future.length)return;history.push(structuredClone(workflow));workflow=future.pop()!;dirty=true;statuses={};save();render();};
+$('#undo-button').onclick=()=>{if(busy||!history.length)return;future.push(structuredClone(workflow));workflow=history.pop()!;dirty=true;statuses={};stoppedWhy=null;save();render();};
+$('#redo-button').onclick=()=>{if(busy||!future.length)return;history.push(structuredClone(workflow));workflow=future.pop()!;dirty=true;statuses={};stoppedWhy=null;save();render();};
 // THE LIBRARY'S OWN "Restore example" AND ITS SLOGAN ARE GONE (the practitioner, 2026-11-18: "What's the use of this 'Your
 // data stays here' and the text below, looks stale"): the slogan was commentary and no longer true of basemaps, shared
 // projects or remote files, and the button restored without asking. Reset example, in the bar, asks first.

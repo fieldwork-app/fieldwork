@@ -113,13 +113,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   gaps of [234](docs/experiments/234-journal-requirements-as-a-fetch.md)'s spike: past the first page, journals by
   ISSN, every author with ORCID, institutions and countries, counts said as works in Total within groups and Chart, and
   the receipt naming its works in standard terms; (4) the repository `example-2026-open-access-epi-journals`; (5) the
-  [ontology audit](docs/audits/ontology-gaps-and-drift-2026-11-29.md)'s quick fixes, Compare point sets retired
-  ([its audit](docs/audits/compare-point-sets-retirement.md)), and the `webkit-time-and-workers` branch folded in.
+  Compare point sets retired ([its audit](docs/audits/compare-point-sets-retirement.md)), and the
+  `webkit-time-and-workers` branch folded in. The [ontology audit](docs/audits/ontology-gaps-and-drift-2026-11-29.md)'s
+  fixes moved to 0.210 (the practitioner, 2026-11-30: *"Let's add the ontology fixes to next batch"*). Added the same
+  day, first: a test-reliance audit, false successes and false failures, after a test passed on a release note.
 - **After the open-access example is solid** (the practitioner, 2026-11-29: *"For our DRC ebola worked example we can
   include the find literature workflow as a test of the widgets. We can do this after our open science worked example
   is rock solid."*): the DRC Ebola worked example gains a Find literature workflow on the Ebola, bats and mining
   question, the search the literature browser test already answers from recordings.
-- **0.210, agreed 2026-11-29:** Appraise works built ([232](docs/experiments/232-terms-looked-up-and-appraised.md));
+- **0.210, agreed 2026-11-29:** the ontology audit's fixes (moved from 0.209 on 2026-11-30); Appraise works built ([232](docs/experiments/232-terms-looked-up-and-appraised.md));
   **Edit records**, out of Data quality (the practitioner: *"For edit records move edit out of data quality"*), with
   records added and removed and the table downloaded as CSV ([214](docs/experiments/214-editing-a-table-inline.md));
   the Botswana walkthrough, its `geoBoundaries-BWA-ADM2.geojson` download approved the same day (*"OK for download of

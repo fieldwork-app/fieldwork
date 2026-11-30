@@ -22,6 +22,11 @@ export const test=base.extend({
       return route.fallback();});
     await page.route(TILES,route=>route.fulfill({status:200,contentType:'image/png',body:BLANK}));
     await answerFromRecordedCopies(page);
+    // A MEASUREMENT, NOT A MODE (docs/audits/test-reliance-audit.md, 2026-11-30): with FIELDWORK_STRIP naming selectors,
+    // whatever matches them is removed as it is drawn. A test that passes normally and fails so was reading that text.
+    if(process.env.FIELDWORK_STRIP)await page.addInitScript(selectors=>{
+      const strip=()=>document.querySelectorAll(selectors).forEach(el=>el.remove());
+      new MutationObserver(strip).observe(document,{childList:true,subtree:true});},process.env.FIELDWORK_STRIP);
     await use(page);
   },
 });
