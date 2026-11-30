@@ -39,6 +39,12 @@ key for it does nothing now and can be deleted from the list.) Fieldwork makes o
 beneath the key what came back: accepted, or why not. A CARTO key cannot be confirmed this way: CARTO's basemap tiles
 answer with any key or none, and **Check** says so.
 
+### Change a key's settings
+
+Press **Edit** beside a key. Its reference, provider, label, address and repository fill the form below, and the
+button reads **Update and activate**. Type the API key again: it is never shown, so Fieldwork cannot fill it in. Press
+**Update and activate**, then **Download encrypted credentials** to keep the change. **Cancel** leaves the key as it was.
+
 **To read this manual while you fill in the form,** detach the manual, then drag the Credentials dialog by its title
 to one side. It stays where you leave it until the page is reloaded.
 

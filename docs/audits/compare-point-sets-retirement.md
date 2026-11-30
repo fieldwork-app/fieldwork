@@ -1,6 +1,6 @@
 # Compare point sets, from its parts
 
-_Created 2026-11-29 · Updated 2026-11-29_
+_Created 2026-11-29 · Updated 2026-11-30_
 
 **Result:** retired 2026-11-30 (`compare_point_sets` 1.0.0). Two of the three things it computed come from Mean center and
 Measure distance as they stand. The third, how far each point moved, is now stated by the step that moved them,

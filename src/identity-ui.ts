@@ -18,6 +18,9 @@ const IDLE_MS=UNLOCKED_FOR_MS;
 let open:OpenIdentity|null=null;
 /** Set for the dialog's next drawing after an identity is opened or made, so it says so where the person looks. */
 let justOpened='';
+/** The file just opened and its passphrase, held only while the dialog is open, where the file has no key for encrypted
+ *  backups and the person may ask to add one. */
+let unsealed:{text:string;pass:string}|undefined;
 let lastActivity=Date.now();
 const listeners=new Set<()=>void>();
 
@@ -132,6 +135,9 @@ key</strong>. Only the public key leaves Fieldwork; it cannot be used to sign in
 <li>Set <strong>Key type</strong> to <strong>Signing Key</strong>, paste the key, and press <strong>Add SSH key</strong>.</li>
 <li>Then check: <button type="button" class="button small" id="identity-ssh-check">Check the link</button></li></ol>
 <p id="identity-ssh-result" class="field-check" role="status" aria-live="polite"></p></details>
+<div id="identity-sealing-missing" class="identity-github" hidden><p>This file has no key for encrypted backups, so a backup
+made now is not encrypted to you.</p><p id="identity-sealing-offer"><button type="button" class="button small" id="identity-sealing-add">Add the key and save the new file</button>
+Keep the new file in place of this one.</p><p id="identity-sealing-reopen">To add one, open the file again.</p></div>
 <details id="identity-sealing-part" class="identity-github" hidden><summary>Your key for encrypted files</summary>
 <p>Backups are encrypted to this key while your identity is open. To let someone send you a file only you can open,
 give them this key: it is public, so email or chat is fine. They add it under <strong>Also for</strong> when they back up.</p>
@@ -259,6 +265,8 @@ export function installIdentity(button:HTMLButtonElement,esc:Escape){
       $('#identity-avatar').innerHTML=open?avatarSvg(open.profile,48)+`<span class="key-label">${keyPatternSvg(open.publicKey,28)} Your key</span>`:'';
       $('#identity-avatar-part').hidden=!open;
       $('#identity-sealing-part').hidden=!open?.sealing;
+      $('#identity-sealing-missing').hidden=!open||!!open.sealing;
+      $('#identity-sealing-offer').hidden=!unsealed;$('#identity-sealing-reopen').hidden=!!unsealed;
       if(open?.sealing){$('#identity-sealing-key').textContent=keyText(open.sealing.publicKey);
         void fingerprint(open.sealing.publicKey).then(f=>{$('#identity-sealing-print').textContent=f;});}
       // LINK TO GITHUB: offered once an identity with a GitHub login and an Ed25519 key is open.
@@ -293,9 +301,10 @@ export function installIdentity(button:HTMLButtonElement,esc:Escape){
       said('Opening…',true);
       try{const text=await file.text();let identity=await openIdentityFile(text,pass);justOpened='Opened from your file.';
         // A FILE MADE BEFORE 2026-11-21 GAINS ITS KEY FOR ENCRYPTED BACKUPS (the export encryption audit), and is given back to keep.
-        if(!identity.sealing){const added=await addSealingKey(text,pass);
-          if(added){identity=added.identity;saveIdentityFile(added.file,identity.profile.name);
-            justOpened=`Opened, and given a key for encrypted backups: keep the new ${identityFileName(identity.profile.name)} in place of the old one.`;}}
+        // OPENING ONLY OPENS (the practitioner, 2026-11-30: the dialog offered to save the file after Open, which it should
+        // not do unless something was added). A file with no key for encrypted backups is opened as it is, and the key is
+        // added, and the new file saved, only when asked: a key held without its file would lock backups away for good.
+        unsealed=identity.sealing?undefined:{text,pass};
         set(identity);lastActivity=Date.now();justOpened='';
         ($('#identity-passphrase') as HTMLInputElement).value='';($('#identity-file') as HTMLInputElement).value='';result.textContent='';
         $('#identity-status').scrollIntoView({block:'nearest'});}
@@ -367,6 +376,15 @@ export function installIdentity(button:HTMLButtonElement,esc:Escape){
     };
     $('#identity-lock').onclick=lock;
     $('#identity-close').onclick=()=>d.close();
+    d.addEventListener('close',()=>{unsealed=undefined;});
+    $('#identity-sealing-add').onclick=async()=>{
+      if(!unsealed)return;
+      try{const added=await addSealingKey(unsealed.text,unsealed.pass);unsealed=undefined;
+        if(added){saveIdentityFile(added.file,added.identity.profile.name);
+          justOpened=`Given a key for encrypted backups: keep the new ${identityFileName(added.identity.profile.name)} in place of the old one.`;
+          set(added.identity);lastActivity=Date.now();justOpened='';}}
+      catch(e){fail(e instanceof Error?e.message:'The key could not be added.');}
+    };
     d.showModal();
   };
 }

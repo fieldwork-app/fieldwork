@@ -24,6 +24,13 @@ shown in a local build is not a claim that it has been published.
   points moved, least, median and most, in its Result and receipt, `donut_geomask` 0.6.0. A saved workflow holding
   Compare point sets opens as its parts. **Not kept:** the centre shift and nearest pumps as N3 facts; Append rows and
   Measure distance state none yet, a gap the ontology audit of 2026-11-29 records. `compare_point_sets` 1.0.0, retired.
+- **Credentials: Edit** (the practitioner, 2026-11-30). Each key has an **Edit** button that loads its reference,
+  provider, label, address and repository into the form, which then reads **Update and activate**; the key itself is
+  typed again, never shown. A new reference in an edit replaces the entry. **Cancel** leaves it as it was.
+- **Opening an identity file saves nothing** (the practitioner, 2026-11-30: *"It should not be automatic, unless I added
+  a new identity item"*). A file made before 2026-11-21, with no key for encrypted backups, used to be given one and
+  downloaded on every Open. It now opens as it is, says it has no such key, and offers **Add the key and save the new
+  file**.
 - **CI's WebKit verify: 120 minutes, one test file at a time** (from the `webkit-time-and-workers` branch). A run was
   cancelled at 75 minutes with 690 of 707 tests run; two files at a time brought back the service worker's refusal.
 - **Find literature's sources, revised** (the practitioner, 2026-11-30): Semantic Scholar removed for its unreliability
