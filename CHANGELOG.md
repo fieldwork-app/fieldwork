@@ -5,6 +5,11 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.209.0 — In development
 
+- **PR #14's Copilot review, five findings, each with a test that failed first:** a wide file's records are rebuilt by
+  one function (`wideRecords`) whatever the order of its rows, and two records sharing every key stay two. Deduplicate
+  no longer falls back to comparing single cells when rows are sorted by column, which removed records that were not
+  repeats, and keeps the input's other findings; Point data and Regression no longer merge records that share their
+  keys; Total within groups' shares are taken within each column of a wide file (North's total, 85.7% where it said 42.9%).
 - **Find literature's sources, revised** (the practitioner, 2026-11-30): Semantic Scholar removed for its unreliability
   (4 of 12 keyed requests answered); PubMed Central added; medRxiv's preprints reached through Europe PMC, with a choice
   to leave preprints out; Cochrane systematic reviews only, by ISSN, in every source; SciELO, LILACS and the Cochrane

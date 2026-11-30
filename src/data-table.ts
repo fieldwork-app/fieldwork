@@ -432,6 +432,28 @@ export function recordsOf(table:Pick<DataTable,'wide'|'rows'|'rowCount'>):{count
   const count=table.rows.filter(row=>String(row.key[measureKey]??'')===first).length;
   return count?{count,noun:'record'}:{count:table.rowCount,noun:'row'};
 }
+/** A WIDE FILE'S RECORDS, PUT BACK TOGETHER (PR #14's Copilot review, 2026-11-30): whatever order the melted rows are in,
+ *  and never merging two records that share every key. A row joins the first record with its keys whose column is
+ *  still empty; a filled column starts another record, as the table frame does (`declaredFrame`). Records in the order
+ *  they first appear, each with the melted rows it came from. Undefined for a table that was not melted. */
+export interface WideRecord {key:Record<string,unknown>;values:Record<string,number|null>;rows:number[]}
+export function wideRecords(table:{keys:string[];wide?:{measureKey?:string};rows:{key:Record<string,unknown>;value:unknown}[]}):
+  {subject:string[];columns:string[];records:WideRecord[]}|undefined{
+  const made=table.wide?.measureKey&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+  if(!made)return undefined;
+  const subject=table.keys.filter(k=>k!==made),columns:string[]=[],records:WideRecord[]=[];
+  const open=new Map<string,WideRecord[]>();
+  table.rows.forEach((row,i)=>{
+    const column=String(row.key[made]??''),id=subject.map(k=>String(row.key[k]??'')).join('\u0000');
+    if(!columns.includes(column))columns.push(column);
+    const held=open.get(id)??(open.set(id,[]),open.get(id)!);
+    let record=held.find(r=>!(column in r.values));
+    if(!record){record={key:Object.fromEntries(subject.map(k=>[k,row.key[k]])),values:{},rows:[]};held.push(record);records.push(record);}
+    record.values[column]=typeof row.value==='number'?row.value:row.value===null||row.value===undefined?null:Number(row.value);
+    record.rows.push(i);
+  });
+  return {subject,columns,records};
+}
 /** THE KEY COLUMNS AS THE FILE HAD THEM (2026-11-30, the column pickers): a melted table's keys less the key the melt
  *  made, which holds the file's column names and is not a column of the file. A table read long keeps all its keys. */
 export function fileKeyColumns(table:Pick<DataTable,'keys'|'wide'>):string[]{

@@ -162,7 +162,13 @@ export function groupTable(table:DataTable,request:GroupRequest):GroupResult {
   // RECORDS AND GROUPS, NOT MELTED ROWS: with each column apart, a group's rows are one per column.
   const grouped=apart?{...counted,eachColumn:apart,collapsedFrom:Math.round(counted.collapsedFrom/apart),groups:Math.round(counted.groups/apart),
     dropped:counted.dropped.filter(k=>k!==made)}:counted;
-  const result=request.share?withShares(grouped,request.by.map(n=>n.trim()).filter(Boolean),request.share.within):grouped;
+  // SHARES WITHIN EACH COLUMN OF A WIDE FILE (PR #14's Copilot review): its columns are totalled apart, so each is its
+  // own whole; pooled, North's total was 300 of 700 where it is 300 of 350. Labelled as asked, never "within measure".
+  const within=request.share?(apart&&made?[...request.share.within,made]:request.share.within):[];
+  const shared=request.share?withShares(grouped,request.by.map(n=>n.trim()).filter(Boolean),within):grouped;
+  const asked=request.share?shareName(request.share.within):'',said=request.share?shareName(within):'';
+  const result=asked!==said?{...shared,table:{...shared.table,rows:shared.table.rows.map(r=>r.key[SHARE_MEASURE]===said
+    ?{...r,key:{...r.key,[SHARE_MEASURE]:asked}}:r)},...(shared.shares?{shares:{...shared.shares,within:[...request.share!.within],name:asked}}:{})}:shared;
   return {...result,...keyFindings(table,request.by.map(n=>n.trim()).filter(Boolean))};
 }
 /** What the key columns hold that a total hides: blank keys, and names that differ only in capitals or spaces. */

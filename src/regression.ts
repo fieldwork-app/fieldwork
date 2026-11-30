@@ -10,6 +10,7 @@
  *  not converge reports no estimate. A row missing any variable the model uses is left out and counted, as R's
  *  complete-case default does, and the count is part of the result. */
 import {kernel} from './kernel.js';
+import {wideRecords} from './data-table.js';
 import {exclusionReason,exposureColumnsOf,modelParams} from './regression-sample.js';
 export {exposureColumnsOf,modelParams};
 
@@ -255,15 +256,10 @@ export function rowsOf(table:{keys:string[];valueField:string;rows:{key:Record<s
   // ONE ROW PER RECORD OF A WIDE FILE (2026-11-30, group C of the pickers): a melted table was fitted on one row per
   // record per column, and its columns could not be named. The records are put back together, each of the file's
   // columns a variable, as the file had them.
-  const made=table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
-  if(made){
-    const subject=table.keys.filter(k=>k!==made),records=new Map<string,Row>();
-    for(const row of table.rows){
-      const id=subject.map(k=>row.key[k]??'').join('\u0000');
-      const held=records.get(id)??(Object.fromEntries(subject.map(k=>[k,row.key[k]])) as Row);
-      (held as Record<string,unknown>)[String(row.key[made]??'')]=row.value;records.set(id,held);
-    }
-    const rows=[...records.values()];
+  // Records rebuilt whatever the rows' order; two sharing every key stay two, each fitted (PR #14's Copilot review).
+  const whole=wideRecords(table);
+  if(whole){
+    const rows=whole.records.map(r=>({...r.key,...r.values}) as Row);
     if(order)rows.sort((a,b)=>{const x=String(a[order]??''),y=String(b[order]??'');return x<y?-1:x>y?1:0;});
     return rows;
   }
