@@ -160,3 +160,21 @@ before it is committed.
 Inspector passed on the release note: it read the whole Inspector, and 0.7.0's note held the same words. The step's
 Result said *Not run yet.* A step that stops a run now says why in its Result; the test reads the Result only.
 
+## The pickers, done, 2026-11-30
+
+All three groups are built, each change with a test that failed first, each gated on Chromium (the last, `6010ffd7`:
+unit 2,189 pass, browser 734 passed, 17 skipped, 0 failed).
+
+| Group | Steps | Releases |
+| --- | --- | --- |
+| A | Map terms to a vocabulary, Transmission chains, Two-by-two, Deduplicate, Detect unusual counts (whose period picker the test found too), Find health facilities, Chart's tree | patch releases of all seven |
+| B | Rate, Chart's panels and series | `rate` 0.6.1, `chart_output` 0.25.4 |
+| C | Total within groups (each column totalled on its own), Join table to area (a column to map), Relate (a column brought by name), Select rows (a column selects whole records), Point data (one point per record), Regression (fitted on records), Deduplicate (records compared whole), Chart (a panel per column) | `group_table` 0.7.1, `join_table_to_area` 0.8.0, `relate_table` 0.16.0, `select_rows` 0.6.0, `point_input` 0.20.0, `regression` 0.10.0, `deduplicate_points` 0.5.0, `chart_output` 0.26.0 |
+
+**What the worked examples showed.** No number or figure moved in the 59 to 70 example and walkthrough tests run at
+each step. Two uses the design had not foreseen were caught by the gate and kept, worded in the file's terms: Nigeria
+plays its years as frames, from the melt's key; and grouping a wide table by its whole subject, which summed each row's
+columns, is now refused as having nothing to total. **Not established:** six example tests that need outside packages
+(the ozone example among them) were not run at any step; and that a practitioner reads *each of its columns* as meaning
+what it does.
+

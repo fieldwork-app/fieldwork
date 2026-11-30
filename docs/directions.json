@@ -1114,7 +1114,7 @@
    "recordedIn": "docs/audits/melted-counts-audit.md",
    "workItem": "TODO.md, \"The long table on the surface\".",
    "status": "open",
-   "lastChecked": "2026-11-23",
+   "lastChecked": "2026-11-30",
    "checks": [
     {
      "date": "2026-11-23",
@@ -1123,6 +1123,10 @@
     {
      "date": "2026-11-23",
      "found": "0.174.0 closes the dangerous half: a count says what it counts (18,409 records where it said 92,045 rows), on the Inspector, the metrics, the write-up's prose and the receipt's new fw:tableRecordCount; a coordinate column is read as a key so it reaches the steps after the import, and Point data proposes it. The eight dialogs that offer the long table's columns are untouched, and so is whether a line list should melt at all."
+    },
+    {
+     "date": "2026-11-30",
+     "found": "0.209.0: every view of a Tabular data step shows a wide file wide (Data quality, Quick look, Results' search, the import's status, the canvas node, the Before panes), and the column pickers of fifteen steps offer the file's own columns, each step reading them as the file had them (docs/audits/melted-counts-audit.md, \"The pickers, done\"). Not yet checked against the direction's other surfaces: the write-up's tables and prose, fw:artifactRowCount, and the Show me how walkthroughs."
     }
    ]
   }
