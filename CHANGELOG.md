@@ -14,6 +14,8 @@ shown in a local build is not a claim that it has been published.
   chains, Two-by-two, Deduplicate, Detect unusual counts, Find health facilities and Chart's transmission tree no longer
   offer the melted table's measure key, nor its value where a column must be text. No result changes. Detect's period
   picker offered it too, found by the test. Patch releases of all seven.
+- **Relate brings a wide second table's column by its name** (group C): its own columns are offered and the one chosen
+  is brought once per row, where only the value, a mix of every column, could be. `relate_table` 0.16.0.
 - **Join table to area maps one chosen column of a wide file** (group C): its columns are offered as the column to
   map, the first taken and said to be where none is chosen; each part takes it once, where the first stored row won and
   every part was "more than one row". `join_table_to_area` 0.8.0.

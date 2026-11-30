@@ -235,7 +235,12 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
       const keysOn=[draft.on,...draft.alsoOn];
       // THE SECOND TABLE'S KEY: the one chosen, or the column named as the first's where there is one.
       const rightOn=draft.rightOn||(there.includes(draft.on)?draft.on:'');
-      const bringable=[...there,...(view.relatedValue&&!there.includes(view.relatedValue)?[view.relatedValue]:[])]
+      // A WIDE SECOND TABLE'S OWN COLUMNS (2026-11-30, group C): brought each by its name; the melt's key and the bare
+      // value, a mix of every column, are not offered.
+      const made=view.right?.wide&&view.right.keys.includes(view.right.wide.measureKey)?view.right.wide.measureKey:undefined;
+      const fileColumns=made?[...new Set(view.right!.rows.map(r=>String(r.key[made]??'')))]:[];
+      const bringable=(made?[...there.filter(c=>c!==made),...fileColumns]
+        :[...there,...(view.relatedValue&&!there.includes(view.relatedValue)?[view.relatedValue]:[])])
         // A column the first table has too is offered (experiment 200): brought under the name given in Bring it in as,
         // and refused, saying so, without one. Relating a table to itself brings nothing else.
         .filter(c=>!keysOn.includes(c)&&(draft.spelling||c!==rightOn));

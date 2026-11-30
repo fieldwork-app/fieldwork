@@ -112,3 +112,30 @@ test('Chart on a wide file offers its columns as panels, in its own words',async
   await expect(dialog.locator('[data-panel-mark="cases"]')).toBeAttached();
   expect(errors).toEqual([]);
 });
+
+/** GROUP C, RELATE (decided 2026-11-29): from a wide second table only "value", a mix of every column, could be brought,
+ *  and matching on the county found three rows each. Its own columns are offered, each brought by its name. */
+test('Relate brings a wide second table\'s column by its name',async({page})=>{
+  const errors=collectPageErrors(page);
+  const cases={id:'c',type:'table_input',x:20,y:20,params:{label:'Cases',keys:['county'],valueField:'cases',
+    data:{kind:'data-table',keys:['county'],valueField:'cases',rowCount:2,missingValueCount:0,
+      rows:[{key:{county:'Alpha'},value:7},{key:{county:'Beta'},value:9}]}}};
+  const census={...wide,id:'w',y:260};
+  const relate={id:'r',type:'relate_table',x:420,y:120,params:{label:'Cases with population',on:'county',bring:'',normalisation:'exact'}};
+  const wf={schema:'fieldwork/workflow/1',exampleId:'blank',name:'Relate',nodes:[cases,census,relate],
+    edges:[{id:'a',from:'c',to:'r',port:'records'},{id:'b',from:'w',to:'r',port:'related'}]};
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
+  await page.locator('#workflow-file').setInputFiles({name:'r.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(wf))});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="r"]').click();
+  await page.locator('#inspector-content #configure-step').click();
+  const dialog=page.locator('#relate-config');
+  await expect(dialog).toBeVisible();
+  const offered=(await dialog.locator('#relate-bring option').allInnerTexts()).map(t=>t.trim());
+  for(const c of ['total','male','female'])expect(offered,offered.join(' | ')).toContain(c);
+  expect(offered).not.toContain('measure');expect(offered).not.toContain('value');
+  await dialog.locator('#relate-bring').selectOption('total');
+  await expect(dialog).not.toContainText('more than one');
+  expect(errors).toEqual([]);
+});

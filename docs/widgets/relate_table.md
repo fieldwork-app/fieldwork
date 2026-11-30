@@ -245,6 +245,10 @@ differing by punctuation or case — the case you will actually meet — is neve
 
 ## History
 
+### 2026-11-30 · A wide file's column, brought by its name (0.16.0)
+
+From a wide second table, Bring across offers the file's own columns and brings the one chosen by its name, once per row; it offered only the value, a mix of every column, and matching on the subject found one row per column. The melt's key and the bare value are no longer offered there, and a column the file does not have is refused naming the ones it has.
+
 ### 2026-11-24 · Show me how keeps the rows it has matched (0.15.0)
 
 When a key is found twice and you have chosen to stop, the walkthrough said *"the step will stop once every row is
