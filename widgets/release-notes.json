@@ -1072,12 +1072,24 @@
    "migrationFrom": []
   },
   "find_literature_for_terms": {
-   "version": "0.1.0",
-   "released": "2026-11-28",
+   "version": "0.2.0",
+   "released": "2026-11-29",
    "changes": [
     {
      "kind": "added",
-     "description": "A table of terms, grouped as concepts, searched in OpenAlex, Europe PMC and Semantic Scholar, with Google Scholar and Global Index Medicus as links a person opens; what came back kept with who searched and when, as a table of works (experiment 232). A run reads what was kept and never searches."
+     "description": "The works found can be read in Configure… before applying: each work's title, linked to its DOI where it has one, its authors, year, journal, the sources that found it, and whether it is open access."
+    },
+    {
+     "kind": "changed",
+     "description": "Configure… and the search load when Configure… is first pressed, not when Fieldwork opens; the Inspector is drawn without them. They are stored for offline use with the rest of the build."
+    },
+    {
+     "kind": "fixed",
+     "description": "Semantic Scholar's refusals, which a page cannot read (a wrong key, 403, and too many requests, 429, both come without the header a browser needs), are waited out as a 429 is, one second, two, then four, and named if every try fails, with Credentials' Check to see whether it answers now. Measured 2026-11-29 with the practitioner's own key: 429, 429, then 200."
+    },
+    {
+     "kind": "fixed",
+     "description": "PR #13's review: a year read back from a shared workflow is drawn in the works list only when it is a number, and never as markup; and when Configure… cannot be loaded, the Inspector says so and asks for a reload."
     }
    ],
    "breaking": false,

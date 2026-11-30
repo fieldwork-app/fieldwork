@@ -1,9 +1,11 @@
 # 232 · Terms looked up in a published source, and appraised
 
-_Created 2026-11-24 · Updated 2026-11-27_
+_Created 2026-11-24 · Updated 2026-11-29_
 
 **Status:** asked. The three questions are settled (2026-11-27, below); the literature search is designed, and its
-query translators are built and unit-tested (2026-11-28, below); the widget, its search and its appraisal are not.
+query translators are built and unit-tested (2026-11-28, below); `find_literature_for_terms` is built (0.1.0,
+2026-11-28) and its works can be read in Configure (2026-11-29). Appraisal is a widget of its own, *Appraise works*,
+designed and reviewed below (2026-11-29) and not built.
 One slice is **tried**: looking a term up in Wikidata and keeping the entity a person chose is built, unit-tested and
 registered as `map_terms_to_vocabulary` 0.1.0. Interconnected with [219](219-open-science-requirements.md), where the
 search's open-science requirements are recorded.
@@ -192,6 +194,49 @@ The practitioner: *"Regarding #1: Two widgets for 232. Agree with plans for #2 a
 2. **Appraisal records the reason**, not only the verdict, with each work's open-access status beside it when it is
    judged.
 3. **The names** are those two. `map_terms_to_vocabulary` 0.1.0 stands; no migration.
+
+## Revised, 2026-11-29: appraisal is a widget of its own
+
+The practitioner, after the search's first slice and its list of works found: *"I think it may make more sense to have
+a separate appraisal widget where we can make the adjudication. The DOI should be clickable so full text access can be
+both validated and reviewed for inclusion, exclusion."*
+
+This moves the literature side from option (b) to option (c) of Question 1: **Find literature for each term** finds
+and keeps; a separate step appraises. The settlement above stands as the record of 2026-11-27. What changes:
+
+- Adjudication is its own node, downstream of the search, so a search can be appraised again, by someone else, without
+  searching again, and a set of works found another way can be appraised by the same step.
+- Each work's DOI is a link, so the reader opens it, finds whether the full text can be reached, and reads it before
+  deciding. Whether the full text was reached is part of what a decision records, beside open-access status.
+- The practitioner, the same day: *"The second widget is also where we make authored notes for the Notes UI render
+  targets."* Appraising a work is where its **authored note** is written: in the practitioner's own words (they write
+  the notes; Fieldwork does not), placed in a **part of the write-up** such as Introduction or Discussion, attributed to
+  its author, about the appraisal node, and citing the work by its DOI. Notes already carry each of these
+  (`AuthoredNote`: `section`, `author`, `about`, its citations), and References lists every work a note cites
+  (`src/references.ts`), so an included work reaches the reference list by being written about, not by being included.
+- The practitioner, then: *"So essentially what will happen here is the search and critical appraisal become
+  workflows and are integrated into the reproducible inputs, process and outputs of a fieldwork project."* Recorded as
+  said. In the terms already built: the terms table is an input; the search is kept on its node, with who and when, and
+  a run replays it rather than searching again; the appraisal's decisions are kept on its node the same way; the
+  authored notes go to the project's write-up, and the works they cite to its References. **What this does not
+  establish:** that a search is repeatable. Searching again on another day asks the sources what they hold then, which
+  is why each search is kept beside the earlier ones and the run reads the last.
+- **Deferred (see below):** whether Map a column's terms to a vocabulary keeps its own choosing dialog or uses the new step; its
+  judgement is picking one, which the 2026-11-27 reasoning held to be a different act.
+- **Decided by the practitioner, 2026-11-29.** The name is *Appraise works*. On the output: *"Every work with its
+  decision (for example, a literature review paper), with the option to output only included works. The output table
+  can include authored notes. Authored notes can be for a group of papers or one. One output record can also produce
+  multiple Notes."* On how to show it: *"I do not yet know how to present this on the UI. One idea for one publication
+  to many notes is to highlight the text source from any publication section and produce the authored note from it
+  (precis, paraphrase, quote)."* Recorded as said; the presentation is open.
+- **Exclusion reasons**, the practitioner, 2026-11-29, asked whether they are a fixed list with free text or free text
+  only: *"Exclusion reasons yes."* Read as the first: a fixed list, with free text beside it.
+- **Map to a vocabulary, deferred**, the practitioner, 2026-11-29: *"reviewing a publication does not necessarily need
+  mapping of terms to a vocabulary. If it were, there could be multiple terms in the text to map. I would defer this
+  for later."* Appraise works does not map terms; Map a column's terms to a vocabulary is unchanged.
+
+Its design and admission review is [below](#appraise_works-the-design-review-2026-11-29), written before it is
+built.
 
 ## The literature search, designed 2026-11-27
 
@@ -419,6 +464,282 @@ duplicates merged by DOI, and a run that reads the last search. 21 unit tests fr
 browser test on Chromium and WebKit answered from the same recordings. The recorded first pages of the three sources
 share no DOI, so the 14 works kept are 14 received. Not built: appraisal, hand-found works by DOI, OpenCitations, paging
 past the first page.
+
+## `appraise_works`: the design review, 2026-11-29
+
+Written before the code, from the practitioner's decisions above. **Proposed, not approved**: nothing here is built.
+
+**D1 · Kind and placement.** Decomposed: a table of works (Find literature for each term), a person reading each one,
+a decision with a reason, and notes written from what was read. **A residual distinction remains**: *an include or
+exclude is a person's judgement, at a time, with a reason, and a changed judgement keeps the one it replaced*. A
+search hit matched words; an included work was read and judged. Nothing in the tree keeps a dated, attributed decision
+per row with its history. **A primitive, on the palette**, named by the practitioner: *Appraise works*.
+
+**D2 · Does it exist already?** Searched by input and output: Find literature for each term (finds, never judges);
+Filter or Select rows (keep rows by a rule over values, not by a person's reasoned decision per row); Data quality's
+recorded edits ([214](214-editing-a-table-inline.md): versioned and attributed, but a correction of a value, not a
+judgement about a record); Find health facilities (records a person's choice among candidates; points, not works);
+Map a column's terms to a vocabulary (picks one identity per term; deferred above). Notes' Add note dialog writes
+authored notes, but about nothing it can show. **None performs it.** Reused, not copied: the kept, attributed result
+of the literature search (`params.search` by digest, identity from [218](218-an-identity-you-carry.md)); `AuthoredNote`
+and its two questions, *Whose words?* and *Whose argument?* ([183](183-forms-of-a-note.md)); References from cited
+works (`src/references.ts`).
+
+**D3 · Distinctions and how each is enforced.**
+
+| Distinction | Enforced as |
+| --- | --- |
+| A decision is a person's act | **hard stop** in the dialog: no decision with no identity open, as the search |
+| A changed decision does not erase the earlier one | **run-time check**: decisions are appended, each with who and when; the latest is the one in force |
+| An exclusion at full text has a reason | **validation rule**: a full-text exclude with no reason chosen or written is refused in the dialog; at title and abstract a reason is optional, as PRISMA counts only the number |
+| An undecided work is not an excluded one | **limitation, stated**: the output says how many are undecided; *included only* never counts them as excluded |
+| A quote is the source's words | **run-time check**, where the passage was taken from text kept on the step: the quote is held against that text's digest. A pasted passage is recorded as pasted, not checked |
+| A work's DOI is not its full text | **limitation**: the step says, per work, whether it read an abstract, an open full text, or nothing in Fieldwork |
+
+**D4 · Ports.** In: `works`, a table, refused unless it carries the work identifiers Find literature writes (a
+**validation rule** at run request; an unconnected node is a valid draft). Out, two tables (decided 2026-11-29,
+below): *works*, one row per work, with its metadata and its decision at each stage, a setting giving *included only*;
+and *authored notes*, one row per note with its provenance and the works it is about. Authored notes also go to Notes, `about` this node, `cites` their works; References
+then lists every work a note cites.
+
+**D4a · Block or assembly?** A block. Screening and note-writing could be split in two, and the practitioner put
+them together: *"The second widget is also where we make authored notes."*
+
+**D5 · Qualifiers on the input.** A work's identifiers, title, year and open-access status are the works table's,
+carried from the search, not re-entered here. The decision, its reason and who made it are this step's.
+
+**D6 · The workflow, traced.** Terms (**present**) → search, kept, dated, attributed (**present**) → the works found,
+read in Configure (**present**, 0.207.0) → each work opened by its DOI (**this widget**) → abstract read in Fieldwork
+(**this widget**: kept from the search where the source sent one) → open full text read by section (**this widget,
+unmeasured**: whether Europe PMC's full text can be fetched from a browser is not yet tested) → passage highlighted,
+note written (**this widget**) → include or exclude with a reason (**this widget**) → a count for a PRISMA flow in the
+write-up (**missing**) → References from cited works (**present**).
+
+**D7 · The name.** `appraise_works`, *Appraise works*, decided 2026-11-29. Ports: `works` in, a table out.
+
+**D8 · Evidence.** Unit tests: a decision appended, changed and read back with its history; an exclusion with no reason
+refused; *included only* against all; a quote held against its kept text and a changed character caught; a note citing
+two works reaching References. Real data: the Ebola, bats and mining search already recorded. A browser test answered
+from recordings, the service worker blocked.
+
+**D9 · Effort.** Before: appraisal happened outside Fieldwork, in a spreadsheet or a reference manager, and left no
+record in the workflow; notes citing a work were typed into Notes with the DOI by hand. After: one node after Find
+literature. It adds a palette entry and answers a question that could not be asked.
+
+**D10 · An example.** None yet; the same candidates as the search, the Ebola and mining question first.
+
+**Decided by the practitioner, 2026-11-29**, on the two questions left open here: *"Exclusion: It should be two
+stages, title and abstract, then full text. As PRISMA. For authored notes, here's my idea, two tables (1) Table one is
+one row per publication/work reviewed, with DOI, title, authors, journal citation whatever structured metadata we can
+get from publication. (2) Table 2 is authored notes and provenance, so one authored note can be about a few records
+(example when pointing out several papers agree or disagree on some topic)."* Recorded as said. What it changes above:
+
+- **Two stages.** A work is screened on its title and abstract, then, if not excluded there, on its full text. Each
+  stage has its own decision and reason, each with who and when. A work excluded at the first stage has no second; one
+  not yet screened at either is counted as such, never as excluded. The counts a PRISMA 2020 flow needs (found,
+  duplicates removed, screened, excluded at each stage with reasons, included) are read from the decisions.
+- **Two output tables.** *Works*: one row per work, with what the sources said of it (DOI, title, authors, journal,
+  year, volume, issue, pages, open-access status, where each source gives them) and its decisions at each stage. A
+  column a source does not give is empty and said to be, never filled in. **A gap this finds in the search:**
+  `find_literature_for_terms` 0.1.0 keeps the first three authors and a count of the rest, and no volume, issue or
+  pages (`Work`, `src/literature-search.ts`), so the search must keep every author and those fields before this table
+  can hold them; a search kept before then says it has three.
+- **Authors, the practitioner's two options, 2026-11-29:** *"(1) Full set of authors should be kept (for example,
+  study about author collaborations so those authors can be standardized via ORCIDs) (2) Only first 3 (to help
+  distinguish one publication from another."* Measured on the recorded Ebola, bats and mining answers: OpenAlex's five
+  works carry 49 authors, 34 with an ORCID; Europe PMC's five, 38 authors, 19 with an ORCID; Semantic Scholar gives
+  its own author identifier and no ORCID. Proposed: keep every author with any ORCID a source gives (the first), and
+  show the first three and a count where a work is told apart from another (the second), since the second is read
+  from the first and the first cannot be recovered from the second without searching again. **Settled by the
+  practitioner's next statement**, 2026-11-29: *"Author and institution networks can be studied too"*, which needs
+  every author: keep them all, show three. *Authored notes*: one row per note, with its
+  text, its answers to *Whose words?* and *Whose argument?*, its section, its author, when it was written, the passage
+  it was taken from where there is one, and the works it is about.
+- **Not settled: how a note about several works is written in one row.** Either one column holding the DOIs, separated,
+  which reads as one row per note but cannot be joined on; or a third table, one row per note and work, which joins
+  and reads as long. Proposed: the first, since a reader sees one note per row and the step's own Notes and References
+  already know which works a note cites.
+
+**The practitioner, 2026-11-29**, on where notes are kept: *"Notes should be editable and viewable in two places,
+because they need to be (1) In the widget that produces them, (2) and in the Notes section where they actually get
+used / assembled."* Recorded as said. Read as one note in two views, not two copies: a note written in Appraise works
+is the same `AuthoredNote` that Notes shows, and an edit in either is an edit to it. The *authored notes* table is
+made from those notes at run time, so it always says what Notes says.
+
+**Exclusion reasons, and whether PRISMA fixes them.** Asked by the practitioner, 2026-11-29: *"propose exclusion
+reasons from PRISMA if those standardized reasons exist."* **They do not.** The PRISMA 2020 flow diagram's templates
+give the full-text box as *Reason 1*, *Reason 2* and so on, for the authors to name
+([prisma-statement.org](https://www.prisma-statement.org/prisma-2020-flow-diagram)); published reviews name their own.
+Two things the template does fix: records excluded at title and abstract are a count, with no reasons asked; reports
+excluded at full text are counted by reason. And a footnote asks how many were excluded by a person and how many by
+an automation tool; in Fieldwork every decision is a person's, so the second is zero and said to be. Not read: the
+explanation and elaboration (Page et al., BMJ 2021;372:n71), which may say more.
+
+What changes in D3: **an exclusion at full text has a reason (validation rule); one at title and abstract may.**
+
+**A proposed starting list, for the practitioner to rewrite** (the reasons are product text): the question's own
+parts, as reviews name them, then the kind of report. Population · exposure · comparison · outcome · study design ·
+setting · not a primary study (review, commentary, editorial) · conference abstract only · language · outside the
+years · duplicate not caught by DOI · full text not available · other, written. Drawn from the categories published
+PRISMA 2020 diagrams use, not from any standard.
+
+**Reasons are for inclusion too, and several**, the practitioner, 2026-11-29: *"some of the reasons for inclusion can
+be for inclusion too, and it may be more than one."* Recorded as said. Read as: the list is of the review's criteria
+(population, exposure, study design and the rest), and a decision at either stage names one or more of them, each as
+met or not, with free text beside. An include then says which criteria it met; an exclude, which it failed.
+**What this opens:** the PRISMA full-text box counts reports by reason, and a report excluded for two reasons is
+counted under both unless one is named first. Either each exclude names a main reason, so the counts add up to the
+reports excluded, or the diagram says the reasons overlap. Not decided.
+
+**What CHSP's screening does, read 2026-11-29.** The practitioner: *"In CHSP digital twins, there is an automated
+workflow for screening papers but there is a human stage, exclusion. There are reasons for exclusions I remember - not
+right genre (publication year), not right topic, not right domain. You can look it up."* Read only, in the Community
+Health Simulation Platform (digitaltwin-aas, `digitaltwin/`), the practitioner's and JLT's work:
+
+| CHSP | Where | What it is |
+| --- | --- | --- |
+| **Genre** | `docs/design_role_driven_extraction.md` §5.2; `src/chsp/ui/screening.py` | the article type, not the year: commentary, editorial or opinion · narrative review · primary research (RCT, cohort, cross-sectional, case-control) · program evaluation · systematic review or meta-analysis · case report or series · guideline · modelling study. Seeded from the source's own publication type (OpenAlex, Semantic Scholar), then confirmed by a person |
+| **Topic and setting** | `docs/adr/0028-structured-gap-query.md` | the query's PICOTS: population, intervention or exposure, comparison, outcome, timing (the years, rendered as each source's date filter), setting (a place ladder, required) |
+| **Domain** | the same ADR, *the domain anchor* | the twin's disease or pathogen, fixed for the twin, so a query cannot drift off it |
+| **The decision** | `src/chsp/evidence/roles.py` | not include or exclude but three: a parameter candidate, a context attestation, or excluded as irrelevant; the binary decision was migrated into these |
+| **The reason** | `src/chsp/ui/screening.py`, `tests/test_ui_screening.py` | free text (*off-topic venue*, *out of scope*), allowed blank; a duplicate is recorded as `duplicate_of:` the kept one |
+| **Two gates** | `src/chsp/evidence/credibility.py` | nothing is excluded or down-weighted automatically: *"that is a human call (two-gate)"* |
+
+What it suggests here, proposed: the criteria list is CHSP's axes, **domain**, the PICOTS **population, exposure,
+comparison, outcome, timing and setting**, and **genre** as its article types, seeded from the source's publication
+type where one is given and confirmed by the person, plus *duplicate* and *full text not available*. The year sits
+under timing, not genre. CHSP's three-way decision says something the practitioner said above: an included work is
+included *for* something. **Not carried over, for now:** CHSP's AI document summary and genre classifier. The
+practitioner, 2026-11-29: *"I think in the genre classifier, I let the classifier classify and then I review the
+classification, still a human gate. We can make it an option in the future."* Recorded as said: in CHSP the
+classifier proposes and the person confirms, so the decision stays the person's. A future option, not built and not
+designed; until then the genre starts from the source's own publication type and the person sets it.
+
+**A DOI is checked, not trusted.** The practitioner, 2026-11-29: *"I remember also doing DOI hunting in CHSP,
+classifier might not detect DOI but I always verify. And DOIs may be faulty too so I test that DOIs resolve to the
+right publication. In our case, the DOI will either be copy/pasted or in the metadata."* Recorded as said. What CHSP
+does, read only:
+
+| CHSP | Where | What it does |
+| --- | --- | --- |
+| Resolve before keeping | `src/chsp/ui/screening.py`, `resolve_identifier` | a pasted DOI (a `https://doi.org/` or `doi:` prefix stripped) is looked up first; one that does not resolve is reported and never stamped: *"a wrong DOI is worse than none"*. Recorded as the person's act |
+| The right publication | `src/chsp/evidence/verify.py`, `verify_doi` | Crossref's title for the DOI against the expected title (a similarity of 0.6 or more) and its year; a mismatch says what the DOI resolves to instead |
+| Hunting | `verify.py`, `doi_candidates`, `search_doi` | for a work with no DOI, candidates from a Crossref search by title, scored, for the person to choose |
+| A bad DOI kept earlier | `screening.py`, `resolve_dois` | a DOI that stopped resolving is removed and the work marked unresolved, not left in place |
+| Unresolved is not bad | `src/chsp/evidence/credibility.py` | *"cannot screen yet (needs a DOI/PMID), NOT bad"* |
+
+Proposed for Appraise works, where a DOI comes from a source's metadata or is pasted: each DOI is looked up and the
+title and year it resolves to are shown beside the work's own, for the person to judge; a DOI that does not resolve is
+said to, and kept out of the citation until corrected; a work with no DOI can be given one, pasted, checked the same
+way. Shown rather than scored: CHSP's 0.6 is a chosen threshold, and here the person reads the two titles. Where the
+check is made, in Find literature as works arrive or in Appraise works as they are read, is not decided. **Not
+measured:** whether Crossref answers a browser directly, and how a DOI registered elsewhere than Crossref (DataCite,
+for data and some reports) is looked up. **Not established:** how often CHSP's reviewers used each
+reason; the reasons are free text there, so no count by reason exists to read.
+
+**Layout, a first sketch to react to.** Left, the works list: decision, reason, number of notes. Right, the selected
+work: its abstract, its open full text by section, its notes. Select text, then **Note from this passage**; tick
+several works, then **Note on these works**. A highlight is kept as the W3C Web Annotation text-quote selector (the
+exact passage, a few words either side), with the section's title and the kept text's digest. Text at least 14 px;
+every action a visible button.
+
+**Full screen, the one exception.** The practitioner, 2026-11-29: *"The Appraisal might be the exception widget to
+have a full screen configuration because full text has to be read and annotated."* Recorded as said. Every other
+Configure dialog is the standard one ([186](186-one-standard-inspector.md)), at most 1,100 px wide (`.config-dialog`),
+which leaves a reading pane of a few hundred pixels beside a works list. Proposed: Appraise works' Configure fills the
+window, with the standard dialog's title, Apply and Cancel, and Escape leaving it as it leaves the workbench's full
+screen. **Not established:** that a full window is what reading at 14 px or larger needs, rather than a wider dialog;
+that is checked on the first build with the Ebola search's works.
+
+**Loaded on first use.** The practitioner, 2026-11-29: *"And can we make the 2 widgets lazy load?"* Find literature
+now does (0.2.0): its Inspector is drawn from a small module, and Configure…, the query translators and the search
+are a chunk of their own, fetched when Configure… is first pressed (`src/literature-config.ts`;
+`tests/literature-search.browser.mjs` asserts it is not fetched before and is fetched once then). Measured on the
+build: `app.js` fell from 621,351 to 612,091 bytes, and a 6,123-byte chunk holding the translators and the search is
+no longer loaded at startup, about 15 kB in all. Small, because the code is; the larger point is the pattern
+experiment 215 set for packs. The chunk is in the service worker's list, so it loads offline too. Appraise works is
+built the same way from the start: its Inspector small, its full-screen Configure… and its reader loaded when opened.
+
+## The literature steps in the ontology, and in their receipts, proposed 2026-11-29
+
+The practitioner, 2026-11-29: *"All of the above should be represented in our FW ontology and just the same, when
+processing literature, it should show N3 receipts as a result of that mapping."* Recorded as said. Today the search's
+receipt says that a search ran, by whom, when, against which sources and how many works came back
+(`fw:LiteratureSearch`, `ontology/fieldwork.ttl`); it names no work. None of its 12 terms carries an
+alignment in `ontology/vocabulary-basis.json`.
+
+**The rule already in force:** names come from existing standards, aligned rather than renamed, and *no standard
+names this* is a dated finding with the standards checked (`vocabulary-basis.json`). So each thing below has a
+standard proposed first, and a `fw:` term only where none was found. The standards are named from knowledge and are
+**to be read against each one's current specification before any term is written**, as the source syntaxes were.
+
+| What | Proposed | Standard |
+| --- | --- | --- |
+| A work found | the DOI's own IRI, `a dcterms:BibliographicResource`; `bibo:doi`, `dcterms:title`, `dcterms:issued`, `dcterms:isPartOf` its journal | DCMI Terms, BIBO |
+| Its authors | `dcterms:creator`, each an ORCID IRI where a source gives one, its name otherwise | DCMI Terms, ORCID |
+| Its genre | a FaBiO class (journal article, review article, editorial, case report and so on), beside the source's own type as it was given | FaBiO (SPAR) |
+| Found by this search | candidate `fw:foundWork` from the search to each work; PROV relates activities to what they make or use, and a search neither makes a work nor uses it | none found yet: PROV-O, DCTERMS, BIBO, FaBiO to check |
+| Who searched | `prov:wasAssociatedWith` the person, beside the `fw:searchedBy` already written | PROV-O |
+| A DOI checked | an `earl:Assertion`: the test *this DOI resolves to this title and year*, `earl:outcome` passed, failed or can't tell, `earl:assertedBy` the person, with the title it resolved to | EARL, already used here |
+| A screening decision | a `prov:Activity` per decision, by a person, at a time; its stage (title and abstract, full text); include or exclude; a changed decision `prov:wasRevisionOf` the one it replaced | PROV-O |
+| The criteria | a `skos:ConceptScheme` of the review's criteria, each a `skos:Concept`; a decision names the ones met and the ones failed | SKOS; the PICO ontology (Cochrane linked data) to check for the PICOTS axes |
+| An authored note | an `oa:Annotation`: its body the person's text, its target the work, a passage held by `oa:TextQuoteSelector` (`oa:exact`, `oa:prefix`, `oa:suffix`); `dcterms:creator`, `dcterms:created` | Web Annotation |
+| A note on several works | `cito:cites` each; *the source's exact words* as `cito:includesQuotationFrom` | CiTO (SPAR); which CiTO properties match *Whose words?* to check |
+| The PRISMA counts | each count a property of the appraisal: found, duplicates removed, screened, excluded at each stage by criterion, included | none known; PRISMA has no ontology found yet |
+
+**In the receipt.** Each step's N3 states these for what it did: the search, every work it kept and the source it
+came from; Appraise works, every decision, every DOI check and every note, with who and when. The receipt is shown
+in the Inspector as every step's is, so a reader sees the mapping, not only a count.
+
+**What it costs.** Four standards new to the vocabulary (BIBO, FaBiO, CiTO, Web Annotation), each an `adopted`
+entry in `vocabulary-basis.json`, and a receipt that grows with the works found: the Ebola search's 14 works would be, by estimate, some
+200 statements. **Not established:** that a reader of the receipt follows a work from search to decision to note;
+that FaBiO's genres cover CHSP's list (programme evaluation and modelling study are the doubtful two).
+
+## Literature as data, a direction, 2026-11-29
+
+The practitioner, in a run of statements the same day, recorded as said:
+
+- *"Is it possible to visualize literature along a temporal scale like this: https://timeline.knightlab.com?"*, then
+  *"This is from the perspective of literature as data using epidemiology tools"*.
+- *"Author and institution networks can be studied too"*.
+- *"Literature can also be mapped if literature has spatial provenance"*.
+- *"Hopefully this approach can shine a light on open science inequalities in production and access."*
+- *"And FW itself can help facilitate open science publications where gaps exist."*
+- *"Many parts of that road remain unpaved and untrodden. This is where we will enable FW to provide the most value."*
+
+**Read as:** the works table is a line list, one row per work, read by time, place and person with the tools already
+here.
+
+| Epidemiology | The literature | In Fieldwork today |
+| --- | --- | --- |
+| Epidemic curve | works by year of publication | Group a table, then Chart |
+| A rate, not a count | works a year over all works that year, since publishing grows | Rate; the denominator is not yet fetched |
+| Unusual counts | years with more works than expected | Detect unusual counts |
+| Place | where a study was done, from MeSH geographic headings where a source states them or a passage the person highlights; where its authors work, from their institutions (ROR) | Join table to area, then Map |
+| Place, graded | the setting against the study area: direct, adjacent, national, regional, global | CHSP's grades, in [220](220-a-disease-model-configured-from-its-evidence.md) |
+| Person, and contact | authors (ORCID) and institutions (ROR) as a co-authorship network: clusters, central authors, bridges | Transmission chains draws a network; whether it takes co-authorship pairs is not checked |
+
+**What it would show:** who studies a place (works about a country with an author based there, and in which
+position); who can read it (open-access status mapped by study setting); language and venue; and where in the
+network the institutions of the places studied sit. **And then**, where the gaps are, a practitioner there doing the
+study in Fieldwork, writing it from their own notes, and depositing it openly with a DOI (the Zenodo community, at no
+charge), so the next search finds it.
+
+**The time view.** A chart of every work at its year, coloured by its decision, is a new kind for Chart, not a new
+widget. TimelineJS (Knight Lab) tells a story one slide at a time; it fits an export of the included works with their
+authored notes for a write-up, not the analysis, and loads from its own servers by default.
+
+**Cautions carried with it.** Publication date is report date, not onset. The indexes are themselves unequal, better
+for the Global North and for English, so an absence of works about a place is a finding about the indexes as much as
+the literature, and every count says which sources it came from. An authors' country is not the setting studied. A
+co-authorship is who publishes together, not who works together.
+
+**What it needs from the steps.** Every author kept, with any ORCID; institutions with their ROR identifiers; paging
+past each source's first page; the place of each study with how it was found; the open-access status as each source
+gives it. **Not established:** any of it run on a works table; whether OpenAlex gives the total works a year; how much
+of a search carries MeSH geographic headings; whether OpenAlex's institutions carry ROR in the recorded answers.
+A direction, not a plan: no dates.
 
 ## What exists (inventory, by input and output)
 

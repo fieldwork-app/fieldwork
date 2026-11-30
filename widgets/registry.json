@@ -3873,12 +3873,17 @@
   {
    "id": "urn:fieldwork:widget:find_literature_for_terms",
    "nodeType": "find_literature_for_terms",
-   "currentVersion": "0.1.0",
+   "currentVersion": "0.2.0",
    "releases": [
     {
      "version": "0.1.0",
      "path": "widgets/releases/find_literature_for_terms/0.1.0.json",
      "sha256": "cee545c511842f1cc88e8422ce45d6a43b49146b5cd37c5a82602cef45698953"
+    },
+    {
+     "version": "0.2.0",
+     "path": "widgets/releases/find_literature_for_terms/0.2.0.json",
+     "sha256": "9bc09051453313f77d6b174b01ee4f26dc11a729cb138a320220e9e6f4e0432d"
     }
    ]
   },

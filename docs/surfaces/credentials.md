@@ -1,6 +1,6 @@
 # Credentials
 
-_Created 2026-11-17 · Updated 2026-11-27_
+_Created 2026-11-17 · Updated 2026-11-29_
 
 ## What it does
 
@@ -31,6 +31,12 @@ There is no way to recover a forgotten passphrase. Write it in your password man
 2. **Encrypted credential file**: choose your file.
 3. **File passphrase**: type it.
 4. Press **Unlock and activate**.
+
+### Check a key
+
+Press **Check** beside a GitHub, DHIS2, Supabase, OpenAlex or Semantic Scholar key in the list. Fieldwork makes one
+request with it, as it would when working, and says beneath the key what came back: accepted, or why not. CARTO and
+Esri keys have no **Check**; a map that draws is their check.
 
 It stays unlocked for 15 minutes after you last use it, or until you press **Lock and discard session**. Using it
 means working in this dialog, or Fieldwork reading a key for a request; working elsewhere in Fieldwork does not keep
@@ -343,6 +349,10 @@ Then press **Add and activate**, and **Download encrypted credentials** to keep 
 - **OpenAlex says the day's allowance is used up (429)**: it starts again at midnight UTC, which is 8 in the morning in
   Manila and 7 in the evening the day before in Washington.
 - **Semantic Scholar refuses the key (403)**: a key unused for about 60 days may have been removed. Ask for a new one.
+- **Semantic Scholar "could not be reached"**: a page can read only Semantic Scholar's successful answers; a refused
+  key and too many requests both arrive as a failed request, and a page cannot tell which. Press **Check** beside its
+  key: it tries three times, a little apart. If none can be read, wait a minute and check again; if it never answers,
+  the key may have been removed after about 60 days unused, and a new one can be asked for.
 - **Semantic Scholar says too many requests (429)**: Fieldwork waits and asks again, longer each time, as the key
   request form promised. Without a key this happens often, because everyone without one shares a single allowance.
 - **A lost laptop**: on GitHub, **Fine-grained tokens**, delete that laptop's token. The file on the laptop is then

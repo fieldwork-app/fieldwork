@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-11-28_
+_Created 2026-10-10 · Updated 2026-11-29_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -111,8 +111,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   `find_literature_for_terms` from [232](docs/experiments/232-terms-looked-up-and-appraised.md)'s design, its two
   syntaxes read against their current documentation first. **Built 2026-11-28, first slice:** the widget, its query for five sources, Search with an
   open identity, what came back kept with who and when, a run reading it (`src/literature-*.ts`, 21 unit tests, a
-  browser test). **Left:** the appraisal dialog shared with Map to a vocabulary, with a reason for each decision and
-  PRISMA-S counts; works found by hand added by DOI; following references through OpenCitations; more than each
+  browser test). **Left:** appraisal as a widget of its own (revised 2026-11-29, see 232), each DOI a link, a reason
+  and whether the full text was reached for each decision, and PRISMA-S counts; works found by hand added by DOI; following references through OpenCitations; more than each
   source's first page; a worked example.
 - **A cooperative, turn-based training mission** ([233](docs/experiments/233-a-cooperative-turn-based-training-mission.md)):
   a research proposal written in a ChatGPT session, given 2026-11-26 to be written up and reviewed later. Nothing
@@ -1429,6 +1429,24 @@ thesis citation type, Word; the basemap under the cluster map is the practitione
    An experiment record first, with the survey of what exists, before any widget. **Begun 2026-11-16:** ORCID iDs and
    ROR IDs in the identity file and the project's membership; the running inventory is
    [docs/audits/open-science-inventory.md](docs/audits/open-science-inventory.md).
+   **Added 2026-11-29: journal requirements** (the practitioner: *"add specific journal requirements such that users
+   know how to configure their publications to fit every journal required spec. This will require some research."*).
+   Research first, open sources only, asking before downloading any file: which requirements can be read openly and
+   by machine, and under what licence. Candidates, from knowledge and to be checked: reference styles from the
+   Citation Style Language repository; reporting guidelines by design from EQUATOR (already in 183's guide); open
+   access, licence and charges from DOAJ, including journals that charge nothing; what may be shared, and when, from
+   Sherpa Romeo; ICMJE's recommendations. Word limits, abstract structure and figure specifications live in each
+   journal's own author guidelines, mostly prose, which is the hard part. The result would be a journal profile the
+   write-up is held against, saying where it does not fit; it never rewrites the author's text. Belongs with
+   [232](docs/experiments/232-terms-looked-up-and-appraised.md#literature-as-data-a-direction-2026-11-29): a publishing
+   charge is one of the inequalities that direction measures.
+   **Curated in a repository of their own** (the practitioner, the same day: *"We can curate those requirements in a
+   repo so they are readily accessible from FW"*, and *"Hopefully this way we can decrease the friction for open science
+   publishing."*). As census-tables is: each journal's profile with its sources and licence, pinned by commit and digest
+   in Fieldwork, read offline once fetched; and reviewed on a schedule, with the date last checked in each profile,
+   since author guidelines change. Where the repository lives, and creating it, are asked first.
+   **Now experiment [234](docs/experiments/234-journal-requirements-as-a-fetch.md)** (the practitioner, the same day:
+   *"can we curate enough of those requirements to make requirements look up as easy as a fetch?"*).
 
 ### 28. The 1854 map under the John Snow example
 

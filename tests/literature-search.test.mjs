@@ -98,6 +98,23 @@ test('OpenAlex\'s spent day is named at once, and a source that cannot be reache
   assert.match(run.sources[0].message,/a key in Credentials/);
   assert.equal(run.sources[1].outcome,'failed');
   assert.match(run.sources[1].message,/could not be reached: network down/);
+  assert.doesNotMatch(run.sources[1].message,/Semantic Scholar refusing/);
+});
+
+test('Semantic Scholar failing where the page cannot read why is waited out as a 429, and answers (2026-11-29)',async()=>{
+  let tries=0;const waits=[];
+  const run=await searchLiterature({query,sources:['semantic-scholar'],by:ME,now,wait:async ms=>{waits.push(ms);},
+    fetchJson:async()=>{tries++;if(tries<3)throw new TypeError('Failed to fetch');return {status:200,body:recorded('semantic-scholar').body};}});
+  assert.equal(run.sources[0].outcome,'answered');
+  assert.equal(tries,3);
+  assert.deepEqual(waits,[1000,2000]);
+});
+
+test('Semantic Scholar failing where the page cannot read why is named as a refusal, of its key or of too many requests (2026-11-29)',async()=>{
+  const run=await searchLiterature({query,sources:['semantic-scholar'],by:ME,now,wait:async()=>{},
+    fetchJson:async()=>{throw new TypeError('Failed to fetch');}});
+  assert.equal(run.sources[0].outcome,'failed');
+  assert.match(run.sources[0].message,/could not be reached: Failed to fetch\. From a page this is most often Semantic Scholar refusing, not an outage: either its key or too many requests\. Press Check/);
 });
 
 test('keys go only where each source takes them',()=>{

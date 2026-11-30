@@ -22,6 +22,7 @@ test('a terms table searched in three sources, kept with who and when, and read 
   test.setTimeout(120000);
   const errors=collectPageErrors(page);
   const asked=[];
+  const chunks=[];page.on('request',r=>{if(/\/chunks\/literature-config-/.test(r.url()))chunks.push(r.url());});
   for(const [pattern,source] of [[/api\.openalex\.org\/works/,'openalex'],[/ebi\.ac\.uk\/europepmc/,'europe-pmc'],
     [/api\.semanticscholar\.org\/graph/,'semantic-scholar']])
     await page.route(pattern,route=>{asked.push({source,url:route.request().url(),headers:route.request().headers()});
@@ -36,15 +37,30 @@ test('a terms table searched in three sources, kept with who and when, and read 
   await page.locator('.react-flow__node[data-id="lit"]').click();
   const inspector=page.locator('#inspector-content');
   await expect(inspector).toContainText('Find literature for each term');
+  // LOADED ON FIRST USE (2026-11-29): the dialog, the query translators and the search are not fetched until
+  // Configure… is pressed; the Inspector above was drawn without them.
+  expect(chunks,'the literature dialog is not loaded at startup').toEqual([]);
   await inspector.locator('#configure-step').click();
   const dialog=page.locator('#literature-config');
   await expect(dialog).toBeVisible();
+  expect(chunks.length,'the literature dialog loaded when Configure… was pressed').toBe(1);
   // EACH SOURCE'S QUERY, VERBATIM, BEFORE ANYTHING IS SENT.
   await expect(dialog.locator('[data-lit-translation="openalex"] .lit-query')).toHaveText('(Ebola OR "Ebola virus disease") AND (bats OR "fruit bats") AND mining');
   await expect(dialog.locator('[data-lit-translation="europe-pmc"] .lit-query')).toContainText('PUB_YEAR:[2014 TO 2024]');
   await expect(dialog.locator('[data-lit-translation="semantic-scholar"]')).toContainText('does not search full text');
   await expect(dialog.locator('[data-lit-translation="google-scholar"] a')).toHaveAttribute('href',/scholar\.google\.com\/scholar\?q=/);
   await expect(dialog.locator('[data-lit-translation="global-index-medicus"]')).toContainText('Created by AI');
+  // THE SCOPE CHOICES ARE RADIOS OF THEIR OWN SIZE, labels beside them inside the dialog (2026-11-29: a rule for text
+  // boxes stretched them across the box and pushed the labels out of it).
+  const box=await dialog.boundingBox();
+  for(const value of ['everything','title-abstract']){
+    const radio=await dialog.locator(`input[name="lit-scope"][value="${value}"]`).boundingBox();
+    expect(radio.width,`the ${value} radio`).toBeLessThan(40);
+    const label=await dialog.locator(`label:has(> input[name="lit-scope"][value="${value}"])`).boundingBox();
+    expect(label.x+label.width,`the ${value} label`).toBeLessThanOrEqual(box.x+box.width);
+    expect(label.height,`the ${value} label on one line`).toBeLessThan(60);
+  }
+  await dialog.locator('fieldset:has(input[name="lit-scope"])').screenshot({path:'test-results/literature-scope.png'});
   // NO IDENTITY, NO SEARCH.
   await expect(dialog.locator('#lit-search')).toBeDisabled();
   await expect(dialog.locator('[data-lit-search]')).toContainText('Open your identity first');
@@ -72,6 +88,10 @@ test('a terms table searched in three sources, kept with who and when, and read 
   await expect(dialog.locator('[data-lit-search]')).toContainText('14 works kept',{timeout:30000});
   await expect(dialog.locator('[data-lit-search]')).toContainText('5 received of 953');
   await expect(dialog.locator('[data-lit-search]')).toContainText('5 received of 369');
+  // THE WORKS FOUND CAN BE READ BEFORE APPLYING (2026-11-29), each title linked to its DOI where it has one.
+  await expect(dialog.locator('[data-lit-work]')).toHaveCount(14);
+  await expect(dialog.locator('.lit-works')).toContainText('Mapping the zoonotic niche of Ebola virus disease in Africa');
+  await expect(dialog.locator('.lit-works a[href="https://doi.org/10.7554/elife.04395"]')).toBeVisible();
   expect(asked.map(a=>a.source)).toEqual(['openalex','europe-pmc','semantic-scholar']);
   expect(asked.some(a=>a.source==='hand'),'Google Scholar and Global Index Medicus are never fetched').toBe(false);
   await dialog.screenshot({path:'test-results/literature-config.png'});

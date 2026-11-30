@@ -3,6 +3,41 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.208.0 — In development
+
+- **PR #13's review, four findings, each with a test that failed first:** a year read back from a shared workflow is
+  drawn in Find literature's works list only when it is a number, never as markup; when Configure… cannot be loaded,
+  the Inspector says so and asks for a reload; DHIS2's Check reports success only for a user, not for a sign-in page or
+  an empty body, and a check that stops is said and its button freed; Semantic Scholar's Check no longer guesses a
+  refused key from an answer given without one.
+- **Every key in Credentials with a Check** (the practitioner, 2026-11-29: *"Perhaps all credentials in the
+  credentials file should have a check button like supabase"*): GitHub, DHIS2, OpenAlex and Semantic Scholar beside
+  Supabase, each one request made as Fieldwork makes it, and the answer in words (`src/credential-checks.ts`).
+  A page can read only Semantic Scholar's successful answers: a refused key (403) and too many requests (429) both
+  arrive as a failed request. The search now waits such a failure out as it waits out a 429, and names it if every
+  try fails; Check waits too, and says when it cannot tell which (PR #13's review). With the practitioner's own key, measured
+  the same day: 429, 429, then 200.
+- **Find literature loads its dialog when Configure… is first pressed** (the practitioner, 2026-11-29: *"can we make
+  the 2 widgets lazy load?"*). The query translators, the search and the dialog are a chunk of their own, about 15 kB
+  less at startup, still stored for offline use. `find_literature_for_terms` 0.2.0, which also carries the works list.
+- **An ontology audit for gaps and drift** (`docs/audits/ontology-gaps-and-drift-2026-11-29.md`): no live widget's
+  mapping is complete, 168 declared terms are said by no code and 88 are referenced by nothing, alignment last
+  recorded when the vocabulary was half its size. Its fixes are proposed, not made.
+- **Appraise works, designed** (experiment 232): two screening stages as PRISMA counts them, criteria met or failed
+  for inclusion and exclusion, works and authored notes as two tables, notes editable in the step and in Notes, DOIs
+  checked against their titles, full-screen Configure…, and each part mapped to a standard for its receipt. Not built.
+- **Literature as data, a direction** (experiments 232 and 219, the practitioner, 2026-11-29): works read by time,
+  place and person with the epidemiology tools already here, author and institution networks, and what that shows of
+  open-science inequality in who produces evidence and who can read it. Journal requirements, curated in a repository so a lookup is a fetch: experiment 234, asked.
+- **The works a search found can be read in Configure…** (the practitioner, 2026-11-29): each title linked to its DOI,
+  its authors, year, journal, which sources found it and whether it is open. And **Data quality shows a list with its
+  own columns**, where an empty value column drew a column of "not recorded".
+- **Appraisal becomes a widget of its own** (experiment 232, revised 2026-11-29): recorded, not built. It is where a
+  work is judged with its DOI open, and where its authored note for the write-up is written.
+- **Radio buttons and checkboxes in a dialog's fields keep their own size** (the practitioner, 2026-11-29, on Find
+  literature's "What is searched"). A rule meant for text boxes stretched them across the box, which pushed their
+  labels outside it. Every dialog shares the fix; the literature browser test measures the radios and their labels.
+
 ## 0.207.0 — In development
 
 - **From the review of PR #12**, six findings, each reproduced and each with a test that failed first:

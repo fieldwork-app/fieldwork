@@ -1,6 +1,6 @@
 # 219 · What open science asks of a Fieldwork project
 
-_Created 2026-11-16 · Updated 2026-11-27_
+_Created 2026-11-16 · Updated 2026-11-29_
 
 **Status:** asked. Nothing built under this record itself; it goes on through identity and credentials
 ([218](218-an-identity-you-carry.md)), the Notes tab ([202](202-one-record-several-products.md)) and provenance (the
@@ -215,6 +215,16 @@ The practitioner, asked whether a literature search with no identity open is ref
 literature search ([232](232-terms-looked-up-and-appraised.md)), which asks for an identity
 ([218](218-an-identity-you-carry.md)) before it runs. Which other operations count as open-science ones is not
 listed here; it is to be asked as each is built.
+
+## Literature as data, and the inequalities it can show, 2026-11-29
+
+The practitioner: *"Hopefully this approach can shine a light on open science inequalities in production and
+access."* And: *"FW itself can help facilitate open science publications where gaps exist."* Then: *"Many parts of
+that road remain unpaved and untrodden. This is where we will enable FW to provide the most value."* Recorded as said,
+and designed in [232](232-terms-looked-up-and-appraised.md#literature-as-data-a-direction-2026-11-29): the works a
+search keeps read by time, place and person; who produces the evidence about a place and who can read it; and an open
+deposit where it is missing. The measuring instrument is itself unequal, so every count names its sources. Journal
+requirements, so a write-up can be fitted to the venue chosen, are TODO item 27.
 
 ## Open questions
 
