@@ -172,7 +172,9 @@ test('a wide file\'s column to map is chosen, and its first is mapped where none
   const dialog=page.locator('#join-config');
   await expect(dialog.locator('#join-value')).toBeVisible();
   expect(await dialog.locator('#join-value option').allInnerTexts()).toEqual(['The first · total','total','women']);
-  await expect(dialog.locator('option[value="measure"]')).toHaveCount(0);
+  await expect(dialog.locator('#join-key option[value="measure"], #join-category option[value="measure"]')).toHaveCount(0);
+  // As frames, the file's columns are one choice, said as its columns (Nigeria plays its years so).
+  await expect(dialog.locator('#join-frames option[value="measure"]')).toHaveText('each of its columns: total, women');
   await dialog.locator('#join-value').selectOption('women');
   await dialog.locator('#config-apply').click();
   await expect(page.locator('#inspector-content .standard-sentence')).toContainText('"women"');

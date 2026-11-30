@@ -89,8 +89,11 @@ export function openJoinConfig(view:JoinConfigView,esc:Escape):void{
         +`<option value="fuzzy"${d.normalisation==='fuzzy'?' selected':''}>Ignoring capitals, punctuation and spacing</option>`
         +`<option value="exact"${d.normalisation==='exact'?' selected':''}>Exactly as written, capitals aside</option></select></div>`
         // THE COLUMN TO MAP, where the file was wide (2026-11-30): its own columns, the first where none is chosen.
-        +(valueColumns.length?select('join-value','Column to map',valueColumns,d.valueColumn,`The first · ${valueColumns[0]}`):'')
+        +(valueColumns.length&&d.frameField!==made?select('join-value','Column to map',valueColumns,d.valueColumn,`The first · ${valueColumns[0]}`):'')
+        // FRAMES FROM THE FILE'S COLUMNS, one frame per column, said as its columns (Nigeria's years, 2026-11-30): the melt's
+        // key is a frame axis, never a column to name parts by or to class them by.
         +select('join-frames','Frames from (optional)',others,d.frameField,'No frames: one value per part')
+          .replace('</select>',made?`<option value="${esc(made)}"${d.frameField===made?' selected':''}>${esc(`each of its columns: ${valueColumns.join(', ')}`)}</option></select>`:'</select>')
         +select('join-category','Shade by a class (optional)',others.filter(c=>c!==d.frameField),d.categoryField,'No class: shade by the value');
       // BEFORE: the table as it reaches the step, and the parts of the area, by name.
       const t=view.table,parts=view.parts;

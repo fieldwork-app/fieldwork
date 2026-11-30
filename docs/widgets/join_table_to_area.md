@@ -131,7 +131,7 @@ the last frame's. A key repeated across frames is expected; a key repeated withi
 
 ### 2026-11-30 · The column to map, on a wide file (0.8.0)
 
-On a wide file, Configure… asks which of its columns to map, offering the file's own columns; with none chosen, the first is mapped and the receipt says so. Each part takes that column's value once, where the first stored row won and every part was reported as more than one row. The melt's key is no longer offered as the column naming each part, as frames or as a class, and the Before pane counts records.
+On a wide file, Configure… asks which of its columns to map, offering the file's own columns; with none chosen, the first is mapped and the receipt says so. Each part takes that column's value once, where the first stored row won and every part was reported as more than one row. The melt's key is no longer offered as the column naming each part or as a class; as frames it is offered as the file's columns, "each of its columns: ...", one frame per column, and the Before pane counts records.
 
 ### 2026-11-21 · The levels said before a run, and IDs joined on (0.6.0)
 
