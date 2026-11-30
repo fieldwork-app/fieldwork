@@ -1,0 +1,1519 @@
+{
+ "source": "crossref",
+ "recorded": "2026-11-30T11:35:52.834Z",
+ "request": "https://api.crossref.org/works/10.1590/0074-02760150048",
+ "status": 200,
+ "body": {
+  "status": "ok",
+  "message-type": "work",
+  "message-version": "1.0.0",
+  "message": {
+   "indexed": {
+    "date-parts": [
+     [
+      2026,
+      11,
+      17
+     ]
+    ],
+    "date-time": "2026-11-17T01:03:21Z",
+    "timestamp": 1794877401152,
+    "version": "4.9.1"
+   },
+   "reference-count": 135,
+   "publisher": "FapUNIFESP (SciELO)",
+   "issue": "1",
+   "content-domain": {
+    "domain": [],
+    "crossmark-restriction": false
+   },
+   "short-container-title": [
+    "Mem. Inst. Oswaldo Cruz"
+   ],
+   "published-print": {
+    "date-parts": [
+     [
+      2015,
+      2
+     ]
+    ]
+   },
+   "DOI": "10.1590/0074-02760150048",
+   "type": "journal-article",
+   "created": {
+    "date-parts": [
+     [
+      2015,
+      2,
+      28
+     ]
+    ],
+    "date-time": "2015-02-28T17:04:15Z",
+    "timestamp": 1425143055000
+   },
+   "page": "1-22",
+   "source": "Crossref",
+   "is-referenced-by-count": 177,
+   "title": [
+    "Bats and zoonotic viruses: can we confidently link bats with emerging deadly viruses?"
+   ],
+   "prefix": "10.1590",
+   "volume": "110",
+   "author": [
+    {
+     "given": "Ricardo",
+     "family": "Moratelli",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Fiocruz Mata Atlântica, Brasil"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Charles H",
+     "family": "Calisher",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Colorado State University, USA"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "member": "530",
+   "reference": [
+    {
+     "key": "ref1",
+     "series-title": "Bats of the Rocky Mountain West, natural history, ecology and conservation",
+     "author": "Adams RA",
+     "year": "2003"
+    },
+    {
+     "key": "ref2",
+     "doi-asserted-by": "crossref",
+     "first-page": "1999",
+     "DOI": "10.3201/eid2012.141280",
+     "article-title": "Replication and shedding of MERS-CoV in upper respiratory tract of inoculated dromedary camels",
+     "volume": "20",
+     "author": "Adney DR",
+     "year": "2014",
+     "journal-title": "Emerg Infect Dis"
+    },
+    {
+     "key": "ref3",
+     "first-page": "215",
+     "article-title": "Artificial roosts for bats: education and research. The \"be a bat's friend\" project of the Natural History Museum of the University of Florence",
+     "volume": "22",
+     "author": "Agnelli P",
+     "year": "2011",
+     "journal-title": "HYSTRIX"
+    },
+    {
+     "key": "ref4",
+     "series-title": "Bats, biology and behavior",
+     "author": "Altringham J",
+     "year": "1996"
+    },
+    {
+     "key": "ref5",
+     "series-title": "Bats, from evolution to conservation",
+     "author": "Altringham J",
+     "year": "2011",
+     "edition": "2nd"
+    },
+    {
+     "key": "ref6",
+     "doi-asserted-by": "crossref",
+     "first-page": "B47",
+     "DOI": "10.1093/geronj/46.2.B47",
+     "article-title": "Mammalian aging, metabolism and ecology: evidence from the bats and marsupials",
+     "volume": "46",
+     "author": "Austad SN",
+     "year": "1991",
+     "journal-title": "J Gerontol"
+    },
+    {
+     "key": "ref7",
+     "series-title": "The natural history of rabies",
+     "author": "Baer GM",
+     "year": "1991",
+     "edition": "2nd"
+    },
+    {
+     "key": "ref8",
+     "doi-asserted-by": "crossref",
+     "first-page": "1418",
+     "DOI": "10.1056/NEJMoa1404505",
+     "article-title": "Emergence of Zaire ebola virus disease in Guinea",
+     "volume": "371",
+     "author": "Baize S",
+     "year": "2014",
+     "journal-title": "N Engl J Med"
+    },
+    {
+     "key": "ref9",
+     "doi-asserted-by": "crossref",
+     "first-page": "415",
+     "DOI": "10.1111/1365-2656.12153",
+     "article-title": "Viral antibody dynamics in a chiropteran host",
+     "volume": "83",
+     "author": "Baker KS",
+     "year": "2013",
+     "journal-title": "J Anim Ecol"
+    },
+    {
+     "key": "ref10",
+     "doi-asserted-by": "crossref",
+     "first-page": "104",
+     "DOI": "10.1111/j.1863-2378.2012.01528.x",
+     "article-title": "Antiviral immune responses of bats: a review",
+     "volume": "60",
+     "author": "Baker ML",
+     "year": "2013",
+     "journal-title": "Zoonoses Public Health"
+    },
+    {
+     "key": "ref11",
+     "doi-asserted-by": "crossref",
+     "first-page": "2590",
+     "DOI": "10.1099/vir.0.045385-0",
+     "article-title": "Evidence of bat origin for Menangle virus, a zoonotic paramyxovirus first isolated from diseased pigs",
+     "volume": "93",
+     "author": "Barr JA",
+     "year": "2012",
+     "journal-title": "J Gen Virol"
+    },
+    {
+     "key": "ref12",
+     "doi-asserted-by": "crossref",
+     "first-page": "1",
+     "DOI": "10.2807/ese.17.40.20290-en",
+     "article-title": "Severe respiratory illness caused by a novel coronavirus in a patient transferred to the United Kingdom from the Middle East, September 2012",
+     "volume": "17",
+     "author": "Bermingham C",
+     "year": "2012",
+     "journal-title": "Euro Surveill"
+    },
+    {
+     "key": "ref13",
+     "doi-asserted-by": "crossref",
+     "first-page": "20837",
+     "DOI": "10.1073/pnas.1308817110",
+     "article-title": "Resolving the roles of immunity, pathogenesis and immigration for rabies persistence in vampire bats",
+     "volume": "110",
+     "author": "Blackwood JC",
+     "year": "2013",
+     "journal-title": "Proc Natl Acad Sci USA"
+    },
+    {
+     "key": "ref14",
+     "doi-asserted-by": "crossref",
+     "first-page": "227",
+     "DOI": "10.1126/science.1163874",
+     "article-title": "Bat white-nose syndrome: an emerging fungal pathogen?",
+     "volume": "323",
+     "author": "Blehert DS",
+     "year": "2009",
+     "journal-title": "Science"
+    },
+    {
+     "key": "ref15",
+     "doi-asserted-by": "crossref",
+     "first-page": "2962",
+     "DOI": "10.1016/j.cub.2014.10.077",
+     "article-title": "Nonecholocating fruit bats produce biosonar clicks with their wings",
+     "volume": "24",
+     "author": "Boonman A",
+     "year": "2014",
+     "journal-title": "Current Biology"
+    },
+    {
+     "key": "ref16",
+     "doi-asserted-by": "crossref",
+     "first-page": "16",
+     "DOI": "10.1093/geronj/13.Suppl_1.16",
+     "article-title": "The comparative biology of aging",
+     "volume": "13",
+     "author": "Bouliere F",
+     "year": "1958",
+     "journal-title": "J Gerontol"
+    },
+    {
+     "key": "ref17",
+     "doi-asserted-by": "crossref",
+     "first-page": "619",
+     "DOI": "10.1189/jlb.0310174",
+     "article-title": "Hibernation: the immune system at rest?",
+     "volume": "88",
+     "author": "Bouma HR",
+     "year": "2010",
+     "journal-title": "J Leukoc Biol"
+    },
+    {
+     "key": "ref18",
+     "article-title": "Bats as 'special' reservoirs for emerging zoonotic pathogens",
+     "author": "Brook CE",
+     "year": "2015",
+     "journal-title": "Trends Microbiol"
+    },
+    {
+     "key": "ref19",
+     "doi-asserted-by": "crossref",
+     "first-page": "273",
+     "DOI": "10.1016/j.dci.2010.08.011",
+     "article-title": "The two suborders of chiropterans have the canonical heavy-chain immunoglobulin (Ig) gene repertoire of eutherian mammals",
+     "volume": "35",
+     "author": "Butler JE",
+     "year": "2011",
+     "journal-title": "Dev Comp Immunol"
+    },
+    {
+     "key": "ref20",
+     "series-title": "Bats and viruses: from pathogen discovery to host genomics",
+     "volume-title": "Viruses in bats: a historic review",
+     "author": "Calisher CH",
+     "year": "2015"
+    },
+    {
+     "key": "ref21",
+     "doi-asserted-by": "crossref",
+     "first-page": "531",
+     "DOI": "10.1128/CMR.00017-06",
+     "article-title": "Bats: important reservoir hosts of emerging viruses",
+     "volume": "19",
+     "author": "Calisher CH",
+     "year": "2006",
+     "journal-title": "Clin Microbiol Rev"
+    },
+    {
+     "key": "ref22",
+     "doi-asserted-by": "crossref",
+     "first-page": "69",
+     "DOI": "10.1016/j.tmaid.2012.01.003",
+     "article-title": "The other rabies viruses: the emergence and importance of lyssaviruses from bats and other vertebrates",
+     "volume": "10",
+     "author": "Calisher CH",
+     "year": "2012",
+     "journal-title": "Travel Med Infect Dis"
+    },
+    {
+     "key": "ref23",
+     "first-page": "843",
+     "article-title": "Sur une grande epizootic de rage",
+     "volume": "25",
+     "author": "Carini A",
+     "year": "1911",
+     "journal-title": "Ann Inst Pasteur"
+    },
+    {
+     "key": "ref24",
+     "doi-asserted-by": "crossref",
+     "first-page": "19374",
+     "DOI": "10.1073/pnas.0609334103",
+     "article-title": "Global mammal distributions, biodiversity hotspots and conservation",
+     "volume": "103",
+     "author": "Ceballos G",
+     "year": "2006",
+     "journal-title": "Proc Natl Acad Sci USA"
+    },
+    {
+     "key": "ref25",
+     "doi-asserted-by": "crossref",
+     "first-page": "235",
+     "DOI": "10.3201/eid1202.051247",
+     "article-title": "Nipah virus-associated encephalitis outbreak, Siliguri, India",
+     "volume": "12",
+     "author": "Chadha MS",
+     "year": "2006",
+     "journal-title": "Emerg Infect Dis"
+    },
+    {
+     "key": "ref26",
+     "doi-asserted-by": "crossref",
+     "first-page": "1432",
+     "DOI": "10.1126/science.288.5470.1432",
+     "article-title": "Nipah virus: a recently emergent deadly paramyxovirus",
+     "volume": "288",
+     "author": "Chua KB",
+     "year": "2000",
+     "journal-title": "Science"
+    },
+    {
+     "key": "ref27",
+     "doi-asserted-by": "crossref",
+     "first-page": "145",
+     "DOI": "10.1016/S1286-4579(01)01522-2",
+     "article-title": "Isolation of Nipah virus from Malaysian island flying-foxes",
+     "volume": "4",
+     "author": "Chua KB",
+     "year": "2002",
+     "journal-title": "Microbes Infect"
+    },
+    {
+     "key": "ref28",
+     "doi-asserted-by": "crossref",
+     "first-page": "3681",
+     "DOI": "10.1073/pnas.1201243109",
+     "article-title": "Interdisciplinary approaches to understanding disease emergence: the past, present and future drives of Nipah virus emergence",
+     "volume": "110",
+     "author": "Daszak P",
+     "year": "2013",
+     "journal-title": "Proc Natl Acad Sci USA"
+    },
+    {
+     "key": "ref29",
+     "doi-asserted-by": "crossref",
+     "first-page": "55",
+     "DOI": "10.1089/vbz.2011.0674",
+     "article-title": "Naturally acquired rabies virus infections in wild-caught bats",
+     "volume": "12",
+     "author": "Davis A",
+     "year": "2012",
+     "journal-title": "Vector Borne Zoonotic Dis"
+    },
+    {
+     "key": "ref30",
+     "article-title": "Response to: linking bats to emerging diseases",
+     "volume": "311",
+     "author": "Dobson AP",
+     "year": "2006",
+     "journal-title": "Science"
+    },
+    {
+     "key": "ref31",
+     "doi-asserted-by": "crossref",
+     "first-page": "345",
+     "DOI": "10.1080/00222937508681865",
+     "article-title": "Conspectus of the suborders, families and genera of Chiroptera arranged according to their natural affinities",
+     "volume": "16",
+     "author": "Dobson GE",
+     "year": "1875",
+     "journal-title": "The Annals and Magazine of Natural History"
+    },
+    {
+     "key": "ref32",
+     "doi-asserted-by": "crossref",
+     "DOI": "10.1371/journal.pone.0006367",
+     "article-title": "Henipavirus RNA in African bats",
+     "volume": "4",
+     "author": "Drexler JF",
+     "year": "2009",
+     "journal-title": "PLoS ONE"
+    },
+    {
+     "key": "ref33",
+     "doi-asserted-by": "crossref",
+     "first-page": "449",
+     "DOI": "10.3201/eid1703.100526",
+     "article-title": "Amplification of emerging viruses in a bat colony",
+     "volume": "17",
+     "author": "Drexler JF",
+     "year": "2011",
+     "journal-title": "Emerg Infect Dis"
+    },
+    {
+     "key": "ref34",
+     "series-title": "Mammals of South America",
+     "first-page": "402",
+     "volume-title": "Genus Cynomops O Thomas, 1920",
+     "volume": "1",
+     "author": "Eger JL",
+     "year": "2008"
+    },
+    {
+     "key": "ref35",
+     "doi-asserted-by": "crossref",
+     "DOI": "10.1371/journal.pone.0067584",
+     "article-title": "Duration of maternal antibodies against canine distemper virus and Hendra virus in pteropid bats",
+     "volume": "8",
+     "author": "Epstein JH",
+     "year": "2013",
+     "journal-title": "PLoS ONE"
+    },
+    {
+     "key": "ref36",
+     "series-title": "Just bats",
+     "author": "Fenton MB",
+     "year": "1983"
+    },
+    {
+     "key": "ref37",
+     "doi-asserted-by": "crossref",
+     "first-page": "1998",
+     "DOI": "10.1126/science.311.5764.1098c",
+     "article-title": "Linking bats to emerging diseases",
+     "volume": "311",
+     "author": "Fenton MB",
+     "year": "2006",
+     "journal-title": "Science"
+    },
+    {
+     "key": "ref38",
+     "series-title": "Bats, a world of science and mystery",
+     "author": "Fenton MB",
+     "year": "2015"
+    },
+    {
+     "key": "ref39",
+     "doi-asserted-by": "crossref",
+     "first-page": "327",
+     "DOI": "10.3201/eid0204.960408",
+     "article-title": "Encephalitis caused by a lyssavirus in fruit bats in Australia",
+     "volume": "2",
+     "author": "Fraser GC",
+     "year": "1996",
+     "journal-title": "Emerg Infect Dis"
+    },
+    {
+     "key": "ref40",
+     "doi-asserted-by": "crossref",
+     "first-page": "1369",
+     "DOI": "10.1126/science.1259657",
+     "article-title": "Genomic surveillance elucidates Ebola virus origin and transmission during the 2014 outbreak",
+     "volume": "345",
+     "author": "Gire SK",
+     "year": "2014",
+     "journal-title": "Science"
+    },
+    {
+     "key": "ref41",
+     "doi-asserted-by": "crossref",
+     "first-page": "219",
+     "DOI": "10.3181/00379727-98-23996",
+     "article-title": "Fluorescent antibody staining of street and fixed rabies virus antigens",
+     "volume": "98",
+     "author": "Goldwasser RA",
+     "year": "1958",
+     "journal-title": "Proc Soc Exp Biol Med"
+    },
+    {
+     "key": "ref42",
+     "doi-asserted-by": "crossref",
+     "first-page": "378",
+     "DOI": "10.2307/1381392",
+     "article-title": "Wing-clapping sounds ofEonycteris spelaea(Pteropodidae) in Malaysia",
+     "volume": "69",
+     "author": "Gould EG",
+     "year": "1988",
+     "journal-title": "J Mammal"
+    },
+    {
+     "key": "ref43",
+     "series-title": "Flying foxes, fruit and blossom bats of Australia",
+     "author": "Hall L",
+     "year": "2000"
+    },
+    {
+     "key": "ref44",
+     "doi-asserted-by": "crossref",
+     "first-page": "1927",
+     "DOI": "10.1099/0022-1317-81-8-1927",
+     "article-title": "Isolation of Hendra virus from pteropid bats: a natural reservoir of Hendra virus",
+     "volume": "81",
+     "author": "Halpin K",
+     "year": "2000",
+     "journal-title": "J Gen Virol"
+    },
+    {
+     "key": "ref45",
+     "doi-asserted-by": "crossref",
+     "DOI": "10.1371/journal.pone.0002739",
+     "article-title": "Evidence of henipavirus infection in West African fruit bats",
+     "volume": "3",
+     "author": "Hayman DT",
+     "year": "2008",
+     "journal-title": "PLoS ONE"
+    },
+    {
+     "key": "ref46",
+     "doi-asserted-by": "crossref",
+     "first-page": "1697",
+     "DOI": "10.3201/eid1910.130946",
+     "article-title": "Close relative of human Middle East respiratory syndrome coronavirus in bat, South Africa",
+     "volume": "19",
+     "author": "Ithete NL",
+     "year": "2013",
+     "journal-title": "Emerg Infect Dis"
+    },
+    {
+     "key": "ref47",
+     "doi-asserted-by": "crossref",
+     "first-page": "502",
+     "DOI": "10.1016/0140-6736(90)90737-P",
+     "article-title": "Preliminary report: isolation of Ebola virus from monkeys imported to USA",
+     "volume": "335",
+     "author": "Jahrling PB",
+     "year": "1990",
+     "journal-title": "Lancet"
+    },
+    {
+     "key": "ref48",
+     "doi-asserted-by": "crossref",
+     "first-page": "569",
+     "DOI": "10.1016/S0140-6736(77)92000-1",
+     "article-title": "Isolation and partial characterisation of a new virus causing acute haemorrhagic fever in Zaire",
+     "volume": "1",
+     "author": "Johnson KM",
+     "year": "1977",
+     "journal-title": "Lancet"
+    },
+    {
+     "key": "ref49",
+     "doi-asserted-by": "crossref",
+     "first-page": "93",
+     "DOI": "10.3354/esr00182",
+     "article-title": "Carpe noctem: the importance of bats as bioindicators",
+     "volume": "8",
+     "author": "Jones G",
+     "year": "2009",
+     "journal-title": "Endanger Species Res"
+    },
+    {
+     "key": "ref50",
+     "first-page": "25",
+     "article-title": "A synopsis of the families of bats, part VII",
+     "volume": "25",
+     "author": "Koopman KF",
+     "year": "1984",
+     "journal-title": "Bat Research News"
+    },
+    {
+     "key": "ref51",
+     "series-title": "Chiroptera: systematics.Handbuch der zoologie",
+     "volume": "8",
+     "author": "Koopman KF",
+     "year": "1994"
+    },
+    {
+     "key": "ref52",
+     "doi-asserted-by": "crossref",
+     "first-page": "1953",
+     "DOI": "10.1056/NEJMoa030781",
+     "article-title": "A novel coronavirus associated with severe acute respiratory syndrome",
+     "volume": "348",
+     "author": "Ksiazek TG",
+     "year": "2003",
+     "journal-title": "N Engl J Med"
+    },
+    {
+     "key": "ref53",
+     "doi-asserted-by": "crossref",
+     "first-page": "1",
+     "DOI": "10.1111/j.1749-6632.2011.06004.x",
+     "article-title": "Ecosystem services provided by bats",
+     "volume": "1223",
+     "author": "Kunz TH",
+     "year": "2011",
+     "journal-title": "Ann NY Acad Sci"
+    },
+    {
+     "key": "ref54",
+     "series-title": "Walker's bats of the world",
+     "first-page": "1",
+     "volume-title": "Bats of the world: an introduction",
+     "author": "Kunz TH",
+     "year": "1994"
+    },
+    {
+     "key": "ref55",
+     "doi-asserted-by": "crossref",
+     "first-page": "948",
+     "DOI": "10.1126/science.341.6149.948",
+     "article-title": "Link to MERS virus underscores bat's puzzling threat",
+     "volume": "341",
+     "author": "Kupferschmidt K",
+     "year": "2013",
+     "journal-title": "Science"
+    },
+    {
+     "key": "ref56",
+     "doi-asserted-by": "crossref",
+     "first-page": "14040",
+     "DOI": "10.1073/pnas.0506735102",
+     "article-title": "Severe acute respiratory syndrome coronavirus-like virus in Chinese horseshoe bats",
+     "volume": "102",
+     "author": "Lau SK",
+     "year": "2005",
+     "journal-title": "Proc Natl Acad Sci USA"
+    },
+    {
+     "key": "ref57",
+     "doi-asserted-by": "crossref",
+     "first-page": "1271",
+     "DOI": "10.1016/S0140-6736(95)90925-7",
+     "article-title": "Isolation and partial characterization of a new strain of Ebola virus",
+     "volume": "345",
+     "author": "Le Guenno B",
+     "year": "1995",
+     "journal-title": "Lancet"
+    },
+    {
+     "key": "ref58",
+     "doi-asserted-by": "crossref",
+     "first-page": "575",
+     "DOI": "10.1038/438575a",
+     "article-title": "Fruit bats as reservoirs of Ebola virus",
+     "volume": "438",
+     "author": "Leroy EM",
+     "year": "2005",
+     "journal-title": "Nature"
+    },
+    {
+     "key": "ref59",
+     "doi-asserted-by": "crossref",
+     "first-page": "676",
+     "DOI": "10.1126/science.1118391",
+     "article-title": "Bats are natural reservoirs of SARS-like coronaviruses",
+     "volume": "310",
+     "author": "Li WD",
+     "year": "2005",
+     "journal-title": "Science"
+    },
+    {
+     "key": "ref60",
+     "first-page": "165",
+     "article-title": "A transmissão da raiva dos herbívoros pelos morcegos hematófagos da familia Desmondontidae",
+     "volume": "1",
+     "author": "Lima EQ",
+     "year": "1934",
+     "journal-title": "Rev Dep Nac Prod Anim"
+    },
+    {
+     "key": "ref61",
+     "series-title": "Seed dispersal by bats in the Neotropics",
+     "author": "Lobova TA",
+     "year": "2009"
+    },
+    {
+     "key": "ref62",
+     "series-title": "Proceedings of the Fifth International Bat Research Conference",
+     "first-page": "245",
+     "volume-title": "The use of fetal membrane data in assessing chiropteran phylogeny",
+     "author": "Luckett WP",
+     "year": "1980"
+    },
+    {
+     "key": "ref63",
+     "first-page": "1",
+     "article-title": "A comparison of bats and rodents as reservoirs of zoonotic viruses: are bats special?",
+     "volume": "280",
+     "author": "Luis AD",
+     "year": "2013",
+     "journal-title": "Proc Biol Sci"
+    },
+    {
+     "key": "ref64",
+     "doi-asserted-by": "crossref",
+     "first-page": "20",
+     "DOI": "10.1016/j.cell.2014.12.003",
+     "article-title": "Reservoir host immune responses to emerging zoonotic viruses",
+     "volume": "160",
+     "author": "Mandl JN",
+     "year": "2015",
+     "journal-title": "Cell"
+    },
+    {
+     "key": "ref65",
+     "doi-asserted-by": "crossref",
+     "DOI": "10.1371/journal.ppat.1002836",
+     "article-title": "Cedar virus: a novel henipavirus isolated from Australian bats",
+     "volume": "8",
+     "author": "Marsh GA",
+     "year": "2012",
+     "journal-title": "PLoS Pathog"
+    },
+    {
+     "key": "ref66",
+     "doi-asserted-by": "crossref",
+     "first-page": "1351",
+     "DOI": "10.1126/science.215.4538.1351",
+     "article-title": "Mammalian evolution and the Great American Interchange",
+     "volume": "215",
+     "author": "Marshall LG",
+     "year": "1982",
+     "journal-title": "Science"
+    },
+    {
+     "key": "ref67",
+     "series-title": "Bats (Chiroptera) as vectors of diseases and parasites",
+     "first-page": "25",
+     "volume-title": "Bats as potential reservoir hosts for vector-borne diseases",
+     "author": "Melaun C",
+     "year": "2014"
+    },
+    {
+     "key": "ref68",
+     "doi-asserted-by": "crossref",
+     "first-page": "1819",
+     "DOI": "10.3201/eid1911.131172",
+     "article-title": "Middle East respiratory syndrome coronavirus in bats, Saudi Arabia",
+     "volume": "19",
+     "author": "Memish ZA",
+     "year": "2013",
+     "journal-title": "Emerg Infect Dis"
+    },
+    {
+     "key": "ref69",
+     "doi-asserted-by": "crossref",
+     "first-page": "583",
+     "DOI": "10.4161/viru.22330",
+     "article-title": "Pathology in euthermic bats with white nose syndrome suggests a natural manifestation of immune reconstitution inflammatory syndrome",
+     "volume": "3",
+     "author": "Meteyer CU",
+     "year": "2012",
+     "journal-title": "Virulence"
+    },
+    {
+     "key": "ref70",
+     "series-title": "Old World fruit bats: an action plan for their conservation",
+     "author": "Mickleburgh SP",
+     "year": "1992"
+    },
+    {
+     "key": "ref71",
+     "series-title": "Methods for trapping and sampling small mammals for virologic testing",
+     "author": "Mills JN",
+     "year": "1995"
+    },
+    {
+     "key": "ref72",
+     "doi-asserted-by": "crossref",
+     "DOI": "10.1371/journal.pone.0029773",
+     "article-title": "Diseases and causes of death in European bats: dynamics in disease susceptibility and infection rates",
+     "volume": "6",
+     "author": "Mühldorfer K",
+     "year": "2011",
+     "journal-title": "PLoS ONE"
+    },
+    {
+     "key": "ref73",
+     "doi-asserted-by": "crossref",
+     "first-page": "573",
+     "DOI": "10.1111/j.1469-185X.2007.00026.x",
+     "article-title": "The role of frugivorous bats in tropical forest succession",
+     "volume": "82",
+     "author": "Muscarella R",
+     "year": "2007",
+     "journal-title": "Biol Rev"
+    },
+    {
+     "key": "ref74",
+     "doi-asserted-by": "crossref",
+     "first-page": "853",
+     "DOI": "10.1038/35002501",
+     "article-title": "Biodiversity hotspots for conservation priorities",
+     "volume": "403",
+     "author": "Myers N",
+     "year": "2000",
+     "journal-title": "Nature"
+    },
+    {
+     "key": "ref75",
+     "first-page": "507",
+     "article-title": "Beitrag zum studium der aetiologie der tollwuth",
+     "volume": "43",
+     "author": "Negri A",
+     "year": "1903",
+     "journal-title": "Z Hyg Infektionskr"
+    },
+    {
+     "key": "ref76",
+     "series-title": "Walker's bats of the world",
+     "author": "Nowak R",
+     "year": "1994"
+    },
+    {
+     "key": "ref77",
+     "doi-asserted-by": "crossref",
+     "first-page": "662",
+     "DOI": "10.1126/science.1229237",
+     "article-title": "The placental mammal ancestor and the post-KPg radiation of placentals",
+     "volume": "339",
+     "author": "O'Leary MA",
+     "year": "2013",
+     "journal-title": "Science"
+    },
+    {
+     "key": "ref78",
+     "doi-asserted-by": "crossref",
+     "first-page": "741",
+     "DOI": "10.3201/eid2005.130539",
+     "article-title": "Bat flight and zoonotic viruses",
+     "volume": "20",
+     "author": "O'Shea TJ",
+     "year": "2014",
+     "journal-title": "Emerg Infect Dis"
+    },
+    {
+     "key": "ref79",
+     "doi-asserted-by": "crossref",
+     "first-page": "1759",
+     "DOI": "10.3390/v6041759",
+     "article-title": "Filoviruses in bats: current knowledge and future directions",
+     "volume": "6",
+     "author": "Olival KJ",
+     "year": "2014",
+     "journal-title": "Viruses"
+    },
+    {
+     "key": "ref80",
+     "doi-asserted-by": "crossref",
+     "DOI": "10.1371/journal.pone.0019156",
+     "article-title": "Alphacoronaviruses in New World bats: prevalence, persistence, phylogeny and potential for interaction with humans",
+     "volume": "6",
+     "author": "Osborne C",
+     "year": "2011",
+     "journal-title": "PLoS ONE"
+    },
+    {
+     "key": "ref81",
+     "doi-asserted-by": "crossref",
+     "first-page": "261",
+     "DOI": "10.1186/1471-2164-13-261",
+     "article-title": "The immune gene repertoire of an important viral reservoir, the Australian black flying-fox",
+     "volume": "13",
+     "author": "Papenfuss AT",
+     "year": "2012",
+     "journal-title": "BMC Genomics"
+    },
+    {
+     "key": "ref82",
+     "doi-asserted-by": "crossref",
+     "first-page": "457",
+     "DOI": "10.1128/MMBR.00004-08",
+     "article-title": "Cross-species viral transmission and the emergence of new epidemic diseases",
+     "volume": "72",
+     "author": "Parrish CR",
+     "year": "2008",
+     "journal-title": "Microbiol Mol Biol Rev"
+    },
+    {
+     "key": "ref83",
+     "doi-asserted-by": "crossref",
+     "first-page": "101",
+     "DOI": "10.1080/00034983.1936.11684921",
+     "article-title": "The transmission of paralytic rabies in Trinidad by the vampire bat (Desmodus rotundus murinusWagner, 1840)",
+     "volume": "30",
+     "author": "Pawan JL",
+     "year": "1936",
+     "journal-title": "Ann Trop Med Parasitol"
+    },
+    {
+     "key": "ref84",
+     "doi-asserted-by": "crossref",
+     "first-page": "173",
+     "DOI": "10.1080/00034983.1948.11685359",
+     "article-title": "Fruit-eating bats and paralytic rabies in Trinidad",
+     "volume": "42",
+     "author": "Pawan JL",
+     "year": "1948",
+     "journal-title": "Ann Trop Med Parasitol"
+    },
+    {
+     "key": "ref85",
+     "series-title": "Ecology, evolution and behavior of bats",
+     "first-page": "3",
+     "volume-title": "Flying primates: crashed, or crashed through?",
+     "author": "Pettigrew JD",
+     "year": "1995"
+    },
+    {
+     "key": "ref86",
+     "doi-asserted-by": "crossref",
+     "first-page": "20142124",
+     "DOI": "10.1098/rspb.2014.2124",
+     "article-title": "Ecological dynamics of emerging bat virus spillover",
+     "volume": "282",
+     "author": "Plowright RK",
+     "year": "2015",
+     "journal-title": "Proc Biol Sci"
+    },
+    {
+     "key": "ref87",
+     "doi-asserted-by": "crossref",
+     "first-page": "1366",
+     "DOI": "10.1093/gerona/60.11.1366",
+     "article-title": "A new field record for bat longevity",
+     "volume": "60",
+     "author": "Podlutsky AJ",
+     "year": "2005",
+     "journal-title": "J Gerontol A Biol Sci Med Sci"
+    },
+    {
+     "key": "ref88",
+     "doi-asserted-by": "crossref",
+     "first-page": "2001",
+     "DOI": "10.1128/JVI.79.4.2001-2009.2005",
+     "article-title": "Identification of a novel coronavirus in bats",
+     "volume": "79",
+     "author": "Poon LL",
+     "year": "2005",
+     "journal-title": "J Virol"
+    },
+    {
+     "key": "ref89",
+     "first-page": "1339",
+     "article-title": "Isolation of MERS coronavirus from a dromedary camel, Qatar, 2014",
+     "volume": "20",
+     "author": "Raj VS",
+     "year": "2014",
+     "journal-title": "Emerg Infect Dis"
+    },
+    {
+     "key": "ref90",
+     "doi-asserted-by": "crossref",
+     "first-page": "1042",
+     "DOI": "10.3201/eid1107.041350",
+     "article-title": "Nipah virus in Lyle's flying foxes, Cambodia",
+     "volume": "11",
+     "author": "Reynes JM",
+     "year": "2005",
+     "journal-title": "Emerg Infect Dis"
+    },
+    {
+     "key": "ref91",
+     "doi-asserted-by": "crossref",
+     "first-page": "1394",
+     "DOI": "10.1126/science.1085952",
+     "article-title": "Characterization of a novel coronavirus associated with severe acute respiratory syndrome",
+     "volume": "300",
+     "author": "Rota PA",
+     "year": "2003",
+     "journal-title": "Science"
+    },
+    {
+     "key": "ref92",
+     "doi-asserted-by": "crossref",
+     "first-page": "476",
+     "DOI": "10.4269/ajtmh.1997.57.476",
+     "article-title": "Investigation of gray-headed flying foxes (Pteropus poliocephalus) (Megachiroptera: Pteropodidae) and mosquitoes in the ecology of Ross River virus in Australia",
+     "volume": "57",
+     "author": "Ryan PA",
+     "year": "1997",
+     "journal-title": "Am J Trop Med Hyg"
+    },
+    {
+     "key": "ref93",
+     "doi-asserted-by": "crossref",
+     "first-page": "183",
+     "DOI": "10.1111/j.1095-8312.1995.tb01031.x",
+     "article-title": "Evolution of nocturnality in bats: potential competitors and predators during their early history",
+     "volume": "54",
+     "author": "Rydell J",
+     "year": "1995",
+     "journal-title": "Biol J Linn Soc Lond"
+    },
+    {
+     "key": "ref94",
+     "doi-asserted-by": "crossref",
+     "first-page": "17",
+     "DOI": "10.15252/emmm.201404792",
+     "article-title": "Investigating the zoonotic origin of the West African Ebola epidemic",
+     "volume": "7",
+     "author": "Saéz AM",
+     "year": "2015",
+     "journal-title": "EMBO Mol Med"
+    },
+    {
+     "key": "ref95",
+     "doi-asserted-by": "crossref",
+     "first-page": "167",
+     "DOI": "10.1007/BF00936097",
+     "article-title": "Bat pollitation ofEncholirium glaziovii, a terrestrial bromeliad",
+     "volume": "168",
+     "author": "Sazima I",
+     "year": "1989",
+     "journal-title": "Plant Syst Evol"
+    },
+    {
+     "key": "ref96",
+     "doi-asserted-by": "crossref",
+     "first-page": "725",
+     "DOI": "10.1093/aob/mcg190",
+     "article-title": "Dyssochroma viridiflorum(Solanaceae), a reproductively bat-dependent, epiphyte from the Atlantic rainforest in Brazil",
+     "volume": "92",
+     "author": "Sazima M",
+     "year": "2003",
+     "journal-title": "Annals of Botany"
+    },
+    {
+     "key": "ref97",
+     "doi-asserted-by": "crossref",
+     "first-page": "1",
+     "DOI": "10.1038/ncomms3212",
+     "article-title": "Genome analysis reveals insights into physiology and longevity of the Brandt's batMyotis brandtii",
+     "volume": "4",
+     "author": "Seim I",
+     "year": "2013",
+     "journal-title": "Nat Commun"
+    },
+    {
+     "key": "ref98",
+     "doi-asserted-by": "crossref",
+     "first-page": "642",
+     "DOI": "10.5694/j.1326-5377.1995.tb126050.x",
+     "article-title": "Infection of humans and horses by a newly described morbillivirus",
+     "volume": "162",
+     "author": "Selvey LA",
+     "year": "1995",
+     "journal-title": "Med J Aust"
+    },
+    {
+     "key": "ref99",
+     "doi-asserted-by": "crossref",
+     "first-page": "290",
+     "DOI": "10.4269/ajtmh.1978.27.290",
+     "article-title": "Venezuelan encephalitis virus infection in neotropical bats. I. Natural infection in a Guatemalan enzootic focus",
+     "volume": "27",
+     "author": "Seymour C",
+     "year": "1978",
+     "journal-title": "Am J Trop Med Hyg"
+    },
+    {
+     "key": "ref100",
+     "doi-asserted-by": "crossref",
+     "first-page": "297",
+     "DOI": "10.4269/ajtmh.1978.27.297",
+     "article-title": "Venezuelan encephalitis virus infection in neotropical bats. II. Experimental infections",
+     "volume": "27",
+     "author": "Seymour C",
+     "year": "1978",
+     "journal-title": "Am J Trop Med Hyg"
+    },
+    {
+     "key": "ref101",
+     "article-title": "Transcriptome sequencing and annotation for the Jamaican fruit bat (Artibeus jamaicensis)",
+     "volume": "7",
+     "author": "Shaw TI",
+     "year": "2012",
+     "journal-title": "PLoS ONE"
+    },
+    {
+     "key": "ref102",
+     "series-title": "Primates and their relatives in phylogenetic perspective",
+     "first-page": "1",
+     "volume-title": "The importance of methods: Archontan phylogeny and cladistics analysis of morphological data",
+     "author": "Simmons NB",
+     "year": "1993"
+    },
+    {
+     "key": "ref103",
+     "first-page": "1",
+     "article-title": "The case for chiropteran monophyly",
+     "volume": "3103",
+     "author": "Simmons NB",
+     "year": "1994",
+     "journal-title": "Am Mus Novit"
+    },
+    {
+     "key": "ref104",
+     "series-title": "Ecology, evolution and behavior of bats",
+     "first-page": "27",
+     "volume-title": "Bat relationships and the origin of flight",
+     "author": "Simmons NB",
+     "year": "1995"
+    },
+    {
+     "key": "ref105",
+     "series-title": "Bat biology and conservation",
+     "first-page": "3",
+     "volume-title": "A reappraisal of interfamilial relationships of bats",
+     "author": "Simmons NB",
+     "year": "1998"
+    },
+    {
+     "key": "ref106",
+     "series-title": "Mammal species of the world: a taxonomic and geographic reference",
+     "first-page": "312",
+     "volume-title": "Order Chiroptera",
+     "volume": "1",
+     "author": "Simmons NB",
+     "year": "2005",
+     "edition": "3rd"
+    },
+    {
+     "key": "ref107",
+     "first-page": "1",
+     "article-title": "Phylogenetic relationships of Icaronycteris, Archaeonycteris, Hassianycteris and Palaeochiropteryx to extant bat lineages with comments on the evolution of echolocation and foraging strategies in Microchiroptera",
+     "volume": "235",
+     "author": "Simmons NB",
+     "year": "1998",
+     "journal-title": "B Am Mus Nat Hist"
+    },
+    {
+     "key": "ref108",
+     "doi-asserted-by": "crossref",
+     "first-page": "239",
+     "DOI": "10.2307/2992261",
+     "article-title": "Approaches, methods and the future of the chiropteran monophyly controversy: a reply to J. D. Pettigrew",
+     "volume": "40",
+     "author": "Simmons NB",
+     "year": "1991",
+     "journal-title": "Syst Zool"
+    },
+    {
+     "key": "ref109",
+     "doi-asserted-by": "crossref",
+     "first-page": "818",
+     "DOI": "10.1038/nature06549",
+     "article-title": "Primitive Early Eocene bat from Wyoming and the evolution of flight and echolocation",
+     "volume": "451",
+     "author": "Simmons NB",
+     "year": "2008",
+     "journal-title": "Nature"
+    },
+    {
+     "key": "ref110",
+     "first-page": "1",
+     "article-title": "The mammals of Paracou, French Guiana: a Neotropical lowland rainforest fauna, part 1, bats",
+     "volume": "237",
+     "author": "Simmons NB",
+     "year": "1998",
+     "journal-title": "B Am Mus Nat Hist"
+    },
+    {
+     "key": "ref111",
+     "doi-asserted-by": "crossref",
+     "first-page": "631",
+     "DOI": "10.1126/science.1204210",
+     "article-title": "Floral acoustics: conspicuous echoes of a dish-shaped leaf attract bat pollinators",
+     "volume": "333",
+     "author": "Simon R",
+     "year": "2011",
+     "journal-title": "Science"
+    },
+    {
+     "key": "ref112",
+     "doi-asserted-by": "crossref",
+     "first-page": "4866",
+     "DOI": "10.1128/JVI.03649-13",
+     "article-title": "Middle East respiratory syndrome coronavirus 4a protein is a double-stranded RNA-binding protein that suppresses PACT-induced activation of RIG-I and MDA5 in the innate antiviral response",
+     "volume": "88",
+     "author": "Siu KL",
+     "year": "2014",
+     "journal-title": "J Virol"
+    },
+    {
+     "key": "ref113",
+     "doi-asserted-by": "crossref",
+     "first-page": "6241",
+     "DOI": "10.1073/pnas.111551998",
+     "article-title": "Integrating fossil and molecular data reconstruct bat echolocation",
+     "volume": "98",
+     "author": "Springer MS",
+     "year": "2001",
+     "journal-title": "Proc Natl Acad Sci USA"
+    },
+    {
+     "key": "ref114",
+     "first-page": "329",
+     "article-title": "Isolation of rabies virus from fetal tissues ofTadarida brasiliensis",
+     "volume": "25",
+     "author": "Steece R",
+     "year": "1989",
+     "journal-title": "J Wildl Dis"
+    },
+    {
+     "key": "ref115",
+     "doi-asserted-by": "crossref",
+     "first-page": "418",
+     "DOI": "10.4269/ajtmh.1966.15.418",
+     "article-title": "Studies of arthropod-borne virus infections in Chiroptera. IV. Immune response of big brown bat (Eptesicus f. fuscus) maintained at various environmental temperatures to experimental Japanese B encephalitis virus infection",
+     "volume": "15",
+     "author": "Sulkin SE",
+     "year": "1966",
+     "journal-title": "Am J Trop Med Hyg"
+    },
+    {
+     "key": "ref116",
+     "doi-asserted-by": "crossref",
+     "first-page": "321",
+     "DOI": "10.3201/eid0204.960407",
+     "article-title": "Experimental inoculation of plants and animals with Ebola virus",
+     "volume": "2",
+     "author": "Swanepoel R",
+     "year": "1996",
+     "journal-title": "Emerg Infect Dis"
+    },
+    {
+     "key": "ref117",
+     "doi-asserted-by": "crossref",
+     "first-page": "1847",
+     "DOI": "10.3201/eid1312.071115",
+     "article-title": "Studies of reservoir hosts for Marburg virus",
+     "volume": "13",
+     "author": "Swanepoel R",
+     "year": "2007",
+     "journal-title": "Emerg Infect Dis"
+    },
+    {
+     "key": "ref118",
+     "series-title": "Evolutionary history of bats: fossils, molecules and morphology",
+     "first-page": "1",
+     "volume-title": "Phylogenies, fossils and functional genes: the evolution of echolocation in bats",
+     "author": "Teeling EC",
+     "year": "2012"
+    },
+    {
+     "key": "ref119",
+     "doi-asserted-by": "crossref",
+     "DOI": "10.1371/journal.ppat.1000536",
+     "article-title": "Isolation of genetically diverse Marburg viruses from Egyptian fruit bats",
+     "volume": "5",
+     "author": "Towner JS",
+     "year": "2009",
+     "journal-title": "PLoS Pathog"
+    },
+    {
+     "key": "ref120",
+     "doi-asserted-by": "crossref",
+     "DOI": "10.1371/journal.ppat.1000212",
+     "article-title": "Newly discovered Ebola virus associated with hemorrhagic fever outbreak in Uganda",
+     "volume": "4",
+     "author": "Towner JS",
+     "year": "2008",
+     "journal-title": "PLoS Pathog"
+    },
+    {
+     "key": "ref121",
+     "doi-asserted-by": "crossref",
+     "first-page": "321",
+     "DOI": "10.1644/1545-1542(2004)085<0321:PRARCF>2.0.CO;2",
+     "article-title": "Phylogenetic relationships among recent chiropteran families and the importance of choosing appropriate out-group taxa",
+     "volume": "85",
+     "author": "Van Den Bussche RA",
+     "year": "2004",
+     "journal-title": "J Mammal"
+    },
+    {
+     "key": "ref122",
+     "doi-asserted-by": "crossref",
+     "first-page": "108",
+     "DOI": "10.1111/j.1744-7429.2010.00632.x",
+     "article-title": "Sources of assimilated proteins in Old and New World phytophagous bats",
+     "volume": "43",
+     "author": "Voig CC",
+     "year": "2011",
+     "journal-title": "Biotropica"
+    },
+    {
+     "key": "ref123",
+     "doi-asserted-by": "crossref",
+     "first-page": "1",
+     "DOI": "10.1206/0003-0090(2001)263<0003:TMOPFG>2.0.CO;2",
+     "article-title": "The mammals of Paracou, French Guiana, a Neotropical lowland rainforest fauna, part 2, nonvolant species",
+     "volume": "263",
+     "author": "Voss R",
+     "year": "2001",
+     "journal-title": "B Am Mus Nat Hist"
+    },
+    {
+     "key": "ref124",
+     "doi-asserted-by": "crossref",
+     "first-page": "1949",
+     "DOI": "10.3201/eid1112.050613",
+     "article-title": "Bat Nipah virus, Thailand",
+     "volume": "11",
+     "author": "Wacharapluesadee S",
+     "year": "2005",
+     "journal-title": "Emerg Infect Dis"
+    },
+    {
+     "key": "ref125",
+     "doi-asserted-by": "crossref",
+     "first-page": "438",
+     "DOI": "10.1098/rsbl.2010.0267",
+     "article-title": "Emerging diseases in Chiroptera: why bats?",
+     "volume": "6",
+     "author": "Wibbelt G",
+     "year": "2010",
+     "journal-title": "Biol Lett"
+    },
+    {
+     "key": "ref126",
+     "first-page": "1",
+     "article-title": "Cranial evidence for the monophyletic origin of bats",
+     "volume": "2911",
+     "author": "Wible JR",
+     "year": "1988",
+     "journal-title": "Am Mus Novit"
+    },
+    {
+     "key": "ref127",
+     "doi-asserted-by": "crossref",
+     "first-page": "124",
+     "DOI": "10.1046/j.1474-9728.2002.00020.x",
+     "article-title": "Life history, ecology and longevity in bats",
+     "volume": "1",
+     "author": "Wilkinson GS",
+     "year": "2002",
+     "journal-title": "Aging Cell"
+    },
+    {
+     "key": "ref128",
+     "doi-asserted-by": "crossref",
+     "first-page": "14",
+     "DOI": "10.2307/2412374",
+     "article-title": "Bat faunas: a trophic comparison",
+     "volume": "22",
+     "author": "Wilson DE",
+     "year": "1973",
+     "journal-title": "Syst Zool"
+    },
+    {
+     "key": "ref129",
+     "series-title": "Bats in question: the Smithsonian answer book",
+     "author": "Wilson DE",
+     "year": "1997"
+    },
+    {
+     "key": "ref130",
+     "series-title": "Mammal species of the world: a taxonomic and geographic reference",
+     "first-page": "2142",
+     "volume": "1",
+     "author": "Wilson DE",
+     "year": "2005",
+     "edition": "3rd"
+    },
+    {
+     "key": "ref131",
+     "doi-asserted-by": "crossref",
+     "first-page": "186",
+     "DOI": "10.2105/AJPH.44.2.186",
+     "article-title": "Bat rabies in Pennsylvania",
+     "volume": "44",
+     "author": "Witte EJ",
+     "year": "1954",
+     "journal-title": "Am J Public Health Nations Health"
+    },
+    {
+     "key": "ref132",
+     "doi-asserted-by": "crossref",
+     "DOI": "10.1371/journal.ppat.1003651",
+     "article-title": "Bats and viruses: friend or foe?",
+     "volume": "9",
+     "author": "Wynne JW",
+     "year": "2013",
+     "journal-title": "PLoS Pathog"
+    },
+    {
+     "key": "ref133",
+     "doi-asserted-by": "crossref",
+     "first-page": "456",
+     "DOI": "10.1126/science.1230835",
+     "article-title": "Comparative analysis of bat genomes provides insight into the evolution of flight and immunity",
+     "volume": "339",
+     "author": "Zhang G",
+     "year": "2013",
+     "journal-title": "Science"
+    },
+    {
+     "key": "ref134",
+     "doi-asserted-by": "crossref",
+     "first-page": "8014",
+     "DOI": "10.1128/JVI.00723-12",
+     "article-title": "A novel bat herpesvirus encodes homologues of major histocompatibility complex classes I and II, C-type lectin and a unique family of immune-related genes",
+     "volume": "86",
+     "author": "Zhang H",
+     "year": "2012",
+     "journal-title": "J Virol"
+    },
+    {
+     "key": "ref135",
+     "article-title": "IRF7 in the Australian black flying-fox,Pteropus alecto: evidence for a unique expression pattern and functional conservation",
+     "volume": "9",
+     "author": "Zhou P",
+     "year": "2014",
+     "journal-title": "PLoS ONE"
+    }
+   ],
+   "container-title": [
+    "Memórias do Instituto Oswaldo Cruz"
+   ],
+   "original-title": [],
+   "link": [
+    {
+     "URL": "http://www.scielo.br/pdf/mioc/v110n1/0074-0276-mioc-110-01-00001.pdf",
+     "content-type": "unspecified",
+     "content-version": "vor",
+     "intended-application": "similarity-checking"
+    }
+   ],
+   "deposited": {
+    "date-parts": [
+     [
+      2022,
+      4,
+      30
+     ]
+    ],
+    "date-time": "2022-04-30T22:47:49Z",
+    "timestamp": 1651358869000
+   },
+   "score": 1,
+   "resource": {
+    "primary": {
+     "URL": "http://www.scielo.br/scielo.php?script=sci_arttext&pid=S0074-02762015000100001&lng=en&tlng=en"
+    }
+   },
+   "subtitle": [],
+   "short-title": [],
+   "issued": {
+    "date-parts": [
+     [
+      2015,
+      2
+     ]
+    ]
+   },
+   "references-count": 135,
+   "journal-issue": {
+    "issue": "1",
+    "published-print": {
+     "date-parts": [
+      [
+       2015,
+       2
+      ]
+     ]
+    }
+   },
+   "alternative-id": [
+    "S0074-02762015000100001"
+   ],
+   "URL": "https://doi.org/10.1590/0074-02760150048",
+   "relation": {},
+   "ISSN": [
+    "0074-0276"
+   ],
+   "issn-type": [
+    {
+     "value": "0074-0276",
+     "type": "electronic"
+    }
+   ],
+   "subject": [],
+   "published": {
+    "date-parts": [
+     [
+      2015,
+      2
+     ]
+    ]
+   }
+  }
+ }
+}

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {termsQuery,readOpenAlex,readEuropePmc,readPmc,mergeWorks,searchLiterature,keyHeaders,
+import {termsQuery,readOpenAlex,readEuropePmc,readPmc,readCrossref,mergeWorks,searchLiterature,keyHeaders,
   literatureTable,normalDoi,WORK_COLUMNS} from '../build/literature-search.js';
 import {validateWorkflow,executeWorkflow} from '../build/core.js';
 import {blankWorkflow} from '../build/study-area.js';
@@ -174,4 +174,26 @@ test('a step saved with Semantic Scholar opens without it, and its kept search i
   assert.deepEqual(opened.nodes[1].params.sources,['openalex']);
   const {value}=literatureTable(opened.nodes[1],'r1','terms');
   assert.ok(value.rows.some(r=>r.key.found_in==='Semantic Scholar'),'still named as the source that found it');
+});
+
+/** A WORK FOUND BY HAND, ADDED BY ITS DOI (2026-11-30): what Crossref says it is, then in the run's table with who added
+ *  it, when and from which search; a DOI the search found already is not listed twice. Crossref recorded the same day. */
+test('a work added by DOI is read from Crossref and joins the run\'s table, once',async()=>{
+  const CR=JSON.parse(readFileSync(new URL('./fixtures/literature/crossref-scielo-bats.json',import.meta.url)));
+  const work=readCrossref(CR.body);
+  assert.equal(work.doi,'10.1590/0074-02760150048');
+  assert.match(work.title,/^Bats and zoonotic viruses/);
+  assert.equal(work.year,2015);assert.equal(work.venue,'Memórias do Instituto Oswaldo Cruz');
+  assert.equal(readCrossref({status:'ok'}),undefined,'an answer that is not a work');
+  const search=await searchLiterature({query,sources:['openalex'],by:ME,now,fetchJson:fetchFrom()});
+  const dup=search.works[0];
+  const node={id:'lit',type:'find_literature_for_terms',params:{label:'L',conceptColumn:'concept',termColumn:'term',sources:['openalex'],
+    search:{items:[search],added:[{work,by:ME,at:'2026-11-30T10:00:00.000Z',via:'SciELO'},
+      {work:{...dup,foundIn:[]},by:ME,at:'2026-11-30T10:01:00.000Z',via:'Google Scholar'}]}}};
+  const {value,receipt}=literatureTable(node,'r1','terms');
+  assert.equal(value.rows.length,search.works.length+1,'the duplicate is not listed twice');
+  const row=value.rows.find(r=>r.key.doi==='10.1590/0074-02760150048');
+  assert.equal(row.key.found_in,'by hand in SciELO, added by A. Practitioner');
+  assert.match(receipt.method,/1 work added by DOI, found by hand: 10\.1590\/0074-02760150048 \(SciELO, by A\. Practitioner/);
+  assert.match(receipt.facts,/fw:addedWorkCount 1/);
 });

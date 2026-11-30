@@ -9,7 +9,8 @@ shown in a local build is not a claim that it has been published.
   (4 of 12 keyed requests answered); PubMed Central added; medRxiv's preprints reached through Europe PMC, with a choice
   to leave preprints out; Cochrane systematic reviews only, by ISSN, in every source; SciELO, LILACS and the Cochrane
   Library as searches run by hand, none of them searchable from a page (measured). Semantic Scholar's Check in
-  Credentials, and its manual sections, are gone. `find_literature_for_terms` 0.3.0.
+  Credentials, and its manual sections, are gone. A work found by hand is added by its DOI, looked up in Crossref and
+  shown first, recorded with who added it and where it was found. `find_literature_for_terms` 0.3.0.
 - **A wide file is shown wide in every view of its step** (the practitioner, 2026-11-29: *"make sure there are no left
   overs"*): Data quality's Records and Quick look list the file's own columns, not *measure* and *value*; Results' search
   keeps a wide table wide, with "N of M rows"; Tabular data's import status and its node on the canvas count records and

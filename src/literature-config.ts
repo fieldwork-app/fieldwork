@@ -9,7 +9,7 @@ import {openConfigDialog} from './config-dialog.js';
 import {checkQuery,translate,toGoogleScholar,toGlobalIndexMedicus,toHandSearch,COCHRANE,type LiteratureQuery,type LiteratureSource} from './literature-query.js';
 /** The searches a person runs, by name. */
 const HAND_NAMES={'google-scholar':'Google Scholar','global-index-medicus':'Global Index Medicus',scielo:'SciELO',lilacs:'LILACS','cochrane-library':'Cochrane Library'} as const;
-import {searchLiterature,termsQuery,SEARCHED_SOURCES,SOURCE_NAMES,type Answer,type LiteratureSearchRun} from './literature-search.js';
+import {searchLiterature,termsQuery,readCrossref,normalDoi,SEARCHED_SOURCES,SOURCE_NAMES,HAND_SOURCES,CROSSREF_WORKS,type Answer,type LiteratureSearchRun,type Work} from './literature-search.js';
 import type {LiteratureKit} from './literature-ui.js';
 
 type Params=WorkflowNode<'find_literature_for_terms'>['params'];
@@ -62,6 +62,8 @@ export function openLiteratureConfig(kit:LiteratureKit,nodeId:string){
   if(!draft.termColumn&&columns.length)draft.termColumn=columns.find(c=>/term|keyword|word/i.test(c))??columns[Math.min(1,columns.length-1)]!;
   if(!draft.sources?.length)draft.sources=[...SEARCHED_SOURCES];
   let searching=false,failed='';
+  // A WORK FOUND BY HAND, BY ITS DOI (2026-11-30): typed, looked up in Crossref, shown, then added by the person.
+  let doiTyped='',doiVia:string=HAND_SOURCES[0],looked:Work|undefined,lookFailed='',looking=false;
   // THE YEARS AS TYPED (PR #12 review, 2026-11-29): "20" was dropped and the search went out with one bound, nothing
   // said. What was typed stays in the box; empty means no bound; anything else blocks Search and Apply until corrected.
   const typed={from:draft.years?.from!==undefined?String(draft.years.from):'',to:draft.years?.to!==undefined?String(draft.years.to):''};
@@ -110,6 +112,22 @@ export function openLiteratureConfig(kit:LiteratureKit,nodeId:string){
               +(hand?`<p><a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">Open this search in ${esc(name)}</a></p>`:'')
               +(t.notes.length?`<ul class="lit-notes">${t.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'')+'</div>';}).join('');
       const runs=d.search?.items??[];
+      const handAdd=(run:LiteratureSearchRun)=>{const added=d.search?.added??[];
+        return '<div class="lit-hand" data-lit-hand><h4>Add a work you found by hand</h4>'
+          +'<p class="description">From SciELO, LILACS, the Cochrane Library or anywhere else: its DOI, looked up in Crossref '
+          +'and shown before it is added. It is recorded as yours, with the time and where you found it.</p>'
+          +'<div class="field-row">'
+          +`<div class="field"><label class="field-label" for="lit-doi">DOI</label><input id="lit-doi" value="${esc(doiTyped)}" placeholder="10.1590/…"></div>`
+          +`<div class="field"><label class="field-label" for="lit-doi-via">Found in</label><select id="lit-doi-via">`
+          +HAND_SOURCES.map(v=>`<option value="${esc(v)}"${v===doiVia?' selected':''}>${esc(v)}</option>`).join('')+'</select></div></div>'
+          +`<button type="button" class="button" id="lit-doi-look"${looking?' disabled':''}>${looking?'Looking up…':'Look up'}</button>`
+          +(lookFailed?`<p class="notice notice-warning" role="alert">${esc(lookFailed)}</p>`:'')
+          +(looked?`<p data-lit-looked>Crossref says: <strong>${esc(looked.title)}</strong>${looked.authors?`, ${esc(looked.authors)}`:''}`
+            +`${looked.year?`, ${looked.year}`:''}${looked.venue?`, ${esc(looked.venue)}`:''}.</p>`
+            +`<button type="button" class="button primary" id="lit-doi-add"${kit.identity()?'':' disabled'}>Add this work</button>`:'')
+          +(added.length?'<ul class="lit-added">'+added.map(a=>`<li data-lit-added><a href="https://doi.org/${esc(encodeURI(a.work.doi??''))}" target="_blank" rel="noopener noreferrer">${esc(a.work.title)}</a> · `
+            +`${esc(a.via)}, added by ${esc(a.by.name)}${run.works.some(w=>w.key===a.work.key)?' (the search found it too)':''}</li>`).join('')+'</ul>':'')
+          +'</div>';};
       const act=`<div class="lit-search" data-lit-search>`
         +(who?`<p>Searching as <strong>${esc(who.name)}</strong>. The search is recorded as yours, with the time.</p>`
           :'<p class="notice">Open your identity first: a search is recorded as yours, and is refused without one. '
@@ -117,7 +135,7 @@ export function openLiteratureConfig(kit:LiteratureKit,nodeId:string){
         +`<button type="button" class="button primary" id="lit-search"${!who||!q||why||searching||!d.sources.length?' disabled':''}>`
         +(searching?'Searching…':runs.length?'Search again':'Search')+'</button>'
         +(failed?`<p class="notice" role="alert">${esc(failed)}</p>`:'')
-        +(runs.length?runSummary(runs.at(-1)!,esc)+worksFound(runs.at(-1)!,esc)
+        +(runs.length?runSummary(runs.at(-1)!,esc)+worksFound(runs.at(-1)!,esc)+handAdd(runs.at(-1)!)
           +(runs.length>1?`<p class="description">${runs.length-1} earlier search${runs.length===2?' is':'es are'} kept too; a run reads the last.</p>`:'')
           +(runs.at(-1)!.id&&!node.params.search?.items?.some(r=>r.id===runs.at(-1)!.id)?'<p class="notice">Apply keeps this search on the step.</p>':'')
           :'<p class="description">Nothing searched yet. A run reads what a search kept, and never searches itself.</p>')
@@ -147,12 +165,32 @@ export function openLiteratureConfig(kit:LiteratureKit,nodeId:string){
         d.sources=c.checked?SEARCHED_SOURCES.filter(x=>x===s||d.sources.includes(x)):d.sources.filter(x=>x!==s);redraw();}));
       // DRAWN AGAIN WHEN THE IDENTITY DIALOG CLOSES (PR #12 review), so Search is ready without touching a setting.
       root.querySelector<HTMLButtonElement>('#lit-open-identity')?.addEventListener('click',()=>kit.openIdentity(redraw));
+      input('lit-doi')?.addEventListener('input',e=>{doiTyped=(e.target as HTMLInputElement).value;});
+      root.querySelector<HTMLSelectElement>('#lit-doi-via')?.addEventListener('change',e=>{doiVia=(e.target as HTMLSelectElement).value;});
+      root.querySelector<HTMLButtonElement>('#lit-doi-look')?.addEventListener('click',async()=>{
+        const doi=normalDoi(doiTyped);looked=undefined;
+        if(!doi){lookFailed=`"${doiTyped.trim()}" is not a DOI: it starts 10. and has a slash, such as 10.1590/0074-02760150048.`;redraw();return;}
+        const known=[...(d.search?.items.at(-1)?.works??[]),...(d.search?.added??[]).map(a=>a.work)].find(w=>w.key===doi);
+        if(known){lookFailed=`${doi} is already among the works: ${known.title}.`;redraw();return;}
+        looking=true;lookFailed='';redraw();
+        try{const answer=await kit.fetchJson(CROSSREF_WORKS+encodeURIComponent(doi),{});
+          if(answer.status===404)lookFailed=`Crossref does not know ${doi}. Check it against the work's own page.`;
+          else if(answer.status<200||answer.status>=300)lookFailed=`Crossref answered ${answer.status}; try again in a moment.`;
+          else{looked=readCrossref(answer.body);if(!looked)lookFailed='Crossref answered, but not with a work.';}
+        }catch(e){lookFailed=`Crossref could not be reached: ${e instanceof Error?e.message:String(e)}`;}
+        looking=false;redraw();
+      });
+      root.querySelector<HTMLButtonElement>('#lit-doi-add')?.addEventListener('click',()=>{
+        const who=kit.identity();if(!looked||!who||!d.search)return;
+        d.search={...d.search,added:[...(d.search.added??[]),{work:looked,by:{name:who.name,...(who.id?{id:who.id}:{})},at:kit.now().toISOString(),via:doiVia}]};
+        looked=undefined;doiTyped='';redraw();
+      });
       root.querySelector<HTMLButtonElement>('#lit-search')?.addEventListener('click',async()=>{
         const q=literatureQueryOf(d,table);if(!q)return;
         searching=true;failed='';redraw();
         try{
           const run=await searchLiterature({query:q,sources:d.sources,by:kit.identity(),fetchJson:kit.fetchJson,keys:kit.keys(),now:kit.now});
-          d.search={items:[...(d.search?.items??[]),run]};
+          d.search={...d.search,items:[...(d.search?.items??[]),run]};
         }catch(e){failed=e instanceof Error?e.message:String(e);}
         searching=false;redraw();
       });
@@ -160,7 +198,7 @@ export function openLiteratureConfig(kit:LiteratureKit,nodeId:string){
     apply:d=>kit.change(w=>{
       const params=(w.nodes.find(x=>x.id===nodeId) as WorkflowNode<'find_literature_for_terms'>).params;
       params.conceptColumn=d.conceptColumn;params.termColumn=d.termColumn;params.sources=d.sources;
-      for(const key of ['exclude','years','openAccessOnly','language','scope'] as const){
+      for(const key of ['exclude','years','openAccessOnly','language','scope','cochraneOnly','preprints'] as const){
         if(d[key]===undefined)delete params[key];else (params as Record<string,unknown>)[key]=d[key];}
       if(d.search)params.search=d.search;
     }),

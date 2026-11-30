@@ -96,15 +96,33 @@ test('a terms table searched in three sources, kept with who and when, and read 
   await expect(dialog.locator('[data-lit-work]')).toHaveCount(15);
   await expect(dialog.locator('.lit-works')).toContainText('Mapping the zoonotic niche of Ebola virus disease in Africa');
   await expect(dialog.locator('.lit-works a[href="https://doi.org/10.7554/elife.04395"]')).toBeVisible();
-  expect(asked.map(a=>a.source)).toEqual(['openalex','europe-pmc','pmc','pmc-summary']);
+  expect(asked.map(a=>a.source).slice(0,4)).toEqual(['openalex','europe-pmc','pmc','pmc-summary']);
   expect(asked.some(a=>a.source==='hand'),'no source searched by hand is ever fetched').toBe(false);
+  // A WORK FOUND BY HAND, ADDED BY ITS DOI (2026-11-30): looked up in Crossref, shown, then added as the person's.
+  const crossref=JSON.parse(readFileSync(new URL('./fixtures/literature/crossref-scielo-bats.json',import.meta.url)));
+  await page.route(/api\.crossref\.org\/works\//,route=>{asked.push({source:'crossref',url:route.request().url()});
+    route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(crossref.body)});});
+  await dialog.locator('#lit-doi').fill('https://doi.org/10.1590/0074-02760150048');
+  await dialog.locator('#lit-doi-via').selectOption('SciELO');
+  await dialog.locator('#lit-doi-look').click();
+  await expect(dialog.locator('[data-lit-looked]')).toContainText('Bats and zoonotic viruses');
+  await dialog.locator('#lit-doi-add').click();
+  await expect(dialog.locator('[data-lit-added]')).toHaveCount(1);
+  await expect(dialog.locator('[data-lit-added]')).toContainText('SciELO, added by Test Practitioner');
+  // A DOI already among the works is said to be, not looked up again.
+  await dialog.locator('#lit-doi').fill('10.7554/elife.04395');await dialog.locator('#lit-doi-look').click();
+  await expect(dialog.locator('[data-lit-hand] [role="alert"]')).toContainText('already among the works');
+  // THE NEW CHOICES ARE KEPT BY APPLY (2026-11-30: they were dropped).
+  await dialog.locator('#lit-cochrane').check();await dialog.locator('#lit-preprints').check();
   await dialog.screenshot({path:'test-results/literature-config.png'});
   await dialog.locator('#config-apply').click();
   await expect(dialog).toHaveCount(0);
+  const kept=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id==='lit').params);
+  expect([kept.cochraneOnly,kept.preprints,kept.search.added.length]).toEqual([true,'exclude',1]);
   // THE RUN READS WHAT WAS KEPT, and asks nothing.
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
-  expect(asked.length).toBe(4);
+  expect(asked.length).toBe(5);
   await page.locator('.react-flow__node[data-id="lit"]').click();
   await expect(inspector).toContainText('by Test Practitioner');
   await expect(inspector).toContainText('15 works kept');

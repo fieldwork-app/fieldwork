@@ -63,7 +63,27 @@ export interface LiteratureSearchRun {
   works:Work[];
 }
 /** Every search kept, oldest first; a run reads the last. `items`, so the store keys it as it keys a catalog search. */
-export interface LiteratureHistory {items:LiteratureSearchRun[]}
+export interface LiteratureHistory {items:LiteratureSearchRun[];
+  /** WORKS ADDED BY THEIR DOI (2026-11-30), found by a person in a search Fieldwork cannot run: who, when and where. */
+  added?:AddedWork[]}
+/** One work a person added by its DOI, as Crossref described it, with who added it, when, and the search it came from. */
+export interface AddedWork {work:Work;by:{name:string;id?:string};at:string;via:string}
+/** WHERE A WORK ADDED BY HAND WAS FOUND: the searches Fieldwork offers as links, or anywhere else. */
+export const HAND_SOURCES=['SciELO','LILACS','Cochrane Library','Google Scholar','Global Index Medicus','elsewhere'] as const;
+export const CROSSREF_WORKS='https://api.crossref.org/works/';
+/** CROSSREF'S RECORD OF ONE DOI, read into a work (2026-11-30; answered from a page, measured): title, authors, year and
+ *  journal as Crossref holds them. Undefined where the answer is not a work. Nothing about who to contact is sent. */
+export function readCrossref(body:unknown):Work|undefined{
+  const m=((body as {message?:Record<string,unknown>})?.message)??undefined;
+  if(!m)return undefined;
+  const doi=normalDoi(m.DOI);if(!doi)return undefined;
+  const names=((m.author??[]) as {given?:string;family?:string;name?:string}[])
+    .map(a=>text(a.name)||[text(a.given),text(a.family)].filter(Boolean).join(' ')).filter(Boolean);
+  const year=num(((m.issued as {'date-parts'?:unknown[][]}|undefined)?.['date-parts']?.[0]?.[0]));
+  const venue=text(((m['container-title']??[]) as string[])[0]);
+  return {key:doi,doi,title:text(((m.title??[]) as string[])[0])||'(no title)',...(year!==undefined?{year}:{}),
+    authors:authorLine(names),...(venue?{venue}:{}),ids:{},foundIn:[]};
+}
 
 const text=(v:unknown)=>typeof v==='string'?v.trim():'';
 const num=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?v:typeof v==='string'&&/^\d+$/.test(v)?Number(v):undefined;
@@ -291,6 +311,12 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
     open_access:w.openAccess===undefined?'':w.openAccess?'yes':'no',open_access_detail:w.openAccessDetail??'',
     found_in:w.foundIn.map(s=>SOURCE_NAMES[s]).join(', '),openalex:w.ids.openalex??'',pmid:w.ids.pmid??'',
     pmcid:w.ids.pmcid??''},value:w.citedBy??null}));
+  // WORKS ADDED BY HAND, after the searched ones; a DOI the search already found is not listed twice.
+  const searched=new Set(search.works.map(w=>w.key));
+  const added=(node.params.search?.added??[]).filter(a=>!searched.has(a.work.key));
+  rows.push(...added.map(a=>({key:{work:a.work.key,title:a.work.title,authors:a.work.authors,year:a.work.year===undefined?'':String(a.work.year),
+    venue:a.work.venue??'',doi:a.work.doi??'',open_access:'',open_access_detail:'',found_in:`by hand in ${a.via}, added by ${a.by.name}`,
+    openalex:'',pmid:'',pmcid:''},value:null})));
   const unmatched=search.works.filter(w=>!w.doi).length;
   const inSeveral=search.works.filter(w=>w.foundIn.length>1).length;
   const received=search.sources.reduce((n,s)=>n+s.received,0);
@@ -304,6 +330,8 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
     'A WORK FOUND MATCHED THE WORDS; IT IS NOT EVIDENCE FOR THE QUESTION until a person has judged it. Each source sent its '
       +'first page: what it reported holding is beside what it sent.',
     'A run reads this saved search and never searches again, so it shows what the sources held on that day.',
+    ...(added.length?[`${added.length} work${added.length===1?'':'s'} added by DOI, found by hand: `
+      +added.map(a=>`${a.work.doi} (${a.via}, by ${a.by.name}, ${a.at})`).join('; ')+'.']:[]),
     ...(searchedHere?[]:['The table of terms connected now is not the terms that were searched, so it is not cited as the search\'s input. '
       +'Search again to search these terms.']),
   ];
@@ -317,6 +345,7 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
     +(search.by.id?`fw:searcherIdentifier ${lit(search.by.id)}; `:'')
     +`fw:searchStrategy ${lit(JSON.stringify(search.query))}; `
     +`fw:foundWorkCount ${search.works.length}; fw:receivedWorkCount ${received}`
+    +(added.length?`; fw:addedWorkCount ${added.length}`:'')
     +(searchedHere?`; prov:used <urn:fieldwork:run:${runId}:${sourceNodeId}>`:'')+'.\n'
     +search.sources.map(s=>`<${activity}> fw:searchedSource [ a fw:SourceSearch; fw:sourceName ${lit(SOURCE_NAMES[s.source])}; fw:sourceRequest ${lit(s.request)}; `
       +`fw:sourceOutcome ${lit(s.outcome)}; fw:receivedWorkCount ${s.received}`

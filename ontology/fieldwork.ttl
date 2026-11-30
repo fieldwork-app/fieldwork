@@ -232,6 +232,9 @@ fw:foundWorkCount a owl:DatatypeProperty; rdfs:domain fw:LiteratureSearch; rdfs:
   rdfs:label "Works kept, after duplicates by DOI".
 fw:receivedWorkCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger;
   rdfs:label "Works received, before duplicates were merged".
+fw:addedWorkCount a owl:DatatypeProperty; rdfs:domain fw:LiteratureSearch; rdfs:range xsd:nonNegativeInteger;
+  rdfs:label "Works a person added by DOI, found in a search run by hand";
+  rdfs:comment "Each described by Crossref, with who added it, when, and the search it came from; a DOI the search found already is not counted.".
 fw:searchedSource a owl:ObjectProperty; rdfs:domain fw:LiteratureSearch; rdfs:range fw:SourceSearch;
   rdfs:label "A source asked in this search".
 fw:sourceName a owl:DatatypeProperty; rdfs:domain fw:SourceSearch; rdfs:range xsd:string;

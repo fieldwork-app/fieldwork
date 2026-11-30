@@ -1,6 +1,6 @@
 # Find literature for each term
 
-_Created 2026-11-29 · Updated 2026-11-29_
+_Created 2026-11-29 · Updated 2026-11-30_
 
 ## What it does
 
@@ -48,6 +48,12 @@ search for you; a work you find there can be added by its DOI.
 The full text of each work where the source holds it; titles and abstracts if you narrow it. PubMed Central also
 searches the MeSH heading for each term, and keeps what it searched with the search.
 
+### A work you found by hand
+
+Under the works found, type its DOI, choose where you found it, and press **Look up**. Crossref's record of it is shown:
+check it is the work you mean, then press **Add this work**. It is recorded as yours, with the time and where you found
+it, and the run's table lists it after the works the search found.
+
 ### Narrowing it
 
 **Cochrane systematic reviews only** keeps the Cochrane Database of Systematic Reviews, in every source. Their abstracts
@@ -64,7 +70,8 @@ by two sources are kept twice, since nothing else reliably says they are the sam
 ### 2026-11-30 · New sources (0.3.0)
 
 Semantic Scholar is no longer searched: it answered 4 of 12 requests made with a key. PubMed Central is searched in its place, and SciELO, LILACS and the Cochrane Library are
-offered as searches you run by hand. Cochrane reviews only, and leaving out preprints, are new choices. A search kept
+offered as searches you run by hand; a work found there is added by its DOI. Cochrane reviews only, and leaving out
+preprints, are new choices. A search kept
 before still names the works Semantic Scholar found.
 
 ### 2026-11-29 · The works found, readable in Configure (0.2.0)

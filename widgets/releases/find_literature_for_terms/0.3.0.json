@@ -42,6 +42,7 @@
     "SourceSearch"
    ],
    "properties": [
+    "addedWorkCount",
     "foundWorkCount",
     "receivedWorkCount",
     "reportedWorkCount",
@@ -79,6 +80,14 @@
   {
    "kind": "changed",
    "description": "Semantic Scholar is no longer searched (4 of 12 keyed requests answered, measured; the practitioner judged it unreliable); a step saved with it opens without it, and a search kept before still names what it found. PubMed Central is searched, through NCBI's E-utilities, with what Entrez made of the query kept. Cochrane systematic reviews only, and leaving out preprints (medRxiv's among them, held by Europe PMC), are choices; SciELO, LILACS and the Cochrane Library are searches a person runs from a link."
+  },
+  {
+   "kind": "added",
+   "description": "A work found by hand, in SciELO, LILACS, the Cochrane Library or elsewhere, is added by its DOI: looked up in Crossref and shown before it is added, recorded with who added it, when and where it was found, and listed in the run's table once, beside the works the search found."
+  },
+  {
+   "kind": "fixed",
+   "description": "Apply keeps the new choices, Cochrane reviews only and leaving out preprints, and a new search keeps the works added by hand; both were dropped."
   }
  ],
  "evidence": {

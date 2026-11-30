@@ -1,6 +1,6 @@
 # 232 · Terms looked up in a published source, and appraised
 
-_Created 2026-11-24 · Updated 2026-11-29_
+_Created 2026-11-24 · Updated 2026-11-30_
 
 **Status:** asked. The three questions are settled (2026-11-27, below); the literature search is designed, and its
 query translators are built and unit-tested (2026-11-28, below); `find_literature_for_terms` is built (0.1.0,
@@ -762,7 +762,12 @@ systematic reviews?"*):
 
 **BIREME's terms, read 2026-11-29:** the BVS search API is a beta for registered users, each with an identification key
 sent in an `apikey` header and asked for through a form; no terms of use, licence or rate limit were found. LILACS
-stays a hand search until a key is granted and its terms are read. **Not established:** that a SciELO or LILACS link
+stays a hand search until a key is granted and its terms are read.
+
+**A work found by hand is added by its DOI** (built 2026-11-30), closing what the hand searches left open: the person
+types the DOI and where they found it; Crossref's record is shown (Crossref answered a page readably, and a DOI it does
+not know with 404, measured); the person adds it, recorded with who, when and where; the run's table lists it after the
+works searched, once. Nothing is sent to Crossref but the DOI. **Not established:** that a SciELO or LILACS link
 opens the right search on every browser; it was not opened.
 
 ## What exists (inventory, by input and output)
