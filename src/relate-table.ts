@@ -354,7 +354,7 @@ function planRelate(left:DataTable,right:DataTable,request:RelateRequest):Relate
     throw new Error(`The second table has no "${key}" column. Its columns are ${right.keys.join(', ')}.`);
   const spelling=request.spelling;
   const matchColumn=spelling?`${keys[0]} match`:undefined;
-  if(matchColumn&&left.keys.includes(matchColumn))
+  if(matchColumn&&(left.keys.includes(matchColumn)||left.wide&&left.rows.some(r=>r.key[left.wide!.measureKey]===matchColumn)))
     throw new Error(`The first table already has a "${matchColumn}" column, which would say how each name matched. Rename it first.`);
   const bringsValue=!right.keys.includes(bring)&&bring===right.valueField;
   if(!right.keys.includes(bring)&&!bringsValue)
@@ -362,8 +362,12 @@ function planRelate(left:DataTable,right:DataTable,request:RelateRequest):Relate
   // The second table's spelling of a key IS something to bring where spelling was allowed: Fabala beside Falaba.
   if(keys.includes(bring)||(!spelling&&rightKeys.includes(bring)))
     throw new Error(`"${bring}" is a column being matched on, so bringing it across would add nothing.`);
+  // THE FIRST TABLE'S OWN COLUMNS, a wide file's among them (PR #14's Copilot review): its "total" is a column of the file
+  // though not a key of the melt, and a "total" brought beside it was overwritten by it when the records were rebuilt.
+  const leftMade=left.wide&&left.keys.includes(left.wide.measureKey)?left.wide.measureKey:undefined;
+  const leftColumns=new Set([...left.keys,...(leftMade?left.rows.map(r=>String(r.key[leftMade]??'')):[])]);
   const as=request.bringAs?.trim()||bring;
-  if(left.keys.includes(as))
+  if(leftColumns.has(as))
     throw new Error(`The first table already has a "${as}" column. Relating would give its rows two `
       +'values for one key, which is a table nobody can read.'
       +(as===bring?` Name what it is brought in as, such as "${bring}_related".`:''));

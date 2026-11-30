@@ -442,13 +442,17 @@ export function wideRecords(table:{keys:string[];wide?:{measureKey?:string};rows
   const made=table.wide?.measureKey&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
   if(!made)return undefined;
   const subject=table.keys.filter(k=>k!==made),columns:string[]=[],records:WideRecord[]=[];
-  const open=new Map<string,WideRecord[]>();
+  // THE N-TH ROW OF A COLUMN FOR ONE SUBJECT GOES TO THAT SUBJECT'S N-TH RECORD, which is the first record still lacking
+  // that column; counted, not searched for (PR #14's Copilot review: the search made a file whose key repeats take time
+  // in the square of its rows, 4.4 s for 40,000).
+  const open=new Map<string,{records:WideRecord[];filled:Map<string,number>}>(),seenColumns=new Set<string>();
   table.rows.forEach((row,i)=>{
     const column=String(row.key[made]??''),id=subject.map(k=>String(row.key[k]??'')).join('\u0000');
-    if(!columns.includes(column))columns.push(column);
-    const held=open.get(id)??(open.set(id,[]),open.get(id)!);
-    let record=held.find(r=>!Object.hasOwn(r.values,column));
-    if(!record){record={key:Object.fromEntries(subject.map(k=>[k,row.key[k]])),values:Object.create(null) as Record<string,number|null>,rows:[]};held.push(record);records.push(record);}
+    if(!seenColumns.has(column)){seenColumns.add(column);columns.push(column);}
+    let held=open.get(id);if(!held){held={records:[],filled:new Map()};open.set(id,held);}
+    const at=held.filled.get(column)??0;held.filled.set(column,at+1);
+    let record=held.records[at];
+    if(!record){record={key:Object.fromEntries(subject.map(k=>[k,row.key[k]])),values:Object.create(null) as Record<string,number|null>,rows:[]};held.records.push(record);records.push(record);}
     record.values[column]=typeof row.value==='number'?row.value:row.value===null||row.value===undefined?null:Number(row.value);
     record.rows.push(i);
   });

@@ -129,3 +129,26 @@ test('a wide file by date with a second key held constant stays a date axis',()=
   assert.deepEqual([...new Set(r.bins.map(b=>b.label))],['2023-06-05','2023-06-06']);
   assert.equal(r.temporal,true);
 });
+
+/** PR #14's Copilot review, fourth round (2026-11-30). */
+import {relateTable} from '../build/relate-table.js';
+
+test('Relate refuses to bring a column under a name the first table\'s file already has as a column',()=>{
+  const melted=(county,values)=>Object.entries(values).map(([measure,value])=>({key:{county,measure},value}));
+  const file=(rows)=>({kind:'data-table',keys:['county','measure'],valueField:'value',missingValueCount:0,rowCount:rows.length,
+    rows,wide:{measureKey:'measure',subjectKeys:['county']}});
+  const left=file([...melted('Alpha',{total:100,male:48}),...melted('Beta',{total:200,male:99})]);
+  const right=file([...melted('Alpha',{total:7}),...melted('Beta',{total:9})]);
+  assert.throws(()=>relateTable(left,right,{on:'county',bring:'total'}),/already has a "total" column/);
+  assert.doesNotThrow(()=>relateTable(left,right,{on:'county',bring:'total',bringAs:'total_related'}));
+});
+
+test('a wide file with a repeated key is rebuilt in time that grows with its rows, not their square',()=>{
+  const rows=[];
+  for(let i=0;i<20000;i++)for(const measure of ['a','b'])rows.push({key:{site:'same',measure},value:i});
+  const t={keys:['site','measure'],wide:{measureKey:'measure'},rows};
+  const started=performance.now(),r=wideRecords(t),took=performance.now()-started;
+  assert.equal(r.records.length,20000);
+  assert.deepEqual(r.records[19999].values,Object.assign(Object.create(null),{a:19999,b:19999}));
+  assert.ok(took<500,`${Math.round(took)} ms for 40,000 rows`);
+});
