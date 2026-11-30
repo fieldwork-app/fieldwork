@@ -48,17 +48,19 @@ test('a wide CSV keeps its own columns in Data quality and in Quick look',async(
 
 /** THE BEFORE PANES OF TOTAL WITHIN GROUPS AND APPEND ROWS (2026-11-29): they drew the incoming table as stored, its
  *  keys and one value column, and counted the stored rows. A wide file is shown wide and its records counted. */
-const melted=(county,values)=>Object.entries(values).map(([measure,value])=>({key:{county,measure},value}));
-const wideStep=(id,label,y,counties)=>({id,type:'table_input',x:20,y,params:{label,keys:['county','measure'],valueField:'value',
-  wide:{keys:['county'],valueFields:['total','male','female'],measureKey:'measure'},
-  data:{kind:'data-table',keys:['county','measure'],valueField:'value',rowCount:counties.length*3,missingValueCount:0,
-    rows:counties.flatMap(([c,t,m,f])=>melted(c,{total:t,male:m,female:f}))}}});
+// A REGION TO GROUP BY (2026-11-30): grouped by county, its only subject, each county is already its own group once a
+// wide file's columns are totalled apart, and the step rightly refuses to total nothing.
+const melted=(county,region,values)=>Object.entries(values).map(([measure,value])=>({key:{county,region,measure},value}));
+const wideStep=(id,label,y,counties)=>({id,type:'table_input',x:20,y,params:{label,keys:['county','region','measure'],valueField:'value',
+  wide:{keys:['county','region'],valueFields:['total','male','female'],measureKey:'measure'},
+  data:{kind:'data-table',keys:['county','region','measure'],valueField:'value',rowCount:counties.length*3,missingValueCount:0,
+    rows:counties.flatMap(([c,t,m,f])=>melted(c,c==='Gamma'?'South':'North',{total:t,male:m,female:f}))}}});
 test('Total within groups and Append rows show a wide table wide before they act on it',async({page})=>{
   const errors=collectPageErrors(page);
   const wf={schema:'fieldwork/workflow/1',exampleId:'blank',name:'Wide befores',nodes:[
     wideStep('a','North',20,[['Alpha',100,48,52],['Beta',200,99,101],['Gamma',50,24,26]]),
     wideStep('b','South',220,[['Delta',80,40,40]]),
-    {id:'g',type:'group_table',x:400,y:20,params:{label:'Totals',by:['county'],aggregate:'sum'}},
+    {id:'g',type:'group_table',x:400,y:20,params:{label:'Totals',by:['region'],aggregate:'sum'}},
     {id:'ap',type:'append_rows',x:400,y:220,params:{label:'Both'}}],
     edges:[{id:'e1',from:'a',to:'g',port:'records'},{id:'e2',from:'a',to:'ap',port:'records'},{id:'e3',from:'b',to:'ap',port:'records_2'}]};
   await page.goto('/');await page.evaluate(()=>localStorage.clear());
