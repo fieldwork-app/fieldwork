@@ -4202,6 +4202,11 @@ function pointKit():PointKit{
     tableColumns:id=>{const node=getNode(workflow,id,'point_input'),edge=workflow.edges.find(e=>e.to===id&&e.port==='records');
       const ran=edge?result?.tables?.[edge.from] as import('./data-table.js').DataTable|undefined:undefined;
       const declared=Object.keys(upstreamKeyValues(node)??{});
+      // A WIDE FILE'S OWN COLUMNS (2026-11-30, group C): its key columns and the columns its values came from, such as
+      // Latitude; never the melt's key or its value.
+      const table=edge?tableOnPort(workflow,id,'records')??ran:ran;
+      const made=table?.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+      if(made&&table)return [...new Set([...fileKeyColumns(table),...table.rows.map(r=>String(r.key[made]??''))])];
       return [...new Set([...(ran?.keys??[]),...(ran?.valueField?[ran.valueField]:[]),...declared])];},
     records:(id,data)=>recordsPanel(id,data),
     openEditor:id=>openInputDataEditor(getNode(workflow,id,'point_input'),generationAreas(id),data=>validateGeoJSON(data,{attributes:true}),params=>{const persisted=change(w=>getNode(w,id,'point_input').params=params,{requirePersistence:true});if(persisted)toast('Input edits saved on this device. Rerun the workflow to update results.');return persisted;},

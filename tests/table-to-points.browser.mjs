@@ -50,3 +50,29 @@ test('Point data proposes the table’s longitude and latitude, and places every
   await expect(page.locator('#workflow-state')).toContainText(/Run complete|Not ready|Nothing/,{timeout:60000});
   expect(errors).toEqual([]);
 });
+
+/** GROUP C (2026-11-30): A COORDINATE TAKEN AS A VALUE COLUMN can still be chosen. A file read with Latitude and
+ *  Longitude among its values, as the bat database once was, offers them by name in Configure…, and each record is
+ *  one point. */
+test('coordinates read as value columns are offered by name, one point per record',async({page})=>{
+  const errors=collectPageErrors(page);
+  await open(page);
+  const table=page.locator('dialog[open]');
+  for(const column of ['Latitude','Longitude'])await table.locator(`#table-keys input[value="${column}"]`).uncheck();
+  for(const column of ['Latitude','Longitude'])await table.locator(`#table-values input[value="${column}"]`).check();
+  await page.locator('#table-save').click();
+  await expect(table).toHaveCount(0,{timeout:60000});
+  await page.locator('#node-library [data-add="point_input"]').click();
+  await page.locator('#inspector-content select[data-connect-port="records"]').selectOption({index:1});
+  await page.locator('#configure-step').click();
+  const dialog=page.locator('#points-config');
+  await expect(dialog).toBeVisible();
+  const offered=await dialog.locator('#from-table-x option').evaluateAll(o=>o.map(x=>x.value));
+  expect(offered,offered.join(' | ')).toContain('Longitude');
+  expect(offered).not.toContain('measure');expect(offered).not.toContain('value');
+  await dialog.locator('#from-table-x').selectOption('Longitude');
+  await dialog.locator('#from-table-y').selectOption('Latitude');
+  await dialog.locator('#config-apply').click();
+  await expect(dialog).toHaveCount(0,{timeout:30000});
+  expect(errors).toEqual([]);
+});

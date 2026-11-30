@@ -22,6 +22,23 @@ type TableRows={keys:string[]; valueField:string; rows:{key:Record<string,unknow
   /** Set where the table was read wide: which key column holds the variable's NAME. See the melt below. */
   wide?:{measureKey?:string}};
 export function tablePoints(table:TableRows,mapping:TableMapping):TablePointsResult{
+  // ONE POINT PER RECORD OF A WIDE FILE (2026-11-30, group C of the pickers): a melted table holds each record once per
+  // column, so a point was made per column and a coordinate column the file had, such as Latitude, was a value of the
+  // melt's key that could not be chosen. The records are put back together first: the subject's keys and every column
+  // of the file, as it had them.
+  const made=table.wide?.measureKey&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+  // A row naming no column keeps the melt's columns rather than inventing one (table-points-melt.test.mjs).
+  if(made&&table.rows.every(row=>String(row.key[made]??'').trim()!=='')){
+    const subject=table.keys.filter(k=>k!==made),records=new Map<string,Record<string,unknown>>();
+    const columns:string[]=[];
+    for(const row of table.rows){
+      const id=subject.map(k=>String(row.key[k]??'')).join('\u0000'),column=String(row.key[made]??'');
+      if(!columns.includes(column))columns.push(column);
+      const held=records.get(id)??Object.fromEntries(subject.map(k=>[k,row.key[k]]));
+      held[column]=row.value;records.set(id,held);
+    }
+    table={keys:[...subject,...columns],valueField:'',rows:[...records.values()].map(key=>({key,value:null}))};
+  }
   const columns=[...table.keys,...(table.valueField?[table.valueField]:[])];
   for(const [role,column] of [['x (longitude)',mapping.x],['y (latitude)',mapping.y]] as const)
     if(!column||!columns.includes(column))

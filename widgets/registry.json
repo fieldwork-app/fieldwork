@@ -2003,7 +2003,7 @@
   {
    "id": "urn:fieldwork:widget:point_input",
    "nodeType": "point_input",
-   "currentVersion": "0.19.1",
+   "currentVersion": "0.20.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2114,6 +2114,11 @@
      "version": "0.19.1",
      "path": "widgets/releases/point_input/0.19.1.json",
      "sha256": "aa11049889b8f62675f44f9d29eaaff6314c6d6e09b5d8d61633add623c17a81"
+    },
+    {
+     "version": "0.20.0",
+     "path": "widgets/releases/point_input/0.20.0.json",
+     "sha256": "53534f14c150b3d5b9fea2a770851e01fdd28f72dbb2e25dea8f85613e510fcf"
     }
    ],
    "previousNodeTypes": [
