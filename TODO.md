@@ -122,6 +122,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   include the find literature workflow as a test of the widgets. We can do this after our open science worked example
   is rock solid."*): the DRC Ebola worked example gains a Find literature workflow on the Ebola, bats and mining
   question, the search the literature browser test already answers from recordings.
+- **Carried from 0.209 to 0.210 (2026-11-30, when PR #14 was made ready to merge):** literature as data (each source's
+  results past its first page, journals by ISSN, every author with ORCID, institutions and countries, counts said as
+  works, the receipt naming its works in standard terms); the repository `example-2026-open-access-epi-journals`;
+  Compare point sets retired; the `webkit-time-and-workers` branch folded in.
+- **An audit of what Overture Maps could add to Fieldwork's widgets** (the practitioner, 2026-11-30: *"let's conduct an
+  exhaustive audit for how Overture Maps can enhance various FW widgets"*), in `docs/audits/`: each Overture theme
+  (places, buildings, transportation, divisions, addresses, base) against each widget it could serve, starting from
+  Find health facilities' Overture source (`src/overture-places.ts`); coverage in the worked examples' countries, each
+  theme's licence, how it is read in a browser, and what it would replace or add, measured on one study area before
+  anything is proposed. Asks before downloading any file, with its name and size. Not scheduled.
 - **0.210, agreed 2026-11-29:** the ontology audit's fixes (moved from 0.209 on 2026-11-30); Appraise works built ([232](docs/experiments/232-terms-looked-up-and-appraised.md));
   **Edit records**, out of Data quality (the practitioner: *"For edit records move edit out of data quality"*), with
   records added and removed and the table downloaded as CSV ([214](docs/experiments/214-editing-a-table-inline.md));
