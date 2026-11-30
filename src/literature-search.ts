@@ -48,8 +48,12 @@ export interface SourceSearch {
   message?:string;
   /** What the source said it held. */
   reported?:number;
-  /** How many it returned, which is the first page. */
+  /** How many works it returned, over every page read. */
   received:number;
+  /** How many requests reading it took (2026-11-30: every page, not the first). */
+  pages?:number;
+  /** Why reading stopped before the source's last page, where it did: asked to, refused part way, or a source's limit. */
+  stopped?:string;
   notes:string[];
 }
 export interface LiteratureSearchRun {
@@ -211,9 +215,13 @@ export interface SearchOptions {
   fetchJson:(url:string,headers:Record<string,string>)=>Promise<Answer>;
   keys?:Partial<Record<LiteratureSource,string>>;
   now?:()=>Date;
-  /** Waits before a retry. Given, so tests do not wait. */
+  /** Waits before a retry, and between PubMed Central's requests. Given, so tests do not wait. */
   wait?:(ms:number)=>Promise<void>;
   id?:string;
+  /** Told after every page: how many works one source has given so far, of how many it holds. */
+  onProgress?:(p:{source:LiteratureSource;received:number;reported?:number})=>void;
+  /** Stops reading after the page in hand; what was read is kept, and said to be partial. */
+  signal?:AbortSignal;
 }
 
 /** THE KEY, IN THE HEADER EACH SOURCE TAKES: both allowed a browser to send it (preflight read 2026-11-28), so it
@@ -240,6 +248,93 @@ function refusal(source:LiteratureSource,status:number,keyed:boolean):string{
   return `${name} answered ${status}.`;
 }
 
+/** OPENALEX READS 10,000 WORKS WITHOUT A KEY (measured 2026-11-30): page numbers stop there, and a cursor, which goes
+ *  further, answers 401 without a key. */
+export const OPENALEX_KEYLESS_LIMIT=10_000;
+/** PUBMED CENTRAL LISTS A SEARCH'S IDS 10,000 AT A TIME, its summaries 200 at a time, at most three requests a second
+ *  without a key. */
+export const PMC_ID_PAGE=10_000,PMC_SUMMARY_BATCH=200,PMC_GAP_MS=350;
+const withParams=(url:string,set:Record<string,string>)=>{const u=new URL(url);for(const [k,v] of Object.entries(set))u.searchParams.set(k,v);return u.toString();};
+const n=(x:number)=>x.toLocaleString('en-US');
+
+/** EVERY PAGE A SOURCE HOLDS (2026-11-30, literature as data: the first page is ranked by relevance, so a ranking or a
+ *  curve drawn from it is of the ranking, not of the literature). Read until the source has given all it holds, a
+ *  limit of its own is met, a page is refused, or the person stops it; what was read is kept, and why it stopped said. */
+async function readEveryPage(source:LiteratureSource,first:string,body:unknown,notes:string[],opts:SearchOptions):
+  Promise<{outcome:'answered'|'refused'|'failed';message?:string;works:Work[];reported?:number;pages:number;stopped?:string;notes:string[]}>{
+  const name=SOURCE_NAMES[source],wait=opts.wait??(ms=>new Promise(r=>setTimeout(r,ms)));
+  const asked=()=>opts.signal?.aborted===true;
+  const tell=(received:number,reported?:number)=>opts.onProgress?.({source,received,...(reported!==undefined?{reported}:{})});
+  let pages=1,stopped:string|undefined;
+  const halted=(status:number,read:number)=>`${name} refused page ${pages+1} (${status}); the ${n(read)} works read before it are kept.`;
+  if(source==='pmc'){
+    const found=(body as {esearchresult:{count:string;idlist?:string[];querytranslation?:string}}).esearchresult;
+    const ids=[...(found.idlist??[])],reported=num(found.count);
+    if(found.querytranslation)notes=[...notes,`PubMed Central searched: ${found.querytranslation}`];
+    const reachable=Math.min(reported??ids.length,PMC_ID_PAGE);
+    while(ids.length<reachable&&!asked()){
+      await wait(PMC_GAP_MS);
+      const more=await ask(source,withParams(first,{retstart:String(ids.length)}),opts);
+      if(more.status<200||more.status>=300){stopped=halted(more.status,0);break;}
+      const list=(more.body as {esearchresult?:{idlist?:unknown}})?.esearchresult?.idlist;pages++;
+      if(!Array.isArray(list)||!list.length)break;
+      ids.push(...list.map(String));
+    }
+    if(reported!==undefined&&reported>PMC_ID_PAGE)notes=[...notes,`PubMed Central lists ${n(PMC_ID_PAGE)} of a search's works; `
+      +`${n(reported-PMC_ID_PAGE)} more are not read. Narrow the search to read them all.`];
+    const works:Work[]=[];let described=0;
+    for(let at=0;at<ids.length;at+=PMC_SUMMARY_BATCH){
+      if(asked()){stopped=`Stopped when asked, after ${n(works.length)} of ${n(ids.length)} works.`;break;}
+      const batch=ids.slice(at,at+PMC_SUMMARY_BATCH);
+      await wait(PMC_GAP_MS);
+      const summary=await opts.fetchJson(pmcSummaryUrl(batch),{});
+      if(summary.status<200||summary.status>=300){
+        if(!works.length)return {outcome:'refused',message:refusal(source,summary.status,false),works:[],pages,notes};
+        stopped=halted(summary.status,works.length);break;}
+      pages++;
+      // A SUMMARY THAT IS NOT ONE IS NOT AN ANSWER (PR #14's Copilot review): a 200 carrying {error:"..."} was read as a
+      // source that found nothing. The envelope and the records asked for are checked; a record missing is said.
+      const result=(summary.body as {result?:{uids?:unknown}}|undefined)?.result;
+      const uids=Array.isArray(result?.uids)?(result!.uids as unknown[]).map(String):undefined;
+      const missing=uids?batch.filter(id=>!uids.includes(String(id))).length:batch.length;
+      if(!uids||missing===batch.length){
+        const said=text((summary.body as {error?:unknown}|undefined)?.error);
+        if(!works.length)return {outcome:'failed',message:`PubMed Central found ${n(ids.length)} work${ids.length===1?'':'s'} but did not describe them`
+          +(said?`: ${said}`:'')+'. Nothing is known about what they are.',works:[],pages,notes};
+        stopped=`PubMed Central did not describe the works from ${n(at+1)} on${said?`: ${said}`:''}; the ${n(works.length)} before them are kept.`;break;}
+      described+=batch.length-missing;
+      works.push(...readPmc(summary.body).works);tell(works.length,reported);
+    }
+    if(!stopped&&described<ids.length)
+      notes=[...notes,`PubMed Central described ${n(described)} of the ${n(ids.length)} works it found; the other ${n(ids.length-described)} are not in this search.`];
+    return {outcome:'answered',works,...(reported!==undefined?{reported}:{}),pages,...(stopped?{stopped}:{}),notes};
+  }
+  const reader=READERS[source];
+  let page=reader(body),works=[...page.works],last=body;
+  const reported=page.reported;tell(works.length,reported);
+  const keyed=source==='openalex'&&!!opts.keys?.openalex;
+  while(reported!==undefined&&works.length<reported&&page.works.length){
+    if(asked()){stopped=`Stopped when asked, after ${n(works.length)} of ${n(reported)} works.`;break;}
+    let next:string|undefined;
+    if(source==='openalex'){
+      if(keyed){const cursor=text((last as {meta?:{next_cursor?:unknown}})?.meta?.next_cursor);next=cursor?withParams(first,{cursor}):undefined;}
+      else{const size=Number(new URL(first).searchParams.get('per_page')??'25');
+        if((pages+1)*size>OPENALEX_KEYLESS_LIMIT){
+          stopped=`OpenAlex gives ${n(OPENALEX_KEYLESS_LIMIT)} works without a key; ${n(reported-works.length)} more need an OpenAlex key in Credentials.`;break;}
+        next=withParams(first,{page:String(pages+1)});}
+    }else{
+      const was=new URL(first).searchParams.get('cursorMark'),cursor=text((last as {nextCursorMark?:unknown})?.nextCursorMark);
+      next=cursor&&cursor!==was?withParams(first,{cursorMark:cursor}):undefined;
+      first=next??first;
+    }
+    if(!next)break;
+    const more=await ask(source,next,opts);
+    if(more.status<200||more.status>=300||!ANSWERS[source](more.body)){stopped=halted(more.status,works.length);break;}
+    pages++;last=more.body;page=reader(more.body);works.push(...page.works);tell(works.length,reported);
+  }
+  return {outcome:'answered',works,...(reported!==undefined?{reported}:{}),pages,...(stopped?{stopped}:{}),notes};
+}
+
 /** ONE SEARCH, ACROSS THE SOURCES CHOSEN, KEPT WHATEVER EACH ONE ANSWERED. */
 export async function searchLiterature(opts:SearchOptions):Promise<LiteratureSearchRun>{
   if(!opts.by?.name?.trim())throw new Error('Open your identity before searching: a search is recorded as yours.');
@@ -252,48 +347,28 @@ export async function searchLiterature(opts:SearchOptions):Promise<LiteratureSea
     const t=translate(opts.query,source);
     const began=now().toISOString();
     try{
-      const answer=await ask(source,t.url,opts);
+      // A KEYED OPENALEX SEARCH PAGES BY CURSOR from its first request, which a keyless one cannot (measured 2026-11-30).
+      const first=source==='openalex'&&opts.keys?.openalex?withParams(t.url,{cursor:'*'}):t.url;
+      const answer=await ask(source,first,opts);
       if(answer.status<200||answer.status>=300){
-        sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'refused',
+        sources.push({source,request:first,startedAt:began,endedAt:now().toISOString(),outcome:'refused',
           message:refusal(source,answer.status,!!opts.keys?.[source]),received:0,notes:t.notes});
         continue;
       }
       if(!ANSWERS[source](answer.body)){
-        sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'failed',
+        sources.push({source,request:first,startedAt:began,endedAt:now().toISOString(),outcome:'failed',
           message:`${SOURCE_NAMES[source]} answered with something that is not a list of works, so nothing is known about what it holds.`,
           received:0,notes:t.notes});
         continue;
       }
-      let read:{reported?:number;works:Work[]},notes=t.notes;
-      if(source==='pmc'){
-        // TWO REQUESTS: the IDs, then their summaries. What Entrez made of the query is kept, since it adds MeSH terms.
-        const found=(answer.body as {esearchresult:{count:string;idlist?:string[];querytranslation?:string}}).esearchresult;
-        const ids=found.idlist??[],reported=num(found.count);
-        if(found.querytranslation)notes=[...notes,`PubMed Central searched: ${found.querytranslation}`];
-        if(!ids.length)read={...(reported!==undefined?{reported}:{}),works:[]};
-        else{
-          const summary=await opts.fetchJson(pmcSummaryUrl(ids),{});
-          if(summary.status<200||summary.status>=300){
-            sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'refused',
-              message:refusal(source,summary.status,false),received:0,notes});continue;}
-          // A SUMMARY THAT IS NOT ONE IS NOT AN ANSWER (PR #14's Copilot review): a 200 carrying {error:"..."} was read as a
-          // source that found nothing. The envelope and the records asked for are checked; a record missing is said.
-          const result=(summary.body as {result?:{uids?:unknown}}|undefined)?.result;
-          const uids=Array.isArray(result?.uids)?(result!.uids as unknown[]).map(String):undefined;
-          const missing=uids?ids.filter(id=>!uids.includes(String(id))).length:ids.length;
-          if(!uids||missing===ids.length){
-            const said=text((summary.body as {error?:unknown}|undefined)?.error);
-            sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'failed',
-              message:`PubMed Central found ${ids.length.toLocaleString('en-US')} work${ids.length===1?'':'s'} but did not describe them`
-                +(said?`: ${said}`:'')+'. Nothing is known about what they are.',received:0,notes});continue;}
-          if(missing)notes=[...notes,`PubMed Central described ${(ids.length-missing).toLocaleString('en-US')} of the `
-            +`${ids.length.toLocaleString('en-US')} works it found; the other ${missing.toLocaleString('en-US')} are not in this search.`];
-          read=readPmc(summary.body,reported);
-        }
-      }else read=READERS[source](answer.body);
+      const read=await readEveryPage(source,first,answer.body,t.notes,opts);
+      if(read.outcome!=='answered'){
+        sources.push({source,request:first,startedAt:began,endedAt:now().toISOString(),outcome:read.outcome,
+          message:read.message??'',received:0,notes:read.notes});continue;}
       lists.push(read.works);
-      sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'answered',
-        ...(read.reported!==undefined?{reported:read.reported}:{}),received:read.works.length,notes});
+      sources.push({source,request:first,startedAt:began,endedAt:now().toISOString(),outcome:'answered',
+        ...(read.reported!==undefined?{reported:read.reported}:{}),received:read.works.length,pages:read.pages,
+        ...(read.stopped?{stopped:read.stopped}:{}),notes:read.notes});
     }catch(error){
       sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'failed',
         message:`${SOURCE_NAMES[source]} could not be reached: ${error instanceof Error?error.message:String(error)}`,received:0,notes:t.notes});
@@ -362,6 +437,8 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
     +search.sources.map(s=>`<${activity}> fw:searchedSource [ a fw:SourceSearch; fw:sourceName ${lit(SOURCE_NAMES[s.source])}; fw:sourceRequest ${lit(s.request)}; `
       +`fw:sourceOutcome ${lit(s.outcome)}; fw:receivedWorkCount ${s.received}`
       +(s.reported!==undefined?`; fw:reportedWorkCount ${s.reported}`:'')
+      // HOW FAR IT READ (2026-11-30, every page): the requests it took, and why it stopped before the end where it did.
+      +(s.pages!==undefined?`; fw:pagesRead ${s.pages}`:'')+(s.stopped?`; fw:readStoppedBecause ${lit(s.stopped)}`:'')
       +`; prov:startedAtTime ${lit(s.startedAt)}^^xsd:dateTime; prov:endedAtTime ${lit(s.endedAt)}^^xsd:dateTime ].\n`).join('');
   const table:DataTable={kind:'data-table',keys:[...WORK_COLUMNS],valueField:'cited_by',
     rows,rowCount:rows.length,missingValueCount:rows.filter(r=>r.value===null).length,primaryKey:['work'],numericKeys:{year:'year'},

@@ -16,9 +16,16 @@ const termsTable=()=>({kind:'data-table',keys:['concept','term'],valueField:'n',
     ['exposure','mining'],['exposure','']].map(([concept,term])=>({key:{concept,term},value:null}))});
 const query={blocks:termsQuery(termsTable(),'concept','term'),years:{from:2014,to:2024}};
 const answers={openalex:OA,'europe-pmc':EPMC,pmc:PMC,'pmc-summary':PMCS};
+// THE RECORDED ANSWERS ARE FIRST PAGES (2026-11-30, every page read): a later page is answered with nothing, as a source
+// at its end answers, so these tests read one page each.
+const later=url=>{const p=new URL(url).searchParams;
+  return (p.get('cursor')&&p.get('cursor')!=='*')||p.get('page')||(p.get('cursorMark')&&p.get('cursorMark')!=='*')||p.get('retstart');};
+const empty={openalex:b=>({...b,results:[]}),'europe-pmc':b=>({...b,resultList:{result:[]}}),pmc:b=>({esearchresult:{...b.esearchresult,idlist:[]}})};
 const fetchFrom=(log=[])=>async(url,headers)=>{log.push({url,headers});
   const source=url.includes('openalex')?'openalex':url.includes('europepmc')?'europe-pmc':url.includes('esummary')?'pmc-summary':'pmc';
-  return {status:answers[source].status,body:answers[source].body};};
+  const a=answers[source];
+  return {status:a.status,body:later(url)&&empty[source]?empty[source](a.body):a.body};};
+const noWait=async()=>{};
 let tick=0;const now=()=>new Date(Date.UTC(2026,10,28,12,0,tick++));
 const ME={name:'A. Practitioner',id:'0000-0000-0000-0000'};
 
@@ -62,7 +69,7 @@ test('a DOI is one work however many sources found it, and the sources are all n
 test('a search: refused with no identity open, and kept, dated and attributed with one',async()=>{
   await assert.rejects(searchLiterature({query,sources:['openalex'],by:undefined,fetchJson:fetchFrom()}),/Open your identity/);
   const log=[];
-  const run=await searchLiterature({query,sources:['openalex','europe-pmc','pmc'],by:ME,now,
+  const run=await searchLiterature({query,sources:['openalex','europe-pmc','pmc'],by:ME,now,wait:noWait,
     fetchJson:fetchFrom(log),keys:{openalex:'oa-key'}});
   assert.equal(run.by.name,'A. Practitioner');
   assert.match(run.startedAt,/^2026-11-28T12:00:\d\d\.000Z$/);
@@ -72,22 +79,21 @@ test('a search: refused with no identity open, and kept, dated and attributed wi
   assert.equal(run.works.length,new Set(run.works.map(w=>w.key)).size);
   assert.equal(run.works.length,15);
   // PUBMED CENTRAL: THE IDS, THEN THEIR SUMMARIES, and what Entrez made of the query kept with the search.
-  assert.match(log[2].url,/esearch\.fcgi/);assert.match(log[3].url,/esummary\.fcgi/);
+  const pmcAsked=log.filter(l=>/eutils/.test(l.url)).map(l=>l.url);
+  assert.match(pmcAsked[0],/esearch\.fcgi/);assert.match(pmcAsked.at(-1),/esummary\.fcgi/);
   assert.ok(run.sources[2].notes.some(n=>/^PubMed Central searched: /.test(n)));
   // THE KEYS TRAVEL IN HEADERS, NEVER IN AN ADDRESS.
-  assert.deepEqual(log[0].headers,{Authorization:'Bearer oa-key'});
-  assert.deepEqual(log[1].headers,{},'Europe PMC takes no key');
-  assert.deepEqual(log[2].headers,{},'PubMed Central takes no key');
+  for(const l of log)assert.deepEqual(l.headers,/openalex/.test(l.url)?{Authorization:'Bearer oa-key'}:{},l.url);
   for(const {url} of log)assert.doesNotMatch(url,/oa-key/);
   for(const s of run.sources)assert.doesNotMatch(s.request,/key/i);
 });
 
 test('PubMed Central: a refused summary is named, and none found asks for no summary',async()=>{
-  const refused=await searchLiterature({query,sources:['pmc'],by:ME,now,
+  const refused=await searchLiterature({query,sources:['pmc'],by:ME,now,wait:noWait,
     fetchJson:async url=>url.includes('esummary')?{status:503,body:{}}:{status:200,body:PMC.body}});
   assert.equal(refused.sources[0].outcome,'refused');assert.match(refused.sources[0].message,/answered 503/);
   const asked=[];
-  const none=await searchLiterature({query,sources:['pmc'],by:ME,now,
+  const none=await searchLiterature({query,sources:['pmc'],by:ME,now,wait:noWait,
     fetchJson:async url=>{asked.push(url);return {status:200,body:{esearchresult:{count:'0',idlist:[]}}};}});
   assert.equal(none.sources[0].outcome,'answered');assert.equal(none.sources[0].reported,0);
   assert.equal(asked.length,1,'no summary asked for');
@@ -119,8 +125,8 @@ const workflow=search=>{const w=blankWorkflow();
   w.edges=[{id:'a',from:'terms',to:'lit',port:'terms'},{id:'b',from:'lit',to:'out',port:'table'}];return w;};
 
 test('a run reads the last search kept and never searches; with none, it says to search first',async()=>{
-  const first=await searchLiterature({query,sources:['europe-pmc'],by:ME,now,fetchJson:fetchFrom()});
-  const second=await searchLiterature({query,sources:['openalex','europe-pmc','pmc'],by:ME,now,fetchJson:fetchFrom()});
+  const first=await searchLiterature({query,sources:['europe-pmc'],by:ME,now,wait:noWait,fetchJson:fetchFrom()});
+  const second=await searchLiterature({query,sources:['openalex','europe-pmc','pmc'],by:ME,now,wait:noWait,fetchJson:fetchFrom()});
   const node={id:'lit',type:'find_literature_for_terms',params:{label:'L',conceptColumn:'concept',termColumn:'term',
     sources:['openalex'],search:{items:[first,second]}}};
   const {value,receipt}=literatureTable(node,'r1','terms');
@@ -140,7 +146,7 @@ test('a run reads the last search kept and never searches; with none, it says to
 
 /** PR #12 review, 2026-11-29. */
 test('a source that answers 200 with something that is not its result is a failure, not "nothing found"',async()=>{
-  const run=await searchLiterature({query,sources:['openalex','europe-pmc','pmc'],by:ME,now,
+  const run=await searchLiterature({query,sources:['openalex','europe-pmc','pmc'],by:ME,now,wait:noWait,
     fetchJson:async url=>url.includes('openalex')?{status:200,body:null}
       :url.includes('europepmc')?{status:200,body:{hitCount:0,resultList:{result:[]}}}:{status:200,body:{oops:true}}});
   assert.deepEqual(run.sources.map(s=>s.outcome),['failed','answered','failed']);
@@ -149,7 +155,7 @@ test('a source that answers 200 with something that is not its result is a failu
 });
 
 test('a saved search credits the connected terms table only when it holds the terms that were searched',async()=>{
-  const search=await searchLiterature({query,sources:['europe-pmc'],by:ME,now,fetchJson:fetchFrom()});
+  const search=await searchLiterature({query,sources:['europe-pmc'],by:ME,now,wait:noWait,fetchJson:fetchFrom()});
   const node={id:'lit',type:'find_literature_for_terms',params:{label:'L',conceptColumn:'concept',termColumn:'term',
     sources:['europe-pmc'],years:{from:2014,to:2024},search:{items:[search]}}};
   const same=literatureTable(node,'r1','terms',termsTable());
@@ -165,7 +171,7 @@ test('a saved search credits the connected terms table only when it holds the te
 /** SEMANTIC SCHOLAR LEFT ON 2026-11-30 (the practitioner: "It's not very reliable"). A step saved with it opens without
  *  it; its kept searches still name what it found. */
 test('a step saved with Semantic Scholar opens without it, and its kept search is untouched',async()=>{
-  const old=await searchLiterature({query,sources:['europe-pmc'],by:ME,now,fetchJson:fetchFrom()});
+  const old=await searchLiterature({query,sources:['europe-pmc'],by:ME,now,wait:noWait,fetchJson:fetchFrom()});
   old.sources.push({source:'semantic-scholar',request:'https://api.semanticscholar.org/graph/v1/paper/search/bulk',
     startedAt:old.startedAt,endedAt:old.endedAt,outcome:'answered',received:1,notes:[]});
   old.works.push({key:'semantic-scholar:abc',title:'A work only it found',authors:'B',ids:{semanticScholar:'abc'},foundIn:['semantic-scholar']});
@@ -185,7 +191,7 @@ test('a work added by DOI is read from Crossref and joins the run\'s table, once
   assert.match(work.title,/^Bats and zoonotic viruses/);
   assert.equal(work.year,2015);assert.equal(work.venue,'Memórias do Instituto Oswaldo Cruz');
   assert.equal(readCrossref({status:'ok'}),undefined,'an answer that is not a work');
-  const search=await searchLiterature({query,sources:['openalex'],by:ME,now,fetchJson:fetchFrom()});
+  const search=await searchLiterature({query,sources:['openalex'],by:ME,now,wait:noWait,fetchJson:fetchFrom()});
   const dup=search.works[0];
   const node={id:'lit',type:'find_literature_for_terms',params:{label:'L',conceptColumn:'concept',termColumn:'term',sources:['openalex'],
     search:{items:[search],added:[{work,by:ME,at:'2026-11-30T10:00:00.000Z',via:'SciELO'},
@@ -201,13 +207,65 @@ test('a work added by DOI is read from Crossref and joins the run\'s table, once
 /** PR #14's Copilot review, sixth round (2026-11-30): IDs, then a summary that is not one. */
 test('PubMed Central: a summary carrying an error, or missing its records, is not an answer',async()=>{
   const found={esearchresult:{count:'2',idlist:['111','222']}};
-  const failed=await searchLiterature({query,sources:['pmc'],by:ME,now,
+  const failed=await searchLiterature({query,sources:['pmc'],by:ME,now,wait:noWait,
     fetchJson:async url=>url.includes('esummary')?{status:200,body:{error:'Database is not supported'}}:{status:200,body:found}});
   assert.equal(failed.sources[0].outcome,'failed');
   assert.match(failed.sources[0].message,/did not describe them: Database is not supported/);
-  const partial=await searchLiterature({query,sources:['pmc'],by:ME,now,
+  const partial=await searchLiterature({query,sources:['pmc'],by:ME,now,wait:noWait,
     fetchJson:async url=>url.includes('esummary')?{status:200,body:{result:{uids:['111'],111:{title:'One.'}}}}:{status:200,body:found}});
   assert.equal(partial.sources[0].outcome,'answered');
   assert.equal(partial.sources[0].received,1);
   assert.ok(partial.sources[0].notes.some(n=>/described 1 of the 2 works/.test(n)));
+});
+
+/** EVERY PAGE (2026-11-30, literature as data, the first gap of experiment 234's spike: the first page is ranked by
+ *  relevance, so a curve or a ranking drawn from it is of the ranking). Made-up sources of several pages. */
+import {OPENALEX_KEYLESS_LIMIT,PMC_GAP_MS} from '../build/literature-search.js';
+const oaPage=(from,count,total,next)=>({status:200,body:{meta:{count:total,next_cursor:next??null},
+  results:Array.from({length:count},(_,i)=>({id:`https://openalex.org/W${from+i}`,title:`Work ${from+i}`}))}});
+test('OpenAlex with a key reads every page by cursor',async()=>{
+  const asked=[];
+  const run=await searchLiterature({query,sources:['openalex'],by:ME,now,wait:noWait,keys:{openalex:'k'},
+    fetchJson:async url=>{asked.push(new URL(url).searchParams.get('cursor'));const c=new URL(url).searchParams.get('cursor');
+      return c==='*'?oaPage(0,200,450,'c2'):c==='c2'?oaPage(200,200,450,'c3'):oaPage(400,50,450,null);}});
+  assert.deepEqual(asked,['*','c2','c3']);
+  assert.deepEqual([run.sources[0].received,run.sources[0].reported,run.sources[0].pages,run.sources[0].stopped],[450,450,3,undefined]);
+  assert.equal(run.works.length,450);
+});
+test('OpenAlex without a key reads 10,000 by page number and says how many more a key would reach',async()=>{
+  let asked=0;
+  const run=await searchLiterature({query,sources:['openalex'],by:ME,now,wait:noWait,
+    fetchJson:async url=>{asked++;const page=Number(new URL(url).searchParams.get('page')??'1');return oaPage((page-1)*200,200,25000);}});
+  assert.equal(asked,OPENALEX_KEYLESS_LIMIT/200);
+  assert.equal(run.sources[0].received,10000);
+  assert.match(run.sources[0].stopped,/10,000 works without a key; 15,000 more need an OpenAlex key in Credentials/);
+});
+test('Europe PMC reads every page by its cursor, and stops where the cursor stops moving',async()=>{
+  const page=(mark,ids,next)=>({status:200,body:{hitCount:3,nextCursorMark:next,resultList:{result:ids.map(id=>({id,source:'MED',title:`T${id}`}))}}});
+  const run=await searchLiterature({query,sources:['europe-pmc'],by:ME,now,wait:noWait,
+    fetchJson:async url=>{const m=new URL(url).searchParams.get('cursorMark');return m==='*'?page(m,['1','2'],'A'):page(m,['3'],'A');}});
+  assert.deepEqual([run.sources[0].received,run.sources[0].pages],[3,2]);
+});
+test('a search stopped part way keeps what it read and says so; a page refused part way does too',async()=>{
+  const stop=new AbortController();
+  const run=await searchLiterature({query,sources:['openalex'],by:ME,now,wait:noWait,keys:{openalex:'k'},signal:stop.signal,
+    onProgress:p=>{if(p.received>=200)stop.abort();},
+    fetchJson:async url=>{const c=new URL(url).searchParams.get('cursor');return c==='*'?oaPage(0,200,600,'c2'):oaPage(200,200,600,'c3');}});
+  assert.deepEqual([run.sources[0].outcome,run.sources[0].received],['answered',200]);
+  assert.match(run.sources[0].stopped,/Stopped when asked, after 200 of 600 works/);
+  const refused=await searchLiterature({query,sources:['openalex'],by:ME,now,wait:noWait,keys:{openalex:'k'},
+    fetchJson:async url=>new URL(url).searchParams.get('cursor')==='*'?oaPage(0,200,600,'c2'):{status:503,body:{}}});
+  assert.deepEqual([refused.sources[0].outcome,refused.sources[0].received],['answered',200]);
+  assert.match(refused.sources[0].stopped,/refused page 2 \(503\); the 200 works read before it are kept/);
+});
+test('PubMed Central: the IDs, then their summaries 200 at a time, a third of a second apart',async()=>{
+  const ids=Array.from({length:450},(_,i)=>String(1000+i)),batches=[],waits=[];
+  const run=await searchLiterature({query,sources:['pmc'],by:ME,now,wait:async ms=>{waits.push(ms);},
+    fetchJson:async url=>{
+      if(url.includes('esearch'))return {status:200,body:{esearchresult:{count:'450',idlist:ids}}};
+      const asked=new URL(url).searchParams.get('id').split(',');batches.push(asked.length);
+      return {status:200,body:{result:{uids:asked,...Object.fromEntries(asked.map(id=>[id,{title:`T${id}`}]))}}};}});
+  assert.deepEqual(batches,[200,200,50]);
+  assert.ok(waits.every(ms=>ms===PMC_GAP_MS)&&waits.length===3);
+  assert.deepEqual([run.sources[0].received,run.sources[0].reported,run.sources[0].pages],[450,450,4]);
 });

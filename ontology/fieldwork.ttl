@@ -245,6 +245,12 @@ fw:sourceOutcome a owl:DatatypeProperty; rdfs:domain fw:SourceSearch; rdfs:range
   rdfs:label "Answered, refused or failed".
 fw:reportedWorkCount a owl:DatatypeProperty; rdfs:domain fw:SourceSearch; rdfs:range xsd:nonNegativeInteger;
   rdfs:label "How many works the source said it held".
+fw:pagesRead a owl:DatatypeProperty; rdfs:domain fw:SourceSearch; rdfs:range xsd:positiveInteger;
+  rdfs:label "Requests it took to read the source";
+  rdfs:comment "Every page is read since 2026-11-30; a search kept before then read one and does not state this.".
+fw:readStoppedBecause a owl:DatatypeProperty; rdfs:domain fw:SourceSearch; rdfs:range xsd:string;
+  rdfs:label "Why reading stopped before the source's last page";
+  rdfs:comment "Asked to, a page refused part way, or a limit of the source's own, such as OpenAlex's 10,000 works without a key. Absent where every page was read.".
 fw:GroundTravelTime a owl:Class;
   rdfs:label "Travel time over ground"; fw:implementationStatus "implemented"; rdfs:subClassOf fw:SpatialOperation;
   rdfs:comment "Cheapest accumulated cost from the nearest of several origins across a friction surface -- a raster whose cell value is the cost of crossing one metre of that cell -- read at stated places. Distinct from fw:NetworkReachability, which traverses a published street graph at one assumed speed: this traverses ground, and the cost comes from the file rather than from an assumption. It is NOT a route. The walk steps between cell centres in eight directions and charges the metres between them times the mean friction of the pair, so no line it implies is a path anybody takes, and two places in one cell cannot be told apart. The answer is asserted at points and never as a raster, because a computed surface has no file and would otherwise carry the source raster's digest while holding values those bytes do not produce.".

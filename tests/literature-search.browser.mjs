@@ -26,7 +26,13 @@ test('a terms table searched in three sources, kept with who and when, and read 
   for(const [pattern,source] of [[/api\.openalex\.org\/works/,'openalex'],[/ebi\.ac\.uk\/europepmc/,'europe-pmc'],
     [/eutils\.ncbi\.nlm\.nih\.gov\/entrez\/eutils\/esearch/,'pmc'],[/eutils\.ncbi\.nlm\.nih\.gov\/entrez\/eutils\/esummary/,'pmc-summary']])
     await page.route(pattern,route=>{asked.push({source,url:route.request().url(),headers:route.request().headers()});
-      route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(recorded(source).body)});});
+      // THE RECORDED ANSWERS ARE FIRST PAGES (2026-11-30, every page read): a later page is answered with nothing, as a
+      // source at its end answers.
+      const p=new URL(route.request().url()).searchParams,body=recorded(source).body;
+      const later=(p.get('cursor')&&p.get('cursor')!=='*')||p.get('page')||(p.get('cursorMark')&&p.get('cursorMark')!=='*')||p.get('retstart');
+      const answer=!later?body:source==='openalex'?{...body,results:[]}:source==='europe-pmc'?{...body,resultList:{result:[]}}
+        :source==='pmc'?{esearchresult:{...body.esearchresult,idlist:[]}}:body;
+      route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(answer)});});
   await page.route(/scholar\.google\.com|bvsalud\.org|scielo\.org|cochranelibrary\.com/,route=>{asked.push({source:'hand',url:route.request().url()});route.abort();});
   await page.goto('/');await page.evaluate(()=>localStorage.clear());
   await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
@@ -96,7 +102,7 @@ test('a terms table searched in three sources, kept with who and when, and read 
   await expect(dialog.locator('[data-lit-work]')).toHaveCount(15);
   await expect(dialog.locator('.lit-works')).toContainText('Mapping the zoonotic niche of Ebola virus disease in Africa');
   await expect(dialog.locator('.lit-works a[href="https://doi.org/10.7554/elife.04395"]')).toBeVisible();
-  expect(asked.map(a=>a.source).slice(0,4)).toEqual(['openalex','europe-pmc','pmc','pmc-summary']);
+  expect([...new Set(asked.map(a=>a.source))].slice(0,4),'each source in turn, every page of one before the next').toEqual(['openalex','europe-pmc','pmc','pmc-summary']);
   expect(asked.some(a=>a.source==='hand'),'no source searched by hand is ever fetched').toBe(false);
   // A WORK FOUND BY HAND, ADDED BY ITS DOI (2026-11-30): looked up in Crossref, shown, then added as the person's.
   const crossref=JSON.parse(readFileSync(new URL('./fixtures/literature/crossref-scielo-bats.json',import.meta.url)));
@@ -120,9 +126,10 @@ test('a terms table searched in three sources, kept with who and when, and read 
   const kept=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id==='lit').params);
   expect([kept.cochraneOnly,kept.preprints,kept.search.added.length]).toEqual([true,'exclude',1]);
   // THE RUN READS WHAT WAS KEPT, and asks nothing.
+  const before=asked.length;
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
-  expect(asked.length).toBe(5);
+  expect(asked.length,'the run sent no request').toBe(before);
   await page.locator('.react-flow__node[data-id="lit"]').click();
   await expect(inspector).toContainText('by Test Practitioner');
   await expect(inspector).toContainText('15 works kept');
@@ -131,5 +138,38 @@ test('a terms table searched in three sources, kept with who and when, and read 
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="lit"]').click();
   await expect(page.locator('#inspector-content')).toContainText('15 works kept');
+  expect(errors).toEqual([]);
+});
+
+/** EVERY PAGE, SAID AS IT COMES, AND A STOP THAT KEEPS WHAT WAS READ (2026-11-30). OpenAlex alone, answering 5,000 works
+ *  200 a page, each page a little slow; Stop is pressed once some have come. */
+test('a long search says how far it has read, and Stop keeps what came',async({page})=>{
+  test.setTimeout(120000);
+  const errors=collectPageErrors(page);
+  const body=recorded('openalex').body,one=body.results[0];
+  await page.route(/api\.openalex\.org\/works/,async route=>{
+    const n=Number(new URL(route.request().url()).searchParams.get('page')??'1');
+    await new Promise(r=>setTimeout(r,250));
+    route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},
+      body:JSON.stringify({...body,meta:{...body.meta,count:5000},results:Array.from({length:200},(_,i)=>({...one,doi:null,id:`https://openalex.org/W${n}-${i}`}))})});});
+  const only={...workflow,nodes:workflow.nodes.map(n=>n.id==='lit'?{...n,params:{...n.params,sources:['openalex']}}:n)};
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
+  await page.locator('#workflow-file').setInputFiles({name:'literature.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(only))});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('#run-button').click();
+  await page.locator('.react-flow__node[data-id="lit"]').click();
+  await page.locator('#inspector-content #configure-step').click();
+  const dialog=page.locator('#literature-config');
+  await dialog.locator('#lit-open-identity').click();
+  const identity=page.locator('#identity-dialog');
+  await identity.locator('#identity-name').fill('Test Practitioner');
+  await identity.locator('#identity-new-passphrase').fill(PASS);await identity.locator('#identity-confirm').fill(PASS);
+  const saving=page.waitForEvent('download');await identity.locator('#identity-create').click();await saving;
+  await identity.locator('#identity-close').click();
+  await dialog.locator('#lit-search').click();
+  await expect(dialog.locator('#lit-progress')).toContainText(/OpenAlex: [1-9][\d,]* of 5,000 works/);
+  await dialog.locator('#lit-stop').click();
+  await expect(dialog.locator('[data-lit-search]')).toContainText(/Stopped when asked, after [\d,]+ of 5,000 works/,{timeout:30000});
+  await expect(dialog.locator('#lit-stop')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

@@ -3,6 +3,16 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.210.0 — In development
+
+- **Find literature reads every page** (literature as data; the first gap of experiment 234's spike: a first page is
+  ranked by relevance, so a curve or a ranking drawn from it is of the ranking, not of the literature). OpenAlex by
+  cursor with a key, and by page number to 10,000 without one (measured: a cursor without a key answers 401); Europe
+  PMC by its cursor; PubMed Central 10,000 IDs, then their summaries 200 at a time. Progress is shown as it comes, and
+  **Stop** keeps what came and says so; the receipt states each source's requests and why reading stopped early.
+  Measured with a key: three terms, open access, 2020 to 2025, 25,634 works in 282 s, where the spike kept 186; the
+  search is 48 MB saved. `find_literature_for_terms` 0.4.0.
+
 ## 0.209.0 — In development
 
 - **PR #14's Copilot review, five findings, each with a test that failed first:** a wide file's records are rebuilt by

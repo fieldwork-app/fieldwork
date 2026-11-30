@@ -33,11 +33,14 @@ search for you; a work you find there can be added by its DOI.
    A work must match every concept, and any one term within each.
 2. Add **Find literature for each term** and connect the table to it.
 3. Open your identity: a search is recorded as yours, and is refused without one.
-4. Unlock your credentials if you have a key for OpenAlex. Without one it still answers, with a
-   smaller daily allowance. The **Credentials** manual says how to make each key.
+4. Unlock your credentials if you have a key for OpenAlex. Without one it still answers, with a smaller daily
+   allowance shared with everyone on your network, and gives at most 10,000 works. The **Credentials** manual says
+   how to make each key.
 5. Press **Configure…**. Choose the concept and term columns, the years, whether to keep open-access works only, a
    language, and the sources. Each source's exact query is shown before anything is sent.
-6. Press **Search**. Each source's answer is kept: how many works it said it held, how many it sent, or why it refused.
+6. Press **Search**. Every page each source holds is read, and how many works have come so far is shown as they come.
+   A large search takes minutes: one of 25,000 works took about five. **Stop** keeps what has come and says the search
+   was stopped. Each source's answer is kept: how many works it said it held, how many it sent, or why it refused.
    The works found are listed below it, each title linked to its DOI where it has one, so you can read them before
    pressing **Apply**.
 7. Run the workflow. The run reads what the search kept and never searches again, so the table shows what the sources
@@ -61,11 +64,17 @@ are free to read; most full reviews are not. **Leave out preprints** removes med
 
 ## What it will not do
 
-It does not judge the works. It does not fetch more than each source's first page: what the source said it held is
-shown beside what it sent. It does not search Google Scholar or Global Index Medicus itself. Two works with no DOI found
+It does not judge the works. Some sources give only part of a large search, and it says so beside what they sent:
+OpenAlex gives 10,000 works without a key, and PubMed Central lists 10,000 of a search's works. It does not search Google Scholar or Global Index Medicus itself. Two works with no DOI found
 by two sources are kept twice, since nothing else reliably says they are the same.
 
 ## History
+
+### 2026-11-30 · Every page (0.4.0)
+
+It reads every page each source holds, where it read the first 100 works of each. A search of three terms, open access,
+2020 to 2025, kept 25,634 works where it had kept 186. It shows how many have come as they come, and **Stop** keeps what
+came.
 
 ### 2026-11-30 · New sources (0.3.0)
 
