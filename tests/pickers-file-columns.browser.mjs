@@ -164,3 +164,29 @@ test('Select rows keeps the counties whose total is in range, counted in records
   await expect(dialog.locator('.select-preview-count')).toHaveText('Keeps 1 of 2 records; 1 left out.');
   expect(errors).toEqual([]);
 });
+
+/** GROUP C, REGRESSION (decided 2026-11-29): a wide file's columns could not be named as outcome or exposure, and the
+ *  model was fitted on its melted rows. Its columns are offered by name. */
+test('Regression offers a wide file\'s columns as outcome and exposure',async({page})=>{
+  const errors=collectPageErrors(page);
+  const days={id:'d',type:'table_input',x:20,y:20,params:{label:'Days',keys:['day','measure'],valueField:'value',
+    wide:{keys:['day'],valueFields:['visits','ozone'],measureKey:'measure'},
+    data:{kind:'data-table',keys:['day','measure'],valueField:'value',rowCount:4,missingValueCount:0,
+      rows:[{key:{day:'2023-06-06',measure:'visits'},value:12},{key:{day:'2023-06-06',measure:'ozone'},value:61},
+        {key:{day:'2023-06-07',measure:'visits'},value:30},{key:{day:'2023-06-07',measure:'ozone'},value:88}]}}};
+  const reg={id:'g',type:'regression',x:400,y:20,params:{label:'Visits on ozone',family:'poisson',outcome:'',exposure:{column:'',as:'numeric'},adjust:[],errors:'model',level:95}};
+  const wf={schema:'fieldwork/workflow/1',exampleId:'blank',name:'Reg',nodes:[days,reg],edges:[{id:'e',from:'d',to:'g',port:'records'}]};
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
+  await page.locator('#workflow-file').setInputFiles({name:'g.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(wf))});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="g"]').click();
+  await page.locator('#inspector-content #configure-step').click();
+  const dialog=page.locator('#regression-config');
+  await expect(dialog).toBeVisible();
+  const outcomes=await dialog.locator('#reg-outcome option').evaluateAll(o=>o.map(x=>x.value).filter(Boolean));
+  expect(outcomes.sort()).toEqual(['day','ozone','visits']);
+  const exposures=await dialog.locator('#reg-exposure option').evaluateAll(o=>o.map(x=>x.value).filter(Boolean));
+  expect(exposures).toContain('ozone');expect(exposures).not.toContain('measure');expect(exposures).not.toContain('value');
+  expect(errors).toEqual([]);
+});

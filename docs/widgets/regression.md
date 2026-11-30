@@ -110,6 +110,10 @@ can tell.
 
 ## History
 
+### 2026-11-30 · A wide file fitted on its records (0.10.0)
+
+On a wide file, the model is fitted on one row per record, each of the file's columns a variable, where it was fitted on one row per record per column; the file's columns are offered by name as outcome, exposure, adjustment, strata, offset and order, and the melt's key and its value are not.
+
 ### 2026-11-26 · Each model’s own sample, and one reading of a cell (0.9.0)
 
 With several exposure columns this step fits one model for each, and every model leaves out only the rows its own

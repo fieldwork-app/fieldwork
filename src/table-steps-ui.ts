@@ -147,8 +147,15 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
   openConfigDialog<Draft>({
     id:'regression-config',widget:'Regression',step:node.params.label||kit.title('regression'),draft:structuredClone(node.params),
     sections:d=>{
-      const p=d,held=kit.shape(nodeId),valueField=kit.valueField(nodeId);
-      const columns=[...Object.keys(held),...(valueField&&!(valueField in held)?[valueField]:[])];
+      const p=d,shape=kit.shape(nodeId),valueField=kit.valueField(nodeId);
+      // A WIDE FILE'S OWN COLUMNS (2026-11-30, group C): its key columns and the columns its values came from, each with
+      // its values, the way the model reads them (`rowsOf`); never the melt's key or its value.
+      const t=kit.recordsTable(nodeId),made=t?.wide&&t.keys.includes(t.wide.measureKey)?t.wide.measureKey:undefined;
+      const held:Record<string,readonly string[]>=made&&t?Object.fromEntries([
+        ...fileKeyColumns(t).map(k=>[k,shape[k]??[...new Set(t.rows.map(r=>String(r.key[k]??'')))]] as const),
+        ...[...new Set(t.rows.map(r=>String(r.key[made]??'')))].map(m=>[m,[...new Set(t.rows.filter(r=>String(r.key[made]??'')===m)
+          .map(r=>r.value===null?'':String(r.value)))]] as const)]):shape;
+      const columns=made?Object.keys(held):[...Object.keys(held),...(valueField&&!(valueField in held)?[valueField]:[])];
       const option=(value:string,label:string,selected:boolean)=>`<option value="${esc(value)}" ${selected?'selected':''}>${esc(label)}</option>`;
       const columnSelect=(id:string,label:string,current:string|undefined,none?:string)=>`<div class="field"><label class="field-label" for="${id}">${label}</label>`
         +`<select id="${id}"${columns.length?'':' disabled'}>${none!==undefined?option('',none,!current):option('','Choose a column…',!current)}`

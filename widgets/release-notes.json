@@ -972,12 +972,12 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "regression": {
-   "version": "0.9.0",
-   "released": "2026-11-26",
+   "version": "0.10.0",
+   "released": "2026-11-30",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "The Preview reports EACH MODEL'S own sample, and reads a cell as the fit reads it. With several exposure columns the run fits one model each, every model leaving out only the rows its own variables are missing on; this reported the first exposure's as though it were all of them (4 of 4 usable where the second had 2). `exposureColumnsOf` and `modelParams` moved to regression-sample.ts beside the row rule, so the Preview enumerates the models the run will fit. And the case summary now trims as the exclusion rule does: a whitespace-padded `yes` was admitted as a case by one and counted as a non-case by the other, two normalizations inside one Preview disagreeing about the same cell."
+     "kind": "changed",
+     "description": "On a wide file, the model is fitted on one row per record, each of the file's columns a variable, where it was fitted on one row per record per column; the file's columns are offered by name as outcome, exposure, adjustment, strata, offset and order, and the melt's key and its value are not."
     }
    ],
    "breaking": false,

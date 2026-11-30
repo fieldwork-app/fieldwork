@@ -251,7 +251,22 @@ export function specFrom(params:RegressionParams):RegressionSpec{
 }
 
 /** A table's rows as records: each key column and the value field, by name. */
-export function rowsOf(table:{keys:string[];valueField:string;rows:{key:Record<string,string>;value:number|null}[]},order?:string):Row[]{
+export function rowsOf(table:{keys:string[];valueField:string;rows:{key:Record<string,string>;value:number|null}[];wide?:{measureKey:string}},order?:string):Row[]{
+  // ONE ROW PER RECORD OF A WIDE FILE (2026-11-30, group C of the pickers): a melted table was fitted on one row per
+  // record per column, and its columns could not be named. The records are put back together, each of the file's
+  // columns a variable, as the file had them.
+  const made=table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+  if(made){
+    const subject=table.keys.filter(k=>k!==made),records=new Map<string,Row>();
+    for(const row of table.rows){
+      const id=subject.map(k=>row.key[k]??'').join('\u0000');
+      const held=records.get(id)??(Object.fromEntries(subject.map(k=>[k,row.key[k]])) as Row);
+      (held as Record<string,unknown>)[String(row.key[made]??'')]=row.value;records.set(id,held);
+    }
+    const rows=[...records.values()];
+    if(order)rows.sort((a,b)=>{const x=String(a[order]??''),y=String(b[order]??'');return x<y?-1:x>y?1:0;});
+    return rows;
+  }
   const rows=table.rows.map(row=>({...row.key,[table.valueField]:row.value}) as Row);
   if(order)rows.sort((a,b)=>{const x=String(a[order]??''),y=String(b[order]??'');return x<y?-1:x>y?1:0;});
   return rows;
