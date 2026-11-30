@@ -136,3 +136,27 @@ line, the table viewer's fallback note and Relate's two previews. `fw:artifactRo
 receipt is still the long count alone, because that artifact is not a `DataTable` and does not carry the melt's
 declaration. The eight dialogs still offer the long table's columns, which is the high-frequency confusion and the
 larger part of the direction. Whether a line list should melt at all is untouched.
+
+## The pickers, mapped and decided, 2026-11-29
+
+Asked by the practitioner the same day: *"make sure there are no left overs"*. Part one of 0.209 made every view of a
+Tabular data step wide (Data quality, Quick look, Results' search, the import's status, the canvas node, the Before
+panes of Total within groups and Append rows). The pickers were mapped next, read from the code, not run: 14 steps
+take their columns from the long table through `tableKeyColumns` and `upstreamKeyValues` (`src/app.ts`), and eight
+dialogs read `table.keys` directly.
+
+| Group | Steps | What changes |
+| --- | --- | --- |
+| **A. Picker only**, no result changes | Find health facilities' list, Map terms to a vocabulary, Two-by-two, Transmission chains and the transmission tree, Deduplicate's blocking columns, Detect unusual counts' groups | `measure` and `value` stop being offered where they mean nothing; Detect reads the table's own measure key, not the literal word |
+| **B. A clean mapping** | Rate (it already pivots a melted table, and asks the practitioner to call a wide file long); Chart's panels and series (a column chosen maps to one panel or series per column; the look-alike "one panel per column" throws on a melted file) | the file's columns offered and mapped to what the step does now |
+| **C. Results change** | Total within groups (grouping by the subject adds total, male and female into one number); Join table to area (no way to choose which column is mapped; the first stored row wins); Relate's Bring across (a column cannot be brought); Select rows by value (no "total ≥ 1,000"); Point data, Regression and Deduplicate's compared columns (a melted numeric column cannot be chosen: the bat database's Latitude); Chart's bars (three same-labelled bars per county) | the file's columns read inside the computation, step by step, each changed result shown old against new in a test, every worked example using the step run again |
+
+**Decided by the practitioner, 2026-11-29:** *"Agree with recommendations above"*: A and B in full, C step by step,
+starting with Total within groups, where a wide table grouped by its subject totals each of its columns separately.
+No deprecation period: nothing outside this project uses these steps. A worked example whose numbers move is reported
+before it is committed.
+
+**Found on the way, 2026-11-29.** The Append rows browser test that said a stopped run named its reason in the
+Inspector passed on the release note: it read the whole Inspector, and 0.7.0's note held the same words. The step's
+Result said *Not run yet.* A step that stops a run now says why in its Result; the test reads the Result only.
+

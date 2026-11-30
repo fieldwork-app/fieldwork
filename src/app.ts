@@ -360,7 +360,7 @@ let sharedSignature='';
 /** A backup about to be imported into a shared repository, set by its button and taken by the import. */
 let pendingShare:{repository:NonNullable<Project['repository']>;at:number}|null=null;
 let incompleteShown=false;
-let workflow=EXAMPLE_TEMPLATES.hagelloch(),selected:string|null|undefined='cases',result:WorkflowRun|null=null,runWorkflow:Workflow|null=null,busy=false,dirty=true,runFailed=false,runIncomplete=false,statuses:Record<string,string>={},history:Workflow[]=[],future:Workflow[]=[],flow:CanvasAPI|null=null,worker:Worker|null=null,seq=0,importNode:string|null=null;
+let workflow=EXAMPLE_TEMPLATES.hagelloch(),selected:string|null|undefined='cases',result:WorkflowRun|null=null,runWorkflow:Workflow|null=null,busy=false,dirty=true,runFailed=false,runIncomplete=false,stoppedWhy:{nodeId:string;message:string}|null=null,statuses:Record<string,string>={},history:Workflow[]=[],future:Workflow[]=[],flow:CanvasAPI|null=null,worker:Worker|null=null,seq=0,importNode:string|null=null;
 let toastTimer:ReturnType<typeof setTimeout>|undefined,activeOutputId:string|null=null,tablePage=0,tableAttributePage=0;
 let tableSort:import('./table-output.js').TableSort|undefined;
 let lastRunMs:number|null=null;
@@ -1216,7 +1216,7 @@ function upstreamKeyValues(node:WorkflowNode,seen=new Set<string>(),
  *  the run instead of failing: Hagelloch runs itself on open, and Describe columns saved while it ran said "The
  *  descriptions could not be saved" (gate 146, 2026-11-13). */
 const runFinished=():Promise<void>=>new Promise(resolve=>{const wait=()=>busy?setTimeout(wait,200):resolve();wait();});
-function change(fn:(w:Workflow)=>void,{spatial=true,requirePersistence=false}={}){if(busy)return false;const previous=structuredClone(workflow);const heldPayloads=heldPayloadsOf(workflow);try{fn(workflow);reconcilePayloadRefs(heldPayloads,workflow);syncProjectManifest(workflow,true);workflow=validateWorkflow(workflow);const persisted=save();if(requirePersistence&&!persisted){const bytes=JSON.stringify(workflow).length;workflow=previous;dropFocus();render();toast(storageRefusal(bytes),{tone:'failure'});return false;}history.push(previous);if(history.length>40)history.shift();future=[];if(spatial){dirty=true;runFailed=false;statuses={};}
+function change(fn:(w:Workflow)=>void,{spatial=true,requirePersistence=false}={}){if(busy)return false;const previous=structuredClone(workflow);const heldPayloads=heldPayloadsOf(workflow);try{fn(workflow);reconcilePayloadRefs(heldPayloads,workflow);syncProjectManifest(workflow,true);workflow=validateWorkflow(workflow);const persisted=save();if(requirePersistence&&!persisted){const bytes=JSON.stringify(workflow).length;workflow=previous;dropFocus();render();toast(storageRefusal(bytes),{tone:'failure'});return false;}history.push(previous);if(history.length>40)history.shift();future=[];if(spatial){dirty=true;runFailed=false;stoppedWhy=null;statuses={};}
   // A WORKFLOW NOT READY TO RUN IS CHECKED AGAIN ON EACH CHANGE (2026-11-20): the message saying what was missing stayed
   // on screen after the practitioner had connected it. Now it goes, and "Not ready to run" with it, once nothing is missing.
   if(runIncomplete){try{executionPlan(workflow);runIncomplete=false;if(incompleteShown){$('#toast').classList.remove('visible');incompleteShown=false;}}
@@ -2429,7 +2429,7 @@ function renderInspector(){
         // read as "this widget has no table view". The practitioner, 2026-11-06, of Select rows by value and Total
         // within groups: *"does not have a before and after table view in the inspector"*. It runs, then opens it.
         // A STEP UNDER CONSTRUCTION the last run tried and could not compute says why (experiment 182).
-        const why=result?.unfinished?.find(u=>u.nodeId===n.id)?.message;
+        const why=whyUnfinished(n.id);
         block.innerHTML='<div class="inspector-actions">'
           +'<button id="output-run-look" class="button">\u2922 Run and view this table</button></div>'
           +(why?`<p class="notice notice-warning">The last run could not compute this step: ${esc(why)} It leads to no output yet, so the run went on without it.</p>`
@@ -3931,7 +3931,7 @@ async function run(){if(busy)return;
   // the image; Run said "Run failed". It now says what it waits for, as Run workflows does, and points at the step.
   {const waiting=workflow.nodes.find(n=>n.type==='map_image_input'&&(n as WorkflowNode<'map_image_input'>).params.offered&&!(n as WorkflowNode<'map_image_input'>).params.image?.width);
    if(waiting){runIncomplete=true;showIncomplete(new IncompleteWorkflow(`${waiting.params.label||'The map image'} is not placed yet. Choose the image and place it in Configure\u2026, then run.`,waiting.id));render();return;}}
-  busy=true;runStartedAt=performance.now();statuses={};justFinished.clear();lastRunMs=null;/* THE LAST RUN'S RASTER IS LET GO AS THIS ONE STARTS (2026-11-17): held while the next run loaded its own, two windows were in memory at once, measured on Nigeria at 100 m. */if(result?.outputs.some(o=>o.raster)){result=null;renderResults();}{const key=storageKey(workflow);if(key&&runsByWorkflow.get(key)?.run.outputs.some(o=>o.raster))runsByWorkflow.delete(key);}render();try{await fillPlacedImages();}catch(e){busy=false;queueMicrotask(runSettled);toast(errorMessage(e),{tone:'failure'});runFailed=true;render();return;}const snapshot=structuredClone(workflow);const started=performance.now();try{const next=await executeWorkflow(snapshot,reason,(id,state)=>{statuses[id]=state;if(state==='done'){justFinished.add(id);setTimeout(()=>{justFinished.delete(id);if(!busy||statuses[id]==='done')flow?.update(playbackView(),selected,statuses);},FINISH_GLOW_MS);}flow?.update(playbackView(),selected,statuses);});lastRunMs=performance.now()-started;
+  busy=true;runStartedAt=performance.now();statuses={};stoppedWhy=null;justFinished.clear();lastRunMs=null;/* THE LAST RUN'S RASTER IS LET GO AS THIS ONE STARTS (2026-11-17): held while the next run loaded its own, two windows were in memory at once, measured on Nigeria at 100 m. */if(result?.outputs.some(o=>o.raster)){result=null;renderResults();}{const key=storageKey(workflow);if(key&&runsByWorkflow.get(key)?.run.outputs.some(o=>o.raster))runsByWorkflow.delete(key);}render();try{await fillPlacedImages();}catch(e){busy=false;queueMicrotask(runSettled);toast(errorMessage(e),{tone:'failure'});runFailed=true;render();return;}const snapshot=structuredClone(workflow);const started=performance.now();try{const next=await executeWorkflow(snapshot,reason,(id,state)=>{statuses[id]=state;if(state==='done'){justFinished.add(id);setTimeout(()=>{justFinished.delete(id);if(!busy||statuses[id]==='done')flow?.update(playbackView(),selected,statuses);},FINISH_GLOW_MS);}flow?.update(playbackView(),selected,statuses);});lastRunMs=performance.now()-started;
     // THE CANVAS CAN MOVE WHILE A RUN IS IN FLIGHT, and this run is then nobody's results.
     //
     // `renderResults` discards a result whose workflow is no longer the open one -- the rule
@@ -3987,6 +3987,7 @@ async function run(){if(busy)return;
     const stoppedAt=Object.entries(statuses).find(([,state])=>state==='failed')?.[0];
     const stoppedNode=stoppedAt?workflow.nodes.find(n=>n.id===stoppedAt):undefined;
     const stoppedName=stoppedNode?((stoppedNode.params as {label?:string}).label||TYPES[stoppedNode.type].title):'';
+    stoppedWhy=stoppedAt?{nodeId:stoppedAt,message:errorMessage(e)}:null;
     toast(`${stoppedName?`“${stoppedName}” stopped the workflow`:'Workflow stopped'}: ${errorMessage(e)}`,{tone:'failure',...(asset?{action:{
       label:needed.remembered?`Allow reading ${asset.source.filename}`:`Choose ${asset.source.filename}\u2026`,
       run:()=>{void (async()=>{
@@ -4303,9 +4304,15 @@ function networkKit():NetworkKit{
     saved:edit=>change(edit,{requirePersistence:true})!==false,
     say:(message,failure)=>toast(message,failure?{tone:'failure'}:undefined)};
 }
+/** WHY A STEP DID NOT FINISH IN THE LAST RUN: a step under construction set aside, or the step that stopped the run
+ *  (2026-11-29). The second said "Not run yet." in its own Inspector, and only a toast said why. */
+function whyUnfinished(id:string):string|undefined{
+  return result?.unfinished?.find(u=>u.nodeId===id)?.message
+    ??(stoppedWhy?.nodeId===id?stoppedWhy.message:undefined);
+}
 function stepKit():StepKit{
   return {...inspectorKit(),method:id=>result?.receipts.find(r=>r.nodeId===id)?.method,
-    unfinished:id=>result?.unfinished?.find(u=>u.nodeId===id)?.message,
+    unfinished:id=>whyUnfinished(id),
     tableOn:(id,port)=>tableOnPort(workflow,id,port)??undefined,title:type=>TYPES[type].title,
     keep:edit=>{change(edit,{requirePersistence:true});}};
 }

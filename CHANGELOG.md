@@ -10,6 +10,9 @@ shown in a local build is not a claim that it has been published.
   keeps a wide table wide, with "N of M rows"; Tabular data's import status and its node on the canvas count records and
   name the file's subject and columns; Total within groups' and Append rows' Before panes show each table wide, with its
   records counted. `table_input` 0.26.1, `group_table` 0.7.1, `append_rows` 0.7.1. The column pickers are next.
+- **The step that stops a run says why, in its own Inspector**: it said *Not run yet*, and only a passing toast named
+  the reason. Found because a browser test that claimed this passed on a release note holding the same words; it now
+  reads the step's Result.
 
 ## 0.208.0 — In development
 

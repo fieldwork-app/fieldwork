@@ -24,7 +24,10 @@ test('value columns named differently are stacked under the name chosen in Appen
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run failed',{timeout:45000});
   await page.locator('.react-flow__node[data-id="stack"]').click();
-  await expect(page.locator('#inspector-content')).toContainText('under Value column');
+  // THE STEP THAT STOPPED THE RUN SAYS WHY, in its Result (2026-11-29). This assertion read the whole Inspector, and
+  // passed on 0.7.0's release note, which happened to hold the same words; the Result itself said "Not run yet."
+  await expect(page.locator('#inspector-content .standard-result')).toContainText('The last run could not compute this step');
+  await expect(page.locator('#inspector-content .standard-result')).toContainText('under Value column');
   await page.locator('#configure-step').click();
   const dialog=page.locator('#append-config');
   await expect(dialog.locator('#append-values-as')).toBeVisible();
