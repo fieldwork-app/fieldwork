@@ -789,6 +789,25 @@ saved search is 85 MB, 50 MB before the authors were kept.
 **Not decided:** the table shape for authors and countries (one row per work, author or country of a work, chosen on
 the step, was proposed and not chosen).
 
+### The works as a store, its tables as marts, 2026-11-30
+
+The practitioner, the same day, recorded as said:
+
+- *"The JSONL output is like a database that's queryable downstream. We have not implemented this model before. In
+  particular I am not sure how we will record full text"*
+- *"If we configure the Appraise widget to output different predefined tables we can manipulate those tables with our
+  other processing widgets."*
+- *"It's almost like by answering specific questions those predefined tables function like data marts in a data
+  warehouse."*
+- *"Maybe we do not need to keep full text. We just need to keep notes about the full text."*
+
+Read against what exists, not yet a design: the table shape left undecided above would be one mart among several (works
+for screening, authorships for networks, work by country for the map, journal by year for reach, decisions with
+reasons for the PRISMA flow, the notes), each a fixed shape the table widgets already read. A note about a full text
+could be anchored without the text, by the work's DOI and the passage quoted with its surrounding words (the W3C Web
+Annotation model's text quote selector), so no licence decides what is kept. **Open:** which marts, and whether
+Appraise works or Find literature gives them; what a note does when a revised paper no longer holds its passage.
+
 ## What exists (inventory, by input and output)
 
 | Widget | In | Out | Could it do this? |
