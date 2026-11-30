@@ -3,7 +3,8 @@ import {CredentialSession,decryptCredentials,encryptCredentials} from './credent
 import {credentialsFileName,openIdentity} from './identity-ui.js';
 import {keep,restore,extend,drop} from './session-keep.js';
 import {openManual} from './manual.js';
-import {checkSupabase,supabaseKeyProblem,SUPABASE_PROVIDER,type SupabaseCheck} from './supabase-check.js';
+import {supabaseKeyProblem} from './supabase-check.js';
+import {checkCredential,hasCheck,type CredentialCheck} from './credential-checks.js';
 export interface CredentialAccess {
  /** Resolve one secret, or throw. Never returns the collection. */
  resolve(ref:string,provider:string,origin:string):string;
@@ -44,7 +45,7 @@ export function installCredentials(button:HTMLButtonElement,identify?:Identify):
  // file; "Start a new collection" opens an empty one). An empty collection holds nothing to protect, and says so.
  const label=()=>{if(!session.unlocked)return `${CLOSED_PADLOCK}Credentials`;const n=session.list().length;
   return n?`${OPEN_PADLOCK}Credentials: ${n} ${n===1?'key':'keys'} unlocked`:'Credentials: new, empty';};
- const checks=new Map<string,SupabaseCheck|'asking'>();
+ const checks=new Map<string,CredentialCheck|'asking'>();
  const session=new CredentialSession(()=>{
   // EVERY CHECK IS LET GO WHEN THE CREDENTIALS CHANGE (PR 10's review, twice). One still waiting: its reply is discarded
   // by the generation guard, and its button must be pressable again. One finished: it is about the key it was made with,
@@ -62,14 +63,14 @@ export function installCredentials(button:HTMLButtonElement,identify?:Identify):
    ?'New collection, empty and active in this tab. Add a credential below, then download an encrypted file to keep it.'
    :`${count} credential${count===1?'':'s'} active in this tab. ${dirty?'Not yet saved to a file \u2014 download to keep them.':'Download again after editing.'}`;
   const list=dialog.querySelector<HTMLElement>('#credential-list')!;list.replaceChildren();for(const entry of session.list()){const row=document.createElement('div'),text=document.createElement('span'),remove=document.createElement('button');text.textContent=`${entry.label} (${entry.ref}) · ${entry.provider} · ${entry.origin}${entry.repository?` · for ${entry.repository}`:''} `;remove.type='button';remove.className='button small';remove.textContent='Delete';remove.setAttribute('aria-label',`Delete ${entry.ref}`);remove.onclick=()=>{session.replace(session.snapshot().filter(v=>v.ref!==entry.ref));dirty=true;refresh();};row.append(text,remove);
-   // A SUPABASE KEY IS CHECKED HERE, ON THE SPOT (experiment 233's spike): one request to the project, and what came
-   // back in words beneath the row.
-   if(entry.provider===SUPABASE_PROVIDER){const check=document.createElement('button'),said=checks.get(entry.ref);
+   // EVERY KEY WITH A CHECK IS CHECKED HERE, ON THE SPOT (experiment 233's spike for Supabase; every provider with a
+   // check from 2026-11-29, `credential-checks.ts`): one request, and what came back in words beneath the row.
+   if(hasCheck(entry.provider)){const check=document.createElement('button'),said=checks.get(entry.ref);
     check.type='button';check.className='button small';check.textContent=said==='asking'?'Checking…':'Check';check.disabled=said==='asking';
-    check.setAttribute('aria-label',`Check ${entry.ref} with Supabase`);
+    check.setAttribute('aria-label',`Check ${entry.ref}`);
     check.onclick=()=>{const generation=session.generation;checks.set(entry.ref,'asking');refresh();
-     void checkSupabase(entry.origin,session.resolve(entry.ref,entry.provider,entry.origin)).then(result=>{
-      if(generation!==session.generation)return;checks.set(entry.ref,result);refresh();});};
+     void checkCredential(entry,session.resolve(entry.ref,entry.provider,entry.origin)).then(result=>{
+      if(generation!==session.generation||!result)return;checks.set(entry.ref,result);refresh();});};
     row.insertBefore(check,remove);
     if(said&&said!=='asking'){const line=document.createElement('p');line.className=`field-check ${said.ok?'is-good':'is-bad'}`;line.setAttribute('role','status');line.textContent=said.said;row.append(line);}}
    list.append(row);}

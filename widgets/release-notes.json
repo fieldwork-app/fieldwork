@@ -1082,6 +1082,10 @@
     {
      "kind": "changed",
      "description": "Configure… and the search load when Configure… is first pressed, not when Fieldwork opens; the Inspector is drawn without them. They are stored for offline use with the rest of the build."
+    },
+    {
+     "kind": "fixed",
+     "description": "Semantic Scholar failing where the page cannot read why is named as what it most often is, its refusal of too many requests, with what to do, not only \"could not be reached\". Measured 2026-11-29: it answered a page 429 without the header a browser needs to read any answer."
     }
    ],
    "breaking": false,

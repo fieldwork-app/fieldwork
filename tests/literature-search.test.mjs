@@ -98,6 +98,14 @@ test('OpenAlex\'s spent day is named at once, and a source that cannot be reache
   assert.match(run.sources[0].message,/a key in Credentials/);
   assert.equal(run.sources[1].outcome,'failed');
   assert.match(run.sources[1].message,/could not be reached: network down/);
+  assert.doesNotMatch(run.sources[1].message,/refusing too many requests/);
+});
+
+test('Semantic Scholar failing where the page cannot read why is named as its limit, not an outage (2026-11-29)',async()=>{
+  const run=await searchLiterature({query,sources:['semantic-scholar'],by:ME,now,wait:async()=>{},
+    fetchJson:async()=>{throw new TypeError('Failed to fetch');}});
+  assert.equal(run.sources[0].outcome,'failed');
+  assert.match(run.sources[0].message,/could not be reached: Failed to fetch\. From a page this is most often Semantic Scholar refusing too many requests/);
 });
 
 test('keys go only where each source takes them',()=>{

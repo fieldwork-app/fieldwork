@@ -259,7 +259,11 @@ export async function searchLiterature(opts:SearchOptions):Promise<LiteratureSea
         ...(read.reported!==undefined?{reported:read.reported}:{}),received:read.works.length,notes:t.notes});
     }catch(error){
       sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'failed',
-        message:`${SOURCE_NAMES[source]} could not be reached: ${error instanceof Error?error.message:String(error)}`,received:0,notes:t.notes});
+        message:`${SOURCE_NAMES[source]} could not be reached: ${error instanceof Error?error.message:String(error)}`
+          // SEMANTIC SCHOLAR'S REFUSAL IS UNREADABLE FROM A PAGE (measured 2026-11-29): it answered a page 429 without the
+          // header a browser needs to read any answer, so its limit arrives here as a failed request, not as a 429.
+          +(source==='semantic-scholar'?'. From a page this is most often Semantic Scholar refusing too many requests, not an '
+            +'outage: check its key in Credentials, wait a minute and search again.':''),received:0,notes:t.notes});
     }
   }
   return {id:opts.id??`search-${startedAt.replace(/[^0-9]/g,'').slice(0,14)}`,query:structuredClone(opts.query),

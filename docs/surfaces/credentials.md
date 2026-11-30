@@ -32,6 +32,12 @@ There is no way to recover a forgotten passphrase. Write it in your password man
 3. **File passphrase**: type it.
 4. Press **Unlock and activate**.
 
+### Check a key
+
+Press **Check** beside a GitHub, DHIS2, Supabase, OpenAlex or Semantic Scholar key in the list. Fieldwork makes one
+request with it, as it would when working, and says beneath the key what came back: accepted, or why not. CARTO and
+Esri keys have no **Check**; a map that draws is their check.
+
 It stays unlocked for 15 minutes after you last use it, or until you press **Lock and discard session**. Using it
 means working in this dialog, or Fieldwork reading a key for a request; working elsewhere in Fieldwork does not keep
 it open. The button says how many keys are unlocked. **Start a new collection** opens an empty one, shown as
@@ -343,6 +349,9 @@ Then press **Add and activate**, and **Download encrypted credentials** to keep 
 - **OpenAlex says the day's allowance is used up (429)**: it starts again at midnight UTC, which is 8 in the morning in
   Manila and 7 in the evening the day before in Washington.
 - **Semantic Scholar refuses the key (403)**: a key unused for about 60 days may have been removed. Ask for a new one.
+- **Semantic Scholar "could not be reached", or Check says no answer could be read**: from a page this is most often
+  Semantic Scholar refusing too many requests. It answers a page's refusal without what a browser needs to read it, so
+  the page sees only a failed request. Check that the key is unlocked, wait a minute and try again.
 - **Semantic Scholar says too many requests (429)**: Fieldwork waits and asks again, longer each time, as the key
   request form promised. Without a key this happens often, because everyone without one shares a single allowance.
 - **A lost laptop**: on GitHub, **Fine-grained tokens**, delete that laptop's token. The file on the laptop is then

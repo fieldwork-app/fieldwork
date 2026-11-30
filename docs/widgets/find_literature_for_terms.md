@@ -60,6 +60,8 @@ by two sources are kept twice, since nothing else reliably says they are the sam
 After a search, Configure… lists every work kept: its title, linked to its DOI, its authors, year, journal, the
 sources that found it and whether it is open access. Configure… and the search now load when Configure… is first
 pressed rather than when Fieldwork opens; they are stored for offline use like the rest of Fieldwork.
+When Semantic Scholar's request fails where the page cannot read why, the search now says it is most often
+Semantic Scholar refusing too many requests, and what to do.
 
 ### 2026-11-28 · Added (0.1.0)
 

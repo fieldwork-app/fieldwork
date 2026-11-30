@@ -5,6 +5,11 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.208.0 — In development
 
+- **Every key in Credentials with a Check** (the practitioner, 2026-11-29: *"Perhaps all credentials in the
+  credentials file should have a check button like supabase"*): GitHub, DHIS2, OpenAlex and Semantic Scholar beside
+  Supabase, each one request made as Fieldwork makes it, and the answer in words (`src/credential-checks.ts`).
+  Semantic Scholar's refusal of too many requests reaches a page only as a failed request; the Check and the literature
+  search now say so, rather than "could not be reached".
 - **Find literature loads its dialog when Configure… is first pressed** (the practitioner, 2026-11-29: *"can we make
   the 2 widgets lazy load?"*). The query translators, the search and the dialog are a chunk of their own, about 15 kB
   less at startup, still stored for offline use. `find_literature_for_terms` 0.2.0, which also carries the works list.
