@@ -14,6 +14,9 @@ shown in a local build is not a claim that it has been published.
   chains, Two-by-two, Deduplicate, Detect unusual counts, Find health facilities and Chart's transmission tree no longer
   offer the melted table's measure key, nor its value where a column must be text. No result changes. Detect's period
   picker offered it too, found by the test. Patch releases of all seven.
+- **The column pickers, group B:** Rate reads a wide file as it was declared, its columns as numerator and denominator,
+  and stops asking whether the table holds one row per measure; Chart offers a wide file's columns as panels or series
+  in the file's words (*each of its columns*), not as a column called measure. `rate` 0.6.1, `chart_output` 0.25.4.
 - **Credentials: Check for Esri and CARTO keys, and the dialog moves** (the practitioner, 2026-11-30). Esri refuses a
   wrong key in its own words; CARTO's tiles answer any key or none (measured), so its Check says it cannot confirm the
   key. The dialog is dragged by its title, so it sits beside the detached manual, and reopens where it was left.

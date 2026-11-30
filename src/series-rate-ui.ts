@@ -3,7 +3,7 @@
  *  Moved as they were; what they read of the application comes through the kit. */
 import type {WorkflowNode} from './types.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
-import type {DataTable} from './data-table.js';
+import {fileKeyColumns,type DataTable} from './data-table.js';
 import {openConfigDialog} from './config-dialog.js';
 import {computeRate,fromTable,fromWideTable} from './rate.js';
 import {PERIOD_WORDS,DATE_KINDS,caseSeries,caseSeriesFromTable,type CaseSeries} from './case-series.js';
@@ -167,7 +167,13 @@ function openRateConfig(kit:SeriesRateKit,nodeId:string){
   openConfigDialog<Draft>({
     id:'rate-config',widget:'Rate with a denominator',step:node.params.label||kit.title('rate'),draft:structuredClone(node.params),
     sections:draft=>{
-      const arriving=draft.source==='table'?kit.rateColumns(nodeId):{columns:[]},table=arriving.table,columns=arriving.columns;
+      const arriving=draft.source==='table'?kit.rateColumns(nodeId):{columns:[]},table=arriving.table;
+      // A WIDE FILE IS READ AS IT WAS DECLARED (2026-11-30, the pickers' group B): its columns are the numerator and the
+      // denominator, its key columns the groups, and nothing is asked about a shape the file already stated. Held as the
+      // melted table it arrives as: one row per measure, under the melt's own key.
+      const declared=draft.source==='table'?table?.wide:undefined;
+      if(declared){draft.tableForm='long';draft.measureKey=declared.measureKey;}
+      const columns=declared&&table?fileKeyColumns(table):arriving.columns;
       const wide=draft.source==='table'&&draft.tableForm==='wide';
       const measures=draft.source==='table'&&!wide&&table?[...new Set(table.rows.map(r=>r.key[draft.measureKey||'measure']??''))].filter(Boolean):[];
       // A column chosen from a list where the columns are known; typed where they are not, as a point's attribute is.
@@ -183,7 +189,7 @@ function openRateConfig(kit:SeriesRateKit,nodeId:string){
       const settings='<p class="description">Divides counted events by a declared population at risk.</p>'
         +`<div class="field"><label class="field-label" for="rate-source">Records arrive as</label><select id="rate-source">`
         +[['points','points, one per subject'],['table','a table']].map(([v,t])=>`<option value="${v}" ${(draft.source||'points')===v?'selected':''}>${t}</option>`).join('')+'</select></div>'
-        +(draft.source==='table'
+        +(draft.source==='table'&&!declared
           ?`<div class="field"><label class="field-label" for="rate-form">The table holds</label><select id="rate-form">`
             +`<option value="long" ${!wide?'selected':''}>one row per measure, named in a key column</option>`
             +`<option value="wide" ${wide?'selected':''}>both numbers on each row, as columns</option></select></div>`

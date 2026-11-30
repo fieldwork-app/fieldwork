@@ -39,3 +39,76 @@ test('no step offers the melt\'s measure key as a column of a wide file',async({
   }
   expect(errors).toEqual([]);
 });
+
+/** GROUP B, RATE (decided 2026-11-29): on a wide file Rate asked the practitioner to call the table long ("one row per
+ *  measure, named in a key column") and to name the melt's key. It reads the table's own reading instead: the file's
+ *  columns are the numerator and denominator, and its key columns the groups. */
+test('Rate on a wide file offers the file\'s columns, asks nothing about the shape, and computes from them',async({page})=>{
+  const errors=collectPageErrors(page);
+  const deaths={id:'t',type:'table_input',x:20,y:20,params:{label:'Districts',keys:['district','measure'],valueField:'value',
+    wide:{keys:['district'],valueFields:['deaths','population'],measureKey:'measure'},
+    data:{kind:'data-table',keys:['district','measure'],valueField:'value',rowCount:4,missingValueCount:0,
+      rows:[{key:{district:'North',measure:'deaths'},value:12},{key:{district:'North',measure:'population'},value:4000},
+        {key:{district:'South',measure:'deaths'},value:3},{key:{district:'South',measure:'population'},value:3000}]}}};
+  const rate={id:'r',type:'rate',x:380,y:20,params:{label:'Death rate',source:'table',numeratorField:'',denominatorField:'',
+    denominatorUnit:'people',rateKind:'proportion',multiplier:1000,minimumDenominator:0,numeratorPeriod:'',denominatorVintage:''}};
+  const wf={schema:'fieldwork/workflow/1',exampleId:'blank',name:'Rate',nodes:[deaths,rate],edges:[{id:'e',from:'t',to:'r',port:'records'}]};
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
+  await page.locator('#workflow-file').setInputFiles({name:'r.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(wf))});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="r"]').click();
+  await page.locator('#inspector-content #configure-step').click();
+  const dialog=page.locator('#rate-config');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('#rate-form'),'no question about the shape').toHaveCount(0);
+  await expect(dialog.locator('#rate-measure'),'no key column to name').toHaveCount(0);
+  await expect(dialog.locator('#rate-numerator option[value="deaths"]')).toBeAttached();
+  await expect(dialog.locator('option[value="measure"], option[value="value"]')).toHaveCount(0);
+  await dialog.locator('#rate-numerator').selectOption('deaths');
+  await dialog.locator('#rate-denominator').selectOption('population');
+  await dialog.locator('#rate-group').selectOption('district');
+  await dialog.locator('#rate-period').fill('2024');await dialog.locator('#rate-period').press('Tab');
+  await dialog.locator('#rate-vintage').fill('2024 census');await dialog.locator('#rate-vintage').press('Tab');
+  await expect(dialog.locator('.relate-shares')).toContainText('North');
+  await expect(dialog.locator('.relate-shares tr',{hasText:'North'})).toContainText('3');
+  await dialog.locator('#config-apply').click();
+  await expect(dialog).toHaveCount(0);
+  // Kept as the step computes it: the melted table, one row per measure, under the melt's own key.
+  const params=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id==='r').params);
+  expect([params.tableForm,params.measureKey,params.numeratorField,params.denominatorField,params.groupBy])
+    .toEqual(['long','measure','deaths','population','district']);
+  expect(errors).toEqual([]);
+});
+
+/** GROUP B, CHART (decided 2026-11-29): on a wide file, "One panel per" offered "measure", a column no file had, and the
+ *  look-alike "Or one panel per column" listed nothing usable and threw. The file's columns are offered as one choice,
+ *  said as its columns; nothing called "measure" is shown; the look-alike is not offered there. */
+test('Chart on a wide file offers its columns as panels, in its own words',async({page})=>{
+  const errors=collectPageErrors(page);
+  const byWeek={id:'t',type:'table_input',x:20,y:20,params:{label:'Weekly',keys:['week','measure'],valueField:'value',
+    wide:{keys:['week'],valueFields:['cases','tests'],measureKey:'measure'},
+    data:{kind:'data-table',keys:['week','measure'],valueField:'value',rowCount:4,missingValueCount:0,
+      rows:[{key:{week:'2024-01-01',measure:'cases'},value:4},{key:{week:'2024-01-01',measure:'tests'},value:40},
+        {key:{week:'2024-01-08',measure:'cases'},value:7},{key:{week:'2024-01-08',measure:'tests'},value:52}]}}};
+  const chart={id:'c',type:'chart_output',x:380,y:20,params:{label:'Weekly chart'}};
+  const wf={schema:'fieldwork/workflow/1',exampleId:'blank',name:'Chart',nodes:[byWeek,chart],edges:[{id:'e',from:'t',to:'c',port:'records'}]};
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
+  await page.locator('#workflow-file').setInputFiles({name:'c.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(wf))});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="c"]').click();
+  await page.locator('#inspector-content #configure-step').click();
+  const dialog=page.locator('dialog[open]').last();
+  await expect(dialog).toBeVisible();
+  const panels=dialog.locator('#chart-panels-by');
+  await expect(panels).toBeVisible();
+  const labels=await panels.locator('option').allInnerTexts();
+  expect(labels.some(l=>/^each of its columns: cases, tests$/.test(l.trim())),labels.join(' | ')).toBe(true);
+  expect(labels.map(l=>l.trim())).not.toContain('measure');
+  await expect(dialog.locator('#chart-key-column option',{hasText:/^measure$/})).toHaveCount(0);
+  await expect(dialog.locator('[data-panel-column]')).toHaveCount(0);
+  await panels.selectOption({label:'each of its columns: cases, tests'});
+  await expect(dialog.locator('[data-panel-mark="cases"]')).toBeAttached();
+  expect(errors).toEqual([]);
+});

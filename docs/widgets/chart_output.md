@@ -1,6 +1,6 @@
 # Chart
 
-_Created 2026-10-28 · Updated 2026-11-26_
+_Created 2026-10-28 · Updated 2026-11-30_
 
 **An output widget.** It draws bars: a set of labelled categories with a number each. It creates a
 named tab in Results and changes nothing about the data it is given.
@@ -250,6 +250,8 @@ it.
 ### 2026-11-30 · The file's own columns (0.25.4)
 
 On a wide file, the transmission tree's case, source and date pickers no longer offer the melted table's measure key.
+"One panel per" and "One series per" offer the file's columns as one choice, *each of its columns*, and "Or one panel
+per column" is not offered there.
 
 ### 2026-11-26 · Its code out of app.ts (0.25.3)
 

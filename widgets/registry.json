@@ -611,7 +611,7 @@
     {
      "version": "0.25.4",
      "path": "widgets/releases/chart_output/0.25.4.json",
-     "sha256": "a7285ec6811891e6861baad6dd1ba3e1a1ea587cf13b61722c4e9ae659a9e220"
+     "sha256": "56167ddc53ea59d1c933095e4f90d913b142f9dfba314107e2716b56133f8976"
     }
    ]
   },
@@ -2319,7 +2319,7 @@
   {
    "id": "urn:fieldwork:widget:rate",
    "nodeType": "rate",
-   "currentVersion": "0.6.0",
+   "currentVersion": "0.6.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -2360,6 +2360,11 @@
      "version": "0.6.0",
      "path": "widgets/releases/rate/0.6.0.json",
      "sha256": "df4c9b3043628a630afef84ff00176e7cd955fa043440814facbf797f632a6c1"
+    },
+    {
+     "version": "0.6.1",
+     "path": "widgets/releases/rate/0.6.1.json",
+     "sha256": "f2154689126b715504c4caa07dd836bc95308d0af48992a5287b8fd8adf4cb9d"
     }
    ]
   },

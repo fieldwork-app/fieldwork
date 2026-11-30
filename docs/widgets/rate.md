@@ -62,6 +62,10 @@ municipality), and Sierra Leone (cases per 100,000 people by district, over the 
 
 ## History
 
+### 2026-11-30 · A wide file read as declared (0.6.1)
+
+On a wide file, Configure… reads the table as it was declared: the numerator and denominator are the file's columns and the groups its key columns, and it no longer asks whether the table holds one row per measure or which key column names them.
+
 ### 2026-11-24 · The two vintages are compared on the year (0.6.0)
 
 A census of **2022-08** and cases of **2022** are the same year. They used to be reported as two different vintages,

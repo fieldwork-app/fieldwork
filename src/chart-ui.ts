@@ -15,6 +15,17 @@ import {proposeChartForms,proposalOrder,type ChartForm,type ChartProposal} from 
 import {scalesOf,declaredUpstream} from './column-metadata.js';
 import {orderOf} from './select-rows.js';
 import {TYPES} from './core.js';
+/** THE MELT'S KEY, WHERE THE TABLE CAME FROM A WIDE FILE (2026-11-30, the pickers' group B): the step that read the file
+ *  states it, or the last run's table carries it. Undefined for a table read long. */
+function meltKeyOf(kit:{result:()=>unknown},up:WorkflowNode|undefined):string|undefined{
+  if(!up)return undefined;
+  if(up.type==='table_input')return (up.params as {wide?:{measureKey?:string;valueFields?:string[]}}).wide?.valueFields?.length
+    ?(up.params as {wide:{measureKey:string}}).wide.measureKey:undefined;
+  return ((kit.result() as {tables?:Record<string,{wide?:{measureKey:string}}>}|undefined)?.tables?.[up.id])?.wide?.measureKey;
+}
+/** Its values said as the file's columns. */
+const asColumns=(values:string[])=>`each of its columns${values.length?`: ${values.join(', ')}`:''}`;
+
 
 
 
@@ -109,7 +120,10 @@ function chartTableControls(kit:ChartKit,n:WorkflowNode<'chart_output'>):string{
       // WHICH COLUMN, only where there is a choice to make. A rate keys on `group` alone, so
       // asking would be asking a question with one answer.
       const table=kit.workflow().edges.find(e=>e.to===n.id&&e.port==='records');
-      const columns=table?kit.tableKeyColumns(kit.workflow().nodes.find(x=>x.id===table.from)):[];
+      const upNode=table?kit.workflow().nodes.find(x=>x.id===table.from):undefined;
+      // A WIDE FILE'S COLUMNS ARE NOT A CATEGORY (2026-11-30): the melt's key is offered once, below, in the file's terms.
+      const melt=meltKeyOf(kit,upNode);
+      const columns=table?kit.tableKeyColumns(upNode).filter(c=>c!==melt):[];
       if(columns.length>1)
         out+=`<div class="field"><label class="field-label" for="chart-key-column">Category column</label>`
           +`<select id="chart-key-column"><option value="">First column \u00b7 ${esc(columns[0])}</option>`
@@ -117,7 +131,7 @@ function chartTableControls(kit:ChartKit,n:WorkflowNode<'chart_output'>):string{
           +`</select><small>This table keys on ${esc(columns.join(', '))}. One bar per row either way; the column chosen is the one the bars are labelled by.</small></div>`;
       // PANELS, for variables moving together through time (experiment 174): one per value of another key column,
       // stacked on the shared axis, each on its own scale. A mark per panel, and a period shaded across them all.
-      if(columns.length>1){
+      if(columns.length>1||(melt&&columns.length)){
         const p=n.params,held=kit.upstreamKeyValues(n)??{};
         const axis=p.keyColumn||columns[0]!;
         const panels=p.panelsBy?held[p.panelsBy]??[]:[];
@@ -127,6 +141,7 @@ function chartTableControls(kit:ChartKit,n:WorkflowNode<'chart_output'>):string{
         out+=`<div class="field"><label class="field-label" for="chart-panels-by">${pyramid?'Back to back, the two groups of':'One panel per'}</label>`
           +`<select id="chart-panels-by"><option value="">${pyramid?'Choose a column with two values\u2026':'No panels \u00b7 one chart'}</option>`
           +columns.filter(name=>name!==axis).map(name=>`<option value="${esc(name)}" ${p.panelsBy===name?'selected':''}>${esc(name)}</option>`).join('')
+          +(melt&&!pyramid?`<option value="${esc(melt)}" ${p.panelsBy===melt?'selected':''}>${esc(asColumns(held[melt]??[]))}</option>`:'')
           +`</select><small>${pyramid?`Its two values sit left and right of the ${esc(axis)} bands; rows where it is blank are counted and said, not drawn.`
             :`Each value of the column gets its own panel and scale, on one shared ${esc(axis)} axis, so a count and a concentration are never drawn on one scale.`}</small></div>`
           +(panels.length&&!pyramid
@@ -143,7 +158,8 @@ function chartTableControls(kit:ChartKit,n:WorkflowNode<'chart_output'>):string{
             :'')
           // OR ONE PANEL PER COLUMN (2026-11-15): several number columns of the table, each on its own scale along the
           // same axis, and a dashed line at a stated value in any of them (p = 0.05 on a p-value).
-          +(!p.panelsBy&&!pyramid?(()=>{
+          // NOT OFFERED ON A WIDE FILE: its columns are panels above, and these are read from keys it does not have.
+          +(!p.panelsBy&&!pyramid&&!melt?(()=>{
             const numeric=columns.filter(name=>name!==axis&&(held[name]??[]).length>0&&(held[name]??[]).every(v=>v.trim()!==''&&Number.isFinite(Number(v))));
             const chosen=p.panelColumns??[];
             if(!numeric.length&&!chosen.length)return '';
@@ -359,7 +375,8 @@ function seriesControls(kit:ChartKit,n:WorkflowNode<'chart_output'>,curve:boolea
   const p=n.params;
   const records=kit.workflow().edges.find(e=>e.to===n.id&&e.port==='records');
   const up=kit.workflow().nodes.find(x=>x.id===records?.from);
-  const columns=up?kit.tableKeyColumns(up):[];
+  const melt=meltKeyOf(kit,up);
+  const columns=up?kit.tableKeyColumns(up).filter(c=>c!==melt):[];
   const drawn=(kit.result()?.outputs.find(o=>o.nodeId===n.id) as {chart?:{panels?:string[]}}|undefined)?.chart?.panels;
   const by=curve?(up?.type==='case_series'?up.params.splitBy:undefined):p.panelsBy;
   const values=by?[...new Set([...(drawn??[]),...((kit.upstreamKeyValues(n)??{})[by]??[])])]:[];
@@ -367,7 +384,8 @@ function seriesControls(kit:ChartKit,n:WorkflowNode<'chart_output'>,curve:boolea
   let out=curve?(by?`<p class="description">One series for each value of ${esc(by)}, as Cases by period splits it.</p>`
       :'<p class="notice">Split the series by a column in Cases by period to draw several together.</p>')
     :`<div class="field"><label class="field-label" for="chart-series-by">One series per</label><select id="chart-series-by">`
-      +option('','Choose a column…',p.panelsBy)+columns.map(c=>option(c,c,p.panelsBy)).join('')+'</select>'
+      +option('','Choose a column…',p.panelsBy)+columns.map(c=>option(c,c,p.panelsBy)).join('')
+      +(melt?option(melt,asColumns((kit.upstreamKeyValues(n)??{})[melt]??[]),p.panelsBy):'')+'</select>'
       +'<small>Each value of the column a series, on one scale: draw together only what is measured in the same unit.</small></div>';
   if(!values.length)return out+(by?'<p class="muted">Run the workflow once to list the series.</p>':'');
   out+='<fieldset class="field"><legend class="field-label">How each series is drawn</legend>'
