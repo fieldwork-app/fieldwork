@@ -3,6 +3,7 @@
  *  found, with the review one button away -- its sentence, settings and dialog. Moved as they were; the Inspector's own
  *  controls for the settings, left over from before the dialog, went with nothing to attach to. */
 import type {WorkflowNode} from './types.js';
+import {fileKeyColumns} from './data-table.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import type {DeduplicateResult} from './deduplicate-points.js';
 import {pairSignature} from './deduplicate-points.js';
@@ -33,8 +34,9 @@ function dedupSettings(kit:DedupKit,n:WorkflowNode<'deduplicate_points'>,p:impor
     const offered=tabular?kit.upstreamKeys(n.id):[];
     const upTable=(()=>{const edge=workflow.edges.find(e=>e.to===n.id&&e.port==='records');
       const up=edge?workflow.nodes.find(m=>m.id===edge.from):undefined;
-      return up?.type==='table_input'?up.params.data:undefined;})();
-    const tableColumns=upTable?[...upTable.keys,upTable.valueField]:offered;
+      return up?.type==='table_input'?{...up.params.data,...(up.params.wide?{wide:{measureKey:up.params.wide.measureKey,subjectKeys:up.params.wide.keys}}:{})}:undefined;})();
+    // A WIDE FILE'S OWN KEY COLUMNS (2026-11-30): the melt's measure key and its value are not columns of the file.
+    const tableColumns=upTable?(upTable.wide?fileKeyColumns(upTable):[...upTable.keys,upTable.valueField]):offered;
     const pick=(key:'blockColumns'|'compareColumns',legend:string,fallback:string[])=>
       `<fieldset class="field exposure-list"><legend class="field-label">${legend}</legend>`
       +tableColumns.map(name=>`<label class="check"><input type="checkbox" data-dedup-columns="${key}" value="${esc(name)}" `

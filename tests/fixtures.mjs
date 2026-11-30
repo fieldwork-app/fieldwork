@@ -1,4 +1,4 @@
-import {test as base,expect} from '@playwright/test';
+import {test as base,expect as baseExpect} from '@playwright/test';
 import {appendFileSync} from 'node:fs';
 import {answerFromRecordedCopies} from './recorded-copies.mjs';
 
@@ -30,4 +30,32 @@ export const test=base.extend({
     await use(page);
   },
 });
+// A MEASUREMENT, NOT A MODE (docs/audits/test-reliance-audit.md, 2026-11-30): with FIELDWORK_VISIBLE_TEXT set, every
+// toContainText reads the text a person can see (innerText) rather than all text, folded and hidden included. A test
+// that passes normally and fails so was passing on text nobody could see.
+// Only a whole container is measured (the Inspector, main, body), and case is ignored, because visible text carries the
+// page's CSS capitals ("RESULT") and SVG text has none: those would be the instrument failing, not the test.
+const WHOLE=/^locator\('(#inspector-content|main|body|\.inspector)'\)(\.first\(\))?$/;
+const visibleOnly=matchers=>{const plain=matchers.toContainText.bind(matchers),not=matchers.not.toContainText.bind(matchers.not);
+  matchers.toContainText=async(expected,options={})=>{
+    if(process.env.FIELDWORK_WHERE&&typeof expected==='string')await matchers._where?.(expected);
+    return plain(expected,{useInnerText:true,ignoreCase:true,...options});};
+  matchers.not.toContainText=(expected,options={})=>not(expected,{useInnerText:true,ignoreCase:true,...options});return matchers;};
+const expect=process.env.FIELDWORK_VISIBLE_TEXT
+  ?Object.assign((actual,...rest)=>{const m=baseExpect(actual,...rest);
+    if(typeof actual?.textContent==='function'&&WHOLE.test(String(actual))){
+      // Where the words are, and what hides them: a measurement aid, printed, never asserted.
+      m._where=expected=>actual.first().evaluate((root,want)=>{
+        const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+        while((n=walker.nextNode()))if(n.textContent.includes(want)){
+          const chain=[];let el=n.parentElement;
+          while(el&&el!==root.parentElement){const cs=getComputedStyle(el);
+            chain.push(`${el.tagName.toLowerCase()}${el.id?'#'+el.id:''}${el.className&&typeof el.className==='string'?'.'+el.className.split(' ').join('.'):''}`
+              +(el.tagName==='DETAILS'&&!el.open?'[CLOSED]':'')+(cs.display==='none'?'[display:none]':'')+(el.hidden?'[hidden]':''));
+            el=el.parentElement;}
+          return chain.slice(0,8).join(' < ');}
+        return '(not found in the DOM yet)';},expected).then(where=>console.log(`WHERE ${JSON.stringify(expected)}: ${where}`)).catch(()=>{});
+      return visibleOnly(m);}
+    return m;},baseExpect)
+  :baseExpect;
 export {expect};

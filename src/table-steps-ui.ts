@@ -3,6 +3,7 @@
  *  opens each dialog. Regression's dialog moved here as it was; the other three's were already in their own modules.
  *  What they read of the application comes through the kit. */
 import type {NodeType,WorkflowNode} from './types.js';
+import {fileKeyColumns} from './data-table.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import type {Receipt} from './results.js';
 import {openConfigDialog} from './config-dialog.js';
@@ -334,7 +335,7 @@ export const twoByTwoInspector:OwnInspector<'two_by_two'>={
     root.querySelector('#configure-step')?.addEventListener('click',()=>{const node=nodeIn(k,n);if(!node)return;
       const shape=k.shape(n.id),table=k.tableOn(n.id,'records');
       openTwoByTwoConfig({step:node.params.label||k.title('two_by_two'),sourceLabel:k.sourceName(n.id,'records','the table'),
-        values:table?Object.fromEntries(table.keys.map(c=>[c,[...new Set(table.rows.map(r=>r.key[c]??'').filter(Boolean))].sort()])):shape,
+        values:table?Object.fromEntries(fileKeyColumns(table).map(c=>[c,[...new Set(table.rows.map(r=>r.key[c]??'').filter(Boolean))].sort()])):shape,
         exposuresOffered:d=>k.exposuresOffered(n.id,shape,{outcomeColumn:d.outcomeColumn,exposed:d.exposed,unexposed:d.unexposed}),
         table,initial:twoByTwoDraftOf(node.params),
         apply:d=>{k.keep(w=>{const t=w.nodes.find(x=>x.id===n.id);if(t?.type==='two_by_two')applyTwoByTwoDraft(t.params,d);});},

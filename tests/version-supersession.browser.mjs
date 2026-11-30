@@ -115,9 +115,11 @@ test('the Inspector says what the offered version of a widget changed',async({pa
   const registry=JSON.parse(readFileSync(new URL('../widgets/registry.json',import.meta.url),'utf8'))
     .widgets.find(w=>w.nodeType==='map_output');
   const current=registry.currentVersion;
-  await expect(inspector).toContainText(`What changed in ${current}`);
+  // WHAT A PERSON SEES (docs/audits/test-reliance-audit.md, 2026-11-30): this read the whole Inspector and passed on two closed folds.
+  await inspector.locator('details.standard-version > summary').click();
+  await expect(inspector.locator('.widget-identity summary',{hasText:`What changed in ${current}`})).toBeVisible();
   // Folded by default for an ordinary release; the text is there once opened.
-  await inspector.locator('details',{hasText:`What changed in ${current}`}).first().click();
+  await inspector.locator('.widget-identity details > summary',{hasText:`What changed in ${current}`}).click();
   // READ from the release too, for the same reason the version is. This asserted the word
   // "coverage" -- a word out of 0.12.0's note -- so cutting 0.13.0 failed a test about whether
   // the note is SHOWN, which says nothing about the feature under test. Words rather than a

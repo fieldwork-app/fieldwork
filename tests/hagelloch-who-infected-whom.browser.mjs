@@ -70,7 +70,9 @@ test('Hagelloch\'s cases related to themselves on infector, and the serial inter
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60_000});
   await page.locator('.react-flow__node[data-id="table"]').click();
-  await expect(page.locator('main').first()).toContainText('serial_interval_days',{timeout:30_000});
+  // WHAT A PERSON SEES (docs/audits/test-reliance-audit.md, 2026-11-30): this read the whole page and passed on the hidden N3 tab.
+  await page.locator('[data-view="results"]').click();
+  await expect(page.getByRole('columnheader',{name:'serial_interval_days',exact:true})).toBeVisible({timeout:30_000});
   await expect(page.locator('main').first()).toContainText('188');
   expect(errors).toEqual([]);
 });

@@ -163,7 +163,7 @@ export function openDetectConfig(view:DetectView,esc:Escape):void{
       const settings=`<p class="description">Flags the periods in <strong>${esc(view.source)}</strong> whose count passes a threshold set from the series’ own past.</p>`
         +'<p><button type="button" class="button" id="detect-show-me" data-show-me>Show me how it works</button></p>'
         +select('detect-time','Column holding each period',columns,d.timeField,columns.length?'Choose a column…':'Run the workflow once to choose')
-        +select('detect-group','A series for each (optional)',columns.filter(c=>c!==d.timeField&&c!=='measure'),d.groupField??'','One series')
+        +select('detect-group','A series for each (optional)',columns.filter(c=>c!==d.timeField&&c!==(view.table?.wide?.measureKey??'measure')),d.groupField??'','One series')
         +`<div class="field"><label class="field-label" for="detect-method">Method</label><select id="detect-method">`
         +METHODS.map(m=>`<option value="${m}"${m===d.method?' selected':''}>${esc(METHOD_NAMES[m])}</option>`).join('')+`</select><small>${esc(HELP[d.method])}</small></div>`
         +(d.method.startsWith('ears')

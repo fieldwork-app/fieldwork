@@ -250,9 +250,12 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
     if(!host.isConnected){view.finalize();return;}
     previewView=view;
   };
+  // A CASE, ITS SOURCE AND ITS DATE ARE COLUMNS OF THE FILE (2026-11-30): never the melt's measure key.
+  const ran=records?kit.result()?.tables?.[records.from] as import('./data-table.js').DataTable|undefined:undefined;
+  const made=ran?.wide?.measureKey;
   const columns=records?[...new Set([...kit.tableKeyColumns(kit.workflow().nodes.find(x=>x.id===records.from)),
-    ...((kit.result()?.tables?.[records.from] as import('./data-table.js').DataTable|undefined)?.keys??[]),
-    ...Object.keys(kit.upstreamKeyValues(node,new Set(),'records')??{})])]:[];
+    ...(ran?.keys??[]),
+    ...Object.keys(kit.upstreamKeyValues(node,new Set(),'records')??{})])].filter(c=>c!==made):[];
   openConfigDialog<Draft>({
     id:'chart-config',widget:'Chart',step:node.params.label||TYPES.chart_output.title,draft:structuredClone(node.params),
     sections:draft=>{

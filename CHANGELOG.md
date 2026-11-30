@@ -10,6 +10,10 @@ shown in a local build is not a claim that it has been published.
   keeps a wide table wide, with "N of M rows"; Tabular data's import status and its node on the canvas count records and
   name the file's subject and columns; Total within groups' and Append rows' Before panes show each table wide, with its
   records counted. `table_input` 0.26.1, `group_table` 0.7.1, `append_rows` 0.7.1. The column pickers are next.
+- **Tests that passed on text nobody could see** (`docs/audits/test-reliance-audit.md`, asked by the practitioner): six
+  of 192 tests reading a whole container passed on the hidden N3 tab or a closed fold. Each now asserts what a person
+  sees; all six still pass, so no defect was hidden behind them. Whole-container assertions are counted in the gate,
+  139, and may only fall (`validate:test-assertions`). Of 17 past gate failures, 7 were real defects.
 - **PR #14's review, five findings, each with a test that failed first:** Results' search filters the grid or frame
   already drawn, so it never re-pivots a table out from under its suppression (a masked count was shown); a row
   matches only on what is visible, so a hidden count or a withheld share never decides whether it appears; a declared

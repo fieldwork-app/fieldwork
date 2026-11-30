@@ -54,7 +54,7 @@ import type {RegisterEntry} from './facility-matching.js';
 import facilityRegistersJson from '../widgets/facility-registers.json';
 const FACILITY_REGISTERS=facilityRegistersJson.registers as RegisterEntry[];
 import {shiftColumnName} from './relate-table.js';
-import {wideDataTable,declaredWide,recordsSaid} from './data-table.js';
+import {wideDataTable,declaredWide,recordsSaid,fileKeyColumns} from './data-table.js';
 import {columnFor} from './input-data.js';
 import {authoredSubjects} from './authored-application.js';
 import {searchCatalogInspector} from './satellite-catalog-ui.js';
@@ -4287,7 +4287,8 @@ function facilitiesKit():FacilitiesKit{
   return {...stepKit(),catalogue:FACILITY_REGISTERS,countries:COUNTRIES,stated:id=>upstreamCountry(workflow,id),
     listOn:id=>{const table=tableOnPort(workflow,id,'list');
       if(!table){const up=workflow.nodes.find(x=>x.id===workflow.edges.find(e=>e.to===id&&e.port==='list')?.from);return {columns:[...tableKeyColumns(up)]};}
-      return {columns:[...table.keys,...(table.valueField&&!table.keys.includes(table.valueField)?[table.valueField]:[])],
+      // A NAME OR AN AREA IS TEXT (2026-11-30): the file's key columns, never the melt's measure key or the value.
+      return {columns:[...fileKeyColumns(table),...(!table.wide&&table.valueField&&!table.keys.includes(table.valueField)?[table.valueField]:[])],
         rows:table.rows.map(r=>({key:{...Object.fromEntries(Object.entries(r.key).map(([k,v])=>[k,String(v??'')])),
           ...(table.valueField?{[table.valueField]:String(r.value??'')}:{})}}))};},
     boundary:id=>previewArea(workflow,id).boundary,

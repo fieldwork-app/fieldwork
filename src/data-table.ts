@@ -432,6 +432,12 @@ export function recordsOf(table:Pick<DataTable,'wide'|'rows'|'rowCount'>):{count
   const count=table.rows.filter(row=>String(row.key[measureKey]??'')===first).length;
   return count?{count,noun:'record'}:{count:table.rowCount,noun:'row'};
 }
+/** THE KEY COLUMNS AS THE FILE HAD THEM (2026-11-30, the column pickers): a melted table's keys less the key the melt
+ *  made, which holds the file's column names and is not a column of the file. A table read long keeps all its keys. */
+export function fileKeyColumns(table:Pick<DataTable,'keys'|'wide'>):string[]{
+  const made=table.wide?.measureKey;
+  return made?table.keys.filter(k=>k!==made):[...table.keys];
+}
 /** That count said: "18,409 records" for a melted table, "92,045 rows" for one the file already held long. */
 export const recordsSaid=(table:Pick<DataTable,'wide'|'rows'|'rowCount'>):string=>{
   const {count,noun}=recordsOf(table);

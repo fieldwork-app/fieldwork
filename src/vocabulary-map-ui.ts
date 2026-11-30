@@ -9,7 +9,7 @@
  *  - **"None of these" is a decision**, kept as such, and told apart from a term nobody has looked at. A term the
  *    practitioner judged absent from Wikidata is a finding about the term. */
 import type {WorkflowNode} from './types.js';
-import type {DataTable} from './data-table.js';
+import {fileKeyColumns,type DataTable} from './data-table.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {openConfigDialog} from './config-dialog.js';
 import {termsOf,outcomeFor,searchWikidata,narrowCandidates,WIKIDATA_ENTITY,WIKIDATA_CANDIDATES,
@@ -47,7 +47,8 @@ function openVocabularyConfig(kit:VocabularyKit,nodeId:string){
   let openTerm='';
   let candidates:WikidataCandidate[]|null=null;
   let looking=false,failed='';
-  const columns=table?[...table.keys,table.valueField]:[];
+  // THE FILE'S OWN TEXT COLUMNS (2026-11-30): never the melt's measure key, and never the value, which is a number.
+  const columns=table?fileKeyColumns(table):[];
   if(!draft.column&&columns.length)draft.column=columns[0]!;
 
   const terms=()=>table&&draft.column?termsOf(table,draft.column):[];
