@@ -1440,6 +1440,11 @@ thesis citation type, Word; the basemap under the cluster map is the practitione
    write-up is held against, saying where it does not fit; it never rewrites the author's text. Belongs with
    [232](docs/experiments/232-terms-looked-up-and-appraised.md#literature-as-data-a-direction-2026-11-29): a publishing
    charge is one of the inequalities that direction measures.
+   **Curated in a repository of their own** (the practitioner, the same day: *"We can curate those requirements in a
+   repo so they are readily accessible from FW"*, and *"Hopefully this way we can decrease the friction for open science
+   publishing."*). As census-tables is: each journal's profile with its sources and licence, pinned by commit and digest
+   in Fieldwork, read offline once fetched; and reviewed on a schedule, with the date last checked in each profile,
+   since author guidelines change. Where the repository lives, and creating it, are asked first.
 
 ### 28. The 1854 map under the John Snow example
 
