@@ -69,8 +69,11 @@ export function installCredentials(button:HTMLButtonElement,identify?:Identify):
     check.type='button';check.className='button small';check.textContent=said==='asking'?'Checking…':'Check';check.disabled=said==='asking';
     check.setAttribute('aria-label',`Check ${entry.ref}`);
     check.onclick=()=>{const generation=session.generation;checks.set(entry.ref,'asking');refresh();
-     void checkCredential(entry,session.resolve(entry.ref,entry.provider,entry.origin)).then(result=>{
-      if(generation!==session.generation||!result)return;checks.set(entry.ref,result);refresh();});};
+     // A CHECK THAT THROWS IS A FAILED CHECK, said, and its button free again (PR #13 review).
+     void checkCredential(entry,session.resolve(entry.ref,entry.provider,entry.origin))
+      .catch(()=>({ok:false,said:'The check stopped before it had an answer. Check again.'}))
+      .then(result=>{if(generation!==session.generation)return;
+       if(result)checks.set(entry.ref,result);else checks.delete(entry.ref);refresh();});};
     row.insertBefore(check,remove);
     if(said&&said!=='asking'){const line=document.createElement('p');line.className=`field-check ${said.ok?'is-good':'is-bad'}`;line.setAttribute('role','status');line.textContent=said.said;row.append(line);}}
    list.append(row);}

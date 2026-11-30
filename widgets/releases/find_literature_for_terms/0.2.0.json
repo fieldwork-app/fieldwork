@@ -86,7 +86,11 @@
   },
   {
    "kind": "fixed",
-   "description": "Semantic Scholar's refusals, which a page cannot read (a wrong key, 403, and too many requests, 429, both come without the header a browser needs), are waited out as a 429 is, one second, two, then four, and named if every try fails, with Credentials' Check to tell a refused key from too many requests. Measured 2026-11-29 with the practitioner's own key: 429, 429, then 200."
+   "description": "Semantic Scholar's refusals, which a page cannot read (a wrong key, 403, and too many requests, 429, both come without the header a browser needs), are waited out as a 429 is, one second, two, then four, and named if every try fails, with Credentials' Check to see whether it answers now. Measured 2026-11-29 with the practitioner's own key: 429, 429, then 200."
+  },
+  {
+   "kind": "fixed",
+   "description": "PR #13's review: a year read back from a shared workflow is drawn in the works list only when it is a number, and never as markup; and when Configure… cannot be loaded, the Inspector says so and asks for a reload."
   }
  ],
  "evidence": {

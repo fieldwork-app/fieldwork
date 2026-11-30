@@ -5,12 +5,17 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.208.0 — In development
 
+- **PR #13's review, four findings, each with a test that failed first:** a year read back from a shared workflow is
+  drawn in Find literature's works list only when it is a number, never as markup; when Configure… cannot be loaded,
+  the Inspector says so and asks for a reload; DHIS2's Check reports success only for a user, not for a sign-in page or
+  an empty body, and a check that stops is said and its button freed; Semantic Scholar's Check no longer guesses a
+  refused key from an answer given without one.
 - **Every key in Credentials with a Check** (the practitioner, 2026-11-29: *"Perhaps all credentials in the
   credentials file should have a check button like supabase"*): GitHub, DHIS2, OpenAlex and Semantic Scholar beside
   Supabase, each one request made as Fieldwork makes it, and the answer in words (`src/credential-checks.ts`).
   A page can read only Semantic Scholar's successful answers: a refused key (403) and too many requests (429) both
   arrive as a failed request. The search now waits such a failure out as it waits out a 429, and names it if every
-  try fails; Check waits too, then asks once without the key to say which. With the practitioner's own key, measured
+  try fails; Check waits too, and says when it cannot tell which (PR #13's review). With the practitioner's own key, measured
   the same day: 429, 429, then 200.
 - **Find literature loads its dialog when Configure… is first pressed** (the practitioner, 2026-11-29: *"can we make
   the 2 widgets lazy load?"*). The query translators, the search and the dialog are a chunk of their own, about 15 kB

@@ -5,7 +5,7 @@
  *  The words come from answers measured from a browser page on 2026-11-29: OpenAlex answers a key it does not know with
  *  401 *"API key not found"*; GitHub with 401 *"Bad credentials"*; Semantic Scholar sends its successes with the header a
  *  browser needs and its refusals without it, a wrong key (403) and too many requests (429) alike, so a page sees only
- *  that a refused request failed. Which of the two is told apart by asking once more without the key. */
+ *  that a refused request failed, and says it cannot tell which. */
 import {checkSupabase,SUPABASE_PROVIDER} from './supabase-check.js';
 
 export interface CredentialCheck {ok:boolean; said:string}
@@ -18,7 +18,7 @@ export const hasCheck=(provider:string)=>(CHECKED_PROVIDERS as readonly string[]
 const ask=async(fetchFn:Fetch,url:string,headers:Record<string,string>):Promise<Response|undefined>=>{
   try{return await fetchFn(url,{headers,cache:'no-store'});}catch{return undefined;}
 };
-const json=async(r:Response):Promise<Record<string,unknown>>=>{try{return await r.json() as Record<string,unknown>;}catch{return {};}};
+const json=async(r:Response):Promise<Record<string,unknown>>=>{try{const v=await r.json() as unknown;return v&&typeof v==='object'?v as Record<string,unknown>:{};}catch{return {};}};
 
 export async function checkCredential(entry:{provider:string;origin:string;repository?:string},key:string,
   fetchFn:Fetch=fetch,wait:(ms:number)=>Promise<void>=ms=>new Promise(r=>setTimeout(r,ms))):Promise<CredentialCheck|undefined>{
@@ -50,18 +50,12 @@ export async function checkCredential(entry:{provider:string;origin:string;repos
     // requests two seconds apart were refused 429 and a third answered, so one failure says little about the key.
     let r=await ask(fetchFn,url,{'x-api-key':key});
     for(let attempt=1;(!r||r.status===429)&&attempt<=2;attempt++){await wait(1000*2**(attempt-1));r=await ask(fetchFn,url,{'x-api-key':key});}
-    if(!r){
-      // A PAGE READS ONLY SEMANTIC SCHOLAR'S SUCCESSES (measured 2026-11-29): a refused key (403) and too many requests
-      // (429) both come without the header a browser needs, so both arrive as a failed request. Asked once more without
-      // the key: an answer the page can read then means the service answers, and the key is what it refused.
-      const bare=await ask(fetchFn,url,{});
-      if(bare?.ok)return {ok:false,said:'Semantic Scholar answered without this key but not with it, three times, so it most likely refused '
-        +'the key (403). A key unused for about 60 days may have been removed: ask Semantic Scholar for a new one, or copy it '
-        +'again from its email.'};
-      return {ok:false,said:'No answer this page could read, with the key or without it. Semantic Scholar sends its refusals '
-        +'without the header a browser needs to read them, so this is either a refused key or too many requests: wait a '
-        +'minute and check again.'};
-    }
+    // A PAGE READS ONLY SEMANTIC SCHOLAR'S SUCCESSES (measured 2026-11-29): a refused key (403) and too many requests
+    // (429) both come without the header a browser needs. Only an answer the page can read says which; nothing is
+    // guessed from a request without the key, whose allowance is another one (PR #13 review).
+    if(!r)return {ok:false,said:'No answer this page could read, three times. Semantic Scholar sends its refusals without the '
+      +'header a browser needs to read them, so a page cannot tell a refused key from too many requests: wait a minute '
+      +'and check again.'};
     if(r.status===401||r.status===403)return {ok:false,said:`Semantic Scholar answered ${r.status}: it does not accept this key. Copy it again from the email Semantic Scholar sent.`};
     if(r.status===429)return {ok:false,said:'Semantic Scholar answered 429: too many requests with this key. Wait a minute and check again.'};
     if(!r.ok)return {ok:false,said:`Semantic Scholar answered ${r.status}.`};
@@ -73,8 +67,12 @@ export async function checkCredential(entry:{provider:string;origin:string;repos
     if(!r)return {ok:false,said:`Could not reach ${base}. A DHIS2 server answers a page only if its administrator lists the page’s address in the CORS allowlist (System Settings, Access).`};
     if(r.status===401||r.status===403)return {ok:false,said:`${base} answered ${r.status}: it refused this token. Make a new one in DHIS2 (your profile, Personal access tokens).`};
     if(!r.ok)return {ok:false,said:`${base} answered ${r.status}.`};
-    const user=String((await json(r)).username??'');
-    return {ok:true,said:`${base} accepted this token${user?`, for ${user}`:''}.`};
+    // ONLY A USER IS SUCCESS (PR #13 review): a sign-in page answered 200, or a body that is not a user, is not.
+    const body=await r.json().catch(()=>undefined) as unknown;
+    const user=body&&typeof body==='object'&&typeof (body as {username?:unknown}).username==='string'?(body as {username:string}).username:'';
+    if(!user)return {ok:false,said:`${base} answered ${r.status} but not with a user, so this token was not confirmed. Check `
+      +'that the address is the DHIS2 server itself, not a sign-in page in front of it.'};
+    return {ok:true,said:`${base} accepted this token, for ${user}.`};
   }
   return undefined;
 }

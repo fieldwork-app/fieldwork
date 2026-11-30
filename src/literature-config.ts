@@ -42,8 +42,9 @@ function worksFound(run:LiteratureSearchRun,esc:(v:string)=>string):string{
     +run.works.map(w=>'<tr data-lit-work>'
       +`<td>${w.doi?`<a href="${esc(doi(w.doi))}" target="_blank" rel="noopener noreferrer">${esc(w.title)}</a>`:esc(w.title)}`
       +(w.authors?`<div class="muted">${esc(w.authors)}</div>`:'')+'</td>'
-      +`<td>${w.year??''}</td><td>${esc(w.venue??'')}</td>`
-      +`<td>${esc(w.foundIn.map(s=>SOURCE_NAMES[s]).join(', '))}</td>`
+      // A SAVED SEARCH COMES BACK FROM A WORKFLOW ANYONE MAY SHARE (PR #13 review): a year is drawn only when it is one.
+      +`<td>${typeof w.year==='number'&&Number.isFinite(w.year)?String(w.year):''}</td><td>${esc(w.venue??'')}</td>`
+      +`<td>${esc((Array.isArray(w.foundIn)?w.foundIn:[]).map(s=>SOURCE_NAMES[s]??String(s)).join(', '))}</td>`
       +`<td>${w.openAccess===undefined?'':w.openAccess?'yes':'no'}</td></tr>`).join('')
     +'</tbody></table></div>';
 }

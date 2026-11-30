@@ -273,7 +273,7 @@ export async function searchLiterature(opts:SearchOptions):Promise<LiteratureSea
           // SEMANTIC SCHOLAR'S REFUSALS ARE UNREADABLE FROM A PAGE (measured 2026-11-29): a refused key (403) and too many
           // requests (429) both come without the header a browser needs, so either arrives here as a failed request.
           +(source==='semantic-scholar'?'. From a page this is most often Semantic Scholar refusing, not an outage: either '
-            +'its key or too many requests. Press Check beside its key in Credentials, which tells the two apart.':''),received:0,notes:t.notes});
+            +'its key or too many requests. Press Check beside its key in Credentials to see whether it answers now.':''),received:0,notes:t.notes});
     }
   }
   return {id:opts.id??`search-${startedAt.replace(/[^0-9]/g,'').slice(0,14)}`,query:structuredClone(opts.query),

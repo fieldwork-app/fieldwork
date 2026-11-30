@@ -350,8 +350,9 @@ Then press **Add and activate**, and **Download encrypted credentials** to keep 
   Manila and 7 in the evening the day before in Washington.
 - **Semantic Scholar refuses the key (403)**: a key unused for about 60 days may have been removed. Ask for a new one.
 - **Semantic Scholar "could not be reached"**: a page can read only Semantic Scholar's successful answers; a refused
-  key and too many requests both arrive as a failed request. Press **Check** beside its key: it asks once more without
-  the key and says which. A refused key may have been removed after about 60 days unused; ask for a new one.
+  key and too many requests both arrive as a failed request, and a page cannot tell which. Press **Check** beside its
+  key: it tries three times, a little apart. If none can be read, wait a minute and check again; if it never answers,
+  the key may have been removed after about 60 days unused, and a new one can be asked for.
 - **Semantic Scholar says too many requests (429)**: Fieldwork waits and asks again, longer each time, as the key
   request form promised. Without a key this happens often, because everyone without one shares a single allowance.
 - **A lost laptop**: on GitHub, **Fine-grained tokens**, delete that laptop's token. The file on the laptop is then

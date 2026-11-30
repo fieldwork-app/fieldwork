@@ -62,7 +62,7 @@ sources that found it and whether it is open access. Configure… and the search
 pressed rather than when Fieldwork opens; they are stored for offline use like the rest of Fieldwork.
 When Semantic Scholar's request fails where the page cannot read why, which is how its refusals reach a page, the
 search waits and tries again, longer each time, as it does for a refusal it can read; if every try fails it says so,
-and that Check beside its key in Credentials tells a refused key from too many requests.
+and that Check beside its key in Credentials shows whether it answers now.
 
 ### 2026-11-28 · Added (0.1.0)
 

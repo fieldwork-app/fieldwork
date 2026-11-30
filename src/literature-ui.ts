@@ -43,6 +43,15 @@ export const literatureInspector:OwnInspector<'find_literature_for_terms'>={
         :method??'Search in Configure…, then run the workflow. A run reads what the search kept and never searches itself.')}</p>`);
   },
   wire:(n,kit,root)=>{
-    root.querySelector<HTMLButtonElement>('#configure-step')?.addEventListener('click',()=>void import('./literature-config.js').then(m=>m.openLiteratureConfig(kit as LiteratureKit,n.id)));
+    // LOADED ON FIRST USE, AND SAID WHEN IT CANNOT BE (PR #13 review): an older tab whose stored files no longer match, or
+    // no connection on a first use, leaves the import refused; the Inspector says so rather than nothing happening.
+    const button=root.querySelector<HTMLButtonElement>('#configure-step');
+    button?.addEventListener('click',()=>{root.querySelector('[data-lit-load-error]')?.remove();
+      import('./literature-config.js').then(m=>m.openLiteratureConfig(kit as LiteratureKit,n.id)).catch(()=>{
+        const said=document.createElement('p');said.className='standard-result standard-result-warning';said.setAttribute('role','alert');
+        said.dataset.litLoadError='';
+        said.textContent='Configure… could not be loaded: this tab may be older than the files Fieldwork now has, or the '
+          +'connection dropped. Reload the page, then press Configure… again.';
+        button.closest('.inspector-actions')?.after(said);});});
   },
 };
