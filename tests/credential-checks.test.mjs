@@ -8,6 +8,7 @@ const answering=(status,body)=>{const asked=[];
   const fetchFn=async(url,init)=>{asked.push({url,headers:init.headers});return new Response(body===undefined?null:JSON.stringify(body),{status});};
   return {asked,fetchFn};};
 const failing=async()=>{throw new TypeError('Failed to fetch');};
+const noWait=async()=>{};
 
 test('which providers have a check, and one without is sent nothing',async()=>{
   for(const p of ['supabase','github','openalex','semantic-scholar','dhis2'])assert.equal(hasCheck(p),true,p);
@@ -27,13 +28,21 @@ test('OpenAlex: the key as a bearer token, a known key accepted, an unknown one 
   assert.equal(r.ok,false);assert.match(r.said,/answered 401: it does not know this key/);
 });
 
-test('Semantic Scholar: the key in x-api-key; a request the page cannot read is named as its limit, not an outage',async()=>{
+test('Semantic Scholar: the key in x-api-key; a refusal the page cannot read is told apart by asking without the key',async()=>{
   const {asked,fetchFn}=answering(200,{data:[]});
   assert.equal((await checkCredential({provider:'semantic-scholar',origin:'https://api.semanticscholar.org'},'s2-key',fetchFn)).ok,true);
   assert.equal(asked[0].headers['x-api-key'],'s2-key');
-  const r=await checkCredential({provider:'semantic-scholar',origin:'https://api.semanticscholar.org'},'s2-key',failing);
-  assert.equal(r.ok,false);assert.match(r.said,/most often its limit, not an outage/);
-  const refused=await checkCredential({provider:'semantic-scholar',origin:'https://api.semanticscholar.org'},'bad',answering(403,{}).fetchFn);
+  // Refused with the key, readable without it: the key is what it refused.
+  const keyOnly=async(url,init)=>{if(init.headers['x-api-key'])throw new TypeError('Failed to fetch');return new Response('{}',{status:200});};
+  const r=await checkCredential({provider:'semantic-scholar',origin:'https://api.semanticscholar.org'},'s2-key',keyOnly,noWait);
+  assert.equal(r.ok,false);assert.match(r.said,/answered without this key but not with it, three times, so it most likely refused the key/);
+  // Unreadable once, then answered: a passing refusal, not the key.
+  let n=0;const flaky=async()=>{if(++n<2)throw new TypeError('Failed to fetch');return new Response('{}',{status:200});};
+  assert.equal((await checkCredential({provider:'semantic-scholar',origin:'https://api.semanticscholar.org'},'s2-key',flaky,noWait)).ok,true);
+  // Unreadable both ways: either, said as either.
+  const both=await checkCredential({provider:'semantic-scholar',origin:'https://api.semanticscholar.org'},'s2-key',failing,noWait);
+  assert.match(both.said,/either a refused key or too many requests/);
+  const refused=await checkCredential({provider:'semantic-scholar',origin:'https://api.semanticscholar.org'},'bad',answering(403,{}).fetchFn,noWait);
   assert.match(refused.said,/answered 403: it does not accept this key/);
 });
 

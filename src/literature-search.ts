@@ -205,17 +205,27 @@ export function keyHeaders(source:LiteratureSource,key:string|undefined):Record<
 }
 
 /** SEMANTIC SCHOLAR'S REFUSALS ARE WAITED OUT, LONGER EACH TIME, as its key's terms promise on the holder's behalf:
- *  "I will apply exponential backoff". Three tries after the first, then the refusal is named. OpenAlex's 429 is a
+ *  "I will apply exponential backoff". Three tries after the first, then the refusal is named. A request a page could not
+ *  read is one of these refusals, from Semantic Scholar. OpenAlex's 429 is a
  *  day's allowance spent, which waiting a second does not cure, so it is named at once. */
 const RETRIES=3;
 async function ask(source:LiteratureSource,url:string,opts:SearchOptions):Promise<Answer>{
   const headers=keyHeaders(source,opts.keys?.[source]);
   const wait=opts.wait??(ms=>new Promise(r=>setTimeout(r,ms)));
-  let answer=await opts.fetchJson(url,headers);
-  for(let attempt=1;answer.status===429&&source==='semantic-scholar'&&attempt<=RETRIES;attempt++){
-    await wait(Math.max((answer.retryAfter??0)*1000,1000*2**(attempt-1)));
-    answer=await opts.fetchJson(url,headers);
+  // A PAGE NEVER SEES SEMANTIC SCHOLAR'S 429 (measured 2026-11-29): it comes without the header a browser needs, so it
+  // arrives as a failed request. From Semantic Scholar a failed request is waited out as a 429 is; the last failure is
+  // thrown as it came, so it is still named if every try fails. Measured the same day with the practitioner's own key,
+  // two requests two seconds apart: 429, 429, then 200.
+  let failure:unknown;
+  const once=async():Promise<Answer|undefined>=>{
+    if(source!=='semantic-scholar')return opts.fetchJson(url,headers);
+    try{failure=undefined;return await opts.fetchJson(url,headers);}catch(error){failure=error;return undefined;}};
+  let answer=await once();
+  for(let attempt=1;(answer===undefined||answer.status===429)&&source==='semantic-scholar'&&attempt<=RETRIES;attempt++){
+    await wait(Math.max((answer?.retryAfter??0)*1000,1000*2**(attempt-1)));
+    answer=await once();
   }
+  if(answer===undefined)throw failure;
   return answer;
 }
 function refusal(source:LiteratureSource,status:number,keyed:boolean):string{
@@ -260,10 +270,10 @@ export async function searchLiterature(opts:SearchOptions):Promise<LiteratureSea
     }catch(error){
       sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'failed',
         message:`${SOURCE_NAMES[source]} could not be reached: ${error instanceof Error?error.message:String(error)}`
-          // SEMANTIC SCHOLAR'S REFUSAL IS UNREADABLE FROM A PAGE (measured 2026-11-29): it answered a page 429 without the
-          // header a browser needs to read any answer, so its limit arrives here as a failed request, not as a 429.
-          +(source==='semantic-scholar'?'. From a page this is most often Semantic Scholar refusing too many requests, not an '
-            +'outage: check its key in Credentials, wait a minute and search again.':''),received:0,notes:t.notes});
+          // SEMANTIC SCHOLAR'S REFUSALS ARE UNREADABLE FROM A PAGE (measured 2026-11-29): a refused key (403) and too many
+          // requests (429) both come without the header a browser needs, so either arrives here as a failed request.
+          +(source==='semantic-scholar'?'. From a page this is most often Semantic Scholar refusing, not an outage: either '
+            +'its key or too many requests. Press Check beside its key in Credentials, which tells the two apart.':''),received:0,notes:t.notes});
     }
   }
   return {id:opts.id??`search-${startedAt.replace(/[^0-9]/g,'').slice(0,14)}`,query:structuredClone(opts.query),

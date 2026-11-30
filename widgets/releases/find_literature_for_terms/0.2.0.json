@@ -86,7 +86,7 @@
   },
   {
    "kind": "fixed",
-   "description": "Semantic Scholar failing where the page cannot read why is named as what it most often is, its refusal of too many requests, with what to do, not only \"could not be reached\". Measured 2026-11-29: it answered a page 429 without the header a browser needs to read any answer."
+   "description": "Semantic Scholar's refusals, which a page cannot read (a wrong key, 403, and too many requests, 429, both come without the header a browser needs), are waited out as a 429 is, one second, two, then four, and named if every try fails, with Credentials' Check to tell a refused key from too many requests. Measured 2026-11-29 with the practitioner's own key: 429, 429, then 200."
   }
  ],
  "evidence": {

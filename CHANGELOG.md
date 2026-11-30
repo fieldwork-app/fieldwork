@@ -8,8 +8,10 @@ shown in a local build is not a claim that it has been published.
 - **Every key in Credentials with a Check** (the practitioner, 2026-11-29: *"Perhaps all credentials in the
   credentials file should have a check button like supabase"*): GitHub, DHIS2, OpenAlex and Semantic Scholar beside
   Supabase, each one request made as Fieldwork makes it, and the answer in words (`src/credential-checks.ts`).
-  Semantic Scholar's refusal of too many requests reaches a page only as a failed request; the Check and the literature
-  search now say so, rather than "could not be reached".
+  A page can read only Semantic Scholar's successful answers: a refused key (403) and too many requests (429) both
+  arrive as a failed request. The search now waits such a failure out as it waits out a 429, and names it if every
+  try fails; Check waits too, then asks once without the key to say which. With the practitioner's own key, measured
+  the same day: 429, 429, then 200.
 - **Find literature loads its dialog when Configure… is first pressed** (the practitioner, 2026-11-29: *"can we make
   the 2 widgets lazy load?"*). The query translators, the search and the dialog are a chunk of their own, about 15 kB
   less at startup, still stored for offline use. `find_literature_for_terms` 0.2.0, which also carries the works list.
