@@ -96,6 +96,12 @@ test('a terms table searched in three sources, kept with who and when, and read 
   await expect(dialog.locator('#lit-search')).toBeEnabled();
   await dialog.locator('#lit-search').click();
   await expect(dialog.locator('[data-lit-search]')).toContainText('15 works kept',{timeout:30000});
+  // THE WORKS AS JSON LINES (2026-11-30): one a line, every author with what their source said of them.
+  const jsonl=page.waitForEvent('download');await dialog.locator('#lit-jsonl').click();
+  const file=await jsonl;expect(file.suggestedFilename()).toMatch(/-works-\d{4}-\d{2}-\d{2}\.jsonl$/);
+  const lines=readFileSync(await file.path(),'utf8').trimEnd().split('\n').map(l=>JSON.parse(l));
+  expect(lines.length).toBe(15);
+  expect(lines.some(w=>w.authorships?.some(a=>a.institutions?.some(i=>i.ror&&i.country)))).toBe(true);
   await expect(dialog.locator('[data-lit-search]')).toContainText('5 received of 953');
   await expect(dialog.locator('[data-lit-search]')).toContainText('5 received of 369');
   // THE WORKS FOUND CAN BE READ BEFORE APPLYING (2026-11-29), each title linked to its DOI where it has one.

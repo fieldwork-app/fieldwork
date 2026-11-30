@@ -9,7 +9,7 @@ import {openConfigDialog} from './config-dialog.js';
 import {checkQuery,translate,toGoogleScholar,toGlobalIndexMedicus,toHandSearch,COCHRANE,type LiteratureQuery,type LiteratureSource} from './literature-query.js';
 /** The searches a person runs, by name. */
 const HAND_NAMES={'google-scholar':'Google Scholar','global-index-medicus':'Global Index Medicus',scielo:'SciELO',lilacs:'LILACS','cochrane-library':'Cochrane Library'} as const;
-import {searchLiterature,termsQuery,readCrossref,normalDoi,SEARCHED_SOURCES,SOURCE_NAMES,HAND_SOURCES,CROSSREF_WORKS,type Answer,type LiteratureSearchRun,type Work} from './literature-search.js';
+import {searchLiterature,worksJsonl,termsQuery,readCrossref,normalDoi,SEARCHED_SOURCES,SOURCE_NAMES,HAND_SOURCES,CROSSREF_WORKS,type Answer,type LiteratureSearchRun,type Work} from './literature-search.js';
 import type {LiteratureKit} from './literature-ui.js';
 
 type Params=WorkflowNode<'find_literature_for_terms'>['params'];
@@ -141,7 +141,10 @@ export function openLiteratureConfig(kit:LiteratureKit,nodeId:string){
         +(searching?'Searching…':runs.length?'Search again':'Search')+'</button>'
         +(searching?` <button type="button" class="button" id="lit-stop">Stop</button><p class="description" id="lit-progress" role="status">${esc(heardText())}</p>`:'')
         +(failed?`<p class="notice" role="alert">${esc(failed)}</p>`:'')
-        +(runs.length?runSummary(runs.at(-1)!,esc)+worksFound(runs.at(-1)!,esc)+handAdd(runs.at(-1)!)
+        +(runs.length?runSummary(runs.at(-1)!,esc)
+          +(runs.at(-1)!.works.length?'<p><button type="button" class="button small" id="lit-jsonl">Save the works as JSON lines</button> '
+            +'Every work, one a line, with its authors, their ORCID iDs, institutions and countries, as each source gave them.</p>':'')
+          +worksFound(runs.at(-1)!,esc)+handAdd(runs.at(-1)!)
           +(runs.length>1?`<p class="description">${runs.length-1} earlier search${runs.length===2?' is':'es are'} kept too; a run reads the last.</p>`:'')
           +(runs.at(-1)!.id&&!node.params.search?.items?.some(r=>r.id===runs.at(-1)!.id)?'<p class="notice">Apply keeps this search on the step.</p>':'')
           :'<p class="description">Nothing searched yet. A run reads what a search kept, and never searches itself.</p>')
@@ -185,6 +188,13 @@ export function openLiteratureConfig(kit:LiteratureKit,nodeId:string){
           else{looked=readCrossref(answer.body);if(!looked)lookFailed='Crossref answered, but not with a work.';}
         }catch(e){lookFailed=`Crossref could not be reached: ${e instanceof Error?e.message:String(e)}`;}
         looking=false;redraw();
+      });
+      root.querySelector<HTMLButtonElement>('#lit-jsonl')?.addEventListener('click',()=>{
+        const run=d.search?.items?.at(-1);if(!run)return;
+        const a=document.createElement('a');
+        a.href=URL.createObjectURL(new Blob([worksJsonl(run,d.search?.added??[])],{type:'application/jsonl'}));
+        a.download=`${(node.params.label||'literature').replace(/[^\w.-]+/g,'-')}-works-${run.startedAt.slice(0,10)}.jsonl`;
+        a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10_000);
       });
       root.querySelector<HTMLButtonElement>('#lit-doi-add')?.addEventListener('click',()=>{
         const who=kit.identity();if(!looked||!who||!d.search)return;

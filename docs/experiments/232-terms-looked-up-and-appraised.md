@@ -770,6 +770,25 @@ not know with 404, measured); the person adds it, recorded with who, when and wh
 works searched, once. Nothing is sent to Crossref but the DOI. **Not established:** that a SciELO or LILACS link
 opens the right search on every browser; it was not opened.
 
+## The works as JSON lines, 2026-11-30
+
+Built in `find_literature_for_terms` 0.4.0: every author kept as each source described them, and **Save the works as
+JSON lines** in Configure…, one work a line, every field. Asked of a table shape for authors and countries, the
+practitioner answered: *"Perhaps save this as JSON or JSONL to capture the details of the results"*. Then, of the file:
+*"It's almost like the JSONL models the evidence extracts"*, and *"Perhaps this is the only widget with a JSONL
+output"*. Recorded as said, for the design of `appraise_works`.
+
+Checked the same day: it is the only place Fieldwork writes JSON lines; it is a download from Configure…, not a port,
+and the works table is still what flows to the next step. A port carrying the works whole would be a new port type, a
+custom stud under D4, with Appraise works its natural reader; that is decided with Appraise works' design, not here.
+
+Measured on the 25,634-work search (three terms, open access, 2020 to 2025): 191,818 authors of works, 59% with an
+ORCID iD, 69% with an institution's ROR ID and country; 71% of works with at least one country; 195 countries. The
+saved search is 85 MB, 50 MB before the authors were kept.
+
+**Not decided:** the table shape for authors and countries (one row per work, author or country of a work, chosen on
+the step, was proposed and not chosen).
+
 ## What exists (inventory, by input and output)
 
 | Widget | In | Out | Could it do this? |

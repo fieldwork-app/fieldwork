@@ -13,6 +13,11 @@ Each work's journal is given three ways: **venue**, as the source spelled it; **
 by two sources counts twice. A journal OpenAlex did not name in the search keeps the first ISSN its source gave, and
 no **journal**.
 
+Every author of each work is kept, as their source described them: from OpenAlex, with their ORCID iD, their
+institutions with ROR IDs, and the institutions' countries; from Europe PMC, with ORCID and the affiliation as written;
+from PubMed Central, the name only. No country is guessed from an affiliation's text. **Save the works as JSON lines**,
+under the search, saves all of it, one work a line, for any tool that reads JSON.
+
 It is a step that **takes a table** (`terms`) and **gives a table**. It sits under **Semantic reasoning**, beside **Map
 a column's terms to a vocabulary**.
 
@@ -79,7 +84,8 @@ by two sources are kept twice, since nothing else reliably says they are the sam
 
 It reads every page each source holds, where it read the first 100 works of each. A search of three terms, open access,
 2020 to 2025, kept 25,634 works where it had kept 186. It shows how many have come as they come, and **Stop** keeps what
-came. Each work's journal has its linking ISSN and OpenAlex's name for it, in **issn** and **journal**.
+came. Each work's journal has its linking ISSN and OpenAlex's name for it, in **issn** and **journal**. Every author is
+kept, with ORCID, institution and country where the source gave them, and the works can be saved as JSON lines.
 
 ### 2026-11-30 · New sources (0.3.0)
 

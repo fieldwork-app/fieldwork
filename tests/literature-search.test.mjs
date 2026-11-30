@@ -293,3 +293,29 @@ test('the works table has the journal\'s ISSN and name beside each source\'s own
   assert.deepEqual([elife.key.issn,elife.key.journal],['2050-084X','eLife']);
   assert.ok(value.rows.filter(r=>r.key.issn).length>=8,'most works carry an ISSN');
 });
+
+/** EVERY AUTHOR, AS EACH SOURCE DESCRIBED THEM, AND THE WORKS AS JSON LINES (2026-11-30: "Perhaps save this as JSON or
+ *  JSONL to capture the details of the results"). */
+import {worksJsonl} from '../build/literature-search.js';
+test('every author is kept: OpenAlex with ORCID, institution, ROR and country; Europe PMC with affiliations as written',()=>{
+  const oa=readOpenAlex(OA.body).works[0],ep=readEuropePmc(EPMC.body).works[0],pm=readPmc(PMCS.body).works[0];
+  const first=oa.authorships[0];
+  assert.deepEqual([first.name,first.orcid,first.position],['David M. Pigott','0000-0002-6731-4034','first']);
+  assert.deepEqual(first.institutions[0],{name:'University of Oxford',ror:'052gg0110',country:'GB'});
+  assert.deepEqual(first.countries,['GB']);
+  assert.equal(oa.authorships.length,OA.body.results[0].authorships.length,'every author, not three');
+  assert.equal(ep.authorships[0].orcid,'0000-0003-3771-0527');
+  assert.match(ep.authorships[0].affiliations[0],/Makerere University/);
+  assert.equal(ep.authorships[0].countries,undefined,'no country inferred from text');
+  assert.deepEqual(Object.keys(pm.authorships[0]),['name']);
+});
+test('the works as JSON lines: one a line, every field, read back as written',async()=>{
+  const run=await searchLiterature({query,sources:['openalex','europe-pmc','pmc'],by:ME,now,wait:noWait,fetchJson:fetchFrom()});
+  const lines=worksJsonl(run).trimEnd().split('\n').map(l=>JSON.parse(l));
+  assert.equal(lines.length,run.works.length);
+  const pigott=lines.find(w=>w.authorships?.[0]?.orcid==='0000-0002-6731-4034');
+  assert.equal(pigott.authorships[0].institutions[0].country,'GB');
+  assert.equal(pigott.issn,'2050-084X');
+  const added=worksJsonl(run,[{work:{key:'10.1/x',doi:'10.1/x',title:'By hand',authors:'',ids:{},foundIn:[]},by:{name:'A. Practitioner'},at:'2026-11-30T12:00:00Z',via:'SciELO'}]);
+  assert.deepEqual(JSON.parse(added.trimEnd().split('\n').at(-1)).foundBy,'SciELO');
+});

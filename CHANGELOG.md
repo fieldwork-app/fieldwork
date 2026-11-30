@@ -13,7 +13,12 @@ shown in a local build is not a claim that it has been published.
   Measured with a key: three terms, open access, 2020 to 2025, 25,634 works in 282 s, where the spike kept 186; the
   search is 48 MB saved. **Journals by ISSN** (the second gap): each work keeps its source's ISSNs, and the works table
   adds `issn`, the journal's linking ISSN where OpenAlex names it, and `journal`, OpenAlex's name for it, so one journal
-  spelled two ways counts once; `venue` keeps each source's spelling. `find_literature_for_terms` 0.4.0.
+  spelled two ways counts once; `venue` keeps each source's spelling. **Every author** (the third gap, in part), as their
+  source described them: from OpenAlex with ORCID, institutions with ROR IDs and countries; nothing inferred from
+  text. **Save the works as JSON lines** (the practitioner, 2026-11-30: *"Perhaps save this as JSON or JSONL to capture
+  the details of the results"*). Measured on the same search: 191,818 authors, 59% with ORCID, 69% with a country; 71%
+  of works with at least one country, 195 countries; the saved search grows from 50 MB to 85 MB.
+  `find_literature_for_terms` 0.4.0.
 
 ## 0.209.0 — In development
 
