@@ -1,0 +1,267 @@
+{
+ "source": "pmc",
+ "recorded": "2026-11-30T11:08:22.095Z",
+ "request": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pmc&id=7618146,11467463,12345411,12039705,11382704",
+ "status": 200,
+ "body": {
+  "header": {
+   "type": "esummary",
+   "version": "0.3"
+  },
+  "result": {
+   "uids": [
+    "7618146",
+    "11467463",
+    "12345411",
+    "12039705",
+    "11382704"
+   ],
+   "7618146": {
+    "uid": "7618146",
+    "pubdate": "2020 Nov",
+    "epubdate": "2020 Nov 6",
+    "printpubdate": "2020 Nov",
+    "source": "J Glob Hist",
+    "authors": [
+     {
+      "name": "Richards P",
+      "authtype": "Author"
+     }
+    ],
+    "title": "Ebola and Covid-19 in Sierra Leone comparative lessons of epidemics for society.",
+    "volume": "15",
+    "issue": "3",
+    "pages": "493-507",
+    "articleids": [
+     {
+      "idtype": "pmid",
+      "value": "40978188"
+     },
+     {
+      "idtype": "MID",
+      "value": "EMS208665"
+     },
+     {
+      "idtype": "pmcid",
+      "value": "PMC7618146"
+     },
+     {
+      "idtype": "doi",
+      "value": "10.1017/S1740022820000303"
+     }
+    ],
+    "fulljournalname": "Journal of global history",
+    "sortdate": "2020/11/01 00:00",
+    "pmclivedate": "2025/09/19"
+   },
+   "11467463": {
+    "uid": "11467463",
+    "pubdate": "2024 Sep 19",
+    "epubdate": "",
+    "printpubdate": "2024 Sep 19",
+    "source": "Cell",
+    "authors": [
+     {
+      "name": "Holmes EC",
+      "authtype": "Author"
+     },
+     {
+      "name": "Krammer F",
+      "authtype": "Author"
+     },
+     {
+      "name": "Goodrum FD",
+      "authtype": "Author"
+     }
+    ],
+    "title": "Virology-The next fifty years.",
+    "volume": "187",
+    "issue": "19",
+    "pages": "5128-5145",
+    "articleids": [
+     {
+      "idtype": "pmid",
+      "value": "39303682"
+     },
+     {
+      "idtype": "MID",
+      "value": "NIHMS2023441"
+     },
+     {
+      "idtype": "pmcid",
+      "value": "PMC11467463"
+     },
+     {
+      "idtype": "doi",
+      "value": "10.1016/j.cell.2024.07.025"
+     },
+     {
+      "idtype": "pii",
+      "value": "S0092-8674(24)00785-2"
+     }
+    ],
+    "fulljournalname": "Cell",
+    "sortdate": "2024/09/19 00:00",
+    "pmclivedate": "2025/09/19"
+   },
+   "12345411": {
+    "uid": "12345411",
+    "pubdate": "2022 Dec 2",
+    "epubdate": "2022 Dec 16",
+    "printpubdate": "2022 Dec 2",
+    "source": "Sustainability",
+    "authors": [
+     {
+      "name": "Ejotre I",
+      "authtype": "Author"
+     },
+     {
+      "name": "Reeder DM",
+      "authtype": "Author"
+     },
+     {
+      "name": "Matuschewski K",
+      "authtype": "Author"
+     },
+     {
+      "name": "Kityo R",
+      "authtype": "Author"
+     },
+     {
+      "name": "Schaer J",
+      "authtype": "Author"
+     }
+    ],
+    "title": "Negative Perception of Bats, Exacerbated by the SARS-CoV-2 Pandemic, May Hinder Bat Conservation in Northern Uganda.",
+    "volume": "14",
+    "issue": "24",
+    "pages": "",
+    "articleids": [
+     {
+      "idtype": "pmid",
+      "value": "40809881"
+     },
+     {
+      "idtype": "MID",
+      "value": "NIHMS2047932"
+     },
+     {
+      "idtype": "pmcid",
+      "value": "PMC12345411"
+     },
+     {
+      "idtype": "doi",
+      "value": "10.3390/su142416924"
+     },
+     {
+      "idtype": "pii",
+      "value": "16924"
+     }
+    ],
+    "fulljournalname": "Sustainability",
+    "sortdate": "2022/12/02 00:00",
+    "pmclivedate": "2025/08/13"
+   },
+   "12039705": {
+    "uid": "12039705",
+    "pubdate": "2022 Dec",
+    "epubdate": "2022 Nov 2",
+    "printpubdate": "",
+    "source": "Public Health Chall",
+    "authors": [
+     {
+      "name": "Denkyira SA",
+      "authtype": "Author"
+     },
+     {
+      "name": "Adesola RO",
+      "authtype": "Author"
+     },
+     {
+      "name": "Idris I",
+      "authtype": "Author"
+     },
+     {
+      "name": "Yelarge K",
+      "authtype": "Author"
+     },
+     {
+      "name": "Tieku Asaaseasa K",
+      "authtype": "Author"
+     },
+     {
+      "name": "Danquah CA",
+      "authtype": "Author"
+     },
+     {
+      "name": "Opuni E",
+      "authtype": "Author"
+     }
+    ],
+    "title": "Marburg virus in Ghana: A public health threat to Ghanaians and to Africans.",
+    "volume": "1",
+    "issue": "4",
+    "pages": "e32",
+    "articleids": [
+     {
+      "idtype": "pmid",
+      "value": "40496679"
+     },
+     {
+      "idtype": "pmcid",
+      "value": "PMC12039705"
+     },
+     {
+      "idtype": "doi",
+      "value": "10.1002/puh2.32"
+     },
+     {
+      "idtype": "pii",
+      "value": "PUH232"
+     }
+    ],
+    "fulljournalname": "Public health challenges",
+    "sortdate": "2022/11/02 00:00",
+    "pmclivedate": "2025/06/10"
+   },
+   "11382704": {
+    "uid": "11382704",
+    "pubdate": "2024 Jun 12",
+    "epubdate": "2024 Apr 22",
+    "printpubdate": "2024 Jun 12",
+    "source": "Future Microbiol",
+    "authors": [
+     {
+      "name": "Apoorva",
+      "authtype": "Author"
+     },
+     {
+      "name": "Singh SK",
+      "authtype": "Author"
+     }
+    ],
+    "title": "A tale of endurance: bats, viruses and immune dynamics.",
+    "volume": "19",
+    "issue": "9",
+    "pages": "841-856",
+    "articleids": [
+     {
+      "idtype": "pmid",
+      "value": "38648093"
+     },
+     {
+      "idtype": "pmcid",
+      "value": "PMC11382704"
+     },
+     {
+      "idtype": "doi",
+      "value": "10.2217/fmb-2023-0233"
+     }
+    ],
+    "fulljournalname": "Future microbiology",
+    "sortdate": "2024/06/12 00:00",
+    "pmclivedate": "2025/04/22"
+   }
+  }
+ }
+}

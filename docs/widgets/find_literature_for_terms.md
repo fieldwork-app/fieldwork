@@ -14,8 +14,9 @@ a column's terms to a vocabulary**.
 A work it finds matched the words you searched for. That does not make it evidence for your question: on one search,
 "mining" found papers on data mining and on the mining industry. Read each one before relying on it.
 
-**Searched by Fieldwork:** OpenAlex, Europe PMC and Semantic Scholar. **Searched by you, from a link:** Google Scholar
-and Global Index Medicus, which have no service Fieldwork may use; a work you find there can be added by its DOI.
+**Searched by Fieldwork:** OpenAlex, Europe PMC (with medRxiv's and other preprints) and PubMed Central. **Searched by
+you, from a link:** Google Scholar, Global Index Medicus, SciELO, LILACS and the Cochrane Library, which Fieldwork cannot
+search for you; a work you find there can be added by its DOI.
 
 ## How to use it
 
@@ -32,7 +33,7 @@ and Global Index Medicus, which have no service Fieldwork may use; a work you fi
    A work must match every concept, and any one term within each.
 2. Add **Find literature for each term** and connect the table to it.
 3. Open your identity: a search is recorded as yours, and is refused without one.
-4. Unlock your credentials if you have keys for OpenAlex or Semantic Scholar. Without them both still answer, with a
+4. Unlock your credentials if you have a key for OpenAlex. Without one it still answers, with a
    smaller daily allowance. The **Credentials** manual says how to make each key.
 5. Press **Configure…**. Choose the concept and term columns, the years, whether to keep open-access works only, a
    language, and the sources. Each source's exact query is shown before anything is sent.
@@ -44,8 +45,13 @@ and Global Index Medicus, which have no service Fieldwork may use; a work you fi
 
 ### What is searched
 
-The full text of each work where the source holds it; titles and abstracts if you narrow it. Semantic Scholar searches
-titles and abstracts only, whatever you choose, and says so.
+The full text of each work where the source holds it; titles and abstracts if you narrow it. PubMed Central also
+searches the MeSH heading for each term, and keeps what it searched with the search.
+
+### Narrowing it
+
+**Cochrane systematic reviews only** keeps the Cochrane Database of Systematic Reviews, in every source. Their abstracts
+are free to read; most full reviews are not. **Leave out preprints** removes medRxiv's, bioRxiv's and others'.
 
 ## What it will not do
 
@@ -54,6 +60,12 @@ shown beside what it sent. It does not search Google Scholar or Global Index Med
 by two sources are kept twice, since nothing else reliably says they are the same.
 
 ## History
+
+### 2026-11-30 · New sources (0.3.0)
+
+Semantic Scholar is no longer searched: it answered 4 of 12 requests made with a key. PubMed Central is searched in its place, and SciELO, LILACS and the Cochrane Library are
+offered as searches you run by hand. Cochrane reviews only, and leaving out preprints, are new choices. A search kept
+before still names the works Semantic Scholar found.
 
 ### 2026-11-29 · The works found, readable in Configure (0.2.0)
 

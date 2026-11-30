@@ -590,6 +590,8 @@ export interface ParamsByType {
   find_literature_for_terms:{label:string;conceptColumn:string;termColumn:string;
     exclude?:string[];years?:{from?:number;to?:number};openAccessOnly?:boolean;language?:string;
     scope?:'title-abstract'|'everything';sources:import('./literature-query.js').LiteratureSource[];
+    /** Cochrane systematic reviews only (2026-11-30). */ cochraneOnly?:boolean;
+    /** Preprints, medRxiv's among them, kept unless left out (2026-11-30). */ preprints?:'include'|'exclude';
     search?:import('./literature-search.js').LiteratureHistory;searchRef?:string};
   map_terms_to_vocabulary:{label:string;column:string;
     /** WHICH PUBLISHED VOCABULARY the terms are mapped to. One today; the name says "a vocabulary" because adding

@@ -6,7 +6,9 @@
 import type {WorkflowNode} from './types.js';
 import type {DataTable} from './data-table.js';
 import {openConfigDialog} from './config-dialog.js';
-import {checkQuery,translate,toGoogleScholar,toGlobalIndexMedicus,type LiteratureQuery,type LiteratureSource} from './literature-query.js';
+import {checkQuery,translate,toGoogleScholar,toGlobalIndexMedicus,toHandSearch,COCHRANE,type LiteratureQuery,type LiteratureSource} from './literature-query.js';
+/** The searches a person runs, by name. */
+const HAND_NAMES={'google-scholar':'Google Scholar','global-index-medicus':'Global Index Medicus',scielo:'SciELO',lilacs:'LILACS','cochrane-library':'Cochrane Library'} as const;
 import {searchLiterature,termsQuery,SEARCHED_SOURCES,SOURCE_NAMES,type Answer,type LiteratureSearchRun} from './literature-search.js';
 import type {LiteratureKit} from './literature-ui.js';
 
@@ -16,7 +18,8 @@ export function literatureQueryOf(p:Params,table:DataTable|undefined):Literature
   if(!table||!p.conceptColumn||!p.termColumn)return undefined;
   let blocks;try{blocks=termsQuery(table,p.conceptColumn,p.termColumn);}catch{return undefined;}
   return {blocks,...(p.exclude?.length?{exclude:p.exclude}:{}),...(p.years?{years:p.years}:{}),
-    ...(p.openAccessOnly?{openAccessOnly:true}:{}),...(p.language?{language:p.language}:{}),...(p.scope?{scope:p.scope}:{})};
+    ...(p.openAccessOnly?{openAccessOnly:true}:{}),...(p.language?{language:p.language}:{}),...(p.scope?{scope:p.scope}:{}),
+    ...(p.cochraneOnly?{journal:{...COCHRANE}}:{}),...(p.preprints==='exclude'?{preprints:'exclude' as const}:{})};
 }
 
 const tableFor=(kit:LiteratureKit,nodeId:string):DataTable|undefined=>kit.tableOn(nodeId,'terms');
@@ -65,7 +68,8 @@ export function openLiteratureConfig(kit:LiteratureKit,nodeId:string){
   const badYear=()=>(['from','to'] as const).find(k=>typed[k].trim()&&!/^\d{4}$/.test(typed[k].trim()));
 
   const select=(id:string,value:string)=>`<select id="${id}">${columns.map(c=>`<option value="${esc(c)}"${c===value?' selected':''}>${esc(c)}</option>`).join('')}</select>`;
-  const translations=(q:LiteratureQuery)=>[...draft.sources.map(s=>translate(q,s)),toGoogleScholar(q),toGlobalIndexMedicus(q)];
+  const translations=(q:LiteratureQuery)=>[...draft.sources.map(s=>translate(q,s)),toGoogleScholar(q),toGlobalIndexMedicus(q),
+    toHandSearch(q,'scielo'),toHandSearch(q,'lilacs'),toHandSearch(q,'cochrane-library')];
 
   openConfigDialog<Params>({
     id:'literature-config',widget:'Find literature for each term',step:node.params.label||kit.title('find_literature_for_terms'),wide:true,draft,
@@ -87,18 +91,20 @@ export function openLiteratureConfig(kit:LiteratureKit,nodeId:string){
         +`<div class="field"><label class="field-label" for="lit-to">To year</label><input id="lit-to" inputmode="numeric" maxlength="4" value="${esc(typed.to)}"${badYear()==='to'?' aria-invalid="true"':''}></div>`
         +`<div class="field"><label class="field-label" for="lit-language">Language code</label><input id="lit-language" maxlength="3" value="${esc(d.language??'')}" placeholder="en, fr, pt…"></div>`
         +'</div>'
-        +`<div class="field"><label class="check"><input type="checkbox" id="lit-open"${d.openAccessOnly?' checked':''}> Open access only</label></div>`
+        +`<div class="field"><label class="check"><input type="checkbox" id="lit-open"${d.openAccessOnly?' checked':''}> Open access only</label>`
+        +`<label class="check"><input type="checkbox" id="lit-cochrane"${d.cochraneOnly?' checked':''}> Cochrane systematic reviews only</label>`
+        +`<label class="check"><input type="checkbox" id="lit-preprints"${d.preprints==='exclude'?' checked':''}> Leave out preprints (medRxiv, bioRxiv and others)</label></div>`
         +`<fieldset class="field"><legend class="field-label">What is searched</legend>`
         +`<label class="check"><input type="radio" name="lit-scope" value="everything"${d.scope!=='title-abstract'?' checked':''}> Full text, where a source holds it</label>`
         +`<label class="check"><input type="radio" name="lit-scope" value="title-abstract"${d.scope==='title-abstract'?' checked':''}> Titles and abstracts only</label></fieldset>`
         +`<fieldset class="field"><legend class="field-label">Searched by Fieldwork</legend>`
         +SEARCHED_SOURCES.map(s=>`<label class="check"><input type="checkbox" data-lit-source="${s}"${d.sources.includes(s)?' checked':''}> ${esc(SOURCE_NAMES[s])}`
-          +(s==='europe-pmc'?' <span class="muted">(no key needed)</span>':keys[s]?' <span class="muted">(your key)</span>':' <span class="muted">(no key: a smaller allowance)</span>')+'</label>').join('')
+          +(s!=='openalex'?' <span class="muted">(no key needed)</span>':keys[s]?' <span class="muted">(your key)</span>':' <span class="muted">(no key: a smaller allowance)</span>')+'</label>').join('')
         +'</fieldset>';
       const preview=!q||why?`<p class="notice">${esc(why??'')}</p>`
         :'<p class="description">Each source is sent exactly this. A filter a source lacks is said to apply to the others only.</p>'
-          +translations(q).map(t=>{const name=t.source==='google-scholar'?'Google Scholar':t.source==='global-index-medicus'?'Global Index Medicus':SOURCE_NAMES[t.source as LiteratureSource];
-            const hand=t.source==='google-scholar'||t.source==='global-index-medicus';
+          +translations(q).map(t=>{const name=HAND_NAMES[t.source as keyof typeof HAND_NAMES]??SOURCE_NAMES[t.source as LiteratureSource];
+            const hand=t.source in HAND_NAMES;
             return `<div class="lit-translation" data-lit-translation="${esc(t.source)}"><h4>${esc(name)}${hand?' (you search it)':''}</h4>`
               +`<pre class="lit-query">${esc(t.query)}</pre>`
               +(hand?`<p><a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">Open this search in ${esc(name)}</a></p>`:'')
@@ -132,6 +138,8 @@ export function openLiteratureConfig(kit:LiteratureKit,nodeId:string){
       input('lit-from')?.addEventListener('change',setYears);input('lit-to')?.addEventListener('change',setYears);
       input('lit-language')?.addEventListener('change',e=>{const v=(e.target as HTMLInputElement).value.trim().toLowerCase();if(v)d.language=v;else delete d.language;redraw();});
       input('lit-open')?.addEventListener('change',e=>{if((e.target as HTMLInputElement).checked)d.openAccessOnly=true;else delete d.openAccessOnly;redraw();});
+      input('lit-cochrane')?.addEventListener('change',e=>{if((e.target as HTMLInputElement).checked)d.cochraneOnly=true;else delete d.cochraneOnly;redraw();});
+      input('lit-preprints')?.addEventListener('change',e=>{if((e.target as HTMLInputElement).checked)d.preprints='exclude';else delete d.preprints;redraw();});
       root.querySelectorAll<HTMLInputElement>('input[name="lit-scope"]').forEach(r=>r.addEventListener('change',()=>{
         if(r.value==='title-abstract')d.scope='title-abstract';else delete d.scope;redraw();}));
       root.querySelectorAll<HTMLInputElement>('[data-lit-source]').forEach(c=>c.addEventListener('change',()=>{

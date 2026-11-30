@@ -1007,9 +1007,11 @@ export function validateWorkflow(raw:unknown):Workflow {
     if(n.type==='find_literature_for_terms'){
       if(typeof n.params.conceptColumn!=='string'||typeof n.params.termColumn!=='string')
         throw new Error('Choose which column of the terms table names the concept and which holds the term.');
+      // SEMANTIC SCHOLAR LEFT ON 2026-11-30: a step saved with it opens without it, its kept searches untouched.
+      if(Array.isArray(n.params.sources))n.params.sources=n.params.sources.filter(x=>(x as string)!=='semantic-scholar');
       const sources=n.params.sources;
-      if(!Array.isArray(sources)||sources.some(x=>!['openalex','europe-pmc','semantic-scholar'].includes(x)))
-        throw new Error('The sources searched are OpenAlex, Europe PMC and Semantic Scholar.');
+      if(!Array.isArray(sources)||sources.some(x=>!['openalex','europe-pmc','pmc'].includes(x)))
+        throw new Error('The sources searched are OpenAlex, Europe PMC and PubMed Central.');
       const years=n.params.years;
       if(years!==undefined)for(const y of [years.from,years.to])
         if(y!==undefined&&!(Number.isInteger(y)&&y>=1000&&y<=9999))throw new Error(`${y} is not a year.`);

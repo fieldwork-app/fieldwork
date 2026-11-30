@@ -1,6 +1,6 @@
 # Where the internal long table is presented as the practitioner's
 
-_Created 2026-11-23 · Updated 2026-11-29_
+_Created 2026-11-23 · Updated 2026-11-30_
 
 **Status:** first pass, 2026-11-23. Every surface that reports a count, a column list or a shape derived from a wide
 file's melt, found by reading the source. Nothing is changed by this audit.

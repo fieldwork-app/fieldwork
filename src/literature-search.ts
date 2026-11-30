@@ -13,9 +13,9 @@
 import type {DataTable} from './data-table.js';
 import type {Receipt} from './results.js';
 import type {WorkflowNode} from './types.js';
-import {checkQuery,translate,type ConceptBlock,type LiteratureQuery,type LiteratureSource} from './literature-query.js';
+import {checkQuery,translate,pmcSummaryUrl,type ConceptBlock,type LiteratureQuery,type LiteratureSource,type RecordedSource} from './literature-query.js';
 
-export const SEARCHED_SOURCES:readonly LiteratureSource[]=['openalex','europe-pmc','semantic-scholar'];
+export const SEARCHED_SOURCES:readonly LiteratureSource[]=['openalex','europe-pmc','pmc'];
 import {SOURCE_NAMES} from './literature-sources.js';
 export {SOURCE_NAMES};
 
@@ -35,11 +35,11 @@ export interface Work {
   openAccessDetail?:string;
   abstract?:string;
   ids:{openalex?:string;pmid?:string;pmcid?:string;semanticScholar?:string};
-  foundIn:LiteratureSource[];
+  foundIn:RecordedSource[];
 }
 /** One source, in one search. A refusal or failure is kept and named, never counted as nothing found. */
 export interface SourceSearch {
-  source:LiteratureSource;
+  source:RecordedSource;
   /** The request as sent, without any key: keys travel in headers. */
   request:string;
   startedAt:string;
@@ -134,23 +134,24 @@ export function readEuropePmc(body:unknown):{reported?:number;works:Work[]}{
   });
   return {...(num(b?.hitCount)!==undefined?{reported:num(b?.hitCount)}:{}),works};
 }
-export function readSemanticScholar(body:unknown):{reported?:number;works:Work[]}{
-  const b=body as {total?:number;data?:Record<string,unknown>[]};
-  const works=(b?.data??[]).map(r=>{
-    const ext=(r.externalIds??{}) as {DOI?:string;PubMed?:string;PubMedCentral?:string};
-    const doi=normalDoi(ext.DOI),id=text(r.paperId);
+/** PUBMED CENTRAL'S SUMMARIES, read into works (esummary, db=pmc): title, authors, journal, date and the article's IDs.
+ *  Every article there is free to read, which is said, and is not the same test as an open-access licence. */
+export function readPmc(body:unknown,reported?:number):{reported?:number;works:Work[]}{
+  const result=((body as {result?:Record<string,unknown>})?.result??{}) as Record<string,unknown>&{uids?:string[]};
+  const works=(result.uids??[]).map(uid=>{
+    const r=(result[uid]??{}) as Record<string,unknown>;
+    const ids=((r.articleids??[]) as {idtype?:string;value?:string}[]);
+    const idOf=(t:string)=>text(ids.find(x=>x.idtype===t)?.value);
+    const doi=normalDoi(idOf('doi')),pmcid=idOf('pmcid')||`PMC${uid}`,pmid=idOf('pmid');
     const names=((r.authors??[]) as {name?:string}[]).map(a=>text(a.name)).filter(Boolean);
-    const pdf=text(((r.openAccessPdf??{}) as {url?:string}).url);
-    return {key:doi??`semantic-scholar:${id}`,...(doi?{doi}:{}),title:text(r.title)||'(no title)',
-      ...(num(r.year)!==undefined?{year:num(r.year)}:{}),authors:authorLine(names),
-      ...(text(r.venue)?{venue:text(r.venue)}:{}),...(num(r.citationCount)!==undefined?{citedBy:num(r.citationCount)}:{}),
-      ...(typeof r.isOpenAccess==='boolean'?{openAccess:r.isOpenAccess}:{}),
-      ...(pdf?{openAccessDetail:'Semantic Scholar: a public PDF'}:{}),
-      ...(text(r.abstract)?{abstract:text(r.abstract)}:{}),
-      ids:{semanticScholar:id,...(ext.PubMed?{pmid:String(ext.PubMed)}:{}),...(ext.PubMedCentral?{pmcid:`PMC${ext.PubMedCentral}`}:{})},
-      foundIn:['semantic-scholar' as const]} satisfies Work;
+    const year=num(text(r.pubdate).slice(0,4));
+    return {key:doi??`pmc:${pmcid}`,...(doi?{doi}:{}),title:text(r.title).replace(/\.$/,'')||'(no title)',
+      ...(year!==undefined?{year}:{}),authors:authorLine(names),
+      ...(text(r.fulljournalname)||text(r.source)?{venue:text(r.fulljournalname)||text(r.source)}:{}),
+      openAccessDetail:'PubMed Central: free to read',
+      ids:{pmcid,...(pmid?{pmid}:{})},foundIn:['pmc' as const]} satisfies Work;
   });
-  return {...(num(b?.total)!==undefined?{reported:num(b?.total)}:{}),works};
+  return {...(reported!==undefined?{reported}:{}),works};
 }
 /** WHAT EACH SOURCE'S ANSWER LOOKS LIKE (PR #12 review, 2026-11-29). A 200 carrying a page of HTML, or nothing, was read
  *  as an answer holding no works, and recorded as "answered": that is not evidence that the source found nothing. A
@@ -158,10 +159,10 @@ export function readSemanticScholar(body:unknown):{reported?:number;works:Work[]
 const ANSWERS:Record<LiteratureSource,(body:unknown)=>boolean>={
   openalex:b=>Array.isArray((b as {results?:unknown})?.results),
   'europe-pmc':b=>num((b as {hitCount?:unknown})?.hitCount)!==undefined,
-  'semantic-scholar':b=>num((b as {total?:unknown})?.total)!==undefined,
+  pmc:b=>num((b as {esearchresult?:{count?:unknown}})?.esearchresult?.count)!==undefined,
 };
-const READERS:Record<LiteratureSource,(body:unknown)=>{reported?:number;works:Work[]}>=
-  {openalex:readOpenAlex,'europe-pmc':readEuropePmc,'semantic-scholar':readSemanticScholar};
+const READERS:Record<'openalex'|'europe-pmc',(body:unknown)=>{reported?:number;works:Work[]}>=
+  {openalex:readOpenAlex,'europe-pmc':readEuropePmc};
 
 /** ONE WORK PER DOI, found by however many sources. A work with no DOI cannot be matched and is kept once per source
  *  that found it, which the receipt counts. The first source's fields are kept; later ones fill what it lacked. */
@@ -200,39 +201,19 @@ export interface SearchOptions {
 export function keyHeaders(source:LiteratureSource,key:string|undefined):Record<string,string>{
   if(!key)return {};
   if(source==='openalex')return {Authorization:`Bearer ${key}`};
-  if(source==='semantic-scholar')return {'x-api-key':key};
   return {};
 }
 
-/** SEMANTIC SCHOLAR'S REFUSALS ARE WAITED OUT, LONGER EACH TIME, as its key's terms promise on the holder's behalf:
- *  "I will apply exponential backoff". Three tries after the first, then the refusal is named. A request a page could not
- *  read is one of these refusals, from Semantic Scholar. OpenAlex's 429 is a
- *  day's allowance spent, which waiting a second does not cure, so it is named at once. */
-const RETRIES=3;
+/** ONE REQUEST, THE KEY IN ITS HEADER. OpenAlex's 429 is a day's allowance spent, which waiting does not cure, so it is
+ *  named at once. (Semantic Scholar's refusals were waited out until it left, 2026-11-30.) */
 async function ask(source:LiteratureSource,url:string,opts:SearchOptions):Promise<Answer>{
-  const headers=keyHeaders(source,opts.keys?.[source]);
-  const wait=opts.wait??(ms=>new Promise(r=>setTimeout(r,ms)));
-  // A PAGE NEVER SEES SEMANTIC SCHOLAR'S 429 (measured 2026-11-29): it comes without the header a browser needs, so it
-  // arrives as a failed request. From Semantic Scholar a failed request is waited out as a 429 is; the last failure is
-  // thrown as it came, so it is still named if every try fails. Measured the same day with the practitioner's own key,
-  // two requests two seconds apart: 429, 429, then 200.
-  let failure:unknown;
-  const once=async():Promise<Answer|undefined>=>{
-    if(source!=='semantic-scholar')return opts.fetchJson(url,headers);
-    try{failure=undefined;return await opts.fetchJson(url,headers);}catch(error){failure=error;return undefined;}};
-  let answer=await once();
-  for(let attempt=1;(answer===undefined||answer.status===429)&&source==='semantic-scholar'&&attempt<=RETRIES;attempt++){
-    await wait(Math.max((answer?.retryAfter??0)*1000,1000*2**(attempt-1)));
-    answer=await once();
-  }
-  if(answer===undefined)throw failure;
-  return answer;
+  return opts.fetchJson(url,keyHeaders(source,opts.keys?.[source]));
 }
 function refusal(source:LiteratureSource,status:number,keyed:boolean):string{
   const name=SOURCE_NAMES[source];
   if(status===429)return source==='openalex'
     ?`${name} says this day's allowance is used up. It starts again at midnight UTC${keyed?'':'; a key in Credentials gives ten times as much'}.`
-    :`${name} refused after waiting ${RETRIES} times, longer each time${keyed?'':': without a key, everyone without one shares a single allowance'}.`;
+    :`${name} refused: too many requests. Wait a minute and search again.`;
   if(status===401||status===403)return keyed
     ?`${name} refused the key (${status}). It may have expired or been replaced; see the Credentials manual.`
     :`${name} refused the request (${status}).`;
@@ -263,17 +244,27 @@ export async function searchLiterature(opts:SearchOptions):Promise<LiteratureSea
           received:0,notes:t.notes});
         continue;
       }
-      const read=READERS[source](answer.body);
+      let read:{reported?:number;works:Work[]},notes=t.notes;
+      if(source==='pmc'){
+        // TWO REQUESTS: the IDs, then their summaries. What Entrez made of the query is kept, since it adds MeSH terms.
+        const found=(answer.body as {esearchresult:{count:string;idlist?:string[];querytranslation?:string}}).esearchresult;
+        const ids=found.idlist??[],reported=num(found.count);
+        if(found.querytranslation)notes=[...notes,`PubMed Central searched: ${found.querytranslation}`];
+        if(!ids.length)read={...(reported!==undefined?{reported}:{}),works:[]};
+        else{
+          const summary=await opts.fetchJson(pmcSummaryUrl(ids),{});
+          if(summary.status<200||summary.status>=300){
+            sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'refused',
+              message:refusal(source,summary.status,false),received:0,notes});continue;}
+          read=readPmc(summary.body,reported);
+        }
+      }else read=READERS[source](answer.body);
       lists.push(read.works);
       sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'answered',
-        ...(read.reported!==undefined?{reported:read.reported}:{}),received:read.works.length,notes:t.notes});
+        ...(read.reported!==undefined?{reported:read.reported}:{}),received:read.works.length,notes});
     }catch(error){
       sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'failed',
-        message:`${SOURCE_NAMES[source]} could not be reached: ${error instanceof Error?error.message:String(error)}`
-          // SEMANTIC SCHOLAR'S REFUSALS ARE UNREADABLE FROM A PAGE (measured 2026-11-29): a refused key (403) and too many
-          // requests (429) both come without the header a browser needs, so either arrives here as a failed request.
-          +(source==='semantic-scholar'?'. From a page this is most often Semantic Scholar refusing, not an outage: either '
-            +'its key or too many requests. Press Check beside its key in Credentials to see whether it answers now.':''),received:0,notes:t.notes});
+        message:`${SOURCE_NAMES[source]} could not be reached: ${error instanceof Error?error.message:String(error)}`,received:0,notes:t.notes});
     }
   }
   return {id:opts.id??`search-${startedAt.replace(/[^0-9]/g,'').slice(0,14)}`,query:structuredClone(opts.query),
@@ -283,7 +274,7 @@ export async function searchLiterature(opts:SearchOptions):Promise<LiteratureSea
 /** THE COLUMNS OF THE TABLE A RUN MAKES, one row per work. The citation count is the value, since a table holds one
  *  number per row; everything else is a column of text. */
 export const WORK_COLUMNS=['work','title','authors','year','venue','doi','open_access','open_access_detail','found_in',
-  'openalex','pmid','pmcid','semantic_scholar'] as const;
+  'openalex','pmid','pmcid'] as const;
 
 /** THE STEP ITSELF, and it touches no network: the last saved search, as a table, with its receipt. */
 export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,runId:string,sourceNodeId:string,
@@ -299,7 +290,7 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
     work:w.key,title:w.title,authors:w.authors,year:w.year===undefined?'':String(w.year),venue:w.venue??'',doi:w.doi??'',
     open_access:w.openAccess===undefined?'':w.openAccess?'yes':'no',open_access_detail:w.openAccessDetail??'',
     found_in:w.foundIn.map(s=>SOURCE_NAMES[s]).join(', '),openalex:w.ids.openalex??'',pmid:w.ids.pmid??'',
-    pmcid:w.ids.pmcid??'',semantic_scholar:w.ids.semanticScholar??''},value:w.citedBy??null}));
+    pmcid:w.ids.pmcid??''},value:w.citedBy??null}));
   const unmatched=search.works.filter(w=>!w.doi).length;
   const inSeveral=search.works.filter(w=>w.foundIn.length>1).length;
   const received=search.sources.reduce((n,s)=>n+s.received,0);

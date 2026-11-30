@@ -1,0 +1,88 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:find_literature_for_terms",
+ "version": "0.3.0",
+ "nodeType": "find_literature_for_terms",
+ "title": "Find literature for each term",
+ "released": "2026-11-30",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['find_literature_for_terms']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "Which column of the terms table names the concept and which holds the term are required; the sources are OpenAlex, Europe PMC and Semantic Scholar; years must be four-digit. Every search a person runs is kept, with who and when, and a run reads the last. A search is refused with no identity open."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "terms",
+    "type": "table"
+   }
+  ],
+  "output": "table",
+  "optionalInputs": [],
+  "note": "A table of search terms in, one concept per distinct value of its concept column; a table of works out, one row each, its citation count the value."
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:LiteratureSearch",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Partial: every term the receipt asserts is declared in ontology/fieldwork.ttl, and no widget-specific SHACL shape checks the result. The activity carries its start and end, who searched, the query as asked, and one fw:SourceSearch per source with its request (no key), outcome and counts.",
+  "emits": {
+   "classes": [
+    "LiteratureSearch",
+    "SourceSearch"
+   ],
+   "properties": [
+    "foundWorkCount",
+    "receivedWorkCount",
+    "reportedWorkCount",
+    "searchStrategy",
+    "searchedBy",
+    "searchedSource",
+    "searcherIdentifier",
+    "sourceName",
+    "sourceOutcome",
+    "sourceRequest"
+   ]
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/core.ts",
+   "src/literature-config.ts",
+   "src/literature-query.ts",
+   "src/literature-search.ts",
+   "src/literature-sources.ts",
+   "src/literature-ui.ts",
+   "src/run-tables.ts",
+   "src/types.ts"
+  ],
+  "definition": "src/literature-search.ts"
+ },
+ "changes": [
+  {
+   "kind": "changed",
+   "description": "Semantic Scholar is no longer searched (4 of 12 keyed requests answered, measured; the practitioner judged it unreliable); a step saved with it opens without it, and a search kept before still names what it found. PubMed Central is searched, through NCBI's E-utilities, with what Entrez made of the query kept. Cochrane systematic reviews only, and leaving out preprints (medRxiv's among them, held by Europe PMC), are choices; SciELO, LILACS and the Cochrane Library are searches a person runs from a link."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Unit tested offline from answers the three sources gave on 2026-11-28 to one search (Ebola, bats and mining, 2014 to 2024): each source's answer read into works, duplicates by DOI, keys in headers and never in an address, Semantic Scholar's refusals waited out and named, OpenAlex's spent day named, a source that cannot be reached kept as a failure, and a run reading the last search; in the application (Chromium and WebKit, answered from the same recordings), each source's query shown before anything is sent, no search with no identity open, the search kept through a reload, and Google Scholar and Global Index Medicus never fetched. Each source's query syntax read from its own documentation or, for Europe PMC, tried against its API. NOT established: that what a source returns is the literature on the question (the same search found 13 to 953 works depending on source and scope), coverage of low- and middle-income settings, or anything about appraisal, which is not built. No worked example instantiates it yet."
+ }
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {toOpenAlex,toSemanticScholar,toGoogleScholar,toEuropePmc,toGlobalIndexMedicus,checkQuery,OPENALEX_WORKS,SEMANTIC_SCHOLAR_BULK,GOOGLE_SCHOLAR,EUROPE_PMC_SEARCH,GLOBAL_INDEX_MEDICUS} from '../build/literature-query.js';
+import {toOpenAlex,toPmc,toHandSearch,toGoogleScholar,toEuropePmc,toGlobalIndexMedicus,checkQuery,pmcSummaryUrl,COCHRANE,OPENALEX_WORKS,PMC_SEARCH,GOOGLE_SCHOLAR,EUROPE_PMC_SEARCH,GLOBAL_INDEX_MEDICUS,SCIELO_SEARCH,LILACS_SEARCH} from '../build/literature-query.js';
 
 /** ONE QUERY, TWO TRANSLATIONS (experiment 232). The search experiment 232 measured, Ebola, bats and mining, as concept
  *  blocks: what each source is sent, verbatim. Nothing here reaches a network. */
@@ -18,56 +18,62 @@ test('OpenAlex: synonyms OR\'d, concepts AND\'d, phrases quoted, operators in up
   assert.equal(params(t.url).filter,undefined,'no filter asked for, none sent');
 });
 
-test('full text by default; titles and abstracts when asked; Semantic Scholar says it searched only those',()=>{
+test('full text by default; titles and abstracts when asked, in each source\'s own way',()=>{
   const narrow={...ebola,scope:'title-abstract'};
   assert.equal(params(toOpenAlex(narrow).url)['search.title_and_abstract'],toOpenAlex(narrow).query);
   assert.equal(params(toOpenAlex(narrow).url).search,undefined);
-  assert.ok(toSemanticScholar(ebola).notes.some(n=>/does not search full text/.test(n)));
-  assert.ok(!toSemanticScholar(narrow).notes.some(n=>/does not search full text/.test(n)));
+  assert.equal(toPmc(narrow).query,'(Ebola[tiab] OR "Ebola virus disease"[tiab]) AND (bats[tiab] OR "fruit bats"[tiab]) AND mining[tiab]');
+  assert.ok(toPmc(ebola).notes.some(n=>/full text/.test(n)));
 });
 
-test('Semantic Scholar: the bulk search, | for OR and + for AND',()=>{
-  const t=toSemanticScholar(ebola);
-  assert.equal(t.query,'(Ebola | "Ebola virus disease") + (bats | "fruit bats") + mining');
-  assert.ok(t.url.startsWith(SEMANTIC_SCHOLAR_BULK+'?'),'the relevance search ignores operators');
-  assert.match(params(t.url).fields,/externalIds/);
+test('PubMed Central (2026-11-30): Entrez syntax, the IDs first, its MeSH mapping said',()=>{
+  const t=toPmc({...ebola,years:{from:2014,to:2024}});
+  assert.equal(t.query,'((Ebola OR "Ebola virus disease") AND (bats OR "fruit bats") AND mining) AND 2014:2024[pdat]');
+  assert.ok(t.url.startsWith(PMC_SEARCH+'?'));
+  assert.deepEqual([params(t.url).db,params(t.url).retmode,params(t.url).tool],['pmc','json','fieldwork']);
+  assert.equal(params(t.url).email,undefined,'no address of anyone is sent');
+  assert.ok(t.notes.some(n=>/MeSH/.test(n)));
+  assert.deepEqual(Object.fromEntries(new URL(pmcSummaryUrl(['1','2'])).searchParams),{db:'pmc',id:'1,2',retmode:'json',tool:'fieldwork'});
 });
 
-test('an excluded term: NOT in OpenAlex, where a minus sign excludes nothing; a minus in Semantic Scholar',()=>{
+test('an excluded term: NOT in OpenAlex, where a minus sign excludes nothing, and in PubMed Central',()=>{
   const q={...ebola,exclude:['news','trade press']};
   assert.equal(toOpenAlex(q).query,'(Ebola OR "Ebola virus disease") AND (bats OR "fruit bats") AND mining NOT (news OR "trade press")');
-  assert.equal(toSemanticScholar(q).query,'(Ebola | "Ebola virus disease") + (bats | "fruit bats") + mining -news -"trade press"');
+  assert.match(toPmc(q).query,/ NOT \(news OR "trade press"\)$/);
 });
 
 test('what a person types never becomes an operator',()=>{
   const q={blocks:[{concept:'x',terms:['NOT','non-communicable','"quoted"','fish*','  ']}]};
   assert.equal(toOpenAlex(q).query,'("NOT" OR "non-communicable" OR quoted OR "fish*")');
-  assert.equal(toSemanticScholar(q).query,'(NOT | "non-communicable" | quoted | "fish*")');
+  assert.equal(toPmc(q).query,'("NOT" OR "non-communicable" OR quoted OR "fish*")');
 });
 
-test('years: OpenAlex as two comparisons, Semantic Scholar as a range, open-ended either way',()=>{
+test('years: OpenAlex as two comparisons, PubMed Central as a range, open-ended either way',()=>{
   assert.equal(params(toOpenAlex({...ebola,years:{from:2014,to:2020}}).url).filter,'publication_year:>2013,publication_year:<2021');
-  assert.equal(params(toSemanticScholar({...ebola,years:{from:2014,to:2020}}).url).year,'2014-2020');
-  assert.equal(params(toSemanticScholar({...ebola,years:{from:2014}}).url).year,'2014-');
-  assert.equal(params(toSemanticScholar({...ebola,years:{to:2020}}).url).year,'-2020');
-  assert.equal(params(toSemanticScholar({...ebola,years:{from:2019,to:2019}}).url).year,'2019');
+  assert.match(toPmc({...ebola,years:{from:2014}}).query,/2014:3000\[pdat\]$/);
+  assert.match(toPmc({...ebola,years:{to:2020}}).query,/1000:2020\[pdat\]$/);
 });
 
-test('open access is two different tests, and each translation says which it applied',()=>{
-  const q={...ebola,openAccessOnly:true};
-  const a=toOpenAlex(q),s=toSemanticScholar(q);
+test('open access, language, one journal and preprints: each translation says what it applied',()=>{
+  const q={...ebola,openAccessOnly:true,language:'fr',journal:COCHRANE,preprints:'exclude'};
+  const a=toOpenAlex(q),e=toEuropePmc(q),p=toPmc(q);
   assert.match(params(a.url).filter,/open_access\.is_oa:true/);
-  assert.ok(s.url.endsWith('&openAccessPdf'),'a flag that takes no value');
-  assert.ok(a.notes.some(n=>/open-access status/.test(n)));
-  assert.ok(s.notes.some(n=>/public PDF/.test(n)));
+  assert.match(params(a.url).filter,/language:fr/);
+  assert.match(params(a.url).filter,/primary_location\.source\.issn:1469-493X/);
+  assert.match(params(a.url).filter,/type:!preprint/);
+  assert.match(e.query,/ISSN:"1469-493X"/);assert.match(e.query,/ NOT SRC:PPR$/);
+  assert.match(p.query,/"open access"\[filter\]/);assert.match(p.query,/french\[la\]/);
+  assert.match(p.query,/"1469-493X"\[issn\]/);assert.match(p.query,/ NOT preprint\[filter\]$/);
+  for(const t of [a,e,p])assert.ok(t.notes.some(n=>/Cochrane Database of Systematic Reviews/.test(n)),t.source);
+  assert.ok(toEuropePmc(ebola).notes.some(n=>/medRxiv/.test(n)),'preprints included, medRxiv\'s among them, and said');
 });
 
-test('a filter one source lacks is said to apply to the other only',()=>{
-  const q={...ebola,language:'fr'};
-  assert.match(params(toOpenAlex(q).url).filter,/language:fr/);
-  const s=toSemanticScholar(q);
-  assert.equal(params(s.url).language,undefined);
-  assert.ok(s.notes.some(n=>/OpenAlex only/.test(n)));
+test('SciELO, LILACS and the Cochrane Library are searched by hand (2026-11-30)',()=>{
+  const s=toHandSearch(ebola,'scielo'),l=toHandSearch(ebola,'lilacs'),c=toHandSearch(ebola,'cochrane-library');
+  assert.ok(s.url.startsWith(SCIELO_SEARCH+'?'));assert.equal(params(s.url).q,s.query);
+  assert.ok(l.url.startsWith(LILACS_SEARCH+'?'));assert.equal(params(l.url)['filter[db][]'],'LILACS');
+  assert.ok(c.notes.some(n=>/paste the query/.test(n)));
+  for(const t of [s,l,c])assert.ok(t.notes.some(n=>/by hand/.test(n)),t.source);
 });
 
 test('the query refuses what cannot be searched, the same for both sources',()=>{
@@ -75,7 +81,7 @@ test('the query refuses what cannot be searched, the same for both sources',()=>
   assert.match(checkQuery({...ebola,years:{from:2020,to:2014}}),/backwards/);
   assert.match(checkQuery({...ebola,language:'French'}),/not a language code/);
   assert.throws(()=>toOpenAlex({blocks:[]}),/at least one concept/);
-  assert.throws(()=>toSemanticScholar({blocks:[]}),/at least one concept/);
+  assert.throws(()=>toPmc({blocks:[]}),/at least one concept/);
 });
 
 test('Google Scholar: a link a person opens, in its own syntax, saying what it cannot apply',()=>{
