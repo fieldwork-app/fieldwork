@@ -1429,6 +1429,17 @@ thesis citation type, Word; the basemap under the cluster map is the practitione
    An experiment record first, with the survey of what exists, before any widget. **Begun 2026-11-16:** ORCID iDs and
    ROR IDs in the identity file and the project's membership; the running inventory is
    [docs/audits/open-science-inventory.md](docs/audits/open-science-inventory.md).
+   **Added 2026-11-29: journal requirements** (the practitioner: *"add specific journal requirements such that users
+   know how to configure their publications to fit every journal required spec. This will require some research."*).
+   Research first, open sources only, asking before downloading any file: which requirements can be read openly and
+   by machine, and under what licence. Candidates, from knowledge and to be checked: reference styles from the
+   Citation Style Language repository; reporting guidelines by design from EQUATOR (already in 183's guide); open
+   access, licence and charges from DOAJ, including journals that charge nothing; what may be shared, and when, from
+   Sherpa Romeo; ICMJE's recommendations. Word limits, abstract structure and figure specifications live in each
+   journal's own author guidelines, mostly prose, which is the hard part. The result would be a journal profile the
+   write-up is held against, saying where it does not fit; it never rewrites the author's text. Belongs with
+   [232](docs/experiments/232-terms-looked-up-and-appraised.md#literature-as-data-a-direction-2026-11-29): a publishing
+   charge is one of the inequalities that direction measures.
 
 ### 28. The 1854 map under the John Snow example
 

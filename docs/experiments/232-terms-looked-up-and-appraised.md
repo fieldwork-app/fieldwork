@@ -550,7 +550,9 @@ get from publication. (2) Table 2 is authored notes and provenance, so one autho
   works carry 49 authors, 34 with an ORCID; Europe PMC's five, 38 authors, 19 with an ORCID; Semantic Scholar gives
   its own author identifier and no ORCID. Proposed: keep every author with any ORCID a source gives (the first), and
   show the first three and a count where a work is told apart from another (the second), since the second is read
-  from the first and the first cannot be recovered from the second without searching again. Not decided. *Authored notes*: one row per note, with its
+  from the first and the first cannot be recovered from the second without searching again. **Settled by the
+  practitioner's next statement**, 2026-11-29: *"Author and institution networks can be studied too"*, which needs
+  every author: keep them all, show three. *Authored notes*: one row per note, with its
   text, its answers to *Whose words?* and *Whose argument?*, its section, its author, when it was written, the passage
   it was taken from where there is one, and the works it is about.
 - **Not settled: how a note about several works is written in one row.** Either one column holding the DOIs, separated,
@@ -693,6 +695,51 @@ in the Inspector as every step's is, so a reader sees the mapping, not only a co
 entry in `vocabulary-basis.json`, and a receipt that grows with the works found: the Ebola search's 14 works would be, by estimate, some
 200 statements. **Not established:** that a reader of the receipt follows a work from search to decision to note;
 that FaBiO's genres cover CHSP's list (programme evaluation and modelling study are the doubtful two).
+
+## Literature as data, a direction, 2026-11-29
+
+The practitioner, in a run of statements the same day, recorded as said:
+
+- *"Is it possible to visualize literature along a temporal scale like this: https://timeline.knightlab.com?"*, then
+  *"This is from the perspective of literature as data using epidemiology tools"*.
+- *"Author and institution networks can be studied too"*.
+- *"Literature can also be mapped if literature has spatial provenance"*.
+- *"Hopefully this approach can shine a light on open science inequalities in production and access."*
+- *"And FW itself can help facilitate open science publications where gaps exist."*
+- *"Many parts of that road remain unpaved and untrodden. This is where we will enable FW to provide the most value."*
+
+**Read as:** the works table is a line list, one row per work, read by time, place and person with the tools already
+here.
+
+| Epidemiology | The literature | In Fieldwork today |
+| --- | --- | --- |
+| Epidemic curve | works by year of publication | Group a table, then Chart |
+| A rate, not a count | works a year over all works that year, since publishing grows | Rate; the denominator is not yet fetched |
+| Unusual counts | years with more works than expected | Detect unusual counts |
+| Place | where a study was done, from MeSH geographic headings where a source states them or a passage the person highlights; where its authors work, from their institutions (ROR) | Join table to area, then Map |
+| Place, graded | the setting against the study area: direct, adjacent, national, regional, global | CHSP's grades, in [220](220-a-disease-model-configured-from-its-evidence.md) |
+| Person, and contact | authors (ORCID) and institutions (ROR) as a co-authorship network: clusters, central authors, bridges | Transmission chains draws a network; whether it takes co-authorship pairs is not checked |
+
+**What it would show:** who studies a place (works about a country with an author based there, and in which
+position); who can read it (open-access status mapped by study setting); language and venue; and where in the
+network the institutions of the places studied sit. **And then**, where the gaps are, a practitioner there doing the
+study in Fieldwork, writing it from their own notes, and depositing it openly with a DOI (the Zenodo community, at no
+charge), so the next search finds it.
+
+**The time view.** A chart of every work at its year, coloured by its decision, is a new kind for Chart, not a new
+widget. TimelineJS (Knight Lab) tells a story one slide at a time; it fits an export of the included works with their
+authored notes for a write-up, not the analysis, and loads from its own servers by default.
+
+**Cautions carried with it.** Publication date is report date, not onset. The indexes are themselves unequal, better
+for the Global North and for English, so an absence of works about a place is a finding about the indexes as much as
+the literature, and every count says which sources it came from. An authors' country is not the setting studied. A
+co-authorship is who publishes together, not who works together.
+
+**What it needs from the steps.** Every author kept, with any ORCID; institutions with their ROR identifiers; paging
+past each source's first page; the place of each study with how it was found; the open-access status as each source
+gives it. **Not established:** any of it run on a works table; whether OpenAlex gives the total works a year; how much
+of a search carries MeSH geographic headings; whether OpenAlex's institutions carry ROR in the recorded answers.
+A direction, not a plan: no dates.
 
 ## What exists (inventory, by input and output)
 
