@@ -357,16 +357,12 @@
    "migrationFrom": []
   },
   "group_table": {
-   "version": "0.7.1",
-   "released": "2026-11-29",
+   "version": "0.8.0",
+   "released": "2026-11-30",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Configure…'s Before pane counts the records coming in, not the stored rows of a wide file."
-    },
-    {
-     "kind": "fixed",
-     "description": "On a wide file, grouping by its subject totals each of its columns on its own, where it added them into one number (a region's total, male and female summed to 600 where its total is 300); a count counts records, not records times columns; and the receipt counts records and groups, saying each column was totalled on its own. Decided by the practitioner, 2026-11-29. No worked example's numbers moved among the 59 tests run; six needing outside packages were not run."
+     "kind": "minor",
+     "description": "A count of a table that says what its rows are is named for them: Count rows on Find literature's works gives a column works, in works, where it gave rows in no unit, so Chart says \"works by year\". A table that does not say counts rows, as before. Totals never claim to be the input's rows. Also recorded here, from PR #14's review (0.209): a wide file's records are counted and grouped whole, a record missing a column among them; rows sharing every kept key are totalled, where a wide file's two records of one county were refused; shares within each column of a wide file; records and groups said as counted, never divided by the number of columns."
     }
    ],
    "breaking": false,

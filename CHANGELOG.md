@@ -19,6 +19,10 @@ shown in a local build is not a claim that it has been published.
   the details of the results"*). Measured on the same search: 191,818 authors, 59% with ORCID, 69% with a country; 71%
   of works with at least one country, 195 countries; the saved search grows from 50 MB to 85 MB.
   `find_literature_for_terms` 0.4.0.
+- **A count says what it counts** (the fourth gap: the spike's charts read *rows by venue*, the axis *value*). A table
+  can say what one row is; Find literature's says *work*, so Count rows in Total within groups gives **works**, in
+  works, and Chart reads *works by year*. Other tables count rows, as before. `group_table` 0.8.0, which also records
+  the PR #14 review's changes to it.
 
 ## 0.209.0 — In development
 

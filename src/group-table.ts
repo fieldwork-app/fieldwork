@@ -268,8 +268,10 @@ function groupTotals(table:DataTable,request:GroupRequest,totalled=false):GroupR
    *  the input's value column measured. */
   if(aggregate==='count'){
     const rows=[...groups.values()].map(group=>({key:group.key,value:group.summed+group.empty}));
-    const {unit:_unit,...rest}=table;
-    return {aggregate,table:{...rest,keys:by,valueField:'rows',rows,rowCount:rows.length,
+    // A COUNT OF WORKS IS SAID AS WORKS (2026-11-30): where the table says what a row is, the count is named and
+    // measured in it; otherwise it counts rows, in no unit.
+    const {unit:_unit,record,...rest}=table;
+    return {aggregate,table:{...rest,keys:by,valueField:record?.many??'rows',...(record?{unit:record.many}:{}),rows,rowCount:rows.length,
       missingValueCount:0},groups:rows.length,collapsedFrom:table.rows.length,dropped,gaps:[]};
   }
   /** AN EXTREMUM OF NOTHING IS NOT ZERO, which is where this differs from a sum. A group whose
@@ -299,7 +301,8 @@ function groupTotals(table:DataTable,request:GroupRequest,totalled=false):GroupR
   return {aggregate,...(overridden?{excluded:overridden}:{}),
     // STILL WIDE when the measure is among the groups (experiment 188): totals by company and measure are one record per
     // company, each measure a number. Otherwise the subjects are gone, and so is the claim.
-    table:{...(({wide:_,...rest})=>rest)(table),keys:by,rows,rowCount:rows.length,
+    // A GROUP IS NOT A WORK: what a row of the input was is not what a row of the totals is.
+    table:{...(({wide:_,record:_record,...rest})=>rest)(table),keys:by,rows,rowCount:rows.length,
     ...(table.wide&&by.includes(table.wide.measureKey)&&by.length>1
       ?{wide:{measureKey:table.wide.measureKey,subjectKeys:by.filter(k=>k!==table.wide!.measureKey)}}:{}),
     missingValueCount:rows.filter(row=>row.value===null).length},

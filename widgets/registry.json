@@ -1101,7 +1101,7 @@
   {
    "id": "urn:fieldwork:widget:group_table",
    "nodeType": "group_table",
-   "currentVersion": "0.7.1",
+   "currentVersion": "0.8.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1167,6 +1167,11 @@
      "version": "0.7.1",
      "path": "widgets/releases/group_table/0.7.1.json",
      "sha256": "95b61db144628219bb26ca99c1ae69bb3b842070e12ea2b76289d89c3dcdd1f9"
+    },
+    {
+     "version": "0.8.0",
+     "path": "widgets/releases/group_table/0.8.0.json",
+     "sha256": "af27f728a7f485252159e3cf9cd7eaca82280b40b6e482cbe54ae0a6c9fb2883"
     }
    ]
   },

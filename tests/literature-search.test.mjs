@@ -319,3 +319,24 @@ test('the works as JSON lines: one a line, every field, read back as written',as
   const added=worksJsonl(run,[{work:{key:'10.1/x',doi:'10.1/x',title:'By hand',authors:'',ids:{},foundIn:[]},by:{name:'A. Practitioner'},at:'2026-11-30T12:00:00Z',via:'SciELO'}]);
   assert.deepEqual(JSON.parse(added.trimEnd().split('\n').at(-1)).foundBy,'SciELO');
 });
+
+/** A COUNT OF WORKS IS SAID AS WORKS (2026-11-30, the fourth gap of experiment 234's spike: the charts were titled "rows
+ *  by venue" and "rows by year", the axis "value", the table "a value in an unstated unit"). */
+import {groupTable} from '../build/group-table.js';
+import {tableChart} from '../build/chart-output.js';
+import {recordsSaid} from '../build/data-table.js';
+test('a table of works counts works: Total within groups names the count, Chart says it',async()=>{
+  const search=await searchLiterature({query,sources:['openalex','europe-pmc','pmc'],by:ME,now,wait:noWait,fetchJson:fetchFrom()});
+  const {value}=literatureTable({id:'lit',type:'find_literature_for_terms',params:{label:'L',conceptColumn:'concept',termColumn:'term',
+    sources:['openalex'],search:{items:[search]}}},'r1','terms');
+  assert.equal(recordsSaid(value),'15 works');
+  const {table}=groupTable(value,{by:['year'],aggregate:'count'});
+  assert.deepEqual([table.valueField,table.unit],['works','works']);
+  assert.equal(table.record,undefined,'a year is not a work');
+  assert.match(tableChart(table,'year').caption,/^works by year/);
+  const summed=groupTable(value,{by:['year']}).table;
+  assert.equal(summed.record,undefined,'totals are groups, not works');
+  // A table that does not say what a row is still counts rows, in no unit.
+  const plain=groupTable({...value,record:undefined},{by:['year'],aggregate:'count'}).table;
+  assert.deepEqual([plain.valueField,plain.unit],['rows',undefined]);
+});

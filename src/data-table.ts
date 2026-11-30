@@ -45,6 +45,9 @@ export interface DataTable {
   /** ONE PERIOD PER SOURCE, where a step stacked tables that referred to different ones (Append rows). The stacked
    *  table has no single period, and giving it one of them would be a claim about rows it does not cover. */
   periods?:{source:string;period:import('./reference-period.js').ReferencePeriod}[];
+  /** WHAT ONE ROW IS, where the step that made the table knows it (2026-11-30, literature as data: a table of works was
+   *  counted as "rows", a "value in an unstated unit"). A count of its rows is a count of these, and says so. */
+  record?:{one:string;many:string};
   /** The columns a person declared identify a row. Checked for uniqueness. Absent: all of `keys`. */
   primaryKey?:string[];
   /** Columns that group or link rows and may repeat. */
@@ -469,8 +472,9 @@ export function fileKeyColumns(table:Pick<DataTable,'keys'|'wide'>):string[]{
   return made?table.keys.filter(k=>k!==made):[...table.keys];
 }
 /** That count said: "18,409 records" for a melted table, "92,045 rows" for one the file already held long. */
-export const recordsSaid=(table:Pick<DataTable,'wide'|'rows'|'rowCount'>&{keys?:string[]}):string=>{
+export const recordsSaid=(table:Pick<DataTable,'wide'|'rows'|'rowCount'|'record'>&{keys?:string[]}):string=>{
   const {count,noun}=recordsOf(table);
+  if(table.record&&noun==='row')return `${count.toLocaleString('en-US')} ${count===1?table.record.one:table.record.many}`;
   return `${count.toLocaleString('en-US')} ${noun}${count===1?'':'s'}`;
 };
 

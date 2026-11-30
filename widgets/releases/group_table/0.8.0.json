@@ -1,0 +1,66 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "released": "2026-11-30",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "typescriptType": "ParamsByType['group_table']"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "id": "urn:fieldwork:widget:group_table",
+ "nodeType": "group_table",
+ "version": "0.8.0",
+ "title": "Total within groups",
+ "ports": {
+  "inputs": [
+   {
+    "name": "records",
+    "type": "table"
+   }
+  ],
+  "output": "table",
+  "optionalInputs": [],
+  "note": "Takes a table and gives back one row per distinct combination of the key columns kept, holding the sum, minimum or maximum of the rows that collapsed into it, or how many there were. The key columns not kept are gone from the result."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No ontology mapping yet. The receipt names the columns kept, the columns dropped, how many rows collapsed into how many groups, and every group that held an empty cell.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/group-table.ts",
+   "src/group-ui.ts",
+   "src/core.ts",
+   "src/app.ts",
+   "src/data-table-ui.ts",
+   "src/table-walkthrough.ts",
+   "src/table-walkthroughs.ts",
+   "src/table-steps-ui.ts"
+  ],
+  "definition": "src/group-table.ts"
+ },
+ "changes": [
+  {
+   "kind": "minor",
+   "description": "A count of a table that says what its rows are is named for them: Count rows on Find literature's works gives a column works, in works, where it gave rows in no unit, so Chart says \"works by year\". A table that does not say counts rows, as before. Totals never claim to be the input's rows. Also recorded here, from PR #14's review (0.209): a wide file's records are counted and grouped whole, a record missing a column among them; rows sharing every kept key are totalled, where a wide file's two records of one county were refused; shares within each column of a wide file; records and groups said as counted, never divided by the number of columns."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Unit tested as the second step of the Snow chain: 64 rows of Table VIII, related to a water supply category, totalled into six -- three supply categories by two measures -- and matching the hand-computed table exactly. Covers an empty cell, which totals to nothing known, and grouping by every column, which is refused as a no-op. Nothing here establishes that the rows totalled TOGETHER belong together: this step cannot tell a count from a rate and will add up rates on request, which is why only sum is offered and why the table's own unit is the only thing saying what the total counts. Lab check 29. Count rows is unit tested over a four-row table holding a blank; it establishes that rows are counted and not that a row is a subject. 0.4.0: tests/cell-edits.test.mjs (mean and median of 2, 4, 9 and of 3, 5; the median of a computed key column, not of the value column; a blank an empty cell; a word refused); tests/mers-from-scratch.browser.mjs (median days from exposure to onset by outcome, 6 and 7, matching the line list); Chromium. 0.4.1: tests/cell-edits.test.mjs (1.1 + 2.2 is 3.3, not 3.3000000000000003; whole numbers and 0.125 + 2.5 unchanged); tests/population-example-opens.browser.mjs (Rwanda: GHS-POP 5.6); Chromium. 0.4.2: tests/shares-within-groups.browser.mjs; tests/mers-from-scratch.browser.mjs; Chromium. 0.5.0: tests/relate-and-group.test.mjs asserts the three Länder hand on their cases (3, 0, 11) as the value and that keeping every column without a total is still refused; Salmonella w8 hands each of the 16 Länder its cases to Join a table to the study area, matching a count from the file (32 cases in 7 Länder). 0.6.0: tests/table-walkthroughs.test.mjs holds the walkthrough to this step's own function under every choice it follows; tests/table-walkthroughs.browser.mjs opens it from Configure…, Chromium and WebKit. 0.7.0: tests/table-stress.test.mjs (six made-up tables, each around one trap); Node with the reasoner, 2026-11-22.\n\nCOUNTS NAMED (2026-11-30). tests/literature-search.test.mjs: a count of works is works, in works, and Chart's caption says it; a table that does not say counts rows. Failed on the code before. tests/wide-records.test.mjs holds the PR #14 cases. Node."
+ }
+}

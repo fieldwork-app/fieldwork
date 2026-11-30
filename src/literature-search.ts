@@ -522,7 +522,7 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
       // HOW FAR IT READ (2026-11-30, every page): the requests it took, and why it stopped before the end where it did.
       +(s.pages!==undefined?`; fw:pagesRead ${s.pages}`:'')+(s.stopped?`; fw:readStoppedBecause ${lit(s.stopped)}`:'')
       +`; prov:startedAtTime ${lit(s.startedAt)}^^xsd:dateTime; prov:endedAtTime ${lit(s.endedAt)}^^xsd:dateTime ].\n`).join('');
-  const table:DataTable={kind:'data-table',keys:[...WORK_COLUMNS],valueField:'cited_by',
+  const table:DataTable={kind:'data-table',keys:[...WORK_COLUMNS],valueField:'cited_by',record:{one:'work',many:'works'},
     rows,rowCount:rows.length,missingValueCount:rows.filter(r=>r.value===null).length,primaryKey:['work'],numericKeys:{year:'year'},
     columns:{work:{label:'Work',origin:'practitioner',confirmed:false,description:'Its DOI, or a source’s own identifier where it has none.'},
       cited_by:{label:'Cited by',origin:'practitioner',confirmed:false,description:'Citations counted by the first source that found it, on the day of the search.'},

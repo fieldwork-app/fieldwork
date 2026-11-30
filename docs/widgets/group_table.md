@@ -135,6 +135,13 @@ offered, because this step cannot tell a count from a rate.
 
 ## History
 
+### 2026-11-30 · A count says what it counts (0.8.0)
+
+**Count rows** on a table that says what its rows are counts them by name: on Find literature's works, the count is a
+column called **works**, in works, and a Chart of it reads *works by year*. Other tables count rows, as before. The
+review of 0.209 also changed this step: a wide file's records are counted whole, including one missing a column; two
+records sharing every kept key are added up rather than refused; shares are taken within each of a wide file's columns.
+
 ### 2026-11-29 · The Before pane counts records (0.7.1)
 
 Configure…'s Before pane says how many records come in, where it counted the stored rows of a wide file.
