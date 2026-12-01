@@ -114,3 +114,20 @@ test('Measure area checks a large part with many islands under its box quickly',
   assert.ok(performance.now()-t0<1000,`took ${Math.round(performance.now()-t0)} ms`);
   assert.match(measurementFault({type:'MultiPolygon',coordinates:[[ring],...islands,[rect(9.9,-0.05,10.1,0.05)]]})??'',/share ground/);
 });
+
+/** COPILOT'S FIFTH REVIEW OF PR #15: two holes of one part that share ground would be subtracted twice, an area recorded
+ *  too small; and a part exactly filling another's hole shares no ground, so it is measured. */
+test('Measure area refuses overlapping or nested holes, and measures a part that exactly fills a hole',async()=>{
+  const {measurementFault}=await import('../build/area-overlap.js');
+  const multi=(...parts)=>({type:'MultiPolygon',coordinates:parts});
+  // Overlapping holes, and a hole inside another hole.
+  assert.match(measurementFault({type:'Polygon',coordinates:[rect(0,0,10,10),rect(1,1,5,5),rect(3,1,7,5)]})??'',/hole/);
+  assert.match(measurementFault({type:'Polygon',coordinates:[rect(0,0,10,10),rect(1,1,6,6),rect(2,2,3,3)]})??'',/hole/);
+  assert.match(measurementFault({type:'Polygon',coordinates:[rect(0,0,10,10),rect(1,1,3,3),rect(1,1,3,3)]})??'',/hole/);
+  // Holes apart, or touching along an edge: measured.
+  assert.equal(measurementFault({type:'Polygon',coordinates:[rect(0,0,10,10),rect(1,1,3,3),rect(3,1,5,3),rect(6,6,8,8)]}),null);
+  // A part exactly filling another's hole: measured; the same part as the shell itself is still the same ground twice.
+  assert.equal(measurementFault(multi([rect(0,0,4,4),rect(1,1,3,3)],[rect(1,1,3,3)])),null);
+  assert.equal(measurementFault(multi([rect(1,1,3,3)],[rect(0,0,4,4),rect(1,1,3,3)])),null);
+  assert.match(measurementFault(multi([rect(0,0,4,4),rect(1,1,3,3)],[rect(0,0,4,4)]))??'',/share ground/);
+});

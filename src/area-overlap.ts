@@ -1,15 +1,17 @@
-/** CAN THIS OUTLINE BE MEASURED BY ADDING ITS PARTS? (Copilot's reviews of PR #15, four rounds.) Not where two parts share
- *  ground, nor where a hole lies outside its part: adding the parts would count shared ground twice, and subtracting a
+/** CAN THIS OUTLINE BE MEASURED BY ADDING ITS PARTS? (Copilot's reviews of PR #15, five rounds.) Not where two parts share
+ *  ground, nor where a hole lies outside its part or two holes overlap: adding the parts would count shared ground twice, and subtracting a
  *  stray hole would take away ground the part never covered. A published outline is kept as published for showing and
  *  joining; this asks only whether it can be measured. Measure area's run and Configure…'s preview both ask it.
  *
  *  Each round found a case the last check missed: one part inside another; edges that cross; overlaps along shared lines
- *  and identical parts; a hole outside its part. Clipping each pair of parts with polyclip-ts settles all of them by area,
+ *  and identical parts; a hole outside its part; holes overlapping, and a part filling a hole wrongly refused. Clipping each pair of parts with polyclip-ts settles all of them by area,
  *  and took 544 seconds for the world's 5,353 holes alone (measured 2026-12-01), so this answers the same questions by
  *  points, cheaply:
- *  - a hole is outside its part where any of its vertices or edge midpoints is outside the part's shell;
+ *  - a hole is outside its part where any of its vertices or edge midpoints is outside the part's shell, and two holes
+ *    of one part share ground as two parts do;
  *  - two parts share ground where a vertex or an edge midpoint of one lies strictly inside the other (not in its hole),
- *    where their edges properly cross, or where all of one's outline lies on the other's (identical parts).
+ *    where their edges properly cross, or where all of one's outline lies on the other's shell (identical parts); a part
+ *    whose outline lies wholly on one of another's holes fills that hole, and shares nothing.
  *  Edge midpoints catch two parts overlapping along shared lines, whose vertices all lie on each other's outlines. Parts
  *  that only touch, as neighbouring municipalities do along a border, have nothing strictly inside each other and are
  *  measured. Only parts whose boxes meet are compared, and every ring is indexed in bands of latitude, so a point is
@@ -100,23 +102,24 @@ function properlyCross(E:Edge[],F:Edge[]):boolean{
   return false;
 }
 
-export function measurementFault(boundary:Boundary|undefined|null):string|null{
-  if(!boundary||(boundary.type!=='Polygon'&&boundary.type!=='MultiPolygon'))return null;
-  const parts=(boundary.type==='Polygon'?[boundary.coordinates]:boundary.coordinates) as Rings[];
+/** WHICH OF A PART'S RINGS A POINT LIES ON: 0 its shell, k its k-th hole, -1 none. */
+const ringOn=(ix:RingIndex[],p:Position)=>ix.findIndex(r=>where(r,p)==='on');
+
+/** TWO OF THESE POLYGONS SHARING GROUND, by a sweep from west to east over their boxes; then their points, their edges and
+ *  their outlines. Used for an outline's parts, and for the holes of each part, which share ground when they overlap. */
+function anyShareGround(polys:Rings[]):boolean{
+  const box=polys.map(rings=>boxOf(rings[0]!));
   const indexes=new Map<number,RingIndex[]>(),grids=new Map<number,Gridded>();
-  const ix=(i:number)=>{let x=indexes.get(i);if(!x){x=parts[i]!.map(indexRing);indexes.set(i,x);}return x;};
-  const gridOf=(i:number)=>{let x=grids.get(i);if(!x){x=gridPart(parts[i]!,box[i]!);grids.set(i,x);}return x;};
-  // EACH HOLE WITHIN ITS PART'S SHELL.
-  for(let i=0;i<parts.length;i++){const rings=parts[i]!;if(rings.length<2)continue;
-    const [w,s,e,n]=boxOf(rings[0]!),shell=ix(i)[0]!;
-    for(const hole of rings.slice(1)){const [hw,hs,he,hn]=boxOf(hole);
-      if(hw<w||hs<s||he>e||hn>n||probes([hole]).some(p=>where(shell,p)==='out'))
-        return 'A hole in this outline lies outside its part, as it was published, so its area would take away ground the part never covered.';}}
-  if(parts.length<2)return null;
-  // PARTS WHOSE BOXES MEET, by a sweep from west to east; then their points, their edges, and their outlines.
-  const box=parts.map(rings=>boxOf(rings[0]!));
-  const order=parts.map((_,i)=>i).sort((a,b)=>box[a]![0]-box[b]![0]);
-  const shares='Two parts of this outline share ground, as it was published, so its area would count that ground twice.';
+  const ix=(i:number)=>{let x=indexes.get(i);if(!x){x=polys[i]!.map(indexRing);indexes.set(i,x);}return x;};
+  const gridOf=(i:number)=>{let x=grids.get(i);if(!x){x=gridPart(polys[i]!,box[i]!);grids.set(i,x);}return x;};
+  // ONE OUTLINE WHOLLY ON THE OTHER'S: the same ground where it lies on the other's shell (identical parts), none where
+  // it lies on one of the other's holes (a part exactly filling a hole: Copilot's fifth review of PR #15).
+  const wholeOn=(x:number,pts:Position[],at:Where[],g:Gridded)=>{
+    if(pts.length!==g.pointCount||!at.every(w=>w==='on'))return false;
+    const rings=new Set(pts.map(p=>ringOn(ix(x),p)));
+    return !(rings.size===1&&[...rings][0]!>0);
+  };
+  const order=polys.map((_,i)=>i).sort((a,b)=>box[a]![0]-box[b]![0]);
   for(let i=0;i<order.length;i++){const a=order[i]!,A=box[a]!;
     for(let j=i+1;j<order.length;j++){const b=order[j]!,B=box[b]!;if(B[0]>A[2])break;
       if(B[1]>A[3]||A[1]>B[3])continue;
@@ -124,10 +127,26 @@ export function measurementFault(boundary:Boundary|undefined|null):string|null{
       const both:Box=[Math.max(A[0],B[0]),Math.max(A[1],B[1]),Math.min(A[2],B[2]),Math.min(A[3],B[3])];
       const sa=gridOf(a),sb=gridOf(b),pa=pointsIn(sa,both),pb=pointsIn(sb,both);
       const inB=pa.map(p=>partWhere(ix(b),p)),inA=pb.map(p=>partWhere(ix(a),p));
-      if(inB.includes('in')||inA.includes('in'))return shares;
-      // IDENTICAL, or one outline wholly on the other's: the same ground, with nothing strictly inside.
-      if((pb.length===sb.pointCount&&inA.every(w=>w==='on'))||(pa.length===sa.pointCount&&inB.every(w=>w==='on')))return shares;
-      if(properlyCross(edgesIn(sa,both),edgesIn(sb,both)))return shares;
+      if(inB.includes('in')||inA.includes('in'))return true;
+      if(wholeOn(a,pb,inA,sb)||wholeOn(b,pa,inB,sa))return true;
+      if(properlyCross(edgesIn(sa,both),edgesIn(sb,both)))return true;
     }}
+  return false;
+}
+
+export function measurementFault(boundary:Boundary|undefined|null):string|null{
+  if(!boundary||(boundary.type!=='Polygon'&&boundary.type!=='MultiPolygon'))return null;
+  const parts=(boundary.type==='Polygon'?[boundary.coordinates]:boundary.coordinates) as Rings[];
+  // EACH HOLE WITHIN ITS PART'S SHELL.
+  for(const rings of parts){if(rings.length<2)continue;
+    const [w,s,e,n]=boxOf(rings[0]!),shell=indexRing(rings[0]!);
+    for(const hole of rings.slice(1)){const [hw,hs,he,hn]=boxOf(hole);
+      if(hw<w||hs<s||he>e||hn>n||probes([hole]).some(p=>where(shell,p)==='out'))
+        return 'A hole in this outline lies outside its part, as it was published, so its area would take away ground the part never covered.';}
+    // NO TWO HOLES OF A PART SHARING GROUND, which would be taken away twice (Copilot's fifth review of PR #15).
+    if(rings.length>2&&anyShareGround(rings.slice(1).map(h=>[h])))
+      return 'Two holes in one part of this outline share ground, as it was published, so its area would take that ground away twice.';}
+  if(parts.length>1&&anyShareGround(parts))
+    return 'Two parts of this outline share ground, as it was published, so its area would count that ground twice.';
   return null;
 }

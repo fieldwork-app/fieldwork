@@ -76,7 +76,23 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
 4. **Microplanning for Nigeria's immunization example** (*"microplanning for nigeria immunization"*): Travel time over
    ground is built (0.170.0 to 0.187.0); left are a state's every cell timed to the nearest facility and team routes as
    line layers (below, under the line-layer and travel-time threads).
-5. Also queued today, below: the Sierra Leone heat map; the audit of exercised and unexercised widget features; fewer
+5. **Works with no ISSN, typed as their sources type them** (the practitioner, on the open-access example's 2,593
+   works in one blank row of "Works in each journal": *"If no ISSN we have to put them in a different table or we use
+   the same table but have two types of entries - journals and non-journals. The non-journals should have their own
+   classification too - e.g., pre-print server, data set server (not sure if Zenodo only hosts data), or some other
+   scheme that works for non-journals."*). Read 2026-12-01 from the saved search: 2,095 name a venue (415 venues:
+   Research Square 270, medRxiv 142 and 19 under a second spelling, WMU ScholarWorks 138, Zenodo 107, bioRxiv 75,
+   eBooks, theses); 498 name none, 243 of them Europe PMC preprints (DOI prefixes 10.1101, 10.21203). OpenAlex states
+   two types, checked on six works: the venue's (`journal`, `repository`, `ebook platform`, …) and the work's
+   (`article`, `preprint`, `dataset`, `dissertation`, `book-chapter`, …). The venue's type alone lumps Research Square,
+   Zenodo and theses.fr together as `repository`; the work's type separates them, and Zenodo's work there was an
+   `article`, so Zenodo is not data alone. Proposed: the literature table gains `venue_type` and `work_type` as the
+   sources state them (Europe PMC's preprint records too), blank where none does, never guessed from a DOI prefix; and
+   a journal article whose source placed it in a repository (38 at "PubMed Central"; the PeerJ work had 4 locations)
+   takes the journal from OpenAlex's other locations where one has an ISSN. The example's search re-run to carry the
+   new fields. **One table** (the practitioner, 2026-12-01: *"One table"*), the types its first keys, so the journals
+   and the rest add up to the search.
+6. Also queued today, below: the Sierra Leone heat map; the audit of exercised and unexercised widget features; fewer
    satellite files read per period; the FETP informatics training's candidates
    ([the reading](docs/research/fetp-informatics-training-2026-12-01.md)).
 
