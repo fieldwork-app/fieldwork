@@ -1280,7 +1280,7 @@
     {
      "version": "0.9.0",
      "path": "widgets/releases/join_table_to_area/0.9.0.json",
-     "sha256": "a3b8936b8968e7fab96199b9395828ac3b82f1e791c7306016d4a190bd185016"
+     "sha256": "91ecdadfa30f29def3ab68a43e9d9afd67a84d0e0537aff951c9fbdc1c24a617"
     }
    ]
   },
@@ -4013,7 +4013,7 @@
     {
      "version": "0.4.0",
      "path": "widgets/releases/find_literature_for_terms/0.4.0.json",
-     "sha256": "2c8124110f338ea8fbb4f472eea0ee9c0e83a6f2b0b4092952ce0538bd766276"
+     "sha256": "be7370668c3eded648d1889d0d02e82b7eb6b2ed30bb3b3863b50a3b35799092"
     }
    ]
   },
@@ -4054,7 +4054,7 @@
     {
      "version": "0.1.0",
      "path": "widgets/releases/appraised_works_table/0.1.0.json",
-     "sha256": "4d2dcb4e2c0c625d4f4cfdc45dc4756214cf5210162a20ac0936f9611207bc64"
+     "sha256": "ef0ceb7a4419183211a0e648f7000d1500cb23562036b58b1a6fe9c90b73ded4"
     }
    ]
   }

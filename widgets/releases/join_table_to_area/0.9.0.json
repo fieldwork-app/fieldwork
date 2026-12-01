@@ -55,6 +55,7 @@
    ],
    "properties": [
     "boundaryPartCount",
+    "boundaryUnitCount",
     "findingCode",
     "findingSubject",
     "joinFinding",
@@ -63,6 +64,7 @@
     "joinValueField",
     "matchedPartCount",
     "matchedRowCount",
+    "matchedUnitCount",
     "sharedPartCount",
     "tableRowCount",
     "unmatchedPartCount",

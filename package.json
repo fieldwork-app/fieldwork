@@ -73,7 +73,7 @@
     "validate:example-audit": "node scripts/audit-worked-examples.mjs",
     "validate:facility-registers": "node scripts/facility-registers.mjs",
     "registers:facilities": "node scripts/facility-registers.mjs --write",
-    "validate:sentence-numbers": "node scripts/sentence-numbers.mjs --strict --twice",
+    "validate:sentence-numbers": "node --max-old-space-size=8192 scripts/sentence-numbers.mjs --strict --twice",
     "validate:country-names": "node scripts/country-names.mjs",
     "names:countries": "node scripts/country-names.mjs --write",
     "examples:uses": "node scripts/example-uses.mjs --write",

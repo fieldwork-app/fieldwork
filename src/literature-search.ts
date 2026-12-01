@@ -548,7 +548,8 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
     +`fw:searchedBy ${lit(search.by.name)}; `
     +(search.by.id?`fw:searcherIdentifier ${lit(search.by.id)}; `:'')
     +`fw:searchStrategy ${lit(JSON.stringify(search.query))}; `
-    +`fw:foundWorkCount ${search.works.length}; fw:receivedWorkCount ${received}`
+    +`fw:foundWorkCount ${search.works.length}; fw:receivedWorkCount ${received}; `
+    +`fw:foundInSeveralSourcesCount ${inSeveral}; fw:withoutDoiCount ${unmatched}`
     +(added.length?`; fw:addedWorkCount ${added.length}`:'')
     +(searchedHere?`; prov:used <urn:fieldwork:run:${runId}:${sourceNodeId}>`:'')+'.\n'
     +search.sources.map(s=>`<${activity}> fw:searchedSource [ a fw:SourceSearch; fw:sourceName ${lit(SOURCE_NAMES[s.source])}; fw:sourceRequest ${lit(s.request)}; `

@@ -34,7 +34,12 @@
    "classes": [],
    "properties": [
     "martName",
-    "recordCount"
+    "recordCount",
+    "withoutIssnCount",
+    "workCount",
+    "worksNotCarriedCount",
+    "worksWithoutAuthorsCount",
+    "worksWithoutCountryCount"
    ]
   }
  },

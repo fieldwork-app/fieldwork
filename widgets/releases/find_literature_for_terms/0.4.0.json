@@ -43,6 +43,7 @@
    ],
    "properties": [
     "addedWorkCount",
+    "foundInSeveralSourcesCount",
     "foundWorkCount",
     "pagesRead",
     "readStoppedBecause",
@@ -55,7 +56,8 @@
     "searcherIdentifier",
     "sourceName",
     "sourceOutcome",
-    "sourceRequest"
+    "sourceRequest",
+    "withoutDoiCount"
    ]
   }
  },

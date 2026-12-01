@@ -331,7 +331,8 @@ export function areaJoinReceipt(node:WorkflowNode<'join_table_to_area'>,result:A
     +`fw:boundaryPartCount ${counts.parts}; fw:tableRowCount ${counts.rows}; `
     +`fw:matchedPartCount ${counts.matchedParts}; fw:matchedRowCount ${counts.matchedRows}; `
     +`fw:unmatchedPartCount ${counts.unmatchedParts}; fw:unmatchedRowCount ${counts.unmatchedRows}; `
-    +`fw:sharedPartCount ${counts.sharedParts}.\n`
+    +`fw:sharedPartCount ${counts.sharedParts}`
+    +(counts.units!==undefined?`; fw:boundaryUnitCount ${counts.units}; fw:matchedUnitCount ${counts.matchedUnits}`:'')+'.\n'
     +`<${entity}> a fw:PolygonDataset, prov:Entity; prov:wasGeneratedBy <${activity}>.\n`;
   for(const [index,diagnostic] of result.diagnostics.entries()){
     const node_=`<${entity}:finding:${index}>`;

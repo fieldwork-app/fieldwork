@@ -21,6 +21,8 @@ export function martTable(node:WorkflowNode<'appraised_works_table'>,input:DataT
   const order=input.rows.map(r=>String(r.key.work??''));
   const missing=order.filter(k=>!works.has(k)).length;
   const lines:string[]=[];
+  // EVERY NUMBER THE SENTENCE SAYS, AS A FACT (experiment 208's check, 2026-12-01).
+  const counted:[string,number][]=[];
   const doiOf=(w:Work)=>w.doi??'';
   let table:DataTable;
   if(mart==='authors'){
@@ -30,6 +32,7 @@ export function martTable(node:WorkflowNode<'appraised_works_table'>,input:DataT
         ror:(a.institutions??[]).map(x=>x.ror??'').filter(Boolean).join('; '),countries:(a.countries??[]).join('; '),
         affiliations:(a.affiliations??[]).join('; ')},value:null}));});
     const none=order.filter(k=>works.has(k)&&!works.get(k)!.authorships?.length).length;
+    counted.push(['fw:worksWithoutAuthorsCount',none],['fw:workCount',order.length-none-missing]);
     lines.push(`${n(rows.length)} authors of ${n(order.length-none-missing)} works, as their source described them.`
       +(none?` ${n(none)} works came with no authors listed.`:''));
     table={kind:'data-table',keys:['work','doi','author_position','author','orcid','role','corresponding','institutions','ror','countries','affiliations'],
@@ -39,6 +42,7 @@ export function martTable(node:WorkflowNode<'appraised_works_table'>,input:DataT
       const countries=[...new Set((w.authorships??[]).flatMap(a=>a.countries??[]))];
       return countries.map(c=>({key:{work:k,doi:doiOf(w),country:c},value:null}));});
     const none=order.filter(k=>works.has(k)&&!(works.get(k)!.authorships??[]).some(a=>a.countries?.length)).length;
+    counted.push(['fw:worksWithoutCountryCount',none]);
     lines.push(`${n(rows.length)} rows, one per country of a work: a country is the country of an author's institution, as the source stated it `
       +`(ISO 3166-1 alpha-2). A work with authors in three countries is in three rows. ${n(none)} works state no country and are in none.`);
     table={kind:'data-table',keys:['work','doi','country'],valueField:'n',rows,rowCount:rows.length,missingValueCount:rows.length,
@@ -55,6 +59,7 @@ export function martTable(node:WorkflowNode<'appraised_works_table'>,input:DataT
     const rows=[...counts.values()].sort((a,b)=>b.works-a.works||a.journal.localeCompare(b.journal)||a.year.localeCompare(b.year))
       .map(c=>({key:{issn:c.issn,journal:c.journal,year:c.year},value:c.works}));
     const noIssn=input.rows.filter(r=>!r.key.issn).length;
+    counted.push(['fw:workCount',input.rows.length],['fw:withoutIssnCount',noIssn]);
     lines.push(`${n(input.rows.length)} works in ${n(rows.length)} journal-years, a journal by its ISSN where it has one, by its name where not`
       +(noIssn?` (${n(noIssn)} works, so one journal spelled two ways may count twice there)`:'')+'.');
     table={kind:'data-table',keys:['issn','journal','year'],valueField:'works',rows,rowCount:rows.length,missingValueCount:0,
@@ -64,15 +69,18 @@ export function martTable(node:WorkflowNode<'appraised_works_table'>,input:DataT
     const rows=decisions.map(d=>({key:{work:d.work,stage:STAGE_NAMES[d.stage],decision:d.decision,
       criteria:d.reasons.map(r=>CRITERION_NAMES[r]).join('; '),words:d.words??'',by:d.by.name,by_id:d.by.id??'',at:d.at,
       in_force:inForce(decisions,d.work,d.stage)===d?'yes':'no'},value:null}));
+    counted.push(['fw:workCount',new Set(decisions.map(d=>d.work)).size]);
     lines.push(`${n(rows.length)} decisions on ${n(new Set(decisions.map(d=>d.work)).size)} works, each with who and when; a changed one is kept, not in force.`);
     table={kind:'data-table',keys:['work','stage','decision','criteria','words','by','by_id','at','in_force'],valueField:'n',rows,
       rowCount:rows.length,missingValueCount:rows.length,record:{one:'decision',many:'decisions'}};
   }
+  if(missing&&mart!=='journal-year'&&mart!=='decisions')counted.push(['fw:worksNotCarriedCount',missing]);
   if(missing&&mart!=='journal-year'&&mart!=='decisions')lines.push(`${n(missing)} works were not carried whole from the search, so are in no row: `
     +'a work added another way has only the columns of its table.');
   const facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n`
     +`<urn:fieldwork:run:${runId}:${node.id}> a prov:Entity; prov:wasDerivedFrom <urn:fieldwork:run:${runId}:${sourceNodeId}>; `
-    +`fw:recordCount ${table.rowCount}; fw:martName ${JSON.stringify(MART_NAMES[mart])}.\n`;
+    +`fw:recordCount ${table.rowCount}; fw:martName ${JSON.stringify(MART_NAMES[mart])}`
+    +counted.map(([p,v])=>`; ${p} ${v}`).join('')+'.\n';
   return {value:table,receipt:{nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
     method:`${MART_NAMES[mart]}, from the works Appraise works gave. ${lines.join(' ')}`}};
 }

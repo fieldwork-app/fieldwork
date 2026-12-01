@@ -5,6 +5,11 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.210.0 — In development
 
+- **Every number a sentence says is a fact again.** The check of experiment 208 found four numbers said and not stated
+  on the open-access example: works found by more than one source (8,288) and with no DOI (1,689), works naming no
+  country (7,412), and the world's 233 units. Each is now a fact in its receipt. The check reads each pinned example
+  twice and needed 8.4 GB for this one, measured: it is given 8 GB of heap, where Node's default ran out and stopped the
+  gate.
 - **New worked example: open-access field epidemiology, 2020 to 2025**
   ([example-2026-open-access-epi-journals](https://github.com/digital-twin-ph/example-2026-open-access-epi-journals)).
   25,634 works from OpenAlex, Europe PMC and PubMed Central, counted by journal and by year, and by the countries of

@@ -238,7 +238,7 @@ fw:addedWorkCount a owl:DatatypeProperty; rdfs:domain fw:LiteratureSearch; rdfs:
 fw:Appraisal a owl:Class; rdfs:subClassOf prov:Activity;
   rdfs:label "Works appraised by a person, in PRISMA 2020's two stages"; fw:implementationStatus "implemented";
   rdfs:comment "A PERSON'S JUDGEMENT PER WORK, AT A TIME: on its title and abstract, then, if kept, on its full text, each decision naming the review's criteria it met or failed, kept with who and when. A changed decision is added after the earlier one, which stays; the latest is in force. An undecided work is counted as such, never as excluded. Experiment 232.".
-fw:workCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works given to appraise".
+fw:workCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works counted: given to appraise, or in a table made from them".
 fw:screenedCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works decided on their title and abstract".
 fw:excludedAtTitleAbstractCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works excluded on their title and abstract".
 fw:assessedInFullCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works decided on their full text".
@@ -246,6 +246,14 @@ fw:excludedAtFullTextCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdf
 fw:includedCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works included on their full text".
 fw:notScreenedCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works not yet decided at either stage".
 fw:awaitingFullTextCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works kept on their title and abstract, not yet decided in full".
+fw:foundInSeveralSourcesCount a owl:DatatypeProperty; rdfs:domain fw:LiteratureSearch; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works found by more than one source, matched by DOI".
+fw:withoutDoiCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works with no DOI, so not matched across sources".
+fw:worksWithoutCountryCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works whose source states no country for any author's institution".
+fw:worksWithoutAuthorsCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works whose source lists no author".
+fw:worksNotCarriedCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works in a table that were not carried whole from a search".
+fw:withoutIssnCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works with no ISSN".
+fw:boundaryUnitCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Units of a boundary, by their ID; one unit may be many polygons".
+fw:matchedUnitCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Units of a boundary that took a value".
 fw:personName a owl:DatatypeProperty; rdfs:domain prov:Person; rdfs:range xsd:string; rdfs:label "A person's name, as their open identity gives it".
 fw:martName a owl:DatatypeProperty; rdfs:range xsd:string; rdfs:label "Which of Appraise works' tables a table is".
 fw:searchedSource a owl:ObjectProperty; rdfs:domain fw:LiteratureSearch; rdfs:range fw:SourceSearch;
