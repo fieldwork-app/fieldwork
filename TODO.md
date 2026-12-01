@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-11-30_
+_Created 2026-10-10 · Updated 2026-12-01_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -131,8 +131,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   each country tried alone against `validateDrawnGeometry`): five cross the antimeridian (United States, Russia, New
   Zealand, Kiribati, Fiji); Antarctica passes −85°; seventeen fail the checks a drawn outline must pass (an interior
   ring outside its boundary, a part inside another, edges that cross), among them Australia, Japan, Indonesia, Italy,
-  Tanzania and Ireland, mostly from geoBoundaries' simplification. The example's map waits here. Open: whether an
-  outline taken as published is held to a drawn outline's checks, and how the antimeridian is handled.
+  Tanzania and Ireland, mostly from geoBoundaries' simplification. **Done 2026-12-01** (the practitioner chose it): an
+  outline still as published has its structure and coordinates checked, and nothing written for a drawn one. **Left:**
+  what a study area that crosses the antimeridian does to the steps reading its extent (a box from −180 to 180).
 - **A project file holds each workflow's payloads inline** (found 2026-11-30, building `example-2026-open-access-epi-journals`):
   three workflows reading one 60 MB literature search would carry it three times, and the world's countries likewise.
   The example is one workflow with three branches for now. Measure what a shared payload by digest in the project
