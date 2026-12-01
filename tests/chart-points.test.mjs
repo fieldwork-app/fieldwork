@@ -115,3 +115,19 @@ test('two numbers against each other over 250,000 rows build their figure',()=>{
   const c=pointChart(big,'xy',{x:'depth'});
   assert.doesNotThrow(()=>chartVegaSpec(c,{label:'c',figure:'xy',points:{x:'depth'}}));
 });
+
+/** SHADED BY A NUMBER (the practitioner, 2026-12-01, of Rio's height against ground temperature: "Can we make this graph
+ *  color its points by mean number of cases?", then cases per 100,000 chosen). A column of numbers shades each mark on the
+ *  ordered ramp; a mark with no number is grey and counted; colour and shade together are refused. */
+test('two numbers shaded by a third: each mark its number, a missing one grey and counted',async()=>{
+  const rows=[['A','100','30.1','2551'],['B','500','26.0','15081'],['C','900','23.5',''],['D','20','31.0','54.6']]
+    .map(([m,h,t,inc])=>({key:{municipio:m,elevation_m:h,incidence:inc},value:Number(t)}));
+  const t={kind:'data-table',keys:['municipio','elevation_m','incidence'],valueField:'LST',unit:'°C',rows,rowCount:4,missingValueCount:0};
+  const c=pointChart(t,'xy',{x:'elevation_m',shadeBy:'incidence',pickBy:'municipio'});
+  assert.deepEqual(c.points.rows.map(r=>r.n),[2551,15081,null,54.6]);
+  assert.match(c.caption,/shaded by incidence · 1 with no incidence, drawn grey/);
+  const vl=await import('vega-lite');
+  const compiled=JSON.stringify(vl.compile(chartVegaSpec(c,{label:'c',figure:'xy',points:{x:'elevation_m',shadeBy:'incidence'}})).spec);
+  assert.match(compiled,/#B8B8B8/,'the grey for a mark with no number');
+  assert.throws(()=>pointChart(t,'xy',{x:'elevation_m',shadeBy:'incidence',colourBy:'municipio'}),/not both/);
+});

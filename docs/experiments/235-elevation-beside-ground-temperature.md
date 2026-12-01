@@ -115,7 +115,7 @@ form now fills its own columns when chosen. WebKit not yet run.
 
 ## The Rio de Janeiro example, extended 2026-12-01
 
-`example-2024-brazil-dengue` at 6fc7780, made by its `scripts/build_project.mjs`, every workflow run headless first:
+`example-2024-brazil-dengue` at 1ef600f, made by its `scripts/build_project.mjs`, every workflow run headless first:
 
 | Workflow | Added | From its run |
 | --- | --- | --- |

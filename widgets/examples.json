@@ -462,7 +462,7 @@
    "id": "urn:fieldwork:example:brazil-dengue-rj-2024",
    "title": "Dengue in Rio de Janeiro state, Brazil, 2024",
    "repository": "https://github.com/digital-twin-ph/example-2024-brazil-dengue",
-   "commit": "6fc7780ec11eb42c1c6165db9270d10158bb9b92",
+   "commit": "1ef600fe2ad5b3d04b074e6ac3722f2cd62b2a2d",
    "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2024-brazil-dengue",
    "licence": {
     "data": "CC-BY-4.0",
@@ -497,8 +497,8 @@
    "files": [
     {
      "path": "fieldwork-project.json.gz",
-     "sha256": "95dc94a295bc616197e84d2e849340578d2ef96397cdaa91cb62ad13f3d104ad",
-     "bytes": 2220540
+     "sha256": "443a39d30c8797ec7511d3bd6d70f13f4a872fb587aff635bc7c3e03efef97fd",
+     "bytes": 2221668
     },
     {
      "path": "data/dengue-rj-2010-2025.csv",
@@ -522,8 +522,8 @@
     },
     {
      "path": "README.md",
-     "sha256": "e61db0cca73f60c8d92a236b50376af1b8b023ced03ae2fb92f446bf59bf29c3",
-     "bytes": 8349
+     "sha256": "9ba16d9ee9b15842eda23f296c82e44c523c50b9203f00b285e83e5c8027b205",
+     "bytes": 8394
     },
     {
      "path": "NOTICE.txt",
@@ -537,8 +537,8 @@
     },
     {
      "path": "manual.json",
-     "sha256": "4f240017d8515cb135f1a6f3ca6ed05e956e5e9f6b29da2b4e4aa05cf635e45f",
-     "bytes": 111779
+     "sha256": "94b36303de1ac323936b958d8b3d7e975968a5b1be209bebc03e58a2e09f6c41",
+     "bytes": 124759
     },
     {
      "path": "notes/what-aedes-mosquitoes-meet.md",
@@ -552,8 +552,8 @@
     },
     {
      "path": "scripts/build_project.mjs",
-     "sha256": "9a61682aaf0c48ede7939587250a53fda7e5e6c0d60da362240b5a2c835386ed",
-     "bytes": 9648
+     "sha256": "40b2ea9e278c1b39b83e0bffa4aebe62bc8337f96940fc47f4a44b8651665f2a",
+     "bytes": 11201
     }
    ],
    "workflowCount": 6

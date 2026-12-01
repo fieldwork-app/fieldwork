@@ -314,6 +314,52 @@ function validateOnce(raw:unknown):Boundary{
   return structuredClone(raw) as unknown as Boundary;
 }
 
+/** CAN THIS OUTLINE BE MEASURED BY ADDING ITS PARTS? Not where two parts overlap: one inside another outside its hole, or
+ *  edges that properly cross (Copilot's reviews of PR #15). Parts that only touch, as neighbouring municipalities do along
+ *  a shared border, are measured: a crossing here is one edge passing through another, not two meeting. Only parts whose
+ *  boxes meet are paired, and only edges of different parts whose boxes meet are compared, so the world's 31,309 parts
+ *  are checked in a moment. Measure area's run and its preview both ask this. */
+export function measurementFault(boundary:Boundary|undefined|null):string|null{
+  if(!boundary||boundary.type!=='MultiPolygon'||boundary.coordinates.length<2)return null;
+  const parts=boundary.coordinates as Position[][][];
+  const box=parts.map(rings=>{let w=Infinity,s=Infinity,e=-Infinity,n=-Infinity;
+    for(const [x,y] of rings[0]!){if(x<w)w=x;if(x>e)e=x;if(y<s)s=y;if(y>n)n=y;}return [w,s,e,n] as const;});
+  const order=parts.map((_,i)=>i).sort((a,b)=>box[a]![0]-box[b]![0]);
+  const pairs:[number,number][]=[];
+  for(let i=0;i<order.length;i++){const a=order[i]!,A=box[a]!;
+    for(let j=i+1;j<order.length;j++){const b=order[j]!,B=box[b]!;if(B[0]>A[2])break;
+      if(B[1]<=A[3]&&A[1]<=B[3])pairs.push([a,b]);}}
+  if(!pairs.length)return null;
+  const cross=(p:Position,q:Position,r:Position)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+  const properly=(a:Position,b:Position,c:Position,d:Position)=>{
+    const d1=cross(c,d,a),d2=cross(c,d,b),d3=cross(a,b,c),d4=cross(a,b,d);
+    return ((d1>0&&d2<0)||(d1<0&&d2>0))&&((d3>0&&d4<0)||(d3<0&&d4>0));};
+  const edgesOf=(rings:Position[][])=>rings.flatMap(r=>r.slice(0,-1).map((p,k)=>[p,r[k+1]!] as [Position,Position]));
+  const meets=(e:[Position,Position],f:[Position,Position])=>Math.min(e[0][0],e[1][0])<=Math.max(f[0][0],f[1][0])
+    &&Math.min(f[0][0],f[1][0])<=Math.max(e[0][0],e[1][0])&&Math.min(e[0][1],e[1][1])<=Math.max(f[0][1],f[1][1])
+    &&Math.min(f[0][1],f[1][1])<=Math.max(e[0][1],e[1][1]);
+  const edges=new Map<number,[Position,Position][]>();
+  const edgeList=(i:number)=>{let e=edges.get(i);if(!e){e=edgesOf(parts[i]!).sort((x,y)=>Math.min(x[0][0],x[1][0])-Math.min(y[0][0],y[1][0]));edges.set(i,e);}return e;};
+  for(const [a,b] of pairs){
+    if(partInsideAnother([parts[a]!,parts[b]!]))
+      return 'One part of this outline reaches into another, as it was published, so its area would count that ground twice.';
+    // EDGES OF THE TWO PARTS, swept west to east: each edge is compared only with the other part's edges still in reach
+    // (their east end not yet passed), and only where their boxes meet.
+    const E=edgeList(a),F=edgeList(b),west=(e:[Position,Position])=>Math.min(e[0][0],e[1][0]),east=(e:[Position,Position])=>Math.max(e[0][0],e[1][0]);
+    let i=0,j=0;let activeE:[Position,Position][]=[],activeF:[Position,Position][]=[];
+    while(i<E.length||j<F.length){
+      const fromE=j>=F.length||(i<E.length&&west(E[i]!)<=west(F[j]!));
+      const e=fromE?E[i++]!:F[j++]!,x=west(e);
+      const others=(fromE?activeF:activeE).filter(o=>east(o)>=x);
+      if(fromE)activeF=others;else activeE=others;
+      for(const o of others)if(meets(e,o)&&properly(e[0],e[1],o[0],o[1]))
+        return 'Two parts of this outline cross each other, as it was published, so its area would count the ground they share twice.';
+      (fromE?activeE:activeF).push(e);
+    }
+  }
+  return null;
+}
+
 /** ONE PART INSIDE ANOTHER, not in its hole: the same ground twice. Refused in a drawn outline; kept in a published one,
  *  where Measure area asks it before adding the parts (Copilot's second review of PR #15). */
 export function partInsideAnother(parts:readonly (readonly (readonly Position[])[])[]):boolean{

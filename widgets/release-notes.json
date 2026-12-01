@@ -156,6 +156,10 @@
     {
      "kind": "fixed",
      "description": "A row form is drawn from a case series that has been selected from, rather than the series it came from; the preview returns to bars after a row form has run; and two numbers against each other find their axis ends row by row, past 100,000 rows (Copilot's second review of PR #15)."
+    },
+    {
+     "kind": "added",
+     "description": "Shade by a number: the dots of Every value through time and Two numbers against each other shaded by a column of numbers on the ordered ramp, a mark with no number grey and counted (the practitioner, 2026-12-01)."
     }
    ],
    "breaking": false,
@@ -452,7 +456,7 @@
    "changes": [
     {
      "kind": "fixed",
-     "description": "An outline kept as published with one part inside another (not in its hole) is not measured: adding its parts would count that ground twice. The step says so and measures nothing (Copilot's review of PR #15)."
+     "description": "An outline kept as published whose parts overlap is not measured: one part reaching into another, or edges that cross. Adding its parts would count that ground twice; the step says so and measures nothing. Parts that only share a border, as neighbouring municipalities do, are measured. Only parts whose boxes meet are compared: the world's 31,309 parts are checked in about 50 ms. Configure…'s preview says the same as the run (Copilot's reviews of PR #15)."
     }
    ],
    "breaking": false,
@@ -1114,6 +1118,10 @@
     {
      "kind": "added",
      "description": "Added. A person reads each work a search found and decides in PRISMA 2020's two stages, on its title and abstract and then its full text, naming the review's criteria it met or failed with words beside them. Each decision is kept with who and when; a changed one keeps the earlier. Configure… fills the window: the works by where they stand, and the one chosen with its DOI to open, its abstract where kept, and a decision at each stage. The receipt gives the counts a PRISMA flow needs."
+    },
+    {
+     "kind": "fixed",
+     "description": "A full text not had is Not retrieved, its own outcome and count (PRISMA 2020's reports sought and not retrieved), not an exclusion criterion: a report never read was counted as assessed and excluded. A decision saved with \"Full text not available\" alone reads as not retrieved."
     }
    ],
    "breaking": false,

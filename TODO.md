@@ -56,6 +56,30 @@ not a practitioner in the field.
 
 Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
 
+## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
+
+Recorded as said, not yet ordered among themselves; each to be written as an experiment before it is built.
+
+1. **Parameters from literature for the agent-based model** (*"I want to test out parameter harvesting for ABM"*):
+   measles at Hagelloch, each parameter recorded by a person from an included work (*"A person, by hand"*), then the
+   declared measles model of [220](docs/experiments/220-a-disease-model-configured-from-its-evidence.md) configured from
+   those records. The record's fields as proposed in [232](docs/experiments/232-terms-looked-up-and-appraised.md)'s
+   "Concepts, NLP and parameters from literature". Experiment 236.
+2. **Spatial autocorrelation** (*"can spatial autocorrelation be applied to these types of data?"*, then *"Yes to
+   autocorrelation queueing"*): global Moran's I and local clusters over polygons, with the neighbours' rule stated. The
+   worked case is Rio de Janeiro's: whether ground temperature, once height is accounted for, is still clustered along
+   the coast; and dengue per 100,000, smoothed first. Settle first, as "Gap: spatial statistics" below asks, the question it
+   answers in a practitioner's words and what it must not be read as. Checked against PySAL in the lab.
+3. **Farrington for syndromic surveillance** (*"A few things we also have not finished - Farrington for syndromic
+   surveillance"*): Farrington flexible (Noufaily 2013) in Detect unusual counts, proposed 2026-11-21 and not decided
+   (below, under "Threads from 0.154.0 and 0.155.0"); checked against R's `surveillance`.
+4. **Microplanning for Nigeria's immunization example** (*"microplanning for nigeria immunization"*): Travel time over
+   ground is built (0.170.0 to 0.187.0); left are a state's every cell timed to the nearest facility and team routes as
+   line layers (below, under the line-layer and travel-time threads).
+5. Also queued today, below: the Sierra Leone heat map; the audit of exercised and unexercised widget features; fewer
+   satellite files read per period; the FETP informatics training's candidates
+   ([the reading](docs/research/fetp-informatics-training-2026-12-01.md)).
+
 ## Next, in order (2026-11-20; each item's status checked against the releases 2026-11-26)
 
 1. **Done in 0.153.0 to 0.155.0.** Tabular data's sources as tabs: Your file, From an address, Census tables, Tide gauges with its map of every gauge, and DHIS2; the census and tide-gauge manual sections; the study area picker reading the boundaries repository.

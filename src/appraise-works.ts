@@ -21,16 +21,20 @@ export const CRITERIA=[
   ['domain','Domain: the disease or pathogen'],['population','Population'],['exposure','Exposure or intervention'],
   ['comparison','Comparison'],['outcome','Outcome'],['timing','Timing: the years'],['setting','Setting'],
   ['genre','Genre: the kind of article'],['duplicate','A duplicate not caught by DOI'],
-  ['full-text-not-available','Full text not available'],
 ] as const;
-export type Criterion=typeof CRITERIA[number][0];
-export const CRITERION_NAMES=Object.fromEntries(CRITERIA) as Record<Criterion,string>;
+/** A FULL TEXT NOT HAD IS NOT A CRITERION FAILED (an observation on PR #15, 2026-12-01): it was one until then, and a report
+ *  never read counted as assessed and excluded. PRISMA 2020 counts it apart, as not retrieved. A decision saved with it
+ *  still reads, as not retrieved where it is the only reason. */
+const RETIRED_CRITERIA={'full-text-not-available':'Full text not available'} as const;
+export type Criterion=typeof CRITERIA[number][0]|keyof typeof RETIRED_CRITERIA;
+export const CRITERION_NAMES={...Object.fromEntries(CRITERIA),...RETIRED_CRITERIA} as Record<Criterion,string>;
 
 export interface Decision {
   /** The work's key in the works table: its DOI, or a source's own identifier. */
   work:string;
   stage:Stage;
-  decision:'include'|'exclude';
+  /** `not-retrieved`, at full text only: the report was sought and could not be had (PRISMA 2020's own box). */
+  decision:'include'|'exclude'|'not-retrieved';
   /** For an include, the criteria it met; for an exclude, those it failed. */
   reasons:Criterion[];
   /** In the person's own words, beside the criteria or instead of them. */
@@ -48,13 +52,18 @@ export function inForce(decisions:readonly Decision[],work:string,stage:Stage):D
 }
 
 /** WHERE A WORK STANDS, from the decisions in force. An undecided work is not an excluded one. */
-export type Standing='not screened'|'excluded at title and abstract'|'awaiting full text'|'excluded at full text'|'included';
+export type Standing='not screened'|'excluded at title and abstract'|'awaiting full text'|'not retrieved'|'excluded at full text'|'included';
+/** A full-text decision that is a report not retrieved: so marked, or saved before 2026-12-01 as an exclusion whose only
+ *  reason was the full text not being available. */
+const notRetrieved=(d:Decision)=>d.decision==='not-retrieved'
+  ||(d.decision==='exclude'&&d.reasons.length===1&&d.reasons[0]==='full-text-not-available'&&!d.words);
 export function standing(decisions:readonly Decision[],work:string):Standing{
   const first=inForce(decisions,work,'title-abstract');
   if(!first)return 'not screened';
   if(first.decision==='exclude')return 'excluded at title and abstract';
   const second=inForce(decisions,work,'full-text');
   if(!second)return 'awaiting full text';
+  if(notRetrieved(second))return 'not retrieved';
   return second.decision==='exclude'?'excluded at full text':'included';
 }
 
@@ -66,10 +75,12 @@ export function decide(appraisal:Appraisal|undefined,d:Omit<Decision,'by'|'at'>,
   const decisions=appraisal?.decisions??[];
   if(d.stage==='full-text'&&inForce(decisions,d.work,'title-abstract')?.decision!=='include')
     throw new Error('Include the work on its title and abstract first: only a work kept there is read in full.');
+  if(d.decision==='not-retrieved'&&d.stage!=='full-text')
+    throw new Error('Not retrieved is a full text\u2019s: a title and abstract are read, then included or excluded.');
   const words=d.words?.trim();
   if(d.stage==='full-text'&&d.decision==='exclude'&&!d.reasons.length&&!words)
     throw new Error('Say why it is excluded at full text: choose a criterion it fails, or write the reason.');
-  for(const r of d.reasons)if(!(r in CRITERION_NAMES))throw new Error(`"${r}" is not one of the review's criteria.`);
+  for(const r of d.reasons)if(!CRITERIA.some(([k])=>k===r))throw new Error(`"${r}" is not one of the review's criteria.`);
   return {decisions:[...decisions,{work:d.work,stage:d.stage,decision:d.decision,reasons:[...new Set(d.reasons)],
     ...(words?{words}:{}),by:{name:by.name,...(by.id?{id:by.id}:{})},at}]};
 }
@@ -97,6 +108,8 @@ export function prismaCounts(decisions:readonly Decision[],works:readonly string
   const of=(s:Standing)=>by.get(s)??0;
   return {works:works.length,notScreened:of('not screened'),screened:works.length-of('not screened'),
     excludedTitleAbstract:of('excluded at title and abstract'),awaitingFullText:of('awaiting full text'),
+    // PRISMA 2020: reports sought for retrieval, those not retrieved, then those assessed for eligibility.
+    soughtForRetrieval:of('awaiting full text')+of('not retrieved')+of('excluded at full text')+of('included'),notRetrieved:of('not retrieved'),
     assessedFullText:of('excluded at full text')+of('included'),excludedFullText:of('excluded at full text'),
     included:of('included'),excludedFor:[...excludedFor].sort((a,b)=>b[1]-a[1])};
 }
@@ -121,12 +134,13 @@ export function appraisedTable(node:WorkflowNode<'appraise_works'>,input:DataTab
     rows,rowCount:rows.length,missingValueCount:rows.filter(r=>r.value===null).length,record:{one:'work',many:'works'},
     ...(input.literature?{literature:{...input.literature,decisions}}:{}),
     columns:{...input.columns,
-      standing:{label:'Standing',origin:'practitioner',confirmed:false,description:'Where the work stands: not screened, excluded at a stage, awaiting its full text, or included.'},
+      standing:{label:'Standing',origin:'practitioner',confirmed:false,description:'Where the work stands: not screened, excluded at a stage, awaiting its full text, its full text not retrieved, or included.'},
       title_abstract:{label:'Title and abstract',origin:'practitioner',confirmed:false,description:'The decision in force on its title and abstract.'},
       full_text:{label:'Full text',origin:'practitioner',confirmed:false,description:'The decision in force on its full text.'}}};
   const people=[...new Set(decisions.filter(d=>keys.includes(d.work)).map(d=>d.by.name))];
   const changed=keys.reduce((m,w)=>m+(['title-abstract','full-text'] as const).filter(s=>decisions.filter(d=>d.work===w&&d.stage===s).length>1).length,0);
   const method=`${n(counts.works)} works: ${n(counts.screened)} screened on title and abstract, ${n(counts.excludedTitleAbstract)} excluded there; `
+    +`${n(counts.soughtForRetrieval)} reports sought, ${n(counts.notRetrieved)} not retrieved; `
     +`${n(counts.assessedFullText)} assessed in full, ${n(counts.excludedFullText)} excluded`
     +(counts.excludedFor.length?` (${counts.excludedFor.map(([r,c])=>`${r} ${n(c)}`).join(', ')}; a report excluded for two reasons is counted under both)`:'')
     +`; ${n(counts.included)} included. ${n(counts.notScreened)} not yet screened and ${n(counts.awaitingFullText)} awaiting their full text, counted as such, never as excluded. `
@@ -137,7 +151,7 @@ export function appraisedTable(node:WorkflowNode<'appraise_works'>,input:DataTab
   const facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n`
     +`<${activity}> a fw:Appraisal, prov:Activity; prov:used <urn:fieldwork:run:${runId}:${sourceNodeId}>; `
     +`fw:workCount ${counts.works}; fw:screenedCount ${counts.screened}; fw:excludedAtTitleAbstractCount ${counts.excludedTitleAbstract}; `
-    +`fw:assessedInFullCount ${counts.assessedFullText}; fw:excludedAtFullTextCount ${counts.excludedFullText}; fw:includedCount ${counts.included}; `
+    +`fw:soughtForRetrievalCount ${counts.soughtForRetrieval}; fw:notRetrievedCount ${counts.notRetrieved}; fw:assessedInFullCount ${counts.assessedFullText}; fw:excludedAtFullTextCount ${counts.excludedFullText}; fw:includedCount ${counts.included}; `
     +`fw:notScreenedCount ${counts.notScreened}; fw:awaitingFullTextCount ${counts.awaitingFullText}`
     +people.map(p=>`; prov:wasAssociatedWith [ a prov:Person; fw:personName ${JSON.stringify(p)} ]`).join('')+'.\n';
   return {value:table,receipt:{nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],method}};

@@ -9,7 +9,7 @@ import type {AppraiseKit} from './appraise-ui.js';
 
 type Params=WorkflowNode<'appraise_works'>['params'];
 const PAGE=50;
-const FILTERS:(Standing|'all')[]=['all','not screened','awaiting full text','included','excluded at title and abstract','excluded at full text'];
+const FILTERS:(Standing|'all')[]=['all','not screened','awaiting full text','not retrieved','included','excluded at title and abstract','excluded at full text'];
 
 export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
   const workflow=kit.workflow(),esc=kit.esc,node=workflow.nodes.find(x=>x.id===nodeId);
@@ -40,8 +40,10 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
         +`<textarea id="appraise-words-${stage}" data-stage="${stage}"${off}>${esc(pick.words)}</textarea>`
         +'<div class="inspector-actions">'
         +`<button class="button" data-decide="include" data-stage="${stage}"${off}>Include</button>`
-        +`<button class="button" data-decide="exclude" data-stage="${stage}"${off}>Exclude</button></div>`:'')
-      +(history.length>1?'<ol class="appraise-history">'+history.map(h=>`<li>${h.decision==='include'?'Included':'Excluded'} by ${esc(h.by.name)}, `
+        +`<button class="button" data-decide="exclude" data-stage="${stage}"${off}>Exclude</button>`
+        // NOT RETRIEVED, at full text only: sought and not had, counted apart as PRISMA 2020 counts it, never as excluded.
+        +(stage==='full-text'?`<button class="button" data-decide="not-retrieved" data-stage="${stage}"${off}>Not retrieved</button>`:'')+'</div>':'')
+      +(history.length>1?'<ol class="appraise-history">'+history.map(h=>`<li>${h.decision==='include'?'Included':h.decision==='not-retrieved'?'Not retrieved':'Excluded'} by ${esc(h.by.name)}, `
         +`${esc(h.at.slice(0,16).replace('T',' '))} UTC${h===now?' (in force)':''}</li>`).join('')+'</ol>':'')
       +'</fieldset>';
   };
@@ -105,7 +107,7 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
       root.querySelectorAll<HTMLTextAreaElement>('textarea[data-stage]').forEach(t=>t.addEventListener('input',()=>{picks[t.dataset.stage as Stage].words=t.value;}));
       root.querySelectorAll<HTMLButtonElement>('[data-decide]').forEach(b=>b.addEventListener('click',()=>{
         const stage=b.dataset.stage as Stage,pick=picks[stage];
-        try{d.appraisal=decide(d.appraisal,{work:chosen,stage,decision:b.dataset.decide as 'include'|'exclude',reasons:[...pick.reasons],words:pick.words},
+        try{d.appraisal=decide(d.appraisal,{work:chosen,stage,decision:b.dataset.decide as 'include'|'exclude'|'not-retrieved',reasons:[...pick.reasons],words:pick.words},
           kit.identity(),kit.now().toISOString());refused='';pick.reasons.clear();pick.words='';}
         catch(e){refused=e instanceof Error?e.message:String(e);}
         redraw();}));

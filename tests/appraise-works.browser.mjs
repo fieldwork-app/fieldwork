@@ -58,6 +58,9 @@ test('works are decided in a full-screen dialog, with who and when, and its mart
   // KENYA: included on title and abstract for its setting, then excluded in full, refused first with no reason.
   await dialog.locator('[data-stage="title-abstract"][data-criterion="setting"]').check();
   await dialog.locator('[data-stage="title-abstract"][data-decide="include"]').click();
+  // NOT RETRIEVED is a full text's only (an observation on PR #15, 2026-12-01): a title and abstract are always read.
+  await expect(dialog.locator('[data-stage="title-abstract"][data-decide="not-retrieved"]')).toHaveCount(0);
+  await expect(dialog.locator('[data-stage="full-text"][data-decide="not-retrieved"]')).toHaveCount(1);
   await expect(dialog.locator('[data-appraise-stage="title-abstract"] [data-appraise-in-force]')).toContainText('Included by Test Practitioner');
   await dialog.locator('[data-stage="full-text"][data-decide="exclude"]').click();
   await expect(dialog.locator('[role="alert"]')).toContainText('Say why it is excluded at full text');

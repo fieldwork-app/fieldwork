@@ -31,6 +31,9 @@ export interface PointSettings {
   rows?:string;
   /** dots, strip and xy: a column of at most six values, one colour each. */
   colourBy?:string;
+  /** dots and xy: a column of numbers shading each mark on the ordered ramp, as Rio's scatter is shaded by cases per
+   *  100,000 (the practitioner, 2026-12-01). Not with `colourBy`: a mark has one colour. */
+  shadeBy?:string;
   /** Every form: the column a reader picks a subject out by. */
   pickBy?:string;
   /** heatmap: a column shown one value at a time, chosen on the chart. */
@@ -42,10 +45,12 @@ export interface PointSettings {
 }
 
 /** One drawn mark. `x` is a date or a category (dots, heatmap) or a number (xy); `y` the value. */
-export interface PointRow {x:string|number; y:number|null; g?:string; p?:string; r?:string; o?:string}
+export interface PointRow {x:string|number; y:number|null; g?:string; p?:string; r?:string; o?:string; n?:number|null}
 export interface PointChart {form:PointForm; rows:PointRow[]; xTitle:string; yTitle:string; unit?:string;
   colours?:string[]; picks?:string[]; pickTitle?:string; order?:string[]; rowsTitle?:string; only?:{title:string;values:string[]};
-  colourTitle?:string; temporal?:boolean; diagonal?:boolean; absent:number}
+  colourTitle?:string; temporal?:boolean; diagonal?:boolean; absent:number;
+  /** The column shading the marks, and how many marks have no number in it (drawn grey). */
+  shadeTitle?:string; unshaded?:number}
 
 /** The table's own limit, as panels have it (experiment 175). */
 export const POINT_LIMIT=250_000;
@@ -112,6 +117,16 @@ export function formChart(arrived:DataTable&{chart?:ChartSummary},form:PointForm
   return arrived.chart?{...drawn,caption:`${drawn.caption} · ${arrived.chart.caption}`}:drawn;
 }
 
+/** A COLUMN OF NUMBERS TO SHADE BY: each row's number, or null where its cell is empty or not a number. */
+const shadeCheck=(table:DataTable,s:PointSettings):((row:DataTable['rows'][number])=>{n?:number|null})=>{
+  if(!s.shadeBy)return ()=>({});
+  if(s.colourBy)throw new Error('Colour by a column, or shade by a number, not both: a mark has one colour.');
+  const c=need(table,s.shadeBy,'of numbers to shade by');
+  if(!valuesOf(table,c).some(v=>Number.isFinite(Number(v))))throw new Error(`${c} holds no numbers, so it cannot shade the marks.`);
+  return row=>{const v=(row.key[c]??'').trim(),n=v===''?NaN:Number(v);return {n:Number.isFinite(n)?n:null};};
+};
+const shaded=(s:PointSettings,rows:readonly PointRow[])=>s.shadeBy?{shadeTitle:s.shadeBy,unshaded:rows.filter(r=>r.n===null).length}:{};
+
 /** THE ROWS AS MARKS, for one form. */
 export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):ChartSummary{
   if(table.kind!=='data-table')throw new Error('A chart of a table needs a table.');
@@ -126,9 +141,9 @@ export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):Ch
   if(form==='dots'){
     const along=need(table,s.along,'along the bottom');
     if(!isDate(table,along))throw new Error(`${along} is not a column of dates (year-month-day), so it cannot be a time axis.`);
-    const colours=colourCheck(table,s.colourBy);
-    const rows=table.rows.map(row=>({x:row.key[along]??'',y:row.value,...(s.colourBy?{g:row.key[s.colourBy]??''}:{}),...pick(row)}));
-    points={form,rows,xTitle:along,yTitle,...(unit?{unit}:{}),temporal:true,...(colours?{colours,colourTitle:s.colourBy}:{}),absent:rows.filter(r=>r.y===null).length};
+    const colours=colourCheck(table,s.colourBy),shade=shadeCheck(table,s);
+    const rows=table.rows.map(row=>({x:row.key[along]??'',y:row.value,...(s.colourBy?{g:row.key[s.colourBy]??''}:{}),...shade(row),...pick(row)}));
+    points={form,rows,xTitle:along,yTitle,...(unit?{unit}:{}),temporal:true,...(colours?{colours,colourTitle:s.colourBy}:{}),...shaded(s,rows),absent:rows.filter(r=>r.y===null).length};
   }else if(form==='strip'||form==='heatmap'){
     const by=need(table,s.rows,'whose values are the rows');
     const along=form==='heatmap'?need(table,s.along,'along the bottom'):undefined;
@@ -162,13 +177,13 @@ export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):Ch
       for(const row of table.rows){const side=row.key[by]===a?across:row.key[by]===b?up:null;if(!side)continue;
         if(side.has(key(row)))throw new Error(`Two ${row.key[by]} rows agree on ${match.join(', ')}, so they cannot be paired one to one. Pair on more columns.`);
         side.set(key(row),row);}
-      const rows:PointRow[]=[];let unpaired=0;
+      const rows:PointRow[]=[];let unpaired=0;const shadePair=shadeCheck(table,s);
       for(const [k,row] of across){const other=up.get(k);if(!other){unpaired++;continue;}
-        rows.push({x:row.value??NaN,y:other.value,...(s.colourBy?{g:row.key[s.colourBy]??''}:{}),...pick(row)});}
+        rows.push({x:row.value??NaN,y:other.value,...(s.colourBy?{g:row.key[s.colourBy]??''}:{}),...shadePair(row),...pick(row)});}
       unpaired+=[...up.keys()].filter(k=>!across.has(k)).length;
       const kept=rows.filter(r=>Number.isFinite(r.x as number)&&r.y!==null);
       points={form,rows:kept,xTitle:`${a}${unit?`, ${unit}`:''}`,yTitle:`${b}${unit?`, ${unit}`:''}`,...(unit?{unit}:{}),diagonal:true,
-        ...(colours?{colours,colourTitle:s.colourBy}:{}),absent:0};
+        ...(colours?{colours,colourTitle:s.colourBy}:{}),...shaded(s,kept),absent:0};
       const gaps=rows.length-kept.length;
       return summary(table,points,picks,pickBy,
         `${value}: ${a} across, ${b} up, ${kept.length.toLocaleString('en')} pairs that agree on ${match.join(', ')}`
@@ -177,9 +192,10 @@ export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):Ch
     }
     const x=need(table,s.x,'of numbers across');
     if(!isNumber(table,x))throw new Error(`${x} holds values that are not numbers, so it cannot be an axis of numbers.`);
-    const rows=table.rows.map(row=>({x:(row.key[x]??'').trim()===''?NaN:Number(row.key[x]),y:row.value,...(s.colourBy?{g:row.key[s.colourBy]??''}:{}),...pick(row)}));
+    const shade=shadeCheck(table,s);
+    const rows=table.rows.map(row=>({x:(row.key[x]??'').trim()===''?NaN:Number(row.key[x]),y:row.value,...(s.colourBy?{g:row.key[s.colourBy]??''}:{}),...shade(row),...pick(row)}));
     const kept=rows.filter(r=>Number.isFinite(r.x)&&r.y!==null);
-    points={form,rows:kept,xTitle:x,yTitle,...(unit?{unit}:{}),...(colours?{colours,colourTitle:s.colourBy}:{}),absent:rows.length-kept.length};
+    points={form,rows:kept,xTitle:x,yTitle,...(unit?{unit}:{}),...(colours?{colours,colourTitle:s.colourBy}:{}),...shaded(s,kept),absent:rows.length-kept.length};
   }
   const p=points;
   const what=p.form==='dots'?`${value} by ${p.xTitle}, every row a dot${p.colourTitle?`, one colour for each ${p.colourTitle}`:''}`
@@ -191,7 +207,9 @@ export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):Ch
 
 function summary(table:DataTable,points:PointChart,picks:string[]|undefined,pickBy:string|undefined,what:string):ChartSummary{
   const absent=points.absent;
-  const caption=what+(absent?` · ${absent.toLocaleString('en')} row${absent===1?'':'s'} with no value, ${points.form==='heatmap'?'left blank':'not drawn'}`:'');
+  const caption=what+(points.shadeTitle?`, shaded by ${points.shadeTitle}`:'')
+    +(absent?` · ${absent.toLocaleString('en')} row${absent===1?'':'s'} with no value, ${points.form==='heatmap'?'left blank':'not drawn'}`:'')
+    +(points.unshaded?` · ${points.unshaded.toLocaleString('en')} with no ${points.shadeTitle}, drawn grey`:'');
   return {field:'value',measure:'value',...(table.unit?{unit:table.unit}:{}),caption,total:table.rows.length,bins:[],
     points:{...points,...(picks?{picks,pickTitle:pickBy}:{})}};
 }
@@ -210,7 +228,10 @@ export function pointVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
   const picked=p.picks?.length?[{name:'pick',select:{type:'point' as const,fields:['p'],on:'click',clear:'dblclick'},
     bind:{input:'select' as const,options:[null,...p.picks],labels:['All, none picked out',...p.picks],name:`${p.pickTitle} `}}]:[];
   const faded=(on:number,off:number)=>p.picks?.length?{opacity:{condition:{param:'pick',empty:true,value:on},value:off}}:{opacity:{value:on}};
-  const colour=p.colours?{color:{field:'g',type:'nominal' as const,title:p.colourTitle,scale:{domain:p.colours,range:FIGURE_PALETTE.slice(0,p.colours.length)},
+  // SHADED BY A NUMBER on the ordered ramp, light to dark; a mark with no number grey, and said in the caption.
+  const colour=p.shadeTitle?{color:{field:'n',type:'quantitative' as const,title:p.shadeTitle,scale:{range:[...ORDERED_PALETTE]},
+    legend:{orient:'top' as const,gradientLength:260},condition:{test:'!isValid(datum.n)',value:'#B8B8B8'}}}
+    :p.colours?{color:{field:'g',type:'nominal' as const,title:p.colourTitle,scale:{domain:p.colours,range:FIGURE_PALETTE.slice(0,p.colours.length)},
     legend:{orient:'top' as const,symbolType:'square',symbolSize:150,symbolOpacity:1}}}:{color:{value:FIGURE_PALETTE[0]}};
   const time=(field:string)=>({field,type:'temporal' as const,timeUnit:'utcyearmonthdate' as const});
   const tip=[...(p.picks?.length?[{field:'p',type:'nominal' as const,title:p.pickTitle}]:[]),
@@ -218,6 +239,7 @@ export function pointVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
     ...(p.form==='xy'?[{field:'x',type:'quantitative' as const,title:xTitle,format:',.2f'}]
       :p.form==='strip'?[]:p.temporal?[{...time('x'),title:xTitle,format:'%-d %b %Y'}]:[{field:'x',type:'nominal' as const,title:xTitle}]),
     ...(p.colours?[{field:'g',type:'nominal' as const,title:p.colourTitle}]:[]),...(p.only?[{field:'o',type:'nominal' as const,title:p.only.title}]:[]),
+    ...(p.shadeTitle?[{field:'n',type:'quantitative' as const,title:p.shadeTitle,format:',.2f'}]:[]),
     {field:'y',type:'quantitative' as const,title:yTitle,format:',.2f'}];
   const valid={filter:'isValid(datum.y)'};
   let body:object;

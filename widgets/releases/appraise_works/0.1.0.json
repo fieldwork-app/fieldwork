@@ -46,9 +46,11 @@
     "excludedAtFullTextCount",
     "excludedAtTitleAbstractCount",
     "includedCount",
+    "notRetrievedCount",
     "notScreenedCount",
     "personName",
     "screenedCount",
+    "soughtForRetrievalCount",
     "workCount"
    ]
   }
@@ -76,6 +78,10 @@
   {
    "kind": "added",
    "description": "Added. A person reads each work a search found and decides in PRISMA 2020's two stages, on its title and abstract and then its full text, naming the review's criteria it met or failed with words beside them. Each decision is kept with who and when; a changed one keeps the earlier. Configure… fills the window: the works by where they stand, and the one chosen with its DOI to open, its abstract where kept, and a decision at each stage. The receipt gives the counts a PRISMA flow needs."
+  },
+  {
+   "kind": "fixed",
+   "description": "A full text not had is Not retrieved, its own outcome and count (PRISMA 2020's reports sought and not retrieved), not an exclusion criterion: a report never read was counted as assessed and excluded. A decision saved with \"Full text not available\" alone reads as not retrieved."
   }
  ],
  "evidence": {

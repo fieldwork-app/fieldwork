@@ -199,6 +199,7 @@ export function chartSentence(kit:ChartKit,n:WorkflowNode<'chart_output'>):strin
       :p.figure==='strip'?`Draws the range of each ${s.rows??'row'} in ${source}, a mark for each value, ordered by its median`
       :p.figure==='heatmap'?`Draws ${source} as a heat map${s.rows&&s.along?` of ${s.rows} by ${s.along}`:''}${s.oneAtATime?`, one ${s.oneAtATime} at a time`:''}`
       :`Draws ${source} as two numbers against each other${s.pairBy?`: ${s.pairX} across, ${s.pairY} up`:s.x?`: ${s.x} across, the value up`:''}`)
+      +(s.shadeBy?`, shaded by ${s.shadeBy}`:'')
       +picked+(p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:'')+'.';}
   if(p.figure==='stacked')return `Draws ${source} as stacked bars, one per period, divided by the values the series is split by${marked}${p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:''}.`;
   if(p.figure==='pyramid')return p.panelsBy
@@ -460,8 +461,9 @@ function pointControls(form:PointForm,s:PointSettings,columns:readonly string[],
     +values(s.pairBy).map(v=>`<option value="${esc(v)}" ${s[key]===v?'selected':''}>${esc(v)}</option>`).join('')+'</select></div>';
   const pick=select('pickBy','Pick out','A value of this column can be picked from a list under the chart, or by clicking a mark.');
   const notice=columns.length?'':'<p class="notice">Run the workflow once to list the table\u2019s columns.</p>';
+  const shade=select('shadeBy','Shade by a number','A column of numbers, light to dark, such as cases per 100,000. Not with Colour by.');
   if(form==='dots')return notice+select('along','Along the bottom','A column of dates.',false)
-    +select('colourBy','Colour by','At most six values, one colour each.')+pick;
+    +select('colourBy','Colour by','At most six values, one colour each.')+shade+pick;
   if(form==='strip')return notice+select('rows','One row for each','Rows are ordered by each one\u2019s median, highest first.',false)
     +select('colourBy','Colour by','At most six values, one colour each.')+pick;
   if(form==='heatmap')return notice+select('rows','One row for each','Rows are ordered by each one\u2019s median, highest first.',false)
@@ -473,7 +475,7 @@ function pointControls(form:PointForm,s:PointSettings,columns:readonly string[],
       +`<fieldset class="field"><legend class="field-label">Paired on the rows that agree on</legend>`
       +columns.filter(c=>c!==s.pairBy).map(c=>`<label class="check"><input type="checkbox" data-points="matchOn" value="${esc(c)}" ${s.matchOn?.includes(c)?'checked':''}> ${esc(c)}</label>`).join('')
       +'</fieldset>':'')
-    +select('colourBy','Colour by','At most six values, one colour each.')+pick;
+    +select('colourBy','Colour by','At most six values, one colour each.')+shade+pick;
 }
 const pointTitles=(p:WorkflowNode<'chart_output'>['params'])=>
   `<div class="field"><label class="field-label" for="chart-title">Chart title</label><input id="chart-title" maxlength="120" value="${esc(p.chartTitle||'')}" placeholder="Default: result caption"></div>`

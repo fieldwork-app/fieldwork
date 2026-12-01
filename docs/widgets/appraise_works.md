@@ -13,8 +13,8 @@ table**: the same works, each with its decision at each stage and where it stand
 reasoning**, after **Find literature for each term**. **Table of appraised works**, after it, makes its other tables:
 the works' authors, their countries, works by journal and year, and every decision.
 
-A work stands in one of five places: not screened, excluded at title and abstract, awaiting its full text, excluded
-at full text, or included. A work you have not decided is counted as not screened, never as excluded.
+A work stands in one of six places: not screened, excluded at title and abstract, awaiting its full text, its full text
+not retrieved, excluded at full text, or included. A work you have not decided is counted as not screened, never as excluded.
 
 ## How to use it
 
@@ -27,17 +27,20 @@ at full text, or included. A work you have not decided is counted as not screene
 5. Under **Title and abstract**, tick the criteria it meets (to include) or fails (to exclude), write anything else in
    **In your own words**, and press **Include** or **Exclude**. A reason is optional at this stage.
 6. A work you included can then be read in full, at its DOI. Under **Full text**, decide the same way. To exclude a
-   work here, name a criterion it fails or write the reason: PRISMA counts reports excluded at full text by reason.
+   work here, name a criterion it fails or write the reason: PRISMA counts reports excluded at full text by reason. If
+   you cannot get the full text, press **Not retrieved**: it is counted as PRISMA counts it, a report sought and not
+   retrieved, and neither assessed nor excluded.
 7. Changed your mind? Decide again. The new decision is the one in force, and the earlier one stays, listed under the
    stage.
 8. **Give the included works only** makes the table hold only the included works. Press **Apply**, then run.
 
-The Result says how many works were screened, excluded at each stage and included, the reasons for exclusion at full
+The Result says how many works were screened, excluded at each stage and included, how many reports were sought in full
+and how many of those were not retrieved, the reasons for exclusion at full
 text, and how many are not yet decided. A work excluded for two reasons is counted under both.
 
 The criteria are a starting list, to be rewritten for a review: the domain (the disease or pathogen), population,
-exposure or intervention, comparison, outcome, timing (the years), setting, genre (the kind of article), a duplicate
-not caught by DOI, and full text not available.
+exposure or intervention, comparison, outcome, timing (the years), setting, genre (the kind of article), and a
+duplicate not caught by DOI. A full text you could not get is not one of them: it is **Not retrieved**.
 
 ## What it will not do
 
@@ -47,6 +50,13 @@ not caught by DOI, and full text not available.
 - It does not check that a DOI leads to the work it names.
 
 ## History
+
+### 2026-12-01 · Not retrieved, apart from excluded (0.1.0)
+
+"Full text not available" was an exclusion criterion, so a report never read was counted as assessed and excluded: one
+included, one excluded on reading and one not had counted three assessed and two excluded. PRISMA 2020 counts it as a
+report sought and not retrieved. It now has its own button and its own count, and a decision saved with that criterion
+alone reads as not retrieved. Found in a review of the release.
 
 ### 2026-11-30 · Added (0.1.0)
 

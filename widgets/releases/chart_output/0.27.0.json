@@ -110,6 +110,10 @@
   {
    "kind": "fixed",
    "description": "A row form is drawn from a case series that has been selected from, rather than the series it came from; the preview returns to bars after a row form has run; and two numbers against each other find their axis ends row by row, past 100,000 rows (Copilot's second review of PR #15)."
+  },
+  {
+   "kind": "added",
+   "description": "Shade by a number: the dots of Every value through time and Two numbers against each other shaded by a column of numbers on the ordered ramp, a mark with no number grey and counted (the practitioner, 2026-12-01)."
   }
  ],
  "evidence": {

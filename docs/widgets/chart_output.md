@@ -151,6 +151,10 @@ for each subject: 92 municipalities by 45 periods by two satellites is 8,188 row
 | **Heat map** | A cell for each subject and date, shaded light to dark by its value | **One row for each**, **Along the top**, and **One at a time**: a column whose values are a choice under the chart |
 | **Two numbers against each other** | A dot for each row, one number across and the value up | **Numbers across**, a column of numbers; or **Or pair two values of** a column, one **Across** and one **Up**, paired on the rows that agree on the columns you tick, with a dashed line where they are equal |
 
+**Shade by a number**, on Every value through time and Two numbers against each other, names a column of numbers, such
+as cases per 100,000: each mark is shaded on the ordered ramp, light to dark, with its key above. A mark with no number
+is grey, and the caption counts them. It is one or the other with **Colour by**: a mark has one colour.
+
 **Pick out** names a column, such as the municipality: a list under the chart picks one, or a click on a mark does, and
 the rest fade; double-click lets it go. On Every value through time the one picked is drawn as a line through the
 dates, broken where it has no value.

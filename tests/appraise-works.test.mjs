@@ -74,7 +74,7 @@ test('refused: a decision with no identity, a full-text decision before inclusio
 test('the counts a PRISMA 2020 flow needs, an undecided work never counted as excluded',()=>{
   const c=prismaCounts(appraised().decisions,works.map(w=>w.key));
   assert.deepEqual({...c,excludedFor:undefined},{works:4,notScreened:1,screened:3,excludedTitleAbstract:1,awaitingFullText:0,
-    assessedFullText:2,excludedFullText:1,included:1,excludedFor:undefined});
+    soughtForRetrieval:2,notRetrieved:0,assessedFullText:2,excludedFullText:1,included:1,excludedFor:undefined});
   assert.deepEqual(c.excludedFor.map(([r])=>r).sort(),['Outcome','Setting'],'a report excluded for two reasons is counted under both');
 });
 
@@ -135,8 +135,10 @@ test('with the included works only, each mart is of the included works',async()=
   assert.deepEqual(r.tables.countries.rows.map(x=>x.key.country),['KE','US','UG']);
 });
 
-test('the criteria are the review\'s, ten, each named',()=>{
-  assert.equal(CRITERIA.length,10);
+// NINE SINCE 2026-12-01: "Full text not available" is a report not retrieved, not a criterion failed (PRISMA 2020).
+test('the criteria are the review\'s, nine, each named, and a full text not had is not one of them',()=>{
+  assert.equal(CRITERIA.length,9);
+  assert.ok(!CRITERIA.some(([id])=>id==='full-text-not-available'));
   assert.ok(CRITERIA.every(([id,name])=>id&&name));
 });
 
@@ -152,4 +154,24 @@ test('Total within groups says what it counted: works, where the table says its 
     {id:'byYear-out',type:'table_output',x:0,y:0,params:{label:'y'}}],
     edges:[{id:'g1',from:'appraise',to:'byYear',port:'records'},{id:'g2',from:'byYear',to:'byYear-out',port:'table'}]}]);
   assert.match(r.receipts.find(x=>x.nodeId==='byYear').method,/^4 works counted into 2 groups within year/);
+});
+
+/** A REPORT NOT RETRIEVED IS NOT ONE ASSESSED (an observation on PR #15, 2026-12-01: one report included, one excluded
+ *  after reading, one whose full text could not be had, counted 3 assessed and 2 excluded). PRISMA 2020 counts reports
+ *  sought for retrieval, reports not retrieved, then reports assessed for eligibility and reports excluded with reasons. */
+test('three reports, one included, one excluded on reading, one not retrieved: 2 assessed, 1 excluded, 1 not retrieved',async()=>{
+  const {decide,prismaCounts,standing}=await import('../build/appraise-works.js');
+  const me={name:'A. Reviewer'};let a;let t=0;const at=()=>`2026-12-01T10:00:0${t++}Z`;
+  for(const w of ['w1','w2','w3'])a=decide(a,{work:w,stage:'title-abstract',decision:'include',reasons:[]},me,at());
+  a=decide(a,{work:'w1',stage:'full-text',decision:'include',reasons:['population']},me,at());
+  a=decide(a,{work:'w2',stage:'full-text',decision:'exclude',reasons:['outcome']},me,at());
+  a=decide(a,{work:'w3',stage:'full-text',decision:'not-retrieved',reasons:[]},me,at());
+  const c=prismaCounts(a.decisions,['w1','w2','w3']);
+  assert.deepEqual([c.soughtForRetrieval,c.notRetrieved,c.assessedFullText,c.excludedFullText,c.included],[3,1,2,1,1]);
+  assert.equal(standing(a.decisions,'w3'),'not retrieved');
+  assert.deepEqual(c.excludedFor,[['Outcome',1]],'not retrieved is not a reason for exclusion');
+  // A decision saved before 2026-12-01, an exclusion for "Full text not available" alone, reads as not retrieved.
+  const old={decisions:[...a.decisions.filter(d=>!(d.work==='w3'&&d.stage==='full-text')),{work:'w3',stage:'full-text',decision:'exclude',reasons:['full-text-not-available'],by:me,at:at()}]};
+  assert.equal(standing(old.decisions,'w3'),'not retrieved');
+  assert.deepEqual(prismaCounts(old.decisions,['w1','w2','w3']).assessedFullText,2);
 });

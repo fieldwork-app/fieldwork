@@ -269,6 +269,12 @@ fw:Appraisal a owl:Class; rdfs:subClassOf prov:Activity;
 fw:workCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works counted: given to appraise, or in a table made from them".
 fw:screenedCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works decided on their title and abstract".
 fw:excludedAtTitleAbstractCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works excluded on their title and abstract".
+fw:soughtForRetrievalCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger;
+  rdfs:label "Reports sought for retrieval";
+  rdfs:comment "PRISMA 2020's reports sought: works included on their title and abstract, whether their full text was then had or not.".
+fw:notRetrievedCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger;
+  rdfs:label "Reports not retrieved";
+  rdfs:comment "PRISMA 2020's reports not retrieved: sought, and their full text not had. Not assessed, and not excluded (an observation on PR #15, 2026-12-01).".
 fw:assessedInFullCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works decided on their full text".
 fw:excludedAtFullTextCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works excluded on their full text".
 fw:includedCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works included on their full text".

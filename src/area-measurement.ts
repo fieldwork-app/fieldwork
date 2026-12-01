@@ -1,16 +1,16 @@
 import type {NodeSpec, WorkflowNode, AreaUnit} from './types.js';
 import type {AreaValue,Receipt} from './results.js';
 import {calculateArea,formatArea,AREA_UNITS,validateAreaUnit} from './area-computation.js';
-import {geometryByReference,partInsideAnother} from './study-area.js';
+import {geometryByReference,measurementFault} from './study-area.js';
 export {formatArea,AREA_UNITS,validateAreaUnit};
+/** WHAT IS SAID WHERE AN OUTLINE'S PARTS OVERLAP, by the run and by Configure…'s preview alike. */
+export const NOT_MEASURED='Nothing was measured. Measure the units that make it up, or draw an outline whose parts are separate.';
 export const newAreaMeasurement=():NodeSpec<'measure_area'>=>({type:'measure_area',params:{unit:'km2'}});
 export function measureArea(node:WorkflowNode<'measure_area'>,source:AreaValue,runId:string):{value:AreaValue;receipt:Receipt}{
   // A PUBLISHED OUTLINE WITH A PART INSIDE ANOTHER is kept as published for showing and joining, but adding its parts would
   // count that ground twice (Copilot's second review of PR #15). A drawn outline never reaches here so: it is refused.
-  const b=source.boundary;
-  if(b?.type==='MultiPolygon'&&partInsideAnother(b.coordinates))
-    throw new Error('One part of this outline lies inside another, as it was published, so its area would count that ground '
-      +'twice. Nothing was measured. Measure the units that make it up, or draw an outline whose parts are separate.');
+  const fault=measurementFault(source.boundary);
+  if(fault)throw new Error(`${fault} ${NOT_MEASURED}`);
   const measurement=calculateArea(source.boundary,node.params.unit);
   const shape=`<${source.geometryId}>`,feature=`<${source.areaId}>`;
   const activity=`<urn:fieldwork:run:${runId}:computation:${node.id}>`,entity=`<urn:fieldwork:run:${runId}:measurement:${node.id}>`;

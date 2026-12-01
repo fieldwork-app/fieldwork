@@ -52,8 +52,30 @@ test('Measure area does not count twice the ground of a part published inside an
   const {measureArea}=await import('../build/area-measurement.js');
   const geometry={type:'MultiPolygon',coordinates:[[square(0,0,4)],[square(1,1,1)]]};
   const area={kind:'study-area',areaId:'urn:x:area',geometryId:'urn:x:geom',boundary:geometry};
-  assert.throws(()=>measureArea({id:'m',type:'measure_area',x:0,y:0,params:{unit:'km2'}},area,'run'),/inside another/);
+  assert.throws(()=>measureArea({id:'m',type:'measure_area',x:0,y:0,params:{unit:'km2'}},area,'run'),/reaches into another/);
   // Separate parts are measured as before.
   const apart={...area,boundary:{type:'MultiPolygon',coordinates:[[square(0,0,1)],[square(5,5,1)]]}};
   assert.ok(measureArea({id:'m',type:'measure_area',x:0,y:0,params:{unit:'km2'}},apart,'run').value.measurement);
+});
+
+/** COPILOT'S THIRD REVIEW OF PR #15: parts whose edges cross overlap too, and are refused; neighbours that only share a
+ *  border are measured; the check pairs only parts whose boxes meet, so the world's 31,309 parts do not stall a run; and
+ *  Calculate area's preview says what the run says. */
+const rect=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]];
+test('Measure area refuses crossed parts, measures neighbours, and checks many parts quickly',async()=>{
+  const {measureArea}=await import('../build/area-measurement.js');
+  const {measurementFault}=await import('../build/study-area.js');
+  const area=boundary=>({kind:'study-area',areaId:'urn:x:area',geometryId:'urn:x:geom',boundary});
+  const node={id:'m',type:'measure_area',x:0,y:0,params:{unit:'km2'}};
+  const crossed={type:'MultiPolygon',coordinates:[[rect(0,1,4,2)],[rect(1,0,2,3)]]};
+  assert.match(measurementFault(crossed),/cross/);
+  assert.throws(()=>measureArea(node,area(crossed),'run'),/cross/);
+  // Municipalities sharing a border, as Rio's 92 do: measured.
+  const neighbours={type:'MultiPolygon',coordinates:[[rect(0,0,1,1)],[rect(1,0,2,1)],[rect(0,1,2,2)]]};
+  assert.equal(measurementFault(neighbours),null);
+  assert.ok(measureArea(node,area(neighbours),'run').value.measurement);
+  // 31,309 small parts apart from each other, the count of the world's polygons: checked in well under a second.
+  const many={type:'MultiPolygon',coordinates:Array.from({length:31309},(_,i)=>[rect((i%200)*0.5,Math.floor(i/200)*0.5,(i%200)*0.5+0.2,Math.floor(i/200)*0.5+0.2)])};
+  const t0=performance.now();assert.equal(measurementFault(many),null);
+  assert.ok(performance.now()-t0<1000,`took ${Math.round(performance.now()-t0)} ms`);
 });
