@@ -6,7 +6,7 @@ import {areasBehindPolygons} from './areas-behind.js';
 import {seriesChart} from './case-series.js';
 import {polygonDisplay,polygonPresentationReceipt,shadeFeaturesOf} from './catchment-output.js';
 import {tableChart} from './chart-output.js';
-import {isPointForm,pointChart} from './chart-points.js';
+import {isPointForm,formChart} from './chart-points.js';
 import {chartSpecificationFacts} from './chart-vega.js';
 import {declaredUpstream,inDeclaredOrder,scalesOf} from './column-metadata.js';
 import {mapOutput} from './map-output.js';
@@ -71,11 +71,13 @@ export async function runChartOutput(ctx:StepContext<'chart_output'>):Promise<un
         // A table that already carries its own chart keeps it. A rate's chart states the
         // vintage disagreement and the groups it could not report, which a chart derived
         // from the rows alone cannot know.
-        :arrived.chart??(isPointForm(node.params.figure)
-          // EVERY ROW A MARK (experiment 235): drawn from the rows, nothing summed.
-          ?pointChart(arrived as unknown as import('./data-table.js').DataTable,node.params.figure,node.params.points)
-          :tableChart(arrived as unknown as import('./data-table.js').DataTable,
-            node.params.keyColumn,node.params.panelsBy,said,node.params.panelColumns));
+        // EVERY ROW A MARK (experiment 235): a form chosen is drawn from the rows, nothing summed, even where the step
+        // upstream made its own chart; that chart's caption is kept, since a Rate's says which groups it could not report
+        // and where its vintages disagree (Copilot's review of PR #15: Configure… previewed the range and a run drew bars).
+        :isPointForm(node.params.figure)
+          ?formChart(arrived as unknown as import('./data-table.js').DataTable,node.params.figure,node.params.points)
+        :arrived.chart??tableChart(arrived as unknown as import('./data-table.js').DataTable,
+            node.params.keyColumn,node.params.panelsBy,said,node.params.panelColumns);
       // THE ORDER THE PRACTITIONER CHOSE, attached where the node's parameters are known so
       // every renderer downstream reads it off the summary rather than being told separately.
       // `orderBins` ignores it where the categories are a sequence, so an epidemic curve

@@ -12,7 +12,8 @@ shown in a local build is not a claim that it has been published.
   gate.
 - **Chart draws every row, four ways, and picks one out** (experiment 235, the practitioner, 2026-12-01): every value
   through time, the range of each subject, a heat map, and two numbers against each other. A subject is picked from a
-  list under the chart or by clicking a mark. Nothing is added up; rows with no value are counted in the caption.
+  list under the chart or by clicking a mark. Nothing is added up; rows with no value are counted in the caption. A form chosen is drawn
+  even where the step before made its own chart, such as Rate, keeping that chart's caption.
 - **Elevation: Copernicus DEM, read over areas** (experiment 235, the practitioner, 2026-12-01). Find satellite products
   has an elevation topic: Copernicus DEM GLO-90 on Planetary Computer, the surface's height above EGM2008 at 90 m, roofs
   and treetops included, no account. It has no dates, so Search a satellite catalog searches it without them, and Sample

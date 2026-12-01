@@ -148,6 +148,10 @@
     {
      "kind": "added",
      "description": "Four forms that draw every row as a mark: every value through time (dots on a date axis), the range of each (a row per subject, a tick per value, ordered by its median), a heat map (subject by period, one value of a third column at a time) and two numbers against each other (a number column across, or two values of one column paired row by row). Each is interactive: a subject is picked out from a list under the chart or by clicking a mark (experiment 235)."
+    },
+    {
+     "kind": "fixed",
+     "description": "A form chosen is drawn even where the step before made its own chart, such as Rate: Configure… previewed the form and a run drew the bars. The upstream chart's caption is kept after the form's (Copilot's review of PR #15)."
     }
    ],
    "breaking": false,

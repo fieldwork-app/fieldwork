@@ -104,6 +104,14 @@ const colourCheck=(table:DataTable,column:string|undefined)=>{
   return values;
 };
 
+/** THE CHART A FORM DRAWS FROM WHAT ARRIVED, for the run and Configure…'s preview alike: the rows as marks, and the
+ *  caption of any chart made upstream kept after the form's own, since a Rate's says which groups it could not report
+ *  (Copilot's review of PR #15: the preview drew the form and the run drew the upstream bars). */
+export function formChart(arrived:DataTable&{chart?:ChartSummary},form:PointForm,s:PointSettings={}):ChartSummary{
+  const drawn=pointChart(arrived,form,s);
+  return arrived.chart?{...drawn,caption:`${drawn.caption} · ${arrived.chart.caption}`}:drawn;
+}
+
 /** THE ROWS AS MARKS, for one form. */
 export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):ChartSummary{
   if(table.kind!=='data-table')throw new Error('A chart of a table needs a table.');

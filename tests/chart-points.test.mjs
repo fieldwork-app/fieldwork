@@ -63,3 +63,27 @@ test('each form is drawn by Vega-Lite with a list to pick a place from, and the 
     if(form==='heatmap')assert.match(compiled,/"input":"radio"/);
   }
 });
+
+/** A CHOSEN FORM WINS OVER A CHART MADE UPSTREAM (Copilot's review of PR #15): a Rate carries its own bars, and a Chart set
+ *  to Range of each previewed the range in Configure… but drew the bars when run. The upstream caption, which can carry
+ *  a vintage disagreement or the groups not reported, is kept in the form's caption. Snow's Table IX, as rate-table's. */
+test('a Rate drawn as Range of each is drawn as the range when run, its own caption kept',async()=>{
+  const {executeWorkflow,validateWorkflow}=await import('../build/core.js');
+  const ix={kind:'data-table',keys:['supplier','measure'],valueField:'value',rowCount:6,missingValueCount:0,rows:[
+    {key:{supplier:'Southwark and Vauxhall',measure:'houses'},value:40046},{key:{supplier:'Southwark and Vauxhall',measure:'deaths'},value:1263},
+    {key:{supplier:'Lambeth',measure:'houses'},value:26107},{key:{supplier:'Lambeth',measure:'deaths'},value:98},
+    {key:{supplier:'Rest of London',measure:'houses'},value:256423},{key:{supplier:'Rest of London',measure:'deaths'},value:1422}]};
+  const workflow={schema:'fieldwork/workflow/1',id:'snow-range',name:'Snow, the range of each supplier',nodes:[
+    {id:'ix',type:'table_input',x:40,y:40,params:{label:'Table IX',keys:ix.keys,valueField:ix.valueField,data:ix}},
+    {id:'rates',type:'rate',x:300,y:40,params:{label:'Deaths per 10,000 houses',source:'table',measureKey:'measure',
+      numeratorField:'deaths',denominatorField:'houses',groupBy:'supplier',denominatorUnit:'houses',rateKind:'ratio',multiplier:10000,
+      minimumDenominator:1,numeratorPeriod:'first seven weeks of the 1854 epidemic',denominatorVintage:'1854'}},
+    {id:'chart',type:'chart_output',x:560,y:40,params:{label:'Range',figure:'strip',renderer:'vega-lite',points:{rows:'group',pickBy:'group'}}}],
+    edges:[{id:'e1',from:'ix',to:'rates',port:'records'},{id:'e2',from:'rates',to:'chart',port:'records'}]};
+  const result=await executeWorkflow(validateWorkflow(structuredClone(workflow)),async()=>[]);
+  const chart=result.outputs.find(o=>o.nodeId==='chart').chart;
+  assert.ok(chart.points,'drawn as the form chosen, not the bars Rate made');
+  assert.equal(chart.points.form,'strip');
+  assert.equal(chart.points.rows.length,3);
+  assert.match(chart.caption,/ordered by each group's median/);
+});

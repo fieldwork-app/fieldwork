@@ -15,7 +15,7 @@ import {proposeChartForms,proposalOrder,type ChartForm,type ChartProposal} from 
 import {scalesOf,declaredUpstream} from './column-metadata.js';
 import {orderOf} from './select-rows.js';
 import {TYPES} from './core.js';
-import {isPointForm,pointChart,suggestedSettings,type PointForm,type PointSettings} from './chart-points.js';
+import {isPointForm,formChart,suggestedSettings,type PointForm,type PointSettings} from './chart-points.js';
 /** THE MELT'S KEY, WHERE THE TABLE CAME FROM A WIDE FILE (2026-11-30, the pickers' group B): the step that read the file
  *  states it, or the last run's table carries it. Undefined for a table read long. */
 function meltKeyOf(kit:{result:()=>unknown},up:WorkflowNode|undefined):string|undefined{
@@ -261,7 +261,7 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
       const recount=!curve&&arrivedTable&&!(arrivedTable as {chart?:unknown}).chart
         &&(draft.keyColumn!==node.params.keyColumn||draft.panelsBy!==node.params.panelsBy
           ||(draft.panelColumns??[]).join('\u0000')!==(node.params.panelColumns??[]).join('\u0000')||!chart);
-      if(isPointForm(draft.figure)&&arrivedTable)chart=pointChart(arrivedTable,draft.figure,draft.points);
+      if(isPointForm(draft.figure)&&arrivedTable)chart=formChart(arrivedTable,draft.figure,draft.points);
       else if(recount)chart=tableChart(arrivedTable!,draft.keyColumn,draft.panelsBy,declaredScales,draft.panelColumns);
       if(!chart){host.innerHTML='<p class="muted">Run the workflow to preview this chart here.</p>';return;}
       if(draft.barOrder&&draft.barOrder!=='category')chart={...chart,barOrder:draft.barOrder};
