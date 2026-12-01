@@ -51,6 +51,10 @@ const addedRoutes=(fieldwork as unknown as {routes:SatelliteRoute[]}).routes;
 const FACTS=(fieldwork as unknown as {facts:Record<string,RouteFacts>}).facts;
 const LICENCES=(fieldwork as unknown as {licences:Record<string,Licence>}).licences;
 const TOPIC_ROUTES=(fieldwork as unknown as {topicRoutes:Record<string,string[]>}).topicRoutes;
+/** ONE SURFACE, NOT A SERIES: a route whose reader says `timeless` (Copernicus DEM, experiment 235) is searched without
+ *  dates, since every file carries one catalogue date that is not when anything was observed. */
+export const isTimeless=(product:SatelliteProduct):boolean=>
+  !!((fieldwork as unknown as {readers:Record<string,{timeless?:boolean}|string>}).readers[product.route.id] as {timeless?:boolean}|undefined)?.timeless;
 
 /** Every topic: JLT's, with Fieldwork's routes appended where it added any, then Fieldwork's new topics. */
 export const SATELLITE_TOPICS:SatelliteTopic[]=[

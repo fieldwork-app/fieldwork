@@ -80,10 +80,16 @@ export async function readCells(dataset:TerrioDataset,window:readonly [number,nu
 /** A remote GeoTIFF in the shape the satellite grid reader takes (src/satellite-grid-sample.ts): placed and described by
  *  Fieldwork's header reader, its cells read by terrio. Its first band only. */
 export async function openImage(url:string):Promise<{getOrigin():number[];getResolution():number[];getWidth():number;getHeight():number;
-  readRasters(o:{window:number[]}):Promise<ArrayLike<number>[]>;getGDALMetadata(sample?:number):Promise<Record<string,string>|null>}>{
+  readRasters(o:{window:number[]}):Promise<ArrayLike<number>[]>;getGDALMetadata(sample?:number):Promise<Record<string,string>|null>;
+  registration:'PixelIsArea'|'PixelIsPoint'}>{
   const {TiffHeader}=await import('./tiff-header.js');
   const [h,dataset]=await Promise.all([TiffHeader.open(url),openRaster(url)]);
-  return {getOrigin:()=>h.origin,getResolution:()=>h.resolution,getWidth:()=>h.width,getHeight:()=>h.height,
+  // A POINT-REGISTERED FILE's tie point is its first cell's centre, so its corner is half a cell out, as inspectRaster
+  // places it (experiment 198). Copernicus DEM's files are; until 2026-12-01 this took the tie point for the corner and
+  // put every cell half a cell out (experiment 235).
+  const point=h.geoKeys.GTRasterTypeGeoKey===2,[rx,ry]=h.resolution;
+  const origin=point?[h.origin[0]-rx/2,h.origin[1]-ry/2]:h.origin;
+  return {registration:point?'PixelIsPoint':'PixelIsArea',getOrigin:()=>origin,getResolution:()=>h.resolution,getWidth:()=>h.width,getHeight:()=>h.height,
     getGDALMetadata:async(sample?:number)=>h.gdalMetadata(sample??null),
     readRasters:async({window})=>{try{return [await readCells(dataset,window as [number,number,number,number])];}finally{try{dataset.free();}catch{/* already gone */}}}};
 }

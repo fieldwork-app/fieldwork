@@ -44,13 +44,22 @@
       "chain": "Ozone question → total column retrieval → TROPOMI → Sentinel-5P → provider collection",
       "caution": "Satellite total ozone is a whole-atmosphere column, mostly stratospheric. It is not surface ozone, and TROPOMI's tropospheric ozone product covers 20° S to 20° N only.",
       "sources": ["https://sentinels.copernicus.eu/web/sentinel/technical-guides/sentinel-5p/products-algorithms"]
+    },
+    {
+      "id": "elevation", "label": "Elevation",
+      "aliases": ["elevation", "height", "altitude", "terrain", "dem", "digital elevation model", "surface model"],
+      "property": "height of the surface above the geoid", "platforms": ["tandem-x"], "routes": ["pc-cop-dem-glo-90"],
+      "chain": "Elevation question → surface height → TanDEM-X radar → Copernicus DEM GLO-90 → provider collection",
+      "caution": "A surface model: roofs and treetops, not the ground under them. Over forest or a city it can stand tens of metres above the ground.",
+      "sources": ["https://planetarycomputer.microsoft.com/api/stac/v1/collections/cop-dem-glo-90"]
     }
   ],
   "topicRoutes": {
     "no2": ["pc-s5p-no2"],
     "aerosol": ["pc-s5p-aer-ai"],
     "heat": ["pc-modis-lst-8day"],
-    "vegetation": ["pc-modis-vi-16day"]
+    "vegetation": ["pc-modis-vi-16day"],
+    "elevation": ["pc-cop-dem-glo-90"]
   },
   "routes": [
     {
@@ -115,6 +124,19 @@
       "access_note": "No account: anonymous token for the storage container",
       "platforms": ["terra", "aqua"],
       "verified": "2026-11-18"
+    },
+    {
+      "id": "pc-cop-dem-glo-90",
+      "label": "Copernicus DEM · surface height, 90 m (Planetary Computer)",
+      "endpoint": "https://planetarycomputer.microsoft.com/api/stac/v1",
+      "collection": "cop-dem-glo-90",
+      "collection_url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/cop-dem-glo-90",
+      "measurement": "Height of the surface, roofs and trees included, above the EGM2008 geoid",
+      "format": "Cloud-Optimized GeoTIFF",
+      "access_note": "No account: anonymous token for the storage container",
+      "note": "One surface, not a series: every file carries the catalogue date 2021-04-22, which is not when the ground was observed. The collection names OpenTopography's dataset page, doi:10.5069/G9028PQB; the producer's citation was not read (experiment 235).",
+      "platforms": ["tandem-x"],
+      "verified": "2026-12-01"
     }
   ],
   "facts": {
@@ -183,6 +205,13 @@
       "stream": "Terra (MOD13Q1) and Aqua (MYD13Q1) composites are offset by 8 days, each over 16; Terra acquisitions cease on 1 December 2026, as LP DAAC states",
       "coverageStart": "2000-02-18",
       "citation": {"text": "Didan K (2021). MODIS/Terra Vegetation Indices 16-Day L3 Global 250m SIN Grid V061. NASA EOSDIS Land Processes Distributed Active Archive Center.", "doi": "10.5067/MODIS/MOD13Q1.061", "appliesTo": "Terra files (MOD13Q1); Aqua's (MYD13Q1) carry their own DOI, not read", "readAt": "https://lpdaac.usgs.gov/products/mod13q1v061/", "readOn": "2026-11-18"}
+    },
+    "pc-cop-dem-glo-90": {
+      "kind": "observation", "quantity": "surface", "unit": "m",
+      "unitReadFrom": "not stated by the files, which carry no GDAL metadata; metres from the product description. Heights above EGM2008 from the terrain survey (docs/research/terrain-models-vertical-datum-2026-11-07.md), not from the files, which carry no vertical key (experiment 235)",
+      "signIn": "anonymous-token", "licence": null,
+      "browserReadable": "measured: range reads answered 206 with Access-Control-Allow-Origin * (experiment 235)",
+      "qualityRule": null, "stream": null, "coverageStart": null, "citation": null
     }
   },
   "readers": {
@@ -228,6 +257,19 @@
         "note": "Pixel reliability, as the file's legend states it: 0 good data, use with confidence; 1 marginal data, useful, but look at other QA information; 2 snow or ice; 3 cloudy. Fill is 255 in the file, -1 in LP DAAC's table. VI_Quality's bits are not read. The default keeps 0 and 1 (0.149.0)."
       },
       "token": "https://planetarycomputer.microsoft.com/api/sas/v1/token/modiseuwest/modis-061-cogs"
+    },
+    "pc-cop-dem-glo-90": {
+      "format": "cog-geographic", "readOn": "2026-12-01",
+      "layers": {
+        "surface": {"label": "Surface height", "variable": "data", "column": "elevation_m", "unit": "m",
+          "measures": "Height of the surface, roofs and trees included, above the EGM2008 geoid, in metres: not the ground under a forest or a city. The sea is stored as 0."}
+      },
+      "scale": 1, "fill": null, "unit": "m", "projection": "geographic", "timeless": true,
+      "quality": {
+        "default": "all-cells", "rules": ["all-cells"],
+        "note": "No quality layer: every cell with a value counts. The files declare no no-data value; the sea is 0 (experiment 235)."
+      },
+      "token": "https://planetarycomputer.microsoft.com/api/sas/v1/token/elevationeuwest/copernicus-dem"
     }
   }
 }

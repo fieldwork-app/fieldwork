@@ -10,6 +10,12 @@ shown in a local build is not a claim that it has been published.
   country (7,412), and the world's 233 units. Each is now a fact in its receipt. The check reads each pinned example
   twice and needed 8.4 GB for this one, measured: it is given 8 GB of heap, where Node's default ran out and stopped the
   gate.
+- **Elevation: Copernicus DEM, read over areas** (experiment 235, the practitioner, 2026-12-01). Find satellite products
+  has an elevation topic: Copernicus DEM GLO-90 on Planetary Computer, the surface's height above EGM2008 at 90 m, roofs
+  and treetops included, no account. It has no dates, so Search a satellite catalog searches it without them, and Sample
+  a raster reads it over areas: over Rio de Janeiro's 92 municipalities, 19 files in 23 s (Node), each mean within
+  0.013 m of rasterio's. **Fixed:** a satellite file whose values sit at cell centres was placed half a cell out; none
+  read before today was. Its licence and citation are not yet read, and Fieldwork says so.
 - **Declared terms are counted against what code says** (the ontology audit of 2026-11-29). A new check,
   `validate:ontology-usage`, counts four things as ceilings that can only fall. It counts 148 terms said by no code, 72 referenced by
   nothing, none marked *implemented* and said by no code, and 6 marked *proposed* and said by code. Retired: the

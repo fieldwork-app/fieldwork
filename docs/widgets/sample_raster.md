@@ -244,6 +244,16 @@ dengue and New York ozone read satellite files with it.
 
 ## History
 
+### 2026-12-01 · Copernicus DEM, and cells placed where a point grid says (0.11.0)
+
+It reads Copernicus DEM, a latitude–longitude grid of surface heights with no quality layer: every cell with a value
+counts, and each place has one row. Over Rio de Janeiro's 92 municipalities it read 19 files in 23 seconds (Node), and
+each mean agreed with rasterio's to 0.013 m; 91 of the 92 cell counts were equal.
+
+**Fixed:** a file whose values sit at cell centres was placed half a cell out, about 46 m for this DEM, without saying
+so. Its cells now start half a cell before its first value, as Raster input places them, and the sentence says the
+files were read that way. No product read before 2026-12-01 was affected (experiment 235).
+
 ### 2026-11-22 · Its satellite dialog moved (0.10.1)
 
 The dialog for reading satellite files, with the sentence that summarises it, moved out of the application's main file

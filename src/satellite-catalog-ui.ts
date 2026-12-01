@@ -9,7 +9,7 @@
  *  and its Search stayed grey without one, *"not enough for the search"* (the practitioner, 2026-11-05).
  *  Experiment 179. */
 import type {Escape} from './types.js';
-import {SIGN_IN_WORDS,type SatelliteProduct} from './satellite-products.js';
+import {SIGN_IN_WORDS,isTimeless,type SatelliteProduct} from './satellite-products.js';
 import {citationMarkup} from './satellite-products-ui.js';
 import {bboxOf,defaultKept,searchCatalog,searchSentence,typedBox,type BBox,type CatalogItem,type CatalogSearch} from './satellite-catalog.js';
 import {productFor} from './satellite-products.js';
@@ -107,8 +107,10 @@ export function openSatelliteCatalogDialog(product:SatelliteProduct|null,area:BB
             +`value="${esc(edges[i])}" placeholder="${['-74.26','40.49','-73.70','40.92'][i]}"></label>`).join('')
           +`<p class="muted satellite-note">Or connect a Study area to the <strong>area</strong> port, and its extent is used.</p>`
           +`<p class="notice" role="status"${product&&missing?'':' hidden'}>${esc(product?missing:'')}</p></fieldset>`)
-      +`<div class="field"><label class="field-label" for="cat-from">From</label><input id="cat-from" type="date" value="${esc(state.from)}"></div>`
-      +`<div class="field"><label class="field-label" for="cat-until">Until</label><input id="cat-until" type="date" value="${esc(state.until)}"></div>`
+      +(product&&isTimeless(product)
+        ?`<p class="satellite-note">No dates: this product is one surface, not a series.</p>`
+        :`<div class="field"><label class="field-label" for="cat-from">From</label><input id="cat-from" type="date" value="${esc(state.from)}"></div>`
+          +`<div class="field"><label class="field-label" for="cat-until">Until</label><input id="cat-until" type="date" value="${esc(state.until)}"></div>`)
       +`<button class="button primary" id="cat-search"${missing||busy?' disabled':''}>${busy?'Searching…':'Search'}</button>`
       +`<p class="muted satellite-note">A search reads catalog records only, every page of them, and keeps the files a reader reads. No data file is downloaded.</p>`
       +(message?`<p class="notice notice-warning" role="alert">${esc(message)}</p>`:'')+`</section>`
@@ -120,10 +122,9 @@ export function openSatelliteCatalogDialog(product:SatelliteProduct|null,area:BB
       +`</section></div>`
       +`<p class="muted satellite-note">Search and layout adapted from JLT's STAC Browser (MIT), commit 945d8b3.</p>`;
     dialog.querySelector<HTMLButtonElement>('#cat-close')!.onclick=close;
-    const read=()=>{state={...state,from:dialog.querySelector<HTMLInputElement>('#cat-from')!.value,
-      until:dialog.querySelector<HTMLInputElement>('#cat-until')!.value};};
-    dialog.querySelector<HTMLInputElement>('#cat-from')!.onchange=()=>{read();onChange(state);};
-    dialog.querySelector<HTMLInputElement>('#cat-until')!.onchange=()=>{read();onChange(state);};
+    const read=()=>{const from=dialog.querySelector<HTMLInputElement>('#cat-from'),until=dialog.querySelector<HTMLInputElement>('#cat-until');
+      if(from&&until)state={...state,from:from.value,until:until.value};};
+    for(const id of ['#cat-from','#cat-until']){const input=dialog.querySelector<HTMLInputElement>(id);if(input)input.onchange=()=>{read();onChange(state);};}
     dialog.querySelector<HTMLButtonElement>('#cat-search')!.onclick=async()=>{
       const bbox=searchArea();
       if(!product||!bbox)return;read();busy=true;message='';render();
@@ -166,15 +167,15 @@ export const searchCatalogInspector:OwnInspector<'search_satellite_catalog'>={
     const finder=upstreamOf(n,kit.workflow(),'product');
     const product=finder?.type==='find_satellite_products'&&finder.params.topic&&finder.params.route?productFor(finder.params.topic,finder.params.route):null;
     const sentence=!product?'Connect Find satellite products, which says what to search for.'
-      :search?`Searches ${product.route.collection} from ${search.from} to ${search.until}, over ${search.areaFrom==='typed extent'?'the typed extent':'the study area'}. Reads catalog records only: no file is downloaded.`
-      :`Searches ${product.route.collection} over the study area, or edges you type, between two dates. Reads catalog records only: no file is downloaded.`;
+      :search?`Searches ${product.route.collection}${search.timeless?', with no dates,':` from ${search.from} to ${search.until}`}, over ${search.areaFrom==='typed extent'?'the typed extent':'the study area'}. Reads catalog records only: no file is downloaded.`
+      :`Searches ${product.route.collection} over the study area, or edges you type${isTimeless(product)?', with no dates: the product is one surface':', between two dates'}. Reads catalog records only: no file is downloaded.`;
     return kit.section('Name',kit.name('catalog-label',p.label||'Search a satellite catalog'))
       +kit.section('Inputs',kit.inputs(n,{product:'The product to search for',area:'The area to search, its extent'}))
       +kit.section('Settings',`<p class="standard-sentence">${esc(sentence)}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure\u2026</button></div>')
       +kit.section('Result',search
         ?`<div class="detail-row"><span>Area</span><strong>${esc(search.areaFrom??'study area')}: W ${search.bbox[0]}, S ${search.bbox[1]}, E ${search.bbox[2]}, N ${search.bbox[3]}</strong></div>`
-          +`<div class="detail-row"><span>Dates</span><strong>${esc(search.from)} to ${esc(search.until)}</strong></div>`
+          +`<div class="detail-row"><span>Dates</span><strong>${search.timeless?'none: one surface':`${esc(search.from)} to ${esc(search.until)}`}</strong></div>`
           +`<div class="detail-row"><span>Items</span><strong>${search.items.length} found, ${kept.length} kept</strong></div>`
           +(search.truncated?'<p class="notice notice-warning">The search stopped at its limit; narrow the dates for the rest.</p>':'')
         :'<p class="notice">Not searched yet.</p>');

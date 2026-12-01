@@ -1,2 +1,2 @@
-import{a,b,c,d,e,f,g,h,i,j}from"./chunks/chunk-KVGBUFON.js";import"./chunks/chunk-FU6LK74K.js";import"./chunks/chunk-KVMUXFPB.js";export{b as SATELLITE_ROUTES,a as SATELLITE_TOPICS,h as SIGN_IN_WORDS,c as VENDORED,d as normalize,j as productFacts,g as productFor,i as productSentence,f as productsFor,e as resolve};
+import{a,b,c,d,e,f,g,h,i,j,k}from"./chunks/chunk-TD6DM5FB.js";import"./chunks/chunk-AXXST5D5.js";import"./chunks/chunk-KVMUXFPB.js";export{c as SATELLITE_ROUTES,b as SATELLITE_TOPICS,i as SIGN_IN_WORDS,d as VENDORED,a as isTimeless,e as normalize,k as productFacts,h as productFor,j as productSentence,g as productsFor,f as resolve};
 //# sourceMappingURL=satellite-products.js.map

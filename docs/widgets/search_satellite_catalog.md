@@ -75,6 +75,12 @@ The NYC example, *Did the satellite see the city's NO₂?* (1 to 14 June 2023).
 
 ## History
 
+### 2026-12-01 · A product with no dates (0.6.0)
+
+Copernicus DEM is one surface, not a series: every file carries the catalogue date 2021-04-22, which is not when the
+ground was observed. Its search asks for no dates, its sentence says it was searched without them, and its record
+states `fw:searchedWithoutDates` in place of the dates (experiment 235).
+
 ### 2026-11-19 · A month at a time, and the standard Inspector (0.5.0)
 
 Planetary Computer answered the first page of a year of MODIS over Rio de Janeiro state in a second, and the second page

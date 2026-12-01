@@ -671,12 +671,16 @@
    "migrationFrom": []
   },
   "sample_raster": {
-   "version": "0.10.1",
-   "released": "2026-11-22",
+   "version": "0.11.0",
+   "released": "2026-12-01",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Its satellite-file dialog and sentence moved to sample-raster-ui.ts, unchanged."
+     "kind": "added",
+     "description": "Reads Copernicus DEM over areas or at points: a north-up latitude-longitude grid with no quality layer, every cell with a value counted, one row per place (experiment 235)."
+    },
+    {
+     "kind": "fixed",
+     "description": "A satellite file whose values sit at cell centres (point-registered) is placed half a cell out from its first value, as Raster input places one, and the sentence says so. Until now its cells were set half a cell off. No product read before today was point-registered (experiment 235)."
     }
    ],
    "breaking": false,
@@ -976,24 +980,24 @@
    "migrationFrom": []
   },
   "find_satellite_products": {
-   "version": "0.4.0",
-   "released": "2026-11-22",
+   "version": "0.5.0",
+   "released": "2026-12-01",
    "changes": [
     {
-     "kind": "changed",
-     "description": "On the standard Inspector: its name, one sentence of the product chosen, Configure… opening the chooser, the product's card under Result; its code moved to satellite-products-ui.ts."
+     "kind": "added",
+     "description": "Elevation: Copernicus DEM GLO-90 on Planetary Computer, surface height above EGM2008 at 90 m, no account. Its facts as read from the files on 2026-12-01; its licence and citation not yet read (experiment 235)."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "search_satellite_catalog": {
-   "version": "0.5.0",
-   "released": "2026-11-19",
+   "version": "0.6.0",
+   "released": "2026-12-01",
    "changes": [
     {
-     "kind": "minor",
-     "description": "A search longer than a month is made a month at a time and each item kept once; a failed request is tried twice more. The standard Inspector, held in satellite-catalog-ui.ts, not app.ts."
+     "kind": "added",
+     "description": "A product that is one surface, not a series (Copernicus DEM), is searched without dates: the dialog asks for none, the sentence says so, and the receipt states fw:searchedWithoutDates instead of dates (experiment 235)."
     }
    ],
    "breaking": false,

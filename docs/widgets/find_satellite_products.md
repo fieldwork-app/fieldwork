@@ -70,6 +70,12 @@ The NYC example, *Did the satellite see the city's NO₂?* (1 to 14 June 2023).
 
 ## History
 
+### 2026-12-01 · Elevation (0.5.0)
+
+A new topic, elevation, with one product: Copernicus DEM GLO-90 on Planetary Computer, the surface's height above the
+EGM2008 geoid at 90 m, with no account. It is a surface model, roofs and treetops included, and its caution says so. Its
+facts were read from its files on 2026-12-01; its licence and citation were not, and it says so (experiment 235).
+
 ### 2026-11-22 · On the standard Inspector (0.4.0)
 
 It had its own label field and a **Find satellite products…** button. It now has the standard Inspector: its name, one

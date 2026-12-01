@@ -1,0 +1,89 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:find_satellite_products",
+ "nodeType": "find_satellite_products",
+ "version": "0.5.0",
+ "title": "Find satellite products",
+ "released": "2026-12-01",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['find_satellite_products']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": []
+ },
+ "ports": {
+  "inputs": [],
+  "output": "satellite-product",
+  "optionalInputs": [],
+  "note": "Takes nothing and fetches nothing: it chooses where data will come from. Emits a satellite-product, its own port type, because a catalog search without a chosen product searches nothing."
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "entity",
+    "iri": "urn:fieldwork:SatelliteProductChoice",
+    "file": "ontology/runtime.ttl"
+   }
+  ],
+  "note": "The receipt states the route chosen and what was and was not read about it: what it measures, whether it is an observation or a model, sign-in, and the licence as read with where and when, or that it is unread. Held by fw:SatelliteProductChoiceShape. The routes are curated in JLT's EO Satellite Guide, whose eo: vocabulary is vendored in examples/eo and not yet loaded into the ontology; the dataset citation read, with its DOI, the files it covers and where and when it was read, or fw:citationUnread.",
+  "emits": {
+   "classes": [
+    "SatelliteProductChoice"
+   ],
+   "properties": [
+    "citationAppliesTo",
+    "citationDoi",
+    "citationRead",
+    "citationReadAt",
+    "citationReadOn",
+    "citationText",
+    "citationUnread",
+    "curatedBy",
+    "licenceName",
+    "licenceOpen",
+    "licenceRead",
+    "licenceReadAt",
+    "licenceReadOn",
+    "licenceUnread",
+    "measuredQuantity",
+    "observationKind",
+    "productType",
+    "researchTopic",
+    "satelliteRoute",
+    "signIn",
+    "stacCatalog",
+    "stacCollection"
+   ]
+  }
+ },
+ "implementation": {
+  "files": [
+   "examples/eo/research-topics.json",
+   "examples/eo/routes-fieldwork.json",
+   "src/core.ts",
+   "src/satellite-products-ui.ts",
+   "src/satellite-products.ts"
+  ],
+  "definition": "src/satellite-products.ts"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "Elevation: Copernicus DEM GLO-90 on Planetary Computer, surface height above EGM2008 at 90 m, no account. Its facts as read from the files on 2026-12-01; its licence and citation not yet read (experiment 235)."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "The facts on each card were read in experiment 179's side experiments S3 to S8; a fact nobody read is shown as not read. Nothing here establishes that a product suits a health question, that its files hold data for a given place and date, or any citation: dataset citations are unread for every route. 0.4.0: moved out of app.ts; its browser tests in Chromium, 2026-11-22."
+ }
+}

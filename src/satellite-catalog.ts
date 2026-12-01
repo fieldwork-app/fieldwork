@@ -9,7 +9,7 @@
  *  browser can read it, attribution, and that completeness is unknown until a reader opens the file.
  *
  *  METADATA ONLY. A search reads catalog records; no data file is downloaded here. */
-import type {SatelliteProduct} from './satellite-products.js';
+import {isTimeless,type SatelliteProduct} from './satellite-products.js';
 
 /** NO ITEM BOUND. JLT's browser stops at 500 items; Fieldwork kept that until sixteen years of MODIS over Rio de Janeiro
  *  needed about 2,900. The practitioner, 2026-11-06, chose to lift it and store only what a reader reads (experiment
@@ -91,6 +91,8 @@ export interface CatalogSearch {
   /** Where the searched extent came from: a connected Study area, or edges typed in the dialog. Absent on searches
    *  saved before 0.28.1, which could only come from a Study area. */
   areaFrom?:AreaFrom;
+  /** Searched without dates: the product is one surface, not a series (experiment 235). `from` and `until` are empty. */
+  timeless?:boolean;
 }
 export type AreaFrom='study area'|'typed extent';
 
@@ -163,12 +165,14 @@ async function fetchJSONRetrying(url:string,fetcher:typeof fetch,pauses:readonly
 export async function searchCatalog(product:SatelliteProduct,bbox:BBox,from:string,until:string,
   fetcher:typeof fetch=fetch,keep?:(key:string,file:{href:string;type:string|null})=>boolean,
   pauses:readonly number[]=RETRY_PAUSES_MS):Promise<CatalogSearch>{
-  if(!dateRange(from,until))throw new Error('Choose the dates to search: a catalog search over all time is too large to read.');
+  const timeless=isTimeless(product);
+  if(!timeless&&!dateRange(from,until))throw new Error('Choose the dates to search: a catalog search over all time is too large to read.');
+  if(timeless){from='';until='';}
   let returned=0,requests=0,offered=0;const items:CatalogItem[]=[];const keptKeys=new Set<string>();const seen=new Set<string>();
-  for(const [start,end] of searchWindows(from,until)){
+  for(const [start,end] of timeless?[['','']]:searchWindows(from,until)){
   const url=new URL(`${product.route.endpoint.replace(/\/$/,'')}/collections/${encodeURIComponent(product.route.collection)}/items`);
   url.searchParams.set('bbox',bbox.map(v=>+v.toFixed(5)).join(','));
-  url.searchParams.set('datetime',dateRange(start,end)!);
+  if(!timeless)url.searchParams.set('datetime',dateRange(start,end)!);
   url.searchParams.set('limit','100');
   let next:string|null=url.href;
   while(next){
@@ -188,14 +192,15 @@ export async function searchCatalog(product:SatelliteProduct,bbox:BBox,from:stri
   }
   }
   return {catalog:product.route.endpoint,collection:product.route.collection,productType:product.route.productType??null,
-    bbox,from,until,returned,items,truncated:false,requests,searchedAt:new Date().toISOString(),
+    bbox,from,until,returned,items,truncated:false,requests,searchedAt:new Date().toISOString(),...(timeless?{timeless:true}:{}),
     ...(keep&&items.length&&keptKeys.size<offered?{files:{kept:[...keptKeys].sort(),offered}}:{})};
 }
 
 /** The sentence a search states. */
 export const searchSentence=(s:CatalogSearch,product:SatelliteProduct):string=>
   `${s.items.length} ${product.route.productType?`${product.route.productType} `:''}item${s.items.length===1?'':'s'} in `
-  +`${s.collection} over ${s.areaFrom==='typed extent'?'the typed extent':'the study area'} from ${s.from} to ${s.until}`
+  +`${s.collection} over ${s.areaFrom==='typed extent'?'the typed extent':'the study area'}`
+  +(s.timeless?', searched without dates: the product is one surface, not a series':` from ${s.from} to ${s.until}`)
   +(product.route.productType?`, of ${s.returned} the catalog returned for the area and dates`:'')+'.'
   +(s.items.some(i=>i.orbit!=null)&&overpassCount(s.items)!==s.items.length
     ?` They are ${overpassCount(s.items)} overpass${overpassCount(s.items)===1?'':'es'}: an orbit can come in more than one processing stream.`:'')
@@ -212,7 +217,7 @@ export function searchFacts(entity:string,s:CatalogSearch,itemsKept:number):stri
     +(s.productType?`  fw:productType ${q(s.productType)};\n`:'')
     +`  fw:searchBBox ${q(s.bbox.join(','))};\n`
     +(s.areaFrom?`  fw:searchAreaFrom ${q(s.areaFrom)};\n`:'')
-    +`  fw:searchFrom "${s.from}"^^xsd:date;\n  fw:searchUntil "${s.until}"^^xsd:date;\n`
+    +(s.timeless?`  fw:searchedWithoutDates true;\n`:`  fw:searchFrom "${s.from}"^^xsd:date;\n  fw:searchUntil "${s.until}"^^xsd:date;\n`)
     +`  fw:itemsReturned "${s.returned}"^^xsd:integer;\n  fw:itemsMatched "${s.items.length}"^^xsd:integer;\n`
     +`  fw:itemsKept "${itemsKept}"^^xsd:integer;\n  fw:searchTruncated ${s.truncated};\n`
     +`  fw:completenessRead false.\n`;

@@ -2666,7 +2666,7 @@
   {
    "id": "urn:fieldwork:widget:sample_raster",
    "nodeType": "sample_raster",
-   "currentVersion": "0.10.1",
+   "currentVersion": "0.11.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2737,6 +2737,11 @@
      "version": "0.10.1",
      "path": "widgets/releases/sample_raster/0.10.1.json",
      "sha256": "07af07f9e2203cd8296ff08bc564eb99e336db34cc2621d37cc543908a1ecea3"
+    },
+    {
+     "version": "0.11.0",
+     "path": "widgets/releases/sample_raster/0.11.0.json",
+     "sha256": "84eb9ab722f6ba7fb7d4e0a5d59f4e00fb5a61bc2bc297a64ef9f9a32fb6618e"
     }
    ]
   },
@@ -3774,7 +3779,7 @@
   {
    "id": "urn:fieldwork:widget:find_satellite_products",
    "nodeType": "find_satellite_products",
-   "currentVersion": "0.4.0",
+   "currentVersion": "0.5.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3795,13 +3800,18 @@
      "version": "0.4.0",
      "path": "widgets/releases/find_satellite_products/0.4.0.json",
      "sha256": "6638f2a5831cf15f36251e916394d732e1d32e514bf6634db00d6968e0a238d1"
+    },
+    {
+     "version": "0.5.0",
+     "path": "widgets/releases/find_satellite_products/0.5.0.json",
+     "sha256": "e8cab8dfe2811ef8a4714150745ca1dea2fe64f7b375a7153a13a922d79dfbc6"
     }
    ]
   },
   {
    "id": "urn:fieldwork:widget:search_satellite_catalog",
    "nodeType": "search_satellite_catalog",
-   "currentVersion": "0.5.0",
+   "currentVersion": "0.6.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3837,6 +3847,11 @@
      "version": "0.5.0",
      "path": "widgets/releases/search_satellite_catalog/0.5.0.json",
      "sha256": "95680b5e5ccd1452587413d1aef3562064d61de47172a970e976101b1e486f8d"
+    },
+    {
+     "version": "0.6.0",
+     "path": "widgets/releases/search_satellite_catalog/0.6.0.json",
+     "sha256": "c848078abf76c39964ea62123baae5ee1c1ae1cba18c652eef7e1158d0bba7b1"
     }
    ]
   },
