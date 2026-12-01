@@ -127,6 +127,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   works, the receipt naming its works in standard terms); the repository `example-2026-open-access-epi-journals`.
   Compare point sets retired and the `webkit-time-and-workers` branch folded in went out in 0.209 after all (PR #14,
   merged 2026-11-30, the practitioner's choice of the carried items).
+- **Study area refuses 23 of the world's 233 countries** (found 2026-12-01, building `example-2026-open-access-epi-journals`;
+  each country tried alone against `validateDrawnGeometry`): five cross the antimeridian (United States, Russia, New
+  Zealand, Kiribati, Fiji); Antarctica passes −85°; seventeen fail the checks a drawn outline must pass (an interior
+  ring outside its boundary, a part inside another, edges that cross), among them Australia, Japan, Indonesia, Italy,
+  Tanzania and Ireland, mostly from geoBoundaries' simplification. The example's map waits here. Open: whether an
+  outline taken as published is held to a drawn outline's checks, and how the antimeridian is handled.
+- **A project file holds each workflow's payloads inline** (found 2026-11-30, building `example-2026-open-access-epi-journals`):
+  three workflows reading one 60 MB literature search would carry it three times, and the world's countries likewise.
+  The example is one workflow with three branches for now. Measure what a shared payload by digest in the project
+  file would take; the payload store on the device already shares by digest.
 - **Copilot findings on PR #14 after its last push** come here, not onto the merged branch (the practitioner,
   2026-11-30: *"If there are any more Copilot fixes needed for 0.209, can we include them in 0.210?"*). Each is
   recorded as Copilot wrote it, its thread answered that it is carried and resolved, and fixed with a test that fails
