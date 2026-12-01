@@ -653,11 +653,27 @@ fw:estimateValue a owl:DatatypeProperty; rdfs:label "estimate value"; rdfs:domai
 fw:estimateUnavailable a owl:DatatypeProperty; rdfs:label "estimate unavailable";
   rdfs:domain fw:EpiEstimate; rdfs:comment "Why this estimate has no value. Present only when it has none, and never a substitute for a repaired cell: adding half a case to make a ratio computable is an assumption and not a measurement.".
 fw:conventionalLabel a owl:DatatypeProperty; rdfs:label "conventional label";
-  rdfs:domain fw:EpiEstimate; rdfs:comment "The conventional name a reader knows the same quantity by, where a source has been read for it. SEPARATE from the method name on purpose, because the two can disagree: a legacy Breslow-Day odds ratio computes a Woolf weighted log-odds dispersion which legacy output labels \"Breslow-Day test for Odds\". One label field would force a choice between being correct and being recognisable.".
+  rdfs:domain [ owl:unionOf ( fw:EpiEstimate fw:AssociationTest ) ]; rdfs:comment "The conventional name a reader knows the same quantity by, where a source has been read for it. SEPARATE from the method name on purpose, because the two can disagree: a legacy Breslow-Day odds ratio computes a Woolf weighted log-odds dispersion which legacy output labels \"Breslow-Day test for Odds\". One label field would force a choice between being correct and being recognisable.".
 fw:conventionalLabelStatus a owl:DatatypeProperty; rdfs:label "conventional label status";
-  rdfs:domain fw:EpiEstimate; rdfs:comment "\"deduced\" when the label was read from a rendering of the original program rather than from the program, \"verified\" when read from the original program itself, and \"unread\" when no source has been read at all. Written rather than omitted, so a receipt states which of the three it is instead of being silent about a field this project requires.".
+  rdfs:domain [ owl:unionOf ( fw:EpiEstimate fw:AssociationTest ) ]; rdfs:comment "\"deduced\" when the label was read from a rendering of the original program rather than from the program, \"verified\" when read from the original program itself, and \"unread\" when no source has been read at all. Written rather than omitted, so a receipt states which of the three it is instead of being silent about a field this project requires.".
 fw:conventionalLabelSource a owl:DatatypeProperty; rdfs:label "conventional label source";
-  rdfs:domain fw:EpiEstimate; rdfs:comment "Where the label was read. \"results-panel\" is a classic two-by-two results table that renders these estimates -- a good deduction and not a verification; \"original-program\" would be the original's own output. Carried BESIDE the label because a deduced label and a verified one are different claims, and conflating them is the same class of error as the Breslow-Day mislabelling that fw:conventionalLabel exists to survive.".
+  rdfs:domain [ owl:unionOf ( fw:EpiEstimate fw:AssociationTest ) ]; rdfs:comment "Where the label was read. \"results-panel\" is a classic two-by-two results table that renders these estimates -- a good deduction and not a verification; \"original-program\" would be the original's own output. Carried BESIDE the label because a deduced label and a verified one are different claims, and conflating them is the same class of error as the Breslow-Day mislabelling that fw:conventionalLabel exists to survive.".
+
+# HOW FAR A TWO-BY-TWO'S CONTRAST COULD BE CHANCE (experiment 237, step 1): its tests, beside its estimates.
+fw:AssociationTest a owl:Class; rdfs:label "association test"; rdfs:subClassOf prov:Entity;
+  rdfs:comment "One test of a two-by-two against no association: a chi-square with its p value, or an exact test's tails. Reported beside the estimates, never instead of them; carried with the reason when it has no value.".
+fw:test a owl:ObjectProperty; rdfs:label "test"; rdfs:domain fw:TwoByTwo; rdfs:range fw:AssociationTest.
+fw:testName a owl:DatatypeProperty; rdfs:label "test name"; rdfs:domain fw:AssociationTest; rdfs:range xsd:string.
+fw:testMethod a owl:DatatypeProperty; rdfs:label "test method"; rdfs:domain fw:AssociationTest; rdfs:range xsd:string;
+  rdfs:comment "The method by its name: Pearson chi-square, Mantel-Haenszel chi-square, Yates corrected chi-square, Fisher exact, mid-P exact.".
+fw:testStatistic a owl:DatatypeProperty; rdfs:label "test statistic"; rdfs:domain fw:AssociationTest; rdfs:range xsd:double;
+  rdfs:comment "The chi-square. An exact test has none.".
+fw:pValueOneTailed a owl:DatatypeProperty; rdfs:label "p value, one-tailed"; rdfs:domain fw:AssociationTest; rdfs:range xsd:double.
+fw:pValueTwoTailed a owl:DatatypeProperty; rdfs:label "p value, two-tailed"; rdfs:domain fw:AssociationTest; rdfs:range xsd:double.
+fw:testUnavailable a owl:DatatypeProperty; rdfs:label "test unavailable"; rdfs:domain fw:AssociationTest; rdfs:range xsd:string;
+  rdfs:comment "Why this test has no value, as where no subject is a case.".
+fw:smallestExpectedCount a owl:DatatypeProperty; rdfs:label "smallest expected count"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:double;
+  rdfs:comment "The smallest cell count expected were exposure and outcome unrelated: below 5 the chi-squares rest on an approximation.".
 
 # WHO INFECTED WHOM, DRAWN AS CHAINS OVER TIME (experiment 200, step 5): a Chart's transmission tree.
 fw:TransmissionTree a owl:Class; rdfs:label "transmission tree"; rdfs:comment "A figure of who infected whom: each case at its date, joined to its infector. A presentation of the table's own rows; nothing inferred." .

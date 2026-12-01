@@ -14,6 +14,11 @@ export interface Kernel {
   odds_ratio_ci_lower:Bound; odds_ratio_ci_upper:Bound;
   risk_difference_ci_lower:Bound; risk_difference_ci_upper:Bound;
   rate_ratio_ci_lower:Bound; rate_ratio_ci_upper:Bound;
+  /** One table's tests (experiment 237, step 1): the three chi-squares, the chi-square's p with one degree of freedom,
+   *  and the exact tests' tails. */
+  pearson_chi_square:Cells; mantel_haenszel_chi_square:Cells; yates_chi_square:Cells;
+  chi_square_p_value(value:number):number;
+  fisher_exact_one_tailed:Cells; fisher_exact_two_tailed:Cells; mid_p_exact_one_tailed:Cells;
   // Regression, experiment 167: a design set row by row, fitted, then read back.
   glm_reset(rows:number,cols:number):number; glm_set_x(row:number,col:number,value:number):number;
   glm_set_row(row:number,outcome:number,offset:number,stratum:number):number;

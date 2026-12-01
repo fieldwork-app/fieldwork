@@ -947,12 +947,12 @@
    "migrationFrom": []
   },
   "two_by_two": {
-   "version": "0.8.4",
-   "released": "2026-11-30",
+   "version": "0.9.0",
+   "released": "2026-12-01",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them."
+     "kind": "added",
+     "description": "Tests inside Two-by-two (experiment 237, step 1; the practitioner, 2026-12-01: the tests sit within the two-by-two). Under the estimates, a table of tests against no association: Pearson's chi-square uncorrected, the Mantel-Haenszel chi-square and Yates' corrected chi-square, each with its two-tailed p on one degree of freedom; the mid-P exact test, one-tailed; Fisher's exact test, one- and two-tailed. Each is named by method, its label as a results panel prints it, and its primary source cited in the note, which writes the chi-squares in the letters a, b, c, d. The smallest expected count is stated, with a warning below 5. Where no subject is a case, or none is not, each test says why it has no value. The rate layout has none. The arithmetic is the kernel's."
     }
    ],
    "breaking": false,
@@ -1008,12 +1008,12 @@
    "migrationFrom": []
   },
   "search_satellite_catalog": {
-   "version": "0.6.0",
+   "version": "0.7.0",
    "released": "2026-12-01",
    "changes": [
     {
      "kind": "added",
-     "description": "A product that is one surface, not a series (Copernicus DEM), is searched without dates: the dialog asks for none, the sentence says so, and the receipt states fw:searchedWithoutDates instead of dates (experiment 235)."
+     "description": "Satellites: where a search finds more than one platform, as MODIS's Terra and Aqua, a box for each keeps or drops all its files at once, saying how many of each are kept (the practitioner, 2026-12-01: \"This workflow is still slow\"). The sixteen-year Rio workflow read 2,891 files and kept Terra's rows only; it now reads Terra's 1,448."
     }
    ],
    "breaking": false,

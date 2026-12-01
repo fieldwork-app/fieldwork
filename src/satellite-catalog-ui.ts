@@ -65,6 +65,19 @@ export function inspectMarkup(item:CatalogItem|undefined,product:SatelliteProduc
     +`<p class="muted satellite-note">The files are not read here. Reading the pixels at your points is the next step.</p>`;
 }
 
+/** EACH SATELLITE THE SEARCH FOUND, a box keeping or dropping all its files (the practitioner, 2026-12-01: "This
+ *  workflow is still slow": 1,443 Aqua files read for a workflow that keeps Terra's rows). Shown where there is more
+ *  than one platform; the platform as the catalog names it. */
+function platformsMarkup(items:readonly CatalogItem[],kept:ReadonlySet<string>,esc:Escape):string{
+  const platforms=[...new Set(items.map(i=>i.platform).filter((p):p is string=>!!p))];
+  if(platforms.length<2)return '';
+  return `<fieldset class="satellite-platforms" id="cat-platforms"><legend class="field-label">Satellites</legend>`
+    +platforms.map(p=>{const of=items.filter(i=>i.platform===p),n=of.filter(i=>kept.has(i.id)).length;
+      return `<label class="check"><input type="checkbox" value="${esc(p)}" data-cat-platform="${esc(p)}"${n?' checked':''}> `
+        +`${esc(p)} · ${n.toLocaleString('en-US')} of ${of.length.toLocaleString('en-US')} files kept</label>`;}).join('')
+    +`</fieldset>`;
+}
+
 export interface CatalogDialogState {from:string; until:string; box?:BBox; search?:CatalogSearch; kept?:string[]}
 
 export function openSatelliteCatalogDialog(product:SatelliteProduct|null,area:BBox|null,initial:CatalogDialogState,esc:Escape,
@@ -82,6 +95,7 @@ export function openSatelliteCatalogDialog(product:SatelliteProduct|null,area:BB
   const coverage=():string=>{const search=state.search,kept=new Set(state.kept??(search?defaultKept(search.items):[])),shown=searchArea();
     return search?coverageSvg(search.bbox,search.items,selected,esc)
         +`<p class="satellite-note">${esc(searchSentence(search,product!))}</p>`
+        +platformsMarkup(search.items,kept,esc)
         +`<ul class="satellite-items">`+search.items.map(i=>`<li class="${i.id===selected?'is-selected':''}">`
           +`<label class="check"><input type="checkbox" data-cat-keep="${esc(i.id)}" ${kept.has(i.id)?'checked':''}> </label>`
           +`<button class="text-button" data-cat-select="${esc(i.id)}">${esc(i.datetime?.replace('T',' ').slice(0,16)??i.id)}</button>`
@@ -146,6 +160,17 @@ export function openSatelliteCatalogDialog(product:SatelliteProduct|null,area:BB
     });
     dialog.querySelectorAll<HTMLButtonElement>('[data-cat-select]').forEach(b=>{b.onclick=()=>{selected=b.dataset.catSelect;render();};});
     dialog.querySelectorAll<SVGRectElement>('[data-sat-footprint]').forEach(r=>{r.addEventListener('click',()=>{selected=r.dataset.satFootprint;render();});});
+    // A SATELLITE KEPT OR DROPPED WHOLE: every file of that platform, the ones a search keeps by default. Read from
+    // every box at once, so one change event after several boxes are set settles them all; a satellite whose box agrees
+    // with what is kept keeps any file ticked or unticked one at a time.
+    dialog.querySelector<HTMLFieldSetElement>('#cat-platforms')?.addEventListener('change',()=>{
+      const all=state.search?.items??[],keep=new Set(state.kept??defaultKept(all));
+      for(const box of dialog.querySelectorAll<HTMLInputElement>('#cat-platforms input[type=checkbox]')){
+        const items=all.filter(i=>i.platform===box.value),on=items.some(i=>keep.has(i.id));
+        if(box.checked&&!on)for(const id of defaultKept(items))keep.add(id);
+        if(!box.checked&&on)for(const i of items)keep.delete(i.id);
+      }
+      state={...state,kept:all.map(i=>i.id).filter(id=>keep.has(id))};onChange(state);render();});
     dialog.querySelectorAll<HTMLInputElement>('[data-cat-keep]').forEach(box=>{box.onchange=()=>{
       const keep=new Set(state.kept??(state.search?defaultKept(state.search.items):[]));if(box.checked)keep.add(box.dataset.catKeep!);else keep.delete(box.dataset.catKeep!);
       state={...state,kept:[...keep]};onChange(state);};});

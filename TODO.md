@@ -56,6 +56,26 @@ not a practitioner in the field.
 
 Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
 
+## The batches from 0.211 (the practitioner, 2026-12-01: *"Let's plan to distribute these in batches"*)
+
+- **0.211, in progress:** Copilot's sixth review of PR #15 (done: Measure area 0.4.1); the tests inside Two-by-two, as
+  the practitioner asked, not in a widget of their own (chi-square, Yates, Fisher, mid-P; stratified Mantel-Haenszel;
+  matched pairs with McNemar), the arithmetic already in the kernel; Chart 0.28.0, a colour ramp and an edge for shaded
+  points (*"like in Python seaborn or matplotlib … or be able to give it a dark border"*); the audit of planned
+  epidemiology enhancements in docs/audits/, closing the 18 records that read as open but are done and joining the
+  duplicates; lab checks for Rate and Transmission chains; small fixes (Two-by-two's wording for an empty column; age
+  groups in age order in Total within groups).
+- **0.212, recommended, the practitioner to choose:** Farrington flexible, then historical limits, in Detect unusual
+  counts; the Sierra Leone heat map; fewer satellite files read per period; the audit of exercised and unexercised
+  widget features; Edit records out of Data quality; the Botswana walkthrough; WorldPop's list moved to R2025A (item 6
+  below).
+- **0.213, recommended, the practitioner to choose:** spatial statistics, neighbours by queen contiguity with the
+  nearest for islands.
+- **0.214:** *"let's explore our options, go back to experiment"*: experiment 220 reopened with 236.
+- **0.215:** Nigeria's microplanning. **0.216:** London ozone's regression, Snow's deaths per house, trend and sample
+  size.
+- Works with no ISSN typed by venue and work (item 5 below) is not yet in a batch.
+
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
 Recorded as said, not yet ordered among themselves; each to be written as an experiment before it is built.

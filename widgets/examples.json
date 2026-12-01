@@ -462,7 +462,7 @@
    "id": "urn:fieldwork:example:brazil-dengue-rj-2024",
    "title": "Dengue in Rio de Janeiro state, Brazil, 2024",
    "repository": "https://github.com/digital-twin-ph/example-2024-brazil-dengue",
-   "commit": "1ef600fe2ad5b3d04b074e6ac3722f2cd62b2a2d",
+   "commit": "948b30e9047c4380150798d7f07607831717ab5c",
    "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2024-brazil-dengue",
    "licence": {
     "data": "CC-BY-4.0",
@@ -497,8 +497,8 @@
    "files": [
     {
      "path": "fieldwork-project.json.gz",
-     "sha256": "443a39d30c8797ec7511d3bd6d70f13f4a872fb587aff635bc7c3e03efef97fd",
-     "bytes": 2221668
+     "sha256": "b46124f9623a8cf5f54bbe0987b93f8c8a2b8b8353f26dac86224b9c0b02328d",
+     "bytes": 2210789
     },
     {
      "path": "data/dengue-rj-2010-2025.csv",
@@ -537,8 +537,8 @@
     },
     {
      "path": "manual.json",
-     "sha256": "94b36303de1ac323936b958d8b3d7e975968a5b1be209bebc03e58a2e09f6c41",
-     "bytes": 124759
+     "sha256": "d27294bae8e28edd860b147aa38a7e171a8a159aaee4e6f67f5ebe584e6c058a",
+     "bytes": 125362
     },
     {
      "path": "notes/what-aedes-mosquitoes-meet.md",

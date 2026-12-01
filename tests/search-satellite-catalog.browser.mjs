@@ -102,3 +102,46 @@ test('with no Study area, the area is typed in the dialog, checked as typed, dra
   expect(saved.nodes.find(n=>n.id==='search').params.box).toEqual([-74.26,40.49,-73.7,40.92]);
   expect(errors).toEqual([]);
 });
+
+/** ONE SATELLITE KEPT, ALL ITS FILES AT ONCE (the practitioner, 2026-12-01, on the sixteen-year Rio workflow: "This
+ *  workflow is still slow"). It read 2,891 MODIS files and kept Terra's rows only; a file at a time, nobody could drop
+ *  Aqua's 1,443. Where a search finds more than one platform, a box for each keeps or drops all its files. */
+test('a search finding Terra and Aqua keeps or drops each satellite\'s files at once',async({page})=>{
+  const errors=collectPageErrors(page);
+  const modis=(id,platform,dt)=>({type:'Feature',stac_version:'1.0.0',id,bbox:[-44,-23,-42,-21],geometry:null,
+    properties:{datetime:dt,platform},assets:{LST_Day_1km:{href:`https://modiseuwest.blob.core.windows.net/modis-061/${id}_LST_Day_1km.tif`,type:'image/tiff',roles:['data']}}});
+  await page.route(/planetarycomputer\.microsoft\.com\/api\/stac\/v1\/collections\/modis-11A2-061\/items/,route=>route.fulfill({
+    status:200,contentType:'application/geo+json',headers:{'access-control-allow-origin':'*'},
+    body:JSON.stringify({type:'FeatureCollection',links:[],features:[
+      modis('MOD11A2.A2024001.h13v11.061','terra','2024-01-01T00:00:00Z'),modis('MOD11A2.A2024009.h13v11.061','terra','2024-01-09T00:00:00Z'),
+      modis('MOD11A2.A2024017.h13v11.061','terra','2024-01-17T00:00:00Z'),
+      modis('MYD11A2.A2024001.h13v11.061','aqua','2024-01-01T00:00:00Z'),modis('MYD11A2.A2024009.h13v11.061','aqua','2024-01-09T00:00:00Z')]})}));
+  await page.goto('/');
+  await page.evaluate(()=>{
+    const w={schema:'fieldwork/workflow/1',name:'Ground temperature, one satellite',nodes:[
+      {id:'product',type:'find_satellite_products',x:40,y:220,params:{label:'Land surface temperature',topic:'heat',route:'pc-modis-lst-8day'}},
+      {id:'search',type:'search_satellite_catalog',x:340,y:120,params:{label:'MODIS over Rio',from:'',until:'',box:[-44,-23,-42,-21]}}],
+      edges:[{id:'e1',from:'product',to:'search',port:'product'}]};
+    localStorage.clear();localStorage.setItem('fieldwork-workflow-v1',JSON.stringify(w));
+    localStorage.setItem('fieldwork-examples-v1',JSON.stringify({blank:w}));});
+  await page.goto('/?example=blank');
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="search"]').click();
+  await page.locator('#configure-step').click();
+  const dialog=page.locator('#satellite-catalog-dialog');
+  await dialog.locator('#cat-from').fill('2024-01-01');await dialog.locator('#cat-from').dispatchEvent('change');
+  await dialog.locator('#cat-until').fill('2024-01-31');await dialog.locator('#cat-until').dispatchEvent('change');
+  await dialog.locator('#cat-search').click();
+  await expect(dialog.locator('.satellite-items li')).toHaveCount(5,{timeout:30000});
+  const satellites=dialog.locator('.satellite-platforms');
+  await expect(satellites).toContainText('terra · 3 of 3 files kept');
+  await expect(satellites).toContainText('aqua · 2 of 2 files kept');
+  await satellites.locator('[data-cat-platform="aqua"]').uncheck();
+  await expect(satellites).toContainText('aqua · 0 of 2 files kept');
+  await expect(dialog.locator('[data-cat-keep]:checked')).toHaveCount(3);
+  await dialog.locator('#cat-close').click();
+  await expect(page.locator('#inspector-content .detail-row',{hasText:'Items'})).toContainText('5 found, 3 kept');
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')));
+  expect(saved.nodes.find(n=>n.id==='search').params.kept.every(id=>id.startsWith('MOD11A2'))).toBe(true);
+  expect(errors).toEqual([]);
+});

@@ -4,7 +4,7 @@ _Created 2026-10-26 · Updated 2026-11-30_
 
 **The analysis under the table.** It takes four counts — two groups by two outcomes — and reports
 the risk in each group, the risk ratio, the odds ratio and the risk difference, each naming the
-method that produced it. Read as **events and units at risk** instead, it reports the rate ratio.
+method that produced it, and the tests against no association beside them. Read as **events and units at risk** instead, it reports the rate ratio.
 
 ## What it does
 
@@ -176,6 +176,27 @@ here. Dropping the qualifier would make this label claim both.
 different scale, and the estimate says so where the number is, so nobody reads the two screens
 side by side and concludes the implementations disagree.
 
+### The tests
+
+Under the estimates, a table of tests against no association: how often counts this far from equal risks would arise
+by chance were there no difference. Each is a figure beside the estimates, never in place of them, and nothing here
+calls a result significant. On Snow's people:
+
+| test | chi-square | p, one-tailed | p, two-tailed | method |
+| --- | --- | --- | --- | --- |
+| chi-square, uncorrected | 62.64 | | < 0.0001 | Pearson chi-square |
+| chi-square, Mantel-Haenszel | 62.64 | | < 0.0001 | Mantel-Haenszel chi-square |
+| chi-square, corrected | 61.75 | | < 0.0001 | Yates corrected chi-square |
+| mid-P exact | | < 0.0001 | | mid-P exact |
+| Fisher exact | | < 0.0001 | < 0.0001 | Fisher exact |
+
+**The chi-squares rest on an approximation where a cell is expected to be small.** The figure states the smallest
+expected count, the count each cell would hold were exposure and outcome unrelated, and warns below 5; Fisher's and the
+mid-P exact tests do not rest on it. Snow's smallest is 88.3. Where nobody is a case, or nobody is not, a margin is zero
+and each test says it has no value. The rate layout has no tests. Each test's label as the results panel prints it
+(`Chi-square - uncorrected`, `Mid-p exact`, `Fisher exact`, …) travels in the receipt as `deduced`, as the estimates'
+do. Strata and matched pairs are not tested yet ([experiment 237](../experiments/237-tests-inside-two-by-two.md)).
+
 ### The equation, as a note for your Methods section
 
 Every run machines a note into **Methods** on the Notes tab, writing the four cells as `a`, `b`,
@@ -197,6 +218,11 @@ reference is the kind of error a reader stops checking at.
 | risk ratio · Katz log | Katz D, Baptista J, Azen SP, Pike MC. Obtaining confidence intervals for the risk ratio in cohort studies. Biometrics. 1978;34(3):469-474. doi:10.2307/2530610 |
 | odds ratio · Wald log | Woolf B. On estimating the relation between blood group and disease. Annals of Human Genetics. 1955;19(4):251-253. doi:10.1111/j.1469-1809.1955.tb01348.x |
 | risk difference · Wald unpooled | **None read.** The construction is standard and the implementations consulted state it without attributing it. |
+| Pearson chi-square | Pearson K. On the criterion that a given system of deviations from the probable … arisen from random sampling. Philosophical Magazine. 1900;50(302):157-175. doi:10.1080/14786440009463897 |
+| Mantel-Haenszel chi-square | Mantel N, Haenszel W. Statistical aspects of the analysis of data from retrospective studies of disease. Journal of the National Cancer Institute. 1959;22(4):719-748. doi:10.1093/jnci/22.4.719 |
+| Yates corrected chi-square | Yates F. Contingency tables involving small numbers and the χ2 test. Supplement to the Journal of the Royal Statistical Society. 1934;1(2):217-235. doi:10.2307/2983604 |
+| Fisher exact | Fisher RA. The logic of inductive inference. Journal of the Royal Statistical Society. 1935;98(1):39. doi:10.2307/2342435 |
+| mid-P exact | Lancaster HO. Significance tests in discrete distributions. Journal of the American Statistical Association. 1961;56(294):223-234. doi:10.1080/01621459.1961.10482105 |
 
 The note is editable like any machined note: editing it forks it into a note of your own, and the
 machined one goes on being rewritten by every run.
@@ -217,8 +243,8 @@ machined one goes on being rewritten by every run.
   non-whole number is refused, except as units at risk in the rate layout, which may be person-time.
 - **It will not adjust for anything.** This is a contrast between two groups as they were supplied.
   The stratum you left out is excluded, not controlled for, and no estimate here is an effect.
-- **It will not test a hypothesis.** Chi-square, Mantel-Haenszel, Yates, Fisher exact and mid-P are
-  not built. They are a larger piece and were not started to meet a date.
+- **It will not call a result significant.** The tests' p values stand beside the estimates; no threshold is applied
+  and no word is put on them. Strata and matched pairs are not tested yet.
 - **It will not check that the equation it prints is the one the source paper states.** The
   formulas in the note were read off this widget's own code, so they state what it computes. That
   the code matches Katz and Woolf is a different question, and the computations audit that would
@@ -232,6 +258,11 @@ house supplied by each water company?*
 The MERS-CoV example: *Death by sex, a two-by-two*.
 
 ## History
+
+### 2026-12-01 · The tests, inside the table (0.9.0)
+
+Chi-square uncorrected, Mantel-Haenszel and Yates', mid-P exact and Fisher exact, under the estimates, each named by
+method and cited in the note (experiment 237, step 1).
 
 ### 2026-11-30 · The file's own columns (0.8.4)
 

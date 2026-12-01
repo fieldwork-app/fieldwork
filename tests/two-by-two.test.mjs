@@ -161,3 +161,36 @@ test('a group compared with itself is refused',()=>{
 test('an interval level this does not compute is refused by name',()=>{
   assert.throws(()=>run({level:97}),/not an interval level this computes/);
 });
+
+/** THE TESTS INSIDE TWO-BY-TWO (experiment 237, step 1; the practitioner, 2026-12-01: the tests sit within the
+ *  two-by-two). The chi-squares recomputed here from their textbook formulas; the exact p values on [[3,1],[1,3]] stated
+ *  as numbers, as scipy.stats.fisher_exact gives them (0.4857142857 two-sided, 0.2428571429 one-sided), so a change to
+ *  the kernel cannot quietly agree with itself. Check 28's successor in the lab compares the rest. */
+const tests=(result,name)=>result.tests.find(t=>t.name===name);
+test('Pearson, Mantel-Haenszel and Yates on Snow\'s people; Fisher and mid-P on a small table',()=>{
+  const r=run();
+  const [a,b,c,d]=[844,166810,18,19115],n=a+b+c+d,den=(a+b)*(c+d)*(a+c)*(b+d),x=a*d-b*c;
+  assert.ok(Math.abs(tests(r,'chi-square, uncorrected').statistic-n*x*x/den)<1e-6*n*x*x/den);
+  assert.ok(Math.abs(tests(r,'chi-square, Mantel-Haenszel').statistic-(n-1)*x*x/den)<1e-6*(n-1)*x*x/den);
+  const y=Math.abs(x)-n/2;assert.ok(Math.abs(tests(r,'chi-square, corrected').statistic-n*y*y/den)<1e-6*n*y*y/den);
+  assert.equal(tests(r,'chi-square, uncorrected').method,'Pearson chi-square');
+  assert.ok(tests(r,'chi-square, uncorrected').twoTailed<1e-10);
+  assert.equal(tests(r,'Fisher exact').statistic,null);
+  const small=computeTwoByTwo({kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,
+    rows:[['y','ill',3],['y','well',1],['n','ill',1],['n','well',3]].map(([e,o,value])=>({key:{e,o},value}))},
+    {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95});
+  assert.ok(Math.abs(tests(small,'Fisher exact').twoTailed-0.4857142857142857)<1e-12);
+  assert.ok(Math.abs(tests(small,'Fisher exact').oneTailed-0.24285714285714285)<1e-12);
+  assert.ok(Math.abs(tests(small,'chi-square, uncorrected').statistic-2)<1e-12);
+  assert.ok(Math.abs(tests(small,'chi-square, uncorrected').twoTailed-0.15729920705028513)<1e-9);
+  assert.ok(Math.abs(tests(small,'mid-P exact').oneTailed-0.12857142857142856)<1e-12);
+  // Expected counts of 2 each: the chi-squares lean on an approximation, said.
+  assert.deepEqual(small.expected,[2,2,2,2]);
+  assert.ok(small.warnings.some(w=>/smallest expected count is 2.00/.test(w)));
+});
+test('with no case in either group the tests have no value, and say why',()=>{
+  const none=computeTwoByTwo({kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,
+    rows:[['y','ill',0],['y','well',5],['n','ill',0],['n','well',7]].map(([e,o,value])=>({key:{e,o},value}))},
+    {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95});
+  for(const t of none.tests){assert.equal(t.statistic,null);assert.match(t.unavailable,/No subject is "ill"/);}
+});

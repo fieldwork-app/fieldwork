@@ -5,6 +5,13 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.211.0 — 2026-12-01
 
+- **Tests inside Two-by-two** (experiment 237, step 1; the practitioner, 2026-12-01: the tests sit within the
+  two-by-two). Under the estimates: chi-square uncorrected, Mantel-Haenszel and corrected (Yates), each with its p; the
+  mid-P exact test; Fisher's exact test, one- and two-tailed. Each is named by method and cited in the note, the smallest
+  expected count is stated, and nothing is called significant. Strata and matched pairs are the next steps.
+- **A satellite kept or dropped whole** (the practitioner, 2026-12-01: *"This workflow is still slow"*). Search a
+  satellite catalog has **Satellites**, a box for each platform found. Rio's sixteen-year workflow read 2,891 MODIS
+  files and kept Terra's rows only; it now reads Terra's 1,448, and the two 2024 lag workflows 92 files each, not 180.
 - **Fixed, from Copilot's sixth review of PR #15:** Measure area does not measure a published outline where a ring
   crosses itself, or where a hole crosses its part's edge between the points checked, as across a notch in a concave
   part. Papua New Guinea's outline crosses itself: 16 of geoBoundaries' 233 countries are now not measured.

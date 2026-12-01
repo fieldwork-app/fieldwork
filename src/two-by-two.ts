@@ -42,6 +42,7 @@ import type {DataTable} from './data-table.js';
 import type {EpiEstimate,IntervalLevel} from './epi-estimate.js';
 import type {ConventionalLabelSource} from './epi-estimate.js';
 import {estimateUnavailable,oddsRatio,quantileFor,riskDifference,riskRatio} from './epi-estimate.js';
+import {kernel} from './kernel.js';
 import type {RateTwoByTwoResult} from './two-by-two-rates.js';
 
 /** The conventional name a classic two-by-two results panel prints for each of these quantities, transcribed from a
@@ -99,10 +100,56 @@ export interface TwoByTwoResult {
   /** The same for the outcome column. A subject with an unrecorded outcome is in neither column. */
   outcomesLeftOut:string[];
   warnings:string[];
+  /** HOW FAR THE CONTRAST COULD BE CHANCE (experiment 237, step 1): the tests a trained reader reads beside the table,
+   *  in a results panel's order. Absent on a result saved before 0.211.0. */
+  tests?:TwoByTwoTest[];
+  /** Each cell's count were exposure and outcome unrelated, in a, b, c, d order: what the chi-squares lean on. */
+  expected?:[number,number,number,number];
   /** How a run read this table. `design` null means none was connected, so the measures carry
    *  neutral names. `rowProportion` null means a/(a+b) is no quantity under that design, so no
    *  surface may call it one. Absent only where `computeTwoByTwo` is called directly. */
   reading?:{design:string|null; rowProportion:string|null; withheld:string[]; notEstimable:string[]};
+}
+
+/** ONE TEST, its statistic where it has one and each p value the method gives. A p value says how often counts this
+ *  far from no association would arise by chance were there none; it is reported beside the estimates, never instead of
+ *  them, and nothing calls it significant. */
+export interface TwoByTwoTest {
+  name:string;
+  /** The chi-square, or null for an exact test, which has none. */
+  statistic:number|null;
+  oneTailed:number|null; twoTailed:number|null;
+  method:string;
+  conventionalLabel:string; conventionalLabelSource:ConventionalLabelSource;
+  /** Why it has no value, where it has none. */
+  unavailable:string|null;
+}
+
+/** THE TESTS OF ONE TABLE, from the kernel (experiment 237, step 1). Pearson's, the Mantel-Haenszel and Yates'
+ *  chi-squares each with the p of a chi-square on one degree of freedom; Fisher's exact test one- and two-tailed; the
+ *  mid-P exact test one-tailed, as the kernel computes it. Every chi-square divides by the four margins, so where no
+ *  subject is a case, or none is not, none of them has a value; the exact tests then have nothing to vary either. */
+export function twoByTwoTests(a:number,b:number,c:number,d:number,caseValue:string,nonCaseValue:string):TwoByTwoTest[]{
+  const label=(conventionalLabel:string)=>({conventionalLabel,conventionalLabelSource:RESULTS_PANEL});
+  const empty=!(a+c)?`No subject is "${caseValue}"`:!(b+d)?`No subject is "${nonCaseValue}"`:null;
+  const chi=(name:string,method:string,conventional:string,value:number):TwoByTwoTest=>empty
+    ?{name,statistic:null,oneTailed:null,twoTailed:null,method,...label(conventional),
+      unavailable:`${empty}, so a margin is zero and the chi-square has no value.`}
+    :{name,statistic:value,oneTailed:null,twoTailed:kernel.chi_square_p_value(value),method,...label(conventional),unavailable:null};
+  const exact=(name:string,method:string,conventional:string,one:number,two:number|null):TwoByTwoTest=>empty
+    ?{name,statistic:null,oneTailed:null,twoTailed:null,method,...label(conventional),
+      unavailable:`${empty}, so every table with these margins is this one and there is nothing to test.`}
+    :!Number.isFinite(one)||(two!==null&&!Number.isFinite(two))
+      ?{name,statistic:null,oneTailed:null,twoTailed:null,method,...label(conventional),
+        unavailable:'More than 100,000 tables share these margins, more than the exact test enumerates.'}
+    :{name,statistic:null,oneTailed:one,twoTailed:two,method,...label(conventional),unavailable:null};
+  return [
+    chi('chi-square, uncorrected','Pearson chi-square','Chi-square - uncorrected',kernel.pearson_chi_square(a,b,c,d)),
+    chi('chi-square, Mantel-Haenszel','Mantel-Haenszel chi-square','Chi-square - Mantel-Haenszel',kernel.mantel_haenszel_chi_square(a,b,c,d)),
+    chi('chi-square, corrected','Yates corrected chi-square','Chi-square - corrected (Yates)',kernel.yates_chi_square(a,b,c,d)),
+    exact('mid-P exact','mid-P exact','Mid-p exact',kernel.mid_p_exact_one_tailed(a,b,c,d),null),
+    exact('Fisher exact','Fisher exact','Fisher exact',kernel.fisher_exact_one_tailed(a,b,c,d),kernel.fisher_exact_two_tailed(a,b,c,d)),
+  ];
 }
 
 /** Below this many cases the normal approximations are doing most of the work. Reported, never
@@ -255,9 +302,16 @@ export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest):TwoByTw
     `This table also holds ${strataLeftOut.map(v=>`"${v}"`).join(', ')} in `
     +`"${exposureColumn}", left out of this comparison. Those subjects are in neither group, so `
     +'the totals below are of the two named groups and not of the table.');
+  // THE TESTS, and what the chi-squares lean on: each cell's count were the two columns unrelated.
+  const n=a+b+c+d;
+  const expected:[number,number,number,number]=[exposedTotal*(a+c)/n,exposedTotal*(b+d)/n,unexposedTotal*(a+c)/n,unexposedTotal*(b+d)/n];
+  const tests=twoByTwoTests(a,b,c,d,caseValue,nonCaseValue);
+  const smallest=Math.min(...expected);
+  if(a+c&&b+d&&smallest<SMALL_CELL)warnings.push(`The smallest expected count is ${smallest.toFixed(2)}, under `
+    +`${SMALL_CELL}: the chi-squares rest on an approximation there, and Fisher's exact test does not.`);
   return {kind:'two-by-two',request,cells,exposedTotal,unexposedTotal,
     caseTotal:a+c,nonCaseTotal:b+d,total:exposedTotal+unexposedTotal,
-    riskExposed,riskUnexposed,estimates,strataLeftOut,outcomesLeftOut,warnings};
+    riskExposed,riskUnexposed,estimates,strataLeftOut,outcomesLeftOut,warnings,tests,expected};
 }
 
 /** The sentence a reader should be given, with both groups named and the estimand said out loud.
@@ -328,14 +382,25 @@ export function twoByTwoReceipt(node:{id:string},result:TwoByTwoResult,runId:str
     +(result.reading?.withheld??[]).map(name=>`;\n  fw:withheldEstimate ${quote(name)}`).join('')
     +(result.reading?.notEstimable??[]).map(name=>`;\n  fw:notEstimable ${quote(name)}`).join('')
     +(result.reading?.design===null?`;\n  fw:noDesignDeclared true`:'')
+    +(result.expected?`;\n  fw:smallestExpectedCount ${num(Math.min(...result.expected))}`:'')
     +`.\n`
-    +estimateFacts+'\n';
+    +estimateFacts+'\n'
+    // THE TESTS, each with its method and the label a results panel prints for it (experiment 237, step 1).
+    +(result.tests??[]).map(test=>`${entity} fw:test [ a fw:AssociationTest; fw:testName ${quote(test.name)}; `
+      +`fw:testMethod ${quote(test.method)}; `
+      +(test.unavailable?`fw:testUnavailable ${quote(test.unavailable)}`
+        :[test.statistic===null?'':`fw:testStatistic ${num(test.statistic)}`,
+          test.oneTailed===null?'':`fw:pValueOneTailed ${num(test.oneTailed)}`,
+          test.twoTailed===null?'':`fw:pValueTwoTailed ${num(test.twoTailed)}`].filter(Boolean).join('; '))
+      +`; fw:conventionalLabel ${quote(test.conventionalLabel)}; fw:conventionalLabelSource ${quote(test.conventionalLabelSource)}; `
+      +`fw:conventionalLabelStatus "deduced" ].`).join('\n')+((result.tests??[]).length?'\n':'');
   return {nodeId:node.id,kind:'computation' as const,facts,rules:'',input:facts,conclusions:[],
     method:twoByTwoSentence(result)
       +' Each estimate names its interval method, and the conventional label a classic results panel'
       +' prints for the same quantity, read from that panel rather than from the original program.'
       +' No agreement with another program is claimed: the labels are a deduction from a rendering,'
       +' and the numbers are standard methods named honestly.'
+      +((result.tests??[]).length?' Its tests, chi-square and exact, are each named by method beside the estimates.':'')
       +' A contrast between two groups as they were supplied, not a measured effect: nothing'
       +' here adjusts for anything the two groups did not share.'
       +result.warnings.map(warning=>` ${warning}`).join('')};

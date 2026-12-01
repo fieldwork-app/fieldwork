@@ -98,6 +98,27 @@ export const METHOD_REFERENCES:Record<string,MethodReference>={
   // 2(3):e59, 2005, open access under the Creative Commons Attribution License. The expected count it defines -- the
   // area's share of all cases times the day's cases -- and its Poisson likelihood ratio, tested by shuffling the dates
   // across the case locations, are what `space-time-scan.ts` computes.
+  // THE TESTS OF ONE TABLE (experiment 237, step 1). Verified 2026-12-01 against Crossref's records, and PubMed's for
+  // Mantel and Haenszel, whose Crossref record has neither authors nor pages. Fisher's exact test is attributed to his
+  // 1935 paper, which works the exact test on a two-by-two; Crossref gives its first page only.
+  'Pearson chi-square':{published:'1900',citation:{type:'article',authors:[{family:'Pearson',given:'K'}],
+    title:'On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling',
+    container:'The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science',volume:'50',issue:'302',
+    pages:'157-175',doi:'10.1080/14786440009463897'}},
+  'Mantel-Haenszel chi-square':{published:'1959',citation:{type:'article',
+    authors:[{family:'Mantel',given:'N'},{family:'Haenszel',given:'W'}],
+    title:'Statistical aspects of the analysis of data from retrospective studies of disease',
+    container:'Journal of the National Cancer Institute',volume:'22',issue:'4',pages:'719-748',doi:'10.1093/jnci/22.4.719'}},
+  'Yates corrected chi-square':{published:'1934',citation:{type:'article',authors:[{family:'Yates',given:'F'}],
+    title:'Contingency tables involving small numbers and the χ2 test',
+    container:'Supplement to the Journal of the Royal Statistical Society',volume:'1',issue:'2',pages:'217-235',
+    doi:'10.2307/2983604'}},
+  'Fisher exact':{published:'1935',citation:{type:'article',authors:[{family:'Fisher',given:'R A'}],
+    title:'The logic of inductive inference',container:'Journal of the Royal Statistical Society',volume:'98',issue:'1',
+    pages:'39',doi:'10.2307/2342435'}},
+  'mid-P exact':{published:'1961',citation:{type:'article',authors:[{family:'Lancaster',given:'H O'}],
+    title:'Significance tests in discrete distributions',container:'Journal of the American Statistical Association',
+    volume:'56',issue:'294',pages:'223-234',doi:'10.1080/01621459.1961.10482105'}},
   'space-time permutation':{published:'2005',citation:{type:'article',
     authors:[{family:'Kulldorff',given:'M'},{family:'Heffernan',given:'R'},{family:'Hartman',given:'J'},
       {family:'Assunção',given:'R'},{family:'Mostashari',given:'F'}],
@@ -420,6 +441,28 @@ export function twoByTwoEquationNote(result:TwoByTwoResult,nodeId:string,
       .split(`\\mathrm{${SYMBOL[estimate.name]}}`).join(`\\mathrm{${SYMBOL[estimate.reportedAs]}}`);
   }
 
+  // THE TESTS (experiment 237, step 1), in the same letters, with n the four cells together. The chi-squares share a
+  // denominator, the product of the four margins; each p is a chi-square's on one degree of freedom.
+  const tests=(result.tests??[]).filter(test=>!test.unavailable);
+  if(tests.length){
+    const margins='(a+b)(c+d)(a+c)(b+d)';
+    const FORMULA:Record<string,string>={
+      'Pearson chi-square':`\\chi^2 = \\frac{n(ad-bc)^2}{${margins}}`,
+      'Mantel-Haenszel chi-square':`\\chi^2_{\\mathrm{MH}} = \\frac{(n-1)(ad-bc)^2}{${margins}}`,
+      'Yates corrected chi-square':`\\chi^2_{\\mathrm{Yates}} = \\frac{n\\left(\\lvert ad-bc\\rvert - n/2\\right)^2}{${margins}}`};
+    text+=`\n\nThe tests against no association, with $n = a+b+c+d = ${said(a+b+c+d)}$:`;
+    for(const test of tests){
+      used.push(test.method);
+      const p=(v:number)=>v<0.0001?'< 0.0001':`= ${v.toFixed(4)}`;
+      const ps=[test.oneTailed===null?'':`one-tailed $p ${p(test.oneTailed)}$`,
+        test.twoTailed===null?'':`two-tailed $p ${p(test.twoTailed)}$`].filter(Boolean).join(', ');
+      text+=FORMULA[test.method]
+        ?`\n\n**${test.name}**, ${test.method}:\n\n$$${FORMULA[test.method]} = ${round(test.statistic??0,2)}$$\n\n${ps}.`
+        :`\n\n**${test.name}**, ${test.method}: ${ps}.`;
+    }
+    text+=`\n\nThe exact tests sum the hypergeometric probabilities of the tables sharing these margins: Fisher's, `
+      +`those as probable as this one or less; mid-P, the same with half this table's own probability.`;
+  }
   const left=[...(result.reading?.withheld??[]),...(result.reading?.notEstimable??[])];
   if(left.length)text+=`\n\nNot reported under this design: ${left.join(', ')}.`;
   if(result.reading?.design===null)text+=`\n\nNo study design was connected, so these measures `

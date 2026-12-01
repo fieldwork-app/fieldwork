@@ -30,7 +30,7 @@
  *  a second arithmetic for the same quantity is how two surfaces come to disagree.
  */
 import type {Escape} from './types.js';
-import type {TwoByTwoResult} from './two-by-two.js';
+import type {TwoByTwoResult,TwoByTwoTest} from './two-by-two.js';
 import {twoByTwoGrid,twoByTwoEstimateRows} from './two-by-two.js';
 import {isRateLayout,rateTableMarkup,type RateTwoByTwoResult} from './two-by-two-rates.js';
 
@@ -108,6 +108,24 @@ export function twoByTwoEstimatesMarkup(result:TwoByTwoResult|RateTwoByTwoResult
     +`<th scope="col">Method</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
+/** A p value to four places, and below 0.0001 as that bound: Snow's chi-square has a p with dozens of zeros, and a
+ *  run of them says nothing a bound does not. */
+export const pValueText=(p:number|null):string=>p===null?'—':p<0.0001?'< 0.0001':p.toFixed(4);
+const statisticText=(value:number|null):string=>value===null?'—':value.toLocaleString('en-US',{maximumFractionDigits:value>=1?2:4});
+
+/** THE TESTS, under the estimates (experiment 237, step 1): each statistic, its p values, and its method by name. */
+export function twoByTwoTestsMarkup(tests:readonly TwoByTwoTest[],esc:Escape):string{
+  const rows=tests.map(test=>test.unavailable
+    ?`<tr><th scope="row">${esc(test.name)}</th><td colspan="3"><span class="tbt-absent" title="not computable, not zero">`
+      +`${esc(test.unavailable)}</span></td><td class="tbt-method">${esc(test.method)}</td></tr>`
+    :`<tr><th scope="row">${esc(test.name)}</th><td class="tbt-value">${esc(statisticText(test.statistic))}</td>`
+      +`<td class="tbt-value">${esc(pValueText(test.oneTailed))}</td><td class="tbt-value">${esc(pValueText(test.twoTailed))}</td>`
+      +`<td class="tbt-method">${esc(test.method)}</td></tr>`).join('');
+  return `<table class="two-by-two-estimates two-by-two-tests"><thead><tr>`
+    +`<th scope="col">Test</th><th scope="col">Chi-square</th><th scope="col">p, one-tailed</th>`
+    +`<th scope="col">p, two-tailed</th><th scope="col">Method</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
 /** Said wherever the measures carry neutral names, so the names read as a state and not a style. */
 export const NO_DESIGN='No study design is connected, so these measures are named by their arithmetic.';
 /** What to do about it, which only the application needs: a draft does not print it (2026-11-19). */
@@ -143,6 +161,7 @@ export function twoByTwoMarkup(result:TwoByTwoResult|RateTwoByTwoResult,esc:Esca
     // THE RATE LAYOUT HAS ITS OWN TABLE: events, units at risk and the rate, in a1, n1, a0, n0. Experiment 161, step 6.
     +(isRateLayout(result)?rateTableMarkup(result,esc):twoByTwoTableMarkup(result,esc))
     +reported
+    +(!isRateLayout(result)&&result.tests?.length?twoByTwoTestsMarkup(result.tests,esc):'')
     +(left.length?`<p class="tbt-warning muted">Not reported: ${esc(left.join(', '))}.</p>`:'')
     +(result.reading?.design===null&&!isRateLayout(result)?`<p class="tbt-warning muted" data-no-design>${esc(NO_DESIGN)} <span class="ui-only">${esc(NO_DESIGN_ACTION)}</span></p>`:'')
     +warnings
