@@ -92,7 +92,13 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
    takes the journal from OpenAlex's other locations where one has an ISSN. The example's search re-run to carry the
    new fields. **One table** (the practitioner, 2026-12-01: *"One table"*), the types its first keys, so the journals
    and the rest add up to the search.
-6. Also queued today, below: the Sierra Leone heat map; the audit of exercised and unexercised widget features; fewer
+6. **WorldPop's list moved to R2025A, for 0.212** (the practitioner, 2026-12-01: *"For WorldPop list yes, add to TODO and
+   include in one upcoming batch."*). `widgets/worldpop-catalogue.json` (taken 2026-10-22) offers the 2000–2020 series
+   only; WorldPop's Global2 R2025A covers 2015 to 2030, counts and age-and-sex structures by country at 100 m and 1 km
+   (REST aliases `G2_CN_POP_R25A_100m`, `G2_CN_Age_R25A_100m` and their 1 km forms). Age and sex by district is what
+   experiment 220's population asks for. FuturePop's SSP projections to 2100 are not this item: totals only, global
+   zips of 3.8 GB ([the reading](docs/research/worldpop-future-population-2026-12-01.md)).
+7. Also queued today, below: the Sierra Leone heat map; the audit of exercised and unexercised widget features; fewer
    satellite files read per period; the FETP informatics training's candidates
    ([the reading](docs/research/fetp-informatics-training-2026-12-01.md)).
 
