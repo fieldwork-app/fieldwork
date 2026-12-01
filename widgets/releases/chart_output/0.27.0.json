@@ -106,6 +106,10 @@
   {
    "kind": "fixed",
    "description": "A form chosen is drawn even where the step before made its own chart, such as Rate: Configure… previewed the form and a run drew the bars. The upstream chart's caption is kept after the form's (Copilot's review of PR #15)."
+  },
+  {
+   "kind": "fixed",
+   "description": "A row form is drawn from a case series that has been selected from, rather than the series it came from; the preview returns to bars after a row form has run; and two numbers against each other find their axis ends row by row, past 100,000 rows (Copilot's second review of PR #15)."
   }
  ],
  "evidence": {

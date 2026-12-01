@@ -308,18 +308,25 @@ function validateOnce(raw:unknown):Boundary{
   // merely meet. The probe is taken from the first vertex that is NOT on the other part's
   // outline; if every vertex is, the two parts trace the same line and containment is not what
   // is wrong with them.
+  if(partInsideAnother(parts))
+    throw new Error('One part of the area lies inside another. Parts must be separate, or sit in an interior ring.');
+  if(east===west||north===south)throw new Error('The selected area is too small or has zero area.');
+  return structuredClone(raw) as unknown as Boundary;
+}
+
+/** ONE PART INSIDE ANOTHER, not in its hole: the same ground twice. Refused in a drawn outline; kept in a published one,
+ *  where Measure area asks it before adding the parts (Copilot's second review of PR #15). */
+export function partInsideAnother(parts:readonly (readonly (readonly Position[])[])[]):boolean{
   const onRing=ringTouches;
   for(let a=0;a<parts.length;a++)for(let b=0;b<parts.length;b++){
     if(a===b)continue;
     // Nor on its holes (2026-11-12): Gwangju's and Daegu's vertices lie on the edge of the hole South Jeolla and North
     // Gyeongsang leave for them, which ray casting may read as outside the hole, so South Korea's 17 provinces were refused.
-    const probe=parts[b][0].find(vertex=>!parts[a].some(ring=>onRing(ring,vertex)));
+    const probe=parts[b]![0]!.find(vertex=>!parts[a]!.some(ring=>onRing(ring as Position[],vertex)));
     if(!probe)continue;
-    if(encloses(parts[a][0],probe)&&!parts[a].slice(1).some(hole=>encloses(hole,probe)))
-      throw new Error('One part of the area lies inside another. Parts must be separate, or sit in an interior ring.');
+    if(encloses(parts[a]![0] as Position[],probe)&&!parts[a]!.slice(1).some(hole=>encloses(hole as Position[],probe)))return true;
   }
-  if(east===west||north===south)throw new Error('The selected area is too small or has zero area.');
-  return structuredClone(raw) as unknown as Boundary;
+  return false;
 }
 
 /** A stable fingerprint of a boundary's coordinates, for telling "as published" from "edited".

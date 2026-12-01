@@ -13,7 +13,8 @@
     "doi": "bibo:doi",
     "abstract": "dcterms:abstract",
     "venue": "urn:fieldwork:venueAsGiven",
-    "authorships": {"@id": "dcterms:creator", "@container": "@list", "@context": {"name": "foaf:name"}},
+    "authorships": {"@id": "bibo:authorList", "@container": "@list", "@context": {"name": "foaf:name"}},
+    "creators": {"@id": "dcterms:creator", "@type": "@id"},
     "partOf": {"@id": "dcterms:isPartOf", "@context": {"title": "dcterms:title", "issn": "bibo:issn", "issns": "bibo:issn"}}
   }
 }

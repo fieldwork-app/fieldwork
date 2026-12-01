@@ -621,7 +621,7 @@
     {
      "version": "0.27.0",
      "path": "widgets/releases/chart_output/0.27.0.json",
-     "sha256": "221c21419855f87b98d1c624ed37ef65dd48b2a4d4cc2aa75cb3ff99100b506c"
+     "sha256": "9375655a3fef3a7d703241d405da15bceee2d43ea2f57eff4626823a214b85da"
     }
    ]
   },
@@ -1788,7 +1788,7 @@
   {
    "id": "urn:fieldwork:widget:measure_area",
    "nodeType": "measure_area",
-   "currentVersion": "0.3.0",
+   "currentVersion": "0.4.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1804,6 +1804,11 @@
      "version": "0.3.0",
      "path": "widgets/releases/measure_area/0.3.0.json",
      "sha256": "9c484e27a4464bdad743e7e11d0cf67dee8eff4cdb6eea67b429a9aef3a5b062"
+    },
+    {
+     "version": "0.4.0",
+     "path": "widgets/releases/measure_area/0.4.0.json",
+     "sha256": "b546d45fddea3e367f70e3865ea3eb65710d24b7e331cc655f33a7f0ea47701a"
     }
    ]
   },
@@ -4033,7 +4038,7 @@
     {
      "version": "0.4.0",
      "path": "widgets/releases/find_literature_for_terms/0.4.0.json",
-     "sha256": "be7370668c3eded648d1889d0d02e82b7eb6b2ed30bb3b3863b50a3b35799092"
+     "sha256": "b1d0e8adc4dcd01d400f9fa3a0701debb1fb34db287c48d6d6f0ba3176ba4de3"
     }
    ]
   },

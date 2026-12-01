@@ -58,5 +58,15 @@ test('each of the four forms is chosen in Configure…, drawn in Results, and of
     await pick.selectOption({label:'A'});
     if(form==='heatmap')await expect(host.locator('input[type="radio"]')).toHaveCount(2);
   }
+  // BARS AGAIN, AFTER A ROW FORM HAS RUN: the preview is bars, not the last row form the run drew (Copilot's second review
+  // of PR #15).
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="chart"]').click();
+  await page.locator('#configure-step').click();
+  const dialog=page.locator('#chart-config');
+  await dialog.locator('#chart-figure').selectOption('bars');
+  const preview=dialog.locator('#chart-config-preview');
+  await expect(preview.locator('path[aria-roledescription="bar"]').first()).toBeVisible({timeout:20000});
+  await expect(preview.locator('select')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

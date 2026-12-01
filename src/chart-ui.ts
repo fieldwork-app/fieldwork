@@ -262,6 +262,11 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
         &&(draft.keyColumn!==node.params.keyColumn||draft.panelsBy!==node.params.panelsBy
           ||(draft.panelColumns??[]).join('\u0000')!==(node.params.panelColumns??[]).join('\u0000')||!chart);
       if(isPointForm(draft.figure)&&arrivedTable)chart=formChart(arrivedTable,draft.figure,draft.points);
+      // LEAVING A ROW FORM: the run's chart is that form's, so the preview is rebuilt from what arrived, a chart made upstream
+      // first, as the run will (Copilot's second review of PR #15: Bars previewed the last row form).
+      else if(chart?.points&&arrivedTable){const up=arrivedTable as import('./data-table.js').DataTable&{chart?:import('./results.js').ChartSummary;series?:unknown};
+        chart=up.series?(await import('./case-series.js')).seriesChart(up.series as Parameters<typeof import('./case-series.js').seriesChart>[0])
+          :up.chart??tableChart(arrivedTable,draft.keyColumn,draft.panelsBy,declaredScales,draft.panelColumns);}
       else if(recount)chart=tableChart(arrivedTable!,draft.keyColumn,draft.panelsBy,declaredScales,draft.panelColumns);
       if(!chart){host.innerHTML='<p class="muted">Run the workflow to preview this chart here.</p>';return;}
       if(draft.barOrder&&draft.barOrder!=='category')chart={...chart,barOrder:draft.barOrder};

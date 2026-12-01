@@ -60,13 +60,15 @@ export async function runChartOutput(ctx:StepContext<'chart_output'>):Promise<un
       // kind of date, as the retired `series` port's did (2026-11-12, Chart's ports standardized: Table and Polygon summaries).
       // WHAT THE SOURCES DECLARED, followed to this chart by column name (experiment 211).
       const said=scalesOf(declaredUpstream(workflow.nodes,workflow.edges,node.id));
-      if(arrived.series){const series=arrived.series as Parameters<typeof seriesChart>[0];const drawn=seriesChart(series);const source=recordsEdge.from;
+      // A ROW FORM CHOSEN IS DRAWN FROM THE ROWS, even from a case series: Select rows keeps the series it was given, so the
+      // shortcut below drew the original curve, not the rows chosen (Copilot's second review of PR #15).
+      if(arrived.series&&!isPointForm(node.params.figure)){const series=arrived.series as Parameters<typeof seriesChart>[0];const drawn=seriesChart(series);const source=recordsEdge.from;
         // A series split by an ordinal column is drawn in its declared order, panel by panel and in the stack.
         const by=drawn.groupedBy?said[drawn.groupedBy]:undefined;
         const chart=by&&drawn.panels?{...drawn,panels:inDeclaredOrder(drawn.panels,p=>p,by)}:drawn;
         const facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n<urn:fieldwork:run:${runId}:view:${node.id}> a fw:ChartView, prov:Activity; prov:used <urn:fieldwork:run:${runId}:output:${source}>; fw:groupingField "period"; fw:eventDateKind ${JSON.stringify(series.dateKind)}.\n`+chartSpecificationFacts(node,runId,source,chart,series.weightField?'numeric-total':'record-count');
         value={...structuredClone(arrived) as unknown as DisplayValue,chart,rows:[],centers:[]};receipts.push({nodeId:node.id,kind:'presentation',facts,rules:'',input:facts,conclusions:[],method:chart.caption});return value;}
-      const chart=arrived.series
+      const chart=arrived.series&&!isPointForm(node.params.figure)
         ?seriesChart(arrived.series as Parameters<typeof seriesChart>[0])
         // A table that already carries its own chart keeps it. A rate's chart states the
         // vintage disagreement and the groups it could not report, which a chart derived

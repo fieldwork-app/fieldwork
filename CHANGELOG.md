@@ -14,6 +14,10 @@ shown in a local build is not a claim that it has been published.
   through time, the range of each subject, a heat map, and two numbers against each other. A subject is picked from a
   list under the chart or by clicking a mark. Nothing is added up; rows with no value are counted in the caption. A form chosen is drawn
   even where the step before made its own chart, such as Rate, keeping that chart's caption.
+- **Fixed, from Copilot's second review:** Measure area does not measure a published outline with one part inside
+  another, which would count that ground twice; the works' JSON-LD gives authors in order under `bibo:authorList`, each
+  also a `dcterms:creator`; a row form is drawn from a selected case series; Chart's preview returns to bars after a row
+  form has run; and two numbers against each other build their figure past 100,000 rows.
 - **Elevation: Copernicus DEM, read over areas** (experiment 235, the practitioner, 2026-12-01). Find satellite products
   has an elevation topic: Copernicus DEM GLO-90 on Planetary Computer, the surface's height above EGM2008 at 90 m, roofs
   and treetops included, no account. It has no dates, so Search a satellite catalog searches it without them, and Sample

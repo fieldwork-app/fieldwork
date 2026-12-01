@@ -320,6 +320,26 @@ test('the works as JSON lines: one a line, every field, read back as written',as
   assert.deepEqual(JSON.parse(added.trimEnd().split('\n').at(-1)).foundBy,'SciELO');
 });
 
+/** EACH AUTHOR A CREATOR, THE ORDER A LIST (Copilot's second review of PR #15): `authorships` sat under dcterms:creator
+ *  with @list, so the list itself was the work's creator and `?work dcterms:creator ?a . ?a foaf:name ?n` found nobody.
+ *  The order is now bibo:authorList, and each author is also linked by dcterms:creator, by the same node. */
+test('the works as JSON-LD: the authors in order under bibo:authorList, each also a dcterms:creator',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const context=JSON.parse(await readFile(new URL('../ontology/literature-works.context.jsonld',import.meta.url),'utf8'))['@context'];
+  assert.deepEqual([context.authorships['@id'],context.authorships['@container']],['bibo:authorList','@list']);
+  assert.deepEqual([context.creators['@id'],context.creators['@type']],['dcterms:creator','@id']);
+  const run=await searchLiterature({query,sources:['openalex','europe-pmc','pmc'],by:ME,now,wait:noWait,fetchJson:fetchFrom()});
+  const lines=worksJsonl(run).trimEnd().split('\n').map(l=>JSON.parse(l)).filter(w=>w.authorships?.length);
+  assert.ok(lines.length>0);
+  for(const w of lines){
+    // The same nodes, in the same order: an ORCID iD's IRI where there is one, a node of the line otherwise.
+    assert.deepEqual(w.creators,w.authorships.map(a=>a['@id']),`${w['@id']}: every listed author is a creator`);
+    assert.equal(new Set(w.creators).size,w.creators.length);
+  }
+  const pigott=lines.find(w=>w.authorships[0].orcid==='0000-0002-6731-4034');
+  assert.equal(pigott.creators[0],'https://orcid.org/0000-0002-6731-4034');
+});
+
 /** A COUNT OF WORKS IS SAID AS WORKS (2026-11-30, the fourth gap of experiment 234's spike: the charts were titled "rows
  *  by venue" and "rows by year", the axis "value", the table "a value in an unstated unit"). */
 import {groupTable} from '../build/group-table.js';
@@ -348,7 +368,7 @@ test('each line names its work in standard terms, by the context Fieldwork publi
   const context=JSON.parse(readFileSync(new URL('../ontology/literature-works.context.jsonld',import.meta.url)))['@context'];
   assert.equal(context.title,'dcterms:title');assert.equal(context.doi,'bibo:doi');
   assert.equal(context.Journal,'bibo:Journal');assert.equal(context.BibliographicResource,'dcterms:BibliographicResource');
-  assert.equal(context.authorships['@id'],'dcterms:creator');assert.equal(context.partOf['@context'].issn,'bibo:issn');
+  assert.equal(context.authorships['@id'],'bibo:authorList');assert.equal(context.creators['@id'],'dcterms:creator');assert.equal(context.partOf['@context'].issn,'bibo:issn');
   const run=await searchLiterature({query,sources:['openalex'],by:ME,now,wait:noWait,fetchJson:fetchFrom()});
   const line=JSON.parse(worksJsonl(run).split('\n')[0]);
   assert.match(line['@context'],/ontology\/literature-works\.context\.jsonld$/);

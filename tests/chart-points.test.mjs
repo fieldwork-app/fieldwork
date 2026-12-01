@@ -87,3 +87,31 @@ test('a Rate drawn as Range of each is drawn as the range when run, its own capt
   assert.equal(chart.points.rows.length,3);
   assert.match(chart.caption,/ordered by each group's median/);
 });
+
+/** A CASE SERIES SELECTED, THEN DRAWN AS DOTS (Copilot's second review of PR #15): Select rows keeps the series it was
+ *  given, and the series shortcut drew the original curve instead of the rows chosen and the form chosen. */
+test('Cases by period, then Select rows, drawn as dots: the rows selected, as dots',async()=>{
+  const {executeWorkflow,validateWorkflow}=await import('../build/core.js');
+  const rows=[];for(let d=1;d<=12;d++)for(const p of ['A','B','C','D','E','F','G','H'])
+    rows.push({key:{date:`2024-01-${String(d).padStart(2,'0')}`,place:p},value:(d*3+p.charCodeAt(0))%7+1});
+  const data={kind:'data-table',keys:['date','place'],valueField:'cases',rowCount:rows.length,missingValueCount:0,rows};
+  const w={schema:'fieldwork/workflow/1',id:'cs',name:'Cases by place',nodes:[
+    {id:'t',type:'table_input',x:0,y:0,params:{label:'Cases',keys:data.keys,valueField:'cases',data}},
+    {id:'cs',type:'case_series',x:0,y:0,params:{label:'By day',source:'table',dateField:'date',dateKind:'onset',period:'day',weightField:'cases',splitBy:'place'}},
+    {id:'sel',type:'select_rows',x:0,y:0,params:{label:'Seven places',keyColumn:'place',values:['A','B','C','D','E','F','G']}},
+    {id:'chart',type:'chart_output',x:0,y:0,params:{label:'Dots',figure:'dots',renderer:'vega-lite',points:{along:'period',pickBy:'place'}}}],
+    edges:[{id:'1',from:'t',to:'cs',port:'cases'},{id:'2',from:'cs',to:'sel',port:'records'},{id:'3',from:'sel',to:'chart',port:'records'}]};
+  const result=await executeWorkflow(validateWorkflow(w),async()=>[]);
+  const chart=result.outputs.find(o=>o.nodeId==='chart').chart;
+  assert.ok(chart.points,'drawn as dots, not as the series it came from');
+  assert.equal(chart.points.rows.length,7*12,'the seven places selected, not all eight');
+});
+
+/** TWO NUMBERS OVER A LARGE TABLE (Copilot's second review of PR #15): the axis ends were found by spreading every value
+ *  into Math.min and Math.max, past JavaScript's argument limit below the 250,000 rows these forms accept. */
+test('two numbers against each other over 250,000 rows build their figure',()=>{
+  const n=250_000,rows=Array.from({length:n},(_,i)=>({key:{site:`s${i%5000}`,depth:String(i%997+0.5)},value:i%311}));
+  const big={kind:'data-table',keys:['site','depth'],valueField:'value',rowCount:n,missingValueCount:0,rows};
+  const c=pointChart(big,'xy',{x:'depth'});
+  assert.doesNotThrow(()=>chartVegaSpec(c,{label:'c',figure:'xy',points:{x:'depth'}}));
+});

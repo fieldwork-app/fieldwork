@@ -44,3 +44,16 @@ test('a study area keeps a published outline as published, and holds one changed
   const changed={...params,geometry:{type:'MultiPolygon',coordinates:[[square(0,0,4)],[square(1,1,1.5)]]}};
   assert.throws(()=>validateAreaParams(changed),/One part of the area lies inside another/);
 });
+
+/** A PUBLISHED OUTLINE IS NOT MEASURED WHERE ITS PARTS OVERLAP (Copilot's second review of PR #15). One part inside
+ *  another, not in its hole, is the same ground twice: kept as published for showing and joining, but Measure area adding
+ *  the parts would record 17 for an outline that covers 16. It says so instead. */
+test('Measure area does not count twice the ground of a part published inside another',async()=>{
+  const {measureArea}=await import('../build/area-measurement.js');
+  const geometry={type:'MultiPolygon',coordinates:[[square(0,0,4)],[square(1,1,1)]]};
+  const area={kind:'study-area',areaId:'urn:x:area',geometryId:'urn:x:geom',boundary:geometry};
+  assert.throws(()=>measureArea({id:'m',type:'measure_area',x:0,y:0,params:{unit:'km2'}},area,'run'),/inside another/);
+  // Separate parts are measured as before.
+  const apart={...area,boundary:{type:'MultiPolygon',coordinates:[[square(0,0,1)],[square(5,5,1)]]}};
+  assert.ok(measureArea({id:'m',type:'measure_area',x:0,y:0,params:{unit:'km2'}},apart,'run').value.measurement);
+});

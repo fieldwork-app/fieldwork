@@ -241,8 +241,11 @@ export function pointVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
         color:{field:'y',type:'quantitative' as const,title:yTitle,scale:{range:[...ORDERED_PALETTE]},legend:{orient:'top' as const,gradientLength:260}},
         ...faded(1,0.2),tooltip:tip}};
   }else{
-    const xs=p.rows.map(r=>r.x as number),ys=p.rows.map(r=>r.y!);
-    const lo=Math.min(...xs,...(p.diagonal?ys:[])),hi=Math.max(...xs,...(p.diagonal?ys:[]));
+    // THE AXIS ENDS FOUND ROW BY ROW: spread into Math.min, 250,000 values passed JavaScript's argument limit and stopped
+    // the run (Copilot's second review of PR #15).
+    let lo=Infinity,hi=-Infinity;
+    for(const r of p.rows){const x=r.x as number;if(x<lo)lo=x;if(x>hi)hi=x;
+      if(p.diagonal&&r.y!==null){if(r.y<lo)lo=r.y;if(r.y>hi)hi=r.y;}}
     const scale=p.diagonal?{scale:{domain:[lo,hi],nice:false,zero:false}}:{scale:{zero:false}};
     body={height:p.diagonal?width*0.75:360,layer:[
       ...(p.diagonal?[{data:{values:[{x:lo,y:lo},{x:hi,y:hi}]},mark:{type:'line' as const,strokeDash:[6,4],color:FIGURE_ROLE.quietInk},

@@ -33,3 +33,10 @@ dialog, measures a made-up district step by step in the unit you have chosen.
 ## Where it is used
 
 No worked example uses it today.
+
+## History
+
+### 2026-12-01 · A published outline whose parts overlap is not measured (0.4.0)
+
+An outline kept as it was published may have one part inside another, not in its hole. Adding the parts would count
+that ground twice, so the step says so and measures nothing. Found by Copilot's review of the release.

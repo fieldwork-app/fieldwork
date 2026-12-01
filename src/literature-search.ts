@@ -265,7 +265,11 @@ function linked(w:Work&{addedBy?:string;addedAt?:string;foundBy?:string}):Record
   const {issn,issns,journal,authorships,...rest}=w;
   return {'@context':WORKS_CONTEXT,'@id':w.doi?`https://doi.org/${w.doi}`:w.ids.openalex?`https://openalex.org/${w.ids.openalex}`:`urn:fieldwork:work:${w.key}`,
     '@type':'BibliographicResource',...rest,
-    ...(authorships?{authorships:authorships.map(a=>({...(a.orcid?{'@id':`https://orcid.org/${a.orcid}`}:{}),...a}))}:{}),
+    // THE ORDER IN bibo:authorList, EACH AUTHOR ALSO A dcterms:creator (Copilot's second review of PR #15): with the list
+    // under dcterms:creator, the list itself was the creator and a query for a work's creators found none. An author with
+    // no ORCID iD is a node of this line, so the list and the creator name the same author.
+    ...(authorships?.length?(ids=>({authorships:authorships.map((a,i)=>({'@id':ids[i],...a})),creators:ids}))(
+      authorships.map((a,i)=>a.orcid?`https://orcid.org/${a.orcid}`:`_:author${i+1}`)):{}),
     ...(issn||journal?{partOf:{'@type':'Journal',...(journal?{title:journal}:{}),...(issn?{issn}:{}),...(issns?.length?{issns}:{})}}:{})};
 }
 /** ONE JOURNAL, ONE ISSN, ACROSS THE SOURCES (2026-11-30). OpenAlex names each journal's linking ISSN (ISSN-L) and the
