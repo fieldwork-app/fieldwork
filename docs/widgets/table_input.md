@@ -235,6 +235,12 @@ It does not choose between rows that disagree. The table stays as read until a l
 
 ## History
 
+### 2026-11-30 · The palette says wide or long
+
+The hover text on the palette said *"Import a long-format table keyed by declared columns"*, a month after the step
+began reading wide files (the practitioner, 2026-11-30: *"Note that tabular data still says it will import long format
+table"*). It now says it reads a CSV, Excel or Stata file, wide or long, into a table.
+
 ### 2026-11-29 · Shown wide in every view (0.26.1)
 
 Data quality's Records, Quick look, the import's status line and the node on the canvas now show a wide file as

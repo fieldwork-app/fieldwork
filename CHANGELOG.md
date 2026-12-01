@@ -5,6 +5,10 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.210.0 — In development
 
+- **The palette's hover text says what a step does now.** Tabular data said it imports *"a long-format table"*; it
+  reads wide or long (the practitioner, 2026-11-30: *"Note that tabular data still says it will import long format
+  table"*). Comparison map, retired, sent people to Compare point sets, retired too; it now names Mean center and
+  Measure distance. A test now fails when a hover text names a retired step.
 - **Find literature reads every page** (literature as data; the first gap of experiment 234's spike: a first page is
   ranked by relevance, so a curve or a ranking drawn from it is of the ranking, not of the literature). OpenAlex by
   cursor with a key, and by page number to 10,000 without one (measured: a cursor without a key answers 401); Europe
