@@ -1,0 +1,133 @@
+/** CAN THIS OUTLINE BE MEASURED BY ADDING ITS PARTS? (Copilot's reviews of PR #15, four rounds.) Not where two parts share
+ *  ground, nor where a hole lies outside its part: adding the parts would count shared ground twice, and subtracting a
+ *  stray hole would take away ground the part never covered. A published outline is kept as published for showing and
+ *  joining; this asks only whether it can be measured. Measure area's run and Configure…'s preview both ask it.
+ *
+ *  Each round found a case the last check missed: one part inside another; edges that cross; overlaps along shared lines
+ *  and identical parts; a hole outside its part. Clipping each pair of parts with polyclip-ts settles all of them by area,
+ *  and took 544 seconds for the world's 5,353 holes alone (measured 2026-12-01), so this answers the same questions by
+ *  points, cheaply:
+ *  - a hole is outside its part where any of its vertices or edge midpoints is outside the part's shell;
+ *  - two parts share ground where a vertex or an edge midpoint of one lies strictly inside the other (not in its hole),
+ *    where their edges properly cross, or where all of one's outline lies on the other's (identical parts).
+ *  Edge midpoints catch two parts overlapping along shared lines, whose vertices all lie on each other's outlines. Parts
+ *  that only touch, as neighbouring municipalities do along a border, have nothing strictly inside each other and are
+ *  measured. Only parts whose boxes meet are compared, and every ring is indexed in bands of latitude, so a point is
+ *  tested against the few edges near it. */
+import type {Boundary,Position} from './types.js';
+
+type Rings=Position[][];
+type Where='in'|'out'|'on';
+interface RingIndex {ring:Position[]; south:number; band:number; bands:number[][]}
+
+function indexRing(ring:Position[]):RingIndex{
+  let south=Infinity,north=-Infinity;for(const p of ring){if(p[1]<south)south=p[1];if(p[1]>north)north=p[1];}
+  const n=Math.max(1,Math.ceil(ring.length/8)),band=((north-south)||1)/n;
+  const bands:number[][]=Array.from({length:n},()=>[]);
+  const at=(y:number)=>Math.min(n-1,Math.max(0,Math.floor((y-south)/band)));
+  for(let i=0;i<ring.length-1;i++){const a=ring[i]![1],b=ring[i+1]![1];
+    for(let k=at(Math.min(a,b));k<=at(Math.max(a,b));k++)bands[k]!.push(i);}
+  return {ring,south,band,bands};
+}
+const TOUCH=1e-12;
+function where(ix:RingIndex,p:Position):Where{
+  const k=Math.floor((p[1]-ix.south)/ix.band);
+  const edges=ix.bands[Math.min(ix.bands.length-1,Math.max(0,k))];
+  if(!edges||p[1]<ix.south-TOUCH)return 'out';
+  let inside=false;
+  for(const i of edges){const a=ix.ring[i]!,b=ix.ring[i+1]!;
+    // ON THE EDGE: collinear, and within its box.
+    const cross=(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
+    if(Math.abs(cross)<=TOUCH*Math.max(1,Math.hypot(b[0]-a[0],b[1]-a[1]))&&p[0]>=Math.min(a[0],b[0])-TOUCH&&p[0]<=Math.max(a[0],b[0])+TOUCH
+      &&p[1]>=Math.min(a[1],b[1])-TOUCH&&p[1]<=Math.max(a[1],b[1])+TOUCH)return 'on';
+    if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+  }
+  return inside?'in':'out';
+}
+/** A point against a part: inside its shell and in none of its holes. */
+function partWhere(ix:RingIndex[],p:Position):Where{
+  const o=where(ix[0]!,p);if(o!=='in')return o;
+  for(const h of ix.slice(1)){const w=where(h,p);if(w==='on')return 'on';if(w==='in')return 'out';}
+  return 'in';
+}
+const probes=(rings:Rings)=>rings.flatMap(r=>r.slice(0,-1).flatMap((p,i)=>[p,[(p[0]+r[i+1]![0])/2,(p[1]+r[i+1]![1])/2] as Position]));
+const boxOf=(ring:readonly Position[])=>{let w=Infinity,s=Infinity,e=-Infinity,n=-Infinity;
+  for(const [x,y] of ring){if(x<w)w=x;if(x>e)e=x;if(y<s)s=y;if(y>n)n=y;}return [w,s,e,n] as const;};
+type Box=readonly [number,number,number,number];
+type Edge=[Position,Position];
+/** A part's probes and edges in a grid over its box, built once, so a pair reads only the cells where both boxes are. */
+interface Gridded {box:Box; cols:number; rows:number; w:number; h:number; points:Position[][]; edges:Edge[][]; pointCount:number}
+function gridPart(rings:Rings,box:Box):Gridded{
+  const pts=probes(rings),n=Math.max(1,Math.ceil(Math.sqrt(pts.length/4)));
+  const g:Gridded={box,cols:n,rows:n,w:((box[2]-box[0])||1)/n,h:((box[3]-box[1])||1)/n,
+    points:Array.from({length:n*n},()=>[]),edges:Array.from({length:n*n},()=>[]),pointCount:pts.length};
+  for(const p of pts)g.points[cell(g,p[0],p[1])]!.push(p);
+  for(const r of rings)for(let k=0;k<r.length-1;k++){const e:Edge=[r[k]!,r[k+1]!];
+    const [c0,r0]=colRow(g,Math.min(e[0][0],e[1][0]),Math.min(e[0][1],e[1][1])),[c1,r1]=colRow(g,Math.max(e[0][0],e[1][0]),Math.max(e[0][1],e[1][1]));
+    for(let y=r0;y<=r1;y++)for(let x=c0;x<=c1;x++)g.edges[y*g.cols+x]!.push(e);}
+  return g;
+}
+function colRow(g:Gridded,x:number,y:number):[number,number]{
+  return [Math.min(g.cols-1,Math.max(0,Math.floor((x-g.box[0])/g.w))),Math.min(g.rows-1,Math.max(0,Math.floor((y-g.box[1])/g.h)))];}
+const cell=(g:Gridded,x:number,y:number)=>{const [c,r]=colRow(g,x,y);return r*g.cols+c;};
+const within=(p:Position,b:Box)=>p[0]>=b[0]&&p[0]<=b[2]&&p[1]>=b[1]&&p[1]<=b[3];
+function inBox<T>(g:Gridded,b:Box,of:'points'|'edges',keep:(t:T)=>boolean):T[]{
+  const [c0,r0]=colRow(g,b[0],b[1]),[c1,r1]=colRow(g,b[2],b[3]),out:T[]=[],seen=new Set<T>();
+  for(let y=r0;y<=r1;y++)for(let x=c0;x<=c1;x++)for(const t of g[of][y*g.cols+x]! as T[])if(!seen.has(t)&&keep(t)){seen.add(t);out.push(t);}
+  return out;
+}
+const pointsIn=(g:Gridded,b:Box)=>inBox<Position>(g,b,'points',p=>within(p,b));
+const edgesIn=(g:Gridded,b:Box)=>inBox<Edge>(g,b,'edges',e=>Math.max(e[0][0],e[1][0])>=b[0]&&Math.min(e[0][0],e[1][0])<=b[2]
+  &&Math.max(e[0][1],e[1][1])>=b[1]&&Math.min(e[0][1],e[1][1])<=b[3])
+  .sort((x,y)=>Math.min(x[0][0],x[1][0])-Math.min(y[0][0],y[1][0]));
+
+/** Edges of two parts that properly cross: through each other, not meeting at an end or along a line. Both lists sorted
+ *  from west to east. */
+function properlyCross(E:Edge[],F:Edge[]):boolean{
+  const west=(e:Edge)=>Math.min(e[0][0],e[1][0]),east=(e:Edge)=>Math.max(e[0][0],e[1][0]);
+  const side=(p:Position,q:Position,r:Position)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+  const proper=(a:Position,b:Position,c:Position,d:Position)=>{const d1=side(c,d,a),d2=side(c,d,b),d3=side(a,b,c),d4=side(a,b,d);
+    return ((d1>0&&d2<0)||(d1<0&&d2>0))&&((d3>0&&d4<0)||(d3<0&&d4>0));};
+  let i=0,j=0,activeE:Edge[]=[],activeF:Edge[]=[];
+  while(i<E.length||j<F.length){
+    const fromE=j>=F.length||(i<E.length&&west(E[i]!)<=west(F[j]!));
+    const e=fromE?E[i++]!:F[j++]!,x=west(e);
+    const others=(fromE?activeF:activeE).filter(o=>east(o)>=x);
+    if(fromE)activeF=others;else activeE=others;
+    for(const o of others)if(proper(e[0],e[1],o[0],o[1]))return true;
+    (fromE?activeE:activeF).push(e);
+  }
+  return false;
+}
+
+export function measurementFault(boundary:Boundary|undefined|null):string|null{
+  if(!boundary||(boundary.type!=='Polygon'&&boundary.type!=='MultiPolygon'))return null;
+  const parts=(boundary.type==='Polygon'?[boundary.coordinates]:boundary.coordinates) as Rings[];
+  const indexes=new Map<number,RingIndex[]>(),grids=new Map<number,Gridded>();
+  const ix=(i:number)=>{let x=indexes.get(i);if(!x){x=parts[i]!.map(indexRing);indexes.set(i,x);}return x;};
+  const gridOf=(i:number)=>{let x=grids.get(i);if(!x){x=gridPart(parts[i]!,box[i]!);grids.set(i,x);}return x;};
+  // EACH HOLE WITHIN ITS PART'S SHELL.
+  for(let i=0;i<parts.length;i++){const rings=parts[i]!;if(rings.length<2)continue;
+    const [w,s,e,n]=boxOf(rings[0]!),shell=ix(i)[0]!;
+    for(const hole of rings.slice(1)){const [hw,hs,he,hn]=boxOf(hole);
+      if(hw<w||hs<s||he>e||hn>n||probes([hole]).some(p=>where(shell,p)==='out'))
+        return 'A hole in this outline lies outside its part, as it was published, so its area would take away ground the part never covered.';}}
+  if(parts.length<2)return null;
+  // PARTS WHOSE BOXES MEET, by a sweep from west to east; then their points, their edges, and their outlines.
+  const box=parts.map(rings=>boxOf(rings[0]!));
+  const order=parts.map((_,i)=>i).sort((a,b)=>box[a]![0]-box[b]![0]);
+  const shares='Two parts of this outline share ground, as it was published, so its area would count that ground twice.';
+  for(let i=0;i<order.length;i++){const a=order[i]!,A=box[a]!;
+    for(let j=i+1;j<order.length;j++){const b=order[j]!,B=box[b]!;if(B[0]>A[2])break;
+      if(B[1]>A[3]||A[1]>B[3])continue;
+      // ONLY WHERE BOTH BOXES ARE: a point outside the other's box is outside it, and an edge outside cannot cross it.
+      const both:Box=[Math.max(A[0],B[0]),Math.max(A[1],B[1]),Math.min(A[2],B[2]),Math.min(A[3],B[3])];
+      const sa=gridOf(a),sb=gridOf(b),pa=pointsIn(sa,both),pb=pointsIn(sb,both);
+      const inB=pa.map(p=>partWhere(ix(b),p)),inA=pb.map(p=>partWhere(ix(a),p));
+      if(inB.includes('in')||inA.includes('in'))return shares;
+      // IDENTICAL, or one outline wholly on the other's: the same ground, with nothing strictly inside.
+      if((pb.length===sb.pointCount&&inA.every(w=>w==='on'))||(pa.length===sa.pointCount&&inB.every(w=>w==='on')))return shares;
+      if(properlyCross(edgesIn(sa,both),edgesIn(sb,both)))return shares;
+    }}
+  return null;
+}

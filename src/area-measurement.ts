@@ -1,7 +1,8 @@
 import type {NodeSpec, WorkflowNode, AreaUnit} from './types.js';
 import type {AreaValue,Receipt} from './results.js';
 import {calculateArea,formatArea,AREA_UNITS,validateAreaUnit} from './area-computation.js';
-import {geometryByReference,measurementFault} from './study-area.js';
+import {geometryByReference} from './study-area.js';
+import {measurementFault} from './area-overlap.js';
 export {formatArea,AREA_UNITS,validateAreaUnit};
 /** WHAT IS SAID WHERE AN OUTLINE'S PARTS OVERLAP, by the run and by Configure…'s preview alike. */
 export const NOT_MEASURED='Nothing was measured. Measure the units that make it up, or draw an outline whose parts are separate.';

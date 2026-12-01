@@ -16,7 +16,7 @@ import {bandColour,BAND_OPACITY} from './presentation.js';
 import {pointRelation} from './spatial-predicates.js';
 import {bufferPointWalkthrough,measureAreaWalkthrough,clipPolygonsWalkthrough,clipPointsWalkthrough,summarizePointsWalkthrough} from './spatial-walkthroughs.js';
 import {areaUnitOptions,NOT_MEASURED} from './area-measurement.js';
-import {measurementFault} from './study-area.js';
+import {measurementFault} from './area-overlap.js';
 import {calculateArea,formatArea} from './area-computation.js';
 import {METRIC_STEP_INSPECTORS} from './metric-steps-ui.js';
 import {GEOPRIVACY_INSPECTORS} from './geoprivacy-ui.js';

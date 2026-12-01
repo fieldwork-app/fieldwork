@@ -456,7 +456,7 @@
    "changes": [
     {
      "kind": "fixed",
-     "description": "An outline kept as published whose parts overlap is not measured: one part reaching into another, or edges that cross. Adding its parts would count that ground twice; the step says so and measures nothing. Parts that only share a border, as neighbouring municipalities do, are measured. Only parts whose boxes meet are compared: the world's 31,309 parts are checked in about 50 ms. Configure…'s preview says the same as the run (Copilot's reviews of PR #15)."
+     "description": "An outline kept as published is not measured where two of its parts share ground, or where a hole lies outside its part: adding the parts would count shared ground twice, and subtracting a stray hole would take away ground the part never covered. Parts sharing ground are found by a vertex or edge midpoint of one strictly inside the other, by edges that cross, and by identical parts, so overlaps along shared lines are caught too. Parts that only share a border, as neighbouring municipalities do, are measured, as is a part inside another's hole. Only parts whose boxes meet are compared, each indexed once: the 233 countries of geoBoundaries are checked in 2.2 s, Canada's 8,145 parts the slowest at 0.8 s, and 15 of them are not measured. Configure…'s preview says the same as the run (Copilot's reviews of PR #15)."
     }
    ],
    "breaking": false,

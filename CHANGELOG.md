@@ -18,8 +18,9 @@ shown in a local build is not a claim that it has been published.
   practitioner, 2026-12-01): Rio's height against ground temperature is shaded by dengue cases per 100,000.
 - **Fixed, from a review of PR #15:** in Appraise works a full text not had is **Not retrieved**, its own outcome and
   count, as PRISMA 2020 counts it; it was an exclusion criterion, so a report never read counted as assessed and excluded.
-- **Fixed, from Copilot's second review:** Measure area does not measure a published outline with one part inside
-  another, which would count that ground twice; the works' JSON-LD gives authors in order under `bibo:authorList`, each
+- **Fixed, from Copilot's reviews of PR #15:** Measure area does not measure a published outline where two parts share
+  ground (one inside another, crossing, overlapping along shared lines, identical) or a hole lies outside its part; 15 of
+  geoBoundaries' 233 countries are not measured. The works' JSON-LD gives authors in order under `bibo:authorList`, each
   also a `dcterms:creator`; a row form is drawn from a selected case series; Chart's preview returns to bars after a row
   form has run; and two numbers against each other build their figure past 100,000 rows.
 - **Elevation: Copernicus DEM, read over areas** (experiment 235, the practitioner, 2026-12-01). Find satellite products

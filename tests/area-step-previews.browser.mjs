@@ -44,7 +44,7 @@ test('Calculate area\'s preview refuses a published outline whose parts overlap,
   w.nodes[0].params={...w.nodes[0].params,geometry,boundary:{boundaryID:'X-ADM0-1',unitID:'x',unitName:'X',
     publishedHash:boundaryFingerprint(geometry)}};
   const d=await open(page,w,'measure','#measure-area-dialog');
-  await expect(d).toContainText('reaches into another');
+  await expect(d).toContainText('share ground');
   await expect(d).toContainText('Nothing was measured');
   await expect(d).not.toContainText('measured on the curved Earth');
 });

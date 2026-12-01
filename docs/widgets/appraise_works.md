@@ -1,6 +1,6 @@
 # Appraise works
 
-_Created 2026-11-30 · Updated 2026-11-30_
+_Created 2026-11-30 · Updated 2026-12-01_
 
 ## What it does
 
