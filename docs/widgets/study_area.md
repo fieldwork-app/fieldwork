@@ -143,6 +143,13 @@ London** workflows each use their own Soho extent, which is why three of them di
 
 ## History
 
+### 2026-11-30 · The world's countries (0.14.0)
+
+Type **The world's countries** as the country to get all 233 countries at once (ADM0), from geoBoundaries' simplified
+files. Fieldwork holds them in two parts by licence and reads both. Each country keeps its ISO code, so a table of
+country codes can be joined to it. The countries are listed by the names their files give: India's file names its
+country Puducherry, and Italy's Nord-Ovest.
+
 ### 2026-11-23 · The country outline, for context (0.13.0)
 
 A province acquired on its own was drawn with nothing around it, which makes it hard to place. Picking a level below

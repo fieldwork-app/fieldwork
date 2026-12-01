@@ -1,6 +1,6 @@
 # Tabular data
 
-_Created 2026-11-02 · Updated 2026-11-29_
+_Created 2026-11-02 · Updated 2026-11-30_
 
 **A source.** It reads a CSV, Excel or Stata file into a table.
 
@@ -235,11 +235,10 @@ It does not choose between rows that disagree. The table stays as read until a l
 
 ## History
 
-### 2026-11-30 · The palette says wide or long
+### 2026-11-30 · The palette says wide or long (0.26.2)
 
-The hover text on the palette said *"Import a long-format table keyed by declared columns"*, a month after the step
-began reading wide files (the practitioner, 2026-11-30: *"Note that tabular data still says it will import long format
-table"*). It now says it reads a CSV, Excel or Stata file, wide or long, into a table.
+The hover text on the palette said the step imports a long-format table, a month after it began reading wide files.
+It now says it reads a CSV, Excel or Stata file, wide or long, into a table.
 
 ### 2026-11-29 · Shown wide in every view (0.26.1)
 

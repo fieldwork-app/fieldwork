@@ -122,6 +122,7 @@ export function openJoinConfig(view:JoinConfigView,esc:Escape):void{
       const after='<fieldset class="join-after"><legend>After</legend>'
         +`<p data-join-counts><strong>${n(c.matchedParts)} of ${n(c.parts)} parts</strong> take a value; `
         +`${n(c.unmatchedParts)} ${c.unmatchedParts===1?'is':'are'} drawn empty; ${n(c.unmatchedRows)} of ${n(c.rows)} rows name no part.`
+        +(joined.declared.matchedOn==='code'?` Matched on each part’s ISO code, which "${esc(d.keyField)}" gives.`:'')
         +(joined.declared.matchedOn==='id'?` Matched on each part’s ID, which "${esc(d.keyField)}" gives: two parts with one name each take their own row.`:'')+'</p>'
         +scroll(['part',joined.declared.valueName??t.valueField??'value',...(d.categoryField?[d.categoryField]:[])],
           joined.parts.map(p=>[p.name,valueOf(p),...(d.categoryField?[p.category??'']:[])]),esc)

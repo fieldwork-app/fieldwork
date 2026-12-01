@@ -381,12 +381,12 @@
    "migrationFrom": []
   },
   "join_table_to_area": {
-   "version": "0.8.0",
+   "version": "0.9.0",
    "released": "2026-11-30",
    "changes": [
     {
-     "kind": "added",
-     "description": "On a wide file, Configure… asks which of its columns to map, offering the file's own columns; with none chosen, the first is mapped and the receipt says so. Each part takes that column's value once, where the first stored row won and every part was reported as more than one row. The melt's key is no longer offered as the column naming each part or as a class; as frames it is offered as the file's columns, \"each of its columns: ...\", one frame per column, and the Before pane counts records."
+     "kind": "minor",
+     "description": "Matches a column of ISO codes to each part's code: geoBoundaries' shapeISO, and for a country its ISO 3166-1 alpha-2 as well, so a table of OpenAlex's two-letter country codes joins to the world's countries. Chosen as id and name are, by which matches more parts; a column of codes is proposed when none is chosen. The receipt says it matched on each part's ISO code."
     }
    ],
    "breaking": false,
@@ -781,12 +781,12 @@
    ]
   },
   "study_area": {
-   "version": "0.13.0",
-   "released": "2026-11-23",
+   "version": "0.14.0",
+   "released": "2026-11-30",
    "changes": [
     {
      "kind": "minor",
-     "description": "A boundary acquired below ADM0 can carry its country outline, for context: a province drawn with nothing around it is hard to place. Read from the same geoBoundaries release as the units and as the simplified geometry, 339 KB for DR Congo against 2.4 MB, with its own licence rather than the unit's. It is drawn under everything as a line with no fill, and nothing clips, counts or joins to it."
+     "description": "The world's countries are one choice in the picker: the 233 countries of geoBoundaries' simplified ADM0 files, held in the boundaries repository as two levels by licence, the share-alike ones apart, read together and checked against their pins. Every unit keeps its ISO code; a world country's code comes from its file, since India's feature carries Puducherry's name and code and Italy's Nord-Ovest's."
     }
    ],
    "breaking": false,
@@ -833,12 +833,12 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.26.1",
-   "released": "2026-11-29",
+   "version": "0.26.2",
+   "released": "2026-11-30",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A wide file is shown wide wherever the step is read: Data quality's Records and Quick look list the file's own columns, not measure and value; the import status counts the file's rows and values, not the stored rows; and the node on the canvas says its subject and columns and its records, where it said \"1 key columns -> value\" and the melted table's rows."
+     "kind": "patch",
+     "description": "The palette's hover text says the step reads a CSV, Excel or Stata file, wide or long, into a table; it said a long-format table."
     }
    ],
    "breaking": false,

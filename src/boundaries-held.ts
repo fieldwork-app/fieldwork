@@ -33,3 +33,39 @@ export async function heldShapes(held:HeldLevel,progress:(read:number,total:numb
   }
   return JSON.stringify({type:'FeatureCollection',features});
 }
+
+/** THE WORLD'S COUNTRIES (0.210; the practitioner chose geoBoundaries' simplified ADM0 files, 2026-11-30). geoBoundaries
+ *  has no world file under one licence, so the boundaries repository holds the 233 countries as two levels, the
+ *  share-alike ones apart; the picker offers them as one choice and reads both. */
+export const WORLD='ALL';
+export const WORLD_LEVELS=['ADM0','ADM0-share-alike'] as const;
+export async function heldWorld(progress:(read:number,total:number)=>void):Promise<{level:import('./boundary-source.js').BoundaryLevel;shapes:string}>{
+  const levels=WORLD_LEVELS.map(adm=>heldLevel(WORLD,adm));
+  if(levels.some(l=>!l))throw new Error('This version of Fieldwork does not hold the world\'s countries.');
+  const held=levels as HeldLevel[];
+  const described=(await Promise.all(held.map(heldDescription))).flat() as Record<string,unknown>[];
+  const total=held.reduce((n,l)=>n+l.parts.reduce((m,p)=>m+p.bytes,0),0);
+  let before=0;const features:unknown[]=[];
+  for(const l of held){
+    const shapes=JSON.parse(await heldShapes(l,read=>progress(before+read,total))) as {features:unknown[]};
+    features.push(...shapes.features);before+=l.parts.reduce((m,p)=>m+p.bytes,0);
+  }
+  // EACH COUNTRY'S CODE FROM ITS FILE: a shapeID begins with its file's boundaryID number (84047592B… is IND-ADM0-84047592).
+  const byNumber=new Map(described.map(d=>[String(d.boundaryID).split('-').at(-1)!,String(d.boundaryISO)]));
+  const codes:Record<string,string>={};
+  for(const f of features as {properties?:{shapeID?:string}}[]){const id=f.properties?.shapeID??'';
+    const iso=byNumber.get(id.split('B')[0]!);if(iso)codes[id]=iso;}
+  const shareAlike=held[1]!.parts.length?(described.filter(d=>/open database|sharealike|share-alike|share alike|by-sa/i.test(String(d.boundaryLicense)))).length:0;
+  const licences=new Set(described.map(d=>String(d.boundaryLicense)));
+  const years=described.map(d=>String(d.boundaryYearRepresented??'').replace(/\.0+$/,'')).filter(Boolean).sort();
+  const level={iso:WORLD,level:'ADM0',boundaryID:held.map(l=>`${WORLD}/${l.adm}@${HELD.commit.slice(0,7)}`).join(' + '),
+    name:"The world's countries",units:described.length,
+    meanVertices:Math.round(described.reduce((n,d)=>n+Number(d.meanVertices||0),0)/(described.length||1)),
+    maxVertices:Math.max(...described.map(d=>Number(d.maxVertices||0))),
+    yearRepresented:years.length?`${years[0]} to ${years.at(-1)}`:'',
+    licence:`each country its own, ${licences.size} licences; ${shareAlike} share-alike (ODbL or CC BY-SA), held apart`,
+    licenceSource:`${HELD.repository}/blob/${HELD.commit}/ALL/ADM0/sources.csv`,
+    source:'geoBoundaries (simplified), each country drawn by its own source: see sources.csv',
+    canonical:'Country',geoJsonUrl:`${HELD.raw}${WORLD}/`,codes};
+  return {level,shapes:JSON.stringify({type:'FeatureCollection',features})};
+}

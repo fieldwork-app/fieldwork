@@ -5,6 +5,14 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.210.0 — In development
 
+- **The world's countries, for a map of countries.** Study area offers *The world's countries*: geoBoundaries' 233
+  simplified ADM0 files (74.8 MB; the practitioner chose them over the 401 MB full-detail composite, 2026-11-30), held
+  in the boundaries repository as two levels by licence, 144 not share-alike and 89 ODbL or CC BY-SA, apart. **Join a
+  table to the study area matches ISO codes**: a column of two- or three-letter country codes, as OpenAlex states an
+  institution's country, joins to each country. Found on the way: geoBoundaries' India ADM0 feature covers India and
+  carries Puducherry's name and code (IN-PY), and Italy's Nord-Ovest's; seven more carry no code. Each country's code is
+  taken from its file. Experiment 234's fifth gap; the map waits on Appraise works' table of one row per country of a
+  work.
 - **The palette's hover text says what a step does now.** Tabular data said it imports *"a long-format table"*; it
   reads wide or long (the practitioner, 2026-11-30: *"Note that tabular data still says it will import long format
   table"*). Comparison map, retired, sent people to Compare point sets, retired too; it now names Mean center and

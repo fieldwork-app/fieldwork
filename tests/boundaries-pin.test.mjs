@@ -18,6 +18,11 @@ test('every pinned level is the files at the pinned commit, its units all in its
     const units=at(`${level.iso}/${level.adm}/units.csv`).toString('utf8').trim().split('\n').length-1;
     const features=level.parts.reduce((n,p)=>n+JSON.parse(at(p.path)).features.length,0);
     assert.equal(features,units,`${level.iso} ${level.adm}: every unit is in a part`);
-    assert.equal(JSON.parse(at(level.level.path)).boundaryID,level.boundaryID,`${level.iso} ${level.adm}`);
+    const described=JSON.parse(at(level.level.path));
+    // THE WORLD'S COUNTRIES (0.210): a level of 233 files, its description one entry a country, each country one unit.
+    if(Array.isArray(described)){
+      assert.equal(described.length,units,`${level.iso} ${level.adm}: one description a country`);
+      assert.equal(new Set(described.map(d=>d.boundaryISO)).size,units,`${level.iso} ${level.adm}: no country twice`);
+    }else assert.equal(described.boundaryID,level.boundaryID,`${level.iso} ${level.adm}`);
   }
 });

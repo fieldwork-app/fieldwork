@@ -116,7 +116,7 @@ export interface BoundaryProvenance {
    *  The parts of `geometry` are in this order, so `units[i]` names part i. Optional because
    *  every study area saved before 2026-10-24 has none, and a boundary with one unit does not
    *  need it. */
-  units?:{id:string;name:string}[];
+  units?:{id:string;name:string;code?:string}[];
   /** The authority that drew it, e.g. "Referenciel Geographique Commun, OCHA DR Congo". */
   source:string;
   licence:string;

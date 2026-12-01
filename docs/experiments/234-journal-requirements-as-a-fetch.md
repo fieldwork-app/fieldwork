@@ -110,6 +110,11 @@ and *value*, where it is *works* and *number of works*, the naming fixed for Tab
 Total within groups and Chart; (5) no country boundary to join to, a download asked first. Also known before:
 three authors kept; no works-a-year denominator.
 
+**Gap (5) closed, 2026-11-30 (0.210).** The practitioner chose geoBoundaries' simplified ADM0 files, 74.8 MB for 233
+countries, over the 401 MB composite. Held in the boundaries repository as two levels by licence; Study area offers
+*The world's countries*; Join a table to the study area matches a column of two- or three-letter country codes. The
+map now waits on a table of one row per country of a work, which is Appraise works' to give.
+
 ## Open, for the practitioner
 
 - Which journals to start with: open-access epidemiology journals by reach, above; the list itself is not settled.

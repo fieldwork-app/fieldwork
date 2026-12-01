@@ -54,6 +54,10 @@ export interface BoundaryLevel {
    *  magnitude apart. The dataset declares the distinction; nothing was reading it. */
   canonical:string;
   geoJsonUrl:string;
+  /** Each unit's code by its shapeID, where the level states it apart from the features (0.210, the world's countries):
+   *  geoBoundaries' India ADM0 feature covers India and carries Puducherry's shapeName and shapeISO (IN-PY); its file,
+   *  IND-ADM0-84047592, says India. */
+  codes?:Record<string,string>;
 }
 
 import countries from '../examples/geoboundaries/countries.json';
@@ -86,7 +90,9 @@ export const ALSO_CALLED:readonly {iso:string;name:string}[]=COUNTRY_NAMES.flatM
   return [...new Set(Object.entries(c.names).filter(([source,name])=>source!=='geoboundaries'&&name!==own).map(([,name])=>name))]
     .map(name=>({iso:c.iso3,name}));});
 const ISO2=new Map(COUNTRY_NAMES.filter(c=>c.iso2).map(c=>[c.iso2!.toLowerCase(),c.iso3]));
-export const countryName=(iso:string)=>COUNTRIES.find(c=>c.iso===iso)?.name??iso;
+/** The world's countries, one choice in the picker (0.210): held as ALL/ADM0 and ALL/ADM0-share-alike. */
+export const WORLD_CHOICE={iso:'ALL',name:"The world's countries"} as const;
+export const countryName=(iso:string)=>iso===WORLD_CHOICE.iso?WORLD_CHOICE.name:COUNTRIES.find(c=>c.iso===iso)?.name??iso;
 
 /** THE COUNTRY A STUDY AREA STATES IT IS IN, or null where it states none.
  *
@@ -137,6 +143,7 @@ export function alsoMatching(typed:string,chosen:string):readonly string[]{
 export function resolveCountry(typed:string):string|null{
   const needle=typed.trim().toLowerCase().replace(/\s+/g,' ');
   if(!needle)return null;
+  if(needle.replace(/[’']/g,"'")===WORLD_CHOICE.name.toLowerCase()||needle==='the world'||needle==='world')return WORLD_CHOICE.iso;
   const byCode=COUNTRIES.find(c=>c.iso.toLowerCase()===needle);
   if(byCode)return byCode.iso;
   // Either code: "KR" is KOR. Only a country geoBoundaries publishes is returned, so nothing is offered that comes back empty.
@@ -237,6 +244,8 @@ export function browserFetchableUrl(url:string):string{
  *  loses which unit is which, and a joint investigation across a border is exactly the case where
  *  that matters. */
 export interface BoundaryUnit {id:string; name:string; geometry:Polygon|Boundary;
+  /** geoBoundaries' shapeISO: a country's ISO 3166-1 alpha-3, a subdivision's ISO 3166-2 where it has one (0.210). */
+  code?:string;
   /** What the boundary repair removed from this unit as published, each vertex by kind and position. */
   repairs?:VertexRepair[]}
 
@@ -277,7 +286,8 @@ export function readUnits(level:BoundaryLevel,geojson:unknown):BoundaryUnit[]{
     // a unit addressable when a file omits them rather than dropping it silently.
     const name=text(p.shapeName)||text(p.shapeGroup)||`${level.level} ${index+1}`;
     const {geometry,repairs}=repairBoundary(feature.geometry);
-    return [{id:text(p.shapeID)||`${level.boundaryID}-${index}`,name,geometry,...(repairs.length?{repairs}:{})}];
+    const code=level.codes?.[text(p.shapeID)]??text(p.shapeISO);
+    return [{id:text(p.shapeID)||`${level.boundaryID}-${index}`,name,geometry,...(code?{code}:{}),...(repairs.length?{repairs}:{})}];
   });
 }
 

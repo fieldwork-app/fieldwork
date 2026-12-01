@@ -4,6 +4,12 @@ import type {Boundary,Scalar} from './types.js';
 import type {WorkflowNode} from './types.js';
 import type {Receipt} from './results.js';
 import type {Polygons} from './catchments.js';
+import countryNames from '../ontology/country-names.json';
+
+/** A COUNTRY'S TWO CODES (0.210): geoBoundaries names a country by ISO 3166-1 alpha-3 in shapeISO, OpenAlex by alpha-2.
+ *  The ontology's country table holds both, so a column of either is matched to the country. */
+const ALPHA2=new Map((countryNames.countries as {iso3:string;iso2?:string}[]).filter(c=>c.iso2).map(c=>[c.iso3,c.iso2!]));
+const codes=(u:{code?:string})=>u.code?[u.code,...(ALPHA2.has(u.code)?[ALPHA2.get(u.code)!]:[])]:[];
 
 /** Joining a table to the parts of a study area, on a key that is a name.
  *
@@ -77,7 +83,7 @@ export interface AreaJoinResult {
     categoryField?:string; frameField?:string;
     /** 'id' where the key column gives the parts' IDs rather than their names (Nigeria's geoboundaries_id, 2026-11-21:
      *  five LGA names are each two LGAs in two states, and matched by name both took one row's count). */
-    matchedOn?:'id'|'name';
+    matchedOn?:'id'|'name'|'code';
     /** True where a wide file's column to map was not chosen and its first was taken. */
     valueColumnDefaulted?:boolean;
     /** What the joined value is, in words, for the map's key: a share where every row is one, such as "% within source",
@@ -100,17 +106,19 @@ const text=(value:unknown):string|undefined=>{
  *  more than `named` when the table is finer than the area (Nigeria's 774 LGAs name its 37 states in their
  *  `state_geoboundaries`, 2026-11-21). A tie goes to the column naming each part fewest times. None names any part:
  *  nothing proposed. */
-export function proposeKeyColumn(table:DataTable,parts:readonly {name:string;id?:string}[],columns:readonly string[],
+export function proposeKeyColumn(table:DataTable,parts:readonly {name:string;id?:string;code?:string}[],columns:readonly string[],
   match:'exact'|'fuzzy'):{column:string;named:number;rows:number}|undefined{
   const fold=(value:unknown)=>normaliseName(typeof value==='number'?String(value):value,match);
   const names=new Set(parts.map(p=>fold(p.name)).filter(Boolean));
   const ids=new Set(parts.map(p=>fold((p as {id?:string}).id)).filter(Boolean));
+  const coded=new Set(parts.flatMap(p=>codes(p).map(fold)).filter(Boolean));
   let best:{column:string;named:number;rows:number}|undefined;
   for(const column of columns){
     // A column of the parts' IDs counts as naming them: geoboundaries_id names each LGA once, where two share a name.
     const held=table.rows.map(r=>fold(r.key[column]));
     const byName=held.filter(x=>x&&names.has(x)),byId=held.filter(x=>x&&ids.has(x));
-    const said=new Set(byId).size>new Set(byName).size?byId:byName;
+    const byCode=held.filter(x=>x&&coded.has(x));
+    const said=[byName,byId,byCode].reduce((a,b)=>new Set(b).size>new Set(a).size?b:a);
     const named=new Set(said).size,rows=said.length;
     if(named&&(!best||named>best.named||(named===best.named&&rows<best.rows)))best={column,named,rows};
   }
@@ -119,7 +127,7 @@ export function proposeKeyColumn(table:DataTable,parts:readonly {name:string;id?
 
 /** THE COLUMN A RUN JOINS ON when none was chosen: the proposal, used where it names each part once. The practitioner,
  *  2026-11-21, joining Nigeria's LGAs to its states with no column chosen, met *"The table has no column """*. */
-export function keyColumnForRun(table:DataTable,parts:readonly {name:string;id?:string}[],normalisation:'exact'|'fuzzy'):string{
+export function keyColumnForRun(table:DataTable,parts:readonly {name:string;id?:string;code?:string}[],normalisation:'exact'|'fuzzy'):string{
   const n=(x:number)=>x.toLocaleString('en');
   const proposed=proposeKeyColumn(table,parts,table.keys,normalisation);
   const distinct=[...new Set(parts.map(p=>p.name))];
@@ -132,7 +140,7 @@ export function keyColumnForRun(table:DataTable,parts:readonly {name:string;id?:
 }
 
 export function joinTableToAreas(
-  units:{id:string;name:string}[], table:DataTable,
+  units:{id:string;name:string;code?:string}[], table:DataTable,
   options:{keyField:string; normalisation?:'exact'|'fuzzy'; categoryField?:string; frameField?:string; valueColumn?:string}
 ):AreaJoinResult{
   // ONE COLUMN OF A WIDE FILE IS MAPPED (2026-11-30, group C of the pickers): a melted table holds each part once per
@@ -208,8 +216,12 @@ export function joinTableToAreas(
   // the map under 30 such notices for Rio de Janeiro state (2026-11-06). Distinct units are counted; a part with no
   // id counts as its own unit, as before.
   // BY ID WHERE THE COLUMN GIVES IDS: a column that names more parts by their IDs than by their names is matched on IDs.
-  const byId=units.filter(u=>u.id&&byKey.has(fold(u.id))).length,byName=units.filter(u=>byKey.has(fold(u.name))).length;
-  const matchedOn:'id'|'name'=byId>byName?'id':'name',said=(unit:{id:string;name:string})=>matchedOn==='id'?unit.id:unit.name;
+  // BY CODE WHERE THE COLUMN GIVES CODES (0.210): a unit's shapeISO, and for a country its alpha-2 as well.
+  const codeSaid=(u:{code?:string})=>codes(u).find(c=>byKey.has(fold(c)))??u.code??'';
+  const byId=units.filter(u=>u.id&&byKey.has(fold(u.id))).length,byName=units.filter(u=>byKey.has(fold(u.name))).length,
+    byCode=units.filter(u=>codes(u).some(c=>byKey.has(fold(c)))).length;
+  const matchedOn:'id'|'name'|'code'=byCode>Math.max(byId,byName)?'code':byId>byName?'id':'name';
+  const said=(unit:{id:string;name:string;code?:string})=>matchedOn==='code'?codeSaid(unit):matchedOn==='id'?unit.id:unit.name;
   const unitsNamed=new Map<string,Set<string>>();
   units.forEach((unit,index)=>{const key=fold(said(unit));if(!key)return;
     const seen=unitsNamed.get(key)??new Set<string>();seen.add(unit.id||`part ${index}`);unitsNamed.set(key,seen);});
@@ -223,7 +235,8 @@ export function joinTableToAreas(
     const row=key?byKey.get(key):undefined;
     if(row)used.add(key);
     else diagnostics.push({code:'unmatched-boundary',subject:unit.name,
-      says:matchedOn==='id'?`No row of the table gives "${unit.name}"'s ID, ${unit.id}, so this part has no value.`
+      says:matchedOn==='code'?`No row of the table gives "${unit.name}"'s code, ${unit.code??'none'}, so this part has no value.`
+        :matchedOn==='id'?`No row of the table gives "${unit.name}"'s ID, ${unit.id}, so this part has no value.`
         :`No row of the table names "${unit.name}", so this part has no value.`});
     const last=frameOrder.at(-1);
     return {index,id:unit.id,name:unit.name,key,
@@ -288,7 +301,7 @@ export function joinedPolygons(boundary:Boundary|undefined,result:AreaJoinResult
     layerName:label,
     ...(result.declared.valueName?{valueName:result.declared.valueName}:{}),
     ...(result.frames?{frames:result.frames}:{}),
-    method:`Keyed join on ${result.declared.keyField}${result.declared.matchedOn==='id'?', matched to each part’s ID':''}, ${result.declared.normalisation} normalisation: `
+    method:`Keyed join on ${result.declared.keyField}${result.declared.matchedOn==='id'?', matched to each part’s ID':result.declared.matchedOn==='code'?', matched to each part’s ISO code':''}, ${result.declared.normalisation} normalisation: `
       +`${counts.matchedParts} of ${counts.parts} parts carry a value from ${counts.matchedRows} of ${counts.rows} rows.`,
     crs:'OGC:CRS84',
     notes:[`${label}. A part with no matching row is drawn and left empty rather than omitted.`,

@@ -563,17 +563,19 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
   ($('#area-iso') as HTMLInputElement).value='';
   // The list is filled from the bundled snapshot the moment the dialog opens, so typing
   // "Congo" offers both Congos and the practitioner picks the one they mean.
-  void import('./boundary-source.js').then(({COUNTRIES,ALSO_CALLED,countryName})=>{
+  void import('./boundary-source.js').then(({COUNTRIES,ALSO_CALLED,countryName,WORLD_CHOICE})=>{
     const list=$('#area-iso-options');
     if(list.childElementCount)return;
-    list.innerHTML=COUNTRIES.map(c=>`<option value="${esc(c.name)}">${c.iso}</option>`).join('')
+    list.innerHTML=`<option value="${esc(WORLD_CHOICE.name)}">ADM0, 233 countries</option>`+COUNTRIES.map(c=>`<option value="${esc(c.name)}">${c.iso}</option>`).join('')
       +ALSO_CALLED.map(c=>`<option value="${esc(c.name)}">${c.iso}, ${esc(countryName(c.iso))}</option>`).join('');
   });
   $('#area-boundary-check').onclick=async()=>{
     const typed=($('#area-iso') as HTMLInputElement).value;
-    const adm=($('#area-adm') as HTMLSelectElement).value;
-    const {resolveCountry}=await import('./boundary-source.js');
+    const {resolveCountry,WORLD_CHOICE}=await import('./boundary-source.js');
     const iso=resolveCountry(typed);
+    // THE WORLD IS ITS COUNTRIES (0.210): ADM0 only, whatever level is chosen.
+    if(iso===WORLD_CHOICE.iso)($('#area-adm') as HTMLSelectElement).value='ADM0';
+    const adm=($('#area-adm') as HTMLSelectElement).value;
     if(!iso){
       // "Congo" matches two countries. Refusing an ambiguous prefix is the point: silently
       // picking one would choose a different nation than the practitioner meant.
@@ -596,9 +598,12 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
       const {heldLevel,heldDescription,heldShapes,heldPartsUrl}=await import('./boundaries-held.js');
       // Where the held copy cannot be read (GitHub unreachable, a file not as pinned), geoBoundaries is asked instead.
       let held=heldLevel(iso,adm),heldPayload:unknown;
+      const world=iso===WORLD_CHOICE.iso?await (await import('./boundaries-held.js')).heldWorld((read,total)=>{
+        boundaryStatus.textContent=`Reading the world's countries from the boundaries Fieldwork holds \u2014 `
+          +`${(read/1e6).toFixed(1)} MB of ${(total/1e6).toFixed(1)} MB\u2026`;}):undefined;
       if(held)try{heldPayload=await heldDescription(held);}catch{held=undefined;}
-      const response=held?undefined:await fetch(levelUrl(iso,adm));
-      const described=held?readLevel(iso,adm,heldPayload):response!.ok?readLevel(iso,adm,await response!.json()):null;
+      const response=held||world?undefined:await fetch(levelUrl(iso,adm));
+      const described=world?world.level:held?readLevel(iso,adm,heldPayload):response!.ok?readLevel(iso,adm,await response!.json()):null;
       const level=described&&held?{...described,geoJsonUrl:heldPartsUrl(held)}:described;
       if(!level){
         // Nigeria publishes no ADM3. An absent level is an ANSWER, not a failed request, and
@@ -623,7 +628,7 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
       const summary=selectionSummary(level,[]).replace(/^\d+ of /,'');
       const describe=(lead:string)=>`${lead} \u00b7 ${level.units} units \u00b7 ${level.meanVertices} vertices each on average \u00b7 ${summary} ${checked}`;
       boundaryStatus.textContent=describe(`Downloading about ${(estimate/1e6).toFixed(1)} MB of shapes\u2026`);
-      const shapes=held
+      const shapes=world?world.shapes:held
         ?await heldShapes(held,(read,total)=>{boundaryStatus.textContent=`Reading ${countryName(iso)} ${adm} from the boundaries Fieldwork holds \u2014 `
           +`${(read/1e6).toFixed(1)} MB of ${(total/1e6).toFixed(1)} MB\u2026`;})
         :await fetchWithProgress(level.geoJsonUrl,estimate,read=>{
@@ -809,7 +814,7 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
           source:pickedLevel!.source,licence:pickedLevel!.licence,licenceSource:pickedLevel!.licenceSource,
           yearRepresented:pickedLevel!.yearRepresented,canonical:pickedLevel!.canonical,
           retrievedFrom:pickedLevel!.geoJsonUrl,retrievedAt:new Date().toISOString(),
-          units:rings.parts.map(()=>({id:chosen[0].id,name:chosen[0].name})),
+          units:rings.parts.map(()=>({id:chosen[0].id,name:chosen[0].name,...(chosen[0].code?{code:chosen[0].code}:{})})),
           vertices:rings.vertices,publishedHash:boundaryFingerprint(geometry)};
         selectionMode='polygon';setTool('pan');refresh();fit();
         $('#area-boundary-terms').textContent=
@@ -843,7 +848,7 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
         // `parts` above and skips any unit with no usable outline, which is what keeps the two
         // in step. Without this the only record of which ring is which was the comma-joined
         // unitName, and a figure could not be joined to a boundary.
-        units:owners.map(u=>({id:u.id,name:u.name})),
+        units:owners.map(u=>({id:u.id,name:u.name,...(u.code?{code:u.code}:{})})),
         // VERTICES AS PUBLISHED: those kept and those the repair removed, which are listed by unit and position.
         vertices:parts.reduce((n,rings)=>n+rings.reduce((m,r)=>m+r.length-1,0),0)+kept.reduce((n,u)=>n+(u.repairs?.length??0),0),
         ...(kept.some(u=>u.repairs?.length)?{repairs:kept.flatMap(u=>(u.repairs??[]).map(r=>({unit:u.name,kind:r.kind,at:r.at})))}:{}),

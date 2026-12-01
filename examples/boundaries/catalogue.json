@@ -1,8 +1,292 @@
 {
  "repository": "https://github.com/digital-twin-ph/boundaries",
- "commit": "0a85ae7c0f666e533bfed862e6c76f6589ffb4c2",
- "raw": "https://raw.githubusercontent.com/digital-twin-ph/boundaries/0a85ae7c0f666e533bfed862e6c76f6589ffb4c2/",
+ "commit": "fabc86ad35e8f400b56cc19016570c8240fae0d1",
+ "raw": "https://raw.githubusercontent.com/digital-twin-ph/boundaries/fabc86ad35e8f400b56cc19016570c8240fae0d1/",
  "levels": [
+  {
+   "iso": "ALL",
+   "adm": "ADM0",
+   "boundaryID": "ALL/ADM0",
+   "level": {
+    "path": "ALL/ADM0/level.json",
+    "bytes": 309256,
+    "sha256": "95635fb413f7e580d13d4e662fd91bcc72af19925c3e144019a0bd33215ef37e"
+   },
+   "parts": [
+    {
+     "path": "ALL/ADM0/parts/p001.geojson",
+     "bytes": 654432,
+     "sha256": "e3494090c53ff798bcef113f2313c19e8d08388caffc0cb3de9e67aa81ecbec1"
+    },
+    {
+     "path": "ALL/ADM0/parts/p002.geojson",
+     "bytes": 846018,
+     "sha256": "204ecb792f75c805f26ab5c68e144fc0787147ebf53896ef35915ec0a533bdcb"
+    },
+    {
+     "path": "ALL/ADM0/parts/p003.geojson",
+     "bytes": 860007,
+     "sha256": "4136eb3474f5938918fa3011269b2d7db1ceead04cad635383939dbb0b3a7d3b"
+    },
+    {
+     "path": "ALL/ADM0/parts/p004.geojson",
+     "bytes": 561211,
+     "sha256": "82707b7d5e370275dd75031e402807f4f0d4f0f1659494d103e85679e8210454"
+    },
+    {
+     "path": "ALL/ADM0/parts/p005.geojson",
+     "bytes": 643006,
+     "sha256": "d055b18358a3c0530f7ad94d5a131dec96ef8912e1a3ee4f258c6eb3ba870840"
+    },
+    {
+     "path": "ALL/ADM0/parts/p006.geojson",
+     "bytes": 691123,
+     "sha256": "8887db59ec3dd04969808bef2c3eae434e78ea4b9ae5b2bec75f2015188d3087"
+    },
+    {
+     "path": "ALL/ADM0/parts/p007.geojson",
+     "bytes": 1064099,
+     "sha256": "12b6cb8fef1a8b3251ab2333b82aff2fc78589ab48af4125c95d7ca3206cb2ca"
+    },
+    {
+     "path": "ALL/ADM0/parts/p008.geojson",
+     "bytes": 925731,
+     "sha256": "c5921a70df929ff74d5703b02ee692fc3d211b1c53d235e2c35ed40fbf01b6ed"
+    },
+    {
+     "path": "ALL/ADM0/parts/p009.geojson",
+     "bytes": 996096,
+     "sha256": "cafca067a9b067071c544f7b1d698db17a820ee66d5834a6860cf46cba6bf1bf"
+    },
+    {
+     "path": "ALL/ADM0/parts/p010.geojson",
+     "bytes": 871214,
+     "sha256": "4faccdfedeeaf30df5873a25993bbdb748fcb3e425106d9366d680e66571e545"
+    },
+    {
+     "path": "ALL/ADM0/parts/p011.geojson",
+     "bytes": 854850,
+     "sha256": "aa7e14ca77eed2125b1ae8ee7db7d59ed54c05168c32adb5511329cf162530f3"
+    },
+    {
+     "path": "ALL/ADM0/parts/p012.geojson",
+     "bytes": 942426,
+     "sha256": "47002fcd83f166be0da7acc5a504f0e51b2796d23c5bdbeafebfd7cf86d5d9da"
+    },
+    {
+     "path": "ALL/ADM0/parts/p013.geojson",
+     "bytes": 377133,
+     "sha256": "c5493bd28a8938ec3bf351c354210f5ff127cafd68cb0d25699fc2f80677023b"
+    },
+    {
+     "path": "ALL/ADM0/parts/p014.geojson",
+     "bytes": 1361639,
+     "sha256": "f00dabb36eede0b7dd4b4629328dc55745dbe9cad755b0874fdc69e41b9b59ec"
+    },
+    {
+     "path": "ALL/ADM0/parts/p015.geojson",
+     "bytes": 432178,
+     "sha256": "18d2a4d0c30280dcb7cd142eecba919cdb67c5da1b806059d7b1bf85d6ae237b"
+    },
+    {
+     "path": "ALL/ADM0/parts/p016.geojson",
+     "bytes": 920104,
+     "sha256": "38967d862acc7ed35992d6c8d04630e3bc6bbf66e02fa93cc3cec9c44bbefc4f"
+    },
+    {
+     "path": "ALL/ADM0/parts/p017.geojson",
+     "bytes": 533982,
+     "sha256": "8471855bfba574c93cbd44cffb490ab9e4df17932e52793777f96f1cba3b2cf7"
+    },
+    {
+     "path": "ALL/ADM0/parts/p018.geojson",
+     "bytes": 849423,
+     "sha256": "d55633d7c7f6e69b7e27e914e72c88c98f8fd5fc5e3b581713fc7e3139630ae8"
+    },
+    {
+     "path": "ALL/ADM0/parts/p019.geojson",
+     "bytes": 980373,
+     "sha256": "565c7586e84df48cc6cdadfb431f927bc62ce936d3173ee1669568ba321ea0d8"
+    },
+    {
+     "path": "ALL/ADM0/parts/p020.geojson",
+     "bytes": 2500029,
+     "sha256": "9a2e5e2d036d958416f63150ff3750fbf98c0097e83d1af6c88d0d5324c206ce"
+    },
+    {
+     "path": "ALL/ADM0/parts/p021.geojson",
+     "bytes": 585540,
+     "sha256": "8d9ec3dc978f774745b1ebc83db73681fd6b6e8d6b19058788be8a529655f167"
+    },
+    {
+     "path": "ALL/ADM0/parts/p022.geojson",
+     "bytes": 2262516,
+     "sha256": "9ba4c6e4cb64d5723fcdff1d8f8d8bbe84d276d7ebef2228b1f406f4bc0b9d40"
+    },
+    {
+     "path": "ALL/ADM0/parts/p023.geojson",
+     "bytes": 643689,
+     "sha256": "dd8fd617fd88b7cd42956c07a656c57f94e486825da1c761ae0d29d378f9131e"
+    },
+    {
+     "path": "ALL/ADM0/parts/p024.geojson",
+     "bytes": 1155487,
+     "sha256": "15fdeb9f7b4b45b8d87ff38b15f706926d128cd744fb0ad2f93dc33d378fc929"
+    },
+    {
+     "path": "ALL/ADM0/parts/p025.geojson",
+     "bytes": 3768069,
+     "sha256": "6c4d7d8eb59bc6da631ef57b1e4ab02a7c1b380c1558100fb3ed0f2394239109"
+    },
+    {
+     "path": "ALL/ADM0/parts/p026.geojson",
+     "bytes": 249168,
+     "sha256": "7f79f135fe4b381716a05e79d44f5fe5d5dfde0b6273dd4566ab10d4e25787f6"
+    },
+    {
+     "path": "ALL/ADM0/parts/p027.geojson",
+     "bytes": 969864,
+     "sha256": "eca7f9ab74f4c4f78987d985dbe5aefaf5445637476c80ea37bc6cc8c4801800"
+    },
+    {
+     "path": "ALL/ADM0/parts/p028.geojson",
+     "bytes": 975404,
+     "sha256": "8b1838661c23e5e2f959bc2e03e2d61f3562bb360d7a5558f55fedf4bc0a02a1"
+    },
+    {
+     "path": "ALL/ADM0/parts/p029.geojson",
+     "bytes": 118176,
+     "sha256": "ef09e95fe9449a450aefe606a54ca15ee0075f2af53c7e1ae9fc35e45bf87195"
+    }
+   ]
+  },
+  {
+   "iso": "ALL",
+   "adm": "ADM0-share-alike",
+   "boundaryID": "ALL/ADM0-share-alike",
+   "level": {
+    "path": "ALL/ADM0-share-alike/level.json",
+    "bytes": 184884,
+    "sha256": "9ac78cbf4041673006c579a8f5dfc51fe01b142ed846c5ca05d8abe39e010359"
+   },
+   "parts": [
+    {
+     "path": "ALL/ADM0-share-alike/parts/p001.geojson",
+     "bytes": 278714,
+     "sha256": "b8425f92122983f086b9631c5583768da40d22be31ebb8e29a5fbcb3b30dace2"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p002.geojson",
+     "bytes": 11996368,
+     "sha256": "58fe1ce501c394b02e9268af2b22fa1d706861713139f9b7fa922a6019398b20"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p003.geojson",
+     "bytes": 4603191,
+     "sha256": "ad1a4dc72ff89da0902b4f19614400e2323944d13fc1a50ef330d218f523887f"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p004.geojson",
+     "bytes": 992215,
+     "sha256": "216aa366918154fd7ca05ea4e5b1a61462c6fe8c2fcc8698d31a0663f1a0eb26"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p005.geojson",
+     "bytes": 999070,
+     "sha256": "2d24b4c04587d191722087593f68999ab90b63f985324909c3c1d437349c4296"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p006.geojson",
+     "bytes": 956440,
+     "sha256": "b983d28db3fc3555715de58b4cbadc73815ed2240b3ec0e16e01da7aec7b77d7"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p007.geojson",
+     "bytes": 983201,
+     "sha256": "9bde547e58e767a2c75e0150d51ef853cf4f01be36c2016d4aa7426ff1e4f6cd"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p008.geojson",
+     "bytes": 817926,
+     "sha256": "ed622d2d17f512fd21dd545a386bd8ff8abb66b914dce862b8aa86449f79f840"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p009.geojson",
+     "bytes": 579070,
+     "sha256": "1ca4abb4b50cf26ef1039bbee1283e545d7b63dafa4ad1f929c4f6a45dcac5d0"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p010.geojson",
+     "bytes": 894959,
+     "sha256": "2f46235180482e9397930e0c1470cb60e5fca9ea3c29c03b1b9399253793ae82"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p011.geojson",
+     "bytes": 222816,
+     "sha256": "2339a1cbc3efecf22f245decba6ee956af84505a2f068c3fa37526078063e1d5"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p012.geojson",
+     "bytes": 977548,
+     "sha256": "daf78e6f147b2d440908dbdb6e425f285d4efbfb80f31facde29157ae9baae06"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p013.geojson",
+     "bytes": 2671223,
+     "sha256": "71bfd699d5ce216903782025be296bbae21485b8939aacdcb82bc752f7dbd17c"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p014.geojson",
+     "bytes": 463145,
+     "sha256": "bfc76bde3f690da6eb618823d5356abf74309d15c39256b49fbce896db340821"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p015.geojson",
+     "bytes": 1038219,
+     "sha256": "84ebbf1ede170627b1009637c85ac71c7d6157f9338afccbdb45bc9d11ae91aa"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p016.geojson",
+     "bytes": 181494,
+     "sha256": "7fa701cc32bbb15ae80a398ff40c36a39377b81e315350487b8ef3235920a536"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p017.geojson",
+     "bytes": 963192,
+     "sha256": "0daeb47027bd381f254988d4e2d2bd1f5497ab39d99d589574978d30133b1acc"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p018.geojson",
+     "bytes": 830352,
+     "sha256": "f51252fb6984812d5e22a18522e5e8db588ad91b6b3ca58a4fc865fcbf087869"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p019.geojson",
+     "bytes": 3549798,
+     "sha256": "44d237d94d72c0832e6b47e9e3606d9dcdffafb2e1afe3c3cc6d2eaa662cfb44"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p020.geojson",
+     "bytes": 903941,
+     "sha256": "1cd44dc7187a286dd3f025dc1376a4863f2d355d948309234e7b6ee9fe8871e5"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p021.geojson",
+     "bytes": 482665,
+     "sha256": "d69714b14ccb50cb531c6eb2041ca84463b3701a559bc6f94e6bfad46d2e8c5f"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p022.geojson",
+     "bytes": 940267,
+     "sha256": "42e4199273f166b8264f2aa83a3d3f55e5e54e969e7cbb06473d4f80346766fb"
+    },
+    {
+     "path": "ALL/ADM0-share-alike/parts/p023.geojson",
+     "bytes": 559026,
+     "sha256": "73bb3a726275719a164bf699940b74a6f1eac6983045618a928913ff44c56590"
+    }
+   ]
+  },
   {
    "iso": "BRA",
    "adm": "ADM1",

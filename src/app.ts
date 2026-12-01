@@ -4337,7 +4337,7 @@ function joinKit():JoinKit{
   return {...stepKit(),sourceName:(id,port,fallback)=>portSourceName(workflow,id,port,fallback),
     keyColumns:id=>{const e=workflow.edges.find(x=>x.to===id&&x.port==='records');return [...tableKeyColumns(e&&workflow.nodes.find(m=>m.id===e.from))];},
     parts:id=>{const e=workflow.edges.find(x=>x.to===id&&(x.port==='area'||x.port==='polygons'));const from=e&&workflow.nodes.find(m=>m.id===e.from);
-      if(from?.type==='study_area')return from.params.boundary?.units?.length?from.params.boundary.units.map(u=>({id:u.id,name:u.name})):undefined;
+      if(from?.type==='study_area')return from.params.boundary?.units?.length?from.params.boundary.units.map(u=>({id:u.id,name:u.name,...(u.code?{code:u.code}:{})})):undefined;
       const last=result?.joins?.[id];return last?last.parts.map(p=>({id:p.id,name:p.name})):undefined;},
     joined:id=>result?.joins?.[id]};
 }

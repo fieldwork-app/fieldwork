@@ -1,0 +1,104 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:join_table_to_area",
+ "nodeType": "join_table_to_area",
+ "version": "0.9.0",
+ "title": "Join a table to the study area",
+ "released": "2026-11-30",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['join_table_to_area']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": []
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "records",
+    "type": "table"
+   },
+   {
+    "name": "area",
+    "type": "area"
+   },
+   {
+    "name": "polygons",
+    "type": "polygons"
+   }
+  ],
+  "output": "polygons",
+  "note": "The parts come from a study area or a polygon layer: connect one."
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:KeyedAreaJoin",
+    "file": "ontology/fieldwork.ttl"
+   },
+   {
+    "role": "entity",
+    "iri": "urn:fieldwork:PolygonDataset",
+    "file": "ontology/runtime.ttl"
+   }
+  ],
+  "note": "The receipt asserts the key column, the declared normalisation and every condition the join met by name, so a reader can see that a part matched only because punctuation was folded. No SHACL shape yet: the conditions are reported as findings rather than refused, because a part with no row is a fact about the data and not a malformed input.",
+  "emits": {
+   "classes": [
+    "JoinFinding",
+    "KeyedAreaJoin",
+    "PolygonDataset"
+   ],
+   "properties": [
+    "boundaryPartCount",
+    "findingCode",
+    "findingSubject",
+    "joinFinding",
+    "joinKeyField",
+    "joinNormalisation",
+    "joinValueField",
+    "matchedPartCount",
+    "matchedRowCount",
+    "sharedPartCount",
+    "tableRowCount",
+    "unmatchedPartCount",
+    "unmatchedRowCount"
+   ]
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/area-join.ts",
+   "src/core.ts",
+   "src/area-join-ui.ts",
+   "src/spatial-walkthroughs.ts",
+   "src/config-dialog.ts",
+   "src/table-walkthrough.ts",
+   "src/inspector-kit.ts",
+   "src/results.ts",
+   "src/app.ts",
+   "src/boundary-levels.ts"
+  ],
+  "definition": "src/area-join.ts"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "minor",
+   "description": "Matches a column of ISO codes to each part's code: geoBoundaries' shapeISO, and for a country its ISO 3166-1 alpha-2 as well, so a table of OpenAlex's two-letter country codes joins to the world's countries. Chosen as id and name are, by which matches more parts; a column of codes is proposed when none is chosen. The receipt says it matched on each part's ISO code."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Checked against the real transcription and the real boundaries of Snow's South London rather than a fixture: 23 of 32 sub-districts match on the published strings and 32 of 32 after folding punctuation and spacing, and no two names collapse together. Unit checks cover each of the four reported conditions, including two parts of one name both taking a rate. Equality after normalisation is string comparison; nothing here establishes that the normalisation generalises beyond a pair of files whose nine differences are all punctuation, nor that a choropleth of the joined values is a sound reading of them. 0.3.2: tests/area-join.test.mjs; the population example's GHS-POP map; Chromium.\n\nWIDE (2026-11-25). Browser tested on Chromium. docs/audits/wide-format-audit.md.\n\nCOUNTRY CODES (2026-11-30). tests/area-join-country-codes.test.mjs: alpha-2 and alpha-3 columns matched to alpha-3 codes, an unknown code said, the code column proposed. Failed on the code before. Node."
+ }
+}
