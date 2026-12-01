@@ -4033,6 +4033,30 @@
      "sha256": "ba9b18fae7c96ca992abbb182a5835d90b6b52a1939159fa32aaffbaa57ce368"
     }
    ]
+  },
+  {
+   "id": "urn:fieldwork:widget:appraise_works",
+   "nodeType": "appraise_works",
+   "currentVersion": "0.1.0",
+   "releases": [
+    {
+     "version": "0.1.0",
+     "path": "widgets/releases/appraise_works/0.1.0.json",
+     "sha256": "d0633e250ad796ffde6cd05ffcd5f2f556e19cf5adc3686b30d99d25a0e9461c"
+    }
+   ]
+  },
+  {
+   "id": "urn:fieldwork:widget:appraised_works_table",
+   "nodeType": "appraised_works_table",
+   "currentVersion": "0.1.0",
+   "releases": [
+    {
+     "version": "0.1.0",
+     "path": "widgets/releases/appraised_works_table/0.1.0.json",
+     "sha256": "2a9a0ec46d8460313c40179c51b687a4f0ea72b358a75b92d590a1745a95f381"
+    }
+   ]
   }
  ]
 }

@@ -220,7 +220,7 @@ fw:LiteratureSearch a owl:Class; rdfs:subClassOf prov:Activity;
   rdfs:comment "A PERSON'S ACT, AT A TIME: a query built from concepts and their terms, sent to one or more bibliographic sources, and what each returned kept as it was. A work it found matched the words of the query; it is not evidence for the question until a person has judged it. A later run reads what was kept and does not search again, so the result describes what the sources held on the day of the search, not today. Experiment 232.".
 fw:SourceSearch a owl:Class;
   rdfs:label "One source asked, within a literature search";
-  rdfs:comment "Its request as sent, without any key; whether it answered, refused or could not be reached; what it reported holding and how many works it returned, which is its first page. A refusal is kept and named, never counted as nothing found.".
+  rdfs:comment "Its request as sent, without any key; whether it answered, refused or could not be reached; what it reported holding and how many works it returned, page by page, and why it stopped early where it did. A refusal is kept and named, never counted as nothing found.".
 fw:searchedBy a owl:DatatypeProperty; rdfs:domain fw:LiteratureSearch; rdfs:range xsd:string;
   rdfs:label "Who searched, as their open identity names them".
 fw:searcherIdentifier a owl:DatatypeProperty; rdfs:domain fw:LiteratureSearch; rdfs:range xsd:string;
@@ -235,6 +235,19 @@ fw:receivedWorkCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger;
 fw:addedWorkCount a owl:DatatypeProperty; rdfs:domain fw:LiteratureSearch; rdfs:range xsd:nonNegativeInteger;
   rdfs:label "Works a person added by DOI, found in a search run by hand";
   rdfs:comment "Each described by Crossref, with who added it, when, and the search it came from; a DOI the search found already is not counted.".
+fw:Appraisal a owl:Class; rdfs:subClassOf prov:Activity;
+  rdfs:label "Works appraised by a person, in PRISMA 2020's two stages"; fw:implementationStatus "implemented";
+  rdfs:comment "A PERSON'S JUDGEMENT PER WORK, AT A TIME: on its title and abstract, then, if kept, on its full text, each decision naming the review's criteria it met or failed, kept with who and when. A changed decision is added after the earlier one, which stays; the latest is in force. An undecided work is counted as such, never as excluded. Experiment 232.".
+fw:workCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works given to appraise".
+fw:screenedCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works decided on their title and abstract".
+fw:excludedAtTitleAbstractCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works excluded on their title and abstract".
+fw:assessedInFullCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works decided on their full text".
+fw:excludedAtFullTextCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works excluded on their full text".
+fw:includedCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works included on their full text".
+fw:notScreenedCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works not yet decided at either stage".
+fw:awaitingFullTextCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works kept on their title and abstract, not yet decided in full".
+fw:personName a owl:DatatypeProperty; rdfs:domain prov:Person; rdfs:range xsd:string; rdfs:label "A person's name, as their open identity gives it".
+fw:martName a owl:DatatypeProperty; rdfs:range xsd:string; rdfs:label "Which of Appraise works' tables a table is".
 fw:searchedSource a owl:ObjectProperty; rdfs:domain fw:LiteratureSearch; rdfs:range fw:SourceSearch;
   rdfs:label "A source asked in this search".
 fw:sourceName a owl:DatatypeProperty; rdfs:domain fw:SourceSearch; rdfs:range xsd:string;

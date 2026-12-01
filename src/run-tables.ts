@@ -28,6 +28,25 @@ export async function runFindLiteratureForTerms(ctx:StepContext<'find_literature
   receipts.push(made.receipt);return made.value as unknown as DisplayValue;
 }
 
+export async function runAppraiseWorks(ctx:StepContext<'appraise_works'>):Promise<unknown>{
+  const {inputs,node,receipts,runId,workflow}=ctx;
+  // NO NETWORK HERE. The decisions were made in Configure…; this reads them.
+  const {appraisedTable}=await import('./appraise-works.js');
+  const edge=workflow.edges.find(e=>e.to===node.id&&e.port==='works');
+  if(!edge)throw new Error('Connect the table of works to appraise.');
+  const made=appraisedTable(node,inputs.works as never,runId,edge.from);
+  receipts.push(made.receipt);return made.value as unknown as DisplayValue;
+}
+
+export async function runAppraisedWorksTable(ctx:StepContext<'appraised_works_table'>):Promise<unknown>{
+  const {inputs,node,receipts,runId,workflow}=ctx;
+  const {martTable}=await import('./appraise-marts.js');
+  const edge=workflow.edges.find(e=>e.to===node.id&&e.port==='works');
+  if(!edge)throw new Error('Connect Appraise works.');
+  const made=martTable(node,inputs.works as never,runId,edge.from);
+  receipts.push(made.receipt);return made.value as unknown as DisplayValue;
+}
+
 export async function runMapTermsToVocabulary(ctx:StepContext<'map_terms_to_vocabulary'>):Promise<unknown>{
   const {inputs,node,receipts,runId,workflow}=ctx;
   let value:unknown;

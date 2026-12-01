@@ -56,6 +56,9 @@ export interface ConfigDialog<D> {
   readOnly?:boolean;
   /** Wider than a setting needs, for a body that is itself a form: the rules dialog. */
   wide?:boolean;
+  /** THE WHOLE WINDOW, the one exception (the practitioner, 2026-11-29: "The Appraisal might be the exception widget to
+   *  have a full screen configuration because full text has to be read and annotated"): Appraise works. */
+  fullScreen?:boolean;
   /** A REPORT, NOT SETTINGS: the body is shown without the Settings, Preview and Decisions headings (what a run found
    *  on a step, 2026-11-12). Used with `readOnly`. */
   report?:boolean;
@@ -90,7 +93,7 @@ export function openConfigDialog<D>(spec:ConfigDialog<D>,esc:Escape):void{
   document.getElementById(spec.id)?.remove();
   const dialog=document.createElement('dialog');
   dialog.id=spec.id;
-  dialog.className=`config-dialog${spec.wide?' config-dialog-wide':''}`;
+  dialog.className=`config-dialog${spec.wide?' config-dialog-wide':''}${spec.fullScreen?' config-dialog-full':''}`;
   dialog.setAttribute('aria-labelledby',`${spec.id}-title`);
   const draft:D=structuredClone(spec.draft);
   const held=JSON.stringify(spec.draft);

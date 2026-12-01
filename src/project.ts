@@ -501,6 +501,10 @@ export function tableDataKey(table:{rows:unknown[]}):string{return contentKey('t
 export function searchPayloadKey(search:{items?:unknown[]}):string{
   return contentKey('search',search.items?.length??0,search);
 }
+/** APPRAISE WORKS' DECISIONS, kept by content (0.210): screening 25,634 works is 25,634 decisions at the first stage. */
+export function appraisalPayloadKey(appraisal:{decisions?:unknown[]}):string{
+  return contentKey('appraisal',appraisal.decisions?.length??0,appraisal);
+}
 /** ANY STEP'S LARGE DATA, keyed by its content (2026-11-10): the worked examples' points and networks are built into
  *  the application and were nonetheless saved inline in every workflow, twice, 1.6 MB of a 5 MB store for the
  *  examples alone. Keys made here start `data-`, so a save can tell its own key from a reference a download gave. */
@@ -546,6 +550,7 @@ export function payloadsOf(params:Record<string,unknown>):[string,unknown][]{
     out.push([params.areaRef,{geometry:params.geometry,revisions:params.revisions??[]}]);
   if(typeof params.searchRef==='string'&&params.search!==undefined&&params.search!==null)out.push([params.searchRef,params.search]);
   if(typeof params.dictionaryRef==='string'&&params.dictionary!==undefined)out.push([params.dictionaryRef,params.dictionary]);
+  if(typeof params.appraisalRef==='string'&&params.appraisal!==undefined&&params.appraisal!==null)out.push([params.appraisalRef,params.appraisal]);
   return out;
 }
 
@@ -619,6 +624,9 @@ export function dehydrateWorkflow<T extends {nodes:unknown[]}>(workflow:T,held:(
     // A catalog search's items go the same way, under `searchRef`.
     if(typeof params.searchRef==='string'&&params.search!==undefined&&held(params.searchRef)){
       const {search:_search,...rest}=params;params=rest;}
+    // Appraise works' decisions, under `appraisalRef`.
+    if(typeof params.appraisalRef==='string'&&params.appraisal!==undefined&&held(params.appraisalRef)){
+      const {appraisal:_appraisal,...rest}=params;params=rest;}
     // A table's data dictionary, under `dictionaryRef`.
     if(typeof params.dictionaryRef==='string'&&params.dictionary!==undefined&&held(params.dictionaryRef)){
       const {dictionary:_dictionary,...rest}=params;params=rest;}
@@ -660,6 +668,11 @@ export function hydrateWorkflow(raw:unknown,datasets:Record<string,unknown>,clon
       const search=datasets[params.searchRef];
       if(search===undefined){missing.push(`${String(node.id??node.type??'a node')} (${params.searchRef.slice(0,19)})`);return node;}
       params={...params,search:clone?structuredClone(search):search};
+    }
+    if(typeof params.appraisalRef==='string'&&params.appraisal===undefined){
+      const appraisal=datasets[params.appraisalRef];
+      if(appraisal===undefined){missing.push(`${String(node.id??node.type??'a node')} (${params.appraisalRef.slice(0,19)})`);return node;}
+      params={...params,appraisal:clone?structuredClone(appraisal):appraisal};
     }
     if(typeof params.dictionaryRef==='string'&&params.dictionary===undefined){
       const dictionary=datasets[params.dictionaryRef];

@@ -44,7 +44,7 @@
   "parity only": 10,
   "example, lab not applicable": 7,
   "example+parity": 22,
-  "neither applies": 2
+  "neither applies": 4
  },
  "compositionsUsedByNoExample": [
   "compute_walking_catchment"
@@ -94,6 +94,24 @@
    "labOwed": false,
    "fieldUse": [],
    "rung": "example+parity"
+  },
+  {
+   "nodeType": "appraise_works",
+   "exampleUses": [],
+   "exampleUseCount": 0,
+   "lab": "none",
+   "labOwed": false,
+   "fieldUse": [],
+   "rung": "neither applies"
+  },
+  {
+   "nodeType": "appraised_works_table",
+   "exampleUses": [],
+   "exampleUseCount": 0,
+   "lab": "none",
+   "labOwed": false,
+   "fieldUse": [],
+   "rung": "neither applies"
   },
   {
    "nodeType": "buffer_point",

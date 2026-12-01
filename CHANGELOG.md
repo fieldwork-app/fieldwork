@@ -5,6 +5,17 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.210.0 — In development
 
+- **Appraise works** (new, experiment 232). Read each work a search found and decide in PRISMA 2020's two stages, on
+  its title and abstract, then its full text: the criteria it meets or fails, your own words, kept with your name and
+  the time. A changed decision keeps the earlier one. Configure… fills the window. A full-text exclusion needs a
+  reason; no decision without an identity open. The Result gives the counts a PRISMA flow needs, and how many are not
+  yet decided, never counted as excluded. **Table of appraised works** (new), after it, makes its other tables: one row
+  per author of a work, one row per country of a work, works by journal and year, and every decision (the
+  practitioner, 2026-11-30: *"Appraise works for marts"*, and a step after it chosen over several outputs). Notes about
+  a work are not built yet.
+- **A large literature search is kept.** A search of every page is tens of megabytes, and was kept in local storage,
+  which holds about 5 MB: it could not be saved, and the step was lost on reload. It is kept in the payload store now,
+  as a satellite catalogue search is.
 - **The world's countries, for a map of countries.** Study area offers *The world's countries*: geoBoundaries' 233
   simplified ADM0 files (74.8 MB; the practitioner chose them over the 401 MB full-detail composite, 2026-11-30), held
   in the boundaries repository as two levels by licence, 144 not share-alike and 89 ODbL or CC BY-SA, apart. **Join a

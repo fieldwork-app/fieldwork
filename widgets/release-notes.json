@@ -1086,6 +1086,30 @@
    ],
    "breaking": false,
    "migrationFrom": []
+  },
+  "appraise_works": {
+   "version": "0.1.0",
+   "released": "2026-11-30",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Added. A person reads each work a search found and decides in PRISMA 2020's two stages, on its title and abstract and then its full text, naming the review's criteria it met or failed with words beside them. Each decision is kept with who and when; a changed one keeps the earlier. Configure… fills the window: the works by where they stand, and the one chosen with its DOI to open, its abstract where kept, and a decision at each stage. The receipt gives the counts a PRISMA flow needs."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "appraised_works_table": {
+   "version": "0.1.0",
+   "released": "2026-11-30",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Added. One of Appraise works' tables, a step after it (the practitioner, 2026-11-30, chose a step after it over several outputs): its works' authors as their source described them, the countries of their institutions one row per country of a work, works by journal and year, or every decision with who and when."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
   }
  }
 }

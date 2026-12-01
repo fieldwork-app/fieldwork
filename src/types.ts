@@ -593,6 +593,11 @@ export interface ParamsByType {
     /** Cochrane systematic reviews only (2026-11-30). */ cochraneOnly?:boolean;
     /** Preprints, medRxiv's among them, kept unless left out (2026-11-30). */ preprints?:'include'|'exclude';
     search?:import('./literature-search.js').LiteratureHistory;searchRef?:string};
+  /** APPRAISE WORKS (experiment 232): the decisions, each a person's with who and when, appended and never written over,
+   *  kept in the payload store under `appraisalRef`. A run reads them and never reaches a network. */
+  appraise_works:{label:string;includedOnly?:boolean;appraisal?:import('./appraise-works.js').Appraisal;appraisalRef?:string};
+  /** ONE OF APPRAISE WORKS' MARTS (2026-11-30): which table to make from the works it appraised. */
+  appraised_works_table:{label:string;mart:import('./appraise-marts.js').Mart};
   map_terms_to_vocabulary:{label:string;column:string;
     /** WHICH PUBLISHED VOCABULARY the terms are mapped to. One today; the name says "a vocabulary" because adding
      *  GeoNames or a clinical code system is a value here rather than another widget. */

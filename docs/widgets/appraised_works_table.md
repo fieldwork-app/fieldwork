@@ -1,0 +1,42 @@
+# Table of appraised works
+
+_Created 2026-12-01 · Updated 2026-12-01_
+
+## What it does
+
+Makes one of the tables **Appraise works** has to give, from the works it appraised. Choose which in **Configure…**:
+
+| Table | One row for each | Columns |
+| --- | --- | --- |
+| One row per author of a work | author of each work | work, doi, author_position, author, orcid, role, corresponding, institutions, ror, countries, affiliations |
+| One row per country of a work | country of an author's institution, once per work | work, doi, country |
+| Works by journal and year | journal and year | issn, journal, year; the number of works |
+| Every decision, with who and when | decision, a changed one included | work, stage, decision, criteria, words, by, by_id, at, in_force |
+
+It is a step that **takes a table** (`works`), Appraise works', and **gives a table**. It sits under **Semantic
+reasoning**. It follows what Appraise works gives: with **Give the included works only**, each table is of the
+included works.
+
+Authors and countries are as the search's source described them. A country is an author's institution's country, as
+its two-letter ISO code (KE for Kenya). A work with authors in three countries is in three rows of the country table,
+so counting that table by country with **Total within groups** counts works in each country. Joined to **The world's
+countries** in a study area, it maps them.
+
+## How to use it
+
+1. Connect **Appraise works** to **Table of appraised works**.
+2. Press **Configure…** and choose the table.
+3. Run the workflow. To have several tables, add one **Table of appraised works** for each.
+
+## What it will not do
+
+- It does not guess a country from an affiliation written as text. A work whose source states no country is in no row
+  of the country table, and the Result says how many.
+- A work added to a table some other way than Find literature's search has only that table's columns, so it is in no
+  row of the author or country tables.
+
+## History
+
+### 2026-11-30 · Added (0.1.0)
+
+Added with **Appraise works**.

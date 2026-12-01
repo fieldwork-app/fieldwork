@@ -5,7 +5,7 @@ _Created 2026-11-24 · Updated 2026-11-30_
 **Status:** asked. The three questions are settled (2026-11-27, below); the literature search is designed, and its
 query translators are built and unit-tested (2026-11-28, below); `find_literature_for_terms` is built (0.1.0,
 2026-11-28) and its works can be read in Configure (2026-11-29). Appraisal is a widget of its own, *Appraise works*,
-designed and reviewed below (2026-11-29) and not built.
+designed and reviewed below (2026-11-29), and built with its marts (0.1.0, 2026-11-30, below); its notes are not.
 One slice is **tried**: looking a term up in Wikidata and keeping the entity a person chose is built, unit-tested and
 registered as `map_terms_to_vocabulary` 0.1.0. Interconnected with [219](219-open-science-requirements.md), where the
 search's open-science requirements are recorded.
@@ -823,6 +823,12 @@ when a revised paper no longer holds its passage.
 predefined tables come from Appraise works. The table shape left undecided above is decided by this: one row per
 author, or per country, of a work are marts of Appraise works.
 
+**How the marts come out, decided 2026-11-30.** A widget gives one output (`NodeDefinition.output`, experiment 47's
+finding), and the marts are six. Asked, the practitioner chose a step after Appraise works: Appraise works gives the
+works with their decisions, each work carried whole; a small step after it chooses the mart (authors, countries,
+journal by year, decisions with reasons, notes), one node a mart, the decisions kept in one place. Not chosen: several
+output ports (a change to the base contract) or a *Gives* setting on Appraise works.
+
 ### Concepts, NLP and parameters from literature, 2026-11-30
 
 The practitioner, recorded as said:
@@ -849,6 +855,42 @@ matches terms against ontologies; it is not a generative model.
 **Open:** BioPortal's terms of use and limits on the text sent, and what a licence allows to be sent (open-access works
 and abstracts are the safe start); whether a standard vocabulary for disease-model parameters exists; which topic and
 LSA methods run in one browser tab. The key the practitioner holds was not read or used.
+
+## Appraise works built, 2026-11-30
+
+Built from the design review above and the decisions after it: `appraise_works` 0.1.0 and `appraised_works_table`
+0.1.0, the step after it that makes the marts.
+
+| Built | Not built |
+| --- | --- |
+| Two stages, title and abstract then full text; a full-text decision only after inclusion on the first | Notes: a note from a passage, a note on several works, the *authored notes* table, Notes and References |
+| Each decision names criteria met or failed, with words beside them; kept with who and when, appended | The DOI checked against Crossref |
+| A full-text exclusion refused with no reason; no decision with no identity open | Full text read in Fieldwork, by section |
+| Configure… fills the window: the works by where they stand, found by title or DOI; the chosen one with its DOI, abstract and both stages | A PRISMA flow diagram drawn; the counts are in the receipt |
+| Every work with where it stands, or the included only; the receipt gives PRISMA's counts and says how many are undecided | A main reason per exclusion: a report excluded for two reasons is counted under both, and the receipt says so |
+| Marts: one row per author, one row per country of a work, works by journal and year, every decision | |
+| Decisions in the payload store, by digest under `appraisalRef` | |
+
+The criteria are the proposed starting list above, for the practitioner to rewrite.
+
+**Found on the way, and fixed with a test that failed first.** Find literature's search was kept inline in local
+storage, which holds about 5 MB, so a search of every page could not be saved: on 6,000 made-up works, about 7 MB,
+the page said *"Workflow could not be saved"* and the node was lost on reload. It now goes to the payload store, as a
+satellite catalogue search does (`tests/literature-search-store.browser.mjs`). The naming check read any *ise* in an
+identifier as a British spelling, so `appraise_works` failed it; it now fires on the *-ise* ending only where *-ize* is
+the other spelling (`tests/widget-naming.test.mjs`).
+
+**Validation, 2026-11-30.** `tests/appraise-works.test.mjs`, 10 tests on a worked set of four works and six
+decisions, every row stated by hand: a decision changed and its history kept; the three refusals; PRISMA's counts; every
+work and the included only; each mart, and the countries mart counted and joined to the world's countries by code.
+`tests/appraise-works.browser.mjs`: decided in the full-screen dialog with a test identity, refused at full text with
+no reason, changed, applied, run, the decisions kept by reference and read back after a reload. Node and Chromium.
+
+**The practitioner observation, written before it is made.** Shown the counts line on a real search, can a reader tell
+*not yet screened* from *excluded*, and is *awaiting full text* read as a decision or as work still to do?
+
+**What this does not establish.** That the criteria list suits a review: it is a proposal. That 50 works a page is
+usable for 25,000. That a full window is what reading at 14 px needs. That any decision recorded here is right.
 
 ## What exists (inventory, by input and output)
 

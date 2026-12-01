@@ -510,7 +510,7 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
     `${received.toLocaleString('en')} received, ${search.works.length.toLocaleString('en')} works after duplicates by DOI: `
       +`${inSeveral.toLocaleString('en')} found by more than one source, ${unmatched.toLocaleString('en')} with no DOI, so not matched across sources.`,
     'A WORK FOUND MATCHED THE WORDS; IT IS NOT EVIDENCE FOR THE QUESTION until a person has judged it. Each source sent its '
-      +'first page: what it reported holding is beside what it sent.',
+      +'answer page by page until it had sent all it holds or a limit stopped it: what it reported holding is beside what it sent.',
     'A run reads this saved search and never searches again, so it shows what the sources held on that day.',
     ...(added.length?[`${added.length} work${added.length===1?'':'s'} added by DOI, found by hand: `
       +added.map(a=>`${a.work.doi} (${a.via}, by ${a.by.name}, ${a.at})`).join('; ')+'.']:[]),
@@ -544,6 +544,7 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
       +(s.pages!==undefined?`; fw:pagesRead ${s.pages}`:'')+(s.stopped?`; fw:readStoppedBecause ${lit(s.stopped)}`:'')
       +`; prov:startedAtTime ${lit(s.startedAt)}^^xsd:dateTime; prov:endedAtTime ${lit(s.endedAt)}^^xsd:dateTime ].\n`).join('');
   const table:DataTable={kind:'data-table',keys:[...WORK_COLUMNS],valueField:'cited_by',record:{one:'work',many:'works'},
+    literature:{works:linked},
     rows,rowCount:rows.length,missingValueCount:rows.filter(r=>r.value===null).length,primaryKey:['work'],numericKeys:{year:'year'},
     columns:{work:{label:'Work',origin:'practitioner',confirmed:false,description:'Its DOI, or a source’s own identifier where it has none.'},
       cited_by:{label:'Cited by',origin:'practitioner',confirmed:false,description:'Citations counted by the first source that found it, on the day of the search.'},

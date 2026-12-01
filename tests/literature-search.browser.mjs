@@ -129,7 +129,12 @@ test('a terms table searched in three sources, kept with who and when, and read 
   await dialog.screenshot({path:'test-results/literature-config.png'});
   await dialog.locator('#config-apply').click();
   await expect(dialog).toHaveCount(0);
-  const kept=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id==='lit').params);
+  // The search itself is in the payload store, under searchRef (0.210: an 85 MB search could not be kept in local storage).
+  const kept=await page.evaluate(async()=>{const params=JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id==='lit').params;
+    const search=params.search??await new Promise((resolve,reject)=>{const open=indexedDB.open('fieldwork');open.onerror=()=>reject(open.error);
+      open.onsuccess=()=>{const get=open.result.transaction('payloads','readonly').objectStore('payloads').get(params.searchRef);
+        get.onsuccess=()=>resolve(get.result);get.onerror=()=>reject(get.error);};});
+    return {...params,search};});
   expect([kept.cochraneOnly,kept.preprints,kept.search.added.length]).toEqual([true,'exclude',1]);
   // THE RUN READS WHAT WAS KEPT, and asks nothing.
   const before=asked.length;
