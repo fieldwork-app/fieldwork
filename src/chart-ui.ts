@@ -322,8 +322,10 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
       on('#chart-series-figure',el=>{if(el.value==='stacked'||el.value==='series'){draft.figure=el.value;draft.renderer='vega-lite';}else delete draft.figure;});
       on('#chart-figure',el=>{if(el.value==='tree'||el.value==='pyramid'||el.value==='series'){draft.figure=el.value;if(el.value!=='tree')draft.renderer='vega-lite';}
         // EVERY ROW A MARK (experiment 235): chosen with the columns that suit each role filled in, to change here.
-        else if(isPointForm(el.value)){draft.figure=el.value;draft.renderer='vega-lite';
-          if(arrivedTable&&!draft.points)draft.points=suggestedSettings(arrivedTable,el.value);}
+        // Each form's own columns: switching from one to another fills the new one's afresh, since a range needs its rows
+        // and a heat map its column along the top, which the dots never set (found by tests/chart-points.browser.mjs).
+        else if(isPointForm(el.value)){const was=draft.figure;draft.figure=el.value;draft.renderer='vega-lite';
+          if(arrivedTable&&(!draft.points||was!==el.value))draft.points=suggestedSettings(arrivedTable,el.value);}
         else delete draft.figure;});
       on('[data-points]',el=>{const key=el.dataset.points as keyof PointSettings,points:PointSettings={...draft.points};
         if(key==='matchOn'){const held=new Set(points.matchOn??[]);if((el as HTMLElement as HTMLInputElement).checked)held.add(el.value);else held.delete(el.value);points.matchOn=[...held];}

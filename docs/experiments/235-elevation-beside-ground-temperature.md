@@ -108,7 +108,30 @@ the range of each, a heat map, and two numbers against each other (Chart's manua
 | The heat map's satellite chosen | Terra's 4,140 cells drawn, Aqua's hidden |
 | `tests/chart-points.test.mjs` | 7 tests: fits, order by median, refusals, pairing counts, the list and the choice compiled |
 
-Not yet checked: the forms inside Fieldwork's Results and Configure… in a browser test, and WebKit.
+`tests/chart-points.browser.mjs` (Chromium): each form chosen in Configure…, its columns filled from the table, drawn in
+Results with a list of nine places and, for the heat map, a choice of two satellites. It found a defect on its first run:
+choosing a second form kept the first one's columns, so Range of each opened with no row column and drew nothing. Each
+form now fills its own columns when chosen. WebKit not yet run.
+
+## The Rio de Janeiro example, extended 2026-12-01
+
+`example-2024-brazil-dengue` at a57ad8e, made by its `scripts/build_project.mjs`, every workflow run headless first:
+
+| Workflow | Added | From its run |
+| --- | --- | --- |
+| How hot was the ground in each municipality? | Terra's ground through 2024 as a map played period by period; each municipality's median as a map; the four charts | 92 of 92 municipalities joined, 45 periods; the median of Terra's 4,140 rows, 50 empty cells excluded from 36 municipalities, as declared |
+| Is the ground cooler where the land is higher? (new) | Copernicus DEM over the 92 municipalities, related to each one's median, drawn as two numbers against each other | 19 files, 92 rows; 92 related |
+
+Read from those tables, not by any step: mean height against median Terra ground temperature correlates at −0.85
+(Pearson; Spearman −0.86) over the 92. Paraty, Angra dos Reis and Mangaratiba, coastal and cool, have mean heights of
+566, 420 and 340 m. Arraial do Cabo (10 m, 26.1 °C) is 3.6 °C cooler than Cabo Frio (7 m, 29.7 °C). No model is fitted;
+this is the scatter read by eye, and by two coefficients.
+
+The project's notes: the fifteen conclusions of the example's literature review, lost from its project file in the
+re-export of 2026-11-11 and unnoticed until today, are restored; three notes on Terra and Aqua were drafted at the
+practitioner's request (*"We need to also describe Aqua and Terra in the notes, simulating them as authored notes"*) from
+the CEOS mission database's records in JLT's EO Satellite Guide. That database gives Terra's crossing as 09:00 to 09:30
+and Aqua's as 13:50 in 2026, not the 10:30 and 13:30 used on the page of candidate charts, which was corrected.
 
 ## What this does not establish
 

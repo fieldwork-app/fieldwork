@@ -462,20 +462,20 @@
    "id": "urn:fieldwork:example:brazil-dengue-rj-2024",
    "title": "Dengue in Rio de Janeiro state, Brazil, 2024",
    "repository": "https://github.com/digital-twin-ph/example-2024-brazil-dengue",
-   "commit": "4e99a278758cc1c0fcfddd6efde7de15620e2a20",
+   "commit": "a57ad8ef27d6d5ba24cbe2ff706bbcea48a9faa1",
    "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2024-brazil-dengue",
    "licence": {
     "data": "CC-BY-4.0",
     "source": "Sánchez-Marqués and Sánchez, DATASET_MULTIMODAL_V8, Zenodo, doi:10.5281/zenodo.22029053; counts from InfoDengue; boundaries from geoBoundaries (IBGE), CC BY 3.0 IGO",
     "note": "Stated on the Zenodo record and by geoBoundaries. Attribution is in NOTICE.txt."
    },
-   "description": "Weekly notified dengue cases in the 92 municipalities of Rio de Janeiro state during Brazil's largest epidemic on record: the state's epidemic curve, notified cases per 100,000 residents by municipality on a map, and MODIS land surface temperature over each municipality for every 8-day period of 2024. A fourth workflow sets weekly cases beside the temperature 0 to 8 weeks earlier, in Poisson models drawn as a lag-response plot, with two leads as a falsification test. A fifth workflow widens it to 2010–2025, comparing weeks within a municipality, month and year and adjusting for rainfall.",
+   "description": "Weekly notified dengue cases in the 92 municipalities of Rio de Janeiro state during Brazil's largest epidemic on record: the state's epidemic curve, notified cases per 100,000 residents by municipality on a map, and MODIS land surface temperature over each municipality for every 8-day period of 2024. A fourth workflow sets weekly cases beside the temperature 0 to 8 weeks earlier, in Poisson models drawn as a lag-response plot, with two leads as a falsification test. A fifth workflow widens it to 2010–2025, comparing weeks within a municipality, month and year and adjusting for rainfall. The temperature workflow maps the ground through 2024, period by period, and each municipality's median, and draws every row four ways; a sixth sets each municipality's height, from Copernicus DEM, beside its median ground temperature.",
    "carries": {
     "workflow": true,
     "data": true,
     "geography": true
    },
-   "notYet": "Vegetation (NDVI, EVI), a map of temperature by period, rainfall and humidity in the models, and errors allowing for week-to-week correlation.",
+   "notYet": "Vegetation (NDVI, EVI), rainfall and humidity in the models, errors allowing for week-to-week correlation, and the build-from-scratch manual for the maps, charts and elevation workflow.",
    "uses": [
     "append_rows",
     "case_series",
@@ -497,8 +497,8 @@
    "files": [
     {
      "path": "fieldwork-project.json.gz",
-     "sha256": "c9334ac0ff10a6392ea84170316c25a8e473b4ba089020398b604dbcde6f9fd8",
-     "bytes": 1793745
+     "sha256": "95dc94a295bc616197e84d2e849340578d2ef96397cdaa91cb62ad13f3d104ad",
+     "bytes": 2220540
     },
     {
      "path": "data/dengue-rj-2010-2025.csv",
@@ -522,8 +522,8 @@
     },
     {
      "path": "README.md",
-     "sha256": "0278b11f2fd0597c6de9c2825b66ee1a72e58e9a41a8d54ff5813fd941398b0a",
-     "bytes": 6959
+     "sha256": "b35e3b62aed2c7f1642588630ea0ec1d183b584b0caf9b90e01ed7dccf2b003b",
+     "bytes": 8317
     },
     {
      "path": "NOTICE.txt",
@@ -544,9 +544,19 @@
      "path": "notes/what-aedes-mosquitoes-meet.md",
      "sha256": "f7953a5eb995d0c3b57dd40284d6964cdd04e861221b57f40933eae18a158c93",
      "bytes": 39700
+    },
+    {
+     "path": "notes/project-notes.json",
+     "sha256": "4ef0eba892adfe0bce5150e978b052ce18820fcab4cf37e91b02764b1c213a25",
+     "bytes": 25169
+    },
+    {
+     "path": "scripts/build_project.mjs",
+     "sha256": "9a61682aaf0c48ede7939587250a53fda7e5e6c0d60da362240b5a2c835386ed",
+     "bytes": 9648
     }
    ],
-   "workflowCount": 5
+   "workflowCount": 6
   },
   {
    "id": "urn:fieldwork:example:workflows-rulesets",
