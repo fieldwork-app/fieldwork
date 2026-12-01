@@ -5,6 +5,13 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.210.0 — In development
 
+- **A published outline is kept as published** (the practitioner, 2026-12-01). Study area held a boundary taken from
+  geoBoundaries to the checks written for an outline a person draws, and refused 23 of the world's 233 countries: the
+  United States, Russia, New Zealand, Kiribati and Fiji across the antimeridian, Antarctica past −85°, and seventeen for
+  rings and edges, Australia, Japan and Indonesia among them. An outline still as it was taken now has its structure and
+  coordinates checked, and nothing else; one changed since is a drawn outline again. **Join a table to the study
+  area** counts countries, not their islands: 190 of 233 units (28,236 of 31,309 polygons). **Total within groups** says
+  what it counted: 25,634 works, not rows.
 - **Appraise works** (new, experiment 232). Read each work a search found and decide in PRISMA 2020's two stages, on
   its title and abstract, then its full text: the criteria it meets or fails, your own words, kept with your name and
   the time. A changed decision keeps the earlier one. Configure… fills the window. A full-text exclusion needs a

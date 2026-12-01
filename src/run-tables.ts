@@ -159,12 +159,13 @@ export async function runGroupTable(ctx:StepContext<'group_table'>):Promise<unkn
     // THE AGGREGATE IS NAMED, because "totalled" was true of every run until 2026-10-31
     // and is now one of four. A receipt that still said "totalled" over a maximum would
     // be the kind of stale sentence this project keeps finding.
-    method:`${result.collapsedFrom} rows ${result.aggregate==='sum'?'totalled'
+    // WHAT A ROW IS, where the table says (2026-12-01): "25634 rows counted" over a table of works.
+    method:`${result.collapsedFrom} ${table.record?.many??'rows'} ${result.aggregate==='sum'?'totalled'
       :result.aggregate==='minimum'?'reduced to their minimum'
       :result.aggregate==='maximum'?'reduced to their maximum'
       :result.aggregate==='mean'?'reduced to their mean'
       :result.aggregate==='median'?'reduced to their median'
-      :'counted'} into ${result.groups} within `
+      :'counted'} into ${result.groups} group${result.groups===1?'':'s'} within `
       +`${node.params.by.join(' and ')}`+(result.eachColumn?`, each of its ${result.eachColumn} columns on its own`:'')
       +(result.dropped.length?`, dropping ${result.dropped.join(' and ')}`
         :`, each row its own group, ${node.params.total} as the value`)

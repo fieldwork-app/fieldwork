@@ -98,7 +98,7 @@ test('the countries mart: one row per country of a work; counted, it joins to th
   const r=await run(appraised(),[mart('countries','countries')]);
   const rows=r.tables.countries.rows;
   assert.deepEqual(rows.map(x=>`${x.key.work} ${x.key.country}`),['10.1/a KE','10.1/a US','10.1/a UG','10.1/b BR','10.1/c PH']);
-  assert.deepEqual(r.tables.countries.record,{one:'work',many:'works'});
+  assert.deepEqual(r.tables.countries.record,{one:'work in a country',many:'works in a country'},'a row is a work in a country, so a total over it is not a count of works');
   assert.match(r.receipts.find(x=>x.nodeId==='countries').method,/1 works state no country and are in none/);
   // Counted by country, it joins to countries by their alpha-3 codes.
   const counts=new Map();for(const x of rows)counts.set(x.key.country,(counts.get(x.key.country)??0)+1);
@@ -145,4 +145,11 @@ test('a table with no work column is refused by name, and the mart step asks for
   assert.throws(()=>appraisedTable(node,{kind:'data-table',keys:['name'],valueField:'n',rows:[],rowCount:0},'r','s'),/no work column to appraise by/);
   assert.throws(()=>martTable({id:'m',type:'appraised_works_table',params:{label:'M',mart:'authors'}},
     {kind:'data-table',keys:['work'],valueField:'n',rows:[],rowCount:0},'r','s'),/Connect Appraise works/);
+});
+
+test('Total within groups says what it counted: works, where the table says its rows are works',async()=>{
+  const r=await run(appraised(),[{nodes:[{id:'byYear',type:'group_table',x:0,y:0,params:{label:'By year',by:['year'],aggregate:'count'}},
+    {id:'byYear-out',type:'table_output',x:0,y:0,params:{label:'y'}}],
+    edges:[{id:'g1',from:'appraise',to:'byYear',port:'records'},{id:'g2',from:'byYear',to:'byYear-out',port:'table'}]}]);
+  assert.match(r.receipts.find(x=>x.nodeId==='byYear').method,/^4 works counted into 2 groups within year/);
 });

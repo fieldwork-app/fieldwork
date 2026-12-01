@@ -40,7 +40,7 @@ test('Total within groups: six sections, the settings in Configure…, and each 
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="g"]').click();
-  await expect(page.locator('[data-standard-section="result"]')).toContainText('8 rows counted into 3 within classification and symptoms');
+  await expect(page.locator('[data-standard-section="result"]')).toContainText('8 rows counted into 3 groups within classification and symptoms');
   await expect(page.locator('[data-standard-section="result"]')).toContainText('of the total within classification, as a percentage to one decimal place');
   // Cancel writes nothing.
   await page.locator('#configure-step').click();

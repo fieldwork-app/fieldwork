@@ -406,3 +406,22 @@ test('the world\'s countries are one choice, read from the boundaries Fieldwork 
   await expect.poll(async()=>[...new Set((await storedArea(page)).boundary?.units?.map(u=>u.code)??[])],{timeout:30000}).toEqual(['KEN']);
   expect(errors).toEqual([]);
 });
+
+// AS PUBLISHED (the practitioner, 2026-12-01): the United States crosses the antimeridian, and Indonesia's simplified
+// outline has edges that cross; both were refused as a drawn outline is. Taken as published, they apply.
+test('countries published across the antimeridian, or with crossing edges, are taken as published',async({page})=>{
+  const errors=collectPageErrors(page);
+  await answerFromRecordedCopies(page);
+  await openArea(page);
+  await page.locator('#area-iso').fill("The world's countries");
+  await page.locator('#area-boundary-check').click();
+  await expect(page.locator('#area-boundary-pick option')).toHaveCount(233,{timeout:120000});
+  const us=await page.locator('#area-boundary-pick option',{hasText:/^United States$/}).first().getAttribute('value');
+  const id=await page.locator('#area-boundary-pick option',{hasText:/Indonesia/}).first().getAttribute('value');
+  await page.locator('#area-boundary-pick').selectOption([us,id]);
+  await page.locator('#area-boundary-use').click();
+  await expect(page.locator('#area-feedback')).not.toContainText('antimeridian');
+  await page.locator('#area-apply').click();
+  await expect.poll(async()=>[...new Set((await storedArea(page)).boundary?.units?.map(u=>u.code)??[])].sort(),{timeout:60000}).toEqual(['IDN','USA']);
+  expect(errors).toEqual([]);
+});

@@ -42,7 +42,10 @@ export function martTable(node:WorkflowNode<'appraised_works_table'>,input:DataT
     lines.push(`${n(rows.length)} rows, one per country of a work: a country is the country of an author's institution, as the source stated it `
       +`(ISO 3166-1 alpha-2). A work with authors in three countries is in three rows. ${n(none)} works state no country and are in none.`);
     table={kind:'data-table',keys:['work','doi','country'],valueField:'n',rows,rowCount:rows.length,missingValueCount:rows.length,
-      record:{one:'work',many:'works'},columns:{country:{label:'Country',origin:'practitioner',confirmed:false,
+      // A ROW IS A WORK IN A COUNTRY, not a work (2026-12-01): a work with authors in three countries is three rows, so a
+      // total over the table is not a count of works ("29444 works counted" of about 18,000). Counted by country, each
+      // country's count is its works.
+      record:{one:'work in a country',many:'works in a country'},columns:{country:{label:'Country',origin:'practitioner',confirmed:false,
         description:'ISO 3166-1 alpha-2 code of the country of an author’s institution, as the source stated it.'}}};
   }else if(mart==='journal-year'){
     const counts=new Map<string,{issn:string;journal:string;year:string;works:number}>();

@@ -150,6 +150,10 @@ files. Fieldwork holds them in two parts by licence and reads both. Each country
 country codes can be joined to it. The countries are listed by the names their files give: India's file names its
 country Puducherry, and Italy's Nord-Ovest.
 
+A boundary you take from geoBoundaries is kept as published, as long as you do not change it: the United States,
+Russia and Fiji, which cross the 180° line, and countries whose simplified outlines have rings or edges a drawn outline
+may not, are taken as they are.
+
 ### 2026-11-23 · The country outline, for context (0.13.0)
 
 A province acquired on its own was drawn with nothing around it, which makes it hard to place. Picking a level below

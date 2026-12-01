@@ -362,7 +362,7 @@
    "changes": [
     {
      "kind": "minor",
-     "description": "A count of a table that says what its rows are is named for them: Count rows on Find literature's works gives a column works, in works, where it gave rows in no unit, so Chart says \"works by year\". A table that does not say counts rows, as before. Totals never claim to be the input's rows. Also recorded here, from PR #14's review (0.209): a wide file's records are counted and grouped whole, a record missing a column among them; rows sharing every kept key are totalled, where a wide file's two records of one county were refused; shares within each column of a wide file; records and groups said as counted, never divided by the number of columns."
+     "description": "A count of a table that says what its rows are is named for them: Count rows on Find literature's works gives a column works, in works, where it gave rows in no unit, so Chart says \"works by year\". A table that does not say counts rows, as before. Totals never claim to be the input's rows. Also recorded here, from PR #14's review (0.209): a wide file's records are counted and grouped whole, a record missing a column among them; rows sharing every kept key are totalled, where a wide file's two records of one county were refused; shares within each column of a wide file; records and groups said as counted, never divided by the number of columns. Its sentence names what it counted where the table says: 25,634 works counted into 4,098 groups, where it said rows, and groups are called groups."
     }
    ],
    "breaking": false,
@@ -386,7 +386,7 @@
    "changes": [
     {
      "kind": "minor",
-     "description": "Matches a column of ISO codes to each part's code: geoBoundaries' shapeISO, and for a country its ISO 3166-1 alpha-2 as well, so a table of OpenAlex's two-letter country codes joins to the world's countries. Chosen as id and name are, by which matches more parts; a column of codes is proposed when none is chosen. The receipt says it matched on each part's ISO code."
+     "description": "Matches a column of ISO codes to each part's code: geoBoundaries' shapeISO, and for a country its ISO 3166-1 alpha-2 as well, so a table of OpenAlex's two-letter country codes joins to the world's countries. Chosen as id and name are, by which matches more parts; a column of codes is proposed when none is chosen. The receipt says it matched on each part's ISO code. Counts units by their ID, with their polygons beside: the world's countries are 190 of 233 units (28,236 of 31,309 polygons), where it said parts; a unit with no row is named once, not once per island."
     }
    ],
    "breaking": false,
@@ -786,7 +786,7 @@
    "changes": [
     {
      "kind": "minor",
-     "description": "The world's countries are one choice in the picker: the 233 countries of geoBoundaries' simplified ADM0 files, held in the boundaries repository as two levels by licence, the share-alike ones apart, read together and checked against their pins. Every unit keeps its ISO code; a world country's code comes from its file, since India's feature carries Puducherry's name and code and Italy's Nord-Ovest's."
+     "description": "The world's countries are one choice in the picker: the 233 countries of geoBoundaries' simplified ADM0 files, held in the boundaries repository as two levels by licence, the share-alike ones apart, read together and checked against their pins. Every unit keeps its ISO code; a world country's code comes from its file, since India's feature carries Puducherry's name and code and Italy's Nord-Ovest's. An outline taken as published, and unchanged since, is kept as published: its structure and coordinates are checked, and not the checks written for a drawn outline (2026-12-01, the practitioner's choice). 23 of the 233 countries were refused by those: five across the antimeridian, Antarctica past −85°, seventeen for rings and edges, Australia, Japan and Indonesia among them."
     }
    ],
    "breaking": false,
@@ -1105,7 +1105,7 @@
    "changes": [
     {
      "kind": "added",
-     "description": "Added. One of Appraise works' tables, a step after it (the practitioner, 2026-11-30, chose a step after it over several outputs): its works' authors as their source described them, the countries of their institutions one row per country of a work, works by journal and year, or every decision with who and when."
+     "description": "Added. One of Appraise works' tables, a step after it (the practitioner, 2026-11-30, chose a step after it over several outputs): its works' authors as their source described them, the countries of their institutions one row per country of a work, works by journal and year, or every decision with who and when. A row of the country table is a work in a country, and says so, so a total over it is not read as a count of works."
     }
    ],
    "breaking": false,

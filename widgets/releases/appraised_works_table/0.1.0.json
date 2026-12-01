@@ -58,11 +58,11 @@
  "changes": [
   {
    "kind": "added",
-   "description": "Added. One of Appraise works' tables, a step after it (the practitioner, 2026-11-30, chose a step after it over several outputs): its works' authors as their source described them, the countries of their institutions one row per country of a work, works by journal and year, or every decision with who and when."
+   "description": "Added. One of Appraise works' tables, a step after it (the practitioner, 2026-11-30, chose a step after it over several outputs): its works' authors as their source described them, the countries of their institutions one row per country of a work, works by journal and year, or every decision with who and when. A row of the country table is a work in a country, and says so, so a total over it is not read as a count of works."
   }
  ],
  "evidence": {
   "status": "not-individually-certified",
-  "note": "THE MARTS (2026-11-30). tests/appraise-works.test.mjs: the countries of a work once each, joined to the world's countries by code; every author kept; journal by year counted by ISSN; every decision, the changed one not in force; the included only followed. Node."
+  "note": "THE MARTS (2026-11-30). tests/appraise-works.test.mjs: the countries of a work once each, joined to the world's countries by code; every author kept; journal by year counted by ISSN; every decision, the changed one not in force; the included only followed. Node. tests/appraise-works.test.mjs: the country table's rows named as works in a country."
  }
 }

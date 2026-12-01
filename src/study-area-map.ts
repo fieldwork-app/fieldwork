@@ -22,7 +22,7 @@ import 'leaflet/dist/leaflet.css';
  *  on-demand half work at all, and a hashed chunk href resolved by hand would break on the next
  *  content change. */
 import 'maplibre-gl/dist/maplibre-gl.css';
-import {bboxPolygon,validateDrawnGeometry,geometryBounds,studyAreaN3,boundaryFingerprint,geometryByReference} from './study-area.js';
+import {bboxPolygon,validateDrawnGeometry,validatePublishedGeometry,isAsPublished,geometryBounds,studyAreaN3,boundaryFingerprint,geometryByReference} from './study-area.js';
 import type {RasterGrid} from './raster.js';
 import {clipRaster,rasterOverhang,overhangSentence} from './raster.js';
 import {rasterImage} from './raster-ui.js';
@@ -216,6 +216,8 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
   // boundary, the receipt must still name the source AND say the shape is no longer theirs, which
   // it cannot do if the record is dropped the moment the shape changes.
   let acquired:DrawnParams['boundary']=node.params.source==='drawn'?node.params.boundary:undefined;
+  // AS PUBLISHED, OR AS DRAWN (2026-12-01): an outline still as it was taken is checked as published; anything else as drawn.
+  const validateOutline=(g:unknown)=>isAsPublished(g,acquired)?validatePublishedGeometry(g):validateDrawnGeometry(g);
   // THE COUNTRY OUTLINE, CARRIED BESIDE THE UNITS (2026-11-23): drawn under them so a province can be placed, never
   // measured against. Kept here as the units are, and written on Apply.
   let outline:DrawnParams['countryOutline']=node.params.source==='drawn'?node.params.countryOutline:undefined;
@@ -243,7 +245,7 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
       // test, 2026-10-20, which is the test that exists for that control.
       const settingsKey=JSON.stringify(clipOptions);
       const shapeKey=geometry===lastShape&&name.value===lastName&&settingsKey===lastSettings;
-      try{if(!shapeKey){validateDrawnGeometry(geometry);validateClip();}
+      try{if(!shapeKey){validateOutline(geometry);validateClip();}
         const n3=(shapeKey&&lastN3)?lastN3:studyAreaN3({id:node.id,params:currentParams()});
         lastShape=geometry;lastName=name.value;lastSettings=settingsKey;lastN3=n3;$('#area-n3').textContent=preview(context.clip?'@prefix geo: <http://www.opengis.net/ont/geosparql#>.\n<urn:fieldwork:cutline:'+node.id+'> a geo:Geometry; '+geometryByReference(geometry)+'.':n3.input,'facts and rules');{const c=shapeCounts(geometry);$('#area-summary').textContent=`${selectionMode==='bbox'?'Bounding box':c.parts>1?`${c.parts.toLocaleString('en')} polygons`:'Polygon'} · ${c.vertices.toLocaleString('en')} vertices${c.holes?` · ${c.holes.toLocaleString('en')} interior ring${c.holes===1?'':'s'}`:''} · ${Math.max(1,Math.round(JSON.stringify(geometry).length/1024)).toLocaleString('en')} KB · longitude, latitude`;}message(context.raster?`${previewStatus?.textContent} Apply the clip parameters, then rerun to update results.`:'Shape is valid. Apply it to the node, then run to evaluate the N3 rule.');valid=true;}
       catch(e){message(errorMessage(e));$('#area-feedback').classList.add('clip-preview-error');$('#area-feedback').setAttribute('role','alert');if(previewStatus)previewStatus.textContent=errorMessage(e);$('#area-n3').textContent='The draft must be valid and named before N3 is generated.';$('#area-summary').textContent='Draft needs correction';}
@@ -808,7 +810,7 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
         const rings=publishedRings(chosen[0].geometry);
         if(!rings){refuse('That unit carries no usable outline.');return;}
         // EVERY PART, as published: one unit with islands is a MultiPolygon, not its mainland.
-        try{geometry=validateDrawnGeometry(rings.parts.length>1?{type:'MultiPolygon',coordinates:rings.parts}:{type:'Polygon',coordinates:rings.rings});}
+        try{geometry=validatePublishedGeometry(rings.parts.length>1?{type:'MultiPolygon',coordinates:rings.parts}:{type:'Polygon',coordinates:rings.rings});}
         catch(e){refuse(`${chosen[0].name}: ${errorMessage(e)}`);return;}
         acquired={boundaryID:pickedLevel!.boundaryID,unitID:chosen[0].id,unitName:chosen[0].name,
           source:pickedLevel!.source,licence:pickedLevel!.licence,licenceSource:pickedLevel!.licenceSource,
@@ -833,10 +835,10 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
         if(r){kept.push(u);for(const part of r.parts){parts.push(part);owners.push(u);}}
       }
       if(!parts.length){refuse('Those units carry no usable outline.');return;}
-      try{geometry=validateDrawnGeometry({type:'MultiPolygon',coordinates:parts});}
+      try{geometry=validatePublishedGeometry({type:'MultiPolygon',coordinates:parts});}
       catch(e){
         // THE UNIT AT FAULT, named alone: one spike in Bonthe was reported against all sixteen districts (2026-11-09).
-        const faulty=kept.filter(u=>{try{validateDrawnGeometry({type:'MultiPolygon',coordinates:parts.filter((_,i)=>owners[i]===u)});return false;}catch{return true;}});
+        const faulty=kept.filter(u=>{try{validatePublishedGeometry({type:'MultiPolygon',coordinates:parts.filter((_,i)=>owners[i]===u)});return false;}catch{return true;}});
         refuse(`${(faulty.length?faulty:kept).map(u=>u.name).join(', ')}: ${errorMessage(e)}`);return;}
       selectionMode='polygon';
       acquired={boundaryID:pickedLevel!.boundaryID,unitID:kept.map(u=>u.id).join(' '),
@@ -887,7 +889,7 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
     button.disabled=true;button.textContent='Applying\u2026';
     try{
       if(heavy){message(`Checking the outline \u2014 ${vertices.toLocaleString()} vertices\u2026`);await paint();}
-      validateDrawnGeometry(geometry);validateClip();
+      validateOutline(geometry);validateClip();
       if(heavy){message('Writing the facts for this area\u2026');await paint();}
       studyAreaN3({id:node.id,params:currentParams()});
       if(heavy){message('Saving it to this device\u2026');await paint();}

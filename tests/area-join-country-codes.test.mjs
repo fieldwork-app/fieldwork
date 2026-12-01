@@ -38,3 +38,10 @@ test('with no column chosen, the column of country codes is the one proposed',as
     rows:[{key:{label:'a',country:'KE'},value:1},{key:{label:'b',country:'SL'},value:2}]};
   assert.equal(keyColumnForRun(t,world,'exact'),'country');
 });
+test('a country of many islands is one unit: counted once and named once when unmatched, its polygons said beside',()=>{
+  // Fiji is many polygons, one country (as geoBoundaries publishes it); Kenya one.
+  const parts=[{id:'k',name:'Kenya',code:'KEN'},...Array.from({length:5},()=>({id:'f',name:'Fiji',code:'FJI'})),{id:'b',name:'Brazil',code:'BRA'}];
+  const j=joinTableToAreas(parts,table([['KE',9],['BR',2]]),{keyField:'country',normalisation:'exact'});
+  assert.deepEqual([j.counts.units,j.counts.matchedUnits],[3,2]);
+  assert.equal(j.diagnostics.filter(d=>d.code==='unmatched-boundary').length,1,'Fiji named once');
+});

@@ -337,12 +337,37 @@ export function boundaryFingerprint(g:Boundary):string{
   return hash.toString(16).padStart(8,'0');
 }
 
+/** AN OUTLINE TAKEN AS PUBLISHED (the practitioner, 2026-12-01): its structure and its coordinates checked, and nothing
+ *  written for a shape a person draws. geoBoundaries' simplified countries cross the antimeridian (the United States,
+ *  Russia, Fiji), reach −90° (Antarctica), and carry interior rings outside their boundary, parts inside parts and edges
+ *  that cross (Australia, Japan, Indonesia): 23 of 233 refused by the drawn checks, measured 2026-12-01. Kept as
+ *  published, as the boundaries repository keeps them. */
+export function validatePublishedGeometry(raw:unknown):Boundary{
+  if(!isRecord(raw)||!Array.isArray(raw.coordinates)||(raw.type!=='Polygon'&&raw.type!=='MultiPolygon'))throw new Error('Choose a polygon.');
+  const parts=(raw.type==='MultiPolygon'?raw.coordinates:[raw.coordinates]) as unknown[];
+  if(!parts.length)throw new Error('Choose a polygon.');
+  for(const part of parts){
+    if(!Array.isArray(part)||!part.length)throw new Error('Each part of the area needs an outline.');
+    for(const ring of part as unknown[]){
+      if(!Array.isArray(ring)||ring.length<4)throw new Error('Each ring needs at least 3 vertices.');
+      if(!ring.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90))
+        throw new Error('Use longitude \u2212180 to 180 and latitude \u221290 to 90.');
+      if(!same(ring[0],ring.at(-1)!))throw new Error('Close the polygon before using it.');
+    }
+  }
+  return structuredClone(raw) as unknown as Boundary;
+}
+/** WHETHER A STUDY AREA'S OUTLINE IS STILL AS PUBLISHED: taken from a published boundary, and its fingerprint unchanged. */
+export const isAsPublished=(geometry:unknown,boundary:{publishedHash?:string}|undefined):boolean=>
+  !!boundary?.publishedHash&&isRecord(geometry)&&boundaryFingerprint(geometry as unknown as Boundary)===boundary.publishedHash;
+
 export function validateAreaParams(p:AreaParams){
   if(p.source!=='drawn')return;
   if(!['bbox','polygon','circle'].includes(p.selectionMode))throw new Error('Choose a bounding box, a polygon or a circle.');
   if(typeof p.label!=='string'||!p.label.trim()||p.label.length>100)throw new Error('Name the study area using 1 to 100 characters.');
   if(p.geometry!==null){
-    validateDrawnGeometry(p.geometry);
+    if(isAsPublished(p.geometry,(p as {boundary?:{publishedHash?:string}}).boundary))validatePublishedGeometry(p.geometry);
+    else validateDrawnGeometry(p.geometry);
     if(p.selectionMode==='bbox'){
       // A box is one part with one ring. Saying so here keeps every reader of a bbox-mode area
       // entitled to four corners.

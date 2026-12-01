@@ -77,7 +77,10 @@ export interface AreaJoinResult {
   parts:JoinedPart[];
   diagnostics:AreaJoinDiagnostic[];
   counts:{parts:number; rows:number; matchedParts:number; matchedRows:number;
-    unmatchedParts:number; unmatchedRows:number; sharedParts:number};
+    unmatchedParts:number; unmatchedRows:number; sharedParts:number;
+    /** UNITS, BY THEIR ID (2026-12-01): a country of many islands is one unit of many parts. The world's countries are
+     *  233 units in 31,309 parts, and "28,236 of 31,309 parts" said nothing a reader could use. */
+    units:number; matchedUnits:number};
   /** What the join was told to do, carried so the receipt can state it. */
   declared:{keyField:string; valueField:string; normalisation:'exact'|'fuzzy';
     categoryField?:string; frameField?:string;
@@ -229,12 +232,12 @@ export function joinTableToAreas(
     if(ids.size>1)diagnostics.push({code:'duplicate-boundary-key',subject:key,
       says:`${ids.size} parts of the boundary are named "${key}". Each is given the same value, which is true of a rate and is not true of a count.`});
 
-  const used=new Set<string>();
+  const used=new Set<string>(),unmatchedNamed=new Set<string>();
   const parts:JoinedPart[]=units.map((unit,index)=>{
     const key=fold(said(unit));
     const row=key?byKey.get(key):undefined;
     if(row)used.add(key);
-    else diagnostics.push({code:'unmatched-boundary',subject:unit.name,
+    else if(!unmatchedNamed.has(unit.id||`part ${index}`)&&unmatchedNamed.add(unit.id||`part ${index}`))diagnostics.push({code:'unmatched-boundary',subject:unit.name,
       says:matchedOn==='code'?`No row of the table gives "${unit.name}"'s code, ${unit.code??'none'}, so this part has no value.`
         :matchedOn==='id'?`No row of the table gives "${unit.name}"'s ID, ${unit.id}, so this part has no value.`
         :`No row of the table names "${unit.name}", so this part has no value.`});
@@ -253,6 +256,8 @@ export function joinTableToAreas(
       says:`The table names "${row.raw}", which is not a part of this boundary.`});
 
   const matchedParts=parts.filter(part=>part.matched).length;
+  const unitOf=(p:JoinedPart)=>p.id||`part ${p.index}`;
+  const unitCount=new Set(parts.map(unitOf)).size,matchedUnits=new Set(parts.filter(p=>p.matched).map(unitOf)).size;
   return {parts,diagnostics,
     declared:{keyField,valueField:table.valueField,normalisation,matchedOn,...(mapped&&defaulted?{valueColumnDefaulted:true}:{}),valueName:(()=>{
         const shares=table.keys.includes('statistic')?new Set(table.rows.map(r=>r.key.statistic)):undefined;
@@ -262,7 +267,7 @@ export function joinTableToAreas(
       ...(categoryField?{categoryField}:{}),...(frameField?{frameField}:{})},
     ...(frameField?{frames:frameOrder}:{}),
     counts:{parts:parts.length,rows:table.rows.length,matchedParts,
-      matchedRows:used.size,unmatchedParts:parts.length-matchedParts,
+      matchedRows:used.size,unmatchedParts:parts.length-matchedParts,units:unitCount,matchedUnits,
       unmatchedRows:byKey.size-used.size,
       sharedParts:parts.filter(part=>part.shared).length}};
 }
@@ -302,7 +307,7 @@ export function joinedPolygons(boundary:Boundary|undefined,result:AreaJoinResult
     ...(result.declared.valueName?{valueName:result.declared.valueName}:{}),
     ...(result.frames?{frames:result.frames}:{}),
     method:`Keyed join on ${result.declared.keyField}${result.declared.matchedOn==='id'?', matched to each part’s ID':result.declared.matchedOn==='code'?', matched to each part’s ISO code':''}, ${result.declared.normalisation} normalisation: `
-      +`${counts.matchedParts} of ${counts.parts} parts carry a value from ${counts.matchedRows} of ${counts.rows} rows.`,
+      +`${counts.units!==undefined&&counts.units<counts.parts?`${counts.matchedUnits} of ${counts.units} units (${counts.matchedParts} of ${counts.parts} polygons)`:`${counts.matchedParts} of ${counts.parts} parts`} carry a value from ${counts.matchedRows} of ${counts.rows} rows.`,
     crs:'OGC:CRS84',
     notes:[`${label}. A part with no matching row is drawn and left empty rather than omitted.`,
       ...result.diagnostics.map(d=>`${d.code}: ${d.says}`)]};
@@ -336,7 +341,7 @@ export function areaJoinReceipt(node:WorkflowNode<'join_table_to_area'>,result:A
   return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
     method:`Keyed join of ${quote(declared.valueField)} onto the named parts of the study area, `
       +`matching ${quote(declared.keyField)} by equality after ${declared.normalisation} normalisation. `
-      +`${counts.matchedParts} of ${counts.parts} parts carry a value. `
+      +`${counts.units!==undefined&&counts.units<counts.parts?`${counts.matchedUnits} of ${counts.units} units (${counts.matchedParts} of ${counts.parts} polygons)`:`${counts.matchedParts} of ${counts.parts} parts`} carry a value. `
       +(declared.valueColumnDefaulted?`${quote(declared.valueField)} is the file's first column, mapped because no column was chosen. `:'')
       +`Equality only: no similarity, no threshold, and no part is matched by resemblance.`};
 }
