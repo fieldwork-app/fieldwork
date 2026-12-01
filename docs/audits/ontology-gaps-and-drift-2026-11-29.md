@@ -121,6 +121,21 @@ one thing.
    changed is brought to standard in the same pass, not as a sweep.
 7. **`fw:portType`** to *implemented*.
 
+## Done, 2026-12-01
+
+- **(1) The check.** `npm run validate:ontology-usage`, in `check` and `check:fast`, counts terms declared and said by no
+  code (170), referenced by nothing (91), *implemented* and said by no code (9), *proposed* and said by code (7), each a
+  ceiling in `ontology/usage-ceilings.json` that can only fall. A term counts as said where code writes `fw:Name`,
+  `urn:fieldwork:Name` or the name quoted, as this audit counted; the counts differ from the audit's by method and by the
+  terms declared since (1,028). Four of the nine *implemented* are port classes named at run time
+  (`src/evidence.ts`), which the check cannot see.
+- **(2) The micro-workflow's properties retired**, eleven of them, with the standard trio, replaced as their class is.
+- **(3) `response-timeliness.ttl`**: its 43 terms *proposed*.
+- **(7) `fw:portType`** *implemented*; and `fw:Jurisdiction`, asserted for every country by `country-names.ttl`.
+- **Left:** (4) the orphans one by one, the five *implemented* terms named nowhere first (`TravelTimeEstimate`,
+  `NearbyFacilitySelection`, `RemoteAssetRequest`, `SpatialCoverageCheck`, `PolygonCollection`); (5) the alignment
+  re-measured; (6) labels, shapes and one prefix as each widget is touched; N3 for Append rows and Measure distance.
+
 ## Not established
 
 - Whether any of the 88 is used by a workflow file saved outside this repository; none is known, and nothing outside

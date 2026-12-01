@@ -1,6 +1,6 @@
 # 234 · Journal requirements as a fetch
 
-_Created 2026-11-29 · Updated 2026-11-30_
+_Created 2026-11-29 · Updated 2026-12-01_
 
 **Status:** asked; one spike run (2026-11-29, below). Nothing researched, no repository made.
 

@@ -80,32 +80,54 @@ fw:MicroWorkflowExpansion a owl:Class;
   skos:changeNote "Retired 2026-11-07 with Micro-workflow: no worked example used one. The steps a composition arranged run as ordinary workflow steps. Receipts made before that date carry this class.";
   rdfs:comment "The act of replacing one composition node with its members before a run. It states the association between the members and the plan and asserts fw:claimsNoComputation, because a composition must not take credit for what its members did. Without it a run's receipts read as unrelated primitives, which is true but incomplete.".
 fw:compositionId a owl:DatatypeProperty; rdfs:domain fw:MicroWorkflow; rdfs:range xsd:string;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "Identifier of the composition".
 fw:compositionVersion a owl:DatatypeProperty; rdfs:domain fw:MicroWorkflow; rdfs:range xsd:string;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "Version of the composition as pinned";
   rdfs:comment "The version the workflow named, not the newest available. Drift is the difference between the two.".
 fw:compositionStage a owl:DatatypeProperty; rdfs:domain fw:MicroWorkflow; rdfs:range xsd:string;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "Workflow stage the composition's name asserts".
 fw:governanceStatus a owl:DatatypeProperty; rdfs:domain fw:MicroWorkflow; rdfs:range xsd:string;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "Whether the composition is private, shared or admitted";
   rdfs:comment "Carried into the run so that a result produced with an unreviewed composition says so, rather than a reader having to go and look.".
 fw:memberCount a owl:DatatypeProperty; rdfs:domain fw:MicroWorkflowExpansion; rdfs:range xsd:nonNegativeInteger;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "Members the composition arranged".
 fw:claimsNoComputation a owl:DatatypeProperty; rdfs:domain fw:MicroWorkflowExpansion; rdfs:range xsd:boolean;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "States that this activity performed no computation";
   rdfs:comment "Asserted rather than left to inference, so that a reader counting activities does not credit the arrangement with the work.".
 fw:memberOf a owl:ObjectProperty; rdfs:range fw:MicroWorkflow;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "Plan a member node belongs to";
   rdfs:subPropertyOf dcterms:isPartOf;
   rdfs:comment "A sub-property of dcterms:isPartOf rather than equivalent to it: this one is narrower, since its range is a micro-workflow plan and part-hood in general is not. src/spatial-coverage.ts already emits dcterms:isPartOf directly for a record belonging to a source, so the project was using the standard term in one place and its own in another for the same kind of relation.".
 fw:memberNode a owl:DatatypeProperty; rdfs:range xsd:string;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "Identifier of a member node within the run".
 fw:compositionParameter a owl:ObjectProperty; rdfs:domain fw:MicroWorkflowExpansion;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "A public parameter the composition was run with";
   rdfs:comment "Recorded as a name and a value because the composition's parameters are what a practitioner chose, while its members' parameters are derived from them.".
 fw:parameterName a owl:DatatypeProperty; rdfs:range xsd:string;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "Name of a composition parameter".
 fw:parameterValue a owl:DatatypeProperty; rdfs:range xsd:string;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "Value a composition parameter was given, as text";
   rdfs:comment "As text, deliberately: these are the values a practitioner typed, and preserving the form they were given in is more useful than a typed guess.".
 fw:InteriorGapFill a owl:Class;
@@ -519,7 +541,7 @@ fw:PortType a owl:Class;
 fw:portType a owl:ObjectProperty;
   rdfs:domain fw:Port; rdfs:range fw:PortType;
   rdfs:label "Port type a port declares";
-  fw:implementationStatus "proposed".
+  fw:implementationStatus "implemented".
 
 
 # Two port types no live widget declares. They were the port types of widgets retired on 2026-10-12 --
