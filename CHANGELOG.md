@@ -10,6 +10,13 @@ shown in a local build is not a claim that it has been published.
   country (7,412), and the world's 233 units. Each is now a fact in its receipt. The check reads each pinned example
   twice and needed 8.4 GB for this one, measured: it is given 8 GB of heap, where Node's default ran out and stopped the
   gate.
+- **Declared terms are counted against what code says** (the ontology audit of 2026-11-29). A new check,
+  `validate:ontology-usage`, counts four things as ceilings that can only fall. It counts 148 terms said by no code, 72 referenced by
+  nothing, none marked *implemented* and said by no code, and 6 marked *proposed* and said by code. Retired: the
+  micro-workflow's 11 properties; the classes of four retired widgets (Check spatial coverage, Select nearby facilities,
+  Travel time from distance, Collect polygon layers) with four of their properties; and a remote asset request no code
+  ever made. The 7-1-7 ruleset's 10 terms are *implemented*; the other 33 timeliness terms are *proposed*.
+  `fw:portType` and `fw:Jurisdiction` are *implemented*.
 - **New worked example: open-access field epidemiology, 2020 to 2025**
   ([example-2026-open-access-epi-journals](https://github.com/digital-twin-ph/example-2026-open-access-epi-journals)).
   25,634 works from OpenAlex, Europe PMC and PubMed Central, counted by journal and by year, and by the countries of

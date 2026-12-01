@@ -1,6 +1,6 @@
 # Ontology: gaps and drift
 
-_Created 2026-11-29 · Updated 2026-11-29_
+_Created 2026-11-29 · Updated 2026-12-01_
 
 Asked by the practitioner, 2026-11-29: *"It's probably about time to actually conduct an ontology audit for gaps,
 drifts, etc."* Raised while designing the literature steps' terms ([232](../experiments/232-terms-looked-up-and-appraised.md)),
@@ -132,9 +132,23 @@ one thing.
 - **(2) The micro-workflow's properties retired**, eleven of them, with the standard trio, replaced as their class is.
 - **(3) `response-timeliness.ttl`**: its 43 terms *proposed*.
 - **(7) `fw:portType`** *implemented*; and `fw:Jurisdiction`, asserted for every country by `country-names.ttl`.
-- **Left:** (4) the orphans one by one, the five *implemented* terms named nowhere first (`TravelTimeEstimate`,
-  `NearbyFacilitySelection`, `RemoteAssetRequest`, `SpatialCoverageCheck`, `PolygonCollection`); (5) the alignment
-  re-measured; (6) labels, shapes and one prefix as each widget is touched; N3 for Append rows and Measure distance.
+- **(4) The five *implemented* terms named nowhere**: four are the classes of retired widgets and are retired with them,
+  replaced as their widgets were: `SpatialCoverageCheck` and `NearbyFacilitySelection` by `fw:PointInPolygonClip`
+  (Keep points inside the area), `TravelTimeEstimate` by `fw:Ruleset` (Apply ruleset) and `PolygonCollection` by
+  `fw:MapView` (Map). `RemoteAssetRequest` was declared on 2026-10-10 with Find health facilities and no code ever
+  said it; retired, pointing to `fw:SatelliteCatalogSearch`, the nearest thing Fieldwork does. Their unsaid properties
+  went with them (`checkedRecord`, `searchRadiusKm`, `bandedPolygonCount`, `drawOrder`); `layerCount`, which Map says,
+  lost its domain instead.
+- **The check, corrected twice.** It now builds the four port classes' names as `portTypeTerm` does, from the
+  `PortType` union, so they count as said. It reads the pinned rulesets for `fw:` names, and only those: every JSON
+  string is quoted, and the 7-1-7 ruleset's column label "Detection" is not `fw:Detection`. That made 10 of the 43
+  timeliness terms *implemented*, which (3) had marked *proposed* that morning. `tests/ontology-usage.test.mjs` fails on
+  the check before either correction.
+- **Counts now**: unsaid 148, orphaned 72, *implemented* and unsaid 0, *proposed* and said 6. The six are accurate: five are named only by
+  `ontology/rules/processing-routing.n3` and `jurisdiction-selection.n3`, which run in tests and not in the app, and
+  `Port` matches a word in a comment.
+- **Left:** (4) the remaining 148 unsaid terms, one by one; (5) the alignment re-measured; (6) labels, shapes and one
+  prefix as each widget is touched; N3 for Append rows and Measure distance.
 
 ## Not established
 
