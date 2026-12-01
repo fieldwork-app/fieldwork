@@ -115,7 +115,7 @@ form now fills its own columns when chosen. WebKit not yet run.
 
 ## The Rio de Janeiro example, extended 2026-12-01
 
-`example-2024-brazil-dengue` at a57ad8e, made by its `scripts/build_project.mjs`, every workflow run headless first:
+`example-2024-brazil-dengue` at 6fc7780, made by its `scripts/build_project.mjs`, every workflow run headless first:
 
 | Workflow | Added | From its run |
 | --- | --- | --- |
@@ -132,6 +132,19 @@ re-export of 2026-11-11 and unnoticed until today, are restored; three notes on 
 practitioner's request (*"We need to also describe Aqua and Terra in the notes, simulating them as authored notes"*) from
 the CEOS mission database's records in JLT's EO Satellite Guide. That database gives Terra's crossing as 09:00 to 09:30
 and Aqua's as 13:50 in 2026, not the 10:30 and 13:30 used on the page of candidate charts, which was corrected.
+
+## The licence and citation, read 2026-12-01
+
+From the Copernicus Data Space page for the DEM, and the licence PDF it links
+(`copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf`, 499,914 bytes, sha256 bb4a01dc…, downloaded with
+the practitioner's permission). GLO-90 has its own licence, *Licence for the use of the Copernicus WorldDEM-90*, marked
+Full, Free & Open: reproduction, distribution, communication to the public, and adaptation, modification and combination
+with other data, free of charge, worldwide, without limit in time, and no restriction on commercial use stated. The
+restrictions in the same PDF are the 30 m and 10 m instances'. Distributing it obliges a notice, a different one for
+modified data, and a sentence that the organisations in charge of Copernicus incur no liability. The producer asks for
+doi:10.5270/ESA-c5d3d65 and gives no fuller citation. Its page also says the datasets *will be maintained until 2026*;
+what happens after is not stated. Find satellite products shows the licence as read; the dengue example's NOTICE carries
+the notice and the sentence.
 
 ## What this does not establish
 

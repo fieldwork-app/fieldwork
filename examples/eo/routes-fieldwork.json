@@ -30,6 +30,18 @@
       "readAt": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance",
       "readOn": "2026-11-06",
       "catalogSays": "other"
+    },
+    "copernicus-worlddem-90": {
+      "name": "Licence for the use of the Copernicus WorldDEM-90 (COP-DEM-GLO-90-F, Full, Free & Open)",
+      "terms": "Free of charge, worldwide and without limit in time; reproduction, distribution, communication to the public, and adaptation, modification and combination with other data allowed; no restriction on commercial use is stated for GLO-90. Distributing it, modified or not, obliges the notice below and the sentence: The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-90. Made available as is.",
+      "open": true,
+      "readAt": "https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf",
+      "readOn": "2026-12-01",
+      "catalogSays": "proprietary, with no licence linked",
+      "attribution": {
+        "original": "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+        "modified": "produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
+      }
     }
   },
   "topics": [
@@ -50,7 +62,7 @@
       "aliases": ["elevation", "height", "altitude", "terrain", "dem", "digital elevation model", "surface model"],
       "property": "height of the surface above the geoid", "platforms": ["tandem-x"], "routes": ["pc-cop-dem-glo-90"],
       "chain": "Elevation question → surface height → TanDEM-X radar → Copernicus DEM GLO-90 → provider collection",
-      "caution": "A surface model: roofs and treetops, not the ground under them. Over forest or a city it can stand tens of metres above the ground.",
+      "caution": "A surface model: roofs and treetops, not the ground under them. Over forest or a city it can stand tens of metres above the ground. Its producer says it will be maintained until 2026.",
       "sources": ["https://planetarycomputer.microsoft.com/api/stac/v1/collections/cop-dem-glo-90"]
     }
   ],
@@ -134,7 +146,7 @@
       "measurement": "Height of the surface, roofs and trees included, above the EGM2008 geoid",
       "format": "Cloud-Optimized GeoTIFF",
       "access_note": "No account: anonymous token for the storage container",
-      "note": "One surface, not a series: every file carries the catalogue date 2021-04-22, which is not when the ground was observed. The collection names OpenTopography's dataset page, doi:10.5069/G9028PQB; the producer's citation was not read (experiment 235).",
+      "note": "One surface, not a series: every file carries the catalogue date 2021-04-22, which is not when the ground was observed. Its licence, read 2026-12-01, is full, free and open for GLO-90. Its producer's page says the datasets will be maintained until 2026 (experiment 235).",
       "platforms": ["tandem-x"],
       "verified": "2026-12-01"
     }
@@ -209,9 +221,10 @@
     "pc-cop-dem-glo-90": {
       "kind": "observation", "quantity": "surface", "unit": "m",
       "unitReadFrom": "not stated by the files, which carry no GDAL metadata; metres from the product description. Heights above EGM2008 from the terrain survey (docs/research/terrain-models-vertical-datum-2026-11-07.md), not from the files, which carry no vertical key (experiment 235)",
-      "signIn": "anonymous-token", "licence": null,
+      "signIn": "anonymous-token", "licence": "copernicus-worlddem-90",
       "browserReadable": "measured: range reads answered 206 with Access-Control-Allow-Origin * (experiment 235)",
-      "qualityRule": null, "stream": null, "coverageStart": null, "citation": null
+      "qualityRule": null, "stream": null, "coverageStart": null,
+      "citation": {"text": "Copernicus DEM (GLO-90). © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.", "doi": "10.5270/ESA-c5d3d65", "appliesTo": "GLO-30 and GLO-90. The producer asks for the DOI and gives no citation beyond it; the notice is the one it gives for data adapted or modified, which a mean over an area is", "readAt": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM", "readOn": "2026-12-01"}
     }
   },
   "readers": {

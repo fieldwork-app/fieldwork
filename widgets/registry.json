@@ -1285,7 +1285,7 @@
     {
      "version": "0.9.0",
      "path": "widgets/releases/join_table_to_area/0.9.0.json",
-     "sha256": "91ecdadfa30f29def3ab68a43e9d9afd67a84d0e0537aff951c9fbdc1c24a617"
+     "sha256": "60f45d8a071a341022f10511c3fe4e133cf3df69be4a67a260f89eff1910e0c2"
     }
    ]
   },
@@ -3809,7 +3809,7 @@
     {
      "version": "0.5.0",
      "path": "widgets/releases/find_satellite_products/0.5.0.json",
-     "sha256": "e8cab8dfe2811ef8a4714150745ca1dea2fe64f7b375a7153a13a922d79dfbc6"
+     "sha256": "2534d6a3285a1e0c41b25a80d5d059c5a50f87ec115aa97631091aefb87c7c28"
     }
    ]
   },

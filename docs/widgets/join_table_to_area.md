@@ -129,6 +129,12 @@ the last frame's. A key repeated across frames is expected; a key repeated withi
 
 ## History
 
+### 2026-12-01 · Columns from the last run (0.9.0)
+
+**Fixed:** where the table's columns cannot be read up the workflow, as with a table from satellite files, Configure… lists
+the columns of the table the last run made. It showed the table's rows in its preview while its lists said *Connect a
+table first*. Found replaying the Rio de Janeiro example's manual.
+
 ### 2026-11-30 · Countries by their codes (0.9.0)
 
 A column of ISO country codes, two-letter or three-letter, now joins to the world's countries. Each part is matched on

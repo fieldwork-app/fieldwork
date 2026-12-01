@@ -79,7 +79,7 @@
  "changes": [
   {
    "kind": "added",
-   "description": "Elevation: Copernicus DEM GLO-90 on Planetary Computer, surface height above EGM2008 at 90 m, no account. Its facts as read from the files on 2026-12-01; its licence and citation not yet read (experiment 235)."
+   "description": "Elevation: Copernicus DEM GLO-90 on Planetary Computer, surface height above EGM2008 at 90 m, no account. Its facts read from its files, and its licence (full, free and open, with a notice) and citation (doi:10.5270/ESA-c5d3d65) from its producer, on 2026-12-01 (experiment 235)."
   }
  ],
  "evidence": {

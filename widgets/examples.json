@@ -462,7 +462,7 @@
    "id": "urn:fieldwork:example:brazil-dengue-rj-2024",
    "title": "Dengue in Rio de Janeiro state, Brazil, 2024",
    "repository": "https://github.com/digital-twin-ph/example-2024-brazil-dengue",
-   "commit": "a57ad8ef27d6d5ba24cbe2ff706bbcea48a9faa1",
+   "commit": "6fc7780ec11eb42c1c6165db9270d10158bb9b92",
    "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2024-brazil-dengue",
    "licence": {
     "data": "CC-BY-4.0",
@@ -475,7 +475,7 @@
     "data": true,
     "geography": true
    },
-   "notYet": "Vegetation (NDVI, EVI), rainfall and humidity in the models, errors allowing for week-to-week correlation, and the build-from-scratch manual for the maps, charts and elevation workflow.",
+   "notYet": "Vegetation (NDVI, EVI), rainfall and humidity in the models, and errors allowing for week-to-week correlation.",
    "uses": [
     "append_rows",
     "case_series",
@@ -522,13 +522,13 @@
     },
     {
      "path": "README.md",
-     "sha256": "b35e3b62aed2c7f1642588630ea0ec1d183b584b0caf9b90e01ed7dccf2b003b",
-     "bytes": 8317
+     "sha256": "e61db0cca73f60c8d92a236b50376af1b8b023ced03ae2fb92f446bf59bf29c3",
+     "bytes": 8349
     },
     {
      "path": "NOTICE.txt",
-     "sha256": "fcccd8d0436cf9f13cbe9bce231705ab4404ccdf27e1828be2af2a896acfceba",
-     "bytes": 2112
+     "sha256": "73cc37f232814b38010699c419c0819a9a7825480e55776e2aac446441aa9788",
+     "bytes": 3258
     },
     {
      "path": "LICENSE-data",
@@ -537,8 +537,8 @@
     },
     {
      "path": "manual.json",
-     "sha256": "f94846ecf7b1ec4c72309d3d5a0160d5106ae4ac30f7613db1c7478c4c8e1a9a",
-     "bytes": 87919
+     "sha256": "4f240017d8515cb135f1a6f3ca6ed05e956e5e9f6b29da2b4e4aa05cf635e45f",
+     "bytes": 111779
     },
     {
      "path": "notes/what-aedes-mosquitoes-meet.md",

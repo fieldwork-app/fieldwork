@@ -3,7 +3,7 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.210.0 — In development
+## 0.210.0 — 2026-12-01
 
 - **Every number a sentence says is a fact again.** The check of experiment 208 found four numbers said and not stated
   on the open-access example: works found by more than one source (8,288) and with no DOI (1,689), works naming no
@@ -18,7 +18,7 @@ shown in a local build is not a claim that it has been published.
   and treetops included, no account. It has no dates, so Search a satellite catalog searches it without them, and Sample
   a raster reads it over areas: over Rio de Janeiro's 92 municipalities, 19 files in 23 s (Node), each mean within
   0.013 m of rasterio's. **Fixed:** a satellite file whose values sit at cell centres was placed half a cell out; none
-  read before today was. Its licence and citation are not yet read, and Fieldwork says so.
+  read before today was. Its licence, read from its producer, is full, free and open, with a notice Fieldwork carries.
 - **Declared terms are counted against what code says** (the ontology audit of 2026-11-29). A new check,
   `validate:ontology-usage`, counts four things as ceilings that can only fall. It counts 148 terms said by no code, 72 referenced by
   nothing, none marked *implemented* and said by no code, and 6 marked *proposed* and said by code. Retired: the
@@ -94,7 +94,7 @@ shown in a local build is not a claim that it has been published.
   works, and Chart reads *works by year*. Other tables count rows, as before. `group_table` 0.8.0, which also records
   the PR #14 review's changes to it.
 
-## 0.209.0 — In development
+## 0.209.0 — 2026-11-30
 
 - **PR #14's Copilot review, five findings, each with a test that failed first:** a wide file's records are rebuilt by
   one function (`wideRecords`) whatever the order of its rows, and two records sharing every key stay two. Deduplicate
@@ -181,7 +181,7 @@ shown in a local build is not a claim that it has been published.
   the reason. Found because a browser test that claimed this passed on a release note holding the same words; it now
   reads the step's Result.
 
-## 0.208.0 — In development
+## 0.208.0 — 2026-11-29
 
 - **PR #13's review, four findings, each with a test that failed first:** a year read back from a shared workflow is
   drawn in Find literature's works list only when it is a number, never as markup; when Configure… cannot be loaded,
@@ -216,7 +216,7 @@ shown in a local build is not a claim that it has been published.
   literature's "What is searched"). A rule meant for text boxes stretched them across the box, which pushed their
   labels outside it. Every dialog shares the fix; the literature browser test measures the radios and their labels.
 
-## 0.207.0 — In development
+## 0.207.0 — 2026-11-29
 
 - **From the review of PR #12**, six findings, each reproduced and each with a test that failed first:
   - A saved wide import keeps names somebody chose, such as "indicator" and "population"; only derived names are
@@ -315,7 +315,7 @@ shown in a local build is not a claim that it has been published.
 - **The Credentials manual says how to make an OpenAlex key** and what to type in the form for it, read against
   OpenAlex's help page and its sign-up page (the key settings page needs an account, and was not seen).
 
-## 0.206.0 — In development
+## 0.206.0 — 2026-11-28
 
 - **Snow's Map 2 at full resolution** (the practitioner, 2026-11-28: the plate was blurry when zoomed in and nothing
   on it could be read). The South London example's three workflows that draw Map 2 used a 1,002-pixel copy; they now use
@@ -372,7 +372,7 @@ shown in a local build is not a claim that it has been published.
   training programs, and the name F.I.S.H. with its logo), and a draft classification of the palette by level and by
   input, process and output, for the practitioner to judge (`docs/audits/widget-levels.md`).
 
-## 0.205.0 — In development
+## 0.205.0 — 2026-11-28
 
 - **Table 0.16.0: each column, small counts, and a count with its percentage** (the table standard's open items, from
   [the research note](docs/research/table-presentation-standards-2026-11-27.md)). In **Configure…**, under
@@ -425,7 +425,7 @@ shown in a local build is not a claim that it has been published.
   alike on Snow's geoprivacy example), `tests/layout.test.mjs` and `tests/added-widgets-clear.browser.mjs` (failed
   on the old placement). Not run on WebKit.
 
-## 0.204.7 — In development
+## 0.204.7 — 2026-11-27
 
 - **Apply waits for the run, then applies** (the practitioner's choice for an edit applied during a run: *keep the
   dialog open, say to wait*). It said to wait, but kept saying so after the run was done, and nothing was applied
@@ -439,7 +439,7 @@ shown in a local build is not a claim that it has been published.
   with a stand-in catchment worker, so the waiting is certain. The Table case, the typed caption and the refused
   setting each failed before. Not run on WebKit.
 
-## 0.204.6 — In development
+## 0.204.6 — 2026-11-27
 
 - **Review of #3 to #6, five repairs, each with a test that failed before it.** The Credentials manual's DHIS2 entry
   checks the address and the server's reach before the CORS allowlist, since Fieldwork says *could not be reached* for
@@ -487,7 +487,7 @@ shown in a local build is not a claim that it has been published.
   computed in the run's own worker: in place it held the page 3.4 s on opening and on every change; now the dialog
   opens in 63 ms and the drawing follows in about 4 s. Chromium only.
 
-## 0.204.5 — In development
+## 0.204.5 — 2026-11-27
 
 - **Two repairs said done and not done, done.** Voronoi catchments 0.7.0: **Show me how** no longer follows a house
   to its nearest pump (the practitioner: *"the house has got nothing to do with setting up the catchment areas"*);
@@ -502,7 +502,7 @@ shown in a local build is not a claim that it has been published.
   show no Preview or only numbers, with none either. Five claims in the
   record the code did not bear out are listed; three are repaired here.
 
-## 0.204.4 — In development
+## 0.204.4 — 2026-11-27
 
 - **Fieldwork's address is written once**, in `package.json`'s `homepage` and `repository` (the practitioner: *"Why
   don't we make the URLs templated so we can easily change URLs without having to hand edit many files?"*). The
@@ -511,20 +511,20 @@ shown in a local build is not a claim that it has been published.
   address and on code that types the address rather than reading it; with `--siblings` it lists the other
   repositories' links. Moving again means two fields, a build, and the few literal copies the check names.
 
-## 0.204.3 — In development
+## 0.204.3 — 2026-11-27
 
 - **The Credentials manual names the new address where it matters.** DHIS2's CORS allowlist needs
   `https://fieldwork-app.github.io`; and when CARTO or Esri maps, or a DHIS2 server, stop working after the move, the
   manual says to add the new address beside the old one (`digital-twin-ph.github.io`). The local DHIS2 test server
   allows only Fieldwork's local test addresses and is not affected.
 
-## 0.204.2 — In development
+## 0.204.2 — 2026-11-27
 
 - **The worked examples re-pinned** to their commits naming Fieldwork's new address: ten examples' READMEs and the
   population models' provenance link. Nothing else in them changed; 124 pinned files verified. The old
   `digital-twin-ph/fieldwork` is archived, its README saying where Fieldwork moved.
 
-## 0.204.1 — In development
+## 0.204.1 — 2026-11-27
 
 - **Fieldwork moved to `fieldwork-app/fieldwork`**, with the site at `fieldwork-app.github.io/fieldwork`. The repository
   was started from main's history alone, which names no co-author: the old repository kept a pull request whose
@@ -590,7 +590,7 @@ shown in a local build is not a claim that it has been published.
 - **WebKit's offline reload answered.** The reasoning worker loads from the offline cache in WebKit (5 of 5 local
   runs); the failures were map tiles cut off by going offline, which the test now sets aside only while offline.
 
-## 0.203.0 — In development
+## 0.203.0 — 2026-11-27
 
 - **Commentary off the screen, second pass.** An empty canvas now says the other widgets appear once a source is on it.
   Four widgets alone had read as a palette that failed to load (found 2026-10-26, and again in Claude Design's canvas
@@ -606,7 +606,7 @@ shown in a local build is not a claim that it has been published.
 - **The code review's re-read at 0.199.0**, written 2026-11-25 and left unsaved in a worktree, is in its audit, before
   the acted-on section that corrects four of its readings.
 
-## 0.202.0 — In development
+## 0.202.0 — 2026-11-26
 
 - **A high-contrast theme.** The practitioner: *"We should also have a high contrast theme … I actually switch themes
   depending on the job to be done."* **High contrast** joins Match device, Light and Dark in the theme menu: black on
@@ -649,7 +649,7 @@ shown in a local build is not a claim that it has been published.
   blue on a tint at 3.64:1.
 - **"Research workspace" out of the header**, on the practitioner's word. The PROTOTYPE tag stays.
 
-## 0.201.0 — In development
+## 0.201.0 — 2026-11-26
 
 - **The syndromic example on NSSP's definitions** ([228](docs/experiments/228-detect-unusual-counts.md)). Four
   definitions of the US National Syndromic Surveillance Program, ILI CCDD v1, CDC Broad Acute Respiratory DD v1,
@@ -672,7 +672,7 @@ shown in a local build is not a claim that it has been published.
   "stomach flu today": the end of the text is not a space. The hosted verify now checks out the syndromic example at its
   pin, so fixtures nssp-syndromes-001 and detect-unusual-counts-001 are built there and not skipped.
 
-## 0.200.0 — In development
+## 0.200.0 — 2026-11-26
 
 - **The remaining items of the code review** ([audit](docs/audits/code-review-2026-11-23.md)), and three findings made
   while doing them. No widget computes anything differently; no widget release changes.
@@ -737,7 +737,7 @@ shown in a local build is not a claim that it has been published.
   now open **The UTM zone** (`docs/surfaces/utm-zone.md`) from their learn block: what a zone is, the 0.6% two
   reasonable zones can differ by, and why every step in a workflow uses one.
 
-## 0.199.0 — In development
+## 0.199.0 — 2026-11-25
 
 - **Three more from the review of 0.198.0**, all three mine, and the third would have broken the nightly run.
 - **Cases by period previews the input type being chosen** (0.10.0), not the one connected. Switching it from points
@@ -758,7 +758,7 @@ shown in a local build is not a claim that it has been published.
   have reached the nightly WebKit run. Checked both ways: without the block the file fails on WebKit with that
   message, with it the four pass.
 
-## 0.198.0 — In development
+## 0.198.0 — 2026-11-25
 
 - **Five defects, all found in review of the two releases below**, four of them introduced by those releases. The
   review is on the pull request, comment by comment, against the lines it is about.
@@ -783,7 +783,7 @@ shown in a local build is not a claim that it has been published.
 - **The scan preview never reports a limit shorter than the scan runs** (0.8.0). It floored the share where the scan
   takes `Math.max(1, …)`, so five days at a tenth read *"up to 0 days"* of a scan that runs one-day windows.
 
-## 0.197.0 — In development
+## 0.197.0 — 2026-11-25
 
 - **A Preview that restates its settings looks like a preview**, which is how eleven of them went unnoticed while
   they were met one dialog at a time. They were found by reading all forty-three rather than searching for empty ones
@@ -814,7 +814,7 @@ shown in a local build is not a claim that it has been published.
   decides eligibility by the candidates' own attributes. A preview built on the trimmed features would have described a
   different run, in numbers, silently.
 
-## 0.196.0 — In development
+## 0.196.0 — 2026-11-25
 
 - **Quick Look says when the shape is not the table's own** (Tabular data 0.24.0). It has widened long tables on
   sight since 2026-10-27 — *"pandas does not show you a long table"* — while every other surface showed them as
@@ -871,7 +871,7 @@ shown in a local build is not a claim that it has been published.
   `verify.yml` said both engines run; verification moved to its own file, nightly, WebKit only. Both were carried
   over unchanged when that happened. **Found by GitHub Copilot**, reading the comments against the workflows.
 
-## 0.195.0 — In development
+## 0.195.0 — 2026-11-25
 
 - **Every user-facing table shows the file's shape** ([wide-format audit](docs/audits/wide-format-audit.md)). The
   practitioner, on the data quality dialog: *"all user-facing tables should be presented wide (line list format)"*,
@@ -905,7 +905,7 @@ shown in a local build is not a claim that it has been published.
   on macOS against **3 failed / 617 passed** on CI's Linux, with no overlap between the two sets. A two-engine local
   gate is therefore not viable, and the suggestion that Safari users would find the write-up unstamped is retracted.
 
-## 0.194.0 — In development
+## 0.194.0 — 2026-11-24
 
 - **Show me how keeps the rows it has matched** (Relate 0.15.0). The practitioner: *"There is something wrong with
   this walkthrough. The result is empty after the last match."* At the step where a key is found twice, the sentence
@@ -929,7 +929,7 @@ shown in a local build is not a claim that it has been published.
   is reported, since three tables of 1984, 2022 and 2025 are forty-one years apart and "three" would be true of a
   pair and false of the stack. Silent where nothing states a period; where some do, the silent ones are named.
 
-## 0.193.1 — In development
+## 0.193.1 — 2026-11-24
 
 - **Corrected in the CI audit**: removing the Chromium leg of `verify` halves the runner *minutes*, not the
   wall-clock. The matrix ran the two engines as parallel jobs, so a verdict already took one engine's time, not two.
@@ -948,7 +948,7 @@ shown in a local build is not a claim that it has been published.
   specific to the Linux build or the runner, not to WebKit as such, and the suggestion that Safari users would find
   the write-up unstamped is retracted: it rested on the false reproduction.
 
-## 0.193.0 — In development
+## 0.193.0 — 2026-11-24
 
 - **A rate's two vintages are compared on the year, not as text** (Rate 0.6.0, experiment 230). It was
   `numeratorPeriod === denominatorVintage`, so a denominator stated at one precision and a numerator stated at
@@ -970,7 +970,7 @@ shown in a local build is not a claim that it has been published.
   `referenceDate` for all eight countries and nothing reads it, so Rate's two fields are still typed. Recorded in the
   experiment rather than implied.
 
-## 0.192.0 — In development
+## 0.192.0 — 2026-11-24
 
 - **Verification moved off every push and onto a nightly schedule, on WebKit alone**
   ([docs/audits/ci-verification-audit.md](docs/audits/ci-verification-audit.md)). Counted over the fifteen runs of
@@ -990,7 +990,7 @@ shown in a local build is not a claim that it has been published.
   theoretical within-the-hour that was in fact achieved once in fourteen releases. `workflow_dispatch` is there for
   the day that is the wrong trade.
 
-## 0.191.1 — In development
+## 0.191.1 — 2026-11-24
 
 - **A shared-project test waited on the wrong thing**, and it had been red on CI for one run while passing locally
   every time. `shared-sealed.browser.mjs` polled the fake GitHub's commit count and then read the tree at
@@ -1003,7 +1003,7 @@ shown in a local build is not a claim that it has been published.
 - That test now also asserts the project is made open **in one commit**, which its own docstring has always claimed
   and which the old `> opened` comparison never actually checked.
 
-## 0.191.0 — In development
+## 0.191.0 — 2026-11-24
 
 - **The drawing map pans until you start a line** (Line layer 0.4.0). The practitioner: *"If I try to pan with my
   mouse, it draws a point instead of panning. Perhaps we should have a 'Start Line' button together with the 'Finish
@@ -1024,7 +1024,7 @@ shown in a local build is not a claim that it has been published.
   holds, and is rewritten after every redraw. Found while fixing the panning, and it compounded it: there was
   neither a mode to see nor a sentence saying what the mouse would do.
 
-## 0.190.0 — In development
+## 0.190.0 — 2026-11-24
 
 
 - **A map carrying polygons draws its line layers** (Map 0.49.0). Hand-drawn routes showed on the interactive
@@ -1073,7 +1073,7 @@ shown in a local build is not a claim that it has been published.
   before this change. It names Result now, and says to apply the settings first. The matching dialog and the
   refusal raised when no register has been fetched said the same wrong place.
 
-## 0.189.0 — In development
+## 0.189.0 — 2026-11-24
 
 - **Routes and flows drawn on a map** (Line layer 0.2.0), as pushpins place points. Click to lay down each
   position, finish the line, name it. **The order of clicking is the direction** — a flow drawn from a camp to a
@@ -1085,7 +1085,7 @@ shown in a local build is not a claim that it has been published.
 - A refusal in the drawing editor **stays on screen**. "Finish the line" wrote why it would not and the running
   commentary overwrote it on the same tick, so it looked like the button did nothing.
 
-## 0.188.0 — In development
+## 0.188.0 — 2026-11-24
 
 - **Find health facilities reads the country from the study area connected to it.** The dialog already asked the
   study area ("the country the study area says, filled in where the step names none") and the wiring already
@@ -1112,7 +1112,7 @@ shown in a local build is not a claim that it has been published.
   code could not keep. Each step's named layer is now kept with the run, capped at 500 features and absent rather
   than truncated past it.
 
-## 0.187.0 — In development
+## 0.187.0 — 2026-11-24
 
 - **Map a column’s terms to a vocabulary** (new widget, 0.1.0). Each term in a column gains the Wikidata entity a
   person judged it to name, so rows carry an identifier that means something outside the workflow. **You choose

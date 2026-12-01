@@ -184,7 +184,11 @@ export const joinInspector:OwnInspector<'join_table_to_area'>={
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
       const node=kit.workflow().nodes.find(x=>x.id===n0.id);
       if(node?.type!=='join_table_to_area')return;
-      const p=node.params,columns=k.keyColumns(n0.id),table=k.tableOn(n0.id,'records'),parts=k.parts(n0.id);
+      // THE COLUMNS, read up the workflow, or the last run's table's where the walk finds none: a table from satellite
+      // files has its columns only once it is read, and the dialog showed its rows while its lists said "Connect a table
+      // first" (2026-12-01, found replaying the dengue example's manual).
+      const table=k.tableOn(n0.id,'records'),walked=k.keyColumns(n0.id),columns=walked.length?walked:table?.keys??[],parts=k.parts(n0.id);
+      const p=node.params;
       openJoinConfig({step:p.label||k.title('join_table_to_area'),
         tableName:k.sourceName(n0.id,'records','the table'),
         areaName:k.sourceName(n0.id,'area','')||k.sourceName(n0.id,'polygons','the study area'),

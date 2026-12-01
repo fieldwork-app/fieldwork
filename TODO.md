@@ -134,6 +134,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   Tanzania and Ireland, mostly from geoBoundaries' simplification. **Done 2026-12-01** (the practitioner chose it): an
   outline still as published has its structure and coordinates checked, and nothing written for a drawn one. **Left:**
   what a study area that crosses the antimeridian does to the steps reading its extent (a box from −180 to 180).
+- **An audit of widget features exercised and not exercised by the worked examples** (the practitioner, 2026-12-01:
+  *"An audit of exercised and unexercised widget features based on existing worked examples. We need to find out why we
+  have unexercised features."*). An audit, in `docs/audits/`. What is measured today is coarser: `npm run usage:widgets`
+  counts examples per widget, and `examples:uses` lists the widgets each pinned example uses, so a widget used once
+  counts as exercised whatever settings it was used with. The audit goes one level down, to each widget's settings and
+  forms (Chart's forms, Map's frames and panels, Sample a raster's quality rules, and the rest), read from the
+  pinned project files, and then asks of each unexercised one why: built for a question no example asks, superseded,
+  waiting on data, or never asked for. Chart 0.27.0's four forms are one current case: built for the Rio example on
+  2026-12-01 and exercised by it alone.
 - **Later: the sibling repositories under fieldwork-app** (the practitioner, 2026-12-01: *"Leave siblings for now, we
   will do that later."*). The Validation Lab, the Ontology viewer and the example repositories are still under
   digital-twin-ph, and their Pages addresses work. Moving them breaks every `digital-twin-ph.github.io` link, since GitHub

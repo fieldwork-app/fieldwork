@@ -387,6 +387,10 @@
     {
      "kind": "minor",
      "description": "Matches a column of ISO codes to each part's code: geoBoundaries' shapeISO, and for a country its ISO 3166-1 alpha-2 as well, so a table of OpenAlex's two-letter country codes joins to the world's countries. Chosen as id and name are, by which matches more parts; a column of codes is proposed when none is chosen. The receipt says it matched on each part's ISO code. Counts units by their ID, with their polygons beside: the world's countries are 190 of 233 units (28,236 of 31,309 polygons), where it said parts; a unit with no row is named once, not once per island. Its settings sentence says a part is found by its name, ID or ISO code."
+    },
+    {
+     "kind": "fixed",
+     "description": "Configure… lists the columns of the table the last run made where none can be read up the workflow: a table from satellite files has its columns only once it is read, and the dialog showed its rows while its lists said \"Connect a table first\"."
     }
    ],
    "breaking": false,
@@ -985,7 +989,7 @@
    "changes": [
     {
      "kind": "added",
-     "description": "Elevation: Copernicus DEM GLO-90 on Planetary Computer, surface height above EGM2008 at 90 m, no account. Its facts as read from the files on 2026-12-01; its licence and citation not yet read (experiment 235)."
+     "description": "Elevation: Copernicus DEM GLO-90 on Planetary Computer, surface height above EGM2008 at 90 m, no account. Its facts read from its files, and its licence (full, free and open, with a notice) and citation (doi:10.5270/ESA-c5d3d65) from its producer, on 2026-12-01 (experiment 235)."
     }
    ],
    "breaking": false,
