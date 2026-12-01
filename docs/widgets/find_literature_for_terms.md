@@ -11,7 +11,9 @@ it. Its citation count is the table's number.
 Each work's journal is given three ways: **venue**, as the source spelled it; **issn**, the journal's linking ISSN; and
 **journal**, OpenAlex's name for that ISSN. Count by **issn** or **journal**: by **venue**, one journal spelled two ways
 by two sources counts twice. A journal OpenAlex did not name in the search keeps the first ISSN its source gave, and
-no **journal**.
+no **journal**. PubMed Central gives no ISSN: a work with none takes the ISSN of the one journal in the search with its
+name, and **issn_from** says whether its ISSN came from its source or by **journal name**. A name two journals share
+links nothing.
 
 Every author of each work is kept, as their source described them: from OpenAlex, with their ORCID iD, their
 institutions with ROR IDs, and the institutions' countries; from Europe PMC, with ORCID and the affiliation as written;

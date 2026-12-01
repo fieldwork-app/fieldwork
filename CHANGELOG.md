@@ -5,6 +5,10 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.210.0 — In development
 
+- **A journal is one journal when PubMed Central gives no ISSN.** On the open-access search, the Pan African Medical
+  Journal counted twice: 2,438 works with no ISSN, 881 with it. A work with no ISSN now takes the ISSN of the one
+  journal in the search with its name, and a new column, **issn_from**, says it came by name. Works with no ISSN fell
+  from 5,156 to 2,593, the rest preprint servers, repositories and books.
 - **A published outline is kept as published** (the practitioner, 2026-12-01). Study area held a boundary taken from
   geoBoundaries to the checks written for an outline a person draws, and refused 23 of the world's 233 countries: the
   United States, Russia, New Zealand, Kiribati and Fiji across the antimeridian, Antarctica past −85°, and seventeen for

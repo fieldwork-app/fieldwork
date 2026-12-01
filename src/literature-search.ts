@@ -53,6 +53,8 @@ export interface Work {
    *  given; `journal` OpenAlex's name for that ISSN-L. Set across a search by `linkJournals`. */
   issn?:string;
   issns?:string[];
+  /** 'name' where the ISSN came from the one journal in the search with this work's journal name, its source giving none. */
+  issnBy?:'name';
   journal?:string;
   citedBy?:number;
   openAccess?:boolean;
@@ -273,8 +275,20 @@ function linked(w:Work&{addedBy?:string;addedAt?:string;foundBy?:string}):Record
 export function linkJournals(works:readonly Work[]):Work[]{
   const known=new Map<string,{issn:string;journal:string}>();
   for(const w of works)if(w.ids.openalex&&w.journal&&w.issn)for(const x of [w.issn,...(w.issns??[])])if(!known.has(x))known.set(x,{issn:w.issn,journal:w.journal});
-  return works.map(w=>{const hit=[w.issn,...(w.issns??[])].map(x=>x&&known.get(x)).find(Boolean);
+  const byIssn=works.map(w=>{const hit=[w.issn,...(w.issns??[])].map(x=>x&&known.get(x)).find(Boolean);
     return hit?{...w,issn:hit.issn,journal:hit.journal}:w;});
+  // BY NAME, WHERE THE NAME IS ONE JOURNAL'S (2026-12-01): PubMed Central's summaries carry no ISSN, and the Pan African
+  // Medical Journal counted as two journals. A name two ISSNs share in the search links nothing.
+  const fold=(v?:string)=>(v??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const named=new Map<string,Map<string,string>>();
+  for(const w of byIssn)if(w.issn)for(const name of [w.venue,w.journal]){const f=fold(name);if(!f)continue;
+    const held=named.get(f)??new Map<string,string>();held.set(w.issn,w.journal??w.venue??'');named.set(f,held);}
+  return byIssn.map(w=>{
+    if(w.issn)return w;
+    const held=named.get(fold(w.venue));
+    if(!held||held.size!==1)return w;
+    const [issn,journal]=[...held][0]!;
+    return {...w,issn,...(journal?{journal}:{}),issnBy:'name' as const};});
 }
 export function mergeWorks(lists:Work[][]):Work[]{
   const byKey=new Map<string,Work>();
@@ -470,7 +484,7 @@ export async function searchLiterature(opts:SearchOptions):Promise<LiteratureSea
 
 /** THE COLUMNS OF THE TABLE A RUN MAKES, one row per work. The citation count is the value, since a table holds one
  *  number per row; everything else is a column of text. */
-export const WORK_COLUMNS=['work','title','authors','year','venue','issn','journal','doi','open_access','open_access_detail','found_in',
+export const WORK_COLUMNS=['work','title','authors','year','venue','issn','issn_from','journal','doi','open_access','open_access_detail','found_in',
   'openalex','pmid','pmcid'] as const;
 
 /** THE STEP ITSELF, and it touches no network: the last saved search, as a table, with its receipt. */
@@ -488,16 +502,16 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
   const added=(node.params.search?.added??[]).filter(a=>!searched.has(a.work.key));
   const linked=linkJournals([...search.works,...added.map(a=>a.work)]);
   const journalOf=new Map(linked.map(w=>[w.key,w]));
-  const issnOf=(w:Work)=>journalOf.get(w.key)?.issn??'',journalNameOf=(w:Work)=>journalOf.get(w.key)?.journal??'';
+  const issnOf=(w:Work)=>journalOf.get(w.key)?.issn??'',issnFrom=(w:Work)=>{const j=journalOf.get(w.key);return !j?.issn?'':j.issnBy==='name'?'journal name':'source';},journalNameOf=(w:Work)=>journalOf.get(w.key)?.journal??'';
   const rows=search.works.map(w=>({key:{
     work:w.key,title:w.title,authors:w.authors,year:w.year===undefined?'':String(w.year),venue:w.venue??'',
-    issn:issnOf(w),journal:journalNameOf(w),doi:w.doi??'',
+    issn:issnOf(w),issn_from:issnFrom(w),journal:journalNameOf(w),doi:w.doi??'',
     open_access:w.openAccess===undefined?'':w.openAccess?'yes':'no',open_access_detail:w.openAccessDetail??'',
     found_in:w.foundIn.map(s=>SOURCE_NAMES[s]).join(', '),openalex:w.ids.openalex??'',pmid:w.ids.pmid??'',
     pmcid:w.ids.pmcid??''},value:w.citedBy??null}));
   // WORKS ADDED BY HAND, after the searched ones; a DOI the search already found is not listed twice.
   rows.push(...added.map(a=>({key:{work:a.work.key,title:a.work.title,authors:a.work.authors,year:a.work.year===undefined?'':String(a.work.year),
-    venue:a.work.venue??'',issn:issnOf(a.work),journal:journalNameOf(a.work),doi:a.work.doi??'',open_access:'',open_access_detail:'',found_in:`by hand in ${a.via}, added by ${a.by.name}`,
+    venue:a.work.venue??'',issn:issnOf(a.work),issn_from:issnFrom(a.work),journal:journalNameOf(a.work),doi:a.work.doi??'',open_access:'',open_access_detail:'',found_in:`by hand in ${a.via}, added by ${a.by.name}`,
     openalex:'',pmid:'',pmcid:''},value:null})));
   const unmatched=search.works.filter(w=>!w.doi).length;
   const inSeveral=search.works.filter(w=>w.foundIn.length>1).length;

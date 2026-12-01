@@ -303,8 +303,9 @@ test('a whole country of several parts, past the old 1 MB budget, is applied wit
 
 test('a refused outline is said in the dialog\'s status line, not only under the unit list',async({page})=>{
   const errors=collectPageErrors(page);
-  // A bow tie: its edges cross, which no study area may.
-  const bowtie={type:'Polygon',coordinates:[[[30,0],[31,1],[31,0],[30,1],[30,0]]]};
+  // Off the globe: latitude 95. A bow tie was refused here until 2026-12-01, when an outline taken as published stopped
+  // being held to a drawn outline's checks (the practitioner's choice); one off the globe is still refused.
+  const bowtie={type:'Polygon',coordinates:[[[30,90],[31,90],[31,95],[30,95],[30,90]]]};
   // geoBoundaries stubbed here: the held copy is answered with a file not as pinned, so the picker falls back to the stub.
   await page.route(/raw\.githubusercontent\.com\/digital-twin-ph\/boundaries\//,r=>r.fulfill({status:200,contentType:'application/json',body:'{}'}));
   await page.route(/geoboundaries\.org\/api/,r=>r.fulfill({status:200,contentType:'application/json',

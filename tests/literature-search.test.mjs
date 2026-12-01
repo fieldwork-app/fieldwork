@@ -366,3 +366,24 @@ test('a run\'s receipt names the works by the SHA-256 of the file Configure… s
   assert.match(facts,/spdx:algorithm spdx:checksumAlgorithm_sha256/);
   assert.doesNotMatch(facts,/dcat:mediaType/,'no media type is registered for JSON Lines');
 });
+
+/** A WORK WITH NO ISSN, LINKED BY ITS JOURNAL'S NAME (2026-12-01). PubMed Central's summaries carry no ISSN, so on the
+ *  open-access search the Pan African Medical Journal was two journals: 2,438 works with no ISSN and 881 with its own.
+ *  A work with no ISSN takes the ISSN of the one journal in the search with its name, case and spacing aside, and says
+ *  it came by name; a name two ISSNs share links nothing. */
+test('a work with no ISSN takes its journal\'s by name, where one journal in the search has that name, and says so',async()=>{
+  const {linkJournals}=await import('../build/literature-search.js');
+  const w=(key,o)=>({key,title:key,authors:'',ids:{},foundIn:['pmc'],...o});
+  const linked=linkJournals([
+    w('a',{venue:'The Pan African Medical Journal',issn:'1937-8688',issns:['1937-8688'],journal:'The Pan African Medical Journal',ids:{openalex:'W1'},foundIn:['openalex']}),
+    w('b',{venue:'The Pan African medical journal'}),
+    w('c',{venue:'Journal of Things',issn:'1111-1111',issns:['1111-1111'],journal:'Journal of Things',ids:{openalex:'W2'},foundIn:['openalex']}),
+    w('d',{venue:'Journal of Things',issn:'2222-2222',issns:['2222-2222'],journal:'Journal of Things',ids:{openalex:'W3'},foundIn:['openalex']}),
+    w('e',{venue:'journal of things'}),
+    w('f',{venue:'Nowhere Quarterly'})]);
+  const by=Object.fromEntries(linked.map(x=>[x.key,x]));
+  assert.deepEqual([by.b.issn,by.b.journal,by.b.issnBy],['1937-8688','The Pan African Medical Journal','name']);
+  assert.equal(by.a.issnBy,undefined,'an ISSN its source gave is not said to come by name');
+  assert.equal(by.e.issn,undefined,'two journals share the name: nothing linked');
+  assert.equal(by.f.issn,undefined);
+});
