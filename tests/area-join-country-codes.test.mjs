@@ -45,3 +45,9 @@ test('a country of many islands is one unit: counted once and named once when un
   assert.deepEqual([j.counts.units,j.counts.matchedUnits],[3,2]);
   assert.equal(j.diagnostics.filter(d=>d.code==='unmatched-boundary').length,1,'Fiji named once');
 });
+test('the settings sentence says a part is found by its name, ID or ISO code, not by its name only',async()=>{
+  const {joinSentence}=await import('../build/area-join-ui.js');
+  const said=joinSentence({keyField:'country',normalisation:'exact'},'Works in each country',"The world's countries");
+  assert.match(said,/name, ID or ISO code/,said);
+  assert.doesNotMatch(said,/exactly as the part’s name/,said);
+});

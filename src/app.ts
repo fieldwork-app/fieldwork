@@ -563,7 +563,10 @@ function touchProject(id:string|undefined,field:'changedAt'|'exportedAt'):void{
   writeProjects(stored);
 }
 
-function save(){
+/** WHERE EACH STEP'S LARGE DATA GOES: a reference by content, so the data is kept in the payload store and the workflow
+ *  in the workspace store holds the reference. One function for save and for import (2026-12-01): an imported project
+ *  was written whole into local storage, so the open-access example, 115.7 MB, could not be imported at all. */
+function assignPayloadRefs(workflow:Workflow):void{
   // TABLES ARE KEPT IN THE DATASET STORE, by content, like every other input's data: inline, a wide file of 92 columns
   // already failed to save, and no larger table could (experiment 175). A table with no rows here -- one fetched and
   // not yet read on this device -- has nothing to keep.
@@ -609,6 +612,9 @@ function save(){
     if(params.appraisal){const key=appraisalPayloadKey(params.appraisal);if(params.appraisalRef!==key)params.appraisalRef=key;}
     else delete params.appraisalRef;
   }
+}
+function save(){
+  assignPayloadRefs(workflow);
   syncProjectManifest(workflow);
   const previous=new Map<string,string|null>();
   try{for(const key of [KEY,WORKSPACES])previous.set(key,localStorage.getItem(key));const workspaces=JSON.parse(previous.get(WORKSPACES)||'{}');// A payload that arrived with an imported workflow is written to the store on the way past, so
@@ -7212,6 +7218,7 @@ async function importProjectDocument(raw:unknown):Promise<string[]>{
   // reload rehydrates them, which is the defect the encrypted-project round trip found when an
   // imported project's reference pointed at nothing.
   const kept=new Set<string>();
+  for(const next of workflows)assignPayloadRefs(next);
   for(const next of workflows)
     for(const node of next.nodes){
       for(const [ref,payload] of payloadsOf(node.params as unknown as Record<string,unknown>))

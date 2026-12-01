@@ -115,6 +115,21 @@ countries, over the 401 MB composite. Held in the boundaries repository as two l
 *The world's countries*; Join a table to the study area matches a column of two- or three-letter country codes. The
 map now waits on a table of one row per country of a work, which is Appraise works' to give.
 
+## The example, made 2026-12-01
+
+[`example-2026-open-access-epi-journals`](https://github.com/digital-twin-ph/example-2026-open-access-epi-journals),
+created at the practitioner's word (*"You can create the GitHub repository"*). The spike's search, every page: 25,634
+works. One workflow, three branches: works by journal (4,105 journals by ISSN), by year, and by the countries of their
+authors' institutions on the world's countries (190 of 233 joined). Opened from the catalogue in about 9 s and run in
+about 17 s (Chromium, this computer; `tests/open-access-example.browser.mjs`).
+
+**Found by building it, each fixed with a test that failed first:** Study area refused 23 of the 233 countries (an
+outline taken as published is now kept as published); PubMed Central gives no ISSN, so the Pan African Medical Journal
+counted as two journals (a work with no ISSN takes the one journal's of its name); a project file is imported whole into
+local storage, so the 115.7 MB example was refused (its search and outlines now go to the payload store, and a study
+area's units with its outline); a count of work-and-country rows was said as works; the join counted polygons where it
+meant countries. **Left:** a project file holds each workflow's data inline, so the example is one workflow (TODO).
+
 ## Open, for the practitioner
 
 - Which journals to start with: open-access epidemiology journals by reach, above; the list itself is not settled.

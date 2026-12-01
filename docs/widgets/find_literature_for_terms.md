@@ -1,6 +1,6 @@
 # Find literature for each term
 
-_Created 2026-11-29 · Updated 2026-11-30_
+_Created 2026-11-29 · Updated 2026-12-01_
 
 ## What it does
 

@@ -5,6 +5,15 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.210.0 — In development
 
+- **New worked example: open-access field epidemiology, 2020 to 2025**
+  ([example-2026-open-access-epi-journals](https://github.com/digital-twin-ph/example-2026-open-access-epi-journals)).
+  25,634 works from OpenAlex, Europe PMC and PubMed Central, counted by journal and by year, and by the countries of
+  their authors' institutions on the world's countries. It opens from the catalogue in about 9 seconds and runs in about
+  17 (Chromium, this computer).
+- **A large project can be imported.** Importing a project wrote it whole into local storage, which holds about 5 MB,
+  so the open-access example (115.7 MB) was refused. Its search and outlines now go to the payload store, as they do
+  when saved, and a study area's units go with its outline: opened, the example used 4.1 MB of local storage, now
+  under 1 MB.
 - **A journal is one journal when PubMed Central gives no ISSN.** On the open-access search, the Pan African Medical
   Journal counted twice: 2,438 works with no ISSN, 881 with it. A work with no ISSN now takes the ISSN of the one
   journal in the search with its name, and a new column, **issn_from**, says it came by name. Works with no ISSN fell

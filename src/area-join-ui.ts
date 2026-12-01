@@ -47,8 +47,8 @@ export function joinLevelWarning(workflow:Workflow,nodeId:string):string|undefin
 /** One sentence of what the step will do, or what it still needs. */
 export function joinSentence(p:JoinParams,table:string,area:string):string{
   if(!p.keyField)return `Puts a value from ${table} onto each part of ${area}, once the column naming each part is chosen.`;
-  return `Puts ${table}'s ${p.valueColumn?`"${p.valueColumn}"`:'value'} onto each part of ${area} whose name its column "${p.keyField}" gives, `
-    +(p.normalisation==='exact'?'written exactly as the part’s name':'ignoring capitals, punctuation and spacing')
+  return `Puts ${table}'s ${p.valueColumn?`"${p.valueColumn}"`:'value'} onto each part of ${area} whose name, ID or ISO code its column "${p.keyField}" gives, `
+    +(p.normalisation==='exact'?'written exactly as the part gives it':'ignoring capitals, punctuation and spacing')
     +(p.frameField?`, one value per "${p.frameField}"`:'')+(p.categoryField?`, each part classed by "${p.categoryField}"`:'')+'.';
 }
 
@@ -173,7 +173,7 @@ export const joinInspector:OwnInspector<'join_table_to_area'>={
     const levelNotice=levels?`<div class="notice notice-warning" data-join-levels>${esc(levels)}</div>`:'';
     const joined=k.joined(n0.id),why=k.unfinished(n0.id);
     const line=joined
-      ?`${n(joined.counts.matchedParts)} of ${n(joined.counts.parts)} parts took a value; ${n(joined.counts.unmatchedRows)} of ${n(joined.counts.rows)} rows named no part.`
+      ?`${joined.counts.units!==undefined&&joined.counts.units<joined.counts.parts?`${n(joined.counts.matchedUnits)} of ${n(joined.counts.units)} units (${n(joined.counts.matchedParts)} of ${n(joined.counts.parts)} polygons)`:`${n(joined.counts.matchedParts)} of ${n(joined.counts.parts)} parts`} took a value; ${n(joined.counts.unmatchedRows)} of ${n(joined.counts.rows)} rows named no part.`
       :why?`The last run could not compute this step: ${why}`:'Not run yet.';
     return kit.section('Name',kit.name('join-label',p.label||'Values on the study area'))
       +kit.section('Inputs',kit.inputs(n0,{records:'Table naming the parts',area:'Study area',polygons:'Or a polygon layer'}))
