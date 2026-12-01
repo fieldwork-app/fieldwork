@@ -3,6 +3,12 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.211.0 — 2026-12-01
+
+- **Fixed, from Copilot's sixth review of PR #15:** Measure area does not measure a published outline where a ring
+  crosses itself, or where a hole crosses its part's edge between the points checked, as across a notch in a concave
+  part. Papua New Guinea's outline crosses itself: 16 of geoBoundaries' 233 countries are now not measured.
+
 ## 0.210.0 — 2026-12-01
 
 - **Every number a sentence says is a fact again.** The check of experiment 208 found four numbers said and not stated

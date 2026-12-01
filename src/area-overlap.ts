@@ -1,13 +1,16 @@
-/** CAN THIS OUTLINE BE MEASURED BY ADDING ITS PARTS? (Copilot's reviews of PR #15, five rounds.) Not where two parts share
+/** CAN THIS OUTLINE BE MEASURED BY ADDING ITS PARTS? (Copilot's reviews of PR #15, six rounds.) Not where two parts share
  *  ground, nor where a hole lies outside its part or two holes overlap: adding the parts would count shared ground twice, and subtracting a
  *  stray hole would take away ground the part never covered. A published outline is kept as published for showing and
  *  joining; this asks only whether it can be measured. Measure area's run and Configure…'s preview both ask it.
  *
  *  Each round found a case the last check missed: one part inside another; edges that cross; overlaps along shared lines
- *  and identical parts; a hole outside its part; holes overlapping, and a part filling a hole wrongly refused. Clipping each pair of parts with polyclip-ts settles all of them by area,
+ *  and identical parts; a hole outside its part; holes overlapping, and a part filling a hole wrongly refused; a ring crossing itself, and a hole crossing a
+ *  concave shell between the points probed. Clipping each pair of parts with polyclip-ts settles all of them by area,
  *  and took 544 seconds for the world's 5,353 holes alone (measured 2026-12-01), so this answers the same questions by
  *  points, cheaply:
- *  - a hole is outside its part where any of its vertices or edge midpoints is outside the part's shell, and two holes
+ *  - no ring crosses itself;
+ *  - a hole is outside its part where any of its vertices or edge midpoints is outside the part's shell, or where its
+ *    edges cross the shell's, and two holes
  *    of one part share ground as two parts do;
  *  - two parts share ground where a vertex or an edge midpoint of one lies strictly inside the other (not in its hole),
  *    where their edges properly cross, or where all of one's outline lies on the other's shell (identical parts); a part
@@ -83,13 +86,28 @@ const edgesIn=(g:Gridded,b:Box)=>inBox<Edge>(g,b,'edges',e=>Math.max(e[0][0],e[1
   &&Math.max(e[0][1],e[1][1])>=b[1]&&Math.min(e[0][1],e[1][1])<=b[3])
   .sort((x,y)=>Math.min(x[0][0],x[1][0])-Math.min(y[0][0],y[1][0]));
 
+const side=(p:Position,q:Position,r:Position)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+/** Two edges passing through each other: not meeting at an end, nor lying along one line. */
+const proper=(a:Position,b:Position,c:Position,d:Position)=>{const d1=side(c,d,a),d2=side(c,d,b),d3=side(a,b,c),d4=side(a,b,d);
+  return ((d1>0&&d2<0)||(d1<0&&d2>0))&&((d3>0&&d4<0)||(d3<0&&d4>0));};
+const westOf=(e:Edge)=>Math.min(e[0][0],e[1][0]),eastOf=(e:Edge)=>Math.max(e[0][0],e[1][0]);
+const ringEdges=(ring:Position[])=>ring.slice(0,-1).map((p,k)=>[p,ring[k+1]!] as Edge).sort((x,y)=>westOf(x)-westOf(y));
+
+/** A RING CROSSING ITSELF (Copilot's sixth review of PR #15): two of its edges properly cross. Edges that meet at a
+ *  vertex, as next edges do and as a ring touching itself at a point does, do not. A sweep from west to east. */
+function selfCrosses(ring:Position[]):boolean{
+  let active:Edge[]=[];
+  for(const e of ringEdges(ring)){const x=westOf(e);
+    let k=0;for(const o of active)if(eastOf(o)>=x)active[k++]=o;active.length=k;
+    for(const o of active)if(proper(e[0],e[1],o[0],o[1]))return true;
+    active.push(e);}
+  return false;
+}
+
 /** Edges of two parts that properly cross: through each other, not meeting at an end or along a line. Both lists sorted
  *  from west to east. */
 function properlyCross(E:Edge[],F:Edge[]):boolean{
-  const west=(e:Edge)=>Math.min(e[0][0],e[1][0]),east=(e:Edge)=>Math.max(e[0][0],e[1][0]);
-  const side=(p:Position,q:Position,r:Position)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
-  const proper=(a:Position,b:Position,c:Position,d:Position)=>{const d1=side(c,d,a),d2=side(c,d,b),d3=side(a,b,c),d4=side(a,b,d);
-    return ((d1>0&&d2<0)||(d1<0&&d2>0))&&((d3>0&&d4<0)||(d3<0&&d4>0));};
+  const west=westOf,east=eastOf;
   let i=0,j=0,activeE:Edge[]=[],activeF:Edge[]=[];
   while(i<E.length||j<F.length){
     const fromE=j>=F.length||(i<E.length&&west(E[i]!)<=west(F[j]!));
@@ -138,10 +156,14 @@ export function measurementFault(boundary:Boundary|undefined|null):string|null{
   if(!boundary||(boundary.type!=='Polygon'&&boundary.type!=='MultiPolygon'))return null;
   const parts=(boundary.type==='Polygon'?[boundary.coordinates]:boundary.coordinates) as Rings[];
   // EACH HOLE WITHIN ITS PART'S SHELL.
+  // NO RING CROSSING ITSELF.
+  for(const rings of parts)for(const ring of rings)if(selfCrosses(ring))
+    return 'A ring of this outline crosses itself, as it was published, so its area would be neither side\'s.';
   for(const rings of parts){if(rings.length<2)continue;
-    const [w,s,e,n]=boxOf(rings[0]!),shell=indexRing(rings[0]!);
-    for(const hole of rings.slice(1)){const [hw,hs,he,hn]=boxOf(hole);
-      if(hw<w||hs<s||he>e||hn>n||probes([hole]).some(p=>where(shell,p)==='out'))
+    const box=boxOf(rings[0]!),[w,s,e,n]=box,shell=indexRing(rings[0]!),shellGrid=gridPart([rings[0]!],box);
+    // A hole crossing its shell between the points probed, as across a notch in a concave shell (Copilot's sixth review).
+    for(const hole of rings.slice(1)){const hb=boxOf(hole),[hw,hs,he,hn]=hb;
+      if(hw<w||hs<s||he>e||hn>n||probes([hole]).some(p=>where(shell,p)==='out')||properlyCross(edgesIn(shellGrid,hb),ringEdges(hole)))
         return 'A hole in this outline lies outside its part, as it was published, so its area would take away ground the part never covered.';}
     // NO TWO HOLES OF A PART SHARING GROUND, which would be taken away twice (Copilot's fifth review of PR #15).
     if(rings.length>2&&anyShareGround(rings.slice(1).map(h=>[h])))

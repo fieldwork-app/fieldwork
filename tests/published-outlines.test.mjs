@@ -131,3 +131,17 @@ test('Measure area refuses overlapping or nested holes, and measures a part that
   assert.equal(measurementFault(multi([rect(1,1,3,3)],[rect(0,0,4,4),rect(1,1,3,3)])),null);
   assert.match(measurementFault(multi([rect(0,0,4,4),rect(1,1,3,3)],[rect(0,0,4,4)]))??'',/share ground/);
 });
+
+/** COPILOT'S SIXTH REVIEW OF PR #15: a ring that crosses itself, its two lobes unequal, leaves an area that is neither
+ *  lobe's; and a hole crossing a concave shell between the points probed takes away ground outside the part. */
+test('Measure area refuses a self-crossing ring and a hole crossing a concave shell',async()=>{
+  const {measurementFault}=await import('../build/area-overlap.js');
+  assert.match(measurementFault({type:'Polygon',coordinates:[[[0,0],[4,4],[0,4],[2,0],[0,0]]]})??'',/crosses itself/);
+  assert.match(measurementFault({type:'Polygon',coordinates:[rect(0,0,10,10),[[2,2],[8,2],[8,8],[5,1],[2,8],[2,2]]]})??'',/crosses itself/);
+  const notched=[[0,0],[10,0],[10,10],[3,10],[3,4],[2,4],[2,10],[0,10],[0,0]];
+  assert.match(measurementFault({type:'Polygon',coordinates:[notched,rect(1,5,9,6)]})??'',/hole/);
+  // Still measured: a ring touching itself at one vertex, and a hole touching its shell.
+  assert.equal(measurementFault({type:'Polygon',coordinates:[[[0,0],[2,0],[1,1],[2,2],[0,2],[1,1],[0,0]]]}),null);
+  assert.equal(measurementFault({type:'Polygon',coordinates:[rect(0,0,4,4),[[0,1],[2,1],[2,2],[0,1]]]}),null);
+  assert.equal(measurementFault({type:'Polygon',coordinates:[notched,rect(4,5,9,6)]}),null);
+});

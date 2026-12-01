@@ -451,12 +451,12 @@
    "migrationFrom": []
   },
   "measure_area": {
-   "version": "0.4.0",
+   "version": "0.4.1",
    "released": "2026-12-01",
    "changes": [
     {
      "kind": "fixed",
-     "description": "An outline kept as published is not measured where two of its parts share ground, where a hole lies outside its part, or where two holes of one part share ground: adding the parts would count shared ground twice, and subtracting a stray or overlapping hole would take away ground the part never covered, or the same ground twice. Parts sharing ground are found by a vertex or edge midpoint of one strictly inside the other, by edges that cross, and by identical parts, so overlaps along shared lines are caught too. Parts that only share a border, as neighbouring municipalities do, are measured, as is a part inside another's hole or exactly filling it. Only parts whose boxes meet are compared, each indexed once: the 233 countries of geoBoundaries are checked in 1.5 s, Canada's 8,145 parts the slowest at 0.5 s, and 15 of them are not measured. Configure…'s preview says the same as the run (Copilot's reviews of PR #15)."
+     "description": "An outline kept as published is not measured where one of its rings crosses itself, or where a hole crosses its part's edge between the points checked, as across a notch in a concave part: a ring crossing itself encloses neither side's area, and such a hole takes away ground outside the part. A ring touching itself at a point, and a hole touching its part's edge, are measured. Papua New Guinea's outline, which crosses itself, is now the sixteenth of geoBoundaries' 233 countries not measured; all 233 are checked in 2.0 s (Copilot's sixth review of PR #15)."
     }
    ],
    "breaking": false,
