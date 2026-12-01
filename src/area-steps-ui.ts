@@ -15,7 +15,8 @@ import {previewDrawing,classedScale,type PreviewShape} from './spatial-walkthrou
 import {bandColour,BAND_OPACITY} from './presentation.js';
 import {pointRelation} from './spatial-predicates.js';
 import {bufferPointWalkthrough,measureAreaWalkthrough,clipPolygonsWalkthrough,clipPointsWalkthrough,summarizePointsWalkthrough} from './spatial-walkthroughs.js';
-import {areaUnitOptions} from './area-measurement.js';
+import {areaUnitOptions,NOT_MEASURED} from './area-measurement.js';
+import {measurementFault} from './area-overlap.js';
 import {calculateArea,formatArea} from './area-computation.js';
 import {METRIC_STEP_INSPECTORS} from './metric-steps-ui.js';
 import {GEOPRIVACY_INSPECTORS} from './geoprivacy-ui.js';
@@ -299,6 +300,10 @@ const waiting=(what:string)=>`<p class="muted">${what} arrives when the workflow
 function measureAreaPreview(kit:AreaStepKit,n:WorkflowNode,unit:AreaUnit):string{
   const boundary=boundaryOn(kit,n.id);
   if(!boundary)return waiting('The study area');
+  // THE RUN'S OWN QUESTION FIRST (Copilot's third review of PR #15): an outline whose parts overlap is not measured by
+  // the run, so the preview does not show a doubled area as measured either.
+  const fault=measurementFault(boundary);
+  if(fault)return `<p class="standard-result standard-result-warning">${kit.esc(`${fault} ${NOT_MEASURED}`)}</p>`;
   try{return `<p class="standard-result"><strong>${kit.esc(formatArea(calculateArea(boundary,unit)))}</strong>, measured on the curved Earth.</p>`;}
   catch(error){return cannot(kit,error);}
 }

@@ -63,6 +63,24 @@ test('dengue in Rio de Janeiro state, 2024, built by following the manual',async
       route.fulfill({status:200,contentType:'application/geo+json',headers:{'access-control-allow-origin':'*'},
         body:JSON.stringify({type:'FeatureCollection',links:[],
           features:starts.flatMap((start,i)=>start>=from&&start<=until?[item('terra',i),item('aqua',i)]:[])})});});
+    // COPERNICUS DEM, made here too (experiment 235): one file per 1° square over the state, each 100 x 100 cells of
+    // 0.01°, point-registered as the real files are, the land rising to the north-west. No dates: one surface.
+    const squares=[21,22,23,24].flatMap(s=>[41,42,43,44,45].map(w=>({s,w})));
+    const demTif=({s,w})=>Buffer.from(writeArrayBuffer(Float32Array.from({length:100*100},(_,i)=>(i%100)*2+(99-Math.floor(i/100))*3+(45-w)*50),
+      {width:100,height:100,BitsPerSample:[32],SampleFormat:[3],SamplesPerPixel:[1],PhotometricInterpretation:1,
+        ModelPixelScale:[0.01,0.01,0],ModelTiepoint:[0,0,0,-w,-(s-1),0],GTModelTypeGeoKey:2,GTRasterTypeGeoKey:2,GeographicTypeGeoKey:4326}));
+    const demName=({s,w})=>`Copernicus_DSM_COG_30_S${s}_00_W0${w}_00_DEM`;
+    const dems=new Map(squares.map(q=>[demName(q),demTif(q)]));
+    await page.route(/elevationeuwest\.blob\.core\.windows\.net/,route=>{
+      const name=/(Copernicus_DSM_COG_30_S\d+_00_W\d+_00_DEM)/.exec(route.request().url())[1];return serveRange(route,dems.get(name));});
+    await page.route(/planetarycomputer\.microsoft\.com\/api\/sas\/v1\/token\/elevationeuwest/,route=>route.fulfill({status:200,
+      contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({token:'st=fixture&sig=none','msft:expiry':'2099-01-01T00:00:00Z'})}));
+    await page.route(/planetarycomputer\.microsoft\.com\/api\/stac\/v1\/collections\/cop-dem-glo-90\/items/,route=>route.fulfill({status:200,
+      contentType:'application/geo+json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({type:'FeatureCollection',links:[],
+        features:squares.map(q=>({type:'Feature',id:demName(q),bbox:[-q.w,-q.s,-q.w+1,-q.s+1],geometry:null,
+          properties:{datetime:'2021-04-22T00:00:00Z',platform:'TanDEM-X'},
+          assets:{data:{href:`https://elevationeuwest.blob.core.windows.net/copernicus-dem/COP90_hh/${demName(q)}.tif`,
+            type:'image/tiff; application=geotiff; profile=cloud-optimized',roles:['data']}}}))})}));
   }
   const manual=JSON.parse(readFileSync(MANUAL,'utf8'));
   await page.goto('/');await page.evaluate(()=>localStorage.clear());
@@ -74,6 +92,17 @@ test('dengue in Rio de Janeiro state, 2024, built by following the manual',async
     // (found 2026-11-19, the first live export since).
     const reads=process.env.BRAZIL_SATELLITE_LIVE&&workflow.steps.some(x=>['sample_satellite_files_at_points','sample_raster'].includes(x.add));
     built.push(await performManual(page,workflow,reads?{runTimeout:3000_000}:undefined));
+    // THE LAG-RESPONSE PLOT (experiment 181), checked as the sixteen-year workflow is built, while its results are the
+    // ones shown: five points with their whiskers, the log scale and the line at 1 said on the figure, the lags placed as
+    // numbers. It was checked after the last workflow until a sixth was added (2026-12-01).
+    if(/Across sixteen years/.test(workflow.name)){
+      await page.locator('[data-view="results"]').click();
+      await page.locator('#result-tabs [data-output]').filter({hasText:'Rate ratio per °C at each lag'}).click();
+      const figure=page.locator('main').first();
+      await expect(figure).toContainText('Log scale, so a ratio and its inverse sit equally far from 1',{timeout:30000});
+      await expect(figure.locator('svg .mark-symbol path, svg .mark-symbol')).not.toHaveCount(0);
+      await page.screenshot({path:'test-results/brazil-lag-response.png'});
+    }
     await page.screenshot({path:`test-results/brazil-${index+1}.png`});
     await page.locator('[data-view="workflow"]').click();await page.locator('#tidy-button').click();
     if(index!==1)continue;
@@ -106,14 +135,6 @@ test('dengue in Rio de Janeiro state, 2024, built by following the manual',async
     await page.locator('#table-viewer').screenshot({path:'test-results/select-before-greyed.png'});
     await page.locator('#table-viewer').getByRole('button',{name:'Close'}).click();
   }
-  // THE LAG-RESPONSE PLOT (experiment 181): five points with their whiskers, the log scale and the line at 1 said on
-  // the figure, the lags placed as numbers.
-  await page.locator('[data-view="results"]').click();
-  await page.locator('#result-tabs [data-output]').filter({hasText:'Rate ratio per °C at each lag'}).click();
-  const figure=page.locator('main').first();
-  await expect(figure).toContainText('Log scale, so a ratio and its inverse sit equally far from 1',{timeout:30000});
-  await expect(figure.locator('svg .mark-symbol path, svg .mark-symbol')).not.toHaveCount(0);
-  await page.screenshot({path:'test-results/brazil-lag-response.png'});
   // THE MODELS' RESULTS, written out where BRAZIL_RESULTS names a file: the rate ratio per lag is what the example
   // reports, and the exported project keeps no results.
   if(process.env.BRAZIL_RESULTS){

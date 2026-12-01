@@ -1,6 +1,6 @@
 # Chart
 
-_Created 2026-10-28 · Updated 2026-11-30_
+_Created 2026-10-28 · Updated 2026-12-01_
 
 **An output widget.** It draws bars: a set of labelled categories with a number each. It creates a
 named tab in Results and changes nothing about the data it is given.
@@ -139,6 +139,32 @@ counts' `signal` is 1 on the days it signals.
 One scale says the series measure the same thing. Draw a count with its threshold together; draw a count and a
 standardized statistic in panels (below), each on its own scale.
 
+### Every row a mark: dots, ranges, a heat map, two numbers
+
+Four forms draw a table's rows themselves rather than a bar per category, for a table with many rows on each date or
+for each subject: 92 municipalities by 45 periods by two satellites is 8,188 rows. Nothing is added up.
+
+| **Draw** | What it shows | What you choose in Configure… |
+| --- | --- | --- |
+| **Every value through time** | A dot for each row along a date column | **Along the bottom**, a date column; **Colour by**, at most six values |
+| **Range of each** | One row for each subject, a tick for each of its values, the highest median first | **One row for each**; **Colour by** |
+| **Heat map** | A cell for each subject and date, shaded light to dark by its value | **One row for each**, **Along the top**, and **One at a time**: a column whose values are a choice under the chart |
+| **Two numbers against each other** | A dot for each row, one number across and the value up | **Numbers across**, a column of numbers; or **Or pair two values of** a column, one **Across** and one **Up**, paired on the rows that agree on the columns you tick, with a dashed line where they are equal |
+
+**Shade by a number**, on Every value through time and Two numbers against each other, names a column of numbers, such
+as cases per 100,000: each mark is shaded on the ordered ramp, light to dark, with its key above. A mark with no number
+is grey, and the caption counts them. It is one or the other with **Colour by**: a mark has one colour.
+
+**Pick out** names a column, such as the municipality: a list under the chart picks one, or a click on a mark does, and
+the rest fade; double-click lets it go. On Every value through time the one picked is drawn as a line through the
+dates, broken where it has no value.
+
+A row with no value is not drawn and is counted in the caption; in the heat map its cell is blank. The range and the
+heat map order their rows by each subject's median, the one number these forms compute, and the caption says so. A heat
+map with two rows in one cell is refused, naming them: choose a column to show one value at a time, or select rows first.
+Opened, each form fills the columns that suit it, and you can change them. These forms are drawn by the Vega-Lite
+renderer only.
+
 ### Variables moving together through time: one panel each
 
 When a table carries several variables in one column — what Table input's **Wide** shape makes of a file with a
@@ -246,6 +272,12 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-01 · Every row a mark (0.27.0)
+
+Four forms that draw every row: every value through time, the range of each, a heat map, and two numbers against each
+other, each with a subject picked out from a list or by a click. Made for Rio de Janeiro's ground temperatures, 8,188
+rows (experiment 235).
 
 ### 2026-11-30 · A wide file drawn a panel per column (0.26.0)
 

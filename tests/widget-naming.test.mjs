@@ -124,3 +124,16 @@ test('a source may read data already in the workflow when it can run without it;
   assert.equal(found({point_input:new Set(['records'])}).length,0);
   assert.equal(found({point_input:new Set()}).length,1);
 });
+
+// -ISE IS A SPELLING ONLY WHERE -IZE IS ITS OTHER SPELLING (2026-11-30). The rule read any "ise" in an identifier as one,
+// so Appraise works, whose verb has no -ize form, failed it; summarise and normalisation still do.
+test('the -ize rule fires on -ise spellings, not on a word whose -ise is its own', ()=>{
+  const cls={widgets:[]};
+  const spelled=type=>rules(run({[type]:widget({title:type.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase())})},cls)).filter(r=>r.endsWith(':spelling'));
+  assert.deepEqual(spelled('summarise_points'),['summarise_points:spelling']);
+  assert.deepEqual(spelled('normalisation_table'),['normalisation_table:spelling']);
+  assert.deepEqual(spelled('organised_rows'),['organised_rows:spelling']);
+  assert.deepEqual(spelled('appraise_works'),[]);
+  assert.deepEqual(spelled('appraised_works_table'),[]);
+  assert.deepEqual(spelled('noise_raster'),[]);
+});

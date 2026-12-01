@@ -20,32 +20,32 @@
 # of a CATEGORY to an indicator is stated, so none is made here.
 
 <urn:fieldwork:ontology:response-timeliness> a owl:Ontology;
-  owl:versionInfo "0.1 experimental, 2026-11-09";
+  owl:versionInfo "0.1 experimental, 2026-11-09; every term proposed, 2026-12-01, since no widget asserts one yet";
   dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>;
   rdfs:comment "The timeliness of detecting, notifying and beginning to respond to a public health event, and the conditions that delayed or sped it. Declarations only: nothing here computes an interval.".
 
-fw:PublicHealthEvent a owl:Class; rdfs:label "Public health event"; rdfs:subClassOf prov:Entity;
+fw:PublicHealthEvent a owl:Class; fw:implementationStatus "proposed"; rdfs:label "Public health event"; rdfs:subClassOf prov:Entity;
   rdfs:comment "An event reviewed for its timeliness: an outbreak, or another event meeting the IHR's criteria for a serious public health event (IHR 2005, Annex 2), as the study selected them.";
   dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>.
 
-fw:TimelinessMilestone a owl:Class; rdfs:label "Timeliness milestone"; rdfs:subClassOf prov:InstantaneousEvent;
+fw:TimelinessMilestone a owl:Class; fw:implementationStatus "proposed"; rdfs:label "Timeliness milestone"; rdfs:subClassOf prov:InstantaneousEvent;
   rdfs:comment "A dated point in an event's detection and response, recorded by those responsible for it. A date given, not a date observed by this application.";
   dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>.
-fw:milestoneOf a owl:ObjectProperty; rdfs:domain fw:TimelinessMilestone; rdfs:range fw:PublicHealthEvent.
-fw:milestoneDate a owl:DatatypeProperty; rdfs:domain fw:TimelinessMilestone; rdfs:range xsd:date.
-fw:Emergence a owl:Class; rdfs:label "Emergence"; rdfs:subClassOf fw:TimelinessMilestone;
+fw:milestoneOf a owl:ObjectProperty; fw:implementationStatus "proposed"; rdfs:domain fw:TimelinessMilestone; rdfs:range fw:PublicHealthEvent.
+fw:milestoneDate a owl:DatatypeProperty; fw:implementationStatus "proposed"; rdfs:domain fw:TimelinessMilestone; rdfs:range xsd:date.
+fw:Emergence a owl:Class; fw:implementationStatus "proposed"; rdfs:label "Emergence"; rdfs:subClassOf fw:TimelinessMilestone;
   rdfs:comment "For an endemic disease, the date a predetermined increase in incidence over baseline occurred; for a non-endemic disease, the date the index case, or the first epidemiologically linked case, first had symptoms; for another event, the date it first met the country's criteria for a reportable event.";
   dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>.
-fw:Detection a owl:Class; rdfs:label "Detection"; rdfs:subClassOf fw:TimelinessMilestone;
+fw:Detection a owl:Class; fw:implementationStatus "proposed"; rdfs:label "Detection"; rdfs:subClassOf fw:TimelinessMilestone;
   rdfs:comment "The date the event is first recorded by any source or in any system."; dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>.
-fw:Notification a owl:Class; rdfs:label "Notification"; rdfs:subClassOf fw:TimelinessMilestone;
+fw:Notification a owl:Class; fw:implementationStatus "proposed"; rdfs:label "Notification"; rdfs:subClassOf fw:TimelinessMilestone;
   rdfs:comment "The date the event is first reported to a public health authority responsible for action."; dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>.
-fw:EarlyResponseActionCompleted a owl:Class; rdfs:label "Early response action completed"; rdfs:subClassOf fw:TimelinessMilestone;
+fw:EarlyResponseActionCompleted a owl:Class; fw:implementationStatus "proposed"; rdfs:label "Early response action completed"; rdfs:subClassOf fw:TimelinessMilestone;
   rdfs:comment "The date one early response action was completed. The earliest begins the response; the latest completes it. Where an action's date is missing, the study used the latest date available.";
   dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>.
-fw:completesAction a owl:ObjectProperty; rdfs:domain fw:EarlyResponseActionCompleted; rdfs:range fw:EarlyResponseAction.
+fw:completesAction a owl:ObjectProperty; fw:implementationStatus "proposed"; rdfs:domain fw:EarlyResponseActionCompleted; rdfs:range fw:EarlyResponseAction.
 
-fw:EarlyResponseAction a owl:Class; rdfs:label "Early response action"; rdfs:subClassOf prov:Plan;
+fw:EarlyResponseAction a owl:Class; fw:implementationStatus "proposed"; rdfs:label "Early response action"; rdfs:subClassOf prov:Plan;
   rdfs:comment "One of seven actions whose completion within seven days of notification marks a response begun effectively. A kind of action, not an action taken: what was done, and when, is the milestone.";
   dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>.
 fw:InitiateInvestigation a fw:EarlyResponseAction, owl:NamedIndividual; rdfs:label "Initiate an investigation or deploy an investigation or response team"; skos:notation "1"; dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>.
@@ -56,19 +56,19 @@ fw:CommunityCountermeasures a fw:EarlyResponseAction, owl:NamedIndividual; rdfs:
 fw:RiskCommunicationAndCommunityEngagement a fw:EarlyResponseAction, owl:NamedIndividual; rdfs:label "Initiate risk communication and community engagement activities"; skos:notation "6"; dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>.
 fw:CoordinationMechanism a fw:EarlyResponseAction, owl:NamedIndividual; rdfs:label "Establish a coordination mechanism"; skos:notation "7"; dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>.
 
-fw:TimelinessInterval a owl:Class; rdfs:label "Timeliness interval"; rdfs:subClassOf prov:Entity;
+fw:TimelinessInterval a owl:Class; fw:implementationStatus "proposed"; rdfs:label "Timeliness interval"; rdfs:subClassOf prov:Entity;
   rdfs:comment "Whole days from one milestone to a later one, for one event, measured against a target.";
   dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>.
-fw:intervalKind a owl:ObjectProperty; rdfs:domain fw:TimelinessInterval; rdfs:range fw:TimelinessTarget.
-fw:intervalOf a owl:ObjectProperty; rdfs:domain fw:TimelinessInterval; rdfs:range fw:PublicHealthEvent.
-fw:intervalDays a owl:DatatypeProperty; rdfs:domain fw:TimelinessInterval; rdfs:range xsd:integer.
-fw:metTarget a owl:DatatypeProperty; rdfs:domain fw:TimelinessInterval; rdfs:range xsd:boolean;
+fw:intervalKind a owl:ObjectProperty; fw:implementationStatus "proposed"; rdfs:domain fw:TimelinessInterval; rdfs:range fw:TimelinessTarget.
+fw:intervalOf a owl:ObjectProperty; fw:implementationStatus "proposed"; rdfs:domain fw:TimelinessInterval; rdfs:range fw:PublicHealthEvent.
+fw:intervalDays a owl:DatatypeProperty; fw:implementationStatus "proposed"; rdfs:domain fw:TimelinessInterval; rdfs:range xsd:integer.
+fw:metTarget a owl:DatatypeProperty; fw:implementationStatus "proposed"; rdfs:domain fw:TimelinessInterval; rdfs:range xsd:boolean;
   rdfs:comment "True where the interval is at most the target's days. Equality meets it.".
-fw:TimelinessTarget a owl:Class; rdfs:label "Timeliness target"; rdfs:subClassOf prov:Plan;
+fw:TimelinessTarget a owl:Class; fw:implementationStatus "proposed"; rdfs:label "Timeliness target"; rdfs:subClassOf prov:Plan;
   rdfs:comment "An interval's definition and the most days it may take.".
-fw:fromMilestone a owl:ObjectProperty; rdfs:domain fw:TimelinessTarget.
-fw:toMilestone a owl:ObjectProperty; rdfs:domain fw:TimelinessTarget.
-fw:targetDays a owl:DatatypeProperty; rdfs:domain fw:TimelinessTarget; rdfs:range xsd:integer.
+fw:fromMilestone a owl:ObjectProperty; fw:implementationStatus "proposed"; rdfs:domain fw:TimelinessTarget.
+fw:toMilestone a owl:ObjectProperty; fw:implementationStatus "proposed"; rdfs:domain fw:TimelinessTarget.
+fw:targetDays a owl:DatatypeProperty; fw:implementationStatus "proposed"; rdfs:domain fw:TimelinessTarget; rdfs:range xsd:integer.
 fw:DetectionTarget a fw:TimelinessTarget, owl:NamedIndividual; rdfs:label "Days to detect"; fw:fromMilestone fw:Emergence; fw:toMilestone fw:Detection; fw:targetDays 7;
   rdfs:comment "Detection minus emergence, at most 7 days."; dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>.
 fw:NotificationTarget a fw:TimelinessTarget, owl:NamedIndividual; rdfs:label "Days to notify"; fw:fromMilestone fw:Detection; fw:toMilestone fw:Notification; fw:targetDays 1;
@@ -78,26 +78,26 @@ fw:ResponseInitiationTarget a fw:TimelinessTarget, owl:NamedIndividual; rdfs:lab
 fw:EarlyResponseTarget a fw:TimelinessTarget, owl:NamedIndividual; rdfs:label "Days to complete early response"; fw:fromMilestone fw:Notification; fw:toMilestone fw:EarlyResponseActionCompleted; fw:targetDays 7;
   rdfs:comment "The latest early response action completed, minus notification, at most 7 days. An event meets the whole 7-1-7 target where detection, notification and this are all met."; dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>.
 
-fw:SystemCondition a owl:Class; rdfs:label "System condition"; rdfs:subClassOf prov:Entity;
+fw:SystemCondition a owl:Class; fw:implementationStatus "proposed"; rdfs:label "System condition"; rdfs:subClassOf prov:Entity;
   rdfs:comment "A condition, named by those who responded, that delayed or sped one stage of an event's detection and response. A statement by a responder, recorded, not a cause established.";
   dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>.
-fw:Bottleneck a owl:Class; rdfs:label "Bottleneck"; rdfs:subClassOf fw:SystemCondition; owl:disjointWith fw:Enabler;
+fw:Bottleneck a owl:Class; fw:implementationStatus "proposed"; rdfs:label "Bottleneck"; rdfs:subClassOf fw:SystemCondition; owl:disjointWith fw:Enabler;
   rdfs:comment "A condition that delayed an action."; dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>.
-fw:Enabler a owl:Class; rdfs:label "Enabler"; rdfs:subClassOf fw:SystemCondition;
+fw:Enabler a owl:Class; fw:implementationStatus "proposed"; rdfs:label "Enabler"; rdfs:subClassOf fw:SystemCondition;
   rdfs:comment "A condition that sped an action."; dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>.
-fw:conditionOf a owl:ObjectProperty; rdfs:domain fw:SystemCondition; rdfs:range fw:PublicHealthEvent.
-fw:atStage a owl:ObjectProperty; rdfs:domain fw:SystemCondition; rdfs:range fw:TimelinessStage.
-fw:atSystemLevel a owl:ObjectProperty; rdfs:domain fw:SystemCondition; rdfs:range fw:SystemLevel.
-fw:inCategory a owl:ObjectProperty; rdfs:domain fw:SystemCondition; rdfs:range skos:Concept.
-fw:responderStatement a owl:DatatypeProperty; rdfs:domain fw:SystemCondition; rdfs:range xsd:string;
+fw:conditionOf a owl:ObjectProperty; fw:implementationStatus "proposed"; rdfs:domain fw:SystemCondition; rdfs:range fw:PublicHealthEvent.
+fw:atStage a owl:ObjectProperty; fw:implementationStatus "proposed"; rdfs:domain fw:SystemCondition; rdfs:range fw:TimelinessStage.
+fw:atSystemLevel a owl:ObjectProperty; fw:implementationStatus "proposed"; rdfs:domain fw:SystemCondition; rdfs:range fw:SystemLevel.
+fw:inCategory a owl:ObjectProperty; fw:implementationStatus "proposed"; rdfs:domain fw:SystemCondition; rdfs:range skos:Concept.
+fw:responderStatement a owl:DatatypeProperty; fw:implementationStatus "proposed"; rdfs:domain fw:SystemCondition; rdfs:range xsd:string;
   rdfs:comment "The condition as the responder wrote it, before it was categorised. Kept: a category is a reading of it.".
 
-fw:TimelinessStage a owl:Class; rdfs:label "Timeliness stage"; rdfs:comment "Detection, notification or response."; dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>.
+fw:TimelinessStage a owl:Class; fw:implementationStatus "proposed"; rdfs:label "Timeliness stage"; rdfs:comment "Detection, notification or response."; dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>.
 fw:DetectionStage a fw:TimelinessStage, owl:NamedIndividual; rdfs:label "Detection".
 fw:NotificationStage a fw:TimelinessStage, owl:NamedIndividual; rdfs:label "Notification".
 fw:ResponseStage a fw:TimelinessStage, owl:NamedIndividual; rdfs:label "Response".
 
-fw:SystemLevel a owl:Class; rdfs:label "Level of the public health system"; dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>.
+fw:SystemLevel a owl:Class; fw:implementationStatus "proposed"; rdfs:label "Level of the public health system"; dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>.
 fw:HealthFacilityOrCommunityLevel a fw:SystemLevel, owl:NamedIndividual; rdfs:label "Health facility or community".
 fw:IntermediateLevel a fw:SystemLevel, owl:NamedIndividual; rdfs:label "Intermediate"; rdfs:comment "Municipal, district, county, state or province.".
 fw:NationalLevel a fw:SystemLevel, owl:NamedIndividual; rdfs:label "National".
@@ -164,7 +164,7 @@ fwe:electronic-surveillance-or-reporting-system a skos:Concept; skos:inScheme fw
 fwe:resources-in-animal-health-sector a skos:Concept; skos:inScheme fw:EnablerCategories; skos:prefLabel "Resources in animal health sector".
 fwe:environmental-surveillance-system a skos:Concept; skos:inScheme fw:EnablerCategories; skos:prefLabel "Environmental surveillance system".
 
-fw:eventGroup a owl:ObjectProperty; rdfs:domain fw:PublicHealthEvent; rdfs:range skos:Concept.
+fw:eventGroup a owl:ObjectProperty; fw:implementationStatus "proposed"; rdfs:domain fw:PublicHealthEvent; rdfs:range skos:Concept.
 fw:EventGroups a skos:ConceptScheme; skos:prefLabel "Event groups"; rdfs:comment "The six groups the study sorted events into. Other events included disease among animals and chemical poisoning in humans."; dcterms:source <https://doi.org/10.1016/S2214-109X(23)00133-X>.
 fwg:foodborne-or-waterborne-pathogen-diseases a skos:Concept; skos:inScheme fw:EventGroups; skos:prefLabel "Foodborne or waterborne pathogen diseases".
 fwg:vaccine-preventable-diseases a skos:Concept; skos:inScheme fw:EventGroups; skos:prefLabel "Vaccine-preventable diseases".
@@ -178,21 +178,21 @@ fwg:other-events a skos:Concept; skos:inScheme fw:EventGroups; skos:prefLabel "O
 # 2026-11-12). Case-level properties rather than fw:TimelinessInterval entities: on a line list each row is one case's
 # dates, and an interval of the event is not claimed from them. Each is tied to the milestone it dates or the target it
 # measures, so a receipt reads in this ontology's terms.
-fw:datesMilestone a owl:AnnotationProperty; rdfs:label "dates the milestone";
+fw:datesMilestone a owl:AnnotationProperty; fw:implementationStatus "proposed"; rdfs:label "dates the milestone";
   rdfs:comment "The milestone a record's date property dates.".
-fw:measuresTarget a owl:AnnotationProperty; rdfs:label "measures the target";
+fw:measuresTarget a owl:AnnotationProperty; fw:implementationStatus "proposed"; rdfs:label "measures the target";
   rdfs:comment "The target a record's interval or verdict property is measured against.".
-fw:emergenceDate a owl:DatatypeProperty; rdfs:label "Emergence date"; rdfs:range xsd:date; fw:datesMilestone fw:Emergence.
-fw:detectionDate a owl:DatatypeProperty; rdfs:label "Detection date"; rdfs:range xsd:date; fw:datesMilestone fw:Detection.
-fw:notificationDate a owl:DatatypeProperty; rdfs:label "Notification date"; rdfs:range xsd:date; fw:datesMilestone fw:Notification.
-fw:responseCompleteDate a owl:DatatypeProperty; rdfs:label "Early response complete date"; rdfs:range xsd:date; fw:datesMilestone fw:EarlyResponseActionCompleted.
-fw:daysToDetect a owl:DatatypeProperty; rdfs:label "Days to detect"; rdfs:range xsd:integer; fw:measuresTarget fw:DetectionTarget.
-fw:daysToNotify a owl:DatatypeProperty; rdfs:label "Days to notify"; rdfs:range xsd:integer; fw:measuresTarget fw:NotificationTarget.
-fw:daysToRespond a owl:DatatypeProperty; rdfs:label "Days to complete early response"; rdfs:range xsd:integer; fw:measuresTarget fw:EarlyResponseTarget.
-fw:detectionWithinTarget a owl:ObjectProperty; rdfs:label "Detected within target"; rdfs:range fw:TargetVerdict; fw:measuresTarget fw:DetectionTarget.
-fw:notificationWithinTarget a owl:ObjectProperty; rdfs:label "Notified within target"; rdfs:range fw:TargetVerdict; fw:measuresTarget fw:NotificationTarget.
-fw:responseWithinTarget a owl:ObjectProperty; rdfs:label "Early response completed within target"; rdfs:range fw:TargetVerdict; fw:measuresTarget fw:EarlyResponseTarget.
-fw:TargetVerdict a owl:Class; rdfs:label "Verdict on a target";
+fw:emergenceDate a owl:DatatypeProperty; fw:implementationStatus "implemented"; skos:changeNote "Implemented 2026-12-01: the 7-1-7 ruleset (rulesets/seven-one-seven, 1.0.0 and 2.0.0), which Apply ruleset runs, computes it. Marked proposed earlier the same day, when the usage check did not yet read the rulesets."; rdfs:label "Emergence date"; rdfs:range xsd:date; fw:datesMilestone fw:Emergence.
+fw:detectionDate a owl:DatatypeProperty; fw:implementationStatus "implemented"; skos:changeNote "Implemented 2026-12-01: the 7-1-7 ruleset (rulesets/seven-one-seven, 1.0.0 and 2.0.0), which Apply ruleset runs, computes it. Marked proposed earlier the same day, when the usage check did not yet read the rulesets."; rdfs:label "Detection date"; rdfs:range xsd:date; fw:datesMilestone fw:Detection.
+fw:notificationDate a owl:DatatypeProperty; fw:implementationStatus "implemented"; skos:changeNote "Implemented 2026-12-01: the 7-1-7 ruleset (rulesets/seven-one-seven, 1.0.0 and 2.0.0), which Apply ruleset runs, computes it. Marked proposed earlier the same day, when the usage check did not yet read the rulesets."; rdfs:label "Notification date"; rdfs:range xsd:date; fw:datesMilestone fw:Notification.
+fw:responseCompleteDate a owl:DatatypeProperty; fw:implementationStatus "implemented"; skos:changeNote "Implemented 2026-12-01: the 7-1-7 ruleset (rulesets/seven-one-seven, 1.0.0 and 2.0.0), which Apply ruleset runs, computes it. Marked proposed earlier the same day, when the usage check did not yet read the rulesets."; rdfs:label "Early response complete date"; rdfs:range xsd:date; fw:datesMilestone fw:EarlyResponseActionCompleted.
+fw:daysToDetect a owl:DatatypeProperty; fw:implementationStatus "implemented"; skos:changeNote "Implemented 2026-12-01: the 7-1-7 ruleset (rulesets/seven-one-seven, 1.0.0 and 2.0.0), which Apply ruleset runs, computes it. Marked proposed earlier the same day, when the usage check did not yet read the rulesets."; rdfs:label "Days to detect"; rdfs:range xsd:integer; fw:measuresTarget fw:DetectionTarget.
+fw:daysToNotify a owl:DatatypeProperty; fw:implementationStatus "implemented"; skos:changeNote "Implemented 2026-12-01: the 7-1-7 ruleset (rulesets/seven-one-seven, 1.0.0 and 2.0.0), which Apply ruleset runs, computes it. Marked proposed earlier the same day, when the usage check did not yet read the rulesets."; rdfs:label "Days to notify"; rdfs:range xsd:integer; fw:measuresTarget fw:NotificationTarget.
+fw:daysToRespond a owl:DatatypeProperty; fw:implementationStatus "implemented"; skos:changeNote "Implemented 2026-12-01: the 7-1-7 ruleset (rulesets/seven-one-seven, 1.0.0 and 2.0.0), which Apply ruleset runs, computes it. Marked proposed earlier the same day, when the usage check did not yet read the rulesets."; rdfs:label "Days to complete early response"; rdfs:range xsd:integer; fw:measuresTarget fw:EarlyResponseTarget.
+fw:detectionWithinTarget a owl:ObjectProperty; fw:implementationStatus "implemented"; skos:changeNote "Implemented 2026-12-01: the 7-1-7 ruleset (rulesets/seven-one-seven, 1.0.0 and 2.0.0), which Apply ruleset runs, computes it. Marked proposed earlier the same day, when the usage check did not yet read the rulesets."; rdfs:label "Detected within target"; rdfs:range fw:TargetVerdict; fw:measuresTarget fw:DetectionTarget.
+fw:notificationWithinTarget a owl:ObjectProperty; fw:implementationStatus "implemented"; skos:changeNote "Implemented 2026-12-01: the 7-1-7 ruleset (rulesets/seven-one-seven, 1.0.0 and 2.0.0), which Apply ruleset runs, computes it. Marked proposed earlier the same day, when the usage check did not yet read the rulesets."; rdfs:label "Notified within target"; rdfs:range fw:TargetVerdict; fw:measuresTarget fw:NotificationTarget.
+fw:responseWithinTarget a owl:ObjectProperty; fw:implementationStatus "implemented"; skos:changeNote "Implemented 2026-12-01: the 7-1-7 ruleset (rulesets/seven-one-seven, 1.0.0 and 2.0.0), which Apply ruleset runs, computes it. Marked proposed earlier the same day, when the usage check did not yet read the rulesets."; rdfs:label "Early response completed within target"; rdfs:range fw:TargetVerdict; fw:measuresTarget fw:EarlyResponseTarget.
+fw:TargetVerdict a owl:Class; fw:implementationStatus "proposed"; rdfs:label "Verdict on a target";
   rdfs:comment "Whether one record's interval met its target, as fw:metTarget says it for an event's interval, with a third value for a missing date.".
 fw:Met a fw:TargetVerdict, owl:NamedIndividual; rdfs:label "Met";
   rdfs:comment "The interval is at most the target's days. Equality meets it.".

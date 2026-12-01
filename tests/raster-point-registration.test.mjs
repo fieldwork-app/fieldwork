@@ -60,3 +60,26 @@ test('EGM2008 at the Manila gauge, read bilinearly, is the value pyproj gives',a
   const gauge=bilinearAt(grid,[120+58/60,14+35/60],v=>v===null||!Number.isFinite(v));
   assert.ok(Math.abs(gauge-43.009)<0.001,`EGM2008 at 14°35′ N, 120°58′ E: ${gauge}`);
 });
+
+/** THE SATELLITE READER PLACES A POINT GRID AS RASTER INPUT DOES (experiment 235). Copernicus DEM's files are
+ *  point-registered; `openImage`, which places every file Sample a raster reads from a catalogue, took the first node for
+ *  the corner and put every cell half a cell out. Served by range, as Planetary Computer serves them. */
+test('a satellite file on a point grid is placed half a cell out from its first node, and says so',async()=>{
+  const {createServer}=await import('node:http');
+  const {openImage}=await import('../build/terrio.js');
+  const files={point:new Uint8Array(await grid(2).arrayBuffer()),area:new Uint8Array(await grid(1).arrayBuffer())};
+  const server=createServer((req,res)=>{
+    const body=files[req.url.slice(1)];const m=/bytes=(\d+)-(\d*)/.exec(req.headers.range??'');
+    const start=m?Number(m[1]):0,end=m&&m[2]?Math.min(Number(m[2]),body.length-1):body.length-1;
+    res.writeHead(m?206:200,{'content-range':`bytes ${start}-${end}/${body.length}`,'content-length':end-start+1,'accept-ranges':'bytes'});
+    res.end(body.subarray(start,end+1));});
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));
+  try{
+    const at=name=>`http://127.0.0.1:${server.address().port}/${name}`;
+    const point=await openImage(at('point')),area=await openImage(at('area'));
+    assert.deepEqual(area.getOrigin(),[10,20]);
+    assert.equal(area.registration,'PixelIsArea');
+    assert.deepEqual(point.getOrigin(),[9.5,20.5],'half a cell out from the first node');
+    assert.equal(point.registration,'PixelIsPoint');
+  }finally{server.close();}
+});

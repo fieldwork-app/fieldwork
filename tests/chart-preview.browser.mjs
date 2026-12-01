@@ -19,7 +19,10 @@ test('Configure… draws the chart as set, and Draw offers first the forms that 
   const dialog=page.locator('#chart-config');
   const draw=dialog.locator('#chart-figure');
   await expect(draw.locator('optgroup[label="Suits these data"] option')).toHaveText(['How are two groups spread across ages? Population pyramid','How do groups differ? Bars']);
-  await expect(draw.locator('optgroup[label="Needs other data"] option')).toHaveText(['Who infected whom? Transmission tree','How do several series move together? Series together']);
+  await expect(draw.locator('optgroup[label="Needs other data"] option')).toHaveText(['Who infected whom? Transmission tree','How do several series move together? Series together',
+    // EVERY ROW A MARK (Chart 0.27.0): offered, and not for cases by age band.
+    'How spread out are the values at each date? Every value through time','How far does each one range? Range of each',
+    'When, and which ones? Heat map','Do two numbers go together? Two numbers against each other']);
   await expect(dialog.locator('[data-draw-because]')).toContainText('Suits these data: age in bands, the two values of gender back to back.');
   const preview=dialog.locator('#chart-config-preview');
   await expect(preview.locator('svg.marks')).toContainText('f ← count → m',{timeout:30_000});

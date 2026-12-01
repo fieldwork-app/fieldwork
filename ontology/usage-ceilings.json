@@ -1,0 +1,11 @@
+{
+ "schema": "fieldwork/ontology-usage/1",
+ "note": "Ceilings that can only fall: terms declared and said by no code, referenced by nothing, marked implemented and said by no code, marked proposed and said by code. scripts/validate-ontology-usage.mjs; the ontology audit of 2026-11-29.",
+ "measuredAt": "2026-12-01",
+ "ceilings": {
+  "unsaid": 148,
+  "orphaned": 72,
+  "implemented": 0,
+  "proposed": 6
+ }
+}

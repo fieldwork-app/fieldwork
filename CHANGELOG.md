@@ -3,7 +3,109 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.209.0 — In development
+## 0.210.0 — 2026-12-01
+
+- **Every number a sentence says is a fact again.** The check of experiment 208 found four numbers said and not stated
+  on the open-access example: works found by more than one source (8,288) and with no DOI (1,689), works naming no
+  country (7,412), and the world's 233 units. Each is now a fact in its receipt. The check reads each pinned example
+  twice and needed 8.4 GB for this one, measured: it is given 8 GB of heap, where Node's default ran out and stopped the
+  gate.
+- **Chart draws every row, four ways, and picks one out** (experiment 235, the practitioner, 2026-12-01): every value
+  through time, the range of each subject, a heat map, and two numbers against each other. A subject is picked from a
+  list under the chart or by clicking a mark. Nothing is added up; rows with no value are counted in the caption. A form chosen is drawn
+  even where the step before made its own chart, such as Rate, keeping that chart's caption. **Shade by a number**
+  shades the dots of Every value through time and Two numbers against each other by a column of numbers (the
+  practitioner, 2026-12-01): Rio's height against ground temperature is shaded by dengue cases per 100,000.
+- **Fixed, from a review of PR #15:** in Appraise works a full text not had is **Not retrieved**, its own outcome and
+  count, as PRISMA 2020 counts it; it was an exclusion criterion, so a report never read counted as assessed and excluded.
+- **Fixed, from Copilot's reviews of PR #15:** Measure area does not measure a published outline where two parts share
+  ground (one inside another, crossing, overlapping along shared lines, identical), a hole lies outside its part, or two
+  holes of one part overlap; a part exactly filling another's hole is measured. 15 of geoBoundaries' 233 countries are
+  not measured. The works' JSON-LD gives authors in order under `bibo:authorList`, each
+  also a `dcterms:creator`; a row form is drawn from a selected case series; Chart's preview returns to bars after a row
+  form has run; and two numbers against each other build their figure past 100,000 rows.
+- **Elevation: Copernicus DEM, read over areas** (experiment 235, the practitioner, 2026-12-01). Find satellite products
+  has an elevation topic: Copernicus DEM GLO-90 on Planetary Computer, the surface's height above EGM2008 at 90 m, roofs
+  and treetops included, no account. It has no dates, so Search a satellite catalog searches it without them, and Sample
+  a raster reads it over areas: over Rio de Janeiro's 92 municipalities, 19 files in 23 s (Node), each mean within
+  0.013 m of rasterio's. **Fixed:** a satellite file whose values sit at cell centres was placed half a cell out; none
+  read before today was. Its licence, read from its producer, is full, free and open, with a notice Fieldwork carries.
+- **Declared terms are counted against what code says** (the ontology audit of 2026-11-29). A new check,
+  `validate:ontology-usage`, counts four things as ceilings that can only fall. It counts 148 terms said by no code, 72 referenced by
+  nothing, none marked *implemented* and said by no code, and 6 marked *proposed* and said by code. Retired: the
+  micro-workflow's 11 properties; the classes of four retired widgets (Check spatial coverage, Select nearby facilities,
+  Travel time from distance, Collect polygon layers) with four of their properties; and a remote asset request no code
+  ever made. The 7-1-7 ruleset's 10 terms are *implemented*; the other 33 timeliness terms are *proposed*.
+  `fw:portType` and `fw:Jurisdiction` are *implemented*.
+- **New worked example: open-access field epidemiology, 2020 to 2025**
+  ([example-2026-open-access-epi-journals](https://github.com/digital-twin-ph/example-2026-open-access-epi-journals)).
+  25,634 works from OpenAlex, Europe PMC and PubMed Central, counted by journal and by year, and by the countries of
+  their authors' institutions on the world's countries. It opens from the catalogue in about 9 seconds and runs in about
+  17 (Chromium, this computer).
+- **A large project can be imported.** Importing a project wrote it whole into local storage, which holds about 5 MB,
+  so the open-access example (115.7 MB) was refused. Its search and outlines now go to the payload store, as they do
+  when saved, and a study area's units go with its outline: opened, the example used 4.1 MB of local storage, now
+  under 1 MB.
+- **A journal is one journal when PubMed Central gives no ISSN.** On the open-access search, the Pan African Medical
+  Journal counted twice: 2,438 works with no ISSN, 881 with it. A work with no ISSN now takes the ISSN of the one
+  journal in the search with its name, and a new column, **issn_from**, says it came by name. Works with no ISSN fell
+  from 5,156 to 2,593, the rest preprint servers, repositories and books.
+- **A published outline is kept as published** (the practitioner, 2026-12-01). Study area held a boundary taken from
+  geoBoundaries to the checks written for an outline a person draws, and refused 23 of the world's 233 countries: the
+  United States, Russia, New Zealand, Kiribati and Fiji across the antimeridian, Antarctica past −85°, and seventeen for
+  rings and edges, Australia, Japan and Indonesia among them. An outline still as it was taken now has its structure and
+  coordinates checked, and nothing else; one changed since is a drawn outline again. **Join a table to the study
+  area** counts countries, not their islands: 190 of 233 units (28,236 of 31,309 polygons). **Total within groups** says
+  what it counted: 25,634 works, not rows.
+- **Appraise works** (new, experiment 232). Read each work a search found and decide in PRISMA 2020's two stages, on
+  its title and abstract, then its full text: the criteria it meets or fails, your own words, kept with your name and
+  the time. A changed decision keeps the earlier one. Configure… fills the window. A full-text exclusion needs a
+  reason; no decision without an identity open. The Result gives the counts a PRISMA flow needs, and how many are not
+  yet decided, never counted as excluded. **Table of appraised works** (new), after it, makes its other tables: one row
+  per author of a work, one row per country of a work, works by journal and year, and every decision (the
+  practitioner, 2026-11-30: *"Appraise works for marts"*, and a step after it chosen over several outputs). Notes about
+  a work are not built yet.
+- **A large literature search is kept.** A search of every page is tens of megabytes, and was kept in local storage,
+  which holds about 5 MB: it could not be saved, and the step was lost on reload. It is kept in the payload store now,
+  as a satellite catalogue search is.
+- **The world's countries, for a map of countries.** Study area offers *The world's countries*: geoBoundaries' 233
+  simplified ADM0 files (74.8 MB; the practitioner chose them over the 401 MB full-detail composite, 2026-11-30), held
+  in the boundaries repository as two levels by licence, 144 not share-alike and 89 ODbL or CC BY-SA, apart. **Join a
+  table to the study area matches ISO codes**: a column of two- or three-letter country codes, as OpenAlex states an
+  institution's country, joins to each country. Found on the way: geoBoundaries' India ADM0 feature covers India and
+  carries Puducherry's name and code (IN-PY), and Italy's Nord-Ovest's; seven more carry no code. Each country's code is
+  taken from its file. Experiment 234's fifth gap; the map waits on Appraise works' table of one row per country of a
+  work.
+- **The palette's hover text says what a step does now.** Tabular data said it imports *"a long-format table"*; it
+  reads wide or long (the practitioner, 2026-11-30: *"Note that tabular data still says it will import long format
+  table"*). Comparison map, retired, sent people to Compare point sets, retired too; it now names Mean center and
+  Measure distance. A test now fails when a hover text names a retired step.
+- **Find literature reads every page** (literature as data; the first gap of experiment 234's spike: a first page is
+  ranked by relevance, so a curve or a ranking drawn from it is of the ranking, not of the literature). OpenAlex by
+  cursor with a key, and by page number to 10,000 without one (measured: a cursor without a key answers 401); Europe
+  PMC by its cursor; PubMed Central 10,000 IDs, then their summaries 200 at a time. Progress is shown as it comes, and
+  **Stop** keeps what came and says so; the receipt states each source's requests and why reading stopped early.
+  Measured with a key: three terms, open access, 2020 to 2025, 25,634 works in 282 s, where the spike kept 186; the
+  search is 48 MB saved. **Journals by ISSN** (the second gap): each work keeps its source's ISSNs, and the works table
+  adds `issn`, the journal's linking ISSN where OpenAlex names it, and `journal`, OpenAlex's name for it, so one journal
+  spelled two ways counts once; `venue` keeps each source's spelling. **Every author** (the third gap, in part), as their
+  source described them: from OpenAlex with ORCID, institutions with ROR IDs and countries; nothing inferred from
+  text. **Save the works as JSON lines** (the practitioner, 2026-11-30: *"Perhaps save this as JSON or JSONL to capture
+  the details of the results"*). Measured on the same search: 191,818 authors, 59% with ORCID, 69% with a country; 71%
+  of works with at least one country, 195 countries; the saved search grows from 50 MB to 85 MB.
+  `find_literature_for_terms` 0.4.0.
+- **The receipt names the works by their store** (the practitioner's choice, 2026-11-30: naming every work would put
+  some 400,000 statements in one search's receipt). The JSON lines are named as a `dcat:Distribution`, by SHA-256
+  (`spdx:checksum`) and count; each line names its work in standard terms through a published JSON-LD context
+  (`ontology/literature-works.context.jsonld`): the DOI's IRI, a `dcterms:BibliographicResource`, in a `bibo:Journal` by
+  ISSN, its authors `dcterms:creator` by ORCID iD. Read against DCAT 3, SPDX 2.2 and BIBO 1.3 the same day; no media
+  type is registered for JSON Lines, so none is stated.
+- **A count says what it counts** (the fourth gap: the spike's charts read *rows by venue*, the axis *value*). A table
+  can say what one row is; Find literature's says *work*, so Count rows in Total within groups gives **works**, in
+  works, and Chart reads *works by year*. Other tables count rows, as before. `group_table` 0.8.0, which also records
+  the PR #14 review's changes to it.
+
+## 0.209.0 — 2026-11-30
 
 - **PR #14's Copilot review, five findings, each with a test that failed first:** a wide file's records are rebuilt by
   one function (`wideRecords`) whatever the order of its rows, and two records sharing every key stay two. Deduplicate
@@ -90,7 +192,7 @@ shown in a local build is not a claim that it has been published.
   the reason. Found because a browser test that claimed this passed on a release note holding the same words; it now
   reads the step's Result.
 
-## 0.208.0 — In development
+## 0.208.0 — 2026-11-29
 
 - **PR #13's review, four findings, each with a test that failed first:** a year read back from a shared workflow is
   drawn in Find literature's works list only when it is a number, never as markup; when Configure… cannot be loaded,
@@ -125,7 +227,7 @@ shown in a local build is not a claim that it has been published.
   literature's "What is searched"). A rule meant for text boxes stretched them across the box, which pushed their
   labels outside it. Every dialog shares the fix; the literature browser test measures the radios and their labels.
 
-## 0.207.0 — In development
+## 0.207.0 — 2026-11-29
 
 - **From the review of PR #12**, six findings, each reproduced and each with a test that failed first:
   - A saved wide import keeps names somebody chose, such as "indicator" and "population"; only derived names are
@@ -224,7 +326,7 @@ shown in a local build is not a claim that it has been published.
 - **The Credentials manual says how to make an OpenAlex key** and what to type in the form for it, read against
   OpenAlex's help page and its sign-up page (the key settings page needs an account, and was not seen).
 
-## 0.206.0 — In development
+## 0.206.0 — 2026-11-28
 
 - **Snow's Map 2 at full resolution** (the practitioner, 2026-11-28: the plate was blurry when zoomed in and nothing
   on it could be read). The South London example's three workflows that draw Map 2 used a 1,002-pixel copy; they now use
@@ -281,7 +383,7 @@ shown in a local build is not a claim that it has been published.
   training programs, and the name F.I.S.H. with its logo), and a draft classification of the palette by level and by
   input, process and output, for the practitioner to judge (`docs/audits/widget-levels.md`).
 
-## 0.205.0 — In development
+## 0.205.0 — 2026-11-28
 
 - **Table 0.16.0: each column, small counts, and a count with its percentage** (the table standard's open items, from
   [the research note](docs/research/table-presentation-standards-2026-11-27.md)). In **Configure…**, under
@@ -334,7 +436,7 @@ shown in a local build is not a claim that it has been published.
   alike on Snow's geoprivacy example), `tests/layout.test.mjs` and `tests/added-widgets-clear.browser.mjs` (failed
   on the old placement). Not run on WebKit.
 
-## 0.204.7 — In development
+## 0.204.7 — 2026-11-27
 
 - **Apply waits for the run, then applies** (the practitioner's choice for an edit applied during a run: *keep the
   dialog open, say to wait*). It said to wait, but kept saying so after the run was done, and nothing was applied
@@ -348,7 +450,7 @@ shown in a local build is not a claim that it has been published.
   with a stand-in catchment worker, so the waiting is certain. The Table case, the typed caption and the refused
   setting each failed before. Not run on WebKit.
 
-## 0.204.6 — In development
+## 0.204.6 — 2026-11-27
 
 - **Review of #3 to #6, five repairs, each with a test that failed before it.** The Credentials manual's DHIS2 entry
   checks the address and the server's reach before the CORS allowlist, since Fieldwork says *could not be reached* for
@@ -396,7 +498,7 @@ shown in a local build is not a claim that it has been published.
   computed in the run's own worker: in place it held the page 3.4 s on opening and on every change; now the dialog
   opens in 63 ms and the drawing follows in about 4 s. Chromium only.
 
-## 0.204.5 — In development
+## 0.204.5 — 2026-11-27
 
 - **Two repairs said done and not done, done.** Voronoi catchments 0.7.0: **Show me how** no longer follows a house
   to its nearest pump (the practitioner: *"the house has got nothing to do with setting up the catchment areas"*);
@@ -411,7 +513,7 @@ shown in a local build is not a claim that it has been published.
   show no Preview or only numbers, with none either. Five claims in the
   record the code did not bear out are listed; three are repaired here.
 
-## 0.204.4 — In development
+## 0.204.4 — 2026-11-27
 
 - **Fieldwork's address is written once**, in `package.json`'s `homepage` and `repository` (the practitioner: *"Why
   don't we make the URLs templated so we can easily change URLs without having to hand edit many files?"*). The
@@ -420,20 +522,20 @@ shown in a local build is not a claim that it has been published.
   address and on code that types the address rather than reading it; with `--siblings` it lists the other
   repositories' links. Moving again means two fields, a build, and the few literal copies the check names.
 
-## 0.204.3 — In development
+## 0.204.3 — 2026-11-27
 
 - **The Credentials manual names the new address where it matters.** DHIS2's CORS allowlist needs
   `https://fieldwork-app.github.io`; and when CARTO or Esri maps, or a DHIS2 server, stop working after the move, the
   manual says to add the new address beside the old one (`digital-twin-ph.github.io`). The local DHIS2 test server
   allows only Fieldwork's local test addresses and is not affected.
 
-## 0.204.2 — In development
+## 0.204.2 — 2026-11-27
 
 - **The worked examples re-pinned** to their commits naming Fieldwork's new address: ten examples' READMEs and the
   population models' provenance link. Nothing else in them changed; 124 pinned files verified. The old
   `digital-twin-ph/fieldwork` is archived, its README saying where Fieldwork moved.
 
-## 0.204.1 — In development
+## 0.204.1 — 2026-11-27
 
 - **Fieldwork moved to `fieldwork-app/fieldwork`**, with the site at `fieldwork-app.github.io/fieldwork`. The repository
   was started from main's history alone, which names no co-author: the old repository kept a pull request whose
@@ -499,7 +601,7 @@ shown in a local build is not a claim that it has been published.
 - **WebKit's offline reload answered.** The reasoning worker loads from the offline cache in WebKit (5 of 5 local
   runs); the failures were map tiles cut off by going offline, which the test now sets aside only while offline.
 
-## 0.203.0 — In development
+## 0.203.0 — 2026-11-27
 
 - **Commentary off the screen, second pass.** An empty canvas now says the other widgets appear once a source is on it.
   Four widgets alone had read as a palette that failed to load (found 2026-10-26, and again in Claude Design's canvas
@@ -515,7 +617,7 @@ shown in a local build is not a claim that it has been published.
 - **The code review's re-read at 0.199.0**, written 2026-11-25 and left unsaved in a worktree, is in its audit, before
   the acted-on section that corrects four of its readings.
 
-## 0.202.0 — In development
+## 0.202.0 — 2026-11-26
 
 - **A high-contrast theme.** The practitioner: *"We should also have a high contrast theme … I actually switch themes
   depending on the job to be done."* **High contrast** joins Match device, Light and Dark in the theme menu: black on
@@ -558,7 +660,7 @@ shown in a local build is not a claim that it has been published.
   blue on a tint at 3.64:1.
 - **"Research workspace" out of the header**, on the practitioner's word. The PROTOTYPE tag stays.
 
-## 0.201.0 — In development
+## 0.201.0 — 2026-11-26
 
 - **The syndromic example on NSSP's definitions** ([228](docs/experiments/228-detect-unusual-counts.md)). Four
   definitions of the US National Syndromic Surveillance Program, ILI CCDD v1, CDC Broad Acute Respiratory DD v1,
@@ -581,7 +683,7 @@ shown in a local build is not a claim that it has been published.
   "stomach flu today": the end of the text is not a space. The hosted verify now checks out the syndromic example at its
   pin, so fixtures nssp-syndromes-001 and detect-unusual-counts-001 are built there and not skipped.
 
-## 0.200.0 — In development
+## 0.200.0 — 2026-11-26
 
 - **The remaining items of the code review** ([audit](docs/audits/code-review-2026-11-23.md)), and three findings made
   while doing them. No widget computes anything differently; no widget release changes.
@@ -646,7 +748,7 @@ shown in a local build is not a claim that it has been published.
   now open **The UTM zone** (`docs/surfaces/utm-zone.md`) from their learn block: what a zone is, the 0.6% two
   reasonable zones can differ by, and why every step in a workflow uses one.
 
-## 0.199.0 — In development
+## 0.199.0 — 2026-11-25
 
 - **Three more from the review of 0.198.0**, all three mine, and the third would have broken the nightly run.
 - **Cases by period previews the input type being chosen** (0.10.0), not the one connected. Switching it from points
@@ -667,7 +769,7 @@ shown in a local build is not a claim that it has been published.
   have reached the nightly WebKit run. Checked both ways: without the block the file fails on WebKit with that
   message, with it the four pass.
 
-## 0.198.0 — In development
+## 0.198.0 — 2026-11-25
 
 - **Five defects, all found in review of the two releases below**, four of them introduced by those releases. The
   review is on the pull request, comment by comment, against the lines it is about.
@@ -692,7 +794,7 @@ shown in a local build is not a claim that it has been published.
 - **The scan preview never reports a limit shorter than the scan runs** (0.8.0). It floored the share where the scan
   takes `Math.max(1, …)`, so five days at a tenth read *"up to 0 days"* of a scan that runs one-day windows.
 
-## 0.197.0 — In development
+## 0.197.0 — 2026-11-25
 
 - **A Preview that restates its settings looks like a preview**, which is how eleven of them went unnoticed while
   they were met one dialog at a time. They were found by reading all forty-three rather than searching for empty ones
@@ -723,7 +825,7 @@ shown in a local build is not a claim that it has been published.
   decides eligibility by the candidates' own attributes. A preview built on the trimmed features would have described a
   different run, in numbers, silently.
 
-## 0.196.0 — In development
+## 0.196.0 — 2026-11-25
 
 - **Quick Look says when the shape is not the table's own** (Tabular data 0.24.0). It has widened long tables on
   sight since 2026-10-27 — *"pandas does not show you a long table"* — while every other surface showed them as
@@ -780,7 +882,7 @@ shown in a local build is not a claim that it has been published.
   `verify.yml` said both engines run; verification moved to its own file, nightly, WebKit only. Both were carried
   over unchanged when that happened. **Found by GitHub Copilot**, reading the comments against the workflows.
 
-## 0.195.0 — In development
+## 0.195.0 — 2026-11-25
 
 - **Every user-facing table shows the file's shape** ([wide-format audit](docs/audits/wide-format-audit.md)). The
   practitioner, on the data quality dialog: *"all user-facing tables should be presented wide (line list format)"*,
@@ -814,7 +916,7 @@ shown in a local build is not a claim that it has been published.
   on macOS against **3 failed / 617 passed** on CI's Linux, with no overlap between the two sets. A two-engine local
   gate is therefore not viable, and the suggestion that Safari users would find the write-up unstamped is retracted.
 
-## 0.194.0 — In development
+## 0.194.0 — 2026-11-24
 
 - **Show me how keeps the rows it has matched** (Relate 0.15.0). The practitioner: *"There is something wrong with
   this walkthrough. The result is empty after the last match."* At the step where a key is found twice, the sentence
@@ -838,7 +940,7 @@ shown in a local build is not a claim that it has been published.
   is reported, since three tables of 1984, 2022 and 2025 are forty-one years apart and "three" would be true of a
   pair and false of the stack. Silent where nothing states a period; where some do, the silent ones are named.
 
-## 0.193.1 — In development
+## 0.193.1 — 2026-11-24
 
 - **Corrected in the CI audit**: removing the Chromium leg of `verify` halves the runner *minutes*, not the
   wall-clock. The matrix ran the two engines as parallel jobs, so a verdict already took one engine's time, not two.
@@ -857,7 +959,7 @@ shown in a local build is not a claim that it has been published.
   specific to the Linux build or the runner, not to WebKit as such, and the suggestion that Safari users would find
   the write-up unstamped is retracted: it rested on the false reproduction.
 
-## 0.193.0 — In development
+## 0.193.0 — 2026-11-24
 
 - **A rate's two vintages are compared on the year, not as text** (Rate 0.6.0, experiment 230). It was
   `numeratorPeriod === denominatorVintage`, so a denominator stated at one precision and a numerator stated at
@@ -879,7 +981,7 @@ shown in a local build is not a claim that it has been published.
   `referenceDate` for all eight countries and nothing reads it, so Rate's two fields are still typed. Recorded in the
   experiment rather than implied.
 
-## 0.192.0 — In development
+## 0.192.0 — 2026-11-24
 
 - **Verification moved off every push and onto a nightly schedule, on WebKit alone**
   ([docs/audits/ci-verification-audit.md](docs/audits/ci-verification-audit.md)). Counted over the fifteen runs of
@@ -899,7 +1001,7 @@ shown in a local build is not a claim that it has been published.
   theoretical within-the-hour that was in fact achieved once in fourteen releases. `workflow_dispatch` is there for
   the day that is the wrong trade.
 
-## 0.191.1 — In development
+## 0.191.1 — 2026-11-24
 
 - **A shared-project test waited on the wrong thing**, and it had been red on CI for one run while passing locally
   every time. `shared-sealed.browser.mjs` polled the fake GitHub's commit count and then read the tree at
@@ -912,7 +1014,7 @@ shown in a local build is not a claim that it has been published.
 - That test now also asserts the project is made open **in one commit**, which its own docstring has always claimed
   and which the old `> opened` comparison never actually checked.
 
-## 0.191.0 — In development
+## 0.191.0 — 2026-11-24
 
 - **The drawing map pans until you start a line** (Line layer 0.4.0). The practitioner: *"If I try to pan with my
   mouse, it draws a point instead of panning. Perhaps we should have a 'Start Line' button together with the 'Finish
@@ -933,7 +1035,7 @@ shown in a local build is not a claim that it has been published.
   holds, and is rewritten after every redraw. Found while fixing the panning, and it compounded it: there was
   neither a mode to see nor a sentence saying what the mouse would do.
 
-## 0.190.0 — In development
+## 0.190.0 — 2026-11-24
 
 
 - **A map carrying polygons draws its line layers** (Map 0.49.0). Hand-drawn routes showed on the interactive
@@ -982,7 +1084,7 @@ shown in a local build is not a claim that it has been published.
   before this change. It names Result now, and says to apply the settings first. The matching dialog and the
   refusal raised when no register has been fetched said the same wrong place.
 
-## 0.189.0 — In development
+## 0.189.0 — 2026-11-24
 
 - **Routes and flows drawn on a map** (Line layer 0.2.0), as pushpins place points. Click to lay down each
   position, finish the line, name it. **The order of clicking is the direction** — a flow drawn from a camp to a
@@ -994,7 +1096,7 @@ shown in a local build is not a claim that it has been published.
 - A refusal in the drawing editor **stays on screen**. "Finish the line" wrote why it would not and the running
   commentary overwrote it on the same tick, so it looked like the button did nothing.
 
-## 0.188.0 — In development
+## 0.188.0 — 2026-11-24
 
 - **Find health facilities reads the country from the study area connected to it.** The dialog already asked the
   study area ("the country the study area says, filled in where the step names none") and the wiring already
@@ -1021,7 +1123,7 @@ shown in a local build is not a claim that it has been published.
   code could not keep. Each step's named layer is now kept with the run, capped at 500 features and absent rather
   than truncated past it.
 
-## 0.187.0 — In development
+## 0.187.0 — 2026-11-24
 
 - **Map a column’s terms to a vocabulary** (new widget, 0.1.0). Each term in a column gains the Wikidata entity a
   person judged it to name, so rows carry an identifier that means something outside the workflow. **You choose

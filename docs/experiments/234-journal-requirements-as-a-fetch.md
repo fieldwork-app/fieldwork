@@ -1,6 +1,6 @@
 # 234 · Journal requirements as a fetch
 
-_Created 2026-11-29 · Updated 2026-11-29_
+_Created 2026-11-29 · Updated 2026-12-01_
 
 **Status:** asked; one spike run (2026-11-29, below). Nothing researched, no repository made.
 
@@ -109,6 +109,26 @@ the literature; (2) journals by name, not ISSN; (3) no institutions or countries
 and *value*, where it is *works* and *number of works*, the naming fixed for Tabular data in 0.207 and not yet for
 Total within groups and Chart; (5) no country boundary to join to, a download asked first. Also known before:
 three authors kept; no works-a-year denominator.
+
+**Gap (5) closed, 2026-11-30 (0.210).** The practitioner chose geoBoundaries' simplified ADM0 files, 74.8 MB for 233
+countries, over the 401 MB composite. Held in the boundaries repository as two levels by licence; Study area offers
+*The world's countries*; Join a table to the study area matches a column of two- or three-letter country codes. The
+map now waits on a table of one row per country of a work, which is Appraise works' to give.
+
+## The example, made 2026-12-01
+
+[`example-2026-open-access-epi-journals`](https://github.com/digital-twin-ph/example-2026-open-access-epi-journals),
+created at the practitioner's word (*"You can create the GitHub repository"*). The spike's search, every page: 25,634
+works. One workflow, three branches: works by journal (4,105 journals by ISSN), by year, and by the countries of their
+authors' institutions on the world's countries (190 of 233 joined). Opened from the catalogue in about 9 s and run in
+about 17 s (Chromium, this computer; `tests/open-access-example.browser.mjs`).
+
+**Found by building it, each fixed with a test that failed first:** Study area refused 23 of the 233 countries (an
+outline taken as published is now kept as published); PubMed Central gives no ISSN, so the Pan African Medical Journal
+counted as two journals (a work with no ISSN takes the one journal's of its name); a project file is imported whole into
+local storage, so the 115.7 MB example was refused (its search and outlines now go to the payload store, and a study
+area's units with its outline); a count of work-and-country rows was said as works; the join counted polygons where it
+meant countries. **Left:** a project file holds each workflow's data inline, so the example is one workflow (TODO).
 
 ## Open, for the practitioner
 

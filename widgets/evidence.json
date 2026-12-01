@@ -19,6 +19,7 @@
   "mers-korea-2015",
   "nigeria-immunization-2024",
   "nyc-asthma-ozone-2016-2025",
+  "open-access-epi-journals-2026",
   "oswego-1940",
   "population-models-census",
   "salmonella-germany-2021",
@@ -42,9 +43,9 @@
   "declared only": 4,
   "example only": 8,
   "parity only": 10,
-  "example, lab not applicable": 7,
+  "example, lab not applicable": 10,
   "example+parity": 22,
-  "neither applies": 2
+  "neither applies": 1
  },
  "compositionsUsedByNoExample": [
   "compute_walking_catchment"
@@ -96,6 +97,28 @@
    "rung": "example+parity"
   },
   {
+   "nodeType": "appraise_works",
+   "exampleUses": [
+    "open-access-epi-journals-2026"
+   ],
+   "exampleUseCount": 1,
+   "lab": "none",
+   "labOwed": false,
+   "fieldUse": [],
+   "rung": "example, lab not applicable"
+  },
+  {
+   "nodeType": "appraised_works_table",
+   "exampleUses": [
+    "open-access-epi-journals-2026"
+   ],
+   "exampleUseCount": 1,
+   "lab": "none",
+   "labOwed": false,
+   "fieldUse": [],
+   "rung": "example, lab not applicable"
+  },
+  {
    "nodeType": "buffer_point",
    "exampleUses": [],
    "exampleUseCount": 0,
@@ -132,6 +155,7 @@
     "hagelloch-people",
     "mers-korea-2015",
     "nyc-asthma-ozone-2016-2025",
+    "open-access-epi-journals-2026",
     "oswego-1940",
     "population-models-census",
     "sierra-leone-measles",
@@ -141,7 +165,7 @@
     "south-london-1854",
     "syndromic-surveillance-2026"
    ],
-   "exampleUseCount": 15,
+   "exampleUseCount": 16,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -231,12 +255,14 @@
   },
   {
    "nodeType": "find_literature_for_terms",
-   "exampleUses": [],
-   "exampleUseCount": 0,
+   "exampleUses": [
+    "open-access-epi-journals-2026"
+   ],
+   "exampleUseCount": 1,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
-   "rung": "neither applies"
+   "rung": "example, lab not applicable"
   },
   {
    "nodeType": "find_satellite_products",
@@ -258,6 +284,7 @@
     "hagelloch-people",
     "mers-korea-2015",
     "nyc-asthma-ozone-2016-2025",
+    "open-access-epi-journals-2026",
     "oswego-1940",
     "population-models-census",
     "salmonella-germany-2021",
@@ -265,7 +292,7 @@
     "south-london-1854",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 11,
+   "exampleUseCount": 12,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -287,12 +314,13 @@
    "exampleUses": [
     "brazil-dengue-rj-2024",
     "nigeria-immunization-2024",
+    "open-access-epi-journals-2026",
     "population-models-census",
     "salmonella-germany-2021",
     "sierra-leone-measles",
     "south-london-1854"
    ],
-   "exampleUseCount": 6,
+   "exampleUseCount": 7,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -331,6 +359,7 @@
     "mers-korea-2015",
     "nigeria-immunization-2024",
     "nyc-asthma-ozone-2016-2025",
+    "open-access-epi-journals-2026",
     "oswego-1940",
     "population-models-census",
     "salmonella-germany-2021",
@@ -344,7 +373,7 @@
     "south-london-1854",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 20,
+   "exampleUseCount": 21,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -601,6 +630,7 @@
     "hagelloch-sheet",
     "mers-korea-2015",
     "nyc-asthma-ozone-2016-2025",
+    "open-access-epi-journals-2026",
     "oswego-1940",
     "population-models-census",
     "sea-level-rise-philippines",
@@ -612,7 +642,7 @@
     "south-london-1854",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 17,
+   "exampleUseCount": 18,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -669,6 +699,7 @@
     "mers-korea-2015",
     "nigeria-immunization-2024",
     "nyc-asthma-ozone-2016-2025",
+    "open-access-epi-journals-2026",
     "oswego-1940",
     "population-models-census",
     "salmonella-germany-2021",
@@ -679,7 +710,7 @@
     "syndromic-surveillance-2026",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 13,
+   "exampleUseCount": 14,
    "lab": "awaiting",
    "labOwed": true,
    "fieldUse": [],
@@ -695,6 +726,7 @@
     "hagelloch-people",
     "mers-korea-2015",
     "nyc-asthma-ozone-2016-2025",
+    "open-access-epi-journals-2026",
     "oswego-1940",
     "population-models-census",
     "salmonella-germany-2021",
@@ -708,7 +740,7 @@
     "syndromic-surveillance-2026",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 19,
+   "exampleUseCount": 20,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],

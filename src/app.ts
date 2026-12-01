@@ -118,6 +118,7 @@ import {sampleInspector,type SampleKit} from './sample-raster-ui.js';
 import {travelInspector} from './travel-ground-ui.js';
 import {vocabularyInspector,type VocabularyKit} from './vocabulary-map-ui.js';
 import {literatureInspector,type LiteratureKit} from './literature-ui.js';
+import {appraiseInspector,martInspector,type AppraiseKit} from './appraise-ui.js';
 import {caseSeriesInspector,rateInspector,type SeriesRateKit} from './series-rate-ui.js';
 import {TABLE_STEP_INSPECTORS,type TableStepKit} from './table-steps-ui.js';
 import {rulesetInspector,type RulesetKit} from './ruleset-ui.js';
@@ -178,7 +179,7 @@ import {contentHash} from './project-files.js';
 import {projectDocument,readProjectDocument,unbundledReferences,PROJECT_DOCUMENT_SCHEMA} from './project-document.js';
 import {openPackageDialog} from './package-ui.js';
 import {syncProjectManifest} from './project-manifest.js';
-import {withDictionary,BUILT_IN_PROJECTS,WORKFLOW_LABELS,projectOfWorkflow,projectById,siblingAreas,newProject,validateProject,siblingInputs,payloadDigest,tableDataKey,dataPayloadKey,INLINE_DATA_LIMIT,areaPayloadKey,searchPayloadKey,payloadsOf,heldPayloadsOf,reconcilePayloadRefs,dehydrateWorkflow,hydrateWorkflow,projectSafety,unexportedWork,exportPredatesWork,type Project,type ProjectWork} from './project.js';
+import {withDictionary,BUILT_IN_PROJECTS,WORKFLOW_LABELS,projectOfWorkflow,projectById,siblingAreas,newProject,validateProject,siblingInputs,payloadDigest,tableDataKey,dataPayloadKey,INLINE_DATA_LIMIT,areaPayloadKey,searchPayloadKey,appraisalPayloadKey,payloadsOf,heldPayloadsOf,reconcilePayloadRefs,dehydrateWorkflow,hydrateWorkflow,projectSafety,unexportedWork,exportPredatesWork,type Project,type ProjectWork} from './project.js';
 import {mountPanelLayout} from './panel-layout.js';
 import {newMapOutput,mapEvidence,withoutLeftOutAreas} from './map-output.js';
 import {newTableOutput,pointTableMarkup,pointTableEvidence,pointTableColumns} from './table-output.js';
@@ -562,7 +563,10 @@ function touchProject(id:string|undefined,field:'changedAt'|'exportedAt'):void{
   writeProjects(stored);
 }
 
-function save(){
+/** WHERE EACH STEP'S LARGE DATA GOES: a reference by content, so the data is kept in the payload store and the workflow
+ *  in the workspace store holds the reference. One function for save and for import (2026-12-01): an imported project
+ *  was written whole into local storage, so the open-access example, 115.7 MB, could not be imported at all. */
+function assignPayloadRefs(workflow:Workflow):void{
   // TABLES ARE KEPT IN THE DATASET STORE, by content, like every other input's data: inline, a wide file of 92 columns
   // already failed to save, and no larger table could (experiment 175). A table with no rows here -- one fetched and
   // not yet read on this device -- has nothing to keep.
@@ -595,11 +599,22 @@ function save(){
   // A CATALOG SEARCH'S ITEMS go the same way (experiment 182): sixteen years of MODIS is 5.9 MB, more than local
   // storage holds, and a node that could not be saved was added on screen and lost.
   for(const node of workflow.nodes){
-    if(node.type!=='search_satellite_catalog')continue;
+    // A LITERATURE SEARCH TOO (0.210): every page read, three terms gave 85 MB, and a search kept inline could not be saved.
+    if(node.type!=='search_satellite_catalog'&&node.type!=='find_literature_for_terms')continue;
     const params=node.params as {search?:{items?:unknown[]};searchRef?:string};
     if(params.search){const key=searchPayloadKey(params.search);if(params.searchRef!==key)params.searchRef=key;}
     else delete params.searchRef;
   }
+  // APPRAISE WORKS' DECISIONS go the same way (0.210).
+  for(const node of workflow.nodes){
+    if(node.type!=='appraise_works')continue;
+    const params=node.params as {appraisal?:{decisions?:unknown[]};appraisalRef?:string};
+    if(params.appraisal){const key=appraisalPayloadKey(params.appraisal);if(params.appraisalRef!==key)params.appraisalRef=key;}
+    else delete params.appraisalRef;
+  }
+}
+function save(){
+  assignPayloadRefs(workflow);
   syncProjectManifest(workflow);
   const previous=new Map<string,string|null>();
   try{for(const key of [KEY,WORKSPACES])previous.set(key,localStorage.getItem(key));const workspaces=JSON.parse(previous.get(WORKSPACES)||'{}');// A payload that arrived with an imported workflow is written to the store on the way past, so
@@ -718,7 +733,7 @@ function rememberRunNotes(ran:Workflow,run:WorkflowRun):void{
  *  not only which steps there are (2026-11-13: an FETP demo met Hagelloch without its day-by-day replay and John Snow's
  *  geomasking without its donuts, from copies saved earlier on that computer; their steps and wiring were the example's,
  *  so nothing said they were behind). Positions are left out, and the data a step holds, which is kept apart by digest. */
-const PAYLOAD_PARAMS=new Set(['data','dataRef','sourceTable','sourceRef','geometry','areaRef','revisions','search','searchRef','dictionary','dictionaryRef']);
+const PAYLOAD_PARAMS=new Set(['data','dataRef','sourceTable','sourceRef','geometry','areaRef','revisions','search','searchRef','dictionary','dictionaryRef','appraisal','appraisalRef']);
 function exampleRevision(w:Workflow){
   const settings=(params:unknown)=>JSON.stringify(Object.fromEntries(Object.entries((params??{}) as Record<string,unknown>)
     .filter(([k])=>!PAYLOAD_PARAMS.has(k)).sort(([a],[b])=>a.localeCompare(b))));
@@ -1032,7 +1047,7 @@ function drawRunProgress(){
 /** THE WIDGETS WHOSE INSPECTOR FOLLOWS THE STANDARD (experiment 186): Name, Inputs, Settings, Result, the links,
  *  Actions, in that order and nothing else, with every setting in the widget's configuration dialog. One at a time,
  *  Relate first; the set grows as each widget is moved, and a check holds them to it. */
-export const STANDARD_INSPECTOR=new Set<NodeType>(['find_literature_for_terms','line_input','search_satellite_catalog','find_satellite_products','transmission_chains','detect_unusual_counts','case_series','regression','point_input','chart_output','raster_input','sample_raster','measure_distance','table_output','relate_table','select_rows','table_input','find_health_facilities','group_table','apply_ruleset','map_output','deduplicate_points','rate','study_area','space_time_scan','map_image_input','two_by_two','append_rows','clip_raster','buffer_point','measure_area','clip_polygons','join_table_to_area','clip_points_to_area','summarize_points_to_polygon','summarize_hull','voronoi','isochrone','mean_center','donut_geomask','aggregate_points_to_h3_cell','reachable_nodes','network_input','travel_over_ground','map_terms_to_vocabulary']);
+export const STANDARD_INSPECTOR=new Set<NodeType>(['find_literature_for_terms','appraise_works','appraised_works_table','line_input','search_satellite_catalog','find_satellite_products','transmission_chains','detect_unusual_counts','case_series','regression','point_input','chart_output','raster_input','sample_raster','measure_distance','table_output','relate_table','select_rows','table_input','find_health_facilities','group_table','apply_ruleset','map_output','deduplicate_points','rate','study_area','space_time_scan','map_image_input','two_by_two','append_rows','clip_raster','buffer_point','measure_area','clip_polygons','join_table_to_area','clip_points_to_area','summarize_points_to_polygon','summarize_hull','voronoi','isochrone','mean_center','donut_geomask','aggregate_points_to_h3_cell','reachable_nodes','network_input','travel_over_ground','map_terms_to_vocabulary']);
 function samplerProduct(node:WorkflowNode){
   const up=(id:string,port:string)=>{const e=workflow.edges.find(x=>x.to===id&&x.port===port);return e?workflow.nodes.find(m=>m.id===e.from):undefined;};
   const search=up(node.id,'files'),find=search?up(search.id,'product'):undefined;
@@ -2064,7 +2079,7 @@ function renderLibrary(search=''){
       :type==='facility_audit'?{type:'facility_audit' as const,params:{} as Record<string,never>}
       :type==='apply_ruleset'?{type:'apply_ruleset' as const,params:{label:'Apply ruleset',parameters:{}}}
       :type==='point_grid'?{type:'point_grid' as const,params:{spacingM:250}}:type==='mean_center'?{type:'mean_center' as const,params:{label:'Mean center',zone:30,hemisphere:'north' as const}}:type==='comparison_map'?{type:'comparison_map' as const,params:{label:'Point comparison map'}}:type==='donut_geomask'?{type:'donut_geomask' as const,params:{label:'Donut geomasking',innerM:50,outerM:125,seed:42}}:type==='aggregate_points_to_h3_cell'?{type:'aggregate_points_to_h3_cell' as const,params:{label:'H3 cell aggregation',resolution:9,minOccupancy:2}}:type==='network_input'?{type:'network_input' as const,params:{label:'Street network',data:{nodes:[],edges:[],source:'Not prepared'},inputMethod:'file' as const,marginM:250}}:Object.hasOwn(CATCHMENT_TYPES,type)?[...johnSnowExample('snow-voronoi').nodes,...johnSnowExample('snow-isochrone').nodes].find(n=>n.type===type):type==='join_table_to_area'?{type:'join_table_to_area' as const,params:{label:'Values on the study area',keyField:'',normalisation:'fuzzy' as const}}:type==='regression'?{type:'regression' as const,params:{label:'Regression',family:'logistic' as const,outcome:'',exposure:{column:'',as:'categorical' as const},adjust:[],errors:'profile' as const}}:type==='append_rows'?{type:'append_rows' as const,params:{label:'Append rows'}}:type==='select_rows'?{type:'select_rows' as const,params:{label:'Select rows by value',keyColumn:'measure',values:[]}}:type==='relate_table'?{type:'relate_table' as const,params:{label:'Relate a column from another table',on:'',bring:''}}:type==='transmission_chains'?{type:'transmission_chains' as const,params:{label:'Transmission chains'}}:type==='detect_unusual_counts'?{type:'detect_unusual_counts' as const,params:{label:'Detect unusual counts',timeField:'',method:'ears-c1' as const}}
-      :type==='line_input'?{type:'line_input' as const,params:{label:'Line layer',inputMethod:'file' as const}}:type==='group_table'?{type:'group_table' as const,params:{label:'Total within groups',by:[]}}:type==='space_time_scan'?{type:'space_time_scan' as const,params:{label:'Space-time scan',dateField:'',...SCAN_DEFAULTS,seed:newScanSeed()}}:type==='find_satellite_products'?{type:'find_satellite_products' as const,params:{label:'Find satellite products'}}:type==='search_satellite_catalog'?{type:'search_satellite_catalog' as const,params:{label:'Search a satellite catalog',from:'',until:''}}:type==='study_design'?{type:'study_design' as const,params:{label:'Study design',design:'cohort' as const,period:'',unitOfAnalysis:'',note:''}}:type==='two_by_two'?{type:'two_by_two' as const,params:{label:'Two-by-two table',exposureColumn:'',exposed:'',unexposed:'',outcomeColumn:'',caseValue:'',nonCaseValue:'',level:95 as const}}:type==='rate'?{type:'rate' as const,params:{label:'Rate with a denominator',numeratorField:'',denominatorField:'',denominatorUnit:'people' as const,rateKind:'proportion' as const,multiplier:100,minimumDenominator:20,numeratorPeriod:'',denominatorVintage:''}}:type==='case_series'?{type:'case_series' as const,params:{label:'Cases by period',dateField:'',dateKind:'onset' as const,period:'week' as const}}:type==='polygon_input'?{type:'polygon_input' as const,params:{label:'Polygon layer',data:{features:[]}}}:type==='map_image_input'?{type:'map_image_input' as const,params:{label:'Georeferenced map image',image:{width:0,height:0,bytes:0,sha256:''},bounds:[0,0,0,0] as [number,number,number,number],opacity:0.85}}:type==='table_input'?{type:'table_input' as const,params:{label:'Tabular data',keys:[],valueField:'',data:{kind:'data-table' as const,keys:[],valueField:'',rows:[],rowCount:0,missingValueCount:0}}}:type==='deduplicate_points'?{type:'deduplicate_points' as const,params:{label:'Deduplicated records',pointInputCount:2,nameField:'name',nameMatch:'fuzzy' as const,fuzzyThreshold:0.88,blockDistanceM:500,nearDistanceM:50,matchThreshold:2,reviewThreshold:1,decisions:[]}}:type==='clip_points_to_area'?{type:'clip_points_to_area' as const,params:{label:'Points inside the area',keepBoundary:true,showExcluded:true}}:type==='raster_input'?{type:'raster_input' as const,params:{label:'Raster input'}}:type==='fill_interior_gaps'?{type:'fill_interior_gaps' as const,params:{label:'Filled gaps'}}:type==='stack_polygons'?{type:'stack_polygons' as const,params:{label:'Collected polygon layers'}}:type==='travel_time_band'?{type:'travel_time_band' as const,params:{label:'Travel time band',minutes:5}}:type==='reachable_corridor'?{type:'reachable_corridor' as const,params:{label:'Reachable corridor',bufferM:25,zone:30,hemisphere:'north' as const}}:type==='reachable_nodes'?{type:'reachable_nodes' as const,params:{label:'Reachable junctions',minutes:10,speedMPerMin:80,direction:'outbound' as const,travelMode:'walking' as const}}:type==='snap_to_network'?{type:'snap_to_network' as const,params:{label:'Snap sites to the network',zone:30,hemisphere:'north' as const,maxSnapM:150}}:type==='summarize_combined_area'?{type:'summarize_combined_area' as const,params:{label:'Combined area',zone:30,hemisphere:'north' as const}}:type==='summarize_hull'?{type:'summarize_hull' as const,params:{label:'Convex hull',zone:30,hemisphere:'north' as const}}:type==='find_health_facilities'?{type:'find_health_facilities' as const,params:{label:'Find health facilities',source:'openstreetmap-live' as const,kinds:['hospital','clinic'],requireName:true,country:'',minConfidence:0.7,data:null,retrieved:null}}:type==='buffer_point'?{type:'buffer_point' as const,params:{label:'Geometry buffer',pointId:'',distanceM:5000}}:type==='sample_raster'?{type:'sample_raster' as const,params:{label:'Sample a raster',attribute:'',valueUnit:''}}:type==='travel_over_ground'?{type:'travel_over_ground' as const,params:{label:'Travel time over ground',attribute:'minutes'}}:type==='find_literature_for_terms'?{type:'find_literature_for_terms' as const,params:{label:'Find literature for each term',conceptColumn:'',termColumn:'',sources:['openalex','europe-pmc','pmc'] as ('openalex'|'europe-pmc'|'pmc')[]}}
+      :type==='line_input'?{type:'line_input' as const,params:{label:'Line layer',inputMethod:'file' as const}}:type==='group_table'?{type:'group_table' as const,params:{label:'Total within groups',by:[]}}:type==='space_time_scan'?{type:'space_time_scan' as const,params:{label:'Space-time scan',dateField:'',...SCAN_DEFAULTS,seed:newScanSeed()}}:type==='find_satellite_products'?{type:'find_satellite_products' as const,params:{label:'Find satellite products'}}:type==='search_satellite_catalog'?{type:'search_satellite_catalog' as const,params:{label:'Search a satellite catalog',from:'',until:''}}:type==='study_design'?{type:'study_design' as const,params:{label:'Study design',design:'cohort' as const,period:'',unitOfAnalysis:'',note:''}}:type==='two_by_two'?{type:'two_by_two' as const,params:{label:'Two-by-two table',exposureColumn:'',exposed:'',unexposed:'',outcomeColumn:'',caseValue:'',nonCaseValue:'',level:95 as const}}:type==='rate'?{type:'rate' as const,params:{label:'Rate with a denominator',numeratorField:'',denominatorField:'',denominatorUnit:'people' as const,rateKind:'proportion' as const,multiplier:100,minimumDenominator:20,numeratorPeriod:'',denominatorVintage:''}}:type==='case_series'?{type:'case_series' as const,params:{label:'Cases by period',dateField:'',dateKind:'onset' as const,period:'week' as const}}:type==='polygon_input'?{type:'polygon_input' as const,params:{label:'Polygon layer',data:{features:[]}}}:type==='map_image_input'?{type:'map_image_input' as const,params:{label:'Georeferenced map image',image:{width:0,height:0,bytes:0,sha256:''},bounds:[0,0,0,0] as [number,number,number,number],opacity:0.85}}:type==='table_input'?{type:'table_input' as const,params:{label:'Tabular data',keys:[],valueField:'',data:{kind:'data-table' as const,keys:[],valueField:'',rows:[],rowCount:0,missingValueCount:0}}}:type==='deduplicate_points'?{type:'deduplicate_points' as const,params:{label:'Deduplicated records',pointInputCount:2,nameField:'name',nameMatch:'fuzzy' as const,fuzzyThreshold:0.88,blockDistanceM:500,nearDistanceM:50,matchThreshold:2,reviewThreshold:1,decisions:[]}}:type==='clip_points_to_area'?{type:'clip_points_to_area' as const,params:{label:'Points inside the area',keepBoundary:true,showExcluded:true}}:type==='raster_input'?{type:'raster_input' as const,params:{label:'Raster input'}}:type==='fill_interior_gaps'?{type:'fill_interior_gaps' as const,params:{label:'Filled gaps'}}:type==='stack_polygons'?{type:'stack_polygons' as const,params:{label:'Collected polygon layers'}}:type==='travel_time_band'?{type:'travel_time_band' as const,params:{label:'Travel time band',minutes:5}}:type==='reachable_corridor'?{type:'reachable_corridor' as const,params:{label:'Reachable corridor',bufferM:25,zone:30,hemisphere:'north' as const}}:type==='reachable_nodes'?{type:'reachable_nodes' as const,params:{label:'Reachable junctions',minutes:10,speedMPerMin:80,direction:'outbound' as const,travelMode:'walking' as const}}:type==='snap_to_network'?{type:'snap_to_network' as const,params:{label:'Snap sites to the network',zone:30,hemisphere:'north' as const,maxSnapM:150}}:type==='summarize_combined_area'?{type:'summarize_combined_area' as const,params:{label:'Combined area',zone:30,hemisphere:'north' as const}}:type==='summarize_hull'?{type:'summarize_hull' as const,params:{label:'Convex hull',zone:30,hemisphere:'north' as const}}:type==='find_health_facilities'?{type:'find_health_facilities' as const,params:{label:'Find health facilities',source:'openstreetmap-live' as const,kinds:['hospital','clinic'],requireName:true,country:'',minConfidence:0.7,data:null,retrieved:null}}:type==='buffer_point'?{type:'buffer_point' as const,params:{label:'Geometry buffer',pointId:'',distanceM:5000}}:type==='sample_raster'?{type:'sample_raster' as const,params:{label:'Sample a raster',attribute:'',valueUnit:''}}:type==='travel_over_ground'?{type:'travel_over_ground' as const,params:{label:'Travel time over ground',attribute:'minutes'}}:type==='appraise_works'?{type:'appraise_works' as const,params:{label:'Appraise works'}}:type==='appraised_works_table'?{type:'appraised_works_table' as const,params:{label:'Table of appraised works',mart:'authors' as const}}:type==='find_literature_for_terms'?{type:'find_literature_for_terms' as const,params:{label:'Find literature for each term',conceptColumn:'',termColumn:'',sources:['openalex','europe-pmc','pmc'] as ('openalex'|'europe-pmc'|'pmc')[]}}
       :type==='map_terms_to_vocabulary'?{type:'map_terms_to_vocabulary' as const,params:{label:'Map to a vocabulary',column:'',decisions:{}}}:type==='clip_raster'?{type:'clip_raster' as const,params:{label:'Clipped raster',method:'all-touched' as const,marginPixels:0}}:type==='chart_output'?{type:'chart_output' as const,params:{label:'Chart'}}:type==='table_output'?newTableOutput():type==='map_output'?newMapOutput():type==='point_input'?newObservations():type==='measure_area'?newAreaMeasurement():['blank','coverage'].includes(exampleKey(workflow))&&type==='study_area'?newStudyArea():template(exampleKey(workflow)).nodes.find(n=>n.type===type));
     // Every zone-taking widget was defaulted to Soho's 30/north in the branches above, which is
     // wrong anywhere else and said nothing about it. Suggest the zone the workflow's own data is
@@ -2312,6 +2327,10 @@ function renderInspector(){
     content+=travelInspector.markup(n,stepKit());
   }else if(n.type==='find_literature_for_terms'){
     content+=literatureInspector.markup(n,literatureKit());
+  }else if(n.type==='appraise_works'){
+    content+=appraiseInspector.markup(n,appraiseKit());
+  }else if(n.type==='appraised_works_table'){
+    content+=martInspector.markup(n,stepKit());
   }else if(n.type==='map_terms_to_vocabulary'){
     content+=vocabularyInspector.markup(n,vocabularyKit());
   }else if(n.type==='raster_input'||n.type==='clip_raster'){
@@ -2553,6 +2572,8 @@ function renderInspector(){
   if(n.type==='travel_over_ground')travelInspector.wire(n,stepKit(),document);
   if(n.type==='map_terms_to_vocabulary')vocabularyInspector.wire(n,vocabularyKit(),document);
   if(n.type==='find_literature_for_terms')literatureInspector.wire(n,literatureKit(),document);
+  if(n.type==='appraise_works')appraiseInspector.wire(n,appraiseKit(),document);
+  if(n.type==='appraised_works_table')martInspector.wire(n,stepKit(),document);
   if(n.type==='chart_output')chartInspector.wire(n,chartKit(),document);
   if(n.type==='polygon_input')polygonInspector.wire(n,polygonKit(),document);
   if(n.type==='map_image_input')mapImageStep.wire(n,mapImageKit(),document);
@@ -4337,7 +4358,7 @@ function joinKit():JoinKit{
   return {...stepKit(),sourceName:(id,port,fallback)=>portSourceName(workflow,id,port,fallback),
     keyColumns:id=>{const e=workflow.edges.find(x=>x.to===id&&x.port==='records');return [...tableKeyColumns(e&&workflow.nodes.find(m=>m.id===e.from))];},
     parts:id=>{const e=workflow.edges.find(x=>x.to===id&&(x.port==='area'||x.port==='polygons'));const from=e&&workflow.nodes.find(m=>m.id===e.from);
-      if(from?.type==='study_area')return from.params.boundary?.units?.length?from.params.boundary.units.map(u=>({id:u.id,name:u.name})):undefined;
+      if(from?.type==='study_area')return from.params.boundary?.units?.length?from.params.boundary.units.map(u=>({id:u.id,name:u.name,...(u.code?{code:u.code}:{})})):undefined;
       const last=result?.joins?.[id];return last?last.parts.map(p=>({id:p.id,name:p.name})):undefined;},
     joined:id=>result?.joins?.[id]};
 }
@@ -4373,6 +4394,11 @@ function literatureKit():LiteratureKit{
       let body:unknown=null;try{body=await response.json();}catch{body=null;}
       return {status:response.status,body,...(Number.isFinite(retry)&&retry>0?{retryAfter:retry}:{})};
     }};
+}
+/** APPRAISE WORKS' REACH: the open identity a decision is kept with, and the identity dialog to open one. */
+function appraiseKit():AppraiseKit{
+  const lit=literatureKit();
+  return {...stepKit(),now:()=>new Date(),identity:lit.identity,openIdentity:lit.openIdentity};
 }
 function vocabularyKit():VocabularyKit{
   return {...stepKit(),now:()=>new Date().toISOString(),
@@ -7192,6 +7218,7 @@ async function importProjectDocument(raw:unknown):Promise<string[]>{
   // reload rehydrates them, which is the defect the encrypted-project round trip found when an
   // imported project's reference pointed at nothing.
   const kept=new Set<string>();
+  for(const next of workflows)assignPayloadRefs(next);
   for(const next of workflows)
     for(const node of next.nodes){
       for(const [ref,payload] of payloadsOf(node.params as unknown as Record<string,unknown>))

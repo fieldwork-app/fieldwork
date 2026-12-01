@@ -5,7 +5,7 @@ _Created 2026-11-24 · Updated 2026-11-30_
 **Status:** asked. The three questions are settled (2026-11-27, below); the literature search is designed, and its
 query translators are built and unit-tested (2026-11-28, below); `find_literature_for_terms` is built (0.1.0,
 2026-11-28) and its works can be read in Configure (2026-11-29). Appraisal is a widget of its own, *Appraise works*,
-designed and reviewed below (2026-11-29) and not built.
+designed and reviewed below (2026-11-29), and built with its marts (0.1.0, 2026-11-30, below); its notes are not.
 One slice is **tried**: looking a term up in Wikidata and keeping the entity a person chose is built, unit-tested and
 registered as `map_terms_to_vocabulary` 0.1.0. Interconnected with [219](219-open-science-requirements.md), where the
 search's open-science requirements are recorded.
@@ -769,6 +769,128 @@ types the DOI and where they found it; Crossref's record is shown (Crossref answ
 not know with 404, measured); the person adds it, recorded with who, when and where; the run's table lists it after the
 works searched, once. Nothing is sent to Crossref but the DOI. **Not established:** that a SciELO or LILACS link
 opens the right search on every browser; it was not opened.
+
+## The works as JSON lines, 2026-11-30
+
+Built in `find_literature_for_terms` 0.4.0: every author kept as each source described them, and **Save the works as
+JSON lines** in Configure…, one work a line, every field. Asked of a table shape for authors and countries, the
+practitioner answered: *"Perhaps save this as JSON or JSONL to capture the details of the results"*. Then, of the file:
+*"It's almost like the JSONL models the evidence extracts"*, and *"Perhaps this is the only widget with a JSONL
+output"*. Recorded as said, for the design of `appraise_works`.
+
+Checked the same day: it is the only place Fieldwork writes JSON lines; it is a download from Configure…, not a port,
+and the works table is still what flows to the next step. A port carrying the works whole would be a new port type, a
+custom stud under D4, with Appraise works its natural reader; that is decided with Appraise works' design, not here.
+
+Measured on the 25,634-work search (three terms, open access, 2020 to 2025): 191,818 authors of works, 59% with an
+ORCID iD, 69% with an institution's ROR ID and country; 71% of works with at least one country; 195 countries. The
+saved search is 85 MB, 50 MB before the authors were kept.
+
+**Not decided:** the table shape for authors and countries (one row per work, author or country of a work, chosen on
+the step, was proposed and not chosen).
+
+### The receipt points to the store, 2026-11-30
+
+The receipt proposed above names every work. With every page read, the 25,634-work search would make it some 400,000
+statements, where 200 were estimated for 14 works. Asked, the practitioner chose to point to the store: the receipt
+names the JSON lines by SHA-256 (`spdx:checksum`, `spdx:checksumAlgorithm_sha256`) and count, as a `dcat:Distribution`,
+and each line carries the standard names through `ontology/literature-works.context.jsonld`. Read the same day: DCAT 3
+(`spdx:checksum`, its range `spdx:Checksum`, `spdx:checksumValue` an `xsd:hexBinary`; `dcat:mediaType` an IANA type),
+SPDX 2.2's terms, BIBO 1.3 (`bibo:doi`; `bibo:issn` on a `bibo:Collection`, so on the journal, not the article), and
+IANA's register, which has no JSON Lines type. **Not done:** FaBiO genres; the context is checked by its mappings, not
+expanded by a JSON-LD processor, none being installed.
+
+### The works as a store, its tables as marts, 2026-11-30
+
+The practitioner, the same day, recorded as said:
+
+- *"The JSONL output is like a database that's queryable downstream. We have not implemented this model before. In
+  particular I am not sure how we will record full text"*
+- *"If we configure the Appraise widget to output different predefined tables we can manipulate those tables with our
+  other processing widgets."*
+- *"It's almost like by answering specific questions those predefined tables function like data marts in a data
+  warehouse."*
+- *"Maybe we do not need to keep full text. We just need to keep notes about the full text."*
+
+Read against what exists, not yet a design: the table shape left undecided above would be one mart among several (works
+for screening, authorships for networks, work by country for the map, journal by year for reach, decisions with
+reasons for the PRISMA flow, the notes), each a fixed shape the table widgets already read. A note about a full text
+could be anchored without the text, by the work's DOI and the passage quoted with its surrounding words (the W3C Web
+Annotation model's text quote selector), so no licence decides what is kept. **Open:** which marts; what a note does
+when a revised paper no longer holds its passage.
+
+**Decided, 2026-11-30:** *"Appraise works for marts."* Find literature keeps one works table and the JSON lines; the
+predefined tables come from Appraise works. The table shape left undecided above is decided by this: one row per
+author, or per country, of a work are marts of Appraise works.
+
+**How the marts come out, decided 2026-11-30.** A widget gives one output (`NodeDefinition.output`, experiment 47's
+finding), and the marts are six. Asked, the practitioner chose a step after Appraise works: Appraise works gives the
+works with their decisions, each work carried whole; a small step after it chooses the mart (authors, countries,
+journal by year, decisions with reasons, notes), one node a mart, the decisions kept in one place. Not chosen: several
+output ports (a change to the base contract) or a *Gives* setting on Appraise works.
+
+### Concepts, NLP and parameters from literature, 2026-11-30
+
+The practitioner, recorded as said:
+
+- *"On the other hand if we want to extract concepts and ontology annotations from full text through a service like
+  bioontology.org we can keep the results from the service as well. I have the API key for that service."*
+- *"This is good for latent semantic analysis, topic clusters."*
+- *"We are entering NLP territory so now is the time to think of basic NLP pipelines"*
+- *"Then for ABM when we use literature to extract parameters for disease models we need a way to record that from
+  literature. Parameters derived from literature are like special notes. They hold classes of model parameters plus
+  any authored narratives."*
+- *"So should it be JSONL or JSON?"*
+
+Answered the same day, a proposal and not a design: JSON lines for collections of records, each a line pointing to its
+work by `@id`, each collection its own file with its own digest, so a receipt naming one stays true when another grows
+(works; annotations from a service; authored notes; parameters from literature); JSON for single documents (the
+context, a review's criteria, a model's parameter set citing the parameter records it uses). Annotations would keep
+the ontology class, the matched words and their offsets, the service, its version and the time, and not the text sent;
+a parameter from literature would keep the work, the passage, the parameter's class, value, unit, distribution and
+uncertainty, and the person's reasoning. A pipeline would add one collection a step (works, text read and not kept,
+annotations, topics or LSA, marts), each with a receipt naming what it read and wrote by digest. BioPortal's Annotator
+matches terms against ontologies; it is not a generative model.
+
+**Open:** BioPortal's terms of use and limits on the text sent, and what a licence allows to be sent (open-access works
+and abstracts are the safe start); whether a standard vocabulary for disease-model parameters exists; which topic and
+LSA methods run in one browser tab. The key the practitioner holds was not read or used.
+
+## Appraise works built, 2026-11-30
+
+Built from the design review above and the decisions after it: `appraise_works` 0.1.0 and `appraised_works_table`
+0.1.0, the step after it that makes the marts.
+
+| Built | Not built |
+| --- | --- |
+| Two stages, title and abstract then full text; a full-text decision only after inclusion on the first | Notes: a note from a passage, a note on several works, the *authored notes* table, Notes and References |
+| Each decision names criteria met or failed, with words beside them; kept with who and when, appended | The DOI checked against Crossref |
+| A full-text exclusion refused with no reason; no decision with no identity open | Full text read in Fieldwork, by section |
+| Configure… fills the window: the works by where they stand, found by title or DOI; the chosen one with its DOI, abstract and both stages | A PRISMA flow diagram drawn; the counts are in the receipt |
+| Every work with where it stands, or the included only; the receipt gives PRISMA's counts and says how many are undecided | A main reason per exclusion: a report excluded for two reasons is counted under both, and the receipt says so |
+| Marts: one row per author, one row per country of a work, works by journal and year, every decision | |
+| Decisions in the payload store, by digest under `appraisalRef` | |
+
+The criteria are the proposed starting list above, for the practitioner to rewrite.
+
+**Found on the way, and fixed with a test that failed first.** Find literature's search was kept inline in local
+storage, which holds about 5 MB, so a search of every page could not be saved: on 6,000 made-up works, about 7 MB,
+the page said *"Workflow could not be saved"* and the node was lost on reload. It now goes to the payload store, as a
+satellite catalogue search does (`tests/literature-search-store.browser.mjs`). The naming check read any *ise* in an
+identifier as a British spelling, so `appraise_works` failed it; it now fires on the *-ise* ending only where *-ize* is
+the other spelling (`tests/widget-naming.test.mjs`).
+
+**Validation, 2026-11-30.** `tests/appraise-works.test.mjs`, 10 tests on a worked set of four works and six
+decisions, every row stated by hand: a decision changed and its history kept; the three refusals; PRISMA's counts; every
+work and the included only; each mart, and the countries mart counted and joined to the world's countries by code.
+`tests/appraise-works.browser.mjs`: decided in the full-screen dialog with a test identity, refused at full text with
+no reason, changed, applied, run, the decisions kept by reference and read back after a reload. Node and Chromium.
+
+**The practitioner observation, written before it is made.** Shown the counts line on a real search, can a reader tell
+*not yet screened* from *excluded*, and is *awaiting full text* read as a decision or as work still to do?
+
+**What this does not establish.** That the criteria list suits a review: it is a proposal. That 50 works a page is
+usable for 25,000. That a full window is what reading at 14 px needs. That any decision recorded here is right.
 
 ## What exists (inventory, by input and output)
 

@@ -48,7 +48,7 @@ import type {Reasoner} from './worker-types.js';
 import type {AreaValue,CoverageValue,DisplayValue,WorkflowRun,Output,Receipt,NearestRow,StepSummary} from './results.js';
 import {declarationGaps,dataIssuesOf} from './results.js';
 import {isRecord,required} from './guards.js';
-export interface ExecutionInputs {samples:PointCollection&{sourceNodeId?:string;sourceKind?:string};area:import('./results.js').AreaValue;area2:AreaValue;polygons:Polygons;subjects:PointCollection;network:Network;sites:PointCollection;reached:PointCollection;points:PointCollection&{spatialReference?:import('./types.js').AnySpatialReference};original:PointCollection;moved:PointCollection;pumps:PointCollection;originalCenter:MeanCenter;movedCenter:MeanCenter;comparison:unknown;raster:RasterGrid;friction:RasterGrid;origins:PointCollection;places:PointCollection;table:import('./data-table.js').DataTable;projections:import('./sea-level.js').ProjectionTable;series:import('./case-series.js').SeriesTable;records:PointCollection;cases:import('./data-table.js').DataTable;terms:import('./data-table.js').DataTable;related:import('./data-table.js').DataTable;list:import('./data-table.js').DataTable;rates:import('./data-table.js').DataTable&{rate?:import('./rate.js').RateResult};assignments:import('./sea-level.js').AssignmentTable;coverage?:CoverageValue;candidates:PointCollection;distances:{rows:NearestRow[];centers:PointFeature[];method:string};alert:ParamsByType['alert'];decisions:DisplayValue;design:import('./study-design.js').DeclaredDesign}
+export interface ExecutionInputs {samples:PointCollection&{sourceNodeId?:string;sourceKind?:string};area:import('./results.js').AreaValue;area2:AreaValue;polygons:Polygons;subjects:PointCollection;network:Network;sites:PointCollection;reached:PointCollection;points:PointCollection&{spatialReference?:import('./types.js').AnySpatialReference};original:PointCollection;moved:PointCollection;pumps:PointCollection;originalCenter:MeanCenter;movedCenter:MeanCenter;comparison:unknown;raster:RasterGrid;friction:RasterGrid;origins:PointCollection;places:PointCollection;table:import('./data-table.js').DataTable;projections:import('./sea-level.js').ProjectionTable;series:import('./case-series.js').SeriesTable;records:PointCollection;cases:import('./data-table.js').DataTable;terms:import('./data-table.js').DataTable;works:import('./data-table.js').DataTable;related:import('./data-table.js').DataTable;list:import('./data-table.js').DataTable;rates:import('./data-table.js').DataTable&{rate?:import('./rate.js').RateResult};assignments:import('./sea-level.js').AssignmentTable;coverage?:CoverageValue;candidates:PointCollection;distances:{rows:NearestRow[];centers:PointFeature[];method:string};alert:ParamsByType['alert'];decisions:DisplayValue;design:import('./study-design.js').DeclaredDesign}
 /** WHAT A STEP IS GIVEN TO RUN (code review, 2026-11-25): its node, the values on its inputs, and the run's shared
  *  records. Each step type's function in a run-*.ts module takes this rather than closing over the executor, so what a
  *  step can reach is written down. `markDrawn` tells the executor a step has just let the page draw. */
@@ -107,7 +107,7 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   // RETIRED 2026-11-20 into Map, which takes the original and moved points, their mean centres and the pumps as point
   // layers, and a Table output of Compare point sets' distances (docs/audits/comparison-map-retired.md). Kept so a saved
   // workflow naming it is migrated.
-  comparison_map:{title:'Comparison map',group:'Outputs',icon:'◈',color:'green',description:'Retired — connect the points to a Map, and Compare point sets to a Table',inputs:[['comparison','point-comparison']],output:null},
+  comparison_map:{title:'Comparison map',group:'Outputs',icon:'◈',color:'green',description:'Retired — connect the points to a Map; Mean center and Measure distance compare the two sets',inputs:[['comparison','point-comparison']],output:null},
   donut_geomask:{title:'Move points in a donut',group:'Spatial operations',icon:'◎',color:'teal',description:'Shift points within a configured distance band; educational preview, not a privacy guarantee',inputs:[['points','points']],output:'points'},
   aggregate_points_to_h3_cell:{title:'Aggregate points to H3 cells',group:'Spatial operations',icon:'⬡',color:'teal',description:'Count points in hexagonal cells and omit sparse cells. Hexbinning, onto the fixed H3 index',inputs:[['points','points']],output:'polygons'},
   // RETIRED 2026-11-06 (0.37.0); its code removed 2026-11-21 (0.158.0). Kept so a saved workflow holding one is refused by name.
@@ -116,7 +116,7 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   map_image_input:{title:'Georeferenced map image',group:'Sources',icon:'\u25a6',color:'blue',
     description:'A scanned or published map, drawn under the workflow as ground; context, not data',
     inputs:[],output:'ground'},
-  table_input:{title:'Tabular data',group:'Sources',icon:'▤',color:'blue',description:'Import a long-format table keyed by declared columns; no geometry',inputs:[],output:'table'},
+  table_input:{title:'Tabular data',group:'Sources',icon:'▤',color:'blue',description:'Read a CSV, Excel or Stata file, wide or long, into a table; no geometry',inputs:[],output:'table'},
   join_table_to_area:{title:'Join a table to the study area',group:'Summaries',icon:'⋈',color:'teal',
     description:'Put a value from each row onto the part of the boundary it names',
     inputs:[['records','table'],['area','area'],['polygons','polygons']],output:'polygons'},
@@ -250,6 +250,14 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   find_literature_for_terms:{title:'Find literature for each term',group:'Semantic reasoning',icon:'\u2261',color:'purple',
     description:'Search published literature for a table of terms, grouped as concepts, and keep what each source returned, when and by whom, as a table of works',
     inputs:[['terms','table']],output:'table'},
+  // APPRAISE WORKS (experiment 232): a person decides on each work found, in PRISMA's two stages; the step after it makes
+  // its marts (the practitioner, 2026-11-30: "Appraise works for marts").
+  appraise_works:{title:'Appraise works',group:'Semantic reasoning',icon:'\u2713',color:'purple',
+    description:'Decide on each work found, on its title and abstract and then its full text, with the criteria it meets or fails, kept with who and when',
+    inputs:[['works','table']],output:'table'},
+  appraised_works_table:{title:'Table of appraised works',group:'Semantic reasoning',icon:'\u25a6',color:'purple',
+    description:'One of the tables Appraise works makes: its works\u2019 authors, their countries, works by journal and year, or every decision',
+    inputs:[['works','table']],output:'table'},
   map_terms_to_vocabulary:{title:'Map a column\u2019s terms to a vocabulary',group:'Semantic reasoning',icon:'\u2387',color:'purple',
     description:'Give each term in a column the entity a person judged it to name in a published vocabulary, so the rows carry an identifier that means something outside this workflow',
     inputs:[['records','table']],output:'table'},
@@ -1002,6 +1010,15 @@ export function validateWorkflow(raw:unknown):Workflow {
     }
     if(n.type==='clip_raster'&&n.params.cutline!==undefined){if(!n.params.cutline||!['bbox','polygon'].includes(n.params.cutline.selectionMode))throw new Error('Invalid clip boundary settings.');validateDrawnGeometry(n.params.cutline.geometry);}
     if(n.type==='raster_input'||n.type==='clip_raster'){if(typeof n.params.label!=='string'||!n.params.label.trim()||n.params.label.length>60)throw new Error('Raster node names require 1-60 characters.');if(n.type==='raster_input'&&n.params.asset)validateRasterAsset(n.params.asset);if(n.type==='clip_raster'){if(!n.params.method)throw new Error('Choose a raster mask method.');validateClipOptions(n.params);}}
+    if(n.type==='appraise_works'){
+      if(n.params.includedOnly!==undefined&&typeof n.params.includedOnly!=='boolean')throw new Error('Included only is yes or no.');
+      const decisions=n.params.appraisal?.decisions;
+      if(decisions!==undefined&&(!Array.isArray(decisions)||decisions.some(d=>!d||typeof d.work!=='string'||!['title-abstract','full-text'].includes(d.stage)
+        ||!['include','exclude'].includes(d.decision)||!Array.isArray(d.reasons)||typeof d.by?.name!=='string'||typeof d.at!=='string')))
+        throw new Error('Appraise works holds a decision it cannot read.');
+    }
+    if(n.type==='appraised_works_table'&&!['authors','countries','journal-year','decisions'].includes(n.params.mart))
+      throw new Error('Choose which table Table of appraised works makes.');
     if(n.type==='find_literature_for_terms'){
       if(typeof n.params.conceptColumn!=='string'||typeof n.params.termColumn!=='string')
         throw new Error('Choose which column of the terms table names the concept and which holds the term.');

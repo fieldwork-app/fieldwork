@@ -166,7 +166,7 @@ export async function runJoinTableToArea(ctx:StepContext<'join_table_to_area'>):
   if(layer&&inputs.area)throw new Error('Connect a study area or a polygon layer to join to, not both.');
   if(!layer&&!inputs.area)throw new Error('Connect a study area or a polygon layer to join to.');
   const units=layer?layer.features.map(f=>({id:String(f.id),name:String(f.name)}))
-    :(inputs.area as {units?:{id:string;name:string}[]}).units;
+    :(inputs.area as {units?:{id:string;name:string;code?:string}[]}).units;
   if(!units?.length)throw new Error('This study area has no named parts to join to. Acquire a boundary whose features carry names, or import one from a file and choose the name column.');
   // `records`, not `table`: `inputs` is keyed by PORT name, and the port is called records
   // to match every other widget that takes rows. Reading `inputs.table` here cost a run

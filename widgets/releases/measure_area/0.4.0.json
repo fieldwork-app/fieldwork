@@ -1,0 +1,70 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:measure_area",
+ "version": "0.4.0",
+ "nodeType": "measure_area",
+ "title": "Calculate area",
+ "released": "2026-12-01",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['measure_area']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "shaclShapes": [],
+  "validationStatus": "application-only"
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "area",
+    "type": "area"
+   }
+  ],
+  "output": "area",
+  "dynamicInputs": null
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:AreaComputation",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Existing ontology alignment; full configuration and port shape contracts remain to be defined.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/area-computation.ts",
+   "src/area-measurement.ts",
+   "src/area-overlap.ts",
+   "src/area-steps-ui.ts",
+   "src/inspector-kit.ts",
+   "src/spatial-walkthroughs.ts",
+   "src/study-area.ts"
+  ],
+  "definition": "src/core.ts#TYPES"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "fixed",
+   "description": "An outline kept as published is not measured where two of its parts share ground, where a hole lies outside its part, or where two holes of one part share ground: adding the parts would count shared ground twice, and subtracting a stray or overlapping hole would take away ground the part never covered, or the same ground twice. Parts sharing ground are found by a vertex or edge midpoint of one strictly inside the other, by edges that cross, and by identical parts, so overlaps along shared lines are caught too. Parts that only share a border, as neighbouring municipalities do, are measured, as is a part inside another's hole or exactly filling it. Only parts whose boxes meet are compared, each indexed once: the 233 countries of geoBoundaries are checked in 1.5 s, Canada's 8,145 parts the slowest at 0.5 s, and 15 of them are not measured. Configure…'s preview says the same as the run (Copilot's reviews of PR #15)."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Repository regression coverage exists; this release entry does not certify a widget independently. 0.3.0: the area said in km2 and again in hectares when the unit is changed. Chromium, 2026-11-23: tests/area-step-previews.browser.mjs. 0.4.0: tests/published-outlines.test.mjs (overlapping, crossed, identical and outside-hole outlines refused; overlapping, nested and identical holes refused; neighbours, a part in a hole or filling it, and an inner hole measured; 31,309 small parts and a ring of 80,000 vertices with 2,800 islands checked under a second)."
+ }
+}

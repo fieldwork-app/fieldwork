@@ -99,7 +99,7 @@ export function toOpenAlex(q:LiteratureQuery):Translation{
   // BOTH TAKE THE SAME SYNTAX: `search.title_and_abstract` accepted this boolean query, tried 2026-11-28.
   const params=new URLSearchParams({[everything?'search':'search.title_and_abstract']:query});
   if(filters.length)params.set('filter',filters.join(','));
-  params.set('per_page','100');
+  params.set('per_page','200');
   // WHAT A SAVED RESULT NEEDS, AND NO MORE: a full OpenAlex work carries some sixty fields.
   params.set('select',OPENALEX_SELECT);
   return {source:'openalex',query,url:`${OPENALEX_WORKS}?${params}`,notes};
@@ -156,7 +156,7 @@ export function toEuropePmc(q:LiteratureQuery):Translation{
   if(q.preprints==='exclude')notes.push('Preprints left out.');
   else notes.push('Preprints included: medRxiv, bioRxiv and others Europe PMC holds.');
   const query=clauses.join(' AND ')+(q.preprints==='exclude'?' NOT SRC:PPR':'');
-  const params=new URLSearchParams({query,format:'json',resultType:'core',pageSize:'100',cursorMark:'*'});
+  const params=new URLSearchParams({query,format:'json',resultType:'core',pageSize:'1000',cursorMark:'*'});
   return {source:'europe-pmc',query,url:`${EUROPE_PMC_SEARCH}?${params}`,notes};
 }
 
@@ -204,7 +204,7 @@ export function toPmc(q:LiteratureQuery):Translation{
   if(q.journal){clauses.push(`"${q.journal.issn}"[issn]`);notes.push(`Only ${q.journal.name}.`);}
   let query=clauses.map((c,i)=>i===0&&clauses.length>1&&/ OR | NOT /.test(c)?`(${c})`:c).join(' AND ');
   if(q.preprints==='exclude'){query+=' NOT preprint[filter]';notes.push('Preprints left out.');}
-  const params=new URLSearchParams({db:'pmc',term:query,retmode:'json',retmax:'100',tool:'fieldwork'});
+  const params=new URLSearchParams({db:'pmc',term:query,retmode:'json',retmax:'10000',tool:'fieldwork'});
   return {source:'pmc',query,url:`${PMC_SEARCH}?${params}`,notes};
 }
 /** The summaries of the IDs a PubMed Central search found: the second of its two requests. */

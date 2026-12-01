@@ -142,12 +142,24 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.26.0",
-   "released": "2026-11-30",
+   "version": "0.27.0",
+   "released": "2026-12-01",
    "changes": [
     {
-     "kind": "changed",
-     "description": "A wide file with no panels chosen is drawn one panel per column, each on its own scale and a bar per subject in each, where it drew a bar per melted row (each county once per column, on one scale) captioned \"keyed also by measure\"; panels by its columns are captioned \"one panel for each of its columns\"."
+     "kind": "added",
+     "description": "Four forms that draw every row as a mark: every value through time (dots on a date axis), the range of each (a row per subject, a tick per value, ordered by its median), a heat map (subject by period, one value of a third column at a time) and two numbers against each other (a number column across, or two values of one column paired row by row). Each is interactive: a subject is picked out from a list under the chart or by clicking a mark (experiment 235)."
+    },
+    {
+     "kind": "fixed",
+     "description": "A form chosen is drawn even where the step before made its own chart, such as Rate: Configure… previewed the form and a run drew the bars. The upstream chart's caption is kept after the form's (Copilot's review of PR #15)."
+    },
+    {
+     "kind": "fixed",
+     "description": "A row form is drawn from a case series that has been selected from, rather than the series it came from; the preview returns to bars after a row form has run; and two numbers against each other find their axis ends row by row, past 100,000 rows (Copilot's second review of PR #15)."
+    },
+    {
+     "kind": "added",
+     "description": "Shade by a number: the dots of Every value through time and Two numbers against each other shaded by a column of numbers on the ordered ramp, a mark with no number grey and counted (the practitioner, 2026-12-01)."
     }
    ],
    "breaking": false,
@@ -357,16 +369,12 @@
    "migrationFrom": []
   },
   "group_table": {
-   "version": "0.7.1",
-   "released": "2026-11-29",
+   "version": "0.8.0",
+   "released": "2026-11-30",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Configure…'s Before pane counts the records coming in, not the stored rows of a wide file."
-    },
-    {
-     "kind": "fixed",
-     "description": "On a wide file, grouping by its subject totals each of its columns on its own, where it added them into one number (a region's total, male and female summed to 600 where its total is 300); a count counts records, not records times columns; and the receipt counts records and groups, saying each column was totalled on its own. Decided by the practitioner, 2026-11-29. No worked example's numbers moved among the 59 tests run; six needing outside packages were not run."
+     "kind": "minor",
+     "description": "A count of a table that says what its rows are is named for them: Count rows on Find literature's works gives a column works, in works, where it gave rows in no unit, so Chart says \"works by year\". A table that does not say counts rows, as before. Totals never claim to be the input's rows. Also recorded here, from PR #14's review (0.209): a wide file's records are counted and grouped whole, a record missing a column among them; rows sharing every kept key are totalled, where a wide file's two records of one county were refused; shares within each column of a wide file; records and groups said as counted, never divided by the number of columns. Its sentence names what it counted where the table says: 25,634 works counted into 4,098 groups, where it said rows, and groups are called groups."
     }
    ],
    "breaking": false,
@@ -385,12 +393,16 @@
    "migrationFrom": []
   },
   "join_table_to_area": {
-   "version": "0.8.0",
+   "version": "0.9.0",
    "released": "2026-11-30",
    "changes": [
     {
-     "kind": "added",
-     "description": "On a wide file, Configure… asks which of its columns to map, offering the file's own columns; with none chosen, the first is mapped and the receipt says so. Each part takes that column's value once, where the first stored row won and every part was reported as more than one row. The melt's key is no longer offered as the column naming each part or as a class; as frames it is offered as the file's columns, \"each of its columns: ...\", one frame per column, and the Before pane counts records."
+     "kind": "minor",
+     "description": "Matches a column of ISO codes to each part's code: geoBoundaries' shapeISO, and for a country its ISO 3166-1 alpha-2 as well, so a table of OpenAlex's two-letter country codes joins to the world's countries. Chosen as id and name are, by which matches more parts; a column of codes is proposed when none is chosen. The receipt says it matched on each part's ISO code. Counts units by their ID, with their polygons beside: the world's countries are 190 of 233 units (28,236 of 31,309 polygons), where it said parts; a unit with no row is named once, not once per island. Its settings sentence says a part is found by its name, ID or ISO code."
+    },
+    {
+     "kind": "fixed",
+     "description": "Configure… lists the columns of the table the last run made where none can be read up the workflow: a table from satellite files has its columns only once it is read, and the dialog showed its rows while its lists said \"Connect a table first\"."
     }
    ],
    "breaking": false,
@@ -439,12 +451,12 @@
    "migrationFrom": []
   },
   "measure_area": {
-   "version": "0.3.0",
-   "released": "2026-11-23",
+   "version": "0.4.0",
+   "released": "2026-12-01",
    "changes": [
     {
-     "kind": "minor",
-     "description": "Preview measures the connected area now, in the unit chosen above it, so the unit is judged where it is set rather than after a run."
+     "kind": "fixed",
+     "description": "An outline kept as published is not measured where two of its parts share ground, where a hole lies outside its part, or where two holes of one part share ground: adding the parts would count shared ground twice, and subtracting a stray or overlapping hole would take away ground the part never covered, or the same ground twice. Parts sharing ground are found by a vertex or edge midpoint of one strictly inside the other, by edges that cross, and by identical parts, so overlaps along shared lines are caught too. Parts that only share a border, as neighbouring municipalities do, are measured, as is a part inside another's hole or exactly filling it. Only parts whose boxes meet are compared, each indexed once: the 233 countries of geoBoundaries are checked in 1.5 s, Canada's 8,145 parts the slowest at 0.5 s, and 15 of them are not measured. Configure…'s preview says the same as the run (Copilot's reviews of PR #15)."
     }
    ],
    "breaking": false,
@@ -675,12 +687,16 @@
    "migrationFrom": []
   },
   "sample_raster": {
-   "version": "0.10.1",
-   "released": "2026-11-22",
+   "version": "0.11.0",
+   "released": "2026-12-01",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Its satellite-file dialog and sentence moved to sample-raster-ui.ts, unchanged."
+     "kind": "added",
+     "description": "Reads Copernicus DEM over areas or at points: a north-up latitude-longitude grid with no quality layer, every cell with a value counted, one row per place (experiment 235)."
+    },
+    {
+     "kind": "fixed",
+     "description": "A satellite file whose values sit at cell centres (point-registered) is placed half a cell out from its first value, as Raster input places one, and the sentence says so. Until now its cells were set half a cell off. No product read before today was point-registered (experiment 235)."
     }
    ],
    "breaking": false,
@@ -785,12 +801,12 @@
    ]
   },
   "study_area": {
-   "version": "0.13.0",
-   "released": "2026-11-23",
+   "version": "0.14.0",
+   "released": "2026-11-30",
    "changes": [
     {
      "kind": "minor",
-     "description": "A boundary acquired below ADM0 can carry its country outline, for context: a province drawn with nothing around it is hard to place. Read from the same geoBoundaries release as the units and as the simplified geometry, 339 KB for DR Congo against 2.4 MB, with its own licence rather than the unit's. It is drawn under everything as a line with no fill, and nothing clips, counts or joins to it."
+     "description": "The world's countries are one choice in the picker: the 233 countries of geoBoundaries' simplified ADM0 files, held in the boundaries repository as two levels by licence, the share-alike ones apart, read together and checked against their pins. Every unit keeps its ISO code; a world country's code comes from its file, since India's feature carries Puducherry's name and code and Italy's Nord-Ovest's. An outline taken as published, and unchanged since, is kept as published: its structure and coordinates are checked, and not the checks written for a drawn outline (2026-12-01, the practitioner's choice). 23 of the 233 countries were refused by those: five across the antimeridian, Antarctica past −85°, seventeen for rings and edges, Australia, Japan and Indonesia among them. Its units, one per polygon, are kept with its outline in the payload store: the world's countries name 31,309 polygons, 2.2 MB that filled local storage."
     }
    ],
    "breaking": false,
@@ -837,12 +853,12 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.26.1",
-   "released": "2026-11-29",
+   "version": "0.26.2",
+   "released": "2026-11-30",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A wide file is shown wide wherever the step is read: Data quality's Records and Quick look list the file's own columns, not measure and value; the import status counts the file's rows and values, not the stored rows; and the node on the canvas says its subject and columns and its records, where it said \"1 key columns -> value\" and the melted table's rows."
+     "kind": "patch",
+     "description": "The palette's hover text says the step reads a CSV, Excel or Stata file, wide or long, into a table; it said a long-format table."
     }
    ],
    "breaking": false,
@@ -980,24 +996,24 @@
    "migrationFrom": []
   },
   "find_satellite_products": {
-   "version": "0.4.0",
-   "released": "2026-11-22",
+   "version": "0.5.0",
+   "released": "2026-12-01",
    "changes": [
     {
-     "kind": "changed",
-     "description": "On the standard Inspector: its name, one sentence of the product chosen, Configure… opening the chooser, the product's card under Result; its code moved to satellite-products-ui.ts."
+     "kind": "added",
+     "description": "Elevation: Copernicus DEM GLO-90 on Planetary Computer, surface height above EGM2008 at 90 m, no account. Its facts read from its files, and its licence (full, free and open, with a notice) and citation (doi:10.5270/ESA-c5d3d65) from its producer, on 2026-12-01 (experiment 235)."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "search_satellite_catalog": {
-   "version": "0.5.0",
-   "released": "2026-11-19",
+   "version": "0.6.0",
+   "released": "2026-12-01",
    "changes": [
     {
-     "kind": "minor",
-     "description": "A search longer than a month is made a month at a time and each item kept once; a failed request is tried twice more. The standard Inspector, held in satellite-catalog-ui.ts, not app.ts."
+     "kind": "added",
+     "description": "A product that is one surface, not a series (Copernicus DEM), is searched without dates: the dialog asks for none, the sentence says so, and the receipt states fw:searchedWithoutDates instead of dates (experiment 235)."
     }
    ],
    "breaking": false,
@@ -1068,20 +1084,16 @@
    "migrationFrom": []
   },
   "find_literature_for_terms": {
-   "version": "0.3.0",
+   "version": "0.4.0",
    "released": "2026-11-30",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Semantic Scholar is no longer searched (4 of 12 keyed requests answered, measured; the practitioner judged it unreliable); a step saved with it opens without it, and a search kept before still names what it found. PubMed Central is searched, through NCBI's E-utilities, with what Entrez made of the query kept. Cochrane systematic reviews only, and leaving out preprints (medRxiv's among them, held by Europe PMC), are choices; SciELO, LILACS and the Cochrane Library are searches a person runs from a link."
-    },
-    {
-     "kind": "added",
-     "description": "A work found by hand, in SciELO, LILACS, the Cochrane Library or elsewhere, is added by its DOI: looked up in Crossref and shown before it is added, recorded with who added it, when and where it was found, and listed in the run's table once, beside the works the search found."
+     "kind": "minor",
+     "description": "Reads every page each source holds, where it read the first 100 works of each: OpenAlex by cursor with a key, by page number to 10,000 without one; Europe PMC by its cursor, 1,000 a page; PubMed Central 10,000 IDs, then their summaries 200 at a time, a third of a second apart. Shows how many works have come as they come; Stop keeps them and says so. The receipt states the requests each source took (fw:pagesRead) and why reading stopped before the end where it did (fw:readStoppedBecause). A search of three terms, open access, 2020 to 2025, kept 25,634 works in 282 s, where it had kept 186. Each work keeps the ISSNs its source gave, and the works table adds issn, the journal's linking ISSN (ISSN-L) where OpenAlex names it across the search, and journal, OpenAlex's name for it; venue keeps each source's spelling. Every author is kept as their source described them (OpenAlex: ORCID, institutions with ROR IDs and countries; Europe PMC: ORCID and affiliations as written; PubMed Central: names), nothing inferred from text, and Configure… saves the works as JSON lines, one a line, every field. The receipt names the works by the store that holds them, at the practitioner's choice of 2026-11-30 (naming each work would be some 400,000 statements for one search): the JSON lines as a dcat:Distribution with their SHA-256 (spdx:checksum) and count (fw:recordCount), each line in standard terms by a published JSON-LD context: the work its DOI's IRI, a dcterms:BibliographicResource, in a bibo:Journal by ISSN, its authors dcterms:creator, an ORCID iD where one is given. No media type: none is registered for JSON Lines. A work whose source gave no ISSN takes the ISSN of the one journal in the search with its name, case and spacing aside, and the new column issn_from says whether an ISSN came from its source or by journal name: PubMed Central's summaries carry none, and the Pan African Medical Journal counted as two journals."
     },
     {
      "kind": "fixed",
-     "description": "Apply keeps the new choices, Cochrane reviews only and leaving out preprints, and a new search keeps the works added by hand; both were dropped."
+     "description": "The works as JSON-LD give their authors in order under bibo:authorList, each also a dcterms:creator, so a query for a work's creators finds them (Copilot's review of PR #15)."
     }
    ],
    "breaking": false,
@@ -1094,6 +1106,34 @@
     {
      "kind": "fixed",
      "description": "On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them. Nor its value: a term is text."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "appraise_works": {
+   "version": "0.1.0",
+   "released": "2026-11-30",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Added. A person reads each work a search found and decides in PRISMA 2020's two stages, on its title and abstract and then its full text, naming the review's criteria it met or failed with words beside them. Each decision is kept with who and when; a changed one keeps the earlier. Configure… fills the window: the works by where they stand, and the one chosen with its DOI to open, its abstract where kept, and a decision at each stage. The receipt gives the counts a PRISMA flow needs."
+    },
+    {
+     "kind": "fixed",
+     "description": "A full text not had is Not retrieved, its own outcome and count (PRISMA 2020's reports sought and not retrieved), not an exclusion criterion: a report never read was counted as assessed and excluded. A decision saved with \"Full text not available\" alone reads as not retrieved."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "appraised_works_table": {
+   "version": "0.1.0",
+   "released": "2026-11-30",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Added. One of Appraise works' tables, a step after it (the practitioner, 2026-11-30, chose a step after it over several outputs): its works' authors as their source described them, the countries of their institutions one row per country of a work, works by journal and year, or every decision with who and when. A row of the country table is a work in a country, and says so, so a total over it is not read as a count of works."
     }
    ],
    "breaking": false,

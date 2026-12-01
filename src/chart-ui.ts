@@ -15,6 +15,7 @@ import {proposeChartForms,proposalOrder,type ChartForm,type ChartProposal} from 
 import {scalesOf,declaredUpstream} from './column-metadata.js';
 import {orderOf} from './select-rows.js';
 import {TYPES} from './core.js';
+import {isPointForm,formChart,suggestedSettings,type PointForm,type PointSettings} from './chart-points.js';
 /** THE MELT'S KEY, WHERE THE TABLE CAME FROM A WIDE FILE (2026-11-30, the pickers' group B): the step that read the file
  *  states it, or the last run's table carries it. Undefined for a table read long. */
 function meltKeyOf(kit:{result:()=>unknown},up:WorkflowNode|undefined):string|undefined{
@@ -193,6 +194,13 @@ export function chartSentence(kit:ChartKit,n:WorkflowNode<'chart_output'>):strin
   if(p.figure==='series'){const drawn=Object.entries(p.seriesMarks??{}).filter(([,m])=>m).map(([v,m])=>`${v} as ${m==='bar'?'bars':m==='dashed'?'a dashed line':'a line'}`);
     return `Draws ${source} as series together on one scale${p.panelsBy?`, one per ${p.panelsBy}`:''}${drawn.length?`: ${drawn.join(', ')}`:''}`
       +`${p.signals?.from&&p.signals.on?`, a triangle on ${p.signals.on} where ${p.signals.from} is 1`:''}${p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:''}.`;}
+  if(isPointForm(p.figure)){const s=p.points??{},picked=s.pickBy?`; a ${s.pickBy} can be picked out`:'';
+    return (p.figure==='dots'?`Draws every row of ${source} as a dot${s.along?` along ${s.along}`:''}${s.colourBy?`, one colour for each ${s.colourBy}`:''}`
+      :p.figure==='strip'?`Draws the range of each ${s.rows??'row'} in ${source}, a mark for each value, ordered by its median`
+      :p.figure==='heatmap'?`Draws ${source} as a heat map${s.rows&&s.along?` of ${s.rows} by ${s.along}`:''}${s.oneAtATime?`, one ${s.oneAtATime} at a time`:''}`
+      :`Draws ${source} as two numbers against each other${s.pairBy?`: ${s.pairX} across, ${s.pairY} up`:s.x?`: ${s.x} across, the value up`:''}`)
+      +(s.shadeBy?`, shaded by ${s.shadeBy}`:'')
+      +picked+(p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:'')+'.';}
   if(p.figure==='stacked')return `Draws ${source} as stacked bars, one per period, divided by the values the series is split by${marked}${p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:''}.`;
   if(p.figure==='pyramid')return p.panelsBy
     ?`Draws ${source} as a population pyramid: ${p.keyColumn||'each band'} up the middle, the two groups of ${p.panelsBy} back to back.`
@@ -220,7 +228,7 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
     :arrivedTable?proposeChartForms({kind:'table',table:arrivedTable,scales:declaredScales}):null;
   const formValue=(f:ChartForm)=>curve?(f==='stacked'||f==='series'?f:''):f;
   const drawField=(draft:WorkflowNode<'chart_output'>['params'])=>{
-    const chosen:ChartForm=curve?(draft.figure==='stacked'||draft.figure==='series'?draft.figure:'curve'):(draft.figure==='tree'||draft.figure==='pyramid'||draft.figure==='series'?draft.figure:'bars');
+    const chosen:ChartForm=curve?(draft.figure==='stacked'||draft.figure==='series'?draft.figure:'curve'):(draft.figure==='tree'||draft.figure==='pyramid'||draft.figure==='series'||isPointForm(draft.figure)?draft.figure:'bars');
     const listed=proposals??proposeChartForms(curve?{kind:'series'}:{kind:'table',table:{keys:[],rows:[]}});
     const option=(p:ChartProposal)=>`<option value="${formValue(p.form)}" ${p.form===chosen?'selected':''}>${esc(p.question)} ${esc(p.name)}</option>`;
     const ordered=proposalOrder(listed),fit=ordered.filter(p=>p.fits),rest=ordered.filter(p=>!p.fits);
@@ -254,7 +262,13 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
       const recount=!curve&&arrivedTable&&!(arrivedTable as {chart?:unknown}).chart
         &&(draft.keyColumn!==node.params.keyColumn||draft.panelsBy!==node.params.panelsBy
           ||(draft.panelColumns??[]).join('\u0000')!==(node.params.panelColumns??[]).join('\u0000')||!chart);
-      if(recount)chart=tableChart(arrivedTable!,draft.keyColumn,draft.panelsBy,declaredScales,draft.panelColumns);
+      if(isPointForm(draft.figure)&&arrivedTable)chart=formChart(arrivedTable,draft.figure,draft.points);
+      // LEAVING A ROW FORM: the run's chart is that form's, so the preview is rebuilt from what arrived, a chart made upstream
+      // first, as the run will (Copilot's second review of PR #15: Bars previewed the last row form).
+      else if(chart?.points&&arrivedTable){const up=arrivedTable as import('./data-table.js').DataTable&{chart?:import('./results.js').ChartSummary;series?:unknown};
+        chart=up.series?(await import('./case-series.js')).seriesChart(up.series as Parameters<typeof import('./case-series.js').seriesChart>[0])
+          :up.chart??tableChart(arrivedTable,draft.keyColumn,draft.panelsBy,declaredScales,draft.panelColumns);}
+      else if(recount)chart=tableChart(arrivedTable!,draft.keyColumn,draft.panelsBy,declaredScales,draft.panelColumns);
       if(!chart){host.innerHTML='<p class="muted">Run the workflow to preview this chart here.</p>';return;}
       if(draft.barOrder&&draft.barOrder!=='category')chart={...chart,barOrder:draft.barOrder};
       if(chartRenderer(draft)==='html'){host.innerHTML=chartMarkup(chart,esc,chartOrientation(draft));return;}
@@ -294,6 +308,7 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
             // THE TREE'S TITLE AND SOURCE NOTE, as any chart's (2026-11-12: the tree offered neither, and drew its default).
             +`<div class="field"><label class="field-label" for="chart-title">Chart title</label><input id="chart-title" maxlength="120" value="${esc(draft.chartTitle||'')}" placeholder="Who infected whom"></div>`+wordsHint(esc)
             +`<div class="field"><label class="field-label" for="chart-source-note">Source / method note</label><input id="chart-source-note" maxlength="300" value="${esc(draft.sourceNote||'')}"></div>`
+          :isPointForm(draft.figure)?pointControls(draft.figure,draft.points??{},columns,arrivedTable)+pointTitles(draft)
           :(draft.figure==='series'?seriesControls(kit,shown,curve):chartTableControls(kit,shown))+chartControls(kit,shown,{omitOrientation:curve||draft.figure==='series'})
             +(curve?`<div class="field"><label class="field-label" for="series-orientation">Bars</label>`
               +`<select id="series-orientation"><option value="vertical" ${chartOrientation(draft)==='vertical'?'selected':''}>Vertical \u00b7 periods along the bottom</option>`
@@ -311,7 +326,18 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
       const on=(selector:string,fn:(el:HTMLInputElement&HTMLSelectElement&HTMLTextAreaElement)=>void)=>
         root.querySelectorAll<HTMLInputElement&HTMLSelectElement&HTMLTextAreaElement>(selector).forEach(el=>el.addEventListener('change',()=>{fn(el);redraw();}));
       on('#chart-series-figure',el=>{if(el.value==='stacked'||el.value==='series'){draft.figure=el.value;draft.renderer='vega-lite';}else delete draft.figure;});
-      on('#chart-figure',el=>{if(el.value==='tree'||el.value==='pyramid'||el.value==='series'){draft.figure=el.value;if(el.value!=='tree')draft.renderer='vega-lite';}else delete draft.figure;});
+      on('#chart-figure',el=>{if(el.value==='tree'||el.value==='pyramid'||el.value==='series'){draft.figure=el.value;if(el.value!=='tree')draft.renderer='vega-lite';}
+        // EVERY ROW A MARK (experiment 235): chosen with the columns that suit each role filled in, to change here.
+        // Each form's own columns: switching from one to another fills the new one's afresh, since a range needs its rows
+        // and a heat map its column along the top, which the dots never set (found by tests/chart-points.browser.mjs).
+        else if(isPointForm(el.value)){const was=draft.figure;draft.figure=el.value;draft.renderer='vega-lite';
+          if(arrivedTable&&(!draft.points||was!==el.value))draft.points=suggestedSettings(arrivedTable,el.value);}
+        else delete draft.figure;});
+      on('[data-points]',el=>{const key=el.dataset.points as keyof PointSettings,points:PointSettings={...draft.points};
+        if(key==='matchOn'){const held=new Set(points.matchOn??[]);if((el as HTMLElement as HTMLInputElement).checked)held.add(el.value);else held.delete(el.value);points.matchOn=[...held];}
+        else if(el.value)(points as Record<string,string>)[key]=el.value;else delete points[key];
+        if(key==='pairBy'){delete points.pairX;delete points.pairY;}
+        draft.points=points;});
       // SERIES TOGETHER: the column the series come from, a mark for each, and the periods to mark.
       on('#chart-series-by',el=>{if(el.value)draft.panelsBy=el.value;else delete draft.panelsBy;delete draft.seriesMarks;delete draft.signals;});
       on('[data-series-mark]',el=>{const marks={...(draft.seriesMarks??{})},name=el.dataset.seriesMark!;
@@ -421,3 +447,40 @@ export const chartInspector:OwnInspector<'chart_output'>={
     root.querySelector('#configure-step')?.addEventListener('click',()=>openChartConfig(kitIn as ChartKit,n.id));
   },
 };
+
+
+/** EVERY ROW A MARK'S SETTINGS (experiment 235): the columns each form reads, as selects of the table's columns. */
+function pointControls(form:PointForm,s:PointSettings,columns:readonly string[],table?:import('./data-table.js').DataTable):string{
+  const select=(key:keyof PointSettings,label:string,hint:string,optional=true)=>
+    `<div class="field"><label class="field-label" for="chart-points-${key}">${label}</label><select id="chart-points-${key}" data-points="${key}">`
+    +`<option value="">${optional?'None':'Choose a column\u2026'}</option>`
+    +columns.map(c=>`<option value="${esc(c)}" ${s[key]===c?'selected':''}>${esc(c)}</option>`).join('')+`</select><small>${hint}</small></div>`;
+  const values=(column?:string)=>column&&table?[...new Set(table.rows.map(r=>r.key[column]??'').filter(v=>v!==''))]:[];
+  const value=(key:'pairX'|'pairY',label:string)=>`<div class="field"><label class="field-label" for="chart-points-${key}">${label}</label>`
+    +`<select id="chart-points-${key}" data-points="${key}"><option value="">Choose a value\u2026</option>`
+    +values(s.pairBy).map(v=>`<option value="${esc(v)}" ${s[key]===v?'selected':''}>${esc(v)}</option>`).join('')+'</select></div>';
+  const pick=select('pickBy','Pick out','A value of this column can be picked from a list under the chart, or by clicking a mark.');
+  const notice=columns.length?'':'<p class="notice">Run the workflow once to list the table\u2019s columns.</p>';
+  const shade=select('shadeBy','Shade by a number','A column of numbers, light to dark, such as cases per 100,000. Not with Colour by.');
+  if(form==='dots')return notice+select('along','Along the bottom','A column of dates.',false)
+    +select('colourBy','Colour by','At most six values, one colour each.')+shade+pick;
+  if(form==='strip')return notice+select('rows','One row for each','Rows are ordered by each one\u2019s median, highest first.',false)
+    +select('colourBy','Colour by','At most six values, one colour each.')+pick;
+  if(form==='heatmap')return notice+select('rows','One row for each','Rows are ordered by each one\u2019s median, highest first.',false)
+    +select('along','Along the top','A column of dates, or of categories.',false)
+    +select('oneAtATime','One at a time','Its values are a choice under the chart; one cell each per row and column.')+pick;
+  return notice+select('x','Numbers across','A column of numbers, the value up. Or pair two values of a column, below.')
+    +select('pairBy','Or pair two values of','One value across, the other up, row by row.')
+    +(s.pairBy?value('pairX','Across')+value('pairY','Up')
+      +`<fieldset class="field"><legend class="field-label">Paired on the rows that agree on</legend>`
+      +columns.filter(c=>c!==s.pairBy).map(c=>`<label class="check"><input type="checkbox" data-points="matchOn" value="${esc(c)}" ${s.matchOn?.includes(c)?'checked':''}> ${esc(c)}</label>`).join('')
+      +'</fieldset>':'')
+    +select('colourBy','Colour by','At most six values, one colour each.')+shade+pick;
+}
+const pointTitles=(p:WorkflowNode<'chart_output'>['params'])=>
+  `<div class="field"><label class="field-label" for="chart-title">Chart title</label><input id="chart-title" maxlength="120" value="${esc(p.chartTitle||'')}" placeholder="Default: result caption"></div>`
+  +`<div class="field"><label class="field-label" for="chart-subtitle">Subtitle / context</label><input id="chart-subtitle" maxlength="280" value="${esc(p.subtitle||'')}" placeholder="What this figure shows, in your words"></div>`
+  +wordsHint(esc)
+  +`<div class="field"><label class="field-label" for="chart-x-axis">Horizontal axis label</label><input id="chart-x-axis" maxlength="80" value="${esc(p.xAxisTitle||'')}" placeholder="Default from data"></div>`
+  +`<div class="field"><label class="field-label" for="chart-y-axis">Vertical axis label</label><input id="chart-y-axis" maxlength="80" value="${esc(p.yAxisTitle||'')}" placeholder="Default from data"></div>`
+  +`<div class="field"><label class="field-label" for="chart-source-note">Source / method note</label><textarea spellcheck="true" id="chart-source-note" maxlength="500" rows="2" placeholder="Default: connected result and run">${esc(p.sourceNote||'')}</textarea></div>`;

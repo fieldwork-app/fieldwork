@@ -501,6 +501,10 @@ export function tableDataKey(table:{rows:unknown[]}):string{return contentKey('t
 export function searchPayloadKey(search:{items?:unknown[]}):string{
   return contentKey('search',search.items?.length??0,search);
 }
+/** APPRAISE WORKS' DECISIONS, kept by content (0.210): screening 25,634 works is 25,634 decisions at the first stage. */
+export function appraisalPayloadKey(appraisal:{decisions?:unknown[]}):string{
+  return contentKey('appraisal',appraisal.decisions?.length??0,appraisal);
+}
 /** ANY STEP'S LARGE DATA, keyed by its content (2026-11-10): the worked examples' points and networks are built into
  *  the application and were nonetheless saved inline in every workflow, twice, 1.6 MB of a 5 MB store for the
  *  examples alone. Keys made here start `data-`, so a save can tell its own key from a reference a download gave. */
@@ -509,10 +513,12 @@ export function dataPayloadKey(data:unknown):string{
   const features=(data as {features?:unknown[];nodes?:unknown[]})?.features??(data as {nodes?:unknown[]})?.nodes;
   return contentKey('data',Array.isArray(features)?features.length:0,data);
 }
-export function areaPayloadKey(area:{geometry:unknown;revisions?:unknown}):string{
+export function areaPayloadKey(area:{geometry:unknown;revisions?:unknown;boundary?:unknown}):string{
   const g=area.geometry as {type?:string;coordinates?:unknown}|null;
   const vertices=(()=>{let n=0;const walk=(v:unknown):void=>{if(Array.isArray(v)&&typeof v[0]==='number')n++;else if(Array.isArray(v))v.forEach(walk);};walk(g?.coordinates);return n;})();
-  return contentKey('area',vertices,{geometry:area.geometry,revisions:area.revisions??[]});
+  // THE UNITS GO WITH THE OUTLINE THEY NAME (2026-12-01): the world's countries name 31,309 polygons, 2.2 MB.
+  const units=(area.boundary as {units?:unknown[]}|undefined)?.units;
+  return contentKey('area',vertices,{geometry:area.geometry,revisions:area.revisions??[],...(units?.length?{units}:{})});
 }
 
 function contentKey(prefix:string,count:number,value:unknown):string{
@@ -543,9 +549,11 @@ export function payloadsOf(params:Record<string,unknown>):[string,unknown][]{
   if(typeof params.dataRef==='string'&&params.data!==undefined)out.push([params.dataRef,params.data]);
   if(typeof params.sourceRef==='string'&&params.sourceTable!==undefined)out.push([params.sourceRef,params.sourceTable]);
   if(typeof params.areaRef==='string'&&params.geometry!==undefined&&params.geometry!==null)
-    out.push([params.areaRef,{geometry:params.geometry,revisions:params.revisions??[]}]);
+    out.push([params.areaRef,{geometry:params.geometry,revisions:params.revisions??[],
+      ...((params.boundary as {units?:unknown[]}|undefined)?.units?.length?{units:(params.boundary as {units:unknown[]}).units}:{})}]);
   if(typeof params.searchRef==='string'&&params.search!==undefined&&params.search!==null)out.push([params.searchRef,params.search]);
   if(typeof params.dictionaryRef==='string'&&params.dictionary!==undefined)out.push([params.dictionaryRef,params.dictionary]);
+  if(typeof params.appraisalRef==='string'&&params.appraisal!==undefined&&params.appraisal!==null)out.push([params.appraisalRef,params.appraisal]);
   return out;
 }
 
@@ -615,10 +623,15 @@ export function dehydrateWorkflow<T extends {nodes:unknown[]}>(workflow:T,held:(
       const {sourceTable:_source,...rest}=params;params=rest;}
     // A study area's outline and history go the same way, under `areaRef`.
     if(typeof params.areaRef==='string'&&params.geometry!==undefined&&held(params.areaRef)){
-      const {geometry:_geometry,revisions:_revisions,...rest}=params;params=rest;}
+      const {geometry:_geometry,revisions:_revisions,...rest}=params;params=rest;
+      const b=rest.boundary as {units?:unknown[]}|undefined;
+      if(b?.units){const {units:_units,...kept}=b;params={...rest,boundary:kept};}}
     // A catalog search's items go the same way, under `searchRef`.
     if(typeof params.searchRef==='string'&&params.search!==undefined&&held(params.searchRef)){
       const {search:_search,...rest}=params;params=rest;}
+    // Appraise works' decisions, under `appraisalRef`.
+    if(typeof params.appraisalRef==='string'&&params.appraisal!==undefined&&held(params.appraisalRef)){
+      const {appraisal:_appraisal,...rest}=params;params=rest;}
     // A table's data dictionary, under `dictionaryRef`.
     if(typeof params.dictionaryRef==='string'&&params.dictionary!==undefined&&held(params.dictionaryRef)){
       const {dictionary:_dictionary,...rest}=params;params=rest;}
@@ -655,11 +668,18 @@ export function hydrateWorkflow(raw:unknown,datasets:Record<string,unknown>,clon
       if(area===undefined){missing.push(`${String(node.id??node.type??'a node')} (${params.areaRef.slice(0,19)})`);return node;}
       const kept=clone?structuredClone(area):area;
       params={...params,geometry:kept.geometry??null,...(kept.revisions?.length?{revisions:kept.revisions}:{})};
+      const units=(kept as {units?:unknown[]}).units,b=params.boundary as Record<string,unknown>|undefined;
+      if(units?.length&&b&&!b.units)params={...params,boundary:{...b,units}};
     }
     if(typeof params.searchRef==='string'&&params.search===undefined){
       const search=datasets[params.searchRef];
       if(search===undefined){missing.push(`${String(node.id??node.type??'a node')} (${params.searchRef.slice(0,19)})`);return node;}
       params={...params,search:clone?structuredClone(search):search};
+    }
+    if(typeof params.appraisalRef==='string'&&params.appraisal===undefined){
+      const appraisal=datasets[params.appraisalRef];
+      if(appraisal===undefined){missing.push(`${String(node.id??node.type??'a node')} (${params.appraisalRef.slice(0,19)})`);return node;}
+      params={...params,appraisal:clone?structuredClone(appraisal):appraisal};
     }
     if(typeof params.dictionaryRef==='string'&&params.dictionary===undefined){
       const dictionary=datasets[params.dictionaryRef];

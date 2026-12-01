@@ -1,0 +1,20 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "@vocab": "urn:fieldwork:",
+    "dcterms": "http://purl.org/dc/terms/",
+    "bibo": "http://purl.org/ontology/bibo/",
+    "foaf": "http://xmlns.com/foaf/0.1/",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "BibliographicResource": "dcterms:BibliographicResource",
+    "Journal": "bibo:Journal",
+    "title": "dcterms:title",
+    "year": {"@id": "dcterms:issued", "@type": "xsd:gYear"},
+    "doi": "bibo:doi",
+    "abstract": "dcterms:abstract",
+    "venue": "urn:fieldwork:venueAsGiven",
+    "authorships": {"@id": "bibo:authorList", "@container": "@list", "@context": {"name": "foaf:name"}},
+    "creators": {"@id": "dcterms:creator", "@type": "@id"},
+    "partOf": {"@id": "dcterms:isPartOf", "@context": {"title": "dcterms:title", "issn": "bibo:issn", "issns": "bibo:issn"}}
+  }
+}

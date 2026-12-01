@@ -22,7 +22,7 @@ import 'leaflet/dist/leaflet.css';
  *  on-demand half work at all, and a hashed chunk href resolved by hand would break on the next
  *  content change. */
 import 'maplibre-gl/dist/maplibre-gl.css';
-import {bboxPolygon,validateDrawnGeometry,geometryBounds,studyAreaN3,boundaryFingerprint,geometryByReference} from './study-area.js';
+import {bboxPolygon,validateDrawnGeometry,validatePublishedGeometry,isAsPublished,geometryBounds,studyAreaN3,boundaryFingerprint,geometryByReference} from './study-area.js';
 import type {RasterGrid} from './raster.js';
 import {clipRaster,rasterOverhang,overhangSentence} from './raster.js';
 import {rasterImage} from './raster-ui.js';
@@ -216,6 +216,8 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
   // boundary, the receipt must still name the source AND say the shape is no longer theirs, which
   // it cannot do if the record is dropped the moment the shape changes.
   let acquired:DrawnParams['boundary']=node.params.source==='drawn'?node.params.boundary:undefined;
+  // AS PUBLISHED, OR AS DRAWN (2026-12-01): an outline still as it was taken is checked as published; anything else as drawn.
+  const validateOutline=(g:unknown)=>isAsPublished(g,acquired)?validatePublishedGeometry(g):validateDrawnGeometry(g);
   // THE COUNTRY OUTLINE, CARRIED BESIDE THE UNITS (2026-11-23): drawn under them so a province can be placed, never
   // measured against. Kept here as the units are, and written on Apply.
   let outline:DrawnParams['countryOutline']=node.params.source==='drawn'?node.params.countryOutline:undefined;
@@ -243,7 +245,7 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
       // test, 2026-10-20, which is the test that exists for that control.
       const settingsKey=JSON.stringify(clipOptions);
       const shapeKey=geometry===lastShape&&name.value===lastName&&settingsKey===lastSettings;
-      try{if(!shapeKey){validateDrawnGeometry(geometry);validateClip();}
+      try{if(!shapeKey){validateOutline(geometry);validateClip();}
         const n3=(shapeKey&&lastN3)?lastN3:studyAreaN3({id:node.id,params:currentParams()});
         lastShape=geometry;lastName=name.value;lastSettings=settingsKey;lastN3=n3;$('#area-n3').textContent=preview(context.clip?'@prefix geo: <http://www.opengis.net/ont/geosparql#>.\n<urn:fieldwork:cutline:'+node.id+'> a geo:Geometry; '+geometryByReference(geometry)+'.':n3.input,'facts and rules');{const c=shapeCounts(geometry);$('#area-summary').textContent=`${selectionMode==='bbox'?'Bounding box':c.parts>1?`${c.parts.toLocaleString('en')} polygons`:'Polygon'} · ${c.vertices.toLocaleString('en')} vertices${c.holes?` · ${c.holes.toLocaleString('en')} interior ring${c.holes===1?'':'s'}`:''} · ${Math.max(1,Math.round(JSON.stringify(geometry).length/1024)).toLocaleString('en')} KB · longitude, latitude`;}message(context.raster?`${previewStatus?.textContent} Apply the clip parameters, then rerun to update results.`:'Shape is valid. Apply it to the node, then run to evaluate the N3 rule.');valid=true;}
       catch(e){message(errorMessage(e));$('#area-feedback').classList.add('clip-preview-error');$('#area-feedback').setAttribute('role','alert');if(previewStatus)previewStatus.textContent=errorMessage(e);$('#area-n3').textContent='The draft must be valid and named before N3 is generated.';$('#area-summary').textContent='Draft needs correction';}
@@ -563,17 +565,19 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
   ($('#area-iso') as HTMLInputElement).value='';
   // The list is filled from the bundled snapshot the moment the dialog opens, so typing
   // "Congo" offers both Congos and the practitioner picks the one they mean.
-  void import('./boundary-source.js').then(({COUNTRIES,ALSO_CALLED,countryName})=>{
+  void import('./boundary-source.js').then(({COUNTRIES,ALSO_CALLED,countryName,WORLD_CHOICE})=>{
     const list=$('#area-iso-options');
     if(list.childElementCount)return;
-    list.innerHTML=COUNTRIES.map(c=>`<option value="${esc(c.name)}">${c.iso}</option>`).join('')
+    list.innerHTML=`<option value="${esc(WORLD_CHOICE.name)}">ADM0, 233 countries</option>`+COUNTRIES.map(c=>`<option value="${esc(c.name)}">${c.iso}</option>`).join('')
       +ALSO_CALLED.map(c=>`<option value="${esc(c.name)}">${c.iso}, ${esc(countryName(c.iso))}</option>`).join('');
   });
   $('#area-boundary-check').onclick=async()=>{
     const typed=($('#area-iso') as HTMLInputElement).value;
-    const adm=($('#area-adm') as HTMLSelectElement).value;
-    const {resolveCountry}=await import('./boundary-source.js');
+    const {resolveCountry,WORLD_CHOICE}=await import('./boundary-source.js');
     const iso=resolveCountry(typed);
+    // THE WORLD IS ITS COUNTRIES (0.210): ADM0 only, whatever level is chosen.
+    if(iso===WORLD_CHOICE.iso)($('#area-adm') as HTMLSelectElement).value='ADM0';
+    const adm=($('#area-adm') as HTMLSelectElement).value;
     if(!iso){
       // "Congo" matches two countries. Refusing an ambiguous prefix is the point: silently
       // picking one would choose a different nation than the practitioner meant.
@@ -596,9 +600,12 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
       const {heldLevel,heldDescription,heldShapes,heldPartsUrl}=await import('./boundaries-held.js');
       // Where the held copy cannot be read (GitHub unreachable, a file not as pinned), geoBoundaries is asked instead.
       let held=heldLevel(iso,adm),heldPayload:unknown;
+      const world=iso===WORLD_CHOICE.iso?await (await import('./boundaries-held.js')).heldWorld((read,total)=>{
+        boundaryStatus.textContent=`Reading the world's countries from the boundaries Fieldwork holds \u2014 `
+          +`${(read/1e6).toFixed(1)} MB of ${(total/1e6).toFixed(1)} MB\u2026`;}):undefined;
       if(held)try{heldPayload=await heldDescription(held);}catch{held=undefined;}
-      const response=held?undefined:await fetch(levelUrl(iso,adm));
-      const described=held?readLevel(iso,adm,heldPayload):response!.ok?readLevel(iso,adm,await response!.json()):null;
+      const response=held||world?undefined:await fetch(levelUrl(iso,adm));
+      const described=world?world.level:held?readLevel(iso,adm,heldPayload):response!.ok?readLevel(iso,adm,await response!.json()):null;
       const level=described&&held?{...described,geoJsonUrl:heldPartsUrl(held)}:described;
       if(!level){
         // Nigeria publishes no ADM3. An absent level is an ANSWER, not a failed request, and
@@ -623,7 +630,7 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
       const summary=selectionSummary(level,[]).replace(/^\d+ of /,'');
       const describe=(lead:string)=>`${lead} \u00b7 ${level.units} units \u00b7 ${level.meanVertices} vertices each on average \u00b7 ${summary} ${checked}`;
       boundaryStatus.textContent=describe(`Downloading about ${(estimate/1e6).toFixed(1)} MB of shapes\u2026`);
-      const shapes=held
+      const shapes=world?world.shapes:held
         ?await heldShapes(held,(read,total)=>{boundaryStatus.textContent=`Reading ${countryName(iso)} ${adm} from the boundaries Fieldwork holds \u2014 `
           +`${(read/1e6).toFixed(1)} MB of ${(total/1e6).toFixed(1)} MB\u2026`;})
         :await fetchWithProgress(level.geoJsonUrl,estimate,read=>{
@@ -803,13 +810,13 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
         const rings=publishedRings(chosen[0].geometry);
         if(!rings){refuse('That unit carries no usable outline.');return;}
         // EVERY PART, as published: one unit with islands is a MultiPolygon, not its mainland.
-        try{geometry=validateDrawnGeometry(rings.parts.length>1?{type:'MultiPolygon',coordinates:rings.parts}:{type:'Polygon',coordinates:rings.rings});}
+        try{geometry=validatePublishedGeometry(rings.parts.length>1?{type:'MultiPolygon',coordinates:rings.parts}:{type:'Polygon',coordinates:rings.rings});}
         catch(e){refuse(`${chosen[0].name}: ${errorMessage(e)}`);return;}
         acquired={boundaryID:pickedLevel!.boundaryID,unitID:chosen[0].id,unitName:chosen[0].name,
           source:pickedLevel!.source,licence:pickedLevel!.licence,licenceSource:pickedLevel!.licenceSource,
           yearRepresented:pickedLevel!.yearRepresented,canonical:pickedLevel!.canonical,
           retrievedFrom:pickedLevel!.geoJsonUrl,retrievedAt:new Date().toISOString(),
-          units:rings.parts.map(()=>({id:chosen[0].id,name:chosen[0].name})),
+          units:rings.parts.map(()=>({id:chosen[0].id,name:chosen[0].name,...(chosen[0].code?{code:chosen[0].code}:{})})),
           vertices:rings.vertices,publishedHash:boundaryFingerprint(geometry)};
         selectionMode='polygon';setTool('pan');refresh();fit();
         $('#area-boundary-terms').textContent=
@@ -828,10 +835,10 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
         if(r){kept.push(u);for(const part of r.parts){parts.push(part);owners.push(u);}}
       }
       if(!parts.length){refuse('Those units carry no usable outline.');return;}
-      try{geometry=validateDrawnGeometry({type:'MultiPolygon',coordinates:parts});}
+      try{geometry=validatePublishedGeometry({type:'MultiPolygon',coordinates:parts});}
       catch(e){
         // THE UNIT AT FAULT, named alone: one spike in Bonthe was reported against all sixteen districts (2026-11-09).
-        const faulty=kept.filter(u=>{try{validateDrawnGeometry({type:'MultiPolygon',coordinates:parts.filter((_,i)=>owners[i]===u)});return false;}catch{return true;}});
+        const faulty=kept.filter(u=>{try{validatePublishedGeometry({type:'MultiPolygon',coordinates:parts.filter((_,i)=>owners[i]===u)});return false;}catch{return true;}});
         refuse(`${(faulty.length?faulty:kept).map(u=>u.name).join(', ')}: ${errorMessage(e)}`);return;}
       selectionMode='polygon';
       acquired={boundaryID:pickedLevel!.boundaryID,unitID:kept.map(u=>u.id).join(' '),
@@ -843,7 +850,7 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
         // `parts` above and skips any unit with no usable outline, which is what keeps the two
         // in step. Without this the only record of which ring is which was the comma-joined
         // unitName, and a figure could not be joined to a boundary.
-        units:owners.map(u=>({id:u.id,name:u.name})),
+        units:owners.map(u=>({id:u.id,name:u.name,...(u.code?{code:u.code}:{})})),
         // VERTICES AS PUBLISHED: those kept and those the repair removed, which are listed by unit and position.
         vertices:parts.reduce((n,rings)=>n+rings.reduce((m,r)=>m+r.length-1,0),0)+kept.reduce((n,u)=>n+(u.repairs?.length??0),0),
         ...(kept.some(u=>u.repairs?.length)?{repairs:kept.flatMap(u=>(u.repairs??[]).map(r=>({unit:u.name,kind:r.kind,at:r.at})))}:{}),
@@ -882,7 +889,7 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
     button.disabled=true;button.textContent='Applying\u2026';
     try{
       if(heavy){message(`Checking the outline \u2014 ${vertices.toLocaleString()} vertices\u2026`);await paint();}
-      validateDrawnGeometry(geometry);validateClip();
+      validateOutline(geometry);validateClip();
       if(heavy){message('Writing the facts for this area\u2026');await paint();}
       studyAreaN3({id:node.id,params:currentParams()});
       if(heavy){message('Saving it to this device\u2026');await paint();}

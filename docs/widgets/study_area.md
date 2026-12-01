@@ -1,6 +1,6 @@
 # Study area
 
-_Created 2026-10-19 · Updated 2026-11-29_
+_Created 2026-10-19 · Updated 2026-12-01_
 
 **An input widget.** It defines where your work takes place: one shape, kept on this device, that
 every later step can be scoped to.
@@ -142,6 +142,17 @@ refuses shapes whose interiors overlap, and rings that cross or run along each o
 London** workflows each use their own Soho extent, which is why three of them differ.
 
 ## History
+
+### 2026-11-30 · The world's countries (0.14.0)
+
+Type **The world's countries** as the country to get all 233 countries at once (ADM0), from geoBoundaries' simplified
+files. Fieldwork holds them in two parts by licence and reads both. Each country keeps its ISO code, so a table of
+country codes can be joined to it. The countries are listed by the names their files give: India's file names its
+country Puducherry, and Italy's Nord-Ovest.
+
+A boundary you take from geoBoundaries is kept as published, as long as you do not change it: the United States,
+Russia and Fiji, which cross the 180° line, and countries whose simplified outlines have rings or edges a drawn outline
+may not, are taken as they are.
 
 ### 2026-11-23 · The country outline, for context (0.13.0)
 

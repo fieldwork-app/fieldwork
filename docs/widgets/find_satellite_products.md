@@ -1,6 +1,6 @@
 # Find satellite products
 
-_Created 2026-11-05 · Updated 2026-11-22_
+_Created 2026-11-05 · Updated 2026-12-01_
 
 **Which satellites and products measure a variable, and what each one measures.** It chooses where satellite data
 will come from. It downloads nothing.
@@ -69,6 +69,13 @@ Fieldwork adds the routes that need no sign-in, an ozone topic, and the facts on
 The NYC example, *Did the satellite see the city's NO₂?* (1 to 14 June 2023).
 
 ## History
+
+### 2026-12-01 · Elevation (0.5.0)
+
+A new topic, elevation, with one product: Copernicus DEM GLO-90 on Planetary Computer, the surface's height above the
+EGM2008 geoid at 90 m, with no account. It is a surface model, roofs and treetops included, and its caution says so. Its
+facts were read from its files on 2026-12-01, and its licence and citation from its producer the same day: full, free
+and open, with a notice to give where its heights are used (experiment 235).
 
 ### 2026-11-22 · On the standard Inspector (0.4.0)
 

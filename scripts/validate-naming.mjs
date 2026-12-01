@@ -19,6 +19,8 @@ const root=fileURLToPath(new URL('../',import.meta.url));
  *  because `find_health_facilities` genuinely acquires: it is a source and says so. */
 export const TRANSFORM_VERBS=['reproject','buffer','clip','summarize','snap','sample','measure',
   'stack','fill','move','compare','assign','apply','group','calculate','select','aggregate','travel'];
+/** Words whose -ise is their own, never -ize. */
+const OWN_ISE=/^(ap)?prais|^(a)?ris|^rais|^nois|^preci|^promis|^exercis|^advertis|^compromis|^surpris|^expertis|^revis|^supervis|^televis|^devis|^compris|^despis|^disguis|^franchis|^merchandis|^enterpris|^otherwis|^wis|^cis|^concis|^excis|^incis|^chais|^pois|^treatis|^premis/;
 export const ACQUISITION_VERBS=['find','fetch','import','load','acquire','read','observe'];
 
 /** Port types a source may legitimately consume: they state WHERE to acquire, not WHAT to
@@ -65,7 +67,8 @@ export function violations({definitions,classification,domainPrefixes={},optiona
     // Form: a public identifier a practitioner has to type and guess the spelling of.
     if(!/^[a-z][a-z0-9]*(_[a-z0-9]+)*$/.test(nodeType))
       add(nodeType,'form',`Not snake_case: ${nodeType}`);
-    if(/ise|isation/.test(nodeType))
+    // -ISE ONLY WHERE -IZE IS THE OTHER SPELLING (2026-11-30): "appraise", "noise" and "precise" have no -ize form.
+    if(tokens.some(t=>/(is(e|ed|es|ing|ation|ations|er|ers))$/.test(t)&&!OWN_ISE.test(t)))
       add(nodeType,'spelling',`Spell a node type with -ize: ${nodeType}`);
 
     // A role word belongs in the identifier or not at all. The title must say what the type says,

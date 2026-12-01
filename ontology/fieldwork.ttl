@@ -80,32 +80,54 @@ fw:MicroWorkflowExpansion a owl:Class;
   skos:changeNote "Retired 2026-11-07 with Micro-workflow: no worked example used one. The steps a composition arranged run as ordinary workflow steps. Receipts made before that date carry this class.";
   rdfs:comment "The act of replacing one composition node with its members before a run. It states the association between the members and the plan and asserts fw:claimsNoComputation, because a composition must not take credit for what its members did. Without it a run's receipts read as unrelated primitives, which is true but incomplete.".
 fw:compositionId a owl:DatatypeProperty; rdfs:domain fw:MicroWorkflow; rdfs:range xsd:string;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "Identifier of the composition".
 fw:compositionVersion a owl:DatatypeProperty; rdfs:domain fw:MicroWorkflow; rdfs:range xsd:string;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "Version of the composition as pinned";
   rdfs:comment "The version the workflow named, not the newest available. Drift is the difference between the two.".
 fw:compositionStage a owl:DatatypeProperty; rdfs:domain fw:MicroWorkflow; rdfs:range xsd:string;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "Workflow stage the composition's name asserts".
 fw:governanceStatus a owl:DatatypeProperty; rdfs:domain fw:MicroWorkflow; rdfs:range xsd:string;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "Whether the composition is private, shared or admitted";
   rdfs:comment "Carried into the run so that a result produced with an unreviewed composition says so, rather than a reader having to go and look.".
 fw:memberCount a owl:DatatypeProperty; rdfs:domain fw:MicroWorkflowExpansion; rdfs:range xsd:nonNegativeInteger;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "Members the composition arranged".
 fw:claimsNoComputation a owl:DatatypeProperty; rdfs:domain fw:MicroWorkflowExpansion; rdfs:range xsd:boolean;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "States that this activity performed no computation";
   rdfs:comment "Asserted rather than left to inference, so that a reader counting activities does not credit the arrangement with the work.".
 fw:memberOf a owl:ObjectProperty; rdfs:range fw:MicroWorkflow;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "Plan a member node belongs to";
   rdfs:subPropertyOf dcterms:isPartOf;
   rdfs:comment "A sub-property of dcterms:isPartOf rather than equivalent to it: this one is narrower, since its range is a micro-workflow plan and part-hood in general is not. src/spatial-coverage.ts already emits dcterms:isPartOf directly for a record belonging to a source, so the project was using the standard term in one place and its own in another for the same kind of relation.".
 fw:memberNode a owl:DatatypeProperty; rdfs:range xsd:string;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "Identifier of a member node within the run".
 fw:compositionParameter a owl:ObjectProperty; rdfs:domain fw:MicroWorkflowExpansion;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "A public parameter the composition was run with";
   rdfs:comment "Recorded as a name and a value because the composition's parameters are what a practitioner chose, while its members' parameters are derived from them.".
 fw:parameterName a owl:DatatypeProperty; rdfs:range xsd:string;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "Name of a composition parameter".
 fw:parameterValue a owl:DatatypeProperty; rdfs:range xsd:string;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:WorkflowStep;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:MicroWorkflow, retired 2026-11-07: no code says it (the ontology audit of 2026-11-29). Receipts made before 2026-11-07 may carry it.";
   rdfs:label "Value a composition parameter was given, as text";
   rdfs:comment "As text, deliberately: these are the values a practitioner typed, and preserving the form they were given in is more useful than a typed guess.".
 fw:InteriorGapFill a owl:Class;
@@ -121,17 +143,23 @@ fw:areaAddedSquareMetres a owl:DatatypeProperty; rdfs:domain fw:InteriorGapFill;
   rdfs:label "Area claimed by filling that was not claimed before";
   rdfs:comment "Emitted so the size of the assertion is a number. Measured at 4 to 5 per cent of the corridor area on the case study this was derived from.".
 fw:PolygonCollection a owl:Class;
-  rdfs:label "Polygon collection"; fw:implementationStatus "implemented"; rdfs:subClassOf fw:SpatialOperation;
+  rdfs:label "Polygon collection"; fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:MapView;
+  skos:changeNote "Retired 2026-12-01 with Collect polygon layers, retired 2026-11-13 into Map, which takes several polygon layers itself (docs/audits/collect-polygon-layers-retired.md): no code says it (the ontology audit of 2026-11-29)."; rdfs:subClassOf fw:SpatialOperation;
   rdfs:comment "Several polygon layers gathered into one with nothing merged, ordered largest first so smaller polygons draw on top. Unlike fw:CombinedArea it keeps what distinguished the parts, which is what lets a later summary count memberships per polygon.".
-fw:layerCount a owl:DatatypeProperty; rdfs:domain fw:PolygonCollection; rdfs:range xsd:nonNegativeInteger;
-  rdfs:label "Layers gathered".
+fw:layerCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger;
+  rdfs:label "Layers gathered";
+  rdfs:comment "No domain: Map asserts it of fw:MapView since 2026-11-13, when Collect polygon layers, whose fw:PolygonCollection it was declared for, retired into Map.".
 fw:polygonCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger;
   rdfs:label "Polygons acted on";
-  rdfs:comment "No domain: asserted by fw:PolygonCollection and fw:InteriorGapFill.".
-fw:bandedPolygonCount a owl:DatatypeProperty; rdfs:domain fw:PolygonCollection; rdfs:range xsd:nonNegativeInteger;
+  rdfs:comment "No domain: asserted by fw:InteriorGapFill, and by fw:PolygonCollection until it retired (2026-11-13).".
+fw:bandedPolygonCount a owl:DatatypeProperty;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:MapView;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:PolygonCollection: no code says it (the ontology audit of 2026-11-29)."; rdfs:domain fw:PolygonCollection; rdfs:range xsd:nonNegativeInteger;
   rdfs:label "Polygons carrying a travel time";
   rdfs:comment "When every polygon carries one, the collection is a set of nested bands and a count per band is cumulative rather than disjoint.".
-fw:drawOrder a owl:DatatypeProperty; rdfs:domain fw:PolygonCollection; rdfs:range xsd:string;
+fw:drawOrder a owl:DatatypeProperty;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:MapView;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:PolygonCollection: no code says it (the ontology audit of 2026-11-29)."; rdfs:domain fw:PolygonCollection; rdfs:range xsd:string;
   rdfs:label "Order the polygons are given in, for drawing".
 fw:TravelTimeBand a owl:Class;
   rdfs:label "Travel time band"; fw:implementationStatus "implemented"; rdfs:subClassOf fw:SpatialOperation;
@@ -220,7 +248,7 @@ fw:LiteratureSearch a owl:Class; rdfs:subClassOf prov:Activity;
   rdfs:comment "A PERSON'S ACT, AT A TIME: a query built from concepts and their terms, sent to one or more bibliographic sources, and what each returned kept as it was. A work it found matched the words of the query; it is not evidence for the question until a person has judged it. A later run reads what was kept and does not search again, so the result describes what the sources held on the day of the search, not today. Experiment 232.".
 fw:SourceSearch a owl:Class;
   rdfs:label "One source asked, within a literature search";
-  rdfs:comment "Its request as sent, without any key; whether it answered, refused or could not be reached; what it reported holding and how many works it returned, which is its first page. A refusal is kept and named, never counted as nothing found.".
+  rdfs:comment "Its request as sent, without any key; whether it answered, refused or could not be reached; what it reported holding and how many works it returned, page by page, and why it stopped early where it did. A refusal is kept and named, never counted as nothing found.".
 fw:searchedBy a owl:DatatypeProperty; rdfs:domain fw:LiteratureSearch; rdfs:range xsd:string;
   rdfs:label "Who searched, as their open identity names them".
 fw:searcherIdentifier a owl:DatatypeProperty; rdfs:domain fw:LiteratureSearch; rdfs:range xsd:string;
@@ -235,6 +263,33 @@ fw:receivedWorkCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger;
 fw:addedWorkCount a owl:DatatypeProperty; rdfs:domain fw:LiteratureSearch; rdfs:range xsd:nonNegativeInteger;
   rdfs:label "Works a person added by DOI, found in a search run by hand";
   rdfs:comment "Each described by Crossref, with who added it, when, and the search it came from; a DOI the search found already is not counted.".
+fw:Appraisal a owl:Class; rdfs:subClassOf prov:Activity;
+  rdfs:label "Works appraised by a person, in PRISMA 2020's two stages"; fw:implementationStatus "implemented";
+  rdfs:comment "A PERSON'S JUDGEMENT PER WORK, AT A TIME: on its title and abstract, then, if kept, on its full text, each decision naming the review's criteria it met or failed, kept with who and when. A changed decision is added after the earlier one, which stays; the latest is in force. An undecided work is counted as such, never as excluded. Experiment 232.".
+fw:workCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works counted: given to appraise, or in a table made from them".
+fw:screenedCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works decided on their title and abstract".
+fw:excludedAtTitleAbstractCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works excluded on their title and abstract".
+fw:soughtForRetrievalCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger;
+  rdfs:label "Reports sought for retrieval";
+  rdfs:comment "PRISMA 2020's reports sought: works included on their title and abstract, whether their full text was then had or not.".
+fw:notRetrievedCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger;
+  rdfs:label "Reports not retrieved";
+  rdfs:comment "PRISMA 2020's reports not retrieved: sought, and their full text not had. Not assessed, and not excluded (an observation on PR #15, 2026-12-01).".
+fw:assessedInFullCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works decided on their full text".
+fw:excludedAtFullTextCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works excluded on their full text".
+fw:includedCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works included on their full text".
+fw:notScreenedCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works not yet decided at either stage".
+fw:awaitingFullTextCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works kept on their title and abstract, not yet decided in full".
+fw:foundInSeveralSourcesCount a owl:DatatypeProperty; rdfs:domain fw:LiteratureSearch; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works found by more than one source, matched by DOI".
+fw:withoutDoiCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works with no DOI, so not matched across sources".
+fw:worksWithoutCountryCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works whose source states no country for any author's institution".
+fw:worksWithoutAuthorsCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works whose source lists no author".
+fw:worksNotCarriedCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works in a table that were not carried whole from a search".
+fw:withoutIssnCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works with no ISSN".
+fw:boundaryUnitCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Units of a boundary, by their ID; one unit may be many polygons".
+fw:matchedUnitCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Units of a boundary that took a value".
+fw:personName a owl:DatatypeProperty; rdfs:domain prov:Person; rdfs:range xsd:string; rdfs:label "A person's name, as their open identity gives it".
+fw:martName a owl:DatatypeProperty; rdfs:range xsd:string; rdfs:label "Which of Appraise works' tables a table is".
 fw:searchedSource a owl:ObjectProperty; rdfs:domain fw:LiteratureSearch; rdfs:range fw:SourceSearch;
   rdfs:label "A source asked in this search".
 fw:sourceName a owl:DatatypeProperty; rdfs:domain fw:SourceSearch; rdfs:range xsd:string;
@@ -245,6 +300,12 @@ fw:sourceOutcome a owl:DatatypeProperty; rdfs:domain fw:SourceSearch; rdfs:range
   rdfs:label "Answered, refused or failed".
 fw:reportedWorkCount a owl:DatatypeProperty; rdfs:domain fw:SourceSearch; rdfs:range xsd:nonNegativeInteger;
   rdfs:label "How many works the source said it held".
+fw:pagesRead a owl:DatatypeProperty; rdfs:domain fw:SourceSearch; rdfs:range xsd:positiveInteger;
+  rdfs:label "Requests it took to read the source";
+  rdfs:comment "Every page is read since 2026-11-30; a search kept before then read one and does not state this.".
+fw:readStoppedBecause a owl:DatatypeProperty; rdfs:domain fw:SourceSearch; rdfs:range xsd:string;
+  rdfs:label "Why reading stopped before the source's last page";
+  rdfs:comment "Asked to, a page refused part way, or a limit of the source's own, such as OpenAlex's 10,000 works without a key. Absent where every page was read.".
 fw:GroundTravelTime a owl:Class;
   rdfs:label "Travel time over ground"; fw:implementationStatus "implemented"; rdfs:subClassOf fw:SpatialOperation;
   rdfs:comment "Cheapest accumulated cost from the nearest of several origins across a friction surface -- a raster whose cell value is the cost of crossing one metre of that cell -- read at stated places. Distinct from fw:NetworkReachability, which traverses a published street graph at one assumed speed: this traverses ground, and the cost comes from the file rather than from an assumption. It is NOT a route. The walk steps between cell centres in eight directions and charges the metres between them times the mean friction of the pair, so no line it implies is a path anybody takes, and two places in one cell cannot be told apart. The answer is asserted at points and never as a raster, because a computed surface has no file and would otherwise carry the source raster's digest while holding values those bytes do not produce.".
@@ -451,7 +512,8 @@ fw:TravelTimeEstimate a owl:Class;
   rdfs:subClassOf prov:Activity;
   rdfs:label "Travel time estimated from a distance";
   rdfs:comment "One derivation of walking minutes from a straight-line distance at a stated speed. A PROXY and not a routed travel time: no street network, no barriers, no terrain, no waiting. Declared as its own activity rather than folded into a distance measurement, because minutes is a model and not a unit of distance -- putting it behind a unit selector would present an assumption as a unit. The assumed speed is recorded on every run.";
-  fw:implementationStatus "implemented".
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:Ruleset;
+  skos:changeNote "Retired 2026-12-01 with Travel time from distance, retired with Old Naledi on 2026-11-11: no code says it (the ontology audit of 2026-11-29). Apply ruleset computes a value for every record.".
 #
 # Ports. Declared 2026-10-12, because this file had no port vocabulary at all: no fw:Port, no port
 # type, nothing. The concepts were living in prose, in TypeScript types and in release JSON.
@@ -492,7 +554,7 @@ fw:PortType a owl:Class;
 fw:portType a owl:ObjectProperty;
   rdfs:domain fw:Port; rdfs:range fw:PortType;
   rdfs:label "Port type a port declares";
-  fw:implementationStatus "proposed".
+  fw:implementationStatus "implemented".
 
 
 # Two port types no live widget declares. They were the port types of widgets retired on 2026-10-12 --
@@ -662,8 +724,11 @@ fw:NearbyFacilitySelection a owl:Class;
   rdfs:subClassOf fw:SpatialOperation;
   rdfs:label "Select nearby facilities";
   rdfs:comment "Select connected facility points at or within a spherical distance from the center of the study boundary bounding box. Requires text owner and serviceType attributes. Missing-coordinate records are counted and omitted from the candidate set without changing the input. This is not polygon containment, travel time or a service-availability inference.";
-  fw:implementationStatus "implemented".
-fw:searchRadiusKm a owl:DatatypeProperty; rdfs:range xsd:decimal.
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:PointInPolygonClip;
+  skos:changeNote "Retired 2026-12-01 with Select nearby facilities, retired with Old Naledi on 2026-11-11: no code says it (the ontology audit of 2026-11-29).".
+fw:searchRadiusKm a owl:DatatypeProperty;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:PointInPolygonClip;
+  skos:changeNote "Retired 2026-12-01 with fw:NearbyFacilitySelection, the one step that searched a radius: no code says it (the ontology audit of 2026-11-29)."; rdfs:range xsd:decimal.
 fw:inputRecordCount a owl:DatatypeProperty; rdfs:range xsd:integer.
 fw:missingLocationCount a owl:DatatypeProperty; rdfs:range xsd:integer.
 fw:selectedRecordCount a owl:DatatypeProperty; rdfs:range xsd:integer.
@@ -698,7 +763,8 @@ fw:RemoteAssetRequest a owl:Class;
   rdfs:subClassOf fw:SpatialOperation;
   rdfs:label "Remote asset request";
   rdfs:comment "Resolves a download location for a remote dataset and checks that a named credential is available. It yields a request, never bytes: this prototype cannot fetch a service that sends no cross-origin header, so the practitioner's own browser performs the download. It is therefore discovery and not acquisition, produces no fw:DownloadedAsset, records no digest, and cannot establish that a file later imported is the file it described. The licence of the requested dataset is carried as a dcterms:license IRI on a dcat:Dataset, because an obligation that travels only as prose does not travel. The credential is named by reference; the secret is never part of a request, a receipt or a run.";
-  fw:implementationStatus "implemented".
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:SatelliteCatalogSearch;
+  skos:changeNote "Retired 2026-12-01: declared on 2026-10-10 with Find health facilities, and no widget or code ever said it (the ontology audit of 2026-11-29). Find satellite files is the nearest thing Fieldwork does: it lists remote files with their access facts and reads none of them.".
 fw:PointBuffer a owl:Class;
   rdfs:subClassOf fw:SpatialOperation;
   rdfs:label "Point buffer";
@@ -811,8 +877,11 @@ fw:SpatialCoverageCheck a owl:Class;
   rdfs:subClassOf fw:SpatialOperation;
   rdfs:label "Spatial coverage check";
   rdfs:comment "Checks point records against a study area. Outside and missing-location records require review. This is not a statistical outlier detector or evidence that a record is incorrect.";
-  fw:implementationStatus "implemented".
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:PointInPolygonClip;
+  skos:changeNote "Retired 2026-12-01 with Check spatial coverage, retired 2026-10-21 into Keep points inside the area: no code says it (the ontology audit of 2026-11-29).".
 fw:checkedRecord a owl:ObjectProperty;
+  fw:implementationStatus "retired"; owl:deprecated true; dcterms:isReplacedBy fw:PointInPolygonClip;
+  skos:changeNote "Retired 2026-12-01 with its class, fw:SpatialCoverageCheck: no code says it (the ontology audit of 2026-11-29).";
   rdfs:domain fw:SpatialCoverageCheck; rdfs:range geo:Feature.
 fw:spatialRelation a owl:ObjectProperty; rdfs:range fw:SpatialRelationValue;
   rdfs:comment "Application classification of a record against a boundary. Geometric relations also use GeoSPARQL predicates when coordinates exist.".

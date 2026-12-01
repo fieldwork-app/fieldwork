@@ -34,6 +34,21 @@ test('Calculate area says the area, in the unit chosen',async({page})=>{
   await expect(d).toContainText('ha');
 });
 
+// AN OUTLINE KEPT AS PUBLISHED WITH ONE PART INSIDE ANOTHER (Copilot's third review of PR #15): the run refuses to
+// measure it, and the preview says the same rather than show the doubled area as measured.
+test('Calculate area\'s preview refuses a published outline whose parts overlap, as the run does',async({page})=>{
+  const {boundaryFingerprint}=await import('../build/study-area.js');
+  const geometry={type:'MultiPolygon',coordinates:[[ring(0,0,4,4)],[ring(1,1,2,2)]]};
+  const w=base([{id:'measure',type:'measure_area',x:300,y:20,params:{label:'Calculate area',unit:'km2'}}],
+    [{id:'e1',from:'area',to:'measure',port:'area'}]);
+  w.nodes[0].params={...w.nodes[0].params,geometry,boundary:{boundaryID:'X-ADM0-1',unitID:'x',unitName:'X',
+    publishedHash:boundaryFingerprint(geometry)}};
+  const d=await open(page,w,'measure','#measure-area-dialog');
+  await expect(d).toContainText('share ground');
+  await expect(d).toContainText('Nothing was measured');
+  await expect(d).not.toContainText('measured on the curved Earth');
+});
+
 test('Clip polygons draws the cut and says how many survive it, and how much ground',async({page})=>{
   const w=base([
     {id:'layer',type:'polygon_input',x:20,y:200,params:{label:'Polygon layer',

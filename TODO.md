@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-11-30_
+_Created 2026-10-10 · Updated 2026-12-01_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -55,6 +55,52 @@ so in its own closing section: its beneficiaries are us and future contributors,
 not a practitioner in the field.
 
 Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
+
+## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
+
+Recorded as said, not yet ordered among themselves; each to be written as an experiment before it is built.
+
+1. **Parameters from literature for the agent-based model** (*"I want to test out parameter harvesting for ABM"*):
+   measles at Hagelloch, each parameter recorded by a person from an included work (*"A person, by hand"*), then the
+   declared measles model of [220](docs/experiments/220-a-disease-model-configured-from-its-evidence.md) configured from
+   those records. The record's fields as proposed in [232](docs/experiments/232-terms-looked-up-and-appraised.md)'s
+   "Concepts, NLP and parameters from literature". Experiment 236.
+2. **Spatial autocorrelation** (*"can spatial autocorrelation be applied to these types of data?"*, then *"Yes to
+   autocorrelation queueing"*): global Moran's I and local clusters over polygons, with the neighbours' rule stated. The
+   worked case is Rio de Janeiro's: whether ground temperature, once height is accounted for, is still clustered along
+   the coast; and dengue per 100,000, smoothed first. Settle first, as "Gap: spatial statistics" below asks, the question it
+   answers in a practitioner's words and what it must not be read as. Checked against PySAL in the lab.
+3. **Farrington for syndromic surveillance** (*"A few things we also have not finished - Farrington for syndromic
+   surveillance"*): Farrington flexible (Noufaily 2013) in Detect unusual counts, proposed 2026-11-21 and not decided
+   (below, under "Threads from 0.154.0 and 0.155.0"); checked against R's `surveillance`.
+4. **Microplanning for Nigeria's immunization example** (*"microplanning for nigeria immunization"*): Travel time over
+   ground is built (0.170.0 to 0.187.0); left are a state's every cell timed to the nearest facility and team routes as
+   line layers (below, under the line-layer and travel-time threads).
+5. **Works with no ISSN, typed as their sources type them** (the practitioner, on the open-access example's 2,593
+   works in one blank row of "Works in each journal": *"If no ISSN we have to put them in a different table or we use
+   the same table but have two types of entries - journals and non-journals. The non-journals should have their own
+   classification too - e.g., pre-print server, data set server (not sure if Zenodo only hosts data), or some other
+   scheme that works for non-journals."*). Read 2026-12-01 from the saved search: 2,095 name a venue (415 venues:
+   Research Square 270, medRxiv 142 and 19 under a second spelling, WMU ScholarWorks 138, Zenodo 107, bioRxiv 75,
+   eBooks, theses); 498 name none, 243 of them Europe PMC preprints (DOI prefixes 10.1101, 10.21203). OpenAlex states
+   two types, checked on six works: the venue's (`journal`, `repository`, `ebook platform`, …) and the work's
+   (`article`, `preprint`, `dataset`, `dissertation`, `book-chapter`, …). The venue's type alone lumps Research Square,
+   Zenodo and theses.fr together as `repository`; the work's type separates them, and Zenodo's work there was an
+   `article`, so Zenodo is not data alone. Proposed: the literature table gains `venue_type` and `work_type` as the
+   sources state them (Europe PMC's preprint records too), blank where none does, never guessed from a DOI prefix; and
+   a journal article whose source placed it in a repository (38 at "PubMed Central"; the PeerJ work had 4 locations)
+   takes the journal from OpenAlex's other locations where one has an ISSN. The example's search re-run to carry the
+   new fields. **One table** (the practitioner, 2026-12-01: *"One table"*), the types its first keys, so the journals
+   and the rest add up to the search.
+6. **WorldPop's list moved to R2025A, for 0.212** (the practitioner, 2026-12-01: *"For WorldPop list yes, add to TODO and
+   include in one upcoming batch."*). `widgets/worldpop-catalogue.json` (taken 2026-10-22) offers the 2000–2020 series
+   only; WorldPop's Global2 R2025A covers 2015 to 2030, counts and age-and-sex structures by country at 100 m and 1 km
+   (REST aliases `G2_CN_POP_R25A_100m`, `G2_CN_Age_R25A_100m` and their 1 km forms). Age and sex by district is what
+   experiment 220's population asks for. FuturePop's SSP projections to 2100 are not this item: totals only, global
+   zips of 3.8 GB ([the reading](docs/research/worldpop-future-population-2026-12-01.md)).
+7. Also queued today, below: the Sierra Leone heat map; the audit of exercised and unexercised widget features; fewer
+   satellite files read per period; the FETP informatics training's candidates
+   ([the reading](docs/research/fetp-informatics-training-2026-12-01.md)).
 
 ## Next, in order (2026-11-20; each item's status checked against the releases 2026-11-26)
 
@@ -122,7 +168,64 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   include the find literature workflow as a test of the widgets. We can do this after our open science worked example
   is rock solid."*): the DRC Ebola worked example gains a Find literature workflow on the Ebola, bats and mining
   question, the search the literature browser test already answers from recordings.
-- **0.210, agreed 2026-11-29:** the ontology audit's fixes (moved from 0.209 on 2026-11-30); Appraise works built ([232](docs/experiments/232-terms-looked-up-and-appraised.md));
+- **Carried from 0.209 to 0.210 (2026-11-30, when PR #14 was made ready to merge):** literature as data (each source's
+  results past its first page, journals by ISSN, every author with ORCID, institutions and countries, counts said as
+  works, the receipt naming its works in standard terms); the repository `example-2026-open-access-epi-journals`.
+  Compare point sets retired and the `webkit-time-and-workers` branch folded in went out in 0.209 after all (PR #14,
+  merged 2026-11-30, the practitioner's choice of the carried items).
+- **Study area refuses 23 of the world's 233 countries** (found 2026-12-01, building `example-2026-open-access-epi-journals`;
+  each country tried alone against `validateDrawnGeometry`): five cross the antimeridian (United States, Russia, New
+  Zealand, Kiribati, Fiji); Antarctica passes −85°; seventeen fail the checks a drawn outline must pass (an interior
+  ring outside its boundary, a part inside another, edges that cross), among them Australia, Japan, Indonesia, Italy,
+  Tanzania and Ireland, mostly from geoBoundaries' simplification. **Done 2026-12-01** (the practitioner chose it): an
+  outline still as published has its structure and coordinates checked, and nothing written for a drawn one. **Left:**
+  what a study area that crosses the antimeridian does to the steps reading its extent (a box from −180 to 180).
+- **An audit of widget features exercised and not exercised by the worked examples** (the practitioner, 2026-12-01:
+  *"An audit of exercised and unexercised widget features based on existing worked examples. We need to find out why we
+  have unexercised features."*). An audit, in `docs/audits/`. What is measured today is coarser: `npm run usage:widgets`
+  counts examples per widget, and `examples:uses` lists the widgets each pinned example uses, so a widget used once
+  counts as exercised whatever settings it was used with. The audit goes one level down, to each widget's settings and
+  forms (Chart's forms, Map's frames and panels, Sample a raster's quality rules, and the rest), read from the
+  pinned project files, and then asks of each unexercised one why: built for a question no example asks, superseded,
+  waiting on data, or never asked for. Chart 0.27.0's four forms are one current case: built for the Rio example on
+  2026-12-01 and exercised by it alone.
+- **Later: the sibling repositories under fieldwork-app** (the practitioner, 2026-12-01: *"Leave siblings for now, we
+  will do that later."*). The Validation Lab, the Ontology viewer and the example repositories are still under
+  digital-twin-ph, and their Pages addresses work. Moving them breaks every `digital-twin-ph.github.io` link, since GitHub
+  redirects repositories but not Pages: in the code, the docs, the examples, the Lab's pins and the address check's list.
+- **Next batch: a heat map of measles by district and month in the Sierra Leone example** (the practitioner, 2026-12-01:
+  *"Add for next batch."*). Total within groups counting cases by `Residential District` and onset month, drawn by
+  Chart's heat map (0.27.0), a district picked out by a click. Its data are semi-synthetic, so what it shows is not a
+  finding.
+- **Sample a raster reads three files where one is read** (the practitioner, 2026-12-01: *"Sample a raster here is
+  slow. Does this already run in a Rust GIS kernel?"*). It does: terrio decodes every cell (experiment 221). The time is
+  the network: 2,891 MODIS files at about 0.5 s each, measured at 48 files (experiment 182), with Chrome's six
+  connections to one host. Each period opens the value, quality and clear-day files, a header and a window each; the
+  clear-day file is opened where nothing reads it. Measure a 48-file run before and after reading only what is used.
+- **A project file holds each workflow's payloads inline** (found 2026-11-30, building `example-2026-open-access-epi-journals`):
+  three workflows reading one 60 MB literature search would carry it three times, and the world's countries likewise.
+  The example is one workflow with three branches for now. Measure what a shared payload by digest in the project
+  file would take; the payload store on the device already shares by digest.
+- **Copilot findings on PR #14 after its last push** come here, not onto the merged branch (the practitioner,
+  2026-11-30: *"If there are any more Copilot fixes needed for 0.209, can we include them in 0.210?"*). Each is
+  recorded as Copilot wrote it, its thread answered that it is carried and resolved, and fixed with a test that fails
+  first.
+- **An audit of what Overture Maps could add to Fieldwork's widgets** (the practitioner, 2026-11-30: *"let's conduct an
+  exhaustive audit for how Overture Maps can enhance various FW widgets"*), in `docs/audits/`: each Overture theme
+  (places, buildings, transportation, divisions, addresses, base) against each widget it could serve, starting from
+  Find health facilities' Overture source (`src/overture-places.ts`); coverage in the worked examples' countries, each
+  theme's licence, how it is read in a browser, and what it would replace or add, measured on one study area before
+  anything is proposed. Asks before downloading any file, with its name and size. Not scheduled.
+- **Read data from a FHIR server** (the practitioner, 2026-11-30: *"Can we make FW read data from a FHIR server?"*). As
+  a sixth tab of Tabular data, beside DHIS2: a server's address, one resource type and its search filters; every page
+  followed by the Bundle's `next` link; records flattened to a table by an HL7 SQL on FHIR view definition rather than a
+  mapping of our own; open servers first, then a bearer token from Credentials with a Check, SMART on FHIR later; the
+  receipt naming server, query, time and view. **Spike first**, as DHIS2's was: a local HAPI FHIR server in Docker
+  loaded with Synthea's synthetic patients (each download named, with its source and size, and approved first), to
+  measure CORS, paging and the time for 10,000 records from a page; whether the public HAPI test server answers a page,
+  read only. Synthetic patients only in tests and examples. **Open:** which resource first (Observation or Condition
+  proposed, the case-count shape the epidemiology widgets read). Not scheduled.
+- **0.210, agreed 2026-11-29:** the ontology audit's fixes (moved from 0.209 on 2026-11-30); Appraise works built ([232](docs/experiments/232-terms-looked-up-and-appraised.md); **built 2026-11-30**, with Table of appraised works for its marts; notes, the DOI check, full text in Fieldwork and the PRISMA figure not yet), its predefined tables the marts of the works (the practitioner, 2026-11-30: *"Appraise works for marts"*): works, one row per author, per country of a work, journal by year, decisions with reasons, notes; an NLP pipeline and parameters from literature recorded in 232 as a direction, not scheduled;
   **Edit records**, out of Data quality (the practitioner: *"For edit records move edit out of data quality"*), with
   records added and removed and the table downloaded as CSV ([214](docs/experiments/214-editing-a-table-inline.md));
   the Botswana walkthrough, its `geoBoundaries-BWA-ADM2.geojson` download approved the same day (*"OK for download of

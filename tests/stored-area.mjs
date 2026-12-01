@@ -9,6 +9,8 @@ export async function storedArea(page){
       open.onerror=()=>reject(open.error);
       open.onsuccess=()=>{const get=open.result.transaction('payloads','readonly').objectStore('payloads').get(params.areaRef);
         get.onsuccess=()=>resolve(get.result);get.onerror=()=>reject(get.error);};});
-    return {...params,geometry:area?.geometry??null,revisions:area?.revisions,fromStore:true};
+    // The units go with the outline since 2026-12-01.
+    const boundary=params.boundary&&area?.units&&!params.boundary.units?{...params.boundary,units:area.units}:params.boundary;
+    return {...params,boundary,geometry:area?.geometry??null,revisions:area?.revisions,fromStore:true};
   });
 }

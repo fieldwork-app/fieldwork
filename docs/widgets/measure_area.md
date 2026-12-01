@@ -1,6 +1,6 @@
 # Calculate area
 
-_Created 2026-11-20 · Updated 2026-11-20_
+_Created 2026-11-20 · Updated 2026-12-01_
 
 **How large the study area is.** The denominator of a density, in the unit you choose.
 
@@ -33,3 +33,15 @@ dialog, measures a made-up district step by step in the unit you have chosen.
 ## Where it is used
 
 No worked example uses it today.
+
+## History
+
+### 2026-12-01 · A published outline whose parts overlap is not measured (0.4.0)
+
+An outline kept as it was published may have parts that overlap: one reaching into another outside its hole, or edges
+that cross. Adding the parts would count that ground twice, so the step says so and measures nothing, and Configure…'s
+preview says the same. Parts that only share a border, as neighbouring municipalities do, are measured. Found by
+Copilot's reviews of the release.
+
+The world's 233 countries, as Study area holds them, are not measured: geoBoundaries' simplified files overlap at a few
+borders (Mexico and Guatemala, Honduras and Nicaragua among them), each country simplified on its own.

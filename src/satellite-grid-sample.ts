@@ -18,13 +18,16 @@ import {sinusoidal,projectBoundary,cellsIn,sumWindow,addSums,emptySums,modisPass
 /** One layer a product offers. `clear` is the layer counting clear days, where the product has one (temperature does,
  *  vegetation does not); `unit` is the layer's own where it differs from the product's (NDVI and EVI); `measures`
  *  completes the column's description: what the value is, and what it is not. */
-export interface GridLayer {label:string; variable:string; column:string; quality:string; clear?:string; unit?:string;
+export interface GridLayer {label:string; variable:string; column:string; quality?:string; clear?:string; unit?:string;
   measures?:string}
 /** `scale` multiplies a stored value into the unit. `statedScale` is what the files' own `scale_factor` tag says where
  *  that is not `scale`: vegetation's files say 10000, a divisor, and temperature's say 0.02, a multiplier. The same tag
  *  means opposite things in two products of one instrument (0.149.0), so the reader states which, rather than guess. */
-export interface GridReader {format:'modis-cog'; readOn:string; layers:Record<string,GridLayer>; scale:number; statedScale?:number;
-  fill:number; unit:string; projection:'modis-sinusoidal'; period?:string;
+/** `projection` 'geographic' is a north-up EPSG:4326 grid (Copernicus DEM, experiment 235), read without projecting.
+ *  `fill` null: the files declare no value for nothing retrieved. `timeless`: one surface, not a series, so it is
+ *  searched without dates and its rows are not periods. */
+export interface GridReader {format:'modis-cog'|'cog-geographic'; readOn:string; layers:Record<string,GridLayer>; scale:number; statedScale?:number;
+  fill:number|null; unit:string; projection:'modis-sinusoidal'|'geographic'; period?:string; timeless?:boolean;
   quality:{default:ModisQualityRule; rules?:ModisQualityRule[]; note:string}; token:string}
 /** The quality rules a reader offers: its own list, or temperature's three. */
 export const rulesOf=(reader:GridReader):ModisQualityRule[]=>reader.quality.rules??['produced-2k','good','produced'];
@@ -42,7 +45,7 @@ export const layerPhrase=(layer:GridLayer):string=>layer.measures?layer.label:`$
 const READERS=(fieldwork as unknown as {readers:Record<string,{format?:string}|string>}).readers;
 export const gridReaderFor=(product:SatelliteProduct):GridReader|null=>{
   const found=READERS[product.route.id];
-  return typeof found==='object'&&found.format==='modis-cog'?found as unknown as GridReader:null;};
+  return typeof found==='object'&&(found.format==='modis-cog'||found.format==='cog-geographic')?found as unknown as GridReader:null;};
 
 /** A place to read: an area, its parts gathered, or a point. */
 export type Place={id:string; name:string; kind:'area'; boundary:Boundary}|{id:string; name:string; kind:'point'; lon:number; lat:number};
@@ -64,14 +67,16 @@ export function areasFrom(features:readonly {id:string|number;name?:string;geome
 /** What one place holds in one period on one platform, tiles added. */
 export interface PlaceReading {placeId:string; period:string; end:string|null; platform:string; sums:AreaSums}
 
-interface Image {getOrigin():number[]; getResolution():number[]; getWidth():number; getHeight():number;
+interface Image {getOrigin():number[]; getResolution():number[]; getWidth():number; getHeight():number; registration?:'PixelIsArea'|'PixelIsPoint';
   readRasters(o:{window:number[]}):Promise<ArrayLike<number>[]>; getGDALMetadata?(sample?:number):Promise<Record<string,string>|null>}
 
 /** What the files said about their own values: how many stated their unit and scale factor, and that every one that
  *  did agreed with the product's. The practitioner, 2026-11-06: *"How do we know the unit is in K if we don't have a
  *  data dictionary?"* The file is the dictionary: each one is read for it, not only the first. */
 /** `saved`: how many files' readings came from this device rather than the network (2026-11-09). */
-export interface TagCheck {files:number; stated:number; saved?:number}
+/** `pointRegistered`: how many files placed their values at cell centres, so their grid was set half a cell out
+ *  (experiment 235). */
+export interface TagCheck {files:number; stated:number; saved?:number; pointRegistered?:number}
 type Open=(url:string)=>Promise<Image>;
 
 const tokens=new Map<string,{token:string;expires:number}>();
@@ -111,7 +116,7 @@ export const GRID_CONCURRENCY=6;
 /** A FILE READ ONCE PER SESSION. The Brazil lag workflow ran twice, once before its joins were set and once after, and
  *  read every file both times. Keyed by the file, the layer, the quality rule and the places, so a different study
  *  area or rule reads again. Lives as long as the page. */
-type FileResult={stated:boolean; period:string; end:string|null; platform:string; sums:(AreaSums|null)[]};
+type FileResult={stated:boolean; point?:boolean; period:string; end:string|null; platform:string; sums:(AreaSums|null)[]};
 const fileCache=new Map<string,FileResult>();
 /** Which of the files held in this page came from the device's saved readings, so a run says so even the second time. */
 const savedKeys=new Set<string>();
@@ -134,7 +139,9 @@ export async function readGridFiles(items:readonly CatalogItem[],reader:GridRead
   const attempts=Math.max(1,Math.floor(options.attempts??3)),retryMs=options.retryMs??1500;
   const where=placesKey(places);
   type Projected={b:Boundary;xy?:undefined}|{b?:undefined;xy:[number,number]};
-  const projected:Projected[]=places.map(p=>p.kind==='area'?{b:projectBoundary(p.boundary,(x,y)=>sinusoidal(x,y))}:{xy:sinusoidal(p.lon,p.lat)});
+  // A GEOGRAPHIC GRID is read in longitude and latitude as the places are given; MODIS's is projected into its sinusoid.
+  const project=reader.projection==='geographic'?(x:number,y:number):[number,number]=>[x,y]:(x:number,y:number)=>sinusoidal(x,y);
+  const projected:Projected[]=places.map(p=>p.kind==='area'?{b:reader.projection==='geographic'?p.boundary:projectBoundary(p.boundary,project)}:{xy:project(p.lon,p.lat)});
   const masks=new Map<string,({window:[number,number,number,number];mask:Uint8Array}|null)[]>();
   const results:FileResult[]=new Array(items.length);
   let token:string|null=null;
@@ -142,7 +149,7 @@ export async function readGridFiles(items:readonly CatalogItem[],reader:GridRead
     token??=await tokenFor(reader.token,fetcher);
     const href=(variable:string)=>{const f=item.files.find(x=>x.key===variable);
       if(!f)throw new Error(`Item ${item.id} has no ${variable} file.`);return `${f.href}${f.href.includes('?')?'&':'?'}${token}`;};
-    const [value,qc,clear]=await Promise.all([open(href(layer.variable)),open(href(layer.quality)),layer.clear?open(href(layer.clear)):null]);
+    const [value,qc,clear]=await Promise.all([open(href(layer.variable)),layer.quality?open(href(layer.quality)):null,layer.clear?open(href(layer.clear)):null]);
     // THE FILE'S OWN UNIT AND SCALE, read from every file. A file stating another stops the run, naming it, rather than
     // being converted on an assumption; a file stating none is counted and said.
     const md=await value.getGDALMetadata?.().catch(()=>null)??null;
@@ -176,11 +183,11 @@ export async function readGridFiles(items:readonly CatalogItem[],reader:GridRead
         if(!c)return;
         const [c0,r0,c1,r1]=c.window,w=c1-c0,n=w*(r1-r0),v=new Array<number>(n),q=new Array<number>(n),k=new Array<number>(n);
         for(let r=r0;r<r1;r++)for(let col=c0;col<c1;col++){
-          const src=(r-U[1]!)*UW+(col-U[0]!),dst=(r-r0)*w+(col-c0);v[dst]=V![src]!;q[dst]=Q![src]!;if(C)k[dst]=C[src]!;}
-        sums[index]=sumWindow(c.mask,v,q,C?k:null,reader.fill,x=>modisPasses(x,rule));
+          const src=(r-U[1]!)*UW+(col-U[0]!),dst=(r-r0)*w+(col-c0);v[dst]=V![src]!;if(Q)q[dst]=Q[src]!;if(C)k[dst]=C[src]!;}
+        sums[index]=sumWindow(c.mask,v,Q?q:null,C?k:null,reader.fill??Number.NaN,x=>modisPasses(x,rule));
       });
     }
-    return {stated,period,end,platform,sums};
+    return {stated,point:value.registration==='PixelIsPoint',period,end,platform,sums};
   };
   // A FAILED FILE IS TRIED AGAIN, then named. One "Failed to fetch" among 180 files stopped a live run on 2026-11-06,
   // naming nothing. A file that states the wrong unit is not retried: it would say the same again.
@@ -212,7 +219,7 @@ export async function readGridFiles(items:readonly CatalogItem[],reader:GridRead
   const merged=new Map<string,PlaceReading>();
   if(options.saved)tags.saved=(tags.saved??0)+items.filter(item=>savedKeys.has(`${item.id}|${layerKey}|${rule}|${where}`)).length;
   results.forEach(result=>{
-    tags.files++;if(result.stated)tags.stated++;
+    tags.files++;if(result.stated)tags.stated++;if(result.point)tags.pointRegistered=(tags.pointRegistered??0)+1;
     result.sums.forEach((sums,index)=>{
       const id=`${places[index]!.id}|${result.period}|${result.platform}`;
       const held=merged.get(id);
@@ -289,12 +296,19 @@ const plural=(n:number,one:string,many=one+'s')=>`${n.toLocaleString('en-US')} $
 export function gridSentence(c:GridCounts,reader:GridReader,layerKey:string,rule:ModisQualityRule,product:SatelliteProduct,
   kind:'area'|'point',asked?:ReportUnit,tags?:TagCheck):string{
   const layer=reader.layers[layerKey]!,unit=reportUnit(reader,asked,layer),stated=unitOf(reader,layer),scale=reader.statedScale??reader.scale;
-  return `Read ${plural(c.files,'file')} of ${product.route.label} at ${plural(c.places,kind==='area'?'area':'point')} over `
-    +`${plural(c.periods,`${reader.period??'8-day'} period`)}: ${plural(c.rows,'row')}, one per ${kind} per period per satellite, Terra and Aqua kept apart. `
-    +`${c.passing} hold a mean of passing cells; ${c.belowQuality} have values none of which passed, ${c.noRetrieval} no retrieval, `
-    +`${c.noCell} no cell in the ${kind==='area'?'area':'grid'}. ${layerPhrase(layer)}${unit===layer.label?', unitless':` in ${unit}`}`
+  // ONE SURFACE, NOT A SERIES (experiment 235): a terrain model has no periods and no second satellite to keep apart.
+  const opening=reader.timeless
+    ?`Read ${plural(c.files,'file')} of ${product.route.label} at ${plural(c.places,kind==='area'?'area':'point')}: `
+      +`${plural(c.rows,'row')}, one per ${kind}. The product is one surface, not a series; its files carry one catalogue date. `
+      +`${c.passing} hold a mean of the cells with a value; ${c.noRetrieval} have no cell with a value, ${c.noCell} no cell in the ${kind==='area'?'area':'grid'}. `
+    :`Read ${plural(c.files,'file')} of ${product.route.label} at ${plural(c.places,kind==='area'?'area':'point')} over `
+      +`${plural(c.periods,`${reader.period??'8-day'} period`)}: ${plural(c.rows,'row')}, one per ${kind} per period per satellite, Terra and Aqua kept apart. `
+      +`${c.passing} hold a mean of passing cells; ${c.belowQuality} have values none of which passed, ${c.noRetrieval} no retrieval, `
+      +`${c.noCell} no cell in the ${kind==='area'?'area':'grid'}. `;
+  return opening+`${layerPhrase(layer)}${unit===layer.label?', unitless':` in ${unit}`}`
     +`${conversionSays(reader,unit)?` (the file states ${reader.unit}; ${conversionSays(reader,unit)})`:''}, `
     +`${kind==='area'?'over the cells whose centre is in the area':'in the cell containing the point'}, quality rule: ${MODIS_RULES[rule]}. `
+    +(tags?.pointRegistered?`${tags.pointRegistered===tags.files?'Every file':`${tags.pointRegistered} of ${tags.files} files`} placed its values at cell centres, so each cell was set half a cell out from the file's first value. `:'')
     +(layer.measures?'':`Land surface temperature is the ground's, not the air's. `)+'Nothing was filled.'
     +(reader.statedScale?` Each stored value was divided by ${reader.statedScale}, the files' scale factor, which for this product is a divisor.`:'')
     +(tags?(tags.stated===tags.files?` Every file stated its unit as ${stated} and its scale factor as ${scale}, and was read by them.`
@@ -314,7 +328,7 @@ export function gridFacts(entity:string,c:GridCounts,reader:GridReader,layerKey:
     +`  fw:satelliteValueUnit ${q(unit)};\n`
     +(conversionSays(reader,unit)?`  fw:unitAsStated ${q(reader.unit)};\n  fw:unitConversion ${q(conversionSays(reader,unit)!)};\n`:'')
     +`  fw:cellConvention ${q(CELL_CONVENTIONS[kind])};\n`
-    +`  fw:qualityVariable ${q(layer.quality)};\n  fw:qualityRule ${q(MODIS_RULES[rule])};\n`
+    +(layer.quality?`  fw:qualityVariable ${q(layer.quality)};\n`:'')+`  fw:qualityRule ${q(MODIS_RULES[rule])};\n`
     +`  fw:filesRead ${n(c.files)};\n  fw:filesFromDevice ${n(saved)};\n  fw:placesSampled ${n(c.places)};\n  fw:rowsWritten ${n(c.rows)};\n`
     +`  fw:rowsPassing ${n(c.passing)};\n  fw:rowsBelowQuality ${n(c.belowQuality)};\n  fw:rowsNoRetrieval ${n(c.noRetrieval)};\n`
     +`  fw:rowsNoCell ${n(c.noCell)};\n  fw:completenessRead true;\n  fw:imputed false.\n`;

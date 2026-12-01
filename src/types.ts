@@ -116,7 +116,7 @@ export interface BoundaryProvenance {
    *  The parts of `geometry` are in this order, so `units[i]` names part i. Optional because
    *  every study area saved before 2026-10-24 has none, and a boundary with one unit does not
    *  need it. */
-  units?:{id:string;name:string}[];
+  units?:{id:string;name:string;code?:string}[];
   /** The authority that drew it, e.g. "Referenciel Geographique Commun, OCHA DR Congo". */
   source:string;
   licence:string;
@@ -593,6 +593,11 @@ export interface ParamsByType {
     /** Cochrane systematic reviews only (2026-11-30). */ cochraneOnly?:boolean;
     /** Preprints, medRxiv's among them, kept unless left out (2026-11-30). */ preprints?:'include'|'exclude';
     search?:import('./literature-search.js').LiteratureHistory;searchRef?:string};
+  /** APPRAISE WORKS (experiment 232): the decisions, each a person's with who and when, appended and never written over,
+   *  kept in the payload store under `appraisalRef`. A run reads them and never reaches a network. */
+  appraise_works:{label:string;includedOnly?:boolean;appraisal?:import('./appraise-works.js').Appraisal;appraisalRef?:string};
+  /** ONE OF APPRAISE WORKS' MARTS (2026-11-30): which table to make from the works it appraised. */
+  appraised_works_table:{label:string;mart:import('./appraise-marts.js').Mart};
   map_terms_to_vocabulary:{label:string;column:string;
     /** WHICH PUBLISHED VOCABULARY the terms are mapped to. One today; the name says "a vocabulary" because adding
      *  GeoNames or a clinical code system is a value here rather than another widget. */
@@ -774,7 +779,9 @@ export interface ParamsByType {
   chart_output:{label:string; section?:import('./notes.js').FigureSection|'none';
     /** WHAT IS DRAWN: bars (the default), or who infected whom as chains over time (experiment 200, step 5), with the
      *  columns naming each case, its infector and its date. */
-    figure?:'bars'|'tree'|'pyramid'|'stacked'|'series';
+    figure?:'bars'|'tree'|'pyramid'|'stacked'|'series'|import('./chart-points.js').PointForm;
+    /** EVERY ROW A MARK (experiment 235): the columns the dots, range, heat map or two-number forms read. */
+    points?:import('./chart-points.js').PointSettings;
     /** SERIES TOGETHER (2026-11-21): with figure 'series', each value of `panelsBy` drawn in one panel as bars, a line or a
      *  dashed line; only those given a mark are drawn, where any is. `signals`: the periods where the series `from` is 1,
      *  marked by a triangle on the series `on`, with a label in the legend. */

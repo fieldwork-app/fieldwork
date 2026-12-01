@@ -17,9 +17,26 @@ import {checkQuery,translate,pmcSummaryUrl,type ConceptBlock,type LiteratureQuer
 
 export const SEARCHED_SOURCES:readonly LiteratureSource[]=['openalex','europe-pmc','pmc'];
 import {SOURCE_NAMES} from './literature-sources.js';
+import {SITE_URL} from './site.js';
 export {SOURCE_NAMES};
 
 /** One work as kept: enough to cite it, find it again and judge it, from whichever sources found it. */
+/** ONE AUTHOR OF A WORK, AS ITS SOURCE DESCRIBED THEM (2026-11-30, literature as data: every author, with ORCID,
+ *  institutions and countries). OpenAlex gives institutions with their ROR IDs and countries; Europe PMC and Crossref an
+ *  affiliation as written; PubMed Central the name alone. Nothing is inferred: a country is kept only where a source
+ *  stated it. */
+export interface Authorship {
+  name:string;
+  /** The bare iD, 0000-0000-0000-0000. */
+  orcid?:string;
+  position?:'first'|'middle'|'last';
+  corresponding?:boolean;
+  institutions?:{name:string;ror?:string;country?:string}[];
+  /** ISO 3166-1 alpha-2, as the source stated them. */
+  countries?:string[];
+  /** Affiliations as written, where the source gave text and no institution. */
+  affiliations?:string[];
+}
 export interface Work {
   /** The DOI, lower case, where any source gave one; otherwise the first source's own identifier. */
   key:string;
@@ -28,7 +45,17 @@ export interface Work {
   year?:number;
   /** The first three authors as written by the source, then how many more. */
   authors:string;
+  /** Every author, as the source described them. */
+  authorships?:Authorship[];
   venue?:string;
+  /** THE JOURNAL BY ITS ISSN (2026-11-30, literature as data: by name, one journal counted twice under two spellings).
+   *  `issns` every ISSN a source gave; `issn` the linking ISSN (ISSN-L) where OpenAlex states it, otherwise the first
+   *  given; `journal` OpenAlex's name for that ISSN-L. Set across a search by `linkJournals`. */
+  issn?:string;
+  issns?:string[];
+  /** 'name' where the ISSN came from the one journal in the search with this work's journal name, its source giving none. */
+  issnBy?:'name';
+  journal?:string;
   citedBy?:number;
   openAccess?:boolean;
   /** Each source's own words for it: OpenAlex's status (gold, green...), Europe PMC's licence, Semantic Scholar's PDF. */
@@ -48,8 +75,12 @@ export interface SourceSearch {
   message?:string;
   /** What the source said it held. */
   reported?:number;
-  /** How many it returned, which is the first page. */
+  /** How many works it returned, over every page read. */
   received:number;
+  /** How many requests reading it took (2026-11-30: every page, not the first). */
+  pages?:number;
+  /** Why reading stopped before the source's last page, where it did: asked to, refused part way, or a source's limit. */
+  stopped?:string;
   notes:string[];
 }
 export interface LiteratureSearchRun {
@@ -77,15 +108,25 @@ export function readCrossref(body:unknown):Work|undefined{
   const m=((body as {message?:Record<string,unknown>})?.message)??undefined;
   if(!m)return undefined;
   const doi=normalDoi(m.DOI);if(!doi)return undefined;
-  const names=((m.author??[]) as {given?:string;family?:string;name?:string}[])
-    .map(a=>text(a.name)||[text(a.given),text(a.family)].filter(Boolean).join(' ')).filter(Boolean);
+  type CrAuthor={given?:string;family?:string;name?:string;ORCID?:string;affiliation?:{name?:string}[]};
+  const authorships:Authorship[]=((m.author??[]) as CrAuthor[]).map(a=>{
+    const name=text(a.name)||[text(a.given),text(a.family)].filter(Boolean).join(' '),orcid=orcidOf(a.ORCID);
+    const affiliations=(a.affiliation??[]).map(x=>text(x.name)).filter(Boolean);
+    return {name,...(orcid?{orcid}:{}),...(affiliations.length?{affiliations}:{})};}).filter(a=>a.name);
+  const names=authorships.map(a=>a.name);
   const year=num(((m.issued as {'date-parts'?:unknown[][]}|undefined)?.['date-parts']?.[0]?.[0]));
   const venue=text(((m['container-title']??[]) as string[])[0]);
+  const issns=issnList((m.ISSN??[]) as unknown[]);
   return {key:doi,doi,title:text(((m.title??[]) as string[])[0])||'(no title)',...(year!==undefined?{year}:{}),
-    authors:authorLine(names),...(venue?{venue}:{}),ids:{},foundIn:[]};
+    authors:authorLine(names),...(authorships.length?{authorships}:{}),...(venue?{venue}:{}),...(issns.length?{issn:issns[0],issns}:{}),ids:{},foundIn:[]};
 }
 
 const text=(v:unknown)=>typeof v==='string'?v.trim():'';
+const orcidOf=(v:unknown)=>{const m=text(v).match(/(\d{4}-\d{4}-\d{4}-\d{3}[\dX])$/);return m?m[1]:undefined;};
+const rorOf=(v:unknown)=>{const m=text(v).match(/(0[a-z0-9]{8})$/);return m?m[1]:undefined;};
+const countryList=(v:unknown)=>[...new Set((Array.isArray(v)?v:[]).map(c=>text(c).toUpperCase()).filter(c=>/^[A-Z]{2}$/.test(c)))];
+/** ISSNs as written by a source, kept when they are ISSNs, upper case, each once. */
+const issnList=(values:unknown[]):string[]=>[...new Set(values.map(v=>text(v).toUpperCase()).filter(v=>/^\d{4}-\d{3}[\dX]$/.test(v)))];
 const num=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?v:typeof v==='string'&&/^\d+$/.test(v)?Number(v):undefined;
 export const normalDoi=(doi:unknown):string|undefined=>{
   const d=text(doi).toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//,'').replace(/^doi:/,'');
@@ -126,11 +167,23 @@ export function readOpenAlex(body:unknown):{reported?:number;works:Work[]}{
   const works=(b?.results??[]).map(r=>{
     const doi=normalDoi(r.doi),id=text(r.id).replace('https://openalex.org/','');
     const oa=(r.open_access??{}) as {is_oa?:boolean;oa_status?:string};
-    const names=((r.authorships??[]) as {author?:{display_name?:string}}[]).map(a=>text(a.author?.display_name)).filter(Boolean);
-    const venue=text(((r.primary_location??{}) as {source?:{display_name?:string}|null}).source?.display_name);
+    type OaAuthorship={author_position?:string;is_corresponding?:boolean;countries?:unknown;author?:{display_name?:string;orcid?:string};
+      institutions?:{display_name?:string;ror?:string;country_code?:string}[]};
+    const authorships:Authorship[]=((r.authorships??[]) as OaAuthorship[]).filter(a=>text(a.author?.display_name)).map(a=>{
+      const institutions=(a.institutions??[]).filter(i=>text(i.display_name)).map(i=>({name:text(i.display_name),
+        ...(rorOf(i.ror)?{ror:rorOf(i.ror)}:{}),...(countryList([i.country_code]).length?{country:countryList([i.country_code])[0]}:{})}));
+      const countries=countryList(a.countries),position=text(a.author_position);
+      return {name:text(a.author?.display_name),...(orcidOf(a.author?.orcid)?{orcid:orcidOf(a.author?.orcid)}:{}),
+        ...(position==='first'||position==='middle'||position==='last'?{position}:{}),...(a.is_corresponding?{corresponding:true}:{}),
+        ...(institutions.length?{institutions}:{}),...(countries.length?{countries}:{})};});
+    const names=authorships.map(a=>a.name);
+    const from=((r.primary_location??{}) as {source?:{display_name?:string;issn_l?:string;issn?:unknown[]}|null}).source;
+    const venue=text(from?.display_name),issns=issnList([from?.issn_l,...(from?.issn??[])]),linking=issnList([from?.issn_l])[0];
     return {key:doi??`openalex:${id}`,...(doi?{doi}:{}),title:text(r.title)||'(no title)',
       ...(num(r.publication_year)!==undefined?{year:num(r.publication_year)}:{}),authors:authorLine(names),
-      ...(venue?{venue}:{}),...(num(r.cited_by_count)!==undefined?{citedBy:num(r.cited_by_count)}:{}),
+      ...(authorships.length?{authorships}:{}),
+      ...(venue?{venue}:{}),...(issns.length?{issn:linking??issns[0],issns}:{}),...(linking&&venue?{journal:venue}:{}),
+      ...(num(r.cited_by_count)!==undefined?{citedBy:num(r.cited_by_count)}:{}),
       ...(typeof oa.is_oa==='boolean'?{openAccess:oa.is_oa}:{}),...(oa.oa_status?{openAccessDetail:`OpenAlex: ${oa.oa_status}`}:{}),
       ...(invertedAbstract(r.abstract_inverted_index)?{abstract:invertedAbstract(r.abstract_inverted_index)}:{}),
       ids:{openalex:id},foundIn:['openalex' as const]} satisfies Work;
@@ -141,13 +194,19 @@ export function readEuropePmc(body:unknown):{reported?:number;works:Work[]}{
   const b=body as {hitCount?:number;resultList?:{result?:Record<string,unknown>[]}};
   const works=(b?.resultList?.result??[]).map(r=>{
     const doi=normalDoi(r.doi),id=text(r.id),source=text(r.source);
-    const authors=((r.authorList as {author?:{fullName?:string}[]}|undefined)?.author??[]).map(a=>text(a.fullName)).filter(Boolean);
-    const journal=text(((r.journalInfo??{}) as {journal?:{title?:string}}).journal?.title);
+    type EpAuthor={fullName?:string;authorId?:{type?:string;value?:string};authorAffiliationDetailsList?:{authorAffiliation?:{affiliation?:string}[]}};
+    const authorships:Authorship[]=((r.authorList as {author?:EpAuthor[]}|undefined)?.author??[]).filter(a=>text(a.fullName)).map(a=>{
+      const affiliations=(a.authorAffiliationDetailsList?.authorAffiliation??[]).map(x=>text(x.affiliation)).filter(Boolean);
+      const orcid=a.authorId?.type==='ORCID'?orcidOf(a.authorId.value):undefined;
+      return {name:text(a.fullName),...(orcid?{orcid}:{}),...(affiliations.length?{affiliations}:{})};});
+    const authors=authorships.map(a=>a.name);
+    const j=((r.journalInfo??{}) as {journal?:{title?:string;issn?:string;essn?:string}}).journal;
+    const journal=text(j?.title),issns=issnList([j?.issn,j?.essn]);
     const oa=text(r.isOpenAccess);
     return {key:doi??`europe-pmc:${source}:${id}`,...(doi?{doi}:{}),title:text(r.title).replace(/\.$/,'')||'(no title)',
       ...(num(r.pubYear)!==undefined?{year:num(r.pubYear)}:{}),
-      authors:authors.length?authorLine(authors):text(r.authorString).replace(/\.$/,''),
-      ...(journal?{venue:journal}:{}),...(num(r.citedByCount)!==undefined?{citedBy:num(r.citedByCount)}:{}),
+      authors:authors.length?authorLine(authors):text(r.authorString).replace(/\.$/,''),...(authorships.length?{authorships}:{}),
+      ...(journal?{venue:journal}:{}),...(issns.length?{issn:issns[0],issns}:{}),...(num(r.citedByCount)!==undefined?{citedBy:num(r.citedByCount)}:{}),
       ...(oa?{openAccess:oa==='Y'}:{}),...(text(r.license)?{openAccessDetail:`Europe PMC: ${text(r.license)}`}:{}),
       ...(text(r.abstractText)?{abstract:text(r.abstractText).replace(/<[^>]+>/g,'')}:{}),
       ids:{...(text(r.pmid)?{pmid:text(r.pmid)}:{}),...(text(r.pmcid)?{pmcid:text(r.pmcid)}:{})},foundIn:['europe-pmc' as const]} satisfies Work;
@@ -163,11 +222,12 @@ export function readPmc(body:unknown,reported?:number):{reported?:number;works:W
     const ids=((r.articleids??[]) as {idtype?:string;value?:string}[]);
     const idOf=(t:string)=>text(ids.find(x=>x.idtype===t)?.value);
     const doi=normalDoi(idOf('doi')),pmcid=idOf('pmcid')||`PMC${uid}`,pmid=idOf('pmid');
-    const names=((r.authors??[]) as {name?:string}[]).map(a=>text(a.name)).filter(Boolean);
+    const names=((r.authors??[]) as {name?:string;authtype?:string}[]).filter(a=>!a.authtype||a.authtype==='Author').map(a=>text(a.name)).filter(Boolean);
     const year=num(text(r.pubdate).slice(0,4));
     return {key:doi??`pmc:${pmcid}`,...(doi?{doi}:{}),title:text(r.title).replace(/\.$/,'')||'(no title)',
-      ...(year!==undefined?{year}:{}),authors:authorLine(names),
+      ...(year!==undefined?{year}:{}),authors:authorLine(names),...(names.length?{authorships:names.map(name=>({name}))}:{}),
       ...(text(r.fulljournalname)||text(r.source)?{venue:text(r.fulljournalname)||text(r.source)}:{}),
+      ...(issnList([r.issn,r.essn]).length?{issn:issnList([r.issn,r.essn])[0],issns:issnList([r.issn,r.essn])}:{}),
       openAccessDetail:'PubMed Central: free to read',
       ids:{pmcid,...(pmid?{pmid}:{})},foundIn:['pmc' as const]} satisfies Work;
   });
@@ -186,16 +246,68 @@ const READERS:Record<'openalex'|'europe-pmc',(body:unknown)=>{reported?:number;w
 
 /** ONE WORK PER DOI, found by however many sources. A work with no DOI cannot be matched and is kept once per source
  *  that found it, which the receipt counts. The first source's fields are kept; later ones fill what it lacked. */
+/** THE WORKS AS JSON LINES (the practitioner, 2026-11-30: "Perhaps save this as JSON or JSONL to capture the details of
+ *  the results"): one work a line, every field kept, its authors with ORCID, institutions and countries, its journal
+ *  linked by ISSN, and the works added by hand after the searched ones. A table holds one view; this holds them all. */
+export function worksJsonl(run:LiteratureSearchRun,added:readonly {work:Work;by:{name:string};at:string;via:string}[]=[]):string{
+  const found=new Set(run.works.map(w=>w.key));
+  const byHand=added.filter(a=>!found.has(a.work.key));
+  const all=linkJournals([...run.works,...byHand.map(a=>a.work)]);
+  return all.map((w,i)=>JSON.stringify(linked(i<run.works.length?w:{...w,addedBy:byHand[i-run.works.length]!.by.name,
+    addedAt:byHand[i-run.works.length]!.at,foundBy:byHand[i-run.works.length]!.via}))).join('\n')+(all.length?'\n':'');
+}
+/** EACH LINE IN STANDARD TERMS (2026-11-30, the receipt pointing to the store): the work is its DOI's IRI, a
+ *  dcterms:BibliographicResource; its journal a bibo:Journal by ISSN (BIBO gives an ISSN to a journal, not an article);
+ *  an author with an ORCID iD is that iD's IRI. The context, `ontology/literature-works.context.jsonld`, names the rest.
+ *  Read against DCMI Terms, BIBO 1.3, DCAT 3 and SPDX 2.2 on 2026-11-30. */
+export const WORKS_CONTEXT=`${SITE_URL}ontology/literature-works.context.jsonld`;
+function linked(w:Work&{addedBy?:string;addedAt?:string;foundBy?:string}):Record<string,unknown>{
+  const {issn,issns,journal,authorships,...rest}=w;
+  return {'@context':WORKS_CONTEXT,'@id':w.doi?`https://doi.org/${w.doi}`:w.ids.openalex?`https://openalex.org/${w.ids.openalex}`:`urn:fieldwork:work:${w.key}`,
+    '@type':'BibliographicResource',...rest,
+    // THE ORDER IN bibo:authorList, EACH AUTHOR ALSO A dcterms:creator (Copilot's second review of PR #15): with the list
+    // under dcterms:creator, the list itself was the creator and a query for a work's creators found none. An author with
+    // no ORCID iD is a node of this line, so the list and the creator name the same author.
+    ...(authorships?.length?(ids=>({authorships:authorships.map((a,i)=>({'@id':ids[i],...a})),creators:ids}))(
+      authorships.map((a,i)=>a.orcid?`https://orcid.org/${a.orcid}`:`_:author${i+1}`)):{}),
+    ...(issn||journal?{partOf:{'@type':'Journal',...(journal?{title:journal}:{}),...(issn?{issn}:{}),...(issns?.length?{issns}:{})}}:{})};
+}
+/** ONE JOURNAL, ONE ISSN, ACROSS THE SOURCES (2026-11-30). OpenAlex names each journal's linking ISSN (ISSN-L) and the
+ *  others it goes by; a work another source placed under any of those is given the same ISSN-L and OpenAlex's name for
+ *  it. A journal OpenAlex did not name in this search keeps the first ISSN its source gave. The source's own spelling
+ *  stays in `venue`. */
+export function linkJournals(works:readonly Work[]):Work[]{
+  const known=new Map<string,{issn:string;journal:string}>();
+  for(const w of works)if(w.ids.openalex&&w.journal&&w.issn)for(const x of [w.issn,...(w.issns??[])])if(!known.has(x))known.set(x,{issn:w.issn,journal:w.journal});
+  const byIssn=works.map(w=>{const hit=[w.issn,...(w.issns??[])].map(x=>x&&known.get(x)).find(Boolean);
+    return hit?{...w,issn:hit.issn,journal:hit.journal}:w;});
+  // BY NAME, WHERE THE NAME IS ONE JOURNAL'S (2026-12-01): PubMed Central's summaries carry no ISSN, and the Pan African
+  // Medical Journal counted as two journals. A name two ISSNs share in the search links nothing.
+  const fold=(v?:string)=>(v??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const named=new Map<string,Map<string,string>>();
+  for(const w of byIssn)if(w.issn)for(const name of [w.venue,w.journal]){const f=fold(name);if(!f)continue;
+    const held=named.get(f)??new Map<string,string>();held.set(w.issn,w.journal??w.venue??'');named.set(f,held);}
+  return byIssn.map(w=>{
+    if(w.issn)return w;
+    const held=named.get(fold(w.venue));
+    if(!held||held.size!==1)return w;
+    const [issn,journal]=[...held][0]!;
+    return {...w,issn,...(journal?{journal}:{}),issnBy:'name' as const};});
+}
 export function mergeWorks(lists:Work[][]):Work[]{
   const byKey=new Map<string,Work>();
   for(const list of lists)for(const w of list){
     const held=byKey.get(w.key);
     if(!held){byKey.set(w.key,structuredClone(w));continue;}
-    for(const field of ['year','venue','citedBy','openAccess','abstract'] as const)
+    for(const field of ['year','venue','issn','journal','citedBy','openAccess','abstract'] as const)
       if(held[field]===undefined&&w[field]!==undefined)(held as unknown as Record<string,unknown>)[field]=w[field];
     if(w.openAccessDetail&&!held.openAccessDetail?.includes(w.openAccessDetail))
       held.openAccessDetail=[held.openAccessDetail,w.openAccessDetail].filter(Boolean).join('; ');
     held.ids={...w.ids,...held.ids};
+    // THE FULLEST DESCRIPTION OF THE AUTHORS: institutions and countries over affiliations as text over names alone.
+    const detail=(a?:Authorship[])=>(a??[]).reduce((n,x)=>n+(x.institutions?.length?4:0)+(x.affiliations?.length?2:0)+(x.orcid?1:0),0)+(a?.length?1:0);
+    if(detail(w.authorships)>detail(held.authorships))held.authorships=w.authorships;
+    if(w.issns?.length)held.issns=[...new Set([...(held.issns??[]),...w.issns])];
     for(const s of w.foundIn)if(!held.foundIn.includes(s))held.foundIn.push(s);
   }
   return [...byKey.values()];
@@ -211,9 +323,13 @@ export interface SearchOptions {
   fetchJson:(url:string,headers:Record<string,string>)=>Promise<Answer>;
   keys?:Partial<Record<LiteratureSource,string>>;
   now?:()=>Date;
-  /** Waits before a retry. Given, so tests do not wait. */
+  /** Waits before a retry, and between PubMed Central's requests. Given, so tests do not wait. */
   wait?:(ms:number)=>Promise<void>;
   id?:string;
+  /** Told after every page: how many works one source has given so far, of how many it holds. */
+  onProgress?:(p:{source:LiteratureSource;received:number;reported?:number})=>void;
+  /** Stops reading after the page in hand; what was read is kept, and said to be partial. */
+  signal?:AbortSignal;
 }
 
 /** THE KEY, IN THE HEADER EACH SOURCE TAKES: both allowed a browser to send it (preflight read 2026-11-28), so it
@@ -240,6 +356,93 @@ function refusal(source:LiteratureSource,status:number,keyed:boolean):string{
   return `${name} answered ${status}.`;
 }
 
+/** OPENALEX READS 10,000 WORKS WITHOUT A KEY (measured 2026-11-30): page numbers stop there, and a cursor, which goes
+ *  further, answers 401 without a key. */
+export const OPENALEX_KEYLESS_LIMIT=10_000;
+/** PUBMED CENTRAL LISTS A SEARCH'S IDS 10,000 AT A TIME, its summaries 200 at a time, at most three requests a second
+ *  without a key. */
+export const PMC_ID_PAGE=10_000,PMC_SUMMARY_BATCH=200,PMC_GAP_MS=350;
+const withParams=(url:string,set:Record<string,string>)=>{const u=new URL(url);for(const [k,v] of Object.entries(set))u.searchParams.set(k,v);return u.toString();};
+const n=(x:number)=>x.toLocaleString('en-US');
+
+/** EVERY PAGE A SOURCE HOLDS (2026-11-30, literature as data: the first page is ranked by relevance, so a ranking or a
+ *  curve drawn from it is of the ranking, not of the literature). Read until the source has given all it holds, a
+ *  limit of its own is met, a page is refused, or the person stops it; what was read is kept, and why it stopped said. */
+async function readEveryPage(source:LiteratureSource,first:string,body:unknown,notes:string[],opts:SearchOptions):
+  Promise<{outcome:'answered'|'refused'|'failed';message?:string;works:Work[];reported?:number;pages:number;stopped?:string;notes:string[]}>{
+  const name=SOURCE_NAMES[source],wait=opts.wait??(ms=>new Promise(r=>setTimeout(r,ms)));
+  const asked=()=>opts.signal?.aborted===true;
+  const tell=(received:number,reported?:number)=>opts.onProgress?.({source,received,...(reported!==undefined?{reported}:{})});
+  let pages=1,stopped:string|undefined;
+  const halted=(status:number,read:number)=>`${name} refused page ${pages+1} (${status}); the ${n(read)} works read before it are kept.`;
+  if(source==='pmc'){
+    const found=(body as {esearchresult:{count:string;idlist?:string[];querytranslation?:string}}).esearchresult;
+    const ids=[...(found.idlist??[])],reported=num(found.count);
+    if(found.querytranslation)notes=[...notes,`PubMed Central searched: ${found.querytranslation}`];
+    const reachable=Math.min(reported??ids.length,PMC_ID_PAGE);
+    while(ids.length<reachable&&!asked()){
+      await wait(PMC_GAP_MS);
+      const more=await ask(source,withParams(first,{retstart:String(ids.length)}),opts);
+      if(more.status<200||more.status>=300){stopped=halted(more.status,0);break;}
+      const list=(more.body as {esearchresult?:{idlist?:unknown}})?.esearchresult?.idlist;pages++;
+      if(!Array.isArray(list)||!list.length)break;
+      ids.push(...list.map(String));
+    }
+    if(reported!==undefined&&reported>PMC_ID_PAGE)notes=[...notes,`PubMed Central lists ${n(PMC_ID_PAGE)} of a search's works; `
+      +`${n(reported-PMC_ID_PAGE)} more are not read. Narrow the search to read them all.`];
+    const works:Work[]=[];let described=0;
+    for(let at=0;at<ids.length;at+=PMC_SUMMARY_BATCH){
+      if(asked()){stopped=`Stopped when asked, after ${n(works.length)} of ${n(ids.length)} works.`;break;}
+      const batch=ids.slice(at,at+PMC_SUMMARY_BATCH);
+      await wait(PMC_GAP_MS);
+      const summary=await opts.fetchJson(pmcSummaryUrl(batch),{});
+      if(summary.status<200||summary.status>=300){
+        if(!works.length)return {outcome:'refused',message:refusal(source,summary.status,false),works:[],pages,notes};
+        stopped=halted(summary.status,works.length);break;}
+      pages++;
+      // A SUMMARY THAT IS NOT ONE IS NOT AN ANSWER (PR #14's Copilot review): a 200 carrying {error:"..."} was read as a
+      // source that found nothing. The envelope and the records asked for are checked; a record missing is said.
+      const result=(summary.body as {result?:{uids?:unknown}}|undefined)?.result;
+      const uids=Array.isArray(result?.uids)?(result!.uids as unknown[]).map(String):undefined;
+      const missing=uids?batch.filter(id=>!uids.includes(String(id))).length:batch.length;
+      if(!uids||missing===batch.length){
+        const said=text((summary.body as {error?:unknown}|undefined)?.error);
+        if(!works.length)return {outcome:'failed',message:`PubMed Central found ${n(ids.length)} work${ids.length===1?'':'s'} but did not describe them`
+          +(said?`: ${said}`:'')+'. Nothing is known about what they are.',works:[],pages,notes};
+        stopped=`PubMed Central did not describe the works from ${n(at+1)} on${said?`: ${said}`:''}; the ${n(works.length)} before them are kept.`;break;}
+      described+=batch.length-missing;
+      works.push(...readPmc(summary.body).works);tell(works.length,reported);
+    }
+    if(!stopped&&described<ids.length)
+      notes=[...notes,`PubMed Central described ${n(described)} of the ${n(ids.length)} works it found; the other ${n(ids.length-described)} are not in this search.`];
+    return {outcome:'answered',works,...(reported!==undefined?{reported}:{}),pages,...(stopped?{stopped}:{}),notes};
+  }
+  const reader=READERS[source];
+  let page=reader(body),works=[...page.works],last=body;
+  const reported=page.reported;tell(works.length,reported);
+  const keyed=source==='openalex'&&!!opts.keys?.openalex;
+  while(reported!==undefined&&works.length<reported&&page.works.length){
+    if(asked()){stopped=`Stopped when asked, after ${n(works.length)} of ${n(reported)} works.`;break;}
+    let next:string|undefined;
+    if(source==='openalex'){
+      if(keyed){const cursor=text((last as {meta?:{next_cursor?:unknown}})?.meta?.next_cursor);next=cursor?withParams(first,{cursor}):undefined;}
+      else{const size=Number(new URL(first).searchParams.get('per_page')??'25');
+        if((pages+1)*size>OPENALEX_KEYLESS_LIMIT){
+          stopped=`OpenAlex gives ${n(OPENALEX_KEYLESS_LIMIT)} works without a key; ${n(reported-works.length)} more need an OpenAlex key in Credentials.`;break;}
+        next=withParams(first,{page:String(pages+1)});}
+    }else{
+      const was=new URL(first).searchParams.get('cursorMark'),cursor=text((last as {nextCursorMark?:unknown})?.nextCursorMark);
+      next=cursor&&cursor!==was?withParams(first,{cursorMark:cursor}):undefined;
+      first=next??first;
+    }
+    if(!next)break;
+    const more=await ask(source,next,opts);
+    if(more.status<200||more.status>=300||!ANSWERS[source](more.body)){stopped=halted(more.status,works.length);break;}
+    pages++;last=more.body;page=reader(more.body);works.push(...page.works);tell(works.length,reported);
+  }
+  return {outcome:'answered',works,...(reported!==undefined?{reported}:{}),pages,...(stopped?{stopped}:{}),notes};
+}
+
 /** ONE SEARCH, ACROSS THE SOURCES CHOSEN, KEPT WHATEVER EACH ONE ANSWERED. */
 export async function searchLiterature(opts:SearchOptions):Promise<LiteratureSearchRun>{
   if(!opts.by?.name?.trim())throw new Error('Open your identity before searching: a search is recorded as yours.');
@@ -252,48 +455,28 @@ export async function searchLiterature(opts:SearchOptions):Promise<LiteratureSea
     const t=translate(opts.query,source);
     const began=now().toISOString();
     try{
-      const answer=await ask(source,t.url,opts);
+      // A KEYED OPENALEX SEARCH PAGES BY CURSOR from its first request, which a keyless one cannot (measured 2026-11-30).
+      const first=source==='openalex'&&opts.keys?.openalex?withParams(t.url,{cursor:'*'}):t.url;
+      const answer=await ask(source,first,opts);
       if(answer.status<200||answer.status>=300){
-        sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'refused',
+        sources.push({source,request:first,startedAt:began,endedAt:now().toISOString(),outcome:'refused',
           message:refusal(source,answer.status,!!opts.keys?.[source]),received:0,notes:t.notes});
         continue;
       }
       if(!ANSWERS[source](answer.body)){
-        sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'failed',
+        sources.push({source,request:first,startedAt:began,endedAt:now().toISOString(),outcome:'failed',
           message:`${SOURCE_NAMES[source]} answered with something that is not a list of works, so nothing is known about what it holds.`,
           received:0,notes:t.notes});
         continue;
       }
-      let read:{reported?:number;works:Work[]},notes=t.notes;
-      if(source==='pmc'){
-        // TWO REQUESTS: the IDs, then their summaries. What Entrez made of the query is kept, since it adds MeSH terms.
-        const found=(answer.body as {esearchresult:{count:string;idlist?:string[];querytranslation?:string}}).esearchresult;
-        const ids=found.idlist??[],reported=num(found.count);
-        if(found.querytranslation)notes=[...notes,`PubMed Central searched: ${found.querytranslation}`];
-        if(!ids.length)read={...(reported!==undefined?{reported}:{}),works:[]};
-        else{
-          const summary=await opts.fetchJson(pmcSummaryUrl(ids),{});
-          if(summary.status<200||summary.status>=300){
-            sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'refused',
-              message:refusal(source,summary.status,false),received:0,notes});continue;}
-          // A SUMMARY THAT IS NOT ONE IS NOT AN ANSWER (PR #14's Copilot review): a 200 carrying {error:"..."} was read as a
-          // source that found nothing. The envelope and the records asked for are checked; a record missing is said.
-          const result=(summary.body as {result?:{uids?:unknown}}|undefined)?.result;
-          const uids=Array.isArray(result?.uids)?(result!.uids as unknown[]).map(String):undefined;
-          const missing=uids?ids.filter(id=>!uids.includes(String(id))).length:ids.length;
-          if(!uids||missing===ids.length){
-            const said=text((summary.body as {error?:unknown}|undefined)?.error);
-            sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'failed',
-              message:`PubMed Central found ${ids.length.toLocaleString('en-US')} work${ids.length===1?'':'s'} but did not describe them`
-                +(said?`: ${said}`:'')+'. Nothing is known about what they are.',received:0,notes});continue;}
-          if(missing)notes=[...notes,`PubMed Central described ${(ids.length-missing).toLocaleString('en-US')} of the `
-            +`${ids.length.toLocaleString('en-US')} works it found; the other ${missing.toLocaleString('en-US')} are not in this search.`];
-          read=readPmc(summary.body,reported);
-        }
-      }else read=READERS[source](answer.body);
+      const read=await readEveryPage(source,first,answer.body,t.notes,opts);
+      if(read.outcome!=='answered'){
+        sources.push({source,request:first,startedAt:began,endedAt:now().toISOString(),outcome:read.outcome,
+          message:read.message??'',received:0,notes:read.notes});continue;}
       lists.push(read.works);
-      sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'answered',
-        ...(read.reported!==undefined?{reported:read.reported}:{}),received:read.works.length,notes});
+      sources.push({source,request:first,startedAt:began,endedAt:now().toISOString(),outcome:'answered',
+        ...(read.reported!==undefined?{reported:read.reported}:{}),received:read.works.length,pages:read.pages,
+        ...(read.stopped?{stopped:read.stopped}:{}),notes:read.notes});
     }catch(error){
       sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'failed',
         message:`${SOURCE_NAMES[source]} could not be reached: ${error instanceof Error?error.message:String(error)}`,received:0,notes:t.notes});
@@ -305,12 +488,12 @@ export async function searchLiterature(opts:SearchOptions):Promise<LiteratureSea
 
 /** THE COLUMNS OF THE TABLE A RUN MAKES, one row per work. The citation count is the value, since a table holds one
  *  number per row; everything else is a column of text. */
-export const WORK_COLUMNS=['work','title','authors','year','venue','doi','open_access','open_access_detail','found_in',
+export const WORK_COLUMNS=['work','title','authors','year','venue','issn','issn_from','journal','doi','open_access','open_access_detail','found_in',
   'openalex','pmid','pmcid'] as const;
 
 /** THE STEP ITSELF, and it touches no network: the last saved search, as a table, with its receipt. */
 export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,runId:string,sourceNodeId:string,
-  terms?:DataTable):{value:DataTable;receipt:Receipt}{
+  terms?:DataTable,store?:{sha256:string;works:number}):{value:DataTable;receipt:Receipt}{
   const search=node.params.search?.items?.at(-1);
   if(!search)throw new Error('Nothing has been searched yet. Open Configure… and press Search: a run reads what a search kept, and never searches itself.');
   // THE TABLE CREDITED IS THE ONE SEARCHED (PR #12 review, 2026-11-29). The run reads the saved search whatever is
@@ -318,16 +501,21 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
   const searchedHere=(()=>{if(!terms)return false;
     try{return JSON.stringify(termsQuery(terms,node.params.conceptColumn,node.params.termColumn))
       ===JSON.stringify(search.query.blocks);}catch{return false;}})();
+  // THE JOURNAL BY ITS ISSN, linked across the searched works and those added by hand.
+  const searched=new Set(search.works.map(w=>w.key));
+  const added=(node.params.search?.added??[]).filter(a=>!searched.has(a.work.key));
+  const linked=linkJournals([...search.works,...added.map(a=>a.work)]);
+  const journalOf=new Map(linked.map(w=>[w.key,w]));
+  const issnOf=(w:Work)=>journalOf.get(w.key)?.issn??'',issnFrom=(w:Work)=>{const j=journalOf.get(w.key);return !j?.issn?'':j.issnBy==='name'?'journal name':'source';},journalNameOf=(w:Work)=>journalOf.get(w.key)?.journal??'';
   const rows=search.works.map(w=>({key:{
-    work:w.key,title:w.title,authors:w.authors,year:w.year===undefined?'':String(w.year),venue:w.venue??'',doi:w.doi??'',
+    work:w.key,title:w.title,authors:w.authors,year:w.year===undefined?'':String(w.year),venue:w.venue??'',
+    issn:issnOf(w),issn_from:issnFrom(w),journal:journalNameOf(w),doi:w.doi??'',
     open_access:w.openAccess===undefined?'':w.openAccess?'yes':'no',open_access_detail:w.openAccessDetail??'',
     found_in:w.foundIn.map(s=>SOURCE_NAMES[s]).join(', '),openalex:w.ids.openalex??'',pmid:w.ids.pmid??'',
     pmcid:w.ids.pmcid??''},value:w.citedBy??null}));
   // WORKS ADDED BY HAND, after the searched ones; a DOI the search already found is not listed twice.
-  const searched=new Set(search.works.map(w=>w.key));
-  const added=(node.params.search?.added??[]).filter(a=>!searched.has(a.work.key));
   rows.push(...added.map(a=>({key:{work:a.work.key,title:a.work.title,authors:a.work.authors,year:a.work.year===undefined?'':String(a.work.year),
-    venue:a.work.venue??'',doi:a.work.doi??'',open_access:'',open_access_detail:'',found_in:`by hand in ${a.via}, added by ${a.by.name}`,
+    venue:a.work.venue??'',issn:issnOf(a.work),issn_from:issnFrom(a.work),journal:journalNameOf(a.work),doi:a.work.doi??'',open_access:'',open_access_detail:'',found_in:`by hand in ${a.via}, added by ${a.by.name}`,
     openalex:'',pmid:'',pmcid:''},value:null})));
   const unmatched=search.works.filter(w=>!w.doi).length;
   const inSeveral=search.works.filter(w=>w.foundIn.length>1).length;
@@ -340,7 +528,7 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
     `${received.toLocaleString('en')} received, ${search.works.length.toLocaleString('en')} works after duplicates by DOI: `
       +`${inSeveral.toLocaleString('en')} found by more than one source, ${unmatched.toLocaleString('en')} with no DOI, so not matched across sources.`,
     'A WORK FOUND MATCHED THE WORDS; IT IS NOT EVIDENCE FOR THE QUESTION until a person has judged it. Each source sent its '
-      +'first page: what it reported holding is beside what it sent.',
+      +'answer page by page until it had sent all it holds or a limit stopped it: what it reported holding is beside what it sent.',
     'A run reads this saved search and never searches again, so it shows what the sources held on that day.',
     ...(added.length?[`${added.length} work${added.length===1?'':'s'} added by DOI, found by hand: `
       +added.map(a=>`${a.work.doi} (${a.via}, by ${a.by.name}, ${a.at})`).join('; ')+'.']:[]),
@@ -349,21 +537,33 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
   ];
   const activity=`urn:fieldwork:run:${runId}:${node.id}:literature-search`;
   const lit=(v:string)=>JSON.stringify(v);
+  // THE WORKS, BY THE STORE THAT HOLDS THEM (the practitioner, 2026-11-30, of a receipt that would hold some 400,000
+  // statements for one search): the JSON lines, named by their SHA-256 and their count, each line in standard terms.
+  // No IANA media type is registered for JSON Lines (checked 2026-11-30), so dcat:mediaType is not stated.
+  const works=`urn:fieldwork:run:${runId}:${node.id}:works`;
+  const storeFacts=store?`<${activity}> prov:generated <${works}>.\n<${works}> a dcat:Distribution, prov:Entity; fw:recordCount ${store.works}; `
+    +`dcterms:conformsTo <${WORKS_CONTEXT}>; spdx:checksum [ a spdx:Checksum; spdx:algorithm spdx:checksumAlgorithm_sha256; `
+    +`spdx:checksumValue "${store.sha256}"^^xsd:hexBinary ].\n`:'';
   const facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n`
-    +`@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.\n`
+    +`@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.\n@prefix dcat: <http://www.w3.org/ns/dcat#>.\n`
+    +`@prefix dcterms: <http://purl.org/dc/terms/>.\n@prefix spdx: <http://spdx.org/rdf/terms#>.\n`+storeFacts
     +`<${activity}> a fw:LiteratureSearch, prov:Activity; `
     +`prov:startedAtTime ${lit(search.startedAt)}^^xsd:dateTime; prov:endedAtTime ${lit(search.endedAt)}^^xsd:dateTime; `
     +`fw:searchedBy ${lit(search.by.name)}; `
     +(search.by.id?`fw:searcherIdentifier ${lit(search.by.id)}; `:'')
     +`fw:searchStrategy ${lit(JSON.stringify(search.query))}; `
-    +`fw:foundWorkCount ${search.works.length}; fw:receivedWorkCount ${received}`
+    +`fw:foundWorkCount ${search.works.length}; fw:receivedWorkCount ${received}; `
+    +`fw:foundInSeveralSourcesCount ${inSeveral}; fw:withoutDoiCount ${unmatched}`
     +(added.length?`; fw:addedWorkCount ${added.length}`:'')
     +(searchedHere?`; prov:used <urn:fieldwork:run:${runId}:${sourceNodeId}>`:'')+'.\n'
     +search.sources.map(s=>`<${activity}> fw:searchedSource [ a fw:SourceSearch; fw:sourceName ${lit(SOURCE_NAMES[s.source])}; fw:sourceRequest ${lit(s.request)}; `
       +`fw:sourceOutcome ${lit(s.outcome)}; fw:receivedWorkCount ${s.received}`
       +(s.reported!==undefined?`; fw:reportedWorkCount ${s.reported}`:'')
+      // HOW FAR IT READ (2026-11-30, every page): the requests it took, and why it stopped before the end where it did.
+      +(s.pages!==undefined?`; fw:pagesRead ${s.pages}`:'')+(s.stopped?`; fw:readStoppedBecause ${lit(s.stopped)}`:'')
       +`; prov:startedAtTime ${lit(s.startedAt)}^^xsd:dateTime; prov:endedAtTime ${lit(s.endedAt)}^^xsd:dateTime ].\n`).join('');
-  const table:DataTable={kind:'data-table',keys:[...WORK_COLUMNS],valueField:'cited_by',
+  const table:DataTable={kind:'data-table',keys:[...WORK_COLUMNS],valueField:'cited_by',record:{one:'work',many:'works'},
+    literature:{works:linked},
     rows,rowCount:rows.length,missingValueCount:rows.filter(r=>r.value===null).length,primaryKey:['work'],numericKeys:{year:'year'},
     columns:{work:{label:'Work',origin:'practitioner',confirmed:false,description:'Its DOI, or a source’s own identifier where it has none.'},
       cited_by:{label:'Cited by',origin:'practitioner',confirmed:false,description:'Citations counted by the first source that found it, on the day of the search.'},

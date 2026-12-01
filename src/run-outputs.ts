@@ -6,6 +6,7 @@ import {areasBehindPolygons} from './areas-behind.js';
 import {seriesChart} from './case-series.js';
 import {polygonDisplay,polygonPresentationReceipt,shadeFeaturesOf} from './catchment-output.js';
 import {tableChart} from './chart-output.js';
+import {isPointForm,formChart} from './chart-points.js';
 import {chartSpecificationFacts} from './chart-vega.js';
 import {declaredUpstream,inDeclaredOrder,scalesOf} from './column-metadata.js';
 import {mapOutput} from './map-output.js';
@@ -59,19 +60,26 @@ export async function runChartOutput(ctx:StepContext<'chart_output'>):Promise<un
       // kind of date, as the retired `series` port's did (2026-11-12, Chart's ports standardized: Table and Polygon summaries).
       // WHAT THE SOURCES DECLARED, followed to this chart by column name (experiment 211).
       const said=scalesOf(declaredUpstream(workflow.nodes,workflow.edges,node.id));
-      if(arrived.series){const series=arrived.series as Parameters<typeof seriesChart>[0];const drawn=seriesChart(series);const source=recordsEdge.from;
+      // A ROW FORM CHOSEN IS DRAWN FROM THE ROWS, even from a case series: Select rows keeps the series it was given, so the
+      // shortcut below drew the original curve, not the rows chosen (Copilot's second review of PR #15).
+      if(arrived.series&&!isPointForm(node.params.figure)){const series=arrived.series as Parameters<typeof seriesChart>[0];const drawn=seriesChart(series);const source=recordsEdge.from;
         // A series split by an ordinal column is drawn in its declared order, panel by panel and in the stack.
         const by=drawn.groupedBy?said[drawn.groupedBy]:undefined;
         const chart=by&&drawn.panels?{...drawn,panels:inDeclaredOrder(drawn.panels,p=>p,by)}:drawn;
         const facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n<urn:fieldwork:run:${runId}:view:${node.id}> a fw:ChartView, prov:Activity; prov:used <urn:fieldwork:run:${runId}:output:${source}>; fw:groupingField "period"; fw:eventDateKind ${JSON.stringify(series.dateKind)}.\n`+chartSpecificationFacts(node,runId,source,chart,series.weightField?'numeric-total':'record-count');
         value={...structuredClone(arrived) as unknown as DisplayValue,chart,rows:[],centers:[]};receipts.push({nodeId:node.id,kind:'presentation',facts,rules:'',input:facts,conclusions:[],method:chart.caption});return value;}
-      const chart=arrived.series
+      const chart=arrived.series&&!isPointForm(node.params.figure)
         ?seriesChart(arrived.series as Parameters<typeof seriesChart>[0])
         // A table that already carries its own chart keeps it. A rate's chart states the
         // vintage disagreement and the groups it could not report, which a chart derived
         // from the rows alone cannot know.
+        // EVERY ROW A MARK (experiment 235): a form chosen is drawn from the rows, nothing summed, even where the step
+        // upstream made its own chart; that chart's caption is kept, since a Rate's says which groups it could not report
+        // and where its vintages disagree (Copilot's review of PR #15: Configure… previewed the range and a run drew bars).
+        :isPointForm(node.params.figure)
+          ?formChart(arrived as unknown as import('./data-table.js').DataTable,node.params.figure,node.params.points)
         :arrived.chart??tableChart(arrived as unknown as import('./data-table.js').DataTable,
-          node.params.keyColumn,node.params.panelsBy,said,node.params.panelColumns);
+            node.params.keyColumn,node.params.panelsBy,said,node.params.panelColumns);
       // THE ORDER THE PRACTITIONER CHOSE, attached where the node's parameters are known so
       // every renderer downstream reads it off the summary rather than being told separately.
       // `orderBins` ignores it where the categories are a sequence, so an epidemic curve

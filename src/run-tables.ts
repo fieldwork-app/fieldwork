@@ -15,10 +15,35 @@ import {TYPES,portSourceName} from './core.js';
 export async function runFindLiteratureForTerms(ctx:StepContext<'find_literature_for_terms'>):Promise<unknown>{
   const {inputs,node,receipts,runId,workflow}=ctx;
   // NO NETWORK HERE. The search happened in Configure…; this reads what it kept.
-  const {literatureTable}=await import('./literature-search.js');
+  const {literatureTable,worksJsonl}=await import('./literature-search.js');
   const edge=workflow.edges.find(e=>e.to===node.id&&e.port==='terms');
   if(!edge)throw new Error('Connect the table of search terms.');
-  const made=literatureTable(node,runId,edge.from,inputs.terms as never);
+  // THE STORE THE RECEIPT NAMES: the same JSON lines Configure… saves, hashed, so a file saved from the same search is
+  // the file the receipt describes.
+  const search=node.params.search?.items?.at(-1);
+  const store=search?await (async()=>{const lines=worksJsonl(search,node.params.search?.added??[]);
+    const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(lines)));
+    return {sha256:[...digest].map(b=>b.toString(16).padStart(2,'0')).join(''),works:lines?lines.split('\n').length-1:0};})():undefined;
+  const made=literatureTable(node,runId,edge.from,inputs.terms as never,store);
+  receipts.push(made.receipt);return made.value as unknown as DisplayValue;
+}
+
+export async function runAppraiseWorks(ctx:StepContext<'appraise_works'>):Promise<unknown>{
+  const {inputs,node,receipts,runId,workflow}=ctx;
+  // NO NETWORK HERE. The decisions were made in Configure…; this reads them.
+  const {appraisedTable}=await import('./appraise-works.js');
+  const edge=workflow.edges.find(e=>e.to===node.id&&e.port==='works');
+  if(!edge)throw new Error('Connect the table of works to appraise.');
+  const made=appraisedTable(node,inputs.works as never,runId,edge.from);
+  receipts.push(made.receipt);return made.value as unknown as DisplayValue;
+}
+
+export async function runAppraisedWorksTable(ctx:StepContext<'appraised_works_table'>):Promise<unknown>{
+  const {inputs,node,receipts,runId,workflow}=ctx;
+  const {martTable}=await import('./appraise-marts.js');
+  const edge=workflow.edges.find(e=>e.to===node.id&&e.port==='works');
+  if(!edge)throw new Error('Connect Appraise works.');
+  const made=martTable(node,inputs.works as never,runId,edge.from);
   receipts.push(made.receipt);return made.value as unknown as DisplayValue;
 }
 
@@ -134,12 +159,13 @@ export async function runGroupTable(ctx:StepContext<'group_table'>):Promise<unkn
     // THE AGGREGATE IS NAMED, because "totalled" was true of every run until 2026-10-31
     // and is now one of four. A receipt that still said "totalled" over a maximum would
     // be the kind of stale sentence this project keeps finding.
-    method:`${result.collapsedFrom} rows ${result.aggregate==='sum'?'totalled'
+    // WHAT A ROW IS, where the table says (2026-12-01): "25634 rows counted" over a table of works.
+    method:`${result.collapsedFrom} ${table.record?.many??'rows'} ${result.aggregate==='sum'?'totalled'
       :result.aggregate==='minimum'?'reduced to their minimum'
       :result.aggregate==='maximum'?'reduced to their maximum'
       :result.aggregate==='mean'?'reduced to their mean'
       :result.aggregate==='median'?'reduced to their median'
-      :'counted'} into ${result.groups} within `
+      :'counted'} into ${result.groups} group${result.groups===1?'':'s'} within `
       +`${node.params.by.join(' and ')}`+(result.eachColumn?`, each of its ${result.eachColumn} columns on its own`:'')
       +(result.dropped.length?`, dropping ${result.dropped.join(' and ')}`
         :`, each row its own group, ${node.params.total} as the value`)

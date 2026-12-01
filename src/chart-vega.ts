@@ -6,6 +6,7 @@ import type {WorkflowNode} from './types.js';
 import appPackage from '../package.json';
 import {orderBins} from './chart-output.js';
 import {FIGURE_PALETTE,FIGURE_ROLE,FIGURE_TYPE,FIGURE_GRID,TUFTE_AXIS} from './presentation.js';
+import {pointVegaSpec} from './chart-points.js';
 
 type ChartParams=WorkflowNode<'chart_output'>['params'];
 type VegaChart={finalize:()=>void};
@@ -103,6 +104,7 @@ export function wrapToWidth(value:string,width:number):string[]{
 export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sourceId?:string;runId?:string;sourceLabel?:string}={}){
   const params=filledParams(given,figureWords());
   if(chartRenderer(params)!=='vega-lite')throw new Error('Vega-Lite rendering is not selected.');
+  if(chart.points)return pointVegaSpec(chart,params,{sourceNote:chartSourceNote(params,context.sourceId,context.sourceLabel)});
   if(chart.panels?.length&&params.figure==='pyramid')return pyramidVegaSpec(chart,params,context);
   if(chart.panels?.length&&params.figure==='stacked')return stackedVegaSpec(chart,params,context);
   if(chart.panels?.length&&params.figure==='series')return seriesVegaSpec(chart,params,context);

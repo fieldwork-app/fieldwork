@@ -255,3 +255,21 @@ test('Hagelloch carries its author\'s notes on the 1861 response, each read as a
   assert.deepEqual([...new Set(p.notes.map(n=>n.section))],['Introduction','Methods','Results','Discussion']);
   assert.equal(projectById('cholera-london-1854').notes,undefined);
 });
+
+test('a study area\'s units go with its outline under areaRef, and come back',async()=>{
+  // The world's countries name 31,309 polygons, 2.2 MB of units, kept inline twice: opened, the open-access example left
+  // 1 MB of local storage free (2026-12-01). The units go to the payload store with the outline they name.
+  const {areaPayloadKey,payloadsOf}=await import('../build/project.js');
+  const geometry={type:'MultiPolygon',coordinates:[[[[30,0],[31,0],[31,1],[30,1],[30,0]]],[[[32,0],[33,0],[33,1],[32,1],[32,0]]]]};
+  const units=[{id:'k',name:'Kenya',code:'KEN'},{id:'k',name:'Kenya',code:'KEN'}];
+  const boundary={boundaryID:'ALL/ADM0',unitID:'k',unitName:'Kenya',units,publishedHash:'x'};
+  const key=areaPayloadKey({geometry,revisions:[],boundary});
+  assert.notEqual(key,areaPayloadKey({geometry,revisions:[],boundary:{...boundary,units:[units[0]]}}),'the units are part of what is kept');
+  const workflow={nodes:[{id:'a',type:'study_area',params:{source:'drawn',label:'World',selectionMode:'polygon',geometry,boundary,areaRef:key}}]};
+  assert.deepEqual(payloadsOf(workflow.nodes[0].params)[0][1].units,units);
+  const stored=dehydrateWorkflow(workflow,digest=>digest===key);
+  assert.equal(stored.nodes[0].params.boundary.units,undefined,'the units leave the workspace store');
+  assert.equal(stored.nodes[0].params.boundary.unitName,'Kenya','the rest of the boundary stays');
+  const back=hydrateWorkflow(stored,{[key]:payloadsOf(workflow.nodes[0].params)[0][1]});
+  assert.deepEqual(back.nodes[0].params.boundary.units,units);
+});

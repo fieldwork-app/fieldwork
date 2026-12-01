@@ -47,8 +47,8 @@ export function joinLevelWarning(workflow:Workflow,nodeId:string):string|undefin
 /** One sentence of what the step will do, or what it still needs. */
 export function joinSentence(p:JoinParams,table:string,area:string):string{
   if(!p.keyField)return `Puts a value from ${table} onto each part of ${area}, once the column naming each part is chosen.`;
-  return `Puts ${table}'s ${p.valueColumn?`"${p.valueColumn}"`:'value'} onto each part of ${area} whose name its column "${p.keyField}" gives, `
-    +(p.normalisation==='exact'?'written exactly as the part’s name':'ignoring capitals, punctuation and spacing')
+  return `Puts ${table}'s ${p.valueColumn?`"${p.valueColumn}"`:'value'} onto each part of ${area} whose name, ID or ISO code its column "${p.keyField}" gives, `
+    +(p.normalisation==='exact'?'written exactly as the part gives it':'ignoring capitals, punctuation and spacing')
     +(p.frameField?`, one value per "${p.frameField}"`:'')+(p.categoryField?`, each part classed by "${p.categoryField}"`:'')+'.';
 }
 
@@ -122,6 +122,7 @@ export function openJoinConfig(view:JoinConfigView,esc:Escape):void{
       const after='<fieldset class="join-after"><legend>After</legend>'
         +`<p data-join-counts><strong>${n(c.matchedParts)} of ${n(c.parts)} parts</strong> take a value; `
         +`${n(c.unmatchedParts)} ${c.unmatchedParts===1?'is':'are'} drawn empty; ${n(c.unmatchedRows)} of ${n(c.rows)} rows name no part.`
+        +(joined.declared.matchedOn==='code'?` Matched on each part’s ISO code, which "${esc(d.keyField)}" gives.`:'')
         +(joined.declared.matchedOn==='id'?` Matched on each part’s ID, which "${esc(d.keyField)}" gives: two parts with one name each take their own row.`:'')+'</p>'
         +scroll(['part',joined.declared.valueName??t.valueField??'value',...(d.categoryField?[d.categoryField]:[])],
           joined.parts.map(p=>[p.name,valueOf(p),...(d.categoryField?[p.category??'']:[])]),esc)
@@ -172,7 +173,7 @@ export const joinInspector:OwnInspector<'join_table_to_area'>={
     const levelNotice=levels?`<div class="notice notice-warning" data-join-levels>${esc(levels)}</div>`:'';
     const joined=k.joined(n0.id),why=k.unfinished(n0.id);
     const line=joined
-      ?`${n(joined.counts.matchedParts)} of ${n(joined.counts.parts)} parts took a value; ${n(joined.counts.unmatchedRows)} of ${n(joined.counts.rows)} rows named no part.`
+      ?`${joined.counts.units!==undefined&&joined.counts.units<joined.counts.parts?`${n(joined.counts.matchedUnits)} of ${n(joined.counts.units)} units (${n(joined.counts.matchedParts)} of ${n(joined.counts.parts)} polygons)`:`${n(joined.counts.matchedParts)} of ${n(joined.counts.parts)} parts`} took a value; ${n(joined.counts.unmatchedRows)} of ${n(joined.counts.rows)} rows named no part.`
       :why?`The last run could not compute this step: ${why}`:'Not run yet.';
     return kit.section('Name',kit.name('join-label',p.label||'Values on the study area'))
       +kit.section('Inputs',kit.inputs(n0,{records:'Table naming the parts',area:'Study area',polygons:'Or a polygon layer'}))
@@ -183,7 +184,11 @@ export const joinInspector:OwnInspector<'join_table_to_area'>={
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
       const node=kit.workflow().nodes.find(x=>x.id===n0.id);
       if(node?.type!=='join_table_to_area')return;
-      const p=node.params,columns=k.keyColumns(n0.id),table=k.tableOn(n0.id,'records'),parts=k.parts(n0.id);
+      // THE COLUMNS, read up the workflow, or the last run's table's where the walk finds none: a table from satellite
+      // files has its columns only once it is read, and the dialog showed its rows while its lists said "Connect a table
+      // first" (2026-12-01, found replaying the dengue example's manual).
+      const table=k.tableOn(n0.id,'records'),walked=k.keyColumns(n0.id),columns=walked.length?walked:table?.keys??[],parts=k.parts(n0.id);
+      const p=node.params;
       openJoinConfig({step:p.label||k.title('join_table_to_area'),
         tableName:k.sourceName(n0.id,'records','the table'),
         areaName:k.sourceName(n0.id,'area','')||k.sourceName(n0.id,'polygons','the study area'),

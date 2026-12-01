@@ -1,0 +1,86 @@
+/** TABLE OF APPRAISED WORKS: Appraise works' marts (experiment 232; the practitioner, 2026-11-30, chose a step after
+ *  Appraise works over several outputs). Each table has one fixed shape that the table steps already read. */
+import type {DataTable} from './data-table.js';
+import type {Receipt} from './results.js';
+import type {WorkflowNode} from './types.js';
+import type {Work} from './literature-search.js';
+import {CRITERION_NAMES,STAGE_NAMES,inForce,worksOf} from './appraise-works.js';
+
+const n=(x:number)=>x.toLocaleString('en');
+
+/** THE MARTS: one fixed shape each, read by the table steps that exist (experiment 232, 2026-11-30). */
+export type Mart='authors'|'countries'|'journal-year'|'decisions';
+export const MART_NAMES:Record<Mart,string>={authors:'One row per author of a work',countries:'One row per country of a work',
+  'journal-year':'Works by journal and year',decisions:'Every decision, with who and when'};
+
+export function martTable(node:WorkflowNode<'appraised_works_table'>,input:DataTable,runId:string,sourceNodeId:string):{value:DataTable;receipt:Receipt}{
+  const mart=node.params.mart;
+  if(!(mart in MART_NAMES))throw new Error('Choose which table to make in Configure….');
+  if(!input?.keys?.includes('standing'))throw new Error('Connect Appraise works: this step makes its tables from the works it appraised.');
+  const works=worksOf(input);
+  const order=input.rows.map(r=>String(r.key.work??''));
+  const missing=order.filter(k=>!works.has(k)).length;
+  const lines:string[]=[];
+  // EVERY NUMBER THE SENTENCE SAYS, AS A FACT (experiment 208's check, 2026-12-01).
+  const counted:[string,number][]=[];
+  const doiOf=(w:Work)=>w.doi??'';
+  let table:DataTable;
+  if(mart==='authors'){
+    const rows=order.flatMap(k=>{const w=works.get(k);if(!w)return [];
+      return (w.authorships??[]).map((a,i)=>({key:{work:k,doi:doiOf(w),author_position:String(i+1),author:a.name,orcid:a.orcid??'',
+        role:a.position??'',corresponding:a.corresponding?'yes':'',institutions:(a.institutions??[]).map(x=>x.name).join('; '),
+        ror:(a.institutions??[]).map(x=>x.ror??'').filter(Boolean).join('; '),countries:(a.countries??[]).join('; '),
+        affiliations:(a.affiliations??[]).join('; ')},value:null}));});
+    const none=order.filter(k=>works.has(k)&&!works.get(k)!.authorships?.length).length;
+    counted.push(['fw:worksWithoutAuthorsCount',none],['fw:workCount',order.length-none-missing]);
+    lines.push(`${n(rows.length)} authors of ${n(order.length-none-missing)} works, as their source described them.`
+      +(none?` ${n(none)} works came with no authors listed.`:''));
+    table={kind:'data-table',keys:['work','doi','author_position','author','orcid','role','corresponding','institutions','ror','countries','affiliations'],
+      valueField:'n',rows,rowCount:rows.length,missingValueCount:rows.length,record:{one:'author of a work',many:'authors of works'}};
+  }else if(mart==='countries'){
+    const rows=order.flatMap(k=>{const w=works.get(k);if(!w)return [];
+      const countries=[...new Set((w.authorships??[]).flatMap(a=>a.countries??[]))];
+      return countries.map(c=>({key:{work:k,doi:doiOf(w),country:c},value:null}));});
+    const none=order.filter(k=>works.has(k)&&!(works.get(k)!.authorships??[]).some(a=>a.countries?.length)).length;
+    counted.push(['fw:worksWithoutCountryCount',none]);
+    lines.push(`${n(rows.length)} rows, one per country of a work: a country is the country of an author's institution, as the source stated it `
+      +`(ISO 3166-1 alpha-2). A work with authors in three countries is in three rows. ${n(none)} works state no country and are in none.`);
+    table={kind:'data-table',keys:['work','doi','country'],valueField:'n',rows,rowCount:rows.length,missingValueCount:rows.length,
+      // A ROW IS A WORK IN A COUNTRY, not a work (2026-12-01): a work with authors in three countries is three rows, so a
+      // total over the table is not a count of works ("29444 works counted" of about 18,000). Counted by country, each
+      // country's count is its works.
+      record:{one:'work in a country',many:'works in a country'},columns:{country:{label:'Country',origin:'practitioner',confirmed:false,
+        description:'ISO 3166-1 alpha-2 code of the country of an author’s institution, as the source stated it.'}}};
+  }else if(mart==='journal-year'){
+    const counts=new Map<string,{issn:string;journal:string;year:string;works:number}>();
+    for(const row of input.rows){const k=String(row.key.work??'');
+      const issn=String(row.key.issn??''),journal=String(row.key.journal??'')||String(row.key.venue??''),year=String(row.key.year??'');
+      const id=`${issn||journal}\u0000${year}`;const held=counts.get(id)??{issn,journal,year,works:0};held.works++;counts.set(id,held);void k;}
+    const rows=[...counts.values()].sort((a,b)=>b.works-a.works||a.journal.localeCompare(b.journal)||a.year.localeCompare(b.year))
+      .map(c=>({key:{issn:c.issn,journal:c.journal,year:c.year},value:c.works}));
+    const noIssn=input.rows.filter(r=>!r.key.issn).length;
+    counted.push(['fw:workCount',input.rows.length],['fw:withoutIssnCount',noIssn]);
+    lines.push(`${n(input.rows.length)} works in ${n(rows.length)} journal-years, a journal by its ISSN where it has one, by its name where not`
+      +(noIssn?` (${n(noIssn)} works, so one journal spelled two ways may count twice there)`:'')+'.');
+    table={kind:'data-table',keys:['issn','journal','year'],valueField:'works',rows,rowCount:rows.length,missingValueCount:0,
+      numericKeys:{year:'year'},columns:{works:{label:'Works',unit:'works',origin:'practitioner',confirmed:false,description:'The works in this journal that year.'}}};
+  }else{
+    const decisions=(input.literature?.decisions??[]).filter(d=>order.includes(d.work)).sort((a,b)=>a.at.localeCompare(b.at));
+    const rows=decisions.map(d=>({key:{work:d.work,stage:STAGE_NAMES[d.stage],decision:d.decision,
+      criteria:d.reasons.map(r=>CRITERION_NAMES[r]).join('; '),words:d.words??'',by:d.by.name,by_id:d.by.id??'',at:d.at,
+      in_force:inForce(decisions,d.work,d.stage)===d?'yes':'no'},value:null}));
+    counted.push(['fw:workCount',new Set(decisions.map(d=>d.work)).size]);
+    lines.push(`${n(rows.length)} decisions on ${n(new Set(decisions.map(d=>d.work)).size)} works, each with who and when; a changed one is kept, not in force.`);
+    table={kind:'data-table',keys:['work','stage','decision','criteria','words','by','by_id','at','in_force'],valueField:'n',rows,
+      rowCount:rows.length,missingValueCount:rows.length,record:{one:'decision',many:'decisions'}};
+  }
+  if(missing&&mart!=='journal-year'&&mart!=='decisions')counted.push(['fw:worksNotCarriedCount',missing]);
+  if(missing&&mart!=='journal-year'&&mart!=='decisions')lines.push(`${n(missing)} works were not carried whole from the search, so are in no row: `
+    +'a work added another way has only the columns of its table.');
+  const facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n`
+    +`<urn:fieldwork:run:${runId}:${node.id}> a prov:Entity; prov:wasDerivedFrom <urn:fieldwork:run:${runId}:${sourceNodeId}>; `
+    +`fw:recordCount ${table.rowCount}; fw:martName ${JSON.stringify(MART_NAMES[mart])}`
+    +counted.map(([p,v])=>`; ${p} ${v}`).join('')+'.\n';
+  return {value:table,receipt:{nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
+    method:`${MART_NAMES[mart]}, from the works Appraise works gave. ${lines.join(' ')}`}};
+}

@@ -389,6 +389,9 @@ fw:searchAreaFrom a owl:DatatypeProperty; rdfs:domain fw:SatelliteCatalogSearch;
   rdfs:comment "Where the searched extent came from: \"study area\", a connected Study area's extent, or \"typed extent\", four edges typed in the dialog. Absent on searches saved before 0.28.1, which could only come from a Study area.".
 fw:searchFrom a owl:DatatypeProperty; rdfs:domain fw:SatelliteCatalogSearch; rdfs:range xsd:date; rdfs:label "search from".
 fw:searchUntil a owl:DatatypeProperty; rdfs:domain fw:SatelliteCatalogSearch; rdfs:range xsd:date; rdfs:label "search until".
+fw:searchedWithoutDates a owl:DatatypeProperty; rdfs:domain fw:SatelliteCatalogSearch; rdfs:range xsd:boolean;
+  rdfs:label "searched without dates";
+  rdfs:comment "The product is one surface, not a series, and was searched with no dates: its files carry one catalogue date that is not when anything was observed (experiment 235).".
 fw:itemsReturned a owl:DatatypeProperty; rdfs:domain fw:SatelliteCatalogSearch; rdfs:range xsd:integer; rdfs:label "items returned";
   rdfs:comment "Items the catalog returned for the area and dates, before keeping only the chosen product.".
 fw:itemsMatched a owl:DatatypeProperty; rdfs:domain fw:SatelliteCatalogSearch; rdfs:range xsd:integer; rdfs:label "items matched".

@@ -138,3 +138,7 @@
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/find_literature_for_terms.md>.
 <urn:fieldwork:widget:map_terms_to_vocabulary> a fw:WidgetDefinition; fw:nodeType "map_terms_to_vocabulary"; rdfs:label "Map a column’s terms to a vocabulary";
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/map_terms_to_vocabulary.md>.
+<urn:fieldwork:widget:appraise_works> a fw:WidgetDefinition; fw:nodeType "appraise_works"; rdfs:label "Appraise works";
+  fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/appraise_works.md>.
+<urn:fieldwork:widget:appraised_works_table> a fw:WidgetDefinition; fw:nodeType "appraised_works_table"; rdfs:label "Table of appraised works";
+  fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/appraised_works_table.md>.

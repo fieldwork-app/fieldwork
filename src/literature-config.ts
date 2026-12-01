@@ -9,7 +9,7 @@ import {openConfigDialog} from './config-dialog.js';
 import {checkQuery,translate,toGoogleScholar,toGlobalIndexMedicus,toHandSearch,COCHRANE,type LiteratureQuery,type LiteratureSource} from './literature-query.js';
 /** The searches a person runs, by name. */
 const HAND_NAMES={'google-scholar':'Google Scholar','global-index-medicus':'Global Index Medicus',scielo:'SciELO',lilacs:'LILACS','cochrane-library':'Cochrane Library'} as const;
-import {searchLiterature,termsQuery,readCrossref,normalDoi,SEARCHED_SOURCES,SOURCE_NAMES,HAND_SOURCES,CROSSREF_WORKS,type Answer,type LiteratureSearchRun,type Work} from './literature-search.js';
+import {searchLiterature,worksJsonl,termsQuery,readCrossref,normalDoi,SEARCHED_SOURCES,SOURCE_NAMES,HAND_SOURCES,CROSSREF_WORKS,type Answer,type LiteratureSearchRun,type Work} from './literature-search.js';
 import type {LiteratureKit} from './literature-ui.js';
 
 type Params=WorkflowNode<'find_literature_for_terms'>['params'];
@@ -29,6 +29,7 @@ function runSummary(run:LiteratureSearchRun,esc:(v:string)=>string):string{
     +`${run.works.length.toLocaleString('en')} works kept.</p><ul class="record-list">`
     +run.sources.map(s=>`<li><span>${esc(SOURCE_NAMES[s.source])}</span><span>`
       +(s.outcome==='answered'?`${s.received.toLocaleString('en')} received of ${s.reported===undefined?'an unstated number':s.reported.toLocaleString('en')}`
+        +(s.stopped?`. <strong>${esc(s.stopped)}</strong>`:'')
         :`<strong>${esc(s.message??s.outcome)}</strong>`)+'</span></li>').join('')+'</ul>';
 }
 
@@ -62,6 +63,10 @@ export function openLiteratureConfig(kit:LiteratureKit,nodeId:string){
   if(!draft.termColumn&&columns.length)draft.termColumn=columns.find(c=>/term|keyword|word/i.test(c))??columns[Math.min(1,columns.length-1)]!;
   if(!draft.sources?.length)draft.sources=[...SEARCHED_SOURCES];
   let searching=false,failed='';
+  // EVERY PAGE, SAID AS IT COMES (2026-11-30): how many works each source has given, and a Stop that keeps them.
+  let stopper:AbortController|undefined;const heard=new Map<string,{received:number;reported?:number}>();
+  const heardText=()=>[...heard].map(([source,p])=>`${SOURCE_NAMES[source as keyof typeof SOURCE_NAMES]}: ${p.received.toLocaleString('en')}`
+    +` of ${p.reported===undefined?'an unstated number':p.reported.toLocaleString('en')} works`).join(' · ')||'Asking…';
   // A WORK FOUND BY HAND, BY ITS DOI (2026-11-30): typed, looked up in Crossref, shown, then added by the person.
   let doiTyped='',doiVia:string=HAND_SOURCES[0],looked:Work|undefined,lookFailed='',looking=false;
   // THE YEARS AS TYPED (PR #12 review, 2026-11-29): "20" was dropped and the search went out with one bound, nothing
@@ -134,8 +139,12 @@ export function openLiteratureConfig(kit:LiteratureKit,nodeId:string){
             +'<button type="button" class="button small" id="lit-open-identity">Open identity</button></p>')
         +`<button type="button" class="button primary" id="lit-search"${!who||!q||why||searching||!d.sources.length?' disabled':''}>`
         +(searching?'Searching…':runs.length?'Search again':'Search')+'</button>'
+        +(searching?` <button type="button" class="button" id="lit-stop">Stop</button><p class="description" id="lit-progress" role="status">${esc(heardText())}</p>`:'')
         +(failed?`<p class="notice" role="alert">${esc(failed)}</p>`:'')
-        +(runs.length?runSummary(runs.at(-1)!,esc)+worksFound(runs.at(-1)!,esc)+handAdd(runs.at(-1)!)
+        +(runs.length?runSummary(runs.at(-1)!,esc)
+          +(runs.at(-1)!.works.length?'<p><button type="button" class="button small" id="lit-jsonl">Save the works as JSON lines</button> '
+            +'Every work, one a line, with its authors, their ORCID iDs, institutions and countries, as each source gave them.</p>':'')
+          +worksFound(runs.at(-1)!,esc)+handAdd(runs.at(-1)!)
           +(runs.length>1?`<p class="description">${runs.length-1} earlier search${runs.length===2?' is':'es are'} kept too; a run reads the last.</p>`:'')
           +(runs.at(-1)!.id&&!node.params.search?.items?.some(r=>r.id===runs.at(-1)!.id)?'<p class="notice">Apply keeps this search on the step.</p>':'')
           :'<p class="description">Nothing searched yet. A run reads what a search kept, and never searches itself.</p>')
@@ -180,6 +189,13 @@ export function openLiteratureConfig(kit:LiteratureKit,nodeId:string){
         }catch(e){lookFailed=`Crossref could not be reached: ${e instanceof Error?e.message:String(e)}`;}
         looking=false;redraw();
       });
+      root.querySelector<HTMLButtonElement>('#lit-jsonl')?.addEventListener('click',()=>{
+        const run=d.search?.items?.at(-1);if(!run)return;
+        const a=document.createElement('a');
+        a.href=URL.createObjectURL(new Blob([worksJsonl(run,d.search?.added??[])],{type:'application/jsonl'}));
+        a.download=`${(node.params.label||'literature').replace(/[^\w.-]+/g,'-')}-works-${run.startedAt.slice(0,10)}.jsonl`;
+        a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10_000);
+      });
       root.querySelector<HTMLButtonElement>('#lit-doi-add')?.addEventListener('click',()=>{
         const who=kit.identity();if(!looked||!who||!d.search)return;
         d.search={...d.search,added:[...(d.search.added??[]),{work:looked,by:{name:who.name,...(who.id?{id:who.id}:{})},at:kit.now().toISOString(),via:doiVia}]};
@@ -187,13 +203,16 @@ export function openLiteratureConfig(kit:LiteratureKit,nodeId:string){
       });
       root.querySelector<HTMLButtonElement>('#lit-search')?.addEventListener('click',async()=>{
         const q=literatureQueryOf(d,table);if(!q)return;
-        searching=true;failed='';redraw();
+        searching=true;failed='';heard.clear();stopper=new AbortController();redraw();
         try{
-          const run=await searchLiterature({query:q,sources:d.sources,by:kit.identity(),fetchJson:kit.fetchJson,keys:kit.keys(),now:kit.now});
+          const run=await searchLiterature({query:q,sources:d.sources,by:kit.identity(),fetchJson:kit.fetchJson,keys:kit.keys(),now:kit.now,
+            signal:stopper.signal,onProgress:p=>{heard.set(p.source,p);const el=root.querySelector('#lit-progress');if(el)el.textContent=heardText();}});
           d.search={...d.search,items:[...(d.search?.items??[]),run]};
         }catch(e){failed=e instanceof Error?e.message:String(e);}
-        searching=false;redraw();
+        searching=false;stopper=undefined;redraw();
       });
+      root.querySelector<HTMLButtonElement>('#lit-stop')?.addEventListener('click',e=>{stopper?.abort();
+        (e.currentTarget as HTMLButtonElement).disabled=true;(e.currentTarget as HTMLButtonElement).textContent='Stopping after this page…';});
     },
     apply:d=>kit.change(w=>{
       const params=(w.nodes.find(x=>x.id===nodeId) as WorkflowNode<'find_literature_for_terms'>).params;

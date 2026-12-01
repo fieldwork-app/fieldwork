@@ -174,7 +174,7 @@ function satelliteSampleSentence(kit:SampleKit,n:WorkflowNode<'sample_raster'>):
     const areas=workflow.edges.some(e=>e.to===n.id&&(e.port==='areas'||e.port==='area'));
     const unit=reportUnit(grid,p.unit,layer);
     return `Reads ${layerPhrase(layer)} ${areas?'over each area':'at each point'}, ${unit===layer.label?'unitless':`in ${unit}`}, `
-      +`keeping cells that pass: ${MODIS_RULES[rule]}. The place column is ${p.placeColumn?.trim()||(areas?'area':'point_id')}.`;
+      +(rule==='all-cells'?'every cell with a value: the product has no quality layer. ':`keeping cells that pass: ${MODIS_RULES[rule]}. `)+`The place column is ${p.placeColumn?.trim()||(areas?'area':'point_id')}.`;
   }
   return `Reads ${product.route.label} at the pixel nearest each point, keeping values with qa_value ${p.qaOperator??'>='} the product's threshold.`;
 }
@@ -195,9 +195,11 @@ function openSatelliteSampleConfig(kit:SampleKit,nodeId:string){
       const settings=grid
         ?`<div class="field"><label class="field-label" for="satellite-layer">Layer</label><select id="satellite-layer">`
           +Object.entries(grid.layers).map(([k,l])=>`<option value="${esc(k)}"${k===d.layer?' selected':''}>${esc(l.label)}</option>`).join('')+'</select></div>'
-          +`<div class="field"><label class="field-label" for="satellite-quality-rule">Quality rule</label><select id="satellite-quality-rule">`
-          +rulesOf(grid).map(k=>`<option value="${k}"${k===d.qualityRule?' selected':''}>${esc(MODIS_RULES[k])}</option>`).join('')
-          +`</select><small>${grid.quality.rules?'The ranks and their meanings are the file\u2019s own legend.':'The product documents its quality bits and recommends no rule.'} The rule is stated on every row.</small></div>`
+          +(rulesOf(grid).length===1&&rulesOf(grid)[0]==='all-cells'
+            ?'<p>No quality rule: this product has no quality layer, so every cell with a value counts.</p>'
+            :`<div class="field"><label class="field-label" for="satellite-quality-rule">Quality rule</label><select id="satellite-quality-rule">`
+              +rulesOf(grid).map(k=>`<option value="${k}"${k===d.qualityRule?' selected':''}>${esc(MODIS_RULES[k])}</option>`).join('')
+              +`</select><small>${grid.quality.rules?'The ranks and their meanings are the file\u2019s own legend.':'The product documents its quality bits and recommends no rule.'} The rule is stated on every row.</small></div>`)
           +(grid.unit==='K'?`<div class="field"><label class="field-label" for="satellite-unit">Report temperature in</label><select id="satellite-unit">`
             +`<option value="°C"${d.unit==='°C'?' selected':''}>degrees Celsius (K − 273.15)</option>`
             +`<option value="°F"${d.unit==='°F'?' selected':''}>degrees Fahrenheit (K × 9/5 − 459.67)</option>`
