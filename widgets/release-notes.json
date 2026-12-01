@@ -142,12 +142,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.26.0",
-   "released": "2026-11-30",
+   "version": "0.27.0",
+   "released": "2026-12-01",
    "changes": [
     {
-     "kind": "changed",
-     "description": "A wide file with no panels chosen is drawn one panel per column, each on its own scale and a bar per subject in each, where it drew a bar per melted row (each county once per column, on one scale) captioned \"keyed also by measure\"; panels by its columns are captioned \"one panel for each of its columns\"."
+     "kind": "added",
+     "description": "Four forms that draw every row as a mark: every value through time (dots on a date axis), the range of each (a row per subject, a tick per value, ordered by its median), a heat map (subject by period, one value of a third column at a time) and two numbers against each other (a number column across, or two values of one column paired row by row). Each is interactive: a subject is picked out from a list under the chart or by clicking a mark (experiment 235)."
     }
    ],
    "breaking": false,

@@ -92,6 +92,24 @@ Sample a raster 0.11.0, Search a satellite catalog 0.6.0 and Find satellite prod
 like the sea, and its mean of 25.3 m counts the lagoon's cells as height 0. The same holds wherever an outline takes in
 water. The column's description says the sea is stored as 0; whether a reader of the table sees that is not established.
 
+## Chart: every row a mark, 2026-12-01 (Chart 0.27.0)
+
+The practitioner, the same day, of the 8,188 ground temperature rows: *"Let's see what interactive charts show the range
+of hot grounds for all municipalities. Perhaps a scatter plot?"* Four were drawn from the rows on a page outside
+Fieldwork, then: *"For charts let's try 1-4. All interactive."* Built as four forms of Chart: every value through time,
+the range of each, a heat map, and two numbers against each other (Chart's manual page).
+
+| Checked | Result |
+| --- | --- |
+| Each form built, compiled and drawn to SVG from the 8,188 rows, headless | 52 to 210 ms each |
+| Two numbers, Terra and Aqua paired on municipality and period | 3,941 pairs, as on the page outside Fieldwork; 107 pairs with a value missing and 92 rows with no pair, said |
+| Picked from the list, in Chromium | Rio de Janeiro drawn as a line for each satellite, the rest faded |
+| Picked by clicking a mark, in Chromium | the list followed: Cabo Frio |
+| The heat map's satellite chosen | Terra's 4,140 cells drawn, Aqua's hidden |
+| `tests/chart-points.test.mjs` | 7 tests: fits, order by median, refusals, pairing counts, the list and the choice compiled |
+
+Not yet checked: the forms inside Fieldwork's Results and Configure… in a browser test, and WebKit.
+
 ## What this does not establish
 
 - That height explains the coast. Distance from the sea and how built-up a place is are other candidates, and neither

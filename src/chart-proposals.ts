@@ -10,12 +10,13 @@ import type {Scale} from './column-metadata.js';
 /** What the sources declared each column to be (experiment 211), read before the values. */
 type Scales=Record<string,{scale?:Scale}>;
 
-export type ChartForm='bars'|'pyramid'|'tree'|'curve'|'stacked'|'series';
+import {pointProposals} from './chart-points.js';
+export type ChartForm='bars'|'pyramid'|'tree'|'curve'|'stacked'|'series'|import('./chart-points.js').PointForm;
 export interface ChartProposal {form:ChartForm; question:string; name:string; because:string; fits:boolean}
 export type ChartArrival=
   |{kind:'series'; splitBy?:string}
   |{kind:'polygons'}
-  |{kind:'table'; table:Pick<DataTable,'keys'|'rows'>; scales?:Scales};
+  |{kind:'table'; table:Pick<DataTable,'keys'|'rows'|'primaryKey'>; scales?:Scales};
 
 const DATE=/^\d{4}-\d{2}-\d{2}$/;
 const BAND=/^(\d+(\.\d+)?|\d+\s*[-–]\s*\d+|\d+\s*\+|<\s*\d+)$/;
@@ -67,7 +68,7 @@ export function proposeChartForms(arrived:ChartArrival):ChartProposal[]{
       fits:!!arrived.splitBy}];
   if(arrived.kind==='polygons')return [
     {form:'bars',question:'How do the areas differ?',name:'Bars',because:'one bar for each area, as tall as its count or total',fits:true}];
-  const {table}=arrived;
+  const table=arrived.table as Pick<DataTable,'keys'|'rows'|'primaryKey'>;
   const tree=caseAndSource(table),date=dateColumn(table),pyramid=bandsByTwo(table,arrived.scales);
   return [
     {form:'tree',question:'Who infected whom?',name:'Transmission tree',
@@ -79,6 +80,7 @@ export function proposeChartForms(arrived:ChartArrival):ChartProposal[]{
     {form:'series',question:'How do several series move together?',name:'Series together',
       because:date&&table.keys.length>1?`${date} along the bottom, one series for each value of another column, on one scale`
         :'needs a date column and another column whose values are the series',fits:!!date&&table.keys.length>1},
+    ...pointProposals(table),
     {form:'bars',question:'How do groups differ?',name:'Bars',because:'one bar for each category, as tall as its number',fits:true}];
 }
 

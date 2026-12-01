@@ -113,6 +113,9 @@ export interface ChartSummary {field:'status'|'zone'|'tier'|'count'|'total'|'per
   interval?:{estimate:string; level:number; ratio:boolean};
   /** The category axis is a number, as declared upstream, in this unit. */
   numericCategory?:{unit:string};
+  /** EVERY ROW A MARK (experiment 235): dots through time, each subject's range, a heat map, or two numbers against
+   *  each other. `bins` is empty where these are drawn. */
+  points?:import('./chart-points.js').PointChart&{picks?:string[];pickTitle?:string};
   bins:{key:string; label:string; count:number; order?:number; panel?:string; missing?:true; lower?:number; upper?:number}[]}
 export interface DisplayValue {
   /** The country outline the study area carries, for context: drawn under everything, never measured against (2026-11-23). */

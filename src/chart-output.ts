@@ -307,6 +307,9 @@ export function chartMarkup(chart:ChartSummary,esc:(text:string)=>string,
   orientation:'horizontal'|'vertical'='horizontal'):string{
   // PANELS ARE NOT DRAWN HERE. This renderer has one scale, and panels exist because their variables do not share one;
   // drawing them as bars on it would be the figure experiment 174 refuses.
+  // NOR EVERY ROW AS A MARK (experiment 235): thousands of dots or cells are not bars.
+  if(chart.points)return `<p class="notice">${esc(chart.caption)}. This form is drawn by the Vega-Lite renderer: `
+    +`choose it under Chart enhancement to see it.</p>`;
   if(chart.panels?.length)return `<p class="notice">${esc(chart.caption)}. Panels are drawn by the Vega-Lite renderer: `
     +`choose it under Chart enhancement to see them.</p>`;
   // NOR ARE INTERVALS: a bar from zero is the wrong mark for an estimate whose whisker is the point (experiment 181).

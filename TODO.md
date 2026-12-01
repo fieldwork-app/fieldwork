@@ -134,6 +134,19 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   Tanzania and Ireland, mostly from geoBoundaries' simplification. **Done 2026-12-01** (the practitioner chose it): an
   outline still as published has its structure and coordinates checked, and nothing written for a drawn one. **Left:**
   what a study area that crosses the antimeridian does to the steps reading its extent (a box from −180 to 180).
+- **Later: the sibling repositories under fieldwork-app** (the practitioner, 2026-12-01: *"Leave siblings for now, we
+  will do that later."*). The Validation Lab, the Ontology viewer and the example repositories are still under
+  digital-twin-ph, and their Pages addresses work. Moving them breaks every `digital-twin-ph.github.io` link, since GitHub
+  redirects repositories but not Pages: in the code, the docs, the examples, the Lab's pins and the address check's list.
+- **Next batch: a heat map of measles by district and month in the Sierra Leone example** (the practitioner, 2026-12-01:
+  *"Add for next batch."*). Total within groups counting cases by `Residential District` and onset month, drawn by
+  Chart's heat map (0.27.0), a district picked out by a click. Its data are semi-synthetic, so what it shows is not a
+  finding.
+- **Sample a raster reads three files where one is read** (the practitioner, 2026-12-01: *"Sample a raster here is
+  slow. Does this already run in a Rust GIS kernel?"*). It does: terrio decodes every cell (experiment 221). The time is
+  the network: 2,891 MODIS files at about 0.5 s each, measured at 48 files (experiment 182), with Chrome's six
+  connections to one host. Each period opens the value, quality and clear-day files, a header and a window each; the
+  clear-day file is opened where nothing reads it. Measure a 48-file run before and after reading only what is used.
 - **A project file holds each workflow's payloads inline** (found 2026-11-30, building `example-2026-open-access-epi-journals`):
   three workflows reading one 60 MB literature search would carry it three times, and the world's countries likewise.
   The example is one workflow with three branches for now. Measure what a shared payload by digest in the project

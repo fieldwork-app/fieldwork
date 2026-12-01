@@ -6,6 +6,7 @@ import {areasBehindPolygons} from './areas-behind.js';
 import {seriesChart} from './case-series.js';
 import {polygonDisplay,polygonPresentationReceipt,shadeFeaturesOf} from './catchment-output.js';
 import {tableChart} from './chart-output.js';
+import {isPointForm,pointChart} from './chart-points.js';
 import {chartSpecificationFacts} from './chart-vega.js';
 import {declaredUpstream,inDeclaredOrder,scalesOf} from './column-metadata.js';
 import {mapOutput} from './map-output.js';
@@ -70,8 +71,11 @@ export async function runChartOutput(ctx:StepContext<'chart_output'>):Promise<un
         // A table that already carries its own chart keeps it. A rate's chart states the
         // vintage disagreement and the groups it could not report, which a chart derived
         // from the rows alone cannot know.
-        :arrived.chart??tableChart(arrived as unknown as import('./data-table.js').DataTable,
-          node.params.keyColumn,node.params.panelsBy,said,node.params.panelColumns);
+        :arrived.chart??(isPointForm(node.params.figure)
+          // EVERY ROW A MARK (experiment 235): drawn from the rows, nothing summed.
+          ?pointChart(arrived as unknown as import('./data-table.js').DataTable,node.params.figure,node.params.points)
+          :tableChart(arrived as unknown as import('./data-table.js').DataTable,
+            node.params.keyColumn,node.params.panelsBy,said,node.params.panelColumns));
       // THE ORDER THE PRACTITIONER CHOSE, attached where the node's parameters are known so
       // every renderer downstream reads it off the summary rather than being told separately.
       // `orderBins` ignores it where the categories are a sequence, so an epidemic curve

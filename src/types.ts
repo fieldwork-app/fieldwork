@@ -779,7 +779,9 @@ export interface ParamsByType {
   chart_output:{label:string; section?:import('./notes.js').FigureSection|'none';
     /** WHAT IS DRAWN: bars (the default), or who infected whom as chains over time (experiment 200, step 5), with the
      *  columns naming each case, its infector and its date. */
-    figure?:'bars'|'tree'|'pyramid'|'stacked'|'series';
+    figure?:'bars'|'tree'|'pyramid'|'stacked'|'series'|import('./chart-points.js').PointForm;
+    /** EVERY ROW A MARK (experiment 235): the columns the dots, range, heat map or two-number forms read. */
+    points?:import('./chart-points.js').PointSettings;
     /** SERIES TOGETHER (2026-11-21): with figure 'series', each value of `panelsBy` drawn in one panel as bars, a line or a
      *  dashed line; only those given a mark are drawn, where any is. `signals`: the periods where the series `from` is 1,
      *  marked by a triangle on the series `on`, with a label in the legend. */
