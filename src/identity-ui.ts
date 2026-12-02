@@ -68,7 +68,9 @@ function rememberLink(publicKey:string,login:string,linked:boolean){
 const OPENED_KEY='fieldwork-identity-opened-v1';
 function openedHere():boolean{try{return localStorage.getItem(OPENED_KEY)==='yes';}catch{return false;}}
 function markOpenedHere(){try{localStorage.setItem(OPENED_KEY,'yes');}catch{/* a convenience only */}}
-function lock(){if(open)set(null);}
+// LOCK FORGETS THE PASSPHRASE TOO (an outside review of 0.203 to 0.210, 2026-12-02): held for adding a backup key to an
+// older file, it outlived Lock while the dialog stayed open, and adding the key afterwards opened the identity again.
+function lock(){unsealed=undefined;if(open)set(null);}
 /** The identity file, given to the person to keep. */
 function saveIdentityFile(text:string,name:string){const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=identityFileName(name);a.click();
