@@ -102,7 +102,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      each test seen failing first (parser-1's after its fix, with the old path run alone beside it); the audit's Fixed
      section says how. **encryption-2**, an opened identity kept through a reload: decided and done 2026-12-02 (kept by
      default, said plainly; This computer is shared keeps nothing). The rest stay in the audit for a later batch.
-  0. An audit of how lab checks are hardened (docs/audits/): exclusions from the reference, never from Fieldwork; each
+  0. **Audited 2026-12-02** ([the audit](docs/audits/lab-checks-hardening.md); its eight lab fixes are the next lab
+     PRs; the lab's main requires a pull request from 2026-12-02). An audit of how lab checks are hardened (docs/audits/): exclusions from the reference, never from Fieldwork; each
      check shown able to fail by deliberate breaks; small tables swept exhaustively; a published worked answer as a
      third anchor; what each check shares with Fieldwork stated; lab changes through PRs. Prompted by lab check 58
      agreeing with a wrong Mantel-Haenszel risk ratio because it copied Fieldwork's stratum filter.
