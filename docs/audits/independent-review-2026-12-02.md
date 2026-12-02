@@ -121,6 +121,10 @@ identity through a reload with the risk written plainly, or stop keeping it.
   `expansion-stops-at-its-limit.test.mjs`. The fix was written before its test; the old path, run alone on the same
   endless stream, held 2,097 MB before any limit could be checked.
 
+- **P2, P7** (2026-12-02): every fflate expansion goes through `src/zip-bounded.ts`, which sums the sizes the central
+  directory gives, the sizes fflate allocates (checked: a file declared at 100 bytes came out at 100), and refuses past
+  500 MB before expanding. A cell past XFD is refused. Test: `zip-imports-are-bounded.test.mjs`.
+
 
 ## What this does not establish
 

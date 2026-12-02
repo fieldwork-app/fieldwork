@@ -7,7 +7,8 @@
  *  made from two study areas: the stretches of the first's outline lying within a stated distance of the second's.
  *  Every format states longitude and latitude on WGS84, so nothing is converted. What a file holds that is not a line
  *  is counted and said, never silently dropped. */
-import {unzipSync,strFromU8} from 'fflate';
+import {strFromU8} from 'fflate';
+import {unzipBounded,unlessTooLarge} from './zip-bounded.js';
 import type {Boundary} from './types.js';
 
 import type {LineFeature,LineLayer} from './types.js';
@@ -57,7 +58,7 @@ export function readLinesKml(xml:string):LineLayer{
 
 export function readLinesKmz(bytes:Uint8Array):LineLayer{
   let files:Record<string,Uint8Array>;
-  try{files=unzipSync(bytes,{filter:f=>f.name.toLowerCase().endsWith('.kml')});}catch{throw new Error('This file is not KMZ: it does not open as a zip.');}
+  try{files=unzipBounded(bytes,f=>f.name.toLowerCase().endsWith('.kml'));}catch(e){throw unlessTooLarge(e,'This file is not KMZ: it does not open as a zip.');}
   const name=Object.keys(files).find(n=>n.toLowerCase()==='doc.kml')??Object.keys(files)[0];
   if(!name)throw new Error('This KMZ holds no KML file.');
   return {...readLinesKml(strFromU8(files[name]!)),source:'KMZ'};
