@@ -77,6 +77,12 @@ test('detaching its manual sets Credentials beside it, and the dialog moves by i
   await dialog.evaluate(d=>d.dispatchEvent(new PointerEvent('pointercancel',{pointerId:1,bubbles:true})));
   await page.mouse.move(before.x+before.width-30-150,y+40,{steps:8});await page.mouse.up();
   expect(Math.abs((await dialog.boundingBox()).x-before.x),'still after a cancelled drag').toBeLessThan(2);
+  // NOT FROM THE BACKDROP (Copilot's review of PR #16): a press outside the dialog reaches it with the dialog as its
+  // target, and dragged it from outside.
+  before=await dialog.boundingBox();
+  const ox=Math.min(1390,before.x+before.width+20),oy=Math.min(890,before.y+before.height+20);
+  await page.mouse.move(ox,oy);await page.mouse.down();await page.mouse.move(ox-150,oy-40,{steps:8});await page.mouse.up();
+  expect(Math.abs((await dialog.boundingBox()).x-before.x),'still after a drag on the backdrop').toBeLessThan(2);
   // A FIELD STILL TAKES TYPING, the manual still closes, and Escape closes the dialog.
   await dialog.locator('#credential-password').fill('example');
   await expect(dialog.locator('#credential-password')).toHaveValue('example');

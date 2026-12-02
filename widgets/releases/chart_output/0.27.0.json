@@ -114,10 +114,6 @@
   {
    "kind": "added",
    "description": "Shade by a number: the dots of Every value through time and Two numbers against each other shaded by a column of numbers on the ordered ramp, a mark with no number grey and counted (the practitioner, 2026-12-01)."
-  },
-  {
-   "kind": "added",
-   "description": "A colour ramp chosen by name for shaded marks and the heat map (the project's YlGnBu by default; viridis, magma, plasma, cividis; ColorBrewer's YlOrRd), and a dark edge round each mark, on where marks are shaded (the practitioner, 2026-12-01)."
   }
  ],
  "evidence": {

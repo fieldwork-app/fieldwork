@@ -45,6 +45,10 @@ export function makeMovable(dialog:HTMLDialogElement,handle:HTMLElement,key:stri
   if(anywhere)dialog.addEventListener('pointerdown',e=>{
     const target=e.target as HTMLElement;
     if(!anywhere()||handle.contains(target)||target.closest(CONTROL)||target.closest('.manual-float'))return;
+    // INSIDE THE DIALOG'S BOX (Copilot's review of PR #16): a press on a modal's backdrop reaches it with the dialog as
+    // its target, and dragged it from outside.
+    const box=dialog.getBoundingClientRect();
+    if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)return;
     drag(dialog,e);
   });
   return {moveTo:(left,top)=>keep(left,top),placed:!!at};

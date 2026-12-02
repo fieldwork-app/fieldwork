@@ -70,7 +70,7 @@ test('a release may not declare terms its module does not assert',async()=>{
   const changed=JSON.stringify(release);
   ref.sha256=createHash('sha256').update(changed).digest('hex');
   await assert.rejects(
-    validateRegistry({...source,catalog,read:path=>path===ref.path?changed:readFile(path,'utf8')}),
+    validateRegistry({...source,catalog,editedSinceMain:()=>false,read:path=>path===ref.path?changed:readFile(path,'utf8')}),
     /Declared properties do not match what travel-time-band\.ts asserts/);
 });
 

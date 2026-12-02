@@ -989,6 +989,10 @@
     {
      "kind": "fixed",
      "description": "Copilot's fourth review of PR #16: the Methods note writes the Mantel-Haenszel chi-square across strata over the strata, each with its own letters, where it had the one-table formula on the crude cells beside the adjusted figure (12.98 by that formula against 13.25 reported); the Yates and corrected Mantel-Haenszel formulas show the correction stopping at zero, as the kernel computes it; a matched odds ratio at 90% or 99% says in the note, as in the result, that its exact interval is computed at 95% only."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's fifth review of PR #16: a Mantel-Haenszel ratio of zero, as from strata (0,10,5,5) and (0,8,4,6), is reported as zero with its interval said to be undefined on the logarithm, where it had been called a zero divisor; an infinite matched odds ratio says the lower bound of its exact interval (3.5867 for 15 case-only pairs and none control-only) in what Results, the receipt and the Methods note show."
     }
    ],
    "breaking": false,

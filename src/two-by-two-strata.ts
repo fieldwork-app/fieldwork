@@ -89,6 +89,12 @@ export function stratifiedFigures(s:Strata,level:IntervalLevel):{estimates:EpiEs
         ...(Number.isFinite(lower)&&Number.isFinite(upper)?{}:{intervalUnavailable:'A bound of its interval could not be computed from these strata.'}),
         notes:[`Across ${s.strata.length} strata of ${s.column}, ${informative} of them holding a comparison: the strata's own comparisons, weighted, `
           +'so what differs between strata does not enter it.']}
+      // ZERO IS A VALUE (Copilot's review of PR #16): strata (0,10,5,5) and (0,8,4,6) give zero over a denominator that is
+      // not, and the interval, taken on the ratio's logarithm, has no lower end and no width to give.
+      :value===0
+        ?{name,value:0,lower:null,upper:null,level,method,conventionalLabel:label,conventionalLabelSource:ADJUSTED_LABEL,unavailable:null,
+          intervalUnavailable:'It is zero, so its interval, computed on its logarithm, is undefined.',
+          notes:[`Across ${s.strata.length} strata of ${s.column}: no exposed case in any stratum it weights.`]}
       :estimateUnavailable(name,level,method,'The strata hold no comparison this estimate can weight: in each, a cell it divides by is zero.',label,ADJUSTED_LABEL);
   const estimates=[
     estimate('odds ratio, Mantel-Haenszel','Robins-Breslow-Greenland','Odds Ratio (MH adjusted)',kernel.stratified_mh_odds_ratio(n),

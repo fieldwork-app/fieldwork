@@ -12,6 +12,10 @@ shown in a local build is not a claim that it has been published.
   mid-P intervals, is reported beside the cross-product one.
 - **Fixed, found 2026-11-15:** Two-by-two says a group with nobody in it without naming a risk, and says when the
   exposure column is empty in every row; Total within groups lists age groups, years and other numbered groups in order.
+- **Fixed, from Copilot's fifth review of PR #16:** a Mantel-Haenszel ratio of zero is reported as zero, its log
+  interval said to be undefined; an infinite matched odds ratio keeps its finite lower bound in Results and the receipt;
+  Credentials is not dragged from the backdrop; chart_output 0.27.0 restored as released, its ramp and edge left in 0.28.0
+  only, and the widget check now refuses any release file changed since main holds it.
 - **Fixed, from Copilot's fourth review of PR #16:** the Methods note writes the across-strata Mantel-Haenszel
   chi-square over the strata, not the crude cells; the Yates correction is written stopping at zero; a matched odds ratio
   at 90% or 99% says why it has no interval; a drag of Credentials the browser cancels no longer leaves the dialog

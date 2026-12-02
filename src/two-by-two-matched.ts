@@ -57,8 +57,15 @@ export function matchedFigures(m:MatchedPairs,level:IntervalLevel):{estimates:Ep
   const NAME='odds ratio, matched pairs',METHOD='exact, discordant pairs',LABEL='Odds Ratio (matched pairs)';
   let estimate:EpiEstimate;
   if(!b&&!c)estimate=estimateUnavailable(NAME,level,METHOD,'No pair is discordant: in every pair the case and the control were both exposed or both not, so the pairs hold no comparison.',LABEL,LABELS);
-  else if(!c)estimate={...estimateUnavailable(NAME,level,METHOD,`No pair has only the control exposed, so the matched odds ratio is infinite (${b} pairs have only the case exposed).`,LABEL,LABELS),
-    lower:level===95?kernel.matched_odds_ratio_exact_lower(b,c,0.95):null};
+  else if(!c){
+    // THE BOUND IT HAS IS SAID (Copilot's review of PR #16): with 15 case-only pairs and none control-only, the exact
+    // interval starts at 3.5867, and an estimate without a value showed nothing of it in Results or the receipt.
+    const lo=level===95?kernel.matched_odds_ratio_exact_lower(b,c,0.95):Number.NaN;
+    estimate={...estimateUnavailable(NAME,level,METHOD,`No pair has only the control exposed, so the matched odds ratio is infinite (${b} pairs have only the case exposed)`
+      +(Number.isFinite(lo)?`; its exact 95% interval starts at ${lo.toLocaleString('en-US',{maximumFractionDigits:4})}.`
+        :level===95?'.':`; its exact interval is computed at 95% only, and this table asks for ${level}%.`),LABEL,LABELS),
+      lower:Number.isFinite(lo)?lo:null};
+  }
   else{
     const lower=level===95?kernel.matched_odds_ratio_exact_lower(b,c,0.95):Number.NaN,upper=level===95?kernel.matched_odds_ratio_exact_upper(b,c,0.95):Number.NaN;
     const whole=Number.isFinite(lower)&&Number.isFinite(upper);

@@ -387,3 +387,22 @@ test('the Methods note says why a matched odds ratio has no interval at 90% (Cop
   const text=twoByTwoEquationNote(r,'n').text;
   assert.ok(text.includes(m.intervalUnavailable),'the note says it too');
 });
+test('a zero Mantel-Haenszel ratio is zero, its log interval undefined, not a zero divisor (Copilot, PR #16)',()=>{
+  const r=computeTwoByTwo(countTable([['p',0,10,5,5],['q',0,8,4,6]]),{...REQ,stratumColumn:'s'});
+  for(const name of ['odds ratio, Mantel-Haenszel','risk ratio, Mantel-Haenszel']){
+    const e=named(r,name);
+    assert.equal(e.unavailable,null,name);assert.equal(e.value,0,name);
+    assert.equal(e.lower,null);assert.equal(e.upper,null);
+    assert.match(e.intervalUnavailable,/zero/);assert.match(e.intervalUnavailable,/logarithm/);
+    assert.doesNotMatch(e.intervalUnavailable,/divides by/);
+  }
+});
+test('an infinite matched odds ratio keeps its finite lower bound in what Results and the receipt show (Copilot, PR #16)',()=>{
+  const rows=[];let s=0;const pair=(ce,ke)=>{s++;rows.push({key:{set:`s${s}`,e:ce?'y':'n',o:'case'},value:null},{key:{set:`s${s}`,e:ke?'y':'n',o:'control'},value:null});};
+  for(let i=0;i<15;i++)pair(1,0);for(let i=0;i<5;i++)pair(0,0);
+  const r=computeTwoByTwo({kind:'data-table',keys:['set','e','o'],valueField:'v',rowCount:rows.length,missingValueCount:0,rows},
+    {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'case',nonCaseValue:'control',level:95,rowsAreSubjects:true,matchColumn:'set'});
+  const m=named(r,'odds ratio, matched pairs');
+  assert.ok(Math.abs(m.lower-3.5867)<1e-3,`${m.lower}`);
+  assert.match(m.unavailable,/infinite/);assert.match(m.unavailable,/3\.5867/,'the bound is in the reason Results and the receipt carry');
+});
