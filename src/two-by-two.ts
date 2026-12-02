@@ -140,6 +140,13 @@ export interface TwoByTwoTest {
  *  chi-squares each with the p of a chi-square on one degree of freedom; Fisher's exact test one- and two-tailed; the
  *  mid-P exact test one-tailed, as the kernel computes it. Every chi-square divides by the four margins, so where no
  *  subject is a case, or none is not, none of them has a value; the exact tests then have nothing to vary either. */
+/** WHERE THE EXACT COMPUTATIONS CAN COUNT (Copilot's review of PR #16): they step through whole numbers one at a time,
+ *  and past 2^53 - 1 adding one no longer changes a double, so (1e16, 1, 1, 1) looped for ever and froze the page. A
+ *  reason where a count or a margin is past that range, null where every one is within it. */
+export function beyondExactRange(a:number,b:number,c:number,d:number):string|null{
+  return [a,b,c,d,a+b,c+d,a+c,b+d,a+b+c+d].every(Number.isSafeInteger)?null
+    :`A count or margin here is past ${Number.MAX_SAFE_INTEGER.toLocaleString('en-US')}, the largest whole number the exact computation counts one by one, so it is not run.`;
+}
 export function twoByTwoTests(a:number,b:number,c:number,d:number,caseValue:string,nonCaseValue:string):TwoByTwoTest[]{
   const label=(conventionalLabel:string)=>({conventionalLabel,conventionalLabelSource:RESULTS_PANEL});
   const empty=!(a+c)?`No subject is "${caseValue}"`:!(b+d)?`No subject is "${nonCaseValue}"`:null;
@@ -147,7 +154,10 @@ export function twoByTwoTests(a:number,b:number,c:number,d:number,caseValue:stri
     ?{name,statistic:null,oneTailed:null,twoTailed:null,method,...label(conventional),
       unavailable:`${empty}, so a margin is zero and the chi-square has no value.`}
     :{name,statistic:value,oneTailed:null,twoTailed:kernel.chi_square_p_value(value),method,...label(conventional),unavailable:null};
-  const exact=(name:string,method:string,conventional:string,one:number,two:number|null):TwoByTwoTest=>empty
+  const beyond=beyondExactRange(a,b,c,d);
+  const exact=(name:string,method:string,conventional:string,one:number,two:number|null):TwoByTwoTest=>beyond
+    ?{name,statistic:null,oneTailed:null,twoTailed:null,method,...label(conventional),unavailable:beyond}
+    :empty
     ?{name,statistic:null,oneTailed:null,twoTailed:null,method,...label(conventional),
       unavailable:`${empty}, so every table with these margins is this one and there is nothing to test.`}
     :!Number.isFinite(one)||(two!==null&&!Number.isFinite(two))
@@ -158,8 +168,10 @@ export function twoByTwoTests(a:number,b:number,c:number,d:number,caseValue:stri
     chi('chi-square, uncorrected','Pearson chi-square','Chi-square - uncorrected',kernel.pearson_chi_square(a,b,c,d)),
     chi('chi-square, Mantel-Haenszel','Mantel-Haenszel chi-square','Chi-square - Mantel-Haenszel',kernel.mantel_haenszel_chi_square(a,b,c,d)),
     chi('chi-square, corrected','Yates corrected chi-square','Chi-square - corrected (Yates)',kernel.yates_chi_square(a,b,c,d)),
-    exact('mid-P exact','mid-P exact','Mid-p exact',kernel.mid_p_exact_one_tailed(a,b,c,d),null),
-    exact('Fisher exact','Fisher exact','Fisher exact',kernel.fisher_exact_one_tailed(a,b,c,d),kernel.fisher_exact_two_tailed(a,b,c,d)),
+    // NOT CALLED AT ALL past the safe range: the kernel would not return.
+    exact('mid-P exact','mid-P exact','Mid-p exact',beyond?Number.NaN:kernel.mid_p_exact_one_tailed(a,b,c,d),null),
+    exact('Fisher exact','Fisher exact','Fisher exact',beyond?Number.NaN:kernel.fisher_exact_one_tailed(a,b,c,d),
+      beyond?null:kernel.fisher_exact_two_tailed(a,b,c,d)),
   ];
 }
 
@@ -320,12 +332,14 @@ export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest):TwoByTw
   // them. A zero in b or c makes it infinite, so it has no value to print; a zero in a or d makes it zero.
   const CONDITIONAL='odds ratio, conditional MLE',CONDITIONAL_LABEL='Odds Ratio (conditional MLE)';
   const fraction=level/100;
-  const mle=kernel.conditional_odds_ratio(a,b,c,d);
+  const beyond=beyondExactRange(a,b,c,d);
+  const mle=beyond?Number.NaN:kernel.conditional_odds_ratio(a,b,c,d);
   for(const [method,lower,upper] of [
     ['Fisher exact',kernel.conditional_odds_ratio_fisher_lower,kernel.conditional_odds_ratio_fisher_upper],
     ['mid-P exact',kernel.conditional_odds_ratio_mid_p_lower,kernel.conditional_odds_ratio_mid_p_upper]] as const){
     // NOT A NUMBER IS NOT INFINITY (Copilot's review of PR #16): the kernel gives NaN past what it enumerates, and
     // a=b=c=d=100,000, no cell zero, was called infinite.
+    if(beyond){estimates.push(estimateUnavailable(CONDITIONAL,level,method,beyond,CONDITIONAL_LABEL,RESULTS_PANEL));continue;}
     if(Number.isNaN(mle)){
       // A ZERO OUTCOME MARGIN FIRST (Copilot's review of PR #16): with nobody of one outcome only one table has these
       // margins, and no odds ratio is estimable; the enumeration limit is another matter.

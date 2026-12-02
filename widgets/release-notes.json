@@ -993,6 +993,10 @@
     {
      "kind": "fixed",
      "description": "Copilot's fifth review of PR #16: a Mantel-Haenszel ratio of zero, as from strata (0,10,5,5) and (0,8,4,6), is reported as zero with its interval said to be undefined on the logarithm, where it had been called a zero divisor; an infinite matched odds ratio says the lower bound of its exact interval (3.5867 for 15 case-only pairs and none control-only) in what Results, the receipt and the Methods note show."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's sixth review of PR #16: a stratum's own odds and risk ratios lack a value only where a denominator is zero, so a stratum (0,10,5,5) shows 0 for both where it had shown dashes; the exact tests and the conditional MLE are not run where a count or margin is past 9,007,199,254,740,991, and say so, where (1e16, 1, 1, 1) had looped for ever and frozen the page."
     }
    ],
    "breaking": false,

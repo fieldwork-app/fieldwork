@@ -12,6 +12,9 @@ shown in a local build is not a claim that it has been published.
   mid-P intervals, is reported beside the cross-product one.
 - **Fixed, found 2026-11-15:** Two-by-two says a group with nobody in it without naming a risk, and says when the
   exposure column is empty in every row; Total within groups lists age groups, years and other numbered groups in order.
+- **Fixed, from Copilot's sixth review of PR #16:** a stratum with no exposed case shows odds and risk ratios of 0, not
+  dashes; a count past the safe-integer range no longer freezes the page in the exact computations, which say why they
+  were not run.
 - **Fixed, from Copilot's fifth review of PR #16:** a Mantel-Haenszel ratio of zero is reported as zero, its log
   interval said to be undefined; an infinite matched odds ratio keeps its finite lower bound in Results and the receipt;
   Credentials is not dragged from the backdrop; chart_output 0.27.0 restored as released, its ramp and edge left in 0.28.0

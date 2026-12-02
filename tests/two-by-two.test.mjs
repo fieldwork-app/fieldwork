@@ -406,3 +406,26 @@ test('an infinite matched odds ratio keeps its finite lower bound in what Result
   assert.ok(Math.abs(m.lower-3.5867)<1e-3,`${m.lower}`);
   assert.match(m.unavailable,/infinite/);assert.match(m.unavailable,/3\.5867/,'the bound is in the reason Results and the receipt carry');
 });
+test('a stratum with no exposed case has odds and risk ratios of zero, not dashes (Copilot, PR #16)',()=>{
+  const r=computeTwoByTwo(countTable([['p',0,10,5,5],['q',3,7,2,8]]),{...REQ,stratumColumn:'s'});
+  const p=r.strata.strata.find(s=>s.value==='p');
+  assert.equal(p.oddsRatio,0);assert.equal(p.riskRatio,0);
+  // Only a zero denominator leaves a ratio without a value: b or c for the odds ratio, c or a group for the risk ratio.
+  const q=computeTwoByTwo(countTable([['p',4,0,5,5],['q',3,7,0,8]]),{...REQ,stratumColumn:'s'}).strata.strata;
+  assert.equal(q.find(s=>s.value==='p').oddsRatio,null);assert.ok(q.find(s=>s.value==='p').riskRatio>0);
+  assert.equal(q.find(s=>s.value==='q').oddsRatio,null);assert.equal(q.find(s=>s.value==='q').riskRatio,null);
+});
+test('a count past the safe-integer range does not freeze the exact computations, and says so (Copilot, PR #16)',async()=>{
+  const {spawnSync}=await import('node:child_process');
+  const script=`const {computeTwoByTwo}=await import('./build/two-by-two.js');
+    const rows=[['y','ill',1e16],['y','well',1],['n','ill',1],['n','well',1]].map(([e,o,value])=>({key:{e,o},value}));
+    const r=computeTwoByTwo({kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,rows},
+      {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95});
+    console.log(JSON.stringify({tests:r.tests.filter(t=>/exact/i.test(t.method)).map(t=>t.unavailable),
+      mle:r.estimates.filter(e=>e.name==='odds ratio, conditional MLE').map(e=>e.unavailable)}));`;
+  const run=spawnSync(process.execPath,['--input-type=module','-e',script],{timeout:20000,encoding:'utf8'});
+  assert.equal(run.signal,null,'it finished rather than being stopped');
+  const out=JSON.parse(run.stdout.trim().split('\n').pop());
+  assert.ok(out.tests.length>=2&&out.mle.length===2);
+  for(const why of [...out.tests,...out.mle])assert.match(why,/9,007,199,254,740,991/);
+});

@@ -42,7 +42,9 @@ export function strataOf(table:DataTable,column:string,named:{exposureColumn:str
       unexposedCases:cell(sub,named.unexposed,named.caseValue),unexposedNonCases:cell(sub,named.unexposed,named.nonCaseValue)};}
     catch(error){throw new Error(`In the stratum ${column} "${v}": ${error instanceof Error?error.message:String(error)}`);}
     const {exposedCases:a,exposedNonCases:b,unexposedCases:c,unexposedNonCases:d}=cells;
-    return {value:v,cells,oddsRatio:a&&b&&c&&d?kernel.odds_ratio(a,b,c,d):null,riskRatio:a&&c&&a+b&&c+d?kernel.risk_ratio(a,b,c,d):null};
+    // ONLY A ZERO DENOMINATOR LEAVES A RATIO WITHOUT A VALUE (Copilot's review of PR #16): b or c for the odds ratio, c or
+    // either group for the risk ratio. A stratum (0,10,5,5) has both ratios zero, and showed dashes.
+    return {value:v,cells,oddsRatio:b&&c?kernel.odds_ratio(a,b,c,d):null,riskRatio:c&&a+b&&c+d?kernel.risk_ratio(a,b,c,d):null};
   });
   return {column,strata,unplaced:relevant.filter(r=>!value(r)).length};
 }
