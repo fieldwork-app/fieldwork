@@ -5,6 +5,11 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.212.0 — 2026-12-02
 
+- **Fixed, Safari (the practitioner, 2026-12-02, on 0.211.0, a screenshot):** a detached manual over a dialog, such as
+  Credentials, was cut off at the dialog's edge. Inside a dialog the manual is now shown in the browser's top layer,
+  where nothing clips it, and is set beside the dialog (left, right, below or above, whichever has room) so it does not
+  cover the dialog's buttons. Checked in Chromium and in Playwright's WebKit, which never showed the clipping; not yet
+  confirmed in Safari itself.
 - **Fixed, from Copilot's last review of PR #16, folded into 0.212:** the Methods note describes each exact test as it
   is computed: Fisher's one-tailed p as the smaller tail and its two-tailed p as every table as probable as the one
   observed or less; the mid-P p as one-tailed, the smaller tail with the observed table counted at half (it had been

@@ -940,6 +940,9 @@ body.playing-back #node-library{border-left:2px solid var(--accent-muted-1)}
   min-width:260px;min-height:180px;display:flex;flex-direction:column;resize:both;overflow:hidden;
   background:var(--surface,#fff);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.22)}
 @media (max-width:900px){.manual-float{left:auto;right:16px;width:min(420px,calc(100vw - 32px))}}
+/* A detached manual shown as a popover inside a modal dialog: the browser's popover box (inset 0, margin auto, padding)
+   undone, so it sits where .manual-float and a drag place it. */
+.manual-float[popover]{top:auto;right:auto;margin:0;padding:0}
 .manual-float-head{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);cursor:move;user-select:none}
 .manual-float-head strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 .manual-float-body{overflow:auto;padding:4px 12px 12px;font-size:14px}

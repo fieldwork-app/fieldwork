@@ -6577,6 +6577,33 @@ function placeManualFloat():void{
     const panel=document.getElementById(id);
     const to=id==='manual-float'?home:openedModals.at(-1)??document.body;
     if(panel&&panel.parentElement!==to)to.append(panel);
+    // IN THE TOP LAYER WHILE INSIDE A MODAL (the practitioner, 2026-12-02, on 0.211.0 in Safari, a screenshot: the detached
+    // manual cut off at the Credentials dialog's edge). Inside the dialog it stays usable while the dialog is modal, but
+    // Safari clipped it to the dialog's scrolling box; shown as a popover it is drawn in the top layer, above the dialog,
+    // where no ancestor clips it, and stays inside the dialog for the inert rule. Moving a popover closes it, so it is
+    // shown again after each move; back in the page it is an ordinary panel.
+    if(!panel)continue;
+    const inModal=openedModals.includes(to as HTMLDialogElement);
+    if(inModal&&typeof panel.showPopover==='function'){
+      if(panel.popover!=='manual')panel.popover='manual';
+      if(!panel.matches(':popover-open'))try{panel.showPopover();}catch{/* not connected yet; the next mutation places it */}
+      // BESIDE THE DIALOG, NOT OVER ITS BUTTONS: drawn above the dialog now, a manual lying over it hid Cancel (WebKit,
+      // 1600 by 1100). To the dialog's left where it fits, else its right, else below it, else above it, shortened to the
+      // room there down to its least height; where nothing fits it stays where it is and can be dragged.
+      const d=(to as HTMLElement).getBoundingClientRect(),m=panel.getBoundingClientRect(),GAP=8,LEAST=180;
+      if(m.right>d.left&&m.left<d.right&&m.bottom>d.top&&m.top<d.bottom){
+        const put=(left:number,top:number,height?:number)=>{Object.assign(panel.style,{left:`${Math.round(left)}px`,top:`${Math.round(top)}px`,
+          right:'auto',bottom:'auto',...(height!==undefined?{height:`${Math.round(height)}px`}:{})});};
+        const below=innerHeight-d.bottom-2*GAP,above=d.top-2*GAP;
+        if(d.left-m.width-GAP>=0)put(d.left-m.width-GAP,m.top);
+        else if(d.right+GAP+m.width<=innerWidth)put(d.right+GAP,m.top);
+        else if(below>=LEAST)put(m.left,d.bottom+GAP,Math.min(m.height,below));
+        else if(above>=LEAST)put(m.left,d.top-GAP-Math.min(m.height,above),Math.min(m.height,above));
+      }
+    }else if(panel.hasAttribute('popover')){
+      try{if(panel.matches(':popover-open'))panel.hidePopover();}catch{/* already closed by the move */}
+      panel.removeAttribute('popover');
+    }
   }
 }
 new MutationObserver(placeManualFloat).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
