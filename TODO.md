@@ -65,10 +65,30 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   epidemiology enhancements in docs/audits/, closing the 18 records that read as open but are done and joining the
   duplicates; lab checks for Rate and Transmission chains; small fixes (Two-by-two's wording for an empty column; age
   groups in age order in Total within groups).
-- **0.212, recommended, the practitioner to choose:** Farrington flexible, then historical limits, in Detect unusual
-  counts; the Sierra Leone heat map; fewer satellite files read per period; the audit of exercised and unexercised
-  widget features; Edit records out of Data quality; the Botswana walkthrough; WorldPop's list moved to R2025A (item 6
-  below).
+- **0.212, opened 2026-12-02** on 0.211's branch while PR #16 awaits merging (the practitioner: *"We should do the next
+  batch and fold in the PR comments for the next review in that next batch."*). Copilot's further comments on #16 are
+  fixed here, not on #16. In order:
+  0. An audit of how lab checks are hardened (docs/audits/): exclusions from the reference, never from Fieldwork; each
+     check shown able to fail by deliberate breaks; small tables swept exhaustively; a published worked answer as a
+     third anchor; what each check shares with Fieldwork stated; lab changes through PRs. Prompted by lab check 58
+     agreeing with a wrong Mantel-Haenszel risk ratio because it copied Fieldwork's stratum filter.
+  1. Two-by-two's tests folded under a closed "Statistical tests", intervals first; when the smallest expected count is
+     under 5 the summary says Fisher's exact test applies; no p value above the estimates, a recorded departure from an
+     earlier engine of the practitioner's own. Wording settled first from STROBE (item 16), ICMJE and the ASA statement
+     on p values, quoted exactly.
+  2. The Los Angeles endometrial cancer example (below), an experiment first.
+  3. WorldPop's list moved to R2025A (item 6 below).
+  4. Farrington flexible, then historical limits, in Detect unusual counts, checked against R's `surveillance`.
+  5. The Sierra Leone heat map: measles by district and month.
+  6. Fewer satellite files read per period: the clear-day file opened where nothing reads it, 48 files measured before
+     and after.
+  7. Strata in worked examples' own workflows: Oswego, MERS, Salmonella.
+  8. Safari: a detached manual does not scroll by the wheel while a dialog is open.
+  9. Works with no ISSN typed by venue and work, in one table (item 5 below).
+  10. CARTO as vector tiles on the Map (the practitioner, 2026-12-02: *"It seems that CARTO has vector based tiles that
+      result in fewer requests"*, then *"You can do the comparison using the CARTO API key in secrets."*): requests
+      counted for one scripted pan and zoom, raster against vector; CARTO's basemap terms read; then the three CARTO
+      styles on the existing MapLibre path if the count holds.
 - **0.212, also** (the practitioner, 2026-12-01: *"We do not have a cancer worked example yet"*, then *"0.212"*): a worked
   example of a cancer, Breslow and Day's Los Angeles endometrial cancer study as the R package `Epi` (GPL-2) carries it.
   `bdendo11`, its 1:1 matched subset of 126 rows, is the matched-pairs example Two-by-two 0.9.0 has none of: oestrogen
@@ -77,12 +97,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   and `cest`, which the package does not describe, from Breslow and Day's monograph (IARC Scientific Publications 32,
   1980, free from IARC); the original study, Mack and others 1976, cited as closed. `bdendo`, the 1:4 data, waits for
   conditional logistic regression. Written as an experiment first; two downloads to ask for, the package and the book.
-- **0.213, recommended, the practitioner to choose:** spatial statistics, neighbours by queen contiguity with the
-  nearest for islands.
+- **0.213:** the audit of exercised and unexercised widget features; Edit records out of Data quality; the Botswana
+  walkthrough; then spatial statistics, neighbours by queen contiguity with the nearest for islands.
 - **0.214:** *"let's explore our options, go back to experiment"*: experiment 220 reopened with 236.
 - **0.215:** Nigeria's microplanning. **0.216:** London ozone's regression, Snow's deaths per house, trend and sample
   size.
-- Works with no ISSN typed by venue and work (item 5 below) is not yet in a batch.
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
