@@ -106,6 +106,9 @@ identity through a reload with the risk written plainly, or stop keeping it.
   person saving confirmed its print on this device (`src/repository-recipients.ts`); the save names the rest, and
   People offers Seal for this key beside the print. A given key is never vouched for by GitHub. Tests:
   `a-recipient-is-confirmed-here.browser.mjs` (sealed for 3 keys before, 1 after), `repository-recipients.test.mjs`.
+- **W2** (2026-12-02): activation deletes caches named `fieldwork-ts-…` (every build's, by `build.mjs`) other than its
+  own, and nothing else. Test: `a-release-keeps-other-caches.test.mjs`, which runs the built `sw.js`.
+
 
 ## What this does not establish
 

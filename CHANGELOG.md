@@ -27,6 +27,8 @@ shown in a local build is not a claim that it has been published.
     nobody in particular. A key is sealed for when the member's GitHub account publishes their identity's signing key,
     or when the person saving confirms its print under People (pasting a key confirms it). The save names any key left
     out; keys this device sealed for before stay confirmed.
+  - A release no longer discards the street network's kept OpenStreetMap downloads and their retrieval dates: the
+    service worker clears earlier builds of Fieldwork only.
 - **Fixed, Safari (the practitioner, 2026-12-02, on 0.211.0, a screenshot):** a detached manual over a dialog, such as
   Credentials, was cut off at the dialog's edge. Inside a dialog the manual is now shown in the browser's top layer,
   where nothing clips it, and is set beside the dialog (left, right, below or above, whichever has room) so it does not

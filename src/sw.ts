@@ -7,7 +7,10 @@ declare const __APP_VERSION__:string;
 const CACHE=__CACHE_VERSION__;
 const ASSETS=__PRECACHE_ASSETS__;
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('fieldwork-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+// EARLIER BUILDS ONLY, by the prefix build.mjs gives every one: other caches on the origin, such as the street network's
+// downloads (`fieldwork-osm-v1`), are kept across releases (the independent review of 2026-12-02, W2).
+const BUILDS='fieldwork-ts-';
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(BUILDS)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 // The page asks which build is serving it. Answered by the controlling worker, so the answer is
 // the build actually in use rather than the build the page was compiled from — which is the whole
 // point when a stale cache is the thing under suspicion.
