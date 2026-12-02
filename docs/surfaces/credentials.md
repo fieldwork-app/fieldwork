@@ -1,6 +1,6 @@
 # Credentials
 
-_Created 2026-11-17 · Updated 2026-11-30_
+_Created 2026-11-17 · Updated 2026-12-01_
 
 ## What it does
 
@@ -45,8 +45,9 @@ Press **Edit** beside a key. Its reference, provider, label, address and reposit
 button reads **Update and activate**. Type the API key again: it is never shown, so Fieldwork cannot fill it in. Press
 **Update and activate**, then **Download encrypted credentials** to keep the change. **Cancel** leaves the key as it was.
 
-**To read this manual while you fill in the form,** detach the manual, then drag the Credentials dialog by its title
-to one side. It stays where you leave it until the page is reloaded.
+**To read this manual while you fill in the form,** detach the manual: the Credentials dialog steps beside it. While
+the manual is detached, drag the dialog by its title or by any empty part of it. It stays where you leave it until the
+page is reloaded.
 
 It stays unlocked for 15 minutes after you last use it, or until you press **Lock and discard session**. Using it
 means working in this dialog, or Fieldwork reading a key for a request; working elsewhere in Fieldwork does not keep

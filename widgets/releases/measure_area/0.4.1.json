@@ -1,0 +1,82 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:measure_area",
+ "version": "0.4.1",
+ "nodeType": "measure_area",
+ "title": "Calculate area",
+ "released": "2026-12-01",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['measure_area']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "shaclShapes": [],
+  "validationStatus": "application-only"
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "area",
+    "type": "area"
+   }
+  ],
+  "output": "area",
+  "dynamicInputs": null
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:AreaComputation",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Existing ontology alignment; full configuration and port shape contracts remain to be defined.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/area-computation.ts",
+   "src/area-measurement.ts",
+   "src/area-overlap.ts",
+   "src/area-steps-ui.ts",
+   "src/inspector-kit.ts",
+   "src/spatial-walkthroughs.ts",
+   "src/study-area.ts"
+  ],
+  "definition": "src/core.ts#TYPES"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "fixed",
+   "description": "An outline kept as published is not measured where one of its rings crosses itself, or where a hole crosses its part's edge between the points checked, as across a notch in a concave part: a ring crossing itself encloses neither side's area, and such a hole takes away ground outside the part. A ring touching itself at a point, and a hole touching its part's edge, are measured. Papua New Guinea's outline, which crosses itself, is now the sixteenth of geoBoundaries' 233 countries not measured; all 233 are checked in 2.0 s (Copilot's sixth review of PR #15)."
+  },
+  {
+   "kind": "fixed",
+   "description": "Copilot's second review of PR #16: a ring crossing itself through one of its own vertices, the crossing written as a vertex on one crossing edge or on both, is refused as well; a ring touching itself at a vertex or a point of an edge, without crossing, is still measured. The same 16 countries are refused; all 233 are checked in 6.5 s, Canada the slowest at 1.6 s."
+  },
+  {
+   "kind": "fixed",
+   "description": "Copilot's third review of PR #16: a point written twice in a row no longer hides a crossing, and a hole crossing its shell where the crossings are the shell's own vertices is refused. Each shell's vertices are indexed once, so a hole is compared with only the stretch of shell in its box: all 233 countries in 5.3 s, Greenland 0.5 s where the first version took 14 s."
+  },
+  {
+   "kind": "fixed",
+   "description": "Copilot's eighth review of PR #16: a ring running back along itself, as one tracing the same square twice, is refused as counting that ground twice, where it was measured at twice the square's area; a ring touching itself at a point is still measured. The same 16 of 233 geoBoundaries countries are refused, in 5.8 s."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Repository regression coverage exists; this release entry does not certify a widget independently. 0.3.0: the area said in km2 and again in hectares when the unit is changed. Chromium, 2026-11-23: tests/area-step-previews.browser.mjs. 0.4.0: tests/published-outlines.test.mjs (overlapping, crossed, identical and outside-hole outlines refused; overlapping, nested and identical holes refused; neighbours, a part in a hole or filling it, and an inner hole measured; 31,309 small parts and a ring of 80,000 vertices with 2,800 islands checked under a second). 0.4.1: tests/published-outlines.test.mjs (self-crossing rings and a hole crossing a concave shell refused; a ring touching itself at a point and a hole touching its shell measured)."
+ }
+}

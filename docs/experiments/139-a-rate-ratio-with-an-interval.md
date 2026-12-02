@@ -1,9 +1,10 @@
 # 139 — A rate ratio, with an interval
 
-_Created 2026-10-25 · Updated 2026-11-11_
+_Created 2026-10-25 · Updated 2026-12-01_
 
-**Status:** asked — this record is the design and its admission review, written before the
-implementation. Nothing in `src/` computes a ratio of two rates today.
+**Status:** validated. Built as Rate ratio, then carried into Two-by-two's rate layout (experiment 161, step 6,
+2026-11-05); lab check 27 compares it with statsmodels. Closed by the audit of planned epidemiology enhancements
+(2026-12-01). The design and admission review below were written before the implementation.
 
 ## Why now
 

@@ -153,7 +153,11 @@ for each subject: 92 municipalities by 45 periods by two satellites is 8,188 row
 
 **Shade by a number**, on Every value through time and Two numbers against each other, names a column of numbers, such
 as cases per 100,000: each mark is shaded on the ordered ramp, light to dark, with its key above. A mark with no number
-is grey, and the caption counts them. It is one or the other with **Colour by**: a mark has one colour.
+is grey, and the caption counts them. It is one or the other with **Colour by**: a mark has one colour. **Colour ramp**
+chooses the ramp, for shaded marks and the heat map: the project's yellow, green and blue (the default), viridis, magma,
+plasma or cividis as matplotlib names them, or ColorBrewer's yellow, orange and red. Each runs light to dark and is read
+by colour-blind readers. **A dark edge round each mark** draws an outline, as matplotlib's edge colour does; it is on
+where marks are shaded, since a ramp's light end fades into the page, and can be turned off.
 
 **Pick out** names a column, such as the municipality: a list under the chart picks one, or a click on a mark does, and
 the rest fade; double-click lets it go. On Every value through time the one picked is drawn as a line through the

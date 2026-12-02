@@ -34,7 +34,9 @@ export function openManual(nodeType:string,title:string,esc:(v:string)=>string):
   const close=()=>{dialog.close();dialog.remove();};
   dialog.querySelector<HTMLButtonElement>('#manual-close')!.onclick=close;
   dialog.querySelector<HTMLButtonElement>('#manual-detach-page')!.onclick=()=>{
-    const scroll=dialog.scrollTop;close();keepPage({nodeType,title});renderManualPage(scroll);};
+    const scroll=dialog.scrollTop;close();keepPage({nodeType,title});renderManualPage(scroll);
+    // SAID, so a dialog the page was opened from can step aside from it (Credentials, 2026-12-01).
+    document.dispatchEvent(new CustomEvent('fieldwork:manual-detached'));};
   dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
   dialog.showModal();
 }

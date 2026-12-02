@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DESIGN_LICENCES,includedMeasures,notEstimable,readUnderDesign,readUndeclared,studyDesignReceipt}
+import {DESIGN_LICENCES,boxedMeasures,includedMeasures,notEstimable,readUnderDesign,readUndeclared,studyDesignReceipt}
   from '../build/study-design.js';
 import {withDesign,withMeasure} from '../build/study-design-dialog.js';
 import {computeTwoByTwo,twoByTwoSentence,twoByTwoReceipt,twoByTwoEstimateRows}
@@ -21,7 +21,7 @@ const params=(design,extra={})=>({label:'d',design,period:'',unitOfAnalysis:'',n
 const declared=p=>{
   const included=includedMeasures(p),licence=DESIGN_LICENCES[p.design];
   return {kind:'study-design',design:p.design,period:'',unitOfAnalysis:licence.unitOfAnalysis,licence,
-    sentence:'',included,withheld:licence.estimates.filter(n=>!included.includes(n))};};
+    sentence:'',included,withheld:boxedMeasures(p.design).filter(n=>!included.includes(n))};};
 const read=p=>readUnderDesign(computeTwoByTwo(table,request),declared(p));
 const esc=v=>String(v);
 const surfaces=r=>[twoByTwoSentence(r),twoByTwoEquationNote(r,'n').text,
@@ -31,7 +31,7 @@ test('with no design every measure stays, named by its arithmetic, and the surfa
   const computed=computeTwoByTwo(table,request),r=readUndeclared(computed);
   assert.deepEqual(twoByTwoEstimateRows(r).map(e=>[e.name,e.value]),
     computed.estimates.map((e,i)=>[['ratio of row proportions','cross-product ratio',
-      'difference of row proportions'][i],e.value]));
+      'difference of row proportions','cross-product ratio, conditional MLE','cross-product ratio, conditional MLE'][i],e.value]));
   const [sentence,note,facts,markup]=surfaces(r);
   for(const text of [sentence,note,markup])assert.doesNotMatch(text,/\brisks?\b|odds ratio|\\mathrm\{(RR|OR|RD)\}/i);
   assert.match(sentence,/a ratio of row proportions of 3\.00/);
@@ -51,14 +51,15 @@ test('a declared design is not told none was connected',()=>{
 test('the bare computation keeps its own names, which is what the lab checks',()=>{
   const r=computeTwoByTwo(table,request);
   assert.equal(r.reading,undefined);
-  assert.deepEqual(r.estimates.map(e=>e.name),['risk ratio','odds ratio','risk difference']);
+  assert.deepEqual(r.estimates.map(e=>e.name),['risk ratio','odds ratio','risk difference',
+    'odds ratio, conditional MLE','odds ratio, conditional MLE']);
   assert.match(twoByTwoSentence(r),/^exposed against unexposed: 30\.000% case against 10\.000%, a risk ratio of 3\.00/);
   assert.match(twoByTwoEquationNote(r,'n').text,/The risks are/);
 });
 
 test('case-control: the odds ratio alone, and no surface calls a/(a+b) a risk',()=>{
   const r=read(params('case-control'));
-  assert.deepEqual(twoByTwoEstimateRows(r).map(e=>e.name),['odds ratio']);
+  assert.deepEqual(twoByTwoEstimateRows(r).map(e=>e.name),['odds ratio','odds ratio, conditional MLE','odds ratio, conditional MLE']);
   assert.match(twoByTwoSentence(r),/^exposed against unexposed: an odds ratio of 3\.86/);
   const [sentence,note,facts,figure]=surfaces(r);
   assert.doesNotMatch(sentence,/risk|30\.000%/);
@@ -72,7 +73,8 @@ test('cross-sectional: the arithmetic keeps its value and takes its true name on
   const r=read(params('cross-sectional'));
   const plain=computeTwoByTwo(table,request);
   assert.deepEqual(twoByTwoEstimateRows(r).map(e=>e.name),
-    ['prevalence ratio','prevalence odds ratio','prevalence difference']);
+    ['prevalence ratio','prevalence odds ratio','prevalence difference',
+      'prevalence odds ratio, conditional MLE','prevalence odds ratio, conditional MLE']);
   assert.deepEqual(r.estimates.map(e=>e.value),plain.estimates.map(e=>e.value));
   const [sentence,note,facts,figure]=surfaces(r);
   assert.match(sentence,/a prevalence ratio of 3\.00/);
@@ -119,12 +121,13 @@ test('ticking everything back returns to no recorded choice',()=>{
 test('a new design drops the old choice, which named measures it may not have',()=>{
   const moved=withDesign(withMeasure(params('cohort'),'odds ratio',false),'case-control');
   assert.equal('computations' in moved,false);
-  assert.deepEqual(includedMeasures(moved),['odds ratio']);
+  assert.deepEqual(includedMeasures(moved),['odds ratio','odds ratio, conditional MLE','odds ratio, Mantel-Haenszel','odds ratio, matched pairs']);
 });
 
 test('a measure the design does not license cannot be reintroduced by an edited file',()=>{
+  // THE ODDS RATIO'S FOLLOWERS COME WITH IT; the risk ratio, which case-control does not license, does not.
   assert.deepEqual(includedMeasures(params('case-control',{computations:['risk ratio','odds ratio']})),
-    ['odds ratio']);
+    ['odds ratio','odds ratio, conditional MLE','odds ratio, Mantel-Haenszel','odds ratio, matched pairs']);
   assert.deepEqual(notEstimable('cohort'),[]);
   assert.deepEqual(notEstimable('case-control'),['risk ratio','risk difference']);
 });

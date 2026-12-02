@@ -15,13 +15,17 @@ export interface TwoByTwoDraft {
   exposureColumn:string; exposures:string[]; exposed:string; unexposed:string;
   outcomeColumn:string; caseValue:string; nonCaseValue:string; unitsAtRiskValue:string;
   level:90|95|99;
+  /** '' for none. */
+  stratumColumn:string;
+  /** '' for none: a line list's matched sets. */
+  matchColumn:string;
 }
 
 export function twoByTwoDraftOf(p:Params):TwoByTwoDraft{
   return {layout:p.unitsAtRiskValue!==undefined?'rates':'cases',rowsAreSubjects:!!p.rowsAreSubjects,
     exposureColumn:p.exposureColumn,exposures:[...(p.exposureColumns??(p.exposureColumn?[p.exposureColumn]:[]))],
     exposed:p.exposed,unexposed:p.unexposed,outcomeColumn:p.outcomeColumn,caseValue:p.caseValue,
-    nonCaseValue:p.nonCaseValue,unitsAtRiskValue:p.unitsAtRiskValue??'',level:p.level};
+    nonCaseValue:p.nonCaseValue,unitsAtRiskValue:p.unitsAtRiskValue??'',level:p.level,stratumColumn:p.stratumColumn??'',matchColumn:p.matchColumn??''};
 }
 
 export function applyTwoByTwoDraft(p:Params,d:TwoByTwoDraft):void{
@@ -31,6 +35,10 @@ export function applyTwoByTwoDraft(p:Params,d:TwoByTwoDraft):void{
   p.exposed=d.exposed;p.unexposed=d.unexposed;p.outcomeColumn=d.outcomeColumn;p.caseValue=d.caseValue;p.level=d.level;
   if(rates){p.unitsAtRiskValue=d.unitsAtRiskValue;delete p.rowsAreSubjects;}
   else{delete p.unitsAtRiskValue;p.nonCaseValue=d.nonCaseValue;if(d.rowsAreSubjects)p.rowsAreSubjects=true;else delete p.rowsAreSubjects;}
+  // ONE TABLE PER VALUE OF A THIRD COLUMN, for cases and non-cases; one exposure at a time (experiment 237, step 2).
+  const matched=list&&d.exposures.length<=1&&!!d.matchColumn;
+  if(matched)p.matchColumn=d.matchColumn;else delete p.matchColumn;
+  if(!rates&&!matched&&d.stratumColumn&&!(list&&d.exposures.length>1))p.stratumColumn=d.stratumColumn;else delete p.stratumColumn;
 }
 
 /** THE INSPECTOR'S ONE SENTENCE. */
@@ -43,7 +51,8 @@ export function twoByTwoSettingsSentence(p:Params):string{
   return rates
     ?`${p.caseValue} per ${p.unitsAtRiskValue} in ${p.outcomeColumn}, ${p.exposed} against ${p.unexposed} in ${of}; ${p.level}% intervals.`
     :`${p.caseValue} against ${p.nonCaseValue} in ${p.outcomeColumn}, ${p.exposed} against ${p.unexposed} in ${of}, `
-      +`${p.rowsAreSubjects?'each row one subject':'each row a count'}; ${p.level}% intervals.`;
+      +`${p.rowsAreSubjects?'each row one subject':'each row a count'}`
+      +`${p.stratumColumn?`, stratified by ${p.stratumColumn}`:''}${p.matchColumn?`, matched in pairs by ${p.matchColumn}`:''}; ${p.level}% intervals.`;
 }
 
 export interface TwoByTwoConfigView {
@@ -99,11 +108,21 @@ export function openTwoByTwoConfig(view:TwoByTwoConfigView,esc:Escape):void{
             +(offered.length?offered.map(c=>`<label class="check"><input type="checkbox" data-twobytwo-exposure="${esc(c)}"${d.exposures.includes(c)?' checked':''}> ${esc(c)}</label>`).join('')
               :'<p class="muted">Choose the outcome column, and the columns holding the exposed and unexposed values are offered.</p>')
             +'</fieldset>':'')
+        +(list&&d.exposures.length<=1
+          ?`<div class="field"><label class="field-label" for="twobytwo-match">Matched sets (optional)</label><select id="twobytwo-match">`
+            +`<option value="">Not matched</option>`
+            +columns.filter(c=>c!==exposureColumn&&c!==d.outcomeColumn).map(c=>`<option value="${esc(c)}"${d.matchColumn===c?' selected':''}>${esc(c)}</option>`).join('')
+            +'</select></div>':'')
+        +(rates||(list&&d.exposures.length>1)||(list&&d.matchColumn)?''
+          :`<div class="field"><label class="field-label" for="twobytwo-stratum">Stratify by (optional)</label><select id="twobytwo-stratum">`
+            +`<option value="">No strata: one table</option>`
+            +columns.filter(c=>c!==exposureColumn&&c!==d.outcomeColumn).map(c=>`<option value="${esc(c)}"${d.stratumColumn===c?' selected':''}>${esc(c)}</option>`).join('')
+            +'</select></div>')
         +`<div class="field"><label class="field-label" for="twobytwo-level">Interval level</label><select id="twobytwo-level">`
         +[90,95,99].map(l=>`<option value="${l}"${d.level===l?' selected':''}>${l}%</option>`).join('')+'</select></div>';
       const request={label:'',exposureColumn,exposed:d.exposed,unexposed:d.unexposed,outcomeColumn:d.outcomeColumn,
         caseValue:d.caseValue,nonCaseValue:d.nonCaseValue,level:d.level,...(rates?{unitsAtRiskValue:d.unitsAtRiskValue}:{}),
-        ...(d.rowsAreSubjects&&!rates?{rowsAreSubjects:true}:{})} as Params;
+        ...(d.rowsAreSubjects&&!rates?{rowsAreSubjects:true}:{}),...(!rates&&d.stratumColumn&&!(list&&d.matchColumn)?{stratumColumn:d.stratumColumn}:{}),...(list&&d.matchColumn?{matchColumn:d.matchColumn}:{})} as Params;
       const preview=(view.table?'':'<p class="muted">Run the workflow once the table is connected, and the cells these settings make are counted here.</p>')
         +cellsMarkup(view.table,request,esc)
         +(list&&d.exposures.length>1?`<p class="muted">The cells of ${esc(d.exposures[0]!)}; each of the ${d.exposures.length} exposures is its own two-by-two.</p>`:'');
@@ -126,6 +145,10 @@ export function openTwoByTwoConfig(view:TwoByTwoConfigView,esc:Escape):void{
       root.querySelectorAll<HTMLInputElement>('[data-twobytwo-exposure]').forEach(el=>el.addEventListener('change',()=>{
         const now=[...root.querySelectorAll<HTMLInputElement>('[data-twobytwo-exposure]')].filter(b=>b.checked).map(b=>b.dataset.twobytwoExposure!);
         d.exposures=[...d.exposures.filter(c=>now.includes(c)),...now.filter(c=>!d.exposures.includes(c))];redraw();}));
+      root.querySelector<HTMLSelectElement>('#twobytwo-match')?.addEventListener('change',e=>{
+        d.matchColumn=(e.target as HTMLSelectElement).value;if(d.matchColumn)d.stratumColumn='';redraw();});
+      root.querySelector<HTMLSelectElement>('#twobytwo-stratum')?.addEventListener('change',e=>{
+        d.stratumColumn=(e.target as HTMLSelectElement).value;redraw();});
       root.querySelector<HTMLSelectElement>('#twobytwo-level')?.addEventListener('change',e=>{
         d.level=Number((e.target as HTMLSelectElement).value) as 90|95|99;redraw();});
     },

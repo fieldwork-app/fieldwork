@@ -78,7 +78,7 @@ test('EVERY ESTIMATE REPORTS ITS INTERVAL, ITS LEVEL AND ITS METHOD',()=>{
   // *"Certain journals will even require them."* Reported, never recomputed: these are the
   // numbers `computeTwoByTwo` already returned.
   const rows=twoByTwoEstimateRows(snow());
-  assert.deepEqual(rows.map(r=>r.name),['risk ratio','odds ratio','risk difference']);
+  assert.deepEqual(rows.map(r=>r.name),['risk ratio','odds ratio','risk difference','odds ratio, conditional MLE','odds ratio, conditional MLE']);
   for(const row of rows){
     assert.equal(row.unavailable,null,`${row.name} should be computable on Snow's cells`);
     assert.ok(row.interval,`${row.name} carries no interval`);
@@ -87,7 +87,7 @@ test('EVERY ESTIMATE REPORTS ITS INTERVAL, ITS LEVEL AND ITS METHOD',()=>{
       `${row.name}: the point estimate is not inside its own interval`);
     assert.ok(row.method,`${row.name} does not name its interval method`);
   }
-  assert.deepEqual(rows.map(r=>r.method),['Katz log','Wald log','Wald unpooled']);
+  assert.deepEqual(rows.map(r=>r.method),['Katz log','Wald log','Wald unpooled','Fisher exact','mid-P exact']);
 });
 
 test('an estimate with no interval says why, rather than printing a blank',()=>{

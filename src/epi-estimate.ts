@@ -77,6 +77,9 @@ export interface EpiEstimate {
   conventionalLabelSource:ConventionalLabelSource|null;
   /** Why this estimate has no value, when it has none. Null when it does. */
   unavailable:string|null;
+  /** WHY ITS INTERVAL IS NOT WHOLE, where it has a value and a bound is missing: infinite, or not computed at this level
+   *  (Copilot's review of PR #16). Absent where the interval is whole or the estimate has no value. */
+  intervalUnavailable?:string;
   /** Said with the estimate rather than left for a venue. */
   notes:string[];
 }

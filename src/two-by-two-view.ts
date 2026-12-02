@@ -30,7 +30,7 @@
  *  a second arithmetic for the same quantity is how two surfaces come to disagree.
  */
 import type {Escape} from './types.js';
-import type {TwoByTwoResult} from './two-by-two.js';
+import type {TwoByTwoResult,TwoByTwoTest} from './two-by-two.js';
 import {twoByTwoGrid,twoByTwoEstimateRows} from './two-by-two.js';
 import {isRateLayout,rateTableMarkup,type RateTwoByTwoResult} from './two-by-two-rates.js';
 
@@ -108,6 +108,53 @@ export function twoByTwoEstimatesMarkup(result:TwoByTwoResult|RateTwoByTwoResult
     +`<th scope="col">Method</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
+/** A p value to four places, and below 0.0001 as that bound: Snow's chi-square has a p with dozens of zeros, and a
+ *  run of them says nothing a bound does not. */
+export const pValueText=(p:number|null):string=>p===null?'—':p<0.0001?'< 0.0001':p.toFixed(4);
+const statisticText=(value:number|null):string=>value===null?'—':value.toLocaleString('en-US',{maximumFractionDigits:value>=1?2:4});
+
+/** THE TESTS, under the estimates (experiment 237, step 1): each statistic, its p values, and its method by name. */
+export function twoByTwoTestsMarkup(tests:readonly TwoByTwoTest[],esc:Escape):string{
+  const rows=tests.map(test=>test.unavailable
+    ?`<tr><th scope="row">${esc(test.name)}</th><td colspan="3"><span class="tbt-absent" title="not computable, not zero">`
+      +`${esc(test.unavailable)}</span></td><td class="tbt-method">${esc(test.method)}</td></tr>`
+    :`<tr><th scope="row">${esc(test.name)}</th><td class="tbt-value">${esc(statisticText(test.statistic))}</td>`
+      +`<td class="tbt-value">${esc(pValueText(test.oneTailed))}</td><td class="tbt-value">${esc(pValueText(test.twoTailed))}</td>`
+      +`<td class="tbt-method">${esc(test.method)}</td></tr>`).join('');
+  return `<table class="two-by-two-tests"><thead><tr>`
+    +`<th scope="col">Test</th><th scope="col">Chi-square</th><th scope="col">p, one-tailed</th>`
+    +`<th scope="col">p, two-tailed</th><th scope="col">Method</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/** THE STRATA (experiment 237, step 2): each stratum's four cells and its own odds and risk ratios, under the crude table. */
+export function twoByTwoStrataMarkup(result:TwoByTwoResult,esc:Escape):string{
+  const s=result.strata;if(!s)return '';
+  const ratio=(v:number|null)=>v===null?'<span class="tbt-absent" title="a cell it divides by is zero">—</span>':esc(estimateValue(v));
+  // EACH STRATUM'S RATIOS AS THE DESIGN REPORTS THE CRUDE ONES (Copilot's review of PR #16): a column only where the
+  // crude measure is reported, and under its name there; no risk ratio under case-control.
+  const shown=(name:string)=>result.estimates.find(e=>e.name===name);
+  const columns=([['odds ratio','oddsRatio'],['risk ratio','riskRatio']] as const).flatMap(([name,key])=>{const e=shown(name);
+    return e?[{label:e.reportedAs??e.name,key}]:[];});
+  return `<table class="two-by-two-strata"><caption>By ${esc(s.column)}: ${s.strata.length} strata, ${s.informative} informative</caption>`
+    +`<thead><tr><th scope="col">${esc(s.column)}</th><th scope="col">a</th><th scope="col">b</th><th scope="col">c</th>`
+    +`<th scope="col">d</th>${columns.map(c=>`<th scope="col">${esc(c.label)}</th>`).join('')}</tr></thead><tbody>`
+    +s.strata.map(x=>`<tr><th scope="row">${esc(x.value)}</th>`
+      +[x.cells.exposedCases,x.cells.exposedNonCases,x.cells.unexposedCases,x.cells.unexposedNonCases].map(n=>`<td class="tbt-value">${count(n)}</td>`).join('')
+      +columns.map(c=>`<td class="tbt-value">${ratio(x[c.key])}</td>`).join('')+`</tr>`).join('')
+    +`</tbody></table>`;
+}
+
+/** THE PAIRS (experiment 237, step 3): the case's exposure against the control's, pair by pair. */
+export function twoByTwoPairsMarkup(result:TwoByTwoResult,esc:Escape):string{
+  const m=result.matched;if(!m)return '';
+  const {exposed,unexposed}=result.request;
+  return `<table class="two-by-two-strata two-by-two-pairs"><caption>Pairs by ${esc(m.column)}: ${count(m.included)} of ${count(m.sets)} sets</caption>`
+    +`<thead><tr><th scope="col">case</th><th scope="col">control ${esc(exposed)}</th><th scope="col">control ${esc(unexposed)}</th></tr></thead><tbody>`
+    +`<tr><th scope="row">${esc(exposed)}</th><td class="tbt-value">${count(m.pairs.both)}</td><td class="tbt-value">${count(m.pairs.caseOnly)}</td></tr>`
+    +`<tr><th scope="row">${esc(unexposed)}</th><td class="tbt-value">${count(m.pairs.controlOnly)}</td><td class="tbt-value">${count(m.pairs.neither)}</td></tr>`
+    +`</tbody></table>`;
+}
+
 /** Said wherever the measures carry neutral names, so the names read as a state and not a style. */
 export const NO_DESIGN='No study design is connected, so these measures are named by their arithmetic.';
 /** What to do about it, which only the application needs: a draft does not print it (2026-11-19). */
@@ -141,8 +188,9 @@ export function twoByTwoMarkup(result:TwoByTwoResult|RateTwoByTwoResult,esc:Esca
   return `<div class="two-by-two-figure" data-figure="two-by-two">`
     +design
     // THE RATE LAYOUT HAS ITS OWN TABLE: events, units at risk and the rate, in a1, n1, a0, n0. Experiment 161, step 6.
-    +(isRateLayout(result)?rateTableMarkup(result,esc):twoByTwoTableMarkup(result,esc))
+    +(isRateLayout(result)?rateTableMarkup(result,esc):twoByTwoTableMarkup(result,esc)+twoByTwoStrataMarkup(result as TwoByTwoResult,esc)+twoByTwoPairsMarkup(result as TwoByTwoResult,esc))
     +reported
+    +(!isRateLayout(result)&&result.tests?.length?twoByTwoTestsMarkup(result.tests,esc):'')
     +(left.length?`<p class="tbt-warning muted">Not reported: ${esc(left.join(', '))}.</p>`:'')
     +(result.reading?.design===null&&!isRateLayout(result)?`<p class="tbt-warning muted" data-no-design>${esc(NO_DESIGN)} <span class="ui-only">${esc(NO_DESIGN_ACTION)}</span></p>`:'')
     +warnings

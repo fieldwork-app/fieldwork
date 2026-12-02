@@ -14,6 +14,28 @@ export interface Kernel {
   odds_ratio_ci_lower:Bound; odds_ratio_ci_upper:Bound;
   risk_difference_ci_lower:Bound; risk_difference_ci_upper:Bound;
   rate_ratio_ci_lower:Bound; rate_ratio_ci_upper:Bound;
+  /** One table's tests (experiment 237, step 1): the three chi-squares, the chi-square's p with one degree of freedom,
+   *  and the exact tests' tails. */
+  pearson_chi_square:Cells; mantel_haenszel_chi_square:Cells; yates_chi_square:Cells;
+  chi_square_p_value(value:number):number;
+  fisher_exact_one_tailed:Cells; fisher_exact_two_tailed:Cells; mid_p_exact_one_tailed:Cells;
+  /** The conditional maximum-likelihood odds ratio, and its exact intervals at a level given as a fraction. */
+  conditional_odds_ratio:Cells;
+  /** Strata (experiment 237, step 2): set each table, then read the figures across the first `count`. */
+  stratified_set_table(index:number,a:number,b:number,c:number,d:number):number;
+  stratified_mh_odds_ratio(count:number):number; stratified_mh_odds_ratio_ci_lower(count:number,z:number):number;
+  stratified_mh_odds_ratio_ci_upper(count:number,z:number):number;
+  stratified_mh_risk_ratio(count:number):number; stratified_mh_risk_ratio_ci_lower(count:number,z:number):number;
+  stratified_mh_risk_ratio_ci_upper(count:number,z:number):number;
+  stratified_mh_chi_square_uncorrected(count:number):number; stratified_mh_chi_square_corrected(count:number):number;
+  stratified_breslow_day_odds_ratio(count:number):number; stratified_breslow_day_tarone_odds_ratio(count:number):number;
+  chi_square_p_value_df(value:number,df:number):number;
+  /** Matched pairs (experiment 237, step 3), from the two discordant counts: case only exposed, control only exposed. */
+  matched_odds_ratio_exact_lower(b:number,c:number,level:number):number; matched_odds_ratio_exact_upper(b:number,c:number,level:number):number;
+  matched_mcnemar_uncorrected(b:number,c:number):number; matched_mcnemar_corrected(b:number,c:number):number;
+  matched_exact_two_sided(b:number,c:number):number; matched_exact_mid_p_two_sided(b:number,c:number):number;
+  conditional_odds_ratio_fisher_lower:Bound; conditional_odds_ratio_fisher_upper:Bound;
+  conditional_odds_ratio_mid_p_lower:Bound; conditional_odds_ratio_mid_p_upper:Bound;
   // Regression, experiment 167: a design set row by row, fitted, then read back.
   glm_reset(rows:number,cols:number):number; glm_set_x(row:number,col:number,value:number):number;
   glm_set_row(row:number,outcome:number,offset:number,stratum:number):number;

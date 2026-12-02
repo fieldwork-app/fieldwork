@@ -42,6 +42,9 @@ import type {DataTable} from './data-table.js';
 import type {EpiEstimate,IntervalLevel} from './epi-estimate.js';
 import type {ConventionalLabelSource} from './epi-estimate.js';
 import {estimateUnavailable,oddsRatio,quantileFor,riskDifference,riskRatio} from './epi-estimate.js';
+import {kernel} from './kernel.js';
+import {crudeOf,strataOf,stratifiedFigures,type Strata} from './two-by-two-strata.js';
+import {matchedFigures,matchedPairsOf,type MatchedPairs} from './two-by-two-matched.js';
 import type {RateTwoByTwoResult} from './two-by-two-rates.js';
 
 /** The conventional name a classic two-by-two results panel prints for each of these quantities, transcribed from a
@@ -80,6 +83,11 @@ export interface TwoByTwoRequest {
    *  `caseValue` and the units at risk under this value, in place of cases and non-cases. Absent,
    *  the table is cases and non-cases, as every saved workflow means. See `two-by-two-rates.ts`. */
   unitsAtRiskValue?:string;
+  /** A THIRD COLUMN, DECLARED (experiment 237, step 2): one table per value, and the Mantel-Haenszel figures across
+   *  them. Absent, one table, as every saved workflow means. */
+  stratumColumn?:string;
+  /** THE MATCHED SETS, DECLARED (experiment 237, step 3): a line list, each set one case and one control. */
+  matchColumn?:string;
 }
 export interface TwoByTwoCells {
   exposedCases:number; exposedNonCases:number;
@@ -99,10 +107,73 @@ export interface TwoByTwoResult {
   /** The same for the outcome column. A subject with an unrecorded outcome is in neither column. */
   outcomesLeftOut:string[];
   warnings:string[];
+  /** HOW FAR THE CONTRAST COULD BE CHANCE (experiment 237, step 1): the tests a trained reader reads beside the table,
+   *  in a results panel's order. Absent on a result saved before 0.211.0. */
+  tests?:TwoByTwoTest[];
+  /** The strata and the count of those informative, where a stratum column is named. */
+  strata?:Strata&{informative:number};
+  /** The pairs, where matched sets are named. */
+  matched?:MatchedPairs;
+  /** Each cell's count were exposure and outcome unrelated, in a, b, c, d order: what the chi-squares lean on. */
+  expected?:[number,number,number,number];
   /** How a run read this table. `design` null means none was connected, so the measures carry
    *  neutral names. `rowProportion` null means a/(a+b) is no quantity under that design, so no
    *  surface may call it one. Absent only where `computeTwoByTwo` is called directly. */
   reading?:{design:string|null; rowProportion:string|null; withheld:string[]; notEstimable:string[]};
+}
+
+/** ONE TEST, its statistic where it has one and each p value the method gives. A p value says how often counts this
+ *  far from no association would arise by chance were there none; it is reported beside the estimates, never instead of
+ *  them, and nothing calls it significant. */
+export interface TwoByTwoTest {
+  name:string;
+  /** The chi-square, or null for an exact test, which has none. */
+  statistic:number|null;
+  oneTailed:number|null; twoTailed:number|null;
+  method:string;
+  conventionalLabel:string; conventionalLabelSource:ConventionalLabelSource;
+  /** Why it has no value, where it has none. */
+  unavailable:string|null;
+}
+
+/** THE TESTS OF ONE TABLE, from the kernel (experiment 237, step 1). Pearson's, the Mantel-Haenszel and Yates'
+ *  chi-squares each with the p of a chi-square on one degree of freedom; Fisher's exact test one- and two-tailed; the
+ *  mid-P exact test one-tailed, as the kernel computes it. Every chi-square divides by the four margins, so where no
+ *  subject is a case, or none is not, none of them has a value; the exact tests then have nothing to vary either. */
+/** WHERE THE EXACT COMPUTATIONS CAN COUNT (Copilot's review of PR #16): they step through whole numbers one at a time,
+ *  and past 2^53 - 1 adding one no longer changes a double, so (1e16, 1, 1, 1) looped for ever and froze the page. A
+ *  reason where a count or a margin is past that range, null where every one is within it. */
+export function beyondExactRange(a:number,b:number,c:number,d:number):string|null{
+  return [a,b,c,d,a+b,c+d,a+c,b+d,a+b+c+d].every(Number.isSafeInteger)?null
+    :`A count or margin here is past ${Number.MAX_SAFE_INTEGER.toLocaleString('en-US')}, the largest whole number the exact computation counts one by one, so it is not run.`;
+}
+export function twoByTwoTests(a:number,b:number,c:number,d:number,caseValue:string,nonCaseValue:string,exactTests=true):TwoByTwoTest[]{
+  const label=(conventionalLabel:string)=>({conventionalLabel,conventionalLabelSource:RESULTS_PANEL});
+  const empty=!(a+c)?`No subject is "${caseValue}"`:!(b+d)?`No subject is "${nonCaseValue}"`:null;
+  const chi=(name:string,method:string,conventional:string,value:number):TwoByTwoTest=>empty
+    ?{name,statistic:null,oneTailed:null,twoTailed:null,method,...label(conventional),
+      unavailable:`${empty}, so a margin is zero and the chi-square has no value.`}
+    :{name,statistic:value,oneTailed:null,twoTailed:kernel.chi_square_p_value(value),method,...label(conventional),unavailable:null};
+  const beyond=beyondExactRange(a,b,c,d);
+  const exact=(name:string,method:string,conventional:string,one:number,two:number|null):TwoByTwoTest=>beyond
+    ?{name,statistic:null,oneTailed:null,twoTailed:null,method,...label(conventional),unavailable:beyond}
+    :empty
+    ?{name,statistic:null,oneTailed:null,twoTailed:null,method,...label(conventional),
+      unavailable:`${empty}, so every table with these margins is this one and there is nothing to test.`}
+    :!Number.isFinite(one)||(two!==null&&!Number.isFinite(two))
+      ?{name,statistic:null,oneTailed:null,twoTailed:null,method,...label(conventional),
+        unavailable:'More than 100,000 tables share these margins, more than the exact test enumerates.'}
+    :{name,statistic:null,oneTailed:one,twoTailed:two,method,...label(conventional),unavailable:null};
+  return [
+    chi('chi-square, uncorrected','Pearson chi-square','Chi-square - uncorrected',kernel.pearson_chi_square(a,b,c,d)),
+    chi('chi-square, Mantel-Haenszel','Mantel-Haenszel chi-square','Chi-square - Mantel-Haenszel',kernel.mantel_haenszel_chi_square(a,b,c,d)),
+    chi('chi-square, corrected','Yates corrected chi-square','Chi-square - corrected (Yates)',kernel.yates_chi_square(a,b,c,d)),
+    // NOT CALLED AT ALL past the safe range: the kernel would not return. Left out where the caller shows none.
+    ...(exactTests?[
+    exact('mid-P exact','mid-P exact','Mid-p exact',beyond?Number.NaN:kernel.mid_p_exact_one_tailed(a,b,c,d),null),
+    exact('Fisher exact','Fisher exact','Fisher exact',beyond?Number.NaN:kernel.fisher_exact_one_tailed(a,b,c,d),
+      beyond?null:kernel.fisher_exact_two_tailed(a,b,c,d))]:[]),
+  ];
 }
 
 /** Below this many cases the normal approximations are doing most of the work. Reported, never
@@ -138,7 +209,10 @@ export const cellOf=(table:DataTable,request:TwoByTwoRequest,exposure:string,out
   return value;
 };
 
-export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest):TwoByTwoResult {
+/** THE FOUR CELLS ONLY, checked as a run checks them, and the strata or pairs they come from (Copilot's review of
+ *  PR #16): the dialog's preview needs the cells, not the statistics, which took 3.8 s a redraw over 20 strata of
+ *  8,000. The run takes its cells from here too, so the preview and the run cannot count them differently. */
+export function twoByTwoCells(table:DataTable,request:TwoByTwoRequest):{cells:TwoByTwoCells;strata:Strata|null;paired:ReturnType<typeof matchedPairsOf>|null}{
   const {exposureColumn,outcomeColumn,exposed,unexposed,caseValue,nonCaseValue,level}=request;
   quantileFor(level);
   for(const [name,column] of [['exposure',exposureColumn],['outcome',outcomeColumn]] as const){
@@ -156,16 +230,41 @@ export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest):TwoByTw
   if(caseValue===nonCaseValue)
     throw new Error('The case and non-case values must be different.');
 
-  const cells={
+  // STRATIFIED, THE CRUDE TABLE IS THE STRATA ADDED UP, each stratum's cells read by the same cell rule.
+  if(request.matchColumn&&!request.rowsAreSubjects)
+    throw new Error('Matched pairs are read from a line list, one row per subject. Tick "Each row is one subject".');
+  if(request.matchColumn&&request.stratumColumn)
+    throw new Error('Name matched sets or strata, not both: the matching is already the strata, one per pair.');
+  const strata=request.stratumColumn?strataOf(table,request.stratumColumn,request,(sub,e,o)=>cellOf(sub,request,e,o)):null;
+  // MATCHED, THE CRUDE TABLE IS THE SUBJECTS OF THE PAIRS COUNTED.
+  const paired=request.matchColumn?matchedPairsOf(table,request.matchColumn,request):null;
+  const cells=paired?paired.cells:strata?crudeOf(strata):{
     exposedCases:cellOf(table,request,exposed,caseValue),
     exposedNonCases:cellOf(table,request,exposed,nonCaseValue),
     unexposedCases:cellOf(table,request,unexposed,caseValue),
     unexposedNonCases:cellOf(table,request,unexposed,nonCaseValue)};
+  return {cells,strata,paired};
+}
+
+/** WHAT A CALLER WILL SHOW (Copilot's review of PR #16): the several-exposure table shows each exposure's first estimate
+ *  only, and enumerating every table with its margins for Fisher's and mid-P tests and the conditional MLE, once per
+ *  exposure, blocked the page on long line lists for figures nobody saw. `exact: false` leaves those three out; every
+ *  other figure is computed as it is for one exposure. */
+export interface TwoByTwoOptions {exact?:boolean}
+export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest,options:TwoByTwoOptions={}):TwoByTwoResult {
+  const exact=options.exact??true;
+  const {exposureColumn,outcomeColumn,exposed,unexposed,caseValue,nonCaseValue,level}=request;
+  const {cells,strata,paired}=twoByTwoCells(table,request);
   const {exposedCases:a,exposedNonCases:b,unexposedCases:c,unexposedNonCases:d}=cells;
   const exposedTotal=a+b,unexposedTotal=c+d;
-  if(!exposedTotal)throw new Error(`"${exposed}" has nobody in it, so it has no risk.`);
-  if(!unexposedTotal)throw new Error(`"${unexposed}" has nobody in it, so there is nothing to `
-    +'compare against.');
+  // A GROUP WITH NOBODY IN IT, said without naming a risk, which a case-control study has none of; and where the
+  // exposure column is empty in every row, that is what is said (Salmonella's andobst2 and three more, 2026-11-15).
+  const emptyGroup=(group:string,role:string)=>{
+    const held=table.rows.some(row=>String(row.key[exposureColumn]??'').trim()!=='');
+    return held?`No subject is "${group}" in ${exposureColumn}, so the ${role} group is empty and there is nothing to compare.`
+      :`${exposureColumn} is empty in every row, so neither group has anyone in it and there is nothing to compare.`;};
+  if(!exposedTotal)throw new Error(emptyGroup(exposed,'exposed'));
+  if(!unexposedTotal)throw new Error(emptyGroup(unexposed,'unexposed'));
 
   const riskExposed=a/exposedTotal,riskUnexposed=c/unexposedTotal;
   const estimates:EpiEstimate[]=[];
@@ -199,7 +298,7 @@ export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest):TwoByTw
   // a single empty cell takes it out and leaves the risk ratio standing.
   // `(cross product)` is the panel's own qualifier and is kept: it distinguishes this ad/bc odds
   // ratio from the `Odds Ratio (conditional MLE)` printed beside it, which is a different
-  // estimator and is not computed here. Dropping the qualifier would make this label claim both.
+  // estimator, computed below since 0.211.0. Dropping the qualifier would make this label claim both.
   const ODDS_RATIO='odds ratio',WALD_LOG='Wald log',
     ODDS_RATIO_LABEL='Odds Ratio (cross product)';
   const empty=[[a,`${exposed} ${caseValue}`],[b,`${exposed} ${nonCaseValue}`],
@@ -234,6 +333,49 @@ export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest):TwoByTw
       `A classic results panel prints this as a percentage under "Risk Difference (RD%)": `
       +`${(difference.value*100).toFixed(4)}% for the same figure. Same quantity, different scale.`]});
 
+  // THE ODDS RATIO, CONDITIONAL MLE (experiment 237; the practitioner, 2026-12-01: the convention in the literature):
+  // the odds ratio at which the expected a, given the four margins, is the observed a, under the noncentral
+  // hypergeometric distribution. Twice, with Fisher's exact interval and with the mid-P one, as a results panel prints
+  // them. A zero in b or c makes it infinite, so it has no value to print; a zero in a or d makes it zero.
+  const CONDITIONAL='odds ratio, conditional MLE',CONDITIONAL_LABEL='Odds Ratio (conditional MLE)';
+  const fraction=level/100;
+  const beyond=beyondExactRange(a,b,c,d);
+  const mle=!exact||beyond?Number.NaN:kernel.conditional_odds_ratio(a,b,c,d);
+  if(exact)for(const [method,lower,upper] of [
+    ['Fisher exact',kernel.conditional_odds_ratio_fisher_lower,kernel.conditional_odds_ratio_fisher_upper],
+    ['mid-P exact',kernel.conditional_odds_ratio_mid_p_lower,kernel.conditional_odds_ratio_mid_p_upper]] as const){
+    // NOT A NUMBER IS NOT INFINITY (Copilot's review of PR #16): the kernel gives NaN past what it enumerates, and
+    // a=b=c=d=100,000, no cell zero, was called infinite.
+    if(beyond){estimates.push(estimateUnavailable(CONDITIONAL,level,method,beyond,CONDITIONAL_LABEL,RESULTS_PANEL));continue;}
+    if(Number.isNaN(mle)){
+      // A ZERO OUTCOME MARGIN FIRST (Copilot's review of PR #16): with nobody of one outcome only one table has these
+      // margins, and no odds ratio is estimable; the enumeration limit is another matter.
+      const margin=!(a+c)?`No subject is "${caseValue}"`:!(b+d)?`No subject is "${nonCaseValue}"`:null;
+      estimates.push(estimateUnavailable(CONDITIONAL,level,method,margin
+        ?`${margin}, so only one table has these margins and no odds ratio is estimable.`
+        :'More than 100,000 tables share these margins, more than the exact computation enumerates; the cross-product odds ratio above stands.',
+        CONDITIONAL_LABEL,RESULTS_PANEL));
+      continue;
+    }
+    if(!Number.isFinite(mle)){
+      // NO VALUE TO PRINT, BUT A BOUND: the interval's lower end is finite and is carried as a number (lab check 55).
+      const lo=lower(a,b,c,d,fraction);
+      estimates.push({...estimateUnavailable(CONDITIONAL,level,method,
+        `${!b?`${exposed} ${nonCaseValue}`:`${unexposed} ${caseValue}`} is zero, so the conditional MLE is infinite`
+        +(Number.isFinite(lo)?`; its ${method} interval starts at ${lo.toLocaleString('en-US',{maximumFractionDigits:4})}.`:'.'),
+        CONDITIONAL_LABEL,RESULTS_PANEL),lower:Number.isFinite(lo)?lo:null});
+      continue;
+    }
+    const lo=lower(a,b,c,d,fraction),hi=upper(a,b,c,d,fraction);
+    estimates.push({name:CONDITIONAL,value:mle,lower:Number.isFinite(lo)?lo:null,upper:Number.isFinite(hi)?hi:null,level,
+      method,conventionalLabel:CONDITIONAL_LABEL,conventionalLabelSource:RESULTS_PANEL,unavailable:null,
+      ...(Number.isFinite(lo)&&Number.isFinite(hi)?{}:{intervalUnavailable:Number.isFinite(hi)
+        ?'The lower bound of its interval could not be computed.':'The upper bound of its interval is infinite.'}),
+      notes:[`The ratio that makes the observed count of "${exposed}" ${caseValue} the expected one, given the table's `
+        +'margins: an exact method, not the cross-product.'
+        +(Number.isFinite(hi)?'':' The upper bound is infinite.')]});
+  }
+
   const named=new Set([exposed,unexposed]);
   const strataLeftOut=[...new Set(table.rows.map(row=>row.key[exposureColumn]))]
     .filter(value=>value!==undefined&&!named.has(value));
@@ -255,9 +397,29 @@ export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest):TwoByTw
     `This table also holds ${strataLeftOut.map(v=>`"${v}"`).join(', ')} in `
     +`"${exposureColumn}", left out of this comparison. Those subjects are in neither group, so `
     +'the totals below are of the two named groups and not of the table.');
+  // THE TESTS, and what the chi-squares lean on: each cell's count were the two columns unrelated.
+  const n=a+b+c+d;
+  const expected:[number,number,number,number]=[exposedTotal*(a+c)/n,exposedTotal*(b+d)/n,unexposedTotal*(a+c)/n,unexposedTotal*(b+d)/n];
+  const tests=twoByTwoTests(a,b,c,d,caseValue,nonCaseValue,exact);
+  // ACROSS THE STRATA: the Mantel-Haenszel ratios after the crude ones, the stratified tests after the crude tests.
+  const across=strata?stratifiedFigures(strata,level):null;
+  if(across){estimates.push(...across.estimates);tests.push(...across.tests);}
+  // OVER THE PAIRS: the matched odds ratio after the crude ones, McNemar's tests after the crude tests.
+  if(paired){const m=matchedFigures(paired.matched,level);estimates.push(...m.estimates);tests.push(...m.tests);
+    const out=Object.entries(paired.matched.excluded).filter(([,k])=>k);
+    if(out.length)warnings.push(`Sets of ${paired.matched.column} left out: ${out.map(([why,k])=>`${k} with ${why}`).join('; ')}. `
+      +'Only sets of one case and one control are pairs.');
+    const u=paired.matched.unmatchedRows;
+    if(u)warnings.push(`${u} ${u===1?'row names':'rows name'} no set in ${paired.matched.column}, and ${u===1?'is':'are'} in no pair.`);}
+  if(strata?.unplaced)warnings.push(`${strata.unplaced} ${request.rowsAreSubjects?(strata.unplaced===1?'row has':'rows have'):(strata.unplaced===1?'count has':'counts have')} no value in "${strata.column}" `
+    +`and ${strata.unplaced===1?'is':'are'} in no stratum, nor in the crude table above.`);
+  const smallest=Math.min(...expected);
+  if(a+c&&b+d&&smallest<SMALL_CELL)warnings.push(`The smallest expected count is ${smallest.toFixed(2)}, under `
+    +`${SMALL_CELL}: the chi-squares rest on an approximation there, and Fisher's exact test does not.`);
   return {kind:'two-by-two',request,cells,exposedTotal,unexposedTotal,
     caseTotal:a+c,nonCaseTotal:b+d,total:exposedTotal+unexposedTotal,
-    riskExposed,riskUnexposed,estimates,strataLeftOut,outcomesLeftOut,warnings};
+    riskExposed,riskUnexposed,estimates,strataLeftOut,outcomesLeftOut,warnings,tests,expected,
+    ...(strata&&across?{strata:{...strata,informative:across.informative}}:{}),...(paired?{matched:paired.matched}:{})};
 }
 
 /** The sentence a reader should be given, with both groups named and the estimand said out loud.
@@ -297,8 +459,13 @@ export function twoByTwoReceipt(node:{id:string},result:TwoByTwoResult,runId:str
     +`fw:intervalLevel "${estimate.level}"^^xsd:integer; `
     +(estimate.value===null
       ?`fw:estimateUnavailable ${quote(estimate.unavailable??'')}`
-      :`fw:estimateValue ${num(estimate.value)}; fw:intervalLower ${num(estimate.lower!)}; `
-        +`fw:intervalUpper ${num(estimate.upper!)}`)
+      :estimate.lower!==null&&estimate.upper!==null
+        ?`fw:estimateValue ${num(estimate.value)}; fw:intervalLower ${num(estimate.lower)}; fw:intervalUpper ${num(estimate.upper)}`
+        // A VALUE WITH AN INTERVAL NOT WHOLE: the bounds it has, and why (Copilot's review of PR #16).
+        :`fw:estimateValue ${num(estimate.value)}`
+          +(estimate.lower!==null?`; fw:intervalLower ${num(estimate.lower)}`:'')
+          +(estimate.upper!==null?`; fw:intervalUpper ${num(estimate.upper)}`:'')
+          +`; fw:intervalUnavailable ${quote(estimate.intervalUnavailable??'A bound of its interval was not computed.')}`)
     // Written even when null, so a receipt states that nobody has verified the label rather than
     // staying silent about a field the direction requires. See epi-estimate.ts.
     // THE SOURCE TRAVELS WITH THE LABEL, always. A receipt carrying `fw:conventionalLabel` and no
@@ -328,14 +495,29 @@ export function twoByTwoReceipt(node:{id:string},result:TwoByTwoResult,runId:str
     +(result.reading?.withheld??[]).map(name=>`;\n  fw:withheldEstimate ${quote(name)}`).join('')
     +(result.reading?.notEstimable??[]).map(name=>`;\n  fw:notEstimable ${quote(name)}`).join('')
     +(result.reading?.design===null?`;\n  fw:noDesignDeclared true`:'')
+    +(result.expected?`;\n  fw:smallestExpectedCount ${num(Math.min(...result.expected))}`:'')
+    +(result.strata?`;\n  fw:stratumAttribute ${quote(result.strata.column)};\n  fw:stratumCount "${result.strata.strata.length}"^^xsd:integer;\n`
+      +`  fw:informativeStratumCount "${result.strata.informative}"^^xsd:integer`:'')
+    +(result.matched?`;\n  fw:matchedSetAttribute ${quote(result.matched.column)};\n  fw:matchedPairCount "${result.matched.included}"^^xsd:integer;\n`
+      +`  fw:discordantPairCount "${result.matched.pairs.caseOnly+result.matched.pairs.controlOnly}"^^xsd:integer`:'')
     +`.\n`
-    +estimateFacts+'\n';
+    +estimateFacts+'\n'
+    // THE TESTS, each with its method and the label a results panel prints for it (experiment 237, step 1).
+    +(result.tests??[]).map(test=>`${entity} fw:test [ a fw:AssociationTest; fw:testName ${quote(test.name)}; `
+      +`fw:testMethod ${quote(test.method)}; `
+      +(test.unavailable?`fw:testUnavailable ${quote(test.unavailable)}`
+        :[test.statistic===null?'':`fw:testStatistic ${num(test.statistic)}`,
+          test.oneTailed===null?'':`fw:pValueOneTailed ${num(test.oneTailed)}`,
+          test.twoTailed===null?'':`fw:pValueTwoTailed ${num(test.twoTailed)}`].filter(Boolean).join('; '))
+      +`; fw:conventionalLabel ${quote(test.conventionalLabel)}; fw:conventionalLabelSource ${quote(test.conventionalLabelSource)}; `
+      +`fw:conventionalLabelStatus "deduced" ].`).join('\n')+((result.tests??[]).length?'\n':'');
   return {nodeId:node.id,kind:'computation' as const,facts,rules:'',input:facts,conclusions:[],
     method:twoByTwoSentence(result)
       +' Each estimate names its interval method, and the conventional label a classic results panel'
       +' prints for the same quantity, read from that panel rather than from the original program.'
       +' No agreement with another program is claimed: the labels are a deduction from a rendering,'
       +' and the numbers are standard methods named honestly.'
+      +((result.tests??[]).length?' Its tests, chi-square and exact, are each named by method beside the estimates.':'')
       +' A contrast between two groups as they were supplied, not a measured effect: nothing'
       +' here adjusts for anything the two groups did not share.'
       +result.warnings.map(warning=>` ${warning}`).join('')};
@@ -434,7 +616,7 @@ export const twoByTwoEstimateRows=(result:Pick<TwoByTwoResult,'estimates'>):TwoB
   result.estimates.map(e=>({
     name:e.reportedAs??e.name,value:e.value,
     interval:e.lower===null||e.upper===null?null:{lower:e.lower,upper:e.upper,level:e.level},
-    method:e.method,unavailable:e.unavailable,conventionalLabel:e.conventionalLabel,
+    method:e.method,unavailable:e.unavailable??e.intervalUnavailable??null,conventionalLabel:e.conventionalLabel,
   }));
 
 /** THE RATE LAYOUT'S SENTENCE AND RECEIPT, here with the four-cell ones so the widget's receipts are written in one

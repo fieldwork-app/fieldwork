@@ -25,6 +25,7 @@
  *  are both visible here before anything is computed. */
 import type {DataTable} from './data-table.js';
 import type {Escape,ParamsByType} from './types.js';
+import {twoByTwoCells} from './two-by-two.js';
 
 export type MappingParams=ParamsByType['two_by_two'];
 
@@ -123,7 +124,16 @@ export function mappingMarkup(table:DataTable|undefined,request:MappingParams,
  *  risk, and the letters a1, n1, a0, n0. */
 export function cellsMarkup(table:DataTable|undefined,request:MappingParams,esc:Escape):string{
   const rates=request.unitsAtRiskValue!==undefined;
-  const cells=resolveCells(table,rates?{...request,nonCaseValue:request.unitsAtRiskValue??''}:request);
+  // STRATIFIED, THE CRUDE CELLS: the strata added up, as the run computes them, or the reason they cannot be.
+  const stratified=(()=>{
+    if(!table||rates||!(request.stratumColumn||request.matchColumn))return null;
+    let made:ReturnType<typeof twoByTwoCells>|null=null,problem:string|null=null;
+    try{made=twoByTwoCells(table,request);}catch(error){problem=error instanceof Error?error.message:String(error);}
+    const values=made?[made.cells.exposedCases,made.cells.exposedNonCases,made.cells.unexposedCases,made.cells.unexposedNonCases]:[null,null,null,null];
+    return (['a','b','c','d'] as const).map((letter,i)=>({letter,exposure:i<2?request.exposed:request.unexposed,
+      outcome:i%2?request.nonCaseValue:request.caseValue,rows:0,value:values[i]??null,problem:made?null:problem})) as CellResolution[];
+  })();
+  const cells=stratified??resolveCells(table,rates?{...request,nonCaseValue:request.unitsAtRiskValue??''}:request);
   const left=strataNotNamed(table,request);
   const letters=rates?['a1','n1','a0','n0']:['a','b','c','d'];
   const cellBox=(c:CellResolution):string=>
@@ -142,6 +152,8 @@ export function cellsMarkup(table:DataTable|undefined,request:MappingParams,esc:
     +`<tr><th scope="row">${esc(request.unexposed||'unexposed')}</th>`
     +cellBox(cells[2])+cellBox(cells[3])+`</tr>`
     +`</tbody></table>`
+    +(stratified&&request.stratumColumn?`<p class="muted">The strata of ${esc(request.stratumColumn)}, added up. Each stratum is its own table in the result.</p>`:'')
+    +(stratified&&request.matchColumn?`<p class="muted">The subjects of the pairs in ${esc(request.matchColumn)}: each set of one case and one control.</p>`:'')
     // WHAT THE MAPPING LEAVES OUT, before it is used rather than after. South London's exposure
     // column holds a third value -- the sub-districts both companies supplied -- and a mapping
     // that names two of three is correct and incomplete, which are different things.

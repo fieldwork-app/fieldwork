@@ -13,6 +13,7 @@
 //                   | sample-satellite-s5p-001 | lag-response-brazil-001 | regression-strata-brazil-001
 //                   | lag-models-brazil-001 | sea-level-heights-manila-001 | chains-hagelloch-001 | tree-hagelloch-001 | links-hagelloch-001 | scan-hagelloch-001 | detect-unusual-counts-001 | qr-links-001 | qr-mark-001 | georef-001 | mers-korea-001 | mers-epi-001
 //                   | population-districts-001 (needs POP_FILES)
+//                   | two-by-two-tests-001 | two-by-two-strata-001 | chains-mers-001 | rate-rio-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {reprojectToCRS84,projectFromCRS84} from '../build/reproject.js';
@@ -1955,6 +1956,138 @@ const builders={
         estimates:r.estimates.map(({name,value,lower,upper,level,method,conventionalLabel,conventionalLabelSource,unavailable})=>
           ({name,value,lower,upper,level,method,conventionalLabel,conventionalLabelSource,unavailable}))}
     },files:{}};
+  },
+  async 'two-by-two-tests-001'(){
+    // TWO-BY-TWO'S TESTS AND ITS CONDITIONAL MLE (experiment 237, step 1; 2026-12-01). Snow's people as the South London
+    // workflow derives them, and small tables chosen for their edges: symmetric, ties in the two-sided ordering, a zero
+    // cell each way, small expected counts, no case at all. Each table is computed as the step computes it.
+    const path=new URL('../../example-1855-cholera-south-london/fieldwork-project.json.gz',import.meta.url);
+    const bundle=JSON.parse(gunzipSync(readFileSync(path)));
+    const workflow=bundle.workflows.find(w=>w.document?.name==='Were deaths more common with one water supply than the other?').document;
+    const step=workflow.nodes.find(n=>n.id==='estimates'),from=workflow.edges.find(e=>e.to==='estimates'&&e.port==='records').from;
+    const people=(await executeWorkflow(structuredClone(workflow),{reason:async()=>({conclusions:[]})})).tables[from];
+    const {label:_label,...snowRequest}=step.params;
+    const small=(a,b,c,d)=>({kind:'data-table',keys:['exposure','outcome'],valueField:'subjects',rowCount:4,missingValueCount:0,
+      rows:[['exposed','case',a],['exposed','non-case',b],['unexposed','case',c],['unexposed','non-case',d]].map(([exposure,outcome,value])=>({key:{exposure,outcome},value}))});
+    const smallRequest={exposureColumn:'exposure',exposed:'exposed',unexposed:'unexposed',outcomeColumn:'outcome',caseValue:'case',nonCaseValue:'non-case',level:95};
+    const cases=[['Snow, people',people,snowRequest],
+      ...[['symmetric',3,1,1,3],['ties in the ordering',2,3,3,2],['a zero in a',0,10,2,8],['a zero in b',3,0,1,3],
+        ['small expected counts',1,9,5,5],['moderate',21,27,27,25],['larger',120,80,90,110],['no case',0,10,0,12]]
+        .map(([name,a,b,c,d])=>[name,small(a,b,c,d),smallRequest])];
+    const tables=cases.map(([name,table,request])=>{const r=computeTwoByTwo(table,request);
+      return {name,level:request.level,cells:r.cells,expected:r.expected,
+        tests:r.tests.map(({name,statistic,oneTailed,twoTailed,method,conventionalLabel,conventionalLabelSource,unavailable})=>
+          ({name,statistic,oneTailed,twoTailed,method,conventionalLabel,conventionalLabelSource,unavailable})),
+        conditional:r.estimates.filter(e=>e.name==='odds ratio, conditional MLE').map(({value,lower,upper,method,unavailable})=>({value,lower,upper,method,unavailable}))};});
+    return {fixture:{
+      ...base('two-by-two-tests-001','two_by_two','Two-by-two table: its tests and its conditional MLE','src/two-by-two.ts#computeTwoByTwo, twoByTwoTests'),
+      declaredParameters:{semantics:'For each table: Pearson\'s, the Mantel-Haenszel and Yates\' chi-squares with the p of a chi-square on one degree of freedom; Fisher\'s exact test one- and two-tailed, one-tailed the smaller tail; the mid-P exact test one-tailed, the smaller tail with half the observed table\'s probability; the conditional maximum-likelihood odds ratio with its Fisher and mid-P exact intervals at the stated level. No test has a value where no subject is a case or none is not.'},
+      source:'John Snow, On the Mode of Communication of Cholera, 2nd ed., 1855, Tables VIII and XII as the South London people workflow derives them; and eight small tables written here.',
+      input:{tables:cases.map(([name,table])=>({name,rows:table.rows}))},
+      output:{tables}},files:{}};
+  },
+  async 'two-by-two-strata-001'(){
+    // TWO-BY-TWO'S STRATA AND MATCHED PAIRS (experiment 237, steps 2 and 3; lab check 58). Three worked examples' own
+    // line lists at their pinned commits, read with Fieldwork's CSV reader and stratified as the dialog would: Oswego's
+    // illness by vanilla ice cream within sex; MERS's deaths by sex within age class; Salmonella's melon within sex, its
+    // panel controls matched on sex and age group. And two built tables: three strata of counts, and a line list of
+    // matched pairs with one set of two controls. Each computed as the step computes it.
+    const {execFileSync}=await import('node:child_process');
+    const {parseCSV}=await import('../build/input-data.js');
+    const pins=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples;
+    const lineList=(id,dir,path,columns)=>{const pin=pins.find(e=>e.id===id);
+      const text=execFileSync('git',['-C',new URL(`../../${dir}/`,import.meta.url).pathname,'show',`${pin.commit}:${path}`],{maxBuffer:1<<30,env:OWN_REPO_ENV}).toString();
+      const csv=parseCSV(text,1e6,1e9),at=Object.fromEntries(csv.headers.map((h,i)=>[h,i]));
+      const rows=csv.rows.map(r=>({key:Object.fromEntries(columns.map(c=>[c,(r[at[c]]??'').trim()])),value:1}));
+      return {table:{kind:'data-table',keys:columns,valueField:'n',rowCount:rows.length,missingValueCount:0,rows},source:`${dir} at ${pin.commit}, ${path}`};};
+    const counts=[['young',10,90,5,95],['old',30,70,12,88],['mid',8,40,4,50]].flatMap(([age,a,b,c,d])=>
+      [['y','ill',a],['y','well',b],['n','ill',c],['n','well',d]].map(([e,o,value])=>({key:{age,e,o},value})));
+    const pairs=[];let k=0;const pair=(ce,ke)=>{k++;pairs.push({key:{set:`s${k}`,e:ce?'y':'n',o:'case'},value:1},{key:{set:`s${k}`,e:ke?'y':'n',o:'control'},value:1});};
+    for(let i=0;i<10;i++)pair(1,1);for(let i=0;i<15;i++)pair(1,0);for(let i=0;i<5;i++)pair(0,1);for(let i=0;i<20;i++)pair(0,0);
+    pairs.push({key:{set:'x1',e:'y',o:'case'},value:1},{key:{set:'x1',e:'n',o:'control'},value:1},{key:{set:'x1',e:'n',o:'control'},value:1});
+    const oswego=lineList('urn:fieldwork:example:oswego-1940','example-1940-oswego-church-supper','data/oswego-line-list.csv',['Sex','Ill','Ice cream (vanilla)']);
+    const mers=lineList('urn:fieldwork:example:mers-korea-2015','example-2015-mers-korea','data/mers_korea_2015_linelist.csv',['age_class','sex','outcome']);
+    const salmonella=lineList('urn:fieldwork:example:salmonella-germany-2021','example-2021-salmonella-germany','data/Complete_dataset_Luczynska_et_al_2022.csv',['sex','fall','melone2']);
+    const cases=[
+      ['three strata of counts','strata',{kind:'data-table',keys:['age','e','o'],valueField:'n',rowCount:counts.length,missingValueCount:0,rows:counts},
+        {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95,stratumColumn:'age'},'written here'],
+      ['a stratum where everyone is a case','strata',{kind:'data-table',keys:['s','e','o'],valueField:'n',rowCount:8,missingValueCount:0,
+        rows:[['p',10,90,5,95],['q',100,0,10,0]].flatMap(([s,a,b,c,d])=>[['y','ill',a],['y','well',b],['n','ill',c],['n','well',d]].map(([e,o,value])=>({key:{s,e,o},value})))},
+        {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95,stratumColumn:'s'},'Copilot\'s review of PR #16'],
+      ['Oswego: ill by vanilla ice cream, within sex','strata',oswego.table,
+        {exposureColumn:'Ice cream (vanilla)',exposed:'Y',unexposed:'N',outcomeColumn:'Ill',caseValue:'Y',nonCaseValue:'N',level:95,rowsAreSubjects:true,stratumColumn:'Sex'},oswego.source],
+      ['MERS: died by sex, within age class','strata',mers.table,
+        {exposureColumn:'sex',exposed:'M',unexposed:'F',outcomeColumn:'outcome',caseValue:'Dead',nonCaseValue:'Alive',level:95,rowsAreSubjects:true,stratumColumn:'age_class'},mers.source],
+      ['Salmonella: melon among cases and classical controls, within sex','strata',salmonella.table,
+        {exposureColumn:'melone2',exposed:'1',unexposed:'0',outcomeColumn:'fall',caseValue:'1',nonCaseValue:'0',level:95,rowsAreSubjects:true,stratumColumn:'sex'},salmonella.source],
+      ['matched pairs, one set of two controls','pairs',{kind:'data-table',keys:['set','e','o'],valueField:'n',rowCount:pairs.length,missingValueCount:0,rows:pairs},
+        {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'case',nonCaseValue:'control',level:95,rowsAreSubjects:true,matchColumn:'set'},'written here']];
+    const output=cases.map(([name,kind,table,request,source])=>{const r=computeTwoByTwo(table,request);
+      const extra=r.estimates.filter(e=>/Mantel-Haenszel|matched pairs/.test(e.name)).map(({name,value,lower,upper,method})=>({name,value,lower,upper,method}));
+      const tests=r.tests.filter(t=>/across strata|McNemar|matched pairs/.test(t.name)).map(({name,statistic,twoTailed,method})=>({name,statistic,twoTailed,method}));
+      return {name,kind,source,declared:request,fieldwork:{estimates:extra,tests,
+        ...(r.strata?{strata:r.strata.strata.map(x=>({value:x.value,cells:[x.cells.exposedCases,x.cells.exposedNonCases,x.cells.unexposedCases,x.cells.unexposedNonCases]}))}:{}),
+        ...(r.matched?{pairs:r.matched.pairs}:{})}};});
+    return {fixture:{
+      ...base('two-by-two-strata-001','two_by_two','Two-by-two table: strata and matched pairs','src/two-by-two.ts#computeTwoByTwo; src/two-by-two-strata.ts; src/two-by-two-matched.ts'),
+      declaredParameters:{semantics:'Strata: each value of the stratum column a table of its own; across them the Mantel-Haenszel odds ratio with the Robins-Breslow-Greenland interval, the Mantel-Haenszel risk ratio with the Greenland-Robins interval, the Mantel-Haenszel chi-square uncorrected and corrected, Breslow-Day with and without Tarone\'s correction. Matched sets: sets of one case and one control are pairs; the matched odds ratio is case-only over control-only pairs, with its exact interval at 95%; McNemar uncorrected and corrected; the exact and mid-P two-sided p values.'},
+      source:'Oswego, MERS-CoV and Salmonella worked examples at their pinned commits, and two tables written here.',
+      input:Object.fromEntries(cases.map(([name,,table])=>[name,table.rows])),
+      output:{cases:output}},files:{}};
+  },
+  async 'chains-mers-001'(){
+    // TRANSMISSION CHAINS ON THE MERS LINE LIST (2026-12-01, lab check 56), the step's own output and its input rows, as
+    // the example repository pins them.
+    const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples.find(e=>e.id==='urn:fieldwork:example:mers-korea-2015');
+    const repo=new URL('../../example-2015-mers-korea/',import.meta.url).pathname;
+    const {execFileSync}=await import('node:child_process');
+    const doc=JSON.parse(gunzipSync(execFileSync('git',['-C',repo,'show',`${pin.commit}:fieldwork-project.json.gz`],{maxBuffer:1<<30,env:OWN_REPO_ENV})));
+    const {validateWorkflow}=await import('../build/core.js');
+    const {transmissionChains}=await import('../build/transmission-chains.js');
+    const found=doc.workflows.map(x=>x.document.workflow??x.document).find(w=>w.nodes.some(n=>n.type==='transmission_chains'));
+    if(!found)throw new Error('The MERS example has no Transmission chains step.');
+    const node=found.nodes.find(n=>n.type==='transmission_chains'),from=found.edges.find(e=>e.to===node.id&&e.port==='records').from;
+    const run=await executeWorkflow(validateWorkflow(found),async()=>[]);
+    const input=run.tables[from],p=node.params;
+    const result=transmissionChains(input,{id:p.id,parent:p.parent,...(p.none?{none:p.none}:{}),...(p.date?{date:p.date}:{})});
+    const keep=[p.id,p.parent];
+    return {fixture:{
+      ...base('chains-mers-001','transmission_chains','Transmission chains on the MERS line list','src/transmission-chains.ts#transmissionChains'),
+      declaredParameters:{id:p.id,parent:p.parent,none:p.none??null,
+        semantics:'A case\'s source is the first recorded for it. A chain starts with each case naming no source, a source the table does not hold, or itself; a case that cannot reach such a start by following sources starts a chain of its own. Generation is links from the chain\'s first case; offspring the cases it is the placed source of; chain size the cases in its chain.'},
+      source:`MERS-CoV, South Korea, 2015: the example repository at ${pin.commit}, workflow "${found.name}"`,
+      input:{table:{rows:input.rows.map(r=>({key:Object.fromEntries(keep.map(k=>[k,r.key[k]??'']))}))}},
+      output:{rows:result.table.rows.map(r=>({key:Object.fromEntries([...keep,'chain','generation','offspring','chain_size'].map(k=>[k,r.key[k]??'']))})),
+        chainSizes:result.tree.chains.map(c=>c.size),unidentified:result.unidentified}},files:{}};
+  },
+  async 'rate-rio-001'(){
+    // RATE ON RIO DE JANEIRO'S 2024 DENGUE (2026-12-01, lab check 57): the example's "Where was incidence highest?", its
+    // table fetched as the example's build fetches it, and the step's records and result.
+    const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples.find(e=>e.id==='urn:fieldwork:example:brazil-dengue-rj-2024');
+    const repo=new URL('../../example-2024-brazil-dengue/',import.meta.url).pathname;
+    const {execFileSync}=await import('node:child_process');
+    const doc=JSON.parse(gunzipSync(execFileSync('git',['-C',repo,'show',`${pin.commit}:fieldwork-project.json.gz`],{maxBuffer:1<<30,env:OWN_REPO_ENV})));
+    const w=structuredClone(doc.workflows.find(x=>x.document.name==='Where was incidence highest?').document);
+    const {fetchRemoteTable}=await import('../build/remote-table.js');const {tableFromFetched}=await import('../build/data-table-ui.js');
+    for(const n of w.nodes){if(n.type!=='table_input'||!n.params.remote||n.params.data?.rows?.length)continue;const q=n.params;
+      const read=await tableFromFetched(await fetchRemoteTable(q.remote),{keys:q.keys,valueField:q.valueField,unit:q.unit,...(q.wide?{wide:q.wide}:{}),
+        primaryKey:q.data.primaryKey,secondaryKeys:q.data.secondaryKeys});
+      n.params.data={...read.data,...(q.data.source?{source:q.data.source}:{})};}
+    const {computeRate,fromTable,fromWideTable}=await import('../build/rate.js');
+    const node=w.nodes.find(n=>n.type==='rate'),from=w.edges.find(e=>e.to===node.id&&e.port==='records').from;
+    const run=await executeWorkflow(w,async()=>w.nodes.filter(n=>n.type==='study_area').map(a=>({subject:`urn:fieldwork:area:${a.id}`,predicate:'urn:fieldwork:readyForSpatialAnalysis',object:'true'})));
+    const p=node.params,table=run.tables[from];
+    const records=p.tableForm==='wide'?fromWideTable(table,[p.numeratorField,p.denominatorField,p.groupBy??'']):fromTable(table,p.measureKey||'measure');
+    const r=computeRate(records,p);
+    const fields=[p.numeratorField,p.denominatorField,...(p.groupBy?[p.groupBy]:[])];
+    return {fixture:{
+      ...base('rate-rio-001','rate','Rate with a denominator: dengue per 100,000, Rio de Janeiro, 2024','src/rate.ts#computeRate'),
+      declaredParameters:{numeratorField:p.numeratorField,denominatorField:p.denominatorField,groupBy:p.groupBy??null,
+        multiplier:p.multiplier,minimumDenominator:p.minimumDenominator,rateKind:p.rateKind,
+        semantics:'Within each group, the summed numerator over the summed denominator, times the multiplier; no rate where the denominator is zero or below the minimum; the overall rate is the sums over all groups.'},
+      source:`Dengue in Rio de Janeiro state, 2024: the example repository at ${pin.commit}`,
+      input:{records:records.map(x=>Object.fromEntries(fields.map(f=>[f,x.properties[f]])))},
+      output:{rows:r.rows.map(({group,numerator,denominator,rate})=>({group,numerator,denominator,rate})),overall:r.overall}},files:{}};
   },
   async 'two-by-two-rates-snow-001'(){
     // THE RATE RATIO, NOW THE TWO-BY-TWO'S (experiment 161, step 6). Lab check 27's four comparisons, made by the

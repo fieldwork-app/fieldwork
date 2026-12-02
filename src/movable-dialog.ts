@@ -4,7 +4,16 @@
  *  is kept for the rest of the tab's life, so reopening it finds it there. Kept on screen: at least a corner stays
  *  reachable to drag it back. */
 const placed=new Map<string,{left:number;top:number}>();
-export function makeMovable(dialog:HTMLDialogElement,handle:HTMLElement,key:string):void{
+export interface Movable {
+  /** Place it, kept on screen and remembered as a drag would. */
+  moveTo(left:number,top:number):void;
+  /** Whether it was placed earlier in this tab, by a drag or by moveTo. */
+  placed:boolean;
+}
+/** WHERE A DRAG MAY START besides the handle: any part of the dialog that is not a control. Asked at each press. */
+export type Anywhere=()=>boolean;
+const CONTROL='button,a,input,select,textarea,label,summary,[contenteditable]';
+export function makeMovable(dialog:HTMLDialogElement,handle:HTMLElement,key:string,anywhere?:Anywhere):Movable{
   // WHERE IT WAS LEFT IS KEPT, and where it is shown is clamped to the window as it is now (PR #14's Copilot review):
   // a window narrowed after a drag left the title, the only way to move it back, off screen behind a modal.
   const show=({left,top}:{left:number;top:number})=>{
@@ -17,11 +26,30 @@ export function makeMovable(dialog:HTMLDialogElement,handle:HTMLElement,key:stri
   addEventListener('resize',resized);
   dialog.addEventListener('close',()=>removeEventListener('resize',resized),{once:true});
   handle.classList.add('dialog-handle');handle.title='Drag to move';
+  const drag=(from:HTMLElement,e:PointerEvent)=>{
+    const box=dialog.getBoundingClientRect(),dx=e.clientX-box.left,dy=e.clientY-box.top;
+    from.setPointerCapture(e.pointerId);
+    from.onpointermove=m=>keep(m.clientX-dx,m.clientY-dy);
+    // ENDED HOWEVER IT ENDS (Copilot's review of PR #16): a drag the browser cancels to scroll sends no pointerup, and
+    // the dialog went on following the pointer with no button down.
+    const end=()=>{from.onpointermove=null;from.onpointerup=null;from.onpointercancel=null;from.onlostpointercapture=null;};
+    from.onpointerup=end;from.onpointercancel=end;from.onlostpointercapture=end;
+  };
   handle.onpointerdown=e=>{
     if((e.target as HTMLElement).closest('button,a,input,select,textarea'))return;
-    const box=dialog.getBoundingClientRect(),dx=e.clientX-box.left,dy=e.clientY-box.top;
-    handle.setPointerCapture(e.pointerId);
-    handle.onpointermove=m=>keep(m.clientX-dx,m.clientY-dy);
-    handle.onpointerup=()=>{handle.onpointermove=null;handle.onpointerup=null;};
+    drag(handle,e);
   };
+  // BY ANY EMPTY PART, where the caller allows it (the practitioner, 2026-12-01: "once the manual is detached, the dialog
+  // should become movable"). Not from a control, not from a panel placed inside the dialog, and not from the handle,
+  // which has its own.
+  if(anywhere)dialog.addEventListener('pointerdown',e=>{
+    const target=e.target as HTMLElement;
+    if(!anywhere()||handle.contains(target)||target.closest(CONTROL)||target.closest('.manual-float'))return;
+    // INSIDE THE DIALOG'S BOX (Copilot's review of PR #16): a press on a modal's backdrop reaches it with the dialog as
+    // its target, and dragged it from outside.
+    const box=dialog.getBoundingClientRect();
+    if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)return;
+    drag(dialog,e);
+  });
+  return {moveTo:(left,top)=>keep(left,top),placed:!!at};
 }

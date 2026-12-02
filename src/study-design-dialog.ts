@@ -11,7 +11,7 @@
  *  EVERY DESIGN SHOWS ITS CONSEQUENCE BEFORE IT IS CHOSEN, which answers the doubt 154 carried: a
  *  practitioner unsure which design they have can decide by reading what each would license. */
 import {openConfigDialog} from './config-dialog.js';
-import {DESIGN_LICENCES,STUDY_DESIGNS,includedMeasures,notEstimable} from './study-design.js';
+import {DESIGN_LICENCES,STUDY_DESIGNS,includedMeasures,notEstimable,boxedMeasures} from './study-design.js';
 import {answerSentence,chosenOptions,designQuestions,inheritedFill,slotsIn,DESIGN_TABLES,tableSentences} from './study-design-questions.js';
 import type {DeclaredCell,DeclaredTable,DesignQuestion} from './study-design-questions.js';
 import type {ChecklistItem} from './study-design-checklist.js';
@@ -23,8 +23,8 @@ type DesignParams=ParamsByType['study_design'];
 /** The next params after a tick. `computations` stays absent while everything is ticked, so a
  *  design with no choice made reads as "all it licenses" rather than as a frozen list. */
 export function withMeasure(params:DesignParams,measure:string,on:boolean):DesignParams{
-  const licensed=DESIGN_LICENCES[params.design].estimates;
-  const held=new Set(includedMeasures(params));
+  const licensed=boxedMeasures(params.design);
+  const held=new Set(includedMeasures(params).filter(name=>licensed.includes(name)));
   if(on)held.add(measure);else held.delete(measure);
   const computations=licensed.filter(name=>held.has(name));
   const {computations:_dropped,...rest}=params;
@@ -180,7 +180,7 @@ export function checklistMarkup(items:readonly ChecklistItem[],esc:Escape):strin
 export function designMarkup(params:DesignParams,esc:Escape):string{
   const licence=DESIGN_LICENCES[params.design];
   const included=includedMeasures(params);
-  const measures=licence.estimates.map(name=>`<label class="check"><input type="checkbox" `
+  const measures=boxedMeasures(params.design).map(name=>`<label class="check"><input type="checkbox" `
     +`data-design-measure="${esc(name)}" ${included.includes(name)?'checked':''}> ${esc(name)}`
     +`</label>`).join('');
   const refused=notEstimable(params.design);

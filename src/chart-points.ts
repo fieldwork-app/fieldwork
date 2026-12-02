@@ -20,6 +20,9 @@ import {FIGURE_PALETTE,FIGURE_ROLE,FIGURE_TYPE,FIGURE_GRID,TUFTE_AXIS,ORDERED_PA
 
 type ChartParams=WorkflowNode<'chart_output'>['params'];
 export type PointForm='dots'|'strip'|'heatmap'|'xy';
+export const SHADE_RAMPS={ordered:'Yellow, green, blue (ColorBrewer, the default)',viridis:'Viridis',magma:'Magma',plasma:'Plasma',
+  cividis:'Cividis',yelloworangered:'Yellow, orange, red (ColorBrewer)'} as const;
+export type ShadeRamp=keyof typeof SHADE_RAMPS;
 export const POINT_FORMS:readonly PointForm[]=['dots','strip','heatmap','xy'];
 export const isPointForm=(figure:unknown):figure is PointForm=>POINT_FORMS.includes(figure as PointForm);
 
@@ -34,6 +37,14 @@ export interface PointSettings {
   /** dots and xy: a column of numbers shading each mark on the ordered ramp, as Rio's scatter is shaded by cases per
    *  100,000 (the practitioner, 2026-12-01). Not with `colourBy`: a mark has one colour. */
   shadeBy?:string;
+  /** The ramp a number is shaded on: the project's ordered ramp (ColorBrewer YlGnBu, the default), or one a reader may
+   *  know from matplotlib (viridis, magma, plasma, cividis), or ColorBrewer's yellow-orange-red for heat. Every one runs
+   *  light to dark, and is read by colour-blind readers (the practitioner, 2026-12-01: "we should be able to change the
+   *  hue of the points like in Python seaborn or matplotlib"). Used by Shade by and by the heat map. */
+  ramp?:ShadeRamp;
+  /** A dark edge round each mark, as matplotlib's edgecolor: on by default where marks are shaded, since every ramp's
+   *  light end fades into a white ground (the same day: "or be able to give it a dark border"). */
+  outline?:boolean;
   /** Every form: the column a reader picks a subject out by. */
   pickBy?:string;
   /** heatmap: a column shown one value at a time, chosen on the chart. */
@@ -50,7 +61,7 @@ export interface PointChart {form:PointForm; rows:PointRow[]; xTitle:string; yTi
   colours?:string[]; picks?:string[]; pickTitle?:string; order?:string[]; rowsTitle?:string; only?:{title:string;values:string[]};
   colourTitle?:string; temporal?:boolean; diagonal?:boolean; absent:number;
   /** The column shading the marks, and how many marks have no number in it (drawn grey). */
-  shadeTitle?:string; unshaded?:number}
+  shadeTitle?:string; unshaded?:number; ramp?:ShadeRamp; outline?:boolean}
 
 /** The table's own limit, as panels have it (experiment 175). */
 export const POINT_LIMIT=250_000;
@@ -185,10 +196,9 @@ export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):Ch
       points={form,rows:kept,xTitle:`${a}${unit?`, ${unit}`:''}`,yTitle:`${b}${unit?`, ${unit}`:''}`,...(unit?{unit}:{}),diagonal:true,
         ...(colours?{colours,colourTitle:s.colourBy}:{}),...shaded(s,kept),absent:0};
       const gaps=rows.length-kept.length;
-      return summary(table,points,picks,pickBy,
-        `${value}: ${a} across, ${b} up, ${kept.length.toLocaleString('en')} pairs that agree on ${match.join(', ')}`
+      return summary(table,points,picks,pickBy,`${value}: ${a} across, ${b} up, ${kept.length.toLocaleString('en')} pairs that agree on ${match.join(', ')}`
         +(gaps?` · ${gaps.toLocaleString('en')} pair${gaps===1?'':'s'} with a value missing, not drawn`:'')
-        +(unpaired?` · ${unpaired.toLocaleString('en')} row${unpaired===1?'':'s'} with no pair, not drawn`:''));
+        +(unpaired?` · ${unpaired.toLocaleString('en')} row${unpaired===1?'':'s'} with no pair, not drawn`:''),s);
     }
     const x=need(table,s.x,'of numbers across');
     if(!isNumber(table,x))throw new Error(`${x} holds values that are not numbers, so it cannot be an axis of numbers.`);
@@ -202,16 +212,17 @@ export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):Ch
     :p.form==='strip'?`${value} for each ${p.rowsTitle}, every row a mark, ordered by each ${p.rowsTitle}'s median, highest first${p.colourTitle?`, one colour for each ${p.colourTitle}`:''}`
     :p.form==='heatmap'?`${value} by ${p.rowsTitle} and ${p.xTitle}, a cell for each row, ordered by each ${p.rowsTitle}'s median, highest first${p.only?`, one ${p.only.title} at a time`:''}`
     :`${value} against ${p.xTitle}`;
-  return summary(table,p,picks,pickBy,what);
+  return summary(table,p,picks,pickBy,what,s);
 }
 
-function summary(table:DataTable,points:PointChart,picks:string[]|undefined,pickBy:string|undefined,what:string):ChartSummary{
+function summary(table:DataTable,points:PointChart,picks:string[]|undefined,pickBy:string|undefined,what:string,settings:PointSettings={}):ChartSummary{
   const absent=points.absent;
   const caption=what+(points.shadeTitle?`, shaded by ${points.shadeTitle}`:'')
     +(absent?` · ${absent.toLocaleString('en')} row${absent===1?'':'s'} with no value, ${points.form==='heatmap'?'left blank':'not drawn'}`:'')
     +(points.unshaded?` · ${points.unshaded.toLocaleString('en')} with no ${points.shadeTitle}, drawn grey`:'');
   return {field:'value',measure:'value',...(table.unit?{unit:table.unit}:{}),caption,total:table.rows.length,bins:[],
-    points:{...points,...(picks?{picks,pickTitle:pickBy}:{})}};
+    points:{...points,...(picks?{picks,pickTitle:pickBy}:{}),...(settings.ramp&&settings.ramp in SHADE_RAMPS?{ramp:settings.ramp}:{}),
+      ...(settings.outline!==undefined?{outline:settings.outline}:{})}};
 }
 
 const wrap=(value:string,width:number)=>{const max=Math.max(24,Math.floor(width/7.3)),lines:string[]=[];let line='';
@@ -229,7 +240,11 @@ export function pointVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
     bind:{input:'select' as const,options:[null,...p.picks],labels:['All, none picked out',...p.picks],name:`${p.pickTitle} `}}]:[];
   const faded=(on:number,off:number)=>p.picks?.length?{opacity:{condition:{param:'pick',empty:true,value:on},value:off}}:{opacity:{value:on}};
   // SHADED BY A NUMBER on the ordered ramp, light to dark; a mark with no number grey, and said in the caption.
-  const colour=p.shadeTitle?{color:{field:'n',type:'quantitative' as const,title:p.shadeTitle,scale:{range:[...ORDERED_PALETTE]},
+  const rampScale=!p.ramp||p.ramp==='ordered'?{range:[...ORDERED_PALETTE]}:{scheme:p.ramp};
+  // AN EDGE ROUND EACH MARK where asked, and by default where the marks are shaded; shaded marks drawn nearly opaque.
+  const edged=(p.outline??!!p.shadeTitle)?{stroke:FIGURE_ROLE.ink,strokeWidth:0.8}:{};
+  const on=(base:number)=>p.shadeTitle?0.9:base;
+  const colour=p.shadeTitle?{color:{field:'n',type:'quantitative' as const,title:p.shadeTitle,scale:rampScale,
     legend:{orient:'top' as const,gradientLength:260},condition:{test:'!isValid(datum.n)',value:'#B8B8B8'}}}
     :p.colours?{color:{field:'g',type:'nominal' as const,title:p.colourTitle,scale:{domain:p.colours,range:FIGURE_PALETTE.slice(0,p.colours.length)},
     legend:{orient:'top' as const,symbolType:'square',symbolSize:150,symbolOpacity:1}}}:{color:{value:FIGURE_PALETTE[0]}};
@@ -245,9 +260,9 @@ export function pointVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
   let body:object;
   if(p.form==='dots'){
     body={height:360,layer:[
-      {transform:[valid],params:picked,mark:{type:'point' as const,filled:true,size:28},
+      {transform:[valid],params:picked,mark:{type:'point' as const,filled:true,size:28,...edged},
         encoding:{x:{...time('x'),title:xTitle,axis:{format:'%b %Y',labelOverlap:true}},y:{field:'y',type:'quantitative' as const,title:yTitle,scale:{zero:false}},
-          ...colour,...faded(0.45,0.06),tooltip:tip}},
+          ...colour,...faded(on(0.45),0.06),tooltip:tip}},
       ...(p.picks?.length?[{transform:[{filter:{param:'pick',empty:false}}],mark:{type:'line' as const,strokeWidth:2.5,invalid:'break-paths-filter-domains',point:{filled:true,size:60}},
         encoding:{x:time('x'),y:{field:'y',type:'quantitative' as const},detail:{field:'g'},...colour,tooltip:tip}}]:[])]};
   }else if(p.form==='strip'){
@@ -260,7 +275,7 @@ export function pointVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
       encoding:{y:{field:'r',type:'nominal' as const,title:null,sort:p.order,axis:{labelLimit:240}},
         x:p.temporal?{...time('x'),type:'ordinal' as const,title:null,axis:{format:'%-d %b',labelAngle:-60,labelOverlap:true,orient:'top' as const}}
           :{field:'x',type:'ordinal' as const,title:null,axis:{labelAngle:-60,labelOverlap:true,orient:'top' as const}},
-        color:{field:'y',type:'quantitative' as const,title:yTitle,scale:{range:[...ORDERED_PALETTE]},legend:{orient:'top' as const,gradientLength:260}},
+        color:{field:'y',type:'quantitative' as const,title:yTitle,scale:rampScale,legend:{orient:'top' as const,gradientLength:260}},
         ...faded(1,0.2),tooltip:tip}};
   }else{
     // THE AXIS ENDS FOUND ROW BY ROW: spread into Math.min, 250,000 values passed JavaScript's argument limit and stopped
@@ -272,9 +287,9 @@ export function pointVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
     body={height:p.diagonal?width*0.75:360,layer:[
       ...(p.diagonal?[{data:{values:[{x:lo,y:lo},{x:hi,y:hi}]},mark:{type:'line' as const,strokeDash:[6,4],color:FIGURE_ROLE.quietInk},
         encoding:{x:{field:'x',type:'quantitative' as const,...scale},y:{field:'y',type:'quantitative' as const,...scale}}}]:[]),
-      {params:picked,mark:{type:'point' as const,filled:true,size:30},
+      {params:picked,mark:{type:'point' as const,filled:true,size:p.shadeTitle?44:30,...edged},
         encoding:{x:{field:'x',type:'quantitative' as const,title:xTitle,...scale},y:{field:'y',type:'quantitative' as const,title:yTitle,...(p.diagonal?scale:{scale:{zero:false}})},
-          ...colour,...faded(0.5,0.06),tooltip:tip}}]};
+          ...colour,...faded(on(0.5),0.06),tooltip:tip}}]};
   }
   return {$schema:'https://vega.github.io/schema/vega-lite/v6.json',background:FIGURE_ROLE.background,description:caption,
     data:{values},

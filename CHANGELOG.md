@@ -3,6 +3,72 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.211.0 — 2026-12-01
+
+- **Strata and matched pairs inside Two-by-two** (experiment 237, steps 2 and 3). **Stratify by** gives a table per
+  value of a third column, the Mantel-Haenszel odds and risk ratios across them, the Mantel-Haenszel chi-square and
+  Breslow-Day's test. In a line list, **Matched sets** counts each set of one case and one control as a pair, and gives
+  the matched odds ratio with its exact interval and McNemar's test. **Odds ratio, conditional MLE**, with Fisher and
+  mid-P intervals, is reported beside the cross-product one.
+- **Fixed, found 2026-11-15:** Two-by-two says a group with nobody in it without naming a risk, and says when the
+  exposure column is empty in every row; Total within groups lists age groups, years and other numbered groups in order.
+- **Fixed, from Copilot's ninth review of PR #16:** the conditional MLE keeps its precision at large counts, solving for
+  the expected count less the observed one as one sum ((1e15, 1, 1, 1): 1.24% low before).
+- **Fixed, from Copilot's eighth review of PR #16:** Fisher's and mid-P tests and the conditional MLE keep their
+  precision at large counts, the kernel stepping from table to table rather than subtracting log-gamma values
+  ((1e15, 1, 1, 1): 4.0e-15, where it gave 5.07e-14); a ring running back along itself is refused rather than measured
+  twice.
+- **Fixed, from Copilot's seventh review of PR #16:** `fw:stratumAttribute` and `fw:linksDrawn` each have one union
+  domain, where two domains made a reasoner type a stratified two-by-two as a regression and a map's links as a
+  transmission tree; a check now refuses any runtime property declared with two domains. Two-by-two with several
+  exposures no longer enumerates exact tests it does not show.
+- **Fixed, from Copilot's sixth review of PR #16:** a stratum with no exposed case shows odds and risk ratios of 0, not
+  dashes; a count past the safe-integer range no longer freezes the page in the exact computations, which say why they
+  were not run.
+- **Fixed, from Copilot's fifth review of PR #16:** a Mantel-Haenszel ratio of zero is reported as zero, its log
+  interval said to be undefined; an infinite matched odds ratio keeps its finite lower bound in Results and the receipt;
+  Credentials is not dragged from the backdrop; chart_output 0.27.0 restored as released, its ramp and edge left in 0.28.0
+  only, and the widget check now refuses any release file changed since main holds it.
+- **Fixed, from Copilot's fourth review of PR #16:** the Methods note writes the across-strata Mantel-Haenszel
+  chi-square over the strata, not the crude cells; the Yates correction is written stopping at zero; a matched odds ratio
+  at 90% or 99% says why it has no interval; a drag of Credentials the browser cancels no longer leaves the dialog
+  following the pointer.
+- **Fixed, from Copilot's third review of PR #16:** a point written twice in a row no longer hides a ring crossing
+  itself, nor do a shell's own vertices hide a hole crossing it; strata are read in one pass; the Methods note writes no
+  zero for a bound not computed; with nobody of one outcome the conditional MLE is said to be not estimable.
+- **Fixed, from Copilot's second review of PR #16:** a ring crossing itself through one of its own vertices is not
+  measured; more than 1,024 strata are said as such; grouped by a word and a number, the words keep their order; a box
+  pressed by keyboard in Search a satellite catalog keeps the focus; Two-by-two's dialog preview counts cells only, where
+  it took 3.8 s a redraw. And Credentials opened after a reload with its manual still detached sits beside the manual (the
+  practitioner, 2026-12-02: "It looks like a layering problem", in Safari).
+- **Fixed, from Copilot's review of PR #16:** a stratum where everyone is a case counts in the Mantel-Haenszel risk
+  ratio (2 had been reported for 62/51); each stratum's ratios follow the study design; an estimate with an incomplete
+  interval says why, and its receipt no longer writes "null"; the conditional MLE and the matched tests say when they
+  are past the kernel's reach; a satellite's box follows its files unticked one at a time.
+- **Validation Lab check 58 agrees:** strata and matched pairs on Oswego, MERS and Salmonella; the Mantel-Haenszel risk
+  ratio's interval three ways, epiR among them. Its first run found Breslow-Day with no value where a stratum held no
+  comparison; such strata are now set aside.
+- **Validation Lab checks 55 to 57 agree:** Two-by-two's tests and conditional MLE against scipy and statsmodels;
+  Transmission chains on the MERS line list against networkx; Rate on Rio de Janeiro's 2024 dengue against pandas.
+- **A colour ramp and a dark edge for shaded marks** (Chart 0.28.0; the practitioner, 2026-12-01: *"we should be able
+  to change the hue of the points like in Python seaborn or matplotlib to make the points more visible or be able to
+  give it a dark border"*). Viridis, magma, plasma, cividis or ColorBrewer's yellow to red by name, and an edge round
+  each mark, on where marks are shaded.
+- **Tests inside Two-by-two** (experiment 237, step 1; the practitioner, 2026-12-01: the tests sit within the
+  two-by-two). Under the estimates: chi-square uncorrected, Mantel-Haenszel and corrected (Yates), each with its p; the
+  mid-P exact test; Fisher's exact test, one- and two-tailed. Each is named by method and cited in the note, the smallest
+  expected count is stated, and nothing is called significant. Strata and matched pairs are the next steps.
+- **A satellite kept or dropped whole** (the practitioner, 2026-12-01: *"This workflow is still slow"*). Search a
+  satellite catalog has **Satellites**, a box for each platform found. Rio's sixteen-year workflow read 2,891 MODIS
+  files and kept Terra's rows only; it now reads Terra's 1,448, and the two 2024 lag workflows 92 files each, not 180.
+- **Credentials beside its detached manual** (the practitioner, 2026-12-01: *"Still could not move Credentials dialog
+  around"*, then *"once the manual is detached, the dialog should become movable"*). The detached manual opened over the
+  dialog's title and, placed inside the open dialog, caught the drag there. Detaching it now sets the dialog beside it;
+  the title stays above it; and while it is detached the dialog moves by any empty part.
+- **Fixed, from Copilot's sixth review of PR #15:** Measure area does not measure a published outline where a ring
+  crosses itself, or where a hole crosses its part's edge between the points checked, as across a notch in a concave
+  part. Papua New Guinea's outline crosses itself: 16 of geoBoundaries' 233 countries are now not measured.
+
 ## 0.210.0 — 2026-12-01
 
 - **Every number a sentence says is a fact again.** The check of experiment 208 found four numbers said and not stated

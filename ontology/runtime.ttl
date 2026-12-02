@@ -607,8 +607,11 @@ fw:termReference a owl:DatatypeProperty; rdfs:label "term reference"; rdfs:range
   rdfs:comment "For a categorical term, the category every other is compared with.".
 fw:termDegreesOfFreedom a owl:DatatypeProperty; rdfs:label "term degrees of freedom"; rdfs:range xsd:integer;
   rdfs:comment "For a spline term, how many columns it was given.".
-fw:stratumAttribute a owl:DatatypeProperty; rdfs:label "stratum attribute"; rdfs:domain fw:RegressionModel; rdfs:range xsd:string;
-  rdfs:comment "The column whose values are strata, absorbed by the conditional Poisson likelihood rather than estimated.".
+# ONE DOMAIN, A UNION (Copilot's review of PR #16): declared once for regressions and again for two-by-twos, the two
+# domains made an RDFS reasoner type each as both.
+fw:stratumAttribute a owl:DatatypeProperty; rdfs:label "stratum attribute";
+  rdfs:domain [ owl:unionOf ( fw:TwoByTwo fw:RegressionModel ) ]; rdfs:range xsd:string;
+  rdfs:comment "The column whose values are strata, declared, never inferred: absorbed by the conditional Poisson likelihood in a regression, and the third column a two-by-two is stratified by (experiment 237, step 2).".
 fw:offsetAttribute a owl:DatatypeProperty; rdfs:label "offset attribute"; rdfs:domain fw:RegressionModel; rdfs:range xsd:string;
   rdfs:comment "The column holding the log of person-time or population, for a Poisson rate.".
 fw:errorMethod a owl:DatatypeProperty; rdfs:label "error method"; rdfs:domain fw:RegressionModel; rdfs:range xsd:string;
@@ -652,12 +655,38 @@ fw:estimateName a owl:DatatypeProperty; rdfs:label "estimate name";
 fw:estimateValue a owl:DatatypeProperty; rdfs:label "estimate value"; rdfs:domain fw:EpiEstimate.
 fw:estimateUnavailable a owl:DatatypeProperty; rdfs:label "estimate unavailable";
   rdfs:domain fw:EpiEstimate; rdfs:comment "Why this estimate has no value. Present only when it has none, and never a substitute for a repaired cell: adding half a case to make a ratio computable is an assumption and not a measurement.".
+fw:intervalUnavailable a owl:DatatypeProperty; rdfs:label "interval unavailable"; rdfs:domain fw:EpiEstimate; rdfs:range xsd:string;
+  rdfs:comment "Why an estimate that has a value has no whole interval: a bound is infinite, or was not computed at the level asked. Its bounds that exist are given beside it.".
 fw:conventionalLabel a owl:DatatypeProperty; rdfs:label "conventional label";
-  rdfs:domain fw:EpiEstimate; rdfs:comment "The conventional name a reader knows the same quantity by, where a source has been read for it. SEPARATE from the method name on purpose, because the two can disagree: a legacy Breslow-Day odds ratio computes a Woolf weighted log-odds dispersion which legacy output labels \"Breslow-Day test for Odds\". One label field would force a choice between being correct and being recognisable.".
+  rdfs:domain [ owl:unionOf ( fw:EpiEstimate fw:AssociationTest ) ]; rdfs:comment "The conventional name a reader knows the same quantity by, where a source has been read for it. SEPARATE from the method name on purpose, because the two can disagree: a legacy Breslow-Day odds ratio computes a Woolf weighted log-odds dispersion which legacy output labels \"Breslow-Day test for Odds\". One label field would force a choice between being correct and being recognisable.".
 fw:conventionalLabelStatus a owl:DatatypeProperty; rdfs:label "conventional label status";
-  rdfs:domain fw:EpiEstimate; rdfs:comment "\"deduced\" when the label was read from a rendering of the original program rather than from the program, \"verified\" when read from the original program itself, and \"unread\" when no source has been read at all. Written rather than omitted, so a receipt states which of the three it is instead of being silent about a field this project requires.".
+  rdfs:domain [ owl:unionOf ( fw:EpiEstimate fw:AssociationTest ) ]; rdfs:comment "\"deduced\" when the label was read from a rendering of the original program rather than from the program, \"verified\" when read from the original program itself, and \"unread\" when no source has been read at all. Written rather than omitted, so a receipt states which of the three it is instead of being silent about a field this project requires.".
 fw:conventionalLabelSource a owl:DatatypeProperty; rdfs:label "conventional label source";
-  rdfs:domain fw:EpiEstimate; rdfs:comment "Where the label was read. \"results-panel\" is a classic two-by-two results table that renders these estimates -- a good deduction and not a verification; \"original-program\" would be the original's own output. Carried BESIDE the label because a deduced label and a verified one are different claims, and conflating them is the same class of error as the Breslow-Day mislabelling that fw:conventionalLabel exists to survive.".
+  rdfs:domain [ owl:unionOf ( fw:EpiEstimate fw:AssociationTest ) ]; rdfs:comment "Where the label was read. \"results-panel\" is a classic two-by-two results table that renders these estimates -- a good deduction and not a verification; \"original-program\" would be the original's own output. Carried BESIDE the label because a deduced label and a verified one are different claims, and conflating them is the same class of error as the Breslow-Day mislabelling that fw:conventionalLabel exists to survive.".
+
+# HOW FAR A TWO-BY-TWO'S CONTRAST COULD BE CHANCE (experiment 237, step 1): its tests, beside its estimates.
+fw:AssociationTest a owl:Class; rdfs:label "association test"; rdfs:subClassOf prov:Entity;
+  rdfs:comment "One test of a two-by-two against no association: a chi-square with its p value, or an exact test's tails. Reported beside the estimates, never instead of them; carried with the reason when it has no value.".
+fw:test a owl:ObjectProperty; rdfs:label "test"; rdfs:domain fw:TwoByTwo; rdfs:range fw:AssociationTest.
+fw:testName a owl:DatatypeProperty; rdfs:label "test name"; rdfs:domain fw:AssociationTest; rdfs:range xsd:string.
+fw:testMethod a owl:DatatypeProperty; rdfs:label "test method"; rdfs:domain fw:AssociationTest; rdfs:range xsd:string;
+  rdfs:comment "The method by its name: Pearson chi-square, Mantel-Haenszel chi-square, Yates corrected chi-square, Fisher exact, mid-P exact.".
+fw:testStatistic a owl:DatatypeProperty; rdfs:label "test statistic"; rdfs:domain fw:AssociationTest; rdfs:range xsd:double;
+  rdfs:comment "The chi-square. An exact test has none.".
+fw:pValueOneTailed a owl:DatatypeProperty; rdfs:label "p value, one-tailed"; rdfs:domain fw:AssociationTest; rdfs:range xsd:double.
+fw:pValueTwoTailed a owl:DatatypeProperty; rdfs:label "p value, two-tailed"; rdfs:domain fw:AssociationTest; rdfs:range xsd:double.
+fw:testUnavailable a owl:DatatypeProperty; rdfs:label "test unavailable"; rdfs:domain fw:AssociationTest; rdfs:range xsd:string;
+  rdfs:comment "Why this test has no value, as where no subject is a case.".
+fw:stratumCount a owl:DatatypeProperty; rdfs:label "stratum count"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:integer.
+fw:informativeStratumCount a owl:DatatypeProperty; rdfs:label "informative stratum count"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:integer;
+  rdfs:comment "Strata with someone in each row and each column: the ones a Mantel-Haenszel estimate can weight.".
+fw:matchedSetAttribute a owl:DatatypeProperty; rdfs:label "matched set attribute"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:string;
+  rdfs:comment "The column naming each matched set, declared (experiment 237, step 3). Only sets of one case and one control are pairs.".
+fw:matchedPairCount a owl:DatatypeProperty; rdfs:label "matched pair count"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:integer.
+fw:discordantPairCount a owl:DatatypeProperty; rdfs:label "discordant pair count"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:integer;
+  rdfs:comment "Pairs in which only the case or only the control was exposed: the ones a matched odds ratio rests on.".
+fw:smallestExpectedCount a owl:DatatypeProperty; rdfs:label "smallest expected count"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:double;
+  rdfs:comment "The smallest cell count expected were exposure and outcome unrelated: below 5 the chi-squares rest on an approximation.".
 
 # WHO INFECTED WHOM, DRAWN AS CHAINS OVER TIME (experiment 200, step 5): a Chart's transmission tree.
 fw:TransmissionTree a owl:Class; rdfs:label "transmission tree"; rdfs:comment "A figure of who infected whom: each case at its date, joined to its infector. A presentation of the table's own rows; nothing inferred." .
@@ -666,7 +695,7 @@ fw:infectorColumn a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:Transmi
 fw:caseDateColumn a owl:DatatypeProperty; rdfs:domain fw:TransmissionTree; rdfs:label "case date column" .
 fw:casesDrawn a owl:DatatypeProperty; rdfs:domain fw:TransmissionTree; rdfs:range xsd:integer; rdfs:label "cases drawn" .
 fw:chainsDrawn a owl:DatatypeProperty; rdfs:domain fw:TransmissionTree; rdfs:range xsd:integer; rdfs:label "chains drawn" .
-fw:linksDrawn a owl:DatatypeProperty; rdfs:domain fw:TransmissionTree; rdfs:range xsd:integer; rdfs:label "links drawn"; rdfs:comment "Links from an infector to a case, both in the table." .
+fw:linksDrawn a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:TransmissionTree fw:MapLinks ) ]; rdfs:range xsd:integer; rdfs:label "links drawn"; rdfs:comment "Links drawn: in a transmission tree, from an infector to a case, both in the table; on a map, between two records at different points. One union domain, so neither is typed as the other." .
 fw:casesNoInfector a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:TransmissionTree fw:TransmissionChains ) ]; rdfs:range xsd:integer; rdfs:label "cases naming no infector" .
 fw:casesInfectorNotFound a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:TransmissionTree fw:TransmissionChains ) ]; rdfs:range xsd:integer; rdfs:label "cases naming an infector the table does not hold" .
 fw:casesUndated a owl:DatatypeProperty; rdfs:domain fw:TransmissionTree; rdfs:range xsd:integer; rdfs:label "cases without a readable date" .
@@ -679,7 +708,6 @@ fw:drawsLinks a owl:ObjectProperty; rdfs:domain fw:MapView; rdfs:range fw:MapLin
 fw:linkSource a owl:ObjectProperty; rdfs:domain fw:MapLinks; rdfs:label "link source"; rdfs:comment "The point layer whose records are linked." .
 fw:linkColumn a owl:DatatypeProperty; rdfs:domain fw:MapLinks; rdfs:label "link column"; rdfs:comment "The column holding the id of the record each record names." .
 fw:linkMatchesColumn a owl:DatatypeProperty; rdfs:domain fw:MapLinks; rdfs:label "link matches column"; rdfs:comment "The column the named ids are found in." .
-fw:linksDrawn a owl:DatatypeProperty; rdfs:domain fw:MapLinks; rdfs:label "links drawn" .
 fw:linksAtSameLocation a owl:DatatypeProperty; rdfs:domain fw:MapLinks; rdfs:label "links at the same location"; rdfs:comment "Links found whose two records are at one point: counted, not drawn, because a line there has no length." .
 fw:recordsNamingNothing a owl:DatatypeProperty; rdfs:domain fw:MapLinks; rdfs:label "records naming nothing" .
 fw:recordsNamingUnknown a owl:DatatypeProperty; rdfs:domain fw:MapLinks; rdfs:label "records naming an unknown record" .

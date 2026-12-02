@@ -1,6 +1,7 @@
 import {readFile, access} from 'node:fs/promises';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
 import {resolve, relative, isAbsolute} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {build} from 'esbuild';
@@ -10,6 +11,34 @@ import {emittedTerms,emitsFor} from './ontology-coupling.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const semver=/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const check=(condition,message)=>{if(!condition)throw new Error(message);};
+/** A RELEASE ON MAIN IS NOT EDITED (widgets/README.md: "Once committed as a release, retain its file unchanged";
+ *  Copilot's review of PR #16 found chart_output 0.27.0 rewritten with 0.28.0's ramp, its digest recomputed to match, which
+ *  the digest check cannot see). `released` gives a path's bytes as main has them, or null where main has none. A release
+ *  still on its batch branch may be amended; one merged may not. */
+export function releaseEditedSinceMain(path,bytes,released){
+  const before=released(path);
+  return before!==null&&!Buffer.from(before).equals(Buffer.from(bytes));
+}
+/** MAIN'S RELEASES, READ ONCE: one `git ls-tree` gives each released file's blob id, and a file is compared by its own
+ *  blob id, so no file is read from git one at a time (a git process per release made each validation take minutes). */
+let mainBlobs;
+const blobId=bytes=>{const b=Buffer.from(bytes);return createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex');};
+function mainReleaseBlobs(){
+  if(mainBlobs!==undefined)return mainBlobs;
+  try{
+    const out=execFileSync('git',['ls-tree','-r','origin/main','--','widgets/releases'],{cwd:root,stdio:['ignore','pipe','ignore'],encoding:'utf8'});
+    mainBlobs=new Map(out.trim().split('\n').filter(Boolean).map(line=>{const [meta,path]=line.split('\t');return [path,meta.split(' ')[2]];}));
+  }catch{
+    // NO origin/main (a shallow CI checkout): said once, never a pass claimed for it.
+    console.log('  releases against main: origin/main not available here, not checked');mainBlobs=null;
+  }
+  return mainBlobs;
+}
+/** Whether a release file differs from the one main holds at its path; false where main has none. */
+export function releasedOnMain(path,bytes){
+  const blobs=mainReleaseBlobs(),before=blobs?.get(path);
+  return before!==undefined&&before!==blobId(bytes);
+}
 function localPath(path){
   check(typeof path==='string' && path.length>0,'Missing local path');
   const absolute=resolve(root,path), rel=relative(root,absolute);
@@ -22,7 +51,7 @@ export async function sourceDefinitions(){
   const module=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'));
   return {definitions:module.TYPES,nodeInputs:module.nodeInputs,renamed:module.RENAMED_NODE_TYPES};
 }
-export async function validateRegistry({catalog,read=path=>readFile(localPath(path),'utf8'),definitions,nodeInputs,renamed,appDependencies,defaultRenderer}={}){
+export async function validateRegistry({catalog,read=path=>readFile(localPath(path),'utf8'),definitions,nodeInputs,renamed,appDependencies,defaultRenderer,editedSinceMain=releasedOnMain}={}){
   appDependencies??=JSON.parse(readFileSync(localPath('package.json'),'utf8')).dependencies??{};
   defaultRenderer??='vega-lite';
   catalog??=JSON.parse(await read('widgets/registry.json'));
@@ -41,6 +70,7 @@ export async function validateRegistry({catalog,read=path=>readFile(localPath(pa
       check(ref.path===`widgets/releases/${entry.nodeType}/${ref.version}.json`,'Unexpected release path');
       const bytes=await read(ref.path);
       check(createHash('sha256').update(bytes).digest('hex')===ref.sha256,`Release digest mismatch: ${ref.path}`);
+      check(!editedSinceMain(ref.path,bytes),`Released on main and edited since: ${ref.path}; add a new version instead`);
       const release=JSON.parse(bytes);releaseCount++;
       // A renamed widget's historical releases carry the identifier they were published under.
       // Release files are immutable, so the entry declares what it used to be called instead, and

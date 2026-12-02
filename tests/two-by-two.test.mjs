@@ -90,11 +90,11 @@ test('every estimate names its method and carries a sourced conventional label',
     assert.equal(e.level,95);
   }
   assert.deepEqual(run().estimates.map(e=>e.conventionalLabel),
-    ['Risk Ratio (RR)','Odds Ratio (cross product)','Risk Difference (RD%)'],
+    ['Risk Ratio (RR)','Odds Ratio (cross product)','Risk Difference (RD%)','Odds Ratio (conditional MLE)','Odds Ratio (conditional MLE)'],
     'the panel\'s own strings, including the qualifier that distinguishes the cross-product odds '
     +'ratio from the conditional MLE one printed beside it');
   assert.deepEqual(run().estimates.map(e=>e.name),
-    ['risk ratio','odds ratio','risk difference'],'in the order a trained reader reads them');
+    ['risk ratio','odds ratio','risk difference','odds ratio, conditional MLE','odds ratio, conditional MLE'],'in the order a trained reader reads them');
 });
 
 test('the stratum left out is named, because a silent exclusion is how a 2x2 misleads',()=>{
@@ -160,4 +160,304 @@ test('a group compared with itself is refused',()=>{
 
 test('an interval level this does not compute is refused by name',()=>{
   assert.throws(()=>run({level:97}),/not an interval level this computes/);
+});
+
+/** THE TESTS INSIDE TWO-BY-TWO (experiment 237, step 1; the practitioner, 2026-12-01: the tests sit within the
+ *  two-by-two). The chi-squares recomputed here from their textbook formulas; the exact p values on [[3,1],[1,3]] stated
+ *  as numbers, as scipy.stats.fisher_exact gives them (0.4857142857 two-sided, 0.2428571429 one-sided), so a change to
+ *  the kernel cannot quietly agree with itself. Check 28's successor in the lab compares the rest. */
+const tests=(result,name)=>result.tests.find(t=>t.name===name);
+test('Pearson, Mantel-Haenszel and Yates on Snow\'s people; Fisher and mid-P on a small table',()=>{
+  const r=run();
+  const [a,b,c,d]=[844,166810,18,19115],n=a+b+c+d,den=(a+b)*(c+d)*(a+c)*(b+d),x=a*d-b*c;
+  assert.ok(Math.abs(tests(r,'chi-square, uncorrected').statistic-n*x*x/den)<1e-6*n*x*x/den);
+  assert.ok(Math.abs(tests(r,'chi-square, Mantel-Haenszel').statistic-(n-1)*x*x/den)<1e-6*(n-1)*x*x/den);
+  const y=Math.abs(x)-n/2;assert.ok(Math.abs(tests(r,'chi-square, corrected').statistic-n*y*y/den)<1e-6*n*y*y/den);
+  assert.equal(tests(r,'chi-square, uncorrected').method,'Pearson chi-square');
+  assert.ok(tests(r,'chi-square, uncorrected').twoTailed<1e-10);
+  assert.equal(tests(r,'Fisher exact').statistic,null);
+  const small=computeTwoByTwo({kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,
+    rows:[['y','ill',3],['y','well',1],['n','ill',1],['n','well',3]].map(([e,o,value])=>({key:{e,o},value}))},
+    {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95});
+  assert.ok(Math.abs(tests(small,'Fisher exact').twoTailed-0.4857142857142857)<1e-12);
+  assert.ok(Math.abs(tests(small,'Fisher exact').oneTailed-0.24285714285714285)<1e-12);
+  assert.ok(Math.abs(tests(small,'chi-square, uncorrected').statistic-2)<1e-12);
+  assert.ok(Math.abs(tests(small,'chi-square, uncorrected').twoTailed-0.15729920705028513)<1e-9);
+  assert.ok(Math.abs(tests(small,'mid-P exact').oneTailed-0.12857142857142856)<1e-12);
+  // Expected counts of 2 each: the chi-squares lean on an approximation, said.
+  assert.deepEqual(small.expected,[2,2,2,2]);
+  assert.ok(small.warnings.some(w=>/smallest expected count is 2.00/.test(w)));
+});
+test('with no case in either group the tests have no value, and say why',()=>{
+  const none=computeTwoByTwo({kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,
+    rows:[['y','ill',0],['y','well',5],['n','ill',0],['n','well',7]].map(([e,o,value])=>({key:{e,o},value}))},
+    {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95});
+  for(const t of none.tests){assert.equal(t.statistic,null);assert.match(t.unavailable,/No subject is "ill"/);}
+});
+
+/** STRATA (experiment 237, step 2): one table per value of a third column, the Mantel-Haenszel ratios and tests across
+ *  them, and Breslow-Day's test of their odds ratios. The figures as statsmodels' StratifiedTable gives them for the same
+ *  three tables (oddsratio_pooled and its confint, riskratio_pooled, test_null_odds, test_equal_odds), stated as numbers. */
+test('stratified by a third column: the strata, Mantel-Haenszel across them, and Breslow-Day',()=>{
+  const S=[['young',10,90,5,95],['old',30,70,12,88],['mid',8,40,4,50]];
+  const rows=S.flatMap(([age,a,b,c,d])=>[['y','ill',a],['y','well',b],['n','ill',c],['n','well',d]].map(([e,o,value])=>({key:{age,e,o},value})));
+  const r=computeTwoByTwo({kind:'data-table',keys:['age','e','o'],valueField:'n',rowCount:rows.length,missingValueCount:0,rows},
+    {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95,stratumColumn:'age'});
+  assert.deepEqual(r.cells,{exposedCases:48,exposedNonCases:200,unexposedCases:21,unexposedNonCases:233},'the crude table is the strata added up');
+  assert.deepEqual(r.strata.strata.map(s=>s.value),['mid','old','young']);
+  assert.equal(r.strata.informative,3);
+  const near=(x,y,tol=1e-9)=>assert.ok(Math.abs(x-y)<=tol*Math.max(1,Math.abs(y)),`${x} against ${y}`);
+  const or=named(r,'odds ratio, Mantel-Haenszel');
+  near(or.value,2.7275950605208457);near(or.lower,1.5684627301128298);near(or.upper,4.743354541578762);
+  assert.equal(or.method,'Robins-Breslow-Greenland');
+  near(named(r,'risk ratio, Mantel-Haenszel').value,2.3342776203966005);
+  const t=name=>r.tests.find(x=>x.name===name);
+  near(t('chi-square, Mantel-Haenszel, across strata').statistic,13.246741755147204);
+  near(t('chi-square, Mantel-Haenszel, across strata, corrected').statistic,12.307758365693994);
+  near(t('Breslow-Day, odds ratios alike across strata').statistic,0.36436145282388815);
+  near(t('Breslow-Day, odds ratios alike across strata').twoTailed,0.8334507002492286);
+  near(t('Breslow-Day-Tarone, odds ratios alike across strata').statistic,0.3641911227986067);
+  // A stratum column that is the exposure itself, or holds one value, is refused.
+  assert.throws(()=>computeTwoByTwo({kind:'data-table',keys:['age','e','o'],valueField:'n',rowCount:rows.length,missingValueCount:0,rows},
+    {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95,stratumColumn:'e'}),/third column/);
+});
+
+/** MATCHED PAIRS (experiment 237, step 3): a line list's sets, each one case and one control. The figures as statsmodels'
+ *  mcnemar (uncorrected, corrected, exact) and scipy's beta and binom give them for 15 case-only and 5 control-only pairs,
+ *  stated as numbers; sets that are not pairs left out by reason. */
+test('matched pairs: the discordant pairs, the matched odds ratio and McNemar, sets not pairs counted',()=>{
+  const rows=[];let s=0;const pair=(ce,ke)=>{s++;rows.push({key:{set:`s${s}`,e:ce?'y':'n',o:'case'},value:null},{key:{set:`s${s}`,e:ke?'y':'n',o:'control'},value:null});};
+  for(let i=0;i<10;i++)pair(1,1);for(let i=0;i<15;i++)pair(1,0);for(let i=0;i<5;i++)pair(0,1);for(let i=0;i<20;i++)pair(0,0);
+  rows.push({key:{set:'x1',e:'y',o:'case'},value:null},{key:{set:'x1',e:'n',o:'control'},value:null},{key:{set:'x1',e:'n',o:'control'},value:null});
+  rows.push({key:{set:'x2',e:'',o:'case'},value:null},{key:{set:'x2',e:'n',o:'control'},value:null},{key:{set:'',e:'y',o:'case'},value:null});
+  const table={kind:'data-table',keys:['set','e','o'],valueField:'v',rowCount:rows.length,missingValueCount:0,rows};
+  const request={exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'case',nonCaseValue:'control',level:95,rowsAreSubjects:true,matchColumn:'set'};
+  const r=computeTwoByTwo(table,request);
+  assert.deepEqual(r.matched.pairs,{both:10,caseOnly:15,controlOnly:5,neither:20});
+  assert.equal(r.matched.included,50);
+  assert.equal(r.matched.excluded['more than one control'],1);assert.equal(r.matched.excluded['a missing value'],1);
+  assert.equal(r.matched.unmatchedRows,1);
+  assert.equal(r.total,100,'the crude table is the subjects of the pairs');
+  const near=(x,y,tol=1e-9)=>assert.ok(Math.abs(x-y)<=tol*Math.max(1,Math.abs(y)),`${x} against ${y}`);
+  const m=named(r,'odds ratio, matched pairs');
+  near(m.value,3);near(m.lower,1.036469620489419);near(m.upper,10.551149707628424);
+  const t=name=>r.tests.find(x=>x.name===name);
+  near(t('McNemar, uncorrected').statistic,5);near(t('McNemar, uncorrected').twoTailed,0.025347318677468252);
+  near(t('McNemar, corrected').statistic,4.05);near(t('McNemar, corrected').twoTailed,0.0441713449084427);
+  near(t('exact, matched pairs').twoTailed,0.04138946533203125);near(t('mid-P exact, matched pairs').twoTailed,0.026603698730468757);
+  // A count table cannot be matched; matched sets and strata are not named together.
+  assert.throws(()=>computeTwoByTwo(table,{...request,rowsAreSubjects:false}),/line list/);
+  assert.throws(()=>computeTwoByTwo(table,{...request,stratumColumn:'e'}),/not both/);
+});
+
+/** A GROUP WITH NOBODY IN IT (found 2026-11-15 on Salmonella's andobst2): said without a risk, which a case-control study
+ *  has none of, and saying when the exposure column is empty in every row. */
+test('an empty exposure column, and a group nobody is in, are said as such and name no risk',()=>{
+  const list=(values)=>({kind:'data-table',keys:['x','o'],valueField:'n',rowCount:values.length,missingValueCount:0,
+    rows:values.map(([x,o])=>({key:{x,o},value:1}))});
+  const request={exposureColumn:'x',exposed:'1',unexposed:'0',outcomeColumn:'o',caseValue:'case',nonCaseValue:'control',level:95,rowsAreSubjects:true};
+  assert.throws(()=>computeTwoByTwo(list([['','case'],['','control']]),request),e=>/x is empty in every row/.test(e.message)&&!/risk/.test(e.message));
+  assert.throws(()=>computeTwoByTwo(list([['0','case'],['0','control']]),request),e=>/No subject is "1" in x/.test(e.message)&&!/risk/.test(e.message));
+});
+
+/** A STRATUM WITH NO COMPARISON IN IT (lab check 58's first run, on MERS's age classes): three of eight strata have
+ *  nobody dead or nobody of one sex, and the kernel's Breslow-Day came out undefined over all eight. Over the five that
+ *  hold a comparison, statsmodels' test_equal_odds gives 1.9326755975759577, and 1.930477386920102 with Tarone's
+ *  correction. */
+test('Breslow-Day over the strata that hold a comparison, as MERS\'s age classes need',()=>{
+  const S=[['10-20',0,1,0,0],['20-29',0,2,0,5],['30-39',0,16,0,7],['40-49',1,18,0,11],['50-59',2,21,1,10],['60-69',4,15,2,12],['70-79',5,9,2,9],['80-89',2,3,0,4]];
+  const rows=S.flatMap(([age,a,b,c,d])=>[['M','Dead',a],['M','Alive',b],['F','Dead',c],['F','Alive',d]].map(([sex,o,value])=>({key:{age,sex,o},value})));
+  const r=computeTwoByTwo({kind:'data-table',keys:['age','sex','o'],valueField:'n',rowCount:rows.length,missingValueCount:0,rows},
+    {exposureColumn:'sex',exposed:'M',unexposed:'F',outcomeColumn:'o',caseValue:'Dead',nonCaseValue:'Alive',level:95,stratumColumn:'age'});
+  assert.equal(r.strata.informative,5);
+  const t=name=>r.tests.find(x=>x.name===name);
+  const near=(x,y)=>assert.ok(Math.abs(x-y)<=1e-9*Math.max(1,Math.abs(y)),`${x} against ${y}`);
+  near(t('Breslow-Day, odds ratios alike across strata').statistic,1.9326755975759577);
+  near(t('Breslow-Day-Tarone, odds ratios alike across strata').statistic,1.930477386920102);
+  near(t('chi-square, Mantel-Haenszel, across strata').statistic,2.1335686407675865);
+  near(named(r,'odds ratio, Mantel-Haenszel').value,2.2692171392604576);
+});
+
+/** COPILOT'S REVIEW OF PR #16, items 1 to 5, each failing before its fix. */
+const countTable=(S,col='s')=>{const rows=S.flatMap(([s,a,b,c,d])=>[['y','ill',a],['y','well',b],['n','ill',c],['n','well',d]]
+  .map(([e,o,value])=>({key:{[col]:s,e,o},value})));return {kind:'data-table',keys:[col,'e','o'],valueField:'n',rowCount:rows.length,missingValueCount:0,rows};};
+const REQ={exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95};
+test('a stratum where everyone is a case still counts in the Mantel-Haenszel risk ratio (Copilot, PR #16)',()=>{
+  const r=computeTwoByTwo(countTable([['p',10,90,5,95],['q',100,0,10,0]]),{...REQ,stratumColumn:'s'});
+  assert.ok(Math.abs(named(r,'risk ratio, Mantel-Haenszel').value-62/51)<1e-12,`${named(r,'risk ratio, Mantel-Haenszel').value} against 62/51`);
+});
+test('an estimate with a value and an incomplete interval says so, and the receipt writes no null (Copilot, PR #16)',async()=>{
+  const {twoByTwoReceipt}=await import('../build/two-by-two.js');
+  const rows=[];let s=0;const pair=(ce,ke)=>{s++;rows.push({key:{set:`s${s}`,e:ce?'y':'n',o:'ill'},value:1},{key:{set:`s${s}`,e:ke?'y':'n',o:'well'},value:1});};
+  for(let i=0;i<6;i++)pair(1,0);for(let i=0;i<2;i++)pair(0,1);
+  const r=computeTwoByTwo({kind:'data-table',keys:['set','e','o'],valueField:'n',rowCount:rows.length,missingValueCount:0,rows},
+    {...REQ,level:90,rowsAreSubjects:true,matchColumn:'set'});
+  const m=named(r,'odds ratio, matched pairs');
+  assert.equal(m.value,3);assert.match(m.intervalUnavailable,/95%/);
+  const facts=twoByTwoReceipt({id:'n'},r,'run','src').facts;
+  assert.doesNotMatch(facts,/"null"/);assert.match(facts,/fw:intervalUnavailable/);
+});
+test('matched tests beyond the kernel\'s reach say so, not NaN (Copilot, PR #16)',async()=>{
+  const {matchedFigures}=await import('../build/two-by-two-matched.js');
+  const f=matchedFigures({column:'set',pairs:{both:0,caseOnly:60000,controlOnly:50000,neither:0},sets:110000,included:110000,
+    excluded:{},unmatchedRows:0},95);
+  for(const t of f.tests){assert.ok(t.unavailable||(Number.isFinite(t.twoTailed)&&(t.statistic===null||Number.isFinite(t.statistic))),`${t.name}: ${t.statistic} ${t.twoTailed}`);}
+});
+test('the strata table follows the design: no risk ratio under case-control, prevalence names cross-sectionally (Copilot, PR #16)',async()=>{
+  const {readUnderDesign,DESIGN_LICENCES,includedMeasures}=await import('../build/study-design.js');
+  const {twoByTwoStrataMarkup}=await import('../build/two-by-two-view.js');
+  const r=computeTwoByTwo(countTable([['p',10,90,5,95],['q',30,70,12,88]]),{...REQ,stratumColumn:'s'});
+  const read=design=>{const p={design};return readUnderDesign(r,{design,licence:DESIGN_LICENCES[design],unitOfAnalysis:'person',sentence:'',
+    included:includedMeasures(p),withheld:[]});};
+  const cc=twoByTwoStrataMarkup(read('case-control'),String);
+  assert.match(cc,/odds ratio/);assert.doesNotMatch(cc,/risk ratio/);
+  const cs=twoByTwoStrataMarkup(read('cross-sectional'),String);
+  assert.match(cs,/prevalence ratio/);assert.match(cs,/prevalence odds ratio/);
+});
+test('a conditional MLE the kernel cannot reach is not called infinite (Copilot, PR #16)',()=>{
+  const r=computeTwoByTwo(countTable([['p',100000,100000,100000,100000]]).rows.length?{kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,
+    rows:[['y','ill'],['y','well'],['n','ill'],['n','well']].map(([e,o])=>({key:{e,o},value:100000}))}:null,REQ);
+  for(const e of r.estimates.filter(e=>e.name==='odds ratio, conditional MLE')){
+    assert.ok(e.unavailable,'unavailable');assert.doesNotMatch(e.unavailable,/is zero|infinite/);assert.match(e.unavailable,/100,000/);}
+});
+test('more strata than the kernel holds say so, not zero cells (Copilot, PR #16)',()=>{
+  const S=Array.from({length:1025},(_,i)=>[`s${i}`,1,1,1,1]);
+  const r=computeTwoByTwo(countTable(S),{...REQ,stratumColumn:'s'});
+  for(const name of ['odds ratio, Mantel-Haenszel','risk ratio, Mantel-Haenszel']){
+    const e=named(r,name);assert.match(e.unavailable??'',/1,025 strata.*1,024/);assert.doesNotMatch(e.unavailable??'',/zero/);}
+  for(const t of r.tests.filter(t=>/across strata/.test(t.name)))assert.match(t.unavailable??'',/1,024/);
+});
+test('the dialog preview counts the cells and computes no statistic (Copilot, PR #16)',async()=>{
+  const {cellsMarkup}=await import('../build/two-by-two-mapping.js');
+  const S=Array.from({length:20},(_,i)=>[`s${i}`,2000,2000,2000,2000]);
+  const t0=performance.now();
+  const html=cellsMarkup(countTable(S),{label:'',...REQ,stratumColumn:'s'},String);
+  const took=performance.now()-t0;
+  assert.match(html,/40,000/,'the strata added up');
+  assert.ok(took<300,`took ${Math.round(took)} ms; it took 3.8 s computing every statistic`);
+});
+test('strata are read in one pass: an ID column on 50,000 rows is quick (Copilot, PR #16)',async()=>{
+  const {twoByTwoCells}=await import('../build/two-by-two.js');
+  const rows=Array.from({length:50000},(_,i)=>({key:{id:`p${i}`,e:i%2?'y':'n',o:i%3?'well':'ill'},value:1}));
+  const t0=performance.now();
+  try{twoByTwoCells({kind:'data-table',keys:['id','e','o'],valueField:'n',rowCount:rows.length,missingValueCount:0,rows},
+    {...REQ,rowsAreSubjects:true,stratumColumn:'id'});}catch{}
+  const took=performance.now()-t0;assert.ok(took<1500,`took ${Math.round(took)} ms`);
+});
+test('the Methods note writes no zero for a missing Mantel-Haenszel bound (Copilot, PR #16)',async()=>{
+  const {twoByTwoEquationNote}=await import('../build/equations.js');
+  const r=computeTwoByTwo(countTable([['p',10,90,5,95],['q',30,70,12,88]]),{...REQ,stratumColumn:'s'});
+  const e=named(r,'odds ratio, Mantel-Haenszel');e.upper=null;e.intervalUnavailable='The upper bound of its interval is infinite.';
+  const text=twoByTwoEquationNote(r,'n').text;
+  assert.doesNotMatch(text,/\\text\{ to \} 0 \\quad/);assert.match(text,/upper bound of its interval is infinite/);
+});
+test('with nobody of one outcome the conditional MLE is said to be not estimable, not past a limit (Copilot, PR #16)',()=>{
+  const r=computeTwoByTwo({kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,
+    rows:[['y','ill',10],['y','well',0],['n','ill',20],['n','well',0]].map(([e,o,value])=>({key:{e,o},value}))},REQ);
+  for(const e of r.estimates.filter(e=>e.name==='odds ratio, conditional MLE')){assert.doesNotMatch(e.unavailable,/100,000/);assert.match(e.unavailable,/well/);}
+});
+test('the Methods note writes the across-strata Mantel-Haenszel chi-square over the strata, not the crude cells (Copilot, PR #16)',async()=>{
+  const {twoByTwoEquationNote}=await import('../build/equations.js');
+  const r=computeTwoByTwo(countTable([['young',10,90,5,95],['old',30,70,12,88],['mid',8,40,4,50]]),{...REQ,stratumColumn:'s'});
+  const text=twoByTwoEquationNote(r,'n').text;
+  const across=text.slice(text.indexOf('**chi-square, Mantel-Haenszel, across strata**'));
+  assert.ok(across.length<text.length,'the across-strata test is in the note');
+  const first=across.split('\n\n**')[0];
+  assert.match(first,/\\sum_i/,'its formula sums over the strata');assert.match(first,/= 13\.25/);
+  assert.doesNotMatch(first,/\(a\+b\)\(c\+d\)\(a\+c\)\(b\+d\)/,'not the one-table formula');
+  const corrected=text.slice(text.indexOf('**chi-square, Mantel-Haenszel, across strata, corrected**')).split('\n\n**')[0];
+  assert.match(corrected,/\\sum_i/);assert.match(corrected,/= 12\.31/);
+});
+test('the Methods note writes the Yates correction stopping at zero, as the kernel computes it (Copilot, PR #16)',async()=>{
+  const {twoByTwoEquationNote}=await import('../build/equations.js');
+  const r=computeTwoByTwo({kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,
+    rows:[['y','ill',1],['y','well',1],['n','ill',1],['n','well',1]].map(([e,o,value])=>({key:{e,o},value}))},REQ);
+  const yates=r.tests.find(t=>t.method==='Yates corrected chi-square');assert.equal(yates.statistic,0);
+  const text=twoByTwoEquationNote(r,'n').text;
+  const line=text.slice(text.indexOf('\\chi^2_{\\mathrm{Yates}}')).split('$$')[0];
+  assert.match(line,/\\max\\left\(0,/,'the correction stops at zero');assert.match(line,/= 0(\.00)?$/);
+});
+test('the Methods note says why a matched odds ratio has no interval at 90% (Copilot, PR #16)',async()=>{
+  const {twoByTwoEquationNote}=await import('../build/equations.js');
+  const rows=[];let s=0;const pair=(ce,ke)=>{s++;rows.push({key:{set:`s${s}`,e:ce?'y':'n',o:'case'},value:null},{key:{set:`s${s}`,e:ke?'y':'n',o:'control'},value:null});};
+  for(let i=0;i<15;i++)pair(1,0);for(let i=0;i<5;i++)pair(0,1);for(let i=0;i<5;i++)pair(0,0);
+  const r=computeTwoByTwo({kind:'data-table',keys:['set','e','o'],valueField:'v',rowCount:rows.length,missingValueCount:0,rows},
+    {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'case',nonCaseValue:'control',level:90,rowsAreSubjects:true,matchColumn:'set'});
+  const m=named(r,'odds ratio, matched pairs');assert.ok(m.intervalUnavailable,'the result says why');
+  const text=twoByTwoEquationNote(r,'n').text;
+  assert.ok(text.includes(m.intervalUnavailable),'the note says it too');
+});
+test('a zero Mantel-Haenszel ratio is zero, its log interval undefined, not a zero divisor (Copilot, PR #16)',()=>{
+  const r=computeTwoByTwo(countTable([['p',0,10,5,5],['q',0,8,4,6]]),{...REQ,stratumColumn:'s'});
+  for(const name of ['odds ratio, Mantel-Haenszel','risk ratio, Mantel-Haenszel']){
+    const e=named(r,name);
+    assert.equal(e.unavailable,null,name);assert.equal(e.value,0,name);
+    assert.equal(e.lower,null);assert.equal(e.upper,null);
+    assert.match(e.intervalUnavailable,/zero/);assert.match(e.intervalUnavailable,/logarithm/);
+    assert.doesNotMatch(e.intervalUnavailable,/divides by/);
+  }
+});
+test('an infinite matched odds ratio keeps its finite lower bound in what Results and the receipt show (Copilot, PR #16)',()=>{
+  const rows=[];let s=0;const pair=(ce,ke)=>{s++;rows.push({key:{set:`s${s}`,e:ce?'y':'n',o:'case'},value:null},{key:{set:`s${s}`,e:ke?'y':'n',o:'control'},value:null});};
+  for(let i=0;i<15;i++)pair(1,0);for(let i=0;i<5;i++)pair(0,0);
+  const r=computeTwoByTwo({kind:'data-table',keys:['set','e','o'],valueField:'v',rowCount:rows.length,missingValueCount:0,rows},
+    {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'case',nonCaseValue:'control',level:95,rowsAreSubjects:true,matchColumn:'set'});
+  const m=named(r,'odds ratio, matched pairs');
+  assert.ok(Math.abs(m.lower-3.5867)<1e-3,`${m.lower}`);
+  assert.match(m.unavailable,/infinite/);assert.match(m.unavailable,/3\.5867/,'the bound is in the reason Results and the receipt carry');
+});
+test('a stratum with no exposed case has odds and risk ratios of zero, not dashes (Copilot, PR #16)',()=>{
+  const r=computeTwoByTwo(countTable([['p',0,10,5,5],['q',3,7,2,8]]),{...REQ,stratumColumn:'s'});
+  const p=r.strata.strata.find(s=>s.value==='p');
+  assert.equal(p.oddsRatio,0);assert.equal(p.riskRatio,0);
+  // Only a zero denominator leaves a ratio without a value: b or c for the odds ratio, c or a group for the risk ratio.
+  const q=computeTwoByTwo(countTable([['p',4,0,5,5],['q',3,7,0,8]]),{...REQ,stratumColumn:'s'}).strata.strata;
+  assert.equal(q.find(s=>s.value==='p').oddsRatio,null);assert.ok(q.find(s=>s.value==='p').riskRatio>0);
+  assert.equal(q.find(s=>s.value==='q').oddsRatio,null);assert.equal(q.find(s=>s.value==='q').riskRatio,null);
+});
+test('a count past the safe-integer range does not freeze the exact computations, and says so (Copilot, PR #16)',async()=>{
+  const {spawnSync}=await import('node:child_process');
+  const script=`const {computeTwoByTwo}=await import('./build/two-by-two.js');
+    const rows=[['y','ill',1e16],['y','well',1],['n','ill',1],['n','well',1]].map(([e,o,value])=>({key:{e,o},value}));
+    const r=computeTwoByTwo({kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,rows},
+      {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95});
+    console.log(JSON.stringify({tests:r.tests.filter(t=>/exact/i.test(t.method)).map(t=>t.unavailable),
+      mle:r.estimates.filter(e=>e.name==='odds ratio, conditional MLE').map(e=>e.unavailable)}));`;
+  const run=spawnSync(process.execPath,['--input-type=module','-e',script],{timeout:20000,encoding:'utf8'});
+  assert.equal(run.signal,null,'it finished rather than being stopped');
+  const out=JSON.parse(run.stdout.trim().split('\n').pop());
+  assert.ok(out.tests.length>=2&&out.mle.length===2);
+  for(const why of [...out.tests,...out.mle])assert.match(why,/9,007,199,254,740,991/);
+});
+test('the several-exposure table skips the exact enumeration it does not show, and its first estimates are unchanged (Copilot, PR #16)',async()=>{
+  const {computeExposures}=await import('../build/exposure-table.js');
+  const rows=[];for(let i=0;i<400;i++)rows.push({key:{f1:i%3?'y':'n',f2:i%5?'y':'n',o:i%7?'well':'ill'},value:1});
+  const table={kind:'data-table',keys:['f1','f2','o'],valueField:'n',rowCount:rows.length,missingValueCount:0,rows};
+  const request={exposureColumn:'f1',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95,rowsAreSubjects:true};
+  const several=computeExposures(table,request,['f1','f2'],r=>r);
+  for(const row of several.rows){
+    assert.equal(row.result.estimates.some(e=>e.name==='odds ratio, conditional MLE'),false,'no conditional MLE');
+    assert.equal(row.result.tests.some(t=>/exact/i.test(t.method)),false,'no exact test');
+    const whole=computeTwoByTwo(table,{...request,exposureColumn:row.column});
+    assert.deepEqual(row.result.estimates[0],whole.estimates[0]);
+  }
+  // One exposure alone still has them.
+  const one=computeTwoByTwo(table,request);
+  assert.ok(one.estimates.some(e=>e.name==='odds ratio, conditional MLE'));assert.ok(one.tests.some(t=>t.method==='Fisher exact'));
+});
+test('Fisher and mid-P keep their precision at large counts (Copilot, PR #16)',()=>{
+  // (1e15, 1, 1, 1): three tables, weighted K(K-1)/2, 2K and 1 with K = 1e15 + 1. The log-gamma differences gave 5.07e-14.
+  const r=computeTwoByTwo({kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,
+    rows:[['y','ill',1e15],['y','well',1],['n','ill',1],['n','well',1]].map(([e,o,value])=>({key:{e,o},value}))},REQ);
+  const K=1e15+1,all=K*(K-1)/2+2*K+1,expected=(2*K+1)/all;
+  const fisher=r.tests.find(t=>t.method==='Fisher exact');
+  assert.ok(Math.abs(fisher.twoTailed-expected)<=1e-9*expected,`${fisher.twoTailed} against ${expected}`);
+  assert.ok(Math.abs(fisher.oneTailed-expected)<=1e-9*expected,`${fisher.oneTailed}`);
+});
+test('the conditional MLE keeps its precision at large counts (Copilot, PR #16)',()=>{
+  const r=computeTwoByTwo({kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,
+    rows:[['y','ill',1e15],['y','well',1],['n','ill',1],['n','well',1]].map(([e,o,value])=>({key:{e,o},value}))},REQ);
+  const expected=Math.sqrt(1e15*(1e15+1)/2);
+  for(const e of r.estimates.filter(e=>e.name==='odds ratio, conditional MLE'))
+    assert.ok(Math.abs(e.value-expected)<=1e-9*expected,`${e.value} against ${expected}`);
 });

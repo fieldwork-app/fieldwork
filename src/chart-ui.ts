@@ -15,7 +15,7 @@ import {proposeChartForms,proposalOrder,type ChartForm,type ChartProposal} from 
 import {scalesOf,declaredUpstream} from './column-metadata.js';
 import {orderOf} from './select-rows.js';
 import {TYPES} from './core.js';
-import {isPointForm,formChart,suggestedSettings,type PointForm,type PointSettings} from './chart-points.js';
+import {isPointForm,formChart,suggestedSettings,SHADE_RAMPS,type PointForm,type PointSettings,type ShadeRamp} from './chart-points.js';
 /** THE MELT'S KEY, WHERE THE TABLE CAME FROM A WIDE FILE (2026-11-30, the pickers' group B): the step that read the file
  *  states it, or the last run's table carries it. Undefined for a table read long. */
 function meltKeyOf(kit:{result:()=>unknown},up:WorkflowNode|undefined):string|undefined{
@@ -333,6 +333,7 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
         else if(isPointForm(el.value)){const was=draft.figure;draft.figure=el.value;draft.renderer='vega-lite';
           if(arrivedTable&&(!draft.points||was!==el.value))draft.points=suggestedSettings(arrivedTable,el.value);}
         else delete draft.figure;});
+      on('[data-points-check]',el=>{const key=el.dataset.pointsCheck as 'outline';draft.points={...draft.points,[key]:(el as HTMLElement as HTMLInputElement).checked};});
       on('[data-points]',el=>{const key=el.dataset.points as keyof PointSettings,points:PointSettings={...draft.points};
         if(key==='matchOn'){const held=new Set(points.matchOn??[]);if((el as HTMLElement as HTMLInputElement).checked)held.add(el.value);else held.delete(el.value);points.matchOn=[...held];}
         else if(el.value)(points as Record<string,string>)[key]=el.value;else delete points[key];
@@ -461,14 +462,21 @@ function pointControls(form:PointForm,s:PointSettings,columns:readonly string[],
     +values(s.pairBy).map(v=>`<option value="${esc(v)}" ${s[key]===v?'selected':''}>${esc(v)}</option>`).join('')+'</select></div>';
   const pick=select('pickBy','Pick out','A value of this column can be picked from a list under the chart, or by clicking a mark.');
   const notice=columns.length?'':'<p class="notice">Run the workflow once to list the table\u2019s columns.</p>';
-  const shade=select('shadeBy','Shade by a number','A column of numbers, light to dark, such as cases per 100,000. Not with Colour by.');
+  // THE RAMP AND THE EDGE (the practitioner, 2026-12-01: "change the hue of the points like in Python seaborn or
+  // matplotlib to make the points more visible or be able to give it a dark border").
+  const ramp=`<div class="field"><label class="field-label" for="chart-points-ramp">Colour ramp</label><select id="chart-points-ramp" data-points="ramp">`
+    +(Object.entries(SHADE_RAMPS) as [ShadeRamp,string][]).map(([k,label])=>`<option value="${k==='ordered'?'':k}" ${(s.ramp??'ordered')===k?'selected':''}>${esc(label)}</option>`).join('')
+    +'</select><small>Every one runs light to dark and is read by colour-blind readers.</small></div>';
+  const edge=`<label class="check"><input type="checkbox" id="chart-points-outline" data-points-check="outline" ${(s.outline??!!s.shadeBy)?'checked':''}> A dark edge round each mark</label>`;
+  const shade=select('shadeBy','Shade by a number','A column of numbers, light to dark, such as cases per 100,000. Not with Colour by.')
+    +(s.shadeBy?ramp:'')+edge;
   if(form==='dots')return notice+select('along','Along the bottom','A column of dates.',false)
     +select('colourBy','Colour by','At most six values, one colour each.')+shade+pick;
   if(form==='strip')return notice+select('rows','One row for each','Rows are ordered by each one\u2019s median, highest first.',false)
     +select('colourBy','Colour by','At most six values, one colour each.')+pick;
   if(form==='heatmap')return notice+select('rows','One row for each','Rows are ordered by each one\u2019s median, highest first.',false)
     +select('along','Along the top','A column of dates, or of categories.',false)
-    +select('oneAtATime','One at a time','Its values are a choice under the chart; one cell each per row and column.')+pick;
+    +select('oneAtATime','One at a time','Its values are a choice under the chart; one cell each per row and column.')+ramp+pick;
   return notice+select('x','Numbers across','A column of numbers, the value up. Or pair two values of a column, below.')
     +select('pairBy','Or pair two values of','One value across, the other up, row by row.')
     +(s.pairBy?value('pairX','Across')+value('pairY','Up')

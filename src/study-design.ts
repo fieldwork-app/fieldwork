@@ -58,7 +58,7 @@ export interface DesignLicence {
 
 export const DESIGN_LICENCES:Record<StudyDesign,DesignLicence>={
   'cohort':{rowProportion:'risk',
-    estimates:['risk ratio','odds ratio','risk difference'],
+    estimates:['risk ratio','odds ratio','risk difference','odds ratio, conditional MLE','risk ratio, Mantel-Haenszel','odds ratio, Mantel-Haenszel','odds ratio, matched pairs'],
     unitOfAnalysis:'person',
     // UNIT-NEUTRAL WORDING, because the unit is declared and may not be a person. Read off the
     // screen on 2026-10-31: South London's water-company workflow is a cohort of HOUSES -- Snow
@@ -72,7 +72,7 @@ export const DESIGN_LICENCES:Record<StudyDesign,DesignLicence>={
   // risk ratio and a risk difference built on it are not estimable at all. Only `ad/bc` survives,
   // because the cross-product is invariant to how the two groups were sampled.
   'case-control':{rowProportion:null,
-    estimates:['odds ratio'],
+    estimates:['odds ratio','odds ratio, conditional MLE','odds ratio, Mantel-Haenszel','odds ratio, matched pairs'],
     unitOfAnalysis:'person',
     because:'Case-control sampling fixes how many cases and controls there are, so a+b and c+d '
       +'are artefacts of the sampling and not populations at risk. The odds ratio survives '
@@ -82,12 +82,12 @@ export const DESIGN_LICENCES:Record<StudyDesign,DesignLicence>={
   // failures because nothing looks amiss: a prevalence ratio printed as "Risk Ratio (RR)" is
   // right to three decimals and wrong about what it measures.
   'cross-sectional':{rowProportion:'prevalence',
-    estimates:['prevalence ratio','prevalence odds ratio','prevalence difference'],
+    estimates:['prevalence ratio','prevalence odds ratio','prevalence difference','prevalence odds ratio, conditional MLE','prevalence ratio, Mantel-Haenszel','prevalence odds ratio, Mantel-Haenszel','prevalence odds ratio, matched pairs'],
     unitOfAnalysis:'person',
     because:'A cross-sectional study measures every subject at one time, so a/(a+b) is a '
       +'prevalence rather than a risk. The arithmetic is the same and the names are not.'},
   'ecological':{rowProportion:'group-level proportion',
-    estimates:['risk ratio','odds ratio','risk difference'],
+    estimates:['risk ratio','odds ratio','risk difference','odds ratio, conditional MLE','risk ratio, Mantel-Haenszel','odds ratio, Mantel-Haenszel','odds ratio, matched pairs'],
     unitOfAnalysis:'group',
     because:'Exposure is known only for GROUPS, even where the cells count people, so every '
       +'measure here is a group-level quantity. A relation between group-level measures need not '
@@ -99,22 +99,36 @@ export const DESIGN_LICENCES:Record<StudyDesign,DesignLicence>={
 /** THE ARITHMETIC BEHIND A LICENSED NAME. A prevalence ratio is computed exactly as a risk ratio
  *  is; only what it measures differs, so the three names map onto the three computations. */
 const COMPUTED_AS:Record<string,string>={'prevalence ratio':'risk ratio',
-  'prevalence odds ratio':'odds ratio','prevalence difference':'risk difference'};
+  'prevalence odds ratio':'odds ratio','prevalence odds ratio, conditional MLE':'odds ratio, conditional MLE',
+  'prevalence ratio, Mantel-Haenszel':'risk ratio, Mantel-Haenszel','prevalence odds ratio, Mantel-Haenszel':'odds ratio, Mantel-Haenszel',
+  'prevalence odds ratio, matched pairs':'odds ratio, matched pairs',
+  'prevalence difference':'risk difference'};
 const computedAs=(measure:string):string=>COMPUTED_AS[measure]??measure;
-const COMPUTED=['risk ratio','odds ratio','risk difference'];
+const COMPUTED=['risk ratio','odds ratio','risk difference','odds ratio, conditional MLE','risk ratio, Mantel-Haenszel','odds ratio, Mantel-Haenszel','odds ratio, matched pairs'];
 
 /** What the practitioner kept of what the design licenses. An absent `computations` is everything
  *  licensed, so a workflow saved before the choice existed reads as it always did. A name the
  *  design does not license cannot survive here, which is what a design change or an edited file
  *  would otherwise leave behind. */
+/** A MEASURE THAT FOLLOWS ANOTHER'S BOX (experiment 237): the conditional MLE, the Mantel-Haenszel odds ratio and the
+ *  matched odds ratio are reported where the odds ratio is, the Mantel-Haenszel risk ratio where the risk ratio is. The
+ *  last two appear only where strata or matched sets are named, so a box of their own would offer nothing most of the
+ *  time. */
+export const FOLLOWS:Record<string,string>={
+  'odds ratio, conditional MLE':'odds ratio','odds ratio, Mantel-Haenszel':'odds ratio','odds ratio, matched pairs':'odds ratio',
+  'risk ratio, Mantel-Haenszel':'risk ratio',
+  'prevalence odds ratio, conditional MLE':'prevalence odds ratio','prevalence odds ratio, Mantel-Haenszel':'prevalence odds ratio',
+  'prevalence odds ratio, matched pairs':'prevalence odds ratio','prevalence ratio, Mantel-Haenszel':'prevalence ratio'};
+/** The measures a practitioner ticks or unticks: what the design licenses, less those that follow another. */
+export const boxedMeasures=(design:StudyDesign):string[]=>DESIGN_LICENCES[design].estimates.filter(name=>!FOLLOWS[name]);
 export const includedMeasures=(params:Pick<ParamsByType['study_design'],'design'|'computations'>):string[]=>
   DESIGN_LICENCES[params.design].estimates
-    .filter(name=>!params.computations||params.computations.includes(name));
+    .filter(name=>!params.computations||params.computations.includes(FOLLOWS[name]??name));
 
 /** Computed measures this design cannot estimate at all, as distinct from ones somebody unticked. */
 export const notEstimable=(design:StudyDesign):string[]=>{
   const reachable=DESIGN_LICENCES[design].estimates.map(computedAs);
-  return COMPUTED.filter(name=>!reachable.includes(name));
+  return COMPUTED.filter(name=>!FOLLOWS[name]&&!reachable.includes(name));
 };
 
 /** WHAT A DECLARED DESIGN LICENSES FROM A REGRESSION, kept apart from `DESIGN_LICENCES` so the two-by-two's list of
@@ -185,10 +199,9 @@ export function regressionMeasure(declared:DeclaredDesign|undefined,family:'logi
  *  Filtered HERE, once, before anything is worded, so the table, the sentence, the equation note,
  *  the receipt and the write-up cannot disagree about which measures were reported. */
 export function readUnderDesign(result:TwoByTwoResult,declared:DeclaredDesign):TwoByTwoResult{
-  const estimates=declared.included.flatMap(measure=>{
-    const found=result.estimates.find(e=>e.name===computedAs(measure));
-    return found?[measure===found.name?found:{...found,reportedAs:measure}]:[];
-  });
+  // EVERY ESTIMATE OF A LICENSED NAME: the conditional MLE comes twice, with its Fisher and its mid-P interval.
+  const estimates=declared.included.flatMap(measure=>result.estimates.filter(e=>e.name===computedAs(measure))
+    .map(found=>measure===found.name?found:{...found,reportedAs:measure}));
   return {...result,estimates,reading:{design:declared.design,
     rowProportion:declared.licence.rowProportion,withheld:declared.withheld,
     notEstimable:notEstimable(declared.design)}};
@@ -199,7 +212,10 @@ export function readUnderDesign(result:TwoByTwoResult,declared:DeclaredDesign):T
  *  chose: the failure the audit calls the worse of the two, because the number is right. These
  *  name the arithmetic alone. Decision 5 of the study design review, settled 2026-11-01. */
 const UNDECLARED_NAME:Record<string,string>={'risk ratio':'ratio of row proportions',
-  'odds ratio':'cross-product ratio','risk difference':'difference of row proportions'};
+  'odds ratio':'cross-product ratio','odds ratio, conditional MLE':'cross-product ratio, conditional MLE',
+  'risk ratio, Mantel-Haenszel':'ratio of row proportions, Mantel-Haenszel','odds ratio, Mantel-Haenszel':'cross-product ratio, Mantel-Haenszel',
+  'odds ratio, matched pairs':'ratio of discordant pairs',
+  'risk difference':'difference of row proportions'};
 
 /** Every measure stays, because an undeclared workflow must keep working. Only the names move. */
 export const readUndeclared=(result:TwoByTwoResult):TwoByTwoResult=>({...result,
@@ -323,7 +339,7 @@ export function studyDesignReceipt(node:WorkflowNode<'study_design'>,runId:strin
   const licence=DESIGN_LICENCES[node.params.design];
   const unit=node.params.unitOfAnalysis.trim()||licence.unitOfAnalysis;
   const included=includedMeasures(node.params);
-  const withheld=licence.estimates.filter(name=>!included.includes(name));
+  const withheld=boxedMeasures(node.params.design).filter(name=>!included.includes(name));
   const stopped=investigatorAllocated(node.params);
   const facts=`@prefix fw: <urn:fieldwork:>.\n`
     +`${entity} a fw:StudyDesign;\n`

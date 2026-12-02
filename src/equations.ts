@@ -98,6 +98,57 @@ export const METHOD_REFERENCES:Record<string,MethodReference>={
   // 2(3):e59, 2005, open access under the Creative Commons Attribution License. The expected count it defines -- the
   // area's share of all cases times the day's cases -- and its Poisson likelihood ratio, tested by shuffling the dates
   // across the case locations, are what `space-time-scan.ts` computes.
+  // THE TESTS OF ONE TABLE (experiment 237, step 1). Verified 2026-12-01 against Crossref's records, and PubMed's for
+  // Mantel and Haenszel, whose Crossref record has neither authors nor pages. Fisher's exact test is attributed to his
+  // 1935 paper, which works the exact test on a two-by-two; Crossref gives its first page only.
+  'Pearson chi-square':{published:'1900',citation:{type:'article',authors:[{family:'Pearson',given:'K'}],
+    title:'On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling',
+    container:'The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science',volume:'50',issue:'302',
+    pages:'157-175',doi:'10.1080/14786440009463897'}},
+  'Mantel-Haenszel chi-square':{published:'1959',citation:{type:'article',
+    authors:[{family:'Mantel',given:'N'},{family:'Haenszel',given:'W'}],
+    title:'Statistical aspects of the analysis of data from retrospective studies of disease',
+    container:'Journal of the National Cancer Institute',volume:'22',issue:'4',pages:'719-748',doi:'10.1093/jnci/22.4.719'}},
+  'Yates corrected chi-square':{published:'1934',citation:{type:'article',authors:[{family:'Yates',given:'F'}],
+    title:'Contingency tables involving small numbers and the χ2 test',
+    container:'Supplement to the Journal of the Royal Statistical Society',volume:'1',issue:'2',pages:'217-235',
+    doi:'10.2307/2983604'}},
+  'Fisher exact':{published:'1935',citation:{type:'article',authors:[{family:'Fisher',given:'R A'}],
+    title:'The logic of inductive inference',container:'Journal of the Royal Statistical Society',volume:'98',issue:'1',
+    pages:'39',doi:'10.2307/2342435'}},
+  'mid-P exact':{published:'1961',citation:{type:'article',authors:[{family:'Lancaster',given:'H O'}],
+    title:'Significance tests in discrete distributions',container:'Journal of the American Statistical Association',
+    volume:'56',issue:'294',pages:'223-234',doi:'10.1080/01621459.1961.10482105'}},
+  // ACROSS STRATA (experiment 237, step 2). Verified 2026-12-01 against Crossref (first pages only for the two Biometrics
+  // papers) and PubMed for Breslow and Day's monograph.
+  'Robins-Breslow-Greenland':{published:'1986',citation:{type:'article',
+    authors:[{family:'Robins',given:'J'},{family:'Breslow',given:'N'},{family:'Greenland',given:'S'}],
+    title:'Estimators of the Mantel-Haenszel variance consistent in both sparse data and large-strata limiting models',
+    container:'Biometrics',volume:'42',issue:'2',pages:'311',doi:'10.2307/2531052'}},
+  'Greenland-Robins':{published:'1985',citation:{type:'article',
+    authors:[{family:'Greenland',given:'S'},{family:'Robins',given:'J M'}],
+    title:'Estimation of a common effect parameter from sparse follow-up data',
+    container:'Biometrics',volume:'41',issue:'1',pages:'55',doi:'10.2307/2530643'}},
+  'Mantel-Haenszel chi-square, corrected':{published:'1959',citation:{type:'article',
+    authors:[{family:'Mantel',given:'N'},{family:'Haenszel',given:'W'}],
+    title:'Statistical aspects of the analysis of data from retrospective studies of disease',
+    container:'Journal of the National Cancer Institute',volume:'22',issue:'4',pages:'719-748',doi:'10.1093/jnci/22.4.719'}},
+  'Breslow-Day':{published:'1980',citation:{type:'article',authors:[{family:'Breslow',given:'N E'},{family:'Day',given:'N E'}],
+    title:'Statistical methods in cancer research. Volume I: The analysis of case-control studies',
+    container:'IARC Scientific Publications',volume:'32',pages:'5-338'}},
+  'Breslow-Day-Tarone':{published:'1985',citation:{type:'article',authors:[{family:'Tarone',given:'R E'}],
+    title:'On heterogeneity tests based on efficient scores',container:'Biometrika',volume:'72',issue:'1',pages:'91-95',
+    doi:'10.1093/biomet/72.1.91'}},
+  // MATCHED PAIRS (experiment 237, step 3). Verified 2026-12-01 against Crossref.
+  'McNemar':{published:'1947',citation:{type:'article',authors:[{family:'McNemar',given:'Q'}],
+    title:'Note on the sampling error of the difference between correlated proportions or percentages',
+    container:'Psychometrika',volume:'12',issue:'2',pages:'153-157',doi:'10.1007/BF02295996'}},
+  'McNemar, corrected':{published:'1947',citation:{type:'article',authors:[{family:'McNemar',given:'Q'}],
+    title:'Note on the sampling error of the difference between correlated proportions or percentages',
+    container:'Psychometrika',volume:'12',issue:'2',pages:'153-157',doi:'10.1007/BF02295996'}},
+  'mid-P exact, discordant pairs':{published:'1961',citation:{type:'article',authors:[{family:'Lancaster',given:'H O'}],
+    title:'Significance tests in discrete distributions',container:'Journal of the American Statistical Association',
+    volume:'56',issue:'294',pages:'223-234',doi:'10.1080/01621459.1961.10482105'}},
   'space-time permutation':{published:'2005',citation:{type:'article',
     authors:[{family:'Kulldorff',given:'M'},{family:'Heffernan',given:'R'},{family:'Hartman',given:'J'},
       {family:'Assunção',given:'R'},{family:'Mostashari',given:'F'}],
@@ -309,6 +360,12 @@ export function rateTwoByTwoEquationNote(result:RateTwoByTwoResult,nodeId:string
 const SYMBOL:Record<string,string>={'risk ratio':'RR','odds ratio':'OR','risk difference':'RD',
   'prevalence ratio':'PR','prevalence odds ratio':'POR','prevalence difference':'PD',
   'ratio of row proportions':'ratio','cross-product ratio':'cross\\ product',
+  'odds ratio, Mantel-Haenszel':'OR_{MH}','risk ratio, Mantel-Haenszel':'RR_{MH}',
+  'odds ratio, matched pairs':'OR_{pairs}','prevalence odds ratio, matched pairs':'POR_{pairs}','ratio of discordant pairs':'discordant\\ ratio',
+  'prevalence odds ratio, Mantel-Haenszel':'POR_{MH}','prevalence ratio, Mantel-Haenszel':'PR_{MH}',
+  'cross-product ratio, Mantel-Haenszel':'cross\\ product_{MH}','ratio of row proportions, Mantel-Haenszel':'ratio_{MH}',
+  'odds ratio, conditional MLE':'OR_{\\mathrm{MLE}}','prevalence odds ratio, conditional MLE':'POR_{\\mathrm{MLE}}',
+  'cross-product ratio, conditional MLE':'cross\\ product_{\\mathrm{MLE}}',
   'difference of row proportions':'difference'};
 
 const estimateLines=(estimate:EpiEstimate,symbolic:string,instantiated:string):string=>
@@ -415,11 +472,81 @@ export function twoByTwoEquationNote(result:TwoByTwoResult,nodeId:string,
           +`contributing its own variance rather than a pooled one:`
           +intervalLines(estimate,
             '\\mathrm{RD} \\pm z \\sqrt{\\frac{p_1(1-p_1)}{a+b} + \\frac{p_0(1-p_0)}{c+d}}'));
+    else if(estimate.name==='odds ratio, Mantel-Haenszel'||estimate.name==='risk ratio, Mantel-Haenszel'){
+      // ACROSS STRATA: each stratum i its own a, b, c, d and n; the sums run over the strata (experiment 237, step 2).
+      const or=estimate.name.startsWith('odds');
+      text+=`\n\n**${estimate.reportedAs??estimate.name}**, ${estimate.method} interval, over the strata of `
+        +`${result.strata?.column??'the stratum column'}, each with its own $a_i, b_i, c_i, d_i$ and $n_i$:`
+        +`\n\n$$${or?'\\mathrm{OR_{MH}} = \\frac{\\sum_i a_i d_i / n_i}{\\sum_i b_i c_i / n_i}'
+          :'\\mathrm{RR_{MH}} = \\frac{\\sum_i a_i (c_i+d_i) / n_i}{\\sum_i c_i (a_i+b_i) / n_i}'}$$`
+        +(estimate.unavailable?`\n\nNot computed: ${estimate.unavailable}`
+          // THE BOUNDS IT HAS, and why the interval is not whole: never a zero for a bound not computed (Copilot's review of PR #16).
+          :estimate.lower!==null&&estimate.upper!==null
+            ?`\n\n$$= ${round(estimate.value??0,2)}, \\quad ${round(estimate.lower,2)} \\text{ to } ${round(estimate.upper,2)} \\quad (${estimate.level}\\%)$$`
+            :`\n\n$$= ${round(estimate.value??0,2)}$$`
+              +(estimate.lower!==null?` Lower bound ${round(estimate.lower,2)} (${estimate.level}%).`:'')
+              +(estimate.upper!==null?` Upper bound ${round(estimate.upper,2)} (${estimate.level}%).`:'')
+              +` ${estimate.intervalUnavailable??'Its interval was not computed.'}`);
+    }
+    else if(estimate.name==='odds ratio, matched pairs')
+      // OVER THE PAIRS: b the pairs with only the case exposed, c those with only the control exposed (step 3).
+      text+=`\n\n**${estimate.reportedAs??estimate.name}**, ${estimate.method}, over the pairs of ${result.matched?.column??'the matched sets'}, `
+        +`with $b$ the pairs in which only the case was exposed and $c$ those in which only the control was:`
+        +`\n\n$$\\mathrm{OR_{pairs}} = \\frac{b}{c}$$`
+        +(estimate.unavailable?`\n\nNot computed: ${estimate.unavailable}`
+          :`\n\n$$\\frac{${result.matched?.pairs.caseOnly}}{${result.matched?.pairs.controlOnly}} = ${round(estimate.value??0,2)}`
+            +(estimate.lower!==null&&estimate.upper!==null
+              ?`, \\quad ${round(estimate.lower,2)} \\text{ to } ${round(estimate.upper,2)} \\quad (${estimate.level}\\%)$$`
+              // THE BOUNDS IT HAS AND WHY THE REST ARE NOT (Copilot's review of PR #16): the exact interval is computed at
+              // 95% only, and at 90% or 99% the note says so as the result does.
+              :`$$`+(estimate.lower!==null?` Lower bound ${round(estimate.lower,2)} (${estimate.level}%).`:'')
+                +(estimate.upper!==null?` Upper bound ${round(estimate.upper,2)} (${estimate.level}%).`:'')
+                +` ${estimate.intervalUnavailable??`Its ${estimate.level}% interval was not computed.`}`));
+    else if(estimate.name==='odds ratio, conditional MLE')
+      // AN EXACT ESTIMATE HAS NO CLOSED FORM: what it solves is written, and its value and bounds stated. psi is the
+      // ratio sought, the expected a taken under the noncentral hypergeometric distribution with these margins.
+      text+=`\n\n**${estimate.reportedAs??estimate.name}**, ${estimate.method} interval:`
+        +`\n\n$$\\mathrm{OR_{\\mathrm{MLE}}}: \\; \\mathrm{E}[a \\mid a+b,\\, c+d,\\, a+c;\\, \\psi] = a$$`
+        +(estimate.unavailable?`\n\nNot computed: ${estimate.unavailable}`
+          :estimate.lower===null
+            ?`\n\n$$= ${round(estimate.value??0,2)}$$ ${estimate.intervalUnavailable??'Its interval was not computed.'}`
+            :`\n\n$$= ${round(estimate.value??0,2)}, \\quad ${round(estimate.lower,2)} \\text{ to } `
+              +`${estimate.upper===null?'\\infty':round(estimate.upper,2)} \\quad (${estimate.level}\\%)$$`);
     // THE SAME ARITHMETIC UNDER ITS OWN SYMBOL, so a prevalence ratio is not written as an RR.
     if(estimate.reportedAs)text=text.slice(0,before)+text.slice(before)
       .split(`\\mathrm{${SYMBOL[estimate.name]}}`).join(`\\mathrm{${SYMBOL[estimate.reportedAs]}}`);
   }
 
+  // THE TESTS (experiment 237, step 1), in the same letters, with n the four cells together. The chi-squares share a
+  // denominator, the product of the four margins; each p is a chi-square's on one degree of freedom.
+  const tests=(result.tests??[]).filter(test=>!test.unavailable);
+  if(tests.length){
+    const margins='(a+b)(c+d)(a+c)(b+d)';
+    // BY THE TEST'S NAME, NOT ITS METHOD (Copilot's review of PR #16): the Mantel-Haenszel chi-square across strata shares
+    // its method with the one-table test and is computed over the strata, each with its own letters, as the kernel's
+    // stratified_mh_chi_square is. Both corrections stop at zero, as the kernel's do.
+    const across=`\\sum_i \\frac{a_i d_i - b_i c_i}{n_i}`,
+      variance=`\\sum_i \\frac{(a_i+b_i)(c_i+d_i)(a_i+c_i)(b_i+d_i)}{n_i^2(n_i-1)}`;
+    const FORMULA:Record<string,string>={
+      'chi-square, uncorrected':`\\chi^2 = \\frac{n(ad-bc)^2}{${margins}}`,
+      'chi-square, Mantel-Haenszel':`\\chi^2_{\\mathrm{MH}} = \\frac{(n-1)(ad-bc)^2}{${margins}}`,
+      'chi-square, corrected':`\\chi^2_{\\mathrm{Yates}} = \\frac{n\\left(\\max\\left(0,\\, \\lvert ad-bc\\rvert - n/2\\right)\\right)^2}{${margins}}`,
+      'chi-square, Mantel-Haenszel, across strata':`\\chi^2_{\\mathrm{MH}} = \\frac{\\left(${across}\\right)^2}{${variance}}`,
+      'chi-square, Mantel-Haenszel, across strata, corrected':
+        `\\chi^2_{\\mathrm{MH}} = \\frac{\\left(\\max\\left(0,\\, \\left\\lvert ${across} \\right\\rvert - \\tfrac{1}{2}\\right)\\right)^2}{${variance}}`};
+    text+=`\n\nThe tests against no association, with $n = a+b+c+d = ${said(a+b+c+d)}$:`;
+    for(const test of tests){
+      used.push(test.method);
+      const p=(v:number)=>v<0.0001?'< 0.0001':`= ${v.toFixed(4)}`;
+      const ps=[test.oneTailed===null?'':`one-tailed $p ${p(test.oneTailed)}$`,
+        test.twoTailed===null?'':`two-tailed $p ${p(test.twoTailed)}$`].filter(Boolean).join(', ');
+      text+=FORMULA[test.name]
+        ?`\n\n**${test.name}**, ${test.method}:\n\n$$${FORMULA[test.name]} = ${round(test.statistic??0,2)}$$\n\n${ps}.`
+        :`\n\n**${test.name}**, ${test.method}: ${ps}.`;
+    }
+    text+=`\n\nThe exact tests sum the hypergeometric probabilities of the tables sharing these margins: Fisher's, `
+      +`those as probable as this one or less; mid-P, the same with half this table's own probability.`;
+  }
   const left=[...(result.reading?.withheld??[]),...(result.reading?.notEstimable??[])];
   if(left.length)text+=`\n\nNot reported under this design: ${left.join(', ')}.`;
   if(result.reading?.design===null)text+=`\n\nNo study design was connected, so these measures `

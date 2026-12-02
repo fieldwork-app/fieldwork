@@ -1,6 +1,6 @@
 # Total within groups
 
-_Created 2026-10-26 · Updated 2026-11-30_
+_Created 2026-10-26 · Updated 2026-12-01_
 
 **Addition, or a count.** It takes a table, keeps the key columns you name, and adds up the values
 of every row that agrees on them, or counts those rows.
@@ -134,6 +134,11 @@ What no check can verify is the protection that matters most here: summing is th
 offered, because this step cannot tell a count from a rate.
 
 ## History
+
+### 2026-12-01 · Numbered groups in order (0.9.0)
+
+Where every value of a grouping column starts with a number, as age groups and years do, the groups are listed in
+the order of those numbers; any other column keeps the order its values first appeared in.
 
 ### 2026-11-30 · A count says what it counts (0.8.0)
 

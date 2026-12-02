@@ -23,7 +23,7 @@ test('registry rejects undeclared semantic mappings even with a matching release
   const catalog=structuredClone(original), entry=catalog.widgets.find(w=>w.nodeType==='study_area'),ref=entry.releases[0];
   const release=JSON.parse(await readFile(ref.path,'utf8'));release.ontology.mappings[0].iri='urn:fieldwork:Nonexistent';
   const changed=JSON.stringify(release);ref.sha256=createHash('sha256').update(changed).digest('hex');
-  await assert.rejects(validateRegistry({...source,catalog,read:path=>path===ref.path?changed:readFile(path,'utf8')}),/Undeclared ontology class/);
+  await assert.rejects(validateRegistry({...source,catalog,editedSinceMain:()=>false,read:path=>path===ref.path?changed:readFile(path,'utf8')}),/Undeclared ontology class/);
 });
 
 test('registry rejects an unimplemented migration adapter',async()=>{
@@ -32,5 +32,23 @@ test('registry rejects an unimplemented migration adapter',async()=>{
   const release=JSON.parse(await readFile(ref.path,'utf8'));
   release.compatibility.migrationFrom=[{nodeType:'facilities',adapterVersion:'1',implementation:'src/core.ts#validateWorkflow'}];
   const changed=JSON.stringify(release);ref.sha256=createHash('sha256').update(changed).digest('hex');
-  await assert.rejects(validateRegistry({...source,catalog,read:path=>path===ref.path?changed:readFile(path,'utf8')}),/Unknown migration adapter/);
+  await assert.rejects(validateRegistry({...source,catalog,editedSinceMain:()=>false,read:path=>path===ref.path?changed:readFile(path,'utf8')}),/Unknown migration adapter/);
+});
+
+test('a release merged to main is never edited; one still on its branch may be (Copilot, PR #16)',async()=>{
+  const {releaseEditedSinceMain}=await import('../scripts/validate-widgets.mjs');
+  const main={'widgets/releases/chart_output/0.27.0.json':Buffer.from('{"changes":["shade"]}')};
+  const released=p=>main[p]??null;
+  assert.equal(releaseEditedSinceMain('widgets/releases/chart_output/0.27.0.json',Buffer.from('{"changes":["shade","ramp"]}'),released),true);
+  assert.equal(releaseEditedSinceMain('widgets/releases/chart_output/0.27.0.json',Buffer.from('{"changes":["shade"]}'),released),false);
+  assert.equal(releaseEditedSinceMain('widgets/releases/chart_output/0.28.0.json',Buffer.from('anything'),released),false);
+});
+test('the blob id compared against main is git\'s own',async()=>{
+  const {releasedOnMain}=await import('../scripts/validate-widgets.mjs');
+  // Every release as committed at HEAD agrees with main or is new to this branch; a byte added to one on main is caught.
+  const {execFileSync}=await import('node:child_process');
+  let onMain;try{onMain=execFileSync('git',['ls-tree','-r','--name-only','origin/main','--','widgets/releases'],{encoding:'utf8'}).trim().split('\n')[0];}catch{return;}
+  const bytes=execFileSync('git',['show',`origin/main:${onMain}`]);
+  assert.equal(releasedOnMain(onMain,bytes),false);
+  assert.equal(releasedOnMain(onMain,Buffer.concat([bytes,Buffer.from(' ')])),true);
 });

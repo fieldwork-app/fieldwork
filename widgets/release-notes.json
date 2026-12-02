@@ -142,24 +142,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.27.0",
+   "version": "0.28.0",
    "released": "2026-12-01",
    "changes": [
     {
      "kind": "added",
-     "description": "Four forms that draw every row as a mark: every value through time (dots on a date axis), the range of each (a row per subject, a tick per value, ordered by its median), a heat map (subject by period, one value of a third column at a time) and two numbers against each other (a number column across, or two values of one column paired row by row). Each is interactive: a subject is picked out from a list under the chart or by clicking a mark (experiment 235)."
-    },
-    {
-     "kind": "fixed",
-     "description": "A form chosen is drawn even where the step before made its own chart, such as Rate: Configure… previewed the form and a run drew the bars. The upstream chart's caption is kept after the form's (Copilot's review of PR #15)."
-    },
-    {
-     "kind": "fixed",
-     "description": "A row form is drawn from a case series that has been selected from, rather than the series it came from; the preview returns to bars after a row form has run; and two numbers against each other find their axis ends row by row, past 100,000 rows (Copilot's second review of PR #15)."
-    },
-    {
-     "kind": "added",
-     "description": "Shade by a number: the dots of Every value through time and Two numbers against each other shaded by a column of numbers on the ordered ramp, a mark with no number grey and counted (the practitioner, 2026-12-01)."
+     "description": "A colour ramp chosen by name for shaded marks and the heat map: the project's yellow, green and blue (the default), viridis, magma, plasma or cividis as matplotlib names them, or ColorBrewer's yellow, orange and red; and a dark edge round each mark, on by default where marks are shaded and able to be turned off (the practitioner, 2026-12-01: \"we should be able to change the hue of the points like in Python seaborn or matplotlib to make the points more visible or be able to give it a dark border\")."
     }
    ],
    "breaking": false,
@@ -369,12 +357,16 @@
    "migrationFrom": []
   },
   "group_table": {
-   "version": "0.8.0",
-   "released": "2026-11-30",
+   "version": "0.9.0",
+   "released": "2026-12-01",
    "changes": [
     {
-     "kind": "minor",
-     "description": "A count of a table that says what its rows are is named for them: Count rows on Find literature's works gives a column works, in works, where it gave rows in no unit, so Chart says \"works by year\". A table that does not say counts rows, as before. Totals never claim to be the input's rows. Also recorded here, from PR #14's review (0.209): a wide file's records are counted and grouped whole, a record missing a column among them; rows sharing every kept key are totalled, where a wide file's two records of one county were refused; shares within each column of a wide file; records and groups said as counted, never divided by the number of columns. Its sentence names what it counted where the table says: 25,634 works counted into 4,098 groups, where it said rows, and groups are called groups."
+     "kind": "changed",
+     "description": "Groups are listed in the order of their numbers where every value of a grouping column starts with one, so age groups, years and bands of a measure read in order (found 2026-11-15: Salmonella's age groups read 18-35, 60-79, 36-59, 1-4). Any other column keeps the order its values first appeared in."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's review of PR #16: every grouping column in its declared order, a numbered one by its number and any other in the order its values first came in, so grouped by region and age group north stays before south."
     }
    ],
    "breaking": false,
@@ -451,12 +443,24 @@
    "migrationFrom": []
   },
   "measure_area": {
-   "version": "0.4.0",
+   "version": "0.4.1",
    "released": "2026-12-01",
    "changes": [
     {
      "kind": "fixed",
-     "description": "An outline kept as published is not measured where two of its parts share ground, where a hole lies outside its part, or where two holes of one part share ground: adding the parts would count shared ground twice, and subtracting a stray or overlapping hole would take away ground the part never covered, or the same ground twice. Parts sharing ground are found by a vertex or edge midpoint of one strictly inside the other, by edges that cross, and by identical parts, so overlaps along shared lines are caught too. Parts that only share a border, as neighbouring municipalities do, are measured, as is a part inside another's hole or exactly filling it. Only parts whose boxes meet are compared, each indexed once: the 233 countries of geoBoundaries are checked in 1.5 s, Canada's 8,145 parts the slowest at 0.5 s, and 15 of them are not measured. Configure…'s preview says the same as the run (Copilot's reviews of PR #15)."
+     "description": "An outline kept as published is not measured where one of its rings crosses itself, or where a hole crosses its part's edge between the points checked, as across a notch in a concave part: a ring crossing itself encloses neither side's area, and such a hole takes away ground outside the part. A ring touching itself at a point, and a hole touching its part's edge, are measured. Papua New Guinea's outline, which crosses itself, is now the sixteenth of geoBoundaries' 233 countries not measured; all 233 are checked in 2.0 s (Copilot's sixth review of PR #15)."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's second review of PR #16: a ring crossing itself through one of its own vertices, the crossing written as a vertex on one crossing edge or on both, is refused as well; a ring touching itself at a vertex or a point of an edge, without crossing, is still measured. The same 16 countries are refused; all 233 are checked in 6.5 s, Canada the slowest at 1.6 s."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's third review of PR #16: a point written twice in a row no longer hides a crossing, and a hole crossing its shell where the crossings are the shell's own vertices is refused. Each shell's vertices are indexed once, so a hole is compared with only the stretch of shell in its box: all 233 countries in 5.3 s, Greenland 0.5 s where the first version took 14 s."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's eighth review of PR #16: a ring running back along itself, as one tracing the same square twice, is refused as counting that ground twice, where it was measured at twice the square's area; a ring touching itself at a point is still measured. The same 16 of 233 geoBoundaries countries are refused, in 5.8 s."
     }
    ],
    "breaking": false,
@@ -947,12 +951,68 @@
    "migrationFrom": []
   },
   "two_by_two": {
-   "version": "0.8.4",
-   "released": "2026-11-30",
+   "version": "0.9.0",
+   "released": "2026-12-01",
    "changes": [
     {
+     "kind": "added",
+     "description": "Tests inside Two-by-two (experiment 237, step 1; the practitioner, 2026-12-01: the tests sit within the two-by-two). Under the estimates, a table of tests against no association: Pearson's chi-square uncorrected, the Mantel-Haenszel chi-square and Yates' corrected chi-square, each with its two-tailed p on one degree of freedom; the mid-P exact test, one-tailed; Fisher's exact test, one- and two-tailed. Each is named by method, its label as a results panel prints it, and its primary source cited in the note, which writes the chi-squares in the letters a, b, c, d. The smallest expected count is stated, with a warning below 5. Where no subject is a case, or none is not, each test says why it has no value. The rate layout has none. The arithmetic is the kernel's."
+    },
+    {
+     "kind": "added",
+     "description": "The odds ratio, conditional MLE (the practitioner, 2026-12-01: the convention in the literature): the odds ratio at which the expected exposed cases, given the margins, equal those observed, reported twice, with Fisher's exact interval and with the mid-P one, as a results panel prints them. A cross-sectional design reports it as the prevalence odds ratio, conditional MLE; with no design, the cross-product ratio, conditional MLE. Infinite where b or c is zero, said with where its interval starts."
+    },
+    {
+     "kind": "added",
+     "description": "Strata (experiment 237, step 2): Stratify by, optional, names a third column. Each of its values is a table of its own, with its own odds and risk ratios; the crude table is the strata added up; across them, the odds ratio, Mantel-Haenszel (Robins-Breslow-Greenland interval) and the risk ratio, Mantel-Haenszel (Greenland-Robins interval), the Mantel-Haenszel chi-square uncorrected and corrected, and Breslow-Day's test, with Tarone's correction, of whether the strata's odds ratios agree. A row with no value in the stratum column is in no stratum, and counted."
+    },
+    {
+     "kind": "added",
+     "description": "Matched pairs (experiment 237, step 3): in a line list, Matched sets, optional, names the column of each set. Sets of one case and one control are pairs, counted by who was exposed; others are left out and counted by reason (a missing value, a value not named, more than one control, not one case and one control). Over the pairs: the odds ratio, matched pairs, with its exact interval (at 95%), McNemar's test uncorrected and corrected, and the exact and mid-P two-sided p values. Matched sets and strata are not named together."
+    },
+    {
      "kind": "fixed",
-     "description": "On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them."
+     "description": "A group with nobody in it is said without naming a risk, which a case-control study has none of; where the exposure column is empty in every row, that is what is said (found 2026-11-15 on Salmonella's andobst2 and three more)."
+    },
+    {
+     "kind": "fixed",
+     "description": "Strata that hold no comparison, with nobody in one group or no case or no non-case, are set aside before the figures across strata: they added nothing to any, and left Breslow-Day with no value (lab check 58's first run, MERS's age classes)."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's review of PR #16: a stratum where everyone is a case counts in the Mantel-Haenszel risk ratio (strata (10,90,5,95) and (100,0,10,0) gave 2 for 62/51); the Mantel-Haenszel figures read every stratum with someone in each group, Breslow-Day only those also holding a case and a non-case, and says so where fewer than two do. Each stratum's ratios follow the design as the crude ones do: no risk ratio under case-control, the prevalence names cross-sectionally. An estimate whose interval is not whole says why, and its receipt writes the bounds it has (fw:intervalUnavailable), where it wrote \"null\". The conditional MLE past the kernel's reach is not called infinite; matched tests past 100,000 discordant pairs say so."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's second review of PR #16: more strata than the computation holds (1,024) are said as such, where every figure blamed zero cells; the dialog's preview counts the cells only, sharing twoByTwoCells with the run, where it computed every statistic on each redraw (3.8 s over 20 strata of 8,000)."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's third review of PR #16: strata are read in one pass over the table (a filter per stratum read a 50,000-row line list 50,000 times over); the Methods note writes the Mantel-Haenszel and conditional MLE bounds it has and why the interval is not whole, never a zero for a bound not computed; with nobody of one outcome, the conditional MLE is said to be not estimable rather than past the enumeration limit."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's fourth review of PR #16: the Methods note writes the Mantel-Haenszel chi-square across strata over the strata, each with its own letters, where it had the one-table formula on the crude cells beside the adjusted figure (12.98 by that formula against 13.25 reported); the Yates and corrected Mantel-Haenszel formulas show the correction stopping at zero, as the kernel computes it; a matched odds ratio at 90% or 99% says in the note, as in the result, that its exact interval is computed at 95% only."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's fifth review of PR #16: a Mantel-Haenszel ratio of zero, as from strata (0,10,5,5) and (0,8,4,6), is reported as zero with its interval said to be undefined on the logarithm, where it had been called a zero divisor; an infinite matched odds ratio says the lower bound of its exact interval (3.5867 for 15 case-only pairs and none control-only) in what Results, the receipt and the Methods note show."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's sixth review of PR #16: a stratum's own odds and risk ratios lack a value only where a denominator is zero, so a stratum (0,10,5,5) shows 0 for both where it had shown dashes; the exact tests and the conditional MLE are not run where a count or margin is past 9,007,199,254,740,991, and say so, where (1e16, 1, 1, 1) had looped for ever and frozen the page."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's seventh review of PR #16: fw:stratumAttribute has one union domain, two-by-two or regression, where two separate domains made an RDFS reasoner type each as both; with several exposures the exact tests and conditional MLE, which that table does not show, are not enumerated once per exposure."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's eighth review of PR #16: the kernel carries each table's hypergeometric weight from the one before by the ratio of neighbouring tables, where it subtracted log-gamma values that lose their digits at large counts; at (1e15, 1, 1, 1) Fisher's p is now 4.0e-15, as the three tables give, where it was 5.07e-14. Fisher's and mid-P tests and the conditional MLE all read these weights."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's ninth review of PR #16: the conditional MLE solves for the expected count less the observed one summed as such, where a mean near the count's own size less that count kept too few digits; at (1e15, 1, 1, 1) it is now sqrt(a(a+1)/2), 707,106,781,186,547.9, where it was 1.24% low."
     }
    ],
    "breaking": false,
@@ -1008,12 +1068,20 @@
    "migrationFrom": []
   },
   "search_satellite_catalog": {
-   "version": "0.6.0",
+   "version": "0.7.0",
    "released": "2026-12-01",
    "changes": [
     {
      "kind": "added",
-     "description": "A product that is one surface, not a series (Copernicus DEM), is searched without dates: the dialog asks for none, the sentence says so, and the receipt states fw:searchedWithoutDates instead of dates (experiment 235)."
+     "description": "Satellites: where a search finds more than one platform, as MODIS's Terra and Aqua, a box for each keeps or drops all its files at once, saying how many of each are kept (the practitioner, 2026-12-01: \"This workflow is still slow\"). The sixteen-year Rio workflow read 2,891 files and kept Terra's rows only; it now reads Terra's 1,448."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's review of PR #16: a satellite's box follows its files ticked or unticked one at a time; Aqua's files unticked one by one left its box ticked, and toggling Terra then brought them all back."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's second review of PR #16: a box pressed by keyboard keeps the focus through the redraw, a satellite's or a file's."
     }
    ],
    "breaking": false,

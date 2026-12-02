@@ -131,3 +131,18 @@ test('two numbers shaded by a third: each mark its number, a missing one grey an
   assert.match(compiled,/#B8B8B8/,'the grey for a mark with no number');
   assert.throws(()=>pointChart(t,'xy',{x:'elevation_m',shadeBy:'incidence',colourBy:'municipio'}),/not both/);
 });
+
+/** THE RAMP AND THE EDGE (the practitioner, 2026-12-01: "we should be able to change the hue of the points like in Python
+ *  seaborn or matplotlib to make the points more visible or be able to give it a dark border"). */
+test('a shaded chart takes a ramp by name and edges its marks, by default where shaded',()=>{
+  const rows=[['A','100','30.1','2551'],['B','500','26.0','15081'],['C','20','31.0','54.6']]
+    .map(([m,h,t,inc])=>({key:{municipio:m,elevation_m:h,incidence:inc},value:Number(t)}));
+  const t={kind:'data-table',keys:['municipio','elevation_m','incidence'],valueField:'LST',unit:'°C',rows,rowCount:3,missingValueCount:0};
+  const spec=s=>JSON.stringify(chartVegaSpec(pointChart(t,'xy',s),{label:'c',figure:'xy',points:s}));
+  const viridis=spec({x:'elevation_m',shadeBy:'incidence',ramp:'viridis'});
+  assert.match(viridis,/"scheme":"viridis"/);
+  assert.match(viridis,/"stroke":"#[0-9A-Fa-f]{6}","strokeWidth":0.8/,'shaded marks are edged by default');
+  assert.doesNotMatch(spec({x:'elevation_m',shadeBy:'incidence',outline:false}),/"strokeWidth":0.8/,'the edge can be turned off');
+  assert.doesNotMatch(spec({x:'elevation_m'}),/"strokeWidth":0.8/,'marks of one colour are not edged unless asked');
+  assert.match(spec({x:'elevation_m',outline:true}),/"strokeWidth":0.8/);
+});

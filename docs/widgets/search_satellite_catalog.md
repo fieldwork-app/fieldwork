@@ -28,7 +28,9 @@ overpass with one or more files.
 3. In the Inspector, press **Search the catalog…**. With no Study area connected, type **West**, **South**, **East**
    and **North**; the dialog says what is wrong with an edge until all four make an extent. Choose **From** and
    **Until**, and press **Search**.
-4. Select an item, on the map or in the list, to inspect its files. Untick any item you do not want to keep.
+4. Select an item, on the map or in the list, to inspect its files. Untick any item you do not want to keep. Where the
+   search found more than one satellite, as MODIS's Terra and Aqua, **Satellites** keeps or drops all of one
+   satellite's files at once, saying how many of each are kept: a workflow using Terra alone need not read Aqua's.
 5. Press **Done**, then run the workflow. The run records the search and how many items were returned, matched and
    kept.
 
@@ -74,6 +76,11 @@ Browser](https://github.com/jltobias/JupyterLite-STAC-Browser) (MIT, commit `945
 The NYC example, *Did the satellite see the city's NO₂?* (1 to 14 June 2023).
 
 ## History
+
+### 2026-12-01 · A satellite kept or dropped whole (0.7.0)
+
+**Satellites**, a box for each platform a search found, keeps or drops all its files. The sixteen-year Rio workflow read
+2,891 MODIS files and kept Terra's rows only; it now reads Terra's 1,448.
 
 ### 2026-12-01 · A product with no dates (0.6.0)
 

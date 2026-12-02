@@ -607,12 +607,16 @@
    "requiresInCode": "ONE SUBSTRATE AND A FAMILY OF MEASURES OVER IT, not one widget per statistic. The substrate is a table of counts with declared roles -- which variable is the grouping, which the outcome, what each denominator counts, and whether a unit may experience more than one event. Every epidemiological measure is then a function of that table: rate ratio, risk ratio, odds ratio, rate difference, attributable fraction, and a stratified estimate across a third variable. Each declares its estimator and its interval method ON THE RESULT, because \"the 95% interval\" is not one thing.\n\nTHE EVIDENCE IS THIS SESSION'S OWN WORK. rate_ratio was admitted and built on 2026-10-25 as a widget that computes ONE statistic -- a statistic wearing a node type, which is the same shape as `alert` being a declaration wearing one, retired the same week for exactly that. Adding risk ratio, odds ratio, rate difference and a Mantel-Haenszel stratified estimate as widgets would be five more palette entries against a target of 41, each carrying its own copy of the counts, the direction parameter, the interval machinery and the assumptions. The second one would already be a duplicate under D2.\n\nThe framing exists here already: experiment 65 settled that apply_ruleset is an INTERPRETER and a ruleset is a PROGRAM, so one widget serves many declared behaviours. A kernel is that shape for measurement rather than for rules -- one widget, a declared measure, the method named on the result.\n\nWhat it must carry, from the distinctions already paid for: a rate is not a risk (Poisson admits more events than units, binomial does not, and rate.ts's `rateKind` already decides which); a ratio is dimensionless and the multiplier cancels; a zero cell has no interval and adding half an event is an assumption; an interval is not a p-value; and a Poisson interval treats events as independent, which a transmitted disease is not.",
    "recordedIn": "docs/experiments/139-a-rate-ratio-with-an-interval.md",
    "workItem": "TODO.md — section 2, widget streamlining",
-   "status": "open",
-   "lastChecked": "2026-10-26",
+   "status": "built",
+   "lastChecked": "2026-12-01",
    "checks": [
     {
      "date": "2026-10-26",
      "found": "Stated on the day the second measure was being considered. Nothing built: rate_ratio ships as a single-statistic widget with its own 2x2, and the contingency table it emits is the substrate the kernel would generalise -- group against measure, four cells. The cheapest moment to decide this was before rate_ratio was built, and the next cheapest is before the second measure is."
+    },
+    {
+     "date": "2026-12-01",
+     "found": "Built: the kernel computes every measure over one table of counts with declared roles; Two-by-two reports the risk ratio, odds ratio, risk difference, the rate ratio in its rate layout and, from 0.211.0, the tests, each naming its method. Rate ratio was retired into it on 2026-11-05. Found by the audit of planned epidemiology enhancements."
     }
    ]
   },
@@ -822,12 +826,16 @@
     "docs/experiments/48-tabular-input.md"
    ],
    "workItem": "Not yet scoped. The practitioner asked for no experiment record: the gap is a defect to close rather than a question to study.",
-   "status": "open",
-   "lastChecked": "2026-10-27",
+   "status": "built",
+   "lastChecked": "2026-12-01",
    "checks": [
     {
      "date": "2026-10-27",
      "found": "Two doors, both shut. `table_input` melts to a keyed table whose value must be numeric -- data-table.ts refuses a nonnumeric cell by row and column -- so a line list could only enter by declaring every column but one as a key, which describes no line list. `point_input` reads CSV through `csvPoints`, which throws “Select distinct longitude and latitude columns” unless both are named; individual ROWS may lack coordinates, but the file must have the columns. So the shape FETP trainees actually carry has no path in. The wide finding stands and was the wrong half of the problem: a line list is wide, and what makes it a line list is that a row is a CASE and the columns are mixed-type attributes, not measures over a subject."
+    },
+    {
+     "date": "2026-12-01",
+     "found": "Built: Tabular data reads a line list, one row per case with mixed columns, wide as the file spells it; Two-by-two and Cases by period count its rows. MERS, Sierra Leone measles and Oswego are line lists. Found by the audit of planned epidemiology enhancements."
     }
    ]
   },

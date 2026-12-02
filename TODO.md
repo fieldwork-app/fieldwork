@@ -56,6 +56,34 @@ not a practitioner in the field.
 
 Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
 
+## The batches from 0.211 (the practitioner, 2026-12-01: *"Let's plan to distribute these in batches"*)
+
+- **0.211, built 2026-12-01:** Copilot's sixth review of PR #15 (done: Measure area 0.4.1); the tests inside Two-by-two, as
+  the practitioner asked, not in a widget of their own (chi-square, Yates, Fisher, mid-P; stratified Mantel-Haenszel;
+  matched pairs with McNemar), the arithmetic already in the kernel; Chart 0.28.0, a colour ramp and an edge for shaded
+  points (*"like in Python seaborn or matplotlib … or be able to give it a dark border"*); the audit of planned
+  epidemiology enhancements in docs/audits/, closing the 18 records that read as open but are done and joining the
+  duplicates; lab checks for Rate and Transmission chains; small fixes (Two-by-two's wording for an empty column; age
+  groups in age order in Total within groups).
+- **0.212, recommended, the practitioner to choose:** Farrington flexible, then historical limits, in Detect unusual
+  counts; the Sierra Leone heat map; fewer satellite files read per period; the audit of exercised and unexercised
+  widget features; Edit records out of Data quality; the Botswana walkthrough; WorldPop's list moved to R2025A (item 6
+  below).
+- **0.212, also** (the practitioner, 2026-12-01: *"We do not have a cancer worked example yet"*, then *"0.212"*): a worked
+  example of a cancer, Breslow and Day's Los Angeles endometrial cancer study as the R package `Epi` (GPL-2) carries it.
+  `bdendo11`, its 1:1 matched subset of 126 rows, is the matched-pairs example Two-by-two 0.9.0 has none of: oestrogen
+  use against endometrial cancer, with gall bladder disease, hypertension and obesity, and age groups for strata. To
+  settle first: the data's terms beyond the package's GPL-2 (share-alike, kept apart from other licences); `est`, `dur`
+  and `cest`, which the package does not describe, from Breslow and Day's monograph (IARC Scientific Publications 32,
+  1980, free from IARC); the original study, Mack and others 1976, cited as closed. `bdendo`, the 1:4 data, waits for
+  conditional logistic regression. Written as an experiment first; two downloads to ask for, the package and the book.
+- **0.213, recommended, the practitioner to choose:** spatial statistics, neighbours by queen contiguity with the
+  nearest for islands.
+- **0.214:** *"let's explore our options, go back to experiment"*: experiment 220 reopened with 236.
+- **0.215:** Nigeria's microplanning. **0.216:** London ozone's regression, Snow's deaths per house, trend and sample
+  size.
+- Works with no ISSN typed by venue and work (item 5 below) is not yet in a batch.
+
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
 Recorded as said, not yet ordered among themselves; each to be written as an experiment before it is built.
@@ -197,6 +225,10 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   *"Add for next batch."*). Total within groups counting cases by `Residential District` and onset month, drawn by
   Chart's heat map (0.27.0), a district picked out by a click. Its data are semi-synthetic, so what it shows is not a
   finding.
+- **In Safari, a detached manual does not scroll by the wheel while a dialog is open** (found 2026-12-01, fixing
+  Credentials beside its manual). While a modal is open the panel is moved inside it (`placeManualFloat`, app.ts); in
+  WebKit the wheel over it then scrolls nothing, where Chromium scrolls it. With no dialog open it scrolls in both.
+  Measured in Playwright's WebKit, not yet in Safari itself.
 - **Sample a raster reads three files where one is read** (the practitioner, 2026-12-01: *"Sample a raster here is
   slow. Does this already run in a Rust GIS kernel?"*). It does: terrio decodes every cell (experiment 221). The time is
   the network: 2,891 MODIS files at about 0.5 s each, measured at 48 files (experiment 182), with Chrome's six
@@ -1114,6 +1146,7 @@ tables, where each measure may count something different.
 
 ### Two-by-two, Total within groups and the Länder table (found 2026-11-15)
 
+**(1) and (2) done in 0.211.0** (Two-by-two 0.9.0, Total within groups 0.9.0); (3) open.
 **Found 2026-11-15, not yet done:** (1) Two-by-two words a column that is empty in every row as `"1" has nobody in it,
 so it has no risk`, which names a risk in a case-control study and does not say the column is empty: Salmonella's
 `andobst2`, `obstsalat2`, `tkobst2`, `trockenobst2`. (2) Total within groups lists groups in the order they first appear,
@@ -1232,7 +1265,8 @@ its citation into References, or a limitation where none is described; provenanc
 sources), and MERS's epidemic curve coloured by transmission chain and its offspring distribution; then the TODO.
 **Then, the same day:** the publication render of Notes ([202](docs/experiments/202-one-record-several-products.md),
 reordered: publication first; formulas in an Appendix; a print layout saved as PDF first, Word later). The offspring
-distribution is built (0.116.0); the curve by chain needs a step that hands on each case's chain, designed first.
+distribution is built (0.116.0); the curve by chain needs a step that hands on each case's chain, designed first. **Built:** Transmission chains
+(experiment 216); MERS draws its curve by generation (audit, 2026-12-01).
 **The publication's first step is built (0.117.0)**, and its open items (0.118.0): Hagelloch's source cited, the
 written parts kept, a map's title in its caption only. Still open for it: figures cited by number in the text, a
 thesis citation type, Word; the basemap under the cluster map is the practitioner's to check.
@@ -1807,7 +1841,8 @@ that MapLibre would be a new dependency is out of date.
 ### Nigeria: 20 years and campaigns
 
 The example covers 2005 to 2024. A year slider on the interactive map is designed and not built: classes must
-be fixed across all years, or a frame hides the trend. WHO's measles-rubella campaign records are at
+be fixed across all years, or a frame hides the trend. **Frames are built** ("What changed from 2005 to 2024?" plays
+each year); whether its classes hold across the years is not checked (audit, 2026-12-01). WHO's measles-rubella campaign records are at
 `xmart-api-public.who.int/WIISE/V_SIA_MAIN_MR`, 24 for Nigeria, national with free-text areas. WHO's data
 terms allow public-health reuse with attribution but not alteration, and no text names this API. Campaigns
 are not model inputs, and values are by birth cohort, so a campaign must not be read as a step in its year.
@@ -1822,7 +1857,8 @@ notes code is not read yet. Possibly an evidence kernel matter. Let Oswego and N
 
 ### Found building Oswego, 2026-11-02 ([160](docs/experiments/160-a-line-list-reaches-a-two-by-two.md))
 
-- **Design *Attack rates by exposure* against Oswego and Stegen together**, decided 2026-11-02, so it
+- **Done for Oswego** (Two-by-two's several exposures, one row each); **Stegen not started** (audit, 2026-12-01).
+  **Design *Attack rates by exposure* against Oswego and Stegen together**, decided 2026-11-02, so it
   is not fitted to one example. Stegen 1998: 291 people, 103 cases, 14 exposures, `0`/`1` with both
   `NA` and `9` for missing, portions eaten, and tiramisu at 18.31 with several desserts above 2, so
   overlap between exposures is visible. In `reconhub/learn`. First check its licence, MIT on the
@@ -2141,6 +2177,8 @@ contrast after Sierra Leone"*. The first pass is a review, not a build:
    owe nothing, 1 blocked** (Find health facilities — it computes, but its input is a live external source that
    cannot be pinned to a fixture). `validate:check-coverage` already holds the line: every widget appears exactly
    once, a claimed check must exist in `parity.json`, and the awaiting count may only fall.
+   **2026-12-01: two done** (0.211): Rate (lab check 57, against pandas) and Transmission chains (check 56, against
+   networkx), both agreeing; nine await.
 
    The eleven, each with the implementation it would be read against: **Measure distance** (pyproj geodesic),
    **Rate with a denominator** (statsmodels, the same estimator Fieldwork declares), **Clip points to area**
@@ -3487,7 +3525,7 @@ method in [74](docs/experiments/74-notebook-first-worked-examples.md).
 These are wanted because an analysis performs them, not because they seemed like
 good ideas.
 
-- **Weighted mean centre.** `mean_center` records its method as "Unweighted
+- **Weighted mean centre.** **Built:** `mean_center` takes a weight field (audit, 2026-12-01). It recorded its method as "Unweighted
   arithmetic". Snow's data is 250 locations carrying 489 deaths; the centre of
   the locations is not the centre of the deaths, and one of this project's own
   practitioner questions is whether a reader can tell those apart. `case_series`
@@ -3883,7 +3921,8 @@ Remaining here:
 - **Why:** the open paper publishes three rate ratios per 10 µg/m³ ozone, a ready check that shows confounding step by step: 0.991 (0.987–0.994) crude, 1.007 (1.003–1.010) adjusted for season and trend, 1.003 (0.999–1.006) also adjusted for temperature. Int J Epidemiol 2013;42(4):1187, doi:10.1093/ije/dyt092, CC BY-NC 3.0.
 - **Data:** `londondataset2002_2006.dta` (34,540 bytes) in `gasparrini/2013_bhaskaran_IJE_codedata`, also the journal's supplement. Stata format, so it needs converting to CSV, and the conversion recorded.
 - **Terms, our reading:** the paper names no data source and states no data terms. It says the code is published "to reproduce our analyses, along with the dataset itself". The practitioner, 2026-11-03: *"this means to me they are fine with reproducing the results."* Ship it non-commercially with citation, quoting that sentence in NOTICE as the basis, and say it is our reading, not a stated licence. The GitHub repo carries no licence.
-- The app cannot fit the adjusted models yet; show crude comparisons beside the published ratios, as Salmonella does.
+- The app could not fit the adjusted models then; Regression fits adjusted models since experiment 185 (audit,
+  2026-12-01). London's own models are in 0.216.
 
 ### Next: what the columns mean (practitioner, 2026-11-03)
 
@@ -3907,7 +3946,8 @@ Experiment 173. The Manual tab is built and NYC has a manual.
 
 Built (experiment 167): NYC's 1.061 and Salmonella's 96 and 18 reproduced on the authors' data.
 
-- **Laboratory check**: refit the NYC and Salmonella models independently (statsmodels or R) for parity.
+- **Laboratory check**: refit the NYC and Salmonella models independently (statsmodels or R) for parity. **Done:**
+  lab check 33 (audit, 2026-12-01).
 - **London** (Bhaskaran et al. 2013): its seasonal and temperature terms, then the published 0.991, 1.007 and 1.003.
 - Later, as the design said: conditional logistic regression for individually matched studies, interactions.
 
@@ -4060,6 +4100,7 @@ provenance and a digest, no widget attached to it by name, a from-scratch rebuil
 a question worth asking rather than a tour of the palette. South London meets the first three as
 of 2026-10-29 and is the only example that does.
 
+**Closed:** Cases by period's dialog offers points, a table of counts, or a row per case (audit, 2026-12-01).
 **`case_series` has taken a table since 2026-10-16 and has never offered a control for it.** Its
 `source` param switches the `cases` port between points and a table, and nothing in the Inspector
 sets it, so table mode is reachable only by opening an example workflow that already has it — the

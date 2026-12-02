@@ -86,7 +86,7 @@ test('CASE-CONTROL LICENSES THE ODDS RATIO AND NOTHING ELSE',()=>{
   // The one that prevents a wrong number. a+b and c+d are artefacts of how many cases and
   // controls were sampled, so a/(a+b) is not a risk.
   const licence=DESIGN_LICENCES['case-control'];
-  assert.deepEqual([...licence.estimates],['odds ratio']);
+  assert.deepEqual([...licence.estimates],['odds ratio','odds ratio, conditional MLE','odds ratio, Mantel-Haenszel','odds ratio, matched pairs']);
   assert.equal(licence.rowProportion,null);
   assert.match(licence.because,/artefacts of the sampling/);
 });

@@ -1,9 +1,10 @@
 # 200 · Operational epidemiology, anchored on 7-1-7
 
-_Created 2026-11-09 · Updated 2026-11-14_
+_Created 2026-11-09 · Updated 2026-12-01_
 
-**Status:** asked. A map of a body of work and what Fieldwork already holds of it, anchored on the 7-1-7 target and
-its bottleneck taxonomy, made to choose a first slice from. Nothing is built.
+**Status:** tried. A map of a body of work and what Fieldwork already holds of it, anchored on the 7-1-7 target and
+its bottleneck taxonomy, made to choose a first slice from. The first slice is built: the 7-1-7 review of MERS-CoV, South Korea, 2015 (TODO
+item 8, in progress), found by the audit of planned epidemiology enhancements, 2026-12-01.
 
 ## The question
 
