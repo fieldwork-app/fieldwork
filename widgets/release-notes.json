@@ -590,12 +590,12 @@
    "migrationFrom": []
   },
   "raster_input": {
-   "version": "0.16.0",
-   "released": "2026-11-24",
+   "version": "0.17.0",
+   "released": "2026-12-02",
    "changes": [
     {
-     "kind": "changed",
-     "description": "A GeoTIFF that states where its cells sit as one 4×4 ModelTransformation is now read, where that matrix only scales and shifts. It was refused outright, with a message blaming a rotated transform, which refused every raster window pulled from a WCS — GeoServer writes the matrix form — and sent the reader looking for a rotation the file does not have. A matrix whose cross terms turn or shear the grid is still refused, now for being unfit rather than for carrying the tag."
+     "kind": "minor",
+     "description": "WorldPop Global2 R2025A by age and sex, and at 1 km (0.212 item 3; the practitioner, 2026-12-01: \"For WorldPop list yes, add to TODO and include in one upcoming batch.\"). Configure… offers, beside everyone of all ages, one sex and age group: both sexes, females or males; under 1, 1 to 4, then five-year groups to 90 and over; and, at 100 m, each sex of all ages. Each at 100 m or 1 km, the file WorldPop lists, cited by its own dataset (doi:10.5258/SOTON/WP00840, WP00841, WP00842). A downloaded file is recognised by its name. The picker moved out of app.ts into population-picker.ts."
     }
    ],
    "breaking": false,

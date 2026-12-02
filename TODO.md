@@ -114,7 +114,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      on p values, quoted exactly.
   2. **Done 2026-12-02** except its lab check (experiment 239; example-1976-los-angeles-endometrial, pinned). The Los
      Angeles endometrial cancer example (below), an experiment first.
-  3. WorldPop's list moved to R2025A (item 6 below).
+  3. **Done 2026-12-02** (Raster input 0.17.0). WorldPop's list moved to R2025A (item 6 below): the totals were already
+     there (2026-11-11); added, age and sex and the 1 km files.
   4. Farrington flexible, then historical limits, in Detect unusual counts, checked against R's `surveillance`.
   5. The Sierra Leone heat map: measles by district and month.
   6. Fewer satellite files read per period: the clear-day file opened where nothing reads it, 48 files measured before
@@ -179,8 +180,10 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
    new fields. **One table** (the practitioner, 2026-12-01: *"One table"*), the types its first keys, so the journals
    and the rest add up to the search.
 6. **WorldPop's list moved to R2025A, for 0.212** (the practitioner, 2026-12-01: *"For WorldPop list yes, add to TODO and
-   include in one upcoming batch."*). `widgets/worldpop-catalogue.json` (taken 2026-10-22) offers the 2000–2020 series
-   only; WorldPop's Global2 R2025A covers 2015 to 2030, counts and age-and-sex structures by country at 100 m and 1 km
+   include in one upcoming batch."*). **Done 2026-12-02:** the 100 m totals had been offered since 2026-11-11, so this
+   line's "2000–2020 only" was out of date; added, age and sex at 100 m and 1 km and the 1 km totals, each with its
+   own DOI (Raster input 0.17.0). As first written: `widgets/worldpop-catalogue.json` (taken 2026-10-22) offers the
+   2000–2020 series only; WorldPop's Global2 R2025A covers 2015 to 2030, counts and age-and-sex structures by country at 100 m and 1 km
    (REST aliases `G2_CN_POP_R25A_100m`, `G2_CN_Age_R25A_100m` and their 1 km forms). Age and sex by district is what
    experiment 220's population asks for. FuturePop's SSP projections to 2100 are not this item: totals only, global
    zips of 3.8 GB ([the reading](docs/research/worldpop-future-population-2026-12-01.md)).

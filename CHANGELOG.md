@@ -59,6 +59,12 @@ shown in a local build is not a claim that it has been published.
   panel and the write-up figure, with no p value above an estimate. Where the smallest expected count is under 5 its
   label says Fisher's exact test applies. Wording from STROBE and ICMJE, quoted in experiment 237; the departure from an
   earlier engine of the practitioner's own, which promotes Fisher's p, is recorded there.
+- **WorldPop by age and sex, and at 1 km** (Raster input 0.17.0): Configure… offers, beside everyone of all ages, one sex
+  and age group (under 1, 1 to 4, then five-year groups to 90 and over), and each at 100 m or 1 km, the file WorldPop
+  lists, cited by its own dataset. A downloaded one is recognised by its name.
+- **A matched cancer worked example:** endometrial cancer in Los Angeles, 63 cases each with one control (Breslow and
+  Day, 1980, as the R package `Epi` carries it): oestrogen use in the pairs, the matched odds ratio 9.67 with its exact
+  interval 3.00 to 49.59, which Breslow and Day print by hand (experiment 239).
 - **Fixed, Safari (the practitioner, 2026-12-02, on 0.211.0, a screenshot):** a detached manual over a dialog, such as
   Credentials, was cut off at the dialog's edge. Inside a dialog the manual is now shown in the browser's top layer,
   where nothing clips it, and is set beside the dialog (left, right, below or above, whichever has room) so it does not

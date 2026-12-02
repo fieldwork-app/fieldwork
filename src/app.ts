@@ -2,8 +2,8 @@ import {MAX_GROUND_LAYERS,groundPort,isGroundPort} from './core.js';
 import {escapeHtml as esc} from './html-escape.js';
 import {noteImageDigest,noteImageFigure,noteImageKey,readNoteImagePayload,type NoteImage} from './note-image.js';
 import {openChangelog} from './changelog-ui.js';
-import {GHS_CITATION,GHS_EPOCHS,GHS_LICENCE,GHS_NOTE,GHS_PROJECTED,ghsUrl,ghsRecordFor} from './ghs-pop.js';
-import {grid3RasterFor,grid3RecordFor,GRID3_CITATION,GRID3_COUNTRIES,GRID3_LICENCE,GRID3_NOTE,GRID3_PRODUCT,GRID3_TAKEN} from './grid3-catalogue.js';
+import {ghsRecordFor} from './ghs-pop.js';
+import {grid3RecordFor} from './grid3-catalogue.js';
 import {countriesOfArea} from './area-countries.js';
 import {studyAreaInspector,geometryVertices,type StudyAreaKit} from './study-area-inspector.js';
 import {mapImageStep,type MapImageKit} from './map-image-ui.js';
@@ -166,7 +166,8 @@ import {openRasterEditor,rasterSvg,rasterFrame,downloadRaster,rasterInspector,ty
 import {TILE_PROVIDERS,basemapImages,fetchTileAsDataURI,useTileStore} from './basemap-tiles.js';
 import {rasteriseFigure,FIGURE_PIXEL_SCALE} from './figure-export.js';
 import {COUNTRIES,countryName,iso3Of,countryOfArea} from './boundary-source.js';
-import {worldPopRastersForCountry,worldPopRecordFor,GLOBAL2,WORLDPOP_LICENCE,WORLDPOP_TAKEN,WORLDPOP_BYTES_PER_SECOND,downloadWait} from './worldpop-catalogue.js';
+import {worldPopRecordFor} from './worldpop-catalogue.js';
+import {populationPicker} from './population-picker.js';
 import type {AreaParams} from './types.js';
 import {containsPoint} from './point-grid.js';
 import {basemapOf,extentSpanKm,useBasemapKeys,KEY_ORIGINS,staticGround} from './basemaps.js';
@@ -4366,84 +4367,11 @@ function prepareRasterStep(n:WorkflowNode<'raster_input'>){
     // WHERE THE AREA STATES NO COUNTRY, IT IS ASKED HERE, and kept on the study area (the practitioner, 2026-11-10: "This
     // raster dialog still has Worldpop only with nowhere to actually access Worldpop"). Still said once, in the area; the
     // dialog no longer sends the person away to say it.
-    let country=stated||node.params.populationCountry||'';
-    // WHICH SOURCE (TODO 24, 2026-11-11): WorldPop for every country, GRID3's 2025 estimates for sub-Saharan Africa. A choice
-    // of which file to download, not a setting the step keeps: the raster read records the file it was given.
-    let ghsEpoch='2020';
-    let popSource:'worldpop'|'worldpop1'|'grid3'|'ghs'=grid3RasterFor(country||null)&&!worldPopRastersForCountry(country||null,'global2').length?'grid3':'worldpop';
-    const release=()=>popSource==='worldpop1'?'global1' as const:'global2' as const;
-    const rastersNow=()=>worldPopRastersForCountry(country||null,release());
-    const thisYear=String(new Date().getFullYear());
-    let popYear=node.params.populationYear;
-    // WHAT THE STEP ALREADY HOLDS, where it holds a window: the picker starts at that source and year, not at WorldPop's
-    // newest, which titled a GRID3 2025 step "Population (WorldPop)" and offered 2026 (the population example, 2026-11-23).
-    const held=node.params.asset?.provenance,heldURL=held?.downloadURL??'';
-    if(/GRID3_SSA/i.test(heldURL))popSource='grid3';
-    else if(/\/Global_2015_2030\//.test(heldURL)){popSource='worldpop';popYear??=/\/(\d{4})\/[A-Z]{3}\//.exec(heldURL)?.[1];}
-    else if(/\/Global_2000_2020\//.test(heldURL)){popSource='worldpop1';popYear??=/\/(\d{4})\/[A-Z]{3}\//.exec(heldURL)?.[1];}
-    else if(/^GHS-POP/.test(held?.title??'')){popSource='ghs';const epoch=held?.temporalCoverage??/(?:^|,\s*)(\d{4})(?:,|$)/.exec(held?.title??'')?.[1];
-      if(epoch&&GHS_EPOCHS.includes(epoch as never))ghsEpoch=epoch;}
-    const yearNow=()=>{const r=rastersNow();return r.find(x=>x.year===popYear)?.year??r.find(x=>x.year===thisYear)?.year??r[0]?.year??'';};
-    const grid3Link=()=>{const r=grid3RasterFor(country||null);
-      if(!r)return `<p class="muted">GRID3 publishes no estimate for ${esc(countryName(country))}: its ${GRID3_COUNTRIES} countries are in sub-Saharan Africa.</p>`;
-      return `<a class="button" id="population-download" href="${esc(r.url)}" download target="_blank" rel="noopener noreferrer">`
-        +`↓ ${esc(r.iso3)} · 2025${r.bytes?` · ${(r.bytes/1e6).toFixed(1)} MB`:''}</a>`
-        +`<p class="muted">${r.bytes?`About ${esc(downloadWait(r.bytes))} at the one speed measured here, ${(WORLDPOP_BYTES_PER_SECOND/1e3).toFixed(0)} kB/s. `:''}`
-        +`Your browser downloads it from data.worldpop.org, which sends no CORS header. Then choose the downloaded file below. `
-        +`${esc(GRID3_PRODUCT)}. ${esc(GRID3_NOTE)} ${esc(GRID3_LICENCE)} Cite: ${esc(GRID3_CITATION)}. Catalogue of ${esc(GRID3_TAKEN)}.</p>`;};
-    const linkFor=(year:string)=>{const rasters=rastersNow(),r=rasters.find(x=>x.year===year)??rasters[0]!,g2=release()==='global2';
-      return `<a class="button" id="population-download" href="${esc(r.url)}" download target="_blank" rel="noopener noreferrer">`
-        +`↓ ${esc(r.iso3)} · ${esc(r.year)}${r.bytes?` · ${(r.bytes/1e6).toFixed(0)} MB`:''}</a>`
-        +`<p class="muted">${r.bytes?`About ${esc(downloadWait(r.bytes))} at the one speed measured here, ${(WORLDPOP_BYTES_PER_SECOND/1e3).toFixed(0)} kB/s. `:''}`
-        +`Keep the laptop awake: the host ignores resume requests, so an interrupted download starts again from zero. Your browser `
-        +`downloads it from data.worldpop.org, which sends no CORS header. Then choose the downloaded file below. `
-        +(g2?`Global2 ${esc(GLOBAL2.release)}. ${esc(GLOBAL2.note)} ${esc(GLOBAL2.licence)} Cite: ${esc(GLOBAL2.citation)}. <a href="${esc(GLOBAL2.listing)}" target="_blank" rel="noopener noreferrer">WorldPop’s listing</a>, as read on ${esc(GLOBAL2.takenAt)}.</p>`
-          :`Global1, unconstrained population, 100 m. ${esc(WORLDPOP_LICENCE)} Catalogue of ${esc(WORLDPOP_TAKEN)}.</p>`);};
-    const populationHtml=()=>{
-      const rasters=rastersNow();
-      // ACROSS A BORDER (experiment 204): the area's countries are the choice, and the limit is said. One file is read.
-      const several=upstream.length>1;
-      const ask=stated?'':(several?`<p class="muted">The study area lies in ${upstream.map(c=>esc(countryName(c))).join(' and ')}. Each source `
-          +`publishes one file per country, and this step reads one: the part of the area in the other ${upstream.length>2?'countries':'country'} `
-          +`will have no population from it.</p>`:'')
-        +`<label class="field-label" for="population-country">${several?'Whose file to download':'The study area’s country'}</label>`
-        +`<select id="population-country"><option value="" ${country?'':'selected'}>Choose a country…</option>`
-        +(several?COUNTRIES.filter(c=>upstream.includes(c.iso)):COUNTRIES).map(c=>`<option value="${c.iso}" ${c.iso===country?'selected':''}>${esc(c.name)} (${c.iso})</option>`).join('')
-        +`</select>`+(several?'':`<p class="muted">Kept on the study area, which states it once for every step that needs it.</p>`);
-      const sourcePick=`<label class="field-label" for="population-source">Population source</label><select id="population-source">`
-        +`<option value="worldpop" ${popSource==='worldpop'?'selected':''}>WorldPop Global2 ${esc(GLOBAL2.release)} · every country, ${GLOBAL2.first}–${GLOBAL2.last}</option>`
-        +`<option value="worldpop1" ${popSource==='worldpop1'?'selected':''}>WorldPop Global1 · every country, 2000–2020</option>`
-        +`<option value="grid3" ${popSource==='grid3'?'selected':''}>GRID3 · sub-Saharan Africa, 2025</option>`
-        +`<option value="ghs" ${popSource==='ghs'?'selected':''}>GHS-POP (JRC) · every country, 1975–2030, read for the area only</option></select>`;
-      // GHS-POP NEEDS NO COUNTRY: one grid of the world, read for the study area's window by HTTP range.
-      if(popSource==='ghs')return `<h3>Population (GHS-POP)</h3>`+sourcePick
-        +`<label class="field-label" for="ghs-epoch">Year</label><select id="ghs-epoch">`
-        +GHS_EPOCHS.map(e=>`<option value="${e}" ${e===ghsEpoch?'selected':''}>${e}${GHS_PROJECTED.has(e)?' (projected)':''}</option>`).join('')+`</select>`
-        +`<p><button type="button" class="button" id="ghs-read">Read the ${ghsEpoch} window from JRC's copy</button></p>`
-        +`<p class="muted">Reads only the part of the 12 GB global grid that covers the study area, from JRC's copy on Amazon Web Services; `
-        +`nothing is downloaded first. The area read is sent to that server. ${esc(GHS_NOTE)} ${esc(GHS_LICENCE)} Cite: ${esc(GHS_CITATION)}.</p>`;
-      return `<h3>Population (${popSource==='grid3'?'GRID3':'WorldPop'})${country?` for ${esc(countryName(country))}`:''}</h3>`
-        +(stated?`<p class="muted">The country is the study area’s.</p>`:ask)+sourcePick
-        +(!country?'':popSource==='grid3'?`<div class="extract-links" id="population-link">${grid3Link()}</div>`:rasters.length
-          ?`<label class="field-label" for="population-year">Year</label><select id="population-year">`
-            +rasters.map(r=>`<option value="${r.year}" ${r.year===yearNow()?'selected':''}>${r.year}</option>`).join('')
-            +`</select><div class="extract-links" id="population-link">${linkFor(yearNow())}</div>`
-          :`<p class="muted">No WorldPop raster is listed for ${esc(countryName(country))}.</p>`);
-    };
-    const wirePopulation=(block:HTMLElement)=>{
-      const chosen=block.querySelector<HTMLSelectElement>('#population-source');
-      if(chosen)chosen.onchange=()=>{popSource=chosen.value==='grid3'?'grid3':chosen.value==='ghs'?'ghs':chosen.value==='worldpop1'?'worldpop1':'worldpop';block.innerHTML=populationHtml();wirePopulation(block);};
-      const epoch=block.querySelector<HTMLSelectElement>('#ghs-epoch');
-      if(epoch)epoch.onchange=()=>{ghsEpoch=epoch.value;block.innerHTML=populationHtml();wirePopulation(block);};
-      // The URL path does the read: the address put where a person would type it, and read as they would.
-      block.querySelector<HTMLButtonElement>('#ghs-read')?.addEventListener('click',()=>{const dialog=block.closest('dialog');
-        const field=dialog?.querySelector<HTMLInputElement>('#raster-url'),read=dialog?.querySelector<HTMLButtonElement>('#raster-url-read');
-        if(!field||!read)return;field.value=ghsUrl(ghsEpoch);field.closest('details')?.setAttribute('open','');read.click();});
-      const year=block.querySelector<HTMLSelectElement>('#population-year');
-      if(year)year.onchange=()=>{popYear=year.value;block.querySelector('#population-link')!.innerHTML=linkFor(year.value);};
-      const pick=block.querySelector<HTMLSelectElement>('#population-country');
-      if(pick)pick.onchange=()=>{
-        country=pick.value;
+    // THE POPULATION PICKER (population-picker.ts, out of here 2026-12-02): which file to download for the study area's
+    // country. Kept on the study area where the area states no country.
+    const {html:populationHtml,wire:wirePopulation}=populationPicker({esc,stated,upstream,country:stated||node.params.populationCountry||'',
+      year:node.params.populationYear,held:node.params.asset?.provenance,
+      keepCountry:(country:string)=>{
         const origin=(()=>{const seen=new Set<string>(),queue=[n.id];while(queue.length){const id=queue.shift()!;if(seen.has(id))continue;seen.add(id);
           const node=workflow.nodes.find(x=>x.id===id);if(node?.type==='study_area')return node;for(const e of workflow.edges)if(e.to===id)queue.push(e.from);}return undefined;})();
         // Kept on the area only where it stated none: an area across a border already states its countries.
@@ -4451,10 +4379,7 @@ function prepareRasterStep(n:WorkflowNode<'raster_input'>){
           change(w=>{const t=getNode(w,origin.id,'study_area').params as {countries?:string[];country?:string};delete t.country;t.countries=[country];});
           // The area changed on purpose; a raster saved after it is still this dialog's to save.
           baseline=JSON.stringify(workflow);
-        }
-        block.innerHTML=populationHtml();wirePopulation(block);
-      };
-    };
+        }}});
     let baseline=JSON.stringify(workflow);
     const keptAsset=getNode(workflow,n.id,'raster_input').params.asset;
     const open=(kept?:Parameters<typeof openRasterEditor>[6])=>openRasterEditor(boundary,asset=>{if(JSON.stringify(workflow)!==baseline)throw new Error('The workflow changed. Open Configure\u2026 again.');return change(w=>{getNode(w,n.id,'raster_input').params.asset=asset;},{requirePersistence:true});},keptAsset,

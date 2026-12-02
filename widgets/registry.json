@@ -2262,7 +2262,7 @@
   {
    "id": "urn:fieldwork:widget:raster_input",
    "nodeType": "raster_input",
-   "currentVersion": "0.16.0",
+   "currentVersion": "0.17.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2388,6 +2388,11 @@
      "version": "0.16.0",
      "path": "widgets/releases/raster_input/0.16.0.json",
      "sha256": "acb23cf11aa1919d31ead75fcf01a4fddeceebea578bf4c470430ffcb1e44014"
+    },
+    {
+     "version": "0.17.0",
+     "path": "widgets/releases/raster_input/0.17.0.json",
+     "sha256": "e6ace7d0dce81730fd986786cc233cbfdb60cc0b3d43036237bb6a95b2410145"
     }
    ]
   },

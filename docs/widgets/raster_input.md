@@ -24,6 +24,12 @@ country the study area states, in either release, under *Population source*:
 | **Global2 R2025A** | every year, 2015 to 2030 | Constrained to settlements, 100 m, national totals scaled to the UN World Population Prospects 2024. An alpha release (September 2025) that WorldPop says may change. 242 countries. Cite doi:10.5258/SOTON/WP00839 |
 | **Global1** | every year, 2000 to 2020 | Unconstrained, 100 m |
 
+**Global2 also by age and sex, and at 1 km.** Under *What to download*, choose everyone of all ages, or one sex and age
+group: both sexes, females or males; under 1, 1 to 4, then five-year groups to 90 and over. At 100 m you can also take
+each sex of all ages. Choose 100 m or 1 km under *Resolution*. Each kind of file is its own WorldPop dataset, and the
+dialog gives its citation: 1 km totals doi:10.5258/SOTON/WP00840, age and sex at 100 m WP00841, at 1 km WP00842.
+WorldPop does not list their sizes, so the dialog gives none.
+
 Choose the year your project needs; a year chosen in one release stays chosen in the other where both publish it. The
 download link gives the file's size, where it is known, and the time it takes. The country is
 set once, on the study area; where the area states none, Configure… asks for it and keeps it there. **Across a
@@ -115,6 +121,11 @@ does not overlap the raster at all is refused.
 The sea-level example (EGM2008, the mean sea surface and DeltaDTM around Manila).
 
 ## History
+
+### 2026-12-02 · Population by age and sex, and at 1 km (0.17.0)
+
+WorldPop Global2's age-and-sex files and its 1 km files are offered beside the 100 m totals, each cited by its own
+dataset, and a downloaded one is recognised by its name. Before, only the 100 m totals were offered.
 
 ### 2026-11-23 · A copy on this device, where the window came from an address (0.15.0)
 
