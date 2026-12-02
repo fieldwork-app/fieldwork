@@ -498,12 +498,17 @@ export function tableDataKey(table:{rows:unknown[]}):string{return contentKey('t
  *  every save, so an edited outline gets a new key and a stale one can never stand in for it. */
 /** A SATELLITE CATALOG SEARCH, kept in the payload store like a table (experiment 182): sixteen years of MODIS over Rio
  *  de Janeiro is 2,891 items and 5.9 MB, more than the whole of local storage. */
+/** A KEY MADE ONCE PER OBJECT (an outside review of 0.203 to 0.210, 2026-12-02): every save stringified and hashed every
+ *  kept search, 85 MB for one literature search, on each edit. A search and an appraisal are replaced, never changed in
+ *  place, by every editor that writes them, so the same object always has the same key. */
+const keyOfObject=new WeakMap<object,string>();
+const keyedOnce=(value:object,make:()=>string)=>{let k=keyOfObject.get(value);if(k===undefined){k=make();keyOfObject.set(value,k);}return k;};
 export function searchPayloadKey(search:{items?:unknown[]}):string{
-  return contentKey('search',search.items?.length??0,search);
+  return keyedOnce(search,()=>contentKey('search',search.items?.length??0,search));
 }
 /** APPRAISE WORKS' DECISIONS, kept by content (0.210): screening 25,634 works is 25,634 decisions at the first stage. */
 export function appraisalPayloadKey(appraisal:{decisions?:unknown[]}):string{
-  return contentKey('appraisal',appraisal.decisions?.length??0,appraisal);
+  return keyedOnce(appraisal,()=>contentKey('appraisal',appraisal.decisions?.length??0,appraisal));
 }
 /** ANY STEP'S LARGE DATA, keyed by its content (2026-11-10): the worked examples' points and networks are built into
  *  the application and were nonetheless saved inline in every workflow, twice, 1.6 MB of a 5 MB store for the
@@ -595,12 +600,17 @@ export function payloadsOf(params:Record<string,unknown>):[string,unknown][]{
  *  stopped referencing: there is no reference counting, and deleting a payload another workflow
  *  may hold is the one failure worse than keeping an orphan. Both are recorded rather than
  *  half-done. */
-export interface HeldPayload {data:unknown; ref:unknown}
+export interface HeldPayload {data:unknown; ref:unknown;
+  /** Which other kept payloads the node held before the edit: one gone after it is a clear, and its reference goes too. */
+  held?:Record<string,boolean>}
+/** Each kind of kept payload beside the reference that names it in the store. */
+const KEPT_PAIRS=[['geometry','areaRef'],['search','searchRef'],['appraisal','appraisalRef'],['sourceTable','sourceRef'],
+  ['dictionary','dictionaryRef']] as const;
 /** What each node holds RIGHT NOW, captured before an edit runs. Reference identity is the whole
  *  point, so this must be taken from the live workflow and never from a clone. */
 export const heldPayloadsOf=(w:{nodes:readonly {id:string;params:unknown}[]}):Map<string,HeldPayload>=>
-  new Map(w.nodes.map(n=>[n.id,{data:(n.params as Record<string,unknown>)?.data,
-    ref:(n.params as Record<string,unknown>)?.dataRef}]));
+  new Map(w.nodes.map(n=>{const p=(n.params as Record<string,unknown>)??{};
+    return [n.id,{data:p.data,ref:p.dataRef,held:Object.fromEntries(KEPT_PAIRS.map(([field])=>[field,p[field]!==undefined&&p[field]!==null]))}];}));
 
 export function reconcilePayloadRefs(before:Map<string,HeldPayload>,
   w:{nodes:readonly {id:string;params:unknown}[]}):void{
@@ -608,6 +618,9 @@ export function reconcilePayloadRefs(before:Map<string,HeldPayload>,
     const was=before.get(node.id);
     if(!was)continue;                                    // a node added by this edit, not rewritten
     const params=node.params as Record<string,unknown>;
+    // DATA CLEARED IN THIS EDIT TAKES ITS REFERENCE WITH IT, or the next load would put the cleared data back.
+    for(const [field,ref] of KEPT_PAIRS)if(was.held?.[field]&&(params[field]===undefined||params[field]===null))delete params[ref];
+    if(was.data!==undefined&&params.data===undefined)delete params.dataRef;
     if(typeof params.dataRef!=='string'||params.dataRef!==was.ref)continue;
     if(params.data===was.data)continue;
     delete params.dataRef;
@@ -694,4 +707,58 @@ export function hydrateWorkflow(raw:unknown,datasets:Record<string,unknown>,clon
   if(missing.length)throw new Error(`Shared input data is missing for ${missing.join(', ')}. `
     +'The project holds a reference to data this device no longer has. Import the project again, or the workflow it came from.');
   return {...raw,nodes};
+}
+
+/** WHERE EACH STEP'S LARGE DATA GOES: a reference by content, so the data is kept in the payload store and the workflow
+ *  in the workspace store holds the reference. One function for save and for import (2026-12-01): an imported project
+ *  was written whole into local storage, so the open-access example, 115.7 MB, could not be imported at all. */
+export function assignPayloadRefs(workflow:{nodes:{type:string;params:unknown}[]}):void{
+  // TABLES ARE KEPT IN THE DATASET STORE, by content, like every other input's data: inline, a wide file of 92 columns
+  // already failed to save, and no larger table could (experiment 175). A table with no rows here -- one fetched and
+  // not yet read on this device -- has nothing to keep.
+  for(const node of workflow.nodes){
+    if(node.type!=='table_input')continue;
+    const params=node.params as {data?:{rows?:unknown[]};dataRef?:string};
+    if(params.data?.rows?.length){const key=tableDataKey(params.data as {rows:unknown[]});if(params.dataRef!==key)params.dataRef=key;}
+    // A REFERENCE WITHOUT ITS DATA IS KEPT (an outside review of 0.203 to 0.210, 2026-12-02): a project exported without
+    // some payloads carries their references, and deleting them here left the step no way back to its data. A table
+    // present with no rows still has nothing to keep; data cleared in an edit is seen by reconcilePayloadRefs.
+    else if(params.data!==undefined)delete params.dataRef;
+  }
+  // AN ACQUIRED STUDY AREA'S OUTLINE goes the same way, keyed by its content on every save: a published jurisdiction is
+  // what runs large (Uganda at ADM0, 1.4 MB), as an acquired polygon layer is. A shape drawn by hand stays inline, where
+  // it is small and is read as it sits.
+  for(const node of workflow.nodes){
+    if(node.type!=='study_area')continue;
+    const params=node.params as {source?:string;geometry?:unknown;revisions?:unknown;areaRef?:string;boundary?:unknown};
+    if(params.source==='drawn'&&params.geometry&&params.boundary){const key=areaPayloadKey(params as {geometry:unknown});if(params.areaRef!==key)params.areaRef=key;}
+    else if(params.geometry!==undefined)delete params.areaRef;
+  }
+  // EVERY OTHER STEP'S LARGE DATA goes the same way, whatever brought it: a worked example's points or street network as
+  // much as a download (2026-11-10, a practitioner's store at 4.5 MB of 5.2 MB). A reference a download gave is kept; a
+  // key made here is remade when the data changes.
+  for(const node of workflow.nodes){
+    if(node.type==='table_input')continue;
+    const params=node.params as {data?:unknown;dataRef?:string};
+    if(params.data===undefined||params.data===null||typeof params.data!=='object')continue;
+    if(params.dataRef&&!params.dataRef.startsWith('data-'))continue;
+    if(JSON.stringify(params.data).length<INLINE_DATA_LIMIT){if(params.dataRef?.startsWith('data-'))delete params.dataRef;continue;}
+    const key=dataPayloadKey(params.data);if(params.dataRef!==key)params.dataRef=key;
+  }
+  // A CATALOG SEARCH'S ITEMS go the same way (experiment 182): sixteen years of MODIS is 5.9 MB, more than local
+  // storage holds, and a node that could not be saved was added on screen and lost.
+  for(const node of workflow.nodes){
+    // A LITERATURE SEARCH TOO (0.210): every page read, three terms gave 85 MB, and a search kept inline could not be saved.
+    if(node.type!=='search_satellite_catalog'&&node.type!=='find_literature_for_terms')continue;
+    const params=node.params as {search?:{items?:unknown[]};searchRef?:string};
+    if(params.search){const key=searchPayloadKey(params.search);if(params.searchRef!==key)params.searchRef=key;}
+    else if(params.search===null)delete params.searchRef;
+  }
+  // APPRAISE WORKS' DECISIONS go the same way (0.210).
+  for(const node of workflow.nodes){
+    if(node.type!=='appraise_works')continue;
+    const params=node.params as {appraisal?:{decisions?:unknown[]};appraisalRef?:string};
+    if(params.appraisal){const key=appraisalPayloadKey(params.appraisal);if(params.appraisalRef!==key)params.appraisalRef=key;}
+    else if(params.appraisal===null)delete params.appraisalRef;
+  }
 }

@@ -85,3 +85,38 @@ test('hydration is not an edit: putting the payload back under its own digest ke
   // the node goes inline, which costs storage and never costs data.
   assert.equal(w.nodes[0].params.dataRef,undefined);
 });
+
+/** A REFERENCE WITHOUT ITS DATA IS KEPT, AND A KEY IS NOT REMADE FOR DATA THAT DID NOT CHANGE (an outside review of 0.203
+ *  to 0.210, 2026-12-02): a project exported without some payloads carries their references, and import deleted them, so
+ *  the steps lost the way back to their data; and every save stringified and hashed every kept payload, a literature
+ *  search of 85 MB on each edit. Clearing a step's data still drops its reference: that is an edit, seen by
+ *  reconcilePayloadRefs. */
+test('a reference whose data is not inline is kept on save and import',async()=>{
+  const {assignPayloadRefs}=await import('../build/project.js');
+  const w={nodes:[
+    {id:'t',type:'table_input',params:{dataRef:'table-3-abc'}},
+    {id:'a',type:'study_area',params:{source:'acquired',areaRef:'area-9-abc'}},
+    {id:'l',type:'find_literature_for_terms',params:{searchRef:'search-2-abc'}},
+    {id:'p',type:'appraise_works',params:{appraisalRef:'appraisal-1-abc'}}]};
+  assignPayloadRefs(w);
+  assert.deepEqual(w.nodes.map(n=>Object.values(n.params).find(v=>typeof v==='string'&&/-abc$/.test(v))),
+    ['table-3-abc','area-9-abc','search-2-abc','appraisal-1-abc']);
+});
+test('clearing a step\'s kept data in an edit drops its reference',async()=>{
+  const {heldPayloadsOf,reconcilePayloadRefs}=await import('../build/project.js');
+  const search={items:[]},appraisal={decisions:[]};
+  const w={nodes:[{id:'l',params:{search,searchRef:'search-0-x'}},{id:'p',params:{appraisal,appraisalRef:'appraisal-0-y'}}]};
+  const before=heldPayloadsOf(w);
+  delete w.nodes[0].params.search;delete w.nodes[1].params.appraisal;
+  reconcilePayloadRefs(before,w);
+  assert.equal(w.nodes[0].params.searchRef,undefined);assert.equal(w.nodes[1].params.appraisalRef,undefined);
+});
+test('a search\'s key is made once for the same search, not on every save',async()=>{
+  const {searchPayloadKey}=await import('../build/project.js');
+  const search={items:[{works:Array.from({length:2000},(_,i)=>({key:`10.1/${i}`,title:'t'.repeat(200)}))}]};
+  const stringify=JSON.stringify;let big=0;
+  JSON.stringify=(v,...rest)=>{if(v===search)big++;return stringify(v,...rest);};
+  try{const k1=searchPayloadKey(search),k2=searchPayloadKey(search);assert.equal(k1,k2);}finally{JSON.stringify=stringify;}
+  assert.equal(big,1,'stringified once');
+  assert.notEqual(searchPayloadKey({...search}),undefined);
+});
