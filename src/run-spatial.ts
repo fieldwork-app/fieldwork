@@ -172,7 +172,7 @@ export async function runJoinTableToArea(ctx:StepContext<'join_table_to_area'>):
   // to match every other widget that takes rows. Reading `inputs.table` here cost a run
   // that failed with "Cannot read properties of undefined" and named neither port.
   const table=inputs.records as unknown as import('./data-table.js').DataTable;
-  const keyField=node.params.keyField||keyColumnForRun(table,units,node.params.normalisation??'fuzzy');
+  const keyField=node.params.keyField||keyColumnForRun(table,units,node.params.normalisation??'fuzzy',node.params.valueColumn);
   const joined=joinTableToAreas(units,table,
     {keyField,normalisation:node.params.normalisation,
       categoryField:node.params.categoryField,frameField:node.params.frameField,

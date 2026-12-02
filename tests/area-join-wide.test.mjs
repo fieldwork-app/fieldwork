@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {joinTableToAreas} from '../build/area-join.js';
+import {joinTableToAreas,keyColumnForRun} from '../build/area-join.js';
 
 /** JOIN TABLE TO AREA ON A WIDE FILE (group C, decided 2026-11-29). A melted table holds each county three times, once
  *  per column, so the join kept whichever stored row came first and called the rest "more than one row" for every
@@ -28,4 +28,12 @@ test('with none chosen, the file\'s first column is mapped, and said to be',()=>
 });
 test('a column the file does not have is refused by name',()=>{
   assert.throws(()=>joinTableToAreas(units,counties,{keyField:'county',valueColumn:'elderly'}),/no column "elderly" to map\. Its columns are total, male, female/);
+});
+
+/** THE KEY COLUMN FOUND ON A WIDE FILE TOO (an outside review of 0.203 to 0.210, 2026-12-02): with no column named, the
+ *  guess read the melted table, a county once per column, and refused the file as finer than the study area. */
+test('with no key column named, a wide file\'s key column is found and the join runs',()=>{
+  assert.equal(keyColumnForRun(counties,units,'fuzzy'),'county');
+  const r=joinTableToAreas(units,counties,{keyField:keyColumnForRun(counties,units,'fuzzy')});
+  assert.equal(valueOf(r,'Beta'),200);
 });
