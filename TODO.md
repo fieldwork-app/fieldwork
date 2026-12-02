@@ -168,6 +168,20 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
 7. Also queued today, below: the Sierra Leone heat map; the audit of exercised and unexercised widget features; fewer
    satellite files read per period; the FETP informatics training's candidates
    ([the reading](docs/research/fetp-informatics-training-2026-12-01.md)).
+8. **An ecological niche model for urban dengue, for the Brazil dengue example** (the practitioner, 2026-12-02:
+   *"Something to consider for the Brazil dengue in terms of ecological niche model for dengue, ideas from ChatGPT"*).
+   Recorded as a consideration, not a plan. ChatGPT's notes separate three models (where the vector can live, where
+   transmission can happen, where people are infected) and suggest starting from a presence-and-background suitability
+   model (MaxEnt) before mechanistic and agent-based ones; a temperature curve for transmission (Mordecai and others,
+   2017, peak near 29 °C for *Aedes aegypti*); open layers (Sentinel-2, Landsat ground temperature, OpenStreetMap,
+   WorldPop, ERA5-Land, CHIRPS, GBIF occurrences); urban studies in Medellín, Guangzhou and Rio de Janeiro; two
+   repositories, an agent-based dengue model and a Fortaleza mobility model. **None of it checked yet:** several
+   citations came without links, the repositories' code and licences are unaudited by ChatGPT's own account, and each
+   source must be found open before it is cited. What Fieldwork already holds: the example's dengue by municipality and
+   week, ground temperature beside elevation (experiment 235), WorldPop, the satellite catalog, the agent-based model
+   (experiment 220), and spatial autocorrelation queued over Rio (item 2). The gap a niche model needs first is presence
+   records of the vector (ovitraps or GBIF), which the example does not hold. To be an experiment before anything is
+   built.
 
 ## Next, in order (2026-11-20; each item's status checked against the releases 2026-11-26)
 
