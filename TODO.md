@@ -118,7 +118,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   1980, free from IARC); the original study, Mack and others 1976, cited as closed. `bdendo`, the 1:4 data, waits for
   conditional logistic regression. Written as an experiment first; two downloads to ask for, the package and the book.
 - **0.213:** the audit of exercised and unexercised widget features; Edit records out of Data quality; the Botswana
-  walkthrough; then spatial statistics, neighbours by queen contiguity with the nearest for islands.
+  walkthrough; then spatial statistics, neighbours by queen contiguity with the nearest for islands; then experiment
+  238, an ecological niche model for urban dengue in the Brazil dengue example (item 8 below; the practitioner,
+  2026-12-02: *"Let's add this as a next experiment in TODO so we can include in a batch"*).
 - **0.214:** *"let's explore our options, go back to experiment"*: experiment 220 reopened with 236.
 - **0.215:** Nigeria's microplanning. **0.216:** London ozone's regression, Snow's deaths per house, trend and sample
   size.
@@ -180,8 +182,11 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
    source must be found open before it is cited. What Fieldwork already holds: the example's dengue by municipality and
    week, ground temperature beside elevation (experiment 235), WorldPop, the satellite catalog, the agent-based model
    (experiment 220), and spatial autocorrelation queued over Rio (item 2). The gap a niche model needs first is presence
-   records of the vector (ovitraps or GBIF), which the example does not hold. To be an experiment before anything is
-   built.
+   records of the vector (ovitraps or GBIF), which the example does not hold. **Experiment 238, in 0.213**, written
+   before anything is built. Its first steps: the cited sources found, each read from an open copy or its gap stated;
+   open *Aedes* presence records for Rio de Janeiro looked for (downloads asked for first); the widgets that already
+   read ground temperature and rasters inventoried by input and output, the temperature curve weighed as an extension of
+   the closest one; and what a suitability surface must not be read as (cases, or risk) stated before any result.
 
 ## Next, in order (2026-11-20; each item's status checked against the releases 2026-11-26)
 
