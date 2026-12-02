@@ -128,6 +128,12 @@ identity through a reload with the risk written plainly, or stop keeping it.
 - **K2** (2026-12-02): a failed file stops the lanes from taking another. Test: in `satellite-sample.test.mjs`
   (started 20 files of 20 before, 3 after: the failed one and the two already in flight).
 
+- **C3, P4** (2026-12-02): a count above 600,000 is refused before deriving, in an identity file and in a sealed file's
+  passphrase entry; every update of an identity seals at 600,000. No floor: Fieldwork has written 600,000 since the
+  first identity file (2026-11-16), so a file with fewer was made elsewhere by someone holding its passphrase, and its
+  next update raises it. Tests: in `identity-file.test.mjs` and `sealed-file.test.mjs` (still deriving after 2 s
+  before; refused at once after).
+
 
 ## What this does not establish
 

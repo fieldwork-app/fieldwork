@@ -155,3 +155,19 @@ test('an ORCID iD added to an identity file later keeps the key; a wrong one is 
   await assert.rejects(()=>id.updateIdentityFile(file,PASS,{orcid:'0000-0002-1825-0098'}),/check digit/);
   assert.equal((await id.updateIdentityFile(added.file,PASS,{orcid:''})).identity.profile.orcid,undefined);
 });
+
+/** KEY-DERIVATION ROUNDS ARE THE FILE'S WORD, WITHIN FIELDWORK'S (the independent review of 2026-12-02, C3 and P4). A
+ *  count past the 600,000 Fieldwork writes made opening take minutes with no way to cancel; and a file with few rounds
+ *  kept them through every update. Now more than 600,000 is refused at once, and every update seals at 600,000. */
+const within=(promise,ms)=>Promise.race([promise.then(()=>'opened',e=>e.message),new Promise(r=>setTimeout(()=>r(`still deriving after ${ms} ms`),ms))]);
+test('an identity file asking for a billion rounds is refused at once',async()=>{
+  const {file}=await id.createIdentityFile({name:'A. Field'},PASS,FAST);
+  const outer=JSON.parse(file);outer.kdf.iterations=1_000_000_000;
+  assert.match(await within(id.openIdentityFile(JSON.stringify(outer),PASS),2000),/1,000,000,000 rounds.*more than the 600,000/);
+});
+test('an update seals again at the rounds Fieldwork uses, whatever the file had',async()=>{
+  const {file}=await id.createIdentityFile({name:'A. Field'},PASS,FAST);
+  assert.equal(JSON.parse(file).kdf.iterations,1000);
+  const updated=await id.updateIdentityFile(file,PASS,{orcid:null});
+  assert.equal(JSON.parse(updated.file).kdf.iterations,id.KDF_ITERATIONS);
+});

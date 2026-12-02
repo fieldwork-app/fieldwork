@@ -40,6 +40,9 @@ shown in a local build is not a claim that it has been published.
     damaged: one cell address had made a table 12 million columns wide.
   - Sample satellite files at points stops starting files once one has failed; the other lanes had gone on reading every
     remaining file for a run that had already stopped.
+  - An identity file or sealed file asking for more key-derivation rounds than the 600,000 Fieldwork writes is refused
+    at once; it had taken minutes to open with no way to cancel. Every change to an identity file seals it again at
+    600,000 rounds, so a file with fewer no longer keeps them.
 - **Fixed, Safari (the practitioner, 2026-12-02, on 0.211.0, a screenshot):** a detached manual over a dialog, such as
   Credentials, was cut off at the dialog's edge. Inside a dialog the manual is now shown in the browser's top layer,
   where nothing clips it, and is set beside the dialog (left, right, below or above, whichever has room) so it does not

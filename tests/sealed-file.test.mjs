@@ -88,3 +88,16 @@ test('a member\'s key is in the statement they sign; a statement signed before i
   assert.equal(memberStatement({...before,sealKey:'KEY'}),'{"login":"afield","name":"A. Field","orcid":null,"affiliations":[],"sealKey":"KEY"}');
   assert.equal(readMembers([{login:'afield',role:'co-author',since:'2026-11-21',sealKey:'KEY'}])[0].sealKey,'KEY');
 });
+
+/** A SEALED FILE'S ROUNDS, WITHIN FIELDWORK'S (the independent review of 2026-12-02, P4): a passphrase entry asking for
+ *  more rounds than Fieldwork writes is refused before deriving, rather than taking minutes with no way to cancel. */
+test('a sealed file whose passphrase entry asks for a billion rounds is refused at once',async()=>{
+  const sealed=await sealBytes(bytes,content,{passphrase:'correct horse battery',iterations:1000});
+  const length=Buffer.from(sealed).readUInt32BE(9),head=Buffer.from(sealed).subarray(13,13+length).toString();
+  const forged=Buffer.from(head.replace('"iterations":1000,','"iterations":1000000000,'));
+  const out=Buffer.alloc(13);Buffer.from(sealed).copy(out,0,0,13);out.writeUInt32BE(forged.length,9);
+  const file=Buffer.concat([out,forged,Buffer.from(sealed).subarray(13+length)]);
+  const said=await Promise.race([openSealed(new Uint8Array(file),{passphrase:'correct horse battery'}).then(()=>'opened',e=>e.message),
+    new Promise(r=>setTimeout(()=>r('still deriving after 2000 ms'),2000))]);
+  assert.match(said,/1,000,000,000 rounds.*more than the 600,000/);
+});
