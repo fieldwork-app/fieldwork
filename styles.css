@@ -1947,3 +1947,9 @@ tr.detect-signal-row td{font-weight:700}
 .shared-computer{margin:14px 0}.shared-computer .checkbox-row{display:flex;gap:8px;align-items:flex-start;font-size:14px}.shared-computer .checkbox-row input,#credential-dialog .shared-computer .checkbox-row input{width:auto;flex:none;margin:3px 0 0}.shared-computer .checkbox-row{justify-content:flex-start;text-align:left;font-weight:600}.shared-computer p{margin:4px 0 0 24px}
 /* THE TESTS, FOLDED (0.212 item 1): a closed section under the estimates. */
 details.two-by-two-tests-fold{margin-top:12px}details.two-by-two-tests-fold>summary{cursor:pointer;font-size:14px;font-weight:600}
+/* THE TWO-BY-TWO FIGURE AS TABLES (the practitioner, 2026-12-02, a screenshot): inset from the panel edge, each table as wide
+   as its content, and a counted value a cell of its row: .tbt-value is block only inside the letter-and-count grid. */
+.results-panel .two-by-two-figure{padding:0 17px}
+[data-figure="two-by-two"]{align-items:flex-start}
+[data-figure="two-by-two"] table{width:auto;max-width:100%}
+[data-figure="two-by-two"] td.tbt-value{display:table-cell}

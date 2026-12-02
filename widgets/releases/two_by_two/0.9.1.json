@@ -128,6 +128,10 @@
   {
    "kind": "changed",
    "description": "The tests fold under the estimates: a closed Statistical tests section, here and in the write-up figure, with no p value above an estimate. Where the smallest expected count is under 5, the section's label says Fisher's exact test applies. Fisher's p is not promoted beside the estimates (experiment 237). Nothing computed changes; the receipt and the Methods note carry every test as before."
+  },
+  {
+   "kind": "fixed",
+   "description": "The figure laid out as tables (the practitioner, 2026-12-02, a screenshot): inset from the results panel's edge, which had cut off its first letters; each table as wide as its content rather than the whole panel; and each count in the pairs, strata and estimates tables a cell of its row, where a rule meant for the letter-and-count grid had set every value on a line of its own."
   }
  ],
  "evidence": {
