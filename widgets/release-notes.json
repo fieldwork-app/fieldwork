@@ -985,6 +985,10 @@
     {
      "kind": "fixed",
      "description": "Copilot's third review of PR #16: strata are read in one pass over the table (a filter per stratum read a 50,000-row line list 50,000 times over); the Methods note writes the Mantel-Haenszel and conditional MLE bounds it has and why the interval is not whole, never a zero for a bound not computed; with nobody of one outcome, the conditional MLE is said to be not estimable rather than past the enumeration limit."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's fourth review of PR #16: the Methods note writes the Mantel-Haenszel chi-square across strata over the strata, each with its own letters, where it had the one-table formula on the crude cells beside the adjusted figure (12.98 by that formula against 13.25 reported); the Yates and corrected Mantel-Haenszel formulas show the correction stopping at zero, as the kernel computes it; a matched odds ratio at 90% or 99% says in the note, as in the result, that its exact interval is computed at 95% only."
     }
    ],
    "breaking": false,

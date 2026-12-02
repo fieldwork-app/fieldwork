@@ -70,6 +70,13 @@ test('detaching its manual sets Credentials beside it, and the dialog moves by i
   const x=before.x+before.width-30,y=grip.y+grip.height/2;
   await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+120,y+20,{steps:8});await page.mouse.up();
   expect((await dialog.boundingBox()).x-before.x,'moved by an empty part').toBeGreaterThan(80);
+  // A DRAG THE BROWSER CANCELS ENDS THERE (Copilot's review of PR #16): no pointerup comes, and the dialog must not
+  // follow the pointer afterwards.
+  before=await dialog.boundingBox();
+  await page.mouse.move(before.x+before.width-30,y);await page.mouse.down();
+  await dialog.evaluate(d=>d.dispatchEvent(new PointerEvent('pointercancel',{pointerId:1,bubbles:true})));
+  await page.mouse.move(before.x+before.width-30-150,y+40,{steps:8});await page.mouse.up();
+  expect(Math.abs((await dialog.boundingBox()).x-before.x),'still after a cancelled drag').toBeLessThan(2);
   // A FIELD STILL TAKES TYPING, the manual still closes, and Escape closes the dialog.
   await dialog.locator('#credential-password').fill('example');
   await expect(dialog.locator('#credential-password')).toHaveValue('example');

@@ -495,7 +495,13 @@ export function twoByTwoEquationNote(result:TwoByTwoResult,nodeId:string,
         +`\n\n$$\\mathrm{OR_{pairs}} = \\frac{b}{c}$$`
         +(estimate.unavailable?`\n\nNot computed: ${estimate.unavailable}`
           :`\n\n$$\\frac{${result.matched?.pairs.caseOnly}}{${result.matched?.pairs.controlOnly}} = ${round(estimate.value??0,2)}`
-            +(estimate.lower!==null&&estimate.upper!==null?`, \\quad ${round(estimate.lower,2)} \\text{ to } ${round(estimate.upper,2)} \\quad (${estimate.level}\\%)`:'')+`$$`);
+            +(estimate.lower!==null&&estimate.upper!==null
+              ?`, \\quad ${round(estimate.lower,2)} \\text{ to } ${round(estimate.upper,2)} \\quad (${estimate.level}\\%)$$`
+              // THE BOUNDS IT HAS AND WHY THE REST ARE NOT (Copilot's review of PR #16): the exact interval is computed at
+              // 95% only, and at 90% or 99% the note says so as the result does.
+              :`$$`+(estimate.lower!==null?` Lower bound ${round(estimate.lower,2)} (${estimate.level}%).`:'')
+                +(estimate.upper!==null?` Upper bound ${round(estimate.upper,2)} (${estimate.level}%).`:'')
+                +` ${estimate.intervalUnavailable??`Its ${estimate.level}% interval was not computed.`}`));
     else if(estimate.name==='odds ratio, conditional MLE')
       // AN EXACT ESTIMATE HAS NO CLOSED FORM: what it solves is written, and its value and bounds stated. psi is the
       // ratio sought, the expected a taken under the noncentral hypergeometric distribution with these margins.
@@ -516,18 +522,26 @@ export function twoByTwoEquationNote(result:TwoByTwoResult,nodeId:string,
   const tests=(result.tests??[]).filter(test=>!test.unavailable);
   if(tests.length){
     const margins='(a+b)(c+d)(a+c)(b+d)';
+    // BY THE TEST'S NAME, NOT ITS METHOD (Copilot's review of PR #16): the Mantel-Haenszel chi-square across strata shares
+    // its method with the one-table test and is computed over the strata, each with its own letters, as the kernel's
+    // stratified_mh_chi_square is. Both corrections stop at zero, as the kernel's do.
+    const across=`\\sum_i \\frac{a_i d_i - b_i c_i}{n_i}`,
+      variance=`\\sum_i \\frac{(a_i+b_i)(c_i+d_i)(a_i+c_i)(b_i+d_i)}{n_i^2(n_i-1)}`;
     const FORMULA:Record<string,string>={
-      'Pearson chi-square':`\\chi^2 = \\frac{n(ad-bc)^2}{${margins}}`,
-      'Mantel-Haenszel chi-square':`\\chi^2_{\\mathrm{MH}} = \\frac{(n-1)(ad-bc)^2}{${margins}}`,
-      'Yates corrected chi-square':`\\chi^2_{\\mathrm{Yates}} = \\frac{n\\left(\\lvert ad-bc\\rvert - n/2\\right)^2}{${margins}}`};
+      'chi-square, uncorrected':`\\chi^2 = \\frac{n(ad-bc)^2}{${margins}}`,
+      'chi-square, Mantel-Haenszel':`\\chi^2_{\\mathrm{MH}} = \\frac{(n-1)(ad-bc)^2}{${margins}}`,
+      'chi-square, corrected':`\\chi^2_{\\mathrm{Yates}} = \\frac{n\\left(\\max\\left(0,\\, \\lvert ad-bc\\rvert - n/2\\right)\\right)^2}{${margins}}`,
+      'chi-square, Mantel-Haenszel, across strata':`\\chi^2_{\\mathrm{MH}} = \\frac{\\left(${across}\\right)^2}{${variance}}`,
+      'chi-square, Mantel-Haenszel, across strata, corrected':
+        `\\chi^2_{\\mathrm{MH}} = \\frac{\\left(\\max\\left(0,\\, \\left\\lvert ${across} \\right\\rvert - \\tfrac{1}{2}\\right)\\right)^2}{${variance}}`};
     text+=`\n\nThe tests against no association, with $n = a+b+c+d = ${said(a+b+c+d)}$:`;
     for(const test of tests){
       used.push(test.method);
       const p=(v:number)=>v<0.0001?'< 0.0001':`= ${v.toFixed(4)}`;
       const ps=[test.oneTailed===null?'':`one-tailed $p ${p(test.oneTailed)}$`,
         test.twoTailed===null?'':`two-tailed $p ${p(test.twoTailed)}$`].filter(Boolean).join(', ');
-      text+=FORMULA[test.method]
-        ?`\n\n**${test.name}**, ${test.method}:\n\n$$${FORMULA[test.method]} = ${round(test.statistic??0,2)}$$\n\n${ps}.`
+      text+=FORMULA[test.name]
+        ?`\n\n**${test.name}**, ${test.method}:\n\n$$${FORMULA[test.name]} = ${round(test.statistic??0,2)}$$\n\n${ps}.`
         :`\n\n**${test.name}**, ${test.method}: ${ps}.`;
     }
     text+=`\n\nThe exact tests sum the hypergeometric probabilities of the tables sharing these margins: Fisher's, `

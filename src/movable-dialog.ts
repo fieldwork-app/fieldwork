@@ -30,7 +30,10 @@ export function makeMovable(dialog:HTMLDialogElement,handle:HTMLElement,key:stri
     const box=dialog.getBoundingClientRect(),dx=e.clientX-box.left,dy=e.clientY-box.top;
     from.setPointerCapture(e.pointerId);
     from.onpointermove=m=>keep(m.clientX-dx,m.clientY-dy);
-    from.onpointerup=()=>{from.onpointermove=null;from.onpointerup=null;};
+    // ENDED HOWEVER IT ENDS (Copilot's review of PR #16): a drag the browser cancels to scroll sends no pointerup, and
+    // the dialog went on following the pointer with no button down.
+    const end=()=>{from.onpointermove=null;from.onpointerup=null;from.onpointercancel=null;from.onlostpointercapture=null;};
+    from.onpointerup=end;from.onpointercancel=end;from.onlostpointercapture=end;
   };
   handle.onpointerdown=e=>{
     if((e.target as HTMLElement).closest('button,a,input,select,textarea'))return;

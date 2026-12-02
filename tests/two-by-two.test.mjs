@@ -356,3 +356,34 @@ test('with nobody of one outcome the conditional MLE is said to be not estimable
     rows:[['y','ill',10],['y','well',0],['n','ill',20],['n','well',0]].map(([e,o,value])=>({key:{e,o},value}))},REQ);
   for(const e of r.estimates.filter(e=>e.name==='odds ratio, conditional MLE')){assert.doesNotMatch(e.unavailable,/100,000/);assert.match(e.unavailable,/well/);}
 });
+test('the Methods note writes the across-strata Mantel-Haenszel chi-square over the strata, not the crude cells (Copilot, PR #16)',async()=>{
+  const {twoByTwoEquationNote}=await import('../build/equations.js');
+  const r=computeTwoByTwo(countTable([['young',10,90,5,95],['old',30,70,12,88],['mid',8,40,4,50]]),{...REQ,stratumColumn:'s'});
+  const text=twoByTwoEquationNote(r,'n').text;
+  const across=text.slice(text.indexOf('**chi-square, Mantel-Haenszel, across strata**'));
+  assert.ok(across.length<text.length,'the across-strata test is in the note');
+  const first=across.split('\n\n**')[0];
+  assert.match(first,/\\sum_i/,'its formula sums over the strata');assert.match(first,/= 13\.25/);
+  assert.doesNotMatch(first,/\(a\+b\)\(c\+d\)\(a\+c\)\(b\+d\)/,'not the one-table formula');
+  const corrected=text.slice(text.indexOf('**chi-square, Mantel-Haenszel, across strata, corrected**')).split('\n\n**')[0];
+  assert.match(corrected,/\\sum_i/);assert.match(corrected,/= 12\.31/);
+});
+test('the Methods note writes the Yates correction stopping at zero, as the kernel computes it (Copilot, PR #16)',async()=>{
+  const {twoByTwoEquationNote}=await import('../build/equations.js');
+  const r=computeTwoByTwo({kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,
+    rows:[['y','ill',1],['y','well',1],['n','ill',1],['n','well',1]].map(([e,o,value])=>({key:{e,o},value}))},REQ);
+  const yates=r.tests.find(t=>t.method==='Yates corrected chi-square');assert.equal(yates.statistic,0);
+  const text=twoByTwoEquationNote(r,'n').text;
+  const line=text.slice(text.indexOf('\\chi^2_{\\mathrm{Yates}}')).split('$$')[0];
+  assert.match(line,/\\max\\left\(0,/,'the correction stops at zero');assert.match(line,/= 0(\.00)?$/);
+});
+test('the Methods note says why a matched odds ratio has no interval at 90% (Copilot, PR #16)',async()=>{
+  const {twoByTwoEquationNote}=await import('../build/equations.js');
+  const rows=[];let s=0;const pair=(ce,ke)=>{s++;rows.push({key:{set:`s${s}`,e:ce?'y':'n',o:'case'},value:null},{key:{set:`s${s}`,e:ke?'y':'n',o:'control'},value:null});};
+  for(let i=0;i<15;i++)pair(1,0);for(let i=0;i<5;i++)pair(0,1);for(let i=0;i<5;i++)pair(0,0);
+  const r=computeTwoByTwo({kind:'data-table',keys:['set','e','o'],valueField:'v',rowCount:rows.length,missingValueCount:0,rows},
+    {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'case',nonCaseValue:'control',level:90,rowsAreSubjects:true,matchColumn:'set'});
+  const m=named(r,'odds ratio, matched pairs');assert.ok(m.intervalUnavailable,'the result says why');
+  const text=twoByTwoEquationNote(r,'n').text;
+  assert.ok(text.includes(m.intervalUnavailable),'the note says it too');
+});
