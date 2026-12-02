@@ -772,6 +772,7 @@ export function validateWorkflow(raw:unknown):Workflow {
     const renamed=n&&RENAMED_NODE_TYPES[n.type as RenamedNodeType];
     return renamed?{...n,type:renamed,sourceMigration:{fromType:n.type as RenamedNodeType,version:'1' as const}}:n;
   }) as typeof w.nodes;
+  const given=new Set([...w.nodes,...w.edges].map(x=>x?.id));
   migrateDeriveValue(w);
   migrateSatelliteSampler(w);
   migrateCollectedPolygons(w);
@@ -783,6 +784,7 @@ export function validateWorkflow(raw:unknown):Workflow {
   migrateOutputNodes(w);
   migrateGroupTableNulls(w);
   migrateSurveillanceDesign(w);
+  shortenMadeIds(w,given);
   // Every migration above has run, so a node still naming a retired widget is one that cannot be
   // migrated — and the practitioner's rule is that such a workflow ceases to work, naming the
   // widget. It used to fail further down as "Incompatible node connection", which told a reader
@@ -1819,6 +1821,21 @@ function migrateComparisonMap(w:Workflow):void{
  *  opens as what it did: the two Mean centers it was given, or made from its two point layers, three Measure distance
  *  steps (how far the centre moved, each centre to its nearest pump) and an Append rows of the three under its id and
  *  label, so whatever read its table reads theirs. How far each point moved is stated by the step that moved them. */
+/** IDS A MIGRATION MADE, WITHIN WHAT VALIDATION TAKES (an outside review of 0.203 to 0.210, 2026-12-02): migrations name
+ *  the steps and connectors they add by joining IDs, as Compare point sets' parts do, so a step whose own ID was long
+ *  opened as a workflow refused for an ID past 80 characters. Such an ID keeps its first 63 characters and gains a hash of
+ *  the whole, the same every time it opens; a step's new ID is carried to every connector naming it. */
+function shortenMadeIds(w:Workflow,given:Set<unknown>):void{
+  // Only IDs the migrations made: one that came in the file too long is still refused below, as it always was.
+  const LIMIT=80;
+  const short=(id:string)=>{let h=0x811c9dc5;for(let i=0;i<id.length;i++){h^=id.charCodeAt(i);h=Math.imul(h,0x01000193);}
+    return `${id.slice(0,63).replace(/-+$/,'')}-${(h>>>0).toString(16).padStart(8,'0')}`;};
+  const renamed=new Map<string,string>();
+  for(const n of w.nodes)if(typeof n?.id==='string'&&n.id.length>LIMIT&&!given.has(n.id)){const to=short(n.id);renamed.set(n.id,to);n.id=to;}
+  for(const e of w.edges){if(!e)continue;
+    if(renamed.has(e.from))e.from=renamed.get(e.from)!;if(renamed.has(e.to))e.to=renamed.get(e.to)!;
+    if(typeof e.id==='string'&&e.id.length>LIMIT&&!given.has(e.id))e.id=short(e.id);}
+}
 function migrateComparePointSets(w:Workflow):void{
   for(const step of w.nodes.filter(n=>n&&(n.type as string)==='compare_point_sets')){
     const p=step.params as {label?:string;zone?:number;hemisphere?:'north'|'south'};
