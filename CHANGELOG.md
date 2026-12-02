@@ -29,6 +29,8 @@ shown in a local build is not a claim that it has been published.
     out; keys this device sealed for before stay confirmed.
   - A release no longer discards the street network's kept OpenStreetMap downloads and their retrieval dates: the
     service worker clears earlier builds of Fieldwork only.
+  - A Stata file whose observation count does not fit in it is refused, saying what it claims; one had come in as
+    3,000,000 empty rows.
 - **Fixed, Safari (the practitioner, 2026-12-02, on 0.211.0, a screenshot):** a detached manual over a dialog, such as
   Credentials, was cut off at the dialog's edge. Inside a dialog the manual is now shown in the browser's top layer,
   where nothing clips it, and is set beside the dialog (left, right, below or above, whichever has room) so it does not

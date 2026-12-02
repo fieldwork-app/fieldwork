@@ -79,3 +79,15 @@ test('variable labels are read, as proposals for what each column means (experim
   assert.equal(old.labels[2],'Deaths in the period');
   assert.equal(old.labels[0],'');
 });
+
+/** A COUNT THE FILE CANNOT HOLD (the independent review of 2026-12-02, P6): an observation count larger than the
+ *  records the file has was read anyway, the start moved back into the header, and a 362-byte file came in as
+ *  3,000,000 rows, all blank but one. Refused, in both layouts, saying what the file claims. */
+for(const [name,make,at,write] of [['115',format115,6,(b,n)=>b.writeUInt32LE(n,6)],
+  ['118',format118,null,(b,n)=>b.writeBigUInt64LE(BigInt(n),b.indexOf('<N>')+3)]])
+  test(`format ${name}: an observation count the file is too short for is refused`,()=>{
+    const bytes=make();write(bytes,3_000_000);
+    assert.throws(()=>readStata(new Uint8Array(bytes)),/says it holds 3,000,000 observations/);
+    const one=make();write(one,4);
+    assert.throws(()=>readStata(new Uint8Array(one)),/says it holds 4 observations/);
+  });

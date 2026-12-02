@@ -109,6 +109,10 @@ identity through a reload with the risk written plainly, or stop keeping it.
 - **W2** (2026-12-02): activation deletes caches named `fieldwork-ts-…` (every build's, by `build.mjs`) other than its
   own, and nothing else. Test: `a-release-keeps-other-caches.test.mjs`, which runs the built `sw.js`.
 
+- **P6** (2026-12-02): a count whose records do not fit is refused in both layouts. Where the expansion fields cannot
+  be walked, the reader still takes the records from the end of the file, which a file without variable labels needs,
+  but never from before the formats. Tests: two in `stata.test.mjs`.
+
 
 ## What this does not establish
 
