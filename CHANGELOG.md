@@ -12,6 +12,11 @@ shown in a local build is not a claim that it has been published.
   mid-P intervals, is reported beside the cross-product one.
 - **Fixed, found 2026-11-15:** Two-by-two says a group with nobody in it without naming a risk, and says when the
   exposure column is empty in every row; Total within groups lists age groups, years and other numbered groups in order.
+- **Fixed, from Copilot's second review of PR #16:** a ring crossing itself through one of its own vertices is not
+  measured; more than 1,024 strata are said as such; grouped by a word and a number, the words keep their order; a box
+  pressed by keyboard in Search a satellite catalog keeps the focus; Two-by-two's dialog preview counts cells only, where
+  it took 3.8 s a redraw. And Credentials opened after a reload with its manual still detached sits beside the manual (the
+  practitioner, 2026-12-02: "It looks like a layering problem", in Safari).
 - **Fixed, from Copilot's review of PR #16:** a stratum where everyone is a case counts in the Mantel-Haenszel risk
   ratio (2 had been reported for 62/51); each stratum's ratios follow the study design; an estimate with an incomplete
   interval says why, and its receipt no longer writes "null"; the conditional MLE and the matched tests say when they

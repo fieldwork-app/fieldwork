@@ -57,6 +57,10 @@
   {
    "kind": "changed",
    "description": "Groups are listed in the order of their numbers where every value of a grouping column starts with one, so age groups, years and bands of a measure read in order (found 2026-11-15: Salmonella's age groups read 18-35, 60-79, 36-59, 1-4). Any other column keeps the order its values first appeared in."
+  },
+  {
+   "kind": "fixed",
+   "description": "Copilot's review of PR #16: every grouping column in its declared order, a numbered one by its number and any other in the order its values first came in, so grouped by region and age group north stays before south."
   }
  ],
  "evidence": {

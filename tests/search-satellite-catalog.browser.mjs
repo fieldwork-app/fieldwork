@@ -146,6 +146,14 @@ test('a search finding Terra and Aqua keeps or drops each satellite\'s files at 
   await satellites.locator('[data-cat-platform="terra"]').check();
   await expect(satellites).toContainText('aqua · 0 of 2 files kept');
   await expect(dialog.locator('[data-cat-keep]:checked')).toHaveCount(3);
+  // BY KEYBOARD, THE PLACE IS KEPT (Copilot's review of PR #16): Space on a box redraws the dialog, and focus returns to
+  // the same box, a satellite's or a file's.
+  await satellites.locator('[data-cat-platform="aqua"]').focus();await page.keyboard.press('Space');
+  await expect(satellites.locator('[data-cat-platform="aqua"]')).toBeFocused();
+  await expect(satellites).toContainText('aqua · 2 of 2 files kept');
+  await dialog.locator('[data-cat-keep="MYD11A2.A2024001.h13v11.061"]').focus();await page.keyboard.press('Space');
+  await expect(dialog.locator('[data-cat-keep="MYD11A2.A2024001.h13v11.061"]')).toBeFocused();
+  await satellites.locator('[data-cat-platform="aqua"]').uncheck();
   await dialog.locator('#cat-close').click();
   await expect(page.locator('#inspector-content .detail-row',{hasText:'Items'})).toContainText('5 found, 3 kept');
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')));

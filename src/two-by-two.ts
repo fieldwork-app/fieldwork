@@ -196,7 +196,10 @@ export const cellOf=(table:DataTable,request:TwoByTwoRequest,exposure:string,out
   return value;
 };
 
-export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest):TwoByTwoResult {
+/** THE FOUR CELLS ONLY, checked as a run checks them, and the strata or pairs they come from (Copilot's review of
+ *  PR #16): the dialog's preview needs the cells, not the statistics, which took 3.8 s a redraw over 20 strata of
+ *  8,000. The run takes its cells from here too, so the preview and the run cannot count them differently. */
+export function twoByTwoCells(table:DataTable,request:TwoByTwoRequest):{cells:TwoByTwoCells;strata:Strata|null;paired:ReturnType<typeof matchedPairsOf>|null}{
   const {exposureColumn,outcomeColumn,exposed,unexposed,caseValue,nonCaseValue,level}=request;
   quantileFor(level);
   for(const [name,column] of [['exposure',exposureColumn],['outcome',outcomeColumn]] as const){
@@ -227,6 +230,12 @@ export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest):TwoByTw
     exposedNonCases:cellOf(table,request,exposed,nonCaseValue),
     unexposedCases:cellOf(table,request,unexposed,caseValue),
     unexposedNonCases:cellOf(table,request,unexposed,nonCaseValue)};
+  return {cells,strata,paired};
+}
+
+export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest):TwoByTwoResult {
+  const {exposureColumn,outcomeColumn,exposed,unexposed,caseValue,nonCaseValue,level}=request;
+  const {cells,strata,paired}=twoByTwoCells(table,request);
   const {exposedCases:a,exposedNonCases:b,unexposedCases:c,unexposedNonCases:d}=cells;
   const exposedTotal=a+b,unexposedTotal=c+d;
   // A GROUP WITH NOBODY IN IT, said without naming a risk, which a case-control study has none of; and where the

@@ -101,6 +101,42 @@ function selfCrosses(ring:Position[]):boolean{
     let k=0;for(const o of active)if(eastOf(o)>=x)active[k++]=o;active.length=k;
     for(const o of active)if(proper(e[0],e[1],o[0],o[1]))return true;
     active.push(e);}
+  return crossesAtVertex(ring);
+}
+
+/** A RING CROSSING ITSELF THROUGH ONE OF ITS OWN VERTICES (Copilot's review of PR #16): with the crossing point written
+ *  as a vertex, no two edges cross through each other's interiors, and the sweep above saw nothing. Two ways:
+ *  - a vertex lying inside another edge, its neighbours strictly on opposite sides of that edge's line;
+ *  - a vertex the ring passes through twice, the two passes interleaving: the second pass's edges lie on different
+ *    sides of the first's.
+ *  A ring that only touches itself, at a vertex or a point of an edge, has its neighbours on one side and is measured. */
+function crossesAtVertex(ring:Position[]):boolean{
+  const n=ring.length-1;if(n<4)return false;
+  const at=(i:number)=>ring[((i%n)+n)%n]!;
+  const box=boxOf(ring),grid=gridPart([ring],box);
+  const key=(p:Position)=>`${p[0]},${p[1]}`,seen=new Map<string,number[]>();
+  for(let i=0;i<n;i++){
+    const v=at(i),before=at(i-1),after=at(i+1);
+    (seen.get(key(v))??seen.set(key(v),[]).get(key(v))!).push(i);
+    for(const [a,b] of edgesIn(grid,[v[0],v[1],v[0],v[1]])){
+      if((a[0]===v[0]&&a[1]===v[1])||(b[0]===v[0]&&b[1]===v[1]))continue;
+      if(side(a,b,v)!==0)continue;
+      if(v[0]<Math.min(a[0],b[0])||v[0]>Math.max(a[0],b[0])||v[1]<Math.min(a[1],b[1])||v[1]>Math.max(a[1],b[1]))continue;
+      const s1=side(a,b,before),s2=side(a,b,after);
+      if((s1>0&&s2<0)||(s1<0&&s2>0))return true;
+    }
+  }
+  const angle=(v:Position,p:Position)=>Math.atan2(p[1]-v[1],p[0]-v[0]);
+  for(const indices of seen.values()){
+    for(let x=0;x<indices.length;x++)for(let y=x+1;y<indices.length;y++){
+      const i=indices[x]!,j=indices[y]!,v=at(i);
+      const a1=angle(v,at(i-1)),a2=angle(v,at(i+1)),b1=angle(v,at(j-1)),b2=angle(v,at(j+1));
+      // b1 and b2 on different arcs of the circle a1 and a2 divide: the passes interleave, so they cross.
+      const lo=Math.min(a1,a2),hi=Math.max(a1,a2),inside=(t:number)=>t>lo&&t<hi;
+      if([b1,b2].some(t=>t===a1||t===a2))continue;
+      if(inside(b1)!==inside(b2))return true;
+    }
+  }
   return false;
 }
 

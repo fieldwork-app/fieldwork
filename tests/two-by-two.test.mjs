@@ -320,3 +320,19 @@ test('a conditional MLE the kernel cannot reach is not called infinite (Copilot,
   for(const e of r.estimates.filter(e=>e.name==='odds ratio, conditional MLE')){
     assert.ok(e.unavailable,'unavailable');assert.doesNotMatch(e.unavailable,/is zero|infinite/);assert.match(e.unavailable,/100,000/);}
 });
+test('more strata than the kernel holds say so, not zero cells (Copilot, PR #16)',()=>{
+  const S=Array.from({length:1025},(_,i)=>[`s${i}`,1,1,1,1]);
+  const r=computeTwoByTwo(countTable(S),{...REQ,stratumColumn:'s'});
+  for(const name of ['odds ratio, Mantel-Haenszel','risk ratio, Mantel-Haenszel']){
+    const e=named(r,name);assert.match(e.unavailable??'',/1,025 strata.*1,024/);assert.doesNotMatch(e.unavailable??'',/zero/);}
+  for(const t of r.tests.filter(t=>/across strata/.test(t.name)))assert.match(t.unavailable??'',/1,024/);
+});
+test('the dialog preview counts the cells and computes no statistic (Copilot, PR #16)',async()=>{
+  const {cellsMarkup}=await import('../build/two-by-two-mapping.js');
+  const S=Array.from({length:20},(_,i)=>[`s${i}`,2000,2000,2000,2000]);
+  const t0=performance.now();
+  const html=cellsMarkup(countTable(S),{label:'',...REQ,stratumColumn:'s'},String);
+  const took=performance.now()-t0;
+  assert.match(html,/40,000/,'the strata added up');
+  assert.ok(took<300,`took ${Math.round(took)} ms; it took 3.8 s computing every statistic`);
+});

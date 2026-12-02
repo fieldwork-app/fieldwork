@@ -267,9 +267,15 @@ function groupTotals(table:DataTable,request:GroupRequest,totalled=false):GroupR
   // read in order; any other column keeps the order its values first appeared in.
   const leading=(v:string)=>{const m=/^\s*(-?\d+(?:\.\d+)?)/.exec(v);return m?Number(m[1]):null;};
   const numbered=by.filter(name=>[...groups.values()].every(g=>leading(g.key[name]??'')!==null));
+  // EVERY KEY IN ITS DECLARED ORDER (Copilot's review of PR #16): a numbered one by its number, any other by the order
+  // its values first came in, so region then age keeps north before south and orders the ages within each.
   if(numbered.length){
+    const rank=new Map<string,Map<string,number>>();
+    for(const name of by){const m=new Map<string,number>();for(const g of groups.values()){const v=g.key[name]??'';if(!m.has(v))m.set(v,m.size);}rank.set(name,m);}
     const sorted=[...groups.entries()].sort(([,x],[,y])=>{
-      for(const name of numbered){const d=leading(x.key[name]??'')!-leading(y.key[name]??'')!;if(d)return d;}return 0;});
+      for(const name of by){const a=x.key[name]??'',b=y.key[name]??'';
+        const d=numbered.includes(name)?leading(a)!-leading(b)!:rank.get(name)!.get(a)!-rank.get(name)!.get(b)!;if(d)return d;}
+      return 0;});
     groups.clear();for(const [id,g] of sorted)groups.set(id,g);
   }
   const aggregate=request.aggregate??'sum';

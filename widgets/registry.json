@@ -1186,7 +1186,7 @@
     {
      "version": "0.9.0",
      "path": "widgets/releases/group_table/0.9.0.json",
-     "sha256": "beadad9c3381f9875f27e1965aea46cf955865515dc326a1ce9d05becf6f63de"
+     "sha256": "6ecf0e4e590eeab25c40e0045bd1c49e7ba82723a1f82413edd1235b9869a575"
     }
    ]
   },
@@ -1823,7 +1823,7 @@
     {
      "version": "0.4.1",
      "path": "widgets/releases/measure_area/0.4.1.json",
-     "sha256": "a278a18db0300a31562c1bc82bc553461f5e72737457e606a7f1910daf636e38"
+     "sha256": "1623888f066e4f82e33db0f261a7d1b52ef0a18bec3e9fbd83a92cd6bad98290"
     }
    ]
   },
@@ -3656,7 +3656,7 @@
     {
      "version": "0.9.0",
      "path": "widgets/releases/two_by_two/0.9.0.json",
-     "sha256": "d3bafeb420753d3ae116cf23a3ddb40e6edcc322b6fb1fdff649f866b6d6f3c1"
+     "sha256": "4718b2a3cbd274add4570b37ed5b13621f7d5f201e9e0eb5f0b59476c611d0de"
     }
    ]
   },
@@ -3886,7 +3886,7 @@
     {
      "version": "0.7.0",
      "path": "widgets/releases/search_satellite_catalog/0.7.0.json",
-     "sha256": "f23b1bd56b6fc12386f5b0947f03fed23d232d67348aec2ea3ded7fd31f6fb58"
+     "sha256": "1f6471f194ea442125877d5e1945412f5f4ce8688f4ece3572e19b954d6fbb31"
     }
    ]
   },

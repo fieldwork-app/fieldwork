@@ -103,6 +103,16 @@ export function openSatelliteCatalogDialog(product:SatelliteProduct|null,area:BB
           +`</li>`).join('')+`</ul>`
         :shown?coverageSvg(shown,[],undefined,esc)+'<p class="muted">The area to search. No items loaded yet: choose the dates and search.</p>'
         :'<p class="muted">No items loaded. Choose the area and dates, and search.</p>';};
+  // A REDRAW KEEPS THE READER'S PLACE (Copilot's review of PR #16): the list's scroll, and the focus on the box that
+  // was pressed, a satellite's or a file's, which the redraw replaces.
+  // `was` is noted when the box is pressed: the application's own update, which onChange starts, moves focus first.
+  const redrawKeepingPlace=(was:HTMLElement|null)=>{
+    const list=dialog.querySelector('.satellite-items'),top=list?.scrollTop??0;
+    const which=was?.dataset.catPlatform!==undefined?`[data-cat-platform="${CSS.escape(was.dataset.catPlatform)}"]`
+      :was?.dataset.catKeep!==undefined?`[data-cat-keep="${CSS.escape(was.dataset.catKeep)}"]`:null;
+    render();
+    const again=dialog.querySelector('.satellite-items');if(again)again.scrollTop=top;
+    if(which)dialog.querySelector<HTMLElement>(which)?.focus();};
   const render=()=>{
     const search=state.search,check=typed();
     const missing=!product?'Connect Find satellite products and choose a product first.'
@@ -163,21 +173,21 @@ export function openSatelliteCatalogDialog(product:SatelliteProduct|null,area:BB
     // A SATELLITE KEPT OR DROPPED WHOLE: every file of that platform, the ones a search keeps by default. Read from
     // every box at once, so one change event after several boxes are set settles them all; a satellite whose box agrees
     // with what is kept keeps any file ticked or unticked one at a time.
-    dialog.querySelector<HTMLFieldSetElement>('#cat-platforms')?.addEventListener('change',()=>{
+    dialog.querySelector<HTMLFieldSetElement>('#cat-platforms')?.addEventListener('change',event=>{
+      const pressed=event.target as HTMLElement;
       const all=state.search?.items??[],keep=new Set(state.kept??defaultKept(all));
       for(const box of dialog.querySelectorAll<HTMLInputElement>('#cat-platforms input[type=checkbox]')){
         const items=all.filter(i=>i.platform===box.value),on=items.some(i=>keep.has(i.id));
         if(box.checked&&!on)for(const id of defaultKept(items))keep.add(id);
         if(!box.checked&&on)for(const i of items)keep.delete(i.id);
       }
-      state={...state,kept:all.map(i=>i.id).filter(id=>keep.has(id))};onChange(state);render();});
+      state={...state,kept:all.map(i=>i.id).filter(id=>keep.has(id))};onChange(state);redrawKeepingPlace(pressed);});
     dialog.querySelectorAll<HTMLInputElement>('[data-cat-keep]').forEach(box=>{box.onchange=()=>{
       const keep=new Set(state.kept??(state.search?defaultKept(state.search.items):[]));if(box.checked)keep.add(box.dataset.catKeep!);else keep.delete(box.dataset.catKeep!);
       state={...state,kept:[...keep]};onChange(state);
       // EACH SATELLITE'S BOX REDRAWN FROM WHAT IS KEPT (Copilot's review of PR #16): Aqua's files unticked one at a time
       // left its box ticked, and toggling Terra then brought them all back. The list keeps its place.
-      const list=dialog.querySelector('.satellite-items'),top=list?.scrollTop??0;render();
-      const again=dialog.querySelector('.satellite-items');if(again)again.scrollTop=top;};});
+      redrawKeepingPlace(box);};});
   };
   render();
   document.body.append(dialog);

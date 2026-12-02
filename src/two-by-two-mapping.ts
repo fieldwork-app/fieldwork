@@ -25,7 +25,7 @@
  *  are both visible here before anything is computed. */
 import type {DataTable} from './data-table.js';
 import type {Escape,ParamsByType} from './types.js';
-import {computeTwoByTwo} from './two-by-two.js';
+import {twoByTwoCells} from './two-by-two.js';
 
 export type MappingParams=ParamsByType['two_by_two'];
 
@@ -127,8 +127,8 @@ export function cellsMarkup(table:DataTable|undefined,request:MappingParams,esc:
   // STRATIFIED, THE CRUDE CELLS: the strata added up, as the run computes them, or the reason they cannot be.
   const stratified=(()=>{
     if(!table||rates||!(request.stratumColumn||request.matchColumn))return null;
-    let made:ReturnType<typeof computeTwoByTwo>|null=null,problem:string|null=null;
-    try{made=computeTwoByTwo(table,request);}catch(error){problem=error instanceof Error?error.message:String(error);}
+    let made:ReturnType<typeof twoByTwoCells>|null=null,problem:string|null=null;
+    try{made=twoByTwoCells(table,request);}catch(error){problem=error instanceof Error?error.message:String(error);}
     const values=made?[made.cells.exposedCases,made.cells.exposedNonCases,made.cells.unexposedCases,made.cells.unexposedNonCases]:[null,null,null,null];
     return (['a','b','c','d'] as const).map((letter,i)=>({letter,exposure:i<2?request.exposed:request.unexposed,
       outcome:i%2?request.nonCaseValue:request.caseValue,rows:0,value:values[i]??null,problem:made?null:problem})) as CellResolution[];

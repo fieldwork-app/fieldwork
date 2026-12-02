@@ -85,6 +85,10 @@
   {
    "kind": "fixed",
    "description": "Copilot's review of PR #16: a satellite's box follows its files ticked or unticked one at a time; Aqua's files unticked one by one left its box ticked, and toggling Terra then brought them all back."
+  },
+  {
+   "kind": "fixed",
+   "description": "Copilot's second review of PR #16: a box pressed by keyboard keeps the focus through the redraw, a satellite's or a file's."
   }
  ],
  "evidence": {

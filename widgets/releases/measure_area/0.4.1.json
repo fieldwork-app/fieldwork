@@ -61,6 +61,10 @@
   {
    "kind": "fixed",
    "description": "An outline kept as published is not measured where one of its rings crosses itself, or where a hole crosses its part's edge between the points checked, as across a notch in a concave part: a ring crossing itself encloses neither side's area, and such a hole takes away ground outside the part. A ring touching itself at a point, and a hole touching its part's edge, are measured. Papua New Guinea's outline, which crosses itself, is now the sixteenth of geoBoundaries' 233 countries not measured; all 233 are checked in 2.0 s (Copilot's sixth review of PR #15)."
+  },
+  {
+   "kind": "fixed",
+   "description": "Copilot's second review of PR #16: a ring crossing itself through one of its own vertices, the crossing written as a vertex on one crossing edge or on both, is refused as well; a ring touching itself at a vertex or a point of an edge, without crossing, is still measured. The same 16 countries are refused; all 233 are checked in 6.5 s, Canada the slowest at 1.6 s."
   }
  ],
  "evidence": {

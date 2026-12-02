@@ -363,6 +363,10 @@
     {
      "kind": "changed",
      "description": "Groups are listed in the order of their numbers where every value of a grouping column starts with one, so age groups, years and bands of a measure read in order (found 2026-11-15: Salmonella's age groups read 18-35, 60-79, 36-59, 1-4). Any other column keeps the order its values first appeared in."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's review of PR #16: every grouping column in its declared order, a numbered one by its number and any other in the order its values first came in, so grouped by region and age group north stays before south."
     }
    ],
    "breaking": false,
@@ -445,6 +449,10 @@
     {
      "kind": "fixed",
      "description": "An outline kept as published is not measured where one of its rings crosses itself, or where a hole crosses its part's edge between the points checked, as across a notch in a concave part: a ring crossing itself encloses neither side's area, and such a hole takes away ground outside the part. A ring touching itself at a point, and a hole touching its part's edge, are measured. Papua New Guinea's outline, which crosses itself, is now the sixteenth of geoBoundaries' 233 countries not measured; all 233 are checked in 2.0 s (Copilot's sixth review of PR #15)."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's second review of PR #16: a ring crossing itself through one of its own vertices, the crossing written as a vertex on one crossing edge or on both, is refused as well; a ring touching itself at a vertex or a point of an edge, without crossing, is still measured. The same 16 countries are refused; all 233 are checked in 6.5 s, Canada the slowest at 1.6 s."
     }
    ],
    "breaking": false,
@@ -965,6 +973,10 @@
     {
      "kind": "fixed",
      "description": "Copilot's review of PR #16: a stratum where everyone is a case counts in the Mantel-Haenszel risk ratio (strata (10,90,5,95) and (100,0,10,0) gave 2 for 62/51); the Mantel-Haenszel figures read every stratum with someone in each group, Breslow-Day only those also holding a case and a non-case, and says so where fewer than two do. Each stratum's ratios follow the design as the crude ones do: no risk ratio under case-control, the prevalence names cross-sectionally. An estimate whose interval is not whole says why, and its receipt writes the bounds it has (fw:intervalUnavailable), where it wrote \"null\". The conditional MLE past the kernel's reach is not called infinite; matched tests past 100,000 discordant pairs say so."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's second review of PR #16: more strata than the computation holds (1,024) are said as such, where every figure blamed zero cells; the dialog's preview counts the cells only, sharing twoByTwoCells with the run, where it computed every statistic on each redraw (3.8 s over 20 strata of 8,000)."
     }
    ],
    "breaking": false,
@@ -1030,6 +1042,10 @@
     {
      "kind": "fixed",
      "description": "Copilot's review of PR #16: a satellite's box follows its files ticked or unticked one at a time; Aqua's files unticked one by one left its box ticked, and toggling Terra then brought them all back."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's second review of PR #16: a box pressed by keyboard keeps the focus through the redraw, a satellite's or a file's."
     }
    ],
    "breaking": false,

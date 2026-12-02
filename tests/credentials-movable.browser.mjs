@@ -79,3 +79,23 @@ test('detaching its manual sets Credentials beside it, and the dialog moves by i
   await expect(dialog).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+/** OPENED WITH THE MANUAL ALREADY DETACHED (the practitioner, 2026-12-02, a screenshot: "It looks like a layering
+ *  problem"). The detached manual is kept through a reload, where the dialog was moved is not, so after a reload
+ *  Credentials opened centred over the manual, its title over the manual's header. Opened beside it now. */
+test('opened after a reload with its manual still detached, Credentials sits beside the manual',async({page})=>{
+  const errors=collectPageErrors(page);
+  await page.setViewportSize({width:1288,height:708});
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
+  await page.locator('#credentials-button').click();
+  await page.locator('#credential-dialog #credential-manual').click();
+  await page.locator('#manual-detach-page').click();
+  await page.locator('#credential-close').click();
+  await page.reload();await page.waitForSelector('html[data-ready]');
+  await expect(page.locator('#widget-manual-float')).toBeVisible();
+  await page.locator('#credentials-button').click();
+  const dialog=page.locator('#credential-dialog'),manual=page.locator('#widget-manual-float');
+  await expect.poll(async()=>{const [m,c]=[await manual.boundingBox(),await dialog.boundingBox()];return c.x-(m.x+m.width);},
+    'beside the manual, not over it').toBeGreaterThanOrEqual(0);
+  expect(errors).toEqual([]);
+});

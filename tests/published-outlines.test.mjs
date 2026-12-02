@@ -145,3 +145,16 @@ test('Measure area refuses a self-crossing ring and a hole crossing a concave sh
   assert.equal(measurementFault({type:'Polygon',coordinates:[rect(0,0,4,4),[[0,1],[2,1],[2,2],[0,1]]]}),null);
   assert.equal(measurementFault({type:'Polygon',coordinates:[notched,rect(4,5,9,6)]}),null);
 });
+
+/** COPILOT'S REVIEW OF PR #16: a ring crossing itself through one of its own vertices. Copilot's ring crosses at (2,2);
+ *  written as a vertex on one crossing edge or on both, it was admitted, and its lobes' areas cancel. A ring touching
+ *  itself at a vertex, or at a point on one of its edges, without crossing, is still measured. */
+test('a ring crossing itself through a vertex is refused; touching itself is not',async()=>{
+  const {measurementFault}=await import('../build/area-overlap.js');
+  const poly=ring=>({type:'Polygon',coordinates:[ring]});
+  assert.match(measurementFault(poly([[0,0],[6,6],[0,6],[3,0],[0,0]]))??'',/crosses itself/);
+  assert.match(measurementFault(poly([[0,0],[2,2],[6,6],[0,6],[3,0],[0,0]]))??'',/crosses itself/,'the crossing a vertex on one edge');
+  assert.match(measurementFault(poly([[0,0],[2,2],[6,6],[0,6],[2,2],[3,0],[0,0]]))??'',/crosses itself/,'the crossing a vertex on both');
+  assert.equal(measurementFault(poly([[0,0],[2,0],[1,1],[2,2],[0,2],[1,1],[0,0]])),null,'touching itself at a vertex');
+  assert.equal(measurementFault(poly([[0,0],[4,0],[4,4],[2,0.0001],[2,0],[0,4],[0,0]])),null,'touching itself at a point of an edge, without crossing');
+});

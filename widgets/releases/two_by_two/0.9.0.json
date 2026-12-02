@@ -148,6 +148,10 @@
   {
    "kind": "fixed",
    "description": "Copilot's review of PR #16: a stratum where everyone is a case counts in the Mantel-Haenszel risk ratio (strata (10,90,5,95) and (100,0,10,0) gave 2 for 62/51); the Mantel-Haenszel figures read every stratum with someone in each group, Breslow-Day only those also holding a case and a non-case, and says so where fewer than two do. Each stratum's ratios follow the design as the crude ones do: no risk ratio under case-control, the prevalence names cross-sectionally. An estimate whose interval is not whole says why, and its receipt writes the bounds it has (fw:intervalUnavailable), where it wrote \"null\". The conditional MLE past the kernel's reach is not called infinite; matched tests past 100,000 discordant pairs say so."
+  },
+  {
+   "kind": "fixed",
+   "description": "Copilot's second review of PR #16: more strata than the computation holds (1,024) are said as such, where every figure blamed zero cells; the dialog's preview counts the cells only, sharing twoByTwoCells with the run, where it computed every statistic on each redraw (3.8 s over 20 strata of 8,000)."
   }
  ],
  "evidence": {

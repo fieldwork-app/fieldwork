@@ -7,6 +7,8 @@ const placed=new Map<string,{left:number;top:number}>();
 export interface Movable {
   /** Place it, kept on screen and remembered as a drag would. */
   moveTo(left:number,top:number):void;
+  /** Whether it was placed earlier in this tab, by a drag or by moveTo. */
+  placed:boolean;
 }
 /** WHERE A DRAG MAY START besides the handle: any part of the dialog that is not a control. Asked at each press. */
 export type Anywhere=()=>boolean;
@@ -42,5 +44,5 @@ export function makeMovable(dialog:HTMLDialogElement,handle:HTMLElement,key:stri
     if(!anywhere()||handle.contains(target)||target.closest(CONTROL)||target.closest('.manual-float'))return;
     drag(dialog,e);
   });
-  return {moveTo:(left,top)=>keep(left,top)};
+  return {moveTo:(left,top)=>keep(left,top),placed:!!at};
 }
