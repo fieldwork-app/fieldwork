@@ -4,7 +4,7 @@
  *  kept with the open identity's name and the time; a changed one is added after the earlier, which stays. */
 import type {WorkflowNode} from './types.js';
 import {openConfigDialog} from './config-dialog.js';
-import {CRITERIA,STAGE_NAMES,decide,inForce,prismaCounts,standing,worksOf,type Criterion,type Stage,type Standing} from './appraise-works.js';
+import {CRITERIA,CRITERION_NAMES,STAGE_NAMES,decide,inForce,prismaCounts,standing,worksOf,type Criterion,type Stage,type Standing} from './appraise-works.js';
 import type {AppraiseKit} from './appraise-ui.js';
 
 type Params=WorkflowNode<'appraise_works'>['params'];
@@ -31,8 +31,8 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
     const open=stage==='title-abstract'||inForce(decisions,work,'title-abstract')?.decision==='include';
     const pick=picks[stage],off=!open||!who?' disabled':'';
     return `<fieldset class="appraise-stage" data-appraise-stage="${stage}"${open?'':' aria-disabled="true"'}><legend>${STAGE_NAMES[stage]}</legend>`
-      +`<p data-appraise-in-force>${now?`<strong>${now.decision==='include'?'Included':'Excluded'}</strong> by ${esc(now.by.name)}, ${esc(now.at.slice(0,16).replace('T',' '))} UTC`
-        +(now.reasons.length||now.words?`: ${esc([...now.reasons.map(r=>CRITERIA.find(c=>c[0]===r)![1]),...(now.words?[now.words]:[])].join('; '))}`:'')
+      +`<p data-appraise-in-force>${now?`<strong>${now.decision==='include'?'Included':now.decision==='not-retrieved'?'Not retrieved':'Excluded'}</strong> by ${esc(now.by.name)}, ${esc(now.at.slice(0,16).replace('T',' '))} UTC`
+        +(now.reasons.length||now.words?`: ${esc([...now.reasons.map(r=>CRITERION_NAMES[r]??r),...(now.words?[now.words]:[])].join('; '))}`:'')
         :open?'Not decided.':'Read in full only once it is included on its title and abstract.'}</p>`
       +(open?`<div class="appraise-criteria" role="group" aria-label="Criteria, ${STAGE_NAMES[stage]}">`
         +CRITERIA.map(([c,name])=>`<label><input type="checkbox" data-criterion="${c}" data-stage="${stage}"${pick.reasons.has(c)?' checked':''}${off}> ${esc(name)}</label>`).join('')+'</div>'

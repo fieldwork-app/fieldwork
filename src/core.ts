@@ -1015,7 +1015,10 @@ export function validateWorkflow(raw:unknown):Workflow {
       if(n.params.includedOnly!==undefined&&typeof n.params.includedOnly!=='boolean')throw new Error('Included only is yes or no.');
       const decisions=n.params.appraisal?.decisions;
       if(decisions!==undefined&&(!Array.isArray(decisions)||decisions.some(d=>!d||typeof d.work!=='string'||!['title-abstract','full-text'].includes(d.stage)
-        ||!['include','exclude'].includes(d.decision)||!Array.isArray(d.reasons)||typeof d.by?.name!=='string'||typeof d.at!=='string')))
+        // NOT RETRIEVED IS A DECISION, at full text only (an outside review of 0.203 to 0.210, 2026-12-02: a session holding
+        // one rolled back on Apply, and a saved workflow with one did not reopen).
+        ||!['include','exclude','not-retrieved'].includes(d.decision)||(d.decision==='not-retrieved'&&d.stage!=='full-text')
+        ||!Array.isArray(d.reasons)||d.reasons.some((r:unknown)=>typeof r!=='string')||typeof d.by?.name!=='string'||typeof d.at!=='string')))
         throw new Error('Appraise works holds a decision it cannot read.');
     }
     if(n.type==='appraised_works_table'&&!['authors','countries','journal-year','decisions'].includes(n.params.mart))

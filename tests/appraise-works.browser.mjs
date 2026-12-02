@@ -93,3 +93,31 @@ test('works are decided in a full-screen dialog, with who and when, and its mart
   await expect(page.locator('#inspector-content .standard-sentence')).toContainText('3 decisions on 1 works');
   expect(errors).toEqual([]);
 });
+
+/** DECISIONS KEPT BEFORE ARE READ AS THEY WERE MADE (an outside review of 0.203 to 0.210, 2026-12-02): a "Not retrieved"
+ *  decision was refused on opening, and one excluded for the retired reason "Full text not available" broke Configure. */
+test('a workflow holding Not retrieved, and the retired reason, opens and shows both',async({page})=>{
+  test.setTimeout(120000);
+  const errors=collectPageErrors(page),by={name:'Test Practitioner'};
+  const decisions=[
+    {work:'10.1/a',stage:'title-abstract',decision:'include',reasons:[],by,at},
+    {work:'10.1/a',stage:'full-text',decision:'not-retrieved',reasons:[],by,at},
+    {work:'10.1/b',stage:'title-abstract',decision:'include',reasons:[],by,at},
+    {work:'10.1/b',stage:'full-text',decision:'exclude',reasons:['full-text-not-available'],by,at}];
+  const held=structuredClone(workflow);held.nodes.find(n=>n.id==='appraise').params.appraisal={decisions};
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
+  await page.locator('#workflow-file').setInputFiles({name:'appraise.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(held))});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await page.locator('.react-flow__node[data-id="appraise"]').click();
+  await page.locator('#inspector-content #configure-step').click();
+  const dialog=page.locator('#appraise-config');
+  await expect(dialog).toBeVisible();
+  await dialog.locator('[data-appraise-work="10.1/a"]').click();
+  await expect(dialog.locator('[data-appraise-stage="full-text"] [data-appraise-in-force]')).toContainText('Not retrieved');
+  await dialog.locator('[data-appraise-work="10.1/b"]').click();
+  await expect(dialog.locator('[data-appraise-stage="full-text"] [data-appraise-in-force]')).toContainText('Full text not available');
+  expect(errors).toEqual([]);
+});
