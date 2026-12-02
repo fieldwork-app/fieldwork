@@ -336,3 +336,23 @@ test('the dialog preview counts the cells and computes no statistic (Copilot, PR
   assert.match(html,/40,000/,'the strata added up');
   assert.ok(took<300,`took ${Math.round(took)} ms; it took 3.8 s computing every statistic`);
 });
+test('strata are read in one pass: an ID column on 50,000 rows is quick (Copilot, PR #16)',async()=>{
+  const {twoByTwoCells}=await import('../build/two-by-two.js');
+  const rows=Array.from({length:50000},(_,i)=>({key:{id:`p${i}`,e:i%2?'y':'n',o:i%3?'well':'ill'},value:1}));
+  const t0=performance.now();
+  try{twoByTwoCells({kind:'data-table',keys:['id','e','o'],valueField:'n',rowCount:rows.length,missingValueCount:0,rows},
+    {...REQ,rowsAreSubjects:true,stratumColumn:'id'});}catch{}
+  const took=performance.now()-t0;assert.ok(took<1500,`took ${Math.round(took)} ms`);
+});
+test('the Methods note writes no zero for a missing Mantel-Haenszel bound (Copilot, PR #16)',async()=>{
+  const {twoByTwoEquationNote}=await import('../build/equations.js');
+  const r=computeTwoByTwo(countTable([['p',10,90,5,95],['q',30,70,12,88]]),{...REQ,stratumColumn:'s'});
+  const e=named(r,'odds ratio, Mantel-Haenszel');e.upper=null;e.intervalUnavailable='The upper bound of its interval is infinite.';
+  const text=twoByTwoEquationNote(r,'n').text;
+  assert.doesNotMatch(text,/\\text\{ to \} 0 \\quad/);assert.match(text,/upper bound of its interval is infinite/);
+});
+test('with nobody of one outcome the conditional MLE is said to be not estimable, not past a limit (Copilot, PR #16)',()=>{
+  const r=computeTwoByTwo({kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,
+    rows:[['y','ill',10],['y','well',0],['n','ill',20],['n','well',0]].map(([e,o,value])=>({key:{e,o},value}))},REQ);
+  for(const e of r.estimates.filter(e=>e.name==='odds ratio, conditional MLE')){assert.doesNotMatch(e.unavailable,/100,000/);assert.match(e.unavailable,/well/);}
+});

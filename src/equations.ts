@@ -480,7 +480,13 @@ export function twoByTwoEquationNote(result:TwoByTwoResult,nodeId:string,
         +`\n\n$$${or?'\\mathrm{OR_{MH}} = \\frac{\\sum_i a_i d_i / n_i}{\\sum_i b_i c_i / n_i}'
           :'\\mathrm{RR_{MH}} = \\frac{\\sum_i a_i (c_i+d_i) / n_i}{\\sum_i c_i (a_i+b_i) / n_i}'}$$`
         +(estimate.unavailable?`\n\nNot computed: ${estimate.unavailable}`
-          :`\n\n$$= ${round(estimate.value??0,2)}, \\quad ${round(estimate.lower??0,2)} \\text{ to } ${round(estimate.upper??0,2)} \\quad (${estimate.level}\\%)$$`);
+          // THE BOUNDS IT HAS, and why the interval is not whole: never a zero for a bound not computed (Copilot's review of PR #16).
+          :estimate.lower!==null&&estimate.upper!==null
+            ?`\n\n$$= ${round(estimate.value??0,2)}, \\quad ${round(estimate.lower,2)} \\text{ to } ${round(estimate.upper,2)} \\quad (${estimate.level}\\%)$$`
+            :`\n\n$$= ${round(estimate.value??0,2)}$$`
+              +(estimate.lower!==null?` Lower bound ${round(estimate.lower,2)} (${estimate.level}%).`:'')
+              +(estimate.upper!==null?` Upper bound ${round(estimate.upper,2)} (${estimate.level}%).`:'')
+              +` ${estimate.intervalUnavailable??'Its interval was not computed.'}`);
     }
     else if(estimate.name==='odds ratio, matched pairs')
       // OVER THE PAIRS: b the pairs with only the case exposed, c those with only the control exposed (step 3).
@@ -496,8 +502,10 @@ export function twoByTwoEquationNote(result:TwoByTwoResult,nodeId:string,
       text+=`\n\n**${estimate.reportedAs??estimate.name}**, ${estimate.method} interval:`
         +`\n\n$$\\mathrm{OR_{\\mathrm{MLE}}}: \\; \\mathrm{E}[a \\mid a+b,\\, c+d,\\, a+c;\\, \\psi] = a$$`
         +(estimate.unavailable?`\n\nNot computed: ${estimate.unavailable}`
-          :`\n\n$$= ${round(estimate.value??0,2)}, \\quad ${round(estimate.lower??0,2)} \\text{ to } `
-            +`${estimate.upper===null?'\\infty':round(estimate.upper,2)} \\quad (${estimate.level}\\%)$$`);
+          :estimate.lower===null
+            ?`\n\n$$= ${round(estimate.value??0,2)}$$ ${estimate.intervalUnavailable??'Its interval was not computed.'}`
+            :`\n\n$$= ${round(estimate.value??0,2)}, \\quad ${round(estimate.lower,2)} \\text{ to } `
+              +`${estimate.upper===null?'\\infty':round(estimate.upper,2)} \\quad (${estimate.level}\\%)$$`);
     // THE SAME ARITHMETIC UNDER ITS OWN SYMBOL, so a prevalence ratio is not written as an RR.
     if(estimate.reportedAs)text=text.slice(0,before)+text.slice(before)
       .split(`\\mathrm{${SYMBOL[estimate.name]}}`).join(`\\mathrm{${SYMBOL[estimate.reportedAs]}}`);

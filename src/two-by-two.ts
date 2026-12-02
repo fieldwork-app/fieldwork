@@ -327,8 +327,12 @@ export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest):TwoByTw
     // NOT A NUMBER IS NOT INFINITY (Copilot's review of PR #16): the kernel gives NaN past what it enumerates, and
     // a=b=c=d=100,000, no cell zero, was called infinite.
     if(Number.isNaN(mle)){
-      estimates.push(estimateUnavailable(CONDITIONAL,level,method,
-        'More than 100,000 tables share these margins, more than the exact computation enumerates; the cross-product odds ratio above stands.',
+      // A ZERO OUTCOME MARGIN FIRST (Copilot's review of PR #16): with nobody of one outcome only one table has these
+      // margins, and no odds ratio is estimable; the enumeration limit is another matter.
+      const margin=!(a+c)?`No subject is "${caseValue}"`:!(b+d)?`No subject is "${nonCaseValue}"`:null;
+      estimates.push(estimateUnavailable(CONDITIONAL,level,method,margin
+        ?`${margin}, so only one table has these margins and no odds ratio is estimable.`
+        :'More than 100,000 tables share these margins, more than the exact computation enumerates; the cross-product odds ratio above stands.',
         CONDITIONAL_LABEL,RESULTS_PANEL));
       continue;
     }

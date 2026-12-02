@@ -158,3 +158,24 @@ test('a ring crossing itself through a vertex is refused; touching itself is not
   assert.equal(measurementFault(poly([[0,0],[2,0],[1,1],[2,2],[0,2],[1,1],[0,0]])),null,'touching itself at a vertex');
   assert.equal(measurementFault(poly([[0,0],[4,0],[4,4],[2,0.0001],[2,0],[0,4],[0,0]])),null,'touching itself at a point of an edge, without crossing');
 });
+
+/** COPILOT'S THIRD REVIEW OF PR #16: a point written twice in a row, and a hole crossing its shell where the crossings
+ *  are the shell's own vertices. */
+test('a repeated point does not hide a crossing, nor do shell vertices hide a hole crossing its shell',async()=>{
+  const {measurementFault}=await import('../build/area-overlap.js');
+  assert.match(measurementFault({type:'Polygon',coordinates:[[[0,0],[2,2],[2,2],[6,6],[0,6],[3,0],[0,0]]]})??'',/crosses itself/);
+  const notched=[[0,0],[10,0],[10,10],[3,10],[3,6],[3,5],[3,4],[2,4],[2,5],[2,6],[2,10],[0,10],[0,0]];
+  assert.match(measurementFault({type:'Polygon',coordinates:[notched,rect(1,5,9,6)]})??'',/hole/);
+  assert.equal(measurementFault({type:'Polygon',coordinates:[notched,rect(4,5,9,6)]}),null,'a hole clear of the notch');
+});
+
+/** A SHELL WITH MANY HOLES, as Greenland's mainland: comparing each hole with the whole shell took 14 s for Greenland
+ *  (2026-12-02). A ring of 40,000 vertices with 2,000 small holes inside, checked in well under two seconds. */
+test('a large shell with many holes is checked quickly',async()=>{
+  const {measurementFault}=await import('../build/area-overlap.js');
+  const shell=Array.from({length:40000},(_,i)=>{const a=2*Math.PI*i/40000;return [100*Math.cos(a),100*Math.sin(a)];});shell.push(shell[0]);
+  const holes=Array.from({length:2000},(_,k)=>{const x=-40+(k%50)*1.6,y=-40+Math.floor(k/50)*1.6;return rect(x,y,x+0.5,y+0.5);});
+  const t0=performance.now();
+  assert.equal(measurementFault({type:'Polygon',coordinates:[shell,...holes]}),null);
+  assert.ok(performance.now()-t0<2000,`took ${Math.round(performance.now()-t0)} ms`);
+});

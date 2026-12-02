@@ -31,8 +31,12 @@ export function strataOf(table:DataTable,column:string,named:{exposureColumn:str
   const value=(r:DataTable['rows'][number])=>String(r.key[column]??'').trim();
   const values=[...new Set(relevant.map(value).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
   if(values.length<2)throw new Error(`"${column}" holds ${values.length===1?'one value':'no value'} among these subjects, so there is nothing to stratify.`);
+  // ONE PASS OVER THE TABLE, each row to its stratum (Copilot's review of PR #16: a filter per stratum read a 50,000-row
+  // line list 50,000 times over when its ID column was chosen).
+  const bucket=new Map<string,DataTable['rows']>();
+  for(const r of table.rows){const v=value(r);if(v)(bucket.get(v)??bucket.set(v,[]).get(v)!).push(r);}
   const strata=values.map(v=>{
-    const sub={...table,rows:table.rows.filter(r=>value(r)===v)};
+    const sub={...table,rows:bucket.get(v)??[]};
     let cells:TwoByTwoCells;
     try{cells={exposedCases:cell(sub,named.exposed,named.caseValue),exposedNonCases:cell(sub,named.exposed,named.nonCaseValue),
       unexposedCases:cell(sub,named.unexposed,named.caseValue),unexposedNonCases:cell(sub,named.unexposed,named.nonCaseValue)};}

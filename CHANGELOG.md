@@ -12,6 +12,9 @@ shown in a local build is not a claim that it has been published.
   mid-P intervals, is reported beside the cross-product one.
 - **Fixed, found 2026-11-15:** Two-by-two says a group with nobody in it without naming a risk, and says when the
   exposure column is empty in every row; Total within groups lists age groups, years and other numbered groups in order.
+- **Fixed, from Copilot's third review of PR #16:** a point written twice in a row no longer hides a ring crossing
+  itself, nor do a shell's own vertices hide a hole crossing it; strata are read in one pass; the Methods note writes no
+  zero for a bound not computed; with nobody of one outcome the conditional MLE is said to be not estimable.
 - **Fixed, from Copilot's second review of PR #16:** a ring crossing itself through one of its own vertices is not
   measured; more than 1,024 strata are said as such; grouped by a word and a number, the words keep their order; a box
   pressed by keyboard in Search a satellite catalog keeps the focus; Two-by-two's dialog preview counts cells only, where

@@ -104,39 +104,58 @@ function selfCrosses(ring:Position[]):boolean{
   return crossesAtVertex(ring);
 }
 
-/** A RING CROSSING ITSELF THROUGH ONE OF ITS OWN VERTICES (Copilot's review of PR #16): with the crossing point written
- *  as a vertex, no two edges cross through each other's interiors, and the sweep above saw nothing. Two ways:
- *  - a vertex lying inside another edge, its neighbours strictly on opposite sides of that edge's line;
- *  - a vertex the ring passes through twice, the two passes interleaving: the second pass's edges lie on different
- *    sides of the first's.
- *  A ring that only touches itself, at a vertex or a point of an edge, has its neighbours on one side and is measured. */
-function crossesAtVertex(ring:Position[]):boolean{
-  const n=ring.length-1;if(n<4)return false;
-  const at=(i:number)=>ring[((i%n)+n)%n]!;
-  const box=boxOf(ring),grid=gridPart([ring],box);
-  const key=(p:Position)=>`${p[0]},${p[1]}`,seen=new Map<string,number[]>();
-  for(let i=0;i<n;i++){
-    const v=at(i),before=at(i-1),after=at(i+1);
-    (seen.get(key(v))??seen.set(key(v),[]).get(key(v))!).push(i);
-    for(const [a,b] of edgesIn(grid,[v[0],v[1],v[0],v[1]])){
-      if((a[0]===v[0]&&a[1]===v[1])||(b[0]===v[0]&&b[1]===v[1]))continue;
-      if(side(a,b,v)!==0)continue;
-      if(v[0]<Math.min(a[0],b[0])||v[0]>Math.max(a[0],b[0])||v[1]<Math.min(a[1],b[1])||v[1]>Math.max(a[1],b[1]))continue;
-      const s1=side(a,b,before),s2=side(a,b,after);
-      if((s1>0&&s2<0)||(s1<0&&s2>0))return true;
-    }
-  }
+/** A CROSSING THROUGH A VERTEX (Copilot's reviews of PR #16): with the crossing point written as a vertex, no two edges
+ *  cross through each other's interiors, and the sweep above sees nothing. Within one ring, or between a shell and its
+ *  hole. Two ways:
+ *  - a vertex of one ring lying inside an edge of the other (or of itself), its neighbours strictly on opposite sides;
+ *  - a vertex both pass through, the two passes interleaving: the second pass's edges on different sides of the first's.
+ *  A point written twice in a row is read once, so a zero-length edge gives no false direction; the kept outline is
+ *  unchanged. Touching without crossing, at a vertex or a point of an edge, has its neighbours on one side. */
+const distinct=(ring:Position[])=>{const out=ring.filter((p,i)=>i===0||p[0]!==ring[i-1]![0]||p[1]!==ring[i-1]![1]);
+  return out.length>1&&(out[0]![0]!==out.at(-1)![0]||out[0]![1]!==out.at(-1)![1])?[...out,out[0]!]:out;};
+/** A RING'S VERTICES, ONCE: its distinct points, its edges in a grid, and its vertex indices sorted from west to east, so a
+ *  hole is compared with only the stretch of its shell inside the hole's box (Greenland's mainland and its holes took
+ *  14 s when every hole walked the whole shell). */
+interface RingIndexV {ring:Position[]; n:number; grid:Gridded; order:number[]; xs:Float64Array}
+const vertexIndexes=new WeakMap<Position[],RingIndexV>();
+function vertexIndex(raw:Position[]):RingIndexV{
+  let x=vertexIndexes.get(raw);if(x)return x;
+  const ring=distinct(raw),n=ring.length-1,grid=gridPart([ring],boxOf(ring));
+  const order=Array.from({length:Math.max(0,n)},(_,i)=>i).sort((i,j)=>ring[i]![0]-ring[j]![0]);
+  x={ring,n,grid,order,xs:Float64Array.from(order,i=>ring[i]![0])};vertexIndexes.set(raw,x);return x;
+}
+const firstAtLeast=(xs:ArrayLike<number>,x:number)=>{let lo=0,hi=xs.length;while(lo<hi){const m=(lo+hi)>>1;if(xs[m]!<x)lo=m+1;else hi=m;}return lo;};
+function crossesAtVertex(A:Position[],B?:Position[]):boolean{
+  const ia=vertexIndex(A),ib=B?vertexIndex(B):ia,ra=ia.ring,rb=ib.ring,na=ia.n,nb=ib.n;if(na<3||nb<3)return false;
+  const at=(r:Position[],n:number)=>(i:number)=>r[((i%n)+n)%n]!;
+  const atA=at(ra,na),atB=at(rb,nb);
+  // The vertices of one ring inside a box: all of them within one ring, only those in the other's box between two.
+  const within=(ix:RingIndexV,box:Box|null)=>{if(!box)return ix.order;
+    const out:number[]=[];for(let k=firstAtLeast(ix.xs,box[0]);k<ix.order.length&&ix.xs[k]!<=box[2];k++){const i=ix.order[k]!,y=ix.ring[i]![1];
+      if(y>=box[1]&&y<=box[3])out.push(i);}return out;};
+  const onEdges=(indices:number[],atV:(i:number)=>Position,edges:Gridded)=>{
+    for(const i of indices){const v=atV(i),before=atV(i-1),after=atV(i+1);
+      for(const [a,b] of edgesIn(edges,[v[0],v[1],v[0],v[1]])){
+        if((a[0]===v[0]&&a[1]===v[1])||(b[0]===v[0]&&b[1]===v[1]))continue;
+        if(side(a,b,v)!==0)continue;
+        if(v[0]<Math.min(a[0],b[0])||v[0]>Math.max(a[0],b[0])||v[1]<Math.min(a[1],b[1])||v[1]>Math.max(a[1],b[1]))continue;
+        const s1=side(a,b,before),s2=side(a,b,after);
+        if((s1>0&&s2<0)||(s1<0&&s2>0))return true;
+      }}
+    return false;};
+  const boxB=B?ib.grid.box:null,boxA=B?ia.grid.box:null;
+  const nearA=within(ia,boxB);
+  if(onEdges(nearA,atA,ib.grid)||(B&&onEdges(within(ib,boxA),atB,ia.grid)))return true;
+  const key=(p:Position)=>`${p[0]},${p[1]}`,where=new Map<string,number[]>();
+  for(let j=0;j<nb;j++)(where.get(key(atB(j)))??where.set(key(atB(j)),[]).get(key(atB(j)))!).push(j);
   const angle=(v:Position,p:Position)=>Math.atan2(p[1]-v[1],p[0]-v[0]);
-  for(const indices of seen.values()){
-    for(let x=0;x<indices.length;x++)for(let y=x+1;y<indices.length;y++){
-      const i=indices[x]!,j=indices[y]!,v=at(i);
-      const a1=angle(v,at(i-1)),a2=angle(v,at(i+1)),b1=angle(v,at(j-1)),b2=angle(v,at(j+1));
-      // b1 and b2 on different arcs of the circle a1 and a2 divide: the passes interleave, so they cross.
+  for(const i of nearA){const v=atA(i),js=where.get(key(v));if(!js)continue;
+    for(const j of js){if(!B&&j<=i)continue;
+      const a1=angle(v,atA(i-1)),a2=angle(v,atA(i+1)),b1=angle(v,atB(j-1)),b2=angle(v,atB(j+1));
       const lo=Math.min(a1,a2),hi=Math.max(a1,a2),inside=(t:number)=>t>lo&&t<hi;
       if([b1,b2].some(t=>t===a1||t===a2))continue;
       if(inside(b1)!==inside(b2))return true;
-    }
-  }
+    }}
   return false;
 }
 
@@ -199,7 +218,8 @@ export function measurementFault(boundary:Boundary|undefined|null):string|null{
     const box=boxOf(rings[0]!),[w,s,e,n]=box,shell=indexRing(rings[0]!),shellGrid=gridPart([rings[0]!],box);
     // A hole crossing its shell between the points probed, as across a notch in a concave shell (Copilot's sixth review).
     for(const hole of rings.slice(1)){const hb=boxOf(hole),[hw,hs,he,hn]=hb;
-      if(hw<w||hs<s||he>e||hn>n||probes([hole]).some(p=>where(shell,p)==='out')||properlyCross(edgesIn(shellGrid,hb),ringEdges(hole)))
+      if(hw<w||hs<s||he>e||hn>n||probes([hole]).some(p=>where(shell,p)==='out')||properlyCross(edgesIn(shellGrid,hb),ringEdges(hole))
+        ||crossesAtVertex(rings[0]!,hole))
         return 'A hole in this outline lies outside its part, as it was published, so its area would take away ground the part never covered.';}
     // NO TWO HOLES OF A PART SHARING GROUND, which would be taken away twice (Copilot's fifth review of PR #15).
     if(rings.length>2&&anyShareGround(rings.slice(1).map(h=>[h])))

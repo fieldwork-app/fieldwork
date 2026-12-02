@@ -152,6 +152,10 @@
   {
    "kind": "fixed",
    "description": "Copilot's second review of PR #16: more strata than the computation holds (1,024) are said as such, where every figure blamed zero cells; the dialog's preview counts the cells only, sharing twoByTwoCells with the run, where it computed every statistic on each redraw (3.8 s over 20 strata of 8,000)."
+  },
+  {
+   "kind": "fixed",
+   "description": "Copilot's third review of PR #16: strata are read in one pass over the table (a filter per stratum read a 50,000-row line list 50,000 times over); the Methods note writes the Mantel-Haenszel and conditional MLE bounds it has and why the interval is not whole, never a zero for a bound not computed; with nobody of one outcome, the conditional MLE is said to be not estimable rather than past the enumeration limit."
   }
  ],
  "evidence": {

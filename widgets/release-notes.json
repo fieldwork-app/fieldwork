@@ -453,6 +453,10 @@
     {
      "kind": "fixed",
      "description": "Copilot's second review of PR #16: a ring crossing itself through one of its own vertices, the crossing written as a vertex on one crossing edge or on both, is refused as well; a ring touching itself at a vertex or a point of an edge, without crossing, is still measured. The same 16 countries are refused; all 233 are checked in 6.5 s, Canada the slowest at 1.6 s."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's third review of PR #16: a point written twice in a row no longer hides a crossing, and a hole crossing its shell where the crossings are the shell's own vertices is refused. Each shell's vertices are indexed once, so a hole is compared with only the stretch of shell in its box: all 233 countries in 5.3 s, Greenland 0.5 s where the first version took 14 s."
     }
    ],
    "breaking": false,
@@ -977,6 +981,10 @@
     {
      "kind": "fixed",
      "description": "Copilot's second review of PR #16: more strata than the computation holds (1,024) are said as such, where every figure blamed zero cells; the dialog's preview counts the cells only, sharing twoByTwoCells with the run, where it computed every statistic on each redraw (3.8 s over 20 strata of 8,000)."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's third review of PR #16: strata are read in one pass over the table (a filter per stratum read a 50,000-row line list 50,000 times over); the Methods note writes the Mantel-Haenszel and conditional MLE bounds it has and why the interval is not whole, never a zero for a bound not computed; with nobody of one outcome, the conditional MLE is said to be not estimable rather than past the enumeration limit."
     }
    ],
    "breaking": false,
