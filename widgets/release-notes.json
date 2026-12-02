@@ -951,68 +951,12 @@
    "migrationFrom": []
   },
   "two_by_two": {
-   "version": "0.9.0",
-   "released": "2026-12-01",
+   "version": "0.9.1",
+   "released": "2026-12-02",
    "changes": [
     {
-     "kind": "added",
-     "description": "Tests inside Two-by-two (experiment 237, step 1; the practitioner, 2026-12-01: the tests sit within the two-by-two). Under the estimates, a table of tests against no association: Pearson's chi-square uncorrected, the Mantel-Haenszel chi-square and Yates' corrected chi-square, each with its two-tailed p on one degree of freedom; the mid-P exact test, one-tailed; Fisher's exact test, one- and two-tailed. Each is named by method, its label as a results panel prints it, and its primary source cited in the note, which writes the chi-squares in the letters a, b, c, d. The smallest expected count is stated, with a warning below 5. Where no subject is a case, or none is not, each test says why it has no value. The rate layout has none. The arithmetic is the kernel's."
-    },
-    {
-     "kind": "added",
-     "description": "The odds ratio, conditional MLE (the practitioner, 2026-12-01: the convention in the literature): the odds ratio at which the expected exposed cases, given the margins, equal those observed, reported twice, with Fisher's exact interval and with the mid-P one, as a results panel prints them. A cross-sectional design reports it as the prevalence odds ratio, conditional MLE; with no design, the cross-product ratio, conditional MLE. Infinite where b or c is zero, said with where its interval starts."
-    },
-    {
-     "kind": "added",
-     "description": "Strata (experiment 237, step 2): Stratify by, optional, names a third column. Each of its values is a table of its own, with its own odds and risk ratios; the crude table is the strata added up; across them, the odds ratio, Mantel-Haenszel (Robins-Breslow-Greenland interval) and the risk ratio, Mantel-Haenszel (Greenland-Robins interval), the Mantel-Haenszel chi-square uncorrected and corrected, and Breslow-Day's test, with Tarone's correction, of whether the strata's odds ratios agree. A row with no value in the stratum column is in no stratum, and counted."
-    },
-    {
-     "kind": "added",
-     "description": "Matched pairs (experiment 237, step 3): in a line list, Matched sets, optional, names the column of each set. Sets of one case and one control are pairs, counted by who was exposed; others are left out and counted by reason (a missing value, a value not named, more than one control, not one case and one control). Over the pairs: the odds ratio, matched pairs, with its exact interval (at 95%), McNemar's test uncorrected and corrected, and the exact and mid-P two-sided p values. Matched sets and strata are not named together."
-    },
-    {
      "kind": "fixed",
-     "description": "A group with nobody in it is said without naming a risk, which a case-control study has none of; where the exposure column is empty in every row, that is what is said (found 2026-11-15 on Salmonella's andobst2 and three more)."
-    },
-    {
-     "kind": "fixed",
-     "description": "Strata that hold no comparison, with nobody in one group or no case or no non-case, are set aside before the figures across strata: they added nothing to any, and left Breslow-Day with no value (lab check 58's first run, MERS's age classes)."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's review of PR #16: a stratum where everyone is a case counts in the Mantel-Haenszel risk ratio (strata (10,90,5,95) and (100,0,10,0) gave 2 for 62/51); the Mantel-Haenszel figures read every stratum with someone in each group, Breslow-Day only those also holding a case and a non-case, and says so where fewer than two do. Each stratum's ratios follow the design as the crude ones do: no risk ratio under case-control, the prevalence names cross-sectionally. An estimate whose interval is not whole says why, and its receipt writes the bounds it has (fw:intervalUnavailable), where it wrote \"null\". The conditional MLE past the kernel's reach is not called infinite; matched tests past 100,000 discordant pairs say so."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's second review of PR #16: more strata than the computation holds (1,024) are said as such, where every figure blamed zero cells; the dialog's preview counts the cells only, sharing twoByTwoCells with the run, where it computed every statistic on each redraw (3.8 s over 20 strata of 8,000)."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's third review of PR #16: strata are read in one pass over the table (a filter per stratum read a 50,000-row line list 50,000 times over); the Methods note writes the Mantel-Haenszel and conditional MLE bounds it has and why the interval is not whole, never a zero for a bound not computed; with nobody of one outcome, the conditional MLE is said to be not estimable rather than past the enumeration limit."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's fourth review of PR #16: the Methods note writes the Mantel-Haenszel chi-square across strata over the strata, each with its own letters, where it had the one-table formula on the crude cells beside the adjusted figure (12.98 by that formula against 13.25 reported); the Yates and corrected Mantel-Haenszel formulas show the correction stopping at zero, as the kernel computes it; a matched odds ratio at 90% or 99% says in the note, as in the result, that its exact interval is computed at 95% only."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's fifth review of PR #16: a Mantel-Haenszel ratio of zero, as from strata (0,10,5,5) and (0,8,4,6), is reported as zero with its interval said to be undefined on the logarithm, where it had been called a zero divisor; an infinite matched odds ratio says the lower bound of its exact interval (3.5867 for 15 case-only pairs and none control-only) in what Results, the receipt and the Methods note show."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's sixth review of PR #16: a stratum's own odds and risk ratios lack a value only where a denominator is zero, so a stratum (0,10,5,5) shows 0 for both where it had shown dashes; the exact tests and the conditional MLE are not run where a count or margin is past 9,007,199,254,740,991, and say so, where (1e16, 1, 1, 1) had looped for ever and frozen the page."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's seventh review of PR #16: fw:stratumAttribute has one union domain, two-by-two or regression, where two separate domains made an RDFS reasoner type each as both; with several exposures the exact tests and conditional MLE, which that table does not show, are not enumerated once per exposure."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's eighth review of PR #16: the kernel carries each table's hypergeometric weight from the one before by the ratio of neighbouring tables, where it subtracted log-gamma values that lose their digits at large counts; at (1e15, 1, 1, 1) Fisher's p is now 4.0e-15, as the three tables give, where it was 5.07e-14. Fisher's and mid-P tests and the conditional MLE all read these weights."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's ninth review of PR #16: the conditional MLE solves for the expected count less the observed one summed as such, where a mean near the count's own size less that count kept too few digits; at (1e15, 1, 1, 1) it is now sqrt(a(a+1)/2), 707,106,781,186,547.9, where it was 1.24% low."
+     "description": "Copilot's tenth review of PR #16, folded into 0.212: the Methods note describes each exact test as it is computed. Fisher's one-tailed p is the smaller tail and its two-tailed p sums every table as probable as the one observed or less; the mid-P p is one-tailed, the smaller tail with the observed table's probability at half, where the note had described it by the two-tailed ranking (at 3, 1, 1, 3 that ranking gives 0.3714, and 0.1286 is reported); the matched tests are described as binomial over the discordant pairs. Nothing computed changes."
     }
    ],
    "breaking": false,

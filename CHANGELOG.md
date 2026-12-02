@@ -3,6 +3,14 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.212.0 — 2026-12-02
+
+- **Fixed, from Copilot's last review of PR #16, folded into 0.212:** the Methods note describes each exact test as it
+  is computed: Fisher's one-tailed p as the smaller tail and its two-tailed p as every table as probable as the one
+  observed or less; the mid-P p as one-tailed, the smaller tail with the observed table counted at half (it had been
+  described by the two-tailed ranking, which at 3, 1, 1, 3 gives 0.3714 where 0.1286 is reported); the matched tests
+  as binomial over the discordant pairs. Two-by-two 0.9.1; nothing computed changes.
+
 ## 0.211.0 — 2026-12-01
 
 - **Strata and matched pairs inside Two-by-two** (experiment 237, steps 2 and 3). **Stratify by** gives a table per
