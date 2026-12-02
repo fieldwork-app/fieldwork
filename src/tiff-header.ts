@@ -136,7 +136,9 @@ export class TiffHeader {
   get geoKeys():Record<string,unknown>{
     const dir=this.get('GeoKeyDirectory');if(!Array.isArray(dir))return {};
     const doubles=this.get('GeoDoubleParams'),ascii=this.get('GeoAsciiParams'),out:Record<string,unknown>={};
-    for(let i=4;i<=dir[3]!*4;i+=4){
+    // The directory's own count, bounded by the keys it holds: the count is the file's word (the independent review, P3).
+    const keys=Math.min(dir[3]!,Math.floor((dir.length-4)/4));
+    for(let i=4;i<=keys*4;i+=4){
       const key=dir[i]!,location=dir[i+1]!,count=dir[i+2]!,offset=dir[i+3]!,name=GEOKEY_NAMES[key]??String(key);
       if(location===0)out[name]=offset;
       else if(location===TAGS.GeoDoubleParams){const list=Array.isArray(doubles)?doubles:[doubles as number];out[name]=count===1?list[offset]:list.slice(offset,offset+count);}

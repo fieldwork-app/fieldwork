@@ -113,6 +113,9 @@ identity through a reload with the risk written plainly, or stop keeping it.
   be walked, the reader still takes the records from the end of the file, which a file without variable labels needs,
   but never from before the formats. Tests: two in `stata.test.mjs`.
 
+- **P3** (2026-12-02): the GeoKey loop runs over the lesser of the directory's count and the keys its values hold.
+  Test: `a-geokey-count-is-bounded.test.mjs`, in a worker (still reading after 3 s before; 0 keys after).
+
 
 ## What this does not establish
 
