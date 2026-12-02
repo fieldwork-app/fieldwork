@@ -58,7 +58,7 @@ export interface DesignLicence {
 
 export const DESIGN_LICENCES:Record<StudyDesign,DesignLicence>={
   'cohort':{rowProportion:'risk',
-    estimates:['risk ratio','odds ratio','risk difference','odds ratio, conditional MLE'],
+    estimates:['risk ratio','odds ratio','risk difference','odds ratio, conditional MLE','risk ratio, Mantel-Haenszel','odds ratio, Mantel-Haenszel','odds ratio, matched pairs'],
     unitOfAnalysis:'person',
     // UNIT-NEUTRAL WORDING, because the unit is declared and may not be a person. Read off the
     // screen on 2026-10-31: South London's water-company workflow is a cohort of HOUSES -- Snow
@@ -72,7 +72,7 @@ export const DESIGN_LICENCES:Record<StudyDesign,DesignLicence>={
   // risk ratio and a risk difference built on it are not estimable at all. Only `ad/bc` survives,
   // because the cross-product is invariant to how the two groups were sampled.
   'case-control':{rowProportion:null,
-    estimates:['odds ratio','odds ratio, conditional MLE'],
+    estimates:['odds ratio','odds ratio, conditional MLE','odds ratio, Mantel-Haenszel','odds ratio, matched pairs'],
     unitOfAnalysis:'person',
     because:'Case-control sampling fixes how many cases and controls there are, so a+b and c+d '
       +'are artefacts of the sampling and not populations at risk. The odds ratio survives '
@@ -82,12 +82,12 @@ export const DESIGN_LICENCES:Record<StudyDesign,DesignLicence>={
   // failures because nothing looks amiss: a prevalence ratio printed as "Risk Ratio (RR)" is
   // right to three decimals and wrong about what it measures.
   'cross-sectional':{rowProportion:'prevalence',
-    estimates:['prevalence ratio','prevalence odds ratio','prevalence difference','prevalence odds ratio, conditional MLE'],
+    estimates:['prevalence ratio','prevalence odds ratio','prevalence difference','prevalence odds ratio, conditional MLE','prevalence ratio, Mantel-Haenszel','prevalence odds ratio, Mantel-Haenszel','prevalence odds ratio, matched pairs'],
     unitOfAnalysis:'person',
     because:'A cross-sectional study measures every subject at one time, so a/(a+b) is a '
       +'prevalence rather than a risk. The arithmetic is the same and the names are not.'},
   'ecological':{rowProportion:'group-level proportion',
-    estimates:['risk ratio','odds ratio','risk difference','odds ratio, conditional MLE'],
+    estimates:['risk ratio','odds ratio','risk difference','odds ratio, conditional MLE','risk ratio, Mantel-Haenszel','odds ratio, Mantel-Haenszel','odds ratio, matched pairs'],
     unitOfAnalysis:'group',
     because:'Exposure is known only for GROUPS, even where the cells count people, so every '
       +'measure here is a group-level quantity. A relation between group-level measures need not '
@@ -100,9 +100,11 @@ export const DESIGN_LICENCES:Record<StudyDesign,DesignLicence>={
  *  is; only what it measures differs, so the three names map onto the three computations. */
 const COMPUTED_AS:Record<string,string>={'prevalence ratio':'risk ratio',
   'prevalence odds ratio':'odds ratio','prevalence odds ratio, conditional MLE':'odds ratio, conditional MLE',
+  'prevalence ratio, Mantel-Haenszel':'risk ratio, Mantel-Haenszel','prevalence odds ratio, Mantel-Haenszel':'odds ratio, Mantel-Haenszel',
+  'prevalence odds ratio, matched pairs':'odds ratio, matched pairs',
   'prevalence difference':'risk difference'};
 const computedAs=(measure:string):string=>COMPUTED_AS[measure]??measure;
-const COMPUTED=['risk ratio','odds ratio','risk difference','odds ratio, conditional MLE'];
+const COMPUTED=['risk ratio','odds ratio','risk difference','odds ratio, conditional MLE','risk ratio, Mantel-Haenszel','odds ratio, Mantel-Haenszel','odds ratio, matched pairs'];
 
 /** What the practitioner kept of what the design licenses. An absent `computations` is everything
  *  licensed, so a workflow saved before the choice existed reads as it always did. A name the
@@ -200,6 +202,8 @@ export function readUnderDesign(result:TwoByTwoResult,declared:DeclaredDesign):T
  *  name the arithmetic alone. Decision 5 of the study design review, settled 2026-11-01. */
 const UNDECLARED_NAME:Record<string,string>={'risk ratio':'ratio of row proportions',
   'odds ratio':'cross-product ratio','odds ratio, conditional MLE':'cross-product ratio, conditional MLE',
+  'risk ratio, Mantel-Haenszel':'ratio of row proportions, Mantel-Haenszel','odds ratio, Mantel-Haenszel':'cross-product ratio, Mantel-Haenszel',
+  'odds ratio, matched pairs':'ratio of discordant pairs',
   'risk difference':'difference of row proportions'};
 
 /** Every measure stays, because an undeclared workflow must keep working. Only the names move. */

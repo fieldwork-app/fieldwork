@@ -43,6 +43,8 @@ import type {EpiEstimate,IntervalLevel} from './epi-estimate.js';
 import type {ConventionalLabelSource} from './epi-estimate.js';
 import {estimateUnavailable,oddsRatio,quantileFor,riskDifference,riskRatio} from './epi-estimate.js';
 import {kernel} from './kernel.js';
+import {crudeOf,strataOf,stratifiedFigures,type Strata} from './two-by-two-strata.js';
+import {matchedFigures,matchedPairsOf,type MatchedPairs} from './two-by-two-matched.js';
 import type {RateTwoByTwoResult} from './two-by-two-rates.js';
 
 /** The conventional name a classic two-by-two results panel prints for each of these quantities, transcribed from a
@@ -81,6 +83,11 @@ export interface TwoByTwoRequest {
    *  `caseValue` and the units at risk under this value, in place of cases and non-cases. Absent,
    *  the table is cases and non-cases, as every saved workflow means. See `two-by-two-rates.ts`. */
   unitsAtRiskValue?:string;
+  /** A THIRD COLUMN, DECLARED (experiment 237, step 2): one table per value, and the Mantel-Haenszel figures across
+   *  them. Absent, one table, as every saved workflow means. */
+  stratumColumn?:string;
+  /** THE MATCHED SETS, DECLARED (experiment 237, step 3): a line list, each set one case and one control. */
+  matchColumn?:string;
 }
 export interface TwoByTwoCells {
   exposedCases:number; exposedNonCases:number;
@@ -103,6 +110,10 @@ export interface TwoByTwoResult {
   /** HOW FAR THE CONTRAST COULD BE CHANCE (experiment 237, step 1): the tests a trained reader reads beside the table,
    *  in a results panel's order. Absent on a result saved before 0.211.0. */
   tests?:TwoByTwoTest[];
+  /** The strata and the count of those informative, where a stratum column is named. */
+  strata?:Strata&{informative:number};
+  /** The pairs, where matched sets are named. */
+  matched?:MatchedPairs;
   /** Each cell's count were exposure and outcome unrelated, in a, b, c, d order: what the chi-squares lean on. */
   expected?:[number,number,number,number];
   /** How a run read this table. `design` null means none was connected, so the measures carry
@@ -203,16 +214,29 @@ export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest):TwoByTw
   if(caseValue===nonCaseValue)
     throw new Error('The case and non-case values must be different.');
 
-  const cells={
+  // STRATIFIED, THE CRUDE TABLE IS THE STRATA ADDED UP, each stratum's cells read by the same cell rule.
+  if(request.matchColumn&&!request.rowsAreSubjects)
+    throw new Error('Matched pairs are read from a line list, one row per subject. Tick "Each row is one subject".');
+  if(request.matchColumn&&request.stratumColumn)
+    throw new Error('Name matched sets or strata, not both: the matching is already the strata, one per pair.');
+  const strata=request.stratumColumn?strataOf(table,request.stratumColumn,request,(sub,e,o)=>cellOf(sub,request,e,o)):null;
+  // MATCHED, THE CRUDE TABLE IS THE SUBJECTS OF THE PAIRS COUNTED.
+  const paired=request.matchColumn?matchedPairsOf(table,request.matchColumn,request):null;
+  const cells=paired?paired.cells:strata?crudeOf(strata):{
     exposedCases:cellOf(table,request,exposed,caseValue),
     exposedNonCases:cellOf(table,request,exposed,nonCaseValue),
     unexposedCases:cellOf(table,request,unexposed,caseValue),
     unexposedNonCases:cellOf(table,request,unexposed,nonCaseValue)};
   const {exposedCases:a,exposedNonCases:b,unexposedCases:c,unexposedNonCases:d}=cells;
   const exposedTotal=a+b,unexposedTotal=c+d;
-  if(!exposedTotal)throw new Error(`"${exposed}" has nobody in it, so it has no risk.`);
-  if(!unexposedTotal)throw new Error(`"${unexposed}" has nobody in it, so there is nothing to `
-    +'compare against.');
+  // A GROUP WITH NOBODY IN IT, said without naming a risk, which a case-control study has none of; and where the
+  // exposure column is empty in every row, that is what is said (Salmonella's andobst2 and three more, 2026-11-15).
+  const emptyGroup=(group:string,role:string)=>{
+    const held=table.rows.some(row=>String(row.key[exposureColumn]??'').trim()!=='');
+    return held?`No subject is "${group}" in ${exposureColumn}, so the ${role} group is empty and there is nothing to compare.`
+      :`${exposureColumn} is empty in every row, so neither group has anyone in it and there is nothing to compare.`;};
+  if(!exposedTotal)throw new Error(emptyGroup(exposed,'exposed'));
+  if(!unexposedTotal)throw new Error(emptyGroup(unexposed,'unexposed'));
 
   const riskExposed=a/exposedTotal,riskUnexposed=c/unexposedTotal;
   const estimates:EpiEstimate[]=[];
@@ -292,11 +316,12 @@ export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest):TwoByTw
     ['Fisher exact',kernel.conditional_odds_ratio_fisher_lower,kernel.conditional_odds_ratio_fisher_upper],
     ['mid-P exact',kernel.conditional_odds_ratio_mid_p_lower,kernel.conditional_odds_ratio_mid_p_upper]] as const){
     if(!Number.isFinite(mle)){
+      // NO VALUE TO PRINT, BUT A BOUND: the interval's lower end is finite and is carried as a number (lab check 55).
       const lo=lower(a,b,c,d,fraction);
-      estimates.push(estimateUnavailable(CONDITIONAL,level,method,
+      estimates.push({...estimateUnavailable(CONDITIONAL,level,method,
         `${!b?`${exposed} ${nonCaseValue}`:`${unexposed} ${caseValue}`} is zero, so the conditional MLE is infinite`
         +(Number.isFinite(lo)?`; its ${method} interval starts at ${lo.toLocaleString('en-US',{maximumFractionDigits:4})}.`:'.'),
-        CONDITIONAL_LABEL,RESULTS_PANEL));
+        CONDITIONAL_LABEL,RESULTS_PANEL),lower:Number.isFinite(lo)?lo:null});
       continue;
     }
     const lo=lower(a,b,c,d,fraction),hi=upper(a,b,c,d,fraction);
@@ -332,12 +357,25 @@ export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest):TwoByTw
   const n=a+b+c+d;
   const expected:[number,number,number,number]=[exposedTotal*(a+c)/n,exposedTotal*(b+d)/n,unexposedTotal*(a+c)/n,unexposedTotal*(b+d)/n];
   const tests=twoByTwoTests(a,b,c,d,caseValue,nonCaseValue);
+  // ACROSS THE STRATA: the Mantel-Haenszel ratios after the crude ones, the stratified tests after the crude tests.
+  const across=strata?stratifiedFigures(strata,level):null;
+  if(across){estimates.push(...across.estimates);tests.push(...across.tests);}
+  // OVER THE PAIRS: the matched odds ratio after the crude ones, McNemar's tests after the crude tests.
+  if(paired){const m=matchedFigures(paired.matched,level);estimates.push(...m.estimates);tests.push(...m.tests);
+    const out=Object.entries(paired.matched.excluded).filter(([,k])=>k);
+    if(out.length)warnings.push(`Sets of ${paired.matched.column} left out: ${out.map(([why,k])=>`${k} with ${why}`).join('; ')}. `
+      +'Only sets of one case and one control are pairs.');
+    const u=paired.matched.unmatchedRows;
+    if(u)warnings.push(`${u} ${u===1?'row names':'rows name'} no set in ${paired.matched.column}, and ${u===1?'is':'are'} in no pair.`);}
+  if(strata?.unplaced)warnings.push(`${strata.unplaced} ${request.rowsAreSubjects?(strata.unplaced===1?'row has':'rows have'):(strata.unplaced===1?'count has':'counts have')} no value in "${strata.column}" `
+    +`and ${strata.unplaced===1?'is':'are'} in no stratum, nor in the crude table above.`);
   const smallest=Math.min(...expected);
   if(a+c&&b+d&&smallest<SMALL_CELL)warnings.push(`The smallest expected count is ${smallest.toFixed(2)}, under `
     +`${SMALL_CELL}: the chi-squares rest on an approximation there, and Fisher's exact test does not.`);
   return {kind:'two-by-two',request,cells,exposedTotal,unexposedTotal,
     caseTotal:a+c,nonCaseTotal:b+d,total:exposedTotal+unexposedTotal,
-    riskExposed,riskUnexposed,estimates,strataLeftOut,outcomesLeftOut,warnings,tests,expected};
+    riskExposed,riskUnexposed,estimates,strataLeftOut,outcomesLeftOut,warnings,tests,expected,
+    ...(strata&&across?{strata:{...strata,informative:across.informative}}:{}),...(paired?{matched:paired.matched}:{})};
 }
 
 /** The sentence a reader should be given, with both groups named and the estimand said out loud.
@@ -409,6 +447,10 @@ export function twoByTwoReceipt(node:{id:string},result:TwoByTwoResult,runId:str
     +(result.reading?.notEstimable??[]).map(name=>`;\n  fw:notEstimable ${quote(name)}`).join('')
     +(result.reading?.design===null?`;\n  fw:noDesignDeclared true`:'')
     +(result.expected?`;\n  fw:smallestExpectedCount ${num(Math.min(...result.expected))}`:'')
+    +(result.strata?`;\n  fw:stratumAttribute ${quote(result.strata.column)};\n  fw:stratumCount "${result.strata.strata.length}"^^xsd:integer;\n`
+      +`  fw:informativeStratumCount "${result.strata.informative}"^^xsd:integer`:'')
+    +(result.matched?`;\n  fw:matchedSetAttribute ${quote(result.matched.column)};\n  fw:matchedPairCount "${result.matched.included}"^^xsd:integer;\n`
+      +`  fw:discordantPairCount "${result.matched.pairs.caseOnly+result.matched.pairs.controlOnly}"^^xsd:integer`:'')
     +`.\n`
     +estimateFacts+'\n'
     // THE TESTS, each with its method and the label a results panel prints for it (experiment 237, step 1).

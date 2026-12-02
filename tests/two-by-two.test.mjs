@@ -194,3 +194,68 @@ test('with no case in either group the tests have no value, and say why',()=>{
     {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95});
   for(const t of none.tests){assert.equal(t.statistic,null);assert.match(t.unavailable,/No subject is "ill"/);}
 });
+
+/** STRATA (experiment 237, step 2): one table per value of a third column, the Mantel-Haenszel ratios and tests across
+ *  them, and Breslow-Day's test of their odds ratios. The figures as statsmodels' StratifiedTable gives them for the same
+ *  three tables (oddsratio_pooled and its confint, riskratio_pooled, test_null_odds, test_equal_odds), stated as numbers. */
+test('stratified by a third column: the strata, Mantel-Haenszel across them, and Breslow-Day',()=>{
+  const S=[['young',10,90,5,95],['old',30,70,12,88],['mid',8,40,4,50]];
+  const rows=S.flatMap(([age,a,b,c,d])=>[['y','ill',a],['y','well',b],['n','ill',c],['n','well',d]].map(([e,o,value])=>({key:{age,e,o},value})));
+  const r=computeTwoByTwo({kind:'data-table',keys:['age','e','o'],valueField:'n',rowCount:rows.length,missingValueCount:0,rows},
+    {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95,stratumColumn:'age'});
+  assert.deepEqual(r.cells,{exposedCases:48,exposedNonCases:200,unexposedCases:21,unexposedNonCases:233},'the crude table is the strata added up');
+  assert.deepEqual(r.strata.strata.map(s=>s.value),['mid','old','young']);
+  assert.equal(r.strata.informative,3);
+  const near=(x,y,tol=1e-9)=>assert.ok(Math.abs(x-y)<=tol*Math.max(1,Math.abs(y)),`${x} against ${y}`);
+  const or=named(r,'odds ratio, Mantel-Haenszel');
+  near(or.value,2.7275950605208457);near(or.lower,1.5684627301128298);near(or.upper,4.743354541578762);
+  assert.equal(or.method,'Robins-Breslow-Greenland');
+  near(named(r,'risk ratio, Mantel-Haenszel').value,2.3342776203966005);
+  const t=name=>r.tests.find(x=>x.name===name);
+  near(t('chi-square, Mantel-Haenszel, across strata').statistic,13.246741755147204);
+  near(t('chi-square, Mantel-Haenszel, across strata, corrected').statistic,12.307758365693994);
+  near(t('Breslow-Day, odds ratios alike across strata').statistic,0.36436145282388815);
+  near(t('Breslow-Day, odds ratios alike across strata').twoTailed,0.8334507002492286);
+  near(t('Breslow-Day-Tarone, odds ratios alike across strata').statistic,0.3641911227986067);
+  // A stratum column that is the exposure itself, or holds one value, is refused.
+  assert.throws(()=>computeTwoByTwo({kind:'data-table',keys:['age','e','o'],valueField:'n',rowCount:rows.length,missingValueCount:0,rows},
+    {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95,stratumColumn:'e'}),/third column/);
+});
+
+/** MATCHED PAIRS (experiment 237, step 3): a line list's sets, each one case and one control. The figures as statsmodels'
+ *  mcnemar (uncorrected, corrected, exact) and scipy's beta and binom give them for 15 case-only and 5 control-only pairs,
+ *  stated as numbers; sets that are not pairs left out by reason. */
+test('matched pairs: the discordant pairs, the matched odds ratio and McNemar, sets not pairs counted',()=>{
+  const rows=[];let s=0;const pair=(ce,ke)=>{s++;rows.push({key:{set:`s${s}`,e:ce?'y':'n',o:'case'},value:null},{key:{set:`s${s}`,e:ke?'y':'n',o:'control'},value:null});};
+  for(let i=0;i<10;i++)pair(1,1);for(let i=0;i<15;i++)pair(1,0);for(let i=0;i<5;i++)pair(0,1);for(let i=0;i<20;i++)pair(0,0);
+  rows.push({key:{set:'x1',e:'y',o:'case'},value:null},{key:{set:'x1',e:'n',o:'control'},value:null},{key:{set:'x1',e:'n',o:'control'},value:null});
+  rows.push({key:{set:'x2',e:'',o:'case'},value:null},{key:{set:'x2',e:'n',o:'control'},value:null},{key:{set:'',e:'y',o:'case'},value:null});
+  const table={kind:'data-table',keys:['set','e','o'],valueField:'v',rowCount:rows.length,missingValueCount:0,rows};
+  const request={exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'case',nonCaseValue:'control',level:95,rowsAreSubjects:true,matchColumn:'set'};
+  const r=computeTwoByTwo(table,request);
+  assert.deepEqual(r.matched.pairs,{both:10,caseOnly:15,controlOnly:5,neither:20});
+  assert.equal(r.matched.included,50);
+  assert.equal(r.matched.excluded['more than one control'],1);assert.equal(r.matched.excluded['a missing value'],1);
+  assert.equal(r.matched.unmatchedRows,1);
+  assert.equal(r.total,100,'the crude table is the subjects of the pairs');
+  const near=(x,y,tol=1e-9)=>assert.ok(Math.abs(x-y)<=tol*Math.max(1,Math.abs(y)),`${x} against ${y}`);
+  const m=named(r,'odds ratio, matched pairs');
+  near(m.value,3);near(m.lower,1.036469620489419);near(m.upper,10.551149707628424);
+  const t=name=>r.tests.find(x=>x.name===name);
+  near(t('McNemar, uncorrected').statistic,5);near(t('McNemar, uncorrected').twoTailed,0.025347318677468252);
+  near(t('McNemar, corrected').statistic,4.05);near(t('McNemar, corrected').twoTailed,0.0441713449084427);
+  near(t('exact, matched pairs').twoTailed,0.04138946533203125);near(t('mid-P exact, matched pairs').twoTailed,0.026603698730468757);
+  // A count table cannot be matched; matched sets and strata are not named together.
+  assert.throws(()=>computeTwoByTwo(table,{...request,rowsAreSubjects:false}),/line list/);
+  assert.throws(()=>computeTwoByTwo(table,{...request,stratumColumn:'e'}),/not both/);
+});
+
+/** A GROUP WITH NOBODY IN IT (found 2026-11-15 on Salmonella's andobst2): said without a risk, which a case-control study
+ *  has none of, and saying when the exposure column is empty in every row. */
+test('an empty exposure column, and a group nobody is in, are said as such and name no risk',()=>{
+  const list=(values)=>({kind:'data-table',keys:['x','o'],valueField:'n',rowCount:values.length,missingValueCount:0,
+    rows:values.map(([x,o])=>({key:{x,o},value:1}))});
+  const request={exposureColumn:'x',exposed:'1',unexposed:'0',outcomeColumn:'o',caseValue:'case',nonCaseValue:'control',level:95,rowsAreSubjects:true};
+  assert.throws(()=>computeTwoByTwo(list([['','case'],['','control']]),request),e=>/x is empty in every row/.test(e.message)&&!/risk/.test(e.message));
+  assert.throws(()=>computeTwoByTwo(list([['0','case'],['0','control']]),request),e=>/No subject is "1" in x/.test(e.message)&&!/risk/.test(e.message));
+});

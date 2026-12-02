@@ -1,0 +1,83 @@
+/** STRATA (experiment 237, step 2): one two-by-two for each value of a third column, then the Mantel-Haenszel odds
+ *  and risk ratios across them, the Mantel-Haenszel chi-square, and Breslow-Day's test of whether the strata's odds
+ *  ratios agree. Snow's sub-districts supplied by both companies are the reason a stratum is named and never inferred.
+ *
+ *  The arithmetic is the kernel's. The strata are named by the practitioner, as the exposure and outcome are; a row with
+ *  no value in the stratum column is in no stratum, counted and said, and the crude table is the strata added up, so the
+ *  crude and adjusted figures describe the same subjects. */
+import type {DataTable} from './data-table.js';
+import type {EpiEstimate,IntervalLevel} from './epi-estimate.js';
+import {estimateUnavailable,quantileFor} from './epi-estimate.js';
+import {kernel} from './kernel.js';
+import type {TwoByTwoCells,TwoByTwoTest} from './two-by-two.js';
+
+export interface Stratum {value:string; cells:TwoByTwoCells; oddsRatio:number|null; riskRatio:number|null}
+export interface Strata {
+  column:string; strata:Stratum[];
+  /** Rows with no value in the stratum column, in no stratum. */
+  unplaced:number;
+}
+
+/** Each stratum's cells, by the caller's own cell rule, which refuses a missing or repeated cell as it does unstratified. */
+export function strataOf(table:DataTable,column:string,named:{exposureColumn:string;exposed:string;unexposed:string;
+  outcomeColumn:string;caseValue:string;nonCaseValue:string},
+  cell:(sub:DataTable,exposure:string,outcome:string)=>number):Strata{
+  if(!table.keys.includes(column))
+    throw new Error(`This table has no "${column}" column to stratify by. Its columns are ${table.keys.join(', ')}.`);
+  if(column===named.exposureColumn||column===named.outcomeColumn)
+    throw new Error('Stratify by a third column: the exposure and the outcome are already the table\'s two sides.');
+  const relevant=table.rows.filter(r=>[named.exposed,named.unexposed].includes(String(r.key[named.exposureColumn]??''))
+    &&[named.caseValue,named.nonCaseValue].includes(String(r.key[named.outcomeColumn]??'')));
+  const value=(r:DataTable['rows'][number])=>String(r.key[column]??'').trim();
+  const values=[...new Set(relevant.map(value).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  if(values.length<2)throw new Error(`"${column}" holds ${values.length===1?'one value':'no value'} among these subjects, so there is nothing to stratify.`);
+  const strata=values.map(v=>{
+    const sub={...table,rows:table.rows.filter(r=>value(r)===v)};
+    let cells:TwoByTwoCells;
+    try{cells={exposedCases:cell(sub,named.exposed,named.caseValue),exposedNonCases:cell(sub,named.exposed,named.nonCaseValue),
+      unexposedCases:cell(sub,named.unexposed,named.caseValue),unexposedNonCases:cell(sub,named.unexposed,named.nonCaseValue)};}
+    catch(error){throw new Error(`In the stratum ${column} "${v}": ${error instanceof Error?error.message:String(error)}`);}
+    const {exposedCases:a,exposedNonCases:b,unexposedCases:c,unexposedNonCases:d}=cells;
+    return {value:v,cells,oddsRatio:a&&b&&c&&d?kernel.odds_ratio(a,b,c,d):null,riskRatio:a&&c&&a+b&&c+d?kernel.risk_ratio(a,b,c,d):null};
+  });
+  return {column,strata,unplaced:relevant.filter(r=>!value(r)).length};
+}
+
+/** The strata added up: the crude table over the same subjects. */
+export const crudeOf=(s:Strata):TwoByTwoCells=>s.strata.reduce((t,{cells:c})=>({exposedCases:t.exposedCases+c.exposedCases,
+  exposedNonCases:t.exposedNonCases+c.exposedNonCases,unexposedCases:t.unexposedCases+c.unexposedCases,
+  unexposedNonCases:t.unexposedNonCases+c.unexposedNonCases}),{exposedCases:0,exposedNonCases:0,unexposedCases:0,unexposedNonCases:0});
+
+const ADJUSTED_LABEL='results-panel' as const;
+/** THE ADJUSTED ESTIMATES AND THE STRATIFIED TESTS, from the kernel over every stratum. */
+export function stratifiedFigures(s:Strata,level:IntervalLevel):{estimates:EpiEstimate[];tests:TwoByTwoTest[];informative:number}{
+  const z=quantileFor(level);
+  s.strata.forEach((x,i)=>kernel.stratified_set_table(i,x.cells.exposedCases,x.cells.exposedNonCases,x.cells.unexposedCases,x.cells.unexposedNonCases));
+  const n=s.strata.length;
+  const informative=s.strata.filter(x=>{const c=x.cells;return c.exposedCases+c.exposedNonCases>0&&c.unexposedCases+c.unexposedNonCases>0
+    &&c.exposedCases+c.unexposedCases>0&&c.exposedNonCases+c.unexposedNonCases>0;}).length;
+  const estimate=(name:string,method:string,label:string,value:number,lower:number,upper:number):EpiEstimate=>
+    Number.isFinite(value)&&value>0
+      ?{name,value,lower:Number.isFinite(lower)?lower:null,upper:Number.isFinite(upper)?upper:null,level,method,
+        conventionalLabel:label,conventionalLabelSource:ADJUSTED_LABEL,unavailable:null,
+        notes:[`Across ${n} strata of ${s.column}, ${informative} of them informative: the strata's own comparisons, weighted, `
+          +'so what differs between strata does not enter it.']}
+      :estimateUnavailable(name,level,method,'The strata hold no comparison this estimate can weight: in each, a cell it divides by is zero.',label,ADJUSTED_LABEL);
+  const estimates=[
+    estimate('odds ratio, Mantel-Haenszel','Robins-Breslow-Greenland','Odds Ratio (MH adjusted)',kernel.stratified_mh_odds_ratio(n),
+      kernel.stratified_mh_odds_ratio_ci_lower(n,z),kernel.stratified_mh_odds_ratio_ci_upper(n,z)),
+    estimate('risk ratio, Mantel-Haenszel','Greenland-Robins','Risk Ratio (MH adjusted)',kernel.stratified_mh_risk_ratio(n),
+      kernel.stratified_mh_risk_ratio_ci_lower(n,z),kernel.stratified_mh_risk_ratio_ci_upper(n,z))];
+  const chi=(name:string,method:string,label:string,value:number,df:number):TwoByTwoTest=>Number.isFinite(value)
+    ?{name,statistic:value,oneTailed:null,twoTailed:df===1?kernel.chi_square_p_value(value):kernel.chi_square_p_value_df(value,df),
+      method,conventionalLabel:label,conventionalLabelSource:ADJUSTED_LABEL,unavailable:null}
+    :{name,statistic:null,oneTailed:null,twoTailed:null,method,conventionalLabel:label,conventionalLabelSource:ADJUSTED_LABEL,
+      unavailable:'The strata hold no comparison this test can use.'};
+  const df=Math.max(1,informative-1);
+  const tests=[
+    chi('chi-square, Mantel-Haenszel, across strata','Mantel-Haenszel chi-square','Chi-square - Mantel-Haenszel (adjusted)',kernel.stratified_mh_chi_square_uncorrected(n),1),
+    chi('chi-square, Mantel-Haenszel, across strata, corrected','Mantel-Haenszel chi-square, corrected','Chi-square - Mantel-Haenszel corrected (adjusted)',kernel.stratified_mh_chi_square_corrected(n),1),
+    chi('Breslow-Day, odds ratios alike across strata','Breslow-Day','Breslow-Day test for odds ratio',kernel.stratified_breslow_day_odds_ratio(n),df),
+    chi('Breslow-Day-Tarone, odds ratios alike across strata','Breslow-Day-Tarone','Breslow-Day-Tarone test for odds ratio',kernel.stratified_breslow_day_tarone_odds_ratio(n),df)];
+  return {estimates,tests,informative};
+}

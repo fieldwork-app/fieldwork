@@ -200,6 +200,33 @@ and each test says it has no value. The rate layout has no tests. Each test's la
 (`Chi-square - uncorrected`, `Mid-p exact`, `Fisher exact`, …) travels in the receipt as `deduced`, as the estimates'
 do. Strata and matched pairs are not tested yet ([experiment 237](../experiments/237-tests-inside-two-by-two.md)).
 
+### Strata
+
+**Stratify by** names a third column, such as age group. Each of its values is a table of its own, listed with its own
+odds and risk ratios, and the table above is the strata added up. Across them:
+
+- **odds ratio, Mantel-Haenszel**, with the Robins-Breslow-Greenland interval;
+- **risk ratio, Mantel-Haenszel**, with the Greenland-Robins interval;
+- **chi-square, Mantel-Haenszel, across strata**, uncorrected and corrected;
+- **Breslow-Day**, with Tarone's correction: whether the strata's odds ratios agree. Where they do not, one adjusted
+  figure hides a difference the strata show.
+
+A row with no value in the stratum column is in no stratum, and counted. Under a case-control design the
+Mantel-Haenszel risk ratio is not reported, as the crude one is not.
+
+### Matched pairs
+
+In a line list, **Matched sets** names the column holding each matched set. A set of one case and one control is a
+pair; the pairs are counted by who was exposed: both, the case only, the control only, neither. Only the pairs where
+just one was exposed carry the comparison:
+
+- **odds ratio, matched pairs**: the case-only pairs over the control-only pairs, with its exact interval, at 95% only;
+- **McNemar**, uncorrected and corrected, and the **exact** and **mid-P** two-sided p values.
+
+A set that is not one case and one control is left out and counted by its reason: a missing value, a value not named,
+more than one control (1:2 matching is a different design), or any other mix. Matched sets and strata are not named
+together: the matching is already the strata.
+
 ### The equation, as a note for your Methods section
 
 Every run machines a note into **Methods** on the Notes tab, writing the four cells as `a`, `b`,
@@ -262,7 +289,10 @@ The MERS-CoV example: *Death by sex, a two-by-two*.
 
 ## History
 
-### 2026-12-01 · The tests, inside the table (0.9.0)
+### 2026-12-01 · The tests, strata and matched pairs, inside the table (0.9.0)
+
+Strata, with the Mantel-Haenszel ratios and Breslow-Day; matched pairs, with the matched odds ratio and McNemar
+(experiment 237, steps 2 and 3). A group with nobody in it is said without naming a risk.
 
 Chi-square uncorrected, Mantel-Haenszel and Yates', mid-P exact and Fisher exact, under the estimates, each named by
 method and cited in the note; and the odds ratio, conditional MLE, with its Fisher and mid-P exact intervals (experiment

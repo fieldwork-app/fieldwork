@@ -1079,7 +1079,9 @@ table.two-by-two th[scope=row]{text-align:left;font-weight:500;white-space:nowra
 .tbt-margin,.tbt-total{background:color-mix(in srgb,var(--ink,#2b2b2b) 4%,transparent)}
 .tbt-total{font-weight:600}
 tr.tbt-margins th[scope=row]{font-weight:600}
-table.two-by-two-estimates,table.two-by-two-tests{border-collapse:collapse;font-size:14px}
+table.two-by-two-estimates,table.two-by-two-tests,table.two-by-two-strata{border-collapse:collapse;font-size:14px}
+table.two-by-two-strata{margin-top:12px}table.two-by-two-strata caption{text-align:left;font-weight:600;padding-bottom:4px}
+table.two-by-two-strata th,table.two-by-two-strata td{padding:4px 12px 4px 0;text-align:left;border-bottom:1px solid var(--line,#e6e3dc)}
 table.two-by-two-tests{margin-top:12px}
 table.two-by-two-estimates th,table.two-by-two-estimates td,table.two-by-two-tests th,table.two-by-two-tests td{padding:4px 12px 4px 0;
   text-align:left;border-bottom:1px solid var(--line,#e6e3dc)}

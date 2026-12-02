@@ -672,6 +672,16 @@ fw:pValueOneTailed a owl:DatatypeProperty; rdfs:label "p value, one-tailed"; rdf
 fw:pValueTwoTailed a owl:DatatypeProperty; rdfs:label "p value, two-tailed"; rdfs:domain fw:AssociationTest; rdfs:range xsd:double.
 fw:testUnavailable a owl:DatatypeProperty; rdfs:label "test unavailable"; rdfs:domain fw:AssociationTest; rdfs:range xsd:string;
   rdfs:comment "Why this test has no value, as where no subject is a case.".
+fw:stratumAttribute a owl:DatatypeProperty; rdfs:label "stratum attribute"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:string;
+  rdfs:comment "The third column a two-by-two is stratified by, declared, never inferred (experiment 237, step 2).".
+fw:stratumCount a owl:DatatypeProperty; rdfs:label "stratum count"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:integer.
+fw:informativeStratumCount a owl:DatatypeProperty; rdfs:label "informative stratum count"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:integer;
+  rdfs:comment "Strata with someone in each row and each column: the ones a Mantel-Haenszel estimate can weight.".
+fw:matchedSetAttribute a owl:DatatypeProperty; rdfs:label "matched set attribute"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:string;
+  rdfs:comment "The column naming each matched set, declared (experiment 237, step 3). Only sets of one case and one control are pairs.".
+fw:matchedPairCount a owl:DatatypeProperty; rdfs:label "matched pair count"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:integer.
+fw:discordantPairCount a owl:DatatypeProperty; rdfs:label "discordant pair count"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:integer;
+  rdfs:comment "Pairs in which only the case or only the control was exposed: the ones a matched odds ratio rests on.".
 fw:smallestExpectedCount a owl:DatatypeProperty; rdfs:label "smallest expected count"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:double;
   rdfs:comment "The smallest cell count expected were exposure and outcome unrelated: below 5 the chi-squares rest on an approximation.".
 

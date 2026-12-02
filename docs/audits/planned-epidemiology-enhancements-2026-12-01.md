@@ -1,6 +1,6 @@
 # Planned epidemiology enhancements, audited
 
-_Created 2026-12-02 · Updated 2026-12-02_
+_Created 2026-12-01 · Updated 2026-12-01_
 
 **Status:** an audit, not a plan. It finds what was planned and not done, what reads as open and is done, and what was
 planned twice; the batches from 0.211 (TODO, "The batches from 0.211") are where the open items went.

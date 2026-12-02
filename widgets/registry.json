@@ -416,7 +416,7 @@
   {
    "id": "urn:fieldwork:widget:chart_output",
    "nodeType": "chart_output",
-   "currentVersion": "0.27.0",
+   "currentVersion": "0.28.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -621,7 +621,12 @@
     {
      "version": "0.27.0",
      "path": "widgets/releases/chart_output/0.27.0.json",
-     "sha256": "facc2f2d38a6e81252a658da6b7c674627e6efe33c46c81b7b50e7c704d338ff"
+     "sha256": "a372ee5c2deb954ae9f634ce80274cb8ae9daab0b6904166718199a58ec601fd"
+    },
+    {
+     "version": "0.28.0",
+     "path": "widgets/releases/chart_output/0.28.0.json",
+     "sha256": "507848beb435ee06af87879b85e097cf3955a707a51592da1b6877ce11769616"
     }
    ]
   },
@@ -1106,7 +1111,7 @@
   {
    "id": "urn:fieldwork:widget:group_table",
    "nodeType": "group_table",
-   "currentVersion": "0.8.0",
+   "currentVersion": "0.9.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1177,6 +1182,11 @@
      "version": "0.8.0",
      "path": "widgets/releases/group_table/0.8.0.json",
      "sha256": "38b06e9e38800655aefa00cdfb42de4dd3b8b0c037de86d2b60ba500bfa0a45e"
+    },
+    {
+     "version": "0.9.0",
+     "path": "widgets/releases/group_table/0.9.0.json",
+     "sha256": "beadad9c3381f9875f27e1965aea46cf955865515dc326a1ce9d05becf6f63de"
     }
    ]
   },
@@ -3646,7 +3656,7 @@
     {
      "version": "0.9.0",
      "path": "widgets/releases/two_by_two/0.9.0.json",
-     "sha256": "6968c5981816918e497da4eea32fc9141614ff666dbd7f54f6eee1256007ae6e"
+     "sha256": "30af33f5cae26a030d72072386fd7e6755d61318d1bfdaa75faa96f25a3bcd95"
     }
    ]
   },

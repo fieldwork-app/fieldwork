@@ -126,6 +126,30 @@ export function twoByTwoTestsMarkup(tests:readonly TwoByTwoTest[],esc:Escape):st
     +`<th scope="col">p, two-tailed</th><th scope="col">Method</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
+/** THE STRATA (experiment 237, step 2): each stratum's four cells and its own odds and risk ratios, under the crude table. */
+export function twoByTwoStrataMarkup(result:TwoByTwoResult,esc:Escape):string{
+  const s=result.strata;if(!s)return '';
+  const ratio=(v:number|null)=>v===null?'<span class="tbt-absent" title="a cell it divides by is zero">—</span>':esc(estimateValue(v));
+  return `<table class="two-by-two-strata"><caption>By ${esc(s.column)}: ${s.strata.length} strata, ${s.informative} informative</caption>`
+    +`<thead><tr><th scope="col">${esc(s.column)}</th><th scope="col">a</th><th scope="col">b</th><th scope="col">c</th>`
+    +`<th scope="col">d</th><th scope="col">odds ratio</th><th scope="col">risk ratio</th></tr></thead><tbody>`
+    +s.strata.map(x=>`<tr><th scope="row">${esc(x.value)}</th>`
+      +[x.cells.exposedCases,x.cells.exposedNonCases,x.cells.unexposedCases,x.cells.unexposedNonCases].map(n=>`<td class="tbt-value">${count(n)}</td>`).join('')
+      +`<td class="tbt-value">${ratio(x.oddsRatio)}</td><td class="tbt-value">${ratio(x.riskRatio)}</td></tr>`).join('')
+    +`</tbody></table>`;
+}
+
+/** THE PAIRS (experiment 237, step 3): the case's exposure against the control's, pair by pair. */
+export function twoByTwoPairsMarkup(result:TwoByTwoResult,esc:Escape):string{
+  const m=result.matched;if(!m)return '';
+  const {exposed,unexposed}=result.request;
+  return `<table class="two-by-two-strata two-by-two-pairs"><caption>Pairs by ${esc(m.column)}: ${count(m.included)} of ${count(m.sets)} sets</caption>`
+    +`<thead><tr><th scope="col">case</th><th scope="col">control ${esc(exposed)}</th><th scope="col">control ${esc(unexposed)}</th></tr></thead><tbody>`
+    +`<tr><th scope="row">${esc(exposed)}</th><td class="tbt-value">${count(m.pairs.both)}</td><td class="tbt-value">${count(m.pairs.caseOnly)}</td></tr>`
+    +`<tr><th scope="row">${esc(unexposed)}</th><td class="tbt-value">${count(m.pairs.controlOnly)}</td><td class="tbt-value">${count(m.pairs.neither)}</td></tr>`
+    +`</tbody></table>`;
+}
+
 /** Said wherever the measures carry neutral names, so the names read as a state and not a style. */
 export const NO_DESIGN='No study design is connected, so these measures are named by their arithmetic.';
 /** What to do about it, which only the application needs: a draft does not print it (2026-11-19). */
@@ -159,7 +183,7 @@ export function twoByTwoMarkup(result:TwoByTwoResult|RateTwoByTwoResult,esc:Esca
   return `<div class="two-by-two-figure" data-figure="two-by-two">`
     +design
     // THE RATE LAYOUT HAS ITS OWN TABLE: events, units at risk and the rate, in a1, n1, a0, n0. Experiment 161, step 6.
-    +(isRateLayout(result)?rateTableMarkup(result,esc):twoByTwoTableMarkup(result,esc))
+    +(isRateLayout(result)?rateTableMarkup(result,esc):twoByTwoTableMarkup(result,esc)+twoByTwoStrataMarkup(result as TwoByTwoResult,esc)+twoByTwoPairsMarkup(result as TwoByTwoResult,esc))
     +reported
     +(!isRateLayout(result)&&result.tests?.length?twoByTwoTestsMarkup(result.tests,esc):'')
     +(left.length?`<p class="tbt-warning muted">Not reported: ${esc(left.join(', '))}.</p>`:'')

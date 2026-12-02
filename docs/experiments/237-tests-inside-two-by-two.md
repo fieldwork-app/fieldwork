@@ -2,7 +2,8 @@
 
 _Created 2026-12-01 · Updated 2026-12-01_
 
-**Status:** tried. Step 1 built in 0.211.0 (Two-by-two 0.9.0); steps 2 and 3 not started.
+**Status:** tried. Steps 1 to 3 built in 0.211.0 (Two-by-two 0.9.0); step 1 compared in the Validation Lab (check 55),
+steps 2 and 3 in unit tests against statsmodels' and scipy's figures.
 
 ## The question
 
@@ -42,6 +43,16 @@ analysis package FETP trainees are taught on, not in a widget of their own. Reco
    ratio with its exact interval, McNemar's test, uncorrected and corrected, and the exact and mid-P p values. Sets that
    are not one case and one control are counted and left out, by reason.
 
+## Validation, 2026-12-01
+
+| What | Against | Result |
+| --- | --- | --- |
+| Step 1: three chi-squares, mid-P, Fisher; conditional MLE with Fisher and mid-P intervals, on Snow's people and eight small tables | scipy 1.18.1, statsmodels 0.15.0, a mid-P interval solved in the check | Lab check 55: agrees. The first run diverged on a zero in b, the infinite MLE's lower bound given only in words; now carried as a number |
+| Step 2: Mantel-Haenszel odds and risk ratios, the odds ratio's interval, the Mantel-Haenszel chi-squares, Breslow-Day and Tarone, on three strata | statsmodels' `StratifiedTable`, its figures stated in `tests/two-by-two.test.mjs` | Agrees to 1e-9. The risk ratio's Greenland-Robins interval has no statsmodels counterpart and is not yet compared |
+| Step 3: matched odds ratio and its exact interval, McNemar uncorrected and corrected, exact and mid-P p values, on 15 and 5 discordant pairs | statsmodels' `mcnemar`, scipy's `beta` and `binom`, stated in the same file | Agrees to 1e-9 |
+
+All on Chromium and WebKit in their browser tests (`tests/two-by-two-strata.browser.mjs`, `tests/study-design-dialog.browser.mjs`).
+
 ## What it is not
 
 - **Not a verdict.** A p value is reported beside the estimate, never in place of it, and no surface says
@@ -53,3 +64,5 @@ analysis package FETP trainees are taught on, not in a widget of their own. Reco
 
 - Which tests a reader expects on screen first, and in what order; the order here is the results panel's.
 - Whether the one-tailed p values invite more misreading than they serve.
+- The Mantel-Haenszel risk ratio's interval, in any independent implementation; and steps 2 and 3 in the Validation Lab.
+- Strata or matched pairs on a worked example's own data.

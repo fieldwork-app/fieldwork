@@ -3,7 +3,7 @@
   "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question.",
   "lab": {
     "repository": "https://github.com/digital-twin-ph/validation-lab",
-    "commit": "64fcee78ad119a1a8e02efbd19424b6f5c14dd38",
+    "commit": "662d03d628c9002877cd195c212ab5aabbfe24f9",
     "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:dive-deeper` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
   },
   "outcomes": {
@@ -1044,6 +1044,55 @@
       "ranAt": "2026-11-26T21:23:04+00:00",
       "notebook": "54-nssp-syndromes-vs-essence.ipynb",
       "note": "The definitions as the syndromic example applies them, at its pinned commit. The data hold no complaint that would tell how far an exclusion reaches, so that reading is not tested here."
+    },
+    {
+      "widget": "urn:fieldwork:widget:two_by_two",
+      "coversRelease": "0.9.0",
+      "check": "55-two-by-two-tests",
+      "result": "content/results/check-55-two-by-two-tests.json",
+      "sha256": "8264e756d64e74b2c059f6c7167bcf2b6c105063bf54a7156bd3efc50b42337e",
+      "external": [
+        "scipy 1.18.1",
+        "statsmodels 0.15.0"
+      ],
+      "criterion": "each chi-square and p within 1e-9 plus 1e-7 relative of scipy and statsmodels; each exact p likewise; the conditional MLE and each exact bound within 1e-6 relative; no test where no subject is a case",
+      "outcome": "agrees",
+      "measured": "nine tables, Snow's people and eight written for their edges: all five tests and both conditional MLE intervals agree on every one",
+      "ranAt": "2026-12-02T01:39:46.336275+00:00",
+      "note": "The first run diverged on a zero in b: the infinite conditional MLE's lower bound was given only in words, and is now carried as a number. The mid-P interval is solved in the check from scipy's hypergeometric distributions, there being no library function for it.",
+      "notebook": "55-two-by-two-tests-vs-scipy.ipynb"
+    },
+    {
+      "widget": "urn:fieldwork:widget:transmission_chains",
+      "coversRelease": "0.1.2",
+      "check": "56-transmission-chains",
+      "result": "content/results/check-56-transmission-chains.json",
+      "sha256": "54ce9d69b22b27f852f6b0f2491c0976364fd91105ab096a84e79347dab8f83c",
+      "external": [
+        "networkx 3.6"
+      ],
+      "criterion": "every case's chain, generation, offspring and chain size equal; as many chains of the same sizes; rows with no case id given no values",
+      "outcome": "agrees",
+      "measured": "162 MERS cases in 67 chains, the largest 94: every value equal",
+      "ranAt": "2026-12-02T01:14:11.377291+00:00",
+      "note": "The MERS line list has no loop of sources, so the rule for one is written in the check but not exercised.",
+      "notebook": "56-transmission-chains-vs-networkx.ipynb"
+    },
+    {
+      "widget": "urn:fieldwork:widget:rate",
+      "coversRelease": "0.6.1",
+      "check": "57-rate",
+      "result": "content/results/check-57-rate.json",
+      "sha256": "b85a164ada601c86b1ad9ab5cc56b921461c9315a34fc09fd99810a49072c7a9",
+      "external": [
+        "pandas 2.3.3"
+      ],
+      "criterion": "each group's numerator and denominator equal; each rate and the overall rate within 1e-12 relative of pandas; the same groups without a rate",
+      "outcome": "agrees",
+      "measured": "Rio de Janeiro's 92 municipalities, 2024: every count and rate equal; none withheld; overall 2,550.6 per 100,000",
+      "ranAt": "2026-12-02T01:14:11.582106+00:00",
+      "note": "No municipality has a zero or below-minimum denominator, so the rules for withholding are not exercised here.",
+      "notebook": "57-rate-vs-pandas.ipynb"
     }
   ],
   "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-dive-deeper.mjs refuses a heading the notebook does not actually carry."

@@ -1,6 +1,6 @@
 # 139 — A rate ratio, with an interval
 
-_Created 2026-10-25 · Updated 2026-11-11_
+_Created 2026-10-25 · Updated 2026-12-01_
 
 **Status:** validated. Built as Rate ratio, then carried into Two-by-two's rate layout (experiment 161, step 6,
 2026-11-05); lab check 27 compares it with statsmodels. Closed by the audit of planned epidemiology enhancements

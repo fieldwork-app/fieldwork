@@ -262,6 +262,16 @@ function groupTotals(table:DataTable,request:GroupRequest,totalled=false):GroupR
     else{group.total+=row.value;group.summed++;group.values.push(row.value);}
     groups.set(id,group);
   }
+  // IN THE ORDER OF THEIR NUMBERS, where a column's every value starts with one (found 2026-11-15: Salmonella's age
+  // groups read 18-35, 60-79, 36-59, 1-4, the order they first appeared). Age groups, years and bands of a measure then
+  // read in order; any other column keeps the order its values first appeared in.
+  const leading=(v:string)=>{const m=/^\s*(-?\d+(?:\.\d+)?)/.exec(v);return m?Number(m[1]):null;};
+  const numbered=by.filter(name=>[...groups.values()].every(g=>leading(g.key[name]??'')!==null));
+  if(numbered.length){
+    const sorted=[...groups.entries()].sort(([,x],[,y])=>{
+      for(const name of numbered){const d=leading(x.key[name]??'')!-leading(y.key[name]??'')!;if(d)return d;}return 0;});
+    groups.clear();for(const [id,g] of sorted)groups.set(id,g);
+  }
   const aggregate=request.aggregate??'sum';
   /** A COUNT HAS NO EMPTY CELLS TO WORRY ABOUT. It never reads the value, so a row with a blank
    *  value is still a row, there is nothing to exclude, and the result no longer measures what

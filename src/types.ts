@@ -461,7 +461,11 @@ export interface ParamsByType {
     unitsAtRiskValue?:string;
     /** Every exposure compared, where there is more than one. `exposureColumn` stays the first of
      *  them, so the two values and the mapping read from a real column. */
-    exposureColumns?:string[]};
+    exposureColumns?:string[];
+    /** A third column, one table per value (experiment 237, step 2). */
+    stratumColumn?:string;
+    /** Matched sets, one case and one control each (experiment 237, step 3). */
+    matchColumn?:string};
   /** WHAT KIND OF STUDY THIS IS, declared and never inferred.
    *
    *  The practitioner, 2026-10-28: *"Case control, cohort, cross-sectional studies carry with

@@ -88,7 +88,8 @@ test('cross-sectional: the arithmetic keeps its value and takes its true name on
 
 test('A MEASURE UNTICKED LEAVES EVERY SURFACE, and the receipts record that it was withheld',()=>{
   const p=withMeasure(params('cohort'),'risk ratio',false);
-  assert.deepEqual(p.computations,['odds ratio','risk difference','odds ratio, conditional MLE']);
+  assert.deepEqual(p.computations,['odds ratio','risk difference','odds ratio, conditional MLE',
+    'risk ratio, Mantel-Haenszel','odds ratio, Mantel-Haenszel','odds ratio, matched pairs']);
   const r=read(p);
   assert.deepEqual(r.reading.withheld,['risk ratio']);
   const [sentence,note,facts,figure]=surfaces(r);
@@ -121,12 +122,12 @@ test('ticking everything back returns to no recorded choice',()=>{
 test('a new design drops the old choice, which named measures it may not have',()=>{
   const moved=withDesign(withMeasure(params('cohort'),'odds ratio',false),'case-control');
   assert.equal('computations' in moved,false);
-  assert.deepEqual(includedMeasures(moved),['odds ratio','odds ratio, conditional MLE']);
+  assert.deepEqual(includedMeasures(moved),['odds ratio','odds ratio, conditional MLE','odds ratio, Mantel-Haenszel','odds ratio, matched pairs']);
 });
 
 test('a measure the design does not license cannot be reintroduced by an edited file',()=>{
   assert.deepEqual(includedMeasures(params('case-control',{computations:['risk ratio','odds ratio']})),
     ['odds ratio']);
   assert.deepEqual(notEstimable('cohort'),[]);
-  assert.deepEqual(notEstimable('case-control'),['risk ratio','risk difference']);
+  assert.deepEqual(notEstimable('case-control'),['risk ratio','risk difference','risk ratio, Mantel-Haenszel']);
 });

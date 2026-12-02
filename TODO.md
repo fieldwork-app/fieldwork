@@ -58,7 +58,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
 
 ## The batches from 0.211 (the practitioner, 2026-12-01: *"Let's plan to distribute these in batches"*)
 
-- **0.211, in progress:** Copilot's sixth review of PR #15 (done: Measure area 0.4.1); the tests inside Two-by-two, as
+- **0.211, built 2026-12-01:** Copilot's sixth review of PR #15 (done: Measure area 0.4.1); the tests inside Two-by-two, as
   the practitioner asked, not in a widget of their own (chi-square, Yates, Fisher, mid-P; stratified Mantel-Haenszel;
   matched pairs with McNemar), the arithmetic already in the kernel; Chart 0.28.0, a colour ramp and an edge for shaded
   points (*"like in Python seaborn or matplotlib … or be able to give it a dark border"*); the audit of planned
@@ -1138,6 +1138,7 @@ tables, where each measure may count something different.
 
 ### Two-by-two, Total within groups and the Länder table (found 2026-11-15)
 
+**(1) and (2) done in 0.211.0** (Two-by-two 0.9.0, Total within groups 0.9.0); (3) open.
 **Found 2026-11-15, not yet done:** (1) Two-by-two words a column that is empty in every row as `"1" has nobody in it,
 so it has no risk`, which names a risk in a case-control study and does not say the column is empty: Salmonella's
 `andobst2`, `obstsalat2`, `tkobst2`, `trockenobst2`. (2) Total within groups lists groups in the order they first appear,
@@ -2168,6 +2169,8 @@ contrast after Sierra Leone"*. The first pass is a review, not a build:
    owe nothing, 1 blocked** (Find health facilities — it computes, but its input is a live external source that
    cannot be pinned to a fixture). `validate:check-coverage` already holds the line: every widget appears exactly
    once, a claimed check must exist in `parity.json`, and the awaiting count may only fall.
+   **2026-12-01: two done** (0.211): Rate (lab check 57, against pandas) and Transmission chains (check 56, against
+   networkx), both agreeing; nine await.
 
    The eleven, each with the implementation it would be read against: **Measure distance** (pyproj geodesic),
    **Rate with a denominator** (statsmodels, the same estimator Fieldwork declares), **Clip points to area**

@@ -119,6 +119,36 @@ export const METHOD_REFERENCES:Record<string,MethodReference>={
   'mid-P exact':{published:'1961',citation:{type:'article',authors:[{family:'Lancaster',given:'H O'}],
     title:'Significance tests in discrete distributions',container:'Journal of the American Statistical Association',
     volume:'56',issue:'294',pages:'223-234',doi:'10.1080/01621459.1961.10482105'}},
+  // ACROSS STRATA (experiment 237, step 2). Verified 2026-12-01 against Crossref (first pages only for the two Biometrics
+  // papers) and PubMed for Breslow and Day's monograph.
+  'Robins-Breslow-Greenland':{published:'1986',citation:{type:'article',
+    authors:[{family:'Robins',given:'J'},{family:'Breslow',given:'N'},{family:'Greenland',given:'S'}],
+    title:'Estimators of the Mantel-Haenszel variance consistent in both sparse data and large-strata limiting models',
+    container:'Biometrics',volume:'42',issue:'2',pages:'311',doi:'10.2307/2531052'}},
+  'Greenland-Robins':{published:'1985',citation:{type:'article',
+    authors:[{family:'Greenland',given:'S'},{family:'Robins',given:'J M'}],
+    title:'Estimation of a common effect parameter from sparse follow-up data',
+    container:'Biometrics',volume:'41',issue:'1',pages:'55',doi:'10.2307/2530643'}},
+  'Mantel-Haenszel chi-square, corrected':{published:'1959',citation:{type:'article',
+    authors:[{family:'Mantel',given:'N'},{family:'Haenszel',given:'W'}],
+    title:'Statistical aspects of the analysis of data from retrospective studies of disease',
+    container:'Journal of the National Cancer Institute',volume:'22',issue:'4',pages:'719-748',doi:'10.1093/jnci/22.4.719'}},
+  'Breslow-Day':{published:'1980',citation:{type:'article',authors:[{family:'Breslow',given:'N E'},{family:'Day',given:'N E'}],
+    title:'Statistical methods in cancer research. Volume I: The analysis of case-control studies',
+    container:'IARC Scientific Publications',volume:'32',pages:'5-338'}},
+  'Breslow-Day-Tarone':{published:'1985',citation:{type:'article',authors:[{family:'Tarone',given:'R E'}],
+    title:'On heterogeneity tests based on efficient scores',container:'Biometrika',volume:'72',issue:'1',pages:'91-95',
+    doi:'10.1093/biomet/72.1.91'}},
+  // MATCHED PAIRS (experiment 237, step 3). Verified 2026-12-01 against Crossref.
+  'McNemar':{published:'1947',citation:{type:'article',authors:[{family:'McNemar',given:'Q'}],
+    title:'Note on the sampling error of the difference between correlated proportions or percentages',
+    container:'Psychometrika',volume:'12',issue:'2',pages:'153-157',doi:'10.1007/BF02295996'}},
+  'McNemar, corrected':{published:'1947',citation:{type:'article',authors:[{family:'McNemar',given:'Q'}],
+    title:'Note on the sampling error of the difference between correlated proportions or percentages',
+    container:'Psychometrika',volume:'12',issue:'2',pages:'153-157',doi:'10.1007/BF02295996'}},
+  'mid-P exact, discordant pairs':{published:'1961',citation:{type:'article',authors:[{family:'Lancaster',given:'H O'}],
+    title:'Significance tests in discrete distributions',container:'Journal of the American Statistical Association',
+    volume:'56',issue:'294',pages:'223-234',doi:'10.1080/01621459.1961.10482105'}},
   'space-time permutation':{published:'2005',citation:{type:'article',
     authors:[{family:'Kulldorff',given:'M'},{family:'Heffernan',given:'R'},{family:'Hartman',given:'J'},
       {family:'Assunção',given:'R'},{family:'Mostashari',given:'F'}],
@@ -330,6 +360,10 @@ export function rateTwoByTwoEquationNote(result:RateTwoByTwoResult,nodeId:string
 const SYMBOL:Record<string,string>={'risk ratio':'RR','odds ratio':'OR','risk difference':'RD',
   'prevalence ratio':'PR','prevalence odds ratio':'POR','prevalence difference':'PD',
   'ratio of row proportions':'ratio','cross-product ratio':'cross\\ product',
+  'odds ratio, Mantel-Haenszel':'OR_{MH}','risk ratio, Mantel-Haenszel':'RR_{MH}',
+  'odds ratio, matched pairs':'OR_{pairs}','prevalence odds ratio, matched pairs':'POR_{pairs}','ratio of discordant pairs':'discordant\\ ratio',
+  'prevalence odds ratio, Mantel-Haenszel':'POR_{MH}','prevalence ratio, Mantel-Haenszel':'PR_{MH}',
+  'cross-product ratio, Mantel-Haenszel':'cross\\ product_{MH}','ratio of row proportions, Mantel-Haenszel':'ratio_{MH}',
   'odds ratio, conditional MLE':'OR_{\\mathrm{MLE}}','prevalence odds ratio, conditional MLE':'POR_{\\mathrm{MLE}}',
   'cross-product ratio, conditional MLE':'cross\\ product_{\\mathrm{MLE}}',
   'difference of row proportions':'difference'};
@@ -438,6 +472,24 @@ export function twoByTwoEquationNote(result:TwoByTwoResult,nodeId:string,
           +`contributing its own variance rather than a pooled one:`
           +intervalLines(estimate,
             '\\mathrm{RD} \\pm z \\sqrt{\\frac{p_1(1-p_1)}{a+b} + \\frac{p_0(1-p_0)}{c+d}}'));
+    else if(estimate.name==='odds ratio, Mantel-Haenszel'||estimate.name==='risk ratio, Mantel-Haenszel'){
+      // ACROSS STRATA: each stratum i its own a, b, c, d and n; the sums run over the strata (experiment 237, step 2).
+      const or=estimate.name.startsWith('odds');
+      text+=`\n\n**${estimate.reportedAs??estimate.name}**, ${estimate.method} interval, over the strata of `
+        +`${result.strata?.column??'the stratum column'}, each with its own $a_i, b_i, c_i, d_i$ and $n_i$:`
+        +`\n\n$$${or?'\\mathrm{OR_{MH}} = \\frac{\\sum_i a_i d_i / n_i}{\\sum_i b_i c_i / n_i}'
+          :'\\mathrm{RR_{MH}} = \\frac{\\sum_i a_i (c_i+d_i) / n_i}{\\sum_i c_i (a_i+b_i) / n_i}'}$$`
+        +(estimate.unavailable?`\n\nNot computed: ${estimate.unavailable}`
+          :`\n\n$$= ${round(estimate.value??0,2)}, \\quad ${round(estimate.lower??0,2)} \\text{ to } ${round(estimate.upper??0,2)} \\quad (${estimate.level}\\%)$$`);
+    }
+    else if(estimate.name==='odds ratio, matched pairs')
+      // OVER THE PAIRS: b the pairs with only the case exposed, c those with only the control exposed (step 3).
+      text+=`\n\n**${estimate.reportedAs??estimate.name}**, ${estimate.method}, over the pairs of ${result.matched?.column??'the matched sets'}, `
+        +`with $b$ the pairs in which only the case was exposed and $c$ those in which only the control was:`
+        +`\n\n$$\\mathrm{OR_{pairs}} = \\frac{b}{c}$$`
+        +(estimate.unavailable?`\n\nNot computed: ${estimate.unavailable}`
+          :`\n\n$$\\frac{${result.matched?.pairs.caseOnly}}{${result.matched?.pairs.controlOnly}} = ${round(estimate.value??0,2)}`
+            +(estimate.lower!==null&&estimate.upper!==null?`, \\quad ${round(estimate.lower,2)} \\text{ to } ${round(estimate.upper,2)} \\quad (${estimate.level}\\%)`:'')+`$$`);
     else if(estimate.name==='odds ratio, conditional MLE')
       // AN EXACT ESTIMATE HAS NO CLOSED FORM: what it solves is written, and its value and bounds stated. psi is the
       // ratio sought, the expected a taken under the noncentral hypergeometric distribution with these margins.

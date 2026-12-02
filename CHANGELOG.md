@@ -5,6 +5,19 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.211.0 — 2026-12-01
 
+- **Strata and matched pairs inside Two-by-two** (experiment 237, steps 2 and 3). **Stratify by** gives a table per
+  value of a third column, the Mantel-Haenszel odds and risk ratios across them, the Mantel-Haenszel chi-square and
+  Breslow-Day's test. In a line list, **Matched sets** counts each set of one case and one control as a pair, and gives
+  the matched odds ratio with its exact interval and McNemar's test. **Odds ratio, conditional MLE**, with Fisher and
+  mid-P intervals, is reported beside the cross-product one.
+- **Fixed, found 2026-11-15:** Two-by-two says a group with nobody in it without naming a risk, and says when the
+  exposure column is empty in every row; Total within groups lists age groups, years and other numbered groups in order.
+- **Validation Lab checks 55 to 57 agree:** Two-by-two's tests and conditional MLE against scipy and statsmodels;
+  Transmission chains on the MERS line list against networkx; Rate on Rio de Janeiro's 2024 dengue against pandas.
+- **A colour ramp and a dark edge for shaded marks** (Chart 0.28.0; the practitioner, 2026-12-01: *"we should be able
+  to change the hue of the points like in Python seaborn or matplotlib to make the points more visible or be able to
+  give it a dark border"*). Viridis, magma, plasma, cividis or ColorBrewer's yellow to red by name, and an edge round
+  each mark, on where marks are shaded.
 - **Tests inside Two-by-two** (experiment 237, step 1; the practitioner, 2026-12-01: the tests sit within the
   two-by-two). Under the estimates: chi-square uncorrected, Mantel-Haenszel and corrected (Yates), each with its p; the
   mid-P exact test; Fisher's exact test, one- and two-tailed. Each is named by method and cited in the note, the smallest
