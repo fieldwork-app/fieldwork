@@ -20,6 +20,13 @@ shown in a local build is not a claim that it has been published.
     reference; a large search's or appraisal's key is made once rather than on every save.
   - Credentials' Check sends a GitHub, OpenAlex, Esri or CARTO key only to the address Fieldwork uses it at.
   - Not taken: the review's earlier (v0.202) findings it says are still live; their list is not in the repository.
+- **Fixed, from an independent review of five areas** (`docs/audits/independent-review-2026-12-02.md`; each with a test
+  that failed before):
+  - A member's key that came in a shared project's file is no longer sealed for on the next save just because it is
+    there: anyone who can write to the repository could put one in, signed by a key in the same entry or given by
+    nobody in particular. A key is sealed for when the member's GitHub account publishes their identity's signing key,
+    or when the person saving confirms its print under People (pasting a key confirms it). The save names any key left
+    out; keys this device sealed for before stay confirmed.
 - **Fixed, Safari (the practitioner, 2026-12-02, on 0.211.0, a screenshot):** a detached manual over a dialog, such as
   Credentials, was cut off at the dialog's edge. Inside a dialog the manual is now shown in the browser's top layer,
   where nothing clips it, and is set beside the dialog (left, right, below or above, whichever has room) so it does not

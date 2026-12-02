@@ -139,7 +139,9 @@ import {installIdentity,openIdentity,identityUntilLock,signingIdentity,identityK
 import {openSealDialog,openSealedFile,type SealMember} from './seal-ui.js';
 import {isSealed,readKeyText} from './sealed-file.js';
 import {openRepositoryFiles,sealRepositoryFiles,recipientsDigest,holdsSealed,sealable,SEALED_SUFFIX} from './repository-seal.js';
-import {signStatement,verifyStatement} from './identity-file.js';
+import {signStatement,verifyStatement,sshPublicKey,keyPublished} from './identity-file.js';
+import {fingerprint} from './sealed-file.js';
+import {repositoryRecipients as recipientsOf,confirmedPrints} from './repository-recipients.js';
 import {affiliationLabel} from './affiliations-ui.js';
 import {noteVersion} from './identity-file.js';
 
@@ -7090,18 +7092,25 @@ async function sealMembers(project:Project):Promise<{members:SealMember[];withou
   }
   return {members,without};
 }
-/** WHO A SHARED PROJECT IS SEALED FOR ON GITHUB: the person saving, each member's own signed key, and a key another
- *  member gave for someone who could not yet open the project. Those with neither are named, so the save says who
- *  cannot read it yet. */
-async function repositoryRecipients(project:Project,mine:string):Promise<{keys:string[];without:string[]}>{
-  const keys=[mine],without:string[]=[];
-  for(const m of project.members??[]){
-    const signed=m.sealKey&&m.signature&&m.publicKey&&m.algorithm
-      &&await verifyStatement(m.algorithm,m.publicKey,memberStatement(m),m.signature)?m.sealKey:undefined;
-    const key=signed??m.givenKey;
-    if(key)keys.push(key);else without.push(m.name??m.login);
-  }
-  return {keys:[...new Set(keys)],without};
+/** WHO A SHARED PROJECT IS SEALED FOR ON GITHUB (`repository-recipients.ts`): the person saving, and each member whose
+ *  key GitHub or this device vouches for. Those with no key, and those whose key nobody here confirmed, are named. */
+const signingKeysPublished=new Map<string,Promise<boolean>>();
+function publishedOnGitHub(m:import('./project-roles.js').ProjectMember):Promise<boolean>{
+  const ssh=m.algorithm&&m.publicKey?sshPublicKey({algorithm:m.algorithm as 'Ed25519',publicKey:m.publicKey,profile:{name:m.login}} as Parameters<typeof sshPublicKey>[0]):null;
+  if(!ssh)return Promise.resolve(false);
+  const at=`${m.login.toLowerCase()} ${ssh}`;
+  if(!signingKeysPublished.has(at))signingKeysPublished.set(at,(async()=>{
+    try{const r=await fetch(`https://api.github.com/users/${encodeURIComponent(m.login)}/ssh_signing_keys`,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+      return r.ok&&!!keyPublished(ssh,await r.json() as {key?:unknown;created_at?:unknown}[]);}
+    catch{signingKeysPublished.delete(at);return false;}})());
+  return signingKeysPublished.get(at)!;
+}
+const repositoryRecipients=(project:Project,mine:string)=>recipientsOf(project.members??[],mine,confirmedPrints(project.repository),
+  {verify:verifyStatement,print:fingerprint,published:publishedOnGitHub});
+/** A key the person saving vouches for, on this device. */
+async function confirmKey(projectId:string,key:string){
+  const project=readProjects().find(p=>p.id===projectId);if(!project?.repository)return;
+  updateRepository(projectId,{confirmedKeys:[...new Set([...confirmedPrints(project.repository),await fingerprint(key)])]});
 }
 /** A PROJECT BACKED UP ENCRYPTED, the default (the export encryption audit): who can open it, then the sealed file. */
 async function sealProject(id:string){
@@ -7480,7 +7489,8 @@ async function getLatest(current:Project,credential:string):Promise<Merge>{
   const now=new Date().toISOString();
   writeProjects(readProjects().map(p=>p.id!==made.id?p:{...p,repository:{owner:current.repository!.owner,repo:current.repository!.repo,
     attachedAt:current.repository!.attachedAt,credential,commit,syncedAt:now,...(current.repository?.seenAt?{seenAt:current.repository.seenAt}:{}),
-    ...(current.repository?.sealed?{sealed:true}:{}),form,...(current.repository?.sealedFor?{sealedFor:current.repository.sealedFor}:{})}}));
+    ...(current.repository?.sealed?{sealed:true}:{}),form,...(current.repository?.sealedFor?{sealedFor:current.repository.sealedFor}:{}),
+    ...(current.repository?.confirmedKeys?{confirmedKeys:current.repository.confirmedKeys}:{})}}));
   // WHAT WAS KEPT FROM HERE STAYS "CHANGED HERE": its baseline is GitHub's version, or none, so the next save sends it.
   const fresh=readProjects().find(p=>p.id===made.id)!;
   const baseline=await fileDigests(await projectRepositoryFileMap(fresh)),theirs=await fileDigests(github);
@@ -7604,7 +7614,7 @@ function renderSharedProject(project:Project|undefined,builtIn:boolean){
   let collaborators:{login:string;role:string}[]|null=null,peopleNote='Press Check GitHub to see who has access.';
   const renderPeople=async()=>{
     const current=readProjects().find(p=>p.id===project.id);if(!current)return;
-    const members=current.members??[];const myLogin=deviceLogin();
+    const members=current.members??[];const myLogin=deviceLogin(),confirmed=confirmedPrints(current.repository);
     const logins=[...new Set([...(collaborators??[]).map(c=>c.login),...members.map(m=>m.login)])];
     const rows:string[]=[];
     for(const login of logins){
@@ -7617,9 +7627,15 @@ function renderSharedProject(project:Project|undefined,builtIn:boolean){
         +(member.affiliations??[]).map(a=>` · ${affiliationLabel(a,esc)}`).join('')+`${verified?' · signed by them':' · not signed'}`
         :'<span class="muted">Has not said who they are yet.</span>';
       const shortfall=member&&collaborators?roleShortfall(member.role,known):null;
-      // THEIR KEY FOR AN ENCRYPTED PROJECT: their own, signed; or one another member pasted for them, said as such.
-      const keyLine=!current.repository?.sealed||!member?'':member.sealKey?' · <span class="is-yes">can read it encrypted</span>'
-        :member.givenKey?` · <span class="muted">can read it encrypted, with a key given by ${esc(member.givenBy??'another member')}</span>`
+      // THEIR KEY FOR AN ENCRYPTED PROJECT: their own, signed; or one another member pasted for them, said as such. Either
+      // is sealed for only once GitHub or this device vouches for it (`repository-recipients.ts`); until then, its print.
+      const key=verified&&member?.sealKey?member.sealKey:member?.givenKey;
+      const vouched=!!key&&!!current.repository?.sealed&&(confirmed.has(await fingerprint(key))||(!!verified&&await publishedOnGitHub(member!)));
+      const keyLine=!current.repository?.sealed||!member?'':vouched?(key===member.givenKey?` · <span class="muted">can read it encrypted, with a key given by ${esc(member.givenBy??'another member')}</span>`
+          :' · <span class="is-yes">can read it encrypted</span>')
+        :key?`<br><span class="is-no">Not sealed for: this key came in the project file${key===member.givenKey?`, given by ${esc(member.givenBy??'another member')}`:''}, and nobody here has confirmed it.</span>`
+          +` <span class="muted" data-member-key-print>key ${esc(await fingerprint(key))}</span> <button type="button" class="button small" data-member-key-confirm="${esc(login)}">Seal for this key</button>`
+          +`<br><span class="muted">Ask ${esc(member.name??login)} whether this print is theirs, under Identity → Your key for encrypted files.</span>`
         :`<br><span class="muted">Cannot read the encrypted project yet. Paste their key (they find it under Identity → Your key for encrypted files):</span>`
           +` <input class="member-key" data-member-key="${esc(login)}" placeholder="fwkey1:…" spellcheck="false" aria-label="Key for ${esc(login)}"> <button type="button" class="button small" data-member-key-add="${esc(login)}">Add</button>`;
       const options=`<option value="">Not in the project</option>`+PROJECT_ROLES.map(r=>`<option value="${r}"${member?.role===r?' selected':''}>${PROJECT_ROLE_LABEL[r]}</option>`).join('');
@@ -7649,7 +7665,15 @@ function renderSharedProject(project:Project|undefined,builtIn:boolean){
       const by=openIdentity()?.profile.name??deviceLogin()??'another member';
       writeProjects(readProjects().map(p=>p.id!==project.id?p:{...p,members:(p.members??[]).map(m=>
         m.login.toLowerCase()!==login.toLowerCase()?m:{...m,givenKey:key,givenBy:by})}));
+      await confirmKey(project.id,key);
       void refresh(false);});
+    $('#shared-people').querySelectorAll<HTMLButtonElement>('[data-member-key-confirm]').forEach(button=>button.onclick=async()=>{
+      const login=button.dataset.memberKeyConfirm!,current=readProjects().find(p=>p.id===project.id);
+      const m=current?.members?.find(x=>x.login.toLowerCase()===login.toLowerCase());
+      const signed=!!(m?.sealKey&&m.signature&&m.publicKey&&m.algorithm)&&await verifyStatement(m.algorithm!,m.publicKey!,memberStatement(m!),m.signature!);
+      const key=signed?m!.sealKey:m?.givenKey;
+      if(key)await confirmKey(project.id,key);
+      void renderPeople();});
     $('#shared-people').querySelectorAll<HTMLButtonElement>('[data-member-me]').forEach(button=>button.onclick=async()=>{
       const login=button.dataset.memberMe!;
       const says=$('#shared-people').querySelector<HTMLElement>(`[data-member-me-says="${CSS.escape(login)}"]`)!;
@@ -7697,12 +7721,13 @@ function renderSharedProject(project:Project|undefined,builtIn:boolean){
       // ENCRYPTED ON GITHUB (the export encryption audit): sealed for the members with a key. Recipients changed, or the
       // files were plain before: every file sealed again. Otherwise only what changed, so a commit shows what changed.
       const repo=current.repository!,sealing=repo.sealed;
-      let send=files,remove:string[]=[],sealedFor:string|undefined,unread:string[]=[];
+      let send=files,remove:string[]=[],sealedFor:string|undefined,unread:string[]=[],unconfirmed:string[]=[],confirmedKeys:string[]|undefined;
       if(sealing){
         const me=openIdentity()?.sealing;
         if(!me){out.innerHTML='<strong>No.</strong> This project is encrypted on GitHub. Open your identity to save it.';$('#identity-button').click();return;}
-        const {keys,without}=await repositoryRecipients(current,me.publicKey);
-        unread=without;sealedFor=await recipientsDigest(keys);
+        const recipients=await repositoryRecipients(current,me.publicKey),keys=recipients.keys;
+        unread=recipients.without;unconfirmed=recipients.unconfirmed.map(u=>u.name);sealedFor=await recipientsDigest(keys);
+        confirmedKeys=[...new Set([...confirmedPrints(repo),...await Promise.all(keys.map(fingerprint))])];
         const everything=repo.form!=='sealed'||repo.sealedFor!==sealedFor;
         if(repo.commit&&!changed.length&&!everything){out.textContent='Nothing changed here since last read or saved, so there is nothing to save.';return;}
         const picked=new Map([...files].filter(([path])=>everything||changed.includes(path)));
@@ -7718,8 +7743,10 @@ function renderSharedProject(project:Project|undefined,builtIn:boolean){
       if(!done.ok){out.innerHTML=`<strong>No.</strong> ${esc(done.text)}`;return;}
       const sent=await fileDigests(files);
       updateRepository(project.id,{commit:done.sha,files:sent,remote:sent,syncedAt:new Date().toISOString(),credential:pick.value||current.repository?.credential,
-        form:sealing?'sealed':'plain',...(sealedFor?{sealedFor}:{})});
-      if(unread.length)toast(`Saved encrypted. Not yet able to read it: ${unread.join(', ')}. A member gives their key with This is me, or another member adds it under People.`,{tone:'warning'});
+        form:sealing?'sealed':'plain',...(sealedFor?{sealedFor}:{}),...(confirmedKeys?{confirmedKeys}:{})});
+      if(unread.length||unconfirmed.length)toast(['Saved encrypted.',
+        unread.length&&`Not yet able to read it: ${unread.join(', ')}. A member gives their key with This is me, or another member adds it under People.`,
+        unconfirmed.length&&`Not sealed for until you confirm their key under People: ${unconfirmed.join(', ')}.`].filter(Boolean).join(' '),{tone:'warning'});
       ($('#shared-message') as HTMLInputElement).value='';
       renderProjectDetails();
       $('#shared-result').innerHTML=`<strong>Saved.</strong> ${esc(describeChanges(changed))} in one commit: <a href="${esc(done.url)}" target="_blank" rel="noopener">open it on GitHub</a>.`

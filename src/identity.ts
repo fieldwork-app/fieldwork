@@ -217,9 +217,11 @@ export interface ProjectRepository {
   /** This device's: the form the files were in on GitHub when last read or saved, and who they were sealed for. */
   form?:'sealed'|'plain';
   sealedFor?:string;
+  /** The prints of the members' keys this device has confirmed for sealing (the independent review, C1). */
+  confirmedKeys?:string[];
 }
 /** The fields a backup leaves behind: they describe this device, not the project. */
-export const DEVICE_REPOSITORY_FIELDS=['credential','commit','files','remote','syncedAt','seenAt','form','sealedFor'] as const;
+export const DEVICE_REPOSITORY_FIELDS=['credential','commit','files','remote','syncedAt','seenAt','form','sealedFor','confirmedKeys'] as const;
 
 /** GitHub's rule for a repository name: letters, digits, hyphen, underscore and period, at most
  *  100 characters, and never `.` or `..` alone. Narrower than the owner rule, which is a login. */
@@ -239,7 +241,8 @@ export function readRepository(raw:unknown):ProjectRepository|null{
   const files={...digests('files'),...digests('remote')};
   return {owner:raw.owner as string,repo:raw.repo as string,attachedAt,
     ...text('credential'),...text('commit'),...files,...text('syncedAt'),...text('seenAt'),
-    ...(raw.sealed===true?{sealed:true}:{}),...(raw.form==='sealed'||raw.form==='plain'?{form:raw.form}:{}),...text('sealedFor')};
+    ...(raw.sealed===true?{sealed:true}:{}),...(raw.form==='sealed'||raw.form==='plain'?{form:raw.form}:{}),...text('sealedFor'),
+    ...(Array.isArray(raw.confirmedKeys)&&raw.confirmedKeys.every(k=>typeof k==='string')?{confirmedKeys:raw.confirmedKeys as string[]}:{})};
 }
 
 /** `owner/repo`, which is how GitHub writes it and how a practitioner will read it back. */

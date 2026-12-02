@@ -100,6 +100,13 @@ Into 0.212, in this order, each with a test that fails first: C1, W2, P6, P3, P1
 W1, W4, K3, R1. The rest are recorded in TODO for a later batch. C2 is the practitioner's decision: keep an opened
 identity through a reload with the risk written plainly, or stop keeping it.
 
+## Fixed
+
+- **C1** (2026-12-02): a key is sealed for only when the member's GitHub account publishes their signing key or the
+  person saving confirmed its print on this device (`src/repository-recipients.ts`); the save names the rest, and
+  People offers Seal for this key beside the print. A given key is never vouched for by GitHub. Tests:
+  `a-recipient-is-confirmed-here.browser.mjs` (sealed for 3 keys before, 1 after), `repository-recipients.test.mjs`.
+
 ## What this does not establish
 
 The reviews read the code and ran parts of it in Node; nothing was run in Chromium, WebKit or Safari, so every

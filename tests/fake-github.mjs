@@ -37,6 +37,7 @@ export function fakeGitHub(){
         return json({data:{repository:{id:'R1',discussionCategories:{nodes:[{id:'C1',name:'General',slug:'general'},{id:'C2',name:'Decisions',slug:'decisions'}]},
           discussions:{totalCount:1,nodes:[{title:'Claiming the attack rate',url:'https://github.com/o/shared-test/discussions/1',updatedAt:'2026-11-16T10:00:00Z',category:{name:'General'},author:{login:'ben'},comments:{totalCount:2}}]}}}});
       }
+      if(method==='GET'&&/^\/users\/[^/]+\/ssh_signing_keys$/.test(url.pathname))return json(this.signingKeys?.[url.pathname.split('/')[2]]??[]);
       if(method==='GET'&&url.pathname==='/user/repos')return json([{full_name:'o/public-one',private:false},{full_name:REPO,private:true}]);
       const path=url.pathname.replace(`/repos/${REPO}`,'');
       if(method==='GET'&&path==='')return json({private:true,has_discussions:true,default_branch:'main',permissions:{admin:true,maintain:true,push:true,triage:true,pull:true}});
