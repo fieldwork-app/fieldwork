@@ -38,6 +38,8 @@ shown in a local build is not a claim that it has been published.
   - An Excel workbook, a KMZ or a downloaded table's archive that says it expands past 500 MB is refused before it is
     expanded; a 196 KB workbook had held 2 GB. A workbook with a cell past column XFD, the last Excel has, is refused as
     damaged: one cell address had made a table 12 million columns wide.
+  - Sample satellite files at points stops starting files once one has failed; the other lanes had gone on reading every
+    remaining file for a run that had already stopped.
 - **Fixed, Safari (the practitioner, 2026-12-02, on 0.211.0, a screenshot):** a detached manual over a dialog, such as
   Credentials, was cut off at the dialog's edge. Inside a dialog the manual is now shown in the browser's top layer,
   where nothing clips it, and is set beside the dialog (left, right, below or above, whichever has room) so it does not

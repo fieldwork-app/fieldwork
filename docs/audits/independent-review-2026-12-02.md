@@ -125,6 +125,9 @@ identity through a reload with the risk written plainly, or stop keeping it.
   directory gives, the sizes fflate allocates (checked: a file declared at 100 bytes came out at 100), and refuses past
   500 MB before expanding. A cell past XFD is refused. Test: `zip-imports-are-bounded.test.mjs`.
 
+- **K2** (2026-12-02): a failed file stops the lanes from taking another. Test: in `satellite-sample.test.mjs`
+  (started 20 files of 20 before, 3 after: the failed one and the two already in flight).
+
 
 ## What this does not establish
 

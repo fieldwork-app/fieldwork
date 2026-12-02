@@ -144,3 +144,20 @@ test('Sentinel-5P files read several at once keep their order; a failure is retr
   await assert.rejects(readFiles([item(2)],reader,points,()=>{},{retryMs:1},async()=>{throw new Error('Failed to fetch');}),
     /S5P\.2: Failed to fetch \(after 3 attempts\)/);
 });
+
+/** ONE FILE FAILS, THE RUN STOPS (the independent review of 2026-12-02, K2): the other lanes went on reading every
+ *  remaining file after the run had already failed, downloads and workers nobody would see. Files already in flight
+ *  finish; none is started after. */
+test('after one file fails, no other file is started',async()=>{
+  const {readFiles,clearFileCache}=await import('../build/satellite-sample-reader.js');
+  const reader={variable:'no2',token:null};
+  const item=i=>({id:`S5P.${i}`,datetime:'2023-06-01T18:00:00Z',files:[{key:'netcdf',href:`https://x/${i}.nc`,type:'application/netcdf'}],assets:{}});
+  const items=Array.from({length:20},(_,i)=>item(i));
+  clearFileCache();
+  const started=[];
+  const read=async url=>{const i=Number(/\/(\d+)\.nc/.exec(url)[1]);started.push(i);
+    await new Promise(r=>setTimeout(r,i===0?1:20));if(i===0)throw new Error('Failed to fetch');return {pixels:[]};};
+  await assert.rejects(readFiles(items,reader,[{id:'a',lon:0,lat:0}],()=>{},{concurrency:3,attempts:1},read),/S5P\.0/);
+  await new Promise(r=>setTimeout(r,200));
+  assert.deepEqual(started.sort((a,b)=>a-b),[0,1,2],`started ${started.length} files of 20`);
+});

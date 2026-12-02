@@ -77,8 +77,11 @@ export async function readFiles(items:readonly CatalogItem[],reader:SatelliteRea
       }
     }
   };
-  let next=0,done=0;
-  const lane=async()=>{while(next<items.length){const index=next++;out[index]=await one(items[index]!);onFile(++done,items.length);}};
+  // ONE FAILS, THE RUN STOPS (the independent review of 2026-12-02, K2): files in flight finish, none is started after.
+  let next=0,done=0,failed=false;
+  const lane=async()=>{while(!failed&&next<items.length){const index=next++;
+    try{out[index]=await one(items[index]!);}catch(error){failed=true;throw error;}
+    onFile(++done,items.length);}};
   await Promise.all(Array.from({length:Math.min(concurrency,items.length)},lane));
   return out;
 }
