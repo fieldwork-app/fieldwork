@@ -301,8 +301,8 @@ The MERS-CoV example: *Death by sex, a two-by-two*.
 
 The tests sit in a closed **Statistical tests** section under the estimates, here and in the write-up figure, and no
 p value stands above an estimate. Where the smallest expected count is under 5, the section's label says Fisher's
-exact test applies. Fisher's p is not promoted beside the estimates, as an earlier engine of the practitioner's own
-does; the reasons are in experiment 237. The receipt and the Methods note carry every test as before.
+exact test applies. Fisher's p is not promoted beside the estimates, as another engine does; the reasons are in
+experiment 237. The receipt and the Methods note carry every test as before.
 
 ### 2026-12-01 · The tests, strata and matched pairs, inside the table (0.9.0)
 
