@@ -33,6 +33,8 @@ shown in a local build is not a claim that it has been published.
     3,000,000 empty rows.
   - A GeoTIFF whose GeoKey directory claims more keys than it holds is read for the keys it holds; a tiny crafted file
     had frozen the tab.
+  - A compressed project or encrypted package stops expanding as soon as it passes the 500 MB that may be read back
+    in; it had been expanded whole first, so 1 MB of gzip could take gigabytes of memory before it was refused.
 - **Fixed, Safari (the practitioner, 2026-12-02, on 0.211.0, a screenshot):** a detached manual over a dialog, such as
   Credentials, was cut off at the dialog's edge. Inside a dialog the manual is now shown in the browser's top layer,
   where nothing clips it, and is set beside the dialog (left, right, below or above, whichever has room) so it does not

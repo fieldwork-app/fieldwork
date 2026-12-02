@@ -77,6 +77,7 @@ import {curatedExamples,exampleById,verifiedFile,type CatalogExample} from './ex
 import {validateManual,renderManual,firstUndone,stepSentence,placedByStep,handleTypes,type WorkedExampleManual} from './worked-example-manual.js';
 import {saveRefusalMessage} from './save-refusal.js';
 import {MAX_BUNDLE_BYTES} from './evidence.js';
+import {readMaybeGzipped} from './bounded-expand.js';
 import type {Workflow,WorkflowNode,NodeType,Boundary,Position,SpatialRelation,ColumnRepair} from './types.js';
 import type {WorkflowRun,Receipt,Output,MapRow,PointRow,CoverageValue,TableValue} from './results.js';
 import type {CanvasAPI,NodeDescription} from './canvas.js';
@@ -3994,22 +3995,6 @@ async function run(){if(busy)return;
 export async function gzipText(text:string):Promise<Blob>{
   const stream=new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
   return new Response(stream).blob();
-}
-/** Gzip announces itself: 1f 8b. A file that does not is read as the plain JSON it used to be,
- *  so every export ever taken still imports. */
-export async function readMaybeGzipped(file:Blob):Promise<string>{
-  const head=new Uint8Array(await file.slice(0,2).arrayBuffer());
-  if(head[0]!==0x1f||head[1]!==0x8b)return file.text();
-  const stream=file.stream().pipeThrough(new DecompressionStream('gzip'));
-  const text=await new Response(stream).text();
-  // BOUNDED ON WHAT IT BECAME, not on what arrived. The file-size check upstream sees the
-  // COMPRESSED bytes, and a street graph gzips about 25 to 1 -- so a file inside the limit can
-  // expand far past it, which is the oldest trick an archive plays. The encrypted package has
-  // bounded its expansion since it learned to compress; this path had not.
-  if(text.length>MAX_BUNDLE_BYTES)
-    throw new Error(`This file expands to ${(text.length/1e6).toFixed(1)} MB, more than the `
-      +`${MAX_BUNDLE_BYTES/1e6} MB that may be read back in.`);
-  return text;
 }
 function downloadBlob(name:string,blob:Blob){
   const url=URL.createObjectURL(blob),link=document.createElement('a');

@@ -116,6 +116,11 @@ identity through a reload with the risk written plainly, or stop keeping it.
 - **P3** (2026-12-02): the GeoKey loop runs over the lesser of the directory's count and the keys its values hold.
   Test: `a-geokey-count-is-bounded.test.mjs`, in a worker (still reading after 3 s before; 0 keys after).
 
+- **P1** (2026-12-02): `src/bounded-expand.ts` reads a decompression a piece at a time and cancels it past the limit;
+  the project import (`readMaybeGzipped`, moved there from `app.ts`) and the encrypted package use it. Test:
+  `expansion-stops-at-its-limit.test.mjs`. The fix was written before its test; the old path, run alone on the same
+  endless stream, held 2,097 MB before any limit could be checked.
+
 
 ## What this does not establish
 
