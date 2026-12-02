@@ -8292,11 +8292,19 @@ if('serviceWorker' in navigator){
           +`The files on disk are v${appPackage.version}. Reload to update.`;
         toast(`You are looking at a cached v${serving}; v${appPackage.version} is installed.`,
           {action:{label:'Update now',run:()=>navigator.serviceWorker.getRegistration()
-            .then(r=>r?.update()).then(()=>location.reload())}});
+            .then(async r=>{await r?.update().catch(()=>{});takeUpdate(r);})}});
       }
     }
   });
   const askBuild=()=>navigator.serviceWorker.controller?.postMessage({type:'fieldwork-build'});
+  // A NEW BUILD WAITS UNTIL THE PERSON ASKS FOR IT (sw.ts): asked, it takes over, and the page reloads onto it.
+  let updating=false;
+  const takeUpdate=(registration?:ServiceWorkerRegistration|null)=>{
+    const waiting=registration?.waiting;
+    if(!waiting){location.reload();return;}
+    updating=true;waiting.postMessage({type:'fieldwork-update'});};
+  const offerUpdate=(registration:ServiceWorkerRegistration)=>
+    toast('A newer version of Fieldwork is ready. Reload to use it.',{action:{label:'Reload',run:()=>takeUpdate(registration)}});
   navigator.serviceWorker.register('./sw.js').then(async registration=>{
     await navigator.serviceWorker.ready;
     // Check for a newer worker on every start where one is ALREADY in control. The browser's own
@@ -8306,21 +8314,21 @@ if('serviceWorker' in navigator){
     // -- which showed up as the browser suite taking 8.9 minutes instead of 3.8.
     if(navigator.serviceWorker.controller)registration.update().catch(()=>{});
     askBuild();
+    if(registration.waiting&&navigator.serviceWorker.controller)offerUpdate(registration);
     // A page already running old code keeps running it until it is reloaded, and with
     // content-hashed chunks it can ask for files the new cache no longer holds. So an update is
     // announced rather than left to be discovered.
     registration.addEventListener('updatefound',()=>{
       const installing=registration.installing;
       installing?.addEventListener('statechange',()=>{
-        if(installing.state==='installed'&&navigator.serviceWorker.controller)
-          toast('A newer version of Fieldwork is ready. Reload to use it.',{action:{label:'Reload',run:()=>location.reload()}});
+        if(installing.state==='installed'&&navigator.serviceWorker.controller)offerUpdate(registration);
       });
     });
     const ok=!!(await caches.match('./vendor/eye-21.1.24.js'));
     // Not shown (the practitioner, 2026-11-11: the label "Available offline" was misleading); kept as a state the tests wait on.
     $('#offline-status').dataset.state=ok?'ready':'incomplete';
   }).catch(()=>{$('#offline-status').dataset.state='unavailable';});
-  navigator.serviceWorker.addEventListener('controllerchange',askBuild);
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{askBuild();if(updating)location.reload();});
 }else{$('#offline-status').dataset.state='unsupported';}
 // A row for a workflow that was never saved is cleared on arrival, once, and said out loud.
 {

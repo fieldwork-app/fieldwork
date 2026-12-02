@@ -134,6 +134,12 @@ identity through a reload with the risk written plainly, or stop keeping it.
   next update raises it. Tests: in `identity-file.test.mjs` and `sealed-file.test.mjs` (still deriving after 2 s
   before; refused at once after).
 
+- **W1, W4** (2026-12-02): the network-first branch writes nothing to the cache; install no longer calls `skipWaiting`,
+  and the page's Reload (and Update now) asks the waiting worker to take over, then reloads on `controllerchange`. A
+  page opened while a new worker waits is offered it too. A first install, with no worker to wait for, still activates
+  at once. Not changed: once asked, the new worker claims every open tab, so another tab still running the old build
+  loses its cache. Test: `an-update-waits-to-be-asked.test.mjs`, against the built `sw.js`.
+
 
 ## What this does not establish
 

@@ -6,7 +6,10 @@ declare const __CACHE_VERSION__:string;
 declare const __APP_VERSION__:string;
 const CACHE=__CACHE_VERSION__;
 const ASSETS=__PRECACHE_ASSETS__;
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
+// A NEW BUILD WAITS TO BE ASKED (the independent review of 2026-12-02, W4): taking over at once deleted the cache that
+// open pages' running code asks for chunks from, before "Reload to use it" could be pressed. The page asks, with
+// `fieldwork-update`, when the person presses Reload; a first install has no page to wait for and activates at once.
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
 // EARLIER BUILDS ONLY, by the prefix build.mjs gives every one: other caches on the origin, such as the street network's
 // downloads (`fieldwork-osm-v1`), are kept across releases (the independent review of 2026-12-02, W2).
 const BUILDS='fieldwork-ts-';
@@ -15,6 +18,7 @@ self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=
 // the build actually in use rather than the build the page was compiled from — which is the whole
 // point when a stale cache is the thing under suspicion.
 self.addEventListener('message',event=>{
+  if((event.data as {type?:string}|null)?.type==='fieldwork-update'){void self.skipWaiting();return;}
   if((event.data as {type?:string}|null)?.type!=='fieldwork-build')return;
   // The application VERSION as well as the cache id. A content hash tells a reader nothing about
   // whether they are looking at last week's build; a version number does, and the number that
@@ -72,6 +76,9 @@ self.addEventListener('fetch',event=>{
       .catch(()=>new Response('',{status:504,statusText:'Offline, and not in the cache'})));
     return;
   }
+  // NOTHING FETCHED HERE IS WRITTEN TO THE CACHE (the independent review of 2026-12-02, W1). This worker's cache holds
+  // its own build, as installed; a fresh index.html or app.js differs from it only when it is another build's, whose
+  // chunks this cache does not hold, so keeping it made an offline start that asked for files nothing held.
   // Network first, but never worse than the cache. The first version of this returned
   // `Response.error()` when the network failed and nothing was cached, which turns a transient
   // local failure into a hard load error -- cache-first had been quietly serving the cache
@@ -83,10 +90,7 @@ self.addEventListener('fetch',event=>{
   // back to failing.
   const fromCache=()=>caches.match(event.request,{ignoreSearch:event.request.mode==='navigate'});
   event.respondWith((async()=>{
-    const network=fetch(event.request).then(response=>{
-      if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));}
-      return response;
-    });
+    const network=fetch(event.request);
     // THE SAME TWO LESSONS AS THE BRANCH ABOVE, applied here too (2026-11-08). A fetch left to finish in the background
     // after the cache answered had no handler: when it failed -- WebKit cancels it when the page navigates away, as
     // every test does on its way in -- the rejection was unhandled, and surfaced on the page as "…/sw.js due to access
