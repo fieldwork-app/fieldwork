@@ -42,3 +42,40 @@ test('the Credentials dialog comes back on screen when the window narrows',async
   await expect.poll(async()=>(await title.boundingBox()).x,'its title reachable').toBeLessThan(800-100);
   expect(errors).toEqual([]);
 });
+
+/** WITH ITS MANUAL DETACHED (the practitioner, 2026-12-01: "Still could not move Credentials dialog around", then "once
+ *  the manual is detached, the dialog should become movable"). The detached manual opened over the dialog's title and,
+ *  placed inside the open dialog, caught the drag there. Now the dialog steps beside the manual when it is detached, its
+ *  title stays above the manual, and while the manual is out the dialog moves by any empty part. */
+test('detaching its manual sets Credentials beside it, and the dialog moves by its title or any empty part',async({page})=>{
+  const errors=collectPageErrors(page);
+  await page.setViewportSize({width:1400,height:900});
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
+  await page.locator('#credentials-button').click();
+  const dialog=page.locator('#credential-dialog'),title=dialog.locator('#credential-title');
+  await dialog.locator('#credential-manual').click();
+  await page.locator('#manual-detach-page').click();
+  const manual=page.locator('#widget-manual-float');
+  await expect(manual).toBeVisible();
+  // BESIDE IT, WITHOUT A DRAG.
+  await expect.poll(async()=>{const [m,c]=[await manual.boundingBox(),await dialog.boundingBox()];return c.x-(m.x+m.width);},
+    'beside the manual, not over it').toBeGreaterThanOrEqual(0);
+  // BY ITS TITLE, from the very start of the word.
+  let grip=await title.boundingBox(),before=await dialog.boundingBox();
+  await page.mouse.move(grip.x+4,grip.y+grip.height/2);await page.mouse.down();
+  await page.mouse.move(grip.x-196,grip.y+grip.height/2+30,{steps:8});await page.mouse.up();
+  expect(before.x-(await dialog.boundingBox()).x,'moved left by the title').toBeGreaterThan(150);
+  // BY AN EMPTY PART: the space right of the title.
+  grip=await title.boundingBox();before=await dialog.boundingBox();
+  const x=before.x+before.width-30,y=grip.y+grip.height/2;
+  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+120,y+20,{steps:8});await page.mouse.up();
+  expect((await dialog.boundingBox()).x-before.x,'moved by an empty part').toBeGreaterThan(80);
+  // A FIELD STILL TAKES TYPING, the manual still closes, and Escape closes the dialog.
+  await dialog.locator('#credential-password').fill('example');
+  await expect(dialog.locator('#credential-password')).toHaveValue('example');
+  await manual.locator('#widget-manual-float-close').click();
+  await expect(manual).toHaveCount(0);
+  await dialog.locator('#credential-password').press('Escape');
+  await expect(dialog).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

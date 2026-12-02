@@ -19,6 +19,10 @@ export interface Kernel {
   pearson_chi_square:Cells; mantel_haenszel_chi_square:Cells; yates_chi_square:Cells;
   chi_square_p_value(value:number):number;
   fisher_exact_one_tailed:Cells; fisher_exact_two_tailed:Cells; mid_p_exact_one_tailed:Cells;
+  /** The conditional maximum-likelihood odds ratio, and its exact intervals at a level given as a fraction. */
+  conditional_odds_ratio:Cells;
+  conditional_odds_ratio_fisher_lower:Bound; conditional_odds_ratio_fisher_upper:Bound;
+  conditional_odds_ratio_mid_p_lower:Bound; conditional_odds_ratio_mid_p_upper:Bound;
   // Regression, experiment 167: a design set row by row, fitted, then read back.
   glm_reset(rows:number,cols:number):number; glm_set_x(row:number,col:number,value:number):number;
   glm_set_row(row:number,outcome:number,offset:number,stratum:number):number;

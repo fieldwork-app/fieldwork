@@ -330,6 +330,8 @@ export function rateTwoByTwoEquationNote(result:RateTwoByTwoResult,nodeId:string
 const SYMBOL:Record<string,string>={'risk ratio':'RR','odds ratio':'OR','risk difference':'RD',
   'prevalence ratio':'PR','prevalence odds ratio':'POR','prevalence difference':'PD',
   'ratio of row proportions':'ratio','cross-product ratio':'cross\\ product',
+  'odds ratio, conditional MLE':'OR_{\\mathrm{MLE}}','prevalence odds ratio, conditional MLE':'POR_{\\mathrm{MLE}}',
+  'cross-product ratio, conditional MLE':'cross\\ product_{\\mathrm{MLE}}',
   'difference of row proportions':'difference'};
 
 const estimateLines=(estimate:EpiEstimate,symbolic:string,instantiated:string):string=>
@@ -436,6 +438,14 @@ export function twoByTwoEquationNote(result:TwoByTwoResult,nodeId:string,
           +`contributing its own variance rather than a pooled one:`
           +intervalLines(estimate,
             '\\mathrm{RD} \\pm z \\sqrt{\\frac{p_1(1-p_1)}{a+b} + \\frac{p_0(1-p_0)}{c+d}}'));
+    else if(estimate.name==='odds ratio, conditional MLE')
+      // AN EXACT ESTIMATE HAS NO CLOSED FORM: what it solves is written, and its value and bounds stated. psi is the
+      // ratio sought, the expected a taken under the noncentral hypergeometric distribution with these margins.
+      text+=`\n\n**${estimate.reportedAs??estimate.name}**, ${estimate.method} interval:`
+        +`\n\n$$\\mathrm{OR_{\\mathrm{MLE}}}: \\; \\mathrm{E}[a \\mid a+b,\\, c+d,\\, a+c;\\, \\psi] = a$$`
+        +(estimate.unavailable?`\n\nNot computed: ${estimate.unavailable}`
+          :`\n\n$$= ${round(estimate.value??0,2)}, \\quad ${round(estimate.lower??0,2)} \\text{ to } `
+            +`${estimate.upper===null?'\\infty':round(estimate.upper,2)} \\quad (${estimate.level}\\%)$$`);
     // THE SAME ARITHMETIC UNDER ITS OWN SYMBOL, so a prevalence ratio is not written as an RR.
     if(estimate.reportedAs)text=text.slice(0,before)+text.slice(before)
       .split(`\\mathrm{${SYMBOL[estimate.name]}}`).join(`\\mathrm{${SYMBOL[estimate.reportedAs]}}`);

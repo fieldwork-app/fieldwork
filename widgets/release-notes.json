@@ -953,6 +953,10 @@
     {
      "kind": "added",
      "description": "Tests inside Two-by-two (experiment 237, step 1; the practitioner, 2026-12-01: the tests sit within the two-by-two). Under the estimates, a table of tests against no association: Pearson's chi-square uncorrected, the Mantel-Haenszel chi-square and Yates' corrected chi-square, each with its two-tailed p on one degree of freedom; the mid-P exact test, one-tailed; Fisher's exact test, one- and two-tailed. Each is named by method, its label as a results panel prints it, and its primary source cited in the note, which writes the chi-squares in the letters a, b, c, d. The smallest expected count is stated, with a warning below 5. Where no subject is a case, or none is not, each test says why it has no value. The rate layout has none. The arithmetic is the kernel's."
+    },
+    {
+     "kind": "added",
+     "description": "The odds ratio, conditional MLE (the practitioner, 2026-12-01: the convention in the literature): the odds ratio at which the expected exposed cases, given the margins, equal those observed, reported twice, with Fisher's exact interval and with the mid-P one, as a results panel prints them. A cross-sectional design reports it as the prevalence odds ratio, conditional MLE; with no design, the cross-product ratio, conditional MLE. Infinite where b or c is zero, said with where its interval starts."
     }
    ],
    "breaking": false,

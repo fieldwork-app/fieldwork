@@ -121,7 +121,7 @@ export function twoByTwoTestsMarkup(tests:readonly TwoByTwoTest[],esc:Escape):st
     :`<tr><th scope="row">${esc(test.name)}</th><td class="tbt-value">${esc(statisticText(test.statistic))}</td>`
       +`<td class="tbt-value">${esc(pValueText(test.oneTailed))}</td><td class="tbt-value">${esc(pValueText(test.twoTailed))}</td>`
       +`<td class="tbt-method">${esc(test.method)}</td></tr>`).join('');
-  return `<table class="two-by-two-estimates two-by-two-tests"><thead><tr>`
+  return `<table class="two-by-two-tests"><thead><tr>`
     +`<th scope="col">Test</th><th scope="col">Chi-square</th><th scope="col">p, one-tailed</th>`
     +`<th scope="col">p, two-tailed</th><th scope="col">Method</th></tr></thead><tbody>${rows}</tbody></table>`;
 }

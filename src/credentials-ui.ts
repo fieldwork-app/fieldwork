@@ -4,7 +4,18 @@ import {credentialsFileName,openIdentity} from './identity-ui.js';
 import {keep,restore,extend,drop} from './session-keep.js';
 import {openManual} from './manual.js';
 import {supabaseKeyProblem} from './supabase-check.js';
-import {makeMovable} from './movable-dialog.js';
+import {makeMovable,type Movable} from './movable-dialog.js';
+/** A widget's manual detached beside the page: while one is, Credentials moves by any empty part. */
+const detached=()=>!!document.getElementById('widget-manual-float');
+/** BESIDE THE DETACHED MANUAL, not under it (the practitioner, 2026-12-01: "once the manual is detached, the dialog
+ *  should become movable"). The manual opens at the top left, over the dialog's title; on detaching, the dialog steps to
+ *  the manual's right, or to its left where there is no room on the right. */
+function besideManual(dialog:HTMLDialogElement,movable:Movable):void{
+  requestAnimationFrame(()=>{const panel=document.getElementById('widget-manual-float');if(!panel)return;
+    const m=panel.getBoundingClientRect(),w=dialog.getBoundingClientRect().width,gap=16;
+    const left=m.right+gap+w<=innerWidth?m.right+gap:Math.max(0,m.left-gap-w);
+    movable.moveTo(left,Math.max(16,m.top-50));});
+}
 import {checkCredential,hasCheck,type CredentialCheck} from './credential-checks.js';
 export interface CredentialAccess {
  /** Resolve one secret, or throw. Never returns the collection. */
@@ -121,7 +132,7 @@ function editEntry(entry:{ref:string;provider:string;label:string;origin:string;
   if(dialog){dialog.focus();return;}
   lastInteraction=Date.now();const d=document.createElement('dialog');dialog=d;d.id='credential-dialog';d.setAttribute('aria-labelledby','credential-title');
   d.innerHTML=`<h2 id="credential-title">Credentials</h2><p><button type="button" class="text-button manual-button" id="credential-manual"><span aria-hidden="true">\u25a4</span> Read the manual for Credentials</button></p><p>Keep credentials in a separate encrypted file on your computer. Unlocked keys stay unlocked through a reload, kept encrypted in this browser, and lock after ${Math.round(session.idleMs/60000)} minutes without use or when you press Lock. Unlocking a GitHub token also confirms who you are, so projects you create carry your name.</p><p id="credential-status" role="status"></p><p id="credential-identity" role="status"></p><div id="credential-list"></div><label class="field-label" for="credential-file">Encrypted credential file</label><input id="credential-file" type="file" accept=".fwcredentials"><label class="field-label" for="credential-password">File passphrase</label><input id="credential-password" type="password" autocomplete="off" maxlength="1024"><div id="credential-download-passphrase" hidden><label class="field-label" for="credential-confirm">Confirm download passphrase</label><input id="credential-confirm" type="password" autocomplete="off" maxlength="1024"><p id="credential-match" class="field-check" aria-live="polite"></p><p class="muted">To download, enter a long unique passphrase, at least 12 characters, in both boxes above. There is no password recovery. This creates a new file; it does not overwrite your original.</p></div><button id="credential-unlock" class="button">Unlock and activate</button><button id="credential-new" class="button">Start a new collection</button><p>Loading or creating replaces the current session collection. Download edits first if you want to keep them.</p><fieldset id="credential-edit"><legend id="credential-edit-legend">Add or replace a credential</legend><label class="field-label" for="credential-ref">Reference (same reference replaces an existing key)</label><input id="credential-ref" maxlength="64"><label class="field-label" for="credential-provider">Provider identifier</label><input id="credential-provider" maxlength="64"><label class="field-label" for="credential-label">Label (optional; the reference if left empty)</label><input id="credential-label" maxlength="120"><label class="field-label" for="credential-origin">Allowed HTTPS origin</label><input id="credential-origin" maxlength="200"><label class="field-label" for="credential-repository">Repository it is for (GitHub tokens; owner/name)</label><input id="credential-repository" maxlength="141" autocomplete="off" spellcheck="false"><label class="field-label" for="credential-secret">API key</label><input id="credential-secret" type="password" autocomplete="off" maxlength="4096"><button id="credential-add" class="button">Add and activate</button><button id="credential-cancel-edit" class="button" type="button" hidden>Cancel</button></fieldset><p id="credential-error" role="alert" hidden></p><div class="credential-actions"><button id="credential-close" class="button">Close</button><button id="credential-lock" class="button">Lock and discard session</button><button id="credential-download" class="button primary">Download encrypted credentials</button></div>`;
-  document.body.append(d);makeMovable(d,d.querySelector<HTMLElement>('#credential-title')!,'credentials');const input=(id:string)=>d.querySelector<HTMLInputElement>('#credential-'+id)!,error=d.querySelector<HTMLElement>('#credential-error')!;let busy=false;
+  document.body.append(d);const movable=makeMovable(d,d.querySelector<HTMLElement>('#credential-title')!,'credentials',detached);const aside=()=>besideManual(d,movable);document.addEventListener('fieldwork:manual-detached',aside);d.addEventListener('close',()=>document.removeEventListener('fieldwork:manual-detached',aside),{once:true});const input=(id:string)=>d.querySelector<HTMLInputElement>('#credential-'+id)!,error=d.querySelector<HTMLElement>('#credential-error')!;let busy=false;
   const clear=()=>{for(const el of d.querySelectorAll<HTMLInputElement>('input'))el.value='';};
   d.onclose=()=>{operation++;editing=undefined;clear();d.remove();if(dialog===d)dialog=undefined;};
   const fail=(e:unknown)=>{error.textContent=e instanceof Error?e.message:'Credential operation failed.';error.hidden=false;error.scrollIntoView({block:'nearest'});};
@@ -180,7 +191,8 @@ function editEntry(entry:{ref:string;provider:string;label:string;origin:string;
   input('password').addEventListener('input',checkMatch);input('confirm').addEventListener('input',checkMatch);
   // THE MANUAL OPENS OVER THE FORM and can be detached beside it, so the steps are read while the fields are filled.
   d.querySelector<HTMLButtonElement>('#credential-manual')!.onclick=()=>openManual('surface:credentials','Credentials',escapeHtml);
-  d.querySelector<HTMLButtonElement>('#credential-unlock')!.onclick=()=>void perform('unlock');d.querySelector<HTMLButtonElement>('#credential-download')!.onclick=()=>void perform('download');refresh();d.showModal();
+  d.querySelector<HTMLButtonElement>('#credential-unlock')!.onclick=()=>void perform('unlock');d.querySelector<HTMLButtonElement>('#credential-download')!.onclick=()=>void perform('download');refresh();
+  d.showModal();
  };
  return {
   // READING A KEY IS USE: it moves the lock on, and the kept copy's expiry with it.

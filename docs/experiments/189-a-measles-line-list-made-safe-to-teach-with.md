@@ -2,10 +2,11 @@
 
 _Created 2026-11-08 · Updated 2026-11-15_
 
-**Status:** asked. The data are de-identified and semi-synthetic in
+**Status:** tried. The data are de-identified and semi-synthetic in
 [example-2019-sierra-leone-measles](https://github.com/digital-twin-ph/example-2019-sierra-leone-measles), **public
 since 2026-11-08** (commit cd6d766), and the facility names were matched against an open list by a script outside
-Fieldwork. No workflow, manual or widget change is built.
+Fieldwork. The example is in Fieldwork's catalogue, with its workflows and manual (found by the audit of planned epidemiology
+enhancements, 2026-12-01).
 
 ## The question
 

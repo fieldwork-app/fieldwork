@@ -84,7 +84,7 @@ worked example needs it.
 | `FREQ` | `chart_output` over a table | counts by category, drawn. Not a frequency table with percentages and cumulative columns. |
 | `READ` | `table_input` | reads a long-format table. |
 | `LIST` | `table_output` | shows records. |
-| `GRAPH` | `chart_output` | bars only. |
+| `GRAPH` | `chart_output` | bars only, then (0.27.0) dots, strips, a heat map and two numbers against each other; corrected by the audit of planned epidemiology enhancements, 2026-12-01. |
 | `MAP` | `map_output` | listed as `Gap` in an earlier engine's own column; this application's strongest area. |
 
 ### Commands with no equivalent here, that a workflow has already wanted
@@ -99,8 +99,9 @@ worked example needs it.
 
 ### Commands out of scope, and why it is worth saying
 
-`REGRESS`, `LOGISTIC`, `KMSURVIVAL`, `COXPH` and the three complex-sample variants have no
-implementation here and none is proposed. The Output group — `ROUTEOUT`, `PRINTOUT`, `REPORT` —
+`KMSURVIVAL`, `COXPH` and the three complex-sample variants have no
+implementation here and none is proposed. `REGRESS` and `LOGISTIC` had none when this was written; Regression fits
+Poisson and logistic models since experiment 167 (corrected 2026-12-01). The Output group — `ROUTEOUT`, `PRINTOUT`, `REPORT` —
 is answered differently in kind: this application has a write-up assembled from machined and
 authored notes, which is not a print stream. `DIALOG`, `BEEP`, `HELP` and `QUIT` belong to a
 programming environment this is not.

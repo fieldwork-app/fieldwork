@@ -36,7 +36,7 @@ measles example, which is the natural bridge between the two.
 | u03-n05 | Machine-readable cells | Partly: Tabular data flags and refuses nothing (experiment 164) |
 | u03-n07 | A DHIS2-shaped request; missing onset dates (missingno) | Partly: Fieldwork's DHIS2 tab reads aggregate analytics, not case events; no missingness picture |
 | u04 | Source inventory; a case–lab join keeping unmatched cases | Covered: Relate a column, Join to area, join findings |
-| u05 | Fewest fields; withhold public counts below 3 (the course's own rule) | Partly: geomasking, encrypted exports, a small-cells note; no suppression rule |
+| u05 | Fewest fields; withhold public counts below 3 (the course's own rule) | Partly: geomasking, encrypted exports; Table withholds small counts (0.205.0), at its own threshold |
 | u06, u14 | Review an AI-assisted draft; mark unsupported claims | Not covered |
 | u07 | Form design and validation | Not covered |
 | u08 | Quality audit and repair with a correction log | Covered (Data quality, edits recorded with undo, Deduplicate records), except timeliness as an audit item |
@@ -70,8 +70,8 @@ an assumption varied, its effect a number.
    tables, so the ideas would be borrowed and the rows written anew.
 2. **The Sierra Leone measles example, with the course's briefing questions:** how many records, what onset period, how
    complete the onsets are, and a briefing of finding, evidence, limits and action (u03-n07, u13).
-3. **Withholding small counts** (u05): no rule for it in Fieldwork; Apply ruleset could flag counts below a stated
-   threshold. The course's 3 is its own rule.
+3. **Withholding small counts** (u05): Table withholds small counts (0.205.0); a worked example could set the
+   course's 3 beside it. The course's 3 is its own rule.
 4. **Coverage from an immunization register** (u03-n02 to n04): would need a distinct count, and a register Fieldwork
    writes itself; the course's 35 rows are too few to teach with.
 5. **DHIS2 case events** (u03-n07): Fieldwork reads aggregate analytics only; a demonstration server would need checking.

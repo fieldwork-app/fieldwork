@@ -2,8 +2,9 @@
 
 _Created 2026-10-31 · Updated 2026-11-11_
 
-**Status:** asked — the distinction is stated and the admission review is open. A pure structure
-for the complete table exists; nothing draws it, and which port it travels on is undecided.
+**Status:** tried. The complete table is drawn, letters and margins, in the Results tab, Quick Look and the write-up
+(`twoByTwoGrid`, `src/two-by-two-view.ts`, since 2026-10-31). Closed by the audit of planned epidemiology
+enhancements (2026-12-01).
 
 ## The task
 

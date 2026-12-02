@@ -51,6 +51,9 @@ test('a design with fewer measures offers fewer boxes, and says what it cannot e
   await page.locator('#run-button').click();
   await page.locator('[data-view="results"]').click();
   await expect(estimates(page)).toHaveText(['odds ratio']);
+  // THE TESTS IN THEIR OWN TABLE, under the estimates and apart from them (experiment 237, step 1).
+  await expect(page.locator('.two-by-two-tests tbody th')).toHaveText(['chi-square, uncorrected',
+    'chi-square, Mantel-Haenszel','chi-square, corrected','mid-P exact','Fisher exact']);
 });
 
 test('unticking a measure removes it from the result of the next run',async({page})=>{

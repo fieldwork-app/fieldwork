@@ -1,6 +1,6 @@
 # Two-by-two table
 
-_Created 2026-10-26 · Updated 2026-11-30_
+_Created 2026-10-26 · Updated 2026-12-01_
 
 **The analysis under the table.** It takes four counts — two groups by two outcomes — and reports
 the risk in each group, the risk ratio, the odds ratio and the risk difference, each naming the
@@ -168,8 +168,11 @@ reads the labels off a classic analysis package itself the source becomes `verif
 change; that is a different claim and the field keeps the two apart.
 
 `Odds Ratio (cross product)` keeps its qualifier on purpose: the same panel prints an
-`Odds Ratio (conditional MLE)` beside it, which is a different estimator and is **not** computed
-here. Dropping the qualifier would make this label claim both.
+`Odds Ratio (conditional MLE)` beside it, which is a different estimator. Since 0.9.0 it is computed too, as **odds
+ratio, conditional MLE**: the odds ratio at which the exposed cases expected from the margins equal those observed,
+reported twice, with Fisher's exact interval and with the mid-P one. On Snow's people it is close to the cross product;
+on a small table it is not: [[3,1],[1,3]] gives a cross product of 9 and a conditional MLE of 6.41 (0.21 to 626.24,
+Fisher exact). Under a cross-sectional design it is the prevalence odds ratio, conditional MLE.
 
 **One scale difference, stated rather than reconciled.** That panel prints the risk difference as a
 *percentage*. Snow's figure is `0.004093` here and `0.4093%` there — the same quantity on a
@@ -262,7 +265,8 @@ The MERS-CoV example: *Death by sex, a two-by-two*.
 ### 2026-12-01 · The tests, inside the table (0.9.0)
 
 Chi-square uncorrected, Mantel-Haenszel and Yates', mid-P exact and Fisher exact, under the estimates, each named by
-method and cited in the note (experiment 237, step 1).
+method and cited in the note; and the odds ratio, conditional MLE, with its Fisher and mid-P exact intervals (experiment
+237, step 1).
 
 ### 2026-11-30 · The file's own columns (0.8.4)
 

@@ -246,7 +246,7 @@ export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest):TwoByTw
   // a single empty cell takes it out and leaves the risk ratio standing.
   // `(cross product)` is the panel's own qualifier and is kept: it distinguishes this ad/bc odds
   // ratio from the `Odds Ratio (conditional MLE)` printed beside it, which is a different
-  // estimator and is not computed here. Dropping the qualifier would make this label claim both.
+  // estimator, computed below since 0.211.0. Dropping the qualifier would make this label claim both.
   const ODDS_RATIO='odds ratio',WALD_LOG='Wald log',
     ODDS_RATIO_LABEL='Odds Ratio (cross product)';
   const empty=[[a,`${exposed} ${caseValue}`],[b,`${exposed} ${nonCaseValue}`],
@@ -280,6 +280,32 @@ export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest):TwoByTw
       // and conclude the implementations disagree.
       `A classic results panel prints this as a percentage under "Risk Difference (RD%)": `
       +`${(difference.value*100).toFixed(4)}% for the same figure. Same quantity, different scale.`]});
+
+  // THE ODDS RATIO, CONDITIONAL MLE (experiment 237; the practitioner, 2026-12-01: the convention in the literature):
+  // the odds ratio at which the expected a, given the four margins, is the observed a, under the noncentral
+  // hypergeometric distribution. Twice, with Fisher's exact interval and with the mid-P one, as a results panel prints
+  // them. A zero in b or c makes it infinite, so it has no value to print; a zero in a or d makes it zero.
+  const CONDITIONAL='odds ratio, conditional MLE',CONDITIONAL_LABEL='Odds Ratio (conditional MLE)';
+  const fraction=level/100;
+  const mle=kernel.conditional_odds_ratio(a,b,c,d);
+  for(const [method,lower,upper] of [
+    ['Fisher exact',kernel.conditional_odds_ratio_fisher_lower,kernel.conditional_odds_ratio_fisher_upper],
+    ['mid-P exact',kernel.conditional_odds_ratio_mid_p_lower,kernel.conditional_odds_ratio_mid_p_upper]] as const){
+    if(!Number.isFinite(mle)){
+      const lo=lower(a,b,c,d,fraction);
+      estimates.push(estimateUnavailable(CONDITIONAL,level,method,
+        `${!b?`${exposed} ${nonCaseValue}`:`${unexposed} ${caseValue}`} is zero, so the conditional MLE is infinite`
+        +(Number.isFinite(lo)?`; its ${method} interval starts at ${lo.toLocaleString('en-US',{maximumFractionDigits:4})}.`:'.'),
+        CONDITIONAL_LABEL,RESULTS_PANEL));
+      continue;
+    }
+    const lo=lower(a,b,c,d,fraction),hi=upper(a,b,c,d,fraction);
+    estimates.push({name:CONDITIONAL,value:mle,lower:Number.isFinite(lo)?lo:null,upper:Number.isFinite(hi)?hi:null,level,
+      method,conventionalLabel:CONDITIONAL_LABEL,conventionalLabelSource:RESULTS_PANEL,unavailable:null,
+      notes:[`The ratio that makes the observed count of "${exposed}" ${caseValue} the expected one, given the table's `
+        +'margins: an exact method, not the cross-product.'
+        +(Number.isFinite(hi)?'':' The upper bound is infinite.')]});
+  }
 
   const named=new Set([exposed,unexposed]);
   const strataLeftOut=[...new Set(table.rows.map(row=>row.key[exposureColumn]))]

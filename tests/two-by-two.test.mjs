@@ -90,11 +90,11 @@ test('every estimate names its method and carries a sourced conventional label',
     assert.equal(e.level,95);
   }
   assert.deepEqual(run().estimates.map(e=>e.conventionalLabel),
-    ['Risk Ratio (RR)','Odds Ratio (cross product)','Risk Difference (RD%)'],
+    ['Risk Ratio (RR)','Odds Ratio (cross product)','Risk Difference (RD%)','Odds Ratio (conditional MLE)','Odds Ratio (conditional MLE)'],
     'the panel\'s own strings, including the qualifier that distinguishes the cross-product odds '
     +'ratio from the conditional MLE one printed beside it');
   assert.deepEqual(run().estimates.map(e=>e.name),
-    ['risk ratio','odds ratio','risk difference'],'in the order a trained reader reads them');
+    ['risk ratio','odds ratio','risk difference','odds ratio, conditional MLE','odds ratio, conditional MLE'],'in the order a trained reader reads them');
 });
 
 test('the stratum left out is named, because a silent exclusion is how a 2x2 misleads',()=>{
