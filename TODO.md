@@ -68,6 +68,26 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
 - **0.212, opened 2026-12-02** on 0.211's branch while PR #16 awaits merging (the practitioner: *"We should do the next
   batch and fold in the PR comments for the next review in that next batch."*). Copilot's further comments on #16 are
   fixed here, not on #16. In order:
+  00. An outside review of the 0.203–0.210 modules (pasted by the practitioner, 2026-12-02), each finding checked against
+     the code before it was accepted; all nine held, one minor. Each fixed with a test that fails first:
+     - Appraise works: `validateWorkflow` refuses a "not-retrieved" decision (core.ts, the decisions check), so a session
+       holding one is rolled back on Apply and a saved workflow with one does not reopen; the decision's own line looks
+       its reasons up in the current criteria only and throws on the retired "full-text-not-available".
+     - Find literature for terms: a saved search's items are not validated; a source's `received`, `reported` and
+       `pages` reach Configure's markup through `toLocaleString`, which passes a string through (stored XSS), and the
+       receipt's N3 unquoted (injection).
+     - Identity: Lock leaves the passphrase in `unsealed` while the dialog is open, so adding a sealing key afterwards
+       reopens the identity without it.
+     - Supabase: a secret key with leading whitespace passes the `sb_secret_` test, and the secret is saved untrimmed.
+     - Credentials' Check sends GitHub, OpenAlex, Esri and CARTO keys to those services whatever origin the entry names
+       (minor: a key filed under another origin is never spent there).
+     - Compare point sets' migration makes connector IDs from two IDs joined, past validation's 80 characters.
+     - Join a table to areas guesses the key column from the whole melted table, so a wide file of several columns is
+       refused as finer than the study area unless the column is named.
+     - Saving stringifies and hashes every kept payload on every edit (a literature search of 85 MB), and a step whose
+       data is not inline loses its reference (`delete params.dataRef`, `areaRef`, `searchRef`, `appraisalRef`).
+     The review also says its earlier (v0.202) P0 and P1 findings in the kernel, the service worker, sealing, the binary
+     parsers and the workers are still live; that list is not in the repository, and is asked for before any is taken.
   0. An audit of how lab checks are hardened (docs/audits/): exclusions from the reference, never from Fieldwork; each
      check shown able to fail by deliberate breaks; small tables swept exhaustively; a published worked answer as a
      third anchor; what each check shares with Fieldwork stated; lab changes through PRs. Prompted by lab check 58
