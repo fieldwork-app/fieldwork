@@ -107,7 +107,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      check shown able to fail by deliberate breaks; small tables swept exhaustively; a published worked answer as a
      third anchor; what each check shares with Fieldwork stated; lab changes through PRs. Prompted by lab check 58
      agreeing with a wrong Mantel-Haenszel risk ratio because it copied Fieldwork's stratum filter.
-  1. Two-by-two's tests folded under a closed "Statistical tests", intervals first; when the smallest expected count is
+  1. **Done 2026-12-02** (Two-by-two 0.9.1; experiment 237 quotes STROBE and ICMJE; the ASA statement not read, its
+     page refused). Two-by-two's tests folded under a closed "Statistical tests", intervals first; when the smallest expected count is
      under 5 the summary says Fisher's exact test applies; no p value above the estimates, a recorded departure from an
      earlier engine of the practitioner's own. Wording settled first from STROBE (item 16), ICMJE and the ASA statement
      on p values, quoted exactly.

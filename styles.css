@@ -1945,3 +1945,5 @@ tr.detect-signal-row td{font-weight:700}
 .dialog-handle{position:relative;z-index:61;width:fit-content}
 /* SHARED COMPUTER (2026-12-02): the choice not to keep an identity or Credentials through a reload, in both dialogs. */
 .shared-computer{margin:14px 0}.shared-computer .checkbox-row{display:flex;gap:8px;align-items:flex-start;font-size:14px}.shared-computer .checkbox-row input,#credential-dialog .shared-computer .checkbox-row input{width:auto;flex:none;margin:3px 0 0}.shared-computer .checkbox-row{justify-content:flex-start;text-align:left;font-weight:600}.shared-computer p{margin:4px 0 0 24px}
+/* THE TESTS, FOLDED (0.212 item 1): a closed section under the estimates. */
+details.two-by-two-tests-fold{margin-top:12px}details.two-by-two-tests-fold>summary{cursor:pointer;font-size:14px;font-weight:600}

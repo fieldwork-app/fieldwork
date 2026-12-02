@@ -953,6 +953,10 @@
     {
      "kind": "fixed",
      "description": "Copilot's tenth review of PR #16, folded into 0.212: the Methods note describes each exact test as it is computed. Fisher's one-tailed p is the smaller tail and its two-tailed p sums every table as probable as the one observed or less; the mid-P p is one-tailed, the smaller tail with the observed table's probability at half, where the note had described it by the two-tailed ranking (at 3, 1, 1, 3 that ranking gives 0.3714, and 0.1286 is reported); the matched tests are described as binomial over the discordant pairs. Nothing computed changes."
+    },
+    {
+     "kind": "changed",
+     "description": "The tests fold under the estimates: a closed Statistical tests section, here and in the write-up figure, with no p value above an estimate. Where the smallest expected count is under 5, the section's label says Fisher's exact test applies. Fisher's p is not promoted beside the estimates (experiment 237). Nothing computed changes; the receipt and the Methods note carry every test as before."
     }
    ],
    "breaking": false,

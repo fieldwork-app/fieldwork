@@ -4,7 +4,7 @@ _Created 2026-10-26 · Updated 2026-12-01_
 
 **The analysis under the table.** It takes four counts — two groups by two outcomes — and reports
 the risk in each group, the risk ratio, the odds ratio and the risk difference, each naming the
-method that produced it, and the tests against no association beside them. Read as **events and units at risk** instead, it reports the rate ratio.
+method that produced it, and, folded under them, the tests against no association. Read as **events and units at risk** instead, it reports the rate ratio.
 
 ## What it does
 
@@ -181,9 +181,10 @@ side by side and concludes the implementations disagree.
 
 ### The tests
 
-Under the estimates, a table of tests against no association: how often counts this far from equal risks would arise
-by chance were there no difference. Each is a figure beside the estimates, never in place of them, and nothing here
-calls a result significant. On Snow's people:
+Under the estimates, folded under **Statistical tests** and closed until you open it: a table of tests against no
+association, how often counts this far from equal risks would arise by chance were there no difference. The estimates
+and their intervals come first, and no p value stands above them; nothing here calls a result significant. On Snow's
+people:
 
 | test | chi-square | p, one-tailed | p, two-tailed | method |
 | --- | --- | --- | --- | --- |
@@ -195,10 +196,12 @@ calls a result significant. On Snow's people:
 
 **The chi-squares rest on an approximation where a cell is expected to be small.** The figure states the smallest
 expected count, the count each cell would hold were exposure and outcome unrelated, and warns below 5; Fisher's and the
-mid-P exact tests do not rest on it. Snow's smallest is 88.3. Where nobody is a case, or nobody is not, a margin is zero
+mid-P exact tests do not rest on it. Below 5 the folded section's own label says so: *Statistical tests: the smallest
+expected count is under 5, so Fisher's exact test applies*. Snow's smallest is 88.3. Where nobody is a case, or nobody is not, a margin is zero
 and each test says it has no value. The rate layout has no tests. Each test's label as the results panel prints it
 (`Chi-square - uncorrected`, `Mid-p exact`, `Fisher exact`, …) travels in the receipt as `deduced`, as the estimates'
-do. Strata and matched pairs are not tested yet ([experiment 237](../experiments/237-tests-inside-two-by-two.md)).
+do. With strata, the Mantel-Haenszel chi-square and Breslow-Day join the table; with matched pairs, McNemar's and the
+exact tests ([experiment 237](../experiments/237-tests-inside-two-by-two.md)).
 
 ### Strata
 
@@ -275,10 +278,11 @@ machined one goes on being rewritten by every run.
   availability and its own reason.
 - **It will not accept a table of rates or percentages.** These estimates count subjects. A
   non-whole number is refused, except as units at risk in the rate layout, which may be person-time.
-- **It will not adjust for anything.** This is a contrast between two groups as they were supplied.
-  The stratum you left out is excluded, not controlled for, and no estimate here is an effect.
+- **It will not adjust for anything you do not name.** Without a stratum column this is a contrast between two groups as
+  they were supplied: the stratum you left out is excluded, not controlled for. With one, the Mantel-Haenszel ratios
+  are adjusted for that column alone. No estimate here is an effect.
 - **It will not call a result significant.** The tests' p values stand beside the estimates; no threshold is applied
-  and no word is put on them. Strata and matched pairs are not tested yet.
+  and no word is put on them.
 - **It will not check that the equation it prints is the one the source paper states.** The
   formulas in the note were read off this widget's own code, so they state what it computes. That
   the code matches Katz and Woolf is a different question, and the computations audit that would
@@ -292,6 +296,13 @@ house supplied by each water company?*
 The MERS-CoV example: *Death by sex, a two-by-two*.
 
 ## History
+
+### 2026-12-02 · The tests folded under the estimates (0.9.1)
+
+The tests sit in a closed **Statistical tests** section under the estimates, here and in the write-up figure, and no
+p value stands above an estimate. Where the smallest expected count is under 5, the section's label says Fisher's
+exact test applies. Fisher's p is not promoted beside the estimates, as an earlier engine of the practitioner's own
+does; the reasons are in experiment 237. The receipt and the Methods note carry every test as before.
 
 ### 2026-12-01 · The tests, strata and matched pairs, inside the table (0.9.0)
 
