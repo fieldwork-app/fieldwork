@@ -21,7 +21,10 @@ function jwtRole(key:string):string|undefined{
 }
 
 /** Why this key must not be used in a browser, or undefined when it may be. */
-export function supabaseKeyProblem(key:string):string|undefined{
+export function supabaseKeyProblem(raw:string):string|undefined{
+  // READ AS A HEADER READS IT (an outside review of 0.203 to 0.210, 2026-12-02): a request drops the spaces around a value,
+  // so " sb_secret_…" passed this test and still worked as the secret key.
+  const key=raw.trim();
   if(key.startsWith('sb_secret_')||jwtRole(key)==='service_role')
     return 'This is a Supabase secret key. It must never be used in a browser. Use the project\'s publishable key, which starts sb_publishable_.';
   return undefined;

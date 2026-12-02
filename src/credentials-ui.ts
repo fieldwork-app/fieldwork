@@ -141,7 +141,7 @@ function editEntry(entry:{ref:string;provider:string;label:string;origin:string;
   d.querySelector<HTMLButtonElement>('#credential-cancel-edit')!.onclick=()=>{editing=undefined;
     for(const f of ['ref','provider','label','origin','repository','secret'])input(f).value='';error.hidden=true;refresh();};
   action('close',()=>d.close());action('lock',()=>session.lock());action('new',()=>{if(busy)return;session.replace([]);dirty=true;refresh();});
-  action('add',()=>{if(busy)return;const entry={ref:input('ref').value.trim(),provider:input('provider').value.trim(),label:input('label').value.trim()||input('ref').value.trim(),origin:input('origin').value.trim(),secret:input('secret').value,...(input('repository').value.trim()?{repository:input('repository').value.trim()}:{})};
+  action('add',()=>{if(busy)return;const entry={ref:input('ref').value.trim(),provider:input('provider').value.trim(),label:input('label').value.trim()||input('ref').value.trim(),origin:input('origin').value.trim(),secret:input('secret').value.trim(),...(input('repository').value.trim()?{repository:input('repository').value.trim()}:{})};
    // A SECRET KEY NEVER ENTERS THE FILE: it is refused here, whatever provider it is entered under.
    if(editing&&!entry.secret){input('secret').focus();throw new Error('Enter the API key again: it is not shown, so an edit needs it typed.');}
    const problem=supabaseKeyProblem(entry.secret);if(problem){input('secret').value='';throw new Error(problem);}checks.delete(entry.ref);
