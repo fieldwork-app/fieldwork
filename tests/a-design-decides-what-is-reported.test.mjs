@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DESIGN_LICENCES,includedMeasures,notEstimable,readUnderDesign,readUndeclared,studyDesignReceipt}
+import {DESIGN_LICENCES,boxedMeasures,includedMeasures,notEstimable,readUnderDesign,readUndeclared,studyDesignReceipt}
   from '../build/study-design.js';
 import {withDesign,withMeasure} from '../build/study-design-dialog.js';
 import {computeTwoByTwo,twoByTwoSentence,twoByTwoReceipt,twoByTwoEstimateRows}
@@ -21,7 +21,7 @@ const params=(design,extra={})=>({label:'d',design,period:'',unitOfAnalysis:'',n
 const declared=p=>{
   const included=includedMeasures(p),licence=DESIGN_LICENCES[p.design];
   return {kind:'study-design',design:p.design,period:'',unitOfAnalysis:licence.unitOfAnalysis,licence,
-    sentence:'',included,withheld:licence.estimates.filter(n=>!included.includes(n))};};
+    sentence:'',included,withheld:boxedMeasures(p.design).filter(n=>!included.includes(n))};};
 const read=p=>readUnderDesign(computeTwoByTwo(table,request),declared(p));
 const esc=v=>String(v);
 const surfaces=r=>[twoByTwoSentence(r),twoByTwoEquationNote(r,'n').text,
@@ -88,8 +88,7 @@ test('cross-sectional: the arithmetic keeps its value and takes its true name on
 
 test('A MEASURE UNTICKED LEAVES EVERY SURFACE, and the receipts record that it was withheld',()=>{
   const p=withMeasure(params('cohort'),'risk ratio',false);
-  assert.deepEqual(p.computations,['odds ratio','risk difference','odds ratio, conditional MLE',
-    'risk ratio, Mantel-Haenszel','odds ratio, Mantel-Haenszel','odds ratio, matched pairs']);
+  assert.deepEqual(p.computations,['odds ratio','risk difference']);
   const r=read(p);
   assert.deepEqual(r.reading.withheld,['risk ratio']);
   const [sentence,note,facts,figure]=surfaces(r);
@@ -126,8 +125,9 @@ test('a new design drops the old choice, which named measures it may not have',(
 });
 
 test('a measure the design does not license cannot be reintroduced by an edited file',()=>{
+  // THE ODDS RATIO'S FOLLOWERS COME WITH IT; the risk ratio, which case-control does not license, does not.
   assert.deepEqual(includedMeasures(params('case-control',{computations:['risk ratio','odds ratio']})),
-    ['odds ratio']);
+    ['odds ratio','odds ratio, conditional MLE','odds ratio, Mantel-Haenszel','odds ratio, matched pairs']);
   assert.deepEqual(notEstimable('cohort'),[]);
-  assert.deepEqual(notEstimable('case-control'),['risk ratio','risk difference','risk ratio, Mantel-Haenszel']);
+  assert.deepEqual(notEstimable('case-control'),['risk ratio','risk difference']);
 });

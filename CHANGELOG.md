@@ -12,6 +12,9 @@ shown in a local build is not a claim that it has been published.
   mid-P intervals, is reported beside the cross-product one.
 - **Fixed, found 2026-11-15:** Two-by-two says a group with nobody in it without naming a risk, and says when the
   exposure column is empty in every row; Total within groups lists age groups, years and other numbered groups in order.
+- **Validation Lab check 58 agrees:** strata and matched pairs on Oswego, MERS and Salmonella; the Mantel-Haenszel risk
+  ratio's interval three ways, epiR among them. Its first run found Breslow-Day with no value where a stratum held no
+  comparison; such strata are now set aside.
 - **Validation Lab checks 55 to 57 agree:** Two-by-two's tests and conditional MLE against scipy and statsmodels;
   Transmission chains on the MERS line list against networkx; Rate on Rio de Janeiro's 2024 dengue against pandas.
 - **A colour ramp and a dark edge for shaded marks** (Chart 0.28.0; the practitioner, 2026-12-01: *"we should be able

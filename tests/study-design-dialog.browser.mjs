@@ -50,7 +50,7 @@ test('a design with fewer measures offers fewer boxes, and says what it cannot e
   await expect(page.locator('#study-design-dialog')).toHaveCount(0);
   await page.locator('#run-button').click();
   await page.locator('[data-view="results"]').click();
-  await expect(estimates(page)).toHaveText(['odds ratio']);
+  await expect(estimates(page)).toHaveText(['odds ratio','odds ratio, conditional MLE','odds ratio, conditional MLE']);
   // THE TESTS IN THEIR OWN TABLE, under the estimates and apart from them (experiment 237, step 1).
   await expect(page.locator('.two-by-two-tests tbody th')).toHaveText(['chi-square, uncorrected',
     'chi-square, Mantel-Haenszel','chi-square, corrected','mid-P exact','Fisher exact']);
@@ -86,7 +86,7 @@ test('with no design connected the figure names the arithmetic and says why',asy
   await page.locator('#run-button').click();
   await page.locator('[data-view="results"]').click();
   await expect(estimates(page)).toHaveText(['ratio of row proportions','cross-product ratio',
-    'difference of row proportions']);
+    'difference of row proportions','cross-product ratio, conditional MLE','cross-product ratio, conditional MLE']);
   await expect(page.locator('[data-no-design]').first()).toContainText('No study design is connected');
 });
 
@@ -121,7 +121,7 @@ test('the dialog pages through a design, keeps text on Next, and ends on the che
   await expect(page.locator('#design-checklist-summary')).toContainText('Checklist:');
   await page.locator('#run-button').click();
   await page.locator('[data-view="results"]').click();
-  await expect(page.locator('.two-by-two-estimates tbody th')).toHaveText(['odds ratio']);
+  await expect(page.locator('.two-by-two-estimates tbody th')).toHaveText(['odds ratio','odds ratio, conditional MLE','odds ratio, conditional MLE']);
 });
 
 test('Escape asks first, and text still in its box is kept and applied',async({page})=>{

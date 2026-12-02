@@ -259,3 +259,21 @@ test('an empty exposure column, and a group nobody is in, are said as such and n
   assert.throws(()=>computeTwoByTwo(list([['','case'],['','control']]),request),e=>/x is empty in every row/.test(e.message)&&!/risk/.test(e.message));
   assert.throws(()=>computeTwoByTwo(list([['0','case'],['0','control']]),request),e=>/No subject is "1" in x/.test(e.message)&&!/risk/.test(e.message));
 });
+
+/** A STRATUM WITH NO COMPARISON IN IT (lab check 58's first run, on MERS's age classes): three of eight strata have
+ *  nobody dead or nobody of one sex, and the kernel's Breslow-Day came out undefined over all eight. Over the five that
+ *  hold a comparison, statsmodels' test_equal_odds gives 1.9326755975759577, and 1.930477386920102 with Tarone's
+ *  correction. */
+test('Breslow-Day over the strata that hold a comparison, as MERS\'s age classes need',()=>{
+  const S=[['10-20',0,1,0,0],['20-29',0,2,0,5],['30-39',0,16,0,7],['40-49',1,18,0,11],['50-59',2,21,1,10],['60-69',4,15,2,12],['70-79',5,9,2,9],['80-89',2,3,0,4]];
+  const rows=S.flatMap(([age,a,b,c,d])=>[['M','Dead',a],['M','Alive',b],['F','Dead',c],['F','Alive',d]].map(([sex,o,value])=>({key:{age,sex,o},value})));
+  const r=computeTwoByTwo({kind:'data-table',keys:['age','sex','o'],valueField:'n',rowCount:rows.length,missingValueCount:0,rows},
+    {exposureColumn:'sex',exposed:'M',unexposed:'F',outcomeColumn:'o',caseValue:'Dead',nonCaseValue:'Alive',level:95,stratumColumn:'age'});
+  assert.equal(r.strata.informative,5);
+  const t=name=>r.tests.find(x=>x.name===name);
+  const near=(x,y)=>assert.ok(Math.abs(x-y)<=1e-9*Math.max(1,Math.abs(y)),`${x} against ${y}`);
+  near(t('Breslow-Day, odds ratios alike across strata').statistic,1.9326755975759577);
+  near(t('Breslow-Day-Tarone, odds ratios alike across strata').statistic,1.930477386920102);
+  near(t('chi-square, Mantel-Haenszel, across strata').statistic,2.1335686407675865);
+  near(named(r,'odds ratio, Mantel-Haenszel').value,2.2692171392604576);
+});

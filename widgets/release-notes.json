@@ -957,6 +957,10 @@
     {
      "kind": "fixed",
      "description": "A group with nobody in it is said without naming a risk, which a case-control study has none of; where the exposure column is empty in every row, that is what is said (found 2026-11-15 on Salmonella's andobst2 and three more)."
+    },
+    {
+     "kind": "fixed",
+     "description": "Strata that hold no comparison, with nobody in one group or no case or no non-case, are set aside before the figures across strata: they added nothing to any, and left Breslow-Day with no value (lab check 58's first run, MERS's age classes)."
     }
    ],
    "breaking": false,

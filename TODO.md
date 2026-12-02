@@ -69,6 +69,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   counts; the Sierra Leone heat map; fewer satellite files read per period; the audit of exercised and unexercised
   widget features; Edit records out of Data quality; the Botswana walkthrough; WorldPop's list moved to R2025A (item 6
   below).
+- **0.212, also** (the practitioner, 2026-12-01: *"We do not have a cancer worked example yet"*, then *"0.212"*): a worked
+  example of a cancer, Breslow and Day's Los Angeles endometrial cancer study as the R package `Epi` (GPL-2) carries it.
+  `bdendo11`, its 1:1 matched subset of 126 rows, is the matched-pairs example Two-by-two 0.9.0 has none of: oestrogen
+  use against endometrial cancer, with gall bladder disease, hypertension and obesity, and age groups for strata. To
+  settle first: the data's terms beyond the package's GPL-2 (share-alike, kept apart from other licences); `est`, `dur`
+  and `cest`, which the package does not describe, from Breslow and Day's monograph (IARC Scientific Publications 32,
+  1980, free from IARC); the original study, Mack and others 1976, cited as closed. `bdendo`, the 1:4 data, waits for
+  conditional logistic regression. Written as an experiment first; two downloads to ask for, the package and the book.
 - **0.213, recommended, the practitioner to choose:** spatial statistics, neighbours by queen contiguity with the
   nearest for islands.
 - **0.214:** *"let's explore our options, go back to experiment"*: experiment 220 reopened with 236.

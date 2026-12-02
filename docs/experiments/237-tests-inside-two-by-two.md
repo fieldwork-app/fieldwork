@@ -2,8 +2,8 @@
 
 _Created 2026-12-01 · Updated 2026-12-01_
 
-**Status:** tried. Steps 1 to 3 built in 0.211.0 (Two-by-two 0.9.0); step 1 compared in the Validation Lab (check 55),
-steps 2 and 3 in unit tests against statsmodels' and scipy's figures.
+**Status:** tried. Steps 1 to 3 built in 0.211.0 (Two-by-two 0.9.0); all three compared in the Validation Lab (checks 55
+and 58).
 
 ## The question
 
@@ -48,8 +48,8 @@ analysis package FETP trainees are taught on, not in a widget of their own. Reco
 | What | Against | Result |
 | --- | --- | --- |
 | Step 1: three chi-squares, mid-P, Fisher; conditional MLE with Fisher and mid-P intervals, on Snow's people and eight small tables | scipy 1.18.1, statsmodels 0.15.0, a mid-P interval solved in the check | Lab check 55: agrees. The first run diverged on a zero in b, the infinite MLE's lower bound given only in words; now carried as a number |
-| Step 2: Mantel-Haenszel odds and risk ratios, the odds ratio's interval, the Mantel-Haenszel chi-squares, Breslow-Day and Tarone, on three strata | statsmodels' `StratifiedTable`, its figures stated in `tests/two-by-two.test.mjs` | Agrees to 1e-9. The risk ratio's Greenland-Robins interval has no statsmodels counterpart and is not yet compared |
-| Step 3: matched odds ratio and its exact interval, McNemar uncorrected and corrected, exact and mid-P p values, on 15 and 5 discordant pairs | statsmodels' `mcnemar`, scipy's `beta` and `binom`, stated in the same file | Agrees to 1e-9 |
+| Step 2: Mantel-Haenszel odds and risk ratios and their intervals, the Mantel-Haenszel chi-squares, Breslow-Day and Tarone, on Oswego within sex, MERS within age class, Salmonella within sex and three written strata | statsmodels' `StratifiedTable`; Greenland and Robins' formula written in the check; epiR 2.0.91 | Lab check 58: agrees. The risk ratio's interval agrees three ways. The first run found Breslow-Day with no value over MERS's age classes, three of eight holding no comparison; those strata are now set aside |
+| Step 3: matched odds ratio and its exact interval, McNemar uncorrected and corrected, exact and mid-P p values, on 15 and 5 discordant pairs | statsmodels' `mcnemar`, scipy's `beta` and `binom` | Lab check 58: agrees |
 
 All on Chromium and WebKit in their browser tests (`tests/two-by-two-strata.browser.mjs`, `tests/study-design-dialog.browser.mjs`).
 
@@ -64,5 +64,6 @@ All on Chromium and WebKit in their browser tests (`tests/two-by-two-strata.brow
 
 - Which tests a reader expects on screen first, and in what order; the order here is the results panel's.
 - Whether the one-tailed p values invite more misreading than they serve.
-- The Mantel-Haenszel risk ratio's interval, in any independent implementation; and steps 2 and 3 in the Validation Lab.
-- Strata or matched pairs on a worked example's own data.
+- Matched pairs on a worked example's own data: none has one case matched to one control (Los Angeles endometrial
+  cancer, queued for 0.212, would).
+- Strata in a worked example's own workflow: Oswego, MERS and Salmonella are checked in the lab, not yet as workflows.

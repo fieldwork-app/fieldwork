@@ -227,6 +227,10 @@ A set that is not one case and one control is left out and counted by its reason
 more than one control (1:2 matching is a different design), or any other mix. Matched sets and strata are not named
 together: the matching is already the strata.
 
+**In Study design, these follow the boxes you already have:** the conditional MLE, the Mantel-Haenszel odds ratio and
+the matched odds ratio are reported where **odds ratio** is ticked, the Mantel-Haenszel risk ratio where **risk ratio**
+is.
+
 ### The equation, as a note for your Methods section
 
 Every run machines a note into **Methods** on the Notes tab, writing the four cells as `a`, `b`,

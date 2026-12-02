@@ -52,15 +52,18 @@ const ADJUSTED_LABEL='results-panel' as const;
 /** THE ADJUSTED ESTIMATES AND THE STRATIFIED TESTS, from the kernel over every stratum. */
 export function stratifiedFigures(s:Strata,level:IntervalLevel):{estimates:EpiEstimate[];tests:TwoByTwoTest[];informative:number}{
   const z=quantileFor(level);
-  s.strata.forEach((x,i)=>kernel.stratified_set_table(i,x.cells.exposedCases,x.cells.exposedNonCases,x.cells.unexposedCases,x.cells.unexposedNonCases));
-  const n=s.strata.length;
-  const informative=s.strata.filter(x=>{const c=x.cells;return c.exposedCases+c.exposedNonCases>0&&c.unexposedCases+c.unexposedNonCases>0
-    &&c.exposedCases+c.unexposedCases>0&&c.exposedNonCases+c.unexposedNonCases>0;}).length;
+  // ONLY THE STRATA THAT HOLD A COMPARISON reach the kernel: someone in each group, and a case and a non-case. One
+  // without adds nothing to a Mantel-Haenszel figure and left Breslow-Day undefined over all of them (lab check 58's
+  // first run, MERS's age classes: three of eight strata with nobody dead or nobody of one sex).
+  const holding=s.strata.filter(x=>{const c=x.cells;return c.exposedCases+c.exposedNonCases>0&&c.unexposedCases+c.unexposedNonCases>0
+    &&c.exposedCases+c.unexposedCases>0&&c.exposedNonCases+c.unexposedNonCases>0;});
+  holding.forEach((x,i)=>kernel.stratified_set_table(i,x.cells.exposedCases,x.cells.exposedNonCases,x.cells.unexposedCases,x.cells.unexposedNonCases));
+  const n=holding.length,informative=n;
   const estimate=(name:string,method:string,label:string,value:number,lower:number,upper:number):EpiEstimate=>
     Number.isFinite(value)&&value>0
       ?{name,value,lower:Number.isFinite(lower)?lower:null,upper:Number.isFinite(upper)?upper:null,level,method,
         conventionalLabel:label,conventionalLabelSource:ADJUSTED_LABEL,unavailable:null,
-        notes:[`Across ${n} strata of ${s.column}, ${informative} of them informative: the strata's own comparisons, weighted, `
+        notes:[`Across ${s.strata.length} strata of ${s.column}, ${informative} of them holding a comparison: the strata's own comparisons, weighted, `
           +'so what differs between strata does not enter it.']}
       :estimateUnavailable(name,level,method,'The strata hold no comparison this estimate can weight: in each, a cell it divides by is zero.',label,ADJUSTED_LABEL);
   const estimates=[

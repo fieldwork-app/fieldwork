@@ -110,14 +110,25 @@ const COMPUTED=['risk ratio','odds ratio','risk difference','odds ratio, conditi
  *  licensed, so a workflow saved before the choice existed reads as it always did. A name the
  *  design does not license cannot survive here, which is what a design change or an edited file
  *  would otherwise leave behind. */
+/** A MEASURE THAT FOLLOWS ANOTHER'S BOX (experiment 237): the conditional MLE, the Mantel-Haenszel odds ratio and the
+ *  matched odds ratio are reported where the odds ratio is, the Mantel-Haenszel risk ratio where the risk ratio is. The
+ *  last two appear only where strata or matched sets are named, so a box of their own would offer nothing most of the
+ *  time. */
+export const FOLLOWS:Record<string,string>={
+  'odds ratio, conditional MLE':'odds ratio','odds ratio, Mantel-Haenszel':'odds ratio','odds ratio, matched pairs':'odds ratio',
+  'risk ratio, Mantel-Haenszel':'risk ratio',
+  'prevalence odds ratio, conditional MLE':'prevalence odds ratio','prevalence odds ratio, Mantel-Haenszel':'prevalence odds ratio',
+  'prevalence odds ratio, matched pairs':'prevalence odds ratio','prevalence ratio, Mantel-Haenszel':'prevalence ratio'};
+/** The measures a practitioner ticks or unticks: what the design licenses, less those that follow another. */
+export const boxedMeasures=(design:StudyDesign):string[]=>DESIGN_LICENCES[design].estimates.filter(name=>!FOLLOWS[name]);
 export const includedMeasures=(params:Pick<ParamsByType['study_design'],'design'|'computations'>):string[]=>
   DESIGN_LICENCES[params.design].estimates
-    .filter(name=>!params.computations||params.computations.includes(name));
+    .filter(name=>!params.computations||params.computations.includes(FOLLOWS[name]??name));
 
 /** Computed measures this design cannot estimate at all, as distinct from ones somebody unticked. */
 export const notEstimable=(design:StudyDesign):string[]=>{
   const reachable=DESIGN_LICENCES[design].estimates.map(computedAs);
-  return COMPUTED.filter(name=>!reachable.includes(name));
+  return COMPUTED.filter(name=>!FOLLOWS[name]&&!reachable.includes(name));
 };
 
 /** WHAT A DECLARED DESIGN LICENSES FROM A REGRESSION, kept apart from `DESIGN_LICENCES` so the two-by-two's list of
@@ -328,7 +339,7 @@ export function studyDesignReceipt(node:WorkflowNode<'study_design'>,runId:strin
   const licence=DESIGN_LICENCES[node.params.design];
   const unit=node.params.unitOfAnalysis.trim()||licence.unitOfAnalysis;
   const included=includedMeasures(node.params);
-  const withheld=licence.estimates.filter(name=>!included.includes(name));
+  const withheld=boxedMeasures(node.params.design).filter(name=>!included.includes(name));
   const stopped=investigatorAllocated(node.params);
   const facts=`@prefix fw: <urn:fieldwork:>.\n`
     +`${entity} a fw:StudyDesign;\n`

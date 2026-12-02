@@ -13,7 +13,7 @@
 //                   | sample-satellite-s5p-001 | lag-response-brazil-001 | regression-strata-brazil-001
 //                   | lag-models-brazil-001 | sea-level-heights-manila-001 | chains-hagelloch-001 | tree-hagelloch-001 | links-hagelloch-001 | scan-hagelloch-001 | detect-unusual-counts-001 | qr-links-001 | qr-mark-001 | georef-001 | mers-korea-001 | mers-epi-001
 //                   | population-districts-001 (needs POP_FILES)
-//                   | two-by-two-tests-001 | chains-mers-001 | rate-rio-001
+//                   | two-by-two-tests-001 | two-by-two-strata-001 | chains-mers-001 | rate-rio-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {reprojectToCRS84,projectFromCRS84} from '../build/reproject.js';
@@ -1985,6 +1985,52 @@ const builders={
       source:'John Snow, On the Mode of Communication of Cholera, 2nd ed., 1855, Tables VIII and XII as the South London people workflow derives them; and eight small tables written here.',
       input:{tables:cases.map(([name,table])=>({name,rows:table.rows}))},
       output:{tables}},files:{}};
+  },
+  async 'two-by-two-strata-001'(){
+    // TWO-BY-TWO'S STRATA AND MATCHED PAIRS (experiment 237, steps 2 and 3; lab check 58). Three worked examples' own
+    // line lists at their pinned commits, read with Fieldwork's CSV reader and stratified as the dialog would: Oswego's
+    // illness by vanilla ice cream within sex; MERS's deaths by sex within age class; Salmonella's melon within sex, its
+    // panel controls matched on sex and age group. And two built tables: three strata of counts, and a line list of
+    // matched pairs with one set of two controls. Each computed as the step computes it.
+    const {execFileSync}=await import('node:child_process');
+    const {parseCSV}=await import('../build/input-data.js');
+    const pins=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples;
+    const lineList=(id,dir,path,columns)=>{const pin=pins.find(e=>e.id===id);
+      const text=execFileSync('git',['-C',new URL(`../../${dir}/`,import.meta.url).pathname,'show',`${pin.commit}:${path}`],{maxBuffer:1<<30,env:OWN_REPO_ENV}).toString();
+      const csv=parseCSV(text,1e6,1e9),at=Object.fromEntries(csv.headers.map((h,i)=>[h,i]));
+      const rows=csv.rows.map(r=>({key:Object.fromEntries(columns.map(c=>[c,(r[at[c]]??'').trim()])),value:1}));
+      return {table:{kind:'data-table',keys:columns,valueField:'n',rowCount:rows.length,missingValueCount:0,rows},source:`${dir} at ${pin.commit}, ${path}`};};
+    const counts=[['young',10,90,5,95],['old',30,70,12,88],['mid',8,40,4,50]].flatMap(([age,a,b,c,d])=>
+      [['y','ill',a],['y','well',b],['n','ill',c],['n','well',d]].map(([e,o,value])=>({key:{age,e,o},value})));
+    const pairs=[];let k=0;const pair=(ce,ke)=>{k++;pairs.push({key:{set:`s${k}`,e:ce?'y':'n',o:'case'},value:1},{key:{set:`s${k}`,e:ke?'y':'n',o:'control'},value:1});};
+    for(let i=0;i<10;i++)pair(1,1);for(let i=0;i<15;i++)pair(1,0);for(let i=0;i<5;i++)pair(0,1);for(let i=0;i<20;i++)pair(0,0);
+    pairs.push({key:{set:'x1',e:'y',o:'case'},value:1},{key:{set:'x1',e:'n',o:'control'},value:1},{key:{set:'x1',e:'n',o:'control'},value:1});
+    const oswego=lineList('urn:fieldwork:example:oswego-1940','example-1940-oswego-church-supper','data/oswego-line-list.csv',['Sex','Ill','Ice cream (vanilla)']);
+    const mers=lineList('urn:fieldwork:example:mers-korea-2015','example-2015-mers-korea','data/mers_korea_2015_linelist.csv',['age_class','sex','outcome']);
+    const salmonella=lineList('urn:fieldwork:example:salmonella-germany-2021','example-2021-salmonella-germany','data/Complete_dataset_Luczynska_et_al_2022.csv',['sex','fall','melone2']);
+    const cases=[
+      ['three strata of counts','strata',{kind:'data-table',keys:['age','e','o'],valueField:'n',rowCount:counts.length,missingValueCount:0,rows:counts},
+        {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95,stratumColumn:'age'},'written here'],
+      ['Oswego: ill by vanilla ice cream, within sex','strata',oswego.table,
+        {exposureColumn:'Ice cream (vanilla)',exposed:'Y',unexposed:'N',outcomeColumn:'Ill',caseValue:'Y',nonCaseValue:'N',level:95,rowsAreSubjects:true,stratumColumn:'Sex'},oswego.source],
+      ['MERS: died by sex, within age class','strata',mers.table,
+        {exposureColumn:'sex',exposed:'M',unexposed:'F',outcomeColumn:'outcome',caseValue:'Dead',nonCaseValue:'Alive',level:95,rowsAreSubjects:true,stratumColumn:'age_class'},mers.source],
+      ['Salmonella: melon among cases and classical controls, within sex','strata',salmonella.table,
+        {exposureColumn:'melone2',exposed:'1',unexposed:'0',outcomeColumn:'fall',caseValue:'1',nonCaseValue:'0',level:95,rowsAreSubjects:true,stratumColumn:'sex'},salmonella.source],
+      ['matched pairs, one set of two controls','pairs',{kind:'data-table',keys:['set','e','o'],valueField:'n',rowCount:pairs.length,missingValueCount:0,rows:pairs},
+        {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'case',nonCaseValue:'control',level:95,rowsAreSubjects:true,matchColumn:'set'},'written here']];
+    const output=cases.map(([name,kind,table,request,source])=>{const r=computeTwoByTwo(table,request);
+      const extra=r.estimates.filter(e=>/Mantel-Haenszel|matched pairs/.test(e.name)).map(({name,value,lower,upper,method})=>({name,value,lower,upper,method}));
+      const tests=r.tests.filter(t=>/across strata|McNemar|matched pairs/.test(t.name)).map(({name,statistic,twoTailed,method})=>({name,statistic,twoTailed,method}));
+      return {name,kind,source,declared:request,fieldwork:{estimates:extra,tests,
+        ...(r.strata?{strata:r.strata.strata.map(x=>({value:x.value,cells:[x.cells.exposedCases,x.cells.exposedNonCases,x.cells.unexposedCases,x.cells.unexposedNonCases]}))}:{}),
+        ...(r.matched?{pairs:r.matched.pairs}:{})}};});
+    return {fixture:{
+      ...base('two-by-two-strata-001','two_by_two','Two-by-two table: strata and matched pairs','src/two-by-two.ts#computeTwoByTwo; src/two-by-two-strata.ts; src/two-by-two-matched.ts'),
+      declaredParameters:{semantics:'Strata: each value of the stratum column a table of its own; across them the Mantel-Haenszel odds ratio with the Robins-Breslow-Greenland interval, the Mantel-Haenszel risk ratio with the Greenland-Robins interval, the Mantel-Haenszel chi-square uncorrected and corrected, Breslow-Day with and without Tarone\'s correction. Matched sets: sets of one case and one control are pairs; the matched odds ratio is case-only over control-only pairs, with its exact interval at 95%; McNemar uncorrected and corrected; the exact and mid-P two-sided p values.'},
+      source:'Oswego, MERS-CoV and Salmonella worked examples at their pinned commits, and two tables written here.',
+      input:Object.fromEntries(cases.map(([name,,table])=>[name,table.rows])),
+      output:{cases:output}},files:{}};
   },
   async 'chains-mers-001'(){
     // TRANSMISSION CHAINS ON THE MERS LINE LIST (2026-12-01, lab check 56), the step's own output and its input rows, as

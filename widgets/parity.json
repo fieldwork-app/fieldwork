@@ -3,7 +3,7 @@
   "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question.",
   "lab": {
     "repository": "https://github.com/digital-twin-ph/validation-lab",
-    "commit": "662d03d628c9002877cd195c212ab5aabbfe24f9",
+    "commit": "a42424f66ae59ffb61a2f36a39b7ddf291c55257",
     "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:dive-deeper` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
   },
   "outcomes": {
@@ -1093,6 +1093,24 @@
       "ranAt": "2026-12-02T01:14:11.582106+00:00",
       "note": "No municipality has a zero or below-minimum denominator, so the rules for withholding are not exercised here.",
       "notebook": "57-rate-vs-pandas.ipynb"
+    },
+    {
+      "widget": "urn:fieldwork:widget:two_by_two",
+      "coversRelease": "0.9.0",
+      "check": "58-two-by-two-strata",
+      "result": "content/results/check-58-two-by-two-strata.json",
+      "sha256": "60c2a2c9f789bcd3e8e9b09b4c1e10ec98614c86b9249cc3395b6b4b6c3aed34",
+      "external": [
+        "statsmodels 0.15.0",
+        "scipy 1.18.1",
+        "epiR 2.0.91 (R 4.4.1), where R is installed"
+      ],
+      "criterion": "each stratum's cells and the pairs equal; every Mantel-Haenszel, Breslow-Day and matched-pairs figure within 1e-9 relative of statsmodels and scipy; the Mantel-Haenszel risk ratio's interval within 1e-9 of Greenland and Robins' formula and 1e-6 of epiR",
+      "outcome": "agrees",
+      "measured": "five cases (Oswego within sex, MERS within age class, Salmonella within sex, three strata of counts, 50 matched pairs): every figure agrees; the risk ratio's interval agrees three ways",
+      "ranAt": "2026-12-02T02:07:26.499091+00:00",
+      "note": "The first run found a defect: Breslow-Day came out with no value over MERS's eight age classes, three holding no comparison; Fieldwork now passes only the strata that hold one, and agrees (1.93). The Greenland-Robins formula is written in the check from the paper; epiR, by other authors, guards against a misreading both share.",
+      "notebook": "58-two-by-two-strata-vs-statsmodels.ipynb"
     }
   ],
   "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-dive-deeper.mjs refuses a heading the notebook does not actually carry."

@@ -12,7 +12,7 @@ import type {DisplayValue,Receipt} from './results.js';
 import {runDetail} from './run-progress.js';
 import {computeSpaceTimeReplay,computeSpaceTimeScan,replayValue,scanValue} from './space-time-scan.js';
 import {investigatorAllocated,refinementSentences} from './study-design-questions.js';
-import {type DeclaredDesign,DESIGN_LICENCES,includedMeasures,rateRatioDesignSentence,rateRatioMeasure,readUndeclared,readUnderDesign,regressionMeasure,studyDesignReceipt,studyDesignSentence} from './study-design.js';
+import {type DeclaredDesign,DESIGN_LICENCES,boxedMeasures,includedMeasures,rateRatioDesignSentence,rateRatioMeasure,readUndeclared,readUnderDesign,regressionMeasure,studyDesignReceipt,studyDesignSentence} from './study-design.js';
 import {computeRateTwoByTwo,readRatesUndeclared,readRatesUnderDesign} from './two-by-two-rates.js';
 import {computeTwoByTwo,rateTwoByTwoReceipt,rateTwoByTwoSentence,twoByTwoReceipt,type TwoByTwoResult,twoByTwoSentence} from './two-by-two.js';
 import type {WorkflowNode} from './types.js';
@@ -74,7 +74,7 @@ export async function runStudyDesign(ctx:StepContext<'study_design'>):Promise<un
       ||DESIGN_LICENCES[node.params.design].unitOfAnalysis,
     licence:DESIGN_LICENCES[node.params.design],sentence,
     included:includedMeasures(node.params),
-    withheld:DESIGN_LICENCES[node.params.design].estimates
+    withheld:boxedMeasures(node.params.design)
       .filter(name=>!includedMeasures(node.params).includes(name))} as unknown as DisplayValue;
   // STAGE 2 WRITES ITSELF INTO METHODS, one sentence per answer. No answers, no note.
   const refined=refinementSentences(node.params);
