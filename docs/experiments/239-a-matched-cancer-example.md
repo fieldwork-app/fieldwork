@@ -2,7 +2,7 @@
 
 _Created 2026-12-02 · Updated 2026-12-02_
 
-**Status:** proposed. Two column meanings wait on Breslow and Day's monograph, a download not yet made.
+**Status:** asked. Three column meanings wait on Breslow and Day's monograph, a download not yet made.
 
 ## The question
 
