@@ -28,7 +28,7 @@ async function tokenFor(endpoint:string):Promise<string>{
 }
 
 /** HOW LONG ONE FILE MAY TAKE before its worker is stopped and the file tried again (the independent review of
- *  2026-12-02, K3: a stalled server had left the run busy with no end). About 25 times the 4.7 s a Sentinel-5P file
+ *  2026-12-02, worker-3: a stalled server had left the run busy with no end). About 25 times the 4.7 s a Sentinel-5P file
  *  took on average, one at a time (experiment 182); no file's longest time was recorded. */
 export const READ_TIMEOUT_MS=120_000;
 
@@ -86,7 +86,7 @@ export async function readFiles(items:readonly CatalogItem[],reader:SatelliteRea
       }
     }
   };
-  // ONE FAILS, THE RUN STOPS (the independent review of 2026-12-02, K2): files in flight finish, none is started after.
+  // ONE FAILS, THE RUN STOPS (the independent review of 2026-12-02, worker-2): files in flight finish, none is started after.
   let next=0,done=0,failed=false;
   const lane=async()=>{while(!failed&&next<items.length){const index=next++;
     try{out[index]=await one(items[index]!);}catch(error){failed=true;throw error;}

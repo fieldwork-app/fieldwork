@@ -145,7 +145,7 @@ test('Sentinel-5P files read several at once keep their order; a failure is retr
     /S5P\.2: Failed to fetch \(after 3 attempts\)/);
 });
 
-/** ONE FILE FAILS, THE RUN STOPS (the independent review of 2026-12-02, K2): the other lanes went on reading every
+/** ONE FILE FAILS, THE RUN STOPS (the independent review of 2026-12-02, worker-2): the other lanes went on reading every
  *  remaining file after the run had already failed, downloads and workers nobody would see. Files already in flight
  *  finish; none is started after. */
 test('after one file fails, no other file is started',async()=>{
@@ -162,7 +162,7 @@ test('after one file fails, no other file is started',async()=>{
   assert.deepEqual(started.sort((a,b)=>a-b),[0,1,2],`started ${started.length} files of 20`);
 });
 
-/** A READ THAT NEVER ANSWERS ENDS (the independent review of 2026-12-02, K3): a stalled server left the run busy with
+/** A READ THAT NEVER ANSWERS ENDS (the independent review of 2026-12-02, worker-3): a stalled server left the run busy with
  *  no end. The worker is stopped after the time allowed, and the file is tried again or named. */
 test('a file whose reading worker never answers is stopped and named',async()=>{
   const {readFiles,clearFileCache}=await import('../build/satellite-sample-reader.js');

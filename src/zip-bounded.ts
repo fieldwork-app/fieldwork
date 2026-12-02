@@ -1,4 +1,4 @@
-/** A ZIP READ WITHIN WHAT MAY BE READ BACK IN (the independent review of 2026-12-02, P2). The archive's central directory
+/** A ZIP READ WITHIN WHAT MAY BE READ BACK IN (the independent review of 2026-12-02, parser-2). The archive's central directory
  *  says how large each file expands to, and fflate allocates exactly that, so the sum of what it says is the most it
  *  can take: an archive claiming more than the 500 MB a project may hold is refused before anything is expanded. A
  *  196 KB workbook had held 2 GB. */

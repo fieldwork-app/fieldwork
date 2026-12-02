@@ -89,7 +89,7 @@ test('a member\'s key is in the statement they sign; a statement signed before i
   assert.equal(readMembers([{login:'afield',role:'co-author',since:'2026-11-21',sealKey:'KEY'}])[0].sealKey,'KEY');
 });
 
-/** A SEALED FILE'S ROUNDS, WITHIN FIELDWORK'S (the independent review of 2026-12-02, P4): a passphrase entry asking for
+/** A SEALED FILE'S ROUNDS, WITHIN FIELDWORK'S (the independent review of 2026-12-02, parser-4): a passphrase entry asking for
  *  more rounds than Fieldwork writes is refused before deriving, rather than taking minutes with no way to cancel. */
 test('a sealed file whose passphrase entry asks for a billion rounds is refused at once',async()=>{
   const sealed=await sealBytes(bytes,content,{passphrase:'correct horse battery',iterations:1000});

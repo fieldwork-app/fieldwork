@@ -156,7 +156,7 @@ test('an ORCID iD added to an identity file later keeps the key; a wrong one is 
   assert.equal((await id.updateIdentityFile(added.file,PASS,{orcid:''})).identity.profile.orcid,undefined);
 });
 
-/** KEY-DERIVATION ROUNDS ARE THE FILE'S WORD, WITHIN FIELDWORK'S (the independent review of 2026-12-02, C3 and P4). A
+/** KEY-DERIVATION ROUNDS ARE THE FILE'S WORD, WITHIN FIELDWORK'S (the independent review of 2026-12-02, encryption-3 and parser-4). A
  *  count past the 600,000 Fieldwork writes made opening take minutes with no way to cancel; and a file with few rounds
  *  kept them through every update. Now more than 600,000 is refused at once, and every update seals at 600,000. */
 const within=(promise,ms)=>Promise.race([promise.then(()=>'opened',e=>e.message),new Promise(r=>setTimeout(()=>r(`still deriving after ${ms} ms`),ms))]);

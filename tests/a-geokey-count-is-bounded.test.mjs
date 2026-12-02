@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Worker} from 'node:worker_threads';
 
-/** A GEOKEY COUNT IS BOUNDED BY THE KEYS THERE (the independent review of 2026-12-02, P3). The GeoKey directory's own
+/** A GEOKEY COUNT IS BOUNDED BY THE KEYS THERE (the independent review of 2026-12-02, parser-3). The GeoKey directory's own
  *  count, read from the file, bounded the loop that reads the keys: a tiny .tif saying 4,294,967,280 keys froze the tab.
  *  Run in a worker, so a loop that does not end fails the test rather than stopping it. */
 const tiff=()=>{

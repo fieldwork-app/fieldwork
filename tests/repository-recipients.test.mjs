@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {repositoryRecipients,confirmedPrints} from '../build/repository-recipients.js';
 
-/** WHO A SHARED PROJECT IS SEALED FOR (the independent review of 2026-12-02, C1): a key in project.json is sealed for only
+/** WHO A SHARED PROJECT IS SEALED FOR (the independent review of 2026-12-02, encryption-1): a key in project.json is sealed for only
  *  when GitHub publishes the member's signing key, or this device confirmed its print. */
 const member=(login,extra={})=>({login,role:'co-author',since:'2026-12-01',...extra});
 const check=(published=new Set())=>({verify:async(_a,_k,_s,sig)=>sig==='good',print:async key=>`print-${key}`,published:async m=>published.has(m.login)});

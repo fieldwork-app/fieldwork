@@ -94,13 +94,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      reviewer's own session; the practitioner to paste it, with file and line, before any is taken.
   01. An independent review of five areas ([the audit](docs/audits/independent-review-2026-12-02.md); the practitioner,
      2026-12-02: *"So that should be verified independently."*). Taken here, each with a failing test first: a recipient
-     added through project.json (C1); the street network's cache deleted on every release (W2); a Stata file read with
-     invented rows (P6); a GeoTIFF loop bounded by the file (P3); decompression bounded only afterwards (P1, P2, P7);
-     satellite lanes that do not stop (K2); key-derivation rounds from the file (C3, P4); the service worker's update
-     (W1, W4); a satellite read with no timeout (K3); the kernel's panic handler (R1). **Done 2026-12-02**, all ten, each
-     test seen failing first (P1's after its fix, with the old path run alone beside it); the audit's Fixed section says
-     how. **For the practitioner:** C2, an opened identity kept through a reload. The rest stay in the audit for a later
-     batch.
+     added through project.json (encryption-1); the street network's cache deleted on every release (service-worker-2);
+     a Stata file read with invented rows (parser-6); a GeoTIFF loop bounded by the file (parser-3); decompression
+     bounded only afterwards (parser-1, parser-2, parser-7); satellite lanes that do not stop (worker-2); key-derivation
+     rounds from the file (encryption-3, parser-4); the service worker's update (service-worker-1, service-worker-4); a
+     satellite read with no timeout (worker-3); the kernel's panic handler (kernel-1). **Done 2026-12-02**, all ten,
+     each test seen failing first (parser-1's after its fix, with the old path run alone beside it); the audit's Fixed
+     section says how. **For the practitioner:** encryption-2, an opened identity kept through a reload. The rest stay
+     in the audit for a later batch.
   0. An audit of how lab checks are hardened (docs/audits/): exclusions from the reference, never from Fieldwork; each
      check shown able to fail by deliberate breaks; small tables swept exhaustively; a published worked answer as a
      third anchor; what each check shares with Fieldwork stated; lab changes through PRs. Prompted by lab check 58

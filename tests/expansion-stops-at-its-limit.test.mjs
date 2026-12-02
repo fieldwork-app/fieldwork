@@ -5,7 +5,7 @@ import {Readable} from 'node:stream';
 import {buffer} from 'node:stream/consumers';
 import {readBounded,readMaybeGzipped} from '../build/bounded-expand.js';
 
-/** EXPANSION STOPS AT ITS LIMIT (the independent review of 2026-12-02, P1). A compressed project was expanded whole,
+/** EXPANSION STOPS AT ITS LIMIT (the independent review of 2026-12-02, parser-1). A compressed project was expanded whole,
  *  then measured: 1 MB of gzip became 1 GB and 3.1 GB of memory before the limit refused it. Now the expansion is read
  *  a piece at a time and stops when it passes the limit. */
 test('a stream that never ends is refused at the limit, and its source is cancelled',async()=>{

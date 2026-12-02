@@ -6,12 +6,12 @@ declare const __CACHE_VERSION__:string;
 declare const __APP_VERSION__:string;
 const CACHE=__CACHE_VERSION__;
 const ASSETS=__PRECACHE_ASSETS__;
-// A NEW BUILD WAITS TO BE ASKED (the independent review of 2026-12-02, W4): taking over at once deleted the cache that
+// A NEW BUILD WAITS TO BE ASKED (the independent review of 2026-12-02, service-worker-4): taking over at once deleted the cache that
 // open pages' running code asks for chunks from, before "Reload to use it" could be pressed. The page asks, with
 // `fieldwork-update`, when the person presses Reload; a first install has no page to wait for and activates at once.
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
 // EARLIER BUILDS ONLY, by the prefix build.mjs gives every one: other caches on the origin, such as the street network's
-// downloads (`fieldwork-osm-v1`), are kept across releases (the independent review of 2026-12-02, W2).
+// downloads (`fieldwork-osm-v1`), are kept across releases (the independent review of 2026-12-02, service-worker-2).
 const BUILDS='fieldwork-ts-';
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(BUILDS)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 // The page asks which build is serving it. Answered by the controlling worker, so the answer is
@@ -76,7 +76,7 @@ self.addEventListener('fetch',event=>{
       .catch(()=>new Response('',{status:504,statusText:'Offline, and not in the cache'})));
     return;
   }
-  // NOTHING FETCHED HERE IS WRITTEN TO THE CACHE (the independent review of 2026-12-02, W1). This worker's cache holds
+  // NOTHING FETCHED HERE IS WRITTEN TO THE CACHE (the independent review of 2026-12-02, service-worker-1). This worker's cache holds
   // its own build, as installed; a fresh index.html or app.js differs from it only when it is another build's, whose
   // chunks this cache does not hold, so keeping it made an offline start that asked for files nothing held.
   // Network first, but never worse than the cache. The first version of this returned

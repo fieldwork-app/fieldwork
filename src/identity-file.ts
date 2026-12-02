@@ -166,7 +166,7 @@ export async function updateIdentityFile(file:string,passphrase:string,change:{a
   // A file without a key for sealed files gains one here too (the export encryption audit).
   const sealing=inner.sealing??await newSealingKeys();
   const next={profile,key:inner.key,sealing};
-  // AT FIELDWORK'S ROUNDS, whatever the file had: a file with few keeps them no longer (the independent review, C3).
+  // AT FIELDWORK'S ROUNDS, whatever the file had: a file with few keeps them no longer (the independent review, encryption-3).
   return {file:await seal(next,passphrase,KDF_ITERATIONS),identity:await openFrom(profile,inner.key.algorithm,inner.key.publicKey,inner.key.privateKey,sealing)};
 }
 

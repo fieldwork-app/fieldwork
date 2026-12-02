@@ -217,7 +217,7 @@ export interface ProjectRepository {
   /** This device's: the form the files were in on GitHub when last read or saved, and who they were sealed for. */
   form?:'sealed'|'plain';
   sealedFor?:string;
-  /** The prints of the members' keys this device has confirmed for sealing (the independent review, C1). */
+  /** The prints of the members' keys this device has confirmed for sealing (the independent review, encryption-1). */
   confirmedKeys?:string[];
 }
 /** The fields a backup leaves behind: they describe this device, not the project. */

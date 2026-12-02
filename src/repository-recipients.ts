@@ -1,4 +1,4 @@
-/** WHO A SHARED PROJECT IS SEALED FOR ON GITHUB (the independent review of 2026-12-02, C1).
+/** WHO A SHARED PROJECT IS SEALED FOR ON GITHUB (the independent review of 2026-12-02, encryption-1).
  *
  *  Anyone who can write to the repository can put a member entry in project.json. A member's signature is checked
  *  against a key in the same entry, so it shows the entry was not altered after signing, not who signed it; a key given

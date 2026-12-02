@@ -34,7 +34,7 @@ export function readStata(bytes:Uint8Array):StataTable{
   return modern?readModern(bytes,view,ascii):readOld(bytes,view,ascii);
 }
 
-/** A COUNT THE FILE CANNOT HOLD is refused, never read as rows of nothing (the independent review of 2026-12-02, P6). */
+/** A COUNT THE FILE CANNOT HOLD is refused, never read as rows of nothing (the independent review of 2026-12-02, parser-6). */
 const tooShort=(nobs:number)=>new Error(`This Stata file says it holds ${nobs.toLocaleString('en')} observations, more than it has room for: `
   +'it may be cut short or damaged. Save it from Stata again, or export it as CSV.');
 

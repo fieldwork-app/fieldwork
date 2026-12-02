@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {collectPageErrors} from './page-errors.mjs';
 import {REPO,fakeGitHub} from './fake-github.mjs';
 
-/** A RECIPIENT IS CONFIRMED HERE (the independent review of 2026-12-02, C1). Anyone who can write to the repository can
+/** A RECIPIENT IS CONFIRMED HERE (the independent review of 2026-12-02, encryption-1). Anyone who can write to the repository can
  *  put a member entry in project.json: a key, and a signature by a key in the same entry, which binds nothing to the
  *  GitHub login; or a key "given" by nobody in particular. Before, the next member to save sealed every file for it and
  *  said nothing. Now such a key is not sealed for until the person saving confirms its print, here; the save names it. */

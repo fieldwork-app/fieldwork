@@ -1,4 +1,4 @@
-/** EXPANDED UP TO A LIMIT, never whole and measured afterwards (the independent review of 2026-12-02, P1). A gzip file
+/** EXPANDED UP TO A LIMIT, never whole and measured afterwards (the independent review of 2026-12-02, parser-1). A gzip file
  *  is bounded on what it becomes, since a street graph compresses about 25 to 1; but bounded after the whole of it was
  *  expanded, 1 MB of gzip became 1 GB and 3.1 GB of memory before the check refused it. Read a piece at a time, the
  *  expansion stops at the limit. */

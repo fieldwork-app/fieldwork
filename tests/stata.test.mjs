@@ -80,7 +80,7 @@ test('variable labels are read, as proposals for what each column means (experim
   assert.equal(old.labels[0],'');
 });
 
-/** A COUNT THE FILE CANNOT HOLD (the independent review of 2026-12-02, P6): an observation count larger than the
+/** A COUNT THE FILE CANNOT HOLD (the independent review of 2026-12-02, parser-6): an observation count larger than the
  *  records the file has was read anyway, the start moved back into the header, and a 362-byte file came in as
  *  3,000,000 rows, all blank but one. Refused, in both layouts, saying what the file claims. */
 for(const [name,make,at,write] of [['115',format115,6,(b,n)=>b.writeUInt32LE(n,6)],

@@ -6,7 +6,7 @@ import {readKmz} from '../build/gps-import.js';
 import {readLinesKmz} from '../build/line-layer.js';
 import {archiveEntry} from '../build/remote-table.js';
 
-/** A ZIP'S EXPANSION IS BOUNDED (the independent review of 2026-12-02, P2), and an Excel cell address cannot set a
+/** A ZIP'S EXPANSION IS BOUNDED (the independent review of 2026-12-02, parser-2), and an Excel cell address cannot set a
  *  table's width past Excel's last column (P7). A 196 KB "workbook" had held 2 GB; `ZZZZZ1` had made 12 million
  *  columns. The zip's central directory says how large each file is, and fflate allocates that much, so an archive
  *  claiming more than may be read back in is refused before anything is expanded. */

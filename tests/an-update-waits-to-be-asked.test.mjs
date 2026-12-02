@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 
-/** AN UPDATE WAITS TO BE ASKED, AND BUILDS ARE NOT MIXED (the independent review of 2026-12-02, W1 and W4). Run against
+/** AN UPDATE WAITS TO BE ASKED, AND BUILDS ARE NOT MIXED (the independent review of 2026-12-02, service-worker-1 and service-worker-4). Run against
  *  the built sw.js.
  *  - W4: a new worker called skipWaiting on install and took over open pages at once, deleting the cache their running
  *    code asks for chunks from, before "Reload to use it" could be pressed. It now waits until the page asks.
