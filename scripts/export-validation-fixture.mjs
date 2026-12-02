@@ -13,6 +13,7 @@
 //                   | sample-satellite-s5p-001 | lag-response-brazil-001 | regression-strata-brazil-001
 //                   | lag-models-brazil-001 | sea-level-heights-manila-001 | chains-hagelloch-001 | tree-hagelloch-001 | links-hagelloch-001 | scan-hagelloch-001 | detect-unusual-counts-001 | qr-links-001 | qr-mark-001 | georef-001 | mers-korea-001 | mers-epi-001
 //                   | population-districts-001 (needs POP_FILES)
+//                   | two-by-two-tests-001 | chains-mers-001 | rate-rio-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {reprojectToCRS84,projectFromCRS84} from '../build/reproject.js';
@@ -1955,6 +1956,89 @@ const builders={
         estimates:r.estimates.map(({name,value,lower,upper,level,method,conventionalLabel,conventionalLabelSource,unavailable})=>
           ({name,value,lower,upper,level,method,conventionalLabel,conventionalLabelSource,unavailable}))}
     },files:{}};
+  },
+  async 'two-by-two-tests-001'(){
+    // TWO-BY-TWO'S TESTS AND ITS CONDITIONAL MLE (experiment 237, step 1; 2026-12-01). Snow's people as the South London
+    // workflow derives them, and small tables chosen for their edges: symmetric, ties in the two-sided ordering, a zero
+    // cell each way, small expected counts, no case at all. Each table is computed as the step computes it.
+    const path=new URL('../../example-1855-cholera-south-london/fieldwork-project.json.gz',import.meta.url);
+    const bundle=JSON.parse(gunzipSync(readFileSync(path)));
+    const workflow=bundle.workflows.find(w=>w.document?.name==='Were deaths more common with one water supply than the other?').document;
+    const step=workflow.nodes.find(n=>n.id==='estimates'),from=workflow.edges.find(e=>e.to==='estimates'&&e.port==='records').from;
+    const people=(await executeWorkflow(structuredClone(workflow),{reason:async()=>({conclusions:[]})})).tables[from];
+    const {label:_label,...snowRequest}=step.params;
+    const small=(a,b,c,d)=>({kind:'data-table',keys:['exposure','outcome'],valueField:'subjects',rowCount:4,missingValueCount:0,
+      rows:[['exposed','case',a],['exposed','non-case',b],['unexposed','case',c],['unexposed','non-case',d]].map(([exposure,outcome,value])=>({key:{exposure,outcome},value}))});
+    const smallRequest={exposureColumn:'exposure',exposed:'exposed',unexposed:'unexposed',outcomeColumn:'outcome',caseValue:'case',nonCaseValue:'non-case',level:95};
+    const cases=[['Snow, people',people,snowRequest],
+      ...[['symmetric',3,1,1,3],['ties in the ordering',2,3,3,2],['a zero in a',0,10,2,8],['a zero in b',3,0,1,3],
+        ['small expected counts',1,9,5,5],['moderate',21,27,27,25],['larger',120,80,90,110],['no case',0,10,0,12]]
+        .map(([name,a,b,c,d])=>[name,small(a,b,c,d),smallRequest])];
+    const tables=cases.map(([name,table,request])=>{const r=computeTwoByTwo(table,request);
+      return {name,level:request.level,cells:r.cells,expected:r.expected,
+        tests:r.tests.map(({name,statistic,oneTailed,twoTailed,method,conventionalLabel,conventionalLabelSource,unavailable})=>
+          ({name,statistic,oneTailed,twoTailed,method,conventionalLabel,conventionalLabelSource,unavailable})),
+        conditional:r.estimates.filter(e=>e.name==='odds ratio, conditional MLE').map(({value,lower,upper,method,unavailable})=>({value,lower,upper,method,unavailable}))};});
+    return {fixture:{
+      ...base('two-by-two-tests-001','two_by_two','Two-by-two table: its tests and its conditional MLE','src/two-by-two.ts#computeTwoByTwo, twoByTwoTests'),
+      declaredParameters:{semantics:'For each table: Pearson\'s, the Mantel-Haenszel and Yates\' chi-squares with the p of a chi-square on one degree of freedom; Fisher\'s exact test one- and two-tailed, one-tailed the smaller tail; the mid-P exact test one-tailed, the smaller tail with half the observed table\'s probability; the conditional maximum-likelihood odds ratio with its Fisher and mid-P exact intervals at the stated level. No test has a value where no subject is a case or none is not.'},
+      source:'John Snow, On the Mode of Communication of Cholera, 2nd ed., 1855, Tables VIII and XII as the South London people workflow derives them; and eight small tables written here.',
+      input:{tables:cases.map(([name,table])=>({name,rows:table.rows}))},
+      output:{tables}},files:{}};
+  },
+  async 'chains-mers-001'(){
+    // TRANSMISSION CHAINS ON THE MERS LINE LIST (2026-12-01, lab check 56), the step's own output and its input rows, as
+    // the example repository pins them.
+    const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples.find(e=>e.id==='urn:fieldwork:example:mers-korea-2015');
+    const repo=new URL('../../example-2015-mers-korea/',import.meta.url).pathname;
+    const {execFileSync}=await import('node:child_process');
+    const doc=JSON.parse(gunzipSync(execFileSync('git',['-C',repo,'show',`${pin.commit}:fieldwork-project.json.gz`],{maxBuffer:1<<30,env:OWN_REPO_ENV})));
+    const {validateWorkflow}=await import('../build/core.js');
+    const {transmissionChains}=await import('../build/transmission-chains.js');
+    const found=doc.workflows.map(x=>x.document.workflow??x.document).find(w=>w.nodes.some(n=>n.type==='transmission_chains'));
+    if(!found)throw new Error('The MERS example has no Transmission chains step.');
+    const node=found.nodes.find(n=>n.type==='transmission_chains'),from=found.edges.find(e=>e.to===node.id&&e.port==='records').from;
+    const run=await executeWorkflow(validateWorkflow(found),async()=>[]);
+    const input=run.tables[from],p=node.params;
+    const result=transmissionChains(input,{id:p.id,parent:p.parent,...(p.none?{none:p.none}:{}),...(p.date?{date:p.date}:{})});
+    const keep=[p.id,p.parent];
+    return {fixture:{
+      ...base('chains-mers-001','transmission_chains','Transmission chains on the MERS line list','src/transmission-chains.ts#transmissionChains'),
+      declaredParameters:{id:p.id,parent:p.parent,none:p.none??null,
+        semantics:'A case\'s source is the first recorded for it. A chain starts with each case naming no source, a source the table does not hold, or itself; a case that cannot reach such a start by following sources starts a chain of its own. Generation is links from the chain\'s first case; offspring the cases it is the placed source of; chain size the cases in its chain.'},
+      source:`MERS-CoV, South Korea, 2015: the example repository at ${pin.commit}, workflow "${found.name}"`,
+      input:{table:{rows:input.rows.map(r=>({key:Object.fromEntries(keep.map(k=>[k,r.key[k]??'']))}))}},
+      output:{rows:result.table.rows.map(r=>({key:Object.fromEntries([...keep,'chain','generation','offspring','chain_size'].map(k=>[k,r.key[k]??'']))})),
+        chainSizes:result.tree.chains.map(c=>c.size),unidentified:result.unidentified}},files:{}};
+  },
+  async 'rate-rio-001'(){
+    // RATE ON RIO DE JANEIRO'S 2024 DENGUE (2026-12-01, lab check 57): the example's "Where was incidence highest?", its
+    // table fetched as the example's build fetches it, and the step's records and result.
+    const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples.find(e=>e.id==='urn:fieldwork:example:brazil-dengue-rj-2024');
+    const repo=new URL('../../example-2024-brazil-dengue/',import.meta.url).pathname;
+    const {execFileSync}=await import('node:child_process');
+    const doc=JSON.parse(gunzipSync(execFileSync('git',['-C',repo,'show',`${pin.commit}:fieldwork-project.json.gz`],{maxBuffer:1<<30,env:OWN_REPO_ENV})));
+    const w=structuredClone(doc.workflows.find(x=>x.document.name==='Where was incidence highest?').document);
+    const {fetchRemoteTable}=await import('../build/remote-table.js');const {tableFromFetched}=await import('../build/data-table-ui.js');
+    for(const n of w.nodes){if(n.type!=='table_input'||!n.params.remote||n.params.data?.rows?.length)continue;const q=n.params;
+      const read=await tableFromFetched(await fetchRemoteTable(q.remote),{keys:q.keys,valueField:q.valueField,unit:q.unit,...(q.wide?{wide:q.wide}:{}),
+        primaryKey:q.data.primaryKey,secondaryKeys:q.data.secondaryKeys});
+      n.params.data={...read.data,...(q.data.source?{source:q.data.source}:{})};}
+    const {computeRate,fromTable,fromWideTable}=await import('../build/rate.js');
+    const node=w.nodes.find(n=>n.type==='rate'),from=w.edges.find(e=>e.to===node.id&&e.port==='records').from;
+    const run=await executeWorkflow(w,async()=>w.nodes.filter(n=>n.type==='study_area').map(a=>({subject:`urn:fieldwork:area:${a.id}`,predicate:'urn:fieldwork:readyForSpatialAnalysis',object:'true'})));
+    const p=node.params,table=run.tables[from];
+    const records=p.tableForm==='wide'?fromWideTable(table,[p.numeratorField,p.denominatorField,p.groupBy??'']):fromTable(table,p.measureKey||'measure');
+    const r=computeRate(records,p);
+    const fields=[p.numeratorField,p.denominatorField,...(p.groupBy?[p.groupBy]:[])];
+    return {fixture:{
+      ...base('rate-rio-001','rate','Rate with a denominator: dengue per 100,000, Rio de Janeiro, 2024','src/rate.ts#computeRate'),
+      declaredParameters:{numeratorField:p.numeratorField,denominatorField:p.denominatorField,groupBy:p.groupBy??null,
+        multiplier:p.multiplier,minimumDenominator:p.minimumDenominator,rateKind:p.rateKind,
+        semantics:'Within each group, the summed numerator over the summed denominator, times the multiplier; no rate where the denominator is zero or below the minimum; the overall rate is the sums over all groups.'},
+      source:`Dengue in Rio de Janeiro state, 2024: the example repository at ${pin.commit}`,
+      input:{records:records.map(x=>Object.fromEntries(fields.map(f=>[f,x.properties[f]])))},
+      output:{rows:r.rows.map(({group,numerator,denominator,rate})=>({group,numerator,denominator,rate})),overall:r.overall}},files:{}};
   },
   async 'two-by-two-rates-snow-001'(){
     // THE RATE RATIO, NOW THE TWO-BY-TWO'S (experiment 161, step 6). Lab check 27's four comparisons, made by the
