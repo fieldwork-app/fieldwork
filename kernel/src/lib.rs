@@ -1545,7 +1545,9 @@ fn exact_support(a: f64, b: f64, c: f64, d: f64) -> Option<ExactSupport> {
 
 #[derive(Clone, Copy)]
 struct NoncentralSummary {
-    mean: f64,
+    /// THE EXPECTED COUNT LESS THE OBSERVED ONE, summed as such (Copilot's review of PR #16): a mean near 1e15 less an
+    /// observed 1e15 kept too few digits, and the conditional MLE at (1e15, 1, 1, 1) was 1.24% off.
+    excess: f64,
     below: f64,
     observed: f64,
     above: f64,
@@ -1566,7 +1568,7 @@ fn noncentral_summary(support: ExactSupport, log_odds: f64) -> Option<Noncentral
     }
 
     let mut denominator = 0.0;
-    let mut weighted_sum = 0.0;
+    let mut weighted_excess = 0.0;
     let mut below = 0.0;
     let mut observed = 0.0;
     let mut above = 0.0;
@@ -1577,7 +1579,7 @@ fn noncentral_summary(support: ExactSupport, log_odds: f64) -> Option<Noncentral
         central += log_hypergeometric_step(candidate, support.row_one, support.column_one, support.total);
         let weight = libm::exp(log_weight - maximum_log);
         denominator += weight;
-        weighted_sum += candidate * weight;
+        weighted_excess += (candidate - support.observed) * weight;
         if candidate < support.observed {
             below += weight;
         } else if candidate > support.observed {
@@ -1591,7 +1593,7 @@ fn noncentral_summary(support: ExactSupport, log_odds: f64) -> Option<Noncentral
         None
     } else {
         Some(NoncentralSummary {
-            mean: weighted_sum / denominator,
+            excess: weighted_excess / denominator,
             below: below / denominator,
             observed: observed / denominator,
             above: above / denominator,
@@ -1617,7 +1619,7 @@ fn conditional_objective(
     let summary = noncentral_summary(support, log_odds)?;
     let alpha_half = 0.5 * (1.0 - confidence_level);
     Some(match root {
-        ConditionalRoot::Mean => summary.mean - support.observed,
+        ConditionalRoot::Mean => summary.excess,
         ConditionalRoot::FisherLower => summary.above + summary.observed - alpha_half,
         ConditionalRoot::FisherUpper => summary.below + summary.observed - alpha_half,
         ConditionalRoot::MidPLower => summary.above + 0.5 * summary.observed - alpha_half,
@@ -2468,6 +2470,16 @@ mod tests {
         let observed = 2.0 * k / (k * (k - 1.0) / 2.0 + 2.0 * k + 1.0);
         let mid = mid_p_exact_one_tailed(1e15, 1.0, 1.0, 1.0);
         assert!((mid - (expected - 0.5 * observed)).abs() <= 1e-9 * expected, "{mid}");
+    }
+
+    #[test]
+    fn conditional_odds_ratio_keeps_its_precision_at_large_counts() {
+        // (1e15, 1, 1, 1): three tables weighted K(K-1)/2, 2K psi and psi^2 with K = 1e15 + 1; the expected count equals the
+        // observed one where psi^2 = K(K-1)/2, so psi = sqrt(a(a+1)/2). The uncentred mean lost it by 1.24%.
+        let a: f64 = 1e15;
+        let expected = libm::sqrt(a * (a + 1.0) / 2.0);
+        let got = conditional_odds_ratio(a, 1.0, 1.0, 1.0);
+        assert!((got - expected).abs() <= 1e-9 * expected, "{got} against {expected}");
     }
 
     #[test]

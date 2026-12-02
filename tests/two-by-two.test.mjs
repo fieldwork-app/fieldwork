@@ -454,3 +454,10 @@ test('Fisher and mid-P keep their precision at large counts (Copilot, PR #16)',(
   assert.ok(Math.abs(fisher.twoTailed-expected)<=1e-9*expected,`${fisher.twoTailed} against ${expected}`);
   assert.ok(Math.abs(fisher.oneTailed-expected)<=1e-9*expected,`${fisher.oneTailed}`);
 });
+test('the conditional MLE keeps its precision at large counts (Copilot, PR #16)',()=>{
+  const r=computeTwoByTwo({kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,
+    rows:[['y','ill',1e15],['y','well',1],['n','ill',1],['n','well',1]].map(([e,o,value])=>({key:{e,o},value}))},REQ);
+  const expected=Math.sqrt(1e15*(1e15+1)/2);
+  for(const e of r.estimates.filter(e=>e.name==='odds ratio, conditional MLE'))
+    assert.ok(Math.abs(e.value-expected)<=1e-9*expected,`${e.value} against ${expected}`);
+});

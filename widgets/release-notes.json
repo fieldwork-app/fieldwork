@@ -1009,6 +1009,10 @@
     {
      "kind": "fixed",
      "description": "Copilot's eighth review of PR #16: the kernel carries each table's hypergeometric weight from the one before by the ratio of neighbouring tables, where it subtracted log-gamma values that lose their digits at large counts; at (1e15, 1, 1, 1) Fisher's p is now 4.0e-15, as the three tables give, where it was 5.07e-14. Fisher's and mid-P tests and the conditional MLE all read these weights."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's ninth review of PR #16: the conditional MLE solves for the expected count less the observed one summed as such, where a mean near the count's own size less that count kept too few digits; at (1e15, 1, 1, 1) it is now sqrt(a(a+1)/2), 707,106,781,186,547.9, where it was 1.24% low."
     }
    ],
    "breaking": false,

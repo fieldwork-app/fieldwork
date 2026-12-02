@@ -12,6 +12,8 @@ shown in a local build is not a claim that it has been published.
   mid-P intervals, is reported beside the cross-product one.
 - **Fixed, found 2026-11-15:** Two-by-two says a group with nobody in it without naming a risk, and says when the
   exposure column is empty in every row; Total within groups lists age groups, years and other numbered groups in order.
+- **Fixed, from Copilot's ninth review of PR #16:** the conditional MLE keeps its precision at large counts, solving for
+  the expected count less the observed one as one sum ((1e15, 1, 1, 1): 1.24% low before).
 - **Fixed, from Copilot's eighth review of PR #16:** Fisher's and mid-P tests and the conditional MLE keep their
   precision at large counts, the kernel stepping from table to table rather than subtracting log-gamma values
   ((1e15, 1, 1, 1): 4.0e-15, where it gave 5.07e-14); a ring running back along itself is refused rather than measured
