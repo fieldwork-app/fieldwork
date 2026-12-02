@@ -51,7 +51,11 @@ with its exact interval and McNemar's test, are what the example will compute an
    read: the appendices (`SP32_vol1-8.pdf`, 1.6 MB) and Chapter 5 (`SP32_vol1-5.pdf`, 0.9 MB). Done. The book's terms of
    reuse were not read, so no page of it goes into a repository; the data dictionary cites it.
 2. **An example repository**, `example-1976-los-angeles-endometrial`, holding `bdendo11` as the package gives it, its
-   licence (GPL-2, share-alike, kept apart from other licences) and a data dictionary.
+   licence (GPL-2, share-alike, kept apart from other licences) and a data dictionary. Done 2026-12-02, created on the
+   practitioner's *"Yes to repo"*:
+   [digital-twin-ph/example-1976-los-angeles-endometrial](https://github.com/digital-twin-ph/example-1976-los-angeles-endometrial),
+   from `Epi` 2.66's source (identical to 2.63's data), with each column's source in the dictionary. Empty cells: `ob`
+   19, `dur` 7, `duration` 7, `cest` 4.
 3. **The workflow:** Table input, Two-by-two with `est` as exposure and `set` as the matched-set column, a study design
    of matched case-control; strata by `age3` as a second table.
 4. **A lab check**, before the example claims its figures: the matched odds ratio and McNemar against R's `clogit` and
