@@ -1408,14 +1408,15 @@ fn log_choose(n: f64, k: f64) -> f64 {
     }
 }
 
-fn log_hypergeometric_probability(
-    candidate: f64,
-    row_one: f64,
-    column_one: f64,
-    total: f64,
-) -> f64 {
-    log_choose(column_one, candidate) + log_choose(total - column_one, row_one - candidate)
-        - log_choose(total, row_one)
+/// THE STEP FROM ONE TABLE TO THE NEXT, as a log ratio (Copilot's review of PR #16). Each table's probability was the
+/// difference of log-gamma values near ln(n!) itself; at (1e15, 1, 1, 1) those are about 3.3e16, where a double keeps
+/// no digits after the point, and Fisher's p came out 5.07e-14 against 4e-15. Neighbouring tables differ by
+/// (K - x)(n - x) / ((x + 1)(N - K - n + x + 1)), each factor a modest number, so the weights are carried from the first
+/// table by these steps and normalised by their sum, which every caller already does.
+fn log_hypergeometric_step(candidate: f64, row_one: f64, column_one: f64, total: f64) -> f64 {
+    libm::log(column_one - candidate) + libm::log(row_one - candidate)
+        - libm::log(candidate + 1.0)
+        - libm::log(total - row_one - column_one + candidate + 1.0)
 }
 
 fn exact_tails(a: f64, b: f64, c: f64, d: f64) -> ExactTails {
@@ -1441,13 +1442,17 @@ fn exact_tails(a: f64, b: f64, c: f64, d: f64) -> ExactTails {
         return ExactTails::invalid();
     }
 
-    let observed_log = log_hypergeometric_probability(a, row_one, column_one, total);
+    // Weights relative to the first table: its own is zero, each next one a step on.
+    let mut observed_log = f64::NEG_INFINITY;
     let mut maximum_log = f64::NEG_INFINITY;
     let mut candidate = lower;
+    let mut log_weight = 0.0;
     while candidate <= upper {
-        maximum_log = maximum_log.max(log_hypergeometric_probability(
-            candidate, row_one, column_one, total,
-        ));
+        maximum_log = maximum_log.max(log_weight);
+        if candidate == a {
+            observed_log = log_weight;
+        }
+        log_weight += log_hypergeometric_step(candidate, row_one, column_one, total);
         candidate += 1.0;
     }
 
@@ -1458,8 +1463,10 @@ fn exact_tails(a: f64, b: f64, c: f64, d: f64) -> ExactTails {
     let mut two_tailed = 0.0;
     let mut observed = 0.0;
     candidate = lower;
+    log_weight = 0.0;
     while candidate <= upper {
-        let log_probability = log_hypergeometric_probability(candidate, row_one, column_one, total);
+        let log_probability = log_weight;
+        log_weight += log_hypergeometric_step(candidate, row_one, column_one, total);
         let scaled_probability = libm::exp(log_probability - maximum_log);
         denominator += scaled_probability;
         if candidate <= a {
@@ -1550,14 +1557,11 @@ fn noncentral_summary(support: ExactSupport, log_odds: f64) -> Option<Noncentral
     }
     let mut maximum_log = f64::NEG_INFINITY;
     let mut candidate = support.lower;
+    let mut central = 0.0;
     while candidate <= support.upper {
-        let log_weight = log_hypergeometric_probability(
-            candidate,
-            support.row_one,
-            support.column_one,
-            support.total,
-        ) + (candidate - support.lower) * log_odds;
+        let log_weight = central + (candidate - support.lower) * log_odds;
         maximum_log = maximum_log.max(log_weight);
+        central += log_hypergeometric_step(candidate, support.row_one, support.column_one, support.total);
         candidate += 1.0;
     }
 
@@ -1567,13 +1571,10 @@ fn noncentral_summary(support: ExactSupport, log_odds: f64) -> Option<Noncentral
     let mut observed = 0.0;
     let mut above = 0.0;
     candidate = support.lower;
+    central = 0.0;
     while candidate <= support.upper {
-        let log_weight = log_hypergeometric_probability(
-            candidate,
-            support.row_one,
-            support.column_one,
-            support.total,
-        ) + (candidate - support.lower) * log_odds;
+        let log_weight = central + (candidate - support.lower) * log_odds;
+        central += log_hypergeometric_step(candidate, support.row_one, support.column_one, support.total);
         let weight = libm::exp(log_weight - maximum_log);
         denominator += weight;
         weighted_sum += candidate * weight;
@@ -2453,6 +2454,20 @@ mod tests {
             fisher_exact_two_tailed(21.0, 27.0, 27.0, 25.0),
             0.430_953_259_839_725_04,
         );
+    }
+
+    #[test]
+    fn exact_tests_keep_their_precision_at_large_counts() {
+        // (1e15, 1, 1, 1): three tables, weighted K(K-1)/2, 2K and 1 with K = 1e15 + 1, so the observed one has
+        // probability 4/(K + 3) very nearly, and Fisher's one- and two-tailed p are that plus 2/(K(K+3)).
+        let k = 1e15 + 1.0;
+        let expected = (2.0 * k + 1.0) / (k * (k - 1.0) / 2.0 + 2.0 * k + 1.0);
+        for p in [fisher_exact_two_tailed(1e15, 1.0, 1.0, 1.0), fisher_exact_one_tailed(1e15, 1.0, 1.0, 1.0)] {
+            assert!((p - expected).abs() <= 1e-9 * expected, "{p} against {expected}");
+        }
+        let observed = 2.0 * k / (k * (k - 1.0) / 2.0 + 2.0 * k + 1.0);
+        let mid = mid_p_exact_one_tailed(1e15, 1.0, 1.0, 1.0);
+        assert!((mid - (expected - 0.5 * observed)).abs() <= 1e-9 * expected, "{mid}");
     }
 
     #[test]

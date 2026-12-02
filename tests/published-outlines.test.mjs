@@ -179,3 +179,11 @@ test('a large shell with many holes is checked quickly',async()=>{
   assert.equal(measurementFault({type:'Polygon',coordinates:[shell,...holes]}),null);
   assert.ok(performance.now()-t0<2000,`took ${Math.round(performance.now()-t0)} ms`);
 });
+test('a ring tracing the same square twice is refused; one touching itself at a point is not (Copilot, PR #16)',async()=>{
+  const {measurementFault}=await import('../build/area-overlap.js');
+  const twice={type:'Polygon',coordinates:[[[0,0],[4,0],[4,4],[0,4],[0,0],[4,0],[4,4],[0,4],[0,0]]]};
+  assert.match(measurementFault(twice)??'',/runs back along itself/);
+  // A bow of two squares meeting at one corner, written as one ring: a touch at a point, measured.
+  const touch={type:'Polygon',coordinates:[[[0,0],[2,0],[2,2],[4,2],[4,4],[2,4],[2,2],[0,2],[0,0]]]};
+  assert.equal(measurementFault(touch),null);
+});

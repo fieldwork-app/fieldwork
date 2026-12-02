@@ -1823,7 +1823,7 @@
     {
      "version": "0.4.1",
      "path": "widgets/releases/measure_area/0.4.1.json",
-     "sha256": "70ecdb410787863e4dea33bfddfca818500d42a79424dc132fc929e6ec7f56b6"
+     "sha256": "bd3a342771b95cd71433a731421eeb6c13009e2417cfb4e6bf70f7f3ce98ce9d"
     }
    ]
   },
@@ -3656,7 +3656,7 @@
     {
      "version": "0.9.0",
      "path": "widgets/releases/two_by_two/0.9.0.json",
-     "sha256": "bc84b92ea232d5eee50f48a11959bd5f04e95ad30d7eb3e31fdd3a6278b48af8"
+     "sha256": "cf366f646a199d396126357548c97e99c5b004e8a2212fda2a88a307b1eedfe3"
     }
    ]
   },

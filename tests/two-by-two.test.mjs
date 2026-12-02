@@ -445,3 +445,12 @@ test('the several-exposure table skips the exact enumeration it does not show, a
   const one=computeTwoByTwo(table,request);
   assert.ok(one.estimates.some(e=>e.name==='odds ratio, conditional MLE'));assert.ok(one.tests.some(t=>t.method==='Fisher exact'));
 });
+test('Fisher and mid-P keep their precision at large counts (Copilot, PR #16)',()=>{
+  // (1e15, 1, 1, 1): three tables, weighted K(K-1)/2, 2K and 1 with K = 1e15 + 1. The log-gamma differences gave 5.07e-14.
+  const r=computeTwoByTwo({kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,
+    rows:[['y','ill',1e15],['y','well',1],['n','ill',1],['n','well',1]].map(([e,o,value])=>({key:{e,o},value}))},REQ);
+  const K=1e15+1,all=K*(K-1)/2+2*K+1,expected=(2*K+1)/all;
+  const fisher=r.tests.find(t=>t.method==='Fisher exact');
+  assert.ok(Math.abs(fisher.twoTailed-expected)<=1e-9*expected,`${fisher.twoTailed} against ${expected}`);
+  assert.ok(Math.abs(fisher.oneTailed-expected)<=1e-9*expected,`${fisher.oneTailed}`);
+});

@@ -172,6 +172,10 @@
   {
    "kind": "fixed",
    "description": "Copilot's seventh review of PR #16: fw:stratumAttribute has one union domain, two-by-two or regression, where two separate domains made an RDFS reasoner type each as both; with several exposures the exact tests and conditional MLE, which that table does not show, are not enumerated once per exposure."
+  },
+  {
+   "kind": "fixed",
+   "description": "Copilot's eighth review of PR #16: the kernel carries each table's hypergeometric weight from the one before by the ratio of neighbouring tables, where it subtracted log-gamma values that lose their digits at large counts; at (1e15, 1, 1, 1) Fisher's p is now 4.0e-15, as the three tables give, where it was 5.07e-14. Fisher's and mid-P tests and the conditional MLE all read these weights."
   }
  ],
  "evidence": {

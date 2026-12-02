@@ -69,6 +69,10 @@
   {
    "kind": "fixed",
    "description": "Copilot's third review of PR #16: a point written twice in a row no longer hides a crossing, and a hole crossing its shell where the crossings are the shell's own vertices is refused. Each shell's vertices are indexed once, so a hole is compared with only the stretch of shell in its box: all 233 countries in 5.3 s, Greenland 0.5 s where the first version took 14 s."
+  },
+  {
+   "kind": "fixed",
+   "description": "Copilot's eighth review of PR #16: a ring running back along itself, as one tracing the same square twice, is refused as counting that ground twice, where it was measured at twice the square's area; a ring touching itself at a point is still measured. The same 16 of 233 geoBoundaries countries are refused, in 5.8 s."
   }
  ],
  "evidence": {

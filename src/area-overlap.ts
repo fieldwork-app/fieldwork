@@ -95,13 +95,23 @@ const ringEdges=(ring:Position[])=>ring.slice(0,-1).map((p,k)=>[p,ring[k+1]!] as
 
 /** A RING CROSSING ITSELF (Copilot's sixth review of PR #15): two of its edges properly cross. Edges that meet at a
  *  vertex, as next edges do and as a ring touching itself at a point does, do not. A sweep from west to east. */
-function selfCrosses(ring:Position[]):boolean{
+function selfCrosses(ring:Position[]):'crosses'|'along'|null{
   let active:Edge[]=[];
   for(const e of ringEdges(ring)){const x=westOf(e);
     let k=0;for(const o of active)if(eastOf(o)>=x)active[k++]=o;active.length=k;
-    for(const o of active)if(proper(e[0],e[1],o[0],o[1]))return true;
+    for(const o of active){if(proper(e[0],e[1],o[0],o[1]))return 'crosses';if(runAlong(e,o))return 'along';}
     active.push(e);}
-  return crossesAtVertex(ring);
+  return crossesAtVertex(ring)?'crosses':null;
+}
+/** TWO EDGES RUNNING ALONG EACH OTHER (Copilot's review of PR #16): on one line and sharing a stretch of positive length,
+ *  as where a ring traces the same square twice and its area counts that ground twice. No crossing test sees it, since
+ *  the edges never pass through each other. Edges that only meet at a point, end to end or at a touch, are not this. */
+function runAlong(e:Edge,o:Edge):boolean{
+  const [a,b]=e,[c,d]=o;
+  if(side(a,b,c)!==0||side(a,b,d)!==0)return false;
+  const axis=Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?0:1;
+  const lo=Math.max(Math.min(a[axis],b[axis]),Math.min(c[axis],d[axis])),hi=Math.min(Math.max(a[axis],b[axis]),Math.max(c[axis],d[axis]));
+  return hi>lo;
 }
 
 /** A CROSSING THROUGH A VERTEX (Copilot's reviews of PR #16): with the crossing point written as a vertex, no two edges
@@ -212,8 +222,9 @@ export function measurementFault(boundary:Boundary|undefined|null):string|null{
   const parts=(boundary.type==='Polygon'?[boundary.coordinates]:boundary.coordinates) as Rings[];
   // EACH HOLE WITHIN ITS PART'S SHELL.
   // NO RING CROSSING ITSELF.
-  for(const rings of parts)for(const ring of rings)if(selfCrosses(ring))
-    return 'A ring of this outline crosses itself, as it was published, so its area would be neither side\'s.';
+  for(const rings of parts)for(const ring of rings){const fault=selfCrosses(ring);
+    if(fault==='crosses')return 'A ring of this outline crosses itself, as it was published, so its area would be neither side\'s.';
+    if(fault==='along')return 'A ring of this outline runs back along itself, as it was published, so its area would count that ground twice.';}
   for(const rings of parts){if(rings.length<2)continue;
     const box=boxOf(rings[0]!),[w,s,e,n]=box,shell=indexRing(rings[0]!),shellGrid=gridPart([rings[0]!],box);
     // A hole crossing its shell between the points probed, as across a notch in a concave shell (Copilot's sixth review).
