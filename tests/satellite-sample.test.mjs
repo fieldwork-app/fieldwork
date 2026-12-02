@@ -161,3 +161,19 @@ test('after one file fails, no other file is started',async()=>{
   await new Promise(r=>setTimeout(r,200));
   assert.deepEqual(started.sort((a,b)=>a-b),[0,1,2],`started ${started.length} files of 20`);
 });
+
+/** A READ THAT NEVER ANSWERS ENDS (the independent review of 2026-12-02, K3): a stalled server left the run busy with
+ *  no end. The worker is stopped after the time allowed, and the file is tried again or named. */
+test('a file whose reading worker never answers is stopped and named',async()=>{
+  const {readFiles,clearFileCache}=await import('../build/satellite-sample-reader.js');
+  const workers=[];
+  globalThis.Worker=class{constructor(){this.terminated=false;workers.push(this);}postMessage(){}terminate(){this.terminated=true;}};
+  try{
+    clearFileCache();
+    const item={id:'S5P.stalled',datetime:'2023-06-01T18:00:00Z',files:[{key:'netcdf',href:'https://x/s.nc',type:'application/netcdf'}],assets:{}};
+    const said=await Promise.race([readFiles([item],{variable:'no2',token:null},[{id:'a',lon:0,lat:0}],()=>{},{attempts:1,timeoutMs:50})
+      .then(()=>'read',e=>e.message),new Promise(r=>setTimeout(()=>r('still busy after 2 s'),2000))]);
+    assert.match(said,/S5P\.stalled: .*did not answer within/);
+    assert.equal(workers.length,1);assert.equal(workers[0].terminated,true);
+  }finally{delete globalThis.Worker;}
+});

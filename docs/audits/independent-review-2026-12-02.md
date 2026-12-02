@@ -140,6 +140,10 @@ identity through a reload with the risk written plainly, or stop keeping it.
   at once. Not changed: once asked, the new worker claims every open tab, so another tab still running the old build
   loses its cache. Test: `an-update-waits-to-be-asked.test.mjs`, against the built `sw.js`.
 
+- **K3** (2026-12-02): each file's worker is stopped after `READ_TIMEOUT_MS`, 120 s, about 25 times the mean of
+  experiment 182, whose longest file was not recorded; the attempts that follow are as before. Test: in
+  `satellite-sample.test.mjs` (still busy after 2 s before; stopped and named after).
+
 
 ## What this does not establish
 

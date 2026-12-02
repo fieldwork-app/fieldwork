@@ -27,13 +27,20 @@ async function tokenFor(endpoint:string):Promise<string>{
   return body.token;
 }
 
-function readOne(url:string,reader:SatelliteReader,points:readonly SamplePoint[]):Promise<Omit<FileReading,'itemId'|'href'|'stream'|'orbit'|'datetime'>>{
+/** HOW LONG ONE FILE MAY TAKE before its worker is stopped and the file tried again (the independent review of
+ *  2026-12-02, K3: a stalled server had left the run busy with no end). About 25 times the 4.7 s a Sentinel-5P file
+ *  took on average, one at a time (experiment 182); no file's longest time was recorded. */
+export const READ_TIMEOUT_MS=120_000;
+
+function readOne(url:string,reader:SatelliteReader,points:readonly SamplePoint[],timeoutMs=READ_TIMEOUT_MS):Promise<Omit<FileReading,'itemId'|'href'|'stream'|'orbit'|'datetime'>>{
   return new Promise((resolve,reject)=>{
     const worker=new Worker('./build/satellite-sample-worker.js');
-    worker.onmessage=event=>{worker.terminate();
+    const timer=setTimeout(()=>{worker.terminate();
+      reject(new Error(`The file did not answer within ${Math.round(timeoutMs/1000)} s.`));},timeoutMs);
+    worker.onmessage=event=>{clearTimeout(timer);worker.terminate();
       const d=event.data as {ok:boolean;error?:string}&Omit<FileReading,'itemId'|'href'|'stream'|'orbit'|'datetime'>;
       if(d.ok)resolve(d);else reject(new Error(d.error??'The file could not be read.'));};
-    worker.onerror=event=>{worker.terminate();reject(new Error(event.message||'The reading worker failed.'));};
+    worker.onerror=event=>{clearTimeout(timer);worker.terminate();reject(new Error(event.message||'The reading worker failed.'));};
     worker.postMessage({url,reader,points:points.map(p=>({id:p.id,lon:p.lon,lat:p.lat}))});
   });
 }
@@ -43,14 +50,16 @@ function readOne(url:string,reader:SatelliteReader,points:readonly SamplePoint[]
 export interface FileReadOptions {concurrency?:number; attempts?:number; retryMs?:number;
   /** Readings kept on this device across sessions; `reread` reads every file anyway; `stats.saved` counts the files
    *  taken from the device (2026-11-09). */
-  saved?:import('./satellite-reading-store.js').ReadingStore; reread?:boolean; stats?:{saved:number}}
+  saved?:import('./satellite-reading-store.js').ReadingStore; reread?:boolean; stats?:{saved:number};
+  /** How long one file may take; READ_TIMEOUT_MS unless given. */
+  timeoutMs?:number}
 /** Measured on 2026-11-06 (experiment 182), 10 NYC overpasses in Chromium: 46.9 s one at a time, 21.8 s at 3, 18.3 s
  *  at 6. Three, because each file in flight holds a worker and its chunks in memory, which a low-end device feels. */
 export const S5P_CONCURRENCY=3;
 
 export async function readFiles(items:readonly CatalogItem[],reader:SatelliteReader,points:readonly SamplePoint[],
   onFile:(done:number,of:number)=>void=()=>{},options:FileReadOptions={},
-  read:(url:string,reader:SatelliteReader,points:readonly SamplePoint[])=>ReturnType<typeof readOne>=readOne):Promise<FileReading[]>{
+  read:(url:string,reader:SatelliteReader,points:readonly SamplePoint[],timeoutMs?:number)=>ReturnType<typeof readOne>=readOne):Promise<FileReading[]>{
   const signature=points.map(p=>`${p.id}@${p.lon},${p.lat}`).join(';');
   const concurrency=Math.max(1,Math.floor(options.concurrency??S5P_CONCURRENCY));
   const attempts=Math.max(1,Math.floor(options.attempts??3)),retryMs=options.retryMs??1500;
@@ -67,7 +76,7 @@ export async function readFiles(items:readonly CatalogItem[],reader:SatelliteRea
     for(let attempt=1;;attempt++){
       try{
         const url=reader.token?`${file.href}${file.href.includes('?')?'&':'?'}${await tokenFor(reader.token)}`:file.href;
-        const got=await read(url,reader,points);
+        const got=await read(url,reader,points,options.timeoutMs);
         const reading={...got,itemId:item.id,href:file.href,stream:item.stream??null,orbit:item.orbit??null,datetime:item.datetime};
         cache.set(key,reading);savedKeys.delete(key);await options.saved?.put(`swath|${key}`,reading);return reading;
       }catch(error){
