@@ -173,7 +173,11 @@ export function openSatelliteCatalogDialog(product:SatelliteProduct|null,area:BB
       state={...state,kept:all.map(i=>i.id).filter(id=>keep.has(id))};onChange(state);render();});
     dialog.querySelectorAll<HTMLInputElement>('[data-cat-keep]').forEach(box=>{box.onchange=()=>{
       const keep=new Set(state.kept??(state.search?defaultKept(state.search.items):[]));if(box.checked)keep.add(box.dataset.catKeep!);else keep.delete(box.dataset.catKeep!);
-      state={...state,kept:[...keep]};onChange(state);};});
+      state={...state,kept:[...keep]};onChange(state);
+      // EACH SATELLITE'S BOX REDRAWN FROM WHAT IS KEPT (Copilot's review of PR #16): Aqua's files unticked one at a time
+      // left its box ticked, and toggling Terra then brought them all back. The list keeps its place.
+      const list=dialog.querySelector('.satellite-items'),top=list?.scrollTop??0;render();
+      const again=dialog.querySelector('.satellite-items');if(again)again.scrollTop=top;};});
   };
   render();
   document.body.append(dialog);

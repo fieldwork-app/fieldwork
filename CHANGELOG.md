@@ -12,6 +12,10 @@ shown in a local build is not a claim that it has been published.
   mid-P intervals, is reported beside the cross-product one.
 - **Fixed, found 2026-11-15:** Two-by-two says a group with nobody in it without naming a risk, and says when the
   exposure column is empty in every row; Total within groups lists age groups, years and other numbered groups in order.
+- **Fixed, from Copilot's review of PR #16:** a stratum where everyone is a case counts in the Mantel-Haenszel risk
+  ratio (2 had been reported for 62/51); each stratum's ratios follow the study design; an estimate with an incomplete
+  interval says why, and its receipt no longer writes "null"; the conditional MLE and the matched tests say when they
+  are past the kernel's reach; a satellite's box follows its files unticked one at a time.
 - **Validation Lab check 58 agrees:** strata and matched pairs on Oswego, MERS and Salmonella; the Mantel-Haenszel risk
   ratio's interval three ways, epiR among them. Its first run found Breslow-Day with no value where a stratum held no
   comparison; such strata are now set aside.

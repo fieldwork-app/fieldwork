@@ -315,6 +315,14 @@ export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest):TwoByTw
   for(const [method,lower,upper] of [
     ['Fisher exact',kernel.conditional_odds_ratio_fisher_lower,kernel.conditional_odds_ratio_fisher_upper],
     ['mid-P exact',kernel.conditional_odds_ratio_mid_p_lower,kernel.conditional_odds_ratio_mid_p_upper]] as const){
+    // NOT A NUMBER IS NOT INFINITY (Copilot's review of PR #16): the kernel gives NaN past what it enumerates, and
+    // a=b=c=d=100,000, no cell zero, was called infinite.
+    if(Number.isNaN(mle)){
+      estimates.push(estimateUnavailable(CONDITIONAL,level,method,
+        'More than 100,000 tables share these margins, more than the exact computation enumerates; the cross-product odds ratio above stands.',
+        CONDITIONAL_LABEL,RESULTS_PANEL));
+      continue;
+    }
     if(!Number.isFinite(mle)){
       // NO VALUE TO PRINT, BUT A BOUND: the interval's lower end is finite and is carried as a number (lab check 55).
       const lo=lower(a,b,c,d,fraction);
@@ -327,6 +335,8 @@ export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest):TwoByTw
     const lo=lower(a,b,c,d,fraction),hi=upper(a,b,c,d,fraction);
     estimates.push({name:CONDITIONAL,value:mle,lower:Number.isFinite(lo)?lo:null,upper:Number.isFinite(hi)?hi:null,level,
       method,conventionalLabel:CONDITIONAL_LABEL,conventionalLabelSource:RESULTS_PANEL,unavailable:null,
+      ...(Number.isFinite(lo)&&Number.isFinite(hi)?{}:{intervalUnavailable:Number.isFinite(hi)
+        ?'The lower bound of its interval could not be computed.':'The upper bound of its interval is infinite.'}),
       notes:[`The ratio that makes the observed count of "${exposed}" ${caseValue} the expected one, given the table's `
         +'margins: an exact method, not the cross-product.'
         +(Number.isFinite(hi)?'':' The upper bound is infinite.')]});
@@ -415,8 +425,13 @@ export function twoByTwoReceipt(node:{id:string},result:TwoByTwoResult,runId:str
     +`fw:intervalLevel "${estimate.level}"^^xsd:integer; `
     +(estimate.value===null
       ?`fw:estimateUnavailable ${quote(estimate.unavailable??'')}`
-      :`fw:estimateValue ${num(estimate.value)}; fw:intervalLower ${num(estimate.lower!)}; `
-        +`fw:intervalUpper ${num(estimate.upper!)}`)
+      :estimate.lower!==null&&estimate.upper!==null
+        ?`fw:estimateValue ${num(estimate.value)}; fw:intervalLower ${num(estimate.lower)}; fw:intervalUpper ${num(estimate.upper)}`
+        // A VALUE WITH AN INTERVAL NOT WHOLE: the bounds it has, and why (Copilot's review of PR #16).
+        :`fw:estimateValue ${num(estimate.value)}`
+          +(estimate.lower!==null?`; fw:intervalLower ${num(estimate.lower)}`:'')
+          +(estimate.upper!==null?`; fw:intervalUpper ${num(estimate.upper)}`:'')
+          +`; fw:intervalUnavailable ${quote(estimate.intervalUnavailable??'A bound of its interval was not computed.')}`)
     // Written even when null, so a receipt states that nobody has verified the label rather than
     // staying silent about a field the direction requires. See epi-estimate.ts.
     // THE SOURCE TRAVELS WITH THE LABEL, always. A receipt carrying `fw:conventionalLabel` and no
@@ -567,7 +582,7 @@ export const twoByTwoEstimateRows=(result:Pick<TwoByTwoResult,'estimates'>):TwoB
   result.estimates.map(e=>({
     name:e.reportedAs??e.name,value:e.value,
     interval:e.lower===null||e.upper===null?null:{lower:e.lower,upper:e.upper,level:e.level},
-    method:e.method,unavailable:e.unavailable,conventionalLabel:e.conventionalLabel,
+    method:e.method,unavailable:e.unavailable??e.intervalUnavailable??null,conventionalLabel:e.conventionalLabel,
   }));
 
 /** THE RATE LAYOUT'S SENTENCE AND RECEIPT, here with the four-cell ones so the widget's receipts are written in one

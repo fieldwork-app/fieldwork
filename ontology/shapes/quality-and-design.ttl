@@ -109,6 +109,12 @@ fw:EpiEstimateShape a sh:NodeShape; sh:targetClass fw:EpiEstimate;
       sh:property [ sh:path fw:estimateUnavailable; sh:maxCount 0 ] ]
     [ sh:property [ sh:path fw:estimateUnavailable; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:string ];
       sh:property [ sh:path fw:estimateValue; sh:maxCount 0 ] ]
+    # A VALUE WHOSE INTERVAL IS NOT WHOLE, saying why (Copilot's review of PR #16): an infinite bound, or one not computed.
+    [ sh:property [ sh:path fw:estimateValue; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:double ];
+      sh:property [ sh:path fw:intervalUnavailable; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:string ];
+      sh:property [ sh:path fw:intervalLower; sh:maxCount 1; sh:datatype xsd:double ];
+      sh:property [ sh:path fw:intervalUpper; sh:maxCount 1; sh:datatype xsd:double ];
+      sh:property [ sh:path fw:estimateUnavailable; sh:maxCount 0 ] ]
   ).
 
 # A REGRESSION STATES WHAT IT FITTED: the family, the outcome, the exposure and how it entered, how the intervals were

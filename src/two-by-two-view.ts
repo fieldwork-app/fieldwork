@@ -130,12 +130,17 @@ export function twoByTwoTestsMarkup(tests:readonly TwoByTwoTest[],esc:Escape):st
 export function twoByTwoStrataMarkup(result:TwoByTwoResult,esc:Escape):string{
   const s=result.strata;if(!s)return '';
   const ratio=(v:number|null)=>v===null?'<span class="tbt-absent" title="a cell it divides by is zero">—</span>':esc(estimateValue(v));
+  // EACH STRATUM'S RATIOS AS THE DESIGN REPORTS THE CRUDE ONES (Copilot's review of PR #16): a column only where the
+  // crude measure is reported, and under its name there; no risk ratio under case-control.
+  const shown=(name:string)=>result.estimates.find(e=>e.name===name);
+  const columns=([['odds ratio','oddsRatio'],['risk ratio','riskRatio']] as const).flatMap(([name,key])=>{const e=shown(name);
+    return e?[{label:e.reportedAs??e.name,key}]:[];});
   return `<table class="two-by-two-strata"><caption>By ${esc(s.column)}: ${s.strata.length} strata, ${s.informative} informative</caption>`
     +`<thead><tr><th scope="col">${esc(s.column)}</th><th scope="col">a</th><th scope="col">b</th><th scope="col">c</th>`
-    +`<th scope="col">d</th><th scope="col">odds ratio</th><th scope="col">risk ratio</th></tr></thead><tbody>`
+    +`<th scope="col">d</th>${columns.map(c=>`<th scope="col">${esc(c.label)}</th>`).join('')}</tr></thead><tbody>`
     +s.strata.map(x=>`<tr><th scope="row">${esc(x.value)}</th>`
       +[x.cells.exposedCases,x.cells.exposedNonCases,x.cells.unexposedCases,x.cells.unexposedNonCases].map(n=>`<td class="tbt-value">${count(n)}</td>`).join('')
-      +`<td class="tbt-value">${ratio(x.oddsRatio)}</td><td class="tbt-value">${ratio(x.riskRatio)}</td></tr>`).join('')
+      +columns.map(c=>`<td class="tbt-value">${ratio(x[c.key])}</td>`).join('')+`</tr>`).join('')
     +`</tbody></table>`;
 }
 

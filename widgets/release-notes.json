@@ -961,6 +961,10 @@
     {
      "kind": "fixed",
      "description": "Strata that hold no comparison, with nobody in one group or no case or no non-case, are set aside before the figures across strata: they added nothing to any, and left Breslow-Day with no value (lab check 58's first run, MERS's age classes)."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's review of PR #16: a stratum where everyone is a case counts in the Mantel-Haenszel risk ratio (strata (10,90,5,95) and (100,0,10,0) gave 2 for 62/51); the Mantel-Haenszel figures read every stratum with someone in each group, Breslow-Day only those also holding a case and a non-case, and says so where fewer than two do. Each stratum's ratios follow the design as the crude ones do: no risk ratio under case-control, the prevalence names cross-sectionally. An estimate whose interval is not whole says why, and its receipt writes the bounds it has (fw:intervalUnavailable), where it wrote \"null\". The conditional MLE past the kernel's reach is not called infinite; matched tests past 100,000 discordant pairs say so."
     }
    ],
    "breaking": false,
@@ -1022,6 +1026,10 @@
     {
      "kind": "added",
      "description": "Satellites: where a search finds more than one platform, as MODIS's Terra and Aqua, a box for each keeps or drops all its files at once, saying how many of each are kept (the practitioner, 2026-12-01: \"This workflow is still slow\"). The sixteen-year Rio workflow read 2,891 files and kept Terra's rows only; it now reads Terra's 1,448."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's review of PR #16: a satellite's box follows its files ticked or unticked one at a time; Aqua's files unticked one by one left its box ticked, and toggling Terra then brought them all back."
     }
    ],
    "breaking": false,

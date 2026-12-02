@@ -52,17 +52,21 @@ const ADJUSTED_LABEL='results-panel' as const;
 /** THE ADJUSTED ESTIMATES AND THE STRATIFIED TESTS, from the kernel over every stratum. */
 export function stratifiedFigures(s:Strata,level:IntervalLevel):{estimates:EpiEstimate[];tests:TwoByTwoTest[];informative:number}{
   const z=quantileFor(level);
-  // ONLY THE STRATA THAT HOLD A COMPARISON reach the kernel: someone in each group, and a case and a non-case. One
-  // without adds nothing to a Mantel-Haenszel figure and left Breslow-Day undefined over all of them (lab check 58's
-  // first run, MERS's age classes: three of eight strata with nobody dead or nobody of one sex).
-  const holding=s.strata.filter(x=>{const c=x.cells;return c.exposedCases+c.exposedNonCases>0&&c.unexposedCases+c.unexposedNonCases>0
-    &&c.exposedCases+c.unexposedCases>0&&c.exposedNonCases+c.unexposedNonCases>0;});
-  holding.forEach((x,i)=>kernel.stratified_set_table(i,x.cells.exposedCases,x.cells.exposedNonCases,x.cells.unexposedCases,x.cells.unexposedNonCases));
-  const n=holding.length,informative=n;
+  // WHICH STRATA EACH FIGURE READS. The Mantel-Haenszel figures read every stratum with someone in each group: one where
+  // everyone is a case still counts in the risk ratio (Copilot's review of PR #16: strata (10,90,5,95) and (100,0,10,0)
+  // gave 2 for 62/51). Breslow-Day reads only those that also hold a case and a non-case: over MERS's age classes, three
+  // of eight without, it had no value at all (lab check 58's first run).
+  const groups=(x:Stratum)=>x.cells.exposedCases+x.cells.exposedNonCases>0&&x.cells.unexposedCases+x.cells.unexposedNonCases>0;
+  const outcomes=(x:Stratum)=>x.cells.exposedCases+x.cells.unexposedCases>0&&x.cells.exposedNonCases+x.cells.unexposedNonCases>0;
+  const load=(set:Stratum[])=>{set.forEach((x,i)=>kernel.stratified_set_table(i,x.cells.exposedCases,x.cells.exposedNonCases,
+    x.cells.unexposedCases,x.cells.unexposedNonCases));return set.length;};
+  const holding=s.strata.filter(x=>groups(x)&&outcomes(x));
+  const n=load(s.strata.filter(groups)),informative=holding.length;
   const estimate=(name:string,method:string,label:string,value:number,lower:number,upper:number):EpiEstimate=>
     Number.isFinite(value)&&value>0
       ?{name,value,lower:Number.isFinite(lower)?lower:null,upper:Number.isFinite(upper)?upper:null,level,method,
         conventionalLabel:label,conventionalLabelSource:ADJUSTED_LABEL,unavailable:null,
+        ...(Number.isFinite(lower)&&Number.isFinite(upper)?{}:{intervalUnavailable:'A bound of its interval could not be computed from these strata.'}),
         notes:[`Across ${s.strata.length} strata of ${s.column}, ${informative} of them holding a comparison: the strata's own comparisons, weighted, `
           +'so what differs between strata does not enter it.']}
       :estimateUnavailable(name,level,method,'The strata hold no comparison this estimate can weight: in each, a cell it divides by is zero.',label,ADJUSTED_LABEL);
@@ -71,16 +75,23 @@ export function stratifiedFigures(s:Strata,level:IntervalLevel):{estimates:EpiEs
       kernel.stratified_mh_odds_ratio_ci_lower(n,z),kernel.stratified_mh_odds_ratio_ci_upper(n,z)),
     estimate('risk ratio, Mantel-Haenszel','Greenland-Robins','Risk Ratio (MH adjusted)',kernel.stratified_mh_risk_ratio(n),
       kernel.stratified_mh_risk_ratio_ci_lower(n,z),kernel.stratified_mh_risk_ratio_ci_upper(n,z))];
-  const chi=(name:string,method:string,label:string,value:number,df:number):TwoByTwoTest=>Number.isFinite(value)
+  const chi=(name:string,method:string,label:string,value:number,df:number,why='The strata hold no comparison this test can use.'):TwoByTwoTest=>Number.isFinite(value)
     ?{name,statistic:value,oneTailed:null,twoTailed:df===1?kernel.chi_square_p_value(value):kernel.chi_square_p_value_df(value,df),
       method,conventionalLabel:label,conventionalLabelSource:ADJUSTED_LABEL,unavailable:null}
     :{name,statistic:null,oneTailed:null,twoTailed:null,method,conventionalLabel:label,conventionalLabelSource:ADJUSTED_LABEL,
-      unavailable:'The strata hold no comparison this test can use.'};
+      unavailable:why};
   const df=Math.max(1,informative-1);
+  const mhUncorrected=kernel.stratified_mh_chi_square_uncorrected(n),mhCorrected=kernel.stratified_mh_chi_square_corrected(n);
+  const k=load(holding);
+  const bd=kernel.stratified_breslow_day_odds_ratio(k),bdt=kernel.stratified_breslow_day_tarone_odds_ratio(k);
   const tests=[
-    chi('chi-square, Mantel-Haenszel, across strata','Mantel-Haenszel chi-square','Chi-square - Mantel-Haenszel (adjusted)',kernel.stratified_mh_chi_square_uncorrected(n),1),
-    chi('chi-square, Mantel-Haenszel, across strata, corrected','Mantel-Haenszel chi-square, corrected','Chi-square - Mantel-Haenszel corrected (adjusted)',kernel.stratified_mh_chi_square_corrected(n),1),
-    chi('Breslow-Day, odds ratios alike across strata','Breslow-Day','Breslow-Day test for odds ratio',kernel.stratified_breslow_day_odds_ratio(n),df),
-    chi('Breslow-Day-Tarone, odds ratios alike across strata','Breslow-Day-Tarone','Breslow-Day-Tarone test for odds ratio',kernel.stratified_breslow_day_tarone_odds_ratio(n),df)];
+    chi('chi-square, Mantel-Haenszel, across strata','Mantel-Haenszel chi-square','Chi-square - Mantel-Haenszel (adjusted)',mhUncorrected,1),
+    chi('chi-square, Mantel-Haenszel, across strata, corrected','Mantel-Haenszel chi-square, corrected','Chi-square - Mantel-Haenszel corrected (adjusted)',mhCorrected,1),
+    // BRESLOW-DAY COMPARES STRATA, so it needs two that hold a comparison.
+    ...([['Breslow-Day, odds ratios alike across strata','Breslow-Day','Breslow-Day test for odds ratio',bd],
+      ['Breslow-Day-Tarone, odds ratios alike across strata','Breslow-Day-Tarone','Breslow-Day-Tarone test for odds ratio',bdt]] as const)
+      .map(([name,method,label,value])=>informative<2
+        ?chi(name,method,label,Number.NaN,df,`It compares strata, and ${informative?'only one holds':'none holds'} someone in each group with a case and a non-case.`)
+        :chi(name,method,label,value,df))];
   return {estimates,tests,informative};
 }

@@ -3656,7 +3656,7 @@
     {
      "version": "0.9.0",
      "path": "widgets/releases/two_by_two/0.9.0.json",
-     "sha256": "2d81af40094d1b72926f15dd680c0bb663b8087bac6e1b00fedbc3a16807dea9"
+     "sha256": "d3bafeb420753d3ae116cf23a3ddb40e6edcc322b6fb1fdff649f866b6d6f3c1"
     }
    ]
   },
@@ -3886,7 +3886,7 @@
     {
      "version": "0.7.0",
      "path": "widgets/releases/search_satellite_catalog/0.7.0.json",
-     "sha256": "73410fee37bc81a6a72e12650fe9c7d46919dd7e6e45c5f7aa6d0df300b1dbe2"
+     "sha256": "f23b1bd56b6fc12386f5b0947f03fed23d232d67348aec2ea3ded7fd31f6fb58"
     }
    ]
   },

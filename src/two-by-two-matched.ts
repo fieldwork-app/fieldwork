@@ -61,14 +61,22 @@ export function matchedFigures(m:MatchedPairs,level:IntervalLevel):{estimates:Ep
     lower:level===95?kernel.matched_odds_ratio_exact_lower(b,c,0.95):null};
   else{
     const lower=level===95?kernel.matched_odds_ratio_exact_lower(b,c,0.95):Number.NaN,upper=level===95?kernel.matched_odds_ratio_exact_upper(b,c,0.95):Number.NaN;
+    const whole=Number.isFinite(lower)&&Number.isFinite(upper);
     estimate={name:NAME,value:b/c,lower:Number.isFinite(lower)?lower:null,upper:Number.isFinite(upper)?upper:null,level,method:METHOD,
       conventionalLabel:LABEL,conventionalLabelSource:LABELS,unavailable:null,
+      ...(whole?{}:{intervalUnavailable:level===95
+        ?'Its exact interval could not be computed: more discordant pairs than the exact computation reaches.'
+        :`Its exact interval is computed at 95% only; this table asks for ${level}%.`}),
       notes:[`${b} pairs with only the case exposed over ${c} with only the control exposed; the ${m.pairs.both+m.pairs.neither} concordant pairs carry no comparison.`
         +(level===95?'':' Its exact interval is computed at 95% only.')]};
   }
   const test=(name:string,method:string,label:string,statistic:number|null,two:number):TwoByTwoTest=>
     !(b+c)?{name,statistic:null,oneTailed:null,twoTailed:null,method,conventionalLabel:label,conventionalLabelSource:LABELS,
       unavailable:'No pair is discordant, so there is nothing to test.'}
+    // BEYOND THE KERNEL'S REACH (Copilot's review of PR #16): it computes nothing past 100,000 discordant pairs.
+    :!Number.isFinite(two)||(statistic!==null&&!Number.isFinite(statistic))
+      ?{name,statistic:null,oneTailed:null,twoTailed:null,method,conventionalLabel:label,conventionalLabelSource:LABELS,
+        unavailable:`${(b+c).toLocaleString('en-US')} discordant pairs, more than the 100,000 this computation reaches.`}
     :{name,statistic,oneTailed:null,twoTailed:two,method,conventionalLabel:label,conventionalLabelSource:LABELS,unavailable:null};
   const u=kernel.matched_mcnemar_uncorrected(b,c),k=kernel.matched_mcnemar_corrected(b,c);
   const tests=[

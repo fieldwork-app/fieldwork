@@ -3,7 +3,7 @@
   "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question.",
   "lab": {
     "repository": "https://github.com/digital-twin-ph/validation-lab",
-    "commit": "a42424f66ae59ffb61a2f36a39b7ddf291c55257",
+    "commit": "2ebc71552079bebb9b34461edbb07293c6d69a51",
     "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:dive-deeper` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
   },
   "outcomes": {
@@ -1099,7 +1099,7 @@
       "coversRelease": "0.9.0",
       "check": "58-two-by-two-strata",
       "result": "content/results/check-58-two-by-two-strata.json",
-      "sha256": "60c2a2c9f789bcd3e8e9b09b4c1e10ec98614c86b9249cc3395b6b4b6c3aed34",
+      "sha256": "d3d5ba3c26f447519cb34d6a7df6bd03428aa50fa8c1cbb5a03b486028d1e449",
       "external": [
         "statsmodels 0.15.0",
         "scipy 1.18.1",
@@ -1107,9 +1107,9 @@
       ],
       "criterion": "each stratum's cells and the pairs equal; every Mantel-Haenszel, Breslow-Day and matched-pairs figure within 1e-9 relative of statsmodels and scipy; the Mantel-Haenszel risk ratio's interval within 1e-9 of Greenland and Robins' formula and 1e-6 of epiR",
       "outcome": "agrees",
-      "measured": "five cases (Oswego within sex, MERS within age class, Salmonella within sex, three strata of counts, 50 matched pairs): every figure agrees; the risk ratio's interval agrees three ways",
-      "ranAt": "2026-12-02T02:07:26.499091+00:00",
-      "note": "The first run found a defect: Breslow-Day came out with no value over MERS's eight age classes, three holding no comparison; Fieldwork now passes only the strata that hold one, and agrees (1.93). The Greenland-Robins formula is written in the check from the paper; epiR, by other authors, guards against a misreading both share.",
+      "measured": "six cases (Oswego within sex, MERS within age class, Salmonella within sex, three strata of counts, a stratum where everyone is a case, 50 matched pairs): every figure agrees; the risk ratio's interval three ways where epiR gives one",
+      "ranAt": "2026-12-02T02:49:05.802704+00:00",
+      "note": "The first run found a defect: Breslow-Day came out with no value over MERS's eight age classes, three holding no comparison; Fieldwork now passes only the strata that hold one, and agrees (1.93). The Greenland-Robins formula is written in the check from the paper; epiR, by other authors, guards against a misreading both share. Copilot's review of PR #16 then found what this check had also missed: a stratum where everyone is a case counts in the Mantel-Haenszel risk ratio (62/51, not 2). Both corrected; the case is in the fixture.",
       "notebook": "58-two-by-two-strata-vs-statsmodels.ipynb"
     }
   ],

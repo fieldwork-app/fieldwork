@@ -277,3 +277,46 @@ test('Breslow-Day over the strata that hold a comparison, as MERS\'s age classes
   near(t('chi-square, Mantel-Haenszel, across strata').statistic,2.1335686407675865);
   near(named(r,'odds ratio, Mantel-Haenszel').value,2.2692171392604576);
 });
+
+/** COPILOT'S REVIEW OF PR #16, items 1 to 5, each failing before its fix. */
+const countTable=(S,col='s')=>{const rows=S.flatMap(([s,a,b,c,d])=>[['y','ill',a],['y','well',b],['n','ill',c],['n','well',d]]
+  .map(([e,o,value])=>({key:{[col]:s,e,o},value})));return {kind:'data-table',keys:[col,'e','o'],valueField:'n',rowCount:rows.length,missingValueCount:0,rows};};
+const REQ={exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95};
+test('a stratum where everyone is a case still counts in the Mantel-Haenszel risk ratio (Copilot, PR #16)',()=>{
+  const r=computeTwoByTwo(countTable([['p',10,90,5,95],['q',100,0,10,0]]),{...REQ,stratumColumn:'s'});
+  assert.ok(Math.abs(named(r,'risk ratio, Mantel-Haenszel').value-62/51)<1e-12,`${named(r,'risk ratio, Mantel-Haenszel').value} against 62/51`);
+});
+test('an estimate with a value and an incomplete interval says so, and the receipt writes no null (Copilot, PR #16)',async()=>{
+  const {twoByTwoReceipt}=await import('../build/two-by-two.js');
+  const rows=[];let s=0;const pair=(ce,ke)=>{s++;rows.push({key:{set:`s${s}`,e:ce?'y':'n',o:'ill'},value:1},{key:{set:`s${s}`,e:ke?'y':'n',o:'well'},value:1});};
+  for(let i=0;i<6;i++)pair(1,0);for(let i=0;i<2;i++)pair(0,1);
+  const r=computeTwoByTwo({kind:'data-table',keys:['set','e','o'],valueField:'n',rowCount:rows.length,missingValueCount:0,rows},
+    {...REQ,level:90,rowsAreSubjects:true,matchColumn:'set'});
+  const m=named(r,'odds ratio, matched pairs');
+  assert.equal(m.value,3);assert.match(m.intervalUnavailable,/95%/);
+  const facts=twoByTwoReceipt({id:'n'},r,'run','src').facts;
+  assert.doesNotMatch(facts,/"null"/);assert.match(facts,/fw:intervalUnavailable/);
+});
+test('matched tests beyond the kernel\'s reach say so, not NaN (Copilot, PR #16)',async()=>{
+  const {matchedFigures}=await import('../build/two-by-two-matched.js');
+  const f=matchedFigures({column:'set',pairs:{both:0,caseOnly:60000,controlOnly:50000,neither:0},sets:110000,included:110000,
+    excluded:{},unmatchedRows:0},95);
+  for(const t of f.tests){assert.ok(t.unavailable||(Number.isFinite(t.twoTailed)&&(t.statistic===null||Number.isFinite(t.statistic))),`${t.name}: ${t.statistic} ${t.twoTailed}`);}
+});
+test('the strata table follows the design: no risk ratio under case-control, prevalence names cross-sectionally (Copilot, PR #16)',async()=>{
+  const {readUnderDesign,DESIGN_LICENCES,includedMeasures}=await import('../build/study-design.js');
+  const {twoByTwoStrataMarkup}=await import('../build/two-by-two-view.js');
+  const r=computeTwoByTwo(countTable([['p',10,90,5,95],['q',30,70,12,88]]),{...REQ,stratumColumn:'s'});
+  const read=design=>{const p={design};return readUnderDesign(r,{design,licence:DESIGN_LICENCES[design],unitOfAnalysis:'person',sentence:'',
+    included:includedMeasures(p),withheld:[]});};
+  const cc=twoByTwoStrataMarkup(read('case-control'),String);
+  assert.match(cc,/odds ratio/);assert.doesNotMatch(cc,/risk ratio/);
+  const cs=twoByTwoStrataMarkup(read('cross-sectional'),String);
+  assert.match(cs,/prevalence ratio/);assert.match(cs,/prevalence odds ratio/);
+});
+test('a conditional MLE the kernel cannot reach is not called infinite (Copilot, PR #16)',()=>{
+  const r=computeTwoByTwo(countTable([['p',100000,100000,100000,100000]]).rows.length?{kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,
+    rows:[['y','ill'],['y','well'],['n','ill'],['n','well']].map(([e,o])=>({key:{e,o},value:100000}))}:null,REQ);
+  for(const e of r.estimates.filter(e=>e.name==='odds ratio, conditional MLE')){
+    assert.ok(e.unavailable,'unavailable');assert.doesNotMatch(e.unavailable,/is zero|infinite/);assert.match(e.unavailable,/100,000/);}
+});

@@ -652,6 +652,8 @@ fw:estimateName a owl:DatatypeProperty; rdfs:label "estimate name";
 fw:estimateValue a owl:DatatypeProperty; rdfs:label "estimate value"; rdfs:domain fw:EpiEstimate.
 fw:estimateUnavailable a owl:DatatypeProperty; rdfs:label "estimate unavailable";
   rdfs:domain fw:EpiEstimate; rdfs:comment "Why this estimate has no value. Present only when it has none, and never a substitute for a repaired cell: adding half a case to make a ratio computable is an assumption and not a measurement.".
+fw:intervalUnavailable a owl:DatatypeProperty; rdfs:label "interval unavailable"; rdfs:domain fw:EpiEstimate; rdfs:range xsd:string;
+  rdfs:comment "Why an estimate that has a value has no whole interval: a bound is infinite, or was not computed at the level asked. Its bounds that exist are given beside it.".
 fw:conventionalLabel a owl:DatatypeProperty; rdfs:label "conventional label";
   rdfs:domain [ owl:unionOf ( fw:EpiEstimate fw:AssociationTest ) ]; rdfs:comment "The conventional name a reader knows the same quantity by, where a source has been read for it. SEPARATE from the method name on purpose, because the two can disagree: a legacy Breslow-Day odds ratio computes a Woolf weighted log-odds dispersion which legacy output labels \"Breslow-Day test for Odds\". One label field would force a choice between being correct and being recognisable.".
 fw:conventionalLabelStatus a owl:DatatypeProperty; rdfs:label "conventional label status";

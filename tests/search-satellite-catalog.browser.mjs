@@ -136,7 +136,14 @@ test('a search finding Terra and Aqua keeps or drops each satellite\'s files at 
   const satellites=dialog.locator('.satellite-platforms');
   await expect(satellites).toContainText('terra · 3 of 3 files kept');
   await expect(satellites).toContainText('aqua · 2 of 2 files kept');
-  await satellites.locator('[data-cat-platform="aqua"]').uncheck();
+  // FILE BY FILE, THE SATELLITE'S BOX FOLLOWS (Copilot's review of PR #16): Aqua's two files unticked one at a time
+  // untick its box, and toggling Terra then does not bring Aqua's back.
+  for(const id of ['MYD11A2.A2024001.h13v11.061','MYD11A2.A2024009.h13v11.061'])
+    await dialog.locator(`[data-cat-keep="${id}"]`).uncheck();
+  await expect(satellites.locator('[data-cat-platform="aqua"]')).not.toBeChecked();
+  await expect(satellites).toContainText('aqua · 0 of 2 files kept');
+  await satellites.locator('[data-cat-platform="terra"]').uncheck();
+  await satellites.locator('[data-cat-platform="terra"]').check();
   await expect(satellites).toContainText('aqua · 0 of 2 files kept');
   await expect(dialog.locator('[data-cat-keep]:checked')).toHaveCount(3);
   await dialog.locator('#cat-close').click();

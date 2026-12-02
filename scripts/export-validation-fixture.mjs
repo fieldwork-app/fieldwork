@@ -2011,6 +2011,9 @@ const builders={
     const cases=[
       ['three strata of counts','strata',{kind:'data-table',keys:['age','e','o'],valueField:'n',rowCount:counts.length,missingValueCount:0,rows:counts},
         {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95,stratumColumn:'age'},'written here'],
+      ['a stratum where everyone is a case','strata',{kind:'data-table',keys:['s','e','o'],valueField:'n',rowCount:8,missingValueCount:0,
+        rows:[['p',10,90,5,95],['q',100,0,10,0]].flatMap(([s,a,b,c,d])=>[['y','ill',a],['y','well',b],['n','ill',c],['n','well',d]].map(([e,o,value])=>({key:{s,e,o},value})))},
+        {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95,stratumColumn:'s'},'Copilot\'s review of PR #16'],
       ['Oswego: ill by vanilla ice cream, within sex','strata',oswego.table,
         {exposureColumn:'Ice cream (vanilla)',exposed:'Y',unexposed:'N',outcomeColumn:'Ill',caseValue:'Y',nonCaseValue:'N',level:95,rowsAreSubjects:true,stratumColumn:'Sex'},oswego.source],
       ['MERS: died by sex, within age class','strata',mers.table,
