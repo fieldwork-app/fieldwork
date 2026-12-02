@@ -5,6 +5,21 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.212.0 — 2026-12-02
 
+- **Fixed, from an outside review of the 0.203 to 0.210 modules** (pasted by the practitioner, 2026-12-02; each finding
+  checked against the code first, each fixed with a test that failed before):
+  - A kept literature search is validated when a workflow opens; a saved file's counts had reached Configure's markup
+    and the receipt's N3 unescaped (Find literature for terms 0.4.1).
+  - Lock forgets the passphrase held for adding a backup key; afterwards adding the key had opened the identity again.
+  - A Supabase secret key with spaces around it is refused, and every secret is saved trimmed.
+  - A workflow holding a Not retrieved decision opens, and Configure reads a decision with the retired reason
+    (Appraise works 0.1.1).
+  - IDs a migration makes stay within 80 characters: Compare point sets' parts, named by joining two IDs, had made a
+    workflow validation refused.
+  - Join table to area finds a wide file's key column on one of its columns (0.9.1).
+  - A project imported without some of its data keeps the references to it; clearing a step's data still drops its
+    reference; a large search's or appraisal's key is made once rather than on every save.
+  - Credentials' Check sends a GitHub, OpenAlex, Esri or CARTO key only to the address Fieldwork uses it at.
+  - Not taken: the review's earlier (v0.202) findings it says are still live; their list is not in the repository.
 - **Fixed, Safari (the practitioner, 2026-12-02, on 0.211.0, a screenshot):** a detached manual over a dialog, such as
   Credentials, was cut off at the dialog's edge. Inside a dialog the manual is now shown in the browser's top layer,
   where nothing clips it, and is set beside the dialog (left, right, below or above, whichever has room) so it does not

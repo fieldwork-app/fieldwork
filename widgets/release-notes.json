@@ -385,16 +385,12 @@
    "migrationFrom": []
   },
   "join_table_to_area": {
-   "version": "0.9.0",
-   "released": "2026-11-30",
+   "version": "0.9.1",
+   "released": "2026-12-02",
    "changes": [
     {
-     "kind": "minor",
-     "description": "Matches a column of ISO codes to each part's code: geoBoundaries' shapeISO, and for a country its ISO 3166-1 alpha-2 as well, so a table of OpenAlex's two-letter country codes joins to the world's countries. Chosen as id and name are, by which matches more parts; a column of codes is proposed when none is chosen. The receipt says it matched on each part's ISO code. Counts units by their ID, with their polygons beside: the world's countries are 190 of 233 units (28,236 of 31,309 polygons), where it said parts; a unit with no row is named once, not once per island. Its settings sentence says a part is found by its name, ID or ISO code."
-    },
-    {
      "kind": "fixed",
-     "description": "Configure… lists the columns of the table the last run made where none can be read up the workflow: a table from satellite files has its columns only once it is read, and the dialog showed its rows while its lists said \"Connect a table first\"."
+     "description": "An outside review of 0.203 to 0.210 (2026-12-02): with no key column named, the column is found on one column of a wide file, the one the join maps or the file's first, as Configure finds it; the run had read every column of the melted file and refused it as finer than the study area."
     }
    ],
    "breaking": false,
@@ -1096,16 +1092,12 @@
    "migrationFrom": []
   },
   "find_literature_for_terms": {
-   "version": "0.4.0",
-   "released": "2026-11-30",
+   "version": "0.4.1",
+   "released": "2026-12-02",
    "changes": [
     {
-     "kind": "minor",
-     "description": "Reads every page each source holds, where it read the first 100 works of each: OpenAlex by cursor with a key, by page number to 10,000 without one; Europe PMC by its cursor, 1,000 a page; PubMed Central 10,000 IDs, then their summaries 200 at a time, a third of a second apart. Shows how many works have come as they come; Stop keeps them and says so. The receipt states the requests each source took (fw:pagesRead) and why reading stopped before the end where it did (fw:readStoppedBecause). A search of three terms, open access, 2020 to 2025, kept 25,634 works in 282 s, where it had kept 186. Each work keeps the ISSNs its source gave, and the works table adds issn, the journal's linking ISSN (ISSN-L) where OpenAlex names it across the search, and journal, OpenAlex's name for it; venue keeps each source's spelling. Every author is kept as their source described them (OpenAlex: ORCID, institutions with ROR IDs and countries; Europe PMC: ORCID and affiliations as written; PubMed Central: names), nothing inferred from text, and Configure… saves the works as JSON lines, one a line, every field. The receipt names the works by the store that holds them, at the practitioner's choice of 2026-11-30 (naming each work would be some 400,000 statements for one search): the JSON lines as a dcat:Distribution with their SHA-256 (spdx:checksum) and count (fw:recordCount), each line in standard terms by a published JSON-LD context: the work its DOI's IRI, a dcterms:BibliographicResource, in a bibo:Journal by ISSN, its authors dcterms:creator, an ORCID iD where one is given. No media type: none is registered for JSON Lines. A work whose source gave no ISSN takes the ISSN of the one journal in the search with its name, case and spacing aside, and the new column issn_from says whether an ISSN came from its source or by journal name: PubMed Central's summaries carry none, and the Pan African Medical Journal counted as two journals."
-    },
-    {
      "kind": "fixed",
-     "description": "The works as JSON-LD give their authors in order under bibo:authorList, each also a dcterms:creator, so a query for a work's creators finds them (Copilot's review of PR #15)."
+     "description": "An outside review of 0.203 to 0.210 (2026-12-02): a kept search is read as data when a workflow opens. Each source's counts must be whole numbers, each source one Fieldwork searches, each outcome answered, refused or failed, every text a string, and each work keyed; a search that is not is refused by name. A saved file's counts had reached Configure's markup through toLocaleString, which passes a string through, and the receipt's N3 unquoted; they are also written as numbers in both now. A search's key in the payload store is made once per search rather than on every save."
     }
    ],
    "breaking": false,
@@ -1124,16 +1116,12 @@
    "migrationFrom": []
   },
   "appraise_works": {
-   "version": "0.1.0",
-   "released": "2026-11-30",
+   "version": "0.1.1",
+   "released": "2026-12-02",
    "changes": [
     {
-     "kind": "added",
-     "description": "Added. A person reads each work a search found and decides in PRISMA 2020's two stages, on its title and abstract and then its full text, naming the review's criteria it met or failed with words beside them. Each decision is kept with who and when; a changed one keeps the earlier. Configure… fills the window: the works by where they stand, and the one chosen with its DOI to open, its abstract where kept, and a decision at each stage. The receipt gives the counts a PRISMA flow needs."
-    },
-    {
      "kind": "fixed",
-     "description": "A full text not had is Not retrieved, its own outcome and count (PRISMA 2020's reports sought and not retrieved), not an exclusion criterion: a report never read was counted as assessed and excluded. A decision saved with \"Full text not available\" alone reads as not retrieved."
+     "description": "An outside review of 0.203 to 0.210 (2026-12-02): a workflow holding a Not retrieved decision opens; validation had refused it, so a session holding one rolled back on Apply and a saved workflow did not reopen. Configure names a decision's reasons from every criterion, retired ones included, where it threw on \"Full text not available\", and shows Not retrieved as such rather than as Excluded. A kept appraisal's key in the payload store is made once per appraisal rather than on every save."
     }
    ],
    "breaking": false,

@@ -68,8 +68,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
 - **0.212, opened 2026-12-02** on 0.211's branch while PR #16 awaits merging (the practitioner: *"We should do the next
   batch and fold in the PR comments for the next review in that next batch."*). Copilot's further comments on #16 are
   fixed here, not on #16. In order:
-  00. An outside review of the 0.203–0.210 modules (pasted by the practitioner, 2026-12-02), each finding checked against
-     the code before it was accepted; all nine held, one minor. Each fixed with a test that fails first:
+  00. **Done 2026-12-02.** An outside review of the 0.203–0.210 modules (pasted by the practitioner, 2026-12-02), each
+     finding checked against the code before it was accepted; all nine held, one minor. Each fixed with a test that
+     failed first (CHANGELOG 0.212.0):
      - Appraise works: `validateWorkflow` refuses a "not-retrieved" decision (core.ts, the decisions check), so a session
        holding one is rolled back on Apply and a saved workflow with one does not reopen; the decision's own line looks
        its reasons up in the current criteria only and throws on the retired "full-text-not-available".
