@@ -23,7 +23,8 @@ range; their claims named a file and line. The author of this audit then read th
 - **Read:** the reader read it in the code; not re-read here.
 - **Inferred:** reasoned, not read or run.
 
-No check was run for this audit, except epiR once on check 58's case of a stratum where everyone is a case.
+No check was run for this audit. Run once each: epiR on check 58's case of a stratum where everyone is a case, and
+R's `gnm` on check 37's first case.
 
 ## The answer in short
 
@@ -59,7 +60,7 @@ Named by area and number, as the practitioner asked on 2026-12-02.
 | hardening-3 | 05 area | The reference, Σ(λ₂−λ₁)(2+sin φ₁+sin φ₂)R²/2 (`check_05_area.py:43-47`), is the formula Fieldwork's library uses: the 2 sums to nothing round a closed ring, and the rest regroups to the running-triple form. The docstring (`:38-40`) says it is a different expression. The geodesic area beside it is reported and never judged | confirmed (the algebra checked here) |
 | hardening-4 | 27 rate ratio | Events and person-time are taken from Fieldwork's output (`check_27_rate_ratio.py:79-80`), not from the input tables its fixture holds; a wrong sum in Fieldwork would be compared with itself. Its z criterion compares scipy with the literal 1.96 (`:120-121`), not with Fieldwork; check 30 does the same (`check_30_two_by_two.py:179-180`) | confirmed (27); read (30) |
 | hardening-5 | 42 sea-level heights | Walks Fieldwork's facility list (`check_42_sea_level_heights.py:104`) and never compares it with the input's 194; a dropped facility passes. The value compared is Fieldwork's; the lab's own AR6 extract, which holds the right figure, is not read. One of eight sites is inside the window, so "nearest site" is always the same | confirmed |
-| hardening-6 | 37, 38 regression strata, lag models | Strata with no case are dropped before fitting, following Fieldwork (`check_37_regression_strata.py:63-65`, `check_38_lag_models.py:79-80`). The slopes do not change; the Pearson-scaled standard errors may, through the residual degrees of freedom. R's `gnm` with `eliminate`, the reference the method comes from, is not installed here, so which convention it keeps was not run | read; the effect inferred |
+| hardening-6 | 37, 38 regression strata, lag models | Strata with no case are dropped before fitting, following Fieldwork (`check_37_regression_strata.py:63-65`, `check_38_lag_models.py:79-80`). Run in R's `gnm` 1.1.5 (`eliminate`, quasi-Poisson) on check 37's first case: the slope is the same either way (0.0375289257); keeping the 16 strata with no case, as `gnm` does by default, gives dispersion 5.249 on 1,231 degrees of freedom and a standard error of 0.006556, against 5.467, 1,182 and 0.006690 without them, which is Fieldwork's. Fieldwork's is the larger interval, and defensible: those strata hold no information, and counting their rows narrows the interval. But it is a convention, copied by the check, stated in neither | run (2026-12-02) |
 | hardening-7 | 47 QR links | "segno agrees on size" cannot fail: segno is given Fieldwork's version (`check_47_qr_links.py:81,84`). Whether Fieldwork picks the smallest version is not checked | read |
 | hardening-8 | 53 detect unusual counts | Where R's surveillance package disagrees (C3), the anchor is not judged (`check_53:225`). The defaults are copied by hand from Fieldwork (`:57-58`) | read |
 | hardening-9 | 31 area join | Its unit rule was changed to Fieldwork's after it disagreed at 0.200.0 (4eb4cb0). Rates are Fieldwork's output, so `minimumDenominator` is never checked | read |
@@ -95,8 +96,9 @@ Each as a branch and a PR, with Copilot's review, merged by the practitioner. In
 6. **Published answers asserted** where the fixture already holds them (33, 22).
 7. **Stale and unkept claims:** run 23 and 50 again or say why not; give the Node checks a verdict and an exit code;
    implement or remove 57's refusal and 15's assertion; reword 08.
-8. **Checks 37 and 38:** settle the degrees of freedom against R's `gnm`, which needs installing (a download, so
-   asked first).
+8. **Checks 37 and 38:** state the convention in the check and in Fieldwork's method text, and assert `gnm`'s
+   figures for both conventions, so a change to either is seen (`gnm` installed 2026-12-02, the practitioner agreeing
+   to downloads from CRAN).
 
 ## Lab changes through pull requests
 
