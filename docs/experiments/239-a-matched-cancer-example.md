@@ -2,7 +2,8 @@
 
 _Created 2026-12-02 · Updated 2026-12-02_
 
-**Status:** asked. Three column meanings wait on Breslow and Day's monograph, a download not yet made.
+**Status:** asked. Two of the three undescribed columns settled from Breslow and Day's Appendix III (2026-12-02); the
+conjugated oestrogen dose's codes wait on the monograph's page I.178, in a chapter not yet read.
 
 ## The question
 
@@ -27,12 +28,12 @@ Columns, as the package spells and describes them:
 | `set` | case-control set | yes |
 | `d` | 1 case, 0 control | yes |
 | `gall`, `hyp`, `ob` | gall bladder disease, hypertension, obesity: No, Yes | yes; `ob` is empty in 19 rows |
-| `est` | No, Yes, with no description | **no**: read as oestrogen use ever, to be confirmed in the monograph |
-| `dur` | duration of conjugated oestrogen therapy, levels 0 to 4 | **no**: what each level spans is not given |
+| `est` | No, Yes, with no description | **yes**: Appendix III heads it *ESTROGEN (ANY) USE* |
+| `dur` | duration of conjugated oestrogen therapy, levels 0 to 4 | **from the data, not the book**: in `bdendo`, level 0 is 0 months, 1 is 1 to 11, 2 is 12 to 46, 3 is 48 to 92, 4 is 96 |
 | `non` | use of non-oestrogen drugs | yes |
-| `duration` | months of oestrogen therapy | yes; 96 looks like a ceiling, to be confirmed |
+| `duration` | months of oestrogen therapy | **yes**: Appendix III prints *96+*, so 96 means 96 months or more |
 | `age`, `agegrp`, `age3` | age, in years and in two groupings | yes |
-| `cest` | conjugated oestrogen dose, levels 0 to 3 | **no**: the doses are not given; empty in 4 rows |
+| `cest` | conjugated oestrogen dose, levels 0 to 3 | **no**: Appendix III heads it *DOSE (SEE CODE)*; the code is on page I.178 (the book's index), not in the appendices. In `bdendo`, every non-user is 0, and 23 users are 0 too, which reads as users of another oestrogen. Empty in 4 rows of `bdendo11` |
 
 Undescribed columns are a finding, not a gap to fill by guessing: the example's data dictionary carries the package's
 words, and the monograph's where it settles a column, each with its source.
@@ -46,7 +47,10 @@ with its exact interval and McNemar's test, are what the example will compute an
 ## The steps
 
 1. **Settle the three columns** from Breslow and Day, IARC Scientific Publications No. 32 (1980), which IARC offers
-   free at publications.iarc.who.int. A download, so asked first.
+   free at publications.iarc.who.int. The appendices chapter (`SP32_vol1-8.pdf`, 1.6 MB) was downloaded on 2026-12-02
+   with the practitioner's agreement and read: `est` and `duration` settled. `cest`'s code is on page I.178, in another
+   chapter: a second download, asked first. The book's terms of reuse were not read, so no page of it goes into a
+   repository.
 2. **An example repository**, `example-1976-los-angeles-endometrial`, holding `bdendo11` as the package gives it, its
    licence (GPL-2, share-alike, kept apart from other licences) and a data dictionary.
 3. **The workflow:** Table input, Two-by-two with `est` as exposure and `set` as the matched-set column, a study design
