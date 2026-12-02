@@ -3987,7 +3987,7 @@
   {
    "id": "urn:fieldwork:widget:detect_unusual_counts",
    "nodeType": "detect_unusual_counts",
-   "currentVersion": "0.3.1",
+   "currentVersion": "0.4.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4008,6 +4008,11 @@
      "version": "0.3.1",
      "path": "widgets/releases/detect_unusual_counts/0.3.1.json",
      "sha256": "2415b545ee966ece1deaaeaff121ead1bb4b7ecaf8584d730a99ade4ba13578b"
+    },
+    {
+     "version": "0.4.0",
+     "path": "widgets/releases/detect_unusual_counts/0.4.0.json",
+     "sha256": "3888db31ab83a0442a8576343b3cf20267c65d979e4c67af13cb0d4a350540c6"
     }
    ]
   },

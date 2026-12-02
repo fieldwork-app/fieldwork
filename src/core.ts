@@ -193,7 +193,7 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
     // predicted a declaration would buy. Experiment 154.
     inputs:[['records','table'],['design','design']],output:'table'},
   rate:{title:'Rate with a denominator',group:'Epidemiology',icon:'÷',color:'teal',description:'Divide counts by a declared population at risk, stating what the denominator counts',inputs:[['records','points']],output:'table'},
-  detect_unusual_counts:{title:'Detect unusual counts',group:'Epidemiology',icon:'⚑',color:'teal',description:'Flag the periods whose count passes a threshold set from the series\' own past: EARS C1, C2 or C3, CUSUM or EWMA',inputs:[['records','table']],output:'table'},
+  detect_unusual_counts:{title:'Detect unusual counts',group:'Epidemiology',icon:'⚑',color:'teal',description:'Flag the periods whose count passes a threshold set from the series\' own past: EARS C1, C2 or C3, CUSUM, EWMA, Farrington flexible or historical limits',inputs:[['records','table']],output:'table'},
   case_series:{title:'Cases by period',group:'Epidemiology',icon:'▦',color:'teal',description:'Count cases by day, week, month, day of the week or month of the year, by a declared kind of date',inputs:[['points','points']],output:'table'},
   slr_extract_import:{title:'Sea-level projection extract',group:'Sources',icon:'≈',color:'blue',description:'Declare an imported long-format table as a bounded extract of published AR6 projections',inputs:[['projections','table']],output:'table'},
   slr_site_assignment:{title:'Assign projection site',group:'Spatial operations',icon:'⊕',color:'teal',description:'Assign each point its nearest published projection site and record the distance',inputs:[['points','points'],['sites','points'],['projections','table']],output:'table'},

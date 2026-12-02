@@ -8,7 +8,7 @@ import type {Escape,ParamsByType} from './types.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {openConfigDialog} from './config-dialog.js';
 import {openWalkthrough,type Walkthrough} from './table-walkthrough.js';
-import {detect,detectTable,detectSentence,detectSettings,METHOD_NAMES,DETECT_DEFAULTS,type DetectMethod,type DetectTableResult} from './aberration.js';
+import {detect,detectTable,detectSentence,detectSettings,defaultAlpha,METHOD_NAMES,DETECT_DEFAULTS,DETECT_METHODS,SEASONAL_METHODS,type DetectMethod,type DetectTableResult} from './aberration.js';
 
 type Params=ParamsByType['detect_unusual_counts'];
 export type DetectDraft=Omit<Params,'label'>;
@@ -16,15 +16,18 @@ const n=(x:number)=>x.toLocaleString('en');
 const num=(x:number|null|undefined,places=2)=>x===null||x===undefined?'':Number.isInteger(x)?n(x):x.toFixed(places);
 
 /** What the method compares each period with, and the threshold, in one sentence. */
-export function detectSettingsSentence(p:Pick<Params,'method'|'timeField'|'groupField'|'baseline'|'alpha'|'minSigma'|'baselinePeriods'|'k'|'h'|'reset'|'lambda'|'L'>):string{
+export function detectSettingsSentence(p:Pick<Params,'method'|'timeField'|'groupField'|'baseline'|'alpha'|'minSigma'|'baselinePeriods'|'k'|'h'|'reset'|'lambda'|'L'|'periodsPerYear'|'years'|'window'>):string{
   if(!p.timeField)return 'Flags the periods whose count passes a threshold, once the column holding each period is chosen.';
   const s=detectSettings(p),by=p.groupField?`, one series for each "${p.groupField}"`:'';
   const what=p.method==='ears-c1'?`each period against the ${s.baseline} before it`
     :p.method==='ears-c2'?`each period against the ${s.baseline} ending 3 periods before it`
     :p.method==='ears-c3'?`each period and the 2 before it against the ${s.baseline} ending 3 periods before each`
     :p.method==='cusum'?`each period's excess over the mean of the first ${s.baselinePeriods}, added up (k ${s.k}, signal at ${s.h}${s.reset?', then from 0 again':''})`
-    :`a smoothed level (λ ${s.lambda}) against the mean of the first ${s.baselinePeriods}, signal past ${s.L} standard deviations`;
-  return `${METHOD_NAMES[p.method]}: ${what}${p.method.startsWith('ears')?`, signal at α ${s.alpha}`:''}, by "${p.timeField}"${by}.`;
+    :p.method==='ewma'?`a smoothed level (λ ${s.lambda}) against the mean of the first ${s.baselinePeriods}, signal past ${s.L} standard deviations`
+    :p.method==='historical-limits'?`each period's last 4 weeks against the 4-week counts around the same weeks of the past ${s.years} years`
+    :`each period against the same week, ±${s.window}, in each of the past ${s.years} years of ${s.periodsPerYear} periods`
+      +(p.method==='farrington-noufaily'?', and the rest of those years in 10 seasonal blocks':'');
+  return `${METHOD_NAMES[p.method]}: ${what}${p.method==='cusum'||p.method==='ewma'?'':`, signal at α ${s.alpha}`}, by "${p.timeField}"${by}.`;
 }
 
 /** THE PERIODS' COLUMN, proposed: a column named for time, else the first. */
@@ -69,6 +72,9 @@ const COMPUTATION:Record<DetectMethod,[string,string]>={
   'ears-c3':['C2’s excess over 1, added over the day and the 2 before it','z(1−α), the line the sum must pass'],
   cusum:['the CUSUM sum: each day’s excess over the expected level, added up, never below 0','h, the decision interval'],
   ewma:['the smoothed level: each day weighted with the level before it','its limit, narrow at first, widening to steady'],
+  farrington:['the score: how far the count is from the expected one, as a share of the way to the upper limit','1, the score at the upper limit'],
+  'farrington-noufaily':['the score: how far the count is from the expected one, as a share of the way to the upper limit','1, the score at the upper limit'],
+  'historical-limits':['the count of the last 4 weeks','its upper limit, from the same weeks of past years'],
 };
 export function detectMethodChart(found:DetectTableResult,series:string,method:DetectMethod,esc:Escape):string{
   const rows=found.table.rows.filter(r=>found.table.keys.length===2||String(r.key[found.table.keys[1]!])===series);
@@ -96,7 +102,8 @@ export function detectMethodChart(found:DetectTableResult,series:string,method:D
 
 /** SHOW ME HOW, for the method chosen: EARS C1 day by day against the days before it, or the others' computation. */
 export function detectWalkthrough(method:DetectMethod='ears-c1'):Walkthrough{
-  if(method!=='ears-c1')return computationWalkthrough(method);
+  if(SEASONAL_METHODS.includes(method))return seasonalWalkthrough(method);
+  if(method!=='ears-c1')return computationWalkthrough(method as Exclude<DetectMethod,'ears-c1'|'farrington'|'farrington-noufaily'|'historical-limits'>);
   const counts=[3,4,2,3,5,3,4,9,4,3],days=counts.map((_,i)=>`day ${i+1}`);
   const rows=detect(counts,{method:'ears-c1',baseline:3,alpha:0.001});
   const steps:Walkthrough['steps']=[{text:'A made-up example: ten days of counts. EARS C1 holds each day to the days just before it: their mean, '
@@ -119,11 +126,31 @@ export function detectWalkthrough(method:DetectMethod='ears-c1'):Walkthrough{
 }
 
 /** The other methods on the same ten made-up days: the statistic each day, its limit, and whether it signals. */
-function computationWalkthrough(method:Exclude<DetectMethod,'ears-c1'>):Walkthrough{
+/** THE SEASONAL METHODS, on six made-up years of weekly counts: the weeks the method reads for the last week, what it
+ *  expects, its upper limit, and whether the last week signals. Ten days cannot show a method that reads past years. */
+function seasonalWalkthrough(method:DetectMethod):Walkthrough{
+  const N=52*6+1,counts=Array.from({length:N},(_,t)=>Math.round(12+6*Math.sin(2*Math.PI*t/52)+((t*7919)%5)-2));
+  counts[N-1]=counts[N-1]!+14;
+  const rows=detect(counts,{method}),last=rows[N-1]!,f=52,week=(t:number)=>`year ${Math.floor(t/f)+1}, week ${(t%f)+1}`;
+  const refs:number[]=[];
+  if(method==='historical-limits'){for(let y=5;y>=1;y--)for(let o=-7;o<=4;o++)refs.push(N-1-y*f+o);}
+  else for(let y=5;y>=1;y--)for(let o=-3;o<=3;o++)refs.push(N-1-y*f+o);
+  const intro=method==='historical-limits'
+    ?'Historical limits add the last 4 weeks and hold that count to the 4-week counts around the same weeks in each of the past 5 years: 15 of them. The limit is their mean plus z(1 − α/2) standard deviations, widened a little for having only 15.'
+    :`Farrington flexible reads the same week, and 3 either side, in each of the past 5 years: 35 weeks. It fits a model to them${method==='farrington-noufaily'?', and with Noufaily’s settings to the rest of those years too, in 10 seasonal blocks,':''} with a trend only where it is clear, weighs down any past week that was itself unusual, and sets an upper limit from the expected count and its spread.`;
+  return {title:`${METHOD_NAMES[method]}, on a made-up example`,resultColumns:['week','count'],
+    steps:[{text:`A made-up example: six years of weekly counts with a yearly rise and fall, and a jump in the last week. ${intro}`,marks:[]},
+      {text:`The weeks it reads for ${week(N-1)}: ${refs.length} past weeks, the counts in the table.`,marks:[]},
+      {text:`It expects ${num(last.expected)}${method==='historical-limits'?' over 4 weeks':''}; its upper limit is ${num(last.threshold)}. `
+        +`${method==='historical-limits'?`The last 4 weeks hold ${num(last.statistic)}`:`The week holds ${num(last.observed)}`}, so it ${last.signal?'signals':'does not signal'}.`,marks:[]}],
+    tables:[{label:'The weeks read',columns:['week','count'],rows:refs.map(t=>[week(t),String(counts[t])])}]};
+}
+
+function computationWalkthrough(method:Exclude<DetectMethod,'ears-c1'|'farrington'|'farrington-noufaily'|'historical-limits'>):Walkthrough{
   const counts=[3,4,2,3,5,3,4,9,8,3],days=counts.map((_,i)=>`day ${i+1}`);
   const settings={method,...(method.startsWith('ears')?{baseline:3}:{baselinePeriods:4})};
   const rows=detect(counts,settings);
-  const intro:Record<Exclude<DetectMethod,'ears-c1'>,string>={
+  const intro:Record<Exclude<DetectMethod,'ears-c1'|'farrington'|'farrington-noufaily'|'historical-limits'>,string>={
     'ears-c2':'EARS C2 holds each day to the 3 days ending 3 before it: the 2 days just before are left out, so the start of a rise does not lift its own threshold. Its statistic is the count in standard deviations above that mean; it signals past z(1−α) = 3.09.',
     'ears-c3':'EARS C3 adds up, over the day and the 2 before it, how far C2’s statistic passes 1, and signals where the sum passes z(1−α) = 1.96. Slower to start, steadier once it does.',
     cusum:`CUSUM takes the mean of the first 4 days as the expected level, ${num(rows[0]!.expected)}. Each day after, it adds the day’s excess, standardized and less k = 1.04, to a running sum that never falls below 0; it signals where the sum reaches h = 2.26.`,
@@ -142,13 +169,16 @@ function computationWalkthrough(method:Exclude<DetectMethod,'ears-c1'>):Walkthro
 }
 
 interface DetectView {step:string;table?:DataTable;source:string;initial:DetectDraft;apply:(d:DetectDraft)=>void}
-const METHODS:DetectMethod[]=['ears-c1','ears-c2','ears-c3','cusum','ewma'];
+const METHODS:DetectMethod[]=DETECT_METHODS;
 const HELP:Record<DetectMethod,string>={
   'ears-c1':'Each period against the mean of the periods just before it. Quick to react; a slow rise lifts its own baseline.',
   'ears-c2':'As C1, with 2 periods left out before the baseline, so the start of a rise does not lift its own threshold.',
   'ears-c3':'Adds up C2’s excess over the period and the 2 before it: slower to signal, steadier once it does.',
   cusum:'Adds up each period’s excess over a fixed expected level, so small rises that persist add up to a signal.',
-  ewma:'A weighted average that leans on recent periods, held to limits set from a fixed baseline: for slow shifts.'};
+  ewma:'A weighted average that leans on recent periods, held to limits set from a fixed baseline: for slow shifts.',
+  farrington:'Each period against the same weeks in past years, by a model with a trend only where it is clear. Needs the years before.',
+  'farrington-noufaily':'As Farrington flexible, reading the whole of each past year in seasonal blocks, and a negative binomial limit (Noufaily 2013).',
+  'historical-limits':'The last 4 weeks against the same 4 weeks of the past 5 years: the CDC’s method for weekly notifiable diseases.'};
 
 export function openDetectConfig(view:DetectView,esc:Escape):void{
   // THE FILE'S COLUMNS (2026-11-30): a melted table's measure key holds its column names and is no period or series.
@@ -170,8 +200,13 @@ export function openDetectConfig(view:DetectView,esc:Escape):void{
         +METHODS.map(m=>`<option value="${m}"${m===d.method?' selected':''}>${esc(METHOD_NAMES[m])}</option>`).join('')+`</select><small>${esc(HELP[d.method])}</small></div>`
         +(d.method.startsWith('ears')
           ?field('detect-baseline','Periods in the baseline',d.baseline,DETECT_DEFAULTS.baseline,'1')
-            +field('detect-alpha','False-alarm rate α',d.alpha,d.method==='ears-c3'?DETECT_DEFAULTS.alphaC3:DETECT_DEFAULTS.alphaC12,'any','Smaller: fewer false alarms, and later signals.')
+            +field('detect-alpha','False-alarm rate α',d.alpha,defaultAlpha(d.method),'any','Smaller: fewer false alarms, and later signals.')
             +field('detect-min-sigma','Least standard deviation',d.minSigma,DETECT_DEFAULTS.minSigma,'any','Above 0, a baseline of equal counts does not signal on every rise.')
+          :SEASONAL_METHODS.includes(d.method)
+          ?field('detect-periods-per-year','Periods in a year',d.periodsPerYear,DETECT_DEFAULTS.periodsPerYear,'1',d.method==='historical-limits'?'52: the method is for weekly counts.':'52 for weeks, 12 for months.')
+            +field('detect-years','Years of the past read',d.years,DETECT_DEFAULTS.years,'1','The first periods watched are those with this many years before them.')
+            +(d.method==='historical-limits'?'':field('detect-window','Periods either side of the same week',d.window,DETECT_DEFAULTS.window,'1'))
+            +field('detect-alpha','False-alarm rate α',d.alpha,defaultAlpha(d.method),'any','Smaller: fewer false alarms, and later signals.')
           :field('detect-baseline-periods','Baseline: the first periods',d.baselinePeriods,DETECT_DEFAULTS.baselinePeriods,'1','Their mean is the expected level; choose periods with no outbreak in them.')
             +(d.method==='cusum'
               ?field('detect-k','Slack k',d.k,DETECT_DEFAULTS.k)+field('detect-h','Signal at h',d.h,DETECT_DEFAULTS.h)
@@ -209,6 +244,7 @@ export function openDetectConfig(view:DetectView,esc:Escape):void{
       numeric('#detect-baseline','baseline');numeric('#detect-alpha','alpha');numeric('#detect-min-sigma','minSigma');
       numeric('#detect-baseline-periods','baselinePeriods');numeric('#detect-k','k');numeric('#detect-h','h');
       numeric('#detect-lambda','lambda');numeric('#detect-L','L');
+      numeric('#detect-periods-per-year','periodsPerYear');numeric('#detect-years','years');numeric('#detect-window','window');
       on('#detect-reset',el=>{if(el.checked)d.reset=true;else delete d.reset;});
     },
     apply:d=>view.apply(d),

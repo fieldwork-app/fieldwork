@@ -11,9 +11,16 @@
  *  - EWMA: Roberts SW. Control chart tests based on geometric moving averages. Technometrics 1959;1:239–250; the limits as
  *    in Montgomery's Introduction to Statistical Quality Control, with the factor that widens them from the start.
  *
+ *  - Farrington flexible, with its defaults or Noufaily's settings, and the CDC's historical limits: the same season in
+ *    earlier years (0.212 item 4; farrington.ts, ported from R's surveillance and checked against it number for number).
+ *
  *  A threshold is a decision about false alarms, stated (α, h, L); nothing here says a signal is an outbreak. */
+import {farrington,historicalLimits,NOUFAILY_SETTINGS} from './farrington.js';
 
-export type DetectMethod='ears-c1'|'ears-c2'|'ears-c3'|'cusum'|'ewma';
+export type DetectMethod='ears-c1'|'ears-c2'|'ears-c3'|'cusum'|'ewma'|'farrington'|'farrington-noufaily'|'historical-limits';
+export const DETECT_METHODS:DetectMethod[]=['ears-c1','ears-c2','ears-c3','cusum','ewma','farrington','farrington-noufaily','historical-limits'];
+/** The methods that compare a period with the same season in earlier years. */
+export const SEASONAL_METHODS:readonly DetectMethod[]=['farrington','farrington-noufaily','historical-limits'];
 export interface DetectSettings {
   method:DetectMethod;
   /** EARS: periods in the baseline (7). */ baseline?:number;
@@ -23,6 +30,8 @@ export interface DetectSettings {
   /** CUSUM: the slack subtracted each period (1.04) and the decision interval (2.26), R's defaults. */ k?:number; h?:number;
   /** CUSUM: start again from zero after a signal. */ reset?:boolean;
   /** EWMA: the weight on the newest period (0.3) and the width of the limit in standard deviations (3). */ lambda?:number; L?:number;
+  /** Farrington, historical limits: periods in a year (52), years of the past read (5), and, for Farrington, the periods
+   *  either side of the same week (3). Historical limits are defined for weeks only. */ periodsPerYear?:number; years?:number; window?:number;
 }
 export interface DetectRow {
   /** Position in the series. */ index:number; observed:number;
@@ -35,7 +44,11 @@ export interface DetectRow {
   signal:boolean|null;
 }
 
-export const DETECT_DEFAULTS={baseline:7,alphaC12:0.001,alphaC3:0.025,minSigma:0,baselinePeriods:7,k:1.04,h:2.26,lambda:0.3,L:3} as const;
+export const DETECT_DEFAULTS={baseline:7,alphaC12:0.001,alphaC3:0.025,minSigma:0,baselinePeriods:7,k:1.04,h:2.26,lambda:0.3,L:3,
+  alphaFarrington:0.05,alphaHistorical:0.025,periodsPerYear:52,years:5,window:3} as const;
+/** The α a method uses where none is given. */
+export const defaultAlpha=(m:DetectMethod)=>m==='ears-c3'?DETECT_DEFAULTS.alphaC3:m==='farrington'||m==='farrington-noufaily'?DETECT_DEFAULTS.alphaFarrington
+  :m==='historical-limits'?DETECT_DEFAULTS.alphaHistorical:DETECT_DEFAULTS.alphaC12;
 
 /** The standard normal quantile: Acklam's rational approximation, refined by one Halley step. Agrees with R's qnorm to
  *  about 2e-8 at the α used here, the error of the erfc it refines against; a threshold moves by that times the sd. */
@@ -68,10 +81,15 @@ const empty=(index:number,observed:number):DetectRow=>({index,observed,expected:
 /** Validates the settings and says what is wrong in words; returns them with the defaults filled. */
 export function detectSettings(s:DetectSettings):Required<Omit<DetectSettings,'reset'>>&{reset:boolean}{
   const v={method:s.method,baseline:s.baseline??DETECT_DEFAULTS.baseline,
-    alpha:s.alpha??(s.method==='ears-c3'?DETECT_DEFAULTS.alphaC3:DETECT_DEFAULTS.alphaC12),minSigma:s.minSigma??DETECT_DEFAULTS.minSigma,
+    alpha:s.alpha??defaultAlpha(s.method),minSigma:s.minSigma??DETECT_DEFAULTS.minSigma,
     baselinePeriods:s.baselinePeriods??DETECT_DEFAULTS.baselinePeriods,k:s.k??DETECT_DEFAULTS.k,h:s.h??DETECT_DEFAULTS.h,reset:!!s.reset,
-    lambda:s.lambda??DETECT_DEFAULTS.lambda,L:s.L??DETECT_DEFAULTS.L};
-  if(!['ears-c1','ears-c2','ears-c3','cusum','ewma'].includes(v.method))throw new Error('Choose a method: EARS C1, C2 or C3, CUSUM or EWMA.');
+    lambda:s.lambda??DETECT_DEFAULTS.lambda,L:s.L??DETECT_DEFAULTS.L,
+    periodsPerYear:s.periodsPerYear??DETECT_DEFAULTS.periodsPerYear,years:s.years??DETECT_DEFAULTS.years,window:s.window??DETECT_DEFAULTS.window};
+  if(!DETECT_METHODS.includes(v.method))throw new Error('Choose a method: EARS C1, C2 or C3, CUSUM, EWMA, Farrington flexible or historical limits.');
+  if(!Number.isInteger(v.periodsPerYear)||v.periodsPerYear<2)throw new Error('Periods in a year is a whole number, 2 or more: 52 for weeks, 12 for months.');
+  if(!Number.isInteger(v.years)||v.years<1)throw new Error('Years of the past is a whole number, 1 or more.');
+  if(!Number.isInteger(v.window)||v.window<0||2*v.window+1>=v.periodsPerYear)throw new Error('The window either side is a whole number, 0 or more, and less than half a year.');
+  if(v.method==='historical-limits'&&v.periodsPerYear!==52)throw new Error('Historical limits are defined for weekly counts: 52 periods a year.');
   if(!Number.isInteger(v.baseline)||v.baseline<3)throw new Error('An EARS baseline is 3 periods or more.');
   if(!(v.alpha>0&&v.alpha<0.5))throw new Error('The false-alarm rate α is between 0 and 0.5.');
   if(!(v.minSigma>=0))throw new Error('The least standard deviation is 0 or more.');
@@ -85,6 +103,18 @@ export function detectSettings(s:DetectSettings):Required<Omit<DetectSettings,'r
 export function detect(series:readonly number[],settings:DetectSettings):DetectRow[]{
   const s=detectSettings(settings),n=series.length;
   if(series.some(x=>!Number.isFinite(x)||x<0))throw new Error('A count is a number, 0 or more, in every period.');
+  // THE SAME SEASON IN EARLIER YEARS (farrington.ts): before enough years, nothing is watched.
+  if(s.method==='farrington'||s.method==='farrington-noufaily'){
+    const rows=farrington(series,{periodsPerYear:s.periodsPerYear,years:s.years,window:s.window,alpha:s.alpha,recentLeftOut:s.window,
+      ...(s.method==='farrington-noufaily'?NOUFAILY_SETTINGS:{})});
+    return rows.map((r,t)=>r.score===null?empty(t,series[t]!):{index:t,observed:series[t]!,expected:r.expected,threshold:r.upper,
+      statistic:r.score,limit:1,signal:r.signal});
+  }
+  if(s.method==='historical-limits'){
+    const rows=historicalLimits(series,{periodsPerYear:s.periodsPerYear,years:s.years,alpha:s.alpha});
+    return rows.map((r,t)=>r.count===null?empty(t,series[t]!):{index:t,observed:series[t]!,expected:r.mean,threshold:r.upper,
+      statistic:r.count,limit:r.upper,signal:r.signal});
+  }
   const z=normalQuantile(1-s.alpha);
   if(s.method==='ears-c1'||s.method==='ears-c2'||s.method==='ears-c3'){
     const lag=s.method==='ears-c1'?1:3;
@@ -134,7 +164,8 @@ export function detect(series:readonly number[],settings:DetectSettings):DetectR
 }
 
 /** THE NAMES THE PRACTITIONER READS, in the dialog, the table and the receipt. */
-export const METHOD_NAMES:Record<DetectMethod,string>={'ears-c1':'EARS C1','ears-c2':'EARS C2','ears-c3':'EARS C3',cusum:'CUSUM',ewma:'EWMA'};
+export const METHOD_NAMES:Record<DetectMethod,string>={'ears-c1':'EARS C1','ears-c2':'EARS C2','ears-c3':'EARS C3',cusum:'CUSUM',ewma:'EWMA',
+  farrington:'Farrington flexible','farrington-noufaily':'Farrington flexible, Noufaily’s settings','historical-limits':'Historical limits (CDC)'};
 export const MEASURES=['observed','expected','threshold','statistic','limit','signal'] as const;
 
 export interface DetectTableSettings extends DetectSettings {timeField:string;groupField?:string}

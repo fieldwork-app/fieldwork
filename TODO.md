@@ -116,7 +116,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      Angeles endometrial cancer example (below), an experiment first.
   3. **Done 2026-12-02** (Raster input 0.17.0). WorldPop's list moved to R2025A (item 6 below): the totals were already
      there (2026-11-11); added, age and sex and the 1 km files.
-  4. Farrington flexible, then historical limits, in Detect unusual counts, checked against R's `surveillance`.
+  4. **Done 2026-12-02** (Detect unusual counts 0.4.0; experiment 228's section of that date). Farrington flexible, then
+     historical limits, in Detect unusual counts, checked against R's `surveillance`.
   5. The Sierra Leone heat map: measles by district and month.
   6. Fewer satellite files read per period: the clear-day file opened where nothing reads it, 48 files measured before
      and after.

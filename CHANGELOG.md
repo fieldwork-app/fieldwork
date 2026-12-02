@@ -59,6 +59,9 @@ shown in a local build is not a claim that it has been published.
   panel and the write-up figure, with no p value above an estimate. Where the smallest expected count is under 5 its
   label says Fisher's exact test applies. Wording from STROBE and ICMJE, quoted in experiment 237; the departure from an
   earlier engine of the practitioner's own, which promotes Fisher's p, is recorded there.
+- **Detect unusual counts: the same season in earlier years** (0.4.0): Farrington flexible, with its defaults or
+  Noufaily's settings, and the CDC's historical limits, checked against R's `surveillance` to 1e-7 with the same
+  signals. One `surveillance` behaviour is kept and said: its dispersion after reweighting (experiment 228).
 - **Two-by-two's figure laid out as tables** (the practitioner, 2026-12-02, a screenshot): inset from the panel's edge,
   each table as wide as its content, and each count of the pairs, strata and estimates in its own cell of its row.
 - **WorldPop by age and sex, and at 1 km** (Raster input 0.17.0): Configure… offers, beside everyone of all ages, one sex

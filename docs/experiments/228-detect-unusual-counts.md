@@ -139,7 +139,33 @@ Surveillance Program (NSSP): *"Both ICD-10, ICD-11, with free text"*, and SNOMED
 What it does not establish: that the definitions suit any real district; how far an exclusion reaches, which these
 visits cannot tell apart; that the ICD-11 translation is the only reasonable one.
 
+## The same season in earlier years, 2026-12-02 (0.212 item 4)
+
+Farrington flexible and the CDC's historical limits, proposed 2026-11-21 and taken into 0.212. Written in
+`src/farrington.ts` from R's `surveillance` 1.25.0 as R prints its functions (`farringtonFlexible`,
+`algo.farrington.*`, `algo.cdc`), the package installed from CRAN with the practitioner's agreement, so the two can be
+compared number for number. Three methods: Farrington flexible with its defaults (b 5 years, w 3, α 0.05, the delta
+limit on the 2/3 power scale), with Noufaily's settings (10 seasonal blocks, the last 26 periods left out, a negative
+binomial limit), and historical limits (five years, fifteen four-week counts, α 0.025).
+
+**Checked** (`tests/farrington.test.mjs`) against R on seven years of simulated weekly counts with a seeded outbreak
+and a lone spike, made by a seeded R script, so no one's data: upper limits, expected counts and dispersion within 1e-7
+relative and every alarm the same, with both Farrington settings (9 and 8 alarms); historical limits' counts and limits
+exact and the same 11 alarms. And in the step itself: R's signals, period by period.
+
+**A finding about `surveillance`.** After reweighting, `algo.farrington.fitGLM.flexible` replaces the fitted model's
+working weights with the reweighting weights ω. `summary.glm` and `predict.glm`, which the trend test and the
+prediction's standard error use, then take the dispersion as Σ ω (y − μ)²/μ² over the residual degrees of freedom,
+where the model's own is Σ ω μ (y − μ)²/μ. At week 268 of the test series the first is 0.17, against φ = 2.80. A trend
+is kept more readily (there, p 0.007), and the limit's allowance for the prediction's uncertainty is smaller. Kept, so
+Fieldwork gives what an epidemiologist using R gets, and said in the step's manual. Whether to depart from it, as the
+step departs from R's EARS C3, is the practitioner's to decide.
+
+**A simplification, stated:** a year is exactly the periods in a year back (52 weeks), `surveillance`'s mode for a
+series without dates; with dates it realigns to the same weekday, which moves a reference week by one about every six
+years.
+
 ## What this does not establish
 
 That a signal is an outbreak, or that any threshold suits a given surveillance system: α, h and L are decisions about
-false alarms, stated, not findings. Seasonal baselines (Farrington, or a GLM baseline) are not here.
+false alarms, stated, not findings. A GLM baseline on day of week (ESSENCE-style) is not here.

@@ -1064,12 +1064,12 @@
    "migrationFrom": []
   },
   "detect_unusual_counts": {
-   "version": "0.3.1",
-   "released": "2026-11-30",
+   "version": "0.4.0",
+   "released": "2026-12-02",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them. Both the period and the series pickers read the table's own measure key, where the series picker had filtered the literal word."
+     "kind": "minor",
+     "description": "Farrington flexible (Noufaily and others, 2013), with its defaults or Noufaily's settings, and the CDC's historical limits (Stroup and others, 1989): each period against the same weeks in earlier years (0.212 item 4). Ported from R's surveillance 1.25.0 and checked against it: upper limits, expected counts and dispersion within 1e-7 and the same signals; historical limits exactly. surveillance's dispersion after reweighting, which its trend test and the prediction's spread use, is kept so the two agree. Settings: periods in a year (52), years (5), window (3), α. Show me how walks six made-up years."
     }
    ],
    "breaking": false,
