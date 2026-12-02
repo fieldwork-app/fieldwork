@@ -1,6 +1,6 @@
 # 237 · Tests inside Two-by-two
 
-_Created 2026-12-01 · Updated 2026-12-01_
+_Created 2026-12-01 · Updated 2026-12-02_
 
 **Status:** tried. Steps 1 to 3 built in 0.211.0 (Two-by-two 0.9.0); all three compared in the Validation Lab (checks 55
 and 58).

@@ -1134,6 +1134,84 @@
     }
    ],
    "workflowCount": 1
+  },
+  {
+   "id": "urn:fieldwork:example:los-angeles-endometrial-1976",
+   "title": "Endometrial cancer, Los Angeles: one case, one control",
+   "repository": "https://github.com/digital-twin-ph/example-1976-los-angeles-endometrial",
+   "commit": "209a55c834363bbc9a54af6841c3c4a703106f12",
+   "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-1976-los-angeles-endometrial",
+   "licence": {
+    "data": "GPL-2, as the R package Epi distributes the data; share-alike, kept apart from data under other licences. The repository’s own files are CC0-1.0.",
+    "source": "The R package Epi 2.66 (Carstensen, Plummer, Laara, Hills), dataset bdendo11, from Breslow and Day, IARC Scientific Publications No. 32 (1980), Appendix III.",
+    "note": "Created 2026-12-02 on the practitioner’s agreement; column meanings the package leaves out are taken from Breslow and Day, cited in the data dictionary."
+   },
+   "description": "A matched case-control study of endometrial cancer: 63 cases, each with one control matched by date of birth, marital status and residence. Oestrogen use in the pairs, in a two-by-two: the discordant pairs, the matched odds ratio with its exact interval, and McNemar’s test.",
+   "carries": {
+    "workflow": true,
+    "data": true,
+    "geography": false
+   },
+   "notYet": "The 1:4 design, which needs conditional logistic regression; dose and duration of oestrogen use.",
+   "uses": [
+    "study_design",
+    "table_input",
+    "table_output",
+    "two_by_two"
+   ],
+   "files": [
+    {
+     "path": "fieldwork-project.json.gz",
+     "sha256": "384b3d20b7abcac01b375dfd1d16468b5266a024ee375907e4c4bcecc8203f22",
+     "bytes": 2579
+    },
+    {
+     "path": "data/bdendo11.csv",
+     "sha256": "ea93f34a9a095a884c400d4da8b461ecbb52b73bc34a7b76be27f472cdb067e7",
+     "bytes": 7664
+    },
+    {
+     "path": "data/bdendo11_dictionary.csv",
+     "sha256": "56f79afb1bd0e07ed1f8403ddb57f83b0a32c5971b7eaed2df4145d99cf98a6e",
+     "bytes": 1636
+    },
+    {
+     "path": "source/bdendo11.rda",
+     "sha256": "4b766b6c21080df186f4b7320fdeb7dc37424890ce3cfaac32c6e8fee6314239",
+     "bytes": 1773
+    },
+    {
+     "path": "provenance.json",
+     "sha256": "e11b2ceaa530dc241f59e3ed5108cad365263ce37eef4303666f700e00f82aa9",
+     "bytes": 2279
+    },
+    {
+     "path": "README.md",
+     "sha256": "33923fa112d2dbbde511766ec25be2b6bfed7b4d7b08a481c6993fa60fadd174",
+     "bytes": 3018
+    },
+    {
+     "path": "NOTICE.txt",
+     "sha256": "e825a756a7b92877e3a3723215e8239ea04ced43cb8a23beef7d25b570fa99bf",
+     "bytes": 1448
+    },
+    {
+     "path": "LICENSE",
+     "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+     "bytes": 7048
+    },
+    {
+     "path": "licenses/GPL-2.txt",
+     "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+     "bytes": 18092
+    },
+    {
+     "path": "scripts/convert.R",
+     "sha256": "fe77c86f6ced63cbf44d80cf8eb1ef80f6d9f97ea4c8d8f8ec17d9be7ac46e23",
+     "bytes": 661
+    }
+   ],
+   "workflowCount": 1
   }
  ]
 }

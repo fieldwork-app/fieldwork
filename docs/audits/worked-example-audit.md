@@ -14,7 +14,7 @@ asset shows up.
 
 ## 1 · Widget utilization
 
-55 live widgets across 11 shipped examples and 13 pinned in its own repository.
+55 live widgets across 11 shipped examples and 14 pinned in its own repository.
 
 | Reach | Widgets |
 | --- | --- |
@@ -261,21 +261,22 @@ One input of three, and one capability. What would close B: a way to keep or dro
 polygon layer by their attributes or their identifiers. That is all. The two reaches would then
 be read, selected and named inside the application, and claim B would hold for this workflow.
 
-### The pinned example
+### The pinned examples
 
 - `urn:fieldwork:example:south-london-1854` declares 16 node types. Its inputs are files in its own repository, and `geo/water-intakes.geojson` was written on 2026-10-29 because those four features existed only inside the bundle until then — the one input a reader could not download.
-- `urn:fieldwork:example:oswego-1940` declares 11 node types. Its inputs are files in its own repository, and `geo/water-intakes.geojson` was written on 2026-10-29 because those four features existed only inside the bundle until then — the one input a reader could not download.
-- `urn:fieldwork:example:nigeria-immunization-2024` declares 6 node types. Its inputs are files in its own repository, and `geo/water-intakes.geojson` was written on 2026-10-29 because those four features existed only inside the bundle until then — the one input a reader could not download.
-- `urn:fieldwork:example:salmonella-germany-2021` declares 12 node types. Its inputs are files in its own repository, and `geo/water-intakes.geojson` was written on 2026-10-29 because those four features existed only inside the bundle until then — the one input a reader could not download.
-- `urn:fieldwork:example:nyc-asthma-ozone-2016-2025` declares 13 node types. Its inputs are files in its own repository, and `geo/water-intakes.geojson` was written on 2026-10-29 because those four features existed only inside the bundle until then — the one input a reader could not download.
-- `urn:fieldwork:example:brazil-dengue-rj-2024` declares 16 node types. Its inputs are files in its own repository, and `geo/water-intakes.geojson` was written on 2026-10-29 because those four features existed only inside the bundle until then — the one input a reader could not download.
-- `urn:fieldwork:example:workflows-rulesets` declares 7 node types. Its inputs are files in its own repository, and `geo/water-intakes.geojson` was written on 2026-10-29 because those four features existed only inside the bundle until then — the one input a reader could not download.
-- `urn:fieldwork:example:sierra-leone-measles` declares 13 node types. Its inputs are files in its own repository, and `geo/water-intakes.geojson` was written on 2026-10-29 because those four features existed only inside the bundle until then — the one input a reader could not download.
-- `urn:fieldwork:example:sea-level-rise-philippines` declares 12 node types. Its inputs are files in its own repository, and `geo/water-intakes.geojson` was written on 2026-10-29 because those four features existed only inside the bundle until then — the one input a reader could not download.
-- `urn:fieldwork:example:mers-korea-2015` declares 12 node types. Its inputs are files in its own repository, and `geo/water-intakes.geojson` was written on 2026-10-29 because those four features existed only inside the bundle until then — the one input a reader could not download.
-- `urn:fieldwork:example:population-models-census` declares 13 node types. Its inputs are files in its own repository, and `geo/water-intakes.geojson` was written on 2026-10-29 because those four features existed only inside the bundle until then — the one input a reader could not download.
-- `urn:fieldwork:example:syndromic-surveillance-2026` declares 7 node types. Its inputs are files in its own repository, and `geo/water-intakes.geojson` was written on 2026-10-29 because those four features existed only inside the bundle until then — the one input a reader could not download.
-- `urn:fieldwork:example:open-access-epi-journals-2026` declares 10 node types. Its inputs are files in its own repository, and `geo/water-intakes.geojson` was written on 2026-10-29 because those four features existed only inside the bundle until then — the one input a reader could not download.
+- `urn:fieldwork:example:oswego-1940` declares 11 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:nigeria-immunization-2024` declares 6 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:salmonella-germany-2021` declares 12 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:nyc-asthma-ozone-2016-2025` declares 13 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:brazil-dengue-rj-2024` declares 16 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:workflows-rulesets` declares 7 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:sierra-leone-measles` declares 13 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:sea-level-rise-philippines` declares 12 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:mers-korea-2015` declares 12 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:population-models-census` declares 13 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:syndromic-surveillance-2026` declares 7 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:open-access-epi-journals-2026` declares 10 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:los-angeles-endometrial-1976` declares 4 node types. Its inputs are files in its own repository.
 
 ## 3 · Recommendations
 

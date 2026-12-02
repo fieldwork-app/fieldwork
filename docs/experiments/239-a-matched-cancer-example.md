@@ -2,7 +2,7 @@
 
 _Created 2026-12-02 · Updated 2026-12-02_
 
-**Status:** asked. The three columns the package leaves undescribed are settled from Breslow and Day (2026-12-02):
+**Status:** tried. The three columns the package leaves undescribed are settled from Breslow and Day (2026-12-02):
 Appendix III and Chapter 5's table of risk factors.
 
 ## The question
@@ -57,7 +57,12 @@ with its exact interval and McNemar's test, are what the example will compute an
    from `Epi` 2.66's source (identical to 2.63's data), with each column's source in the dictionary. Empty cells: `ob`
    19, `dur` 7, `duration` 7, `cest` 4.
 3. **The workflow:** Table input, Two-by-two with `est` as exposure and `set` as the matched-set column, a study design
-   of matched case-control; strata by `age3` as a second table.
+   of matched case-control; strata by `age3` as a second table. Done 2026-12-02, built in Fieldwork 0.212.0 in
+   development, the table imported through Table input with its data dictionary (the dictionary's descriptions carried
+   unconfirmed, for a person to confirm), its provenance declared, and pinned in `widgets/examples.json`. Two-by-two
+   gives 27, 29, 3 and 4 pairs; the matched odds ratio 9.67, exact interval 3.00 to 49.59, which R's `binom.test` on 29
+   of 32 gives too; McNemar's p 9.9e-6 corrected and 4.3e-6 uncorrected in R. Strata by `age3` are not drawn: a matched
+   table takes no stratum column, and a crude table stratified by age is a separate question left for later.
 4. **A lab check**, before the example claims its figures: the matched odds ratio and McNemar against R's `clogit` and
    `mcnemar.test`, with the discordant pairs counted from the rows.
 
