@@ -28,7 +28,7 @@ function runSummary(run:LiteratureSearchRun,esc:(v:string)=>string):string{
   return `<p class="standard-sentence">Searched by ${esc(run.by.name)}, ${esc(run.startedAt.slice(0,19).replace('T',' '))} UTC: `
     +`${run.works.length.toLocaleString('en')} works kept.</p><ul class="record-list">`
     +run.sources.map(s=>`<li><span>${esc(SOURCE_NAMES[s.source])}</span><span>`
-      +(s.outcome==='answered'?`${s.received.toLocaleString('en')} received of ${s.reported===undefined?'an unstated number':s.reported.toLocaleString('en')}`
+      +(s.outcome==='answered'?`${Number(s.received).toLocaleString('en')} received of ${s.reported===undefined?'an unstated number':Number(s.reported).toLocaleString('en')}`
         +(s.stopped?`. <strong>${esc(s.stopped)}</strong>`:'')
         :`<strong>${esc(s.message??s.outcome)}</strong>`)+'</span></li>').join('')+'</ul>';
 }
@@ -65,8 +65,8 @@ export function openLiteratureConfig(kit:LiteratureKit,nodeId:string){
   let searching=false,failed='';
   // EVERY PAGE, SAID AS IT COMES (2026-11-30): how many works each source has given, and a Stop that keeps them.
   let stopper:AbortController|undefined;const heard=new Map<string,{received:number;reported?:number}>();
-  const heardText=()=>[...heard].map(([source,p])=>`${SOURCE_NAMES[source as keyof typeof SOURCE_NAMES]}: ${p.received.toLocaleString('en')}`
-    +` of ${p.reported===undefined?'an unstated number':p.reported.toLocaleString('en')} works`).join(' · ')||'Asking…';
+  const heardText=()=>[...heard].map(([source,p])=>`${SOURCE_NAMES[source as keyof typeof SOURCE_NAMES]}: ${Number(p.received).toLocaleString('en')}`
+    +` of ${p.reported===undefined?'an unstated number':Number(p.reported).toLocaleString('en')} works`).join(' · ')||'Asking…';
   // A WORK FOUND BY HAND, BY ITS DOI (2026-11-30): typed, looked up in Crossref, shown, then added by the person.
   let doiTyped='',doiVia:string=HAND_SOURCES[0],looked:Work|undefined,lookFailed='',looking=false;
   // THE YEARS AS TYPED (PR #12 review, 2026-11-29): "20" was dropped and the search went out with one bound, nothing

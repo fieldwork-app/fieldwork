@@ -1,4 +1,5 @@
 import {validatePresentation} from './table-presentation.js';
+import {keptSearchProblem} from './literature-sources.js';
 import {readPinPhotos} from './pin-photos.js';
 import {staticMapFrame} from './static-map.js';
 import {lineLayersOf} from './map-lines.js';
@@ -1030,8 +1031,8 @@ export function validateWorkflow(raw:unknown):Workflow {
       const years=n.params.years;
       if(years!==undefined)for(const y of [years.from,years.to])
         if(y!==undefined&&!(Number.isInteger(y)&&y>=1000&&y<=9999))throw new Error(`${y} is not a year.`);
-      if(n.params.search!==undefined&&(typeof n.params.search!=='object'||!Array.isArray(n.params.search?.items)))
-        throw new Error('The searches kept on this step could not be read.');
+      if(n.params.search!==undefined){const problem=keptSearchProblem(n.params.search);
+        if(problem)throw new Error(`The searches kept on this step could not be read: ${problem}.`);}
     }
     if(n.type==='map_terms_to_vocabulary'){
       if(typeof n.params.column!=='string')throw new Error('Choose the column whose terms are linked.');

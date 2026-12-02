@@ -407,3 +407,21 @@ test('a work with no ISSN takes its journal\'s by name, where one journal in the
   assert.equal(by.e.issn,undefined,'two journals share the name: nothing linked');
   assert.equal(by.f.issn,undefined);
 });
+
+/** A SAVED SEARCH IS READ AS DATA, NOT TRUSTED (an outside review of 0.203 to 0.210, 2026-12-02): a source's counts went
+ *  into Configure's markup through toLocaleString, which passes a string through, and into the receipt's N3 unquoted. */
+test('a saved search with a count that is not a whole number, or a source it does not know, is refused on opening',async()=>{
+  const run=await searchLiterature({query,sources:['europe-pmc'],by:ME,now,wait:noWait,fetchJson:fetchFrom()});
+  const bad=(patch)=>{const r=structuredClone(run);patch(r);return workflow({items:[r]});};
+  assert.doesNotThrow(()=>validateWorkflow(workflow({items:[structuredClone(run)]})));
+  for(const [what,patch] of [
+    ['markup in received',r=>{r.sources[0].received='<img src=x onerror=alert(1)>';}],
+    ['N3 in reported',r=>{r.sources[0].reported='1; fw:injected "yes"';}],
+    ['N3 in pages',r=>{r.sources[0].pages='2 ] . <urn:x> <urn:y> <urn:z'; }],
+    ['a negative count',r=>{r.sources[0].received=-1;}],
+    ['an unknown source',r=>{r.sources[0].source='elsewhere';}],
+    ['an outcome outside the three',r=>{r.sources[0].outcome='<b>';}],
+    ['a searcher with no name',r=>{r.by={};}],
+    ['a work with no key',r=>{r.works=[{title:'x'}];}],
+  ])assert.throws(()=>validateWorkflow(bad(patch)),/search/i,what);
+});
