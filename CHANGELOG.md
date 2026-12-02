@@ -48,6 +48,8 @@ shown in a local build is not a claim that it has been published.
     copy, where it could start offline asking for files that copy did not hold.
   - A satellite file that does not answer within 120 s is stopped and tried again, then named; a stalled server had left
     the run busy with no end.
+  - A failure inside Fieldwork's own computing core now stops with an error instead of spinning the tab for ever. Nothing
+    Fieldwork sends it reaches one today.
 - **Fixed, Safari (the practitioner, 2026-12-02, on 0.211.0, a screenshot):** a detached manual over a dialog, such as
   Credentials, was cut off at the dialog's edge. Inside a dialog the manual is now shown in the browser's top layer,
   where nothing clips it, and is set beside the dialog (left, right, below or above, whichever has room) so it does not

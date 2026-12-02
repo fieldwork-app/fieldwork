@@ -144,6 +144,10 @@ identity through a reload with the risk written plainly, or stop keeping it.
   experiment 182, whose longest file was not recorded; the attempts that follow are as before. Test: in
   `satellite-sample.test.mjs` (still busy after 2 s before; stopped and named after).
 
+- **R1** (2026-12-02): on wasm32 the panic handler is `core::arch::wasm32::unreachable()`, a trap the caller sees as a
+  `RuntimeError`. Test: `a-kernel-panic-traps.test.mjs`, reaching a panic through R6 (a 65,536 by 65,536 density grid,
+  whose size wraps to 0): still spinning after 3 s before, trapped after. R6 itself is not fixed.
+
 
 ## What this does not establish
 

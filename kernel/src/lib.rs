@@ -3,9 +3,14 @@
 #[cfg(not(test))]
 use core::panic::PanicInfo;
 
+/// A panic stops with a trap, which the caller sees as an error (the independent review of 2026-12-02, R1): `loop {}`
+/// had spun the calling thread for ever on any failed bounds check.
 #[cfg(not(test))]
 #[panic_handler]
 fn panic(_info: &PanicInfo) -> ! {
+    #[cfg(target_arch = "wasm32")]
+    core::arch::wasm32::unreachable();
+    #[cfg(not(target_arch = "wasm32"))]
     loop {}
 }
 
