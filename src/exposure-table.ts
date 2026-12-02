@@ -34,7 +34,8 @@ export function computeExposures(table:DataTable,request:TwoByTwoRequest,columns
     if(!table.keys.includes(column))return {column,result:null,leftOut:0,
       reason:`This table has no "${column}" column.`};
     try{
-      const result=read(computeTwoByTwo(table,{...request,exposureColumn:column}));
+      // THE FIRST ESTIMATE IS WHAT THIS TABLE SHOWS, so the exact enumeration is not run per exposure (Copilot's review of PR #16).
+      const result=read(computeTwoByTwo(table,{...request,exposureColumn:column},{exact:false}));
       return {column,result,reason:null,leftOut:table.rows.length-result.total};
     }catch(error){return {column,result:null,leftOut:0,
       reason:error instanceof Error?error.message:String(error)};}

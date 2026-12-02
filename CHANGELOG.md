@@ -12,6 +12,10 @@ shown in a local build is not a claim that it has been published.
   mid-P intervals, is reported beside the cross-product one.
 - **Fixed, found 2026-11-15:** Two-by-two says a group with nobody in it without naming a risk, and says when the
   exposure column is empty in every row; Total within groups lists age groups, years and other numbered groups in order.
+- **Fixed, from Copilot's seventh review of PR #16:** `fw:stratumAttribute` and `fw:linksDrawn` each have one union
+  domain, where two domains made a reasoner type a stratified two-by-two as a regression and a map's links as a
+  transmission tree; a check now refuses any runtime property declared with two domains. Two-by-two with several
+  exposures no longer enumerates exact tests it does not show.
 - **Fixed, from Copilot's sixth review of PR #16:** a stratum with no exposed case shows odds and risk ratios of 0, not
   dashes; a count past the safe-integer range no longer freezes the page in the exact computations, which say why they
   were not run.

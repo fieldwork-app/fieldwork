@@ -147,7 +147,7 @@ export function beyondExactRange(a:number,b:number,c:number,d:number):string|nul
   return [a,b,c,d,a+b,c+d,a+c,b+d,a+b+c+d].every(Number.isSafeInteger)?null
     :`A count or margin here is past ${Number.MAX_SAFE_INTEGER.toLocaleString('en-US')}, the largest whole number the exact computation counts one by one, so it is not run.`;
 }
-export function twoByTwoTests(a:number,b:number,c:number,d:number,caseValue:string,nonCaseValue:string):TwoByTwoTest[]{
+export function twoByTwoTests(a:number,b:number,c:number,d:number,caseValue:string,nonCaseValue:string,exactTests=true):TwoByTwoTest[]{
   const label=(conventionalLabel:string)=>({conventionalLabel,conventionalLabelSource:RESULTS_PANEL});
   const empty=!(a+c)?`No subject is "${caseValue}"`:!(b+d)?`No subject is "${nonCaseValue}"`:null;
   const chi=(name:string,method:string,conventional:string,value:number):TwoByTwoTest=>empty
@@ -168,10 +168,11 @@ export function twoByTwoTests(a:number,b:number,c:number,d:number,caseValue:stri
     chi('chi-square, uncorrected','Pearson chi-square','Chi-square - uncorrected',kernel.pearson_chi_square(a,b,c,d)),
     chi('chi-square, Mantel-Haenszel','Mantel-Haenszel chi-square','Chi-square - Mantel-Haenszel',kernel.mantel_haenszel_chi_square(a,b,c,d)),
     chi('chi-square, corrected','Yates corrected chi-square','Chi-square - corrected (Yates)',kernel.yates_chi_square(a,b,c,d)),
-    // NOT CALLED AT ALL past the safe range: the kernel would not return.
+    // NOT CALLED AT ALL past the safe range: the kernel would not return. Left out where the caller shows none.
+    ...(exactTests?[
     exact('mid-P exact','mid-P exact','Mid-p exact',beyond?Number.NaN:kernel.mid_p_exact_one_tailed(a,b,c,d),null),
     exact('Fisher exact','Fisher exact','Fisher exact',beyond?Number.NaN:kernel.fisher_exact_one_tailed(a,b,c,d),
-      beyond?null:kernel.fisher_exact_two_tailed(a,b,c,d)),
+      beyond?null:kernel.fisher_exact_two_tailed(a,b,c,d))]:[]),
   ];
 }
 
@@ -245,7 +246,13 @@ export function twoByTwoCells(table:DataTable,request:TwoByTwoRequest):{cells:Tw
   return {cells,strata,paired};
 }
 
-export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest):TwoByTwoResult {
+/** WHAT A CALLER WILL SHOW (Copilot's review of PR #16): the several-exposure table shows each exposure's first estimate
+ *  only, and enumerating every table with its margins for Fisher's and mid-P tests and the conditional MLE, once per
+ *  exposure, blocked the page on long line lists for figures nobody saw. `exact: false` leaves those three out; every
+ *  other figure is computed as it is for one exposure. */
+export interface TwoByTwoOptions {exact?:boolean}
+export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest,options:TwoByTwoOptions={}):TwoByTwoResult {
+  const exact=options.exact??true;
   const {exposureColumn,outcomeColumn,exposed,unexposed,caseValue,nonCaseValue,level}=request;
   const {cells,strata,paired}=twoByTwoCells(table,request);
   const {exposedCases:a,exposedNonCases:b,unexposedCases:c,unexposedNonCases:d}=cells;
@@ -333,8 +340,8 @@ export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest):TwoByTw
   const CONDITIONAL='odds ratio, conditional MLE',CONDITIONAL_LABEL='Odds Ratio (conditional MLE)';
   const fraction=level/100;
   const beyond=beyondExactRange(a,b,c,d);
-  const mle=beyond?Number.NaN:kernel.conditional_odds_ratio(a,b,c,d);
-  for(const [method,lower,upper] of [
+  const mle=!exact||beyond?Number.NaN:kernel.conditional_odds_ratio(a,b,c,d);
+  if(exact)for(const [method,lower,upper] of [
     ['Fisher exact',kernel.conditional_odds_ratio_fisher_lower,kernel.conditional_odds_ratio_fisher_upper],
     ['mid-P exact',kernel.conditional_odds_ratio_mid_p_lower,kernel.conditional_odds_ratio_mid_p_upper]] as const){
     // NOT A NUMBER IS NOT INFINITY (Copilot's review of PR #16): the kernel gives NaN past what it enumerates, and
@@ -393,7 +400,7 @@ export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest):TwoByTw
   // THE TESTS, and what the chi-squares lean on: each cell's count were the two columns unrelated.
   const n=a+b+c+d;
   const expected:[number,number,number,number]=[exposedTotal*(a+c)/n,exposedTotal*(b+d)/n,unexposedTotal*(a+c)/n,unexposedTotal*(b+d)/n];
-  const tests=twoByTwoTests(a,b,c,d,caseValue,nonCaseValue);
+  const tests=twoByTwoTests(a,b,c,d,caseValue,nonCaseValue,exact);
   // ACROSS THE STRATA: the Mantel-Haenszel ratios after the crude ones, the stratified tests after the crude tests.
   const across=strata?stratifiedFigures(strata,level):null;
   if(across){estimates.push(...across.estimates);tests.push(...across.tests);}

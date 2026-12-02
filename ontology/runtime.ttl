@@ -607,8 +607,11 @@ fw:termReference a owl:DatatypeProperty; rdfs:label "term reference"; rdfs:range
   rdfs:comment "For a categorical term, the category every other is compared with.".
 fw:termDegreesOfFreedom a owl:DatatypeProperty; rdfs:label "term degrees of freedom"; rdfs:range xsd:integer;
   rdfs:comment "For a spline term, how many columns it was given.".
-fw:stratumAttribute a owl:DatatypeProperty; rdfs:label "stratum attribute"; rdfs:domain fw:RegressionModel; rdfs:range xsd:string;
-  rdfs:comment "The column whose values are strata, absorbed by the conditional Poisson likelihood rather than estimated.".
+# ONE DOMAIN, A UNION (Copilot's review of PR #16): declared once for regressions and again for two-by-twos, the two
+# domains made an RDFS reasoner type each as both.
+fw:stratumAttribute a owl:DatatypeProperty; rdfs:label "stratum attribute";
+  rdfs:domain [ owl:unionOf ( fw:TwoByTwo fw:RegressionModel ) ]; rdfs:range xsd:string;
+  rdfs:comment "The column whose values are strata, declared, never inferred: absorbed by the conditional Poisson likelihood in a regression, and the third column a two-by-two is stratified by (experiment 237, step 2).".
 fw:offsetAttribute a owl:DatatypeProperty; rdfs:label "offset attribute"; rdfs:domain fw:RegressionModel; rdfs:range xsd:string;
   rdfs:comment "The column holding the log of person-time or population, for a Poisson rate.".
 fw:errorMethod a owl:DatatypeProperty; rdfs:label "error method"; rdfs:domain fw:RegressionModel; rdfs:range xsd:string;
@@ -674,8 +677,6 @@ fw:pValueOneTailed a owl:DatatypeProperty; rdfs:label "p value, one-tailed"; rdf
 fw:pValueTwoTailed a owl:DatatypeProperty; rdfs:label "p value, two-tailed"; rdfs:domain fw:AssociationTest; rdfs:range xsd:double.
 fw:testUnavailable a owl:DatatypeProperty; rdfs:label "test unavailable"; rdfs:domain fw:AssociationTest; rdfs:range xsd:string;
   rdfs:comment "Why this test has no value, as where no subject is a case.".
-fw:stratumAttribute a owl:DatatypeProperty; rdfs:label "stratum attribute"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:string;
-  rdfs:comment "The third column a two-by-two is stratified by, declared, never inferred (experiment 237, step 2).".
 fw:stratumCount a owl:DatatypeProperty; rdfs:label "stratum count"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:integer.
 fw:informativeStratumCount a owl:DatatypeProperty; rdfs:label "informative stratum count"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:integer;
   rdfs:comment "Strata with someone in each row and each column: the ones a Mantel-Haenszel estimate can weight.".
@@ -694,7 +695,7 @@ fw:infectorColumn a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:Transmi
 fw:caseDateColumn a owl:DatatypeProperty; rdfs:domain fw:TransmissionTree; rdfs:label "case date column" .
 fw:casesDrawn a owl:DatatypeProperty; rdfs:domain fw:TransmissionTree; rdfs:range xsd:integer; rdfs:label "cases drawn" .
 fw:chainsDrawn a owl:DatatypeProperty; rdfs:domain fw:TransmissionTree; rdfs:range xsd:integer; rdfs:label "chains drawn" .
-fw:linksDrawn a owl:DatatypeProperty; rdfs:domain fw:TransmissionTree; rdfs:range xsd:integer; rdfs:label "links drawn"; rdfs:comment "Links from an infector to a case, both in the table." .
+fw:linksDrawn a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:TransmissionTree fw:MapLinks ) ]; rdfs:range xsd:integer; rdfs:label "links drawn"; rdfs:comment "Links drawn: in a transmission tree, from an infector to a case, both in the table; on a map, between two records at different points. One union domain, so neither is typed as the other." .
 fw:casesNoInfector a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:TransmissionTree fw:TransmissionChains ) ]; rdfs:range xsd:integer; rdfs:label "cases naming no infector" .
 fw:casesInfectorNotFound a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:TransmissionTree fw:TransmissionChains ) ]; rdfs:range xsd:integer; rdfs:label "cases naming an infector the table does not hold" .
 fw:casesUndated a owl:DatatypeProperty; rdfs:domain fw:TransmissionTree; rdfs:range xsd:integer; rdfs:label "cases without a readable date" .
@@ -707,7 +708,6 @@ fw:drawsLinks a owl:ObjectProperty; rdfs:domain fw:MapView; rdfs:range fw:MapLin
 fw:linkSource a owl:ObjectProperty; rdfs:domain fw:MapLinks; rdfs:label "link source"; rdfs:comment "The point layer whose records are linked." .
 fw:linkColumn a owl:DatatypeProperty; rdfs:domain fw:MapLinks; rdfs:label "link column"; rdfs:comment "The column holding the id of the record each record names." .
 fw:linkMatchesColumn a owl:DatatypeProperty; rdfs:domain fw:MapLinks; rdfs:label "link matches column"; rdfs:comment "The column the named ids are found in." .
-fw:linksDrawn a owl:DatatypeProperty; rdfs:domain fw:MapLinks; rdfs:label "links drawn" .
 fw:linksAtSameLocation a owl:DatatypeProperty; rdfs:domain fw:MapLinks; rdfs:label "links at the same location"; rdfs:comment "Links found whose two records are at one point: counted, not drawn, because a line there has no length." .
 fw:recordsNamingNothing a owl:DatatypeProperty; rdfs:domain fw:MapLinks; rdfs:label "records naming nothing" .
 fw:recordsNamingUnknown a owl:DatatypeProperty; rdfs:domain fw:MapLinks; rdfs:label "records naming an unknown record" .

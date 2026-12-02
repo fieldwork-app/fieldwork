@@ -168,6 +168,10 @@
   {
    "kind": "fixed",
    "description": "Copilot's sixth review of PR #16: a stratum's own odds and risk ratios lack a value only where a denominator is zero, so a stratum (0,10,5,5) shows 0 for both where it had shown dashes; the exact tests and the conditional MLE are not run where a count or margin is past 9,007,199,254,740,991, and say so, where (1e16, 1, 1, 1) had looped for ever and frozen the page."
+  },
+  {
+   "kind": "fixed",
+   "description": "Copilot's seventh review of PR #16: fw:stratumAttribute has one union domain, two-by-two or regression, where two separate domains made an RDFS reasoner type each as both; with several exposures the exact tests and conditional MLE, which that table does not show, are not enumerated once per exposure."
   }
  ],
  "evidence": {

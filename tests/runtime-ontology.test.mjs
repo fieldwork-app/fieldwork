@@ -69,3 +69,22 @@ test('semantic audit detects tampered catalog bindings and independent run ident
   assert.equal((await auditRuntimeRun(changed)).summary.conforms,false);
   const other=await executeWorkflow(runtimeSemanticWorkflow(),readinessStub);assert.notEqual(other.runId,run.runId);assert.ok(!other.provenanceN3.includes(run.runId));
 });
+
+/** ONE DOMAIN PER PROPERTY (Copilot's review of PR #16): two rdfs:domain statements are both true to an RDFS reasoner, so
+ *  fw:stratumAttribute, declared once for regressions and once for two-by-twos, made every stratified two-by-two a
+ *  regression model and every regression with strata a two-by-two. Shared properties take one union domain, as
+ *  fw:exposureAttribute does. */
+test('no runtime property has two domains, and the stratum attribute is shared by a union',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const store=new Store(new Parser().parse(await readFile(new URL('../ontology/runtime.ttl',import.meta.url),'utf8')));
+  const domain='http://www.w3.org/2000/01/rdf-schema#domain';
+  const twice=store.getSubjects(n(domain),null,null).filter(s=>store.getObjects(s,n(domain),null).length>1).map(s=>s.value);
+  assert.deepEqual(twice,[],'properties with more than one rdfs:domain');
+  const [d]=store.getObjects(n(fw+'stratumAttribute'),n(domain),null);
+  assert.equal(d.termType,'BlankNode','a union, not one class');
+  const list=[];let at=store.getObjects(d,n('http://www.w3.org/2002/07/owl#unionOf'),null)[0];
+  while(at&&at.value!=='http://www.w3.org/1999/02/22-rdf-syntax-ns#nil'){
+    list.push(store.getObjects(at,n('http://www.w3.org/1999/02/22-rdf-syntax-ns#first'),null)[0].value);
+    at=store.getObjects(at,n('http://www.w3.org/1999/02/22-rdf-syntax-ns#rest'),null)[0];}
+  assert.deepEqual(list.sort(),[fw+'RegressionModel',fw+'TwoByTwo']);
+});

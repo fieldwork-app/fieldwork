@@ -429,3 +429,19 @@ test('a count past the safe-integer range does not freeze the exact computations
   assert.ok(out.tests.length>=2&&out.mle.length===2);
   for(const why of [...out.tests,...out.mle])assert.match(why,/9,007,199,254,740,991/);
 });
+test('the several-exposure table skips the exact enumeration it does not show, and its first estimates are unchanged (Copilot, PR #16)',async()=>{
+  const {computeExposures}=await import('../build/exposure-table.js');
+  const rows=[];for(let i=0;i<400;i++)rows.push({key:{f1:i%3?'y':'n',f2:i%5?'y':'n',o:i%7?'well':'ill'},value:1});
+  const table={kind:'data-table',keys:['f1','f2','o'],valueField:'n',rowCount:rows.length,missingValueCount:0,rows};
+  const request={exposureColumn:'f1',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95,rowsAreSubjects:true};
+  const several=computeExposures(table,request,['f1','f2'],r=>r);
+  for(const row of several.rows){
+    assert.equal(row.result.estimates.some(e=>e.name==='odds ratio, conditional MLE'),false,'no conditional MLE');
+    assert.equal(row.result.tests.some(t=>/exact/i.test(t.method)),false,'no exact test');
+    const whole=computeTwoByTwo(table,{...request,exposureColumn:row.column});
+    assert.deepEqual(row.result.estimates[0],whole.estimates[0]);
+  }
+  // One exposure alone still has them.
+  const one=computeTwoByTwo(table,request);
+  assert.ok(one.estimates.some(e=>e.name==='odds ratio, conditional MLE'));assert.ok(one.tests.some(t=>t.method==='Fisher exact'));
+});
