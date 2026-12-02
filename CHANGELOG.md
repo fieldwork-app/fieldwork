@@ -50,6 +50,11 @@ shown in a local build is not a claim that it has been published.
     the run busy with no end.
   - A failure inside Fieldwork's own computing core now stops with an error instead of spinning the tab for ever. Nothing
     Fieldwork sends it reaches one today.
+  - **This computer is shared**, a new box in the Identity and Credentials dialogs, off by default: checked, nothing is
+    kept through a reload and what was kept is removed. Unchecked, the dialogs now say plainly that anyone who copies
+    the browser's files while unlocked could read the copy kept there; the code had said such a copy was unreadable. A
+    kept copy past its 15 minutes is removed when Fieldwork starts and each minute after (the practitioner,
+    2026-12-02).
 - **Fixed, Safari (the practitioner, 2026-12-02, on 0.211.0, a screenshot):** a detached manual over a dialog, such as
   Credentials, was cut off at the dialog's edge. Inside a dialog the manual is now shown in the browser's top layer,
   where nothing clips it, and is set beside the dialog (left, right, below or above, whichever has room) so it does not

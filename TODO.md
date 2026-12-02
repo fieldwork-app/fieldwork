@@ -100,8 +100,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      rounds from the file (encryption-3, parser-4); the service worker's update (service-worker-1, service-worker-4); a
      satellite read with no timeout (worker-3); the kernel's panic handler (kernel-1). **Done 2026-12-02**, all ten,
      each test seen failing first (parser-1's after its fix, with the old path run alone beside it); the audit's Fixed
-     section says how. **For the practitioner:** encryption-2, an opened identity kept through a reload. The rest stay
-     in the audit for a later batch.
+     section says how. **encryption-2**, an opened identity kept through a reload: decided and done 2026-12-02 (kept by
+     default, said plainly; This computer is shared keeps nothing). The rest stay in the audit for a later batch.
   0. An audit of how lab checks are hardened (docs/audits/): exclusions from the reference, never from Fieldwork; each
      check shown able to fail by deliberate breaks; small tables swept exhaustively; a published worked answer as a
      third anchor; what each check shares with Fieldwork stated; lab changes through PRs. Prompted by lab check 58

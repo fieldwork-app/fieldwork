@@ -100,7 +100,7 @@ Cholesky solve and conditional Poisson; bounds on staged inputs.
 ## What is taken, and when
 
 Into 0.212, in this order, each with a test that fails first: encryption-1, service-worker-2, parser-6, parser-3, parser-1, parser-2, parser-7, worker-2, encryption-3 and parser-4 together,
-service-worker-1, service-worker-4, worker-3, kernel-1. The rest are recorded in TODO for a later batch. encryption-2 is the practitioner's decision: keep an opened
+service-worker-1, service-worker-4, worker-3, kernel-1. The rest are recorded in TODO for a later batch. encryption-2 was the practitioner's decision (taken, below): keep an opened
 identity through a reload with the risk written plainly, or stop keeping it.
 
 ## Fixed
@@ -150,6 +150,13 @@ identity through a reload with the risk written plainly, or stop keeping it.
 - **kernel-1** (2026-12-02): on wasm32 the panic handler is `core::arch::wasm32::unreachable()`, a trap the caller sees as a
   `RuntimeError`. Test: `a-kernel-panic-traps.test.mjs`, reaching a panic through kernel-6 (a 65,536 by 65,536 density grid,
   whose size wraps to 0): still spinning after 3 s before, trapped after. kernel-6 itself is not fixed.
+
+- **encryption-2** (2026-12-02, the practitioner's decision: *"the default would be 1 but say plainly and correct the
+  comment. I would make number 2 a checkable option to be checked by user if the laptop or computer is shared."*):
+  keeping through a reload stays the default; both dialogs say what it costs; **This computer is shared** keeps
+  nothing and removes what was kept; expired copies are swept at start and each minute. The comment in
+  `src/session-keep.ts` now says a copy of the profile can recover what is kept. That recovery is still traced, not
+  demonstrated. Test: `a-shared-computer-keeps-nothing.browser.mjs`.
 
 
 ## What this does not establish
