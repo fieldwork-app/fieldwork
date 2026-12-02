@@ -88,7 +88,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      - Saving stringifies and hashes every kept payload on every edit (a literature search of 85 MB), and a step whose
        data is not inline loses its reference (`delete params.dataRef`, `areaRef`, `searchRef`, `appraisalRef`).
      The review also says its earlier (v0.202) P0 and P1 findings in the kernel, the service worker, sealing, the binary
-     parsers and the workers are still live; that list is not in the repository, and is asked for before any is taken.
+     parsers and the workers are still live. **Unverified:** the list is in no file of the repository and in none of the
+     three Claude Code sessions on this machine (searched 2026-12-02; the one code review on record,
+     docs/audits/code-review-2026-11-23.md, is Fieldwork's own and its items were acted on at 0.200.0). It was made in the
+     reviewer's own session; the practitioner to paste it, with file and line, before any is taken.
   0. An audit of how lab checks are hardened (docs/audits/): exclusions from the reference, never from Fieldwork; each
      check shown able to fail by deliberate breaks; small tables swept exhaustively; a published worked answer as a
      third anchor; what each check shares with Fieldwork stated; lab changes through PRs. Prompted by lab check 58
