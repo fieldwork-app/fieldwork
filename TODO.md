@@ -139,6 +139,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       result in fewer requests"*, then *"You can do the comparison using the CARTO API key in secrets."*): requests
       counted for one scripted pan and zoom, raster against vector; CARTO's basemap terms read; then the three CARTO
       styles on the existing MapLibre path if the count holds.
+- **Marking a paper's text for notes** (experiment 240; the practitioner, 2026-12-02: *"Yes to annotation
+  experiment"*). Appraise works reads an open-access paper's full text from Europe PMC and keeps a marked passage as a
+  quoted note with its source; the person writes the précis or paraphrase. Asked; not yet scheduled into a batch.
 - **0.212, also** (the practitioner, 2026-12-01: *"We do not have a cancer worked example yet"*, then *"0.212"*): a worked
   example of a cancer, Breslow and Day's Los Angeles endometrial cancer study as the R package `Epi` (GPL-2) carries it.
   `bdendo11`, its 1:1 matched subset of 126 rows, is the matched-pairs example Two-by-two 0.9.0 has none of: oestrogen
