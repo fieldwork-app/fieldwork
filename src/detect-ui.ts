@@ -8,7 +8,7 @@ import type {Escape,ParamsByType} from './types.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {openConfigDialog} from './config-dialog.js';
 import {openWalkthrough,type Walkthrough} from './table-walkthrough.js';
-import {detect,detectTable,detectSentence,detectSettings,defaultAlpha,METHOD_NAMES,DETECT_DEFAULTS,DETECT_METHODS,SEASONAL_METHODS,type DetectMethod,type DetectTableResult} from './aberration.js';
+import {detect,detectTable,detectMeasureColumn,detectSentence,detectSettings,defaultAlpha,METHOD_NAMES,DETECT_DEFAULTS,DETECT_METHODS,SEASONAL_METHODS,type DetectMethod,type DetectTableResult} from './aberration.js';
 
 type Params=ParamsByType['detect_unusual_counts'];
 export type DetectDraft=Omit<Params,'label'>;
@@ -39,7 +39,7 @@ export function proposeTimeField(columns:readonly string[]):string{
 /** ONE SERIES DRAWN: the counts as bars, the threshold as a dashed line, each signal marked and said in the key. */
 export function detectChart(found:DetectTableResult,series:string,esc:Escape):string{
   const rows=found.table.rows.filter(r=>found.table.keys.length===2||String(r.key[found.table.keys[1]!])===series);
-  const per=(m:string)=>rows.filter(r=>r.key.measure===m).map(r=>r.value);
+  const column=found.table.keys.at(-1)!,per=(m:string)=>rows.filter(r=>r.key[column]===m).map(r=>r.value);
   const observed=per('observed'),threshold=per('threshold'),signal=per('signal'),N=observed.length;
   if(!N)return '';
   const W=760,H=220,L=48,B=28,top=12,max=Math.max(1,...observed.map(v=>v??0),...threshold.map(v=>v??0));
@@ -78,7 +78,7 @@ const COMPUTATION:Record<DetectMethod,[string,string]>={
 };
 export function detectMethodChart(found:DetectTableResult,series:string,method:DetectMethod,esc:Escape):string{
   const rows=found.table.rows.filter(r=>found.table.keys.length===2||String(r.key[found.table.keys[1]!])===series);
-  const per=(m:string)=>rows.filter(r=>r.key.measure===m).map(r=>r.value);
+  const column=found.table.keys.at(-1)!,per=(m:string)=>rows.filter(r=>r.key[column]===m).map(r=>r.value);
   const stat=per('statistic'),limit=per('limit'),signal=per('signal'),N=stat.length;
   if(!N||stat.every(v=>v===null))return '';
   const values=[...stat,...limit].filter((v):v is number=>v!==null&&Number.isFinite(v));
@@ -224,7 +224,7 @@ export function openDetectConfig(view:DetectView,esc:Escape):void{
       let found:DetectTableResult;
       try{found=detectTable(t,{...d});}catch(error){return {settings,preview:before,message:{tone:'refusal' as const,text:error instanceof Error?error.message:String(error)},blocked:true};}
       const first=found.series[0]?.name??'';
-      const wide=found.periods.map((p,i)=>{const at=(m:string)=>found.table.rows.find(r=>r.key[d.timeField]===p&&(!d.groupField||r.key[d.groupField]===first)&&r.key.measure===m)?.value;
+      const wide=found.periods.map((p,i)=>{const at=(m:string)=>found.table.rows.find(r=>r.key[d.timeField]===p&&(!d.groupField||r.key[d.groupField]===first)&&r.key[detectMeasureColumn(d)]===m)?.value;
         return [p,num(at('observed')),num(at('expected')),num(at('threshold')),num(at('statistic')),num(at('limit')),at('signal')===1?'yes':at('signal')===0?'no':'—'];void i;});
       const after=`<fieldset class="detect-after"><legend>After</legend><p data-detect-sentence>${esc(detectSentence(found,{...d}))}</p>`
         +detectChart(found,first,esc)+detectMethodChart(found,first,d.method,esc)

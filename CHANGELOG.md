@@ -102,6 +102,11 @@ shown in a local build is not a claim that it has been published.
   observed or less; the mid-P p as one-tailed, the smaller tail with the observed table counted at half (it had been
   described by the two-tailed ranking, which at 3, 1, 1, 3 gives 0.3714 where 0.1286 is reported); the matched tests
   as binomial over the discordant pairs. Two-by-two 0.9.1; nothing computed changes.
+- **Fixed, from an outside review of 0.212.0** (two defects, each reproduced and given a test that failed first):
+  Rate (0.6.2) no longer reports an overall when a group has events and no population: 8 of 10 and 5 of 0 had been
+  written up as "130 per 100", a proportion above one. The overall is withheld and the group named. Detect unusual
+  counts keeps a table's own column named `measure` (its own becomes `measure_2`), where it had written over it and
+  put North and South under one key.
 - **Fixed, from Copilot's review of #17:** a zip's stored entries (not compressed) are charged the bytes actually copied,
   so entries claiming one byte each, or several entries pointing at one stored payload, can no longer hold more than
   the 500 MB a file may expand to. A compressed entry is cut off at the size it claims, so it could not.
