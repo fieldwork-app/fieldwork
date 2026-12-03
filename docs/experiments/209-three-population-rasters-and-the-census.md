@@ -1,6 +1,6 @@
 # 209 · Three population rasters and the census, Botswana
 
-_Created 2026-11-12 · Updated 2026-11-23_
+_Created 2026-11-12 · Updated 2026-12-03_
 
 **Status:** tried — built and run for Botswana and Rwanda, 2026-11-13, every district's share equal to rasterio's;
 Chromium. Validation Lab check 50 agrees, 2026-11-13. The practitioner, 2026-11-12, asking when a raster worked example
@@ -268,3 +268,37 @@ and says how many windows to read again instead of "opens offline" (`an-example-
 Chromium and WebKit). The first reverses this experiment's reasoning about size, and starts by measuring how small each
 window is compressed, since the example repository's limit above (about 177 MB) was measured for a workflow file
 carrying its windows inside it.
+
+Measured, then done. Each window was read again from its source file by Fieldwork's own reader, matched the digest the
+project records, and was gzipped (level 9):
+
+| Workflow | Window | Window | Gzipped |
+| --- | --- | --- | --- |
+| Rwanda | WorldPop | 21.0 MB | 7.3 MB |
+| Rwanda | GRID3 | 21.0 MB | 3.7 MB |
+| Rwanda | GHS-POP | 42.1 MB | 16.4 MB |
+| Botswana | WorldPop | 492.8 MB | 10.5 MB |
+| Botswana | GRID3 | 492.8 MB | 2.9 MB |
+| Botswana | GHS-POP | 986.2 MB | 46.1 MB |
+
+87 MB in all, the largest file 46 MB. Asked when they should arrive, the practitioner chose *"When a workflow first needs
+them"*: opening the example fetches nothing more, and the open says the windows come from the example the first time a
+workflow needs them. The example repository carries them as `windows/<window digest>.tif.gz`, pinned in the catalog
+like its other files (commit 77b1b71, now pinned at 9d9f9f9); a run that finds a window missing fetches it, checks the gzipped file against its
+pinned digest, expands it no further than the window's size, checks the window against the digest the project records,
+and keeps it on the device (`src/example-windows.ts`). Rwanda's workflow then runs with no download on the machine, and
+after a reload runs again fetching nothing (`example-windows-fetched.browser.mjs`). The whole rasters are still not
+carried; reading a window again from them, or from the JRC's copy, still works as before.
+
+Two things the first run found. An opened example starts running by itself, so the windows were fetched at the
+open, not at the first run the practitioner starts; a run that starts by itself now waits while a raster window is not
+on this device (`autoRun` in `src/app.ts`), as it would otherwise have stopped at Raster input. And the run then stopped
+at "Each model's share beside the census's": since 0.209, Relate a column reads a wide table's columns as the file
+shows them (`source, name, % within source`), and both workflows still named the hidden value column, `population`.
+Nothing caught it because the one test that ran the workflow needs the downloads on the machine. Repaired in the
+example (commit 9d9f9f9): the step brings `% within source`. Rwanda's run then gives what this experiment recorded:
+Gasabo 6.6% in the census, WorldPop and GRID3; GHS-POP places 5.6% of the country's people in another district,
+WorldPop and GRID3 none.
+
+What this does not establish: Botswana's run from fetched windows was not tested in the browser (its two windows of
+493 MB and one of 986 MB expand in the tab, as they did when kept from a file); nor a fetch over a slow connection.

@@ -76,6 +76,7 @@ import {openDataQuality} from './data-quality-ui.js';
 
 import {evidenceInspector,openEvidenceEditor} from './evidence-ui.js';
 import {workflowDocument,importWorkflowDocument,exportEvidenceFiles,keepBytes,readPDF,storePDFs,filesNotOnDevice} from './evidence-storage.js';
+import {exampleCarrying} from './example-windows.js';
 import {curatedExamples,exampleById,verifiedFile,type CatalogExample} from './example-catalog.js';
 import {validateManual,renderManual,firstUndone,stepSentence,placedByStep,handleTypes,type WorkedExampleManual} from './worked-example-manual.js';
 import {saveRefusalMessage} from './save-refusal.js';
@@ -361,6 +362,15 @@ const waitsFor=(w:Workflow):string|null=>{
   return null;
 };
 const canAutoRun=(w:Workflow)=>w.nodes.length>0&&!waitsFor(w);
+/** A RUN THAT STARTS BY ITSELF, as an opened example does, waits while a raster window is not on this device: the first
+ *  run fetches a window an example carries, which the practitioner starts (2026-12-03: windows come "When a workflow
+ *  first needs them", and opening fetches nothing more). Before, the same run stopped at Raster input. Experiment 209. */
+async function autoRun(w:Workflow=workflow):Promise<void>{
+  if(!canAutoRun(w))return;
+  const away=await filesNotOnDevice([w]).catch(()=>[]);
+  if(away.some(file=>file.mediaType!=='application/pdf'))return;
+  if(w===workflow)await run();
+}
 let credentials:CredentialAccess|null=null;
 /** The shared project's section: when GitHub was last read for it, and what it was last drawn for. */
 let remoteChecked:{project:string;at:number}|null=null;
@@ -764,7 +774,7 @@ function loadPublished(key:string){
   renderResults();renderLibrary($('#node-search').value);render();
   setTimeout(()=>flow?.fit(),80);
   $('#toast').classList.remove('visible');
-  if(canAutoRun(workflow))run();
+  void autoRun();
 }
 /** WHICH IS TRUE OF A SAVED COPY (the practitioner, 2026-11-12: Hagelloch's cluster workflow lacked the day-by-day
  *  replay, added to the example after the copy was saved, and the bar said only "changed since"): the example moved on,
@@ -823,7 +833,7 @@ function loadExample(key:string):Promise<void>{if(busy)return Promise.resolve();
       return Promise.resolve();
     }
   }
-  save();let fromTemplate=true;try{const saved=readSavedWorkflows()[key];fromTemplate=!saved;workflow=saved?validateWorkflow(structuredClone(saved)):isExampleKey(key)?template(key):workflow;}catch(error){if(errorMessage(error).startsWith('Shared input data is missing')){toast(errorMessage(error),{tone:'failure'});return Promise.resolve();}if(isExampleKey(key))workflow=template(key);}if(!isExampleKey(key)){/* nothing published to compare against */}else if(fromTemplate)recordRevision(key);else setTimeout(()=>noticeIfRepublished(key),400);selected=key==='snow-geoprivacy'?'move':key.startsWith('snow-')?'catchments':key==='raster'?'raster-input':key==='old-naledi'?'access':'criteria';result=null;runWorkflow=null;activeOutputId=null;history=[];future=[];statuses={};dirty=true;save();renderLibrary();renderResults();render();switchView('workflow');setTimeout(()=>flow?.fit(),80);return fillFetchedTables().then(()=>canAutoRun(workflow)&&key!=='blank'?run():undefined);}
+  save();let fromTemplate=true;try{const saved=readSavedWorkflows()[key];fromTemplate=!saved;workflow=saved?validateWorkflow(structuredClone(saved)):isExampleKey(key)?template(key):workflow;}catch(error){if(errorMessage(error).startsWith('Shared input data is missing')){toast(errorMessage(error),{tone:'failure'});return Promise.resolve();}if(isExampleKey(key))workflow=template(key);}if(!isExampleKey(key)){/* nothing published to compare against */}else if(fromTemplate)recordRevision(key);else setTimeout(()=>noticeIfRepublished(key),400);selected=key==='snow-geoprivacy'?'move':key.startsWith('snow-')?'catchments':key==='raster'?'raster-input':key==='old-naledi'?'access':'criteria';result=null;runWorkflow=null;activeOutputId=null;history=[];future=[];statuses={};dirty=true;save();renderLibrary();renderResults();render();switchView('workflow');setTimeout(()=>flow?.fit(),80);return fillFetchedTables().then(()=>key!=='blank'?autoRun():undefined);}
 /** Drop focus before the panel holding the focused control is rewritten.
  *
  *  Removing a focused input fires blur, and the blur handler re-renders underneath the removal
@@ -4430,7 +4440,9 @@ async function previewClipStep(n:WorkflowNode<'clip_raster'>,e:Event){
 function addRasterMap(n:WorkflowNode){change(w=>{const id=`map-${Date.now()}`;w.nodes.push({id,type:'map_output',x:n.x+270,y:n.y,params:{label:'Clipped raster',inputMode:'raster',pointInputCount:1}});w.edges.push({id:`e-${Date.now()}`,from:n.id,to:id,port:'raster'});selected=id;});}
 function rasterPresence(n:WorkflowNode<'raster_input'>,host:HTMLElement){const asset=n.params.asset;if(!asset)return;
     const notHere=(why:string)=>{if(host.isConnected)host.innerHTML=`<p class="standard-result standard-result-warning" data-raster-not-here>${esc(why)}</p>`;};
-    void readPDF(asset.sha256).then(held=>{if(!held)notHere('Not on this device yet: read it again in Configure\u2026');},
+    void readPDF(asset.sha256).then(held=>{if(!held)notHere(exampleCarrying(asset.sha256)
+      ?'Not on this device yet: it comes from the example the first time a run needs it.'
+      :'Not on this device yet: read it again in Configure\u2026');},
       error=>notHere(`Kept, but not readable on this device (${errorMessage(error)}): choose the file again in Configure\u2026`));}
 /** RASTER INPUT'S AND CLIP RASTER'S KIT (raster-ui.ts): the step kit, with what the last run did, and the actions that
  *  read files, previews and the study area, which stay here with what they read. */
@@ -6266,10 +6278,16 @@ async function openCuratedExample(id:string,button:HTMLButtonElement=document.cr
     rememberFetched(example.id);
     // "OPENS OFFLINE" ONLY WHERE IT DOES (2026-12-03): a file a step needs and this device does not hold, a raster
     // window the example does not carry, is said instead, with what to do.
+    // A window the example carries is fetched the first time a workflow needs it (experiment 209), and said so.
     const away=await filesNotOnDevice(imported).catch(()=>[]);
-    const windows=away.filter(file=>file.mediaType!=='application/pdf').length,others=away.length-windows;
-    const notHere=away.length?[windows?`${windows} raster ${windows===1?'window':'windows'} it uses ${windows===1?'is':'are'} not on this device yet; read ${windows===1?'it':'each'} again in Raster input before running.`:'',
-      others?`${others} ${others===1?'file':'files'} it cites ${others===1?'is':'are'} not on this device.`:''].filter(Boolean).join(' '):'';
+    const isWindow=(file:{mediaType:string})=>file.mediaType!=='application/pdf';
+    const carried=away.filter(file=>isWindow(file)&&exampleCarrying(file.sha256)).length;
+    const windows=away.filter(isWindow).length-carried,others=away.filter(file=>!isWindow(file)).length;
+    const plural=(n:number,one:string,many:string)=>n===1?one:many;
+    const notHere=away.length?[
+      carried?`${carried} raster ${plural(carried,'window comes','windows come')} from the example the first time a workflow needs ${plural(carried,'it','them')}; after that ${plural(carried,'it is','they are')} on this device.`:'',
+      windows?`${windows} raster ${plural(windows,'window it uses is','windows it uses are')} not on this device yet; read ${plural(windows,'it','each')} again in Raster input before running.`:'',
+      others?`${others} ${plural(others,'file it cites is','files it cites are')} not on this device.`:''].filter(Boolean).join(' '):'';
     toast(notHere?`${example.title} opened. ${notHere}`:`${example.title} opened. It is on this device now and opens offline.`);
     // The badge first, then the message, because re-rendering replaces the paragraph.
     renderExampleCatalog();
@@ -8277,7 +8295,7 @@ if('serviceWorker' in navigator){
   }
 }
 setRunInFlight(()=>busy);
-if(canAutoRun(workflow))setTimeout(run,350);
+setTimeout(()=>void autoRun(),350);
 // A manual left detached stays detached across a reload, until Close: a worked example's, and a widget's page.
 renderManualFloat(true);
 renderManualPage();

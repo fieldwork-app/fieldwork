@@ -139,7 +139,10 @@ export async function loadRasterAsset(asset:RasterAsset):Promise<RasterGrid>{
   let bytes:Uint8Array<ArrayBuffer>;
   try{bytes=await verifiedProjectFile({...asset,asset});}
   catch(error){if(!rereadable(asset))throw error;
-    throw new Error(`The window is not on this device yet. In Raster input, read it again from ${asset.source.url?new URL(asset.source.url).hostname:asset.source.filename}.`);}
+    // A WORKED EXAMPLE THAT CARRIES THE WINDOW gives it the first time it is needed (experiment 209, 2026-12-03).
+    const carried=await (await import('./example-windows.js')).fetchExampleWindow(asset);
+    if(!carried)throw new Error(`The window is not on this device yet. In Raster input, read it again from ${asset.source.url?new URL(asset.source.url).hostname:asset.source.filename}.`);
+    bytes=carried;}
   // READ IN PLACE (2026-11-13): the kept window is Fieldwork's own GeoTIFF, so its cells are taken as they lie in the bytes.
   const buffer=bytes.byteOffset===0&&bytes.byteLength===bytes.buffer.byteLength?bytes.buffer:bytes.slice().buffer;
   const blob=buffer,actual=await inspectRaster(blob);
