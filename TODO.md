@@ -162,7 +162,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      them, found 2026-12-03 when this line had said `MAX_TABLE_ROWS` was undeclared: it is declared and measured,
      experiment 175) is pushed and replaced
      or removed. A number kept for legibility (labels drawn, point layers in a key) is not a capacity limit and is
-     said so. Every brink moved later is a capacity row in the gains audit.
+     said so. Every brink moved later is a capacity row in the gains audit. **The four silent cuts done 2026-12-03**
+     ([the limits audit](docs/audits/limits-outside-the-ledger.md)): removed from reading, with a caption cut found
+     beside them; pushed to 20,000 notes and million-character parts, the brink the device's store, refusing and saying
+     so.
   1. **0.213, the kernel: right results, then speed.** The independent review's kernel findings, wrong results first:
      kernel-5 (the scan's memory growth overwrote 80,060 of 100,000 place indices in one run), kernel-2 (the stratified
      exact odds ratio underflows), kernel-4 (a start after 2^31 days wraps), kernel-3 (the exact tests loop past 2^53),
@@ -172,9 +175,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      *"OK to move epi-kernel to a later batch"*): it removes no wrong result and saves no measured time.
   1a. **0.213: the census example carries its windows** (the practitioner, 2026-12-03: *"include the windows in the
      example"*; [experiment 209](docs/experiments/209-three-population-rasters-and-the-census.md)). Measure each of the six
-     windows compressed; then the windows as files of the example repository, pinned by digest and fetched when the
-     example opens, unless a measurement says a file is too large for the repository, which comes back as a question.
-     Done the same day: the open no longer says "opens offline" where a window is not on the device.
+     windows compressed; then the windows as files of the example repository, pinned by digest, unless a measurement
+     says a file is too large for the repository, which comes back as a question. **Done 2026-12-03**: 87 MB in six
+     files, the largest 46 MB; fetched the first time a workflow needs them (the practitioner's choice that day), and
+     the open says so. The first run also found the example's Relate step broken since 0.209; repaired in the example.
+     Botswana's run from fetched windows is not tested.
   2. **0.214, fewer calls, less memory.** Fewer satellite files read per period (the clear-day file opened where nothing
      reads it; a 48-file run measured before and after). CARTO as vector tiles on the Map (the practitioner,
      2026-12-02: *"It seems that CARTO has vector based tiles that result in fewer requests"*, then *"You can do the

@@ -19,7 +19,11 @@ test('no EXIF, no GPS, or not a JPEG: no position',()=>{
 test('photos read back keep only what they can be, at most ten a pin',()=>{
   const p={sha256:'a'.repeat(64),mime:'image/jpeg',bytes:10,width:4,height:3,addedAt:'2026-11-22T00:00:00Z',caption:' Clinic front '};
   assert.deepEqual(readPinPhotos({pin1:[p,{sha256:'nope'},{...p,mime:'image/png'}]}),{pin1:[{...p,caption:'Clinic front'}]});
-  assert.equal(readPinPhotos({pin1:Array(12).fill(p)}).pin1.length,10);
+  // A SAVED PIN KEEPS EVERY PHOTO AND ALL OF ITS CAPTION (0.213, the silent cuts): ten a pin is where adding stops (the
+  // practitioner, 2026-11-22), and reading left out the rest and cut a caption at 300 characters.
+  assert.equal(readPinPhotos({pin1:Array(12).fill(p)}).pin1.length,12);
+  const long='c'.repeat(400);
+  assert.equal(readPinPhotos({pin1:[{...p,caption:long}]}).pin1[0].caption,long);
   assert.equal(readPinPhotos({pin1:[]}),undefined);assert.equal(readPinPhotos('x'),undefined);
   assert.ok(Math.abs(metresApart([0,0],[0,1])-110574.389)<0.001);
 });

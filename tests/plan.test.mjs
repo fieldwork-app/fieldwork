@@ -74,3 +74,11 @@ test('a part that notes fill and no plan names is counted as written, not planne
   assert.equal(planView(['publication'],undefined,[finding],{},0).unplanned,1);
   assert.equal(planView(['publication'],withPart(undefined,'principalFinding','What we found.'),[finding],{},0).unplanned,0);
 });
+
+/** A PART IS KEPT WHOLE (0.213, the silent cuts): a part was cut at 4,000 characters, in the text box, when written and
+ *  when read, with nothing said. */
+test('a plan part longer than 4,000 characters is kept whole, written and read',()=>{
+  const words='w'.repeat(12_000);
+  assert.equal(withPart(undefined,'Methods',words).parts[0].text,words);
+  assert.equal(readPlan({parts:[{role:'Methods',text:words}]}).parts[0].text,words);
+});

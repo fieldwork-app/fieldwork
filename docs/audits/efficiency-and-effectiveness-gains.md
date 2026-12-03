@@ -50,6 +50,7 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-03 | kernel-7: a bandwidth with no finite surface refused | effectiveness | an all-zero surface, every point counted as added | refused, and the message says why | bandwidths of infinity and 1e200 | [review](independent-review-2026-12-02.md) |
 | 2026-12-03 | kernel-8: the Poisson log-likelihood for outcomes that are not whole | effectiveness | log(2.5!) taken as log 2!, and anything under 2 as 0 | log Γ(y + 1); -6.020761822331922 as R's fitted means give | outcomes 2.5, 0.5, 1.5, 3.5 over two groups | [review](independent-review-2026-12-02.md) |
 | 2026-12-03 | Census example: the windows carried | effectiveness | stopped at Raster input without the four downloads; said it opened offline | Rwanda runs with none: 3 windows, 27.4 MB gzipped, fetched once; none after a reload | Chromium and WebKit, the example served from its checkout | [209](../experiments/209-three-population-rasters-and-the-census.md) |
+| 2026-12-03 | The four silent cuts removed | capacity | notes past 200, a publication part past 20,000 characters, a plan part past 4,000, photos past 10 and captions past 300 lost on reading | all kept; 20,000 notes open in 2.2 s (Chromium), 5,000 in 0.8 s (both); the brink is the device store, 4.86 million characters refused in WebKit, and said | Chromium and WebKit, this laptop | [limits audit](limits-outside-the-ledger.md) |
 
 ## Baselines
 

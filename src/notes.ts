@@ -433,10 +433,6 @@ const text=(value:unknown):string=>typeof value==='string'?value.trim():'';
 const edges=(value:unknown):string[]=>Array.isArray(value)
   ?[...new Set(value.map(text).filter(Boolean))]:[];
 
-/** At most this many notes on one project. A write-up is not a database, and a surface that has to
- *  page is a surface nobody reads in order. */
-export const MAX_NOTES=200;
-
 /** WHAT AN ADDED NOTE SAYS BEFORE ANYBODY HAS WRITTEN IT.
  *
  *  A note has to carry words or `readNotes` drops it on the next open: a note with no words is
@@ -464,7 +460,8 @@ export function readNotes(raw:unknown):{notes:Note[]; unreadable:number}{
   if(!Array.isArray(raw))return {notes:[],unreadable:0};
   const notes:Note[]=[];
   let unreadable=0;
-  for(const entry of raw.slice(0,MAX_NOTES)){
+  // EVERY NOTE WRITTEN IS READ (0.213): a cut at 200 on reading lost the notes past it, which nothing stopped being written.
+  for(const entry of raw){
     if(!isRecord(entry)){unreadable++;continue;}
     const section=part(entry.section);
     if(!section){unreadable++;continue;}
@@ -539,7 +536,7 @@ export function readNotes(raw:unknown):{notes:Note[]; unreadable:number}{
     }
     unreadable++;
   }
-  return {notes,unreadable:unreadable+Math.max(0,(Array.isArray(raw)?raw.length:0)-MAX_NOTES)};
+  return {notes,unreadable};
 }
 
 /** A note's handle, stable enough to find it again in a list rebuilt from scratch. SCOPED BY WORKFLOW where the note has

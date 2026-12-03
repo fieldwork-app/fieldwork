@@ -90,7 +90,8 @@ export function metresApart(a:[number,number],b:[number,number]):number{
   return geodesicMetres(a,b);
 }
 
-/** Read back from a saved workflow: each pin's photos, only those with a digest, at most ten, captions as text. */
+/** Read back from a saved workflow: each pin's photos, only those with a digest, captions as text. Every photo and all of
+ *  its caption (0.213): ten a pin is where adding stops, and reading left out the rest and cut a caption at 300. */
 export function readPinPhotos(raw:unknown):Record<string,PinPhoto[]>|undefined{
   if(!raw||typeof raw!=='object'||Array.isArray(raw))return undefined;
   const out:Record<string,PinPhoto[]>={};
@@ -101,8 +102,8 @@ export function readPinPhotos(raw:unknown):Record<string,PinPhoto[]>|undefined{
       if(typeof r.sha256!=='string'||!/^[0-9a-f]{64}$/.test(r.sha256)||r.mime!=='image/jpeg')return [];
       const n=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)&&v>=0?v:0;
       return [{sha256:r.sha256,mime:'image/jpeg',bytes:n(r.bytes),width:n(r.width),height:n(r.height),
-        addedAt:typeof r.addedAt==='string'?r.addedAt:'',...(typeof r.caption==='string'&&r.caption.trim()?{caption:r.caption.trim().slice(0,300)}:{})}];
-    }).slice(0,MAX_PIN_PHOTOS);
+        addedAt:typeof r.addedAt==='string'?r.addedAt:'',...(typeof r.caption==='string'&&r.caption.trim()?{caption:r.caption.trim()}:{})}];
+    });
     if(kept.length)out[pin]=kept;
   }
   return Object.keys(out).length?out:undefined;

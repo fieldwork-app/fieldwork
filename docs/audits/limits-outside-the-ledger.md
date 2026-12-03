@@ -32,6 +32,34 @@ Each drops part of what a person wrote or kept, and nothing on screen says so wh
 | `MAX_PLAN_PART` (`src/plan.ts`) | 4,000 characters | Plan text is cut, in the text box and when read |
 | `MAX_PIN_PHOTOS` (`src/pin-photos.ts`) | 10 | Adding more says so; photos past 10 in a saved pin are dropped when read |
 
+### 2026-12-03: the four cuts removed, then pushed
+
+Each is gone from reading, so what was written is read back whole, each with a unit test that failed first. A cut not
+in this list was found beside them and went too: a pin photo's caption, cut at 300 characters on reading and in its
+field. The plan's text box and the caption field no longer stop at a length. Ten photos a pin stays where adding
+stops, as decided on 2026-11-22; a saved pin holding more keeps them all.
+
+Then pushed, on the census example's project, the notes all authored, 241 characters each:
+
+| Notes | Characters stored | Notes view, Chromium | Heap, Chromium | Notes view, WebKit |
+| --- | --- | --- | --- | --- |
+| 200 | 48,196 | 333 ms | 199 MB | 301 ms |
+| 1,000 | 240,196 | 423 ms | 212 MB | 572 ms |
+| 5,000 | 1,208,196 | 790 ms | 239 MB | 816 ms |
+| 20,000 | 4,858,196 | 2,246 ms | 410 MB | the store refused it |
+
+A plan part and a publication part of a million characters each were kept whole through a reload, the Notes view
+open in 315 ms (Chromium) and 464 ms (WebKit).
+
+The brink is not the count or the length but the device's store: projects are kept in `localStorage`, which WebKit
+refused at 4.86 million characters and Chromium took. Past it a save is refused and said ("Storage unavailable —
+export to keep" beside the save state, and a failure message where a note or the plan is kept); nothing is cut. No
+number replaces the four. Moving projects to IndexedDB, where node data already is, would move that brink; it is not
+scheduled.
+
+What this does not establish: typing in a text box holding a million characters, the write-up's own render at those
+sizes, or a phone. One laptop, one run each.
+
 ## Capacity and time limits
 
 | Limit | File | Value | At the limit | Origin |
@@ -56,7 +84,8 @@ Each drops part of what a person wrote or kept, and nothing on screen says so wh
 | `MAX_MANAGED_LAYERS` | map-layer-list.ts | 24 | Refuses; says to split the map | Chosen, no comment |
 | `LAYER_LABEL_LIMIT` | map-layer-list.ts | 60 characters | Refuses a group name; cuts other labels | Chosen, no comment |
 | `MAX_EXPOSURE_LEVELS` | two-by-two-mapping.ts | 12 | A column with more levels is left out of the choices | Chosen |
-| `MAX_NOTES`, `MAX_PUBLICATION_PART`, `MAX_PLAN_PART`, `MAX_PIN_PHOTOS` | | | Above | Chosen |
+| `MAX_NOTES`, `MAX_PUBLICATION_PART`, `MAX_PLAN_PART` | | | Above | Chosen; removed 2026-12-03 |
+| `MAX_PIN_PHOTOS` | pin-photos.ts | 10 | Adding more says so | Decided by the practitioner, 2026-11-22; no longer cuts on reading |
 | `ISOCHRONE_TIMEOUT_MS` | catchment-executor.ts | 45 s | Stops the isochrone; nothing changed | Chosen |
 | `BOOT_MS` | catchment-executor.ts | 4 s | Stops a worker that did not start | Chosen |
 | `READ_TIMEOUT_MS` | satellite-sample-reader.ts | 120 s | Stops a file that does not answer | About 25 times the 4.7 s average file (experiment 182) |
