@@ -1,6 +1,6 @@
 # Appraisal summaries
 
-_Created 2026-11-30 · Updated 2026-11-30_
+_Created 2026-11-30 · Updated 2026-12-02_
 
 ## What it does
 

@@ -1,6 +1,6 @@
 # 241 · Shaping data as networks, for Vega-Lite
 
-_Created 2026-12-03 · Updated 2026-12-03_
+_Created 2026-12-02 · Updated 2026-12-02_
 
 **Status:** asked. Written before any code, with the choices that are the practitioner's listed at the end.
 

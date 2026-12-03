@@ -3,7 +3,7 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.212.0 — 2026-12-02
+## 0.212.0 — 2026-12-03
 
 - **Fixed, from an outside review of the 0.203 to 0.210 modules** (pasted by the practitioner, 2026-12-02; each finding
   checked against the code first, each fixed with a test that failed before):
