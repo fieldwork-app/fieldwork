@@ -75,15 +75,22 @@ fn grow(bytes: usize) -> bool {
         if bytes <= CAPACITY {
             return true;
         }
-        let pages = (bytes - CAPACITY + PAGE - 1) / PAGE;
+        // The region is extended only while it ends where memory ends. Another module that has grown since sits after
+        // it, so the scan takes a fresh region of the whole size instead (kernel-5: extending over that module had
+        // written over 80,060 of 100,000 of its values). Nothing is copied: the caller writes the inputs after this.
+        let end = core::arch::wasm32::memory_size(0) * PAGE;
+        let extend = CAPACITY > 0 && BASE + CAPACITY == end;
+        let pages = if extend { (bytes - CAPACITY + PAGE - 1) / PAGE } else { (bytes + PAGE - 1) / PAGE };
         let old = core::arch::wasm32::memory_grow(0, pages);
         if old == usize::MAX {
             return false;
         }
-        if CAPACITY == 0 {
+        if extend {
+            CAPACITY += pages * PAGE;
+        } else {
             BASE = old * PAGE;
+            CAPACITY = pages * PAGE;
         }
-        CAPACITY += pages * PAGE;
         true
     }
 }

@@ -158,6 +158,9 @@ identity through a reload with the risk written plainly, or stop keeping it.
   `src/session-keep.ts` now says a copy of the profile can recover what is kept. That recovery is still traced, not
   demonstrated. Test: `a-shared-computer-keeps-nothing.browser.mjs`.
 
+- **kernel-5** (2026-12-03): the scan extends its region only while it ends where memory ends; otherwise it takes a fresh
+  region of the whole size, as every other module does (`kernel/src/scan.rs`). Test: `kernel-scan-memory.test.mjs`, on
+  the compiled kernel (3,000 of 3,000 of density's values written over before, 0 after).
 
 ## What this does not establish
 
