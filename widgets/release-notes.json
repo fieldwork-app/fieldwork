@@ -602,12 +602,12 @@
    "migrationFrom": []
   },
   "rate": {
-   "version": "0.6.1",
-   "released": "2026-11-30",
+   "version": "0.6.2",
+   "released": "2026-12-03",
    "changes": [
     {
      "kind": "fixed",
-     "description": "On a wide file, Configure… reads the table as it was declared: the numerator and denominator are the file's columns and the groups its key columns, and it no longer asks whether the table holds one row per measure or which key column names them."
+     "description": "No overall where a group has events and no population: its events entered the total and its zero nothing, so 8 of 10 and 5 of 0 were reported as 130 per 100 (an outside review of 0.212.0). The overall is withheld, the groups named, and the Methods note says why instead of an equation. A group with no events and no population leaves the overall as it was."
     }
    ],
    "breaking": false,
@@ -1064,12 +1064,12 @@
    "migrationFrom": []
   },
   "detect_unusual_counts": {
-   "version": "0.4.0",
-   "released": "2026-12-02",
+   "version": "0.4.1",
+   "released": "2026-12-03",
    "changes": [
     {
-     "kind": "minor",
-     "description": "Farrington flexible (Noufaily and others, 2013), with its defaults or Noufaily's settings, and the CDC's historical limits (Stroup and others, 1989): each period against the same weeks in earlier years (0.212 item 4). Ported from R's surveillance 1.25.0 and checked against it: upper limits, expected counts and dispersion within 1e-7 and the same signals; historical limits exactly. surveillance's dispersion after reweighting, which its trend test and the prediction's spread use, is kept so the two agree. Settings: periods in a year (52), years (5), window (3), α. Show me how walks six made-up years. Every method, EARS, CUSUM and EWMA included, is computed by the Rust kernel (kernel/src/surveillance.rs), not TypeScript; EARS's normal quantile is now AS 241, as R's qnorm, in place of an approximation good to about 1e-7."
+     "kind": "fixed",
+     "description": "A table whose period or grouping column is named measure keeps it: the output's own column is then measure_2, as a wide read names a taken column, where it had written over the table's and put every series under one key (an outside review of 0.212.0)."
     }
    ],
    "breaking": false,

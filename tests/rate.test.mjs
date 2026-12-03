@@ -122,3 +122,27 @@ test('the receipt carries the gap where there is one, and omits it where there i
   assert.match(rateReceipt({id:'rate'},dated('2025','2022'),'r1','source').facts,/fw:vintageGapYears "3"/);
   assert.doesNotMatch(rateReceipt({id:'rate'},dated('1854 outbreak','1855 map'),'r1','source').facts,/fw:vintageGapYears/);
 });
+
+/** NO OVERALL WHERE A GROUP HAS CASES AND NO POPULATION (an outside review of 0.212.0, 2026-12-03). Group A has 8 cases of
+ *  10 people, group B 5 cases and a population of 0. B's rate was blank, but its 5 cases were still added to the total
+ *  and the Methods note said 13 of 10, "130 per 100 people", a proportion above one. The overall is withheld, the group
+ *  that causes it named, and the note says so instead of an equation. */
+test('a group with cases and no population withholds the overall, and the note says which group',async()=>{
+  const {rateEquationNote}=await import('../build/equations.js');
+  const records=[{id:'a',properties:{group:'A',cases:8,people:10}},{id:'b',properties:{group:'B',cases:5,people:0}}];
+  const result=computeRate(records,{numeratorField:'cases',denominatorField:'people',groupBy:'group',denominatorUnit:'people',
+    rateKind:'proportion',multiplier:100,minimumDenominator:0,numeratorPeriod:'2024',denominatorVintage:'2024'});
+  assert.equal(result.rows.find(r=>r.group==='A').rate,80);
+  assert.equal(result.rows.find(r=>r.group==='B').rate,null);
+  assert.equal(result.overall,null);
+  assert.match(result.overallWithheld,/B/);
+  const note=rateEquationNote(result,'rate');
+  assert.ok(note,'the note says why there is no overall, rather than saying nothing');
+  assert.doesNotMatch(note.text,/130/);
+  assert.match(note.text,/B/);
+  // A group with no cases and no population adds nothing to either total, so the overall stands.
+  const quiet=computeRate([...records.slice(0,1),{id:'c',properties:{group:'C',cases:0,people:0}}],{numeratorField:'cases',
+    denominatorField:'people',groupBy:'group',denominatorUnit:'people',rateKind:'proportion',multiplier:100,minimumDenominator:0,
+    numeratorPeriod:'2024',denominatorVintage:'2024'});
+  assert.equal(quiet.overall,80);
+});
