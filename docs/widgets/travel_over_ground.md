@@ -1,6 +1,6 @@
 # Travel time over ground
 
-_Created 2026-11-24 · Updated 2026-11-24_
+_Created 2026-11-24 · Updated 2026-12-02_
 
 **A spatial operation.** It takes a friction surface, the places a walk starts from and the places you want an answer
 for, and writes onto each of those places the time to the nearest starting point.

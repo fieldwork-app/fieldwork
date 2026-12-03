@@ -1,6 +1,6 @@
 # 231 · Travel time over ground, where the streets are not the way people move
 
-_Created 2026-11-24 · Updated 2026-11-24_
+_Created 2026-11-24 · Updated 2026-12-02_
 
 **Status:** tried. Built 2026-11-24 as Travel time over ground 0.1.0: it reads a friction surface, the places a walk
 starts from and the places to answer for, and writes the minutes to the nearest starting point onto each of those
