@@ -1088,12 +1088,12 @@
    "migrationFrom": []
   },
   "travel_over_ground": {
-   "version": "0.1.0",
-   "released": "2026-11-24",
+   "version": "0.2.0",
+   "released": "2026-12-02",
    "changes": [
     {
-     "kind": "added",
-     "description": "Minutes to the nearest starting point across a friction surface, written onto each place, for where the walk is not along mapped streets (experiment 231)."
+     "kind": "minor",
+     "description": "Computed by the Rust kernel (kernel/src/travel_time.rs), which held a second copy of the walk that nothing called (docs/audits/kernel-coverage-audit.md, gis-kernel-1). Each row as wide as the cosine of its latitude, as before; a diagonal step now the mean width of its two rows, so a walk costs the same either way: minutes move by up to 0.09% on a surface spanning 20 degrees of latitude. Held to an independent 64-bit search in tests/friction-travel.test.mjs. Twice as fast (0.17 µs a cell against 0.36, Node 22); 20 bytes a cell held by the kernel, 320 MB at the 16 million cell limit, kept until the tab is closed."
     }
    ],
    "breaking": false,

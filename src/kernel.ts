@@ -65,6 +65,11 @@ export interface Kernel {
   zonal_rows(first:number,rows:number,values:number,mode:number,noData:number,hasNoData:number):number;
   // A kernel density surface (experiment 225's spike, src/density.ts): points (x, y, weight) at density_ptr(0), the grid at
   // density_ptr(1); density_run's count comes back signed, read with >>>0, where 4294967295 means the bandwidth was refused.
+  // Travel time over a friction surface (kernel/src/travel_time.rs; called since 2026-12-02): friction (f32) at
+  // travel_ptr(0), times (f32, a start's time or +∞) at travel_ptr(1), each row's width in metres (f64) at travel_ptr(2).
+  // travel_run's count comes back signed, read with >>>0, where 4294967295 means a size was refused.
+  travel_prepare(width:number,height:number):number; travel_ptr(which:number):number;
+  travel_run(cellHeightM:number,ceiling:number):number;
   // Detect unusual counts (kernel/src/surveillance.rs, 2026-12-02): the counts at detect_ptr(0), seven numbers a period
   // at detect_ptr(1), NaN for none; each run returns the periods watched or a negative code.
   detect_prepare(periods:number):number; detect_ptr(which:number):number;

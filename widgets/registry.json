@@ -4051,12 +4051,17 @@
   {
    "id": "urn:fieldwork:widget:travel_over_ground",
    "nodeType": "travel_over_ground",
-   "currentVersion": "0.1.0",
+   "currentVersion": "0.2.0",
    "releases": [
     {
      "version": "0.1.0",
      "path": "widgets/releases/travel_over_ground/0.1.0.json",
      "sha256": "92efed7fa0382c6e88b39377de28c9d641371580e7cc7bc0b00b5587a90af2bb"
+    },
+    {
+     "version": "0.2.0",
+     "path": "widgets/releases/travel_over_ground/0.2.0.json",
+     "sha256": "311978221f7f0cb1dc5a286fd8c150d2d4be381adede94aa868b2c976af7bb99"
     }
    ]
   },

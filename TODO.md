@@ -92,6 +92,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      three Claude Code sessions on this machine (searched 2026-12-02; the one code review on record,
      docs/audits/code-review-2026-11-23.md, is Fieldwork's own and its items were acted on at 0.200.0). It was made in the
      reviewer's own session; the practitioner to paste it, with file and line, before any is taken.
+  00. **Geography into the kernel, first** (moved to the top 2026-12-02, the practitioner: *"This being a semantic GIS
+      studio, this is a five alarm fire. Let's move it up top."*) (the practitioner, 2026-12-02: *"We should probably also audit the GIS Rust kernel the
+      same way"*). [The kernel coverage audit](docs/audits/kernel-coverage-audit.md) found `travel_time.rs` built and never
+      called (gis-kernel-1), the centre-in-polygon rule kept twice (gis-kernel-2), point-in-polygon written four ways
+      (gis-kernel-3), quadratic network search (gis-kernel-4) and several Earth sizes (gis-kernel-6). All of it in 0.212, in
+      the audit's order, before items 5 to 10.
   01. An independent review of five areas ([the audit](docs/audits/independent-review-2026-12-02.md); the practitioner,
      2026-12-02: *"So that should be verified independently."*). Taken here, each with a failing test first: a recipient
      added through project.json (encryption-1); the street network's cache deleted on every release (service-worker-2);
@@ -129,11 +135,6 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       result in fewer requests"*, then *"You can do the comparison using the CARTO API key in secrets."*): requests
       counted for one scripted pan and zoom, raster against vector; CARTO's basemap terms read; then the three CARTO
       styles on the existing MapLibre path if the count holds.
-  11. **Geography into the kernel** (the practitioner, 2026-12-02: *"We should probably also audit the GIS Rust kernel the
-      same way"*). [The kernel coverage audit](docs/audits/kernel-coverage-audit.md) found `travel_time.rs` built and never
-      called (gis-kernel-1), the centre-in-polygon rule kept twice (gis-kernel-2), point-in-polygon written four ways
-      (gis-kernel-3), quadratic network search (gis-kernel-4) and several Earth sizes (gis-kernel-6). Order there; the
-      practitioner chooses how much goes into 0.212.
 - **0.212, also** (the practitioner, 2026-12-01: *"We do not have a cancer worked example yet"*, then *"0.212"*): a worked
   example of a cancer, Breslow and Day's Los Angeles endometrial cancer study as the R package `Epi` (GPL-2) carries it.
   `bdendo11`, its 1:1 matched subset of 126 rows, is the matched-pairs example Two-by-two 0.9.0 has none of: oestrogen

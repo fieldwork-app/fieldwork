@@ -96,6 +96,28 @@ cell beside the raster's own values, in one browser tab on an ordinary laptop.
 Malaria Atlas Project's resolution a Nigerian LGA is a few thousand cells, all of Nigeria about 924,000, and the
 whole of sub-Saharan Africa about 24 million, which is past the cap and is what Clip raster is for.
 
+## Into the kernel, 2026-12-02
+
+The kernel coverage audit found `kernel/src/travel_time.rs`, written for this experiment as the measured reference,
+built and tested and never called: the widget ran `src/friction-travel.ts`'s own search (gis-kernel-1). The practitioner
+moved the geography findings to the top of 0.212: *"This being a semantic GIS studio, this is a five alarm fire."*
+
+The two differed in the rule as well as the code. TypeScript took a diagonal step at the width of the row it left, so
+a walk north-east and the same walk back cost differently; the kernel takes the mean of the two rows and, before this,
+had its rows' widths linear between the top and bottom rather than by each row's latitude. Now the host gives each
+row's width from its latitude and the kernel takes the mean on a diagonal. A plain 64-bit Dijkstra written in the test
+from that rule failed against the TypeScript search (largest relative difference 8.6e-4 on a surface spanning 20
+degrees of latitude) and passes against the kernel within 1e-5. A ceiling was added to the kernel, which had none.
+
+**Speed, measured both ways in Node 22 on the same laptop.** Connected as it stood, the kernel was 1.6 times slower
+than the TypeScript (4 million cells, 1.8 s for the search alone): its heap read each comparison's times from the
+cells' array, and libm takes square roots in software, once a diagonal step. With each time kept beside its cell in
+the heap, and the diagonals computed once a row, 16 million cells take 2.7 s against TypeScript's 5.7 (0.17 µs a cell
+against 0.36). Built for speed rather than size, the kernel gained only 8%, so it stays built for size.
+
+**Memory is what binds now.** The kernel holds 20 bytes a cell, 320 MB at the 16 million limit, and a WebAssembly
+module does not give memory back, so the tab keeps it. The limit is kept until it is measured in a browser at its edge.
+
 ## What this does not establish
 
 The walk has never been run against a real friction surface: every number above is from a synthetic grid, and no

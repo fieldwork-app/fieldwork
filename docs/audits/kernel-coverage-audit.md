@@ -1,6 +1,6 @@
 # Audit — which computations the Rust kernel owns
 
-_Created 2026-12-03 · Updated 2026-12-03_
+_Created 2026-12-02 · Updated 2026-12-02_
 
 The design recorded in [the directions](../directions.json) is that Rust owns the deterministic primitives and the host
 (TypeScript) owns the surfaces: dialogs, words, tables, drawing. The practitioner asked on 2026-12-02 whether most
@@ -40,6 +40,12 @@ nearest neighbour (`nearest-neighbour.ts`), the donut displacement (`geoprivacy.
 results and the batching measured in `catchments.ts`, so that would be a project of its own. proj4 and h3-js: a port
 duplicates their definitions for no gain. `@turf/area`: small and tested, worth moving only to share one Earth radius.
 Georeference fitting, map insets and drawing order are interactive or drawing work.
+
+## Fixed
+
+| Finding | Date | How |
+| --- | --- | --- |
+| gis-kernel-1 | 2026-12-02 | Travel time over ground 0.2.0 calls `travel_time.rs`; `friction-travel.ts` keeps the origins, places and receipt. A test's independent search failed against the old TypeScript (8.6e-4) and passes against the kernel (1e-5). Made twice as fast as the TypeScript on the way (experiment 231's section of that date). |
 
 ## Order proposed
 
