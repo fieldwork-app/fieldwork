@@ -37,3 +37,29 @@ test('a cell past column XFD, the last Excel has, is refused rather than widenin
     'xl/worksheets/sheet1.xml':'<worksheet><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>a</t></is></c><c r="XFD1"><v>1</v></c></row></sheetData></worksheet>'}).map(([k,v])=>[k,strToU8(v)]))});
   assert.equal(readXlsx(fine)[0].headers.length,16384);
 });
+
+/** STORED ENTRIES ARE CHARGED WHAT FFLATE COPIES (Copilot on PR #17, 2026-12-03). A stored entry (compression 0) is
+ *  copied as `size` bytes, its stored length, whatever `originalSize` the central directory claims; so an archive whose
+ *  entries claim 1 byte each, or whose entries all point at one stored payload, held far more than it was charged. Shown
+ *  here at a 1,000-byte limit, so the test needs no 500 MB. */
+const centralEntries=z=>{const v=new DataView(z.buffer,z.byteOffset,z.byteLength),at=[];
+  for(let i=0;i<z.length-4;i++)if(v.getUint32(i,true)===0x02014b50)at.push(i);return {v,at};};
+test('stored entries claiming one byte each are charged what is copied, and refused past the limit',async()=>{
+  const {unzipBounded}=await import('../build/zip-bounded.js');
+  const payload=strToU8('x'.repeat(600));
+  const z=zipSync({'a.csv':[payload,{level:0}],'b.csv':[payload,{level:0}]});
+  const {v,at}=centralEntries(z);assert.equal(at.length,2);
+  for(const i of at){assert.equal(v.getUint16(i+10,true),0,'stored');v.setUint32(i+24,1,true);}
+  assert.throws(()=>unzipBounded(z,()=>true,1000),/expands to more than/);
+});
+test('entries sharing one stored payload are each charged for their copy',async()=>{
+  const {unzipBounded}=await import('../build/zip-bounded.js');
+  const payload=strToU8('y'.repeat(600));
+  const z=zipSync({'a.csv':[payload,{level:0}],'b.csv':[strToU8('z'),{level:0}]});
+  const {v,at}=centralEntries(z);
+  // b's central entry is made to describe and point at a's stored payload: two names, one payload, both copied.
+  const [a,b]=at;v.setUint32(b+20,v.getUint32(a+20,true),true);v.setUint32(b+24,1,true);v.setUint32(b+42,v.getUint32(a+42,true),true);v.setUint32(a+24,1,true);
+  assert.throws(()=>unzipBounded(z,()=>true,1000),/expands to more than/);
+  // Under the limit both still open, so the check refuses only what is too large.
+  assert.equal(Object.keys(unzipBounded(z,()=>true,2000)).length,2);
+});

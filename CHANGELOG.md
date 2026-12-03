@@ -102,6 +102,9 @@ shown in a local build is not a claim that it has been published.
   observed or less; the mid-P p as one-tailed, the smaller tail with the observed table counted at half (it had been
   described by the two-tailed ranking, which at 3, 1, 1, 3 gives 0.3714 where 0.1286 is reported); the matched tests
   as binomial over the discordant pairs. Two-by-two 0.9.1; nothing computed changes.
+- **Fixed, from Copilot's review of #17:** a zip's stored entries (not compressed) are charged the bytes actually copied,
+  so entries claiming one byte each, or several entries pointing at one stored payload, can no longer hold more than
+  the 500 MB a file may expand to. A compressed entry is cut off at the size it claims, so it could not.
 - **Fixed, the nightly WebKit check on main** (failing since 0.211): it never reached a browser test, because five
   validation fixtures read the MERS, Brazil dengue and Los Angeles examples at their pinned commits and CI did not check
   those out. It now does, and a builder whose example is absent says so and is skipped by name, as the others are.
