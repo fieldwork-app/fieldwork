@@ -1,6 +1,6 @@
 # 232 · Terms looked up in a published source, and appraised
 
-_Created 2026-11-24 · Updated 2026-11-30_
+_Created 2026-11-24 · Updated 2026-12-02_
 
 **Status:** asked. The three questions are settled (2026-11-27, below); the literature search is designed, and its
 query translators are built and unit-tested (2026-11-28, below); `find_literature_for_terms` is built (0.1.0,

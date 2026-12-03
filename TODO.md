@@ -139,9 +139,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       result in fewer requests"*, then *"You can do the comparison using the CARTO API key in secrets."*): requests
       counted for one scripted pan and zoom, raster against vector; CARTO's basemap terms read; then the three CARTO
       styles on the existing MapLibre path if the count holds.
-- **Networks of the literature** (experiment 241; the practitioner, 2026-12-02: *"author networks, institution networks,
-  country networks, citation networks"*). Asked: four choices for the practitioner in the experiment, then the
-  admission review, before any code.
+- **Shaping data as networks, for Vega-Lite** ([experiment 241](docs/experiments/241-shaping-data-as-networks.md); the
+  practitioner, 2026-12-02: *"author networks, institution networks, country networks, citation networks"*, then *"The
+  experiment should be generic to describe how fieldwork can shape data as networks for visualization in
+  vega-lite."*). Any link or membership table into a nodes table and a links table; a layout, where wanted, computed in
+  the kernel, since Vega-Lite has none; a node-link figure or an adjacency matrix in Chart output. The literature's
+  author, institution, country and citation networks first. Asked: four choices for the practitioner, then the
+  admission review, before any code. Next batch, not 0.212.
 - **Marking a paper's text for notes** (experiment 240; the practitioner, 2026-12-02: *"Yes to annotation
   experiment"*). Appraise works reads an open-access paper's full text from Europe PMC and keeps a marked passage as a
   quoted note with its source; the person writes the précis or paraphrase. **Steps 1 to 3 tried 2026-12-02** (Appraise
