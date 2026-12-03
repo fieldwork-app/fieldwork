@@ -59,6 +59,9 @@ export interface Kernel {
   // through decl_ptr and reads decl_run's count unsigned.
   decl_prepare(n:number,days:number,nets:number,steps:number,states:number):number; decl_ptr(which:number):number;
   decl_run(seed:bigint,index:number,susceptible:number,infected:number,infectious:number):number;
+  // Which cells an area holds, centre inside or on it (kernel/src/cells.rs, 2026-12-02): edges in cells at cells_ptr(0);
+  // cells_runs gives each row's count of runs at cells_ptr(1) and the runs [first, last] at cells_ptr(2), or -1.
+  cells_prepare(edges:number):number; cells_ptr(which:number):number; cells_runs(first:number,rows:number):number;
   // A raster totalled over areas, one strip of rows at a time (src/raster-stream.ts, 2026-11-19).
   zonal_prepare(areas:number,edges:number,width:number,strip:number,bins:number,collect:number):number;
   zonal_ptr(which:number):number; zonal_begin(mode:number):number;

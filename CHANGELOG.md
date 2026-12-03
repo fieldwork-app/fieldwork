@@ -59,6 +59,8 @@ shown in a local build is not a claim that it has been published.
   panel and the write-up figure, with no p value above an estimate. Where the smallest expected count is under 5 its
   label says Fisher's exact test applies. Wording from STROBE and ICMJE, quoted in experiment 237; the departure from an
   earlier engine of the practitioner's own, which promotes Fisher's p, is recorded there.
+- **One rule for which cells an area holds**, in the kernel: Sample a raster over areas, held or streamed, the study area's
+  cells in raster panels, and the walkthrough, all by it. Same totals; the median of a held raster found by the kernel.
 - **Travel time over ground computed by the kernel** (0.2.0): the walk runs in the Rust kernel, twice as fast; a
   diagonal step takes the mean width of its two rows, so minutes move by up to 0.09% over 20 degrees of latitude.
 - **Detect unusual counts: the same season in earlier years** (0.4.0): Farrington flexible, with its defaults or

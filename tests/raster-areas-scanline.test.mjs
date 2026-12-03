@@ -41,7 +41,7 @@ test('the totals name what their shade is, for the map\'s key',async()=>{
   const {areaTotals}=await import('../build/raster-areas.js');
   const grid={metadata:{origin,resolution,width:10,height:10,noData:null,crs:'EPSG:4326'},values:Array(100).fill(2)};
   const sq={type:'Polygon',coordinates:[[[120.0,15.0],[120.05,15.0],[120.05,14.95],[120.0,14.95],[120.0,15.0]]]};
-  const t=areaTotals([{id:'a',name:'A',geometry:sq}],grid,{attribute:'population',valueUnit:'people per pixel',over:'areas'});
+  const t=await areaTotals([{id:'a',name:'A',geometry:sq}],grid,{attribute:'population',valueUnit:'people per pixel',over:'areas'});
   assert.equal(t.value.valueName,'population, people per pixel');
   assert.equal(t.value.features[0].properties.population,50);
 });

@@ -9,6 +9,8 @@ import type {Boundary,WorkflowNode} from './types.js';
 import type {Receipt} from './results.js';
 import type {RasterGrid} from './raster.js';
 import {calculateArea} from './area-computation.js';
+import {kernel} from './kernel.js';
+import {heldSums,heldReader,streamedTotals,type StreamedTotal} from './raster-stream.js';
 
 export interface AreaTotalCounts {areas:number; cells:number; noData:number; outside:number; empty:number}
 interface AreaFeature {id:string|number; name?:string; geometry?:Boundary|null}
@@ -18,48 +20,31 @@ const boxOf=(b:Boundary)=>{let W=Infinity,S=Infinity,E=-Infinity,N=-Infinity;
     if(x<W)W=x;if(x>E)E=x;if(y<S)S=y;if(y>N)N=y;}
   return {W,S,E,N};};
 
-/** EACH ROW'S RUNS OF CELLS WHOSE CENTRE IS INSIDE OR ON THE AREA, by scanline (2026-11-13). The rule is
- *  `rasterCellPredicate`'s, cell centre, and gives the same cells; it is computed once per row from where the outline
- *  crosses the row's centre line, instead of testing every cell of the area's box against every vertex. That test took
- *  Botswana's ten districts (47,321 vertices) over WorldPop's 123 million cells past ten minutes on the published site,
- *  found walking the practitioner's own workflow by hand. Holes and parts are read even-odd, as rings never cross.
- *  Returns, for each row from `r0`, inclusive column runs [first, last]. */
+/** EACH ROW'S RUNS OF CELLS WHOSE CENTRE IS INSIDE OR ON THE AREA, from the kernel (kernel/src/cells.rs, the rule's one
+ *  statement since 2026-12-02; gis-kernel-2). Computed once per row from where the outline crosses the row's centre
+ *  line, rather than by testing each cell (2026-11-13: that took Botswana's ten districts over WorldPop past ten
+ *  minutes). Holes and parts are read even-odd, as rings never cross. Returns, for each row from `r0`, inclusive column
+ *  runs [first, last]. */
 export function centreRuns(geometry:Boundary,origin:readonly number[],resolution:readonly number[],r0:number,r1:number):[number,number][][]{
   const [ox,oy]=origin as [number,number],[rx,ry]=resolution as [number,number];
-  const crossings:number[][]=Array.from({length:Math.max(0,r1-r0)},()=>[]);
+  const edges:number[]=[];
   for(const poly of geometry.type==='Polygon'?[geometry.coordinates]:geometry.coordinates)
-    for(const ring of poly as [number,number][][]){
-      for(let i=1;i<ring.length;i++){
-        const ax=(ring[i-1]![0]-ox)/rx,ay=(ring[i-1]![1]-oy)/ry,bx=(ring[i]![0]-ox)/rx,by=(ring[i]![1]-oy)/ry;
-        if(ay===by)continue;
-        // Rows whose centre line y = r + 0.5 lies in [low, high): each crossing counted once, at a shared vertex too.
-        const low=Math.min(ay,by),high=Math.max(ay,by);
-        const first=Math.max(r0,Math.ceil(low-0.5)),last=Math.min(r1-1,Math.ceil(high-0.5)-1);
-        for(let r=first;r<=last;r++){const y=r+0.5;crossings[r-r0]!.push(ax+(y-ay)*(bx-ax)/(by-ay));}
-      }
-    }
-  return crossings.map(xs=>{xs.sort((a,b)=>a-b);const runs:[number,number][]=[];
-    for(let i=0;i+1<xs.length;i+=2){const c0=Math.ceil(xs[i]!-0.5),c1=Math.floor(xs[i+1]!-0.5);if(c1>=c0)runs.push([c0,c1]);}
-    return runs;});
+    for(const ring of poly as [number,number][][])
+      for(let i=1;i<ring.length;i++)edges.push((ring[i-1]![0]-ox)/rx,(ring[i-1]![1]-oy)/ry,(ring[i]![0]-ox)/rx,(ring[i]![1]-oy)/ry);
+  const rows=Math.max(0,r1-r0);
+  if(!rows)return [];
+  if(!kernel.cells_prepare(edges.length/4))throw new Error('There is not enough memory to find this area\'s cells.');
+  new Float64Array(kernel.memory.buffer,kernel.cells_ptr(0),edges.length).set(edges);
+  const total=kernel.cells_runs(r0,rows);
+  if(total<0)throw new Error('There is not enough memory to find this area\'s cells.');
+  const counts=new Uint32Array(kernel.memory.buffer,kernel.cells_ptr(1),rows),runs=new Int32Array(kernel.memory.buffer,kernel.cells_ptr(2),total*2);
+  let at=0;
+  return Array.from(counts,c=>{const row:[number,number][]=[];for(let k=0;k<c;k++,at++)row.push([runs[at*2]!,runs[at*2+1]!]);return row;});
 }
 
-/** One area's total: its cells inside the window, those with no data, and those beyond the window. */
-export function totalOver(geometry:Boundary,grid:Pick<RasterGrid,'metadata'|'values'>,keepValues=false):{total:number;cells:number;noData:number;outside:number;min:number|null;max:number|null;
-    squares:number;populated:number;values?:Float64Array}{
-  const {origin,resolution,width,height,noData}=grid.metadata,[ox,oy]=origin,[rx,ry]=resolution;
-  const {W,S,E,N}=boxOf(geometry);
-  // Every cell of the grid's lattice the area's box touches, inside the window or not.
-  const c0=Math.floor((W-ox)/rx),c1=Math.ceil((E-ox)/rx),r0=Math.floor((N-oy)/ry),r1=Math.ceil((S-oy)/ry);
-  const runs=centreRuns(geometry,origin,resolution,r0,r1);
-  let total=0,cells=0,missing=0,outside=0,min=Infinity,max=-Infinity,squares=0,populated=0;
-  const kept:number[]=[];
-  for(let r=r0;r<r1;r++)for(const [a,b] of runs[r-r0]!)for(let c=Math.max(a,c0);c<=Math.min(b,c1-1);c++){
-    if(c<0||r<0||c>=width||r>=height){outside++;continue;}
-    const v=grid.values[r*width+c];
-    if(v===null||v===undefined||!Number.isFinite(v)||(typeof noData==='number'&&v===noData)){missing++;continue;}
-    total+=v;cells++;squares+=v*v;if(v>0)populated++;if(v<min)min=v;if(v>max)max=v;if(keepValues)kept.push(v);
-  }
-  return {total,cells,noData:missing,outside,min:cells?min:null,max:cells?max:null,squares,populated,...(keepValues?{values:Float64Array.from(kept)}:{})};
+/** One area's total: its cells inside the window, those with no data, and those beyond the window, by the kernel. */
+export function totalOver(geometry:Boundary,grid:Pick<RasterGrid,'metadata'|'values'>):StreamedTotal{
+  return heldSums([geometry],grid.metadata,grid.values as ArrayLike<number|null>)[0]!;
 }
 
 /** THE ZONAL STATISTICS experiment 209 chose, per area, of the cells with a value, each counted whole: mean, median (of two
@@ -67,12 +52,11 @@ export function totalOver(geometry:Boundary,grid:Pick<RasterGrid,'metadata'|'val
  *  rasterstats give by default), smallest and largest, how many are above zero and their share, and the total over the
  *  area's size on the sphere, as Calculate area gives it. Per cell, as a mean is: a latitude-longitude grid's cells are not
  *  equal in area. */
-type AreaSums=Omit<ReturnType<typeof totalOver>,'values'>&{values?:Float64Array;median?:number|null};
+type AreaSums=StreamedTotal;
 function zonalStatistics(geometry:Boundary,t:AreaSums){
   const n=t.cells,mean=n?t.total/n:null;
-  const sorted=t.values?Float64Array.from(t.values).sort():new Float64Array(0);
-  // A STREAMED RASTER'S MEDIAN comes found (src/raster-stream.ts), its values never held at once.
-  const median=t.median!==undefined?t.median:n?(n%2?sorted[(n-1)/2]!:(sorted[n/2-1]!+sorted[n/2]!)/2):null;
+  // THE MEDIAN comes found by the kernel's passes (src/raster-stream.ts), the values never sorted here.
+  const median=t.median??null;
   const sd=n&&mean!==null?Math.sqrt(Math.max(0,t.squares/n-mean*mean)):null;
   const km2=calculateArea(geometry,'km2').value;
   return {cell_mean:mean,cell_median:median,cell_sd:sd,cell_min:t.min,cell_max:t.max,
@@ -80,10 +64,15 @@ function zonalStatistics(geometry:Boundary,t:AreaSums){
 }
 
 /** Every area's total, as polygons carrying it, so they can be mapped and related like any other polygon layer. */
-export function areaTotals(features:readonly AreaFeature[],grid:RasterGrid,params:WorkflowNode<'sample_raster'>['params']){
+export async function areaTotals(features:readonly AreaFeature[],grid:RasterGrid,params:WorkflowNode<'sample_raster'>['params']){
   if(grid.metadata.crs!=='EPSG:4326')throw new Error('Sample a raster needs an EPSG:4326 raster; this prototype implements no datum shift.');
-  const placed=features.filter(f=>f.geometry);
-  return areaTotalsFrom(placed,placed.map(f=>totalOver(f.geometry!,grid,!!params.cellStatistics)),params);
+  const placed=features.filter(f=>f.geometry),geometries=placed.map(f=>f.geometry!);
+  // THE KERNEL'S PASSES, as a streamed raster's: the sums, and where asked the exact median by reading again.
+  const totals=params.cellStatistics
+    ?await streamedTotals(geometries,grid.metadata,[0,0,grid.metadata.width,grid.metadata.height],
+      heldReader(grid.metadata.width,grid.values as ArrayLike<number|null>),{median:true})
+    :heldSums(geometries,grid.metadata,grid.values as ArrayLike<number|null>);
+  return areaTotalsFrom(placed,totals,params);
 }
 /** A STREAMED RASTER TOTALLED OVER AREAS (2026-11-19): its full cells read from the source in strips, by the same rule. */
 export async function streamedAreaTotals(features:readonly AreaFeature[],grid:RasterGrid,params:WorkflowNode<'sample_raster'>['params'],

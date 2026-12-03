@@ -24,6 +24,12 @@ pub mod scan;
 pub mod abm;
 pub mod declared;
 
+/// Which cells an area holds: centre inside or on it, the one statement of the rule (gis-kernel-2, 2026-12-02).
+pub mod cells;
+
+/// Where a point stands to an area: inside, on its boundary, outside (gis-kernel-3, 2026-12-02).
+pub mod relation;
+
 /// A raster totalled over areas, one strip of rows at a time. Streaming, 2026-11-19.
 pub mod zonal;
 

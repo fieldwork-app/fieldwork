@@ -46,6 +46,7 @@ Georeference fitting, map insets and drawing order are interactive or drawing wo
 | Finding | Date | How |
 | --- | --- | --- |
 | gis-kernel-1 | 2026-12-02 | Travel time over ground 0.2.0 calls `travel_time.rs`; `friction-travel.ts` keeps the origins, places and receipt. A test's independent search failed against the old TypeScript (8.6e-4) and passes against the kernel (1e-5). Made twice as fast as the TypeScript on the way (experiment 231's section of that date). |
+| gis-kernel-2 | 2026-12-02 | `kernel/src/cells.rs` states the centre rule once; `zonal.rs` uses it, and `centreRuns` (drawing within a study area, the walkthrough) calls it. A raster held in memory is totalled by the same kernel passes as a streamed one, its median found by them too, where TypeScript had sorted its values. `raster-stream.test.mjs` now holds the kernel to an independent reference (raster-mask's cell-centre predicate, summed in the test), since comparing held with streamed would compare the kernel with itself. Same totals and medians; 16 million cells over ten areas in 43 ms as before, 84 ms with the median against 134. A first version of `cells_runs` visited every edge for every row, which over Botswana's 47,321 vertices would have repeated the 2026-11-13 slowness; it now visits each edge's own rows (50,000 vertices over 14,000 rows in 11 ms, against 14 for the TypeScript). |
 
 ## Order proposed
 

@@ -107,7 +107,7 @@ export async function runSampleRaster(ctx:StepContext<'sample_raster'>):Promise<
       try{totals=await streamedAreaTotals(features,inputs.raster,node.params,(pass,rows,of)=>runDetail({nodeId:node.id,
         label:node.params.label||'Sample a raster',done:rows,of,what:pass===1?'rows read':`rows read again (pass ${pass}, for the median)`}));}
       finally{runDetail(null);}
-    }else totals=areaTotals(features,inputs.raster,node.params);
+    }else totals=await areaTotals(features,inputs.raster,node.params);
     value=totals.value as unknown as DisplayValue;
     receipts.push(areaTotalsReceipt(node,totals.counts,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='raster')!.from));
     return value;

@@ -2,7 +2,7 @@
  *
  *  GHS-POP over DR Congo is a window of about 519 million cells of 8 bytes, past what a tab decodes at once. Here the
  *  window is read in strips of whole rows and each strip is added up in the Rust kernel (kernel/src/zonal.rs) and let
- *  go. The rule is `totalOver`'s (src/raster-areas.ts): a cell counts for an area when its centre is inside or on it; no
+ *  go. The rule is kernel/src/cells.rs's: a cell counts for an area when its centre is inside or on it; no
  *  data counts apart; a cell of an area beyond the window counts as outside.
  *
  *  The median, which needs every value of an area at once, is found exactly by reading again: a histogram of each
@@ -11,7 +11,7 @@
 import {kernel} from './kernel.js';
 import type {Boundary} from './types.js';
 
-/** One area's sums, as `totalOver` gives them, with the median in place of the values. */
+/** One area's sums, with its median where asked. */
 export interface StreamedTotal {total:number; cells:number; noData:number; outside:number; min:number|null; max:number|null;
   squares:number; populated:number; median?:number|null}
 /** Reads the cells of a window [x0, y0, x1, y1] of the raster, row by row, as the file holds them. */
@@ -31,9 +31,16 @@ export interface StreamOptions {
 
 const SUMS=0,HISTOGRAM=1,COLLECT=2;
 
-export async function streamedTotals(geometries:readonly Boundary[],
-  raster:{origin:readonly number[];resolution:readonly number[];noData:number|string|null},
-  window:readonly [number,number,number,number],read:StripReader,options:StreamOptions={}):Promise<StreamedTotal[]>{
+interface Setup {areas:number; width:number; height:number; strip:number; first:number; last:number; noData:number; hasNoData:number;
+  bins:number; collect:number}
+const f64=(which:number,length:number)=>new Float64Array(kernel.memory.buffer,kernel.zonal_ptr(which),length);
+const u32=(which:number,length:number)=>new Uint32Array(kernel.memory.buffer,kernel.zonal_ptr(which),length);
+const none=(geometries:readonly Boundary[],median?:boolean):StreamedTotal[]=>
+  geometries.map(()=>({total:0,cells:0,noData:0,outside:0,min:null,max:null,squares:0,populated:0,...(median?{median:null}:{})}));
+
+/** The areas' edges, in the window's cells, written into the kernel; null where there are none. */
+function setup(geometries:readonly Boundary[],raster:{origin:readonly number[];resolution:readonly number[];noData:number|string|null},
+  window:readonly [number,number,number,number],options:StreamOptions):Setup|null{
   const [ox,oy]=raster.origin as [number,number],[rx,ry]=raster.resolution as [number,number];
   const [x0,y0,x1,y1]=window,width=x1-x0,height=y1-y0;
   const edges:number[]=[],owner:number[]=[];
@@ -48,39 +55,82 @@ export async function streamedTotals(geometries:readonly Boundary[],
         }
   });
   const areas=geometries.length,n=owner.length;
-  if(!areas||!n)return geometries.map(()=>({total:0,cells:0,noData:0,outside:0,min:null,max:null,squares:0,populated:0,...(options.median?{median:null}:{})}));
+  if(!areas||!n)return null;
   const strip=Math.max(1,Math.min(height,Math.floor((options.stripBytes??64e6)/(Math.max(1,width)*8))));
   const bins=options.bins??4096,collect=options.collect??2_000_000;
   if(!kernel.zonal_prepare(areas,n,width,strip,bins,collect))throw new Error('There is not enough memory to read this raster in strips.');
-  const f64=(which:number,length:number)=>new Float64Array(kernel.memory.buffer,kernel.zonal_ptr(which),length);
-  const u32=(which:number,length:number)=>new Uint32Array(kernel.memory.buffer,kernel.zonal_ptr(which),length);
   f64(0,n*4).set(edges);u32(1,n).set(owner);
   const noData=raster.noData===null||raster.noData===''?NaN:Number(raster.noData),hasNoData=Number.isFinite(noData)?1:0;
-  const first=Math.floor(top)-1,last=Math.ceil(bottom)+1;
+  return {areas,width,height,strip,first:Math.floor(top)-1,last:Math.ceil(bottom)+1,noData,hasNoData,bins,collect};
+}
+function rows(z:Setup,mode:number,start:number,count:number,values:number){
+  if(count>0&&!kernel.zonal_rows(start,count,values,mode,z.hasNoData?z.noData:0,z.hasNoData))throw new Error('The raster’s rows came out of order.');
+}
+/** The strips each pass reads: [first row, rows]. Rows of the areas above and below the window are passed as outside. */
+function strips(z:Setup):[number,number][]{
+  const out:[number,number][]=[];
+  for(let r=Math.max(0,z.first);r<Math.min(z.height,z.last+1);r+=z.strip)out.push([r,Math.min(z.strip,z.height-r,z.last+1-r)]);
+  return out;
+}
+function begin(z:Setup,mode:number){
+  if(!kernel.zonal_begin(mode))throw new Error('The raster could not be read in strips.');
+  rows(z,mode,z.first,Math.max(0,Math.min(0,z.last+1)-z.first),0);
+}
+function end(z:Setup,mode:number){rows(z,mode,Math.max(z.height,z.first),z.last+1-Math.max(z.height,z.first),0);}
+function sums(z:Setup):StreamedTotal[]{
+  const acc=Float64Array.from(f64(7,z.areas*8));
+  return Array.from({length:z.areas},(_,a)=>{const s=acc.subarray(a*8,a*8+8);
+    return {total:s[0]!,cells:s[1]!,noData:s[2]!,outside:s[3]!,min:s[1]?s[4]!:null,max:s[1]?s[5]!:null,squares:s[6]!,populated:s[7]!};});
+}
+
+export async function streamedTotals(geometries:readonly Boundary[],
+  raster:{origin:readonly number[];resolution:readonly number[];noData:number|string|null},
+  window:readonly [number,number,number,number],read:StripReader,options:StreamOptions={}):Promise<StreamedTotal[]>{
+  const z=setup(geometries,raster,window,options);
+  if(!z)return none(geometries,options.median);
+  const [x0,y0,x1]=window;
   let pass=0;
   const run=async(mode:number)=>{
-    pass++;
-    if(!kernel.zonal_begin(mode))throw new Error('The raster could not be read in strips.');
-    const rows=(start:number,count:number,values:number)=>{
-      if(count>0&&!kernel.zonal_rows(start,count,values,mode,hasNoData?noData:0,hasNoData))throw new Error('The raster’s rows came out of order.');};
-    rows(first,Math.max(0,Math.min(0,last+1)-first),0);
-    for(let r=Math.max(0,first);r<Math.min(height,last+1);r+=strip){
-      const count=Math.min(strip,height-r,last+1-r);
+    pass++;begin(z,mode);
+    for(const [r,count] of strips(z)){
       const cells=await read([x0,y0+r,x1,y0+r+count]);
       // A FRESH VIEW AFTER EVERY READ: another step's use of the kernel may have grown its memory meanwhile.
-      f64(6,count*width).set(cells as ArrayLike<number>);
-      rows(r,count,1);
-      options.progress?.(pass,r+count,height);
+      f64(6,count*z.width).set(cells as ArrayLike<number>);
+      rows(z,mode,r,count,1);
+      options.progress?.(pass,r+count,z.height);
     }
-    rows(Math.max(height,first),last+1-Math.max(height,first),0);
+    end(z,mode);
   };
   await run(SUMS);
-  const acc=Float64Array.from(f64(7,areas*8));
-  const out:StreamedTotal[]=geometries.map((_,a)=>{const s=acc.subarray(a*8,a*8+8);
-    return {total:s[0]!,cells:s[1]!,noData:s[2]!,outside:s[3]!,min:s[1]?s[4]!:null,max:s[1]?s[5]!:null,squares:s[6]!,populated:s[7]!};});
+  const out=sums(z);
   if(!options.median)return out;
-  await medians(out,run,f64,u32,bins,collect);
+  await medians(out,run,f64,u32,z.bins,z.collect);
   return out;
+}
+
+/** A RASTER HELD IN MEMORY, TOTALLED OVER AREAS by the same kernel passes as a streamed one (2026-12-02, gis-kernel-2:
+ *  until then `totalOver` added its cells up in TypeScript by its own copy of the rule). Its values are copied into the
+ *  kernel a strip at a time; a value that is not a number is no data. The sums only; `streamedTotals` over a reader of
+ *  these values gives the medians too. */
+export function heldSums(geometries:readonly Boundary[],
+  raster:{origin:readonly number[];resolution:readonly number[];noData:number|string|null;width:number;height:number},
+  values:ArrayLike<number|null|undefined>):StreamedTotal[]{
+  const z=setup(geometries,raster,[0,0,raster.width,raster.height],{});
+  if(!z)return none(geometries);
+  begin(z,SUMS);
+  for(const [r,count] of strips(z)){
+    const strip=f64(6,count*z.width),from=r*z.width;
+    for(let i=0;i<count*z.width;i++){const v=values[from+i];strip[i]=typeof v==='number'?v:NaN;}
+    rows(z,SUMS,r,count,1);
+  }
+  end(z,SUMS);
+  return sums(z);
+}
+/** The same values as a strip reader, for `streamedTotals`. */
+export function heldReader(width:number,values:ArrayLike<number|null|undefined>):StripReader{
+  return async([,y0,,y1])=>{const out=new Float64Array((y1-y0)*width);
+    for(let i=0;i<out.length;i++){const v=values[y0*width+i];out[i]=typeof v==='number'?v:NaN;}
+    return out;};
 }
 
 /** EACH AREA'S MEDIAN, EXACTLY. Each area keeps a bracket [lo, hi) holding its middle rank or ranks, with the exact count
