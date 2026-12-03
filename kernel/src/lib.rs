@@ -891,6 +891,10 @@ pub extern "C" fn frequency_ci_upper(frequency: f64, total: f64) -> f64 {
 }
 
 const MAX_EXACT_SUPPORT: f64 = 100_000.0;
+/// The largest whole number a double counts one by one, 2^53 - 1 (kernel-3): past it adding one changes nothing, and
+/// the exact tests, which step through the tables a whole number at a time, looped for ever. Every count is at least
+/// zero, so a total within it holds every margin within it too.
+const MAX_EXACT_COUNT: f64 = 9_007_199_254_740_991.0;
 const LEGACY_TWO_SIDED_TOLERANCE: f64 = 1.000_001;
 const MAX_STRATA: usize = 1_024;
 const MAX_STRATIFIED_EXACT_WIDTH: usize = 4_096;
@@ -1473,7 +1477,7 @@ fn exact_tails(a: f64, b: f64, c: f64, d: f64) -> ExactTails {
     let row_two = c + d;
     let column_one = a + c;
     let total = row_one + row_two;
-    if !total.is_finite() || total <= 0.0 {
+    if !total.is_finite() || total <= 0.0 || total > MAX_EXACT_COUNT {
         return ExactTails::invalid();
     }
 
@@ -1570,6 +1574,7 @@ fn exact_support(a: f64, b: f64, c: f64, d: f64) -> Option<ExactSupport> {
     let upper = row_one.min(column_one);
     if !total.is_finite()
         || total <= 0.0
+        || total > MAX_EXACT_COUNT
         || !lower.is_finite()
         || !upper.is_finite()
         || upper < lower

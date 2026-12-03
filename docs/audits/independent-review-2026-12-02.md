@@ -173,6 +173,10 @@ identity through a reload with the risk written plainly, or stop keeping it.
   `an_action_starting_past_two_to_the_thirty_one_days_never_starts` (an overflow in a debug build, and the action
   taken at notification in a release one, before; the same table as no action, after).
 
+- **kernel-3** (2026-12-03): the exact tests and the conditional odds ratio refuse a table whose total is past 2^53 - 1,
+  in the kernel (`MAX_EXACT_COUNT`, `kernel/src/lib.rs`); TypeScript's `beyondExactRange` stays, to say why. Test:
+  `kernel-exact-range.test.mjs`, in a worker (still counting after 3 s before; no value at once after).
+
 ## What this does not establish
 
 The reviews read the code and ran parts of it in Node; nothing was run in Chromium, WebKit or Safari, so every
