@@ -5,6 +5,7 @@
  *  fetch that can fail offline. If this cannot instantiate the module fails to load, which is
  *  right: a kernel that quietly returned nothing would be worse than an application that stops. */
 import {KERNEL_BASE64} from './kernel-bytes.js';
+import {setKernel} from './kernel-handle.js';
 
 type Cells=(a:number,b:number,c:number,d:number)=>number;
 type Bound=(a:number,b:number,c:number,d:number,z:number)=>number;
@@ -59,6 +60,11 @@ export interface Kernel {
   // through decl_ptr and reads decl_run's count unsigned.
   decl_prepare(n:number,days:number,nets:number,steps:number,states:number):number; decl_ptr(which:number):number;
   decl_run(seed:bigint,index:number,susceptible:number,infected:number,infectious:number):number;
+  // Where a point stands to an area (kernel/src/relation.rs, 2026-12-02): coordinates f64 at relation_ptr(0), points f64 at
+  // 1, each part's first ring u32 at 2, each ring's first vertex u32 at 3; answers u8 at 4 (0 outside, 1 boundary,
+  // 2 inside, 3 not a location). relation_run returns 0 where a ring is not closed.
+  relation_prepare(polygons:number,rings:number,vertices:number,points:number):number; relation_ptr(which:number):number;
+  relation_run(points:number):number;
   // Which cells an area holds, centre inside or on it (kernel/src/cells.rs, 2026-12-02): edges in cells at cells_ptr(0);
   // cells_runs gives each row's count of runs at cells_ptr(1) and the runs [first, last] at cells_ptr(2), or -1.
   cells_prepare(edges:number):number; cells_ptr(which:number):number; cells_runs(first:number,rows:number):number;
@@ -86,3 +92,5 @@ export interface Kernel {
 }
 const bytes=Uint8Array.from(atob(KERNEL_BASE64),character=>character.charCodeAt(0));
 export const kernel=(await WebAssembly.instantiate(bytes,{})).instance.exports as unknown as Kernel;
+// Code that also runs in a worker reaches the kernel through kernel-handle.ts; on the page, this instance.
+setKernel(kernel);

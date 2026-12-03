@@ -59,6 +59,8 @@ shown in a local build is not a claim that it has been published.
   panel and the write-up figure, with no p value above an estimate. Where the smallest expected count is under 5 its
   label says Fisher's exact test applies. Wording from STROBE and ICMJE, quoted in experiment 237; the departure from an
   earlier engine of the practitioner's own, which promotes Fisher's p, is recorded there.
+- **One test of where a point stands to an area**, in the kernel: inside, on the boundary or outside, the same answers as
+  before, for clipping points, coverage, facility records and the raster cell test; a grid's points on the line now count.
 - **One rule for which cells an area holds**, in the kernel: Sample a raster over areas, held or streamed, the study area's
   cells in raster panels, and the walkthrough, all by it. Same totals; the median of a held raster found by the kernel.
 - **Travel time over ground computed by the kernel** (0.2.0): the walk runs in the Rust kernel, twice as fast; a

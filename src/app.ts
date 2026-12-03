@@ -169,6 +169,8 @@ import {COUNTRIES,countryName,iso3Of,countryOfArea} from './boundary-source.js';
 import {worldPopRecordFor} from './worldpop-catalogue.js';
 import {populationPicker} from './population-picker.js';
 import type {AreaParams} from './types.js';
+// THE KERNEL, loaded before anything runs, so code shared with workers finds the page's instance (kernel-handle.ts).
+import './kernel.js';
 import {containsPoint} from './point-grid.js';
 import {basemapOf,extentSpanKm,useBasemapKeys,KEY_ORIGINS,staticGround} from './basemaps.js';
 import {naturalEarthMarkup,NATURAL_EARTH_CREDIT} from './natural-earth.js';

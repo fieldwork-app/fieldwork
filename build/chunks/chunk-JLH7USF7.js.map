@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../src/kernel-handle.ts"],
+  "sourcesContent": ["/** THE KERNEL FOR CODE THAT ALSO RUNS IN A WORKER (2026-12-02). `kernel.ts` loads the kernel with a top-level await, which\n *  a worker bundled as a script cannot hold; the page's main thread, for its part, may not compile a module this large\n *  synchronously. So: on the page, the instance `kernel.ts` loaded, handed here as it loads; in a worker, or a test, one\n *  compiled here synchronously on first use, as space-time-scan.ts does. Each holds its own memory. */\nimport {KERNEL_BASE64} from './kernel-bytes.js';\nimport type {Kernel} from './kernel.js';\n\nlet current:Kernel|null=null;\nexport function setKernel(k:Kernel){current??=k;}\nexport function kernelHere():Kernel{\n  return current??=new WebAssembly.Instance(new WebAssembly.Module(\n    Uint8Array.from(atob(KERNEL_BASE64),character=>character.charCodeAt(0))),{}).exports as unknown as Kernel;\n}\n"],
+  "mappings": "wCAOA,IAAIA,EAAoB,KACjB,SAASC,EAAUC,EAAS,CAACF,IAAUE,CAAE,CACzC,SAASC,GAAmB,CACjC,OAAOH,IAAU,IAAI,YAAY,SAAS,IAAI,YAAY,OACxD,WAAW,KAAK,KAAKI,CAAa,EAAEC,GAAWA,EAAU,WAAW,CAAC,CAAC,CAAC,EAAE,CAAC,CAAC,EAAE,OACjF",
+  "names": ["current", "setKernel", "k", "kernelHere", "KERNEL_BASE64", "character"]
+}
