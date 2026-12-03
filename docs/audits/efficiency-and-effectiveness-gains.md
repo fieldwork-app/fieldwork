@@ -48,6 +48,7 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-03 | kernel-3: the kernel's exact tests bounded at 2^53 | effectiveness | still counting after 3 s, without end | no value, at once; 2^53 - 10 still computed | (1e16, 1, 1, 1), the compiled kernel | [review](independent-review-2026-12-02.md) |
 | 2026-12-03 | kernel-6: every prepare refuses a size past 4 GiB | effectiveness | 11 of 11 prepares said yes to a size that wrapped to a few bytes, then ran past it | 11 of 11 refuse; shapes that fit still taken | the compiled kernel, one shape just over 2^32 bytes per prepare | [review](independent-review-2026-12-02.md) |
 | 2026-12-03 | kernel-7: a bandwidth with no finite surface refused | effectiveness | an all-zero surface, every point counted as added | refused, and the message says why | bandwidths of infinity and 1e200 | [review](independent-review-2026-12-02.md) |
+| 2026-12-03 | kernel-8: the Poisson log-likelihood for outcomes that are not whole | effectiveness | log(2.5!) taken as log 2!, and anything under 2 as 0 | log Γ(y + 1); -6.020761822331922 as R's fitted means give | outcomes 2.5, 0.5, 1.5, 3.5 over two groups | [review](independent-review-2026-12-02.md) |
 
 ## Queued, with the measure each will record
 

@@ -255,12 +255,10 @@ fn finish_unstratified(family: u32, beta: &[f64; MAX_COLS]) -> i32 {
 }
 const STATS_ITER_OK: i32 = 0;
 
-/// log(y!) for the Poisson log-likelihood, by Stirling beyond small counts.
+/// log(y!) for the Poisson log-likelihood, as log Γ(y + 1), so an outcome that is not whole has its own (kernel-8: a
+/// sum over whole numbers had counted 2.5 as 2 and anything under 2 as 0).
 fn lgamma1p(y: f64) -> f64 {
-    if y < 2.0 { return 0.0; }
-    if y < 30.0 { let mut s = 0.0; let mut k = 2.0; while k <= y { s += log(k); k += 1.0; } return s; }
-    let n = y + 1.0;
-    (n - 0.5) * log(n) - n + 0.5 * log(2.0 * core::f64::consts::PI) + 1.0 / (12.0 * n) - 1.0 / (360.0 * n * n * n)
+    libm::lgamma(y + 1.0)
 }
 
 /// Stratified Poisson: Newton on the conditional likelihood within strata, which has the same
@@ -546,6 +544,18 @@ mod tests {
         let rr = exp(glm_coefficient(1));
         assert!((rr - (30.0 / 1000.0) / (12.0 / 800.0)).abs() < 1e-9, "rate ratio {rr}");
         assert!((sqrt(glm_covariance(1, 1)) - sqrt(1.0 / 30.0 + 1.0 / 12.0)).abs() < 1e-9);
+    }
+
+    /// kernel-8 (the independent review of 2026-12-02): log(y!) summed whole numbers only, so 2.5 counted as 2 and
+    /// anything under 2 as 0. The reference is R's fitted means with its lgamma, -6.020761822331922.
+    #[test]
+    fn a_poisson_log_likelihood_holds_outcomes_that_are_not_whole() {
+        let _lock = GLM_TEST_LOCK.lock().unwrap();
+        load(&[(2.5, &[1.0, 0.0], 0.0, NO_STRATUM), (0.5, &[1.0, 0.0], 0.0, NO_STRATUM),
+               (1.5, &[1.0, 1.0], 0.0, NO_STRATUM), (3.5, &[1.0, 1.0], 0.0, NO_STRATUM)]);
+        assert_eq!(glm_fit(POISSON, 0, 0, 0.0), 0);
+        assert!((exp(glm_coefficient(1)) - 2.5 / 1.5).abs() < 1e-9);
+        assert!((glm_loglik() - -6.020_761_822_331_922).abs() < 1e-9, "log-likelihood {}", glm_loglik());
     }
 
     /// Strata absorbed give the coefficient the model with one indicator per stratum gives, and a

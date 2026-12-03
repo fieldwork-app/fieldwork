@@ -187,6 +187,11 @@ identity through a reload with the risk written plainly, or stop keeping it.
   `a_bandwidth_with_no_finite_surface_is_refused` (infinity and 1e200 drew an all-zero surface before) and
   `density.test.mjs`.
 
+- **kernel-8** (2026-12-03): log(y!) in the Poisson log-likelihood is `lgamma(y + 1)` (`kernel/src/glm.rs`); the profile
+  intervals, which take differences of it, are unchanged, and the log-likelihood reported is right for an outcome that is
+  not whole. A negative outcome was already refused where the row is set. Test:
+  `a_poisson_log_likelihood_holds_outcomes_that_are_not_whole`, against R's fitted means.
+
 ## What this does not establish
 
 The reviews read the code and ran parts of it in Node; nothing was run in Chromium, WebKit or Safari, so every
