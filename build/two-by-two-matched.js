@@ -1,2 +1,2 @@
-import{a,b}from"./chunks/chunk-7TEXC2VN.js";import"./chunks/chunk-HJRVTM6P.js";import"./chunks/chunk-PKDLVOZG.js";import"./chunks/chunk-JRUUDGJJ.js";import"./chunks/chunk-KVMUXFPB.js";export{b as matchedFigures,a as matchedPairsOf};
+import{a,b}from"./chunks/chunk-UDQBNRDB.js";import"./chunks/chunk-AEQ546XX.js";import"./chunks/chunk-BLZQ37MU.js";import"./chunks/chunk-TGP7BWI7.js";import"./chunks/chunk-KVMUXFPB.js";export{b as matchedFigures,a as matchedPairsOf};
 //# sourceMappingURL=two-by-two-matched.js.map
