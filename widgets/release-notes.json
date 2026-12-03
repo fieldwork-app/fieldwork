@@ -1130,6 +1130,10 @@
     {
      "kind": "minor",
      "description": "Reading the full text, and keeping passages from it (experiment 240): for an open-access article Europe PMC holds, the full text is fetched on asking and drawn by section with its licence; words selected in one paragraph are kept as a quote by a W3C TextQuoteSelector, with the section, the licence, who kept it and when; the person's own note from a kept passage is added after the earlier, which stays. A full text unreachable at the moment is said apart from one Europe PMC does not hold. Kept passages are found again in a later copy of the text, and say so."
+    },
+    {
+     "kind": "patch",
+     "description": "Configure… reads the works from the connected search when the workflow has not run (the practitioner, 2026-12-02, a project of their own ending at this step: a workflow that displays nothing cannot run, so the dialog asked for a run that could not be made, in one line at the foot of an empty window). With nothing to read it says what to do at the top."
     }
    ],
    "breaking": false,

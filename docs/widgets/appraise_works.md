@@ -1,6 +1,6 @@
 # Appraise works
 
-_Created 2026-11-30 · Updated 2026-12-01_
+_Created 2026-11-30 · Updated 2026-12-02_
 
 ## What it does
 
@@ -18,7 +18,8 @@ not retrieved, excluded at full text, or included. A work you have not decided i
 
 ## How to use it
 
-1. Connect **Find literature for each term** to **Appraise works**, and run the workflow once so it can read the works.
+1. Connect **Find literature for each term** to **Appraise works**, and search for the works there. Appraise works reads
+   them from that search, so the workflow need not have run.
 2. Open your identity: a decision is recorded as yours, and refused without one.
 3. Press **Configure…**. It fills the window. The works are on the left; **Show** lists them by where they stand, and
    **Find by title or DOI** finds one.
@@ -66,6 +67,9 @@ duplicate not caught by DOI. A full text you could not get is not one of them: i
 An open-access article Europe PMC holds can be read by section inside the dialog. A passage selected in it is kept as
 a quote with where it came from, and a note written from it in your words (experiment 240). Tried on Koyie and others
 2024, read in 2 to 10 seconds: three passages from three sections, kept, and found again after reopening.
+
+The same day: Configure… reads the works from the connected search, so a workflow that ends here, and so cannot run,
+is appraised all the same. It had asked for a run that could not be made.
 
 ### 2026-12-01 · Not retrieved, apart from excluded (0.1.0)
 

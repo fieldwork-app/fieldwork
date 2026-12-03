@@ -62,6 +62,8 @@ shown in a local build is not a claim that it has been published.
 - **Read a paper and keep passages from it** (Appraise works 0.2.0, experiment 240): an open-access article Europe PMC
   holds is read by section inside the dialog, on asking; words selected in it are kept as a quote with their section,
   licence, your name and the time, and your own note is written from it.
+- **Appraise works without a run**: Configure… reads the works from the connected search, so a workflow ending at
+  Appraise works, which cannot run because it displays nothing, is appraised all the same.
 - **The Earth is the WGS84 ellipsoid**, stated once in the kernel: metres in a degree at each latitude, and a raster
   cell's area, wherever Fieldwork converts between degrees and metres. Travel time over ground and raster densities move
   by up to about 0.7%; MODIS files keep MODIS's own sphere. Distances between places, areas, a point's buffer and the

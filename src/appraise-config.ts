@@ -7,6 +7,7 @@ import {openConfigDialog} from './config-dialog.js';
 import {CRITERIA,CRITERION_NAMES,STAGE_NAMES,decide,inForce,keepMark,noteInForce,noteOnMark,prismaCounts,standing,worksOf,type Criterion,type Stage,type Standing} from './appraise-works.js';
 import {fetchFullText,findQuote,licenceName,quoteSelector,type FullText} from './full-text.js';
 import {readJatsText} from './full-text-jats.js';
+import {literatureTable} from './literature-search.js';
 import type {AppraiseKit} from './appraise-ui.js';
 
 type Params=WorkflowNode<'appraise_works'>['params'];
@@ -16,7 +17,12 @@ const FILTERS:(Standing|'all')[]=['all','not screened','awaiting full text','not
 export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
   const workflow=kit.workflow(),esc=kit.esc,node=workflow.nodes.find(x=>x.id===nodeId);
   if(node?.type!=='appraise_works')return;
-  const table=kit.tableOn(nodeId,'works');
+  // THE WORKS: the last run's, or, with no run, the connected search's own (the practitioner, 2026-12-02: a workflow ending
+  // at this step displays nothing, so it could not run, and the dialog asked for a run that could not be made). The run
+  // reads the same kept search, so the two are one table.
+  const upstream=workflow.nodes.find(x=>x.id===workflow.edges.find(e=>e.to===nodeId&&e.port==='works')?.from);
+  const table=kit.tableOn(nodeId,'works')??(upstream?.type==='find_literature_for_terms'&&upstream.params.search?.items?.length
+    ?literatureTable(upstream,'configure',upstream.id).value:null);
   const whole:Map<string,import('./literature-search.js').Work>=table?worksOf(table):new Map();
   const rows=table?.rows??[];
   const draft=structuredClone(node.params) as Params;
@@ -115,8 +121,11 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
   openConfigDialog<Params>({
     id:'appraise-config',widget:'Appraise works',step:node.params.label||kit.title('appraise_works'),fullScreen:true,draft,
     sections:d=>{
-      if(!table||!table.keys.includes('work'))return {message:{tone:'warning' as const,
-        text:'Connect a table of works, as Find literature for each term gives, and run the workflow once, so this step can read them.'},settings:''};
+      if(!table||!table.keys.includes('work'))return {settings:`<div class="config-message config-message-warning" role="alert" data-appraise-nothing><p>`
+        +(upstream?.type==='find_literature_for_terms'
+          ?'Nothing to appraise yet: search for the works first. Open <strong>Find literature for each term</strong>, press Configure…, and Search.'
+          :upstream?'Run the workflow once, so this step can read the works it is given.'
+          :'Connect <strong>Find literature for each term</strong> to this step, and search for the works first.')+'</p></div>'};
       const who=kit.identity(),decisions=d.appraisal?.decisions??[];
       const c=prismaCounts(decisions,rows.map(r=>text(r.key.work)));
       const list=listed(d);
