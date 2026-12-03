@@ -1,0 +1,78 @@
+# Limits outside the ledger
+
+_Created 2026-12-03 · Updated 2026-12-03_
+
+`widgets/caps.json` is meant to list every number that can refuse a practitioner's work, and `npm run validate:caps`
+enforces it, but only over the 11 files in its `watchedFiles`. On 2026-12-03, while 0.213's item 0 was being started
+(*"The ledger limits should be more about limits we discovered by pushing fieldwork to the brink not limits we set
+arbitrarily"*, the practitioner, 2026-12-03), the validator was run over every file in `src/`: 81 exported numbers
+outside those 11 are not in the ledger.
+
+## What they are
+
+| Class | Count | Meaning |
+| --- | --- | --- |
+| Capacity | 24 | Refuses, cuts or drops a practitioner's input or result past a size or count |
+| Time | 8 | A timeout or pause that can stop a run |
+| Artefact | 28 | Bounds something Fieldwork draws or controls (pixels, pages, concurrency); refuses no data |
+| Not a limit | 21 | Tolerances, opacities, a standard's constant, key-derivation rounds, versions, defaults the practitioner can change |
+
+Where the capacity and time limits come from: 2 capacity limits measured (`MAX_FRICTION_CELLS`, and
+`OPENALEX_KEYLESS_LIMIT`, which is the service's own), 3 copied from another limit, the rest chosen. Of the chosen ones,
+nine carry no comment saying why.
+
+## Four that cut silently
+
+Each drops part of what a person wrote or kept, and nothing on screen says so where they would see it.
+
+| Limit | Value | What happens |
+| --- | --- | --- |
+| `MAX_NOTES` (`src/notes.ts`) | 200 | Notes past 200 are not read back; they are only counted as unreadable |
+| `MAX_PUBLICATION_PART` (`src/project.ts`) | 20,000 characters | A longer publication entry is dropped when a project is read |
+| `MAX_PLAN_PART` (`src/plan.ts`) | 4,000 characters | Plan text is cut, in the text box and when read |
+| `MAX_PIN_PHOTOS` (`src/pin-photos.ts`) | 10 | Adding more says so; photos past 10 in a saved pin are dropped when read |
+
+## Capacity and time limits
+
+| Limit | File | Value | At the limit | Origin |
+| --- | --- | --- | --- | --- |
+| `MAX_LAYER_VERTICES` | polygon-layer.ts | 1,000,000 | Refuses the file | Chosen; raised from 200,000 on 2026-11-02 for Nigeria's LGAs |
+| `MAX_FRICTION_CELLS` | friction-travel.ts | 16,000,000 | Refuses; the dialog warns first | Measured 2026-11-24, again 2026-12-02 |
+| `MAX_FACILITY_RECORDS` | health-facilities.ts | 20,000 | Refuses; asks for a smaller study area | Chosen, no comment |
+| `POINT_LIMIT` | chart-points.ts | 250,000 | Refuses; asks to select rows | Copies `MAX_TABLE_ROWS` (measured, experiment 175) |
+| `MAX_STRATA` | two-by-two-strata.ts | 1,024 | Adjusted estimates unavailable, with the reason | Copies the kernel's `MAX_STRATA` |
+| `OPENALEX_KEYLESS_LIMIT` | literature-search.ts | 10,000 works | Stops paging; says a key gives the rest | The service's keyless limit, measured 2026-11-30 |
+| `MAX_EDITS` | cell-edits.ts | 2,000 a step | Refuses the workflow | Chosen, no comment |
+| `MAX_SNAP_SITES` | network-snap.ts | 100 | Refuses | Chosen, no comment |
+| `MAX_ORIGINS` | reachable-nodes.ts | 10 | Refuses | Chosen, no comment |
+| `TYPED_ROWS` | data-table-ui.ts | 500 | Refuses; the field says so | Chosen with the practitioner, 2026-11-23 |
+| `DRAWN_LINE_LIMIT` | line-draw.ts | 200 | Refuses; points to a file | Chosen |
+| `RULE_CEILING` | authored-rules.ts | 64 N3 rules | Refuses | Chosen, above the largest shipped (7) |
+| `MAX_BUFFER_M` | area-buffer.ts | 50 km | Refuses | Chosen; raised from 5 km, 2026-10-12 |
+| `MAX_POLYGON_LAYERS` | polygon-layers.ts | 6 | Refuses | Chosen, 2026-11-13 |
+| `MAX_AREA_INPUTS` | core.ts | 6 | No more ports; says so | Copies `MAX_POLYGON_LAYERS` |
+| `MAX_RASTER_LAYERS` | raster-panels.ts | 4 | No more ports; validation refuses | Chosen, 2026-11-13 |
+| `MAX_GROUND_LAYERS` | core.ts | 4 | No more ports; validation refuses | Chosen |
+| `MAX_MANAGED_LAYERS` | map-layer-list.ts | 24 | Refuses; says to split the map | Chosen, no comment |
+| `LAYER_LABEL_LIMIT` | map-layer-list.ts | 60 characters | Refuses a group name; cuts other labels | Chosen, no comment |
+| `MAX_EXPOSURE_LEVELS` | two-by-two-mapping.ts | 12 | A column with more levels is left out of the choices | Chosen |
+| `MAX_NOTES`, `MAX_PUBLICATION_PART`, `MAX_PLAN_PART`, `MAX_PIN_PHOTOS` | | | Above | Chosen |
+| `ISOCHRONE_TIMEOUT_MS` | catchment-executor.ts | 45 s | Stops the isochrone; nothing changed | Chosen |
+| `BOOT_MS` | catchment-executor.ts | 4 s | Stops a worker that did not start | Chosen |
+| `READ_TIMEOUT_MS` | satellite-sample-reader.ts | 120 s | Stops a file that does not answer | About 25 times the 4.7 s average file (experiment 182) |
+| `REQUEST_TIMEOUT_MS` | satellite-catalog.ts | 20 s | Stops a catalogue request | Chosen |
+| `OPEN_TIMEOUT_MS` | local-database.ts | 5 s | The device database is reported unavailable | Chosen |
+| `OSM_PAUSE_MS`, `OSM_PAUSE_PER_MB_MS`, `OSM_PAUSE_MAX_MS` | network-throttle.ts | 60 s, 30 s a MB, 15 min | The next OpenStreetMap request waits | A courtesy to a public service, sized against the largest example |
+
+## What follows
+
+These are the inputs to 0.213's item 0: each capacity limit is pushed until the tab slows past use, runs out of memory,
+hangs or crashes, then set from that, removed, or kept and said to be a judgement about legibility; each is then
+declared in the ledger, and the ledger's watched files widened so a new one cannot appear unlisted. The four silent
+cuts are the first to change, because they lose a person's writing without saying so.
+
+## What this does not establish
+
+That any of these numbers is wrong; only where it came from. The 81 were classified on 2026-12-03 by a delegated reader
+that read each definition, its comment and its uses; the four silent cuts were checked by hand in the code. Numbers
+that are not exported, or are written inline, were not searched for.

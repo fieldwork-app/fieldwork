@@ -41,7 +41,9 @@ async function once(context,browserName,example){
   // a small example can finish opening before the page says it is ready, and its message be gone by then.
   await page.addInitScript(()=>{window.__said=[];const seen=new Set();
     // Sampled every 20 ms rather than watched for new elements: the page reuses its message element and changes its text.
-    setInterval(()=>{for(const t of document.querySelectorAll('.toast')){const text=t.textContent||'';
+    // The example's own status line too: a later message can replace "opened" within one sample (population models,
+    // 2026-12-03, where a step's failure follows the open).
+    setInterval(()=>{for(const t of document.querySelectorAll('.toast,[data-example-status]')){const text=t.textContent||'';
       if(text&&!seen.has(text)){seen.add(text);window.__said.push({at:performance.now(),text});}}},20);});
   let response;
   try{response=await page.goto(new URL(`?example=${example.slug}`,base).href,{waitUntil:'commit',timeout:OPEN_LIMIT_MS});}
@@ -58,8 +60,8 @@ async function once(context,browserName,example){
     await page.close();return {ready:null,open:null,outcome:state.rateLimited?'rate limited (the host\'s page)':`never ready ${JSON.stringify(state)}`,requests,byHost,heapMB:null};}
   const ready=await page.evaluate(()=>Math.round(performance.now()));
   let open=null,outcome='timed out';
-  try{const said=await page.waitForFunction(()=>window.__said.find(s=>/opened\. It is on this device|could not|refused|failed/i.test(s.text)),null,{timeout:OPEN_LIMIT_MS});
-    const s=await said.jsonValue();open=Math.round(s.at);outcome=/opened\. It is on this device/.test(s.text)?'opened':s.text.slice(0,160);}catch{}
+  try{const said=await page.waitForFunction(()=>window.__said.find(s=>/opened\. It is on this device|^Opened .* digest matched|could not|refused|failed/i.test(s.text)),null,{timeout:OPEN_LIMIT_MS});
+    const s=await said.jsonValue();open=Math.round(s.at);outcome=/opened\. It is on this device|^Opened .* digest matched/.test(s.text)?'opened':s.text.slice(0,160);}catch{}
   let heapMB=null;
   if(browserName==='chromium'){try{const cdp=await context.newCDPSession(page);await cdp.send('Performance.enable');
     const {metrics}=await cdp.send('Performance.getMetrics');heapMB=Math.round(metrics.find(m=>m.name==='JSHeapUsedSize').value/1e5)/10;}catch{}}

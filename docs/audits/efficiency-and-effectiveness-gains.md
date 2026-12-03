@@ -50,11 +50,51 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-03 | kernel-7: a bandwidth with no finite surface refused | effectiveness | an all-zero surface, every point counted as added | refused, and the message says why | bandwidths of infinity and 1e200 | [review](independent-review-2026-12-02.md) |
 | 2026-12-03 | kernel-8: the Poisson log-likelihood for outcomes that are not whole | effectiveness | log(2.5!) taken as log 2!, and anything under 2 as 0 | log Γ(y + 1); -6.020761822331922 as R's fitted means give | outcomes 2.5, 0.5, 1.5, 3.5 over two groups | [review](independent-review-2026-12-02.md) |
 
+## Baselines
+
+### Worked examples, opened (0.213 item 0, 2026-12-03)
+
+`scripts/time-examples.mjs`, Chromium, served locally from this branch (0.212.1's code with 0.213's kernel), on a
+14-core arm64 Mac with 39 GB; three runs, median. Cold is a fresh browser context; warm the same context again. Times
+are from the start of navigation. Requests and MB are the cold open's; heap is Chromium's JavaScript heap at the end.
+
+| Example | Usable, cold / warm (ms) | Open, cold / warm (ms) | Requests | MB | Heap MB |
+| --- | --- | --- | --- | --- | --- |
+| open-access-epi-journals-2026 | 318 / 22,067 | 10,669 / 34,569 | 291 | 42.8 | 1,318 |
+| population-models-census | 317 / 2,516 | 1,668 / 3,569 | 291 | 15.6 | 97 |
+| nigeria-immunization-2024 | 321 / 1,086 | 2,286 / 3,049 | 291 | 18.9 | 186 |
+| syndromic-surveillance-2026 | 315 / 1,722 | 1,609 / 2,928 | 291 | 13.0 | 142 |
+| brazil-dengue-rj-2024 | 314 / 743 | 1,147 / 947 | 289 | 12.9 | 96 |
+| sierra-leone-measles | 305 / 458 | 587 / 546 | 287 | 7.4 | 33 |
+| sea-level-rise-philippines | 304 / 322 | 588 / 487 | 288 | 7.4 | 31 |
+| south-london-1854 | 305 / 394 | 487 / 466 | 286 | 7.1 | 38 |
+| salmonella-germany-2021 | 310 / 349 | 488 / 409 | 286 | 7.0 | 22 |
+| mers-korea-2015 | 302 / 303 | 490 / 329 | 286 | 6.7 | 19 |
+| workflows-rulesets | 318 / 295 | 368 / 309 | 287 | 6.6 | 16 |
+| nyc-asthma-ozone-2016-2025 | 308 / 294 | 368 / 305 | 287 | 6.6 | 18 |
+| oswego-1940 | 299 / 276 | 348 / 286 | 286 | 6.6 | 17 |
+| los-angeles-endometrial-1976 | 322 / 296 | 352 / 285 | 286 | 6.6 | 16 |
+
+What it shows, and what it does not yet:
+- Every load is about 286 requests, nearly all JavaScript chunks; the page is usable in about 0.3 s cold.
+- Warm is slower than cold for the five largest examples, and the page becomes usable later warm (22 s for the
+  open-access example). Inferred, not yet measured: a warm load re-runs the workflow left open before it is usable.
+  The time divided among network, reading, the kernel, runs and drawing is the next measure.
+- On the live site (0.211, 2026-12-03) the same loads were about 0.9 s to usable; repeated loads from one machine met
+  GitHub Pages' rate limit (HTTP 429), so the live figures are partial.
+- population-models-census's warm open fails at its first raster step: its project carries none of its six raster
+  windows (21 MB to 986 MB), so "opens offline" is untrue for it. Older than 0.212; found by this baseline.
+
+### Area overlap check, every country (gis-kernel-5, 2026-12-03)
+
+`measurementFault` over geoBoundaries' 233 simplified countries, Node, the same Mac, five runs each, median: 6.9 s in all,
+4.3 ms the median country. Slowest: Canada 1.67 s (8,145 parts, 305,323 vertices), Greenland 0.70 s (1,947 parts,
+953 holes), Norway 0.44 s, Indonesia 0.35 s, Australia 0.31 s.
+
 ## Queued, with the measure each will record
 
 | Batch | Item | Kind | Measure, before and after |
 | --- | --- | --- | --- |
-| 0.213 | how fast each worked example loads (the baseline) | speed, calls, memory | per example, Chromium and WebKit, cold and warm: time to a usable page, to the example open, to its run finished; each step's time; requests and bytes by host; memory at the end |
 | 0.213 | each kind of input pushed to the brink | capacity | table rows, layer vertices, raster cells, network junctions, satellite files, works in a search, caps lifted for the trial: the size at which the tab slows past use, runs out of memory, hangs or crashes, and what gave |
 | 0.213 | gis-kernel-5: overlap geometry | speed | time on the overlap tests' largest outlines |
 | 0.213 | bilinear sampling, convex hull, donut displacement | speed | time per point or per cell |

@@ -158,7 +158,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      run stops being quick enough, light enough or right, not only where the tab falls over; and a change that takes a
      bigger input must not make the everyday size slower or less right, both measured. `widgets/caps.json` becomes a ledger of those brinks: a cap stays only where going past it would
      crash or hang the tab, set from the brink found, and every chosen or borrowed number (six chosen, eighteen derived
-     today; `MAX_TABLE_ROWS`, 250,000, and `MAX_LAYER_VERTICES`, 1,000,000, not declared at all) is pushed and replaced
+     today; and 81 numeric constants exported from files the ledger does not watch, `MAX_LAYER_VERTICES`, 1,000,000, among
+     them, found 2026-12-03 when this line had said `MAX_TABLE_ROWS` was undeclared: it is declared and measured,
+     experiment 175) is pushed and replaced
      or removed. A number kept for legibility (labels drawn, point layers in a key) is not a capacity limit and is
      said so. Every brink moved later is a capacity row in the gains audit.
   1. **0.213, the kernel: right results, then speed.** The independent review's kernel findings, wrong results first:
