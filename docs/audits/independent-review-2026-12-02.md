@@ -168,6 +168,11 @@ identity through a reload with the risk written plainly, or stop keeping it.
   `stratified_exact_holds_a_stratum_with_large_margins`, against exact integer coefficients (9.86e-305 before,
   3.947e-5 after); R's `mantelhaen.test` gives 0 for the same strata, underflowing too.
 
+- **kernel-4** (2026-12-03): an action's start day is notified plus its start in 64 bits, and a notification day saturates
+  rather than wraps (`kernel/src/declared.rs`); a start past the 32-bit day is recorded as the largest. Test:
+  `an_action_starting_past_two_to_the_thirty_one_days_never_starts` (an overflow in a debug build, and the action
+  taken at notification in a release one, before; the same table as no action, after).
+
 ## What this does not establish
 
 The reviews read the code and ran parts of it in Node; nothing was run in Chromium, WebKit or Safari, so every

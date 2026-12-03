@@ -44,6 +44,7 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-03 | kernel-5: the scan's memory is its own | effectiveness | 3,000 of 3,000 of another module's values written over | 0 | a 100,000-case scan prepared after density | [review](independent-review-2026-12-02.md) |
 | 2026-12-03 | kernel-2: the stratified exact odds ratio in logarithms | effectiveness | 9.86e-305 (the search's bound) for the estimate and both limits | 3.947e-5 (9.89e-6 to 1.244e-4), within 1e-9 of exact integer coefficients | strata 1, 999, 999, 1 and 5, 10, 10, 5 | [review](independent-review-2026-12-02.md) |
 | 2026-12-03 | kernel-2: its cost | speed | 32.6 ms; 0.9 ms | 43.9 ms; 0.7 ms | the estimate and both limits: two strata of width 1,400 (the work limit); three strata of tens. The coefficients are now computed once for the three; Node, this laptop, another run sharing the CPU | [review](independent-review-2026-12-02.md) |
+| 2026-12-03 | kernel-4: an action's start in 64 bits | effectiveness | an action set to start 3e9 days on started at notification (45 never infected where 59 were without it) | never starts; the run is the run without it | measles over 60 people, seed 5 | [review](independent-review-2026-12-02.md) |
 
 ## Queued, with the measure each will record
 

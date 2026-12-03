@@ -353,10 +353,10 @@ pub extern "C" fn decl_run(seed: u64, index: u32, susceptible: u32, infected: u3
                     detected = today;
                     put::<i32>(EVENTS, 0, detected);
                     if delay >= 0 {
-                        notified = detected + delay;
+                        notified = detected.saturating_add(delay);
                         put::<i32>(EVENTS, 1, notified);
                         for a in 0..actions as usize {
-                            put::<i32>(EVENTS, 2 + a, notified + at::<f64>(ACTION, 3 * a + 2) as i32);
+                            put::<i32>(EVENTS, 2 + a, action_start(notified, a).min(i32::MAX as i64) as i32);
                         }
                     }
                     break;
@@ -374,7 +374,7 @@ pub extern "C" fn decl_run(seed: u64, index: u32, susceptible: u32, infected: u3
             let mut factor = 1.0f64;
             let mut acted = false;
             for a in 0..actions as usize {
-                if notified >= 0 && at::<f64>(ACTION, 3 * a) as usize == j && notified + at::<f64>(ACTION, 3 * a + 2) as i32 <= today {
+                if notified >= 0 && at::<f64>(ACTION, 3 * a) as usize == j && action_start(notified, a) <= today as i64 {
                     factor *= at::<f64>(ACTION, 3 * a + 1);
                     acted = true;
                 }
@@ -439,6 +439,12 @@ pub extern "C" fn decl_run(seed: u64, index: u32, susceptible: u32, infected: u3
         }
     }
     ever
+}
+
+/// The day an action starts, in 64 bits (kernel-4): notified plus a start past 2^31 days had wrapped negative in 32,
+/// and the action started at notification. A start of more days than an i64 holds is the largest day.
+fn action_start(notified: i32, a: usize) -> i64 {
+    (notified as i64).saturating_add(at::<f64>(ACTION, 3 * a + 2) as i64)
 }
 
 #[cfg(test)]
@@ -686,6 +692,29 @@ mod tests {
             closed += decl_run(seed, 7, 0, 1, 1 << 2) as u64;
         }
         assert!(closed < open, "closed {closed}, open {open}");
+    }
+
+    #[test]
+    fn an_action_starting_past_two_to_the_thirty_one_days_never_starts() {
+        // kernel-4 (the independent review of 2026-12-02): notified plus a start of 3e9 days overflowed an i32 and
+        // wrapped negative, so the action started at notification.
+        let (h, c) = hagelloch_like();
+        declare_measles(&h, &c, 90, [0.08, 0.02, 0.002], (10, 10), (8, 9));
+        put::<f64>(NOTICE_STATE, 2, 1.0);
+        put::<i32>(RESPONSE, 0, 1);
+        put::<i32>(RESPONSE, 1, 0);
+        assert_ne!(decl_run(5, 7, 0, 1, 1 << 2), u32::MAX);
+        let without = table(90);
+        declare_measles(&h, &c, 90, [0.08, 0.02, 0.002], (10, 10), (8, 9));
+        put::<f64>(NOTICE_STATE, 2, 1.0);
+        put::<i32>(RESPONSE, 0, 1);
+        put::<i32>(RESPONSE, 1, 1);
+        for (k, v) in [0.0, 0.0, 3.0e9].iter().enumerate() {
+            put::<f64>(ACTION, k, *v);
+        }
+        assert_ne!(decl_run(5, 7, 0, 1, 1 << 2), u32::MAX);
+        assert_eq!(table(90), without);
+        assert_eq!(at::<i32>(EVENTS, 2), i32::MAX);
     }
 
     #[test]
