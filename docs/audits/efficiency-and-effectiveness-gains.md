@@ -55,6 +55,7 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-03 | Snap to network: the nearest junction by grid cell | speed | 31.8 s; over 180 s | 0.07 s; 0.48 s | 10,000 sites over 50,000 junctions; 100,000 over 250,000. Node, synthetic grid, the same snap for every site | [limits audit](limits-outside-the-ledger.md) |
 | 2026-12-03 | Reachable junctions: a network loaded once for all its origins | speed | 10.0 s; 67.2 s | 1.1 s; 3.8 s | 1,000 origins, 30 minutes on foot, over 50,000 and 250,000 junctions; the same junctions reached | [limits audit](limits-outside-the-ledger.md) |
 | 2026-12-03 | Data quality's edit log replayed by version | speed | 2.4 s; 38.4 s | 6 ms; 26 ms | 50,000 and 200,000 versions, every tenth an edit taken back; the same edits in force | [limits audit](limits-outside-the-ledger.md) |
+| 2026-12-03 | Reopening the open-access example: the world boundary checked without copies, its fingerprint taken once per check, payload sizes kept by digest, a run validated once | speed, memory | usable 12.5 s, settled 37.5 s, heap 2.6 GB | usable 9.8 s, settled 26.2 s, heap 2.06 GB | Chromium, a reload with the example open, one run each, this laptop | [below](#reopening-the-open-access-example-2026-12-03) |
 
 ## Baselines
 
@@ -96,6 +97,29 @@ What it shows, and what it does not yet:
 `measurementFault` over geoBoundaries' 233 simplified countries, Node, the same Mac, five runs each, median: 6.9 s in all,
 4.3 ms the median country. Slowest: Canada 1.67 s (8,145 parts, 305,323 vertices), Greenland 0.70 s (1,947 parts,
 953 holes), Norway 0.44 s, Indonesia 0.35 s, Australia 0.31 s.
+
+### Reopening the open-access example (2026-12-03)
+
+The practitioner's tab on this example showed Chrome's "Page unresponsive". A CPU profile of a reload in Chromium
+(sampled every 0.5 ms, resolved through the build's source maps), with call counts from a counted trial build:
+
+| Work in one reload | Calls | Self time |
+| --- | --- | --- |
+| `validateWorkflow`, each copying the whole workflow | 4 | 4.7 s |
+| `validatePublishedGeometry` over the world's countries, 1.75 million vertices, each ending in a copy | 8 | 6.0 s |
+| `boundaryFingerprint`, the same outline as text | 12 | 2.9 s |
+| `payloadBytes`, every held payload as text, for the storage line | 29 | 1.8 s |
+| `canvasN3` | 3 | 1.3 s |
+| The workflow run again, as every reload does | 1 | most of the 25 s after the page is usable |
+
+Changed: the outline checked without the copy nobody kept; its fingerprint taken once for the check and the study
+area's statements; a payload's size kept under its digest, which names its content; a run validated once and planned
+from that. Usable 12.5 s to 9.8 s, settled 37.5 s to 26.2 s, heap 2.6 to 2.06 GB. Tried and taken out: keeping the
+fingerprint and the check per outline object, which a vertex moved in place would leave stale
+(`tests/study-area.test.mjs` caught it).
+
+The practitioner, asked what a reload should do: keep each workflow's last results on the device and show them,
+running again only when something changed or Run is pressed. Not yet built.
 
 ## Queued, with the measure each will record
 

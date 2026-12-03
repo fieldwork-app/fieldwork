@@ -335,6 +335,9 @@ export function partInsideAnother(parts:readonly (readonly (readonly Position[])
  *  which `crypto.subtle` is not (it is async, and a receipt is built in one pass). This detects
  *  modification; it is not a security digest and nothing depends on it being hard to forge. */
 export function boundaryFingerprint(g:Boundary):string{
+  return fingerprintOf(g);
+}
+function fingerprintOf(g:Boundary):string{
   const text=JSON.stringify(g.coordinates);
   let hash=0x811c9dc5;
   for(let i=0;i<text.length;i++){
@@ -350,6 +353,13 @@ export function boundaryFingerprint(g:Boundary):string{
  *  that cross (Australia, Japan, Indonesia): 23 of 233 refused by the drawn checks, measured 2026-12-01. Kept as
  *  published, as the boundaries repository keeps them. */
 export function validatePublishedGeometry(raw:unknown):Boundary{
+  checkPublishedGeometry(raw);
+  return structuredClone(raw) as unknown as Boundary;
+}
+/** The same checks, with no copy made: for a caller that only asks whether the outline holds (0.213, the warm-load
+ *  audit: reopening the open-access example copied the world's countries, 1.75 million vertices, 8 times to check them
+ *  and kept none of the copies). */
+function checkPublishedGeometry(raw:unknown):void{
   if(!isRecord(raw)||!Array.isArray(raw.coordinates)||(raw.type!=='Polygon'&&raw.type!=='MultiPolygon'))throw new Error('Choose a polygon.');
   const parts=(raw.type==='MultiPolygon'?raw.coordinates:[raw.coordinates]) as unknown[];
   if(!parts.length)throw new Error('Choose a polygon.');
@@ -362,18 +372,21 @@ export function validatePublishedGeometry(raw:unknown):Boundary{
       if(!same(ring[0],ring.at(-1)!))throw new Error('Close the polygon before using it.');
     }
   }
-  return structuredClone(raw) as unknown as Boundary;
 }
 /** WHETHER A STUDY AREA'S OUTLINE IS STILL AS PUBLISHED: taken from a published boundary, and its fingerprint unchanged. */
 export const isAsPublished=(geometry:unknown,boundary:{publishedHash?:string}|undefined):boolean=>
   !!boundary?.publishedHash&&isRecord(geometry)&&boundaryFingerprint(geometry as unknown as Boundary)===boundary.publishedHash;
 
-export function validateAreaParams(p:AreaParams){
-  if(p.source!=='drawn')return;
+/** Checked as it arrives. Says whether the outline is still as published, which the checks have to know and the
+ *  study area's statements say, so the fingerprint is taken once for both (0.213, the warm-load audit). */
+export function validateAreaParams(p:AreaParams):boolean{
+  if(p.source!=='drawn')return false;
+  let asPublished=false;
   if(!['bbox','polygon','circle'].includes(p.selectionMode))throw new Error('Choose a bounding box, a polygon or a circle.');
   if(typeof p.label!=='string'||!p.label.trim()||p.label.length>100)throw new Error('Name the study area using 1 to 100 characters.');
   if(p.geometry!==null){
-    if(isAsPublished(p.geometry,(p as {boundary?:{publishedHash?:string}}).boundary))validatePublishedGeometry(p.geometry);
+    asPublished=isAsPublished(p.geometry,(p as {boundary?:{publishedHash?:string}}).boundary);
+    if(asPublished)checkPublishedGeometry(p.geometry);
     else validateDrawnGeometry(p.geometry);
     if(p.selectionMode==='bbox'){
       // A box is one part with one ring. Saying so here keeps every reader of a bbox-mode area
@@ -384,6 +397,7 @@ export function validateAreaParams(p:AreaParams){
       if(ring.length!==5||ring.slice(0,-1).some(([x,y])=>![b[0],b[2]].includes(x)||![b[1],b[3]].includes(y)))throw new Error('A bounding box must have four axis-aligned corners.');
     }
   }
+  return asPublished;
 }
 /** A SHAPE NAMED BY ITS GEOJSON'S DIGEST, NOT WRITTEN OUT (2026-11-20). The practitioner: *"I think we can skip writing the
  *  study area as N3, we can refer to the GeoJSON of the study area from N3"*, then *"Apply N3 approach to every shape"*.
@@ -406,7 +420,7 @@ export function geometryWKT(g:Boundary){
   return g.type==='Polygon'?'POLYGON ('+g.coordinates.map(ring).join(', ')+')':'MULTIPOLYGON ('+g.coordinates.map(p=>'('+p.map(ring).join(', ')+')').join(', ')+')';
 }
 export function studyAreaN3(node:Pick<WorkflowNode<'study_area'>,'id'|'params'>){
-  validateAreaParams(node.params);const p=node.params;
+  const asPublished=validateAreaParams(node.params);const p=node.params;
   if(p.source!=='drawn'||!p.geometry)throw new Error('Select a study area on the map before running.');
   const [west,south,east,north]=geometryBounds(p.geometry);
   const prefix='@prefix fw: <urn:fieldwork:>.\n@prefix geo: <http://www.opengis.net/ont/geosparql#>.\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n@prefix dcterms: <http://purl.org/dc/terms/>.\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.\n';
@@ -446,8 +460,7 @@ export function studyAreaN3(node:Pick<WorkflowNode<'study_area'>,'id'|'params'>)
   // naming a person beside it would credit them with somebody else's line.
   let unchanged=false;
   if(acquired&&p.geometry){
-    const now=boundaryFingerprint(p.geometry);
-    unchanged=now===acquired.publishedHash;
+    unchanged=asPublished;
     const vertices=p.geometry.coordinates.reduce((n,r)=>n+r.length-1,0);
     const repairs=acquired.repairs??[];
     const state=unchanged

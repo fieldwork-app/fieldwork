@@ -1176,8 +1176,11 @@ function portWords(node:WorkflowNode,port:string):string{
   return `${port.replace(/_/g,' ')} input`;
 }
 
-export function executionPlan(workflow:Workflow) {
-  const w=validateWorkflow(workflow), outputs=resultNodes(w);
+export function executionPlan(workflow:Workflow) {return planOf(validateWorkflow(workflow));}
+/** The plan of a workflow already validated: a run validates once and plans from that (0.213, the warm-load audit; each
+ *  validation copies the whole workflow, the open-access example's world boundary with it). */
+function planOf(w:Workflow) {
+  const outputs=resultNodes(w);
   if(!outputs.length){
     // Two different situations shared one sentence, so the one that fires most said the wrong
     // thing. A canvas holding a Study area and a Street network was told to "start with a Study
@@ -1383,7 +1386,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
   // THE WORKFLOW'S OWN WORDS for its figures' text, {country} and the rest (figure-words.ts), before anything is written.
   setFigureWords(figureWordsOf(workflow));
   const sources=derivedNotes(workflow.nodes,workflow.workflowKey);
-  const planned=executionPlan(workflow), values=new Map<string,unknown>(), trace:WorkflowRun['trace']=[];
+  const planned=planOf(workflow), values=new Map<string,unknown>(), trace:WorkflowRun['trace']=[];
   const optional=new Set(openEnds(workflow,planned).map(n=>n.id));
   const plan=[...planned,...workflow.nodes.filter(n=>optional.has(n.id))];
   const unfinished:{nodeId:string;message:string}[]=[],failedOptional=new Set<string>();

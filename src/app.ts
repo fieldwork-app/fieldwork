@@ -156,7 +156,7 @@ import {resolveLayerSymbol,markPath,FIGURE_ROLE} from './presentation.js';
 import {EXAMPLE_TEMPLATES,hasExampleTemplate,EXAMPLE_KEYS,WORKED_EXAMPLE_KEYS} from './example-templates.js';
 import {templateFrom} from './workflow-template.js';
 import {blankWorkflow,newStudyArea,studyAreaN3,quadToN3,areaSvg,validateDrawnGeometry,storageRefusal,STORAGE_QUOTA_BYTES} from './study-area.js';
-import {loadPayloads,putPayload,dropPayload,cachedPayload,cachedPayloads,payloadStoreKind,payloadBytes,onStoreDegraded} from './payload-store.js';
+import {loadPayloads,putPayload,dropPayload,cachedPayload,cachedPayloads,payloadStoreKind,heldPayloadBytes,onStoreDegraded} from './payload-store.js';
 import {openStudyAreaEditor} from './study-area-map.js';
 import {newAreaMeasurement,formatArea,AREA_UNITS} from './area-measurement.js';
 import {newObservations,relationLabel} from './spatial-coverage.js';
@@ -5975,7 +5975,7 @@ const STORAGE_TIGHT=0.75,STORAGE_FULL=0.9;
  *    payload store alone. The estimate is also just that: browsers pad and round it. */
 const payloadStoreBytes=():number=>{
   let total=0;
-  for(const payload of Object.values(cachedPayloads()))total+=payloadBytes(payload);
+  for(const [digest,payload] of Object.entries(cachedPayloads()))total+=heldPayloadBytes(digest,payload);
   return total;
 };
 const payloadCount=():number=>Object.keys(cachedPayloads()).length;
@@ -6718,7 +6718,7 @@ function projectWork(project:Project):ProjectWork{
   }
   const held=cachedPayloads();
   let bytes=0;
-  for(const digest of referenced)if(held[digest])bytes+=payloadBytes(held[digest]);
+  for(const digest of referenced)if(held[digest])bytes+=heldPayloadBytes(digest,held[digest]);
   return {workflows:project.workflows.length,nodes,bytes};
 }
 
@@ -6790,7 +6790,7 @@ function unreferencedPayloads():{digests:string[];bytes:number}{
   collect(workflow);
   const held=cachedPayloads();
   const digests=Object.keys(held).filter(digest=>!referenced.has(digest));
-  return {digests,bytes:digests.reduce((sum,digest)=>sum+payloadBytes(held[digest]),0)};
+  return {digests,bytes:digests.reduce((sum,digest)=>sum+heldPayloadBytes(digest,held[digest]),0)};
 }
 /** BEST-EFFORT STORAGE IS EVICTABLE, AND THIS APPLICATION'S DATA IS NOT CHEAP TO REPLACE.
  *
