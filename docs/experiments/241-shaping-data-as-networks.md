@@ -1,8 +1,9 @@
-# 241 · Shaping data as networks, for Vega-Lite
+# 241 · Shaping data as networks
 
 _Created 2026-12-02 · Updated 2026-12-02_
 
-**Status:** asked. Written before any code, with the choices that are the practitioner's listed at the end.
+**Status:** asked. Written before any code. The first figure decided 2026-12-03 (a network output widget, with
+Cytoscape.js); three choices still the practitioner's, listed at the end. In 0.217.
 
 ## The question
 
@@ -23,6 +24,7 @@ cases, referrals between facilities, movements of animals or people, and trade b
 | Street network | a graph from OpenStreetMap, routed over by Reachable junctions and the isochrone | not from a table; spatial |
 | Appraisal summaries, "One row per author of a work" | work, author, orcid, institutions, ror, countries | a membership table: the raw shape of co-authorship, institution and country networks |
 | Chart output (`src/chart-vega.ts`) | Vega-Lite 6.4.3 over Vega 6.4.0 | draws marks from tables; no network figure |
+| Cytoscape.js (MIT), in the ontology site through OntoInk ([108](108-reactodia-and-the-receipt.md)) | network drawing: layouts, pan and zoom, selecting a node and its neighbours, graph measures | not in Fieldwork |
 
 Nothing gives a network's nodes, links, degrees or connected groups from a table, or draws one.
 
@@ -96,14 +98,19 @@ citations link table, between the review's works or also to the works they cite 
    movements all come through it.
 2. **The literature's tables come from what exists**: the authors summary is already a membership table; Appraisal
    summaries gains a citations link table once the search keeps references.
-3. **A network figure in Chart output**, a node-link drawing or an adjacency matrix, from the nodes and links tables,
-   with what its positions mean stated on it.
+3. **A network output widget**, beside Map output and Chart output, drawn with Cytoscape.js (decided 2026-12-03,
+   below): the nodes and links tables as they are, a node's position taken from the nodes table (Cytoscape's preset
+   layout), so the same table draws the same figure; pan, zoom, and a node selected with its neighbours; what the
+   positions mean stated on it. The nodes and links export as CSV and GraphML, for Cytoscape desktop or Gephi. An
+   adjacency matrix in Chart output (Vega-Lite) stays possible later.
 4. Whether Transmission chains becomes a reading of the same link table or stays apart, its meaning being an
    outbreak's, is for the admission review.
 
 ## Admission review, to be done before any of it is built
 
-D1 (do practitioners ask for it by name: "network", "contact network", "co-authorship network", "collaboration
+The network output widget is admitted against Chart output and Map output (what it does that neither can), and
+Cytoscape.js against the checks any library meets: its licence, maintenance, size, keyboard and screen-reader access,
+and dark mode. D1 (do practitioners ask for it by name: "network", "contact network", "co-authorship network", "collaboration
 network", "citation network"), D2 (what already exists: Transmission chains and the summaries), D11 (what it does that
 nothing else does), and the distinctions it carries:
 
@@ -112,14 +119,17 @@ nothing else does), and the distinctions it carries:
 | A link from a shared group is co-appearance, not working together | **limitation**, stated: authors on one paper did not necessarily work together; people at one event did not necessarily meet |
 | Two spellings may be one node, one name two people | **run-time check**: how nodes were compared, and how many by each identifier, said |
 | Full and fractional counting give different networks | **validation rule**: the counting is a declared setting, never implied |
-| A force layout's positions carry no measurable meaning | **limitation**, stated on the figure; the matrix offered beside it |
+| A force layout's positions carry no measurable meaning | **limitation**, stated on the figure |
+| Cytoscape's layouts start from random positions | **validation rule**: positions computed once, seeded, kept in the nodes table, and drawn as kept |
 | A citation network of a review leaves out what it cites outside it | **limitation**, with how many references fell outside |
 
 ## Validation it would commit to
 
 The links and node measures against networkx (BSD) in the lab, full and fractional counting both, on a contact table
 and on the epidemiology literature example's authors; bibliometrix (R, GPL-3) as a second implementation for the
-co-authorship and country networks; a layout checked for being the same on a second run with the same seed.
+co-authorship and country networks; a layout checked for being the same on a second run with the same seed. Any
+measure the widget shows (degree, connected groups) is computed in the kernel and held to networkx, never taken from
+Cytoscape unchecked.
 
 ## For the practitioner to decide
 
@@ -127,7 +137,9 @@ co-authorship and country networks; a layout checked for being the same on a sec
 2. Nodes with no identifier (authors without ORCID, institutions without ROR): kept by name and counted apart, or left
    out.
 3. Citations: only between the review's works, or also to the works they cite outside it.
-4. The first figure: an adjacency matrix (exact, no layout), a node-link drawing (needs the kernel's layout), or both.
+4. ~~The first figure~~ **Decided 2026-12-03:** *"Yes, to Cytoscape so a network visualization widget will be another
+   output one."* Asked first what Vega-Lite and full Vega differ in (Vega has a force layout, Vega-Lite none), then
+   *"What about Cytoscape"*.
 
 **The practitioner observation, written before any result:** does a trainee read a country collaboration network of
 their topic as a finding about who studies it, and not about where the disease is; and do they read a node-link

@@ -131,30 +131,94 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      the Rust kernel (`kernel/src/surveillance.rs`).
   5–10. **Moved to 0.213, 2026-12-02** (the practitioner: *"finish up 0.212 so we can publish"*, choosing to publish
      what is done), with gis-kernel-5 from item 00.
-- **0.213, opened 2026-12-02** with what 0.212 did not reach, in order:
-  1. gis-kernel-5: the overlap geometry (`src/area-overlap.ts`) into the kernel, from
-     [the kernel coverage audit](docs/audits/kernel-coverage-audit.md).
-  2. The Sierra Leone heat map: measles by district and month.
-  3. Fewer satellite files read per period: the clear-day file opened where nothing reads it, 48 files measured before
-     and after.
-  4. Strata in worked examples' own workflows: Oswego, MERS, Salmonella.
-  5. Safari: a detached manual does not scroll by the wheel while a dialog is open.
-  6. Works with no ISSN typed by venue and work, in one table (item 5 below).
-  7. CARTO as vector tiles on the Map (the practitioner, 2026-12-02: *"It seems that CARTO has vector based tiles that
-      result in fewer requests"*, then *"You can do the comparison using the CARTO API key in secrets."*): requests
-      counted for one scripted pan and zoom, raster against vector; CARTO's basemap terms read; then the three CARTO
-      styles on the existing MapLibre path if the count holds.
-- **Shaping data as networks, for Vega-Lite** ([experiment 241](docs/experiments/241-shaping-data-as-networks.md); the
+- **Re-batched 2026-12-03** (the practitioner: *"Let's re-batch the TODO list. You can suggest."*, then *"Let's
+  prioritize foundational updates, e.g. kernel, etc."*, *"Let's add Overture Maps to 0.215"* and *"Priority is also
+  more of efficiency (speed, less calls, less memory) and effectiveness."*, *"it's about pushing the limits"*). Foundations first, ranked by what they
+  make faster, lighter on the network or on memory, or more right; each records its measure before and after in
+  [the gains audit](docs/audits/efficiency-and-effectiveness-gains.md). Every item of 0.213 as first opened is in one
+  of these.
+  0. **0.213, first: how fast each worked example loads, and what slows it** (the practitioner, 2026-12-03: *"We should
+     time how fast worked examples load and figure out what can slow them down. Speed on the browser, and on a
+     browser-based app, and the breadth of things we can do with it, convinces people of the worth of our project."*).
+     An audit, the baseline every later row of the gains audit is measured against. For each pinned example, in
+     Chromium and WebKit, cold (empty cache) and warm (offline cache): time to a usable page (`html[data-ready]`), to
+     the example open on the canvas, and to its run finished, with each step's milliseconds from the run's own trace;
+     requests and bytes by host; the tab's memory at the end. Three runs each, the median kept, on the practitioner's
+     laptop and never during a gate. Then each slow example's time divided among the network, reading and parsing its
+     files, the kernel, the widgets' runs and drawing, so the fix goes where the time is.
+     Beside it, **pushing each kind of input to the brink** (the practitioner, 2026-12-03: *"Effectiveness and
+     efficiency is also increasing fieldwork's ability to take on bigger datasets without having indigestion, it's
+     about pushing the limits."*, then *"The ledger limits should be more about limits we discovered by pushing
+     fieldwork to the brink not limits we set arbitrarily."*): table rows, layer vertices, raster cells, network
+     junctions, satellite files and works in a search, each grown on the laptop with its cap lifted for the trial,
+     until the tab slows past use, runs out of memory, hangs or crashes; the size, the browser, the machine and what
+     gave recorded. Balanced with efficiency and effectiveness (the practitioner, 2026-12-03: *"So balance limits with
+     efficiency and effectiveness."*): at each size on the way the time, the memory and whether the result is still
+     right (against the lab's reference where one exists) are recorded too, so a limit is read off the curve, where a
+     run stops being quick enough, light enough or right, not only where the tab falls over; and a change that takes a
+     bigger input must not make the everyday size slower or less right, both measured. `widgets/caps.json` becomes a ledger of those brinks: a cap stays only where going past it would
+     crash or hang the tab, set from the brink found, and every chosen or borrowed number (six chosen, eighteen derived
+     today; `MAX_TABLE_ROWS`, 250,000, and `MAX_LAYER_VERTICES`, 1,000,000, not declared at all) is pushed and replaced
+     or removed. A number kept for legibility (labels drawn, point layers in a key) is not a capacity limit and is
+     said so. Every brink moved later is a capacity row in the gains audit.
+  1. **0.213, the kernel: right results, then speed.** The independent review's kernel findings, wrong results first:
+     kernel-5 (the scan's memory growth overwrote 80,060 of 100,000 place indices in one run), kernel-2 (the stratified
+     exact odds ratio underflows), kernel-4 (a start after 2^31 days wraps), kernel-3 (the exact tests loop past 2^53),
+     kernel-6 to 8. Then gis-kernel-5, the overlap geometry (`src/area-overlap.ts`), and the smaller candidates
+     (bilinear sampling, the convex hull, the donut displacement), each timed before and after; and epi-kernel-1,
+     Farrington and regression on one fit in `glm.rs` ([the kernel coverage audit](docs/audits/kernel-coverage-audit.md)).
+  2. **0.214, fewer calls, less memory.** Fewer satellite files read per period (the clear-day file opened where nothing
+     reads it; a 48-file run measured before and after). CARTO as vector tiles on the Map (the practitioner,
+     2026-12-02: *"It seems that CARTO has vector based tiles that result in fewer requests"*, then *"You can do the
+     comparison using the CARTO API key in secrets."*): requests counted for one scripted pan and zoom, raster against
+     vector; CARTO's basemap terms read; then the three CARTO styles on the existing MapLibre path if the count holds.
+     worker-1 (a NetCDF window cloned twice, 343 MB at 20 million cells), worker-5 to 7 (an extract held twice; a
+     Preview worker on every settings change; a replay's workers left running), parser-5 (OpenStreetMap blocks inflated
+     with no cap). Payloads shared by digest in a project file ("A project file holds each workflow's payloads inline",
+     below).
+  3. **0.215, geography, robustness and Overture Maps.** The earth-measure standards, a short sourced section (the
+     practitioner, 2026-12-02: *"There must be some standards for how earth measures are implemented"*): the WGS84
+     standard, EPSG:4326, IOGP's guidance, Karney 2013, GeoSPARQL 1.1. Study areas that cross the antimeridian (a box
+     from -180 to 180 today). The review's remaining findings: service-worker-3 and 5 to 7, parser-8 and 9, worker-4 and
+     8 to 12, encryption-4 and 5, each with a failing test first. The Overture Maps audit (below), which also says what
+     each theme would cost in requests and memory; anything it finds worth building goes in a later batch.
+  4. **0.216, the literature as data.** Works with no ISSN typed by venue and work, in one table (item 5 below);
+     experiment 240's step 4, kept passages reaching the Notes and References, with tables and figures; the DRC Ebola
+     example's Find literature workflow ("After the open-access example is solid", below).
+  5. **0.217, networks** ([experiment 241](docs/experiments/241-shaping-data-as-networks.md)): the practitioner's three
+     open choices, the admission review, the step that makes nodes and links tables, a network output widget drawn with
+     Cytoscape.js (the practitioner, 2026-12-03: *"Yes, to Cytoscape so a network visualization widget will be another
+     output one."*), CSV and GraphML export, and the measures checked against networkx in the lab.
+  6. **0.218, worked examples, deeper.** The audit of exercised and unexercised widget features (below); strata in
+     Oswego's, MERS's and Salmonella's own workflows; the Sierra Leone heat map, measles by district and month (below);
+     the Botswana walkthrough; Edit records out of Data quality; Safari's wheel in a detached manual while a dialog is
+     open (below).
+  7. **0.219, spatial statistics:** neighbours by queen contiguity, the nearest for islands; global Moran's I and local
+     clusters over Rio (item 2 below); experiment 238, the ecological niche model for urban dengue, written before
+     anything is built (item 8 below).
+  8. **0.220, disease models** (*"let's explore our options, go back to experiment"*): experiment 220 reopened with 236
+     (item 1 below).
+  9. **0.221:** Nigeria's microplanning (item 4 below). **0.222:** London ozone's regression, Snow's deaths per house,
+     trend and sample size.
+  - **The lab, by pull request, alongside:** the distance, area and scan checks moved to pyproj's Geod (beside 0.214 or
+    0.215); the eight fixes of [the hardening audit](docs/audits/lab-checks-hardening.md); a check for Farrington, with
+    the practitioner's decision on the surveillance dispersion quirk.
+  - **Field evaluation** ([experiment 242](docs/experiments/242-field-evaluation-measures.md); the practitioner,
+    2026-12-03): a standard check as a worked example, run with an identity open; the footer's Evaluate collects its
+    measures, shows them, and saves them signed (*"Signed file"*); Supabase later, on the foundation experiment 233's
+    missions reuse, which require the check first. Built after 0.213's baseline, whose timing it shares; four choices
+    first.
+  - **Unscheduled:** reading from a FHIR server; the sibling repositories' move under fieldwork-app.
+- **Shaping data as networks** ([experiment 241](docs/experiments/241-shaping-data-as-networks.md); the
   practitioner, 2026-12-02: *"author networks, institution networks, country networks, citation networks"*, then *"The
   experiment should be generic to describe how fieldwork can shape data as networks for visualization in
-  vega-lite."*). Any link or membership table into a nodes table and a links table; a layout, where wanted, computed in
-  the kernel, since Vega-Lite has none; a node-link figure or an adjacency matrix in Chart output. The literature's
-  author, institution, country and citation networks first. Asked: four choices for the practitioner, then the
-  admission review, before any code. Next batch, not 0.212.
+  vega-lite."*). Any link or membership table into a nodes table and a links table; drawn by a network output widget
+  with Cytoscape.js (decided 2026-12-03), positions kept in the nodes table; exported as CSV and GraphML. The
+  literature's author, institution, country and citation networks first. **In 0.217.**
 - **Marking a paper's text for notes** (experiment 240; the practitioner, 2026-12-02: *"Yes to annotation
   experiment"*). Appraise works reads an open-access paper's full text from Europe PMC and keeps a marked passage as a
   quoted note with its source; the person writes the précis or paraphrase. **Steps 1 to 3 tried 2026-12-02** (Appraise
-  works 0.2.0); next, kept passages reaching the Notes and References (step 4), tables and figures, and the
+  works 0.2.0); step 4, kept passages reaching the Notes and References, and tables and figures, **in 0.216**; and the
   practitioner's own try.
 - **0.212, also** (the practitioner, 2026-12-01: *"We do not have a cancer worked example yet"*, then *"0.212"*): a worked
   example of a cancer, Breslow and Day's Los Angeles endometrial cancer study as the R package `Epi` (GPL-2) carries it.
@@ -164,14 +228,6 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   and `cest`, which the package does not describe, from Breslow and Day's monograph (IARC Scientific Publications 32,
   1980, free from IARC); the original study, Mack and others 1976, cited as closed. `bdendo`, the 1:4 data, waits for
   conditional logistic regression. Written as an experiment first; two downloads to ask for, the package and the book.
-- **0.213:** the audit of exercised and unexercised widget features; Edit records out of Data quality; the Botswana
-  walkthrough; then spatial statistics, neighbours by queen contiguity with the nearest for islands; then experiment
-  238, an ecological niche model for urban dengue in the Brazil dengue example (item 8 below; the practitioner,
-  2026-12-02: *"Let's add this as a next experiment in TODO so we can include in a batch"*).
-- **0.214:** *"let's explore our options, go back to experiment"*: experiment 220 reopened with 236.
-- **0.215:** Nigeria's microplanning. **0.216:** London ozone's regression, Snow's deaths per house, trend and sample
-  size.
-
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
 Recorded as said, not yet ordered among themselves; each to be written as an experiment before it is built.
@@ -354,7 +410,7 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   (places, buildings, transportation, divisions, addresses, base) against each widget it could serve, starting from
   Find health facilities' Overture source (`src/overture-places.ts`); coverage in the worked examples' countries, each
   theme's licence, how it is read in a browser, and what it would replace or add, measured on one study area before
-  anything is proposed. Asks before downloading any file, with its name and size. Not scheduled.
+  anything is proposed. Asks before downloading any file, with its name and size. **In 0.215** (2026-12-03).
 - **Read data from a FHIR server** (the practitioner, 2026-11-30: *"Can we make FW read data from a FHIR server?"*). As
   a sixth tab of Tabular data, beside DHIS2: a server's address, one resource type and its search filters; every page
   followed by the Bundle's `next` link; records flattened to a table by an HL7 SQL on FHIR view definition rather than a

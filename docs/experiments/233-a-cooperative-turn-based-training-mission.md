@@ -8,6 +8,11 @@ tried: a Supabase key made by the practitioner and checked from Fieldwork's Cred
 its rules, and not run on any database (2026-11-28, below). Nothing else is built: no game, no hosted session, no
 learner trial. Every other design choice below is the proposal's, and none has been settled by the practitioner.
 
+**2026-12-03:** the practitioner made field evaluation a requirement before any mission is played: *"We will make the
+fieldwork analytics reporting a requirement before playing collaborative games."* So
+[242](242-field-evaluation-measures.md) builds the shared foundation first (checking in, the Supabase project, its
+access rules) with its standard check as the first user, and a mission reuses it.
+
 ## The question
 
 Can learners work together against a scenario, using the same analytical tools they would use in Fieldwork, in a
