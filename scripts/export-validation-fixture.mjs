@@ -68,7 +68,7 @@ import {computeRate,fromTable,rateTable as rateTableOf} from '../build/rate.js';
 import {gunzipSync} from 'node:zlib';
 import {deduplicatePoints,jaroWinkler,normaliseName} from '../build/deduplicate-points.js';
 import {runInThisContext} from 'node:vm';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 import {resolveRuleset} from '../build/rulesets.js';
 import {readAtPoints,OFF_SWATH_FACTOR,OFF_SWATH_FLOOR} from '../build/satellite-read.js';
 import {sampleTable,readerFor} from '../build/satellite-sample.js';
@@ -1996,6 +1996,7 @@ const builders={
     const {parseCSV}=await import('../build/input-data.js');
     const pins=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples;
     const lineList=(id,dir,path,columns)=>{const pin=pins.find(e=>e.id===id);
+      if(!existsSync(new URL(`../../${dir}/`,import.meta.url)))throw new Error(`${dir} is not on this machine beside this repository.`);
       const text=execFileSync('git',['-C',new URL(`../../${dir}/`,import.meta.url).pathname,'show',`${pin.commit}:${path}`],{maxBuffer:1<<30,env:OWN_REPO_ENV}).toString();
       const csv=parseCSV(text,1e6,1e9),at=Object.fromEntries(csv.headers.map((h,i)=>[h,i]));
       const rows=csv.rows.map(r=>({key:Object.fromEntries(columns.map(c=>[c,(r[at[c]]??'').trim()])),value:1}));
@@ -2042,6 +2043,7 @@ const builders={
     const {parseCSV}=await import('../build/input-data.js');
     const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples.find(e=>e.id==='urn:fieldwork:example:los-angeles-endometrial-1976');
     const dir='example-1976-los-angeles-endometrial',path='data/bdendo11.csv',columns=['set','d','est'];
+    if(!existsSync(new URL(`../../${dir}/`,import.meta.url)))throw new Error(`${dir} is not on this machine beside this repository.`);
     const text=execFileSync('git',['-C',new URL(`../../${dir}/`,import.meta.url).pathname,'show',`${pin.commit}:${path}`],{maxBuffer:1<<30,env:OWN_REPO_ENV}).toString();
     const csv=parseCSV(text,1e6,1e9),at=Object.fromEntries(csv.headers.map((h,i)=>[h,i]));
     const rows=csv.rows.map(r=>({key:Object.fromEntries(columns.map(c=>[c,(r[at[c]]??'').trim()])),value:1}));
@@ -2061,6 +2063,7 @@ const builders={
     // the example repository pins them.
     const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples.find(e=>e.id==='urn:fieldwork:example:mers-korea-2015');
     const repo=new URL('../../example-2015-mers-korea/',import.meta.url).pathname;
+    if(!existsSync(repo))throw new Error('example-2015-mers-korea is not on this machine beside this repository.');
     const {execFileSync}=await import('node:child_process');
     const doc=JSON.parse(gunzipSync(execFileSync('git',['-C',repo,'show',`${pin.commit}:fieldwork-project.json.gz`],{maxBuffer:1<<30,env:OWN_REPO_ENV})));
     const {validateWorkflow}=await import('../build/core.js');
@@ -2086,6 +2089,7 @@ const builders={
     // table fetched as the example's build fetches it, and the step's records and result.
     const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples.find(e=>e.id==='urn:fieldwork:example:brazil-dengue-rj-2024');
     const repo=new URL('../../example-2024-brazil-dengue/',import.meta.url).pathname;
+    if(!existsSync(repo))throw new Error('example-2024-brazil-dengue is not on this machine beside this repository.');
     const {execFileSync}=await import('node:child_process');
     const doc=JSON.parse(gunzipSync(execFileSync('git',['-C',repo,'show',`${pin.commit}:fieldwork-project.json.gz`],{maxBuffer:1<<30,env:OWN_REPO_ENV})));
     const w=structuredClone(doc.workflows.find(x=>x.document.name==='Where was incidence highest?').document);

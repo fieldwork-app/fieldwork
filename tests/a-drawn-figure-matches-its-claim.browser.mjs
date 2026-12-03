@@ -61,8 +61,10 @@ const readBars=page=>page.evaluate(()=>{
 for(const barOrder of ['smallest','largest','category'])
   test(`the drawn figure matches its claim: ${barOrder}`,async({page})=>{
     await chartWith(page,{barOrder});
+    // VEGA DRAWS AFTER RESULTS OPENS, so the figure is waited for, not read at once: read at once it was null in WebKit
+    // in 1 of 3 to 1 of 9 runs (gates of 2026-12-03), on whichever bar order came first.
+    await expect.poll(()=>readBars(page),{message:'no bars could be read from the figure'}).not.toBeNull();
     const drawn=await readBars(page);
-    expect(drawn,'no bars could be read from the figure').not.toBeNull();
     expect(drawn.length).toBe(3);
     // Every label was found. A bar paired to an empty label means the reader has nothing to read.
     expect(drawn.every(b=>b.label),`a bar carries no label: ${JSON.stringify(drawn)}`).toBeTruthy();

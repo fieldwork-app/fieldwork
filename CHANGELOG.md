@@ -102,6 +102,12 @@ shown in a local build is not a claim that it has been published.
   observed or less; the mid-P p as one-tailed, the smaller tail with the observed table counted at half (it had been
   described by the two-tailed ranking, which at 3, 1, 1, 3 gives 0.3714 where 0.1286 is reported); the matched tests
   as binomial over the discordant pairs. Two-by-two 0.9.1; nothing computed changes.
+- **Fixed, the nightly WebKit check on main** (failing since 0.211): it never reached a browser test, because five
+  validation fixtures read the MERS, Brazil dengue and Los Angeles examples at their pinned commits and CI did not check
+  those out. It now does, and a builder whose example is absent says so and is skipped by name, as the others are.
+  Two WebKit tests that failed in some runs and not others now wait for what they read: a chart drawn after Results
+  opens, and a dialog opened before the window is narrowed. Three browser tests that held the sphere now take
+  GeographicLib's WGS84 values.
 
 ## 0.211.0 — 2026-12-01
 

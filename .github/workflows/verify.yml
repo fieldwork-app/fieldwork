@@ -190,6 +190,33 @@ jobs:
           ref: ${{ steps.syndromic.outputs.commit }}
           fetch-depth: 0
           path: example-syndromic-checkout
+      # MERS, BRAZIL DENGUE AND LOS ANGELES (2026-12-03): fixtures chains-mers-001, rate-rio-001, two-by-two-strata-001,
+      # regression-strata-brazil-001 and two-by-two-endometrial-001 read these examples at their pinned commits. Without
+      # them the nightly WebKit verify on main failed at `git -C` on 2026-12-03 (run 47050708676), before any browser test.
+      - id: mers
+        run: echo "commit=$(jq -r '.examples[] | select(.repository|endswith("/example-2015-mers-korea")) | .commit' widgets/examples.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v6
+        with:
+          repository: digital-twin-ph/example-2015-mers-korea
+          ref: ${{ steps.mers.outputs.commit }}
+          fetch-depth: 0
+          path: example-mers-checkout
+      - id: dengue
+        run: echo "commit=$(jq -r '.examples[] | select(.repository|endswith("/example-2024-brazil-dengue")) | .commit' widgets/examples.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v6
+        with:
+          repository: digital-twin-ph/example-2024-brazil-dengue
+          ref: ${{ steps.dengue.outputs.commit }}
+          fetch-depth: 0
+          path: example-dengue-checkout
+      - id: endometrial
+        run: echo "commit=$(jq -r '.examples[] | select(.repository|endswith("/example-1976-los-angeles-endometrial")) | .commit' widgets/examples.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v6
+        with:
+          repository: digital-twin-ph/example-1976-los-angeles-endometrial
+          ref: ${{ steps.endometrial.outputs.commit }}
+          fetch-depth: 0
+          path: example-endometrial-checkout
       # LONDON IS NOT IN THE CATALOGUE YET, so widgets/examples.json has no commit to read. Validation fixture
       # select-range-london-001 reads its Stata file, and CI failed on 2026-11-04 without it. Pinned here
       # until London becomes a catalogue entry; then read it from examples.json like the others.
@@ -243,6 +270,9 @@ jobs:
           mv example-nyc-checkout ../example-2025-nyc-ozone
           mv example-london-checkout ../example-2002-london-ozone
           mv example-syndromic-checkout ../example-2026-syndromic-surveillance
+          mv example-mers-checkout ../example-2015-mers-korea
+          mv example-dengue-checkout ../example-2024-brazil-dengue
+          mv example-endometrial-checkout ../example-1976-los-angeles-endometrial
       - name: Type check, build and run regression tests
         run: npm run check
       # A FAILURE THAT REPRODUCES ONLY HERE needs its screenshot and trace. On 2026-11-04 the Nigeria playback test
