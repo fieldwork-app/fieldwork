@@ -4,7 +4,9 @@
  *  kept with the open identity's name and the time; a changed one is added after the earlier, which stays. */
 import type {WorkflowNode} from './types.js';
 import {openConfigDialog} from './config-dialog.js';
-import {CRITERIA,CRITERION_NAMES,STAGE_NAMES,decide,inForce,prismaCounts,standing,worksOf,type Criterion,type Stage,type Standing} from './appraise-works.js';
+import {CRITERIA,CRITERION_NAMES,STAGE_NAMES,decide,inForce,keepMark,noteInForce,noteOnMark,prismaCounts,standing,worksOf,type Criterion,type Stage,type Standing} from './appraise-works.js';
+import {fetchFullText,findQuote,licenceName,quoteSelector,type FullText} from './full-text.js';
+import {readJatsText} from './full-text-jats.js';
 import type {AppraiseKit} from './appraise-ui.js';
 
 type Params=WorkflowNode<'appraise_works'>['params'];
@@ -21,6 +23,9 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
   let chosen=rows[0]?String(rows[0].key.work??''):'',filter:Standing|'all'='all',typed='',shown=PAGE,refused='';
   const picks:Record<Stage,{reasons:Set<Criterion>;words:string}>={'title-abstract':{reasons:new Set(),words:''},'full-text':{reasons:new Set(),words:''}};
   const text=(v:unknown)=>v===undefined||v===null?'':String(v);
+  // THE FULL TEXT, READ ON ASKING (experiment 240): held for this dialog only; nothing of it is kept but the passages kept.
+  const articles=new Map<string,FullText|'reading'>();
+  let selected:{section:number;paragraph:number;start:number;end:number}|null=null,noteDrafts=new Map<string,string>(),listening:AbortController|null=null;
 
   const listed=(d:Params)=>{const decisions=d.appraisal?.decisions??[],needle=typed.trim().toLowerCase();
     return rows.filter(r=>{const k=text(r.key.work);
@@ -61,7 +66,50 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
       +`<p class="muted">Open access: ${esc(text(row.key.open_access)||'not stated')}${text(row.key.open_access_detail)?` (${esc(text(row.key.open_access_detail))})`:''}.</p>`
       +(w?.abstract?`<h5>Abstract, as the source sent it</h5><p class="appraise-abstract" data-appraise-abstract>${esc(w.abstract)}</p>`
         :'<p class="muted" data-appraise-abstract>No abstract was kept from the search: read it at the DOI.</p>')
-      +stageBox(d,chosen,'title-abstract',who)+stageBox(d,chosen,'full-text',who);
+      +stageBox(d,chosen,'title-abstract',who)+stageBox(d,chosen,'full-text',who)
+      // BELOW THE DECISIONS (the trial of 2026-12-02): above them, eighteen sections pushed the decisions out of sight.
+      +fullTextBox(d,w,doi,who);
+  };
+
+  /** The paragraph's words with the passages kept from it marked. */
+  const marked=(para:string,kept:{id:string;at:number;length:number}[])=>{
+    let out='',from=0;
+    for(const k of kept.filter(k=>k.at>=0).sort((a,b)=>a.at-b.at)){if(k.at<from)continue;
+      out+=esc(para.slice(from,k.at))+`<mark data-kept="${esc(k.id)}">${esc(para.slice(k.at,k.at+k.length))}</mark>`;from=k.at+k.length;}
+    return out+esc(para.slice(from));
+  };
+  const fullTextBox=(d:Params,w:import('./literature-search.js').Work|undefined,doi:string,who:boolean)=>{
+    const state=articles.get(chosen),pmcid=w?.ids?.pmcid,marks=(d.appraisal?.marks??[]).filter(m=>m.work===chosen);
+    let body='';
+    if(!state)body=pmcid||doi?`<p><button class="button" data-appraise-read>Read the full text from Europe PMC</button></p>`
+        +'<p class="muted">For open-access articles Europe PMC holds. Nothing of the text is kept but the passages you keep.</p>'
+      :'<p class="muted">No DOI or PubMed Central identifier to ask Europe PMC by.</p>';
+    else if(state==='reading')body='<p role="status" data-appraise-reading>Reading the full text from Europe PMC…</p>';
+    else if(state.status!=='read')body=`<p class="${state.status==='unavailable'?'standard-result standard-result-warning':'muted'}" data-appraise-full-text-said role="status">${esc(state.said)}</p>`
+      +(state.status==='unavailable'?'<p><button class="button" data-appraise-read>Try again</button></p>':'');
+    else{
+      const a=state.article;
+      body=`<p class="muted" data-appraise-licence>${esc(a.pmcid)} · ${esc(licenceName(a.licence,a.licenceUrl))}</p>`
+        +(licenceName(a.licence,a.licenceUrl)!==a.licence?`<details class="muted"><summary>The licence as the article states it</summary><p>${esc(a.licence)}</p></details>`:'')
+        +(who?`<p class="appraise-keep-bar"><button class="button" data-appraise-keep disabled>Keep as a quote</button> `
+          +'<span class="muted">Select words in one paragraph, then keep them.</span></p>'
+          :'<p class="muted">Open your identity to keep a passage: it is kept with the name of who marked it.</p>')
+        +a.sections.map((sec,i)=>`<details class="appraise-section"${i<2?' open':''}><summary>${esc(sec.title)}</summary>`
+          +sec.paragraphs.map((para,j)=>`<p data-full-text-section="${i}" data-full-text-paragraph="${j}">`
+            +marked(para,marks.filter(m=>m.section===sec.title).map(m=>({id:m.id,at:findQuote(para,m.selector),length:m.selector.exact.length})))+'</p>').join('')
+          +'</details>').join('');
+    }
+    const found=(m:typeof marks[number])=>state&&state!=='reading'&&state.status==='read'
+      ?state.article.sections.some(sec=>sec.title===m.section&&sec.paragraphs.some(p=>findQuote(p,m.selector)>=0)):null;
+    const kept=marks.length?'<h5>Passages kept from this work</h5>'+marks.map(m=>{const note=noteInForce(d.appraisal,m.id),f=found(m);
+      return `<figure class="appraise-kept" data-mark="${esc(m.id)}"><blockquote>“${esc(m.selector.exact)}”</blockquote>`
+        +`<figcaption class="muted">${esc(m.section)} · kept by ${esc(m.by.name)}, ${esc(m.at.slice(0,16).replace('T',' '))} UTC · ${esc(licenceName(m.licence))}`
+          +(f===null?'':f?' · found again in this copy':' · <strong>not found in this copy of the text</strong>')+'</figcaption>'
+        +`<label class="field-label" for="mark-note-${esc(m.id)}">Your note from this: a précis, a paraphrase or a comment, in your words</label>`
+        +`<textarea id="mark-note-${esc(m.id)}" data-mark-note="${esc(m.id)}"${who?'':' disabled'}>${esc(noteDrafts.get(m.id)??note?.words??'')}</textarea>`
+        +(note?`<p class="muted">Last kept by ${esc(note.by.name)}, ${esc(note.at.slice(0,16).replace('T',' '))} UTC.</p>`:'')
+        +`<p><button class="button" data-keep-mark-note="${esc(m.id)}"${who?'':' disabled'}>Keep the note</button></p></figure>`;}).join(''):'';
+    return `<section class="appraise-full-text" data-appraise-full-text><h5>Full text</h5>${body}${kept}</section>`;
   };
 
   openConfigDialog<Params>({
@@ -94,6 +142,44 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
       return {settings};
     },
     wire:(root,d,redraw)=>{
+      // READING AND MARKING (experiment 240). The selection is followed while the dialog is open, so pressing Keep as a
+      // quote, which can clear a selection in some browsers, keeps what was selected before.
+      listening?.abort();listening=new AbortController();
+      const keep=root.querySelector<HTMLButtonElement>('[data-appraise-keep]');
+      document.addEventListener('selectionchange',()=>{
+        const sel=document.getSelection(),range=sel&&sel.rangeCount?sel.getRangeAt(0):null;
+        const paraOf=(n:Node|null)=>(n instanceof Element?n:n?.parentElement)?.closest<HTMLElement>('[data-full-text-paragraph]')??null;
+        const p=range&&!range.collapsed?paraOf(range.startContainer):null;
+        if(!p||!root.contains(p)||paraOf(range!.endContainer)!==p){if(range&&!range.collapsed&&root.contains(range.commonAncestorContainer))selected=null;if(keep)keep.disabled=!selected;return;}
+        const before=document.createRange();before.selectNodeContents(p);before.setEnd(range!.startContainer,range!.startOffset);
+        const raw=range!.toString(),lead=raw.length-raw.trimStart().length,start=before.toString().length+lead,words=raw.trim();
+        selected=words?{section:Number(p.dataset.fullTextSection),paragraph:Number(p.dataset.fullTextParagraph),start,end:start+words.length}:null;
+        if(keep)keep.disabled=!selected;
+      },{signal:listening.signal});
+      if(keep)keep.disabled=!selected;
+      root.querySelectorAll<HTMLButtonElement>('[data-appraise-read]').forEach(b=>b.addEventListener('click',()=>{
+        const work=chosen,w=whole.get(work),row=rows.find(r=>text(r.key.work)===work),doi=text(row?.key.doi);
+        articles.set(work,'reading');redraw();
+        fetchFullText({...(w?.ids?.pmcid?{pmcid:w.ids.pmcid}:{}),...(doi?{doi}:{})},readJatsText)
+          .catch(e=>({status:'unavailable' as const,said:`The full text could not be read: ${e instanceof Error?e.message:String(e)}`}))
+          .then(r=>{articles.set(work,r);if(root.isConnected)redraw();});
+      }));
+      keep?.addEventListener('click',()=>{
+        const state=articles.get(chosen);
+        if(!selected||!state||state==='reading'||state.status!=='read')return;
+        const sec=state.article.sections[selected.section]!,para=sec.paragraphs[selected.paragraph]!;
+        try{d.appraisal=keepMark(d.appraisal,{work:chosen,pmcid:state.article.pmcid,section:sec.title,
+          selector:quoteSelector(para,selected.start,selected.end),licence:state.article.licence,read:kit.now().toISOString()},kit.identity(),kit.now().toISOString());refused='';}
+        catch(e){refused=e instanceof Error?e.message:String(e);}
+        selected=null;document.getSelection()?.removeAllRanges();redraw();
+      });
+      root.querySelectorAll<HTMLTextAreaElement>('[data-mark-note]').forEach(t=>t.addEventListener('input',()=>noteDrafts.set(t.dataset.markNote!,t.value)));
+      root.querySelectorAll<HTMLButtonElement>('[data-keep-mark-note]').forEach(b=>b.addEventListener('click',()=>{
+        const id=b.dataset.keepMarkNote!;
+        try{d.appraisal=noteOnMark(d.appraisal,id,noteDrafts.get(id)??root.querySelector<HTMLTextAreaElement>(`[data-mark-note="${id}"]`)?.value??'',kit.identity(),kit.now().toISOString());
+          noteDrafts.delete(id);refused='';}
+        catch(e){refused=e instanceof Error?e.message:String(e);}
+        redraw();}));
       root.querySelector('#appraise-open-identity')?.addEventListener('click',()=>kit.openIdentity(redraw));
       root.querySelector<HTMLInputElement>('#appraise-included-only')?.addEventListener('change',e=>{
         if((e.target as HTMLInputElement).checked)d.includedOnly=true;else delete d.includedOnly;redraw();});
@@ -101,7 +187,7 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
       root.querySelector<HTMLInputElement>('#appraise-find')?.addEventListener('change',e=>{typed=(e.target as HTMLInputElement).value;shown=PAGE;redraw();});
       root.querySelector('#appraise-more')?.addEventListener('click',()=>{shown+=PAGE;redraw();});
       root.querySelectorAll<HTMLButtonElement>('[data-appraise-work]').forEach(b=>b.addEventListener('click',()=>{
-        chosen=b.dataset.appraiseWork??'';refused='';for(const p of Object.values(picks)){p.reasons.clear();p.words='';}redraw();}));
+        chosen=b.dataset.appraiseWork??'';refused='';selected=null;for(const p of Object.values(picks)){p.reasons.clear();p.words='';}redraw();}));
       root.querySelectorAll<HTMLInputElement>('input[data-criterion]').forEach(i=>i.addEventListener('change',()=>{
         const set=picks[i.dataset.stage as Stage].reasons,c=i.dataset.criterion as Criterion;if(i.checked)set.add(c);else set.delete(c);}));
       root.querySelectorAll<HTMLTextAreaElement>('textarea[data-stage]').forEach(t=>t.addEventListener('input',()=>{picks[t.dataset.stage as Stage].words=t.value;}));
@@ -112,10 +198,10 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
         catch(e){refused=e instanceof Error?e.message:String(e);}
         redraw();}));
     },
-    apply:d=>kit.change(w=>{
+    apply:d=>{listening?.abort();return kit.change(w=>{
       const params=(w.nodes.find(x=>x.id===nodeId) as WorkflowNode<'appraise_works'>).params;
       if(d.includedOnly)params.includedOnly=true;else delete params.includedOnly;
       if(d.appraisal)params.appraisal=d.appraisal;
-    }),
+    });},
   },esc);
 }

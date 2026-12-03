@@ -4117,7 +4117,7 @@
   {
    "id": "urn:fieldwork:widget:appraise_works",
    "nodeType": "appraise_works",
-   "currentVersion": "0.1.1",
+   "currentVersion": "0.2.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4128,6 +4128,11 @@
      "version": "0.1.1",
      "path": "widgets/releases/appraise_works/0.1.1.json",
      "sha256": "7df0ff086cd3d77b3ff1ff9da6a35c450d41cf51ab7e9264ad07acc499900602"
+    },
+    {
+     "version": "0.2.0",
+     "path": "widgets/releases/appraise_works/0.2.0.json",
+     "sha256": "81578fdd8bf6d3ca480568b3bd57f01a6fa7a26a5b05531e0c8d7dd3f8c3492c"
     }
    ]
   },

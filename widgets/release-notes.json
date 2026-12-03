@@ -1124,12 +1124,12 @@
    "migrationFrom": []
   },
   "appraise_works": {
-   "version": "0.1.1",
+   "version": "0.2.0",
    "released": "2026-12-02",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "An outside review of 0.203 to 0.210 (2026-12-02): a workflow holding a Not retrieved decision opens; validation had refused it, so a session holding one rolled back on Apply and a saved workflow did not reopen. Configure names a decision's reasons from every criterion, retired ones included, where it threw on \"Full text not available\", and shows Not retrieved as such rather than as Excluded. A kept appraisal's key in the payload store is made once per appraisal rather than on every save."
+     "kind": "minor",
+     "description": "Reading the full text, and keeping passages from it (experiment 240): for an open-access article Europe PMC holds, the full text is fetched on asking and drawn by section with its licence; words selected in one paragraph are kept as a quote by a W3C TextQuoteSelector, with the section, the licence, who kept it and when; the person's own note from a kept passage is added after the earlier, which stays. A full text unreachable at the moment is said apart from one Europe PMC does not hold. Kept passages are found again in a later copy of the text, and say so."
     }
    ],
    "breaking": false,

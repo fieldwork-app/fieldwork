@@ -1022,6 +1022,13 @@ export function validateWorkflow(raw:unknown):Workflow {
         ||!['include','exclude','not-retrieved'].includes(d.decision)||(d.decision==='not-retrieved'&&d.stage!=='full-text')
         ||!Array.isArray(d.reasons)||d.reasons.some((r:unknown)=>typeof r!=='string')||typeof d.by?.name!=='string'||typeof d.at!=='string')))
         throw new Error('Appraise works holds a decision it cannot read.');
+      // KEPT PASSAGES AND THE NOTES FROM THEM (experiment 240): each a selector's words with who marked it, and when.
+      const marks=n.params.appraisal?.marks,notes=n.params.appraisal?.markNotes;
+      if(marks!==undefined&&(!Array.isArray(marks)||marks.some(m=>!m||typeof m.id!=='string'||typeof m.work!=='string'||typeof m.section!=='string'
+        ||m.selector?.type!=='TextQuoteSelector'||typeof m.selector.exact!=='string'||typeof m.by?.name!=='string'||typeof m.at!=='string')))
+        throw new Error('Appraise works holds a kept passage it cannot read.');
+      if(notes!==undefined&&(!Array.isArray(notes)||notes.some(x=>!x||typeof x.mark!=='string'||typeof x.words!=='string'||typeof x.by?.name!=='string'||typeof x.at!=='string')))
+        throw new Error('Appraise works holds a note on a kept passage it cannot read.');
     }
     if(n.type==='appraised_works_table'&&!['authors','countries','journal-year','decisions'].includes(n.params.mart))
       throw new Error('Choose which table Table of appraised works makes.');

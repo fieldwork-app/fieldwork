@@ -1,9 +1,9 @@
 # 240 · Marking a paper's text for notes
 
-_Created 2026-12-03 · Updated 2026-12-03_
+_Created 2026-12-02 · Updated 2026-12-02_
 
-**Status:** asked. Written before any code; a trial on one paper waits on the practitioner's agreement to download its
-full text.
+**Status:** tried. Steps 1 to 3 built in Appraise works 0.2.0 and tried on one paper on 2026-12-02; step 4, kept
+passages reaching the Notes, and the practitioner's own observation, are still to come.
 
 ## The question
 
@@ -80,6 +80,38 @@ at its selector. Then the same on a second open-access paper with tables and fig
 **The practitioner observation, written before the result:** does marking a passage and writing from it feel like
 reading the paper, or like filling a form? Does the reader, coming back to a quote, know at once which paper and which
 section it came from, without opening anything?
+
+## Tried, 2026-12-02
+
+The practitioner agreed to download the paper's full text (92,074 bytes of JATS, to the scratchpad only). Built:
+`src/full-text.ts` (the selector, finding it again, the licence's name, the fetch with not held and unavailable said
+apart), `src/full-text-jats.ts` (the JATS read by section, apart so a worker's type check does not need the page's
+DOM), the reading section in `appraise-config.ts`, and `keepMark`, `noteOnMark` and `noteInForce` in
+`appraise-works.ts`, with the load check refusing a kept passage it cannot read.
+
+**On the paper, in the running application against Europe PMC:** read in 1.9 s the first time and 9.5 s the second;
+its CC BY licence and 18 sections drawn, nested sections titled under their parents ("Results: FETP graduates' roles
+and career paths: In Africa"). Three passages kept from the Introduction, the Results and the Discussion, a note
+written from the second; after Apply and reopening, the note was there and all three passages were found again in a
+fresh copy of the text. No page errors.
+
+**What the trial changed, before anyone used it:**
+
+- The licence's whole statement, 70 words, stood under every kept passage. Each passage now names it (CC BY), from the
+  statement or its address, and the statement is kept with the passage and shown once, folded.
+- The full text sat between the abstract and the decisions, so 18 sections pushed both decisions out of sight. It now
+  comes after them.
+- The note box was set in a fixed-width font; it now takes the page's.
+
+**Tests:** `tests/full-text.test.mjs` (the selector's 32 characters either side, found again at the second of two
+places the words occur and in a copy with a word changed before them; not held, 503, 404 and no connection; a kept
+passage and two notes kept with who and when, and a decision keeping them) and `tests/full-text-marking.browser.mjs`
+(Europe PMC stubbed with a made-up article: nothing fetched until asked, a 503 said and tried again, a selection kept,
+marked, a note kept, both back after Apply). Chromium only. Two of the unit test's expected values were wrong as first
+typed, the suffix and a position in the changed copy; the code was right.
+
+**Not yet:** tables and figures, which the reading leaves out with their captions; the kept passages reaching the
+Notes and the write-up's References (step 4); a PDF; and the practitioner's own observation written above.
 
 ## What this does not establish
 
