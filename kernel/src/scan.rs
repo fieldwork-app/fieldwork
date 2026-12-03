@@ -121,6 +121,12 @@ pub extern "C" fn scan_prepare(
     order: u32,
     replications: u32,
 ) -> u32 {
+    let (wn, wp, wb, wc) = (n as u128, places as u128, bins as u128, centers as u128);
+    let bound = 12 * wn + 8 * (wc + 1) + 4 * order as u128 + 12 * circles as u128 + 4 * wp * wb + 32 * wb + 16
+        + 8 * replications as u128 + 16 * 8 + 8;
+    if !crate::fits(bound) {
+        return 0;
+    }
     let s = Shape {
         n: n as usize,
         places: places as usize,

@@ -135,6 +135,9 @@ pub extern "C" fn geodesic_last(which: u32) -> f64 {
 /// Room for `vertices` [lon, lat] pairs in `rings` rings; 1, or 0 where memory could not be had.
 #[unsafe(no_mangle)]
 pub extern "C" fn geodesic_prepare(vertices: u32, rings: u32) -> u32 {
+    if !crate::fits(16 * vertices as u128 + 20 * rings as u128 + 16) {
+        return 0;
+    }
     unsafe { SHAPE = [vertices as usize, rings as usize] };
     let end = offsets()[1] + (rings as usize + 1) * 4;
     if grow(end + 8) { 1 } else { 0 }

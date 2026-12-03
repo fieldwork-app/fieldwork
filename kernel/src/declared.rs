@@ -101,6 +101,12 @@ fn take(bytes: usize) -> bool {
 /// and returns 1, or 0 where the sizes are out of range or memory could not be had.
 #[unsafe(no_mangle)]
 pub extern "C" fn decl_prepare(n: u32, days: u32, nets: u32, steps: u32, states: u32) -> u32 {
+    let (wn, wd, wj, ws, wk) = (n as u128, days as u128, nets as u128, steps as u128, states as u128);
+    let bound = 4 * wj * wn + 16 * wj + 16 * ws + wn + 8 * wn * ws + 4 * wd * wk + 8 * wn + 8 * wj * wn + 8 * ws
+        + 4 * wj + wd * wj + 8 * wj + 16 * wk + (8 * 3 + 4) * MAX_ACTIONS as u128 + 8 + 8 + 20 * 8;
+    if !crate::fits(bound) {
+        return 0;
+    }
     let (n, days, nets, steps, states) = (n as usize, days as usize, nets as usize, steps as usize, states as usize);
     if n == 0 || days == 0 || nets == 0 || nets > 16 || steps == 0 || steps > 16 || states < 2 || states > 32 {
         return 0;

@@ -76,6 +76,9 @@ fn grow(bytes: usize) -> bool {
 /// Room for a series of `periods` counts; 1, or 0 where there are none or memory could not be had.
 #[unsafe(no_mangle)]
 pub extern "C" fn detect_prepare(periods: u32) -> u32 {
+    if !crate::fits((periods as u128 * PER_PERIOD as u128 + 1) * 8) {
+        return 0;
+    }
     let n = periods as usize;
     unsafe { LENGTH = 0 };
     if n == 0 || !grow((n * PER_PERIOD + 1) * 8) {

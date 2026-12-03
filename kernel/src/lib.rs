@@ -15,6 +15,13 @@ fn panic(_info: &PanicInfo) -> ! {
 }
 
 /// Logistic and Poisson regression. Experiment 167.
+/// WHETHER A SIZE FITS (kernel-6, the independent review of 2026-12-02). On wasm32 a size is 32 bits, and a prepare's
+/// arithmetic wrapped past 4 GiB to a small number and said yes. Each prepare first bounds its bytes here, in 128 bits,
+/// from above: every term is at least zero, so a bound under 2^32 keeps each partial sum it computes under it too.
+pub(crate) fn fits(bytes: u128) -> bool {
+    bytes < 1u128 << 32
+}
+
 pub mod glm;
 
 /// The space-time permutation scan's test. TODO 17, step 3.

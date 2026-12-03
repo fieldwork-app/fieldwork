@@ -177,6 +177,11 @@ identity through a reload with the risk written plainly, or stop keeping it.
   in the kernel (`MAX_EXACT_COUNT`, `kernel/src/lib.rs`); TypeScript's `beyondExactRange` stays, to say why. Test:
   `kernel-exact-range.test.mjs`, in a worker (still counting after 3 s before; no value at once after).
 
+- **kernel-6** (2026-12-03): each of the eleven `*_prepare` functions first bounds its bytes from above in 128 bits and
+  refuses at 2^32 (`fits`, `kernel/src/lib.rs`). Test: `kernel-sizes-fit.test.mjs`, one shape per prepare just over
+  2^32 bytes (11 of 11 said yes before, 11 of 11 refuse after). The kernel-1 test had reached its panic through this
+  wrap; it now reaches one through `scan_ptr` asked past its sixteen arrays, and still fails with the old `loop {}`.
+
 ## What this does not establish
 
 The reviews read the code and ran parts of it in Node; nothing was run in Chromium, WebKit or Safari, so every

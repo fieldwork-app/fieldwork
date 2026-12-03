@@ -55,6 +55,9 @@ fn grow(bytes: usize) -> bool {
 /// Room for `points` points and a `width` × `height` grid; 1, or 0 where memory could not be had.
 #[unsafe(no_mangle)]
 pub extern "C" fn density_prepare(points: u32, width: u32, height: u32) -> u32 {
+    if !crate::fits((3 * points as u128 + width as u128 * height as u128) * 8) {
+        return 0;
+    }
     let bytes = (points as usize * 3 + width as usize * height as usize) * 8;
     if !grow(bytes) {
         return 0;

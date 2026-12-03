@@ -92,6 +92,9 @@ fn edges_bytes() -> usize {
 /// Room for one area's `edges` edges; 1, or 0 where memory could not be had.
 #[unsafe(no_mangle)]
 pub extern "C" fn cells_prepare(edges: u32) -> u32 {
+    if !crate::fits(32 * edges as u128 + 8) {
+        return 0;
+    }
     unsafe {
         EDGES = edges as usize;
         ROWS = 0;

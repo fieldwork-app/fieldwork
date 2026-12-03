@@ -71,6 +71,9 @@ fn offsets() -> [usize; 9] {
 /// Room for `nodes` nodes and `edges` directed arcs; 1, or 0 where memory could not be had.
 #[unsafe(no_mangle)]
 pub extern "C" fn network_prepare(nodes: u32, edges: u32) -> u32 {
+    if !crate::fits(36 * edges as u128 + 21 * nodes as u128 + 64) {
+        return 0;
+    }
     unsafe {
         NODES = nodes as usize;
         EDGES = edges as usize;
