@@ -116,6 +116,11 @@ export const METHOD_NAMES:Record<DetectMethod,string>={'ears-c1':'EARS C1','ears
 export const MEASURES=['observed','expected','threshold','statistic','limit','signal'] as const;
 
 export interface DetectTableSettings extends DetectSettings {timeField:string;groupField?:string}
+/** THE OUTPUT'S MEASURE COLUMN, `measure` unless the table's own period or grouping column has that name (an outside
+ *  review, 2026-12-03: written over, the table's North and South came out under one key). A taken name gets `_2`, as a
+ *  wide read names its own columns (`wideNamesOf`). */
+export const detectMeasureColumn=(s:{timeField:string;groupField?:string})=>{
+  const taken=[s.timeField,s.groupField];let name='measure',i=2;while(taken.includes(name))name=`measure_${i++}`;return name;};
 export interface DetectTableResult {
   table:import('./data-table.js').DataTable;
   /** Per series: its name ('' with none), the periods watched and those that signal. */
@@ -135,6 +140,7 @@ export function detectTable(table:import('./data-table.js').DataTable,s:DetectTa
   const numeric=periods.every(p=>p!==''&&Number.isFinite(Number(p)));
   periods.sort((a,b)=>numeric?Number(a)-Number(b):a<b?-1:a>b?1:0);
   const names=s.groupField?[...new Set(table.rows.map(r=>at(r,s.groupField!)))].sort():[''];
+  const column=detectMeasureColumn(s);
   const rows:import('./data-table.js').DataTable['rows']=[],series:DetectTableResult['series']=[];
   for(const name of names){
     const counts=new Map<string,number>();
@@ -150,13 +156,13 @@ export function detectTable(table:import('./data-table.js').DataTable,s:DetectTa
     const result=detect(periods.map(p=>counts.get(p)??0),s);
     result.forEach((d,i)=>{const p=periods[i]!;
       for(const m of MEASURES){const v=m==='signal'?(d.signal===null?null:d.signal?1:0):d[m];
-        rows.push({key:{[s.timeField]:p,...(s.groupField?{[s.groupField]:name}:{}),measure:m},value:v===null?null:Number(v)});}});
+        rows.push({key:{[s.timeField]:p,...(s.groupField?{[s.groupField]:name}:{}),[column]:m},value:v===null?null:Number(v)});}});
     series.push({name,watched:result.filter(d=>d.signal!==null).length,signals:result.filter(d=>d.signal).map(d=>periods[d.index]!),filled});
   }
-  const keys=[s.timeField,...(s.groupField?[s.groupField]:[]),'measure'];
+  const keys=[s.timeField,...(s.groupField?[s.groupField]:[]),column];
   return {periods,series,table:{kind:'data-table',keys,valueField:'value',rows,rowCount:rows.length,
     missingValueCount:rows.filter(r=>r.value===null).length,primaryKey:keys,
-    columns:{measure:{label:'Measure',description:`observed, expected, threshold (a count), statistic and limit (the method's own scale), and signal (1 where the period signals) by ${METHOD_NAMES[s.method]}`,origin:'file',confirmed:true}}} as import('./data-table.js').DataTable};
+    columns:{[column]:{label:'Measure',description:`observed, expected, threshold (a count), statistic and limit (the method's own scale), and signal (1 where the period signals) by ${METHOD_NAMES[s.method]}`,origin:'file',confirmed:true}}} as import('./data-table.js').DataTable};
 }
 
 /** One sentence of what a detection found, for the Inspector, the receipt and Notes. */

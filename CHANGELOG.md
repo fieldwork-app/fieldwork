@@ -3,6 +3,14 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.212.1 — 2026-12-03
+
+- **Fixed, from an outside review of 0.212.0** (two defects, each reproduced and given a test that failed first):
+  Rate (0.6.2) no longer reports an overall when a group has events and no population: 8 of 10 and 5 of 0 had been
+  written up as "130 per 100", a proportion above one. The overall is withheld and the group named. Detect unusual
+  counts (0.4.1) keeps a table's own column named `measure` (its own becomes `measure_2`), where it had written over
+  it and put North and South under one key.
+
 ## 0.212.0 — 2026-12-03
 
 - **Fixed, from an outside review of the 0.203 to 0.210 modules** (pasted by the practitioner, 2026-12-02; each finding

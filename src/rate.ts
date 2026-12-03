@@ -33,6 +33,10 @@ export interface RateRow {
 export interface RateResult {
   kind:'rate'; rows:RateRow[]; options:RateOptions; totalNumerator:number; totalDenominator:number;
   overall:number|null; suppressed:number; vintagesAgree:boolean;
+  /** WHY THERE IS NO OVERALL, where a group counts events against no population: its events would enter the total and
+   *  its zero nothing, so the overall would describe a population it does not have (an outside review, 2026-12-03: 8 of
+   *  10 and 5 of 0 made "130 per 100"). Names the groups. */
+  overallWithheld?:string;
   /** HOW MANY YEARS APART the two periods are, where both read as years (experiment 230): 0 where they are of the
    *  same year, and null where either was written as something no year can be read from. Said in the sentence, so a
    *  reader learns the size of the difference and not only that there is one. */
@@ -104,8 +108,13 @@ export function computeRate(records:{id:string;properties:Record<string,Scalar>}
     });
   const totalNumerator=rows.reduce((sum,row)=>sum+row.numerator,0);
   const totalDenominator=rows.reduce((sum,row)=>sum+row.denominator,0);
+  const unpopulated=rows.filter(row=>row.denominator===0&&row.numerator>0).map(row=>row.label);
+  const overallWithheld=unpopulated.length
+    ?`No overall ${rateKind}: ${unpopulated.join(', ')} ${unpopulated.length===1?'has':'have'} events and no population, so the total would count events against a population that does not include them.`
+    :undefined;
   return {kind:'rate',rows,options,totalNumerator,totalDenominator,
-    overall:totalDenominator?totalNumerator/totalDenominator*multiplier:null,
+    overall:totalDenominator&&!overallWithheld?totalNumerator/totalDenominator*multiplier:null,
+    ...(overallWithheld?{overallWithheld}:{}),
     suppressed:rows.filter(row=>row.rate===null).length,
     // COMPARED ON THE YEAR, NOT AS TEXT (experiment 230; the practitioner, 2026-11-24: "Carry what's stated,
     // compare on the year"). This was a string comparison, so Rwanda's census of "2022-08" against cases of "2022"

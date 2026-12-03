@@ -280,6 +280,9 @@ export function rateEquationNote(result:RateResult,nodeId:string):MachinedNote|n
   // Nothing to instantiate. A rate whose denominator is zero has no value to substitute, and a
   // symbolic equation on its own is a textbook restatement -- which this would be emitting
   // without the half that makes it worth emitting.
+  if(result.overallWithheld)return {kind:'machined',id:`${nodeId}:equation`,section:'Methods',fn:'method',nodeId,
+    text:`Each group has its own ${rateKind==='proportion'?'proportion':'rate'}, ${numeratorField} divided by ${denominatorField}, `
+      +`times ${multiplier.toLocaleString()}, in the table this step produces. ${result.overallWithheld}`};
   if(result.overall===null)return null;
   const per=`per ${said(multiplier)} ${denominatorUnit}`;
   const text=`The ${rateKind==='proportion'?'proportion':'rate'} is `

@@ -51,3 +51,24 @@ test("each method states its decision limit on the statistic's own scale",()=>{
   const e=detect(x,{method:'ewma',baselinePeriods:7}).filter(r=>r.limit!==null);
   assert.ok(e.every(r=>r.limit===r.threshold)&&e[0].limit<e.at(-1).limit,'EWMA\'s limit widens');
 });
+
+/** A TABLE'S OWN "measure" COLUMN IS KEPT (an outside review of 0.212.0, 2026-12-03). Counts for North and South in a
+ *  grouping column named `measure` came out under identical keys: the output's own `measure` column overwrote the
+ *  table's, so the two series could not be told apart. The output's column is named apart where the name is taken. */
+test('a grouping column named measure keeps its series apart',async()=>{
+  const {detectTable,detectMeasureColumn}=await import('../build/aberration.js');
+  const days=Array.from({length:30},(_,i)=>String(i+1).padStart(2,'0'));
+  const rows=days.flatMap((d,i)=>[{key:{day:d,measure:'North'},value:3+(i%3)},{key:{day:d,measure:'South'},value:10+(i%4)}]);
+  const table={kind:'data-table',keys:['day','measure'],valueField:'cases',rows,rowCount:rows.length,missingValueCount:0};
+  const s={...detectSettings({method:'ears-c1'}),timeField:'day',groupField:'measure'};
+  const found=detectTable(table,s);
+  const column=detectMeasureColumn(s);
+  assert.notEqual(column,'measure');
+  assert.deepEqual(found.table.keys,['day','measure',column]);
+  const keys=found.table.rows.map(r=>JSON.stringify(r.key));
+  assert.equal(new Set(keys).size,keys.length,'every row has its own key');
+  assert.deepEqual([...new Set(found.table.rows.map(r=>r.key.measure))].sort(),['North','South']);
+  assert.equal(found.table.rows.find(r=>r.key.day==='01'&&r.key.measure==='South'&&r.key[column]==='observed').value,10);
+  // Where the name is free the column is still `measure`, as every saved workflow has it.
+  assert.equal(detectMeasureColumn({timeField:'day',groupField:'district'}),'measure');
+});
