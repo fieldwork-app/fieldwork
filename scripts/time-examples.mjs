@@ -11,7 +11,7 @@
 // a machine that loads it heavily (each load is about 285 requests), which is reported as rate limited.
 // Nothing is written but the --out file.
 //
-//   node scripts/time-examples.mjs [--base https://fieldwork-app.github.io/fieldwork/] [--browsers chromium,webkit]
+//   node scripts/time-examples.mjs [--base <site URL; package.json homepage by default>] [--browsers chromium,webkit]
 //        [--runs 3] [--only south-london-1854,oswego-1940] [--out timing.json]
 import {chromium,webkit} from '@playwright/test';
 import {readFileSync,writeFileSync} from 'node:fs';
