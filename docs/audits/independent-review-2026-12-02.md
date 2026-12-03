@@ -182,6 +182,11 @@ identity through a reload with the risk written plainly, or stop keeping it.
   2^32 bytes (11 of 11 said yes before, 11 of 11 refuse after). The kernel-1 test had reached its panic through this
   wrap; it now reaches one through `scan_ptr` asked past its sixteen arrays, and still fails with the old `loop {}`.
 
+- **kernel-7** (2026-12-03): a density bandwidth whose square or scale is not a finite number above zero is refused
+  (`kernel/src/density.rs`); Fieldwork's message says it must be a finite number above 0. Tests:
+  `a_bandwidth_with_no_finite_surface_is_refused` (infinity and 1e200 drew an all-zero surface before) and
+  `density.test.mjs`.
+
 ## What this does not establish
 
 The reviews read the code and ran parts of it in Node; nothing was run in Chromium, WebKit or Safari, so every

@@ -15,7 +15,7 @@ export function densityKernel(input:DensityInput):Float64Array{
   const n=input.points.length/3;
   if(!kernel.density_prepare(n,input.width,input.height))throw new Error('There is not enough memory for this density surface.');
   new Float64Array(kernel.memory.buffer,kernel.density_ptr(0),n*3).set(input.points);
-  if((kernel.density_run(input.bandwidth)>>>0)===4294967295)throw new Error('The bandwidth must be above 0.');
+  if((kernel.density_run(input.bandwidth)>>>0)===4294967295)throw new Error('The bandwidth must be a finite number above 0.');
   return new Float64Array(kernel.memory.buffer,kernel.density_ptr(1),input.width*input.height).slice();
 }
 

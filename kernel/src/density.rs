@@ -79,7 +79,10 @@ pub extern "C" fn density_ptr(which: u32) -> usize {
 /// The surface, into the grid. Returns the number of points that added to it, or u32::MAX for a bandwidth not above 0.
 #[unsafe(no_mangle)]
 pub extern "C" fn density_run(bandwidth: f64) -> u32 {
-    if !(bandwidth > 0.0) {
+    // A bandwidth whose square or scale is not a finite number above zero draws nothing (kernel-7): an infinite one,
+    // or one past about 1.3e154, had given a zero surface and counted every point as added.
+    let scale = 3.0 / (core::f64::consts::PI * bandwidth * bandwidth);
+    if !(bandwidth > 0.0) || !(bandwidth * bandwidth).is_finite() || !(scale > 0.0) || !scale.is_finite() {
         return u32::MAX;
     }
     let (n, w, h) = unsafe { (POINTS, WIDTH, HEIGHT) };
@@ -88,7 +91,6 @@ pub extern "C" fn density_run(bandwidth: f64) -> u32 {
     for cell in grid.iter_mut() {
         *cell = 0.0;
     }
-    let scale = 3.0 / (core::f64::consts::PI * bandwidth * bandwidth);
     let h2 = bandwidth * bandwidth;
     let mut added = 0u32;
     for i in 0..n {
@@ -138,5 +140,17 @@ mod tests {
         assert!((total - 2.0).abs() < 0.01, "total {total}");
         // The peak is at the point: the cells around it equal, by symmetry.
         assert!((grid[99 * 200 + 99] - grid[100 * 200 + 100]).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_bandwidth_with_no_finite_surface_is_refused() {
+        // kernel-7 (the independent review of 2026-12-02): an infinite bandwidth, or one whose square overflows, gave a
+        // scale of zero, an all-zero surface, and every point counted as added.
+        for bandwidth in [f64::INFINITY, 1e200] {
+            assert_eq!(density_prepare(1, 10, 10), 1);
+            let pts = unsafe { core::slice::from_raw_parts_mut(points_ptr(), 3) };
+            pts.copy_from_slice(&[5.0, 5.0, 1.0]);
+            assert_eq!(density_run(bandwidth), u32::MAX, "bandwidth {bandwidth}");
+        }
     }
 }
