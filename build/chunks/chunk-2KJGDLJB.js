@@ -4,7 +4,7 @@ Method: ${n.join(", ")}. The works are in References.`:""}var H=(t,n)=>{let o=Ma
 
 $$${n}$$
 
-$$= ${i(t.lower??0,o)} \\text{ to } ${i(t.upper??0,o)} \\quad (${t.level}\\%)$$`};function W(t,n){let{numeratorField:o,denominatorField:s,multiplier:a,denominatorUnit:r,rateKind:u}=t.options;if(t.overall===null)return null;let p=`per ${d(a)} ${r}`,b=`The ${u==="proportion"?"proportion":"rate"} is ${o} divided by ${s}, times ${a.toLocaleString()}:
+$$= ${i(t.lower??0,o)} \\text{ to } ${i(t.upper??0,o)} \\quad (${t.level}\\%)$$`};function V(t,n){let{numeratorField:o,denominatorField:s,multiplier:a,denominatorUnit:r,rateKind:$}=t.options;if(t.overallWithheld)return{kind:"machined",id:`${n}:equation`,section:"Methods",fn:"method",nodeId:n,text:`Each group has its own ${$==="proportion"?"proportion":"rate"}, ${o} divided by ${s}, times ${a.toLocaleString()}, in the table this step produces. ${t.overallWithheld}`};if(t.overall===null)return null;let p=`per ${d(a)} ${r}`,b=`The ${$==="proportion"?"proportion":"rate"} is ${o} divided by ${s}, times ${a.toLocaleString()}:
 
 $$\\text{rate} = \\frac{${F(o)}}{${F(s)}} \\times ${c(a)}$$
 
@@ -12,24 +12,24 @@ Each group has its own rate, in the table this step produces. Totalled over all 
 
 $$\\frac{${c(t.totalNumerator)}}{${c(t.totalDenominator)}} \\times ${c(a)} = ${i(t.overall,3)}$$
 
-That is ${i(t.overall,3)} ${p}, for the numerator over ${t.options.numeratorPeriod} against a denominator of ${t.options.denominatorVintage}. The unit is what makes this comparable or not: a ${u} per ${r} and one per anything else are different quantities even where the division looks the same.
+That is ${i(t.overall,3)} ${p}, for the numerator over ${t.options.numeratorPeriod} against a denominator of ${t.options.denominatorVintage}. The unit is what makes this comparable or not: a ${$} per ${r} and one per anything else are different quantities even where the division looks the same.
 
-No interval is computed here, so no method is cited: the division is arithmetic and the multiplier is a scale rather than an estimator.`;return{kind:"machined",id:`${n}:equation`,section:"Methods",fn:"method",text:b,nodeId:n}}function G(t,n){let{exposed:o,unexposed:s,caseValue:a,unitsAtRiskValue:r,exposureColumn:u}=t.request,{exposedEvents:p,exposedUnitsAtRisk:b,unexposedEvents:v,unexposedUnitsAtRisk:R}=t.cells,y=$=>`${u} "${$}"`,f=`The rate ratio is ${o}'s rate over ${s}'s. Both rates are per ${r}, so the ratio is dimensionless. The cells, in the letters the formulas are written in:
+No interval is computed here, so no method is cited: the division is arithmetic and the multiplier is a scale rather than an estimator.`;return{kind:"machined",id:`${n}:equation`,section:"Methods",fn:"method",text:b,nodeId:n}}function G(t,n){let{exposed:o,unexposed:s,caseValue:a,unitsAtRiskValue:r,exposureColumn:$}=t.request,{exposedEvents:p,exposedUnitsAtRisk:b,unexposedEvents:v,unexposedUnitsAtRisk:R}=t.cells,y=u=>`${$} "${u}"`,f=`The rate ratio is ${o}'s rate over ${s}'s. Both rates are per ${r}, so the ratio is dimensionless. The cells, in the letters the formulas are written in:
 
 - $a_1$ = ${d(p)} \u2014 ${y(o)}, ${a}
 - $n_1$ = ${d(b)} \u2014 ${y(o)}, ${r}
 - $a_0$ = ${d(v)} \u2014 ${y(s)}, ${a}
-- $n_0$ = ${d(R)} \u2014 ${y(s)}, ${r}`,S=[];for(let $ of t.estimates){S.push($.method),f+=`
+- $n_0$ = ${d(R)} \u2014 ${y(s)}, ${r}`,S=[];for(let u of t.estimates){S.push(u.method),f+=`
 
-**${$.reportedAs??$.name}**, ${$.method}:
+**${u.reportedAs??u.name}**, ${u.method}:
 
-$$\\mathrm{RR} = \\frac{a_1 / n_1}{a_0 / n_0}$$`;let{value:_,lower:M,upper:x}=$;if(_===null||M===null||x===null){f+=`
+$$\\mathrm{RR} = \\frac{a_1 / n_1}{a_0 / n_0}$$`;let{value:_,lower:M,upper:x}=u;if(_===null||M===null||x===null){f+=`
 
-Not computed: ${$.unavailable??""}`;continue}let N=Math.abs(Math.log(x/_))/Math.sqrt(1/p+1/v);f+=`
+Not computed: ${u.unavailable??""}`;continue}let N=Math.abs(Math.log(x/_))/Math.sqrt(1/p+1/v);f+=`
 
 $$\\mathrm{RR} = \\frac{${c(p)} / ${c(b)}}{${c(v)} / ${c(R)}} = ${i(_,2)}$$
 
-The ${$.level}% interval is computed on the log scale and transformed back, because a ratio is not symmetric about its point estimate:
+The ${u.level}% interval is computed on the log scale and transformed back, because a ratio is not symmetric about its point estimate:
 
 $$\\exp\\left(\\ln \\mathrm{RR} \\pm z \\sqrt{\\frac{1}{a_1} + \\frac{1}{a_0}}\\right)$$
 
@@ -47,12 +47,12 @@ Not computed: ${t.unavailable}`:`
 
 $$${n}$$
 
-$$${o}$$`);function Y(t,n,o=!1){let{exposed:s,unexposed:a,caseValue:r,nonCaseValue:u,exposureColumn:p}=t.request,{exposedCases:b,exposedNonCases:v,unexposedCases:R,unexposedNonCases:y}=t.cells,f=c(b),S=c(v),$=c(R),_=c(y),M=c(t.exposedTotal),x=c(t.unexposedTotal),N=e=>`${p} "${e}"`,z=t.reading?t.reading.rowProportion:"risk";if(o){let e=`Every exposure on this step is computed from its own four cells, with these formulas. Each exposure's cells and estimates are in the step's table.
+$$${o}$$`);function Y(t,n,o=!1){let{exposed:s,unexposed:a,caseValue:r,nonCaseValue:$,exposureColumn:p}=t.request,{exposedCases:b,exposedNonCases:v,unexposedCases:R,unexposedNonCases:y}=t.cells,f=c(b),S=c(v),u=c(R),_=c(y),M=c(t.exposedTotal),x=c(t.unexposedTotal),N=e=>`${p} "${e}"`,z=t.reading?t.reading.rowProportion:"risk";if(o){let e=`Every exposure on this step is computed from its own four cells, with these formulas. Each exposure's cells and estimates are in the step's table.
 
 - $a$ \u2014 exposed ("${s}"), ${r}
-- $b$ \u2014 exposed ("${s}"), ${u}
+- $b$ \u2014 exposed ("${s}"), ${$}
 - $c$ \u2014 unexposed ("${a}"), ${r}
-- $d$ \u2014 unexposed ("${a}"), ${u}`,g=[],T={"risk ratio":["\\mathrm{RR} = \\frac{a/(a+b)}{c/(c+d)}","\\exp\\left(\\ln \\mathrm{RR} \\pm z \\sqrt{\\tfrac{1}{a} - \\tfrac{1}{a+b} + \\tfrac{1}{c} - \\tfrac{1}{c+d}}\\right)"],"odds ratio":["\\mathrm{OR} = \\frac{ad}{bc}","\\exp\\left(\\ln \\mathrm{OR} \\pm z \\sqrt{\\tfrac{1}{a} + \\tfrac{1}{b} + \\tfrac{1}{c} + \\tfrac{1}{d}}\\right)"],"risk difference":["\\mathrm{RD} = \\frac{a}{a+b} - \\frac{c}{c+d}","\\mathrm{RD} \\pm z \\sqrt{\\frac{p_1(1-p_1)}{a+b} + \\frac{p_0(1-p_0)}{c+d}}"]};for(let m of t.estimates){let h=T[m.name];if(!h)continue;g.push(m.method);let w=`
+- $d$ \u2014 unexposed ("${a}"), ${$}`,g=[],T={"risk ratio":["\\mathrm{RR} = \\frac{a/(a+b)}{c/(c+d)}","\\exp\\left(\\ln \\mathrm{RR} \\pm z \\sqrt{\\tfrac{1}{a} - \\tfrac{1}{a+b} + \\tfrac{1}{c} - \\tfrac{1}{c+d}}\\right)"],"odds ratio":["\\mathrm{OR} = \\frac{ad}{bc}","\\exp\\left(\\ln \\mathrm{OR} \\pm z \\sqrt{\\tfrac{1}{a} + \\tfrac{1}{b} + \\tfrac{1}{c} + \\tfrac{1}{d}}\\right)"],"risk difference":["\\mathrm{RD} = \\frac{a}{a+b} - \\frac{c}{c+d}","\\mathrm{RD} \\pm z \\sqrt{\\frac{p_1(1-p_1)}{a+b} + \\frac{p_0(1-p_0)}{c+d}}"]};for(let m of t.estimates){let h=T[m.name];if(!h)continue;g.push(m.method);let w=`
 
 **${m.reportedAs??m.name}**, ${m.method}:
 
@@ -67,13 +67,13 @@ Not reported under this design: ${k.join(", ")}.`),t.reading?.design===null&&(e+
 No study design was connected, so these measures are named by their arithmetic and not by what they measure.`),e+=C(g),{kind:"machined",id:`${n}:equation`,section:"Methods",fn:"method",text:e,nodeId:n,cites:[...new Set(g)]}}let l=`The four cells, in the letters every formula below is written in:
 
 - $a$ = ${d(b)} \u2014 ${N(s)}, ${r}
-- $b$ = ${d(v)} \u2014 ${N(s)}, ${u}
+- $b$ = ${d(v)} \u2014 ${N(s)}, ${$}
 - $c$ = ${d(R)} \u2014 ${N(a)}, ${r}
-- $d$ = ${d(y)} \u2014 ${N(a)}, ${u}`+(z===null?"":`
+- $d$ = ${d(y)} \u2014 ${N(a)}, ${$}`+(z===null?"":`
 
 The ${z}s are $a/(a+b)$ and $c/(c+d)$:
 
-$$\\frac{${f}}{${M}} = ${i(t.riskExposed??0,5)} \\qquad \\frac{${$}}{${x}} = ${i(t.riskUnexposed??0,5)}$$`),q=[];for(let e of t.estimates){q.push(e.method);let g=l.length;if(e.name==="risk ratio")l+=A(e,"\\mathrm{RR} = \\frac{a/(a+b)}{c/(c+d)}",`\\mathrm{RR} = \\frac{${f}/${M}}{${$}/${x}} = ${i(e.value??0,2)}`)+(e.unavailable?"":H(e,"\\exp\\left(\\ln \\mathrm{RR} \\pm z \\sqrt{\\tfrac{1}{a} - \\tfrac{1}{a+b} + \\tfrac{1}{c} - \\tfrac{1}{c+d}}\\right)"));else if(e.name==="odds ratio")l+=A(e,"\\mathrm{OR} = \\frac{ad}{bc}",`\\mathrm{OR} = \\frac{${f} \\times ${_}}{${S} \\times ${$}} = ${i(e.value??0,2)}`)+(e.unavailable?"":H(e,"\\exp\\left(\\ln \\mathrm{OR} \\pm z \\sqrt{\\tfrac{1}{a} + \\tfrac{1}{b} + \\tfrac{1}{c} + \\tfrac{1}{d}}\\right)"));else if(e.name==="risk difference")l+=A(e,"\\mathrm{RD} = \\frac{a}{a+b} - \\frac{c}{c+d}",`\\mathrm{RD} = \\frac{${f}}{${M}} - \\frac{${$}}{${x}} = ${i(e.value??0,6)}`)+(e.unavailable?"":`
+$$\\frac{${f}}{${M}} = ${i(t.riskExposed??0,5)} \\qquad \\frac{${u}}{${x}} = ${i(t.riskUnexposed??0,5)}$$`),q=[];for(let e of t.estimates){q.push(e.method);let g=l.length;if(e.name==="risk ratio")l+=A(e,"\\mathrm{RR} = \\frac{a/(a+b)}{c/(c+d)}",`\\mathrm{RR} = \\frac{${f}/${M}}{${u}/${x}} = ${i(e.value??0,2)}`)+(e.unavailable?"":H(e,"\\exp\\left(\\ln \\mathrm{RR} \\pm z \\sqrt{\\tfrac{1}{a} - \\tfrac{1}{a+b} + \\tfrac{1}{c} - \\tfrac{1}{c+d}}\\right)"));else if(e.name==="odds ratio")l+=A(e,"\\mathrm{OR} = \\frac{ad}{bc}",`\\mathrm{OR} = \\frac{${f} \\times ${_}}{${S} \\times ${u}} = ${i(e.value??0,2)}`)+(e.unavailable?"":H(e,"\\exp\\left(\\ln \\mathrm{OR} \\pm z \\sqrt{\\tfrac{1}{a} + \\tfrac{1}{b} + \\tfrac{1}{c} + \\tfrac{1}{d}}\\right)"));else if(e.name==="risk difference")l+=A(e,"\\mathrm{RD} = \\frac{a}{a+b} - \\frac{c}{c+d}",`\\mathrm{RD} = \\frac{${f}}{${M}} - \\frac{${u}}{${x}} = ${i(e.value??0,6)}`)+(e.unavailable?"":`
 
 with $p_1 = a/(a+b)$ and $p_0 = c/(c+d)$, each group contributing its own variance rather than a pooled one:`+H(e,"\\mathrm{RD} \\pm z \\sqrt{\\frac{p_1(1-p_1)}{a+b} + \\frac{p_0(1-p_0)}{c+d}}"));else if(e.name==="odds ratio, Mantel-Haenszel"||e.name==="risk ratio, Mantel-Haenszel"){let T=e.name.startsWith("odds");l+=`
 
@@ -123,8 +123,8 @@ Not reported under this design: ${L.join(", ")}.`),t.reading?.design===null&&(l+
 
 No study design was connected, so these measures are named by their arithmetic and not by what they measure.`),t.strataLeftOut.length&&(l+=`
 
-This table also holds ${t.strataLeftOut.map(e=>`"${e}"`).join(", ")} in ${p}, which is in neither group, so the letters above total ${d(t.total)} and not the table.`),l+=C(q),{kind:"machined",id:`${n}:equation`,section:"Methods",fn:"method",text:l,nodeId:n,cites:[...new Set(q)]}}function I(t,n){let o=a=>JSON.stringify(a),s=a=>{let r=U(a),u=D[a]?.uncited,p=r?`fw:methodReference ${o(r)}`:`fw:methodUncited ${o(u||"No source has been read for this method.")}`;return`fw:citesMethod [ a fw:MethodCitation; fw:methodName ${o(a)}; ${p} ]`};return n.map(a=>`${t} fw:machinedNote [ a fw:MachinedNote; fw:noteSection ${o(a.section)}; `+(a.fn?`fw:noteFunction ${o(a.fn)}; `:"")+[...new Set(a.cites||[])].map(r=>`${s(r)}; `).join("")+`fw:noteText ${o(a.text)} ].
-`).join("")}function Q(t,n,o,s){let a=t.clusters[0];if(!a)return null;let r=t.totals.cases,u=`Cases were scanned for clusters in place and time with the space-time permutation scan statistic, by ${t.period.unit} of ${o}, ${t.period.start} to ${t.period.end}: ${d(r)} cases at ${d(t.totals.places)} places. For a circle of places $Z$ and a run of ${t.period.unit}s $T$, the cases expected if place and time were unrelated are the circle's cases over the whole period times the run's cases everywhere, over all cases:
+This table also holds ${t.strataLeftOut.map(e=>`"${e}"`).join(", ")} in ${p}, which is in neither group, so the letters above total ${d(t.total)} and not the table.`),l+=C(q),{kind:"machined",id:`${n}:equation`,section:"Methods",fn:"method",text:l,nodeId:n,cites:[...new Set(q)]}}function I(t,n){let o=a=>JSON.stringify(a),s=a=>{let r=U(a),$=D[a]?.uncited,p=r?`fw:methodReference ${o(r)}`:`fw:methodUncited ${o($||"No source has been read for this method.")}`;return`fw:citesMethod [ a fw:MethodCitation; fw:methodName ${o(a)}; ${p} ]`};return n.map(a=>`${t} fw:machinedNote [ a fw:MachinedNote; fw:noteSection ${o(a.section)}; `+(a.fn?`fw:noteFunction ${o(a.fn)}; `:"")+[...new Set(a.cites||[])].map(r=>`${s(r)}; `).join("")+`fw:noteText ${o(a.text)} ].
+`).join("")}function Q(t,n,o,s){let a=t.clusters[0];if(!a)return null;let r=t.totals.cases,$=`Cases were scanned for clusters in place and time with the space-time permutation scan statistic, by ${t.period.unit} of ${o}, ${t.period.start} to ${t.period.end}: ${d(r)} cases at ${d(t.totals.places)} places. For a circle of places $Z$ and a run of ${t.period.unit}s $T$, the cases expected if place and time were unrelated are the circle's cases over the whole period times the run's cases everywhere, over all cases:
 
 $$\\mu = \\frac{C_{Z}\\,C_{T}}{N}$$
 
@@ -136,5 +136,5 @@ The most likely cluster, ${a.start} to ${a.end} at ${d(a.places.length)} ${a.pla
 
 $$${c(a.observed)} \\ln\\frac{${c(a.observed)}}{${i(a.expected,4)}} + ${c(r-a.observed)} \\ln\\frac{${c(r-a.observed)}}{${i(r-a.expected,4)}} = ${i(a.llr,3)}$$
 
-Its p-value, ${i(a.pValue,3)}, is the share of ${d(t.replications)} shuffles of the dates across the cases, plus one, whose highest score anywhere was at least as high (random stream ${t.randomStream}, seed ${t.seed}). Circles held at most ${Math.round(s.maxCaseShare*100)}% of the cases${s.maxRadiusKm?` within ${s.maxRadiusKm} km`:""} and runs were at most ${t.longestRunUnits} ${t.period.unit}s long${s.maxCaseShare===.5&&s.maxTimeShare===.5&&!s.maxRadiusKm?", SaTScan\u2019s defaults":""}.`;return{kind:"machined",id:`${n}:equation`,section:"Methods",fn:"method",text:u,nodeId:n,cites:["space-time permutation"]}}function Z(t,n,o){let s=t.firstAt["0.05"],a=`The outbreak was replayed day by day with the prospective space-time permutation scan statistic: each day, on the cases with a ${o} up to that day, only runs ending that day were scored, with the expected count and log likelihood ratio of the retrospective scan. `+(s?`The most likely cluster first had a p-value at or under 0.05 on ${s}.`:"On no day did the most likely cluster have a p-value at or under 0.05.")+` Each day's p-value is from ${d(t.replications)} shuffles of the dates (seed ${t.seed}) and is that day's alone: looking every day raises the chance of a false alarm, which was not corrected for. Cases are counted on the day of their ${o}, not the day they were reported.`;return{kind:"machined",id:`${n}:equation`,section:"Methods",fn:"method",text:a,nodeId:n,cites:["space-time permutation"]}}export{D as a,J as b,U as c,W as d,G as e,Y as f,I as g,Q as h,Z as i};
-//# sourceMappingURL=chunk-BUWASCAT.js.map
+Its p-value, ${i(a.pValue,3)}, is the share of ${d(t.replications)} shuffles of the dates across the cases, plus one, whose highest score anywhere was at least as high (random stream ${t.randomStream}, seed ${t.seed}). Circles held at most ${Math.round(s.maxCaseShare*100)}% of the cases${s.maxRadiusKm?` within ${s.maxRadiusKm} km`:""} and runs were at most ${t.longestRunUnits} ${t.period.unit}s long${s.maxCaseShare===.5&&s.maxTimeShare===.5&&!s.maxRadiusKm?", SaTScan\u2019s defaults":""}.`;return{kind:"machined",id:`${n}:equation`,section:"Methods",fn:"method",text:$,nodeId:n,cites:["space-time permutation"]}}function Z(t,n,o){let s=t.firstAt["0.05"],a=`The outbreak was replayed day by day with the prospective space-time permutation scan statistic: each day, on the cases with a ${o} up to that day, only runs ending that day were scored, with the expected count and log likelihood ratio of the retrospective scan. `+(s?`The most likely cluster first had a p-value at or under 0.05 on ${s}.`:"On no day did the most likely cluster have a p-value at or under 0.05.")+` Each day's p-value is from ${d(t.replications)} shuffles of the dates (seed ${t.seed}) and is that day's alone: looking every day raises the chance of a false alarm, which was not corrected for. Cases are counted on the day of their ${o}, not the day they were reported.`;return{kind:"machined",id:`${n}:equation`,section:"Methods",fn:"method",text:a,nodeId:n,cites:["space-time permutation"]}}export{D as a,J as b,U as c,V as d,G as e,Y as f,I as g,Q as h,Z as i};
+//# sourceMappingURL=chunk-2KJGDLJB.js.map
