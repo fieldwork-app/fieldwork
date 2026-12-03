@@ -60,11 +60,35 @@ scheduled.
 What this does not establish: typing in a text box holding a million characters, the write-up's own render at those
 sizes, or a phone. One laptop, one run each.
 
+### 2026-12-03: `MAX_LAYER_VERTICES` pushed
+
+The cap lifted in a trial build only. A workflow of a study area, a Polygon layer and a Map, imported from a file; the
+layer made of 500-vertex polygons, so features are vertices ÷ 500. Import is until the workflow is ready to run, run
+the run itself, draw the Results map with every feature in it. One run each, this laptop.
+
+| Vertices | File | Chromium: import, run, draw | Heap | WebKit: import, run, draw |
+| --- | --- | --- | --- | --- |
+| 1 million | 21 MB | 2.5 s, 1.9 s, 0.6 s | 553 MB | 1.7 s, 1.4 s, 0.9 s |
+| 2 million | 42 MB | 5.1 s, 3.7 s, 1.2 s | 1.0 GB | 3.4 s, 2.7 s, 1.8 s |
+| 4 million | 84 MB | 6.2 s, 8.0 s, 2.6 s | 1.4 GB | 4.7 s, 5.7 s, 3.0 s |
+| 8 million | 168 MB | 11.3 s, 19.8 s, 5.2 s | 3.0 GB | 10.6 s, 12.8 s, 6.9 s |
+| 12 million | 252 MB | 15.5 s, 32.1 s, 7.9 s | 3.8 GB | the tab crashed drawing the map |
+| 16 million | 335 MB | the tab crashed while importing | | imported in about 40 s, then stopped answering |
+
+Every feature was drawn at every size that finished. The brink is the tab's memory: about 370 to 550 bytes held per
+vertex, where a vertex's two numbers are 16. Holding coordinates more compactly would move it; that is an efficiency
+item, not scheduled. Asked the same day whether the cap should be 8 million, the largest size that ran in both
+browsers, the practitioner set it at 6 million. It is in the ledger now (`layer-vertices`, platform, derived), and
+`src/polygon-layer.ts` is a watched file, so a new number there cannot appear undeclared.
+
+What this does not establish: real boundaries (uneven features, holes, many small parts), steps after the map
+(joins, overlap, clipping), a project saved and reopened at these sizes, or a machine with less memory.
+
 ## Capacity and time limits
 
 | Limit | File | Value | At the limit | Origin |
 | --- | --- | --- | --- | --- |
-| `MAX_LAYER_VERTICES` | polygon-layer.ts | 1,000,000 | Refuses the file | Chosen; raised from 200,000 on 2026-11-02 for Nigeria's LGAs |
+| `MAX_LAYER_VERTICES` | polygon-layer.ts | 6,000,000 | Refuses the file | Pushed 2026-12-03 (below); set at 6 million by the practitioner, declared in the ledger. Was 1,000,000, chosen |
 | `MAX_FRICTION_CELLS` | friction-travel.ts | 16,000,000 | Refuses; the dialog warns first | Measured 2026-11-24, again 2026-12-02 |
 | `MAX_FACILITY_RECORDS` | health-facilities.ts | 20,000 | Refuses; asks for a smaller study area | Chosen, no comment |
 | `POINT_LIMIT` | chart-points.ts | 250,000 | Refuses; asks to select rows | Copies `MAX_TABLE_ROWS` (measured, experiment 175) |

@@ -1842,6 +1842,15 @@ fw:governedBy a owl:ObjectProperty; rdfs:range fw:Cap;
 fw:capValueInForce a owl:DatatypeProperty;
   rdfs:comment "The value a cap actually had for this run, where a practitioner can change it.".
 
+<urn:fieldwork:cap:layer-vertices> a fw:Cap;
+  rdfs:label "layer-vertices";
+  fw:capKind "platform";
+  fw:capValue 6000000;
+  fw:capUnit "vertices";
+  fw:capBasis "derived";
+  fw:capEvidence "Pushed 2026-12-03 with the cap lifted (a study area, a Polygon layer of 500-vertex polygons and a Map, one run each): 8 million vertices ran in Chromium and WebKit, 3.0 GB of heap; WebKit's tab crashed drawing 12 million, Chromium's importing 16 million. Set at 6 million by the practitioner that day, below the largest size that ran in both. docs/audits/limits-outside-the-ledger.md.";
+  fw:capRefuses "A polygon file, or an OpenStreetMap area read, whose features pass 6 million vertices in all.";
+  fw:capLiftTest "Coordinates held more compactly (370 to 550 bytes are held per vertex today, where its two numbers are 16): push again, and set from the new brink.".
 <urn:fieldwork:cap:storage-quota> a fw:Cap;
   rdfs:label "storage-quota";
   fw:capKind "platform";

@@ -46,7 +46,10 @@ import type {Polygons} from './catchments.js';
  *
  *  RAISED FROM 200,000 ON 2026-11-02 for the same reason: Nigeria's 774 LGAs are about 218,000
  *  vertices and the example's own boundary file was refused. */
-export const MAX_LAYER_VERTICES=1_000_000;
+/*  PUSHED TO THE BRINK ON 2026-12-03 (docs/audits/limits-outside-the-ledger.md): 8 million vertices ran in Chromium and
+ *  WebKit, at 3.0 GB; WebKit's tab crashed at 12 million and Chromium's at 16 million. Set at 6 million by the
+ *  practitioner that day, below the largest size that ran in both. Declared in widgets/caps.json. */
+export const MAX_LAYER_VERTICES=6_000_000;
 
 /** CUT EACH FEATURE TO A BOX, keeping only what falls inside it.
  *
@@ -213,8 +216,8 @@ export function readPolygonFeatures(raw:unknown,request:PolygonLayerRequest):Par
       vertices+=ring.length;
     }
     if(vertices>MAX_LAYER_VERTICES)
-      throw new Error(`That file passes ${MAX_LAYER_VERTICES.toLocaleString()} vertices, which is `
-        +'more than the rest of this application assumes a study’s geometry holds.');
+      throw new Error(`That file passes ${MAX_LAYER_VERTICES.toLocaleString()} vertices. Past about twice that, a `
+        +'browser tab runs out of memory holding it. Simplify the shapes, or keep the units the study needs.');
     const properties=(feature?.properties??{}) as Record<string,Scalar>;
     if(name&&!(name in properties))
       throw new Error(`${at} carries no "${name}" property. The property that names each feature is `
