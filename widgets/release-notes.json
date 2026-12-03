@@ -1140,12 +1140,12 @@
    "migrationFrom": []
   },
   "appraised_works_table": {
-   "version": "0.1.0",
-   "released": "2026-11-30",
+   "version": "0.1.1",
+   "released": "2026-12-02",
    "changes": [
     {
-     "kind": "added",
-     "description": "Added. One of Appraise works' tables, a step after it (the practitioner, 2026-11-30, chose a step after it over several outputs): its works' authors as their source described them, the countries of their institutions one row per country of a work, works by journal and year, or every decision with who and when. A row of the country table is a work in a country, and says so, so a total over it is not read as a count of works."
+     "kind": "patch",
+     "description": "Named Appraisal summaries by the practitioner (2026-12-02): \"Table of appraised works\" hid that the step makes one of four tables. The step on the canvas shows the summary it makes. The node type, its ports and saved workflows are unchanged; a saved step keeps its own label."
     }
    ],
    "breaking": false,

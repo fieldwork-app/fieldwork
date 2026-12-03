@@ -62,6 +62,9 @@ shown in a local build is not a claim that it has been published.
 - **Read a paper and keep passages from it** (Appraise works 0.2.0, experiment 240): an open-access article Europe PMC
   holds is read by section inside the dialog, on asking; words selected in it are kept as a quote with their section,
   licence, your name and the time, and your own note is written from it.
+- **Appraisal summaries** (0.1.1), named by the practitioner: the step after Appraise works that makes one of its
+  tables (authors, countries, journal by year, decisions), until now *Table of appraised works*. The step on the canvas
+  shows which summary it makes.
 - **Appraise works without a run**: Configure… reads the works from the connected search, so a workflow ending at
   Appraise works, which cannot run because it displays nothing, is appraised all the same.
 - **The Earth is the WGS84 ellipsoid**, stated once in the kernel: metres in a degree at each latitude, and a raster

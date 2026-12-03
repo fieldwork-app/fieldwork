@@ -81,6 +81,8 @@ test('works are decided in a full-screen dialog, with who and when, and its mart
   await page.locator('.react-flow__node[data-id="appraise"]').click();
   await expect(page.locator('#inspector-content .standard-sentence')).toContainText('3 decisions on 1 works');
   await expect(page.locator('#inspector-content .standard-result')).toContainText('1 included. 1 not yet screened');
+  // THE STEP ON THE CANVAS SAYS WHICH SUMMARY IT MAKES (the practitioner, 2026-12-02, naming it Appraisal summaries).
+  await expect(page.locator('.react-flow__node[data-id="countries"]')).toContainText('One row per country of a work');
   await page.locator('.react-flow__node[data-id="countries"]').click();
   await expect(page.locator('#inspector-content .standard-result')).toContainText('2 rows, one per country of a work');
   // THE DECISIONS ARE KEPT IN THE PAYLOAD STORE, not inline in local storage, and come back after a reload.

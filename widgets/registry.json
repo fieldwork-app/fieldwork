@@ -4139,12 +4139,17 @@
   {
    "id": "urn:fieldwork:widget:appraised_works_table",
    "nodeType": "appraised_works_table",
-   "currentVersion": "0.1.0",
+   "currentVersion": "0.1.1",
    "releases": [
     {
      "version": "0.1.0",
      "path": "widgets/releases/appraised_works_table/0.1.0.json",
      "sha256": "ef0ceb7a4419183211a0e648f7000d1500cb23562036b58b1a6fe9c90b73ded4"
+    },
+    {
+     "version": "0.1.1",
+     "path": "widgets/releases/appraised_works_table/0.1.1.json",
+     "sha256": "cc023105173276eeffd1ba632aeef7b8e4be95e4f2804c2a79e74b98b9ea389c"
     }
    ]
   }

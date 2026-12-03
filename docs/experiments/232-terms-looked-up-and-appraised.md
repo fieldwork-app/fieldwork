@@ -829,6 +829,10 @@ works with their decisions, each work carried whole; a small step after it choos
 journal by year, decisions with reasons, notes), one node a mart, the decisions kept in one place. Not chosen: several
 output ports (a change to the base contract) or a *Gives* setting on Appraise works.
 
+**Named, 2026-12-02.** The step after Appraise works, proposed as *Table of appraised works*, was named by the
+practitioner: *"Table of appraised works as a label is misleading when there are actually several types of tables"*,
+then *"Appraisal summaries"*. The step on the canvas now shows which summary it makes.
+
 ### Concepts, NLP and parameters from literature, 2026-11-30
 
 The practitioner, recorded as said:

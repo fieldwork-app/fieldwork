@@ -5,7 +5,7 @@
  *  stay. The run reads the decisions kept on the step and touches no network.
  *
  *  It gives one table, the works with their decisions (D4). The marts, a table of the works' authors, of their countries,
- *  of journal by year and of the decisions themselves, come from the step after it, Table of appraised works (the
+ *  of journal by year and of the decisions themselves, come from the step after it, Appraisal summaries (named so by the practitioner 2026-12-02; Table of appraised works before) (the
  *  practitioner, 2026-11-30, choosing a step after it over several outputs). */
 import type {DataTable} from './data-table.js';
 import type {Receipt} from './results.js';

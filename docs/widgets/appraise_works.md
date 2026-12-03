@@ -10,7 +10,7 @@ or failed, with your own words beside them, and is kept with your name and the t
 
 It is a step that **takes a table** of works (`works`), as **Find literature for each term** gives, and **gives a
 table**: the same works, each with its decision at each stage and where it stands. It sits under **Semantic
-reasoning**, after **Find literature for each term**. **Table of appraised works**, after it, makes its other tables:
+reasoning**, after **Find literature for each term**. **Appraisal summaries**, after it, makes its other tables:
 the works' authors, their countries, works by journal and year, and every decision.
 
 A work stands in one of six places: not screened, excluded at title and abstract, awaiting its full text, its full text
@@ -80,4 +80,4 @@ alone reads as not retrieved. Found in a review of the release.
 
 ### 2026-11-30 · Added (0.1.0)
 
-Added, with **Table of appraised works** after it for its other tables.
+Added, with **Table of appraised works** (now **Appraisal summaries**) after it for its other tables.
