@@ -1,6 +1,6 @@
 # 228 · Detect unusual counts: CUSUM, EWMA and the EARS methods
 
-_Created 2026-11-21 · Updated 2026-11-26_
+_Created 2026-11-21 · Updated 2026-12-02_
 
 **Status:** validated. Built 2026-11-21, its methods checked against R's `surveillance` package the same day, and by the
 Validation Lab's check 53 (Python, numpy) on four series, a seasonal one among them; the syndromic worked example uses
@@ -160,6 +160,19 @@ where the model's own is Σ ω μ (y − μ)²/μ. At week 268 of the test serie
 is kept more readily (there, p 0.007), and the limit's allowance for the prediction's uncertainty is smaller. Kept, so
 Fieldwork gives what an epidemiologist using R gets, and said in the step's manual. Whether to depart from it, as the
 step departs from R's EARS C3, is the practitioner's to decide.
+
+**Moved into the kernel, the same day.** Asked whether most epidemiological computations were in the Rust kernel, the
+answer was all but this step's: EARS, CUSUM and EWMA (since 2026-11-21) and the Farrington port were TypeScript, the
+port with its own GLM fit, matrix inverse, t tail, log-gamma and two normal quantiles of different accuracy. The
+practitioner: *"Yes, better early than late when too many things will depend on these in the future."* Every method is
+now in `kernel/src/surveillance.rs`; `src/farrington.ts` is gone and `src/aberration.ts` keeps the settings check, the
+words and the table. The R comparisons above pass unchanged through the kernel (12 of 12), and the distributions are
+held to R's printed values in the kernel's own tests. Two things the move found: a test value for `qpois(0.95, 10)`
+typed from memory (16) was wrong, R prints 15; and JavaScript's `Math.max(0, −0)` is +0 where a plain Rust maximum
+returned −0, which a CUSUM threshold showed, so the kernel's maximum follows JavaScript's. EARS now uses AS 241 for its
+normal quantile, as R's `qnorm`, in place of an approximation good to about 2e-8; its thresholds move by that times
+the baseline's standard deviation. The Farrington fit still has its own IRLS beside `glm.rs`: prior weights, hat values
+and quasi-Poisson dispersion would have to be added there first.
 
 **A simplification, stated:** a year is exactly the periods in a year back (52 weeks), `surveillance`'s mode for a
 series without dates; with dates it realigns to the same weekday, which moves a reference week by one about every six

@@ -30,6 +30,9 @@ pub mod zonal;
 /// A kernel density surface, points onto a grid: the reference for experiment 225's WebGPU spike.
 pub mod density;
 
+/// Detect unusual counts: EARS, CUSUM, EWMA, Farrington flexible and historical limits (moved from TypeScript 2026-12-02).
+pub mod surveillance;
+
 /// Travel time over a friction surface to the nearest of a set of places: travel time to care (2026-11-22).
 pub mod travel_time;
 

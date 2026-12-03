@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {detect,normalQuantile,detectSettings} from '../build/aberration.js';
+import {detect,detectSettings} from '../build/aberration.js';
 
 /** UNUSUAL COUNTS AGAINST R's surveillance PACKAGE (2026-11-21). A 40-day series with five days of excess (days 25 to 29),
  *  run through earsC and algo.cusum; their thresholds and signals kept in the fixture, so the agreement holds without R. */
@@ -36,9 +36,7 @@ test('EWMA by its formula: the smoothed level, the widening limit, and the outbr
   assert.ok(rows.filter(o=>o.signal).every(o=>o.index>=25));
   assert.ok(rows.some(o=>o.signal&&o.index<=27));
 });
-test('the normal quantile, and settings refused in words',()=>{
-  assert.ok(Math.abs(normalQuantile(0.999)-3.090232306167813)<1e-7);
-  assert.ok(Math.abs(normalQuantile(0.975)-1.959963984540054)<1e-7);
+test('settings and series refused in words (the kernel\'s codes, said by the host)',()=>{
   assert.throws(()=>detectSettings({method:'ears-c1',baseline:2}),/3 periods or more/);
   assert.throws(()=>detect([1,2,3],{method:'cusum',baselinePeriods:7}),/leaves none to watch/);
   assert.throws(()=>detect([0,0,0,0,0,0,0,1],{method:'cusum'}),/mean is 0/);

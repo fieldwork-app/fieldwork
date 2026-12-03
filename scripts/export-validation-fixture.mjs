@@ -1651,7 +1651,7 @@ const builders={
         c3:'Over the period and the 2 before, the sum of max(0, C2 statistic - 1), the current period counted (Hutwagner 2003); signals above z(1 - 0.025). Threshold: the count that brings C3 to z, 0 when the 2 before already pass z. No value where any of the three has no statistic.',
         cusum:'m the mean of the first baselinePeriods; S = max(0, S + (x - m)/sqrt(m) - k) from the first period after; signals where S >= h; threshold the least whole count reaching h from the S before; with reset, S starts again at 0 after a signal. Refused where m is 0.',
         ewma:'m and sigma (n - 1) of the first baselinePeriods; Z from m, Z = lambda x + (1 - lambda) Z; limit m + L sigma sqrt(lambda/(2 - lambda) (1 - (1 - lambda)^(2i))), i from 1 at the first period watched; signals above the limit. Refused where sigma is 0.',
-        normalQuantile:'Fieldwork\'s own: an approximation refined against erfc, good to about 1e-7.'},
+        normalQuantile:'Wichura\'s AS 241, as R\'s qnorm, in the Rust kernel (kernel/src/surveillance.rs) since 2026-12-02; before, an approximation refined against erfc, good to about 1e-7.'},
       series,
       rReference:{source:r.source,C1:r.C1,C2:r.C2,C3:r.C3,cusum:r.cusum},
     },files:{}};

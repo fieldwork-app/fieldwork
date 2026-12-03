@@ -65,6 +65,15 @@ export interface Kernel {
   zonal_rows(first:number,rows:number,values:number,mode:number,noData:number,hasNoData:number):number;
   // A kernel density surface (experiment 225's spike, src/density.ts): points (x, y, weight) at density_ptr(0), the grid at
   // density_ptr(1); density_run's count comes back signed, read with >>>0, where 4294967295 means the bandwidth was refused.
+  // Detect unusual counts (kernel/src/surveillance.rs, 2026-12-02): the counts at detect_ptr(0), seven numbers a period
+  // at detect_ptr(1), NaN for none; each run returns the periods watched or a negative code.
+  detect_prepare(periods:number):number; detect_ptr(which:number):number;
+  detect_ears(variant:number,baseline:number,alpha:number,minSigma:number):number;
+  detect_cusum(baselinePeriods:number,k:number,h:number,reset:number):number;
+  detect_ewma(baselinePeriods:number,lambda:number,L:number):number;
+  detect_historical(periodsPerYear:number,years:number,m:number,alpha:number):number;
+  detect_farrington(periodsPerYear:number,years:number,window:number,alpha:number,seasonalPeriods:number,recentLeftOut:number,
+    nbPlugin:number,fewestCases:number,fewestPeriods:number,reweightAbove:number,trendP:number):number;
   density_prepare(points:number,width:number,height:number):number; density_ptr(which:number):number; density_run(bandwidth:number):number;
 }
 const bytes=Uint8Array.from(atob(KERNEL_BASE64),character=>character.charCodeAt(0));

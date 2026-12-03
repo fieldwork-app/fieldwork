@@ -1,6 +1,6 @@
 # Detect unusual counts
 
-_Created 2026-11-21 · Updated 2026-11-30_
+_Created 2026-11-21 · Updated 2026-12-02_
 
 **An epidemiology widget.** It reads a table of counts per period, such as Cases by period gives, and flags each period
 whose count passes a threshold set from the series' own past. A signal says a count passed a threshold set for few
@@ -85,7 +85,8 @@ Stroup and colleagues, Statistics in Medicine 1989 (historical limits).
 ### 2026-12-02 · The same season in earlier years (0.4.0)
 
 Farrington flexible, with its defaults or Noufaily's settings, and the CDC's historical limits, each checked against R's
-`surveillance`.
+`surveillance`. Every method, EARS, CUSUM and EWMA included, is now computed by the Rust kernel, the same checks against
+R passing; EARS's thresholds move by under 1e-7, its normal quantile now computed as R's is.
 
 ### 2026-11-30 · The file's own columns (0.3.1)
 

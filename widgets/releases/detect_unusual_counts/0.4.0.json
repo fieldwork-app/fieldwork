@@ -36,11 +36,12 @@
  },
  "implementation": {
   "files": [
+   "kernel/src/surveillance.rs",
    "src/aberration.ts",
    "src/app.ts",
    "src/core.ts",
    "src/detect-ui.ts",
-   "src/farrington.ts"
+   "src/kernel.ts"
   ],
   "definition": "src/aberration.ts"
  },
@@ -53,7 +54,7 @@
  "changes": [
   {
    "kind": "minor",
-   "description": "Farrington flexible (Noufaily and others, 2013), with its defaults or Noufaily's settings, and the CDC's historical limits (Stroup and others, 1989): each period against the same weeks in earlier years (0.212 item 4). Ported from R's surveillance 1.25.0 and checked against it: upper limits, expected counts and dispersion within 1e-7 and the same signals; historical limits exactly. surveillance's dispersion after reweighting, which its trend test and the prediction's spread use, is kept so the two agree. Settings: periods in a year (52), years (5), window (3), α. Show me how walks six made-up years."
+   "description": "Farrington flexible (Noufaily and others, 2013), with its defaults or Noufaily's settings, and the CDC's historical limits (Stroup and others, 1989): each period against the same weeks in earlier years (0.212 item 4). Ported from R's surveillance 1.25.0 and checked against it: upper limits, expected counts and dispersion within 1e-7 and the same signals; historical limits exactly. surveillance's dispersion after reweighting, which its trend test and the prediction's spread use, is kept so the two agree. Settings: periods in a year (52), years (5), window (3), α. Show me how walks six made-up years. Every method, EARS, CUSUM and EWMA included, is computed by the Rust kernel (kernel/src/surveillance.rs), not TypeScript; EARS's normal quantile is now AS 241, as R's qnorm, in place of an approximation good to about 1e-7."
   }
  ],
  "evidence": {
