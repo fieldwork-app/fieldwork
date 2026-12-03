@@ -162,6 +162,12 @@ identity through a reload with the risk written plainly, or stop keeping it.
   region of the whole size, as every other module does (`kernel/src/scan.rs`). Test: `kernel-scan-memory.test.mjs`, on
   the compiled kernel (3,000 of 3,000 of density's values written over before, 0 after).
 
+- **kernel-2** (2026-12-03): the conditional coefficients are held as logarithms through the convolution, each sum
+  taken from its largest term, so a stratum with large margins no longer underflows to the search's bound
+  (`kernel/src/lib.rs`). Kept until a table is set, so the estimate and its two limits compute them once. Test:
+  `stratified_exact_holds_a_stratum_with_large_margins`, against exact integer coefficients (9.86e-305 before,
+  3.947e-5 after); R's `mantelhaen.test` gives 0 for the same strata, underflowing too.
+
 ## What this does not establish
 
 The reviews read the code and ran parts of it in Node; nothing was run in Chromium, WebKit or Safari, so every

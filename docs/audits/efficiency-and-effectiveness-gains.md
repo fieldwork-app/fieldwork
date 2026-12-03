@@ -42,6 +42,8 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-02 | service-worker-2: the street network's cache kept | calls | every release discarded the kept Overpass downloads | kept | the built `sw.js` | [review](independent-review-2026-12-02.md) |
 | 2026-12-02 | kernel-1: a kernel panic traps | effectiveness | the calling thread spun, still after 3 s | a `RuntimeError` | a 65,536-square density grid | [review](independent-review-2026-12-02.md) |
 | 2026-12-03 | kernel-5: the scan's memory is its own | effectiveness | 3,000 of 3,000 of another module's values written over | 0 | a 100,000-case scan prepared after density | [review](independent-review-2026-12-02.md) |
+| 2026-12-03 | kernel-2: the stratified exact odds ratio in logarithms | effectiveness | 9.86e-305 (the search's bound) for the estimate and both limits | 3.947e-5 (9.89e-6 to 1.244e-4), within 1e-9 of exact integer coefficients | strata 1, 999, 999, 1 and 5, 10, 10, 5 | [review](independent-review-2026-12-02.md) |
+| 2026-12-03 | kernel-2: its cost | speed | 32.6 ms; 0.9 ms | 43.9 ms; 0.7 ms | the estimate and both limits: two strata of width 1,400 (the work limit); three strata of tens. The coefficients are now computed once for the three; Node, this laptop, another run sharing the CPU | [review](independent-review-2026-12-02.md) |
 
 ## Queued, with the measure each will record
 
@@ -49,7 +51,6 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | --- | --- | --- | --- |
 | 0.213 | how fast each worked example loads (the baseline) | speed, calls, memory | per example, Chromium and WebKit, cold and warm: time to a usable page, to the example open, to its run finished; each step's time; requests and bytes by host; memory at the end |
 | 0.213 | each kind of input pushed to the brink | capacity | table rows, layer vertices, raster cells, network junctions, satellite files, works in a search, caps lifted for the trial: the size at which the tab slows past use, runs out of memory, hangs or crashes, and what gave |
-| 0.213 | kernel-2, 3, 4, 6 to 8 | effectiveness | the wrong value or the hang, on the review's cases |
 | 0.213 | gis-kernel-5: overlap geometry | speed | time on the overlap tests' largest outlines |
 | 0.213 | bilinear sampling, convex hull, donut displacement | speed | time per point or per cell |
 | 0.213 | epi-kernel-1: one model fit | effectiveness | Farrington and regression agree with R on the same fit |
