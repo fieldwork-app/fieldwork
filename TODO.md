@@ -100,7 +100,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       the audit's order, before items 5 to 10. **gis-kernel-1 to 4 done 2026-12-02** (the audit's Fixed table): travel time,
       the centre rule, the point-in-area test and the network search each once, in the kernel. **gis-kernel-6 done
       2026-12-02** (WGS84, MODIS its sphere); its lab follow-up: checks holding distances, areas or scan radii to a sphere
-      move to pyproj's Geod, by PR. Next: gis-kernel-5.
+      move to pyproj's Geod, by PR. gis-kernel-5 moved to 0.213.
   01. An independent review of five areas ([the audit](docs/audits/independent-review-2026-12-02.md); the practitioner,
      2026-12-02: *"So that should be verified independently."*). Taken here, each with a failing test first: a recipient
      added through project.json (encryption-1); the street network's cache deleted on every release (service-worker-2);
@@ -129,13 +129,18 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   4. **Done 2026-12-02** (Detect unusual counts 0.4.0; experiment 228's section of that date). Farrington flexible, then
      historical limits, in Detect unusual counts, checked against R's `surveillance`. The same day, every method moved into
      the Rust kernel (`kernel/src/surveillance.rs`).
-  5. The Sierra Leone heat map: measles by district and month.
-  6. Fewer satellite files read per period: the clear-day file opened where nothing reads it, 48 files measured before
+  5–10. **Moved to 0.213, 2026-12-02** (the practitioner: *"finish up 0.212 so we can publish"*, choosing to publish
+     what is done), with gis-kernel-5 from item 00.
+- **0.213, opened 2026-12-02** with what 0.212 did not reach, in order:
+  1. gis-kernel-5: the overlap geometry (`src/area-overlap.ts`) into the kernel, from
+     [the kernel coverage audit](docs/audits/kernel-coverage-audit.md).
+  2. The Sierra Leone heat map: measles by district and month.
+  3. Fewer satellite files read per period: the clear-day file opened where nothing reads it, 48 files measured before
      and after.
-  7. Strata in worked examples' own workflows: Oswego, MERS, Salmonella.
-  8. Safari: a detached manual does not scroll by the wheel while a dialog is open.
-  9. Works with no ISSN typed by venue and work, in one table (item 5 below).
-  10. CARTO as vector tiles on the Map (the practitioner, 2026-12-02: *"It seems that CARTO has vector based tiles that
+  4. Strata in worked examples' own workflows: Oswego, MERS, Salmonella.
+  5. Safari: a detached manual does not scroll by the wheel while a dialog is open.
+  6. Works with no ISSN typed by venue and work, in one table (item 5 below).
+  7. CARTO as vector tiles on the Map (the practitioner, 2026-12-02: *"It seems that CARTO has vector based tiles that
       result in fewer requests"*, then *"You can do the comparison using the CARTO API key in secrets."*): requests
       counted for one scripted pan and zoom, raster against vector; CARTO's basemap terms read; then the three CARTO
       styles on the existing MapLibre path if the count holds.
