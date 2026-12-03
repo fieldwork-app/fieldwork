@@ -61,7 +61,9 @@ shown in a local build is not a claim that it has been published.
   earlier engine of the practitioner's own, which promotes Fisher's p, is recorded there.
 - **The Earth is the WGS84 ellipsoid**, stated once in the kernel: metres in a degree at each latitude, and a raster
   cell's area, wherever Fieldwork converts between degrees and metres. Travel time over ground and raster densities move
-  by up to about 0.7%; MODIS files keep MODIS's own sphere.
+  by up to about 0.7%; MODIS files keep MODIS's own sphere. Distances between places, areas, a point's buffer and the
+  study area's circle are geodesics on the ellipsoid (Karney's method, GeographicLib's), where a sphere was used:
+  distances and areas move by up to about 0.6%. Turf still buffers lines and areas on its sphere.
 - **Street network searches in the kernel**: Reachable junctions, the isochrone and the nearest-target search share one
   search with a heap, the same answers; 40,000 junctions in 26 ms where the old search took 17 seconds.
 - **One test of where a point stands to an area**, in the kernel: inside, on the boundary or outside, the same answers as

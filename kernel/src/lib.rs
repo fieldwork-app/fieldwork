@@ -36,6 +36,9 @@ pub mod network;
 /// The Earth's size, stated once: the WGS84 ellipsoid (gis-kernel-6, 2026-12-02).
 pub mod earth;
 
+/// Distances, destinations and areas on the WGS84 ellipsoid: Karney's geodesics, from GeographicLib (gis-kernel-6).
+pub mod geodesic;
+
 /// A raster totalled over areas, one strip of rows at a time. Streaming, 2026-11-19.
 pub mod zonal;
 

@@ -21,8 +21,9 @@
  *  not a reason to refuse -- the practitioner asked for several, and a scattered scope is sometimes the question --
  *  so it is reported in the notes when the buffers are far apart, and the practitioner decides. See
  *  docs/experiments/68-area-around-a-point.md. */
+import {geodesicCircle} from './earth.js';
 import {buffer} from '@turf/buffer';
-import {area as turfArea} from '@turf/area';
+import {polygonAreaM2} from './earth.js';
 import * as polygonClipping from 'polyclip-ts';
 import type {AreaValue,Receipt} from './results.js';
 import type {Boundary,LineLayer,PointCollection,Position,WorkflowNode} from './types.js';
@@ -77,6 +78,10 @@ export function requireRunnableBufferPoint(node:WorkflowNode<'buffer_point'>):vo
 }
 
 const bufferOne=(source:BufferSource,distanceM:number):Buffered=>{
+  // A POINT'S BUFFER IS A CIRCLE ON THE GROUND: 128 points each the distance along the WGS84 geodesic (earth.ts, since
+  // 2026-12-02; Turf's buffer on a sphere before). A line or area is still buffered by Turf, on its sphere.
+  if((source.geometry as {type:string}).type==='Point'&&distanceM>0)
+    return {id:source.id,name:source.name,geometry:{type:'Polygon',coordinates:[geodesicCircle((source.geometry as {coordinates:Position}).coordinates,distanceM,BUFFER_POINT_STEPS*4)]}};
   const result=buffer({type:'Feature',properties:{},geometry:source.geometry as never},distanceM,
     {units:'meters',steps:BUFFER_POINT_STEPS});
   if(!result||result.type!=='Feature'||!result.geometry)
@@ -171,7 +176,7 @@ export function bufferFeatures(
     // KEPT APART, each named for what it was drawn around, so overlaps stay visible and a reader can tell which
     // buffer is whose. Nothing is welded, so nothing is lost.
     const features:Catchment[]=buffered.map(b=>({id:b.id,name:b.name,siteId:b.id,geometry:b.geometry,
-      areaSquareMetres:Number(turfArea({type:'Feature',properties:{},geometry:b.geometry as never}).toFixed(2))}));
+      areaSquareMetres:Number(polygonAreaM2(b.geometry).toFixed(2))}));
     const notes=[
       `Everything within ${said} of ${around}, as ${features.length.toLocaleString('en')} separate area${features.length===1?'':'s'}.`,
       'Kept apart, so where two overlap is where two things reach the same ground. Combine them into one area in Configure… to use this as a study area.',
@@ -196,12 +201,12 @@ export function bufferFeatures(
   // appears because the code took a general path for a particular case.
   const {geometry,partsArea,combinedM2,overlapM2,pieces,crs}=buffered.length===1
     ?{geometry:buffered[0]!.geometry,
-      partsArea:turfArea({type:'Feature',properties:{},geometry:buffered[0]!.geometry as never}),
-      combinedM2:turfArea({type:'Feature',properties:{},geometry:buffered[0]!.geometry as never}),
+      partsArea:polygonAreaM2(buffered[0]!.geometry),
+      combinedM2:polygonAreaM2(buffered[0]!.geometry),
       overlapM2:0,pieces:1,crs:'CRS84'}
     :dissolve(buffered,zone,hemisphere);
   const ideal=buffered.length===1?Math.PI*distanceM*distanceM:0;
-  const fraction=ideal?turfArea({type:'Feature',properties:{},geometry:geometry as never})/ideal:1;
+  const fraction=ideal?polygonAreaM2(geometry)/ideal:1;
   const areaId=`urn:fieldwork:run:${runId}:output:${node.id}`,geometryId=areaId+':geometry',activity=areaId+':pointbuffer';
   const overlapSaid=buffered.length>1
     ? ` The ${buffered.length} areas cover ${partsArea.toFixed(0)} m² between them and ${combinedM2.toFixed(0)} m² once combined`
@@ -246,7 +251,7 @@ export function previewBuffers(sources:readonly BufferSource[],distanceM:number,
   const span=spanOf(buffered.map(b=>b.geometry));
   const {zone,hemisphere}=zoneFor(buffered.map(b=>b.geometry));
   const each=buffered.map(b=>({name:b.name,geometry:b.geometry,
-    areaM2:turfArea({type:'Feature',properties:{},geometry:b.geometry as never})}));
+    areaM2:polygonAreaM2(b.geometry)}));
   if(!combine||buffered.length<2)
     return {each,combined:undefined,span,partsArea:each.reduce((t,b)=>t+b.areaM2,0),
       overlapM2:0,pieces:each.length,crs:'CRS84'};

@@ -1,3 +1,4 @@
+import {geodesicMetres} from './earth.js';
 import type {Position,CandidateCondition} from './types.js';
 
 /** Nearest-neighbour with distance, once.
@@ -13,20 +14,11 @@ import type {Position,CandidateCondition} from './types.js';
  *  can answer for — and each shapes the result into its own value with its own wording for why
  *  a point could not be matched. Those are the domain. The search is not. */
 
-/** Great-circle distance in kilometres, on a sphere of radius 6,371.0088 km.
- *
- *  Moved here from `core.ts` on 2026-10-12 so that the one distance every nearest-neighbour
- *  search uses sits beside the search. `core.ts` re-exports it for existing callers.
- *
- *  It is a sphere, and every projection in this application is on the WGS84 ellipsoid, so it
- *  reads −0.11% to +0.56% against a geodesic depending on latitude and bearing — worst at the
- *  equator, which is nearer the practitioners this project is for than the latitude it was
- *  measured at. Audited with the other eight conversion sites by `npm run audit:metres`
- *  ([101](../docs/experiments/101-metres-into-angles.md)). */
+/** The geodesic distance in kilometres on the WGS84 ellipsoid (kernel/src/geodesic.rs, Karney's, since 2026-12-02;
+ *  gis-kernel-6). Until then great-circle on a sphere of 6,371.0088 km, which read −0.11% to +0.56% against the
+ *  geodesic, worst at the equator (experiment 101). `core.ts` re-exports it for existing callers. */
 export function distanceKm(a:Position,b:Position):number{
-  const rad=(x:number)=>x*Math.PI/180, dlat=rad(b[1]-a[1]),dlon=rad(b[0]-a[0]);
-  const h=Math.sin(dlat/2)**2+Math.cos(rad(a[1]))*Math.cos(rad(b[1]))*Math.sin(dlon/2)**2;
-  return 6371.0088*2*Math.asin(Math.sqrt(Math.min(1,Math.max(0,h))));
+  return geodesicMetres(a,b)/1000;
 }
 
 

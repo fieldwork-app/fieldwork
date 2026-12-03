@@ -98,7 +98,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       called (gis-kernel-1), the centre-in-polygon rule kept twice (gis-kernel-2), point-in-polygon written four ways
       (gis-kernel-3), quadratic network search (gis-kernel-4) and several Earth sizes (gis-kernel-6). All of it in 0.212, in
       the audit's order, before items 5 to 10. **gis-kernel-1 to 4 done 2026-12-02** (the audit's Fixed table): travel time,
-      the centre rule, the point-in-area test and the network search each once, in the kernel. Next: gis-kernel-6, then 5.
+      the centre rule, the point-in-area test and the network search each once, in the kernel. **gis-kernel-6 done
+      2026-12-02** (WGS84, MODIS its sphere); its lab follow-up: checks holding distances, areas or scan radii to a sphere
+      move to pyproj's Geod, by PR. Next: gis-kernel-5.
   01. An independent review of five areas ([the audit](docs/audits/independent-review-2026-12-02.md); the practitioner,
      2026-12-02: *"So that should be verified independently."*). Taken here, each with a failing test first: a recipient
      added through project.json (encryption-1); the street network's cache deleted on every release (service-worker-2);

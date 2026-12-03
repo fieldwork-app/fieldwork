@@ -1,3 +1,4 @@
+import {geodesicCircle} from './earth.js';
 import {metresEast,metresNorth} from './earth.js';
 import {buffer} from '@turf/buffer';
 import type {Polygon,Position} from './types.js';
@@ -29,12 +30,9 @@ export function circleAround(centre:Position,radiusM:number):Polygon{
     throw new Error('Use a centre below 80\u00b0 latitude.');
   if(!Number.isFinite(radiusM)||radiusM<1||radiusM>50000)
     throw new Error('Use a radius from 1 to 50,000 metres.');
-  const result=buffer({type:'Feature',properties:{},geometry:{type:'Point',coordinates:centre}},
-    radiusM,{units:'meters',steps:32});
-  if(!result||result.type!=='Feature')throw new Error('The radius did not produce a valid boundary.');
-  const geometry=result.geometry;
-  if(geometry.type!=='Polygon')throw new Error('A radius must produce a single polygon.');
-  return geometry;
+  // 128 points each the radius along the WGS84 geodesic from the centre (earth.ts; Turf's buffer on a sphere, with the
+  // same 128 vertices, until 2026-12-02).
+  return {type:'Polygon',coordinates:[geodesicCircle(centre,radiusM,128)]};
 }
 
 /** Axis-aligned CRS84 box; dimensions approximate ground distances at its centre. */

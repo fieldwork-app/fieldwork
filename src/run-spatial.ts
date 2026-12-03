@@ -240,7 +240,7 @@ export async function runMeasureDistance(ctx:StepContext<'measure_distance'>):Pr
   // what. Carried here so the value stays thin -- it is the points input's own provenance.
   const from=inputs.points as unknown as {sourceNodeId?:string; sourceKind?:string};
   value={rows:searched.rows,centers:inputs.candidates.features,
-    method:`Haversine; sphere radius 6371.0088 km; CRS84 longitude/latitude; distances in ${node.params.unit}.${narrowed}`,
+    method:`Geodesic distance on the WGS84 ellipsoid (Karney, GeographicLib 2.2.0); CRS84 longitude/latitude; distances in ${node.params.unit}.${narrowed}`,
     candidateCount:searched.candidateCount,eligibleCount:searched.eligibleCount,
     locationSource:{nodeId:from.sourceNodeId,kind:from.sourceKind==='generated-grid'?'generated-grid':'input-points'}} as unknown as DisplayValue;
   return value;

@@ -39,10 +39,11 @@ test('a supplied distance function is used instead of the default',()=>{
   assert.equal(match.kilometres,0);
 });
 
-test('distanceKm is the haversine the three searches shared before the merge',()=>{
+test('distanceKm is the geodesic the searches share, on the WGS84 ellipsoid',()=>{
   assert.equal(distanceKm([0,0],[0,0]),0);
-  // One degree of latitude at the equator, on a sphere of radius 6371.0088 km.
-  assert.ok(Math.abs(distanceKm([0,0],[0,1])-111.195)<0.01,distanceKm([0,0],[0,1]));
+  // One degree of latitude from the equator, 110.574389 km on WGS84 (GeographicLib's Inverse, 2026-12-02); 111.195 km
+  // on the 6,371.0088 km sphere used until then.
+  assert.ok(Math.abs(distanceKm([0,0],[0,1])-110.57438855779878)<1e-9,distanceKm([0,0],[0,1]));
   assert.equal(distanceKm([0,0],[0,1]).toFixed(6),distanceKm([0,1],[0,0]).toFixed(6),'symmetric');
 });
 

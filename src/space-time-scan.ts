@@ -20,6 +20,7 @@
  *  What the model cannot see: a place where people simply live more densely is not a cluster here, because only the
  *  timing is compared across places. And a rise everywhere at once is not a cluster either. Nothing is dropped: a
  *  record without a readable date or a location, or outside the study period, is counted and named. */
+import {geodesicCircle,geodesicMetres} from './earth.js';
 import {KERNEL_BASE64} from './kernel-bytes.js';
 import type {Kernel} from './kernel.js';
 import type {PointCollection,Position} from './types.js';
@@ -67,18 +68,17 @@ export interface ScanResult {
   engine:'kernel'|'script';
 }
 
-const DAY=86_400_000, EARTH_KM=6371.0088;
+const DAY=86_400_000;
 /** PLACES WITHIN 10 CM OF THE SAME DISTANCE ARE AT THE SAME DISTANCE (2026-11-10). Ties were exact to a millionth of a
  *  millimetre, so rounding noise of a few centimetres decided which equidistant houses joined a circle together:
  *  Hagelloch's houses lie on a 2.5 m grid and many are truly equidistant, and moving the whole village 3.7 km west, which
  *  changes no distance, changed one circle (1,347 to 1,346) and one p-value (0.041 to 0.040). Ten centimetres is far
  *  below the data's resolution and far above any rounding, so the circles no longer depend on where the village is. */
 export const TIE_KM=1e-4;
-const rad=(d:number)=>d*Math.PI/180;
+/** The geodesic distance in km on the WGS84 ellipsoid (earth.ts; great-circle on a 6,371.0088 km sphere until
+ *  2026-12-02, which SaTScan also uses: its documentation gives the sphere's formula). */
 export function haversineKm(a:Position,b:Position):number{
-  const dLat=rad(b[1]-a[1]),dLon=rad(b[0]-a[0]);
-  const h=Math.sin(dLat/2)**2+Math.cos(rad(a[1]))*Math.cos(rad(b[1]))*Math.sin(dLon/2)**2;
-  return 2*EARTH_KM*Math.asin(Math.min(1,Math.sqrt(h)));
+  return geodesicMetres(a,b)/1000;
 }
 const iso=(ms:number)=>new Date(ms).toISOString().slice(0,10);
 const dayOf=(v:unknown):number|null=>{
@@ -327,14 +327,7 @@ async function replayInWorkers(points:PointCollection,settings:ScanSettings,onPr
  *  drawn 15 m round, and its radius is reported as 0. */
 const DRAWN_MIN_KM=0.015;
 function circle(center:Position,km:number):Position[]{
-  const r=Math.max(km,DRAWN_MIN_KM)/EARTH_KM,lat=rad(center[1]),lon=rad(center[0]),ring:Position[]=[];
-  for(let i=0;i<=64;i++){
-    const bearing=(i%64)/64*2*Math.PI;
-    const la=Math.asin(Math.sin(lat)*Math.cos(r)+Math.cos(lat)*Math.sin(r)*Math.cos(bearing));
-    const lo=lon+Math.atan2(Math.sin(bearing)*Math.sin(r)*Math.cos(lat),Math.cos(r)-Math.sin(lat)*Math.sin(la));
-    ring.push([lo*180/Math.PI,la*180/Math.PI]);
-  }
-  return ring;
+  return geodesicCircle(center,Math.max(km,DRAWN_MIN_KM)*1000,64);
 }
 
 const round=(v:number,d=2)=>Math.round(v*10**d)/10**d;

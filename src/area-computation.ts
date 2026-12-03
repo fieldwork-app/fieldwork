@@ -1,7 +1,7 @@
+import {polygonAreaM2} from './earth.js';
 import type {Boundary, AreaUnit, Measurement} from './types.js';
-import {area as turfArea} from '@turf/area';
 
-export const AREA_METHOD='Turf 7.3.5 spherical polygon area; mean Earth radius 6371008.8 m';
+export const AREA_METHOD='Geodesic polygon area on the WGS84 ellipsoid (Karney, GeographicLib 2.2.0, in the Rust kernel)';
 export const AREA_UNITS={
   m2:{label:'Square metres (m²)',symbol:'m²',system:'Metric',squareMetres:1},
   km2:{label:'Square kilometres (km²)',symbol:'km²',system:'Metric',squareMetres:1000000},
@@ -14,7 +14,7 @@ export function validateAreaUnit(unit:unknown):asserts unit is AreaUnit{if(!(typ
 export function calculateArea(geometry:Boundary,unit:AreaUnit='km2'):Measurement{
   validateAreaUnit(unit);
   if(!['Polygon','MultiPolygon'].includes(geometry?.type))throw new Error('Calculate area requires a polygon boundary.');
-  const squareMetres=turfArea(geometry);
+  const squareMetres=polygonAreaM2(geometry);
   if(!Number.isFinite(squareMetres)||squareMetres<=0)throw new Error('The boundary must enclose a positive, finite area.');
   return {squareMetres,value:squareMetres/AREA_UNITS[unit].squareMetres,unit,method:AREA_METHOD};
 }

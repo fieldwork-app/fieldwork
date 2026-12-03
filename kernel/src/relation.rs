@@ -5,9 +5,9 @@
 //!
 //! The method is the one turf used, so the answers are the same: Hao, Sun, Wang and others, "Optimal reliable point-in-
 //! polygon test and differential coding boolean operations on polygons", Symmetry 2018;10(10):477 (open), as the
-//! JavaScript package point-in-polygon-hao 1.2.4 writes it (MIT, Copyright (c) 2019 Rowan Winsemius), each edge's side
+//! JavaScript package point-in-polygon-hao 1.2.4 writes it (MIT, Copyright (c) 2021 Rowan Winsemius), each edge's side
 //! decided by Shewchuk's adaptive exact orientation, ported from robust-predicates 3.0.3 (Unlicense, Vladimir Agafonkin,
-//! after Jonathan Shewchuk's public-domain predicates.c). Across an area's parts, as turf combines them: on any part's
+//! after Jonathan Shewchuk's public-domain predicates.c). Their licences in full are in kernel/licenses/. Across an area's parts, as turf combines them: on any part's
 //! boundary is the boundary; otherwise inside any part is inside.
 
 const PAGE: usize = 65_536;

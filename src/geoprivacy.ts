@@ -1,3 +1,4 @@
+import {destination,geodesicMetres} from './earth.js';
 import {latLngToCell,cellToBoundary,cellToLatLng} from 'h3-js';
 import type {PointCollection,PointFeature,Position,WorkflowNode} from './types.js';
 import type {Polygons} from './catchments.js';
@@ -17,13 +18,11 @@ function located(input:PointCollection):PointFeature[]{
 }
 function rng(seed:number){let state=seed>>>0;return ()=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return state/4294967296;};}
 export function moveDonut(input:PointCollection,params:WorkflowNode<'donut_geomask'>['params']):PointCollection{
-  validatePrivacyNode({id:'check',type:'donut_geomask',x:0,y:0,params});const random=rng(params.seed),r=6371008.8;
+  validatePrivacyNode({id:'check',type:'donut_geomask',x:0,y:0,params});const random=rng(params.seed);
   return {type:'FeatureCollection',features:located(input).map((f,i)=>{
-    const [longitude,latitude]=f.geometry!.coordinates,angle=2*Math.PI*random(),distance=params.innerM+(params.outerM-params.innerM)*random();
-    const a=latitude*Math.PI/180,b=longitude*Math.PI/180,d=distance/r;
-    const y=Math.asin(Math.sin(a)*Math.cos(d)+Math.cos(a)*Math.sin(d)*Math.cos(angle));
-    const x=b+Math.atan2(Math.sin(angle)*Math.sin(d)*Math.cos(a),Math.cos(d)-Math.sin(a)*Math.sin(y));
-    return {type:'Feature' as const,id:`moved-${i+1}`,properties:{name:`Moved location ${i+1}`},geometry:{type:'Point' as const,coordinates:[((x*180/Math.PI+540)%360)-180,y*180/Math.PI]}};
+    // A bearing and a distance in the band, then the WGS84 geodesic that far (earth.ts; on a sphere until 2026-12-02).
+    const angle=2*Math.PI*random(),distance=params.innerM+(params.outerM-params.innerM)*random();
+    return {type:'Feature' as const,id:`moved-${i+1}`,properties:{name:`Moved location ${i+1}`},geometry:{type:'Point' as const,coordinates:destination(f.geometry!.coordinates,angle*180/Math.PI,distance)}};
   })};
 }
 export function aggregateHex(input:PointCollection,params:WorkflowNode<'aggregate_points_to_h3_cell'>['params']):Polygons{
@@ -35,15 +34,11 @@ export function aggregateHex(input:PointCollection,params:WorkflowNode<'aggregat
 /** HOW FAR EACH POINT MOVED, least, median and most (2026-11-30, Compare point sets retired;
  *  docs/audits/compare-point-sets-retirement.md). Only the step that moved the points can pair each with its own original:
  *  the moved layer carries nothing that points back, on purpose, and the nearest moved point to an original is mostly
- *  another one's (12.3 m against 88.3 m on Snow's deaths). The great-circle distance on the sphere the donut is drawn
+ *  another one's (12.3 m against 88.3 m on Snow's deaths). The geodesic distance on the ellipsoid the donut is drawn
  *  on, so the band lies inside the radii asked for. The band alone is stated; no point's own distance is. */
 export function displacementBand(input:PointCollection,output:PointCollection):{minimum:number;median:number;maximum:number}|undefined{
   if(!input?.features?.length||input.features.length!==output.features.length)return undefined;
-  const r=6371008.8,rad=Math.PI/180;
-  const metres=input.features.map((f,i)=>{
-    const [x1,y1]=f.geometry!.coordinates,[x2,y2]=output.features[i]!.geometry!.coordinates;
-    const a=Math.sin((y2-y1)*rad/2)**2+Math.cos(y1*rad)*Math.cos(y2*rad)*Math.sin((x2-x1)*rad/2)**2;
-    return 2*r*Math.asin(Math.min(1,Math.sqrt(a)));}).sort((a,b)=>a-b);
+  const metres=input.features.map((f,i)=>geodesicMetres(f.geometry!.coordinates,output.features[i]!.geometry!.coordinates)).sort((a,b)=>a-b);
   return {minimum:metres[0]!,median:metres[(metres.length-1)>>1]!,maximum:metres.at(-1)!};
 }
 export function privacyReceipt(node:WorkflowNode<'donut_geomask'|'aggregate_points_to_h3_cell'>,runId:string,sourceId:string,inputCount:number,output:PointCollection|Polygons,input?:PointCollection):Receipt{

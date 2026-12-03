@@ -63,6 +63,12 @@ export interface Kernel {
   // The Earth's size (kernel/src/earth.rs, WGS84, 2026-12-02): metres in a degree of longitude (0) or latitude (1) at a
   // latitude, and a latitude-longitude cell's area in m².
   earth_metres_per_degree(lat:number,which:number):number; earth_cell_area(south:number,north:number,width:number):number;
+  // Geodesics on WGS84 (kernel/src/geodesic.rs, Karney's, from GeographicLib, 2026-12-02): the distance in metres and
+  // lat2 of a direct problem; geodesic_last gives the last call's azi1 (0), azi2 (1), S12 (2), lon2 (3). Rings: [lon, lat]
+  // f64 at geodesic_ptr(0), ring starts u32 at 1 (rings + 1), signed areas f64 out at 2, perimeters at 3.
+  geodesic_inverse(lat1:number,lon1:number,lat2:number,lon2:number):number;
+  geodesic_direct(lat1:number,lon1:number,azi1:number,s12:number):number; geodesic_last(which:number):number;
+  geodesic_prepare(vertices:number,rings:number):number; geodesic_ptr(which:number):number; geodesic_ring_areas():number;
   // The cheapest way over a street network (kernel/src/network.rs, 2026-12-02): lengths f64 at network_ptr(0), costs f64
   // at 1 (+∞ unreached), a target's arrival leg f64 at 2 (NaN for none), arcs' from and to u32 at 4 and 5. network_within
   // returns the nodes reached, read with >>>0, 4294967295 for a malformed network; network_nearest the node, -1 none, -2

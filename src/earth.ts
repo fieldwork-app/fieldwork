@@ -17,3 +17,37 @@ export const metresNorth=(lat:number):number=>kernelHere().earth_metres_per_degr
 export const cellAreaM2=(south:number,north:number,width:number):number=>kernelHere().earth_cell_area(south,north,width);
 /** Metres between two nearby positions, by the metres per degree at the second's latitude: for tolerances and guides. */
 export const nearbyMetres=(a:Readonly<Position>|readonly number[],b:Readonly<Position>|readonly number[]):number=>Math.hypot((a[0]!-b[0]!)*metresEast(b[1]!),(a[1]!-b[1]!)*metresNorth(b[1]!));
+
+// ── DISTANCES, DESTINATIONS AND AREAS ON THE ELLIPSOID: Karney's geodesics (kernel/src/geodesic.rs, from GeographicLib) ──
+
+/** The geodesic distance in metres between two longitude-latitude positions. */
+export const geodesicMetres=(a:Readonly<Position>|readonly number[],b:Readonly<Position>|readonly number[]):number=>
+  kernelHere().geodesic_inverse(a[1]!,a[0]!,b[1]!,b[0]!);
+/** Where `metres` along the geodesic from `from`, setting out at `bearing` degrees clockwise from north, arrives. */
+export function destination(from:Readonly<Position>|readonly number[],bearing:number,metres:number):Position{
+  const k=kernelHere(),lat=k.geodesic_direct(from[1]!,from[0]!,bearing,metres);
+  return [k.geodesic_last(3),lat];
+}
+/** A circle on the ground: `sides` points each `radiusM` along the geodesic from the centre, closed. */
+export function geodesicCircle(centre:Readonly<Position>|readonly number[],radiusM:number,sides=128):Position[]{
+  const ring:Position[]=[];
+  for(let i=0;i<sides;i++)ring.push(destination(centre,360*i/sides,radiusM));
+  ring.push(ring[0]!);
+  return ring;
+}
+/** The area in m² of a polygon or multipolygon on the ellipsoid: each part's outer ring less its holes, by GeographicLib's
+ *  PolygonArea, the edges geodesics. */
+export function polygonAreaM2(geometry:{type:string;coordinates:unknown}):number{
+  const parts=(geometry.type==='Polygon'?[geometry.coordinates]:geometry.type==='MultiPolygon'?geometry.coordinates:[]) as number[][][][];
+  const rings=parts.flat();
+  if(!rings.length)return 0;
+  const vertices=rings.reduce((t,r)=>t+r.length,0),k=kernelHere();
+  if(!k.geodesic_prepare(vertices,rings.length))throw new Error('There is not enough memory to measure this area.');
+  const at=new Float64Array(k.memory.buffer,k.geodesic_ptr(0),vertices*2),starts=new Uint32Array(k.memory.buffer,k.geodesic_ptr(1),rings.length+1);
+  let v=0;rings.forEach((ring,i)=>{starts[i]=v;for(const p of ring){at[v*2]=p[0]!;at[v*2+1]=p[1]!;v++;}});starts[rings.length]=v;
+  if(!k.geodesic_ring_areas())throw new Error('This area\'s rings could not be read.');
+  const areas=new Float64Array(k.memory.buffer,k.geodesic_ptr(2),rings.length);
+  let total=0,r=0;
+  for(const part of parts){part.forEach((_,j)=>{total+=j===0?Math.abs(areas[r]!):-Math.abs(areas[r]!);r++;});}
+  return total;
+}

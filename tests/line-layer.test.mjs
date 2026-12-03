@@ -20,11 +20,11 @@ test('a GeoJSON line layer keeps its lines and counts what is not a line',()=>{
   assert.throws(()=>readLinesGeoJson({type:'Topology'}),/not a GeoJSON Feature or FeatureCollection/);
 });
 
-test('a line is as long as the sphere says, summed over its parts',()=>{
-  // One degree of latitude is 111.2 km on a sphere of radius 6,371 km.
-  assert.ok(Math.abs(metres([0,0],[0,1])/1000-111.195)<0.01);
+test('a line is as long as the ellipsoid says, summed over its parts',()=>{
+  // One degree of latitude from the equator is 110,574.389 m on WGS84 (GeographicLib's Inverse, 2026-12-02).
+  assert.ok(Math.abs(metres([0,0],[0,1])-110574.38855779878)<1e-6);
   const two={type:'Feature',id:'x',properties:{name:'x'},geometry:{type:'MultiLineString',coordinates:[[[0,0],[0,1]],[[1,0],[1,1]]]}};
-  assert.ok(Math.abs(lengthKm(two)-222.39)<0.02);
+  assert.ok(Math.abs(lengthKm(two)-2*110.57438855779878)<1e-9);
 });
 
 test('two areas side by side share the stretch where their outlines meet, within the distance stated',()=>{

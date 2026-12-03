@@ -21,7 +21,7 @@ test('photos read back keep only what they can be, at most ten a pin',()=>{
   assert.deepEqual(readPinPhotos({pin1:[p,{sha256:'nope'},{...p,mime:'image/png'}]}),{pin1:[{...p,caption:'Clinic front'}]});
   assert.equal(readPinPhotos({pin1:Array(12).fill(p)}).pin1.length,10);
   assert.equal(readPinPhotos({pin1:[]}),undefined);assert.equal(readPinPhotos('x'),undefined);
-  assert.ok(Math.abs(metresApart([0,0],[0,1])-111195)<5);
+  assert.ok(Math.abs(metresApart([0,0],[0,1])-110574.389)<0.001);
 });
 
 test('a kept photo carries no metadata segment: EXIF and comments go, the image data stays',()=>{
