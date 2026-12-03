@@ -254,3 +254,17 @@ refused, which is what makes the match worth anything.
 
 **Still not established:** that the two files agree outside these two windows. The local file's unit was not recognised
 by name either, so the cells map said "unit not stated" for GHS-POP.
+
+## 2026-12-03: the windows go in the example
+
+0.213's load baseline opened the pinned example twice in one browser. The first open said "It is on this device now
+and opens offline"; the second run stopped at WorldPop's Raster input, "The window is not on this device yet". The
+project carries none of its six windows (Rwanda's 21 MB each, Botswana's 493 MB, GHS-POP's 42 MB and 986 MB), as
+designed above, so the sentence was untrue for this example; it was untrue on 0.211 too.
+
+The practitioner, choosing: *"include the windows in the example, at minimum, stop the page claiming it opens
+offline."* Done the same day for the second: an open counts the files its steps need that the device does not hold,
+and says how many windows to read again instead of "opens offline" (`an-example-says-what-is-not-here.browser.mjs`,
+Chromium and WebKit). The first reverses this experiment's reasoning about size, and starts by measuring how small each
+window is compressed, since the example repository's limit above (about 177 MB) was measured for a workflow file
+carrying its windows inside it.

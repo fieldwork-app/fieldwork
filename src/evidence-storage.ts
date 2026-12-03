@@ -56,6 +56,23 @@ export async function keepBytes(files:Map<string,Uint8Array<ArrayBuffer>>):Promi
  *  opening. Nothing writes a Blob any more. */
 const stored=(what:string,error:DOMException|null)=>new Error(`Could not read ${what} from this browser's storage`
   +`${error?.name?` (the browser said: ${error.name}${error.message?`, ${error.message}`:''})`:''}. Read the window again in Raster input, or reattach the original.`);
+/** THE FILES THESE WORKFLOWS NEED THAT THIS DEVICE DOES NOT HOLD (2026-12-03): an example opened without its raster
+ *  windows had said it opens offline. Counted by key, so a window of a gigabyte is not read to learn that it is here. */
+export async function filesNotOnDevice(workflows:readonly Workflow[]):Promise<ProjectFile[]>{
+  const needed=new Map<string,ProjectFile>();
+  for(const workflow of workflows)for(const [sha,file] of projectFiles(workflow))needed.set(sha,file);
+  if(!needed.size)return [];
+  const db=await openDatabase();
+  try{
+    const missing:ProjectFile[]=[];
+    for(const [sha,file] of needed){
+      const count=await new Promise<number>((resolve,reject)=>{const request=db.transaction(STORE,'readonly').objectStore(STORE).count(sha);
+        request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});
+      if(!count)missing.push(file);
+    }
+    return missing;
+  }finally{db.close();}
+}
 export async function readPDF(hash:string):Promise<Uint8Array<ArrayBuffer>|null> {
   const db=await openDatabase();
   try{return await new Promise((resolve,reject)=>{

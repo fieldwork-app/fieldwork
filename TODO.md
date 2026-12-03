@@ -167,8 +167,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      kernel-5 (the scan's memory growth overwrote 80,060 of 100,000 place indices in one run), kernel-2 (the stratified
      exact odds ratio underflows), kernel-4 (a start after 2^31 days wraps), kernel-3 (the exact tests loop past 2^53),
      kernel-6 to 8. Then gis-kernel-5, the overlap geometry (`src/area-overlap.ts`), and the smaller candidates
-     (bilinear sampling, the convex hull, the donut displacement), each timed before and after; and epi-kernel-1,
-     Farrington and regression on one fit in `glm.rs` ([the kernel coverage audit](docs/audits/kernel-coverage-audit.md)).
+     (bilinear sampling, the convex hull, the donut displacement), each timed before and after. **kernel-2 to 8 done
+     2026-12-03**, each with a test that failed first. epi-kernel-1 moved to 0.222 (the practitioner, 2026-12-03:
+     *"OK to move epi-kernel to a later batch"*): it removes no wrong result and saves no measured time.
+  1a. **0.213: the census example carries its windows** (the practitioner, 2026-12-03: *"include the windows in the
+     example"*; [experiment 209](docs/experiments/209-three-population-rasters-and-the-census.md)). Measure each of the six
+     windows compressed; then the windows as files of the example repository, pinned by digest and fetched when the
+     example opens, unless a measurement says a file is too large for the repository, which comes back as a question.
+     Done the same day: the open no longer says "opens offline" where a window is not on the device.
   2. **0.214, fewer calls, less memory.** Fewer satellite files read per period (the clear-day file opened where nothing
      reads it; a 48-file run measured before and after). CARTO as vector tiles on the Map (the practitioner,
      2026-12-02: *"It seems that CARTO has vector based tiles that result in fewer requests"*, then *"You can do the
@@ -201,7 +207,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   8. **0.220, disease models** (*"let's explore our options, go back to experiment"*): experiment 220 reopened with 236
      (item 1 below).
   9. **0.221:** Nigeria's microplanning (item 4 below). **0.222:** London ozone's regression, Snow's deaths per house,
-     trend and sample size.
+     trend and sample size; epi-kernel-1, Farrington and regression on one fit in `glm.rs`
+     ([the kernel coverage audit](docs/audits/kernel-coverage-audit.md)), beside the regression work.
   - **The lab, by pull request, alongside:** the distance, area and scan checks moved to pyproj's Geod (beside 0.214 or
     0.215); the eight fixes of [the hardening audit](docs/audits/lab-checks-hardening.md); a check for Farrington, with
     the practitioner's decision on the surveillance dispersion quirk.

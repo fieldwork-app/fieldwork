@@ -1,6 +1,6 @@
 # 241 · Shaping data as networks
 
-_Created 2026-12-02 · Updated 2026-12-02_
+_Created 2026-12-02 · Updated 2026-12-03_
 
 **Status:** asked. Written before any code. The first figure decided 2026-12-03 (a network output widget, with
 Cytoscape.js); three choices still the practitioner's, listed at the end. In 0.217.

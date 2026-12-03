@@ -1,6 +1,6 @@
 # 233 · A cooperative, turn-based training mission
 
-_Created 2026-11-26 · Updated 2026-11-29_
+_Created 2026-11-26 · Updated 2026-12-03_
 
 **Status:** tried, one spike; a second drafted, not run. A research proposal, kept for review. The first piece is
 tried: a Supabase key made by the practitioner and checked from Fieldwork's Credentials dialog, which Supabase accepted

@@ -75,7 +75,7 @@ import {castColumn,applyRepairs} from './column-profile.js';
 import {openDataQuality} from './data-quality-ui.js';
 
 import {evidenceInspector,openEvidenceEditor} from './evidence-ui.js';
-import {workflowDocument,importWorkflowDocument,exportEvidenceFiles,keepBytes,readPDF,storePDFs} from './evidence-storage.js';
+import {workflowDocument,importWorkflowDocument,exportEvidenceFiles,keepBytes,readPDF,storePDFs,filesNotOnDevice} from './evidence-storage.js';
 import {curatedExamples,exampleById,verifiedFile,type CatalogExample} from './example-catalog.js';
 import {validateManual,renderManual,firstUndone,stepSentence,placedByStep,handleTypes,type WorkedExampleManual} from './worked-example-manual.js';
 import {saveRefusalMessage} from './save-refusal.js';
@@ -6238,9 +6238,9 @@ async function openCuratedExample(id:string,button:HTMLButtonElement=document.cr
     say('Verified against the pinned digest \u00b7 reading\u2026');
     const text=await readMaybeGzipped(new Blob([bytes as BlobPart]));
     const parsed=JSON.parse(text) as {schema?:string};
-    let opened:string;
+    let opened:string;const imported:Workflow[]=[];
     if(parsed?.schema===PROJECT_DOCUMENT_SCHEMA){
-      const keys=await importProjectDocument(parsed);
+      const keys=await importProjectDocument(parsed,imported);
       // Written AFTER the import, because an import that refuses leaves nothing to reset to.
       await putPayload(workflowFile.sha256,parsed);
       // THE MANUAL, when the example publishes one: verified like the project, kept by digest, and shown in the
@@ -6262,12 +6262,18 @@ async function openCuratedExample(id:string,button:HTMLButtonElement=document.cr
       renderProjectOptions();
       opened=example.title;
     }
-    else {const next=validateWorkflow(parsed);applyImportedWorkflow(next);opened=next.name;}
+    else {const next=validateWorkflow(parsed);applyImportedWorkflow(next);opened=next.name;imported.push(next);}
     rememberFetched(example.id);
-    toast(`${example.title} opened. It is on this device now and opens offline.`);
+    // "OPENS OFFLINE" ONLY WHERE IT DOES (2026-12-03): a file a step needs and this device does not hold, a raster
+    // window the example does not carry, is said instead, with what to do.
+    const away=await filesNotOnDevice(imported).catch(()=>[]);
+    const windows=away.filter(file=>file.mediaType!=='application/pdf').length,others=away.length-windows;
+    const notHere=away.length?[windows?`${windows} raster ${windows===1?'window':'windows'} it uses ${windows===1?'is':'are'} not on this device yet; read ${windows===1?'it':'each'} again in Raster input before running.`:'',
+      others?`${others} ${others===1?'file':'files'} it cites ${others===1?'is':'are'} not on this device.`:''].filter(Boolean).join(' '):'';
+    toast(notHere?`${example.title} opened. ${notHere}`:`${example.title} opened. It is on this device now and opens offline.`);
     // The badge first, then the message, because re-rendering replaces the paragraph.
     renderExampleCatalog();
-    say(`Opened ${opened} \u00b7 ${workflowFile.bytes.toLocaleString()} bytes, digest matched`);
+    say(`Opened ${opened} \u00b7 ${workflowFile.bytes.toLocaleString()} bytes, digest matched${notHere?`. ${notHere}`:''}`);
   }catch(error){
     // The example stays unfetched rather than partly loaded, and the reason is the one the
     // verification gave -- a digest mismatch says so, rather than becoming "could not load".
@@ -7054,7 +7060,7 @@ async function exportProject(id:string){
 }
 /** Open one. The project is recreated with a key of its own for every workflow, so importing a
  *  project twice makes two projects rather than overwriting the first. */
-async function importProjectDocument(raw:unknown):Promise<string[]>{
+async function importProjectDocument(raw:unknown,imported?:Workflow[]):Promise<string[]>{
   const document=readProjectDocument(raw);
   const existing=readProjects();
   const project=newProject(document.project.name,document.project.subject,allProjects());
@@ -7156,6 +7162,7 @@ async function importProjectDocument(raw:unknown):Promise<string[]>{
   selected=null;result=null;runWorkflow=null;activeOutputId=null;history=[];future=[];statuses={};dirty=true;
   save();renderProjectOptions();renderLibrary();renderResults();render();switchView('workflow');
   toast(`"${project.name}" imported with ${keys.length} ${keys.length===1?'workflow':'workflows'}.`);
+  imported?.push(...workflows);
   return keys;
 }
 
