@@ -3,19 +3,29 @@
  *  kernel-handle.ts, since the isochrone runs in a worker. */
 import {kernelHere} from './kernel-handle.js';
 
-/** THE NETWORK AS THE KERNEL READS IT: each node numbered, each arc's from, to and length. */
-function onNetwork(adjacency:Map<string,{to:string;lengthM:number}[]>,originId:string){
+/** THE NETWORK AS THE KERNEL READS IT: each node numbered, each arc's from, to and length. LOADED ONCE for a network
+ *  searched from many origins (0.213, the brink trials): every search loaded the whole network again with its origin
+ *  numbered first, so reachability from 1,000 origins over 250,000 junctions spent its 67 s mostly here. The network
+ *  last loaded is kept with its numbering, and a search from another of its junctions starts at that junction's number.
+ *  Kept per kernel, and only for the same adjacency: a different network, or an origin it does not hold, loads again. */
+type Adjacency=Map<string,{to:string;lengthM:number}[]>;
+let held:{kernel:ReturnType<typeof kernelHere>;adjacency:Adjacency;ids:string[];index:Map<string,number>}|null=null;
+function onNetwork(adjacency:Adjacency,originId:string){
+  const kernel=kernelHere();
+  if(held&&held.kernel===kernel&&held.adjacency===adjacency&&held.index.has(originId))
+    return {kernel,ids:held.ids,index:held.index,origin:held.index.get(originId)!};
+  held=null;
   const index=new Map<string,number>(),ids:string[]=[];
   const number=(id:string)=>{let i=index.get(id);if(i===undefined){i=ids.length;index.set(id,i);ids.push(id);}return i;};
   number(originId);
   const from:number[]=[],to:number[]=[],lengths:number[]=[];
   for(const [id,list] of adjacency){const a=number(id);for(const e of list){from.push(a);to.push(number(e.to));lengths.push(e.lengthM);}}
-  const kernel=kernelHere();
   if(!kernel.network_prepare(ids.length,from.length))throw new Error('There is not enough memory for this street network.');
   new Float64Array(kernel.memory.buffer,kernel.network_ptr(0),lengths.length).set(lengths);
   new Uint32Array(kernel.memory.buffer,kernel.network_ptr(4),from.length).set(from);
   new Uint32Array(kernel.memory.buffer,kernel.network_ptr(5),to.length).set(to);
-  return {kernel,ids,index};
+  held={kernel,adjacency,ids,index};
+  return {kernel,ids,index,origin:0};
 }
 
 /** Cheapest cost to every node within the budget, by Dijkstra over edge lengths in the kernel (kernel/src/network.rs,
@@ -23,11 +33,11 @@ function onNetwork(adjacency:Map<string,{to:string;lengthM:number}[]>,originId:s
  *  node found so far). A node is settled once, at its least cost, and the search stops at the first unsettled node past
  *  the budget, so nothing beyond it is explored. The isochrone and the walkthrough ask the same. */
 export function costsWithin(
-  adjacency:Map<string,{to:string;lengthM:number}[]>, originId:string, budgetM:number,
+  adjacency:Adjacency, originId:string, budgetM:number,
   spentM=0,
 ):Map<string,number>{
-  const {kernel,ids}=onNetwork(adjacency,originId);
-  if((kernel.network_within(0,spentM,budgetM)>>>0)===4294967295)throw new Error('The street network names a junction it does not hold.');
+  const {kernel,ids,origin}=onNetwork(adjacency,originId);
+  if((kernel.network_within(origin,spentM,budgetM)>>>0)===4294967295)throw new Error('The street network names a junction it does not hold.');
   const costs=new Float64Array(kernel.memory.buffer,kernel.network_ptr(1),ids.length);
   const out=new Map<string,number>();
   costs.forEach((c,i)=>{if(Number.isFinite(c))out.set(ids[i]!,c);});
@@ -51,14 +61,14 @@ export function costsWithin(
  *  reported at a cost nobody asked for. Returns `null` when no target is reachable, which the
  *  caller must say rather than render as a large number. */
 export function nearestTargetCost(
-  adjacency:Map<string,{to:string;lengthM:number}[]>, originId:string,
+  adjacency:Adjacency, originId:string,
   targets:ReadonlyMap<string,number>, budgetM=Infinity, spentM=0,
 ):{nodeId:string;networkM:number;arrivalM:number;totalM:number}|null{
   if(!targets.size)return null;
-  const {kernel,ids,index}=onNetwork(adjacency,originId);
+  const {kernel,ids,index,origin}=onNetwork(adjacency,originId);
   const arrivals=new Float64Array(kernel.memory.buffer,kernel.network_ptr(2),ids.length).fill(NaN);
   for(const [id,arrival] of targets){const i=index.get(id);if(i!==undefined)arrivals[i]=arrival;}
-  const node=kernel.network_nearest(0,spentM,budgetM);
+  const node=kernel.network_nearest(origin,spentM,budgetM);
   if(node===-2)throw new Error('The street network names a junction it does not hold.');
   if(node<0)return null;
   const nodeId=ids[node]!,networkM=kernel.network_nearest_cost(0);

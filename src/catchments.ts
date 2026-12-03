@@ -424,9 +424,65 @@ const dist=(a:Position,b:Position)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 export function nearestNetworkNode<T extends {id:string}>(
   nodes:readonly T[],projected:ReadonlyMap<string,Position>,origin:Position,
 ):{node:T;distanceM:number}{
-  const node=nodes.reduce((a,b)=>
-    dist(projected.get(a.id)!,origin)<=dist(projected.get(b.id)!,origin)?a:b);
+  const at=junctionGrid(nodes,projected).nearest(origin);
+  const node=nodes[at]!;
   return {node,distanceM:dist(projected.get(node.id)!,origin)};
+}
+/** THE JUNCTIONS BY GRID CELL (0.213, the brink trials): the nearest was found by measuring every junction from every
+ *  site, 3.2 ms a site over 50,000 junctions, so snapping 10,000 sites took 32 s. Cells of about one junction each,
+ *  searched outward from the site's cell until no unsearched cell could hold anything nearer. The answer is the one the
+ *  full scan gave, ties included: the least distance, and of equal distances the junction listed first. Built once per
+ *  network and projection, and kept while they are. */
+const grids=new WeakMap<ReadonlyMap<string,Position>,{nodes:readonly {id:string}[];grid:{nearest:(origin:Position)=>number}}>();
+function junctionGrid(nodes:readonly {id:string}[],projected:ReadonlyMap<string,Position>){
+  const kept=grids.get(projected);
+  if(kept&&kept.nodes===nodes)return kept.grid;
+  if(!nodes.length)throw new Error('The street network has no junctions to attach to.');
+  const xs=new Float64Array(nodes.length),ys=new Float64Array(nodes.length);
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  nodes.forEach((n,i)=>{const p=projected.get(n.id)!;xs[i]=p[0];ys[i]=p[1];
+    x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);});
+  const side=Math.max(1,Math.ceil(Math.sqrt(nodes.length)));
+  // A millimetre at least: a network with no extent would otherwise make cells too small to count rings across.
+  const cell=Math.max((x1-x0)/side,(y1-y0)/side,1e-3);
+  const w=Math.floor((x1-x0)/cell)+1,h=Math.floor((y1-y0)/cell)+1;
+  // Each cell's junctions, in list order, by a counting sort.
+  const cellOf=(i:number)=>Math.min(h-1,Math.floor((ys[i]!-y0)/cell))*w+Math.min(w-1,Math.floor((xs[i]!-x0)/cell));
+  const start=new Uint32Array(w*h+1),members=new Uint32Array(nodes.length);
+  for(let i=0;i<nodes.length;i++)start[cellOf(i)+1]!++;
+  for(let c=0;c<w*h;c++)start[c+1]!+=start[c]!;
+  const fill=start.slice(0,w*h);
+  for(let i=0;i<nodes.length;i++)members[fill[cellOf(i)]!++]=i;
+  const grid={nearest(origin:Position):number{
+    const cx=Math.floor((origin[0]-x0)/cell),cy=Math.floor((origin[1]-y0)/cell);
+    let best=-1,bestD=Infinity;
+    const visit=(gx:number,gy:number)=>{
+      if(gx<0||gy<0||gx>=w||gy>=h)return;
+      const c=gy*w+gx;
+      for(let k=start[c]!;k<start[c+1]!;k++){const i=members[k]!,d=Math.hypot(xs[i]!-origin[0],ys[i]!-origin[1]);
+        if(d<bestD||d===bestD&&i<best){best=i;bestD=d;}}
+    };
+    // Rings wholly outside the grid hold nothing: start at the first that touches it, and walk only its cells inside.
+    const first=Math.max(0,cx<0?-cx:cx-(w-1),cy<0?-cy:cy-(h-1));
+    const reach=Math.max(Math.abs(cx),Math.abs(cx-(w-1)),Math.abs(cy),Math.abs(cy-(h-1)));
+    // A site so far off that its cell is not a whole number a computer can count in: every junction, measured.
+    if(!Number.isSafeInteger(reach)){for(let i=0;i<nodes.length;i++){const d=Math.hypot(xs[i]!-origin[0],ys[i]!-origin[1]);
+      if(d<bestD){best=i;bestD=d;}}return best;}
+    for(let r=first;r<=reach;r++){
+      // A cell in ring r or beyond is at least r-1 cells from the site, so nothing there is nearer than (r-1)*cell. One
+      // ring more is searched than that needs, so a junction rounded into the next cell on a boundary is still met.
+      if(r>first+1&&bestD<(r-2)*cell)break;
+      if(r===0){visit(cx,cy);continue;}
+      const xa=Math.max(cx-r,0),xb=Math.min(cx+r,w-1),ya=Math.max(cy-r+1,0),yb=Math.min(cy+r-1,h-1);
+      if(cy-r>=0)for(let x=xa;x<=xb;x++)visit(x,cy-r);
+      if(cy+r<h)for(let x=xa;x<=xb;x++)visit(x,cy+r);
+      if(cx-r>=0)for(let y=ya;y<=yb;y++)visit(cx-r,y);
+      if(cx+r<w)for(let y=ya;y<=yb;y++)visit(cx+r,y);
+    }
+    return best;
+  }};
+  grids.set(projected,{nodes,grid});
+  return grid;
 }
 function sites(input:PointCollection,max=100){if(!input?.features.length||input.features.length>max||input.features.some(f=>!f.geometry))throw new Error(`Use 1–${max} sites with known locations.`);return input.features;}
 function halfPlane(ring:Position[],a:Position,b:Position){

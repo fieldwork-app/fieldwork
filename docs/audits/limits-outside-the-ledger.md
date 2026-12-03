@@ -84,6 +84,26 @@ browsers, the practitioner set it at 6 million. It is in the ledger now (`layer-
 What this does not establish: real boundaries (uneven features, holes, many small parts), steps after the map
 (joins, overlap, clipping), a project saved and reopened at these sizes, or a machine with less memory.
 
+### 2026-12-03: `MAX_SNAP_SITES`, `MAX_ORIGINS` and `MAX_EDITS` pushed
+
+In Node, on a synthetic street grid (junctions 80 m apart) and a 250,000-row table, each cap lifted in a trial build
+only. Each went first to the code, not the brink: the time was spent repeating work, and three fixes removed it, each
+giving the same answers as before (tests compare them).
+
+| Limit | What took the time | Before | After |
+| --- | --- | --- | --- |
+| `MAX_SNAP_SITES` (100) | every junction measured from every site | 10,000 sites over 50,000 junctions: 31.8 s; 100,000 over 250,000: over 180 s | 0.07 s; 0.48 s |
+| `MAX_ORIGINS` (10) | the whole network loaded into the kernel again for each origin | 1,000 origins over 250,000 junctions, 30 minutes: 67.2 s | 3.8 s |
+| `MAX_EDITS` (2,000) | the log copied for each edit and filtered for each one taken back | 200,000 versions: 38.4 s | 26 ms |
+
+After the fixes, what grows is what is handed on. Reachability from 10,000 origins over 250,000 junctions took 31.9 s
+and returned 3.9 million junction points, 2.3 GB; 1,000 origins returned 396,000 in 3.8 s. 100,000 sites snapped in
+0.5 s. A million versions of edits replay in 139 ms and their statements in the run are 106 MB.
+
+What this does not establish: any of it in a browser tab, where the brink was found for polygon layers; the map or
+table drawing 3.9 million points; Data quality's dialog listing tens of thousands of versions; how much of the store
+an edit log takes. The caps are unchanged until the practitioner decides them.
+
 ## Capacity and time limits
 
 | Limit | File | Value | At the limit | Origin |
