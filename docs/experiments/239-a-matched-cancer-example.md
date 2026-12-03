@@ -68,9 +68,10 @@ with its exact interval and McNemar's test, are what the example will compute an
    and statsmodels rather than R, with the pairs counted from the rows, and with **Breslow and Day's own worked answer
    for these 63 pairs** (pages 167-168) as a third reading: 29/3 = 9.67, exact limits 3.0 and 49.6, p = 0.000005, the
    last being the continuity-corrected statistic's one-tailed p, half of Fieldwork's two-tailed 9.9e-6. It carries
-   two deliberate breaks, each rejected. Agrees; in the lab's
-   [pull request #2](https://github.com/digital-twin-ph/validation-lab/pull/2), for the practitioner to merge, then
-   pinned in `widgets/parity.json`. Fixture: `two-by-two-endometrial-001`, from `scripts/export-validation-fixture.mjs`.
+   two deliberate breaks, each rejected, and a third after Copilot's review (an exact test exported with a statistic).
+   Agrees. Merged by the practitioner as the lab's
+   [pull request #2](https://github.com/digital-twin-ph/validation-lab/pull/2) and pinned in `widgets/parity.json`
+   at the lab's 746f39e, 2026-12-02. Fixture: `two-by-two-endometrial-001`, from `scripts/export-validation-fixture.mjs`.
 
 ## What it is not
 

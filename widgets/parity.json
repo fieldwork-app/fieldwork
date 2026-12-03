@@ -3,7 +3,7 @@
   "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question.",
   "lab": {
     "repository": "https://github.com/digital-twin-ph/validation-lab",
-    "commit": "2ebc71552079bebb9b34461edbb07293c6d69a51",
+    "commit": "746f39ee270042201f9753231a9412b19a100319",
     "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:dive-deeper` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
   },
   "outcomes": {
@@ -1111,6 +1111,24 @@
       "ranAt": "2026-12-02T02:49:05.802704+00:00",
       "note": "The first run found a defect: Breslow-Day came out with no value over MERS's eight age classes, three holding no comparison; Fieldwork now passes only the strata that hold one, and agrees (1.93). The Greenland-Robins formula is written in the check from the paper; epiR, by other authors, guards against a misreading both share. Copilot's review of PR #16 then found what this check had also missed: a stratum where everyone is a case counts in the Mantel-Haenszel risk ratio (62/51, not 2). Both corrected; the case is in the fixture.",
       "notebook": "58-two-by-two-strata-vs-statsmodels.ipynb"
+    },
+    {
+      "widget": "urn:fieldwork:widget:two_by_two",
+      "coversRelease": "0.9.1",
+      "check": "59-endometrial-pairs",
+      "result": "content/results/check-59-endometrial-pairs.json",
+      "sha256": "94618598cfd1506defcaef5456eb4ad717e0873dc79171e556f7af0f1a3ec93c",
+      "external": [
+        "scipy 1.18.1",
+        "statsmodels 0.15.0",
+        "Breslow and Day, Statistical Methods in Cancer Research I (IARC, 1980), as printed"
+      ],
+      "criterion": "the discordant pairs equal; the matched odds ratio within 1e-12 and its exact interval within 1e-9 of Clopper-Pearson (scipy); McNemar within 1e-9 of statsmodels, the exact test within 1e-9 of scipy, mid-P within 1e-9 of the formula; Breslow and Day's printed figures at their printed precision",
+      "outcome": "agrees",
+      "measured": "63 matched sets of the endometrial cancer example: 29 pairs with only the case exposed, 3 with only the control; odds ratio 9.67 (3.00 to 49.59), as the book prints 9.67, 3.0, 49.6 and its p",
+      "ranAt": "2026-12-02T21:58:30.363490+00:00",
+      "note": "Three deliberate breaks are rejected: an odds ratio 1% high, the discordant pairs swapped, and an exact test exported with a statistic (added after Copilot's review of PR #2). Every set is one case and one control, so what Fieldwork does with any other set is not exercised.",
+      "notebook": "59-endometrial-pairs-vs-scipy.ipynb"
     }
   ],
   "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-dive-deeper.mjs refuses a heading the notebook does not actually carry."

@@ -121,7 +121,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      under 5 the summary says Fisher's exact test applies; no p value above the estimates, a recorded departure from an
      earlier engine of the practitioner's own. Wording settled first from STROBE (item 16), ICMJE and the ASA statement
      on p values, quoted exactly.
-  2. **Done 2026-12-02** except its lab check (experiment 239; example-1976-los-angeles-endometrial, pinned). The Los
+  2. **Done 2026-12-02** (experiment 239; example-1976-los-angeles-endometrial, pinned; lab check 59 merged and
+     pinned in widgets/parity.json the same day). The Los
      Angeles endometrial cancer example (below), an experiment first.
   3. **Done 2026-12-02** (Raster input 0.17.0). WorldPop's list moved to R2025A (item 6 below): the totals were already
      there (2026-11-11); added, age and sex and the 1 km files.
