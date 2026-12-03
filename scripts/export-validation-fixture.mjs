@@ -13,7 +13,7 @@
 //                   | sample-satellite-s5p-001 | lag-response-brazil-001 | regression-strata-brazil-001
 //                   | lag-models-brazil-001 | sea-level-heights-manila-001 | chains-hagelloch-001 | tree-hagelloch-001 | links-hagelloch-001 | scan-hagelloch-001 | detect-unusual-counts-001 | qr-links-001 | qr-mark-001 | georef-001 | mers-korea-001 | mers-epi-001
 //                   | population-districts-001 (needs POP_FILES)
-//                   | two-by-two-tests-001 | two-by-two-strata-001 | chains-mers-001 | rate-rio-001
+//                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {reprojectToCRS84,projectFromCRS84} from '../build/reproject.js';
@@ -68,7 +68,7 @@ import {computeRate,fromTable,rateTable as rateTableOf} from '../build/rate.js';
 import {gunzipSync} from 'node:zlib';
 import {deduplicatePoints,jaroWinkler,normaliseName} from '../build/deduplicate-points.js';
 import {runInThisContext} from 'node:vm';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 import {resolveRuleset} from '../build/rulesets.js';
 import {readAtPoints,OFF_SWATH_FACTOR,OFF_SWATH_FLOOR} from '../build/satellite-read.js';
 import {sampleTable,readerFor} from '../build/satellite-sample.js';
@@ -1651,7 +1651,7 @@ const builders={
         c3:'Over the period and the 2 before, the sum of max(0, C2 statistic - 1), the current period counted (Hutwagner 2003); signals above z(1 - 0.025). Threshold: the count that brings C3 to z, 0 when the 2 before already pass z. No value where any of the three has no statistic.',
         cusum:'m the mean of the first baselinePeriods; S = max(0, S + (x - m)/sqrt(m) - k) from the first period after; signals where S >= h; threshold the least whole count reaching h from the S before; with reset, S starts again at 0 after a signal. Refused where m is 0.',
         ewma:'m and sigma (n - 1) of the first baselinePeriods; Z from m, Z = lambda x + (1 - lambda) Z; limit m + L sigma sqrt(lambda/(2 - lambda) (1 - (1 - lambda)^(2i))), i from 1 at the first period watched; signals above the limit. Refused where sigma is 0.',
-        normalQuantile:'Fieldwork\'s own: an approximation refined against erfc, good to about 1e-7.'},
+        normalQuantile:'Wichura\'s AS 241, as R\'s qnorm, in the Rust kernel (kernel/src/surveillance.rs) since 2026-12-02; before, an approximation refined against erfc, good to about 1e-7.'},
       series,
       rReference:{source:r.source,C1:r.C1,C2:r.C2,C3:r.C3,cusum:r.cusum},
     },files:{}};
@@ -1996,6 +1996,7 @@ const builders={
     const {parseCSV}=await import('../build/input-data.js');
     const pins=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples;
     const lineList=(id,dir,path,columns)=>{const pin=pins.find(e=>e.id===id);
+      if(!existsSync(new URL(`../../${dir}/`,import.meta.url)))throw new Error(`${dir} is not on this machine beside this repository.`);
       const text=execFileSync('git',['-C',new URL(`../../${dir}/`,import.meta.url).pathname,'show',`${pin.commit}:${path}`],{maxBuffer:1<<30,env:OWN_REPO_ENV}).toString();
       const csv=parseCSV(text,1e6,1e9),at=Object.fromEntries(csv.headers.map((h,i)=>[h,i]));
       const rows=csv.rows.map(r=>({key:Object.fromEntries(columns.map(c=>[c,(r[at[c]]??'').trim()])),value:1}));
@@ -2035,11 +2036,34 @@ const builders={
       input:Object.fromEntries(cases.map(([name,,table])=>[name,table.rows])),
       output:{cases:output}},files:{}};
   },
+  async 'two-by-two-endometrial-001'(){
+    // THE MATCHED CANCER EXAMPLE'S PAIRS (experiment 239; lab check 59): the 63 pairs of the Los Angeles endometrial
+    // cancer example at its pinned commit, read with Fieldwork's CSV reader, computed as its Two-by-two step computes them.
+    const {execFileSync}=await import('node:child_process');
+    const {parseCSV}=await import('../build/input-data.js');
+    const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples.find(e=>e.id==='urn:fieldwork:example:los-angeles-endometrial-1976');
+    const dir='example-1976-los-angeles-endometrial',path='data/bdendo11.csv',columns=['set','d','est'];
+    if(!existsSync(new URL(`../../${dir}/`,import.meta.url)))throw new Error(`${dir} is not on this machine beside this repository.`);
+    const text=execFileSync('git',['-C',new URL(`../../${dir}/`,import.meta.url).pathname,'show',`${pin.commit}:${path}`],{maxBuffer:1<<30,env:OWN_REPO_ENV}).toString();
+    const csv=parseCSV(text,1e6,1e9),at=Object.fromEntries(csv.headers.map((h,i)=>[h,i]));
+    const rows=csv.rows.map(r=>({key:Object.fromEntries(columns.map(c=>[c,(r[at[c]]??'').trim()])),value:1}));
+    const request={exposureColumn:'est',exposed:'Yes',unexposed:'No',outcomeColumn:'d',caseValue:'1',nonCaseValue:'0',level:95,rowsAreSubjects:true,matchColumn:'set'};
+    const r=computeTwoByTwo({kind:'data-table',keys:columns,valueField:'n',rowCount:rows.length,missingValueCount:0,rows},request);
+    return {fixture:{
+      ...base('two-by-two-endometrial-001','two_by_two','Two-by-two table: matched pairs, the endometrial cancer example','src/two-by-two.ts#computeTwoByTwo; src/two-by-two-matched.ts'),
+      declaredParameters:{request,semantics:'Sets of one case and one control are pairs; the matched odds ratio is case-only over control-only pairs, with its exact interval at 95% from the binomial distribution of the discordant pairs; McNemar uncorrected and corrected.'},
+      source:`${dir} at ${pin.commit}, ${path}: the R package Epi's bdendo11, from Breslow and Day (IARC, 1980), Appendix III`,
+      input:{rows},
+      output:{pairs:r.matched.pairs,included:r.matched.included,sets:r.matched.sets,
+        estimates:r.estimates.filter(e=>/matched pairs/.test(e.name)).map(({name,value,lower,upper,method})=>({name,value,lower,upper,method})),
+        tests:r.tests.filter(t=>/McNemar|matched pairs/.test(t.name)).map(({name,statistic,twoTailed,method})=>({name,statistic,twoTailed,method}))}},files:{}};
+  },
   async 'chains-mers-001'(){
     // TRANSMISSION CHAINS ON THE MERS LINE LIST (2026-12-01, lab check 56), the step's own output and its input rows, as
     // the example repository pins them.
     const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples.find(e=>e.id==='urn:fieldwork:example:mers-korea-2015');
     const repo=new URL('../../example-2015-mers-korea/',import.meta.url).pathname;
+    if(!existsSync(repo))throw new Error('example-2015-mers-korea is not on this machine beside this repository.');
     const {execFileSync}=await import('node:child_process');
     const doc=JSON.parse(gunzipSync(execFileSync('git',['-C',repo,'show',`${pin.commit}:fieldwork-project.json.gz`],{maxBuffer:1<<30,env:OWN_REPO_ENV})));
     const {validateWorkflow}=await import('../build/core.js');
@@ -2065,6 +2089,7 @@ const builders={
     // table fetched as the example's build fetches it, and the step's records and result.
     const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples.find(e=>e.id==='urn:fieldwork:example:brazil-dengue-rj-2024');
     const repo=new URL('../../example-2024-brazil-dengue/',import.meta.url).pathname;
+    if(!existsSync(repo))throw new Error('example-2024-brazil-dengue is not on this machine beside this repository.');
     const {execFileSync}=await import('node:child_process');
     const doc=JSON.parse(gunzipSync(execFileSync('git',['-C',repo,'show',`${pin.commit}:fieldwork-project.json.gz`],{maxBuffer:1<<30,env:OWN_REPO_ENV})));
     const w=structuredClone(doc.workflows.find(x=>x.document.name==='Where was incidence highest?').document);

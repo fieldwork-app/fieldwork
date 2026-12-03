@@ -142,17 +142,17 @@ export async function openIdentityFile(file:string,passphrase:string):Promise<Op
  *  same profile and signing key, a new encryption key, sealed again with the same passphrase. Null where the file has
  *  one already. The person keeps the new file in place of the old. */
 export async function addSealingKey(file:string,passphrase:string):Promise<{file:string;identity:OpenIdentity}|null>{
-  const {inner,iterations}=await unseal(file,passphrase);
+  const {inner}=await unseal(file,passphrase);
   if(inner.sealing)return null;
   const sealing=await newSealingKeys();
-  return {file:await seal({...inner,sealing},passphrase,iterations),
+  return {file:await seal({...inner,sealing},passphrase,KDF_ITERATIONS),
     identity:await openFrom(inner.profile,inner.key.algorithm,inner.key.publicKey,inner.key.privateKey,sealing)};
 }
 
 /** A CHANGED PROFILE, SEALED AGAIN: the same key, a new salt. The opened key cannot be read back out of the session,
  *  so a change needs the file and its passphrase again, and gives a new file to keep in place of the old. */
 export async function updateIdentityFile(file:string,passphrase:string,change:{avatar?:AvatarChoice|null;affiliations?:Affiliation[];orcid?:string|null}):Promise<{file:string;identity:OpenIdentity}>{
-  const {inner,iterations}=await unseal(file,passphrase);
+  const {inner}=await unseal(file,passphrase);
   for(const a of change.affiliations??[])if(a.ror&&!validRor(a.ror))throw new Error(`${a.ror} is not a ROR ID: its checksum does not match.`);
   // AN ORCID iD ADDED LATER (2026-11-19): a colleague made his file without one, and making a new file would make a new key.
   // Left out of the change it is kept; empty or null removes it.
@@ -166,15 +166,24 @@ export async function updateIdentityFile(file:string,passphrase:string,change:{a
   // A file without a key for sealed files gains one here too (the export encryption audit).
   const sealing=inner.sealing??await newSealingKeys();
   const next={profile,key:inner.key,sealing};
-  return {file:await seal(next,passphrase,iterations),identity:await openFrom(profile,inner.key.algorithm,inner.key.publicKey,inner.key.privateKey,sealing)};
+  // AT FIELDWORK'S ROUNDS, whatever the file had: a file with few keeps them no longer (the independent review, encryption-3).
+  return {file:await seal(next,passphrase,KDF_ITERATIONS),identity:await openFrom(profile,inner.key.algorithm,inner.key.publicKey,inner.key.privateKey,sealing)};
 }
 
-async function unseal(file:string,passphrase:string):Promise<{inner:Inner;iterations:number}>{
+/** The rounds a file asks for, within what Fieldwork writes: more would take minutes to open with no way to cancel. */
+export function roundsWithin(rounds:number,most:number,what:string):number{
+  if(!Number.isSafeInteger(rounds)||rounds<1)throw new Error(`This ${what} does not say how its key is derived.`);
+  if(rounds>most)throw new Error(`This ${what} asks for ${rounds.toLocaleString('en')} rounds of key derivation, more than the `
+    +`${most.toLocaleString('en')} Fieldwork uses: it was not made by Fieldwork, and is not opened.`);
+  return rounds;
+}
+async function unseal(file:string,passphrase:string):Promise<{inner:Inner}>{
   let outer:{format?:unknown;kdf?:{iterations?:unknown;salt?:unknown};cipher?:{iv?:unknown};data?:unknown};
   try{outer=JSON.parse(file);}catch{throw new Error('This is not an identity file: it is not JSON.');}
   if(outer?.format!==IDENTITY_FORMAT||typeof outer.data!=='string'||typeof outer.kdf?.salt!=='string'
     ||typeof outer.kdf?.iterations!=='number'||typeof outer.cipher?.iv!=='string')
     throw new Error(`This is not a Fieldwork identity file (${IDENTITY_FORMAT}).`);
+  roundsWithin(outer.kdf.iterations,KDF_ITERATIONS,'identity file');
   let inner:{profile?:IdentityProfile;key?:{algorithm?:SigningAlgorithm;publicKey?:string;privateKey?:string};sealing?:{publicKey?:unknown;privateKey?:unknown}};
   try{
     const key=await passphraseKey(passphrase,unb64(outer.kdf.salt),outer.kdf.iterations);
@@ -188,7 +197,7 @@ async function unseal(file:string,passphrase:string):Promise<{inner:Inner;iterat
   const sealing=typeof inner.sealing?.publicKey==='string'&&typeof inner.sealing.privateKey==='string'
     ?{sealing:{publicKey:inner.sealing.publicKey,privateKey:inner.sealing.privateKey}}:{};
   return {inner:{profile:{...profile,...(isAvatarChoice(avatar)?{avatar}:{})},
-    key:{algorithm,publicKey:inner.key.publicKey,privateKey:inner.key.privateKey},...sealing},iterations:outer.kdf.iterations};
+    key:{algorithm,publicKey:inner.key.publicKey,privateKey:inner.key.privateKey},...sealing}};
 }
 
 /** WHAT OF A NOTE IS SIGNED: its content, in one canonical form (keys sorted, no whitespace), so the same note signs the

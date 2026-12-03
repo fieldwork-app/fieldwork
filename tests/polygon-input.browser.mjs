@@ -140,8 +140,9 @@ test('the extract path states its box, and offers the extract that covers it',as
   // Asserted as the BOX rather than as a sentence about it. The guided panel of 2026-10-29 says
   // "Reading <box>" and dropped the prose that named the margin; what matters is that the box a
   // reader is shown actually widened, and per axis -- a degree of longitude is shorter than a
-  // degree of latitude at 51.5 north, so the two sides move by different amounts.
-  await expect(page.locator('#polygon-config')).toContainText('-0.2273, 51.4570');
+  // degree of latitude at 51.5 north, so the two sides move by different amounts. On the WGS84 ellipsoid: GeographicLib
+  // 2.2.0's Direct, 5,000 m south and west of the box's corner, gives 51.4571 and -0.2270.
+  await expect(page.locator('#polygon-config')).toContainText('-0.2270, 51.4571');
   await expect(page.locator('#polygon-config')).not.toContainText('-0.1550, 51.5020, -0.1190');
 });
 

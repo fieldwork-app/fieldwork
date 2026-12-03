@@ -144,3 +144,36 @@ test('Sentinel-5P files read several at once keep their order; a failure is retr
   await assert.rejects(readFiles([item(2)],reader,points,()=>{},{retryMs:1},async()=>{throw new Error('Failed to fetch');}),
     /S5P\.2: Failed to fetch \(after 3 attempts\)/);
 });
+
+/** ONE FILE FAILS, THE RUN STOPS (the independent review of 2026-12-02, worker-2): the other lanes went on reading every
+ *  remaining file after the run had already failed, downloads and workers nobody would see. Files already in flight
+ *  finish; none is started after. */
+test('after one file fails, no other file is started',async()=>{
+  const {readFiles,clearFileCache}=await import('../build/satellite-sample-reader.js');
+  const reader={variable:'no2',token:null};
+  const item=i=>({id:`S5P.${i}`,datetime:'2023-06-01T18:00:00Z',files:[{key:'netcdf',href:`https://x/${i}.nc`,type:'application/netcdf'}],assets:{}});
+  const items=Array.from({length:20},(_,i)=>item(i));
+  clearFileCache();
+  const started=[];
+  const read=async url=>{const i=Number(/\/(\d+)\.nc/.exec(url)[1]);started.push(i);
+    await new Promise(r=>setTimeout(r,i===0?1:20));if(i===0)throw new Error('Failed to fetch');return {pixels:[]};};
+  await assert.rejects(readFiles(items,reader,[{id:'a',lon:0,lat:0}],()=>{},{concurrency:3,attempts:1},read),/S5P\.0/);
+  await new Promise(r=>setTimeout(r,200));
+  assert.deepEqual(started.sort((a,b)=>a-b),[0,1,2],`started ${started.length} files of 20`);
+});
+
+/** A READ THAT NEVER ANSWERS ENDS (the independent review of 2026-12-02, worker-3): a stalled server left the run busy with
+ *  no end. The worker is stopped after the time allowed, and the file is tried again or named. */
+test('a file whose reading worker never answers is stopped and named',async()=>{
+  const {readFiles,clearFileCache}=await import('../build/satellite-sample-reader.js');
+  const workers=[];
+  globalThis.Worker=class{constructor(){this.terminated=false;workers.push(this);}postMessage(){}terminate(){this.terminated=true;}};
+  try{
+    clearFileCache();
+    const item={id:'S5P.stalled',datetime:'2023-06-01T18:00:00Z',files:[{key:'netcdf',href:'https://x/s.nc',type:'application/netcdf'}],assets:{}};
+    const said=await Promise.race([readFiles([item],{variable:'no2',token:null},[{id:'a',lon:0,lat:0}],()=>{},{attempts:1,timeoutMs:50})
+      .then(()=>'read',e=>e.message),new Promise(r=>setTimeout(()=>r('still busy after 2 s'),2000))]);
+    assert.match(said,/S5P\.stalled: .*did not answer within/);
+    assert.equal(workers.length,1);assert.equal(workers[0].terminated,true);
+  }finally{delete globalThis.Worker;}
+});

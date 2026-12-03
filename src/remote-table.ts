@@ -1,4 +1,5 @@
 import {unzipSync} from 'fflate';
+import {unzipBounded} from './zip-bounded.js';
 import {contentHash} from './project-files.js';
 import type {Workflow} from './types.js';
 
@@ -72,7 +73,7 @@ export function tablesInArchive(bytes:Uint8Array):string[]{
   return names;
 }
 export function archiveEntry(bytes:Uint8Array,entry:string):Uint8Array<ArrayBuffer>{
-  const found=unzipSync(bytes,{filter:file=>file.name===entry})[entry];
+  const found=unzipBounded(bytes,file=>file.name===entry)[entry];
   if(!found)throw new Error(`The archive holds no file "${entry}".`);
   return new Uint8Array(found);
 }

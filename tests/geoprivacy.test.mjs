@@ -123,3 +123,17 @@ test('a saved Compare point sets opens as its parts, and they give the distances
   assert.deepEqual(made.nodes.filter(n=>n.type==='mean_center').map(n=>n.id).sort(),['compare-moved-center','compare-original-center','moved-center','original-center']);
   assert.deepEqual(made.edges.filter(e=>e.to==='compare-original-center').map(e=>e.from),['locations']);
 });
+
+/** IDS MADE BY A MIGRATION STAY WITHIN 80 CHARACTERS (an outside review of 0.203 to 0.210, 2026-12-02): Compare point
+ *  sets' parts were named by joining two IDs, so a step with a long ID opened as a workflow validation refused. */
+test('a saved Compare point sets with a long ID opens, its new IDs within 80 characters and its connections kept',async()=>{
+  const long='compare-'+'x'.repeat(52),w=savedWithCompare();
+  for(const n of w.nodes)if(n.id==='compare')n.id=long;
+  for(const e of w.edges){if(e.to==='compare')e.to=long;if(e.from==='compare')e.from=long;}
+  const opened=validateWorkflow(w);
+  for(const x of [...opened.nodes,...opened.edges])assert.ok(x.id.length<=80&&/^[a-zA-Z0-9_-]+$/.test(x.id),x.id);
+  const stacked=opened.nodes.find(n=>n.id===long);
+  assert.equal(stacked.type,'append_rows');
+  assert.equal(opened.edges.filter(e=>e.to===long).length,3,'its three distances still feed it');
+  for(const e of opened.edges)assert.ok(opened.nodes.some(n=>n.id===e.from)&&opened.nodes.some(n=>n.id===e.to),`${e.id} joins two steps`);
+});

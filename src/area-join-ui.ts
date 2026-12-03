@@ -7,7 +7,7 @@ import type {Escape,WorkflowNode} from './types.js';
 import {wideCells} from './data-table-ui.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {recordsSaid,type DataTable} from './data-table.js';
-import {joinTableToAreas,proposeKeyColumn,type AreaJoinResult} from './area-join.js';
+import {joinTableToAreas,oneColumnOf,proposeKeyColumn,type AreaJoinResult} from './area-join.js';
 export {proposeKeyColumn};
 import {openConfigDialog} from './config-dialog.js';
 import {PREVIEW_ROWS} from './long-tables.js';
@@ -149,7 +149,7 @@ export function openJoinConfig(view:JoinConfigView,esc:Escape):void{
 /** The draft the dialog opens on: the step's settings, with the column proposed where none is chosen. */
 export function joinDraftOf(p:JoinParams,table:DataTable|undefined,parts:Part[]|undefined,columns:string[]):JoinDraft{
   const draft:JoinDraft={keyField:p.keyField,normalisation:p.normalisation??'fuzzy',frameField:p.frameField??'',categoryField:p.categoryField??'',valueColumn:p.valueColumn??''};
-  if(!draft.keyField&&table&&parts){const proposed=proposeKeyColumn(table,parts,columns,draft.normalisation);
+  if(!draft.keyField&&table&&parts){const proposed=proposeKeyColumn(oneColumnOf(table,draft.valueColumn),parts,columns,draft.normalisation);
     if(proposed){draft.keyField=proposed.column;draft.proposed=proposed.named;draft.proposedRows=proposed.rows;}}
   return draft;
 }

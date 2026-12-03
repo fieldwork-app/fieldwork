@@ -1,3 +1,4 @@
+import {metresNorth} from './earth.js';
 import type {Boundary} from './types.js';
 import type {Network, NetworkTravelMode} from './catchments.js';
 import {geometryBounds} from './study-area.js';
@@ -90,7 +91,7 @@ export async function loadEngine(fetcher:typeof fetch=fetch):Promise<Engine>{
 export async function networkInWorker(bytes:Uint8Array,request:ExtractRequest):Promise<Network>{
   const worker=new Worker('./build/street-engine-worker.js');
   const [west,south,east,north]=geometryBounds(request.boundary);
-  const margin=(request.marginM??0)/111195;
+  const margin=(request.marginM??0)/metresNorth((south+north)/2);
   try{
     const {nodes,edges,junctions}=await new Promise<{nodes:Float64Array;edges:Float64Array;junctions:number}>((resolve,reject)=>{
       worker.onmessage=({data})=>{

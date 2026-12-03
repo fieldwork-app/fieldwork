@@ -1,6 +1,6 @@
 # 237 · Tests inside Two-by-two
 
-_Created 2026-12-01 · Updated 2026-12-01_
+_Created 2026-12-01 · Updated 2026-12-02_
 
 **Status:** tried. Steps 1 to 3 built in 0.211.0 (Two-by-two 0.9.0); all three compared in the Validation Lab (checks 55
 and 58).
@@ -52,6 +52,37 @@ analysis package FETP trainees are taught on, not in a widget of their own. Reco
 | Step 3: matched odds ratio and its exact interval, McNemar uncorrected and corrected, exact and mid-P p values, on 15 and 5 discordant pairs | statsmodels' `mcnemar`, scipy's `beta` and `binom` | Lab check 58: agrees |
 
 All on Chromium and WebKit in their browser tests (`tests/two-by-two-strata.browser.mjs`, `tests/study-design-dialog.browser.mjs`).
+
+## The tests folded under the estimates, 2026-12-02 (0.212 item 1)
+
+The practitioner, 2026-12-02, said that an earlier engine of their own prefers confidence intervals to p values in its
+two-by-two, and asked what the convention for Fisher's p is in epidemiology papers; then: *"Agree on settling wording
+from references."* The earlier engine's two-by-two was read: estimates first, each with its interval; the tests in a
+closed **Statistical tests** section; and one p value promoted, Fisher's two-tailed p, on a card of its own beside the
+estimates.
+
+**What the references say, quoted exactly** (read 2026-12-02):
+
+- STROBE, item 16(a): *"Give unadjusted estimates and, if applicable, confounder-adjusted estimates and their
+  precision"*; its explanation: *"Estimates should be given with confidence intervals."* and, of item 14(a),
+  *"significance tests should be avoided in descriptive tables"*. Vandenbroucke JP et al., PLoS Medicine 2007;4(10):e297,
+  [open](https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.0040297). STROBE does not, in what was
+  read, say intervals are preferred to p values; this record does not say it does.
+- ICMJE recommendations, Methods, iii. Statistics: *"quantify findings and present them with appropriate indicators of
+  measurement error or uncertainty"* and *"Avoid relying solely on statistical hypothesis testing"*.
+  [icmje.org](https://www.icmje.org/recommendations/browse/manuscript-preparation/preparing-for-submission.html), page
+  undated.
+- The ASA's 2016 statement on p values (Wasserstein and Lazar, The American Statistician 70(2)) was not read: the
+  publisher's page refused the reader (HTTP 403), and the other copy known is a PDF, not fetched. It is not quoted.
+
+**What changed.** The tests sit in a closed **Statistical tests** section under the estimates, in the results panel and
+the write-up figure alike; no p value stands above an estimate. Where the smallest expected count is under 5 the
+label says so and names Fisher's exact test, so a reader who opens it goes to that row. The receipt and the Methods
+note carry every test as before. Test: `tests/tests-fold-under-the-estimates.test.mjs`.
+
+**A recorded departure.** Fisher's p is not promoted beside the estimates, as the earlier engine promotes it. A lone p
+on a card invites being read as the verdict, which ICMJE's *"Avoid relying solely"* warns against; the label that names
+Fisher's test where counts are small gives the reader the test they expect without promoting a p value.
 
 ## What it is not
 

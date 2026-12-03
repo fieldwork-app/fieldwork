@@ -3,6 +3,115 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.212.0 — 2026-12-03
+
+- **Fixed, from an outside review of the 0.203 to 0.210 modules** (pasted by the practitioner, 2026-12-02; each finding
+  checked against the code first, each fixed with a test that failed before):
+  - A kept literature search is validated when a workflow opens; a saved file's counts had reached Configure's markup
+    and the receipt's N3 unescaped (Find literature for terms 0.4.1).
+  - Lock forgets the passphrase held for adding a backup key; afterwards adding the key had opened the identity again.
+  - A Supabase secret key with spaces around it is refused, and every secret is saved trimmed.
+  - A workflow holding a Not retrieved decision opens, and Configure reads a decision with the retired reason
+    (Appraise works 0.1.1).
+  - IDs a migration makes stay within 80 characters: Compare point sets' parts, named by joining two IDs, had made a
+    workflow validation refused.
+  - Join table to area finds a wide file's key column on one of its columns (0.9.1).
+  - A project imported without some of its data keeps the references to it; clearing a step's data still drops its
+    reference; a large search's or appraisal's key is made once rather than on every save.
+  - Credentials' Check sends a GitHub, OpenAlex, Esri or CARTO key only to the address Fieldwork uses it at.
+  - Not taken: the review's earlier (v0.202) findings it says are still live; their list is not in the repository.
+- **Fixed, from an independent review of five areas** (`docs/audits/independent-review-2026-12-02.md`; each with a test
+  that failed before):
+  - A member's key that came in a shared project's file is no longer sealed for on the next save just because it is
+    there: anyone who can write to the repository could put one in, signed by a key in the same entry or given by
+    nobody in particular. A key is sealed for when the member's GitHub account publishes their identity's signing key,
+    or when the person saving confirms its print under People (pasting a key confirms it). The save names any key left
+    out; keys this device sealed for before stay confirmed.
+  - A release no longer discards the street network's kept OpenStreetMap downloads and their retrieval dates: the
+    service worker clears earlier builds of Fieldwork only.
+  - A Stata file whose observation count does not fit in it is refused, saying what it claims; one had come in as
+    3,000,000 empty rows.
+  - A GeoTIFF whose GeoKey directory claims more keys than it holds is read for the keys it holds; a tiny crafted file
+    had frozen the tab.
+  - A compressed project or encrypted package stops expanding as soon as it passes the 500 MB that may be read back
+    in; it had been expanded whole first, so 1 MB of gzip could take gigabytes of memory before it was refused.
+  - An Excel workbook, a KMZ or a downloaded table's archive that says it expands past 500 MB is refused before it is
+    expanded; a 196 KB workbook had held 2 GB. A workbook with a cell past column XFD, the last Excel has, is refused as
+    damaged: one cell address had made a table 12 million columns wide.
+  - Sample satellite files at points stops starting files once one has failed; the other lanes had gone on reading every
+    remaining file for a run that had already stopped.
+  - An identity file or sealed file asking for more key-derivation rounds than the 600,000 Fieldwork writes is refused
+    at once; it had taken minutes to open with no way to cancel. Every change to an identity file seals it again at
+    600,000 rounds, so a file with fewer no longer keeps them.
+  - A new version of Fieldwork waits until Reload is pressed: it had taken over open pages at once and removed the files
+    their running code still asked for. And a page fetched while online is no longer kept in the old version's offline
+    copy, where it could start offline asking for files that copy did not hold.
+  - A satellite file that does not answer within 120 s is stopped and tried again, then named; a stalled server had left
+    the run busy with no end.
+  - A failure inside Fieldwork's own computing core now stops with an error instead of spinning the tab for ever. Nothing
+    Fieldwork sends it reaches one today.
+  - **This computer is shared**, a new box in the Identity and Credentials dialogs, off by default: checked, nothing is
+    kept through a reload and what was kept is removed. Unchecked, the dialogs now say plainly that anyone who copies
+    the browser's files while unlocked could read the copy kept there; the code had said such a copy was unreadable. A
+    kept copy past its 15 minutes is removed when Fieldwork starts and each minute after (the practitioner,
+    2026-12-02).
+- **Two-by-two's tests fold under the estimates** (0.9.1): a closed **Statistical tests** section, in the results
+  panel and the write-up figure, with no p value above an estimate. Where the smallest expected count is under 5 its
+  label says Fisher's exact test applies. Wording from STROBE and ICMJE, quoted in experiment 237; the departure from an
+  earlier engine of the practitioner's own, which promotes Fisher's p, is recorded there.
+- **Read a paper and keep passages from it** (Appraise works 0.2.0, experiment 240): an open-access article Europe PMC
+  holds is read by section inside the dialog, on asking; words selected in it are kept as a quote with their section,
+  licence, your name and the time, and your own note is written from it.
+- **Appraisal summaries** (0.1.1), named by the practitioner: the step after Appraise works that makes one of its
+  tables (authors, countries, journal by year, decisions), until now *Table of appraised works*. The step on the canvas
+  shows which summary it makes.
+- **Appraise works without a run**: Configure… reads the works from the connected search, so a workflow ending at
+  Appraise works, which cannot run because it displays nothing, is appraised all the same.
+- **The Earth is the WGS84 ellipsoid**, stated once in the kernel: metres in a degree at each latitude, and a raster
+  cell's area, wherever Fieldwork converts between degrees and metres. Travel time over ground and raster densities move
+  by up to about 0.7%; MODIS files keep MODIS's own sphere. Distances between places, areas, a point's buffer and the
+  study area's circle are geodesics on the ellipsoid (Karney's method, GeographicLib's), where a sphere was used:
+  distances and areas move by up to about 0.6%. Turf still buffers lines and areas on its sphere.
+- **Street network searches in the kernel**: Reachable junctions, the isochrone and the nearest-target search share one
+  search with a heap, the same answers; 40,000 junctions in 26 ms where the old search took 17 seconds.
+- **One test of where a point stands to an area**, in the kernel: inside, on the boundary or outside, the same answers as
+  before, for clipping points, coverage, facility records and the raster cell test; a grid's points on the line now count.
+- **One rule for which cells an area holds**, in the kernel: Sample a raster over areas, held or streamed, the study area's
+  cells in raster panels, and the walkthrough, all by it. Same totals; the median of a held raster found by the kernel.
+- **Travel time over ground computed by the kernel** (0.2.0): the walk runs in the Rust kernel, twice as fast; a
+  diagonal step takes the mean width of its two rows, so minutes move by up to 0.09% over 20 degrees of latitude.
+- **Detect unusual counts: the same season in earlier years** (0.4.0): Farrington flexible, with its defaults or
+  Noufaily's settings, and the CDC's historical limits, checked against R's `surveillance` to 1e-7 with the same
+  signals. One `surveillance` behaviour is kept and said: its dispersion after reweighting (experiment 228). Every
+  method, EARS, CUSUM and EWMA included, is now computed by the Rust kernel.
+- **Two-by-two's figure laid out as tables** (the practitioner, 2026-12-02, a screenshot): inset from the panel's edge,
+  each table as wide as its content, and each count of the pairs, strata and estimates in its own cell of its row.
+- **WorldPop by age and sex, and at 1 km** (Raster input 0.17.0): Configure… offers, beside everyone of all ages, one sex
+  and age group (under 1, 1 to 4, then five-year groups to 90 and over), and each at 100 m or 1 km, the file WorldPop
+  lists, cited by its own dataset. A downloaded one is recognised by its name.
+- **A matched cancer worked example:** endometrial cancer in Los Angeles, 63 cases each with one control (Breslow and
+  Day, 1980, as the R package `Epi` carries it): oestrogen use in the pairs, the matched odds ratio 9.67 with its exact
+  interval 3.00 to 49.59, which Breslow and Day print by hand (experiment 239).
+- **Fixed, Safari (the practitioner, 2026-12-02, on 0.211.0, a screenshot):** a detached manual over a dialog, such as
+  Credentials, was cut off at the dialog's edge. Inside a dialog the manual is now shown in the browser's top layer,
+  where nothing clips it, and is set beside the dialog (left, right, below or above, whichever has room) so it does not
+  cover the dialog's buttons. Checked in Chromium and in Playwright's WebKit, which never showed the clipping, and
+  confirmed fixed in Safari by the practitioner on 2026-12-02.
+- **Fixed, from Copilot's last review of PR #16, folded into 0.212:** the Methods note describes each exact test as it
+  is computed: Fisher's one-tailed p as the smaller tail and its two-tailed p as every table as probable as the one
+  observed or less; the mid-P p as one-tailed, the smaller tail with the observed table counted at half (it had been
+  described by the two-tailed ranking, which at 3, 1, 1, 3 gives 0.3714 where 0.1286 is reported); the matched tests
+  as binomial over the discordant pairs. Two-by-two 0.9.1; nothing computed changes.
+- **Fixed, from Copilot's review of #17:** a zip's stored entries (not compressed) are charged the bytes actually copied,
+  so entries claiming one byte each, or several entries pointing at one stored payload, can no longer hold more than
+  the 500 MB a file may expand to. A compressed entry is cut off at the size it claims, so it could not.
+- **Fixed, the nightly WebKit check on main** (failing since 0.211): it never reached a browser test, because five
+  validation fixtures read the MERS, Brazil dengue and Los Angeles examples at their pinned commits and CI did not check
+  those out. It now does, and a builder whose example is absent says so and is skipped by name, as the others are.
+  Two WebKit tests that failed in some runs and not others now wait for what they read: a chart drawn after Results
+  opens, and a dialog opened before the window is narrowed. Three browser tests that held the sphere now take
+  GeographicLib's WGS84 values.
+
 ## 0.211.0 — 2026-12-01
 
 - **Strata and matched pairs inside Two-by-two** (experiment 237, steps 2 and 3). **Stratify by** gives a table per

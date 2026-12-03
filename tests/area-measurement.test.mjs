@@ -7,11 +7,14 @@ import {clipPointsToArea,clipPointsReceipt} from '../build/clip-points.js';
 import {clipExercise} from './fixtures/workflows.mjs';
 import {executeWorkflow,executionPlan,validateWorkflow} from '../build/core.js';
 const close=(actual,expected)=>assert.ok(Math.abs(actual-expected)<=Math.max(1,Math.abs(expected))*1e-10,`${actual} differs from ${expected}`);
-test('spherical area agrees with analytic latitude-longitude rectangle and respects polygon shape',()=>{
-  const box=bboxPolygon(0,0,1,1),expected=6371008.8**2*(Math.PI/180)*Math.sin(Math.PI/180);
+// THE AREA ON THE WGS84 ELLIPSOID, edges geodesics (gis-kernel-6, 2026-12-02; on a sphere of 6,371,008.8 m before). The
+// expected values are GeographicLib 2.2.0's JavaScript PolygonArea, run on 2026-12-02, not Fieldwork's own output.
+test('the area on the ellipsoid is GeographicLib\'s, and respects polygon shape',()=>{
+  const box=bboxPolygon(0,0,1,1),expected=12308778361.469452;
   close(calculateArea(box).squareMetres,expected);
   close(calculateArea({type:'Polygon',coordinates:[box.coordinates[0].toReversed()]}).squareMetres,expected);
-  close(calculateArea({type:'Polygon',coordinates:[[[0,0],[1,0],[0,1],[0,0]]]}).squareMetres,expected/2);
+  close(calculateArea({type:'Polygon',coordinates:[[[0,0],[1,0],[0,1],[0,0]]]}).squareMetres,6154854786.7214308);
+  close(calculateArea(bboxPolygon(.25,.25,.75,.75)).squareMetres,3077164136.6545801);
   const inner=bboxPolygon(.25,.25,.75,.75);
   close(calculateArea({type:'Polygon',coordinates:[box.coordinates[0],inner.coordinates[0]]}).squareMetres,expected-calculateArea(inner).squareMetres);
   close(calculateArea({type:'MultiPolygon',coordinates:[box.coordinates,bboxPolygon(2,0,3,1).coordinates]}).squareMetres,2*expected);
@@ -40,7 +43,10 @@ test('area computation requires a boundary, shares its identity, and never uses 
   assert.ok(!studyAreaN3(w.nodes[0]).facts.includes('hasMetricArea'));
   w.nodes[1].params.unit='acre';assert.equal((await run()).outputs[0].measurement.squareMetres,measurement.squareMetres);
   w.nodes[0].params.geometry=bboxPolygon(25.89,-24.7,25.9,-24.68);
-  close((await run()).outputs[0].measurement.squareMetres,measurement.squareMetres/2);
+  // Half as wide, half the area to 1e-8: the box's north and south edges are geodesics, which bow towards the pole, so
+  // the two halves differ in the ninth figure.
+  const half=(await run()).outputs[0].measurement.squareMetres;
+  assert.ok(Math.abs(half-measurement.squareMetres/2)<=1e-8*half,`${half} against ${measurement.squareMetres/2}`);
   w.edges[0].from='measure';assert.throws(()=>validateWorkflow(w),/Incompatible/);
 });
 

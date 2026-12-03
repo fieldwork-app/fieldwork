@@ -1240,7 +1240,7 @@
   {
    "id": "urn:fieldwork:widget:join_table_to_area",
    "nodeType": "join_table_to_area",
-   "currentVersion": "0.9.0",
+   "currentVersion": "0.9.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -1296,6 +1296,11 @@
      "version": "0.9.0",
      "path": "widgets/releases/join_table_to_area/0.9.0.json",
      "sha256": "60f45d8a071a341022f10511c3fe4e133cf3df69be4a67a260f89eff1910e0c2"
+    },
+    {
+     "version": "0.9.1",
+     "path": "widgets/releases/join_table_to_area/0.9.1.json",
+     "sha256": "040c2994b07d19d271e6ca1b4c8a4f0eb7d1e22cff5d567310c69fbfb5460c44"
     }
    ]
   },
@@ -2257,7 +2262,7 @@
   {
    "id": "urn:fieldwork:widget:raster_input",
    "nodeType": "raster_input",
-   "currentVersion": "0.16.0",
+   "currentVersion": "0.17.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2383,6 +2388,11 @@
      "version": "0.16.0",
      "path": "widgets/releases/raster_input/0.16.0.json",
      "sha256": "acb23cf11aa1919d31ead75fcf01a4fddeceebea578bf4c470430ffcb1e44014"
+    },
+    {
+     "version": "0.17.0",
+     "path": "widgets/releases/raster_input/0.17.0.json",
+     "sha256": "e6ace7d0dce81730fd986786cc233cbfdb60cc0b3d43036237bb6a95b2410145"
     }
    ]
   },
@@ -3581,7 +3591,7 @@
   {
    "id": "urn:fieldwork:widget:two_by_two",
    "nodeType": "two_by_two",
-   "currentVersion": "0.9.0",
+   "currentVersion": "0.9.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -3657,6 +3667,11 @@
      "version": "0.9.0",
      "path": "widgets/releases/two_by_two/0.9.0.json",
      "sha256": "f497550d36be58f5f9bc31689e95792cd9d39892b412b2fd5e7e668f422a21c7"
+    },
+    {
+     "version": "0.9.1",
+     "path": "widgets/releases/two_by_two/0.9.1.json",
+     "sha256": "2070e24b4c23efca2a7143f2200f58a517eec8a320fab2b5f081d437db6436a6"
     }
    ]
   },
@@ -3972,7 +3987,7 @@
   {
    "id": "urn:fieldwork:widget:detect_unusual_counts",
    "nodeType": "detect_unusual_counts",
-   "currentVersion": "0.3.1",
+   "currentVersion": "0.4.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3993,6 +4008,11 @@
      "version": "0.3.1",
      "path": "widgets/releases/detect_unusual_counts/0.3.1.json",
      "sha256": "2415b545ee966ece1deaaeaff121ead1bb4b7ecaf8584d730a99ade4ba13578b"
+    },
+    {
+     "version": "0.4.0",
+     "path": "widgets/releases/detect_unusual_counts/0.4.0.json",
+     "sha256": "95644da68d21119886c3df7e7d901ee0fe8876a3c84824ea5e8264e38cf35a6f"
     }
    ]
   },
@@ -4031,19 +4051,24 @@
   {
    "id": "urn:fieldwork:widget:travel_over_ground",
    "nodeType": "travel_over_ground",
-   "currentVersion": "0.1.0",
+   "currentVersion": "0.2.0",
    "releases": [
     {
      "version": "0.1.0",
      "path": "widgets/releases/travel_over_ground/0.1.0.json",
      "sha256": "92efed7fa0382c6e88b39377de28c9d641371580e7cc7bc0b00b5587a90af2bb"
+    },
+    {
+     "version": "0.2.0",
+     "path": "widgets/releases/travel_over_ground/0.2.0.json",
+     "sha256": "311978221f7f0cb1dc5a286fd8c150d2d4be381adede94aa868b2c976af7bb99"
     }
    ]
   },
   {
    "id": "urn:fieldwork:widget:find_literature_for_terms",
    "nodeType": "find_literature_for_terms",
-   "currentVersion": "0.4.0",
+   "currentVersion": "0.4.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -4064,6 +4089,11 @@
      "version": "0.4.0",
      "path": "widgets/releases/find_literature_for_terms/0.4.0.json",
      "sha256": "b1d0e8adc4dcd01d400f9fa3a0701debb1fb34db287c48d6d6f0ba3176ba4de3"
+    },
+    {
+     "version": "0.4.1",
+     "path": "widgets/releases/find_literature_for_terms/0.4.1.json",
+     "sha256": "0206b34efeca078304ccdcdb8fe750bbb44ef8983f42c070e0fde339edebf8fa"
     }
    ]
   },
@@ -4087,24 +4117,39 @@
   {
    "id": "urn:fieldwork:widget:appraise_works",
    "nodeType": "appraise_works",
-   "currentVersion": "0.1.0",
+   "currentVersion": "0.2.0",
    "releases": [
     {
      "version": "0.1.0",
      "path": "widgets/releases/appraise_works/0.1.0.json",
      "sha256": "4c28835cf5918bc64c2ba45ac888950304afca96f3224ad8ecdc20f5f4cc1801"
+    },
+    {
+     "version": "0.1.1",
+     "path": "widgets/releases/appraise_works/0.1.1.json",
+     "sha256": "7df0ff086cd3d77b3ff1ff9da6a35c450d41cf51ab7e9264ad07acc499900602"
+    },
+    {
+     "version": "0.2.0",
+     "path": "widgets/releases/appraise_works/0.2.0.json",
+     "sha256": "7e0e7dcefea72be64c7c33f4238f53865e0a20c0de006b66762ca39919e0d14d"
     }
    ]
   },
   {
    "id": "urn:fieldwork:widget:appraised_works_table",
    "nodeType": "appraised_works_table",
-   "currentVersion": "0.1.0",
+   "currentVersion": "0.1.1",
    "releases": [
     {
      "version": "0.1.0",
      "path": "widgets/releases/appraised_works_table/0.1.0.json",
      "sha256": "ef0ceb7a4419183211a0e648f7000d1500cb23562036b58b1a6fe9c90b73ded4"
+    },
+    {
+     "version": "0.1.1",
+     "path": "widgets/releases/appraised_works_table/0.1.1.json",
+     "sha256": "cc023105173276eeffd1ba632aeef7b8e4be95e4f2804c2a79e74b98b9ea389c"
     }
    ]
   }

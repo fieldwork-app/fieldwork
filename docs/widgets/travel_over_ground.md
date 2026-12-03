@@ -1,6 +1,6 @@
 # Travel time over ground
 
-_Created 2026-11-24 · Updated 2026-11-24_
+_Created 2026-11-24 · Updated 2026-12-02_
 
 **A spatial operation.** It takes a friction surface, the places a walk starts from and the places you want an answer
 for, and writes onto each of those places the time to the nearest starting point.
@@ -68,6 +68,13 @@ rather than given a large number, and the cell limit refused with its figure.
 It has never been run against a published friction surface. Whether its minutes resemble a real walk is open.
 
 ## History
+
+### 2026-12-02 · Computed by the kernel (0.2.0)
+
+The walk runs in Fieldwork's Rust kernel, where a second copy of it had sat unused. A diagonal step now takes the mean
+width of its two rows, so a walk costs the same in either direction; minutes move by up to 0.09% on a surface spanning
+20 degrees of latitude, and are held to an independent search in the tests. Twice as fast as before (16 million cells
+in 2.7 s against 5.7, measured in Node), and it keeps 20 bytes a cell, 320 MB at the limit, until the tab is closed.
 
 ### 2026-11-24 · First release (0.1.0)
 

@@ -526,13 +526,13 @@
   },
   {
    "nodeType": "appraised_works_table",
-   "title": "Table of appraised works",
+   "title": "Appraisal summaries",
    "group": "Semantic reasoning",
-   "fingerprint": "50a3cb1b6424",
-   "verdict": "pending",
-   "reviewed": null,
-   "reviewedBy": null,
-   "note": "Proposed 2026-11-30 with the decision that a step after Appraise works makes its marts. Says what it gives, a table, and from what. Not named by the practitioner; awaiting their review."
+   "fingerprint": "3b05421c0bdb",
+   "verdict": "accepted",
+   "reviewed": "2026-12-02",
+   "reviewedBy": "the practitioner",
+   "note": "Named by the practitioner, 2026-12-02: \"Table of appraised works\", proposed on 2026-11-30, hid that the step makes one of four tables; asked for a name, \"Appraisal summaries\". No verb, as Two-by-two table and Rate have none; the canvas shows which summary a step makes."
   }
  ],
  "rule": "After a transform verb the slot names what the verb acts ON. A second operand is stated with a preposition -- summarize_points_to_polygon, aggregate_points_to_h3_cell, snap_to_network -- never left to the reader and never put in the object slot. A method name stands in for the operation only where the method name IS the practitioner's term, which is the existing exemption that keeps `voronoi`, `isochrone` and `summarize_hull`. Recorded 2026-10-19 with the first two reviews; see docs/audits/ontology-audit.md for the convention it corrects.",

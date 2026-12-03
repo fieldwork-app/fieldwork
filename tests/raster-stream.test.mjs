@@ -1,7 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {streamedTotals} from '../build/raster-stream.js';
-import {totalOver} from '../build/raster-areas.js';
+import {rasterCellPredicate} from '../build/raster-mask.js';
+
+// THE REFERENCE, independent of the kernel (2026-12-02, gis-kernel-2: the held totals now run through the same kernel
+// passes, so comparing with them would compare the kernel with itself): every cell tested by raster-mask's cell-centre
+// predicate, its values added up here.
+const reference=(geometry,meta,vals)=>{
+  const inside=rasterCellPredicate(geometry,meta.origin,meta.resolution,{method:'cell-center',marginPixels:0});
+  const t={total:0,cells:0,noData:0,outside:0,min:null,max:null,squares:0,populated:0,values:[]};
+  for(let r=-60;r<meta.height+60;r++)for(let c=-60;c<meta.width+60;c++){
+    if(!inside(c,r))continue;
+    if(c<0||r<0||c>=meta.width||r>=meta.height){t.outside++;continue;}
+    const v=vals[r*meta.width+c];
+    if(!Number.isFinite(v)||v===meta.noData){t.noData++;continue;}
+    t.total+=v;t.cells++;t.squares+=v*v;if(v>0)t.populated++;t.min=t.min===null?v:Math.min(t.min,v);t.max=t.max===null?v:Math.max(t.max,v);t.values.push(v);
+  }
+  return t;
+};
 
 // A raster of 57 by 43 cells read through a window from its fourth column and third row, with no data (-9999), many
 // zeros, and a run of one value; four areas: plain, two parts with a hole, one reaching past the window, one flat.
@@ -26,8 +42,9 @@ for(const [label,options] of [['strips of 5 rows',{stripBytes:5*W*8}],['one stri
   test(`streamed totals equal the totals held in memory: ${label}`,async()=>{
     const got=await streamedTotals(areas,full,win,read,{median:true,...options});
     areas.forEach((geometry,a)=>{
-      const want=totalOver(geometry,grid,true);
-      for(const key of ['total','cells','noData','outside','min','max','populated'])assert.equal(got[a][key],want[key],`area ${a}: ${key}`);
+      const want=reference(geometry,grid.metadata,values);
+      for(const key of ['cells','noData','outside','min','max','populated'])assert.equal(got[a][key],want[key],`area ${a}: ${key}`);
+      assert.ok(Math.abs(got[a].total-want.total)<=1e-9*Math.max(1,Math.abs(want.total)),`area ${a}: total`);
       assert.ok(Math.abs(got[a].squares-want.squares)<=1e-9*Math.max(1,want.squares),`area ${a}: squares`);
       assert.equal(got[a].median,median(want.values),`area ${a}: median`);
     });
@@ -74,7 +91,7 @@ test('a streamed raster totalled over areas and read at points gives what the wh
   const features=[{id:'a',name:'A',geometry:{type:'Polygon',coordinates:[ring(1.5,2.2,30.7,20.1)]}},
     {id:'b',name:'B',geometry:{type:'Polygon',coordinates:[ring(-4,10,70,52)]}}];
   const params={label:'t',over:'areas',cellStatistics:true};
-  const want=areaTotals(features,{...full,asset:{}},params),got=await streamedAreaTotals(features,streamed,params);
+  const want=await areaTotals(features,{...full,asset:{}},params),got=await streamedAreaTotals(features,streamed,params);
   assert.equal(got.sentence,want.sentence);
   got.value.features.forEach((f,i)=>{for(const [k,v] of Object.entries(want.value.features[i].properties)){
     if(typeof v==='number'&&!Number.isInteger(v))assert.ok(Math.abs(f.properties[k]-v)<=1e-9*Math.max(1,Math.abs(v)),`${f.id} ${k}`);

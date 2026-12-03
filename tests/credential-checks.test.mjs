@@ -71,3 +71,18 @@ test('CARTO: answered, and said plainly that no answer can confirm a CARTO key (
   assert.equal(r.ok,false);assert.equal(r.unknown,true);
   assert.match(r.said,/answer with any key or none, so this cannot confirm the key/);
 });
+
+/** A KEY IS CHECKED ONLY WHERE IT IS USED (an outside review of 0.203 to 0.210, 2026-12-02): GitHub, OpenAlex, Esri and
+ *  CARTO keys were sent to those services whatever address the entry named, and Fieldwork spends a key only at the
+ *  address it is filed under, so a key filed under another one was checked where it is never used. Not sent, and said. */
+test('a GitHub, OpenAlex, Esri or CARTO key filed under another address is not sent, and the entry is named as wrong',async()=>{
+  for(const provider of ['github','openalex','esri','carto']){
+    const {asked,fetchFn}=answering(200,{login:'x'});
+    const r=await checkCredential({provider,origin:'https://example.org'},'k',fetchFn,noWait);
+    assert.equal(r.ok,false,provider);assert.equal(asked.length,0,`${provider}: nothing sent`);
+    assert.match(r.said,/https:\/\/example\.org/);assert.match(r.said,/not sent/i);
+  }
+  const {asked,fetchFn}=answering(200,{login:'me'});
+  const ok=await checkCredential({provider:'github',origin:'https://api.github.com/'},'k',fetchFn,noWait);
+  assert.equal(ok.ok,true,'its own address, a trailing slash aside');assert.equal(asked.length,1);
+});

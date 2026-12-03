@@ -85,3 +85,37 @@ test('a position outside the grid has no cell',()=>{
   assert.equal(cellAt(g,[5,-5]),null);
   assert.deepEqual(cellAt(g,[0.005,-0.005]),{column:0,row:0,index:0});
 });
+
+// AGAINST AN INDEPENDENT SEARCH (2026-12-02, gis-kernel-1 in docs/audits/kernel-coverage-audit.md). Travel time over
+// ground is computed by the kernel's travel_time.rs. This is a plain Dijkstra in 64-bit, written here from the rule the
+// module states: eight neighbours, each row as wide and tall as a WGS84 degree at its latitude, a step between rows the
+// mean of the two, a step costing its metres times the mean friction of the pair. A surface 0.5° a cell over 20° of
+// latitude, so the rows' widths differ and the diagonals tell the rules apart.
+test('the walk agrees with an independent 64-bit search over a surface spanning 20 degrees of latitude',()=>{
+  const width=24,height=40,res=0.5,top=25;
+  let seed=20261202;const u=()=>(seed=(Math.imul(1664525,seed)+1013904223)>>>0)/2**32;
+  const values=Float64Array.from({length:width*height},()=>u()<0.08?NaN:(0.5+u())/60);
+  const g={metadata:{width,height,origin:[10,top],resolution:[res,-res],crs:'EPSG:4326'},values,asset:{}};
+  const starts=[[3,4],[20,30]].filter(([c,r])=>Number.isFinite(values[r*width+c]));
+  // The WGS84 ellipsoid's degree at each row's latitude (gis-kernel-6), from its radii of curvature, written here.
+  const A=6378137,F=1/298.257223563,E2=F*(2-F),R=Math.PI/180;
+  const W=lat=>Math.sqrt(1-E2*Math.sin(lat*R)**2),latOf=r=>top-(r+0.5)*res;
+  const rowWidth=r=>res*R*A/W(latOf(r))*Math.cos(latOf(r)*R),rowHeight=r=>res*R*A*(1-E2)/W(latOf(r))**3;
+  const ref=new Float64Array(width*height).fill(Infinity),done=new Uint8Array(width*height);
+  for(const [c,r] of starts)ref[r*width+c]=0;
+  for(;;){let i=-1;for(let k=0;k<ref.length;k++)if(!done[k]&&ref[k]<(i<0?Infinity:ref[i]))i=k;
+    if(i<0)break;done[i]=1;const r=(i/width)|0,c=i%width;
+    for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const rr=r+dr,cc=c+dc;
+      if(rr<0||cc<0||rr>=height||cc>=width)continue;const j=rr*width+cc;if(!Number.isFinite(values[j]))continue;
+      const dx=(rowWidth(r)+rowWidth(rr))/2,dy=(rowHeight(r)+rowHeight(rr))/2,len=Math.hypot(dc?dx:0,dr?dy:0);
+      const cost=ref[i]+len*(values[i]+values[j])/2;if(cost<ref[j])ref[j]=cost;}}
+  const origins=points(...starts.map(([c,r],k)=>point(`o${k}`,10+(c+0.5)*res,top-(r+0.5)*res)));
+  const {minutes}=travelMinutes(g,origins);
+  let worst=0,compared=0;
+  for(let k=0;k<ref.length;k++){
+    if(!Number.isFinite(ref[k])){assert.ok(!Number.isFinite(minutes[k]),`cell ${k}: unreachable in the reference`);continue;}
+    worst=Math.max(worst,Math.abs(minutes[k]-ref[k])/Math.max(ref[k],1));compared++;
+  }
+  assert.ok(compared>800,`${compared} cells compared`);
+  assert.ok(worst<1e-5,`the largest relative difference is ${worst}`);
+});

@@ -1,6 +1,7 @@
 /** TRAVEL TIME OVER GROUND: its Inspector and its Configure… dialog (experiments 186, 231). The standard sections --
  *  the name, the inputs, one sentence and Configure…, and what the last run found -- and a preview that says what the
  *  step would answer with what is connected now, before any surface is read. */
+import {metresEast} from './earth.js';
 import type {Workflow,WorkflowNode} from './types.js';
 import type {RasterAsset} from './raster.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
@@ -45,7 +46,7 @@ function travelArrivals(kit:StepKit,nodeId:string):{html:string;missing:string[]
   let surface='<strong>No friction surface is connected yet.</strong> Connect a Raster input, or a Clip raster, to Friction surface.';
   if(asset){
     const m=asset.source.metadata,cells=asset.metadata.width*asset.metadata.height;
-    const metres=Math.round(Math.abs(m.resolution[0])*111_320);
+    const metres=Math.round(Math.abs(m.resolution[0])*metresEast(0));
     const over=cells>MAX_FRICTION_CELLS;
     surface=`<strong>${esc(asset.provenance?.title?.trim()||asset.source.filename)}</strong>: `
       +`${asset.metadata.width.toLocaleString('en')} by ${asset.metadata.height.toLocaleString('en')} cells kept `

@@ -100,10 +100,12 @@ test('the area is centred on the feature named, at the radius given',()=>{
       params:{label:'Geometry buffer',pointId:named,distanceM:50000,yields:'area'}},'r');
     const [west,south,east,north]=ringBounds(value.boundary);
     const cx=(west+east)/2,cy=(south+north)/2;
-    assert.ok(Math.abs(cx-29.6833)<1e-6&&Math.abs(cy-3.1167)<1e-6,
-      `${named}: centred on the mine, not at ${cx.toFixed(4)}, ${cy.toFixed(4)}`);
-    // Half-height in metres: a degree of latitude is 111.32 km wherever you stand.
-    const halfHeightM=(north-south)/2*111320;
+    // To 1e-4 degrees (about 11 m) on 50 km: on the WGS84 ellipsoid a degree of latitude lengthens towards the pole, so
+    // a circle on the ground reaches a hair further in degrees south of the mine than north of it.
+    assert.ok(Math.abs(cx-29.6833)<1e-6&&Math.abs(cy-3.1167)<1e-4,
+      `${named}: centred on the mine, not at ${cx.toFixed(5)}, ${cy.toFixed(5)}`);
+    // Half-height in metres, by the WGS84 degree of latitude there (110,578 m at 3.1167° N, GeographicLib, 2026-12-02).
+    const halfHeightM=(north-south)/2*110578;
     assert.ok(Math.abs(halfHeightM-50000)<600,`${named}: 50 km across the radius, not ${(halfHeightM/1000).toFixed(1)} km`);
     // And the second mine is NOT in it: naming one feature draws around that one only.
     assert.ok(east<30.9,`${named}: the area stops short of the mine that was not named`);

@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-01_
+_Created 2026-10-10 · Updated 2026-12-03_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -65,10 +65,97 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   epidemiology enhancements in docs/audits/, closing the 18 records that read as open but are done and joining the
   duplicates; lab checks for Rate and Transmission chains; small fixes (Two-by-two's wording for an empty column; age
   groups in age order in Total within groups).
-- **0.212, recommended, the practitioner to choose:** Farrington flexible, then historical limits, in Detect unusual
-  counts; the Sierra Leone heat map; fewer satellite files read per period; the audit of exercised and unexercised
-  widget features; Edit records out of Data quality; the Botswana walkthrough; WorldPop's list moved to R2025A (item 6
-  below).
+- **0.212, opened 2026-12-02** on 0.211's branch while PR #16 awaits merging (the practitioner: *"We should do the next
+  batch and fold in the PR comments for the next review in that next batch."*). Copilot's further comments on #16 are
+  fixed here, not on #16. In order:
+  00. **Done 2026-12-02.** An outside review of the 0.203–0.210 modules (pasted by the practitioner, 2026-12-02), each
+     finding checked against the code before it was accepted; all nine held, one minor. Each fixed with a test that
+     failed first (CHANGELOG 0.212.0):
+     - Appraise works: `validateWorkflow` refuses a "not-retrieved" decision (core.ts, the decisions check), so a session
+       holding one is rolled back on Apply and a saved workflow with one does not reopen; the decision's own line looks
+       its reasons up in the current criteria only and throws on the retired "full-text-not-available".
+     - Find literature for terms: a saved search's items are not validated; a source's `received`, `reported` and
+       `pages` reach Configure's markup through `toLocaleString`, which passes a string through (stored XSS), and the
+       receipt's N3 unquoted (injection).
+     - Identity: Lock leaves the passphrase in `unsealed` while the dialog is open, so adding a sealing key afterwards
+       reopens the identity without it.
+     - Supabase: a secret key with leading whitespace passes the `sb_secret_` test, and the secret is saved untrimmed.
+     - Credentials' Check sends GitHub, OpenAlex, Esri and CARTO keys to those services whatever origin the entry names
+       (minor: a key filed under another origin is never spent there).
+     - Compare point sets' migration makes connector IDs from two IDs joined, past validation's 80 characters.
+     - Join a table to areas guesses the key column from the whole melted table, so a wide file of several columns is
+       refused as finer than the study area unless the column is named.
+     - Saving stringifies and hashes every kept payload on every edit (a literature search of 85 MB), and a step whose
+       data is not inline loses its reference (`delete params.dataRef`, `areaRef`, `searchRef`, `appraisalRef`).
+     The review also says its earlier (v0.202) P0 and P1 findings in the kernel, the service worker, sealing, the binary
+     parsers and the workers are still live. **Unverified:** the list is in no file of the repository and in none of the
+     three Claude Code sessions on this machine (searched 2026-12-02; the one code review on record,
+     docs/audits/code-review-2026-11-23.md, is Fieldwork's own and its items were acted on at 0.200.0). It was made in the
+     reviewer's own session; the practitioner to paste it, with file and line, before any is taken.
+  00. **Geography into the kernel, first** (moved to the top 2026-12-02, the practitioner: *"This being a semantic GIS
+      studio, this is a five alarm fire. Let's move it up top."*) (the practitioner, 2026-12-02: *"We should probably also audit the GIS Rust kernel the
+      same way"*). [The kernel coverage audit](docs/audits/kernel-coverage-audit.md) found `travel_time.rs` built and never
+      called (gis-kernel-1), the centre-in-polygon rule kept twice (gis-kernel-2), point-in-polygon written four ways
+      (gis-kernel-3), quadratic network search (gis-kernel-4) and several Earth sizes (gis-kernel-6). All of it in 0.212, in
+      the audit's order, before items 5 to 10. **gis-kernel-1 to 4 done 2026-12-02** (the audit's Fixed table): travel time,
+      the centre rule, the point-in-area test and the network search each once, in the kernel. **gis-kernel-6 done
+      2026-12-02** (WGS84, MODIS its sphere); its lab follow-up: checks holding distances, areas or scan radii to a sphere
+      move to pyproj's Geod, by PR. gis-kernel-5 moved to 0.213.
+  01. An independent review of five areas ([the audit](docs/audits/independent-review-2026-12-02.md); the practitioner,
+     2026-12-02: *"So that should be verified independently."*). Taken here, each with a failing test first: a recipient
+     added through project.json (encryption-1); the street network's cache deleted on every release (service-worker-2);
+     a Stata file read with invented rows (parser-6); a GeoTIFF loop bounded by the file (parser-3); decompression
+     bounded only afterwards (parser-1, parser-2, parser-7); satellite lanes that do not stop (worker-2); key-derivation
+     rounds from the file (encryption-3, parser-4); the service worker's update (service-worker-1, service-worker-4); a
+     satellite read with no timeout (worker-3); the kernel's panic handler (kernel-1). **Done 2026-12-02**, all ten,
+     each test seen failing first (parser-1's after its fix, with the old path run alone beside it); the audit's Fixed
+     section says how. **encryption-2**, an opened identity kept through a reload: decided and done 2026-12-02 (kept by
+     default, said plainly; This computer is shared keeps nothing). The rest stay in the audit for a later batch.
+  0. **Audited 2026-12-02** ([the audit](docs/audits/lab-checks-hardening.md); its eight lab fixes are the next lab
+     PRs; the lab's main requires a pull request from 2026-12-02). An audit of how lab checks are hardened (docs/audits/): exclusions from the reference, never from Fieldwork; each
+     check shown able to fail by deliberate breaks; small tables swept exhaustively; a published worked answer as a
+     third anchor; what each check shares with Fieldwork stated; lab changes through PRs. Prompted by lab check 58
+     agreeing with a wrong Mantel-Haenszel risk ratio because it copied Fieldwork's stratum filter.
+  1. **Done 2026-12-02** (Two-by-two 0.9.1; experiment 237 quotes STROBE and ICMJE; the ASA statement not read, its
+     page refused). Two-by-two's tests folded under a closed "Statistical tests", intervals first; when the smallest expected count is
+     under 5 the summary says Fisher's exact test applies; no p value above the estimates, a recorded departure from an
+     earlier engine of the practitioner's own. Wording settled first from STROBE (item 16), ICMJE and the ASA statement
+     on p values, quoted exactly.
+  2. **Done 2026-12-02** (experiment 239; example-1976-los-angeles-endometrial, pinned; lab check 59 merged and
+     pinned in widgets/parity.json the same day). The Los
+     Angeles endometrial cancer example (below), an experiment first.
+  3. **Done 2026-12-02** (Raster input 0.17.0). WorldPop's list moved to R2025A (item 6 below): the totals were already
+     there (2026-11-11); added, age and sex and the 1 km files.
+  4. **Done 2026-12-02** (Detect unusual counts 0.4.0; experiment 228's section of that date). Farrington flexible, then
+     historical limits, in Detect unusual counts, checked against R's `surveillance`. The same day, every method moved into
+     the Rust kernel (`kernel/src/surveillance.rs`).
+  5–10. **Moved to 0.213, 2026-12-02** (the practitioner: *"finish up 0.212 so we can publish"*, choosing to publish
+     what is done), with gis-kernel-5 from item 00.
+- **0.213, opened 2026-12-02** with what 0.212 did not reach, in order:
+  1. gis-kernel-5: the overlap geometry (`src/area-overlap.ts`) into the kernel, from
+     [the kernel coverage audit](docs/audits/kernel-coverage-audit.md).
+  2. The Sierra Leone heat map: measles by district and month.
+  3. Fewer satellite files read per period: the clear-day file opened where nothing reads it, 48 files measured before
+     and after.
+  4. Strata in worked examples' own workflows: Oswego, MERS, Salmonella.
+  5. Safari: a detached manual does not scroll by the wheel while a dialog is open.
+  6. Works with no ISSN typed by venue and work, in one table (item 5 below).
+  7. CARTO as vector tiles on the Map (the practitioner, 2026-12-02: *"It seems that CARTO has vector based tiles that
+      result in fewer requests"*, then *"You can do the comparison using the CARTO API key in secrets."*): requests
+      counted for one scripted pan and zoom, raster against vector; CARTO's basemap terms read; then the three CARTO
+      styles on the existing MapLibre path if the count holds.
+- **Shaping data as networks, for Vega-Lite** ([experiment 241](docs/experiments/241-shaping-data-as-networks.md); the
+  practitioner, 2026-12-02: *"author networks, institution networks, country networks, citation networks"*, then *"The
+  experiment should be generic to describe how fieldwork can shape data as networks for visualization in
+  vega-lite."*). Any link or membership table into a nodes table and a links table; a layout, where wanted, computed in
+  the kernel, since Vega-Lite has none; a node-link figure or an adjacency matrix in Chart output. The literature's
+  author, institution, country and citation networks first. Asked: four choices for the practitioner, then the
+  admission review, before any code. Next batch, not 0.212.
+- **Marking a paper's text for notes** (experiment 240; the practitioner, 2026-12-02: *"Yes to annotation
+  experiment"*). Appraise works reads an open-access paper's full text from Europe PMC and keeps a marked passage as a
+  quoted note with its source; the person writes the précis or paraphrase. **Steps 1 to 3 tried 2026-12-02** (Appraise
+  works 0.2.0); next, kept passages reaching the Notes and References (step 4), tables and figures, and the
+  practitioner's own try.
 - **0.212, also** (the practitioner, 2026-12-01: *"We do not have a cancer worked example yet"*, then *"0.212"*): a worked
   example of a cancer, Breslow and Day's Los Angeles endometrial cancer study as the R package `Epi` (GPL-2) carries it.
   `bdendo11`, its 1:1 matched subset of 126 rows, is the matched-pairs example Two-by-two 0.9.0 has none of: oestrogen
@@ -77,12 +164,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   and `cest`, which the package does not describe, from Breslow and Day's monograph (IARC Scientific Publications 32,
   1980, free from IARC); the original study, Mack and others 1976, cited as closed. `bdendo`, the 1:4 data, waits for
   conditional logistic regression. Written as an experiment first; two downloads to ask for, the package and the book.
-- **0.213, recommended, the practitioner to choose:** spatial statistics, neighbours by queen contiguity with the
-  nearest for islands.
+- **0.213:** the audit of exercised and unexercised widget features; Edit records out of Data quality; the Botswana
+  walkthrough; then spatial statistics, neighbours by queen contiguity with the nearest for islands; then experiment
+  238, an ecological niche model for urban dengue in the Brazil dengue example (item 8 below; the practitioner,
+  2026-12-02: *"Let's add this as a next experiment in TODO so we can include in a batch"*).
 - **0.214:** *"let's explore our options, go back to experiment"*: experiment 220 reopened with 236.
 - **0.215:** Nigeria's microplanning. **0.216:** London ozone's regression, Snow's deaths per house, trend and sample
   size.
-- Works with no ISSN typed by venue and work (item 5 below) is not yet in a batch.
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
@@ -121,14 +209,33 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
    new fields. **One table** (the practitioner, 2026-12-01: *"One table"*), the types its first keys, so the journals
    and the rest add up to the search.
 6. **WorldPop's list moved to R2025A, for 0.212** (the practitioner, 2026-12-01: *"For WorldPop list yes, add to TODO and
-   include in one upcoming batch."*). `widgets/worldpop-catalogue.json` (taken 2026-10-22) offers the 2000–2020 series
-   only; WorldPop's Global2 R2025A covers 2015 to 2030, counts and age-and-sex structures by country at 100 m and 1 km
+   include in one upcoming batch."*). **Done 2026-12-02:** the 100 m totals had been offered since 2026-11-11, so this
+   line's "2000–2020 only" was out of date; added, age and sex at 100 m and 1 km and the 1 km totals, each with its
+   own DOI (Raster input 0.17.0). As first written: `widgets/worldpop-catalogue.json` (taken 2026-10-22) offers the
+   2000–2020 series only; WorldPop's Global2 R2025A covers 2015 to 2030, counts and age-and-sex structures by country at 100 m and 1 km
    (REST aliases `G2_CN_POP_R25A_100m`, `G2_CN_Age_R25A_100m` and their 1 km forms). Age and sex by district is what
    experiment 220's population asks for. FuturePop's SSP projections to 2100 are not this item: totals only, global
    zips of 3.8 GB ([the reading](docs/research/worldpop-future-population-2026-12-01.md)).
 7. Also queued today, below: the Sierra Leone heat map; the audit of exercised and unexercised widget features; fewer
    satellite files read per period; the FETP informatics training's candidates
    ([the reading](docs/research/fetp-informatics-training-2026-12-01.md)).
+8. **An ecological niche model for urban dengue, for the Brazil dengue example** (the practitioner, 2026-12-02:
+   *"Something to consider for the Brazil dengue in terms of ecological niche model for dengue, ideas from ChatGPT"*).
+   Recorded as a consideration, not a plan. ChatGPT's notes separate three models (where the vector can live, where
+   transmission can happen, where people are infected) and suggest starting from a presence-and-background suitability
+   model (MaxEnt) before mechanistic and agent-based ones; a temperature curve for transmission (Mordecai and others,
+   2017, peak near 29 °C for *Aedes aegypti*); open layers (Sentinel-2, Landsat ground temperature, OpenStreetMap,
+   WorldPop, ERA5-Land, CHIRPS, GBIF occurrences); urban studies in Medellín, Guangzhou and Rio de Janeiro; two
+   repositories, an agent-based dengue model and a Fortaleza mobility model. **None of it checked yet:** several
+   citations came without links, the repositories' code and licences are unaudited by ChatGPT's own account, and each
+   source must be found open before it is cited. What Fieldwork already holds: the example's dengue by municipality and
+   week, ground temperature beside elevation (experiment 235), WorldPop, the satellite catalog, the agent-based model
+   (experiment 220), and spatial autocorrelation queued over Rio (item 2). The gap a niche model needs first is presence
+   records of the vector (ovitraps or GBIF), which the example does not hold. **Experiment 238, in 0.213**, written
+   before anything is built. Its first steps: the cited sources found, each read from an open copy or its gap stated;
+   open *Aedes* presence records for Rio de Janeiro looked for (downloads asked for first); the widgets that already
+   read ground temperature and rasters inventoried by input and output, the temperature curve weighed as an extension of
+   the closest one; and what a suitability surface must not be read as (cases, or risk) stated before any result.
 
 ## Next, in order (2026-11-20; each item's status checked against the releases 2026-11-26)
 

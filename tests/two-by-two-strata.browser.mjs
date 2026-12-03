@@ -75,6 +75,20 @@ test('matched sets in Configure…, the run shows the pairs and the matched odds
   const pairs=page.locator('table.two-by-two-pairs');
   await expect(pairs.locator('caption')).toHaveText('Pairs by set: 30 of 31 sets');
   await expect(pairs.locator('tbody td')).toHaveText(['5','12','4','9']);
+  // LAID OUT AS TABLES (the practitioner, 2026-12-02, a screenshot: "the left side of the window is eating up the left
+  // side of the table, table columns are too wide and the bottom of the table could not be read"). Each count is a
+  // cell of its row, not a block on a line of its own; no table is wider than it needs; the figure is inset from the
+  // panel's edge.
+  const layout=await page.evaluate(()=>{const f=document.querySelector('[data-figure="two-by-two"]'),panel=document.querySelector('.results-panel');
+    const pairs=f.querySelector('table.two-by-two-pairs'),row=pairs.querySelector('tbody tr').getBoundingClientRect();
+    return {cells:[...f.querySelectorAll('td')].map(td=>getComputedStyle(td).display),
+      pairRowCells:[...pairs.querySelector('tbody tr').querySelectorAll('td')].map(td=>Math.round(td.getBoundingClientRect().top-row.top)),
+      widest:Math.max(...[...f.querySelectorAll('table')].map(t=>t.getBoundingClientRect().width)),figure:f.getBoundingClientRect().width,
+      inset:Math.round(f.querySelector('table').getBoundingClientRect().left-panel.getBoundingClientRect().left)};});
+  expect(new Set(layout.cells)).toEqual(new Set(['table-cell']));
+  expect(layout.pairRowCells).toEqual([0,0]);
+  expect(layout.widest).toBeLessThan(layout.figure*0.9);
+  expect(layout.inset).toBeGreaterThanOrEqual(12);
   // No design is connected, so it is named by its arithmetic.
   await expect(page.locator('.two-by-two-estimates tbody th',{hasText:'ratio of discordant pairs'})).toHaveCount(1);
   await expect(page.locator('.two-by-two-tests tbody th',{hasText:'McNemar'})).toHaveCount(2);

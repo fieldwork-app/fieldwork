@@ -1,3 +1,4 @@
+import {metresEast} from './earth.js';
 import type {Boundary,Position,Workflow,WorkflowNode} from './types.js';
 
 /** Which UTM zone a place is in, and what it costs to get it wrong.
@@ -32,7 +33,7 @@ export function utmScaleFactor(position:Position,choice:UTMChoice):number{
   const latitude=position[1]*Math.PI/180;
   const primeVertical=a/Math.sqrt(1-e2*Math.sin(latitude)**2);
   const central=choice.zone*6-183;
-  const east=(position[0]-central)*111320*Math.cos(latitude);
+  const east=(position[0]-central)*metresEast(position[1]);
   return 0.9996*(1+east*east/(2*primeVertical*primeVertical));
 }
 

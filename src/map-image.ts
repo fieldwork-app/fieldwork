@@ -14,6 +14,7 @@
  *  projection a figure is in. The same arrangement `basemap-tiles.ts` uses for a tile, and the
  *  reason a vector or corner-placed layer sidesteps the Mercator mismatch a tile grid forces.
  */
+import {metresEast,metresNorth} from './earth.js';
 import type {WorkflowNode} from './types.js';
 import type {Receipt} from './results.js';
 
@@ -85,9 +86,9 @@ export const isTurned=(world:WorldFile|undefined)=>!!world&&(world.xSkew!==0||wo
  *  cosine of latitude; this is the larger of the two axes, which is what a reader meets. */
 export function groundResolution(bounds:[number,number,number,number],width:number,height:number):number{
   const [west,south,east,north]=bounds;
-  const mid=(south+north)/2*Math.PI/180;
-  return Math.max(Math.abs(east-west)*111_320*Math.cos(mid)/width,
-    Math.abs(north-south)*110_570/height);
+  const mid=(south+north)/2;
+  return Math.max(Math.abs(east-west)*metresEast(mid)/width,
+    Math.abs(north-south)*metresNorth(mid)/height);
 }
 
 export function mapImage(node:WorkflowNode<'map_image_input'>):MapImage{

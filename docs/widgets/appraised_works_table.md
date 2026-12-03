@@ -1,10 +1,11 @@
-# Table of appraised works
+# Appraisal summaries
 
-_Created 2026-11-30 · Updated 2026-11-30_
+_Created 2026-11-30 · Updated 2026-12-02_
 
 ## What it does
 
-Makes one of the tables **Appraise works** has to give, from the works it appraised. Choose which in **Configure…**:
+Makes one summary of the works **Appraise works** appraised, as a table. Choose which in **Configure…**; the step on the
+canvas shows which it makes, so several side by side read apart:
 
 | Table | One row for each | Columns |
 | --- | --- | --- |
@@ -24,9 +25,10 @@ countries** in a study area, it maps them.
 
 ## How to use it
 
-1. Connect **Appraise works** to **Table of appraised works**.
+1. Connect **Appraise works** to **Appraisal summaries**.
 2. Press **Configure…** and choose the table.
-3. Run the workflow. To have several tables, add one **Table of appraised works** for each.
+3. Connect it to what uses the table, a **Table output** or **Chart output** to see it, or a table step such as
+   **Total within groups**, and run the workflow. For several summaries, add one **Appraisal summaries** for each.
 
 ## What it will not do
 
@@ -36,6 +38,11 @@ countries** in a study area, it maps them.
   row of the author or country tables.
 
 ## History
+
+### 2026-12-02 · Named Appraisal summaries (0.1.1)
+
+Renamed from Table of appraised works, which hid that the step makes one of four tables. The step on the canvas now
+shows which summary it makes.
 
 ### 2026-11-30 · Added (0.1.0)
 

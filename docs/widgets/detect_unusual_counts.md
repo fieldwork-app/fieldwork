@@ -1,6 +1,6 @@
 # Detect unusual counts
 
-_Created 2026-11-21 · Updated 2026-11-30_
+_Created 2026-11-21 · Updated 2026-12-02_
 
 **An epidemiology widget.** It reads a table of counts per period, such as Cases by period gives, and flags each period
 whose count passes a threshold set from the series' own past. A signal says a count passed a threshold set for few
@@ -11,7 +11,9 @@ false alarms; whether it is an outbreak is for the person who looks at the cases
 For each period it takes a baseline from the same series' past, either the periods just before it or the first
 periods of the series, and sets a threshold from the baseline's mean and spread. A period whose count passes the
 threshold signals. CUSUM adds up small excesses so that a modest rise that persists signals; EWMA smooths the series
-so that a slow shift signals; the EARS methods react to a sudden rise within days.
+so that a slow shift signals; the EARS methods react to a sudden rise within days. **Farrington flexible** and
+**historical limits** compare each period with the same weeks in earlier years, so a series with a yearly cycle is
+held to its own season: they need those years first.
 
 ## What you connect
 
@@ -39,12 +41,20 @@ In **Configure…**:
 | **EARS C3** | C2's excess over the period and the 2 before it, added | as C1, α 0.025 |
 | **CUSUM** | the mean of the first periods; each period's excess over it is added up | baseline periods (7), slack k (1.04), signal at h (2.26), start again after a signal |
 | **EWMA** | the mean and spread of the first periods; a weighted average leaning on recent periods | baseline periods (7), λ (0.3), L (3) |
+| **Farrington flexible** | the same week, and 3 either side, in each of the past 5 years: a model with a trend only where it is clear, and past unusual weeks weighed down | periods in a year (52), years (5), window (3), α (0.05) |
+| **Farrington flexible, Noufaily's settings** | as Farrington flexible, reading the whole of each past year in 10 seasonal blocks, and a negative binomial limit | as Farrington flexible |
+| **Historical limits (CDC)** | the last 4 weeks' count against the 4-week counts around the same weeks of the past 5 years | weeks only (52), years (5), α (0.025) |
+
+The seasonal methods watch a period only once it has the years before it; earlier periods have no threshold. A
+Farrington period needs at least 5 cases in its last 4 periods to signal, as Farrington and colleagues set it. A year is
+taken as exactly the periods in a year: 52 weeks back, not the same date.
 
 Beneath it, **the method's own computation**: its statistic over time as a solid line, its decision limit dashed, and a
 triangle on each day that signals. For CUSUM the line is the running sum against h; for EWMA the smoothed level against
 a limit that widens from narrow; for the EARS methods the day's count in standard deviations against z(1−α).
 
-**Show me how it works** walks the chosen method through ten made-up days.
+**Show me how it works** walks the chosen method through ten made-up days, or, for the seasonal methods, six made-up
+years: the weeks read, what the method expects and its upper limit.
 
 ## What it will not do
 
@@ -53,8 +63,6 @@ a limit that widens from narrow; for the EARS methods the day's count in standar
   how many were.
 - **It will not read two counts for one period.** A series with two rows for a period is refused: choose the column that
   splits the series, or select one measure first.
-- **It has no seasonal baseline.** A series with a yearly cycle needs a baseline from the same weeks of past years
-  (Farrington), which is not here.
 
 ## How it was checked
 
@@ -64,7 +72,21 @@ counts the current period; R's bound does not, so this step can signal a day ear
 formula. Sources: Hutwagner and colleagues, J Urban Health 2003 (EARS, open at PubMed Central); Page, Biometrika 1954
 (CUSUM); Roberts, Technometrics 1959 (EWMA).
 
+Farrington flexible and historical limits are ported from `surveillance`'s own code and checked against it on seven
+years of simulated weekly counts with an outbreak: upper limits, expected counts and dispersion within 1e-7, and the
+same signals, with its defaults and with Noufaily's settings; the historical limits exactly. One behaviour of
+`surveillance` is kept so the two agree: after weighing down unusual weeks, its trend test and the prediction's spread
+use a dispersion computed from those weights rather than the model's, which keeps a trend more readily. Sources:
+Noufaily and colleagues, Statistics in Medicine 2013, and Farrington and colleagues, JRSS A 1996 (Farrington flexible);
+Stroup and colleagues, Statistics in Medicine 1989 (historical limits).
+
 ## History
+
+### 2026-12-02 · The same season in earlier years (0.4.0)
+
+Farrington flexible, with its defaults or Noufaily's settings, and the CDC's historical limits, each checked against R's
+`surveillance`. Every method, EARS, CUSUM and EWMA included, is now computed by the Rust kernel, the same checks against
+R passing; EARS's thresholds move by under 1e-7, its normal quantile now computed as R's is.
 
 ### 2026-11-30 · The file's own columns (0.3.1)
 

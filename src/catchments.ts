@@ -1,4 +1,5 @@
 import {CRS84_IRI,crsIRIFromName} from './metric-crs.js';
+import {costsWithin} from './network-search.js';
 import {capFacts,networkCaps} from './caps.js';
 import {catchmentSemantics} from './catchment-semantics.js';
 import {buffer as turfBuffer} from '@turf/buffer';
@@ -656,8 +657,8 @@ export function isochrone(input:PointCollection,network:Network,params:WorkflowN
     //
     // D3 remains unmodelled; `bufferM` below is a cartographic halo standing in for it.
     // Experiment 114.
-    const distances=new Map<string,number>([[snap.id,snapDistance]]),settled=new Set<string>();
-    for(;;){let current:string|undefined,best=Infinity;for(const [id,d] of distances)if(!settled.has(id)&&d<best){current=id;best=d;}if(!current||best>budget)break;settled.add(current);for(const e of adjacency.get(current)||[]){const cost=best+e.lengthM;if(cost<(distances.get(e.to)??Infinity))distances.set(e.to,cost);}}
+    // The kernel's search (kernel/src/network.rs), as Reachable junctions asks it; until 2026-12-02 a third copy of it here.
+    const distances=costsWithin(adjacency,snap.id,budget,snapDistance);
     // The whole route, chunked with the budget left at every point along it: the straight walk
     // onto the network, then every street reached. D3 is then the leg each chunk can still
     // afford. See `taperedCorridor`.

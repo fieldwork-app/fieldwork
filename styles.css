@@ -940,6 +940,9 @@ body.playing-back #node-library{border-left:2px solid var(--accent-muted-1)}
   min-width:260px;min-height:180px;display:flex;flex-direction:column;resize:both;overflow:hidden;
   background:var(--surface,#fff);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.22)}
 @media (max-width:900px){.manual-float{left:auto;right:16px;width:min(420px,calc(100vw - 32px))}}
+/* A detached manual shown as a popover inside a modal dialog: the browser's popover box (inset 0, margin auto, padding)
+   undone, so it sits where .manual-float and a drag place it. */
+.manual-float[popover]{top:auto;right:auto;margin:0;padding:0}
 .manual-float-head{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);cursor:move;user-select:none}
 .manual-float-head strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 .manual-float-body{overflow:auto;padding:4px 12px 12px;font-size:14px}
@@ -1926,6 +1929,17 @@ tr.detect-signal-row td{font-weight:700}
 .appraise-list .muted,.appraise-work .muted{font-size:14px}
 .appraise-work{max-height:calc(100vh - 300px);overflow:auto;font-size:16px;line-height:1.5}
 .appraise-work h4{font-size:18px;margin:0 0 6px}.appraise-work h5{font-size:16px;margin:14px 0 4px}.appraise-abstract{white-space:pre-wrap;margin:10px 0}
+/* THE FULL TEXT, READ AND MARKED (experiment 240): text at 16 px, sections folded, kept passages highlighted in the
+   theme's warning wash with its warning line round them, so a mark shows in every theme and the text keeps its contrast. */
+.appraise-full-text{border-top:1px solid var(--line);margin-top:14px;padding-top:6px}
+.appraise-section{margin:6px 0}.appraise-section summary{font-weight:600;cursor:pointer;padding:4px 0}
+.appraise-section p{margin:8px 0}
+.appraise-full-text mark{background:var(--warning-wash-7);color:var(--text);box-shadow:0 0 0 1px var(--warning);border-radius:2px}
+.appraise-keep-bar{position:sticky;top:0;background:var(--surface-raised);padding:6px 0;margin:6px 0;z-index:1}
+.appraise-kept{margin:12px 0;padding:8px 12px;border-left:4px solid var(--warning);background:var(--warning-wash)}
+.appraise-kept blockquote{margin:0 0 6px;font-style:normal}
+.appraise-kept textarea{width:100%;min-height:70px;font-size:16px;font-family:inherit;line-height:1.5}
+
 .appraise-stage{border:1px solid var(--line);border-radius:8px;padding:12px;margin:12px 0}
 .appraise-stage legend{font-weight:600;font-size:15px}.appraise-criteria{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 16px;margin:8px 0}
 .appraise-criteria label{font-size:15px}.appraise-stage textarea{width:100%;min-height:56px;font-size:15px}
@@ -1940,3 +1954,13 @@ tr.detect-signal-row td{font-weight:700}
    around"). While a modal is open the manual panel is moved inside it (app.ts, placeManualFloat) at z-index 60, so where it
    opened over the title it caught the drag. The title, its words only, stays above it and can always be taken. */
 .dialog-handle{position:relative;z-index:61;width:fit-content}
+/* SHARED COMPUTER (2026-12-02): the choice not to keep an identity or Credentials through a reload, in both dialogs. */
+.shared-computer{margin:14px 0}.shared-computer .checkbox-row{display:flex;gap:8px;align-items:flex-start;font-size:14px}.shared-computer .checkbox-row input,#credential-dialog .shared-computer .checkbox-row input{width:auto;flex:none;margin:3px 0 0}.shared-computer .checkbox-row{justify-content:flex-start;text-align:left;font-weight:600}.shared-computer p{margin:4px 0 0 24px}
+/* THE TESTS, FOLDED (0.212 item 1): a closed section under the estimates. */
+details.two-by-two-tests-fold{margin-top:12px}details.two-by-two-tests-fold>summary{cursor:pointer;font-size:14px;font-weight:600}
+/* THE TWO-BY-TWO FIGURE AS TABLES (the practitioner, 2026-12-02, a screenshot): inset from the panel edge, each table as wide
+   as its content, and a counted value a cell of its row: .tbt-value is block only inside the letter-and-count grid. */
+.results-panel .two-by-two-figure{padding:0 17px}
+[data-figure="two-by-two"]{align-items:flex-start}
+[data-figure="two-by-two"] table{width:auto;max-width:100%}
+[data-figure="two-by-two"] td.tbt-value{display:table-cell}

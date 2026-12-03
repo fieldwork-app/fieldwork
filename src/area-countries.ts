@@ -5,7 +5,7 @@
  *  A study area holds a LIST of countries. Named: chosen by the person, or stated by the boundary it was acquired as.
  *  Detected: PROPOSED here and never applied -- Natural Earth's 1:110m outlines suggest candidates, the national
  *  outline each country publishes through geoBoundaries measures the share, and the person confirms. */
-import {area as turfArea} from '@turf/area';
+import {polygonAreaM2} from './earth.js';
 import {buffer as turfBuffer} from '@turf/buffer';
 import * as polygonClipping from 'polyclip-ts';
 import asset from '../assets/natural-earth-110m-countries.json';
@@ -37,7 +37,7 @@ function ringsOf(geometry:{type:string;coordinates:unknown}):Rings{
   if(geometry.type==='MultiPolygon')return geometry.coordinates as Rings;
   throw new Error('A study area is a polygon.');
 }
-const square=(rings:Rings)=>turfArea({type:'MultiPolygon',coordinates:rings});
+const square=(rings:Rings)=>polygonAreaM2({type:'MultiPolygon',coordinates:rings});
 const boxOf=(rings:Rings)=>{let w=180,s=90,e=-180,n=-90;
   for(const poly of rings)for(const [x,y] of poly[0]!){w=Math.min(w,x);e=Math.max(e,x);s=Math.min(s,y);n=Math.max(n,y);}
   return [w,s,e,n] as const;};

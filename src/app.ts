@@ -1,9 +1,12 @@
+// THE KERNEL, loaded before anything runs, so code shared with workers finds the page's instance (kernel-handle.ts).
+import './kernel.js';
+import {metresEast} from './earth.js';
 import {MAX_GROUND_LAYERS,groundPort,isGroundPort} from './core.js';
 import {escapeHtml as esc} from './html-escape.js';
 import {noteImageDigest,noteImageFigure,noteImageKey,readNoteImagePayload,type NoteImage} from './note-image.js';
 import {openChangelog} from './changelog-ui.js';
-import {GHS_CITATION,GHS_EPOCHS,GHS_LICENCE,GHS_NOTE,GHS_PROJECTED,ghsUrl,ghsRecordFor} from './ghs-pop.js';
-import {grid3RasterFor,grid3RecordFor,GRID3_CITATION,GRID3_COUNTRIES,GRID3_LICENCE,GRID3_NOTE,GRID3_PRODUCT,GRID3_TAKEN} from './grid3-catalogue.js';
+import {ghsRecordFor} from './ghs-pop.js';
+import {grid3RecordFor} from './grid3-catalogue.js';
 import {countriesOfArea} from './area-countries.js';
 import {studyAreaInspector,geometryVertices,type StudyAreaKit} from './study-area-inspector.js';
 import {mapImageStep,type MapImageKit} from './map-image-ui.js';
@@ -77,6 +80,7 @@ import {curatedExamples,exampleById,verifiedFile,type CatalogExample} from './ex
 import {validateManual,renderManual,firstUndone,stepSentence,placedByStep,handleTypes,type WorkedExampleManual} from './worked-example-manual.js';
 import {saveRefusalMessage} from './save-refusal.js';
 import {MAX_BUNDLE_BYTES} from './evidence.js';
+import {readMaybeGzipped} from './bounded-expand.js';
 import type {Workflow,WorkflowNode,NodeType,Boundary,Position,SpatialRelation,ColumnRepair} from './types.js';
 import type {WorkflowRun,Receipt,Output,MapRow,PointRow,CoverageValue,TableValue} from './results.js';
 import type {CanvasAPI,NodeDescription} from './canvas.js';
@@ -139,7 +143,9 @@ import {installIdentity,openIdentity,identityUntilLock,signingIdentity,identityK
 import {openSealDialog,openSealedFile,type SealMember} from './seal-ui.js';
 import {isSealed,readKeyText} from './sealed-file.js';
 import {openRepositoryFiles,sealRepositoryFiles,recipientsDigest,holdsSealed,sealable,SEALED_SUFFIX} from './repository-seal.js';
-import {signStatement,verifyStatement} from './identity-file.js';
+import {signStatement,verifyStatement,sshPublicKey,keyPublished} from './identity-file.js';
+import {fingerprint} from './sealed-file.js';
+import {repositoryRecipients as recipientsOf,confirmedPrints} from './repository-recipients.js';
 import {affiliationLabel} from './affiliations-ui.js';
 import {noteVersion} from './identity-file.js';
 
@@ -163,9 +169,11 @@ import {openRasterEditor,rasterSvg,rasterFrame,downloadRaster,rasterInspector,ty
 import {TILE_PROVIDERS,basemapImages,fetchTileAsDataURI,useTileStore} from './basemap-tiles.js';
 import {rasteriseFigure,FIGURE_PIXEL_SCALE} from './figure-export.js';
 import {COUNTRIES,countryName,iso3Of,countryOfArea} from './boundary-source.js';
-import {worldPopRastersForCountry,worldPopRecordFor,GLOBAL2,WORLDPOP_LICENCE,WORLDPOP_TAKEN,WORLDPOP_BYTES_PER_SECOND,downloadWait} from './worldpop-catalogue.js';
+import {worldPopRecordFor} from './worldpop-catalogue.js';
+import {populationPicker} from './population-picker.js';
 import type {AreaParams} from './types.js';
 import {containsPoint} from './point-grid.js';
+import {MART_NAMES} from './appraise-marts.js';
 import {basemapOf,extentSpanKm,useBasemapKeys,KEY_ORIGINS,staticGround} from './basemaps.js';
 import {naturalEarthMarkup,NATURAL_EARTH_CREDIT} from './natural-earth.js';
 import {mapImage,mapImageMarkup,mapImageCredit,type MapImage} from './map-image.js';
@@ -179,7 +187,7 @@ import {contentHash} from './project-files.js';
 import {projectDocument,readProjectDocument,unbundledReferences,PROJECT_DOCUMENT_SCHEMA} from './project-document.js';
 import {openPackageDialog} from './package-ui.js';
 import {syncProjectManifest} from './project-manifest.js';
-import {withDictionary,BUILT_IN_PROJECTS,WORKFLOW_LABELS,projectOfWorkflow,projectById,siblingAreas,newProject,validateProject,siblingInputs,payloadDigest,tableDataKey,dataPayloadKey,INLINE_DATA_LIMIT,areaPayloadKey,searchPayloadKey,appraisalPayloadKey,payloadsOf,heldPayloadsOf,reconcilePayloadRefs,dehydrateWorkflow,hydrateWorkflow,projectSafety,unexportedWork,exportPredatesWork,type Project,type ProjectWork} from './project.js';
+import {withDictionary,BUILT_IN_PROJECTS,WORKFLOW_LABELS,projectOfWorkflow,projectById,siblingAreas,newProject,validateProject,siblingInputs,payloadDigest,tableDataKey,dataPayloadKey,INLINE_DATA_LIMIT,areaPayloadKey,searchPayloadKey,appraisalPayloadKey,payloadsOf,heldPayloadsOf,reconcilePayloadRefs,assignPayloadRefs,dehydrateWorkflow,hydrateWorkflow,projectSafety,unexportedWork,exportPredatesWork,type Project,type ProjectWork} from './project.js';
 import {mountPanelLayout} from './panel-layout.js';
 import {newMapOutput,mapEvidence,withoutLeftOutAreas} from './map-output.js';
 import {newTableOutput,pointTableMarkup,pointTableEvidence,pointTableColumns} from './table-output.js';
@@ -563,56 +571,6 @@ function touchProject(id:string|undefined,field:'changedAt'|'exportedAt'):void{
   writeProjects(stored);
 }
 
-/** WHERE EACH STEP'S LARGE DATA GOES: a reference by content, so the data is kept in the payload store and the workflow
- *  in the workspace store holds the reference. One function for save and for import (2026-12-01): an imported project
- *  was written whole into local storage, so the open-access example, 115.7 MB, could not be imported at all. */
-function assignPayloadRefs(workflow:Workflow):void{
-  // TABLES ARE KEPT IN THE DATASET STORE, by content, like every other input's data: inline, a wide file of 92 columns
-  // already failed to save, and no larger table could (experiment 175). A table with no rows here -- one fetched and
-  // not yet read on this device -- has nothing to keep.
-  for(const node of workflow.nodes){
-    if(node.type!=='table_input')continue;
-    const params=node.params as {data?:{rows?:unknown[]};dataRef?:string};
-    if(params.data?.rows?.length){const key=tableDataKey(params.data as {rows:unknown[]});if(params.dataRef!==key)params.dataRef=key;}
-    else delete params.dataRef;
-  }
-  // AN ACQUIRED STUDY AREA'S OUTLINE goes the same way, keyed by its content on every save: a published jurisdiction is
-  // what runs large (Uganda at ADM0, 1.4 MB), as an acquired polygon layer is. A shape drawn by hand stays inline, where
-  // it is small and is read as it sits.
-  for(const node of workflow.nodes){
-    if(node.type!=='study_area')continue;
-    const params=node.params as {source?:string;geometry?:unknown;revisions?:unknown;areaRef?:string;boundary?:unknown};
-    if(params.source==='drawn'&&params.geometry&&params.boundary){const key=areaPayloadKey(params as {geometry:unknown});if(params.areaRef!==key)params.areaRef=key;}
-    else delete params.areaRef;
-  }
-  // EVERY OTHER STEP'S LARGE DATA goes the same way, whatever brought it: a worked example's points or street network as
-  // much as a download (2026-11-10, a practitioner's store at 4.5 MB of 5.2 MB). A reference a download gave is kept; a
-  // key made here is remade when the data changes.
-  for(const node of workflow.nodes){
-    if(node.type==='table_input')continue;
-    const params=node.params as {data?:unknown;dataRef?:string};
-    if(params.data===undefined||params.data===null||typeof params.data!=='object')continue;
-    if(params.dataRef&&!params.dataRef.startsWith('data-'))continue;
-    if(JSON.stringify(params.data).length<INLINE_DATA_LIMIT){if(params.dataRef?.startsWith('data-'))delete params.dataRef;continue;}
-    const key=dataPayloadKey(params.data);if(params.dataRef!==key)params.dataRef=key;
-  }
-  // A CATALOG SEARCH'S ITEMS go the same way (experiment 182): sixteen years of MODIS is 5.9 MB, more than local
-  // storage holds, and a node that could not be saved was added on screen and lost.
-  for(const node of workflow.nodes){
-    // A LITERATURE SEARCH TOO (0.210): every page read, three terms gave 85 MB, and a search kept inline could not be saved.
-    if(node.type!=='search_satellite_catalog'&&node.type!=='find_literature_for_terms')continue;
-    const params=node.params as {search?:{items?:unknown[]};searchRef?:string};
-    if(params.search){const key=searchPayloadKey(params.search);if(params.searchRef!==key)params.searchRef=key;}
-    else delete params.searchRef;
-  }
-  // APPRAISE WORKS' DECISIONS go the same way (0.210).
-  for(const node of workflow.nodes){
-    if(node.type!=='appraise_works')continue;
-    const params=node.params as {appraisal?:{decisions?:unknown[]};appraisalRef?:string};
-    if(params.appraisal){const key=appraisalPayloadKey(params.appraisal);if(params.appraisalRef!==key)params.appraisalRef=key;}
-    else delete params.appraisalRef;
-  }
-}
 function save(){
   assignPayloadRefs(workflow);
   syncProjectManifest(workflow);
@@ -1673,7 +1631,7 @@ function tableNodeSubtitle(p:WorkflowNode<'table_input'>['params']):string{
   if(!p.keys.length)return 'Choose a file and its columns';
   return `${p.keys.join(', ')} \u2192 ${p.valueField}`;
 }
-function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=tableNodeSubtitle(n.params);d.detail=n.params.data.rows.length?recordsSaid(declaredWide(n.params.data,n.params.wide)):'Choose a file in Configure\u2026';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · spherical calculation`;}return d;}
+function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=tableNodeSubtitle(n.params);d.detail=n.params.data.rows.length?recordsSaid(declaredWide(n.params.data,n.params.wide)):'Choose a file in Configure\u2026';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · on the WGS84 ellipsoid`;}if(n.type==='appraised_works_table'){d.subtitle=MART_NAMES[n.params.mart]??'Choose which summary in Configure\u2026';}return d;}
 function runEvidenceText(){return result?result.receipts.map(receiptText).join('\n\n')+(result.provenanceN3?'\n\n# WORKFLOW, WIDGET AND REFERENCE PROVENANCE (recorded metadata, not rule premises)\n'+result.provenanceN3:''):'';}
 // A DECLARATION NODE STATES FACTS AND INFERS NOTHING, which is a third kind and not a rule with
 // an empty conclusion list. Added 2026-10-31 with `study_design`: without it a declaration fell
@@ -2079,7 +2037,7 @@ function renderLibrary(search=''){
       :type==='facility_audit'?{type:'facility_audit' as const,params:{} as Record<string,never>}
       :type==='apply_ruleset'?{type:'apply_ruleset' as const,params:{label:'Apply ruleset',parameters:{}}}
       :type==='point_grid'?{type:'point_grid' as const,params:{spacingM:250}}:type==='mean_center'?{type:'mean_center' as const,params:{label:'Mean center',zone:30,hemisphere:'north' as const}}:type==='comparison_map'?{type:'comparison_map' as const,params:{label:'Point comparison map'}}:type==='donut_geomask'?{type:'donut_geomask' as const,params:{label:'Donut geomasking',innerM:50,outerM:125,seed:42}}:type==='aggregate_points_to_h3_cell'?{type:'aggregate_points_to_h3_cell' as const,params:{label:'H3 cell aggregation',resolution:9,minOccupancy:2}}:type==='network_input'?{type:'network_input' as const,params:{label:'Street network',data:{nodes:[],edges:[],source:'Not prepared'},inputMethod:'file' as const,marginM:250}}:Object.hasOwn(CATCHMENT_TYPES,type)?[...johnSnowExample('snow-voronoi').nodes,...johnSnowExample('snow-isochrone').nodes].find(n=>n.type===type):type==='join_table_to_area'?{type:'join_table_to_area' as const,params:{label:'Values on the study area',keyField:'',normalisation:'fuzzy' as const}}:type==='regression'?{type:'regression' as const,params:{label:'Regression',family:'logistic' as const,outcome:'',exposure:{column:'',as:'categorical' as const},adjust:[],errors:'profile' as const}}:type==='append_rows'?{type:'append_rows' as const,params:{label:'Append rows'}}:type==='select_rows'?{type:'select_rows' as const,params:{label:'Select rows by value',keyColumn:'measure',values:[]}}:type==='relate_table'?{type:'relate_table' as const,params:{label:'Relate a column from another table',on:'',bring:''}}:type==='transmission_chains'?{type:'transmission_chains' as const,params:{label:'Transmission chains'}}:type==='detect_unusual_counts'?{type:'detect_unusual_counts' as const,params:{label:'Detect unusual counts',timeField:'',method:'ears-c1' as const}}
-      :type==='line_input'?{type:'line_input' as const,params:{label:'Line layer',inputMethod:'file' as const}}:type==='group_table'?{type:'group_table' as const,params:{label:'Total within groups',by:[]}}:type==='space_time_scan'?{type:'space_time_scan' as const,params:{label:'Space-time scan',dateField:'',...SCAN_DEFAULTS,seed:newScanSeed()}}:type==='find_satellite_products'?{type:'find_satellite_products' as const,params:{label:'Find satellite products'}}:type==='search_satellite_catalog'?{type:'search_satellite_catalog' as const,params:{label:'Search a satellite catalog',from:'',until:''}}:type==='study_design'?{type:'study_design' as const,params:{label:'Study design',design:'cohort' as const,period:'',unitOfAnalysis:'',note:''}}:type==='two_by_two'?{type:'two_by_two' as const,params:{label:'Two-by-two table',exposureColumn:'',exposed:'',unexposed:'',outcomeColumn:'',caseValue:'',nonCaseValue:'',level:95 as const}}:type==='rate'?{type:'rate' as const,params:{label:'Rate with a denominator',numeratorField:'',denominatorField:'',denominatorUnit:'people' as const,rateKind:'proportion' as const,multiplier:100,minimumDenominator:20,numeratorPeriod:'',denominatorVintage:''}}:type==='case_series'?{type:'case_series' as const,params:{label:'Cases by period',dateField:'',dateKind:'onset' as const,period:'week' as const}}:type==='polygon_input'?{type:'polygon_input' as const,params:{label:'Polygon layer',data:{features:[]}}}:type==='map_image_input'?{type:'map_image_input' as const,params:{label:'Georeferenced map image',image:{width:0,height:0,bytes:0,sha256:''},bounds:[0,0,0,0] as [number,number,number,number],opacity:0.85}}:type==='table_input'?{type:'table_input' as const,params:{label:'Tabular data',keys:[],valueField:'',data:{kind:'data-table' as const,keys:[],valueField:'',rows:[],rowCount:0,missingValueCount:0}}}:type==='deduplicate_points'?{type:'deduplicate_points' as const,params:{label:'Deduplicated records',pointInputCount:2,nameField:'name',nameMatch:'fuzzy' as const,fuzzyThreshold:0.88,blockDistanceM:500,nearDistanceM:50,matchThreshold:2,reviewThreshold:1,decisions:[]}}:type==='clip_points_to_area'?{type:'clip_points_to_area' as const,params:{label:'Points inside the area',keepBoundary:true,showExcluded:true}}:type==='raster_input'?{type:'raster_input' as const,params:{label:'Raster input'}}:type==='fill_interior_gaps'?{type:'fill_interior_gaps' as const,params:{label:'Filled gaps'}}:type==='stack_polygons'?{type:'stack_polygons' as const,params:{label:'Collected polygon layers'}}:type==='travel_time_band'?{type:'travel_time_band' as const,params:{label:'Travel time band',minutes:5}}:type==='reachable_corridor'?{type:'reachable_corridor' as const,params:{label:'Reachable corridor',bufferM:25,zone:30,hemisphere:'north' as const}}:type==='reachable_nodes'?{type:'reachable_nodes' as const,params:{label:'Reachable junctions',minutes:10,speedMPerMin:80,direction:'outbound' as const,travelMode:'walking' as const}}:type==='snap_to_network'?{type:'snap_to_network' as const,params:{label:'Snap sites to the network',zone:30,hemisphere:'north' as const,maxSnapM:150}}:type==='summarize_combined_area'?{type:'summarize_combined_area' as const,params:{label:'Combined area',zone:30,hemisphere:'north' as const}}:type==='summarize_hull'?{type:'summarize_hull' as const,params:{label:'Convex hull',zone:30,hemisphere:'north' as const}}:type==='find_health_facilities'?{type:'find_health_facilities' as const,params:{label:'Find health facilities',source:'openstreetmap-live' as const,kinds:['hospital','clinic'],requireName:true,country:'',minConfidence:0.7,data:null,retrieved:null}}:type==='buffer_point'?{type:'buffer_point' as const,params:{label:'Geometry buffer',pointId:'',distanceM:5000}}:type==='sample_raster'?{type:'sample_raster' as const,params:{label:'Sample a raster',attribute:'',valueUnit:''}}:type==='travel_over_ground'?{type:'travel_over_ground' as const,params:{label:'Travel time over ground',attribute:'minutes'}}:type==='appraise_works'?{type:'appraise_works' as const,params:{label:'Appraise works'}}:type==='appraised_works_table'?{type:'appraised_works_table' as const,params:{label:'Table of appraised works',mart:'authors' as const}}:type==='find_literature_for_terms'?{type:'find_literature_for_terms' as const,params:{label:'Find literature for each term',conceptColumn:'',termColumn:'',sources:['openalex','europe-pmc','pmc'] as ('openalex'|'europe-pmc'|'pmc')[]}}
+      :type==='line_input'?{type:'line_input' as const,params:{label:'Line layer',inputMethod:'file' as const}}:type==='group_table'?{type:'group_table' as const,params:{label:'Total within groups',by:[]}}:type==='space_time_scan'?{type:'space_time_scan' as const,params:{label:'Space-time scan',dateField:'',...SCAN_DEFAULTS,seed:newScanSeed()}}:type==='find_satellite_products'?{type:'find_satellite_products' as const,params:{label:'Find satellite products'}}:type==='search_satellite_catalog'?{type:'search_satellite_catalog' as const,params:{label:'Search a satellite catalog',from:'',until:''}}:type==='study_design'?{type:'study_design' as const,params:{label:'Study design',design:'cohort' as const,period:'',unitOfAnalysis:'',note:''}}:type==='two_by_two'?{type:'two_by_two' as const,params:{label:'Two-by-two table',exposureColumn:'',exposed:'',unexposed:'',outcomeColumn:'',caseValue:'',nonCaseValue:'',level:95 as const}}:type==='rate'?{type:'rate' as const,params:{label:'Rate with a denominator',numeratorField:'',denominatorField:'',denominatorUnit:'people' as const,rateKind:'proportion' as const,multiplier:100,minimumDenominator:20,numeratorPeriod:'',denominatorVintage:''}}:type==='case_series'?{type:'case_series' as const,params:{label:'Cases by period',dateField:'',dateKind:'onset' as const,period:'week' as const}}:type==='polygon_input'?{type:'polygon_input' as const,params:{label:'Polygon layer',data:{features:[]}}}:type==='map_image_input'?{type:'map_image_input' as const,params:{label:'Georeferenced map image',image:{width:0,height:0,bytes:0,sha256:''},bounds:[0,0,0,0] as [number,number,number,number],opacity:0.85}}:type==='table_input'?{type:'table_input' as const,params:{label:'Tabular data',keys:[],valueField:'',data:{kind:'data-table' as const,keys:[],valueField:'',rows:[],rowCount:0,missingValueCount:0}}}:type==='deduplicate_points'?{type:'deduplicate_points' as const,params:{label:'Deduplicated records',pointInputCount:2,nameField:'name',nameMatch:'fuzzy' as const,fuzzyThreshold:0.88,blockDistanceM:500,nearDistanceM:50,matchThreshold:2,reviewThreshold:1,decisions:[]}}:type==='clip_points_to_area'?{type:'clip_points_to_area' as const,params:{label:'Points inside the area',keepBoundary:true,showExcluded:true}}:type==='raster_input'?{type:'raster_input' as const,params:{label:'Raster input'}}:type==='fill_interior_gaps'?{type:'fill_interior_gaps' as const,params:{label:'Filled gaps'}}:type==='stack_polygons'?{type:'stack_polygons' as const,params:{label:'Collected polygon layers'}}:type==='travel_time_band'?{type:'travel_time_band' as const,params:{label:'Travel time band',minutes:5}}:type==='reachable_corridor'?{type:'reachable_corridor' as const,params:{label:'Reachable corridor',bufferM:25,zone:30,hemisphere:'north' as const}}:type==='reachable_nodes'?{type:'reachable_nodes' as const,params:{label:'Reachable junctions',minutes:10,speedMPerMin:80,direction:'outbound' as const,travelMode:'walking' as const}}:type==='snap_to_network'?{type:'snap_to_network' as const,params:{label:'Snap sites to the network',zone:30,hemisphere:'north' as const,maxSnapM:150}}:type==='summarize_combined_area'?{type:'summarize_combined_area' as const,params:{label:'Combined area',zone:30,hemisphere:'north' as const}}:type==='summarize_hull'?{type:'summarize_hull' as const,params:{label:'Convex hull',zone:30,hemisphere:'north' as const}}:type==='find_health_facilities'?{type:'find_health_facilities' as const,params:{label:'Find health facilities',source:'openstreetmap-live' as const,kinds:['hospital','clinic'],requireName:true,country:'',minConfidence:0.7,data:null,retrieved:null}}:type==='buffer_point'?{type:'buffer_point' as const,params:{label:'Geometry buffer',pointId:'',distanceM:5000}}:type==='sample_raster'?{type:'sample_raster' as const,params:{label:'Sample a raster',attribute:'',valueUnit:''}}:type==='travel_over_ground'?{type:'travel_over_ground' as const,params:{label:'Travel time over ground',attribute:'minutes'}}:type==='appraise_works'?{type:'appraise_works' as const,params:{label:'Appraise works'}}:type==='appraised_works_table'?{type:'appraised_works_table' as const,params:{label:'Appraisal summaries',mart:'authors' as const}}:type==='find_literature_for_terms'?{type:'find_literature_for_terms' as const,params:{label:'Find literature for each term',conceptColumn:'',termColumn:'',sources:['openalex','europe-pmc','pmc'] as ('openalex'|'europe-pmc'|'pmc')[]}}
       :type==='map_terms_to_vocabulary'?{type:'map_terms_to_vocabulary' as const,params:{label:'Map to a vocabulary',column:'',decisions:{}}}:type==='clip_raster'?{type:'clip_raster' as const,params:{label:'Clipped raster',method:'all-touched' as const,marginPixels:0}}:type==='chart_output'?{type:'chart_output' as const,params:{label:'Chart'}}:type==='table_output'?newTableOutput():type==='map_output'?newMapOutput():type==='point_input'?newObservations():type==='measure_area'?newAreaMeasurement():['blank','coverage'].includes(exampleKey(workflow))&&type==='study_area'?newStudyArea():template(exampleKey(workflow)).nodes.find(n=>n.type===type));
     // Every zone-taking widget was defaulted to Soho's 30/north in the branches above, which is
     // wrong anywhere else and said nothing about it. Suggest the zone the workflow's own data is
@@ -4043,22 +4001,6 @@ export async function gzipText(text:string):Promise<Blob>{
   const stream=new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
   return new Response(stream).blob();
 }
-/** Gzip announces itself: 1f 8b. A file that does not is read as the plain JSON it used to be,
- *  so every export ever taken still imports. */
-export async function readMaybeGzipped(file:Blob):Promise<string>{
-  const head=new Uint8Array(await file.slice(0,2).arrayBuffer());
-  if(head[0]!==0x1f||head[1]!==0x8b)return file.text();
-  const stream=file.stream().pipeThrough(new DecompressionStream('gzip'));
-  const text=await new Response(stream).text();
-  // BOUNDED ON WHAT IT BECAME, not on what arrived. The file-size check upstream sees the
-  // COMPRESSED bytes, and a street graph gzips about 25 to 1 -- so a file inside the limit can
-  // expand far past it, which is the oldest trick an archive plays. The encrypted package has
-  // bounded its expansion since it learned to compress; this path had not.
-  if(text.length>MAX_BUNDLE_BYTES)
-    throw new Error(`This file expands to ${(text.length/1e6).toFixed(1)} MB, more than the `
-      +`${MAX_BUNDLE_BYTES/1e6} MB that may be read back in.`);
-  return text;
-}
 function downloadBlob(name:string,blob:Blob){
   const url=URL.createObjectURL(blob),link=document.createElement('a');
   link.href=url;link.download=name;link.click();
@@ -4429,84 +4371,11 @@ function prepareRasterStep(n:WorkflowNode<'raster_input'>){
     // WHERE THE AREA STATES NO COUNTRY, IT IS ASKED HERE, and kept on the study area (the practitioner, 2026-11-10: "This
     // raster dialog still has Worldpop only with nowhere to actually access Worldpop"). Still said once, in the area; the
     // dialog no longer sends the person away to say it.
-    let country=stated||node.params.populationCountry||'';
-    // WHICH SOURCE (TODO 24, 2026-11-11): WorldPop for every country, GRID3's 2025 estimates for sub-Saharan Africa. A choice
-    // of which file to download, not a setting the step keeps: the raster read records the file it was given.
-    let ghsEpoch='2020';
-    let popSource:'worldpop'|'worldpop1'|'grid3'|'ghs'=grid3RasterFor(country||null)&&!worldPopRastersForCountry(country||null,'global2').length?'grid3':'worldpop';
-    const release=()=>popSource==='worldpop1'?'global1' as const:'global2' as const;
-    const rastersNow=()=>worldPopRastersForCountry(country||null,release());
-    const thisYear=String(new Date().getFullYear());
-    let popYear=node.params.populationYear;
-    // WHAT THE STEP ALREADY HOLDS, where it holds a window: the picker starts at that source and year, not at WorldPop's
-    // newest, which titled a GRID3 2025 step "Population (WorldPop)" and offered 2026 (the population example, 2026-11-23).
-    const held=node.params.asset?.provenance,heldURL=held?.downloadURL??'';
-    if(/GRID3_SSA/i.test(heldURL))popSource='grid3';
-    else if(/\/Global_2015_2030\//.test(heldURL)){popSource='worldpop';popYear??=/\/(\d{4})\/[A-Z]{3}\//.exec(heldURL)?.[1];}
-    else if(/\/Global_2000_2020\//.test(heldURL)){popSource='worldpop1';popYear??=/\/(\d{4})\/[A-Z]{3}\//.exec(heldURL)?.[1];}
-    else if(/^GHS-POP/.test(held?.title??'')){popSource='ghs';const epoch=held?.temporalCoverage??/(?:^|,\s*)(\d{4})(?:,|$)/.exec(held?.title??'')?.[1];
-      if(epoch&&GHS_EPOCHS.includes(epoch as never))ghsEpoch=epoch;}
-    const yearNow=()=>{const r=rastersNow();return r.find(x=>x.year===popYear)?.year??r.find(x=>x.year===thisYear)?.year??r[0]?.year??'';};
-    const grid3Link=()=>{const r=grid3RasterFor(country||null);
-      if(!r)return `<p class="muted">GRID3 publishes no estimate for ${esc(countryName(country))}: its ${GRID3_COUNTRIES} countries are in sub-Saharan Africa.</p>`;
-      return `<a class="button" id="population-download" href="${esc(r.url)}" download target="_blank" rel="noopener noreferrer">`
-        +`↓ ${esc(r.iso3)} · 2025${r.bytes?` · ${(r.bytes/1e6).toFixed(1)} MB`:''}</a>`
-        +`<p class="muted">${r.bytes?`About ${esc(downloadWait(r.bytes))} at the one speed measured here, ${(WORLDPOP_BYTES_PER_SECOND/1e3).toFixed(0)} kB/s. `:''}`
-        +`Your browser downloads it from data.worldpop.org, which sends no CORS header. Then choose the downloaded file below. `
-        +`${esc(GRID3_PRODUCT)}. ${esc(GRID3_NOTE)} ${esc(GRID3_LICENCE)} Cite: ${esc(GRID3_CITATION)}. Catalogue of ${esc(GRID3_TAKEN)}.</p>`;};
-    const linkFor=(year:string)=>{const rasters=rastersNow(),r=rasters.find(x=>x.year===year)??rasters[0]!,g2=release()==='global2';
-      return `<a class="button" id="population-download" href="${esc(r.url)}" download target="_blank" rel="noopener noreferrer">`
-        +`↓ ${esc(r.iso3)} · ${esc(r.year)}${r.bytes?` · ${(r.bytes/1e6).toFixed(0)} MB`:''}</a>`
-        +`<p class="muted">${r.bytes?`About ${esc(downloadWait(r.bytes))} at the one speed measured here, ${(WORLDPOP_BYTES_PER_SECOND/1e3).toFixed(0)} kB/s. `:''}`
-        +`Keep the laptop awake: the host ignores resume requests, so an interrupted download starts again from zero. Your browser `
-        +`downloads it from data.worldpop.org, which sends no CORS header. Then choose the downloaded file below. `
-        +(g2?`Global2 ${esc(GLOBAL2.release)}. ${esc(GLOBAL2.note)} ${esc(GLOBAL2.licence)} Cite: ${esc(GLOBAL2.citation)}. <a href="${esc(GLOBAL2.listing)}" target="_blank" rel="noopener noreferrer">WorldPop’s listing</a>, as read on ${esc(GLOBAL2.takenAt)}.</p>`
-          :`Global1, unconstrained population, 100 m. ${esc(WORLDPOP_LICENCE)} Catalogue of ${esc(WORLDPOP_TAKEN)}.</p>`);};
-    const populationHtml=()=>{
-      const rasters=rastersNow();
-      // ACROSS A BORDER (experiment 204): the area's countries are the choice, and the limit is said. One file is read.
-      const several=upstream.length>1;
-      const ask=stated?'':(several?`<p class="muted">The study area lies in ${upstream.map(c=>esc(countryName(c))).join(' and ')}. Each source `
-          +`publishes one file per country, and this step reads one: the part of the area in the other ${upstream.length>2?'countries':'country'} `
-          +`will have no population from it.</p>`:'')
-        +`<label class="field-label" for="population-country">${several?'Whose file to download':'The study area’s country'}</label>`
-        +`<select id="population-country"><option value="" ${country?'':'selected'}>Choose a country…</option>`
-        +(several?COUNTRIES.filter(c=>upstream.includes(c.iso)):COUNTRIES).map(c=>`<option value="${c.iso}" ${c.iso===country?'selected':''}>${esc(c.name)} (${c.iso})</option>`).join('')
-        +`</select>`+(several?'':`<p class="muted">Kept on the study area, which states it once for every step that needs it.</p>`);
-      const sourcePick=`<label class="field-label" for="population-source">Population source</label><select id="population-source">`
-        +`<option value="worldpop" ${popSource==='worldpop'?'selected':''}>WorldPop Global2 ${esc(GLOBAL2.release)} · every country, ${GLOBAL2.first}–${GLOBAL2.last}</option>`
-        +`<option value="worldpop1" ${popSource==='worldpop1'?'selected':''}>WorldPop Global1 · every country, 2000–2020</option>`
-        +`<option value="grid3" ${popSource==='grid3'?'selected':''}>GRID3 · sub-Saharan Africa, 2025</option>`
-        +`<option value="ghs" ${popSource==='ghs'?'selected':''}>GHS-POP (JRC) · every country, 1975–2030, read for the area only</option></select>`;
-      // GHS-POP NEEDS NO COUNTRY: one grid of the world, read for the study area's window by HTTP range.
-      if(popSource==='ghs')return `<h3>Population (GHS-POP)</h3>`+sourcePick
-        +`<label class="field-label" for="ghs-epoch">Year</label><select id="ghs-epoch">`
-        +GHS_EPOCHS.map(e=>`<option value="${e}" ${e===ghsEpoch?'selected':''}>${e}${GHS_PROJECTED.has(e)?' (projected)':''}</option>`).join('')+`</select>`
-        +`<p><button type="button" class="button" id="ghs-read">Read the ${ghsEpoch} window from JRC's copy</button></p>`
-        +`<p class="muted">Reads only the part of the 12 GB global grid that covers the study area, from JRC's copy on Amazon Web Services; `
-        +`nothing is downloaded first. The area read is sent to that server. ${esc(GHS_NOTE)} ${esc(GHS_LICENCE)} Cite: ${esc(GHS_CITATION)}.</p>`;
-      return `<h3>Population (${popSource==='grid3'?'GRID3':'WorldPop'})${country?` for ${esc(countryName(country))}`:''}</h3>`
-        +(stated?`<p class="muted">The country is the study area’s.</p>`:ask)+sourcePick
-        +(!country?'':popSource==='grid3'?`<div class="extract-links" id="population-link">${grid3Link()}</div>`:rasters.length
-          ?`<label class="field-label" for="population-year">Year</label><select id="population-year">`
-            +rasters.map(r=>`<option value="${r.year}" ${r.year===yearNow()?'selected':''}>${r.year}</option>`).join('')
-            +`</select><div class="extract-links" id="population-link">${linkFor(yearNow())}</div>`
-          :`<p class="muted">No WorldPop raster is listed for ${esc(countryName(country))}.</p>`);
-    };
-    const wirePopulation=(block:HTMLElement)=>{
-      const chosen=block.querySelector<HTMLSelectElement>('#population-source');
-      if(chosen)chosen.onchange=()=>{popSource=chosen.value==='grid3'?'grid3':chosen.value==='ghs'?'ghs':chosen.value==='worldpop1'?'worldpop1':'worldpop';block.innerHTML=populationHtml();wirePopulation(block);};
-      const epoch=block.querySelector<HTMLSelectElement>('#ghs-epoch');
-      if(epoch)epoch.onchange=()=>{ghsEpoch=epoch.value;block.innerHTML=populationHtml();wirePopulation(block);};
-      // The URL path does the read: the address put where a person would type it, and read as they would.
-      block.querySelector<HTMLButtonElement>('#ghs-read')?.addEventListener('click',()=>{const dialog=block.closest('dialog');
-        const field=dialog?.querySelector<HTMLInputElement>('#raster-url'),read=dialog?.querySelector<HTMLButtonElement>('#raster-url-read');
-        if(!field||!read)return;field.value=ghsUrl(ghsEpoch);field.closest('details')?.setAttribute('open','');read.click();});
-      const year=block.querySelector<HTMLSelectElement>('#population-year');
-      if(year)year.onchange=()=>{popYear=year.value;block.querySelector('#population-link')!.innerHTML=linkFor(year.value);};
-      const pick=block.querySelector<HTMLSelectElement>('#population-country');
-      if(pick)pick.onchange=()=>{
-        country=pick.value;
+    // THE POPULATION PICKER (population-picker.ts, out of here 2026-12-02): which file to download for the study area's
+    // country. Kept on the study area where the area states no country.
+    const {html:populationHtml,wire:wirePopulation}=populationPicker({esc,stated,upstream,country:stated||node.params.populationCountry||'',
+      year:node.params.populationYear,held:node.params.asset?.provenance,
+      keepCountry:(country:string)=>{
         const origin=(()=>{const seen=new Set<string>(),queue=[n.id];while(queue.length){const id=queue.shift()!;if(seen.has(id))continue;seen.add(id);
           const node=workflow.nodes.find(x=>x.id===id);if(node?.type==='study_area')return node;for(const e of workflow.edges)if(e.to===id)queue.push(e.from);}return undefined;})();
         // Kept on the area only where it stated none: an area across a border already states its countries.
@@ -4514,10 +4383,7 @@ function prepareRasterStep(n:WorkflowNode<'raster_input'>){
           change(w=>{const t=getNode(w,origin.id,'study_area').params as {countries?:string[];country?:string};delete t.country;t.countries=[country];});
           // The area changed on purpose; a raster saved after it is still this dialog's to save.
           baseline=JSON.stringify(workflow);
-        }
-        block.innerHTML=populationHtml();wirePopulation(block);
-      };
-    };
+        }}});
     let baseline=JSON.stringify(workflow);
     const keptAsset=getNode(workflow,n.id,'raster_input').params.asset;
     const open=(kept?:Parameters<typeof openRasterEditor>[6])=>openRasterEditor(boundary,asset=>{if(JSON.stringify(workflow)!==baseline)throw new Error('The workflow changed. Open Configure\u2026 again.');return change(w=>{getNode(w,n.id,'raster_input').params.asset=asset;},{requirePersistence:true});},keptAsset,
@@ -5234,7 +5100,7 @@ function bareMapCues(project:(c:[number,number])=>[number,number],bounds:[number
   const lat=(bounds[1]+bounds[3])/2,lon=(bounds[0]+bounds[2])/2;
   // At the foot of the map as drawn, which is not always 295 tall.
   const foot=Math.round(Math.max(project([lon,bounds[1]])[1],project([lon,bounds[3]])[1]));
-  const [x0]=project([lon,lat]),[x1]=project([lon+1000/(111_320*Math.cos(lat*Math.PI/180)),lat]);
+  const [x0]=project([lon,lat]),[x1]=project([lon+1000/metresEast(lat),lat]);
   const perKm=Math.abs(x1-x0);let bar='';
   if(perKm>0&&Number.isFinite(perKm)){
     const target=170/perKm,km=[0.1,0.2,0.5,1,2,5,10,20,50,100,200,500,1000].filter(v=>v<=target).pop()??0.1,len=km*perKm;
@@ -6577,6 +6443,33 @@ function placeManualFloat():void{
     const panel=document.getElementById(id);
     const to=id==='manual-float'?home:openedModals.at(-1)??document.body;
     if(panel&&panel.parentElement!==to)to.append(panel);
+    // IN THE TOP LAYER WHILE INSIDE A MODAL (the practitioner, 2026-12-02, on 0.211.0 in Safari, a screenshot: the detached
+    // manual cut off at the Credentials dialog's edge). Inside the dialog it stays usable while the dialog is modal, but
+    // Safari clipped it to the dialog's scrolling box; shown as a popover it is drawn in the top layer, above the dialog,
+    // where no ancestor clips it, and stays inside the dialog for the inert rule. Moving a popover closes it, so it is
+    // shown again after each move; back in the page it is an ordinary panel.
+    if(!panel)continue;
+    const inModal=openedModals.includes(to as HTMLDialogElement);
+    if(inModal&&typeof panel.showPopover==='function'){
+      if(panel.popover!=='manual')panel.popover='manual';
+      if(!panel.matches(':popover-open'))try{panel.showPopover();}catch{/* not connected yet; the next mutation places it */}
+      // BESIDE THE DIALOG, NOT OVER ITS BUTTONS: drawn above the dialog now, a manual lying over it hid Cancel (WebKit,
+      // 1600 by 1100). To the dialog's left where it fits, else its right, else below it, else above it, shortened to the
+      // room there down to its least height; where nothing fits it stays where it is and can be dragged.
+      const d=(to as HTMLElement).getBoundingClientRect(),m=panel.getBoundingClientRect(),GAP=8,LEAST=180;
+      if(m.right>d.left&&m.left<d.right&&m.bottom>d.top&&m.top<d.bottom){
+        const put=(left:number,top:number,height?:number)=>{Object.assign(panel.style,{left:`${Math.round(left)}px`,top:`${Math.round(top)}px`,
+          right:'auto',bottom:'auto',...(height!==undefined?{height:`${Math.round(height)}px`}:{})});};
+        const below=innerHeight-d.bottom-2*GAP,above=d.top-2*GAP;
+        if(d.left-m.width-GAP>=0)put(d.left-m.width-GAP,m.top);
+        else if(d.right+GAP+m.width<=innerWidth)put(d.right+GAP,m.top);
+        else if(below>=LEAST)put(m.left,d.bottom+GAP,Math.min(m.height,below));
+        else if(above>=LEAST)put(m.left,d.top-GAP-Math.min(m.height,above),Math.min(m.height,above));
+      }
+    }else if(panel.hasAttribute('popover')){
+      try{if(panel.matches(':popover-open'))panel.hidePopover();}catch{/* already closed by the move */}
+      panel.removeAttribute('popover');
+    }
   }
 }
 new MutationObserver(placeManualFloat).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
@@ -7113,18 +7006,25 @@ async function sealMembers(project:Project):Promise<{members:SealMember[];withou
   }
   return {members,without};
 }
-/** WHO A SHARED PROJECT IS SEALED FOR ON GITHUB: the person saving, each member's own signed key, and a key another
- *  member gave for someone who could not yet open the project. Those with neither are named, so the save says who
- *  cannot read it yet. */
-async function repositoryRecipients(project:Project,mine:string):Promise<{keys:string[];without:string[]}>{
-  const keys=[mine],without:string[]=[];
-  for(const m of project.members??[]){
-    const signed=m.sealKey&&m.signature&&m.publicKey&&m.algorithm
-      &&await verifyStatement(m.algorithm,m.publicKey,memberStatement(m),m.signature)?m.sealKey:undefined;
-    const key=signed??m.givenKey;
-    if(key)keys.push(key);else without.push(m.name??m.login);
-  }
-  return {keys:[...new Set(keys)],without};
+/** WHO A SHARED PROJECT IS SEALED FOR ON GITHUB (`repository-recipients.ts`): the person saving, and each member whose
+ *  key GitHub or this device vouches for. Those with no key, and those whose key nobody here confirmed, are named. */
+const signingKeysPublished=new Map<string,Promise<boolean>>();
+function publishedOnGitHub(m:import('./project-roles.js').ProjectMember):Promise<boolean>{
+  const ssh=m.algorithm&&m.publicKey?sshPublicKey({algorithm:m.algorithm as 'Ed25519',publicKey:m.publicKey,profile:{name:m.login}} as Parameters<typeof sshPublicKey>[0]):null;
+  if(!ssh)return Promise.resolve(false);
+  const at=`${m.login.toLowerCase()} ${ssh}`;
+  if(!signingKeysPublished.has(at))signingKeysPublished.set(at,(async()=>{
+    try{const r=await fetch(`https://api.github.com/users/${encodeURIComponent(m.login)}/ssh_signing_keys`,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+      return r.ok&&!!keyPublished(ssh,await r.json() as {key?:unknown;created_at?:unknown}[]);}
+    catch{signingKeysPublished.delete(at);return false;}})());
+  return signingKeysPublished.get(at)!;
+}
+const repositoryRecipients=(project:Project,mine:string)=>recipientsOf(project.members??[],mine,confirmedPrints(project.repository),
+  {verify:verifyStatement,print:fingerprint,published:publishedOnGitHub});
+/** A key the person saving vouches for, on this device. */
+async function confirmKey(projectId:string,key:string){
+  const project=readProjects().find(p=>p.id===projectId);if(!project?.repository)return;
+  updateRepository(projectId,{confirmedKeys:[...new Set([...confirmedPrints(project.repository),await fingerprint(key)])]});
 }
 /** A PROJECT BACKED UP ENCRYPTED, the default (the export encryption audit): who can open it, then the sealed file. */
 async function sealProject(id:string){
@@ -7503,7 +7403,8 @@ async function getLatest(current:Project,credential:string):Promise<Merge>{
   const now=new Date().toISOString();
   writeProjects(readProjects().map(p=>p.id!==made.id?p:{...p,repository:{owner:current.repository!.owner,repo:current.repository!.repo,
     attachedAt:current.repository!.attachedAt,credential,commit,syncedAt:now,...(current.repository?.seenAt?{seenAt:current.repository.seenAt}:{}),
-    ...(current.repository?.sealed?{sealed:true}:{}),form,...(current.repository?.sealedFor?{sealedFor:current.repository.sealedFor}:{})}}));
+    ...(current.repository?.sealed?{sealed:true}:{}),form,...(current.repository?.sealedFor?{sealedFor:current.repository.sealedFor}:{}),
+    ...(current.repository?.confirmedKeys?{confirmedKeys:current.repository.confirmedKeys}:{})}}));
   // WHAT WAS KEPT FROM HERE STAYS "CHANGED HERE": its baseline is GitHub's version, or none, so the next save sends it.
   const fresh=readProjects().find(p=>p.id===made.id)!;
   const baseline=await fileDigests(await projectRepositoryFileMap(fresh)),theirs=await fileDigests(github);
@@ -7627,7 +7528,7 @@ function renderSharedProject(project:Project|undefined,builtIn:boolean){
   let collaborators:{login:string;role:string}[]|null=null,peopleNote='Press Check GitHub to see who has access.';
   const renderPeople=async()=>{
     const current=readProjects().find(p=>p.id===project.id);if(!current)return;
-    const members=current.members??[];const myLogin=deviceLogin();
+    const members=current.members??[];const myLogin=deviceLogin(),confirmed=confirmedPrints(current.repository);
     const logins=[...new Set([...(collaborators??[]).map(c=>c.login),...members.map(m=>m.login)])];
     const rows:string[]=[];
     for(const login of logins){
@@ -7640,9 +7541,15 @@ function renderSharedProject(project:Project|undefined,builtIn:boolean){
         +(member.affiliations??[]).map(a=>` · ${affiliationLabel(a,esc)}`).join('')+`${verified?' · signed by them':' · not signed'}`
         :'<span class="muted">Has not said who they are yet.</span>';
       const shortfall=member&&collaborators?roleShortfall(member.role,known):null;
-      // THEIR KEY FOR AN ENCRYPTED PROJECT: their own, signed; or one another member pasted for them, said as such.
-      const keyLine=!current.repository?.sealed||!member?'':member.sealKey?' · <span class="is-yes">can read it encrypted</span>'
-        :member.givenKey?` · <span class="muted">can read it encrypted, with a key given by ${esc(member.givenBy??'another member')}</span>`
+      // THEIR KEY FOR AN ENCRYPTED PROJECT: their own, signed; or one another member pasted for them, said as such. Either
+      // is sealed for only once GitHub or this device vouches for it (`repository-recipients.ts`); until then, its print.
+      const key=verified&&member?.sealKey?member.sealKey:member?.givenKey;
+      const vouched=!!key&&!!current.repository?.sealed&&(confirmed.has(await fingerprint(key))||(!!verified&&await publishedOnGitHub(member!)));
+      const keyLine=!current.repository?.sealed||!member?'':vouched?(key===member.givenKey?` · <span class="muted">can read it encrypted, with a key given by ${esc(member.givenBy??'another member')}</span>`
+          :' · <span class="is-yes">can read it encrypted</span>')
+        :key?`<br><span class="is-no">Not sealed for: this key came in the project file${key===member.givenKey?`, given by ${esc(member.givenBy??'another member')}`:''}, and nobody here has confirmed it.</span>`
+          +` <span class="muted" data-member-key-print>key ${esc(await fingerprint(key))}</span> <button type="button" class="button small" data-member-key-confirm="${esc(login)}">Seal for this key</button>`
+          +`<br><span class="muted">Ask ${esc(member.name??login)} whether this print is theirs, under Identity → Your key for encrypted files.</span>`
         :`<br><span class="muted">Cannot read the encrypted project yet. Paste their key (they find it under Identity → Your key for encrypted files):</span>`
           +` <input class="member-key" data-member-key="${esc(login)}" placeholder="fwkey1:…" spellcheck="false" aria-label="Key for ${esc(login)}"> <button type="button" class="button small" data-member-key-add="${esc(login)}">Add</button>`;
       const options=`<option value="">Not in the project</option>`+PROJECT_ROLES.map(r=>`<option value="${r}"${member?.role===r?' selected':''}>${PROJECT_ROLE_LABEL[r]}</option>`).join('');
@@ -7672,7 +7579,15 @@ function renderSharedProject(project:Project|undefined,builtIn:boolean){
       const by=openIdentity()?.profile.name??deviceLogin()??'another member';
       writeProjects(readProjects().map(p=>p.id!==project.id?p:{...p,members:(p.members??[]).map(m=>
         m.login.toLowerCase()!==login.toLowerCase()?m:{...m,givenKey:key,givenBy:by})}));
+      await confirmKey(project.id,key);
       void refresh(false);});
+    $('#shared-people').querySelectorAll<HTMLButtonElement>('[data-member-key-confirm]').forEach(button=>button.onclick=async()=>{
+      const login=button.dataset.memberKeyConfirm!,current=readProjects().find(p=>p.id===project.id);
+      const m=current?.members?.find(x=>x.login.toLowerCase()===login.toLowerCase());
+      const signed=!!(m?.sealKey&&m.signature&&m.publicKey&&m.algorithm)&&await verifyStatement(m.algorithm!,m.publicKey!,memberStatement(m!),m.signature!);
+      const key=signed?m!.sealKey:m?.givenKey;
+      if(key)await confirmKey(project.id,key);
+      void renderPeople();});
     $('#shared-people').querySelectorAll<HTMLButtonElement>('[data-member-me]').forEach(button=>button.onclick=async()=>{
       const login=button.dataset.memberMe!;
       const says=$('#shared-people').querySelector<HTMLElement>(`[data-member-me-says="${CSS.escape(login)}"]`)!;
@@ -7720,12 +7635,13 @@ function renderSharedProject(project:Project|undefined,builtIn:boolean){
       // ENCRYPTED ON GITHUB (the export encryption audit): sealed for the members with a key. Recipients changed, or the
       // files were plain before: every file sealed again. Otherwise only what changed, so a commit shows what changed.
       const repo=current.repository!,sealing=repo.sealed;
-      let send=files,remove:string[]=[],sealedFor:string|undefined,unread:string[]=[];
+      let send=files,remove:string[]=[],sealedFor:string|undefined,unread:string[]=[],unconfirmed:string[]=[],confirmedKeys:string[]|undefined;
       if(sealing){
         const me=openIdentity()?.sealing;
         if(!me){out.innerHTML='<strong>No.</strong> This project is encrypted on GitHub. Open your identity to save it.';$('#identity-button').click();return;}
-        const {keys,without}=await repositoryRecipients(current,me.publicKey);
-        unread=without;sealedFor=await recipientsDigest(keys);
+        const recipients=await repositoryRecipients(current,me.publicKey),keys=recipients.keys;
+        unread=recipients.without;unconfirmed=recipients.unconfirmed.map(u=>u.name);sealedFor=await recipientsDigest(keys);
+        confirmedKeys=[...new Set([...confirmedPrints(repo),...await Promise.all(keys.map(fingerprint))])];
         const everything=repo.form!=='sealed'||repo.sealedFor!==sealedFor;
         if(repo.commit&&!changed.length&&!everything){out.textContent='Nothing changed here since last read or saved, so there is nothing to save.';return;}
         const picked=new Map([...files].filter(([path])=>everything||changed.includes(path)));
@@ -7741,8 +7657,10 @@ function renderSharedProject(project:Project|undefined,builtIn:boolean){
       if(!done.ok){out.innerHTML=`<strong>No.</strong> ${esc(done.text)}`;return;}
       const sent=await fileDigests(files);
       updateRepository(project.id,{commit:done.sha,files:sent,remote:sent,syncedAt:new Date().toISOString(),credential:pick.value||current.repository?.credential,
-        form:sealing?'sealed':'plain',...(sealedFor?{sealedFor}:{})});
-      if(unread.length)toast(`Saved encrypted. Not yet able to read it: ${unread.join(', ')}. A member gives their key with This is me, or another member adds it under People.`,{tone:'warning'});
+        form:sealing?'sealed':'plain',...(sealedFor?{sealedFor}:{}),...(confirmedKeys?{confirmedKeys}:{})});
+      if(unread.length||unconfirmed.length)toast(['Saved encrypted.',
+        unread.length&&`Not yet able to read it: ${unread.join(', ')}. A member gives their key with This is me, or another member adds it under People.`,
+        unconfirmed.length&&`Not sealed for until you confirm their key under People: ${unconfirmed.join(', ')}.`].filter(Boolean).join(' '),{tone:'warning'});
       ($('#shared-message') as HTMLInputElement).value='';
       renderProjectDetails();
       $('#shared-result').innerHTML=`<strong>Saved.</strong> ${esc(describeChanges(changed))} in one commit: <a href="${esc(done.url)}" target="_blank" rel="noopener">open it on GitHub</a>.`
@@ -8303,11 +8221,19 @@ if('serviceWorker' in navigator){
           +`The files on disk are v${appPackage.version}. Reload to update.`;
         toast(`You are looking at a cached v${serving}; v${appPackage.version} is installed.`,
           {action:{label:'Update now',run:()=>navigator.serviceWorker.getRegistration()
-            .then(r=>r?.update()).then(()=>location.reload())}});
+            .then(async r=>{await r?.update().catch(()=>{});takeUpdate(r);})}});
       }
     }
   });
   const askBuild=()=>navigator.serviceWorker.controller?.postMessage({type:'fieldwork-build'});
+  // A NEW BUILD WAITS UNTIL THE PERSON ASKS FOR IT (sw.ts): asked, it takes over, and the page reloads onto it.
+  let updating=false;
+  const takeUpdate=(registration?:ServiceWorkerRegistration|null)=>{
+    const waiting=registration?.waiting;
+    if(!waiting){location.reload();return;}
+    updating=true;waiting.postMessage({type:'fieldwork-update'});};
+  const offerUpdate=(registration:ServiceWorkerRegistration)=>
+    toast('A newer version of Fieldwork is ready. Reload to use it.',{action:{label:'Reload',run:()=>takeUpdate(registration)}});
   navigator.serviceWorker.register('./sw.js').then(async registration=>{
     await navigator.serviceWorker.ready;
     // Check for a newer worker on every start where one is ALREADY in control. The browser's own
@@ -8317,21 +8243,21 @@ if('serviceWorker' in navigator){
     // -- which showed up as the browser suite taking 8.9 minutes instead of 3.8.
     if(navigator.serviceWorker.controller)registration.update().catch(()=>{});
     askBuild();
+    if(registration.waiting&&navigator.serviceWorker.controller)offerUpdate(registration);
     // A page already running old code keeps running it until it is reloaded, and with
     // content-hashed chunks it can ask for files the new cache no longer holds. So an update is
     // announced rather than left to be discovered.
     registration.addEventListener('updatefound',()=>{
       const installing=registration.installing;
       installing?.addEventListener('statechange',()=>{
-        if(installing.state==='installed'&&navigator.serviceWorker.controller)
-          toast('A newer version of Fieldwork is ready. Reload to use it.',{action:{label:'Reload',run:()=>location.reload()}});
+        if(installing.state==='installed'&&navigator.serviceWorker.controller)offerUpdate(registration);
       });
     });
     const ok=!!(await caches.match('./vendor/eye-21.1.24.js'));
     // Not shown (the practitioner, 2026-11-11: the label "Available offline" was misleading); kept as a state the tests wait on.
     $('#offline-status').dataset.state=ok?'ready':'incomplete';
   }).catch(()=>{$('#offline-status').dataset.state='unavailable';});
-  navigator.serviceWorker.addEventListener('controllerchange',askBuild);
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{askBuild();if(updating)location.reload();});
 }else{$('#offline-status').dataset.state='unsupported';}
 // A row for a workflow that was never saved is cleared on arrival, once, and said out loud.
 {

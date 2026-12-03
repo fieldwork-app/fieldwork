@@ -5,7 +5,8 @@
  *  waypoint or point placemark becomes a point, with its name, time, elevation and description. Tracks, routes and
  *  shapes are lines or areas, which Point data does not hold and Fieldwork has no layer for yet: they are counted and
  *  said, never silently dropped. Both formats state longitude and latitude on WGS84, so nothing is converted. */
-import {unzipSync,strFromU8} from 'fflate';
+import {strFromU8} from 'fflate';
+import {unzipBounded,unlessTooLarge} from './zip-bounded.js';
 import type {PointCollection,PointFeature} from './types.js';
 
 export interface GpsRead {collection:PointCollection; format:'gpx'|'kml'; lines:{tracks:number;routes:number;shapes:number}}
@@ -53,7 +54,7 @@ export function readKml(xml:string):GpsRead{
 /** A KMZ is a zip holding a KML, `doc.kml` by convention, or the first `.kml` in it. */
 export function readKmz(bytes:Uint8Array):GpsRead{
   let files:Record<string,Uint8Array>;
-  try{files=unzipSync(bytes,{filter:f=>f.name.toLowerCase().endsWith('.kml')});}catch{throw new Error('This file is not KMZ: it does not open as a zip.');}
+  try{files=unzipBounded(bytes,f=>f.name.toLowerCase().endsWith('.kml'));}catch(e){throw unlessTooLarge(e,'This file is not KMZ: it does not open as a zip.');}
   const name=Object.keys(files).find(n=>n.toLowerCase()==='doc.kml')??Object.keys(files)[0];
   if(!name)throw new Error('This KMZ holds no KML file.');
   return readKml(strFromU8(files[name]!));

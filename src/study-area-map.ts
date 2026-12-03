@@ -1,3 +1,4 @@
+import {metresEast,metresNorth,nearbyMetres} from './earth.js';
 import type {WorkflowNode,AreaParams,Boundary,Position} from './types.js';
 import {SPATIAL_REFERENCE} from './config-dialog.js';
 import {element} from './dom.js';
@@ -174,7 +175,7 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
   const currentBounds=geometry?geometryBounds(geometry):null;
   boxInput('lon').value=String(currentBounds?(currentBounds[0]+currentBounds[2])/2:25.901);boxInput('lat').value=String(currentBounds?(currentBounds[1]+currentBounds[3])/2:-24.685);
   const boxShape=boxControls.querySelector<HTMLSelectElement>('#area-box-shape')!;
-  if(currentBounds){const height=(currentBounds[3]-currentBounds[1])*111195,width=(currentBounds[2]-currentBounds[0])*111195*Math.cos((currentBounds[1]+currentBounds[3])/2*Math.PI/180);boxInput('width').value=width.toFixed(2);boxInput('height').value=height.toFixed(2);boxShape.value=Math.abs(width-height)<.1?'square':'rectangle';boxInput('height').disabled=boxShape.value==='square';}
+  if(currentBounds){const midLat=(currentBounds[1]+currentBounds[3])/2,height=(currentBounds[3]-currentBounds[1])*metresNorth(midLat),width=(currentBounds[2]-currentBounds[0])*metresEast(midLat);boxInput('width').value=width.toFixed(2);boxInput('height').value=height.toFixed(2);boxShape.value=Math.abs(width-height)<.1?'square':'rectangle';boxInput('height').disabled=boxShape.value==='square';}
   boxShape.onchange=()=>{boxInput('height').disabled=boxShape.value==='square';if(boxShape.value==='square')boxInput('height').value=boxInput('width').value;};
   boxInput('width').oninput=()=>{if(boxShape.value==='square')boxInput('height').value=boxInput('width').value;};
   boxControls.querySelector<HTMLButtonElement>('#area-box-center')!.onclick=()=>{const c=map.getCenter();boxInput('lon').value=String(c.lng);boxInput('lat').value=String(c.lat);};
@@ -405,12 +406,11 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
   function circleOf(ring:Position[]){
     const b=geometryBounds({type:'Polygon',coordinates:[ring]});
     const c:Position=[(b[0]+b[2])/2,(b[1]+b[3])/2];
-    return {centre:c,radiusM:Math.max(1,Math.round((b[3]-b[1])/2*111195))};
+    return {centre:c,radiusM:Math.max(1,Math.round((b[3]-b[1])/2*metresNorth(c[1])))};
   }
   /** Ground distance in metres, as the circle itself is constructed: adequate at these radii. */
   function metresBetween(a:Position,b:Position){
-    const dy=(b[1]-a[1])*111195,dx=(b[0]-a[0])*111195*Math.cos(a[1]*Math.PI/180);
-    return Math.sqrt(dx*dx+dy*dy);
+    return nearbyMetres(b,a);
   }
   function circleHandles(ring:Position[]){
     const {centre:c,radiusM}=circleOf(ring);
@@ -423,7 +423,7 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
     move.on('dragstart',()=>setTool('pan'));
     move.on('dragend',()=>{const v=move.getLatLng();centre=[v.lng,v.lat];drawCircle();});
     // Due east of the centre, so there is one unambiguous place to grab for size.
-    const edge:Position=[c[0]+(radiusM/(111195*Math.cos(c[1]*Math.PI/180))),c[1]];
+    const edge:Position=[c[0]+radiusM/metresEast(c[1]),c[1]];
     const size=L.marker(ll(edge),{draggable:true,icon:L.divIcon({className:'area-vertex area-radius-handle',iconSize:[12,12],iconAnchor:[6,6]}),title:'Change the radius',keyboard:true}).addTo(handles);
     size.on('dragstart',()=>setTool('pan'));
     size.on('dragend',()=>{

@@ -23,8 +23,8 @@ test('cells of an area beyond the raster\'s window are counted as outside, never
   assert.deepEqual({total:t.total,cells:t.cells,noData:t.noData,outside:t.outside,min:t.min,max:t.max},{total:12,cells:2,noData:0,outside:2,min:4,max:8});
 });
 
-test('areas come back as polygons carrying their total, cells, no data and outside, and one with no value has no total',()=>{
-  const {value,counts}=areaTotals([{id:'a',name:'A',geometry:box(0,2,2,4)},{id:'b',name:'Beyond',geometry:box(10,10,11,11)}],
+test('areas come back as polygons carrying their total, cells, no data and outside, and one with no value has no total',async()=>{
+  const {value,counts}=await areaTotals([{id:'a',name:'A',geometry:box(0,2,2,4)},{id:'b',name:'Beyond',geometry:box(10,10,11,11)}],
     grid,{label:'Population',attribute:'population',valueUnit:'people',over:'areas'});
   assert.equal(value.features[0].properties.population,8);
   assert.equal(value.features[0].value,8);
@@ -37,8 +37,8 @@ test('areas come back as polygons carrying their total, cells, no data and outsi
   assert.equal('cell_mean' in value.features[0].properties,false);
 });
 
-test('asked for, each area also carries its zonal statistics, of the cells with a value (experiment 209)',()=>{
-  const {value}=areaTotals([{id:'a',name:'A',geometry:box(0,2,2,4)},{id:'b',name:'Beyond',geometry:box(10,10,11,11)}],
+test('asked for, each area also carries its zonal statistics, of the cells with a value (experiment 209)',async()=>{
+  const {value}=await areaTotals([{id:'a',name:'A',geometry:box(0,2,2,4)},{id:'b',name:'Beyond',geometry:box(10,10,11,11)}],
     grid,{label:'Population',attribute:'population',valueUnit:'people',over:'areas',cellStatistics:true});
   // Cells 1, 2 and 5; the no-data cell is in none of the three.
   // Cells 1, 2 and 5: median 2; population standard deviation sqrt((1+4+25)/3 - (8/3)^2); all three above zero.

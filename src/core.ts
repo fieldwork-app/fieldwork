@@ -1,4 +1,5 @@
 import {validatePresentation} from './table-presentation.js';
+import {keptSearchProblem} from './literature-sources.js';
 import {readPinPhotos} from './pin-photos.js';
 import {staticMapFrame} from './static-map.js';
 import {lineLayersOf} from './map-lines.js';
@@ -192,7 +193,7 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
     // predicted a declaration would buy. Experiment 154.
     inputs:[['records','table'],['design','design']],output:'table'},
   rate:{title:'Rate with a denominator',group:'Epidemiology',icon:'÷',color:'teal',description:'Divide counts by a declared population at risk, stating what the denominator counts',inputs:[['records','points']],output:'table'},
-  detect_unusual_counts:{title:'Detect unusual counts',group:'Epidemiology',icon:'⚑',color:'teal',description:'Flag the periods whose count passes a threshold set from the series\' own past: EARS C1, C2 or C3, CUSUM or EWMA',inputs:[['records','table']],output:'table'},
+  detect_unusual_counts:{title:'Detect unusual counts',group:'Epidemiology',icon:'⚑',color:'teal',description:'Flag the periods whose count passes a threshold set from the series\' own past: EARS C1, C2 or C3, CUSUM, EWMA, Farrington flexible or historical limits',inputs:[['records','table']],output:'table'},
   case_series:{title:'Cases by period',group:'Epidemiology',icon:'▦',color:'teal',description:'Count cases by day, week, month, day of the week or month of the year, by a declared kind of date',inputs:[['points','points']],output:'table'},
   slr_extract_import:{title:'Sea-level projection extract',group:'Sources',icon:'≈',color:'blue',description:'Declare an imported long-format table as a bounded extract of published AR6 projections',inputs:[['projections','table']],output:'table'},
   slr_site_assignment:{title:'Assign projection site',group:'Spatial operations',icon:'⊕',color:'teal',description:'Assign each point its nearest published projection site and record the distance',inputs:[['points','points'],['sites','points'],['projections','table']],output:'table'},
@@ -255,8 +256,8 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   appraise_works:{title:'Appraise works',group:'Semantic reasoning',icon:'\u2713',color:'purple',
     description:'Decide on each work found, on its title and abstract and then its full text, with the criteria it meets or fails, kept with who and when',
     inputs:[['works','table']],output:'table'},
-  appraised_works_table:{title:'Table of appraised works',group:'Semantic reasoning',icon:'\u25a6',color:'purple',
-    description:'One of the tables Appraise works makes: its works\u2019 authors, their countries, works by journal and year, or every decision',
+  appraised_works_table:{title:'Appraisal summaries',group:'Semantic reasoning',icon:'\u25a6',color:'purple',
+    description:'One summary of the works Appraise works appraised: their authors, their countries, works by journal and year, or every decision',
     inputs:[['works','table']],output:'table'},
   map_terms_to_vocabulary:{title:'Map a column\u2019s terms to a vocabulary',group:'Semantic reasoning',icon:'\u2387',color:'purple',
     description:'Give each term in a column the entity a person judged it to name in a published vocabulary, so the rows carry an identifier that means something outside this workflow',
@@ -771,6 +772,7 @@ export function validateWorkflow(raw:unknown):Workflow {
     const renamed=n&&RENAMED_NODE_TYPES[n.type as RenamedNodeType];
     return renamed?{...n,type:renamed,sourceMigration:{fromType:n.type as RenamedNodeType,version:'1' as const}}:n;
   }) as typeof w.nodes;
+  const given=new Set([...w.nodes,...w.edges].map(x=>x?.id));
   migrateDeriveValue(w);
   migrateSatelliteSampler(w);
   migrateCollectedPolygons(w);
@@ -782,6 +784,7 @@ export function validateWorkflow(raw:unknown):Workflow {
   migrateOutputNodes(w);
   migrateGroupTableNulls(w);
   migrateSurveillanceDesign(w);
+  shortenMadeIds(w,given);
   // Every migration above has run, so a node still naming a retired widget is one that cannot be
   // migrated — and the practitioner's rule is that such a workflow ceases to work, naming the
   // widget. It used to fail further down as "Incompatible node connection", which told a reader
@@ -1014,8 +1017,18 @@ export function validateWorkflow(raw:unknown):Workflow {
       if(n.params.includedOnly!==undefined&&typeof n.params.includedOnly!=='boolean')throw new Error('Included only is yes or no.');
       const decisions=n.params.appraisal?.decisions;
       if(decisions!==undefined&&(!Array.isArray(decisions)||decisions.some(d=>!d||typeof d.work!=='string'||!['title-abstract','full-text'].includes(d.stage)
-        ||!['include','exclude'].includes(d.decision)||!Array.isArray(d.reasons)||typeof d.by?.name!=='string'||typeof d.at!=='string')))
+        // NOT RETRIEVED IS A DECISION, at full text only (an outside review of 0.203 to 0.210, 2026-12-02: a session holding
+        // one rolled back on Apply, and a saved workflow with one did not reopen).
+        ||!['include','exclude','not-retrieved'].includes(d.decision)||(d.decision==='not-retrieved'&&d.stage!=='full-text')
+        ||!Array.isArray(d.reasons)||d.reasons.some((r:unknown)=>typeof r!=='string')||typeof d.by?.name!=='string'||typeof d.at!=='string')))
         throw new Error('Appraise works holds a decision it cannot read.');
+      // KEPT PASSAGES AND THE NOTES FROM THEM (experiment 240): each a selector's words with who marked it, and when.
+      const marks=n.params.appraisal?.marks,notes=n.params.appraisal?.markNotes;
+      if(marks!==undefined&&(!Array.isArray(marks)||marks.some(m=>!m||typeof m.id!=='string'||typeof m.work!=='string'||typeof m.section!=='string'
+        ||m.selector?.type!=='TextQuoteSelector'||typeof m.selector.exact!=='string'||typeof m.by?.name!=='string'||typeof m.at!=='string')))
+        throw new Error('Appraise works holds a kept passage it cannot read.');
+      if(notes!==undefined&&(!Array.isArray(notes)||notes.some(x=>!x||typeof x.mark!=='string'||typeof x.words!=='string'||typeof x.by?.name!=='string'||typeof x.at!=='string')))
+        throw new Error('Appraise works holds a note on a kept passage it cannot read.');
     }
     if(n.type==='appraised_works_table'&&!['authors','countries','journal-year','decisions'].includes(n.params.mart))
       throw new Error('Choose which table Table of appraised works makes.');
@@ -1030,8 +1043,8 @@ export function validateWorkflow(raw:unknown):Workflow {
       const years=n.params.years;
       if(years!==undefined)for(const y of [years.from,years.to])
         if(y!==undefined&&!(Number.isInteger(y)&&y>=1000&&y<=9999))throw new Error(`${y} is not a year.`);
-      if(n.params.search!==undefined&&(typeof n.params.search!=='object'||!Array.isArray(n.params.search?.items)))
-        throw new Error('The searches kept on this step could not be read.');
+      if(n.params.search!==undefined){const problem=keptSearchProblem(n.params.search);
+        if(problem)throw new Error(`The searches kept on this step could not be read: ${problem}.`);}
     }
     if(n.type==='map_terms_to_vocabulary'){
       if(typeof n.params.column!=='string')throw new Error('Choose the column whose terms are linked.');
@@ -1815,6 +1828,21 @@ function migrateComparisonMap(w:Workflow):void{
  *  opens as what it did: the two Mean centers it was given, or made from its two point layers, three Measure distance
  *  steps (how far the centre moved, each centre to its nearest pump) and an Append rows of the three under its id and
  *  label, so whatever read its table reads theirs. How far each point moved is stated by the step that moved them. */
+/** IDS A MIGRATION MADE, WITHIN WHAT VALIDATION TAKES (an outside review of 0.203 to 0.210, 2026-12-02): migrations name
+ *  the steps and connectors they add by joining IDs, as Compare point sets' parts do, so a step whose own ID was long
+ *  opened as a workflow refused for an ID past 80 characters. Such an ID keeps its first 63 characters and gains a hash of
+ *  the whole, the same every time it opens; a step's new ID is carried to every connector naming it. */
+function shortenMadeIds(w:Workflow,given:Set<unknown>):void{
+  // Only IDs the migrations made: one that came in the file too long is still refused below, as it always was.
+  const LIMIT=80;
+  const short=(id:string)=>{let h=0x811c9dc5;for(let i=0;i<id.length;i++){h^=id.charCodeAt(i);h=Math.imul(h,0x01000193);}
+    return `${id.slice(0,63).replace(/-+$/,'')}-${(h>>>0).toString(16).padStart(8,'0')}`;};
+  const renamed=new Map<string,string>();
+  for(const n of w.nodes)if(typeof n?.id==='string'&&n.id.length>LIMIT&&!given.has(n.id)){const to=short(n.id);renamed.set(n.id,to);n.id=to;}
+  for(const e of w.edges){if(!e)continue;
+    if(renamed.has(e.from))e.from=renamed.get(e.from)!;if(renamed.has(e.to))e.to=renamed.get(e.to)!;
+    if(typeof e.id==='string'&&e.id.length>LIMIT&&!given.has(e.id))e.id=short(e.id);}
+}
 function migrateComparePointSets(w:Workflow):void{
   for(const step of w.nodes.filter(n=>n&&(n.type as string)==='compare_point_sets')){
     const p=step.params as {label?:string;zone?:number;hemisphere?:'north'|'south'};

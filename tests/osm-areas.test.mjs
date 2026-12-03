@@ -195,8 +195,10 @@ test('the refusals a caller can rely on',async()=>{
 test('the read box widens per axis, and reproduces the measured one',()=>{
   const bounds=[-0.2594,51.4117,-0.0313,51.5086];   // South London's own bounds
   const box=readBox(bounds,5000).map(c=>Number(c.toFixed(4)));
-  assert.deepEqual(box,[-0.3316,51.3667,0.0409,51.5536],
-    'the box measured at 51.5°N for the 5,000 m South London needs');
+  // On the WGS84 ellipsoid since 2026-12-02 (gis-kernel-6): [-0.3316, 51.3667, 0.0409, 51.5536] on the 111,195 m sphere
+  // before, under 20 m apart on each side of a 5,000 m margin.
+  assert.deepEqual(box,[-0.3313,51.3668,0.0406,51.5535],
+    'the box at 51.5°N for the 5,000 m South London needs');
   // A DEGREE OF LONGITUDE IS NOT A DEGREE OF LATITUDE anywhere but the equator, and the uniform
   // /111195 the street engine uses would have under-covered east and west by about 2,800 m --
   // more than half the margin, against a lock 4,460 m outside the bounds.

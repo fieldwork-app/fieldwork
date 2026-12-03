@@ -1,6 +1,6 @@
 # 232 · Terms looked up in a published source, and appraised
 
-_Created 2026-11-24 · Updated 2026-11-30_
+_Created 2026-11-24 · Updated 2026-12-02_
 
 **Status:** asked. The three questions are settled (2026-11-27, below); the literature search is designed, and its
 query translators are built and unit-tested (2026-11-28, below); `find_literature_for_terms` is built (0.1.0,
@@ -828,6 +828,10 @@ finding), and the marts are six. Asked, the practitioner chose a step after Appr
 works with their decisions, each work carried whole; a small step after it chooses the mart (authors, countries,
 journal by year, decisions with reasons, notes), one node a mart, the decisions kept in one place. Not chosen: several
 output ports (a change to the base contract) or a *Gives* setting on Appraise works.
+
+**Named, 2026-12-02.** The step after Appraise works, proposed as *Table of appraised works*, was named by the
+practitioner: *"Table of appraised works as a label is misleading when there are actually several types of tables"*,
+then *"Appraisal summaries"*. The step on the canvas now shows which summary it makes.
 
 ### Concepts, NLP and parameters from literature, 2026-11-30
 

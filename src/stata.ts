@@ -34,6 +34,10 @@ export function readStata(bytes:Uint8Array):StataTable{
   return modern?readModern(bytes,view,ascii):readOld(bytes,view,ascii);
 }
 
+/** A COUNT THE FILE CANNOT HOLD is refused, never read as rows of nothing (the independent review of 2026-12-02, parser-6). */
+const tooShort=(nobs:number)=>new Error(`This Stata file says it holds ${nobs.toLocaleString('en')} observations, more than it has room for: `
+  +'it may be cut short or damaged. Save it from Stata again, or export it as CSV.');
+
 function cellsOf(view:DataView,little:boolean,kinds:Kind[],formats:string[],from:number,
   nobs:number,ascii:(f:number,l:number)=>string,strl:(at:number)=>string):string[][]{
   const rows:string[][]=[];let at=from;
@@ -74,6 +78,8 @@ function readOld(bytes:Uint8Array,view:DataView,ascii:(f:number,l:number)=>strin
   p+=2*(nvar+1);
   const fmtWidth=format===113?12:49;
   const formats=Array.from({length:nvar},(_,i)=>ascii(p+fmtWidth*i,fmtWidth));p+=fmtWidth*nvar;
+  // What every writer puts before the records: the header, the types, the names, the sort list and the formats.
+  const least=p;
   const labelled=Array.from({length:nvar},(_,i)=>ascii(p+33*i,33));p+=33*nvar;
   const labels=Array.from({length:nvar},(_,i)=>ascii(p+81*i,81));p+=81*nvar;
   // THE RECORDS. Expansion fields are walked; where a writer has laid them out otherwise, the records are the
@@ -88,9 +94,13 @@ function readOld(bytes:Uint8Array,view:DataView,ascii:(f:number,l:number)=>strin
     start+=5+length;
   }
   const hasLabels=labelled.some(Boolean);
-  if(!walked||start+nobs*record>bytes.length){
+  if(!record&&nobs||nobs*record>bytes.length-least)throw tooShort(nobs);
+  // Walked, the layout is known, so records that do not fit mean the count is wrong.
+  if(walked&&start+nobs*record>bytes.length)throw tooShort(nobs);
+  if(!walked){
     if(hasLabels)throw new Error('This Stata file\'s layout could not be read. Export it from Stata as CSV.');
     start=bytes.length-nobs*record;
+    if(start<least)throw tooShort(nobs);
   }
   const rows=cellsOf(view,little,kinds,formats,start,nobs,ascii,()=>'');
   return {headers,rows,format,notes:labelNotes(headers,labelled),labels};
@@ -140,7 +150,9 @@ function readModern(bytes:Uint8Array,view:DataView,ascii:(f:number,l:number)=>st
     const o=release===117?view.getUint32(at+4,little):Number(view.getBigUint64(at,little)>>16n);
     return v===0&&o===0?'':strls.get(`${v}:${o}`)??'';
   };
-  const rows=cellsOf(view,little,kinds,formats,offset(9)+'<data>'.length,nobs,ascii,strl);
+  const data=offset(9)+'<data>'.length,record=kinds.reduce((sum,k)=>sum+width(k),0);
+  if(!record&&nobs||!(data+nobs*record<=Math.min(bytes.length,offset(10)-'</data>'.length)))throw tooShort(nobs);
+  const rows=cellsOf(view,little,kinds,formats,data,nobs,ascii,strl);
   return {headers,rows,format:release,notes:labelNotes(headers,labelled),labels};
 }
 

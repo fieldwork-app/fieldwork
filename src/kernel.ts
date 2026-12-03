@@ -5,6 +5,7 @@
  *  fetch that can fail offline. If this cannot instantiate the module fails to load, which is
  *  right: a kernel that quietly returned nothing would be worse than an application that stops. */
 import {KERNEL_BASE64} from './kernel-bytes.js';
+import {setKernel} from './kernel-handle.js';
 
 type Cells=(a:number,b:number,c:number,d:number)=>number;
 type Bound=(a:number,b:number,c:number,d:number,z:number)=>number;
@@ -59,13 +60,53 @@ export interface Kernel {
   // through decl_ptr and reads decl_run's count unsigned.
   decl_prepare(n:number,days:number,nets:number,steps:number,states:number):number; decl_ptr(which:number):number;
   decl_run(seed:bigint,index:number,susceptible:number,infected:number,infectious:number):number;
+  // The Earth's size (kernel/src/earth.rs, WGS84, 2026-12-02): metres in a degree of longitude (0) or latitude (1) at a
+  // latitude, and a latitude-longitude cell's area in m².
+  earth_metres_per_degree(lat:number,which:number):number; earth_cell_area(south:number,north:number,width:number):number;
+  // Geodesics on WGS84 (kernel/src/geodesic.rs, Karney's, from GeographicLib, 2026-12-02): the distance in metres and
+  // lat2 of a direct problem; geodesic_last gives the last call's azi1 (0), azi2 (1), S12 (2), lon2 (3). Rings: [lon, lat]
+  // f64 at geodesic_ptr(0), ring starts u32 at 1 (rings + 1), signed areas f64 out at 2, perimeters at 3.
+  geodesic_inverse(lat1:number,lon1:number,lat2:number,lon2:number):number;
+  geodesic_direct(lat1:number,lon1:number,azi1:number,s12:number):number; geodesic_last(which:number):number;
+  geodesic_prepare(vertices:number,rings:number):number; geodesic_ptr(which:number):number; geodesic_ring_areas():number;
+  // The cheapest way over a street network (kernel/src/network.rs, 2026-12-02): lengths f64 at network_ptr(0), costs f64
+  // at 1 (+∞ unreached), a target's arrival leg f64 at 2 (NaN for none), arcs' from and to u32 at 4 and 5. network_within
+  // returns the nodes reached, read with >>>0, 4294967295 for a malformed network; network_nearest the node, -1 none, -2
+  // malformed, its network cost and total read with network_nearest_cost(0 | 1).
+  network_prepare(nodes:number,edges:number):number; network_ptr(which:number):number;
+  network_within(origin:number,spent:number,budget:number):number; network_nearest(origin:number,spent:number,budget:number):number;
+  network_nearest_cost(which:number):number;
+  // Where a point stands to an area (kernel/src/relation.rs, 2026-12-02): coordinates f64 at relation_ptr(0), points f64 at
+  // 1, each part's first ring u32 at 2, each ring's first vertex u32 at 3; answers u8 at 4 (0 outside, 1 boundary,
+  // 2 inside, 3 not a location). relation_run returns 0 where a ring is not closed.
+  relation_prepare(polygons:number,rings:number,vertices:number,points:number):number; relation_ptr(which:number):number;
+  relation_run(points:number):number;
+  // Which cells an area holds, centre inside or on it (kernel/src/cells.rs, 2026-12-02): edges in cells at cells_ptr(0);
+  // cells_runs gives each row's count of runs at cells_ptr(1) and the runs [first, last] at cells_ptr(2), or -1.
+  cells_prepare(edges:number):number; cells_ptr(which:number):number; cells_runs(first:number,rows:number):number;
   // A raster totalled over areas, one strip of rows at a time (src/raster-stream.ts, 2026-11-19).
   zonal_prepare(areas:number,edges:number,width:number,strip:number,bins:number,collect:number):number;
   zonal_ptr(which:number):number; zonal_begin(mode:number):number;
   zonal_rows(first:number,rows:number,values:number,mode:number,noData:number,hasNoData:number):number;
   // A kernel density surface (experiment 225's spike, src/density.ts): points (x, y, weight) at density_ptr(0), the grid at
   // density_ptr(1); density_run's count comes back signed, read with >>>0, where 4294967295 means the bandwidth was refused.
+  // Travel time over a friction surface (kernel/src/travel_time.rs; called since 2026-12-02): friction (f32) at
+  // travel_ptr(0), times (f32, a start's time or +∞) at travel_ptr(1), each row's width and height in metres (f64) at travel_ptr(2) and (3).
+  // travel_run's count comes back signed, read with >>>0, where 4294967295 means a size was refused.
+  travel_prepare(width:number,height:number):number; travel_ptr(which:number):number;
+  travel_run(ceiling:number):number;
+  // Detect unusual counts (kernel/src/surveillance.rs, 2026-12-02): the counts at detect_ptr(0), seven numbers a period
+  // at detect_ptr(1), NaN for none; each run returns the periods watched or a negative code.
+  detect_prepare(periods:number):number; detect_ptr(which:number):number;
+  detect_ears(variant:number,baseline:number,alpha:number,minSigma:number):number;
+  detect_cusum(baselinePeriods:number,k:number,h:number,reset:number):number;
+  detect_ewma(baselinePeriods:number,lambda:number,L:number):number;
+  detect_historical(periodsPerYear:number,years:number,m:number,alpha:number):number;
+  detect_farrington(periodsPerYear:number,years:number,window:number,alpha:number,seasonalPeriods:number,recentLeftOut:number,
+    nbPlugin:number,fewestCases:number,fewestPeriods:number,reweightAbove:number,trendP:number):number;
   density_prepare(points:number,width:number,height:number):number; density_ptr(which:number):number; density_run(bandwidth:number):number;
 }
 const bytes=Uint8Array.from(atob(KERNEL_BASE64),character=>character.charCodeAt(0));
 export const kernel=(await WebAssembly.instantiate(bytes,{})).instance.exports as unknown as Kernel;
+// Code that also runs in a worker reaches the kernel through kernel-handle.ts; on the page, this instance.
+setKernel(kernel);

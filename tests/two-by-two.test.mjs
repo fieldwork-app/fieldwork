@@ -461,3 +461,19 @@ test('the conditional MLE keeps its precision at large counts (Copilot, PR #16)'
   for(const e of r.estimates.filter(e=>e.name==='odds ratio, conditional MLE'))
     assert.ok(Math.abs(e.value-expected)<=1e-9*expected,`${e.value} against ${expected}`);
 });
+test('the Methods note describes each exact test as it is computed: Fisher one- and two-tailed, mid-P one-tailed, matched tests binomial (Copilot, PR #16)',async()=>{
+  const {twoByTwoEquationNote}=await import('../build/equations.js');
+  const r=computeTwoByTwo({kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,
+    rows:[['y','ill',3],['y','well',1],['n','ill',1],['n','well',3]].map(([e,o,value])=>({key:{e,o},value}))},REQ);
+  const mid=r.tests.find(t=>t.method==='mid-P exact');assert.ok(Math.abs(mid.oneTailed-0.1286)<1e-4,`${mid.oneTailed}`);
+  const text=twoByTwoEquationNote(r,'n').text;
+  assert.doesNotMatch(text,/mid-P, the same with half/,'mid-P is not the two-tailed ranking');
+  assert.match(text,/mid-P[^.]*one-tailed[^.]*smaller tail[^.]*half/i);
+  assert.match(text,/Fisher's two-tailed p sums every table as probable as this one or less/);
+  assert.doesNotMatch(text,/binomial/,'no matched pairs, no binomial sentence');
+  const rows=[];let s=0;const pair=(ce,ke)=>{s++;rows.push({key:{set:`s${s}`,e:ce?'y':'n',o:'case'},value:null},{key:{set:`s${s}`,e:ke?'y':'n',o:'control'},value:null});};
+  for(let i=0;i<15;i++)pair(1,0);for(let i=0;i<5;i++)pair(0,1);
+  const m=computeTwoByTwo({kind:'data-table',keys:['set','e','o'],valueField:'v',rowCount:rows.length,missingValueCount:0,rows},
+    {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'case',nonCaseValue:'control',level:95,rowsAreSubjects:true,matchColumn:'set'});
+  assert.match(twoByTwoEquationNote(m,'n').text,/binomial[^.]*discordant pairs[^.]*twice the smaller tail/i);
+});

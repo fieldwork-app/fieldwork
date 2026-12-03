@@ -1,9 +1,43 @@
 import type {Position,Boundary,SpatialRelation} from './types.js';
-import {booleanPointInPolygon} from '@turf/boolean-point-in-polygon';
+import {kernelHere} from './kernel-handle.js';
+
+/** THE AREA AS THE KERNEL READS IT, flattened once per outline: its coordinates, each part's first ring and each ring's
+ *  first vertex. Kept by the coordinates array, so an outline is flattened once however many points are asked of it. */
+interface Flat {coords:Float64Array; polygons:Uint32Array; rings:Uint32Array}
+const flattened=new WeakMap<object,Flat>();
+function flat(boundary:Boundary):Flat{
+  const key=boundary.coordinates as unknown as object,held=flattened.get(key);
+  if(held)return held;
+  const parts=(boundary.type==='Polygon'?[boundary.coordinates]:boundary.coordinates) as Position[][][];
+  const coords:number[]=[],polygons:number[]=[],rings:number[]=[];
+  for(const poly of parts){polygons.push(rings.length);
+    for(const ring of poly){rings.push(coords.length/2);for(const [x,y] of ring)coords.push(x!,y!);}}
+  polygons.push(rings.length);rings.push(coords.length/2);
+  const out={coords:Float64Array.from(coords),polygons:Uint32Array.from(polygons),rings:Uint32Array.from(rings)};
+  flattened.set(key,out);
+  return out;
+}
+const RELATIONS:SpatialRelation[]=['Outside','Boundary','Inside','MissingLocation'];
+
+/** WHERE EACH POINT STANDS TO THE AREA, by the kernel (kernel/src/relation.rs, since 2026-12-02; gis-kernel-3): the method
+ *  turf's booleanPointInPolygon used, Hao's test with Shewchuk's exact orientation, asked once rather than twice. */
+export function pointRelations(points:readonly (Position|null|undefined)[],boundary:Boundary):SpatialRelation[]{
+  const f=flat(boundary),n=points.length,kernel=kernelHere();
+  if(!n)return [];
+  if(!kernel.relation_prepare(f.polygons.length-1,f.rings.length-1,f.coords.length/2,n))throw new Error('There is not enough memory to place these points.');
+  new Float64Array(kernel.memory.buffer,kernel.relation_ptr(0),f.coords.length).set(f.coords);
+  const at=new Float64Array(kernel.memory.buffer,kernel.relation_ptr(1),n*2);
+  points.forEach((p,i)=>{at[i*2]=p&&p.length>=2&&typeof p[0]==='number'?p[0]:NaN;at[i*2+1]=p&&p.length>=2&&typeof p[1]==='number'?p[1]:NaN;});
+  new Uint32Array(kernel.memory.buffer,kernel.relation_ptr(2),f.polygons.length).set(f.polygons);
+  new Uint32Array(kernel.memory.buffer,kernel.relation_ptr(3),f.rings.length).set(f.rings);
+  if(!kernel.relation_run(n))throw new Error('First and last coordinates in a ring must be the same');
+  return Array.from(new Uint8Array(kernel.memory.buffer,kernel.relation_ptr(4),n),r=>RELATIONS[r]!);
+}
+
 export function pointRelation(coordinates:Position|null|undefined,boundary:Boundary):SpatialRelation{
   // A PAIR THAT IS NOT TWO FINITE NUMBERS IS NO LOCATION. `[NaN,NaN]` reaches here from a source
   // whose coordinate column would not parse, and it used to be called Outside -- because
-  // `booleanPointInPolygon` answers false for it, as it answers false for anything it cannot
+  // turf's `booleanPointInPolygon`, then asked, answered false for it, as it answers false for anything it cannot
   // place. The record was then carried as an excluded point and handed to Leaflet, which refused
   // it: "Invalid LatLng object: (NaN, NaN)", reported 2026-10-21 on a map of three facility
   // sources. ONE unparseable record stopped the whole run.
@@ -12,8 +46,7 @@ export function pointRelation(coordinates:Position|null|undefined,boundary:Bound
   // DATA, and the two must not be confused -- which is the same distinction the clip draws
   // between its `outside` and `missing` counts.
   if(!coordinates||coordinates.length<2||!Number.isFinite(coordinates[0])||!Number.isFinite(coordinates[1]))return 'MissingLocation';
-  if(!booleanPointInPolygon(coordinates,boundary))return 'Outside';
-  return booleanPointInPolygon(coordinates,boundary,{ignoreBoundary:true})?'Inside':'Boundary';
+  return pointRelations([coordinates],boundary)[0]!;
 }
 
 /** The standard name for each relation this project computes, stated once.

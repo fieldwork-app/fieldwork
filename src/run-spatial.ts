@@ -172,7 +172,7 @@ export async function runJoinTableToArea(ctx:StepContext<'join_table_to_area'>):
   // to match every other widget that takes rows. Reading `inputs.table` here cost a run
   // that failed with "Cannot read properties of undefined" and named neither port.
   const table=inputs.records as unknown as import('./data-table.js').DataTable;
-  const keyField=node.params.keyField||keyColumnForRun(table,units,node.params.normalisation??'fuzzy');
+  const keyField=node.params.keyField||keyColumnForRun(table,units,node.params.normalisation??'fuzzy',node.params.valueColumn);
   const joined=joinTableToAreas(units,table,
     {keyField,normalisation:node.params.normalisation,
       categoryField:node.params.categoryField,frameField:node.params.frameField,
@@ -240,7 +240,7 @@ export async function runMeasureDistance(ctx:StepContext<'measure_distance'>):Pr
   // what. Carried here so the value stays thin -- it is the points input's own provenance.
   const from=inputs.points as unknown as {sourceNodeId?:string; sourceKind?:string};
   value={rows:searched.rows,centers:inputs.candidates.features,
-    method:`Haversine; sphere radius 6371.0088 km; CRS84 longitude/latitude; distances in ${node.params.unit}.${narrowed}`,
+    method:`Geodesic distance on the WGS84 ellipsoid (Karney, GeographicLib 2.2.0); CRS84 longitude/latitude; distances in ${node.params.unit}.${narrowed}`,
     candidateCount:searched.candidateCount,eligibleCount:searched.eligibleCount,
     locationSource:{nodeId:from.sourceNodeId,kind:from.sourceKind==='generated-grid'?'generated-grid':'input-points'}} as unknown as DisplayValue;
   return value;

@@ -1,6 +1,6 @@
 # Appraise works
 
-_Created 2026-11-30 · Updated 2026-12-01_
+_Created 2026-11-30 · Updated 2026-12-02_
 
 ## What it does
 
@@ -10,7 +10,7 @@ or failed, with your own words beside them, and is kept with your name and the t
 
 It is a step that **takes a table** of works (`works`), as **Find literature for each term** gives, and **gives a
 table**: the same works, each with its decision at each stage and where it stands. It sits under **Semantic
-reasoning**, after **Find literature for each term**. **Table of appraised works**, after it, makes its other tables:
+reasoning**, after **Find literature for each term**. **Appraisal summaries**, after it, makes its other tables:
 the works' authors, their countries, works by journal and year, and every decision.
 
 A work stands in one of six places: not screened, excluded at title and abstract, awaiting its full text, its full text
@@ -18,7 +18,8 @@ not retrieved, excluded at full text, or included. A work you have not decided i
 
 ## How to use it
 
-1. Connect **Find literature for each term** to **Appraise works**, and run the workflow once so it can read the works.
+1. Connect **Find literature for each term** to **Appraise works**, and search for the works there. Appraise works reads
+   them from that search, so the workflow need not have run.
 2. Open your identity: a decision is recorded as yours, and refused without one.
 3. Press **Configure…**. It fills the window. The works are on the left; **Show** lists them by where they stand, and
    **Find by title or DOI** finds one.
@@ -30,9 +31,16 @@ not retrieved, excluded at full text, or included. A work you have not decided i
    work here, name a criterion it fails or write the reason: PRISMA counts reports excluded at full text by reason. If
    you cannot get the full text, press **Not retrieved**: it is counted as PRISMA counts it, a report sought and not
    retrieved, and neither assessed nor excluded.
-7. Changed your mind? Decide again. The new decision is the one in force, and the earlier one stays, listed under the
+7. **Read the full text in Fieldwork**, for an open-access article Europe PMC holds: under the decisions, press
+   **Read the full text from Europe PMC**. Nothing is fetched until you press it. The article comes by section, with
+   its licence. Select words in one paragraph and press **Keep as a quote**: the passage is kept with its section, the
+   licence, your name and the time, and marked in the text. Under each kept passage, write your own note from it, a
+   précis, a paraphrase or a comment, and press **Keep the note**. When the text is read again, each passage says
+   whether it was found again in that copy. If Europe PMC cannot be reached just then, Fieldwork says so; try again in
+   a few minutes.
+8. Changed your mind? Decide again. The new decision is the one in force, and the earlier one stays, listed under the
    stage.
-8. **Give the included works only** makes the table hold only the included works. Press **Apply**, then run.
+9. **Give the included works only** makes the table hold only the included works. Press **Apply**, then run.
 
 The Result says how many works were screened, excluded at each stage and included, how many reports were sought in full
 and how many of those were not retrieved, the reasons for exclusion at full
@@ -44,12 +52,24 @@ duplicate not caught by DOI. A full text you could not get is not one of them: i
 
 ## What it will not do
 
-- It does not read the full text for you, or fetch it: you open the work at its DOI.
+- It does not fetch a full text you have not asked for, or keep any of it but the passages you keep.
+- It reads full text only for open-access articles Europe PMC holds. Any other work you open at its DOI: a browser does
+  not let one site read another site's page.
 - It does not decide anything itself. Every decision is a person's.
-- It does not yet write notes about a work, or quote a passage from it.
+- It writes no note for you: the note from a kept passage is in your words.
+- Kept passages and their notes do not yet reach the Notes or the write-up.
 - It does not check that a DOI leads to the work it names.
 
 ## History
+
+### 2026-12-02 · Reading the full text, and keeping passages from it (0.2.0)
+
+An open-access article Europe PMC holds can be read by section inside the dialog. A passage selected in it is kept as
+a quote with where it came from, and a note written from it in your words (experiment 240). Tried on Koyie and others
+2024, read in 2 to 10 seconds: three passages from three sections, kept, and found again after reopening.
+
+The same day: Configure… reads the works from the connected search, so a workflow that ends here, and so cannot run,
+is appraised all the same. It had asked for a run that could not be made.
 
 ### 2026-12-01 · Not retrieved, apart from excluded (0.1.0)
 
@@ -60,4 +80,4 @@ alone reads as not retrieved. Found in a review of the release.
 
 ### 2026-11-30 · Added (0.1.0)
 
-Added, with **Table of appraised works** after it for its other tables.
+Added, with **Table of appraised works** (now **Appraisal summaries**) after it for its other tables.

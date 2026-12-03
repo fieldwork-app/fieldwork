@@ -130,8 +130,19 @@ export function proposeKeyColumn(table:DataTable,parts:readonly {name:string;id?
 
 /** THE COLUMN A RUN JOINS ON when none was chosen: the proposal, used where it names each part once. The practitioner,
  *  2026-11-21, joining Nigeria's LGAs to its states with no column chosen, met *"The table has no column """*. */
-export function keyColumnForRun(table:DataTable,parts:readonly {name:string;id?:string;code?:string}[],normalisation:'exact'|'fuzzy'):string{
+/** ONE COLUMN OF A WIDE FILE, as the join maps one (an outside review of 0.203 to 0.210, 2026-12-02): melted, a wide file
+ *  holds each part once per column, and guessing its key column from all of them called it finer than the study area.
+ *  The rows of the column named, or the file's first; any other table as it is. */
+export function oneColumnOf(table:DataTable,valueColumn?:string):DataTable{
+  const made=table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+  if(!made)return table;
+  const columns=[...new Set(table.rows.map(r=>String(r.key[made]??'')))],keep=valueColumn?.trim()||columns[0];
+  return keep!==undefined&&columns.includes(keep)?{...table,rows:table.rows.filter(r=>String(r.key[made]??'')===keep)}:table;
+}
+export function keyColumnForRun(table:DataTable,parts:readonly {name:string;id?:string;code?:string}[],normalisation:'exact'|'fuzzy',
+  valueColumn?:string):string{
   const n=(x:number)=>x.toLocaleString('en');
+  table=oneColumnOf(table,valueColumn);
   const proposed=proposeKeyColumn(table,parts,table.keys,normalisation);
   const distinct=[...new Set(parts.map(p=>p.name))];
   if(!proposed)throw new Error(`No column of the table names a part of the study area: its columns are ${table.keys.join(', ')||'none'}, `

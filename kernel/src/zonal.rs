@@ -1,8 +1,8 @@
 //! A RASTER TOTALLED OVER AREAS, ONE STRIP OF ROWS AT A TIME (2026-11-19; the practitioner: "Start streaming").
 //!
 //! GHS-POP over DR Congo is about 519 million cells of 8 bytes, 4.2 GB, past what a browser tab decodes at once. Read in
-//! strips of whole rows and added up here, no more than one strip is ever held. The rule is `centreRuns` and
-//! `totalOver`'s in src/raster-areas.ts, which lab check 02 holds against rasterio: a cell counts for an area when its
+//! strips of whole rows and added up here, no more than one strip is ever held. The rule is cells.rs's, its one statement
+//! since 2026-12-02 (before, `centreRuns` in src/raster-areas.ts too), which lab check 02 holds against rasterio: a cell counts for an area when its
 //! centre is inside or on it, read even-odd from where the area's outline crosses the row's centre line; a cell the
 //! raster marks as no data counts apart and adds nothing; a cell of the area beyond the window counts as outside.
 //!
@@ -13,7 +13,6 @@
 //! area's values between its least and greatest (mode 1); and the values in the bins holding the middle rank, collected
 //! to be sorted by the caller (mode 2). A bin too full to collect is narrowed by another histogram over it.
 
-use libm::{ceil, floor};
 
 const PAGE: usize = 65_536;
 static mut BASE: usize = 0;
@@ -160,15 +159,16 @@ pub extern "C" fn zonal_begin(mode: u32) -> u32 {
         let rows = core::slice::from_raw_parts_mut(ptr::<i32>(EDGE_ROWS), s.edges * 2);
         let order = core::slice::from_raw_parts_mut(ptr::<u32>(ORDER), s.edges);
         for e in 0..s.edges {
-            let (ay, by) = (edge[e * 4 + 1], edge[e * 4 + 3]);
-            // Rows whose centre line y = r + 0.5 lies in [low, high): each crossing counted once, at a shared vertex too.
-            let (low, high) = if ay < by { (ay, by) } else { (by, ay) };
-            if ay == by || !low.is_finite() || !high.is_finite() {
-                rows[e * 2] = 1;
-                rows[e * 2 + 1] = 0;
-            } else {
-                rows[e * 2] = ceil(low - 0.5) as i32;
-                rows[e * 2 + 1] = ceil(high - 0.5) as i32 - 1;
+            // The rows it crosses, by the rule in cells.rs.
+            match crate::cells::edge_rows(edge[e * 4 + 1], edge[e * 4 + 3]) {
+                None => {
+                    rows[e * 2] = 1;
+                    rows[e * 2 + 1] = 0;
+                }
+                Some((first, last)) => {
+                    rows[e * 2] = first as i32;
+                    rows[e * 2 + 1] = last as i32;
+                }
             }
             order[e] = e as u32;
         }
@@ -238,7 +238,6 @@ fn row(r: i32, strip_row: Option<usize>, mode: u32, no_data: f64, has_no_data: b
         }
         let mut kept = 0usize;
         let mut n = 0usize;
-        let y = r as f64 + 0.5;
         for k in 0..ACTIVE_N {
             let e = active[k] as usize;
             if rows[e * 2 + 1] < r {
@@ -250,7 +249,7 @@ fn row(r: i32, strip_row: Option<usize>, mode: u32, no_data: f64, has_no_data: b
                 continue;
             }
             let (ax, ay, bx, by) = (edge[e * 4], edge[e * 4 + 1], edge[e * 4 + 2], edge[e * 4 + 3]);
-            crosses[n] = Cross { x: ax + (y - ay) * (bx - ax) / (by - ay), area: edge_area[e], _pad: 0 };
+            crosses[n] = Cross { x: crate::cells::crossing(ax, ay, bx, by, r as i64), area: edge_area[e], _pad: 0 };
             n += 1;
         }
         ACTIVE_N = kept;
@@ -265,9 +264,7 @@ fn row(r: i32, strip_row: Option<usize>, mode: u32, no_data: f64, has_no_data: b
                 continue;
             }
             let area = crosses[i].area as usize;
-            let c0 = ceil(crosses[i].x - 0.5) as i64;
-            let c1 = floor(crosses[i + 1].x - 0.5) as i64;
-            if c1 >= c0 {
+            if let Some((c0, c1)) = crate::cells::columns(crosses[i].x, crosses[i + 1].x) {
                 run(area, c0, c1, values, mode, no_data, has_no_data, s);
             }
             i += 2;

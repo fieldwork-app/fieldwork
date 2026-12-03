@@ -20,6 +20,8 @@ import type {PointCollection,PointFeature,Position,WorkflowNode} from './types.j
 import type {RasterGrid} from './raster.js';
 import type {Receipt} from './results.js';
 import {defaultSpatialReference} from './spatial-reference.js';
+import {kernel} from './kernel.js';
+import {metresEast,metresNorth} from './earth.js';
 
 /** HOW MANY CELLS ONE PASS WILL CROSS, measured rather than chosen (2026-11-24, Chromium on the practitioner's
  *  laptop, grid sizes from 10,000 to 4,000,000 cells, 12 origins).
@@ -30,6 +32,12 @@ import {defaultSpatialReference} from './spatial-reference.js';
  *  36 million would be 288 MB. The figure below is where that becomes the constraint, which is why it is this number
  *  and not a rounder one.
  *
+ *  REMEASURED IN THE KERNEL (2026-12-02, Node 22 on the same laptop, both paths run the same way): 0.17 µs a cell
+ *  against the TypeScript search's 0.36, 16 million cells in 2.7 s against 5.7. Memory is now what binds harder: the
+ *  kernel holds 20 bytes a cell (friction, minutes, and a heap that keeps each time beside its cell), 320 MB at this
+ *  limit, and a WebAssembly module never gives memory back, so a tab that has walked 16 million cells keeps that much
+ *  until it is closed. Kept at 16 million until measured in a browser at its edge.
+ *
  *  For scale: the Malaria Atlas Project's friction surface is about 1 km at the equator, so a Nigerian LGA is a few
  *  thousand cells, all of Nigeria about 924,000, and the whole of sub-Saharan Africa about 24 million — past this.
  *  An earlier reading of this limit was four times lower, because it was taken with a sorted-insert queue in which
@@ -38,49 +46,6 @@ import {defaultSpatialReference} from './spatial-reference.js';
 export const MAX_FRICTION_CELLS=16_000_000;
 
 export type Unreachable='outside the raster'|'no usable friction where it stands'|'no path within the surface';
-
-/** THE CHEAPEST CELL NOT YET SETTLED, in two typed arrays rather than a list of objects.
- *
- *  Dijkstra's cost is dominated by how the next-cheapest cell is found. Scanning a list for it is O(n) per step and
- *  the whole pass becomes quadratic: on a 250,000-cell grid that scan alone was 94% of the time, which would have
- *  made any cell limit measured against it a limit on the queue rather than on the ground. This is an ordinary binary
- *  heap, so the limit recorded in the manual is a limit of the method and not of a convenience in it. */
-class CellQueue {
-  private cell=new Int32Array(1024);
-  private at=new Float64Array(1024);
-  size=0;
-  private grow(){
-    if(this.size<this.cell.length)return;
-    const cell=new Int32Array(this.cell.length*2),at=new Float64Array(this.at.length*2);
-    cell.set(this.cell);at.set(this.at);this.cell=cell;this.at=at;
-  }
-  push(index:number,cost:number){
-    this.grow();
-    let i=this.size++;this.cell[i]=index;this.at[i]=cost;
-    while(i>0){const parent=(i-1)>>1;
-      if(this.at[parent]!<=this.at[i]!)break;
-      this.swap(parent,i);i=parent;}
-  }
-  take():{index:number;at:number}|undefined{
-    if(!this.size)return undefined;
-    const top={index:this.cell[0]!,at:this.at[0]!};
-    this.size--;
-    if(this.size){
-      this.cell[0]=this.cell[this.size]!;this.at[0]=this.at[this.size]!;
-      let i=0;
-      for(;;){const left=i*2+1,right=left+1;let small=i;
-        if(left<this.size&&this.at[left]!<this.at[small]!)small=left;
-        if(right<this.size&&this.at[right]!<this.at[small]!)small=right;
-        if(small===i)break;
-        this.swap(small,i);i=small;}
-    }
-    return top;
-  }
-  private swap(a:number,b:number){
-    const cell=this.cell[a]!;this.cell[a]=this.cell[b]!;this.cell[b]=cell;
-    const at=this.at[a]!;this.at[a]=this.at[b]!;this.at[b]=at;
-  }
-}
 
 export interface TravelAnswer {
   /** The places asked about, each carrying `minutes` where a walk reaches it. */
@@ -94,7 +59,6 @@ export interface TravelAnswer {
   cells:number;
 }
 
-const metresPerDegree=111_320;
 
 /** The cell a position falls in, or null where it falls outside the grid. */
 export function cellAt(grid:RasterGrid,[x,y]:Position):{column:number;row:number;index:number}|null{
@@ -107,70 +71,48 @@ export function cellAt(grid:RasterGrid,[x,y]:Position):{column:number;row:number
   return {column,row,index:row*width+column};
 }
 
-/** WALKING TIME FROM EVERY ORIGIN AT ONCE. One pass over the grid with all origins seeded at zero, so the value a
- *  cell settles at is the time from the NEAREST of them and "nearest" costs nothing extra to ask.
- *
- *  Dijkstra rather than a breadth-first flood, because the cost of a step depends on the ground it crosses: a cell
- *  reached cheaply by a long way round is reached cheaply, and a flood would fix it at the first arrival. */
+/** WALKING TIME FROM EVERY ORIGIN AT ONCE, computed by the kernel (kernel/src/travel_time.rs, since 2026-12-02; until
+ *  then a second search here, which nothing held to the kernel's: docs/audits/kernel-coverage-audit.md, gis-kernel-1).
+ *  One pass over the grid with all origins seeded at zero, so the value a cell settles at is the time from the NEAREST
+ *  of them. Dijkstra over eight neighbours, each step costing its metres times the mean friction of the pair. A row is
+ *  as wide as the cosine of its latitude says, a diagonal as wide as the mean of its two rows, so a walk costs the
+ *  same either way. The kernel keeps the friction and the minutes in 32 bits and adds in 64. */
 export function travelMinutes(grid:RasterGrid,origins:PointCollection,
-  options:{maxMinutes?:number}={}):{minutes:Float64Array;originsUsed:number;
+  options:{maxMinutes?:number}={}):{minutes:Float32Array;originsUsed:number;
     originsSkipped:{id:string;name:string;why:Unreachable}[];cells:number}{
-  const {width,height,resolution}=grid.metadata;
+  const {width,height,resolution,origin}=grid.metadata;
   const cells=width*height;
   if(cells>MAX_FRICTION_CELLS)
     throw new Error(`This friction surface has ${cells.toLocaleString('en')} cells and one pass crosses at most `
       +`${MAX_FRICTION_CELLS.toLocaleString('en')}. Clip it to the area you are asking about, or read a coarser one.`);
-  const minutes=new Float64Array(cells).fill(Infinity);
   const values=grid.values as ArrayLike<number>;
-  const friction=(index:number):number|null=>{
-    const v=values[index];
-    return typeof v==='number'&&Number.isFinite(v)&&v>=0?v:null;
-  };
-  // A degree of longitude shortens with latitude; a degree of latitude does not. The grid is EPSG:4326 by the
-  // raster contract, so the metres a step crosses are computed per row rather than assumed square.
-  const latitudeOf=(row:number):number=>grid.metadata.origin[1]+(row+0.5)*resolution[1];
-  const metresY=Math.abs(resolution[1])*metresPerDegree;
-  const metresXAt=(row:number):number=>
-    Math.abs(resolution[0])*metresPerDegree*Math.cos(latitudeOf(row)*Math.PI/180);
-
+  const usable=(index:number)=>{const v=values[index];return typeof v==='number'&&Number.isFinite(v)&&v>=0;};
   const originsSkipped:{id:string;name:string;why:Unreachable}[]=[];
-  const queue=new CellQueue();
-  let originsUsed=0;
+  const seeds:number[]=[];
   for(const feature of origins.features??[]){
     const name=String(feature.properties?.name??feature.id??'');
-    if(!feature.geometry){originsSkipped.push({id:String(feature.id),name,why:'outside the raster'});continue;}
-    const cell=cellAt(grid,feature.geometry.coordinates as Position);
+    const cell=feature.geometry?cellAt(grid,feature.geometry.coordinates as Position):null;
     if(!cell){originsSkipped.push({id:String(feature.id),name,why:'outside the raster'});continue;}
-    if(friction(cell.index)===null){
-      originsSkipped.push({id:String(feature.id),name,why:'no usable friction where it stands'});continue;}
-    if(minutes[cell.index]!==0){minutes[cell.index]=0;queue.push(cell.index,0);}
-    originsUsed++;
+    if(!usable(cell.index)){originsSkipped.push({id:String(feature.id),name,why:'no usable friction where it stands'});continue;}
+    seeds.push(cell.index);
   }
-  if(!originsUsed)return {minutes,originsUsed,originsSkipped,cells};
-
+  if(!seeds.length)return {minutes:new Float32Array(cells).fill(Infinity),originsUsed:0,originsSkipped,cells};
+  if(!kernel.travel_prepare(width,height))throw new Error('There is not enough memory for this friction surface.');
+  const friction=new Float32Array(kernel.memory.buffer,kernel.travel_ptr(0),cells);
+  for(let i=0;i<cells;i++)friction[i]=usable(i)?values[i]!:NaN;
+  const times=new Float32Array(kernel.memory.buffer,kernel.travel_ptr(1),cells).fill(Infinity);
+  for(const index of seeds)times[index]=0;
+  // A degree of longitude shortens with latitude, and on the WGS84 ellipsoid a degree of latitude lengthens a little
+  // towards the poles. The grid is EPSG:4326 by the raster contract, so each row's width and height are those of a
+  // degree at the latitude of its centre (earth.ts).
+  const rows=new Float64Array(kernel.memory.buffer,kernel.travel_ptr(2),height),tall=new Float64Array(kernel.memory.buffer,kernel.travel_ptr(3),height);
+  for(let r=0;r<height;r++){const lat=origin[1]+(r+0.5)*resolution[1];
+    rows[r]=Math.abs(resolution[0])*metresEast(lat);tall[r]=Math.abs(resolution[1])*metresNorth(lat);}
   const ceiling=options.maxMinutes&&options.maxMinutes>0?options.maxMinutes:Infinity;
-  while(queue.size){
-    const here=queue.take()!;
-    if(here.at>minutes[here.index]!)continue;
-    if(here.at>ceiling)continue;
-    const row=(here.index/width)|0,column=here.index%width;
-    const hereFriction=friction(here.index);
-    if(hereFriction===null)continue;
-    const dx=metresXAt(row);
-    for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
-      if(!dr&&!dc)continue;
-      const r=row+dr,c=column+dc;
-      if(r<0||c<0||r>=height||c>=width)continue;
-      const index=r*width+c;
-      const there=friction(index);
-      if(there===null)continue;
-      // The metres between the two cell centres, and the mean cost of a metre across the pair.
-      const across=Math.hypot(dc*dx,dr*metresY);
-      const cost=here.at+across*((hereFriction+there)/2);
-      if(cost<minutes[index]!&&cost<=ceiling){minutes[index]=cost;queue.push(index,cost);}
-    }
-  }
-  return {minutes,originsUsed,originsSkipped,cells};
+  if((kernel.travel_run(ceiling)>>>0)===4294967295)
+    throw new Error('This surface\'s cells have no size in metres: check its resolution and that its rows lie between the poles.');
+  // The kernel's minutes are 32-bit; a copy, since the kernel's memory is reused by the next walk.
+  return {minutes:new Float32Array(kernel.memory.buffer,kernel.travel_ptr(1),cells).slice(),originsUsed:seeds.length,originsSkipped,cells};
 }
 
 /** The places asked about, each with the minutes to the nearest origin, and one entry for every place the walk did
@@ -214,7 +156,7 @@ export function travelValue(
   const {reached,unreached,originsUsed,originsSkipped,cells}=answer;
   const asset=friction.asset;
   const metadata=friction.metadata;
-  const metres=Math.round(Math.abs(metadata.resolution[0])*111_320);
+  const metres=Math.round(Math.abs(metadata.resolution[0])*metresEast(0));
   const notes=[
     `${attribute} is the time to the nearest of ${originsUsed} origin${originsUsed===1?'':'s'}, accumulated cell by cell across the friction surface, `
       +`written onto ${places.features.length} place${places.features.length===1?'':'s'}. ${reached} of them ${reached===1?'was':'were'} reached.`,
@@ -226,7 +168,7 @@ export function travelValue(
       +`and nothing in this step can tell.`,
     `Cells ${cells.toLocaleString('en')}, each about ${metres.toLocaleString('en')} m across at the equator. A cell is the finest distinction this answer can make: `
       +'two places in the same cell have the same answer, however far apart they stand in it.',
-    'Metres across a cell are computed per row from its latitude, because a degree of longitude shortens away from the equator and a degree of latitude does not.',
+    'Metres across and up a cell are computed per row from its latitude on the WGS84 ellipsoid; a step between rows takes the mean of the two.',
   ];
   // CARRIED, NOT DROPPED, and said here as well as on the feature: a place the walk cannot reach is what a
   // microplan is looking for, so it is in the notes rather than only in a null the reader has to notice.

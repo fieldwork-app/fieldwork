@@ -7,7 +7,9 @@
  *  made from two study areas: the stretches of the first's outline lying within a stated distance of the second's.
  *  Every format states longitude and latitude on WGS84, so nothing is converted. What a file holds that is not a line
  *  is counted and said, never silently dropped. */
-import {unzipSync,strFromU8} from 'fflate';
+import {geodesicMetres,metresEast,metresNorth} from './earth.js';
+import {strFromU8} from 'fflate';
+import {unzipBounded,unlessTooLarge} from './zip-bounded.js';
 import type {Boundary} from './types.js';
 
 import type {LineFeature,LineLayer} from './types.js';
@@ -57,7 +59,7 @@ export function readLinesKml(xml:string):LineLayer{
 
 export function readLinesKmz(bytes:Uint8Array):LineLayer{
   let files:Record<string,Uint8Array>;
-  try{files=unzipSync(bytes,{filter:f=>f.name.toLowerCase().endsWith('.kml')});}catch{throw new Error('This file is not KMZ: it does not open as a zip.');}
+  try{files=unzipBounded(bytes,f=>f.name.toLowerCase().endsWith('.kml'));}catch(e){throw unlessTooLarge(e,'This file is not KMZ: it does not open as a zip.');}
   const name=Object.keys(files).find(n=>n.toLowerCase()==='doc.kml')??Object.keys(files)[0];
   if(!name)throw new Error('This KMZ holds no KML file.');
   return {...readLinesKml(strFromU8(files[name]!)),source:'KMZ'};
@@ -87,11 +89,9 @@ export function readLinesGeoJson(raw:unknown):LineLayer{
  *  and 206 km at 2 km, so widening it past 500 m takes in no stretch that is not border. */
 export const BORDER_TOLERANCE_M=500;
 
-const R=6371008.8,rad=Math.PI/180;
-/** Metres along the sphere between two positions. */
+/** Metres along the WGS84 geodesic between two positions (earth.ts). */
 export function metres(a:Position,b:Position):number{
-  const dl=(b[1]-a[1])*rad,dg=(b[0]-a[0])*rad,h=Math.sin(dl/2)**2+Math.cos(a[1]*rad)*Math.cos(b[1]*rad)*Math.sin(dg/2)**2;
-  return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));
+  return geodesicMetres(a,b);
 }
 export const partsOf=(f:LineFeature):Position[][]=>f.geometry.type==='LineString'?[f.geometry.coordinates]:f.geometry.coordinates;
 /** A line's length in km, summed over its parts. */
@@ -100,9 +100,10 @@ export function lengthKm(f:LineFeature):number{
 }
 
 const rings=(b:Boundary):Position[][]=>(b.type==='Polygon'?[b.coordinates]:b.coordinates).flat() as Position[][];
-/** Metres from a position to a segment, on a plane tangent at the position: exact enough at a border's scale. */
+/** Metres from a position to a segment, on a plane tangent at the position, scaled by the WGS84 ellipsoid's degree
+ *  there (earth.ts): exact enough at a border's scale. */
 function toSegment(p:Position,a:Position,b:Position):number{
-  const k=Math.cos(p[1]*rad)*rad*R,m=rad*R;
+  const k=metresEast(p[1]),m=metresNorth(p[1]);
   const ax=(a[0]-p[0])*k,ay=(a[1]-p[1])*m,bx=(b[0]-p[0])*k,by=(b[1]-p[1])*m;
   const dx=bx-ax,dy=by-ay,len=dx*dx+dy*dy,t=len?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/len)):0;
   return Math.hypot(ax+t*dx,ay+t*dy);

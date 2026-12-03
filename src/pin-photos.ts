@@ -5,6 +5,7 @@
  *  no position, and then gone: re-encoding keeps the pixels and nothing else, so the stored copy carries no location
  *  and no camera details. The bytes are kept on the device by digest, as a note's picture is (`noteImageKey`), and
  *  travel in encrypted backups only; a plain copy and a shared project carry each photo's digest and caption. */
+import {geodesicMetres} from './earth.js';
 import type {NoteImagePayload} from './note-image.js';
 import type {PinPhoto} from './types.js';
 
@@ -84,11 +85,9 @@ export async function photoFromFile(file:File):Promise<{photo:PinPhoto;payload:N
     payload:{kind:'note-image',mime:'image/jpeg',data:`data:image/jpeg;base64,${btoa(binary)}`},position};
 }
 
-/** Metres between two longitude-latitude positions, on a sphere: enough to say how far a photo was taken from its pin. */
+/** Metres between two longitude-latitude positions, along the WGS84 geodesic: how far a photo was taken from its pin. */
 export function metresApart(a:[number,number],b:[number,number]):number{
-  const r=Math.PI/180,dLat=(b[1]-a[1])*r,dLon=(b[0]-a[0])*r;
-  const h=Math.sin(dLat/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dLon/2)**2;
-  return 2*6_371_008.8*Math.asin(Math.min(1,Math.sqrt(h)));
+  return geodesicMetres(a,b);
 }
 
 /** Read back from a saved workflow: each pin's photos, only those with a digest, at most ten, captions as text. */

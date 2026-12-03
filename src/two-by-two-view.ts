@@ -31,7 +31,7 @@
  */
 import type {Escape} from './types.js';
 import type {TwoByTwoResult,TwoByTwoTest} from './two-by-two.js';
-import {twoByTwoGrid,twoByTwoEstimateRows} from './two-by-two.js';
+import {twoByTwoGrid,twoByTwoEstimateRows,SMALL_CELL} from './two-by-two.js';
 import {isRateLayout,rateTableMarkup,type RateTwoByTwoResult} from './two-by-two-rates.js';
 
 const count=(value:number):string=>value.toLocaleString('en-US');
@@ -126,6 +126,15 @@ export function twoByTwoTestsMarkup(tests:readonly TwoByTwoTest[],esc:Escape):st
     +`<th scope="col">p, two-tailed</th><th scope="col">Method</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
+/** THE TESTS, FOLDED UNDER THE ESTIMATES (0.212 item 1; experiment 237): closed, so the estimates and their intervals
+ *  are what the eye meets, and no p value stands above them. Where the smallest expected count is under 5 the label
+ *  itself says Fisher's exact test applies. The receipt and the Methods note carry every test as before. */
+function testsFold(result:TwoByTwoResult,esc:Escape):string{
+  const smallest=result.expected?Math.min(...result.expected):null;
+  const label='Statistical tests'+(smallest!==null&&smallest<SMALL_CELL?`: the smallest expected count is under ${SMALL_CELL}, so Fisher’s exact test applies`:'');
+  return `<details class="two-by-two-tests-fold" data-tests><summary>${esc(label)}</summary>${twoByTwoTestsMarkup(result.tests!,esc)}</details>`;
+}
+
 /** THE STRATA (experiment 237, step 2): each stratum's four cells and its own odds and risk ratios, under the crude table. */
 export function twoByTwoStrataMarkup(result:TwoByTwoResult,esc:Escape):string{
   const s=result.strata;if(!s)return '';
@@ -190,7 +199,7 @@ export function twoByTwoMarkup(result:TwoByTwoResult|RateTwoByTwoResult,esc:Esca
     // THE RATE LAYOUT HAS ITS OWN TABLE: events, units at risk and the rate, in a1, n1, a0, n0. Experiment 161, step 6.
     +(isRateLayout(result)?rateTableMarkup(result,esc):twoByTwoTableMarkup(result,esc)+twoByTwoStrataMarkup(result as TwoByTwoResult,esc)+twoByTwoPairsMarkup(result as TwoByTwoResult,esc))
     +reported
-    +(!isRateLayout(result)&&result.tests?.length?twoByTwoTestsMarkup(result.tests,esc):'')
+    +(!isRateLayout(result)&&result.tests?.length?testsFold(result as TwoByTwoResult,esc):'')
     +(left.length?`<p class="tbt-warning muted">Not reported: ${esc(left.join(', '))}.</p>`:'')
     +(result.reading?.design===null&&!isRateLayout(result)?`<p class="tbt-warning muted" data-no-design>${esc(NO_DESIGN)} <span class="ui-only">${esc(NO_DESIGN_ACTION)}</span></p>`:'')
     +warnings

@@ -259,11 +259,14 @@ lines.push(`Across the shipped examples, **${totalUndeclared} nodes carry data a
   'One input of three, and one capability. What would close B: a way to keep or drop features of a',
   'polygon layer by their attributes or their identifiers. That is all. The two reaches would then',
   'be read, selected and named inside the application, and claim B would hold for this workflow.','',
-  '### The pinned example','',
+  '### The pinned examples','',
+  // SOUTH LONDON'S SENTENCE FOR SOUTH LONDON ONLY (2026-12-02): it was printed for every pinned example, so later ones
+  // claimed a geo/water-intakes.geojson they do not hold.
   ...pinned.map(e=>`- \`${(e.id??e.repository).split('/').pop()}\` declares ${(e.uses??[]).length} `
-    +`node types. Its inputs are files in its own repository, and \`geo/water-intakes.geojson\` was `
-    +`written on 2026-10-29 because those four features existed only inside the bundle until then `
-    +`— the one input a reader could not download.`),'');
+    +`node types. Its inputs are files in its own repository`
+    +(/south-london/.test(e.id??'')?`, and \`geo/water-intakes.geojson\` was `
+      +`written on 2026-10-29 because those four features existed only inside the bundle until then `
+      +`— the one input a reader could not download.`:'.')),'');
 
 // 3 · WHAT TO DO ABOUT IT. Generated from the same numbers, so a recommendation cannot outlive
 // the gap that produced it: when the count reaches zero the line says so rather than persisting

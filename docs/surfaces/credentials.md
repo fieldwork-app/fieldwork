@@ -1,6 +1,6 @@
 # Credentials
 
-_Created 2026-11-17 · Updated 2026-12-01_
+_Created 2026-11-17 · Updated 2026-12-02_
 
 ## What it does
 
@@ -53,6 +53,11 @@ It stays unlocked for 15 minutes after you last use it, or until you press **Loc
 means working in this dialog, or Fieldwork reading a key for a request; working elsewhere in Fieldwork does not keep
 it open. The button says how many keys are unlocked. **Start a new collection** opens an empty one, shown as
 *Credentials: new, empty*, until you add a key.
+
+**A reload keeps them unlocked.** While unlocked, a copy is kept in this browser, so reloading the page does not lock
+it. Anyone who copies this browser's files in that time could read your keys. On a computer other people use, check
+**This computer is shared**: nothing is kept, what was kept is removed, and every reload asks for the passphrase
+again. The same box is in the Identity dialog, and it is one setting for both.
 
 ## Make a GitHub token for one repository
 

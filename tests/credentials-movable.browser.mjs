@@ -60,6 +60,9 @@ test('detaching its manual sets Credentials beside it, and the dialog moves by i
   // BESIDE IT, WITHOUT A DRAG.
   await expect.poll(async()=>{const [m,c]=[await manual.boundingBox(),await dialog.boundingBox()];return c.x-(m.x+m.width);},
     'beside the manual, not over it').toBeGreaterThanOrEqual(0);
+  // IN THE TOP LAYER, inside the dialog (the practitioner, 2026-12-02, Safari on 0.211.0: the manual cut off at the dialog's
+  // edge): a popover, so no ancestor's overflow clips it, and still inside the dialog, so the modal leaves it usable.
+  expect(await manual.evaluate(m=>m.matches(':popover-open')&&!!m.closest('#credential-dialog')),'a popover inside the dialog').toBe(true);
   // BY ITS TITLE, from the very start of the word.
   let grip=await title.boundingBox(),before=await dialog.boundingBox();
   await page.mouse.move(grip.x+4,grip.y+grip.height/2);await page.mouse.down();

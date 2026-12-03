@@ -1,5 +1,6 @@
 /** Import-time projection change: WGS84 UTM easting/northing to CRS84 longitude/latitude.
  *  One datum only. No datum shift, no resampling. See docs/experiments/40-reprojection-primitives.md. */
+import {nearbyMetres} from './earth.js';
 import type {PointCollection,PointFeature,Position} from './types.js';
 import {metric} from './catchments.js';
 import {MAX_POINT_RECORDS as REPROJECT_MAX_RECORDS} from './point-layers.js';
@@ -85,7 +86,7 @@ export function projectFromCRS84(collection:PointCollection,zone:number,hemisphe
     const back=m.inverse(projected);
     // Round-tripped in metres on the ground rather than in degrees, because a degree is not a
     // distance and the tolerance has to mean the same thing at every latitude.
-    const perDegree=111_320,separation=Math.hypot((back[0]-longitude)*perDegree*Math.cos(latitude*Math.PI/180),(back[1]-latitude)*perDegree);
+    const separation=nearbyMetres(back as Position,[longitude,latitude]);
     maxRoundTripM=Math.max(maxRoundTripM,separation);
     transformed++;return {...f,geometry:{type:'Point' as const,coordinates:[Number(projected[0].toFixed(3)),Number(projected[1].toFixed(3))]}};
   });

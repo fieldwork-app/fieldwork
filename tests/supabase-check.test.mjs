@@ -63,3 +63,10 @@ test('an address that is not a project is refused before anything is sent', asyn
     assert.match(result.said,/is not a Supabase project address/);
   }
 });
+/** WHITESPACE DOES NOT HIDE A SECRET KEY (an outside review of 0.203 to 0.210, 2026-12-02): a pasted " sb_secret_…" passed
+ *  the test, and a request header drops the space, so the secret key would have worked from the page. */
+test('a secret key with spaces or a line break around it is still refused',()=>{
+  for(const key of [' sb_secret_abc','\tsb_secret_abc','\nsb_secret_abc ','  sb_secret_abc\r\n'])
+    assert.ok(supabaseKeyProblem(key),JSON.stringify(key));
+  assert.equal(supabaseKeyProblem('  sb_publishable_abc '),undefined);
+});

@@ -6,6 +6,7 @@
  *  401 *"API key not found"*; GitHub with 401 *"Bad credentials"*. (Semantic Scholar's check left with the source,
  *  2026-11-30.) */
 import {checkSupabase,SUPABASE_PROVIDER} from './supabase-check.js';
+import {KEY_ORIGINS} from './basemaps.js';
 
 /** `unknown`: the service answered, and what it answered cannot say whether the key is right. */
 export interface CredentialCheck {ok:boolean; said:string; unknown?:boolean}
@@ -20,10 +21,18 @@ const ask=async(fetchFn:Fetch,url:string,headers:Record<string,string>):Promise<
 };
 const json=async(r:Response):Promise<Record<string,unknown>>=>{try{const v=await r.json() as unknown;return v&&typeof v==='object'?v as Record<string,unknown>:{};}catch{return {};}};
 
+/** Where each service's keys are used: a key is checked there only. */
+const SERVICE_ORIGINS:Record<string,string>={github:'https://api.github.com',openalex:'https://api.openalex.org',...KEY_ORIGINS};
+const SERVICE_NAMES:Record<string,string>={github:'GitHub',openalex:'OpenAlex',esri:'Esri',carto:'CARTO'};
 export async function checkCredential(entry:{provider:string;origin:string;repository?:string},key:string,
   fetchFn:Fetch=fetch,wait:(ms:number)=>Promise<void>=ms=>new Promise(r=>setTimeout(r,ms))):Promise<CredentialCheck|undefined>{
   const {provider,origin}=entry;
   if(provider===SUPABASE_PROVIDER)return checkSupabase(origin,key,fetchFn);
+  // CHECKED ONLY WHERE IT IS USED (an outside review of 0.203 to 0.210, 2026-12-02): these services' keys were sent to
+  // them whatever address the entry named, and Fieldwork spends a key only at the address it is filed under.
+  const home=SERVICE_ORIGINS[provider];
+  if(home&&origin.replace(/\/+$/,'')!==home)return {ok:false,said:`Not sent. This entry is filed under ${origin}, and Fieldwork uses `
+    +`${SERVICE_NAMES[provider]} keys only at ${home}, so this one would never be used. Edit the entry's address to ${home}.`};
   if(provider==='github'){
     const headers={Authorization:`Bearer ${key}`,Accept:'application/vnd.github+json'};
     const user=await ask(fetchFn,'https://api.github.com/user',headers);

@@ -14,16 +14,15 @@
  *  at the mid-latitude. That is a local approximation, not a projection, and it is why the receipt
  *  says so rather than claiming a metric grid.
  */
+import {metresEast,metresNorth} from './earth.js';
 import type {Boundary,Position} from './types.js';
+import {pointRelation} from './spatial-predicates.js';
 
-/** Even-odd containment, holes excluded. No default geometry: a containment test that falls back
- *  to one example's boundary is how a general function stays example-bound. */
+/** Inside or on the boundary, by the kernel's one point-in-area test (pointRelation, kernel/src/relation.rs; until
+ *  2026-12-02 an even-odd test of its own here, with no answer for a point on the line, gis-kernel-3). No default
+ *  geometry: a containment test that falls back to one example's boundary is how a general function stays example-bound. */
 export function containsPoint(point:Position,geometry:Boundary):boolean{
-  const ringContains=(ring:Position[])=>{let inside=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){
-    const a=ring[i],b=ring[j];if((a[1]>point[1])!==(b[1]>point[1])&&point[0]<(b[0]-a[0])*(point[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside;
-  }return inside;};
-  const polygons=geometry.type==='Polygon'?[geometry.coordinates]:geometry.coordinates;
-  return polygons.some(rings=>ringContains(rings[0])&&!rings.slice(1).some(ringContains));
+  return pointRelation(point,geometry)!=='Outside';
 }
 
 export function boundaryExtent(g:Boundary){
@@ -36,7 +35,7 @@ export interface GridPoint {id:string; name:string; coordinates:Position}
 /** Both ceilings are refusals rather than truncations: a grid silently cut at 2,000 points would
  *  under-cover the boundary and nothing downstream could tell. */
 export function gridPoints(geometry:Boundary,spacingM:number):GridPoint[]{
-  const [x0,y0,x1,y1]=boundaryExtent(geometry),dy=spacingM/111195,dx=dy/Math.cos((y0+y1)/2*Math.PI/180);
+  const [x0,y0,x1,y1]=boundaryExtent(geometry),dy=spacingM/metresNorth((y0+y1)/2),dx=spacingM/metresEast((y0+y1)/2);
   const points:GridPoint[]=[];
   if(Math.ceil((x1-x0)/dx)*Math.ceil((y1-y0)/dy)>10000)
     throw new Error('This study area needs too many grid cells. Reduce its extent or increase sample spacing.');

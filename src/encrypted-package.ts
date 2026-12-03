@@ -2,6 +2,7 @@ import {ZipReader,ZipWriter,BlobReader,BlobWriter,Uint8ArrayReader} from '@zip.j
 import type {FileEntry} from '@zip.js/zip.js';
 import type {Workflow} from './types.js';
 import {MAX_BUNDLE_BYTES,MAX_PDF_BYTES,MAX_WORKFLOW_PDF_BYTES} from './evidence.js';
+import {gunzipBounded} from './bounded-expand.js';
 import {rasterFileByteLimit} from './raster-limits.js';
 import {projectFiles,verifyProjectFile,fileByteLimit} from './project-files.js';
 import type {ProjectFile} from './project-files.js';
@@ -48,8 +49,6 @@ const WORKFLOW_IMPORT_LIMIT=64_000_000;
 const MANIFEST_LIMIT=1_000_000;
 const gzip=async(bytes:Uint8Array):Promise<Uint8Array<ArrayBuffer>>=>new Uint8Array(await new Response(
   new Blob([bytes as BlobPart]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
-const gunzip=async(bytes:Uint8Array):Promise<Uint8Array<ArrayBuffer>>=>new Uint8Array(await new Response(
-  new Blob([bytes as BlobPart]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 const encoder=new TextEncoder();
 const options={useWebWorkers:false,useCompressionStream:true};
 function requireValue(value:unknown,message:string):asserts value{if(!value)throw new Error(message);}
@@ -116,10 +115,8 @@ export async function readEncryptedPackage(blob:Blob,password:string,validate:(v
     // names "expanded bytes and ratio" for exactly this. MAX_BUNDLE_BYTES is the same ceiling a
     // plain import is held to, so one number governs how much work may be read back in.
     const stored=await verified(workflowDescriptor);
-    const workflowJSON=compressed?await gunzip(stored):stored;
-    requireValue(workflowJSON.length<=MAX_BUNDLE_BYTES,
-      `This package expands to ${(workflowJSON.length/1e6).toFixed(1)} MB, more than the `
-      +`${MAX_BUNDLE_BYTES/1e6} MB that may be read back in.`);
+    const workflowJSON=compressed?await gunzipBounded(stored,MAX_BUNDLE_BYTES,`This package expands to more than the ${MAX_BUNDLE_BYTES/1e6} MB that may be read back in.`):stored;
+    requireValue(workflowJSON.length<=MAX_BUNDLE_BYTES,`This package holds more than the ${MAX_BUNDLE_BYTES/1e6} MB that may be read back in.`);
     const raw:unknown=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(workflowJSON));
     requireValue(isRecord(raw)&&raw.manifest&&sameProjectManifest(raw.manifest,manifest.project),'Package project inventory does not match its workflow.');
     const workflow=validate(raw),refs=projectFiles(workflow),files=new Map<string,Uint8Array<ArrayBuffer>>();

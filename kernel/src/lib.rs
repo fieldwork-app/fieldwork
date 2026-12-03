@@ -3,9 +3,14 @@
 #[cfg(not(test))]
 use core::panic::PanicInfo;
 
+/// A panic stops with a trap, which the caller sees as an error (the independent review of 2026-12-02, kernel-1): `loop {}`
+/// had spun the calling thread for ever on any failed bounds check.
 #[cfg(not(test))]
 #[panic_handler]
 fn panic(_info: &PanicInfo) -> ! {
+    #[cfg(target_arch = "wasm32")]
+    core::arch::wasm32::unreachable();
+    #[cfg(not(target_arch = "wasm32"))]
     loop {}
 }
 
@@ -19,11 +24,29 @@ pub mod scan;
 pub mod abm;
 pub mod declared;
 
+/// Which cells an area holds: centre inside or on it, the one statement of the rule (gis-kernel-2, 2026-12-02).
+pub mod cells;
+
+/// Where a point stands to an area: inside, on its boundary, outside (gis-kernel-3, 2026-12-02).
+pub mod relation;
+
+/// The cheapest way over a street network, Dijkstra with a heap (gis-kernel-4, 2026-12-02).
+pub mod network;
+
+/// The Earth's size, stated once: the WGS84 ellipsoid (gis-kernel-6, 2026-12-02).
+pub mod earth;
+
+/// Distances, destinations and areas on the WGS84 ellipsoid: Karney's geodesics, from GeographicLib (gis-kernel-6).
+pub mod geodesic;
+
 /// A raster totalled over areas, one strip of rows at a time. Streaming, 2026-11-19.
 pub mod zonal;
 
 /// A kernel density surface, points onto a grid: the reference for experiment 225's WebGPU spike.
 pub mod density;
+
+/// Detect unusual counts: EARS, CUSUM, EWMA, Farrington flexible and historical limits (moved from TypeScript 2026-12-02).
+pub mod surveillance;
 
 /// Travel time over a friction surface to the nearest of a set of places: travel time to care (2026-11-22).
 pub mod travel_time;

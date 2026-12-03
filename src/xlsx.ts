@@ -4,7 +4,8 @@
  *  `Codebook_Luczynska_et_al_2022.xlsx`. A workbook is a zip of XML: each sheet's cells, and the strings they share.
  *  Values are read as text, as written; formulas give their cached value; formatting is ignored. Read here without a
  *  library and without a DOM, so it runs wherever the table dialog does. */
-import {unzipSync,strFromU8} from 'fflate';
+import {strFromU8} from 'fflate';
+import {unzipBounded,unlessTooLarge} from './zip-bounded.js';
 
 export interface Sheet {name:string; headers:string[]; rows:string[][]}
 
@@ -15,10 +16,12 @@ const decode=(text:string)=>text.replace(/&lt;/g,'<').replace(/&gt;/g,'>').repla
 const textOf=(xml:string)=>[...xml.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map(m=>decode(m[1]!)).join('');
 /** Column letters to a zero-based index: A is 0, Z 25, AA 26. */
 const columnIndex=(letters:string)=>[...letters].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0)-1;
+/** XFD, the last column Excel has: a cell named past it is not Excel's, and would set the table's width (P7). */
+const LAST_COLUMN=16_383;
 
 export function readXlsx(bytes:Uint8Array):Sheet[]{
   let files:Record<string,Uint8Array>;
-  try{files=unzipSync(bytes);}catch{throw new Error('This is not an Excel workbook (.xlsx). An older .xls file needs saving as .xlsx or CSV first.');}
+  try{files=unzipBounded(bytes);}catch(e){throw unlessTooLarge(e,'This is not an Excel workbook (.xlsx). An older .xls file needs saving as .xlsx or CSV first.');}
   const read=(path:string)=>files[path]?strFromU8(files[path]!):undefined;
   const workbook=read('xl/workbook.xml');
   if(!workbook)throw new Error('This zip is not an Excel workbook: it has no xl/workbook.xml.');
@@ -35,7 +38,8 @@ export function readXlsx(bytes:Uint8Array):Sheet[]{
       const cells:string[]=[];
       for(const cell of row[1]!.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)){
         const attrs=cell[1]!,body=cell[2]??'';
-        const at=columnIndex(/r="([A-Z]+)\d+"/.exec(attrs)?.[1]??'A');
+        const address=/r="([A-Z]+)(\d+)"/.exec(attrs),at=columnIndex(address?.[1]??'A');
+        if(at>LAST_COLUMN)throw new Error(`Sheet "${name}" has a cell at ${address![1]}${address![2]}, past XFD, the last column Excel has: the workbook is damaged.`);
         const type=/t="([^"]+)"/.exec(attrs)?.[1];
         const value=/<v>([\s\S]*?)<\/v>/.exec(body)?.[1];
         cells[at]=type==='s'?shared[Number(value)]??'':type==='inlineStr'?textOf(body):value===undefined?'':decode(value);

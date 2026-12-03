@@ -45,3 +45,27 @@ test('opening an identity file saves nothing; a missing backup key is added and 
   expect(downloads.length).toBe(1);
   expect(errors).toEqual([]);
 });
+
+/** LOCK FORGETS THE PASSPHRASE (an outside review of 0.203 to 0.210, 2026-12-02): opened from a file without a backup key,
+ *  the passphrase was held for adding one, and Lock left it held, so adding the key afterwards opened the identity again
+ *  without it. */
+test('after Lock, adding a backup key does not open the identity again',async({page})=>{
+  const errors=collectPageErrors(page),old=await fileWithoutKey();
+  const downloads=[];page.on('download',d=>downloads.push(d));
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
+  await page.locator('#identity-button').click();
+  const dialog=page.locator('#identity-dialog');
+  await dialog.locator('[data-identity-tab="open"]').click();
+  await dialog.locator('#identity-file').setInputFiles({name:'FWID-A-Field.fwid',mimeType:'application/json',buffer:Buffer.from(old)});
+  await dialog.locator('#identity-passphrase').fill(PASS);
+  await dialog.locator('#identity-open').click();
+  await expect(dialog.locator('#identity-status')).toContainText('Open: ');
+  await dialog.locator('#identity-lock').click();
+  await expect(dialog.locator('#identity-status')).not.toContainText('Open: ');
+  await page.evaluate(()=>document.querySelector('#identity-sealing-add')?.click());
+  await page.waitForTimeout(1000);
+  await expect(dialog.locator('#identity-status')).not.toContainText('Open: ');
+  expect(downloads.length,'a file was made after Lock').toBe(0);
+  expect(errors).toEqual([]);
+});

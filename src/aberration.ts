@@ -11,9 +11,18 @@
  *  - EWMA: Roberts SW. Control chart tests based on geometric moving averages. Technometrics 1959;1:239–250; the limits as
  *    in Montgomery's Introduction to Statistical Quality Control, with the factor that widens them from the start.
  *
+ *  - Farrington flexible, with its defaults or Noufaily's settings, and the CDC's historical limits: the same season in
+ *    earlier years (0.212 item 4; ported from R's surveillance and checked against it number for number).
+ *
+ *  Every method is computed by the Rust kernel, kernel/src/surveillance.rs, since 2026-12-02.
+ *
  *  A threshold is a decision about false alarms, stated (α, h, L); nothing here says a signal is an outbreak. */
+import {kernel} from './kernel.js';
 
-export type DetectMethod='ears-c1'|'ears-c2'|'ears-c3'|'cusum'|'ewma';
+export type DetectMethod='ears-c1'|'ears-c2'|'ears-c3'|'cusum'|'ewma'|'farrington'|'farrington-noufaily'|'historical-limits';
+export const DETECT_METHODS:DetectMethod[]=['ears-c1','ears-c2','ears-c3','cusum','ewma','farrington','farrington-noufaily','historical-limits'];
+/** The methods that compare a period with the same season in earlier years. */
+export const SEASONAL_METHODS:readonly DetectMethod[]=['farrington','farrington-noufaily','historical-limits'];
 export interface DetectSettings {
   method:DetectMethod;
   /** EARS: periods in the baseline (7). */ baseline?:number;
@@ -23,6 +32,8 @@ export interface DetectSettings {
   /** CUSUM: the slack subtracted each period (1.04) and the decision interval (2.26), R's defaults. */ k?:number; h?:number;
   /** CUSUM: start again from zero after a signal. */ reset?:boolean;
   /** EWMA: the weight on the newest period (0.3) and the width of the limit in standard deviations (3). */ lambda?:number; L?:number;
+  /** Farrington, historical limits: periods in a year (52), years of the past read (5), and, for Farrington, the periods
+   *  either side of the same week (3). Historical limits are defined for weeks only. */ periodsPerYear?:number; years?:number; window?:number;
 }
 export interface DetectRow {
   /** Position in the series. */ index:number; observed:number;
@@ -33,45 +44,30 @@ export interface DetectRow {
    *  EWMA. A period signals where the statistic passes it; the chart of a method's computation draws the two. */
   limit:number|null;
   signal:boolean|null;
+  /** Farrington: the model's dispersion φ, and whether it kept a time trend. */
+  phi?:number; trend?:boolean;
 }
 
-export const DETECT_DEFAULTS={baseline:7,alphaC12:0.001,alphaC3:0.025,minSigma:0,baselinePeriods:7,k:1.04,h:2.26,lambda:0.3,L:3} as const;
+export const DETECT_DEFAULTS={baseline:7,alphaC12:0.001,alphaC3:0.025,minSigma:0,baselinePeriods:7,k:1.04,h:2.26,lambda:0.3,L:3,
+  alphaFarrington:0.05,alphaHistorical:0.025,periodsPerYear:52,years:5,window:3} as const;
+/** The α a method uses where none is given. */
+export const defaultAlpha=(m:DetectMethod)=>m==='ears-c3'?DETECT_DEFAULTS.alphaC3:m==='farrington'||m==='farrington-noufaily'?DETECT_DEFAULTS.alphaFarrington
+  :m==='historical-limits'?DETECT_DEFAULTS.alphaHistorical:DETECT_DEFAULTS.alphaC12;
 
-/** The standard normal quantile: Acklam's rational approximation, refined by one Halley step. Agrees with R's qnorm to
- *  about 2e-8 at the α used here, the error of the erfc it refines against; a threshold moves by that times the sd. */
-export function normalQuantile(p:number):number{
-  if(!(p>0&&p<1))throw new Error('A probability between 0 and 1, exclusive.');
-  const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239];
-  const b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572];
-  const c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783];
-  const d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416];
-  const lo=0.02425;let x:number;
-  if(p<lo){const q=Math.sqrt(-2*Math.log(p));x=(((((c[0]!*q+c[1]!)*q+c[2]!)*q+c[3]!)*q+c[4]!)*q+c[5]!)/((((d[0]!*q+d[1]!)*q+d[2]!)*q+d[3]!)*q+1);}
-  else if(p<=1-lo){const q=p-0.5,r=q*q;x=(((((a[0]!*r+a[1]!)*r+a[2]!)*r+a[3]!)*r+a[4]!)*r+a[5]!)*q/(((((b[0]!*r+b[1]!)*r+b[2]!)*r+b[3]!)*r+b[4]!)*r+1);}
-  else{const q=Math.sqrt(-2*Math.log(1-p));x=-(((((c[0]!*q+c[1]!)*q+c[2]!)*q+c[3]!)*q+c[4]!)*q+c[5]!)/((((d[0]!*q+d[1]!)*q+d[2]!)*q+d[3]!)*q+1);}
-  // One Halley step against the complementary error function.
-  const e=0.5*erfc(-x/Math.SQRT2)-p,u=e*Math.sqrt(2*Math.PI)*Math.exp(x*x/2);
-  return x-u/(1+x*u/2);
-}
-function erfc(x:number):number{
-  // Numerical Recipes' erfc, fractional error below 1.2e-7, ample for one refining step.
-  const z=Math.abs(x),t=1/(1+0.5*z);
-  const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398
-    +t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));
-  return x>=0?r:2-r;
-}
-const mean=(xs:readonly number[])=>xs.reduce((a,b)=>a+b,0)/xs.length;
-/** The sample standard deviation, n − 1, as R's sd. */
-const sd=(xs:readonly number[])=>{const m=mean(xs);return Math.sqrt(xs.reduce((t,x)=>t+(x-m)**2,0)/(xs.length-1));};
 const empty=(index:number,observed:number):DetectRow=>({index,observed,expected:null,threshold:null,statistic:null,limit:null,signal:null});
-
+const ROW=7;
 /** Validates the settings and says what is wrong in words; returns them with the defaults filled. */
 export function detectSettings(s:DetectSettings):Required<Omit<DetectSettings,'reset'>>&{reset:boolean}{
   const v={method:s.method,baseline:s.baseline??DETECT_DEFAULTS.baseline,
-    alpha:s.alpha??(s.method==='ears-c3'?DETECT_DEFAULTS.alphaC3:DETECT_DEFAULTS.alphaC12),minSigma:s.minSigma??DETECT_DEFAULTS.minSigma,
+    alpha:s.alpha??defaultAlpha(s.method),minSigma:s.minSigma??DETECT_DEFAULTS.minSigma,
     baselinePeriods:s.baselinePeriods??DETECT_DEFAULTS.baselinePeriods,k:s.k??DETECT_DEFAULTS.k,h:s.h??DETECT_DEFAULTS.h,reset:!!s.reset,
-    lambda:s.lambda??DETECT_DEFAULTS.lambda,L:s.L??DETECT_DEFAULTS.L};
-  if(!['ears-c1','ears-c2','ears-c3','cusum','ewma'].includes(v.method))throw new Error('Choose a method: EARS C1, C2 or C3, CUSUM or EWMA.');
+    lambda:s.lambda??DETECT_DEFAULTS.lambda,L:s.L??DETECT_DEFAULTS.L,
+    periodsPerYear:s.periodsPerYear??DETECT_DEFAULTS.periodsPerYear,years:s.years??DETECT_DEFAULTS.years,window:s.window??DETECT_DEFAULTS.window};
+  if(!DETECT_METHODS.includes(v.method))throw new Error('Choose a method: EARS C1, C2 or C3, CUSUM, EWMA, Farrington flexible or historical limits.');
+  if(!Number.isInteger(v.periodsPerYear)||v.periodsPerYear<2)throw new Error('Periods in a year is a whole number, 2 or more: 52 for weeks, 12 for months.');
+  if(!Number.isInteger(v.years)||v.years<1)throw new Error('Years of the past is a whole number, 1 or more.');
+  if(!Number.isInteger(v.window)||v.window<0||2*v.window+1>=v.periodsPerYear)throw new Error('The window either side is a whole number, 0 or more, and less than half a year.');
+  if(v.method==='historical-limits'&&v.periodsPerYear!==52)throw new Error('Historical limits are defined for weekly counts: 52 periods a year.');
   if(!Number.isInteger(v.baseline)||v.baseline<3)throw new Error('An EARS baseline is 3 periods or more.');
   if(!(v.alpha>0&&v.alpha<0.5))throw new Error('The false-alarm rate α is between 0 and 0.5.');
   if(!(v.minSigma>=0))throw new Error('The least standard deviation is 0 or more.');
@@ -81,60 +77,42 @@ export function detectSettings(s:DetectSettings):Required<Omit<DetectSettings,'r
   return v;
 }
 
-/** One series, in order, period by period. */
+/** One series, in order, period by period. The kernel computes (kernel/src/surveillance.rs, moved there 2026-12-02);
+ *  this checks the settings, says what is refused in words, and reads its rows back. */
 export function detect(series:readonly number[],settings:DetectSettings):DetectRow[]{
   const s=detectSettings(settings),n=series.length;
   if(series.some(x=>!Number.isFinite(x)||x<0))throw new Error('A count is a number, 0 or more, in every period.');
-  const z=normalQuantile(1-s.alpha);
-  if(s.method==='ears-c1'||s.method==='ears-c2'||s.method==='ears-c3'){
-    const lag=s.method==='ears-c1'?1:3;
-    // The baseline ending `lag` periods back: C1 the 7 before; C2 and C3 the 7 before a guard of 2.
-    const base=(t:number)=>t-lag-s.baseline+1>=0?series.slice(t-lag-s.baseline+1,t-lag+1):null;
-    const c2=(t:number)=>{const b=base(t);if(!b)return null;const sig=Math.max(sd(b),s.minSigma);
-      return {mean:mean(b),sig,stat:sig>0?(series[t]!-mean(b))/sig:null};};
-    return series.map((x,t)=>{
-      const here=c2(t);if(!here)return empty(t,x);
-      if(s.method!=='ears-c3'){
-        return {index:t,observed:x,expected:here.mean,threshold:here.mean+z*here.sig,statistic:here.stat,limit:z,
-          signal:here.sig>0?x>here.mean+z*here.sig:x>here.mean};
-      }
-      // C3: over this period and the two before, how far each C2 exceeds 1; the threshold is the count that brings it to z.
-      const before=[c2(t-2),c2(t-1)];
-      if(before.some(b=>!b||b.stat===null)||here.stat===null)return {...empty(t,x),expected:here.mean};
-      const carried=before.reduce((a,b)=>a+Math.max(0,b!.stat!-1),0),c3=carried+Math.max(0,here.stat-1);
-      // Past z already from the two before, any count signals: the threshold is 0.
-      const threshold=carried>z?0:Math.max(0,here.mean+here.sig*(1+z-carried));
-      return {index:t,observed:x,expected:here.mean,threshold,statistic:c3,limit:z,signal:c3>z};
-    });
-  }
-  const b=series.slice(0,s.baselinePeriods);
-  if(b.length<s.baselinePeriods||n<=s.baselinePeriods)throw new Error(`The series has ${n} periods; a baseline of ${s.baselinePeriods} leaves none to watch.`);
-  const m=mean(b);
-  if(s.method==='cusum'){
-    if(!(m>0))throw new Error('The baseline\'s mean is 0, so a count cannot be standardized by it: choose a baseline with cases in it.');
-    let S=0;
-    return series.map((x,t)=>{
-      if(t<s.baselinePeriods)return {...empty(t,x),expected:m};
-      const previous=S;S=Math.max(0,S+(x-m)/Math.sqrt(m)-s.k);
-      const signal=S>=s.h,threshold=Math.ceil(Math.sqrt(m)*(s.h+s.k-previous)+m);
-      const row={index:t,observed:x,expected:m,threshold:Math.max(0,threshold),statistic:S,limit:s.h,signal};
-      if(signal&&s.reset)S=0;
-      return row;
-    });
-  }
-  const sigma=sd(b);
-  if(!(sigma>0))throw new Error('The baseline does not vary, so EWMA has no spread to set its limit by: choose a longer baseline.');
-  let Z=m;
+  const short=()=>new Error(`The series has ${n} periods; a baseline of ${s.baselinePeriods} leaves none to watch.`);
+  if(!n){if(s.method==='cusum'||s.method==='ewma')throw short();return [];}
+  if(!kernel.detect_prepare(n))throw new Error('There is not enough memory for this series.');
+  new Float64Array(kernel.memory.buffer,kernel.detect_ptr(0),n).set(series);
+  const noufaily=s.method==='farrington-noufaily';
+  const code=s.method==='ears-c1'||s.method==='ears-c2'||s.method==='ears-c3'
+    ?kernel.detect_ears(Number(s.method.slice(-1)),s.baseline,s.alpha,s.minSigma)
+    :s.method==='cusum'?kernel.detect_cusum(s.baselinePeriods,s.k,s.h,s.reset?1:0)
+    :s.method==='ewma'?kernel.detect_ewma(s.baselinePeriods,s.lambda,s.L)
+    :s.method==='historical-limits'?kernel.detect_historical(s.periodsPerYear,s.years,1,s.alpha)
+    // Farrington's defaults, or Noufaily's settings: 10 seasonal blocks, the last 26 periods left out, a negative binomial limit.
+    :kernel.detect_farrington(s.periodsPerYear,s.years,s.window,s.alpha,noufaily?10:1,noufaily?26:s.window,noufaily?1:0,5,4,2.58,0.05);
+  if(code<0)throw code===-3?short()
+    :code===-4?new Error('The baseline\'s mean is 0, so a count cannot be standardized by it: choose a baseline with cases in it.')
+    :code===-5?new Error('The baseline does not vary, so EWMA has no spread to set its limit by: choose a longer baseline.')
+    :code===-7?new Error('Too many seasonal blocks for this window: choose a smaller window.')
+    :new Error(`The kernel refused these settings (${code}).`);
+  const out=new Float64Array(kernel.memory.buffer,kernel.detect_ptr(1),n*ROW).slice();
+  const at=(t:number,j:number)=>{const v=out[t*ROW+j]!;return Number.isNaN(v)?null:v;};
+  const farrington=s.method==='farrington'||noufaily;
   return series.map((x,t)=>{
-    if(t<s.baselinePeriods)return {...empty(t,x),expected:m};
-    const i=t-s.baselinePeriods+1;Z=s.lambda*x+(1-s.lambda)*Z;
-    const limit=m+s.L*sigma*Math.sqrt(s.lambda/(2-s.lambda)*(1-(1-s.lambda)**(2*i)));
-    return {index:t,observed:x,expected:m,threshold:limit,statistic:Z,limit,signal:Z>limit};
+    const signal=at(t,4),expected=at(t,0);
+    if(signal===null)return {...empty(t,x),expected};
+    return {index:t,observed:x,expected,threshold:at(t,1),statistic:at(t,2),limit:at(t,3),signal:signal===1,
+      ...(farrington?{phi:at(t,5)!,trend:at(t,6)===1}:{})};
   });
 }
 
 /** THE NAMES THE PRACTITIONER READS, in the dialog, the table and the receipt. */
-export const METHOD_NAMES:Record<DetectMethod,string>={'ears-c1':'EARS C1','ears-c2':'EARS C2','ears-c3':'EARS C3',cusum:'CUSUM',ewma:'EWMA'};
+export const METHOD_NAMES:Record<DetectMethod,string>={'ears-c1':'EARS C1','ears-c2':'EARS C2','ears-c3':'EARS C3',cusum:'CUSUM',ewma:'EWMA',
+  farrington:'Farrington flexible','farrington-noufaily':'Farrington flexible, Noufaily’s settings','historical-limits':'Historical limits (CDC)'};
 export const MEASURES=['observed','expected','threshold','statistic','limit','signal'] as const;
 
 export interface DetectTableSettings extends DetectSettings {timeField:string;groupField?:string}

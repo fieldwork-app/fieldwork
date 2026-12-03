@@ -5,7 +5,7 @@
  *  stay. The run reads the decisions kept on the step and touches no network.
  *
  *  It gives one table, the works with their decisions (D4). The marts, a table of the works' authors, of their countries,
- *  of journal by year and of the decisions themselves, come from the step after it, Table of appraised works (the
+ *  of journal by year and of the decisions themselves, come from the step after it, Appraisal summaries (named so by the practitioner 2026-12-02; Table of appraised works before) (the
  *  practitioner, 2026-11-30, choosing a step after it over several outputs). */
 import type {DataTable} from './data-table.js';
 import type {Receipt} from './results.js';
@@ -42,7 +42,37 @@ export interface Decision {
   by:{name:string;id?:string};
   at:string;
 }
-export interface Appraisal {decisions:Decision[]}
+/** A PASSAGE KEPT FROM A WORK'S FULL TEXT (experiment 240, 2026-12-02): the source's words, found by a TextQuoteSelector
+ *  in a section of the text Europe PMC sent, with the licence that text states. The quote is the source's, so the person
+ *  is kept as who marked it, not as its author. */
+export interface Mark {
+  id:string; work:string; pmcid:string; section:string;
+  selector:import('./full-text.js').TextQuoteSelector;
+  licence:string; read:string;
+  by:{name:string;id?:string}; at:string;
+}
+/** THE PERSON'S OWN NOTE FROM A KEPT PASSAGE: a précis, a paraphrase or a comment, in their words. A changed note is added
+ *  after the earlier, which stays; the latest is in force. */
+export interface MarkNote {mark:string; words:string; by:{name:string;id?:string}; at:string}
+export interface Appraisal {decisions:Decision[]; marks?:Mark[]; markNotes?:MarkNote[]}
+
+/** Keeps a passage. A person must be named, as for a decision. */
+export function keepMark(appraisal:Appraisal|undefined,m:Omit<Mark,'id'|'by'|'at'>,by:{name:string;id?:string}|undefined,at:string):Appraisal{
+  if(!by?.name)throw new Error('Open your identity first: a kept passage is kept with the name of who marked it.');
+  if(!m.selector.exact.trim())throw new Error('Select some words of one paragraph to keep.');
+  const marks=appraisal?.marks??[];
+  return {...(appraisal??{decisions:[]}),marks:[...marks,{...m,id:`mark-${marks.length+1}`,by:{name:by.name,...(by.id?{id:by.id}:{})},at}]};
+}
+/** Adds the person's note on a kept passage. */
+export function noteOnMark(appraisal:Appraisal|undefined,mark:string,words:string,by:{name:string;id?:string}|undefined,at:string):Appraisal{
+  if(!by?.name)throw new Error('Open your identity first: a note is kept with its author’s name.');
+  if(!appraisal?.marks?.some(m=>m.id===mark))throw new Error('That passage is not kept.');
+  const w=words.trim();if(!w)throw new Error('Write the note first.');
+  return {...appraisal,markNotes:[...(appraisal.markNotes??[]),{mark,words:w,by:{name:by.name,...(by.id?{id:by.id}:{})},at}]};
+}
+/** The note in force on a kept passage: the latest written. */
+export const noteInForce=(appraisal:Appraisal|undefined,mark:string)=>
+  (appraisal?.markNotes??[]).filter(n=>n.mark===mark).reduce<MarkNote|undefined>((a,n)=>!a||n.at>=a.at?n:a,undefined);
 
 /** THE DECISION IN FORCE for a work at a stage: the latest made, or none. */
 export function inForce(decisions:readonly Decision[],work:string,stage:Stage):Decision|undefined{
@@ -81,7 +111,7 @@ export function decide(appraisal:Appraisal|undefined,d:Omit<Decision,'by'|'at'>,
   if(d.stage==='full-text'&&d.decision==='exclude'&&!d.reasons.length&&!words)
     throw new Error('Say why it is excluded at full text: choose a criterion it fails, or write the reason.');
   for(const r of d.reasons)if(!CRITERIA.some(([k])=>k===r))throw new Error(`"${r}" is not one of the review's criteria.`);
-  return {decisions:[...decisions,{work:d.work,stage:d.stage,decision:d.decision,reasons:[...new Set(d.reasons)],
+  return {...(appraisal??{}),decisions:[...decisions,{work:d.work,stage:d.stage,decision:d.decision,reasons:[...new Set(d.reasons)],
     ...(words?{words}:{}),by:{name:by.name,...(by.id?{id:by.id}:{})},at}]};
 }
 

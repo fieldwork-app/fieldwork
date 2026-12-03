@@ -552,15 +552,15 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
     +`fw:searchedBy ${lit(search.by.name)}; `
     +(search.by.id?`fw:searcherIdentifier ${lit(search.by.id)}; `:'')
     +`fw:searchStrategy ${lit(JSON.stringify(search.query))}; `
-    +`fw:foundWorkCount ${search.works.length}; fw:receivedWorkCount ${received}; `
+    +`fw:foundWorkCount ${search.works.length}; fw:receivedWorkCount ${Number(received)}; `
     +`fw:foundInSeveralSourcesCount ${inSeveral}; fw:withoutDoiCount ${unmatched}`
     +(added.length?`; fw:addedWorkCount ${added.length}`:'')
     +(searchedHere?`; prov:used <urn:fieldwork:run:${runId}:${sourceNodeId}>`:'')+'.\n'
     +search.sources.map(s=>`<${activity}> fw:searchedSource [ a fw:SourceSearch; fw:sourceName ${lit(SOURCE_NAMES[s.source])}; fw:sourceRequest ${lit(s.request)}; `
-      +`fw:sourceOutcome ${lit(s.outcome)}; fw:receivedWorkCount ${s.received}`
-      +(s.reported!==undefined?`; fw:reportedWorkCount ${s.reported}`:'')
+      +`fw:sourceOutcome ${lit(s.outcome)}; fw:receivedWorkCount ${Number(s.received)}`
+      +(s.reported!==undefined?`; fw:reportedWorkCount ${Number(s.reported)}`:'')
       // HOW FAR IT READ (2026-11-30, every page): the requests it took, and why it stopped before the end where it did.
-      +(s.pages!==undefined?`; fw:pagesRead ${s.pages}`:'')+(s.stopped?`; fw:readStoppedBecause ${lit(s.stopped)}`:'')
+      +(s.pages!==undefined?`; fw:pagesRead ${Number(s.pages)}`:'')+(s.stopped?`; fw:readStoppedBecause ${lit(s.stopped)}`:'')
       +`; prov:startedAtTime ${lit(s.startedAt)}^^xsd:dateTime; prov:endedAtTime ${lit(s.endedAt)}^^xsd:dateTime ].\n`).join('');
   const table:DataTable={kind:'data-table',keys:[...WORK_COLUMNS],valueField:'cited_by',record:{one:'work',many:'works'},
     literature:{works:linked},

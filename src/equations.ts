@@ -544,8 +544,19 @@ export function twoByTwoEquationNote(result:TwoByTwoResult,nodeId:string,
         ?`\n\n**${test.name}**, ${test.method}:\n\n$$${FORMULA[test.name]} = ${round(test.statistic??0,2)}$$\n\n${ps}.`
         :`\n\n**${test.name}**, ${test.method}: ${ps}.`;
     }
-    text+=`\n\nThe exact tests sum the hypergeometric probabilities of the tables sharing these margins: Fisher's, `
-      +`those as probable as this one or less; mid-P, the same with half this table's own probability.`;
+    // EACH EXACT TEST AS THE KERNEL COMPUTES IT (Copilot's review of PR #16): the mid-P reported is one-tailed, the smaller
+    // tail with this table's own probability at half, not the two-tailed ranking Fisher's two-tailed p uses; at (3,1,1,3)
+    // that ranking would give 0.3714 where 0.1286 is reported. The matched tests are binomial, over the discordant pairs.
+    const has=(method:string)=>tests.some(t=>t.method===method);
+    if(has('Fisher exact')||has('mid-P exact'))
+      text+=`\n\nThe exact tests read the tables sharing these margins, each with its hypergeometric probability. `
+        +(has('Fisher exact')?`Fisher's one-tailed p is the smaller tail: the tables with $a$ at most this one's, or at least, `
+          +`whichever sums to less. Fisher's two-tailed p sums every table as probable as this one or less. `:'')
+        +(has('mid-P exact')?`The mid-P p is one-tailed: the smaller tail again, with this table's own probability counted at half.`:'');
+    if(has('exact binomial, discordant pairs')||has('mid-P exact, discordant pairs'))
+      text+=`\n\nOver the matched pairs the exact tests are binomial, on the discordant pairs alone: with $n = b + c$ of them, `
+        +`each as likely to go either way, the two-sided p is twice the smaller tail of $b$, at most 1; the mid-P p counts `
+        +`the probability of that smaller count itself at half.`;
   }
   const left=[...(result.reading?.withheld??[]),...(result.reading?.notEstimable??[])];
   if(left.length)text+=`\n\nNot reported under this design: ${left.join(', ')}.`;

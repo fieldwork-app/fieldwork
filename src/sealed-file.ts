@@ -160,6 +160,10 @@ export async function openSealed(bytes:Uint8Array,using:OpenWith):Promise<{bytes
   if(!contentKey&&using.passphrase){
     for(const r of header.recipients){
       if(r.kind!=='passphrase')continue;
+      // Within Fieldwork's rounds, checked before deriving (the independent review, parser-4).
+      if(!Number.isSafeInteger(r.kdf.iterations)||r.kdf.iterations<1||r.kdf.iterations>SEAL_KDF_ITERATIONS)
+        throw new Error(`This file asks for ${Number(r.kdf.iterations).toLocaleString('en')} rounds of key derivation, more than the `
+          +`${SEAL_KDF_ITERATIONS.toLocaleString('en')} Fieldwork uses: it was not made by Fieldwork, and is not opened.`);
       try{contentKey=await subtle().decrypt({name:'AES-GCM',iv:unb64(r.iv) as BufferSource},
         await wrappingKeyFromPassphrase(using.passphrase,unb64(r.kdf.salt),r.kdf.iterations,'decrypt'),unb64(r.wrapped) as BufferSource);break;}
       catch{/* not this passphrase */}

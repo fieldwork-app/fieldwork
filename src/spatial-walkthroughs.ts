@@ -3,6 +3,7 @@
  *  standardization."* The table walkthroughs' player (table-walkthrough.ts) draws each step; here the shapes are fixed in
  *  the code, near the equator so a degree is close to a degree each way, and never read from a port. Each walkthrough's
  *  last step is the result the step's own function makes from these shapes, so it cannot show what the step does not do. */
+import {geodesicMetres,metresEast,metresNorth} from './earth.js';
 import {escapeHtml} from './html-escape.js';
 import type {Boundary,Position,WorkflowNode,PointCollection} from './types.js';
 import {costsWithin} from './reachable-nodes.js';
@@ -107,7 +108,7 @@ export function bufferPointWalkthrough(distanceM:number):Walkthrough{
   const points:PointCollection={type:'FeatureCollection',features:[{type:'Feature',id:'Well A',properties:{name:'Well A'},geometry:{type:'Point',coordinates:WELL}}]};
   const node={id:'walk',type:'buffer_point',x:0,y:0,params:{label:'Walk',pointId:'Well A',distanceM:d}} as WorkflowNode<'buffer_point'>;
   const made=bufferPoint(points,node,'walkthrough').value.boundary;
-  const edge:Position=[WELL[0]+d/111320,WELL[1]];
+  const edge:Position=[WELL[0]+d/metresEast(WELL[1]),WELL[1]];
   return {title:'Geometry buffer, step by step',tables:[],resultColumns:[],steps:[
     step('The point the area is drawn around: Well A, chosen by its name. Given several, each is drawn around the same way.',[{kind:'look',point:WELL,label:'Well A'}]),
     step(`Everything within ${metres(d)} of it, in every direction${d!==distanceM?' (shown with 500 m, because the distance set is not one the step accepts)':''}.`,
@@ -342,11 +343,10 @@ export function summarizePointsWalkthrough(boundary:'include'|'exclude',valueFie
  *  center, Move points in a donut and Aggregate points to H3 cells. The metric four measure in UTM zone 36S, where these
  *  made-up shapes lie, and say so; each last step is what the step's own function makes of them. */
 const ZONE36S={zone:36,hemisphere:'south' as const};
-const M_PER_DEGREE=111320;
 const pointsOf=(list:readonly {name:string;at:Position;props?:Record<string,unknown>}[]):PointCollection=>({type:'FeatureCollection',
   features:list.map(p=>({type:'Feature',id:p.name,properties:{name:p.name,...p.props},geometry:{type:'Point',coordinates:p.at}}))});
 const km2=(m2:number)=>m2>=1e5?`${(m2/1e6).toLocaleString('en',{maximumFractionDigits:2})} km²`:`${Math.round(m2).toLocaleString('en')} m²`;
-const apart=(a:Position,b:Position)=>Math.hypot((a[0]-b[0])*Math.cos(a[1]*Math.PI/180),a[1]-b[1])*M_PER_DEGREE;
+const apart=(a:Position,b:Position)=>geodesicMetres(a,b);
 const lineTo=(a:Position,b:Position):Position[][][]=>[[[a,b,a]]];
 
 const CASES:{name:string;at:Position}[]=[{name:'Case 1',at:[30.004,-1.006]},{name:'Case 2',at:[30.03,-1.002]},{name:'Case 3',at:[30.038,-1.02]},
@@ -401,7 +401,7 @@ export function voronoiWalkthrough():Walkthrough{
 
 /** A made-up street grid, seven junctions each way, every street both ways, the spacing a round number of metres. */
 function walkStreets(spacingM:number):Network{
-  const step=spacingM/M_PER_DEGREE,n=7,nodes:Network['nodes']=[],edges:Network['edges']=[];
+  const step=spacingM/metresNorth(-1),n=7,nodes:Network['nodes']=[],edges:Network['edges']=[];
   for(let r=0;r<n;r++)for(let c=0;c<n;c++)nodes.push({id:`j${r}${c}`,coordinates:[30+c*step,-1-r*step]});
   for(let r=0;r<n;r++)for(let c=0;c<n;c++)for(const [dr,dc] of [[0,1],[1,0]] as const){
     if(r+dr>=n||c+dc>=n)continue;const a=`j${r}${c}`,b=`j${r+dr}${c+dc}`;
@@ -413,7 +413,7 @@ export function isochroneWalkthrough(minutes:number,speedMPerMin:number,bufferM:
   const fits=Number.isFinite(minutes)&&Number.isFinite(speedMPerMin)&&minutes>=0.1&&minutes<=60&&speedMPerMin>=1&&speedMPerMin<=200;
   const t=fits?minutes:5,v=fits?speedMPerMin:80,b=Number.isFinite(bufferM)&&bufferM>=1&&bufferM<=100?bufferM:25;
   const spacing=Math.max(10,Math.round(t*v/2.5/10)*10),network=walkStreets(spacing),at=new Map(network.nodes.map(x=>[x.id,x.coordinates]));
-  const centre=3*spacing/M_PER_DEGREE,clinic:Position=[30+centre+spacing*0.2/M_PER_DEGREE,-1-centre-spacing*0.1/M_PER_DEGREE];
+  const centre=3*spacing/metresNorth(-1),clinic:Position=[30+centre+spacing*0.2/metresNorth(-1),-1-centre-spacing*0.1/metresNorth(-1)];
   const made=isochrone(pointsOf([{name:'Clinic',at:clinic}]),network,{label:'Walk',...ZONE36S,minutes:t,speedMPerMin:v,bufferM:b,maxSnapM:Math.max(150,spacing),direction:'outbound'});
   const snap=made.snaps?.[0],junction=snap?at.get(snap.nodeId)!:clinic;
   const streets=(kind:Kind):Shape[]=>network.edges.filter((_,i)=>i%2===0).map(e=>({kind,rings:lineTo(at.get(e.from)!,at.get(e.to)!)}));
@@ -473,7 +473,7 @@ export function meanCenterWalkthrough(weightField:string):Walkthrough{
 
 /** A circle of a radius in metres, in 48 steps, near enough round at the equator. */
 const circle=(c:Position,r:number):Position[]=>Array.from({length:48},(_,i)=>{const a=2*Math.PI*i/48;
-  return [c[0]+r*Math.cos(a)/(M_PER_DEGREE*Math.cos(c[1]*Math.PI/180)),c[1]+r*Math.sin(a)/M_PER_DEGREE] as Position;});
+  return [c[0]+r*Math.cos(a)/metresEast(c[1]),c[1]+r*Math.sin(a)/metresNorth(c[1])] as Position;});
 export function donutWalkthrough(innerM:number,outerM:number,seed:number):Walkthrough{
   const ok=Number.isFinite(innerM)&&Number.isFinite(outerM)&&innerM>=0&&outerM>innerM&&outerM<=5000&&Number.isSafeInteger(seed)&&seed>=0&&seed<=4294967295;
   const inner=ok?innerM:50,outer=ok?outerM:125,s=ok?seed:42;
@@ -494,7 +494,7 @@ export function h3Walkthrough(resolution:number,minOccupancy:number):Walkthrough
   const r=Number.isInteger(resolution)&&resolution>=0&&resolution<=15?resolution:9;
   const least=Number.isInteger(minOccupancy)&&minOccupancy>=2&&minOccupancy<=100?minOccupancy:2;
   const middle=latLngToCell(-1.015,30.02,r),[side,other]=gridDisk(middle,1).filter(c=>c!==middle).sort();
-  const edge=getHexagonEdgeLengthAvg(r,H3_UNITS.m)/M_PER_DEGREE*0.25;
+  const edge=getHexagonEdgeLengthAvg(r,H3_UNITS.m)/metresNorth(-1)*0.25;
   const near=(cell:string,dx:number,dy:number):Position=>{const [lat,lon]=cellToLatLng(cell);return [lon+dx*edge,lat+dy*edge];};
   const H:{name:string;at:Position;cell:string}[]=[
     {name:'Home 1',at:near(middle,-1,0.5),cell:middle},{name:'Home 2',at:near(middle,1,0.4),cell:middle},{name:'Home 3',at:near(middle,0,-1),cell:middle},

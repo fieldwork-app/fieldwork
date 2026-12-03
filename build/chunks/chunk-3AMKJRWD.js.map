@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../../src/literature-sources.ts"],
-  "sourcesContent": ["/** The literature sources' names, apart from the search so the Inspector can name them without loading it. */\nimport type {RecordedSource} from './literature-query.js';\nexport const SOURCE_NAMES:Record<RecordedSource,string>={openalex:'OpenAlex','europe-pmc':'Europe PMC',pmc:'PubMed Central',\n  'semantic-scholar':'Semantic Scholar'};\n"],
-  "mappings": "AAEO,IAAMA,EAA2C,CAAC,SAAS,WAAW,aAAa,aAAa,IAAI,iBACzG,mBAAmB,kBAAkB",
-  "names": ["SOURCE_NAMES"]
-}

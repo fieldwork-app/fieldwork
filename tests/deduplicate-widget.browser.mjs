@@ -74,7 +74,8 @@ test('a pair that agrees twice merges, and a pair that agrees once waits for a p
   // Named by their sources, in the practitioner's own labels.
   await expect(dialog.locator('.dedup-record h3').first()).toHaveText('OSM Health Facilities');
   await expect(dialog.locator('.dedup-record h3').last()).toHaveText('HDX Health Facilities');
-  await expect(dialog).toContainText('222 m');
+  // On the WGS84 ellipsoid, 222.55 m by GeographicLib 2.2.0 (222 m on the sphere before gis-kernel-6).
+  await expect(dialog).toContainText('223 m');
   // Every attribute of both, lined up, with the agreeing ones marked apart.
   await expect(dialog.locator('.dedup-fields tbody tr')).toHaveCount(1);
   await expect(dialog.locator('.dedup-fields tr.agrees')).toHaveCount(1);

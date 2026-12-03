@@ -10,7 +10,7 @@ import {AVATAR_COLOURS,AVATAR_ICONS,avatarSvg,iconSvg,keyPatternSvg,type AvatarC
 import type {Escape} from './types.js';
 import {validLogin} from './identity.js';
 import {qrSvg} from './qr.js';
-import {keep,restore,extend,drop,UNLOCKED_FOR_MS} from './session-keep.js';
+import {keep,restore,extend,drop,UNLOCKED_FOR_MS,sharedComputerField,wireSharedComputer,startSweeping} from './session-keep.js';
 import {keyText,fingerprint} from './sealed-file.js';
 import {SITE_URL} from './site.js';
 
@@ -68,7 +68,9 @@ function rememberLink(publicKey:string,login:string,linked:boolean){
 const OPENED_KEY='fieldwork-identity-opened-v1';
 function openedHere():boolean{try{return localStorage.getItem(OPENED_KEY)==='yes';}catch{return false;}}
 function markOpenedHere(){try{localStorage.setItem(OPENED_KEY,'yes');}catch{/* a convenience only */}}
-function lock(){if(open)set(null);}
+// LOCK FORGETS THE PASSPHRASE TOO (an outside review of 0.203 to 0.210, 2026-12-02): held for adding a backup key to an
+// older file, it outlived Lock while the dialog stayed open, and adding the key afterwards opened the identity again.
+function lock(){unsealed=undefined;if(open)set(null);}
 /** The identity file, given to the person to keep. */
 function saveIdentityFile(text:string,name:string){const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=identityFileName(name);a.click();
@@ -155,6 +157,7 @@ stays the same. Choose the file and enter its passphrase.</p>
 <div><button id="identity-change" class="button primary">Save the new file</button></div></details>
 <p id="identity-error" class="is-failure" role="alert" hidden></p>
 </div>
+${sharedComputerField('identity-shared-computer',UNLOCKED_FOR_MS/60000)}
 <div class="dlg-foot"><button id="identity-lock" class="button">Lock</button><button id="identity-close" class="button grow">Close</button></div>
 </div></dialog>`;
 
@@ -193,6 +196,7 @@ export function installIdentity(button:HTMLButtonElement,esc:Escape){
     const d=document.querySelector('#identity-dialog');
     if(d&&e.target instanceof Node&&d.contains(e.target))used();},{capture:true});
   setInterval(()=>{if(open&&Date.now()-lastActivity>=IDLE_MS)lock();},10_000);
+  startSweeping();
   // NOT LOCKED ON LEAVING THE PAGE any more: a reload keeps it, until 15 minutes without use or Lock.
   void restore<{profile:OpenIdentity['profile'];algorithm:OpenIdentity['algorithm'];publicKey:string;sealingPublicKey?:string}>('identity').then(kept=>{
     const privateKey=kept?.keys?.privateKey,sealingKey=kept?.keys?.sealingKey;
@@ -375,6 +379,7 @@ export function installIdentity(button:HTMLButtonElement,esc:Escape){
       }catch{tell('Could not reach GitHub: offline, or blocked.','');}
     };
     $('#identity-lock').onclick=lock;
+    wireSharedComputer(document.querySelector<HTMLInputElement>('#identity-shared-computer'));
     $('#identity-close').onclick=()=>d.close();
     d.addEventListener('close',()=>{unsealed=undefined;});
     $('#identity-sealing-add').onclick=async()=>{
