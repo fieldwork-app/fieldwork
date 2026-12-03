@@ -30,6 +30,9 @@ pub mod cells;
 /// Where a point stands to an area: inside, on its boundary, outside (gis-kernel-3, 2026-12-02).
 pub mod relation;
 
+/// The cheapest way over a street network, Dijkstra with a heap (gis-kernel-4, 2026-12-02).
+pub mod network;
+
 /// A raster totalled over areas, one strip of rows at a time. Streaming, 2026-11-19.
 pub mod zonal;
 

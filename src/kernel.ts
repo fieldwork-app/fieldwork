@@ -60,6 +60,13 @@ export interface Kernel {
   // through decl_ptr and reads decl_run's count unsigned.
   decl_prepare(n:number,days:number,nets:number,steps:number,states:number):number; decl_ptr(which:number):number;
   decl_run(seed:bigint,index:number,susceptible:number,infected:number,infectious:number):number;
+  // The cheapest way over a street network (kernel/src/network.rs, 2026-12-02): lengths f64 at network_ptr(0), costs f64
+  // at 1 (+∞ unreached), a target's arrival leg f64 at 2 (NaN for none), arcs' from and to u32 at 4 and 5. network_within
+  // returns the nodes reached, read with >>>0, 4294967295 for a malformed network; network_nearest the node, -1 none, -2
+  // malformed, its network cost and total read with network_nearest_cost(0 | 1).
+  network_prepare(nodes:number,edges:number):number; network_ptr(which:number):number;
+  network_within(origin:number,spent:number,budget:number):number; network_nearest(origin:number,spent:number,budget:number):number;
+  network_nearest_cost(which:number):number;
   // Where a point stands to an area (kernel/src/relation.rs, 2026-12-02): coordinates f64 at relation_ptr(0), points f64 at
   // 1, each part's first ring u32 at 2, each ring's first vertex u32 at 3; answers u8 at 4 (0 outside, 1 boundary,
   // 2 inside, 3 not a location). relation_run returns 0 where a ring is not closed.
