@@ -1,0 +1,58 @@
+# Audit — which computations the Rust kernel owns
+
+_Created 2026-12-03 · Updated 2026-12-03_
+
+The design recorded in [the directions](../directions.json) is that Rust owns the deterministic primitives and the host
+(TypeScript) owns the surfaces: dialogs, words, tables, drawing. The practitioner asked on 2026-12-02 whether most
+epidemiological computations had moved to the kernel, and then: *"We should probably also audit the GIS Rust kernel the
+same way."* This audit answers both. A parser, a renderer or an interactive fit is host work and is not counted.
+
+## Epidemiology
+
+All in the kernel except Detect unusual counts, which was moved the same day (commit c465229b; experiment 228's
+section of 2026-12-02). Two-by-two and its tests, strata, matched pairs, rates, frequencies, means, the trend test,
+sample sizes, regression, the space-time scan and the disease models were already there. Rate, case series and group
+shares are counting and division.
+
+| Finding | What remains |
+| --- | --- |
+| epi-kernel-1 | Farrington's model is fitted by its own IRLS in `surveillance.rs`, beside `glm.rs`. Sharing one fit needs prior weights, hat values and quasi-Poisson dispersion added to `glm.rs`. |
+
+## Geography
+
+The kernel does four spatial jobs: a raster totalled over areas (`zonal.rs`), kernel density (`density.rs`), the
+space-time scan's test (`scan.rs`), and travel time over a friction surface (`travel_time.rs`). Everything else is in
+TypeScript, hand-written or through proj4, polyclip-ts, turf and h3-js.
+
+| Finding | What | Evidence |
+| --- | --- | --- |
+| gis-kernel-1 | `travel_time.rs` is built and tested, and nothing calls it: its exports are not in `src/kernel.ts`. Travel time over ground runs `src/friction-travel.ts`, a second Dijkstra that turns degrees into metres differently (a cosine per row, 111,320 m a degree) from the Rust one (cell width linear between top and bottom rows). | `kernel/src/travel_time.rs` lines 10–11; `src/friction-travel.ts` |
+| gis-kernel-2 | One rule, two copies: a cell counts for an area when its centre is inside it. `zonal.rs` ports it from `raster-areas.ts` for streamed rasters; a raster held in memory takes the TypeScript path. | `kernel/src/zonal.rs` lines 4–7; `src/run-raster.ts` lines 104–110 |
+| gis-kernel-3 | Point-in-polygon and cell masks are written four ways: `point-grid.ts` (even-odd), `raster-mask.ts`, `satellite-areas.ts`, and turf in `spatial-predicates`, `spatial-coverage` and `clip-points`. | those files |
+| gis-kernel-4 | Network shortest paths (`reachable-nodes.ts`, the isochrone in `catchments.ts`) find the next node by scanning every node, which is quadratic. `catchments.ts` records a 4 GB heap exhausted at 5,249 nodes. | `src/reachable-nodes.ts` lines 132–140 |
+| gis-kernel-5 | `area-overlap.ts`, about 200 lines of hand-written geometry (ring crossings, holes, a band index) whose edge cases were found over six review rounds. | `src/area-overlap.ts` |
+| gis-kernel-6 | The Earth is several sizes: 6,371.0088 km, 111,320 m a degree, 111,195 m a degree, and MODIS's 6,371,007.181 m sphere. 25 places in `src/`. Some are right for their source (MODIS); the rest are not reconciled. | `grep -n "111320\|111195\|6371" src/*.ts` |
+
+Smaller hand-written candidates: bilinear sampling (`sample-raster.ts`), the convex hull (`convex-hull.ts`), haversine
+nearest neighbour (`nearest-neighbour.ts`), the donut displacement (`geoprivacy.ts`).
+
+**Not candidates.** Union, intersection and buffer (polyclip-ts, turf): Rust has equivalents, but changing them changes
+results and the batching measured in `catchments.ts`, so that would be a project of its own. proj4 and h3-js: a port
+duplicates their definitions for no gain. `@turf/area`: small and tested, worth moving only to share one Earth radius.
+Georeference fitting, map insets and drawing order are interactive or drawing work.
+
+## Order proposed
+
+1. gis-kernel-1: connect `travel_time.rs` and remove `friction-travel.ts`'s search, after holding the two to each other
+   on one surface. Cheapest, since the Rust side exists.
+2. gis-kernel-2 and gis-kernel-3: one centre-in-polygon rule and one point-in-polygon in the kernel, used by every step
+   that asks which area a point or cell is in.
+3. gis-kernel-4: network shortest paths with a heap, in the kernel.
+4. gis-kernel-6: one Earth radius and one metres-a-degree, said where a source fixes its own.
+5. gis-kernel-5 and the smaller ones as their widgets are next touched.
+
+## What this does not establish
+
+That any of the TypeScript geometry is wrong. The two travel-time conversions have not been run against each other,
+and the point-in-polygon copies have not been compared on boundary cases. The inventory was read from the code on
+2026-12-02, partly by a delegated reader whose main claims (gis-kernel-1, -2, -4) were checked by hand.

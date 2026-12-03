@@ -129,6 +129,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       result in fewer requests"*, then *"You can do the comparison using the CARTO API key in secrets."*): requests
       counted for one scripted pan and zoom, raster against vector; CARTO's basemap terms read; then the three CARTO
       styles on the existing MapLibre path if the count holds.
+  11. **Geography into the kernel** (the practitioner, 2026-12-02: *"We should probably also audit the GIS Rust kernel the
+      same way"*). [The kernel coverage audit](docs/audits/kernel-coverage-audit.md) found `travel_time.rs` built and never
+      called (gis-kernel-1), the centre-in-polygon rule kept twice (gis-kernel-2), point-in-polygon written four ways
+      (gis-kernel-3), quadratic network search (gis-kernel-4) and several Earth sizes (gis-kernel-6). Order there; the
+      practitioner chooses how much goes into 0.212.
 - **0.212, also** (the practitioner, 2026-12-01: *"We do not have a cancer worked example yet"*, then *"0.212"*): a worked
   example of a cancer, Breslow and Day's Los Angeles endometrial cancer study as the R package `Epi` (GPL-2) carries it.
   `bdendo11`, its 1:1 matched subset of 126 rows, is the matched-pairs example Two-by-two 0.9.0 has none of: oestrogen
