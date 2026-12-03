@@ -1,6 +1,7 @@
 /** THE TWO GEOPRIVACY STEPS ON THE STANDARD (experiment 186), 2026-11-22: Move points in a donut and Aggregate points to H3
  *  cells, moved out of app.ts by the rule for any widget touched. Name, Inputs, Settings in one sentence with Configure…,
  *  Result. Both are teaching transformations: each sentence says it is no anonymity guarantee. */
+import {nearbyMetres} from './earth.js';
 import type {WorkflowNode} from './types.js';
 import type {InspectorKit,OwnInspector} from './inspector-kit.js';
 import type {AreaStepKit} from './area-steps-ui.js';
@@ -55,8 +56,7 @@ function donutPreview(kit:InspectorKit,n:WorkflowNode,params:WorkflowNode<'donut
     const metres=moved.features.map((f,i)=>{
       const a=before[i]?.geometry?.coordinates as [number,number]|undefined,b=f.geometry?.coordinates as [number,number]|undefined;
       if(!a||!b)return 0;
-      const lat=(a[1]+b[1])/2*Math.PI/180;
-      return Math.hypot((b[0]-a[0])*111320*Math.cos(lat),(b[1]-a[1])*110540);
+      return nearbyMetres(a,b);
     }).filter(d=>d>0).sort((x,y)=>x-y);
     if(!metres.length)return waitingForPoints+SHOW_ME;
     const at=(q:number)=>metres[Math.min(metres.length-1,Math.floor(q*metres.length))]!;

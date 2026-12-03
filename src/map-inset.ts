@@ -7,6 +7,7 @@
  *  scale of the whole stand apart in the enlarged view: an inset enlarges the distances, never the marks.
  *
  *  Pure: the drawings arrive as SVG content in their own 850-wide coordinates, with the projections that made them. */
+import {metresPerPixel as metresPerPixelAt} from './presentation.js';
 import {escapeHtml} from './html-escape.js';
 
 export type Box=[west:number,south:number,east:number,north:number];
@@ -61,7 +62,7 @@ export function chooseCorner(points:readonly [number,number][],w:number,h:number
 
 /** A scale bar for a drawing shown at `shown` pixels wide, in its frame's bottom-left corner. */
 function scaleBar(drawing:Drawing,frame:Rect):string{
-  const metresPerPixel=111_320/drawing.scale*(850/frame.w);
+  const metresPerPixel=metresPerPixelAt(drawing.scale)*(850/frame.w);
   const metres=niceMetres(metresPerPixel*frame.w/4),length=metres/metresPerPixel;
   const x=frame.x+10,y=frame.y+frame.h-10;
   return `<g data-inset-scale><rect x="${x-4}" y="${y-20}" width="${length+8}" height="26" fill="#ffffff" fill-opacity="0.85"/>`
@@ -201,7 +202,7 @@ function composeFocus(whole:Drawing,part:Drawing,settings:InsetSettings,points:r
     +`<svg data-inset-frame x="${frame.x}" y="${frame.y}" width="${w}" height="${w}" viewBox="0 0 850 ${part.height}" preserveAspectRatio="xMidYMid slice">${part.content}</svg></g>`;
   const lines=outerTangents(ring,big).map(([x1,y1,x2,y2])=>`<line data-inset-line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1f2a24" stroke-width="1.2"/>`).join('');
   // As enlarged on the page: the frame is filled, so the part is scaled by the larger of the two ratios.
-  const k=Math.max(w/850,w/part.height),metresPerPixel=111_320/part.scale/k;
+  const k=Math.max(w/850,w/part.height),metresPerPixel=metresPerPixelAt(part.scale)/k;
   const metres=niceMetres(metresPerPixel*w/4),length=metres/metresPerPixel;
   const bx=big.x-length/2,by=big.y+big.r*0.72;
   const bar=`<g data-inset-scale><rect x="${bx-4}" y="${by-20}" width="${length+8}" height="26" fill="#ffffff" fill-opacity="0.85"/>`

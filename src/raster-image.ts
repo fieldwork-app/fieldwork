@@ -1,3 +1,4 @@
+import {cellAreaM2} from './earth.js';
 import {RAMPS,RASTER_POINT_COLOURS,classOfDensity,overlappingCells,type DrawnDensity,type PanelScale,type RampName,type RasterPoints,type RasterMapLayer} from './raster-panels.js';
 import type {RasterGrid} from './raster.js';
 
@@ -37,7 +38,6 @@ export function rasterImage(grid:Pick<RasterGrid,'metadata'|'values'>,maxSide=MA
   return canvas.toDataURL();
 }
 
-const R_KM=6371.0088;
 /** A RASTER SHADED BY ITS SCALE (2026-11-17): each drawn pixel the count per km² of the cells under it, or their mean
  *  value, in the scale's classes and colours; clear where there is nothing to shade. At the raster's own resolution
  *  where it fits, as before. */
@@ -51,7 +51,7 @@ function shadedRasterImage(grid:Pick<RasterGrid,'metadata'|'values'>,maxSide:num
   for(let y=0;y<height;y++){sum.fill(0);weight.fill(0);
     for(let row=y*factor;row<Math.min(m.height,(y+1)*factor);row++){
       const north=oy+row*ry,south=north+ry;
-      const area=scale.mode==='density'?R_KM*R_KM*Math.abs(rx*Math.PI/180)*Math.abs(Math.sin(north*Math.PI/180)-Math.sin(south*Math.PI/180)):1;
+      const area=scale.mode==='density'?cellAreaM2(south,north,rx)/1e6:1;
       const base=row*m.width;
       for(let col=0;col<m.width;col++){const v=values[base+col] as number|null|undefined;
         if(v===null||v===undefined||!Number.isFinite(v)||v===noData||(scale.mode==='density'&&v<0))continue;

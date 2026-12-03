@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {FIGURE_PALETTE,FIGURE_ROLE,FIGURE_TYPE,niceDistance,metresPerPixel,
-        METRES_PER_DEGREE_LATITUDE,scaleBarSvg,northArrowSvg} from '../build/presentation.js';
+        scaleBarSvg,northArrowSvg} from '../build/presentation.js';
+import {metresNorth} from '../build/earth.js';
+const METRES_PER_DEGREE_LATITUDE=metresNorth(0);
 import {catchmentFrame} from '../build/catchment-output.js';
 import {mapPresentation,standaloneMapSvg} from '../build/map-communication.js';
 import {chartVegaSpec} from '../build/chart-vega.js';

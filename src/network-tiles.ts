@@ -1,3 +1,4 @@
+import {metresEast} from './earth.js';
 import type {Boundary} from './types.js';
 import type {Network} from './catchments.js';
 import {geometryBounds} from './study-area.js';
@@ -43,8 +44,7 @@ export interface TilePlan {
  *  So the seam is the download margin the widget already carries -- the same metres a
  *  practitioner can see and set -- converted at the equator, which overstates it away from the
  *  equator and therefore never leaves a seam too narrow. No new number, and no new cap. */
-const METRES_PER_DEGREE=111_320;
-export const seamDegrees=(marginM:number):number=>Math.max(0,marginM)/METRES_PER_DEGREE;
+export const seamDegrees=(marginM:number):number=>Math.max(0,marginM)/metresEast(0);
 
 /** Does a tile's box meet the study area at all?
  *

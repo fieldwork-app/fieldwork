@@ -33,6 +33,9 @@ pub mod relation;
 /// The cheapest way over a street network, Dijkstra with a heap (gis-kernel-4, 2026-12-02).
 pub mod network;
 
+/// The Earth's size, stated once: the WGS84 ellipsoid (gis-kernel-6, 2026-12-02).
+pub mod earth;
+
 /// A raster totalled over areas, one strip of rows at a time. Streaming, 2026-11-19.
 pub mod zonal;
 

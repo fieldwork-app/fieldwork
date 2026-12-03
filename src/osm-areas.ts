@@ -1,3 +1,4 @@
+import {metresEast,metresNorth} from './earth.js';
 import type {Boundary,Scalar} from './types.js';
 import type {InputProvenance} from './input-provenance.js';
 import {MAX_LAYER_VERTICES,type ParsedFeature} from './polygon-layer.js';
@@ -463,11 +464,11 @@ export function readBox(bounds:readonly [number,number,number,number],
   marginM:number):[number,number,number,number]{
   const [west,south,east,north]=bounds;
   const lat=(south+north)/2;
-  const perDegreeLat=111_195;
+  const perDegreeLat=metresNorth(lat);
   // cos(lat) at the box's middle rather than at each edge: the difference across a study area is
   // metres, and a box whose north and south edges were widened by different amounts would not be
   // a box.
-  const perDegreeLon=Math.max(1,perDegreeLat*Math.cos(lat*Math.PI/180));
+  const perDegreeLon=Math.max(1,metresEast(lat));
   const dx=marginM/perDegreeLon,dy=marginM/perDegreeLat;
   return [Math.max(-180,west-dx),Math.max(-90,south-dy),
           Math.min(180,east+dx),Math.min(90,north+dy)];

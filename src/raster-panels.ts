@@ -1,3 +1,4 @@
+import {cellAreaM2,metresEast} from './earth.js';
 import type {RasterGrid} from './raster.js';
 import type {Boundary} from './types.js';
 import {centreRuns} from './raster-areas.js';
@@ -103,10 +104,8 @@ export function thinnedOutline(boundary:Boundary,max=MAX_OUTLINE_POINTS):number[
     tolerance*=2;}
 }
 
-const R_KM=6371.0088;
-/** The area of a latitude-longitude cell in km², between two latitudes and over a span of longitude, on the sphere. */
-const cellAreaKm2=(latNorth:number,latSouth:number,lonSpan:number)=>
-  R_KM*R_KM*Math.abs(lonSpan*Math.PI/180)*Math.abs(Math.sin(latNorth*Math.PI/180)-Math.sin(latSouth*Math.PI/180));
+/** The area of a latitude-longitude cell in km², between two latitudes and over a span of longitude, on the WGS84 ellipsoid. */
+const cellAreaKm2=(latNorth:number,latSouth:number,lonSpan:number)=>cellAreaM2(latSouth,latNorth,lonSpan)/1e6;
 
 export function drawnDensity(grid:Pick<RasterGrid,'metadata'|'values'>&{boundary?:Boundary|null},layer:string,maxSide=MAX_DRAWN_SIDE,
     mode:'density'|'value'='density',scale=0):DrawnDensity{
@@ -135,7 +134,7 @@ export function drawnDensity(grid:Pick<RasterGrid,'metadata'|'values'>&{boundary
   }
   const density=new Float32Array(width*height);
   for(let i=0;i<density.length;i++)density[i]=area[i]>0?people[i]/area[i]:NaN;
-  const mid=oy+(m.height*ry)/2,metresPerDegree=111_320*Math.cos(mid*Math.PI/180);
+  const mid=oy+(m.height*ry)/2,metresPerDegree=metresEast(mid);
   const west=ox,east=ox+m.width*rx,north=oy,south=oy+m.height*ry;
   return {layer,width,height,bounds:[Math.min(west,east),Math.min(south,north),Math.max(west,east),Math.max(south,north)],
     density,mode,scale,drawnCellM:Math.abs(rx)*factor*metresPerDegree,sourceCellM:Math.abs(rx)*metresPerDegree,factor,

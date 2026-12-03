@@ -1,3 +1,4 @@
+import {metresEast,metresNorth,nearbyMetres} from './earth.js';
 import {exampleById,verifiedFile} from './example-catalog.js';
 /** GEOREFERENCED MAP IMAGE, CONFIGURED (experiments 186 and 201): the image, how it is placed -- by a world file, or by
  *  points matched between the image and today's map -- and how far it can be read through.
@@ -65,7 +66,7 @@ function leftOut(points:readonly ControlPoint[],model:PlacementModel,base?:World
   return points.map((p,i)=>{
     try{const others=fitPlacement(points.filter((_,j)=>j!==i),model,base),{a,b,c,d,e,f}=others.coefficients;
       const lon=a*p.pixel[0]+b*p.pixel[1]+c,lat=d*p.pixel[0]+e*p.pixel[1]+f;
-      return Math.hypot((lon-p.lonlat[0])*111_320*Math.cos(p.lonlat[1]*Math.PI/180),(lat-p.lonlat[1])*110_570);}
+      return nearbyMetres([lon,lat],p.lonlat);}
     catch{return null;}
   });
 }
@@ -325,7 +326,7 @@ export function openMapImageConfig(o:{step:string;initial:MapImageDraft;esc:Esca
   function shiftOf(fit:Placement):[number,number]{
     const base=draftTags?.world;if(!base)return [0,0];
     const lat=fit.world.yOrigin;
-    return [(fit.world.xOrigin-base.xOrigin)*111_320*Math.cos(lat*Math.PI/180),(fit.world.yOrigin-base.yOrigin)*110_570];
+    return [(fit.world.xOrigin-base.xOrigin)*metresEast(lat),(fit.world.yOrigin-base.yOrigin)*metresNorth(lat)];
   }
 
   function wirePoints(root:HTMLElement,d:MapImageDraft,redraw:()=>void){

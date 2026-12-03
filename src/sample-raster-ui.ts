@@ -2,6 +2,7 @@
  *  Inspector -- name, inputs, one sentence and Configure…, what the last run read -- and its dialog for points and areas.
  *  Reading satellite files keeps its sentence and dialog in app.ts, with the readers and caches they use; the kit opens
  *  them. */
+import {metresEast} from './earth.js';
 import {MODIS_RULES,type ModisQualityRule} from './satellite-areas.js';
 import {gridReaderFor,clearGridCache,layerKeyOf,ruleOf,rulesOf,layerPhrase,reportUnit} from './satellite-grid-sample.js';
 import {clearFileCache} from './satellite-sample-reader.js';
@@ -64,7 +65,7 @@ function sampleArrivals(kit:SampleKit,nodeId:string):{html:string;nothing:boolea
     ...into('area').map(n=>`the study area ${named(n)}`),...into('files').map(n=>`satellite files from ${named(n)}`)];
   let raster='No raster is connected to Raster yet.';
   if(asset){
-    const m=asset.source.metadata,deg=Math.abs(m.resolution[0]),metres=Math.round(deg*111320);
+    const m=asset.source.metadata,deg=Math.abs(m.resolution[0]),metres=Math.round(deg*metresEast(0));
     const units=rasterUnits(asset),title=asset.provenance?.title?.trim()||asset.source.filename;
     const description=m.description&&!m.description.trim().startsWith('{')?m.description.trim().slice(0,240):'';
     raster=`<strong>${esc(title)}</strong>: ${asset.metadata.width.toLocaleString('en')} by ${asset.metadata.height.toLocaleString('en')} cells kept, each `

@@ -1,3 +1,4 @@
+import {metresEast,metresNorth} from './earth.js';
 import {buffer} from '@turf/buffer';
 import type {Polygon,Position} from './types.js';
 import {bboxPolygon} from './study-area.js';
@@ -39,5 +40,5 @@ export function circleAround(centre:Position,radiusM:number):Polygon{
 /** Axis-aligned CRS84 box; dimensions approximate ground distances at its centre. */
 export function dimensionedBox(center:Position,widthM:number,heightM:number){
   if(center.length!==2||!center.every(Number.isFinite)||Math.abs(center[1])>80||![widthM,heightM].every(v=>Number.isFinite(v)&&v>=1&&v<=50000))throw new Error('Use a centre below 80° latitude and dimensions from 1 to 50,000 metres.');
-  const dy=heightM/111195/2,dx=widthM/(111195*Math.cos(center[1]*Math.PI/180))/2;return bboxPolygon(center[0]-dx,center[1]-dy,center[0]+dx,center[1]+dy);
+  const dy=heightM/metresNorth(center[1])/2,dx=widthM/metresEast(center[1])/2;return bboxPolygon(center[0]-dx,center[1]-dy,center[0]+dx,center[1]+dy);
 }

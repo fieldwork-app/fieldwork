@@ -20,6 +20,7 @@
  *  RESIDUALS ON THE GROUND, in metres east and north: where the fit puts the point minus where it is. The fit
  *  straightens a plan; it does not correct a surveyor's error in one corner, and the residuals are how that shows.
  *  Fitted in degrees, which over a village or a city is the same as fitting in metres to well under a metre. */
+import {metresEast,metresNorth,nearbyMetres} from './earth.js';
 import type {WorldFile} from './map-image.js';
 
 /** `shift` moves a starting placement, such as a GeoTIFF's own tags, by where matched pairs say it lies: its scale and
@@ -47,17 +48,15 @@ export function onGuide(point:ControlPoint,guide:GuidePoint):{image:boolean|null
   const image=point.pixel.every(Number.isFinite)
     ?Math.hypot(point.pixel[0]-guide.pixel[0],point.pixel[1]-guide.pixel[1])<=guide.radiusPx:null;
   const map=point.lonlat.every(Number.isFinite)
-    ?Math.hypot((point.lonlat[0]-guide.lonlat[0])*111_320*Math.cos(guide.lonlat[1]*Math.PI/180),
-      (point.lonlat[1]-guide.lonlat[1])*110_570)<=guide.radiusM:null;
+    ?nearbyMetres(point.lonlat,guide.lonlat)<=guide.radiusM:null;
   return {image,map};
 }
-const M_PER_DEG_LAT=110_570,M_PER_DEG_LON_EQ=111_320;
 
 /** WHAT A FIT IMPLIES, in terms a person can check against the sheet (experiment 201, the practitioner 2026-11-10: *"If
  *  it's a human doing it the user would need more feedback"*): metres a pixel across and down, read against the sheet's
  *  scale bar, and how far the image is turned, which a sheet drawn north up should not be. */
 export function fitShape(p:Placement,latitude:number):{acrossM:number;downM:number;turnDeg:number}{
-  const {a,b,d,e}=p.coefficients,k=M_PER_DEG_LON_EQ*Math.cos(latitude*Math.PI/180);
+  const {a,b,d,e}=p.coefficients,k=metresEast(latitude),M_PER_DEG_LAT=metresNorth(latitude);
   const across=[a*k,d*M_PER_DEG_LAT],down=[b*k,e*M_PER_DEG_LAT];
   return {acrossM:Math.hypot(across[0]!,across[1]!),downM:Math.hypot(down[0]!,down[1]!),
     turnDeg:Math.atan2(across[1]!,across[0]!)*180/Math.PI};
@@ -84,7 +83,7 @@ export function expectedFromOthers(points:readonly ControlPoint[],leave:number,m
 
 /** Metres between two longitude-latitude positions, on the local plane the residuals use. */
 export function groundMetres(a:readonly [number,number],b:readonly [number,number]):number{
-  return Math.hypot((a[0]-b[0])*M_PER_DEG_LON_EQ*Math.cos(b[1]*Math.PI/180),(a[1]-b[1])*M_PER_DEG_LAT);
+  return nearbyMetres(a,b);
 }
 
 /** Least squares for v ≈ X·beta, by the normal equations, solved by Gaussian elimination with pivoting. */
@@ -122,7 +121,7 @@ export function fitPlacement(points:readonly ControlPoint[],model:PlacementModel
   const at=(x:number,y:number):[number,number]=>[a*x+b*y+c,d*x+e*y+f];
   const residuals=points.map(p=>{
     const [lon,lat]=at(p.pixel[0],p.pixel[1]);
-    const eastM=(lon-p.lonlat[0])*M_PER_DEG_LON_EQ*Math.cos(p.lonlat[1]*Math.PI/180),northM=(lat-p.lonlat[1])*M_PER_DEG_LAT;
+    const eastM=(lon-p.lonlat[0])*metresEast(p.lonlat[1]),northM=(lat-p.lonlat[1])*metresNorth(p.lonlat[1]);
     return {id:p.id,eastM,northM,metres:Math.hypot(eastM,northM)};
   });
   const [xOrigin,yOrigin]=at(0.5,0.5);

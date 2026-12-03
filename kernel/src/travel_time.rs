@@ -7,13 +7,15 @@
 //! total is found by Dijkstra's algorithm from all the places at once. Friction is in minutes per metre; a cell whose
 //! friction is not a finite number at or above 0 cannot be crossed (water, outside the area).
 //!
-//! The grid is a geographic one: a cell's height in metres is the same in every row, its width shrinks with latitude, so
-//! the caller gives each row's width (`travel_ptr(2)`), from the cosine of its latitude. A diagonal step's width is the
-//! mean of its two rows', so a walk costs the same either way. Until 2026-12-02 the width was linear between the top
+//! The grid is a geographic one: a row's cells are as wide and as tall as the WGS84 ellipsoid makes a degree at its
+//! latitude, so the caller gives each row's width (`travel_ptr(2)`) and height (`travel_ptr(3)`) in metres (heights
+//! since 2026-12-02, gis-kernel-6; before, one height for every row). A step between two rows takes the mean of their
+//! widths and of their heights, so a walk costs the same either way. Until 2026-12-02 the width was linear between the top
 //! and bottom rows, and nothing called this module: Travel time over ground ran its own search in TypeScript
 //! (docs/audits/kernel-coverage-audit.md, gis-kernel-1).
 //!
-//! Memory is fixed before the run, 20 bytes a cell and 16 a row: the rows' widths and the diagonals between each row and
+//! Memory is fixed before the run, 20 bytes a cell and 32 a row: the rows' widths and heights, and the diagonals and
+//! heights between each row and
 //! the next (f64, the square roots taken once, before the walk; libm takes them in software), the friction and the times (f32),
 //! and an indexed heap whose entries carry their own time beside the cell (u64) with each cell's place in it (u32), so a
 //! cell is in the heap once, its time is lowered in place, and a comparison reads no memory outside the heap. With the
@@ -35,20 +37,26 @@ fn cells() -> usize {
 fn widths_ptr() -> *mut f64 {
     unsafe { BASE as *mut f64 }
 }
-fn diagonals_ptr() -> *mut f64 {
+fn heights_ptr() -> *mut f64 {
     unsafe { (BASE + HEIGHT * 8) as *mut f64 }
 }
+fn diagonals_ptr() -> *mut f64 {
+    unsafe { (BASE + HEIGHT * 16) as *mut f64 }
+}
+fn verticals_ptr() -> *mut f64 {
+    unsafe { (BASE + HEIGHT * 24) as *mut f64 }
+}
 fn friction_ptr() -> *mut f32 {
-    unsafe { (BASE + HEIGHT * 16) as *mut f32 }
+    unsafe { (BASE + HEIGHT * 32) as *mut f32 }
 }
 fn time_ptr() -> *mut f32 {
-    unsafe { (BASE + HEIGHT * 16 + cells() * 4) as *mut f32 }
+    unsafe { (BASE + HEIGHT * 32 + cells() * 4) as *mut f32 }
 }
 fn heap_ptr() -> *mut u64 {
-    unsafe { (BASE + HEIGHT * 16 + cells() * 8) as *mut u64 }
+    unsafe { (BASE + HEIGHT * 32 + cells() * 8) as *mut u64 }
 }
 fn position_ptr() -> *mut u32 {
-    unsafe { (BASE + HEIGHT * 16 + cells() * 16) as *mut u32 }
+    unsafe { (BASE + HEIGHT * 32 + cells() * 16) as *mut u32 }
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -85,7 +93,7 @@ fn grow(bytes: usize) -> bool {
 #[unsafe(no_mangle)]
 pub extern "C" fn travel_prepare(width: u32, height: u32) -> u32 {
     let n = width as usize * height as usize;
-    if n == 0 || n >= DONE as usize || !grow(n * 20 + height as usize * 16) {
+    if n == 0 || n >= DONE as usize || !grow(n * 20 + height as usize * 32) {
         return 0;
     }
     unsafe {
@@ -95,13 +103,14 @@ pub extern "C" fn travel_prepare(width: u32, height: u32) -> u32 {
     1
 }
 
-/// Where the friction (0), the times (1) or the rows' widths in metres (2) are, for the caller to fill or read.
+/// Where the friction (0), the times (1), the rows' widths (2) or heights (3) in metres are, for the caller to fill or read.
 #[unsafe(no_mangle)]
 pub extern "C" fn travel_ptr(which: u32) -> usize {
     match which {
         0 => friction_ptr() as usize,
         1 => time_ptr() as usize,
-        _ => widths_ptr() as usize,
+        2 => widths_ptr() as usize,
+        _ => heights_ptr() as usize,
     }
 }
 
@@ -183,10 +192,11 @@ impl Heap<'_> {
 /// it, a cell nothing reaches, or reaches only past `ceiling` minutes (+∞ for none), is +∞. Returns the cells reached, or
 /// u32::MAX for a cell height or a row width not above 0.
 #[unsafe(no_mangle)]
-pub extern "C" fn travel_run(cell_height_m: f64, ceiling: f64) -> u32 {
+pub extern "C" fn travel_run(ceiling: f64) -> u32 {
     let (w, h, n) = unsafe { (WIDTH, HEIGHT, cells()) };
     let widths = unsafe { core::slice::from_raw_parts(widths_ptr(), h) };
-    if !(cell_height_m > 0.0) || widths.iter().any(|x| !(*x > 0.0 && x.is_finite())) || ceiling.is_nan() {
+    let heights = unsafe { core::slice::from_raw_parts(heights_ptr(), h) };
+    if widths.iter().chain(heights.iter()).any(|x| !(*x > 0.0 && x.is_finite())) || ceiling.is_nan() {
         return u32::MAX;
     }
     let friction = unsafe { core::slice::from_raw_parts(friction_ptr(), n) };
@@ -216,11 +226,15 @@ pub extern "C" fn travel_run(cell_height_m: f64, ceiling: f64) -> u32 {
         }
     }
     let width_at = |row: usize| -> f64 { widths[row] };
-    // The diagonal between row r and row r + 1, its width the mean of theirs.
+    // Between row r and row r + 1: the step straight across, the mean of their heights, and the diagonal, with the mean
+    // of their widths.
     let diagonals = unsafe { core::slice::from_raw_parts_mut(diagonals_ptr(), h) };
+    let verticals = unsafe { core::slice::from_raw_parts_mut(verticals_ptr(), h) };
     for r in 0..h.saturating_sub(1) {
         let dx = 0.5 * (widths[r] + widths[r + 1]);
-        diagonals[r] = libm::sqrt(dx * dx + cell_height_m * cell_height_m);
+        let dy = 0.5 * (heights[r] + heights[r + 1]);
+        verticals[r] = dy;
+        diagonals[r] = libm::sqrt(dx * dx + dy * dy);
     }
     let mut reached = 0u32;
     while heap.len > 0 {
@@ -236,7 +250,8 @@ pub extern "C" fn travel_run(cell_height_m: f64, ceiling: f64) -> u32 {
             }
             // The step's width is the mean of the two rows' widths, its height the cell height; the diagonal once a row pair.
             let dx = 0.5 * (width_at(row) + width_at(r as usize));
-            let diagonal = if dr < 0 { diagonals[r as usize] } else { diagonals[row] };
+            let pair = if dr < 0 { r as usize } else { row };
+            let (diagonal, vertical) = (diagonals[pair], verticals[pair]);
             for dc in [-1isize, 0, 1] {
                 if dr == 0 && dc == 0 {
                     continue;
@@ -255,7 +270,7 @@ pub extern "C" fn travel_run(cell_height_m: f64, ceiling: f64) -> u32 {
                 }
                 let length = match (dr != 0, dc != 0) {
                     (true, true) => diagonal,
-                    (true, false) => cell_height_m,
+                    (true, false) => vertical,
                     _ => dx,
                 };
                 let exact = base + length * 0.5 * (here + there as f64);
@@ -305,8 +320,9 @@ mod tests {
             for (row, x) in widths.iter_mut().enumerate() {
                 *x = if h < 2 { size.1 } else { size.1 + (size.2 - size.1) * row as f64 / (h - 1) as f64 };
             }
+            core::slice::from_raw_parts_mut(heights_ptr(), h as usize).fill(size.0);
         }
-        let reached = travel_run(size.0, ceiling);
+        let reached = travel_run(ceiling);
         (reached, unsafe { core::slice::from_raw_parts(time_ptr(), n) }.to_vec())
     }
     #[test]

@@ -21,6 +21,7 @@ import type {RasterGrid} from './raster.js';
 import type {Receipt} from './results.js';
 import {defaultSpatialReference} from './spatial-reference.js';
 import {kernel} from './kernel.js';
+import {metresEast,metresNorth} from './earth.js';
 
 /** HOW MANY CELLS ONE PASS WILL CROSS, measured rather than chosen (2026-11-24, Chromium on the practitioner's
  *  laptop, grid sizes from 10,000 to 4,000,000 cells, 12 origins).
@@ -58,7 +59,6 @@ export interface TravelAnswer {
   cells:number;
 }
 
-const metresPerDegree=111_320;
 
 /** The cell a position falls in, or null where it falls outside the grid. */
 export function cellAt(grid:RasterGrid,[x,y]:Position):{column:number;row:number;index:number}|null{
@@ -102,12 +102,14 @@ export function travelMinutes(grid:RasterGrid,origins:PointCollection,
   for(let i=0;i<cells;i++)friction[i]=usable(i)?values[i]!:NaN;
   const times=new Float32Array(kernel.memory.buffer,kernel.travel_ptr(1),cells).fill(Infinity);
   for(const index of seeds)times[index]=0;
-  // A degree of longitude shortens with latitude; a degree of latitude does not. The grid is EPSG:4326 by the raster
-  // contract, so each row's width is computed from the latitude of its centre.
-  const rows=new Float64Array(kernel.memory.buffer,kernel.travel_ptr(2),height);
-  for(let r=0;r<height;r++)rows[r]=Math.abs(resolution[0])*metresPerDegree*Math.cos((origin[1]+(r+0.5)*resolution[1])*Math.PI/180);
+  // A degree of longitude shortens with latitude, and on the WGS84 ellipsoid a degree of latitude lengthens a little
+  // towards the poles. The grid is EPSG:4326 by the raster contract, so each row's width and height are those of a
+  // degree at the latitude of its centre (earth.ts).
+  const rows=new Float64Array(kernel.memory.buffer,kernel.travel_ptr(2),height),tall=new Float64Array(kernel.memory.buffer,kernel.travel_ptr(3),height);
+  for(let r=0;r<height;r++){const lat=origin[1]+(r+0.5)*resolution[1];
+    rows[r]=Math.abs(resolution[0])*metresEast(lat);tall[r]=Math.abs(resolution[1])*metresNorth(lat);}
   const ceiling=options.maxMinutes&&options.maxMinutes>0?options.maxMinutes:Infinity;
-  if((kernel.travel_run(Math.abs(resolution[1])*metresPerDegree,ceiling)>>>0)===4294967295)
+  if((kernel.travel_run(ceiling)>>>0)===4294967295)
     throw new Error('This surface\'s cells have no size in metres: check its resolution and that its rows lie between the poles.');
   // The kernel's minutes are 32-bit; a copy, since the kernel's memory is reused by the next walk.
   return {minutes:new Float32Array(kernel.memory.buffer,kernel.travel_ptr(1),cells).slice(),originsUsed:seeds.length,originsSkipped,cells};
@@ -154,7 +156,7 @@ export function travelValue(
   const {reached,unreached,originsUsed,originsSkipped,cells}=answer;
   const asset=friction.asset;
   const metadata=friction.metadata;
-  const metres=Math.round(Math.abs(metadata.resolution[0])*111_320);
+  const metres=Math.round(Math.abs(metadata.resolution[0])*metresEast(0));
   const notes=[
     `${attribute} is the time to the nearest of ${originsUsed} origin${originsUsed===1?'':'s'}, accumulated cell by cell across the friction surface, `
       +`written onto ${places.features.length} place${places.features.length===1?'':'s'}. ${reached} of them ${reached===1?'was':'were'} reached.`,
@@ -166,7 +168,7 @@ export function travelValue(
       +`and nothing in this step can tell.`,
     `Cells ${cells.toLocaleString('en')}, each about ${metres.toLocaleString('en')} m across at the equator. A cell is the finest distinction this answer can make: `
       +'two places in the same cell have the same answer, however far apart they stand in it.',
-    'Metres across a cell are computed per row from its latitude, because a degree of longitude shortens away from the equator and a degree of latitude does not; a diagonal step takes the mean of its two rows.',
+    'Metres across and up a cell are computed per row from its latitude on the WGS84 ellipsoid; a step between rows takes the mean of the two.',
   ];
   // CARRIED, NOT DROPPED, and said here as well as on the feature: a place the walk cannot reach is what a
   // microplan is looking for, so it is in the notes rather than only in a null the reader has to notice.

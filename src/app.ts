@@ -1,3 +1,4 @@
+import {metresEast} from './earth.js';
 import {MAX_GROUND_LAYERS,groundPort,isGroundPort} from './core.js';
 import {escapeHtml as esc} from './html-escape.js';
 import {noteImageDigest,noteImageFigure,noteImageKey,readNoteImagePayload,type NoteImage} from './note-image.js';
@@ -5098,7 +5099,7 @@ function bareMapCues(project:(c:[number,number])=>[number,number],bounds:[number
   const lat=(bounds[1]+bounds[3])/2,lon=(bounds[0]+bounds[2])/2;
   // At the foot of the map as drawn, which is not always 295 tall.
   const foot=Math.round(Math.max(project([lon,bounds[1]])[1],project([lon,bounds[3]])[1]));
-  const [x0]=project([lon,lat]),[x1]=project([lon+1000/(111_320*Math.cos(lat*Math.PI/180)),lat]);
+  const [x0]=project([lon,lat]),[x1]=project([lon+1000/metresEast(lat),lat]);
   const perKm=Math.abs(x1-x0);let bar='';
   if(perKm>0&&Number.isFinite(perKm)){
     const target=170/perKm,km=[0.1,0.2,0.5,1,2,5,10,20,50,100,200,500,1000].filter(v=>v<=target).pop()??0.1,len=km*perKm;

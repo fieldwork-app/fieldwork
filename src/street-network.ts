@@ -1,3 +1,4 @@
+import {metresEast,metresNorth} from './earth.js';
 import type {Boundary,Position} from './types.js';
 import type {Network} from './catchments.js';
 import {validateNetwork,graphLimits,downloadLimits,BYTES_PER_NODE,BYTES_PER_FEATURE,NETWORK_NODE_LIMIT_MAX} from './catchments.js';
@@ -264,7 +265,7 @@ const modeFilter=(mode:NetworkTravelMode):ModeFilter=>{
 export function osmQuery(boundary:Boundary,marginM:number,mode:NetworkTravelMode='walking'){
   const filter=modeFilter(mode);
   if(!Number.isFinite(marginM)||marginM<0||marginM>2000)throw new Error('Download margin must be 0–2,000 metres.');
-  const b=geometryBounds(boundary),dy=marginM/111195,dx=dy/Math.cos((b[1]+b[3])/2*Math.PI/180);
+  const b=geometryBounds(boundary),dy=marginM/metresNorth((b[1]+b[3])/2),dx=marginM/metresEast((b[1]+b[3])/2);
   const bounds=[b[0]-dx,b[1]-dy,b[2]+dx,b[3]+dy];
   // **No span cap.** A fixed 6 km envelope stood here and refused a study area for its EXTENT,
   // before anything about the download had been measured. It was the last of the four numbers the
@@ -286,7 +287,7 @@ export function osmQuery(boundary:Boundary,marginM:number,mode:NetworkTravelMode
   //
   // The coordinate checks stay. They catch a boundary that is not on Earth, which is a different
   // thing from one that is large.
-  const span=(bounds[2]-bounds[0])*111195*Math.cos((b[1]+b[3])/2*Math.PI/180),height=(bounds[3]-bounds[1])*111195;
+  const span=(bounds[2]-bounds[0])*metresEast((b[1]+b[3])/2),height=(bounds[3]-bounds[1])*metresNorth((b[1]+b[3])/2);
   if(bounds.some(v=>!Number.isFinite(v))||bounds[0]<-180||bounds[2]>180||Math.abs(bounds[1])>80||Math.abs(bounds[3])>80)
     throw new Error('The study area\'s bounds are not usable coordinates, so no request was made. '
       +'Longitude must be within 180 degrees and latitude within 80, which is where these filters have been measured.');

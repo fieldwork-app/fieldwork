@@ -9,6 +9,7 @@
  *  THE TAGS ARE A STARTING POINT, NOT A PROOF. Oswego East's tags place it 652 m off its own printed corners. What this
  *  returns is where the file says it is; the dialog shows it over today's map, with the file's graticule, to be checked
  *  and corrected by matched points. */
+import {metresEast,metresNorth} from './earth.js';
 import proj4 from 'proj4';
 
 /** The tags this needs, as geotiff.js reads them. */
@@ -107,7 +108,7 @@ export function northUpPlan(t:PictureTags,proj:string,want:Box,maxSide=2400):{bo
   const foot=footprintOf(t,proj);
   const box:Box=[Math.max(want[0],foot[0]),Math.max(want[1],foot[1]),Math.min(want[2],foot[2]),Math.min(want[3],foot[3])];
   if(!(box[2]>box[0]&&box[3]>box[1]))return null;
-  const midLat=(box[1]+box[3])/2,mLat=111132,mLon=111320*Math.cos(midLat*Math.PI/180);
+  const midLat=(box[1]+box[3])/2,mLat=metresNorth(midLat),mLon=metresEast(midLat);
   const metres=Math.abs(t.resolution[0])*(/\+units=us-ft|\+units=ft/.test(proj)?0.3048:/\+proj=longlat/.test(proj)?mLat:1);
   let width=Math.max(1,Math.round((box[2]-box[0])*mLon/metres)),height=Math.max(1,Math.round((box[3]-box[1])*mLat/metres));
   const shrink=Math.max(1,Math.max(width,height)/maxSide);width=Math.round(width/shrink);height=Math.round(height/shrink);

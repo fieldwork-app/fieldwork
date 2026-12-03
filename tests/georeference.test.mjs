@@ -69,7 +69,10 @@ test('a click is on a guide feature within its radius, on each pane separately, 
 
 test('the live check: a fit\'s scale and turn, the error as pairs are added, and where the others expect a pixel',()=>{
   // A plan 0.5 m a pixel, turned 20 degrees anticlockwise, at 48.54 N.
-  const lat=48.54,t=20*Math.PI/180,mx=0.5/(111_320*Math.cos(lat*Math.PI/180)),my=0.5/110_570;
+  // Degrees on the WGS84 ellipsoid (gis-kernel-6), written here from its radii of curvature.
+  const A=6378137,F=1/298.257223563,E2=F*(2-F),R=Math.PI/180,W=lat=>Math.sqrt(1-E2*Math.sin(lat*R)**2);
+  const east=lat=>R*A/W(lat)*Math.cos(lat*R),north=lat=>R*A*(1-E2)/W(lat)**3;
+  const lat=48.54,t=20*Math.PI/180,mx=0.5/east(lat),my=0.5/north(lat);
   const at=(x,y)=>[9.01+mx*(Math.cos(t)*x+Math.sin(t)*y),lat+my*(Math.sin(t)*x-Math.cos(t)*y)];
   const pts=[[10,10],[400,20],[390,300],[20,290],[200,150]].map(([x,y],i)=>({id:`P${i}`,pixel:[x,y],lonlat:at(x,y)}));
   const shape=fitShape(fitPlacement(pts,'affine'),lat);
@@ -78,7 +81,7 @@ test('the live check: a fit\'s scale and turn, the error as pairs are added, and
   assert.deepEqual(errorHistory(pts,'affine').map(h=>h.pairs),[4,5]);
   assert.ok(errorHistory(pts,'affine').every(h=>h.rmsM<1e-6));
   // A fifth pair 30 m off shows in the history and against the others.
-  const off=[...pts.slice(0,4),{...pts[4],lonlat:[pts[4].lonlat[0]+30/(111_320*Math.cos(lat*Math.PI/180)),pts[4].lonlat[1]]}];
+  const off=[...pts.slice(0,4),{...pts[4],lonlat:[pts[4].lonlat[0]+30/east(lat),pts[4].lonlat[1]]}];
   assert.ok(errorHistory(off,'affine')[1].rmsM>5);
   near(groundMetres(off[4].lonlat,expectedFromOthers(off,4,'affine',off[4].pixel)),30,0.01,'the off pair against the others');
   // Too few others: nothing to expect.

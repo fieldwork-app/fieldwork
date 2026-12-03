@@ -14,6 +14,7 @@
  *  at the mid-latitude. That is a local approximation, not a projection, and it is why the receipt
  *  says so rather than claiming a metric grid.
  */
+import {metresEast,metresNorth} from './earth.js';
 import type {Boundary,Position} from './types.js';
 import {pointRelation} from './spatial-predicates.js';
 
@@ -34,7 +35,7 @@ export interface GridPoint {id:string; name:string; coordinates:Position}
 /** Both ceilings are refusals rather than truncations: a grid silently cut at 2,000 points would
  *  under-cover the boundary and nothing downstream could tell. */
 export function gridPoints(geometry:Boundary,spacingM:number):GridPoint[]{
-  const [x0,y0,x1,y1]=boundaryExtent(geometry),dy=spacingM/111195,dx=dy/Math.cos((y0+y1)/2*Math.PI/180);
+  const [x0,y0,x1,y1]=boundaryExtent(geometry),dy=spacingM/metresNorth((y0+y1)/2),dx=spacingM/metresEast((y0+y1)/2);
   const points:GridPoint[]=[];
   if(Math.ceil((x1-x0)/dx)*Math.ceil((y1-y0)/dy)>10000)
     throw new Error('This study area needs too many grid cells. Reduce its extent or increase sample spacing.');

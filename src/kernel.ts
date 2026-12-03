@@ -60,6 +60,9 @@ export interface Kernel {
   // through decl_ptr and reads decl_run's count unsigned.
   decl_prepare(n:number,days:number,nets:number,steps:number,states:number):number; decl_ptr(which:number):number;
   decl_run(seed:bigint,index:number,susceptible:number,infected:number,infectious:number):number;
+  // The Earth's size (kernel/src/earth.rs, WGS84, 2026-12-02): metres in a degree of longitude (0) or latitude (1) at a
+  // latitude, and a latitude-longitude cell's area in m².
+  earth_metres_per_degree(lat:number,which:number):number; earth_cell_area(south:number,north:number,width:number):number;
   // The cheapest way over a street network (kernel/src/network.rs, 2026-12-02): lengths f64 at network_ptr(0), costs f64
   // at 1 (+∞ unreached), a target's arrival leg f64 at 2 (NaN for none), arcs' from and to u32 at 4 and 5. network_within
   // returns the nodes reached, read with >>>0, 4294967295 for a malformed network; network_nearest the node, -1 none, -2
@@ -82,10 +85,10 @@ export interface Kernel {
   // A kernel density surface (experiment 225's spike, src/density.ts): points (x, y, weight) at density_ptr(0), the grid at
   // density_ptr(1); density_run's count comes back signed, read with >>>0, where 4294967295 means the bandwidth was refused.
   // Travel time over a friction surface (kernel/src/travel_time.rs; called since 2026-12-02): friction (f32) at
-  // travel_ptr(0), times (f32, a start's time or +∞) at travel_ptr(1), each row's width in metres (f64) at travel_ptr(2).
+  // travel_ptr(0), times (f32, a start's time or +∞) at travel_ptr(1), each row's width and height in metres (f64) at travel_ptr(2) and (3).
   // travel_run's count comes back signed, read with >>>0, where 4294967295 means a size was refused.
   travel_prepare(width:number,height:number):number; travel_ptr(which:number):number;
-  travel_run(cellHeightM:number,ceiling:number):number;
+  travel_run(ceiling:number):number;
   // Detect unusual counts (kernel/src/surveillance.rs, 2026-12-02): the counts at detect_ptr(0), seven numbers a period
   // at detect_ptr(1), NaN for none; each run returns the periods watched or a negative code.
   detect_prepare(periods:number):number; detect_ptr(which:number):number;

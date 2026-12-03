@@ -322,7 +322,10 @@ test('OSM download retains request provenance and fails on HTTP or byte limits',
     &&!/Raise the graph limit on this widget to about/.test(err.message));
 });
 test('a box of stated dimensions in metres is square on the ground',()=>{
-  const box=geometryBounds(dimensionedBox([-.136,51.513],1000,1000)),width=(box[2]-box[0])*111195*Math.cos(51.513*Math.PI/180),height=(box[3]-box[1])*111195;assert.ok(Math.abs(width-height)<.001);assert.ok(Math.abs(width-1000)<.001);assert.throws(()=>dimensionedBox([0,89],1000,1000),/80/);
+  // On the WGS84 ellipsoid (gis-kernel-6), its degrees written here from its radii of curvature.
+  const A=6378137,F=1/298.257223563,E2=F*(2-F),R=Math.PI/180,W=lat=>Math.sqrt(1-E2*Math.sin(lat*R)**2);
+  const east=lat=>R*A/W(lat)*Math.cos(lat*R),north=lat=>R*A*(1-E2)/W(lat)**3;
+  const box=geometryBounds(dimensionedBox([-.136,51.513],1000,1000)),width=(box[2]-box[0])*east(51.513),height=(box[3]-box[1])*north(51.513);assert.ok(Math.abs(width-height)<.001);assert.ok(Math.abs(width-1000)<.001);assert.throws(()=>dimensionedBox([0,89],1000,1000),/80/);
 });
 
 test('where were the deaths, and when: the spot map and the pumps as measured; the curve, once (experiment 210)',async()=>{

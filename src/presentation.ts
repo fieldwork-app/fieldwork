@@ -1,3 +1,4 @@
+import {metresNorth} from './earth.js';
 /** Shared figure presentation: one palette, one type scale, and the furniture a map needs before
  *  it can be handed to somebody.
  *
@@ -205,14 +206,13 @@ export function niceDistance(metres:number):number{
 
 /** Metres on the ground per pixel on the page, from a plot's pixels-per-degree-of-latitude.
  *
- *  One degree of latitude is 110,574 m on the WGS84 ellipsoid at the equator and varies by about
+ *  One degree of latitude is 110,574 m on the WGS84 ellipsoid at the equator (earth.ts) and varies by about
  *  1 part in 200 to the poles, which is finer than a reader can measure off a scale bar. The plots
  *  this serves scale latitude directly and multiply longitude by cos(latitude), so latitude is the
  *  axis a scale bar must be read against; a bar drawn from the longitude axis would be wrong by
  *  that cosine. */
-export const METRES_PER_DEGREE_LATITUDE=110574;
 export const metresPerPixel=(pixelsPerDegreeLatitude:number):number=>
-  pixelsPerDegreeLatitude>0?METRES_PER_DEGREE_LATITUDE/pixelsPerDegreeLatitude:0;
+  pixelsPerDegreeLatitude>0?metresNorth(0)/pixelsPerDegreeLatitude:0;
 
 const format=(metres:number):string=>metres>=1000
   ?`${Number((metres/1000).toFixed(metres%1000===0?0:1))} km`
