@@ -8295,7 +8295,8 @@ if('serviceWorker' in navigator){
   }
 }
 setRunInFlight(()=>busy);
-setTimeout(()=>void autoRun(),350);
+// Decided at load, for the workflow loaded: one opened or imported in the next moment is not run by it.
+if(canAutoRun(workflow)){const loaded=workflow;setTimeout(()=>void autoRun(loaded),350);}
 // A manual left detached stays detached across a reload, until Close: a worked example's, and a widget's page.
 renderManualFloat(true);
 renderManualPage();
