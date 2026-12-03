@@ -139,6 +139,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       result in fewer requests"*, then *"You can do the comparison using the CARTO API key in secrets."*): requests
       counted for one scripted pan and zoom, raster against vector; CARTO's basemap terms read; then the three CARTO
       styles on the existing MapLibre path if the count holds.
+- **Networks of the literature** (experiment 241; the practitioner, 2026-12-02: *"author networks, institution networks,
+  country networks, citation networks"*). Asked: four choices for the practitioner in the experiment, then the
+  admission review, before any code.
 - **Marking a paper's text for notes** (experiment 240; the practitioner, 2026-12-02: *"Yes to annotation
   experiment"*). Appraise works reads an open-access paper's full text from Europe PMC and keeps a marked passage as a
   quoted note with its source; the person writes the précis or paraphrase. **Steps 1 to 3 tried 2026-12-02** (Appraise
