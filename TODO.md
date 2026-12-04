@@ -252,7 +252,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      RangeError at 250,000 sites once Snap to network's cap was removed, fixed in 0.213. 66 other `Math.max(...)` and
      `Math.min(...)` spreads remain in `src/`; each over a layer's rows can fail the same way at that size. Find the
      ones fed by a practitioner's data, a failing test at the brink for each, then the fix.
-  3. **0.215, geography, robustness and Overture Maps.** The earth-measure standards, a short sourced section (the
+  3. **0.215, networks first, then geography, robustness and Overture Maps.** **Networks** ([experiment
+     241](docs/experiments/241-shaping-data-as-networks.md); moved from 0.217, the practitioner, 2026-12-04: *"Move it to
+     0.215"*): the admission review, the step that makes nodes and links tables, a network output widget drawn with
+     Cytoscape.js (the practitioner, 2026-12-03: *"Yes, to Cytoscape so a network visualization widget will be another
+     output one."*), CSV and GraphML export, and the measures checked against networkx in the lab. Counting (full or
+     fractional), nodes with no identifier (kept by name or left out) and citations outside the review (kept or not) are
+     options of the step, not decisions (the practitioner, 2026-12-04: *"these could be options"*), each said in its
+     sentence and receipt. The earth-measure standards, a short sourced section (the
      practitioner, 2026-12-02: *"There must be some standards for how earth measures are implemented"*): the WGS84
      standard, EPSG:4326, IOGP's guidance, Karney 2013, GeoSPARQL 1.1. Study areas that cross the antimeridian (a box
      from -180 to 180 today). The review's remaining findings: service-worker-3 and 5 to 7, parser-8 and 9, worker-4 and
@@ -297,10 +304,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   4. **0.216, the literature as data.** Works with no ISSN typed by venue and work, in one table (item 5 below);
      experiment 240's tables and figures in the full text (its step 4 moved to 0.214); the DRC Ebola
      example's Find literature workflow ("After the open-access example is solid", below).
-  5. **0.217, networks** ([experiment 241](docs/experiments/241-shaping-data-as-networks.md)): the practitioner's three
-     open choices, the admission review, the step that makes nodes and links tables, a network output widget drawn with
-     Cytoscape.js (the practitioner, 2026-12-03: *"Yes, to Cytoscape so a network visualization widget will be another
-     output one."*), CSV and GraphML export, and the measures checked against networkx in the lab.
+  5. **Networks: moved to 0.215** (the practitioner, 2026-12-04: *"Move it to 0.215"*); see 0.215 above.
   6. **0.218, worked examples, deeper.** The audit of exercised and unexercised widget features (below); strata in
      Oswego's, MERS's and Salmonella's own workflows; the Sierra Leone heat map, measles by district and month (below);
      the Botswana walkthrough; Edit records out of Data quality; Safari's wheel in a detached manual while a dialog is
@@ -327,7 +331,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   experiment should be generic to describe how fieldwork can shape data as networks for visualization in
   vega-lite."*). Any link or membership table into a nodes table and a links table; drawn by a network output widget
   with Cytoscape.js (decided 2026-12-03), positions kept in the nodes table; exported as CSV and GraphML. The
-  literature's author, institution, country and citation networks first. **In 0.217.**
+  literature's author, institution, country and citation networks first. **In 0.215** (moved 2026-12-04).
 - **Marking a paper's text for notes** (experiment 240; the practitioner, 2026-12-02: *"Yes to annotation
   experiment"*). Appraise works reads an open-access paper's full text from Europe PMC and keeps a marked passage as a
   quoted note with its source; the person writes the précis or paraphrase. **Steps 1 to 3 tried 2026-12-02** (Appraise

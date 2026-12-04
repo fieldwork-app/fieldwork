@@ -1,9 +1,10 @@
 # 241 · Shaping data as networks
 
-_Created 2026-12-02 · Updated 2026-12-03_
+_Created 2026-12-02 · Updated 2026-12-04_
 
 **Status:** asked. Written before any code. The first figure decided 2026-12-03 (a network output widget, with
-Cytoscape.js); three choices still the practitioner's, listed at the end. In 0.217.
+Cytoscape.js). The three choices once left to the practitioner are options of the step, each stated where it is
+used (2026-12-04). In 0.215 (moved from 0.217 on 2026-12-04).
 
 ## The question
 
@@ -131,13 +132,23 @@ co-authorship and country networks; a layout checked for being the same on a sec
 measure the widget shows (degree, connected groups) is computed in the kernel and held to networkx, never taken from
 Cytoscape unchecked.
 
-## For the practitioner to decide
+## Options, not decisions
 
-1. Full or fractional counting by default (both offered and stated).
+The practitioner, 2026-12-04, of the three choices this section had left to them: *"these could be options."* Each is
+a setting of the step that makes the network, chosen by whoever runs it, said in the step's sentence and its receipt,
+and never implied:
+
+1. Counting: full or fractional, both offered.
 2. Nodes with no identifier (authors without ORCID, institutions without ROR): kept by name and counted apart, or left
    out.
-3. Citations: only between the review's works, or also to the works they cite outside it.
-4. ~~The first figure~~ **Decided 2026-12-03:** *"Yes, to Cytoscape so a network visualization widget will be another
+3. Citations: only between the review's works, or also to the works they cite outside it, with how many fell outside.
+
+What each starts as is the step's default, written in its manual, and changes no result unless chosen: still to be
+proposed when the step is built.
+
+**Decided:**
+
+- ~~The first figure~~ **Decided 2026-12-03:** *"Yes, to Cytoscape so a network visualization widget will be another
    output one."* Asked first what Vega-Lite and full Vega differ in (Vega has a force layout, Vega-Lite none), then
    *"What about Cytoscape"*.
 
