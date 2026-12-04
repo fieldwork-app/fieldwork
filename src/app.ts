@@ -4556,6 +4556,9 @@ function mapKit():MapKit{
     ruleCategories:node=>rulesAdd(node).categories,insetBoxFrom,spanKm:workflowSpanKm,writeUpSelect};
 }
 function standardSection(name:string,body:string):string{
+  // ABSENT WHERE IT HOLDS NOTHING (186: no Inputs for a step that takes none). Five steps showed an empty "Inputs"
+  // heading (the Inspector audit, 2026-12-04, inspector-8).
+  if(!body.trim())return '';
   return `<section class="standard-section" data-standard-section="${esc(name.toLowerCase())}">`
     +`<h3 class="inspector-section">${esc(name)}</h3>${body}</section>`;
 }

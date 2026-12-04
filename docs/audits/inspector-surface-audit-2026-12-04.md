@@ -108,6 +108,8 @@ The six widgets without the standard (inspector-1) hold 536 to 677.
 - **Which:** Apply ruleset, Study area, Find satellite products, Georeferenced map image and Study design.
 - **What:** each shows the heading "Inputs" with nothing under it. The standard says the section is absent where a step
   has no input.
+- **Done 2026-12-04, in 0.214:** a section with nothing in it is not drawn. `tests/no-empty-inputs.browser.mjs` failed
+  for all five before the change.
 
 **inspector-9 · More than the three links in the fifth section.**
 - **"▤ UTM zone":** on Walking-time catchment, Mean center, Convex hull and Nearest pump catchments, and on the
