@@ -417,7 +417,7 @@ test('the world\'s countries for a world map are Natural Earth\'s, read from the
   await openArea(page);
   await page.locator('#area-iso').fill("The world's countries, for a world map");
   await page.locator('#area-boundary-check').click();
-  await expect(page.locator('#area-boundary-pick option')).toHaveCount(242,{timeout:120000});
+  await expect(page.locator('#area-boundary-pick option')).toHaveCount(248,{timeout:120000});
   expect(asked).toEqual([]);
   await page.locator('#area-boundary-pick').selectOption([{label:'Kenya'},{label:'Singapore'}]);
   await page.locator('#area-boundary-use').click();

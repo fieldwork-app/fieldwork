@@ -1119,12 +1119,12 @@
    "id": "urn:fieldwork:example:open-access-epi-journals-2026",
    "title": "Open-access field epidemiology, 2020 to 2025: which journals, how many a year, and where",
    "repository": "https://github.com/digital-twin-ph/example-2026-open-access-epi-journals",
-   "commit": "6f4cb14b3e4a1185da39f996a031943c15598730",
+   "commit": "2214ec64d1c0972272855d3b526e52270df6ba5c",
    "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-open-access-epi-journals",
    "licence": {
     "data": "mixed",
     "source": "OpenAlex, Europe PMC and PubMed Central, searched 2026-12-01; Natural Earth 1:50m countries",
-    "note": "OpenAlex's data is CC0; Europe PMC's and PubMed Central's records keep their services' terms (not reviewed); abstracts removed. The world's countries are Natural Earth's, public domain. Scripts and text CC BY 4.0."
+    "note": "OpenAlex's data is CC0; Europe PMC's and PubMed Central's records keep their services' terms (not reviewed); abstracts removed. The world's countries are Natural Earth's, public domain, but Gibraltar, geoBoundaries', CC BY 4.0. Scripts and text CC BY 4.0."
    },
    "description": "25,634 open-access works on field epidemiology, outbreak investigation and field epidemiology training, 2020 to 2025, from OpenAlex, Europe PMC and PubMed Central, every page read. Counted by journal (ISSN) and by year, and by the countries of their authors' institutions mapped on the world's countries.",
    "carries": {
@@ -1148,8 +1148,8 @@
    "files": [
     {
      "path": "fieldwork-project.json.gz",
-     "sha256": "95b247c30bf2c4f533a5e08b34d490fc2221a6c11db1f002ff5b0d43dcaca454",
-     "bytes": 9864260
+     "sha256": "40dfc97db11763e1cc1da76040e561b20ac077cb4cca1653befc3430cffd32d9",
+     "bytes": 9864669
     },
     {
      "path": "data/terms.csv",

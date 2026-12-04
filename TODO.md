@@ -167,7 +167,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      canvas, its visible parts as one layer (History entry written).
      Study area 0.16.0: The world's countries, for a world map (Natural Earth 1:50m; experiment 52 narrowed by the
      practitioner); refused to steps that measure. The open-access example moved to it (History entry written; wording for
-     review).
+     review). Then Natural Earth with changes (the practitioner, the same day): France's overseas departments, Gibraltar
+     and Kosovo, 248 units; every author country joins (History entry amended).
      Tabular data 0.26.3 (the practitioner, 2026-12-04, the Salmonella example's card): the card names the columns that
      fit in two lines, then "and N more"; every column in the hover box (History entry written; wording for review).
      Manual pages: numbered lists, tables and paragraphs inside a step, code blocks, quotations and repository links

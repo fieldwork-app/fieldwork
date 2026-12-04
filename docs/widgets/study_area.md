@@ -102,9 +102,11 @@ geoBoundaries, as is a held one that cannot be read.
 ### The world's countries, two ways
 
 **The world's countries** are geoBoundaries' 233 countries, each as its own source drew it: for anything measured.
-**The world's countries, for a world map** are Natural Earth's 242 countries at 1:50 million, drawn for maps of the whole
+**The world's countries, for a world map** are Natural Earth's countries at 1:50 million, drawn for maps of the whole
 world and far lighter (about 100,000 vertices against 1.75 million). They are for a world map whose table is joined by
-country code. A step that measures or places points refuses them and says why; use geoBoundaries' for that.
+country code. Three changes give every country a unit to join to: France's overseas departments (French Guiana,
+Guadeloupe, Martinique, Mayotte, Réunion) are units of their own, Gibraltar is geoBoundaries' outline, and Kosovo has
+the code XKX. That makes 248. A step that measures or places points refuses them and says why; use geoBoundaries' for that.
 
 ### What its units are called
 
@@ -155,7 +157,9 @@ London** workflows each use their own Soho extent, which is why three of them di
 ### 2026-12-04 · The world's countries, for a world map (0.16.0)
 
 A second world choice: Natural Earth's countries at 1:50 million, for a map of the world joined by country code. The
-study area records the scale they were drawn for, and a step that measures or places points refuses them.
+study area records the scale they were drawn for, and a step that measures or places points refuses them. France's
+overseas departments are units of their own, Gibraltar is geoBoundaries' outline and Kosovo is coded XKX, so a table
+naming any of them joins.
 
 ### 2026-12-04 · A study area of many parts opens in its map (0.15.1)
 

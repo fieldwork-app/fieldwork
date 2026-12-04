@@ -342,6 +342,16 @@ Martinique, Gibraltar, and Kosovo, which has no code in either table. Measured i
 1.7 s against 4.3 s, the study area selected in 0.25 s against 0.8 s, its map dialog in 0.22 s against 2.7 s; the
 project file 9.9 MB against 32.1 MB.
 
+**Natural Earth with changes, 2026-12-04.** Asked whether the six could be given outlines, and shown the other world
+sets (geoBoundaries, the World Bank's, FAO's GAUL, Eurostat's GISCO), the practitioner chose Natural Earth with changes,
+reversing "leave them unmatched". In the boundaries repository (f0cb20d): France's overseas departments, French Guiana,
+Guadeloupe, Martinique, Mayotte and Réunion, split off France as units of their own, Natural Earth's own pieces moved
+and not redrawn; Gibraltar from geoBoundaries' world countries held there, CC BY 4.0; Kosovo given XKX, geoBoundaries'
+code, declared in the level's `codes`, with XK, OpenAlex's, in Fieldwork's country table under a user-assigned scheme.
+248 units. The open-access example rebuilt on it (2214ec6): 197 of 248 units carry a value, and all 195 author countries
+join. Mixing one geoBoundaries outline into Natural Earth's costs the level its single licence: it is public domain but
+for Gibraltar, which needs credit.
+
 **Not established:** that the allowed steps are the right four; that the refusal reads as intended; how the example's
 borders read to the people its map is for.
 
