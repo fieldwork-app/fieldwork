@@ -165,6 +165,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      Apply gives the decisions made so far to the steps after (History entry written; dialog and panel wording, for review).
      Study area 0.15.1 (the practitioner, 2026-12-04, Edge hung on the open-access example): the map dialog draws on one
      canvas, its visible parts as one layer (History entry written).
+     Study area 0.16.0: The world's countries, for a world map (Natural Earth 1:50m; experiment 52 narrowed by the
+     practitioner); refused to steps that measure. The open-access example moved to it (History entry written; wording for
+     review).
      Manual pages: numbered lists, tables and paragraphs inside a step, code blocks, quotations and repository links
      compiled; `validate:manual` fails on markdown left as text.
   0. **0.213, first: how fast each worked example loads, and what slows it** (the practitioner, 2026-12-03: *"We should

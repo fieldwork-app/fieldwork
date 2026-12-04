@@ -1,6 +1,6 @@
 # 52 · Cacheable basemaps: PMTiles and Natural Earth
 
-_Created 2026-10-08 · Updated 2026-10-14_
+_Created 2026-10-08 · Updated 2026-12-04_
 
 **Status:** design record with measurements, covering two formats for two different
 jobs — PMTiles for interactive navigation, Natural Earth for static figures. Nothing
@@ -325,6 +325,26 @@ world map and never measured; a decision on the five codes Natural Earth has no 
 digest, in the boundaries repository. **Not established:** how the example opens, runs and draws with it; whether its
 borders read as intended to the people the map is for.
 
+## The rule narrowed, 2026-12-04
+
+The practitioner, shown the measurement above: narrow the rule. **Natural Earth's countries may be drawn, and joined to a
+table by country code, on a world map; they are never measured from and never used to place points.** Everything else in
+*context is not frame* stands. And of the five author countries Natural Earth has no outline for: leave them unmatched,
+and say so.
+
+How it is enforced, a **run-time check**: a study area made from Natural Earth's countries records the scale its outlines
+were drawn for (`boundary.cartographic`), and a step given them, directly or through a join, refuses unless it is a map,
+a join by code, a table or a chart, naming the study area and why (`cartographicAbove` in `src/core.ts`;
+`tests/boundaries-world-map.test.mjs`). Built the same day: *The world's countries, for a world map* in Study area's
+picker, held in the boundaries repository as `ALL/ADM0-natural-earth-50m` (28163f8), and the open-access example moved to
+it (6f4cb14). Its join: 191 of 242 units, 189 of the 195 author countries; unmatched, French Guiana, Réunion, Guadeloupe,
+Martinique, Gibraltar, and Kosovo, which has no code in either table. Measured in Chromium on the example: opened in
+1.7 s against 4.3 s, the study area selected in 0.25 s against 0.8 s, its map dialog in 0.22 s against 2.7 s; the
+project file 9.9 MB against 32.1 MB.
+
+**Not established:** that the allowed steps are the right four; that the refusal reads as intended; how the example's
+borders read to the people its map is for.
+
 ## Competency questions
 
 Answerable, if this is adopted:
@@ -366,3 +386,4 @@ changed this file; a date stamp sweep is not an update._
 | 2026-10-08 | Audit reproducibility of figures, and record what a basemap is for |
 | 2026-10-08 | Date every documentation file from git history, and check it in the gate |
 | 2026-12-04 | Natural Earth 1:50m measured against the world's countries for the open-access example; the rule unchanged |
+| 2026-12-04 | The rule narrowed by the practitioner: Natural Earth's countries drawn and joined by code on a world map, never measured; built |

@@ -99,6 +99,13 @@ counties. Choosing one reads it from there, as geoBoundaries published it, check
 keeps it on this device, so choosing it again needs no network. The status line says so. Any other level is asked of
 geoBoundaries, as is a held one that cannot be read.
 
+### The world's countries, two ways
+
+**The world's countries** are geoBoundaries' 233 countries, each as its own source drew it: for anything measured.
+**The world's countries, for a world map** are Natural Earth's 242 countries at 1:50 million, drawn for maps of the whole
+world and far lighter (about 100,000 vertices against 1.75 million). They are for a world map whose table is joined by
+country code. A step that measures or places points refuses them and says why; use geoBoundaries' for that.
+
 ### What its units are called
 
 Beside its countries, **Its units are called** says, once, what the area's units are: *provinces*, *districts*. Charts
@@ -125,6 +132,9 @@ encloses no area, and says so.
 
 It does not fetch data by itself. It says *where*; a source widget says *what*.
 
+It does not let a step measure *The world's countries, for a world map*, or place points in them: their outlines are drawn
+for a map at 1:50 million.
+
 A drawn shape is not a jurisdiction. If your result needs to be about a named place, take the
 boundary from a source so the receipt can say whose line it is.
 
@@ -141,6 +151,11 @@ refuses shapes whose interiors overlap, and rings that cross or run along each o
 London** workflows each use their own Soho extent, which is why three of them differ.
 
 ## History
+
+### 2026-12-04 · The world's countries, for a world map (0.16.0)
+
+A second world choice: Natural Earth's countries at 1:50 million, for a map of the world joined by country code. The
+study area records the scale they were drawn for, and a step that measures or places points refuses them.
 
 ### 2026-12-04 · A study area of many parts opens in its map (0.15.1)
 

@@ -136,6 +136,13 @@ meant countries. **Left:** a project file holds each workflow's data inline, so 
 - Where the repository lives, and its name. Creating it is asked first.
 - How often profiles are reviewed.
 
+## The world's countries from Natural Earth, 2026-12-04
+
+The geoBoundaries world hung Edge when the example's study area was opened (1.75 million vertices). The practitioner
+narrowed experiment 52's rule the same day, and the example now maps on Natural Earth's countries at 1:50m: 189 of its
+195 author countries join, against 190, and Puerto Rico, Hong Kong, Macao and Sint Maarten join where they did not.
+Measured and recorded in [52](52-cacheable-basemaps.md).
+
 ## What this does not establish
 
 That a journal's own requirements can be represented at all beyond those an open register already holds. That a
