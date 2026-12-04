@@ -52,12 +52,20 @@ function inspect(file:H5File,wanted?:string):NetcdfGrid{
     chunkRows:data.metadata.chunks?.at(-2)??1,chunkColumns:data.metadata.chunks?.at(-1)??1,bytesPerValue:data.metadata.size??8};
 }
 
-function read(file:H5File,grid:NetcdfGrid,rows:[number,number],columns:[number,number]):(number|null)[]{
+/** THE WINDOW NORTH FIRST, NO DATA AS NaN, IN ONE Float64Array whose buffer is handed to the page, not copied (worker-1,
+ *  the independent review of 2026-12-02): a plain array of numbers and nulls was cloned to the page and then copied
+ *  again into the page's array, 343 MB and 2.4 s at 20 million cells. */
+function read(file:H5File,grid:NetcdfGrid,rows:[number,number],columns:[number,number]):Float64Array{
   const d=file.get(grid.variable);if(!d)throw new Error(`${grid.variable} is not in this file.`);
   const ranges:[number,number][]=grid.time?[[0,1],rows,columns]:[rows,columns];
   const raw=d.slice(ranges),scale=numberAttr(d,'scale_factor')??1,offset=numberAttr(d,'add_offset')??0;
   const fill=numberAttr(d,'_FillValue'),missing=numberAttr(d,'missing_value');
-  return Array.from(raw,v=>{const n=Number(v);return !Number.isFinite(n)||n===fill||n===missing?null:n*scale+offset;});
+  const width=columns[1]-columns[0],height=rows[1]-rows[0],southFirst=grid.dlat>0;
+  if(raw.length!==width*height)throw new Error('The NetCDF window read has the wrong size.');
+  const out=new Float64Array(width*height);
+  for(let r=0;r<height;r++){const from=(southFirst?height-1-r:r)*width;
+    for(let c=0;c<width;c++){const n=Number(raw[from+c]);out[r*width+c]=!Number.isFinite(n)||n===fill||n===missing?NaN:n*scale+offset;}}
+  return out;
 }
 
 let mounted=0;
@@ -73,7 +81,7 @@ self.onmessage=async(event:MessageEvent<NetcdfRequest>)=>{
     const file=new h5wasm.File(`${dir}/${request.file.name}`,'r');
     try{
       if(request.op==='inspect')postMessage({ok:true,grid:inspect(file,request.variable)});
-      else postMessage({ok:true,values:read(file,request.grid,request.rows,request.columns)});
+      else{const values=read(file,request.grid,request.rows,request.columns);postMessage({ok:true,values},{transfer:[values.buffer]});}
     }finally{file.close();try{FS.unmount(dir);}catch{/* already gone */}}
   }catch(error){postMessage({ok:false,error:error instanceof Error?error.message:String(error)});}
 };
