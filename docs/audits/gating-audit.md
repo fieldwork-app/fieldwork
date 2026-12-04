@@ -290,6 +290,23 @@ Some are expected (the blank canvas, a map image only a person can choose); othe
 "Who fell ill?" and "Who were the cases?" stop on a column their table does not have, and two workflows stop because
 Node has no store for a PDF reference.
 
+## Measured 2026-12-04: Brazil dengue from scratch, step by step
+
+The second of the three. `FIELDWORK_STEP_TIMES` (tests/manual-runner.mjs) writes each manual step's milliseconds; run
+alone in Chromium, the test's 861 steps took 383 s. The runs themselves, 15 of them, took 31 s; connecting 117 s
+(85 connections, each after a Tidy and a fixed 400 ms wait), clicks 92 s, fills 62 s. One workflow of six, *Across
+sixteen years*, took 238 s, and in it a click or a fill grew from under half a second at its start to two at its end.
+
+The slow steps were in Relate's dialog: each **+ Add a shift** and each shift's value, 2 to 4 s. The dialog plans the
+join again on every change, and planned every shift again each time. That is Fieldwork's cost, not the test's: a
+practitioner typing those values waits the same. Now each shift is planned once for the same two tables and request
+and read back after (`relateAtShifts`, src/relate-table.ts; tests/relate-shifts-kept.test.mjs checks that what is read
+back is what planning again gives). After, the same run: the 29 shift clicks and fills 31.0 s against 74.1 s (mean
+1.1 s against 2.6 s); the test's steps 348 s against 383 s, the test 5.9 minutes against 6.5.
+
+**Left:** a shift change still takes about a second, the rest of the dialog's redraw over sixteen years of rows; and
+the 400 ms wait in each of the 85 connections, 34 s of the test, which a wait for the tidied canvas could replace.
+
 ## What this does not establish
 
 - That the slow tests rarely catch defects. One window of 37 gates over four days is not a rate.

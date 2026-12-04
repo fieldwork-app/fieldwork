@@ -171,6 +171,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      and Kosovo, 248 units; every author country joins (History entry amended).
      Tabular data 0.26.3 (the practitioner, 2026-12-04, the Salmonella example's card): the card names the columns that
      fit in two lines, then "and N more"; every column in the hover box (History entry written; wording for review).
+     Relate a column 0.16.1 (the gating audit, 2026-12-04): each shift planned once for the same two tables; a shift
+     change 1.1 s against 2.6 s on Brazil's sixteen years (History entry written).
      Manual pages: numbered lists, tables and paragraphs inside a step, code blocks, quotations and repository links
      compiled; `validate:manual` fails on markdown left as text.
   0. **0.213, first: how fast each worked example loads, and what slows it** (the practitioner, 2026-12-03: *"We should
