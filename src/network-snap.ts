@@ -75,7 +75,7 @@ export function snapToNetwork(
       geometry:{type:'Point',coordinates:[...nearest.coordinates] as Position}};
   });
   const distances=features.map(f=>f.properties.snapDistanceM as number);
-  const greatest=Math.max(...distances);
+  const greatest=distances.reduce((most,d)=>Math.max(most,d),-Infinity);
   const distinct=new Set(features.map(f=>f.properties.networkNodeId as string)).size;
   const notes=[
     `${features.length} site${features.length===1?'':'s'} snapped to ${distinct} network node${distinct===1?'':'s'}, measured in ${projection.crs}.`,

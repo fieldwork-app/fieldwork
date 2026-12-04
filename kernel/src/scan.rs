@@ -80,7 +80,7 @@ fn grow(bytes: usize) -> bool {
         // written over 80,060 of 100,000 of its values). Nothing is copied: the caller writes the inputs after this.
         let end = core::arch::wasm32::memory_size(0) * PAGE;
         let extend = CAPACITY > 0 && BASE + CAPACITY == end;
-        let pages = if extend { (bytes - CAPACITY + PAGE - 1) / PAGE } else { (bytes + PAGE - 1) / PAGE };
+        let Some(pages) = (if extend { bytes - CAPACITY } else { bytes }).checked_add(PAGE - 1).map(|b| b / PAGE) else { return false };
         let old = core::arch::wasm32::memory_grow(0, pages);
         if old == usize::MAX {
             return false;

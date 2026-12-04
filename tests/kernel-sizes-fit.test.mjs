@@ -26,6 +26,13 @@ for(const [name,args] of Object.entries(shapes))
     let answer;try{answer=k[name](...args);}catch(error){answer=`threw ${error.message}`;}
     assert.equal(answer,0);
   });
+// Copilot's review of PR #19, 2026-12-04: a size just under 4 GiB passed the check, and rounding it up to whole 64 KiB
+// pages wrapped to no pages at all: the prepare said yes with nothing held. 32 x 134,217,727 + 8 bytes is under 2^32.
+test('cells_prepare(134217727) is just under 4 GiB, rounds past it to whole pages, and is refused',async()=>{
+  const k=(await WebAssembly.instantiate(wasm,{})).instance.exports;
+  let answer;try{answer=k.cells_prepare(134217727);}catch(error){answer=`threw ${error.message}`;}
+  assert.equal(answer,0);
+});
 test('a shape that fits is still taken',async()=>{
   const k=(await WebAssembly.instantiate(wasm,{})).instance.exports;
   assert.equal(k.density_prepare(10,100,100),1);

@@ -75,8 +75,9 @@ test('rejected imports leave the current workflow and completed results intact',
     const invalid=singleLayer();mutate(invalid);await upload(page,invalid);
     await expect(page.locator('#toast')).toContainText(message);
     assert.deepEqual(await saved(page),before);
-    await runOpened(page);
-  await page.locator('[data-view="results"]').click();
+    // Passive on purpose (Copilot's review of PR #19): nothing is pressed, so results an import cleared would show here.
+    await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete');
+    await page.locator('[data-view="results"]').click();
     await expect(page.getByRole('tab',{name:'Regression map'})).toBeVisible();
   }
 });

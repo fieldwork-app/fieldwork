@@ -14,12 +14,12 @@ shown in a local build is not a claim that it has been published.
   Notes tab runs what it opens.
 - **The kernel's right results** (an independent review's kernel findings, each with a test that failed first): the
   stratified exact odds ratio held in logarithms; the scan's memory its own; exact tests refusing counts past 2^53; a
-  declared action's start in 64 bits; every prepare refusing a size past 4 GiB; a bandwidth with no finite surface
+  declared action's start in 64 bits; every prepare refusing a size past 4 GiB, counted in whole pages; a bandwidth with no finite surface
   refused; the Poisson log-likelihood holding outcomes that are not whole.
 - **Repeated work removed:** the nearest junction by grid cell (10,000 sites, 31.8 s to 0.07 s); a network loaded once
   for all its origins (1,000 origins, 67 s to 3.8 s); the edit log replayed by version (200,000 edits, 38 s to 26 ms);
   reopening a large example without copying and fingerprinting the world boundary over and over.
-- **Limits found, not chosen:** three caps removed (sites snapped, reachability origins, Data quality's versions); a
+- **Limits found, not chosen:** three caps removed (sites snapped, 250,000 of them in one layer, reachability origins, Data quality's versions); a
   polygon layer holds 6 million vertices, set below the brink found; the map takes 250,000 points; RULE_CEILING kept
   after its trial. Four silent cuts removed: notes past 200, long publication and plan parts, and a pin's long captions are read back whole.
 - **Map 0.51.1:** a basemap in a world figure sits under the countries, drawn in bands of a degree of latitude or less.

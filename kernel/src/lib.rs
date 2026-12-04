@@ -19,7 +19,8 @@ fn panic(_info: &PanicInfo) -> ! {
 /// arithmetic wrapped past 4 GiB to a small number and said yes. Each prepare first bounds its bytes here, in 128 bits,
 /// from above: every term is at least zero, so a bound under 2^32 keeps each partial sum it computes under it too.
 pub(crate) fn fits(bytes: u128) -> bool {
-    bytes < 1u128 << 32
+    // Memory is taken in whole 64 KiB pages, so a size must still fit once rounded up to one (Copilot's review of PR #19).
+    bytes + 65_535 < 1u128 << 32
 }
 
 pub mod glm;
