@@ -74,7 +74,7 @@ export function referenceList(entries:readonly CitingEntry[],
   /** The project's own notes, whose cited works come first, numbered in the order they are met. */
   notes:readonly Note[]=[]):ReferenceEntry[] {
   const works=new Map<string,ReferenceEntry>();
-  for(const note of notes)if(note.kind==='authored')for(const work of note.works??[]){
+  for(const note of notes)if(note.kind==='authored'||note.kind==='quoted')for(const work of note.works??[]){
     const key=workKey(work);
     if(works.has(key))continue;
     const rendered=renderCitation({licence:'unstated',citation:work.citation,published:work.published,

@@ -303,7 +303,7 @@ export function notesPanel(notes:readonly Note[],
   // carries one number in both. Placed at the end of the note's last paragraph.
   const numberOf=new Map<string,number>(references.flatMap((entry,at)=>entry.workKey?[[entry.workKey,at+1] as const]:[]));
   const cite=(html:string,note:Note)=>{
-    const numbers=note.kind==='authored'?[...new Set((note.works??[]).map(w=>numberOf.get(workKey(w))).filter(Boolean))]:[];
+    const numbers=note.kind==='authored'||note.kind==='quoted'?[...new Set((note.works??[]).map(w=>numberOf.get(workKey(w))).filter(Boolean))]:[];
     if(!numbers.length)return html;
     const marker=` <span class="notes-cite" data-cites="${numbers.join(',')}">[${numbers.join(', ')}]</span>`;
     const at=html.lastIndexOf('</p>');

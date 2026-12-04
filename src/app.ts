@@ -5258,6 +5258,11 @@ function renderNotesView(){
       const tagged={...note,workflowKey:entry.workflowKey};
       derived.push(tagged as Note);of.set(noteKey(tagged as Note),entry);
     }
+    // PASSAGES KEPT IN APPRAISE WORKS and the notes written from them, beside the sources (experiment 240, step 4).
+    for(const note of entry.kept??[]){
+      const tagged={...note,workflowKey:entry.workflowKey} as Note;
+      derived.push(tagged);of.set(noteKey(tagged),entry);
+    }
   }
   // A NODE LABEL IS RESOLVED IN THE WORKFLOW THAT PRODUCED THE NOTE, not in the open one. A node
   // id repeats across a project -- South London has `table-viii` in three workflows -- so reading
@@ -5430,7 +5435,7 @@ function renderNotesView(){
   };
   // THE WORKS THIS PROJECT CITES, assembled from the entries rather than stored beside them.
   const references=referenceList(entries.map(e=>
-    ({workflowName:e.workflowName,machined:e.machined,derived:e.derived})),(project?.notes||[]) as Note[]);
+    ({workflowName:e.workflowName,machined:e.machined,derived:e.derived})),[...(project?.notes||[]),...entries.flatMap(e=>e.kept??[])] as Note[]);
   $('#notes-view').innerHTML=notesPanel(project?.notes||[],machined,
     labelOf,esc,derived,sourceOf,
     // AND HOW MANY THERE ARE AT ALL, so the control can tell a project whose workflows have all

@@ -37,7 +37,8 @@ not retrieved, excluded at full text, or included. A work you have not decided i
    licence, your name and the time, and marked in the text. Under each kept passage, write your own note from it, a
    précis, a paraphrase or a comment, and press **Keep the note**. When the text is read again, each passage says
    whether it was found again in that copy. If Europe PMC cannot be reached just then, Fieldwork says so; try again in
-   a few minutes.
+   a few minutes. After a run, each kept passage is on the Notes board as a quote, and your note from it beside it,
+   both under Introduction and both citing the work, which is then in References.
 8. Changed your mind? Decide again. The new decision is the one in force, and the earlier one stays, listed under the
    stage.
 9. **Give the included works only** makes the table hold only the included works.
@@ -60,10 +61,14 @@ duplicate not caught by DOI. A full text you could not get is not one of them: i
   not let one site read another site's page.
 - It does not decide anything itself. Every decision is a person's.
 - It writes no note for you: the note from a kept passage is in your words.
-- Kept passages and their notes do not yet reach the Notes or the write-up.
 - It does not check that a DOI leads to the work it names.
 
 ## History
+
+### 2026-12-04 · Kept passages and their notes reach the Notes and References (0.4.0)
+
+After a run, each passage kept from a full text is a quote on the Notes board, and the note you wrote from it is your
+note about that quote. Both are placed under Introduction and both cite the work, which is listed in References.
 
 ### 2026-12-04 · A decision is kept as it is made; Apply gives the decisions to the steps after (0.3.0)
 

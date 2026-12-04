@@ -30,7 +30,7 @@
  *  expects the step's name. The label is resolved when the note is stored, where the workflow
  *  that produced it is still in hand.
  */
-import type {DerivedNote,MachinedNote} from './notes.js';
+import type {DerivedNote,MachinedNote,QuotedNote,AuthoredNote} from './notes.js';
 
 export const WRITE_UP_STORE='fieldwork-write-up-v1';
 
@@ -58,6 +58,8 @@ export interface WriteUpEntry {
   build?:string;
   machined:MachinedNote[];
   derived:DerivedNote[];
+  /** Passages kept in Appraise works and the notes written from them (experiment 240, step 4). */
+  kept?:(QuotedNote|AuthoredNote)[];
   /** Node id to the label the practitioner gave it, for the steps these notes name. */
   labels:Record<string,string>;
 }
@@ -82,7 +84,9 @@ export function readWriteUp(raw:string|null,build?:string):WriteUp{
       n=>n&&typeof n==='object'&&(n as MachinedNote).kind==='machined'&&text((n as MachinedNote).text)):[];
     const derived=Array.isArray(entry.derived)?entry.derived.filter(
       n=>n&&typeof n==='object'&&(n as DerivedNote).kind==='derived'&&text((n as DerivedNote).text)):[];
-    if(!machined.length&&!derived.length)continue;
+    const kept=Array.isArray(entry.kept)?entry.kept.filter(n=>n&&typeof n==='object'
+      &&((n.kind==='quoted'&&text(n.quote))||(n.kind==='authored'&&text(n.text)))):[];
+    if(!machined.length&&!derived.length&&!kept.length)continue;
     // Written by a different build of this application, so the words may no longer be what the
     // widgets would write. Dropped, and reported as not run. An entry with no build recorded
     // predates this field and is dropped for the same reason.
@@ -91,7 +95,7 @@ export function readWriteUp(raw:string|null,build?:string):WriteUp{
       workflowName:text(entry.workflowName)||key,
       runId:text(entry.runId),runAt:text(entry.runAt),
       ...(text(entry.build)?{build:text(entry.build)}:{}),
-      machined:machined as MachinedNote[],derived:derived as DerivedNote[],
+      machined:machined as MachinedNote[],derived:derived as DerivedNote[],...(kept.length?{kept}:{}),
       labels:entry.labels&&typeof entry.labels==='object'&&!Array.isArray(entry.labels)
         ?Object.fromEntries(Object.entries(entry.labels as Record<string,unknown>)
           .filter(([,v])=>text(v)).map(([k,v])=>[k,text(v)]))
@@ -103,12 +107,12 @@ export function readWriteUp(raw:string|null,build?:string):WriteUp{
 /** The entry one finished run contributes. Returns null where it contributed no prose, so a
  *  workflow of inputs and a map writes nothing rather than an empty row. */
 export function entryForRun(workflowKey:string,workflowName:string,
-  run:{runId?:string;machined?:Record<string,MachinedNote[]>;derived?:DerivedNote[]},
+  run:{runId?:string;machined?:Record<string,MachinedNote[]>;derived?:DerivedNote[];kept?:(QuotedNote|AuthoredNote)[]},
   labelOf:(nodeId:string)=>string|undefined,at:string,build?:string):WriteUpEntry|null{
   const machined=Object.entries(run.machined||{})
     .flatMap(([nodeId,list])=>(list||[]).map(note=>({...note,nodeId})));
-  const derived=[...(run.derived||[])];
-  if(!machined.length&&!derived.length)return null;
+  const derived=[...(run.derived||[])],kept=[...(run.kept||[])];
+  if(!machined.length&&!derived.length&&!kept.length)return null;
   const labels:Record<string,string>={};
   for(const note of [...machined,...derived]){
     const id=note.nodeId;
@@ -117,7 +121,7 @@ export function entryForRun(workflowKey:string,workflowName:string,
     if(label)labels[id]=label;
   }
   return {workflowKey,workflowName,runId:text(run.runId),runAt:at,
-    ...(text(build)?{build:text(build)}:{}),machined,derived,labels};
+    ...(text(build)?{build:text(build)}:{}),machined,derived,...(kept.length?{kept}:{}),labels};
 }
 
 /** THE WRITE-UP OF ONE PROJECT: every workflow of it that has run, in the project's own workflow

@@ -199,6 +199,11 @@ export interface QuotedNote {
   quote:string;
   /** Other notes this one stands with: the edges of the composition. */
   relatesTo?:NoteId[];
+  /** THE WORK THE WORDS ARE FROM, where Fieldwork kept them from it (experiment 240, step 4): listed in References. */
+  works?:CitedWork[];
+  /** The step that kept it, and its workflow, for a passage kept in Appraise works. */
+  nodeId?:string;
+  workflowKey?:string;
 }
 
 /** Prose a widget generated for a part of a write-up, rather than for the interface.
@@ -471,7 +476,8 @@ export function readNotes(raw:unknown):{notes:Note[]; unreadable:number}{
       notes.push({kind:'quoted',id,section,quote,
         ...(text(entry.fn)?{fn:text(entry.fn)}:{}),
         ...(text(entry.establishes)?{establishes:text(entry.establishes)}:{}),
-        ...(edges(entry.relatesTo).length?{relatesTo:edges(entry.relatesTo)}:{})});
+        ...(edges(entry.relatesTo).length?{relatesTo:edges(entry.relatesTo)}:{}),
+        ...(worksOf(entry.works).length?{works:worksOf(entry.works)}:{})});
       continue;
     }
     if(entry.kind==='derived'){

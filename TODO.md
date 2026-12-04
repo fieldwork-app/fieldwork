@@ -188,6 +188,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      alike: 5 million requests a month free for non-commercial use, attribution to OpenStreetMap and CARTO, no tile
      cached on a device past 30 days. Pins and density panels keep the raster tiles (History entry written; wording for
      review). Not yet seen with the practitioner's key on the published address.
+     Appraise works 0.4.0 (experiment 240, step 4): kept passages are quotes on the Notes board, their notes the
+     person's notes about them, both citing the work, which is in References (History entry written; manual sentence and
+     240's step 4 section for review).
      A project backup carries data more than one step reads once, by digest, beside the workflows (no widget; a release
      note): the open-access example's workflow three times in one project, 151.8 MB before and 50.6 MB after. A PDF or
      raster window two workflows attach is still in each one's bundle. A Node script or test that reads a project file's

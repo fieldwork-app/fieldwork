@@ -78,7 +78,7 @@ import {machinedNoteFacts}
 // caption: that is the author's, and 141 records why.
 import {tableDescriptionNote,mapDescriptionNote,chartDescriptionNote,publishedArtifactFacts,
   type PublishedArtifact} from './artifact-notes.js';
-import {derivedNotes} from './notes-derived.js';
+import {derivedNotes,keptPassageNotes} from './notes-derived.js';
 import type {MachinedNote} from './notes.js';
 import {STEP_RUNNERS} from './step-runners.js';
 import {migrateGroupTableNulls} from './group-table.js';
@@ -1747,6 +1747,11 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
     if(!said)continue;
     (machined[node.id]??=[]).push({kind:'machined',id:`${node.id}:method`,section:'Methods',fn:'method',nodeId:node.id,text:said.method.trim()});
   }
+  // THE PASSAGES KEPT IN APPRAISE WORKS, cited from the works its table carries (experiment 240, step 4).
+  const kept=workflow.nodes.filter(n=>n.type==='appraise_works'&&values.has(n.id)).flatMap(n=>{
+    const table=values.get(n.id) as {literature?:{works?:import('./literature-search.js').Work[]}}|undefined;
+    return keptPassageNotes(n.id,(n.params as {appraisal?:import('./appraise-works.js').Appraisal}).appraisal,
+      new Map((table?.literature?.works??[]).map(w=>[w.key,w])),workflow.workflowKey);});
   return {...provenance,alerts,outputs,trace,receipts,runId,engine:'EYE-JS 21.1.24 (WASM)',runAt:new Date().toISOString(),
     ...(Object.keys(tables).length?{tables}:{}),
     ...(Object.keys(pointColumns).length?{pointColumns}:{}),
@@ -1765,7 +1770,8 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
     // THE SOURCES THIS WORKFLOW CITES, read back from what its inputs declare rather than asked
     // for again. Experiment 141, trying the design on a real write-up: "References are the one
     // section a workflow can write by itself."
-    ...(sources.length?{derived:sources}:{})};
+    ...(sources.length?{derived:sources}:{}),
+    ...(kept.length?{kept}:{})};
 }
 
 /** DERIVE A VALUE, RETIRED INTO APPLY RULESET (experiment 188, 2026-11-08). One rule for every record: the same two
