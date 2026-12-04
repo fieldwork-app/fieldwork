@@ -295,6 +295,36 @@ needs no new renderer, since the application already draws polygon geometry to S
 It is the cheapest honest improvement in this record and the one least coupled to
 anything else.
 
+## Natural Earth 1:50m against the world's countries, measured 2026-12-04
+
+The practitioner, after the open-access example's study area hung Edge: *"For the whole world boundaries, can we just
+use natural earth? Thoughts?"* The example's map draws its works by the countries of their authors' institutions,
+joined **by code**: nothing is measured from the outlines, and no point is placed in one. Measured, not yet decided.
+The rule above is unchanged.
+
+| | geoBoundaries, simplified ADM0 (now) | Natural Earth 1:50m countries, 5.1.2 |
+| --- | --- | --- |
+| Units | 233 | 242 |
+| Polygons | 31,309 | 1,620 |
+| Vertices | 1,747,868 | 99,613 |
+| Licence | two parts, kept apart by licence | public domain |
+| Borders | each country's own claim; some overlap | as on the ground, drawn as a cartographic choice |
+
+`ne_50m_admin_0_countries.geojson`, 3,083,490 bytes, SHA-256 `3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb`, from
+nvkelso/natural-earth-vector at v5.1.2. Its small states are there (Singapore, Bahrain, Malta, the Maldives, Mauritius,
+Barbados, Hong Kong), which 1:110m, bundled, lacks.
+
+**The codes.** `ISO_A3` is -99 for France and Norway; `ISO_A3_EH` gives them, and is -99 only for Somaliland, Kosovo,
+Northern Cyprus and the Siachen Glacier. Australia's code is on three features (the mainland, its Indian Ocean
+territories, Ashmore and Cartier). Of the example's 195 country codes on 140,770 authorships, 190 are on a 1:50m
+feature by `ISO_A2_EH`. Not there: French Guiana 75, Réunion 47, Guadeloupe 23, Martinique 5, all drawn within France,
+and Gibraltar 2: 152 authorships, 0.1%.
+
+**What it would take to use:** the rule above narrowed, by the practitioner, for outlines drawn and joined by code on a
+world map and never measured; a decision on the five codes Natural Earth has no outline for; the file held, pinned by
+digest, in the boundaries repository. **Not established:** how the example opens, runs and draws with it; whether its
+borders read as intended to the people the map is for.
+
 ## Competency questions
 
 Answerable, if this is adopted:
@@ -335,3 +365,4 @@ changed this file; a date stamp sweep is not an update._
 | 2026-10-08 | Answer whether basemaps need a widget: no, on a rule that generalises |
 | 2026-10-08 | Audit reproducibility of figures, and record what a basemap is for |
 | 2026-10-08 | Date every documentation file from git history, and check it in the gate |
+| 2026-12-04 | Natural Earth 1:50m measured against the world's countries for the open-access example; the rule unchanged |
