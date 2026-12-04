@@ -1,6 +1,6 @@
 # Study area
 
-_Created 2026-10-19 · Updated 2026-12-03_
+_Created 2026-10-19 · Updated 2026-12-04_
 
 **An input widget.** It defines where your work takes place: one shape, kept on this device, that
 every later step can be scoped to.
@@ -141,6 +141,11 @@ refuses shapes whose interiors overlap, and rings that cross or run along each o
 London** workflows each use their own Soho extent, which is why three of them differ.
 
 ## History
+
+### 2026-12-04 · A study area of many parts opens in its map (0.15.1)
+
+**Configure…** on the world's countries, 31,309 parts, held the page and then closed it. The map now draws all the parts
+on one canvas, and opens in a few seconds.
 
 ### 2026-12-04 · One Configure… (0.15.0)
 

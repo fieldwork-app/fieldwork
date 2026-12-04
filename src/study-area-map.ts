@@ -125,6 +125,10 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
   L.control.scale({imperial:false}).addTo(map);
   const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,noWrap:true,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'});
   const shapes=L.layerGroup().addTo(map),handles=L.layerGroup().addTo(map);
+  // ONE CANVAS FOR EVERYTHING THIS MAP DRAWS (the practitioner, 2026-12-04: "Loading the world study area for literature
+  // example hangs Edge"). Each part had been given its own L.canvas(), a canvas the size of the map: the world's countries
+  // are 31,309 parts, and Configure… held the page for more than 30 s and then crashed the tab in Chromium, measured.
+  const canvas=L.canvas();
   /** USE A STUDY AREA THIS PROJECT ALREADY HAS, as a fifth source of a shape.
    *
    *  The practitioner, 2026-10-31, asked for this on the dialog's TOP ROW. It is here instead, on
@@ -211,7 +215,7 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
     const opacity=rasterControls.querySelector<HTMLInputElement>('#raster-preview-opacity')!;opacity.oninput=()=>overlay.setOpacity(Number(opacity.value)/100);
     rasterControls.querySelector<HTMLButtonElement>('#raster-preview-fit')!.onclick=()=>{const b=L.latLngBounds(bounds);if(geometry){const g=geometryBounds(geometry);b.extend([[g[1],g[0]],[g[3],g[2]]]);}map.fitBounds(b,{padding:[25,25],maxZoom:19});};
   }
-  if(context.boundary&&node.params.source!=='drawn')L.geoJSON(context.boundary,{renderer:L.canvas(),interactive:false,style:{color:'#68877b',dashArray:'5 5',fillOpacity:.05}} as L.GeoJSONOptions).addTo(map);
+  if(context.boundary&&node.params.source!=='drawn')L.geoJSON(context.boundary,{renderer:canvas,interactive:false,style:{color:'#68877b',dashArray:'5 5',fillOpacity:.05}} as L.GeoJSONOptions).addTo(map);
   if(context.point?.coordinates){const p=context.point.coordinates,label=document.createElement('span');label.textContent=context.point.name+' · record under review';L.circleMarker([p[1],p[0]],{radius:7,color:'#ad6027',fillOpacity:1}).bindTooltip(label,{permanent:true,direction:'top'}).addTo(map);}
   const message=(text:string)=>$('#area-feedback').textContent=text;
   const tileStatus=()=>{$('#area-tile-status').textContent=!$('#area-online').checked?'Basemap off · geometry stays local':!navigator.onLine?'Offline · saved geometry remains available':failed?'Some map tiles are unavailable · geometry editing still works':loaded?'Online map · OpenStreetMap':'Loading online map…';};
@@ -394,13 +398,16 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
   function drawCountryOutline(){
     const el=$('#area-map');
     if(!outline){delete el.dataset.countryOutline;return;}
-    L.geoJSON(outline.geometry as Boundary,{renderer:L.canvas(),interactive:false,
+    L.geoJSON(outline.geometry as Boundary,{renderer:canvas,interactive:false,
       style:{color:'#3d4f5c',weight:1.5,dashArray:'6 4',fill:false}} as L.GeoJSONOptions).addTo(shapes);
     el.dataset.countryOutline='drawn';
   }
   function drawParts(g:Boundary,label?:HTMLElement){
     const parts=partsOf(g);
     let labelled=false,pins=0;
+    // The parts large enough to see are drawn as ONE layer, and the first of them carries the label; the small ones are
+    // pins, on the same canvas.
+    const drawn:Position[][][]=[];let first:Position[][]|undefined;
     for(const rings of parts){
       const ring=rings[0];
       let w=Infinity,s2=Infinity,e=-Infinity,n2=-Infinity;
@@ -410,20 +417,19 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
       if(across<PIN_BELOW_PX){
         pins++;
         const at=representativePoint(ring);
-        const pin=L.circleMarker(ll(at),{radius:6,color:'#176b59',weight:2,fillColor:'#5a9b7f',fillOpacity:.9})
+        const pin=L.circleMarker(ll(at),{renderer:canvas,radius:6,color:'#176b59',weight:2,fillColor:'#5a9b7f',fillOpacity:.9})
           .addTo(shapes);
         if(label&&!labelled){pin.bindTooltip(label,{permanent:true,direction:'top',className:'area-map-label'});labelled=true;}
-      }else{
-        // CANVAS, not SVG. A published jurisdiction is tens of thousands of vertices -- North
-        // Kivu is 16,548 -- and an SVG path that long is what makes applying one feel like a
-        // hang: measured 2026-10-20, the JavaScript in Apply totals 400 ms while the wall clock
-        // is 8.3 s, and the difference is the browser painting this path. The same change the
-        // street network needed, for the same reason.
-        const shape=L.geoJSON({type:'Polygon',coordinates:rings} as Boundary,
-          {renderer:L.canvas(),style:{color:'#176b59',weight:2,fillColor:'#5a9b7f',fillOpacity:.2}} as L.GeoJSONOptions).addTo(shapes);
-        if(label&&!labelled){shape.bindTooltip(label,{permanent:true,direction:'center',className:'area-map-label'});labelled=true;}
-      }
+      }else if(label&&!labelled&&!first){first=rings as Position[][];labelled=true;}
+      else drawn.push(rings as Position[][]);
     }
+    // CANVAS, not SVG. A published jurisdiction is tens of thousands of vertices -- North Kivu is 16,548 -- and an SVG
+    // path that long is what made applying one feel like a hang: measured 2026-10-20, the JavaScript in Apply totals
+    // 400 ms while the wall clock is 8.3 s, and the difference is the browser painting this path.
+    const style={color:'#176b59',weight:2,fillColor:'#5a9b7f',fillOpacity:.2};
+    if(drawn.length)L.geoJSON({type:'MultiPolygon',coordinates:drawn} as Boundary,{renderer:canvas,style} as L.GeoJSONOptions).addTo(shapes);
+    if(first)L.geoJSON({type:'Polygon',coordinates:first} as Boundary,{renderer:canvas,style} as L.GeoJSONOptions).addTo(shapes)
+      .bindTooltip(label!,{permanent:true,direction:'center',className:'area-map-label'});
     const el=$('#area-map');
     el.dataset.drawnParts=String(parts.length);
     el.dataset.drawnPins=String(pins);

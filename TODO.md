@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-03_
+_Created 2026-10-10 · Updated 2026-12-04_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -161,6 +161,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      written; the panel and manual wording changed minimally, for the practitioner to review).
      Appraise works 0.2.1 (the practitioner, 2026-12-04, on Edge for Windows): the decision's reasons stay ticked;
      Apply with new decisions reminds to back up a project with no copy; a tag on each decided work's row (History entry written).
+     Study area 0.15.1 (the practitioner, 2026-12-04, Edge hung on the open-access example): the map dialog draws on one
+     canvas, its visible parts as one layer (History entry written).
+     Manual pages: numbered lists, tables and paragraphs inside a step, code blocks, quotations and repository links
+     compiled; `validate:manual` fails on markdown left as text.
   0. **0.213, first: how fast each worked example loads, and what slows it** (the practitioner, 2026-12-03: *"We should
      time how fast worked examples load and figure out what can slow them down. Speed on the browser, and on a
      browser-based app, and the breadth of things we can do with it, convinces people of the worth of our project."*).

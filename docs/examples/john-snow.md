@@ -1,6 +1,6 @@
 # John Snow: two catchment worked examples
 
-_Created 2026-10-07 · Updated 2026-11-18_
+_Created 2026-10-07 · Updated 2026-12-04_
 
 Open **1 · John Snow Voronoi catchments** or **2 · John Snow network isochrones** in Workspace. Local links: [Voronoi](http://127.0.0.1:4173/?example=snow-voronoi) and [Isochrones](http://127.0.0.1:4173/?example=snow-isochrone). Each workspace saves separately. Source data are bundled; initial execution and subsequent replay need no data-service request.
 
