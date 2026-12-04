@@ -1,6 +1,6 @@
 # Audit — the release gate
 
-_Created 2026-11-19 · Updated 2026-11-23_
+_Created 2026-11-19 · Updated 2026-12-04_
 
 Asked by the practitioner on 2026-11-19, while gate 219 ran: *"Why does gate 219 take that long?"*, then *"Maybe
 conditional gates, where things will likely fail given the updates?"*, and, on the proposal to write it up as an
@@ -263,6 +263,66 @@ on a loaded runner. No WebKit test failed on the service worker at one worker.
 - Whether the workflow edit that two workers need is wanted: `pages.yml` is not the one workflow that may be edited.
 - That a file-to-widget map read from release records is complete: a widget whose record leaves out a file would be
   skipped silently, as before.
+
+## Measured 2026-12-04: the checks at once
+
+The practitioner, 2026-12-03: *"How can we make the gate more efficient?"*, then *"Yes to 1-3"*: (1) the validators run
+at once, (2) Brazil dengue from scratch profiled, (3) 5 and 6 workers tried. This is (1).
+
+**Before**, on the 14-core machine, the 37 checks between the build and the browser tests, one after another: 139 s.
+Three took 127 s of it: `validate:sentence-numbers` 56 s, the unit tests 46 s, `validate:fixtures` 25 s. The other 34
+took 12 s together, most of each the start of a Node process.
+
+**What changed.** `scripts/run-checks.mjs` runs the checks `check` and `check:fast` name, as many at once as the machine
+has processors, the three slow ones first, each as package.json spells it without npm's start-up. A failure shows that
+check's whole output; every check runs to its end, so one failure does not hide another. Read first: none of the 37
+writes a file in check mode (each script that can write does so only under `--write`, and the fixtures only without
+`--dry-run`). `validate:parity -- --quiet` became `validate:parity:quiet`, a named script.
+
+**After**, the same 37: **71 s**, 186 s of their times added up, since they share the processors. `check:fast` (34
+checks) ran end to end in 51.5 s, its checks in 48 s. The gate now waits for `validate:sentence-numbers` alone, and
+within it for three workflows, each run twice: syndromic surveillance's NSSP syndromes matched to each visit (16.6 s),
+its norovirus definition (8.6 s) and the open-access example (8.0 s). Making those faster is work on Fieldwork itself,
+and shortens a practitioner's run as well as the gate.
+
+**Seen on the way, not changed:** 17 of the workflows `validate:sentence-numbers` reads are not run, and so not checked.
+Some are expected (the blank canvas, a map image only a person can choose); others are not: Oswego's and Sierra Leone's
+"Who fell ill?" and "Who were the cases?" stop on a column their table does not have, and two workflows stop because
+Node has no store for a PDF reference.
+
+## Measured 2026-12-04: Brazil dengue from scratch, step by step
+
+The second of the three. `FIELDWORK_STEP_TIMES` (tests/manual-runner.mjs) writes each manual step's milliseconds; run
+alone in Chromium, the test's 861 steps took 383 s. The runs themselves, 15 of them, took 31 s; connecting 117 s
+(85 connections, each after a Tidy and a fixed 400 ms wait), clicks 92 s, fills 62 s. One workflow of six, *Across
+sixteen years*, took 238 s, and in it a click or a fill grew from under half a second at its start to two at its end.
+
+The slow steps were in Relate's dialog: each **+ Add a shift** and each shift's value, 2 to 4 s. The dialog plans the
+join again on every change, and planned every shift again each time. That is Fieldwork's cost, not the test's: a
+practitioner typing those values waits the same. Now each shift is planned once for the same two tables and request
+and read back after (`relateAtShifts`, src/relate-table.ts; tests/relate-shifts-kept.test.mjs checks that what is read
+back is what planning again gives). After, the same run: the 29 shift clicks and fills 31.0 s against 74.1 s (mean
+1.1 s against 2.6 s); the test's steps 348 s against 383 s, the test 5.9 minutes against 6.5.
+
+**Left:** a shift change still takes about a second, the rest of the dialog's redraw over sixteen years of rows; and
+the 400 ms wait in each of the 85 connections, 34 s of the test, which a wait for the tidied canvas could replace.
+
+## Measured 2026-12-04: four, five and six workers
+
+The third of the three. The full Chromium suite, 794 tests passed and 17 skipped, on the same build, one run each, on the
+14-core machine with nothing else running:
+
+| Workers | Time | Failed |
+| --- | --- | --- |
+| 4 | 15.4 min | 0 |
+| 5 | 13.6 min | 0 |
+| 6 | 12.9 min | 0 |
+
+Six saved 2.5 minutes of the browser tests, 16%, with no test failing for running beside another; 8 had been too
+many on 2026-11-19 (one failure). One run of each says nothing about how often six would fail where four would not.
+
+**Decided 2026-12-04:** the practitioner chose six, `scripts/gate.sh`'s default now; a test that fails only at six
+sends it back to four, recorded here.
 
 ## What this does not establish
 

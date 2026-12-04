@@ -24,6 +24,7 @@ import {geodesicCircle,geodesicMetres} from './earth.js';
 import {KERNEL_BASE64} from './kernel-bytes.js';
 import type {Kernel} from './kernel.js';
 import type {PointCollection,Position} from './types.js';
+import {lowest,highest} from './extremes.js';
 
 export interface ScanSettings {
   dateField:string;
@@ -114,7 +115,7 @@ export function spaceTimeScan(points:PointCollection,s:ScanSettings,onProgress?:
   }
   const n=read.length;
   if(n<4)throw new Error(`A space-time scan needs at least 4 cases with a date and a location; ${n} have both.`);
-  const first=startMs??Math.min(...read.map(r=>r.ms)),last=endMs??Math.max(...read.map(r=>r.ms));
+  const first=startMs??lowest(read.map(r=>r.ms)),last=endMs??highest(read.map(r=>r.ms));
   const width=(s.unit==='week'?7:1)*DAY;
   const bins=Math.floor((last-first)/width)+1;
 
@@ -296,10 +297,11 @@ function inWorker(points:PointCollection,settings:ScanSettings,replay:boolean,on
   if(replay)return replayInWorkers(points,settings,onProgress);
   return oneWorker({points,settings},onProgress) as Promise<ScanResult>;
 }
-function oneWorker(message:object,onProgress?:(done:number,of:number)=>void):Promise<unknown>{
+function oneWorker(message:object,onProgress?:(done:number,of:number)=>void,signal?:AbortSignal):Promise<unknown>{
   return new Promise((resolve,reject)=>{
     const worker=new Worker('./build/space-time-scan-worker.js');
     const boot=setTimeout(()=>{worker.terminate();reject(new Error('The space-time scan did not start, so nothing was computed. Reload the page; if it persists, the offline cache may be incomplete.'));},4000);
+    signal?.addEventListener('abort',()=>{clearTimeout(boot);worker.terminate();reject(new DOMException('Stopped.','AbortError'));},{once:true});
     worker.onmessage=({data}:MessageEvent<{alive?:boolean;progress?:[number,number];result?:unknown;error?:string}>)=>{
       if(data.alive){clearTimeout(boot);return;}
       if(data.progress){onProgress?.(...data.progress);return;}
@@ -317,8 +319,12 @@ async function replayInWorkers(points:PointCollection,settings:ScanSettings,onPr
   const cores=Math.max(1,Math.min(8,((typeof navigator!=='undefined'&&navigator.hardwareConcurrency)||2)-1,plan.days.length));
   const shares=Array.from({length:cores},(_,k)=>plan.days.filter((_,i)=>i%cores===k));
   let done=0;
+  // ONE FAILS, ALL STOP (worker-7, 2026-12-04): Promise.all gives up at the first failure, and the other shares went on
+  // scanning, each with its own copy of the cases, for an answer nobody would read.
+  const stop=new AbortController();
   const parts=await Promise.all(shares.map(days=>oneWorker({points,settings,first:plan.first,days},
-    ()=>{done++;onProgress?.(done,plan.days.length);}) as Promise<ReplayDay[]>));
+    ()=>{done++;onProgress?.(done,plan.days.length);},stop.signal) as Promise<ReplayDay[]>))
+    .catch(error=>{stop.abort();throw error;});
   const byDay=new Map(parts.flat().map(d=>[d.day,d]));
   return replayOf(plan.days.map(day=>byDay.get(day)!),settings);
 }
@@ -419,7 +425,7 @@ export const REPLAY_LEVELS=[0.05,0.01] as const;
 export function replayPlan(points:PointCollection,s:ScanSettings):{first:string;days:string[]}{
   const days=points.features.map(f=>dayOf(f.properties?.[s.dateField])).filter((d):d is number=>d!==null);
   if(!days.length)throw new Error(`No case has a readable date in ${s.dateField}.`);
-  const first=s.start?dayOf(s.start)!:Math.min(...days),last=s.end?dayOf(s.end)!:Math.max(...days);
+  const first=s.start?dayOf(s.start)!:lowest(days),last=s.end?dayOf(s.end)!:highest(days);
   const out:string[]=[],step=(s.unit==='week'?7:1)*DAY;
   for(let at=first;at<=last;at+=step)out.push(iso(at));
   return {first:iso(first),days:out};

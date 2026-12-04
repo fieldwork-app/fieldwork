@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-03_
+_Created 2026-10-10 · Updated 2026-12-04_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -145,6 +145,63 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      each widget not retired (classification.json): what the panel holds beyond Name, Inputs, the Settings sentence with
      Configure…, and Result; where each control belongs; written as an audit in `docs/audits/`, then each widget brought
      to it when touched, with its manual page History. Find health facilities' Retrieve is the next known case.
+     **Audit written 2026-12-04:** [docs/audits/inspector-surface-audit-2026-12-04.md](docs/audits/inspector-surface-audit-2026-12-04.md).
+     9 of 55 meet the standard; six have no standard Inspector at all (inspector-1); "Run and view this table" sits in
+     two places across 14 widgets (inspector-5). Next by use: Map, Point table, Study area, Chart, then the shared
+     table control.
+     **Done in 0.214, release records owed at the release** (a patch version, a History entry and a release note each):
+     inspector-5, Run and view this table first in Result, on Append rows, Appraise works, Appraisal summaries, Cases
+     by period, Detect unusual counts, Find literature for each term, Map to a vocabulary, Rate, Regression,
+     Transmission chains, Two-by-two, Total within groups, Relate a column and Select rows.
+     inspector-6, Map and Point table show only their own input lists; Map's Manage layers… in Inputs.
+     inspector-7, Chart and Point table choose the write-up section in Configure….
+     inspector-8, no empty Inputs heading on Apply ruleset, Study area, Find satellite products, Georeferenced map
+     image and Study design.
+     inspector-3, Study area 0.15.0: one Configure…, the countries and units' name in the map dialog (History entry
+     written; the panel and manual wording changed minimally, for the practitioner to review).
+     Appraise works 0.2.1 (the practitioner, 2026-12-04, on Edge for Windows): the decision's reasons stay ticked;
+     Apply with new decisions reminds to back up a project with no copy; a tag on each decided work's row (History entry written).
+     Appraise works 0.3.0 (the practitioner, 2026-12-04): each decision kept as it is made, an exception to 186's Apply;
+     Apply gives the decisions made so far to the steps after (History entry written; dialog and panel wording, for review).
+     Study area 0.15.1 (the practitioner, 2026-12-04, Edge hung on the open-access example): the map dialog draws on one
+     canvas, its visible parts as one layer (History entry written).
+     Study area 0.16.0: The world's countries, for a world map (Natural Earth 1:50m; experiment 52 narrowed by the
+     practitioner); refused to steps that measure. The open-access example moved to it (History entry written; wording for
+     review). Then Natural Earth with changes (the practitioner, the same day): France's overseas departments, Gibraltar
+     and Kosovo, 248 units; every author country joins (History entry amended).
+     Tabular data 0.26.3 (the practitioner, 2026-12-04, the Salmonella example's card): the card names the columns that
+     fit in two lines, then "and N more"; every column in the hover box (History entry written; wording for review).
+     Relate a column 0.16.1 (the gating audit, 2026-12-04): each shift planned once for the same two tables; a shift
+     change 1.1 s against 2.6 s on Brazil's sixteen years (History entry written).
+     The review's worker findings (History entries written): Raster input 0.17.1 (worker-1, a NetCDF window handed over,
+     not copied twice); Street network 0.15.1 and Polygon layer 0.8.3 (worker-5, an extract not copied before the worker; parser-5, a
+     block inflated no further than it declares);
+     Network isochrone 0.8.1 (worker-6, one Preview worker at a time); Space-time scan 0.8.1 (worker-7, a replay stops
+     whole).
+     Sample a raster 0.11.1: the quality file opened only when a rule reads it, 96 files of 144 over 48 under "all
+     cells" (History entry written). The clear-day file stays: it gives the `clear_days` column, so the TODO's "opened
+     where nothing reads it" did not hold; whether that column is wanted is the practitioner's.
+     Map 0.51.2: CARTO's three styles on the interactive map drawn from CARTO's vector style through MapLibre, the key
+     on every request; 32 requests against 84 for one pan and two zooms over Rio de Janeiro at 1280 by 800 (Chromium,
+     without a key, so the request count only: unkeyed raster tiles came back as one 2,049-byte picture each, so bytes
+     were not compared). CARTO's basemap terms (read 2026-12-04, updated 29 September 2026) treat vector and raster
+     alike: 5 million requests a month free for non-commercial use, attribution to OpenStreetMap and CARTO, no tile
+     cached on a device past 30 days. Pins and density panels keep the raster tiles (History entry written; wording for
+     review). Not yet seen with the practitioner's key on the published address.
+     Appraise works 0.4.0 (experiment 240, step 4): kept passages are quotes on the Notes board, their notes the
+     person's notes about them, both citing the work, which is in References (History entry written; manual sentence and
+     240's step 4 section for review).
+     `DRAWN_LINE_LIMIT` and `MAX_FACILITY_RECORDS` pushed (the limits audit): the drawing map opens 10,000 lines in
+     2.6 s and 50,000 in 37 s, and stops answering at 100,000; facility records read at 2 million in 6 s, so the map's
+     250,000 points is their brink. Both caps unchanged, for the practitioner to decide. The other capacity limits in the
+     audit are not yet pushed: Map and Polygon layers' port counts, Manage layers' 24, a label's 60 characters, the
+     buffer's 50 km and Two-by-two's 12 exposure levels.
+     A project backup carries data more than one step reads once, by digest, beside the workflows (no widget; a release
+     note): the open-access example's workflow three times in one project, 151.8 MB before and 50.6 MB after. A PDF or
+     raster window two workflows attach is still in each one's bundle. A Node script or test that reads a project file's
+     `workflows[i].document` directly finds such a step without its data; none of the pinned examples has one yet.
+     Manual pages: numbered lists, tables and paragraphs inside a step, code blocks, quotations and repository links
+     compiled; `validate:manual` fails on markdown left as text.
   0. **0.213, first: how fast each worked example loads, and what slows it** (the practitioner, 2026-12-03: *"We should
      time how fast worked examples load and figure out what can slow them down. Speed on the browser, and on a
      browser-based app, and the breadth of things we can do with it, convinces people of the worth of our project."*).
@@ -220,11 +277,33 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      likely the storage quota), `MAX_FACILITY_RECORDS` (20,000) and the other capacity limits in
      [the limits audit](docs/audits/limits-outside-the-ledger.md). `RULE_CEILING` is settled: kept at 64 after its trial
      (the practitioner, 2026-12-03: *"Rule ceiling keep limits."*).
-  3. **0.215, geography, robustness and Overture Maps.** The earth-measure standards, a short sourced section (the
+     Spreads past the argument limit (Copilot's review of PR #19, 2026-12-04): `Math.max(...distances)` threw a
+     RangeError at 250,000 sites once Snap to network's cap was removed, fixed in 0.213. 66 other `Math.max(...)` and
+     `Math.min(...)` spreads remain in `src/`; each over a layer's rows can fail the same way at that size. Find the
+     ones fed by a practitioner's data, a failing test at the brink for each, then the fix. **Done 2026-12-04:** 21
+     spreads in 12 files fold through `src/extremes.ts` (Total within groups' sum, minimum and maximum; a map's classes;
+     a boundary's and a footprint's extent; the scan and its replay; the tree's days; Travel time band; Reachable
+     junctions; the chart's interval domain; the polygon key and legend); tests at 200,000 values that failed first
+     (tests/spreads-at-the-brink.test.mjs). The other 44 are over panels, corners, counts or classes, and stay.
+  3. **0.215, networks first, then geography, robustness and Overture Maps.** **Networks** ([experiment
+     241](docs/experiments/241-shaping-data-as-networks.md); moved from 0.217, the practitioner, 2026-12-04: *"Move it to
+     0.215"*): the admission review, the step that makes nodes and links tables, a network output widget drawn with
+     Cytoscape.js (the practitioner, 2026-12-03: *"Yes, to Cytoscape so a network visualization widget will be another
+     output one."*), CSV and GraphML export, and the measures checked against networkx in the lab. Counting (full or
+     fractional), nodes with no identifier (kept by name or left out) and citations outside the review (kept or not) are
+     options of the step, not decisions (the practitioner, 2026-12-04: *"these could be options"*), each said in its
+     sentence and receipt. The earth-measure standards, a short sourced section (the
      practitioner, 2026-12-02: *"There must be some standards for how earth measures are implemented"*): the WGS84
      standard, EPSG:4326, IOGP's guidance, Karney 2013, GeoSPARQL 1.1. Study areas that cross the antimeridian (a box
      from -180 to 180 today). The review's remaining findings: service-worker-3 and 5 to 7, parser-8 and 9, worker-4 and
-     8 to 12, encryption-4 and 5, each with a failing test first. The Overture Maps audit (below), which also says what
+     8 to 12, encryption-4 and 5, each with a failing test first. **A workflow imported into a project joins it**
+     (found 2026-12-04 while fixing Copilot's review of #20; the practitioner: *"Fix in 0.215"*): a workflow file carrying
+     a project id but no workflow key is opened under that project yet is in none of its workflows, so its run never
+     reaches the project's Notes board; a failing test first. **Two of main's WebKit failures** (CI on 054d4779,
+     2026-12-04; the practitioner: *"Yes"*): a-shared-computer-keeps-nothing kept the identity across a reload, and it
+     also failed first in the 0.214 gate on Chromium, so it is treated as a startup race, not starvation; and
+     snow-geoprivacy's nodes overlap by 6 to 7 px on WebKit (before-map and before-table, before-table and move,
+     distances and comparison-map), fixed by spacing those nodes in the example, not by the check. The Overture Maps audit (below), which also says what
      each theme would cost in requests and memory; anything it finds worth building goes in a later batch.
      **Overture Maps Transportation as a source of street networks** (the practitioner, 2026-12-03, passing on another
      assistant's suggestion: *"My first choice for a global FieldWork adapter. Its open GeoParquet has road segments and
@@ -265,10 +344,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   4. **0.216, the literature as data.** Works with no ISSN typed by venue and work, in one table (item 5 below);
      experiment 240's tables and figures in the full text (its step 4 moved to 0.214); the DRC Ebola
      example's Find literature workflow ("After the open-access example is solid", below).
-  5. **0.217, networks** ([experiment 241](docs/experiments/241-shaping-data-as-networks.md)): the practitioner's three
-     open choices, the admission review, the step that makes nodes and links tables, a network output widget drawn with
-     Cytoscape.js (the practitioner, 2026-12-03: *"Yes, to Cytoscape so a network visualization widget will be another
-     output one."*), CSV and GraphML export, and the measures checked against networkx in the lab.
+  5. **Networks: moved to 0.215** (the practitioner, 2026-12-04: *"Move it to 0.215"*); see 0.215 above.
   6. **0.218, worked examples, deeper.** The audit of exercised and unexercised widget features (below); strata in
      Oswego's, MERS's and Salmonella's own workflows; the Sierra Leone heat map, measles by district and month (below);
      the Botswana walkthrough; Edit records out of Data quality; Safari's wheel in a detached manual while a dialog is
@@ -295,7 +371,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   experiment should be generic to describe how fieldwork can shape data as networks for visualization in
   vega-lite."*). Any link or membership table into a nodes table and a links table; drawn by a network output widget
   with Cytoscape.js (decided 2026-12-03), positions kept in the nodes table; exported as CSV and GraphML. The
-  literature's author, institution, country and citation networks first. **In 0.217.**
+  literature's author, institution, country and citation networks first. **In 0.215** (moved 2026-12-04).
 - **Marking a paper's text for notes** (experiment 240; the practitioner, 2026-12-02: *"Yes to annotation
   experiment"*). Appraise works reads an open-access paper's full text from Europe PMC and keeps a marked passage as a
   quoted note with its source; the person writes the précis or paraphrase. **Steps 1 to 3 tried 2026-12-02** (Appraise
@@ -473,12 +549,12 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   Credentials beside its manual). While a modal is open the panel is moved inside it (`placeManualFloat`, app.ts); in
   WebKit the wheel over it then scrolls nothing, where Chromium scrolls it. With no dialog open it scrolls in both.
   Measured in Playwright's WebKit, not yet in Safari itself.
-- **Sample a raster reads three files where one is read** (the practitioner, 2026-12-01: *"Sample a raster here is
+- **Done in part 2026-12-04 in 0.214. Sample a raster reads three files where one is read** (the practitioner, 2026-12-01: *"Sample a raster here is
   slow. Does this already run in a Rust GIS kernel?"*). It does: terrio decodes every cell (experiment 221). The time is
   the network: 2,891 MODIS files at about 0.5 s each, measured at 48 files (experiment 182), with Chrome's six
   connections to one host. Each period opens the value, quality and clear-day files, a header and a window each; the
   clear-day file is opened where nothing reads it. Measure a 48-file run before and after reading only what is used.
-- **A project file holds each workflow's payloads inline** (found 2026-11-30, building `example-2026-open-access-epi-journals`):
+- **Done 2026-12-04 in 0.214. A project file holds each workflow's payloads inline** (found 2026-11-30, building `example-2026-open-access-epi-journals`):
   three workflows reading one 60 MB literature search would carry it three times, and the world's countries likewise.
   The example is one workflow with three branches for now. Measure what a shared payload by digest in the project
   file would take; the payload store on the device already shares by digest.

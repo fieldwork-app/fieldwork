@@ -7,7 +7,7 @@ test('a study area can be drawn as a point with an adjustable radius',async({pag
   await page.goto('/?example=blank');
   await page.locator('[data-view="workflow"]').click();
   await page.locator('#node-library [data-add="study_area"]').click();
-  await page.locator('#edit-study-area').click();
+  await page.locator('#configure-step').click();
   await expect(page.locator('#area-map')).toBeVisible();
 
   // The radius control appears only with the tool that uses it.
@@ -45,7 +45,7 @@ test('a circle offers two handles, not one per vertex',async({page})=>{
   await page.goto('/?example=blank');
   await page.locator('[data-view="workflow"]').click();
   await page.locator('#node-library [data-add="study_area"]').click();
-  await page.locator('#edit-study-area').click();
+  await page.locator('#configure-step').click();
   await page.locator('[data-draw="circle"]').click();
   const map=page.locator('#area-map');
   const box=await map.boundingBox();

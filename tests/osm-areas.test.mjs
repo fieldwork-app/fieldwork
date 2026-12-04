@@ -229,3 +229,20 @@ test('a zero margin is the bounds themselves',()=>{
   assert.deepEqual(readBox(bounds,0),bounds,
     'so an unset margin reads exactly the study area’s own box');
 });
+
+/** A BLOCK INFLATED NO FURTHER THAN IT SAYS (parser-5, the independent review of 2026-12-02): every data block of an
+ *  .osm.pbf declares its uncompressed size, and the format caps it at 32 MiB. A block that inflates past what it
+ *  declares is corrupt, or built to exhaust memory; it was inflated whole. Now the read stops there, and says why. */
+test('an extract block that inflates past its declared size is refused, not inflated whole',async()=>{
+  const {deflateSync}=await import('node:zlib');
+  const {areasFromExtract}=await import('../build/osm-areas.js');
+  const varint=n=>{const out=[];while(n>127){out.push((n&127)|128);n>>>=7;}out.push(n);return out;};
+  const field=(n,wire,bytes)=>wire===0?[...varint(n<<3|0),...varint(bytes)]:[...varint(n<<3|2),...varint(bytes.length),...bytes];
+  const text=s=>[...new TextEncoder().encode(s)];
+  const blob=[...field(2,0,10),...field(3,2,[...deflateSync(Buffer.alloc(1_000_000))])];
+  const header=field(1,2,text('OSMData')).concat(field(3,0,blob.length));
+  const length=[header.length>>>24&255,header.length>>>16&255,header.length>>>8&255,header.length&255];
+  const file=new Uint8Array([...length,...header,...blob]);
+  await assert.rejects(areasFromExtract(file,{kinds:['building'],bbox:[0,0,1,1],minVertices:3}),
+    /declares 10 bytes uncompressed and inflates to more/);
+});

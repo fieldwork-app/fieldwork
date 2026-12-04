@@ -1,6 +1,6 @@
 # Chart
 
-_Created 2026-10-28 · Updated 2026-12-01_
+_Created 2026-10-28 · Updated 2026-12-04_
 
 **An output widget.** It draws bars: a set of labelled categories with a number each. It creates a
 named tab in Results and changes nothing about the data it is given.
@@ -276,6 +276,10 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-04 · The write-up section in Configure… (0.28.1)
+
+The write-up section is chosen in **Configure…** and kept on Apply, as on Map, rather than under Name.
 
 ### 2026-12-01 · Every row a mark (0.27.0)
 

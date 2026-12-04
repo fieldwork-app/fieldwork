@@ -1,5 +1,6 @@
 import type {PointCollection,PointFeature,WorkflowNode} from './types.js';
 import type {Receipt} from './results.js';
+import {lowest,highest} from './extremes.js';
 
 /** The junctions within a shorter time than the traversal that found them, with the
  *  budget left at each one recomputed against the shorter time.
@@ -54,8 +55,8 @@ export function travelTimeBand(
   // The traversal's budget, recovered from the junctions themselves rather than restated.
   const budgets=input.features.map(f=>
     (f.properties.travelMetres as number)+(f.properties.remainingM as number));
-  const traversalBudgetM=Math.max(...budgets);
-  if(traversalBudgetM-Math.min(...budgets)>BUDGET_TOLERANCE_M)
+  const traversalBudgetM=highest(budgets);
+  if(traversalBudgetM-lowest(budgets)>BUDGET_TOLERANCE_M)
     throw new Error('These junctions do not share one travel budget, so they come from different traversals. Band each one separately.');
   const bandBudgetM=minutes*speedMPerMin;
   if(bandBudgetM>traversalBudgetM+BUDGET_TOLERANCE_M){
@@ -68,7 +69,7 @@ export function travelTimeBand(
       properties:{...f.properties,bandMinutes:minutes,
         remainingM:Number((bandBudgetM-(f.properties.travelMetres as number)).toFixed(2))}}));
   if(!features.length)
-    throw new Error(`No junction is within ${minutes} minutes. The nearest is ${(Math.min(...input.features.map(f=>f.properties.travelMetres as number))/speedMPerMin).toFixed(1)} minutes away.`);
+    throw new Error(`No junction is within ${minutes} minutes. The nearest is ${(lowest(input.features.map(f=>f.properties.travelMetres as number))/speedMPerMin).toFixed(1)} minutes away.`);
   const dropped=input.features.length-features.length;
   const notes=[
     `${features.length} of ${input.features.length} junctions are within ${minutes} minute${minutes===1?'':'s'}, a ${bandBudgetM.toFixed(0)} m budget at ${speedMPerMin} m per minute.`,

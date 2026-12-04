@@ -127,9 +127,29 @@ const packed=(b:Uint8Array):number[]=>{
 /** zlib, through the platform rather than a bundled copy -- the same device
  *  `encrypted-package.ts` uses for gzip. A PBF blob is zlib-wrapped, which is
  *  `DecompressionStream('deflate')`; `'deflate-raw'` would reject the two-byte header. */
-const inflate=async(bytes:Uint8Array):Promise<Uint8Array>=>new Uint8Array(await new Response(
-  new Blob([bytes as BlobPart]).stream()
-    .pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+/** NO FURTHER THAN THE BLOCK SAYS (parser-5, the independent review of 2026-12-02). Each data block declares its
+ *  uncompressed size (`raw_size`), and the format caps a block at 32 MiB (OpenStreetMap's PBF format, "Blob"). Both are
+ *  the file's own words, not a limit chosen here: a block that inflates past them is corrupt, or built to exhaust the
+ *  device's memory, and was inflated whole. Now the read stops at the declared size and says so. */
+const FORMAT_MAX_BLOCK=32*1024*1024;
+async function inflate(bytes:Uint8Array,declared:number|null):Promise<Uint8Array>{
+  const most=declared??FORMAT_MAX_BLOCK;
+  const reader=new Blob([bytes as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+  const parts:Uint8Array[]=[];let total=0;
+  for(;;){
+    const {done,value}=await reader.read();if(done)break;
+    total+=value.length;
+    if(total>most){await reader.cancel();
+      throw new Error(declared!==null
+        ?`A data block of this .osm.pbf declares ${declared.toLocaleString('en')} bytes uncompressed and inflates to more. `
+          +'The file is damaged, or not what it says it is, so it is not read.'
+        :`A data block of this .osm.pbf declares no uncompressed size and inflates past the format's ${FORMAT_MAX_BLOCK/1024/1024} MiB `
+          +'for one block. The file is damaged, or not what it says it is, so it is not read.');}
+    parts.push(value);
+  }
+  const out=new Uint8Array(total);let at=0;for(const p of parts){out.set(p,at);at+=p.length;}
+  return out;
+}
 
 /** Each OSMData blob, decompressed, as (stringtable, primitive group) pairs. */
 async function*groups(bytes:Uint8Array):AsyncGenerator<[Uint8Array[],Uint8Array]>{
@@ -147,11 +167,13 @@ async function*groups(bytes:Uint8Array):AsyncGenerator<[Uint8Array[],Uint8Array]
     at+=headerLength;
     const blob=bytes.subarray(at,at+size);at+=size;
     if(kind!=='OSMData')continue;
-    let raw:Uint8Array|null=null;
+    let raw:Uint8Array|null=null,declared:number|null=null,zlib:Uint8Array|null=null;
     for(const [field,value] of fields(blob)){
       if(field===1&&value instanceof Uint8Array)raw=value;
-      else if(field===3&&value instanceof Uint8Array)raw=await inflate(value);
+      else if(field===2&&typeof value==='number')declared=value;
+      else if(field===3&&value instanceof Uint8Array)zlib=value;
     }
+    if(!raw&&zlib)raw=await inflate(zlib,declared);
     if(!raw)continue;
     const strings:Uint8Array[]=[];const blocks:Uint8Array[]=[];
     for(const [field,value] of fields(raw)){
@@ -437,7 +459,8 @@ export async function areasInWorker(bytes:Uint8Array,request:AreaRequest,
       };
       worker.onerror=event=>reject(new Error(event.message
         ||'The polygon reader worker did not start.'));
-      const copy=bytes.slice();   // transferred, so the caller's view is left intact
+      // HANDED OVER, NOT COPIED (worker-5, 2026-12-04), as networkInWorker does: the caller's bytes are empty afterwards.
+      const copy=bytes.byteOffset===0&&bytes.byteLength===bytes.buffer.byteLength?bytes:bytes.slice();
       worker.postMessage({bytes:copy.buffer,request},[copy.buffer]);
     });
   }finally{worker.terminate();}

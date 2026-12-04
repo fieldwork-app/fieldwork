@@ -1,6 +1,6 @@
 # Map a column’s terms to a vocabulary
 
-_Created 2026-11-24 · Updated 2026-11-30_
+_Created 2026-11-24 · Updated 2026-12-04_
 
 **A semantic operation.** It takes a table, and gives each term in a column you choose the Wikidata entity **you**
 judged that term to name. The rows come out with a link that means something outside your workflow.
@@ -77,6 +77,10 @@ input, and here the input *is* the answer: the judgement is yours and the arithm
 [docs/widget-specs/map_terms_to_vocabulary.md](../widget-specs/map_terms_to_vocabulary.md).*
 
 ## History
+
+### 2026-12-04 · Run and view this table, first in Result (0.1.2)
+
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
 
 ### 2026-11-30 · The file's own columns (0.1.1)
 

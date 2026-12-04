@@ -1,6 +1,6 @@
 # Select rows by value
 
-_Created 2026-10-26 · Updated 2026-11-30_
+_Created 2026-10-26 · Updated 2026-12-04_
 
 **A selection.** It keeps the rows whose chosen column holds one of the values you name, in the
 order you name them, and drops the rest.
@@ -87,6 +87,10 @@ disagree with you as readily as the ones that double-count. The evidence records
 kept and how many rows went, so the choice is at least visible to a reader.
 
 ## History
+
+### 2026-12-04 · Run and view this table, first in Result (0.6.1)
+
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
 
 ### 2026-11-30 · A column of a wide file selects whole records (0.6.0)
 

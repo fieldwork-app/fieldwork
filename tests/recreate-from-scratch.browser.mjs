@@ -89,7 +89,7 @@ test('the worked example is rebuilt from an empty canvas and the published input
   await add(page,'study_area');
   const extent=await idOf(page,'study_area');
   await page.locator(`.react-flow__node[data-id="${extent}"]`).click();
-  await page.locator('#edit-study-area').click();
+  await page.locator('#configure-step').click();
   const online=page.locator('#area-online');
   if(await online.count())await online.uncheck();
   await page.locator('#area-sized-box summary').click();
@@ -148,9 +148,13 @@ test('the worked example is rebuilt from an empty canvas and the published input
   await add(page,'map_output');
   const where=await idOf(page,'map_output');
 
-  await connect(page,districts,where,'polygons');
-  await connect(page,extent,where,'area');
-  await connect(page,intakes,where,'points');
+  // Every layer through Add a layer, the map's own list (the Inspector audit, 2026-12-04, inspector-6: the shared lists
+  // under it, one per unconnected port, are gone). Each binds to the port its type belongs to.
+  for(const [from,port] of [[districts,'polygons'],[extent,'area'],[intakes,'points']]){
+    await page.locator(`.react-flow__node[data-id="${where}"]`).dispatchEvent('click');
+    await page.locator('#map-add-layer').selectOption(from);
+    await expect.poll(async()=>(await saved(page)).edges.some(e=>e.from===from&&e.to===where&&e.port===port)).toBe(true);
+  }
   await page.locator(`.react-flow__node[data-id="${where}"]`).dispatchEvent('click');
   await page.locator('#map-add-layer').selectOption(thames);
   await expect.poll(async()=>(await saved(page)).edges.some(e=>e.from===thames&&e.to===where&&e.port==='polygons_2')).toBe(true);

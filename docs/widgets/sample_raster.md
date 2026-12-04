@@ -1,6 +1,6 @@
 # Sample a raster at points or over areas
 
-_Created 2026-11-09 · Updated 2026-12-01_
+_Created 2026-11-09 · Updated 2026-12-04_
 
 **A grid's value at each point, or its total over each area.** The ground's height at each clinic; the people a
 population grid places in each district; the satellite's NO₂ over each monitor, day by day.
@@ -243,6 +243,11 @@ The sea-level example: the ground's height at each facility, and the geoid and t
 dengue and New York ozone read satellite files with it.
 
 ## History
+
+### 2026-12-04 · The quality file is opened only when a rule reads it (0.11.1)
+
+Under "all cells" every cell with a value counts, so a file's quality layer is no longer opened. Over 48 files that is
+96 files opened rather than 144, and the table is the same.
 
 ### 2026-12-01 · Copernicus DEM, and cells placed where a point grid says (0.11.0)
 

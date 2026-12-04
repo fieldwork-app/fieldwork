@@ -1,6 +1,6 @@
 # Cases by period
 
-_Created 2026-11-07 · Updated 2026-11-28_
+_Created 2026-11-07 · Updated 2026-12-04_
 
 **An epidemic curve's counts.** Cases per day, week or month, or by day of the week or month of the year, by a date whose kind you state: onset, report, death,
 specimen collection, or a date of unstated kind.
@@ -95,6 +95,10 @@ never put at midnight. Oswego's *When did they fall ill?* counts 44 cases from 3
 the date and time put together from the line list's two columns by Apply ruleset.
 
 ## History
+
+### 2026-12-04 · Run and view this table, first in Result (0.11.1)
+
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
 
 ### 2026-11-28 · The Preview draws the curve (0.11.0)
 

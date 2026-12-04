@@ -1,6 +1,6 @@
 # Transmission chains
 
-_Created 2026-11-14 · Updated 2026-11-30_
+_Created 2026-11-14 · Updated 2026-12-04_
 
 **Each case its chain.** It takes a table of cases, each naming its recorded source, follows the sources back to the
 case each chain starts with, and hands on every row with four more columns.
@@ -50,6 +50,10 @@ The preview shows what the last run's table makes with these settings.
 Chart's **Who infected whom** tree is drawn by the same computation, so the tree and these columns agree.
 
 ## History
+
+### 2026-12-04 · Run and view this table, first in Result (0.1.3)
+
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
 
 ### 2026-11-30 · The file's own columns (0.1.2)
 

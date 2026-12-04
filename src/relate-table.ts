@@ -569,8 +569,22 @@ function labelRefusalFor(plan:RelatePlan,label:string|undefined):string|null {
  *  years either way. Experiment 185. */
 export interface ShiftColumn {column:string; shiftDays:number; matched:number; empty:number}
 export const shiftColumnName=(bring:string,shiftDays:number)=>`${bring}_${shiftDays>0?'+':''}${shiftDays}d`;
+/** EACH SHIFT'S COLUMN, KEPT FOR THE TWO TABLES IT CAME FROM (the gating audit, 2026-12-04): Relate's dialog plans
+ *  the join again on every change, and every shift was aligned and planned again each time, so with seven shifts over
+ *  sixteen years of weeks a value typed took two to four seconds. A shift already planned for the same two tables and
+ *  the same request is read back; only a new one is planned. Held by the tables themselves, so it goes when they do. */
+const shiftColumns=new WeakMap<DataTable,WeakMap<DataTable,Map<string,string[]>>>();
+function shiftColumnFor(left:DataTable,right:DataTable,request:RelateRequest,d:number,plan:()=>string[]):string[]{
+  let byRight=shiftColumns.get(left);if(!byRight)shiftColumns.set(left,byRight=new WeakMap());
+  let byRequest=byRight.get(right);if(!byRequest)byRight.set(right,byRequest=new Map());
+  const key=`${d}\u0000${JSON.stringify(request)}`;
+  let out=byRequest.get(key);if(!out)byRequest.set(key,out=plan());
+  return out;
+}
+
 export function relateAtShifts(left:DataTable,right:DataTable,request:RelateRequest,shifts:readonly number[]):
   {table:DataTable;columns:ShiftColumn[]}{
+  const given=right;
   right=asBrought(right,request);
   if(!request.within)throw new Error('Several shifts need a date matched to a period: choose the date and the period first.');
   if(!shifts.length)throw new Error('Give at least one shift.');
@@ -583,9 +597,10 @@ export function relateAtShifts(left:DataTable,right:DataTable,request:RelateRequ
   const values=shifts.map(d=>{
     const name=shiftColumnName(bring,d);
     if(left.keys.includes(name))throw new Error(`The first table already has a "${name}" column.`);
-    const aligned=alignToPeriods(left,right,{...request,shiftDays:d});
-    const plan=planRelate(aligned.left,aligned.right,aligned.request);
-    const out=aligned.left.rows.map(row=>plan.lookup.get(plan.keyOf(row))??'');
+    const out=shiftColumnFor(left,given,request,d,()=>{
+      const aligned=alignToPeriods(left,right,{...request,shiftDays:d});
+      const plan=planRelate(aligned.left,aligned.right,aligned.request);
+      return aligned.left.rows.map(row=>plan.lookup.get(plan.keyOf(row))??'');});
     const matched=out.filter(v=>v!=='').length;
     columns.push({column:name,shiftDays:d,matched,empty:out.length-matched});
     return out;

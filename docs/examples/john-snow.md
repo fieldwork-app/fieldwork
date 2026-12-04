@@ -1,6 +1,6 @@
 # John Snow: two catchment worked examples
 
-_Created 2026-10-07 · Updated 2026-11-18_
+_Created 2026-10-07 · Updated 2026-12-04_
 
 Open **1 · John Snow Voronoi catchments** or **2 · John Snow network isochrones** in Workspace. Local links: [Voronoi](http://127.0.0.1:4173/?example=snow-voronoi) and [Isochrones](http://127.0.0.1:4173/?example=snow-isochrone). Each workspace saves separately. Source data are bundled; initial execution and subsequent replay need no data-service request.
 
@@ -33,7 +33,7 @@ Upload directed WGS84 OSMnx `.graphml`, Overpass JSON, or graph JSON of this for
 
 Edges are directed; include a reverse edge for reverse travel. Optional edge `geometry` is an array of longitude/latitude coordinates. Geometry must match its endpoints within two metres. Files are limited to 2 MB, 2,000 nodes and 5,000 edges. Uploading a line-only GeoJSON, CSV or GeoPackage does not yet construct network topology. Attach a supporting URL/PDF to the input using References. Project exports retain the normalized graph and original-file hash, not the original uploaded file bytes.
 
-For a sized boundary, open Study area → **Select area on map** → **Configure a square or rectangle**. Set centre, width and height in metres, choose **Use sized boundary**, then **Apply study area**. You can also draw a free box or polygon, or enter explicit bounding coordinates. Ground dimensions are approximate at the centre. A separate buffer expands the acquisition geometry while preserving this reporting boundary.
+For a sized boundary, open Study area → **Configure…** → **Configure a square or rectangle**. Set centre, width and height in metres, choose **Use sized boundary**, then **Apply study area**. You can also draw a free box or polygon, or enter explicit bounding coordinates. Ground dimensions are approximate at the centre. A separate buffer expands the acquisition geometry while preserving this reporting boundary.
 
 The saved Soho graph is a modern OSM snapshot of unknown extraction date, not reconstructed 1854 streets. Network corridors model reachability under assumptions; Voronoi models nearest-site allocation. Neither establishes actual pump use. See [design and validation boundaries](../experiments/32-john-snow-primitives.md) and [data attribution](../../examples/john-snow/NOTICE.txt).
 

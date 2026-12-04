@@ -1,6 +1,6 @@
 # Georeferenced map image
 
-_Created 2026-10-27 · Updated 2026-11-28_
+_Created 2026-10-27 · Updated 2026-12-04_
 
 ## What it does
 
@@ -151,6 +151,10 @@ corner moves it 652 m east and 11 m south, the same as measured from its pixels.
 north of it, is placed correctly by its tags.
 
 ## History
+
+### 2026-12-04 · No empty Inputs heading (0.8.2)
+
+A step that takes no input shows no Inputs heading.
 
 ### 2026-11-28 · A placed image from an example's repository
 

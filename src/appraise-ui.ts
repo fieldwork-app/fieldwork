@@ -4,6 +4,7 @@ import type {WorkflowNode} from './types.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {openConfigDialog} from './config-dialog.js';
 import {MART_NAMES,type Mart} from './appraise-marts.js';
+import {notYetApplied} from './appraise-works.js';
 
 export interface AppraiseKit extends StepKit {
   now:()=>Date;
@@ -11,6 +12,8 @@ export interface AppraiseKit extends StepKit {
   identity:()=>{name:string;id?:string}|undefined;
   /** Opens the identity dialog, so a person told to open one can. */
   openIdentity:(then?:()=>void)=>void;
+  /** After decisions are kept: where the project has no copy outside this browser, says so, with the way to make one. */
+  remindBackup:()=>void;
 }
 
 export function appraiseSentence(n:WorkflowNode<'appraise_works'>):string{
@@ -18,7 +21,8 @@ export function appraiseSentence(n:WorkflowNode<'appraise_works'>):string{
   const works=new Set(decisions.map(d=>d.work)).size;
   return (decisions.length?`${decisions.length.toLocaleString('en')} decisions on ${works.toLocaleString('en')} works, the last by `
     +`${decisions.at(-1)!.by.name}, ${decisions.at(-1)!.at.slice(0,10)}.`:'No work decided yet. Read and decide in Configure….')
-    +(n.params.includedOnly?' Gives the included works only.':' Gives every work, with where it stands.');
+    +(n.params.includedOnly?' Gives the included works only.':' Gives every work, with where it stands.')
+    +(notYetApplied(n.params)?` ${notYetApplied(n.params).toLocaleString('en')} decision${notYetApplied(n.params)===1?'':'s'} not yet applied: the steps after have the decisions made before them. Apply in Configure… gives them.`:'');
 }
 
 const loadFailed=(button:HTMLButtonElement)=>()=>{

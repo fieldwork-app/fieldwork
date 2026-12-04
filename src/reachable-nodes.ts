@@ -5,6 +5,7 @@ import {validateNetwork,metric,nearestNetworkNode} from './catchments.js';
 import {defaultSpatialReference} from './spatial-reference.js';
 import type {Receipt} from './results.js';
 import {metricCRSAssertion} from './metric-crs.js';
+import {lowest,highest} from './extremes.js';
 
 /** Which network junctions lie within a travel budget of an origin, and how much
  *  budget is left at each one.
@@ -241,7 +242,7 @@ export function reachableNodes(
         geometry:{type:'Point',coordinates:[...nodeAt.get(nodeId)!] as Position}});
     }
   }
-  const fewest=Math.min(...reachedPerOrigin),most=Math.max(...reachedPerOrigin);
+  const fewest=lowest(reachedPerOrigin),most=highest(reachedPerOrigin);
   const notes=[
     `${features.length} reachable junction${features.length===1?'':'s'} from ${origins.length} origin${origins.length===1?'':'s'} within ${minutes} minute${minutes===1?'':'s'} ${direction==='inbound'?'inbound to':'outbound from'} each, measured along the network.`,
     `Budget ${budgetM.toFixed(0)} m, derived as ${minutes} minutes × ${speedMPerMin} m per minute (${kmh(speedMPerMin)} km/h, ${travelMode}). Every time reported here is a street length divided by that one speed: there is no gradient, no crossing, no waiting and no difference between travellers in this graph.`,

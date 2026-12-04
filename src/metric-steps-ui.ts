@@ -308,17 +308,24 @@ export function isochroneSentence(p:WorkflowNode<'isochrone'>['params']):string{
 type IsoAnswer={state:'pending'}|{state:'done';value:import('./catchments.js').Polygons}|{state:'failed';error:unknown};
 const isoAnswers=new Map<string,IsoAnswer>();
 let isoRedraw:()=>void=()=>{};
+/** The one Preview computing now: asking for other settings stops it, and forgets it, so coming back asks again. */
+let isoComputing:{key:string;stop:AbortController}|null=null;
 function isochroneAnswer(sites:import('./types.js').PointCollection,network:import('./catchments.js').Network,
     params:WorkflowNode<'isochrone'>['params']):IsoAnswer{
   // BY WHAT THE NETWORK IS, not its counts (review of #6): a network edited to the same counts drew the old bands.
   const key=JSON.stringify([params,sites.features.map(f=>[f.id,f.geometry]),networkIdentity(network)]);
+  // Stopped BEFORE the kept answers are looked at (Copilot on #20): coming back to settings already computed would
+  // otherwise return early and leave the Preview for the settings just left running.
+  if(isoComputing&&isoComputing.key!==key){isoAnswers.delete(isoComputing.key);isoComputing.stop.abort();isoComputing=null;}
   const known=isoAnswers.get(key);
   if(known)return known;
+  const stop=new AbortController(),mine={key,stop};isoComputing=mine;
   isoAnswers.set(key,{state:'pending'});
   if(isoAnswers.size>24)isoAnswers.delete(isoAnswers.keys().next().value!);
-  computeIsochrone(sites,network,params)
-    .then(value=>isoAnswers.set(key,{state:'done',value}),error=>isoAnswers.set(key,{state:'failed',error}))
-    .finally(()=>{try{isoRedraw();}catch{/* the dialog was closed */}});
+  computeIsochrone(sites,network,params,stop.signal)
+    .then(value=>isoAnswers.set(key,{state:'done',value}),
+      error=>{if(!stop.signal.aborted)isoAnswers.set(key,{state:'failed',error});})
+    .finally(()=>{if(isoComputing===mine)isoComputing=null;if(!stop.signal.aborted)try{isoRedraw();}catch{/* the dialog was closed */}});
   return {state:'pending'};
 }
 

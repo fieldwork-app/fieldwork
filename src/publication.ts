@@ -195,12 +195,12 @@ export function publicationParts(input:PublicationInput,esc:Escape):PublicationP
   });
   const prose=(note:Note)=>{
     const text=bodyOf(note);
-    if(note.kind==='quoted')return `<blockquote>${esc(text)}</blockquote>`;
     if(note.kind==='derived')return `<p>${esc(text)}</p>`;
-    let html=toHTML(text);
+    // A QUOTATION IS CARRIED VERBATIM, and numbered to the work it is from like any note citing one (Copilot, PR #20).
+    let html=note.kind==='quoted'?`<blockquote>${esc(text)}</blockquote>`:toHTML(text);
     // An enumerating note's items, numbered as a paper numbers its objectives.
     if(note.kind==='authored'&&note.items?.length)html+=`<ol class="pub-items">${note.items.map(i=>`<li>${esc(i.text)}</li>`).join('')}</ol>`;
-    const numbers=note.kind==='authored'?[...new Set((note.works??[]).map(w=>numberOf.get(workKey(w))).filter(Boolean))]:[];
+    const numbers=note.kind==='authored'||note.kind==='quoted'?[...new Set((note.works??[]).map(w=>numberOf.get(workKey(w))).filter(Boolean))]:[];
     if(numbers.length){const at=html.lastIndexOf('</p>'),mark=` [${numbers.join(', ')}]`;
       html=at<0?html+mark:html.slice(0,at)+mark+html.slice(at);}
     return html;

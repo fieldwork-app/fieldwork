@@ -23,7 +23,7 @@ test('a study area of 26 provinces and 195,000 vertices is drawn on a Map, with 
   await page.locator('[data-add="study_area"]').click();
   const id=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.type==='study_area').id);
   await page.locator(`.react-flow__node[data-id="${id}"]`).click();
-  await page.locator('#edit-study-area').click();
+  await page.locator('#configure-step').click();
   await page.locator('#area-boundary-source summary').click();
   await page.locator('#area-iso').fill('Democratic Republic of the Congo');
   await page.locator('#area-adm').selectOption('ADM1');
@@ -38,8 +38,8 @@ test('a study area of 26 provinces and 195,000 vertices is drawn on a Map, with 
   await page.locator('[data-add="map_output"]').click();
   const mid=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.type==='map_output').id);
   await page.locator(`.react-flow__node[data-id="${mid}"]`).click();
-  const port=page.locator('select.connect-port').first();
-  await port.selectOption({index:1});
+  // Through Add a layer, the map's own list (the Inspector audit, 2026-12-04, inspector-6).
+  await page.locator('#map-add-layer').selectOption({index:1});
   await page.waitForTimeout(1000);
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText(/Run complete|failed|stopped/,{timeout:200000});

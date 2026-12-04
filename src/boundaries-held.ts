@@ -69,3 +69,25 @@ export async function heldWorld(progress:(read:number,total:number)=>void):Promi
     canonical:'Country',geoJsonUrl:`${HELD.raw}${WORLD}/`,codes};
   return {level,shapes:JSON.stringify({type:'FeatureCollection',features})};
 }
+
+/** THE WORLD'S COUNTRIES FOR A WORLD MAP (the practitioner, 2026-12-04, after the geoBoundaries world hung Edge: "For the
+ *  whole world boundaries, can we just use natural earth?"). Natural Earth's 1:50m countries, 5.1.2, held as one level:
+ *  242 countries in 99,613 vertices, against 1.75 million. For drawing and joining by code on a world map, never for
+ *  measuring: the level says so, and a study area made from it carries it (experiment 52, narrowed that day). */
+export const WORLD_MAP_LEVEL='ADM0-natural-earth-50m';
+export async function heldWorldMap(progress:(read:number,total:number)=>void):Promise<{level:import('./boundary-source.js').BoundaryLevel;shapes:string}>{
+  const held=heldLevel(WORLD,WORLD_MAP_LEVEL);
+  if(!held)throw new Error('This version of Fieldwork does not hold Natural Earth\'s countries.');
+  const d=await heldDescription(held) as {name:string;scale:string;version:string;url:string;units:number;licence:string;
+    fields:{id:string;name:string;code:string;noCode?:string};codes?:Record<string,string>};
+  const shapes=await heldShapes(held,progress);
+  const features=(JSON.parse(shapes) as {features:{geometry:{type:string;coordinates:unknown}}[]}).features;
+  const count=(c:unknown,depth:number):number=>depth===0?1:(c as unknown[]).reduce((n:number,x)=>n+count(x,depth-1),0);
+  const each=features.map(f=>count(f.geometry.coordinates,f.geometry.type==='Polygon'?2:3));
+  const level={iso:WORLD,level:'ADM0',boundaryID:`${WORLD}/${WORLD_MAP_LEVEL}@${HELD.commit.slice(0,7)}`,
+    name:d.name,units:d.units,meanVertices:Math.round(each.reduce((a,b)=>a+b,0)/(each.length||1)),maxVertices:Math.max(0,...each),
+    yearRepresented:`Natural Earth ${d.version}`,licence:d.licence,licenceSource:`${HELD.repository}/blob/${HELD.commit}/ALL/${WORLD_MAP_LEVEL}/provenance.json`,
+    source:`Natural Earth, countries at ${d.scale}, ${d.version} (${d.url}): drawn for a map of the world, never for measuring`,
+    canonical:'Country',geoJsonUrl:heldPartsUrl(held),fields:d.fields,...(d.codes?{codes:d.codes}:{}),cartographic:{scale:d.scale}};
+  return {level,shapes};
+}

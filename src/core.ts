@@ -78,7 +78,7 @@ import {machinedNoteFacts}
 // caption: that is the author's, and 141 records why.
 import {tableDescriptionNote,mapDescriptionNote,chartDescriptionNote,publishedArtifactFacts,
   type PublishedArtifact} from './artifact-notes.js';
-import {derivedNotes} from './notes-derived.js';
+import {derivedNotes,keptPassageNotes} from './notes-derived.js';
 import type {MachinedNote} from './notes.js';
 import {STEP_RUNNERS} from './step-runners.js';
 import {migrateGroupTableNulls} from './group-table.js';
@@ -1022,6 +1022,9 @@ export function validateWorkflow(raw:unknown):Workflow {
         ||!['include','exclude','not-retrieved'].includes(d.decision)||(d.decision==='not-retrieved'&&d.stage!=='full-text')
         ||!Array.isArray(d.reasons)||d.reasons.some((r:unknown)=>typeof r!=='string')||typeof d.by?.name!=='string'||typeof d.at!=='string')))
         throw new Error('Appraise works holds a decision it cannot read.');
+      const applied=n.params.applied;
+      if(applied!==undefined&&(!Number.isInteger(applied)||applied<0||applied>(decisions?.length??0)))
+        throw new Error('Appraise works says more decisions are applied than it holds.');
       // KEPT PASSAGES AND THE NOTES FROM THEM (experiment 240): each a selector's words with who marked it, and when.
       const marks=n.params.appraisal?.marks,notes=n.params.appraisal?.markNotes;
       if(marks!==undefined&&(!Array.isArray(marks)||marks.some(m=>!m||typeof m.id!=='string'||typeof m.work!=='string'||typeof m.section!=='string'
@@ -1327,6 +1330,19 @@ export function tablesOfRun(workflow:Workflow,values:Map<string,unknown>):Record
         tables[nodeId]=outputOf(n)==='points'?pointsAsTable(value as never):polygonsAsTable(value as never);}
   return tables;
 }
+/** The steps outlines drawn for a map may reach: they draw, join by code, or read the values joined. */
+const DRAWN_ONLY=new Set<NodeType>(['map_output','join_table_to_area','table_output','chart_output']);
+/** THE STUDY AREA OF CARTOGRAPHIC OUTLINES a step is given, directly or through a join to it, or undefined. */
+export function cartographicAbove(w:Workflow,nodeId:string,seen=new Set<string>()):{label:string;scale:string}|undefined{
+  for(const e of w.edges.filter(x=>x.to===nodeId)){
+    if(seen.has(e.from))continue;seen.add(e.from);
+    const from=w.nodes.find(n=>n.id===e.from);
+    if(from?.type==='study_area'&&from.params.boundary?.cartographic)
+      return {label:`The study area "${from.params.label||'Study area'}"`,scale:from.params.boundary.cartographic.scale};
+    if(from?.type==='join_table_to_area'){const above=cartographicAbove(w,from.id,seen);if(above)return above;}
+  }
+  return undefined;
+}
 export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProgress:(id:string,status:'running'|'done'|'failed')=>void=()=>{},
   onValidated?:(validated:Workflow)=>void):Promise<WorkflowRun> {
   workflow=validateWorkflow(workflow);
@@ -1429,6 +1445,12 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
     // runs. The page is let draw only after 50 ms of computing, so a quick run is not slowed by it.
     runDetail({nodeId:node.id,label:(node.params as {label?:string}).label||TYPES[node.type].title,done:plan.indexOf(node),of:plan.length,what:'steps',verb:'Computing'});
     await breathe();
+    // OUTLINES DRAWN FOR A MAP ARE NEVER MEASURED (experiment 52, narrowed by the practitioner 2026-12-04): Natural Earth's
+    // countries go to a map, a join by code, a table or a chart, and the joined layer with them; any other step refuses.
+    const drawnFor=cartographicAbove(workflow,node.id);
+    if(drawnFor&&!DRAWN_ONLY.has(node.type))
+      throw new Error(`${drawnFor.label} holds outlines drawn for a map at ${drawnFor.scale}, which are never measured from or used to `
+        +`place points. ${TYPES[node.type].title} does both: use a boundary from geoBoundaries for this step.`);
     const begin=performance.now();const beganAt=new Date().toISOString();
     // A DISTANCES RESULT OR A POINT LAYER ON A TABLE PORT IS READ AS ITS TABLE (experiments 197, 200), here, where every
     // step's inputs are read.
@@ -1725,6 +1747,11 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
     if(!said)continue;
     (machined[node.id]??=[]).push({kind:'machined',id:`${node.id}:method`,section:'Methods',fn:'method',nodeId:node.id,text:said.method.trim()});
   }
+  // THE PASSAGES KEPT IN APPRAISE WORKS, cited from the works its table carries (experiment 240, step 4).
+  const kept=workflow.nodes.filter(n=>n.type==='appraise_works'&&values.has(n.id)).flatMap(n=>{
+    const table=values.get(n.id) as {literature?:{works?:import('./literature-search.js').Work[]}}|undefined;
+    return keptPassageNotes(n.id,(n.params as {appraisal?:import('./appraise-works.js').Appraisal}).appraisal,
+      new Map((table?.literature?.works??[]).map(w=>[w.key,w])),workflow.workflowKey);});
   return {...provenance,alerts,outputs,trace,receipts,runId,engine:'EYE-JS 21.1.24 (WASM)',runAt:new Date().toISOString(),
     ...(Object.keys(tables).length?{tables}:{}),
     ...(Object.keys(pointColumns).length?{pointColumns}:{}),
@@ -1743,7 +1770,8 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
     // THE SOURCES THIS WORKFLOW CITES, read back from what its inputs declare rather than asked
     // for again. Experiment 141, trying the design on a real write-up: "References are the one
     // section a workflow can write by itself."
-    ...(sources.length?{derived:sources}:{})};
+    ...(sources.length?{derived:sources}:{}),
+    ...(kept.length?{kept}:{})};
 }
 
 /** DERIVE A VALUE, RETIRED INTO APPLY RULESET (experiment 188, 2026-11-08). One rule for every record: the same two

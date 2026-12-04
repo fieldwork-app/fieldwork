@@ -1,6 +1,6 @@
 # 52 · Cacheable basemaps: PMTiles and Natural Earth
 
-_Created 2026-10-08 · Updated 2026-10-14_
+_Created 2026-10-08 · Updated 2026-12-04_
 
 **Status:** design record with measurements, covering two formats for two different
 jobs — PMTiles for interactive navigation, Natural Earth for static figures. Nothing
@@ -295,6 +295,66 @@ needs no new renderer, since the application already draws polygon geometry to S
 It is the cheapest honest improvement in this record and the one least coupled to
 anything else.
 
+## Natural Earth 1:50m against the world's countries, measured 2026-12-04
+
+The practitioner, after the open-access example's study area hung Edge: *"For the whole world boundaries, can we just
+use natural earth? Thoughts?"* The example's map draws its works by the countries of their authors' institutions,
+joined **by code**: nothing is measured from the outlines, and no point is placed in one. Measured, not yet decided.
+The rule above is unchanged.
+
+| | geoBoundaries, simplified ADM0 (now) | Natural Earth 1:50m countries, 5.1.2 |
+| --- | --- | --- |
+| Units | 233 | 242 |
+| Polygons | 31,309 | 1,620 |
+| Vertices | 1,747,868 | 99,613 |
+| Licence | two parts, kept apart by licence | public domain |
+| Borders | each country's own claim; some overlap | as on the ground, drawn as a cartographic choice |
+
+`ne_50m_admin_0_countries.geojson`, 3,083,490 bytes, SHA-256 `3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb`, from
+nvkelso/natural-earth-vector at v5.1.2. Its small states are there (Singapore, Bahrain, Malta, the Maldives, Mauritius,
+Barbados, Hong Kong), which 1:110m, bundled, lacks.
+
+**The codes.** `ISO_A3` is -99 for France and Norway; `ISO_A3_EH` gives them, and is -99 only for Somaliland, Kosovo,
+Northern Cyprus and the Siachen Glacier. Australia's code is on three features (the mainland, its Indian Ocean
+territories, Ashmore and Cartier). Of the example's 195 country codes on 140,770 authorships, 190 are on a 1:50m
+feature by `ISO_A2_EH`. Not there: French Guiana 75, Réunion 47, Guadeloupe 23, Martinique 5, all drawn within France,
+and Gibraltar 2: 152 authorships, 0.1%.
+
+**What it would take to use:** the rule above narrowed, by the practitioner, for outlines drawn and joined by code on a
+world map and never measured; a decision on the five codes Natural Earth has no outline for; the file held, pinned by
+digest, in the boundaries repository. **Not established:** how the example opens, runs and draws with it; whether its
+borders read as intended to the people the map is for.
+
+## The rule narrowed, 2026-12-04
+
+The practitioner, shown the measurement above: narrow the rule. **Natural Earth's countries may be drawn, and joined to a
+table by country code, on a world map; they are never measured from and never used to place points.** Everything else in
+*context is not frame* stands. And of the five author countries Natural Earth has no outline for: leave them unmatched,
+and say so.
+
+How it is enforced, a **run-time check**: a study area made from Natural Earth's countries records the scale its outlines
+were drawn for (`boundary.cartographic`), and a step given them, directly or through a join, refuses unless it is a map,
+a join by code, a table or a chart, naming the study area and why (`cartographicAbove` in `src/core.ts`;
+`tests/boundaries-world-map.test.mjs`). Built the same day: *The world's countries, for a world map* in Study area's
+picker, held in the boundaries repository as `ALL/ADM0-natural-earth-50m` (28163f8), and the open-access example moved to
+it (6f4cb14). Its join: 191 of 242 units, 189 of the 195 author countries; unmatched, French Guiana, Réunion, Guadeloupe,
+Martinique, Gibraltar, and Kosovo, which has no code in either table. Measured in Chromium on the example: opened in
+1.7 s against 4.3 s, the study area selected in 0.25 s against 0.8 s, its map dialog in 0.22 s against 2.7 s; the
+project file 9.9 MB against 32.1 MB.
+
+**Natural Earth with changes, 2026-12-04.** Asked whether the six could be given outlines, and shown the other world
+sets (geoBoundaries, the World Bank's, FAO's GAUL, Eurostat's GISCO), the practitioner chose Natural Earth with changes,
+reversing "leave them unmatched". In the boundaries repository (f0cb20d): France's overseas departments, French Guiana,
+Guadeloupe, Martinique, Mayotte and Réunion, split off France as units of their own, Natural Earth's own pieces moved
+and not redrawn; Gibraltar from geoBoundaries' world countries held there, CC BY 4.0; Kosovo given XKX, geoBoundaries'
+code, declared in the level's `codes`, with XK, OpenAlex's, in Fieldwork's country table under a user-assigned scheme.
+248 units. The open-access example rebuilt on it (2214ec6): 197 of 248 units carry a value, and all 195 author countries
+join. Mixing one geoBoundaries outline into Natural Earth's costs the level its single licence: it is public domain but
+for Gibraltar, which needs credit.
+
+**Not established:** that the allowed steps are the right four; that the refusal reads as intended; how the example's
+borders read to the people its map is for.
+
 ## Competency questions
 
 Answerable, if this is adopted:
@@ -335,3 +395,5 @@ changed this file; a date stamp sweep is not an update._
 | 2026-10-08 | Answer whether basemaps need a widget: no, on a rule that generalises |
 | 2026-10-08 | Audit reproducibility of figures, and record what a basemap is for |
 | 2026-10-08 | Date every documentation file from git history, and check it in the gate |
+| 2026-12-04 | Natural Earth 1:50m measured against the world's countries for the open-access example; the rule unchanged |
+| 2026-12-04 | The rule narrowed by the practitioner: Natural Earth's countries drawn and joined by code on a world map, never measured; built |

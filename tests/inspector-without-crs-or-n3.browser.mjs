@@ -33,7 +33,7 @@ test('the study area Inspector has no N3 link, no reference system and no zone a
   await expect(inspector).not.toContainText('Coordinate reference system');
   await expect(inspector.locator('[data-zone-advice]')).toHaveCount(0);
   await expect(inspector).not.toContainText('Measuring in metres');
-  await inspector.getByRole('button',{name:'Edit area on map'}).click();
+  await inspector.locator('#configure-step').click();
   await expect(page.locator('#area-crs')).toContainText('WGS84 · EPSG:4326');
   expect(errors).toEqual([]);
 });

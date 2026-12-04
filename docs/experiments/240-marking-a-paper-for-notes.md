@@ -1,9 +1,9 @@
 # 240 · Marking a paper's text for notes
 
-_Created 2026-12-02 · Updated 2026-12-03_
+_Created 2026-12-02 · Updated 2026-12-04_
 
 **Status:** tried. Steps 1 to 3 built in Appraise works 0.2.0 and tried on one paper on 2026-12-02; step 4, kept
-passages reaching the Notes (planned for 0.214, moved from 0.216 on 2026-12-03), and the practitioner's own observation, are still to come.
+passages reaching the Notes, built in Appraise works 0.4.0 on 2026-12-04. The practitioner's own observation is still to come.
 
 ## The question
 
@@ -119,3 +119,18 @@ That every work in a review can be read this way: only open-access articles Euro
 literature example is some of the 25,634 works, a share not yet counted. That a quote found again in a later copy is
 the version the person read: JATS versions are not dated in the selector. Anything about PDFs, publisher pages, or the
 desktop app's web view.
+
+## Step 4, built 2026-12-04
+
+A run turns each kept passage into a quoted note citing its work, and the note in force on it into an authored note
+`about` that quote, under its writer's name, citing the same work (`keptPassageNotes`, `src/notes-derived.ts`). The
+citation is read from what the search said of the work: its authors split at the last space, its title, journal, year
+and DOI, with the Europe PMC address and the day the text was read. The run carries them; the write-up store keeps them
+beside the sources; References lists the work, and a quoted note now carries its work as an authored one does.
+`tests/kept-passages-reach-notes.browser.mjs` failed first (Chromium).
+
+Chosen here, for the practitioner to change: both are placed under Introduction; an author written as one string is
+split at its last space, which is wrong for a family name of two words; a passage whose work the table no longer
+carries is left out, having nothing to cite. Not yet
+right: the board's save looks only among the notes the project stores, so an edit to such a note there is not kept; it
+is changed in Appraise works, under its passage.

@@ -1,6 +1,6 @@
 # Regression
 
-_Created 2026-11-04 · Updated 2026-11-30_
+_Created 2026-11-04 · Updated 2026-12-04_
 
 **A model.** Logistic regression for a case-control or cross-sectional study, reporting odds ratios; Poisson
 regression for counts over time or area, reporting rate ratios. Each estimate is adjusted for the variables you add.
@@ -109,6 +109,10 @@ That a model is well specified. A ratio adjusted for the wrong variables is prec
 can tell.
 
 ## History
+
+### 2026-12-04 · Run and view this table, first in Result (0.10.1)
+
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
 
 ### 2026-11-30 · A wide file fitted on its records (0.10.0)
 

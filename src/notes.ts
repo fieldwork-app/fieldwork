@@ -199,6 +199,11 @@ export interface QuotedNote {
   quote:string;
   /** Other notes this one stands with: the edges of the composition. */
   relatesTo?:NoteId[];
+  /** THE WORK THE WORDS ARE FROM, where Fieldwork kept them from it (experiment 240, step 4): listed in References. */
+  works?:CitedWork[];
+  /** The step that kept it, and its workflow, for a passage kept in Appraise works. */
+  nodeId?:string;
+  workflowKey?:string;
 }
 
 /** Prose a widget generated for a part of a write-up, rather than for the interface.
@@ -313,6 +318,9 @@ export interface AuthoredNote {
   author?:string;
   /** The note or node this annotates. */
   about?:string;
+  /** THE STEP IT WAS KEPT IN, for a note written beside a passage in Appraise works (experiment 240, step 4). Such a
+   *  note is the run's, not the project's, so it is changed in that step; see `keptInARun`. */
+  nodeId?:string;
   /** THE PLAN PART IT WAS STARTED FROM, by role (experiment 202, 2026-11-18), so the plan and what was written stay
    *  traceable when the note is rewritten or moved. */
   fromPlan?:string;
@@ -471,7 +479,8 @@ export function readNotes(raw:unknown):{notes:Note[]; unreadable:number}{
       notes.push({kind:'quoted',id,section,quote,
         ...(text(entry.fn)?{fn:text(entry.fn)}:{}),
         ...(text(entry.establishes)?{establishes:text(entry.establishes)}:{}),
-        ...(edges(entry.relatesTo).length?{relatesTo:edges(entry.relatesTo)}:{})});
+        ...(edges(entry.relatesTo).length?{relatesTo:edges(entry.relatesTo)}:{}),
+        ...(worksOf(entry.works).length?{works:worksOf(entry.works)}:{})});
       continue;
     }
     if(entry.kind==='derived'){
@@ -541,6 +550,11 @@ export function readNotes(raw:unknown):{notes:Note[]; unreadable:number}{
 
 /** A note's handle, stable enough to find it again in a list rebuilt from scratch. SCOPED BY WORKFLOW where the note has
  *  one: an id of `table-viii:description` is unique within a workflow and not within a project. */
+/** A PASSAGE KEPT IN APPRAISE WORKS, or the note written beside it: carried by the run, so read-only on the Notes board and
+ *  changed in the step it was kept in (Copilot on #20, 2026-12-04: one opened for writing and its Save failed). */
+export function keptInARun(note:Note):boolean{
+  return 'id' in note&&typeof note.id==='string'&&note.id.startsWith('kept:');
+}
 export function noteKey(note:Note):string{
   const scope='workflowKey' in note&&note.workflowKey?`${note.workflowKey}/`:'';
   if('id' in note&&note.id)return `${scope}${note.id}`;

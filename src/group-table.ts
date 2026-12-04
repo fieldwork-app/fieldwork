@@ -54,6 +54,7 @@
 import type {DataTable} from './data-table.js';
 import {wideRecords} from './data-table.js';
 import type {Workflow} from './types.js';
+import {lowest,highest} from './extremes.js';
 
 /** THE AGGREGATES THIS STEP CAN POLICE, and no others.
  *
@@ -297,10 +298,10 @@ function groupTotals(table:DataTable,request:GroupRequest,totalled=false):GroupR
   const aggregated=(group:{total:number; values:number[]}):number|null=>
     // A SUM HAS NO MORE DECIMALS THAN WHAT IT ADDS: shares held to one decimal added to 5.600000000000001 in binary
     // arithmetic (2026-11-14), a precision the table never had. Rounded to the most decimals among its values.
-    aggregate==='sum'?Number(group.total.toFixed(Math.min(12,Math.max(0,...group.values.map(decimalsOf)))))
+    aggregate==='sum'?Number(group.total.toFixed(Math.min(12,Math.max(0,highest(group.values.map(decimalsOf))))))
     :!group.values.length?null
-    :aggregate==='minimum'?Math.min(...group.values)
-    :aggregate==='maximum'?Math.max(...group.values)
+    :aggregate==='minimum'?lowest(group.values)
+    :aggregate==='maximum'?highest(group.values)
     :aggregate==='mean'?group.total/group.values.length
     // THE MEDIAN, of the values present: the middle one, or the mean of the middle two.
     :(()=>{const v=[...group.values].sort((a,b)=>a-b),m=v.length>>1;return v.length%2?v[m]!:(v[m-1]!+v[m]!)/2;})();

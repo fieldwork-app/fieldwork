@@ -1,6 +1,6 @@
 # Find satellite products
 
-_Created 2026-11-05 · Updated 2026-12-01_
+_Created 2026-11-05 · Updated 2026-12-04_
 
 **Which satellites and products measure a variable, and what each one measures.** It chooses where satellite data
 will come from. It downloads nothing.
@@ -69,6 +69,10 @@ Fieldwork adds the routes that need no sign-in, an ozone topic, and the facts on
 The NYC example, *Did the satellite see the city's NO₂?* (1 to 14 June 2023).
 
 ## History
+
+### 2026-12-04 · No empty Inputs heading (0.5.1)
+
+A step that takes no input shows no Inputs heading.
 
 ### 2026-12-01 · Elevation (0.5.0)
 

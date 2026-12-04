@@ -6,7 +6,7 @@ import type {Workflow,WorkflowNode,BasemapChoice} from './types.js';
 import type {WorkflowRun,Output} from './results.js';
 import type {InspectorKit} from './inspector-kit.js';
 import {withoutLeftOutAreas,mapStudyAreas} from './map-output.js';
-import {TYPES,nodeInputs,outputOf} from './core.js';
+import {TYPES,nodeInputs,outputOf,portAccepts} from './core.js';
 import {openConfigDialog} from './config-dialog.js';
 import {errorMessage,required} from './guards.js';
 import {mountCatchmentMap,mountDensityLayers,basemapOptions,BASEMAP_OPTIONS} from './catchment-map.js';
@@ -612,8 +612,8 @@ export const mapInspector={
         // The configurable one. It lists every result on the canvas this map could draw, whatever
         // type it is, and binds to the right port when chosen -- the Inspector half of the one
         // port on the node.
-        const drawable=new Set(nodeInputs(n).map(([,type])=>type));
-        const candidates=ctx.workflow().nodes.filter(x=>x.id!==n.id&&drawable.has(outputOf(x) as never));
+        const ports=nodeInputs(n).map(([,type])=>type);
+        const candidates=ctx.workflow().nodes.filter(x=>x.id!==n.id&&ports.some(type=>portAccepts(type,outputOf(x))));
         if(!candidates.length)return '';
         return `<div class="field"><label class="field-label" for="map-add-layer">Add a layer</label>`
           +`<select id="map-add-layer"><option value="">Choose a result to draw…</option>`
@@ -622,10 +622,10 @@ export const mapInspector={
       })();
     inputs+=`<div class="inspector-actions"><button id="add-point-input" class="button small" ${(n.params.pointInputCount??1)>=MAX_POINT_LAYERS?'disabled':''}>＋ Add point input</button><button id="remove-point-input" class="button small" ${(n.params.pointInputCount??1)<=1?'disabled':''}>Remove last input</button></div><p class="muted">One study boundary, and up to ${MAX_POINT_LAYERS} point layers. Each added port needs a source.</p>`;
     content+=ctx.section('Name',`<div class="field"><label class="field-label" for="map-label">Results tab name</label><input id="map-label" maxlength="60" value="${esc(n.params.label)}"></div>`);
-    content+=ctx.section('Inputs',inputs);
+    content+=ctx.section('Inputs','<div data-own-inputs></div>'+inputs
+      +`<div class="inspector-actions"><button class="button" data-manage-layers="${esc(n.id)}">Manage layers\u2026</button></div>`);
     content+=ctx.section('Settings',`<p class="standard-sentence">${esc(mapSentence(n))}</p>`
-      +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure\u2026</button>'
-      +`<button class="button" data-manage-layers="${esc(n.id)}">Manage layers\u2026</button></div>`);
+      +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure\u2026</button></div>');
     const drawn=ctx.result()?.outputs.find(o=>o.nodeId===n.id);
     const why=ctx.result()?.unfinished?.find(u=>u.nodeId===n.id)?.message;
     content+=ctx.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">${esc(why?`The last run could not compute this step: ${why}`

@@ -1,6 +1,6 @@
 # Total within groups
 
-_Created 2026-10-26 · Updated 2026-12-01_
+_Created 2026-10-26 · Updated 2026-12-04_
 
 **Addition, or a count.** It takes a table, keeps the key columns you name, and adds up the values
 of every row that agrees on them, or counts those rows.
@@ -134,6 +134,10 @@ What no check can verify is the protection that matters most here: summing is th
 offered, because this step cannot tell a count from a rate.
 
 ## History
+
+### 2026-12-04 · Run and view this table, first in Result (0.9.1)
+
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
 
 ### 2026-12-01 · Numbered groups in order (0.9.0)
 

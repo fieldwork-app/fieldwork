@@ -7,6 +7,7 @@ import type {StepKit,OwnInspector} from './inspector-kit.js';
 import type {WorkflowRun} from './results.js';
 import type {BarOrder} from './results.js';
 import {openConfigDialog} from './config-dialog.js';
+import {DEFAULT_FIGURE_SECTIONS,type FigureSection} from './notes.js';
 import {errorMessage} from './guards.js';
 import {wordsHint} from './figure-words.js';
 import {chartRenderer,chartOrientation,chartVegaSpec} from './chart-vega.js';
@@ -314,7 +315,8 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
               +`<select id="series-orientation"><option value="vertical" ${chartOrientation(draft)==='vertical'?'selected':''}>Vertical \u00b7 periods along the bottom</option>`
               +`<option value="horizontal" ${chartOrientation(draft)==='horizontal'?'selected':''}>Horizontal \u00b7 periods down the side</option></select></div>`:'')
             +markedDatesControls(kit,nodeId,draft))
-        ;
+        // WHERE ITS FIGURE GOES IN THE WRITE-UP, set here as Map sets it (the Inspector audit, 2026-12-04, inspector-7).
+        +kit.writeUpSelect(shown);
       // THE CHART ITSELF, AS IT WILL LOOK (the practitioner, 2026-11-13: "The ability to preview the Chart would be extremely
       // useful"). The last run, drawn with the settings being edited, as Map's preview is; nothing is run again.
       const preview=kit.result()?.outputs.some(o=>o.nodeId===nodeId)||arrivedTable
@@ -323,6 +325,8 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
       return {settings,preview};
     },
     wire:(root,draft,redraw)=>{
+      root.querySelector<HTMLSelectElement>('#output-section')?.addEventListener('change',e=>{const chosen=(e.target as HTMLSelectElement).value as FigureSection|'none';
+        if(chosen===DEFAULT_FIGURE_SECTIONS.chart_output)delete draft.section;else draft.section=chosen;});
       const on=(selector:string,fn:(el:HTMLInputElement&HTMLSelectElement&HTMLTextAreaElement)=>void)=>
         root.querySelectorAll<HTMLInputElement&HTMLSelectElement&HTMLTextAreaElement>(selector).forEach(el=>el.addEventListener('change',()=>{fn(el);redraw();}));
       on('#chart-series-figure',el=>{if(el.value==='stacked'||el.value==='series'){draft.figure=el.value;draft.renderer='vega-lite';}else delete draft.figure;});
@@ -437,7 +441,7 @@ export const chartInspector:OwnInspector<'chart_output'>={
   markup:(n,kitIn)=>{
     const kit=kitIn as ChartKit,label=n.params.label||'Chart';
     const drawn=kit.result()?.outputs.find(o=>o.nodeId===n.id),why=kit.unfinished(n.id);
-    return kit.section('Name',kit.labelForm('chart-label','Results tab name',label)+kit.writeUpSelect(n))
+    return kit.section('Name',kit.labelForm('chart-label','Results tab name',label))
       +kit.section('Inputs',kit.standardInputs(n,{decisions:'Reasoning result'}))
       +kit.section('Settings',`<p class="standard-sentence">${esc(chartSentence(kit,n))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure\u2026</button></div>')

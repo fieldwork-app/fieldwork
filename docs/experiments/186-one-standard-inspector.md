@@ -1,6 +1,6 @@
 # 186 · One standard Inspector, and each widget's settings in its dialog
 
-_Created 2026-11-07 · Updated 2026-11-19_
+_Created 2026-11-07 · Updated 2026-12-04_
 
 **Status:** tried, for Relate, Select rows and Table input. Select rows 0.4.0 (Fieldwork 0.53.0) and Table input 0.7.0
 (Fieldwork 0.57.0), both 2026-11-08, followed Relate.
@@ -112,6 +112,48 @@ appear in them.
 **1 of 24** widgets in use met the standard on 2026-11-08, Relate; of the 13 used in five or more workflows, 1. Select rows followed the same day, so **2 of 24**; Table input, the most used, made **3 of 24**; Total within groups, touched for [191](191-shares-within-groups.md)'s shares, **4 of 24**; Apply ruleset, touched for [192](192-is-not-and-otherwise.md), **5 of 24**; Map, touched for Sierra Leone, **6 of 24** (the practitioner, 2026-11-09: *"Standardization for widgets when we touch them, always"*). Deduplicate records, touched for [193](193-relate-allows-for-spelling.md), moved the same day; no example uses it, so the count of widgets in use stays **6 of 24**. Rate and Study area, touched for Sierra Leone's district rates the same day, made **8 of 24**. Table, touched for [195](195-the-sea-level-example-reports-a-sea-level.md), made **9 of 24**, counted against the 24 of 2026-11-08. Raster input, touched for WorldPop's Global2 release on 2026-11-11, moved its Configure… to the standard dialog the same day (0.11.0); it is not among the 24, so the count stays. Cases by period, touched for the day of the week on 2026-11-12, moved too (0.3.0); 1 of the 24 in use, which makes **10 of 24**. Regression, at the practitioner's request the same day (*"The Regression widget needs to be standardized"*), moved too (0.6.0), which makes **11 of 24**. The standard input lists
 are one function every step shares, so they reach every step with inputs except where a widget draws its own.
 
+## Recounted, 2026-12-04
+
+The practitioner, 2026-12-03: *"The Inspector Panel standardization we conducted earlier did not seem to apply standards
+on all widgets. It put a Configure button but did not change the surface economy of the panel consistently across
+widgets."* The [Inspector audit](../audits/inspector-surface-audit-2026-12-04.md) measured every widget not retired, 55,
+each in its own page on Chromium, by what its panel draws rather than by `STANDARD_INSPECTOR`. **9 of 55** met the
+standard; of the 13 used in five or more example repositories, 2 (Table input, Join to area).
+
+**What the table above did not count.** It counted the sections and Configure…, not what else stayed on the panel:
+- Map and Study area are marked **yes** above. Map still held Manage layers… in Settings and, under its own input
+  lists, a shared list for every unconnected port, outside every section. Study area still held Configure countries…, a
+  text box for what its units are called, and Select area on map.
+- Six widgets were never moved: Filled gaps, Point grid, Reachable corridor, Snap sites to the network, Combined area and
+  Travel time band. None is in `STANDARD_INSPECTOR`, and no control on their panels changes their settings.
+
+**Moved in 0.214, each with a browser test that failed first:**
+- **Run and view this table:** first in Result on all 14 table-making widgets. 11 had it above their own title.
+- **Map and Point table:** their own input lists only, and Map's layer manager in Inputs.
+- **Chart and Point table:** the write-up section chosen in Configure…, as Map already did.
+- **No empty Inputs heading:** fixed on the five steps that take no input.
+- **Study area:** one Configure… (the practitioner, 2026-12-04). It opens the map, and the map dialog now holds the
+  countries and what the units are called; the countries' own dialog is folded into it.
+
+**Still open:** the six widgets above; Polygon layer's and Study design's fifth section; actions in Result on Point
+observations, Clipped raster, Find health facilities and Cases by period; Clipped raster's Draw the boundary in Settings;
+links beyond the three in section 5; Settings texts of more than one sentence on 14 widgets, whose wording is the
+practitioner's. The audit's findings name each.
+
+## An exception to "nothing changes the workflow until Apply", 2026-12-04
+
+The practitioner, of Appraise works: *"Appraise works decision - saved as an exception to usual Apply step. Apply here
+merely sets the current state of the warehouse."* A screening decision is a dated record with a person's name, not a
+setting to try and take back, and a reviewer works through hundreds in one sitting: a dialog closed without Apply had
+discarded them all. So each decision, kept passage and note is written to the step as it is made, and closing asks
+nothing. Apply keeps its place in the footer and sets what the step gives the steps after: the decisions made so far
+(experiment 232's warehouse, whose marts are the Appraisal summaries). The step records how many it has given
+(`applied`), and its panel says how many are not yet. The rest of the dialog standard is unchanged for it.
+`tests/appraise-decision-kept.browser.mjs`, Chromium.
+
+**Not established:** whether a second widget will want the same, or whether the panel's count of decisions not yet
+applied is read as intended.
+
 ## What would close it
 
 The practitioner, 2026-11-08: *"moving them to the standard is how we close 186."* So 186 closes when **every widget
@@ -124,6 +166,8 @@ manuals pass against them.
 **`validated`** when every widget in use is moved, the table above is recounted with every row *yes*, and a check
 fails for any Inspector that adds a section outside the six, or orders them differently, or any configuration dialog
 that departs from its shape.
+The audit's measurement, made a test, would be that check for the Inspector: every control in a section, no control
+beside Configure… in Settings, and Result and Inputs holding only what the standard names. It is not written yet.
 
 **Table input, a source and a dialog that is a workflow of its own.** Its import dialog kept its steps (file, shape,
 keys, values, unit, Before and After) and took the standard frame around them: heading, ×, the message slot, Cancel

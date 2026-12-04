@@ -1,6 +1,6 @@
 # Map
 
-_Created 2026-10-14 · Updated 2026-12-03_
+_Created 2026-10-14 · Updated 2026-12-04_
 
 **An output widget.** It draws what your workflow produced. It computes nothing, changes
 nothing and decides nothing — if a number looks wrong on the map, the step that produced it is
@@ -382,6 +382,14 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-04 · CARTO's styles drawn from its vector tiles (0.51.2)
+
+On an interactive map, CARTO's light, Voyager and dark styles are now drawn from CARTO's vector tiles rather than its
+pictures of tiles. Moving the map once and zooming in twice over Rio de Janeiro asked CARTO 32 times rather than 84.
+Your key goes with every request, as before. Pins and density panels still use the pictures.
+
+Inputs holds only Map's own lists of what is connected, and **Manage layers…** is there, moved from Settings.
 
 ### 2026-12-03 · The basemap under a world figure (0.51.1)
 

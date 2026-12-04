@@ -2,7 +2,10 @@ import type {WorkflowNode} from './types.js';
 import type {InputProvenance} from './input-provenance.js';
 import {attributionFor,renderCitation,citationGaps} from './input-provenance.js';
 import {METHOD_CITATION_STYLE} from './equations.js';
-import type {DerivedNote} from './notes.js';
+import type {DerivedNote,QuotedNote,AuthoredNote,CitedWork} from './notes.js';
+import type {Appraisal} from './appraise-works.js';
+import {noteInForce} from './appraise-works.js';
+import type {Work} from './literature-search.js';
 
 /** THE SOURCES A WORKFLOW CAN CITE WITHOUT BEING ASKED TWICE.
  *
@@ -72,6 +75,34 @@ export function derivedNotes(nodes:readonly WorkflowNode[],
       id:owned||`derived:${workflowKey||'workflow'}/${node.id}`,
       section:'Methods',fn:'source',
       text:what,...(detail?{detail}:{}),...(reference?{reference}:{}),nodeId:node.id});
+  }
+  return made;
+}
+
+/** A WORK AS A CITATION, from what the search said of it: its authors as written, split at the last space, its title, its
+ *  journal and its DOI. Read back, not looked up. */
+function citedWork(work:Work,pmcid:string,read:string):CitedWork{
+  const names=work.authorships?.length?work.authorships.map(a=>a.name):work.authors?[work.authors]:[];
+  const authors=names.map(name=>{const t=name.trim(),at=t.lastIndexOf(' ');return at<0?{family:t}:{family:t.slice(at+1),given:t.slice(0,at)};});
+  return {citation:{type:'article',authors,title:work.title,...(work.journal??work.venue?{container:work.journal??work.venue}:{}),
+    ...(work.doi?{doi:work.doi}:{})},published:work.year?String(work.year):'',
+    url:`https://europepmc.org/article/PMC/${pmcid}`,retrieved:read.slice(0,10)};
+}
+
+/** THE PASSAGES KEPT IN APPRAISE WORKS, AS NOTES (experiment 240, step 4). Each passage is the source's words, a quoted
+ *  note citing its work; the note its reader wrote from it, the one in force, is theirs, an authored note about the quote
+ *  citing the same work. Placed in the Introduction, where the literature a study rests on is read; moved like any note. A
+ *  passage whose work the table no longer carries is left out, as it has nothing to cite. */
+export function keptPassageNotes(nodeId:string,appraisal:Appraisal|undefined,works:ReadonlyMap<string,Work>,
+  workflowKey?:string):(QuotedNote|AuthoredNote)[]{
+  const made:(QuotedNote|AuthoredNote)[]=[];
+  for(const mark of appraisal?.marks??[]){
+    const work=works.get(mark.work);if(!work)continue;
+    const cited=citedWork(work,mark.pmcid,mark.read),id=`kept:${workflowKey||'workflow'}/${nodeId}/${mark.id}`;
+    made.push({kind:'quoted',id,section:'Introduction',quote:mark.selector.exact,works:[cited],nodeId});
+    const note=noteInForce(appraisal,mark.id);
+    if(note)made.push({kind:'authored',id:`${id}/note`,section:'Introduction',text:note.words,author:note.by.id??note.by.name,
+      about:id,works:[cited],nodeId});
   }
   return made;
 }

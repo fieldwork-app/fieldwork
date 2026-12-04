@@ -67,7 +67,7 @@ function layout(code,tableParams){
 async function districts(page,code){
   const c=COUNTRIES[code];
   await node(page,'area').click();
-  await page.locator('#edit-study-area').click();
+  await page.locator('#configure-step').click();
   if(c.boundaryFile){
     await page.locator('#area-file-source summary').click();
     await page.locator('#area-file-name-key').fill('shapeName');

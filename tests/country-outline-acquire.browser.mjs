@@ -36,7 +36,7 @@ test('the country outline is offered below ADM0, fetched simplified, and kept wi
   await page.locator('[data-view="workflow"]').click();
   await expect(page.locator('#workflow-select')).toHaveValue('hagelloch');
   await page.locator('.react-flow__node[data-id="village"]').click();
-  await page.locator('#edit-study-area').click();
+  await page.locator('#configure-step').click();
   await page.locator('#area-boundary-source summary').click();
   await page.locator('#area-iso').fill('Democratic Republic of the Congo');
   await page.locator('#area-adm').selectOption('ADM3');

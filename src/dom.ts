@@ -63,7 +63,6 @@ export interface SelectorElements {
   '#area-cancel':HTMLButtonElement;
   '#area-apply':HTMLButtonElement;
   '#close-help':HTMLButtonElement;
-  '#edit-study-area':HTMLButtonElement;
   '#replace-data':HTMLButtonElement;
   '#add-point-input':HTMLButtonElement;
   '#remove-point-input':HTMLButtonElement;

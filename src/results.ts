@@ -234,6 +234,8 @@ export interface WorkflowRun {alerts:RunAlert[]; evidence:NodeEvidence[]; proven
    *  states its provenance, which experiment 141 found is the one section of a write-up a
    *  workflow can produce by itself. */
   derived?:import('./notes.js').DerivedNote[];
+  /** THE PASSAGES KEPT IN APPRAISE WORKS, and the notes their readers wrote from them (experiment 240, step 4). */
+  kept?:(import('./notes.js').QuotedNote|import('./notes.js').AuthoredNote)[];
   /** The table each step produced, by node id, for the steps that produced one.
    *
    *  Only an output widget makes a result tab, so without this a table computed in the middle of

@@ -1,6 +1,6 @@
 # Table
 
-_Created 2026-10-27 · Updated 2026-11-27_
+_Created 2026-10-27 · Updated 2026-12-04_
 
 ## What it does
 
@@ -125,6 +125,10 @@ inherited and is recorded as open in
 [experiment 21](../experiments/21-shared-result-outputs.md).
 
 ## History
+
+### 2026-12-04 · Its own inputs, and the write-up section in Configure… (0.16.1)
+
+Inputs holds only the table's own list of what is connected. The write-up section is chosen in **Configure…** and kept on Apply, as on Map, rather than under Name.
 
 ### 2026-11-28 · Each column, small counts, and the write-up to the same standard (0.16.0)
 

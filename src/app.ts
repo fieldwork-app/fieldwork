@@ -85,6 +85,7 @@ import {readMaybeGzipped} from './bounded-expand.js';
 import type {Workflow,WorkflowNode,NodeType,Boundary,Position,SpatialRelation,ColumnRepair} from './types.js';
 import type {WorkflowRun,Receipt,Output,MapRow,PointRow,CoverageValue,TableValue} from './results.js';
 import type {CanvasAPI,NodeDescription} from './canvas.js';
+import {fittedNames,refitWhenFontsLoad} from './card-text.js';
 import type {Connection,Edge} from '@xyflow/react';
 import type {ReasonerQuad,ReasoningRequest,ReasoningResponse} from './worker-types.js';
 import {element as $,optionalElement,control} from './dom.js';
@@ -186,7 +187,7 @@ import {initTheme,applyTheme,saveThemePreference,isThemePreference} from './them
 import {previewArea,prepareRasterPreview,rasterOfNode} from './raster-preview.js';
 import {polygonInspector,type PolygonKit} from './polygon-input-ui.js';
 import {contentHash} from './project-files.js';
-import {projectDocument,readProjectDocument,unbundledReferences,PROJECT_DOCUMENT_SCHEMA} from './project-document.js';
+import {projectDocument,readProjectDocument,workflowOfProject,unbundledReferences,PROJECT_DOCUMENT_SCHEMA} from './project-document.js';
 import {openPackageDialog} from './package-ui.js';
 import {syncProjectManifest} from './project-manifest.js';
 import {withDictionary,BUILT_IN_PROJECTS,WORKFLOW_LABELS,projectOfWorkflow,projectById,siblingAreas,newProject,validateProject,siblingInputs,payloadDigest,tableDataKey,dataPayloadKey,INLINE_DATA_LIMIT,areaPayloadKey,searchPayloadKey,appraisalPayloadKey,payloadsOf,heldPayloadsOf,reconcilePayloadRefs,assignPayloadRefs,dehydrateWorkflow,hydrateWorkflow,projectSafety,unexportedWork,exportPredatesWork,type Project,type ProjectWork} from './project.js';
@@ -1267,8 +1268,11 @@ function change(fn:(w:Workflow)=>void,{spatial=true,requirePersistence=false}={}
  *  second point source lands on points_2 rather than replacing the first -- which is what
  *  pointInputCount has always created and what nothing let a practitioner reach by dragging. */
 function layerPortFor(w:Workflow,source:WorkflowNode,target:WorkflowNode<'map_output'|'table_output'>):string|undefined{
-  const type=outputOf(source);
-  if(!type)return undefined;
+  const given=outputOf(source);
+  if(!given)return undefined;
+  // BOUND AS THE TYPE A PORT TAKES IT AS (Copilot on #20, 2026-12-04): a map has no mean-center port, and draws a mean
+  // centre on a points port, which `portAccepts` says it may.
+  const type=target.type==='map_output'&&!nodeInputs(target).some(([,t])=>t===given)&&portAccepts('points',given)?'points':given;
   const taken=(port:string)=>w.edges.some(e=>e.to===target.id&&e.port===port);
   // `context` is points-typed and is not a point layer: it means "points drawn beside polygons".
   // Binding a second point source there because it happened to be free would quietly give the
@@ -1683,9 +1687,13 @@ function tableNodeSubtitle(p:WorkflowNode<'table_input'>['params']):string{
   if(p.wide&&!values.length)return `A list: ${p.wide.keys.join(', ')}`;
   if(p.wide)return `One row per ${p.wide.keys.join(' and ')} \u00b7 ${values.length} column${values.length===1?'':'s'}`;
   if(!p.keys.length)return 'Choose a file and its columns';
-  return `${p.keys.join(', ')} \u2192 ${p.valueField}`;
+  return fittedNames(p.keys,` \u2192 ${p.valueField}`).text;
 }
-function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=tableNodeSubtitle(n.params);d.detail=n.params.data.rows.length?recordsSaid(declaredWide(n.params.data,n.params.wide)):'Choose a file in Configure\u2026';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · on the WGS84 ellipsoid`;}if(n.type==='appraised_works_table'){d.subtitle=MART_NAMES[n.params.mart]??'Choose which summary in Configure\u2026';}return d;}
+/** Every column, where the card's subtitle could not hold them: for the card's hover box. */
+function tableNodeColumns(p:WorkflowNode<'table_input'>['params']):string|undefined{
+  return p.wide||!p.keys.length?undefined:fittedNames(p.keys,` \u2192 ${p.valueField}`).full;
+}
+function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=tableNodeSubtitle(n.params);const every=tableNodeColumns(n.params);if(every)d.more=`Columns: ${every}`;d.detail=n.params.data.rows.length?recordsSaid(declaredWide(n.params.data,n.params.wide)):'Choose a file in Configure\u2026';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · on the WGS84 ellipsoid`;}if(n.type==='appraised_works_table'){d.subtitle=MART_NAMES[n.params.mart]??'Choose which summary in Configure\u2026';}return d;}
 function runEvidenceText(){return result?result.receipts.map(receiptText).join('\n\n')+(result.provenanceN3?'\n\n# WORKFLOW, WIDGET AND REFERENCE PROVENANCE (recorded metadata, not rule premises)\n'+result.provenanceN3:''):'';}
 // A DECLARATION NODE STATES FACTS AND INFERS NOTHING, which is a third kind and not a rule with
 // an empty conclusion list. Added 2026-10-31 with `study_design`: without it a declaration fell
@@ -2387,7 +2395,11 @@ function renderInspector(){
   // A port shown under its group's choice (PORT_GROUPS) is shown already.
   const shownInGroup=new Set(Object.entries(PORT_GROUPS[n.type]??{}).filter(([group])=>content.includes(`data-connect-port="${group}"`)).flatMap(([,members])=>members));
   const ports=nodeInputs(n).filter(([port])=>!shownInGroup.has(port)&&!content.includes(`data-map-port="${port}"`)&&!content.includes(`data-connect-port="${port}"`));
-  if(ports.length)content+=`<div class="inspector-divider"></div><span class="inspector-section">Inputs</span>`
+  // A WIDGET THAT KEEPS ITS OWN LISTS (Map, Point table: one per connected input and one to add another, the
+  // practitioner's direction of 2026-10-15) gets none of these too. They were appended under its own, one per
+  // unconnected port, outside every section (the Inspector audit, 2026-12-04, inspector-6).
+  const ownInputs=content.includes('data-own-inputs');
+  if(ports.length&&!ownInputs)content+=`<div class="inspector-divider"></div><span class="inspector-section">Inputs</span>`
     +ports.map(([port])=>{
       const now=incoming.find(e=>e.port===port)?.from||'';
       const offers=workflow.nodes.filter(x=>x.id===now||validConnection({source:x.id,target:n.id,sourceHandle:'out',targetHandle:port} as Connection));
@@ -2467,9 +2479,13 @@ function renderInspector(){
       // AT THE TOP, under what the widget does. Appended, it sat below "Remove node", 1,500 pixels
       // down a long panel, and a practitioner reported on 2026-11-01 that these widgets had no way
       // to view their table. They had; nobody could find it. Measured on South London's workflow.
+      // FIRST IN RESULT, ON EVERY STANDARD INSPECTOR (the Inspector audit, 2026-12-04, inspector-5): without a slot it
+      // fell outside every section, above the widget's title, on 11 of the 14, and at the end of a long Result it fell
+      // below the fold (Two-by-two after a run: 1,336 px in an 1,100 px window).
+      const heading=anchor.querySelector('[data-standard-section="result"] > h3');
       const slot=anchor.querySelector('[data-standard-result]');
       const first=anchor.querySelector(':scope > .description');
-      if(slot)slot.append(block);else if(first)first.after(block);else anchor.prepend(block);
+      if(heading)heading.after(block);else if(slot)slot.append(block);else if(first)first.after(block);else anchor.prepend(block);
     }
   }
   if(n.type==='deduplicate_points')dedupInspector.wire(n,dedupKit(),document);
@@ -2477,13 +2493,6 @@ function renderInspector(){
   if(n.type==='search_satellite_catalog')searchCatalogInspector.wire(n,inspectorKit(),document);
   if(Object.hasOwn(AREA_STEP_INSPECTORS,n.type))(AREA_STEP_INSPECTORS[n.type as keyof typeof AREA_STEP_INSPECTORS] as OwnInspector<NodeType>).wire(n as never,areaStepKit(),document);
   if(n.type==='find_satellite_products')findProductsInspector.wire(n,inspectorKit(),document);
-  optionalElement('#output-section')?.addEventListener('change',event=>{
-    const chosen=(event.target as HTMLSelectElement).value as FigureSection|'none';
-    change(w=>{const node=required(w.nodes.find(x=>x.id===n.id));
-      const params=node.params as {section?:FigureSection|'none'};
-      if(chosen===DEFAULT_FIGURE_SECTIONS[node.type as keyof typeof DEFAULT_FIGURE_SECTIONS])delete params.section;
-      else params.section=chosen;});
-  });
   if(Object.hasOwn(TABLE_STEP_INSPECTORS,n.type))(TABLE_STEP_INSPECTORS[n.type as keyof typeof TABLE_STEP_INSPECTORS] as OwnInspector<NodeType>).wire(n as never,tableStepKit(),document);
   optionalElement('#output-run-look')?.addEventListener('click',async()=>{
     await run();
@@ -4400,7 +4409,18 @@ function literatureKit():LiteratureKit{
 /** APPRAISE WORKS' REACH: the open identity a decision is kept with, and the identity dialog to open one. */
 function appraiseKit():AppraiseKit{
   const lit=literatureKit();
-  return {...stepKit(),now:()=>new Date(),identity:lit.identity,openIdentity:lit.openIdentity};
+  return {...stepKit(),now:()=>new Date(),identity:lit.identity,openIdentity:lit.openIdentity,remindBackup:remindBackupIfAtRisk};
+}
+/** A REMINDER TO BACK UP, after work that took a person's time is kept (the practitioner, 2026-12-04: "once changes are
+ *  made there should be a reminder to the user to backup the project"). Only for a stored project with no copy outside
+ *  this browser, or none since the change: the state the header's Backed up / Not backed up reads. */
+function remindBackupIfAtRisk():void{
+  const stored=readProjects();
+  const project=stored.find(p=>p.id===(workflow.projectId??projectOfWorkflow(storageKey(workflow),stored)?.id));
+  if(!project||!project.workflows.length)return;
+  if(projectSafety(project)==='backed up'&&!exportPredatesWork(project))return;
+  toast('These decisions are kept in this browser only. Back up the project to keep a copy.',
+    {tone:'warning',action:{label:'Back up',run:()=>switchView('project')}});
 }
 function vocabularyKit():VocabularyKit{
   return {...stepKit(),now:()=>new Date().toISOString(),
@@ -4505,16 +4525,15 @@ function rasterKit():RasterKit{
 /** STUDY AREA'S MAP, kept here: it reads the project's other study areas from storage and says what landed. */
 function editStudyArea(nodeId:string):void{
   const n=getNode(workflow,nodeId,'study_area');
-  openStudyAreaEditor(n,params=>change(w=>{
+  openStudyAreaEditor(n,(params,_options,stated)=>change(w=>{
     const target=getNode(w,n.id,'study_area'),before=target.params;
     const shape=(x:{source?:string;geometry?:unknown})=>x.source==='drawn'&&x.geometry?JSON.stringify(x.geometry):'';
     const changed=shape(params)!==shape(before);
     const kept=before.source==='drawn'?before.revisions??[]:[];
-    // WHAT THE AREA STATES OUTSIDE ITS SHAPE stays when the shape is edited (2026-11-20): the map returns its shape and
-    // name only, so the countries it lies in, and what its units are called, were dropped by every edit.
-    const stated=before as {countries?:string[];country?:string;unitName?:string};
-    target.params={...params,...(stated.countries?.length?{countries:stated.countries}:{}),...(stated.country?{country:stated.country}:{}),
-      ...(stated.unitName?{unitName:stated.unitName}:{})} as typeof params;
+    // WHAT THE AREA STATES BESIDE ITS SHAPE, its countries and what its units are called, set in the same dialog since
+    // 2026-12-04 (one Configure… on Study area). A single saved `country` becomes the list the dialog showed.
+    target.params={...params,...(stated?.countries.length?{countries:stated.countries}:{}),
+      ...(stated?.unitName?{unitName:stated.unitName}:{})} as typeof params;
     if(params.source==='drawn'&&params.geometry)
       target.params.revisions=changed||!kept.length
         ?[...kept,{at:new Date().toISOString(),geometry:structuredClone(params.geometry),selectionMode:params.selectionMode}]
@@ -4555,6 +4574,9 @@ function mapKit():MapKit{
     ruleCategories:node=>rulesAdd(node).categories,insetBoxFrom,spanKm:workflowSpanKm,writeUpSelect};
 }
 function standardSection(name:string,body:string):string{
+  // ABSENT WHERE IT HOLDS NOTHING (186: no Inputs for a step that takes none). Five steps showed an empty "Inputs"
+  // heading (the Inspector audit, 2026-12-04, inspector-8).
+  if(!body.trim())return '';
   return `<section class="standard-section" data-standard-section="${esc(name.toLowerCase())}">`
     +`<h3 class="inspector-section">${esc(name)}</h3>${body}</section>`;
 }
@@ -4596,7 +4618,7 @@ function validConnection(c:Connection|Edge){const a=workflow.nodes.find(n=>n.id=
   if(PORT_GROUPS[b.type]?.[c.targetHandle??''])
     return !!groupFor(b.type,c.targetHandle??'',p=>portAccepts(nodeInputs(b).find(([q])=>q===p)?.[1],outputOf(a)));
   if(c.targetHandle==='layer'&&(b.type==='map_output'||b.type==='table_output'))
-    return nodeInputs(b).some(([,type])=>type===outputOf(a))||(b.type==='table_output'&&portAccepts('table',outputOf(a)));
+    return nodeInputs(b).some(([,type])=>portAccepts(type,outputOf(a)))||(b.type==='table_output'&&portAccepts('table',outputOf(a)));
   // EVERY OTHER WIDGET'S BLANK PORT takes whatever one of its inputs takes (0.204.0).
   if(c.targetHandle==='layer'){const bound=inputFor(workflow,a,b);return !!bound.port||!!bound.choices;}
   return portAccepts(nodeInputs(b).find(([p])=>p===c.targetHandle)?.[1],outputOf(a));}
@@ -4664,9 +4686,9 @@ async function resetFromOrigin(origin:ExampleOrigin):Promise<void>{
       payload=JSON.parse(await readMaybeGzipped(new Blob([bytes as BlobPart]))) as unknown;
       await putPayload(origin.sha256,payload);
     }
-    const entry=readProjectDocument(payload).workflows[origin.index];
-    if(!entry)throw new Error('The published document no longer carries this workflow, so there is nothing to reload.');
-    const published=await importWorkflowDocument(entry.document,validateWorkflow);
+    const entry=workflowOfProject(readProjectDocument(payload),origin.index);
+    if(entry===undefined)throw new Error('The published document no longer carries this workflow, so there is nothing to reload.');
+    const published=await importWorkflowDocument(entry,validateWorkflow);
     const identity={projectId:workflow.projectId,workflowKey:workflow.workflowKey,exampleId:undefined};
     const replaced=change(w=>{replaceWorkflow(w,{...published,...identity});selected=null;});
     if(replaced===false)return;
@@ -5239,6 +5261,11 @@ function renderNotesView(){
       const tagged={...note,workflowKey:entry.workflowKey};
       derived.push(tagged as Note);of.set(noteKey(tagged as Note),entry);
     }
+    // PASSAGES KEPT IN APPRAISE WORKS and the notes written from them, beside the sources (experiment 240, step 4).
+    for(const note of entry.kept??[]){
+      const tagged={...note,workflowKey:entry.workflowKey} as Note;
+      derived.push(tagged);of.set(noteKey(tagged),entry);
+    }
   }
   // A NODE LABEL IS RESOLVED IN THE WORKFLOW THAT PRODUCED THE NOTE, not in the open one. A node
   // id repeats across a project -- South London has `table-viii` in three workflows -- so reading
@@ -5411,7 +5438,7 @@ function renderNotesView(){
   };
   // THE WORKS THIS PROJECT CITES, assembled from the entries rather than stored beside them.
   const references=referenceList(entries.map(e=>
-    ({workflowName:e.workflowName,machined:e.machined,derived:e.derived})),(project?.notes||[]) as Note[]);
+    ({workflowName:e.workflowName,machined:e.machined,derived:e.derived})),[...(project?.notes||[]),...entries.flatMap(e=>e.kept??[])] as Note[]);
   $('#notes-view').innerHTML=notesPanel(project?.notes||[],machined,
     labelOf,esc,derived,sourceOf,
     // AND HOW MANY THERE ARE AT ALL, so the control can tell a project whose workflows have all
@@ -7174,8 +7201,8 @@ async function importProjectDocument(raw:unknown,imported?:Workflow[]):Promise<s
   if(members.length)project.members=members;
   const keys:string[]=[];
   const workflows:Workflow[]=[];
-  for(const entry of document.workflows){
-    const next=await importWorkflowDocument(entry.document,validateWorkflow);
+  for(const index of document.workflows.keys()){
+    const next=await importWorkflowDocument(workflowOfProject(document,index),validateWorkflow);
     const key=mintWorkflowKey(project.id,[...existing,{...project,workflows:keys}]);
     keys.push(key);
     workflows.push({...next,projectId:project.id,workflowKey:key,exampleId:undefined});
@@ -8365,4 +8392,6 @@ setInterval(()=>networkDownloadTick(busy),1000);
 // binding and here awaits, so a file present now can only have arrived before it. WebKit on CI hit that window in four
 // more tests on 2026-11-15, each importing a workflow the moment the page opened.
 if(($('#workflow-file') as HTMLInputElement).files?.length)$('#workflow-file').dispatchEvent(new Event('change'));
+// A card fitted before the canvas's font arrived is fitted again in it (card-text.ts).
+refitWhenFontsLoad(render);
 document.documentElement.dataset.ready='true';

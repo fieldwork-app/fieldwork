@@ -1,4 +1,5 @@
 import {expect} from '@playwright/test';
+import {appendFileSync} from 'node:fs';
 
 /** PERFORMS A WORKED EXAMPLE'S MANUAL in the browser, step by step, as a practitioner would (experiment 173).
  *
@@ -30,10 +31,15 @@ async function view(page,name){
   if(name)await page.locator(`[data-view="${name}"]`).click();
 }
 
+/** WHERE A MANUAL'S TIME GOES (the gating audit, 2026-12-04): with FIELDWORK_STEP_TIMES naming a file, each step's
+ *  workflow, number, kind and milliseconds are appended to it as one JSON line. Nothing is kept without it. */
+const STEP_TIMES=process.env.FIELDWORK_STEP_TIMES?[]:null;
+if(STEP_TIMES)process.on('exit',()=>{appendFileSync(process.env.FIELDWORK_STEP_TIMES,STEP_TIMES.map(t=>JSON.stringify(t)).join('\n')+'\n');});
 export async function performManual(page,workflow,{timeout=120000,runTimeout=timeout,repo}={}){
   const nodes={};
   for(const [index,step] of workflow.steps.entries()){
     const where=`"${workflow.name}" step ${index+1}`;
+    const began=Date.now();try{
     if('note' in step)continue;
     // THE DIALOG THE MANUAL NAMES is the one open, by its heading.
     // Or the tab it became: a surface marked with the name the manual uses (New project, 2026-11-16).
@@ -91,7 +97,10 @@ export async function performManual(page,workflow,{timeout=120000,runTimeout=tim
       // A port shown under its group (PORT_GROUPS): Sample a raster's, and Join's study area or polygon layer.
       const group=type==='sample_raster'?({raster:'read',files:'read',points:'at',areas:'at',area:'at'})[step.connect.port]
         :type==='join_table_to_area'?({area:'parts',polygons:'parts'})[step.connect.port]:undefined;
-      const list=await own.count()?own.first():page.locator(`#connect-${group??step.connect.port}`);
+      // Map and Point table keep their own lists: one per connected input, and one to add another, which binds to the
+      // port the source's type belongs to (the Inspector audit, 2026-12-04, inspector-6).
+      const adder=type==='map_output'?'#map-add-layer':type==='table_output'?'#table-add-input':undefined;
+      const list=await own.count()?own.first():page.locator(adder??`#connect-${group??step.connect.port}`);
       await expect(list,{message:where}).toBeVisible();
       await list.selectOption(from);
       await expect.poll(async()=>(await saved(page)).edges.some(e=>e.from===from&&e.to===to&&e.port===step.connect.port),
@@ -194,6 +203,7 @@ export async function performManual(page,workflow,{timeout=120000,runTimeout=tim
       continue;
     }
     throw new Error(`${where} is not a step this runner knows.`);
+    }finally{if(STEP_TIMES)STEP_TIMES.push({workflow:workflow.name,step:index+1,kind:Object.keys(step)[0],ms:Date.now()-began});}
   }
   return nodes;
 }

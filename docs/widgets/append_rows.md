@@ -1,6 +1,6 @@
 # Append rows
 
-_Created 2026-11-03 · Updated 2026-11-29_
+_Created 2026-11-03 · Updated 2026-12-04_
 
 **A summary step.** It stacks the rows of two or more tables, one after another, as pandas `concat` does.
 
@@ -97,6 +97,10 @@ An estimate's interval, declared by Regression, survives the stacking when every
 - Read a label as a number unless you say the labels are numbers.
 
 ## History
+
+### 2026-12-04 · Run and view this table, first in Result (0.7.2)
+
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
 
 ### 2026-11-29 · Each table shown as it was read (0.7.1)
 

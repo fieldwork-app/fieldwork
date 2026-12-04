@@ -23,6 +23,10 @@ test('every pinned level is the files at the pinned commit, its units all in its
     if(Array.isArray(described)){
       assert.equal(described.length,units,`${level.iso} ${level.adm}: one description a country`);
       assert.equal(new Set(described.map(d=>d.boundaryISO)).size,units,`${level.iso} ${level.adm}: no country twice`);
+    }else if(described.service==='Natural Earth'){
+      // NATURAL EARTH (2026-12-04): a description the build writes, with the file's sha256, and every unit in it.
+      assert.equal(described.units,units,`${level.iso} ${level.adm}: the units described are the units held`);
+      assert.match(described.sha256,/^[0-9a-f]{64}$/);
     }else assert.equal(described.boundaryID,level.boundaryID,`${level.iso} ${level.adm}`);
   }
 });

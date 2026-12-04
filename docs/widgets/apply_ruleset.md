@@ -1,6 +1,6 @@
 # Apply ruleset
 
-_Created 2026-11-08 · Updated 2026-11-28_
+_Created 2026-11-08 · Updated 2026-12-04_
 
 **Rules over records.** Each rule says *if* some conditions hold *then* a record gets a category, such as a band, or a
 new value computed from its columns. The rules are written in the step's dialog, or read from a published ruleset.
@@ -384,6 +384,10 @@ version is under **Decisions**: the step stays on the version it was built on un
 That a rule is right for its question. Rules do exactly what they say, including what was meant and not written.
 
 ## History
+
+### 2026-12-04 · No empty Inputs heading (0.19.1)
+
+A step that takes no input shows no Inputs heading.
 
 ### 2026-11-28 · A published ruleset's Preview shows what it concludes (0.19.0)
 

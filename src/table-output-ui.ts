@@ -6,6 +6,7 @@
 import type {WorkflowNode,Workflow} from './types.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {openConfigDialog} from './config-dialog.js';
+import {DEFAULT_FIGURE_SECTIONS,type FigureSection} from './notes.js';
 import {nodeInputs,portAccepts,outputOf,shownMode} from './core.js';
 import {MAX_POINT_LAYERS} from './point-layers.js';
 import {zoneFields,wireZone,type ZoneAdvice} from './metric-steps-ui.js';
@@ -222,7 +223,8 @@ function openTableConfig(kit:TableOutputKit,nodeId:string){
         +`<select id="output-coordinates"><option value="degrees"${draft.coord.metres?'':' selected'}>Longitude and latitude, as recorded</option>`
         +`<option value="metres"${draft.coord.metres?' selected':''}>In metres: easting and northing in a UTM zone</option></select></div>`
         +(draft.coord.metres?zoneFields(kit,draft.coord,'output'):'');
-      if(!settings)settings='<p class="muted">Nothing to set: what you connect decides how it is shown.</p>';
+      // WHERE ITS FIGURE GOES IN THE WRITE-UP, set here as Map sets it (the Inspector audit, 2026-12-04, inspector-7).
+      settings+=kit.writeUpSelect({...node,params:draft} as WorkflowNode<'table_output'>);
       return {settings,presentation:presentationFields(draft.present,node.params.label||kit.title('table_output'),esc,columnsShown(kit,node,mode),
         true,draft.typedThreshold),
         ...(draft.typedThreshold!==undefined?{blocked:true,message:{tone:'refusal' as const,
@@ -234,6 +236,8 @@ function openTableConfig(kit:TableOutputKit,nodeId:string){
       root.querySelector<HTMLSelectElement>('#preview-rows')?.addEventListener('change',e=>{const v=(e.target as HTMLSelectElement).value;
         draft.rowsShown=v==='all'?'all':Number(v);redraw();});
       root.querySelector<HTMLSelectElement>('#output-coordinates')?.addEventListener('change',e=>{draft.coord.metres=(e.target as HTMLSelectElement).value==='metres';redraw();});
+      root.querySelector<HTMLSelectElement>('#output-section')?.addEventListener('change',e=>{const chosen=(e.target as HTMLSelectElement).value as FigureSection|'none';
+        if(chosen===DEFAULT_FIGURE_SECTIONS.table_output)delete draft.section;else draft.section=chosen;});
       if(draft.coord.metres)wireZone(root,draft.coord,redraw,'output');
       root.querySelector<HTMLInputElement>('#output-totals')?.addEventListener('change',e=>{
         if((e.target as HTMLInputElement).checked)draft.totalsAsserted=true;else delete draft.totalsAsserted;redraw();});
@@ -257,7 +261,7 @@ export const tableOutputInspector:OwnInspector<'table_output'>={
     const esc=kit.esc,workflow=kit.workflow();let content='';
     const mode=shownMode(n,workflow.edges);
     content+=kit.section('Name',`<div class="field"><label class="field-label" for="table-label">Results tab name</label><input id="table-label" maxlength="60" value="${esc(n.params.label)}"></div>`
-      +kit.writeUpSelect(n));
+      );
     const portName=(port:string)=>({area:'Study area',decisions:'Reasoning result',table:'Tabular data',raster:'Or: Raster',network:'Street network',polygons:'Polygons'} as Record<string,string>)[port]
       ||'Point data '+(port==='points'?1:port.split('_')[1]);
     // WHAT IS CONNECTED, and one picker to connect more (2026-11-09, the practitioner: *"streamline its input ports like
@@ -278,7 +282,7 @@ export const tableOutputInspector:OwnInspector<'table_output'>={
     }
     if(!n.params.inputMode||n.params.inputMode==='spatial')
       inputs+=`<div class="inspector-actions"><button id="add-point-input" class="button small" ${(n.params.pointInputCount??1)>=MAX_POINT_LAYERS?'disabled':''}>＋ Add point input</button><button id="remove-point-input" class="button small" ${(n.params.pointInputCount??1)<=1?'disabled':''}>Remove last input</button></div>`;
-    content+=kit.section('Inputs',inputs);
+    content+=kit.section('Inputs','<div data-own-inputs></div>'+inputs);
     content+=kit.section('Settings',`<p class="standard-sentence">${esc(tableOutputSentence(kit,n,mode))}</p>`
       +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure\u2026</button></div>');
     const shown=kit.shown(n.id);

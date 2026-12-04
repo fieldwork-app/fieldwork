@@ -401,7 +401,7 @@
    "id": "urn:fieldwork:example:nyc-asthma-ozone-2016-2025",
    "title": "Ozone and child asthma emergency visits, New York City, 2016–2025",
    "repository": "https://github.com/digital-twin-ph/example-2025-nyc-ozone",
-   "commit": "06f369ca5b37182b094a38709d776ec8d33de744",
+   "commit": "c85e2ab66135a680f14c904a58b6a397ba5f969e",
    "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2025-nyc-ozone",
    "licence": {
     "data": "Not redistributed",
@@ -452,8 +452,8 @@
     },
     {
      "path": "manual.json",
-     "sha256": "3ed7117179f9ac711ef14695e9b12f9405efd7b2718cdeb6195bd54cdce1f226",
-     "bytes": 46608
+     "sha256": "c65409c3fbdc13bd12926204662daf9afa662ab8e8c8bb5ef84d2cff0dc5850c",
+     "bytes": 46601
     }
    ],
    "workflowCount": 6
@@ -462,7 +462,7 @@
    "id": "urn:fieldwork:example:brazil-dengue-rj-2024",
    "title": "Dengue in Rio de Janeiro state, Brazil, 2024",
    "repository": "https://github.com/digital-twin-ph/example-2024-brazil-dengue",
-   "commit": "948b30e9047c4380150798d7f07607831717ab5c",
+   "commit": "ed092da4a831c4d0faa9d751de9898d96bef7db0",
    "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2024-brazil-dengue",
    "licence": {
     "data": "CC-BY-4.0",
@@ -537,8 +537,8 @@
     },
     {
      "path": "manual.json",
-     "sha256": "d27294bae8e28edd860b147aa38a7e171a8a159aaee4e6f67f5ebe584e6c058a",
-     "bytes": 125362
+     "sha256": "52fa58bf3b14376114e84d3cab52c85dd2c6e83ec42dcb6245a820a7efa4be28",
+     "bytes": 125327
     },
     {
      "path": "notes/what-aedes-mosquitoes-meet.md",
@@ -562,7 +562,7 @@
    "id": "urn:fieldwork:example:workflows-rulesets",
    "title": "Rules on synthetic data",
    "repository": "https://github.com/digital-twin-ph/example-workflows-rulesets",
-   "commit": "2173c0c1f2de6bcfbd85fa1aad5cf718ccadfe2b",
+   "commit": "182f0d73aabd33a0d8d64b8838a967d07e1c2f55",
    "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-workflows-rulesets",
    "licence": {
     "data": "CC0-1.0",
@@ -592,8 +592,8 @@
     },
     {
      "path": "manual.json",
-     "sha256": "d9889e7b01d5c3eaa2c2bed26b1c664d49e3c267571684dbf3cbbb5d3c1c534b",
-     "bytes": 80607
+     "sha256": "6fc434bd8b8146144e9d2731ab6a911d5bcc8d93fe08915027ffb39a69148b5d",
+     "bytes": 80600
     },
     {
      "path": "data/clinic-visits.csv",
@@ -658,7 +658,7 @@
    "id": "urn:fieldwork:example:sierra-leone-measles",
    "title": "Measles in Sierra Leone, 2019 to 2023",
    "repository": "https://github.com/digital-twin-ph/example-2019-sierra-leone-measles",
-   "commit": "06298fe7c87fefcfa6e5b394d1cb47e1786f9ec4",
+   "commit": "b4c04f8550bb935745002708c2d4e0544e35d8bb",
    "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2019-sierra-leone-measles",
    "licence": {
     "data": "Used with the Sierra Leone FETP’s agreement for distributable training materials; modified for a public teaching repository",
@@ -694,8 +694,8 @@
     },
     {
      "path": "manual.json",
-     "sha256": "5147e22ae6cbe230240f31c1c8f723ac806b0e47c764f2ebaf758de3f13d484f",
-     "bytes": 53772
+     "sha256": "8686b770b045656664f6bebf6b9a4c13a278ddc98895195ac663a778f78d2271",
+     "bytes": 53758
     },
     {
      "path": "data/measles-sierra-leone-semisynthetic.csv",
@@ -740,7 +740,7 @@
    "id": "urn:fieldwork:example:sea-level-rise-philippines",
    "title": "Sea-level rise at Manila’s health facilities",
    "repository": "https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
-   "commit": "7236c76a029d5c1621dc89ee8002f55492d7ef07",
+   "commit": "40b6d76e277035fa2781a502880270acf49f9625",
    "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
    "licence": {
     "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; facilities retrieved from OpenStreetMap (ODbL 1.0) by the workflows; the study area, diagram, manual and scripts CC0 1.0",
@@ -775,8 +775,8 @@
     },
     {
      "path": "manual.json",
-     "sha256": "5059e4376ba3037ad683b463f50a92b94f9f050b1088c27198b8e77d08bbb7cb",
-     "bytes": 59264
+     "sha256": "25cd379c22fc3cae49c65b51e7fc364243f80e35f01b7d5f31d1ea5c6ab06c1c",
+     "bytes": 59243
     },
     {
      "path": "README.md",
@@ -1119,12 +1119,12 @@
    "id": "urn:fieldwork:example:open-access-epi-journals-2026",
    "title": "Open-access field epidemiology, 2020 to 2025: which journals, how many a year, and where",
    "repository": "https://github.com/digital-twin-ph/example-2026-open-access-epi-journals",
-   "commit": "e1a2e29c909736e9edecd8753a14cbeec5c5f6d7",
+   "commit": "2214ec64d1c0972272855d3b526e52270df6ba5c",
    "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-open-access-epi-journals",
    "licence": {
     "data": "mixed",
-    "source": "OpenAlex, Europe PMC and PubMed Central, searched 2026-12-01; geoBoundaries simplified ADM0",
-    "note": "OpenAlex's data is CC0; Europe PMC's and PubMed Central's records keep their services' terms (not reviewed); abstracts removed. The world's countries keep each country's licence, 89 of 233 share-alike. Scripts and text CC BY 4.0."
+    "source": "OpenAlex, Europe PMC and PubMed Central, searched 2026-12-01; Natural Earth 1:50m countries",
+    "note": "OpenAlex's data is CC0; Europe PMC's and PubMed Central's records keep their services' terms (not reviewed); abstracts removed. The world's countries are Natural Earth's, public domain, but Gibraltar, geoBoundaries', CC BY 4.0. Scripts and text CC BY 4.0."
    },
    "description": "25,634 open-access works on field epidemiology, outbreak investigation and field epidemiology training, 2020 to 2025, from OpenAlex, Europe PMC and PubMed Central, every page read. Counted by journal (ISSN) and by year, and by the countries of their authors' institutions mapped on the world's countries.",
    "carries": {
@@ -1148,8 +1148,8 @@
    "files": [
     {
      "path": "fieldwork-project.json.gz",
-     "sha256": "291490065e61497ac1b52fb7b0fbc377cf538275519962ebb01a0d8b4ce04a2c",
-     "bytes": 32121578
+     "sha256": "40dfc97db11763e1cc1da76040e561b20ac077cb4cca1653befc3430cffd32d9",
+     "bytes": 9864669
     },
     {
      "path": "data/terms.csv",

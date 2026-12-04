@@ -1,6 +1,6 @@
 # Find literature for each term
 
-_Created 2026-11-29 · Updated 2026-12-01_
+_Created 2026-11-29 · Updated 2026-12-04_
 
 ## What it does
 
@@ -84,6 +84,10 @@ OpenAlex gives 10,000 works without a key, and PubMed Central lists 10,000 of a 
 by two sources are kept twice, since nothing else reliably says they are the same.
 
 ## History
+
+### 2026-12-04 · Run and view this table, first in Result (0.4.2)
+
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
 
 ### 2026-11-30 · Every page (0.4.0)
 

@@ -1,6 +1,6 @@
 # Appraise works
 
-_Created 2026-11-30 · Updated 2026-12-02_
+_Created 2026-11-30 · Updated 2026-12-04_
 
 ## What it does
 
@@ -37,10 +37,14 @@ not retrieved, excluded at full text, or included. A work you have not decided i
    licence, your name and the time, and marked in the text. Under each kept passage, write your own note from it, a
    précis, a paraphrase or a comment, and press **Keep the note**. When the text is read again, each passage says
    whether it was found again in that copy. If Europe PMC cannot be reached just then, Fieldwork says so; try again in
-   a few minutes.
+   a few minutes. After a run, each kept passage is on the Notes board as a quote, and your note from it beside it,
+   both under Introduction and both citing the work, which is then in References.
 8. Changed your mind? Decide again. The new decision is the one in force, and the earlier one stays, listed under the
    stage.
-9. **Give the included works only** makes the table hold only the included works. Press **Apply**, then run.
+9. **Give the included works only** makes the table hold only the included works.
+10. Each decision, passage and note is kept as you make it, and closing the dialog loses none of them. The steps after
+    this one are given the decisions made up to the last **Apply**: press **Apply**, then run. Until then the panel says
+    how many decisions are not yet applied.
 
 The Result says how many works were screened, excluded at each stage and included, how many reports were sought in full
 and how many of those were not retrieved, the reasons for exclusion at full
@@ -57,10 +61,30 @@ duplicate not caught by DOI. A full text you could not get is not one of them: i
   not let one site read another site's page.
 - It does not decide anything itself. Every decision is a person's.
 - It writes no note for you: the note from a kept passage is in your words.
-- Kept passages and their notes do not yet reach the Notes or the write-up.
 - It does not check that a DOI leads to the work it names.
 
 ## History
+
+### 2026-12-04 · Kept passages and their notes reach the Notes and References (0.4.0)
+
+After a run, each passage kept from a full text is a quote on the Notes board, and the note you wrote from it is your
+note about that quote. Both are placed under Introduction and both cite the work, which is listed in References.
+
+### 2026-12-04 · A decision is kept as it is made; Apply gives the decisions to the steps after (0.3.0)
+
+Each decision, kept passage and note is kept when it is made, not when **Apply** is pressed, so closing the dialog
+loses none of them. **Apply** gives the decisions made so far to the steps after this one, and the panel says how many
+are not yet applied. The reminder to back up comes when the dialog closes.
+
+### 2026-12-04 · A decision keeps its reasons ticked, a tag on each decided work, and a reminder to back up (0.2.1)
+
+After **Include** or **Exclude**, the reasons and words of the decision in force stay ticked and written, and are there
+again on coming back to the work; they had been cleared, as though the reason had not been kept. When **Apply** keeps
+new decisions in a project with no copy outside this browser, a message says so, with **Back up**.
+Each decided work's row in the list carries a tag saying where it stands, such as *✓ Included on title and abstract*
+or *✕ Excluded at full text*; a work not yet screened has none.
+
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
 
 ### 2026-12-02 · Reading the full text, and keeping passages from it (0.2.0)
 

@@ -1,6 +1,6 @@
 # Relate a column from another table
 
-_Created 2026-10-26 · Updated 2026-11-30_
+_Created 2026-10-26 · Updated 2026-12-04_
 
 **A join, narrowly.** It takes two tables that name the same subjects, and brings a *category* from the
 second one onto the rows of the first.
@@ -244,6 +244,15 @@ What it does not reach: Snow's two tables spell every sub-district identically, 
 differing by punctuation or case — the case you will actually meet — is never exercised.
 
 ## History
+
+### 2026-12-04 · Each shift planned once (0.16.1)
+
+With several shifts, every change in the dialog planned every shift again, so on sixteen years of weeks each **+ Add
+a shift** and each value typed took two to four seconds. A shift already planned for the same two tables and settings
+is now read back, and only a new one is planned: about a second each, the same table. Found by timing Brazil's
+from-scratch test.
+
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
 
 ### 2026-11-30 · A wide file's column, brought by its name (0.16.0)
 

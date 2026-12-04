@@ -76,47 +76,112 @@ if(import.meta.url===`file://${process.argv[1]}`){
  *  tables, paragraphs, bold, code, links -- and anything outside it is left as text rather than
  *  guessed at. Every value is escaped before any markup is added, so a page cannot inject HTML. */
 function esc(t){return t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);}
+// A LINK INTO THE REPOSITORY, [experiment 21](../experiments/21-shared-result-outputs.md), goes to the file on GitHub: the
+// pages sit one folder under docs/, and the application has no copy of the file the link names.
+function href(target){if(/^https?:/.test(target))return target;
+  const repository=JSON.parse(readFileSync(join(root,'package.json'),'utf8')).repository.url.replace(/\.git$/,'').replace(/\/$/,'');
+  return new URL(target,`${repository}/blob/main/docs/widgets/`).href;}
 function inline(t){return esc(t)
   .replace(/`([^`]+)`/g,'<code>$1</code>')
-  .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+  // Bold may hold an italic word: **It will not claim the row *is* that entity.**
+  .replace(/\*\*(\S(?:.*?\S)?)\*\*/g,'<strong>$1</strong>')
   // ITALICS, *like this*, outside code: printed with their asterisks until 2026-11-14 ("*if*" in Apply ruleset's page).
+  // After a number too: a lag of 7*k* days.
   .split(/(<code>.*?<\/code>)/).map(part=>part.startsWith('<code>')?part
-    :part.replace(/(^|[^*\w])\*([^*\s](?:[^*]*[^*\s])?)\*(?![*\w])/g,'$1<em>$2</em>')).join('')
-  .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');}
+    :part.replace(/(^|[^*\w]|\d)\*([^*\s](?:[^*]*[^*\s])?)\*(?![*\w])/g,'$1<em>$2</em>')).join('')
+  .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(_,text,target)=>`<a href="${href(target)}" target="_blank" rel="noopener noreferrer">${text}</a>`);}
 
-export function toHTML(markdown){
-  const out=[];let list=null,table=null,para=[];
-  const closeList=()=>{if(list){out.push(`</${list}>`);list=null;}};
+/** MARKDOWN LEFT AS TEXT in a compiled page: what the compiler did not know, printed with its marks. Code and diagrams are
+ *  skipped, where marks are meant. Each finding says what was left and where. */
+const LEFT_OVER=[
+  ['a table row',/\|[^|<]*\|/],['bold marks',/\*\*|\b__\w|\w__\b/],['a backtick',/`/],['a code fence',/```|~~~/],
+  ['an asterisk',/(^|[\s>(])\*[^\s*]|[^\s*]\*(?=[\s<.,;:)]|$)/],['link syntax',/\]\(/],['image syntax',/!\[/],
+  ['heading marks',/(^|>)\s*#{1,6}\s/],['a list marker',/<(?:p|li|td)>\s*(?:[-*+]|\d+\.)\s/],['a quotation mark',/<p>&gt;\s/],
+  ['an HTML tag as text',/&lt;\/?[a-z][a-z0-9]*(?:\s|&gt;|\/)/i],['a backslash escape',/\\[*_`|[\]#]/],
+];
+export function leftOver(html){
+  const text=html.replace(/<pre>[\s\S]*?<\/pre>|<code>[\s\S]*?<\/code>|<svg[\s\S]*?<\/svg>/g,' ');
+  const found=[];
+  for(const [what,pattern] of LEFT_OVER){const m=pattern.exec(text);
+    if(m)found.push({what,at:text.slice(Math.max(0,m.index-50),m.index+50).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()});}
+  return found;
+}
+
+export function toHTML(markdown){return blocks(markdown.split('\n'));}
+
+// A LIST ITEM AND ITS INDENTED LINES (the practitioner, 2026-12-04, of Find literature's manual: "the table for the search
+// terms does not appear as a table"). There was no numbered list: 35 of 56 pages' steps ran together as one paragraph,
+// a table indented inside a step was printed as pipes, and a wrapped bullet's second line closed its list. An item now
+// takes the lines indented under it, and they are compiled as blocks of their own: its tables and its later paragraphs
+// stay inside the step.
+function item(line){return /^(?:([-*])|(\d+)\.)\s+(.*)$/.exec(line);}
+function blocks(lines){
+  const out=[];let table=null,para=[];
   const closeTable=()=>{if(table){out.push('</tbody></table>');table=null;}};
   // Markdown joins consecutive non-blank lines into ONE paragraph. Emitting a <p> per source line
   // broke every wrapped sentence in half, which is what hard-wrapped prose looks like if you
   // forget that the line breaks are not in the document.
   const closePara=()=>{if(para.length){out.push(`<p>${inline(para.join(' '))}</p>`);para=[];}};
-  for(const raw of markdown.split('\n')){
-    const line=raw.trimEnd();
-    if(!line.trim()){closePara();closeList();closeTable();continue;}
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i].trimEnd();
+    if(!line.trim()){closePara();closeTable();continue;}
+    // A FENCED BLOCK: an example to copy, its lines kept as written and escaped.
+    const fence=/^\s*(`{3,}|~{3,})/.exec(line);
+    if(fence){closePara();closeTable();const body=[];
+      for(i++;i<lines.length&&!lines[i].trim().startsWith(fence[1]);i++)body.push(lines[i]);
+      out.push(`<pre><code>${esc(body.join('\n'))}</code></pre>`);continue;}
+    // A QUOTATION: the lines that start with >, compiled as blocks of their own.
+    if(/^\s*>/.test(line)){closePara();closeTable();const body=[];
+      for(;i<lines.length&&/^\s*>/.test(lines[i]);i++)body.push(lines[i].replace(/^\s*> ?/,''));
+      i--;out.push(`<blockquote>${blocks(body)}</blockquote>`);continue;}
     // A DIAGRAM FROM docs/images, its own SVG inlined when the page is compiled (2026-11-20), so it shows offline in the
     // application. Only an .svg in that folder, written for this project; anything else is left as text.
     const figure=/^!\[([^\]]+)\]\(\.\.\/images\/([\w.-]+\.svg)\)$/.exec(line.trim());
-    if(figure){closePara();closeList();closeTable();
+    if(figure){closePara();closeTable();
       const svg=readFileSync(join(root,'docs/images',figure[2]),'utf8').replace(/<\?xml[^>]*>\s*/,'');
       if(!/^<svg[\s>]/.test(svg.trim())||/<script|on\w+=/i.test(svg))throw new Error(`docs/images/${figure[2]} is not a plain SVG`);
       out.push(`<figure class="manual-figure">${svg.trim()}<figcaption>${inline(figure[1])}</figcaption></figure>`);continue;}
     const heading=/^(#{1,4})\s+(.*)$/.exec(line);
-    if(heading){closePara();closeList();closeTable();const level=heading[1].length+1;out.push(`<h${level}>${inline(heading[2])}</h${level}>`);continue;}
+    if(heading){closePara();closeTable();const level=heading[1].length+1;out.push(`<h${level}>${inline(heading[2])}</h${level}>`);continue;}
     if(/^\|/.test(line)){
-      closePara();closeList();
+      closePara();
       const cells=line.split('|').slice(1,-1).map(c=>c.trim());
       if(cells.every(c=>/^-+$/.test(c.replace(/:/g,''))))continue;   // the --- separator row
       if(!table){table='head';out.push('<table><thead><tr>'+cells.map(c=>`<th>${inline(c)}</th>`).join('')+'</tr></thead><tbody>');continue;}
       out.push('<tr>'+cells.map(c=>`<td>${inline(c)}</td>`).join('')+'</tr>');continue;
     }
-    const item=/^[-*]\s+(.*)$/.exec(line);
-    if(item){closePara();closeTable();if(!list){list='ul';out.push('<ul>');}out.push(`<li>${inline(item[1])}</li>`);continue;}
-    closeList();closeTable();
+    const first=item(line);
+    if(first){
+      closePara();closeTable();
+      const ordered=!!first[2],items=[];
+      while(i<lines.length){
+        const head=item(lines[i].trimEnd());
+        if(!head||!!head[2]!==ordered)break;
+        const own=[head[3]];let j=i+1;
+        // The item's lines: indented ones, blank ones followed by an indented one, and a line that runs straight on.
+        for(;j<lines.length;j++){
+          const next=lines[j];
+          if(!next.trim()){const after=lines.slice(j+1).find(l=>l.trim());if(after&&/^\s{2,}\S/.test(after)){own.push('');continue;}break;}
+          if(/^\s{2,}\S/.test(next)){own.push(next);continue;}
+          if(item(next.trimEnd())||/^(#{1,4}\s|\||>|```|~~~)/.test(next)||own[own.length-1]==='')break;
+          own.push(next);                                               // a lazy continuation of the item's text
+        }
+        const indent=Math.min(...own.slice(1).filter(l=>l.trim()&&/^\s/.test(l)).map(l=>/^\s*/.exec(l)[0].length),Infinity);
+        const body=blocks(own.map((l,k)=>k&&Number.isFinite(indent)&&/^\s/.test(l)?l.slice(indent):l.trimStart()));
+        items.push(`<li>${body.replace(/^<p>([\s\S]*?)<\/p>/,'$1')}</li>`);
+        i=j;
+        while(i<lines.length&&!lines[i].trim()){const after=lines.slice(i+1).find(l=>l.trim());
+          const again=after&&item(after.trimEnd());if(again&&!!again[2]===ordered)i++;else break;}
+      }
+      i--;
+      const start=ordered&&Number(first[2])!==1?` start="${Number(first[2])}"`:'';
+      out.push(ordered?`<ol${start}>${items.join('')}</ol>`:`<ul>${items.join('')}</ul>`);
+      continue;
+    }
+    closeTable();
     para.push(line.trim());
   }
-  closePara();closeList();closeTable();
+  closePara();closeTable();
   return out.join('');
 }
 

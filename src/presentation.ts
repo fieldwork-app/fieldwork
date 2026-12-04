@@ -1,4 +1,5 @@
 import {metresNorth} from './earth.js';
+import {lowest} from './extremes.js';
 /** Shared figure presentation: one palette, one type scale, and the furniture a map needs before
  *  it can be handed to somebody.
  *
@@ -448,9 +449,9 @@ export function classifyValues(values:(number|null|undefined)[],
 export function classRanges(values:readonly number[],breaks:readonly number[]):string[]{
   const whole=values.every(v=>Number.isInteger(v));
   const round=(v:number)=>{const a=Math.abs(v);return Number(a>=100?v.toFixed(0):a>=10?v.toFixed(1):v.toFixed(2)).toLocaleString('en');};
-  const lowest=Math.min(...values);
+  const lowestValue=lowest(values);
   return breaks.map((top,i)=>{
-    const low=i===0?lowest:whole?Math.floor(breaks[i-1]!)+1:breaks[i-1]!;
+    const low=i===0?lowestValue:whole?Math.floor(breaks[i-1]!)+1:breaks[i-1]!;
     const say=whole?(v:number)=>v.toLocaleString('en'):round;
     return low===top?say(top):`${say(low)} to ${say(top)}`;
   });

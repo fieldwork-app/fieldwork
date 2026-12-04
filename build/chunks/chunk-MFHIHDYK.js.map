@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../src/extremes.ts"],
+  "sourcesContent": ["/** THE LOWEST AND HIGHEST OF MANY VALUES, FOLDED, NEVER SPREAD (0.214; Copilot's review of PR #19 and the TODO's 66\n *  spreads). `Math.min(...values)` passes every value as an argument, and past about 120,000 in Chromium and Node\n *  (65,536 in Safari) the call throws \"Maximum call stack size exceeded\": a junction layer, a boundary's vertices and a\n *  group's rows all reach that. Fixed one place at a time three times before (network-preview.ts, static-map.ts,\n *  study-area.ts); these are the one way now. As Math.min and Math.max: Infinity and -Infinity for none, NaN if any is. */\nexport function lowest(values:Iterable<number>):number{\n  let out=Infinity;\n  for(const v of values){if(Number.isNaN(v))return NaN;if(v<out)out=v;}\n  return out;\n}\nexport function highest(values:Iterable<number>):number{\n  let out=-Infinity;\n  for(const v of values){if(Number.isNaN(v))return NaN;if(v>out)out=v;}\n  return out;\n}\n"],
+  "mappings": "AAKO,SAASA,EAAOC,EAA+B,CACpD,IAAIC,EAAI,IACR,QAAUC,KAAKF,EAAO,CAAC,GAAG,OAAO,MAAME,CAAC,EAAE,MAAO,KAAOA,EAAED,IAAIA,EAAIC,EAAE,CACpE,OAAOD,CACT,CACO,SAASE,EAAQH,EAA+B,CACrD,IAAIC,EAAI,KACR,QAAUC,KAAKF,EAAO,CAAC,GAAG,OAAO,MAAME,CAAC,EAAE,MAAO,KAAOA,EAAED,IAAIA,EAAIC,EAAE,CACpE,OAAOD,CACT",
+  "names": ["lowest", "values", "out", "v", "highest"]
+}

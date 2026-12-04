@@ -29,6 +29,10 @@ import {clipRaster,rasterOverhang,overhangSentence} from './raster.js';
 import {rasterImage} from './raster-ui.js';
 import type {RasterClipOptions,RasterMaskMethod} from './raster-mask.js';
 import {dimensionedBox,circleAround} from './area-buffer.js';
+import {countriesMarkup,wireCountries,type CountriesDraft} from './area-countries-ui.js';
+import {countriesOfArea} from './area-countries.js';
+import {countryName,countryOfArea} from './boundary-source.js';
+import {levelName} from './figure-words.js';
 
 /** A text preview a browser can lay out.
  *
@@ -84,7 +88,10 @@ function shapeCounts(g:Boundary):{parts:number;vertices:number;holes:number}{
   return {parts:parts.length,vertices:parts.reduce((n,rings)=>n+rings.reduce((m,r)=>m+r.length-1,0),0),
     holes:parts.reduce((n,rings)=>n+rings.length-1,0)};
 }
-export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(params:DrawnParams,options?:RasterClipOptions)=>void|boolean,context:{boundary?:Boundary;point?:{coordinates:Position|null;name:string};raster?:RasterGrid;clip?:boolean;clipOptions?:RasterClipOptions;
+/** WHAT A STUDY AREA STATES BESIDE ITS SHAPE: the countries it lies in and what its units are called. Set in this dialog
+ *  since 2026-12-04 (the practitioner: one Configure… on Study area); a clip boundary has neither. */
+export interface AreaStated {countries:string[]; unitName?:string}
+export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(params:DrawnParams,options?:RasterClipOptions,stated?:AreaStated)=>void|boolean,context:{boundary?:Boundary;point?:{coordinates:Position|null;name:string};raster?:RasterGrid;clip?:boolean;clipOptions?:RasterClipOptions;
   /** THE STUDY AREAS OF THE OTHER WORKFLOWS OF THIS PROJECT, handed in rather than looked up.
    *
    *  This module holds no import from `project.ts` or from storage and does not gain one here: the
@@ -118,6 +125,10 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
   L.control.scale({imperial:false}).addTo(map);
   const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,noWrap:true,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'});
   const shapes=L.layerGroup().addTo(map),handles=L.layerGroup().addTo(map);
+  // ONE CANVAS FOR EVERYTHING THIS MAP DRAWS (the practitioner, 2026-12-04: "Loading the world study area for literature
+  // example hangs Edge"). Each part had been given its own L.canvas(), a canvas the size of the map: the world's countries
+  // are 31,309 parts, and Configure… held the page for more than 30 s and then crashed the tab in Chromium, measured.
+  const canvas=L.canvas();
   /** USE A STUDY AREA THIS PROJECT ALREADY HAS, as a fifth source of a shape.
    *
    *  The practitioner, 2026-10-31, asked for this on the dialog's TOP ROW. It is here instead, on
@@ -204,7 +215,7 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
     const opacity=rasterControls.querySelector<HTMLInputElement>('#raster-preview-opacity')!;opacity.oninput=()=>overlay.setOpacity(Number(opacity.value)/100);
     rasterControls.querySelector<HTMLButtonElement>('#raster-preview-fit')!.onclick=()=>{const b=L.latLngBounds(bounds);if(geometry){const g=geometryBounds(geometry);b.extend([[g[1],g[0]],[g[3],g[2]]]);}map.fitBounds(b,{padding:[25,25],maxZoom:19});};
   }
-  if(context.boundary&&node.params.source!=='drawn')L.geoJSON(context.boundary,{renderer:L.canvas(),interactive:false,style:{color:'#68877b',dashArray:'5 5',fillOpacity:.05}} as L.GeoJSONOptions).addTo(map);
+  if(context.boundary&&node.params.source!=='drawn')L.geoJSON(context.boundary,{renderer:canvas,interactive:false,style:{color:'#68877b',dashArray:'5 5',fillOpacity:.05}} as L.GeoJSONOptions).addTo(map);
   if(context.point?.coordinates){const p=context.point.coordinates,label=document.createElement('span');label.textContent=context.point.name+' · record under review';L.circleMarker([p[1],p[0]],{radius:7,color:'#ad6027',fillOpacity:1}).bindTooltip(label,{permanent:true,direction:'top'}).addTo(map);}
   const message=(text:string)=>$('#area-feedback').textContent=text;
   const tileStatus=()=>{$('#area-tile-status').textContent=!$('#area-online').checked?'Basemap off · geometry stays local':!navigator.onLine?'Offline · saved geometry remains available':failed?'Some map tiles are unavailable · geometry editing still works':loaded?'Online map · OpenStreetMap':'Loading online map…';};
@@ -225,7 +236,30 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
   const chosenUnitName=()=>acquired?.unitName||acquired?.unitID||'This published outline';
   function currentParams():DrawnParams{return {source:'drawn',label:name.value.trim(),selectionMode,geometry,...(acquired?{boundary:acquired}:{}),...(outline?{countryOutline:outline}:{})};}
   let lastShape:Boundary|null=null,lastName='',lastSettings='',lastN3:ReturnType<typeof studyAreaN3>|null=null;
+  // THE COUNTRIES AND WHAT THE UNITS ARE CALLED (the practitioner, 2026-12-04: one Configure… on Study area). On the
+  // Inspector until then, each with its own control; here beside the shape, kept only on Apply. An area acquired as a
+  // boundary states its country, so it is said and not asked (the practitioner, 2026-10-23: "pick country once").
+  const aboutDraft:(CountriesDraft&{unitName:string})|null=context.clip||context.raster?null
+    :{countries:countriesOfArea(node.params as {countries?:string[];country?:string}),unitName:(node.params as {unitName?:string}).unitName??''};
+  let about:HTMLElement|null=null,aboutKey='';
+  const statedCountry=()=>countryOfArea({boundary:acquired as {boundaryID?:string}|undefined});
+  const aboutState=()=>`${!!geometry}|${statedCountry()??''}`;
+  function drawAbout(){
+    if(!aboutDraft)return;
+    if(!about){about=document.createElement('section');about.id='area-about';about.className='area-about';name.after(about);}
+    const stated=statedCountry(),own=levelName((acquired as {canonical?:string}|undefined)?.canonical);
+    about.innerHTML=(stated
+      ?`<div class="field"><span class="field-label">Country</span><p class="muted">${esc(countryName(stated))} (${esc(stated)}), from the boundary this area was acquired as.</p></div>`
+      :countriesMarkup(aboutDraft,!!geometry,v=>esc(String(v))))
+      +`<div class="field"><label class="field-label" for="area-unit-name">Its units are called</label>`
+      +`<input id="area-unit-name" maxlength="60" value="${esc(aboutDraft.unitName)}" placeholder="${esc(own?own.toLowerCase():'for example provinces')}">`
+      +`<small>${own?`Its boundary calls them ${esc(own.toLowerCase())}; type to say otherwise. `:''}Figures read it where their text says {units} or {unit}.</small></div>`;
+    if(!stated)wireCountries(about,aboutDraft,()=>geometry,drawAbout);
+    about.querySelector<HTMLInputElement>('#area-unit-name')!.oninput=e=>{aboutDraft.unitName=(e.target as HTMLInputElement).value;};
+    aboutKey=aboutState();
+  }
   function refresh(){
+    if(aboutDraft&&about&&aboutState()!==aboutKey)drawAbout();
     $('#area-feedback').classList.remove('clip-preview-error');$('#area-feedback').setAttribute('role','status');if(previewStatus)previewStatus.textContent='Draw a valid boundary to preview the clip.';
     shapes.clearLayers();handles.clearLayers();
     $('#area-geojson').textContent=geometry?geometryPreview(geometry):'No geometry selected.';
@@ -364,13 +398,16 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
   function drawCountryOutline(){
     const el=$('#area-map');
     if(!outline){delete el.dataset.countryOutline;return;}
-    L.geoJSON(outline.geometry as Boundary,{renderer:L.canvas(),interactive:false,
+    L.geoJSON(outline.geometry as Boundary,{renderer:canvas,interactive:false,
       style:{color:'#3d4f5c',weight:1.5,dashArray:'6 4',fill:false}} as L.GeoJSONOptions).addTo(shapes);
     el.dataset.countryOutline='drawn';
   }
   function drawParts(g:Boundary,label?:HTMLElement){
     const parts=partsOf(g);
     let labelled=false,pins=0;
+    // The parts large enough to see are drawn as ONE layer, and the first of them carries the label; the small ones are
+    // pins, on the same canvas.
+    const drawn:Position[][][]=[];let first:Position[][]|undefined;
     for(const rings of parts){
       const ring=rings[0];
       let w=Infinity,s2=Infinity,e=-Infinity,n2=-Infinity;
@@ -380,20 +417,19 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
       if(across<PIN_BELOW_PX){
         pins++;
         const at=representativePoint(ring);
-        const pin=L.circleMarker(ll(at),{radius:6,color:'#176b59',weight:2,fillColor:'#5a9b7f',fillOpacity:.9})
+        const pin=L.circleMarker(ll(at),{renderer:canvas,radius:6,color:'#176b59',weight:2,fillColor:'#5a9b7f',fillOpacity:.9})
           .addTo(shapes);
         if(label&&!labelled){pin.bindTooltip(label,{permanent:true,direction:'top',className:'area-map-label'});labelled=true;}
-      }else{
-        // CANVAS, not SVG. A published jurisdiction is tens of thousands of vertices -- North
-        // Kivu is 16,548 -- and an SVG path that long is what makes applying one feel like a
-        // hang: measured 2026-10-20, the JavaScript in Apply totals 400 ms while the wall clock
-        // is 8.3 s, and the difference is the browser painting this path. The same change the
-        // street network needed, for the same reason.
-        const shape=L.geoJSON({type:'Polygon',coordinates:rings} as Boundary,
-          {renderer:L.canvas(),style:{color:'#176b59',weight:2,fillColor:'#5a9b7f',fillOpacity:.2}} as L.GeoJSONOptions).addTo(shapes);
-        if(label&&!labelled){shape.bindTooltip(label,{permanent:true,direction:'center',className:'area-map-label'});labelled=true;}
-      }
+      }else if(label&&!labelled&&!first){first=rings as Position[][];labelled=true;}
+      else drawn.push(rings as Position[][]);
     }
+    // CANVAS, not SVG. A published jurisdiction is tens of thousands of vertices -- North Kivu is 16,548 -- and an SVG
+    // path that long is what made applying one feel like a hang: measured 2026-10-20, the JavaScript in Apply totals
+    // 400 ms while the wall clock is 8.3 s, and the difference is the browser painting this path.
+    const style={color:'#176b59',weight:2,fillColor:'#5a9b7f',fillOpacity:.2};
+    if(drawn.length)L.geoJSON({type:'MultiPolygon',coordinates:drawn} as Boundary,{renderer:canvas,style} as L.GeoJSONOptions).addTo(shapes);
+    if(first)L.geoJSON({type:'Polygon',coordinates:first} as Boundary,{renderer:canvas,style} as L.GeoJSONOptions).addTo(shapes)
+      .bindTooltip(label!,{permanent:true,direction:'center',className:'area-map-label'});
     const el=$('#area-map');
     el.dataset.drawnParts=String(parts.length);
     el.dataset.drawnPins=String(pins);
@@ -574,18 +610,19 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
   ($('#area-iso') as HTMLInputElement).value='';
   // The list is filled from the bundled snapshot the moment the dialog opens, so typing
   // "Congo" offers both Congos and the practitioner picks the one they mean.
-  void import('./boundary-source.js').then(({COUNTRIES,ALSO_CALLED,countryName,WORLD_CHOICE})=>{
+  void import('./boundary-source.js').then(({COUNTRIES,ALSO_CALLED,countryName,WORLD_CHOICE,WORLD_MAP_CHOICE})=>{
     const list=$('#area-iso-options');
     if(list.childElementCount)return;
-    list.innerHTML=`<option value="${esc(WORLD_CHOICE.name)}">ADM0, 233 countries</option>`+COUNTRIES.map(c=>`<option value="${esc(c.name)}">${c.iso}</option>`).join('')
+    list.innerHTML=`<option value="${esc(WORLD_CHOICE.name)}">ADM0, 233 countries</option>`
+      +`<option value="${esc(WORLD_MAP_CHOICE.name)}">Natural Earth 1:50m, 242 countries, never measured</option>`+COUNTRIES.map(c=>`<option value="${esc(c.name)}">${c.iso}</option>`).join('')
       +ALSO_CALLED.map(c=>`<option value="${esc(c.name)}">${c.iso}, ${esc(countryName(c.iso))}</option>`).join('');
   });
   $('#area-boundary-check').onclick=async()=>{
     const typed=($('#area-iso') as HTMLInputElement).value;
-    const {resolveCountry,WORLD_CHOICE}=await import('./boundary-source.js');
+    const {resolveCountry,WORLD_CHOICE,WORLD_MAP_CHOICE}=await import('./boundary-source.js');
     const iso=resolveCountry(typed);
     // THE WORLD IS ITS COUNTRIES (0.210): ADM0 only, whatever level is chosen.
-    if(iso===WORLD_CHOICE.iso)($('#area-adm') as HTMLSelectElement).value='ADM0';
+    if(iso===WORLD_CHOICE.iso||iso===WORLD_MAP_CHOICE.iso)($('#area-adm') as HTMLSelectElement).value='ADM0';
     const adm=($('#area-adm') as HTMLSelectElement).value;
     if(!iso){
       // "Congo" matches two countries. Refusing an ambiguous prefix is the point: silently
@@ -608,8 +645,11 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
       // HELD IN THE BOUNDARIES REPOSITORY, read from there, pinned and checked, before geoBoundaries is asked (2026-11-20).
       const {heldLevel,heldDescription,heldShapes,heldPartsUrl}=await import('./boundaries-held.js');
       // Where the held copy cannot be read (GitHub unreachable, a file not as pinned), geoBoundaries is asked instead.
-      let held=heldLevel(iso,adm),heldPayload:unknown;
-      const world=iso===WORLD_CHOICE.iso?await (await import('./boundaries-held.js')).heldWorld((read,total)=>{
+      let held=iso===WORLD_MAP_CHOICE.iso?undefined:heldLevel(iso,adm),heldPayload:unknown;
+      const world=iso===WORLD_MAP_CHOICE.iso?await (await import('./boundaries-held.js')).heldWorldMap((read,total)=>{
+        boundaryStatus.textContent=`Reading Natural Earth's countries from the boundaries Fieldwork holds \u2014 `
+          +`${(read/1e6).toFixed(1)} MB of ${(total/1e6).toFixed(1)} MB\u2026`;})
+        :iso===WORLD_CHOICE.iso?await (await import('./boundaries-held.js')).heldWorld((read,total)=>{
         boundaryStatus.textContent=`Reading the world's countries from the boundaries Fieldwork holds \u2014 `
           +`${(read/1e6).toFixed(1)} MB of ${(total/1e6).toFixed(1)} MB\u2026`;}):undefined;
       if(held)try{heldPayload=await heldDescription(held);}catch{held=undefined;}
@@ -872,7 +912,8 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
         // VERTICES AS PUBLISHED: those kept and those the repair removed, which are listed by unit and position.
         vertices:parts.reduce((n,rings)=>n+rings.reduce((m,r)=>m+r.length-1,0),0)+kept.reduce((n,u)=>n+(u.repairs?.length??0),0),
         ...(kept.some(u=>u.repairs?.length)?{repairs:kept.flatMap(u=>(u.repairs??[]).map(r=>({unit:u.name,kind:r.kind,at:r.at})))}:{}),
-        publishedHash:boundaryFingerprint(geometry)};
+        publishedHash:boundaryFingerprint(geometry),
+        ...(pickedLevel!.cartographic?{cartographic:pickedLevel!.cartographic}:{})};
       setTool('pan');refresh();fit();
       const dropped=chosen.length-kept.length;
       $('#area-boundary-terms').textContent=
@@ -911,7 +952,9 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
       if(heavy){message('Writing the facts for this area\u2026');await paint();}
       studyAreaN3({id:node.id,params:currentParams()});
       if(heavy){message('Saving it to this device\u2026');await paint();}
-      if(onApply(structuredClone(currentParams()),structuredClone(clipOptions))===false)
+      const stated:AreaStated|undefined=aboutDraft?{countries:statedCountry()?[]:[...aboutDraft.countries],
+        ...(aboutDraft.unitName.trim()?{unitName:aboutDraft.unitName.trim()}:{})}:undefined;
+      if(onApply(structuredClone(currentParams()),structuredClone(clipOptions),stated)===false)
         throw new Error((context.refusal??(m=>m))(context.clip
           ?'Clip parameters could not be saved. Retry Apply.'
           :'Study area could not be saved. Retry Apply.'));
@@ -924,6 +967,6 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
   $('#area-cancel').onclick=()=>dialog.close();$('#area-close').onclick=()=>dialog.close();
   window.addEventListener('offline',tileStatus);window.addEventListener('online',tileStatus);
   let layoutTimer:ReturnType<typeof setTimeout>;
-  dialog.addEventListener('close',()=>{clearTimeout(layoutTimer);window.removeEventListener('offline',tileStatus);window.removeEventListener('online',tileStatus);map.stop();map.remove();rasterControls?.remove();boxControls.remove();projectAreas?.remove();boundsDetails.open=boundsWereOpen;name.maxLength=100;nameLabel.textContent=originalLabels[0];eyebrow.textContent=originalLabels[1];draftLabel.textContent=originalLabels[2];$('#area-apply').textContent='Apply study area';},{once:true});
-  setTool('pan');refresh();dialog.querySelector('.area-draft')!.scrollTop=0;layoutTimer=setTimeout(()=>{if(dialog.open){map.invalidateSize();fit();}},0);
+  dialog.addEventListener('close',()=>{about?.remove();about=null;clearTimeout(layoutTimer);window.removeEventListener('offline',tileStatus);window.removeEventListener('online',tileStatus);map.stop();map.remove();rasterControls?.remove();boxControls.remove();projectAreas?.remove();boundsDetails.open=boundsWereOpen;name.maxLength=100;nameLabel.textContent=originalLabels[0];eyebrow.textContent=originalLabels[1];draftLabel.textContent=originalLabels[2];$('#area-apply').textContent='Apply study area';},{once:true});
+  drawAbout();setTool('pan');refresh();dialog.querySelector('.area-draft')!.scrollTop=0;layoutTimer=setTimeout(()=>{if(dialog.open){map.invalidateSize();fit();}},0);
 }

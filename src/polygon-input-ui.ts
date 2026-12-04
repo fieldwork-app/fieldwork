@@ -360,7 +360,7 @@ export function openPolygonConfig(kit:PolygonKit,nodeId:string){
         kit.toast('Polygon layer updated. Rerun to update results.');
         return true;
       }
-      const bytes=new Uint8Array(await file.arrayBuffer());
+      const bytes=new Uint8Array(await file.arrayBuffer()),size=bytes.length;
       const sha256=await contentHash(bytes);
       let features:Feature[],retrieval;
       if(d.inputMethod==='extract'){
@@ -375,9 +375,10 @@ export function openPolygonConfig(kit:PolygonKit,nodeId:string){
         say(`Reading ${file.name}…`);
         features=fresh??readPolygonFeatures(JSON.parse(new TextDecoder().decode(bytes)),{nameField:d.nameField,layerName:d.layerName}) as Feature[];
       }
-      const read=retrieval?{...retrieval,filename:file.name,sha256,bytes:bytes.length}:undefined;
+      // The size taken before the read: areasInWorker hands the bytes to its worker and leaves them empty here.
+      const read=retrieval?{...retrieval,filename:file.name,sha256,bytes:size}:undefined;
       await keepFeatures(features,t=>{
-        t.params.source={filename:file!.name,bytes:bytes.length,sha256,features:features.length};
+        t.params.source={filename:file!.name,bytes:size,sha256,features:features.length};
         if(read){t.params.retrieval=read;t.params.provenance=retrievalProvenance(read,{filename:file!.name,sha256});}
         // A FILE LAYER HAS NO RETRIEVAL, and leaving the previous one would compare this file against a box it was never read for.
         else delete t.params.retrieval;});

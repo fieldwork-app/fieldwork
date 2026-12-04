@@ -10,6 +10,7 @@ import {attributionsFor,provenanceOf} from './input-provenance.js';
 import type {LayerShape} from './presentation.js';
 import {groupedKey,polygonShading,shadedValues,classRanges,markPath,resolveLayerSymbol,SPATIAL_RELATION_FILL,FIGURE_PALETTE_NAME,FIGURE_PALETTE_AUTHORITY,MARK_VOCABULARY,FIGURE_ROLE,FIGURE_TYPE,FIGURE_PALETTE,scaleBarSvg,northArrowSvg,classifyValues,categoricalSteps} from './presentation.js';
 import {applyDesignRules,figureDesign,designRuleFacts,designRuleDeclarations,designChoiceFacts} from './map-conformance.js';
+import {lowest,highest} from './extremes.js';
 
 export interface MapPresentation {title:string; subtitle:string; sourceNote:string; legend:boolean; items:{label:string;color:string;shape?:LayerShape;hollow?:boolean;line?:boolean;opacity?:number}[]; presentation:'plot'|'interactive'; basemap:import('./types.js').BasemapChoice;
   /** Licence and attribution for the data shown. Separate from the source note because a note is
@@ -153,9 +154,9 @@ export function mapPresentation(node:WorkflowNode<'map_output'>,output:Output,wo
         const ramp=classifyValues(values);
         if(ramp){
           const n=(v:number)=>v.toLocaleString('en',{maximumFractionDigits:2});
-          const lowest=Math.min(...values.filter((v):v is number=>typeof v==='number'&&Number.isFinite(v)));
+          const lowestValue=lowest(values.filter((v):v is number=>typeof v==='number'&&Number.isFinite(v)));
           // The layer is named once, on the first class; a class whose range is one value says the value.
-          const range=(i:number)=>{const low=i===0?lowest:ramp.breaks[i-1]!,top=ramp.breaks[i]!;
+          const range=(i:number)=>{const low=i===0?lowestValue:ramp.breaks[i-1]!,top=ramp.breaks[i]!;
             return i===0?(low===top?n(top):`${n(low)} to ${n(top)}`):`over ${n(low)} to ${n(top)}`;};
           return ramp.breaks.map((_,i)=>({label:`${i===0?`${layer.label} (${layer.count}), coloured by ${symbol.colourBy}: `:`${symbol.colourBy} `}${range(i)} (${ramp.counts[i]})`,
             color:ramp.colours[i]!,shape:symbol.shape}));
@@ -164,7 +165,7 @@ export function mapPresentation(node:WorkflowNode<'map_output'>,output:Output,wo
       if(symbol.sizeBy){
         const values=(output.rows||[]).filter(row=>(row as {sourceNodeId?:string}).sourceNodeId===layer.sourceNodeId)
           .map(row=>Number((row as {attributes?:Record<string,unknown>}).attributes?.[symbol.sizeBy!])).filter(v=>Number.isFinite(v));
-        const range=values.length?`, ${Math.min(...values).toLocaleString('en')} to ${Math.max(...values).toLocaleString('en')}`:'';
+        const range=values.length?`, ${lowest(values).toLocaleString('en')} to ${highest(values).toLocaleString('en')}`:'';
         return [{label:`${layer.label} (${layer.count}) · the area of each mark shows ${symbol.sizeBy}${range}`,color:symbol.colour,shape:symbol.shape}];
       }
       return [{label:`${layer.label} (${layer.count})`,color:symbol.colour,shape:symbol.shape}];

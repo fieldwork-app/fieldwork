@@ -1,6 +1,6 @@
 # Space-time scan
 
-_Created 2026-11-10 · Updated 2026-11-25_
+_Created 2026-11-10 · Updated 2026-12-04_
 
 Looks for places where cases came closer together in time than the rest of the line list would lead you to expect.
 It is the space-time permutation scan that SaTScan runs, for a line list of cases with a date and a place, and no
@@ -104,6 +104,11 @@ log likelihood ratio and the p-value. The case ids inside it are listed.
 Experiment 200.
 
 ## History
+
+### 2026-12-04 · A replay stops whole (0.8.1)
+
+The replay deals its days out to several workers. When one failed, the run said so and the others went on scanning
+until they finished, seven of them in the test. They are now stopped with it.
 
 ### 2026-11-25 · No limit shorter than the scan can run (0.8.0)
 

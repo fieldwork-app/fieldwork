@@ -1,6 +1,6 @@
 # Study design
 
-_Created 2026-10-31 · Updated 2026-11-22_
+_Created 2026-10-31 · Updated 2026-12-04_
 
 **A workflow declares HOW as well as WHERE.** `study_area` says where a study is; nothing said what
 kind of study it is. This declares the design and the study period, and states which measures that
@@ -160,6 +160,10 @@ admission review, and [the study-design audit](../audits/study-designs-and-our-c
 for how the designs were chosen.
 
 ## History
+
+### 2026-12-04 · No empty Inputs heading (0.8.1)
+
+A step that takes no input shows no Inputs heading.
 
 ### 2026-11-22 · Answers kept until Apply (0.8.0)
 

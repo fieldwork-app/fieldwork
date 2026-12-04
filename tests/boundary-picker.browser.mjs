@@ -57,7 +57,7 @@ const openArea=async page=>{
   await page.locator('.react-flow__node[data-id="village"]').click();
   await expect(page.locator('#inspector-content'))
     .not.toContainText('Choose a node to inspect',{timeout:45000});
-  await page.locator('#edit-study-area').click();
+  await page.locator('#configure-step').click();
   await page.locator('#area-boundary-source summary').click();
 };
 
@@ -70,7 +70,7 @@ test('a study area can be chosen from administrative boundaries',async({page})=>
   // is COD is a lookup.
   // 230 countries by geoBoundaries' names, and 31 more names from the country alias table where another source names
   // them differently ("South Korea", 2026-11-13).
-  await expect(page.locator('#area-iso-options option')).toHaveCount(262); // 261 countries and names, and the world's countries (0.210)
+  await expect(page.locator('#area-iso-options option')).toHaveCount(263); // 261 countries and names, the world's countries (0.210), and for a world map (0.214)
   await page.locator('#area-iso').fill('Democratic Republic of the Congo');
   await page.locator('#area-adm').selectOption('ADM3');
   await page.locator('#area-boundary-check').click();
@@ -369,7 +369,7 @@ test('a second study area opens with an empty picker, and its own units apply',a
   await page.locator('#node-library [data-add="study_area"]').click();
   await expect(page.locator('.react-flow__node')).toHaveCount(before+1);
   await page.locator('.react-flow__node').nth(before).click();
-  await page.locator('#edit-study-area').click();
+  await page.locator('#configure-step').click();
   await page.locator('#area-boundary-source summary').click();
   await expect(page.locator('#area-boundary-pick option')).toHaveCount(0);
   await expect(page.locator('#area-boundary-units')).toBeHidden();
@@ -405,6 +405,25 @@ test('the world\'s countries are one choice, read from the boundaries Fieldwork 
   await page.locator('#area-apply').click();
   // Every part of Kenya, its islands too, carries Kenya's code.
   await expect.poll(async()=>[...new Set((await storedArea(page)).boundary?.units?.map(u=>u.code)??[])],{timeout:30000}).toEqual(['KEN']);
+  expect(errors).toEqual([]);
+});
+
+// FOR A WORLD MAP (the practitioner, 2026-12-04): Natural Earth's 1:50m countries, its own choice, read from the boundaries
+// Fieldwork holds; the study area says its outlines were drawn for a map at that scale.
+test('the world\'s countries for a world map are Natural Earth\'s, read from the boundaries Fieldwork holds, and say so',async({page})=>{
+  const errors=collectPageErrors(page);
+  await answerFromRecordedCopies(page);
+  const asked=[];page.on('request',r=>{if(/geoboundaries\.org|wmgeolab/.test(r.url()))asked.push(r.url());});
+  await openArea(page);
+  await page.locator('#area-iso').fill("The world's countries, for a world map");
+  await page.locator('#area-boundary-check').click();
+  await expect(page.locator('#area-boundary-pick option')).toHaveCount(248,{timeout:120000});
+  expect(asked).toEqual([]);
+  await page.locator('#area-boundary-pick').selectOption([{label:'Kenya'},{label:'Singapore'}]);
+  await page.locator('#area-boundary-use').click();
+  await page.locator('#area-apply').click();
+  await expect.poll(async()=>[...new Set((await storedArea(page)).boundary?.units?.map(u=>u.code)??[])].sort(),{timeout:30000}).toEqual(['KEN','SGP']);
+  expect((await storedArea(page)).boundary.cartographic).toEqual({scale:'1:50m'});
   expect(errors).toEqual([]);
 });
 

@@ -1,6 +1,6 @@
 # Network isochrone
 
-_Created 2026-10-14 · Updated 2026-11-27_
+_Created 2026-10-14 · Updated 2026-12-04_
 
 **A process widget.** It draws the area you can reach on foot within a stated time, walking
 along real streets, from one or more sites.
@@ -106,6 +106,12 @@ measures the displacement on the example data, and the corridor check rebuilds t
 the stated rule with Shapely.
 
 ## History
+
+### 2026-12-04 · The Preview runs one worker at a time (0.8.1)
+
+Each change of a setting started a new Preview worker, with its own copy of the network, and left the ones for
+settings since changed running: four at once on four quick changes of the speed. The one no longer wanted is now
+stopped before the next starts.
 
 ### 2026-11-27 · The Preview draws what the sites reach (0.8.0)
 
