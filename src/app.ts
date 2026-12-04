@@ -4401,7 +4401,18 @@ function literatureKit():LiteratureKit{
 /** APPRAISE WORKS' REACH: the open identity a decision is kept with, and the identity dialog to open one. */
 function appraiseKit():AppraiseKit{
   const lit=literatureKit();
-  return {...stepKit(),now:()=>new Date(),identity:lit.identity,openIdentity:lit.openIdentity};
+  return {...stepKit(),now:()=>new Date(),identity:lit.identity,openIdentity:lit.openIdentity,remindBackup:remindBackupIfAtRisk};
+}
+/** A REMINDER TO BACK UP, after work that took a person's time is kept (the practitioner, 2026-12-04: "once changes are
+ *  made there should be a reminder to the user to backup the project"). Only for a stored project with no copy outside
+ *  this browser, or none since the change: the state the header's Backed up / Not backed up reads. */
+function remindBackupIfAtRisk():void{
+  const stored=readProjects();
+  const project=stored.find(p=>p.id===(workflow.projectId??projectOfWorkflow(storageKey(workflow),stored)?.id));
+  if(!project||!project.workflows.length)return;
+  if(projectSafety(project)==='backed up'&&!exportPredatesWork(project))return;
+  toast('These decisions are kept in this browser only. Back up the project to keep a copy.',
+    {tone:'warning',action:{label:'Back up',run:()=>switchView('project')}});
 }
 function vocabularyKit():VocabularyKit{
   return {...stepKit(),now:()=>new Date().toISOString(),

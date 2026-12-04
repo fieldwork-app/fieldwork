@@ -11,6 +11,8 @@ export interface AppraiseKit extends StepKit {
   identity:()=>{name:string;id?:string}|undefined;
   /** Opens the identity dialog, so a person told to open one can. */
   openIdentity:(then?:()=>void)=>void;
+  /** After decisions are kept: where the project has no copy outside this browser, says so, with the way to make one. */
+  remindBackup:()=>void;
 }
 
 export function appraiseSentence(n:WorkflowNode<'appraise_works'>):string{

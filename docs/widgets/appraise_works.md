@@ -62,6 +62,12 @@ duplicate not caught by DOI. A full text you could not get is not one of them: i
 
 ## History
 
+### 2026-12-04 · A decision keeps its reasons ticked, and a reminder to back up (0.2.1)
+
+After **Include** or **Exclude**, the reasons and words of the decision in force stay ticked and written, and are there
+again on coming back to the work; they had been cleared, as though the reason had not been kept. When **Apply** keeps
+new decisions in a project with no copy outside this browser, a message says so, with **Back up**.
+
 ### 2026-12-02 · Reading the full text, and keeping passages from it (0.2.0)
 
 An open-access article Europe PMC holds can be read by section inside the dialog. A passage selected in it is kept as

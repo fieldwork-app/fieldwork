@@ -29,6 +29,13 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
   let chosen=rows[0]?String(rows[0].key.work??''):'',filter:Standing|'all'='all',typed='',shown=PAGE,refused='';
   const picks:Record<Stage,{reasons:Set<Criterion>;words:string}>={'title-abstract':{reasons:new Set(),words:''},'full-text':{reasons:new Set(),words:''}};
   const text=(v:unknown)=>v===undefined||v===null?'':String(v);
+  // THE REASONS OF THE DECISION IN FORCE, ticked (the practitioner, 2026-12-04: "after I click on Include based on Genre,
+  // the checkbox for Genre becomes unchecked"). Read from it when a work is chosen and after each decision, so what is
+  // ticked is what was decided; cleared, it read as though the reason had not been kept.
+  const fill=(d:Params)=>{for(const stage of ['title-abstract','full-text'] as Stage[]){
+    const now=inForce(d.appraisal?.decisions??[],chosen,stage);
+    picks[stage]={reasons:new Set(now?.reasons??[]),words:now?.words??''};}};
+  fill(draft);
   // THE FULL TEXT, READ ON ASKING (experiment 240): held for this dialog only; nothing of it is kept but the passages kept.
   const articles=new Map<string,FullText|'reading'>();
   let selected:{section:number;paragraph:number;start:number;end:number}|null=null,noteDrafts=new Map<string,string>(),listening:AbortController|null=null;
@@ -196,21 +203,24 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
       root.querySelector<HTMLInputElement>('#appraise-find')?.addEventListener('change',e=>{typed=(e.target as HTMLInputElement).value;shown=PAGE;redraw();});
       root.querySelector('#appraise-more')?.addEventListener('click',()=>{shown+=PAGE;redraw();});
       root.querySelectorAll<HTMLButtonElement>('[data-appraise-work]').forEach(b=>b.addEventListener('click',()=>{
-        chosen=b.dataset.appraiseWork??'';refused='';selected=null;for(const p of Object.values(picks)){p.reasons.clear();p.words='';}redraw();}));
+        chosen=b.dataset.appraiseWork??'';refused='';selected=null;fill(d);redraw();}));
       root.querySelectorAll<HTMLInputElement>('input[data-criterion]').forEach(i=>i.addEventListener('change',()=>{
         const set=picks[i.dataset.stage as Stage].reasons,c=i.dataset.criterion as Criterion;if(i.checked)set.add(c);else set.delete(c);}));
       root.querySelectorAll<HTMLTextAreaElement>('textarea[data-stage]').forEach(t=>t.addEventListener('input',()=>{picks[t.dataset.stage as Stage].words=t.value;}));
       root.querySelectorAll<HTMLButtonElement>('[data-decide]').forEach(b=>b.addEventListener('click',()=>{
         const stage=b.dataset.stage as Stage,pick=picks[stage];
         try{d.appraisal=decide(d.appraisal,{work:chosen,stage,decision:b.dataset.decide as 'include'|'exclude'|'not-retrieved',reasons:[...pick.reasons],words:pick.words},
-          kit.identity(),kit.now().toISOString());refused='';pick.reasons.clear();pick.words='';}
+          kit.identity(),kit.now().toISOString());refused='';fill(d);}
         catch(e){refused=e instanceof Error?e.message:String(e);}
         redraw();}));
     },
-    apply:d=>{listening?.abort();return kit.change(w=>{
-      const params=(w.nodes.find(x=>x.id===nodeId) as WorkflowNode<'appraise_works'>).params;
-      if(d.includedOnly)params.includedOnly=true;else delete params.includedOnly;
-      if(d.appraisal)params.appraisal=d.appraisal;
-    });},
+    apply:d=>{listening?.abort();
+      const decided=JSON.stringify(d.appraisal??null)!==JSON.stringify(node.params.appraisal??null);
+      kit.change(w=>{
+        const params=(w.nodes.find(x=>x.id===nodeId) as WorkflowNode<'appraise_works'>).params;
+        if(d.includedOnly)params.includedOnly=true;else delete params.includedOnly;
+        if(d.appraisal)params.appraisal=d.appraisal;
+      });
+      if(decided)kit.remindBackup();},
   },esc);
 }
