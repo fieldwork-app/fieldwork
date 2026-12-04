@@ -15,9 +15,13 @@ export const ISOCHRONE_TIMEOUT_MS=45_000;
  *  `isochrone-does-not-scale`. */
 export const BOOT_MS=4_000;
 /** One disposable Worker per operation; failure never returns partial polygons. */
-export function computeIsochrone(sites:PointCollection,network:Network,params:ParamsByType['isochrone']):Promise<Polygons>{
+export function computeIsochrone(sites:PointCollection,network:Network,params:ParamsByType['isochrone'],
+    signal?:AbortSignal):Promise<Polygons>{
   if(typeof Worker==='undefined')return Promise.resolve(isochrone(sites,network,params));
   return new Promise((resolve,reject)=>{
+    // STOPPED WHEN NO LONGER WANTED (worker-6, 2026-12-04): the dialog's Preview asks again on every change of a setting,
+    // and an answer for settings since changed is one nobody will read; its worker, and its copy of the network, go.
+    if(signal?.aborted){reject(new DOMException('No longer wanted.','AbortError'));return;}
     const worker=new Worker('./build/catchment-worker.js');
     const size=`${network.nodes.length} junctions and ${network.edges.length} segments`;
     // Above the measured ceiling, memory is the likeliest cause of a run that does not come back,
@@ -43,6 +47,7 @@ export function computeIsochrone(sites:PointCollection,network:Network,params:Pa
       else resolve(data.value);
     };
     worker.onerror=()=>{finish();reject(new Error(`The isochrone worker failed on a network of ${size}.`));};
+    signal?.addEventListener('abort',()=>{finish();reject(new DOMException('No longer wanted.','AbortError'));},{once:true});
     worker.postMessage({sites,network,params});
   });
 }

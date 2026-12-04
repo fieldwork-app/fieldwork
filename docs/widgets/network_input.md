@@ -1,6 +1,6 @@
 # Street network
 
-_Created 2026-10-19 · Updated 2026-12-03_
+_Created 2026-10-19 · Updated 2026-12-04_
 
 **An input widget.** It supplies the streets that walking-distance work is measured along: a graph
 of points joined by segments, each with a length.
@@ -143,6 +143,11 @@ car.
 Soho network to draw what each pump could be reached from on foot.
 
 ## History
+
+### 2026-12-04 · An extract is read without a second copy (0.15.1)
+
+Reading an extract on this device copied it before handing it to the worker, so it was held twice while it was read.
+It is handed over as it is.
 
 ### 2026-12-03 · Getting the network in Configure… (0.15.0)
 

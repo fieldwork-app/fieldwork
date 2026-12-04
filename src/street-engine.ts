@@ -89,7 +89,7 @@ export async function loadEngine(fetcher:typeof fetch=fetch):Promise<Engine>{
  *  extract is TRANSFERRED to the worker rather than copied, and the graph is transferred back, so
  *  neither crossing duplicates the bytes. */
 export async function networkInWorker(bytes:Uint8Array,request:ExtractRequest):Promise<Network>{
-  const worker=new Worker('./build/street-engine-worker.js');
+  const worker=new Worker('./build/street-engine-worker.js'),size=bytes.length;
   const [west,south,east,north]=geometryBounds(request.boundary);
   const margin=(request.marginM??0)/metresNorth((south+north)/2);
   try{
@@ -101,14 +101,17 @@ export async function networkInWorker(bytes:Uint8Array,request:ExtractRequest):P
       };
       worker.onerror=event=>reject(new Error(event.message||'The street engine worker did not start.'));
       const ring=ringOf(request.boundary);
-      const copy=bytes.slice();   // transferred, so the caller's view is left intact
+      // HANDED OVER, NOT COPIED (worker-5, the independent review of 2026-12-02): a copy kept the caller's view intact,
+      // which no caller reads again, and held the extract twice, 416 MB more at the largest. The caller's bytes are empty
+      // afterwards; a view onto part of a larger buffer is still copied, so only its own bytes go.
+      const copy=bytes.byteOffset===0&&bytes.byteLength===bytes.buffer.byteLength?bytes:bytes.slice();
       worker.postMessage({engineUrl:new URL(ENGINE_URL,location.href).href,bytes:copy.buffer,
         bounds:[west-margin,south-margin,east+margin,north+margin],ring,mode:request.mode,
         everyNode:request.everyNode,
         walkSpeedKph:request.walkSpeedMPerMin?request.walkSpeedMPerMin*60/1000:undefined},
         [copy.buffer]);
     });
-    return networkFromBuffers(nodes,edges,request,bytes.length,junctions);
+    return networkFromBuffers(nodes,edges,request,size,junctions);
   }finally{worker.terminate();}
 }
 

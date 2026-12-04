@@ -1,6 +1,6 @@
 # Raster input
 
-_Created 2026-11-09 · Updated 2026-12-02_
+_Created 2026-11-09 · Updated 2026-12-04_
 
 **A window of a GeoTIFF or NetCDF grid around the study area, kept in the project.** A population surface, a terrain model, a geoid.
 
@@ -121,6 +121,12 @@ does not overlap the raster at all is refused.
 The sea-level example (EGM2008, the mean sea surface and DeltaDTM around Manila).
 
 ## History
+
+### 2026-12-04 · A NetCDF window is handed over, not copied twice (0.17.1)
+
+A window read from a NetCDF file came back as a plain list of numbers, copied to the page and then copied again. It
+now comes back as the grid itself: at 20 million cells, about 160 MB in 0.03 s against about 1,090 MB in 1.07 s,
+measured outside the browser.
 
 ### 2026-12-02 · Population by age and sex, and at 1 km (0.17.0)
 
