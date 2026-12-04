@@ -168,6 +168,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      so. **`MAX_LAYER_VERTICES` done 2026-12-03**: pushed to 16 million; 8 million ran in both browsers,
      WebKit crashed at 12; set at 6 million by the practitioner and declared in the ledger. Next: the other capacity
      limits, and coordinates held more compactly (370 to 550 bytes a vertex today), which would move this brink.
+     **A reload shows the last run, done 2026-12-03** (the practitioner's choice, "Keep last results"): each workflow's
+     last run kept on the device and shown when it is opened unchanged on the same build; the open-access example's
+     reload settled in 19.2 s against 27.6 s ([the gains audit](docs/audits/efficiency-and-effectiveness-gains.md)).
   1. **0.213, the kernel: right results, then speed.** The independent review's kernel findings, wrong results first:
      kernel-5 (the scan's memory growth overwrote 80,060 of 100,000 place indices in one run), kernel-2 (the stratified
      exact odds ratio underflows), kernel-4 (a start after 2^31 days wraps), kernel-3 (the exact tests loop past 2^53),

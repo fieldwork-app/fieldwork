@@ -136,6 +136,7 @@ an edit log takes. The caps are unchanged until the practitioner decides them.
 | `REQUEST_TIMEOUT_MS` | satellite-catalog.ts | 20 s | Stops a catalogue request | Chosen |
 | `OPEN_TIMEOUT_MS` | local-database.ts | 5 s | The device database is reported unavailable | Chosen |
 | `OSM_PAUSE_MS`, `OSM_PAUSE_PER_MB_MS`, `OSM_PAUSE_MAX_MS` | network-throttle.ts | 60 s, 30 s a MB, 15 min | The next OpenStreetMap request waits | A courtesy to a public service, sized against the largest example |
+| One stored value, Chromium | the browser | 133,169,152 bytes | IndexedDB refuses the write | The platform's, met 2026-12-03 keeping the open-access run (409 MB); runs are kept in parts below it (`kept-runs.ts`). A single part past it is not kept, and that workflow runs again on reload |
 
 ## What follows
 

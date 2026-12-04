@@ -156,6 +156,7 @@ import {resolveLayerSymbol,markPath,FIGURE_ROLE} from './presentation.js';
 import {EXAMPLE_TEMPLATES,hasExampleTemplate,EXAMPLE_KEYS,WORKED_EXAMPLE_KEYS} from './example-templates.js';
 import {templateFrom} from './workflow-template.js';
 import {blankWorkflow,newStudyArea,studyAreaN3,quadToN3,areaSvg,validateDrawnGeometry,storageRefusal,STORAGE_QUOTA_BYTES} from './study-area.js';
+import {keepRun,keptRun,forgetRunsExcept} from './kept-runs.js';
 import {loadPayloads,putPayload,dropPayload,cachedPayload,cachedPayloads,payloadStoreKind,heldPayloadBytes,onStoreDegraded} from './payload-store.js';
 import {openStudyAreaEditor} from './study-area-map.js';
 import {newAreaMeasurement,formatArea,AREA_UNITS} from './area-measurement.js';
@@ -252,8 +253,9 @@ if(forgetting.has('forget-datasets')||forgetting.has('forget-everything')){
       location.replace(location.pathname);return;
     }
     try{
-      await new Promise(resolve=>{
-        const request=indexedDB.deleteDatabase('fieldwork');
+      // The kept runs go with the data they were computed from (kept-runs.ts).
+      for(const name of ['fieldwork','fieldwork-runs'])await new Promise(resolve=>{
+        const request=indexedDB.deleteDatabase(name);
         request.onsuccess=request.onerror=request.onblocked=()=>resolve(null);
       });
       localStorage.removeItem('fieldwork-datasets-v1');
@@ -367,9 +369,27 @@ const canAutoRun=(w:Workflow)=>w.nodes.length>0&&!waitsFor(w);
  *  first needs them", and opening fetches nothing more). Before, the same run stopped at Raster input. Experiment 209. */
 async function autoRun(w:Workflow=workflow):Promise<void>{
   if(!canAutoRun(w))return;
+  if(await showKeptRun(w))return;
   const away=await filesNotOnDevice([w]).catch(()=>[]);
   if(away.some(file=>file.mediaType!=='application/pdf'))return;
   if(w===workflow)await run();
+}
+/** When the last run was kept on this device and shown again rather than run (kept-runs.ts); null after any run here. */
+let keptRunAt:string|null=null;
+/** SHOW THE KEPT RUN of a workflow opened unchanged, instead of running it again. True when it was shown. */
+async function showKeptRun(w:Workflow):Promise<boolean>{
+  const key=storageKey(w);
+  if(!key)return false;
+  await buildKnown;
+  const kept=await keptRun(key,w,runningBuild);
+  if(!kept||w!==workflow)return false;
+  // Startup and an example's opening can both ask; the second finds the kept run already on screen.
+  if(busy||result)return !dirty&&keptRunAt===kept.at;
+  result=kept.run;runWorkflow=kept.workflow;dirty=false;lastRunMs=null;keptRunAt=kept.at;
+  statuses=Object.fromEntries(kept.run.trace.map(t=>[t.nodeId,'done' as const]));
+  runsByWorkflow.set(key,{run:kept.run,workflow:kept.workflow});
+  renderResults();render();
+  return true;
 }
 let credentials:CredentialAccess|null=null;
 /** The shared project's section: when GitHub was last read for it, and what it was last drawn for. */
@@ -649,7 +669,8 @@ function refreshNotesIfOpen(){if(currentView==='notes')renderNotesView();}
 const notesChartSvg=new Map<string,string>();
 /** The write-up's maps, drawn off the page by the Results tab's renderer, by run and node. */
 const notesMapSvg=new Map<string,string>();
-void fetch('./build/asset-manifest.json',{cache:'no-store'})
+/** Settled once the build is known or cannot be, so a kept run is compared with the build it ran on. */
+const buildKnown:Promise<void>=fetch('./build/asset-manifest.json',{cache:'no-store'})
   .then(r=>r.ok?r.json():null)
   .then(m=>{const id=m&&typeof m.cache==='string'?m.cache:undefined;
     if(id&&id!==runningBuild){runningBuild=id;refreshNotesIfOpen();}})
@@ -659,6 +680,9 @@ function readWriteUpStore():WriteUp{
   try{return readWriteUp(localStorage.getItem(WRITE_UP_STORE),runningBuild);}catch{return {};}
 }
 /** THE RUNS THIS SESSION HAS MADE, by workflow, so a figure can be drawn from one.
+ *
+ *  (0.213, 2026-12-03: each workflow's last run is now also kept on the device, in `kept-runs.ts`, and shown again on
+ *  reload; a kept run shown is held here like one made this session. The paragraph below is how it stood before.)
  *
  *  IN MEMORY AND NEVER STORED, which is the same line `write-up.ts` draws for the same reason: a
  *  run holds geometry, rasters and street graphs, and six workflows of them would not fit in
@@ -670,6 +694,18 @@ function readWriteUpStore():WriteUp{
  *  that project's runs and not every run the session has ever made. */
 const runsByWorkflow=new Map<string,{run:WorkflowRun; workflow:Workflow}>();
 
+/** KEEP THE RUN ON THIS DEVICE, after it is on screen: writing a large run takes the main thread for a moment, and the
+ *  practitioner should see the results first. Pruned to the workflows this device still holds. */
+function keepLastRun(ran:Workflow,run:WorkflowRun):void{
+  const key=storageKey(ran);
+  if(!key)return;
+  // COMPARED AS IT WILL BE READ BACK: a reload validates the saved workflow, which fills in defaults a template leaves
+  // out (a layer's spatial reference, a map's basemap), so the run is matched against the validated form.
+  setTimeout(()=>{let compared:Workflow;try{compared=validateWorkflow(structuredClone(ran));}catch{return;}
+    void keepRun(key,ran,run,runningBuild,compared).then(kept=>{
+    // The workspace's own keys, read raw: the hydrating reader leaves out a workflow whose shared data is not in hand.
+    if(kept)try{void forgetRunsExcept(new Set([key,...Object.keys(JSON.parse(localStorage.getItem(WORKSPACES)||'{}'))]));}catch{/* kept */}});},0);
+}
 function rememberRunNotes(ran:Workflow,run:WorkflowRun):void{
   const key=storageKey(ran);
   if(!key)return;
@@ -1604,7 +1640,7 @@ function render(){
   $('#run-button').disabled=busy;$('#run-button').innerHTML=busy?'<span class="run-spin" aria-hidden="true">◌</span> Running…':'<span>▶</span> Run workflow';
   if(!busy)runProgress=null;
   drawRunProgress();
-  $('#run-summary').textContent=result?(dirty?'Previous run · settings have changed':`${result.outputs.length} outputs · ${lastRunMs===null?'':`ran in ${elapsedText(lastRunMs)} · `}${Math.round(result.trace.reduce((a,t)=>a+t.milliseconds,0))} ms computing`):'Run the workflow to see results';
+  $('#run-summary').textContent=result?(dirty?'Previous run · settings have changed':`${result.outputs.length} outputs · ${keptRunAt?`kept from the run of ${new Date(keptRunAt).toLocaleString()} · `:''}${lastRunMs===null?'':`ran in ${elapsedText(lastRunMs)} · `}${Math.round(result.trace.reduce((a,t)=>a+t.milliseconds,0))} ms computing`):'Run the workflow to see results';
   if(exampleKey(workflow)==='snow-geoprivacy')$('#run-summary').textContent=result?'Private project and run evidence contain original coordinates. Derived tabs are educational; review before sharing.':'Private source coordinates are included in this workflow.';
   ($('#project-select') as HTMLSelectElement).disabled=busy;($('#workflow-select') as HTMLSelectElement).disabled=busy;
   // THE WIDGETS TAB'S WORKFLOW BUTTONS TOO, as the selector: a workflow cannot be opened while one runs, and a button
@@ -3917,7 +3953,7 @@ async function run(){if(busy)return;
   // the image; Run said "Run failed". It now says what it waits for, as Run workflows does, and points at the step.
   {const waiting=workflow.nodes.find(n=>n.type==='map_image_input'&&(n as WorkflowNode<'map_image_input'>).params.offered&&!(n as WorkflowNode<'map_image_input'>).params.image?.width);
    if(waiting){runIncomplete=true;showIncomplete(new IncompleteWorkflow(`${waiting.params.label||'The map image'} is not placed yet. Choose the image and place it in Configure\u2026, then run.`,waiting.id));render();return;}}
-  busy=true;runStartedAt=performance.now();statuses={};stoppedWhy=null;justFinished.clear();lastRunMs=null;/* THE LAST RUN'S RASTER IS LET GO AS THIS ONE STARTS (2026-11-17): held while the next run loaded its own, two windows were in memory at once, measured on Nigeria at 100 m. */if(result?.outputs.some(o=>o.raster)){result=null;renderResults();}{const key=storageKey(workflow);if(key&&runsByWorkflow.get(key)?.run.outputs.some(o=>o.raster))runsByWorkflow.delete(key);}render();try{await fillPlacedImages();}catch(e){busy=false;queueMicrotask(runSettled);toast(errorMessage(e),{tone:'failure'});runFailed=true;render();return;}const snapshot=structuredClone(workflow);const started=performance.now();try{const next=await executeWorkflow(snapshot,reason,(id,state)=>{statuses[id]=state;if(state==='done'){justFinished.add(id);setTimeout(()=>{justFinished.delete(id);if(!busy||statuses[id]==='done')flow?.update(playbackView(),selected,statuses);},FINISH_GLOW_MS);}flow?.update(playbackView(),selected,statuses);});lastRunMs=performance.now()-started;
+  busy=true;runStartedAt=performance.now();statuses={};stoppedWhy=null;justFinished.clear();lastRunMs=null;keptRunAt=null;/* THE LAST RUN'S RASTER IS LET GO AS THIS ONE STARTS (2026-11-17): held while the next run loaded its own, two windows were in memory at once, measured on Nigeria at 100 m. */if(result?.outputs.some(o=>o.raster)){result=null;renderResults();}{const key=storageKey(workflow);if(key&&runsByWorkflow.get(key)?.run.outputs.some(o=>o.raster))runsByWorkflow.delete(key);}render();try{await fillPlacedImages();}catch(e){busy=false;queueMicrotask(runSettled);toast(errorMessage(e),{tone:'failure'});runFailed=true;render();return;}const snapshot=structuredClone(workflow);const started=performance.now();try{const next=await executeWorkflow(snapshot,reason,(id,state)=>{statuses[id]=state;if(state==='done'){justFinished.add(id);setTimeout(()=>{justFinished.delete(id);if(!busy||statuses[id]==='done')flow?.update(playbackView(),selected,statuses);},FINISH_GLOW_MS);}flow?.update(playbackView(),selected,statuses);});lastRunMs=performance.now()-started;
     // THE CANVAS CAN MOVE WHILE A RUN IS IN FLIGHT, and this run is then nobody's results.
     //
     // `renderResults` discards a result whose workflow is no longer the open one -- the rule
@@ -3941,6 +3977,7 @@ async function run(){if(busy)return;
     // `snapshot` and not necessarily the one now open -- the same distinction `stillOurs` makes
     // just above, for the same reason.
     rememberRunNotes(snapshot,next);
+    keepLastRun(snapshot,next);
     renderResults();const issues=dataIssueNotice(next);
   // "we must surface the issue on the widget as a toast message that I can then read and close"
   // -- the practitioner, 2026-10-16. A run that quietly bands a third of its records Unrecorded

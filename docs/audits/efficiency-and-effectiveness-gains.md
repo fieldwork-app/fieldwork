@@ -56,6 +56,7 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-03 | Reachable junctions: a network loaded once for all its origins | speed | 10.0 s; 67.2 s | 1.1 s; 3.8 s | 1,000 origins, 30 minutes on foot, over 50,000 and 250,000 junctions; the same junctions reached | [limits audit](limits-outside-the-ledger.md) |
 | 2026-12-03 | Data quality's edit log replayed by version | speed | 2.4 s; 38.4 s | 6 ms; 26 ms | 50,000 and 200,000 versions, every tenth an edit taken back; the same edits in force | [limits audit](limits-outside-the-ledger.md) |
 | 2026-12-03 | Reopening the open-access example: the world boundary checked without copies, its fingerprint taken once per check, payload sizes kept by digest, a run validated once | speed, memory | usable 12.5 s, settled 37.5 s, heap 2.6 GB | usable 9.8 s, settled 26.2 s, heap 2.06 GB | Chromium, a reload with the example open, one run each, this laptop | [below](#reopening-the-open-access-example-2026-12-03) |
+| 2026-12-03 | A reload shows each workflow's last run, kept on the device | speed | the workflow ran again: settled 27.6 s, 17.4 s of CPU after the page was usable | the kept run shown: settled 19.2 s, 4.4 s of CPU after usable; heap after collection 1,620 MB both ways; keeping it costs 3.1 s after each run | Chromium, the open-access example, one reload each in one session, this laptop | [below](#reopening-the-open-access-example-2026-12-03) |
 
 ## Baselines
 
@@ -119,7 +120,18 @@ fingerprint and the check per outline object, which a vertex moved in place woul
 (`tests/study-area.test.mjs` caught it).
 
 The practitioner, asked what a reload should do: keep each workflow's last results on the device and show them,
-running again only when something changed or Run is pressed. Not yet built.
+running again only when something changed or Run is pressed. Built the same day (`src/kept-runs.ts`): the run is kept
+by workflow in its own device database, matched on every step's settings and connections (data by digest, a step's
+place on the canvas left out) and on the build, and the run line says "kept from the run of" and when. A reload of
+this example then settled in 19.2 s against 27.6 s for running it again in the same session; CPU after the page was
+usable went from 17.4 s to 4.4 s; heap after a forced collection was 1,620 MB both ways.
+
+Found on the way: Chromium refuses one stored value over 133,169,152 bytes, and this run serialized to 409,148,035
+(the source tables 327 MB and the outputs 307 MB as text, the map's polygons 137 MB of that). A run is therefore kept
+in parts, 76 for this one, with an object two outputs share stored once. A single part past the ceiling is still
+refused, and that workflow runs again on reload as before. Writing the run takes 3.1 s after it is on screen.
+`?forget-datasets` and `?forget-everything` now remove the kept runs with the data. Tests:
+`tests/a-reload-shows-the-last-run.browser.mjs` (Chromium and WebKit), `tests/kept-run-parts.test.mjs`.
 
 ## Queued, with the measure each will record
 
