@@ -57,7 +57,7 @@ const openArea=async page=>{
   await page.locator('.react-flow__node[data-id="village"]').click();
   await expect(page.locator('#inspector-content'))
     .not.toContainText('Choose a node to inspect',{timeout:45000});
-  await page.locator('#edit-study-area').click();
+  await page.locator('#configure-step').click();
   await page.locator('#area-boundary-source summary').click();
 };
 
@@ -369,7 +369,7 @@ test('a second study area opens with an empty picker, and its own units apply',a
   await page.locator('#node-library [data-add="study_area"]').click();
   await expect(page.locator('.react-flow__node')).toHaveCount(before+1);
   await page.locator('.react-flow__node').nth(before).click();
-  await page.locator('#edit-study-area').click();
+  await page.locator('#configure-step').click();
   await page.locator('#area-boundary-source summary').click();
   await expect(page.locator('#area-boundary-pick option')).toHaveCount(0);
   await expect(page.locator('#area-boundary-units')).toBeHidden();

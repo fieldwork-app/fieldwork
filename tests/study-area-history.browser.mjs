@@ -6,7 +6,7 @@ import {collectPageErrors} from './page-errors.mjs';
 // outbreak crossing a border: the area widens to catch it, and finding it did not after all
 // should narrow it back WITHOUT losing the record that it was once wider.
 const bounds=async(page,east)=>{
-  await page.locator('#edit-study-area').click();
+  await page.locator('#configure-step').click();
   await page.locator('#area-online').uncheck();
   await page.getByText('Enter bounding coordinates',{exact:true}).click();
   await page.locator('#area-west').fill('25.80');

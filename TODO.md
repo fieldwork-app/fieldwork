@@ -157,6 +157,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      inspector-7, Chart and Point table choose the write-up section in Configure….
      inspector-8, no empty Inputs heading on Apply ruleset, Study area, Find satellite products, Georeferenced map
      image and Study design.
+     inspector-3, Study area 0.15.0: one Configure…, the countries and units' name in the map dialog (History entry
+     written; the panel and manual wording changed minimally, for the practitioner to review).
   0. **0.213, first: how fast each worked example loads, and what slows it** (the practitioner, 2026-12-03: *"We should
      time how fast worked examples load and figure out what can slow them down. Speed on the browser, and on a
      browser-based app, and the breadth of things we can do with it, convinces people of the worth of our project."*).

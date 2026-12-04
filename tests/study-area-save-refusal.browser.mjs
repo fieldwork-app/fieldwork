@@ -17,7 +17,7 @@ test('a study area refused for want of room says the store is full, and keeps th
   });
   await page.locator('[data-view="workflow"]').click();
   await page.locator('#node-library [data-add="study_area"]').click();
-  await page.locator('#edit-study-area').click();
+  await page.locator('#configure-step').click();
   await page.getByText('Enter bounding coordinates',{exact:true}).click();
   await page.locator('#area-west').fill('29.0');await page.locator('#area-south').fill('-1.8');
   await page.locator('#area-east').fill('29.5');await page.locator('#area-north').fill('-1.2');

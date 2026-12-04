@@ -346,7 +346,7 @@ test('MERS-CoV, South Korea, 2015: each case’s detection and notification agai
   await add(page,'study_area');
   const korea=await idOf(page,'study_area');
   await page.locator(`.react-flow__node[data-id="${korea}"]`).click();
-  await page.locator('#edit-study-area').click();
+  await page.locator('#configure-step').click();
   await page.locator('#area-boundary-source summary').click();
   await page.locator('#area-iso').fill('KOR');
   await page.locator('#area-adm').selectOption('ADM1');

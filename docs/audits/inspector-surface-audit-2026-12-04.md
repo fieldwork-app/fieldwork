@@ -71,6 +71,9 @@ The six widgets without the standard (inspector-1) hold 536 to 677.
 - **Study area:** Configure countries…, the units' name field, and Select area on map.
 - **Map:** Manage layers… beside Configure….
 - **Clipped raster:** Draw the boundary on the map….
+- **Done for Study area 2026-12-04, in 0.214** (the practitioner chose one Configure…): Configure… opens the map, whose
+  dialog holds the countries and what the units are called; the countries' own dialog is folded in.
+  `tests/study-area-one-configure.browser.mjs` failed before the change. Map's Manage layers… moved with inspector-6.
 
 **inspector-4 · Actions in Result.**
 - **Point observations:** Table, JSON, Quick look, Data quality and a page-size list.

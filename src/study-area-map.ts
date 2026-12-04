@@ -29,6 +29,10 @@ import {clipRaster,rasterOverhang,overhangSentence} from './raster.js';
 import {rasterImage} from './raster-ui.js';
 import type {RasterClipOptions,RasterMaskMethod} from './raster-mask.js';
 import {dimensionedBox,circleAround} from './area-buffer.js';
+import {countriesMarkup,wireCountries,type CountriesDraft} from './area-countries-ui.js';
+import {countriesOfArea} from './area-countries.js';
+import {countryName,countryOfArea} from './boundary-source.js';
+import {levelName} from './figure-words.js';
 
 /** A text preview a browser can lay out.
  *
@@ -84,7 +88,10 @@ function shapeCounts(g:Boundary):{parts:number;vertices:number;holes:number}{
   return {parts:parts.length,vertices:parts.reduce((n,rings)=>n+rings.reduce((m,r)=>m+r.length-1,0),0),
     holes:parts.reduce((n,rings)=>n+rings.length-1,0)};
 }
-export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(params:DrawnParams,options?:RasterClipOptions)=>void|boolean,context:{boundary?:Boundary;point?:{coordinates:Position|null;name:string};raster?:RasterGrid;clip?:boolean;clipOptions?:RasterClipOptions;
+/** WHAT A STUDY AREA STATES BESIDE ITS SHAPE: the countries it lies in and what its units are called. Set in this dialog
+ *  since 2026-12-04 (the practitioner: one Configure… on Study area); a clip boundary has neither. */
+export interface AreaStated {countries:string[]; unitName?:string}
+export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(params:DrawnParams,options?:RasterClipOptions,stated?:AreaStated)=>void|boolean,context:{boundary?:Boundary;point?:{coordinates:Position|null;name:string};raster?:RasterGrid;clip?:boolean;clipOptions?:RasterClipOptions;
   /** THE STUDY AREAS OF THE OTHER WORKFLOWS OF THIS PROJECT, handed in rather than looked up.
    *
    *  This module holds no import from `project.ts` or from storage and does not gain one here: the
@@ -225,7 +232,30 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
   const chosenUnitName=()=>acquired?.unitName||acquired?.unitID||'This published outline';
   function currentParams():DrawnParams{return {source:'drawn',label:name.value.trim(),selectionMode,geometry,...(acquired?{boundary:acquired}:{}),...(outline?{countryOutline:outline}:{})};}
   let lastShape:Boundary|null=null,lastName='',lastSettings='',lastN3:ReturnType<typeof studyAreaN3>|null=null;
+  // THE COUNTRIES AND WHAT THE UNITS ARE CALLED (the practitioner, 2026-12-04: one Configure… on Study area). On the
+  // Inspector until then, each with its own control; here beside the shape, kept only on Apply. An area acquired as a
+  // boundary states its country, so it is said and not asked (the practitioner, 2026-10-23: "pick country once").
+  const aboutDraft:(CountriesDraft&{unitName:string})|null=context.clip||context.raster?null
+    :{countries:countriesOfArea(node.params as {countries?:string[];country?:string}),unitName:(node.params as {unitName?:string}).unitName??''};
+  let about:HTMLElement|null=null,aboutKey='';
+  const statedCountry=()=>countryOfArea({boundary:acquired as {boundaryID?:string}|undefined});
+  const aboutState=()=>`${!!geometry}|${statedCountry()??''}`;
+  function drawAbout(){
+    if(!aboutDraft)return;
+    if(!about){about=document.createElement('section');about.id='area-about';about.className='area-about';name.after(about);}
+    const stated=statedCountry(),own=levelName((acquired as {canonical?:string}|undefined)?.canonical);
+    about.innerHTML=(stated
+      ?`<div class="field"><span class="field-label">Country</span><p class="muted">${esc(countryName(stated))} (${esc(stated)}), from the boundary this area was acquired as.</p></div>`
+      :countriesMarkup(aboutDraft,!!geometry,v=>esc(String(v))))
+      +`<div class="field"><label class="field-label" for="area-unit-name">Its units are called</label>`
+      +`<input id="area-unit-name" maxlength="60" value="${esc(aboutDraft.unitName)}" placeholder="${esc(own?own.toLowerCase():'for example provinces')}">`
+      +`<small>${own?`Its boundary calls them ${esc(own.toLowerCase())}; type to say otherwise. `:''}Figures read it where their text says {units} or {unit}.</small></div>`;
+    if(!stated)wireCountries(about,aboutDraft,()=>geometry,drawAbout);
+    about.querySelector<HTMLInputElement>('#area-unit-name')!.oninput=e=>{aboutDraft.unitName=(e.target as HTMLInputElement).value;};
+    aboutKey=aboutState();
+  }
   function refresh(){
+    if(aboutDraft&&about&&aboutState()!==aboutKey)drawAbout();
     $('#area-feedback').classList.remove('clip-preview-error');$('#area-feedback').setAttribute('role','status');if(previewStatus)previewStatus.textContent='Draw a valid boundary to preview the clip.';
     shapes.clearLayers();handles.clearLayers();
     $('#area-geojson').textContent=geometry?geometryPreview(geometry):'No geometry selected.';
@@ -911,7 +941,9 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
       if(heavy){message('Writing the facts for this area\u2026');await paint();}
       studyAreaN3({id:node.id,params:currentParams()});
       if(heavy){message('Saving it to this device\u2026');await paint();}
-      if(onApply(structuredClone(currentParams()),structuredClone(clipOptions))===false)
+      const stated:AreaStated|undefined=aboutDraft?{countries:statedCountry()?[]:[...aboutDraft.countries],
+        ...(aboutDraft.unitName.trim()?{unitName:aboutDraft.unitName.trim()}:{})}:undefined;
+      if(onApply(structuredClone(currentParams()),structuredClone(clipOptions),stated)===false)
         throw new Error((context.refusal??(m=>m))(context.clip
           ?'Clip parameters could not be saved. Retry Apply.'
           :'Study area could not be saved. Retry Apply.'));
@@ -924,6 +956,6 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
   $('#area-cancel').onclick=()=>dialog.close();$('#area-close').onclick=()=>dialog.close();
   window.addEventListener('offline',tileStatus);window.addEventListener('online',tileStatus);
   let layoutTimer:ReturnType<typeof setTimeout>;
-  dialog.addEventListener('close',()=>{clearTimeout(layoutTimer);window.removeEventListener('offline',tileStatus);window.removeEventListener('online',tileStatus);map.stop();map.remove();rasterControls?.remove();boxControls.remove();projectAreas?.remove();boundsDetails.open=boundsWereOpen;name.maxLength=100;nameLabel.textContent=originalLabels[0];eyebrow.textContent=originalLabels[1];draftLabel.textContent=originalLabels[2];$('#area-apply').textContent='Apply study area';},{once:true});
-  setTool('pan');refresh();dialog.querySelector('.area-draft')!.scrollTop=0;layoutTimer=setTimeout(()=>{if(dialog.open){map.invalidateSize();fit();}},0);
+  dialog.addEventListener('close',()=>{about?.remove();about=null;clearTimeout(layoutTimer);window.removeEventListener('offline',tileStatus);window.removeEventListener('online',tileStatus);map.stop();map.remove();rasterControls?.remove();boxControls.remove();projectAreas?.remove();boundsDetails.open=boundsWereOpen;name.maxLength=100;nameLabel.textContent=originalLabels[0];eyebrow.textContent=originalLabels[1];draftLabel.textContent=originalLabels[2];$('#area-apply').textContent='Apply study area';},{once:true});
+  drawAbout();setTool('pan');refresh();dialog.querySelector('.area-draft')!.scrollTop=0;layoutTimer=setTimeout(()=>{if(dialog.open){map.invalidateSize();fit();}},0);
 }

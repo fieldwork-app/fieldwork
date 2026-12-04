@@ -37,13 +37,12 @@ facility search, the point grid, the coverage check and the area measurement all
 
 ## How to use it
 
-The step's panel holds its **Name**, one sentence saying what shape it holds, its **Countries** with **Configure
-countries…** where they were not taken from a boundary, and **Select area on map**, which opens the map where the area is
-chosen. **Result** says what it
+The step's panel holds its **Name**, one sentence saying what shape it holds and its countries, and **Configure…**, which
+opens the map where the area is chosen, with its countries and what its units are called beside it. **Result** says what it
 holds, what the boundary repair removed, and every extent it has had. Under that, **Manual**, **Evidence** and
 **Version**.
 
-**Countries, one or more.** A study area can lie in several countries, at a border. In **Configure countries…**, add
+**Countries, one or more.** A study area can lie in several countries, at a border. In **Configure…**, add
 them from the list, or press **Find the countries**: it proposes the countries the area falls in, each with the share of
 the area inside it (*86% Botswana, 14% South Africa*). Tick the ones to keep, press **Use the ticked countries**, then
 **Apply**. Nothing is kept until you apply it. A share is of the area as drawn, not of the people in it. The proposal
@@ -52,7 +51,7 @@ outline from geoBoundaries; a country without a published outline is listed but 
 country reads the list.
 
 1. Add the node and open it in the Inspector.
-2. Press **Select area on map**. Pan to where you are working.
+2. Press **Configure…**. Pan to where you are working.
 3. Either draw — **Bounding box**, **Polygon** or **Point and radius** — or open **Use an
    administrative boundary**, enter a country, pick a level, press **Check this level**, and choose
    the units you need. Or open **Use a boundary file you already have**, name the property holding each boundary's
@@ -142,6 +141,12 @@ refuses shapes whose interiors overlap, and rings that cross or run along each o
 London** workflows each use their own Soho extent, which is why three of them differ.
 
 ## History
+
+### 2026-12-04 · One Configure… (0.15.0)
+
+The panel holds the sentence and **Configure…**, which opens the map. The countries and **Its units are called** are set
+there, beside the shape, and kept on Apply. They had been on the panel with their own controls, and Configure countries…
+had a dialog of its own.
 
 ### 2026-12-03 · The country outline on the preview (0.14.1)
 

@@ -7,7 +7,7 @@ test("Blank canvas, study-area drawing, labels and recovery",async({page,context
 const errors=collectPageErrors(page);
 const run=async()=>{await page.locator('#run-button').click();await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:45000});await page.locator('[data-view="results"]').click();};
 const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')));
-const open=async()=>{await page.locator('[data-view="workflow"]').click();await page.locator('.react-flow__node').click();await page.locator('#edit-study-area').click();await expect(page.locator('#area-dialog')).toBeVisible();};
+const open=async()=>{await page.locator('[data-view="workflow"]').click();await page.locator('.react-flow__node').click();await page.locator('#configure-step').click();await expect(page.locator('#area-dialog')).toBeVisible();};
 const points=async(list)=>{const b=await page.locator('#area-map').boundingBox();for(const [x,y] of list)await page.mouse.click(b.x+b.width*x,b.y+b.height*y);};
   await mkdir('test-results',{recursive:true});
   await page.goto('/?example=blank');
@@ -17,7 +17,7 @@ const points=async(list)=>{const b=await page.locator('#area-map').boundingBox()
   await page.locator('[data-view="workflow"]').click();
   await page.locator('#blank-add').click();await expect(page.locator('.react-flow__node')).toHaveCount(1);
   assert.equal((await saved()).nodes[0].params.geometry,null);
-  await page.locator('#edit-study-area').click();
+  await page.locator('#configure-step').click();
   // Observe real online tiles; drawing tests below do not depend on network success.
   let onlineTiles=false;
   try{await expect(page.locator('#area-map .leaflet-tile-loaded').first()).toBeVisible({timeout:20000});onlineTiles=true;}catch{}

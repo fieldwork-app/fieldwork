@@ -29,9 +29,10 @@ test('a study area across a border: its countries found with their shares, confi
   await page.locator('#workflow-file').setInputFiles({name:'border.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(workflow))});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="area"]').click({timeout:45000});
-  await expect(page.locator('#area-countries-sentence')).toContainText('Not stated');
-  await page.locator('#configure-countries').click();
-  const dialog=page.locator('#area-countries-config');
+  await expect(page.locator('#area-countries-sentence')).toContainText('Countries not stated.');
+  // In the study area's one Configure…, beside the shape (the practitioner, 2026-12-04).
+  await page.locator('#configure-step').click();
+  const dialog=page.locator('#area-dialog');
   await dialog.locator('#area-countries-find').click();
   // Proposed, with the share of the AREA in each, and nothing applied yet.
   const found=dialog.locator('#area-countries-found');
@@ -44,7 +45,7 @@ test('a study area across a border: its countries found with their shares, confi
   await dialog.locator('#area-countries-use').click();
   await expect(dialog.locator('#area-countries-list')).toContainText('Botswana (BWA)');
   await expect(dialog.locator('#area-countries-list')).toContainText('South Africa (ZAF)');
-  await dialog.locator('#config-apply').click();
+  await dialog.locator('#area-apply').click();
   // Largest share first; these two are half each to within rounding, so either order is right.
   await expect(page.locator('#area-countries-sentence')).toContainText('Botswana (BWA)');
   await expect(page.locator('#area-countries-sentence')).toContainText('South Africa (ZAF)');
@@ -71,19 +72,20 @@ test('countries are named by hand, one removed, and a saved single country opens
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="area"]').click({timeout:45000});
   await expect(page.locator('#area-countries-sentence')).toContainText('Botswana (BWA).');
-  await page.locator('#configure-countries').click();
-  const dialog=page.locator('#area-countries-config');
+  // In the study area's one Configure…, beside the shape (the practitioner, 2026-12-04).
+  await page.locator('#configure-step').click();
+  const dialog=page.locator('#area-dialog');
   await dialog.locator('#area-country-add').selectOption('ZAF');
   await expect(dialog.locator('#area-countries-list li')).toHaveCount(2);
   await dialog.locator('[data-remove-country="BWA"]').click();
   await expect(dialog.locator('#area-countries-list li')).toHaveCount(1);
-  await dialog.locator('#config-apply').click();
+  await dialog.locator('#area-apply').click();
   await expect(page.locator('#area-countries-sentence')).toContainText('South Africa (ZAF).');
   await expect.poll(()=>page.evaluate(()=>{const p=JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id==='area').params;
     return `${JSON.stringify(p.countries)}/${p.country??'none'}`;})).toBe('["ZAF"]/none');
-  // WHAT ITS UNITS ARE CALLED, stated beside the countries (2026-11-20), and both kept when the shape is edited on the map.
-  await page.locator('#area-unit-name').fill('districts');await page.locator('#area-unit-name').press('Tab');
-  await page.locator('#edit-study-area').click();
+  // WHAT ITS UNITS ARE CALLED, stated beside the countries (2026-11-20) in the same dialog, and both kept on Apply.
+  await page.locator('#configure-step').click();
+  await page.locator('#area-dialog #area-unit-name').fill('districts');
   await page.locator('#area-apply').click();
   await expect.poll(()=>page.evaluate(()=>{const p=JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id==='area').params;
     return `${JSON.stringify(p.countries)}/${p.unitName}`;})).toBe('["ZAF"]/districts');

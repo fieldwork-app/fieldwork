@@ -34,9 +34,10 @@ test('a workflow is built, connected, rearranged and run without a pointer',asyn
   await page.keyboard.press('Enter');
   await expect(page.locator('.react-flow__node')).toHaveCount(2);
 
-  // CONNECT in the Inspector of the map just added: its first input's list, a choice by arrow key.
-  await tabTo(page,'select.connect-port');
-  const list=page.locator('select.connect-port:focus');
+  // CONNECT in the Inspector of the map just added: its Add a layer list, the map's own (the Inspector audit, 2026-12-04,
+  // inspector-6), a choice by arrow key.
+  await tabTo(page,'#map-add-layer');
+  const list=page.locator('#map-add-layer:focus');
   const offered=await list.locator('option').allTextContents();
   expect(offered.some(o=>/Study area/i.test(o)),`the list offers the study area: ${offered.join(' | ')}`).toBe(true);
   await list.selectOption({label:offered.find(o=>/Study area/i.test(o))});

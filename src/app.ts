@@ -4506,16 +4506,15 @@ function rasterKit():RasterKit{
 /** STUDY AREA'S MAP, kept here: it reads the project's other study areas from storage and says what landed. */
 function editStudyArea(nodeId:string):void{
   const n=getNode(workflow,nodeId,'study_area');
-  openStudyAreaEditor(n,params=>change(w=>{
+  openStudyAreaEditor(n,(params,_options,stated)=>change(w=>{
     const target=getNode(w,n.id,'study_area'),before=target.params;
     const shape=(x:{source?:string;geometry?:unknown})=>x.source==='drawn'&&x.geometry?JSON.stringify(x.geometry):'';
     const changed=shape(params)!==shape(before);
     const kept=before.source==='drawn'?before.revisions??[]:[];
-    // WHAT THE AREA STATES OUTSIDE ITS SHAPE stays when the shape is edited (2026-11-20): the map returns its shape and
-    // name only, so the countries it lies in, and what its units are called, were dropped by every edit.
-    const stated=before as {countries?:string[];country?:string;unitName?:string};
-    target.params={...params,...(stated.countries?.length?{countries:stated.countries}:{}),...(stated.country?{country:stated.country}:{}),
-      ...(stated.unitName?{unitName:stated.unitName}:{})} as typeof params;
+    // WHAT THE AREA STATES BESIDE ITS SHAPE, its countries and what its units are called, set in the same dialog since
+    // 2026-12-04 (one Configure… on Study area). A single saved `country` becomes the list the dialog showed.
+    target.params={...params,...(stated?.countries.length?{countries:stated.countries}:{}),
+      ...(stated?.unitName?{unitName:stated.unitName}:{})} as typeof params;
     if(params.source==='drawn'&&params.geometry)
       target.params.revisions=changed||!kept.length
         ?[...kept,{at:new Date().toISOString(),geometry:structuredClone(params.geometry),selectionMode:params.selectionMode}]
