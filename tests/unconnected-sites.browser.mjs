@@ -1,13 +1,14 @@
 import {test,expect} from './fixtures.mjs';
 import {configureStep} from './configure-step.mjs';
 import assert from 'node:assert/strict';
+import {runOpened} from './run-opened.mjs';
 
 // What a site out of reach of the streets gets, and what the practitioner is told about it.
 // Before 2026-10-14 it threw and discarded every other site's catchment. Experiment 114 asked for
 // two things instead: an answer that says what it assumed, and an alert that can be acted on.
 test('a site past the snap limit is routed off-network, and the widget says so',async({page})=>{
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   const widget=page.locator('.react-flow__node[data-id="catchments"]');
   await expect(widget.locator('.node')).not.toHaveClass(/alerting/);
   await expect(widget.locator('.node-alert')).toHaveCount(0);
@@ -79,7 +80,7 @@ test('a site past the snap limit is routed off-network, and the widget says so',
 // a summary over seven of nine catchments is also over seven of nine.
 test('a site whose walk spends the budget gets no result, and the omission travels downstream',async({page})=>{
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="catchments"]').click();
   await configureStep(page,{'isochrone-maxSnapM':'1000','isochrone-times':'0.1'});

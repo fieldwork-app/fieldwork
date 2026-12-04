@@ -1,6 +1,6 @@
 # Polygon layer
 
-_Created 2026-10-28 · Updated 2026-11-22_
+_Created 2026-10-28 · Updated 2026-12-03_
 
 **An input widget.** It supplies a layer of polygons — many areas, each with its own name and
 attributes — as distinct from a study area, which is the single boundary your work sits inside.
@@ -172,6 +172,12 @@ reaches of the Thames as layers inside one study area, which is what lets the ti
 reaches be drawn as separate exposures.
 
 ## History
+
+### 2026-12-03 · Extract links open Geofabrik's page (0.8.2)
+
+The links offered for an extract covering the box open the region's page at download.geofabrik.de, where the current
+`.osm.pbf` is listed. Geofabrik moved its files, and the file addresses now redirect over plain http, which the browser
+blocks as an insecure download.
 
 ### 2026-11-22 · Moved out of the application's main file (0.8.1)
 

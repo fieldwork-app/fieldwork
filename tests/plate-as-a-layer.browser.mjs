@@ -6,6 +6,7 @@
  */
 import {test,expect} from './fixtures.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // A 2x2 red PNG. Small enough to inline, real enough for Leaflet to place.
 const PNG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFUlEQVR4nGP8z4'
@@ -16,7 +17,7 @@ const buildPlateWorkflow=async page=>{
   await page.goto('/');
   await page.evaluate(()=>localStorage.clear());
   await page.goto('/?example=snow-voronoi');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await page.locator('[data-view="workflow"]').click();
 
   // Give the existing map a plate, over the Soho extent the example already uses.
@@ -43,7 +44,7 @@ const buildPlateWorkflow=async page=>{
     localStorage.setItem('fieldwork-examples-v1',JSON.stringify(workspaces));
   },PNG);
   await page.reload();
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
 };
 
 test('a plate connected to a map becomes a layer with a checkbox that hides it',async({page})=>{
@@ -92,7 +93,7 @@ test('the plate is a layer of the map, not of the canvas: disconnecting removes 
     localStorage.setItem('fieldwork-examples-v1',JSON.stringify(workspaces));
   });
   await page.reload();
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await page.locator('[data-view="results"]').click();
   await expect(page.locator('.map-plate-image')).toHaveCount(0);
   await expect(page.locator('.leaflet-control-layers')).not.toContainText("Snow's Map 2, 1855");

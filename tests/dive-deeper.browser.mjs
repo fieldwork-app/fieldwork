@@ -1,4 +1,5 @@
 import {test,expect} from './fixtures.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // Asked on 2026-10-14: how do I see the Deeper Dive notebooks from each relevant widget? The panel is generated from
 // the ledger and rendered beside the description. From 2026-11-26 it offers lessons only: the practitioner deferred
@@ -7,7 +8,7 @@ import {test,expect} from './fixtures.mjs';
 
 test('a metric widget with no lesson offers the UTM zone page and no Dive Deeper panel',async({page})=>{
   await page.goto('/?example=snow-voronoi');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="catchments"]').click();
 
@@ -25,7 +26,7 @@ test('a metric widget with no lesson offers the UTM zone page and no Dive Deeper
 
 test('a widget that projects nothing offers neither',async({page})=>{
   await page.goto('/?example=snow-voronoi');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="table"]').click();
   await expect(page.locator('#inspector-content details.dive-deeper')).toHaveCount(0);
@@ -37,7 +38,7 @@ test('a widget that projects nothing offers neither',async({page})=>{
 // created, recorded as a decision, and nothing pointed at it.
 test('a widget with a lesson links the dive-deeper site, not the lab',async({page})=>{
   await page.goto('/?example=snow-geoprivacy');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="original-center"]').click();
 

@@ -29,7 +29,7 @@ fn grow(bytes: usize) -> bool {
         if bytes <= CAPACITY {
             return true;
         }
-        let pages = (bytes + PAGE - 1) / PAGE;
+        let Some(pages) = bytes.checked_add(PAGE - 1).map(|b| b / PAGE) else { return false };
         let old = core::arch::wasm32::memory_grow(0, pages);
         if old == usize::MAX {
             return false;
@@ -70,6 +70,9 @@ fn offsets() -> [usize; 5] {
 /// 0 where memory could not be had.
 #[unsafe(no_mangle)]
 pub extern "C" fn relation_prepare(polygons: u32, rings: u32, vertices: u32, points: u32) -> u32 {
+    if !crate::fits(16 * vertices as u128 + 17 * points as u128 + 4 * polygons as u128 + 4 * rings as u128 + 16) {
+        return 0;
+    }
     unsafe { SHAPE = [polygons as usize, rings as usize, vertices as usize, points as usize] };
     let out = offsets()[4];
     if grow(out + points as usize + 8) { 1 } else { 0 }

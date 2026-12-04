@@ -1,6 +1,7 @@
 import {test,expect} from './fixtures.mjs';
 import {encodeRaster} from '../build/raster.js';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 /** RASTERS ON ONE MAP (Map's manual, History: rasters on one map, 2026-11-22). The practitioner, of four countries' WorldPop
  *  rasters drawn as four panels: "What if I wanted to have the rasters all in one map not 4?" Arrange's "One map" now
@@ -77,7 +78,7 @@ test('two count rasters on one map, the overlap said; the preview draws them; pa
     m.params.layerGroups=[{id:'g1',label:'Rasters',index:0}];
     m.params.layers={raster:{group:'g1'},raster_2:{group:'g1'},area:{drawn:false}};
     localStorage.setItem('fieldwork-workflow-v1',JSON.stringify(w));});
-  await page.reload();await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await page.reload();await runOpened(page,{timeout:45000});
   await page.locator('[data-view="results"]').click();
   const control=page.locator('[data-raster-one-map] .leaflet-control-layers-overlays label');
   await expect(control).toHaveCount(2,{timeout:15000});

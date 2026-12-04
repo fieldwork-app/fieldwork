@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // EVERY WORD ON A MAP'S OWN CONTROLS IS READABLE, IN BOTH THEMES (the practitioner, 2026-11-10: the layer list's
 // "light font on light background. That needs a regression check"). WCAG AA: 4.5 to 1, text against the colour actually
@@ -22,7 +23,7 @@ for(const scheme of ['light','dark'])test(`a map's layer list, scale and key are
   const errors=collectPageErrors(page);
   await page.emulateMedia({colorScheme:scheme});
   await page.goto('/?example=hagelloch');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:120_000});
+  await runOpened(page,{timeout:120_000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="map"]').click();
   await page.locator('#configure-step').click();

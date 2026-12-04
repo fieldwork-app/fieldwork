@@ -1,13 +1,14 @@
 import {test,expect} from './fixtures.mjs';
 import {configureStep} from './configure-step.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // Stage two of experiment 122's weighted mean centre: until this control existed, `weightField`
 // could only arrive in an imported workflow, so no practitioner could reach it.
 test('a mean centre can be weighted by a record attribute, and the receipt says which',async({page})=>{
   const errors=collectPageErrors(page);
   await page.goto('/?example=snow-geoprivacy');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
 
   // The original branch carries Snow's DEATHS attribute: 250 addresses holding 489 deaths.
   await page.locator('[data-view="workflow"]').click();
@@ -33,7 +34,7 @@ test('a mean centre can be weighted by a record attribute, and the receipt says 
 
   // It survives a reload, because it is a saved parameter and not a session choice.
   await page.reload();
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="original-center"]').click();
   await expect(settings).toContainText('in proportion to its DEATHS');
@@ -50,7 +51,7 @@ test('a mean centre can be weighted by a record attribute, and the receipt says 
 test('weighting the masked branch is refused with a count, because geomasking drops attributes',async({page})=>{
   collectPageErrors(page);
   await page.goto('/?example=snow-geoprivacy');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="moved-center"]').click();
   // The masked points carry no DEATHS, so it is not offered; a column typed by hand is still taken.

@@ -75,7 +75,8 @@ import {castColumn,applyRepairs} from './column-profile.js';
 import {openDataQuality} from './data-quality-ui.js';
 
 import {evidenceInspector,openEvidenceEditor} from './evidence-ui.js';
-import {workflowDocument,importWorkflowDocument,exportEvidenceFiles,keepBytes,readPDF,storePDFs} from './evidence-storage.js';
+import {workflowDocument,importWorkflowDocument,exportEvidenceFiles,keepBytes,readPDF,storePDFs,filesNotOnDevice} from './evidence-storage.js';
+import {exampleCarrying} from './example-windows.js';
 import {curatedExamples,exampleById,verifiedFile,type CatalogExample} from './example-catalog.js';
 import {validateManual,renderManual,firstUndone,stepSentence,placedByStep,handleTypes,type WorkedExampleManual} from './worked-example-manual.js';
 import {saveRefusalMessage} from './save-refusal.js';
@@ -155,7 +156,8 @@ import {resolveLayerSymbol,markPath,FIGURE_ROLE} from './presentation.js';
 import {EXAMPLE_TEMPLATES,hasExampleTemplate,EXAMPLE_KEYS,WORKED_EXAMPLE_KEYS} from './example-templates.js';
 import {templateFrom} from './workflow-template.js';
 import {blankWorkflow,newStudyArea,studyAreaN3,quadToN3,areaSvg,validateDrawnGeometry,storageRefusal,STORAGE_QUOTA_BYTES} from './study-area.js';
-import {loadPayloads,putPayload,dropPayload,cachedPayload,cachedPayloads,payloadStoreKind,payloadBytes,onStoreDegraded} from './payload-store.js';
+import {keepRun,keptRun,forgetRunsExcept,runFingerprint} from './kept-runs.js';
+import {loadPayloads,putPayload,dropPayload,cachedPayload,cachedPayloads,payloadStoreKind,heldPayloadBytes,onStoreDegraded} from './payload-store.js';
 import {openStudyAreaEditor} from './study-area-map.js';
 import {newAreaMeasurement,formatArea,AREA_UNITS} from './area-measurement.js';
 import {newObservations,relationLabel} from './spatial-coverage.js';
@@ -251,8 +253,9 @@ if(forgetting.has('forget-datasets')||forgetting.has('forget-everything')){
       location.replace(location.pathname);return;
     }
     try{
-      await new Promise(resolve=>{
-        const request=indexedDB.deleteDatabase('fieldwork');
+      // The kept runs go with the data they were computed from (kept-runs.ts).
+      for(const name of ['fieldwork','fieldwork-runs'])await new Promise(resolve=>{
+        const request=indexedDB.deleteDatabase(name);
         request.onsuccess=request.onerror=request.onblocked=()=>resolve(null);
       });
       localStorage.removeItem('fieldwork-datasets-v1');
@@ -360,7 +363,31 @@ const waitsFor=(w:Workflow):string|null=>{
   }
   return null;
 };
-const canAutoRun=(w:Workflow)=>w.nodes.length>0&&!waitsFor(w);
+/** NOTHING RUNS BY ITSELF WHEN A WORKFLOW OPENS (the practitioner, 2026-12-03, on the open-access example taking 11 s to
+ *  load: *"We should probably not make workflows run automatically on project loading."*). Opening, reloading or
+ *  following an example's link shows the workflow's last run when one is kept on this device for exactly this workflow
+ *  (`kept-runs.ts`), and otherwise waits for Run. Before, an opened example ran at once, and a reload ran it again. */
+async function showLastRun(w:Workflow=workflow):Promise<void>{
+  if(!w.nodes.length||waitsFor(w))return;
+  await showKeptRun(w);
+}
+/** When the last run was kept on this device and shown again rather than run (kept-runs.ts); null after any run here. */
+let keptRunAt:string|null=null;
+/** SHOW THE KEPT RUN of a workflow opened unchanged, instead of running it again. True when it was shown. */
+async function showKeptRun(w:Workflow):Promise<boolean>{
+  const key=storageKey(w);
+  if(!key)return false;
+  await buildKnown;
+  const kept=await keptRun(key,w,runningBuild);
+  if(!kept||w!==workflow)return false;
+  // Startup and an example's opening can both ask; the second finds the kept run already on screen.
+  if(busy||result)return !dirty&&keptRunAt===kept.at;
+  result=kept.run;runWorkflow=kept.workflow;dirty=false;lastRunMs=null;keptRunAt=kept.at;
+  statuses=Object.fromEntries(kept.run.trace.map(t=>[t.nodeId,'done' as const]));
+  runsByWorkflow.set(key,{run:kept.run,workflow:kept.workflow});
+  renderResults();render();
+  return true;
+}
 let credentials:CredentialAccess|null=null;
 /** The shared project's section: when GitHub was last read for it, and what it was last drawn for. */
 let remoteChecked:{project:string;at:number}|null=null;
@@ -639,16 +666,33 @@ function refreshNotesIfOpen(){if(currentView==='notes')renderNotesView();}
 const notesChartSvg=new Map<string,string>();
 /** The write-up's maps, drawn off the page by the Results tab's renderer, by run and node. */
 const notesMapSvg=new Map<string,string>();
-void fetch('./build/asset-manifest.json',{cache:'no-store'})
+/** Settled once the build is known or cannot be, so a kept run is compared with the build it ran on. */
+const buildKnown:Promise<void>=fetch('./build/asset-manifest.json',{cache:'no-store'})
   .then(r=>r.ok?r.json():null)
   .then(m=>{const id=m&&typeof m.cache==='string'?m.cache:undefined;
     if(id&&id!==runningBuild){runningBuild=id;refreshNotesIfOpen();}})
-  .catch(()=>{/* Offline, or the manifest is absent. The write-up is kept unstamped. */});
+  .catch(()=>{/* Offline, or the manifest is absent. The write-up is kept unstamped. */})
+  // OFFLINE, THE BUILD IS THE ONE THE SERVICE WORKER SERVES (2026-12-03). The manifest is not precached, so offline it
+  // cannot be read, the build stayed unknown, and a kept run -- stamped with its build -- was never shown again offline,
+  // where running again costs most (found by the epidemic-curve test's offline reload). The worker names its cache by
+  // the same hash, and says it when asked; with no worker there is nothing to ask.
+  .then(async()=>{if(runningBuild||!('serviceWorker' in navigator))return;
+    const worker=navigator.serviceWorker.controller;if(!worker)return;
+    runningBuild=await new Promise<string>(resolve=>{
+      const heard=(event:MessageEvent)=>{const data=event.data as {type?:string;build?:string}|null;
+        if(data?.type==='fieldwork-build'&&data.build){navigator.serviceWorker.removeEventListener('message',heard);resolve(data.build);}};
+      navigator.serviceWorker.addEventListener('message',heard);
+      worker.postMessage({type:'fieldwork-build'});
+    });
+  });
 
 function readWriteUpStore():WriteUp{
   try{return readWriteUp(localStorage.getItem(WRITE_UP_STORE),runningBuild);}catch{return {};}
 }
 /** THE RUNS THIS SESSION HAS MADE, by workflow, so a figure can be drawn from one.
+ *
+ *  (0.213, 2026-12-03: each workflow's last run is now also kept on the device, in `kept-runs.ts`, and shown again on
+ *  reload; a kept run shown is held here like one made this session. The paragraph below is how it stood before.)
  *
  *  IN MEMORY AND NEVER STORED, which is the same line `write-up.ts` draws for the same reason: a
  *  run holds geometry, rasters and street graphs, and six workflows of them would not fit in
@@ -660,6 +704,16 @@ function readWriteUpStore():WriteUp{
  *  that project's runs and not every run the session has ever made. */
 const runsByWorkflow=new Map<string,{run:WorkflowRun; workflow:Workflow}>();
 
+/** KEEP THE RUN ON THIS DEVICE, after it is on screen: writing a large run takes the main thread for a moment, and the
+ *  practitioner should see the results first. Pruned to the workflows this device still holds. */
+function keepLastRun(ran:Workflow,run:WorkflowRun,fingerprint:string|undefined):void{
+  const key=storageKey(ran);
+  if(!key||fingerprint===undefined)return;
+  setTimeout(()=>{
+    void keepRun(key,ran,run,runningBuild,fingerprint).then(kept=>{
+    // The workspace's own keys, read raw: the hydrating reader leaves out a workflow whose shared data is not in hand.
+    if(kept)try{void forgetRunsExcept(new Set([key,...Object.keys(JSON.parse(localStorage.getItem(WORKSPACES)||'{}'))]));}catch{/* kept */}});},0);
+}
 function rememberRunNotes(ran:Workflow,run:WorkflowRun):void{
   const key=storageKey(ran);
   if(!key)return;
@@ -764,7 +818,7 @@ function loadPublished(key:string){
   renderResults();renderLibrary($('#node-search').value);render();
   setTimeout(()=>flow?.fit(),80);
   $('#toast').classList.remove('visible');
-  if(canAutoRun(workflow))run();
+  void showLastRun();
 }
 /** WHICH IS TRUE OF A SAVED COPY (the practitioner, 2026-11-12: Hagelloch's cluster workflow lacked the day-by-day
  *  replay, added to the example after the copy was saved, and the bar said only "changed since"): the example moved on,
@@ -823,7 +877,7 @@ function loadExample(key:string):Promise<void>{if(busy)return Promise.resolve();
       return Promise.resolve();
     }
   }
-  save();let fromTemplate=true;try{const saved=readSavedWorkflows()[key];fromTemplate=!saved;workflow=saved?validateWorkflow(structuredClone(saved)):isExampleKey(key)?template(key):workflow;}catch(error){if(errorMessage(error).startsWith('Shared input data is missing')){toast(errorMessage(error),{tone:'failure'});return Promise.resolve();}if(isExampleKey(key))workflow=template(key);}if(!isExampleKey(key)){/* nothing published to compare against */}else if(fromTemplate)recordRevision(key);else setTimeout(()=>noticeIfRepublished(key),400);selected=key==='snow-geoprivacy'?'move':key.startsWith('snow-')?'catchments':key==='raster'?'raster-input':key==='old-naledi'?'access':'criteria';result=null;runWorkflow=null;activeOutputId=null;history=[];future=[];statuses={};dirty=true;save();renderLibrary();renderResults();render();switchView('workflow');setTimeout(()=>flow?.fit(),80);return fillFetchedTables().then(()=>canAutoRun(workflow)&&key!=='blank'?run():undefined);}
+  save();let fromTemplate=true;try{const saved=readSavedWorkflows()[key];fromTemplate=!saved;workflow=saved?validateWorkflow(structuredClone(saved)):isExampleKey(key)?template(key):workflow;}catch(error){if(errorMessage(error).startsWith('Shared input data is missing')){toast(errorMessage(error),{tone:'failure'});return Promise.resolve();}if(isExampleKey(key))workflow=template(key);}if(!isExampleKey(key)){/* nothing published to compare against */}else if(fromTemplate)recordRevision(key);else setTimeout(()=>noticeIfRepublished(key),400);selected=key==='snow-geoprivacy'?'move':key.startsWith('snow-')?'catchments':key==='raster'?'raster-input':key==='old-naledi'?'access':'criteria';result=null;runWorkflow=null;activeOutputId=null;history=[];future=[];statuses={};dirty=true;save();renderLibrary();renderResults();render();switchView('workflow');setTimeout(()=>flow?.fit(),80);return fillFetchedTables().then(()=>key!=='blank'?showLastRun():undefined);}
 /** Drop focus before the panel holding the focused control is rewritten.
  *
  *  Removing a focused input fires blur, and the blur handler re-renders underneath the removal
@@ -1594,7 +1648,7 @@ function render(){
   $('#run-button').disabled=busy;$('#run-button').innerHTML=busy?'<span class="run-spin" aria-hidden="true">◌</span> Running…':'<span>▶</span> Run workflow';
   if(!busy)runProgress=null;
   drawRunProgress();
-  $('#run-summary').textContent=result?(dirty?'Previous run · settings have changed':`${result.outputs.length} outputs · ${lastRunMs===null?'':`ran in ${elapsedText(lastRunMs)} · `}${Math.round(result.trace.reduce((a,t)=>a+t.milliseconds,0))} ms computing`):'Run the workflow to see results';
+  $('#run-summary').textContent=result?(dirty?'Previous run · settings have changed':`${result.outputs.length} outputs · ${keptRunAt?`kept from the run of ${new Date(keptRunAt).toLocaleString()} · `:''}${lastRunMs===null?'':`ran in ${elapsedText(lastRunMs)} · `}${Math.round(result.trace.reduce((a,t)=>a+t.milliseconds,0))} ms computing`):'Run the workflow to see results';
   if(exampleKey(workflow)==='snow-geoprivacy')$('#run-summary').textContent=result?'Private project and run evidence contain original coordinates. Derived tabs are educational; review before sharing.':'Private source coordinates are included in this workflow.';
   ($('#project-select') as HTMLSelectElement).disabled=busy;($('#workflow-select') as HTMLSelectElement).disabled=busy;
   // THE WIDGETS TAB'S WORKFLOW BUTTONS TOO, as the selector: a workflow cannot be opened while one runs, and a button
@@ -3907,7 +3961,12 @@ async function run(){if(busy)return;
   // the image; Run said "Run failed". It now says what it waits for, as Run workflows does, and points at the step.
   {const waiting=workflow.nodes.find(n=>n.type==='map_image_input'&&(n as WorkflowNode<'map_image_input'>).params.offered&&!(n as WorkflowNode<'map_image_input'>).params.image?.width);
    if(waiting){runIncomplete=true;showIncomplete(new IncompleteWorkflow(`${waiting.params.label||'The map image'} is not placed yet. Choose the image and place it in Configure\u2026, then run.`,waiting.id));render();return;}}
-  busy=true;runStartedAt=performance.now();statuses={};stoppedWhy=null;justFinished.clear();lastRunMs=null;/* THE LAST RUN'S RASTER IS LET GO AS THIS ONE STARTS (2026-11-17): held while the next run loaded its own, two windows were in memory at once, measured on Nigeria at 100 m. */if(result?.outputs.some(o=>o.raster)){result=null;renderResults();}{const key=storageKey(workflow);if(key&&runsByWorkflow.get(key)?.run.outputs.some(o=>o.raster))runsByWorkflow.delete(key);}render();try{await fillPlacedImages();}catch(e){busy=false;queueMicrotask(runSettled);toast(errorMessage(e),{tone:'failure'});runFailed=true;render();return;}const snapshot=structuredClone(workflow);const started=performance.now();try{const next=await executeWorkflow(snapshot,reason,(id,state)=>{statuses[id]=state;if(state==='done'){justFinished.add(id);setTimeout(()=>{justFinished.delete(id);if(!busy||statuses[id]==='done')flow?.update(playbackView(),selected,statuses);},FINISH_GLOW_MS);}flow?.update(playbackView(),selected,statuses);});lastRunMs=performance.now()-started;
+  busy=true;runStartedAt=performance.now();statuses={};stoppedWhy=null;justFinished.clear();lastRunMs=null;keptRunAt=null;/* THE LAST RUN'S RASTER IS LET GO AS THIS ONE STARTS (2026-11-17): held while the next run loaded its own, two windows were in memory at once, measured on Nigeria at 100 m. */if(result?.outputs.some(o=>o.raster)){result=null;renderResults();}{const key=storageKey(workflow);if(key&&runsByWorkflow.get(key)?.run.outputs.some(o=>o.raster))runsByWorkflow.delete(key);}render();try{await fillPlacedImages();}catch(e){busy=false;queueMicrotask(runSettled);toast(errorMessage(e),{tone:'failure'});runFailed=true;render();return;}const snapshot=structuredClone(workflow);const started=performance.now();
+  // COMPARED AS IT WILL BE READ BACK: a reload validates the saved workflow, which fills in defaults a template leaves out
+  // (a layer's spatial reference, a map's basemap), so the kept run is matched on the run's own validated copy, taken
+  // before it runs. Validating a second copy for this cost about 4 s after a run of 250,000 points (0.213).
+  let fingerprint:string|undefined;
+  try{const next=await executeWorkflow(snapshot,reason,(id,state)=>{statuses[id]=state;if(state==='done'){justFinished.add(id);setTimeout(()=>{justFinished.delete(id);if(!busy||statuses[id]==='done')flow?.update(playbackView(),selected,statuses);},FINISH_GLOW_MS);}flow?.update(playbackView(),selected,statuses);},validated=>{fingerprint=runFingerprint(validated);});lastRunMs=performance.now()-started;
     // THE CANVAS CAN MOVE WHILE A RUN IS IN FLIGHT, and this run is then nobody's results.
     //
     // `renderResults` discards a result whose workflow is no longer the open one -- the rule
@@ -3931,6 +3990,7 @@ async function run(){if(busy)return;
     // `snapshot` and not necessarily the one now open -- the same distinction `stillOurs` makes
     // just above, for the same reason.
     rememberRunNotes(snapshot,next);
+    keepLastRun(snapshot,next,fingerprint);
     renderResults();const issues=dataIssueNotice(next);
   // "we must surface the issue on the widget as a toast message that I can then read and close"
   // -- the practitioner, 2026-10-16. A run that quietly bands a third of its records Unrecorded
@@ -4430,7 +4490,9 @@ async function previewClipStep(n:WorkflowNode<'clip_raster'>,e:Event){
 function addRasterMap(n:WorkflowNode){change(w=>{const id=`map-${Date.now()}`;w.nodes.push({id,type:'map_output',x:n.x+270,y:n.y,params:{label:'Clipped raster',inputMode:'raster',pointInputCount:1}});w.edges.push({id:`e-${Date.now()}`,from:n.id,to:id,port:'raster'});selected=id;});}
 function rasterPresence(n:WorkflowNode<'raster_input'>,host:HTMLElement){const asset=n.params.asset;if(!asset)return;
     const notHere=(why:string)=>{if(host.isConnected)host.innerHTML=`<p class="standard-result standard-result-warning" data-raster-not-here>${esc(why)}</p>`;};
-    void readPDF(asset.sha256).then(held=>{if(!held)notHere('Not on this device yet: read it again in Configure\u2026');},
+    void readPDF(asset.sha256).then(held=>{if(!held)notHere(exampleCarrying(asset.sha256)
+      ?'Not on this device yet: it comes from the example the first time a run needs it.'
+      :'Not on this device yet: read it again in Configure\u2026');},
       error=>notHere(`Kept, but not readable on this device (${errorMessage(error)}): choose the file again in Configure\u2026`));}
 /** RASTER INPUT'S AND CLIP RASTER'S KIT (raster-ui.ts): the step kit, with what the last run did, and the actions that
  *  read files, previews and the study area, which stay here with what they read. */
@@ -5434,6 +5496,7 @@ function renderNotesView(){
     // WITH NOTHING PENDING THE BUTTON RE-RUNS THE PROJECT, which is what "Run them again" says
     // it does. The control is on the tab whether or not the application has something to suggest.
     const was=storageKey(workflow);
+    const again=!pendingKeys.length;
     const todo=pendingKeys.length?[...pendingKeys]:(project?.workflows||[]).filter(key=>!waitingKeys.includes(key));
     if(!todo.length)return;
     const button=optionalElement('[data-run-pending]') as HTMLButtonElement|null;
@@ -5442,6 +5505,9 @@ function renderNotesView(){
     for(const key of todo){
       try{
         await loadExample(key);
+        // OPENING NO LONGER RUNS (2026-12-03), so this runs what it opened: unless it waits for the learner, or its kept
+        // run from these same settings is already shown -- and always when asked to run them again.
+        if(!waitsFor(workflow)&&(again||!result))await run();
         // LOADED IS NOT RAN. A workflow whose fetched table is not on this device loads and does not run; counting it
         // as run told the practitioner the write-up held the whole project when it held half (2026-11-04).
         const why=waitsFor(workflow);
@@ -5963,7 +6029,7 @@ const STORAGE_TIGHT=0.75,STORAGE_FULL=0.9;
  *    payload store alone. The estimate is also just that: browsers pad and round it. */
 const payloadStoreBytes=():number=>{
   let total=0;
-  for(const payload of Object.values(cachedPayloads()))total+=payloadBytes(payload);
+  for(const [digest,payload] of Object.entries(cachedPayloads()))total+=heldPayloadBytes(digest,payload);
   return total;
 };
 const payloadCount=():number=>Object.keys(cachedPayloads()).length;
@@ -6238,9 +6304,9 @@ async function openCuratedExample(id:string,button:HTMLButtonElement=document.cr
     say('Verified against the pinned digest \u00b7 reading\u2026');
     const text=await readMaybeGzipped(new Blob([bytes as BlobPart]));
     const parsed=JSON.parse(text) as {schema?:string};
-    let opened:string;
+    let opened:string;const imported:Workflow[]=[];
     if(parsed?.schema===PROJECT_DOCUMENT_SCHEMA){
-      const keys=await importProjectDocument(parsed);
+      const keys=await importProjectDocument(parsed,imported);
       // Written AFTER the import, because an import that refuses leaves nothing to reset to.
       await putPayload(workflowFile.sha256,parsed);
       // THE MANUAL, when the example publishes one: verified like the project, kept by digest, and shown in the
@@ -6262,12 +6328,24 @@ async function openCuratedExample(id:string,button:HTMLButtonElement=document.cr
       renderProjectOptions();
       opened=example.title;
     }
-    else {const next=validateWorkflow(parsed);applyImportedWorkflow(next);opened=next.name;}
+    else {const next=validateWorkflow(parsed);applyImportedWorkflow(next);opened=next.name;imported.push(next);}
     rememberFetched(example.id);
-    toast(`${example.title} opened. It is on this device now and opens offline.`);
+    // "OPENS OFFLINE" ONLY WHERE IT DOES (2026-12-03): a file a step needs and this device does not hold, a raster
+    // window the example does not carry, is said instead, with what to do.
+    // A window the example carries is fetched the first time a workflow needs it (experiment 209), and said so.
+    const away=await filesNotOnDevice(imported).catch(()=>[]);
+    const isWindow=(file:{mediaType:string})=>file.mediaType!=='application/pdf';
+    const carried=away.filter(file=>isWindow(file)&&exampleCarrying(file.sha256)).length;
+    const windows=away.filter(isWindow).length-carried,others=away.filter(file=>!isWindow(file)).length;
+    const plural=(n:number,one:string,many:string)=>n===1?one:many;
+    const notHere=away.length?[
+      carried?`${carried} raster ${plural(carried,'window comes','windows come')} from the example the first time a workflow needs ${plural(carried,'it','them')}; after that ${plural(carried,'it is','they are')} on this device.`:'',
+      windows?`${windows} raster ${plural(windows,'window it uses is','windows it uses are')} not on this device yet; read ${plural(windows,'it','each')} again in Raster input before running.`:'',
+      others?`${others} ${plural(others,'file it cites is','files it cites are')} not on this device.`:''].filter(Boolean).join(' '):'';
+    toast(notHere?`${example.title} opened. ${notHere}`:`${example.title} opened. It is on this device now and opens offline.`);
     // The badge first, then the message, because re-rendering replaces the paragraph.
     renderExampleCatalog();
-    say(`Opened ${opened} \u00b7 ${workflowFile.bytes.toLocaleString()} bytes, digest matched`);
+    say(`Opened ${opened} \u00b7 ${workflowFile.bytes.toLocaleString()} bytes, digest matched${notHere?`. ${notHere}`:''}`);
   }catch(error){
     // The example stays unfetched rather than partly loaded, and the reason is the one the
     // verification gave -- a digest mismatch says so, rather than becoming "could not load".
@@ -6694,7 +6772,7 @@ function projectWork(project:Project):ProjectWork{
   }
   const held=cachedPayloads();
   let bytes=0;
-  for(const digest of referenced)if(held[digest])bytes+=payloadBytes(held[digest]);
+  for(const digest of referenced)if(held[digest])bytes+=heldPayloadBytes(digest,held[digest]);
   return {workflows:project.workflows.length,nodes,bytes};
 }
 
@@ -6766,7 +6844,7 @@ function unreferencedPayloads():{digests:string[];bytes:number}{
   collect(workflow);
   const held=cachedPayloads();
   const digests=Object.keys(held).filter(digest=>!referenced.has(digest));
-  return {digests,bytes:digests.reduce((sum,digest)=>sum+payloadBytes(held[digest]),0)};
+  return {digests,bytes:digests.reduce((sum,digest)=>sum+heldPayloadBytes(digest,held[digest]),0)};
 }
 /** BEST-EFFORT STORAGE IS EVICTABLE, AND THIS APPLICATION'S DATA IS NOT CHEAP TO REPLACE.
  *
@@ -7054,7 +7132,7 @@ async function exportProject(id:string){
 }
 /** Open one. The project is recreated with a key of its own for every workflow, so importing a
  *  project twice makes two projects rather than overwriting the first. */
-async function importProjectDocument(raw:unknown):Promise<string[]>{
+async function importProjectDocument(raw:unknown,imported?:Workflow[]):Promise<string[]>{
   const document=readProjectDocument(raw);
   const existing=readProjects();
   const project=newProject(document.project.name,document.project.subject,allProjects());
@@ -7156,6 +7234,7 @@ async function importProjectDocument(raw:unknown):Promise<string[]>{
   selected=null;result=null;runWorkflow=null;activeOutputId=null;history=[];future=[];statuses={};dirty=true;
   save();renderProjectOptions();renderLibrary();renderResults();render();switchView('workflow');
   toast(`"${project.name}" imported with ${keys.length} ${keys.length===1?'workflow':'workflows'}.`);
+  imported?.push(...workflows);
   return keys;
 }
 
@@ -8270,7 +8349,8 @@ if('serviceWorker' in navigator){
   }
 }
 setRunInFlight(()=>busy);
-if(canAutoRun(workflow))setTimeout(run,350);
+// Decided at load, for the workflow loaded: one opened or imported in the next moment is not run by it.
+{const loaded=workflow;setTimeout(()=>void showLastRun(loaded),350);}
 // A manual left detached stays detached across a reload, until Close: a worked example's, and a widget's page.
 renderManualFloat(true);
 renderManualPage();

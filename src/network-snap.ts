@@ -23,7 +23,7 @@ import type {Receipt} from './results.js';
  *  zone: a degree of longitude is not a degree of latitude, and nearest-in-degrees
  *  picks the wrong node away from the equator. */
 
-export const MAX_SNAP_SITES=100;
+// No cap on sites (removed 0.213, 2026-12-03): 100,000 sites snap in 0.5 s; see docs/audits/limits-outside-the-ledger.md.
 
 
 export function validateSnapNode(node:WorkflowNode<'snap_to_network'>):void{
@@ -45,8 +45,6 @@ export function snapToNetwork(
   const located=input.features.filter(f=>f.geometry);
   const unlocated=input.features.length-located.length;
   if(!located.length)throw new Error('Snapping needs at least one site with a known location.');
-  if(located.length>MAX_SNAP_SITES)
-    throw new Error(`Snapping handles up to ${MAX_SNAP_SITES} sites; this layer has ${located.length}.`);
   const projection=metric(node.params.zone,node.params.hemisphere);
   const coords=new Map(network.nodes.map(n=>[n.id,projection.forward(n.coordinates)]));
   const offNetwork:OffNetworkSite[]=[];
@@ -77,7 +75,7 @@ export function snapToNetwork(
       geometry:{type:'Point',coordinates:[...nearest.coordinates] as Position}};
   });
   const distances=features.map(f=>f.properties.snapDistanceM as number);
-  const greatest=Math.max(...distances);
+  const greatest=distances.reduce((most,d)=>Math.max(most,d),-Infinity);
   const distinct=new Set(features.map(f=>f.properties.networkNodeId as string)).size;
   const notes=[
     `${features.length} site${features.length===1?'':'s'} snapped to ${distinct} network node${distinct===1?'':'s'}, measured in ${projection.crs}.`,

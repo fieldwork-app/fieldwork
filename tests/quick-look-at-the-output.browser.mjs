@@ -15,12 +15,13 @@
  */
 import {test,expect} from './fixtures.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 const openHagelloch=async page=>{
   await page.goto('/');
   await page.evaluate(()=>localStorage.clear());
   await page.goto('/?example=hagelloch');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await page.locator('[data-view="workflow"]').click();
 };
 

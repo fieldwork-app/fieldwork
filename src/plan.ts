@@ -22,7 +22,6 @@ export interface Shell {kind:'table'|'chart'|'map'; text:string}
 export const SHELL_KINDS:readonly Shell['kind'][]=['table','chart','map'];
 export interface PlanPart {role:string; text:string; shells?:Shell[]; versions?:NoteVersion[]}
 export interface Plan {parts:PlanPart[]; complete?:{at:string}}
-export const MAX_PLAN_PART=4_000;
 
 const isRecord=(v:unknown):v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
 
@@ -32,7 +31,7 @@ export function readPlan(raw:unknown):Plan|undefined{
   const seen=new Set<string>();const parts:PlanPart[]=[];
   for(const p of raw.parts){
     if(!isRecord(p))continue;
-    const role=typeof p.role==='string'?p.role.trim():'',text=typeof p.text==='string'?p.text.trim().slice(0,MAX_PLAN_PART):'';
+    const role=typeof p.role==='string'?p.role.trim():'',text=typeof p.text==='string'?p.text.trim():'';
     if(!role||!text||seen.has(role))continue;seen.add(role);
     const versions=readNoteVersions(p.versions);
     const shells=readShells(p.shells);
@@ -110,7 +109,8 @@ export function planView(targets:readonly string[],plan:Plan|undefined,notes:rea
 
 /** A part written, rewritten or cleared. Clearing removes it, which is what a template with no words is. */
 export function withPart(plan:Plan|undefined,role:string,text:string,shells?:Shell[]):Plan{
-  const words=text.trim().slice(0,MAX_PLAN_PART);
+  // KEPT WHOLE (0.213): a part was cut at 4,000 characters in the text box, when written and when read.
+  const words=text.trim();
   const parts=(plan?.parts??[]).filter(p=>p.role!==role||words);
   const at=parts.findIndex(p=>p.role===role);
   const kept=shells===undefined?parts[at]?.shells:shells;
@@ -173,7 +173,7 @@ export function openPlanDialog(part:{role:string;label:string;wants:string;text:
   dialog.innerHTML=`<div class="manual-head"><h2 id="plan-dialog-title">Plan: ${esc(part.label)}</h2></div>`
     +`<p class="muted">${part.wants}</p>`
     +`<label class="field-label" for="plan-text">What this part will hold</label>`
-    +`<textarea id="plan-text" rows="6" maxlength="${MAX_PLAN_PART}">${esc(part.text)}</textarea>`
+    +`<textarea id="plan-text" rows="6">${esc(part.text)}</textarea>`
     +`<label class="field-label" for="plan-shells">Tables, charts and maps it will show (optional)</label>`
     +`<p class="muted">One a line, each starting with table:, chart: or map:, such as <em>map: cases by village</em>.</p>`
     +`<textarea id="plan-shells" rows="3">${esc(shellsToLines(part.shells))}</textarea>`

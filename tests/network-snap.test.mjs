@@ -98,3 +98,13 @@ test('a bad zone or snap limit is refused before anything is measured',()=>{
   assert.throws(()=>validateSnapNode(node({maxSnapM:-1})),/snap limit from 0 to 1,000 metres/);
   assert.throws(()=>validateSnapNode(node({label:'  '})),/Name the step/);
 });
+
+// Copilot's review of PR #19, 2026-12-04: with the site cap gone, a 250,000-site layer reached Math.max(...distances),
+// whose arguments outgrow the engine's limit, and the finished snap was thrown away as a RangeError.
+test('250,000 sites snap, and the greatest distance is still reported',()=>{
+  const network=net(['n-1',0,0],['n-2',500,0]);
+  const many=Array.from({length:250_000},(_,i)=>site(`s${i}`,i===0?40:0,i===0?30:0));
+  const got=snapToNetwork({type:'FeatureCollection',features:many},network,node(),'r','src');
+  assert.equal(got.value.features.length,250_000);
+  assert.match(got.receipt.facts,/fw:greatestSnapDistanceMetres 50\.0/);
+});

@@ -13,7 +13,8 @@ test('one point spreads its weight over the cells within the bandwidth, peaked a
 test('a point just outside the grid still adds to its edge cells; an unreadable one adds nothing',()=>{
   const grid=densityKernel({width:50,height:50,bandwidth:10,points:new Float64Array([-3,25,1,NaN,25,1])});
   assert.ok(grid[25*50]>0);
-  assert.throws(()=>densityKernel({width:10,height:10,bandwidth:0,points:new Float64Array([5,5,1])}),/bandwidth must be above 0/);
+  for(const bandwidth of [0,Infinity,1e200])
+    assert.throws(()=>densityKernel({width:10,height:10,bandwidth,points:new Float64Array([5,5,1])}),/bandwidth must be a finite number above 0/);
 });
 test('agreement is measured against the largest cell',()=>{
   assert.deepEqual(densityAgreement(new Float64Array([0,2,4]),new Float32Array([0,2,4.5])),{maxRelative:0.125,peak:4});

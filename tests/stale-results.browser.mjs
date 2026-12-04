@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {configureStep} from './configure-step.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // "And a bug - when I deleted the Map, Street Network and Study Area, Result Map was still there."
 //
@@ -9,7 +10,7 @@ import {configureStep} from './configure-step.mjs';
 // still there to rerun. A result whose node is gone cannot be rerun to check it.
 test('deleting the nodes that produced a result removes the result',async({page})=>{
   await page.goto('/?example=snow-voronoi');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="results"]').click();
   await expect(page.locator('#result-tabs [data-output]').first()).toBeVisible();
 
@@ -33,7 +34,7 @@ test('deleting the nodes that produced a result removes the result',async({page}
 
 test('deleting one output leaves the others, and a parameter change still keeps the previous run',async({page})=>{
   await page.goto('/?example=snow-voronoi');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="results"]').click();
   const before=await page.locator('#result-tabs [data-output]').count();
   expect(before).toBeGreaterThan(1);
@@ -75,7 +76,7 @@ test('deleting one output leaves the others, and a parameter change still keeps 
  *  workspace where it would have cost most, so it is the one that holds the line. */
 test('outputs whose ids end in -map or -table survive a delete elsewhere',async({page})=>{
   await page.goto('/?example=snow-geoprivacy');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="results"]').click();
   const ids=()=>page.locator('#result-tabs [data-output]').evaluateAll(els=>els.map(e=>e.dataset.output));
   const before=await ids();

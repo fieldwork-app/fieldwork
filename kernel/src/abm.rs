@@ -50,7 +50,7 @@ fn take(bytes: usize) -> bool {
         if bytes <= CAPACITY {
             return true;
         }
-        let pages = (bytes + PAGE - 1) / PAGE;
+        let Some(pages) = bytes.checked_add(PAGE - 1).map(|b| b / PAGE) else { return false };
         let old = core::arch::wasm32::memory_grow(0, pages);
         if old == usize::MAX {
             return false;
@@ -78,6 +78,10 @@ fn take(bytes: usize) -> bool {
 /// caller writes each child's household and class at `abm_ptr(0)` and `abm_ptr(1)`, as 32-bit integers.
 #[unsafe(no_mangle)]
 pub extern "C" fn abm_prepare(n: u32, days: u32) -> u32 {
+    let (wn, wd) = (n as u128, days as u128);
+    if !crate::fits(29 * wn + 16 * wd + 64) {
+        return 0;
+    }
     let (n, days) = (n as usize, days as usize);
     if n == 0 || days == 0 {
         return 0;

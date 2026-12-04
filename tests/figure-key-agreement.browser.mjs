@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {FIGURE_ROLE,FIGURE_PALETTE} from '../build/presentation.js';
+import {runOpened} from './run-opened.mjs';
 
 /** A KEY THAT DISAGREES WITH ITS PLOT IS WORSE THAN NO KEY, because the reader trusts it.
  *
@@ -20,7 +21,7 @@ import {FIGURE_ROLE,FIGURE_PALETTE} from '../build/presentation.js';
  *  sides together and the test keeps meaning the same thing. */
 test('the isochrone plot draws the colours and shapes its key names',async({page})=>{
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="results"]').click();
   await page.locator('[data-output="map"]').click();
 

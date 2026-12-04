@@ -1,0 +1,159 @@
+# Efficiency and effectiveness gains
+
+_Created 2026-12-03 · Updated 2026-12-03_
+
+A running record of what each change made faster, lighter on the network or on memory, or more right. The
+practitioner, 2026-12-03, re-batching the TODO: *"Let's prioritize foundational updates, e.g. kernel, etc."*, then
+*"Priority is also more of efficiency (speed, less calls, less memory) and effectiveness."*, then *"let's create a
+running audit of efficiency and effectiveness gains."* And on why: *"Speed on the browser, and on a browser-based
+app, and the breadth of things we can do with it, convinces people of the worth of our project."* And: *"Effectiveness
+and efficiency is also increasing fieldwork's ability to take on bigger datasets without having indigestion, it's about
+pushing the limits."* Add a row whenever an item is done, and move a queued row up
+when it is.
+
+**Kinds:** **speed** (time to a result), **calls** (requests to a service), **memory** (held in the tab), **capacity** (the
+largest input taken before the tab slows past use, runs out of memory, hangs or crashes: the brink, found by pushing,
+and kept in [`widgets/caps.json`](../../widgets/caps.json)), and
+**effectiveness** (a wrong result, a hang or a crash removed). The kinds are weighed together (the practitioner,
+2026-12-03: *"So balance limits with efficiency and effectiveness."*): a capacity row records time, memory and
+rightness at the sizes on the way to the brink, and a gain in one kind that costs another at the everyday size records
+both. A gain is recorded only as measured, before and after,
+on the machine and data stated in its source; a figure from a test's machine is not a figure for every laptop.
+
+## Recorded
+
+| Date | Item | Kind | Before | After | Measured on | Source |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-02 | gis-kernel-1: travel time over ground in the kernel | speed | 5.7 s, 0.36 µs a cell | 2.7 s, 0.17 µs a cell | 16 million cells | [231](../experiments/231-travel-time-over-ground.md), [kernel audit](kernel-coverage-audit.md) |
+| 2026-12-02 | gis-kernel-1 | effectiveness | 8.6e-4 from an independent search | 1e-5 | the test's surface | [kernel audit](kernel-coverage-audit.md) |
+| 2026-12-02 | gis-kernel-2: a raster's median over areas in the kernel | speed | 134 ms | 84 ms | 16 million cells, ten areas | [kernel audit](kernel-coverage-audit.md) |
+| 2026-12-02 | gis-kernel-2: cell runs within an outline | speed | 14 ms | 11 ms | 50,000 vertices over 14,000 rows | [kernel audit](kernel-coverage-audit.md) |
+| 2026-12-02 | gis-kernel-3: point in polygon, asked once | speed | 258 ms (turf) | 242 ms | 2,000 points, a 50,000-vertex outline | [kernel audit](kernel-coverage-audit.md) |
+| 2026-12-02 | gis-kernel-3 | effectiveness | a point on a grid's line had no answer | counted inside | `point-grid` | [kernel audit](kernel-coverage-audit.md) |
+| 2026-12-02 | gis-kernel-4: network shortest paths with a heap | speed | 16.9 s; 0.8 s | 26 ms; 8 ms | grids of 40,000; 10,000 junctions | [kernel audit](kernel-coverage-audit.md) |
+| 2026-12-02 | gis-kernel-6: one Earth, WGS84, geodesics | effectiveness | five sizes of a degree and a sphere's areas and distances, up to about 0.6% apart | WGS84, within 3.7e-9 m of GeographicLib | 19,504 inverses, 574 rings | [kernel audit](kernel-coverage-audit.md) |
+| 2026-12-02 | parser-1: decompression bounded as it runs | memory | 2,097 MB held before a limit could be checked | cancelled past the limit | an endless stream | [review](independent-review-2026-12-02.md) |
+| 2026-12-02 | parser-2, parser-7: zip imports bounded | memory | a 196 KB workbook held 2 GB; `ZZZZZ1` made 12 million columns | refused past 500 MB; a cell past XFD refused | crafted files | [review](independent-review-2026-12-02.md) |
+| 2026-12-02 | parser-3: GeoKey loop bounded | effectiveness | still reading after 3 s | 0 keys, at once | a crafted .tif | [review](independent-review-2026-12-02.md) |
+| 2026-12-02 | parser-6: Stata counts that do not fit refused | effectiveness | 3,000,000 invented rows from a 362-byte file | refused | a crafted .dta | [review](independent-review-2026-12-02.md) |
+| 2026-12-02 | worker-2: satellite lanes stop on a failure | calls | 20 of 20 files started | 3 | a 20-file run, one failing | [review](independent-review-2026-12-02.md) |
+| 2026-12-02 | worker-3: a satellite read times out | effectiveness | still busy after 2 s, no end | stopped and named at 120 s | a stalled read | [review](independent-review-2026-12-02.md) |
+| 2026-12-02 | encryption-3, parser-4: derivation rounds capped | effectiveness | still deriving after 2 s | refused at once | a crafted count | [review](independent-review-2026-12-02.md) |
+| 2026-12-02 | service-worker-2: the street network's cache kept | calls | every release discarded the kept Overpass downloads | kept | the built `sw.js` | [review](independent-review-2026-12-02.md) |
+| 2026-12-02 | kernel-1: a kernel panic traps | effectiveness | the calling thread spun, still after 3 s | a `RuntimeError` | a 65,536-square density grid | [review](independent-review-2026-12-02.md) |
+| 2026-12-03 | kernel-5: the scan's memory is its own | effectiveness | 3,000 of 3,000 of another module's values written over | 0 | a 100,000-case scan prepared after density | [review](independent-review-2026-12-02.md) |
+| 2026-12-03 | kernel-2: the stratified exact odds ratio in logarithms | effectiveness | 9.86e-305 (the search's bound) for the estimate and both limits | 3.947e-5 (9.89e-6 to 1.244e-4), within 1e-9 of exact integer coefficients | strata 1, 999, 999, 1 and 5, 10, 10, 5 | [review](independent-review-2026-12-02.md) |
+| 2026-12-03 | kernel-2: its cost | speed | 32.6 ms; 0.9 ms | 43.9 ms; 0.7 ms | the estimate and both limits: two strata of width 1,400 (the work limit); three strata of tens. The coefficients are now computed once for the three; Node, this laptop, another run sharing the CPU | [review](independent-review-2026-12-02.md) |
+| 2026-12-03 | kernel-4: an action's start in 64 bits | effectiveness | an action set to start 3e9 days on started at notification (45 never infected where 59 were without it) | never starts; the run is the run without it | measles over 60 people, seed 5 | [review](independent-review-2026-12-02.md) |
+| 2026-12-03 | kernel-3: the kernel's exact tests bounded at 2^53 | effectiveness | still counting after 3 s, without end | no value, at once; 2^53 - 10 still computed | (1e16, 1, 1, 1), the compiled kernel | [review](independent-review-2026-12-02.md) |
+| 2026-12-03 | kernel-6: every prepare refuses a size past 4 GiB | effectiveness | 11 of 11 prepares said yes to a size that wrapped to a few bytes, then ran past it | 11 of 11 refuse; shapes that fit still taken | the compiled kernel, one shape just over 2^32 bytes per prepare | [review](independent-review-2026-12-02.md) |
+| 2026-12-03 | kernel-7: a bandwidth with no finite surface refused | effectiveness | an all-zero surface, every point counted as added | refused, and the message says why | bandwidths of infinity and 1e200 | [review](independent-review-2026-12-02.md) |
+| 2026-12-03 | kernel-8: the Poisson log-likelihood for outcomes that are not whole | effectiveness | log(2.5!) taken as log 2!, and anything under 2 as 0 | log Γ(y + 1); -6.020761822331922 as R's fitted means give | outcomes 2.5, 0.5, 1.5, 3.5 over two groups | [review](independent-review-2026-12-02.md) |
+| 2026-12-03 | Census example: the windows carried | effectiveness | stopped at Raster input without the four downloads; said it opened offline | Rwanda runs with none: 3 windows, 27.4 MB gzipped, fetched once; none after a reload | Chromium and WebKit, the example served from its checkout | [209](../experiments/209-three-population-rasters-and-the-census.md) |
+| 2026-12-03 | The four silent cuts removed | capacity | notes past 200, a publication part past 20,000 characters, a plan part past 4,000, photos past 10 and captions past 300 lost on reading | all kept; 20,000 notes open in 2.2 s (Chromium), 5,000 in 0.8 s (both); the brink is the device store, 4.86 million characters refused in WebKit, and said | Chromium and WebKit, this laptop | [limits audit](limits-outside-the-ledger.md) |
+| 2026-12-03 | `MAX_LAYER_VERTICES` pushed and set | capacity | 1,000,000 vertices, chosen | 6,000,000, the practitioner's choice below the brink: 8 million ran in both browsers (Chromium 36 s in all, 3.0 GB); WebKit crashed at 12 million, Chromium at 16 | Chromium and WebKit, this laptop, a synthetic layer | [limits audit](limits-outside-the-ledger.md) |
+| 2026-12-03 | Snap to network: the nearest junction by grid cell | speed | 31.8 s; over 180 s | 0.07 s; 0.48 s | 10,000 sites over 50,000 junctions; 100,000 over 250,000. Node, synthetic grid, the same snap for every site | [limits audit](limits-outside-the-ledger.md) |
+| 2026-12-03 | Reachable junctions: a network loaded once for all its origins | speed | 10.0 s; 67.2 s | 1.1 s; 3.8 s | 1,000 origins, 30 minutes on foot, over 50,000 and 250,000 junctions; the same junctions reached | [limits audit](limits-outside-the-ledger.md) |
+| 2026-12-03 | Data quality's edit log replayed by version | speed | 2.4 s; 38.4 s | 6 ms; 26 ms | 50,000 and 200,000 versions, every tenth an edit taken back; the same edits in force | [limits audit](limits-outside-the-ledger.md) |
+| 2026-12-03 | Three caps removed: sites snapped, reachability origins, Data quality's versions | capacity | 100 sites, 10 origins, 2,000 versions, refused past each | no cap; 10,000 origins in a Chromium tab in 40.9 s (3.9 million junctions, 1.4 GB heap) | Chromium, synthetic grid of 250,000 junctions, this laptop | [limits audit](limits-outside-the-ledger.md) |
+| 2026-12-03 | Reopening the open-access example: the world boundary checked without copies, its fingerprint taken once per check, payload sizes kept by digest, a run validated once | speed, memory | usable 12.5 s, settled 37.5 s, heap 2.6 GB | usable 9.8 s, settled 26.2 s, heap 2.06 GB | Chromium, a reload with the example open, one run each, this laptop | [below](#reopening-the-open-access-example-2026-12-03) |
+| 2026-12-03 | A reload shows each workflow's last run, kept on the device | speed | the workflow ran again: settled 27.6 s, 17.4 s of CPU after the page was usable | the kept run shown: settled 19.2 s, 4.4 s of CPU after usable; heap after collection 1,620 MB both ways; keeping it costs 3.1 s after each run | Chromium, the open-access example, one reload each in one session, this laptop | [below](#reopening-the-open-access-example-2026-12-03) |
+| 2026-12-03 | A kept run fingerprinted from the run's own validated copy | speed | 41.9 s from Run to the page answering, a second copy validated after the run | 37.9 s and 38.1 s (37.5 s with no run kept at all) | 250,000 points, Chromium, one or two runs, the machine under other load (load average 38) | [limits audit](limits-outside-the-ledger.md) |
+| 2026-12-03 | A basemap baked into a world figure drawn in bands of a degree of latitude or less (Map 0.51.1) | effectiveness | land up to 70.3 px off the countries drawn over it | every row of a tile within half a pixel of its own latitude | the world figure's tiles, `tests/basemap-tiles.test.mjs` | the practitioner's report of white shapes under the literature example's polygons |
+| 2026-12-03 | Nothing runs when a workflow opens (the practitioner: *"We should probably not make workflows run automatically on project loading."*) | speed | the run began on opening: 11 s to load on the practitioner's machine; not timed here with the script below | the open-access example opened from the Project tab to "Ready to run", settled, in 8.5 s (8.4, 8.5, 8.5), heap 703 MB; a run only when Run is pressed | Chromium, three opens, this laptop (load average about 5) | the practitioner's report; the before was not measured on this laptop with the same script |
+
+## Baselines
+
+### Worked examples, opened (0.213 item 0, 2026-12-03)
+
+`scripts/time-examples.mjs`, Chromium, served locally from this branch (0.212.1's code with 0.213's kernel), on a
+14-core arm64 Mac with 39 GB; three runs, median. Cold is a fresh browser context; warm the same context again. Times
+are from the start of navigation. Requests and MB are the cold open's; heap is Chromium's JavaScript heap at the end.
+
+| Example | Usable, cold / warm (ms) | Open, cold / warm (ms) | Requests | MB | Heap MB |
+| --- | --- | --- | --- | --- | --- |
+| open-access-epi-journals-2026 | 318 / 22,067 | 10,669 / 34,569 | 291 | 42.8 | 1,318 |
+| population-models-census | 317 / 2,516 | 1,668 / 3,569 | 291 | 15.6 | 97 |
+| nigeria-immunization-2024 | 321 / 1,086 | 2,286 / 3,049 | 291 | 18.9 | 186 |
+| syndromic-surveillance-2026 | 315 / 1,722 | 1,609 / 2,928 | 291 | 13.0 | 142 |
+| brazil-dengue-rj-2024 | 314 / 743 | 1,147 / 947 | 289 | 12.9 | 96 |
+| sierra-leone-measles | 305 / 458 | 587 / 546 | 287 | 7.4 | 33 |
+| sea-level-rise-philippines | 304 / 322 | 588 / 487 | 288 | 7.4 | 31 |
+| south-london-1854 | 305 / 394 | 487 / 466 | 286 | 7.1 | 38 |
+| salmonella-germany-2021 | 310 / 349 | 488 / 409 | 286 | 7.0 | 22 |
+| mers-korea-2015 | 302 / 303 | 490 / 329 | 286 | 6.7 | 19 |
+| workflows-rulesets | 318 / 295 | 368 / 309 | 287 | 6.6 | 16 |
+| nyc-asthma-ozone-2016-2025 | 308 / 294 | 368 / 305 | 287 | 6.6 | 18 |
+| oswego-1940 | 299 / 276 | 348 / 286 | 286 | 6.6 | 17 |
+| los-angeles-endometrial-1976 | 322 / 296 | 352 / 285 | 286 | 6.6 | 16 |
+
+What it shows, and what it does not yet:
+- Every load is about 286 requests, nearly all JavaScript chunks; the page is usable in about 0.3 s cold.
+- Warm is slower than cold for the five largest examples, and the page becomes usable later warm (22 s for the
+  open-access example). Inferred, not yet measured: a warm load re-runs the workflow left open before it is usable.
+  The time divided among network, reading, the kernel, runs and drawing is the next measure.
+- On the live site (0.211, 2026-12-03) the same loads were about 0.9 s to usable; repeated loads from one machine met
+  GitHub Pages' rate limit (HTTP 429), so the live figures are partial.
+- population-models-census's warm open fails at its first raster step: its project carries none of its six raster
+  windows (21 MB to 986 MB), so "opens offline" is untrue for it. Older than 0.212; found by this baseline.
+
+### Area overlap check, every country (gis-kernel-5, 2026-12-03)
+
+`measurementFault` over geoBoundaries' 233 simplified countries, Node, the same Mac, five runs each, median: 6.9 s in all,
+4.3 ms the median country. Slowest: Canada 1.67 s (8,145 parts, 305,323 vertices), Greenland 0.70 s (1,947 parts,
+953 holes), Norway 0.44 s, Indonesia 0.35 s, Australia 0.31 s.
+
+### Reopening the open-access example (2026-12-03)
+
+The practitioner's tab on this example showed Chrome's "Page unresponsive". A CPU profile of a reload in Chromium
+(sampled every 0.5 ms, resolved through the build's source maps), with call counts from a counted trial build:
+
+| Work in one reload | Calls | Self time |
+| --- | --- | --- |
+| `validateWorkflow`, each copying the whole workflow | 4 | 4.7 s |
+| `validatePublishedGeometry` over the world's countries, 1.75 million vertices, each ending in a copy | 8 | 6.0 s |
+| `boundaryFingerprint`, the same outline as text | 12 | 2.9 s |
+| `payloadBytes`, every held payload as text, for the storage line | 29 | 1.8 s |
+| `canvasN3` | 3 | 1.3 s |
+| The workflow run again, as every reload does | 1 | most of the 25 s after the page is usable |
+
+Changed: the outline checked without the copy nobody kept; its fingerprint taken once for the check and the study
+area's statements; a payload's size kept under its digest, which names its content; a run validated once and planned
+from that. Usable 12.5 s to 9.8 s, settled 37.5 s to 26.2 s, heap 2.6 to 2.06 GB. Tried and taken out: keeping the
+fingerprint and the check per outline object, which a vertex moved in place would leave stale
+(`tests/study-area.test.mjs` caught it).
+
+The practitioner, asked what a reload should do: keep each workflow's last results on the device and show them,
+running again only when something changed or Run is pressed. Built the same day (`src/kept-runs.ts`): the run is kept
+by workflow in its own device database, matched on every step's settings and connections (data by digest, a step's
+place on the canvas left out) and on the build, and the run line says "kept from the run of" and when. A reload of
+this example then settled in 19.2 s against 27.6 s for running it again in the same session; CPU after the page was
+usable went from 17.4 s to 4.4 s; heap after a forced collection was 1,620 MB both ways.
+
+Found on the way: Chromium refuses one stored value over 133,169,152 bytes, and this run serialized to 409,148,035
+(the source tables 327 MB and the outputs 307 MB as text, the map's polygons 137 MB of that). A run is therefore kept
+in parts, 76 for this one, with an object two outputs share stored once. A single part past the ceiling is still
+refused, and that workflow runs again on reload as before. Writing the run takes 3.1 s after it is on screen.
+`?forget-datasets` and `?forget-everything` now remove the kept runs with the data. Tests:
+`tests/a-reload-shows-the-last-run.browser.mjs` (Chromium and WebKit), `tests/kept-run-parts.test.mjs`.
+
+## Queued, with the measure each will record
+
+| Batch | Item | Kind | Measure, before and after |
+| --- | --- | --- | --- |
+| 0.213 | each kind of input pushed to the brink | capacity | table rows, layer vertices, raster cells, network junctions, satellite files, works in a search, caps lifted for the trial: the size at which the tab slows past use, runs out of memory, hangs or crashes, and what gave |
+| 0.213 | gis-kernel-5: overlap geometry | speed | time on the overlap tests' largest outlines |
+| 0.213 | bilinear sampling, convex hull, donut displacement | speed | time per point or per cell |
+| 0.213 | epi-kernel-1: one model fit | effectiveness | Farrington and regression agree with R on the same fit |
+| 0.214 | satellite files per period | calls, speed | files opened and time, a 48-file run (experiment 182) |
+| 0.214 | CARTO vector tiles | calls | requests for one scripted pan and zoom, raster against vector |
+| 0.214 | worker-1: NetCDF window | memory | 343 MB and 2.4 s at 20 million cells |
+| 0.214 | worker-5 to 7 | memory | 416 MB extra while an extract is read; workers left running |
+| 0.214 | parser-5: OSM blocks | memory | held while an extract block inflates |
+| 0.214 | payloads shared by digest in project files | memory | a project file holding one 60 MB search read by three workflows |
+| 0.215 | the review's remaining findings | effectiveness | each as the review states it |
+
+## What this does not establish
+
+That a gain measured on one machine, one dataset or one test holds on another; or that the items not yet measured
+have the gains their rows expect.

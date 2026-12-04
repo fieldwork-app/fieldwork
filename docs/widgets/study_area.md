@@ -1,6 +1,6 @@
 # Study area
 
-_Created 2026-10-19 · Updated 2026-12-01_
+_Created 2026-10-19 · Updated 2026-12-03_
 
 **An input widget.** It defines where your work takes place: one shape, kept on this device, that
 every later step can be scoped to.
@@ -142,6 +142,11 @@ refuses shapes whose interiors overlap, and rings that cross or run along each o
 London** workflows each use their own Soho extent, which is why three of them differ.
 
 ## History
+
+### 2026-12-03 · The country outline on the preview (0.14.1)
+
+Ticking **Include the country outline, for context** draws the outline on the preview map, dashed; unticking removes it.
+It had been read only when the area was used, so the preview never showed it.
 
 ### 2026-11-30 · The world's countries (0.14.0)
 

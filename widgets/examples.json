@@ -942,12 +942,12 @@
    "id": "urn:fieldwork:example:population-models-census",
    "title": "Population models beside a census",
    "repository": "https://github.com/digital-twin-ph/example-population-models-census",
-   "commit": "e8b3aa969e17e3d943f9e66fdd7c197b181c5e5a",
+   "commit": "9d9f9f91b878aaa93738983691565a62fcfc8d6c",
    "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-population-models-census",
    "licence": {
-    "data": "Census counts: Statistics Botswana (free to use, acknowledged, as the user's own processing) and NISR (no terms found, used credited). Boundaries: geoBoundaries, CC BY 3.0 IGO (Botswana) and CC BY 4.0 (Rwanda). Rasters, read where published: WorldPop, GRID3 and GHS-POP, CC BY 4.0. The repository's own files are CC0-1.0.",
+    "data": "Census counts: Statistics Botswana (free to use, acknowledged, as the user's own processing) and NISR (no terms found, used credited). Boundaries: geoBoundaries, CC BY 3.0 IGO (Botswana) and CC BY 4.0 (Rwanda). Rasters: WorldPop, GRID3 and GHS-POP, CC BY 4.0; the six windows the workflows read are carried, cut from the published files. The repository's own files are CC0-1.0.",
     "source": "Statistics Botswana PHC 2022; NISR RPHC5 2022 Main Indicators; geoBoundaries 9469f09; WorldPop Global2 R2025A; GRID3 SSA 2025 v1.0; GHS-POP R2023A.",
-    "note": "NISR's counts used by the practitioner's decision of 2026-11-13, its terms unreadable; no raster is carried."
+    "note": "NISR's counts used by the practitioner's decision of 2026-11-13, its terms unreadable; the raster windows are carried, the whole rasters are not."
    },
    "description": "WorldPop, GRID3 and GHS-POP totalled over each census district of Botswana (28) and Rwanda (30) and set beside the 2022 census as each district's share of the country: WorldPop and GRID3 follow the census by construction, GHS-POP does not.",
    "carries": {
@@ -955,7 +955,6 @@
     "data": true,
     "geography": true
    },
-   "notYet": "The rasters are not carried: each window is read again from the file downloaded from WorldPop, or from the JRC's copy for GHS-POP, and checked against its digest.",
    "uses": [
     "append_rows",
     "apply_ruleset",
@@ -974,8 +973,8 @@
    "files": [
     {
      "path": "fieldwork-project.json.gz",
-     "sha256": "d5e9eae16646c048d18f13d6a361a9b2a0716ab7f1cb45fc3dc463a65e3bdafc",
-     "bytes": 4917251
+     "sha256": "5efbccac66a19f02c738857a162dd081a3e9281aa3430bd51276fdc0d475c1a7",
+     "bytes": 4917253
     },
     {
      "path": "data/botswana_census_2022_districts.csv",
@@ -989,23 +988,53 @@
     },
     {
      "path": "provenance.json",
-     "sha256": "dce2bfea47a8d2d0c06ff732f5a6e7737a33d840dbe2ae72916853a5b85e75cb",
-     "bytes": 3677
+     "sha256": "af49bd659789b37f1d3e597af2c5ace23df9ec08bb78af36a2888a2e2ea68ea1",
+     "bytes": 7293
     },
     {
      "path": "README.md",
-     "sha256": "a9d8c4b2fed802bf204fa5ee948b131030ccb5c156556189c6d5d6b5f0d6c52d",
-     "bytes": 5690
+     "sha256": "32bb24efd667f2689b8ebe78853762a37453dcd7273558f8636f89911abc998e",
+     "bytes": 5034
     },
     {
      "path": "NOTICE.txt",
-     "sha256": "2342c60a21693ca010288757b8c12fb9c2bc38f1a0896ebc8d54ec647f22a9a5",
-     "bytes": 2514
+     "sha256": "b5e5e256fef0754635604619b8cfb80d336bb786513528cf1aa6badaf5e85d25",
+     "bytes": 2760
     },
     {
      "path": "LICENSE",
      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
      "bytes": 7048
+    },
+    {
+     "path": "windows/33fce35e541717b723ce41c38d9336c1bd46183f9a71a62f817b2efb74f5fb50.tif.gz",
+     "sha256": "003a50c108be2ec3335d2630fe0c775f2205579a4dfec564cf9e64a886d32566",
+     "bytes": 3744139
+    },
+    {
+     "path": "windows/d3457046ef192a386a5bb774e36d5156deec7dc51d4dc99e00345947f8ff8f32.tif.gz",
+     "sha256": "96d2f565ab82ba14af947d785dc8a20d9eef4e30c2960aca8c07e50a48200222",
+     "bytes": 46054465
+    },
+    {
+     "path": "windows/d9b76d63d9eac3d772a3cf194e7a0d7881e5367708bd8658548894abb92823bf.tif.gz",
+     "sha256": "26edffeb1395b3747ebea94a394c3eaf3c04942d5919fb3239e5040c4561da72",
+     "bytes": 16351566
+    },
+    {
+     "path": "windows/f376bb49679617293fa6f1712775a140b803f1fc16d6e907db9ccd32c39893f2.tif.gz",
+     "sha256": "942c37bf053bc9251b81c5af68990609b4aff20fae92c5086a516578a3f001c2",
+     "bytes": 7321390
+    },
+    {
+     "path": "windows/f7e062c3a362fc5275ab8056f4aa5c8dbfc34c104cb06245b5b2bc93701a503c.tif.gz",
+     "sha256": "78d0ca1ecd844fba6f904f4a60ca08e17147f2c2f19c6617232a6ba6d045af8d",
+     "bytes": 2942685
+    },
+    {
+     "path": "windows/f966071e76393141194092a69f1298b924124732dfd0627539d7c4f7e40d750e.tif.gz",
+     "sha256": "ab81db5f236356389d264c2849860502146694359568813fba17a1ea8aed8869",
+     "bytes": 10475757
     }
    ],
    "workflowCount": 2

@@ -15,6 +15,14 @@ fn panic(_info: &PanicInfo) -> ! {
 }
 
 /// Logistic and Poisson regression. Experiment 167.
+/// WHETHER A SIZE FITS (kernel-6, the independent review of 2026-12-02). On wasm32 a size is 32 bits, and a prepare's
+/// arithmetic wrapped past 4 GiB to a small number and said yes. Each prepare first bounds its bytes here, in 128 bits,
+/// from above: every term is at least zero, so a bound under 2^32 keeps each partial sum it computes under it too.
+pub(crate) fn fits(bytes: u128) -> bool {
+    // Memory is taken in whole 64 KiB pages, so a size must still fit once rounded up to one (Copilot's review of PR #19).
+    bytes + 65_535 < 1u128 << 32
+}
+
 pub mod glm;
 
 /// The space-time permutation scan's test. TODO 17, step 3.
@@ -891,6 +899,10 @@ pub extern "C" fn frequency_ci_upper(frequency: f64, total: f64) -> f64 {
 }
 
 const MAX_EXACT_SUPPORT: f64 = 100_000.0;
+/// The largest whole number a double counts one by one, 2^53 - 1 (kernel-3): past it adding one changes nothing, and
+/// the exact tests, which step through the tables a whole number at a time, looped for ever. Every count is at least
+/// zero, so a total within it holds every margin within it too.
+const MAX_EXACT_COUNT: f64 = 9_007_199_254_740_991.0;
 const LEGACY_TWO_SIDED_TOLERANCE: f64 = 1.000_001;
 const MAX_STRATA: usize = 1_024;
 const MAX_STRATIFIED_EXACT_WIDTH: usize = 4_096;
@@ -900,6 +912,9 @@ static mut STRATIFIED_EXACT_CURRENT: [f64; MAX_STRATIFIED_EXACT_WIDTH + 1] =
     [0.0; MAX_STRATIFIED_EXACT_WIDTH + 1];
 static mut STRATIFIED_EXACT_NEXT: [f64; MAX_STRATIFIED_EXACT_WIDTH + 1] =
     [0.0; MAX_STRATIFIED_EXACT_WIDTH + 1];
+// The conditional coefficients last computed, for that many strata, kept until a table is set: the estimate and its
+// two limits are three calls over the same distribution, which is the costly part.
+static mut STRATIFIED_EXACT_HELD: Option<(u32, Option<(usize, usize)>)> = None;
 static mut STRATIFIED_EXACT_STRATUM: [f64; MAX_STRATIFIED_EXACT_WIDTH + 1] =
     [0.0; MAX_STRATIFIED_EXACT_WIDTH + 1];
 #[cfg(test)]
@@ -921,6 +936,7 @@ pub extern "C" fn stratified_set_table(index: u32, a: f64, b: f64, c: f64, d: f6
     }
     unsafe {
         STRATIFIED_TABLES[index] = [a, b, c, d];
+        STRATIFIED_EXACT_HELD = None;
     }
     1
 }
@@ -1211,7 +1227,9 @@ fn stratified_exact_coefficients(count: u32) -> Option<(usize, usize)> {
     let current = core::ptr::addr_of_mut!(STRATIFIED_EXACT_CURRENT) as *mut f64;
     let next = core::ptr::addr_of_mut!(STRATIFIED_EXACT_NEXT) as *mut f64;
     let stratum = core::ptr::addr_of_mut!(STRATIFIED_EXACT_STRATUM) as *mut f64;
-    unsafe { *current = 1.0 };
+    // Every coefficient is held as its logarithm (kernel-2): with large margins the distribution spans more than a
+    // double can hold, and coefficients scaled to their largest underflowed to zero, the observed cell's among them.
+    unsafe { *current = 0.0 };
     let mut current_width = 0usize;
     let mut observed_index = 0usize;
     let mut work = 0usize;
@@ -1245,26 +1263,35 @@ fn stratified_exact_coefficients(count: u32) -> Option<(usize, usize)> {
             unsafe { *stratum.add(index) = coefficient_log };
         }
         for index in 0..=stratum_width {
-            unsafe { *stratum.add(index) = libm::exp(*stratum.add(index) - maximum_log) };
+            unsafe { *stratum.add(index) -= maximum_log };
         }
         let next_width = current_width + stratum_width;
+        // Each sum of products taken in logarithms: its largest term first, then the rest relative to it.
+        let mut maximum = f64::NEG_INFINITY;
         for index in 0..=next_width {
-            unsafe { *next.add(index) = 0.0 };
-        }
-        for left in 0..=current_width {
-            for right in 0..=stratum_width {
-                unsafe { *next.add(left + right) += *current.add(left) * *stratum.add(right) };
+            let first = index.saturating_sub(stratum_width);
+            let last = index.min(current_width);
+            let mut largest = f64::NEG_INFINITY;
+            for left in first..=last {
+                largest = largest.max(unsafe { *current.add(left) + *stratum.add(index - left) });
             }
+            let value = if largest == f64::NEG_INFINITY {
+                f64::NEG_INFINITY
+            } else {
+                let mut sum = 0.0;
+                for left in first..=last {
+                    sum += libm::exp(unsafe { *current.add(left) + *stratum.add(index - left) } - largest);
+                }
+                largest + libm::log(sum)
+            };
+            maximum = maximum.max(value);
+            unsafe { *next.add(index) = value };
         }
-        let mut maximum = 0.0_f64;
-        for index in 0..=next_width {
-            maximum = maximum.max(unsafe { *next.add(index) });
-        }
-        if !maximum.is_finite() || maximum <= 0.0 {
+        if !maximum.is_finite() {
             return None;
         }
         for index in 0..=next_width {
-            unsafe { *current.add(index) = *next.add(index) / maximum };
+            unsafe { *current.add(index) = *next.add(index) - maximum };
         }
         current_width = next_width;
     }
@@ -1287,8 +1314,8 @@ fn stratified_exact_distribution(
     let mut maximum_log = f64::NEG_INFINITY;
     for index in 0..=width {
         let coefficient = unsafe { *coefficients.add(index) };
-        if coefficient > 0.0 {
-            maximum_log = maximum_log.max(libm::log(coefficient) + index as f64 * log_odds_ratio);
+        if coefficient > f64::NEG_INFINITY {
+            maximum_log = maximum_log.max(coefficient + index as f64 * log_odds_ratio);
         }
     }
     if !maximum_log.is_finite() {
@@ -1300,11 +1327,10 @@ fn stratified_exact_distribution(
     let mut upper_tail = 0.0;
     for index in 0..=width {
         let coefficient = unsafe { *coefficients.add(index) };
-        if coefficient <= 0.0 {
+        if coefficient == f64::NEG_INFINITY {
             continue;
         }
-        let weight =
-            libm::exp(libm::log(coefficient) + index as f64 * log_odds_ratio - maximum_log);
+        let weight = libm::exp(coefficient + index as f64 * log_odds_ratio - maximum_log);
         denominator += weight;
         mean += index as f64 * weight;
         if index <= observed_index {
@@ -1326,7 +1352,15 @@ fn stratified_exact_distribution(
 }
 
 fn stratified_exact_root(count: u32, confidence_level: Option<f64>, target: u8) -> f64 {
-    let Some((width, observed)) = stratified_exact_coefficients(count) else {
+    let held = match unsafe { STRATIFIED_EXACT_HELD } {
+        Some((held_count, held)) if held_count == count => held,
+        _ => {
+            let computed = stratified_exact_coefficients(count);
+            unsafe { STRATIFIED_EXACT_HELD = Some((count, computed)) };
+            computed
+        }
+    };
+    let Some((width, observed)) = held else {
         return f64::NAN;
     };
     if target == 0 && observed == 0 {
@@ -1451,7 +1485,7 @@ fn exact_tails(a: f64, b: f64, c: f64, d: f64) -> ExactTails {
     let row_two = c + d;
     let column_one = a + c;
     let total = row_one + row_two;
-    if !total.is_finite() || total <= 0.0 {
+    if !total.is_finite() || total <= 0.0 || total > MAX_EXACT_COUNT {
         return ExactTails::invalid();
     }
 
@@ -1548,6 +1582,7 @@ fn exact_support(a: f64, b: f64, c: f64, d: f64) -> Option<ExactSupport> {
     let upper = row_one.min(column_one);
     if !total.is_finite()
         || total <= 0.0
+        || total > MAX_EXACT_COUNT
         || !lower.is_finite()
         || !upper.is_finite()
         || upper < lower
@@ -2629,6 +2664,26 @@ mod tests {
         assert!(stratified_conditional_odds_ratio(2).is_infinite());
         assert!(stratified_conditional_odds_ratio_fisher_lower(2, 0.95).is_finite());
         assert!(stratified_conditional_odds_ratio_fisher_upper(2, 0.95).is_infinite());
+    }
+
+    #[test]
+    fn stratified_exact_holds_a_stratum_with_large_margins() {
+        // kernel-2 (the independent review of 2026-12-02): scaled to its largest coefficient and exponentiated, the
+        // stratum's coefficients near the observed cell underflowed to zero, and the root search ran to its bound,
+        // e^-700. The reference is the conditional distribution from exact integer coefficients (Python's math.comb,
+        // convolved without rounding), solved in logarithms; R's mantelhaen.test gives 0 here, underflowing too.
+        let _guard = STRATIFIED_TEST_LOCK.lock().unwrap();
+        assert_eq!(stratified_set_table(0, 1.0, 999.0, 999.0, 1.0), 1);
+        assert_eq!(stratified_set_table(1, 5.0, 10.0, 10.0, 5.0), 1);
+        let relative = |actual: f64, expected: f64| {
+            assert!(
+                ((actual - expected) / expected).abs() <= 1e-9,
+                "expected {expected}, received {actual}"
+            )
+        };
+        relative(stratified_conditional_odds_ratio(2), 3.947_223_550_861_954e-5);
+        relative(stratified_conditional_odds_ratio_fisher_lower(2, 0.95), 9.889_712_890_853_029e-6);
+        relative(stratified_conditional_odds_ratio_fisher_upper(2, 0.95), 1.243_903_392_723_345_8e-4);
     }
 
     #[test]

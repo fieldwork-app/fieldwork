@@ -73,7 +73,7 @@ fn take(bytes: usize) -> bool {
         if bytes <= CAPACITY {
             return true;
         }
-        let pages = (bytes + PAGE - 1) / PAGE;
+        let Some(pages) = bytes.checked_add(PAGE - 1).map(|b| b / PAGE) else { return false };
         let old = core::arch::wasm32::memory_grow(0, pages);
         if old == usize::MAX {
             return false;
@@ -101,6 +101,12 @@ fn take(bytes: usize) -> bool {
 /// and returns 1, or 0 where the sizes are out of range or memory could not be had.
 #[unsafe(no_mangle)]
 pub extern "C" fn decl_prepare(n: u32, days: u32, nets: u32, steps: u32, states: u32) -> u32 {
+    let (wn, wd, wj, ws, wk) = (n as u128, days as u128, nets as u128, steps as u128, states as u128);
+    let bound = 4 * wj * wn + 16 * wj + 16 * ws + wn + 8 * wn * ws + 4 * wd * wk + 8 * wn + 8 * wj * wn + 8 * ws
+        + 4 * wj + wd * wj + 8 * wj + 16 * wk + (8 * 3 + 4) * MAX_ACTIONS as u128 + 8 + 8 + 20 * 8;
+    if !crate::fits(bound) {
+        return 0;
+    }
     let (n, days, nets, steps, states) = (n as usize, days as usize, nets as usize, steps as usize, states as usize);
     if n == 0 || days == 0 || nets == 0 || nets > 16 || steps == 0 || steps > 16 || states < 2 || states > 32 {
         return 0;
@@ -353,10 +359,10 @@ pub extern "C" fn decl_run(seed: u64, index: u32, susceptible: u32, infected: u3
                     detected = today;
                     put::<i32>(EVENTS, 0, detected);
                     if delay >= 0 {
-                        notified = detected + delay;
+                        notified = detected.saturating_add(delay);
                         put::<i32>(EVENTS, 1, notified);
                         for a in 0..actions as usize {
-                            put::<i32>(EVENTS, 2 + a, notified + at::<f64>(ACTION, 3 * a + 2) as i32);
+                            put::<i32>(EVENTS, 2 + a, action_start(notified, a).min(i32::MAX as i64) as i32);
                         }
                     }
                     break;
@@ -374,7 +380,7 @@ pub extern "C" fn decl_run(seed: u64, index: u32, susceptible: u32, infected: u3
             let mut factor = 1.0f64;
             let mut acted = false;
             for a in 0..actions as usize {
-                if notified >= 0 && at::<f64>(ACTION, 3 * a) as usize == j && notified + at::<f64>(ACTION, 3 * a + 2) as i32 <= today {
+                if notified >= 0 && at::<f64>(ACTION, 3 * a) as usize == j && action_start(notified, a) <= today as i64 {
                     factor *= at::<f64>(ACTION, 3 * a + 1);
                     acted = true;
                 }
@@ -439,6 +445,12 @@ pub extern "C" fn decl_run(seed: u64, index: u32, susceptible: u32, infected: u3
         }
     }
     ever
+}
+
+/// The day an action starts, in 64 bits (kernel-4): notified plus a start past 2^31 days had wrapped negative in 32,
+/// and the action started at notification. A start of more days than an i64 holds is the largest day.
+fn action_start(notified: i32, a: usize) -> i64 {
+    (notified as i64).saturating_add(at::<f64>(ACTION, 3 * a + 2) as i64)
 }
 
 #[cfg(test)]
@@ -686,6 +698,29 @@ mod tests {
             closed += decl_run(seed, 7, 0, 1, 1 << 2) as u64;
         }
         assert!(closed < open, "closed {closed}, open {open}");
+    }
+
+    #[test]
+    fn an_action_starting_past_two_to_the_thirty_one_days_never_starts() {
+        // kernel-4 (the independent review of 2026-12-02): notified plus a start of 3e9 days overflowed an i32 and
+        // wrapped negative, so the action started at notification.
+        let (h, c) = hagelloch_like();
+        declare_measles(&h, &c, 90, [0.08, 0.02, 0.002], (10, 10), (8, 9));
+        put::<f64>(NOTICE_STATE, 2, 1.0);
+        put::<i32>(RESPONSE, 0, 1);
+        put::<i32>(RESPONSE, 1, 0);
+        assert_ne!(decl_run(5, 7, 0, 1, 1 << 2), u32::MAX);
+        let without = table(90);
+        declare_measles(&h, &c, 90, [0.08, 0.02, 0.002], (10, 10), (8, 9));
+        put::<f64>(NOTICE_STATE, 2, 1.0);
+        put::<i32>(RESPONSE, 0, 1);
+        put::<i32>(RESPONSE, 1, 1);
+        for (k, v) in [0.0, 0.0, 3.0e9].iter().enumerate() {
+            put::<f64>(ACTION, k, *v);
+        }
+        assert_ne!(decl_run(5, 7, 0, 1, 1 << 2), u32::MAX);
+        assert_eq!(table(90), without);
+        assert_eq!(at::<i32>(EVENTS, 2), i32::MAX);
     }
 
     #[test]

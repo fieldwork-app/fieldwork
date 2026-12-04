@@ -1,6 +1,6 @@
 # Audit — an independent review of five areas
 
-_Created 2026-12-02 · Updated 2026-12-02_
+_Created 2026-12-02 · Updated 2026-12-03_
 
 An outside review pasted by the practitioner on 2026-12-02 said its earlier findings in five areas were "still live":
 the kernel, the service worker, sealing, the binary parsers and the workers. That earlier list exists nowhere in the
@@ -158,6 +158,39 @@ identity through a reload with the risk written plainly, or stop keeping it.
   `src/session-keep.ts` now says a copy of the profile can recover what is kept. That recovery is still traced, not
   demonstrated. Test: `a-shared-computer-keeps-nothing.browser.mjs`.
 
+- **kernel-5** (2026-12-03): the scan extends its region only while it ends where memory ends; otherwise it takes a fresh
+  region of the whole size, as every other module does (`kernel/src/scan.rs`). Test: `kernel-scan-memory.test.mjs`, on
+  the compiled kernel (3,000 of 3,000 of density's values written over before, 0 after).
+
+- **kernel-2** (2026-12-03): the conditional coefficients are held as logarithms through the convolution, each sum
+  taken from its largest term, so a stratum with large margins no longer underflows to the search's bound
+  (`kernel/src/lib.rs`). Kept until a table is set, so the estimate and its two limits compute them once. Test:
+  `stratified_exact_holds_a_stratum_with_large_margins`, against exact integer coefficients (9.86e-305 before,
+  3.947e-5 after); R's `mantelhaen.test` gives 0 for the same strata, underflowing too.
+
+- **kernel-4** (2026-12-03): an action's start day is notified plus its start in 64 bits, and a notification day saturates
+  rather than wraps (`kernel/src/declared.rs`); a start past the 32-bit day is recorded as the largest. Test:
+  `an_action_starting_past_two_to_the_thirty_one_days_never_starts` (an overflow in a debug build, and the action
+  taken at notification in a release one, before; the same table as no action, after).
+
+- **kernel-3** (2026-12-03): the exact tests and the conditional odds ratio refuse a table whose total is past 2^53 - 1,
+  in the kernel (`MAX_EXACT_COUNT`, `kernel/src/lib.rs`); TypeScript's `beyondExactRange` stays, to say why. Test:
+  `kernel-exact-range.test.mjs`, in a worker (still counting after 3 s before; no value at once after).
+
+- **kernel-6** (2026-12-03): each of the eleven `*_prepare` functions first bounds its bytes from above in 128 bits and
+  refuses at 2^32 (`fits`, `kernel/src/lib.rs`). Test: `kernel-sizes-fit.test.mjs`, one shape per prepare just over
+  2^32 bytes (11 of 11 said yes before, 11 of 11 refuse after). The kernel-1 test had reached its panic through this
+  wrap; it now reaches one through `scan_ptr` asked past its sixteen arrays, and still fails with the old `loop {}`.
+
+- **kernel-7** (2026-12-03): a density bandwidth whose square or scale is not a finite number above zero is refused
+  (`kernel/src/density.rs`); Fieldwork's message says it must be a finite number above 0. Tests:
+  `a_bandwidth_with_no_finite_surface_is_refused` (infinity and 1e200 drew an all-zero surface before) and
+  `density.test.mjs`.
+
+- **kernel-8** (2026-12-03): log(y!) in the Poisson log-likelihood is `lgamma(y + 1)` (`kernel/src/glm.rs`); the profile
+  intervals, which take differences of it, are unchanged, and the log-likelihood reported is right for an outcome that is
+  not whole. A negative outcome was already refused where the row is set. Test:
+  `a_poisson_log_likelihood_holds_outcomes_that_are_not_whole`, against R's fitted means.
 
 ## What this does not establish
 

@@ -1,6 +1,7 @@
 import {test,expect} from './fixtures.mjs';
 import {configureNetwork} from './network-config.mjs';
 import assert from 'node:assert/strict';
+import {runOpened} from './run-opened.mjs';
 
 // The practitioner, 2026-10-20: "Store fallback is dangerous especially when the primary mode
 // keeps on failing." The first version of the payload store proved the point on itself: a
@@ -28,7 +29,7 @@ test('a database that opens and then refuses every write keeps the small store i
   });
   await page.addInitScript(recordToasts);
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   // Said once, in the failure tone, rather than left to a status line nobody reads.
   assert.match(await toasts(page),/back to the small one/);
   // And the payload is still where it was. Deleting it is the bug this pins.
@@ -41,19 +42,21 @@ test('a browser with no large store says so on the widget, before a download rat
   await page.addInitScript(()=>{Object.defineProperty(window,'indexedDB',{get:()=>undefined});});
   await page.addInitScript(recordToasts);
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   assert.match(await toasts(page),/would not open the large store/);
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="network"]').click();
-  await configureNetwork(page,{method:'osm'});
-  await expect(page.locator('#network-store-warning')).toContainText('about 5 MB in all');
-  await expect(page.locator('#network-store-warning')).toBeVisible();
+  // In Configure…, beside the download, since getting the network moved there (2026-12-03).
+  const dialog=await configureNetwork(page,{method:'osm',apply:false});
+  await expect(dialog.locator('#network-store-warning')).toContainText('about 5 MB in all');
+  await expect(dialog.locator('#network-store-warning')).toBeVisible();
 });
 
 test('the warning is absent where the large store works, so it means something when it appears',async({page})=>{
   await page.goto('/?example=snow-isochrone');
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="network"]').click();
-  await configureNetwork(page,{method:'osm'});
-  await expect(page.locator('#network-store-warning')).toHaveCount(0);
+  const dialog=await configureNetwork(page,{method:'osm',apply:false});
+  await expect(dialog.locator('#download-network')).toBeVisible();
+  await expect(dialog.locator('#network-store-warning')).toHaveCount(0);
 });

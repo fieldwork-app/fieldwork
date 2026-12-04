@@ -1,9 +1,10 @@
 import {test,expect} from './fixtures.mjs';
 import {inMapSettings} from './map-settings.mjs';
+import {runOpened} from './run-opened.mjs';
 
 test('a downloaded network can be seen in the Inspector and sent to the Map',async({page})=>{
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
 
   // The Inspector shows the graph it holds, with its measurement.
   await page.locator('[data-view="workflow"]').click();
@@ -102,7 +103,7 @@ test('a downloaded network can be seen in the Inspector and sent to the Map',asy
 // which cannot appear claims the workflow has data it does not have.
 test('the layer control lists only layers that hold something',async({page})=>{
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="map"]').click();
   await page.locator('#map-add-layer').selectOption('network');

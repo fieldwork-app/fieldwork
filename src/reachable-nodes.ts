@@ -51,7 +51,8 @@ import {metricCRSAssertion} from './metric-crs.js';
  *  junction's and carries the site's real position in shadow attributes; this reads the nearest
  *  junction, charges the distance, and leaves the origin where it stands. */
 
-export const MAX_ORIGINS=10;
+// No cap on origins (removed 0.213, 2026-12-03): 10,000 ran in a Chromium tab in 41 s, giving 3.9 million junctions;
+// see docs/audits/limits-outside-the-ledger.md.
 
 /** Plausible speed for each mode, in metres per minute, with the equivalent in km/h.
  *
@@ -94,7 +95,7 @@ export function refuseModeMismatch(network:Network,declared:string):void{
       ?'keeps footways, paths and steps and leaves out motorways and trunk roads, and its one-way restrictions are the ones that apply on foot'
       :'leaves out footways, paths and steps, so journeys on foot would be measured along roads only'}`
     +`, so the minutes would not be the journey you asked for. Change this widget to ${graphMode}, `
-    +`or set the Street network widget to ${declared} and press "Download and save OSM network" again.`);
+    +`or set the Street network widget to ${declared}, open its Configure… dialog and download it again.`);
 }
 export function validateReachNode(node:WorkflowNode<'reachable_nodes'>):void{
   const {minutes,speedMPerMin,direction,travelMode}=node.params;
@@ -139,8 +140,6 @@ export function reachableNodes(
   const {minutes,speedMPerMin,direction,travelMode}=node.params;
   const origins=input.features.filter(f=>f.geometry);
   if(!origins.length)throw new Error('Reachability needs at least one origin with a known location.');
-  if(origins.length>MAX_ORIGINS)
-    throw new Error(`Reachability handles up to ${MAX_ORIGINS} origins; this layer has ${origins.length}.`);
   const known=new Set(network.nodes.map(n=>n.id));
   const {zone,hemisphere,maxSnapM}=node.params;
 

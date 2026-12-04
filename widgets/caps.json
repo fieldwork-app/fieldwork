@@ -17,7 +17,8 @@
     "src/data-table.ts",
     "src/chart-output.ts",
     "src/raster-limits.ts",
-    "src/point-layers.ts"
+    "src/point-layers.ts",
+    "src/polygon-layer.ts"
   ],
   "measuredAt": "2026-11-05",
   "caps": [
@@ -500,6 +501,18 @@
       "evidence": "Derived 2026-11-19 so that GHS-POP or WorldPop over DR Congo at 100 m, about 519 million cells, is kept in blocks of 10 by 10 (about 5.2 million cells), a copy the size of a province's window, which a tab holds and Map draws. The full window is read from its source by Sample a raster.",
       "refuses": "Nothing. It sets how coarse the kept and drawn copy of a streamed raster is; totals are read at full resolution.",
       "liftTest": "Not a cap to lift: whether a 1 km copy of a country is fine enough to look at is a practitioner observation."
+    },
+    {
+      "id": "layer-vertices",
+      "constant": "MAX_LAYER_VERTICES",
+      "iri": "urn:fieldwork:cap:layer-vertices",
+      "value": 6000000,
+      "unit": "vertices",
+      "basis": "derived",
+      "evidence": "Pushed 2026-12-03 with the cap lifted (a study area, a Polygon layer of 500-vertex polygons and a Map, one run each): 8 million vertices ran in Chromium and WebKit, 3.0 GB of heap; WebKit's tab crashed drawing 12 million, Chromium's importing 16 million. Set at 6 million by the practitioner that day, below the largest size that ran in both. docs/audits/limits-outside-the-ledger.md.",
+      "refuses": "A polygon file, or an OpenStreetMap area read, whose features pass 6 million vertices in all.",
+      "liftTest": "Coordinates held more compactly (370 to 550 bytes are held per vertex today, where its two numbers are 16): push again, and set from the new brink.",
+      "kind": "platform"
     }
   ],
   "kindVocabulary": {

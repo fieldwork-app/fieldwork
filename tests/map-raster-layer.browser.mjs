@@ -1,6 +1,7 @@
 import {test,expect} from './fixtures.mjs';
 import {inMapSettings} from './map-settings.mjs';
 import {encodeRaster} from '../build/raster.js';
+import {runOpened} from './run-opened.mjs';
 
 // A RASTER IS A LAYER, NOT A MODE.
 //
@@ -20,7 +21,7 @@ import {encodeRaster} from '../build/raster.js';
 // raster node's button and would have passed throughout.
 test('a map draws a raster under a street network, not instead of it',async({page})=>{
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="workflow"]').click();
 
   // A synthetic raster covering the Soho reporting rectangle, -0.155,51.502 to -0.119,51.525.
@@ -77,7 +78,7 @@ test('a map draws a raster under a street network, not instead of it',async({pag
 // this is that confirmation written down so it cannot quietly stop being true.
 test('a map draws a raster with an area, points and a network all wired',async({page})=>{
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="workflow"]').click();
 
   const metadata={width:160,height:120,origin:[-0.18,51.55],resolution:[0.0005,-0.0005]};
@@ -140,7 +141,7 @@ test('a map draws a raster with an area, points and a network all wired',async({
 // key (map-communication stopped at the raster's own two entries) and the renderer.
 test('the static plot draws points on the raster, and the key names them',async({page})=>{
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="workflow"]').click();
 
   const metadata={width:160,height:120,origin:[-0.18,51.55],resolution:[0.0005,-0.0005]};
@@ -219,7 +220,7 @@ test('the static plot draws points on the raster, and the key names them',async(
 // stored input by the same resolver the clip preview uses.
 test('each raster node offers its own GeoTIFF, without running the workflow',async({page})=>{
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="workflow"]').click();
 
   const metadata={width:160,height:120,origin:[-0.18,51.55],resolution:[0.0005,-0.0005]};

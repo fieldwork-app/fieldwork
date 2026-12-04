@@ -1,12 +1,17 @@
 # 233 · A cooperative, turn-based training mission
 
-_Created 2026-11-26 · Updated 2026-11-29_
+_Created 2026-11-26 · Updated 2026-12-03_
 
 **Status:** tried, one spike; a second drafted, not run. A research proposal, kept for review. The first piece is
 tried: a Supabase key made by the practitioner and checked from Fieldwork's Credentials dialog, which Supabase accepted
 (2026-11-27, below). The second is a draft of the game's data model, checked by unit tests against a TypeScript copy of
 its rules, and not run on any database (2026-11-28, below). Nothing else is built: no game, no hosted session, no
 learner trial. Every other design choice below is the proposal's, and none has been settled by the practitioner.
+
+**2026-12-03:** the practitioner made field evaluation a requirement before any mission is played: *"We will make the
+fieldwork analytics reporting a requirement before playing collaborative games."* So
+[242](242-field-evaluation-measures.md) builds the shared foundation first (checking in, the Supabase project, its
+access rules) with its standard check as the first user, and a mission reuses it.
 
 ## The question
 

@@ -1,6 +1,7 @@
 import {test,expect} from './fixtures.mjs';
 import {configureNetwork} from './network-config.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // The practitioner, 2026-10-20: "So before I download Bunia again, I want to be able to set
 // driving mode on the street network." Since 2026-11-23 the mode is in Configure…, beside the way in:
@@ -8,7 +9,7 @@ import {collectPageErrors} from './page-errors.mjs';
 test('a street network download can be set to driving, and the choice is saved',async({page})=>{
   const errors=collectPageErrors(page);
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
 
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="network"]').click();
@@ -30,7 +31,7 @@ test('a street network download can be set to driving, and the choice is saved',
 
   // A saved parameter, not a session choice: the next download must use what was chosen here.
   await page.reload();
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="network"]').click();
   await page.locator('#inspector-content #configure-step').click();
@@ -46,7 +47,7 @@ test('a street network download can be set to driving, and the choice is saved',
 test.use({serviceWorkers:'block'});
 test('an area the service will not answer for is refused before it is downloaded',async({page})=>{
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.route(/^https:\/\//,route=>route.abort());
   for(const host of ['overpass-api.de','overpass.kumi.systems','overpass.private.coffee'])
     await page.route(`https://${host}/api/status`,route=>
@@ -62,10 +63,12 @@ test('an area the service will not answer for is refused before it is downloaded
 
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="network"]').click();
-  await configureNetwork(page,{method:'osm'});
-  await page.locator('#download-network').click();
-  await expect(page.locator('#toast')).toContainText('1,840,000 street ways',{timeout:60000});
-  await expect(page.locator('#toast')).toContainText('draw a smaller study area');
+  const dialog=await configureNetwork(page,{method:'osm',apply:false});
+  await dialog.locator('#download-network').click();
+  // Said in the dialog, beside the button, since getting the network moved into Configure… (2026-12-03).
+  await expect(dialog.locator('#network-download-status')).toContainText('1,840,000 street ways',{timeout:60000});
+  await expect(dialog.locator('#network-download-status')).toContainText('draw a smaller study area');
+  await expect(dialog.locator('[data-network-acquired]')).toHaveCount(0);
   // Two counts and no download: the area's own, and the other travel mode's, which the refusal
   // reports so a province is not re-attempted in the mode that will never fit. 2026-10-21.
   expect(counts).toBe(2);

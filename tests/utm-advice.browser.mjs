@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {configureStep} from './configure-step.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // A drawn area at Gaborone, Botswana: UTM zone 35S. Old Naledi stood here until it retired on 2026-11-11
 // (docs/audits/old-naledi-audit.md).
@@ -15,7 +16,7 @@ const openGaborone=async page=>{
 test('a widget added to a workflow takes the zone that workflow is in',async({page})=>{
   await page.goto('/?example=snow-voronoi');
   await expect(page.locator('#node-library')).toBeVisible({timeout:45000});
-  await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
 
   // Soho is zone 30N, which is also the old hardcoded default, so this example cannot tell a
   // derived zone from a lucky one. It establishes the agreeing case and the note that says so.

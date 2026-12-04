@@ -65,7 +65,7 @@ fn grow(bytes: usize) -> bool {
         if bytes <= CAPACITY {
             return true;
         }
-        let pages = (bytes + PAGE - 1) / PAGE;
+        let Some(pages) = bytes.checked_add(PAGE - 1).map(|b| b / PAGE) else { return false };
         let old = core::arch::wasm32::memory_grow(0, pages);
         if old == usize::MAX {
             return false;
@@ -92,6 +92,9 @@ fn grow(bytes: usize) -> bool {
 /// Room for a `width` × `height` grid; 1, or 0 where memory could not be had.
 #[unsafe(no_mangle)]
 pub extern "C" fn travel_prepare(width: u32, height: u32) -> u32 {
+    if !crate::fits(20 * width as u128 * height as u128 + 32 * height as u128) {
+        return 0;
+    }
     let n = width as usize * height as usize;
     if n == 0 || n >= DONE as usize || !grow(n * 20 + height as usize * 32) {
         return 0;

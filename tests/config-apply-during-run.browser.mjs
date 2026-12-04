@@ -1,4 +1,5 @@
 import {test,expect} from './fixtures.mjs';
+import {runOpened} from './run-opened.mjs';
 test.use({serviceWorkers:'block'});
 /** AN APPLY MADE WHILE A RUN IS IN FLIGHT IS NEVER LOST (2026-11-22). Found by experiment 229's test, about one Apply in
  *  ten made just after another: the edit was dropped without a word and the dialog closed as if it had applied. Now the
@@ -77,7 +78,7 @@ const holdRuns=async page=>{
  *  run, then a run started behind it. */
 const dialogThenRun=async(page,id,dialog)=>{
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   const release=await holdRuns(page);
   await page.locator('[data-view="workflow"]').click();
   await page.locator(`.react-flow__node[data-id="${id}"]`).click();

@@ -16,6 +16,7 @@ import {contentHash} from './project-files.js';
 import {isNetcdf,inspectNetcdf,readNetcdfWindow,type NetcdfGrid} from './netcdf-raster.js';
 import {storePDFs} from './evidence-storage.js';
 import {openConfigDialog} from './config-dialog.js';
+import {exampleCarrying} from './example-windows.js';
 
 const esc=escapeHtml;
 
@@ -74,7 +75,9 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
         :!away&&!needsFile?'':card(needsFile?'The source file':'The kept window',kept!.rereadable
         ?(needsFile?`<p class="notice" data-raster-streamed-file>This raster is too large to keep on the device, so each run reads it from ${esc(where)}. `
             +'A browser keeps no file between sessions: choose it again for this session. It is checked against the file first chosen.</p>'
-          :`<p class="notice" data-raster-missing>The window is not on this device yet: the project carries where it came from, not its cells. Read it again from ${esc(where)}; it is checked against the window that was kept.</p>`)
+          :(exampleCarrying(existing!.sha256)
+            ?`<p class="notice" data-raster-missing>The window is not on this device yet. It comes from the example the first time a run needs it, or read it again from ${esc(where)}; either is checked against the window that was kept.</p>`
+            :`<p class="notice" data-raster-missing>The window is not on this device yet: the project carries where it came from, not its cells. Read it again from ${esc(where)}; it is checked against the window that was kept.</p>`))
           // A COPY ON THIS DEVICE SERVES INSTEAD OF THE HOST (2026-11-23): a practitioner holding GHS-POP's 12 GB global
           // grid still had to send the study area to the host, because a window read at an address offered only that
           // address. The window read from the file is checked against the window kept, which is what decides it.

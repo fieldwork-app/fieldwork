@@ -48,6 +48,13 @@ test('the country outline is offered below ADM0, fetched simplified, and kept wi
   await page.locator('#area-boundary-pick').selectOption([{index:0}]);
   await page.locator('#area-boundary-use').click();
   await expect(page.locator('#area-boundary-terms')).toContainText('Rutshuru',{timeout:20000});
+  // DRAWN IN THE PREVIEW (the practitioner, 2026-12-03: "selecting country outline does not show the country outline in
+  // the preview"). Unticked, it goes; ticked after the units are in use, it is read and drawn without using them again.
+  await expect(page.locator('#area-map')).toHaveAttribute('data-country-outline','drawn');
+  await page.locator('#area-country-outline').uncheck();
+  await expect(page.locator('#area-map')).not.toHaveAttribute('data-country-outline','drawn');
+  await page.locator('#area-country-outline').check();
+  await expect(page.locator('#area-map')).toHaveAttribute('data-country-outline','drawn',{timeout:20000});
   await page.locator('#area-apply').click();
   const kept=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1'))
     .nodes.find(n=>n.type==='study_area').params.countryOutline);

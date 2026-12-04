@@ -78,3 +78,11 @@ test('GitHub’s repository name rule, including the two names it reserves', () 
   for(const bad of ['.','..','','has space','a'.repeat(101),'slash/name'])
     assert.equal(validRepo(bad), false, bad);
 });
+
+/** A PUBLICATION PART IS READ BACK WHOLE (0.213, the silent cuts): nothing limited its length when written, and a part
+ *  past 20,000 characters was left out on the next read. */
+test('a publication part longer than 20,000 characters is read back whole',()=>{
+  const methods='m'.repeat(60_000);
+  const read=validateProject({schema:'fieldwork/project/2',id:'p',name:'P',subject:'s',workflows:['p/w1'],publication:{methods}});
+  assert.equal(read.publication?.methods,methods);
+});

@@ -1,6 +1,7 @@
 import {test,expect} from './fixtures.mjs';
 import {mkdir} from 'node:fs/promises';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 // On Hagelloch since 2026-11-11: this ran on the heat example, whose decision outputs and second outreach branch retired
 // with it (docs/audits/old-naledi-audit.md). What stays tested is general: one tab per output, keyboard tabs, removing an
 // output, an offline reload, and the phone layout.
@@ -9,7 +10,7 @@ const errors=collectPageErrors(page);
 const done=()=>expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:45000});
 const run=async()=>{await page.locator('#run-button').click();await done();await page.locator('[data-view="results"]').click();};
   await page.goto('/');await page.evaluate(()=>localStorage.clear());
-  await page.goto('/?example=hagelloch');await done();
+  await page.goto('/?example=hagelloch');await runOpened(page);
   await page.locator('[data-view="results"]').click();
   await expect(page.getByRole('tablist',{name:'Workflow outputs'}).getByRole('tab')).toHaveCount(4);
   await page.getByRole('tablist',{name:'Workflow outputs'}).getByRole('tab',{name:'Where the cases were'}).click();
@@ -34,7 +35,7 @@ const run=async()=>{await page.locator('#run-button').click();await done();await
   // and the run completes from the offline cache, reasoning worker included, in all five. So only cross-origin tile
   // requests, only while this test holds the browser offline, are set aside; anything else still fails it.
   const before=errors.length;
-  await context.setOffline(true);await page.reload();await done();
+  await context.setOffline(true);await page.reload();await runOpened(page);
   await page.locator('[data-view="results"]').click();
   await expect(page.getByRole('tablist',{name:'Workflow outputs'}).getByRole('tab')).toHaveCount(3);
   await context.setOffline(false);

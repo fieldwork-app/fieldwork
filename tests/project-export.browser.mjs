@@ -1,4 +1,5 @@
 import {test,expect} from './fixtures.mjs';
+import {runOpened} from './run-opened.mjs';
 // Hagelloch since 2026-11-11, when Old Naledi retired (docs/audits/old-naledi-audit.md); an unknown example falls back to it.
 import {downloadText} from './read-download.mjs';
 
@@ -45,7 +46,7 @@ test('a project exports as one file and comes back as one project',async({page})
 // store was. save() had always done it correctly; the import never did.
 test('an imported project keeps its payloads out of the workspace store',async({page})=>{
   await page.goto('/?example=hagelloch');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('#new-project').click();
   await page.locator('#project-name-input').fill('Ituri payloads');
   await page.locator('#project-subject-input').fill('A project with data in it');

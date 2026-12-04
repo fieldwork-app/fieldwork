@@ -1,5 +1,5 @@
 import {test,expect} from './fixtures.mjs';
-import {configureNetwork} from './network-config.mjs';
+import {configureNetwork,applyNetwork} from './network-config.mjs';
 import {configureStep} from './configure-step.mjs';
 import {inMapSettings} from './map-settings.mjs';
 import assert from 'node:assert/strict';
@@ -7,10 +7,11 @@ import {readFile} from 'node:fs/promises';
 import {collectPageErrors} from './page-errors.mjs';
 import {payload} from './payload-store.mjs';
 import {openWorkflow} from './open-workflow.mjs';
+import {runOpened} from './run-opened.mjs';
 const saved=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')));
 
 test('Map presentation travels with interactive view, SVG and N3 evidence',async({page})=>{
-  await page.goto('/?example=snow-isochrone');await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await page.goto('/?example=snow-isochrone');await runOpened(page,{timeout:45000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="interactive"]').click();
   await inMapSettings(page,async d=>{
@@ -37,7 +38,7 @@ test('Map presentation travels with interactive view, SVG and N3 evidence',async
 });
 
 test('canvas selection reveals and highlights its library primitive without adding a node',async({page})=>{
-  await page.goto('/?example=snow-voronoi');await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await page.goto('/?example=snow-voronoi');await runOpened(page,{timeout:45000});
   const before=await saved(page);await page.locator('#node-search').fill('raster');
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="catchments"]').click();
@@ -53,7 +54,7 @@ test('canvas selection reveals and highlights its library primitive without addi
 });
 test('John Snow examples use shared primitives, persist parameters and replay offline',async({page,context,browserName})=>{
   const errors=collectPageErrors(page);
-  await page.goto('/?example=snow-voronoi');await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await page.goto('/?example=snow-voronoi');await runOpened(page,{timeout:45000});
   await page.locator('[data-view="results"]').click();
   await expect(page.locator('#map [data-catchment]')).toHaveCount(8);await expect(page.locator('#result-metrics')).toContainText('250 matched');
   await page.locator('[data-view="results"]').click();
@@ -66,7 +67,7 @@ test('John Snow examples use shared primitives, persist parameters and replay of
   await page.locator('#configure-step').click();{const v=page.locator('#summarize-points-dialog #summarize-value');
     if(await v.evaluate(el=>el.tagName==='SELECT'))await v.selectOption('');else await v.fill('');await v.dispatchEvent('change');}
   await page.locator('#summarize-points-dialog #config-apply').click();await page.locator('#run-button').click();await expect(page.locator('#workflow-state')).toContainText('Run complete');await expect(page.locator('#bars-panel')).toContainText('Location memberships');
-  const before=await saved(page);await openWorkflow(page,'snow-isochrone');await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  const before=await saved(page);await openWorkflow(page,'snow-isochrone');await runOpened(page,{timeout:45000});
   // Opening another workflow leaves the view where it was, and the map is drawn when its tab is.
   await page.locator('[data-view="results"]').click();
   await expect(page.locator('#map [data-catchment]')).toHaveCount(4);await expect(page.locator('#result-metrics')).toContainText('250 matched');await expect(page.locator('#map [data-plot-site]')).toHaveCount(8);await expect(page.locator('#map [data-plot-observation]')).toHaveCount(250);
@@ -85,17 +86,20 @@ test('John Snow examples use shared primitives, persist parameters and replay of
   await page.locator('.react-flow__node[data-id="catchments"]').click();await configureStep(page,{'isochrone-times':'1'});await page.locator('#run-button').click();await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});await expect(page.locator('#map-note')).toContainText('1 min');
   await page.screenshot({path:'test-results/john-snow-isochrone.png'});
   await page.locator('[data-view="results"]').click();
-  await expect(page.locator('#offline-status')).toHaveAttribute('data-state','ready',{timeout:30000});await page.context().setOffline(true);await page.reload();await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});await page.locator('[data-view="results"]').click();await expect(page.locator('#map-note')).toContainText('1 min');await page.locator('#result-tab-interactive').click();await expect(page.locator('.catchment-leaflet')).toBeVisible();await expect(page.locator('.catchment-site-marker')).toHaveCount(8);await page.locator('.leaflet-control-zoom-in').click();
-  await openWorkflow(page,'snow-voronoi');await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});assert.deepEqual((await saved(page)).nodes,before.nodes);await page.screenshot({path:'test-results/john-snow-voronoi.png'});assert.deepEqual(errors,[]);
+  await expect(page.locator('#offline-status')).toHaveAttribute('data-state','ready',{timeout:30000});await page.context().setOffline(true);await page.reload();await runOpened(page,{timeout:45000});await page.locator('[data-view="results"]').click();await expect(page.locator('#map-note')).toContainText('1 min');await page.locator('#result-tab-interactive').click();await expect(page.locator('.catchment-leaflet')).toBeVisible();await expect(page.locator('.catchment-site-marker')).toHaveCount(8);await page.locator('.leaflet-control-zoom-in').click();
+  await openWorkflow(page,'snow-voronoi');await runOpened(page,{timeout:45000});assert.deepEqual((await saved(page)).nodes,before.nodes);await page.screenshot({path:'test-results/john-snow-voronoi.png'});assert.deepEqual(errors,[]);
 });
 test('Street network imports GraphML and rejects invalid uploads without replacing saved data',async({page})=>{
   await page.goto('/?example=blank');await page.locator('[data-add="network_input"]').click();
   const xml='<graphml><key id="crs" attr.name="crs"/><key id="x" attr.name="x"/><key id="y" attr.name="y"/><key id="l" attr.name="length"/><graph edgedefault="directed"><data key="crs">EPSG:4326</data><node id="a"><data key="x">-.136</data><data key="y">51.513</data></node><node id="b"><data key="x">-.135</data><data key="y">51.513</data></node><edge source="a" target="b"><data key="l">70</data></edge></graph></graphml>';
-  await page.locator('#network-upload').setInputFiles({name:'tiny.graphml',mimeType:'application/xml',buffer:Buffer.from(xml)});await expect(page.locator('#inspector-content')).toContainText('2 junctions');const w=await saved(page),node=w.nodes.find(n=>n.type==='network_input');
+  {const dialog=await configureNetwork(page,{apply:false});await dialog.locator('#network-upload').setInputFiles({name:'tiny.graphml',mimeType:'application/xml',buffer:Buffer.from(xml)});
+    await expect(dialog.locator('[data-network-acquired]')).toBeVisible();await applyNetwork(page);}
+  await expect(page.locator('#inspector-content')).toContainText('2 junctions');const w=await saved(page),node=w.nodes.find(n=>n.type==='network_input');
   // An uploaded graph is kept in the large store like a downloaded one, so the saved workflow
   // holds its digest and not its edges.
   assert.equal(node.params.data,undefined);const graph=await payload(page,node.params.dataRef);assert.equal(graph.edges.length,1);assert.equal(graph.provenance.sha256.length,64);
-  await page.locator('#network-upload').setInputFiles({name:'invalid.graphml',mimeType:'application/xml',buffer:Buffer.from(xml.replace('EPSG:4326','EPSG:3857'))});await expect(page.locator('#toast')).toContainText('WGS84');assert.deepEqual((await saved(page)).nodes,w.nodes);
+  {const dialog=await configureNetwork(page,{apply:false});await dialog.locator('#network-upload').setInputFiles({name:'invalid.graphml',mimeType:'application/xml',buffer:Buffer.from(xml.replace('EPSG:4326','EPSG:3857'))});
+    await expect(dialog.locator('#network-act-failure')).toContainText('WGS84');await dialog.locator('#config-cancel').click();await expect(dialog).toBeHidden();}assert.deepEqual((await saved(page)).nodes,w.nodes);
 });
 // This test replaces the Overpass response with a fixture, so it needs request interception.
 // Measured 2026-10-09: in WebKit a page controlled by a service worker has its fetches routed
@@ -108,7 +112,7 @@ test.describe('bounded network download',()=>{
   test.use({serviceWorkers:'block'});
 test('Street network downloads bounded OSM data explicitly, preserves failed downloads and acquisition provenance',async({page})=>{
   await page.clock.install();
-  await page.goto('/?example=snow-isochrone');await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await page.goto('/?example=snow-isochrone');await runOpened(page,{timeout:45000});
   // Each instance's /api/status is read before any download, and WAITED for: it carries the pause
   // the service asks for, and a client that will not wait for the answer is not following it. The
   // mock answers it so the test is not measuring the real service's latency; it is not shortened
@@ -129,20 +133,20 @@ test('Street network downloads bounded OSM data explicitly, preserves failed dow
       await route.fulfill({json:{version:0.6,elements:[{type:'count',id:0,tags:{ways:'3',total:'3'}}]}});return;}
     requests++;assert.match(sent,/data=/);await route.fulfill({json:{elements:[{type:'node',id:1,lon:-.136668,lat:51.513341},{type:'node',id:2,lon:-.135,lat:51.513341},{type:'way',id:3,nodes:[1,2],tags:{highway:'footway'}}]}});});
   await page.locator('[data-view="workflow"]').click();
-  await page.locator('.react-flow__node[data-id="network"]').click();await configureNetwork(page,{method:'osm'});assert.equal(requests,0);await page.locator('#download-network').click();await expect(page.locator('#inspector-content')).toContainText('2 junctions');assert.equal(requests,1);assert.equal(counts,1,'the count is asked once, before the download');const w=await saved(page),node=w.nodes.find(n=>n.type==='network_input');
+  await page.locator('.react-flow__node[data-id="network"]').click();const dialog=await configureNetwork(page,{method:'osm',apply:false});assert.equal(requests,0);await dialog.locator('#download-network').click();await expect(dialog.locator('[data-network-acquired]')).toContainText('2 junctions');await applyNetwork(page);await expect(page.locator('#inspector-content')).toContainText('2 junctions');assert.equal(requests,1);assert.equal(counts,1,'the count is asked once, before the download');const w=await saved(page),node=w.nodes.find(n=>n.type==='network_input');
   // The saved workflow holds a REFERENCE; the graph itself is in the large store. A street network
   // in localStorage is what stopped Bunia being kept at all on 2026-10-20.
   assert.equal(node.params.data,undefined);assert.match(node.params.dataRef,/^[0-9a-f]{16,}$/);
   const data=await payload(page,node.params.dataRef);assert.equal(data.provenance.provider,'OpenStreetMap');assert.ok(data.provenance.bounds[0]<-.142);assert.ok(data.provenance.boundary.coordinates.length);
-  await expect(page.locator('#download-network')).toBeDisabled();await expect(page.locator('#network-download-status')).toContainText('seconds');await page.clock.fastForward(61000);await expect(page.locator('#download-network')).toBeEnabled();
+  await page.locator('#inspector-content #configure-step').click();await expect(dialog.locator('#download-network')).toBeDisabled();await expect(dialog.locator('#network-download-status')).toContainText('seconds');await page.clock.fastForward(61000);await expect(dialog.locator('#download-network')).toBeEnabled();
   await page.unroute('https://overpass-api.de/api/interpreter');await page.route('https://overpass-api.de/api/interpreter',route=>
     (route.request().postData()||'').includes('node%281%29')
       ?route.fulfill({json:{version:0.6,elements:[]}})
-      :route.fulfill({status:429,body:'Rate limited'}));await page.locator('#download-network').click();await expect(page.locator('#toast')).toContainText('HTTP 429');assert.deepEqual((await saved(page)).nodes,w.nodes);
+      :route.fulfill({status:429,body:'Rate limited'}));await dialog.locator('#download-network').click();await expect(dialog.locator('#network-download-status')).toContainText('HTTP 429');assert.deepEqual((await saved(page)).nodes,w.nodes);
 });
 });
 test('sized study boundaries preserve reporting geometry',async({page})=>{
-  await page.goto('/?example=snow-voronoi');await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});await page.locator('.react-flow__node[data-id="study"]').click();await page.locator('#edit-study-area').click();await page.locator('#area-online').uncheck();await page.locator('#area-sized-box summary').click();await page.locator('#area-box-shape').selectOption('square');await page.locator('#area-box-width').fill('1000');await page.locator('#area-box-create').click();await page.locator('#area-apply').click();
+  await page.goto('/?example=snow-voronoi');await runOpened(page,{timeout:45000});await page.locator('.react-flow__node[data-id="study"]').click();await page.locator('#edit-study-area').click();await page.locator('#area-online').uncheck();await page.locator('#area-sized-box summary').click();await page.locator('#area-box-shape').selectOption('square');await page.locator('#area-box-width').fill('1000');await page.locator('#area-box-create').click();await page.locator('#area-apply').click();
   let w=await saved(page),area=w.nodes.find(n=>n.id==='study');assert.equal(area.params.selectionMode,'bbox');const original=area.params.geometry;
   await page.locator('[data-view="workflow"]').click();
   // Buffer study area was retired on 2026-11-06: a source's own margin fetches beyond an area. The study area's own
@@ -165,7 +169,7 @@ test('sized study boundaries preserve reporting geometry',async({page})=>{
  *  registered in the control and drawn by another route reads as off while showing. */
 test('every layer the control lists is one the map actually holds',async({page})=>{
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await page.locator('[data-view="results"]').click();
   // The interactive presentation is the one with a layer control; this example ships both.
   await page.locator('#result-tab-interactive').click();

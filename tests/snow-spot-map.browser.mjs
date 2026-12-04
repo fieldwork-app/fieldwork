@@ -1,6 +1,7 @@
 import {test,expect} from './fixtures.mjs';
 import {inMapSettings} from './map-settings.mjs';
 import assert from 'node:assert/strict';
+import {runOpened} from './run-opened.mjs';
 
 /** SNOW'S OWN MAP, and the encoding its key promises.
  *
@@ -19,7 +20,7 @@ import assert from 'node:assert/strict';
  *  The one distinction this figure exists to make is deaths here, pumps there. */
 test('the spot map draws deaths and pumps as different marks, as its key says',async({page})=>{
   await page.goto('/?example=snow-deaths');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="results"]').click();
   await page.locator('[data-output="spot-map"]').click();
   // Each address's mark in proportion to its deaths, and the key says so (experiment 210, 2026-11-12).
@@ -58,7 +59,7 @@ test('the spot map draws deaths and pumps as different marks, as its key says',a
  *  pumps spread across the parish, which want a mark a reader can find. */
 test('a layer mark can be resized, and the figure redraws where it stands',async({page})=>{
   await page.goto('/?example=snow-deaths');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="spot-map"]').click();
   await page.locator('[data-view="results"]').click();
@@ -85,14 +86,14 @@ test('a layer mark can be resized, and the figure redraws where it stands',async
   // The OTHER layer is untouched, which is the whole point of it being per layer.
   expect(await spanOf(pump)).toBeCloseTo(pumpsBefore,5);
   // And a presentation choice does not make the run stale.
-  await expect(page.locator('#workflow-state')).toContainText('Run complete');
+  await runOpened(page);
 });
 
 // MANAGE LAYERS ORDERS THE MARKS (the practitioner, 2026-11-12: the pumps would not come to the top). The order set in
 // the dialog is drawn at once, without a run: the layer last in the stack is drawn last, over the others.
 test('moving a layer in Manage layers redraws the marks in that order, at once',async({page})=>{
   await page.goto('/?example=snow-deaths');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   const topLayer=()=>page.locator('#map g.location').last().getAttribute('data-layer');
   const open=async()=>{await page.locator('[data-view="workflow"]').click();await page.locator('.react-flow__node[data-id="spot-map"]').click();
     await page.locator('[data-manage-layers]').first().click();await expect(page.locator('#layer-dialog')).toBeVisible();};
@@ -118,7 +119,7 @@ test('moving a layer in Manage layers redraws the marks in that order, at once',
 // could not name took the fallback rank, x 10,000, and sat above everything no matter where it was put.
 test('each point layer draws in its own pane, and Manage layers moves the pane',async({page})=>{
   await page.goto('/?example=snow-deaths');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   // The spot map is a figure; the panes are the interactive map's, so it is drawn as one here.
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="spot-map"]').click();

@@ -71,7 +71,8 @@ test('each tile is placed by its own corners in the caller\'s projection',async(
   // follow it: a renderer that assumed Mercator would place every tile at the same height.
   const project=([lon,lat])=>[lon*100,(60-lat)*500];
   const {markup}=await basemapImages(SOUTH_LONDON,project,osm,async()=>'data:,x',16);
-  const heights=[...markup.matchAll(/height="([\d.]+)"/g)].map(m=>Number(m[1]));
+  // The placed bands, not the tile image each one shows (written once, 256 by 256, since 2026-12-03).
+  const heights=[...markup.matchAll(/<svg[^>]* height="([\d.]+)"/g)].map(m=>Number(m[1]));
   const xs=[...markup.matchAll(/ x="(-?[\d.]+)"/g)].map(m=>Number(m[1]));
   assert.ok(heights.every(h=>h>0));
   assert.ok(new Set(xs).size>1,'tiles should occupy different columns');
@@ -118,4 +119,31 @@ test('a fetched tile is kept durably, and a failed one is not',async()=>{
   assert.equal(await fetchTileAsDataURI(missing),null);
   assert.equal(kept.has(tileCacheKey(missing)),false);
   useTileStore(null);
+});
+
+test('a world figure keeps every row of a tile on its own latitude, within half a pixel',async()=>{
+  // THE PRACTITIONER'S WORLD MAP, 2026-12-03: the open-access example's countries sat off their ground, land showing
+  // white beside the shaded parts. At world extent a tile spans up to 66 degrees of latitude, and Web Mercator is not
+  // linear in latitude within it, so a tile placed by its corners alone put its middle rows hundreds of kilometres off.
+  // Here every pixel row of every tile is followed to where it is drawn and compared with where its latitude projects.
+  const WORLD=[-180,-85,180,85],H=490/170;
+  const project=([lon,lat])=>[460+lon*680/360,310-lat*H];
+  const {markup}=await basemapImages(WORLD,project,osm,async()=>'data:,x',16);
+  let worst=0,placed=0;
+  // A band is an element with y, height and the rows of its tile it shows (a viewBox); a whole tile shows all 256.
+  for(const m of markup.matchAll(/<(svg|image)\b([^>]*)>/g)){
+    const attr=name=>m[2].match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
+    if(attr('y')===undefined||attr('height')===undefined)continue;
+    const tile=(m[0].match(/data-tile="(\d+)\/(\d+)\/(\d+)"/)||[]).slice(1).map(Number);
+    assert.equal(tile.length,3,'each placed band names its tile');
+    const [z,,ty]=tile,y=+attr('y'),h=+attr('height');
+    const [,sy,,sh]=(attr('viewBox')??'0 0 256 256').split(/\s+/).map(Number);
+    for(let row=sy;row<=sy+sh;row+=0.5){
+      const drawn=y+(row-sy)/sh*h,lat=tileYToLat(ty+row/256,z);
+      worst=Math.max(worst,Math.abs(drawn-project([0,lat])[1]));
+    }
+    placed++;
+  }
+  assert.ok(placed>0);
+  assert.ok(worst<0.5,`a row of a tile drawn ${worst.toFixed(1)} px from its latitude`);
 });

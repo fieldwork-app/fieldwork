@@ -1,7 +1,8 @@
 import {test,expect} from './fixtures.mjs';
-import {configureNetwork} from './network-config.mjs';
+import {downloadNetwork} from './network-config.mjs';
 import assert from 'node:assert/strict';
 import {payload} from './payload-store.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // The case this exists for, 2026-10-20: the practitioner downloaded Bunia and was told "This could
 // not be saved on this device, so it was not kept." The download had worked and the SAVE had not,
@@ -33,7 +34,7 @@ test('a street network larger than the whole localStorage quota is kept and surv
   test.slow();
   const body=JSON.stringify(chain());
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   // A catch-all refusal FIRST, so that a stub which fails to match can never reach a donated
   // public service. It caught exactly that here. Playwright matches the most recently registered
   // route first, so the specific stubs below still win.
@@ -47,8 +48,7 @@ test('a street network larger than the whole localStorage quota is kept and surv
       :route.fulfill({body,contentType:'application/json'}));
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="network"]').click();
-  await configureNetwork(page,{method:'osm'});
-  await page.locator('#download-network').click();
+  await downloadNetwork(page,{timeout:120000});
   await expect(page.locator('#inspector-content')).toContainText(`${NODES.toLocaleString("en")} junctions`,{timeout:120000});
 
   const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')));

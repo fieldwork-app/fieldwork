@@ -26,7 +26,7 @@ fn grow(bytes: usize) -> bool {
         if bytes <= CAPACITY {
             return true;
         }
-        let pages = (bytes + PAGE - 1) / PAGE;
+        let Some(pages) = bytes.checked_add(PAGE - 1).map(|b| b / PAGE) else { return false };
         let old = core::arch::wasm32::memory_grow(0, pages);
         if old == usize::MAX {
             return false;
@@ -71,6 +71,9 @@ fn offsets() -> [usize; 9] {
 /// Room for `nodes` nodes and `edges` directed arcs; 1, or 0 where memory could not be had.
 #[unsafe(no_mangle)]
 pub extern "C" fn network_prepare(nodes: u32, edges: u32) -> u32 {
+    if !crate::fits(36 * edges as u128 + 21 * nodes as u128 + 64) {
+        return 0;
+    }
     unsafe {
         NODES = nodes as usize;
         EDGES = edges as usize;

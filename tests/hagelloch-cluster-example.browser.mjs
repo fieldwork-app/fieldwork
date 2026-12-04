@@ -7,16 +7,14 @@ import {SITE_URL} from './site.mjs';
 // with a progress panel (the practitioner, 2026-11-10: "That may need a progress bar"), and its clusters are drawn over
 // the village and listed.
 test('Hagelloch: the space-time scan runs with a progress bar, and its clusters are mapped and listed',async({page})=>{
-  // The example runs itself on open: the scan and the 87-day replay. WebKit on CI is slower than that by minutes.
+  // The scan and the 87-day replay, once Run is pressed. WebKit on CI is slower than that by minutes.
   test.setTimeout(420_000);
   const errors=collectPageErrors(page);
   await page.goto('/?example=hagelloch-cluster');
   await expect(page.locator('#project-select option:checked')).toHaveText('Measles in Hagelloch, 1861 · 5 workflows');
   await page.locator('[data-view="workflow"]').click();
-  // WAIT FOR THE OPENING RUN TO FINISH, not only for Run to be enabled: on CI the button was enabled for a moment before
-  // that run started and took it for minutes, so the click below timed out (three main runs, both engines, 0.81.2 to
-  // 0.82.0). The map-links test met the same race at 0.79.0.
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:300_000});
+  // Nothing runs when the example opens (2026-12-03), so the page has only to be ready before Run is pressed.
+  await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
   await expect(page.locator('#run-button')).toBeEnabled({timeout:60_000});
   // Recorded as it happens, so the check cannot race the panel it checks.
   await page.evaluate(()=>{
@@ -25,7 +23,7 @@ test('Hagelloch: the space-time scan runs with a progress bar, and its clusters 
       .observe(document.body,{subtree:true,childList:true,characterData:true});
   });
   await page.locator('#run-button').click();
-  // The state still reads complete from the opening run, so wait for THIS run's last phase before reading it.
+  // Wait for this run's last phase before reading it.
   await expect.poll(()=>page.evaluate(()=>window.__progressSeen.some(t=>t.includes('Scanning the days:'))),{timeout:240_000}).toBe(true);
   await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:240_000});
   const seen=await page.evaluate(()=>window.__progressSeen);
@@ -43,7 +41,8 @@ test('Hagelloch: the space-time scan runs with a progress bar, and its clusters 
   await expect(page.locator('main').first()).toContainText('observed_over_expected');
   await page.getByRole('tab',{name:'Clusters over the village'}).click();
   // THE 1824 SHEET UNDER THE CLUSTERS (2026-11-15): placed already, its image filled from the example's own file.
-  await expect(page.locator('#map image').first()).toBeVisible({timeout:30000});
+  // The sheet by its own mark: a basemap's tiles are images too, kept in <defs> and drawn by <use> since 0.51.1.
+  await expect(page.locator('#map image[data-map-image]').first()).toBeVisible({timeout:30000});
   await page.locator('#map').screenshot({path:test.info().outputPath('cluster-sheet.png')});
   await expect(page.locator('#map')).toBeVisible();
   // The replay PLAYS on the map (the practitioner, 2026-11-10: "Where do I see the day by day play"): each day its

@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {readFileSync,existsSync} from 'node:fs';
+import {runOpened} from './run-opened.mjs';
 
 /** A FETCHED FILE IS DOWNLOADED ONCE, AND EVERY WORKFLOW ON IT RUNS. The practitioner, 2026-11-04: *"For NYC when I run
  *  workflows from notes it only runs 2 and there are 4 workflows"*, and *"I am back to having to download it for every
@@ -45,11 +46,11 @@ test('NYC from its pin: one download, the rest read from the device, and Notes r
   await open('Did visits move');
   await expect(page.locator('[data-table-remote]')).toContainText('read from the copy on this device',{timeout:60000});
   await expect(page.locator('#table-fetch-remote')).toHaveCount(0);
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   expect(downloads).toBe(1);
   // And the regression, as in the practitioner's photograph of 2026-11-04.
   await open('How much does ozone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   expect(downloads).toBe(1);
 
   // Notes runs every workflow, and says so only because all six ran. Four when this was written; the satellite

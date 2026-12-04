@@ -1,4 +1,5 @@
 import {test,expect} from './fixtures.mjs';
+import {runOpened} from './run-opened.mjs';
 // Hagelloch since 2026-11-11, when Old Naledi retired (docs/audits/old-naledi-audit.md); an unknown example falls back to it.
 
 // WCAG 2.1 contrast, measured on what is actually rendered: the effective foreground after
@@ -45,7 +46,7 @@ const measure=page=>page.evaluate(()=>{
 
 test('dark meets WCAG AA for every rendered text element',async({page})=>{
   await page.goto('/?example=hagelloch');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('#theme-select').selectOption('dark');
   // Every disclosure open, so what hides behind one is measured rather than skipped.
   await page.evaluate(()=>document.querySelectorAll('details').forEach(d=>{d.open=true;}));
@@ -63,7 +64,7 @@ test('light does not get worse than its recorded baseline',async({page})=>{
   // here, because altering it is a design decision, not part of adding a theme. This is a
   // ratchet: it may improve, it must not regress.
   await page.goto('/?example=hagelloch');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('#theme-select').selectOption('light');
   // EVERY FADE FINISHED before measuring: buttons fade their background over 0.15 s, and on a busy runner WebKit was
   // still partway through the change of theme after a fixed 0.4 s (CI, 2026-11-17).

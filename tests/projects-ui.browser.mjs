@@ -1,11 +1,12 @@
 import {test,expect} from './fixtures.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // The practitioner, 2026-10-20: "Right now I have no way of editing Project Title nor viewing
 // Project metadata. I can only view the workflows through the worked example dropdown which seems
 // to be the wrong place to locate projects."
 test('a project can be chosen, read and renamed, and its workflows are its own select',async({page})=>{
   await page.goto('/?example=snow-voronoi');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
 
   // Two selects: the investigation, then the question.
   await expect(page.locator('#project-select')).toHaveValue('cholera-london-1854');
@@ -108,7 +109,7 @@ test('a workflow is renamed by clicking its title, and a project in the Project 
 
 test('a built-in project says why its name is fixed instead of doing nothing',async({page})=>{
   await page.goto('/?example=snow-voronoi');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   // A worked example's name is fixed, and the Project tab says so with the field disabled rather
   // than by refusing a click on a breadcrumb that no longer exists.
   await page.locator('[data-view="project"]').click();

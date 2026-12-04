@@ -1,6 +1,7 @@
 import {test,expect} from './fixtures.mjs';
 import {collectPageErrors} from './page-errors.mjs';
 import {storedArea} from './stored-area.mjs';
+import {runOpened} from './run-opened.mjs';
 
 /** A STUDY AREA IS WHERE POLYGONS COME IN.
  *
@@ -30,7 +31,7 @@ const openArea=async page=>{
   // run is in flight, which the apply path reports as "Study area could not be saved. Retry
   // Apply." -- a message about storage for a condition that is nothing to do with storage. Same
   // class as the swallowed New project click (experiment 135); recorded in TODO.md.
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:120000});
+  await runOpened(page,{timeout:120000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="village"]').click();
   await expect(page.locator('#inspector-content'))

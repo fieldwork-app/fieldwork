@@ -16,7 +16,8 @@ export interface CellEdit {
   to:string|null;
   at:string;
 }
-export const MAX_EDITS=2000;
+// No cap on the log's length (removed 0.213, 2026-12-03): a million versions replay in 139 ms; see
+// docs/audits/limits-outside-the-ledger.md.
 
 /** EDITS ARE VERSIONED, AND NOTHING IS DELETED (the practitioner, 2026-11-13: *"The edit should be reversible and also
  *  versioned"*). The step keeps a log; each entry is a version. An edit adds one; taking an edit back adds one that
@@ -29,14 +30,17 @@ export const isEdit=(e:EditEntry):e is CellEdit&{version?:number}=>'record' in e
 export const versionOf=(log:readonly EditEntry[],index:number)=>log[index]?.version??index+1;
 /** The edits in force after the first `upTo` versions (all of them by default), each with the version that made it. */
 export function editsAt(log:readonly EditEntry[],upTo=log.length):(CellEdit&{version:number})[]{
-  let state:(CellEdit&{version:number})[]=[];
+  // BY VERSION, IN THE ORDER MADE (0.213, the brink trials): the list was copied for every edit and filtered for every
+  // edit taken back, so replaying 50,000 versions took 2.4 s and 200,000 took 38 s. A map keeps the order and drops a
+  // version at once.
+  let state=new Map<number,CellEdit&{version:number}>();
   for(let i=0;i<Math.min(upTo,log.length);i++){
     const e=log[i]!,v=versionOf(log,i);
-    if(isEdit(e))state=[...state,{record:e.record,column:e.column,from:e.from,to:e.to,at:e.at,version:v}];
-    else if('revokes' in e)state=state.filter(x=>x.version!==e.revokes);
-    else state=editsAt(log,e.restore);
+    if(isEdit(e))state.set(v,{record:e.record,column:e.column,from:e.from,to:e.to,at:e.at,version:v});
+    else if('revokes' in e)state.delete(e.revokes);
+    else state=new Map(editsAt(log,e.restore).map(x=>[x.version,x]));
   }
-  return state;
+  return [...state.values()];
 }
 /** In words, for the history: what each version did. */
 export function versionWords(log:readonly EditEntry[],index:number):string{
@@ -123,7 +127,7 @@ export function editsFacts(entity:string,o:EditOutcome,version?:number):string{
 
 /** Checked as it arrives, as every parameter is. */
 export function validEdits(edits:unknown):boolean{
-  return Array.isArray(edits)&&edits.length<=MAX_EDITS&&edits.every((e,i)=>
+  return Array.isArray(edits)&&edits.every((e,i)=>
     (e?.version===undefined||Number.isInteger(e.version)&&e.version===i+1)&&typeof e?.at==='string'&&e.at.length<=40&&(
     typeof e.record==='string'&&e.record.length<=200
     &&typeof e.column==='string'&&e.column.length<=200&&(e.from===null||typeof e.from==='string'&&e.from.length<=2000)

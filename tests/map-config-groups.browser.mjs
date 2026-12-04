@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // THE MAP'S CONFIGURE…, 2026-11-10. The practitioner: "This left side needs subsections, it's hard to distinguish which
 // control the label is describing"; "The default should be OSM"; and, of the preview's own basemap picker offering
@@ -7,7 +8,7 @@ import {collectPageErrors} from './page-errors.mjs';
 test('Configure… groups its settings, defaults to OpenStreetMap, and the preview follows the setting',async({page})=>{
   const errors=collectPageErrors(page);
   await page.goto('/?example=hagelloch');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:120_000});
+  await runOpened(page,{timeout:120_000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="map"]').click();
   await page.locator('#configure-step').click();

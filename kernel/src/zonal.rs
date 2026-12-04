@@ -73,7 +73,7 @@ fn grow(bytes: usize) -> bool {
         if bytes <= CAPACITY {
             return true;
         }
-        let pages = (bytes + PAGE - 1) / PAGE;
+        let Some(pages) = bytes.checked_add(PAGE - 1).map(|b| b / PAGE) else { return false };
         let old = core::arch::wasm32::memory_grow(0, pages);
         if old == usize::MAX {
             return false;
@@ -101,6 +101,11 @@ fn grow(bytes: usize) -> bool {
 /// `bins` the histogram's bins per area; `collect` how many values a collection may hold in all.
 #[unsafe(no_mangle)]
 pub extern "C" fn zonal_prepare(areas: u32, edges: u32, width: u32, strip: u32, bins: u32, collect: u32) -> u32 {
+    let (wa, we) = (areas as u128, edges as u128);
+    let bound = 68 * we + 8 * width as u128 * strip as u128 + 100 * wa + 4 * wa * (bins as u128).max(1) + 8 * collect as u128 + 12 * 16;
+    if !crate::fits(bound) {
+        return 0;
+    }
     let s = Shape {
         areas: areas as usize,
         edges: edges as usize,

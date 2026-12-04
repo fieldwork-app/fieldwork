@@ -166,3 +166,12 @@ export async function dropPayload(digest:string):Promise<void>{
 /** What a payload costs, so a refusal can quote it. Serialized length, not an estimate from a
  *  record count: the same rule `geometryBytes` follows, for the same reason. */
 export const payloadBytes=(payload:unknown):number=>JSON.stringify(payload).length;
+/** A HELD PAYLOAD'S SIZE, BY ITS DIGEST (0.213, the warm-load audit): the storage line measured every payload again each
+ *  time it was drawn, 29 times in one reopening of the open-access example. A payload is named by the digest of what it
+ *  holds, so its size under that digest never changes. */
+const sizes=new Map<string,number>();
+export function heldPayloadBytes(digest:string,payload:unknown):number{
+  let bytes=sizes.get(digest);
+  if(bytes===undefined){bytes=payloadBytes(payload);sizes.set(digest,bytes);}
+  return bytes;
+}

@@ -1,6 +1,6 @@
 # Map
 
-_Created 2026-10-14 · Updated 2026-11-27_
+_Created 2026-10-14 · Updated 2026-12-03_
 
 **An output widget.** It draws what your workflow produced. It computes nothing, changes
 nothing and decides nothing — if a number looks wrong on the map, the step that produced it is
@@ -382,6 +382,12 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-03 · The basemap under a world figure (0.51.1)
+
+A basemap baked into a figure sits under the map at world extent. Each tile is drawn in bands of a degree of latitude or
+less, each placed by its own latitudes; a tile placed by its corners alone had put land up to 70 pixels off the
+countries drawn over it.
 
 ### 2026-11-27 · Carried points drawn as their own layer, alike in the preview and the result (0.51.0)
 

@@ -1,0 +1,75 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:network_input",
+ "nodeType": "network_input",
+ "version": "0.15.0",
+ "title": "Street network",
+ "released": "2026-12-03",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['network_input']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": []
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "area",
+    "type": "area"
+   }
+  ],
+  "output": "network",
+  "optionalInputs": [
+   "area"
+  ],
+  "note": "Area is acquisition context for OSM; file inputs do not require it."
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:NetworkInput",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "GeoSPARQL geometry, PROV activity and QUDT buffer units. The mode the graph was filtered for is asserted as fw:travelMode on the network entity -- the term reachability already uses for the mode it assumes -- from src/catchments.ts, so it is declared on the release whose definition is that module rather than here. Configuration SHACL is future work.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/catchments.ts",
+   "src/core.ts",
+   "src/payload-store.ts",
+   "src/street-network.ts",
+   "src/network-input-ui.ts"
+  ],
+  "definition": "src/core.ts#TYPES"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "changed",
+   "description": "Getting the network is in Configure…, under Get the network: the OpenStreetMap download and its endpoint check, the published extract and the GraphML or JSON file with its editor. The panel holds the sentence, Configure… and the result. What is downloaded or read waits in the dialog and is kept on Apply, with the settings shown beside it; Cancel leaves the step as it was."
+  },
+  {
+   "kind": "fixed",
+   "description": "The published extract links open the region's page at download.geofabrik.de. Geofabrik moved its files, and the file addresses redirect over plain http, which the browser blocks as an insecure download."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Acquisition only; the graph it produces is checked where it is used. The pacing follows the service's own /api/status rather than a client-side guess, measured against OSMnx's behaviour on 2026-10-19. 0.14.0: tests/network-mode, travel-mode-default, street-engine, catchments, payload-store-fallback, large-network-storage, large-project-package and encrypted-project-roundtrip through Configure… and Apply; Chromium, 2026-11-23."
+ }
+}

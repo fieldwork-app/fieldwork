@@ -267,7 +267,6 @@ export function isPublicationEntry(key:string,value:string):boolean{
   const role=/^role:([a-zA-Z]+)$/.exec(key)?.[1];
   return !!role&&(role==='title'||role in REPORT_FORMATS.roles);
 }
-export const MAX_PUBLICATION_PART=20_000;
 import REPORT_FORMATS from '../widgets/report-formats.json';
 export function validateProject(raw:unknown):Project{
   // A project written before 2026-10-23 says schema 1 and carries no timestamps. It is read, not
@@ -299,14 +298,15 @@ export function validateProject(raw:unknown):Project{
   const repository=readRepository(raw.repository);
   const dictionaries=readProjectDictionaries(raw.dictionaries);
   const members=readMembers(raw.members);
-  // Each part a string of its own, kept as written; anything else is dropped, never coerced.
+  // Each part a string of its own, kept as written and whole (0.213: a part past 20,000 characters was left out on
+  // reading); anything else is dropped, never coerced.
   // Targets named, kept only where they are the publication or a declared format, each once, in the order given.
   const known=['publication',...REPORT_FORMATS.formats.map(f=>f.id)];
   // The plan, read as notes are: a part that cannot be read is dropped, never coerced.
   const plan=readPlan(raw.plan);
   const targets=Array.isArray(raw.targets)?[...new Set((raw.targets as unknown[]).filter((t):t is string=>typeof t==='string'&&known.includes(t)))]:[];
   const publication:Record<string,string>=isRecord(raw.publication)?Object.fromEntries(Object.entries(raw.publication as Record<string,unknown>)
-    .filter(([key,value])=>typeof value==='string'&&isPublicationEntry(key,value)&&value.trim()&&value.length<=MAX_PUBLICATION_PART) as [string,string][]):{};
+    .filter(([key,value])=>typeof value==='string'&&isPublicationEntry(key,value)&&value.trim()) as [string,string][]):{};
   return {schema:'fieldwork/project/2',id:raw.id,name:raw.name,subject:raw.subject,
     workflows:[...new Set(raw.workflows as string[])],
     ...(changedAt?{changedAt}:{}),...(exportedAt?{exportedAt}:{}),...(exportedAt&&raw.exportedSealed===true?{exportedSealed:true}:{}),...(work?{exportedWork:work}:{}),

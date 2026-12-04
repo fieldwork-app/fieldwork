@@ -116,12 +116,17 @@ test('a thousand small features import, because how many is not what costs',()=>
   assert.equal(readPolygonFeatures(many,{}).length,1000);
 });
 
+// PUSHED TO THE BRINK, 2026-12-03: 1 million was refused and 8 million ran in both browsers; the practitioner set 6
+// million. One ring shared by every feature, so the test holds one ring, not millions of positions.
+const ring=[...Array.from({length:1001},(_,i)=>[-0.1+i*1e-6,51.5]),[-0.1,51.5]];
+const ofRings=count=>collection(Array.from({length:count},()=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[ring]}})));
+test('a layer of 1.1 million vertices is read: past the old million, under the brink',()=>{
+  assert.equal(readPolygonFeatures(ofRings(1100),{}).length,1100);
+});
 test('a layer past the vertex budget is refused on the total it actually carries',()=>{
-  // A ring of 1,002 positions is 1,001 vertices; 1,100 of them pass 1,000,000.
-  const ring=[...Array.from({length:1001},(_,i)=>[-0.1+i*1e-6,51.5]),[-0.1,51.5]];
-  const heavy=collection(Array.from({length:1100},()=>({type:'Feature',properties:{},
-    geometry:{type:'Polygon',coordinates:[ring]}})));
-  assert.throws(()=>readPolygonFeatures(heavy,{}),
+  // A ring of 1,002 positions is 1,001 vertices.
+  assert.equal(MAX_LAYER_VERTICES,6_000_000);
+  assert.throws(()=>readPolygonFeatures(ofRings(Math.ceil(MAX_LAYER_VERTICES/1001)+1),{}),
     new RegExp(`${MAX_LAYER_VERTICES.toLocaleString()} vertices`));
 });
 

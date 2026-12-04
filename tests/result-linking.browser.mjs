@@ -1,4 +1,5 @@
 import {test,expect} from './fixtures.mjs';
+import {runOpened} from './run-opened.mjs';
 
 /** Reaching a node means being on the canvas: results became a tab on 2026-10-21, so selecting
  *  one is part of selecting a node rather than something every call site repeats. */
@@ -9,7 +10,7 @@ const node=async(page,id)=>{
 
 test('selecting an output node shows and marks its result',async({page})=>{
   await page.goto('/?example=snow-voronoi');
-  await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
 
   // Three outputs, one question (experiment 210, 2026-11-12): the catchment map, its table and its chart. The curve,
   // the pump coordinates and Snow's spot map have workflows of their own. The catchment map is the FIRST tab.

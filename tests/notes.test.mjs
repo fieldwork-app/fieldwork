@@ -8,7 +8,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {readNotes,groupNotes,noteExtent,WRITE_UP_PARTS,MAX_NOTES,NOTE_WORDS,NOTE_ARGUMENT} from '../build/notes.js';
+import {readNotes,groupNotes,noteExtent,WRITE_UP_PARTS,NOTE_WORDS,NOTE_ARGUMENT} from '../build/notes.js';
 
 const QUOTED='../example-1855-cholera-south-london/notes/snow-quotations.json';
 const snowNotes=()=>JSON.parse(readFileSync(QUOTED,'utf8')).notes;
@@ -60,12 +60,13 @@ test('both kinds are read, and a machined note keeps the node that made it',()=>
   assert.equal(notes[1].nodeId,'supply','a note produced by a workflow links to the workflow');
 });
 
-test('more notes than a write-up can hold are not silently kept',()=>{
-  const many=Array.from({length:MAX_NOTES+5},(_,i)=>
-    ({kind:'quoted',id:`n${i}`,section:'Methods',quote:`note ${i}`}));
+/** NO NOTE IS LEFT UNREAD (0.213, the four silent cuts in docs/audits/limits-outside-the-ledger.md): nothing stopped a
+ *  201st note being written, and the next read left every note past 200 out. Every note written is read back. */
+test('every note written is read back, however many',()=>{
+  const many=Array.from({length:1_000},(_,i)=>({kind:'quoted',id:`n${i}`,section:'Methods',quote:`note ${i}`}));
   const {notes,unreadable}=readNotes(many);
-  assert.equal(notes.length,MAX_NOTES);
-  assert.equal(unreadable,5,'the overflow is counted rather than dropped in silence');
+  assert.equal(notes.length,1_000);
+  assert.equal(unreadable,0);
 });
 
 test('every part of the body is returned, including the empty ones',{skip},()=>{

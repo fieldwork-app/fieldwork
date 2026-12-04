@@ -2,6 +2,7 @@ import {test,expect} from './fixtures.mjs';
 import {inTableSettings} from './map-settings.mjs';
 import {seedWorkflow} from './seed-workflow.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 /** TABLE ON THE STANDARD INSPECTOR (experiment 186, 2026-11-09). Touched for the sea-level example, when a number stopped
  *  becoming its headings: its name and write-up section, its inputs, one sentence and Configure…, and what the last run
@@ -61,7 +62,7 @@ test('Configure… previews ten rows, more on request, as the coordinates and th
   const errors=collectPageErrors(page);
   await page.goto('/?example=snow-geoprivacy');
   // AFTER THE EXAMPLE'S OWN RUN: an edit applied while a run is in progress is dropped (TODO, found here 2026-11-27).
-  await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="before-table"]').click();
   await page.locator('#configure-step').click();
@@ -99,7 +100,7 @@ test('Configure… previews ten rows, more on request, as the coordinates and th
 test('a polygon table previews its areas, wide, as Results shows them',async({page})=>{
   const errors=collectPageErrors(page);
   await page.goto('/?example=snow-voronoi');
-  await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="table"]').click();
   await page.locator('#inspector-content button',{hasText:'Configure'}).click();
@@ -140,7 +141,7 @@ test('ticking Show totals adds the totals to the preview before Apply',async({pa
 test('a column\'s unit, note and decimal places, and its small counts hidden, read alike in the preview and in Results',async({page})=>{
   const errors=collectPageErrors(page);
   await page.goto('/?example=snow-geoprivacy');
-  await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="before-table"]').click();
   await page.locator('#configure-step').click();
@@ -177,7 +178,7 @@ test('a column\'s unit, note and decimal places, and its small counts hidden, re
 test('a small-count threshold that cannot be used refuses Apply and keeps the rule; an empty box turns it off',async({page})=>{
   const errors=collectPageErrors(page);
   await page.goto('/?example=snow-geoprivacy');
-  await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="before-table"]').click();
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id==='before-table').params.presentation?.suppress);

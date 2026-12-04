@@ -144,7 +144,7 @@ export async function runCatchmentSteps(ctx:StepContext<'network_input'|'voronoi
         ?`"${node.params.label}" has no street network yet. Select it and upload a GraphML or JSON file; running does not import one.`
         :node.params.inputMethod==='extract'
         ?`"${node.params.label}" has no street network yet. Select it and choose a published .osm.pbf extract; running the workflow does not read one.`
-        :`"${node.params.label}" has no street network yet. Select it and press "Download and save OSM network" \u2014 running the workflow does not start the download.`);
+        :`"${node.params.label}" has no street network yet. Select it and download one in Configure\u2026 \u2014 running the workflow does not start the download.`);
     validateNetwork(network);
   }
   value=node.type==='network_input'?structuredClone(node.params.data):node.type==='voronoi'?voronoi(inputs.sites,inputs.area.boundary,node.params.zone,node.params.hemisphere):node.type==='isochrone'?await computeIsochrone(inputs.sites,inputs.network,node.params):node.type==='clip_polygons'?clipPolygons(inputs.polygons,inputs.area.boundary):summarizePolygons(inputs.polygons,inputs.points,node.params);

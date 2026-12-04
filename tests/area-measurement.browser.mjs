@@ -5,6 +5,7 @@ import {blankWorkflow,newStudyArea,bboxPolygon} from '../build/study-area.js';
 import {calculateArea,formatArea,AREA_UNITS} from '../build/area-computation.js';
 import {clipExercise} from './fixtures/workflows.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 test("Area enrichment, units, evidence and offline recomputation",async({page,context})=>{
 const errors=collectPageErrors(page);
 const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')));
@@ -46,7 +47,7 @@ const unit=async value=>{await page.locator('#configure-step').click();await pag
   await mkdir('test-results',{recursive:true});await page.screenshot({path:'test-results/area-computation-desktop.png',fullPage:true});
   const exported=page.waitForEvent('download');await page.locator('#backup-button').click();await page.locator('#export-button').click();const workflowBytes=await readFile(await (await exported).path());
   await page.locator('#new-workflow').click();await page.locator('#workflow-file').setInputFiles({name:'saved-area.json',mimeType:'application/json',buffer:workflowBytes});await run();
-  await expect(page.locator('#offline-status')).toHaveAttribute('data-state','ready');await context.setOffline(true);await page.reload();await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:45000});
+  await expect(page.locator('#offline-status')).toHaveAttribute('data-state','ready');await context.setOffline(true);await page.reload();await runOpened(page,{timeout:45000});
   await page.locator('[data-view="results"]').click();
   await select(measureId);await expect(page.locator('#inspector-content .standard-sentence')).toContainText('acres');await expect(page.locator('#result-metrics')).toContainText(formatArea(calculateArea(smaller,'acre')));
   await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
@@ -79,11 +80,11 @@ const unit=async value=>{await page.locator('#configure-step').click();await pag
   // Widening the boundary moves the outside record inside, which is the point of the chain.
   assert.equal(expandedCheck.rows.find(r=>r.recordId==='outside').relation,'Inside');
   await select('map');await page.screenshot({path:'test-results/area-enriched-coverage.png',fullPage:true});
-  const chainWorkflow=await saved();await page.reload();await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:45000});
+  const chainWorkflow=await saved();await page.reload();await runOpened(page,{timeout:45000});
   assert.deepEqual((await saved()).edges,chainWorkflow.edges);
   await page.locator('#workflow-file').setInputFiles({name:'enriched-area.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(chainWorkflow))});await run();
   // The re-imported workflow runs and still holds its chained measurement. `#coverage-alert` was
   // the coverage check's banner and is never filled now that the widget is retired.
-  await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete');
+  await runOpened(page);
   assert.deepEqual(errors,[]);console.log('PASS: separate area computation, visible connector, all six units, GeoSPARQL facts, boundary invalidation, receipt, export/import, offline recomputation and mobile layout.');
 });

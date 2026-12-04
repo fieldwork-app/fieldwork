@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {inMapSettings} from './map-settings.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // BASEMAPS ON THE PERSON'S OWN KEY (experiment 222; the practitioner, 2026-11-18: "Let's use Carto and Esri"). CARTO's
 // tiles are answered here with a blank image, so nothing reaches CARTO and the key is a made-up one.
@@ -20,7 +21,7 @@ test('with a CARTO key unlocked, CARTO styles are offered, drawn with the key an
   const asked=[];
   await page.route(/basemaps\.cartocdn\.com/,r=>{asked.push(r.request().url());return r.fulfill({status:200,contentType:'image/png',body:blank,headers:{'access-control-allow-origin':'*'}});});
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await addKey(page,'carto','https://basemaps.cartocdn.com',KEY);
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="interactive"]').click();
@@ -46,7 +47,7 @@ test('with a CARTO key unlocked, CARTO styles are offered, drawn with the key an
 test('a CARTO style chosen while the credentials are locked shows OpenStreetMap and says why',async({page})=>{
   await page.route(/basemaps\.cartocdn\.com/,r=>r.abort());
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await addKey(page,'carto','https://basemaps.cartocdn.com',KEY);
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="interactive"]').click();
@@ -66,7 +67,7 @@ test('a key CARTO refuses: the map says CARTO answered 403 and why, without the 
   await page.route(/basemaps\.cartocdn\.com/,r=>r.fulfill({status:403,contentType:'text/plain',headers:{'access-control-allow-origin':'*'},
     body:'Forbidden: a valid, authorized API key is required. See https://carto.com/basemaps/apikey'}));
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await addKey(page,'carto','https://basemaps.cartocdn.com',KEY);
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="interactive"]').click();
