@@ -98,6 +98,10 @@ An estimate's interval, declared by Regression, survives the stacking when every
 
 ## History
 
+### 2026-12-04 · Run and view this table, first in Result (0.7.2)
+
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
+
 ### 2026-11-29 · Each table shown as it was read (0.7.1)
 
 Configure…'s Before pane draws each table wide where its file was, with its records counted, and names the

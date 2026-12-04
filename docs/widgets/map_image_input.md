@@ -152,6 +152,10 @@ north of it, is placed correctly by its tags.
 
 ## History
 
+### 2026-12-04 · No empty Inputs heading (0.8.2)
+
+A step that takes no input shows no Inputs heading.
+
 ### 2026-11-28 · A placed image from an example's repository
 
 A worked example's placed image can now be fetched from the example's repository, by its pinned digest, when the

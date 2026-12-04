@@ -126,6 +126,10 @@ inherited and is recorded as open in
 
 ## History
 
+### 2026-12-04 · Its own inputs, and the write-up section in Configure… (0.16.1)
+
+Inputs holds only the table's own list of what is connected. The write-up section is chosen in **Configure…** and kept on Apply, as on Map, rather than under Name.
+
 ### 2026-11-28 · Each column, small counts, and the write-up to the same standard (0.16.0)
 
 What the table standards leave to the author, column by column, set in **Configure…**: decimal places, a unit or

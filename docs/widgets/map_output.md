@@ -389,6 +389,8 @@ On an interactive map, CARTO's light, Voyager and dark styles are now drawn from
 pictures of tiles. Moving the map once and zooming in twice over Rio de Janeiro asked CARTO 32 times rather than 84.
 Your key goes with every request, as before. Pins and density panels still use the pictures.
 
+Inputs holds only Map's own lists of what is connected, and **Manage layers…** is there, moved from Settings.
+
 ### 2026-12-03 · The basemap under a world figure (0.51.1)
 
 A basemap baked into a figure sits under the map at world extent. Each tile is drawn in bands of a degree of latitude or

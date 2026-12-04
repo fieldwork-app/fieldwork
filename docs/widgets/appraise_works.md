@@ -84,6 +84,8 @@ new decisions in a project with no copy outside this browser, a message says so,
 Each decided work's row in the list carries a tag saying where it stands, such as *✓ Included on title and abstract*
 or *✕ Excluded at full text*; a work not yet screened has none.
 
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
+
 ### 2026-12-02 · Reading the full text, and keeping passages from it (0.2.0)
 
 An open-access article Europe PMC holds can be read by section inside the dialog. A passage selected in it is kept as

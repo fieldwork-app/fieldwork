@@ -70,6 +70,10 @@ The NYC example, *Did the satellite see the city's NO₂?* (1 to 14 June 2023).
 
 ## History
 
+### 2026-12-04 · No empty Inputs heading (0.5.1)
+
+A step that takes no input shows no Inputs heading.
+
 ### 2026-12-01 · Elevation (0.5.0)
 
 A new topic, elevation, with one product: Copernicus DEM GLO-90 on Planetary Computer, the surface's height above the

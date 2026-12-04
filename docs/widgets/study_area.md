@@ -172,6 +172,8 @@ The panel holds the sentence and **Configure…**, which opens the map. The coun
 there, beside the shape, and kept on Apply. They had been on the panel with their own controls, and Configure countries…
 had a dialog of its own.
 
+A step that takes no input shows no Inputs heading.
+
 ### 2026-12-03 · The country outline on the preview (0.14.1)
 
 Ticking **Include the country outline, for context** draws the outline on the preview map, dashed; unticking removes it.

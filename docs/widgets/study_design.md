@@ -161,6 +161,10 @@ for how the designs were chosen.
 
 ## History
 
+### 2026-12-04 · No empty Inputs heading (0.8.1)
+
+A step that takes no input shows no Inputs heading.
+
 ### 2026-11-22 · Answers kept until Apply (0.8.0)
 
 The dialog wrote each answer to the step as it was made, with Close and no Save. It is now the standard dialog: the

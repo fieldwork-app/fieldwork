@@ -110,6 +110,10 @@ can tell.
 
 ## History
 
+### 2026-12-04 · Run and view this table, first in Result (0.10.1)
+
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
+
 ### 2026-11-30 · A wide file fitted on its records (0.10.0)
 
 On a wide file, the model is fitted on one row per record, each of the file's columns a variable, where it was fitted on one row per record per column; the file's columns are offered by name as outcome, exposure, adjustment, strata, offset and order, and the melt's key and its value are not.

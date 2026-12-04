@@ -78,6 +78,10 @@ input, and here the input *is* the answer: the judgement is yours and the arithm
 
 ## History
 
+### 2026-12-04 · Run and view this table, first in Result (0.1.2)
+
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
+
 ### 2026-11-30 · The file's own columns (0.1.1)
 
 On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them. Nor its value: a term is text.

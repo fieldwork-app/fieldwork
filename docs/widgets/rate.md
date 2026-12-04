@@ -62,6 +62,10 @@ municipality), and Sierra Leone (cases per 100,000 people by district, over the 
 
 ## History
 
+### 2026-12-04 · Run and view this table, first in Result (0.6.3)
+
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
+
 ### 2026-11-30 · A wide file read as declared (0.6.1)
 
 On a wide file, Configure… reads the table as it was declared: the numerator and denominator are the file's columns and the groups its key columns, and it no longer asks whether the table holds one row per measure or which key column names them.

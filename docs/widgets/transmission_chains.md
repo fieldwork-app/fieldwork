@@ -51,6 +51,10 @@ Chart's **Who infected whom** tree is drawn by the same computation, so the tree
 
 ## History
 
+### 2026-12-04 · Run and view this table, first in Result (0.1.3)
+
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
+
 ### 2026-11-30 · The file's own columns (0.1.2)
 
 On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them.

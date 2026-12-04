@@ -96,6 +96,10 @@ the date and time put together from the line list's two columns by Apply ruleset
 
 ## History
 
+### 2026-12-04 · Run and view this table, first in Result (0.11.1)
+
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
+
 ### 2026-11-28 · The Preview draws the curve (0.11.0)
 
 **Configure…**'s Preview draws the curve the step would make, one bar per period with empty periods kept, above the

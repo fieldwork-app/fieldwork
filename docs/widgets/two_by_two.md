@@ -297,6 +297,10 @@ The MERS-CoV example: *Death by sex, a two-by-two*.
 
 ## History
 
+### 2026-12-04 · Run and view this table, first in Result (0.9.2)
+
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
+
 ### 2026-12-02 · The tests folded under the estimates (0.9.1)
 
 The tests sit in a closed **Statistical tests** section under the estimates, here and in the write-up figure, and no

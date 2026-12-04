@@ -85,6 +85,10 @@ by two sources are kept twice, since nothing else reliably says they are the sam
 
 ## History
 
+### 2026-12-04 · Run and view this table, first in Result (0.4.2)
+
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
+
 ### 2026-11-30 · Every page (0.4.0)
 
 It reads every page each source holds, where it read the first 100 works of each. A search of three terms, open access,

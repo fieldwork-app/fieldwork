@@ -65,12 +65,12 @@
    ]
   },
   "apply_ruleset": {
-   "version": "0.19.0",
-   "released": "2026-11-28",
+   "version": "0.19.1",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "changed",
-     "description": "For a published ruleset evaluated directly, the Preview shows the records and what the ruleset concludes for each, with the columns chosen for its inputs, as the rule editor's After shows them; it had listed the rules only. The binding of inputs to columns and units is one function for the run and the Preview. A ruleset that goes to the reasoner is not run in the dialog."
+     "kind": "fixed",
+     "description": "A step that takes no input shows no Inputs heading."
     }
    ],
    "breaking": false,
@@ -117,12 +117,12 @@
    "migrationFrom": []
   },
   "case_series": {
-   "version": "0.11.0",
-   "released": "2026-11-28",
+   "version": "0.11.1",
+   "released": "2026-12-04",
    "changes": [
     {
      "kind": "changed",
-     "description": "The Preview draws the curve the step would make, one bar per period, empty periods kept, above its counts."
+     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
     }
    ],
    "breaking": false,
@@ -142,12 +142,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.28.0",
-   "released": "2026-12-01",
+   "version": "0.28.1",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "added",
-     "description": "A colour ramp chosen by name for shaded marks and the heat map: the project's yellow, green and blue (the default), viridis, magma, plasma or cividis as matplotlib names them, or ColorBrewer's yellow, orange and red; and a dark edge round each mark, on by default where marks are shaded and able to be turned off (the practitioner, 2026-12-01: \"we should be able to change the hue of the points like in Python seaborn or matplotlib to make the points more visible or be able to give it a dark border\")."
+     "kind": "changed",
+     "description": "The write-up section is chosen in Configure… and kept on Apply, as on Map, rather than under Name."
     }
    ],
    "breaking": false,
@@ -345,40 +345,36 @@
    ]
   },
   "space_time_scan": {
-   "version": "0.8.0",
-   "released": "2026-11-25",
+   "version": "0.8.1",
+   "released": "2026-12-04",
    "changes": [
     {
      "kind": "fixed",
-     "description": "The Preview never reports a limit shorter than the scan would run. It floored the time share where the scan takes `Math.max(1, floor(bins * maxTimeShare))`, so five days at a tenth read \"up to 0 days\" of a scan that runs one-day windows."
+     "description": "The replay deals its days out to several workers. When one failed, the run said so and the others went on scanning until they finished, seven of them in the test. They are now stopped with it."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "group_table": {
-   "version": "0.9.0",
-   "released": "2026-12-01",
+   "version": "0.9.1",
+   "released": "2026-12-04",
    "changes": [
     {
      "kind": "changed",
-     "description": "Groups are listed in the order of their numbers where every value of a grouping column starts with one, so age groups, years and bands of a measure read in order (found 2026-11-15: Salmonella's age groups read 18-35, 60-79, 36-59, 1-4). Any other column keeps the order its values first appeared in."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's review of PR #16: every grouping column in its declared order, a numbered one by its number and any other in the order its values first came in, so grouped by region and age group north stays before south."
+     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "isochrone": {
-   "version": "0.8.0",
-   "released": "2026-11-27",
+   "version": "0.8.1",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The Preview draws where each site reaches along the streets, each time a band in its matplotlib tab10 colour, see-through, as Map draws it, computed by the run's own worker so the page is never held. It had given minutes times speed, the same number whatever the streets."
+     "kind": "fixed",
+     "description": "Each change of a setting started a new Preview worker, with its own copy of the network, and left the ones for settings since changed running: four at once on four quick changes of the speed. The one no longer wanted is now stopped before the next starts."
     }
    ],
    "breaking": false,
@@ -397,24 +393,24 @@
    "migrationFrom": []
   },
   "map_image_input": {
-   "version": "0.8.1",
-   "released": "2026-11-22",
+   "version": "0.8.2",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Its Inspector and Configure… moved to map-image-ui.ts, unchanged."
+     "kind": "fixed",
+     "description": "A step that takes no input shows no Inputs heading."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.51.1",
-   "released": "2026-12-03",
+   "version": "0.51.2",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A basemap baked into a figure sits under the map at world extent. Each tile is drawn in bands of a degree of latitude or less, each placed by its own latitudes; at world extent a tile placed by its corners alone had put land up to 70 pixels off the countries drawn over it."
+     "kind": "changed",
+     "description": "On an interactive map, CARTO's light, Voyager and dark styles are now drawn from CARTO's vector tiles rather than its pictures of tiles. Moving the map once and zooming in twice over Rio de Janeiro asked CARTO 32 times rather than 84. Your key goes with every request, as before. Pins and density panels still use the pictures. Inputs holds only Map's own lists of what is connected, and Manage layers… is there, moved from Settings."
     }
    ],
    "breaking": false,
@@ -488,16 +484,12 @@
    "migrationFrom": []
   },
   "network_input": {
-   "version": "0.15.0",
-   "released": "2026-12-03",
+   "version": "0.15.1",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Getting the network is in Configure…, under Get the network: the OpenStreetMap download and its endpoint check, the published extract and the GraphML or JSON file with its editor. The panel holds the sentence, Configure… and the result. What is downloaded or read waits in the dialog and is kept on Apply, with the settings shown beside it; Cancel leaves the step as it was."
-    },
-    {
      "kind": "fixed",
-     "description": "The published extract links open the region's page at download.geofabrik.de. Geofabrik moved its files, and the file addresses redirect over plain http, which the browser blocks as an insecure download."
+     "description": "Reading an extract on this device copied it before handing it to the worker, so it was held twice while it was read. It is handed over as it is."
     }
    ],
    "breaking": false,
@@ -582,36 +574,36 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "polygon_input": {
-   "version": "0.8.2",
-   "released": "2026-12-03",
+   "version": "0.8.3",
+   "released": "2026-12-04",
    "changes": [
     {
      "kind": "fixed",
-     "description": "The published extract links open the region's page at download.geofabrik.de. Geofabrik moved its files, and the file addresses redirect over plain http, which the browser blocks as an insecure download."
+     "description": "Reading areas from an extract copied it before handing it to the worker, so it was held twice while it was read. It is handed over as it is. Each data block of an extract says how large it is uncompressed, and the format allows at most 32 MiB. A block that inflated past that was inflated whole, however far it went; the read now stops there and says the file is damaged."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "raster_input": {
-   "version": "0.17.0",
-   "released": "2026-12-02",
+   "version": "0.17.1",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "minor",
-     "description": "WorldPop Global2 R2025A by age and sex, and at 1 km (0.212 item 3; the practitioner, 2026-12-01: \"For WorldPop list yes, add to TODO and include in one upcoming batch.\"). Configure… offers, beside everyone of all ages, one sex and age group: both sexes, females or males; under 1, 1 to 4, then five-year groups to 90 and over; and, at 100 m, each sex of all ages. Each at 100 m or 1 km, the file WorldPop lists, cited by its own dataset (doi:10.5258/SOTON/WP00840, WP00841, WP00842). A downloaded file is recognised by its name. The picker moved out of app.ts into population-picker.ts."
+     "kind": "fixed",
+     "description": "A window read from a NetCDF file came back as a plain list of numbers, copied to the page and then copied again. It now comes back as the grid itself: at 20 million cells, about 160 MB in 0.03 s against about 1,090 MB in 1.07 s, measured outside the browser."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "rate": {
-   "version": "0.6.2",
-   "released": "2026-12-03",
+   "version": "0.6.3",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "No overall where a group has events and no population: its events entered the total and its zero nothing, so 8 of 10 and 5 of 0 were reported as 130 per 100 (an outside review of 0.212.0). The overall is withheld, the groups named, and the Methods note says why instead of an equation. A group with no events and no population leaves the overall as it was."
+     "kind": "changed",
+     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
     }
    ],
    "breaking": false,
@@ -666,12 +658,12 @@
    "migrationFrom": []
   },
   "relate_table": {
-   "version": "0.16.0",
-   "released": "2026-11-30",
+   "version": "0.16.1",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "added",
-     "description": "From a wide second table, Bring across offers the file's own columns and brings the one chosen by its name, once per row; it offered only the value, a mix of every column, and matching on the subject found one row per column. The melt's key and the bare value are no longer offered there, and a column the file does not have is refused naming the ones it has."
+     "kind": "changed",
+     "description": "With several shifts, every change in the dialog planned every shift again, so on sixteen years of weeks each + Add a shift and each value typed took two to four seconds. A shift already planned for the same two tables and settings is now read back, and only a new one is planned: about a second each, the same table. Found by timing Brazil's from-scratch test. Run and view this table is the first thing under Result, the same place on every step that makes a table."
     }
    ],
    "breaking": false,
@@ -691,40 +683,36 @@
    "migrationFrom": []
   },
   "sample_raster": {
-   "version": "0.11.0",
-   "released": "2026-12-01",
+   "version": "0.11.1",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "added",
-     "description": "Reads Copernicus DEM over areas or at points: a north-up latitude-longitude grid with no quality layer, every cell with a value counted, one row per place (experiment 235)."
-    },
-    {
-     "kind": "fixed",
-     "description": "A satellite file whose values sit at cell centres (point-registered) is placed half a cell out from its first value, as Raster input places one, and the sentence says so. Until now its cells were set half a cell off. No product read before today was point-registered (experiment 235)."
+     "kind": "changed",
+     "description": "Under \"all cells\" every cell with a value counts, so a file's quality layer is no longer opened. Over 48 files that is 96 files opened rather than 144, and the table is the same."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "append_rows": {
-   "version": "0.7.1",
-   "released": "2026-11-29",
+   "version": "0.7.2",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Configure…'s Before pane shows each table as it was read, wide where its file was, with its records counted; it drew every table's stored long rows. Columns stacked under another name are said above each table."
+     "kind": "changed",
+     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "select_rows": {
-   "version": "0.6.0",
-   "released": "2026-11-30",
+   "version": "0.6.1",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "added",
-     "description": "On a wide file, the file's own columns can be chosen: ticking values of one, or a range on it (counties whose total is at least 150), keeps or leaves out whole records, every column of each, and what is kept is counted in records. The melt's key, which keeps some of the file's columns, is offered once as \"which of its columns: ...\"."
+     "kind": "changed",
+     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
     }
    ],
    "breaking": false,
@@ -805,12 +793,12 @@
    ]
   },
   "study_area": {
-   "version": "0.14.1",
-   "released": "2026-12-03",
+   "version": "0.16.0",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Ticking the country outline draws it on the preview map, dashed, and unticking removes it. It was read only when the area was used, so the preview never showed it."
+     "kind": "added",
+     "description": "A second world choice: Natural Earth's countries at 1:50 million, for a map of the world joined by country code. The study area records the scale they were drawn for, and a step that measures or places points refuses them. France's overseas departments are units of their own, Gibraltar is geoBoundaries' outline and Kosovo is coded XKX, so a table naming any of them joins."
     }
    ],
    "breaking": false,
@@ -857,40 +845,24 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.26.2",
-   "released": "2026-11-30",
+   "version": "0.26.3",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "patch",
-     "description": "The palette's hover text says the step reads a CSV, Excel or Stata file, wide or long, into a table; it said a long-format table."
+     "kind": "changed",
+     "description": "On the canvas, a table's card named every one of its columns, so a line list of many columns made a card as long as its list. The card now names the columns that fit in two lines, then how many more, such as *id, fall, wamelo_apr2 and 5 more → alter*. Every column is named in the card's hover box, and in the Inspector's sentence."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "table_output": {
-   "version": "0.16.0",
-   "released": "2026-11-28",
+   "version": "0.16.1",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "added",
-     "description": "Each column in Configure…'s Presentation: its decimal places over the table's, its unit or denominator once in its heading (the column's declared unit when none is set), and a note, marked [note 1] in the heading and written below the table."
-    },
-    {
-     "kind": "added",
-     "description": "Small counts not shown: in the columns chosen, a count from 1 up to a threshold is written [c], for confidentiality, or [u], too few to be reliable, and a note below says which and where. Zero is shown; the data are not changed."
-    },
-    {
-     "kind": "added",
-     "description": "A count and its percentage in one cell, \"120 (34.5)\", for a pair chosen in Configure…; two cells otherwise. A CSV keeps them apart."
-    },
-    {
      "kind": "changed",
-     "description": "The write-up and the printed draft draw a Table's table to the same standard as Results: its title, header cells, each column's precision, unit and note, small counts hidden, notes and source. A draft's attached CSV hides the same small counts."
-    },
-    {
-     "kind": "fixed",
-     "description": "Results' point table wrote every number as text before presenting it, so the Presentation's decimal places never reached it."
+     "description": "Inputs holds only the table's own list of what is connected. The write-up section is chosen in Configure… and kept on Apply, as on Map, rather than under Name."
     }
    ],
    "breaking": false,
@@ -939,32 +911,24 @@
    "migrationFrom": []
   },
   "study_design": {
-   "version": "0.8.0",
-   "released": "2026-11-22",
+   "version": "0.8.1",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Its paged dialog is the standard one (experiment 186): answers are a draft until Apply; Cancel, × and Escape ask before discarding them; the last page's checklist reads the draft."
+     "kind": "fixed",
+     "description": "A step that takes no input shows no Inputs heading."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "two_by_two": {
-   "version": "0.9.1",
-   "released": "2026-12-02",
+   "version": "0.9.2",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Copilot's tenth review of PR #16, folded into 0.212: the Methods note describes each exact test as it is computed. Fisher's one-tailed p is the smaller tail and its two-tailed p sums every table as probable as the one observed or less; the mid-P p is one-tailed, the smaller tail with the observed table's probability at half, where the note had described it by the two-tailed ranking (at 3, 1, 1, 3 that ranking gives 0.3714, and 0.1286 is reported); the matched tests are described as binomial over the discordant pairs. Nothing computed changes."
-    },
-    {
      "kind": "changed",
-     "description": "The tests fold under the estimates: a closed Statistical tests section, here and in the write-up figure, with no p value above an estimate. Where the smallest expected count is under 5, the section's label says Fisher's exact test applies. Fisher's p is not promoted beside the estimates (experiment 237). Nothing computed changes; the receipt and the Methods note carry every test as before."
-    },
-    {
-     "kind": "fixed",
-     "description": "The figure laid out as tables (the practitioner, 2026-12-02, a screenshot): inset from the results panel's edge, which had cut off its first letters; each table as wide as its content rather than the whole panel; and each count in the pairs, strata and estimates tables a cell of its row, where a rule meant for the letter-and-count grid had set every value on a line of its own."
+     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
     }
    ],
    "breaking": false,
@@ -996,24 +960,24 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "regression": {
-   "version": "0.10.0",
-   "released": "2026-11-30",
+   "version": "0.10.1",
+   "released": "2026-12-04",
    "changes": [
     {
      "kind": "changed",
-     "description": "On a wide file, the model is fitted on one row per record, each of the file's columns a variable, where it was fitted on one row per record per column; the file's columns are offered by name as outcome, exposure, adjustment, strata, offset and order, and the melt's key and its value are not."
+     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "find_satellite_products": {
-   "version": "0.5.0",
-   "released": "2026-12-01",
+   "version": "0.5.1",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "added",
-     "description": "Elevation: Copernicus DEM GLO-90 on Planetary Computer, surface height above EGM2008 at 90 m, no account. Its facts read from its files, and its licence (full, free and open, with a notice) and citation (doi:10.5270/ESA-c5d3d65) from its producer, on 2026-12-01 (experiment 235)."
+     "kind": "fixed",
+     "description": "A step that takes no input shows no Inputs heading."
     }
    ],
    "breaking": false,
@@ -1056,24 +1020,24 @@
    ]
   },
   "transmission_chains": {
-   "version": "0.1.2",
-   "released": "2026-11-30",
+   "version": "0.1.3",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them."
+     "kind": "changed",
+     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "detect_unusual_counts": {
-   "version": "0.4.1",
-   "released": "2026-12-03",
+   "version": "0.4.2",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A table whose period or grouping column is named measure keeps it: the output's own column is then measure_2, as a wide read names a taken column, where it had written over the table's and put every series under one key (an outside review of 0.212.0)."
+     "kind": "changed",
+     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
     }
    ],
    "breaking": false,
@@ -1104,52 +1068,48 @@
    "migrationFrom": []
   },
   "find_literature_for_terms": {
-   "version": "0.4.1",
-   "released": "2026-12-02",
+   "version": "0.4.2",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "An outside review of 0.203 to 0.210 (2026-12-02): a kept search is read as data when a workflow opens. Each source's counts must be whole numbers, each source one Fieldwork searches, each outcome answered, refused or failed, every text a string, and each work keyed; a search that is not is refused by name. A saved file's counts had reached Configure's markup through toLocaleString, which passes a string through, and the receipt's N3 unquoted; they are also written as numbers in both now. A search's key in the payload store is made once per search rather than on every save."
+     "kind": "changed",
+     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "map_terms_to_vocabulary": {
-   "version": "0.1.1",
-   "released": "2026-11-30",
+   "version": "0.1.2",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them. Nor its value: a term is text."
+     "kind": "changed",
+     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "appraise_works": {
-   "version": "0.2.0",
-   "released": "2026-12-02",
+   "version": "0.4.0",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "minor",
-     "description": "Reading the full text, and keeping passages from it (experiment 240): for an open-access article Europe PMC holds, the full text is fetched on asking and drawn by section with its licence; words selected in one paragraph are kept as a quote by a W3C TextQuoteSelector, with the section, the licence, who kept it and when; the person's own note from a kept passage is added after the earlier, which stays. A full text unreachable at the moment is said apart from one Europe PMC does not hold. Kept passages are found again in a later copy of the text, and say so."
-    },
-    {
-     "kind": "patch",
-     "description": "Configure… reads the works from the connected search when the workflow has not run (the practitioner, 2026-12-02, a project of their own ending at this step: a workflow that displays nothing cannot run, so the dialog asked for a run that could not be made, in one line at the foot of an empty window). With nothing to read it says what to do at the top."
+     "kind": "added",
+     "description": "After a run, each passage kept from a full text is a quote on the Notes board, and the note you wrote from it is your note about that quote. Both are placed under Introduction and both cite the work, which is listed in References."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "appraised_works_table": {
-   "version": "0.1.1",
-   "released": "2026-12-02",
+   "version": "0.1.2",
+   "released": "2026-12-04",
    "changes": [
     {
-     "kind": "patch",
-     "description": "Named Appraisal summaries by the practitioner (2026-12-02): \"Table of appraised works\" hid that the step makes one of four tables. The step on the canvas shows the summary it makes. The node type, its ports and saved workflows are unchanged; a saved step keeps its own label."
+     "kind": "changed",
+     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
     }
    ],
    "breaking": false,

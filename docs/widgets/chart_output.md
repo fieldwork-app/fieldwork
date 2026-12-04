@@ -277,6 +277,10 @@ it.
 
 ## History
 
+### 2026-12-04 · The write-up section in Configure… (0.28.1)
+
+The write-up section is chosen in **Configure…** and kept on Apply, as on Map, rather than under Name.
+
 ### 2026-12-01 · Every row a mark (0.27.0)
 
 Four forms that draw every row: every value through time, the range of each, a heat map, and two numbers against each

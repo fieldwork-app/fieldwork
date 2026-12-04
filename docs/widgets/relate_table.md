@@ -252,6 +252,8 @@ a shift** and each value typed took two to four seconds. A shift already planned
 is now read back, and only a new one is planned: about a second each, the same table. Found by timing Brazil's
 from-scratch test.
 
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
+
 ### 2026-11-30 · A wide file's column, brought by its name (0.16.0)
 
 From a wide second table, Bring across offers the file's own columns and brings the one chosen by its name, once per row; it offered only the value, a mix of every column, and matching on the subject found one row per column. The melt's key and the bare value are no longer offered there, and a column the file does not have is refused naming the ones it has.

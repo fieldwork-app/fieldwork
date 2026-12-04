@@ -39,6 +39,10 @@ countries** in a study area, it maps them.
 
 ## History
 
+### 2026-12-04 · Run and view this table, first in Result (0.1.2)
+
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
+
 ### 2026-12-02 · Named Appraisal summaries (0.1.1)
 
 Renamed from Table of appraised works, which hid that the step makes one of four tables. The step on the canvas now

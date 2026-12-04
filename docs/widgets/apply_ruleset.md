@@ -385,6 +385,10 @@ That a rule is right for its question. Rules do exactly what they say, including
 
 ## History
 
+### 2026-12-04 · No empty Inputs heading (0.19.1)
+
+A step that takes no input shows no Inputs heading.
+
 ### 2026-11-28 · A published ruleset's Preview shows what it concludes (0.19.0)
 
 For a published ruleset that computes its values, such as 7-1-7, **Configure…**'s Preview now shows the records

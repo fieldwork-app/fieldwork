@@ -82,6 +82,10 @@ Stroup and colleagues, Statistics in Medicine 1989 (historical limits).
 
 ## History
 
+### 2026-12-04 · Run and view this table, first in Result (0.4.2)
+
+**Run and view this table** is the first thing under Result, the same place on every step that makes a table.
+
 ### 2026-12-02 · The same season in earlier years (0.4.0)
 
 Farrington flexible, with its defaults or Noufaily's settings, and the CDC's historical limits, each checked against R's

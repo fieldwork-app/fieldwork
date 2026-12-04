@@ -1,0 +1,107 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "released": "2026-12-04",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "typescriptType": "ParamsByType['space_time_scan']"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "id": "urn:fieldwork:widget:space_time_scan",
+ "nodeType": "space_time_scan",
+ "version": "0.8.1",
+ "title": "Space-time scan",
+ "ports": {
+  "inputs": [
+   {
+    "name": "points",
+    "type": "points"
+   }
+  ],
+  "output": "polygons",
+  "optionalInputs": [],
+  "note": "Takes a point layer of cases, each with a date, and gives back the clusters it reports as circles: one polygon per cluster, carrying its days, places, observed and expected cases, likelihood ratio and p-value."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "GAP, meaning no mapping to an external vocabulary. fw:SpaceTimeScan and fw:ScanCluster are declared in ontology/runtime.ttl with their properties. The receipt names the date column, the unit, the study period, every record not scanned and why, the limits, the replications, the seed and the random stream, and every cluster reported with its counts and p-value.",
+  "emits": {
+   "classes": [
+    "ScanCluster",
+    "SpaceTimeReplay",
+    "SpaceTimeScan"
+   ],
+   "properties": [
+    "analysisDay",
+    "casesScanned",
+    "clusterRank",
+    "dateColumn",
+    "daysScanned",
+    "daysStoppedEarly",
+    "daysTooEarly",
+    "expectedCases",
+    "firstDay",
+    "firstDayAtOrUnder01",
+    "firstDayAtOrUnder05",
+    "lastDay",
+    "logLikelihoodRatio",
+    "longestRunUnits",
+    "monteCarloExceedances",
+    "observedCases",
+    "pValue",
+    "placesInCluster",
+    "placesScanned",
+    "radiusMetres",
+    "randomSeed",
+    "randomStream",
+    "recordsOutsidePeriod",
+    "recordsWithoutDate",
+    "recordsWithoutLocation",
+    "replications",
+    "replicationsRun",
+    "reportsCluster",
+    "scanModel",
+    "stopAfter",
+    "studyEnd",
+    "studyStart",
+    "timeUnit",
+    "windowsScanned"
+   ]
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/catchment-map.ts",
+   "src/core.ts",
+   "src/equations.ts",
+   "src/run-progress.ts",
+   "src/space-time-scan-worker.ts",
+   "src/space-time-scan.ts",
+   "src/kernel.ts",
+   "kernel/src/scan.rs",
+   "src/outbreak-steps-ui.ts"
+  ],
+  "definition": "src/space-time-scan.ts"
+ },
+ "changes": [
+  {
+   "kind": "fixed",
+   "description": "The replay deals its days out to several workers. When one failed, the run said so and the others went on scanning until they finished, seven of them in the test. They are now stopped with it."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "tests/space-time-scan.test.mjs (7 unit checks, the replay and the note among them) and tests/hagelloch-cluster-example.browser.mjs on Chromium, which checks both progress bars, the replay's first flagged day and the reference in References. Lab check 46: the retrospective scan recomputed in numpy; the replay is checked there too (see parity). 0.3.0: tests/hagelloch-cluster-example.browser.mjs plays to 21 November 1861 and finds 32 cases drawn and the day's p = 0.041 in the caption; Chromium. 0.3.1: tests/space-time-scan.test.mjs checks the circles do not change when every longitude is shifted; lab check 46 re-run on the declared 10 cm tie. 0.4.0: tests/space-time-scan.test.mjs (each day's class follows its p; 21 November flagged) and tests/hagelloch-cluster-example.browser.mjs (the key names both classes). 0.5.0: tests/space-time-scan.test.mjs; lab check 46 re-run (Validation Lab a393491): every replay day within the Monte Carlo tolerance of the lab's own p-value from every shuffle, agrees; Chromium. 0.6.0: tests/space-time-scan.test.mjs (the kernel and the script give every cluster the same exceedances and p-value and stop at the same shuffle: Hagelloch retrospective with and without stopping, three replay days, and synthetic cases by week with a radius limit); Chromium. 0.6.1: tests/cluster-rings.test.mjs; Hagelloch's ten clusters: eight at one house are rings, two over 4 and 13 houses are filled.\n\nTHE PREVIEW (2026-11-25). Browser tested on Chromium: tests/settings-previews.browser.mjs asserts ten cases over ten days and both shares at a half coming to five. NOT established: that the period it reports is the period the scan adopts, which would need a test holding both.\n\nTHE ONE-PERIOD MINIMUM (2026-11-25). tests/settings-previews.browser.mjs asserts five days at a tenth reading \"up to 1 day\" on Chromium. NOT established: that every other number in this Preview matches the scan, which would need a test holding both. 0.8.1: tests/scan-replay-stops-on-failure.browser.mjs failed first (7 workers left, now 0); Chromium, 2026-12-04."
+ }
+}
