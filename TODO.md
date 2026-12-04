@@ -160,7 +160,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      inspector-3, Study area 0.15.0: one Configure…, the countries and units' name in the map dialog (History entry
      written; the panel and manual wording changed minimally, for the practitioner to review).
      Appraise works 0.2.1 (the practitioner, 2026-12-04, on Edge for Windows): the decision's reasons stay ticked;
-     Apply with new decisions reminds to back up a project with no copy (History entry written).
+     Apply with new decisions reminds to back up a project with no copy; a tag on each decided work's row (History entry written).
   0. **0.213, first: how fast each worked example loads, and what slows it** (the practitioner, 2026-12-03: *"We should
      time how fast worked examples load and figure out what can slow them down. Speed on the browser, and on a
      browser-based app, and the breadth of things we can do with it, convinces people of the worth of our project."*).

@@ -12,6 +12,14 @@ import type {AppraiseKit} from './appraise-ui.js';
 
 type Params=WorkflowNode<'appraise_works'>['params'];
 const PAGE=50;
+/** What a decided work's tag says, and its tone. A work not screened has none. */
+const STANDING_TAGS:Partial<Record<Standing,{text:string;tone:'included'|'excluded'|'aside'}>>={
+  'awaiting full text':{text:'Included on title and abstract',tone:'included'},
+  'included':{text:'Included',tone:'included'},
+  'excluded at title and abstract':{text:'Excluded at title and abstract',tone:'excluded'},
+  'excluded at full text':{text:'Excluded at full text',tone:'excluded'},
+  'not retrieved':{text:'Not retrieved',tone:'aside'},
+};
 const FILTERS:(Standing|'all')[]=['all','not screened','awaiting full text','not retrieved','included','excluded at title and abstract','excluded at full text'];
 
 export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
@@ -150,8 +158,13 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
         +`<div class="field"><label class="field-label" for="appraise-find">Find by title or DOI</label><input id="appraise-find" value="${esc(typed)}"></div></div>`
         +'<div class="appraise">'
         +`<div class="appraise-list" role="list" aria-label="Works">`+list.slice(0,shown).map(r=>{const k=text(r.key.work);
+            const now=standing(decisions,k),tag=STANDING_TAGS[now];
             return `<button role="listitem" data-appraise-work="${esc(k)}" aria-current="${k===chosen}">${esc(text(r.key.title))}`
-              +`<div class="muted">${esc([text(r.key.year),text(r.key.journal)||text(r.key.venue),standing(decisions,k)].filter(Boolean).join(' · '))}</div></button>`;}).join('')
+              +`<div class="muted">${esc([text(r.key.year),text(r.key.journal)||text(r.key.venue),tag?'':now].filter(Boolean).join(' · '))}</div>`
+              // A TAG ONCE DECIDED (the practitioner, 2026-12-04: "Once Exclude or Include is clicked the article row on the
+              // left panel list of articles should have a tag"). Marked and worded, never by colour alone.
+              +(tag?`<span class="tag appraise-tag appraise-tag-${tag.tone}" data-appraise-tag="${esc(now)}"><span aria-hidden="true">${tag.tone==='excluded'?'\u2715':tag.tone==='included'?'\u2713':'\u2013'} </span>${esc(tag.text)}</span>`:'')
+              +`</button>`;}).join('')
           +(list.length>shown?`<button id="appraise-more">Show ${Math.min(PAGE,list.length-shown)} more of ${(list.length-shown).toLocaleString('en')}</button>`:'')
           +(list.length?'':'<p class="description" style="padding:10px">No work here.</p>')+'</div>'
         +`<div class="appraise-work" data-appraise-chosen="${esc(chosen)}">${workPane(d,!!who)}</div></div>`;

@@ -59,6 +59,30 @@ test('a decision keeps its reasons ticked, and Apply reminds to back up a projec
   await dialog.locator('[data-appraise-work="10.1/a"]').click();
   await expect(dialog.locator('[data-stage="title-abstract"][data-criterion="genre"]')).toBeChecked();
 
+  // A TAG ON THE ROW once a work is decided (the practitioner, 2026-12-04: "Once Exclude or Include is clicked the article
+  // row on the left panel list of articles should have a tag"); none on a work not yet screened.
+  const row=k=>dialog.locator(`[data-appraise-work="${k}"]`);
+  await expect(row('10.1/a').locator('[data-appraise-tag]')).toHaveText('✓ Included on title and abstract');
+  await expect(row('10.1/b').locator('[data-appraise-tag]')).toHaveCount(0);
+  await row('10.1/b').click();
+  await dialog.locator('[data-stage="title-abstract"][data-decide="exclude"]').click();
+  await expect(row('10.1/b').locator('[data-appraise-tag]')).toHaveText('✕ Excluded at title and abstract');
+  // Read at 14 px or more, at AA contrast against the row behind it.
+  for(const k of ['10.1/a','10.1/b']){
+    const tag=row(k).locator('[data-appraise-tag]');
+    const size=await tag.evaluate(e=>parseFloat(getComputedStyle(e).fontSize));
+    expect(size).toBeGreaterThanOrEqual(14);
+    for(const scheme of ['dark','light']){
+      await page.emulateMedia({colorScheme:scheme});
+      const contrast=await tag.evaluate(el=>{
+        const parse=v=>(v.match(/\d+(\.\d+)?/g)||[0,0,0]).slice(0,3).map(Number);
+        const L=c=>{const [r,g,b]=c.map(v=>{const s=v/255;return s<=.03928?s/12.92:((s+.055)/1.055)**2.4;});return .2126*r+.7152*g+.0722*b;};
+        const style=getComputedStyle(el),a=L(parse(style.color)),b=L(parse(style.backgroundColor));
+        return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);});
+      expect(contrast,`${k} in ${scheme}`).toBeGreaterThan(4.5);
+    }
+  }
+
   await dialog.locator('#config-apply').click();
   await expect(dialog).toBeHidden();
   await expect(page.locator('#toast')).toContainText('Back up');

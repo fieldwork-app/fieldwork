@@ -1927,6 +1927,7 @@ tr.detect-signal-row td{font-weight:700}
 .appraise-list button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:none;font-size:15px;color:inherit;cursor:pointer}
 .appraise-list button[aria-current="true"]{background:var(--selected,rgba(80,120,200,.15))}
 .appraise-list .muted,.appraise-work .muted{font-size:14px}
+.appraise-tag{margin-top:6px;letter-spacing:0;color:var(--ink);background:var(--surface-tint-1);border-left:4px solid var(--line)}.appraise-tag-included{border-left-color:var(--accent)}.appraise-tag-excluded{border-left-color:var(--danger)}.appraise-tag-aside{border-left-color:var(--warning)}
 .appraise-work{max-height:calc(100vh - 300px);overflow:auto;font-size:16px;line-height:1.5}
 .appraise-work h4{font-size:18px;margin:0 0 6px}.appraise-work h5{font-size:16px;margin:14px 0 4px}.appraise-abstract{white-space:pre-wrap;margin:10px 0}
 /* THE FULL TEXT, READ AND MARKED (experiment 240): text at 16 px, sections folded, kept passages highlighted in the
