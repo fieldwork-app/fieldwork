@@ -173,10 +173,13 @@ reaches be drawn as separate exposures.
 
 ## History
 
-### 2026-12-04 · An extract is read without a second copy (0.8.3)
+### 2026-12-04 · An extract is read without a second copy, each block no further than it says (0.8.3)
 
 Reading areas from an extract copied it before handing it to the worker, so it was held twice while it was read. It is
 handed over as it is.
+
+Each data block of an extract says how large it is uncompressed, and the format allows at most 32 MiB. A block that
+inflated past that was inflated whole, however far it went; the read now stops there and says the file is damaged.
 
 ### 2026-12-03 · Extract links open Geofabrik's page (0.8.2)
 

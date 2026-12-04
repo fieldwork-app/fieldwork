@@ -70,6 +70,7 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-04 | worker-5: an extract handed to its worker, not copied first (Street network, Polygon layer) | memory | the extract held twice while read, 416 MB more at the largest (the review's figure) | held once: the copy is gone, so the saving is the extract's size | by construction, not measured; 14 extract tests pass | [independent review](independent-review-2026-12-02.md) |
 | 2026-12-04 | worker-6: one isochrone Preview worker at a time | memory | four quick changes of the speed on Snow's isochrone: 4 workers alive at once, each with the network | 1 | Chromium; tests/isochrone-preview-one-worker.browser.mjs failed first | [independent review](independent-review-2026-12-02.md) |
 | 2026-12-04 | worker-7: a replay stops whole when one of its workers fails | memory, leak | Hagelloch's replay, one share made to fail: 7 workers left scanning | 0 | Chromium; tests/scan-replay-stops-on-failure.browser.mjs failed first | [independent review](independent-review-2026-12-02.md) |
+| 2026-12-04 | parser-5: an extract block inflated no further than it declares (Polygon layer) | memory, robustness | a block declaring 10 bytes and holding 1 MB of zeros was inflated whole, then read as nothing | stopped at 10 bytes and refused, saying the file is damaged; the bound is the block's own `raw_size`, or the format's 32 MiB | Node; tests/osm-areas.test.mjs failed first | [independent review](independent-review-2026-12-02.md) |
 
 ## Baselines
 

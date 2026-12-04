@@ -174,7 +174,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      Relate a column 0.16.1 (the gating audit, 2026-12-04): each shift planned once for the same two tables; a shift
      change 1.1 s against 2.6 s on Brazil's sixteen years (History entry written).
      The review's worker findings (History entries written): Raster input 0.17.1 (worker-1, a NetCDF window handed over,
-     not copied twice); Street network 0.15.1 and Polygon layer 0.8.3 (worker-5, an extract not copied before the worker);
+     not copied twice); Street network 0.15.1 and Polygon layer 0.8.3 (worker-5, an extract not copied before the worker; parser-5, a
+     block inflated no further than it declares);
      Network isochrone 0.8.1 (worker-6, one Preview worker at a time); Space-time scan 0.8.1 (worker-7, a replay stops
      whole).
      Manual pages: numbered lists, tables and paragraphs inside a step, code blocks, quotations and repository links
