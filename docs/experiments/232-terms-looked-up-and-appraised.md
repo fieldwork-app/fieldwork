@@ -1,6 +1,6 @@
 # 232 · Terms looked up in a published source, and appraised
 
-_Created 2026-11-24 · Updated 2026-12-02_
+_Created 2026-11-24 · Updated 2026-12-04_
 
 **Status:** asked. The three questions are settled (2026-11-27, below); the literature search is designed, and its
 query translators are built and unit-tested (2026-11-28, below); `find_literature_for_terms` is built (0.1.0,
@@ -915,6 +915,92 @@ hit and nowhere near enough to state a rate. Nothing is known here about what sh
 units resolve, or about coverage of literature from low- and middle-income settings — which is the coverage that
 would matter most and is the likeliest to be thin. Whether a generic client name satisfies Wikimedia's User-Agent
 policy for a tool many people run is unresolved. No worked example uses any of this.
+
+## Appraisal guides by study design, researched 2026-12-04
+
+The practitioner, 2026-12-04: *"It might be also very helpful for literature review for the user to have review guides
+for evidence based practice … For example manual can link to guides for reviewing case control, cohort, randomized
+control, etc. studies. Is this doable with current state of evidence based practice in public health?"*
+
+**Yes.** Every established tool is free to read and free to link. Whether one can be built into the dialog depends on
+its licence, which differs by tool. Read on the publishers' own pages, 2026-12-04; nothing was downloaded. **[NV]**
+marks what could not be confirmed there.
+
+### Which tool for which design
+
+| Design | Tools | Kind | Built in? |
+| --- | --- | --- | --- |
+| Randomised trial | RoB 2 (Cochrane, 2019; cluster and crossover 2021); CASP RCT; JBI RCT (2023) | RoB 2: risk of bias, judged by domain; CASP, JBI: checklists | RoB 2 is CC BY-NC-ND 4.0: verbatim only, and an in-app form may count as an adaptation, so ask first. CASP is CC BY-NC-SA. JBI needs permission |
+| Non-randomised intervention | ROBINS-I V2 (posted 2025-11-20, still a draft) | Risk of bias | CC BY-NC-ND 4.0, as RoB 2 |
+| Cohort, exposure | ROBINS-E (2024); CASP cohort; JBI cohort (2025); Newcastle-Ottawa | Risk of bias; checklists; Newcastle-Ottawa a star score | ROBINS-E CC BY-NC-ND; CASP CC BY-NC-SA; JBI and Newcastle-Ottawa "all rights reserved", link only |
+| Case-control | CASP; JBI; Newcastle-Ottawa | Checklists; star score | As above |
+| Cross-sectional, prevalence | AXIS (BMJ Open 2016); JBI analytical cross-sectional (2026) and prevalence | Checklists | AXIS is CC BY-NC 4.0, its 20 items in the open article's Table 2 |
+| Any quantitative design, public health | EPHPP Quality Assessment Tool (2010); NHLBI study quality tools (2021) | Strong/moderate/weak by component; good/fair/poor | EPHPP: ask, and its official home is not confirmed **[NV]**. NHLBI: a web page, likely public domain as US government work **[NV]** |
+| Qualitative | CASP; JBI (2024) | Checklists | CASP CC BY-NC-SA |
+| Mixed methods | MMAT (2018) | Checklist | Licence **[NV]** |
+| Systematic review | AMSTAR 2 (BMJ 2017); ROBIS; CASP | Confidence rating; risk of bias | AMSTAR 2's article is CC BY 4.0, its supplement's terms **[NV]**; ROBIS: ask |
+| Diagnostic accuracy | QUADAS-3 (Ann Intern Med 2026, supersedes QUADAS-2) | Risk of bias and applicability | Ask |
+| Economic evaluation | CHEC list (2005), not for models; JBI; CASP | Checklists | CHEC for education and research only: ask |
+| Outbreak report | **No appraisal tool exists.** ORION (2007) is a reporting guideline | — | Appraised by its analytic design: cohort or case-control |
+
+### What they are not
+
+- **Reporting guidelines are not appraisal tools.** STROBE says its checklist "is not an instrument to evaluate the
+  quality of observational research"; EQUATOR says the same of all of them. These include CONSORT 2025, STROBE and
+  PRISMA 2020; Appraise works already counts PRISMA's flow.
+- **GRADE** rates the certainty of the whole body of evidence for one outcome, not a single study.
+- So, three kinds of guide:
+  - appraisal and risk-of-bias tools judge one study;
+  - reporting guidelines say what a paper should contain;
+  - GRADE judges the evidence as a whole.
+
+### Scores are discouraged
+
+- The authors of AMSTAR 2, NHLBI and AXIS each advise against adding items into a total.
+- Newcastle-Ottawa is a star score. Reviewers' and authors' overall scores agreed no better than chance (κ = −0.004;
+  Lo, Mertz and Loeb 2014, doi:10.1186/1471-2288-14-45, open, CC BY).
+- Stang's critique (2010) is not confirmed open.
+- This fits how Appraise works already decides: a reason, never a number.
+
+### An open comparison
+
+Ma et al. 2020, *Military Medical Research* 7:7, doi:10.1186/s40779-020-00238-8 (PMC7049186; BMC, very probably
+CC BY **[NV]**), current to December 2019. Its picks:
+
+- RoB 2 for trials;
+- ROBINS-I for non-randomised interventions;
+- Newcastle-Ottawa for cohort and case-control;
+- JBI for cross-sectional and prevalence;
+- QUADAS for diagnostic accuracy, now QUADAS-3;
+- AMSTAR 2 and ROBIS for reviews;
+- CASP for qualitative studies;
+- no single tool for economic evaluations.
+
+### What it would take
+
+1. **Linking from the manual: possible now, for every tool.**
+   - A section in Appraise works' manual, "Appraising a study by its design", with this table's tools as links.
+   - Those links would sit in Fieldwork's open science inventory, and the live-check workflow could watch them.
+2. **Within the dialog, at full text: a guide by design.**
+   - The person names the study's design, and the dialog links its tools.
+   - A judgement is recorded as a reason in their own words, as now.
+   - Nothing reproduced; this needs no permission.
+3. **A tool's questions in the dialog: only under its licence.**
+   - CASP (CC BY-NC-SA) and AXIS (CC BY-NC) allow it, attributed and non-commercial.
+   - Fieldwork is Apache-2.0, which allows commercial reuse, so such content would be kept and labelled apart under
+     its own licence, as non-commercial data already is.
+   - RoB 2 and the ROBINS tools need their authors' agreement first.
+   - JBI, Newcastle-Ottawa, ROBIS, QUADAS-3, CHEC and EPHPP need permission.
+
+### Not established
+
+- **Unread files:** most tools are Word or PDF files, and none was opened, so items, versions inside the files and
+  any terms printed in them are unread.
+- **JBI's copyright page** returned 404. Its "for research purposes only" notice comes from search results **[NV]**.
+- **CASP's site** states CC BY-NC-SA on its referencing page and "All rights reserved" in its footer. The two conflict;
+  ask CASP before reproducing anything.
+- **Which tools field epidemiology training programmes teach** is not established. It would decide the order the guide
+  offers them in.
 
 ## A finding along the way
 
