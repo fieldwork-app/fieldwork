@@ -1,6 +1,6 @@
 # Tabular data
 
-_Created 2026-11-02 · Updated 2026-11-30_
+_Created 2026-11-02 · Updated 2026-12-04_
 
 **A source.** It reads a CSV, Excel or Stata file into a table.
 
@@ -234,6 +234,12 @@ after (`fw:CellEdit`). Experiment 214.
 It does not choose between rows that disagree. The table stays as read until a later step changes it.
 
 ## History
+
+### 2026-12-04 · A card of many columns stays two lines (0.26.3)
+
+On the canvas, a table's card named every one of its columns, so a line list of many columns made a card as long as
+its list. The card now names the columns that fit in two lines, then how many more, such as *id, fall, wamelo_apr2 and
+5 more → alter*. Every column is named in the card's hover box, and in the Inspector's sentence.
 
 ### 2026-11-30 · The palette says wide or long (0.26.2)
 

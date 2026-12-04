@@ -10,7 +10,9 @@ export interface NodeDescription extends Record<string,unknown> {definition:Node
   /** What arrives at each connected port: the port, the kind the source sends, and the source's name. */
   inputsIn?:InputIn[];
   /** Whether the step can take another input, so the blank port is drawn; and what it takes, in words. */
-  canAdd?:boolean;takes?:string;type:NodeType;label:string;subtitle:string;detail:string;status?:string;glow?:boolean;alert?:string}
+  canAdd?:boolean;takes?:string;type:NodeType;label:string;subtitle:string;
+  /** What the subtitle could not hold, for the hover box: every column of a table of many (2026-12-04). */
+  more?:string;detail:string;status?:string;glow?:boolean;alert?:string}
 export interface InputIn {port:string;kind:string;from:string}
 type OperationFlowNode=Node<NodeDescription,'operation'>;
 export interface CanvasAPI {update:(graph:Workflow,selection:string|null|undefined,statuses?:Record<string,string>)=>void;fit:()=>void;zoomIn:()=>void;zoomOut:()=>void;setBusy:(busy:boolean)=>void;
@@ -58,7 +60,7 @@ function OperationNode({id,data,selected}:NodeProps<OperationFlowNode>) {
     {data.subtitle!==t.description&&<div className="node-subtitle">{data.subtitle}</div>}
     {/* ON HOVER INSTEAD (the practitioner, 2026-11-28: "Description can also be on hover"), over the canvas and not in
         the node's height, at 14 px: the browser's own title box draws smaller system text. */}
-    <div className="hover-description" aria-hidden="true">{t.description}</div>
+    <div className="hover-description" aria-hidden="true">{t.description}{data.more&&<span className="hover-more">{data.more}</span>}</div>
     {t.inputs.length>0&&<div className="node-ports">
       {inputsIn.map(({port,kind,from})=>{const symbol=symbolOf(kind),role=roleOf(port);
         return <div className="node-port-row" key={port} title={`${role?`${role}: `:''}${SYMBOL_WORDS[symbol]} from ${from}`}>
