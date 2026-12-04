@@ -296,7 +296,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      practitioner, 2026-12-02: *"There must be some standards for how earth measures are implemented"*): the WGS84
      standard, EPSG:4326, IOGP's guidance, Karney 2013, GeoSPARQL 1.1. Study areas that cross the antimeridian (a box
      from -180 to 180 today). The review's remaining findings: service-worker-3 and 5 to 7, parser-8 and 9, worker-4 and
-     8 to 12, encryption-4 and 5, each with a failing test first. The Overture Maps audit (below), which also says what
+     8 to 12, encryption-4 and 5, each with a failing test first. **A workflow imported into a project joins it**
+     (found 2026-12-04 while fixing Copilot's review of #20; the practitioner: *"Fix in 0.215"*): a workflow file carrying
+     a project id but no workflow key is opened under that project yet is in none of its workflows, so its run never
+     reaches the project's Notes board; a failing test first. The Overture Maps audit (below), which also says what
      each theme would cost in requests and memory; anything it finds worth building goes in a later batch.
      **Overture Maps Transportation as a source of street networks** (the practitioner, 2026-12-03, passing on another
      assistant's suggestion: *"My first choice for a global FieldWork adapter. Its open GeoParquet has road segments and
