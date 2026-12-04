@@ -161,6 +161,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      written; the panel and manual wording changed minimally, for the practitioner to review).
      Appraise works 0.2.1 (the practitioner, 2026-12-04, on Edge for Windows): the decision's reasons stay ticked;
      Apply with new decisions reminds to back up a project with no copy; a tag on each decided work's row (History entry written).
+     Appraise works 0.3.0 (the practitioner, 2026-12-04): each decision kept as it is made, an exception to 186's Apply;
+     Apply gives the decisions made so far to the steps after (History entry written; dialog and panel wording, for review).
      Study area 0.15.1 (the practitioner, 2026-12-04, Edge hung on the open-access example): the map dialog draws on one
      canvas, its visible parts as one layer (History entry written).
      Manual pages: numbered lists, tables and paragraphs inside a step, code blocks, quotations and repository links

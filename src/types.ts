@@ -600,7 +600,9 @@ export interface ParamsByType {
     search?:import('./literature-search.js').LiteratureHistory;searchRef?:string};
   /** APPRAISE WORKS (experiment 232): the decisions, each a person's with who and when, appended and never written over,
    *  kept in the payload store under `appraisalRef`. A run reads them and never reaches a network. */
-  appraise_works:{label:string;includedOnly?:boolean;appraisal?:import('./appraise-works.js').Appraisal;appraisalRef?:string};
+  appraise_works:{label:string;includedOnly?:boolean;appraisal?:import('./appraise-works.js').Appraisal;appraisalRef?:string;
+    /** How many of the decisions the steps after are given, set by Apply; absent, every one. */
+    applied?:number};
   /** ONE OF APPRAISE WORKS' MARTS (2026-11-30): which table to make from the works it appraised. */
   appraised_works_table:{label:string;mart:import('./appraise-marts.js').Mart};
   map_terms_to_vocabulary:{label:string;column:string;

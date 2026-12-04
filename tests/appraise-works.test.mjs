@@ -175,3 +175,17 @@ test('three reports, one included, one excluded on reading, one not retrieved: 2
   assert.equal(standing(old.decisions,'w3'),'not retrieved');
   assert.deepEqual(prismaCounts(old.decisions,['w1','w2','w3']).assessedFullText,2);
 });
+
+// A DECISION IS KEPT AS IT IS MADE; APPLY SETS WHAT THE WAREHOUSE GIVES (the practitioner, 2026-12-04: "Appraise works
+// decision - saved as an exception to usual Apply step. Apply here merely sets the current state of the warehouse").
+// `applied` counts the decisions given to the steps after; the ones made since are kept and not yet given.
+test('the table gives the applied decisions only, and every decision when none is marked applied',()=>{
+  const by={name:'Test Practitioner'};
+  const decisions=[{work:'10.1/a',stage:'title-abstract',decision:'include',reasons:[],by,at:'2026-12-04T10:00:00Z'},
+    {work:'10.1/b',stage:'title-abstract',decision:'exclude',reasons:[],by,at:'2026-12-04T10:01:00Z'}];
+  const input={kind:'data-table',keys:['work'],valueField:'n',rows:[{key:{work:'10.1/a'},value:1},{key:{work:'10.1/b'},value:1}],rowCount:2,missingValueCount:0};
+  const standingOf=params=>appraisedTable({id:'x',type:'appraise_works',params:{label:'A',appraisal:{decisions},...params}},input,'r','s').value.rows.map(r=>r.key.standing);
+  assert.deepEqual(standingOf({applied:1}),['awaiting full text','not screened']);
+  assert.deepEqual(standingOf({applied:0}),['not screened','not screened']);
+  assert.deepEqual(standingOf({}),['awaiting full text','excluded at title and abstract']);
+});

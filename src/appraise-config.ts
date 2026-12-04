@@ -4,7 +4,7 @@
  *  kept with the open identity's name and the time; a changed one is added after the earlier, which stays. */
 import type {WorkflowNode} from './types.js';
 import {openConfigDialog} from './config-dialog.js';
-import {CRITERIA,CRITERION_NAMES,STAGE_NAMES,decide,inForce,keepMark,noteInForce,noteOnMark,prismaCounts,standing,worksOf,type Criterion,type Stage,type Standing} from './appraise-works.js';
+import {CRITERIA,CRITERION_NAMES,STAGE_NAMES,decide,inForce,keepMark,noteInForce,noteOnMark,prismaCounts,standing,worksOf,type Appraisal,type Criterion,type Stage,type Standing} from './appraise-works.js';
 import {fetchFullText,findQuote,licenceName,quoteSelector,type FullText} from './full-text.js';
 import {readJatsText} from './full-text-jats.js';
 import {literatureTable} from './literature-search.js';
@@ -33,7 +33,19 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
     ?literatureTable(upstream,'configure',upstream.id).value:null);
   const whole:Map<string,import('./literature-search.js').Work>=table?worksOf(table):new Map();
   const rows=table?.rows??[];
-  const draft=structuredClone(node.params) as Params;
+  // THE DECISIONS ARE KEPT AS THEY ARE MADE, outside the draft (the practitioner, 2026-12-04: "Appraise works decision -
+  // saved as an exception to usual Apply step. Apply here merely sets the current state of the warehouse"). The draft
+  // holds what Apply sets; closing without it discards nothing that was decided.
+  const draft={label:node.params.label,...(node.params.includedOnly?{includedOnly:true}:{})} as Params;
+  let log=node.params.appraisal,keptAny=false;
+  const keepNow=(next:Appraisal)=>{
+    kit.change(w=>{const p=(w.nodes.find(x=>x.id===nodeId) as WorkflowNode<'appraise_works'>).params;
+      if(p.applied===undefined)p.applied=p.appraisal?.decisions.length??0;
+      p.appraisal=next;});
+    const now=(kit.workflow().nodes.find(x=>x.id===nodeId) as WorkflowNode<'appraise_works'>|undefined)?.params.appraisal;
+    // An edit made during a run is not made: said, so a decision is never taken as kept when it was not.
+    if(JSON.stringify(now)!==JSON.stringify(next))throw new Error('The workflow is running, so this was not kept. Make it again when the run is done.');
+    log=next;keptAny=true;};
   let chosen=rows[0]?String(rows[0].key.work??''):'',filter:Standing|'all'='all',typed='',shown=PAGE,refused='';
   const picks:Record<Stage,{reasons:Set<Criterion>;words:string}>={'title-abstract':{reasons:new Set(),words:''},'full-text':{reasons:new Set(),words:''}};
   const text=(v:unknown)=>v===undefined||v===null?'':String(v);
@@ -41,19 +53,19 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
   // the checkbox for Genre becomes unchecked"). Read from it when a work is chosen and after each decision, so what is
   // ticked is what was decided; cleared, it read as though the reason had not been kept.
   const fill=(d:Params)=>{for(const stage of ['title-abstract','full-text'] as Stage[]){
-    const now=inForce(d.appraisal?.decisions??[],chosen,stage);
+    const now=inForce(log?.decisions??[],chosen,stage);
     picks[stage]={reasons:new Set(now?.reasons??[]),words:now?.words??''};}};
   fill(draft);
   // THE FULL TEXT, READ ON ASKING (experiment 240): held for this dialog only; nothing of it is kept but the passages kept.
   const articles=new Map<string,FullText|'reading'>();
   let selected:{section:number;paragraph:number;start:number;end:number}|null=null,noteDrafts=new Map<string,string>(),listening:AbortController|null=null;
 
-  const listed=(d:Params)=>{const decisions=d.appraisal?.decisions??[],needle=typed.trim().toLowerCase();
+  const listed=(d:Params)=>{const decisions=log?.decisions??[],needle=typed.trim().toLowerCase();
     return rows.filter(r=>{const k=text(r.key.work);
       return (filter==='all'||standing(decisions,k)===filter)&&(!needle||text(r.key.title).toLowerCase().includes(needle)||k.toLowerCase().includes(needle));});};
 
   const stageBox=(d:Params,work:string,stage:Stage,who:boolean)=>{
-    const decisions=d.appraisal?.decisions??[],now=inForce(decisions,work,stage),history=decisions.filter(x=>x.work===work&&x.stage===stage);
+    const decisions=log?.decisions??[],now=inForce(decisions,work,stage),history=decisions.filter(x=>x.work===work&&x.stage===stage);
     const open=stage==='title-abstract'||inForce(decisions,work,'title-abstract')?.decision==='include';
     const pick=picks[stage],off=!open||!who?' disabled':'';
     return `<fieldset class="appraise-stage" data-appraise-stage="${stage}"${open?'':' aria-disabled="true"'}><legend>${STAGE_NAMES[stage]}</legend>`
@@ -100,7 +112,7 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
     return out+esc(para.slice(from));
   };
   const fullTextBox=(d:Params,w:import('./literature-search.js').Work|undefined,doi:string,who:boolean)=>{
-    const state=articles.get(chosen),pmcid=w?.ids?.pmcid,marks=(d.appraisal?.marks??[]).filter(m=>m.work===chosen);
+    const state=articles.get(chosen),pmcid=w?.ids?.pmcid,marks=(log?.marks??[]).filter(m=>m.work===chosen);
     let body='';
     if(!state)body=pmcid||doi?`<p><button class="button" data-appraise-read>Read the full text from Europe PMC</button></p>`
         +'<p class="muted">For open-access articles Europe PMC holds. Nothing of the text is kept but the passages you keep.</p>'
@@ -122,7 +134,7 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
     }
     const found=(m:typeof marks[number])=>state&&state!=='reading'&&state.status==='read'
       ?state.article.sections.some(sec=>sec.title===m.section&&sec.paragraphs.some(p=>findQuote(p,m.selector)>=0)):null;
-    const kept=marks.length?'<h5>Passages kept from this work</h5>'+marks.map(m=>{const note=noteInForce(d.appraisal,m.id),f=found(m);
+    const kept=marks.length?'<h5>Passages kept from this work</h5>'+marks.map(m=>{const note=noteInForce(log,m.id),f=found(m);
       return `<figure class="appraise-kept" data-mark="${esc(m.id)}"><blockquote>“${esc(m.selector.exact)}”</blockquote>`
         +`<figcaption class="muted">${esc(m.section)} · kept by ${esc(m.by.name)}, ${esc(m.at.slice(0,16).replace('T',' '))} UTC · ${esc(licenceName(m.licence))}`
           +(f===null?'':f?' · found again in this copy':' · <strong>not found in this copy of the text</strong>')+'</figcaption>'
@@ -141,10 +153,10 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
           ?'Nothing to appraise yet: search for the works first. Open <strong>Find literature for each term</strong>, press Configure…, and Search.'
           :upstream?'Run the workflow once, so this step can read the works it is given.'
           :'Connect <strong>Find literature for each term</strong> to this step, and search for the works first.')+'</p></div>'};
-      const who=kit.identity(),decisions=d.appraisal?.decisions??[];
+      const who=kit.identity(),decisions=log?.decisions??[];
       const c=prismaCounts(decisions,rows.map(r=>text(r.key.work)));
       const list=listed(d);
-      const settings=(who?`<p class="standard-sentence">Deciding as <strong>${esc(who.name)}</strong>. Each decision is kept with your name and the time.</p>`
+      const settings=(who?`<p class="standard-sentence">Deciding as <strong>${esc(who.name)}</strong>. Each decision is kept as you make it, with your name and the time; <strong>Apply</strong> gives the decisions made so far to the steps after this one.</p>`
           :'<p class="standard-sentence" data-appraise-identity><strong>Open your identity first:</strong> a decision is a person’s, and is kept with their name. '
             +'<button class="button" id="appraise-open-identity">Open identity</button></p>')
         +`<p class="standard-sentence" data-appraise-counts>${c.works.toLocaleString('en')} works: ${c.screened.toLocaleString('en')} screened, `
@@ -197,15 +209,15 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
         const state=articles.get(chosen);
         if(!selected||!state||state==='reading'||state.status!=='read')return;
         const sec=state.article.sections[selected.section]!,para=sec.paragraphs[selected.paragraph]!;
-        try{d.appraisal=keepMark(d.appraisal,{work:chosen,pmcid:state.article.pmcid,section:sec.title,
-          selector:quoteSelector(para,selected.start,selected.end),licence:state.article.licence,read:kit.now().toISOString()},kit.identity(),kit.now().toISOString());refused='';}
+        try{keepNow(keepMark(log,{work:chosen,pmcid:state.article.pmcid,section:sec.title,
+          selector:quoteSelector(para,selected.start,selected.end),licence:state.article.licence,read:kit.now().toISOString()},kit.identity(),kit.now().toISOString()));refused='';}
         catch(e){refused=e instanceof Error?e.message:String(e);}
         selected=null;document.getSelection()?.removeAllRanges();redraw();
       });
       root.querySelectorAll<HTMLTextAreaElement>('[data-mark-note]').forEach(t=>t.addEventListener('input',()=>noteDrafts.set(t.dataset.markNote!,t.value)));
       root.querySelectorAll<HTMLButtonElement>('[data-keep-mark-note]').forEach(b=>b.addEventListener('click',()=>{
         const id=b.dataset.keepMarkNote!;
-        try{d.appraisal=noteOnMark(d.appraisal,id,noteDrafts.get(id)??root.querySelector<HTMLTextAreaElement>(`[data-mark-note="${id}"]`)?.value??'',kit.identity(),kit.now().toISOString());
+        try{keepNow(noteOnMark(log,id,noteDrafts.get(id)??root.querySelector<HTMLTextAreaElement>(`[data-mark-note="${id}"]`)?.value??'',kit.identity(),kit.now().toISOString()));
           noteDrafts.delete(id);refused='';}
         catch(e){refused=e instanceof Error?e.message:String(e);}
         redraw();}));
@@ -222,18 +234,19 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
       root.querySelectorAll<HTMLTextAreaElement>('textarea[data-stage]').forEach(t=>t.addEventListener('input',()=>{picks[t.dataset.stage as Stage].words=t.value;}));
       root.querySelectorAll<HTMLButtonElement>('[data-decide]').forEach(b=>b.addEventListener('click',()=>{
         const stage=b.dataset.stage as Stage,pick=picks[stage];
-        try{d.appraisal=decide(d.appraisal,{work:chosen,stage,decision:b.dataset.decide as 'include'|'exclude'|'not-retrieved',reasons:[...pick.reasons],words:pick.words},
-          kit.identity(),kit.now().toISOString());refused='';fill(d);}
+        try{keepNow(decide(log,{work:chosen,stage,decision:b.dataset.decide as 'include'|'exclude'|'not-retrieved',reasons:[...pick.reasons],words:pick.words},
+          kit.identity(),kit.now().toISOString()));refused='';fill(d);}
         catch(e){refused=e instanceof Error?e.message:String(e);}
         redraw();}));
     },
+    // APPLY GIVES THE DECISIONS KEPT SO FAR to the steps after, with which works they are given.
     apply:d=>{listening?.abort();
-      const decided=JSON.stringify(d.appraisal??null)!==JSON.stringify(node.params.appraisal??null);
       kit.change(w=>{
         const params=(w.nodes.find(x=>x.id===nodeId) as WorkflowNode<'appraise_works'>).params;
         if(d.includedOnly)params.includedOnly=true;else delete params.includedOnly;
-        if(d.appraisal)params.appraisal=d.appraisal;
+        delete params.applied;
       });
-      if(decided)kit.remindBackup();},
+      if(keptAny)kit.remindBackup();},
+    onClose:()=>{listening?.abort();if(keptAny)kit.remindBackup();},
   },esc);
 }

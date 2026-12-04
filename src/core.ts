@@ -1022,6 +1022,9 @@ export function validateWorkflow(raw:unknown):Workflow {
         ||!['include','exclude','not-retrieved'].includes(d.decision)||(d.decision==='not-retrieved'&&d.stage!=='full-text')
         ||!Array.isArray(d.reasons)||d.reasons.some((r:unknown)=>typeof r!=='string')||typeof d.by?.name!=='string'||typeof d.at!=='string')))
         throw new Error('Appraise works holds a decision it cannot read.');
+      const applied=n.params.applied;
+      if(applied!==undefined&&(!Number.isInteger(applied)||applied<0||applied>(decisions?.length??0)))
+        throw new Error('Appraise works says more decisions are applied than it holds.');
       // KEPT PASSAGES AND THE NOTES FROM THEM (experiment 240): each a selector's words with who marked it, and when.
       const marks=n.params.appraisal?.marks,notes=n.params.appraisal?.markNotes;
       if(marks!==undefined&&(!Array.isArray(marks)||marks.some(m=>!m||typeof m.id!=='string'||typeof m.work!=='string'||typeof m.section!=='string'

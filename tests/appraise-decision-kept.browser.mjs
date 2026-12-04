@@ -21,7 +21,7 @@ const workflow={schema:'fieldwork/workflow/1',name:'Appraise',nodes:[
   edges:[{id:'a',from:'terms',to:'lit',port:'terms'},{id:'b',from:'lit',to:'appraise',port:'works'}]};
 
 test.use({serviceWorkers:'block'});
-test('a decision keeps its reasons ticked, and Apply reminds to back up a project with no copy',async({page})=>{
+test('a decision keeps its reasons ticked, is kept as it is made, and Apply gives the decisions to the steps after',async({page})=>{
   test.setTimeout(120000);
   const errors=collectPageErrors(page);
   await page.goto('/');await page.evaluate(()=>localStorage.clear());
@@ -83,8 +83,24 @@ test('a decision keeps its reasons ticked, and Apply reminds to back up a projec
     }
   }
 
-  await dialog.locator('#config-apply').click();
+  // KEPT AS MADE, GIVEN ON APPLY (the practitioner, 2026-12-04: "Appraise works decision - saved as an exception to usual
+  // Apply step. Apply here merely sets the current state of the warehouse"). Closed without Apply, nothing is asked and
+  // both decisions are on the node; the steps after are given none of them until Apply.
+  const params=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id==='appraise').params);
+  // The decisions themselves are held by digest, apart from the workflow (appraisalRef).
+  expect((await params()).appraisalRef).toBeTruthy();
+  expect((await params()).applied).toBe(0);
+  await dialog.locator('#config-close').click();
   await expect(dialog).toBeHidden();
   await expect(page.locator('#toast')).toContainText('Back up');
+  await expect(page.locator('#inspector-content')).toContainText('2 decisions on 2 works');
+  await expect(page.locator('#inspector-content')).toContainText('2 decisions not yet applied');
+  await page.locator('#inspector-content #configure-step').click();
+  await expect(dialog.locator('[data-appraise-work="10.1/a"] [data-appraise-tag]')).toHaveText('✓ Included on title and abstract');
+  await dialog.locator('#config-apply').click();
+  await expect(dialog).toBeHidden();
+  expect((await params()).applied).toBeUndefined();
+  await expect(page.locator('#inspector-content')).toContainText('2 decisions on 2 works');
+  await expect(page.locator('#inspector-content')).not.toContainText('not yet applied');
   expect(errors).toEqual([]);
 });

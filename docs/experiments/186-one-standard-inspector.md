@@ -140,6 +140,20 @@ observations, Clipped raster, Find health facilities and Cases by period; Clippe
 links beyond the three in section 5; Settings texts of more than one sentence on 14 widgets, whose wording is the
 practitioner's. The audit's findings name each.
 
+## An exception to "nothing changes the workflow until Apply", 2026-12-04
+
+The practitioner, of Appraise works: *"Appraise works decision - saved as an exception to usual Apply step. Apply here
+merely sets the current state of the warehouse."* A screening decision is a dated record with a person's name, not a
+setting to try and take back, and a reviewer works through hundreds in one sitting: a dialog closed without Apply had
+discarded them all. So each decision, kept passage and note is written to the step as it is made, and closing asks
+nothing. Apply keeps its place in the footer and sets what the step gives the steps after: the decisions made so far
+(experiment 232's warehouse, whose marts are the Appraisal summaries). The step records how many it has given
+(`applied`), and its panel says how many are not yet. The rest of the dialog standard is unchanged for it.
+`tests/appraise-decision-kept.browser.mjs`, Chromium.
+
+**Not established:** whether a second widget will want the same, or whether the panel's count of decisions not yet
+applied is read as intended.
+
 ## What would close it
 
 The practitioner, 2026-11-08: *"moving them to the standard is how we close 186."* So 186 closes when **every widget

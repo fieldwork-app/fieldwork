@@ -40,7 +40,10 @@ not retrieved, excluded at full text, or included. A work you have not decided i
    a few minutes.
 8. Changed your mind? Decide again. The new decision is the one in force, and the earlier one stays, listed under the
    stage.
-9. **Give the included works only** makes the table hold only the included works. Press **Apply**, then run.
+9. **Give the included works only** makes the table hold only the included works.
+10. Each decision, passage and note is kept as you make it, and closing the dialog loses none of them. The steps after
+    this one are given the decisions made up to the last **Apply**: press **Apply**, then run. Until then the panel says
+    how many decisions are not yet applied.
 
 The Result says how many works were screened, excluded at each stage and included, how many reports were sought in full
 and how many of those were not retrieved, the reasons for exclusion at full
@@ -61,6 +64,12 @@ duplicate not caught by DOI. A full text you could not get is not one of them: i
 - It does not check that a DOI leads to the work it names.
 
 ## History
+
+### 2026-12-04 · A decision is kept as it is made; Apply gives the decisions to the steps after (0.3.0)
+
+Each decision, kept passage and note is kept when it is made, not when **Apply** is pressed, so closing the dialog
+loses none of them. **Apply** gives the decisions made so far to the steps after this one, and the panel says how many
+are not yet applied. The reminder to back up comes when the dialog closes.
 
 ### 2026-12-04 · A decision keeps its reasons ticked, a tag on each decided work, and a reminder to back up (0.2.1)
 

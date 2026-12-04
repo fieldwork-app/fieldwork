@@ -147,10 +147,18 @@ export function prismaCounts(decisions:readonly Decision[],works:readonly string
 export const APPRAISAL_COLUMNS=['title_abstract','title_abstract_reasons','full_text','full_text_reasons','standing','decided_by'] as const;
 
 /** THE STEP ITSELF: the works with their decisions, every work or the included only, and the receipt with the counts. */
+/** THE DECISIONS THE STEPS AFTER ARE GIVEN (the practitioner, 2026-12-04: "Appraise works decision - saved as an exception
+ *  to usual Apply step. Apply here merely sets the current state of the warehouse"). Each decision is kept as it is made;
+ *  Apply gives those made so far. Absent, every decision is given, as before. */
+export const appliedDecisions=(params:{appraisal?:Appraisal;applied?:number}):Decision[]=>{
+  const all=params.appraisal?.decisions??[];return params.applied===undefined?all:all.slice(0,params.applied);};
+/** How many decisions are kept and not yet given. */
+export const notYetApplied=(params:{appraisal?:Appraisal;applied?:number}):number=>
+  (params.appraisal?.decisions.length??0)-appliedDecisions(params).length;
 export function appraisedTable(node:WorkflowNode<'appraise_works'>,input:DataTable,runId:string,sourceNodeId:string):{value:DataTable;receipt:Receipt}{
   if(!input?.keys?.includes('work'))
     throw new Error('Connect a table of works, as Find literature for each term gives: it has no work column to appraise by.');
-  const decisions=node.params.appraisal?.decisions??[];
+  const decisions=appliedDecisions(node.params);
   const keys=input.rows.map(r=>String(r.key.work??''));
   const counts=prismaCounts(decisions,keys);
   const rows=input.rows.map(row=>{
