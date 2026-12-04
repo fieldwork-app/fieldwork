@@ -76,9 +76,9 @@ const committed=(tx:IDBTransaction):Promise<void>=>new Promise((resolve,reject)=
   tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);
   tx.onabort=()=>reject(tx.error??new Error('The write was rolled back.'));});
 
-/** Keep a run for its workflow, replacing the one before, matched later against `compared` (the workflow as a reload
+/** Keep a run for its workflow, replacing the one before, matched later by `fingerprint` (of the workflow as a reload
  *  reads it). False when the device refused it; the one before is gone either way, since it no longer describes it. */
-export async function keepRun(key:string,ran:Workflow,run:WorkflowRun,build:string|undefined,compared:Workflow=ran,at=new Date().toISOString()):Promise<boolean>{
+export async function keepRun(key:string,ran:Workflow,run:WorkflowRun,build:string|undefined,fingerprint=runFingerprint(ran),at=new Date().toISOString()):Promise<boolean>{
   const db=await database();
   if(!db)return false;
   const {skeleton,parts}=splitRun(run);
@@ -86,7 +86,7 @@ export async function keepRun(key:string,ran:Workflow,run:WorkflowRun,build:stri
     const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE);
     store.delete(key);store.delete(partsOf(key));
     parts.forEach((part,i)=>store.put(part,partKey(key,i)));
-    store.put({fingerprint:runFingerprint(compared),build,at,workflow:ran,skeleton,parts:parts.length} satisfies Manifest,key);
+    store.put({fingerprint,build,at,workflow:ran,skeleton,parts:parts.length} satisfies Manifest,key);
     await committed(tx);
     return true;
   }catch{

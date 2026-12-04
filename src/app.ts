@@ -156,7 +156,7 @@ import {resolveLayerSymbol,markPath,FIGURE_ROLE} from './presentation.js';
 import {EXAMPLE_TEMPLATES,hasExampleTemplate,EXAMPLE_KEYS,WORKED_EXAMPLE_KEYS} from './example-templates.js';
 import {templateFrom} from './workflow-template.js';
 import {blankWorkflow,newStudyArea,studyAreaN3,quadToN3,areaSvg,validateDrawnGeometry,storageRefusal,STORAGE_QUOTA_BYTES} from './study-area.js';
-import {keepRun,keptRun,forgetRunsExcept} from './kept-runs.js';
+import {keepRun,keptRun,forgetRunsExcept,runFingerprint} from './kept-runs.js';
 import {loadPayloads,putPayload,dropPayload,cachedPayload,cachedPayloads,payloadStoreKind,heldPayloadBytes,onStoreDegraded} from './payload-store.js';
 import {openStudyAreaEditor} from './study-area-map.js';
 import {newAreaMeasurement,formatArea,AREA_UNITS} from './area-measurement.js';
@@ -696,13 +696,11 @@ const runsByWorkflow=new Map<string,{run:WorkflowRun; workflow:Workflow}>();
 
 /** KEEP THE RUN ON THIS DEVICE, after it is on screen: writing a large run takes the main thread for a moment, and the
  *  practitioner should see the results first. Pruned to the workflows this device still holds. */
-function keepLastRun(ran:Workflow,run:WorkflowRun):void{
+function keepLastRun(ran:Workflow,run:WorkflowRun,fingerprint:string|undefined):void{
   const key=storageKey(ran);
-  if(!key)return;
-  // COMPARED AS IT WILL BE READ BACK: a reload validates the saved workflow, which fills in defaults a template leaves
-  // out (a layer's spatial reference, a map's basemap), so the run is matched against the validated form.
-  setTimeout(()=>{let compared:Workflow;try{compared=validateWorkflow(structuredClone(ran));}catch{return;}
-    void keepRun(key,ran,run,runningBuild,compared).then(kept=>{
+  if(!key||fingerprint===undefined)return;
+  setTimeout(()=>{
+    void keepRun(key,ran,run,runningBuild,fingerprint).then(kept=>{
     // The workspace's own keys, read raw: the hydrating reader leaves out a workflow whose shared data is not in hand.
     if(kept)try{void forgetRunsExcept(new Set([key,...Object.keys(JSON.parse(localStorage.getItem(WORKSPACES)||'{}'))]));}catch{/* kept */}});},0);
 }
@@ -3953,7 +3951,12 @@ async function run(){if(busy)return;
   // the image; Run said "Run failed". It now says what it waits for, as Run workflows does, and points at the step.
   {const waiting=workflow.nodes.find(n=>n.type==='map_image_input'&&(n as WorkflowNode<'map_image_input'>).params.offered&&!(n as WorkflowNode<'map_image_input'>).params.image?.width);
    if(waiting){runIncomplete=true;showIncomplete(new IncompleteWorkflow(`${waiting.params.label||'The map image'} is not placed yet. Choose the image and place it in Configure\u2026, then run.`,waiting.id));render();return;}}
-  busy=true;runStartedAt=performance.now();statuses={};stoppedWhy=null;justFinished.clear();lastRunMs=null;keptRunAt=null;/* THE LAST RUN'S RASTER IS LET GO AS THIS ONE STARTS (2026-11-17): held while the next run loaded its own, two windows were in memory at once, measured on Nigeria at 100 m. */if(result?.outputs.some(o=>o.raster)){result=null;renderResults();}{const key=storageKey(workflow);if(key&&runsByWorkflow.get(key)?.run.outputs.some(o=>o.raster))runsByWorkflow.delete(key);}render();try{await fillPlacedImages();}catch(e){busy=false;queueMicrotask(runSettled);toast(errorMessage(e),{tone:'failure'});runFailed=true;render();return;}const snapshot=structuredClone(workflow);const started=performance.now();try{const next=await executeWorkflow(snapshot,reason,(id,state)=>{statuses[id]=state;if(state==='done'){justFinished.add(id);setTimeout(()=>{justFinished.delete(id);if(!busy||statuses[id]==='done')flow?.update(playbackView(),selected,statuses);},FINISH_GLOW_MS);}flow?.update(playbackView(),selected,statuses);});lastRunMs=performance.now()-started;
+  busy=true;runStartedAt=performance.now();statuses={};stoppedWhy=null;justFinished.clear();lastRunMs=null;keptRunAt=null;/* THE LAST RUN'S RASTER IS LET GO AS THIS ONE STARTS (2026-11-17): held while the next run loaded its own, two windows were in memory at once, measured on Nigeria at 100 m. */if(result?.outputs.some(o=>o.raster)){result=null;renderResults();}{const key=storageKey(workflow);if(key&&runsByWorkflow.get(key)?.run.outputs.some(o=>o.raster))runsByWorkflow.delete(key);}render();try{await fillPlacedImages();}catch(e){busy=false;queueMicrotask(runSettled);toast(errorMessage(e),{tone:'failure'});runFailed=true;render();return;}const snapshot=structuredClone(workflow);const started=performance.now();
+  // COMPARED AS IT WILL BE READ BACK: a reload validates the saved workflow, which fills in defaults a template leaves out
+  // (a layer's spatial reference, a map's basemap), so the kept run is matched on the run's own validated copy, taken
+  // before it runs. Validating a second copy for this cost about 4 s after a run of 250,000 points (0.213).
+  let fingerprint:string|undefined;
+  try{const next=await executeWorkflow(snapshot,reason,(id,state)=>{statuses[id]=state;if(state==='done'){justFinished.add(id);setTimeout(()=>{justFinished.delete(id);if(!busy||statuses[id]==='done')flow?.update(playbackView(),selected,statuses);},FINISH_GLOW_MS);}flow?.update(playbackView(),selected,statuses);},validated=>{fingerprint=runFingerprint(validated);});lastRunMs=performance.now()-started;
     // THE CANVAS CAN MOVE WHILE A RUN IS IN FLIGHT, and this run is then nobody's results.
     //
     // `renderResults` discards a result whose workflow is no longer the open one -- the rule
@@ -3977,7 +3980,7 @@ async function run(){if(busy)return;
     // `snapshot` and not necessarily the one now open -- the same distinction `stillOurs` makes
     // just above, for the same reason.
     rememberRunNotes(snapshot,next);
-    keepLastRun(snapshot,next);
+    keepLastRun(snapshot,next,fingerprint);
     renderResults();const issues=dataIssueNotice(next);
   // "we must surface the issue on the widget as a toast message that I can then read and close"
   // -- the practitioner, 2026-10-16. A run that quietly bands a third of its records Unrecorded

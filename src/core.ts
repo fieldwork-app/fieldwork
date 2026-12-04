@@ -1327,8 +1327,11 @@ export function tablesOfRun(workflow:Workflow,values:Map<string,unknown>):Record
         tables[nodeId]=outputOf(n)==='points'?pointsAsTable(value as never):polygonsAsTable(value as never);}
   return tables;
 }
-export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProgress:(id:string,status:'running'|'done'|'failed')=>void=()=>{}):Promise<WorkflowRun> {
+export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProgress:(id:string,status:'running'|'done'|'failed')=>void=()=>{},
+  onValidated?:(validated:Workflow)=>void):Promise<WorkflowRun> {
   workflow=validateWorkflow(workflow);
+  // The validated form, as a reload reads it back, for the caller to fingerprint before anything runs (kept-runs.ts).
+  onValidated?.(workflow);
   const runId=crypto.randomUUID(), receipts:Receipt[]=[];
   // What each deduplication found, so the node can show the band it is waiting on.
   const linkages:Record<string,DeduplicateResult>={};

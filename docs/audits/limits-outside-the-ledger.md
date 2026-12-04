@@ -117,6 +117,20 @@ The tab did not fail. What grows is the output, so the next brink is a map or a 
 the count of origins. `tests/caps-removed-after-the-brink.test.mjs` runs each step one past its old number; it failed
 on all three before the change. Not established: the map or table drawing that output; WebKit.
 
+**The map with many points, 2026-12-03**, Chromium, a workflow of one point layer read inline into an interactive map
+and a figure (synthetic points spread over a study area):
+
+| Points | Read | Run | Interactive map drawn | Figure drawn | Heap |
+| --- | --- | --- | --- | --- | --- |
+| 100,000 | 2.9 s | 10.4 s | 19.9 s, on the graphics card | 18.3 s, as one merged shape | 949 MB |
+| 250,000 | 5.0 s | 21.9 s | 23.8 s, on the graphics card | 49.1 s | 1,530 MB |
+
+Neither crashed. A point layer read from a file stops at 250,000 features, which is the ledger's `point-records`
+(measured, experiment 175), and says so; 400,000 and 1 million were refused there. After the 250,000-point run the page
+did not answer for about 36 s while the results and the map were prepared (one run, the machine under other load).
+Not established: a computed layer past 250,000 points (Reachable junctions can give 396,000 from 1,000 origins) on the
+map; WebKit.
+
 ## Capacity and time limits
 
 | Limit | File | Value | At the limit | Origin |
