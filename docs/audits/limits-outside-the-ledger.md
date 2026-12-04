@@ -149,13 +149,40 @@ Time grows with rules times subjects; memory does not. Nothing crashed: past the
 2026-12-03: the ceiling stays** (the practitioner: *"Rule ceiling keep limits."*), as a guard on waiting, at 64. Not established: the
 reasoner in a browser worker; rules that join subjects to each other, which would grow faster.
 
+### 2026-12-04: `DRAWN_LINE_LIMIT` and `MAX_FACILITY_RECORDS` pushed
+
+The two 0.213 left for 0.214 (the practitioner, 2026-12-03: *"For drawn line limit, etc, next batch."*). Neither is
+changed here: the brink is recorded, and what each becomes is the practitioner's.
+
+**Drawn lines.** A Line layer holding N lines drawn by hand, 20 positions each, with a Map, imported as a workflow file,
+run, and its drawing map opened in Configure… with every line drawn (an SVG path for the line and one for its arrowheads).
+Chromium, development Mac, 2026-12-04, against the local server. The 200-line cap refuses only a new line; a layer
+holding more opens, so no cap was lifted for the trial.
+
+| Lines | Workflow file | Import | Run | Drawing map opened | Heap |
+| --- | --- | --- | --- | --- | --- |
+| 200 | 0.1 MB | 0.0 s | 0.1 s | 0.6 s | 61 MB |
+| 2,000 | 1.5 MB | 0.2 s | 0.1 s | 0.8 s | 133 MB |
+| 10,000 | 7.4 MB | 0.6 s | 0.5 s | 2.6 s | 274 MB |
+| 50,000 | 37.3 MB | 3.1 s | 2.5 s | 37.1 s | 924 MB |
+| 100,000 | about 75 MB | | | the page did not answer a click within 30 s | |
+
+So the drawing map, not the storage the TODO guessed, is where it gives: usable to about 10,000, slow at 50,000. 200
+stays a judgement about drawing by hand, two orders of magnitude below that.
+
+**Facility records.** The cap is checked on what a source returned, before the records are read. Reading and placing N
+records inside a 1,000-vertex outline (`parseFacilityRecords`), Node 22, 2026-12-04: 20,000 in 0.07 s; 250,000 in 0.72 s
+(154 MB); 1 million in 2.9 s (644 MB); 2 million in 6.1 s (1.0 GB). Reading is not the brink. What follows is: the
+facilities are points, and the map was measured with 250,000 points in 0.213 (drawn in 23.8 s, 1.5 GB). The sources
+themselves were not pushed: an Overpass answer or a country export of that size was not fetched.
+
 ## Capacity and time limits
 
 | Limit | File | Value | At the limit | Origin |
 | --- | --- | --- | --- | --- |
 | `MAX_LAYER_VERTICES` | polygon-layer.ts | 6,000,000 | Refuses the file | Pushed 2026-12-03 (below); set at 6 million by the practitioner, declared in the ledger. Was 1,000,000, chosen |
 | `MAX_FRICTION_CELLS` | friction-travel.ts | 16,000,000 | Refuses; the dialog warns first | Measured 2026-11-24, again 2026-12-02 |
-| `MAX_FACILITY_RECORDS` | health-facilities.ts | 20,000 | Refuses; asks for a smaller study area | Chosen, no comment |
+| `MAX_FACILITY_RECORDS` | health-facilities.ts | 20,000 | Refuses; asks for a smaller study area | Chosen, no comment; pushed 2026-12-04 (above): reading is not the brink, the map's 250,000 points is |
 | `POINT_LIMIT` | chart-points.ts | 250,000 | Refuses; asks to select rows | Copies `MAX_TABLE_ROWS` (measured, experiment 175) |
 | `MAX_STRATA` | two-by-two-strata.ts | 1,024 | Adjusted estimates unavailable, with the reason | Copies the kernel's `MAX_STRATA` |
 | `OPENALEX_KEYLESS_LIMIT` | literature-search.ts | 10,000 works | Stops paging; says a key gives the rest | The service's keyless limit, measured 2026-11-30 |
@@ -163,7 +190,7 @@ reasoner in a browser worker; rules that join subjects to each other, which woul
 | `MAX_SNAP_SITES` | network-snap.ts | | | Chosen, no comment; removed 2026-12-03 (below) |
 | `MAX_ORIGINS` | reachable-nodes.ts | | | Chosen, no comment; removed 2026-12-03 (below) |
 | `TYPED_ROWS` | data-table-ui.ts | 500 | Refuses; the field says so | Chosen with the practitioner, 2026-11-23 |
-| `DRAWN_LINE_LIMIT` | line-draw.ts | 200 | Refuses; points to a file | Chosen |
+| `DRAWN_LINE_LIMIT` | line-draw.ts | 200 | Refuses; points to a file | Chosen; pushed 2026-12-04 (above): the drawing map slows past 10,000 lines |
 | `RULE_CEILING` | authored-rules.ts | 64 N3 rules | Refuses | Chosen, above the largest shipped (7); kept after the trial (2026-12-03) |
 | `MAX_BUFFER_M` | area-buffer.ts | 50 km | Refuses | Chosen; raised from 5 km, 2026-10-12 |
 | `MAX_POLYGON_LAYERS` | polygon-layers.ts | 6 | Refuses | Chosen, 2026-11-13 |

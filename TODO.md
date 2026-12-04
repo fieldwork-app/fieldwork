@@ -191,6 +191,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      Appraise works 0.4.0 (experiment 240, step 4): kept passages are quotes on the Notes board, their notes the
      person's notes about them, both citing the work, which is in References (History entry written; manual sentence and
      240's step 4 section for review).
+     `DRAWN_LINE_LIMIT` and `MAX_FACILITY_RECORDS` pushed (the limits audit): the drawing map opens 10,000 lines in
+     2.6 s and 50,000 in 37 s, and stops answering at 100,000; facility records read at 2 million in 6 s, so the map's
+     250,000 points is their brink. Both caps unchanged, for the practitioner to decide. The other capacity limits in the
+     audit are not yet pushed: Map and Polygon layers' port counts, Manage layers' 24, a label's 60 characters, the
+     buffer's 50 km and Two-by-two's 12 exposure levels.
      A project backup carries data more than one step reads once, by digest, beside the workflows (no widget; a release
      note): the open-access example's workflow three times in one project, 151.8 MB before and 50.6 MB after. A PDF or
      raster window two workflows attach is still in each one's bundle. A Node script or test that reads a project file's
