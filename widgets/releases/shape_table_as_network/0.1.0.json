@@ -13,7 +13,7 @@
   "planClass": "http://www.w3.org/ns/prov#Plan",
   "validationStatus": "application-only",
   "shaclShapes": [],
-  "note": "What one row is (links or membership), the columns naming the ends or the member and its group, an optional weight, the direction, the counting (full or fractional), an optional name column and what to do with a member whose identifier is empty, what the step gives (nodes or links), and the layout seed."
+  "note": "What one row is (links or membership), the columns naming the ends or the member and its group, an optional weight, the direction, the counting (full or fractional), a second identifier column for a member whose first is empty, an optional name column and what to do with a member whose identifier is empty, what the step gives (nodes or links), and the layout seed."
  },
  "ports": {
   "inputs": [
@@ -53,8 +53,10 @@
     "nodeCount",
     "nodesByIdentifier",
     "nodesByName",
+    "nodesBySecondIdentifier",
     "rowsLeftOut",
     "rowsWithoutLink",
+    "secondIdentifierColumn",
     "toColumn",
     "weightColumn"
    ]

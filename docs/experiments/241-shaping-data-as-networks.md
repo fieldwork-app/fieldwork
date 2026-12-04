@@ -87,6 +87,31 @@ and PubMed Central): 1,318 works carry their authors, 4,937 author rows in all. 
 be joined by name only, and nearly a third of authors would fall out of the institution and country networks: each
 network must say how many it left out.
 
+**OpenAlex's own IDs, 2026-12-04** (the practitioner: *"Can we assign a UUID also for authors and organizations so
+those without ORCIDs and RORs can still be joined with other tables?"*). A UUID minted by Fieldwork would join only
+inside Fieldwork, and could not say whether two authors of one name are one person: minted per name, it is the name.
+OpenAlex already gives every author and institution it matched an ID of its own, which joins with OpenAlex, with
+others' exports and with a later search, and Find literature was dropping it. Measured that day on OpenAlex with the
+project's key, on a search broader than the practitioner's (*bats AND (mine OR mines OR miners OR mining)*, the first
+5,000 of 33,346 works by relevance; the 1,380-work project was no longer to hand):
+
+| | Rows | OpenAlex ID | ORCID or ROR | OpenAlex ID and no ORCID or ROR |
+| --- | --- | --- | --- | --- |
+| Authors | 21,989 | 21,125 (96%) | 15,469 ORCID (70%) | 5,726 (26%) |
+| Institutions | 24,394 | 24,394 (100%) | 24,394 ROR (100%) | 0 |
+
+So OpenAlex's ID moves about a quarter of author rows from their name to an identifier, and adds nothing for
+institutions: every institution OpenAlex names has a ROR. The institution gap is elsewhere: 4,177 author rows (19%)
+name no institution, 1,538 of them with an affiliation as written. Only matching that text to ROR would close it, a
+separate question. OpenAlex's matching is a judgement, not a fact: 99 names there carry more than one ID.
+
+Done that day: Find literature keeps OpenAlex's ID for each author and institution; Table of appraised works gives
+them as `openalex_author` and `openalex_institutions`; the works as JSON lines name an author with no ORCID iD by
+OpenAlex's IRI; and Shape as a network takes a second identifier, so an author is compared by ORCID, else by
+OpenAlex's ID, else by name, each node saying which column it was compared by and the step how many went each way.
+OpenAlex states an author's ORCID with its ID, so within its answers one author is not split between the two. Europe
+PMC and PubMed Central give no such ID; their authors stay ORCID or name.
+
 **Citations** need `referenced_works`, which Find literature does not ask OpenAlex for today
 (`OPENALEX_SELECT` in `src/literature-query.ts`): the search would keep it, and Appraisal summaries would give a
 citations link table, between the review's works or also to the works they cite outside it.

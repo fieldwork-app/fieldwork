@@ -11,10 +11,11 @@ import {joinTableToAreas} from '../build/area-join.js';
  *  shaped as Find literature keeps them. */
 const ME={name:'Test Practitioner',id:'0000-0002-1825-0097'},YOU={name:'Second Reader'};
 const at=i=>`2026-11-30T10:${String(i).padStart(2,'0')}:00.000Z`;
-const author=(name,countries,orcid)=>({name,...(orcid?{orcid}:{}),countries,institutions:countries.map(c=>({name:`Institute in ${c}`,country:c}))});
+const author=(name,countries,orcid,openalex)=>({name,...(orcid?{orcid}:{}),...(openalex?{openalex}:{}),countries,
+  institutions:countries.map(c=>({name:`Institute in ${c}`,...(openalex?{openalex:`I-${c}`}:{}),country:c}))});
 const works=[
   {key:'10.1/a',doi:'10.1/a',title:'Field epidemiology in Kenya',year:2021,authors:'A',issn:'1111-1111',journal:'Journal One',ids:{},foundIn:['openalex'],
-    abstract:'An abstract.',authorships:[author('Ann',['KE'],'0000-0001-0000-0001'),author('Bo',['KE','US']),author('Cy',['UG'])]},
+    abstract:'An abstract.',authorships:[author('Ann',['KE'],'0000-0001-0000-0001'),author('Bo',['KE','US'],undefined,'A5000000002'),author('Cy',['UG'])]},
   {key:'10.1/b',doi:'10.1/b',title:'Outbreaks in Brazil',year:2021,authors:'D',issn:'1111-1111',journal:'Journal One',ids:{},foundIn:['openalex'],
     authorships:[author('Di',['BR'])]},
   {key:'10.1/c',doi:'10.1/c',title:'Training in the Philippines',year:2022,authors:'E',issn:'2222-2222',journal:'Journal Two',ids:{},foundIn:['openalex'],
@@ -114,9 +115,10 @@ test('the authors mart keeps every author as the source described them; journal 
   const r=await run(appraised(),[mart('authors','authors'),mart('journals','journal-year')]);
   const authors=r.tables.authors.rows;
   assert.equal(authors.length,6);
-  assert.deepEqual(authors[0].key,{work:'10.1/a',doi:'10.1/a',author_position:'1',author:'Ann',orcid:'0000-0001-0000-0001',role:'',corresponding:'',
-    institutions:'Institute in KE',ror:'',countries:'KE',affiliations:''});
+  assert.deepEqual(authors[0].key,{work:'10.1/a',doi:'10.1/a',author_position:'1',author:'Ann',orcid:'0000-0001-0000-0001',openalex_author:'',
+    role:'',corresponding:'',institutions:'Institute in KE',ror:'',openalex_institutions:'',countries:'KE',affiliations:''});
   assert.equal(authors[1].key.countries,'KE; US');
+  assert.deepEqual([authors[1].key.orcid,authors[1].key.openalex_author,authors[1].key.openalex_institutions],['','A5000000002','I-KE; I-US']);
   const journals=r.tables.journals.rows.map(x=>`${x.key.issn||x.key.journal} ${x.key.year} ${x.value}`);
   assert.deepEqual(journals,['1111-1111 2021 2','A venue 2022 1','2222-2222 2022 1']);
   assert.equal(r.tables.journals.columns.works.unit,'works');

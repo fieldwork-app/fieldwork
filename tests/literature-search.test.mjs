@@ -301,13 +301,34 @@ test('every author is kept: OpenAlex with ORCID, institution, ROR and country; E
   const oa=readOpenAlex(OA.body).works[0],ep=readEuropePmc(EPMC.body).works[0],pm=readPmc(PMCS.body).works[0];
   const first=oa.authorships[0];
   assert.deepEqual([first.name,first.orcid,first.position],['David M. Pigott','0000-0002-6731-4034','first']);
-  assert.deepEqual(first.institutions[0],{name:'University of Oxford',ror:'052gg0110',country:'GB'});
+  assert.deepEqual(first.institutions[0],{name:'University of Oxford',ror:'052gg0110',openalex:'I40120149',country:'GB'});
   assert.deepEqual(first.countries,['GB']);
   assert.equal(oa.authorships.length,OA.body.results[0].authorships.length,'every author, not three');
   assert.equal(ep.authorships[0].orcid,'0000-0003-3771-0527');
   assert.match(ep.authorships[0].affiliations[0],/Makerere University/);
   assert.equal(ep.authorships[0].countries,undefined,'no country inferred from text');
   assert.deepEqual(Object.keys(pm.authorships[0]),['name']);
+});
+/** OPENALEX'S OWN IDS (2026-12-04, the practitioner: "Can we assign a UUID also for authors and organizations so those
+ *  without ORCIDs and RORs can still be joined with other tables?"). OpenAlex names every author and institution it has
+ *  matched; on a bats-and-mines search 26% of author rows had its ID and no ORCID. Kept as OpenAlex gave them, bare. */
+test('OpenAlex\'s author and institution IDs are kept, with or without an ORCID; an author OpenAlex did not match has none',()=>{
+  const works=readOpenAlex(OA.body).works;
+  assert.equal(works[0].authorships[0].openalex,'A5059822337');
+  const hailu=works[1].authorships[0];
+  assert.deepEqual([hailu.name,hailu.orcid,hailu.openalex],['Hailu Hambese',undefined,'A5050845626']);
+  assert.deepEqual(works[2].authorships[9].institutions.map(i=>i.openalex),['I179420787','I185790649']);
+  const mylne=works[0].authorships[2];
+  assert.deepEqual([mylne.name,mylne.openalex],['Adrian Mylne',undefined]);
+});
+test('in the JSON lines an author with no ORCID iD but an OpenAlex ID is that ID\'s IRI',async()=>{
+  const run=await searchLiterature({query,sources:['openalex'],by:ME,now,wait:noWait,fetchJson:fetchFrom()});
+  const lines=worksJsonl(run).trimEnd().split('\n').map(l=>JSON.parse(l));
+  const all=lines.flatMap(w=>w.authorships??[]);
+  const hailu=all.find(a=>a.name==='Hailu Hambese'),mylne=all.find(a=>a.name==='Adrian Mylne'),pigott=all.find(a=>a.name==='David M. Pigott');
+  assert.equal(hailu['@id'],'https://openalex.org/A5050845626');
+  assert.equal(pigott['@id'],'https://orcid.org/0000-0002-6731-4034','an ORCID iD first');
+  assert.match(mylne['@id'],/^_:author/,'neither: a node of its line');
 });
 test('the works as JSON lines: one a line, every field, read back as written',async()=>{
   const run=await searchLiterature({query,sources:['openalex','europe-pmc','pmc'],by:ME,now,wait:noWait,fetchJson:fetchFrom()});

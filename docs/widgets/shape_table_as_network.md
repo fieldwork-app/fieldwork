@@ -42,11 +42,14 @@ It is a step that **takes a table** (`records`) and **gives a table**. It sits u
 
 Where the member column is an identifier (an ORCID, a ROR) and some rows have none, choose the name column beside it.
 A member with no identifier is then joined by its name, the default, or left out; the step says how many went each way.
+Where the table has a second identifier, choose it under **Where that is empty, it is named in**: an author with no
+ORCID is then compared by `openalex_author` before their name. Each node's `compared_by` names the column it was
+compared by.
 
 ## What it will not do
 
 - It does not decide that two spellings are one person, or that one name is two. Nodes are compared as written, after
-  trimming spaces, and the step says how many were compared by identifier and how many by name.
+  trimming spaces, and the step says how many were compared by each identifier and how many by name.
 - A link from a shared group is co-appearance. Two authors of one paper did not necessarily work together; two
   children in one class did not necessarily meet.
 - A node's position is drawn from a seed and pushed by forces between nodes. The same table and seed give the same

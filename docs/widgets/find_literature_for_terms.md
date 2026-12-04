@@ -15,11 +15,11 @@ no **journal**. PubMed Central gives no ISSN: a work with none takes the ISSN of
 name, and **issn_from** says whether its ISSN came from its source or by **journal name**. A name two journals share
 links nothing.
 
-Every author of each work is kept, as their source described them: from OpenAlex, with their ORCID iD, their
-institutions with ROR IDs, and the institutions' countries; from Europe PMC, with ORCID and the affiliation as written;
+Every author of each work is kept, as their source described them: from OpenAlex, with their ORCID iD, OpenAlex's ID
+for the author, their institutions with ROR IDs and OpenAlex's IDs, and the institutions' countries; from Europe PMC, with ORCID and the affiliation as written;
 from PubMed Central, the name only. No country is guessed from an affiliation's text. **Save the works as JSON lines**,
 under the search, saves all of it, one work a line, for any tool that reads JSON. Each line names its work in standard
-terms (the DOI's address, its journal by ISSN, each author by ORCID iD where known), so tools that read linked data can
+terms (the DOI's address, its journal by ISSN, each author by ORCID iD where known, else by OpenAlex's ID), so tools that read linked data can
 read it too. The run's receipt names this file by its SHA-256 and the number of works in it: a file saved from the
 same search can be checked against the receipt.
 

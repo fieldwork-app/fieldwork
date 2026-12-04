@@ -27,15 +27,17 @@ export function martTable(node:WorkflowNode<'appraised_works_table'>,input:DataT
   let table:DataTable;
   if(mart==='authors'){
     const rows=order.flatMap(k=>{const w=works.get(k);if(!w)return [];
-      return (w.authorships??[]).map((a,i)=>({key:{work:k,doi:doiOf(w),author_position:String(i+1),author:a.name,orcid:a.orcid??'',
+      return (w.authorships??[]).map((a,i)=>({key:{work:k,doi:doiOf(w),author_position:String(i+1),author:a.name,orcid:a.orcid??'',openalex_author:a.openalex??'',
         role:a.position??'',corresponding:a.corresponding?'yes':'',institutions:(a.institutions??[]).map(x=>x.name).join('; '),
-        ror:(a.institutions??[]).map(x=>x.ror??'').filter(Boolean).join('; '),countries:(a.countries??[]).join('; '),
+        ror:(a.institutions??[]).map(x=>x.ror??'').filter(Boolean).join('; '),
+        openalex_institutions:(a.institutions??[]).map(x=>x.openalex??'').filter(Boolean).join('; '),countries:(a.countries??[]).join('; '),
         affiliations:(a.affiliations??[]).join('; ')},value:null}));});
     const none=order.filter(k=>works.has(k)&&!works.get(k)!.authorships?.length).length;
     counted.push(['fw:worksWithoutAuthorsCount',none],['fw:workCount',order.length-none-missing]);
     lines.push(`${n(rows.length)} authors of ${n(order.length-none-missing)} works, as their source described them.`
       +(none?` ${n(none)} works came with no authors listed.`:''));
-    table={kind:'data-table',keys:['work','doi','author_position','author','orcid','role','corresponding','institutions','ror','countries','affiliations'],
+    table={kind:'data-table',keys:['work','doi','author_position','author','orcid','openalex_author','role','corresponding','institutions','ror','openalex_institutions',
+      'countries','affiliations'],
       valueField:'n',rows,rowCount:rows.length,missingValueCount:rows.length,record:{one:'author of a work',many:'authors of works'}};
   }else if(mart==='countries'){
     const rows=order.flatMap(k=>{const w=works.get(k);if(!w)return [];

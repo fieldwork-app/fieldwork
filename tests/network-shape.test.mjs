@@ -31,9 +31,24 @@ test('a member with no identifier is joined by its name, or left out, as declare
   const kept=shapeAsNetwork(t,{shape:'membership',member:'orcid',name:'author',group:'paper',gives:'links'});
   assert.deepEqual(byPair(kept.links),{'0000-1-Bo':2});
   assert.equal(kept.counts.byIdentifier,1);assert.equal(kept.counts.byName,1);assert.equal(kept.counts.leftOut,1);
-  assert.match(kept.sentence,/1 node compared by orcid, 1 node by author where orcid was empty/);
+  assert.match(kept.sentence,/1 node compared by orcid, 1 by author where orcid was empty/);
   const out=shapeAsNetwork(t,{shape:'membership',member:'orcid',name:'author',group:'paper',noIdentifier:'leave-out',gives:'links'});
   assert.equal(out.counts.links,0);assert.equal(out.counts.leftOut,3);
+});
+
+/** A SECOND IDENTIFIER, WHERE THE FIRST IS EMPTY (2026-12-04): an author by ORCID, else by OpenAlex's ID, else by name.
+ *  OpenAlex gives an author's ORCID with its ID, so one author is not split between the two within its answers. */
+test('a member with no identifier is compared by a second identifier where given, then by its name, each counted',()=>{
+  const t=table(['orcid','openalex','author','paper'],[['0000-1','A1','Ann','p1'],['','A2','Bo','p1'],['','A2','Bo M.','p2'],
+    ['0000-1','A1','Ann B.','p2'],['','','Cy','p2'],['','','','p2']]);
+  const r=shapeAsNetwork(t,{shape:'membership',member:'orcid',thenBy:'openalex',name:'author',group:'paper',gives:'nodes',layout:'none'});
+  assert.deepEqual(byNode(r.nodes,'compared_by'),{'0000-1':'orcid',A2:'openalex',Cy:'author'});
+  assert.deepEqual(byNode(r.nodes,'degree'),{'0000-1':'2',A2:'2',Cy:'2'});
+  assert.deepEqual([r.counts.byIdentifier,r.counts.bySecond,r.counts.byName,r.counts.leftOut],[1,1,1,1]);
+  assert.match(r.sentence,/1 node compared by orcid, 1 by openalex where orcid was empty, 1 by author where both were empty/);
+  const links=shapeAsNetwork(t,{shape:'membership',member:'orcid',thenBy:'openalex',name:'author',group:'paper',gives:'links'});
+  assert.deepEqual(byPair(links.links),{'0000-1-A2':2,'0000-1-Cy':1,'A2-Cy':1});
+  assert.throws(()=>shapeAsNetwork(t,{shape:'membership',member:'orcid',thenBy:'ror',group:'paper',gives:'links'}),/no column named ror/);
 });
 
 test('a link table: one link per pair, weights added, an empty end counted, undirected unless declared',()=>{

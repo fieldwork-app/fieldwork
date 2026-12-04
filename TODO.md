@@ -296,7 +296,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      the kernel's degree, strength, connected groups and seeded layout, Network added to the Hagelloch chains example;
      lab check 60 agrees with networkx on five Hagelloch networks (validation-lab PR #3). Owed: the literature example's
      co-authorship network against networkx, citations, and the practitioner's review of the two widget names and
-     manual pages. The earth-measure standards, a short sourced section (the
+     manual pages. **OpenAlex's IDs, 2026-12-04** (the practitioner asked for an ID for authors and institutions without
+     ORCID or ROR): Find literature keeps OpenAlex's author and institution IDs, Table of appraised works gives them, and
+     Shape as a network compares by a second identifier before the name; measured in experiment 241 (26% of author rows
+     gain an ID; no institution does, every one OpenAlex names having a ROR). The lab's check of the second identifier
+     goes with the literature check. Not decided: matching affiliations as written to ROR (19% of author rows name no
+     institution). The earth-measure standards, a short sourced section (the
      practitioner, 2026-12-02: *"There must be some standards for how earth measures are implemented"*): the WGS84
      standard, EPSG:4326, IOGP's guidance, Karney 2013, GeoSPARQL 1.1. Study areas that cross the antimeridian (a box
      from -180 to 180 today). The review's remaining findings: service-worker-3 and 5 to 7, parser-8 and 9, worker-4 and

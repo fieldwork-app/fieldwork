@@ -709,6 +709,7 @@ fw:toColumn a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd
 fw:weightColumn a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:string; rdfs:label "weight column" .
 fw:memberColumn a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:string; rdfs:label "member column" .
 fw:groupColumn a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:string; rdfs:label "group column" .
+fw:secondIdentifierColumn a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:string; rdfs:label "second identifier column"; rdfs:comment "Beside the member: a second identifier, used for a member whose first is empty, before its name." .
 fw:nameColumn a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:string; rdfs:label "name column"; rdfs:comment "Beside the member: its name, the node's label and, where declared, how a member with no identifier is joined." .
 fw:counting a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:string; rdfs:label "counting"; rdfs:comment "full: each shared group adds 1 to a pair; fractional: a group of n gives each of its pairs 1/(n-1). The two order a network's strongest links differently." .
 fw:noIdentifier a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:string; rdfs:label "member with no identifier"; rdfs:comment "name: joined by its name; leave-out: left out. How many went each way is stated beside it." .
@@ -719,6 +720,7 @@ fw:largestComponent a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:r
 fw:isolatedNodes a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "nodes with no link" .
 fw:rowsWithoutLink a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "rows giving no link" .
 fw:nodesByIdentifier a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "nodes compared by identifier" .
+fw:nodesBySecondIdentifier a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "nodes compared by the second identifier" .
 fw:nodesByName a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "nodes compared by name" .
 fw:rowsLeftOut a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "rows left out" .
 fw:layoutSeed a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "layout seed"; rdfs:comment "The seed the positions were drawn from: the same network and seed give the same positions. Positions mean nothing a reader can measure." .

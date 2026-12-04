@@ -9,7 +9,7 @@ canvas shows which it makes, so several side by side read apart:
 
 | Table | One row for each | Columns |
 | --- | --- | --- |
-| One row per author of a work | author of each work | work, doi, author_position, author, orcid, role, corresponding, institutions, ror, countries, affiliations |
+| One row per author of a work | author of each work | work, doi, author_position, author, orcid, openalex_author, role, corresponding, institutions, ror, openalex_institutions, countries, affiliations |
 | One row per country of a work | country of an author's institution, once per work | work, doi, country |
 | Works by journal and year | journal and year | issn, journal, year; the number of works |
 | Every decision, with who and when | decision, a changed one included | work, stage, decision, criteria, words, by, by_id, at, in_force |

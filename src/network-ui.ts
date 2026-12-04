@@ -22,7 +22,8 @@ export function shapeSettingsSentence(p:NetworkSettings):string{
     :'Choose the columns naming each link’s two ends in Configure…';
   return p.member&&p.group
     ?`${gives} of a network of ${p.member} linked when they share a ${p.group}, counted ${s.counting}`
-      +`${p.name?`; a ${p.member} left empty is ${s.noIdentifier==='name'?`joined by ${p.name}`:'left out'}`:''}.`
+      +`${p.thenBy?`; a ${p.member} left empty is compared by ${p.thenBy}`:''}`
+      +`${p.name?`; ${p.thenBy?`one with both empty`:`a ${p.member} left empty`} is ${s.noIdentifier==='name'?`joined by ${p.name}`:'left out'}`:''}.`
     :'Choose the member column and the group column in Configure…';
 }
 
@@ -47,7 +48,9 @@ function openShapeConfig(k:StepKit,node:WorkflowNode<'shape_table_as_network'>){
           ?pick('network-from','One end is named in',d.from)+pick('network-to','The other end is named in',d.to)
             +pick('network-weight','Each row’s weight is in',d.weight,true)
             +`<label class="check-row"><input type="checkbox" id="network-directed"${d.directed?' checked':''}> Directed: a link points from the first column to the second</label>`
-          :pick('network-member','The member is named in',d.member)+pick('network-group','The group it belongs to is in',d.group)
+          :pick('network-member','The member is named in',d.member)
+            +pick('network-then-by','Where that is empty, it is named in',d.thenBy,true)
+            +pick('network-group','The group it belongs to is in',d.group)
             +radios('network-counting','How shared groups are counted',s.counting,[['full','Fully: each shared group adds 1 to the pair'],
               ['fractional','Fractionally: a group of n gives each of its pairs 1/(n−1)']])
             +pick('network-name','Its name, shown as the label, is in',d.name,true)
@@ -68,10 +71,10 @@ function openShapeConfig(k:StepKit,node:WorkflowNode<'shape_table_as_network'>){
     wire:(root,d,redraw)=>{
       const on=(selector:string,fn:(el:HTMLInputElement&HTMLSelectElement)=>void)=>root.querySelectorAll<HTMLInputElement&HTMLSelectElement>(selector)
         .forEach(el=>el.addEventListener('change',()=>{fn(el);redraw();}));
-      const column=(key:'from'|'to'|'weight'|'member'|'group'|'name')=>(el:HTMLSelectElement)=>{if(el.value)d[key]=el.value;else delete d[key];};
+      const column=(key:'from'|'to'|'weight'|'member'|'thenBy'|'group'|'name')=>(el:HTMLSelectElement)=>{if(el.value)d[key]=el.value;else delete d[key];};
       on('input[name="network-shape"]',el=>{d.shape=el.value as Draft['shape'];});
       on('#network-from',column('from'));on('#network-to',column('to'));on('#network-weight',column('weight'));
-      on('#network-member',column('member'));on('#network-group',column('group'));on('#network-name',column('name'));
+      on('#network-member',column('member'));on('#network-then-by',column('thenBy'));on('#network-group',column('group'));on('#network-name',column('name'));
       on('#network-directed',el=>{if(el.checked)d.directed=true;else delete d.directed;});
       on('input[name="network-counting"]',el=>{d.counting=el.value as Draft['counting'];});
       on('input[name="network-no-id"]',el=>{d.noIdentifier=el.value as Draft['noIdentifier'];});
@@ -83,7 +86,7 @@ function openShapeConfig(k:StepKit,node:WorkflowNode<'shape_table_as_network'>){
       // Only the shape's own columns are kept: a links setting left over from trying membership says nothing true.
       const kept:NetworkSettings=d.shape==='links'
         ?{shape:'links',gives:d.gives,from:d.from,to:d.to,...(d.weight?{weight:d.weight}:{}),...(d.directed?{directed:true}:{})}
-        :{shape:'membership',gives:d.gives,member:d.member,group:d.group,...(d.counting?{counting:d.counting}:{}),
+        :{shape:'membership',gives:d.gives,member:d.member,...(d.thenBy?{thenBy:d.thenBy}:{}),group:d.group,...(d.counting?{counting:d.counting}:{}),
           ...(d.name?{name:d.name,...(d.noIdentifier?{noIdentifier:d.noIdentifier}:{})}:{})};
       if(d.gives==='nodes'&&d.layout==='none')kept.layout='none';
       else if(d.gives==='nodes'&&d.seed!==undefined)kept.seed=d.seed;
