@@ -244,6 +244,11 @@ dengue and New York ozone read satellite files with it.
 
 ## History
 
+### 2026-12-04 · The quality file is opened only when a rule reads it (0.11.1)
+
+Under "all cells" every cell with a value counts, so a file's quality layer is no longer opened. Over 48 files that is
+96 files opened rather than 144, and the table is the same.
+
 ### 2026-12-01 · Copernicus DEM, and cells placed where a point grid says (0.11.0)
 
 It reads Copernicus DEM, a latitude–longitude grid of surface heights with no quality layer: every cell with a value

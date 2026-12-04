@@ -149,7 +149,10 @@ export async function readGridFiles(items:readonly CatalogItem[],reader:GridRead
     token??=await tokenFor(reader.token,fetcher);
     const href=(variable:string)=>{const f=item.files.find(x=>x.key===variable);
       if(!f)throw new Error(`Item ${item.id} has no ${variable} file.`);return `${f.href}${f.href.includes('?')?'&':'?'}${token}`;};
-    const [value,qc,clear]=await Promise.all([open(href(layer.variable)),layer.quality?open(href(layer.quality)):null,layer.clear?open(href(layer.clear)):null]);
+    // THE QUALITY FILE ONLY WHERE A RULE READS IT (0.214): under "all cells" every cell with a value passes, and opening it
+    // cost a header and a window a file for nothing (48 files: 144 opened, now 96).
+    const quality=layer.quality&&rule!=='all-cells'?layer.quality:undefined;
+    const [value,qc,clear]=await Promise.all([open(href(layer.variable)),quality?open(href(quality)):null,layer.clear?open(href(layer.clear)):null]);
     // THE FILE'S OWN UNIT AND SCALE, read from every file. A file stating another stops the run, naming it, rather than
     // being converted on an assumption; a file stating none is counted and said.
     const md=await value.getGDALMetadata?.().catch(()=>null)??null;

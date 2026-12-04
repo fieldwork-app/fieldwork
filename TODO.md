@@ -178,6 +178,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      block inflated no further than it declares);
      Network isochrone 0.8.1 (worker-6, one Preview worker at a time); Space-time scan 0.8.1 (worker-7, a replay stops
      whole).
+     Sample a raster 0.11.1: the quality file opened only when a rule reads it, 96 files of 144 over 48 under "all
+     cells" (History entry written). The clear-day file stays: it gives the `clear_days` column, so the TODO's "opened
+     where nothing reads it" did not hold; whether that column is wanted is the practitioner's.
      A project backup carries data more than one step reads once, by digest, beside the workflows (no widget; a release
      note): the open-access example's workflow three times in one project, 151.8 MB before and 50.6 MB after. A PDF or
      raster window two workflows attach is still in each one's bundle. A Node script or test that reads a project file's
@@ -524,7 +527,7 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   Credentials beside its manual). While a modal is open the panel is moved inside it (`placeManualFloat`, app.ts); in
   WebKit the wheel over it then scrolls nothing, where Chromium scrolls it. With no dialog open it scrolls in both.
   Measured in Playwright's WebKit, not yet in Safari itself.
-- **Sample a raster reads three files where one is read** (the practitioner, 2026-12-01: *"Sample a raster here is
+- **Done in part 2026-12-04 in 0.214. Sample a raster reads three files where one is read** (the practitioner, 2026-12-01: *"Sample a raster here is
   slow. Does this already run in a Rust GIS kernel?"*). It does: terrio decodes every cell (experiment 221). The time is
   the network: 2,891 MODIS files at about 0.5 s each, measured at 48 files (experiment 182), with Chrome's six
   connections to one host. Each period opens the value, quality and clear-day files, a header and a window each; the

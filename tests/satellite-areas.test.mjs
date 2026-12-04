@@ -246,3 +246,27 @@ test('vegetation is read by its own scale, ranks and wording: 5000 stored is NDV
   await assert.rejects(readGridFiles([{...item,id:'MOD13Q1.scale'}],reader,'ndvi','reliability-useful',whole,wrong,fetcher),
     /states a scale factor of 0\.0001, not 10000/);
 });
+
+/** A FILE OPENED ONLY WHERE IT IS READ (TODO, 0.214): under "all cells" no cell's quality is looked at, so the quality
+ *  file is not opened; the table is the same. 48 files, as experiment 182 measured. */
+test('under "all cells" the quality file is not opened, and the table is the same',async()=>{
+  const {readGridFiles,gridReaderFor,clearGridCache}=await import('../build/satellite-grid-sample.js');
+  const {productFor}=await import('../build/satellite-products.js');
+  const reader=gridReaderFor(productFor('heat','pc-modis-lst-8day'));
+  const fetcher=async()=>({ok:true,json:async()=>({token:'t','msft:expiry':'2099-01-01T00:00:00Z'})});
+  const opened=[];
+  const open=async url=>{opened.push(url);return {getOrigin:()=>[0,0],getResolution:()=>[1,-1],getWidth:()=>2,getHeight:()=>2,
+    getGDALMetadata:async()=>({units:'K',scale_factor:'0.02'}),
+    readRasters:async()=>[url.includes('LST')?[15000,15100,15200,15300]:url.includes('QC')?[3,3,3,3]:[7,7,7,7]]};};
+  const items=Array.from({length:48},(_,i)=>({id:`MOD.f${i}`,datetime:`2024-01-${String(i%28+1).padStart(2,'0')}T00:00:00Z`,platform:'terra',
+    files:['LST_Day_1km','QC_Day','Clear_sky_days'].map(key=>({key,href:`https://x/f${i}_${key}.tif`}))}));
+  const places=[{id:'p',name:'P',kind:'point',lon:0,lat:0}];
+  clearGridCache();
+  const rows=await readGridFiles(items,reader,'day','all-cells',places,open,fetcher);
+  assert.equal(opened.filter(u=>u.includes('QC_Day')).length,0,'no quality file opened');
+  assert.equal(opened.length,96,'48 value files and 48 clear-day files');
+  assert.ok(rows.every(r=>r.sums.passing===r.sums.withValue&&r.sums.clearCells===r.sums.passing),'every cell with a value passes; clear days still read');
+  opened.length=0;clearGridCache();
+  await readGridFiles(items,reader,'day','produced-2k',places,open,fetcher);
+  assert.equal(opened.filter(u=>u.includes('QC_Day')).length,48,'a rule that reads quality opens it');
+});
