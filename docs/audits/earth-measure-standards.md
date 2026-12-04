@@ -26,7 +26,8 @@ Two sources fix their own Earth, and Fieldwork follows them where it reads them:
 - **MODIS's sinusoidal grid** is defined on a sphere of 6,371,007.181 m (`src/satellite-areas.ts`).
 - **OSMnx**, the guide for street network measures since 2026-12-03, measures a street's length as a haversine between
   its two ends on a sphere of 6,371,009 m. Its source, `osmnx/distance.py`, sets `EARTH_RADIUS_M = 6_371_009`, and
-  `add_edge_lengths` uses `great_circle` (read 2026-12-04).
+  `add_edge_lengths` uses `great_circle` (read 2026-12-04). Fieldwork follows OSMnx's definitions of network measures
+  but not its sphere: the practitioner chose WGS84 for street lengths on 2026-12-04 (earth-7).
 
 ## Where Fieldwork meets them
 
@@ -42,13 +43,16 @@ Two sources fix their own Earth, and Fieldwork follows them where it reads them:
 
 | Finding | What was found | State |
 | --- | --- | --- |
-| earth-1 | Street network's Preview gave the network's total length as a haversine on a 6,371 km sphere between each street's ends (`src/network-preview.ts`). That was the last such sphere in `src/`, and it fell short wherever a street bends. | Fixed 2026-12-04: the total is the streets' own lengths. `tests/earth-measure-standards.test.mjs` failed first. |
+| earth-1 | Street network's Preview gave the network's total length as a haversine on a 6,371 km sphere between each street's ends (`src/network-preview.ts`), short wherever a street bends. | Fixed 2026-12-04: the total is the streets' own lengths. `tests/earth-measure-standards.test.mjs` failed first. |
 | earth-2 | How far a study area reaches past a raster was 111.32 km a degree, a sphere's (`src/raster.ts`). | Fixed 2026-12-04: WGS84's metres in a degree. Same test file, failed first. |
 | earth-3 | Calculate area's manual page still said Turf's sphere of 6,371,008.8 m. | Fixed 2026-12-04, drafted for the practitioner's review. |
 | earth-4 | Geometry buffer's receipt said "Turf local buffer" for a point, drawn on the WGS84 geodesic since 2026-12-02. | Fixed 2026-12-04: the receipt names the method used, geodesic for a point, Turf on a sphere for a line or area. `tests/buffer-point.test.mjs` failed first. |
 | earth-5 | The lab fixture exporter declared the old models. The area fixture said "WGS84 geodesic" in one field and "sphere of 6,371,008.8 m" in two others. The buffer fixture named Turf's projection. The deduplication fixture said haversine. | Fixed 2026-12-04 in `scripts/export-validation-fixture.mjs`. |
 | earth-6 | Lab checks 05, 17 and 46 still held Fieldwork to a sphere, and re-exported they diverged: areas by 0.21% to 0.57%, a buffer's corners 1.58 m short of 500 m on the sphere, the scan's circles. The kernel audit had said this would happen. | Fixed 2026-12-04, validation-lab PR #4. All three agree on WGS84 through pyproj's Geod (GeographicLib). Check 26's distance criterion went from 1% to 1e-9 relative and agrees to 3e-12. |
-| earth-7 | **Street lengths are on a sphere.** The street engine (Graphways, `vendor/street-engine.wasm`) measures each street on a sphere of 6,371,000 m. Its constant appears 29 times in the binary, and no WGS84 figure appears. A GraphML file's lengths are the file's own: Soho's match a sphere to 0.003% and sit 0.11% above the ellipsoid. OSMnx uses a sphere of 6,371,009 m. Travel distances, catchments, isochrones and snapping read these lengths. | **Open, for the practitioner:** WGS84 (the standard, and every other measure in Fieldwork) or OSMnx's sphere (the guide for network measures). The two differ by up to about 0.5%, varying with latitude and direction. |
+| earth-7 | **Street lengths were on a sphere.** The street engine (Graphways, `vendor/street-engine.wasm`) measures each street on a sphere of 6,371,000 m: its constant appears 29 times in the binary, and no WGS84 figure appears. OSMnx uses a sphere of 6,371,009 m. The download from Overpass measured each segment as a haversine on a 6,371,008.8 m
+sphere (`src/street-network.ts`), missed by the first search because it was written as the diameter, 12,742,017.6.
+Travel distances, catchments, isochrones and snapping read these lengths. | Decided by the practitioner 2026-12-04: WGS84. Fixed that day: each length the engine gives is scaled by the WGS84 geodesic over its sphere's haversine between the street's ends, so a bend it measured is kept (`src/street-engine.ts`); a downloaded
+segment, one straight run, is the geodesic itself. `tests/earth-measure-standards.test.mjs` failed first. A GraphML file's lengths stay as the file gives them: Soho's match a sphere to 0.003%, 0.11% above the ellipsoid, and are the file's. The lab's network checks against OSMnx are to convert its lengths. Cost: 4.3 s more on 3.75 million streets ([gains](efficiency-and-effectiveness-gains.md)). |
 | earth-8 | Turf buffers a line or an area on a sphere (Geometry buffer for lines and areas, the catchment corridor, country margins). | Open, as recorded in gis-kernel-6: a project of its own. The receipt now says so (earth-4). |
 | earth-9 | `npm run audit:metres` (experiment 101) fails: it imports `old-naledi.js`, retired. | Open, as recorded in gis-kernel-6. |
 

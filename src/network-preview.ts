@@ -31,7 +31,7 @@ export interface NetworkCoverage {
 export function networkCoverage(network:Network,boundary?:Boundary):NetworkCoverage{
   let totalMetres=0;
   // THE STREETS' OWN LENGTHS (earth-1, docs/audits/earth-measure-standards.md, 2026-12-04): this was a haversine on a
-  // 6,371 km sphere between each street's ends, the last such sphere in Fieldwork, and short of a street that bends.
+  // 6,371 km sphere between each street's ends, short of a street that bends.
   // Each undirected street is present twice for walking, so halve the sum rather than report twice the walkable length.
   for(const edge of network.edges)totalMetres+=edge.lengthM/2;
   let boundaryCovered:number|null=null;

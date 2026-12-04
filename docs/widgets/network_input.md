@@ -37,6 +37,8 @@ study area or uploaded from a file you prepared elsewhere.
 A downloaded network keeps the ways people can walk on — residential streets, footways, paths,
 steps, tracks, service roads and the ordinary road classes — and leaves out anything tagged as
 closed to pedestrians. Each way becomes a run of segments between the points it was drawn with.
+Each street's length is measured on the WGS84 ellipsoid, as every distance in Fieldwork is. A file's lengths are kept as
+the file gives them.
 
 **Graph limit.** The limit counts every point in the graph, including each bend a street was drawn
 with, not only the places two streets meet. A town can hold three points for every real

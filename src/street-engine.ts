@@ -1,3 +1,4 @@
+import {geodesicMetres} from './earth.js';
 import {metresNorth} from './earth.js';
 import type {Boundary} from './types.js';
 import type {Network, NetworkTravelMode} from './catchments.js';
@@ -115,6 +116,18 @@ export async function networkInWorker(bytes:Uint8Array,request:ExtractRequest):P
   }finally{worker.terminate();}
 }
 
+/** THE ENGINE'S SPHERE, AND WGS84 (earth-7, docs/audits/earth-measure-standards.md; the practitioner, 2026-12-04:
+ *  street lengths on WGS84, as every other measure in Fieldwork). Graphways measures each street as haversines on a
+ *  sphere of 6,371,000 m, summed along a chain it collapsed. The length is scaled by the WGS84 geodesic over that
+ *  sphere's haversine between the street's two ends, so a bend it measured is kept. A street whose ends meet keeps the
+ *  engine's length: there is no distance between its ends to scale by. */
+const ENGINE_SPHERE_M=6_371_000,RADIANS=Math.PI/180;
+function onWgs84(lengthM:number,lon1:number,lat1:number,lon2:number,lat2:number):number{
+  const h=Math.sin((lat2-lat1)*RADIANS/2)**2+Math.cos(lat1*RADIANS)*Math.cos(lat2*RADIANS)*Math.sin((lon2-lon1)*RADIANS/2)**2;
+  const sphere=2*ENGINE_SPHERE_M*Math.asin(Math.sqrt(Math.min(1,h)));
+  return sphere>1e-6?lengthM*geodesicMetres([lon1,lat1],[lon2,lat2])/sphere:lengthM;
+}
+
 /** The flat buffers, as the `Network` the widgets read. */
 export function networkFromBuffers(flatNodes:Float64Array,flatEdges:Float64Array,
   request:ExtractRequest,bytes:number,junctions:number):Network{
@@ -122,8 +135,11 @@ export function networkFromBuffers(flatNodes:Float64Array,flatEdges:Float64Array
   for(let i=0,j=0;i<flatNodes.length;i+=3,j++)
     nodes[j]={id:'osm-'+flatNodes[i],coordinates:[flatNodes[i+1],flatNodes[i+2]] as [number,number]};
   const edges=new Array(flatEdges.length/3);
-  for(let i=0,j=0;i<flatEdges.length;i+=3,j++)
-    edges[j]={from:'osm-'+flatNodes[flatEdges[i]*3],to:'osm-'+flatNodes[flatEdges[i+1]*3],lengthM:flatEdges[i+2]};
+  for(let i=0,j=0;i<flatEdges.length;i+=3,j++){
+    const a=flatEdges[i]!*3,b=flatEdges[i+1]!*3;
+    edges[j]={from:'osm-'+flatNodes[a],to:'osm-'+flatNodes[b],
+      lengthM:onWgs84(flatEdges[i+2]!,flatNodes[a+1]!,flatNodes[a+2]!,flatNodes[b+1]!,flatNodes[b+2]!)};
+  }
   return {nodes,edges,source:extractSource(request,bytes,junctions)} as Network;
 }
 

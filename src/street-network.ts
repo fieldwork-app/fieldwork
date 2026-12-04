@@ -1,4 +1,4 @@
-import {metresEast,metresNorth} from './earth.js';
+import {geodesicMetres,metresEast,metresNorth} from './earth.js';
 import type {Boundary,Position} from './types.js';
 import type {Network} from './catchments.js';
 import {validateNetwork,graphLimits,downloadLimits,BYTES_PER_NODE,BYTES_PER_FEATURE,NETWORK_NODE_LIMIT_MAX} from './catchments.js';
@@ -385,7 +385,10 @@ export function readOverpassCounts(raw:unknown):{ways:number;elements:number}|nu
   if(!Number.isFinite(elements))return null;
   return {ways:Number.isFinite(ways)?ways:elements,elements};
 }
-function metres(a:Position,b:Position){const r=Math.PI/180,dlat=(b[1]-a[1])*r,dlon=(b[0]-a[0])*r,h=Math.sin(dlat/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dlon/2)**2;return 12742017.6*Math.asin(Math.sqrt(Math.min(1,h)));}
+// A SEGMENT ON WGS84 (earth-7, docs/audits/earth-measure-standards.md; the practitioner, 2026-12-04): each is one
+// straight run between two points a way was drawn with, measured as the geodesic. A haversine on a 6,371,008.8 m sphere
+// before.
+const metres=(a:Position,b:Position)=>geodesicMetres(a,b);
 export function networkFromOSM(raw:unknown,maxNodes?:number,mode:NetworkTravelMode='walking'):Network{
   const filter=modeFilter(mode);
   // `raw` is unknown until the guard passes, so the count is read after narrowing rather than
