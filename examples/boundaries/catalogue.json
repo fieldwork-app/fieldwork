@@ -1,7 +1,7 @@
 {
  "repository": "https://github.com/digital-twin-ph/boundaries",
- "commit": "fabc86ad35e8f400b56cc19016570c8240fae0d1",
- "raw": "https://raw.githubusercontent.com/digital-twin-ph/boundaries/fabc86ad35e8f400b56cc19016570c8240fae0d1/",
+ "commit": "28163f839cc90680a7a2fd7ad15fe4c1e628a09d",
+ "raw": "https://raw.githubusercontent.com/digital-twin-ph/boundaries/28163f839cc90680a7a2fd7ad15fe4c1e628a09d/",
  "levels": [
   {
    "iso": "ALL",
@@ -157,6 +157,38 @@
      "path": "ALL/ADM0/parts/p029.geojson",
      "bytes": 118176,
      "sha256": "ef09e95fe9449a450aefe606a54ca15ee0075f2af53c7e1ae9fc35e45bf87195"
+    }
+   ]
+  },
+  {
+   "iso": "ALL",
+   "adm": "ADM0-natural-earth-50m",
+   "boundaryID": "ALL/ADM0-natural-earth-50m",
+   "level": {
+    "path": "ALL/ADM0-natural-earth-50m/level.json",
+    "bytes": 769,
+    "sha256": "de7adf062ab4d43aa7ffa5a92c511e309fed37c7dd3c9b45f37d86567e6bf790"
+   },
+   "parts": [
+    {
+     "path": "ALL/ADM0-natural-earth-50m/parts/p001.geojson",
+     "bytes": 997692,
+     "sha256": "ef64abd351ceee2a66c18f19181fa40f1e705ae06d995d5e0ac7aa14652c8074"
+    },
+    {
+     "path": "ALL/ADM0-natural-earth-50m/parts/p002.geojson",
+     "bytes": 984318,
+     "sha256": "86300fff10f5cb808dd46c2c3cb5482e2ae8592d8a77badd45383bec3c40351e"
+    },
+    {
+     "path": "ALL/ADM0-natural-earth-50m/parts/p003.geojson",
+     "bytes": 981249,
+     "sha256": "5c13cee0f3de811c6bfecd6fab6ebc9d95a15bbc64fd34c85dc94587408da304"
+    },
+    {
+     "path": "ALL/ADM0-natural-earth-50m/parts/p004.geojson",
+     "bytes": 120446,
+     "sha256": "e49190150ef90963e29fa653794fe6b4e837b819c14c1be05a750fd4ecec1a94"
     }
    ]
   },

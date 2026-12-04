@@ -142,6 +142,9 @@ export interface BoundaryProvenance {
   /** WHAT THE BOUNDARY REPAIR REMOVED (2026-11-09), by unit, kind and position, under `REPAIR_RULE`. `publishedHash` is
    *  taken after it, so an edit made later is still told apart; this is the change from the source as published. */
   repairs?:{unit:string; kind:'repeated'|'spike'; at:Position}[];
+  /** OUTLINES DRAWN FOR A MAP AT THIS SCALE, not for measuring (Natural Earth's 1:50m countries; experiment 52, narrowed by
+   *  the practitioner 2026-12-04). A step that measures or places points refuses them. */
+  cartographic?:{scale:string};
 }
 
 export interface AreaRevision {at:string; geometry:Boundary; selectionMode:'bbox'|'polygon'|'circle'; restoredFrom?:number}

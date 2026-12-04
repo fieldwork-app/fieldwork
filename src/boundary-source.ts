@@ -58,6 +58,11 @@ export interface BoundaryLevel {
    *  geoBoundaries' India ADM0 feature covers India and carries Puducherry's shapeName and shapeISO (IN-PY); its file,
    *  IND-ADM0-84047592, says India. */
   codes?:Record<string,string>;
+  /** WHICH OF THE FEATURES' PROPERTIES name a unit, where they are not geoBoundaries' shapeID and shapeName; `noCode` is
+   *  the value that means no code (Natural Earth's -99). */
+  fields?:{id:string;name:string;code:string;noCode?:string};
+  /** OUTLINES DRAWN FOR A MAP AT THIS SCALE (Natural Earth, 2026-12-04): drawn, and joined by code, never measured. */
+  cartographic?:{scale:string}
 }
 
 import countries from '../examples/geoboundaries/countries.json';
@@ -92,7 +97,11 @@ export const ALSO_CALLED:readonly {iso:string;name:string}[]=COUNTRY_NAMES.flatM
 const ISO2=new Map(COUNTRY_NAMES.filter(c=>c.iso2).map(c=>[c.iso2!.toLowerCase(),c.iso3]));
 /** The world's countries, one choice in the picker (0.210): held as ALL/ADM0 and ALL/ADM0-share-alike. */
 export const WORLD_CHOICE={iso:'ALL',name:"The world's countries"} as const;
-export const countryName=(iso:string)=>iso===WORLD_CHOICE.iso?WORLD_CHOICE.name:COUNTRIES.find(c=>c.iso===iso)?.name??iso;
+/** THE WORLD'S COUNTRIES FOR A WORLD MAP (the practitioner, 2026-12-04): Natural Earth's 1:50m countries, held as
+ *  ALL/ADM0-natural-earth-50m. Drawn and joined by code, never measured (experiment 52, narrowed that day). */
+export const WORLD_MAP_CHOICE={iso:'ALL-NE',name:"The world's countries, for a world map"} as const;
+export const countryName=(iso:string)=>iso===WORLD_CHOICE.iso?WORLD_CHOICE.name:iso===WORLD_MAP_CHOICE.iso?WORLD_MAP_CHOICE.name
+  :COUNTRIES.find(c=>c.iso===iso)?.name??iso;
 
 /** THE COUNTRY A STUDY AREA STATES IT IS IN, or null where it states none.
  *
@@ -143,6 +152,7 @@ export function alsoMatching(typed:string,chosen:string):readonly string[]{
 export function resolveCountry(typed:string):string|null{
   const needle=typed.trim().toLowerCase().replace(/\s+/g,' ');
   if(!needle)return null;
+  if(needle.replace(/[’']/g,"'")===WORLD_MAP_CHOICE.name.toLowerCase())return WORLD_MAP_CHOICE.iso;
   if(needle.replace(/[’']/g,"'")===WORLD_CHOICE.name.toLowerCase()||needle==='the world'||needle==='world')return WORLD_CHOICE.iso;
   const byCode=COUNTRIES.find(c=>c.iso.toLowerCase()===needle);
   if(byCode)return byCode.iso;
@@ -278,6 +288,16 @@ export function unitOptions(units:readonly BoundaryUnit[]):{value:string;label:s
 export function readUnits(level:BoundaryLevel,geojson:unknown):BoundaryUnit[]{
   const features=(geojson as {features?:unknown[]})?.features;
   if(!Array.isArray(features))return [];
+  // A LEVEL THAT NAMES ITS OWN FIELDS (Natural Earth's ADM0_A3, NAME and ISO_A3_EH, 2026-12-04), read as it says.
+  const own=level.fields;
+  if(own)return features.flatMap(f=>{
+    const feature=f as {properties?:Record<string,unknown>; geometry?:Boundary};
+    if(!feature?.geometry)return [];
+    const p=feature.properties??{},id=text(p[own.id]),name=text(p[own.name]),code=text(p[own.code]);
+    if(!id)return [];
+    const {geometry,repairs}=repairBoundary(feature.geometry);
+    return [{id,name:name||id,geometry,...(code&&code!==own.noCode?{code}:{}),...(repairs.length?{repairs}:{})}];
+  });
   return features.flatMap((f,index)=>{
     const feature=f as {properties?:Record<string,unknown>; geometry?:Boundary};
     if(!feature?.geometry)return [];

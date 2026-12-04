@@ -610,18 +610,19 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
   ($('#area-iso') as HTMLInputElement).value='';
   // The list is filled from the bundled snapshot the moment the dialog opens, so typing
   // "Congo" offers both Congos and the practitioner picks the one they mean.
-  void import('./boundary-source.js').then(({COUNTRIES,ALSO_CALLED,countryName,WORLD_CHOICE})=>{
+  void import('./boundary-source.js').then(({COUNTRIES,ALSO_CALLED,countryName,WORLD_CHOICE,WORLD_MAP_CHOICE})=>{
     const list=$('#area-iso-options');
     if(list.childElementCount)return;
-    list.innerHTML=`<option value="${esc(WORLD_CHOICE.name)}">ADM0, 233 countries</option>`+COUNTRIES.map(c=>`<option value="${esc(c.name)}">${c.iso}</option>`).join('')
+    list.innerHTML=`<option value="${esc(WORLD_CHOICE.name)}">ADM0, 233 countries</option>`
+      +`<option value="${esc(WORLD_MAP_CHOICE.name)}">Natural Earth 1:50m, 242 countries, never measured</option>`+COUNTRIES.map(c=>`<option value="${esc(c.name)}">${c.iso}</option>`).join('')
       +ALSO_CALLED.map(c=>`<option value="${esc(c.name)}">${c.iso}, ${esc(countryName(c.iso))}</option>`).join('');
   });
   $('#area-boundary-check').onclick=async()=>{
     const typed=($('#area-iso') as HTMLInputElement).value;
-    const {resolveCountry,WORLD_CHOICE}=await import('./boundary-source.js');
+    const {resolveCountry,WORLD_CHOICE,WORLD_MAP_CHOICE}=await import('./boundary-source.js');
     const iso=resolveCountry(typed);
     // THE WORLD IS ITS COUNTRIES (0.210): ADM0 only, whatever level is chosen.
-    if(iso===WORLD_CHOICE.iso)($('#area-adm') as HTMLSelectElement).value='ADM0';
+    if(iso===WORLD_CHOICE.iso||iso===WORLD_MAP_CHOICE.iso)($('#area-adm') as HTMLSelectElement).value='ADM0';
     const adm=($('#area-adm') as HTMLSelectElement).value;
     if(!iso){
       // "Congo" matches two countries. Refusing an ambiguous prefix is the point: silently
@@ -644,8 +645,11 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
       // HELD IN THE BOUNDARIES REPOSITORY, read from there, pinned and checked, before geoBoundaries is asked (2026-11-20).
       const {heldLevel,heldDescription,heldShapes,heldPartsUrl}=await import('./boundaries-held.js');
       // Where the held copy cannot be read (GitHub unreachable, a file not as pinned), geoBoundaries is asked instead.
-      let held=heldLevel(iso,adm),heldPayload:unknown;
-      const world=iso===WORLD_CHOICE.iso?await (await import('./boundaries-held.js')).heldWorld((read,total)=>{
+      let held=iso===WORLD_MAP_CHOICE.iso?undefined:heldLevel(iso,adm),heldPayload:unknown;
+      const world=iso===WORLD_MAP_CHOICE.iso?await (await import('./boundaries-held.js')).heldWorldMap((read,total)=>{
+        boundaryStatus.textContent=`Reading Natural Earth's countries from the boundaries Fieldwork holds \u2014 `
+          +`${(read/1e6).toFixed(1)} MB of ${(total/1e6).toFixed(1)} MB\u2026`;})
+        :iso===WORLD_CHOICE.iso?await (await import('./boundaries-held.js')).heldWorld((read,total)=>{
         boundaryStatus.textContent=`Reading the world's countries from the boundaries Fieldwork holds \u2014 `
           +`${(read/1e6).toFixed(1)} MB of ${(total/1e6).toFixed(1)} MB\u2026`;}):undefined;
       if(held)try{heldPayload=await heldDescription(held);}catch{held=undefined;}
@@ -908,7 +912,8 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
         // VERTICES AS PUBLISHED: those kept and those the repair removed, which are listed by unit and position.
         vertices:parts.reduce((n,rings)=>n+rings.reduce((m,r)=>m+r.length-1,0),0)+kept.reduce((n,u)=>n+(u.repairs?.length??0),0),
         ...(kept.some(u=>u.repairs?.length)?{repairs:kept.flatMap(u=>(u.repairs??[]).map(r=>({unit:u.name,kind:r.kind,at:r.at})))}:{}),
-        publishedHash:boundaryFingerprint(geometry)};
+        publishedHash:boundaryFingerprint(geometry),
+        ...(pickedLevel!.cartographic?{cartographic:pickedLevel!.cartographic}:{})};
       setTool('pan');refresh();fit();
       const dropped=chosen.length-kept.length;
       $('#area-boundary-terms').textContent=

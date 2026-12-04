@@ -1,7 +1,8 @@
 // THE BOUNDARIES THE STUDY AREA PICKER READS FIRST, pinned at a commit of digital-twin-ph/boundaries (the checkout beside
 // this repository). Run after a push there: node scripts/pin-boundaries.mjs. Each level's description and parts are
 // recorded with their size and sha256, so what the picker reads is checked against what was pinned; a level not held
-// here is still asked of geoBoundaries. ALL/ADM0 and ALL/ADM0-share-alike are the world's countries, two levels by licence.
+// here is still asked of geoBoundaries. ALL/ADM0 and ALL/ADM0-share-alike are the world's countries, two levels by licence;
+// ALL/ADM0-natural-earth-50m the same countries from Natural Earth, for a world map, never measured.
 import {readFileSync,readdirSync,existsSync,writeFileSync,mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
@@ -13,7 +14,7 @@ const file=path=>{const bytes=readFileSync(new URL(path,repo));
   return {path,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};};
 const levels=[];
 for(const iso of readdirSync(repo).filter(d=>/^[A-Z]{3}$/.test(d)).sort())
-  for(const adm of readdirSync(new URL(`${iso}/`,repo)).filter(d=>/^ADM\d(-share-alike)?$/.test(d)).sort()){
+  for(const adm of readdirSync(new URL(`${iso}/`,repo)).filter(d=>/^ADM\d(-share-alike|-natural-earth-50m)?$/.test(d)).sort()){
     const base=`${iso}/${adm}/`;
     if(!existsSync(new URL(`${base}level.json`,repo)))continue;
     const p=JSON.parse(readFileSync(new URL(`${base}provenance.json`,repo),'utf8'));

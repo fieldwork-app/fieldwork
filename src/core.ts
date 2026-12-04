@@ -1330,6 +1330,19 @@ export function tablesOfRun(workflow:Workflow,values:Map<string,unknown>):Record
         tables[nodeId]=outputOf(n)==='points'?pointsAsTable(value as never):polygonsAsTable(value as never);}
   return tables;
 }
+/** The steps outlines drawn for a map may reach: they draw, join by code, or read the values joined. */
+const DRAWN_ONLY=new Set<NodeType>(['map_output','join_table_to_area','table_output','chart_output']);
+/** THE STUDY AREA OF CARTOGRAPHIC OUTLINES a step is given, directly or through a join to it, or undefined. */
+export function cartographicAbove(w:Workflow,nodeId:string,seen=new Set<string>()):{label:string;scale:string}|undefined{
+  for(const e of w.edges.filter(x=>x.to===nodeId)){
+    if(seen.has(e.from))continue;seen.add(e.from);
+    const from=w.nodes.find(n=>n.id===e.from);
+    if(from?.type==='study_area'&&from.params.boundary?.cartographic)
+      return {label:`The study area "${from.params.label||'Study area'}"`,scale:from.params.boundary.cartographic.scale};
+    if(from?.type==='join_table_to_area'){const above=cartographicAbove(w,from.id,seen);if(above)return above;}
+  }
+  return undefined;
+}
 export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProgress:(id:string,status:'running'|'done'|'failed')=>void=()=>{},
   onValidated?:(validated:Workflow)=>void):Promise<WorkflowRun> {
   workflow=validateWorkflow(workflow);
@@ -1432,6 +1445,12 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
     // runs. The page is let draw only after 50 ms of computing, so a quick run is not slowed by it.
     runDetail({nodeId:node.id,label:(node.params as {label?:string}).label||TYPES[node.type].title,done:plan.indexOf(node),of:plan.length,what:'steps',verb:'Computing'});
     await breathe();
+    // OUTLINES DRAWN FOR A MAP ARE NEVER MEASURED (experiment 52, narrowed by the practitioner 2026-12-04): Natural Earth's
+    // countries go to a map, a join by code, a table or a chart, and the joined layer with them; any other step refuses.
+    const drawnFor=cartographicAbove(workflow,node.id);
+    if(drawnFor&&!DRAWN_ONLY.has(node.type))
+      throw new Error(`${drawnFor.label} holds outlines drawn for a map at ${drawnFor.scale}, which are never measured from or used to `
+        +`place points. ${TYPES[node.type].title} does both: use a boundary from geoBoundaries for this step.`);
     const begin=performance.now();const beganAt=new Date().toISOString();
     // A DISTANCES RESULT OR A POINT LAYER ON A TABLE PORT IS READ AS ITS TABLE (experiments 197, 200), here, where every
     // step's inputs are read.
