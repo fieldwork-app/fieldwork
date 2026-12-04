@@ -1,6 +1,6 @@
 # Limits outside the ledger
 
-_Created 2026-12-03 · Updated 2026-12-03_
+_Created 2026-12-03 · Updated 2026-12-04_
 
 `widgets/caps.json` is meant to list every number that can refuse a practitioner's work, and `npm run validate:caps`
 enforces it, but only over the 11 files in its `watchedFiles`. On 2026-12-03, while 0.213's item 0 was being started

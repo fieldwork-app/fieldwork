@@ -1,6 +1,6 @@
 # 240 · Marking a paper's text for notes
 
-_Created 2026-12-02 · Updated 2026-12-03_
+_Created 2026-12-02 · Updated 2026-12-04_
 
 **Status:** tried. Steps 1 to 3 built in Appraise works 0.2.0 and tried on one paper on 2026-12-02; step 4, kept
 passages reaching the Notes, built in Appraise works 0.4.0 on 2026-12-04. The practitioner's own observation is still to come.

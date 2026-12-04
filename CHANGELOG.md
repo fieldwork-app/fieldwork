@@ -3,6 +3,42 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.214.0 — 2026-12-04
+
+- **Fewer calls, less memory, each measured before and after** in
+  [the gains audit](docs/audits/efficiency-and-effectiveness-gains.md):
+  - CARTO's three styles on the interactive Map come from CARTO's vector tiles: 32 requests against 84 for one pan
+    and two zooms (Map 0.51.2).
+  - A project backup carries data that more than one step reads once: the open-access example's workflow three times
+    in one project, 151.8 MB before and 50.6 MB after.
+  - Sample a raster opens the quality file only when a rule reads it: 96 files of 144 over 48 (0.11.1).
+  - A NetCDF window is handed over, not copied twice (Raster input 0.17.1).
+  - An extract is read without a second copy, and each block no further than it declares (Street network 0.15.1,
+    Polygon layer 0.8.3).
+  - One Preview worker at a time (Network isochrone 0.8.1); a replay stops whole (Space-time scan 0.8.1).
+  - Relate plans each shift once: 1.1 s against 2.6 s on Brazil's sixteen years (0.16.1).
+  - No spread over a practitioner's values, at 200,000 values and past.
+- **A world map's countries:** Study area offers Natural Earth's 1:50m countries for a world map, with France's
+  overseas departments, Gibraltar and Kosovo, 248 units (0.16.0). They are refused to steps that measure. The
+  open-access example moved to it, and every author country joins.
+- **Appraise works:** each decision is kept as it is made, and Apply gives the decisions so far to the steps after
+  (0.3.0). Kept passages and their notes reach the Notes board and References (0.4.0). A decision keeps its reasons
+  ticked, and each decided work has a tag (0.2.1).
+- **The Inspector, by the audit of 2026-12-04:**
+  - **Run and view this table** is first in Result on 14 widgets.
+  - Map and Table hold only their own input lists, with Map's **Manage layers…** in Inputs.
+  - Chart and Table choose the write-up section in **Configure…**.
+  - No empty Inputs heading.
+  - Study area has one **Configure…** (0.15.0), and its map dialog draws on one canvas (0.15.1).
+- **Tabular data 0.26.3:** a card names the columns that fit in two lines, then how many more.
+- **Manual pages:** numbered steps, tables, code and quotations are drawn as such, and a check fails on markdown left as
+  text.
+- **The gate:** its checks run at once, 71 s against 139 s, and six browser test files at once.
+- **Limits:** drawn lines and facility records pushed to the brink; both caps unchanged, for the practitioner to
+  decide.
+- Validation: the gate on Chromium (797 passed, 17 skipped, browser tests 12.3 minutes at 6 workers; one identity
+  test failed as the run's first test and passed 3 of 3 alone); WebKit runs in CI.
+
 ## 0.213.0 — 2026-12-04
 
 - **Foundations first:** speed, fewer calls, less memory and right results, each measured before and after in
