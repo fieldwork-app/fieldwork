@@ -217,3 +217,13 @@ test('a format that prints its data notes names its sources there, not a second 
   const who=publicationMarkup({...base,kind:'sitrep-who'},esc);
   assert.equal(who.split('Hagelloch line list: 188 cases.').length-1,1);
 });
+
+// A KEPT PASSAGE IS NUMBERED TO ITS WORK (Copilot's review of PR #20): a quoted note citing a work carries the work's
+// number from References, as an authored note does.
+test('a quoted note citing a work carries its number from References',()=>{
+  const work={citation:{type:'article',authors:[{family:'Author',given:'Ann'}],title:'A made-up review',doi:'10.9999/made-up'},published:'2024'};
+  const quoted={kind:'quoted',id:'q1',section:'Introduction',quote:'trained 400 residents',works:[work]};
+  const out=publicationMarkup({title:'T',authors:['A'],date:'4 December 2026',notes:[quoted],sourceOf:()=>undefined,figureOf:()=>undefined,
+    references:[{kind:'work',text:'Author A. A made-up review. 2024.',workKey:'doi:10.9999/made-up',citedBy:['Notes']}]},esc);
+  assert.match(out,/trained 400 residents[\s\S]*?\[1\]/);
+});

@@ -39,5 +39,8 @@ test('a passage kept and a note written from it reach the Notes, and the work is
   const note=page.locator('.notes-note.k-authored').filter({hasText:'About 33 residents a country.'});
   await expect(note).toHaveCount(1);
   await expect(page.locator('[data-section="References"] .notes-reference.r-work')).toContainText('A made-up review of field epidemiology training');
+  // NUMBERED TO THE WORK, the quote and the note alike (Copilot's review of PR #20: the quote carried no number).
+  await expect(quote.locator('.notes-cite')).toHaveText('[1]');
+  await expect(note.locator('.notes-cite')).toHaveText('[1]');
   expect(errors).toEqual([]);
 });

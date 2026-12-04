@@ -382,7 +382,7 @@ export function notesPanel(notes:readonly Note[],
           // material for its caption. A note with no figure renders exactly as it did.
           +(figureOf(note)||'')
           +(note.kind==='quoted'
-            ?`<blockquote>${esc(text)}</blockquote>`
+            ?cite(`<blockquote>${esc(text)}</blockquote>`,note)
               +(note.establishes?`<p class="muted">Establishes: ${esc(note.establishes)}</p>`:'')
             // READ AS MARKUP ONLY WHERE IT WAS WRITTEN. The kinds a practitioner may edit are
             // exactly the kinds whose asterisks and dollars are meant as markup; a quotation is
