@@ -321,6 +321,9 @@ The third of the three. The full Chromium suite, 794 tests passed and 17 skipped
 Six saved 2.5 minutes of the browser tests, 16%, with no test failing for running beside another; 8 had been too
 many on 2026-11-19 (one failure). One run of each says nothing about how often six would fail where four would not.
 
+**Decided 2026-12-04:** the practitioner chose six, `scripts/gate.sh`'s default now; a test that fails only at six
+sends it back to four, recorded here.
+
 ## What this does not establish
 
 - That the slow tests rarely catch defects. One window of 37 gates over four days is not a rate.
