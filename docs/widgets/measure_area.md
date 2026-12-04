@@ -1,6 +1,6 @@
 # Calculate area
 
-_Created 2026-11-20 · Updated 2026-12-01_
+_Created 2026-11-20 · Updated 2026-12-04_
 
 **How large the study area is.** The denominator of a density, in the unit you choose.
 
