@@ -890,6 +890,12 @@ work and the included only; each mart, and the countries mart counted and joined
 `tests/appraise-works.browser.mjs`: decided in the full-screen dialog with a test identity, refused at full text with
 no reason, changed, applied, run, the decisions kept by reference and read back after a reload. Node and Chromium.
 
+**Observed by the practitioner, 2026-12-04.** On Edge for Windows, with the open-access example changed: a work
+included, the project backed up, and the backup imported again, with the decision on the work still there. The version
+was the one deployed that day, so before decisions were kept as they are made (Appraise works 0.3.0): the decision had
+been applied. Observed once, by one person, on one browser. Not observed: a backup imported on another device, or
+decisions kept and not yet applied going through a backup.
+
 **The practitioner observation, written before it is made.** Shown the counts line on a real search, can a reader tell
 *not yet screened* from *excluded*, and is *awaiting full text* read as a decision or as work still to do?
 
