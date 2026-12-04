@@ -101,6 +101,8 @@ The six widgets without the standard (inspector-1) hold 536 to 677.
 **inspector-7 · A write-up chooser in Name.**
 - **Which:** Chart and Point table.
 - **What:** the list that picks the write-up section (Introduction, Methods, Results…) sits in the Name section.
+- **Done 2026-12-04, in 0.214:** chosen in Configure… on both, as Map already did, and kept only on Apply.
+  `tests/write-up-section-in-dialog.browser.mjs` failed for both before the change.
 
 **inspector-8 · An empty Inputs heading.**
 - **Which:** Apply ruleset, Study area, Find satellite products, Georeferenced map image and Study design.

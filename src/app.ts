@@ -2485,13 +2485,6 @@ function renderInspector(){
   if(n.type==='search_satellite_catalog')searchCatalogInspector.wire(n,inspectorKit(),document);
   if(Object.hasOwn(AREA_STEP_INSPECTORS,n.type))(AREA_STEP_INSPECTORS[n.type as keyof typeof AREA_STEP_INSPECTORS] as OwnInspector<NodeType>).wire(n as never,areaStepKit(),document);
   if(n.type==='find_satellite_products')findProductsInspector.wire(n,inspectorKit(),document);
-  optionalElement('#output-section')?.addEventListener('change',event=>{
-    const chosen=(event.target as HTMLSelectElement).value as FigureSection|'none';
-    change(w=>{const node=required(w.nodes.find(x=>x.id===n.id));
-      const params=node.params as {section?:FigureSection|'none'};
-      if(chosen===DEFAULT_FIGURE_SECTIONS[node.type as keyof typeof DEFAULT_FIGURE_SECTIONS])delete params.section;
-      else params.section=chosen;});
-  });
   if(Object.hasOwn(TABLE_STEP_INSPECTORS,n.type))(TABLE_STEP_INSPECTORS[n.type as keyof typeof TABLE_STEP_INSPECTORS] as OwnInspector<NodeType>).wire(n as never,tableStepKit(),document);
   optionalElement('#output-run-look')?.addEventListener('click',async()=>{
     await run();
