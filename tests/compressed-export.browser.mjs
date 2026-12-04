@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // The practitioner, after a 20 MB import limit refused the backup they had just taken to rescue
 // their work from a browser that would no longer open it: *"Why don't we zip it as an export and
@@ -8,7 +9,7 @@ import {collectPageErrors} from './page-errors.mjs';
 test('an export is written compressed and reads back in',async({page})=>{
   const errors=collectPageErrors(page);
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
 
   const pending=page.waitForEvent('download');
   await page.locator('#backup-button').click();await page.locator('#export-button').click();
@@ -41,7 +42,7 @@ test('an export is written compressed and reads back in',async({page})=>{
 test('an uncompressed export taken before today still imports',async({page})=>{
   const errors=collectPageErrors(page);
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   const document=await page.evaluate(async()=>{
     const {workflowDocument}=await import('/build/workflow-document.js').catch(()=>({}));
     return workflowDocument?JSON.stringify(await workflowDocument(window.__fieldworkWorkflow??{}),null,2):null;

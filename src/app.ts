@@ -363,16 +363,13 @@ const waitsFor=(w:Workflow):string|null=>{
   }
   return null;
 };
-const canAutoRun=(w:Workflow)=>w.nodes.length>0&&!waitsFor(w);
-/** A RUN THAT STARTS BY ITSELF, as an opened example does, waits while a raster window is not on this device: the first
- *  run fetches a window an example carries, which the practitioner starts (2026-12-03: windows come "When a workflow
- *  first needs them", and opening fetches nothing more). Before, the same run stopped at Raster input. Experiment 209. */
-async function autoRun(w:Workflow=workflow):Promise<void>{
-  if(!canAutoRun(w))return;
-  if(await showKeptRun(w))return;
-  const away=await filesNotOnDevice([w]).catch(()=>[]);
-  if(away.some(file=>file.mediaType!=='application/pdf'))return;
-  if(w===workflow)await run();
+/** NOTHING RUNS BY ITSELF WHEN A WORKFLOW OPENS (the practitioner, 2026-12-03, on the open-access example taking 11 s to
+ *  load: *"We should probably not make workflows run automatically on project loading."*). Opening, reloading or
+ *  following an example's link shows the workflow's last run when one is kept on this device for exactly this workflow
+ *  (`kept-runs.ts`), and otherwise waits for Run. Before, an opened example ran at once, and a reload ran it again. */
+async function showLastRun(w:Workflow=workflow):Promise<void>{
+  if(!w.nodes.length||waitsFor(w))return;
+  await showKeptRun(w);
 }
 /** When the last run was kept on this device and shown again rather than run (kept-runs.ts); null after any run here. */
 let keptRunAt:string|null=null;
@@ -674,7 +671,20 @@ const buildKnown:Promise<void>=fetch('./build/asset-manifest.json',{cache:'no-st
   .then(r=>r.ok?r.json():null)
   .then(m=>{const id=m&&typeof m.cache==='string'?m.cache:undefined;
     if(id&&id!==runningBuild){runningBuild=id;refreshNotesIfOpen();}})
-  .catch(()=>{/* Offline, or the manifest is absent. The write-up is kept unstamped. */});
+  .catch(()=>{/* Offline, or the manifest is absent. The write-up is kept unstamped. */})
+  // OFFLINE, THE BUILD IS THE ONE THE SERVICE WORKER SERVES (2026-12-03). The manifest is not precached, so offline it
+  // cannot be read, the build stayed unknown, and a kept run -- stamped with its build -- was never shown again offline,
+  // where running again costs most (found by the epidemic-curve test's offline reload). The worker names its cache by
+  // the same hash, and says it when asked; with no worker there is nothing to ask.
+  .then(async()=>{if(runningBuild||!('serviceWorker' in navigator))return;
+    const worker=navigator.serviceWorker.controller;if(!worker)return;
+    runningBuild=await new Promise<string>(resolve=>{
+      const heard=(event:MessageEvent)=>{const data=event.data as {type?:string;build?:string}|null;
+        if(data?.type==='fieldwork-build'&&data.build){navigator.serviceWorker.removeEventListener('message',heard);resolve(data.build);}};
+      navigator.serviceWorker.addEventListener('message',heard);
+      worker.postMessage({type:'fieldwork-build'});
+    });
+  });
 
 function readWriteUpStore():WriteUp{
   try{return readWriteUp(localStorage.getItem(WRITE_UP_STORE),runningBuild);}catch{return {};}
@@ -808,7 +818,7 @@ function loadPublished(key:string){
   renderResults();renderLibrary($('#node-search').value);render();
   setTimeout(()=>flow?.fit(),80);
   $('#toast').classList.remove('visible');
-  void autoRun();
+  void showLastRun();
 }
 /** WHICH IS TRUE OF A SAVED COPY (the practitioner, 2026-11-12: Hagelloch's cluster workflow lacked the day-by-day
  *  replay, added to the example after the copy was saved, and the bar said only "changed since"): the example moved on,
@@ -867,7 +877,7 @@ function loadExample(key:string):Promise<void>{if(busy)return Promise.resolve();
       return Promise.resolve();
     }
   }
-  save();let fromTemplate=true;try{const saved=readSavedWorkflows()[key];fromTemplate=!saved;workflow=saved?validateWorkflow(structuredClone(saved)):isExampleKey(key)?template(key):workflow;}catch(error){if(errorMessage(error).startsWith('Shared input data is missing')){toast(errorMessage(error),{tone:'failure'});return Promise.resolve();}if(isExampleKey(key))workflow=template(key);}if(!isExampleKey(key)){/* nothing published to compare against */}else if(fromTemplate)recordRevision(key);else setTimeout(()=>noticeIfRepublished(key),400);selected=key==='snow-geoprivacy'?'move':key.startsWith('snow-')?'catchments':key==='raster'?'raster-input':key==='old-naledi'?'access':'criteria';result=null;runWorkflow=null;activeOutputId=null;history=[];future=[];statuses={};dirty=true;save();renderLibrary();renderResults();render();switchView('workflow');setTimeout(()=>flow?.fit(),80);return fillFetchedTables().then(()=>key!=='blank'?autoRun():undefined);}
+  save();let fromTemplate=true;try{const saved=readSavedWorkflows()[key];fromTemplate=!saved;workflow=saved?validateWorkflow(structuredClone(saved)):isExampleKey(key)?template(key):workflow;}catch(error){if(errorMessage(error).startsWith('Shared input data is missing')){toast(errorMessage(error),{tone:'failure'});return Promise.resolve();}if(isExampleKey(key))workflow=template(key);}if(!isExampleKey(key)){/* nothing published to compare against */}else if(fromTemplate)recordRevision(key);else setTimeout(()=>noticeIfRepublished(key),400);selected=key==='snow-geoprivacy'?'move':key.startsWith('snow-')?'catchments':key==='raster'?'raster-input':key==='old-naledi'?'access':'criteria';result=null;runWorkflow=null;activeOutputId=null;history=[];future=[];statuses={};dirty=true;save();renderLibrary();renderResults();render();switchView('workflow');setTimeout(()=>flow?.fit(),80);return fillFetchedTables().then(()=>key!=='blank'?showLastRun():undefined);}
 /** Drop focus before the panel holding the focused control is rewritten.
  *
  *  Removing a focused input fires blur, and the blur handler re-renders underneath the removal
@@ -5486,6 +5496,7 @@ function renderNotesView(){
     // WITH NOTHING PENDING THE BUTTON RE-RUNS THE PROJECT, which is what "Run them again" says
     // it does. The control is on the tab whether or not the application has something to suggest.
     const was=storageKey(workflow);
+    const again=!pendingKeys.length;
     const todo=pendingKeys.length?[...pendingKeys]:(project?.workflows||[]).filter(key=>!waitingKeys.includes(key));
     if(!todo.length)return;
     const button=optionalElement('[data-run-pending]') as HTMLButtonElement|null;
@@ -5494,6 +5505,9 @@ function renderNotesView(){
     for(const key of todo){
       try{
         await loadExample(key);
+        // OPENING NO LONGER RUNS (2026-12-03), so this runs what it opened: unless it waits for the learner, or its kept
+        // run from these same settings is already shown -- and always when asked to run them again.
+        if(!waitsFor(workflow)&&(again||!result))await run();
         // LOADED IS NOT RAN. A workflow whose fetched table is not on this device loads and does not run; counting it
         // as run told the practitioner the write-up held the whole project when it held half (2026-11-04).
         const why=waitsFor(workflow);
@@ -8336,7 +8350,7 @@ if('serviceWorker' in navigator){
 }
 setRunInFlight(()=>busy);
 // Decided at load, for the workflow loaded: one opened or imported in the next moment is not run by it.
-if(canAutoRun(workflow)){const loaded=workflow;setTimeout(()=>void autoRun(loaded),350);}
+{const loaded=workflow;setTimeout(()=>void showLastRun(loaded),350);}
 // A manual left detached stays detached across a reload, until Close: a worked example's, and a widget's page.
 renderManualFloat(true);
 renderManualPage();

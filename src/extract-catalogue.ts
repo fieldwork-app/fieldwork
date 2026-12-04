@@ -45,3 +45,10 @@ export function extractsFor(boundary:Boundary,limit=3):ExtractRegion[]{
     .sort((a,b)=>area(a.bbox)-area(b.bbox))
     .slice(0,limit);
 }
+
+/** THE REGION'S OWN PAGE, which lists its current file (2026-12-03). Geofabrik moved every file a folder down, and both
+ *  its old and its new "-latest" addresses redirect over plain http -- a 301 to the new folder, then a 307 to that day's
+ *  dated file -- which Chrome blocks as an insecure download started from an https page: the practitioner's "Geofabrik
+ *  download for street network seems to be not working". The page is served over https and links the current file
+ *  over https. Derived from the snapshot's file address, so the snapshot needs no new fetch. */
+export const extractPage=(region:ExtractRegion):string=>region.pbf.replace(/-latest\.osm\.pbf$/,'/index.html');

@@ -1,4 +1,5 @@
 import {test,expect} from './fixtures.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // The practitioner, 2026-10-20: *"One annoying UI quirk BTW is the Full Screen control - whether in
 // Safari or Chrome, the full screen is not a real full screen render."* Both full-screen paths sized
@@ -7,7 +8,7 @@ import {test,expect} from './fixtures.mjs';
 // canvas itself, not the panel around it, has to take the viewport.
 test('full screen renders the map at viewport height',async({page})=>{
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="results"]').click();
   await page.locator('#result-tabs [data-output="interactive"]').click();
   const canvas=page.locator('.catchment-leaflet');
@@ -57,7 +58,7 @@ test('full screen renders the map at viewport height',async({page})=>{
 // #catchment-map-host, an element that is never the fullscreen element, so the rule never matched.
 test('the map toolbar full-screen button reports its own state',async({page})=>{
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="results"]').click();
   await page.locator('#result-tabs [data-output="interactive"]').click();
   await page.locator('[data-view="results"]').click();

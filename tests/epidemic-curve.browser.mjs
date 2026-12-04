@@ -3,6 +3,7 @@ import {useClassicBars} from './classic-bars.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 const fixture=JSON.parse(await readFile(new URL('./fixtures/snow-epidemic-curve-2026-10-09.json',import.meta.url),'utf8'));
 const upload=(page,w)=>page.locator('#workflow-file').setInputFiles({name:'curve.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(w))});
@@ -86,7 +87,7 @@ test('Snow’s 1855 table draws an epidemic curve that states which date it is o
 // dated count has no location and nothing could join it to one.
 test('the John Snow curve answers when, on its own, and holds no place to join',async({page})=>{
   await page.goto('/?example=snow-curve');
-  await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await useClassicBars(page,'epidemic');
   await page.locator('[data-view="results"]').click();
   await page.locator('#result-tabs [data-output="epidemic"]').click();
@@ -141,7 +142,7 @@ test('the epidemic curve can be turned on its side, and reports the same counts'
 // figure the enhanced renderer draws, and set in Configure as a date and the practitioner's own words.
 test('Snow\'s curve marks the day the pump handle came off, and the mark is set in Configure',async({page})=>{
   await page.goto('/?example=snow-curve');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="results"]').click();
   await page.locator('#result-tabs [data-output="epidemic"]').click();
   await expect(page.locator('#vega-chart svg.marks')).toContainText('Pump handle removed',{timeout:30000});

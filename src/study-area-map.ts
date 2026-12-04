@@ -232,6 +232,7 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
     $('#area-finish').disabled=tool!=='polygon'||vertices.length<3;$('#area-undo-point').disabled=!vertices.length&&!firstCorner;
     let valid=false;
     if(geometry){
+      drawCountryOutline();
       const label=document.createElement('span');label.textContent=name.value.trim();
       drawParts(geometry,label);
       const b=geometryBounds(geometry);['west','south','east','north'].forEach((key,i)=>( $('#area-'+key) as HTMLInputElement).value=b[i].toFixed(7));
@@ -359,6 +360,14 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
   }
   /** Each part at the size it actually occupies: an outline when that is legible, a pin when it
    *  is not. Re-evaluated on every zoom, so zooming in on a pin turns it into its boundary. */
+  /** The country outline kept with the area, drawn under it as context: a dashed line, no fill, not clickable. */
+  function drawCountryOutline(){
+    const el=$('#area-map');
+    if(!outline){delete el.dataset.countryOutline;return;}
+    L.geoJSON(outline.geometry as Boundary,{renderer:L.canvas(),interactive:false,
+      style:{color:'#3d4f5c',weight:1.5,dashArray:'6 4',fill:false}} as L.GeoJSONOptions).addTo(shapes);
+    el.dataset.countryOutline='drawn';
+  }
   function drawParts(g:Boundary,label?:HTMLElement){
     const parts=partsOf(g);
     let labelled=false,pins=0;
@@ -392,7 +401,7 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
   // Zooming changes which representation is honest, so the shapes are redrawn, and only the
   // shapes -- revalidating and re-serialising the N3 on every zoom would rebuild a 166 KB string
   // to move a camera.
-  map.on('zoomend',()=>{if(geometry){shapes.clearLayers();const label=document.createElement('span');label.textContent=name.value.trim();drawParts(geometry,label);}});
+  map.on('zoomend',()=>{if(geometry){shapes.clearLayers();drawCountryOutline();const label=document.createElement('span');label.textContent=name.value.trim();drawParts(geometry,label);}});
   const radiusInput=()=>dialog.querySelector<HTMLInputElement>('#area-radius');
   function drawCircle(){
     if(!centre)return;
@@ -757,6 +766,35 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
   // happened. The dialog's own status line carries it too, as an alert.
   const refuse=(text:string)=>{$('#area-boundary-terms').textContent=text;message(text);
     $('#area-feedback').classList.add('clip-preview-error');$('#area-feedback').setAttribute('role','alert');};
+  /** THE COUNTRY OUTLINE, WHERE IT WAS ASKED FOR: the same release the units came from, its simplified geometry.
+   *  A failure here loses the outline and nothing else -- the units are what the practitioner came for, and an
+   *  outline drawn for context is not worth refusing them over. */
+  async function readCountryOutlineIfAsked():Promise<void>{
+    if(!(countryBox.checked&&pickedLevel&&!/^ADM0/i.test(pickedLevel.level))){outline=undefined;return;}
+    const {publishedRings,levelUrl,readCountryOutline}=await import('./boundary-source.js');
+    try{
+      $('#area-feedback').textContent='Reading the country outline\u2026';
+      const record=readCountryOutline(pickedLevel.iso,await (await fetch(levelUrl(pickedLevel.iso,'ADM0'))).json());
+      if(!record)throw new Error('this release publishes no simplified outline for the country');
+      const payload=await (await fetch(record.geoJsonUrl)).json() as {features?:{geometry?:unknown}[]};
+      const rings=publishedRings(payload.features?.[0]?.geometry);
+      if(!rings)throw new Error('the outline carries no usable rings');
+      outline={geometry:rings.parts.length>1?{type:'MultiPolygon',coordinates:rings.parts}:{type:'Polygon',coordinates:rings.rings},
+        provenance:{boundaryID:record.boundaryID,unitID:record.boundaryID,unitName:record.name,
+          source:record.source,licence:record.licence,licenceSource:record.licenceSource,
+          yearRepresented:record.yearRepresented,canonical:record.canonical,
+          retrievedFrom:record.geoJsonUrl,retrievedAt:new Date().toISOString(),
+          vertices:rings.vertices,publishedHash:boundaryFingerprint(rings.parts.length>1
+            ?{type:'MultiPolygon',coordinates:rings.parts}:{type:'Polygon',coordinates:rings.rings})}};
+    }catch(error){outline=undefined;countryBox.checked=false;
+      $('#area-feedback').textContent=`The country outline could not be read (${errorMessage(error)}). The units are unaffected.`;}
+  }
+  // TICKED OR UNTICKED AFTER THE UNITS ARE IN USE (the practitioner, 2026-12-03: "selecting country outline does not show
+  // the country outline in the preview"): the outline is read or let go at once and the preview redrawn, rather than
+  // waiting for the units to be used again.
+  countryBox.onchange=()=>{void (async()=>{
+    if(!acquired){outline=undefined;refresh();return;}
+    await readCountryOutlineIfAsked();refresh();})();};
   $('#area-boundary-use').onclick=()=>{
     const chosen=chosenUnits();
     if(!pickedLevel||!chosen.length){refuse('Select at least one unit.');return;}
@@ -773,28 +811,8 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
         $('#area-feedback').textContent=`Drawing ${chosen.length===1?chosen[0].name:`${chosen.length} units`} \u2014 ${chosenVertices.toLocaleString()} vertices\u2026`;
         await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
       }
-      const {publishedRings,publishedNote,levelUrl,readCountryOutline}=await import('./boundary-source.js');
-      // THE COUNTRY OUTLINE, WHERE IT WAS ASKED FOR: the same release the units came from, its simplified geometry.
-      // A failure here loses the outline and nothing else -- the units are what the practitioner came for, and an
-      // outline drawn for context is not worth refusing them over.
-      if(countryBox.checked&&pickedLevel&&!/^ADM0/i.test(pickedLevel.level)){
-        try{
-          $('#area-feedback').textContent='Reading the country outline\u2026';
-          const record=readCountryOutline(pickedLevel.iso,await (await fetch(levelUrl(pickedLevel.iso,'ADM0'))).json());
-          if(!record)throw new Error('this release publishes no simplified outline for the country');
-          const payload=await (await fetch(record.geoJsonUrl)).json() as {features?:{geometry?:unknown}[]};
-          const rings=publishedRings(payload.features?.[0]?.geometry);
-          if(!rings)throw new Error('the outline carries no usable rings');
-          outline={geometry:rings.parts.length>1?{type:'MultiPolygon',coordinates:rings.parts}:{type:'Polygon',coordinates:rings.rings},
-            provenance:{boundaryID:record.boundaryID,unitID:record.boundaryID,unitName:record.name,
-              source:record.source,licence:record.licence,licenceSource:record.licenceSource,
-              yearRepresented:record.yearRepresented,canonical:record.canonical,
-              retrievedFrom:record.geoJsonUrl,retrievedAt:new Date().toISOString(),
-              vertices:rings.vertices,publishedHash:boundaryFingerprint(rings.parts.length>1
-                ?{type:'MultiPolygon',coordinates:rings.parts}:{type:'Polygon',coordinates:rings.rings})}};
-        }catch(error){outline=undefined;countryBox.checked=false;
-          $('#area-feedback').textContent=`The country outline could not be read (${errorMessage(error)}). The units are unaffected.`;}
-      }else outline=undefined;
+      const {publishedRings,publishedNote}=await import('./boundary-source.js');
+      await readCountryOutlineIfAsked();
       // ONE unit gets its OWN OUTLINE, AS PUBLISHED. "Selecting Bunia gave me a square not the
       // jurisdictional polygon" -- it did, because a bounding box was the shortcut for combining
       // several, and it was applied even to one. A box includes ground that is not in the

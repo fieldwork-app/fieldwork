@@ -1,7 +1,8 @@
 import {test,expect} from './fixtures.mjs';
-import {configureNetwork} from './network-config.mjs';
+import {downloadNetwork} from './network-config.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {runOpened} from './run-opened.mjs';
 
 // The practitioner, 2026-10-20: "We should try to also export an encrypted project." And: "load an
 // encrypted project from a clean slate FW where only the worked examples remain."
@@ -29,11 +30,10 @@ test('an encrypted project carrying a downloaded network opens on a clean device
           {type:'way',id:11,nodes:[2,3],tags:{highway:'residential'}}]}}));
 
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="network"]').click();
-  await configureNetwork(page,{method:'osm'});
-  await page.locator('#download-network').click();
+  await downloadNetwork(page,{timeout:60000});
   await expect(page.locator('#inspector-content')).toContainText('3 junctions',{timeout:60000});
   // The workflow holds a reference, which is the thing the package has to carry data for.
   const digest=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1'))

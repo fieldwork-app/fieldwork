@@ -11,7 +11,7 @@ import {payloadDigest} from './project.js';
 import {previewArea} from './raster-preview.js';
 import {AREA_KINDS,readBox,areasInWorker,retrievalProvenance,type AreaKind} from './osm-areas.js';
 import {readPolygonFeatures} from './polygon-layer.js';
-import {extractsFor} from './extract-catalogue.js';
+import {extractsFor,extractPage} from './extract-catalogue.js';
 import {geometryBounds} from './study-area.js';
 import {shareAlike} from './input-provenance.js';
 import type {FeatureDecisions} from './polygon-review.js';
@@ -190,9 +190,9 @@ export function polygonConfigSettings(d:PolygonDraft,esc:Escape,boundary:Boundar
       if(!box)return '';
       const regions=extractsFor({type:'Polygon',coordinates:[[[box[0],box[1]],[box[2],box[1]],[box[2],box[3]],[box[0],box[3]],[box[0],box[1]]]] as unknown as never});
       if(!regions.length)return `<small>No catalogued extract covers this box.</small>`;
-      return `<details><summary>Don’t have one? Download an extract covering this box</summary><div class="extract-links">`
-        +regions.map(region=>`<a class="button" href="${esc(region.pbf)}" download target="_blank" rel="noopener noreferrer">↓ ${esc(region.name)}</a>`).join('')
-        +`</div><small>Your browser downloads it from ${esc(new URL(regions[0]!.pbf).host)}. Come back here once it has landed.</small></details>`;
+      return `<details><summary>Don’t have one? Find an extract covering this box</summary><div class="extract-links">`
+        +regions.map(region=>`<a class="button" data-extract-page href="${esc(extractPage(region))}" target="_blank" rel="noopener noreferrer">${esc(region.name)} ↗</a>`).join('')
+        +`</div><small>Each opens the region's page at ${esc(new URL(regions[0]!.pbf).host)}; download the .osm.pbf it lists there. Come back here once it has landed.</small></details>`;
     })());
   return html+step(5,'Name the features',names);
 }

@@ -349,7 +349,7 @@ body.playing-back #node-library{border-left:2px solid var(--accent-muted-1)}
 .config-dialog .config-body .button{font-size:14px}
 /* What is still missing is news to act on, in amber; red is kept for what failed. */
 .config-message.config-message-warning{border-color:var(--warning-3,#b26b00);background:var(--warning-wash-1,#fff4e5)}
-.config-message.config-message-warning p{color:var(--warning-4,#7a4a00)}
+.config-message.config-message-warning p{color:var(--toast-warning)}
 /* THE STANDARD INSPECTOR's sections, each headed the same way. */
 .standard-section{margin-top:14px}
 .standard-sentence,.standard-result,.standard-state{font-size:15px;color:var(--ink);line-height:1.6}

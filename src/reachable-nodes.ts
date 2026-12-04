@@ -95,7 +95,7 @@ export function refuseModeMismatch(network:Network,declared:string):void{
       ?'keeps footways, paths and steps and leaves out motorways and trunk roads, and its one-way restrictions are the ones that apply on foot'
       :'leaves out footways, paths and steps, so journeys on foot would be measured along roads only'}`
     +`, so the minutes would not be the journey you asked for. Change this widget to ${graphMode}, `
-    +`or set the Street network widget to ${declared} and press "Download and save OSM network" again.`);
+    +`or set the Street network widget to ${declared}, open its Configure… dialog and download it again.`);
 }
 export function validateReachNode(node:WorkflowNode<'reachable_nodes'>):void{
   const {minutes,speedMPerMin,direction,travelMode}=node.params;

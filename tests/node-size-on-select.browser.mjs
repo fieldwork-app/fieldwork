@@ -1,4 +1,5 @@
 import {test,expect} from './fixtures.mjs';
+import {runOpened} from './run-opened.mjs';
 
 /** A NODE IS THE SAME SIZE SELECTED AS NOT (the practitioner, 2026-11-28, option A). From 0.204.0 the selected node
  *  showed its widget's description and grew downward by it, over the node beneath: on Linux WebKit, whose text runs
@@ -13,7 +14,7 @@ test('selecting a node does not change its size',async({page})=>{
   const curve=page.locator('.react-flow__node[data-id="curve"]');
   await expect(cases).toBeVisible({timeout:30000});
   // AFTER THE OPENING RUN: it rewrites a node's status line, a pixel on WebKit, which read as selection changing it.
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await curve.click();
   await expect(cases).not.toHaveClass(/selected/);
   const before=await cases.evaluate(el=>({w:el.offsetWidth,h:el.offsetHeight}));
@@ -39,7 +40,7 @@ test('pointing at a node shows its widget description, and the node keeps its si
   // Measured once the example's opening run has finished and nothing else is selected: the run rewrites the node's
   // status line (a pixel, read as the hover changing the size until this waited for it), and a selected node's
   // border is thicker.
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await page.locator('.react-flow__node[data-id="curve"]').click();
   await expect(cases).not.toHaveClass(/selected/);
   await page.mouse.move(5,5);

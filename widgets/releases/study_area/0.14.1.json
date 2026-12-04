@@ -1,0 +1,75 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:study_area",
+ "version": "0.14.1",
+ "nodeType": "study_area",
+ "title": "Study area",
+ "released": "2026-12-03",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['study_area']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "shaclShapes": [],
+  "validationStatus": "application-only"
+ },
+ "ports": {
+  "inputs": [],
+  "output": "area",
+  "dynamicInputs": null
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "entity",
+    "iri": "urn:fieldwork:StudyArea",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Existing ontology alignment; full configuration and port shape contracts remain to be defined.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/area-buffer.ts",
+   "src/area-countries-ui.ts",
+   "src/area-countries.ts",
+   "src/boundary-repair.ts",
+   "src/boundary-source.ts",
+   "src/study-area-map.ts",
+   "src/study-area.ts",
+   "src/core.ts",
+   "src/study-area-inspector.ts",
+   "src/inspector-kit.ts",
+   "src/figure-words.ts",
+   "src/workflow-template.ts",
+   "src/boundaries-held.ts",
+   "examples/boundaries/catalogue.json",
+   "src/boundary-levels.ts",
+   "examples/census-tables/catalogue.json",
+   "src/table-viewer.ts"
+  ],
+  "definition": "src/core.ts#TYPES"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "fixed",
+   "description": "Ticking the country outline draws it on the preview map, dashed, and unticking removes it. It was read only when the area was used, so the preview never showed it."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Repository regression coverage exists; this release entry does not certify a widget independently. 0.8.0: tests/area-countries.test.mjs (4: the list read from a saved country; Gaborone to the border proposes Botswana and South Africa and the interior Botswana alone; half each on a square split by a straight border; the national outline's URL) and tests/area-countries.browser.mjs (found with shares, confirmed, applied; named by hand; a saved country as a list of one). Not checked by somebody else's code. 0.9.1: tests/study-area.test.mjs (an enclave starting on its hole's east edge is accepted, and refused without the hole; fails on 0.9.0's check) and tests/mers-from-scratch.browser.mjs (South Korea's 17 provinces as a study area); Chromium. 0.9.2: tests/boundary-source.test.mjs (South Korea, north korea, Vietnam resolve; Korea alone does not; the other names are all Natural Earth's where they differ). 0.9.3: tests/study-area.test.mjs (a district with a 1 m² part accepted and kept; 1 m² alone refused); Rwanda's 30 districts applied in tests/population-models-from-scratch.browser.mjs; Chromium. 0.9.4: tests/study-area.test.mjs (two holes meeting at a corner on the other's edge admitted, which 0.9.3 refused with Rwanda's message; a hole inside a hole still refused). 0.13.0: tests/country-outline-acquire.browser.mjs with geoBoundaries stubbed, and tests/country-outline.browser.mjs for the drawing; Chromium, 2026-11-23.\n\nTHE WORLD (2026-11-30). tests/boundaries-world.test.mjs: 233 countries from both levels, each with a distinct alpha-3 code, India IND and Italy ITA; licences said as each country's own, 89 share-alike. tests/boundary-picker.browser.mjs: the world's countries chosen, geoBoundaries not asked, Kenya applied with every part coded KEN; failed before a single chosen unit kept its code. Chromium. AS PUBLISHED (2026-12-01). tests/published-outlines.test.mjs: all 233 countries admitted as published; structure and coordinates still refused; an outline changed since is held to the drawn checks. tests/boundary-picker.browser.mjs: the United States and Indonesia applied. Failed before. Node; Chromium. tests/project.test.mjs: the units leave the workspace store with the outline and come back. tests/open-access-example.browser.mjs: the example opened from the catalogue leaves local storage under 1 MB. Chromium."
+ }
+}

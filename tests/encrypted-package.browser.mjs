@@ -3,6 +3,7 @@ import {downloadText} from './read-download.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import {runOpened} from './run-opened.mjs';
 // A synthetic fixture since 2026-11-11, when the heat example these used retired (docs/audits/old-naledi-audit.md).
 import {exampleWorkflow} from './fixtures/synthetic-workflow.mjs';
 const password='test-only long passphrase',pdf=Buffer.from('%PDF-1.4\nSynthetic project evidence\n%%EOF'),hash=createHash('sha256').update(pdf).digest('hex');
@@ -39,5 +40,5 @@ test('saved manifest updates with edits and survives export while incomplete inv
   const pending=page.waitForEvent('download');await page.locator('#backup-button').click();await page.locator('#export-button').click();const bundle=JSON.parse(await downloadText(await pending));assert.deepEqual(bundle.workflow.manifest,updated.manifest);
   const incomplete=structuredClone(bundle);incomplete.workflow.manifest.inventory.assets=[];const before=await saved(page);
   await page.locator('#workflow-file').setInputFiles({name:'incomplete.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(incomplete))});await expect(page.locator('#toast')).toContainText('manifest');assert.equal(await saved(page),before);
-  await page.reload();await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});assert.deepEqual(JSON.parse(await saved(page)).manifest,updated.manifest);
+  await page.reload();await runOpened(page,{timeout:45000});assert.deepEqual(JSON.parse(await saved(page)).manifest,updated.manifest);
 });

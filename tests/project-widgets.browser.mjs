@@ -1,4 +1,5 @@
 import {test,expect} from './fixtures.mjs';
+import {runOpened} from './run-opened.mjs';
 
 /** A PROJECT'S WIDGETS TAB (2026-11-14): each widget its workflows use, as which steps, with its manual one press away,
  *  and each workflow one press away. Snow's London, built in: six workflows. */
@@ -7,7 +8,7 @@ test('the Widgets tab names each widget the project uses, its workflows and step
   await page.goto('/?example=snow-deaths');
   await page.locator('[data-view="widgets"]').click();
   // A workflow is not opened while one runs: its buttons say so, as the selector does, until the run is done.
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await expect(page.locator('#widgets-view [data-open-workflow]').first()).toBeEnabled();
   const view=page.locator('#widgets-view');
   await expect(view).toContainText('Widgets in 1854 Cholera Outbreak in London');

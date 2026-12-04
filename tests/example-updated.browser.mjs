@@ -1,13 +1,13 @@
 import {test,expect} from './fixtures.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 /** A SAVED COPY OF AN EXAMPLE THAT HAS SINCE BEEN UPDATED (the practitioner, 2026-11-12: Hagelloch's cluster workflow,
  *  saved before the day-by-day replay was added, said only "changed since"). The bar says which is true, and stays. */
 const saved=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')));
 const dropReplay=async page=>{
-  // AFTER THE RUN THE EXAMPLE STARTS ON OPENING: its scan shuffles 999 times and replays every day, and while it runs
-  // Remove is disabled. On CI's slower runner that outlasted the click's 15 s (0.100.0 and 0.101.1, both engines).
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:120_000});
+  // Nothing runs when the example opens (2026-12-03), so Remove is not held by a run: the page has only to be ready.
+  await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="replay"]').click();
   await page.locator('#delete-node').click();
@@ -52,7 +52,7 @@ test('a copy nobody changed opens as the example ships now, its settings include
   const errors=collectPageErrors(page);
   await page.goto('/');await page.evaluate(()=>localStorage.clear());
   await page.goto('/?example=hagelloch-cluster');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:120_000});
+  await runOpened(page,{timeout:120_000});
   // As if saved from an earlier version whose replay map was drawn as a plot: the copy is rewritten. Opened, the bar gives
   // its fingerprint as the application reads it, which is then recorded as the copy loaded unchanged.
   const rewrite=()=>page.evaluate(()=>{

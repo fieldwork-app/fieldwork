@@ -1,4 +1,5 @@
 import {test,expect} from './fixtures.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // This file tested the SPLIT: a `results-expanded` class, an Expand button that decided which
 // half won, and a comparison run that took the lower half over once. Results became a tab on
@@ -7,7 +8,7 @@ import {test,expect} from './fixtures.mjs';
 // ordinary behaviour of a tab rather than an exception a comparison had to be given.
 test('selecting a comparison node marks its result, and does not change the view',async({page})=>{
   await page.goto('/?example=snow-geoprivacy');
-  await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
 
   // The click was aimed at a node, not at the window: the canvas is still what is on screen.
   await page.locator('.react-flow__node[data-id="comparison-map"]').click();
@@ -33,7 +34,7 @@ test('selecting a comparison node marks its result, and does not change the view
 
 test('a fresh run leaves the practitioner where they are',async({page})=>{
   await page.goto('/?example=snow-geoprivacy');
-  await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="results"]').click();
   await page.locator('#result-tabs [data-output="comparison-map"]').click();
   await page.locator('#run-button').click();

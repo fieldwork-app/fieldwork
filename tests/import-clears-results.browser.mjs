@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {readFileSync,existsSync} from 'node:fs';
+import {runOpened} from './run-opened.mjs';
 
 /** AN IMPORT MUST NOT LEAVE THE LAST WORKFLOW'S ANSWER ON SCREEN.
  *
@@ -16,7 +17,7 @@ test('importing a workflow clears the previous run',async({page})=>{test.skip(!!
   await page.goto('/');await page.evaluate(()=>localStorage.clear());
   // A worked example that produces results, run to completion so there is something to be stale.
   await page.goto('/?example=snow-geoprivacy');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:120000});
+  await runOpened(page,{timeout:120000});
   await page.locator('[data-view="results"]').click();
   const tabs=page.locator('#result-tabs button');
   expect(await tabs.count()).toBeGreaterThan(0);

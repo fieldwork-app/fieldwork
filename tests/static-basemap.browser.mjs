@@ -1,4 +1,5 @@
 import {test,expect} from './fixtures.mjs';
+import {runOpened} from './run-opened.mjs';
 // Old Naledi's map until it retired on 2026-11-11; a synthetic static map stands in (tests/map-fixture.mjs).
 import {openMapFixture} from './map-fixture.mjs';
 import {inMapSettings} from './map-settings.mjs';
@@ -80,7 +81,7 @@ test('a vector style says why it cannot be baked, rather than drawing nothing',a
     localStorage.setItem('fieldwork-workflow-v1',JSON.stringify(stored));
   });
   await page.reload();
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="results"]').click();
 
   // Refused by name. A control that silently does nothing reads as broken, and "nothing drawn"
@@ -149,7 +150,7 @@ test(`ground is drawn under ${label}`,async({page})=>{
     route.fulfill({status:200,contentType:'image/png',body:PNG});});
 
   await page.goto(`/?example=${example}`);
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="map"]').click();
   await inMapSettings(page,d=>d.locator('#map-basemap').selectOption('osm'));

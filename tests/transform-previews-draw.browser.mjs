@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // THE PREVIEWS THAT COUNTED AND DID NOT DRAW (2026-11-28). The preview audit's re-review of 2026-11-27
 // (docs/audits/preview-audit.md) listed Convex hull, Mean center, Move points in a donut, Aggregate points to H3 cells,
@@ -8,7 +9,7 @@ import {collectPageErrors} from './page-errors.mjs';
 const open=async(page,example,id,dialog)=>{
   await page.goto(`/?example=${example}`);
   await page.waitForSelector('html[data-ready]');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator(`.react-flow__node[data-id="${id}"]`).click();
   await page.locator('#inspector-content #configure-step').click();

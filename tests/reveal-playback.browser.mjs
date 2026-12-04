@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // Progressive reveal, played back over a worked example one widget at a time -- the practitioner's
 // own description: like running a notebook from the first cell, except that everything happens on
@@ -9,11 +10,7 @@ test('a worked example replays widget by widget, and the palette follows',async(
   const errors=collectPageErrors(page);
   await page.goto('/?example=snow-extent&playback=1');
   await expect(page.locator('#playback-bar')).toBeVisible({timeout:45000});
-  // The example auto-runs on load. Every canvas draw goes through the playback filter now, so a
-  // run underneath it is harmless -- but waiting for it makes a failure here mean what it says
-  // rather than meaning the run was still going. This failed in CI and nowhere else until the
-  // run's own canvas updates were routed through the same filter.
-  await expect(page.locator('body')).toContainText('Complete in',{timeout:45000});
+  // Nothing runs when an example opens (2026-12-03), so there is no run underneath the playback to wait for.
 
   // Step 0: an empty canvas. Only the widgets that need no input are offered.
   await expect(page.locator('#playback-step')).toHaveText('Step 0 of 4');
@@ -62,7 +59,7 @@ test('a worked example replays widget by widget, and the palette follows',async(
 
 test('the playback changes nothing that is saved',async({page})=>{
   await page.goto('/?example=snow-extent');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   const before=await page.evaluate(()=>localStorage.getItem('fieldwork-workflow-v1'));
   await page.goto('/?example=snow-extent&playback=1');
   await expect(page.locator('#playback-bar')).toBeVisible({timeout:45000});

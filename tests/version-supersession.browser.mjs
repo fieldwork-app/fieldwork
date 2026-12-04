@@ -1,6 +1,7 @@
 import {test,expect} from './fixtures.mjs';
 import {readFileSync} from 'node:fs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // The practitioner's instruction, 2026-10-14: "We should not offer up old widget versions in the
 // palette, only updated versions. When new versions appear, and a workflow is run that requires
@@ -104,7 +105,7 @@ test('the Inspector says what the offered version of a widget changed',async({pa
   // settings" -- and the assertion below then reads that instead of the node. WebKit is slow
   // enough to lose this and every Chromium run won it, which is the signature of a test racing
   // the application. Found 2026-10-17 by running the suite as the gate configures it.
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="map"]').click();
   const inspector=page.locator('#inspector-content');

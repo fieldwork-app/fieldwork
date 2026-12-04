@@ -1,4 +1,5 @@
 import {test,expect} from './fixtures.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // EXPERIMENT 131: the project level is a ROUTE, not a dialog.
 //
@@ -145,7 +146,7 @@ test('Back up is one control, and says which combination does not exist',async({
 // question.
 test('the Project view shows the selected project, and does not call a worked example unbacked',async({page})=>{
   await page.goto('/?example=snow-voronoi');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="project"]').click();
 
   // ONLY the selected project: the dropdown selects, the tab shows what was selected.

@@ -1,13 +1,14 @@
 import {test,expect} from './fixtures.mjs';
 import {configureStep} from './configure-step.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // Reproject points retired into Table output on 0.169.0 (docs/audits/reproject-retired.md): no step computed with its
 // metres, so showing coordinates in metres is a choice where the coordinates are shown, a Table's.
 test('a Table shows coordinates in metres, in a zone the data suggests, and back in degrees',async({page})=>{
   const errors=collectPageErrors(page);
   await page.goto('/?example=snow-deaths');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await expect(page.locator('#node-library [data-add="reproject"]')).toHaveCount(0);
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="projected-table"]').click();

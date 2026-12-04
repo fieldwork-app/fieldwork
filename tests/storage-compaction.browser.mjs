@@ -1,6 +1,7 @@
 import {test,expect} from './fixtures.mjs';
 import {collectPageErrors} from './page-errors.mjs';
 import {EXAMPLE_TEMPLATES} from '../build/example-templates.js';
+import {runOpened} from './run-opened.mjs';
 
 // A WORKFLOW SAVED WITH ITS DATA INLINE, as every save before 0.88.1 kept a worked example's points (the practitioner,
 // 2026-11-10: "What is still being stored in localStorage? I am almost at max"). On the next start its large data moves
@@ -18,7 +19,7 @@ test('saved inline data is moved out of local storage on start, and the workflow
   const after=await page.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('fieldwork-examples-v1')||'{}').hagelloch).length);
   expect(after).toBeLessThan(inline/4);
   await page.goto('/?example=hagelloch');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:120_000});
+  await runOpened(page,{timeout:120_000});
   await page.locator('[data-view="results"]').click();
   await page.getByRole('tab',{name:'Where the cases were'}).click();
   await expect(page.locator('#result-metrics')).toContainText('188');

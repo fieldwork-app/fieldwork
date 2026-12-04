@@ -1,0 +1,79 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:polygon_input",
+ "version": "0.8.2",
+ "nodeType": "polygon_input",
+ "title": "Polygon layer",
+ "released": "2026-12-03",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['polygon_input']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "Ring closure, winding and CRS84 bounds are checked when the file is read. What is NOT checkable here is whether the lines are where the author meant them to be: a traced territory is a reading of a printed wash, and experiment 145 records that as not established. The acquisition parameters are stated and never inferred: a kind is chosen from a closed list, the vertex threshold defaults to nothing, and the margin defaults to zero. An acquired layer carries `dataRef`, so its features are held once on the device rather than in the workflow."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "area",
+    "type": "area"
+   }
+  ],
+  "output": "polygons",
+  "optionalInputs": [
+   "area"
+  ],
+  "note": "One OPTIONAL input, `area`, which scopes acquisition rather than enabling the widget: connected, it supplies the bounding box and the country a published OpenStreetMap extract is read for, which is what `network_input` already does with the same port. Absent, the widget still reads a GeoJSON file as published, so `required` stays empty and this remains an input-stage widget -- `INPUT_STAGE` is derived from `required`, not from `optional`, so the palette's blank-canvas behaviour is unchanged. At run time the port is checked for one thing: a layer whose retrieval box no longer covers the connected area is REFUSED, because acquisition happens at import and a study area nudged afterwards leaves a layer that provably holds no features for part of it. Emits the existing `polygons` port type, as before."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No mapping to an external vocabulary yet. The receipt states the file, its digest, the feature count, the property each feature was named by, and that nothing was clipped, simplified or reprojected. An acquired layer adds no terms of its own: its licence and retrieval are recorded through `input-provenance.ts`, whose `fw:licence`, `fw:retrievedFrom` and `fw:retrievedAt` are already declared and whose KNOWN_OBLIGATIONS already carries `ODbL-1.0` with its attribution and share-alike obligation. Asserting a parallel vocabulary here would have earned a receipt nothing else reads.",
+  "emits": {
+   "classes": [
+    "PolygonLayer"
+   ],
+   "properties": [
+    "featureCount",
+    "layerFile",
+    "layerFileDigest",
+    "namedBy",
+    "readAsPublished",
+    "vertexCount"
+   ]
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "src/config-dialog.ts",
+   "src/core.ts",
+   "src/osm-areas-worker.ts",
+   "src/osm-areas.ts",
+   "src/polygon-input-ui.ts",
+   "src/polygon-layer.ts",
+   "src/types.ts",
+   "src/polygon-review.ts",
+   "src/area-parts-layer.ts"
+  ],
+  "definition": "src/polygon-layer.ts"
+ },
+ "changes": [
+  {
+   "kind": "fixed",
+   "description": "The published extract links open the region's page at download.geofabrik.de. Geofabrik moved its files, and the file addresses redirect over plain http, which the browser blocks as an insecure download."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Unit tested against the three MultiPolygon territories the South London repository ships, which is the layer the widget was built for: 153, 128 and 107 vertices across six rings, every vertex preserved, the attributes carried as published, and the three supply categories read from the property the practitioner named. The HOLES are asserted explicitly, because they are what makes reading as published worth enforcing: Lambeth's territory is one part of three rings -- an outer boundary of 107 positions and two interior rings of 9 and 12 -- so there are enclaves inside the Lambeth zone that Lambeth did not supply, which no count of features reveals and which a simplifier would take first. Refusals covered: coordinates outside CRS84 bounds (easting and northing in metres, which is what an export from a projected CRS gives), a geometry that is not a polygon, an unclosed ring, a named property no feature carries, a file that is not a FeatureCollection, an empty one, and one larger than a study's own geometry. What this does not establish is whether the traced lines are where Snow's printed wash actually was: the geometry is a reading of a colour boundary on a scanned plate, and experiment 145 records it as a reading rather than a measurement. The acquisition half is tested against a .osm.pbf the test writes itself, there being no fixture in this repository and no decode test for the street engine either: eight cases over tag matching, multipolygon assembly from reversed fragments, the box, the vertex threshold, the measured refusal and the granularity assumption. Three further cases cover the port -- that a layer read for the study area runs and states its obligation, that one read for a different area is refused by name, and that a plain read file is unaffected. Verified end to end against the real extract: all six water relations the hand-built South London partition used are present and the one outside the box is excluded. 0.4.0: tests/polygon-input.browser.mjs (6), tests/polygon-review.browser.mjs, tests/recreate-from-scratch.browser.mjs and tests/nigeria-from-scratch.browser.mjs, each through Configure… and Apply. 0.6.0: tests/polygon-review.browser.mjs (the chooser in Configure…, the held file named, Apply without a file, renaming without the file); tests/recreate-from-scratch.browser.mjs; tests/nigeria-from-scratch.browser.mjs; Chromium. 0.8.1: moved out of app.ts; its browser tests in Chromium, 2026-11-22."
+ }
+}

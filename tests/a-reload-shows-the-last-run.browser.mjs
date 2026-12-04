@@ -4,7 +4,7 @@ import {collectPageErrors} from './page-errors.mjs';
 /** A RELOAD SHOWS THE LAST RUN (0.213; the practitioner's choice of 2026-12-03, "Keep last results"). Reloading the
  *  open-access example ran it again, to show results the page had already shown, and Chrome called the tab unresponsive.
  *  The run is kept on the device: an unchanged workflow shows it on reload without running, and a changed one runs. */
-test('an unchanged workflow shows its kept run on reload; a changed one runs again',async({page})=>{
+test('opening runs nothing; an unchanged workflow shows its kept run on reload, a changed one waits for Run',async({page})=>{
   test.setTimeout(180_000);
   const errors=collectPageErrors(page);
   // Every state the run line passes through, from page start: a run shows "Running".
@@ -15,7 +15,13 @@ test('an unchanged workflow shows its kept run on reload; a changed one runs aga
       .observe(document,{subtree:true,childList:true,characterData:true});
   });
   await page.goto('/');await page.waitForSelector('html[data-ready]');await page.evaluate(()=>localStorage.clear());
-  await page.goto('/?example=snow-deaths');
+  // OPENING RUNS NOTHING (the practitioner, 2026-12-03: "We should probably not make workflows run automatically on
+  // project loading."): an example opened for the first time waits for Run.
+  await page.goto('/?example=snow-deaths');await page.waitForSelector('html[data-ready]');
+  await page.waitForTimeout(1500);
+  await expect(page.locator('#workflow-state')).toHaveText('Ready to run');
+  expect(await page.evaluate(()=>window.__states.filter(s=>s.startsWith('Running')))).toEqual([]);
+  await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
   const outputs=await page.locator('[data-output]').count();
   // The kept run is written after the results are on screen.
@@ -38,10 +44,13 @@ test('an unchanged workflow shows its kept run on reload; a changed one runs aga
     let value;try{value=JSON.parse(localStorage.getItem(key));}catch{continue;}
     const relabel=w=>{const node=w?.nodes?.find?.(n=>n.id==='spot-map');if(node){node.params.label='Deaths and pumps, relabelled';return true;}return false;};
     if(relabel(value)||Object.values(value&&typeof value==='object'?value:{}).filter(relabel).length)localStorage.setItem(key,JSON.stringify(value));}});
+  // A changed workflow's kept run is not shown, and nothing runs until Run is pressed.
   await page.goto('/');await page.waitForSelector('html[data-ready]');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
-  expect(await page.evaluate(()=>window.__states.some(s=>s.startsWith('Running')))).toBe(true);
+  await page.waitForTimeout(1500);
+  await expect(page.locator('#workflow-state')).toHaveText('Ready to run');
   await expect(page.locator('#run-summary')).not.toContainText('kept from the run of');
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
 
   // Forgetting the downloaded data forgets the runs computed from it.
   await page.waitForTimeout(1500);
@@ -54,7 +63,7 @@ test('an unchanged workflow shows its kept run on reload; a changed one runs aga
   await page.waitForURL(url=>!url.search.includes('forget'),{waitUntil:'commit',timeout:30000});
   expect(await kept()).toBe(0);
   await page.waitForSelector('html[data-ready]');
-  await expect(page.locator('#workflow-state')).toContainText(/Run complete|Ready to run|Run failed|Not ready/,{timeout:60000});
+  await page.waitForTimeout(1500);
   await expect(page.locator('#run-summary')).not.toContainText('kept from the run of');
   // A MAP TILE CUT OFF BY THIS TEST'S NEXT NAVIGATION, which WebKit reports as a page error (as outputs.browser.mjs sets
   // aside offline): only cross-origin tile requests in that wording; anything else still fails the test.

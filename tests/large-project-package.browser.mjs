@@ -1,8 +1,9 @@
 import {test,expect} from './fixtures.mjs';
-import {configureNetwork} from './network-config.mjs';
+import {downloadNetwork} from './network-config.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {payload} from './payload-store.mjs';
+import {runOpened} from './run-opened.mjs';
 
 const stored=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1'))
   .nodes.find(n=>n.type==='network_input').params.dataRef);
@@ -32,7 +33,7 @@ test('a project holding a graph larger than the old 5 MB cap packages, opens and
   const body=JSON.stringify({version:0.6,elements});
 
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.route(/^https:\/\//,route=>route.abort());
   for(const host of ['overpass-api.de','overpass.kumi.systems','overpass.private.coffee'])
     await page.route(`https://${host}/api/status`,route=>
@@ -44,8 +45,7 @@ test('a project holding a graph larger than the old 5 MB cap packages, opens and
 
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="network"]').click();
-  await configureNetwork(page,{method:'osm'});
-  await page.locator('#download-network').click();
+  await downloadNetwork(page,{timeout:120000});
   await expect(page.locator('#inspector-content')).toContainText(`${NODES.toLocaleString("en")} junctions`,{timeout:120000});
 
   const started=Date.now();

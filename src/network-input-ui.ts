@@ -1,6 +1,6 @@
 /** STREET NETWORK, ON THE STANDARD (experiment 186), 2026-11-23: off the old catchment panel. Name, Inputs, Settings in
- *  one sentence with what acquiring the network needs (a download, an extract, a file) and Configure…, Result with the
- *  network held. Every setting is in the dialog; acquisition stays in Settings, as Find health facilities' Retrieve does. */
+ *  one sentence and Configure…, Result with the network held. Every setting is in the dialog, and since 2026-12-03 so is
+ *  getting the network -- a download, an extract, a file -- under its own heading; what it gets is kept on Apply. */
 import type {Boundary,Workflow,WorkflowNode} from './types.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {openConfigDialog} from './config-dialog.js';
@@ -8,7 +8,7 @@ import {downloadLimits,NETWORK_NODE_LIMIT_MAX,NETWORK_MEASURED_NODES,JSON_EDITOR
   defaultTravelMode,validateCatchmentNode,type Network,type NetworkTravelMode} from './catchments.js';
 import {networkDownloadStatus} from './network-throttle.js';
 import {payloadStoreKind,payloadBytes,dropPayload} from './payload-store.js';
-import {extractsFor,EXTRACT_CATALOGUE_TAKEN} from './extract-catalogue.js';
+import {extractsFor,extractPage,EXTRACT_CATALOGUE_TAKEN} from './extract-catalogue.js';
 import {networkPreviewSvg,networkPreviewCaption,networkCoverage,PREVIEW_SCALE_NOTE} from './network-preview.js';
 import {downloadOSMInTiles} from './network-tiles.js';
 import {importNetwork,type OverpassStatus} from './street-network.js';
@@ -29,7 +29,7 @@ export interface NetworkKit extends StepKit {
 
 /** A download in progress, the last failure and the last endpoint check, kept across Inspector redraws. Not fetched on
  *  render: every check is a request to a donated service. */
-let downloadError:string|null=null,downloadPhase:string|null=null;
+let downloadError:string|null=null,downloadPhase:string|null=null,downloading=false,actFailure:string|null=null;
 let endpointStatuses:OverpassStatus[]|null=null,endpointsCheckedAt:string|null=null;
 
 const methodOf=(p:Params):Method=>p.inputMethod==='osm'||p.inputMethod==='extract'?p.inputMethod:'file';
@@ -56,35 +56,41 @@ function preview(data:Network,boundary:Boundary|undefined,esc:(s:string)=>string
     +(boundary?`<p class="${short?'notice':'muted'}">${esc(PREVIEW_SCALE_NOTE(coverage))}</p>`:'');
 }
 
-function acquisition(n:WorkflowNode<'network_input'>,k:NetworkKit,area:ReturnType<NetworkKit['area']>):string{
-  const p=n.params,esc=k.esc,limits=downloadLimits(p.maxNodes);
-  const m=methodOf(p);
+/** WHAT GETS THE NETWORK, in Configure… under its own heading (the practitioner, 2026-12-03: "Street network widget
+ *  Inspector panel still has lots of config items on the panel itself, not on the config dialog"). Built from the draft,
+ *  so a download uses the margin and limit shown beside it. What it fetches or reads waits in the dialog; Apply keeps it. */
+function acquisition(d:NetworkDraft,data:Network,k:NetworkKit,area:ReturnType<NetworkKit['area']>):string{
+  const esc=k.esc,limits=downloadLimits(Number(d.maxNodes)),m=d.inputMethod;
+  const ready=d.acquired?`<p class="standard-result" data-network-acquired>${esc(`${d.acquired.nodes.toLocaleString('en')} junctions and `
+    +`${d.acquired.edges.toLocaleString('en')} directed streets ${d.acquired.how}. Apply keeps them on this step.`)}</p>`:'';
+  const failed=actFailure?`<p class="notice" role="alert" id="network-act-failure">${esc(actFailure)}</p>`:'';
   if(m==='osm')return (payloadStoreKind()==='indexeddb'?'':'<p class="notice" id="network-store-warning">Saved data is in the small store on this device, about 5 MB in all, so a street network will be refused. Export the workflow to keep one.</p>')
-    +'<div class="inspector-actions"><button class="button primary" id="download-network">Download and save OSM network</button>'
-    +'<button class="button" id="stop-network-download" hidden>Stop</button></div>'
+    +`<div class="inspector-actions"><button class="button primary" id="download-network"${downloading?' disabled':''}>${esc(downloading?downloadPhase??'Downloading bounded OSM network…':'Download OSM network')}</button>`
+    +`<button class="button" id="stop-network-download"${downloading?'':' hidden'}>Stop</button></div>`
     +'<p id="network-download-status" role="status"></p>'
     +'<p class="muted">Sends the study area\'s bounds to overpass-api.de, which is asked to count first, so too large an area is refused before anything is sent. One request at a time, at least 60 seconds apart.</p>'
-    +'<div class="field"><button class="button" id="check-endpoints">Check endpoint status</button><div id="endpoint-status"></div></div>';
+    +'<div class="field"><button class="button" id="check-endpoints">Check endpoint status</button><div id="endpoint-status"></div></div>'+ready;
   if(m==='extract'){
     const regions=area?extractsFor(area.boundary):[];
     return '<div class="field"><label class="field-label" for="network-extract">Published .osm.pbf extract</label>'
       +'<input id="network-extract" type="file" accept=".pbf,.osm.pbf,application/octet-stream"></div>'
-      +'<p id="network-extract-status" class="muted"></p>'
+      +'<p id="network-extract-status" class="muted" role="status"></p>'+failed
       // THE QUERY IS THE APP'S, THE FETCH IS THE BROWSER'S: Geofabrik sends no CORS header, so the links hand over the URL.
       +(!area?'':!regions.length?'<p class="muted">No catalogued extract covers this area.</p>'
-        :'<p class="field-label">No extract yet? Download one covering this area</p><div class="extract-links">'
-          +regions.map(r=>`<a class="button" href="${esc(r.pbf)}" download target="_blank" rel="noopener noreferrer">↓ ${esc(r.name)}</a>`).join('')
-          +`</div><small>${esc(`Your browser downloads it from ${new URL(regions[0]!.pbf).host}, which this application cannot fetch from. `
-            +`Catalogue of ${EXTRACT_CATALOGUE_TAKEN}; ODbL. A country is typically hundreds of megabytes. Choose the file above once it has landed.`)}</small>`);
+        :'<p class="field-label">No extract yet? Find one covering this area</p><div class="extract-links">'
+          +regions.map(r=>`<a class="button" data-extract-page href="${esc(extractPage(r))}" target="_blank" rel="noopener noreferrer">${esc(r.name)} ↗</a>`).join('')
+          +`</div><small>${esc(`Each opens the region's page at ${new URL(regions[0]!.pbf).host}; download the .osm.pbf it lists there, which this application cannot fetch. `
+            +`Catalogue of ${EXTRACT_CATALOGUE_TAKEN}; ODbL. A country is typically hundreds of megabytes. Choose the file above once it has landed.`)}</small>`)+ready;
   }
   return '<div class="field"><label class="field-label" for="network-upload">GraphML or JSON file</label>'
     +'<input id="network-upload" type="file" accept=".json,.graphml,application/json,application/xml">'
     +`<small>${esc(`GraphML (directed, its CRS EPSG:4326), raw Overpass JSON, or a network JSON this application exported, up to ${mb(limits.maxBytes)} MB. A file keeps its own extent.`)}</small></div>`
-    +(!p.data.nodes.length?'':!offersJsonEditor(p.data)
-      ?`<p class="muted">${esc(`Too large to edit here: ${(p.data.nodes.length+p.data.edges.length).toLocaleString('en')} junctions and streets against ${JSON_EDITOR_ELEMENT_LIMIT.toLocaleString('en')}. Export the workflow to work on the graph.`)}</p>`
+    +failed+ready
+    +(!data.nodes.length?'':!offersJsonEditor(data)
+      ?`<p class="muted">${esc(`Too large to edit here: ${(data.nodes.length+data.edges.length).toLocaleString('en')} junctions and streets against ${JSON_EDITOR_ELEMENT_LIMIT.toLocaleString('en')}. Export the workflow to work on the graph.`)}</p>`
       :`<details><summary>Edit the network JSON</summary><label class="field-label" for="network-json">Nodes, edges and source</label>`
-        +`<textarea id="network-json" rows="10">${esc(JSON.stringify(p.data,null,2))}</textarea>`
-        +'<button class="button" id="save-network">Save network edits</button>'
+        +`<textarea id="network-json" rows="10">${esc(JSON.stringify(data,null,2))}</textarea>`
+        +'<button class="button" id="save-network">Use these edits</button>'
         +'<p class="muted">Directed edges need from, to and lengthM in metres.</p></details>');
 }
 
@@ -108,13 +114,17 @@ export function networkDownloadTick(busy:boolean,root:ParentNode=document):void{
   if(!button||!line)return;
   const state=networkDownloadStatus();
   button.disabled=busy||state.inFlight||state.waitSeconds>0;
+  if(downloading)button.disabled=true;
   line.textContent=state.inFlight?(downloadPhase??'One OSM request is in progress.')
     :downloadError?downloadError+(state.waitSeconds?` Next attempt available in ${state.waitSeconds} seconds.`:'')
     :state.waitSeconds?`Next OSM download available in ${state.waitSeconds} seconds. Saved graphs are available offline.`
     :'Ready for one bounded OSM request; no automatic refresh.';
 }
 
-interface NetworkDraft {inputMethod:Method;travelMode:NetworkTravelMode;marginM:string;pauseSeconds:string;maxNodes:string}
+interface NetworkDraft {inputMethod:Method;travelMode:NetworkTravelMode;marginM:string;pauseSeconds:string;maxNodes:string;
+  /** A network fetched or read in the dialog, kept on this device by digest and waiting for Apply. The network itself is
+   *  held beside the draft, since the draft is compared as text on every close. */
+  acquired?:{digest:string;nodes:number;edges:number;how:string}}
 
 export const networkInspector:OwnInspector<'network_input'>={
   markup:(n,kit)=>{const k=kit as NetworkKit,p=n.params,esc=kit.esc,area=k.area(n.id),why=k.unfinished(n.id);
@@ -122,11 +132,10 @@ export const networkInspector:OwnInspector<'network_input'>={
     return kit.section('Name',kit.name('network-label',p.label||k.title('network_input')))
       +kit.section('Inputs',kit.inputs(n,{area:'Study area'}))
       +kit.section('Settings',`<p class="standard-sentence">${esc(networkSentence(p,area?.boundaryID))}</p>`
-        +acquisition(n,k,area)
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')
       +kit.section('Result',(why?`<p class="standard-result standard-result-warning">${esc(`The last run could not use this network: ${why}`)}</p>`:'')
         +(p.data.nodes.length
-          ?`<p class="standard-result">${esc(`${p.data.nodes.length.toLocaleString('en')} junctions and ${p.data.edges.length.toLocaleString('en')} directed streets, saved on this step${methodOf(p)==='osm'?'. A download replaces it only when it finishes':''}.`)}</p>`
+          ?`<p class="standard-result">${esc(`${p.data.nodes.length.toLocaleString('en')} junctions and ${p.data.edges.length.toLocaleString('en')} directed streets, saved on this step.`)}</p>`
             +preview(p.data,area?.boundary,esc)
             +`<p class="muted">${esc(p.data.source)}</p>`
             +(held?.travelMode?`<p class="muted">${esc(`Downloaded for ${String(held.travelMode)}.`)}</p>`:'')
@@ -135,16 +144,16 @@ export const networkInspector:OwnInspector<'network_input'>={
               :`${String(held.attribution??'OpenStreetMap contributors')}, retrieved ${String(held.retrievedAt??'at an unrecorded time')}.`)}</p>`:'')
           :'<p class="standard-result">No network yet.</p>'));},
   wire:(n,kit,root)=>{const k=kit as NetworkKit;
-    const keepOrDrop=async(network:Network,refusal:string)=>{
-      const digest=await k.keepNetwork(network);
-      if(!digest)throw new Error(`This ${mb(payloadBytes(network))} MB street network could not be kept on this device, so it was not saved. ${refusal}`);
-      // AND IF THE WORKFLOW WILL NOT TAKE IT, the payload goes back out: nothing else would refer to it.
-      if(k.saved(w=>{const t=nodeIn(w,n.id);if(t){t.params.data=network;t.params.dataRef=digest;}}))return true;
-      await dropPayload(digest);return false;
-    };
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
-      const node=nodeIn(kit.workflow(),n.id);if(!node)return;const p=node.params,boundaryID=k.area(n.id)?.boundaryID;
+      const node=nodeIn(kit.workflow(),n.id);if(!node)return;const p=node.params,area=k.area(n.id),boundaryID=area?.boundaryID;
       const fallback=defaultTravelMode(boundaryID);
+      let pending:Network|undefined,stop:AbortController|undefined,closed=false,busyWith:string|null=null;
+      downloadError=null;actFailure=null;
+      const keep=async(network:Network,d:NetworkDraft,how:string)=>{
+        const digest=await k.keepNetwork(network);
+        if(!digest)throw new Error(`This ${mb(payloadBytes(network))} MB street network could not be kept on this device. Export the workflow to a file to keep it, or cover a smaller area.`);
+        pending=network;d.acquired={digest,nodes:network.nodes.length,edges:network.edges.length,how};actFailure=null;
+      };
       openConfigDialog<NetworkDraft>({id:'network-config',widget:'Street network',step:p.label||'',
         draft:{inputMethod:methodOf(p),travelMode:modeOf(p,boundaryID),marginM:String(p.marginM??250),
           pauseSeconds:String(p.pauseSeconds??60),maxNodes:String(p.maxNodes??50000)},
@@ -167,83 +176,85 @@ export const networkInspector:OwnInspector<'network_input'>={
                 +num('maxNodes','Graph limit (junctions); streets allowed at 2.5 times this',500,NETWORK_NODE_LIMIT_MAX)
                 +`<p class="muted">${kit.esc(`Accepts ${mb(limits.maxBytes)} MB and ${limits.maxFeatures.toLocaleString('en')} features.`)}</p>`
                 +(Number(d.maxNodes)>NETWORK_MEASURED_NODES?`<p class="notice">${kit.esc(`Past the largest response this project has downloaded: ${NETWORK_MEASURED_NODES.toLocaleString('en')} junctions from 7.4 MB.`)}</p>`:''));
+          const act={heading:'Get the network',body:acquisition(d,pending??p.data,k,area)};
+          // NOT APPLIED MID-FETCH: what is arriving would land in a closed dialog and be lost.
+          if(busyWith)return {settings,act,blocked:true,message:{tone:'warning' as const,text:`${busyWith} Apply is available when it finishes or is stopped.`}};
           let refusal:{blocked?:boolean;message?:{tone:'refusal';text:string}}={};
           try{validateCatchmentNode({...node,params:{...p,...paramsOf(d,p,fallback)}});}catch(error){refusal={blocked:true,message:{tone:'refusal',text:errorMessage(error)}};}
-          return {settings,...refusal};},
+          return {settings,act,...refusal};},
         wire:(r,d,redraw)=>{
-          r.querySelector<HTMLSelectElement>('#network-input-method')!.onchange=e=>{d.inputMethod=(e.target as HTMLSelectElement).value as Method;redraw();};
+          const again=()=>{if(!closed)redraw();};
+          const draftParams=():Params=>({...p,...paramsOf(d,p,fallback)});
+          r.querySelector<HTMLSelectElement>('#network-input-method')!.onchange=e=>{d.inputMethod=(e.target as HTMLSelectElement).value as Method;actFailure=null;redraw();};
           r.querySelector<HTMLSelectElement>('#network-travel-mode')?.addEventListener('change',e=>{d.travelMode=(e.target as HTMLSelectElement).value as NetworkTravelMode;redraw();});
-          r.querySelectorAll<HTMLInputElement>('[data-network]').forEach(el=>el.onchange=()=>{(d as unknown as Record<string,string>)[el.dataset.network!]=el.value;redraw();});},
-        apply:d=>kit.change(w=>{const t=nodeIn(w,n.id);if(!t)return;
-          const q=paramsOf(d,t.params,fallback);Object.assign(t.params,q);if(q.travelMode===undefined)delete t.params.travelMode;}),
+          r.querySelectorAll<HTMLInputElement>('[data-network]').forEach(el=>el.onchange=()=>{(d as unknown as Record<string,string>)[el.dataset.network!]=el.value;redraw();});
+          r.querySelector('#network-upload')?.addEventListener('change',async e=>{
+            const input=e.target as HTMLInputElement,file=input.files?.[0];if(!file)return;
+            busyWith='Reading the file.';redraw();
+            try{await keep(await importNetwork(file,draftParams().maxNodes),d,'read from the file');}
+            catch(error){actFailure=errorMessage(error);}
+            finally{busyWith=null;again();}
+          });
+          r.querySelector('#save-network')?.addEventListener('click',async()=>{
+            try{const text=r.querySelector<HTMLTextAreaElement>('#network-json')!.value;
+              if(text.length>2000000)throw new Error('Network JSON exceeds 2 MB.');
+              await keep(JSON.parse(text) as Network,d,'edited here');}
+            catch(error){actFailure=errorMessage(error);}
+            again();
+          });
+          // AN EXTRACT ON THIS DEVICE: read where it sits, clipped to the study area as it is decoded, in a worker so the
+          // page stays answerable; only the network it yields is kept (experiment 129).
+          r.querySelector('#network-extract')?.addEventListener('change',async e=>{
+            const input=e.target as HTMLInputElement,file=input.files?.[0];if(!file)return;
+            const say=(m:string)=>{const status=r.ownerDocument.querySelector<HTMLElement>('#network-config #network-extract-status');if(status)status.textContent=m;};
+            busyWith='Reading the extract.';redraw();
+            try{if(!area)throw new Error('Connect a study area: the extract is clipped to it.');
+              const q=draftParams();
+              const {networkInWorker}=await import('./street-engine.js');
+              const network=await networkInWorker(new Uint8Array(await file.arrayBuffer()),{boundary:area.boundary,
+                mode:modeOf(q,boundaryID),marginM:q.marginM??250,walkSpeedMPerMin:75,onPhase:say});
+              say('Keeping it on this device…');
+              await keep(network,d,'read from the extract');}
+            catch(error){actFailure=errorMessage(error);}
+            finally{busyWith=null;again();}
+          });
+          r.querySelector<HTMLButtonElement>('#check-endpoints')?.addEventListener('click',async e=>{
+            const button=e.currentTarget as HTMLButtonElement;
+            button.disabled=true;button.textContent='Asking each instance…';
+            try{const {overpassStatuses}=await import('./street-network.js');
+              endpointStatuses=await overpassStatuses();endpointsCheckedAt=new Date().toLocaleTimeString();}
+            catch(error){endpointStatuses=null;actFailure=errorMessage(error);}
+            again();
+          });
+          paintEndpoints(r,kit.esc);
+          networkDownloadTick(false,r);
+          const stopButton=r.querySelector<HTMLButtonElement>('#stop-network-download');
+          // WHO ENDS AN ARRIVING DOWNLOAD: the person watching the megabytes climb, not a clock.
+          if(stopButton)stopButton.onclick=()=>{stopButton.disabled=true;stopButton.textContent='Stopping…';stop?.abort();};
+          r.querySelector<HTMLButtonElement>('#download-network')?.addEventListener('click',async()=>{
+            if(!area){downloadError='Connect a study area: its bounds are what is downloaded.';redraw();return;}
+            const q=draftParams();
+            stop=new AbortController();downloading=true;downloadPhase=null;busyWith='Downloading.';redraw();
+            try{const data=await downloadOSMInTiles(area.boundary,q.marginM??250,q.maxNodes,(q.pauseSeconds??60)*1000,!!(pending??p.data)?.nodes?.length,
+                (phase,fraction)=>{downloadPhase=phase;
+                  const line=r.querySelector<HTMLElement>('#network-download-status');if(line)line.textContent=phase;
+                  const bar=r.querySelector<HTMLButtonElement>('#download-network');
+                  if(bar){bar.textContent=phase;const pct=Math.round(Math.min(1,fraction??0)*100);
+                    bar.style.backgroundImage=fraction===undefined?'':`linear-gradient(to right, var(--accent) ${pct}%, transparent ${pct}%)`;}},
+                modeOf(q,boundaryID),stop.signal);
+              // The graph goes to the payload store and the workflow keeps a reference (experiment 121).
+              await keep(data,d,'downloaded from OpenStreetMap');downloadError=null;}
+            catch(error){downloadError=errorMessage(error);}
+            finally{downloading=false;downloadPhase=null;stop=undefined;busyWith=null;again();}
+          });},
+        apply:d=>{const net=pending,acq=d.acquired;
+          const edit=(w:Workflow)=>{const t=nodeIn(w,n.id);if(!t)return;
+            const q=paramsOf(d,t.params,fallback);Object.assign(t.params,q);if(q.travelMode===undefined)delete t.params.travelMode;
+            if(net&&acq){t.params.data=net;t.params.dataRef=acq.digest;}};
+          if(!net||!acq){kit.change(edit);return;}
+          if(!k.saved(edit))k.say(`This ${mb(payloadBytes(net))} MB street network could not be saved with the workflow. Export the workflow to a file to keep it.`,true);},
+        onClose:()=>{closed=true;stop?.abort();},
       },kit.esc);
-    });
-    root.querySelector('#network-upload')?.addEventListener('change',async e=>{
-      const input=e.target as HTMLInputElement,file=input.files?.[0];if(!file)return;
-      const baseline=JSON.stringify(kit.workflow());
-      try{const node=nodeIn(kit.workflow(),n.id);if(!node)return;
-        const data=await importNetwork(file,node.params.maxNodes);
-        if(JSON.stringify(kit.workflow())!==baseline)throw new Error('The workflow changed while the file was read. Choose the file again.');
-        await keepOrDrop(data,'Export the workflow to a file to keep it.');
-      }catch(error){k.say(errorMessage(error),true);}
-      finally{input.value='';}
-    });
-    root.querySelector('#save-network')?.addEventListener('click',()=>{
-      try{const text=root.querySelector<HTMLTextAreaElement>('#network-json')!.value;
-        if(text.length>2000000)throw new Error('Network JSON exceeds 2 MB.');
-        const data=JSON.parse(text) as Network;
-        k.saved(w=>{const t=nodeIn(w,n.id);if(t)t.params.data=data;});
-      }catch(error){k.say(errorMessage(error),true);}
-    });
-    // AN EXTRACT ON THIS DEVICE: read where it sits, clipped to the study area as it is decoded, in a worker so the page
-    // stays answerable; only the network it yields is kept (experiment 129).
-    root.querySelector('#network-extract')?.addEventListener('change',async e=>{
-      const input=e.target as HTMLInputElement,file=input.files?.[0];if(!file)return;
-      const status=root.querySelector<HTMLElement>('#network-extract-status'),say=(m:string)=>{if(status)status.textContent=m;};
-      const baseline=JSON.stringify(kit.workflow());
-      try{const area=k.area(n.id);if(!area)throw new Error('Connect a study area: the extract is clipped to it.');
-        const node=nodeIn(kit.workflow(),n.id);if(!node)return;
-        const {networkInWorker}=await import('./street-engine.js');
-        const network=await networkInWorker(new Uint8Array(await file.arrayBuffer()),{boundary:area.boundary,
-          mode:modeOf(node.params,area.boundaryID),marginM:node.params.marginM??250,walkSpeedMPerMin:75,onPhase:say});
-        if(JSON.stringify(kit.workflow())!==baseline)throw new Error('The workflow changed while the extract was read. Choose the file again.');
-        say('Keeping it on this device…');
-        if(await keepOrDrop(network,'')){say('');
-          k.say(`${network.nodes.length.toLocaleString('en')} junctions read from the extract and saved on this device. Run the workflow to update results.`);}
-      }catch(error){say('');k.say(errorMessage(error),true);}
-      finally{input.value='';}
-    });
-    root.querySelector<HTMLButtonElement>('#check-endpoints')?.addEventListener('click',async e=>{
-      const button=e.currentTarget as HTMLButtonElement;
-      button.disabled=true;button.textContent='Asking each instance…';
-      try{const {overpassStatuses}=await import('./street-network.js');
-        endpointStatuses=await overpassStatuses();endpointsCheckedAt=new Date().toLocaleTimeString();}
-      catch(error){k.say(errorMessage(error),true);}
-      finally{button.disabled=false;button.textContent='Check endpoint status';paintEndpoints(root,kit.esc);}
-    });
-    paintEndpoints(root,kit.esc);
-    root.querySelector<HTMLButtonElement>('#download-network')?.addEventListener('click',async e=>{
-      const button=e.currentTarget as HTMLButtonElement,baseline=JSON.stringify(kit.workflow());
-      button.disabled=true;button.textContent='Downloading bounded OSM network…';
-      // WHO ENDS AN ARRIVING DOWNLOAD: the person watching the megabytes climb, not a clock.
-      const stop=new AbortController(),stopButton=root.querySelector<HTMLButtonElement>('#stop-network-download');
-      if(stopButton){stopButton.hidden=false;stopButton.onclick=()=>{stopButton.disabled=true;stopButton.textContent='Stopping…';stop.abort();};}
-      try{const area=k.area(n.id);if(!area)throw new Error('Connect a study area: its bounds are what is downloaded.');
-        const node=nodeIn(kit.workflow(),n.id);if(!node)return;const p=node.params;
-        const data=await downloadOSMInTiles(area.boundary,p.marginM??250,p.maxNodes,(p.pauseSeconds??60)*1000,!!p.data?.nodes?.length,
-          (phase,fraction)=>{downloadPhase=phase;
-            const line=root.querySelector<HTMLElement>('#network-download-status');if(line)line.textContent=phase;
-            const bar=root.querySelector<HTMLButtonElement>('#download-network');
-            if(bar){bar.textContent=phase;const pct=Math.round(Math.min(1,fraction??0)*100);
-              bar.style.backgroundImage=fraction===undefined?'':`linear-gradient(to right, var(--accent) ${pct}%, transparent ${pct}%)`;}},
-          modeOf(p,area.boundaryID),stop.signal);
-        if(JSON.stringify(kit.workflow())!==baseline)throw new Error('Workflow changed during download; retry with the current boundary.');
-        // The graph goes to the payload store and the workflow keeps a reference (experiment 121).
-        if(await keepOrDrop(data,'Export the workflow to a file to keep it, or cover a smaller area.')){downloadError=null;
-          k.say('OSM network saved on this device. Run the workflow to update results.');}
-      }catch(error){downloadError=errorMessage(error);k.say(downloadError,true);}
-      finally{button.disabled=false;button.textContent='Download and save OSM network';button.style.backgroundImage='';downloadPhase=null;
-        if(stopButton){stopButton.hidden=true;stopButton.disabled=false;stopButton.textContent='Stop';stopButton.onclick=null;}}
     });
   },
 };

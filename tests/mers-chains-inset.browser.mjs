@@ -1,6 +1,7 @@
 import {test,expect} from './fixtures.mjs';
 import {readFileSync,existsSync} from 'node:fs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 /** MERS AS PINNED: the waves (experiment 216) and the hospitals' inset (Map's manual, History: the inset). Opened from the example
  *  repository's bundle, served locally as the pinned file, and run. The numbers asserted were measured in 216: 67
@@ -110,7 +111,7 @@ test('on an interactive map the picker sits on the map: zoom in, use the view, a
   const errors=collectPageErrors(page);
   await page.goto('/');await page.evaluate(()=>localStorage.clear());
   await page.goto('/?example=hagelloch');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:90000});
+  await runOpened(page,{timeout:90000});
   // Hagelloch's map of its cases over the village, switched to the interactive map in Configure….
   await page.locator('.react-flow__node[data-id="map"]').click();
   await page.locator('#configure-step').click();

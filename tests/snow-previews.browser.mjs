@@ -1,12 +1,14 @@
 import {test,expect} from './fixtures.mjs';
 import {readFileSync} from 'node:fs';
+import {runOpened} from './run-opened.mjs';
+import {configureNetwork,applyNetwork} from './network-config.mjs';
 
 // The practitioner, 2026-11-27, in the John Snow Voronoi example after the 0.204.5 re-audit: *"Voronoi still with no
 // preview"*, then *"Summarize points to polygon for Voronoi catchment still with no preview"*. Both Previews counted
 // what the step would make and drew none of it. Checked on the example itself, where the practitioner met them.
 const open=async(page,id,dialog,example='snow-voronoi')=>{
   await page.goto(`/?example=${example}`);
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator(`.react-flow__node[data-id="${id}"]`).click();
   await page.locator('#inspector-content #configure-step').click();
@@ -74,7 +76,9 @@ test('Network isochrone redraws when its network changes and the counts do not',
   const graph=JSON.parse(readFileSync(new URL('../examples/john-snow/network.json',import.meta.url),'utf8'));
   for(const edge of graph.edges)edge.lengthM*=4;
   await page.locator('.react-flow__node[data-id="network"]').click();
-  await page.locator('#network-upload').setInputFiles({name:'soho-x4.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(graph))});
+  {const dialog=await configureNetwork(page,{apply:false});
+    await dialog.locator('#network-upload').setInputFiles({name:'soho-x4.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(graph))});
+    await expect(dialog.locator('[data-network-acquired]')).toBeVisible();await applyNetwork(page);}
   await expect(page.locator('#inspector-content')).toContainText('738');
   await page.locator('.react-flow__node[data-id="catchments"]').click();
   await page.locator('#inspector-content #configure-step').click();
@@ -90,7 +94,7 @@ test('Network isochrone redraws when its network changes and the counts do not',
 test('Clip polygons and Summarize show Snow\'s four walking-time bands apart, the shortest on top',async({page})=>{
   test.setTimeout(120000);
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:90000});
+  await runOpened(page,{timeout:90000});
   await page.locator('[data-view="workflow"]').click();
   const preview=async id=>{await page.locator(`.react-flow__node[data-id="${id}"]`).click();
     await page.locator('#inspector-content #configure-step').click();

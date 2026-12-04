@@ -2,6 +2,7 @@ import {test,expect} from './fixtures.mjs';
 import assert from 'node:assert/strict';
 import {readFile,mkdir} from 'node:fs/promises';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 test("Blank canvas, study-area drawing, labels and recovery",async({page,context})=>{
 const errors=collectPageErrors(page);
 const run=async()=>{await page.locator('#run-button').click();await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:45000});await page.locator('[data-view="results"]').click();};
@@ -64,7 +65,7 @@ const points=async(list)=>{const b=await page.locator('#area-map').boundingBox()
   await page.locator('[data-view="workflow"]').click();
   await page.locator('#workflow-file').setInputFiles({name:'study.json',mimeType:'application/json',buffer:exported});await expect(page.locator('.react-flow__node')).toHaveCount(1);assert.deepEqual((await saved()).nodes[0].params.geometry,polygon);
   await run();await expect(page.locator('#offline-status')).toHaveAttribute('data-state','ready');
-  await context.setOffline(true);await page.reload();await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:45000});
+  await context.setOffline(true);await page.reload();await runOpened(page,{timeout:45000});
   assert.deepEqual((await saved()).nodes[0].params.geometry,polygon);await open();
   await expect(page.locator('#area-name')).toHaveValue(label);await expect(page.locator('.area-map-label')).toHaveText(label);
   // navigator.onLine is advisory and can remain true after a cached navigation.

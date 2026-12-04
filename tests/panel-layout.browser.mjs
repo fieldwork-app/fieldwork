@@ -1,10 +1,11 @@
 import {test,expect} from './fixtures.mjs';
+import {runOpened} from './run-opened.mjs';
 
 const size=async(page,selector,axis='width')=>(await page.locator(selector).boundingBox())[axis];
 async function drag(page,id,dx,dy){const box=await page.locator(id).boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2+dx,box.y+box.height/2+dy,{steps:8});await page.mouse.up();}
 
 test('panel dividers resize independently, persist offline, reset and preserve workflow results',async({page,context})=>{
-  await page.goto('/');await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await page.goto('/');await runOpened(page,{timeout:45000});
   const library=await size(page,'.library'),inspector=await size(page,'.inspector');
   await drag(page,'#resize-library',60,0);expect(await size(page,'.library')).toBeCloseTo(library+60,0);
   await drag(page,'#resize-inspector',-70,0);expect(await size(page,'.inspector')).toBeCloseTo(inspector+70,0);
@@ -14,7 +15,7 @@ test('panel dividers resize independently, persist offline, reset and preserve w
   await expect(page.locator('#resize-results')).toHaveCount(0);
   await expect(page.locator('#expand-results')).toHaveCount(0);
   await page.locator('[data-view="results"]').click();
-  await expect(page.locator('#workflow-state')).toContainText('Run complete');// Hagelloch's three outputs since 2026-11-11; heat's review count retired with it.
+  await runOpened(page);// Hagelloch's three outputs since 2026-11-11; heat's review count retired with it.
   await expect(page.getByRole('tablist',{name:'Workflow outputs'}).getByRole('tab')).toHaveCount(4);
   await expect(page.locator('#offline-status')).toHaveAttribute('data-state','ready');await context.setOffline(true);await page.reload();
   expect(await size(page,'.library')).toBeCloseTo(library+60,0);expect(await size(page,'.inspector')).toBeCloseTo(inspector+70,0);

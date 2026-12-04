@@ -8,6 +8,7 @@ import {Parser} from 'n3';
 import {loadGraph,ontologyFiles,validateGraph,summarize} from '../scripts/validate-ontology.mjs';
 import {quadToN3} from '../build/study-area.js';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 const pdf=Buffer.from('%PDF-1.4\nSynthetic census reference for testing\n%%EOF');
 const hash=createHash('sha256').update(pdf).digest('hex');
@@ -63,7 +64,7 @@ test('workflow bundles transfer PDF bytes to a fresh browser and retrieve them o
     // Import must fit the newly measured graph before its nodes are selected.
     await expect.poll(()=>other.evaluate(()=>{const c=document.querySelector('#canvas').getBoundingClientRect();return [...document.querySelectorAll('.react-flow__node')].every(n=>{const b=n.getBoundingClientRect();return b.left>=c.left&&b.right<=c.right&&b.top>=c.top&&b.bottom<=c.bottom;});})).toBe(true);
     await open(other);await expect(other.locator('[data-file-status]')).toContainText('available on this device');assert.deepEqual(await download(other,'[data-download]'),pdf);await other.locator('#evidence-close').click();
-    await fresh.setOffline(true);await other.reload();await expect(other.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});await open(other);await expect(other.locator('[data-file-status]')).toContainText('offline');assert.deepEqual(await download(other,'[data-download]'),pdf);
+    await fresh.setOffline(true);await other.reload();await runOpened(other);await open(other);await expect(other.locator('[data-file-status]')).toContainText('offline');assert.deepEqual(await download(other,'[data-download]'),pdf);
   }finally{await fresh.close();}
 });
 

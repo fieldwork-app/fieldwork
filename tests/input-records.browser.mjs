@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {openFixture} from './open-fixture.mjs';
+import {pressRun} from './run-opened.mjs';
 import {collectPageErrors} from './page-errors.mjs';
 
 // "I cannot make sense of the green error dialog because I cannot see the columns against which
@@ -63,6 +64,7 @@ test('a stopped run is reported as a failure, and stays until it is closed',asyn
     const f=w.nodes.find(n=>n.id==='gap-day').params.authored.fields.find(x=>x.kind==='number');delete f.unit;delete f.unitLabel;
     delete w.manifest;localStorage.setItem(key,JSON.stringify(w));});
   await page.reload();
+  await pressRun(page);
   await expect(page.locator('#workflow-state')).toContainText(/Run (complete|failed)/,{timeout:45000});
   if(await toast.locator('button').count())await toast.locator('button').click();
   await page.locator('[data-view="workflow"]').click();
@@ -163,6 +165,7 @@ test('a failing widget glows red, and is told apart from one that merely found s
     const f=w.nodes.find(n=>n.id==='gap-day').params.authored.fields.find(x=>x.kind==='number');delete f.unit;delete f.unitLabel;
     delete w.manifest;localStorage.setItem(key,JSON.stringify(w));});
   await page.reload();
+  await pressRun(page);
   await page.locator('[data-view="workflow"]').click();
   await expect(page.locator('#workflow-state')).toHaveText('Run failed',{timeout:30000});
 

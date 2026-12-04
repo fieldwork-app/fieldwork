@@ -1,6 +1,7 @@
 import {test,expect} from './fixtures.mjs';
 import assert from 'node:assert/strict';
 import {syntheticWorkflow} from './fixtures/synthetic-workflow.mjs';
+import {runOpened} from './run-opened.mjs';
 /** Two point sources shown in one Table: the shape the retired `places` and `centers` steps had, which still migrate.
  *  The heat example supplied it until it retired on 2026-11-11 (docs/audits/old-naledi-audit.md). */
 const exampleWorkflow=()=>{
@@ -48,7 +49,7 @@ test('legacy point inputs use shared editors, preserve labels and save attribute
   assert.deepEqual(w.edges,legacy.edges);
   await expect(page.locator('#offline-status')).toHaveAttribute('data-state','ready');
   await context.setOffline(true);await page.reload();
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await page.locator('[data-view="results"]').click();
   await expect(page.locator('#result-rows tr')).toHaveCount(10);
   assert.deepEqual((await saved(page)).nodes,w.nodes);

@@ -17,6 +17,7 @@
  */
 import {test,expect} from './fixtures.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {pressRun} from './run-opened.mjs';
 
 /** A one-node project, small enough to write here, so the import does not depend on a sibling
  *  checkout being present. Its only job is to be a DIFFERENT workflow from the one running. */
@@ -42,8 +43,9 @@ test('a run whose canvas moved on says so, and takes nothing down with it',async
   await page.goto('/');
   await page.evaluate(()=>localStorage.clear());
 
-  // The isochrone example auto-runs on arrival and spends seconds doing it.
+  // The isochrone example spends seconds running once Run is pressed.
   await page.goto('/?example=snow-isochrone');
+  await pressRun(page);
   await expect(page.locator('#workflow-state')).toContainText('Running',{timeout:20000});
 
   // MID-RUN: swap the canvas for another workflow, the way a catalog fetch does.

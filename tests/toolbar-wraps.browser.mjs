@@ -1,4 +1,5 @@
 import {test,expect} from './fixtures.mjs';
+import {runOpened} from './run-opened.mjs';
 
 /** THE TAB BAR WRAPS RATHER THAN OVERLAPS (the practitioner, 2026-11-15, a screenshot: "Overlapping UI components"):
  *  the Widgets tab was cut off behind the library button and the run state ran onto two lines. At each width the last
@@ -7,7 +8,7 @@ for(const width of [1280,1440,1920]){
   test(`at ${width} px the tabs are whole and clear of the toolbar's buttons`,async({page})=>{
     await page.setViewportSize({width,height:900});
     await page.goto('/?example=hagelloch');
-    await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:90000});
+    await runOpened(page,{timeout:90000});
     const tab=await page.locator('.tab[data-view="widgets"]').boundingBox();
     const tabs=await page.locator('.canvas-toolbar .tabs').evaluate(el=>({scroll:el.scrollWidth,client:el.clientWidth}));
     expect(tabs.scroll).toBeLessThanOrEqual(tabs.client+1);

@@ -100,7 +100,7 @@ test('the two filters share the ordinary streets and part company at both ends',
 test('a declared travel mode the graph cannot carry is refused, naming both and the way out',()=>{
   const walkGraph={nodes:[],edges:[],source:'x',provenance:{travelMode:'walking'}};
   assert.throws(()=>refuseModeMismatch(walkGraph,'driving'),/downloaded for walking/);
-  assert.throws(()=>refuseModeMismatch(walkGraph,'driving'),/Download and save OSM network/);
+  assert.throws(()=>refuseModeMismatch(walkGraph,'driving'),/open its Configure… dialog and download it again/);
   const driveGraph={nodes:[],edges:[],source:'x',provenance:{travelMode:'driving'}};
   assert.throws(()=>refuseModeMismatch(driveGraph,'walking'),/downloaded for driving/);
   assert.throws(()=>refuseModeMismatch(driveGraph,'cycling'),/downloaded for driving/);

@@ -173,6 +173,12 @@ reaches be drawn as separate exposures.
 
 ## History
 
+### 2026-12-03 · Extract links open Geofabrik's page (0.8.2)
+
+The links offered for an extract covering the box open the region's page at download.geofabrik.de, where the current
+`.osm.pbf` is listed. Geofabrik moved its files, and the file addresses now redirect over plain http, which the browser
+blocks as an insecure download.
+
 ### 2026-11-22 · Moved out of the application's main file (0.8.1)
 
 Its Inspector and its Configure… moved into a module of their own, unchanged. Nothing it does changed.

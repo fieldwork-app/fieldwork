@@ -4,11 +4,12 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {auditRuntimeRun} from '../scripts/audit-runtime-n3.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 test('geoprivacy canvas shows before/after maps and tables with editable parameters and derived export',async({page})=>{
   const errors=collectPageErrors(page);
   await page.goto('/?example=snow-geoprivacy');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await page.locator('[data-view="results"]').click();
   await expect(page.locator('#result-tabs [role="tab"]')).toHaveCount(8);
   await page.locator('[data-view="workflow"]').click();

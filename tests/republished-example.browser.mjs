@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // "I don't see the John Snow data sets in the Example 9 canvas" -- the practitioner, 2026-10-16,
 // looking at a worked example that had been rebuilt on Snow's data that morning. Their browser
@@ -41,7 +42,7 @@ test('a republished worked example says so, and nothing is replaced without aski
   // And it does not nag afterwards: the workspace now records which published version it came
   // from, so the next visit is quiet.
   await page.goto('/?example=snow-voronoi');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await expect(toast).not.toContainText('has been updated since');
   expect(errors).toEqual([]);
 });
@@ -53,7 +54,7 @@ test('a first visit is quiet',async({page})=>{
   await page.goto('/');
   await page.evaluate(()=>localStorage.clear());
   await page.goto('/?example=snow-extent');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await expect(page.locator('#toast')).not.toContainText('has been updated since');
   expect(errors).toEqual([]);
 });

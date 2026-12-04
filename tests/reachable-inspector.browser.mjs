@@ -1,6 +1,7 @@
 import {test,expect} from './fixtures.mjs';
 import {collectPageErrors} from './page-errors.mjs';
 import fs from 'node:fs';
+import {runOpened} from './run-opened.mjs';
 
 // `reachable_nodes` had no Inspector panel at all until 2026-10-17, and was on the old catchment panel until 2026-11-23,
 // when it moved to the standard Inspector (experiment 186): one sentence, Configure…, and the run's count in Result.
@@ -11,7 +12,7 @@ test('the reachability step is configured in its dialog, and its optional frame 
   await page.goto('/');
   await page.evaluate(()=>localStorage.clear());
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('body')).toContainText('Complete in',{timeout:60000});
+  await runOpened(page,{timeout:60000});
 
   await page.locator('#node-library [data-add="reachable_nodes"]').click();
   await page.locator('[data-view="workflow"]').click();
@@ -73,7 +74,7 @@ test('Reachable junctions says what it is waiting for, and never asks for what i
   await page.goto('/');
   await page.evaluate(()=>localStorage.clear());
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('body')).toContainText('Complete in',{timeout:60000});
+  await runOpened(page,{timeout:60000});
 
   await page.locator('#node-library [data-add="reachable_nodes"]').click();
   await page.locator('[data-view="workflow"]').click();

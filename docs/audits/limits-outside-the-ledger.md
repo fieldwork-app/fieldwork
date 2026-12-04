@@ -131,6 +131,24 @@ did not answer for about 36 s while the results and the map were prepared (one r
 Not established: a computed layer past 250,000 points (Reachable junctions can give 396,000 from 1,000 origins) on the
 map; WebKit.
 
+### 2026-12-03: `RULE_CEILING` tried
+
+In Node, through the vendored EYE reasoner, rules shaped as the compiler writes them (each a range test on one score,
+so every subject is tried against every rule), the machine under heavy other load (load average 38 to 180):
+
+| N3 rules | Subjects | Time | Memory |
+| --- | --- | --- | --- |
+| 64 (the ceiling) | 1,000 | 0.7 s | 192 MB |
+| 64 | 10,000 | 5.8 s | 248 MB |
+| 256 | 10,000 | 18.1 s | 240 MB |
+| 1,024 | 10,000 | 67.7 s | 233 MB |
+| 4,096 | 10,000 | 261 s | 288 MB |
+
+Time grows with rules times subjects; memory does not. Nothing crashed: past the ceiling the cost is waiting, about
+6.5 ms per thousand rule-subject pairs. A ruleset is written by hand, and the largest shipped compiles to 7. **Decided
+2026-12-03: the ceiling stays** (the practitioner: *"Rule ceiling keep limits."*), as a guard on waiting, at 64. Not established: the
+reasoner in a browser worker; rules that join subjects to each other, which would grow faster.
+
 ## Capacity and time limits
 
 | Limit | File | Value | At the limit | Origin |
@@ -146,7 +164,7 @@ map; WebKit.
 | `MAX_ORIGINS` | reachable-nodes.ts | | | Chosen, no comment; removed 2026-12-03 (below) |
 | `TYPED_ROWS` | data-table-ui.ts | 500 | Refuses; the field says so | Chosen with the practitioner, 2026-11-23 |
 | `DRAWN_LINE_LIMIT` | line-draw.ts | 200 | Refuses; points to a file | Chosen |
-| `RULE_CEILING` | authored-rules.ts | 64 N3 rules | Refuses | Chosen, above the largest shipped (7) |
+| `RULE_CEILING` | authored-rules.ts | 64 N3 rules | Refuses | Chosen, above the largest shipped (7); kept after the trial (2026-12-03) |
 | `MAX_BUFFER_M` | area-buffer.ts | 50 km | Refuses | Chosen; raised from 5 km, 2026-10-12 |
 | `MAX_POLYGON_LAYERS` | polygon-layers.ts | 6 | Refuses | Chosen, 2026-11-13 |
 | `MAX_AREA_INPUTS` | core.ts | 6 | No more ports; says so | Copies `MAX_POLYGON_LAYERS` |

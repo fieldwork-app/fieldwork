@@ -143,6 +143,11 @@ London** workflows each use their own Soho extent, which is why three of them di
 
 ## History
 
+### 2026-12-03 · The country outline on the preview (0.14.1)
+
+Ticking **Include the country outline, for context** draws the outline on the preview map, dashed; unticking removes it.
+It had been read only when the area was used, so the preview never showed it.
+
 ### 2026-11-30 · The world's countries (0.14.0)
 
 Type **The world's countries** as the country to get all 233 countries at once (ADM0), from geoBoundaries' simplified

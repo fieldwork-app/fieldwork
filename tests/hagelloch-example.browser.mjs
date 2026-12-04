@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // The first worked example built on a file this project did not author, and the first where
 // place, time and person meet on one record. john-snow-data-sets.md established the limit the
@@ -57,6 +58,6 @@ test('Hagelloch runs offline, and its awkward columns are not cleaned up',async(
   await expect(page.locator('#offline-status')).toHaveAttribute('data-state','ready',{timeout:45000});
   await context.setOffline(true);
   await page.reload();
-  await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   expect(errors).toEqual([]);
 });

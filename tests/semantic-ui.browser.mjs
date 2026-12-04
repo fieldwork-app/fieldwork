@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {loadGraph,ontologyFiles,validateGraph,summarize} from '../scripts/validate-ontology.mjs';
 import {quadToN3} from '../build/study-area.js';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 test('N3 tab shows conforming canvas RDF for unfinished widgets',async({page})=>{
   const errors=collectPageErrors(page);
@@ -33,7 +34,7 @@ test('N3 tab shows conforming canvas RDF for unfinished widgets',async({page})=>
 test('executed N3 tab and downloaded John Snow evidence have the same conforming graph',async({page})=>{
   const errors=collectPageErrors(page);
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await page.locator('[data-view="rules"]').click();
   const shown=await page.locator('#n3-preview').innerText();
   assert.match(shown,/fw:NetworkIsochrone/);

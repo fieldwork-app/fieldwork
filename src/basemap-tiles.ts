@@ -56,6 +56,9 @@ export function chooseZoom(bounds:[number,number,number,number],maxTiles:number,
   return 0;
 }
 
+/** A tile's side in pixels, for every raster provider here. */
+const TILE_PX=256;
+
 export interface PlacedTile {z:number; x:number; y:number; url:string;
   /** The tile's own lon/lat corners, so the caller places it in ITS projection rather than
    *  assuming the plot is Web Mercator. */
@@ -104,11 +107,23 @@ export async function basemapImages(
     const href=await fetchTile(tile.url);
     if(!href)continue;
     const [tw,ts,te,tn]=tile.bounds;
-    const [left,top]=project([tw,tn]),[right,bottom]=project([te,ts]);
-    // Width and height from the projected corners, so a tile stretches to whatever the plot's
-    // projection makes of it rather than being assumed square on the page.
-    parts.push(`<image href="${href}" x="${left}" y="${top}" width="${Math.abs(right-left)}" `
-      +`height="${Math.abs(bottom-top)}" preserveAspectRatio="none"/>`);
+    // IN BANDS OF AT MOST A DEGREE OF LATITUDE (2026-12-03). The practitioner's world map of the open-access example
+    // showed land white beside the shaded countries: at world extent one tile spans up to 66 degrees, and Web Mercator
+    // is not linear in latitude inside it, so a tile placed by its corners alone put its middle rows far off. Each band
+    // is placed by its own latitudes; the tile's image is written once and each band shows its rows of it.
+    const id=`basemap-${provider.id}-${tile.z}-${tile.x}-${tile.y}`;
+    const bands=Math.min(256,Math.max(1,Math.ceil(tn-ts)));
+    const rowLat=(row:number)=>tileYToLat(tile.y+row/TILE_PX,tile.z);
+    const [left]=project([tw,tn]),[right]=project([te,ts]);
+    let shown=`<defs><image id="${id}" href="${href}" width="${TILE_PX}" height="${TILE_PX}" preserveAspectRatio="none"/></defs>`;
+    for(let b=0;b<bands;b++){
+      const r0=b*TILE_PX/bands,r1=(b+1)*TILE_PX/bands;
+      const top=project([tw,rowLat(r0)])[1],bottom=project([tw,rowLat(r1)])[1];
+      // Width and height from the projected corners, so a band stretches to whatever the plot's projection makes of it.
+      shown+=`<svg data-tile="${tile.z}/${tile.x}/${tile.y}" x="${left}" y="${Math.min(top,bottom)}" width="${Math.abs(right-left)}" `
+        +`height="${Math.abs(bottom-top)}" viewBox="0 ${r0} ${TILE_PX} ${r1-r0}" preserveAspectRatio="none"><use href="#${id}"/></svg>`;
+    }
+    parts.push(shown);
     drawn++;
   }
   return {markup:parts.length?`<g data-basemap="${provider.id}">${parts.join('')}</g>`:'',

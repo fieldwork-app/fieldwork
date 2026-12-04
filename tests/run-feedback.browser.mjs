@@ -1,4 +1,5 @@
 import {test,expect} from './fixtures.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // A run used to be silent until it ended. These two signals say which widget just
 // finished, and how long the whole thing took, because on a slow step a practitioner
@@ -6,7 +7,7 @@ import {test,expect} from './fixtures.mjs';
 test('each widget is marked as it finishes, and the run reports how long it took',async({page})=>{
   await page.goto('/?example=snow-voronoi');
   await expect(page.locator('#node-library')).toBeVisible({timeout:45000});
-  await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
 
   // The glow lasts under a second, so record every node that is ever given the class
   // rather than trying to catch one mid-animation.

@@ -8,10 +8,8 @@ test('Map: a line from each case to its infector, chosen in Configure…, on the
   test.setTimeout(300_000);
   const errors=collectPageErrors(page);
   await page.goto('/?example=hagelloch');
-  // The example runs itself on opening; on CI's slower machines that run was still going when this test changed the map,
-  // and its own Run came too soon (CI Chromium, 0.79.0). Wait for the first run before changing anything.
-  await expect(page.locator('#run-button')).toBeEnabled({timeout:120_000});
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:120_000});
+  // Nothing runs when the example opens (2026-12-03): the page has only to be ready before the map is changed.
+  await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="map"]').click();
   // "Found by" alone draws nothing, and a column without it is refused at Run with what to choose.

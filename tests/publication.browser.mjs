@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 /** THE PUBLICATION, laid out from Hagelloch's Notes after its workflows ran (experiment 202). The practitioner,
  *  2026-11-14: "let's advance the Notes UI one more level ... beginning with publication", and of the daily-scan map,
@@ -11,7 +12,7 @@ test('Notes lays out a publication: clean IMRaD, numbered figures, an Appendix, 
   const errors=collectPageErrors(page);
   await page.goto('/');await page.evaluate(()=>localStorage.clear());
   await page.goto('/?example=hagelloch');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:90000});
+  await runOpened(page,{timeout:90000});
   await page.locator('[data-view="notes"]').click();
   const pending=page.locator('[data-run-pending]');
   if(await pending.count()){await pending.click();

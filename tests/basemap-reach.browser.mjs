@@ -3,6 +3,7 @@ import {test,expect} from './fixtures.mjs';
 import {openMapFixture} from './map-fixture.mjs';
 import {inMapSettings} from './map-settings.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // "Map still does not have a basemap also." -- the practitioner on the shipped build,
 // 2026-10-15, after the same report the day before. Both were true, and the second one was
@@ -23,7 +24,7 @@ test('a raster basemap is drawn into the static plot, and a vector one is not of
   await page.goto('/');
   await page.evaluate(()=>localStorage.clear());
   await page.goto('/?example=snow-extent');
-  await expect(page.locator('body')).toContainText('Complete in',{timeout:30000});
+  await runOpened(page,{timeout:30000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="map"]').click();
 

@@ -2,6 +2,7 @@ import {test,expect} from './fixtures.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {gridPoints} from '../build/point-grid.js';
+import {runOpened} from './run-opened.mjs';
 // On a drawn area since 2026-11-11: this ran on Old Naledi, which retired with its access review and the access table it
 // drew (docs/audits/old-naledi-audit.md). What stays tested: Point grid's points feed a Table and a Map, its evidence is
 // recorded, and both reopen offline.
@@ -25,7 +26,7 @@ test('generated samples feed shared outputs and reopen offline',async({page,cont
   const receipt=JSON.parse(await readFile(await (await pending).path(),'utf8'));
   assert.match(receipt.receipts.find(r=>r.nodeId==='samples').facts,/fw:GridSampleGeneration/);
   await expect(page.locator('#offline-status')).toHaveAttribute('data-state','ready');await context.setOffline(true);await page.reload();
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   await page.locator('[data-view="results"]').click();
   await page.getByRole('tab',{name:'Generated sample table'}).click();await expect(page.locator('#table-panel')).toContainText(`Sample ${expected}`);
 });

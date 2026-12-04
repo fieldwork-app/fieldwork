@@ -2,6 +2,7 @@ import {test,expect} from './fixtures.mjs';
 import {seedWorkflow} from './seed-workflow.mjs';
 import {openFixture} from './open-fixture.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // "#2 there is no editor" -- the practitioner, 2026-10-15, looking at a ruleset step. The editor
 // shipped that morning and appeared only on a step that ALREADY carried authored rules, which
@@ -12,7 +13,7 @@ test('a ruleset step can be given rules written here, from a standing start',asy
   await page.goto('/');
   await page.evaluate(()=>localStorage.clear());
   await openFixture(page,'rulesets-workflow.json');
-  await expect(page.locator('body')).toContainText('Complete in',{timeout:40000});
+  await runOpened(page,{timeout:40000});
 
   // Add a ruleset step to a canvas that already has records on it.
   await page.locator('[data-view="workflow"]').click();
@@ -46,7 +47,7 @@ test('a ruleset step can be given rules written here, from a standing start',asy
     ws.rulesets=w;localStorage.setItem('fieldwork-examples-v1',JSON.stringify(ws));
   },added);
   await page.reload();
-  await expect(page.locator('body')).toContainText('Complete in',{timeout:40000});
+  await runOpened(page,{timeout:40000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator(`.react-flow__node[data-id="${added}"]`).click();
 

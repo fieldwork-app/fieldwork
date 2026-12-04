@@ -1369,7 +1369,7 @@
   {
    "id": "urn:fieldwork:widget:map_output",
    "nodeType": "map_output",
-   "currentVersion": "0.51.0",
+   "currentVersion": "0.51.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -1760,6 +1760,11 @@
      "version": "0.51.0",
      "path": "widgets/releases/map_output/0.51.0.json",
      "sha256": "48db5659ef87b6fb27734a755ca62585dd2eee5e374a5df1b8f989a7cc8ae763"
+    },
+    {
+     "version": "0.51.1",
+     "path": "widgets/releases/map_output/0.51.1.json",
+     "sha256": "85f55c2b7ebe3f6383b360ab4e12568ae4e9853c2d95f1f7f487639b5d4780fc"
     }
    ]
   },
@@ -1907,7 +1912,7 @@
   {
    "id": "urn:fieldwork:widget:network_input",
    "nodeType": "network_input",
-   "currentVersion": "0.14.0",
+   "currentVersion": "0.15.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1978,6 +1983,11 @@
      "version": "0.14.0",
      "path": "widgets/releases/network_input/0.14.0.json",
      "sha256": "1c34b9a12d140ba2af52d9674877ead16fda4158e7f3b17f6f941615aac209a4"
+    },
+    {
+     "version": "0.15.0",
+     "path": "widgets/releases/network_input/0.15.0.json",
+     "sha256": "bd015bdc6f69f39a138447464a1884db71e8efef89a95038356091cbca914417"
     }
    ]
   },
@@ -2215,7 +2225,7 @@
   {
    "id": "urn:fieldwork:widget:polygon_input",
    "nodeType": "polygon_input",
-   "currentVersion": "0.8.1",
+   "currentVersion": "0.8.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -2256,6 +2266,11 @@
      "version": "0.8.1",
      "path": "widgets/releases/polygon_input/0.8.1.json",
      "sha256": "8415010499cbdbd1cc214b71e95137dbe717abb258118dbf43e34b686c6cffda"
+    },
+    {
+     "version": "0.8.2",
+     "path": "widgets/releases/polygon_input/0.8.2.json",
+     "sha256": "28b3c9c01e6b783a8b4b0b822d9e36fc405fc25010111f0d76a36dd63ded0819"
     }
    ]
   },
@@ -2997,7 +3012,7 @@
   {
    "id": "urn:fieldwork:widget:study_area",
    "nodeType": "study_area",
-   "currentVersion": "0.14.0",
+   "currentVersion": "0.14.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -3108,6 +3123,11 @@
      "version": "0.14.0",
      "path": "widgets/releases/study_area/0.14.0.json",
      "sha256": "8f51935680ba3438801b396073514e410457ae7cc3c1a50ed857de632fa5719f"
+    },
+    {
+     "version": "0.14.1",
+     "path": "widgets/releases/study_area/0.14.1.json",
+     "sha256": "5bbc6ee73725830ac9ac76b7d0532e59e668f761ecc63b33e5b0d67f444f00b9"
     }
    ],
    "previousNodeTypes": [

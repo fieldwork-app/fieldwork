@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {inMapSettings} from './map-settings.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // The practitioner, 2026-10-20: "I also still do not see why we do not yet have OpenFreeMap as a
 // Basemap option in the Map widget." It was there since 2026-10-17 -- in the MAP'S OWN TOOLBAR.
@@ -7,7 +8,7 @@ import {inMapSettings} from './map-settings.mjs';
 // styles existed, so the widget's settings offered less than the map did.
 test('the Inspector offers every basemap the map itself can draw',async({page})=>{
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await runOpened(page,{timeout:60000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="interactive"]').click();
 

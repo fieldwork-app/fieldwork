@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {pointGeoPackage} from './input-fixtures.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 test("Input formats and pushpin schemas",async({page,context})=>{
 const errors=collectPageErrors(page);
 const done=()=>expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:45000});
@@ -60,7 +61,7 @@ const input=async mode=>{await select('observations');await page.locator('#confi
   const receiptDownload=page.waitForEvent('download');await page.locator('#download-evidence').click();const receipt=JSON.parse(await readFile(await (await receiptDownload).path(),'utf8'));assert.equal(receipt.outputs[0].rows.length,3);
   const typed=[receipt.provenanceN3,...receipt.receipts.map(r=>r.input||'')].join('\n');
   assert.match(typed,/XMLSchema#date/);assert.match(typed,/XMLSchema#integer/);
-  await expect(page.locator('#offline-status')).toHaveAttribute('data-state','ready');await context.setOffline(true);await page.reload();await done();await input('gpkg');await page.locator('#input-file').setInputFiles({name:'offline.gpkg',mimeType:'application/geopackage+sqlite3',buffer:Buffer.from(gpkg.bytes)});await expect(page.locator('#input-summary')).toContainText('2 draft');await expect(page.locator('#config-apply')).toBeEnabled();await page.locator('#config-cancel').click();await page.locator('#config-discard').click();
+  await expect(page.locator('#offline-status')).toHaveAttribute('data-state','ready');await context.setOffline(true);await page.reload();await runOpened(page);await input('gpkg');await page.locator('#input-file').setInputFiles({name:'offline.gpkg',mimeType:'application/geopackage+sqlite3',buffer:Buffer.from(gpkg.bytes)});await expect(page.locator('#input-summary')).toContainText('2 draft');await expect(page.locator('#config-apply')).toBeEnabled();await page.locator('#config-cancel').click();await page.locator('#config-discard').click();
   assert.equal((await saved()).nodes.find(n=>n.id==='observations').params.data.features.length,3);
   await input('pins');await page.locator('#pin-record').selectOption(pin.id);await expect(page.locator('select[data-pin-key="visit_phase"]')).toHaveValue('Completed');await expect(page.locator('[data-pin-key="visit_date"]')).toHaveValue('2026-10-05');await expect(page.locator('[data-pin-key="priority"]')).toHaveValue('2');
   await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.equal(await page.locator('#input-dialog').evaluate(e=>e.scrollWidth>e.clientWidth),false);await page.screenshot({path:'test-results/input-mobile.png',fullPage:true});

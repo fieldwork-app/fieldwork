@@ -2,6 +2,7 @@ import {test,expect} from './fixtures.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 const fixture=JSON.parse(await readFile(new URL('./fixtures/coverage-workflow-2026-10-05.json',import.meta.url),'utf8'));
 // The fixture holds a two-layer `coverage_check`, a shape that stopped existing on 2026-10-21
@@ -53,7 +54,7 @@ test('frozen workflow restores typed data, area enrichment and real EYE decision
   for(const token of ['XMLSchema#date','XMLSchema#integer'])assert.ok(everything.includes(token),token);
   await expect(page.locator('#offline-status')).toHaveAttribute('data-state','ready');
   await context.setOffline(true);await page.reload();
-  await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   assert.deepEqual(await saved(page),before);
   const restored=(await receipt(page)).outputs.find(o=>o.nodeId==='map');
   assert.deepEqual(restored.rows,map.rows);assert.deepEqual(restored.measurement,map.measurement);
@@ -74,7 +75,7 @@ test('rejected imports leave the current workflow and completed results intact',
     const invalid=singleLayer();mutate(invalid);await upload(page,invalid);
     await expect(page.locator('#toast')).toContainText(message);
     assert.deepEqual(await saved(page),before);
-    await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete');
+    await runOpened(page);
   await page.locator('[data-view="results"]').click();
     await expect(page.getByRole('tab',{name:'Regression map'})).toBeVisible();
   }

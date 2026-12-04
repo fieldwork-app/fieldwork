@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {pressRun} from './run-opened.mjs';
 
 // "I noticed that some worked examples lost the Run Workflow button." -- the practitioner,
 // 2026-10-17. Nothing removed it. `.button.primary:disabled{opacity:.45}`, added 2026-10-15,
@@ -79,6 +80,7 @@ test('the button stays readable while a worked example is running',async({page})
   // 06 has eighteen nodes and is the slowest example to load, which is why it was the one that
   // looked like it had lost its button.
   await page.goto('/?example=snow-isochrone');
+  await pressRun(page);
   const button=page.locator('#run-button');
   await expect(button).toHaveText('◌ Running…',{timeout:20000});
   await settled(button);

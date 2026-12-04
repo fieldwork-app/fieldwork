@@ -4,6 +4,7 @@ import {useClassicBars} from './classic-bars.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {EXAMPLE_TEMPLATES} from '../build/example-templates.js';
+import {runOpened} from './run-opened.mjs';
 
 // The legacy-bars migration test charted the heat example's decisions; it retired with decisions on 2026-11-11
 // (docs/audits/old-naledi-audit.md). The Vega-Lite test below charts Hagelloch's daily counts instead.
@@ -40,7 +41,7 @@ test('Vega-Lite Chart enhancement renders from local count bins and reopens offl
   const chartDownload=page.waitForEvent('download');await page.locator('#vega-chart .vega-actions a[download$=".svg"]').click();
   const svg=await readFile(await (await chartDownload).path(),'utf8');assert.match(svg,/Measles cases by day/);assert.match(svg,/Source: Pfeilsticker 1863, via surveillance/);
   await page.locator('[data-view="rules"]').click();await expect(page.locator('#n3-preview')).toContainText('fw:ChartSpecification');
-  await context.setOffline(true);await page.reload();await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await context.setOffline(true);await page.reload();await runOpened(page,{timeout:45000});
   await page.locator('[data-view="results"]').click();
   await page.getByRole('tab',{name:'Enhanced counts'}).click();await expect(page.locator('#vega-chart svg.marks')).toBeVisible({timeout:30000});
 });

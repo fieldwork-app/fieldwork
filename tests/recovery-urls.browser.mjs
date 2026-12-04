@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {collectPageErrors} from './page-errors.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // The practitioner, 2026-10-22, with Chrome refusing to load the application after a province
 // download: *"I need to clean up Chrome because it won't allow me to load FW. Is there a way to
@@ -8,7 +9,7 @@ import {collectPageErrors} from './page-errors.mjs';
 test('a cleanup URL drops the stored datasets and keeps the workflows',async({page})=>{
   const errors=collectPageErrors(page);
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   // Something in the payload store, and something in localStorage.
   await page.evaluate(async()=>{
     localStorage.setItem('fieldwork-datasets-v1',JSON.stringify({abc:{nodes:[],edges:[]}}));
@@ -69,7 +70,7 @@ test('a cleanup URL drops the stored datasets and keeps the workflows',async({pa
 test('a project is managed in the Project tab, and exports from a button there',async({page})=>{
   const errors=collectPageErrors(page);
   await page.goto('/?example=snow-isochrone');
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
   // A worked example is not deletable and so carries no export; a project somebody made does.
   await page.locator('#new-project').click();
   await page.locator('#project-name-input').fill('Ituri response');

@@ -84,8 +84,8 @@ test('the widget offers an extract, and reads one into the workflow',async({page
   await page.locator('#network-config #network-input-method').selectOption('extract');
   // Travel mode is offered here too, because it decides what is read.
   await expect(page.locator('#network-config #network-travel-mode')).toBeVisible();
-  await page.locator('#network-config #config-apply').click();
-  await expect(page.locator('#network-extract')).toBeVisible();
+  // The extract is chosen here too, under Get the network (2026-12-03).
+  await expect(page.locator('#network-config #network-extract')).toBeVisible();
 });
 
 test('the clip is the study area, not the box around it',async({page})=>{

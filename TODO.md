@@ -137,6 +137,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   make faster, lighter on the network or on memory, or more right; each records its measure before and after in
   [the gains audit](docs/audits/efficiency-and-effectiveness-gains.md). Every item of 0.213 as first opened is in one
   of these.
+  0. **Priority: an audit of every widget's Inspector panel against 186's standard** (the practitioner, 2026-12-03:
+     *"The Inspector Panel standardization we conducted earlier did not seem to apply standards on all widgets. It put a
+     Configure button but did not change the surface economy of the panel consistently across widgets. Perhaps this
+     needs another audit. To add to TODO as a priority."*). Found that day on Street network: Configure… was added but
+     the download, endpoint check, extract and file controls stayed on the panel (moved into Configure… in 0.213). For
+     each widget not retired (classification.json): what the panel holds beyond Name, Inputs, the Settings sentence with
+     Configure…, and Result; where each control belongs; written as an audit in `docs/audits/`, then each widget brought
+     to it when touched, with its manual page History. Find health facilities' Retrieve is the next known case.
   0. **0.213, first: how fast each worked example loads, and what slows it** (the practitioner, 2026-12-03: *"We should
      time how fast worked examples load and figure out what can slow them down. Speed on the browser, and on a
      browser-based app, and the breadth of things we can do with it, convinces people of the worth of our project."*).
@@ -196,14 +204,60 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      Preview worker on every settings change; a replay's workers left running), parser-5 (OpenStreetMap blocks inflated
      with no cap). Payloads shared by digest in a project file ("A project file holds each workflow's payloads inline",
      below).
+     **Experiment 240's step 4, moved here from 0.216** (the practitioner, 2026-12-03: *"Annotation means reading the full
+     text from within FW and being to annotate the text for capture in Notes?"*, then *"Move it"*): the passages kept
+     and the notes written from them in Appraise works reach the Notes board, and the write-up's References cite the work
+     through `CitedWork`. A failing browser test first: a passage kept and a note written reach Notes, and the work is
+     in the References.
+     The limits 0.213 did not reach, pushed to the brink as 0.213's were (the practitioner, 2026-12-03: *"For
+     drawn line limit, etc, next batch."*): `DRAWN_LINE_LIMIT` (200, a judgement about drawing by hand; the brink is
+     likely the storage quota), `MAX_FACILITY_RECORDS` (20,000) and the other capacity limits in
+     [the limits audit](docs/audits/limits-outside-the-ledger.md). `RULE_CEILING` is settled: kept at 64 after its trial
+     (the practitioner, 2026-12-03: *"Rule ceiling keep limits."*).
   3. **0.215, geography, robustness and Overture Maps.** The earth-measure standards, a short sourced section (the
      practitioner, 2026-12-02: *"There must be some standards for how earth measures are implemented"*): the WGS84
      standard, EPSG:4326, IOGP's guidance, Karney 2013, GeoSPARQL 1.1. Study areas that cross the antimeridian (a box
      from -180 to 180 today). The review's remaining findings: service-worker-3 and 5 to 7, parser-8 and 9, worker-4 and
      8 to 12, encryption-4 and 5, each with a failing test first. The Overture Maps audit (below), which also says what
      each theme would cost in requests and memory; anything it finds worth building goes in a later batch.
+     **Overture Maps Transportation as a source of street networks** (the practitioner, 2026-12-03, passing on another
+     assistant's suggestion: *"My first choice for a global FieldWork adapter. Its open GeoParquet has road segments and
+     explicit connectors, so you don't have to infer intersections from lines."*). Checked that day against Overture's
+     own guide (OvertureMaps/docs, docs/guides/transportation) and header-only requests: segments (LineStrings with
+     subtype, class such as footway or motorway, surface, access and one-way rules scoped by travel mode) and connectors
+     (the points where segments meet, each segment listing its connectors with their position along it), so the graph
+     is routable as published; primary source OpenStreetMap, with TomTom and local authoritative data merged in; ODbL
+     because it includes OSM. Release 2026-11-18.0 on S3, segment parts about 400 to 490 MB each, served with
+     `Access-Control-Allow-Origin: *` and range requests allowed, so the browser can read only the row groups under a
+     study area, as [overture-places.ts](src/overture-places.ts) already does for Places with hyparquet: no download
+     by hand and no Overpass pause. Not established: the bytes and time for a study area (to be measured as Places
+     was); whether its travel-mode rules map onto Street network's walking and driving. Likely a fourth way into
+     Street network, beside the download, the extract and the file.
+     **Microsoft's road detections as another source of street networks, compared side by side with Geofabrik in a
+     worked example** (the practitioner, 2026-12-03: *"We should consider this as another source of street networks,
+     but we need to compare side by side with Geofabrik in a worked example like population rasters."*, of
+     [microsoft/RoadDetections](https://github.com/microsoft/RoadDetections)). Read that day from the README and a
+     header-only request, nothing downloaded: roads mined from Bing imagery (Maxar, Airbus), 54.2 million km, ODbL;
+     the repository archived, the files one drop of 2025-04-28, by UN subregion (Middle Africa 112 MB, Eastern Africa
+     360 MB, Southeastern Asia 680 MB zipped); each line a country's alpha-3 code and a GeoJSON road with only
+     `WidthMeters`, so no road class, no one-way and no names, and the travel mode cannot be chosen as it is for OSM;
+     served with no CORS header, so a file the practitioner downloads and chooses, as an extract is. Stated by
+     Microsoft: 95% precision after their quality control; APLS precision 87.5%, recall 79.3%. Not established: whether
+     roads meet at shared junctions (routable as they are) or must be noded; how many are already in OpenStreetMap.
+     The worked example, with Overture Transportation as a third panel, on the model of
+     [example-population-models-census](https://github.com/digital-twin-ph/example-population-models-census): one study
+     area or more where OpenStreetMap is thin (my suggestion, not yet chosen: the DRC's Ituri, beside a well-mapped one), the same Street network step
+     read from each source, the same travel-time or reachability question asked of both, and panels side by side on one
+     scale: kilometres of road, junctions, the share of the area within a walk or drive, and where the two differ.
+     Side by side shows where the sources differ; it does not say which is right. As with the population rasters,
+     where WorldPop and GRID3 agree by construction and GHS-POP is the independent one: Overture is built largely from
+     OpenStreetMap, so it will echo Geofabrik where OSM is the source; Microsoft's detections, from imagery, are the
+     independent comparison. The methods available, OSMnx as the guide (the practitioner, 2026-12-03: *"We can use
+     OSMNx as a guide to analytics"*), and the missing step that compares two networks:
+     [street network analytics](docs/research/street-network-analytics-2026-12-03.md). First, the widget survey
+     (examine-widgets-before-proposing): Street network's file way in is the closest, so likely a fourth source there.
   4. **0.216, the literature as data.** Works with no ISSN typed by venue and work, in one table (item 5 below);
-     experiment 240's step 4, kept passages reaching the Notes and References, with tables and figures; the DRC Ebola
+     experiment 240's tables and figures in the full text (its step 4 moved to 0.214); the DRC Ebola
      example's Find literature workflow ("After the open-access example is solid", below).
   5. **0.217, networks** ([experiment 241](docs/experiments/241-shaping-data-as-networks.md)): the practitioner's three
      open choices, the admission review, the step that makes nodes and links tables, a network output widget drawn with
@@ -239,8 +293,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
 - **Marking a paper's text for notes** (experiment 240; the practitioner, 2026-12-02: *"Yes to annotation
   experiment"*). Appraise works reads an open-access paper's full text from Europe PMC and keeps a marked passage as a
   quoted note with its source; the person writes the précis or paraphrase. **Steps 1 to 3 tried 2026-12-02** (Appraise
-  works 0.2.0); step 4, kept passages reaching the Notes and References, and tables and figures, **in 0.216**; and the
-  practitioner's own try.
+  works 0.2.0); step 4, kept passages reaching the Notes and References, **in 0.214** (moved 2026-12-03); tables and
+  figures **in 0.216**; and the practitioner's own try.
 - **0.212, also** (the practitioner, 2026-12-01: *"We do not have a cancer worked example yet"*, then *"0.212"*): a worked
   example of a cancer, Breslow and Day's Los Angeles endometrial cancer study as the R package `Epi` (GPL-2) carries it.
   `bdendo11`, its 1:1 matched subset of 126 rows, is the matched-pairs example Two-by-two 0.9.0 has none of: oestrogen

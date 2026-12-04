@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {openMapFixture} from './map-fixture.mjs';
+import {runOpened} from './run-opened.mjs';
 
 // The practitioner, 2026-10-21: *"can we make the Results Panel a tab alongside Workflow, and N3
 // Evidence ... It would be easier to see the whole workflow or the whole Result panel than to see
@@ -7,7 +8,7 @@ import {openMapFixture} from './map-fixture.mjs';
 // which half won -- three controls managing a compromise a tab removes.
 test('project, workflow, results, N3 and notes are five tabs, and only one is on screen',async({page})=>{
   await page.goto('/?example=hagelloch');
-  await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:45000});
+  await runOpened(page,{timeout:45000});
 
   // In that order: build it, read it, then inspect how it was derived.
   // Project joined these on 2026-10-23, as experiment 131's route to the project level: the

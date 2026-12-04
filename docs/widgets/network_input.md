@@ -7,8 +7,8 @@ of points joined by segments, each with a length.
 
 ## Three ways in
 
-Choose one in **Configure…**. The Inspector then shows only what that way needs: a download
-button, a file to choose, or an extract to read.
+Choose one in **Configure…**. Under **Get the network**, the dialog then shows only what that way
+needs: a download button, a file to choose, or an extract to read.
 
 **Upload a network file.** A GraphML or JSON graph prepared elsewhere. It keeps its own extent.
 
@@ -55,11 +55,12 @@ draw one directly.
 1. Connect a **Study area**, then select the Street network step.
 2. In **Configure…**, choose where the network comes from, the travel mode, the margin around the
    study area and, for a download, the pause between requests and the graph limit. Apply.
-3. Press **Check endpoint status** if you want to know what the servers can do right now: it reports
-   free slots and, when there are none, when the next one frees.
-4. Press **Download and save OSM network**. This is a separate action — running the workflow does
-   not start a download.
-5. If the area is large or the streets dense, raise the graph limit in **Configure…** and download
+3. Under **Get the network**, press **Check endpoint status** if you want to know what the servers
+   can do right now: it reports free slots and, when there are none, when the next one frees.
+4. Press **Download OSM network**, or choose the file or extract. This is a separate action —
+   running the workflow does not start a download.
+5. Apply. What was downloaded or read is kept on the step only then; Cancel leaves the step as it was.
+6. If the area is large or the streets dense, raise the graph limit in **Configure…** and download
    again.
 
 Downloads are paced: one at a time, with a pause afterwards that grows with the size of what you
@@ -142,6 +143,13 @@ car.
 Soho network to draw what each pump could be reached from on foot.
 
 ## History
+
+### 2026-12-03 · Getting the network in Configure… (0.15.0)
+
+The download, the endpoint check, the extract and the file, with its editor, moved from the panel into
+**Configure…**, under **Get the network**. The panel holds the sentence, **Configure…** and the Result.
+What is downloaded or read is kept on **Apply**. The extract links open the region's page at
+download.geofabrik.de, since its file addresses now redirect over plain http, which the browser blocks.
 
 ### 2026-11-23 · On the standard (0.14.0)
 
