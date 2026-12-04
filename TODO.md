@@ -303,7 +303,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      goes with the literature check. Not decided: matching affiliations as written to ROR (19% of author rows name no
      institution). The earth-measure standards, a short sourced section (the
      practitioner, 2026-12-02: *"There must be some standards for how earth measures are implemented"*): the WGS84
-     standard, EPSG:4326, IOGP's guidance, Karney 2013, GeoSPARQL 1.1. Study areas that cross the antimeridian (a box
+     standard, EPSG:4326, IOGP's guidance, Karney 2013, GeoSPARQL 1.1. **Done 2026-12-04** as
+     [an audit](docs/audits/earth-measure-standards.md): earth-1 to earth-6 fixed (lab checks 05, 17, 26 and 46 moved to
+     WGS84, validation-lab PR #4); earth-7, street lengths on a sphere in the engine and in OSMnx, waits on the
+     practitioner. Study areas that cross the antimeridian (a box
      from -180 to 180 today). The review's remaining findings: service-worker-3 and 5 to 7, parser-8 and 9, worker-4 and
      8 to 12, encryption-4 and 5, each with a failing test first. **A workflow imported into a project joins it**
      (found 2026-12-04 while fixing Copilot's review of #20; the practitioner: *"Fix in 0.215"*): a workflow file carrying

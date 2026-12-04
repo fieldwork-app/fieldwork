@@ -21,13 +21,6 @@ import {FIGURE_ROLE} from './presentation.js';
 export const PREVIEW_WIDTH=252;
 export const PREVIEW_HEIGHT=168;
 
-/** Metres between two CRS84 positions, by the same haversine the rest of the project uses. */
-function metres(a:Position,b:Position):number{
-  const r=Math.PI/180,dLat=(b[1]-a[1])*r,dLon=(b[0]-a[0])*r;
-  const h=Math.sin(dLat/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dLon/2)**2;
-  return 12742017.6*Math.asin(Math.sqrt(Math.min(1,h)));
-}
-
 export interface NetworkCoverage {
   junctions:number; segments:number; totalMetres:number;
   /** How much of the study area's bounding box the network's own extent covers, 0 to 1. `null`
@@ -36,14 +29,11 @@ export interface NetworkCoverage {
 }
 
 export function networkCoverage(network:Network,boundary?:Boundary):NetworkCoverage{
-  const positions=new Map(network.nodes.map(n=>[n.id,n.coordinates]));
   let totalMetres=0;
-  for(const edge of network.edges){
-    const from=positions.get(edge.from),to=positions.get(edge.to);
-    // Each undirected street is present twice for walking, so halve the sum rather than report
-    // twice the walkable length.
-    if(from&&to)totalMetres+=metres(from,to)/2;
-  }
+  // THE STREETS' OWN LENGTHS (earth-1, docs/audits/earth-measure-standards.md, 2026-12-04): this was a haversine on a
+  // 6,371 km sphere between each street's ends, the last such sphere in Fieldwork, and short of a street that bends.
+  // Each undirected street is present twice for walking, so halve the sum rather than report twice the walkable length.
+  for(const edge of network.edges)totalMetres+=edge.lengthM/2;
   let boundaryCovered:number|null=null;
   if(boundary&&network.nodes.length){
     const [w,s,e,n]=geometryBounds(boundary);

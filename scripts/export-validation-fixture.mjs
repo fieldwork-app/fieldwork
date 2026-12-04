@@ -344,9 +344,9 @@ const builders={
     // what the thresholds SHOULD be is a different question that needs labelled ground truth
     // nobody has. That question is named in the note and left open rather than answered badly.
     //
-    // NO PAIR SITS NEAR A DISTANCE THRESHOLD. The widget measures on a sphere (haversine,
-    // R=6371.0088 km), an independent implementation will measure a geodesic, and the two
-    // disagree by up to about 0.56% (experiment 101). Every distance below is at least 10 m clear
+    // NO PAIR SITS NEAR A DISTANCE THRESHOLD. The widget measured on a sphere until 2026-12-02 and an independent
+    // implementation on the ellipsoid, up to about 0.56% apart (experiment 101); it measures on the ellipsoid now, and
+    // the margin is kept. Every distance below is at least 10 m clear
     // of 50 m and of 500 m, so that disagreement cannot flip a classification and the
     // classifications can be compared exactly while the metres are compared within a tolerance.
     const origin=[120.9842,14.5995];
@@ -399,7 +399,7 @@ const builders={
       ...base('deduplicate-facilities-001','deduplicate_points','Deduplicate point records',
         'src/deduplicate-points.ts#deduplicatePoints'),
       declaredParameters:{...params,
-        distanceRule:'Great-circle (haversine) on a sphere of radius 6371.0088 km, in metres. A geodesic will differ by up to about 0.56%; every pair here is at least 10 m clear of both distance thresholds so no classification turns on that difference.',
+        distanceRule:'The geodesic on the WGS84 ellipsoid, in metres (since 2026-12-02; a haversine on a 6371.0088 km sphere before). Every pair here is at least 10 m clear of both distance thresholds.',
         blockingRule:'Only pairs within blockDistanceM are compared. Every other pair is counted as blocked and never compared.',
         sourceRule:'Cross-source only. Two records from the same layer are neither compared nor counted as blocked.',
         normalisationRule:'NFKC, trimmed, lower case. Fuzzy comparison also replaces every run of characters that are neither letters nor numbers with one space, so punctuation and spacing stop being a disagreement.',
@@ -532,7 +532,7 @@ const builders={
       ...base('buffer-point-soho-001','buffer_point','Geometry buffer','src/buffer-point.ts#bufferPoint'),
       declaredParameters:{
         computationCRS:'OGC:CRS84',
-        projection:'Turf/JSTS local azimuthal equidistant, metres',
+        construction:`${BUFFER_POINT_STEPS*4} points, each the radius along the geodesic on the WGS84 ellipsoid from the point (since 2026-12-02; Turf's buffer on a sphere before)`,
         stepsPerQuadrant:BUFFER_POINT_STEPS,
         radiusMetres:radiusM,
         circleRule:`A circle is approximated by a polygon of 4 x steps vertices inscribed in it. The area of such a polygon is (n / 2\u03c0) sin(2\u03c0 / n) of the circle\u2019s, which is ${(128/(2*Math.PI)*Math.sin(2*Math.PI/128)).toFixed(5)} at ${BUFFER_POINT_STEPS*4} vertices.`,
@@ -867,8 +867,8 @@ const builders={
     },files:{}};
   },
   'measure-area-001'(){
-    // Four boundaries chosen so the sphere-versus-ellipsoid gap can be seen to grow with
-    // latitude and size: an equatorial box, a Gaborone-sized box at -24.6, a high-latitude
+    // Four boundaries at different latitudes and sizes (chosen when the widget measured on a sphere, to show its gap
+    // from the ellipsoid grow; since 2026-12-02 it measures on the ellipsoid): an equatorial box, a Gaborone-sized box at -24.6, a high-latitude
     // box, and a large mid-latitude box. The last case carries a hole, because a ring
     // subtraction is where a reimplementation is most likely to differ.
     const box=(w,s,e,n)=>({type:'Polygon',coordinates:[[[w,s],[e,s],[e,n],[w,n],[w,s]]]});
@@ -886,17 +886,17 @@ const builders={
       ...base('measure-area-001','measure_area','Calculate area','src/area-computation.ts#calculateArea'),
       declaredParameters:{
         method:AREA_METHOD,
-        earthRadiusM:6371008.8,
-        model:'sphere',
+        model:'wgs84-ellipsoid',
+        ellipsoid:{a:6378137,f:'1/298.257223563'},
         geometryCRS:'OGC:CRS84',
         axisOrder:'longitude-latitude',
         ringRule:'Exterior ring area minus the area of each interior ring.',
-        semantics:'Area of a polygon on a sphere of the stated mean radius. No ellipsoidal correction is applied, and the widget reports the result as approximate.'
+        semantics:'Area of a polygon on the WGS84 ellipsoid, its edges geodesics (since 2026-12-02; a sphere of 6,371,008.8 m before).'
       },
       selfReported:{cases:cases.length},
       input:{cases:cases.map(({id,unit,geometry})=>({id,unit,geometry}))},
       output:cases.map(({id,output})=>({id,...output})),
-      note:'Recompute each case from its geometry and the declared method. Two separate claims are available: that this implementation computes the stated spherical formula, and how far that formula sits from an ellipsoidal area, which is the approximation the widget declares.'
+      note:'Recompute each case from its geometry and the declared method: a geodesic polygon area on the WGS84 ellipsoid.'
     },files:{}};
   },
   'reproject-utm35s-001'(){
@@ -1669,6 +1669,7 @@ const builders={
         model:'Retrospective space-time permutation (Kulldorff and others, 2005), scanning for high.',
         circles:'Around each place, places joined in order of distance, places at the same distance together, while the circle holds at most maxCaseShare of all cases. Each distinct set of places once.',
         tieKm:1e-4,
+        distanceRule:'The geodesic on the WGS84 ellipsoid between places, in km (since 2026-12-02; a haversine on a 6371.0088 km sphere before).',
         runs:'Consecutive days, at most floor(maxTimeShare x days in the study period) long.',
         expected:'The circle\'s cases over the period times the run\'s cases everywhere, over all cases.',
         score:'c ln(c/e) + (n-c) ln((n-c)/(n-e)) where c > e, else 0.',

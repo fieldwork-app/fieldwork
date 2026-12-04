@@ -3,7 +3,7 @@
   "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question.",
   "lab": {
     "repository": "https://github.com/digital-twin-ph/validation-lab",
-    "commit": "b0d0fd0c9fbbd783bda0a64ddac6ae891b7a2626",
+    "commit": "1e1ff5d9dc8f46ccddef6a95e6bcba8b1d2e3edc",
     "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:dive-deeper` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
   },
   "outcomes": {
@@ -51,19 +51,18 @@
     },
     {
       "widget": "urn:fieldwork:widget:measure_area",
-      "coversRelease": "0.3.0",
+      "coversRelease": "0.4.1",
       "check": "05-area",
       "result": "content/results/check-05-area.json",
-      "sha256": "fde3f9c3b33f00660444f9b339fb970ffc6e5750cddb2f58257ba773bd591a15",
+      "sha256": "ff0246ca3a356c50aa99e4d2a4ac8ea8c67e6f5f8e247fdaa5e897f161454063",
       "external": [
-        "pyproj 3.8.0 / GeographicLib geodesic areas",
-        "an independent closed-form spherical area"
+        "pyproj 3.8.0 / GeographicLib geodesic areas"
       ],
-      "criterion": "relative difference at most 1e-9 against an independent expression of the declared spherical formula, over five boundaries including one with a hole",
+      "criterion": "relative difference at most 1e-9 against GeographicLib's geodesic polygon area on the WGS84 ellipsoid (pyproj Geod), over five boundaries including one with a hole",
       "outcome": "agrees",
-      "measured": "Implementation: relative difference at most 4.78e-14. Reported separately as method context, not as failures — against a geodesic area with great-circle edges on the same sphere, boxes differ by under 0.01 % and a mid-latitude triangle with oblique edges by 0.30 %; against WGS84 the declared spherical approximation runs +0.45 % at the equator to -0.56 % at 60 N, so its sign changes with latitude.",
-      "ranAt": "2026-11-26T13:41:46.090794+00:00",
-      "note": "Three questions kept apart: whether the widget computes the formula it declares, how far that formula is from a great-circle-edged geodesic area, and how far from an ellipsoidal one. Only the first is a criterion; the other two quantify the approximation the widget already discloses when it calls its result approximate.",
+      "measured": "Every boundary within 2.1e-14 relative of GeographicLib. Reported beside it: the sphere the widget measured on until 2026-12-02 gave 0.44% more at the equator and 0.57% less at 60 N.",
+      "ranAt": "2026-12-04T21:52:36.888934+00:00",
+      "note": "Until 2026-12-04 this check held the widget to the spherical formula it then declared, and reported the ellipsoid as context. Moved to the WGS84 ellipsoid on 2026-12-04 (validation-lab PR #4; Fieldwork's docs/audits/earth-measure-standards.md): Fieldwork has measured on it since 2026-12-02, and the check's sphere reference had diverged.",
       "notebook": "05-area-vs-geodesic.ipynb"
     },
     {
@@ -229,19 +228,19 @@
     },
     {
       "widget": "urn:fieldwork:widget:buffer_point",
-      "coversRelease": "0.7.0",
+      "coversRelease": "0.8.0",
       "check": "17-buffer-point",
       "result": "content/results/check-17-buffer-point.json",
-      "sha256": "8f726533598c3a46958f952d99fc6908c8e6b7dd6ca303b73a358c6a80ca7cdb",
+      "sha256": "964f67d51c96f7ca1a6a6bfeeb9aae3ed26a60e6d551217a60115e9df446b001",
       "external": [
-        "pyproj 3.8.0",
+        "pyproj 3.8.0 (GeographicLib)",
         "PROJ 9.8.1"
       ],
-      "criterion": "exactly 128 vertices, the reported circle-area fraction within 5e-05 of the closed form for an inscribed polygon, and every vertex within 0.001 m of the stated 500 m on the sphere of radius 6.37101e+06 m that Turf buffers on",
+      "criterion": "exactly 128 vertices, the reported circle-area fraction within 5e-05 of the closed form for an inscribed polygon, and every vertex within 0.001 m of the stated 500 m along the geodesic on the WGS84 ellipsoid",
       "outcome": "agrees",
-      "measured": "128 vertices as expected, reported circle-area fraction 0.9996 against the closed form 0.99960, every vertex within 2.4e-09 m of the stated 500 m on Turf's sphere, and 500.28 to 501.59 m on the WGS84 ellipsoid",
-      "ranAt": "2026-11-26T13:41:47.694915+00:00",
-      "note": "Checked against theory rather than a second implementation: Turf buffers in a local azimuthal equidistant projection, so there is nothing equivalent to compare the construction with. A circle buffered with n/4 segments per quadrant is a polygon of n vertices inscribed in it, whose area is (n/2pi) sin(2pi/n) of the circle's -- arithmetic that owes nothing to any geometry library, and which reproduces the 0.99359 and 0.99960 this project measured by hand. This check FAILED on its first run at 1.589 m against a 1 m radius criterion, and the fault was the criterion. Turf buffers on a sphere of radius 6,371,008.8 m and does so exactly: the measured spread of vertex distances there is 0.0000 m. On the WGS84 ellipsoid the same ring is 500.28 to 501.59 m from the centre. So a 500 m buffer is 500 m on a sphere and up to 1.59 m more on the ground, varying with direction -- 0.32%, about 16 m on a 5 km scope. Nothing recorded that before, and it was found only because a criterion fixed in advance failed and was investigated instead of relaxed.",
+      "measured": "128 vertices as expected, reported circle-area fraction 0.9996 against the closed form 0.99960, every vertex 500.0000 to 500.0000 m from the point on WGS84 (worst 1.5e-09 m)",
+      "ranAt": "2026-12-04T21:52:36.968753+00:00",
+      "note": "Checked against theory and GeographicLib. Its first run (2026-10) failed at 1.589 m against a 1 m criterion on the ellipsoid, because Turf buffered on a 6,371,008.8 m sphere; the criterion moved to that sphere and the gap from the ground was recorded. Moved to the WGS84 ellipsoid on 2026-12-04 (validation-lab PR #4; Fieldwork's docs/audits/earth-measure-standards.md): Fieldwork has measured on it since 2026-12-02, and the check's sphere reference had diverged.",
       "notebook": "17-buffer-point-vs-theory.ipynb"
     },
     {
@@ -452,20 +451,20 @@
     },
     {
       "widget": "urn:fieldwork:widget:deduplicate_points",
-      "coversRelease": "0.4.0",
+      "coversRelease": "0.5.0",
       "check": "26-deduplicate",
       "result": "content/results/check-26-deduplicate.json",
-      "sha256": "f090f50901697fd3a8e10a6fa690f0737151f9b47e56b60a4b174e7968b2d4cb",
+      "sha256": "4a0c63c6f348bd24f9fd4064e27bd29ec8b2c0f7614a296c174a30c427f96207",
       "external": [
         "rapidfuzz 3.14.6",
         "jellyfish 1.3.0",
         "pyproj 3.8.0"
       ],
-      "criterion": "name similarity within 1e-9 of rapidfuzz; normalised names exact in both modes; distances within 1% of a WGS84 geodesic; blocked and compared counts exact; each pair's two agreements, score and class exact; and the merged count, output record set and every mergedFrom exact",
+      "criterion": "name similarity within 1e-9 of rapidfuzz; normalised names exact in both modes; distances within 1e-9 relative of a WGS84 geodesic; blocked and compared counts exact; each pair's two agreements, score and class exact; and the merged count, output record set and every mergedFrom exact",
       "outcome": "partial",
-      "measured": "The pipeline agrees in full: 16 pairs compared and 26 never compared, every normalised name, the two agreements, score and class of every pair, 3 merges with 2 matched pairs refused by the one-record-per-source rule, and all 11 output records with every mergedFrom. Distances agree to within 0.497% of a WGS84 geodesic against a 1% tolerance. One name comparison of seven diverges: abcvwxyz/cabvwxyz is 0.9375 here and 0.958333 in both references, a difference of 0.020833.",
-      "ranAt": "2026-11-26T13:47:41.421650+00:00",
-      "note": "Four independent recomputations, none sharing code with the widget: rapidfuzz and jellyfish for the name comparison, plain Python for the normalisation, a pyproj geodesic for the distances where the widget measures a great circle, and the blocking, scoring, classification and clustering reimplemented from declaredParameters alone. THE DIVERGENCE IS A CONVENTION, NOT A SLIP. Jaro halves the count of matched characters that are in a different order; this widget halves it exactly and both references halve it with integer division. Two independent references agreeing with each other is what settles that. It can only arise when the raw count is odd, which needs a cycle of odd length among the matched characters, and every published reference pair has an even count -- martha/marhta and dwayne/duane agree to six decimals here -- so no published value can detect it. No name pair in the fixture's two layers reaches it, which is why the pipeline agrees while this one constructed case does not. The records are constructed rather than downloaded so that every branch fires once: both comparisons agreeing, each agreeing alone, neither agreeing, a pair blocking never offered, a missing name, a record with no location, a same-source pair, and the cluster rule refusing a second record from one source. It says nothing about what the thresholds should be, which needs records whose true identity is known. It also surfaced a finding about the rule rather than the code: pairs are accepted in distance order, so a record named Annex sitting 2 m from another source's record for the main hospital takes that record, and the pair a reader would choose is then refused. Both implementations do it, because both follow the declared rule.",
+      "measured": "The pipeline agrees in full: 16 pairs compared and 26 never compared, every normalised name, the two agreements, score and class of every pair, 3 merges with 2 matched pairs refused by the one-record-per-source rule, and all 11 output records with every mergedFrom. Distances agree to within 3.4e-12 relative of a WGS84 geodesic against a 1e-9 tolerance (1% while the widget measured on a sphere). One name comparison of seven diverges: abcvwxyz/cabvwxyz is 0.9375 here and 0.958333 in both references, a difference of 0.020833.",
+      "ranAt": "2026-12-04T21:56:09.764561+00:00",
+      "note": "Four independent recomputations, none sharing code with the widget: rapidfuzz and jellyfish for the name comparison, plain Python for the normalisation, a pyproj geodesic for the distances, as the widget measures them since 2026-12-02, and the blocking, scoring, classification and clustering reimplemented from declaredParameters alone. THE DIVERGENCE IS A CONVENTION, NOT A SLIP. Jaro halves the count of matched characters that are in a different order; this widget halves it exactly and both references halve it with integer division. Two independent references agreeing with each other is what settles that. It can only arise when the raw count is odd, which needs a cycle of odd length among the matched characters, and every published reference pair has an even count -- martha/marhta and dwayne/duane agree to six decimals here -- so no published value can detect it. No name pair in the fixture's two layers reaches it, which is why the pipeline agrees while this one constructed case does not. The records are constructed rather than downloaded so that every branch fires once: both comparisons agreeing, each agreeing alone, neither agreeing, a pair blocking never offered, a missing name, a record with no location, a same-source pair, and the cluster rule refusing a second record from one source. It says nothing about what the thresholds should be, which needs records whose true identity is known. It also surfaced a finding about the rule rather than the code: pairs are accepted in distance order, so a record named Annex sitting 2 m from another source's record for the main hospital takes that record, and the pair a reader would choose is then refused. Both implementations do it, because both follow the declared rule.",
       "notebook": "26-deduplicate-vs-rapidfuzz.ipynb"
     },
     {
@@ -799,24 +798,25 @@
     },
     {
       "widget": "urn:fieldwork:widget:space_time_scan",
-      "coversRelease": "0.8.0",
+      "coversRelease": "0.8.1",
       "check": "46-space-time-scan",
       "result": "content/results/check-46-space-time-scan.json",
-      "sha256": "8c333638eb19c4ad0bdf07b2f69bfc667c65cbb2b683d4416fb0d364d57188fb",
+      "sha256": "3f26f0797d2f0041a0b8044d06fbea13147ab9c3a378d497cbf3613815b7f2c8",
       "external": [
-        "numpy 2.5.3"
+        "numpy 2.5.3",
+        "pyproj 3.8.0 (GeographicLib)"
       ],
       "criterion": "The same circles, runs and windows; for every cluster the same places, days, observed and expected cases and score to 1e-9; p-values within three standard errors of the difference plus the 1/(R+1) step; the replay's every day alike, and its p-value within that error wherever Fieldwork's is at or under 0.1",
       "outcome": "agrees",
       "measured": "Hagelloch, 1861, by day of prodrome, fitted to the houses of its 1824 cadastral sheet: 188 cases at 56 places, 1,305 circles (ties within 10 cm) and 2,838 runs. The same ten clusters, each with the same places, days, counts and score; the most likely one house, 8 cases where 0.5532 were expected, 1861-10-30 to 1861-11-18, p = 0.001 both ways. Replayed day by day: all 87 days alike, first at or under 0.05 on 1861-11-21 both ways. Agrees in CPython and the browser kernel.",
-      "ranAt": "2026-11-26T13:43:27+00:00",
+      "ranAt": "2026-12-04T21:53:47+00:00",
       "notEstablished": [
         "That a cluster is an outbreak: both sides compute the same statistic; neither says what it means.",
         "That the space-time permutation model suits measles in a village: it compares timing across places and cannot see where people live.",
         "That the p-values are the same to the digit: they come from different random numbers, so they agree only within Monte Carlo error.",
         "The replay's p-values where Fieldwork's exceed 0.1: not reshuffled, to keep the check to minutes in a browser; its clusters and scores are checked on every day."
       ],
-      "note": "Found a defect before agreeing: Fieldwork scanned 1,346 circles, measuring distances from raw coordinates while identifying places rounded; fixed in 0.1.1. numpy scores every run, so Fieldwork's shortcut, trying only runs that start and end on a day with a case, is tested too. The fixture is Fieldwork's own code in Node (scripts/export-validation-fixture.mjs, scan-hagelloch-001). Experiment 200. Re-run 2026-11-14 on 0.5.0, which stops a day's shuffles once 50 score as high: agrees.",
+      "note": "Found a defect before agreeing: Fieldwork scanned 1,346 circles, measuring distances from raw coordinates while identifying places rounded; fixed in 0.1.1. numpy scores every run, so Fieldwork's shortcut, trying only runs that start and end on a day with a case, is tested too. The fixture is Fieldwork's own code in Node (scripts/export-validation-fixture.mjs, scan-hagelloch-001). Experiment 200. Re-run 2026-11-14 on 0.5.0, which stops a day's shuffles once 50 score as high: agrees. Moved to the WGS84 ellipsoid on 2026-12-04 (validation-lab PR #4; Fieldwork's docs/audits/earth-measure-standards.md): Fieldwork has measured on it since 2026-12-02, and the check's sphere reference had diverged.",
       "notebook": "46-space-time-scan-vs-numpy.ipynb"
     },
     {

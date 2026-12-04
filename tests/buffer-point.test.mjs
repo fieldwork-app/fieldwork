@@ -172,3 +172,15 @@ test('a scope under a degree is unaffected by either',()=>{
     assert.equal(value.kind,'study-area');
   }
 });
+
+/** earth-4 (docs/audits/earth-measure-standards.md, 2026-12-04): since 2026-12-02 a point's circle is 128 points along
+ *  the WGS84 geodesic, but the receipt still said Turf's buffer, which works on a sphere. A line or area still is. */
+test('earth-4: the receipt names the method that drew the circle: geodesic on WGS84 for a point, Turf on a sphere for a line',()=>{
+  const point=bufferPoint(gauges,node(),'r1');
+  assert.match(point.receipt.facts,/fw:method "[^"]*geodesic[^"]*WGS84/);
+  assert.doesNotMatch(point.receipt.facts,/Turf/);
+  const roads={type:'FeatureCollection',features:[{type:'Feature',id:'r',properties:{name:'Road'},
+    geometry:{type:'LineString',coordinates:[[120.97,14.58],[120.99,14.6]]}}]};
+  const line=bufferFeatures({lines:roads},{id:'scope',type:'buffer_point',x:0,y:0,params:{label:'Buffer',distanceM:500}},'r1',{rasterSteps:[]});
+  assert.match(line.receipt.facts,/fw:method "[^"]*Turf[^"]*sphere/);
+});

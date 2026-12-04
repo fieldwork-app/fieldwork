@@ -89,6 +89,14 @@ const bufferOne=(source:BufferSource,distanceM:number):Buffered=>{
   return {id:source.id,name:source.name,geometry:result.geometry as Boundary};
 };
 
+/** HOW EACH WAS DRAWN, as the receipt says it (earth-4, 2026-12-04): a point's circle on the WGS84 geodesic, a line's or
+ *  an area's buffer by Turf, on its sphere. */
+const methodOf=(sources:readonly {geometry:unknown}[]):string=>{
+  const points=sources.some(f=>(f.geometry as {type:string}).type==='Point'),others=sources.some(f=>(f.geometry as {type:string}).type!=='Point');
+  return [points?`a point's circle as ${BUFFER_POINT_STEPS*4} points along the geodesic on the WGS84 ellipsoid`:'',
+    others?`a line or area buffered by Turf, ${BUFFER_POINT_STEPS} steps per quadrant, on a sphere of 6,371,008.8 m`:''].filter(Boolean).join('; ');
+};
+
 /** The span of everything drawn, in degrees, for the scattered-buffers note. */
 export const spanOf=(geometries:readonly Boundary[]):number=>{
   let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
@@ -184,7 +192,7 @@ export function bufferFeatures(
     ];
     const entity=`urn:fieldwork:run:${runId}:output:${node.id}`,activity=`${entity}:buffer`;
     const facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n@prefix qudt: <http://qudt.org/schema/qudt/>.\n`
-      +`<${activity}> a fw:PointBuffer, prov:Activity; fw:method "Turf local buffer, ${BUFFER_POINT_STEPS} steps per quadrant, each feature kept apart"; `
+      +`<${activity}> a fw:PointBuffer, prov:Activity; fw:method ${JSON.stringify(`${methodOf(chosen)}, each feature kept apart`)}; `
       +`fw:bufferDistance [ a qudt:QuantityValue; qudt:numericValue ${distanceM}; qudt:unit <http://qudt.org/vocab/unit/M> ].\n`
       +buffered.map(b=>`<${activity}> fw:sourceFeature ${JSON.stringify(b.name)}.\n`).join('')
       +`<${entity}> a prov:Entity; prov:wasGeneratedBy <${activity}>; fw:partCount ${features.length}.\n`;
@@ -214,7 +222,7 @@ export function bufferFeatures(
     : '';
   const facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n@prefix geo: <http://www.opengis.net/ont/geosparql#>.\n@prefix qudt: <http://qudt.org/schema/qudt/>.\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.\n`
     +`<${activity}> a fw:PointBuffer, prov:Activity; `
-    +`fw:method "Turf local buffer, ${BUFFER_POINT_STEPS} steps per quadrant${buffered.length>1?`, dissolved in ${crs}`:''}"; `
+    +`fw:method ${JSON.stringify(`${methodOf(chosen)}${buffered.length>1?`, dissolved in ${crs}`:''}`)}; `
     +buffered.map(b=>`fw:sourcePoint ${JSON.stringify(b.name)}; `).join('')
     +(buffered.length===1?`fw:circleAreaFraction "${fraction.toFixed(4)}"^^xsd:decimal; `:'')
     +`fw:partCount ${buffered.length}; `
