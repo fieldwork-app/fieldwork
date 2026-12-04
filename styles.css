@@ -159,6 +159,10 @@ html{scroll-padding-top:var(--project-bar-height,160px)}
 .manual-body th{background:var(--surface-tint-1);color:var(--ink);font-weight:600}
 .manual-body code{font-size:14px;background:var(--surface-tint-1);color:var(--ink);padding:1px 4px;border-radius:3px}
 .manual-body a{color:var(--accent-muted-1)}
+.manual-body pre{margin:0 0 14px;padding:10px 12px;overflow-x:auto;background:var(--surface-tint-1);color:var(--ink);border-radius:4px;font-size:14px;line-height:1.5}
+.manual-body pre code{padding:0;background:none}
+.manual-body blockquote{margin:0 0 14px;padding:8px 14px;border-left:4px solid var(--accent-muted-1);background:var(--surface-tint-1)}
+.manual-body blockquote p:last-child{margin:0}
 
 /* The ports line on a ruleset or composition entry: detail, allowed to truncate rather than
    widen its row. A flex child defaults to min-width:auto, so a long one pushes the whole row. */

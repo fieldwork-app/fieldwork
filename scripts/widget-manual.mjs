@@ -76,13 +76,36 @@ if(import.meta.url===`file://${process.argv[1]}`){
  *  tables, paragraphs, bold, code, links -- and anything outside it is left as text rather than
  *  guessed at. Every value is escaped before any markup is added, so a page cannot inject HTML. */
 function esc(t){return t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);}
+// A LINK INTO THE REPOSITORY, [experiment 21](../experiments/21-shared-result-outputs.md), goes to the file on GitHub: the
+// pages sit one folder under docs/, and the application has no copy of the file the link names.
+function href(target){if(/^https?:/.test(target))return target;
+  const repository=JSON.parse(readFileSync(join(root,'package.json'),'utf8')).repository.url.replace(/\.git$/,'').replace(/\/$/,'');
+  return new URL(target,`${repository}/blob/main/docs/widgets/`).href;}
 function inline(t){return esc(t)
   .replace(/`([^`]+)`/g,'<code>$1</code>')
-  .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+  // Bold may hold an italic word: **It will not claim the row *is* that entity.**
+  .replace(/\*\*(\S(?:.*?\S)?)\*\*/g,'<strong>$1</strong>')
   // ITALICS, *like this*, outside code: printed with their asterisks until 2026-11-14 ("*if*" in Apply ruleset's page).
+  // After a number too: a lag of 7*k* days.
   .split(/(<code>.*?<\/code>)/).map(part=>part.startsWith('<code>')?part
-    :part.replace(/(^|[^*\w])\*([^*\s](?:[^*]*[^*\s])?)\*(?![*\w])/g,'$1<em>$2</em>')).join('')
-  .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');}
+    :part.replace(/(^|[^*\w]|\d)\*([^*\s](?:[^*]*[^*\s])?)\*(?![*\w])/g,'$1<em>$2</em>')).join('')
+  .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(_,text,target)=>`<a href="${href(target)}" target="_blank" rel="noopener noreferrer">${text}</a>`);}
+
+/** MARKDOWN LEFT AS TEXT in a compiled page: what the compiler did not know, printed with its marks. Code and diagrams are
+ *  skipped, where marks are meant. Each finding says what was left and where. */
+const LEFT_OVER=[
+  ['a table row',/\|[^|<]*\|/],['bold marks',/\*\*|\b__\w|\w__\b/],['a backtick',/`/],['a code fence',/```|~~~/],
+  ['an asterisk',/(^|[\s>(])\*[^\s*]|[^\s*]\*(?=[\s<.,;:)]|$)/],['link syntax',/\]\(/],['image syntax',/!\[/],
+  ['heading marks',/(^|>)\s*#{1,6}\s/],['a list marker',/<(?:p|li|td)>\s*(?:[-*+]|\d+\.)\s/],['a quotation mark',/<p>&gt;\s/],
+  ['an HTML tag as text',/&lt;\/?[a-z][a-z0-9]*(?:\s|&gt;|\/)/i],['a backslash escape',/\\[*_`|[\]#]/],
+];
+export function leftOver(html){
+  const text=html.replace(/<pre>[\s\S]*?<\/pre>|<code>[\s\S]*?<\/code>|<svg[\s\S]*?<\/svg>/g,' ');
+  const found=[];
+  for(const [what,pattern] of LEFT_OVER){const m=pattern.exec(text);
+    if(m)found.push({what,at:text.slice(Math.max(0,m.index-50),m.index+50).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()});}
+  return found;
+}
 
 export function toHTML(markdown){return blocks(markdown.split('\n'));}
 
@@ -102,6 +125,15 @@ function blocks(lines){
   for(let i=0;i<lines.length;i++){
     const line=lines[i].trimEnd();
     if(!line.trim()){closePara();closeTable();continue;}
+    // A FENCED BLOCK: an example to copy, its lines kept as written and escaped.
+    const fence=/^\s*(`{3,}|~{3,})/.exec(line);
+    if(fence){closePara();closeTable();const body=[];
+      for(i++;i<lines.length&&!lines[i].trim().startsWith(fence[1]);i++)body.push(lines[i]);
+      out.push(`<pre><code>${esc(body.join('\n'))}</code></pre>`);continue;}
+    // A QUOTATION: the lines that start with >, compiled as blocks of their own.
+    if(/^\s*>/.test(line)){closePara();closeTable();const body=[];
+      for(;i<lines.length&&/^\s*>/.test(lines[i]);i++)body.push(lines[i].replace(/^\s*> ?/,''));
+      i--;out.push(`<blockquote>${blocks(body)}</blockquote>`);continue;}
     // A DIAGRAM FROM docs/images, its own SVG inlined when the page is compiled (2026-11-20), so it shows offline in the
     // application. Only an .svg in that folder, written for this project; anything else is left as text.
     const figure=/^!\[([^\]]+)\]\(\.\.\/images\/([\w.-]+\.svg)\)$/.exec(line.trim());
@@ -131,7 +163,7 @@ function blocks(lines){
           const next=lines[j];
           if(!next.trim()){const after=lines.slice(j+1).find(l=>l.trim());if(after&&/^\s{2,}\S/.test(after)){own.push('');continue;}break;}
           if(/^\s{2,}\S/.test(next)){own.push(next);continue;}
-          if(item(next.trimEnd())||/^(#{1,4}\s|\|)/.test(next)||own[own.length-1]==='')break;
+          if(item(next.trimEnd())||/^(#{1,4}\s|\||>|```|~~~)/.test(next)||own[own.length-1]==='')break;
           own.push(next);                                               // a lazy continuation of the item's text
         }
         const indent=Math.min(...own.slice(1).filter(l=>l.trim()&&/^\s/.test(l)).map(l=>/^\s*/.exec(l)[0].length),Infinity);
