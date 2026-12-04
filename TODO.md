@@ -299,7 +299,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      8 to 12, encryption-4 and 5, each with a failing test first. **A workflow imported into a project joins it**
      (found 2026-12-04 while fixing Copilot's review of #20; the practitioner: *"Fix in 0.215"*): a workflow file carrying
      a project id but no workflow key is opened under that project yet is in none of its workflows, so its run never
-     reaches the project's Notes board; a failing test first. The Overture Maps audit (below), which also says what
+     reaches the project's Notes board; a failing test first. **Two of main's WebKit failures** (CI on 054d4779,
+     2026-12-04; the practitioner: *"Yes"*): a-shared-computer-keeps-nothing kept the identity across a reload, and it
+     also failed first in the 0.214 gate on Chromium, so it is treated as a startup race, not starvation; and
+     snow-geoprivacy's nodes overlap by 6 to 7 px on WebKit (before-map and before-table, before-table and move,
+     distances and comparison-map), fixed by spacing those nodes in the example, not by the check. The Overture Maps audit (below), which also says what
      each theme would cost in requests and memory; anything it finds worth building goes in a later batch.
      **Overture Maps Transportation as a source of street networks** (the practitioner, 2026-12-03, passing on another
      assistant's suggestion: *"My first choice for a global FieldWork adapter. Its open GeoParquet has road segments and
