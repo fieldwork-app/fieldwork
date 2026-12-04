@@ -307,6 +307,20 @@ back is what planning again gives). After, the same run: the 29 shift clicks and
 **Left:** a shift change still takes about a second, the rest of the dialog's redraw over sixteen years of rows; and
 the 400 ms wait in each of the 85 connections, 34 s of the test, which a wait for the tidied canvas could replace.
 
+## Measured 2026-12-04: four, five and six workers
+
+The third of the three. The full Chromium suite, 794 tests passed and 17 skipped, on the same build, one run each, on the
+14-core machine with nothing else running:
+
+| Workers | Time | Failed |
+| --- | --- | --- |
+| 4 | 15.4 min | 0 |
+| 5 | 13.6 min | 0 |
+| 6 | 12.9 min | 0 |
+
+Six saved 2.5 minutes of the browser tests, 16%, with no test failing for running beside another; 8 had been too
+many on 2026-11-19 (one failure). One run of each says nothing about how often six would fail where four would not.
+
 ## What this does not establish
 
 - That the slow tests rarely catch defects. One window of 37 gates over four days is not a rate.

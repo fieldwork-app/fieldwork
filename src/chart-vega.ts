@@ -7,6 +7,7 @@ import appPackage from '../package.json';
 import {orderBins} from './chart-output.js';
 import {FIGURE_PALETTE,FIGURE_ROLE,FIGURE_TYPE,FIGURE_GRID,TUFTE_AXIS} from './presentation.js';
 import {pointVegaSpec} from './chart-points.js';
+import {lowest,highest} from './extremes.js';
 
 type ChartParams=WorkflowNode<'chart_output'>['params'];
 type VegaChart={finalize:()=>void};
@@ -279,9 +280,9 @@ function intervalVegaSpec(chart:ChartSummary,params:ChartParams,context:{sourceI
       axis:{labelOverlap:'parity' as const,labelSeparation:2}};
   // THE DOMAIN HOLDS EVERY LIMIT AND, FOR A RATIO, 1, so the line is never off the plot.
   const all=values.flatMap(v=>[v.estimate,v.lower,v.upper]).filter((v):v is number=>typeof v==='number'&&Number.isFinite(v));
-  const lowest=Math.min(...all,...(line?[1]:[])),highest=Math.max(...all,...(line?[1]:[]));
-  const pad=log?Math.pow(highest/lowest,0.06):(highest-lowest)*0.06||Math.abs(highest)*0.06||1;
-  const domain=log?[lowest/pad,highest*pad]:[lowest-pad,highest+pad];
+  const lowestValue=lowest([...all,...(line?[1]:[])]),highestValue=highest([...all,...(line?[1]:[])]);
+  const pad=log?Math.pow(highestValue/lowestValue,0.06):(highestValue-lowestValue)*0.06||Math.abs(highestValue)*0.06||1;
+  const domain=log?[lowestValue/pad,highestValue*pad]:[lowestValue-pad,highestValue+pad];
   const yTitle=params.yAxisTitle?.trim()||[interval.estimate,chart.unit?.trim()].filter(Boolean).join(', ');
   const y={type:'quantitative' as const,title:yTitle,
     scale:{type:log?'log' as const:'linear' as const,domain,zero:false,nice:false},axis:{format:'~r',tickCount:6}};

@@ -253,7 +253,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      Spreads past the argument limit (Copilot's review of PR #19, 2026-12-04): `Math.max(...distances)` threw a
      RangeError at 250,000 sites once Snap to network's cap was removed, fixed in 0.213. 66 other `Math.max(...)` and
      `Math.min(...)` spreads remain in `src/`; each over a layer's rows can fail the same way at that size. Find the
-     ones fed by a practitioner's data, a failing test at the brink for each, then the fix.
+     ones fed by a practitioner's data, a failing test at the brink for each, then the fix. **Done 2026-12-04:** 21
+     spreads in 12 files fold through `src/extremes.ts` (Total within groups' sum, minimum and maximum; a map's classes;
+     a boundary's and a footprint's extent; the scan and its replay; the tree's days; Travel time band; Reachable
+     junctions; the chart's interval domain; the polygon key and legend); tests at 200,000 values that failed first
+     (tests/spreads-at-the-brink.test.mjs). The other 44 are over panels, corners, counts or classes, and stay.
   3. **0.215, networks first, then geography, robustness and Overture Maps.** **Networks** ([experiment
      241](docs/experiments/241-shaping-data-as-networks.md); moved from 0.217, the practitioner, 2026-12-04: *"Move it to
      0.215"*): the admission review, the step that makes nodes and links tables, a network output widget drawn with

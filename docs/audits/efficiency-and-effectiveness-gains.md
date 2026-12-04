@@ -65,6 +65,7 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-04 | The open-access example on Natural Earth's countries at 1:50m (experiment 52 narrowed) | speed, memory | opened 4.3 s, longest task 1.5 s; study area selected 0.8 s; its map dialog 2.7 s; project file 32.1 MB; 1,747,868 vertices | 1.7 s, 0.5 s; 0.25 s; 0.22 s; 9.9 MB; 97,981 | Chromium headless, the example from its pinned file | [52](../experiments/52-cacheable-basemaps.md) |
 | 2026-12-04 | The gate's checks run at once (`scripts/run-checks.mjs`) | speed | 37 checks one after another, 139 s | 71 s; `check:fast` end to end 51.5 s | the 14-core machine | [gating audit](gating-audit.md) |
 | 2026-12-04 | Relate plans each shift once for the same two tables (Relate a column 0.16.1) | speed | Brazil from scratch, sixteen years: 29 shift clicks and fills, mean 2.6 s, 74.1 s; the test 383 s of steps | mean 1.1 s, 31.0 s; the test 348 s of steps | Chromium, one run each | [gating audit](gating-audit.md) |
+| 2026-12-04 | No spread over a practitioner's values (`src/extremes.ts`) | capacity | a group, map layer, boundary, case list or junction layer past about 120,000 values (Node, Chromium) threw "Maximum call stack size exceeded" | 200,000 of each read, in 12 files; five tests failed first | Node | TODO, the 66 spreads |
 
 ## Baselines
 

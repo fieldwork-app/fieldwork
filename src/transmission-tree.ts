@@ -15,6 +15,7 @@
  *  (A infected B infected A) cannot be a transmission chain; its cases are counted and drawn as chains of their own. */
 import type {DataTable} from './data-table.js';
 import {dayNumber} from './authored-application.js';
+import {lowest,highest} from './extremes.js';
 
 /** `none`: a written value that means no source is recorded, as a step keeping unmatched rows under a label writes one
  *  (MERS, 2026-11-12). An empty cell always means none. */
@@ -128,7 +129,7 @@ export function transmissionTree(table:DataTable,given:TreeColumns|ChainColumns)
       links:cases.filter(c=>c.generation>0).length,
       severalSources:cases.filter(c=>c.alsoFrom?.length).length,
       furtherLinks:cases.reduce((n,c)=>n+(c.alsoFrom?.length??0),0)},
-    firstDay:days.length?Math.min(...days):null,lastDay:days.length?Math.max(...days):null};
+    firstDay:days.length?lowest(days):null,lastDay:days.length?highest(days):null};
 }
 
 const dateOf=(day:number)=>new Date(day*86400000).toISOString().slice(0,10);

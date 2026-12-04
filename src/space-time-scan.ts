@@ -24,6 +24,7 @@ import {geodesicCircle,geodesicMetres} from './earth.js';
 import {KERNEL_BASE64} from './kernel-bytes.js';
 import type {Kernel} from './kernel.js';
 import type {PointCollection,Position} from './types.js';
+import {lowest,highest} from './extremes.js';
 
 export interface ScanSettings {
   dateField:string;
@@ -114,7 +115,7 @@ export function spaceTimeScan(points:PointCollection,s:ScanSettings,onProgress?:
   }
   const n=read.length;
   if(n<4)throw new Error(`A space-time scan needs at least 4 cases with a date and a location; ${n} have both.`);
-  const first=startMs??Math.min(...read.map(r=>r.ms)),last=endMs??Math.max(...read.map(r=>r.ms));
+  const first=startMs??lowest(read.map(r=>r.ms)),last=endMs??highest(read.map(r=>r.ms));
   const width=(s.unit==='week'?7:1)*DAY;
   const bins=Math.floor((last-first)/width)+1;
 
@@ -419,7 +420,7 @@ export const REPLAY_LEVELS=[0.05,0.01] as const;
 export function replayPlan(points:PointCollection,s:ScanSettings):{first:string;days:string[]}{
   const days=points.features.map(f=>dayOf(f.properties?.[s.dateField])).filter((d):d is number=>d!==null);
   if(!days.length)throw new Error(`No case has a readable date in ${s.dateField}.`);
-  const first=s.start?dayOf(s.start)!:Math.min(...days),last=s.end?dayOf(s.end)!:Math.max(...days);
+  const first=s.start?dayOf(s.start)!:lowest(days),last=s.end?dayOf(s.end)!:highest(days);
   const out:string[]=[],step=(s.unit==='week'?7:1)*DAY;
   for(let at=first;at<=last;at+=step)out.push(iso(at));
   return {first:iso(first),days:out};

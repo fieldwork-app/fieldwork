@@ -10,6 +10,7 @@
  *
  *  METADATA ONLY. A search reads catalog records; no data file is downloaded here. */
 import {isTimeless,type SatelliteProduct} from './satellite-products.js';
+import {lowest,highest} from './extremes.js';
 
 /** NO ITEM BOUND. JLT's browser stops at 500 items; Fieldwork kept that until sixteen years of MODIS over Rio de Janeiro
  *  needed about 2,900. The practitioner, 2026-11-06, chose to lift it and store only what a reader reads (experiment
@@ -34,7 +35,7 @@ export function bboxOf(geometry:{type:string;coordinates:unknown}|undefined|null
   const walk=(v:unknown):void=>{if(Array.isArray(v)&&typeof v[0]==='number'){xs.push(v[0] as number);ys.push(v[1] as number);}
     else if(Array.isArray(v))v.forEach(walk);};
   walk(geometry.coordinates);
-  return xs.length?[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]:null;
+  return xs.length?[lowest(xs),lowest(ys),highest(xs),highest(ys)]:null;
 }
 
 /** JLT's `fetchJSON` messages, which tell a practitioner which failure happened. */

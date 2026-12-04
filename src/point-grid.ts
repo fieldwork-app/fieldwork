@@ -17,6 +17,7 @@
 import {metresEast,metresNorth} from './earth.js';
 import type {Boundary,Position} from './types.js';
 import {pointRelation} from './spatial-predicates.js';
+import {lowest,highest} from './extremes.js';
 
 /** Inside or on the boundary, by the kernel's one point-in-area test (pointRelation, kernel/src/relation.rs; until
  *  2026-12-02 an even-odd test of its own here, with no answer for a point on the line, gis-kernel-3). No default
@@ -27,7 +28,7 @@ export function containsPoint(point:Position,geometry:Boundary):boolean{
 
 export function boundaryExtent(g:Boundary){
   const pts=g.type==='MultiPolygon'?g.coordinates.flat(2):g.coordinates.flat();
-  return [Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1])),Math.max(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1]))];
+  return [lowest(pts.map(p=>p[0])),lowest(pts.map(p=>p[1])),highest(pts.map(p=>p[0])),highest(pts.map(p=>p[1]))];
 }
 
 export interface GridPoint {id:string; name:string; coordinates:Position}

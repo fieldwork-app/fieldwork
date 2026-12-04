@@ -42,6 +42,7 @@ import {groupedKey,RING_RED,RING_BLUE,bandColour,BAND_OPACITY,layerSymbol,markPa
 import type {LayerShape,FillClass,FillEncoding} from './presentation.js';
 import {fillClass,SPATIAL_RELATION_FILL,MARK_HALO} from './presentation.js';
 import {rasterImage} from './raster-image.js';
+import {lowest} from './extremes.js';
 export type {BasemapChoice};
 
 /** OpenFreeMap serves VECTOR tiles, not raster, so these cannot be an `L.tileLayer` URL.
@@ -747,7 +748,7 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
   // `classifyValues`, so the two renderers cannot state different breaks for one figure.
   if(classed){
     const values=shadedValues(p.features);
-    const edges=[Math.min(...values),...classed.breaks];
+    const edges=[lowest(values),...classed.breaks];
     const legend=new L.Control({position:'bottomleft'});
     legend.onAdd=()=>{
       const box=L.DomUtil.create('div',values.every(v=>Number.isInteger(v))?'map-class-legend ranges':'map-class-legend');

@@ -4,6 +4,7 @@ import type {DisplayValue,Receipt} from './results.js';
 import {lineLayersSvg,lineVerticesOf,type LineLayerOnMap} from './map-lines.js';
 import type {Boundary,Escape,Position,PointCollection,WorkflowNode} from './types.js';
 import {observationRadius} from './point-layers.js';
+import {lowest} from './extremes.js';
 /** POLYGONS ARE DATA, OR THEY ARE THE GROUND A POINT STANDS ON (the practitioner, 2026-11-23: *"polygons can be data
  *  bearing but the polygon can be just context for the points. If there are no points then we must be using the polygon
  *  data if there are any, particularly if we merge a table and a polygon (study area)."*). A hue per feature says "these
@@ -302,7 +303,7 @@ function plotKey(p:Polygons,classed:ReturnType<typeof classifyValues>,esc:Escape
   // the data, so every break printed here is a value that occurs in it and a reader can find the
   // sub-district that sits on one. Experiment 137.
   const values=shadedValues(p.features);
-  const lowest=Math.min(...values);
+  const lowestValue=lowest(values);
   // THE RAMP WITH ITS EDGES, as the practitioner reads it (2026-11-13: "The legend is readable"), each class 90 pixels wide
   // so seven-figure edges with their separators stand apart: at 56, Botswana's 143454 and 217031 touched.
   const layout=rampLayout(p.features),extra=layout?.lines.some(l=>l.length>1)?KEY_LINE:0;
@@ -317,7 +318,7 @@ function plotKey(p:Polygons,classed:ReturnType<typeof classifyValues>,esc:Escape
     ?(layout?.lines??classRanges(values,classed.breaks).map(r=>[r])).map((said,i)=>said.map((line,j)=>
       `<text data-plot-key="range" x="${left+i*width+width/2}" y="${top+23+j*KEY_LINE}" font-size="14" text-anchor="middle" `
       +`fill="${FIGURE_ROLE.quietInk}">${esc(line)}</text>`).join('')).join('')
-    :[lowest,...classed.breaks].map((v,i)=>
+    :[lowestValue,...classed.breaks].map((v,i)=>
     `<text x="${left+i*width}" y="${top+23}" font-size="14" text-anchor="middle" `
     +`fill="${FIGURE_ROLE.quietInk}">${round(v)}</text>`).join('');
   return swatches+edges+key;
