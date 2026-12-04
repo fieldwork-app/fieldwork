@@ -84,6 +84,9 @@ The six widgets without the standard (inspector-1) hold 536 to 677.
   value and Relate a column from another table) it is inside Result.
 - **Cases by period:** has it outside, and Add epidemic curve in Result.
 - **The finding:** one control, two places.
+- **Done 2026-12-04, in 0.214:** first in Result on all 14, under its heading. At the end of Result it fell below the
+  fold: on Two-by-two after a run, 1,336 px down an 1,100 px window. `tests/run-and-view-in-result.browser.mjs` failed
+  for the 11 before the change.
 
 **inspector-6 · Map and Point table hold more than input lists in Inputs.**
 - **Inputs section:** it holds "＋ Add point input" and "Remove last input".

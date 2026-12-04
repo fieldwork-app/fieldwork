@@ -149,6 +149,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      9 of 55 meet the standard; six have no standard Inspector at all (inspector-1); "Run and view this table" sits in
      two places across 14 widgets (inspector-5). Next by use: Map, Point table, Study area, Chart, then the shared
      table control.
+     **Done in 0.214, release records owed at the release** (a patch version, a History entry and a release note each):
+     inspector-5, Run and view this table first in Result, on Append rows, Appraise works, Appraisal summaries, Cases
+     by period, Detect unusual counts, Find literature for each term, Map to a vocabulary, Rate, Regression,
+     Transmission chains, Two-by-two, Total within groups, Relate a column and Select rows.
   0. **0.213, first: how fast each worked example loads, and what slows it** (the practitioner, 2026-12-03: *"We should
      time how fast worked examples load and figure out what can slow them down. Speed on the browser, and on a
      browser-based app, and the breadth of things we can do with it, convinces people of the worth of our project."*).

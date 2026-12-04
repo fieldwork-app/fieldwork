@@ -2467,9 +2467,13 @@ function renderInspector(){
       // AT THE TOP, under what the widget does. Appended, it sat below "Remove node", 1,500 pixels
       // down a long panel, and a practitioner reported on 2026-11-01 that these widgets had no way
       // to view their table. They had; nobody could find it. Measured on South London's workflow.
+      // FIRST IN RESULT, ON EVERY STANDARD INSPECTOR (the Inspector audit, 2026-12-04, inspector-5): without a slot it
+      // fell outside every section, above the widget's title, on 11 of the 14, and at the end of a long Result it fell
+      // below the fold (Two-by-two after a run: 1,336 px in an 1,100 px window).
+      const heading=anchor.querySelector('[data-standard-section="result"] > h3');
       const slot=anchor.querySelector('[data-standard-result]');
       const first=anchor.querySelector(':scope > .description');
-      if(slot)slot.append(block);else if(first)first.after(block);else anchor.prepend(block);
+      if(heading)heading.after(block);else if(slot)slot.append(block);else if(first)first.after(block);else anchor.prepend(block);
     }
   }
   if(n.type==='deduplicate_points')dedupInspector.wire(n,dedupKit(),document);
