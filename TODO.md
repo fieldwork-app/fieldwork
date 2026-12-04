@@ -178,6 +178,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      block inflated no further than it declares);
      Network isochrone 0.8.1 (worker-6, one Preview worker at a time); Space-time scan 0.8.1 (worker-7, a replay stops
      whole).
+     A project backup carries data more than one step reads once, by digest, beside the workflows (no widget; a release
+     note): the open-access example's workflow three times in one project, 151.8 MB before and 50.6 MB after. A PDF or
+     raster window two workflows attach is still in each one's bundle. A Node script or test that reads a project file's
+     `workflows[i].document` directly finds such a step without its data; none of the pinned examples has one yet.
      Manual pages: numbered lists, tables and paragraphs inside a step, code blocks, quotations and repository links
      compiled; `validate:manual` fails on markdown left as text.
   0. **0.213, first: how fast each worked example loads, and what slows it** (the practitioner, 2026-12-03: *"We should
@@ -525,7 +529,7 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   the network: 2,891 MODIS files at about 0.5 s each, measured at 48 files (experiment 182), with Chrome's six
   connections to one host. Each period opens the value, quality and clear-day files, a header and a window each; the
   clear-day file is opened where nothing reads it. Measure a 48-file run before and after reading only what is used.
-- **A project file holds each workflow's payloads inline** (found 2026-11-30, building `example-2026-open-access-epi-journals`):
+- **Done 2026-12-04 in 0.214. A project file holds each workflow's payloads inline** (found 2026-11-30, building `example-2026-open-access-epi-journals`):
   three workflows reading one 60 MB literature search would carry it three times, and the world's countries likewise.
   The example is one workflow with three branches for now. Measure what a shared payload by digest in the project
   file would take; the payload store on the device already shares by digest.

@@ -187,7 +187,7 @@ import {initTheme,applyTheme,saveThemePreference,isThemePreference} from './them
 import {previewArea,prepareRasterPreview,rasterOfNode} from './raster-preview.js';
 import {polygonInspector,type PolygonKit} from './polygon-input-ui.js';
 import {contentHash} from './project-files.js';
-import {projectDocument,readProjectDocument,unbundledReferences,PROJECT_DOCUMENT_SCHEMA} from './project-document.js';
+import {projectDocument,readProjectDocument,workflowOfProject,unbundledReferences,PROJECT_DOCUMENT_SCHEMA} from './project-document.js';
 import {openPackageDialog} from './package-ui.js';
 import {syncProjectManifest} from './project-manifest.js';
 import {withDictionary,BUILT_IN_PROJECTS,WORKFLOW_LABELS,projectOfWorkflow,projectById,siblingAreas,newProject,validateProject,siblingInputs,payloadDigest,tableDataKey,dataPayloadKey,INLINE_DATA_LIMIT,areaPayloadKey,searchPayloadKey,appraisalPayloadKey,payloadsOf,heldPayloadsOf,reconcilePayloadRefs,assignPayloadRefs,dehydrateWorkflow,hydrateWorkflow,projectSafety,unexportedWork,exportPredatesWork,type Project,type ProjectWork} from './project.js';
@@ -4683,9 +4683,9 @@ async function resetFromOrigin(origin:ExampleOrigin):Promise<void>{
       payload=JSON.parse(await readMaybeGzipped(new Blob([bytes as BlobPart]))) as unknown;
       await putPayload(origin.sha256,payload);
     }
-    const entry=readProjectDocument(payload).workflows[origin.index];
-    if(!entry)throw new Error('The published document no longer carries this workflow, so there is nothing to reload.');
-    const published=await importWorkflowDocument(entry.document,validateWorkflow);
+    const entry=workflowOfProject(readProjectDocument(payload),origin.index);
+    if(entry===undefined)throw new Error('The published document no longer carries this workflow, so there is nothing to reload.');
+    const published=await importWorkflowDocument(entry,validateWorkflow);
     const identity={projectId:workflow.projectId,workflowKey:workflow.workflowKey,exampleId:undefined};
     const replaced=change(w=>{replaceWorkflow(w,{...published,...identity});selected=null;});
     if(replaced===false)return;
@@ -7193,8 +7193,8 @@ async function importProjectDocument(raw:unknown,imported?:Workflow[]):Promise<s
   if(members.length)project.members=members;
   const keys:string[]=[];
   const workflows:Workflow[]=[];
-  for(const entry of document.workflows){
-    const next=await importWorkflowDocument(entry.document,validateWorkflow);
+  for(const index of document.workflows.keys()){
+    const next=await importWorkflowDocument(workflowOfProject(document,index),validateWorkflow);
     const key=mintWorkflowKey(project.id,[...existing,{...project,workflows:keys}]);
     keys.push(key);
     workflows.push({...next,projectId:project.id,workflowKey:key,exampleId:undefined});
