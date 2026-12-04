@@ -93,6 +93,10 @@ The six widgets without the standard (inspector-1) hold 536 to 677.
 - **The per-port lists:** they render outside any section: 8 on Map, 3 on Point table.
 - **The standard's note:** 186 records that Map keeps its layer manager as its Inputs; the lists outside the section
   are not that.
+- **Done 2026-12-04, in 0.214:** a widget that keeps its own lists marks them, and the shared lists stand aside: none
+  outside a section on Map or Point table. Map's Manage layers… moved from Settings into Inputs, where 186 puts its layer
+  manager. `tests/own-input-lists.browser.mjs` failed for both before the change. Two tests and the manual runner had
+  connected Map through the shared lists; they now use Add a layer and Add an input, as a person does.
 
 **inspector-7 · A write-up chooser in Name.**
 - **Which:** Chart and Point table.

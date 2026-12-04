@@ -622,10 +622,10 @@ export const mapInspector={
       })();
     inputs+=`<div class="inspector-actions"><button id="add-point-input" class="button small" ${(n.params.pointInputCount??1)>=MAX_POINT_LAYERS?'disabled':''}>＋ Add point input</button><button id="remove-point-input" class="button small" ${(n.params.pointInputCount??1)<=1?'disabled':''}>Remove last input</button></div><p class="muted">One study boundary, and up to ${MAX_POINT_LAYERS} point layers. Each added port needs a source.</p>`;
     content+=ctx.section('Name',`<div class="field"><label class="field-label" for="map-label">Results tab name</label><input id="map-label" maxlength="60" value="${esc(n.params.label)}"></div>`);
-    content+=ctx.section('Inputs',inputs);
+    content+=ctx.section('Inputs','<div data-own-inputs></div>'+inputs
+      +`<div class="inspector-actions"><button class="button" data-manage-layers="${esc(n.id)}">Manage layers\u2026</button></div>`);
     content+=ctx.section('Settings',`<p class="standard-sentence">${esc(mapSentence(n))}</p>`
-      +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure\u2026</button>'
-      +`<button class="button" data-manage-layers="${esc(n.id)}">Manage layers\u2026</button></div>`);
+      +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure\u2026</button></div>');
     const drawn=ctx.result()?.outputs.find(o=>o.nodeId===n.id);
     const why=ctx.result()?.unfinished?.find(u=>u.nodeId===n.id)?.message;
     content+=ctx.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">${esc(why?`The last run could not compute this step: ${why}`

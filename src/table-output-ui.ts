@@ -278,7 +278,7 @@ export const tableOutputInspector:OwnInspector<'table_output'>={
     }
     if(!n.params.inputMode||n.params.inputMode==='spatial')
       inputs+=`<div class="inspector-actions"><button id="add-point-input" class="button small" ${(n.params.pointInputCount??1)>=MAX_POINT_LAYERS?'disabled':''}>＋ Add point input</button><button id="remove-point-input" class="button small" ${(n.params.pointInputCount??1)<=1?'disabled':''}>Remove last input</button></div>`;
-    content+=kit.section('Inputs',inputs);
+    content+=kit.section('Inputs','<div data-own-inputs></div>'+inputs);
     content+=kit.section('Settings',`<p class="standard-sentence">${esc(tableOutputSentence(kit,n,mode))}</p>`
       +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure\u2026</button></div>');
     const shown=kit.shown(n.id);

@@ -91,7 +91,10 @@ export async function performManual(page,workflow,{timeout=120000,runTimeout=tim
       // A port shown under its group (PORT_GROUPS): Sample a raster's, and Join's study area or polygon layer.
       const group=type==='sample_raster'?({raster:'read',files:'read',points:'at',areas:'at',area:'at'})[step.connect.port]
         :type==='join_table_to_area'?({area:'parts',polygons:'parts'})[step.connect.port]:undefined;
-      const list=await own.count()?own.first():page.locator(`#connect-${group??step.connect.port}`);
+      // Map and Point table keep their own lists: one per connected input, and one to add another, which binds to the
+      // port the source's type belongs to (the Inspector audit, 2026-12-04, inspector-6).
+      const adder=type==='map_output'?'#map-add-layer':type==='table_output'?'#table-add-input':undefined;
+      const list=await own.count()?own.first():page.locator(adder??`#connect-${group??step.connect.port}`);
       await expect(list,{message:where}).toBeVisible();
       await list.selectOption(from);
       await expect.poll(async()=>(await saved(page)).edges.some(e=>e.from===from&&e.to===to&&e.port===step.connect.port),

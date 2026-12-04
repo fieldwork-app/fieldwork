@@ -2387,7 +2387,11 @@ function renderInspector(){
   // A port shown under its group's choice (PORT_GROUPS) is shown already.
   const shownInGroup=new Set(Object.entries(PORT_GROUPS[n.type]??{}).filter(([group])=>content.includes(`data-connect-port="${group}"`)).flatMap(([,members])=>members));
   const ports=nodeInputs(n).filter(([port])=>!shownInGroup.has(port)&&!content.includes(`data-map-port="${port}"`)&&!content.includes(`data-connect-port="${port}"`));
-  if(ports.length)content+=`<div class="inspector-divider"></div><span class="inspector-section">Inputs</span>`
+  // A WIDGET THAT KEEPS ITS OWN LISTS (Map, Point table: one per connected input and one to add another, the
+  // practitioner's direction of 2026-10-15) gets none of these too. They were appended under its own, one per
+  // unconnected port, outside every section (the Inspector audit, 2026-12-04, inspector-6).
+  const ownInputs=content.includes('data-own-inputs');
+  if(ports.length&&!ownInputs)content+=`<div class="inspector-divider"></div><span class="inspector-section">Inputs</span>`
     +ports.map(([port])=>{
       const now=incoming.find(e=>e.port===port)?.from||'';
       const offers=workflow.nodes.filter(x=>x.id===now||validConnection({source:x.id,target:n.id,sourceHandle:'out',targetHandle:port} as Connection));

@@ -153,6 +153,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      inspector-5, Run and view this table first in Result, on Append rows, Appraise works, Appraisal summaries, Cases
      by period, Detect unusual counts, Find literature for each term, Map to a vocabulary, Rate, Regression,
      Transmission chains, Two-by-two, Total within groups, Relate a column and Select rows.
+     inspector-6, Map and Point table show only their own input lists; Map's Manage layers… in Inputs.
   0. **0.213, first: how fast each worked example loads, and what slows it** (the practitioner, 2026-12-03: *"We should
      time how fast worked examples load and figure out what can slow them down. Speed on the browser, and on a
      browser-based app, and the breadth of things we can do with it, convinces people of the worth of our project."*).
