@@ -88,6 +88,8 @@ const BASEMAPS={
 const ESRI_STATIC='https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1';
 const ESRI_IMAGERY='https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer';
 const CARTO_ATTRIBUTION='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/attributions">CARTO</a>';
+const CARTO_ORIGIN='https://basemaps.cartocdn.com';
+const CARTO_STYLES:Record<string,string>={'carto-positron':'positron-gl-style','carto-voyager':'voyager-gl-style','carto-dark-matter':'dark-matter-gl-style'};
 const ESRI_POWERED='Powered by <a href="https://www.esri.com">Esri</a>';
 interface KeyedSource {label:string;url:string;attribution:string;maxZoom:number;tileSize?:number;zoomOffset?:number;detectRetina?:boolean;credit?:string}
 function keyedSource(choice:BasemapChoice,key:string):KeyedSource|undefined{
@@ -924,7 +926,7 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
     markFullscreen();
   };
   const status=toolbar.querySelector<HTMLElement>('[data-tile-status]')!,select=toolbar.querySelector<HTMLSelectElement>('[data-basemap]')!;
-  let tiles:L.TileLayer|undefined,pending=0;
+  let tiles:L.TileLayer|undefined,pending=0,cartoCredit:string|undefined;
   const setBasemap=(choice:BasemapChoice)=>{
     const generation=++pending;
     if(tiles){
@@ -936,6 +938,7 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
       const credit=(tiles as unknown as {getAttribution?:()=>string|null}).getAttribution?.();
       tiles.remove();tiles=undefined;
       if(credit)map.attributionControl.removeAttribution(credit);
+      if(cartoCredit){map.attributionControl.removeAttribution(cartoCredit);cartoCredit=undefined;}
     }
     if(choice==='none'){status.textContent='Local layers work offline';return;}
     if(choice==='tile-extract'){
@@ -1000,6 +1003,36 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
     }
     // A STYLE ON THE PERSON'S OWN KEY: drawn while the key is unlocked; otherwise OpenStreetMap, and the reason said.
     const provider=keyedProvider(choice);
+    // CARTO'S OWN VECTOR STYLE (0.214; the practitioner, 2026-12-02: "It seems that CARTO has vector based tiles that
+    // result in fewer requests"): one pan and two zooms over Rio de Janeiro at 1280 by 800 asked CARTO 32 times, against 84
+    // for its raster tiles. CARTO's terms count requests and treat the two alike. The key goes on the style and on every
+    // address the style names, whether or not the style already carries it.
+    const cartoKey=provider==='carto'?basemapKey(provider):null,cartoStyle=CARTO_STYLES[choice as string];
+    if(cartoKey&&cartoStyle){
+      const label=BASEMAP_LABELS[choice].split(' \u00b7 ')[0]!,k=encodeURIComponent(cartoKey);
+      const withKey=(url:string)=>url.startsWith(CARTO_ORIGIN)&&!/[?&]key=/.test(url)?`${url}${url.includes('?')?'&':'?'}key=${k}`:url;
+      status.textContent=`${label} loading\u2026`;
+      Promise.all([import('maplibre-gl'),import('@maplibre/maplibre-gl-leaflet')]).then(([maplibre])=>{
+        if(!workerReady){maplibre.setWorkerUrl(new URL('./build/maplibre-gl-worker.mjs',document.baseURI).href);workerReady=true;}
+        if(generation!==pending)return;
+        const layer=(L as unknown as {maplibreGL:(o:unknown)=>L.Layer}).maplibreGL({style:withKey(`${CARTO_ORIGIN}/gl/${cartoStyle}/style.json`),
+          transformRequest:(url:string)=>({url:withKey(url)})});
+        tiles=layer as L.TileLayer;layer.addTo(map);
+        (layer as unknown as {bringToBack?:()=>void}).bringToBack?.();
+        // Credited by hand, as the bridge carries no credit; taken away with the layer.
+        cartoCredit=CARTO_ATTRIBUTION;map.attributionControl.addAttribution(CARTO_ATTRIBUTION);
+        let asked=false;
+        const gl=(layer as unknown as {getMaplibreMap?:()=>{on:(e:string,f:(event:{error?:{url?:string}})=>void)=>void}}).getMaplibreMap?.();
+        gl?.on('idle',()=>{if(tiles===layer&&!asked)status.textContent=`${label} online \u00b7 viewed area sent to CARTO`;});
+        gl?.on('error',event=>{
+          if(asked||tiles!==layer)return;asked=true;
+          const url=event.error?.url;
+          status.textContent=`${label} unavailable: CARTO did not answer for this key. Local layers remain visible.`;
+          if(url)void tileFailure(url,'CARTO').then(why=>{if(tiles===layer)status.textContent=`${label} unavailable: ${why}. Local layers remain visible.`;});
+        });
+      }).catch(()=>{status.textContent=`${label} unavailable; local layers remain visible.`;});
+      return;
+    }
     if(provider){
       const key=basemapKey(provider),source=key?keyedSource(choice,key):undefined;
       if(!source){

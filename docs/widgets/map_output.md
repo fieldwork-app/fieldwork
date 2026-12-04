@@ -383,6 +383,12 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-04 · CARTO's styles drawn from its vector tiles (0.51.2)
+
+On an interactive map, CARTO's light, Voyager and dark styles are now drawn from CARTO's vector tiles rather than its
+pictures of tiles. Moving the map once and zooming in twice over Rio de Janeiro asked CARTO 32 times rather than 84.
+Your key goes with every request, as before. Pins and density panels still use the pictures.
+
 ### 2026-12-03 · The basemap under a world figure (0.51.1)
 
 A basemap baked into a figure sits under the map at world extent. Each tile is drawn in bands of a degree of latitude or

@@ -181,6 +181,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      Sample a raster 0.11.1: the quality file opened only when a rule reads it, 96 files of 144 over 48 under "all
      cells" (History entry written). The clear-day file stays: it gives the `clear_days` column, so the TODO's "opened
      where nothing reads it" did not hold; whether that column is wanted is the practitioner's.
+     Map 0.51.2: CARTO's three styles on the interactive map drawn from CARTO's vector style through MapLibre, the key
+     on every request; 32 requests against 84 for one pan and two zooms over Rio de Janeiro at 1280 by 800 (Chromium,
+     without a key, so the request count only: unkeyed raster tiles came back as one 2,049-byte picture each, so bytes
+     were not compared). CARTO's basemap terms (read 2026-12-04, updated 29 September 2026) treat vector and raster
+     alike: 5 million requests a month free for non-commercial use, attribution to OpenStreetMap and CARTO, no tile
+     cached on a device past 30 days. Pins and density panels keep the raster tiles (History entry written; wording for
+     review). Not yet seen with the practitioner's key on the published address.
      A project backup carries data more than one step reads once, by digest, beside the workflows (no widget; a release
      note): the open-access example's workflow three times in one project, 151.8 MB before and 50.6 MB after. A PDF or
      raster window two workflows attach is still in each one's bundle. A Node script or test that reads a project file's
