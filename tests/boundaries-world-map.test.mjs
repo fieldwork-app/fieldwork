@@ -19,17 +19,36 @@ test('the picker resolves "The world\'s countries, for a world map" and names it
   assert.equal(countryName(WORLD_MAP_CHOICE.iso),"The world's countries, for a world map");
 });
 
-test('242 countries, named and coded by Natural Earth\'s own fields, drawn for a map at 1:50m',held,async()=>{
+test('248 countries, named and coded by Natural Earth\'s own fields, drawn for a map at 1:50m',held,async()=>{
   const {level,shapes}=await heldWorldMap(()=>{});
   const units=readUnits(level,JSON.parse(shapes));
-  assert.equal(units.length,242);
+  assert.equal(units.length,248);
   assert.deepEqual(level.cartographic,{scale:'1:50m'});
   assert.match(level.source,/never for measuring/);
   const by=name=>units.find(u=>u.name===name);
   // ISO_A3_EH, not ISO_A3 (-99 for France and Norway); -99 is no code.
   assert.equal(by('France').code,'FRA');assert.equal(by('Norway').code,'NOR');assert.equal(by('Singapore').code,'SGP');
-  assert.equal(by('Kosovo').code,undefined);assert.equal(by('Somaliland').code,undefined);
-  assert.equal(new Set(units.map(u=>u.id)).size,242);
+  assert.equal(by('Somaliland').code,undefined);
+  assert.equal(new Set(units.map(u=>u.id)).size,248);
+});
+
+/** NATURAL EARTH WITH CHANGES (the practitioner, 2026-12-04: "Let's go with natural earth with mods"): France's overseas
+ *  departments as units of their own, Gibraltar from geoBoundaries, and Kosovo's code declared on the level, so that every
+ *  country the open-access example's authors name has an outline to join to. */
+test('France\'s overseas departments, Gibraltar and Kosovo each have a unit and a code',held,async()=>{
+  const {level,shapes}=await heldWorldMap(()=>{});
+  const units=readUnits(level,JSON.parse(shapes));
+  const code=name=>units.find(u=>u.name===name)?.code;
+  assert.deepEqual(['French Guiana','Guadeloupe','Martinique','Mayotte','Réunion','Gibraltar','Kosovo'].map(code),
+    ['GUF','GLP','MTQ','MYT','REU','GIB','XKX']);
+  // France keeps mainland France, Corsica and its Atlantic islands, and nothing west of -5° or south of 41°.
+  const france=units.find(u=>u.code==='FRA').geometry.coordinates.flat(2);
+  assert.ok(france.every(([x,y])=>x>-5&&y>41),'France holds none of its overseas departments');
+});
+
+test('Kosovo\'s two-letter code is XK, the code OpenAlex gives it, for XKX, geoBoundaries\'',()=>{
+  const table=JSON.parse(readFileSync(new URL('../ontology/country-names.json',import.meta.url),'utf8'));
+  assert.equal(table.countries.find(c=>c.iso3==='XKX')?.iso2,'XK');
 });
 
 const square=[[[0,0],[1,0],[1,1],[0,1],[0,0]]];

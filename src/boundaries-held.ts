@@ -79,7 +79,7 @@ export async function heldWorldMap(progress:(read:number,total:number)=>void):Pr
   const held=heldLevel(WORLD,WORLD_MAP_LEVEL);
   if(!held)throw new Error('This version of Fieldwork does not hold Natural Earth\'s countries.');
   const d=await heldDescription(held) as {name:string;scale:string;version:string;url:string;units:number;licence:string;
-    fields:{id:string;name:string;code:string;noCode?:string}};
+    fields:{id:string;name:string;code:string;noCode?:string};codes?:Record<string,string>};
   const shapes=await heldShapes(held,progress);
   const features=(JSON.parse(shapes) as {features:{geometry:{type:string;coordinates:unknown}}[]}).features;
   const count=(c:unknown,depth:number):number=>depth===0?1:(c as unknown[]).reduce((n:number,x)=>n+count(x,depth-1),0);
@@ -88,6 +88,6 @@ export async function heldWorldMap(progress:(read:number,total:number)=>void):Pr
     name:d.name,units:d.units,meanVertices:Math.round(each.reduce((a,b)=>a+b,0)/(each.length||1)),maxVertices:Math.max(0,...each),
     yearRepresented:`Natural Earth ${d.version}`,licence:d.licence,licenceSource:`${HELD.repository}/blob/${HELD.commit}/ALL/${WORLD_MAP_LEVEL}/provenance.json`,
     source:`Natural Earth, countries at ${d.scale}, ${d.version} (${d.url}): drawn for a map of the world, never for measuring`,
-    canonical:'Country',geoJsonUrl:heldPartsUrl(held),fields:d.fields,cartographic:{scale:d.scale}};
+    canonical:'Country',geoJsonUrl:heldPartsUrl(held),fields:d.fields,...(d.codes?{codes:d.codes}:{}),cartographic:{scale:d.scale}};
   return {level,shapes};
 }

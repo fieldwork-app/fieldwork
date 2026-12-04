@@ -14,6 +14,7 @@
 
 <urn:fieldwork:scheme:iso-3166-1-alpha-3> rdfs:label "ISO 3166-1 alpha-3".
 <urn:fieldwork:scheme:iso-3166-1-alpha-2> rdfs:label "ISO 3166-1 alpha-2".
+<urn:fieldwork:scheme:user-assigned-alpha-2> rdfs:label "A two-letter code from the range ISO 3166-1 leaves for users to assign".
 <urn:fieldwork:source:geoboundaries> a dcat:Dataset;
   dcterms:title "geoBoundaries gbOpen, ADM0";
   dcat:landingPage <https://www.geoboundaries.org/api/current/gbOpen/ALL/ADM0/>.
@@ -25,6 +26,9 @@
   dcterms:title "ISO 3166-1 codes and UN M49 official English short names, as packaged by datasets/country-codes";
   dcat:landingPage <https://github.com/datasets/country-codes/blob/main/data/country-codes.csv>;
   dcterms:license "The package is ODC-PDDL-1.0 for its maintainers' own work only. The codes are facts; the names come from the UN Statistics Division (M49), whose terms were not checked on the M49 page itself.".
+<urn:fieldwork:source:user-assigned> a dcat:Dataset;
+  dcterms:title "Codes ISO 3166-1 leaves for users to assign, as Fieldwork's sources use them";
+  rdfs:comment "XKX is geoBoundaries' shapeISO for Kosovo; XK is the country code OpenAlex gives an institution in Kosovo. Both are codes ISO 3166-1 leaves for users to assign, not ISO codes.".
 
 <urn:fieldwork:country:ABW> a fw:Jurisdiction;
   dcterms:identifier "ABW";
@@ -1664,7 +1668,7 @@
 <urn:fieldwork:country:XKX> a fw:Jurisdiction;
   dcterms:identifier "XKX";
   fw:identifierScheme <urn:fieldwork:scheme:iso-3166-1-alpha-3>;
-  skos:notation "XKX"^^<urn:fieldwork:scheme:iso-3166-1-alpha-3>;
+  skos:notation "XKX"^^<urn:fieldwork:scheme:iso-3166-1-alpha-3>, "XK"^^<urn:fieldwork:scheme:user-assigned-alpha-2>;
   skosxl:altLabel [ a skosxl:Label; skosxl:literalForm "Kosovo"@en; dcterms:source <urn:fieldwork:source:geoboundaries> ].
 <urn:fieldwork:country:YEM> a fw:Jurisdiction;
   dcterms:identifier "YEM";

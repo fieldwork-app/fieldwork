@@ -293,7 +293,8 @@ export function readUnits(level:BoundaryLevel,geojson:unknown):BoundaryUnit[]{
   if(own)return features.flatMap(f=>{
     const feature=f as {properties?:Record<string,unknown>; geometry?:Boundary};
     if(!feature?.geometry)return [];
-    const p=feature.properties??{},id=text(p[own.id]),name=text(p[own.name]),code=text(p[own.code]);
+    // A code the level declares for a unit its source gives none (Kosovo's XKX, 2026-12-04) comes first.
+    const p=feature.properties??{},id=text(p[own.id]),name=text(p[own.name]),code=level.codes?.[id]??text(p[own.code]);
     if(!id)return [];
     const {geometry,repairs}=repairBoundary(feature.geometry);
     return [{id,name:name||id,geometry,...(code&&code!==own.noCode?{code}:{}),...(repairs.length?{repairs}:{})}];

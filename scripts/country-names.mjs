@@ -28,13 +28,20 @@ const SOURCES={
     usedFor:'each country\'s two-letter code, and the UN\'s name for it'},
 };
 
-const byIso=new Map(),iso2=new Map(unM49.countries.map(c=>[c.iso3,c.iso2]));
+// CODES NO SOURCE ABOVE PAIRS (2026-12-04): Kosovo has no ISO 3166-1 code; geoBoundaries names it XKX and OpenAlex XK,
+// both from the range ISO 3166-1 leaves for users to assign. Declared here, with where each came from.
+const ASSIGNED={XKX:{iso2:'XK',from:'XKX is geoBoundaries\' shapeISO for Kosovo; XK is the country code OpenAlex gives an institution in Kosovo. Both are codes ISO 3166-1 leaves for users to assign, not ISO codes.'}};
+SOURCES['user-assigned']={title:'Codes ISO 3166-1 leaves for users to assign, as Fieldwork\'s sources use them',
+  codes:Object.fromEntries(Object.entries(ASSIGNED).map(([iso3,{iso2,from}])=>[iso3,{iso2,from}])),
+  usedFor:'a two-letter code for a country no ISO code names, so a table that uses one joins'};
+const byIso=new Map(),iso2=new Map([...unM49.countries.map(c=>[c.iso3,c.iso2]),...Object.entries(ASSIGNED).map(([k,v])=>[k,v.iso2])]);
 for(const c of geoboundaries.countries)byIso.set(c.iso,{geoboundaries:c.name});
 for(const c of naturalEarth.countries)if(/^[A-Z]{3}$/.test(c.iso))byIso.set(c.iso,{...byIso.get(c.iso),'natural-earth':c.name});
 for(const c of unM49.countries)if(c.name)byIso.set(c.iso3,{...byIso.get(c.iso3),'un-m49':c.name});
 // EVERY COUNTRY, with both codes and each source's name (the practitioner, the same day: "We can then also map their ISO2
 // and ISO3 names as well"). `differ` marks the ones whose sources disagree, which is where an alias is needed.
 const countries=[...byIso].sort(([a],[b])=>a.localeCompare(b)).map(([iso3,names])=>({iso3,...(iso2.get(iso3)?{iso2:iso2.get(iso3)}:{}),
+  ...(ASSIGNED[iso3]?{codes:'user-assigned'}:{}),
   names,...(new Set(Object.values(names)).size>1?{differ:true}:{})}));
 
 const table={schema:'fieldwork/country-names/1',
@@ -58,14 +65,15 @@ const ttl=`@prefix fw: <urn:fieldwork:>.
 
 <urn:fieldwork:scheme:iso-3166-1-alpha-3> rdfs:label "ISO 3166-1 alpha-3".
 <urn:fieldwork:scheme:iso-3166-1-alpha-2> rdfs:label "ISO 3166-1 alpha-2".
+<urn:fieldwork:scheme:user-assigned-alpha-2> rdfs:label "A two-letter code from the range ISO 3166-1 leaves for users to assign".
 ${Object.entries(SOURCES).map(([id,s])=>`<urn:fieldwork:source:${id}> a dcat:Dataset;
   dcterms:title ${literal(s.title)};
-  dcat:landingPage <${s.url}>${s.licence?`;\n  dcterms:license ${literal(s.licence)}`:''}.`).join('\n')}
+  ${s.url?`dcat:landingPage <${s.url}>`:`rdfs:comment ${literal(Object.values(s.codes).map(c=>c.from).join(' '))}`}${s.licence?`;\n  dcterms:license ${literal(s.licence)}`:''}.`).join('\n')}
 
 ${countries.map(c=>`<urn:fieldwork:country:${c.iso3}> a fw:Jurisdiction;
   dcterms:identifier ${literal(c.iso3)};
   fw:identifierScheme <urn:fieldwork:scheme:iso-3166-1-alpha-3>;
-  skos:notation ${literal(c.iso3)}^^<urn:fieldwork:scheme:iso-3166-1-alpha-3>${c.iso2?`, ${literal(c.iso2)}^^<urn:fieldwork:scheme:iso-3166-1-alpha-2>`:''};
+  skos:notation ${literal(c.iso3)}^^<urn:fieldwork:scheme:iso-3166-1-alpha-3>${c.iso2?`, ${literal(c.iso2)}^^<urn:fieldwork:scheme:${c.codes?'user-assigned-alpha-2':'iso-3166-1-alpha-2'}>`:''};
   skosxl:altLabel ${Object.entries(c.names).map(([source,name])=>`[ a skosxl:Label; skosxl:literalForm ${literal(name)}@en; dcterms:source <urn:fieldwork:source:${source}> ]`).join(',\n    ')}.`).join('\n')}
 `;
 

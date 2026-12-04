@@ -24,6 +24,16 @@
    "fetched": "2026-11-13",
    "licence": "The package is ODC-PDDL-1.0 for its maintainers' own work only. The codes are facts; the names come from the UN Statistics Division (M49), whose terms were not checked on the M49 page itself.",
    "usedFor": "each country's two-letter code, and the UN's name for it"
+  },
+  "user-assigned": {
+   "title": "Codes ISO 3166-1 leaves for users to assign, as Fieldwork's sources use them",
+   "codes": {
+    "XKX": {
+     "iso2": "XK",
+     "from": "XKX is geoBoundaries' shapeISO for Kosovo; XK is the country code OpenAlex gives an institution in Kosovo. Both are codes ISO 3166-1 leaves for users to assign, not ISO codes."
+    }
+   },
+   "usedFor": "a two-letter code for a country no ISO code names, so a table that uses one joins"
   }
  },
  "countries": [
@@ -2188,6 +2198,8 @@
   },
   {
    "iso3": "XKX",
+   "iso2": "XK",
+   "codes": "user-assigned",
    "names": {
     "geoboundaries": "Kosovo"
    }
