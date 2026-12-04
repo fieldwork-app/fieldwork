@@ -224,6 +224,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      likely the storage quota), `MAX_FACILITY_RECORDS` (20,000) and the other capacity limits in
      [the limits audit](docs/audits/limits-outside-the-ledger.md). `RULE_CEILING` is settled: kept at 64 after its trial
      (the practitioner, 2026-12-03: *"Rule ceiling keep limits."*).
+     Spreads past the argument limit (Copilot's review of PR #19, 2026-12-04): `Math.max(...distances)` threw a
+     RangeError at 250,000 sites once Snap to network's cap was removed, fixed in 0.213. 66 other `Math.max(...)` and
+     `Math.min(...)` spreads remain in `src/`; each over a layer's rows can fail the same way at that size. Find the
+     ones fed by a practitioner's data, a failing test at the brink for each, then the fix.
   3. **0.215, geography, robustness and Overture Maps.** The earth-measure standards, a short sourced section (the
      practitioner, 2026-12-02: *"There must be some standards for how earth measures are implemented"*): the WGS84
      standard, EPSG:4326, IOGP's guidance, Karney 2013, GeoSPARQL 1.1. Study areas that cross the antimeridian (a box
