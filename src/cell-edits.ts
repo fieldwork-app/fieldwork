@@ -16,7 +16,8 @@ export interface CellEdit {
   to:string|null;
   at:string;
 }
-export const MAX_EDITS=2000;
+// No cap on the log's length (removed 0.213, 2026-12-03): a million versions replay in 139 ms; see
+// docs/audits/limits-outside-the-ledger.md.
 
 /** EDITS ARE VERSIONED, AND NOTHING IS DELETED (the practitioner, 2026-11-13: *"The edit should be reversible and also
  *  versioned"*). The step keeps a log; each entry is a version. An edit adds one; taking an edit back adds one that
@@ -126,7 +127,7 @@ export function editsFacts(entity:string,o:EditOutcome,version?:number):string{
 
 /** Checked as it arrives, as every parameter is. */
 export function validEdits(edits:unknown):boolean{
-  return Array.isArray(edits)&&edits.length<=MAX_EDITS&&edits.every((e,i)=>
+  return Array.isArray(edits)&&edits.every((e,i)=>
     (e?.version===undefined||Number.isInteger(e.version)&&e.version===i+1)&&typeof e?.at==='string'&&e.at.length<=40&&(
     typeof e.record==='string'&&e.record.length<=200
     &&typeof e.column==='string'&&e.column.length<=200&&(e.from===null||typeof e.from==='string'&&e.from.length<=2000)

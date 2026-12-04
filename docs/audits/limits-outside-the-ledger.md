@@ -104,6 +104,19 @@ What this does not establish: any of it in a browser tab, where the brink was fo
 table drawing 3.9 million points; Data quality's dialog listing tens of thousands of versions; how much of the store
 an edit log takes. The caps are unchanged until the practitioner decides them.
 
+**Decided 2026-12-03** (the practitioner: *"For caps, as you recommend"*): all three removed, because none was a brink.
+Reachable junctions was then tried in a Chromium tab, cap lifted, over 250,000 junctions at 30 minutes on foot:
+
+| Origins | Time | Junctions returned | Heap |
+| --- | --- | --- | --- |
+| 1,000 | 4.5 s | 395,707 | 342 MB |
+| 3,000 | 12.5 s | 1,182,081 | 588 MB |
+| 10,000 | 40.9 s | 3,935,693 | 1,440 MB |
+
+The tab did not fail. What grows is the output, so the next brink is a map or a table drawing millions of points, not
+the count of origins. `tests/caps-removed-after-the-brink.test.mjs` runs each step one past its old number; it failed
+on all three before the change. Not established: the map or table drawing that output; WebKit.
+
 ## Capacity and time limits
 
 | Limit | File | Value | At the limit | Origin |
@@ -114,9 +127,9 @@ an edit log takes. The caps are unchanged until the practitioner decides them.
 | `POINT_LIMIT` | chart-points.ts | 250,000 | Refuses; asks to select rows | Copies `MAX_TABLE_ROWS` (measured, experiment 175) |
 | `MAX_STRATA` | two-by-two-strata.ts | 1,024 | Adjusted estimates unavailable, with the reason | Copies the kernel's `MAX_STRATA` |
 | `OPENALEX_KEYLESS_LIMIT` | literature-search.ts | 10,000 works | Stops paging; says a key gives the rest | The service's keyless limit, measured 2026-11-30 |
-| `MAX_EDITS` | cell-edits.ts | 2,000 a step | Refuses the workflow | Chosen, no comment |
-| `MAX_SNAP_SITES` | network-snap.ts | 100 | Refuses | Chosen, no comment |
-| `MAX_ORIGINS` | reachable-nodes.ts | 10 | Refuses | Chosen, no comment |
+| `MAX_EDITS` | cell-edits.ts | | | Chosen, no comment; removed 2026-12-03 (below) |
+| `MAX_SNAP_SITES` | network-snap.ts | | | Chosen, no comment; removed 2026-12-03 (below) |
+| `MAX_ORIGINS` | reachable-nodes.ts | | | Chosen, no comment; removed 2026-12-03 (below) |
 | `TYPED_ROWS` | data-table-ui.ts | 500 | Refuses; the field says so | Chosen with the practitioner, 2026-11-23 |
 | `DRAWN_LINE_LIMIT` | line-draw.ts | 200 | Refuses; points to a file | Chosen |
 | `RULE_CEILING` | authored-rules.ts | 64 N3 rules | Refuses | Chosen, above the largest shipped (7) |

@@ -168,6 +168,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      so. **`MAX_LAYER_VERTICES` done 2026-12-03**: pushed to 16 million; 8 million ran in both browsers,
      WebKit crashed at 12; set at 6 million by the practitioner and declared in the ledger. Next: the other capacity
      limits, and coordinates held more compactly (370 to 550 bytes a vertex today), which would move this brink.
+     **`MAX_SNAP_SITES`, `MAX_ORIGINS` and `MAX_EDITS` removed 2026-12-03** (none was a brink; 10,000 origins ran in a
+     Chromium tab); next for them, a map or table drawing millions of points.
      **A reload shows the last run, done 2026-12-03** (the practitioner's choice, "Keep last results"): each workflow's
      last run kept on the device and shown when it is opened unchanged on the same build; the open-access example's
      reload settled in 19.2 s against 27.6 s ([the gains audit](docs/audits/efficiency-and-effectiveness-gains.md)).
