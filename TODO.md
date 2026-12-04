@@ -145,6 +145,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      each widget not retired (classification.json): what the panel holds beyond Name, Inputs, the Settings sentence with
      Configure…, and Result; where each control belongs; written as an audit in `docs/audits/`, then each widget brought
      to it when touched, with its manual page History. Find health facilities' Retrieve is the next known case.
+     **Audit written 2026-12-04:** [docs/audits/inspector-surface-audit-2026-12-04.md](docs/audits/inspector-surface-audit-2026-12-04.md).
+     9 of 55 meet the standard; six have no standard Inspector at all (inspector-1); "Run and view this table" sits in
+     two places across 14 widgets (inspector-5). Next by use: Map, Point table, Study area, Chart, then the shared
+     table control.
   0. **0.213, first: how fast each worked example loads, and what slows it** (the practitioner, 2026-12-03: *"We should
      time how fast worked examples load and figure out what can slow them down. Speed on the browser, and on a
      browser-based app, and the breadth of things we can do with it, convinces people of the worth of our project."*).
