@@ -36,6 +36,10 @@ shown in a local build is not a claim that it has been published.
 - **The gate:** its checks run at once, 71 s against 139 s, and six browser test files at once.
 - **Limits:** drawn lines and facility records pushed to the brink; both caps unchanged, for the practitioner to
   decide.
+- **Fixed, from Copilot's reviews of #20:** a kept passage is numbered to its work on the Notes board and in the
+  publication; a kept passage and its note are read-only on the Notes board and name Appraise works, where they are
+  changed; a mean centre can be added to a Map from its Inspector again; returning the isochrone to settings already
+  previewed stops the Preview still running.
 - Validation: the gate on Chromium (797 passed, 17 skipped, browser tests 12.3 minutes at 6 workers; one identity
   test failed as the run's first test and passed 3 of 3 alone); WebKit runs in CI.
 

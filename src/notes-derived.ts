@@ -102,7 +102,7 @@ export function keptPassageNotes(nodeId:string,appraisal:Appraisal|undefined,wor
     made.push({kind:'quoted',id,section:'Introduction',quote:mark.selector.exact,works:[cited],nodeId});
     const note=noteInForce(appraisal,mark.id);
     if(note)made.push({kind:'authored',id:`${id}/note`,section:'Introduction',text:note.words,author:note.by.id??note.by.name,
-      about:id,works:[cited]});
+      about:id,works:[cited],nodeId});
   }
   return made;
 }

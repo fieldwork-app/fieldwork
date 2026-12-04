@@ -29,7 +29,13 @@ test('a passage kept and a note written from it reach the Notes, and the work is
   const errors=collectPageErrors(page);
   await page.goto('/');await page.evaluate(()=>localStorage.clear());
   await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
-  await page.locator('#workflow-file').setInputFiles({name:'marking.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(workflow))});
+  // IN A PROJECT OF ITS OWN, so the Notes board is one that can be written on and only the kept notes are read-only.
+  await page.locator('#new-project').click();
+  await page.locator('#project-name-input').fill('Field epidemiology review');
+  await page.locator('#project-create').click();
+  const [projectId,workflowKey]=await page.evaluate(()=>{const [p]=JSON.parse(localStorage.getItem('fieldwork-projects-v1'));return [p.id,p.workflows[0]];});
+  await page.locator('#workflow-file').setInputFiles({name:'marking.json',mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify({...workflow,projectId,workflowKey}))});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
@@ -42,5 +48,19 @@ test('a passage kept and a note written from it reach the Notes, and the work is
   // NUMBERED TO THE WORK, the quote and the note alike (Copilot's review of PR #20: the quote carried no number).
   await expect(quote.locator('.notes-cite')).toHaveText('[1]');
   await expect(note.locator('.notes-cite')).toHaveText('[1]');
+  // KEPT IN APPRAISE WORKS, CHANGED THERE (Copilot's review of PR #20): the note opened as editable and its Save failed,
+  // since it is the run's and not the project's. It opens to be read, says the step it came from, and is not picked up.
+  await expect(page.locator('.notes-readonly')).toHaveCount(0);
+  for(const card of [quote,note]){
+    await expect(card).toHaveAttribute('draggable','false');
+    await expect(card.locator('[data-open-node="appraise"]')).toHaveCount(1);
+  }
+  await note.locator('[data-note-open]').click();
+  const dialog=page.locator('#note-dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('#note-save')).toBeHidden();
+  await expect(dialog.locator('#note-text')).toBeHidden();
+  await expect(dialog.locator('#note-body')).toContainText('About 33 residents a country.');
+  await expect(dialog).toContainText('Appraise works');
   expect(errors).toEqual([]);
 });

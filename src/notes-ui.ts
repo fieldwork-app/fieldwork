@@ -1,7 +1,7 @@
 import {hasManual,openManual} from './manual.js';
 import {GUIDE_QUESTIONS} from './imrad-guide.js';
 import type {Escape} from './types.js';
-import {noteKey,objectivesOf,type NoteItem} from './notes.js';
+import {keptInARun,noteKey,objectivesOf,type NoteItem} from './notes.js';
 import {checkVersion} from './identity-file.js';
 import {keyPatternSvg} from './avatars.js';
 import {element} from './dom.js';
@@ -346,8 +346,10 @@ export function notesPanel(notes:readonly Note[],
         const text=bodyOf(note);
         ordinal++;
         const id=noteKey(note);
+        const kept=keptInARun(note);
         const from=note.kind==='machined'&&note.nodeId?note.nodeId
-          :note.kind==='derived'&&note.nodeId?note.nodeId:undefined;
+          :note.kind==='derived'&&note.nodeId?note.nodeId
+          :kept&&'nodeId' in note&&note.nodeId?note.nodeId:undefined;
         // WHICH PART OF THE INVESTIGATION IT CAME FROM, for a note the open workflow did not
         // produce. A write-up assembled from six workflows is unreadable without it.
         const source=sourceOf(note);
@@ -355,7 +357,7 @@ export function notesPanel(notes:readonly Note[],
         // call that keeps a new one, so a card that can be picked up and never put down is the
         // same false affordance one control further on -- and its refusal blames the note's kind,
         // which in this state is not the reason.
-        return `<article class="notes-note k-${note.kind}" draggable="${run.readOnly?'false':'true'}" `
+        return `<article class="notes-note k-${note.kind}" draggable="${run.readOnly||kept?'false':'true'}" `
           +`data-note="${esc(id)}" data-section="${esc(part.section)}">`
           +`<div class="notes-labels">`
           +`<span class="ord">${ordinal}.</span>`
@@ -475,7 +477,8 @@ export function openNoteDialog(note:Note,context:NoteContext,esc:Escape){
   const argumentWas=(note.kind==='authored'&&note.argument)||'';
   const from=('nodeId' in note&&note.nodeId)||undefined;
   const widget=note.kind==='machined'?note.widget:note.kind==='authored'?note.forkedFrom?.widget:undefined;
-  const writing=!!EDITABLE[note.kind]&&!!context.write;
+  const kept=keptInARun(note);
+  const writing=!!EDITABLE[note.kind]&&!kept&&!!context.write;
   // A NOTE NOBODY HAS WRITTEN YET IS A NEW NOTE, and the dialog is where it is written, so it
   // says so and its button says "Add note" rather than "Save". The Notes Board prototype's own
   // wording, 2026-10-30.
@@ -544,8 +547,10 @@ export function openNoteDialog(note:Note,context:NoteContext,esc:Escape){
     ?`${which} — a function this application does not name, kept as its author wrote it`
     :choose?'What this note does for a reader. Unstated is allowed.':'';};
   sayGloss(fn);
-  $('#note-why').textContent=WHY[note.kind](
-    from?context.labelOf(from)||from:'the step that produced it');
+  const what=from?context.labelOf(from)||from:'the step that produced it';
+  $('#note-why').textContent=kept&&note.kind==='authored'
+    ?`This note was written in ${what}, beside the passage it is about, and is kept there. Change it in ${what}.`
+    :WHY[note.kind](what);
   $('#note-detail').innerHTML=note.kind==='quoted'&&note.establishes
     ?`<h4>Establishes</h4><p>${esc(note.establishes)}</p>`
     :note.kind==='derived'&&note.detail?`<h4>Detail</h4><p>${esc(note.detail)}</p>`:'';

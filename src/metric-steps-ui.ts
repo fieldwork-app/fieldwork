@@ -314,9 +314,11 @@ function isochroneAnswer(sites:import('./types.js').PointCollection,network:impo
     params:WorkflowNode<'isochrone'>['params']):IsoAnswer{
   // BY WHAT THE NETWORK IS, not its counts (review of #6): a network edited to the same counts drew the old bands.
   const key=JSON.stringify([params,sites.features.map(f=>[f.id,f.geometry]),networkIdentity(network)]);
+  // Stopped BEFORE the kept answers are looked at (Copilot on #20): coming back to settings already computed would
+  // otherwise return early and leave the Preview for the settings just left running.
+  if(isoComputing&&isoComputing.key!==key){isoAnswers.delete(isoComputing.key);isoComputing.stop.abort();isoComputing=null;}
   const known=isoAnswers.get(key);
   if(known)return known;
-  if(isoComputing){isoAnswers.delete(isoComputing.key);isoComputing.stop.abort();}
   const stop=new AbortController(),mine={key,stop};isoComputing=mine;
   isoAnswers.set(key,{state:'pending'});
   if(isoAnswers.size>24)isoAnswers.delete(isoAnswers.keys().next().value!);

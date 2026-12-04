@@ -1268,8 +1268,11 @@ function change(fn:(w:Workflow)=>void,{spatial=true,requirePersistence=false}={}
  *  second point source lands on points_2 rather than replacing the first -- which is what
  *  pointInputCount has always created and what nothing let a practitioner reach by dragging. */
 function layerPortFor(w:Workflow,source:WorkflowNode,target:WorkflowNode<'map_output'|'table_output'>):string|undefined{
-  const type=outputOf(source);
-  if(!type)return undefined;
+  const given=outputOf(source);
+  if(!given)return undefined;
+  // BOUND AS THE TYPE A PORT TAKES IT AS (Copilot on #20, 2026-12-04): a map has no mean-center port, and draws a mean
+  // centre on a points port, which `portAccepts` says it may.
+  const type=target.type==='map_output'&&!nodeInputs(target).some(([,t])=>t===given)&&portAccepts('points',given)?'points':given;
   const taken=(port:string)=>w.edges.some(e=>e.to===target.id&&e.port===port);
   // `context` is points-typed and is not a point layer: it means "points drawn beside polygons".
   // Binding a second point source there because it happened to be free would quietly give the
@@ -4615,7 +4618,7 @@ function validConnection(c:Connection|Edge){const a=workflow.nodes.find(n=>n.id=
   if(PORT_GROUPS[b.type]?.[c.targetHandle??''])
     return !!groupFor(b.type,c.targetHandle??'',p=>portAccepts(nodeInputs(b).find(([q])=>q===p)?.[1],outputOf(a)));
   if(c.targetHandle==='layer'&&(b.type==='map_output'||b.type==='table_output'))
-    return nodeInputs(b).some(([,type])=>type===outputOf(a))||(b.type==='table_output'&&portAccepts('table',outputOf(a)));
+    return nodeInputs(b).some(([,type])=>portAccepts(type,outputOf(a)))||(b.type==='table_output'&&portAccepts('table',outputOf(a)));
   // EVERY OTHER WIDGET'S BLANK PORT takes whatever one of its inputs takes (0.204.0).
   if(c.targetHandle==='layer'){const bound=inputFor(workflow,a,b);return !!bound.port||!!bound.choices;}
   return portAccepts(nodeInputs(b).find(([p])=>p===c.targetHandle)?.[1],outputOf(a));}
