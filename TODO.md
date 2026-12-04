@@ -306,7 +306,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      standard, EPSG:4326, IOGP's guidance, Karney 2013, GeoSPARQL 1.1. **Done 2026-12-04** as
      [an audit](docs/audits/earth-measure-standards.md): earth-1 to earth-6 fixed (lab checks 05, 17, 26 and 46 moved to
      WGS84, validation-lab PR #4); earth-7, street lengths on a sphere in the engine, moved to WGS84 that day
-     (the practitioner: WGS84 over OSMnx's sphere); a GraphML file's lengths stay the file's. Study areas that cross the antimeridian (a box
+     (the practitioner: WGS84 over OSMnx's sphere); a GraphML file's lengths stay the file's. **Classifying works in
+     Appraise works** (the practitioner, 2026-12-04: *"I need Appraise literature to be able to take in a custom
+     classification table so I can classify papers ... class_id, class_name, class_description ... either as single
+     class or multi-class label"*; *"Classification in 0.215"*). **Built 2026-12-04**: an optional `classes` input; one
+     class a work or any number, a setting in Configure…; each work's classes kept beside its decisions with who and
+     when, the latest in force; the works table gains `classes` and `class_ids`, and Appraisal summaries a table of one
+     row per class of a work (Appraise works 0.5.0, Appraisal summaries 0.2.0). A class table missing a column, an empty
+     or repeated class, or a kept class no longer in the table is said in the step's Result and in the dialog, and
+     recorded in the receipt as a data issue about the class table; never refused. Not done: the run's canvas alert,
+     whose words are about rules reading records, so it is not used for a class table. Study areas that cross the antimeridian (a box
      from -180 to 180 today). The review's remaining findings: service-worker-3 and 5 to 7, parser-8 and 9, worker-4 and
      8 to 12, encryption-4 and 5, each with a failing test first. **A workflow imported into a project joins it**
      (found 2026-12-04 while fixing Copilot's review of #20; the practitioner: *"Fix in 0.215"*): a workflow file carrying
@@ -355,14 +364,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      (examine-widgets-before-proposing): Street network's file way in is the closest, so likely a fourth source there.
   4. **0.216, the literature as data.** Works with no ISSN typed by venue and work, in one table (item 5 below);
      experiment 240's tables and figures in the full text (its step 4 moved to 0.214); the DRC Ebola
-     example's Find literature workflow ("After the open-access example is solid", below). **Classifying works in
-     Appraise works** (the practitioner, 2026-12-04: *"I need Appraise literature to be able to take in a custom
-     classification table so I can classify papers ... class_id, class_name, class_description ... either as single
-     class or multi-class label"*): a second, optional input, a table of classes with those three columns; single or
-     several classes a work, a setting of the step; each work's classes chosen beside its decisions and kept the same
-     way, with who and when, the latest in force; the works table gives `classes` and `class_ids`, and Table of
-     appraised works a table of one row per class of a work, to count by. A class table missing a column, or a kept
-     class no longer in the table, is flagged on the step and in Data quality, never refused. Batch to be confirmed.
+     example's Find literature workflow ("After the open-access example is solid", below). **Classifying works in Appraise works**: moved to 0.215 (see there).
   5. **Networks: moved to 0.215** (the practitioner, 2026-12-04: *"Move it to 0.215"*); see 0.215 above.
   6. **0.218, worked examples, deeper.** **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
      example just for visualizations, e.g., vega-lite examples ... This will also help improve and expand the

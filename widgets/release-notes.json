@@ -1092,24 +1092,24 @@
    "migrationFrom": []
   },
   "appraise_works": {
-   "version": "0.4.0",
+   "version": "0.5.0",
    "released": "2026-12-04",
    "changes": [
     {
      "kind": "added",
-     "description": "After a run, each passage kept from a full text is a quote on the Notes board, and the note you wrote from it is your note about that quote. Both are placed under Introduction and both cite the work, which is listed in References."
+     "description": "Connect a table of classes (class_id, class_name, class_description) and give each work one class or several in Configure…; the table gains classes and class_ids."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "appraised_works_table": {
-   "version": "0.1.2",
+   "version": "0.2.0",
    "released": "2026-12-04",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
+     "kind": "added",
+     "description": "One row per class of a work: each class a work was given in Appraise works, by its class_id and class_name."
     }
    ],
    "breaking": false,

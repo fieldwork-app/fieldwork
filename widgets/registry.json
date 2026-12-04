@@ -4292,7 +4292,7 @@
   {
    "id": "urn:fieldwork:widget:appraise_works",
    "nodeType": "appraise_works",
-   "currentVersion": "0.4.0",
+   "currentVersion": "0.5.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4323,13 +4323,18 @@
      "version": "0.4.0",
      "path": "widgets/releases/appraise_works/0.4.0.json",
      "sha256": "abc2759fd76868e5144f212caf6accc30d0c731fa343d8c0bf29494a533656da"
+    },
+    {
+     "version": "0.5.0",
+     "path": "widgets/releases/appraise_works/0.5.0.json",
+     "sha256": "62fa477974db88768408c5341db86fd360627a419df73b4905b1809f346ea20a"
     }
    ]
   },
   {
    "id": "urn:fieldwork:widget:appraised_works_table",
    "nodeType": "appraised_works_table",
-   "currentVersion": "0.1.2",
+   "currentVersion": "0.2.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4345,6 +4350,11 @@
      "version": "0.1.2",
      "path": "widgets/releases/appraised_works_table/0.1.2.json",
      "sha256": "9aed9dcc4e36da8c316fc246089f90f44be652a65dbbfca7b140ae5488a2e3ba"
+    },
+    {
+     "version": "0.2.0",
+     "path": "widgets/releases/appraised_works_table/0.2.0.json",
+     "sha256": "fa8f27078d895b90a2b8372e57ca437381a148649d0f85fe710310803347d671"
     }
    ]
   },

@@ -283,6 +283,9 @@ fw:awaitingFullTextCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:
 fw:foundInSeveralSourcesCount a owl:DatatypeProperty; rdfs:domain fw:LiteratureSearch; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works found by more than one source, matched by DOI".
 fw:withoutDoiCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works with no DOI, so not matched across sources".
 fw:worksWithoutCountryCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works whose source states no country for any author's institution".
+fw:classifiedCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works given at least one class".
+fw:classCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Classes in the class table".
+fw:worksWithoutClassCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works given no class".
 fw:worksWithoutAuthorsCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works whose source lists no author".
 fw:worksNotCarriedCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works in a table that were not carried whole from a search".
 fw:withoutIssnCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works with no ISSN".

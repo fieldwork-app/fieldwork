@@ -22,6 +22,8 @@ export function appraiseSentence(n:WorkflowNode<'appraise_works'>):string{
   return (decisions.length?`${decisions.length.toLocaleString('en')} decisions on ${works.toLocaleString('en')} works, the last by `
     +`${decisions.at(-1)!.by.name}, ${decisions.at(-1)!.at.slice(0,10)}.`:'No work decided yet. Read and decide in Configure….')
     +(n.params.includedOnly?' Gives the included works only.':' Gives every work, with where it stands.')
+    +(n.params.appraisal?.classifications?.length?` ${new Set(n.params.appraisal.classifications.map(c=>c.work)).size.toLocaleString('en')} works classified, `
+      +`${(n.params.classMode??'multiple')==='single'?'one class a work':'any number of classes a work'}.`:'')
     +(notYetApplied(n.params)?` ${notYetApplied(n.params).toLocaleString('en')} decision${notYetApplied(n.params)===1?'':'s'} not yet applied: the steps after have the decisions made before them. Apply in Configure… gives them.`:'');
 }
 
@@ -35,7 +37,7 @@ export const appraiseInspector:OwnInspector<'appraise_works'>={
   markup:(n,kit)=>{
     const k=kit as AppraiseKit,esc=kit.esc,why=k.unfinished(n.id),method=k.method(n.id);
     return kit.section('Name',kit.name('appraise-label',n.params.label||k.title('appraise_works')))
-      +kit.section('Inputs',kit.inputs(n,{works:'Table of works'}))
+      +kit.section('Inputs',kit.inputs(n,{works:'Table of works',classes:'A table of classes: class_id, class_name, class_description (optional)'}))
       +kit.section('Settings',`<p class="standard-sentence">${esc(appraiseSentence(n))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')
       +kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">${esc(why

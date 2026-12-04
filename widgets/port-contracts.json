@@ -1072,7 +1072,12 @@
               "table"
             ]
           ],
-          "optional": []
+          "optional": [
+            [
+              "classes",
+              "table"
+            ]
+          ]
         }
       ]
     },

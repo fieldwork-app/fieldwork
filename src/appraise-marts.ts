@@ -4,14 +4,15 @@ import type {DataTable} from './data-table.js';
 import type {Receipt} from './results.js';
 import type {WorkflowNode} from './types.js';
 import type {Work} from './literature-search.js';
-import {CRITERION_NAMES,STAGE_NAMES,inForce,worksOf} from './appraise-works.js';
+import {CRITERION_NAMES,STAGE_NAMES,classesInForce,inForce,worksOf} from './appraise-works.js';
 
 const n=(x:number)=>x.toLocaleString('en');
 
 /** THE MARTS: one fixed shape each, read by the table steps that exist (experiment 232, 2026-11-30). */
-export type Mart='authors'|'countries'|'journal-year'|'decisions';
+export type Mart='authors'|'countries'|'journal-year'|'decisions'|'classes';
 export const MART_NAMES:Record<Mart,string>={authors:'One row per author of a work',countries:'One row per country of a work',
-  'journal-year':'Works by journal and year',decisions:'Every decision, with who and when'};
+  'journal-year':'Works by journal and year',decisions:'Every decision, with who and when',
+  classes:'One row per class of a work'};
 
 export function martTable(node:WorkflowNode<'appraised_works_table'>,input:DataTable,runId:string,sourceNodeId:string):{value:DataTable;receipt:Receipt}{
   const mart=node.params.mart;
@@ -66,6 +67,19 @@ export function martTable(node:WorkflowNode<'appraised_works_table'>,input:DataT
       +(noIssn?` (${n(noIssn)} works, so one journal spelled two ways may count twice there)`:'')+'.');
     table={kind:'data-table',keys:['issn','journal','year'],valueField:'works',rows,rowCount:rows.length,missingValueCount:0,
       numericKeys:{year:'year'},columns:{works:{label:'Works',unit:'works',origin:'practitioner',confirmed:false,description:'The works in this journal that year.'}}};
+  }else if(mart==='classes'){
+    // A ROW IS A CLASS OF A WORK (2026-12-04): a work in two classes is two rows, so counted by class each class's count
+    // is its works.
+    const classifications=input.literature?.classifications??[];
+    const nameOf=new Map((input.literature?.classes??[]).map(c=>[c.id,c.name]));
+    const rows=order.flatMap(k=>{const c=classesInForce(classifications,k);if(!c)return [];
+      return c.classes.map(id=>({key:{work:k,doi:works.get(k)?.doi??'',class_id:id,class_name:nameOf.get(id)??id},value:null}));});
+    const none=order.length-new Set(rows.map(r=>r.key.work)).size;
+    counted.push(['fw:workCount',order.length-none],['fw:worksWithoutClassCount',none]);
+    lines.push(`${n(rows.length)} rows, one per class of a work: a work in two classes is in two rows. `
+      +`${n(none)} work${none===1?'':'s'} not classified ${none===1?'is':'are'} in none.`);
+    table={kind:'data-table',keys:['work','doi','class_id','class_name'],valueField:'n',rows,rowCount:rows.length,missingValueCount:rows.length,
+      record:{one:'class of a work',many:'classes of works'}};
   }else{
     const decisions=(input.literature?.decisions??[]).filter(d=>order.includes(d.work)).sort((a,b)=>a.at.localeCompare(b.at));
     const rows=decisions.map(d=>({key:{work:d.work,stage:STAGE_NAMES[d.stage],decision:d.decision,
@@ -76,8 +90,8 @@ export function martTable(node:WorkflowNode<'appraised_works_table'>,input:DataT
     table={kind:'data-table',keys:['work','stage','decision','criteria','words','by','by_id','at','in_force'],valueField:'n',rows,
       rowCount:rows.length,missingValueCount:rows.length,record:{one:'decision',many:'decisions'}};
   }
-  if(missing&&mart!=='journal-year'&&mart!=='decisions')counted.push(['fw:worksNotCarriedCount',missing]);
-  if(missing&&mart!=='journal-year'&&mart!=='decisions')lines.push(`${n(missing)} works were not carried whole from the search, so are in no row: `
+  if(missing&&mart!=='journal-year'&&mart!=='decisions'&&mart!=='classes')counted.push(['fw:worksNotCarriedCount',missing]);
+  if(missing&&mart!=='journal-year'&&mart!=='decisions'&&mart!=='classes')lines.push(`${n(missing)} works were not carried whole from the search, so are in no row: `
     +'a work added another way has only the columns of its table.');
   const facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n`
     +`<urn:fieldwork:run:${runId}:${node.id}> a prov:Entity; prov:wasDerivedFrom <urn:fieldwork:run:${runId}:${sourceNodeId}>; `

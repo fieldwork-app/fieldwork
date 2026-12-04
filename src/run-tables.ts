@@ -34,7 +34,8 @@ export async function runAppraiseWorks(ctx:StepContext<'appraise_works'>):Promis
   const {appraisedTable}=await import('./appraise-works.js');
   const edge=workflow.edges.find(e=>e.to===node.id&&e.port==='works');
   if(!edge)throw new Error('Connect the table of works to appraise.');
-  const made=appraisedTable(node,inputs.works as never,runId,edge.from);
+  const classEdge=workflow.edges.find(e=>e.to===node.id&&e.port==='classes');
+  const made=appraisedTable(node,inputs.works as never,runId,edge.from,(inputs.classes as never)??null,classEdge?.from);
   receipts.push(made.receipt);return made.value as unknown as DisplayValue;
 }
 

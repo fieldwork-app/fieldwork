@@ -49,7 +49,7 @@ import type {Reasoner} from './worker-types.js';
 import type {AreaValue,CoverageValue,DisplayValue,WorkflowRun,Output,Receipt,NearestRow,StepSummary} from './results.js';
 import {declarationGaps,dataIssuesOf} from './results.js';
 import {isRecord,required} from './guards.js';
-export interface ExecutionInputs {samples:PointCollection&{sourceNodeId?:string;sourceKind?:string};area:import('./results.js').AreaValue;area2:AreaValue;polygons:Polygons;subjects:PointCollection;network:Network;sites:PointCollection;reached:PointCollection;points:PointCollection&{spatialReference?:import('./types.js').AnySpatialReference};original:PointCollection;moved:PointCollection;pumps:PointCollection;originalCenter:MeanCenter;movedCenter:MeanCenter;comparison:unknown;raster:RasterGrid;friction:RasterGrid;origins:PointCollection;places:PointCollection;table:import('./data-table.js').DataTable;projections:import('./sea-level.js').ProjectionTable;series:import('./case-series.js').SeriesTable;records:PointCollection;cases:import('./data-table.js').DataTable;terms:import('./data-table.js').DataTable;works:import('./data-table.js').DataTable;related:import('./data-table.js').DataTable;nodes:import('./data-table.js').DataTable;links:import('./data-table.js').DataTable;list:import('./data-table.js').DataTable;rates:import('./data-table.js').DataTable&{rate?:import('./rate.js').RateResult};assignments:import('./sea-level.js').AssignmentTable;coverage?:CoverageValue;candidates:PointCollection;distances:{rows:NearestRow[];centers:PointFeature[];method:string};alert:ParamsByType['alert'];decisions:DisplayValue;design:import('./study-design.js').DeclaredDesign}
+export interface ExecutionInputs {samples:PointCollection&{sourceNodeId?:string;sourceKind?:string};area:import('./results.js').AreaValue;area2:AreaValue;polygons:Polygons;subjects:PointCollection;network:Network;sites:PointCollection;reached:PointCollection;points:PointCollection&{spatialReference?:import('./types.js').AnySpatialReference};original:PointCollection;moved:PointCollection;pumps:PointCollection;originalCenter:MeanCenter;movedCenter:MeanCenter;comparison:unknown;raster:RasterGrid;friction:RasterGrid;origins:PointCollection;places:PointCollection;table:import('./data-table.js').DataTable;projections:import('./sea-level.js').ProjectionTable;series:import('./case-series.js').SeriesTable;records:PointCollection;cases:import('./data-table.js').DataTable;terms:import('./data-table.js').DataTable;works:import('./data-table.js').DataTable;classes?:import('./data-table.js').DataTable;related:import('./data-table.js').DataTable;nodes:import('./data-table.js').DataTable;links:import('./data-table.js').DataTable;list:import('./data-table.js').DataTable;rates:import('./data-table.js').DataTable&{rate?:import('./rate.js').RateResult};assignments:import('./sea-level.js').AssignmentTable;coverage?:CoverageValue;candidates:PointCollection;distances:{rows:NearestRow[];centers:PointFeature[];method:string};alert:ParamsByType['alert'];decisions:DisplayValue;design:import('./study-design.js').DeclaredDesign}
 /** WHAT A STEP IS GIVEN TO RUN (code review, 2026-11-25): its node, the values on its inputs, and the run's shared
  *  records. Each step type's function in a run-*.ts module takes this rather than closing over the executor, so what a
  *  step can reach is written down. `markDrawn` tells the executor a step has just let the page draw. */
@@ -255,7 +255,7 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   // its marts (the practitioner, 2026-11-30: "Appraise works for marts").
   appraise_works:{title:'Appraise works',group:'Semantic reasoning',icon:'\u2713',color:'purple',
     description:'Decide on each work found, on its title and abstract and then its full text, with the criteria it meets or fails, kept with who and when',
-    inputs:[['works','table']],output:'table'},
+    inputs:[['works','table'],['classes','table']],output:'table'},
   appraised_works_table:{title:'Appraisal summaries',group:'Semantic reasoning',icon:'\u25a6',color:'purple',
     description:'One summary of the works Appraise works appraised: their authors, their countries, works by journal and year, or every decision',
     inputs:[['works','table']],output:'table'},
@@ -448,6 +448,8 @@ export function requiredInputs(node:WorkflowNode):[string,PortType][]{
   // A SEARCH'S AREA MAY BE TYPED IN ITS DIALOG, as in JLT's STAC Browser, so a Study area fills it but is not required.
   // Requiring it left Search grey with no way forward inside the dialog (the practitioner, 2026-11-05).
   if(node.type==='search_satellite_catalog')return all.filter(([port])=>port!=='area');
+  // THE CLASS TABLE IS OPTIONAL (2026-12-04): works are appraised with or without classes.
+  if(node.type==='appraise_works')return all.filter(([port])=>port!=='classes');
   // A STUDY AREA OR A POLYGON LAYER, never both and never neither (2026-11-24). The same shape as the sampler
   // below: neither mask is required ON ITS OWN, because requiring both would refuse every workflow and requiring
   // the area would refuse the layer. The run says which is missing, and refuses two masks, where a point inside
@@ -1026,6 +1028,14 @@ export function validateWorkflow(raw:unknown):Workflow {
         ||!['include','exclude','not-retrieved'].includes(d.decision)||(d.decision==='not-retrieved'&&d.stage!=='full-text')
         ||!Array.isArray(d.reasons)||d.reasons.some((r:unknown)=>typeof r!=='string')||typeof d.by?.name!=='string'||typeof d.at!=='string')))
         throw new Error('Appraise works holds a decision it cannot read.');
+      // A WORK'S CLASSES (2026-12-04): each with the work, the class ids, who and when.
+      const classifications=n.params.appraisal?.classifications;
+      if(classifications!==undefined&&(!Array.isArray(classifications)||classifications.some(c=>!c||typeof c.work!=='string'
+        ||!Array.isArray(c.classes)||c.classes.some((x:unknown)=>typeof x!=='string')||typeof c.by?.name!=='string'||typeof c.at!=='string')))
+        throw new Error('Appraise works holds a class it cannot read.');
+      const classesApplied=n.params.classificationsApplied;
+      if(classesApplied!==undefined&&(!Number.isInteger(classesApplied)||classesApplied<0||classesApplied>(classifications?.length??0)))
+        throw new Error('Appraise works says more classes are applied than it holds.');
       const applied=n.params.applied;
       if(applied!==undefined&&(!Number.isInteger(applied)||applied<0||applied>(decisions?.length??0)))
         throw new Error('Appraise works says more decisions are applied than it holds.');
@@ -1044,7 +1054,9 @@ export function validateWorkflow(raw:unknown):Workflow {
       if(p.noIdentifier!==undefined&&!['name','leave-out'].includes(p.noIdentifier))throw new Error('A member with no identifier is joined by name or left out.');
       if(p.layout!==undefined&&!['force','none'].includes(p.layout))throw new Error('A network is laid out by forces, or not at all.');
       if(p.seed!==undefined&&!(Number.isInteger(p.seed)&&p.seed>=0&&p.seed<=4294967295))throw new Error('A layout seed is a whole number from 0 to 4,294,967,295.');}
-    if(n.type==='appraised_works_table'&&!['authors','countries','journal-year','decisions'].includes(n.params.mart))
+    if(n.type==='appraise_works'&&n.params.classMode!==undefined&&!['single','multiple'].includes(n.params.classMode))
+      throw new Error('Appraise works gives each work one class, or any number.');
+    if(n.type==='appraised_works_table'&&!['authors','countries','journal-year','decisions','classes'].includes(n.params.mart))
       throw new Error('Choose which table Table of appraised works makes.');
     if(n.type==='find_literature_for_terms'){
       if(typeof n.params.conceptColumn!=='string'||typeof n.params.termColumn!=='string')
