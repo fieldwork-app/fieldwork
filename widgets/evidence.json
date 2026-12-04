@@ -44,8 +44,8 @@
   "declared only": 4,
   "example only": 6,
   "parity only": 10,
-  "example, lab not applicable": 10,
-  "example+parity": 24,
+  "example, lab not applicable": 11,
+  "example+parity": 25,
   "neither applies": 1
  },
  "compositionsUsedByNoExample": [
@@ -433,6 +433,17 @@
    "rung": "example, lab not applicable"
   },
   {
+   "nodeType": "network_output",
+   "exampleUses": [
+    "hagelloch-chains"
+   ],
+   "exampleUseCount": 1,
+   "lab": "none",
+   "labOwed": false,
+   "fieldUse": [],
+   "rung": "example, lab not applicable"
+  },
+  {
    "nodeType": "point_grid",
    "exampleUses": [],
    "exampleUseCount": 0,
@@ -596,6 +607,17 @@
     "syndromic-surveillance-2026"
    ],
    "exampleUseCount": 10,
+   "lab": "parity",
+   "labOwed": false,
+   "fieldUse": [],
+   "rung": "example+parity"
+  },
+  {
+   "nodeType": "shape_table_as_network",
+   "exampleUses": [
+    "hagelloch-chains"
+   ],
+   "exampleUseCount": 1,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],

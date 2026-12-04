@@ -255,3 +255,23 @@ export async function runDeduplicatePoints(ctx:StepContext<'deduplicate_points'>
   receipts.push(deduplicateReceipt(node,linked,runId,layers.map(l=>l.sourceNodeId)));
   return value;
 }
+
+/** SHAPE AS A NETWORK (experiment 241): the nodes or the links, every count in the sentence, and a note on what a link
+ *  from a shared group is and is not. */
+export async function runShapeTableAsNetwork(ctx:StepContext<'shape_table_as_network'>):Promise<unknown>{
+  const {inputs,machined,node,receipts,runId,withNote}=ctx;
+  const table=inputs.records as unknown as import('./data-table.js').DataTable;
+  if(table?.kind!=='data-table')throw new Error('Connect a table: this step makes a network from its rows.');
+  const {shapeAsNetwork,networkFacts}=await import('./network-shape.js');
+  const {label:_label,...settings}=node.params;
+  const made=shapeAsNetwork(table,settings);
+  const facts=networkFacts(`<urn:fieldwork:run:${runId}:step:${node.id}>`,settings,made.counts);
+  receipts.push({nodeId:node.id,kind:'computation',method:made.sentence,facts,rules:'',input:facts,conclusions:[]});
+  if(settings.shape==='membership'){
+    machined[node.id]=[{kind:'machined',id:`${node.id}:what-a-link-is`,section:'Methods',fn:'limitation',nodeId:node.id,
+      text:`A link in "${node.params.label||'Shape as a network'}" joins two ${settings.member} found in one ${settings.group}. `
+        +`It is co-appearance: two found together did not necessarily work or meet together.`}];
+    withNote(receipts,runId,node.id,machined[node.id]!);
+  }
+  return (settings.gives==='links'?made.links:made.nodes) as unknown as DisplayValue;
+}

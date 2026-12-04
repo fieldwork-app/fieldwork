@@ -1114,6 +1114,30 @@
    ],
    "breaking": false,
    "migrationFrom": []
+  },
+  "shape_table_as_network": {
+   "version": "0.1.0",
+   "released": "2026-12-04",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Added (experiment 241). Makes a network from any table: one link per pair named in two columns, or members linked when they share a group, counted fully or fractionally. Gives the nodes, each with its degree, strength, connected group and a seeded position, or the links with their weights. Every row is accounted for in the sentence: rows giving no link, members joined by name or left out."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "network_output": {
+   "version": "0.1.0",
+   "released": "2026-12-04",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Added (experiment 241; drawn with Cytoscape.js, decided 2026-12-03). Draws a nodes table and a links table: each node where the nodes table places it, sized by its degree, each link between the nodes it names. A list of the nodes beside the drawing selects a node and its neighbours by keyboard as well as by pointer. The nodes and links download as CSV, and both as GraphML."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
   }
  }
 }

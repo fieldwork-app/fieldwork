@@ -4347,6 +4347,30 @@
      "sha256": "9aed9dcc4e36da8c316fc246089f90f44be652a65dbbfca7b140ae5488a2e3ba"
     }
    ]
+  },
+  {
+   "id": "urn:fieldwork:widget:shape_table_as_network",
+   "nodeType": "shape_table_as_network",
+   "currentVersion": "0.1.0",
+   "releases": [
+    {
+     "version": "0.1.0",
+     "path": "widgets/releases/shape_table_as_network/0.1.0.json",
+     "sha256": "c47acfe556e8f40479937e27c06245118fd4c720c8bac7ba1977db5defd3ebf8"
+    }
+   ]
+  },
+  {
+   "id": "urn:fieldwork:widget:network_output",
+   "nodeType": "network_output",
+   "currentVersion": "0.1.0",
+   "releases": [
+    {
+     "version": "0.1.0",
+     "path": "widgets/releases/network_output/0.1.0.json",
+     "sha256": "9b9218f1f268be9d2bfb72de93dfe6611dc6412ff04646a4881775b44beb3ce4"
+    }
+   ]
   }
  ]
 }

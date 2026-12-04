@@ -1091,6 +1091,21 @@
         }
       ]
     },
+    "shape_table_as_network": {
+      "output": "table",
+      "contracts": [
+        {
+          "when": "default",
+          "required": [
+            [
+              "records",
+              "table"
+            ]
+          ],
+          "optional": []
+        }
+      ]
+    },
     "map_terms_to_vocabulary": {
       "output": "table",
       "contracts": [
@@ -1421,6 +1436,25 @@
               "polygons"
             ]
           ]
+        }
+      ]
+    },
+    "network_output": {
+      "output": null,
+      "contracts": [
+        {
+          "when": "default",
+          "required": [
+            [
+              "nodes",
+              "table"
+            ],
+            [
+              "links",
+              "table"
+            ]
+          ],
+          "optional": []
         }
       ]
     },

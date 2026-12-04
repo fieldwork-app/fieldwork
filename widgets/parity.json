@@ -3,7 +3,7 @@
   "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question.",
   "lab": {
     "repository": "https://github.com/digital-twin-ph/validation-lab",
-    "commit": "746f39ee270042201f9753231a9412b19a100319",
+    "commit": "b0d0fd0c9fbbd783bda0a64ddac6ae891b7a2626",
     "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:dive-deeper` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
   },
   "outcomes": {
@@ -1129,6 +1129,22 @@
       "ranAt": "2026-12-02T21:58:30.363490+00:00",
       "note": "Three deliberate breaks are rejected: an odds ratio 1% high, the discordant pairs swapped, and an exact test exported with a statistic (added after Copilot's review of PR #2). Every set is one case and one control, so what Fieldwork does with any other set is not exercised.",
       "notebook": "59-endometrial-pairs-vs-scipy.ipynb"
+    },
+    {
+      "widget": "urn:fieldwork:widget:shape_table_as_network",
+      "coversRelease": "0.1.0",
+      "check": "60-networks",
+      "result": "content/results/check-60-networks.json",
+      "sha256": "a3bfe865dc0ad4030b64c021c7b77f97b830d23fbc86aeea8883a5a1a4c84b6c",
+      "external": [
+        "networkx 3.6"
+      ],
+      "criterion": "every link present both ways with the same weight to 1e-9; every node's degree, in and out degree, strength (to 1e-9) and number of groups equal; the same partition into connected groups",
+      "outcome": "agrees",
+      "measured": "five networks from Hagelloch's 188 measles cases: who infected whom, directed (184 links, 4 connected groups, the largest 173); households, full and fractional (234 links, 69 groups); classes, full and fractional (6,718 links, 3 groups, the largest 90): every link, weight and measure agrees",
+      "ranAt": "2026-12-04T20:45:48.356088+00:00",
+      "note": "Full counting is held to bipartite.weighted_projected_graph, fractional to bipartite.collaboration_weighted_projected_graph. A copy of the fixture with one weight and one degree altered diverges on both. The layout is not compared: its positions mean nothing a reader can measure. The literature example's co-authorship network is not yet checked.",
+      "notebook": "60-networks-vs-networkx.ipynb"
     }
   ],
   "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-dive-deeper.mjs refuses a heading the notebook does not actually carry."

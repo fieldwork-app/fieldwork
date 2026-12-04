@@ -153,7 +153,9 @@ test('the shipped ledger passes and covers every live widget', ()=>{
   // kept with who searched and when (experiment 232).
   // 53 on 2026-11-30: compare_point_sets retired into its parts (docs/audits/compare-point-sets-retirement.md).
   // 55 on 2026-11-30: appraise_works, a person's dated decision per work, and appraised_works_table, its marts.
-  assert.equal(review.reviews.length,55);
+  // 57 on 2026-12-04: shape_table_as_network, a table as a network's nodes or links, and network_output, which draws
+  // them (experiment 241); both names pending the practitioner's review.
+  assert.equal(review.reviews.length,57);
 });
 
 test('the generated table shows the palette words beside the identifier', ()=>{

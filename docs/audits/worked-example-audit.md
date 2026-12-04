@@ -14,12 +14,12 @@ asset shows up.
 
 ## 1 · Widget utilization
 
-55 live widgets across 11 shipped examples and 14 pinned in its own repository.
+57 live widgets across 11 shipped examples and 14 pinned in its own repository.
 
 | Reach | Widgets |
 | --- | --- |
 | Used by no workflow | **15** |
-| Used by exactly one | 13 |
+| Used by exactly one | 15 |
 | Used by two or more | **27** |
 
 `isochrone` and `compute_walking_catchment` are a special case the practitioner ruled on
@@ -51,6 +51,8 @@ Each of these has one workflow's worth of evidence. If that example changes, it 
 
 | Widget | Its only example |
 | --- | --- |
+| `network_output` | hagelloch-chains |
+| `shape_table_as_network` | hagelloch-chains |
 | `space_time_scan` | hagelloch-cluster |
 | `transmission_chains` | mers-korea-2015 |
 | `appraise_works` | open-access-epi-journals-2026 |
@@ -114,6 +116,7 @@ rows above `case_series` are the ones that have genuinely done both.
 | snow-geoprivacy | **3** — `aggregate_points_to_h3_cell`, `donut_geomask`, `mean_center` |
 | open-access-epi-journals-2026 | **3** — `appraise_works`, `appraised_works_table`, `find_literature_for_terms` |
 | snow-isochrone | **2** — `isochrone`, `network_input` |
+| hagelloch-chains | **2** — `network_output`, `shape_table_as_network` |
 | syndromic-surveillance-2026 | **1** — `detect_unusual_counts` |
 | hagelloch-cluster | **1** — `space_time_scan` |
 | snow-extent | **1** — `summarize_hull` |
@@ -144,7 +147,7 @@ that does not can be rebuilt only by copying this file.
 | `snow-geoprivacy` | 19 | 3 | 2 | — | 1 | — |
 | `snow-extent` | 4 | 2 | 2 | — | — | — |
 | `hagelloch` | 8 | 2 | 1 | — | 1 | — |
-| `hagelloch-chains` | 10 | 2 | 1 | — | 1 | — |
+| `hagelloch-chains` | 13 | 2 | 1 | — | 1 | — |
 | `hagelloch-cluster` | 10 | 3 | 1 | **1** — sheet (map_image_input) | 1 | — |
 | `hagelloch-sheet` | 4 | 3 | 1 | **1** — sheet (map_image_input) | 1 | — |
 | `hagelloch-people` | 8 | 1 | 1 | — | — | — |
@@ -177,7 +180,7 @@ different things: an example can be four nodes and complete, or eighteen and not
 | Example | Nodes | Conditions met | Missing |
 | --- | ---: | ---: | --- |
 | `snow-geoprivacy` | 19 | 2 / 4 | published files, rebuilt from scratch |
-| `hagelloch-chains` | 10 | 2 / 4 | published files, rebuilt from scratch |
+| `hagelloch-chains` | 13 | 2 / 4 | published files, rebuilt from scratch |
 | `snow-voronoi` | 9 | 2 / 4 | published files, rebuilt from scratch |
 | `hagelloch` | 8 | 2 / 4 | published files, rebuilt from scratch |
 | `hagelloch-people` | 8 | 2 / 4 | published files, rebuilt from scratch |

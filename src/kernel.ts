@@ -76,6 +76,12 @@ export interface Kernel {
   network_prepare(nodes:number,edges:number):number; network_ptr(which:number):number;
   network_within(origin:number,spent:number,budget:number):number; network_nearest(origin:number,spent:number,budget:number):number;
   network_nearest_cost(which:number):number;
+  // A network of records (kernel/src/graph.rs, experiment 241): weights f64 at graph_ptr(0), source and target u32 at 6
+  // and 7 in; strength f64 at 1, x and y f64 at 2 and 3, degree, arriving, leaving and connected group u32 at 8 to 11
+  // out. graph_measure returns the groups, read with >>>0, 4294967295 where a link names a node not there; graph_layout
+  // 1, or 0 for the same fault.
+  graph_prepare(nodes:number,links:number):number; graph_ptr(which:number):number;
+  graph_measure():number; graph_layout(seed:number,iterations:number):number;
   // Where a point stands to an area (kernel/src/relation.rs, 2026-12-02): coordinates f64 at relation_ptr(0), points f64 at
   // 1, each part's first ring u32 at 2, each ring's first vertex u32 at 3; answers u8 at 4 (0 outside, 1 boundary,
   // 2 inside, 3 not a location). relation_run returns 0 where a ring is not closed.

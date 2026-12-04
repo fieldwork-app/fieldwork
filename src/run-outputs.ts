@@ -366,3 +366,23 @@ export async function runTableOutput(ctx:StepContext<'table_output'>):Promise<un
   let value:unknown;
   const shown=shownMode(node,workflow.edges);if(shown==='table'){value={...structuredClone(inputs.table),centers:[],pointTable:true} as unknown as DisplayValue;const viewFacts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n<urn:fieldwork:run:${runId}:view:${node.id}> a fw:TableView, prov:Activity; prov:used <urn:fieldwork:run:${runId}:table:${workflow.edges.find(e=>e.to===node.id&&e.port==='table')!.from}>.\n`;receipts.push({nodeId:node.id,kind:'presentation',facts:viewFacts,rules:'',input:viewFacts,conclusions:[]});return value;}if(shown==='polygons'){value={...polygonsAsTable(inputs.polygons as never),centers:[],pointTable:true} as unknown as DisplayValue;receipts.push(polygonPresentationReceipt(node,workflow.edges.find(e=>e.to===node.id&&e.port==='polygons')!.from,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='context')?.from));return value;}const table=tableOutput(node,{points:inMetres(node,pointInputs())},runId);value=table.value;receipts.push(table.receipt);return value;
 }
+
+/** NETWORK (experiment 241): the two tables read, each link joined to its ends by id, positions as the nodes table holds
+ *  them. A link naming a node the nodes table does not hold is not drawn, and is counted. */
+export async function runNetworkOutput(ctx:StepContext<'network_output'>):Promise<unknown>{
+  const {inputs,node,receipts,runId,workflow}=ctx;
+  const nodes=inputs.nodes as unknown as import('./data-table.js').DataTable|undefined;
+  const links=inputs.links as unknown as import('./data-table.js').DataTable|undefined;
+  if(nodes?.kind!=='data-table'||links?.kind!=='data-table')throw new Error('Connect a nodes table and a links table to this Network.');
+  for(const [table,need,what] of [[nodes,['id','x','y'],'nodes'],[links,['source','target'],'links']] as const){
+    const missing=need.filter(c=>!table.keys.includes(c));
+    if(missing.length)throw new Error(`The ${what} table has no ${missing.join(' or ')} column. Shape as a network gives the ${what} with ${need.join(', ')}`
+      +(missing.includes('x')?', when its positions are laid out by forces: choose that in its Configure\u2026':'')+'.');
+  }
+  const {networkFigure,networkFigureFacts}=await import('./network-figure.js');
+  const figure=networkFigure(nodes,links);
+  const used=(port:string)=>workflow.edges.find(e=>e.to===node.id&&e.port===port)?.from??'';
+  const facts=networkFigureFacts(runId,node.id,used('nodes'),used('links'),figure);
+  receipts.push({nodeId:node.id,kind:'presentation',facts,rules:'',input:facts,conclusions:[],method:figure.sentence});
+  return {kind:'network',graph:figure,sentence:figure.sentence,rows:[],centers:[]} as unknown as DisplayValue;
+}

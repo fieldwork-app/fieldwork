@@ -2,7 +2,7 @@
 
 _Created 2026-12-02 · Updated 2026-12-04_
 
-**Status:** asked. Written before any code. The first figure decided 2026-12-03 (a network output widget, with
+**Status:** tried. Admitted 2026-12-04 (the review below); the step, the figure and the kernel's measures built that day on the 0.215 branch. Lab check 60 agrees with networkx on five Hagelloch networks; the literature example's authors still owed. Written before any code. The first figure decided 2026-12-03 (a network output widget, with
 Cytoscape.js). The three choices once left to the practitioner are options of the step, each stated where it is
 used (2026-12-04). In 0.215 (moved from 0.217 on 2026-12-04).
 
@@ -124,6 +124,90 @@ nothing else does), and the distinctions it carries:
 | Cytoscape's layouts start from random positions | **validation rule**: positions computed once, seeded, kept in the nodes table, and drawn as kept |
 | A citation network of a review leaves out what it cites outside it | **limitation**, with how many references fell outside |
 
+## Admission review, 2026-12-04
+
+Written before any code, on the 0.215 branch. Two widgets are proposed; each is answered below.
+
+| | The step | The figure |
+| --- | --- | --- |
+| Type, title | `shape_table_as_network`, **Shape as a network** | `network_output`, **Network** |
+| Group | Summaries | Outputs |
+| Inputs | `records:table` | `nodes:table`, `links:table` |
+| Output | `table`: the nodes or the links, chosen in Configure…, as Appraisal summaries chooses its table | none |
+
+**D1, what it is.** The step decomposes into a self-join on a group column (Relate a column from another table), a
+count of pairs (Total within groups) and a union of rows (Append rows), and still leaves what none of them gives: the
+pairs a group makes, their counting (full or fractional), a node's degree and strength, and its connected group. So
+it is a **primitive**. The practitioner asks for it by name (2026-12-02: *"author networks, institution networks,
+country networks, citation networks"*), so it is **on the palette**. The figure is a presentation: a node-link drawing
+with a node selected beside its neighbours, which neither Chart output (no network layout in Vega-Lite, above) nor
+Map output (places only) draws. It is a **primitive** presentation, **on the palette** (decided 2026-12-03).
+
+**D2, does it exist under another name?**
+
+| Near match | Why it differs in meaning |
+| --- | --- |
+| Transmission chains | reads a "from" column, but follows each case back to the case its chain starts with: generations and offspring, one source per case. A network allows many links per node, undirected links and weights, and has no root. Stays apart: its meaning is an outbreak's |
+| Chart output's tree | draws one parent per node, by generation; not a network |
+| Total within groups | counts rows per key, not pairs within a group |
+| Relate a column from another table | joins rows to rows; does not make pairs or measure them |
+| Appraisal summaries | gives the authors as a membership table; the step reads it, and does not duplicate it |
+| Street network, and the `network` port type | a spatial graph from OpenStreetMap, routed over. **Not this**: the step's tables carry no geometry, and its ports are `table`, so the canvas refuses either in the other's place (D3, hard stop) |
+
+**D3, the distinctions** are the table above, with one added: *a street network is not a network of records*, held as
+a **hard stop** by port type. The figure's title, Network, sits in Outputs beside Map, Chart and Table; Street network
+sits in Sources, so the two are not offered side by side.
+
+**D4, conditions in their place.** The wrong kind of input is a hard stop (port types). The columns named in
+Configure… must exist in the arriving table: a validation rule at the run request, as every column setting is. The
+figure needs a nodes table with an `id` and a links table with `source` and `target`, which the step gives: a table
+without them is refused at the run, naming the missing column.
+
+**D5, qualifiers on the input.** The shape (links or membership), the columns, the direction, the counting, what to do
+with an empty identifier and the layout's seed are declared settings with enumerated values, each said in the step's
+sentence and receipt. None is free text.
+
+**D6, the workflow end to end**, on Hagelloch (1861): the cases (present, Point data) → Shape as a network, links from
+`case_ID` and `infector` (missing) → the same step giving the nodes (missing) → Network (missing) → the Notes, which
+read the step's sentence like any other (present). A second trace, the literature: Find literature → Appraise works →
+Appraisal summaries, one row per author of a work (present) → Shape as a network, membership by work (missing) →
+Network (missing).
+
+**D7, names.** "Shape as a network" says what is done in the practitioner's own word (*"shape data as networks"*), and
+its port carries `records`, not a use. "Network" names the presentation, as Map and Chart do. The figure's ports are
+`nodes` and `links`, what they carry.
+
+**D8, evidence on real data.** Hagelloch's 188 cases hold three shapes in one table: `infector` (a link table),
+`family_ID` and `class` (membership tables). The literature example's author rows are the second source. Both are
+checked against networkx (below); no case is synthetic only.
+
+**D8a, the port cases**, each with a test: a street network refused on `records` and on `nodes`; a table without the
+named columns refused at the run; a links table without `source` refused by the figure; an empty identifier kept or
+left out as declared, and counted either way.
+
+**D9, effort.** Before: no number of nodes can give a degree, a connected group or a drawing of who is linked to whom.
+After: three nodes on Hagelloch (the step twice, the figure once) answer a question that could not be asked.
+
+**D10, an example instantiates it.** Hagelloch gains the network beside its tree; the literature example gains its
+co-authorship network when it is next pinned.
+
+**D11, a residual function.** Pairs from shared groups, their counting and the connected groups are done by nothing in
+Fieldwork. Admitted.
+
+### Cytoscape.js, against the checks a library meets
+
+| Check | Found | Holds? |
+| --- | --- | --- |
+| Licence | MIT (npm, 2026-12-04) | yes |
+| Maintenance | 3.35.0, published 2026-11-10; the cytoscape organisation on GitHub | yes |
+| Size | measured 2026-12-04, installed with the practitioner's leave: 451 KB bundled and minified, 144 KB gzipped (5.8 MB unpacked over 207 files, sources included); its own TypeScript types | yes, loaded only when a Network figure is shown, as a chunk of its own |
+| Keyboard and screen reader | draws on a canvas, so a node is not an element a keyboard or screen reader reaches | **no, by itself**: the figure gives a list of nodes beside it, each selectable by keyboard and selecting the same node in the drawing, and the two tables are its text version |
+| Dark mode and low vision | colours and sizes come from a stylesheet, so they are Fieldwork's, read from the page's theme; labels at 14 px or more | yes, by Fieldwork's styles |
+| Positions | its layouts start at random | positions come from the nodes table (its preset layout), never from Cytoscape's own layouts |
+
+The measures (degree, strength, connected groups) and the layout are computed in the Rust kernel, seeded, as the
+kernel owns every other deterministic computation; Cytoscape only draws.
+
 ## Validation it would commit to
 
 The links and node measures against networkx (BSD) in the lab, full and fractional counting both, on a contact table
@@ -131,6 +215,26 @@ and on the epidemiology literature example's authors; bibliometrix (R, GPL-3) as
 co-authorship and country networks; a layout checked for being the same on a second run with the same seed. Any
 measure the widget shows (degree, connected groups) is computed in the kernel and held to networkx, never taken from
 Cytoscape unchecked.
+
+## Validation record, 2026-12-04
+
+Lab check 60 (validation-lab PR #3; networkx 3.6, CPython 3.13) rebuilt five networks from Hagelloch's 188 cases out of
+the step's own input rows and compared them with the step's nodes and links:
+
+| Network | Links | Connected groups | Largest |
+| --- | --- | --- | --- |
+| Who infected whom, directed | 184 | 4 | 173 |
+| Households, full and fractional | 234 | 69 | 7 |
+| Classes, full and fractional | 6,718 | 3 | 90 |
+
+Every link and weight to 1e-9, every node's degree, links in and out, strength and number of groups, and the partition
+into connected groups agree. Full counting is held to `bipartite.weighted_projected_graph`, fractional to
+`bipartite.collaboration_weighted_projected_graph`. A copy of the fixture with one weight and one degree altered
+diverges on both. The fixture's nodes are made with the layout set to none, so positions are not compared; the same
+seed giving the same positions is held by tests/network-shape.test.mjs and kernel/src/graph.rs.
+
+Still owed: the literature example's co-authorship network (25,634 works) against networkx, and bibliometrix as a
+second implementation.
 
 ## Options, not decisions
 
@@ -143,8 +247,10 @@ and never implied:
    out.
 3. Citations: only between the review's works, or also to the works they cite outside it, with how many fell outside.
 
-What each starts as is the step's default, written in its manual, and changes no result unless chosen: still to be
-proposed when the step is built.
+What each starts as is the step's default, written in its manual, and changes no result unless chosen. **Proposed and
+chosen 2026-12-04** (the practitioner, choosing the proposed default each time): counting starts **full**; a row with
+no identifier is **kept by name**, and how many were joined that way is said. The citations default waits until the
+search keeps references.
 
 **Decided:**
 

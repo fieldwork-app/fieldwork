@@ -608,6 +608,8 @@ export interface ParamsByType {
     applied?:number};
   /** ONE OF APPRAISE WORKS' MARTS (2026-11-30): which table to make from the works it appraised. */
   appraised_works_table:{label:string;mart:import('./appraise-marts.js').Mart};
+  /** SHAPE AS A NETWORK (experiment 241): a table as a network's nodes or its links, every setting declared. */
+  shape_table_as_network:{label:string}&import('./network-shape.js').NetworkSettings;
   map_terms_to_vocabulary:{label:string;column:string;
     /** WHICH PUBLISHED VOCABULARY the terms are mapped to. One today; the name says "a vocabulary" because adding
      *  GeoNames or a clinical code system is a value here rather than another widget. */
@@ -786,6 +788,9 @@ export interface ParamsByType {
     /** POINTS' COORDINATES IN METRES, in this UTM zone, where set; longitude and latitude as recorded otherwise. What
      *  Reproject points did as a step until it retired into this choice (0.169.0, docs/audits/reproject-retired.md). */
     coordinates?:{zone:number;hemisphere:'north'|'south'}};
+  /** NETWORK (experiment 241): a nodes table and a links table drawn as nodes and links, each node where the nodes table
+   *  places it. */
+  network_output:{label:string;chartTitle?:string};
   chart_output:{label:string; section?:import('./notes.js').FigureSection|'none';
     /** WHAT IS DRAWN: bars (the default), or who infected whom as chains over time (experiment 200, step 5), with the
      *  columns naming each case, its infector and its date. */

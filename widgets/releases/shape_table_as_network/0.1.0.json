@@ -1,0 +1,91 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:shape_table_as_network",
+ "version": "0.1.0",
+ "nodeType": "shape_table_as_network",
+ "title": "Shape as a network",
+ "released": "2026-12-04",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['shape_table_as_network']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "What one row is (links or membership), the columns naming the ends or the member and its group, an optional weight, the direction, the counting (full or fractional), an optional name column and what to do with a member whose identifier is empty, what the step gives (nodes or links), and the layout seed."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "records",
+    "type": "table"
+   }
+  ],
+  "output": "table",
+  "optionalInputs": [],
+  "note": "Any table in; the network's nodes (id, degree, strength, connected group, position) or its links (source, target, weight) out, as Configure… chooses."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No ontology mapping yet: the nodes and links are prov:Entity tables derived from the table given, and the receipt states the shape, the columns, the counting and every count in terms declared in ontology/fieldwork.ttl.",
+  "emits": {
+   "classes": [
+    "ShapedNetwork"
+   ],
+   "properties": [
+    "componentCount",
+    "counting",
+    "directed",
+    "fromColumn",
+    "groupColumn",
+    "isolatedNodes",
+    "largestComponent",
+    "layoutIterations",
+    "layoutSeed",
+    "linkCount",
+    "memberColumn",
+    "nameColumn",
+    "networkGives",
+    "networkShape",
+    "noIdentifier",
+    "nodeCount",
+    "nodesByIdentifier",
+    "nodesByName",
+    "rowsLeftOut",
+    "rowsWithoutLink",
+    "toColumn",
+    "weightColumn"
+   ]
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "kernel/src/graph.rs",
+   "src/app.ts",
+   "src/core.ts",
+   "src/network-shape.ts",
+   "src/network-ui.ts",
+   "src/run-tables.ts",
+   "src/types.ts"
+  ],
+  "definition": "src/network-shape.ts"
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "Added (experiment 241). Makes a network from any table: one link per pair named in two columns, or members linked when they share a group, counted fully or fractionally. Gives the nodes, each with its degree, strength, connected group and a seeded position, or the links with their weights. Every row is accounted for in the sentence: rows giving no link, members joined by name or left out."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "tests/network-shape.test.mjs: full and fractional counting worked by hand on a membership table, a member twice in one group counted once; members with no identifier joined by name or left out, and counted; a link table undirected and directed, weights added, an empty end counted, a link to itself; the same seed giving the same positions; a missing column refused by name; Hagelloch's 188 cases as who infected whom. kernel/src/graph.rs: degree, arriving and leaving links, strength and connected groups on hand-worked networks, groups independent of link order, a link to itself counted twice, the layout repeated by its seed. Lab check 60 (networkx 3.6): five networks from Hagelloch, links and membership, full and fractional, agree on every link, weight, degree, strength and connected group. The literature example's co-authorship network is not yet checked."
+ }
+}

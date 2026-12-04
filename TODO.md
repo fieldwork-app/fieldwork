@@ -292,7 +292,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      output one."*), CSV and GraphML export, and the measures checked against networkx in the lab. Counting (full or
      fractional), nodes with no identifier (kept by name or left out) and citations outside the review (kept or not) are
      options of the step, not decisions (the practitioner, 2026-12-04: *"these could be options"*), each said in its
-     sentence and receipt. The earth-measure standards, a short sourced section (the
+     sentence and receipt. **Built 2026-12-04** on next-batch-0.215: Shape as a network and Network (widgets 56 and 57),
+     the kernel's degree, strength, connected groups and seeded layout, Network added to the Hagelloch chains example;
+     lab check 60 agrees with networkx on five Hagelloch networks (validation-lab PR #3). Owed: the literature example's
+     co-authorship network against networkx, citations, and the practitioner's review of the two widget names and
+     manual pages. The earth-measure standards, a short sourced section (the
      practitioner, 2026-12-02: *"There must be some standards for how earth measures are implemented"*): the WGS84
      standard, EPSG:4326, IOGP's guidance, Karney 2013, GeoSPARQL 1.1. Study areas that cross the antimeridian (a box
      from -180 to 180 today). The review's remaining findings: service-worker-3 and 5 to 7, parser-8 and 9, worker-4 and

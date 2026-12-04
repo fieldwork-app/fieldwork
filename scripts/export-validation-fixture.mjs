@@ -13,7 +13,7 @@
 //                   | sample-satellite-s5p-001 | lag-response-brazil-001 | regression-strata-brazil-001
 //                   | lag-models-brazil-001 | sea-level-heights-manila-001 | chains-hagelloch-001 | tree-hagelloch-001 | links-hagelloch-001 | scan-hagelloch-001 | detect-unusual-counts-001 | qr-links-001 | qr-mark-001 | georef-001 | mers-korea-001 | mers-epi-001
 //                   | population-districts-001 (needs POP_FILES)
-//                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001
+//                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | network-hagelloch-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {reprojectToCRS84,projectFromCRS84} from '../build/reproject.js';
@@ -2083,6 +2083,33 @@ const builders={
       input:{table:{rows:input.rows.map(r=>({key:Object.fromEntries(keep.map(k=>[k,r.key[k]??'']))}))}},
       output:{rows:result.table.rows.map(r=>({key:Object.fromEntries([...keep,'chain','generation','offspring','chain_size'].map(k=>[k,r.key[k]??'']))})),
         chainSizes:result.tree.chains.map(c=>c.size),unidentified:result.unidentified}},files:{}};
+  },
+  async 'network-hagelloch-001'(){
+    // SHAPE AS A NETWORK ON HAGELLOCH (experiment 241, lab check 60): one table holding three shapes. Who infected whom as
+    // a directed link table; the children of a household, and of a class, as members linked by the group they share,
+    // each counted fully and fractionally. The step's own nodes and links for each, measured in the kernel.
+    const cases=JSON.parse(await readFile(new URL('../examples/hagelloch-1861/cases.json',import.meta.url),'utf8'));
+    const t=pointsAsTable(cases);
+    const {shapeAsNetwork}=await import('../build/network-shape.js');
+    const settings=[
+      {name:'infections',shape:'links',from:'infector',to:'case_ID',directed:true},
+      {name:'households-full',shape:'membership',member:'case_ID',group:'family_ID',counting:'full'},
+      {name:'households-fractional',shape:'membership',member:'case_ID',group:'family_ID',counting:'fractional'},
+      {name:'classes-full',shape:'membership',member:'case_ID',group:'class',counting:'full'},
+      {name:'classes-fractional',shape:'membership',member:'case_ID',group:'class',counting:'fractional'}];
+    const keepNode=['id','groups','degree','in_degree','out_degree','strength','component','component_size'];
+    const cases_=settings.map(({name,...declared})=>{
+      const nodes=shapeAsNetwork(t,{...declared,gives:'nodes',layout:'none'}),links=shapeAsNetwork(t,{...declared,gives:'links'});
+      return {name,declared,counts:nodes.counts,sentence:nodes.sentence,
+        nodes:nodes.nodes.rows.map(r=>Object.fromEntries(keepNode.filter(k=>k in r.key).map(k=>[k,r.key[k]]))),
+        links:links.links.rows.map(r=>({...r.key}))};
+    });
+    return {fixture:{
+      ...base('network-hagelloch-001','shape_table_as_network','Shape as a network: infections, households and classes, Hagelloch 1861','src/network-shape.ts#shapeAsNetwork; kernel/src/graph.rs'),
+      source:'Measles in Hagelloch, 1861 (Pfeilsticker 1863; Oesterle 1992), as measles_hagelloch_1861 in the R package outbreaks 1.9.0; the copy built into Fieldwork as examples/hagelloch-1861',
+      declaredParameters:{semantics:'LINKS: one link per pair named in the two columns, rows naming the same pair added (1 a row), an empty end giving no link; directed keeps the order, undirected does not. MEMBERSHIP: two members are linked when they share a group; full counting adds 1 per shared group (networkx bipartite.weighted_projected_graph); fractional adds 1/(n-1) per shared group of n members (networkx bipartite.collaboration_weighted_projected_graph). A member twice in one group counts once. Nodes are compared as text after trimming. Degree: links a node is an end of (in plus out when directed); strength: their total weight; component: its weakly connected group, numbered from 1 in the order of the nodes\' first appearance.'},
+      input:{cases:t.rows.map(r=>({case_ID:r.key.case_ID,infector:r.key.infector??'',family_ID:r.key.family_ID??'',class:r.key.class??''}))},
+      output:{cases:cases_}},files:{}};
   },
   async 'rate-rio-001'(){
     // RATE ON RIO DE JANEIRO'S 2024 DENGUE (2026-12-01, lab check 57): the example's "Where was incidence highest?", its
