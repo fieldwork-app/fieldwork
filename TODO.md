@@ -204,6 +204,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      Preview worker on every settings change; a replay's workers left running), parser-5 (OpenStreetMap blocks inflated
      with no cap). Payloads shared by digest in a project file ("A project file holds each workflow's payloads inline",
      below).
+     **A faster gate** (the practitioner, 2026-12-03: *"How can we make the gate more efficient?"*, then *"Yes to
+     1-3"*), each measured before and after and recorded in [the gating audit](docs/audits/gating-audit.md): (1) the
+     validators run at once rather than one after another, about 37 independent scripts; (2) Brazil dengue from
+     scratch profiled, 9.6 of the gate's 70.4 test-minutes in one test (gate of 2026-12-03, 4 workers, 18.7 minutes of
+     browser tests); (3) 5 and 6 workers tried, which the audit left open after 8 proved too many. The baseline is the
+     0.213 gate, the first with nothing run on opening.
      **Experiment 240's step 4, moved here from 0.216** (the practitioner, 2026-12-03: *"Annotation means reading the full
      text from within FW and being to annotate the text for capture in Notes?"*, then *"Move it"*): the passages kept
      and the notes written from them in Appraise works reach the Notes board, and the write-up's References cite the work

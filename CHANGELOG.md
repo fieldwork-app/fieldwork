@@ -3,6 +3,35 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.213.0 — 2026-12-04
+
+- **Foundations first:** speed, fewer calls, less memory and right results, each measured before and after in
+  [the gains audit](docs/audits/efficiency-and-effectiveness-gains.md); limits found by pushing to the brink.
+
+- **Nothing runs when a workflow opens** (the practitioner: *"We should probably not make workflows run automatically
+  on project loading."*). The open-access example opens to Ready to run in 8.5 s. A workflow's last run is kept on the
+  device and shown again when the same workflow is opened on the same build, online or offline; Run workflows on the
+  Notes tab runs what it opens.
+- **The kernel's right results** (an independent review's kernel findings, each with a test that failed first): the
+  stratified exact odds ratio held in logarithms; the scan's memory its own; exact tests refusing counts past 2^53; a
+  declared action's start in 64 bits; every prepare refusing a size past 4 GiB; a bandwidth with no finite surface
+  refused; the Poisson log-likelihood holding outcomes that are not whole.
+- **Repeated work removed:** the nearest junction by grid cell (10,000 sites, 31.8 s to 0.07 s); a network loaded once
+  for all its origins (1,000 origins, 67 s to 3.8 s); the edit log replayed by version (200,000 edits, 38 s to 26 ms);
+  reopening a large example without copying and fingerprinting the world boundary over and over.
+- **Limits found, not chosen:** three caps removed (sites snapped, reachability origins, Data quality's versions); a
+  polygon layer holds 6 million vertices, set below the brink found; the map takes 250,000 points; RULE_CEILING kept
+  after its trial. Four silent cuts removed: notes past 200, long publication and plan parts, and a pin's long captions are read back whole.
+- **Map 0.51.1:** a basemap in a world figure sits under the countries, drawn in bands of a degree of latitude or less.
+- **Street network 0.15.0:** getting the network (the download, endpoint check, extract and file) is in Configure…,
+  kept on Apply. **Polygon layer 0.8.2** and Street network: extract links open the region's page at
+  download.geofabrik.de, whose file addresses redirect over plain http and are blocked by the browser.
+- **Study area 0.14.1:** the country outline is drawn on the preview when ticked.
+- **Population models beside a census** carries its raster windows, fetched when a run first needs them, and an
+  example opened without its files no longer says it opens offline.
+- Dialog warning text meets AA contrast.
+- Validation: the gate on Chromium (766 passed, browser tests 15.5 minutes at 4 workers); WebKit runs in CI.
+
 ## 0.212.1 — 2026-12-03
 
 - **Fixed, from an outside review of 0.212.0** (two defects, each reproduced and given a test that failed first):

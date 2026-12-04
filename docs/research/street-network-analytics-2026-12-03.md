@@ -1,6 +1,6 @@
 # Street network analytics: the methods available for Fieldwork
 
-_Created 2026-12-04 · Updated 2026-12-04_
+_Created 2026-12-03 · Updated 2026-12-03_
 
 **Standing of this note.** A survey asked for by the practitioner on 2026-12-03: *"We can include this under
 docs/research "street network analytics" - what are the current methods available to us for fieldwork use."*, then
