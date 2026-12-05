@@ -1160,7 +1160,7 @@ for that one specific user."* Not that person's use — a second browser keeps i
 certainly not the field's.
 
 **Strictly local, and that is not a limitation to apologise for.** This application sends nothing
-and is built to run offline; a utilisation count that phoned home would contradict the premise
+and can work offline once planned for; a utilisation count that phoned home would contradict the premise
 ([the directions register](directions.json)'s `fieldwork-bounds-what-it-controls`). What it buys
 is still real: a practitioner can see which widgets they actually use, and this project can see
 which of the 47 earn their place on the evidence of runs rather than on the evidence of being
@@ -1352,7 +1352,7 @@ database, or process authority."*
 
 So that axis is platform and security, not epidemiological necessity, and it says nothing about a
 palette at 49 against a target of 41. What it IS directly relevant to is that this application is
-also browser-based, offline-first, and holds credentials, imported files and local storage —
+also browser-based, works offline once cached while connected, and holds credentials, imported files and local storage —
 so a sibling project's reasoning about what a browser may be trusted with is reusable here, where
 its reasoning about which analyses matter was never the point.
 
