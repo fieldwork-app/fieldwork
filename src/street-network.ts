@@ -1,8 +1,8 @@
 import {geodesicMetres,metresEast,metresNorth} from './earth.js';
-import type {Boundary,Position} from './types.js';
+import type {Boundary,Bounds,Position} from './types.js';
 import type {Network} from './catchments.js';
 import {validateNetwork,graphLimits,downloadLimits,BYTES_PER_NODE,BYTES_PER_FEATURE,NETWORK_NODE_LIMIT_MAX} from './catchments.js';
-import {geometryBounds} from './study-area.js';
+import {extentBoxes,geometryExtent} from './study-area.js';
 import {isRecord} from './guards.js';
 import {pacedNetworkDownload,deferNetworkDownload,chargeNetworkDownload} from './network-throttle.js';
 import {NETWORK_TRAVEL_MODES,type NetworkTravelMode} from './catchments.js';
@@ -262,11 +262,19 @@ const modeFilter=(mode:NetworkTravelMode):ModeFilter=>{
   if(!filter)throw new Error(`"${mode}" is not a street network travel mode. This widget downloads ${NETWORK_TRAVEL_MODES.join(' or ')}.`);
   return filter;
 };
+/** The ways of the highway kinds given in one box, or in the union of two either side of 180°. */
+const waysIn=(highways:string,boxes:readonly Bounds[]):string=>{
+  const one=([w,s,e,n]:Bounds)=>`way["highway"~"^(${highways})$"](${s.toFixed(7)},${w.toFixed(7)},${n.toFixed(7)},${e.toFixed(7)});`;
+  return boxes.length===1?one(boxes[0]!):`(${boxes.map(one).join('')});`;
+};
 export function osmQuery(boundary:Boundary,marginM:number,mode:NetworkTravelMode='walking'){
   const filter=modeFilter(mode);
   if(!Number.isFinite(marginM)||marginM<0||marginM>2000)throw new Error('Download margin must be 0–2,000 metres.');
-  const b=geometryBounds(boundary),dy=marginM/metresNorth((b[1]+b[3])/2),dx=marginM/metresEast((b[1]+b[3])/2);
+  // ACROSS 180° (0.215): the extent as RFC 7946 writes it, west greater than east, and the request made of the two boxes
+  // either side; the plain least and greatest longitude asked Overpass for a band round the whole world.
+  const b=geometryExtent(boundary),dy=marginM/metresNorth((b[1]+b[3])/2),dx=marginM/metresEast((b[1]+b[3])/2);
   const bounds=[b[0]-dx,b[1]-dy,b[2]+dx,b[3]+dy];
+  const boxes=extentBoxes(boundary).map(([w,s,e,n])=>[Math.max(-180,w-dx),s-dy,Math.min(180,e+dx),n+dy] as Bounds);
   // **No span cap.** A fixed 6 km envelope stood here and refused a study area for its EXTENT,
   // before anything about the download had been measured. It was the last of the four numbers the
   // 2026-10-13 measurement set out to reconcile: `maxBytes` and `maxFeatures` were derived from the
@@ -287,12 +295,11 @@ export function osmQuery(boundary:Boundary,marginM:number,mode:NetworkTravelMode
   //
   // The coordinate checks stay. They catch a boundary that is not on Earth, which is a different
   // thing from one that is large.
-  const span=(bounds[2]-bounds[0])*metresEast((b[1]+b[3])/2),height=(bounds[3]-bounds[1])*metresNorth((b[1]+b[3])/2);
-  if(bounds.some(v=>!Number.isFinite(v))||bounds[0]<-180||bounds[2]>180||Math.abs(bounds[1])>80||Math.abs(bounds[3])>80)
+  const span=(bounds[0]>bounds[2]?bounds[2]+360-bounds[0]:bounds[2]-bounds[0])*metresEast((b[1]+b[3])/2),height=(bounds[3]-bounds[1])*metresNorth((b[1]+b[3])/2);
+  if(bounds.some(v=>!Number.isFinite(v))||boxes.some(x=>x[0]<-180||x[2]>180)||Math.abs(bounds[1])>80||Math.abs(bounds[3])>80)
     throw new Error('The study area\'s bounds are not usable coordinates, so no request was made. '
       +'Longitude must be within 180 degrees and latitude within 80, which is where these filters have been measured.');
   if(!(span>0)||!(height>0))throw new Error('The study area has no width or no height, so there is nothing to download.');
-  const [w,s,e,n]=bounds;
   // Complete ways and referenced nodes preserve edge topology at the envelope. `>;` recurses to
   // every node of the selected ways, so topology survives at the boundary.
   //
@@ -311,12 +318,11 @@ export function osmQuery(boundary:Boundary,marginM:number,mode:NetworkTravelMode
   // The service's own default is the right budget; what protects this client is the streaming byte
   // cap below, which is a real limit on a real quantity.
   const highways=filter.highways.join('|');
-  const query=`[out:json][timeout:25];way["highway"~"^(${highways})$"]`
-    +`(${s.toFixed(7)},${w.toFixed(7)},${n.toFixed(7)},${e.toFixed(7)});out body qt;>;out skel qt;`
+  const query=`[out:json][timeout:25];${waysIn(highways,boxes)}out body qt;>;out skel qt;`
     +`node._["barrier"];out tags qt;`;
   // The mode is IN the query text, which is the cache key, so a driving download can never be
   // served a walking graph that was cached for the same bounds.
-  return {query,bounds,marginM,mode};
+  return {query,bounds,boxes,marginM,mode};
 }
 /** ASK WHAT IT WOULD COST, BEFORE ASKING FOR IT.
  *
@@ -359,15 +365,14 @@ export async function countWays(url:string,query:string,fetcher:typeof fetch,sig
 }
 export function countQuery(boundary:Boundary,marginM:number,mode:NetworkTravelMode='walking'){
   const request=osmQuery(boundary,marginM,mode);
-  const [w,s,e,n]=request.bounds,filter=modeFilter(mode).highways.join('|');
+  const filter=modeFilter(mode).highways.join('|');
   // `>;` BEFORE THE COUNT, so what is counted is what would be SENT. The count asked for ways
   // alone, and a download returns the ways plus every node they reference -- which is most of the
   // bytes. A ways-only count could therefore sit well inside every limit for an area whose
   // response is 60 MB, which is exactly what happened on 2026-10-21. Recursing costs the service
   // more than counting ways and far less than serializing the result, and the count still returns
   // in one request whose timeout is its own.
-  return {...request,query:`[out:json][timeout:25];way["highway"~"^(${filter})$"]`
-    +`(${s.toFixed(7)},${w.toFixed(7)},${n.toFixed(7)},${e.toFixed(7)});>;out count;`};
+  return {...request,query:`[out:json][timeout:25];${waysIn(filter,request.boxes)}>;out count;`};
 }
 /** The number of ways the query would return, or null when the answer is not a count. */
 export function readOverpassCount(raw:unknown):number|null{

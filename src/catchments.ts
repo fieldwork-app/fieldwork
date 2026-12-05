@@ -9,7 +9,7 @@ type ClipPolygon=[number,number][][];
 type ClipMultiPolygon=ClipPolygon[];
 import type {Boundary,PointCollection,PointFeature,Position,WorkflowNode,NodeDefinition} from './types.js';
 import type {Receipt} from './results.js';
-import {geometryBounds} from './study-area.js';
+import {geometryExtent} from './study-area.js';
 import {pointRelation} from './spatial-predicates.js';
 import {prepareEdges} from './network-edges.js';
 
@@ -401,7 +401,7 @@ export function validateCatchmentNode(n:WorkflowNode){
 }
 export function metric(zone:number,hemisphere:string){
   const definition=`+proj=utm +zone=${zone} ${hemisphere==='south'?'+south ':''}+datum=WGS84 +units=m +no_defs`,p=proj4('EPSG:4326',definition),central=zone*6-183;
-  return {crs:`EPSG:${hemisphere==='south'?32700+zone:32600+zone}`,forward:(c:Position):Position=>{if(!coordinate(c)||Math.abs(c[0]-central)>6||(hemisphere==='north'?c[1]<0:c[1]>0))throw new Error('Coordinates fall outside this prototype’s UTM zone/hemisphere guard. Choose the appropriate metric CRS.');return p.forward(c);},inverse:(c:Position):Position=>p.inverse(c)};
+  return {crs:`EPSG:${hemisphere==='south'?32700+zone:32600+zone}`,forward:(c:Position):Position=>{if(!coordinate(c)||Math.abs(((c[0]-central)%360+540)%360-180)>6||(hemisphere==='north'?c[1]<0:c[1]>0))throw new Error('Coordinates fall outside this prototype’s UTM zone/hemisphere guard. Choose the appropriate metric CRS.');return p.forward(c);},inverse:(c:Position):Position=>p.inverse(c)};
 }
 const dist=(a:Position,b:Position)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 
@@ -492,7 +492,9 @@ function halfPlane(ring:Position[],a:Position,b:Position){
 export function voronoi(input:PointCollection,area:Boundary,zone:number,hemisphere:string):Polygons{
   const fs=sites(input),m=metric(zone,hemisphere),xy=fs.map(f=>m.forward(f.geometry!.coordinates));
   for(let i=0;i<xy.length;i++)for(let j=0;j<i;j++)if(dist(xy[i],xy[j])<.001)throw new Error('Coincident sites need an explicit merge or tie policy before Voronoi.');
-  const bounds=geometryBounds(area),corners=[[bounds[0],bounds[1]],[bounds[2],bounds[1]],[bounds[2],bounds[3]],[bounds[0],bounds[3]]].map(m.forward);
+  // ACROSS 180° (0.215): the corners of the extent, west greater than east where it crosses, so the envelope is the
+  // area's and not the world's; the projection takes a longitude either side of 180° as the short way round.
+  const bounds=geometryExtent(area),corners=[[bounds[0],bounds[1]],[bounds[2],bounds[1]],[bounds[2],bounds[3]],[bounds[0],bounds[3]]].map(m.forward);
   if(dist(corners[0],corners[2])>50000)throw new Error('Voronoi prototype reporting extent must be under 50 km across.');
   const xs=corners.map(c=>c[0]),ys=corners.map(c=>c[1]),left=Math.min(...xs)-100,right=Math.max(...xs)+100,bottom=Math.min(...ys)-100,top=Math.max(...ys)+100;
   const features:Catchment[]=fs.flatMap((f,i)=>{let ring:Position[]=[[left,bottom],[right,bottom],[right,top],[left,top]];for(let j=0;j<xy.length&&ring.length;j++)if(i!==j)ring=halfPlane(ring,xy[i],xy[j]);return ring.length<3?[]:[{id:f.id,siteId:f.id,name:f.properties.name,geometry:{type:'Polygon' as const,coordinates:[[...ring,ring[0]].map(m.inverse)]}}];});

@@ -30,7 +30,7 @@ import type {Boundary,LineLayer,PointCollection,Position,WorkflowNode} from './t
 import type {Catchment,Polygons} from './catchments.js';
 import {metric} from './catchments.js';
 import {ringAreaM2} from './convex-hull.js';
-import {geometryBounds,geometryByReference} from './study-area.js';
+import {geometryBounds,geometryExtent,extentCentre,geometryByReference} from './study-area.js';
 import {validateBuffer} from './area-buffer.js';
 
 /** Turf's `steps` is per quadrant. Measured 2026-10-09 at a 5 km radius: 8 steps gives 32 vertices and 99.36% of the
@@ -100,6 +100,8 @@ const methodOf=(sources:readonly {geometry:unknown}[]):string=>{
 /** The span of everything drawn, in degrees, for the scattered-buffers note. */
 export const spanOf=(geometries:readonly Boundary[]):number=>{
   let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+  // ACROSS 180° (0.215): one geometry's span is its extent's, west to east the short way; several are spanned as before.
+  if(geometries.length===1){const [a,b,c,d]=geometryExtent(geometries[0]!);return Math.max(a>c?c+360-a:c-a,d-b);}
   for(const g of geometries){const [a,b,c,d]=geometryBounds(g);
     if(a<xmin)xmin=a;if(b<ymin)ymin=b;if(c>xmax)xmax=c;if(d>ymax)ymax=d;}
   return Math.max(xmax-xmin,ymax-ymin);
@@ -126,8 +128,12 @@ export function dissolve(buffered:readonly Buffered[],zone:number,hemisphere:'no
  *  never had a zone setting and adding one to buffer a circle would be a question with no bearing on the answer. */
 export const zoneFor=(geometries:readonly Boundary[]):{zone:number;hemisphere:'north'|'south'}=>{
   let x=0,y=0,n=0;
-  for(const g of geometries){const [a,b,c,d]=geometryBounds(g);x+=(a+c)/2;y+=(b+d)/2;n++;}
-  const lon=n?x/n:0,lat=n?y/n:0;
+  // THE MIDDLE OF EACH EXTENT, across 180° the short way (0.215): the middle of −180 and 180 was 0°, the Gulf of Guinea.
+  // Averaged as directions, so two near 180° either side do not average to 0° either.
+  let east=0,north=0;
+  for(const g of geometries){const [lon,lat]=extentCentre(g),r=lon*Math.PI/180;east+=Math.sin(r);north+=Math.cos(r);y+=lat;n++;}
+  x=Math.atan2(east,north)*180/Math.PI;
+  const lon=n?x:0,lat=n?y/n:0;
   return {zone:Math.min(60,Math.max(1,Math.floor((lon+180)/6)+1)),hemisphere:lat<0?'south':'north'};
 };
 

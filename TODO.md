@@ -316,7 +316,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      or repeated class, or a kept class no longer in the table is said in the step's Result and in the dialog, and
      recorded in the receipt as a data issue about the class table; never refused. Not done: the run's canvas alert,
      whose words are about rules reading records, so it is not used for a class table. Study areas that cross the antimeridian (a box
-     from -180 to 180 today). The review's remaining findings: service-worker-3 and 5 to 7, parser-8 and 9, worker-4 and
+     from -180 to 180 today). **Done 2026-12-04** as [an audit](docs/audits/antimeridian-study-areas.md): the extent as RFC 7946
+     writes it; the street network's request, count and tiles, the buffer's zone, the suggested UTM zone, the metric
+     projection and the Voronoi envelope now hold an area across 180°. Not done: the maps, which draw each side at its own
+     edge of the world, and rasters stored past 180°. The review's remaining findings: service-worker-3 and 5 to 7, parser-8 and 9, worker-4 and
      8 to 12, encryption-4 and 5, each with a failing test first. **A workflow imported into a project joins it**
      (found 2026-12-04 while fixing Copilot's review of #20; the practitioner: *"Fix in 0.215"*): a workflow file carrying
      a project id but no workflow key is opened under that project yet is in none of its workflows, so its run never
@@ -553,7 +556,7 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   ring outside its boundary, a part inside another, edges that cross), among them Australia, Japan, Indonesia, Italy,
   Tanzania and Ireland, mostly from geoBoundaries' simplification. **Done 2026-12-01** (the practitioner chose it): an
   outline still as published has its structure and coordinates checked, and nothing written for a drawn one. **Left:**
-  what a study area that crosses the antimeridian does to the steps reading its extent (a box from −180 to 180).
+  what a study area that crosses the antimeridian does to the steps reading its extent (a box from −180 to 180). **Done 2026-12-04** for the steps that compute from it ([the audit](docs/audits/antimeridian-study-areas.md)); the maps are not.
 - **An audit of widget features exercised and not exercised by the worked examples** (the practitioner, 2026-12-01:
   *"An audit of exercised and unexercised widget features based on existing worked examples. We need to find out why we
   have unexercised features."*). An audit, in `docs/audits/`. What is measured today is coarser: `npm run usage:widgets`
