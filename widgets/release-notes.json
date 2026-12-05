@@ -5,6 +5,7 @@
   "added",
   "changed",
   "feature",
+  "fix",
   "fixed",
   "initial",
   "major",
@@ -411,6 +412,10 @@
     {
      "kind": "feature",
      "description": "The country outline a study area carries is drawn as the map chooses, in Configure… under Country outline: a dashed, solid or dotted line, thin, medium or thick, in any colour, with or without a shade over the country, on the static and the interactive map. Left alone it is drawn as before, grey, dashed and thin."
+    },
+    {
+     "kind": "fix",
+     "description": "Configure…'s preview draws a map of a study area and a street network together. It had said \"The preview could not be drawn: Cannot read properties of undefined (reading 'min')\": the preview's one drawing surface reached the map after the study area it was to draw."
     }
    ],
    "breaking": false,
