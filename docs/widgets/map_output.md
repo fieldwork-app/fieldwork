@@ -1,6 +1,6 @@
 # Map
 
-_Created 2026-10-14 · Updated 2026-12-04_
+_Created 2026-10-14 · Updated 2026-12-05_
 
 **An output widget.** It draws what your workflow produced. It computes nothing, changes
 nothing and decides nothing — if a number looks wrong on the map, the step that produced it is
@@ -153,7 +153,8 @@ being rewritten by every run.
 A map's title, subtitle or source note may say **{country}**, **{units}**, **{unit}** or **{census}**. Each is
 filled from the workflow where the figure is drawn: the study area's country, what its units are called (stated on the
 study area, or its boundary's own name for them), and the year of a census read from **Census tables**. A copy of the
-workflow over another country reads that country. A word the workflow does not state is written as such, for example
+workflow over another country reads that country. An area across a border reads every country, for example *South
+Sudan and Democratic Republic of the Congo*. A word the workflow does not state is written as such, for example
 *[country not stated]*, never guessed. The dialog says what each reads here.
 
 ## What it will not do

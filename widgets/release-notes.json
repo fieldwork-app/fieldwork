@@ -831,6 +831,14 @@
     {
      "kind": "added",
      "description": "Add to the area: the units chosen are added to the area already there, from another country or level, each part keeping its own boundary’s source and licence. The receipt cites every boundary and the Inspector names every country."
+    },
+    {
+     "kind": "feature",
+     "description": "Remove from the area: each unit in the area is listed, and the ticked ones are removed with every part of theirs. A level no unit is left from goes with them, its source and licence too. At least one unit stays."
+    },
+    {
+     "kind": "feature",
+     "description": "The area a step receives states its countries, and each unit its own level's country. A figure's {country} names every country of the area, and {units} each level's own name for its units."
     }
    ],
    "breaking": false,

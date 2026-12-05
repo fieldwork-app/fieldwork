@@ -9,7 +9,7 @@ import {polygonAreaM2} from './earth.js';
 import {buffer as turfBuffer} from '@turf/buffer';
 import * as polygonClipping from 'polyclip-ts';
 import asset from '../assets/natural-earth-110m-countries.json';
-import {browserFetchableUrl,countryOfArea,iso3Of} from './boundary-source.js';
+import {browserFetchableUrl} from './boundary-source.js';
 
 type Ring=[number,number][];
 type Rings=Ring[][];
@@ -18,21 +18,8 @@ interface CountriesAsset {version:string; licence:string; notForFraming:string; 
 export const NATURAL_EARTH_COUNTRIES=asset as unknown as CountriesAsset;
 export const CANDIDATE_MARGIN_KM=10;
 
-const ISO3=/^[A-Z]{3}$/;
 
-/** Every country the study area states, in the order stated. A workflow saved with one `country` reads as a list of
- *  one; an area acquired as administrative units states its boundary's own. */
-export function countriesOfArea(params?:{countries?:unknown;country?:string;boundary?:{boundaryID?:string;provenance?:{boundaryID?:string};levels?:{boundaryID?:string}[]}}|null):string[]{
-  if(Array.isArray(params?.countries)){
-    const listed=params!.countries.filter((c):c is string=>typeof c==='string'&&ISO3.test(c));
-    if(listed.length)return [...new Set(listed)];
-  }
-  // AN AREA ACROSS A BORDER (0.215) states each level's country, in the order the levels were taken.
-  const levels=(params?.boundary?.levels??[]).map(l=>iso3Of(l)).filter((c):c is string=>!!c);
-  if(levels.length&&!(params?.country&&ISO3.test(params.country)))return [...new Set(levels)];
-  const one=countryOfArea(params as {country?:string;boundary?:{boundaryID?:string;provenance?:{boundaryID?:string}}});
-  return one?[one]:[];
-}
+export {countriesOfArea} from './boundary-source.js';
 
 /** A Polygon or MultiPolygon as polyclip's rings. */
 function ringsOf(geometry:{type:string;coordinates:unknown}):Rings{

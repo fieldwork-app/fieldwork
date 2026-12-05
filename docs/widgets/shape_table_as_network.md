@@ -1,6 +1,6 @@
 # Shape as a network
 
-_Created 2026-12-04 · Updated 2026-12-04_
+_Created 2026-12-04 · Updated 2026-12-05_
 
 ## What it does
 

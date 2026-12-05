@@ -40,8 +40,12 @@ const open=async page=>{
 const taking=page=>async(country,unit)=>{
     await page.locator('#area-iso').fill(country);
     await page.locator('#area-adm').selectOption('ADM1');
+    // A level checked again keeps its last list on screen until the new one replaces it: wait for this check's own
+    // "units ready", or the unit is chosen from the list about to go.
+    await page.locator('#area-boundary-status').evaluate(el=>{el.textContent='';});
     await page.locator('#area-boundary-check').click();
-    await expect(page.locator('#area-boundary-units')).toBeVisible({timeout:20000});
+    await expect(page.locator('#area-boundary-status')).toContainText('units ready',{timeout:20000});
+    await expect(page.locator('#area-boundary-units')).toBeVisible();
     await expect(page.locator('#area-boundary-pick option')).toHaveCount(2);
     await page.locator('#area-boundary-pick').selectOption({label:unit});
 };
@@ -103,5 +107,46 @@ test('a second unit of the same country and level is added too', async({page})=>
   expect(saved.geometry.coordinates).toHaveLength(2);
   expect(saved.boundary.units.map(u=>u.name)).toEqual(['Haut-Uele','Ituri']);
   expect(saved.boundary.levels).toBeUndefined();
+  expect(errors).toEqual([]);
+});
+
+/* REMOVED FROM THE AREA (0.215). The practitioner, 2026-12-05: "For study area with selected units we should be able to
+ * remove some of what we added if the study ends up being too big." Units could be added and not taken out. Each unit
+ * in the area is listed; the ticked ones are removed with every part of theirs, and a level no unit is left from goes
+ * with them, its source and licence too. */
+test('units are removed from the area, and a level none is left from goes with them', async({page})=>{
+  const errors=collectPageErrors(page);
+  await stub(page);await open(page);const take=taking(page);
+  await take('Democratic Republic of the Congo','Haut-Uele');
+  await page.locator('#area-boundary-use').click();
+  await expect(page.locator('#area-held')).toBeHidden();
+  await take('South Sudan','Western Equatoria');
+  await page.locator('#area-boundary-add').click();
+  await take('Democratic Republic of the Congo','Ituri');
+  await page.locator('#area-boundary-add').click();
+  const held=page.locator('#area-held');
+  await expect(held.locator('label')).toHaveCount(3);
+  expect((await held.locator('label').allInnerTexts()).map(t=>t.trim().split(' · ')[0]))
+    .toEqual(['Haut-Uele','Western Equatoria','Ituri']);
+  // None ticked, then all ticked: neither removes anything.
+  await page.locator('#area-boundary-remove').click();
+  await expect(page.locator('#area-boundary-terms')).toContainText('Tick the units to remove');
+  for(const box of await held.locator('input[type="checkbox"]').all())await box.check();
+  await page.locator('#area-boundary-remove').click();
+  await expect(page.locator('#area-boundary-terms')).toContainText('At least one unit stays');
+  for(const box of await held.locator('input[type="checkbox"]').all())await box.uncheck();
+  await held.getByLabel(/Western Equatoria/).check();
+  await page.locator('#area-boundary-remove').click();
+  await expect(page.locator('#area-boundary-terms')).toContainText('Haut-Uele, Ituri');
+  await expect(page.locator('#area-boundary-terms')).not.toContainText('Western Equatoria');
+  await page.locator('#area-apply').click();
+  const saved=await storedArea(page);
+  expect(saved.geometry.coordinates).toHaveLength(2);
+  const b=saved.boundary;
+  expect(b.units.map(u=>[u.name,u.level??0])).toEqual([['Haut-Uele',0],['Ituri',0]]);
+  expect(b.levels).toBeUndefined();
+  expect(b.licence).not.toMatch(/Open Database License/);
+  expect(b.unitName).toBe('Haut-Uele, Ituri');
+  await expect(page.locator('#area-countries-sentence')).not.toContainText('SSD');
   expect(errors).toEqual([]);
 });

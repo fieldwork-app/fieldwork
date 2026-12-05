@@ -263,6 +263,7 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
   function refresh(){
     if(aboutDraft&&about&&aboutState()!==aboutKey)drawAbout();
     const add=document.querySelector<HTMLButtonElement>('#area-boundary-add');if(add)add.hidden=!(acquired&&geometry);
+    drawHeld();
     $('#area-feedback').classList.remove('clip-preview-error');$('#area-feedback').setAttribute('role','status');if(previewStatus)previewStatus.textContent='Draw a valid boundary to preview the clip.';
     shapes.clearLayers();handles.clearLayers();
     $('#area-geojson').textContent=geometry?geometryPreview(geometry):'No geometry selected.';
@@ -963,6 +964,59 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
     $('#area-boundary-terms').textContent=`${named.map(u=>u.name).join(', ')} \u00b7 ${named.length} units as published, `
       +`from ${levels.map(l=>`${l.boundaryID} (${l.source}, ${l.licence})`).join(' and ')}`;
   })();};
+  /** REMOVED FROM THE AREA (0.215). The practitioner, 2026-12-05: "For study area with selected units we should be able
+   *  to remove some of what we added if the study ends up being too big." Each unit in the area is listed once; the
+   *  ticked ones go with every part of theirs, and a level no unit is left from goes with them, its source and licence
+   *  too. At least one unit stays: an area is started again with Use. */
+  function heldUnits(){
+    if(!acquired||!geometry)return [];
+    const levels=acquired.levels??[levelOf(acquired)];
+    return [...new Map(unitsOf(acquired,geometry).map(u=>[`${u.level??0} ${u.id}`,{key:`${u.level??0} ${u.id}`,name:u.name,
+      level:levels[u.level??0]}])).values()];
+  }
+  function drawHeld(){
+    const box=document.querySelector<HTMLElement>('#area-held');if(!box)return;
+    const units=heldUnits();box.hidden=units.length<2;
+    if(box.hidden)return;
+    const list=box.querySelector<HTMLElement>('#area-held-list')!;
+    const ticked=new Set([...list.querySelectorAll<HTMLInputElement>('input:checked')].map(i=>i.value));
+    list.innerHTML=units.map((u,i)=>`<label class="check"><input type="checkbox" id="area-held-${i}" value="${esc(u.key)}"${ticked.has(u.key)?' checked':''}> `
+      +`${esc(u.name)} \u00b7 ${esc(u.level?.boundaryID??'')}</label>`).join('');
+  }
+  $('#area-boundary-remove').onclick=()=>{
+    if(!acquired||!geometry)return;
+    const gone=new Set([...document.querySelectorAll<HTMLInputElement>('#area-held-list input:checked')].map(i=>i.value));
+    const held=heldUnits();
+    if(!gone.size){refuse('Tick the units to remove.');return;}
+    if(held.every(u=>gone.has(u.key))){refuse('At least one unit stays in the area. To start again, use the units you want.');return;}
+    const levels=acquired.levels??[levelOf(acquired)];
+    const parts=partsOf(geometry),units=unitsOf(acquired,geometry).map(u=>({...u,level:u.level??0}));
+    const keep=units.map(u=>!gone.has(`${u.level} ${u.id}`));
+    const used=[...new Set(units.filter((_,i)=>keep[i]).map(u=>u.level))].sort((a,b)=>a-b);
+    const nextLevels=used.map(l=>levels[l]!),renumber=new Map(used.map((l,i)=>[l,i]));
+    const kept=units.filter((_,i)=>keep[i]).map(u=>({...u,level:renumber.get(u.level)!}));
+    const keptParts=parts.filter((_,i)=>keep[i]);
+    const next:Boundary=keptParts.length>1?{type:'MultiPolygon',coordinates:keptParts}:{type:'Polygon',coordinates:keptParts[0]!};
+    const named=[...new Map(kept.map(u=>[`${u.level} ${u.id}`,u])).values()];
+    const names=new Set(kept.flatMap(u=>[u.id,u.name]));
+    const repairs=(acquired.repairs??[]).filter(r=>names.has(r.unit));
+    const distinct=(values:string[])=>[...new Set(values.filter(Boolean))].join('; ');
+    const first=nextLevels[0]!;
+    const one=nextLevels.length===1;
+    acquired={...acquired,boundaryID:first.boundaryID,
+      source:one?first.source:distinct(nextLevels.map(l=>l.source)),licence:one?first.licence:distinct(nextLevels.map(l=>l.licence)),
+      licenceSource:one?first.licenceSource:distinct(nextLevels.map(l=>l.licenceSource)),yearRepresented:first.yearRepresented,
+      canonical:first.canonical,retrievedFrom:first.retrievedFrom,retrievedAt:first.retrievedAt,
+      unitID:named.map(u=>u.id).join(' '),unitName:named.map(u=>u.name).join(', '),
+      units:one?kept.map(({level:_,...u})=>u):kept,levels:one?undefined:nextLevels,
+      vertices:keptParts.reduce((n,rings)=>n+rings.reduce((m,r)=>m+r.length-1,0),0)+repairs.length,
+      repairs:repairs.length?repairs:undefined,publishedHash:boundaryFingerprint(next)};
+    if(first.cartographic)acquired.cartographic=first.cartographic;else delete acquired.cartographic;
+    for(const k of ['levels','repairs'] as const)if(acquired[k]===undefined)delete acquired[k];
+    geometry=next;refresh();fit();
+    $('#area-boundary-terms').textContent=`${named.map(u=>u.name).join(', ')} \u00b7 ${named.length} unit${named.length===1?'':'s'} as published, `
+      +`from ${nextLevels.map(l=>`${l.boundaryID} (${l.source}, ${l.licence})`).join(' and ')}`;
+  };
   $('#area-fit').onclick=fit;
   name.oninput=refresh;
   /** Applying a published boundary is SLOW and was silent.

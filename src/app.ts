@@ -2507,6 +2507,13 @@ function renderInspector(){
       if(heading)heading.after(block);else if(slot)slot.append(block);else if(first)first.after(block);else anchor.prepend(block);
     }
   }
+  // WHAT THIS STEP CARRIES, COUNTED (0.215; the practitioner, 2026-12-05: "for inspector panels can we make it show
+  // counts of what it carries? Example 1,000 points, 20 polygons, 200 rows, etc?"): first in Result, from the last run,
+  // and only while that run stands for the workflow.
+  {const count=!dirty?result?.carried?.[n.id]:undefined;const anchor=$('#inspector-content').querySelector('.inspector-body')??$('#inspector-content');
+    if(count&&anchor){const line=document.createElement('p');line.className='standard-carried';line.dataset.carried='';line.textContent=`Carries ${count}`;
+      const heading=anchor.querySelector('[data-standard-section="result"] > h3'),first=anchor.querySelector(':scope > .description');
+      if(heading)heading.after(line);else if(first)first.after(line);else anchor.prepend(line);}}
   if(n.type==='deduplicate_points')dedupInspector.wire(n,dedupKit(),document);
   if(Object.hasOwn(OUTBREAK_STEP_INSPECTORS,n.type))(OUTBREAK_STEP_INSPECTORS[n.type as keyof typeof OUTBREAK_STEP_INSPECTORS] as OwnInspector<NodeType>).wire(n as never,outbreakKit(),document);
   if(n.type==='search_satellite_catalog')searchCatalogInspector.wire(n,inspectorKit(),document);

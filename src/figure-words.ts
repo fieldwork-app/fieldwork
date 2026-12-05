@@ -10,7 +10,7 @@
  *  Each is filled where the figure is drawn, so a copy of the workflow over another country reads that country. Nothing
  *  is guessed: a word the workflow does not state is written as the gap it is, "[country not stated]". */
 import type {Workflow,WorkflowNode} from './types.js';
-import {countryName,countryOfArea} from './boundary-source.js';
+import {countryName} from './boundary-source.js';
 import {countriesOfArea} from './area-countries.js';
 import censusCatalogue from '../examples/census-tables/catalogue.json';
 
@@ -39,10 +39,13 @@ export function figureWordsOf(workflow:Workflow):FigureWords{
   const areas=workflow.nodes.filter((n):n is WorkflowNode<'study_area'>=>n.type==='study_area');
   const countries=new Set<string>(),unitNames=new Set<string>();
   for(const a of areas){
-    const p=a.params as {boundary?:{boundaryID?:string;canonical?:string;provenance?:{boundaryID?:string}};countries?:string[];country?:string;unitName?:string};
-    const acquired=countryOfArea({boundary:p.boundary});
-    for(const iso of acquired?[acquired]:countriesOfArea(p))countries.add(iso);
-    const named=p.unitName?.trim()||levelName(p.boundary?.canonical);
+    const p=a.params as {boundary?:{boundaryID?:string;canonical?:string;provenance?:{boundaryID?:string};levels?:{boundaryID?:string;canonical?:string}[]};
+      countries?:string[];country?:string;unitName?:string};
+    // An area across a border states each level's country, and each level its own name for its units (0.215).
+    const acquired=countriesOfArea({boundary:p.boundary});
+    for(const iso of acquired.length?acquired:countriesOfArea(p))countries.add(iso);
+    const levelNames=[...new Set((p.boundary?.levels??[p.boundary]).map(l=>levelName(l?.canonical)).filter((n):n is string=>!!n))];
+    const named=p.unitName?.trim()||(levelNames.length?levelNames.join(', '):undefined);
     if(named)unitNames.add(named);
   }
   const units=unitNames.size===1?unitWords([...unitNames][0]!):undefined;

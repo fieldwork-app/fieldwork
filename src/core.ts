@@ -1,4 +1,5 @@
 import {validatePresentation} from './table-presentation.js';
+import {carried} from './carried.js';
 import {keptSearchProblem} from './literature-sources.js';
 import {readPinPhotos} from './pin-photos.js';
 import {staticMapFrame} from './static-map.js';
@@ -1395,7 +1396,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
   const relations:Record<string,RelateOutcome>={};
   // WHAT A PROCESS STEP MADE, in a few numbers, for its Inspector's Result: only output steps keep their values after a
   // run, and a step's Result must not say "not run" of a step that ran (2026-11-22).
-  const stepSummaries:Record<string,StepSummary>={};
+  const stepSummaries:Record<string,StepSummary>={},carriedBy:Record<string,string>={};
   /** WHAT EACH STEP COMPUTED, named, for the dialogs downstream (2026-11-24). See `computed` in results.ts for why.
    *  Only layers of named geometry, and only while they are small enough to be worth naming one by one. */
   const computed:Record<string,{features:{name:string;geometry:{type:string;coordinates:unknown}}[];total:number}>={};
@@ -1694,7 +1695,8 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
     {const reading=workflow.readWide?.[node.id],made=value as {kind?:string;keys?:string[]}|undefined;
       if(reading&&made?.kind==='data-table'&&made.keys?.includes(reading.measureKey))
         value={...made,shownWide:{measureKey:reading.measureKey,subjectKeys:reading.subjectKeys}} as typeof value;}
-    values.set(node.id,value);{remember(node,value);const summary=summarizeStep(node,value);if(summary)stepSummaries[node.id]=summary;}trace.push({nodeId:node.id,type:node.type,milliseconds:performance.now()-begin});
+    values.set(node.id,value);{remember(node,value);const summary=summarizeStep(node,value);if(summary)stepSummaries[node.id]=summary;
+      const count=carried(value);if(count)carriedBy[node.id]=count;}trace.push({nodeId:node.id,type:node.type,milliseconds:performance.now()-begin});
     // A RASTER IS LET GO once every step that reads it has run (2026-11-13): three national windows at 100 m held to the
     // end of Botswana's run stalled the tab, and nothing after the steps reading a raster reads it again. A step showing it,
     // a map, holds its own reference.
@@ -1801,6 +1803,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
     ...(Object.keys(linkages).length?{linkages}:{}),
     ...(Object.keys(relations).length?{relations}:{}),
     ...(Object.keys(stepSummaries).length?{stepSummaries}:{}),
+    ...(Object.keys(carriedBy).length?{carried:carriedBy}:{}),
     ...(Object.keys(computed).length?{computed}:{}),
     ...(Object.keys(joins).length?{joins}:{}),
     ...(Object.keys(relateShifts).length?{relateShifts}:{}),
