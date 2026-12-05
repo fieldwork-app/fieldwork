@@ -1,13 +1,13 @@
 # Calculate area
 
-_Created 2026-11-20 · Updated 2026-12-01_
+_Created 2026-11-20 · Updated 2026-12-04_
 
 **How large the study area is.** The denominator of a density, in the unit you choose.
 
 ## What it does
 
-It measures the study area on the curved Earth, not on the flat map: Turf's spherical polygon area, with a mean
-Earth radius of 6,371,008.8 m. It passes the same study area on, with its size attached, so a later step or a map
+It measures the study area on the curved Earth, not on the flat map: its area on the WGS84 ellipsoid, the shape GPS
+uses for the Earth, with each edge the shortest path over it (Karney's method, from GeographicLib). It passes the same study area on, with its size attached, so a later step or a map
 can state it.
 
 ## What you connect

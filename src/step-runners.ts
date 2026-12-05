@@ -5,10 +5,10 @@ import type {StepRunner} from './core.js';
 import {runLineInput,runMapImageInput,runPointInput,runPolygonInput,runStudyArea,runTableInput} from './run-inputs.js';
 import {runBufferPoint,runCatchmentSteps,runClipPointsToArea,runFillInteriorGaps,runFindHealthFacilities,runGeomask,runJoinTableToArea,runMeanCenter,runMeasureArea,runMeasureDistance,runPointGrid,runReachableCorridor,runReachableNodes,runSnapToNetwork,runSummarizeCombinedArea,runSummarizeHull,runTravelOverGround,runTravelTimeBand} from './run-spatial.js';
 import {runClipRaster,runFindSatelliteProducts,runRasterInput,runSampleRaster,runSearchSatelliteCatalog} from './run-raster.js';
-import {runAppendRows,runDeduplicatePoints,runFindLiteratureForTerms,runAppraiseWorks,runAppraisedWorksTable,runGroupTable,runMapTermsToVocabulary,runRelateTable,runSelectRows} from './run-tables.js';
+import {runAppendRows,runDeduplicatePoints,runFindLiteratureForTerms,runAppraiseWorks,runAppraisedWorksTable,runShapeTableAsNetwork,runGroupTable,runMapTermsToVocabulary,runRelateTable,runSelectRows} from './run-tables.js';
 import {runApplyRuleset} from './run-ruleset.js';
 import {runCaseSeries,runDetectUnusualCounts,runRate,runRegression,runSpaceTimeScan,runStudyDesign,runTransmissionChains,runTwoByTwo} from './run-epidemiology.js';
-import {runChartOutput,runMapOutput,runTableOutput} from './run-outputs.js';
+import {runChartOutput,runMapOutput,runNetworkOutput,runTableOutput} from './run-outputs.js';
 
 export const STEP_RUNNERS:{[T in NodeType]?:StepRunner<T>}={
   point_input:runPointInput,
@@ -49,6 +49,7 @@ export const STEP_RUNNERS:{[T in NodeType]?:StepRunner<T>}={
   find_literature_for_terms:runFindLiteratureForTerms,
   appraise_works:runAppraiseWorks,
   appraised_works_table:runAppraisedWorksTable,
+  shape_table_as_network:runShapeTableAsNetwork,
   relate_table:runRelateTable,
   group_table:runGroupTable,
   append_rows:runAppendRows,
@@ -64,6 +65,7 @@ export const STEP_RUNNERS:{[T in NodeType]?:StepRunner<T>}={
   rate:runRate,
   case_series:runCaseSeries,
   chart_output:runChartOutput,
+  network_output:runNetworkOutput,
   map_output:runMapOutput,
   table_output:runTableOutput,
 };

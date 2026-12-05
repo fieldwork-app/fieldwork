@@ -27,7 +27,9 @@ export interface Sample {id:string; name:string; coordinates:Position; attribute
  *  `minutes` is filled only by `travel_time`, never by `nearest`. It is a derived measure under a
  *  stated assumption -- a straight-line distance walked at a constant speed -- and not a unit of
  *  distance, which is why it is a separate step and not a third value of `unit`. */
-export interface NearestRow {id:string; name:string; coordinates:Position|null; distance:number|null; unit:DistanceUnit; center:Sample|null; reason?:string; minutes?:number|null; attributes?:Record<string,Scalar>}
+export interface NearestRow {id:string; name:string; coordinates:Position|null; distance:number|null; unit:DistanceUnit; center:Sample|null; reason?:string; minutes?:number|null; attributes?:Record<string,Scalar>;
+  /** Along the streets (0.215): the three route distance legs, in the row's unit (docs/glossary.md#route-distance-legs). */
+  legs?:{d1:number;d2:number;d3:number}}
 export interface LayerSummary {sourceNodeId:string; label:string; count:number; port?:string}
 export interface PointRow {id:string; recordId:string; sourceNodeId:string; layerLabel:string; attributeTypes:Record<string,AttributeType>; name:string; attributes:Record<string,Scalar>; coordinates:Position|null}
 /** `fill` is the class the map RESOLVED this row to, by its own fillEncoding. The renderer draws
@@ -42,7 +44,7 @@ export interface CoverageRow extends MapRow {excluded:boolean; exclusionReason:s
  *  tell which is Streatham, which is why nothing could join a table to a study area: the names
  *  existed, in `BoundaryProvenance`, and stopped at the node. Index-aligned with the parts of
  *  `boundary` when it is a MultiPolygon. */
-export interface AreaValue {boundary:Boundary; /** The country outline the study area carries, for context: drawn, never measured against (2026-11-23). */ contextOutline?:Boundary; units?:{id:string;name:string;code?:string}[]; areaId:string; geometryId:string; label:string; spatialReference?:SpatialReference; areaFacts?:string; measurement?:Measurement; bounds?:Bounds; ready?:boolean; source?:string; dataset?:string; kind?:'study-area'; rows?:never[]; centers?:never[]}
+export interface AreaValue {boundary:Boundary; /** The country outline the study area carries, for context: drawn, never measured against (2026-11-23). */ contextOutline?:Boundary; units?:{id:string;name:string;code?:string;level?:number;country?:string}[]; /** The countries it states, ISO 3166-1 alpha-3 (0.215). */ countries?:string[]; areaId:string; geometryId:string; label:string; spatialReference?:SpatialReference; areaFacts?:string; measurement?:Measurement; bounds?:Bounds; ready?:boolean; source?:string; dataset?:string; kind?:'study-area'; rows?:never[]; centers?:never[]}
 export interface CoverageValue extends Omit<AreaValue,'kind'|'rows'> {kind:'spatial-coverage'; rows:CoverageRow[]; centers:never[]; checkNodeId:string; areaNodeId:string; sourceNodeId:string|null; pointLayers:LayerSummary[]; reviewCount:number; excludedCount:number; canProceed:boolean; retainedLayers:{sourceNodeId:string; label:string; data:PointCollection}[]; retainedData:PointCollection; pointTable?:boolean}
 export interface MapValue extends Omit<AreaValue,'kind'|'rows'> {kind:'spatial-map'; rows:MapRow[]; centers:never[];
   /** How each point layer is drawn, resolved once so the plot, the interactive map, the legend
@@ -161,6 +163,8 @@ export interface DeclarationGap {field:string; says:string}
 export interface RunAlert {nodeId:string;
   unconnected:import('./catchments.js').UnconnectedSite[];
   offNetwork:import('./catchments.js').OffNetworkSite[];
+  /** Sites snapped to a junction outside the network's largest connected part (2026-12-04): answered, over that part only. */
+  detached?:import('./catchments.js').DetachedSite[];
   gaps?:DeclarationGap[];
   /** What the records could not tell a step that applied rules to them. Distinct from `gaps`:
    *  a gap is something nobody DECLARED, an issue is something the data itself could not say. */
@@ -215,6 +219,8 @@ export interface WorkflowRun {alerts:RunAlert[]; evidence:NodeEvidence[]; proven
    *  truncated: half a list offered as the whole one is the silent loss this project refuses elsewhere, and the
    *  dialog can say the layer is too large to name instead. */
   computed?:Record<string,{features:{name:string;geometry:{type:string;coordinates:unknown}}[];total:number}>;
+  /** WHAT EACH STEP CARRIES, counted by its output's shape (carried.ts, 0.215): the first line of its Inspector's Result. */
+  carried?:Record<string,string>;
   /** What each process step made, in a few numbers (summarizeStep in core.ts), for its Result. */
   stepSummaries?:Record<string,StepSummary>;
   /** What each Join a table to the study area joined, by step: its parts, counts and what was left over. */

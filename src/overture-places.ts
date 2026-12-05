@@ -1,5 +1,7 @@
 import {asyncBufferFromUrl,parquetMetadataAsync,parquetReadObjects} from 'hyparquet';
 import {compressors} from 'hyparquet-compressors';
+import {latestOvertureRelease,overtureFilesFor,rowGroupWindows} from './overture-stac.js';
+export {latestOvertureRelease};
 
 /** Reading Overture Maps Places from the browser.
  *
@@ -7,8 +9,10 @@ import {compressors} from 'hyparquet-compressors';
  *  downloaded, and none of it has to be: the parts are spatially clustered, so a study area's
  *  bounding box selects a handful of row groups out of thousands. Measured 2026-10-10 against
  *  release 2026-09-23.1 — 16 parts, 4,864 row groups, 81,455,423 rows; a 5 km Manila box matched
- *  3 row groups in 1 part, 55,649 rows, read in about 1.5 seconds. The footers are the slow part
- *  and are read concurrently.
+ *  3 row groups in 1 part, 55,649 rows, read in about 1.5 seconds.
+ *
+ *  Since 0.215 the files are chosen from Overture's STAC catalogue by their extent (overture-stac.ts), and only their
+ *  footers are read. Every footer was read before: over Bunia, 16 footers, 44 MB and 8.9 s, for one row group.
  *
  *  Why this source at all, when two OpenStreetMap sources already exist: Overture Places is a
  *  conflation of Meta and Microsoft data and is **not** OpenStreetMap-derived, so it can
@@ -17,7 +21,6 @@ import {compressors} from 'hyparquet-compressors';
  *  sources offer. */
 
 export const OVERTURE_BUCKET='https://overturemaps-us-west-2.s3.amazonaws.com';
-export const OVERTURE_PLACE_PATH='theme=places/type=place/';
 export const OVERTURE_LICENCE='CDLA-Permissive-2.0';
 export const OVERTURE_LICENCE_IRI='https://cdla.dev/permissive-2-0/';
 export const OVERTURE_ATTRIBUTION='© Overture Maps Foundation, Community Data License Agreement – Permissive 2.0';
@@ -70,77 +73,6 @@ export interface OvertureScan {
   belowConfidence:number; unmappedCategory:number;
 }
 
-const xmlValues=(xml:string,tag:string)=>
-  [...xml.matchAll(new RegExp(`<${tag}>([^<]+)</${tag}>`,'g'))].map(match=>match[1]);
-
-/** The newest published release, discovered rather than pinned.
- *
- *  A pinned release goes stale silently and a practitioner would not know their facilities were
- *  from a year ago. The release actually used is recorded in the receipt, so a run stays
- *  reproducible even though the default moves. */
-export async function latestOvertureRelease(fetcher:typeof fetch=fetch):Promise<string>{
-  const response=await fetcher(`${OVERTURE_BUCKET}/?list-type=2&delimiter=/&prefix=release/`);
-  if(!response.ok)throw new Error(`Overture releases could not be listed: HTTP ${response.status}.`);
-  const releases=xmlValues(await response.text(),'Prefix')
-    .map(prefix=>prefix.replace(/^release\//,'').replace(/\/$/,''))
-    .filter(name=>/^\d{4}-\d{2}-\d{2}\.\d+$/.test(name))
-    .sort();
-  const latest=releases.at(-1);
-  if(!latest)throw new Error('Overture published no release this understands. The bucket layout may have changed.');
-  return latest;
-}
-
-export async function listOverturePlaceParts(release:string,fetcher:typeof fetch=fetch):Promise<string[]>{
-  const prefix=`release/${release}/${OVERTURE_PLACE_PATH}`;
-  const response=await fetcher(`${OVERTURE_BUCKET}/?list-type=2&prefix=${encodeURIComponent(prefix)}`);
-  if(!response.ok)throw new Error(`The Overture ${release} places files could not be listed: HTTP ${response.status}.`);
-  const text=await response.text();
-  const parts=xmlValues(text,'Key').filter(key=>key.endsWith('.parquet'));
-  if(!parts.length)throw new Error(`Overture release ${release} holds no places files at the expected path.`);
-  // A truncated listing would silently drop parts, and with them whole regions.
-  if(/<IsTruncated>true<\/IsTruncated>/.test(text))
-    throw new Error('The Overture places listing was truncated, so some files would be missed. This needs paging support.');
-  return parts.map(key=>`${OVERTURE_BUCKET}/${key}`);
-}
-
-const statistic=(value:unknown):number|null=>{
-  const numeric=typeof value==='bigint'?Number(value):Number(value);
-  return Number.isFinite(numeric)?numeric:null;
-};
-
-interface RowGroupWindow {file:Awaited<ReturnType<typeof asyncBufferFromUrl>>;
-  metadata:Awaited<ReturnType<typeof parquetMetadataAsync>>; start:number; end:number}
-
-/** Which row groups can hold a point inside the box, by their recorded bounding boxes.
- *
- *  Overture's `bbox` columns are 32-bit, so they bracket the true coordinate rather than equal it:
- *  measured, only 0.12% of places have a degenerate bbox. That makes them sound for *selecting*
- *  row groups and unsound for reading coordinates, which come from the geometry. Using bbox as the
- *  coordinate would be wrong by a rounding error everywhere, which is the kind of wrong that never
- *  gets noticed. */
-function overlappingWindows(metadata:RowGroupWindow['metadata'],box:readonly [number,number,number,number]){
-  const windows:{start:number;end:number}[]=[];
-  let offset=0, groups=0;
-  for(const group of metadata.row_groups){
-    const rows=Number(group.num_rows);
-    const bounds:Record<string,{min:number|null;max:number|null}>={};
-    for(const column of group.columns){
-      const path=(column.meta_data?.path_in_schema||[]).join('.');
-      if(!path.startsWith('bbox.'))continue;
-      bounds[path.slice(5)]={min:statistic(column.meta_data?.statistics?.min_value),
-        max:statistic(column.meta_data?.statistics?.max_value)};
-    }
-    const {xmin,xmax,ymin,ymax}=bounds;
-    const known=xmin?.min!==null&&xmax?.max!==null&&ymin?.min!==null&&ymax?.max!==null;
-    // Without statistics the group cannot be excluded, so it is kept: missing a region is worse
-    // than reading more than needed.
-    if(!known||(xmax!.max!>=box[0]&&xmin!.min!<=box[2]&&ymax!.max!>=box[1]&&ymin!.min!<=box[3]))
-      windows.push({start:offset,end:offset+rows});
-    offset+=rows;groups++;
-  }
-  return {windows,groups};
-}
-
 export interface OvertureReadOptions {
   bounds:readonly [number,number,number,number];
   minConfidence?:number;
@@ -159,18 +91,18 @@ export async function readOverturePlaces(
   const maxRows=options.maxRows??400_000;
   const progress=options.onProgress??(()=>{});
   const release=options.release||await latestOvertureRelease(fetcher);
-  progress(`Overture ${release}: listing files…`);
-  const parts=await listOverturePlaceParts(release,fetcher);
+  progress(`Overture ${release}: finding the files that cover the area…`);
+  const {files,total}=await overtureFilesFor(release,'places','place',[box as [number,number,number,number]],fetcher);
 
-  // The footers are the slow step and are independent of each other, so they are read at once.
-  // Sequentially this took about 22 seconds; there is no reason a practitioner should wait that.
-  progress(`Reading ${parts.length} file indexes…`);
-  const scanned=await Promise.all(parts.map(async url=>{
-    const file=await asyncBufferFromUrl({url,fetch:fetcher});
+  // One footer at a time: a study area meets one to three files, and reading all sixteen at once failed part-way.
+  progress(`Reading ${files.length} of ${total} file indexes…`);
+  const scanned=[];
+  for(const f of files){
+    const file=await asyncBufferFromUrl({url:f.href,byteLength:f.bytes,fetch:fetcher});
     const metadata=await parquetMetadataAsync(file);
-    const {windows,groups}=overlappingWindows(metadata,box);
-    return {file,metadata,windows,groups};
-  }));
+    const {windows,groups}=rowGroupWindows(metadata,[box as [number,number,number,number]]);
+    scanned.push({file,metadata,windows,groups});
+  }
 
   const rowGroups=scanned.reduce((total,part)=>total+part.groups,0);
   const rowGroupsRead=scanned.reduce((total,part)=>total+part.windows.length,0);
@@ -205,6 +137,6 @@ export async function readOverturePlaces(
         geometry:{type:'Point',coordinates:[x,y]}});
     }
   }
-  return {records,scan:{release,parts:parts.length,rowGroups,rowGroupsRead,rowsRead,
+  return {records,scan:{release,parts:files.length,rowGroups,rowGroupsRead,rowsRead,
     belowConfidence,unmappedCategory}};
 }

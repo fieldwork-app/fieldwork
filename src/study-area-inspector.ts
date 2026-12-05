@@ -33,8 +33,9 @@ export const studyAreaInspector:OwnInspector<'study_area'>={
     // THE COUNTRY, SAID ONCE, HERE (the practitioner, 2026-10-23: "pick country once. Not twice."). Every widget that needs
     // one reads it from the area. Stated from an acquired boundary, or listed in Configure… (experiment 204), where it and
     // what the units are called are set since 2026-12-04 (one Configure… on Study area).
-    const acquired=countryOfArea({boundary:(n.params as {boundary?:{boundaryID?:string;provenance?:{boundaryID?:string}}}).boundary});
-    const listed=acquired?[acquired]:countriesOfArea(n.params as {countries?:string[];country?:string});
+    // Every level's country, for an area across a border (0.215).
+    const acquired=countriesOfArea({boundary:(n.params as {boundary?:{boundaryID?:string;levels?:{boundaryID?:string}[]}}).boundary});
+    const listed=acquired.length?acquired:countriesOfArea(n.params as {countries?:string[];country?:string});
     const countryField=` <span id="area-countries-sentence">${listed.length?`Countries: ${esc(listed.map(c=>`${countryName(c)} (${c})`).join(', '))}.`:'Countries not stated.'}</span>`;
     const geometry=p.source==='drawn'?p.geometry:undefined;
     content+=kit.section('Settings',`<p class="standard-sentence">${esc(geometry?`${p.selectionMode==='bbox'?'A bounding box':p.selectionMode==='circle'?'A circle':geometry.type==='MultiPolygon'&&(geometry.coordinates as unknown[]).length>1?`${(geometry.coordinates as unknown[]).length.toLocaleString('en')} polygons`:'A polygon'} of ${geometryVertices(geometry).toLocaleString('en')} vertices, in longitude, latitude order.`

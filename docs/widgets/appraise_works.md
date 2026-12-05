@@ -9,7 +9,8 @@ its title and abstract, then, if you kept it, on its full text. Each decision na
 or failed, with your own words beside them, and is kept with your name and the time.
 
 It is a step that **takes a table** of works (`works`), as **Find literature for each term** gives, and **gives a
-table**: the same works, each with its decision at each stage and where it stands. It sits under **Semantic
+table**: the same works, each with its decision at each stage and where it stands. It can also take a table of your
+own classes (`classes`), and then gives each work's classes too. It sits under **Semantic
 reasoning**, after **Find literature for each term**. **Appraisal summaries**, after it, makes its other tables:
 the works' authors, their countries, works by journal and year, and every decision.
 
@@ -42,8 +43,13 @@ not retrieved, excluded at full text, or included. A work you have not decided i
 8. Changed your mind? Decide again. The new decision is the one in force, and the earlier one stays, listed under the
    stage.
 9. **Give the included works only** makes the table hold only the included works.
-10. Each decision, passage and note is kept as you make it, and closing the dialog loses none of them. The steps after
-    this one are given the decisions made up to the last **Apply**: press **Apply**, then run. Until then the panel says
+10. **Classify the works**, if you wish. Make a table of your classes with the columns `class_id`, `class_name` and
+    `class_description`, and connect it to the `classes` input. Under **Each work is given**, choose **Any number of
+    classes** or **One class**. For each work, tick its classes under **Classes**, each shown with its description, and
+    press **Keep the classes**. They are kept with your name and the time; a changed choice is added after the earlier,
+    which stays. The table this step gives then has two more columns: `classes`, by their names, and `class_ids`.
+11. Each decision, class, passage and note is kept as you make it, and closing the dialog loses none of them. The steps after
+    this one are given the decisions and classes made up to the last **Apply**: press **Apply**, then run. Until then the panel says
     how many decisions are not yet applied.
 
 The Result says how many works were screened, excluded at each stage and included, how many reports were sought in full
@@ -62,8 +68,14 @@ duplicate not caught by DOI. A full text you could not get is not one of them: i
 - It does not decide anything itself. Every decision is a person's.
 - It writes no note for you: the note from a kept passage is in your words.
 - It does not check that a DOI leads to the work it names.
+- It does not classify a work itself, or suggest a class.
 
 ## History
+
+### 2026-12-04 · Classes from a table of your own (0.5.0)
+
+Connect a table of classes (`class_id`, `class_name`, `class_description`) and give each work one class or several in
+**Configure…**. The table this step gives gains `classes` and `class_ids`.
 
 ### 2026-12-04 · Kept passages and their notes reach the Notes and References (0.4.0)
 

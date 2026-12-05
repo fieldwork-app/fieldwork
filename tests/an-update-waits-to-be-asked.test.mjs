@@ -10,6 +10,8 @@ import vm from 'node:vm';
  *  - W1: the network-first branch wrote a new build's index.html and app.js into the old worker's cache, so an offline
  *    start could take a new page whose chunks no cache held. A worker's cache now holds its own build only, as
  *    installed. */
+// A worker resolves a relative address against its own; Node's Request does not.
+class WorkerRequest extends Request{constructor(input,init){super(typeof input==='string'?new URL(input,'https://fw.test/').href:input,init);}}
 async function worker(){
   const source=await readFile(new URL('../sw.js',import.meta.url),'utf8');
   const listeners={},calls={skipWaiting:0,put:[]};
@@ -18,7 +20,7 @@ async function worker(){
   const caches={keys:async()=>[],delete:async()=>true,match:async()=>undefined,
     open:async()=>({addAll:async()=>{},put:async request=>{calls.put.push(request.url??String(request));}})};
   vm.runInNewContext(source,{self,caches,fetch:async()=>new Response('<html>new build</html>',{status:200}),
-    URL,Response,Request,console,setTimeout,clearTimeout});
+    URL,Response,Request:WorkerRequest,console,setTimeout,clearTimeout});
   return {listeners,calls};
 }
 

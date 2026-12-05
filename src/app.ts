@@ -87,7 +87,7 @@ import type {WorkflowRun,Receipt,Output,MapRow,PointRow,CoverageValue,TableValue
 import type {CanvasAPI,NodeDescription} from './canvas.js';
 import {fittedNames,refitWhenFontsLoad} from './card-text.js';
 import type {Connection,Edge} from '@xyflow/react';
-import type {ReasonerQuad,ReasoningRequest,ReasoningResponse} from './worker-types.js';
+import {reasoner} from './reasoner-client.js';
 import {element as $,optionalElement,control} from './dom.js';
 import {errorMessage,isRecord,required} from './guards.js';
 import {supersession} from './rulesets.js';
@@ -143,7 +143,7 @@ import {readNotes,WRITE_UP_PARTS,type Note,type WriteUpPart,moveNote,forkMachine
 import {readAuthors,currentIdentity,attestIdentity,setCurrentIdentity,authorLabel,DEVICE_REPOSITORY_FIELDS,readRepository} from './identity.js';
 import {installIdentity,openIdentity,identityUntilLock,signingIdentity,identityKeepOpen} from './identity-ui.js';
 import {openSealDialog,openSealedFile,type SealMember} from './seal-ui.js';
-import {isSealed,readKeyText} from './sealed-file.js';
+import {isSealed,keyText,readKeyText} from './sealed-file.js';
 import {openRepositoryFiles,sealRepositoryFiles,recipientsDigest,holdsSealed,sealable,SEALED_SUFFIX} from './repository-seal.js';
 import {signStatement,verifyStatement,sshPublicKey,keyPublished} from './identity-file.js';
 import {fingerprint} from './sealed-file.js';
@@ -168,6 +168,7 @@ import {chartOrientation,chartRenderer} from './chart-vega.js';
 import {standaloneChartSvg} from './chart-figure.js';
 import {networkPreviewSvg,networkCoverage,networkPreviewCaption} from './network-preview.js';
 import {chartVegaSpec,renderVegaChart,renderVegaTree,disposeVegaChart} from './chart-vega.js';
+import {shapeInspector,networkFigureInspector} from './network-ui.js';
 import {openRasterEditor,rasterSvg,rasterFrame,downloadRaster,rasterInspector,type RasterKit} from './raster-ui.js';
 import {TILE_PROVIDERS,basemapImages,fetchTileAsDataURI,useTileStore} from './basemap-tiles.js';
 import {rasteriseFigure,FIGURE_PIXEL_SCALE} from './figure-export.js';
@@ -396,7 +397,7 @@ let sharedSignature='';
 /** A backup about to be imported into a shared repository, set by its button and taken by the import. */
 let pendingShare:{repository:NonNullable<Project['repository']>;at:number}|null=null;
 let incompleteShown=false;
-let workflow=EXAMPLE_TEMPLATES.hagelloch(),selected:string|null|undefined='cases',result:WorkflowRun|null=null,runWorkflow:Workflow|null=null,busy=false,dirty=true,runFailed=false,runIncomplete=false,stoppedWhy:{nodeId:string;message:string}|null=null,statuses:Record<string,string>={},history:Workflow[]=[],future:Workflow[]=[],flow:CanvasAPI|null=null,worker:Worker|null=null,seq=0,importNode:string|null=null;
+let workflow=EXAMPLE_TEMPLATES.hagelloch(),selected:string|null|undefined='cases',result:WorkflowRun|null=null,runWorkflow:Workflow|null=null,busy=false,dirty=true,runFailed=false,runIncomplete=false,stoppedWhy:{nodeId:string;message:string}|null=null,statuses:Record<string,string>={},history:Workflow[]=[],future:Workflow[]=[],flow:CanvasAPI|null=null,importNode:string|null=null;
 let toastTimer:ReturnType<typeof setTimeout>|undefined,activeOutputId:string|null=null,tablePage=0,tableAttributePage=0;
 let tableSort:import('./table-output.js').TableSort|undefined;
 let lastRunMs:number|null=null;
@@ -1060,7 +1061,7 @@ function drawRunProgress(){
 /** THE WIDGETS WHOSE INSPECTOR FOLLOWS THE STANDARD (experiment 186): Name, Inputs, Settings, Result, the links,
  *  Actions, in that order and nothing else, with every setting in the widget's configuration dialog. One at a time,
  *  Relate first; the set grows as each widget is moved, and a check holds them to it. */
-export const STANDARD_INSPECTOR=new Set<NodeType>(['find_literature_for_terms','appraise_works','appraised_works_table','line_input','search_satellite_catalog','find_satellite_products','transmission_chains','detect_unusual_counts','case_series','regression','point_input','chart_output','raster_input','sample_raster','measure_distance','table_output','relate_table','select_rows','table_input','find_health_facilities','group_table','apply_ruleset','map_output','deduplicate_points','rate','study_area','space_time_scan','map_image_input','two_by_two','append_rows','clip_raster','buffer_point','measure_area','clip_polygons','join_table_to_area','clip_points_to_area','summarize_points_to_polygon','summarize_hull','voronoi','isochrone','mean_center','donut_geomask','aggregate_points_to_h3_cell','reachable_nodes','network_input','travel_over_ground','map_terms_to_vocabulary']);
+export const STANDARD_INSPECTOR=new Set<NodeType>(['find_literature_for_terms','appraise_works','appraised_works_table','shape_table_as_network','network_output','line_input','search_satellite_catalog','find_satellite_products','transmission_chains','detect_unusual_counts','case_series','regression','point_input','chart_output','raster_input','sample_raster','measure_distance','table_output','relate_table','select_rows','table_input','find_health_facilities','group_table','apply_ruleset','map_output','deduplicate_points','rate','study_area','space_time_scan','map_image_input','two_by_two','append_rows','clip_raster','buffer_point','measure_area','clip_polygons','join_table_to_area','clip_points_to_area','summarize_points_to_polygon','summarize_hull','voronoi','isochrone','mean_center','donut_geomask','aggregate_points_to_h3_cell','reachable_nodes','network_input','travel_over_ground','map_terms_to_vocabulary']);
 function samplerProduct(node:WorkflowNode){
   const up=(id:string,port:string)=>{const e=workflow.edges.find(x=>x.to===id&&x.port===port);return e?workflow.nodes.find(m=>m.id===e.from):undefined;};
   const search=up(node.id,'files'),find=search?up(search.id,'product'):undefined;
@@ -1074,6 +1075,8 @@ function distancesColumns(up:WorkflowNode):Record<string,string[]>{
   for(const [k,values] of Object.entries(pointLayerColumns(layer('points'))))held[`point_${k}`]=values;
   held.nearest_id=pointLayerIds(layer('candidates'));
   for(const [k,values] of Object.entries(pointLayerColumns(layer('candidates'))))held[`nearest_${k}`]=values;
+  // ALONG THE STREETS (0.215): the three legs, and the minutes where a speed is set.
+  if(layer('network')){held.d1=[];held.d2=[];held.d3=[];if((up.params as {speedMPerMin?:number}).speedMPerMin)held.minutes=[];}
   return held;
 }
 /** THE ATTRIBUTES A POINT LAYER CARRIES, known before a run: a point layer's own, a retrieval's, and each attribute a
@@ -1477,6 +1480,8 @@ function alertText(alert:NonNullable<ReturnType<typeof nodeAlert>>){
     `${alert.unconnected.length} site${alert.unconnected.length===1?'':'s'} got no result at all: the leg to the nearest street alone spends the whole travel budget. Every count and area from this widget is over the sites that reached something.`);
   if(alert.offNetwork.length)said.push(
     `${alert.offNetwork.length} site${alert.offNetwork.length===1?'':'s'} started further from the network than the snap limit allows, and ${alert.offNetwork.length===1?'its route was':'their routes were'} charged a straight line to reach it. A straight line assumes ground that can be crossed at the declared speed, so ${alert.offNetwork.length===1?'that result reaches':'those results reach'} further here than on the ground.`);
+  if(alert.detached?.length)said.push(
+    `${alert.detached.length} site${alert.detached.length===1?'':'s'} snapped to a junction in a part of the street network not joined to its largest part, so ${alert.detached.length===1?'its result reaches':'their results reach'} only that part. Look at the streets beside ${alert.detached.length===1?'it':'them'}: where the part should join the rest, the network needs the link; where it is a path inside a compound, the site may be better placed at its gate.`);
   // Catchment advice, for catchment findings. It was pushed onto EVERY alert, so a step whose
   // only finding was an undeclared field was told to extend the street network -- and from
   // 2026-10-16 so was a step that could not read a column. Advice that does not fit what was
@@ -1499,13 +1504,15 @@ function alertRows(alert:NonNullable<ReturnType<typeof nodeAlert>>){
       detail:`${Math.round(u.distanceM)} m to the nearest street, from a ${Math.round(u.budgetM)} m budget`})),
     ...alert.offNetwork.map(u=>({name:u.name,outcome:ISSUE_LABEL.RoutedOffNetwork,
       detail:`${Math.round(u.distanceM)} m charged as a straight line, past a ${u.limitM} m limit`})),
+    ...(alert.detached??[]).map(u=>({name:u.name,outcome:ISSUE_LABEL.SiteOnDetachedPart,
+      detail:`a part of ${u.junctions.toLocaleString('en')} junction${u.junctions===1?'':'s'}; the largest has ${u.largestJunctions.toLocaleString('en')}`})),
   ];
 }
 /** WHAT A RUN FOUND ON A STEP, IN FULL: the advice and every row, in the standard frame with one Close, wide enough that no
  *  column is cut off. Headed by what the rows are: columns the rules read, fields not declared, or sites. */
 function openAlertDialog(n:WorkflowNode,alert:NonNullable<ReturnType<typeof nodeAlert>>,issuesOnly:boolean,gapsOnly:boolean){
   const sitesOnly=!alert.dataIssues?.length&&!alert.gaps?.length;
-  const [first,third]=issuesOnly?['Column','What it means']:gapsOnly?['Field','What is missing']:sitesOnly?['Site','Distance']:['Column, field or site','Detail'];
+  const [first,third]=issuesOnly?['Column','What it means']:gapsOnly?['Field','What is missing']:sitesOnly?['Site',alert.detached?.length?'Detail':'Distance']:['Column, field or site','Detail'];
   const heading=issuesOnly?'Read as not recorded':gapsOnly?'Not declared':'Out of bounds';
   openConfigDialog<Record<string,never>>({id:'alert-dialog',widget:heading,step:n.params.label||TYPES[n.type].title,draft:{},readOnly:true,wide:true,report:true,
     sections:()=>({settings:`<p><strong>${esc(alertHeadline(alert))}</strong></p><p>${esc(alertText(alert))}</p>`
@@ -1522,6 +1529,7 @@ function alertHeadline(alert:NonNullable<ReturnType<typeof nodeAlert>>){
   if(alert.gaps?.length)parts.push(`${alert.gaps.length} undeclared`);
   if(alert.unconnected.length)parts.push(`${alert.unconnected.length} with no result`);
   if(alert.offNetwork.length)parts.push(`${alert.offNetwork.length} routed off-network`);
+  if(alert.detached?.length)parts.push(`${alert.detached.length} on a detached part`);
   return parts.join(' · ');
 }
 /** HOW MANY VERTICES A BOUNDARY HOLDS, for either geometry it may be.
@@ -1557,7 +1565,7 @@ function portsDrawn(n:WorkflowNode):Pick<NodeDescription,'inputsIn'|'canAdd'|'ta
   const takes=[...new Set(free.map(([,type])=>SYMBOL_WORDS[symbolOf(type)]))].join(', ');
   return {inputsIn,canAdd,takes};
 }
-function describe(n:WorkflowNode,status?:string):NodeDescription{let subtitle=TYPES[n.type].description,detail='Ready';if(n.type==='raster_input'){detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Prepare a local GeoTIFF';}if(n.type==='clip_raster'){subtitle='Raster + polygon -> masked raster';detail=n.params.method+' / margin '+(n.params.marginPixels||0)+' px';}if(n.type==='measure_distance'){detail='Kilometers · straight-line';}if(n.type==='output'){subtitle={table:'Table with supporting evidence',bars:'Grouped result counts',map:'Map of results and locations'}[n.params.view];detail='Creates a Results tab';}if(n.type==='study_area'){const p=n.params;subtitle=p.geometry?`Drawn ${p.selectionMode==='bbox'?'box':'polygon'}`:'No boundary selected yet';detail=!p.geometry?'Select it on the map':'CRS84';}if(n.type==='point_grid'){subtitle=`Regular grid · ${n.params.spacingM} m`;detail='Demonstration points';}if(n.type==='facilities'){subtitle=`Search within ${n.params.radiusKm} km`;detail='Historical registry · 214 points';}if(n.type==='xpert'){subtitle='Named evidence → facility type';detail='NB06 hierarchy · N3';}if(n.type==='access'){subtitle=`${n.params.minimumEvidence} evidence · ${n.params.service==='onsite'?'onsite':'incl. referral'}`;detail=`Straight-line proxy · ${n.params.speedMPerMin} m/min`;}if(n.type==='access_policy'){subtitle=`Review proxy time > ${n.params.thresholdMin} min`;detail='N3 · missing stays unknown';}if(n.type==='facility_audit'){subtitle='Service, evidence, and references';detail='All candidate facilities';}const alert=badgeFor(n.id);return {flagged:!!nodeAlert(n.id),definition:{...TYPES[n.type],inputs:nodeInputs(n),output:outputOf(n)},
+function describe(n:WorkflowNode,status?:string):NodeDescription{let subtitle=TYPES[n.type].description,detail='Ready';if(n.type==='raster_input'){detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Prepare a local GeoTIFF';}if(n.type==='clip_raster'){subtitle='Raster + polygon -> masked raster';detail=n.params.method+' / margin '+(n.params.marginPixels||0)+' px';}if(n.type==='measure_distance'){detail=`${n.params.unit==='metres'?'Metres':'Kilometres'} · ${workflow.edges.some(e=>e.to===n.id&&e.port==='network')?'along the streets':'straight line'}`;}if(n.type==='output'){subtitle={table:'Table with supporting evidence',bars:'Grouped result counts',map:'Map of results and locations'}[n.params.view];detail='Creates a Results tab';}if(n.type==='study_area'){const p=n.params;subtitle=p.geometry?`Drawn ${p.selectionMode==='bbox'?'box':'polygon'}`:'No boundary selected yet';detail=!p.geometry?'Select it on the map':'CRS84';}if(n.type==='point_grid'){subtitle=`Regular grid · ${n.params.spacingM} m`;detail='Demonstration points';}if(n.type==='facilities'){subtitle=`Search within ${n.params.radiusKm} km`;detail='Historical registry · 214 points';}if(n.type==='xpert'){subtitle='Named evidence → facility type';detail='NB06 hierarchy · N3';}if(n.type==='access'){subtitle=`${n.params.minimumEvidence} evidence · ${n.params.service==='onsite'?'onsite':'incl. referral'}`;detail=`Straight-line proxy · ${n.params.speedMPerMin} m/min`;}if(n.type==='access_policy'){subtitle=`Review proxy time > ${n.params.thresholdMin} min`;detail='N3 · missing stays unknown';}if(n.type==='facility_audit'){subtitle='Service, evidence, and references';detail='All candidate facilities';}const alert=badgeFor(n.id);return {flagged:!!nodeAlert(n.id),definition:{...TYPES[n.type],inputs:nodeInputs(n),output:outputOf(n)},
     ...portsDrawn(n),
     type:n.type,label:n.params.label||TYPES[n.type].title,subtitle,detail,status,glow:justFinished.has(n.id),alert:alert?alertHeadline(alert):undefined};}
 function render(){
@@ -2099,7 +2107,7 @@ function renderLibrary(search=''){
       :type==='facility_audit'?{type:'facility_audit' as const,params:{} as Record<string,never>}
       :type==='apply_ruleset'?{type:'apply_ruleset' as const,params:{label:'Apply ruleset',parameters:{}}}
       :type==='point_grid'?{type:'point_grid' as const,params:{spacingM:250}}:type==='mean_center'?{type:'mean_center' as const,params:{label:'Mean center',zone:30,hemisphere:'north' as const}}:type==='comparison_map'?{type:'comparison_map' as const,params:{label:'Point comparison map'}}:type==='donut_geomask'?{type:'donut_geomask' as const,params:{label:'Donut geomasking',innerM:50,outerM:125,seed:42}}:type==='aggregate_points_to_h3_cell'?{type:'aggregate_points_to_h3_cell' as const,params:{label:'H3 cell aggregation',resolution:9,minOccupancy:2}}:type==='network_input'?{type:'network_input' as const,params:{label:'Street network',data:{nodes:[],edges:[],source:'Not prepared'},inputMethod:'file' as const,marginM:250}}:Object.hasOwn(CATCHMENT_TYPES,type)?[...johnSnowExample('snow-voronoi').nodes,...johnSnowExample('snow-isochrone').nodes].find(n=>n.type===type):type==='join_table_to_area'?{type:'join_table_to_area' as const,params:{label:'Values on the study area',keyField:'',normalisation:'fuzzy' as const}}:type==='regression'?{type:'regression' as const,params:{label:'Regression',family:'logistic' as const,outcome:'',exposure:{column:'',as:'categorical' as const},adjust:[],errors:'profile' as const}}:type==='append_rows'?{type:'append_rows' as const,params:{label:'Append rows'}}:type==='select_rows'?{type:'select_rows' as const,params:{label:'Select rows by value',keyColumn:'measure',values:[]}}:type==='relate_table'?{type:'relate_table' as const,params:{label:'Relate a column from another table',on:'',bring:''}}:type==='transmission_chains'?{type:'transmission_chains' as const,params:{label:'Transmission chains'}}:type==='detect_unusual_counts'?{type:'detect_unusual_counts' as const,params:{label:'Detect unusual counts',timeField:'',method:'ears-c1' as const}}
-      :type==='line_input'?{type:'line_input' as const,params:{label:'Line layer',inputMethod:'file' as const}}:type==='group_table'?{type:'group_table' as const,params:{label:'Total within groups',by:[]}}:type==='space_time_scan'?{type:'space_time_scan' as const,params:{label:'Space-time scan',dateField:'',...SCAN_DEFAULTS,seed:newScanSeed()}}:type==='find_satellite_products'?{type:'find_satellite_products' as const,params:{label:'Find satellite products'}}:type==='search_satellite_catalog'?{type:'search_satellite_catalog' as const,params:{label:'Search a satellite catalog',from:'',until:''}}:type==='study_design'?{type:'study_design' as const,params:{label:'Study design',design:'cohort' as const,period:'',unitOfAnalysis:'',note:''}}:type==='two_by_two'?{type:'two_by_two' as const,params:{label:'Two-by-two table',exposureColumn:'',exposed:'',unexposed:'',outcomeColumn:'',caseValue:'',nonCaseValue:'',level:95 as const}}:type==='rate'?{type:'rate' as const,params:{label:'Rate with a denominator',numeratorField:'',denominatorField:'',denominatorUnit:'people' as const,rateKind:'proportion' as const,multiplier:100,minimumDenominator:20,numeratorPeriod:'',denominatorVintage:''}}:type==='case_series'?{type:'case_series' as const,params:{label:'Cases by period',dateField:'',dateKind:'onset' as const,period:'week' as const}}:type==='polygon_input'?{type:'polygon_input' as const,params:{label:'Polygon layer',data:{features:[]}}}:type==='map_image_input'?{type:'map_image_input' as const,params:{label:'Georeferenced map image',image:{width:0,height:0,bytes:0,sha256:''},bounds:[0,0,0,0] as [number,number,number,number],opacity:0.85}}:type==='table_input'?{type:'table_input' as const,params:{label:'Tabular data',keys:[],valueField:'',data:{kind:'data-table' as const,keys:[],valueField:'',rows:[],rowCount:0,missingValueCount:0}}}:type==='deduplicate_points'?{type:'deduplicate_points' as const,params:{label:'Deduplicated records',pointInputCount:2,nameField:'name',nameMatch:'fuzzy' as const,fuzzyThreshold:0.88,blockDistanceM:500,nearDistanceM:50,matchThreshold:2,reviewThreshold:1,decisions:[]}}:type==='clip_points_to_area'?{type:'clip_points_to_area' as const,params:{label:'Points inside the area',keepBoundary:true,showExcluded:true}}:type==='raster_input'?{type:'raster_input' as const,params:{label:'Raster input'}}:type==='fill_interior_gaps'?{type:'fill_interior_gaps' as const,params:{label:'Filled gaps'}}:type==='stack_polygons'?{type:'stack_polygons' as const,params:{label:'Collected polygon layers'}}:type==='travel_time_band'?{type:'travel_time_band' as const,params:{label:'Travel time band',minutes:5}}:type==='reachable_corridor'?{type:'reachable_corridor' as const,params:{label:'Reachable corridor',bufferM:25,zone:30,hemisphere:'north' as const}}:type==='reachable_nodes'?{type:'reachable_nodes' as const,params:{label:'Reachable junctions',minutes:10,speedMPerMin:80,direction:'outbound' as const,travelMode:'walking' as const}}:type==='snap_to_network'?{type:'snap_to_network' as const,params:{label:'Snap sites to the network',zone:30,hemisphere:'north' as const,maxSnapM:150}}:type==='summarize_combined_area'?{type:'summarize_combined_area' as const,params:{label:'Combined area',zone:30,hemisphere:'north' as const}}:type==='summarize_hull'?{type:'summarize_hull' as const,params:{label:'Convex hull',zone:30,hemisphere:'north' as const}}:type==='find_health_facilities'?{type:'find_health_facilities' as const,params:{label:'Find health facilities',source:'openstreetmap-live' as const,kinds:['hospital','clinic'],requireName:true,country:'',minConfidence:0.7,data:null,retrieved:null}}:type==='buffer_point'?{type:'buffer_point' as const,params:{label:'Geometry buffer',pointId:'',distanceM:5000}}:type==='sample_raster'?{type:'sample_raster' as const,params:{label:'Sample a raster',attribute:'',valueUnit:''}}:type==='travel_over_ground'?{type:'travel_over_ground' as const,params:{label:'Travel time over ground',attribute:'minutes'}}:type==='appraise_works'?{type:'appraise_works' as const,params:{label:'Appraise works'}}:type==='appraised_works_table'?{type:'appraised_works_table' as const,params:{label:'Appraisal summaries',mart:'authors' as const}}:type==='find_literature_for_terms'?{type:'find_literature_for_terms' as const,params:{label:'Find literature for each term',conceptColumn:'',termColumn:'',sources:['openalex','europe-pmc','pmc'] as ('openalex'|'europe-pmc'|'pmc')[]}}
+      :type==='line_input'?{type:'line_input' as const,params:{label:'Line layer',inputMethod:'file' as const}}:type==='group_table'?{type:'group_table' as const,params:{label:'Total within groups',by:[]}}:type==='space_time_scan'?{type:'space_time_scan' as const,params:{label:'Space-time scan',dateField:'',...SCAN_DEFAULTS,seed:newScanSeed()}}:type==='find_satellite_products'?{type:'find_satellite_products' as const,params:{label:'Find satellite products'}}:type==='search_satellite_catalog'?{type:'search_satellite_catalog' as const,params:{label:'Search a satellite catalog',from:'',until:''}}:type==='study_design'?{type:'study_design' as const,params:{label:'Study design',design:'cohort' as const,period:'',unitOfAnalysis:'',note:''}}:type==='two_by_two'?{type:'two_by_two' as const,params:{label:'Two-by-two table',exposureColumn:'',exposed:'',unexposed:'',outcomeColumn:'',caseValue:'',nonCaseValue:'',level:95 as const}}:type==='rate'?{type:'rate' as const,params:{label:'Rate with a denominator',numeratorField:'',denominatorField:'',denominatorUnit:'people' as const,rateKind:'proportion' as const,multiplier:100,minimumDenominator:20,numeratorPeriod:'',denominatorVintage:''}}:type==='case_series'?{type:'case_series' as const,params:{label:'Cases by period',dateField:'',dateKind:'onset' as const,period:'week' as const}}:type==='polygon_input'?{type:'polygon_input' as const,params:{label:'Polygon layer',data:{features:[]}}}:type==='map_image_input'?{type:'map_image_input' as const,params:{label:'Georeferenced map image',image:{width:0,height:0,bytes:0,sha256:''},bounds:[0,0,0,0] as [number,number,number,number],opacity:0.85}}:type==='table_input'?{type:'table_input' as const,params:{label:'Tabular data',keys:[],valueField:'',data:{kind:'data-table' as const,keys:[],valueField:'',rows:[],rowCount:0,missingValueCount:0}}}:type==='deduplicate_points'?{type:'deduplicate_points' as const,params:{label:'Deduplicated records',pointInputCount:2,nameField:'name',nameMatch:'fuzzy' as const,fuzzyThreshold:0.88,blockDistanceM:500,nearDistanceM:50,matchThreshold:2,reviewThreshold:1,decisions:[]}}:type==='clip_points_to_area'?{type:'clip_points_to_area' as const,params:{label:'Points inside the area',keepBoundary:true,showExcluded:true}}:type==='raster_input'?{type:'raster_input' as const,params:{label:'Raster input'}}:type==='fill_interior_gaps'?{type:'fill_interior_gaps' as const,params:{label:'Filled gaps'}}:type==='stack_polygons'?{type:'stack_polygons' as const,params:{label:'Collected polygon layers'}}:type==='travel_time_band'?{type:'travel_time_band' as const,params:{label:'Travel time band',minutes:5}}:type==='reachable_corridor'?{type:'reachable_corridor' as const,params:{label:'Reachable corridor',bufferM:25,zone:30,hemisphere:'north' as const}}:type==='reachable_nodes'?{type:'reachable_nodes' as const,params:{label:'Reachable junctions',minutes:10,speedMPerMin:80,direction:'outbound' as const,travelMode:'walking' as const}}:type==='snap_to_network'?{type:'snap_to_network' as const,params:{label:'Snap sites to the network',zone:30,hemisphere:'north' as const,maxSnapM:150}}:type==='summarize_combined_area'?{type:'summarize_combined_area' as const,params:{label:'Combined area',zone:30,hemisphere:'north' as const}}:type==='summarize_hull'?{type:'summarize_hull' as const,params:{label:'Convex hull',zone:30,hemisphere:'north' as const}}:type==='find_health_facilities'?{type:'find_health_facilities' as const,params:{label:'Find health facilities',source:'openstreetmap-live' as const,kinds:['hospital','clinic'],requireName:true,country:'',minConfidence:0.7,data:null,retrieved:null}}:type==='buffer_point'?{type:'buffer_point' as const,params:{label:'Geometry buffer',pointId:'',distanceM:5000}}:type==='sample_raster'?{type:'sample_raster' as const,params:{label:'Sample a raster',attribute:'',valueUnit:''}}:type==='travel_over_ground'?{type:'travel_over_ground' as const,params:{label:'Travel time over ground',attribute:'minutes'}}:type==='appraise_works'?{type:'appraise_works' as const,params:{label:'Appraise works'}}:type==='appraised_works_table'?{type:'appraised_works_table' as const,params:{label:'Appraisal summaries',mart:'authors' as const}}:type==='shape_table_as_network'?{type:'shape_table_as_network' as const,params:{label:'Shape as a network',shape:'links' as const,gives:'nodes' as const}}:type==='network_output'?{type:'network_output' as const,params:{label:'Network'}}:type==='find_literature_for_terms'?{type:'find_literature_for_terms' as const,params:{label:'Find literature for each term',conceptColumn:'',termColumn:'',sources:['openalex','europe-pmc','pmc'] as ('openalex'|'europe-pmc'|'pmc')[]}}
       :type==='map_terms_to_vocabulary'?{type:'map_terms_to_vocabulary' as const,params:{label:'Map to a vocabulary',column:'',decisions:{}}}:type==='clip_raster'?{type:'clip_raster' as const,params:{label:'Clipped raster',method:'all-touched' as const,marginPixels:0}}:type==='chart_output'?{type:'chart_output' as const,params:{label:'Chart'}}:type==='table_output'?newTableOutput():type==='map_output'?newMapOutput():type==='point_input'?newObservations():type==='measure_area'?newAreaMeasurement():['blank','coverage'].includes(exampleKey(workflow))&&type==='study_area'?newStudyArea():template(exampleKey(workflow)).nodes.find(n=>n.type===type));
     // Every zone-taking widget was defaulted to Soho's 30/north in the branches above, which is
     // wrong anywhere else and said nothing about it. Suggest the zone the workflow's own data is
@@ -2216,6 +2224,13 @@ function layerOnPort(nodeId:string,port:string):import('./types.js').PointCollec
     {features?:import('./types.js').PointFeature[]}|undefined:undefined;
   return ran?.features?.length?{type:'FeatureCollection',features:ran.features}:undefined;
 }
+/** The street network a step's port is connected to, where its source holds one. */
+function networkOnPort(id:string,port='network'):import('./catchments.js').Network|undefined{
+  const e=workflow.edges.find(x=>x.to===id&&x.port===port);
+  const from=e&&workflow.nodes.find(n=>n.id===e.from);
+  const held=(from?.params as {data?:import('./catchments.js').Network}|undefined)?.data;
+  return held?.nodes?.length?held:undefined;
+}
 function tableOnPort(w:Workflow,nodeId:string,port:string):import('./data-table.js').DataTable|null{
   const edge=w.edges.find(e=>e.to===nodeId&&e.port===port);
   const from=edge&&w.nodes.find(x=>x.id===edge.from);
@@ -2291,11 +2306,11 @@ function renderInspector(){
   // The heading names what was found. It read "Out of bounds" for every alert, which is right for
   // a site the streets could not reach and wrong for a field nobody filled in: a declaration gap
   // is not a geometry problem and the columns are not distances. 2026-10-15.
-  const gapsOnly=!!alert&&!!alert.gaps?.length&&!alert.unconnected.length&&!alert.offNetwork.length;
+  const gapsOnly=!!alert&&!!alert.gaps?.length&&!alert.unconnected.length&&!alert.offNetwork.length&&!alert.detached?.length;
   // A third heading, because a value the rules could not read is neither a geometry problem nor
   // something nobody declared: the data is there and this step could not use it.
   const issuesOnly=!!alert&&!!alert.dataIssues?.length&&!alert.gaps?.length
-    &&!alert.unconnected.length&&!alert.offNetwork.length;
+    &&!alert.unconnected.length&&!alert.offNetwork.length&&!alert.detached?.length;
   // THE WARNING IS READ WHOLE, in a dialog (the practitioner, 2026-11-12: its rightmost columns fell off the Inspector).
   // The Inspector keeps what was found and the way in.
   if(alert)content+=`<div class="inspector-alert" role="alert"><strong>${issuesOnly?'Read as not recorded':gapsOnly?'Not declared':'Out of bounds'} · ${esc(alertHeadline(alert))}</strong>`
@@ -2351,6 +2366,10 @@ function renderInspector(){
     content+=appraiseInspector.markup(n,appraiseKit());
   }else if(n.type==='appraised_works_table'){
     content+=martInspector.markup(n,stepKit());
+  }else if(n.type==='shape_table_as_network'){
+    content+=shapeInspector.markup(n,stepKit());
+  }else if(n.type==='network_output'){
+    content+=networkFigureInspector.markup(n,stepKit());
   }else if(n.type==='map_terms_to_vocabulary'){
     content+=vocabularyInspector.markup(n,vocabularyKit());
   }else if(n.type==='raster_input'||n.type==='clip_raster'){
@@ -2488,6 +2507,13 @@ function renderInspector(){
       if(heading)heading.after(block);else if(slot)slot.append(block);else if(first)first.after(block);else anchor.prepend(block);
     }
   }
+  // WHAT THIS STEP CARRIES, COUNTED (0.215; the practitioner, 2026-12-05: "for inspector panels can we make it show
+  // counts of what it carries? Example 1,000 points, 20 polygons, 200 rows, etc?"): first in Result, from the last run,
+  // and only while that run stands for the workflow.
+  {const count=!dirty?result?.carried?.[n.id]:undefined;const anchor=$('#inspector-content').querySelector('.inspector-body')??$('#inspector-content');
+    if(count&&anchor){const line=document.createElement('p');line.className='standard-carried';line.dataset.carried='';line.textContent=`Carries ${count}`;
+      const heading=anchor.querySelector('[data-standard-section="result"] > h3'),first=anchor.querySelector(':scope > .description');
+      if(heading)heading.after(line);else if(first)first.after(line);else anchor.prepend(line);}}
   if(n.type==='deduplicate_points')dedupInspector.wire(n,dedupKit(),document);
   if(Object.hasOwn(OUTBREAK_STEP_INSPECTORS,n.type))(OUTBREAK_STEP_INSPECTORS[n.type as keyof typeof OUTBREAK_STEP_INSPECTORS] as OwnInspector<NodeType>).wire(n as never,outbreakKit(),document);
   if(n.type==='search_satellite_catalog')searchCatalogInspector.wire(n,inspectorKit(),document);
@@ -2595,6 +2621,7 @@ function renderInspector(){
   if(n.type==='find_literature_for_terms')literatureInspector.wire(n,literatureKit(),document);
   if(n.type==='appraise_works')appraiseInspector.wire(n,appraiseKit(),document);
   if(n.type==='appraised_works_table')martInspector.wire(n,stepKit(),document);
+  if(n.type==='shape_table_as_network')shapeInspector.wire(n,stepKit(),document);
   if(n.type==='chart_output')chartInspector.wire(n,chartKit(),document);
   if(n.type==='polygon_input')polygonInspector.wire(n,polygonKit(),document);
   if(n.type==='map_image_input')mapImageStep.wire(n,mapImageKit(),document);
@@ -2886,6 +2913,8 @@ function renderEvidence(id:string){
   renderInspector();
 }
 function statusLabel(status:string|undefined){return ({Review:'Review',NoFlag:'No flag',Unknown:'Insufficient data'} as Record<string,string>)[status||'Unknown'];}
+/** The drawn network's teardown, so a redraw does not leave its canvas listening. */
+let disposeNetwork:(()=>void)|null=null;
 function renderResults(){
   // RESULTS BELONG TO THE WORKFLOW THAT PRODUCED THEM.
   //
@@ -2903,7 +2932,7 @@ function renderResults(){
   if(result&&runWorkflow&&storageKey(runWorkflow)!==storageKey(workflow)){
     result=null;runWorkflow=null;activeOutputId=null;
   }
-  disposeVegaChart();
+  disposeVegaChart();disposeNetwork?.();disposeNetwork=null;
   const output=activeOutput();$('.results-panel').classList.toggle('catchment-results',!!output?.polygons);activeOutputId=output?.nodeId||null;
   // A comparison used to take over the lower half of the split for one run. A tab needs no such
   // exception: the whole panel is the result when the practitioner asks for it, and nothing else
@@ -2914,13 +2943,17 @@ function renderResults(){
   $('#release-download').hidden=!(exampleKey(workflow)==='snow-geoprivacy'&&!!output&&output.nodeId.startsWith('after-'));
   $('.results-panel').classList.toggle('spatial-results',['spatial-map','spatial-coverage'].includes(output?.kind||''));
   const ownedTabs=new Set(outputsOf(selected).map(o=>o.nodeId));
-  $('#result-tabs').innerHTML=(result?.outputs||[]).map(o=>`<button id="result-tab-${esc(o.nodeId)}" role="tab" aria-selected="${o.nodeId===activeOutputId}" tabindex="${o.nodeId===activeOutputId?0:-1}" aria-controls="${o.view}-panel" class="${o.nodeId===activeOutputId?'active':''}${ownedTabs.has(o.nodeId)?' linked-to-selection':''}" ${ownedTabs.has(o.nodeId)?'data-linked="true" title="This result comes from the selected node"':''} data-output="${esc(o.nodeId)}">${o.view==='table'?'☷':o.view==='bars'?'▥':'◈'} ${esc(o.label)}</button>`).join('');
+  $('#result-tabs').innerHTML=(result?.outputs||[]).map(o=>`<button id="result-tab-${esc(o.nodeId)}" role="tab" aria-selected="${o.nodeId===activeOutputId}" tabindex="${o.nodeId===activeOutputId?0:-1}" aria-controls="${o.view}-panel" class="${o.nodeId===activeOutputId?'active':''}${ownedTabs.has(o.nodeId)?' linked-to-selection':''}" ${ownedTabs.has(o.nodeId)?'data-linked="true" title="This result comes from the selected node"':''} data-output="${esc(o.nodeId)}">${o.view==='table'?'☷':(o as {graph?:unknown}).graph?TYPES.network_output.icon:o.view==='bars'?'▥':'◈'} ${esc(o.label)}</button>`).join('');
   const tabs=[...$('#result-tabs').querySelectorAll<HTMLButtonElement>('[data-output]')];
   tabs.forEach((b,i)=>{b.onclick=()=>{activeOutputId=b.dataset.output!;if(selected?.startsWith('result:'))selected=null;renderResults();render();$(`#result-tab-${activeOutputId}`).focus();};b.onkeydown=e=>{let next;if(e.key==='ArrowRight')next=(i+1)%tabs.length;if(e.key==='ArrowLeft')next=(i+tabs.length-1)%tabs.length;if(e.key==='Home')next=0;if(e.key==='End')next=tabs.length-1;if(next!==undefined){e.preventDefault();tabs[next].click();}};});
   $('#map-panel').hidden=!output||output.view!=='map';$('#table-panel').hidden=!output||output.view!=='table';$('#bars-panel').hidden=!output||output.view!=='bars';
   if(output)$(`#${output.view}-panel`).setAttribute('aria-labelledby',`result-tab-${output.nodeId}`);
   $('#results-empty').hidden=!!output;
   const rows=output?.rows||[];$('#result-metrics').innerHTML=output?`<span class="metric review"><b>${rows.filter(r=>r.status==='Review').length}</b> flagged for review</span><span class="metric"><b>${rows.filter(r=>r.status==='NoFlag').length}</b> no flag</span><span class="metric unknown"><b>${rows.filter(r=>r.status==='Unknown').length}</b> insufficient data</span>`:'';
+  // A STREET NETWORK WITH NO POINTS (2026-12-04) counts what it draws: its junctions, and the lines over them.
+  if(output&&(output as {network?:{nodes:unknown[]}}).network&&!rows.length)$('#result-metrics').innerHTML=
+    `<span class="metric"><b>${(output as unknown as {network:{nodes:unknown[]}}).network.nodes.length.toLocaleString('en')}</b> junctions</span>`
+    +lineLayersOf(output).map(l=>`<span class="metric"><b>${l.features.length.toLocaleString('en')}</b> ${esc(l.label)}</span>`).join('');
   if(output?.kind==='access')$('#result-metrics').innerHTML+=`<span class="metric">${output.eligibleCount} eligible facilities · ${rows.length} ${output.locationSource?.kind==='input-points'?'input locations':'grid samples'}</span>`;
   if(output?.kind==='study-area')$('#result-metrics').innerHTML=`<span class="metric"><b>1</b> stored geometry</span><span class="metric">CRS84 · longitude, latitude</span><span class="metric">${output.ready?'N3: ready for spatial analysis':'Source preview'}</span>`;
   if(output?.kind==='study-area'&&output.measurement)$('#result-metrics').innerHTML=`<span class="metric"><b>${esc(formatArea(output.measurement))}</b> enclosed area</span><span class="metric">Approximate · spherical calculation</span>`;
@@ -2975,6 +3008,18 @@ function renderResults(){
       const host=$('#vega-chart');void renderVegaTree(host,carried.tree,chartNode.params,{sourceId,runId:result?.runId,
         sourceLabel:runWorkflow?.nodes.find(n=>n.id===sourceId)?.params.label}).catch(e=>{if(host.isConnected)host.textContent=`Chart could not render: ${errorMessage(e)}.`;});
     }else $('#bars-panel').innerHTML=treeSvg(carried.tree,esc,fillWords(chartNode?.params.chartTitle,figureWords())||'');
+  }else if((output as {graph?:unknown}|undefined)?.graph){
+    // A NETWORK (experiment 241): the drawing, the list beside it and the downloads; Cytoscape loads on the first one.
+    const figure=(output as unknown as {graph:import('./network-figure.js').NetworkFigure}).graph;
+    $('#result-metrics').innerHTML=`<span class="metric"><b>${figure.nodes.length}</b> nodes</span><span class="metric"><b>${figure.links.length}</b> links</span>`
+      +(figure.notDrawn?`<span class="metric unknown"><b>${figure.notDrawn}</b> links not drawn</span>`:'');
+    const node=runWorkflow?.nodes.find(n=>n.id===output!.nodeId&&n.type==='network_output') as WorkflowNode<'network_output'>|undefined;
+    const panel=$('#bars-panel');
+    void import('./network-figure.js').then(async({networkPanelMarkup,drawNetwork})=>{
+      panel.innerHTML=networkPanelMarkup(figure,esc,fillWords(node?.params.chartTitle,figureWords())||'');
+      const dispose=await drawNetwork(panel,figure,download);
+      if(panel.isConnected&&activeOutputId===output!.nodeId)disposeNetwork=dispose;else dispose();
+    }).catch(e=>{if(panel.isConnected)panel.textContent=`The network could not be drawn: ${errorMessage(e)}. Its tables remain available.`;});
   }else $('#bars-panel').innerHTML=output?.chart?chartMarkup(output.chart,esc,chartOrientation(chartNode?.params??{})):'';
   // The figure is drawn from the bins, not scraped from the panel, so it is the same file whichever
   // renderer is on screen -- and it exists at all for the classic bars, which are divs and have no
@@ -3425,11 +3470,12 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
   }
   if(result.network&&!result.pointLayers?.length){
     svg.setAttribute('viewBox','0 0 252 168');
-    svg.innerHTML=networkPreviewSvg(result.network,result.boundary as never).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
+    svg.innerHTML=networkPreviewSvg(result.network,result.boundary as never,lineLayersOf(result)).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
     return true;
   }
   if(result.polygons){
-    const banded=result.polygons.features.some(f=>f.minutes!==undefined);
+    // AN ISOCHRONE'S PLOT, unless the Map is arranged in panels (0.215): it drew every layer's bands on one frame.
+    const banded=!arranged&&result.polygons.features.some(f=>f.minutes!==undefined);
     // LINES JOIN A POLYGON MAP TOO (2026-11-24). Reported as *"Map output does not show hand drawn lines"*, with the
     // interactive preview showing them: this renderer is chosen whenever polygons are present and returns before the
     // lines branch below it ever runs, so the `lines` port was drawn on every other kind of map and not this one.
@@ -3648,12 +3694,12 @@ function renderMap(){
       +(item.line?`<path d="M1 7H9" stroke="${item.color}" stroke-width="1.6"/><path d="M8 3L14 7L8 11z" fill="${item.color}"/>`
         :`<path d="${markPath(item.shape||'circle',7,7,5)}" fill="${item.hollow?'none':item.color}"${item.opacity===undefined?'':` fill-opacity="${item.opacity}"`} stroke="${item.hollow?item.color:FIGURE_ROLE.quietInk}" stroke-width="1.5"/>`)+`</svg>${esc(item.label)}</span>`).join(''):'';
     $('#map-communication-key').innerHTML=key;$('#map-communication-header-key').innerHTML=key;
-    $('#map-download-svg').onclick=()=>{const content=result?.polygons&&result.polygonPresentation==='interactive'?(result.polygons.features.some(f=>f.minutes!==undefined)?catchmentPlot(result.polygons,esc,result.contextPoints):polygonFigure(result.polygons)):svg.innerHTML;
-      const viewBox=result?.polygons&&result.polygons.features.some(f=>f.minutes!==undefined)?'0 0 850 650':frameBoxOf(content);
+    $('#map-download-svg').onclick=()=>{const content=result?.polygons&&result.polygonPresentation==='interactive'?(!arranged&&result.polygons.features.some(f=>f.minutes!==undefined)?catchmentPlot(result.polygons,esc,result.contextPoints):polygonFigure(result.polygons)):svg.innerHTML;
+      const viewBox=!arranged&&result?.polygons&&result.polygons.features.some(f=>f.minutes!==undefined)?'0 0 850 650':frameBoxOf(content);
       // The scale bar is derived from the plot's own frame, and only for the catchment plot, whose
       // vertical axis is latitude. A decision table or a basemap-backed view has no single ground
       // scale, so none is offered rather than guessed.
-      const plotted=result?.polygons&&result.polygons.features.some(f=>f.minutes!==undefined)
+      const plotted=!arranged&&result?.polygons&&result.polygons.features.some(f=>f.minutes!==undefined)
         ?catchmentFrame(result.polygons,result.contextPoints):null;
       const frame=plotted?{metresPerPixel:metresPerPixel(plotted.pixelsPerDegreeLatitude)}:undefined;
       download(`${result!.nodeId}-map.svg`,standaloneMapSvg(content,viewBox,spec,frame),'image/svg+xml');};
@@ -3667,10 +3713,10 @@ function renderMap(){
       button.disabled=true;button.textContent='Rendering\u2026';
       try{
         const content=result?.polygons&&result.polygonPresentation==='interactive'
-          ?(result.polygons.features.some(f=>f.minutes!==undefined)?catchmentPlot(result.polygons,esc,result.contextPoints):polygonFigure(result.polygons))
+          ?(!arranged&&result.polygons.features.some(f=>f.minutes!==undefined)?catchmentPlot(result.polygons,esc,result.contextPoints):polygonFigure(result.polygons))
           :svg.innerHTML;
-        const viewBox=result?.polygons&&result.polygons.features.some(f=>f.minutes!==undefined)?'0 0 850 650':frameBoxOf(content);
-        const plotted=result?.polygons&&result.polygons.features.some(f=>f.minutes!==undefined)
+        const viewBox=!arranged&&result?.polygons&&result.polygons.features.some(f=>f.minutes!==undefined)?'0 0 850 650':frameBoxOf(content);
+        const plotted=!arranged&&result?.polygons&&result.polygons.features.some(f=>f.minutes!==undefined)
           ?catchmentFrame(result.polygons,result.contextPoints):null;
         const frame=plotted?{metresPerPixel:metresPerPixel(plotted.pixelsPerDegreeLatitude)}:undefined;
         const raster=await rasteriseFigure(standaloneMapSvg(content,viewBox,spec,frame));
@@ -3702,7 +3748,7 @@ function renderMap(){
     $('#map-panel').querySelector('#map-note')!.textContent=networkPreviewCaption(coverage);
     svg.style.display='';svg.setAttribute('viewBox','0 0 252 168');
     // The area goes in the same frame as the streets, as the Inspector's preview has always done.
-    svg.innerHTML=networkPreviewSvg(result.network,result.boundary as never).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
+    svg.innerHTML=networkPreviewSvg(result.network,result.boundary as never,lineLayersOf(result)).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
     return;
   }
   svg.style.display='';applyFrame(svg,'');
@@ -3854,16 +3900,7 @@ async function fillPlacedImages():Promise<void>{
     p.data=data;p.dataRef=digest;
   }
 }
-function reason(input:string):Promise<ReasonerQuad[]>{return new Promise<ReasonerQuad[]>((resolve,reject)=>{
-  if(!worker)worker=new Worker('./build/reasoning-worker.js');const id=++seq;
-  const timeout=setTimeout(()=>{worker?.terminate();worker=null;reject(new Error('Reasoning exceeded 45 seconds. Reduce the dataset and try again.'));},45000);
-  worker.onmessage=({data}:MessageEvent<ReasoningResponse>)=>{if(data.id!==id)return;clearTimeout(timeout);if('error' in data)reject(new Error(data.error));else resolve(data.quads);};
-  // WHAT WENT WRONG, NOT A FILE (2026-11-28): errorMessage reads any Event as a file that would not read, "too large for
-  // this browser tab", which is what the practitioner was told when the reasoner never loaded. An ErrorEvent with a
-  // message is the reasoner stopping mid-run; without one, its script did not arrive.
-  worker.onerror=e=>{clearTimeout(timeout);worker?.terminate();worker=null;
-    reject(new Error(e.message?`The reasoner stopped with an error: ${e.message}`:'The reasoner did not load. Reload the page and run the workflow again.'));};worker.postMessage({id,input} satisfies ReasoningRequest);
-});}
+const reason=reasoner(()=>new Worker('./build/reasoning-worker.js'));
 /** Named after a run: every ruleset this workflow pinned that a newer version supersedes.
  *
  *  The practitioner's instruction of 2026-10-14: "when new versions appear, and a workflow is run
@@ -4155,11 +4192,7 @@ const zoneAdvice:AreaStepKit['zoneAdvice']=(zone,hemisphere)=>{const advice=sugg
 function areaStepKit():AreaStepKit{
   return {...inspectorKit(),output:id=>result?.outputs.find(o=>o.nodeId===id) as ReturnType<AreaStepKit['output']>,current:()=>!dirty,
     recordsOn:layerOnPort,
-    networkOn:(id,port='network')=>{
-      const e=workflow.edges.find(x=>x.to===id&&x.port===port);
-      const from=e&&workflow.nodes.find(n=>n.id===e.from);
-      const held=(from?.params as {data?:import('./catchments.js').Network}|undefined)?.data;
-      return held?.nodes?.length?held:undefined;},
+    networkOn:networkOnPort,
     method:id=>result?.receipts.find(r=>r.nodeId===id)?.method,
     // THE NUMBERS ARRIVING, read from the source's own records where it holds them (Point data, a pinned layer).
     numericFields:(id,port)=>{const e=workflow.edges.find(x=>x.to===id&&x.port===port),source=e&&workflow.nodes.find(n=>n.id===e.from);
@@ -4221,7 +4254,7 @@ function chartKit():ChartKit{
 }
 /** MEASURE DISTANCE'S KIT (distance-ui.ts): the step kit, with the points on its ports and the table its last run made. */
 function distanceKit():DistanceKit{
-  return {...stepKit(),layerOn:(id,port)=>layerOnPort(id,port),made:id=>result?.tables?.[id]};
+  return {...stepKit(),layerOn:(id,port)=>layerOnPort(id,port),networkOn:id=>networkOnPort(id),made:id=>result?.tables?.[id]};
 }
 /** POINT DATA'S KIT (point-data-ui.ts): the step kit, with the columns of the table it reads, the records panel, and the
  *  Input data editor for points held on the step. */
@@ -5377,7 +5410,7 @@ function renderNotesView(){
       .filter(l=>!l.drawn).map(l=>l.sourceNodeId??l.id));
     drawStaticFigure(svg,output,node,{hidden:kept,offPage:{workflow:held.workflow}}).then(ok=>{
       if(!ok){notesMapSvg.set(key,'');refreshNotesIfOpen();return;}
-      const banded=!!output.polygons?.features.some(f=>f.minutes!==undefined);
+      const banded=!node.params.arrangement&&!!output.polygons?.features.some(f=>f.minutes!==undefined);
       const plotted=banded?catchmentFrame(output.polygons!,output.contextPoints):null;
       notesMapSvg.set(key,standaloneMapSvg(svg.innerHTML,svg.getAttribute('viewBox')||frameBoxOf(svg.innerHTML),
         mapPresentation(node,output,held.workflow),
@@ -7125,7 +7158,7 @@ function publishedOnGitHub(m:import('./project-roles.js').ProjectMember):Promise
   return signingKeysPublished.get(at)!;
 }
 const repositoryRecipients=(project:Project,mine:string)=>recipientsOf(project.members??[],mine,confirmedPrints(project.repository),
-  {verify:verifyStatement,print:fingerprint,published:publishedOnGitHub});
+  {verify:verifyStatement,print:fingerprint,published:publishedOnGitHub,readable:async key=>!!await readKeyText(keyText(key))});
 /** A key the person saving vouches for, on this device. */
 async function confirmKey(projectId:string,key:string){
   const project=readProjects().find(p=>p.id===projectId);if(!project?.repository)return;
@@ -7741,12 +7774,12 @@ function renderSharedProject(project:Project|undefined,builtIn:boolean){
       // ENCRYPTED ON GITHUB (the export encryption audit): sealed for the members with a key. Recipients changed, or the
       // files were plain before: every file sealed again. Otherwise only what changed, so a commit shows what changed.
       const repo=current.repository!,sealing=repo.sealed;
-      let send=files,remove:string[]=[],sealedFor:string|undefined,unread:string[]=[],unconfirmed:string[]=[],confirmedKeys:string[]|undefined;
+      let send=files,remove:string[]=[],sealedFor:string|undefined,unread:string[]=[],unconfirmed:string[]=[],unreadable:string[]=[],confirmedKeys:string[]|undefined;
       if(sealing){
         const me=openIdentity()?.sealing;
         if(!me){out.innerHTML='<strong>No.</strong> This project is encrypted on GitHub. Open your identity to save it.';$('#identity-button').click();return;}
         const recipients=await repositoryRecipients(current,me.publicKey),keys=recipients.keys;
-        unread=recipients.without;unconfirmed=recipients.unconfirmed.map(u=>u.name);sealedFor=await recipientsDigest(keys);
+        unread=recipients.without;unconfirmed=recipients.unconfirmed.map(u=>u.name);unreadable=recipients.unreadable;sealedFor=await recipientsDigest(keys);
         confirmedKeys=[...new Set([...confirmedPrints(repo),...await Promise.all(keys.map(fingerprint))])];
         const everything=repo.form!=='sealed'||repo.sealedFor!==sealedFor;
         if(repo.commit&&!changed.length&&!everything){out.textContent='Nothing changed here since last read or saved, so there is nothing to save.';return;}
@@ -7764,9 +7797,10 @@ function renderSharedProject(project:Project|undefined,builtIn:boolean){
       const sent=await fileDigests(files);
       updateRepository(project.id,{commit:done.sha,files:sent,remote:sent,syncedAt:new Date().toISOString(),credential:pick.value||current.repository?.credential,
         form:sealing?'sealed':'plain',...(sealedFor?{sealedFor}:{}),...(confirmedKeys?{confirmedKeys}:{})});
-      if(unread.length||unconfirmed.length)toast(['Saved encrypted.',
+      if(unread.length||unconfirmed.length||unreadable.length)toast(['Saved encrypted.',
         unread.length&&`Not yet able to read it: ${unread.join(', ')}. A member gives their key with This is me, or another member adds it under People.`,
-        unconfirmed.length&&`Not sealed for until you confirm their key under People: ${unconfirmed.join(', ')}.`].filter(Boolean).join(' '),{tone:'warning'});
+        unconfirmed.length&&`Not sealed for until you confirm their key under People: ${unconfirmed.join(', ')}.`,
+        unreadable.length&&`Not sealed for: the key given for ${unreadable.join(', ')} is not a key. Ask them to give it again with This is me.`].filter(Boolean).join(' '),{tone:'warning'});
       ($('#shared-message') as HTMLInputElement).value='';
       renderProjectDetails();
       $('#shared-result').innerHTML=`<strong>Saved.</strong> ${esc(describeChanges(changed))} in one commit: <a href="${esc(done.url)}" target="_blank" rel="noopener">open it on GitHub</a>.`
@@ -8027,7 +8061,14 @@ $('#workflow-file').onchange=async e=>{let file=(control(e) as HTMLInputElement)
   // A PROJECT DOCUMENT comes in through the same control: a practitioner handed a file should not
   // have to know which of two buttons made it.
   if((parsed as {schema?:string})?.schema===PROJECT_DOCUMENT_SCHEMA){await importProjectDocument(parsed);control(e).value='';return;}
-  const next=await importWorkflowDocument(parsed,validateWorkflow);const persisted=change(w=>{replaceWorkflow(w,next);selected=next.nodes.find(n=>n.type==='output')?.id;},{requirePersistence:true});if(!persisted)throw new Error('Workflow could not be saved. The previous workflow is unchanged.');discardPreviousRun();renderLibrary();flow?.fit();toast('Workflow imported. Run it to update results.');}catch(err){toast(errorMessage(err),{tone:'failure'});}control(e).value='';};
+  const next=await importWorkflowDocument(parsed,validateWorkflow);
+  // A WORKFLOW IMPORTED INTO A PROJECT JOINS IT (found 2026-12-04 while fixing Copilot's review of PR #20): a file naming a
+  // project on this device but no key of its own takes one there, beside the project's other workflows, so its run
+  // reaches that project's Notes board.
+  const projects=readProjects(),owner=next.projectId?projects.find(p=>p.id===next.projectId):undefined;
+  if(owner&&!next.workflowKey){next.workflowKey=mintWorkflowKey(owner.id,projects);next.exampleId=undefined;}
+  const persisted=change(w=>{replaceWorkflow(w,next);selected=next.nodes.find(n=>n.type==='output')?.id;},{requirePersistence:true});if(!persisted)throw new Error('Workflow could not be saved. The previous workflow is unchanged.');
+  if(owner&&next.workflowKey&&!owner.workflows.includes(next.workflowKey)){owner.workflows=[...owner.workflows,next.workflowKey];writeProjects(projects);renderProjectOptions();}discardPreviousRun();renderLibrary();flow?.fit();toast('Workflow imported. Run it to update results.');}catch(err){toast(errorMessage(err),{tone:'failure'});}control(e).value='';};
 $('#geojson-file').onchange=async e=>{const file=(control(e) as HTMLInputElement).files?.[0];if(!file)return;try{if(file.size>5e6)throw new Error('GeoJSON file is too large (5 MB maximum).');const data=validateGeoJSON(JSON.parse(await file.text()));change(w=>{const n=w.nodes.find(n=>n.id===importNode);if(!n)throw new Error('Source node no longer exists.');updateParam(w,n.id,'data',data);});toast('Local geographic data loaded. Run to update results.');}catch(err){toast(errorMessage(err),{tone:'failure'});}control(e).value='';};
 /** A RASTER'S CELLS, WRITTEN AS A LIST, no data as null, as a receipt always wrote them: a typed array (2026-11-13) would
  *  otherwise be written as an object keyed "0", "1", ... */

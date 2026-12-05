@@ -1,6 +1,6 @@
 # Map
 
-_Created 2026-10-14 · Updated 2026-12-04_
+_Created 2026-10-14 · Updated 2026-12-05_
 
 **An output widget.** It draws what your workflow produced. It computes nothing, changes
 nothing and decides nothing — if a number looks wrong on the map, the step that produced it is
@@ -27,7 +27,7 @@ You connect what you want drawn. There is no setting that says what kind of map 
 | a polygon layer | areas: districts, catchments, cells or bands — up to six separate layers |
 | a raster | prepared or clipped cells |
 | a street network | the streets themselves |
-| a line layer | routes, tracks and borders, over the area and under the points |
+| a line layer, or a Measure distance result | routes, tracks and borders, over the area and under the points; a Measure distance result's routes thick |
 
 ## How to use it
 
@@ -129,6 +129,7 @@ checks that the note describing the figure is filed in that same section.
 | **Sea-level rise at Manila’s health facilities** (its own repository) | the study area, 194 facilities and the eight AR6 tide gauges |
 | **Geoprivacy** | the same records before and after being moved |
 | **Hagelloch · who infected whom** | a line from each infector's house to the case's |
+| **Street networks: three sources, and routes across a border** | three walking isochrones side by side; a route drawn over a faint street network |
 
 ### It states its own shape in the write-up
 
@@ -152,7 +153,8 @@ being rewritten by every run.
 A map's title, subtitle or source note may say **{country}**, **{units}**, **{unit}** or **{census}**. Each is
 filled from the workflow where the figure is drawn: the study area's country, what its units are called (stated on the
 study area, or its boundary's own name for them), and the year of a census read from **Census tables**. A copy of the
-workflow over another country reads that country. A word the workflow does not state is written as such, for example
+workflow over another country reads that country. An area across a border reads every country, for example *South
+Sudan and Democratic Republic of the Congo*. A word the workflow does not state is written as such, for example
 *[country not stated]*, never guessed. The dialog says what each reads here.
 
 ## What it will not do
@@ -382,6 +384,20 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-04 · Routes from Measure distance (0.52.0)
+
+The lines input takes a **Measure distance** result. With a street network, it draws each point's route to its nearest
+candidate along the streets. Without one, it draws a straight line from each point to its nearest candidate. Routes are
+drawn thick, and a street network on the same map is drawn faint under them.
+
+A map of a street network with no point layer had dropped every line layer, and keyed and counted points it did not
+have. It now draws the lines over the streets, keys the streets and each line layer, and counts junctions and lines.
+
+### 2026-12-04 · Isochrones drawn in their panels (0.51.3)
+
+Isochrones arranged in panels are now drawn one to a panel, each with its travel-time bands and its sites as squares.
+The key's colours match the bands. Before, every isochrone was drawn on one map, over the others.
 
 ### 2026-12-04 · CARTO's styles drawn from its vector tiles (0.51.2)
 

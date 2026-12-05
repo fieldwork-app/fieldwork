@@ -100,6 +100,9 @@ export interface ObservationParams extends PointParams {
  *  the licence AND `boundarySource` -- the licence states the terms of reuse, the source states
  *  who drew it, and for a contested frontier only the second one answers anything.
  */
+/** One published level an area was taken from: who drew it, under what terms, and where it was read. */
+export interface BoundaryLevel {boundaryID:string;source:string;licence:string;licenceSource:string;yearRepresented:string;
+  canonical:string;retrievedFrom:string;retrievedAt:string;cartographic?:BoundaryProvenance['cartographic']}
 export interface BoundaryProvenance {
   /** The level's content-keyed identifier, e.g. COD-ADM2-63176286. */
   boundaryID:string;
@@ -116,7 +119,13 @@ export interface BoundaryProvenance {
    *  The parts of `geometry` are in this order, so `units[i]` names part i. Optional because
    *  every study area saved before 2026-10-24 has none, and a boundary with one unit does not
    *  need it. */
-  units?:{id:string;name:string;code?:string}[];
+  units?:{id:string;name:string;code?:string;
+    /** Which of `levels` the unit was taken from, where the area holds more than one level. */
+    level?:number}[];
+  /** EVERY LEVEL THE AREA WAS TAKEN FROM, where there is more than one (0.215): a study area across a border holds
+   *  units of two countries' levels, each with its own source and licence. The fields above are then the first
+   *  level's identity, and its source, licence and licence source name every level's. Absent for one level. */
+  levels?:BoundaryLevel[];
   /** The authority that drew it, e.g. "Referenciel Geographique Commun, OCHA DR Congo". */
   source:string;
   licence:string;
@@ -603,11 +612,13 @@ export interface ParamsByType {
     search?:import('./literature-search.js').LiteratureHistory;searchRef?:string};
   /** APPRAISE WORKS (experiment 232): the decisions, each a person's with who and when, appended and never written over,
    *  kept in the payload store under `appraisalRef`. A run reads them and never reaches a network. */
-  appraise_works:{label:string;includedOnly?:boolean;appraisal?:import('./appraise-works.js').Appraisal;appraisalRef?:string;
+  appraise_works:{label:string;includedOnly?:boolean;classMode?:import('./appraise-works.js').ClassMode;classificationsApplied?:number;appraisal?:import('./appraise-works.js').Appraisal;appraisalRef?:string;
     /** How many of the decisions the steps after are given, set by Apply; absent, every one. */
     applied?:number};
   /** ONE OF APPRAISE WORKS' MARTS (2026-11-30): which table to make from the works it appraised. */
   appraised_works_table:{label:string;mart:import('./appraise-marts.js').Mart};
+  /** SHAPE AS A NETWORK (experiment 241): a table as a network's nodes or its links, every setting declared. */
+  shape_table_as_network:{label:string}&import('./network-shape.js').NetworkSettings;
   map_terms_to_vocabulary:{label:string;column:string;
     /** WHICH PUBLISHED VOCABULARY the terms are mapped to. One today; the name says "a vocabulary" because adding
      *  GeoNames or a clinical code system is a value here rather than another widget. */
@@ -667,7 +678,7 @@ export interface ParamsByType {
    *  raise the pause: the module takes the longest of the 60-second floor, the volume a response
    *  actually cost, and this. Being more respectful of a public service is always permitted;
    *  being less is not. */
-  network_input:{provenance?:import('./input-provenance.js').InputProvenance;label:string;data:import('./catchments.js').Network;dataRef?:string;inputMethod?:'osm'|'file'|'extract';marginM?:number;maxNodes?:number;pauseSeconds?:number;travelMode?:import('./catchments.js').NetworkTravelMode};
+  network_input:{provenance?:import('./input-provenance.js').InputProvenance;label:string;data:import('./catchments.js').Network;dataRef?:string;inputMethod?:'osm'|'file'|'extract'|'overture'|'detections';marginM?:number;maxNodes?:number;pauseSeconds?:number;travelMode?:import('./catchments.js').NetworkTravelMode};
   voronoi:{label:string;zone:number;hemisphere:'north'|'south'};
   isochrone:{label:string;zone:number;hemisphere:'north'|'south';minutes:number;thresholds?:number[];fillHoles?:boolean;speedMPerMin:number;bufferM:number;maxSnapM:number;direction:'inbound'|'outbound'};
   clip_polygons:{label:string};
@@ -713,7 +724,9 @@ export interface ParamsByType {
    *  categorical, and over a finite declared vocabulary that compiles to a set — `{Direct,
    *  Contextual}` — the same move by which OR compiles to one rule per disjunct. The authoring
    *  surface may offer "at least Contextual"; what is stored and executed is the set. */
-  measure_distance:{unit:DistanceUnit; candidateFilter?:CandidateCondition[]; label?:string};
+  measure_distance:{unit:DistanceUnit; candidateFilter?:CandidateCondition[]; label?:string;
+    /** With a street network connected: the speed a route's minutes are at, metres a minute (0.215). */
+    speedMPerMin?:number};
   travel_time:{label:string; speedMPerMin:number};
   policy:{thresholdKm:number};
   measure_area:{unit:AreaUnit;label?:string};
@@ -786,6 +799,9 @@ export interface ParamsByType {
     /** POINTS' COORDINATES IN METRES, in this UTM zone, where set; longitude and latitude as recorded otherwise. What
      *  Reproject points did as a step until it retired into this choice (0.169.0, docs/audits/reproject-retired.md). */
     coordinates?:{zone:number;hemisphere:'north'|'south'}};
+  /** NETWORK (experiment 241): a nodes table and a links table drawn as nodes and links, each node where the nodes table
+   *  places it. */
+  network_output:{label:string;chartTitle?:string};
   chart_output:{label:string; section?:import('./notes.js').FigureSection|'none';
     /** WHAT IS DRAWN: bars (the default), or who infected whom as chains over time (experiment 200, step 5), with the
      *  columns naming each case, its infector and its date. */
@@ -895,6 +911,8 @@ export type {StudyDesign};
 export interface LineFeature {type:'Feature';id:string;properties:{name:string;[key:string]:string|number};
   geometry:{type:'LineString';coordinates:[number,number][]}|{type:'MultiLineString';coordinates:[number,number][][]}}
 export interface LineLayer {kind:'lines';features:LineFeature[];source:string;
+  /** Routes along the streets, from Measure distance: a Map draws them thick, over a faint network (0.215). */
+  routes?:true;
   /** What a file held besides lines: counted, not imported. */
   notLines?:{points:number;areas:number}}
 export type PortType = 'lines'|'points'|'table'|'alert'|'distances'|'decisions'|'area'|'facilities'|'gradedFacilities'|'access'|'coverage-check'|'raster'|'ground'|'polygons'|'network'|'mean-center'|'point-comparison'|'design'|'satellite-product'|'satellite-files';

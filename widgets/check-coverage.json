@@ -6,12 +6,12 @@
   "none": "Nothing to recompute: an input, a presentation, or a rule node whose conclusions are the reasoner's. `reason` says which.",
   "blocked": "Would owe a check, and cannot have a meaningful one yet. `reason` names the obstacle."
  },
- "measuredAt": "2026-12-01",
+ "measuredAt": "2026-12-04",
  "counts": {
-  "widgets": 55,
-  "covered": 34,
+  "widgets": 57,
+  "covered": 35,
   "awaiting": 9,
-  "none": 11,
+  "none": 12,
   "blocked": 1
  },
  "widgets": [
@@ -328,6 +328,17 @@
    "expectation": "none",
    "computes": "Rows reshaped from the works a search kept, and counts of works by journal and year.",
    "reason": "NOTHING TO RECOMPUTE beyond counting. Each table re-lays what the sources said of each work; the unit tests state every row of a worked set by hand."
+  },
+  {
+   "nodeType": "network_output",
+   "expectation": "none",
+   "reason": "A PRESENTATION. It draws what the two tables hold and computes nothing; the measures are Shape as a network’s, which owes the check."
+  },
+  {
+   "nodeType": "shape_table_as_network",
+   "expectation": "parity",
+   "computes": "The links a table makes (pairs from shared groups, counted fully or fractionally, or named pairs with weights added), and each node’s degree, strength and connected group.",
+   "check": "60-networks"
   }
  ]
 }

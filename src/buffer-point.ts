@@ -30,7 +30,7 @@ import type {Boundary,LineLayer,PointCollection,Position,WorkflowNode} from './t
 import type {Catchment,Polygons} from './catchments.js';
 import {metric} from './catchments.js';
 import {ringAreaM2} from './convex-hull.js';
-import {geometryBounds,geometryByReference} from './study-area.js';
+import {geometryBounds,geometryExtent,extentCentre,geometryByReference} from './study-area.js';
 import {validateBuffer} from './area-buffer.js';
 
 /** Turf's `steps` is per quadrant. Measured 2026-10-09 at a 5 km radius: 8 steps gives 32 vertices and 99.36% of the
@@ -89,9 +89,19 @@ const bufferOne=(source:BufferSource,distanceM:number):Buffered=>{
   return {id:source.id,name:source.name,geometry:result.geometry as Boundary};
 };
 
+/** HOW EACH WAS DRAWN, as the receipt says it (earth-4, 2026-12-04): a point's circle on the WGS84 geodesic, a line's or
+ *  an area's buffer by Turf, on its sphere. */
+const methodOf=(sources:readonly {geometry:unknown}[]):string=>{
+  const points=sources.some(f=>(f.geometry as {type:string}).type==='Point'),others=sources.some(f=>(f.geometry as {type:string}).type!=='Point');
+  return [points?`a point's circle as ${BUFFER_POINT_STEPS*4} points along the geodesic on the WGS84 ellipsoid`:'',
+    others?`a line or area buffered by Turf, ${BUFFER_POINT_STEPS} steps per quadrant, on a sphere of 6,371,008.8 m`:''].filter(Boolean).join('; ');
+};
+
 /** The span of everything drawn, in degrees, for the scattered-buffers note. */
 export const spanOf=(geometries:readonly Boundary[]):number=>{
   let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+  // ACROSS 180° (0.215): one geometry's span is its extent's, west to east the short way; several are spanned as before.
+  if(geometries.length===1){const [a,b,c,d]=geometryExtent(geometries[0]!);return Math.max(a>c?c+360-a:c-a,d-b);}
   for(const g of geometries){const [a,b,c,d]=geometryBounds(g);
     if(a<xmin)xmin=a;if(b<ymin)ymin=b;if(c>xmax)xmax=c;if(d>ymax)ymax=d;}
   return Math.max(xmax-xmin,ymax-ymin);
@@ -118,8 +128,12 @@ export function dissolve(buffered:readonly Buffered[],zone:number,hemisphere:'no
  *  never had a zone setting and adding one to buffer a circle would be a question with no bearing on the answer. */
 export const zoneFor=(geometries:readonly Boundary[]):{zone:number;hemisphere:'north'|'south'}=>{
   let x=0,y=0,n=0;
-  for(const g of geometries){const [a,b,c,d]=geometryBounds(g);x+=(a+c)/2;y+=(b+d)/2;n++;}
-  const lon=n?x/n:0,lat=n?y/n:0;
+  // THE MIDDLE OF EACH EXTENT, across 180° the short way (0.215): the middle of −180 and 180 was 0°, the Gulf of Guinea.
+  // Averaged as directions, so two near 180° either side do not average to 0° either.
+  let east=0,north=0;
+  for(const g of geometries){const [lon,lat]=extentCentre(g),r=lon*Math.PI/180;east+=Math.sin(r);north+=Math.cos(r);y+=lat;n++;}
+  x=Math.atan2(east,north)*180/Math.PI;
+  const lon=n?x:0,lat=n?y/n:0;
   return {zone:Math.min(60,Math.max(1,Math.floor((lon+180)/6)+1)),hemisphere:lat<0?'south':'north'};
 };
 
@@ -184,7 +198,7 @@ export function bufferFeatures(
     ];
     const entity=`urn:fieldwork:run:${runId}:output:${node.id}`,activity=`${entity}:buffer`;
     const facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n@prefix qudt: <http://qudt.org/schema/qudt/>.\n`
-      +`<${activity}> a fw:PointBuffer, prov:Activity; fw:method "Turf local buffer, ${BUFFER_POINT_STEPS} steps per quadrant, each feature kept apart"; `
+      +`<${activity}> a fw:PointBuffer, prov:Activity; fw:method ${JSON.stringify(`${methodOf(chosen)}, each feature kept apart`)}; `
       +`fw:bufferDistance [ a qudt:QuantityValue; qudt:numericValue ${distanceM}; qudt:unit <http://qudt.org/vocab/unit/M> ].\n`
       +buffered.map(b=>`<${activity}> fw:sourceFeature ${JSON.stringify(b.name)}.\n`).join('')
       +`<${entity}> a prov:Entity; prov:wasGeneratedBy <${activity}>; fw:partCount ${features.length}.\n`;
@@ -214,7 +228,7 @@ export function bufferFeatures(
     : '';
   const facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n@prefix geo: <http://www.opengis.net/ont/geosparql#>.\n@prefix qudt: <http://qudt.org/schema/qudt/>.\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.\n`
     +`<${activity}> a fw:PointBuffer, prov:Activity; `
-    +`fw:method "Turf local buffer, ${BUFFER_POINT_STEPS} steps per quadrant${buffered.length>1?`, dissolved in ${crs}`:''}"; `
+    +`fw:method ${JSON.stringify(`${methodOf(chosen)}${buffered.length>1?`, dissolved in ${crs}`:''}`)}; `
     +buffered.map(b=>`fw:sourcePoint ${JSON.stringify(b.name)}; `).join('')
     +(buffered.length===1?`fw:circleAreaFraction "${fraction.toFixed(4)}"^^xsd:decimal; `:'')
     +`fw:partCount ${buffered.length}; `

@@ -69,8 +69,9 @@ export function workflowPositions(workflow:Workflow):Position[]{
 export function suggestUTM(workflow:Workflow):{choice:UTMChoice;positions:number;straddles:number[]}|null{
   const positions=workflowPositions(workflow);
   if(!positions.length)return null;
-  const mean:Position=[positions.reduce((t,p)=>t+p[0],0)/positions.length,
-    positions.reduce((t,p)=>t+p[1],0)/positions.length];
+  // LONGITUDE AVERAGED AS A DIRECTION (0.215): places either side of 180° averaged to 0°, the Gulf of Guinea's zone.
+  const east=positions.reduce((t,p)=>t+Math.sin(p[0]*Math.PI/180),0),north=positions.reduce((t,p)=>t+Math.cos(p[0]*Math.PI/180),0);
+  const mean:Position=[Math.atan2(east,north)*180/Math.PI,positions.reduce((t,p)=>t+p[1],0)/positions.length];
   const zones=[...new Set(positions.map(p=>utmZoneFor(p).zone))].sort((a,b)=>a-b);
   return {choice:utmZoneFor(mean),positions:positions.length,straddles:zones.length>1?zones:[]};
 }

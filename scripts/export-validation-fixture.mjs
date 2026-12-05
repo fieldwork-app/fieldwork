@@ -13,7 +13,7 @@
 //                   | sample-satellite-s5p-001 | lag-response-brazil-001 | regression-strata-brazil-001
 //                   | lag-models-brazil-001 | sea-level-heights-manila-001 | chains-hagelloch-001 | tree-hagelloch-001 | links-hagelloch-001 | scan-hagelloch-001 | detect-unusual-counts-001 | qr-links-001 | qr-mark-001 | georef-001 | mers-korea-001 | mers-epi-001
 //                   | population-districts-001 (needs POP_FILES)
-//                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001
+//                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | network-hagelloch-001 | network-literature-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {reprojectToCRS84,projectFromCRS84} from '../build/reproject.js';
@@ -344,9 +344,9 @@ const builders={
     // what the thresholds SHOULD be is a different question that needs labelled ground truth
     // nobody has. That question is named in the note and left open rather than answered badly.
     //
-    // NO PAIR SITS NEAR A DISTANCE THRESHOLD. The widget measures on a sphere (haversine,
-    // R=6371.0088 km), an independent implementation will measure a geodesic, and the two
-    // disagree by up to about 0.56% (experiment 101). Every distance below is at least 10 m clear
+    // NO PAIR SITS NEAR A DISTANCE THRESHOLD. The widget measured on a sphere until 2026-12-02 and an independent
+    // implementation on the ellipsoid, up to about 0.56% apart (experiment 101); it measures on the ellipsoid now, and
+    // the margin is kept. Every distance below is at least 10 m clear
     // of 50 m and of 500 m, so that disagreement cannot flip a classification and the
     // classifications can be compared exactly while the metres are compared within a tolerance.
     const origin=[120.9842,14.5995];
@@ -399,7 +399,7 @@ const builders={
       ...base('deduplicate-facilities-001','deduplicate_points','Deduplicate point records',
         'src/deduplicate-points.ts#deduplicatePoints'),
       declaredParameters:{...params,
-        distanceRule:'Great-circle (haversine) on a sphere of radius 6371.0088 km, in metres. A geodesic will differ by up to about 0.56%; every pair here is at least 10 m clear of both distance thresholds so no classification turns on that difference.',
+        distanceRule:'The geodesic on the WGS84 ellipsoid, in metres (since 2026-12-02; a haversine on a 6371.0088 km sphere before). Every pair here is at least 10 m clear of both distance thresholds.',
         blockingRule:'Only pairs within blockDistanceM are compared. Every other pair is counted as blocked and never compared.',
         sourceRule:'Cross-source only. Two records from the same layer are neither compared nor counted as blocked.',
         normalisationRule:'NFKC, trimmed, lower case. Fuzzy comparison also replaces every run of characters that are neither letters nor numbers with one space, so punctuation and spacing stop being a disagreement.',
@@ -532,7 +532,7 @@ const builders={
       ...base('buffer-point-soho-001','buffer_point','Geometry buffer','src/buffer-point.ts#bufferPoint'),
       declaredParameters:{
         computationCRS:'OGC:CRS84',
-        projection:'Turf/JSTS local azimuthal equidistant, metres',
+        construction:`${BUFFER_POINT_STEPS*4} points, each the radius along the geodesic on the WGS84 ellipsoid from the point (since 2026-12-02; Turf's buffer on a sphere before)`,
         stepsPerQuadrant:BUFFER_POINT_STEPS,
         radiusMetres:radiusM,
         circleRule:`A circle is approximated by a polygon of 4 x steps vertices inscribed in it. The area of such a polygon is (n / 2\u03c0) sin(2\u03c0 / n) of the circle\u2019s, which is ${(128/(2*Math.PI)*Math.sin(2*Math.PI/128)).toFixed(5)} at ${BUFFER_POINT_STEPS*4} vertices.`,
@@ -867,8 +867,8 @@ const builders={
     },files:{}};
   },
   'measure-area-001'(){
-    // Four boundaries chosen so the sphere-versus-ellipsoid gap can be seen to grow with
-    // latitude and size: an equatorial box, a Gaborone-sized box at -24.6, a high-latitude
+    // Four boundaries at different latitudes and sizes (chosen when the widget measured on a sphere, to show its gap
+    // from the ellipsoid grow; since 2026-12-02 it measures on the ellipsoid): an equatorial box, a Gaborone-sized box at -24.6, a high-latitude
     // box, and a large mid-latitude box. The last case carries a hole, because a ring
     // subtraction is where a reimplementation is most likely to differ.
     const box=(w,s,e,n)=>({type:'Polygon',coordinates:[[[w,s],[e,s],[e,n],[w,n],[w,s]]]});
@@ -886,17 +886,17 @@ const builders={
       ...base('measure-area-001','measure_area','Calculate area','src/area-computation.ts#calculateArea'),
       declaredParameters:{
         method:AREA_METHOD,
-        earthRadiusM:6371008.8,
-        model:'sphere',
+        model:'wgs84-ellipsoid',
+        ellipsoid:{a:6378137,f:'1/298.257223563'},
         geometryCRS:'OGC:CRS84',
         axisOrder:'longitude-latitude',
         ringRule:'Exterior ring area minus the area of each interior ring.',
-        semantics:'Area of a polygon on a sphere of the stated mean radius. No ellipsoidal correction is applied, and the widget reports the result as approximate.'
+        semantics:'Area of a polygon on the WGS84 ellipsoid, its edges geodesics (since 2026-12-02; a sphere of 6,371,008.8 m before).'
       },
       selfReported:{cases:cases.length},
       input:{cases:cases.map(({id,unit,geometry})=>({id,unit,geometry}))},
       output:cases.map(({id,output})=>({id,...output})),
-      note:'Recompute each case from its geometry and the declared method. Two separate claims are available: that this implementation computes the stated spherical formula, and how far that formula sits from an ellipsoidal area, which is the approximation the widget declares.'
+      note:'Recompute each case from its geometry and the declared method: a geodesic polygon area on the WGS84 ellipsoid.'
     },files:{}};
   },
   'reproject-utm35s-001'(){
@@ -1669,6 +1669,7 @@ const builders={
         model:'Retrospective space-time permutation (Kulldorff and others, 2005), scanning for high.',
         circles:'Around each place, places joined in order of distance, places at the same distance together, while the circle holds at most maxCaseShare of all cases. Each distinct set of places once.',
         tieKm:1e-4,
+        distanceRule:'The geodesic on the WGS84 ellipsoid between places, in km (since 2026-12-02; a haversine on a 6371.0088 km sphere before).',
         runs:'Consecutive days, at most floor(maxTimeShare x days in the study period) long.',
         expected:'The circle\'s cases over the period times the run\'s cases everywhere, over all cases.',
         score:'c ln(c/e) + (n-c) ln((n-c)/(n-e)) where c > e, else 0.',
@@ -2083,6 +2084,89 @@ const builders={
       input:{table:{rows:input.rows.map(r=>({key:Object.fromEntries(keep.map(k=>[k,r.key[k]??'']))}))}},
       output:{rows:result.table.rows.map(r=>({key:Object.fromEntries([...keep,'chain','generation','offspring','chain_size'].map(k=>[k,r.key[k]??'']))})),
         chainSizes:result.tree.chains.map(c=>c.size),unidentified:result.unidentified}},files:{}};
+  },
+  async 'network-hagelloch-001'(){
+    // SHAPE AS A NETWORK ON HAGELLOCH (experiment 241, lab check 60): one table holding three shapes. Who infected whom as
+    // a directed link table; the children of a household, and of a class, as members linked by the group they share,
+    // each counted fully and fractionally. The step's own nodes and links for each, measured in the kernel.
+    const cases=JSON.parse(await readFile(new URL('../examples/hagelloch-1861/cases.json',import.meta.url),'utf8'));
+    const t=pointsAsTable(cases);
+    const {shapeAsNetwork}=await import('../build/network-shape.js');
+    const settings=[
+      {name:'infections',shape:'links',from:'infector',to:'case_ID',directed:true},
+      {name:'households-full',shape:'membership',member:'case_ID',group:'family_ID',counting:'full'},
+      {name:'households-fractional',shape:'membership',member:'case_ID',group:'family_ID',counting:'fractional'},
+      {name:'classes-full',shape:'membership',member:'case_ID',group:'class',counting:'full'},
+      {name:'classes-fractional',shape:'membership',member:'case_ID',group:'class',counting:'fractional'}];
+    const keepNode=['id','groups','degree','in_degree','out_degree','strength','component','component_size'];
+    const cases_=settings.map(({name,...declared})=>{
+      const nodes=shapeAsNetwork(t,{...declared,gives:'nodes',layout:'none'}),links=shapeAsNetwork(t,{...declared,gives:'links'});
+      return {name,declared,counts:nodes.counts,sentence:nodes.sentence,
+        nodes:nodes.nodes.rows.map(r=>Object.fromEntries(keepNode.filter(k=>k in r.key).map(k=>[k,r.key[k]]))),
+        links:links.links.rows.map(r=>({...r.key}))};
+    });
+    return {fixture:{
+      ...base('network-hagelloch-001','shape_table_as_network','Shape as a network: infections, households and classes, Hagelloch 1861','src/network-shape.ts#shapeAsNetwork; kernel/src/graph.rs'),
+      source:'Measles in Hagelloch, 1861 (Pfeilsticker 1863; Oesterle 1992), as measles_hagelloch_1861 in the R package outbreaks 1.9.0; the copy built into Fieldwork as examples/hagelloch-1861',
+      declaredParameters:{semantics:'LINKS: one link per pair named in the two columns, rows naming the same pair added (1 a row), an empty end giving no link; directed keeps the order, undirected does not. MEMBERSHIP: two members are linked when they share a group; full counting adds 1 per shared group (networkx bipartite.weighted_projected_graph); fractional adds 1/(n-1) per shared group of n members (networkx bipartite.collaboration_weighted_projected_graph). A member twice in one group counts once. Nodes are compared as text after trimming. Degree: links a node is an end of (in plus out when directed); strength: their total weight; component: its weakly connected group, numbered from 1 in the order of the nodes\' first appearance.'},
+      input:{cases:t.rows.map(r=>({case_ID:r.key.case_ID,infector:r.key.infector??'',family_ID:r.key.family_ID??'',class:r.key.class??''}))},
+      output:{cases:cases_}},files:{}};
+  },
+  async 'network-literature-001'(){
+    // SHAPE AS A NETWORK ON THE LITERATURE (experiment 241, lab check 61): the open-access example's co-authorship network,
+    // 25,634 works, authors compared by ORCID or else by name, counted fully and fractionally; and the Ebola, bats and
+    // mining recording from OpenAlex, where an author with no ORCID is compared by OpenAlex's ID before the name, and
+    // institutions by ROR before OpenAlex's ID. The large network's nodes and links are given as digests of their lines
+    // (1.25 million links); the small one's in full.
+    const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples.find(e=>e.id==='urn:fieldwork:example:open-access-epi-journals-2026');
+    const repo=new URL('../../example-2026-open-access-epi-journals/',import.meta.url).pathname;
+    if(!existsSync(repo))throw new Error('example-2026-open-access-epi-journals is not on this machine beside this repository.');
+    const {execFileSync}=await import('node:child_process');
+    const search=JSON.parse(gunzipSync(execFileSync('git',['-C',repo,'show',`${pin.commit}:data/search.json.gz`],{maxBuffer:1<<30,env:OWN_REPO_ENV}))).search;
+    const {shapeAsNetwork}=await import('../build/network-shape.js');
+    const {readOpenAlex}=await import('../build/literature-search.js');
+    const tableOf=(keys,rows)=>({kind:'data-table',keys,valueField:'n',rows:rows.map(r=>({key:r,value:null})),rowCount:rows.length,missingValueCount:rows.length});
+    const sha=text=>createHash('sha256').update(text).digest('hex');
+    // THE LINES DIGESTED, in an order and a form the lab can write as well: one per node, one per link, sorted as text;
+    // a weight or strength to nine decimals, so two orders of adding fractions give one line.
+    const nodeLine=r=>[r.id,r.groups,r.degree,Number(r.strength).toFixed(9),r.component_size].join('\t');
+    const linkLine=r=>{const [a,b]=[r.source,r.target].sort();return [a,b,Number(r.weight).toFixed(9),r.groups].join('\t');};
+    const digest=lines=>({lines:lines.length,sha256:sha(lines.sort().join('\n'))});
+    // The input, compact: each text once, and each row three indices into them, separated by spaces, one row a line, in
+    // one text, so the fixture is not a line per number.
+    const strings=[],index=new Map(),at=v=>{if(!index.has(v)){index.set(v,strings.length);strings.push(v);}return index.get(v);};
+    const authorRows=[],compact=[];
+    for(const w of search.works)for(const a of w.authorships??[]){
+      const row={work:w.key,orcid:a.orcid??'',author:a.name??''};authorRows.push(row);compact.push([at(row.work),at(row.orcid),at(row.author)]);}
+    const large=tableOf(['work','orcid','author'],authorRows);
+    const largeCases=['full','fractional'].map(counting=>{
+      const declared={shape:'membership',member:'orcid',name:'author',group:'work',counting};
+      const nodes=shapeAsNetwork(large,{...declared,gives:'nodes',layout:'none'}),links=shapeAsNetwork(large,{...declared,gives:'links'});
+      return {name:`coauthors-${counting}`,declared,counts:nodes.counts,sentence:nodes.sentence,
+        nodes:digest(nodes.nodes.rows.map(r=>nodeLine(r.key))),links:digest(links.links.rows.map(r=>linkLine(r.key)))};
+    });
+    const recorded=JSON.parse(await readFile(new URL('../tests/fixtures/literature/ebola-bats-mining-openalex.json',import.meta.url),'utf8'));
+    const works=readOpenAlex(recorded.body).works;
+    const small=[];
+    for(const w of works)for(const a of w.authorships??[])small.push({work:w.key,orcid:a.orcid??'',openalex_author:a.openalex??'',author:a.name,
+      ror:(a.institutions??[])[0]?.ror??'',openalex_institution:(a.institutions??[])[0]?.openalex??'',institution:(a.institutions??[])[0]?.name??''});
+    const smallTable=tableOf(['work','orcid','openalex_author','author','ror','openalex_institution','institution'],small);
+    const keepNode=['id','name','groups','compared_by','degree','strength','component_size'];
+    const smallCases=[
+      {case:'authors-second-identifier',shape:'membership',member:'orcid',thenBy:'openalex_author',name:'author',group:'work',counting:'full'},
+      {case:'institutions-second-identifier',shape:'membership',member:'ror',thenBy:'openalex_institution',name:'institution',group:'work',counting:'fractional',noIdentifier:'leave-out'}]
+      // `case` names the network: `name` is a setting here, the column holding each member's name.
+      .map(({case:name,...declared})=>{
+        const nodes=shapeAsNetwork(smallTable,{...declared,gives:'nodes',layout:'none'}),links=shapeAsNetwork(smallTable,{...declared,gives:'links'});
+        return {name,declared,counts:nodes.counts,sentence:nodes.sentence,
+          nodes:nodes.nodes.rows.map(r=>Object.fromEntries(keepNode.map(k=>[k,r.key[k]]))),links:links.links.rows.map(r=>({...r.key}))};
+      });
+    return {fixture:{
+      ...base('network-literature-001','shape_table_as_network','Shape as a network: co-authorship and institutions, from the literature','src/network-shape.ts#shapeAsNetwork; kernel/src/graph.rs'),
+      source:`The open-access epidemiology journals example (${pin.repository}, commit ${pin.commit}, data/search.json.gz: OpenAlex, Crossref and Europe PMC, recorded 2026-11-30); and Fieldwork's recording of OpenAlex for Ebola, bats and mining (tests/fixtures/literature/ebola-bats-mining-openalex.json, 2026-11-28)`,
+      declaredParameters:{semantics:'MEMBERSHIP: two members are linked when they share a group; full counting adds 1 a shared group, fractional 1/(n-1) for a group of n. A member is compared by its identifier, else by the second identifier where one is declared, else by its name (or left out, as declared). A digest is the SHA-256 of the lines sorted as text and joined by newlines: a node line is id, groups, degree, strength to nine decimals, component size; a link line is its two ends in text order, its weight to nine decimals, its number of shared groups; separated by tabs.'},
+      input:{coauthors:{columns:['work','orcid','author'],strings,rows:compact.map(r=>r.join(' ')).join('\n')},literature:small},
+      output:{large:largeCases,small:smallCases}},files:{}};
   },
   async 'rate-rio-001'(){
     // RATE ON RIO DE JANEIRO'S 2024 DENGUE (2026-12-01, lab check 57): the example's "Where was incidence highest?", its

@@ -11,8 +11,8 @@ export function geoprivacyExample():Workflow{
     {id:'locations',type:'point_input',x:20,y:210,params:{label:'Private source: 250 death locations',data:{type:'FeatureCollection',features:structuredClone(source.deaths) as PointFeature[]},sourceInfo:{format:'CSV',url:sourceUrl,description:'250 locations; DEATHS counts sum to 489. Classroom historical data; private input in this exercise.'}},references:[ref('cholera-source','Cholera deaths CSV',sourceUrl,'data','Historical source locations and counts.')]},
     {id:'pumps',type:'point_input',x:20,y:540,params:{label:'Eight historical pump locations',data:{type:'FeatureCollection',features:structuredClone(source.pumps) as PointFeature[]},sourceInfo:{format:'CSV',url:sourceUrl.replace('cholera_deaths.csv','pumps.csv'),description:'Eight pump points used as geographic context, not evidence of historical pump use.'}},references:[ref('pumps-source','Pump locations CSV',sourceUrl.replace('cholera_deaths.csv','pumps.csv'),'data','Historical pump positions for map context.')]},
     {id:'before-map',type:'map_output',x:330,y:15,params:{label:'BEFORE · private source map',inputMode:'spatial'}},
-    {id:'before-table',type:'table_output',x:330,y:225,params:{label:'BEFORE · private source table',inputMode:'spatial'}},
-    {id:'move',type:'donut_geomask',x:330,y:410,params:{label:'Donut geomasking',innerM:50,outerM:125,seed:42},references:[ref('donut-notebook','Donut geomasking notebook',notebookUrl+'/-/blob/948eeda/00a-donut-geomasking.ipynb','method','Educational adaptation. Seeded browser PRNG is not cryptographic; no anonymity guarantee.')]},
+    {id:'before-table',type:'table_output',x:330,y:245,params:{label:'BEFORE · private source table',inputMode:'spatial'}},
+    {id:'move',type:'donut_geomask',x:330,y:450,params:{label:'Donut geomasking',innerM:50,outerM:125,seed:42},references:[ref('donut-notebook','Donut geomasking notebook',notebookUrl+'/-/blob/948eeda/00a-donut-geomasking.ipynb','method','Educational adaptation. Seeded browser PRNG is not cryptographic; no anonymity guarantee.')]},
     {id:'after-move-map',type:'map_output',x:640,y:290,params:{label:'AFTER · moved points map',inputMode:'spatial'}},
     {id:'after-move-table',type:'table_output',x:640,y:500,params:{label:'AFTER · moved points table',inputMode:'spatial'}},
     {id:'original-center',type:'mean_center',x:940,y:35,params:{label:'Original mean center',zone:30,hemisphere:'north'}},
@@ -23,11 +23,11 @@ export function geoprivacyExample():Workflow{
     {id:'centre-shift',type:'measure_distance',x:1240,y:40,params:{label:'How far the mean centre moved',unit:'metres'},references:[ref('donut-evaluation','Donut geomasking evaluation notebook',notebookUrl+'/-/blob/948eeda/00b-donut-geomasking-evaluation.ipynb','method','Adapted mean-center comparison; unweighted projected location means and pump context, not a privacy test.')]},
     {id:'original-pump',type:'measure_distance',x:1240,y:300,params:{label:'Original mean center to the nearest pump',unit:'metres'}},
     {id:'moved-pump',type:'measure_distance',x:1240,y:560,params:{label:'Moved mean center to the nearest pump',unit:'metres'}},
-    {id:'distances',type:'append_rows',x:1540,y:515,params:{label:'The three distances',tableCount:3}},
+    {id:'distances',type:'append_rows',x:1540,y:560,params:{label:'The three distances',tableCount:3}},
     // THE COMPARISON SHOWN AS A MAP AND A TABLE (2026-11-20, Comparison map retired into Map): the original and moved
     // points, their mean centres and the pumps as point layers, and the distances measured.
     {id:'comparison-map',type:'map_output',x:1540,y:200,params:{label:'PRIVATE · original vs moved centers',pointInputCount:5}},
-    {id:'comparison-distances',type:'table_output',x:1840,y:515,params:{label:'PRIVATE · how far the centres moved'}},
+    {id:'comparison-distances',type:'table_output',x:1840,y:560,params:{label:'PRIVATE · how far the centres moved'}},
     {id:'group',type:'aggregate_points_to_h3_cell',x:330,y:665,params:{label:'H3 cell aggregation',resolution:9,minOccupancy:2},references:[ref('hex-notebook','Hex grid binning notebook',notebookUrl+'/-/blob/948eeda/00c-hex-grid-binning.ipynb','method','H3 cells and minimum occupancy; occupancy does not ensure anonymity.')]},
     {id:'after-group-map',type:'map_output',x:640,y:680,params:{label:'AFTER · H3 cells map',inputMode:'polygons',presentation:'plot'}},
     {id:'after-group-table',type:'table_output',x:640,y:915,params:{label:'AFTER · H3 cells table',inputMode:'polygons'}}

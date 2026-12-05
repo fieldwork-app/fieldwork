@@ -1,0 +1,76 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:network_output",
+ "version": "0.1.0",
+ "nodeType": "network_output",
+ "title": "Network",
+ "released": "2026-12-04",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['network_output']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "A label and an optional title. Everything drawn comes from the two tables."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "nodes",
+    "type": "table"
+   },
+   {
+    "name": "links",
+    "type": "table"
+   }
+  ],
+  "output": null,
+  "optionalInputs": [],
+  "note": "A nodes table with id, x and y, and a links table with source and target, as Shape as a network gives them; drawn in Results."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No ontology mapping yet: the figure is a prov:Activity using the two tables, and the receipt states what it drew and what it did not in terms declared in ontology/fieldwork.ttl.",
+  "emits": {
+   "classes": [
+    "NetworkFigure"
+   ],
+   "properties": [
+    "linksDrawn",
+    "linksNotDrawn",
+    "nodesDrawn",
+    "positionsMeaning"
+   ]
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/core.ts",
+   "src/network-figure.ts",
+   "src/network-ui.ts",
+   "src/run-outputs.ts",
+   "src/types.ts"
+  ],
+  "definition": "src/network-figure.ts"
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "Added (experiment 241; drawn with Cytoscape.js, decided 2026-12-03). Draws a nodes table and a links table: each node where the nodes table places it, sized by its degree, each link between the nodes it names. A list of the nodes beside the drawing selects a node and its neighbours by keyboard as well as by pointer. The nodes and links download as CSV, and both as GraphML."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Browser test owed with the Hagelloch example. Computes nothing: what it draws is what the two tables hold."
+ }
+}

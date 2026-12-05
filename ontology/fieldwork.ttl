@@ -283,6 +283,9 @@ fw:awaitingFullTextCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:
 fw:foundInSeveralSourcesCount a owl:DatatypeProperty; rdfs:domain fw:LiteratureSearch; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works found by more than one source, matched by DOI".
 fw:withoutDoiCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works with no DOI, so not matched across sources".
 fw:worksWithoutCountryCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works whose source states no country for any author's institution".
+fw:classifiedCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works given at least one class".
+fw:classCount a owl:DatatypeProperty; rdfs:domain fw:Appraisal; rdfs:range xsd:nonNegativeInteger; rdfs:label "Classes in the class table".
+fw:worksWithoutClassCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works given no class".
 fw:worksWithoutAuthorsCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works whose source lists no author".
 fw:worksNotCarriedCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works in a table that were not carried whole from a search".
 fw:withoutIssnCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works with no ISSN".
@@ -500,6 +503,12 @@ fw:offNetworkSiteCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger
 fw:offNetworkSites a owl:DatatypeProperty;
   rdfs:label "The off-network sites, with the straight-line leg and the limit it passed";
   rdfs:comment "A JSON array of site identifier, name, straight-line metres charged and the snap limit that marked it.".
+fw:detachedSiteCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger;
+  rdfs:label "Sites snapped to a part of the network not joined to its largest part";
+  rdfs:comment "Their results exist and reach only the part each snapped to, the network read as undirected. Distinct from fw:unconnectedSiteCount, whose sites got no result, and fw:offNetworkSiteCount, whose first leg crossed ground no street covers.".
+fw:detachedSites a owl:DatatypeProperty;
+  rdfs:label "The sites on a detached part, with that part's junctions and the largest part's";
+  rdfs:comment "A JSON array of site identifier, name, the junctions in the part it snapped to and the junctions in the largest part.".
 fw:offNetworkMetres a owl:DatatypeProperty; rdfs:range xsd:decimal;
   rdfs:label "Straight-line metres charged to reach the network, on one result";
   rdfs:comment "Present on a catchment whose site lay beyond the snap limit, absent on one whose whole route ran on mapped streets. Absence is the claim that no leg was assumed, which is why it is omitted rather than written as zero.".
@@ -1174,6 +1183,8 @@ fw:SiteUnreachable a fw:DataIssueKind; skos:inScheme fw:dataIssueKinds; skos:pre
   skos:definition "A site is farther from the street network than the travel budget allows.".
 fw:RoutedOffNetwork a fw:DataIssueKind; skos:inScheme fw:dataIssueKinds; skos:prefLabel "Routed off the network"; dqv:inDimension fw:coverage;
   skos:definition "A site's leg to the network was charged as a straight line, past the limit.".
+fw:SiteOnDetachedPart a fw:DataIssueKind; skos:inScheme fw:dataIssueKinds; skos:prefLabel "On a detached part"; dqv:inDimension fw:coverage;
+  skos:definition "A site's nearest junction is in a part of the street network not joined to its largest connected part, so its result reaches only that part.".
 # The Data quality inspector's finer kinds: a value absent because the record lacks the field, or because the field
 # is there and empty (kept apart at the practitioner's request, 2026-10-21), and a value beyond the quartile fence.
 fw:FieldMissing a fw:DataIssueKind; skos:inScheme fw:dataIssueKinds; skos:prefLabel "Field missing"; skos:broader fw:ValueAbsent; dqv:inDimension fw:completeness;

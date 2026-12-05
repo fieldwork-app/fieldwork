@@ -1,6 +1,6 @@
 import {escapeHtml} from './html-escape.js';
 import {fillWords,figureWords} from './figure-words.js';
-import {lineLayersOf} from './map-lines.js';
+import {lineLayersOf,LINE_COLOURS} from './map-lines.js';
 import {rampFor} from './raster-image.js';
 import type {Output,Receipt} from './results.js';
 import {generationColours,bandColour,bandTimes,BAND_OPACITY,CARRIED_POINT_COLOUR} from './presentation.js';
@@ -183,6 +183,11 @@ export function mapPresentation(node:WorkflowNode<'map_output'>,output:Output,wo
     for(const category of encoding.categories.filter(c=>present.has(c.value)))
       items.push({label:category.label,color:category.fill==='absent'?R.unknown:R.ink,hollow:category.fill==='hollow'});
   }
+  // A STREET NETWORK WITH NO POINTS (2026-12-04) is keyed by what it draws: the streets and each line layer over them.
+  // It fell to the statuses below, which keyed Review, No flag and Facility over Juba to Bunia, where there were none.
+  else if((output as {network?:unknown}).network&&!(output.rows||[]).length)
+    items=[{label:'Street network',color:R.quietInk,line:true},
+      ...lineLayersOf(output).map((layer,i)=>({label:`${layer.label} (${layer.features.length})`,color:LINE_COLOURS[i%LINE_COLOURS.length]!,line:true}))];
   else items=[{label:'Review',color:R.attention},{label:'No flag',color:R.agreement},{label:'Unknown',color:R.unknown},{label:'Facility',color:R.site,shape:'square'}];
   // THE LINES ARE KEYED like any mark: what they join and how many were drawn (experiment 200, step 4).
   // AND COLOURED BY GENERATION (2026-11-10), from the ramp Chart's tree uses: one entry per generation a line runs into.

@@ -17,6 +17,7 @@ function ask<T>(request:NetcdfRequest):Promise<T>{
     worker.onmessage=event=>{worker.terminate();const d=event.data as {ok:boolean;error?:string}&T;
       if(d.ok)resolve(d);else reject(new Error(d.error??'The NetCDF file could not be read.'));};
     worker.onerror=event=>{worker.terminate();reject(new Error(event.message||'The NetCDF reader failed to start. It is saved for offline use after the first visit online.'));};
+    worker.onmessageerror=()=>{worker.terminate();reject(new Error('The NetCDF reader\'s answer could not be read. Read the file again.'));};
     worker.postMessage(request);
   });
 }

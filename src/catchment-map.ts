@@ -474,7 +474,10 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
         :[[a[1],a[0]],[b[1],b[0]]]);
     }
     if(lines.length){
-      const streets=L.polyline(lines,{color:'#55706a',weight:1,opacity:.9,interactive:false,renderer:canvasRenderer()});
+      // FAINT UNDER ROUTES (0.215): the practitioner asked for routes "superimposed as thick lines over thin faint street
+      // networks", so where a line layer is routes the streets step back.
+      const underRoutes=(layers.lines??[]).some(l=>l.routes);
+      const streets=L.polyline(lines,{color:'#55706a',weight:1,opacity:underRoutes?.35:.9,interactive:false,renderer:canvasRenderer()});
       streets.addTo(map);all.addLayer(streets);
       // Named for what it is, so a sampled picture is never read as the whole network.
       overlays[step>1
@@ -487,7 +490,7 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
     const group=L.featureGroup(),colour=LINE_COLOURS[i%LINE_COLOURS.length];
     for(const f of layer.features){
       const parts=(f.geometry.type==='LineString'?[f.geometry.coordinates]:f.geometry.coordinates).map(part=>part.map(([lon,lat])=>[lat,lon] as [number,number]));
-      L.polyline(parts,{color:colour,weight:3,opacity:.95}).bindTooltip(esc(f.properties.name)).addTo(group);
+      L.polyline(parts,{color:colour,weight:layer.routes?6:3,opacity:.95}).bindTooltip(esc(f.properties.name)).addTo(group);
       // AN ARROWHEAD WHERE DIRECTION IS MARKED, in screen pixels, so it is the size a reader sees at every zoom
       // rather than growing with the map. The bearing is taken in layer points, which is where the line is actually
       // drawn: taking it from latitude and longitude would lean the head away from its own line the further the map

@@ -3,6 +3,7 @@
  *  run's context rather than reaching into the executor. The text of each step is as it stood in the switch; a step
  *  that ended there now returns its value. */
 import {areaParts} from './area-parts-layer.js';
+import {countriesOfArea,iso3Of} from './boundary-source.js';
 import {applyFeatureEdits,applyTableEdits,editsAt,editsFacts,editsSentence} from './cell-edits.js';
 import {metadataFindings,scalesOf} from './column-metadata.js';
 import {applyRepairs,profileColumn} from './column-profile.js';
@@ -13,6 +14,7 @@ import {BORDER_TOLERANCE_M,sharedBorder} from './line-layer.js';
 import {mapImage,mapImageReceipt} from './map-image.js';
 import {applyMerges,applyNames,clipToBox,polygonLayer,polygonLayerFacts} from './polygon-layer.js';
 import type {AreaValue,DisplayValue,Receipt} from './results.js';
+import type {WorkflowNode} from './types.js';
 import {geometryBounds,studyAreaN3} from './study-area.js';
 import {tablePoints,tablePointsFacts,tablePointsSentence} from './table-points.js';
 import type {StepContext} from './core.js';
@@ -260,6 +262,16 @@ export async function runTableInput(ctx:StepContext<'table_input'>):Promise<unkn
   return value;
 }
 
+/** THE AREA'S COUNTRIES, CARRIED DOWNSTREAM (0.215; the practitioner, 2026-12-05: "When study area spans more than one
+ *  country are the country IDs passed on downstream?"). Its countries as it states them, and each unit its own level's,
+ *  so a step after it reads them from what it was given. */
+function areaCountries(params:WorkflowNode<'study_area'>['params']):{countries?:string[];units?:NonNullable<AreaValue['units']>}{
+  const countries=countriesOfArea(params as Parameters<typeof countriesOfArea>[0]);
+  const b=params.boundary,levels=b?.levels??(b?[b]:[]);
+  const units=b?.units?.length?b.units.map(u=>{const iso=iso3Of(levels[u.level??0]);return {...structuredClone(u),...(iso?{country:iso}:{})};}):undefined;
+  return {...(countries.length?{countries}:{}),...(units?{units}:{})};
+}
+
 export async function runStudyArea(ctx:StepContext<'study_area'>):Promise<unknown>{
   const {node,reasoner,receipts}=ctx;
   let value:unknown;
@@ -268,5 +280,5 @@ export async function runStudyArea(ctx:StepContext<'study_area'>):Promise<unknow
   const ready=conclusions.some(q=>q.subject===`urn:fieldwork:area:${node.id}`&&q.predicate===NS+'readyForSpatialAnalysis'&&q.object==='true');
   if(!ready)throw new Error('The reasoner did not confirm the study-area input contract.');
   receipts.push({nodeId:node.id,...n3,conclusions});
-  value={kind:'study-area',areaId:`urn:fieldwork:area:${node.id}`,geometryId:`urn:fieldwork:geometry:${node.id}`,boundary:structuredClone(node.params.geometry),...(node.params.countryOutline?{contextOutline:structuredClone(node.params.countryOutline.geometry)}:{}),...(node.params.boundary?.units?.length?{units:structuredClone(node.params.boundary.units)}:{}),bounds:geometryBounds(node.params.geometry!),label:node.params.label,selectionMode:node.params.selectionMode,ready,rows:[],centers:[],source:'User-drawn geometry in CRS84'};return value;
+  value={kind:'study-area',areaId:`urn:fieldwork:area:${node.id}`,geometryId:`urn:fieldwork:geometry:${node.id}`,boundary:structuredClone(node.params.geometry),...(node.params.countryOutline?{contextOutline:structuredClone(node.params.countryOutline.geometry)}:{}),...areaCountries(node.params),bounds:geometryBounds(node.params.geometry!),label:node.params.label,selectionMode:node.params.selectionMode,ready,rows:[],centers:[],source:'User-drawn geometry in CRS84'};return value;
 }

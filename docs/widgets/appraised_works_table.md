@@ -9,10 +9,11 @@ canvas shows which it makes, so several side by side read apart:
 
 | Table | One row for each | Columns |
 | --- | --- | --- |
-| One row per author of a work | author of each work | work, doi, author_position, author, orcid, role, corresponding, institutions, ror, countries, affiliations |
+| One row per author of a work | author of each work | work, doi, author_position, author, orcid, openalex_author, role, corresponding, institutions, ror, openalex_institutions, countries, affiliations |
 | One row per country of a work | country of an author's institution, once per work | work, doi, country |
 | Works by journal and year | journal and year | issn, journal, year; the number of works |
 | Every decision, with who and when | decision, a changed one included | work, stage, decision, criteria, words, by, by_id, at, in_force |
+| One row per class of a work | class each work was given in Appraise works | work, doi, class_id, class_name |
 
 It is a step that **takes a table** (`works`), Appraise works', and **gives a table**. It sits under **Semantic
 reasoning**. It follows what Appraise works gives: with **Give the included works only**, each table is of the
@@ -38,6 +39,11 @@ countries** in a study area, it maps them.
   row of the author or country tables.
 
 ## History
+
+### 2026-12-04 · One row per class of a work (0.2.0)
+
+Each class a work was given in **Appraise works**, by its `class_id` and `class_name`. A work in two classes is in two
+rows, so counting the table by class counts the works in each class.
 
 ### 2026-12-04 · Run and view this table, first in Result (0.1.2)
 

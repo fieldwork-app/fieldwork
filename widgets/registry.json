@@ -1007,7 +1007,7 @@
   {
    "id": "urn:fieldwork:widget:find_health_facilities",
    "nodeType": "find_health_facilities",
-   "currentVersion": "0.5.1",
+   "currentVersion": "0.5.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -1053,6 +1053,11 @@
      "version": "0.5.1",
      "path": "widgets/releases/find_health_facilities/0.5.1.json",
      "sha256": "51a47e1c46102198d975f784b7f0c735bef75e5697061bf2fa81bf5a8ad15b9f"
+    },
+    {
+     "version": "0.5.2",
+     "path": "widgets/releases/find_health_facilities/0.5.2.json",
+     "sha256": "31766bdfe1ab121f9ac162433b8896dc479f00a069cfb2541954a792daa308a7"
     }
    ]
   },
@@ -1218,7 +1223,7 @@
   {
    "id": "urn:fieldwork:widget:isochrone",
    "nodeType": "isochrone",
-   "currentVersion": "0.8.1",
+   "currentVersion": "0.9.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1264,6 +1269,11 @@
      "version": "0.8.1",
      "path": "widgets/releases/isochrone/0.8.1.json",
      "sha256": "9916188f76eef516e735096816266b54638130617f03089cfd6b0d0e897797d8"
+    },
+    {
+     "version": "0.9.0",
+     "path": "widgets/releases/isochrone/0.9.0.json",
+     "sha256": "eabe532e1688e5653adf4c722605553864aec8ba8651aaa98884dc7cd5e0a9ac"
     }
    ]
   },
@@ -1404,7 +1414,7 @@
   {
    "id": "urn:fieldwork:widget:map_output",
    "nodeType": "map_output",
-   "currentVersion": "0.51.2",
+   "currentVersion": "0.52.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1805,6 +1815,16 @@
      "version": "0.51.2",
      "path": "widgets/releases/map_output/0.51.2.json",
      "sha256": "8af269c996e388343a3310d170e26dc5e39d1bec3de281f10e292392931088f5"
+    },
+    {
+     "version": "0.51.3",
+     "path": "widgets/releases/map_output/0.51.3.json",
+     "sha256": "0729584471a14757e6d5dccae6b2382d0236e8c211ed08f8e96d343f8ff29d84"
+    },
+    {
+     "version": "0.52.0",
+     "path": "widgets/releases/map_output/0.52.0.json",
+     "sha256": "a9741dfc7e85b8420a0da69e044edbcc0e8dbfe273e599e43d8e47e0503f950e"
     }
    ]
   },
@@ -1880,7 +1900,7 @@
   {
    "id": "urn:fieldwork:widget:measure_distance",
    "nodeType": "measure_distance",
-   "currentVersion": "0.8.0",
+   "currentVersion": "0.9.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1921,6 +1941,11 @@
      "version": "0.8.0",
      "path": "widgets/releases/measure_distance/0.8.0.json",
      "sha256": "9c004c858c842ec25eb1d9c90d67ee926e1a4d23369302fb903f7b9548a2cba8"
+    },
+    {
+     "version": "0.9.0",
+     "path": "widgets/releases/measure_distance/0.9.0.json",
+     "sha256": "6c5000ae25828db2c3416b45ec97c46494960ca2b13bb87cafa8f179eb12f417"
     }
    ],
    "previousNodeTypes": [
@@ -1952,7 +1977,7 @@
   {
    "id": "urn:fieldwork:widget:network_input",
    "nodeType": "network_input",
-   "currentVersion": "0.15.1",
+   "currentVersion": "0.16.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2033,6 +2058,11 @@
      "version": "0.15.1",
      "path": "widgets/releases/network_input/0.15.1.json",
      "sha256": "6bad0e4110b880a801b4f8723e5280e8f65ad1ab41f186a5476ac7b015dee943"
+    },
+    {
+     "version": "0.16.0",
+     "path": "widgets/releases/network_input/0.16.0.json",
+     "sha256": "a93129e49daca5750861e279a4c0ce968afff2a64bfaafb1186c1650af530982"
     }
    ]
   },
@@ -3092,7 +3122,7 @@
   {
    "id": "urn:fieldwork:widget:study_area",
    "nodeType": "study_area",
-   "currentVersion": "0.16.0",
+   "currentVersion": "0.17.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3223,6 +3253,11 @@
      "version": "0.16.0",
      "path": "widgets/releases/study_area/0.16.0.json",
      "sha256": "e820030215b8f9105992d9296a7dbf4c23f7137a6ce2956f18724ad8b6603a04"
+    },
+    {
+     "version": "0.17.0",
+     "path": "widgets/releases/study_area/0.17.0.json",
+     "sha256": "746371854516731a11a0e05a3c435827d1c5a8722d3b7122273b5b7318e5f2ad"
     }
    ],
    "previousNodeTypes": [
@@ -4292,7 +4327,7 @@
   {
    "id": "urn:fieldwork:widget:appraise_works",
    "nodeType": "appraise_works",
-   "currentVersion": "0.4.0",
+   "currentVersion": "0.5.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4323,13 +4358,18 @@
      "version": "0.4.0",
      "path": "widgets/releases/appraise_works/0.4.0.json",
      "sha256": "abc2759fd76868e5144f212caf6accc30d0c731fa343d8c0bf29494a533656da"
+    },
+    {
+     "version": "0.5.0",
+     "path": "widgets/releases/appraise_works/0.5.0.json",
+     "sha256": "62fa477974db88768408c5341db86fd360627a419df73b4905b1809f346ea20a"
     }
    ]
   },
   {
    "id": "urn:fieldwork:widget:appraised_works_table",
    "nodeType": "appraised_works_table",
-   "currentVersion": "0.1.2",
+   "currentVersion": "0.2.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4345,6 +4385,35 @@
      "version": "0.1.2",
      "path": "widgets/releases/appraised_works_table/0.1.2.json",
      "sha256": "9aed9dcc4e36da8c316fc246089f90f44be652a65dbbfca7b140ae5488a2e3ba"
+    },
+    {
+     "version": "0.2.0",
+     "path": "widgets/releases/appraised_works_table/0.2.0.json",
+     "sha256": "fa8f27078d895b90a2b8372e57ca437381a148649d0f85fe710310803347d671"
+    }
+   ]
+  },
+  {
+   "id": "urn:fieldwork:widget:shape_table_as_network",
+   "nodeType": "shape_table_as_network",
+   "currentVersion": "0.1.0",
+   "releases": [
+    {
+     "version": "0.1.0",
+     "path": "widgets/releases/shape_table_as_network/0.1.0.json",
+     "sha256": "f97d8598fb9d491f22291ae1d17088ed691aebea4b794cc3b2738b4230b9becb"
+    }
+   ]
+  },
+  {
+   "id": "urn:fieldwork:widget:network_output",
+   "nodeType": "network_output",
+   "currentVersion": "0.1.0",
+   "releases": [
+    {
+     "version": "0.1.0",
+     "path": "widgets/releases/network_output/0.1.0.json",
+     "sha256": "9b9218f1f268be9d2bfb72de93dfe6611dc6412ff04646a4881775b44beb3ce4"
     }
    ]
   }

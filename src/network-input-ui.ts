@@ -9,13 +9,14 @@ import {downloadLimits,NETWORK_NODE_LIMIT_MAX,NETWORK_MEASURED_NODES,JSON_EDITOR
 import {networkDownloadStatus} from './network-throttle.js';
 import {payloadStoreKind,payloadBytes,dropPayload} from './payload-store.js';
 import {extractsFor,extractPage,EXTRACT_CATALOGUE_TAKEN} from './extract-catalogue.js';
+import {networkMeasures,measuresSentence} from './network-measures.js';
 import {networkPreviewSvg,networkPreviewCaption,networkCoverage,PREVIEW_SCALE_NOTE} from './network-preview.js';
 import {downloadOSMInTiles} from './network-tiles.js';
 import {importNetwork,type OverpassStatus} from './street-network.js';
 import {errorMessage} from './guards.js';
 
 type Params=WorkflowNode<'network_input'>['params'];
-type Method='file'|'osm'|'extract';
+type Method='file'|'osm'|'extract'|'overture'|'detections';
 
 export interface NetworkKit extends StepKit {
   /** The study area connected, and the published boundary it is, where one is. */
@@ -31,8 +32,10 @@ export interface NetworkKit extends StepKit {
  *  render: every check is a request to a donated service. */
 let downloadError:string|null=null,downloadPhase:string|null=null,downloading=false,actFailure:string|null=null;
 let endpointStatuses:OverpassStatus[]|null=null,endpointsCheckedAt:string|null=null;
+let reading=false,readPhase:string|null=null;
+const DETECTIONS_PAGE='https://github.com/microsoft/RoadDetections';
 
-const methodOf=(p:Params):Method=>p.inputMethod==='osm'||p.inputMethod==='extract'?p.inputMethod:'file';
+const methodOf=(p:Params):Method=>p.inputMethod==='osm'||p.inputMethod==='extract'||p.inputMethod==='overture'||p.inputMethod==='detections'?p.inputMethod:'file';
 const modeOf=(p:Params,boundaryID?:string):NetworkTravelMode=>p.travelMode??defaultTravelMode(boundaryID);
 const mb=(bytes:number)=>(bytes/1e6).toFixed(1);
 const nodeIn=(w:Workflow,id:string)=>{const n=w.nodes.find(x=>x.id===id);return n?.type==='network_input'?n as WorkflowNode<'network_input'>:undefined;};
@@ -44,6 +47,10 @@ export function networkSentence(p:Params,boundaryID?:string):string{
     +`${margin} m around it, up to ${(p.maxNodes??50000).toLocaleString('en')} junctions.`;
   if(m==='extract')return `A street network for ${MODE_WORDS[modeOf(p,boundaryID)]}, read from a published OpenStreetMap extract `
     +`and clipped to the study area and ${margin} m around it.`;
+  if(m==='overture')return `A street network for ${MODE_WORDS[modeOf(p,boundaryID)]}, read from Overture Maps transportation for the study area `
+    +`and ${margin} m around it.`;
+  if(m==='detections')return 'A street network of the roads Microsoft detected in satellite imagery, read from its file on this device and clipped '
+    +`to the study area and ${margin} m around it.`;
   return 'A street network read from a GraphML or JSON file.';
 }
 
@@ -72,8 +79,8 @@ function acquisition(d:NetworkDraft,data:Network,k:NetworkKit,area:ReturnType<Ne
     +'<div class="field"><button class="button" id="check-endpoints">Check endpoint status</button><div id="endpoint-status"></div></div>'+ready;
   if(m==='extract'){
     const regions=area?extractsFor(area.boundary):[];
-    return '<div class="field"><label class="field-label" for="network-extract">Published .osm.pbf extract</label>'
-      +'<input id="network-extract" type="file" accept=".pbf,.osm.pbf,application/octet-stream"></div>'
+    return '<div class="field"><label class="field-label" for="network-extract">Published .osm.pbf extract, or one per country for an area across a border</label>'
+      +'<input id="network-extract" type="file" multiple accept=".pbf,.osm.pbf,application/octet-stream"></div>'
       +'<p id="network-extract-status" class="muted" role="status"></p>'+failed
       // THE QUERY IS THE APP'S, THE FETCH IS THE BROWSER'S: Geofabrik sends no CORS header, so the links hand over the URL.
       +(!area?'':!regions.length?'<p class="muted">No catalogued extract covers this area.</p>'
@@ -82,6 +89,14 @@ function acquisition(d:NetworkDraft,data:Network,k:NetworkKit,area:ReturnType<Ne
           +`</div><small>${esc(`Each opens the region's page at ${new URL(regions[0]!.pbf).host}; download the .osm.pbf it lists there, which this application cannot fetch. `
             +`Catalogue of ${EXTRACT_CATALOGUE_TAKEN}; ODbL. A country is typically hundreds of megabytes. Choose the file above once it has landed.`)}</small>`)+ready;
   }
+  if(m==='overture')return `<div class="inspector-actions"><button class="button primary" id="read-overture"${reading?' disabled':''}>${esc(reading?readPhase??'Reading…':'Read Overture roads')}</button></div>`
+    +`<p id="network-overture-status" role="status">${esc(reading?readPhase??'':'')}</p>`+failed
+    +'<p class="muted">Reads only the parts of Overture\'s road files that cover the study area. Its roads are mostly OpenStreetMap\'s; the network names its sources.</p>'+ready;
+  if(m==='detections')return '<div class="field"><label class="field-label" for="network-detections">Microsoft road detections, the region\'s .zip or the .tsv inside</label>'
+    +'<input id="network-detections" type="file" accept=".zip,.tsv,application/zip,text/tab-separated-values"></div>'
+    +'<p id="network-detections-status" class="muted" role="status"></p>'+failed
+    +`<p class="field-label">No file yet?</p><div class="extract-links"><a class="button" href="${esc(DETECTIONS_PAGE)}" target="_blank" rel="noopener noreferrer">Microsoft's road detections ↗</a></div>`
+    +'<small>Lists a file per region of the world; download the one covering the study area, which this application cannot fetch. Middle Africa is 112 MB. ODbL. Choose the file above once it has landed; it is read where it sits.</small>'+ready;
   return '<div class="field"><label class="field-label" for="network-upload">GraphML or JSON file</label>'
     +'<input id="network-upload" type="file" accept=".json,.graphml,application/json,application/xml">'
     +`<small>${esc(`GraphML (directed, its CRS EPSG:4326), raw Overpass JSON, or a network JSON this application exported, up to ${mb(limits.maxBytes)} MB. A file keeps its own extent.`)}</small></div>`
@@ -136,12 +151,14 @@ export const networkInspector:OwnInspector<'network_input'>={
       +kit.section('Result',(why?`<p class="standard-result standard-result-warning">${esc(`The last run could not use this network: ${why}`)}</p>`:'')
         +(p.data.nodes.length
           ?`<p class="standard-result">${esc(`${p.data.nodes.length.toLocaleString('en')} junctions and ${p.data.edges.length.toLocaleString('en')} directed streets, saved on this step.`)}</p>`
+            +`<p class="standard-result" data-network-measures>${esc(measuresSentence(networkMeasures(p.data)))}</p>`
             +preview(p.data,area?.boundary,esc)
             +`<p class="muted">${esc(p.data.source)}</p>`
-            +(held?.travelMode?`<p class="muted">${esc(`Downloaded for ${String(held.travelMode)}.`)}</p>`:'')
+            +(held?.travelMode&&held.provider!=='Microsoft'?`<p class="muted">${esc(`${held.provider==='Overture Maps Foundation'?'Read':'Downloaded'} for ${String(held.travelMode)}.`)}</p>`:'')
             +(held?`<p class="muted">${esc(held.fromCache
               ?`Served from this device's cache, first retrieved ${String(held.retrievedAt??'at an unrecorded time')}.`
-              :`${String(held.attribution??'OpenStreetMap contributors')}, retrieved ${String(held.retrievedAt??'at an unrecorded time')}.`)}</p>`:'')
+              :held.retrievedAt||!held.importedAt?`${String(held.attribution??'OpenStreetMap contributors')}, retrieved ${String(held.retrievedAt??'at an unrecorded time')}.`
+              :`${String(held.attribution??'')}, read ${String(held.importedAt)}.`)}</p>`:'')
           :'<p class="standard-result">No network yet.</p>'));},
   wire:(n,kit,root)=>{const k=kit as NetworkKit;
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
@@ -162,12 +179,14 @@ export const networkInspector:OwnInspector<'network_input'>={
             +`<input id="network-${key}" data-network="${key}" type="number" min="${min}" max="${max}" value="${kit.esc(d[key])}"></div>`;
           const limits=downloadLimits(Number(d.maxNodes));
           const settings='<div class="field"><label class="field-label" for="network-input-method">Where the network comes from</label><select id="network-input-method">'
-            +([['file','A GraphML or JSON file'],['osm','Download from OpenStreetMap'],['extract','A published .osm.pbf extract (Geofabrik)']] as const)
+            +([['file','A GraphML or JSON file'],['osm','Download from OpenStreetMap'],['extract','A published .osm.pbf extract (Geofabrik)'],
+              ['overture','Overture Maps transportation'],['detections','Microsoft road detections (a file)']] as const)
               .map(([v,w])=>`<option value="${v}"${d.inputMethod===v?' selected':''}>${w}</option>`).join('')+'</select></div>'
             +(d.inputMethod==='file'?''
               :`<div class="field"><label class="field-label" for="network-travel-mode">Travel mode to ${d.inputMethod==='osm'?'download':'read'} for</label><select id="network-travel-mode">`
                 +(['walking','driving'] as const).map(v=>`<option value="${v}"${d.travelMode===v?' selected':''}>${v[0]!.toUpperCase()+v.slice(1)}</option>`).join('')+'</select>'
-                +'<small>Walking keeps footways, paths and steps; driving keeps roads and their one-way rules.</small></div>'
+                +(d.inputMethod==='detections'?'<small>A detected road carries no class, access or direction, so both modes read the same roads, both ways.</small></div>'
+                  :'<small>Walking keeps footways, paths and steps; driving keeps roads and their one-way rules.</small></div>')
                 +(p.travelMode===undefined&&d.travelMode===fallback&&fallback==='driving'
                   ?`<p class="muted">Default for a published ${kit.esc(/-(ADM[0-9])-/i.exec(boundaryID??'')?.[1]?.toUpperCase()??'')} unit.</p>`:'')
                 +num('marginM',`${d.inputMethod==='osm'?'Download':'Clip'} margin outside the study area (metres)`,0,2000))
@@ -205,16 +224,52 @@ export const networkInspector:OwnInspector<'network_input'>={
           // AN EXTRACT ON THIS DEVICE: read where it sits, clipped to the study area as it is decoded, in a worker so the
           // page stays answerable; only the network it yields is kept (experiment 129).
           r.querySelector('#network-extract')?.addEventListener('change',async e=>{
-            const input=e.target as HTMLInputElement,file=input.files?.[0];if(!file)return;
+            const input=e.target as HTMLInputElement,files=[...input.files??[]],file=files[0];if(!file)return;
             const say=(m:string)=>{const status=r.ownerDocument.querySelector<HTMLElement>('#network-config #network-extract-status');if(status)status.textContent=m;};
             busyWith='Reading the extract.';redraw();
             try{if(!area)throw new Error('Connect a study area: the extract is clipped to it.');
               const q=draftParams();
-              const {networkInWorker}=await import('./street-engine.js');
-              const network=await networkInWorker(new Uint8Array(await file.arrayBuffer()),{boundary:area.boundary,
-                mode:modeOf(q,boundaryID),marginM:q.marginM??250,walkSpeedMPerMin:75,onPhase:say});
+              const {networkInWorker,flatInWorker,joinAndCollapse,networkFromBuffers,extractsSource}=await import('./street-engine.js');
+              const request={boundary:area.boundary,mode:modeOf(q,boundaryID),marginM:q.marginM??250,walkSpeedMPerMin:75,onPhase:say};
+              // SEVERAL EXTRACTS (0.215), one per country for an area across a border: each read with every node kept, one at a
+              // time so only one file is held, then joined on OpenStreetMap's node ids and the chains between junctions collapsed.
+              let network:import('./catchments.js').Network;
+              if(files.length===1)network=await networkInWorker(new Uint8Array(await file.arrayBuffer()),request);
+              else{const read:import('./street-engine.js').FlatGraph[]=[];
+                for(const [i,f] of files.entries()){say(`Reading ${f.name}, ${i+1} of ${files.length}…`);
+                  read.push(await flatInWorker(new Uint8Array(await f.arrayBuffer()),{...request,everyNode:true,
+                    onPhase:m=>say(`${f.name}, ${i+1} of ${files.length}: ${m}`)}));}
+                say('Joining the extracts where their roads meet…');
+                const joined=joinAndCollapse(read);
+                const built=networkFromBuffers(joined.nodes,joined.edges,request,0,joined.junctions);
+network={...built,source:extractsSource(request,files.map(f=>({name:f.name,bytes:f.size})),joined.junctions)};}
               say('Keeping it on this device…');
               await keep(network,d,'read from the extract');}
+            catch(error){actFailure=errorMessage(error);}
+            finally{busyWith=null;again();}
+          });
+          // OVERTURE, READ BY RANGE: the files the catalogue says cover the area, and only their parts that do.
+          r.querySelector('#read-overture')?.addEventListener('click',async()=>{
+            if(!area){actFailure='Connect a study area: its bounds are what is read.';redraw();return;}
+            const q=draftParams();stop=new AbortController();reading=true;readPhase=null;busyWith='Reading Overture roads.';redraw();
+            try{const {readOvertureNetwork}=await import('./overture-network.js');
+              const network=await readOvertureNetwork({boundary:area.boundary,marginM:q.marginM??250,mode:modeOf(q,boundaryID),signal:stop.signal,
+                onPhase:m=>{readPhase=m;const line=r.ownerDocument.querySelector<HTMLElement>('#network-config #network-overture-status');if(line)line.textContent=m;}});
+              await keep(network,d,'read from Overture Maps');}
+            catch(error){actFailure=errorMessage(error);}
+            finally{reading=false;readPhase=null;stop=undefined;busyWith=null;again();}
+          });
+          // MICROSOFT'S DETECTIONS ON THIS DEVICE: the region's zip or its TSV, streamed where it sits; only the network is kept.
+          r.querySelector('#network-detections')?.addEventListener('change',async e=>{
+            const input=e.target as HTMLInputElement,file=input.files?.[0];if(!file)return;
+            const say=(m:string)=>{const status=r.ownerDocument.querySelector<HTMLElement>('#network-config #network-detections-status');if(status)status.textContent=m;};
+            busyWith='Reading the road detections.';redraw();
+            try{if(!area)throw new Error('Connect a study area: the detections are clipped to it.');
+              const q=draftParams();
+              const {readRoadDetections}=await import('./road-detections.js');
+              const network=await readRoadDetections(file,{boundary:area.boundary,marginM:q.marginM??250,mode:modeOf(q,boundaryID),onPhase:say});
+              say('Keeping it on this device…');
+              await keep(network,d,'read from the road detections');}
             catch(error){actFailure=errorMessage(error);}
             finally{busyWith=null;again();}
           });

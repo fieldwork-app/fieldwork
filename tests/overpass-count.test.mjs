@@ -18,7 +18,7 @@ test('the count asks for the same ways as the download, and asks only for their 
   // 2026-10-21: "Doubling to 100000 did not help."
   assert.match(counting.query,/;>;out count;$/);
   // Same filter, same bounds: a count that asked a different question would measure nothing.
-  const filter=/way\["highway"~"\^\(([^)]*)\)\$"\]/;
+  const filter=/way(\[[^(]*)\(/;
   assert.equal(counting.query.match(filter)[1],downloading.query.match(filter)[1]);
   assert.deepEqual(counting.bounds,downloading.bounds);
   // And it follows the mode, because a driving count is a different number.
@@ -65,9 +65,9 @@ test('a count that predicts more than the cap refuses before the download, and n
     if(isProbe(init))return probeOk();
     if(isCount(init)){
       counts++;
-      // The driving query drops footways, paths and steps, so it is a different -- much smaller --
-      // number for the same bounds.
-      const driving=/footway/.test(decodeURIComponent(String(init.body)))===false;
+      // The driving query lists the drive classes and the walking one excludes, as OSMnx's walk filter does, so
+      // the driving count is a different -- much smaller -- number for the same bounds.
+      const driving=!/"highway"!~/.test(decodeURIComponent(String(init.body)));
       return new Response(JSON.stringify({version:0.6,elements:[{type:'count',id:0,
         tags:driving?{nodes:'90000',ways:'14000',total:'104000'}:{nodes:'1500000',ways:'184230',total:'1684230'}}]}));
     }

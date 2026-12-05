@@ -78,7 +78,7 @@ const DAY=86_400_000;
 export const TIE_KM=1e-4;
 /** The geodesic distance in km on the WGS84 ellipsoid (earth.ts; great-circle on a 6,371.0088 km sphere until
  *  2026-12-02, which SaTScan also uses: its documentation gives the sphere's formula). */
-export function haversineKm(a:Position,b:Position):number{
+export function geodesicKm(a:Position,b:Position):number{
   return geodesicMetres(a,b)/1000;
 }
 const iso=(ms:number)=>new Date(ms).toISOString().slice(0,10);
@@ -144,7 +144,7 @@ export function spaceTimeScan(points:PointCollection,s:ScanSettings,onProgress?:
   const circles:{center:number;size:number;radiusKm:number;cases:number}[]=[];
   const seen=new Set<string>();
   for(let c=0;c<P;c++){
-    const order=[...Array(P).keys()].map(p=>({p,d:haversineKm(places[c]!,places[p]!)})).sort((a,b)=>a.d-b.d||a.p-b.p);
+    const order=[...Array(P).keys()].map(p=>({p,d:geodesicKm(places[c]!,places[p]!)})).sort((a,b)=>a.d-b.d||a.p-b.p);
     orders.push(Int32Array.from(order.map(o=>o.p)));distances.push(Float64Array.from(order.map(o=>o.d)));
     let k=0,cases=0;
     while(k<P){
@@ -293,7 +293,8 @@ export function computeSpaceTimeReplay(points:PointCollection,settings:ScanSetti
   return inWorker(points,settings,true,onProgress) as Promise<ScanReplay>;
 }
 function inWorker(points:PointCollection,settings:ScanSettings,replay:boolean,onProgress?:(done:number,of:number)=>void):Promise<ScanResult|ScanReplay>{
-  if(typeof Worker==='undefined')return Promise.resolve(replay?spaceTimeReplay(points,settings,onProgress):spaceTimeScan(points,settings,onProgress));
+  // Inline where there is no Worker, a failure still a rejection (the independent review, worker-11).
+  if(typeof Worker==='undefined')return new Promise(resolve=>resolve(replay?spaceTimeReplay(points,settings,onProgress):spaceTimeScan(points,settings,onProgress)));
   if(replay)return replayInWorkers(points,settings,onProgress);
   return oneWorker({points,settings},onProgress) as Promise<ScanResult>;
 }
@@ -309,6 +310,7 @@ function oneWorker(message:object,onProgress?:(done:number,of:number)=>void,sign
       if(data.result)resolve(data.result);else reject(new Error(data.error??'The space-time scan failed.'));
     };
     worker.onerror=event=>{clearTimeout(boot);worker.terminate();reject(new Error(event.message||'The space-time scan failed to start.'));};
+    worker.onmessageerror=()=>{clearTimeout(boot);worker.terminate();reject(new Error('The space-time scan\'s answer could not be read. Run it again.'));};
     worker.postMessage(message);
   });
 }

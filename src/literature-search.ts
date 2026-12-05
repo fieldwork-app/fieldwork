@@ -29,9 +29,13 @@ export interface Authorship {
   name:string;
   /** The bare iD, 0000-0000-0000-0000. */
   orcid?:string;
+  /** OPENALEX'S ID FOR THE AUTHOR, bare (A5059822337), where OpenAlex matched one (2026-12-04): an author with no ORCID
+   *  iD can still be the same author across works and tables. */
+  openalex?:string;
   position?:'first'|'middle'|'last';
   corresponding?:boolean;
-  institutions?:{name:string;ror?:string;country?:string}[];
+  /** `openalex` is OpenAlex's ID for the institution, bare (I40120149). */
+  institutions?:{name:string;ror?:string;openalex?:string;country?:string}[];
   /** ISO 3166-1 alpha-2, as the source stated them. */
   countries?:string[];
   /** Affiliations as written, where the source gave text and no institution. */
@@ -122,6 +126,8 @@ export function readCrossref(body:unknown):Work|undefined{
 }
 
 const text=(v:unknown)=>typeof v==='string'?v.trim():'';
+/** OpenAlex's bare ID of the kind asked for (A an author, I an institution), from its IRI or bare. */
+const openAlexId=(v:unknown,kind:'A'|'I')=>{const m=text(v).match(new RegExp(`(?:^|/)(${kind}\\d+)$`));return m?m[1]:undefined;};
 const orcidOf=(v:unknown)=>{const m=text(v).match(/(\d{4}-\d{4}-\d{4}-\d{3}[\dX])$/);return m?m[1]:undefined;};
 const rorOf=(v:unknown)=>{const m=text(v).match(/(0[a-z0-9]{8})$/);return m?m[1]:undefined;};
 const countryList=(v:unknown)=>[...new Set((Array.isArray(v)?v:[]).map(c=>text(c).toUpperCase()).filter(c=>/^[A-Z]{2}$/.test(c)))];
@@ -167,13 +173,14 @@ export function readOpenAlex(body:unknown):{reported?:number;works:Work[]}{
   const works=(b?.results??[]).map(r=>{
     const doi=normalDoi(r.doi),id=text(r.id).replace('https://openalex.org/','');
     const oa=(r.open_access??{}) as {is_oa?:boolean;oa_status?:string};
-    type OaAuthorship={author_position?:string;is_corresponding?:boolean;countries?:unknown;author?:{display_name?:string;orcid?:string};
-      institutions?:{display_name?:string;ror?:string;country_code?:string}[]};
+    type OaAuthorship={author_position?:string;is_corresponding?:boolean;countries?:unknown;author?:{id?:string;display_name?:string;orcid?:string};
+      institutions?:{id?:string;display_name?:string;ror?:string;country_code?:string}[]};
     const authorships:Authorship[]=((r.authorships??[]) as OaAuthorship[]).filter(a=>text(a.author?.display_name)).map(a=>{
       const institutions=(a.institutions??[]).filter(i=>text(i.display_name)).map(i=>({name:text(i.display_name),
-        ...(rorOf(i.ror)?{ror:rorOf(i.ror)}:{}),...(countryList([i.country_code]).length?{country:countryList([i.country_code])[0]}:{})}));
+        ...(rorOf(i.ror)?{ror:rorOf(i.ror)}:{}),...(openAlexId(i.id,'I')?{openalex:openAlexId(i.id,'I')}:{}),...(countryList([i.country_code]).length?{country:countryList([i.country_code])[0]}:{})}));
       const countries=countryList(a.countries),position=text(a.author_position);
       return {name:text(a.author?.display_name),...(orcidOf(a.author?.orcid)?{orcid:orcidOf(a.author?.orcid)}:{}),
+        ...(openAlexId(a.author?.id,'A')?{openalex:openAlexId(a.author?.id,'A')}:{}),
         ...(position==='first'||position==='middle'||position==='last'?{position}:{}),...(a.is_corresponding?{corresponding:true}:{}),
         ...(institutions.length?{institutions}:{}),...(countries.length?{countries}:{})};});
     const names=authorships.map(a=>a.name);
@@ -258,7 +265,7 @@ export function worksJsonl(run:LiteratureSearchRun,added:readonly {work:Work;by:
 }
 /** EACH LINE IN STANDARD TERMS (2026-11-30, the receipt pointing to the store): the work is its DOI's IRI, a
  *  dcterms:BibliographicResource; its journal a bibo:Journal by ISSN (BIBO gives an ISSN to a journal, not an article);
- *  an author with an ORCID iD is that iD's IRI. The context, `ontology/literature-works.context.jsonld`, names the rest.
+ *  an author with an ORCID iD is that iD's IRI, one without it OpenAlex's IRI where OpenAlex has one. The context, `ontology/literature-works.context.jsonld`, names the rest.
  *  Read against DCMI Terms, BIBO 1.3, DCAT 3 and SPDX 2.2 on 2026-11-30. */
 export const WORKS_CONTEXT=`${SITE_URL}ontology/literature-works.context.jsonld`;
 function linked(w:Work&{addedBy?:string;addedAt?:string;foundBy?:string}):Record<string,unknown>{
@@ -267,9 +274,10 @@ function linked(w:Work&{addedBy?:string;addedAt?:string;foundBy?:string}):Record
     '@type':'BibliographicResource',...rest,
     // THE ORDER IN bibo:authorList, EACH AUTHOR ALSO A dcterms:creator (Copilot's second review of PR #15): with the list
     // under dcterms:creator, the list itself was the creator and a query for a work's creators found none. An author with
-    // no ORCID iD is a node of this line, so the list and the creator name the same author.
+    // no ORCID iD is OpenAlex's IRI for them where it has one, otherwise a node of this line, so the list and the creator
+    // name the same author.
     ...(authorships?.length?(ids=>({authorships:authorships.map((a,i)=>({'@id':ids[i],...a})),creators:ids}))(
-      authorships.map((a,i)=>a.orcid?`https://orcid.org/${a.orcid}`:`_:author${i+1}`)):{}),
+      authorships.map((a,i)=>a.orcid?`https://orcid.org/${a.orcid}`:a.openalex?`https://openalex.org/${a.openalex}`:`_:author${i+1}`)):{}),
     ...(issn||journal?{partOf:{'@type':'Journal',...(journal?{title:journal}:{}),...(issn?{issn}:{}),...(issns?.length?{issns}:{})}}:{})};
 }
 /** ONE JOURNAL, ONE ISSN, ACROSS THE SOURCES (2026-11-30). OpenAlex names each journal's linking ISSN (ISSN-L) and the

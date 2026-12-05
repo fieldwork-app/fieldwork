@@ -57,9 +57,9 @@ test('the knob still governs what a DOWNLOAD accepts, which is where a size can 
 
 test('the walking filter is one list, used for the request and the response', ()=>{
   // Two lists that must agree will not: the request used to ask for every highway value and the
-  // response filter discarded all but fifteen.
+  // response filter discarded all but fifteen. Since 2026-12-04 the list is OSMnx's walk exclusions.
   const q=sn.osmQuery({type:'Polygon',coordinates:[[[-0.142,51.509],[-0.128,51.509],[-0.128,51.517],[-0.142,51.517],[-0.142,51.509]]]},0).query;
-  for(const value of sn.WALKABLE_HIGHWAYS)assert.ok(q.includes(value),`${value} must be requested`);
+  for(const value of sn.WALK_EXCLUDED_HIGHWAYS)assert.ok(q.includes(value),`${value} must be excluded in the request`);
   assert.ok(q.includes('out skel qt'),'plain nodes are fetched as skeletons');
   assert.ok(q.includes('node._["barrier"]'),'barrier tags are still fetched, because the filter reads them');
   // No maxsize at all. It was set to this client's byte cap on 2026-10-13 and withdrawn the same

@@ -13,11 +13,12 @@ export const ISOCHRONE_TIMEOUT_MS=45_000;
  *  the watchdog throughout and would have killed a healthy ten-second isochrone after four
  *  seconds. Telling the two apart needs the search broken into steps: the blocker
  *  `isochrone-does-not-scale`. */
-export const BOOT_MS=4_000;
+export const BOOT_MS=4_000;  // from creation to the worker's word that it loaded, before anything is copied to it
 /** One disposable Worker per operation; failure never returns partial polygons. */
 export function computeIsochrone(sites:PointCollection,network:Network,params:ParamsByType['isochrone'],
     signal?:AbortSignal):Promise<Polygons>{
-  if(typeof Worker==='undefined')return Promise.resolve(isochrone(sites,network,params));
+  // Inline where there is no Worker, a failure still a rejection (the independent review, worker-11).
+  if(typeof Worker==='undefined')return new Promise(resolve=>resolve(isochrone(sites,network,params)));
   return new Promise((resolve,reject)=>{
     // STOPPED WHEN NO LONGER WANTED (worker-6, 2026-12-04): the dialog's Preview asks again on every change of a setting,
     // and an answer for settings since changed is one nobody will read; its worker, and its copy of the network, go.
@@ -40,13 +41,15 @@ export function computeIsochrone(sites:PointCollection,network:Network,params:Pa
         +`network downloaded for one`
         :`. Reduce the sites or the time budget`)
       +'. Nothing was changed.'));},ISOCHRONE_TIMEOUT_MS);
-    worker.onmessage=({data}:MessageEvent<{value?:Polygons;error?:string;alive?:boolean}>)=>{
-      if(data.alive){clearTimeout(boot);return;}
+    worker.onmessage=({data}:MessageEvent<{value?:Polygons;error?:string;alive?:boolean;loaded?:boolean}>)=>{
+      // The worker says it has loaded before the network is copied to it, so the copy is not counted as starting (worker-4).
+      if(data.loaded||data.alive){clearTimeout(boot);return;}
       finish();
       if(data.error||!data.value)reject(new Error(data.error||'Missing catchment result.'));
       else resolve(data.value);
     };
     worker.onerror=()=>{finish();reject(new Error(`The isochrone worker failed on a network of ${size}.`));};
+    worker.onmessageerror=()=>{finish();reject(new Error('The isochrone\'s answer could not be read. Run it again.'));};
     signal?.addEventListener('abort',()=>{finish();reject(new DOMException('No longer wanted.','AbortError'));},{once:true});
     worker.postMessage({sites,network,params});
   });

@@ -15,7 +15,8 @@ test('Hagelloch: who infected whom opens, runs, and shows the intervals, the sec
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:90_000});
   await page.locator('[data-view="results"]').click();
   const tabs=page.locator('#result-tabs [data-output]');
-  await expect(tabs).toHaveCount(4);
+  // Five with the network (experiment 241).
+  await expect(tabs).toHaveCount(5);
   await page.getByRole('tab',{name:'▥ Who infected whom',exact:true}).click();
   // Drawn by Vega-Lite (the practitioner, 2026-11-09): a symbol per case, and two rules per link, down then across.
   await expect(page.locator('#vega-chart g.mark-symbol.role-mark path')).toHaveCount(188,{timeout:30_000});

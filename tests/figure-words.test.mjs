@@ -42,3 +42,13 @@ test('a census read at an earlier commit of census-tables still names its census
   const old='https://raw.githubusercontent.com/digital-twin-ph/census-tables/ea43c4bd4fe4e86435eeb600530e1f3369ac1aa4/COD/counts.csv';
   assert.equal(figureWordsOf(workflow({},old)).census,'1984 census');
 });
+
+/* AN AREA ACROSS A BORDER (0.215; the practitioner, 2026-12-05: "When study area spans more than one country are the
+ * country IDs passed on downstream?"). The area states each level's country, and {country} read only the first: a map
+ * of Juba to Bunia was titled with South Sudan alone. Each level's own name for its units is read too. */
+test('an area of two countries\' units names both countries, and both levels\' units',()=>{
+  const words=figureWordsOf(workflow({boundaryID:'SSD-ADM1-1',canonical:'States',
+    levels:[{boundaryID:'SSD-ADM1-1',canonical:'States'},{boundaryID:'COD-ADM1-28894549',canonical:'Provinces'}]}));
+  assert.match(words.country,/^South Sudan and .*Congo/);
+  assert.equal(words.units,'states and provinces');assert.equal(words.unit,'state or province');
+});

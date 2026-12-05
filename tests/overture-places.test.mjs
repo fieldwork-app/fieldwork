@@ -1,42 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {OVERTURE_BUCKET,OVERTURE_CATEGORY_KINDS,OVERTURE_DEFAULT_CONFIDENCE,OVERTURE_LICENCE,
-        latestOvertureRelease,listOverturePlaceParts} from '../build/overture-places.js';
+import {OVERTURE_CATEGORY_KINDS,OVERTURE_DEFAULT_CONFIDENCE,OVERTURE_LICENCE} from '../build/overture-places.js';
 import {FACILITY_KINDS,FACILITY_SOURCES,confidenceOf} from '../build/health-facilities.js';
-
-const reply=body=>new Response(body,{status:200,headers:{'Content-Type':'application/xml'}});
-
-test('the release is discovered, not pinned, and the newest wins',async()=>{
-  const listing=`<?xml version="1.0"?><ListBucketResult>
-    <Prefix>release/2026-08-19.0/</Prefix><Prefix>release/2026-09-23.1/</Prefix>
-    <Prefix>release/2026-09-23.0/</Prefix><Prefix>release/notes/</Prefix></ListBucketResult>`;
-  let asked='';
-  const release=await latestOvertureRelease(async url=>{asked=String(url);return reply(listing);});
-  assert.equal(release,'2026-09-23.1','the later build of the same date is newer');
-  assert.match(asked,/prefix=release\//);
-});
-
-test('a bucket layout this does not understand is refused rather than guessed at',async()=>{
-  await assert.rejects(()=>latestOvertureRelease(async()=>reply('<ListBucketResult/>')),
-    /no release this understands/);
-  await assert.rejects(()=>latestOvertureRelease(async()=>new Response('',{status:503})),
-    /could not be listed: HTTP 503/);
-});
-
-test('the places files are listed, and a truncated listing is refused',async()=>{
-  const keys=['part-00000-a-c000.zstd.parquet','part-00001-b-c000.zstd.parquet','_metadata'];
-  const body=k=>`<ListBucketResult>${k.map(n=>`<Key>release/2026-09-23.1/theme=places/type=place/${n}</Key>`).join('')}</ListBucketResult>`;
-  const parts=await listOverturePlaceParts('2026-09-23.1',async()=>reply(body(keys)));
-  assert.equal(parts.length,2,'only parquet files are parts');
-  assert.ok(parts[0].startsWith(OVERTURE_BUCKET+'/release/2026-09-23.1/theme=places/'));
-
-  // A truncated listing would silently drop files, and with them whole regions of the world. That
-  // failure would look like an empty study area, which is indistinguishable from a true absence.
-  await assert.rejects(()=>listOverturePlaceParts('2026-09-23.1',
-    async()=>reply(body(keys)+'<IsTruncated>true</IsTruncated>')),/truncated/);
-  await assert.rejects(()=>listOverturePlaceParts('2026-09-23.1',
-    async()=>reply('<ListBucketResult/>')),/no places files/);
-});
 
 // The mapping from Overture's categories to this application's facility kinds is a declared
 // equivalence and a judgement. These assertions are what stop the judgement drifting unnoticed.

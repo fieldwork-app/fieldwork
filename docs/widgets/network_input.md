@@ -5,10 +5,10 @@ _Created 2026-10-19 · Updated 2026-12-04_
 **An input widget.** It supplies the streets that walking-distance work is measured along: a graph
 of points joined by segments, each with a length.
 
-## Three ways in
+## Five ways in
 
 Choose one in **Configure…**. Under **Get the network**, the dialog then shows only what that way
-needs: a download button, a file to choose, or an extract to read.
+needs: a download button, a read button, a file to choose, or an extract to read.
 
 **Upload a network file.** A GraphML or JSON graph prepared elsewhere. It keeps its own extent.
 
@@ -24,7 +24,25 @@ so a country file yields one province's streets. Most countries have no province
 published, which is the point: the same file serves every province and every workflow after the
 first, and nothing is downloaded twice.
 
-The travel mode belongs to all three. Walking keeps footways, paths and steps; driving keeps roads
+**An area across a border** needs one extract per country: choose both files at once. Each is read with every node
+kept, the two are joined where they share OpenStreetMap nodes at the border, and the chains between junctions are then
+collapsed. Central Equatoria and Ituri, from South Sudan's and the DRC's files, read in 32 seconds in Chromium and
+gave 132,728 junctions.
+
+**Read Overture Maps transportation.** Overture's roads for the study area and its margin, read from
+Overture's files on Amazon S3. Its catalogue at stac.overturemaps.org says which files cover the
+area, and only their parts that do are read: over Bunia, one file of 128, 12 MB, about six seconds.
+A junction is wherever Overture places one, and walking and driving keep the same road classes and
+obey the same access and one-way rules as an OpenStreetMap download. Overture's roads are
+OpenStreetMap's and, in some countries, other sources' as well; the Result says which, segment by
+segment. ODbL.
+
+**Read Microsoft's road detections on this device.** Roads Microsoft detected in satellite imagery,
+published as one file per region of the world. Download the region's .zip once and choose it, or
+the .tsv inside; it is read where it sits. Roads are joined where they meet. A detected road has
+no class, access, name or direction, so walking and driving read the same roads, both ways. ODbL.
+
+The travel mode belongs to every way but a file. Walking keeps footways, paths and steps; driving keeps roads
 and honours vehicle one-ways. At the scale of a province the choice decides how much there is to
 read; at the scale of a district it decides what the question means. An acquired ADM1 or ADM0 study
 area defaults to driving, because nobody walks across a province.
@@ -37,6 +55,8 @@ study area or uploaded from a file you prepared elsewhere.
 A downloaded network keeps the ways people can walk on — residential streets, footways, paths,
 steps, tracks, service roads and the ordinary road classes — and leaves out anything tagged as
 closed to pedestrians. Each way becomes a run of segments between the points it was drawn with.
+Each street's length is measured on the WGS84 ellipsoid, as every distance in Fieldwork is. A file's lengths are kept as
+the file gives them.
 
 **Graph limit.** The limit counts every point in the graph, including each bend a street was drawn
 with, not only the places two streets meet. A town can hold three points for every real
@@ -109,10 +129,12 @@ two are different graphs and not two labels on one:
 
 | | Walking keeps | Driving keeps |
 | --- | --- | --- |
-| Footways, paths, steps, pedestrian ways | yes | no |
-| Motorways, trunk roads and their slip roads | no | yes |
-| Ordinary streets — residential, unclassified, tertiary to primary | yes | yes |
+| Footways, paths, steps, pedestrian ways, cycleways, bridleways, tracks | yes | no |
+| Motorways and their slip roads | no | yes |
+| Trunk roads and ordinary streets — residential, unclassified, tertiary to primary | yes | yes |
 | One-way restrictions it obeys | the ones that apply on foot | vehicle one-ways, and roundabouts |
+
+These are OSMnx's walk and drive filters, and they are the same whichever way the network comes in.
 
 A saved graph keeps the mode it was downloaded for, and the widget says which. To change mode,
 change it here and download again: the new graph replaces the old one. A widget further down the
@@ -142,7 +164,24 @@ car.
 **John Snow: who lived within a walk of the pump?**, in the 1854 Cholera Outbreak in London project, uses a prepared
 Soho network to draw what each pump could be reached from on foot.
 
+**Street networks: three sources, and routes across a border** reads walking networks over Bunia and Goma from Geofabrik, Overture Maps and Microsoft's road detections, and
+driving networks over Ituri and North Kivu, and over Central Equatoria and Ituri from two countries' extracts joined at
+the border.
+
 ## History
+
+### 2026-12-04 · Overture Maps and Microsoft's road detections (0.16.0)
+
+Two more ways in: Overture Maps transportation, read by range for the study area, and Microsoft's road detections,
+a file on this device. Measured against a Geofabrik extract over Bunia, Goma and Djugu in
+[the Overture audit](../audits/overture-maps-themes.md).
+
+Walking is now OSMnx's walk filter for every way in, as it already was for an extract: trunk roads, cycleways and
+bridleways are walked over Overpass and Overture too. The Result gives the network's junctions where three or more
+streets meet, its dead ends, and how much of it is in its largest connected part.
+
+More than one extract can be read for an area across a border, one per country, joined at the border. A study area of
+several parts is clipped to all of them together: parts that overlapped had cut out the streets where they met.
 
 ### 2026-12-04 · An extract is read without a second copy (0.15.1)
 

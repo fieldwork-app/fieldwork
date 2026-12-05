@@ -10,9 +10,9 @@
  *  no saved workflow migrates, and no example's node count moves. What changes is that the widget
  *  stops declaring itself example-specific, which is what the practitioner's rule asks of it.
  *
- *  The spacing is converted with a fixed 111,195 m per degree of latitude and a cosine correction
- *  at the mid-latitude. That is a local approximation, not a projection, and it is why the receipt
- *  says so rather than claiming a metric grid.
+ *  The spacing is converted with WGS84's metres in a degree at the mid-latitude (earth.ts). That is
+ *  a local approximation, not a projection, and it is why the receipt says so rather than claiming
+ *  a metric grid.
  */
 import {metresEast,metresNorth} from './earth.js';
 import type {Boundary,Position} from './types.js';

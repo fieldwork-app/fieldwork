@@ -1,0 +1,117 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+
+/* A ROUTE ALONG THE STREETS, FROM EACH POINT TO ITS NEAREST CANDIDATE (0.215). The practitioner, 2026-12-04, routing
+ * between a province of South Sudan and one of the DRC: "the important outputs to produce (1) point to point routes
+ * (which can be superimposed as thick lines over thin faint street networks) (2) distance and travel time between two
+ * points for those routes". Measure distance measured a straight line only. With a street network connected it
+ * measures the three legs of the glossary's route distance (D1 onto the network, D2 along it, D3 off it), finds the
+ * nearest candidate by that total, and keeps the route, which a Map draws as a line layer. */
+const bundle=async entry=>{
+  const r=await build({absWorkingDir:process.cwd(),entryPoints:[entry],bundle:true,write:false,platform:'node',format:'esm'});
+  return import('data:text/javascript;base64,'+Buffer.from(r.outputFiles[0].text).toString('base64'));
+};
+const routes=await bundle('src/street-routes.ts');
+const core=await bundle('src/core.ts');
+
+const at=(x,y,lon=31.6,lat=4.85)=>[lon+x/(111320*Math.cos(lat*Math.PI/180)),lat+y/110574];
+const pt=(id,c,extra={})=>({type:'Feature',id,properties:{name:id,...extra},geometry:{type:'Point',coordinates:c}});
+const fc=features=>({type:'FeatureCollection',features});
+const both=(a,b,lengthM)=>[{from:a,to:b,lengthM},{from:b,to:a,lengthM}];
+// A street round three sides of a square, 100 m a side: s0 (0,0) s1 (0,100) s2 (100,100) s3 (100,0). The straight
+// line from s0 to s3 is 100 m; the street is 300 m. A stub t0-t1 far off is not joined to it.
+const network={source:'a square',nodes:[
+  {id:'s0',coordinates:at(0,0)},{id:'s1',coordinates:at(0,100)},{id:'s2',coordinates:at(100,100)},{id:'s3',coordinates:at(100,0)},
+  {id:'t0',coordinates:at(40,-60)},{id:'t1',coordinates:at(60,-60)}],
+  edges:[...both('s0','s1',100),...both('s1','s2',100),...both('s2','s3',100),...both('t0','t1',20)]};
+const home=pt('home',at(0,-10)),clinic=pt('clinic',at(100,-10));
+
+test('the distance is the three legs, and the route runs along the streets', ()=>{
+  const r=routes.nearestAlongStreets(fc([home]),fc([clinic]),network,{unit:'metres',speedMPerMin:75});
+  const row=r.rows[0];
+  assert.equal(row.center.id,'clinic');
+  assert.ok(Math.abs(row.legs.d1-10)<0.2,`D1 is the walk onto the network: ${row.legs.d1}`);
+  assert.equal(row.legs.d2,300,'D2 is along the streets, round the square');
+  assert.ok(Math.abs(row.legs.d3-10)<0.2,`D3 is the walk off it: ${row.legs.d3}`);
+  assert.ok(Math.abs(row.distance-(row.legs.d1+row.legs.d2+row.legs.d3))<1e-9,'the distance is their sum');
+  assert.ok(Math.abs(row.minutes-row.distance/75)<1e-9,'minutes at the stated speed');
+  const line=r.routes.features[0];
+  assert.equal(line.geometry.coordinates.length,6,'the point, four junctions, the candidate');
+  assert.deepEqual(line.geometry.coordinates[0],home.geometry.coordinates);
+  assert.deepEqual(line.geometry.coordinates.slice(1,5),['s0','s1','s2','s3'].map(id=>network.nodes.find(n=>n.id===id).coordinates));
+  assert.deepEqual(line.geometry.coordinates[5],clinic.geometry.coordinates);
+  assert.equal(line.properties.point_id,'home');assert.equal(line.properties.nearest_id,'clinic');
+});
+
+test('the nearest is nearest along the streets, not in a straight line', ()=>{
+  // The stub's candidate is 50 m from home in a straight line, and no street joins its piece to home's.
+  const near=pt('near',at(50,-60));
+  const r=routes.nearestAlongStreets(fc([home]),fc([near,clinic]),network,{unit:'metres',speedMPerMin:75});
+  assert.equal(r.rows[0].center.id,'clinic');
+});
+
+test('a point that reaches no candidate keeps its row, with no distance and a reason', ()=>{
+  const near=pt('near',at(50,-60));
+  const r=routes.nearestAlongStreets(fc([home]),fc([near]),network,{unit:'metres',speedMPerMin:75});
+  assert.equal(r.rows[0].distance,null);
+  assert.match(r.rows[0].reason,/street/);
+  assert.equal(r.routes.features.length,0);
+});
+
+test('a route across two UTM zones is measured: no zone is chosen', ()=>{
+  // Juba is in zone 36 and Bunia in zone 35; the isochrone's single-zone projection refuses one or the other.
+  const far={source:'two towns',nodes:[{id:'a',coordinates:[31.58,4.85]},{id:'b',coordinates:[30.9,3.5]},{id:'c',coordinates:[30.25,1.56]}],
+    edges:[...both('a','b',170000),...both('b','c',240000)]};
+  const r=routes.nearestAlongStreets(fc([pt('juba',[31.581,4.851])]),fc([pt('bunia',[30.251,1.561])]),far,{unit:'kilometres',speedMPerMin:1000});
+  assert.equal(r.rows[0].center.id,'bunia');
+  assert.ok(Math.abs(r.rows[0].legs.d2-410)<1e-9,`410 km along the streets: ${r.rows[0].legs.d2}`);
+  assert.ok(Math.abs(r.rows[0].minutes-r.rows[0].distance*1000/1000)<1e-6);
+});
+
+test('a distances result reads as a table with its legs and minutes, and as a line layer', ()=>{
+  const r=routes.nearestAlongStreets(fc([home]),fc([clinic]),network,{unit:'metres',speedMPerMin:75});
+  const table=core.distancesAsTable(r);
+  for(const k of ['d1','d2','d3','minutes'])assert.ok(table.keys.includes(k),k);
+  assert.ok('d2' in table.numericKeys&&'minutes' in table.numericKeys);
+  assert.equal(core.portAccepts('lines','distances'),true);
+  const lines=core.distancesAsLines(r);
+  assert.equal(lines.kind,'lines');assert.equal(lines.routes,true);
+  assert.deepEqual(lines.features,r.routes.features);
+  // A straight-line result is a line from each point to its nearest candidate.
+  const straight=core.distancesAsLines({...core.nearestPlaces(fc([home]),fc([clinic]),'metres'),centers:[clinic]});
+  assert.deepEqual(straight.features[0].geometry.coordinates,[home.geometry.coordinates,clinic.geometry.coordinates]);
+  assert.equal(straight.routes,undefined);
+});
+
+test('Measure distance takes a street network, and does not need one', ()=>{
+  const node={id:'d',type:'measure_distance',x:0,y:0,params:{unit:'kilometres'}};
+  assert.deepEqual(core.requiredInputs(node).map(([p])=>p),['points','candidates']);
+  assert.ok(core.nodeInputs(node).some(([p,t])=>p==='network'&&t==='network'));
+});
+
+test('a map of a street network draws the routes over it, and the streets faint', async()=>{
+  // A Map with a network and no point layer is drawn by the network's own figure, which returned before any line layer
+  // was drawn: the Juba to Bunia route was listed among the map's sources and not drawn (2026-12-04).
+  const preview=await bundle('src/network-preview.ts');
+  const r=routes.nearestAlongStreets(fc([home]),fc([clinic]),network,{unit:'metres',speedMPerMin:75});
+  const svg=preview.networkPreviewSvg(network,undefined,[{...r.routes,sourceNodeId:'dist',label:'Route'}]);
+  assert.match(svg,/data-line-layer="dist"/,'the route is drawn');
+  assert.match(svg,/stroke-opacity="0\.35"/,'the streets under routes are faint');
+  assert.doesNotMatch(preview.networkPreviewSvg(network),/stroke-opacity/,'a network alone is drawn as before');
+});
+
+/* GEMINI ON PR #21 (2026-12-05): the snap's projection was centred on the mean of the westmost and eastmost longitudes,
+ * so a network across 180° was centred near 0° and a point beside a junction across the line snapped to one far off on
+ * its own side; and an empty network was snapped into. */
+test('across 180°, a point joins the junction beside it on the other side of the line', ()=>{
+  const lat=-17,far={source:'Taveuni',nodes:[{id:'a',coordinates:[179.9,lat]},{id:'b',coordinates:[-179.999,lat]}],edges:both('a','b',11000)};
+  const r=routes.nearestAlongStreets(fc([pt('p',[179.999,lat])]),fc([pt('c',[179.9,lat+0.0005])]),far,{unit:'metres'});
+  assert.equal(r.rows[0].center.id,'c');
+  assert.ok(r.rows[0].legs.d1<300,`D1 is the 213 m across the line: ${r.rows[0].legs.d1}`);
+});
+
+test('an empty street network reaches nothing, and says so', ()=>{
+  const r=routes.nearestAlongStreets(fc([home]),fc([clinic]),{source:'none',nodes:[],edges:[]},{unit:'metres'});
+  assert.equal(r.rows[0].distance,null);assert.match(r.rows[0].reason,/no junctions/);
+});

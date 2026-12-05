@@ -1,7 +1,8 @@
 import {metresEast} from './earth.js';
 import type {Boundary} from './types.js';
+import {partsTogether} from './spatial-predicates.js';
 import type {Network} from './catchments.js';
-import {geometryBounds} from './study-area.js';
+import {geometryExtent} from './study-area.js';
 import {BYTES_PER_FEATURE,FEATURES_PER_NODE,downloadLimits} from './catchments.js';
 import type {NetworkTravelMode} from './catchments.js';
 import {countQuery,countWays,requestOSM,OVERPASS_ENDPOINTS} from './street-network.js';
@@ -80,7 +81,10 @@ export function tileMeetsArea(tile:Boundary,boundary:Boundary):boolean{
 
 export function planTiles(boundary:Boundary,elements:number,elementsPerRequest:number,
   marginM=250):TilePlan{
-  const [west,south,east,north]=geometryBounds(boundary) as unknown as [number,number,number,number];
+  // ACROSS 180° (0.215): planned over the extent with its east carried a turn on, so the grid covers the area and not a
+  // band round the world; a tile past 180° is carried back, and one across it is cut in two there.
+  const [west,south,eastOf,north]=geometryExtent(boundary) as unknown as [number,number,number,number];
+  const east=west>eastOf?eastOf+360:eastOf;
   const padX=seamDegrees(marginM),padY=seamDegrees(marginM);
   const width=Math.max(east-west,1e-9),height=Math.max(north-south,1e-9);
   // SIZED ON THE PADDED TILE, because the padded tile is what gets requested. Sizing on the bare
@@ -101,8 +105,11 @@ export function planTiles(boundary:Boundary,elements:number,elementsPerRequest:n
   for(let row=0;row<side;row++)for(let column=0;column<side;column++){
     const w=Math.max(west,west+column*spanX-padX),e=Math.min(east,west+(column+1)*spanX+padX);
     const s=Math.max(south,south+row*spanY-padY),n=Math.min(north,south+(row+1)*spanY+padY);
-    const tile:Boundary={type:'Polygon',coordinates:[[[w,s],[e,s],[e,n],[w,n],[w,s]]]};
-    if(side===1||tileMeetsArea(tile,boundary))tiles.push(tile);
+    const pieces:[number,number][]=e<=180?[[w,e]]:w>=180?[[w-360,e-360]]:[[w,180],[-180,e-360]];
+    for(const [pw,pe] of pieces){
+      const tile:Boundary={type:'Polygon',coordinates:[[[pw,s],[pe,s],[pe,n],[pw,n],[pw,s]]]};
+      if((side===1&&pieces.length===1)||tileMeetsArea(tile,boundary))tiles.push(tile);
+    }
   }
   return {tiles,side,elements,elementsPerTile:Math.ceil(elements/tiles.length)};
 }
@@ -321,9 +328,8 @@ function nearRing(index:BandIndex,x:number,y:number,margin:number):boolean{
 export interface ClipResult {network:Network;keptNodes:number;droppedNodes:number;droppedEdges:number}
 
 export function clipNetworkToArea(network:Network,boundary:Boundary,marginM=0):ClipResult{
-  const rings:[number,number][][]=boundary.type==='MultiPolygon'
-    ?(boundary.coordinates as unknown as [number,number][][][]).flat()
-    :(boundary.coordinates as unknown as [number,number][][]);
+  // The parts together (0.215): the rings are read even-odd, so overlapping parts would cut the road where they overlap.
+  const rings=partsTogether(boundary).flat() as unknown as [number,number][][];
   const index=indexRings(rings);
   const margin=seamDegrees(marginM);
   const kept=new Set<string>();

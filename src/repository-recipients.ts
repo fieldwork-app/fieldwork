@@ -12,7 +12,8 @@ import type {ProjectMember} from './project-roles.js';
 import {memberStatement} from './project-roles.js';
 
 export interface Unconfirmed {login:string;name:string;key:string;givenBy?:string}
-export interface Recipients {keys:string[];without:string[];unconfirmed:Unconfirmed[]}
+/** `unreadable`: members whose key in project.json is not a key (encryption-5), named at the save and left out. */
+export interface Recipients {keys:string[];without:string[];unconfirmed:Unconfirmed[];unreadable:string[]}
 
 /** The prints this device has confirmed: those it keeps, or, for a project saved before they were kept, those it last
  *  sealed for. */
@@ -24,8 +25,10 @@ export async function repositoryRecipients(members:readonly ProjectMember[],mine
   print:(key:string)=>Promise<string>;
   /** Whether the login's GitHub account publishes this member's signing key; false when it cannot be asked. */
   published:(member:ProjectMember)=>Promise<boolean>;
+  /** Whether the text is a public key one can seal for. */
+  readable:(key:string)=>Promise<boolean>;
 }):Promise<Recipients>{
-  const keys=[mine],without:string[]=[],unconfirmed:Unconfirmed[]=[];
+  const keys=[mine],without:string[]=[],unconfirmed:Unconfirmed[]=[],unreadable:string[]=[];
   for(const m of members){
     const name=m.name??m.login;
     const signed=!!(m.sealKey&&m.signature&&m.publicKey&&m.algorithm)
@@ -33,8 +36,10 @@ export async function repositoryRecipients(members:readonly ProjectMember[],mine
     const key=signed?m.sealKey!:m.givenKey;
     if(!key){without.push(name);continue;}
     if(key===mine)continue;
+    // NOT A KEY (the independent review, encryption-5): one entry like this stopped every encrypted save for everyone.
+    if(!await check.readable(key)){unreadable.push(name);continue;}
     if(confirmed.has(await check.print(key))||(signed&&await check.published(m))){keys.push(key);continue;}
     unconfirmed.push({login:m.login,name,key,...(signed?{}:{givenBy:m.givenBy??'another member'})});
   }
-  return {keys:[...new Set(keys)],without,unconfirmed};
+  return {keys:[...new Set(keys)],without,unconfirmed,unreadable};
 }

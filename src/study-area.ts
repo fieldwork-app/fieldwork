@@ -22,6 +22,39 @@ export function geometryBounds(g:Boundary):Bounds{
   }
   return [west,south,east,north];
 }
+/** THE EXTENT AS RFC 7946 §5.2 WRITES IT: west greater than east where the area crosses the antimeridian. A published
+ *  outline that crosses 180° is split there into parts on either side (New Zealand's Chatham Islands at −176.9°, its
+ *  main islands to 178.6°; Fiji's Taveuni), so the plain least and greatest longitude make a box round the whole
+ *  world. The extent is the narrowest arc of longitude holding every part: the largest gap between the parts is left
+ *  out, and where that gap is not the one across 180° the box crosses it. */
+export function geometryExtent(g:Boundary):Bounds{
+  const [west,south,east,north]=geometryBounds(g);
+  if(g.type!=='MultiPolygon'||g.coordinates.length<2)return [west,south,east,north];
+  const spans=g.coordinates.map(part=>{let w=Infinity,e=-Infinity;for(const [x] of part[0]??[]){if(x<w)w=x;if(x>e)e=x;}return [w,e] as [number,number];})
+    .filter(([w,e])=>w<=e).sort((a,b)=>a[0]-b[0]);
+  const merged:[number,number][]=[];
+  for(const [w,e] of spans){const last=merged.at(-1);if(last&&w<=last[1])last[1]=Math.max(last[1],e);else merged.push([w,e]);}
+  if(merged.length<2)return [west,south,east,north];
+  // The gap across 180°, from the last span's east round to the first span's west, against each gap between spans.
+  let widest=merged[0]![0]+360-merged.at(-1)![1],at=-1;
+  for(let i=1;i<merged.length;i++){const gap=merged[i]![0]-merged[i-1]![1];if(gap>widest){widest=gap;at=i;}}
+  return at<0?[west,south,east,north]:[merged[at]![0],south,merged[at-1]![1],north];
+}
+/** Whether the area's extent crosses 180°. */
+export const crossesAntimeridian=(g:Boundary):boolean=>{const [w,,e]=geometryExtent(g);return w>e;};
+/** The extent as boxes whose west is less than their east: one, or two either side of 180°. */
+export function extentBoxes(g:Boundary):Bounds[]{
+  const [w,s,e,n]=geometryExtent(g);
+  return w>e?[[w,s,180,n],[-180,s,e,n]]:[[w,s,e,n]];
+}
+/** A longitude carried east of the extent's west by a whole turn where the extent crosses 180°, so a map or a drawing
+ *  has one continuous run of longitude (178° to 183.1°, not 178° and −176.9°). Unchanged otherwise. */
+export const unwrapped=(extent:Bounds,longitude:number):number=>extent[0]>extent[2]&&longitude<extent[0]?longitude+360:longitude;
+/** The middle of the extent, in −180 to 180. */
+export function extentCentre(g:Boundary):[number,number]{
+  const [w,s,e,n]=geometryExtent(g),east=w>e?e+360:e,mid=(w+east)/2;
+  return [mid>180?mid-360:mid,(s+n)/2];
+}
 export function bboxPolygon(west:number,south:number,east:number,north:number):Polygon{
   if(![west,south,east,north].every(Number.isFinite)||west>=east||south>=north)throw new Error('Use west < east and south < north.');
   // A bounding box is a Polygon by construction, so the widened return is narrowed back here
@@ -478,15 +511,19 @@ export function studyAreaN3(node:Pick<WorkflowNode<'study_area'>,'id'|'params'>)
             ?`It has the published ${vertices} vertices but one or more were moved.`
             :`The source published ${acquired.vertices} vertices; this shape has ${vertices}.`)
         +' The source is cited for what this was derived from, not as the author of this shape.';
-    provenance=`  dcterms:source ${JSON.stringify(acquired.source)};\n`
-      +`  dcterms:identifier ${JSON.stringify(acquired.boundaryID+' / '+acquired.unitID)};\n`
+    // EACH LEVEL ITS OWN (0.215): an area across a border cites every level it was taken from, its source, its licence
+    // and its file, where one level's fields stood for the whole.
+    const levels=acquired.levels?.length?acquired.levels:[acquired];
+    const each=(values:string[])=>[...new Set(values.filter(Boolean))].map(v=>JSON.stringify(v)).join(', ');
+    provenance=`  dcterms:source ${each(levels.map(l=>l.source))};\n`
+      +`  dcterms:identifier ${JSON.stringify(levels.map(l=>l.boundaryID).join(' + ')+' / '+acquired.unitID)};\n`
       +`  dcterms:title ${JSON.stringify(acquired.unitName)};\n`
-      +`  dcterms:license ${JSON.stringify(acquired.licence)};\n`
+      +`  dcterms:license ${each(levels.map(l=>l.licence))};\n`
       +(acquired.canonical?`  dcterms:type ${JSON.stringify(acquired.canonical)};\n`:'')
       +(acquired.yearRepresented?`  dcterms:date ${JSON.stringify(acquired.yearRepresented)};\n`:'')
       +`  dcterms:provenance ${JSON.stringify(state)};\n`
       +`  fw:geometryAsPublished ${unchanged};\n`
-      +(acquired.retrievedFrom?`  prov:wasDerivedFrom <${acquired.retrievedFrom}>;\n`:'')
+      +(levels.some(l=>l.retrievedFrom)?`  prov:wasDerivedFrom ${[...new Set(levels.map(l=>l.retrievedFrom).filter(Boolean))].map(u=>`<${u}>`).join(', ')};\n`:'')
       +(acquired.retrievedAt?`  prov:generatedAtTime ${JSON.stringify(acquired.retrievedAt)}^^xsd:dateTime;\n`:'');
   }
   // WHO DREW IT, for the shape no source can be cited for.

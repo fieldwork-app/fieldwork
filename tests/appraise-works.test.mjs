@@ -11,10 +11,11 @@ import {joinTableToAreas} from '../build/area-join.js';
  *  shaped as Find literature keeps them. */
 const ME={name:'Test Practitioner',id:'0000-0002-1825-0097'},YOU={name:'Second Reader'};
 const at=i=>`2026-11-30T10:${String(i).padStart(2,'0')}:00.000Z`;
-const author=(name,countries,orcid)=>({name,...(orcid?{orcid}:{}),countries,institutions:countries.map(c=>({name:`Institute in ${c}`,country:c}))});
+const author=(name,countries,orcid,openalex)=>({name,...(orcid?{orcid}:{}),...(openalex?{openalex}:{}),countries,
+  institutions:countries.map(c=>({name:`Institute in ${c}`,...(openalex?{openalex:`I-${c}`}:{}),country:c}))});
 const works=[
   {key:'10.1/a',doi:'10.1/a',title:'Field epidemiology in Kenya',year:2021,authors:'A',issn:'1111-1111',journal:'Journal One',ids:{},foundIn:['openalex'],
-    abstract:'An abstract.',authorships:[author('Ann',['KE'],'0000-0001-0000-0001'),author('Bo',['KE','US']),author('Cy',['UG'])]},
+    abstract:'An abstract.',authorships:[author('Ann',['KE'],'0000-0001-0000-0001'),author('Bo',['KE','US'],undefined,'A5000000002'),author('Cy',['UG'])]},
   {key:'10.1/b',doi:'10.1/b',title:'Outbreaks in Brazil',year:2021,authors:'D',issn:'1111-1111',journal:'Journal One',ids:{},foundIn:['openalex'],
     authorships:[author('Di',['BR'])]},
   {key:'10.1/c',doi:'10.1/c',title:'Training in the Philippines',year:2022,authors:'E',issn:'2222-2222',journal:'Journal Two',ids:{},foundIn:['openalex'],
@@ -114,9 +115,10 @@ test('the authors mart keeps every author as the source described them; journal 
   const r=await run(appraised(),[mart('authors','authors'),mart('journals','journal-year')]);
   const authors=r.tables.authors.rows;
   assert.equal(authors.length,6);
-  assert.deepEqual(authors[0].key,{work:'10.1/a',doi:'10.1/a',author_position:'1',author:'Ann',orcid:'0000-0001-0000-0001',role:'',corresponding:'',
-    institutions:'Institute in KE',ror:'',countries:'KE',affiliations:''});
+  assert.deepEqual(authors[0].key,{work:'10.1/a',doi:'10.1/a',author_position:'1',author:'Ann',orcid:'0000-0001-0000-0001',openalex_author:'',
+    role:'',corresponding:'',institutions:'Institute in KE',ror:'',openalex_institutions:'',countries:'KE',affiliations:''});
   assert.equal(authors[1].key.countries,'KE; US');
+  assert.deepEqual([authors[1].key.orcid,authors[1].key.openalex_author,authors[1].key.openalex_institutions],['','A5000000002','I-KE; I-US']);
   const journals=r.tables.journals.rows.map(x=>`${x.key.issn||x.key.journal} ${x.key.year} ${x.value}`);
   assert.deepEqual(journals,['1111-1111 2021 2','A venue 2022 1','2222-2222 2022 1']);
   assert.equal(r.tables.journals.columns.works.unit,'works');
@@ -188,4 +190,80 @@ test('the table gives the applied decisions only, and every decision when none i
   assert.deepEqual(standingOf({applied:1}),['awaiting full text','not screened']);
   assert.deepEqual(standingOf({applied:0}),['not screened','not screened']);
   assert.deepEqual(standingOf({}),['awaiting full text','excluded at title and abstract']);
+});
+
+/** CLASSIFYING WORKS (the practitioner, 2026-12-04: "a custom classification table so I can classify papers ... class_id,
+ *  class_name, class_description ... either as single class or multi-class label"). A second, optional input. */
+import {readClasses,classify,classesInForce} from '../build/appraise-works.js';
+const classTable=(keys,rows)=>({kind:'data-table',keys,valueField:'n',rowCount:rows.length,missingValueCount:rows.length,
+  rows:rows.map(r=>({key:Object.fromEntries(keys.map((k,i)=>[k,r[i]??''])),value:null}))});
+const CLASSES=classTable(['class_id','class_name','class_description'],
+  [['res','Reservoir','Which animals hold the virus'],['spill','Spillover','How it reaches people'],['occ','Occupation','Work that brings contact']]);
+const withClasses=(appraisal,params={})=>run(appraisal,[{nodes:[{id:'classes',type:'table_input',x:0,y:300,
+  params:{label:'Classes',keys:CLASSES.keys,valueField:'n',data:CLASSES}}],edges:[{id:'k',from:'classes',to:'appraise',port:'classes'}]}],params);
+
+test('a class table is read as the file spells it; a missing column or a repeated id is flagged, never refused',()=>{
+  const ok=readClasses(CLASSES);
+  assert.deepEqual(ok.classes.map(c=>c.id),['res','spill','occ']);
+  assert.equal(ok.classes[1].description,'How it reaches people');
+  assert.deepEqual(ok.flags,[]);
+  const nameOnly=readClasses(classTable(['class_name'],[['Reservoir'],['Spillover'],['Reservoir'],['']]));
+  assert.deepEqual(nameOnly.classes.map(c=>[c.id,c.name]),[['Reservoir','Reservoir'],['Spillover','Spillover']]);
+  assert.ok(nameOnly.flags.some(f=>/no class_id column/.test(f)),nameOnly.flags.join(' | '));
+  assert.ok(nameOnly.flags.some(f=>/Reservoir.*twice|repeated/.test(f)),nameOnly.flags.join(' | '));
+  assert.ok(nameOnly.flags.some(f=>/1 row.*no class/.test(f)),nameOnly.flags.join(' | '));
+  assert.deepEqual(nameOnly.issues.map(i=>[i.kind,i.column,i.count??null]),[['FieldMissing','class_id',null],['ValueAbsent','class_name',1],['KeyRepeated','class_name',1]]);
+  const neither=readClasses(classTable(['label'],[['x']]));
+  assert.deepEqual(neither.classes,[]);
+  assert.ok(neither.flags.some(f=>/class_id or class_name/.test(f)));
+});
+
+test('a work\'s classes are kept with who and when, the latest in force; one class only where the step says so',()=>{
+  const known=readClasses(CLASSES).classes;
+  let a=classify(undefined,{work:'10.1/a',classes:['res','spill']},ME,at(10),{mode:'multiple',known});
+  a=classify(a,{work:'10.1/a',classes:['occ']},YOU,at(11),{mode:'multiple',known});
+  assert.equal(a.classifications.length,2,'the earlier is kept');
+  assert.deepEqual(classesInForce(a.classifications,'10.1/a').classes,['occ']);
+  assert.equal(classesInForce(a.classifications,'10.1/a').by.name,'Second Reader');
+  assert.throws(()=>classify(a,{work:'10.1/b',classes:['res','occ']},ME,at(12),{mode:'single',known}),/one class/);
+  assert.throws(()=>classify(a,{work:'10.1/b',classes:['nope']},ME,at(12),{mode:'multiple',known}),/not in the class table/);
+  assert.throws(()=>classify(a,{work:'10.1/b',classes:['res']},undefined,at(12),{mode:'multiple',known}),/Open your identity first/);
+  assert.equal(classify(a,{work:'10.1/b',classes:[]},ME,at(12),{mode:'single',known}).classifications.length,3,'no class is a choice too, kept');
+});
+
+test('Appraise works gives each work\'s classes by name and id; a kept class no longer in the table is flagged',async()=>{
+  const known=readClasses(CLASSES).classes;
+  let a=appraised();
+  a=classify(a,{work:'10.1/a',classes:['res','spill']},ME,at(10),{mode:'multiple',known});
+  a=classify(a,{work:'10.1/b',classes:['gone']},ME,at(11),{mode:'multiple',known:[...known,{id:'gone',name:'Gone',description:''}]});
+  const r=await withClasses(a);
+  const rows=r.tables.appraise.rows;
+  assert.ok(r.tables.appraise.keys.includes('classes')&&r.tables.appraise.keys.includes('class_ids'));
+  assert.deepEqual([rows[0].key.classes,rows[0].key.class_ids],['Reservoir; Spillover','res; spill']);
+  assert.deepEqual([rows[1].key.classes,rows[1].key.class_ids],['gone','gone']);
+  assert.deepEqual([rows[2].key.classes,rows[3].key.classes],['','']);
+  const method=r.receipts.find(x=>x.nodeId==='appraise').method;
+  assert.match(method,/2 works classified, of 4, into the 3 classes of the class table/);
+  assert.match(method,/1 work keeps a class no longer in the class table: gone/);
+  // RECORDED AS A DATA ISSUE ABOUT THE CLASS TABLE (dqv), as Data quality records one: a kept class not among its codes.
+  const facts=r.receipts.find(x=>x.nodeId==='appraise').facts;
+  assert.match(facts,/<urn:fieldwork:run:[^>]+:classes> <http:\/\/www\.w3\.org\/ns\/dqv#hasQualityMeasurement>/);
+  assert.match(facts,/issueKind> <urn:fieldwork:ValueNotCoded>; <urn:fieldwork:issueColumn> "class_ids"; <urn:fieldwork:affectedRecordCount> 1/);
+  const none=await run(appraised());
+  assert.ok(!none.tables.appraise.keys.includes('classes'),'no class table and no class kept: no class columns');
+});
+
+test('the classes mart: one row per class of a work, to count by',async()=>{
+  const known=readClasses(CLASSES).classes;
+  let a=appraised();
+  a=classify(a,{work:'10.1/a',classes:['res','spill']},ME,at(10),{mode:'multiple',known});
+  a=classify(a,{work:'10.1/c',classes:['res']},ME,at(11),{mode:'multiple',known});
+  const r=await withClasses(a,{});
+  const m=await run(a,[{nodes:[{id:'classes',type:'table_input',x:0,y:300,params:{label:'Classes',keys:CLASSES.keys,valueField:'n',data:CLASSES}}],
+    edges:[{id:'k',from:'classes',to:'appraise',port:'classes'}]},mart('byclass','classes')]);
+  const rows=m.tables.byclass.rows;
+  assert.deepEqual(rows.map(x=>`${x.key.work} ${x.key.class_id} ${x.key.class_name}`),['10.1/a res Reservoir','10.1/a spill Spillover','10.1/c res Reservoir']);
+  assert.deepEqual(m.tables.byclass.record,{one:'class of a work',many:'classes of works'});
+  assert.match(m.receipts.find(x=>x.nodeId==='byclass').method,/2 works not classified are in none/);
+  void r;
 });

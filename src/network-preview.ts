@@ -2,6 +2,7 @@ import type {Network} from './catchments.js';
 import type {Boundary,Position} from './types.js';
 import {geometryBounds} from './study-area.js';
 import {FIGURE_ROLE} from './presentation.js';
+import {lineLayersSvg,lineVerticesOf,type LineLayerOnMap} from './map-lines.js';
 
 /** A picture of a downloaded street network, for the Inspector.
  *
@@ -21,13 +22,6 @@ import {FIGURE_ROLE} from './presentation.js';
 export const PREVIEW_WIDTH=252;
 export const PREVIEW_HEIGHT=168;
 
-/** Metres between two CRS84 positions, by the same haversine the rest of the project uses. */
-function metres(a:Position,b:Position):number{
-  const r=Math.PI/180,dLat=(b[1]-a[1])*r,dLon=(b[0]-a[0])*r;
-  const h=Math.sin(dLat/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dLon/2)**2;
-  return 12742017.6*Math.asin(Math.sqrt(Math.min(1,h)));
-}
-
 export interface NetworkCoverage {
   junctions:number; segments:number; totalMetres:number;
   /** How much of the study area's bounding box the network's own extent covers, 0 to 1. `null`
@@ -36,14 +30,11 @@ export interface NetworkCoverage {
 }
 
 export function networkCoverage(network:Network,boundary?:Boundary):NetworkCoverage{
-  const positions=new Map(network.nodes.map(n=>[n.id,n.coordinates]));
   let totalMetres=0;
-  for(const edge of network.edges){
-    const from=positions.get(edge.from),to=positions.get(edge.to);
-    // Each undirected street is present twice for walking, so halve the sum rather than report
-    // twice the walkable length.
-    if(from&&to)totalMetres+=metres(from,to)/2;
-  }
+  // THE STREETS' OWN LENGTHS (earth-1, docs/audits/earth-measure-standards.md, 2026-12-04): this was a haversine on a
+  // 6,371 km sphere between each street's ends, short of a street that bends.
+  // Each undirected street is present twice for walking, so halve the sum rather than report twice the walkable length.
+  for(const edge of network.edges)totalMetres+=edge.lengthM/2;
   let boundaryCovered:number|null=null;
   if(boundary&&network.nodes.length){
     const [w,s,e,n]=geometryBounds(boundary);
@@ -71,7 +62,7 @@ export function networkCoverage(network:Network,boundary?:Boundary):NetworkCover
  *  thousand strokes per pixel. Beyond this the picture is drawn from an even sample and the
  *  caption says so, which is the difference between a bounded drawing and a bounded dataset. */
 export const PREVIEW_SEGMENT_LIMIT=20000;
-export function networkPreviewSvg(network:Network,boundary?:Boundary):string{
+export function networkPreviewSvg(network:Network,boundary?:Boundary,lines:readonly LineLayerOnMap[]=[]):string{
   if(!network?.nodes?.length)return '';
   const ring=boundary?(boundary.type==='Polygon'?boundary.coordinates:boundary.coordinates.flat()).flat():[];
   // The frame holds both, so a network that misses the area shows as a gap rather than as a
@@ -85,6 +76,7 @@ export function networkPreviewSvg(network:Network,boundary?:Boundary):string{
     if(c[1]<south)south=c[1];if(c[1]>north)north=c[1];};
   for(const node of network.nodes)extend(node.coordinates);
   for(const c of ring as Position[])extend(c);
+  for(const c of lineVerticesOf(lines))extend(c);
   const cos=Math.cos(((south+north)/2)*Math.PI/180);
   const pad=10,usableW=PREVIEW_WIDTH-pad*2,usableH=PREVIEW_HEIGHT-pad*2;
   const scale=Math.min(usableW/Math.max((east-west)*cos,1e-9),usableH/Math.max(north-south,1e-9));
@@ -115,8 +107,12 @@ export function networkPreviewSvg(network:Network,boundary?:Boundary):string{
   return `<svg class="network-preview" viewBox="0 0 ${PREVIEW_WIDTH} ${PREVIEW_HEIGHT}" `
     +`width="100%" role="img" aria-label="Downloaded street network${boundary?' and the study area':''}">`
     +`<rect width="${PREVIEW_WIDTH}" height="${PREVIEW_HEIGHT}" fill="${FIGURE_ROLE.background}"/>`
-    +`<path d="${d}" fill="none" stroke="${FIGURE_ROLE.quietInk}" stroke-width="0.6" stroke-linecap="round"/>`
+    // FAINT UNDER ROUTES (0.215): "thick lines over thin faint street networks", the practitioner, 2026-12-04.
+    +`<path d="${d}" fill="none" stroke="${FIGURE_ROLE.quietInk}" stroke-width="0.6" stroke-linecap="round"${lines.some(l=>l.routes)?' stroke-opacity="0.35"':''}/>`
     +(outline?`<path d="${outline}" fill="none" stroke="${FIGURE_ROLE.attention}" stroke-width="1.4" stroke-dasharray="4 3"/>`:'')
+    // THE LINES OVER IT, at the size they are on an 850-wide map (2026-12-04: a Map of a network and a route drew the
+    // network and dropped the route, the sixth renderer to drop a layer; map-layer-list.ts names the others).
+    +lineLayersSvg(lines,project,PREVIEW_WIDTH/850)
     +`</svg>`;
 }
 

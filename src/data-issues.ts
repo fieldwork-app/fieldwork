@@ -2,14 +2,14 @@
  *  on screen, and the one function that writes them into a step's receipt. A unit test reads each kind here from the
  *  ontology, label and all, so the screen and the evidence cannot say two things. */
 export type DataIssueKind='ValueAbsent'|'ValueUnreadable'|'KeyAbsent'|'KeyRepeated'|'ColumnUndescribed'|'DescriptionUnconfirmed'
-  |'DictionaryMismatch'|'DeclarationAbsent'|'DivisionByZero'|'ConclusionsConflict'|'SiteUnreachable'|'RoutedOffNetwork'
+  |'DictionaryMismatch'|'DeclarationAbsent'|'DivisionByZero'|'ConclusionsConflict'|'SiteUnreachable'|'RoutedOffNetwork'|'SiteOnDetachedPart'
   |'FieldMissing'|'ValueEmpty'|'BeyondFence'|'AreaBeyondRaster'|'ValueTrimmed'|'ValueNotCoded'|'ColumnNamed'|'TextNotUtf8';
 
 export const ISSUE_LABEL:Record<DataIssueKind,string>={
   ValueAbsent:'No value',ValueUnreadable:'Not the declared kind',KeyAbsent:'No key',KeyRepeated:'Key repeated',
   ColumnUndescribed:'Column not described',DescriptionUnconfirmed:'Description not confirmed',
   DictionaryMismatch:'Disagrees with the data dictionary',DeclarationAbsent:'Not declared',DivisionByZero:'Divided by zero',
-  ConclusionsConflict:'Rules disagree',SiteUnreachable:'No result',RoutedOffNetwork:'Routed off the network',
+  ConclusionsConflict:'Rules disagree',SiteUnreachable:'No result',RoutedOffNetwork:'Routed off the network',SiteOnDetachedPart:'On a detached part',
   FieldMissing:'Field missing',ValueEmpty:'Empty',BeyondFence:'Beyond 1.5×IQR',AreaBeyondRaster:'Area beyond the raster',
   ValueTrimmed:'Spaces trimmed',ValueNotCoded:'Not among its codes',ColumnNamed:'Column named here',TextNotUtf8:'Read as Windows-1252',
 };

@@ -167,6 +167,14 @@ export function hagellochChainsExample():Workflow{
     {...base.nodes.find(n=>n.id==='village')!,x:20,y:560},
     {id:'links-map',type:'map_output',x:760,y:560,params:{label:'Who infected whom, on the map',presentation:'plot' as const,
       linkField:{cases:{column:'infector',matches:'case_ID'}},mapTitle:'Who infected whom, Hagelloch, 1861'}},
+    // THE SAME LINKS AS A NETWORK (experiment 241): each child a node, each recorded infection a link from the infector,
+    // so who infected many, and which children are joined at all, read off the nodes table and the drawing.
+    {id:'network-nodes',type:'shape_table_as_network',x:400,y:820,params:{label:'Children, as nodes',shape:'links' as const,
+      from:'infector',to:'case_ID',directed:true,gives:'nodes' as const,seed:1861}},
+    {id:'network-links',type:'shape_table_as_network',x:400,y:1060,params:{label:'Infections, as links',shape:'links' as const,
+      from:'infector',to:'case_ID',directed:true,gives:'links' as const}},
+    {id:'network',type:'network_output',x:760,y:940,params:{label:'Who infected whom, as a network',
+      chartTitle:'Who infected whom, Hagelloch, 1861'}},
   ];
   const edges=[
     {id:'c-inf-1',from:'cases',to:'infector',port:'records'},{id:'c-inf-2',from:'cases',to:'infector',port:'related'},
@@ -176,6 +184,8 @@ export function hagellochChainsExample():Workflow{
     {id:'sec-out',from:'secondary',to:'secondary-table',port:'table'},
     {id:'c-tree',from:'cases',to:'tree',port:'records'},
     {id:'c-links-map',from:'cases',to:'links-map',port:'points'},{id:'village-links-map',from:'village',to:'links-map',port:'area'},
+    {id:'c-net-nodes',from:'cases',to:'network-nodes',port:'records'},{id:'c-net-links',from:'cases',to:'network-links',port:'records'},
+    {id:'net-nodes',from:'network-nodes',to:'network',port:'nodes'},{id:'net-links',from:'network-links',to:'network',port:'links'},
   ];
   return {schema:'fieldwork/workflow/1',name:'Who infected whom, Hagelloch, 1861',
     exampleId:'hagelloch-chains',nodes,edges} as unknown as Workflow;

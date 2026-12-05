@@ -10,10 +10,13 @@ import {TYPES,nearestPlaces} from './core.js';
 import {satisfies} from './nearest-neighbour.js';
 import {previewDrawing} from './spatial-walkthroughs.js';
 import type {Position} from './types.js';
+import type {Network} from './catchments.js';
+import {nearestAlongStreets} from './street-routes.js';
 
 export interface DistanceKit extends StepKit {
   /** The points on one of the step's input ports, where they resolve. */ layerOn:(nodeId:string,port:string)=>PointCollection|undefined;
   /** The table of distances the last run made. */ made:(nodeId:string)=>DataTable|undefined;
+  /** The street network on the step's network port, where its source holds one. */ networkOn:(nodeId:string)=>Network|undefined;
 }
 
 function getNode(w:Workflow,id:string):WorkflowNode<'measure_distance'>{
@@ -22,14 +25,19 @@ function getNode(w:Workflow,id:string):WorkflowNode<'measure_distance'>{
   return node as WorkflowNode<'measure_distance'>;
 }
 
+/** A speed in metres a minute, as kilometres an hour, which is how a speed is read. */
+const kmh=(mPerMin:number)=>+(mPerMin*60/1000).toFixed(2);
+
 /** WHAT MEASURE DISTANCE MEASURES, in one sentence. */
 export function distanceSentence(w:Workflow,n:WorkflowNode<'measure_distance'>):string{
   const from=(port:string)=>{const e=w.edges.find(x=>x.to===n.id&&x.port===port);const up=e&&w.nodes.find(m=>m.id===e.from);
     return up?(up.params.label||TYPES[up.type].title):'';};
   const narrowed=(n.params.candidateFilter??[]).filter(c=>c.field.trim())
     .map(c=>`whose ${c.field} is ${c.comparator==='in'?'':'not '}one of ${c.values.join(', ')||'nothing yet'}`).join(' and ');
-  return `For each point of ${from('points')||'the points connected'}, the straight-line distance to the nearest of `
-    +`${from('candidates')||'the candidates connected'}${narrowed?`, among those ${narrowed}`:''}, in ${n.params.unit}.`;
+  const streets=from('network'),speed=n.params.speedMPerMin;
+  return `For each point of ${from('points')||'the points connected'}, the ${streets?`distance along the streets of ${streets}`:'straight-line distance'} to the nearest of `
+    +`${from('candidates')||'the candidates connected'}${narrowed?`, among those ${narrowed}`:''}, in ${n.params.unit}`
+    +(streets?(speed?`, and the minutes at ${kmh(speed)} km an hour.`:'. Set a speed for the minutes.'):'.');
 }
 
 /** WHAT MEASURE DISTANCE WOULD MEASURE, over the points and candidates connected (2026-11-25).
@@ -46,7 +54,10 @@ function distancePreview(kit:DistanceKit,node:WorkflowNode<'measure_distance'>,d
   if(!points||!candidates)return said+`<p class="muted">Connect `
     +`${!points&&!candidates?'the points and the candidates':!points?'the points':'the candidates'}`
     +', and what this step would measure is counted here.</p>';
-  const {rows,candidateCount,eligibleCount}=nearestPlaces(points,candidates,draft.unit,draft.candidateFilter);
+  // ALONG THE STREETS where the network is on this device (0.215): the run's own search, and its routes drawn.
+  const network=kit.workflow().edges.some(e=>e.to===node.id&&e.port==='network')?kit.networkOn(node.id):undefined;
+  const streets=network?nearestAlongStreets(points,candidates,network,{unit:draft.unit,candidateFilter:draft.candidateFilter,speedMPerMin:draft.speedMPerMin}):undefined;
+  const {rows,candidateCount,eligibleCount}=streets??nearestPlaces(points,candidates,draft.unit,draft.candidateFilter);
   const measured=(rows as {distance:number|null}[]).filter(r=>typeof r.distance==='number')
     .map(r=>r.distance as number).sort((a:number,b:number)=>a-b);
   const n=(v:number)=>v.toLocaleString('en-US');
@@ -55,14 +66,16 @@ function distancePreview(kit:DistanceKit,node:WorkflowNode<'measure_distance'>,d
   // drawn strong and the ones it leaves out faint, so narrowing is seen moving the lines. Listed by the preview audit's
   // re-review of 2026-11-27 as numbers with no reason recorded for not drawing.
   const kept=new Set(candidates.features.filter(f=>f.geometry&&satisfies(f.properties,draft.candidateFilter)));
-  const lines=(rows as {coordinates:Position|null;center:{coordinates:Position}|null}[])
-    .filter(r=>r.coordinates&&r.center).map(r=>({kind:'result' as const,rings:[[[r.coordinates!,r.center!.coordinates,r.coordinates!]]]}));
+  const lines=streets
+    ?streets.routes.features.map(f=>{const c=f.geometry.coordinates as Position[];return {kind:'result' as const,rings:[[[...c,...c.slice(0,-1).reverse()]]]};})
+    :(rows as {coordinates:Position|null;center:{coordinates:Position}|null}[])
+      .filter(r=>r.coordinates&&r.center).map(r=>({kind:'result' as const,rings:[[[r.coordinates!,r.center!.coordinates,r.coordinates!]]]}));
   const drawing=previewDrawing([
     ...lines,
     ...candidates.features.filter(f=>f.geometry).map(f=>({kind:kept.has(f)?'look' as const:'gone' as const,point:f.geometry!.coordinates as Position})),
     ...points.features.filter(f=>f.geometry).map(f=>({kind:'input' as const,point:f.geometry!.coordinates as Position}))],
-    'Each point joined to the nearest candidate it would be measured to',undefined,
-    {result:'Line: from a point to its nearest eligible candidate',look:'Strong: an eligible candidate',
+    streets?'Each point\u2019s route along the streets to its nearest candidate':'Each point joined to the nearest candidate it would be measured to',undefined,
+    {result:streets?'Line: the route from a point to its nearest eligible candidate':'Line: from a point to its nearest eligible candidate',look:'Strong: an eligible candidate',
       gone:'Faint: a candidate the conditions leave out',input:'Open circle: a point measured from'});
   // THE CONDITIONS' OWN NUMBER FIRST, because it is the setting on the screen. Stated even where nothing is
   // narrowed, so adding the first condition changes a number already in view rather than making one appear.
@@ -80,8 +93,11 @@ function distancePreview(kit:DistanceKit,node:WorkflowNode<'measure_distance'>,d
     // to -- which a condition can cause, and which a table of distances shows only as a gap.
     +(rows.length>measured.length
       ?`<p class="profile-flag">${n(rows.length-measured.length)} of ${n(rows.length)} points get no distance: `
-        +`${esc(eligibleCount?'no coordinates of their own':'no candidate is eligible')}.</p>`
-      :'');
+        +`${esc(!eligibleCount?'no candidate is eligible':streets?.unreached?'no coordinates of their own, or no candidate reached along the streets':'no coordinates of their own')}.</p>`
+      :'')
+    // A NETWORK CONNECTED BUT NOT ON THIS DEVICE YET: the lines above are straight, and the run will follow the streets.
+    +(kit.workflow().edges.some(e=>e.to===node.id&&e.port==='network')&&!streets
+      ?'<p class="muted">The street network is not read yet, so these lines are straight. The run measures along the streets.</p>':'');
 }
 
 /** MEASURE DISTANCE'S CONFIGURATION DIALOG (experiment 186): the unit, and the conditions a candidate must meet, on a
@@ -93,8 +109,12 @@ function openDistanceConfig(kit:DistanceKit,nodeId:string){
     id:'distance-config',widget:'Measure distance',step:node.params.label||TYPES.measure_distance.title,draft:structuredClone(node.params),
     sections:draft=>{
       const conditions=draft.candidateFilter??[];
+      const streets=kit.workflow().edges.some(e=>e.to===nodeId&&e.port==='network');
       const settings=`<div class="field"><label class="field-label" for="distance-unit">Distances in</label><select id="distance-unit">`
         +(['kilometres','metres'] as const).map(u=>`<option value="${u}"${draft.unit===u?' selected':''}>${u}</option>`).join('')+'</select></div>'
+        +(streets?`<div class="field"><label class="field-label" for="distance-speed">Speed, km an hour</label>`
+          +`<input id="distance-speed" type="number" min="0.1" step="any" value="${draft.speedMPerMin?kmh(draft.speedMPerMin):''}">`
+          +'<p class="description">One speed over the whole route, so the minutes are the distance at that speed. Leave it empty for distances only.</p></div>':'')
         +'<h4 class="field-label">Eligible candidates</h4>'
         +(conditions.length?'<p class="description">An attribute of the candidates, then the values to match, separated by commas. A candidate without that attribute does not match.</p>'
           :'<p class="description">Every candidate is eligible. Add a condition to narrow the search by the candidates’ own attributes.</p>')
@@ -110,6 +130,8 @@ function openDistanceConfig(kit:DistanceKit,nodeId:string){
     wire:(root,draft,redraw)=>{
       const list=()=>draft.candidateFilter??(draft.candidateFilter=[]);
       root.querySelector<HTMLSelectElement>('#distance-unit')?.addEventListener('change',e=>{draft.unit=(e.target as HTMLSelectElement).value as Draft['unit'];redraw();});
+      root.querySelector<HTMLInputElement>('#distance-speed')?.addEventListener('change',e=>{const v=Number((e.target as HTMLInputElement).value);
+        if((e.target as HTMLInputElement).value.trim()&&Number.isFinite(v)&&v>0)draft.speedMPerMin=v*1000/60;else delete draft.speedMPerMin;redraw();});
       root.querySelector('#filter-add')?.addEventListener('click',()=>{list().push({field:'',comparator:'in',values:[]});redraw();});
       root.querySelectorAll<HTMLButtonElement>('[data-filter-remove]').forEach(b=>b.addEventListener('click',()=>{
         list().splice(Number(b.dataset.filterRemove),1);if(!list().length)delete draft.candidateFilter;redraw();}));
@@ -127,11 +149,11 @@ export const distanceInspector:OwnInspector<'measure_distance'>={
   markup:(n,kitIn)=>{
     const kit=kitIn as DistanceKit,measured=kit.made(n.id),why=kit.unfinished(n.id);
     return kit.section('Name',`<div class="field"><label class="field-label" for="distance-label">Name</label><input id="distance-label" maxlength="60" value="${esc(n.params.label||TYPES.measure_distance.title)}"></div>`)
-      +kit.section('Inputs',kit.inputs(n,{points:'Points to measure from',candidates:'Candidates, the nearest of which is found'}))
+      +kit.section('Inputs',kit.inputs(n,{points:'Points to measure from',candidates:'Candidates, the nearest of which is found',network:'Street network, to measure along its streets (optional)'}))
       +kit.section('Settings',`<p class="standard-sentence">${esc(distanceSentence(kit.workflow(),n))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')
       +kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">${esc(why?`The last run could not compute this step: ${why}`
-        :measured?`${measured.rowCount.toLocaleString()} point${measured.rowCount===1?'':'s'} measured; ${measured.missingValueCount.toLocaleString()} with no nearest candidate. A table step after it reads point_id, nearest_id and each candidate's attributes as nearest_<attribute>.`:'Not run yet.')}</p>`);
+        :measured?`${measured.rowCount.toLocaleString()} point${measured.rowCount===1?'':'s'} measured; ${measured.missingValueCount.toLocaleString()} with no nearest candidate. A table step after it reads point_id, nearest_id and each candidate's attributes as nearest_<attribute>${measured.keys.includes('d2')?', and d1, d2 and d3, the legs along the streets'+(measured.keys.includes('minutes')?', and minutes':''):''}.`:'Not run yet.')}</p>`);
   },
   wire:(n,kitIn,root)=>{
     const kit=kitIn as DistanceKit;

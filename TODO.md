@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-04_
+_Created 2026-10-10 · Updated 2026-12-05_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -292,10 +292,34 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      output one."*), CSV and GraphML export, and the measures checked against networkx in the lab. Counting (full or
      fractional), nodes with no identifier (kept by name or left out) and citations outside the review (kept or not) are
      options of the step, not decisions (the practitioner, 2026-12-04: *"these could be options"*), each said in its
-     sentence and receipt. The earth-measure standards, a short sourced section (the
+     sentence and receipt. **Built 2026-12-04** on next-batch-0.215: Shape as a network and Network (widgets 56 and 57),
+     the kernel's degree, strength, connected groups and seeded layout, Network added to the Hagelloch chains example;
+     lab check 60 agrees with networkx on five Hagelloch networks (validation-lab PR #3); check 61, the literature
+     example's co-authorship network and the second identifier, agrees too (PR #5, 2026-12-04). Owed: citations, and the
+     practitioner's review of the two widget names and manual pages. **OpenAlex's IDs, 2026-12-04** (the practitioner asked for an ID for authors and institutions without
+     ORCID or ROR): Find literature keeps OpenAlex's author and institution IDs, Table of appraised works gives them, and
+     Shape as a network compares by a second identifier before the name; measured in experiment 241 (26% of author rows
+     gain an ID; no institution does, every one OpenAlex names having a ROR). The lab's check of the second identifier
+     is in check 61. Not decided: matching affiliations as written to ROR (19% of author rows name no
+     institution). The earth-measure standards, a short sourced section (the
      practitioner, 2026-12-02: *"There must be some standards for how earth measures are implemented"*): the WGS84
-     standard, EPSG:4326, IOGP's guidance, Karney 2013, GeoSPARQL 1.1. Study areas that cross the antimeridian (a box
-     from -180 to 180 today). The review's remaining findings: service-worker-3 and 5 to 7, parser-8 and 9, worker-4 and
+     standard, EPSG:4326, IOGP's guidance, Karney 2013, GeoSPARQL 1.1. **Done 2026-12-04** as
+     [an audit](docs/audits/earth-measure-standards.md): earth-1 to earth-6 fixed (lab checks 05, 17, 26 and 46 moved to
+     WGS84, validation-lab PR #4); earth-7, street lengths on a sphere in the engine, moved to WGS84 that day
+     (the practitioner: WGS84 over OSMnx's sphere); a GraphML file's lengths stay the file's. **Classifying works in
+     Appraise works** (the practitioner, 2026-12-04: *"I need Appraise literature to be able to take in a custom
+     classification table so I can classify papers ... class_id, class_name, class_description ... either as single
+     class or multi-class label"*; *"Classification in 0.215"*). **Built 2026-12-04**: an optional `classes` input; one
+     class a work or any number, a setting in Configure…; each work's classes kept beside its decisions with who and
+     when, the latest in force; the works table gains `classes` and `class_ids`, and Appraisal summaries a table of one
+     row per class of a work (Appraise works 0.5.0, Appraisal summaries 0.2.0). A class table missing a column, an empty
+     or repeated class, or a kept class no longer in the table is said in the step's Result and in the dialog, and
+     recorded in the receipt as a data issue about the class table; never refused. Not done: the run's canvas alert,
+     whose words are about rules reading records, so it is not used for a class table. Study areas that cross the antimeridian (a box
+     from -180 to 180 today). **Done 2026-12-04** as [an audit](docs/audits/antimeridian-study-areas.md): the extent as RFC 7946
+     writes it; the street network's request, count and tiles, the buffer's zone, the suggested UTM zone, the metric
+     projection and the Voronoi envelope now hold an area across 180°. Not done: the maps, which draw each side at its own
+     edge of the world, and rasters stored past 180°. The review's remaining findings: service-worker-3 and 5 to 7, parser-8 and 9, worker-4 and
      8 to 12, encryption-4 and 5, each with a failing test first. **A workflow imported into a project joins it**
      (found 2026-12-04 while fixing Copilot's review of #20; the practitioner: *"Fix in 0.215"*): a workflow file carrying
      a project id but no workflow key is opened under that project yet is in none of its workflows, so its run never
@@ -317,7 +341,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      study area, as [overture-places.ts](src/overture-places.ts) already does for Places with hyparquet: no download
      by hand and no Overpass pause. Not established: the bytes and time for a study area (to be measured as Places
      was); whether its travel-mode rules map onto Street network's walking and driving. Likely a fourth way into
-     Street network, beside the download, the extract and the file.
+     Street network, beside the download, the extract and the file. **Built 2026-12-04** (Street network 0.16.0): read
+     by range, one file of 128 over Bunia; measured in [the Overture audit](docs/audits/overture-maps-themes.md).
      **Microsoft's road detections as another source of street networks, compared side by side with Geofabrik in a
      worked example** (the practitioner, 2026-12-03: *"We should consider this as another source of street networks,
      but we need to compare side by side with Geofabrik in a worked example like population rasters."*, of
@@ -341,11 +366,53 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      OSMNx as a guide to analytics"*), and the missing step that compares two networks:
      [street network analytics](docs/research/street-network-analytics-2026-12-03.md). First, the widget survey
      (examine-widgets-before-proposing): Street network's file way in is the closest, so likely a fourth source there.
+     **Built 2026-12-04** (Street network 0.16.0) as a way in. **The worked example, built 2026-12-04**
+     ([example-2026-drc-street-networks](https://github.com/digital-twin-ph/example-2026-drc-street-networks); the
+     practitioner: *"Why not make a few workflows for street network worked example? within country, cross-country?"*):
+     four workflows, Bunia and Goma on foot from the three sources side by side, and the routes from Bunia to Goma and
+     from Juba to Bunia by road.
+     **Routes across a border** (the practitioner, 2026-12-04, routing between Central Equatoria and Ituri: *"we should
+     be able to find the shortest route between a point in Juba and a point in Ituri"*; the outputs *"(1) point to point
+     routes (which can be superimposed as thick lines over thin faint street networks) (2) distance and travel time
+     between two points for those routes"*; *"Fold into 0.215"*). **Built 2026-12-04**: Study area's Add to the area
+     (0.17.0); Street network reads one extract per country, joined at the border, and clips to the union of the parts
+     (0.16.0); Measure distance along the streets, D1 + D2 + D3 with the route and the minutes (0.9.0); Map draws routes
+     thick over a faint network (0.52.0). Juba Teaching Hospital to Bunia's general hospital: 520.8 km, 13 h at 40 km an hour, in Chromium. Not done: a
+     street's bends where chains were collapsed (routes are drawn junction to junction); speeds by road class; the units
+     a route crosses, as the HELINA workshop lists the parishes; a lab check against OSMnx's `shortest_path`.
   4. **0.216, the literature as data.** Works with no ISSN typed by venue and work, in one table (item 5 below);
      experiment 240's tables and figures in the full text (its step 4 moved to 0.214); the DRC Ebola
-     example's Find literature workflow ("After the open-access example is solid", below).
+     example's Find literature workflow ("After the open-access example is solid", below). **Classifying works in Appraise works**: moved to 0.215 (see there).
+     **Public transport networks** (the practitioner, 2026-12-04, for 0.216, passing on another assistant's answer to
+     whether there are public data sets for transport networks; recorded as said, nothing checked or downloaded yet):
+     the African Transport Systems Database, GeoPackages of rail, air routes, maritime links, inland waterways and
+     connections between modes, with a methods paper, some layers built on OSM so not independent of Geofabrik, and not
+     a timetable; city GTFS feeds for buses and minibuses from DigitalTransport4Africa and the TUMI data portal (Nairobi,
+     Accra, Addis Ababa, Cairo; Kinshasa's archived, its service ending February 2022); trains as tracks and stations
+     from that database, passenger service confirmed with the operator (Kenya Railways' Nairobi to Mombasa timetable);
+     ferries as waterway and port links, crossings and departures from port or operator (the Port of Dakar's Gorée and
+     Ziguinchor schedules); planes as airport-to-airport links and OurAirports' public-domain airport CSV, neither a
+     current timetable, OpenFlights' routes labelled historical. Its suggested start: one city's bus or minibus feed with
+     the street network, walk-only against walk-plus-transit access to clinics, informal routes with documented waits or
+     a range of assumptions rather than invented timetables. Not established: each source's licence, coverage and date,
+     read from the source itself; whether a GTFS feed is a fifth way into Street network or a widget of its own
+     (examine-widgets-before-proposing). Relates to routes across a border (0.215).
+     **An extract read in pieces** (the practitioner, 2026-12-05: *"Put it on 0.216"*). Geofabrik's Africa .osm.pbf,
+     7.96 GB, over a square box of the DRC and South Sudan, failed with "The file could not be read": Street network
+     reads the file whole (`file.arrayBuffer()` in network-input-ui.ts) and copies it into the street engine, whose
+     WebAssembly memory stops at 4 GB. A .osm.pbf is a run of self-contained blocks, so read it a block at a time from
+     the file, twice: the ways for the mode and the nodes they use, then those nodes' coordinates inside the box. Needs a
+     block-at-a-time entry in the patched graphways reader and a rebuilt engine. Measure on the Africa file and record
+     the time, peak heap and junctions as found, with no cap added (limits-are-discovered). Whether the box's driving
+     network fits a tab is not known: it takes in much of the CAR, Uganda, Rwanda, Burundi, Congo and Sudan. In the same
+     pass the failure states the file's size.
   5. **Networks: moved to 0.215** (the practitioner, 2026-12-04: *"Move it to 0.215"*); see 0.215 above.
-  6. **0.218, worked examples, deeper.** The audit of exercised and unexercised widget features (below); strata in
+  6. **0.218, worked examples, deeper.** **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
+     example just for visualizations, e.g., vega-lite examples ... This will also help improve and expand the
+     repertoire of our chart widget"*): Vega-Lite's example gallery (https://vega.github.io/vega-lite/examples/) as the
+     inventory, each kind of chart rebuilt through Chart from a table, and each one Chart cannot draw recorded as a gap
+     in Chart's manual page History and closed there. Its datasets' licences checked one by one (vega-datasets gathers
+     sources under different terms), asking before any download. The audit of exercised and unexercised widget features (below); strata in
      Oswego's, MERS's and Salmonella's own workflows; the Sierra Leone heat map, measles by district and month (below);
      the Botswana walkthrough; Edit records out of Data quality; Safari's wheel in a detached manual while a dialog is
      open (below).
@@ -527,7 +594,7 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   ring outside its boundary, a part inside another, edges that cross), among them Australia, Japan, Indonesia, Italy,
   Tanzania and Ireland, mostly from geoBoundaries' simplification. **Done 2026-12-01** (the practitioner chose it): an
   outline still as published has its structure and coordinates checked, and nothing written for a drawn one. **Left:**
-  what a study area that crosses the antimeridian does to the steps reading its extent (a box from −180 to 180).
+  what a study area that crosses the antimeridian does to the steps reading its extent (a box from −180 to 180). **Done 2026-12-04** for the steps that compute from it ([the audit](docs/audits/antimeridian-study-areas.md)); the maps are not.
 - **An audit of widget features exercised and not exercised by the worked examples** (the practitioner, 2026-12-01:
   *"An audit of exercised and unexercised widget features based on existing worked examples. We need to find out why we
   have unexercised features."*). An audit, in `docs/audits/`. What is measured today is coarser: `npm run usage:widgets`

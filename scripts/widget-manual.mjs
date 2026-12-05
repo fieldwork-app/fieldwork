@@ -144,8 +144,12 @@ function blocks(lines){
     const heading=/^(#{1,4})\s+(.*)$/.exec(line);
     if(heading){closePara();closeTable();const level=heading[1].length+1;out.push(`<h${level}>${inline(heading[2])}</h${level}>`);continue;}
     if(/^\|/.test(line)){
-      closePara();
       const cells=line.split('|').slice(1,-1).map(c=>c.trim());
+      // A table begins with a row and its --- separator. A lone row is text, as markdown reads it, so the scan for
+      // markdown left as text finds it (Gemini on PR #21: a row appended under prose was drawn as a table of one heading).
+      const separator=l=>/^\|/.test(l??'')&&l.split('|').slice(1,-1).every(c=>/^-+$/.test(c.trim().replace(/:/g,'')));
+      if(!table&&!separator(lines[i+1]?.trimEnd())){para.push(line);continue;}
+      closePara();
       if(cells.every(c=>/^-+$/.test(c.replace(/:/g,''))))continue;   // the --- separator row
       if(!table){table='head';out.push('<table><thead><tr>'+cells.map(c=>`<th>${inline(c)}</th>`).join('')+'</tr></thead><tbody>');continue;}
       out.push('<tr>'+cells.map(c=>`<td>${inline(c)}</td>`).join('')+'</tr>');continue;

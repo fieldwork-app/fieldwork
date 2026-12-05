@@ -1,4 +1,5 @@
 import {validatePresentation} from './table-presentation.js';
+import {carried} from './carried.js';
 import {keptSearchProblem} from './literature-sources.js';
 import {readPinPhotos} from './pin-photos.js';
 import {staticMapFrame} from './static-map.js';
@@ -25,7 +26,7 @@ import type {MeanCenter} from './mean-center.js';
 import {detectSettings} from './aberration.js';
 /** Study areas a Polygon layer of their parts takes: the cap Map keeps on polygon layers. */
 export const MAX_AREA_INPUTS=6;
-import {CATCHMENT_TYPES,validateCatchmentNode,unconnectedSites,offNetworkSites} from './catchments.js';
+import {CATCHMENT_TYPES,validateCatchmentNode,unconnectedSites,offNetworkSites,detachedSites} from './catchments.js';
 import type {Polygons,Network} from './catchments.js';
 import {polygonFrame} from './catchment-output.js';
 import {validateRasterAsset} from './raster-workflow.js';
@@ -49,7 +50,7 @@ import type {Reasoner} from './worker-types.js';
 import type {AreaValue,CoverageValue,DisplayValue,WorkflowRun,Output,Receipt,NearestRow,StepSummary} from './results.js';
 import {declarationGaps,dataIssuesOf} from './results.js';
 import {isRecord,required} from './guards.js';
-export interface ExecutionInputs {samples:PointCollection&{sourceNodeId?:string;sourceKind?:string};area:import('./results.js').AreaValue;area2:AreaValue;polygons:Polygons;subjects:PointCollection;network:Network;sites:PointCollection;reached:PointCollection;points:PointCollection&{spatialReference?:import('./types.js').AnySpatialReference};original:PointCollection;moved:PointCollection;pumps:PointCollection;originalCenter:MeanCenter;movedCenter:MeanCenter;comparison:unknown;raster:RasterGrid;friction:RasterGrid;origins:PointCollection;places:PointCollection;table:import('./data-table.js').DataTable;projections:import('./sea-level.js').ProjectionTable;series:import('./case-series.js').SeriesTable;records:PointCollection;cases:import('./data-table.js').DataTable;terms:import('./data-table.js').DataTable;works:import('./data-table.js').DataTable;related:import('./data-table.js').DataTable;list:import('./data-table.js').DataTable;rates:import('./data-table.js').DataTable&{rate?:import('./rate.js').RateResult};assignments:import('./sea-level.js').AssignmentTable;coverage?:CoverageValue;candidates:PointCollection;distances:{rows:NearestRow[];centers:PointFeature[];method:string};alert:ParamsByType['alert'];decisions:DisplayValue;design:import('./study-design.js').DeclaredDesign}
+export interface ExecutionInputs {samples:PointCollection&{sourceNodeId?:string;sourceKind?:string};area:import('./results.js').AreaValue;area2:AreaValue;polygons:Polygons;subjects:PointCollection;network:Network;sites:PointCollection;reached:PointCollection;points:PointCollection&{spatialReference?:import('./types.js').AnySpatialReference};original:PointCollection;moved:PointCollection;pumps:PointCollection;originalCenter:MeanCenter;movedCenter:MeanCenter;comparison:unknown;raster:RasterGrid;friction:RasterGrid;origins:PointCollection;places:PointCollection;table:import('./data-table.js').DataTable;projections:import('./sea-level.js').ProjectionTable;series:import('./case-series.js').SeriesTable;records:PointCollection;cases:import('./data-table.js').DataTable;terms:import('./data-table.js').DataTable;works:import('./data-table.js').DataTable;classes?:import('./data-table.js').DataTable;related:import('./data-table.js').DataTable;nodes:import('./data-table.js').DataTable;links:import('./data-table.js').DataTable;list:import('./data-table.js').DataTable;rates:import('./data-table.js').DataTable&{rate?:import('./rate.js').RateResult};assignments:import('./sea-level.js').AssignmentTable;coverage?:CoverageValue;candidates:PointCollection;distances:{rows:NearestRow[];centers:PointFeature[];method:string};alert:ParamsByType['alert'];decisions:DisplayValue;design:import('./study-design.js').DeclaredDesign}
 /** WHAT A STEP IS GIVEN TO RUN (code review, 2026-11-25): its node, the values on its inputs, and the run's shared
  *  records. Each step type's function in a run-*.ts module takes this rather than closing over the executor, so what a
  *  step can reach is written down. `markDrawn` tells the executor a step has just let the page draw. */
@@ -255,10 +256,13 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   // its marts (the practitioner, 2026-11-30: "Appraise works for marts").
   appraise_works:{title:'Appraise works',group:'Semantic reasoning',icon:'\u2713',color:'purple',
     description:'Decide on each work found, on its title and abstract and then its full text, with the criteria it meets or fails, kept with who and when',
-    inputs:[['works','table']],output:'table'},
+    inputs:[['works','table'],['classes','table']],output:'table'},
   appraised_works_table:{title:'Appraisal summaries',group:'Semantic reasoning',icon:'\u25a6',color:'purple',
     description:'One summary of the works Appraise works appraised: their authors, their countries, works by journal and year, or every decision',
     inputs:[['works','table']],output:'table'},
+  shape_table_as_network:{title:'Shape as a network',group:'Summaries',icon:'\u2b21',color:'teal',
+    description:'Make a network from a table: links named in two columns, or members linked by the groups they share; gives its nodes, with their degree and connected group, or its links',
+    inputs:[['records','table']],output:'table'},
   map_terms_to_vocabulary:{title:'Map a column\u2019s terms to a vocabulary',group:'Semantic reasoning',icon:'\u2387',color:'purple',
     description:'Give each term in a column the entity a person judged it to name in a published vocabulary, so the rows carry an identifier that means something outside this workflow',
     inputs:[['records','table']],output:'table'},
@@ -273,7 +277,7 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   // the nearest member of the set. D7 names this failure -- a port name that encodes a use rather
   // than what the port carries -- and it is why this widget read as example-specific while its
   // computation never was. The unit knob landed earlier the same day.
-  measure_distance: {title:'Measure distance', group:'Spatial operations', icon:'⌁', color:'teal', description:'For each point, the straight-line distance to the nearest of a set of candidate points', inputs:[['points','points'],['candidates','points']], output:'distances'},
+  measure_distance: {title:'Measure distance', group:'Spatial operations', icon:'⌁', color:'teal', description:'For each point, the nearest of a set of candidate points: in a straight line, or along the streets of a connected network', inputs:[['points','points'],['candidates','points'],['network','network']], output:'distances'},
   policy: {title:'Outreach criteria', group:'Semantic reasoning', icon:'⋈', color:'purple', description:'Apply N3 rules with EYE-JS', inputs:[['distances','distances'],['alert','alert']], output:'decisions'},
   // Study area's definition lived in Old Naledi's module until 2026-11-11 (docs/audits/old-naledi-audit.md).
   study_area:{title:'Study area',group:'Sources',icon:'⬡',color:'blue',description:'Define the geographic extent used by your workflow',inputs:[],output:'area'},
@@ -297,6 +301,7 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   coverage_check:{title:'Check spatial coverage',group:'Comparisons and checks',icon:'◎',color:'purple',description:'Retired — use Keep points inside the area',inputs:[['area','area'],['points','points']],output:'coverage-check'},
   map_output:{title:'Map',group:'Outputs',icon:'◈',color:'green',description:'Display the study polygon and points, including outside records',inputs:[['area','area'],['points','points'],['polygons','polygons'],['context','points'],['raster','raster'],['ground','ground'],['network','network'],['lines','lines']],output:null},
   table_output:{title:'Table',group:'Outputs',icon:'☷',color:'green',description:'Show what is connected as a table',inputs:[['points','points'],['table','table'],['polygons','polygons']],output:null},
+  network_output:{title:'Network',group:'Outputs',icon:'\u2b22',color:'green',description:'Draw a nodes table and a links table as a network, each node where the nodes table places it',inputs:[['nodes','table'],['links','table']],output:null},
   chart_output:{title:'Chart',group:'Outputs',icon:'▥',color:'green',description:'Draw a table or a case series as bars or a curve, or who infected whom as a tree',inputs:[['records','table'],['polygons','polygons']],output:null},
   output: {title:'Visual output', group:'Outputs', icon:'◈', color:'green', description:'Display results as a map, table, or bar chart', inputs:[['decisions','decisions']], output:null}
 };
@@ -313,7 +318,17 @@ const point = (id:string,name:string,coordinates:Position|null|undefined):PointF
 /** WHETHER A PORT TAKES A RESULT. The same type, or a distances result on a table port (experiment 197): one row per point,
  *  its nearest candidate and the distance, which is a table, and which Relate and Select rows can then read. */
 export function portAccepts(wanted:PortType|undefined,given:PortType|null):boolean{
-  return !!wanted&&!!given&&(wanted===given||(wanted==='table'&&(given==='distances'||given==='points'||given==='polygons'))||(wanted==='points'&&given==='mean-center'));
+  return !!wanted&&!!given&&(wanted===given||(wanted==='table'&&(given==='distances'||given==='points'||given==='polygons'))||(wanted==='points'&&given==='mean-center')
+    ||(wanted==='lines'&&given==='distances'));
+}
+/** A DISTANCES RESULT AS A LINE LAYER (0.215): its routes along the streets where it has them, and otherwise a straight
+ *  line from each point to its nearest candidate, which is what was measured. A point with no candidate has no line. */
+export function distancesAsLines(value:{rows?:NearestRow[];routes?:import('./types.js').LineLayer}|undefined):import('./types.js').LineLayer{
+  if(value?.routes)return structuredClone(value.routes);
+  const features=(value?.rows??[]).filter(r=>r.coordinates&&r.center?.coordinates).map(r=>({type:'Feature' as const,id:`${r.id}-line`,
+    properties:{name:`${r.name} to ${r.center!.name}`,point_id:r.id,nearest_id:r.center!.id,...(typeof r.distance==='number'?{distance:r.distance,unit:r.unit}:{})},
+    geometry:{type:'LineString' as const,coordinates:[r.coordinates,r.center!.coordinates] as [number,number][]}}));
+  return {kind:'lines',features,source:'straight lines'};
 }
 
 /** A POINT LAYER AS A TABLE (experiment 200): one row per point, its id and its attributes as columns, and no geometry,
@@ -388,7 +403,10 @@ export function distancesAsTable(value:{rows?:NearestRow[]}|undefined):DataTable
   const columns:[string,(row:NearestRow)=>unknown][]=[['point_id',r=>r.id],
     ...own.map(k=>[`point_${k}`,(r:NearestRow)=>(r.attributes as Record<string,unknown>|undefined)?.[k]] as [string,(row:NearestRow)=>unknown]),
     ['nearest_id',r=>r.center?.id],
-    ...theirs.map(k=>[`nearest_${k}`,(r:NearestRow)=>(r.center?.attributes as Record<string,unknown>|undefined)?.[k]] as [string,(row:NearestRow)=>unknown])];
+    ...theirs.map(k=>[`nearest_${k}`,(r:NearestRow)=>(r.center?.attributes as Record<string,unknown>|undefined)?.[k]] as [string,(row:NearestRow)=>unknown]),
+    // ALONG THE STREETS (0.215): the three legs whose sum is the distance, and the minutes at the stated speed.
+    ...(rows.some(r=>r.legs)?(['d1','d2','d3'] as const).map(k=>[k,(r:NearestRow)=>r.legs?.[k]] as [string,(row:NearestRow)=>unknown]):[]),
+    ...(rows.some(r=>typeof r.minutes==='number')?[['minutes',(r:NearestRow)=>r.minutes] as [string,(row:NearestRow)=>unknown]]:[])];
   const out=rows.map(row=>({key:Object.fromEntries(columns.map(([name,read])=>[name,said(read(row))])) as Record<string,string>,
     value:typeof row.distance==='number'&&Number.isFinite(row.distance)?row.distance:null}));
   // NUMERIC WHERE THE ATTRIBUTE WAS A NUMBER on every row that has it: a sampled height, a population. Not guessed from text.
@@ -444,6 +462,10 @@ export function requiredInputs(node:WorkflowNode):[string,PortType][]{
   // A SEARCH'S AREA MAY BE TYPED IN ITS DIALOG, as in JLT's STAC Browser, so a Study area fills it but is not required.
   // Requiring it left Search grey with no way forward inside the dialog (the practitioner, 2026-11-05).
   if(node.type==='search_satellite_catalog')return all.filter(([port])=>port!=='area');
+  // THE STREETS ARE OPTIONAL (0.215): without them the distance is a straight line, with them it follows the streets.
+  if(node.type==='measure_distance')return all.filter(([port])=>port!=='network');
+  // THE CLASS TABLE IS OPTIONAL (2026-12-04): works are appraised with or without classes.
+  if(node.type==='appraise_works')return all.filter(([port])=>port!=='classes');
   // A STUDY AREA OR A POLYGON LAYER, never both and never neither (2026-11-24). The same shape as the sampler
   // below: neither mask is required ON ITS OWN, because requiring both would refuse every workflow and requiring
   // the area would refuse the layer. The run says which is missing, and refuses two masks, where a point inside
@@ -1022,6 +1044,14 @@ export function validateWorkflow(raw:unknown):Workflow {
         ||!['include','exclude','not-retrieved'].includes(d.decision)||(d.decision==='not-retrieved'&&d.stage!=='full-text')
         ||!Array.isArray(d.reasons)||d.reasons.some((r:unknown)=>typeof r!=='string')||typeof d.by?.name!=='string'||typeof d.at!=='string')))
         throw new Error('Appraise works holds a decision it cannot read.');
+      // A WORK'S CLASSES (2026-12-04): each with the work, the class ids, who and when.
+      const classifications=n.params.appraisal?.classifications;
+      if(classifications!==undefined&&(!Array.isArray(classifications)||classifications.some(c=>!c||typeof c.work!=='string'
+        ||!Array.isArray(c.classes)||c.classes.some((x:unknown)=>typeof x!=='string')||typeof c.by?.name!=='string'||typeof c.at!=='string')))
+        throw new Error('Appraise works holds a class it cannot read.');
+      const classesApplied=n.params.classificationsApplied;
+      if(classesApplied!==undefined&&(!Number.isInteger(classesApplied)||classesApplied<0||classesApplied>(classifications?.length??0)))
+        throw new Error('Appraise works says more classes are applied than it holds.');
       const applied=n.params.applied;
       if(applied!==undefined&&(!Number.isInteger(applied)||applied<0||applied>(decisions?.length??0)))
         throw new Error('Appraise works says more decisions are applied than it holds.');
@@ -1033,7 +1063,16 @@ export function validateWorkflow(raw:unknown):Workflow {
       if(notes!==undefined&&(!Array.isArray(notes)||notes.some(x=>!x||typeof x.mark!=='string'||typeof x.words!=='string'||typeof x.by?.name!=='string'||typeof x.at!=='string')))
         throw new Error('Appraise works holds a note on a kept passage it cannot read.');
     }
-    if(n.type==='appraised_works_table'&&!['authors','countries','journal-year','decisions'].includes(n.params.mart))
+    if(n.type==='shape_table_as_network'){const p=n.params;
+      if(!['links','membership'].includes(p.shape))throw new Error('Shape as a network reads links or membership.');
+      if(!['nodes','links'].includes(p.gives))throw new Error('Shape as a network gives its nodes or its links.');
+      if(p.counting!==undefined&&!['full','fractional'].includes(p.counting))throw new Error('Count a network fully or fractionally.');
+      if(p.noIdentifier!==undefined&&!['name','leave-out'].includes(p.noIdentifier))throw new Error('A member with no identifier is joined by name or left out.');
+      if(p.layout!==undefined&&!['force','none'].includes(p.layout))throw new Error('A network is laid out by forces, or not at all.');
+      if(p.seed!==undefined&&!(Number.isInteger(p.seed)&&p.seed>=0&&p.seed<=4294967295))throw new Error('A layout seed is a whole number from 0 to 4,294,967,295.');}
+    if(n.type==='appraise_works'&&n.params.classMode!==undefined&&!['single','multiple'].includes(n.params.classMode))
+      throw new Error('Appraise works gives each work one class, or any number.');
+    if(n.type==='appraised_works_table'&&!['authors','countries','journal-year','decisions','classes'].includes(n.params.mart))
       throw new Error('Choose which table Table of appraised works makes.');
     if(n.type==='find_literature_for_terms'){
       if(typeof n.params.conceptColumn!=='string'||typeof n.params.termColumn!=='string')
@@ -1160,7 +1199,7 @@ export function openEnds(w:Workflow,planned:readonly WorkflowNode[]):WorkflowNod
   }
   return order;
 }
-function resultNodes(w:Pick<Workflow,'nodes'>){return w.nodes.filter(n=>['output','measure_area','coverage_check','map_output','table_output','chart_output','comparison_map'].includes(n.type));}
+function resultNodes(w:Pick<Workflow,'nodes'>){return w.nodes.filter(n=>['output','measure_area','coverage_check','map_output','table_output','chart_output','network_output','comparison_map'].includes(n.type));}
 /** A workflow that is NOT FINISHED, which is not a workflow that went wrong.
  *
  *  The practitioner, 2026-10-20, on a red failure toast over a canvas holding a study area and a
@@ -1287,13 +1326,13 @@ export function dataOrigin(workflow:Workflow,nodeId:string,runId:string):string{
  *  stack a table holding its names under another column. */
 /** The few numbers a process step's Result shows, by type; undefined for a step that keeps nothing here. */
 export function summarizeStep(node:WorkflowNode,value:unknown):StepSummary|undefined{
-  const v=value as {features?:{areaSquareMetres?:number;spanMetres?:number}[];unconnected?:unknown[];offNetwork?:unknown[]}|undefined;
+  const v=value as {features?:{areaSquareMetres?:number;spanMetres?:number}[];unconnected?:unknown[];offNetwork?:unknown[];detached?:unknown[]}|undefined;
   switch(node.type){
     case 'summarize_hull':{const f=v?.features?.[0];return f?{areaSquareMetres:f.areaSquareMetres,spanMetres:f.spanMetres}:undefined;}
     case 'voronoi':case 'donut_geomask':case 'aggregate_points_to_h3_cell':return {features:v?.features?.length??0};
     case 'line_input':{const l=value as import('./types.js').LineLayer|undefined;if(!l?.features)return undefined;
       const km=l.features.reduce((t,f)=>t+lineLengthKm(f),0);return {lines:l.features.length,km:km<10?km.toFixed(2):Math.round(km).toLocaleString('en')};}
-    case 'isochrone':case 'reachable_nodes':return {features:v?.features?.length??0,unconnected:v?.unconnected?.length??0,offNetwork:v?.offNetwork?.length??0};
+    case 'isochrone':case 'reachable_nodes':return {features:v?.features?.length??0,unconnected:v?.unconnected?.length??0,offNetwork:v?.offNetwork?.length??0,detached:v?.detached?.length??0};
     // The unreached places are half of what a microplan reads, so the run's summary counts them beside the answered.
     case 'travel_over_ground':{const attribute=(node.params as {attribute?:string}).attribute?.trim()||'minutes';
       const answered=((value as {features?:{properties?:Record<string,unknown>}[]}|undefined)?.features??[])
@@ -1357,7 +1396,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
   const relations:Record<string,RelateOutcome>={};
   // WHAT A PROCESS STEP MADE, in a few numbers, for its Inspector's Result: only output steps keep their values after a
   // run, and a step's Result must not say "not run" of a step that ran (2026-11-22).
-  const stepSummaries:Record<string,StepSummary>={};
+  const stepSummaries:Record<string,StepSummary>={},carriedBy:Record<string,string>={};
   /** WHAT EACH STEP COMPUTED, named, for the dialogs downstream (2026-11-24). See `computed` in results.ts for why.
    *  Only layers of named geometry, and only while they are small enough to be worth naming one by one. */
   const computed:Record<string,{features:{name:string;geometry:{type:string;coordinates:unknown}}[];total:number}>={};
@@ -1462,7 +1501,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
       if(wanted==='points'&&from?.type==='mean_center'){const c=value as import('./mean-center.js').MeanCenter;
         return [e.port,{type:'FeatureCollection',features:[{type:'Feature',id:`${from.id}-centre`,
           properties:{name:from.params.label||'Mean center',count:c.count},geometry:{type:'Point',coordinates:c.coordinates}}]}];}
-      return [e.port,wanted==='table'?asTableInput(from,value):value];
+      return [e.port,wanted==='table'?asTableInput(from,value):wanted==='lines'&&from&&outputOf(from)==='distances'?distancesAsLines(value as never):value];
     })) as unknown as ExecutionInputs;
     // A MAP'S POLYGON LAYERS, collected as one value the way Collect polygon layers did: each feature keeps its layer's
     // name, so the layer list shows each layer; nothing is merged; larger ones draw first.
@@ -1656,7 +1695,8 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
     {const reading=workflow.readWide?.[node.id],made=value as {kind?:string;keys?:string[]}|undefined;
       if(reading&&made?.kind==='data-table'&&made.keys?.includes(reading.measureKey))
         value={...made,shownWide:{measureKey:reading.measureKey,subjectKeys:reading.subjectKeys}} as typeof value;}
-    values.set(node.id,value);{remember(node,value);const summary=summarizeStep(node,value);if(summary)stepSummaries[node.id]=summary;}trace.push({nodeId:node.id,type:node.type,milliseconds:performance.now()-begin});
+    values.set(node.id,value);{remember(node,value);const summary=summarizeStep(node,value);if(summary)stepSummaries[node.id]=summary;
+      const count=carried(value);if(count)carriedBy[node.id]=count;}trace.push({nodeId:node.id,type:node.type,milliseconds:performance.now()-begin});
     // A RASTER IS LET GO once every step that reads it has run (2026-11-13): three national windows at 100 m held to the
     // end of Botswana's run stalled the tab, and nothing after the steps reading a raster reads it again. A step showing it,
     // a map, holds its own reference.
@@ -1686,7 +1726,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
   const outputNodes=resultNodes({nodes:plan});
   const display=(id:string)=>required(values.get(id)) as DisplayValue;
   const outputs:Output[]=outputNodes.length?outputNodes.flatMap((n):Output[]=>{
-    const view=n.type==='output'?n.params.view:n.type==='table_output'?'table':n.type==='chart_output'?'bars':'map';
+    const view=n.type==='output'?n.params.view:n.type==='table_output'?'table':n.type==='chart_output'||n.type==='network_output'?'bars':'map';
     return [{...display(n.id),nodeId:n.id,label:n.params.label||(n.type==='measure_area'?'Area · '+display(n.id).label:(view==='table'?'Table':'Map')+' · '+n.id),view}];
   }):plan.filter(n=>n.type==='study_area').map(n=>({...display(n.id),kind:'study-area',rows:[],centers:[],nodeId:n.id,label:n.params.label||'Study area preview',view:'map'}));
   for(const node of plan.filter((n):n is WorkflowNode<'map_output'>=>n.type==='map_output')){
@@ -1700,10 +1740,10 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
   // Findings the run made that no output tab states, carried per node. `unconnectedSites` reads
   // any value, so this does not need to know which widgets report omissions.
   const alerts:WorkflowRun['alerts']=plan.flatMap(node=>{
-    const value=values.get(node.id),unconnected=unconnectedSites(value),offNetwork=offNetworkSites(value);
+    const value=values.get(node.id),unconnected=unconnectedSites(value),offNetwork=offNetworkSites(value),detached=detachedSites(value);
     const gaps=declarationGaps(value),dataIssues=dataIssuesOf(value,node.id);
-    return unconnected.length||offNetwork.length||gaps.length||dataIssues.length
-      ?[{nodeId:node.id,unconnected,offNetwork,...(gaps.length?{gaps}:{}),
+    return unconnected.length||offNetwork.length||detached.length||gaps.length||dataIssues.length
+      ?[{nodeId:node.id,unconnected,offNetwork,...(detached.length?{detached}:{}),...(gaps.length?{gaps}:{}),
          ...(dataIssues.length?{dataIssues}:{})}]:[];
   });
   // THE TABLES THE RUN PASSED BETWEEN STEPS, kept so a practitioner can look at one.
@@ -1738,7 +1778,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
   // Total within groups steps and none for its rules: the run record held each step's sentence and nothing carried it
   // to the write-up. A step that machined no Methods note of its own gets one, from that sentence, as written. Outputs
   // are left out, as they write Results; sources too, as they write a source note from what they declare.
-  const RESULT_STEPS=new Set(['table_output','chart_output','map_output','comparison_map']);
+  const RESULT_STEPS=new Set(['table_output','chart_output','network_output','map_output','comparison_map']);
   const SOURCE_STEPS=new Set(['table_input','point_input','polygon_input','raster_input','study_area','network_input','map_image_input']);
   for(const node of workflow.nodes){
     if(RESULT_STEPS.has(node.type)||SOURCE_STEPS.has(node.type))continue;
@@ -1763,6 +1803,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
     ...(Object.keys(linkages).length?{linkages}:{}),
     ...(Object.keys(relations).length?{relations}:{}),
     ...(Object.keys(stepSummaries).length?{stepSummaries}:{}),
+    ...(Object.keys(carriedBy).length?{carried:carriedBy}:{}),
     ...(Object.keys(computed).length?{computed}:{}),
     ...(Object.keys(joins).length?{joins}:{}),
     ...(Object.keys(relateShifts).length?{relateShifts}:{}),

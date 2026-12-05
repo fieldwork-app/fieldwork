@@ -1,8 +1,8 @@
-import {metresEast,metresNorth} from './earth.js';
-import type {Boundary,Position} from './types.js';
+import {geodesicMetres,metresEast,metresNorth} from './earth.js';
+import type {Boundary,Bounds,Position} from './types.js';
 import type {Network} from './catchments.js';
 import {validateNetwork,graphLimits,downloadLimits,BYTES_PER_NODE,BYTES_PER_FEATURE,NETWORK_NODE_LIMIT_MAX} from './catchments.js';
-import {geometryBounds} from './study-area.js';
+import {extentBoxes,geometryExtent} from './study-area.js';
 import {isRecord} from './guards.js';
 import {pacedNetworkDownload,deferNetworkDownload,chargeNetworkDownload} from './network-throttle.js';
 import {NETWORK_TRAVEL_MODES,type NetworkTravelMode} from './catchments.js';
@@ -201,16 +201,21 @@ export const RATE_WINDOW_MS=5000;
 
 /** The reference instance. Kept as a name because receipts and tests cite it. */
 export const OVERPASS=OVERPASS_ENDPOINTS[0].url;
-/** The highway values this walking filter accepts. One list, used twice: Overpass filters on it
- *  so the service does not send what we would discard, and `networkFromOSM` filters on it again
- *  because a response can be a fixture or a cached file that never went through that request.
- *  Measured 2026-10-13: filtering server-side saves about 8% of the payload -- 1.52 to 1.42 MB on
- *  the Snow rectangle, 8.15 to 7.39 MB on the isochrone extent. The expectation was a large
- *  reduction and it is not one, because the payload is node coordinates and way node references
- *  rather than tags. It is kept for the service's sake, not to fit the cap. */
-export const WALKABLE_HIGHWAYS=['residential','living_street','pedestrian','footway','path','steps',
-  'service','unclassified','tertiary','tertiary_link','secondary','secondary_link','primary',
-  'primary_link','track'] as const;
+/** THE HIGHWAY VALUES WALKING LEAVES OUT: OSMnx's `walk` filter, which is also what the extract's reader applies
+ *  (Graphways at bf2184f, src/filters.rs), so a walking network is one thing whichever way it comes in (2026-12-04).
+ *  Every other value is walked, and any value beginning `motor`, as OSMnx's `highway!~"motor"` reads; an area
+ *  (`area=yes`) and a private service road are not. Until 2026-12-04 Overpass and Overture walked a list of fifteen
+ *  that left out trunk roads, their links, cycleways, bridleways and `road`, and Goma's general hospital, which
+ *  reaches the town by its trunk road, walked to a stub of two junctions over Overture.
+ *
+ *  One rule, used twice: Overpass filters on it so the service does not send what we would discard, and
+ *  `networkFromOSM` filters on it again because a response can be a fixture or a cached file that never went through
+ *  that request. */
+export const WALK_EXCLUDED_HIGHWAYS=['abandoned','bus_guideway','construction','corridor','elevator','escalator','no',
+  'planned','platform','proposed','raceway','razed'] as const;
+export function walkAdmits(highway:string):boolean{
+  return highway!==''&&!highway.startsWith('motor')&&!(WALK_EXCLUDED_HIGHWAYS as readonly string[]).includes(highway);
+}
 /** The highway values a DRIVING download accepts. Added 2026-10-20: the practitioner, reading the
  *  manual page, found it spoke only of walking -- *"OSMNx designates a download as walk or drive
  *  ... Do we make that distinction when we download an OSM street network?"* We did not, and the
@@ -231,8 +236,10 @@ export const DRIVABLE_HIGHWAYS=['motorway','motorway_link','trunk','trunk_link',
 /** What a mode changes. Every difference between a walking and a driving download is one row
  *  here, so the two cannot drift into two parsers. */
 export interface ModeFilter {
-  /** The `highway` values admitted, used by the query AND the parser. */
-  highways:readonly string[];
+  /** Whether a way's tags admit it, as the parser reads them. */
+  admits(tags:Record<string,unknown>):boolean;
+  /** The same rule as Overpass's tag filters, for the request. */
+  wayFilter:string;
   /** The access tags that permit or forbid this mode on a way, most specific first. */
   permitTags:readonly string[];
   /** Values of those tags that forbid the way outright. */
@@ -250,10 +257,13 @@ export interface ModeFilter {
   source:string;
 }
 export const MODE_FILTERS:Record<NetworkTravelMode,ModeFilter>={
-  walking:{highways:WALKABLE_HIGHWAYS,permitTags:['foot'],forbids:['no','private','use_sidepath'],
+  walking:{admits:t=>walkAdmits(String(t.highway??''))&&t.area!=='yes'&&t.service!=='private',
+    wayFilter:`["highway"]["highway"!~"^(motor.*|${WALK_EXCLUDED_HIGHWAYS.join('|')})$"]["area"!~"yes"]["service"!~"private"]`,
+    permitTags:['foot'],forbids:['no','private','use_sidepath'],
     permits:['yes','designated','permissive'],onewayTag:'oneway:foot',roundaboutIsOneWay:false,
-    source:'OpenStreetMap contributors, ODbL; prototype walking filter v1. Uses explicit foot restrictions; excludes conditional ways and unapproved barriers. No turn restrictions, grade, stairs cost or wheelchair model. Vehicle oneway does not imply foot oneway.'},
-  driving:{highways:DRIVABLE_HIGHWAYS,permitTags:['motor_vehicle','motorcar'],forbids:['no','private'],
+    source:'OpenStreetMap contributors, ODbL; walking filter v2, OSMnx\u2019s walk filter for highway values. Uses explicit foot restrictions; excludes conditional ways and unapproved barriers. No turn restrictions, grade, stairs cost or wheelchair model. Vehicle oneway does not imply foot oneway.'},
+  driving:{admits:t=>(DRIVABLE_HIGHWAYS as readonly string[]).includes(String(t.highway)),
+    wayFilter:`["highway"~"^(${DRIVABLE_HIGHWAYS.join('|')})$"]`,permitTags:['motor_vehicle','motorcar'],forbids:['no','private'],
     permits:['yes','designated','permissive','destination'],onewayTag:'oneway',roundaboutIsOneWay:true,
     source:'OpenStreetMap contributors, ODbL; prototype driving filter v1. Highway exclusions follow OSMnx\u2019s drive filter; uses explicit motor_vehicle and motorcar restrictions; excludes conditional ways and unapproved barriers. Vehicle oneway and roundabouts are honoured as direction. No turn restrictions, no posted speed limits, no junction delay and no congestion: a travel time over this graph is one speed applied to every edge.'},
 };
@@ -262,11 +272,19 @@ const modeFilter=(mode:NetworkTravelMode):ModeFilter=>{
   if(!filter)throw new Error(`"${mode}" is not a street network travel mode. This widget downloads ${NETWORK_TRAVEL_MODES.join(' or ')}.`);
   return filter;
 };
+/** The ways a mode's filter admits in one box, or in the union of two either side of 180°. */
+const waysIn=(wayFilter:string,boxes:readonly Bounds[]):string=>{
+  const one=([w,s,e,n]:Bounds)=>`way${wayFilter}(${s.toFixed(7)},${w.toFixed(7)},${n.toFixed(7)},${e.toFixed(7)});`;
+  return boxes.length===1?one(boxes[0]!):`(${boxes.map(one).join('')});`;
+};
 export function osmQuery(boundary:Boundary,marginM:number,mode:NetworkTravelMode='walking'){
   const filter=modeFilter(mode);
   if(!Number.isFinite(marginM)||marginM<0||marginM>2000)throw new Error('Download margin must be 0–2,000 metres.');
-  const b=geometryBounds(boundary),dy=marginM/metresNorth((b[1]+b[3])/2),dx=marginM/metresEast((b[1]+b[3])/2);
+  // ACROSS 180° (0.215): the extent as RFC 7946 writes it, west greater than east, and the request made of the two boxes
+  // either side; the plain least and greatest longitude asked Overpass for a band round the whole world.
+  const b=geometryExtent(boundary),dy=marginM/metresNorth((b[1]+b[3])/2),dx=marginM/metresEast((b[1]+b[3])/2);
   const bounds=[b[0]-dx,b[1]-dy,b[2]+dx,b[3]+dy];
+  const boxes=extentBoxes(boundary).map(([w,s,e,n])=>[Math.max(-180,w-dx),s-dy,Math.min(180,e+dx),n+dy] as Bounds);
   // **No span cap.** A fixed 6 km envelope stood here and refused a study area for its EXTENT,
   // before anything about the download had been measured. It was the last of the four numbers the
   // 2026-10-13 measurement set out to reconcile: `maxBytes` and `maxFeatures` were derived from the
@@ -287,12 +305,11 @@ export function osmQuery(boundary:Boundary,marginM:number,mode:NetworkTravelMode
   //
   // The coordinate checks stay. They catch a boundary that is not on Earth, which is a different
   // thing from one that is large.
-  const span=(bounds[2]-bounds[0])*metresEast((b[1]+b[3])/2),height=(bounds[3]-bounds[1])*metresNorth((b[1]+b[3])/2);
-  if(bounds.some(v=>!Number.isFinite(v))||bounds[0]<-180||bounds[2]>180||Math.abs(bounds[1])>80||Math.abs(bounds[3])>80)
+  const span=(bounds[0]>bounds[2]?bounds[2]+360-bounds[0]:bounds[2]-bounds[0])*metresEast((b[1]+b[3])/2),height=(bounds[3]-bounds[1])*metresNorth((b[1]+b[3])/2);
+  if(bounds.some(v=>!Number.isFinite(v))||boxes.some(x=>x[0]<-180||x[2]>180)||Math.abs(bounds[1])>80||Math.abs(bounds[3])>80)
     throw new Error('The study area\'s bounds are not usable coordinates, so no request was made. '
       +'Longitude must be within 180 degrees and latitude within 80, which is where these filters have been measured.');
   if(!(span>0)||!(height>0))throw new Error('The study area has no width or no height, so there is nothing to download.');
-  const [w,s,e,n]=bounds;
   // Complete ways and referenced nodes preserve edge topology at the envelope. `>;` recurses to
   // every node of the selected ways, so topology survives at the boundary.
   //
@@ -310,13 +327,11 @@ export function osmQuery(boundary:Boundary,marginM:number,mode:NetworkTravelMode
   // continue" -- a query whose answer is well inside 2 MB still needs more than that to compute.
   // The service's own default is the right budget; what protects this client is the streaming byte
   // cap below, which is a real limit on a real quantity.
-  const highways=filter.highways.join('|');
-  const query=`[out:json][timeout:25];way["highway"~"^(${highways})$"]`
-    +`(${s.toFixed(7)},${w.toFixed(7)},${n.toFixed(7)},${e.toFixed(7)});out body qt;>;out skel qt;`
+  const query=`[out:json][timeout:25];${waysIn(filter.wayFilter,boxes)}out body qt;>;out skel qt;`
     +`node._["barrier"];out tags qt;`;
   // The mode is IN the query text, which is the cache key, so a driving download can never be
   // served a walking graph that was cached for the same bounds.
-  return {query,bounds,marginM,mode};
+  return {query,bounds,boxes,marginM,mode};
 }
 /** ASK WHAT IT WOULD COST, BEFORE ASKING FOR IT.
  *
@@ -359,15 +374,14 @@ export async function countWays(url:string,query:string,fetcher:typeof fetch,sig
 }
 export function countQuery(boundary:Boundary,marginM:number,mode:NetworkTravelMode='walking'){
   const request=osmQuery(boundary,marginM,mode);
-  const [w,s,e,n]=request.bounds,filter=modeFilter(mode).highways.join('|');
+  const filter=modeFilter(mode).wayFilter;
   // `>;` BEFORE THE COUNT, so what is counted is what would be SENT. The count asked for ways
   // alone, and a download returns the ways plus every node they reference -- which is most of the
   // bytes. A ways-only count could therefore sit well inside every limit for an area whose
   // response is 60 MB, which is exactly what happened on 2026-10-21. Recursing costs the service
   // more than counting ways and far less than serializing the result, and the count still returns
   // in one request whose timeout is its own.
-  return {...request,query:`[out:json][timeout:25];way["highway"~"^(${filter})$"]`
-    +`(${s.toFixed(7)},${w.toFixed(7)},${n.toFixed(7)},${e.toFixed(7)});>;out count;`};
+  return {...request,query:`[out:json][timeout:25];${waysIn(filter,request.boxes)}>;out count;`};
 }
 /** The number of ways the query would return, or null when the answer is not a count. */
 export function readOverpassCount(raw:unknown):number|null{
@@ -385,7 +399,10 @@ export function readOverpassCounts(raw:unknown):{ways:number;elements:number}|nu
   if(!Number.isFinite(elements))return null;
   return {ways:Number.isFinite(ways)?ways:elements,elements};
 }
-function metres(a:Position,b:Position){const r=Math.PI/180,dlat=(b[1]-a[1])*r,dlon=(b[0]-a[0])*r,h=Math.sin(dlat/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dlon/2)**2;return 12742017.6*Math.asin(Math.sqrt(Math.min(1,h)));}
+// A SEGMENT ON WGS84 (earth-7, docs/audits/earth-measure-standards.md; the practitioner, 2026-12-04): each is one
+// straight run between two points a way was drawn with, measured as the geodesic. A haversine on a 6,371,008.8 m sphere
+// before.
+const metres=(a:Position,b:Position)=>geodesicMetres(a,b);
 export function networkFromOSM(raw:unknown,maxNodes?:number,mode:NetworkTravelMode='walking'):Network{
   const filter=modeFilter(mode);
   // `raw` is unknown until the guard passes, so the count is read after narrowing rather than
@@ -424,11 +441,10 @@ export function networkFromOSM(raw:unknown,maxNodes?:number,mode:NetworkTravelMo
       &&!filter.permitTags.some(tag=>filter.permits.includes(String(t[tag]))))blocked.add(id);
   }
   const edges:Network['edges']=[],used=new Set<string>();
-  const allowed=new Set<string>(filter.highways);
   for(const item of raw.elements){if(!isRecord(item)||item.type!=='way'||!Array.isArray(item.nodes))continue;const t=isRecord(item.tags)?item.tags:{};
     const forbidden=filter.permitTags.some(tag=>filter.forbids.includes(String(t[tag])));
     const permitted=filter.permitTags.some(tag=>filter.permits.includes(String(t[tag])));
-    if(!allowed.has(String(t.highway))||forbidden||(['no','private'].includes(String(t.access))&&!permitted)||Object.keys(t).some(k=>k.endsWith(':conditional')))continue;
+    if(!filter.admits(t)||forbidden||(['no','private'].includes(String(t.access))&&!permitted)||Object.keys(t).some(k=>k.endsWith(':conditional')))continue;
     // `reverse` is a legal spelling of -1 and appears in the database. An unrecognised value --
     // `alternating`, `reversible` -- drops the way rather than guessing a direction for it, which
     // is the convention the walking filter already set and is the conservative one: a missing

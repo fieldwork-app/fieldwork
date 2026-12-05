@@ -1,0 +1,74 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:appraised_works_table",
+ "version": "0.2.0",
+ "nodeType": "appraised_works_table",
+ "title": "Appraisal summaries",
+ "released": "2026-12-04",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['appraised_works_table']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "Which table to make: authors, countries, journal-year, decisions or classes."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "works",
+    "type": "table"
+   }
+  ],
+  "output": "table",
+  "optionalInputs": [],
+  "note": "Appraise works' table in; one of its marts out: one row per author of a work, one row per country of a work, works by journal and year, every decision with who and when, or one row per class of a work."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No ontology mapping yet: the table is a prov:Entity derived from Appraise works’ output, and the receipt names which table it is and its row count in terms declared in ontology/fieldwork.ttl.",
+  "emits": {
+   "classes": [],
+   "properties": [
+    "martName",
+    "recordCount",
+    "withoutIssnCount",
+    "workCount",
+    "worksNotCarriedCount",
+    "worksWithoutAuthorsCount",
+    "worksWithoutClassCount",
+    "worksWithoutCountryCount"
+   ]
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/appraise-marts.ts",
+   "src/appraise-ui.ts",
+   "src/core.ts",
+   "src/run-tables.ts",
+   "src/types.ts"
+  ],
+  "definition": "src/appraise-marts.ts"
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "One row per class of a work: each class a work was given in Appraise works, by its class_id and class_name."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "THE MARTS (2026-11-30). tests/appraise-works.test.mjs: the countries of a work once each, joined to the world's countries by code; every author kept; journal by year counted by ISSN; every decision, the changed one not in force; the included only followed. Node. tests/appraise-works.test.mjs: the country table's rows named as works in a country. 0.1.2: tests/run-and-view-in-result.browser.mjs failed before the change (inspector-5); Chromium, 2026-12-04. 0.2.0: the classes mart's test in tests/appraise-works.test.mjs failed first; Node, 2026-12-04."
+ }
+}

@@ -1,3 +1,4 @@
+import {metresEast,metresNorth} from './earth.js';
 import {pictureOrValues} from './geotiff-picture.js';
 import {TiffHeader} from './tiff-header.js';
 import {openRaster,readCells,type TerrioDataset} from './terrio.js';
@@ -203,12 +204,13 @@ export async function reduceWindow(blob:RasterSource,metadata:RasterMetadata,win
 /** HOW FAR A STUDY AREA REACHES PAST THE RASTER, per edge, in degrees and roughly in kilometres; empty where it does not. */
 export function rasterOverhang(metadata:RasterMetadata,boundary:Boundary):{edge:'west'|'east'|'south'|'north';degrees:number;km:number}[]{
   const [west,south,east,north]=geometryBounds(boundary),[left,bottom,right,top]=metadata.bounds,tolerance=1e-9;
-  const kmPerDegree=111.32,cos=Math.cos((south+north)/2*Math.PI/180);
+  // ON WGS84 (earth-2, docs/audits/earth-measure-standards.md, 2026-12-04): this was 111.32 km a degree, a sphere's.
+  const middle=(south+north)/2,kmEast=metresEast(middle)/1000,kmNorth=metresNorth(middle)/1000;
   const out:{edge:'west'|'east'|'south'|'north';degrees:number;km:number}[]=[];
-  if(west<left-tolerance)out.push({edge:'west',degrees:left-west,km:(left-west)*kmPerDegree*cos});
-  if(east>right+tolerance)out.push({edge:'east',degrees:east-right,km:(east-right)*kmPerDegree*cos});
-  if(south<bottom-tolerance)out.push({edge:'south',degrees:bottom-south,km:(bottom-south)*kmPerDegree});
-  if(north>top+tolerance)out.push({edge:'north',degrees:north-top,km:(north-top)*kmPerDegree});
+  if(west<left-tolerance)out.push({edge:'west',degrees:left-west,km:(left-west)*kmEast});
+  if(east>right+tolerance)out.push({edge:'east',degrees:east-right,km:(east-right)*kmEast});
+  if(south<bottom-tolerance)out.push({edge:'south',degrees:bottom-south,km:(bottom-south)*kmNorth});
+  if(north>top+tolerance)out.push({edge:'north',degrees:north-top,km:(north-top)*kmNorth});
   return out;
 }
 export const overhangSentence=(o:ReturnType<typeof rasterOverhang>):string=>!o.length?''

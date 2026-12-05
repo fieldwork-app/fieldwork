@@ -3,6 +3,37 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.215.0 — 2026-12-04
+
+- **Routes across a border:** from Juba Teaching Hospital to Bunia's general hospital, 520.8 km by road, in the
+  street networks worked example.
+  - Study area's **Add to the area** takes units from another country or level, each part keeping its own source and
+    licence, and **Remove the ticked units** takes them out again. The area a step receives states its countries and
+    each unit's, and a figure's {country} names them all (0.17.0).
+  - Street network reads one Geofabrik extract per country and joins them at the border: Central Equatoria and Ituri,
+    132,728 junctions in 32 s. A study area of several parts is clipped to all of them together (0.16.0).
+  - Measure distance takes a street network: the distance is D1 + D2 + D3, the minutes at a speed you set, and each
+    route is kept. No UTM zone is chosen, so a route can cross zones (0.9.0).
+  - Map draws the routes thick over a faint street network, and keys and counts what a network map draws (0.52.0).
+- **The Inspector says what each step carries**, first in its Result after a run: 1,000 points, 20 polygons, 200 rows
+  in 6 columns, 3 units in 4 parts, 12,736 junctions. Once the workflow changes, the count goes until the next run.
+- **Street network, three more ways in:** Overture Maps transportation, read by range for the study area, and
+  Microsoft's road detections from a file on this device (0.16.0). Walking is OSMnx's walk filter whichever way the
+  network comes in. The Result gives the network's junctions, dead ends and largest connected part, as OSMnx defines
+  them. Street lengths are measured on WGS84.
+- **Network isochrone** names a site whose nearest junction is on a part of the network not joined to the rest (0.9.0).
+  Map draws isochrones in their panels (0.51.3).
+- **Find health facilities** reads only the Overture Places files the catalogue says meet the study area: 2.85 MB in 7
+  requests over Bunia, against 44.08 MB in 52 (0.5.2).
+- **Networks from tables:** Shape as a network makes one from any table, and Network draws it (0.1.0 each). Checked
+  against networkx in lab checks 60 and 61.
+- **Appraise works** classifies works from a class table of your own (0.5.0); Appraisal summaries gives a row per class
+  (0.2.0). OpenAlex's author and institution IDs are kept.
+- **Study areas across 180°:** the extent as RFC 7946 writes it, and the steps that compute from it.
+- **A workflow file** naming a project but no key joins that project as a workflow of its own.
+- **Fixed:** the independent review's remaining findings (service worker, parsers, workers, encryption); six findings
+  of the earth-measure standards audit; two WebKit failures on main.
+
 ## 0.214.0 — 2026-12-04
 
 - **Fewer calls, less memory, each measured before and after** in

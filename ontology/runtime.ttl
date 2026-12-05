@@ -695,13 +695,40 @@ fw:infectorColumn a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:Transmi
 fw:caseDateColumn a owl:DatatypeProperty; rdfs:domain fw:TransmissionTree; rdfs:label "case date column" .
 fw:casesDrawn a owl:DatatypeProperty; rdfs:domain fw:TransmissionTree; rdfs:range xsd:integer; rdfs:label "cases drawn" .
 fw:chainsDrawn a owl:DatatypeProperty; rdfs:domain fw:TransmissionTree; rdfs:range xsd:integer; rdfs:label "chains drawn" .
-fw:linksDrawn a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:TransmissionTree fw:MapLinks ) ]; rdfs:range xsd:integer; rdfs:label "links drawn"; rdfs:comment "Links drawn: in a transmission tree, from an infector to a case, both in the table; on a map, between two records at different points. One union domain, so neither is typed as the other." .
+fw:linksDrawn a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:TransmissionTree fw:MapLinks fw:NetworkFigure ) ]; rdfs:range xsd:integer; rdfs:label "links drawn"; rdfs:comment "Links drawn: in a transmission tree, from an infector to a case, both in the table; on a map, between two records at different points. One union domain, so neither is typed as the other." .
 fw:casesNoInfector a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:TransmissionTree fw:TransmissionChains ) ]; rdfs:range xsd:integer; rdfs:label "cases naming no infector" .
 fw:casesInfectorNotFound a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:TransmissionTree fw:TransmissionChains ) ]; rdfs:range xsd:integer; rdfs:label "cases naming an infector the table does not hold" .
 fw:casesUndated a owl:DatatypeProperty; rdfs:domain fw:TransmissionTree; rdfs:range xsd:integer; rdfs:label "cases without a readable date" .
 fw:casesInLoop a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:TransmissionTree fw:TransmissionChains ) ]; rdfs:range xsd:integer; rdfs:label "cases in a loop"; rdfs:comment "Cases whose infectors lead back to themselves, which no transmission chain can do." .
 fw:TransmissionChains a owl:Class; rdfs:subClassOf prov:Activity; rdfs:label "transmission chains"; rdfs:comment "A step that follows each case's recorded source back to the case its chain starts with, and hands on each row with its chain, generation, offspring and chain size (experiment 216). The record's chains: a recorded link is not a proven infection, and a case with no source recorded starts a chain of its own." .
 fw:chainsFound a owl:DatatypeProperty; rdfs:domain fw:TransmissionChains; rdfs:range xsd:integer; rdfs:label "chains found" .
+fw:ShapedNetwork a owl:Class; rdfs:subClassOf prov:Activity; rdfs:label "shaped network"; rdfs:comment "A step that makes a network from a table, its links named in two columns or its members linked by the groups they share, and hands on its nodes or its links (experiment 241). A link from a shared group is co-appearance: two members found in one group did not necessarily work or meet together." .
+fw:networkShape a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:string; rdfs:label "network shape"; rdfs:comment "What one row of the table was: links (one link a row) or membership (one member of a group a row)." .
+fw:networkGives a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:string; rdfs:label "network gives"; rdfs:comment "The table the step handed on: nodes or links." .
+fw:toColumn a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:string; rdfs:label "to column" .
+fw:weightColumn a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:string; rdfs:label "weight column" .
+fw:memberColumn a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:string; rdfs:label "member column" .
+fw:groupColumn a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:string; rdfs:label "group column" .
+fw:secondIdentifierColumn a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:string; rdfs:label "second identifier column"; rdfs:comment "Beside the member: a second identifier, used for a member whose first is empty, before its name." .
+fw:nameColumn a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:string; rdfs:label "name column"; rdfs:comment "Beside the member: its name, the node's label and, where declared, how a member with no identifier is joined." .
+fw:counting a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:string; rdfs:label "counting"; rdfs:comment "full: each shared group adds 1 to a pair; fractional: a group of n gives each of its pairs 1/(n-1). The two order a network's strongest links differently." .
+fw:noIdentifier a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:string; rdfs:label "member with no identifier"; rdfs:comment "name: joined by its name; leave-out: left out. How many went each way is stated beside it." .
+fw:nodeCount a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "nodes" .
+fw:linkCount a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "links" .
+fw:componentCount a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "connected groups" .
+fw:largestComponent a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "nodes in the largest connected group" .
+fw:isolatedNodes a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "nodes with no link" .
+fw:rowsWithoutLink a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "rows giving no link" .
+fw:nodesByIdentifier a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "nodes compared by identifier" .
+fw:nodesBySecondIdentifier a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "nodes compared by the second identifier" .
+fw:nodesByName a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "nodes compared by name" .
+fw:rowsLeftOut a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "rows left out" .
+fw:layoutSeed a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "layout seed"; rdfs:comment "The seed the positions were drawn from: the same network and seed give the same positions. Positions mean nothing a reader can measure." .
+fw:layoutIterations a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "layout iterations" .
+fw:NetworkFigure a owl:Class; rdfs:subClassOf prov:Activity; rdfs:label "network figure"; rdfs:comment "A drawing of a nodes table and a links table, each node where the nodes table places it (experiment 241). Computes nothing; where a node sits means nothing a reader can measure." .
+fw:nodesDrawn a owl:DatatypeProperty; rdfs:domain fw:NetworkFigure; rdfs:range xsd:integer; rdfs:label "nodes drawn" .
+fw:linksNotDrawn a owl:DatatypeProperty; rdfs:domain fw:NetworkFigure; rdfs:range xsd:integer; rdfs:label "links not drawn"; rdfs:comment "Links naming a node the nodes table does not hold." .
+fw:positionsMeaning a owl:DatatypeProperty; rdfs:domain fw:NetworkFigure; rdfs:range xsd:string; rdfs:label "what the positions mean" .
 fw:rowsWithoutCaseId a owl:DatatypeProperty; rdfs:domain fw:TransmissionChains; rdfs:range xsd:integer; rdfs:label "rows without a case id"; rdfs:comment "Rows that name no case, handed on without a chain and counted." .
 fw:MapLinks a owl:Class; rdfs:label "map links"; rdfs:comment "Lines on a map from each record to the record it names in one column, found by another column. Every record of the layer is counted, drawn or not." .
 fw:drawsLinks a owl:ObjectProperty; rdfs:domain fw:MapView; rdfs:range fw:MapLinks; rdfs:label "draws links" .

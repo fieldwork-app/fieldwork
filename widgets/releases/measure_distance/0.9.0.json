@@ -1,0 +1,81 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:measure_distance",
+ "version": "0.9.0",
+ "nodeType": "measure_distance",
+ "title": "Measure distance",
+ "released": "2026-12-04",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['measure_distance']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "shaclShapes": [],
+  "validationStatus": "application-only"
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "points",
+    "type": "points"
+   },
+   {
+    "name": "candidates",
+    "type": "points"
+   },
+   {
+    "name": "network",
+    "type": "network"
+   }
+  ],
+  "output": "distances",
+  "dynamicInputs": null
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "Dedicated semantic contract is not yet registered; do not infer one from the widget title.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/core.ts",
+   "src/app.ts",
+   "src/distance-ui.ts",
+   "src/spatial-walkthroughs.ts",
+   "src/street-routes.ts",
+   "src/network-search.ts",
+   "src/run-spatial.ts",
+   "kernel/src/network.rs"
+  ],
+  "definition": "src/core.ts#TYPES"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "An optional street network input. Connected, each point is measured along the streets to its nearest candidate: D1 from the point onto the network, D2 along it, D3 off it to the candidate, the nearest being the one whose sum is least. No UTM zone is chosen, so a route may cross zones and borders."
+  },
+  {
+   "kind": "added",
+   "description": "The result keeps each route, which a Map draws as a line layer, and reads as a table with d1, d2 and d3, and minutes where a speed is set in Configure…."
+  },
+  {
+   "kind": "added",
+   "description": "A point that reaches no candidate along the streets keeps its row, with no distance and the reason."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Repository regression coverage exists; this release entry does not certify a widget independently. 0.6.0: tests/distances-as-table.test.mjs checks the table and that a table port takes a distances result; tests/sea-level-from-scratch.browser.mjs builds both sea-level workflows on it (Chromium).\n\nTHE PREVIEW (2026-11-25). Browser tested on Chromium: tests/measure-distance-preview.browser.mjs drives four candidates to two and then to none, and asserts that every point then reports no distance. NOT established: that the preview's distances equal the run's to the last digit, which would need a test holding both. 0.7.1: the Chromium gate, 2026-11-26, with the browser tests that open its Inspector and Configure…; nothing it shows or does was meant to change. NOT established: WebKit, which CI runs.\n\nTHE PREVIEW DRAWS (2026-11-28). tests/measure-distance-preview.browser.mjs: three lines, four candidates strong, then two strong and two faint under a condition, then no line where none is eligible; Chromium, 2026-11-28, failing on the code before. NOT established: WebKit, which CI runs.\n\nALONG THE STREETS (0.9.0, 2026-12-04). tests/a-route-follows-the-streets.test.mjs: the three legs and their sum, the route through the junctions, the nearest by street rather than straight line, an unreached point, a route across two UTM zones, the table columns and the line layer; failing before the code. kernel/src/network.rs each_node_reached_names_the_node_it_was_reached_from. Juba to Bunia over two joined Geofabrik extracts in Chromium. NOT established: WebKit, which CI runs; agreement with OSMnx shortest_path on a shared graph, which a lab check would show."
+ }
+}

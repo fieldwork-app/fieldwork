@@ -91,3 +91,10 @@ test('no compiled manual page holds markdown left as text',()=>{
     for(const f of leftOver(typeof page==='string'?page:JSON.stringify(page)))found.push(`${name}: ${f.what}: ${f.at}`);
   assert.deepEqual(found,[]);
 });
+test('a row with no separator under it is not a table, so the scan finds it (Gemini on PR #21, 2026-12-05)',()=>{
+  // A worked example's row appended under a section's prose, away from its table, was drawn as a table of one heading.
+  const html=toHTML('A word the workflow does not state is said.\n| **An example** | what the map shows |\n\n## Next');
+  assert.doesNotMatch(html,/<table>/);
+  assert.ok(leftOver(html).some(f=>f.what==='a table row'));
+  assert.match(toHTML('| A | B |\n| --- | --- |\n| 1 | 2 |'),/<table><thead><tr><th>A<\/th>/);
+});

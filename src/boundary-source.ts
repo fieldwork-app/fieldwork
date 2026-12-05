@@ -135,6 +135,20 @@ export function iso3Of(provenance?:{boundaryID?:string}|null):string|null{
 export const countryOfArea=(params?:{country?:string;boundary?:{boundaryID?:string;provenance?:{boundaryID?:string}}}|null):string|null=>
   (params?.country&&/^[A-Z]{3}$/.test(params.country)?params.country:null)??iso3Of(params?.boundary)??iso3Of(params?.boundary?.provenance);
 
+/** Every country the study area states, in the order stated. A workflow saved with one `country` reads as a list of
+ *  one; an area acquired as administrative units states its boundary's own. */
+export function countriesOfArea(params?:{countries?:unknown;country?:string;boundary?:{boundaryID?:string;provenance?:{boundaryID?:string};levels?:{boundaryID?:string}[]}}|null):string[]{
+  if(Array.isArray(params?.countries)){
+    const listed=params!.countries.filter((c):c is string=>typeof c==='string'&&/^[A-Z]{3}$/.test(c));
+    if(listed.length)return [...new Set(listed)];
+  }
+  // AN AREA ACROSS A BORDER (0.215) states each level's country, in the order the levels were taken.
+  const levels=(params?.boundary?.levels??[]).map(l=>iso3Of(l)).filter((c):c is string=>!!c);
+  if(levels.length&&!(params?.country&&/^[A-Z]{3}$/.test(params.country)))return [...new Set(levels)];
+  const one=countryOfArea(params as {country?:string;boundary?:{boundaryID?:string;provenance?:{boundaryID?:string}}});
+  return one?[one]:[];
+}
+
 /** Other countries whose name contains what was typed. Empty when the choice is unmistakable.
  *
  *  "Congo" IS the Republic of the Congo's name, so resolving it is correct -- and the

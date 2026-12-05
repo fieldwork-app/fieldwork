@@ -1,0 +1,78 @@
+/** EACH POINT'S NEAREST CANDIDATE ALONG THE STREETS, AND THE WAY THERE (0.215).
+ *
+ *  The practitioner, 2026-12-04, routing between a province of South Sudan and one of the DRC: *"the important outputs
+ *  to produce (1) point to point routes (which can be superimposed as thick lines over thin faint street networks) (2)
+ *  distance and travel time between two points for those routes"*. Measure distance measured a straight line; with a
+ *  street network connected it measures the glossary's three route distance legs (docs/glossary.md#route-distance-legs):
+ *  D1 from the point onto the network, D2 along it, D3 off it to the candidate. Experiment 123 recorded the practitioner
+ *  settling that the three legs are a core method; this is the form it takes. The nearest candidate is the one whose
+ *  total is least, as OSMnx's `shortest_path(weight='length')` is least by length, with both straight legs counted.
+ *
+ *  NO UTM ZONE. The isochrone projects into one zone and refuses a place outside it, and a route from Juba (zone 36) to
+ *  Bunia (zone 35) crosses two. Here the straight legs are geodesics on WGS84 (Karney, the kernel's), the streets their
+ *  stated lengths, and a projection is used only to find the junction nearest a point: a sinusoidal one about the
+ *  network's middle meridian, in which a junction's nearness is true to well under a metre across a country. */
+import type {Position,CandidateCondition,DistanceUnit,LineFeature,LineLayer} from './types.js';
+import type {PointCollection,PointFeature} from './types.js';
+import type {NearestRow} from './results.js';
+import type {Network} from './catchments.js';
+import {nearestNetworkNode} from './catchments.js';
+import {satisfies} from './nearest-neighbour.js';
+import {geodesicMetres} from './earth.js';
+import {nearestTargetRoute} from './network-search.js';
+
+type Adjacency=Map<string,{to:string;lengthM:number}[]>;
+const prepared=new WeakMap<Network,{adjacency:Adjacency;projected:Map<string,Position>;project:(c:Position)=>Position}>();
+
+/** The network as the search and the snap read it, kept while the network is the same object. */
+function onStreets(network:Network){
+  const kept=prepared.get(network);if(kept)return kept;
+  const adjacency:Adjacency=new Map();
+  for(const e of network.edges){const list=adjacency.get(e.from);const arc={to:e.to,lengthM:e.lengthM};if(list)list.push(arc);else adjacency.set(e.from,[arc]);}
+  // The middle meridian as the mean direction of the junctions' longitudes, and each longitude taken within 180° of it,
+  // so a network across 180° is centred there and not near 0° (Gemini on PR #21).
+  const r=6371008.8,rad=Math.PI/180;let sx=0,sy=0;
+  for(const n of network.nodes){sx+=Math.cos(n.coordinates[0]*rad);sy+=Math.sin(n.coordinates[0]*rad);}
+  const middle=Math.atan2(sy,sx)/rad,offset=(lon:number)=>((lon-middle)%360+540)%360-180;
+  const project=(c:Position):Position=>[r*offset(c[0])*rad*Math.cos(c[1]*rad),r*c[1]*rad];
+  const projected=new Map(network.nodes.map(n=>[n.id,project(n.coordinates)]));
+  const done={adjacency,projected,project};prepared.set(network,done);return done;
+}
+
+export interface RouteSettings {unit:DistanceUnit;candidateFilter?:CandidateCondition[];speedMPerMin?:number}
+export interface StreetDistances {rows:NearestRow[];routes:LineLayer;candidateCount:number;eligibleCount:number;unreached:number}
+
+export function nearestAlongStreets(places:PointCollection,centers:PointCollection,network:Network,settings:RouteSettings):StreetDistances{
+  const {unit,candidateFilter,speedMPerMin}=settings;
+  const located=centers.features.filter(f=>f.geometry);
+  const valid=located.filter(f=>satisfies(f.properties,candidateFilter));
+  const inUnit=(m:number)=>unit==='metres'?m:m/1000;
+  const {adjacency,projected,project}=onStreets(network);
+  const node=new Map(network.nodes.map(n=>[n.id,n.coordinates]));
+  const snap=(c:Position)=>{const {node:j}=nearestNetworkNode(network.nodes,projected,project(c));return {id:j.id,metres:geodesicMetres(c,j.coordinates)};};
+  // Each junction a candidate joins at, with the shortest walk off it; of two candidates at one junction, the nearer.
+  const targets=new Map<string,number>(),owner=new Map<string,PointFeature>();
+  if(network.nodes.length)for(const c of valid){const s=snap(c.geometry!.coordinates);const held=targets.get(s.id);
+    if(held===undefined||s.metres<held){targets.set(s.id,s.metres);owner.set(s.id,c);}}
+  const along=(path:string[])=>{let m=0;for(let i=1;i<path.length;i++)
+    m+=Math.min(...adjacency.get(path[i-1]!)!.filter(a=>a.to===path[i]).map(a=>a.lengthM));return m;};
+  const features:LineFeature[]=[];let unreached=0;
+  const rows=places.features.map(place=>{
+    const base={id:place.id,name:place.properties.name,attributes:{...place.properties},coordinates:place.geometry?.coordinates??null,distance:null,unit,center:null};
+    if(!place.geometry)return {...base,reason:'This point has no coordinates.'};
+    if(!valid.length)return {...base,reason:'No candidate point with valid coordinates is available.'};
+    if(!network.nodes.length){unreached++;return {...base,reason:'The street network has no junctions, so nothing can be reached along it.'};}
+    const from=snap(place.geometry.coordinates);
+    const way=nearestTargetRoute(adjacency,from.id,targets,Infinity,from.metres);
+    if(!way){unreached++;return {...base,reason:'No candidate can be reached along the streets from where this point joins them.'};}
+    const best=owner.get(way.nodeId)!,d1=from.metres,d2=along(way.path),d3=way.arrivalM,total=d1+d2+d3;
+    const minutes=speedMPerMin?total/speedMPerMin:undefined;
+    const legs={d1:inUnit(d1),d2:inUnit(d2),d3:inUnit(d3)};
+    features.push({type:'Feature',id:`${place.id}-route`,properties:{name:`${place.properties.name} to ${best.properties.name}`,
+      point_id:place.id,nearest_id:best.id,distance:inUnit(total),unit,...legs,...(minutes!==undefined?{minutes}:{})},
+      geometry:{type:'LineString',coordinates:[place.geometry.coordinates,...way.path.map(id=>node.get(id)!),best.geometry!.coordinates] as [number,number][]}});
+    return {...base,distance:inUnit(total),legs,...(minutes!==undefined?{minutes}:{}),
+      center:{id:best.id,name:best.properties.name,coordinates:best.geometry!.coordinates,attributes:{...best.properties}}};
+  }) as NearestRow[];
+  return {rows,routes:{kind:'lines',features,source:'routes',routes:true},candidateCount:located.length,eligibleCount:valid.length,unreached};
+}

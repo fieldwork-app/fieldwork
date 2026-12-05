@@ -4,7 +4,7 @@
  *  kept with the open identity's name and the time; a changed one is added after the earlier, which stays. */
 import type {WorkflowNode} from './types.js';
 import {openConfigDialog} from './config-dialog.js';
-import {CRITERIA,CRITERION_NAMES,STAGE_NAMES,decide,inForce,keepMark,noteInForce,noteOnMark,prismaCounts,standing,worksOf,type Appraisal,type Criterion,type Stage,type Standing} from './appraise-works.js';
+import {CLASS_DEFAULT_MODE,CRITERIA,CRITERION_NAMES,STAGE_NAMES,classesInForce,classify,decide,inForce,readClasses,keepMark,noteInForce,noteOnMark,prismaCounts,standing,worksOf,type Appraisal,type Criterion,type Stage,type Standing} from './appraise-works.js';
 import {fetchFullText,findQuote,licenceName,quoteSelector,type FullText} from './full-text.js';
 import {readJatsText} from './full-text-jats.js';
 import {literatureTable} from './literature-search.js';
@@ -36,11 +36,15 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
   // THE DECISIONS ARE KEPT AS THEY ARE MADE, outside the draft (the practitioner, 2026-12-04: "Appraise works decision -
   // saved as an exception to usual Apply step. Apply here merely sets the current state of the warehouse"). The draft
   // holds what Apply sets; closing without it discards nothing that was decided.
-  const draft={label:node.params.label,...(node.params.includedOnly?{includedOnly:true}:{})} as Params;
+  const draft={label:node.params.label,...(node.params.includedOnly?{includedOnly:true}:{}),
+    ...(node.params.classMode?{classMode:node.params.classMode}:{})} as Params;
+  // THE CLASSES (2026-12-04): the class table on the classes input, read as the file spells it.
+  const classTable=kit.tableOn(nodeId,'classes'),{classes:known,flags:classFlags}=readClasses(classTable);
   let log=node.params.appraisal,keptAny=false;
   const keepNow=(next:Appraisal)=>{
     kit.change(w=>{const p=(w.nodes.find(x=>x.id===nodeId) as WorkflowNode<'appraise_works'>).params;
       if(p.applied===undefined)p.applied=p.appraisal?.decisions.length??0;
+      if(p.classificationsApplied===undefined)p.classificationsApplied=p.appraisal?.classifications?.length??0;
       p.appraisal=next;});
     const now=(kit.workflow().nodes.find(x=>x.id===nodeId) as WorkflowNode<'appraise_works'>|undefined)?.params.appraisal;
     // An edit made during a run is not made: said, so a decision is never taken as kept when it was not.
@@ -48,13 +52,15 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
     log=next;keptAny=true;};
   let chosen=rows[0]?String(rows[0].key.work??''):'',filter:Standing|'all'='all',typed='',shown=PAGE,refused='';
   const picks:Record<Stage,{reasons:Set<Criterion>;words:string}>={'title-abstract':{reasons:new Set(),words:''},'full-text':{reasons:new Set(),words:''}};
+  let classPick=new Set<string>();
   const text=(v:unknown)=>v===undefined||v===null?'':String(v);
   // THE REASONS OF THE DECISION IN FORCE, ticked (the practitioner, 2026-12-04: "after I click on Include based on Genre,
   // the checkbox for Genre becomes unchecked"). Read from it when a work is chosen and after each decision, so what is
   // ticked is what was decided; cleared, it read as though the reason had not been kept.
   const fill=(d:Params)=>{for(const stage of ['title-abstract','full-text'] as Stage[]){
     const now=inForce(log?.decisions??[],chosen,stage);
-    picks[stage]={reasons:new Set(now?.reasons??[]),words:now?.words??''};}};
+    picks[stage]={reasons:new Set(now?.reasons??[]),words:now?.words??''};}
+    classPick=new Set(classesInForce(log?.classifications,chosen)?.classes??[]);};
   fill(draft);
   // THE FULL TEXT, READ ON ASKING (experiment 240): held for this dialog only; nothing of it is kept but the passages kept.
   const articles=new Map<string,FullText|'reading'>();
@@ -86,6 +92,24 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
       +'</fieldset>';
   };
 
+  /** A WORK'S CLASSES: one or several from the class table, each with its description; kept with who and when. */
+  const classBox=(d:Params,work:string,who:boolean)=>{
+    if(!classTable)return '';
+    const single=(d.classMode??CLASS_DEFAULT_MODE)==='single',now=classesInForce(log?.classifications,work);
+    const history=(log?.classifications??[]).filter(c=>c.work===work),off=who?'':' disabled';
+    const named=(ids:string[])=>ids.length?ids.map(id=>known.find(k=>k.id===id)?.name??id).join('; '):'no class';
+    return `<fieldset class="appraise-stage" data-appraise-classes><legend>Classes</legend>`
+      +`<p data-appraise-classes-in-force>${now?`<strong>${esc(named(now.classes))}</strong>, by ${esc(now.by.name)}, ${esc(now.at.slice(0,16).replace('T',' '))} UTC`:'Not classified.'}</p>`
+      +(known.length?`<div class="appraise-criteria" role="${single?'radiogroup':'group'}" aria-label="Classes">`
+        +known.map(k=>`<label><input type="${single?'radio':'checkbox'}" name="appraise-class" data-class="${esc(k.id)}"${classPick.has(k.id)?' checked':''}${off}> `
+          +`${esc(k.name)}${k.description?` <span class="muted">${esc(k.description)}</span>`:''}</label>`).join('')+'</div>'
+        +`<div class="inspector-actions"><button class="button" data-keep-classes${off}>Keep the classes</button></div>`
+        :'<p>The class table gives no class.</p>')
+      +(history.length>1?'<ol class="appraise-history">'+history.map(h=>`<li>${esc(named(h.classes))}, by ${esc(h.by.name)}, `
+        +`${esc(h.at.slice(0,16).replace('T',' '))} UTC${h===now?' (in force)':''}</li>`).join('')+'</ol>':'')
+      +'</fieldset>';
+  };
+
   const workPane=(d:Params,who:boolean)=>{
     const row=rows.find(r=>text(r.key.work)===chosen);
     if(!row)return '<p class="description">Choose a work on the left.</p>';
@@ -99,7 +123,7 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
       +`<p class="muted">Open access: ${esc(text(row.key.open_access)||'not stated')}${text(row.key.open_access_detail)?` (${esc(text(row.key.open_access_detail))})`:''}.</p>`
       +(w?.abstract?`<h5>Abstract, as the source sent it</h5><p class="appraise-abstract" data-appraise-abstract>${esc(w.abstract)}</p>`
         :'<p class="muted" data-appraise-abstract>No abstract was kept from the search: read it at the DOI.</p>')
-      +stageBox(d,chosen,'title-abstract',who)+stageBox(d,chosen,'full-text',who)
+      +stageBox(d,chosen,'title-abstract',who)+stageBox(d,chosen,'full-text',who)+classBox(d,chosen,who)
       // BELOW THE DECISIONS (the trial of 2026-12-02): above them, eighteen sections pushed the decisions out of sight.
       +fullTextBox(d,w,doi,who);
   };
@@ -163,6 +187,10 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
           +`${c.excludedTitleAbstract.toLocaleString('en')} excluded on title and abstract, ${c.assessedFullText.toLocaleString('en')} read in full, `
           +`${c.excludedFullText.toLocaleString('en')} excluded there, ${c.included.toLocaleString('en')} included; ${c.notScreened.toLocaleString('en')} not yet screened.</p>`
         +`<label class="checkbox-row"><input type="checkbox" id="appraise-included-only"${d.includedOnly?' checked':''}> Give the included works only</label>`
+        +(classTable?`<fieldset class="field"><legend class="field-label">Each work is given</legend>`
+          +([['multiple','Any number of classes'],['single','One class']] as const).map(([v,said])=>`<label class="radio-row"><input type="radio" name="appraise-class-mode" value="${v}"`
+            +`${(d.classMode??CLASS_DEFAULT_MODE)===v?' checked':''}> ${said}</label>`).join('')+'</fieldset>'
+          +(classFlags.length?`<div class="config-message config-message-warning" role="alert" data-appraise-class-flags>${classFlags.map(f=>`<p>${esc(f)}</p>`).join('')}</div>`:''):'')
         +(refused?`<div class="config-message config-message-warning" role="alert"><p>${esc(refused)}</p></div>`:'')
         +'<div class="field-row">'
         +`<div class="field"><label class="field-label" for="appraise-filter">Show</label><select id="appraise-filter">`
@@ -226,6 +254,15 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
         if((e.target as HTMLInputElement).checked)d.includedOnly=true;else delete d.includedOnly;redraw();});
       root.querySelector<HTMLSelectElement>('#appraise-filter')?.addEventListener('change',e=>{filter=(e.target as HTMLSelectElement).value as Standing|'all';shown=PAGE;redraw();});
       root.querySelector<HTMLInputElement>('#appraise-find')?.addEventListener('change',e=>{typed=(e.target as HTMLInputElement).value;shown=PAGE;redraw();});
+      root.querySelectorAll<HTMLInputElement>('input[name="appraise-class-mode"]').forEach(i=>i.addEventListener('change',()=>{
+        d.classMode=i.value as Params['classMode'];if(d.classMode==='single'&&classPick.size>1)classPick=new Set();redraw();}));
+      root.querySelectorAll<HTMLInputElement>('input[data-class]').forEach(i=>i.addEventListener('change',()=>{
+        const id=i.dataset.class!;if(i.type==='radio')classPick=new Set([id]);else if(i.checked)classPick.add(id);else classPick.delete(id);}));
+      root.querySelector('[data-keep-classes]')?.addEventListener('click',()=>{
+        try{keepNow(classify(log,{work:chosen,classes:[...classPick]},kit.identity(),kit.now().toISOString(),
+          {mode:d.classMode??CLASS_DEFAULT_MODE,known}));refused='';fill(d);}
+        catch(e){refused=e instanceof Error?e.message:String(e);}
+        redraw();});
       root.querySelector('#appraise-more')?.addEventListener('click',()=>{shown+=PAGE;redraw();});
       root.querySelectorAll<HTMLButtonElement>('[data-appraise-work]').forEach(b=>b.addEventListener('click',()=>{
         chosen=b.dataset.appraiseWork??'';refused='';selected=null;fill(d);redraw();}));
@@ -244,7 +281,8 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
       kit.change(w=>{
         const params=(w.nodes.find(x=>x.id===nodeId) as WorkflowNode<'appraise_works'>).params;
         if(d.includedOnly)params.includedOnly=true;else delete params.includedOnly;
-        delete params.applied;
+        if(d.classMode)params.classMode=d.classMode;else delete params.classMode;
+        delete params.applied;delete params.classificationsApplied;
       });
       if(keptAny)kit.remindBackup();},
     onClose:()=>{listening?.abort();if(keptAny)kit.remindBackup();},

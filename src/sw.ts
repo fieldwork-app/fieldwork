@@ -9,7 +9,15 @@ const ASSETS=__PRECACHE_ASSETS__;
 // A NEW BUILD WAITS TO BE ASKED (the independent review of 2026-12-02, service-worker-4): taking over at once deleted the cache that
 // open pages' running code asks for chunks from, before "Reload to use it" could be pressed. The page asks, with
 // `fieldwork-update`, when the person presses Reload; a first install has no page to wait for and activates at once.
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
+// PAST THE BROWSER'S HTTP CACHE (service-worker-3): `cache: 'reload'` asks the server for every file, so a new worker
+// cannot store the previous build's index.html or app.js under its own name.
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(asset=>new Request(asset,{cache:'reload'}))))));
+// THIS WORKER'S CACHE ONLY (service-worker-7): `caches.match` searches every cache on the origin, a waiting worker's
+// among them, so another build could answer for this one.
+const cached=(request:Request|string,options?:CacheQueryOptions)=>caches.open(CACHE).then(cache=>cache.match(request,options));
+// ONE BUILD A PAGE (service-worker-5): a page whose navigation this cache answered is given this cache's files; a
+// page the network answered waits for the network's, falling back to the cache only when it fails.
+const fromThisCache=new Set<string>();
 // EARLIER BUILDS ONLY, by the prefix build.mjs gives every one: other caches on the origin, such as the street network's
 // downloads (`fieldwork-osm-v1`), are kept across releases (the independent review of 2026-12-02, service-worker-2).
 const BUILDS='fieldwork-ts-';
@@ -71,7 +79,7 @@ self.addEventListener('fetch',event=>{
     // and 504 says so in the one vocabulary a caller already has to handle. The page's fetch
     // RESOLVES with a response whose `ok` is false, which every caller here already branches on
     // -- `app.ts` reads the manifest as `r=>r.ok?r.json():null` and was always prepared for it.
-    event.respondWith(caches.match(event.request)
+    event.respondWith(cached(event.request)
       .then(hit=>hit||fetch(event.request))
       .catch(()=>new Response('',{status:504,statusText:'Offline, and not in the cache'})));
     return;
@@ -85,28 +93,35 @@ self.addEventListener('fetch',event=>{
   // through exactly those. It showed up as three "Load failed" page errors in CI WebKit and in
   // no local run, which is the signature of a flaky server rather than a defect.
   //
-  // So: race the network against a short timer. Whichever is ready first wins, the cache is
-  // updated from any successful fetch, and a failure falls back to the cache before it falls
-  // back to failing.
-  const fromCache=()=>caches.match(event.request,{ignoreSearch:event.request.mode==='navigate'});
+  // So a navigation races the network against a short timer: whichever is ready first wins, and a failure falls back
+  // to the cache before it falls back to failing. The files of a page then come from where the page came from. Not
+  // established: a worker the browser stops between a page and its files forgets which pages the cache answered, and
+  // such a page is given the network's files.
+  const navigate=event.request.mode==='navigate';
+  const fromCache=()=>cached(event.request,{ignoreSearch:navigate});
+  const offline=()=>new Response('',{status:504,statusText:'Offline, and not in the cache'});
   event.respondWith((async()=>{
-    const network=fetch(event.request);
-    // THE SAME TWO LESSONS AS THE BRANCH ABOVE, applied here too (2026-11-08). A fetch left to finish in the background
-    // after the cache answered had no handler: when it failed -- WebKit cancels it when the page navigates away, as
-    // every test does on its way in -- the rejection was unhandled, and surfaced on the page as "…/sw.js due to access
-    // control checks", failing ten to fifteen WebKit tests a run in CI, never the same ten. And with nothing cached, a
-    // failed fetch was still handed to `respondWith` as a rejection; it is a 504 here as it is above.
+    if(!navigate&&fromThisCache.has(event.clientId)){
+      const hit=await fromCache();if(hit)return hit;
+    }
+    // REVALIDATED (service-worker-3): `no-cache` asks the server whether the HTTP cache's copy is current. A navigation's
+    // request cannot be copied with new options, so each is asked for by its address.
+    const network=fetch(event.request.url,{cache:'no-cache',credentials:'same-origin'});
     network.catch(()=>{/* handled where it is awaited; this only marks it as seen */});
-    const offline=()=>new Response('',{status:504,statusText:'Offline, and not in the cache'});
     try{
+      if(!navigate)return await network;
       const slow=new Promise<undefined>(resolve=>setTimeout(()=>resolve(undefined),2000));
       const first=await Promise.race([network,slow]);
       if(first)return first;
       // The network is being slow. Serve what is cached if anything is, and let the fetch finish
       // in the background so the next load has it.
-      return (await fromCache())??await network.catch(offline);
+      const hit=await fromCache();
+      if(hit){if(event.resultingClientId)fromThisCache.add(event.resultingClientId);return hit;}
+      return await network.catch(offline);
     }catch{
-      return (await fromCache())??offline();
+      const hit=await fromCache();
+      if(hit&&navigate&&event.resultingClientId)fromThisCache.add(event.resultingClientId);
+      return hit??offline();
     }
   })());
 });

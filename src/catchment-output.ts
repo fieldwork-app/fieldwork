@@ -392,28 +392,41 @@ export function polygonPanelsSvg(p:Polygons,panels:readonly MapPanel[],grid:Pane
     for(const c of ring){if(c[0]<west)west=c[0];if(c[0]>east)east=c[0];if(c[1]<south)south=c[1];if(c[1]>north)north=c[1];}
   // ONE CLASSIFICATION OVER EVERY PANEL'S VALUES: the hard stop of the panels' design.
   const {grouped,classed}=polygonShading(drawn);
+  // AN ISOCHRONE'S BANDS, where a layer carries minutes and no value (0.215): in the isochrone plot's colours, the longest
+  // drawn first so the shorter cover it, and opaque, so each band shows the colour the key gives it rather than a blend
+  // of the bands under it. Its sites are drawn in every panel, once each, as the plot draws them.
+  const times=classed||grouped?[]:[...new Set(drawn.flatMap(f=>f.minutes===undefined?[]:[f.minutes]))].sort((a,b)=>a-b);
+  const everyMinute=drawn.map(f=>f.minutes??0);
+  const sites=[...new Map(p.sites.filter(f=>f.geometry).map(f=>[f.geometry!.coordinates.join(','),f])).values()];
+  const sitesIn=(project:(c:Position)=>number[])=>sites.map(f=>{const [x,y]=project(f.geometry!.coordinates);
+    return `<path data-plot-site="${esc(f.id)}" d="${markPath('square',x!,y!,4)}" fill="${FIGURE_ROLE.site}" stroke="white" stroke-width=".8"><title>${esc(f.properties.name)}</title></path>`;}).join('');
   const columns=panelColumns(grid,shown.length),rows=Math.ceil(shown.length/columns);
   const gap=16,left=20,cellWidth=(850-2*left-gap*(columns-1))/columns,title=22;
   const cos=Math.cos((south+north)/2*Math.PI/180),w=Math.max((east-west)*cos,1e-5),h=Math.max(north-south,1e-5);
   const cellHeight=Math.round(Math.min(cellWidth*h/w,rows===1?520:300))+title;
   const scale=Math.min(cellWidth/w,(cellHeight-title)/h);
-  const keyRoom=classed||grouped?70:40,height=Math.max(295,rows*cellHeight+(rows-1)*gap+keyRoom+10);
+  const keyRoom=classed||grouped||times.length?70:40,height=Math.max(295,rows*cellHeight+(rows-1)*gap+keyRoom+10);
   const cells=shown.map((panel,i)=>{
     const x0=left+(i%columns)*(cellWidth+gap),y0=10+Math.floor(i/columns)*(cellHeight+gap);
     const cx=x0+cellWidth/2,cy=y0+title+(cellHeight-title)/2;
     const project=(c:Position)=>[cx+(c[0]-(east+west)/2)*cos*scale,cy-(c[1]-(north+south)/2)*scale];
-    const paths=p.features.filter(f=>f.layerName===panel.layer).map(f=>{
+    const own=p.features.filter(f=>f.layerName===panel.layer);
+    if(times.length)own.sort((a,b)=>(b.minutes??0)-(a.minutes??0));
+    const paths=own.map(f=>{
       const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
       const at=classed?classed.classOf(f.value):grouped?grouped.classOf(f.category):null;
-      const fill=classed||grouped?(at===null?FIGURE_ROLE.unknown:(classed??grouped)!.colours[at]):FIGURE_ROLE.unknown;
+      const band=times.length&&f.minutes!==undefined;
+      const fill=band?bandColour(f.minutes!,everyMinute):classed||grouped?(at===null?FIGURE_ROLE.unknown:(classed??grouped)!.colours[at]):FIGURE_ROLE.unknown;
       return `<path data-catchment="${esc(f.id)}"${f.value!==undefined?` data-value="${f.value}"`:''} d="${polys.flat().map(r=>'M'+r.map(c=>project(c).join(',')).join('L')+'Z').join('')}" `
-        +`fill="${fill}" fill-opacity="${at===null&&(classed||grouped)?'.18':'.78'}" fill-rule="evenodd" stroke="${FIGURE_ROLE.quietInk}" stroke-width=".6">`
+        +`fill="${fill}" fill-opacity="${band?1:at===null&&(classed||grouped)?'.18':'.78'}" fill-rule="evenodd" stroke="${FIGURE_ROLE.quietInk}" stroke-width=".6">`
         +`<title>${esc(f.name)}${f.value===undefined?'':` · ${f.value}`}</title></path>`;}).join('');
     return `<g data-map-panel="${esc(panel.layer)}"><rect x="${x0}" y="${y0+title}" width="${cellWidth}" height="${cellHeight-title}" fill="#f7faf8" stroke="${FIGURE_ROLE.quietInk}" stroke-width=".4"/>`
-      +`<text x="${x0}" y="${y0+15}" font-size="14" font-weight="600">${esc(panel.title?.trim()||panel.layer)}</text>${paths}</g>`;
+      +`<text x="${x0}" y="${y0+15}" font-size="14" font-weight="600">${esc(panel.title?.trim()||panel.layer)}</text>${paths}${sitesIn(project)}</g>`;
   }).join('');
   // ONE KEY FOR THE FIGURE, and the limitation said in it: side by side is not a difference, and no panel is right.
   const key=plotKey({...p,features:drawn},classed,esc,grouped,height-10)
     .replace(/(polygon shade: [^<·]*?)(\s*·|<)/i,'$1, one scale for every panel; side by side, not a difference$2');
-  return `<rect width="850" height="${height}" fill="#ffffff"/>${cells}${key}`;
+  const bands=times.map((t,i)=>`<g data-band="${t}"><rect x="${20+i*150}" y="${height-62}" width="16" height="16" fill="${bandColour(t,everyMinute)}" stroke="${FIGURE_ROLE.quietInk}" stroke-width=".6"/>`
+    +`<text x="${42+i*150}" y="${height-49}" font-size="14">Within ${t} min</text></g>`).join('');
+  return `<rect width="850" height="${height}" fill="#ffffff"/>${cells}${bands}${key}`;
 }

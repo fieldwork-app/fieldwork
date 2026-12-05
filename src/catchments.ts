@@ -1,5 +1,6 @@
 import {CRS84_IRI,crsIRIFromName} from './metric-crs.js';
 import {costsWithin} from './network-search.js';
+import {networkParts} from './network-measures.js';
 import {capFacts,networkCaps} from './caps.js';
 import {catchmentSemantics} from './catchment-semantics.js';
 import {buffer as turfBuffer} from '@turf/buffer';
@@ -9,7 +10,7 @@ type ClipPolygon=[number,number][][];
 type ClipMultiPolygon=ClipPolygon[];
 import type {Boundary,PointCollection,PointFeature,Position,WorkflowNode,NodeDefinition} from './types.js';
 import type {Receipt} from './results.js';
-import {geometryBounds} from './study-area.js';
+import {geometryExtent} from './study-area.js';
 import {pointRelation} from './spatial-predicates.js';
 import {prepareEdges} from './network-edges.js';
 
@@ -288,6 +289,15 @@ export function offNetworkSites(value:unknown):OffNetworkSite[]{
   const list=(value as {offNetwork?:unknown})?.offNetwork;
   return Array.isArray(list)?list as OffNetworkSite[]:[];
 }
+/** A SITE WHOSE NEAREST JUNCTION IS IN A PART OF THE NETWORK NOT JOINED TO ITS LARGEST (2026-12-04). It is answered,
+ *  from that junction, and the answer can reach only that part: Goma's general hospital, 30 minutes on foot, reached a
+ *  stub of two junctions over Overture and over Microsoft's detections, and the catchment was a speck nothing explained.
+ *  `junctions` is that part's size; `largestJunctions` the largest part's. */
+export interface DetachedSite {siteId:string;name:string;junctions:number;largestJunctions:number}
+export function detachedSites(value:unknown):DetachedSite[]{
+  const list=(value as {detached?:unknown})?.detached;
+  return Array.isArray(list)?list as DetachedSite[]:[];
+}
 export interface Polygons {kind?:'hexbin';siteSourceNodeId?:string;
   /** What to call this layer where a reader toggles it. A value-classed layer's parts are
    *  ONE layer -- 33 sub-districts shaded by a rate are not 33 things to switch on and off
@@ -318,7 +328,7 @@ export interface Polygons {kind?:'hexbin';siteSourceNodeId?:string;
   /** THE LAYER THE OBSERVATIONS CAME FROM, so a map draws them as that layer, with its symbol (2026-11-27). */
   observationsFrom?:{id:string;label:string};
   /** How a map with no area draws them: their layer's symbol, resolved from Map's settings. */
-  observationSymbol?:{colour:string;size:number;sizeBy?:string};summary?:{records:number;matched:number;unmatched:number;missingLocation:number;multiple:number;valueField:string};snaps?:{siteId:string;nodeId:string;distanceM:number}[];unconnected?:UnconnectedSite[];offNetwork?:OffNetworkSite[]}
+  observationSymbol?:{colour:string;size:number;sizeBy?:string};summary?:{records:number;matched:number;unmatched:number;missingLocation:number;multiple:number;valueField:string};snaps?:{siteId:string;nodeId:string;distanceM:number}[];unconnected?:UnconnectedSite[];offNetwork?:OffNetworkSite[];detached?:DetachedSite[]}
 export const CATCHMENT_TYPES:Record<'voronoi'|'network_input'|'isochrone'|'clip_polygons'|'summarize_points_to_polygon',NodeDefinition>={
   voronoi:{title:'Voronoi catchments',group:'Spatial operations',icon:'◇',color:'teal',description:'Allocate an extent to the nearest site in a metric CRS',inputs:[['area','area'],['sites','points']],output:'polygons'},
   network_input:{title:'Street network',group:'Sources',icon:'⌁',color:'blue',description:'Download OSM by study area or upload a directed graph',inputs:[['area','area']],output:'network'},
@@ -392,7 +402,7 @@ export function validateCatchmentNode(n:WorkflowNode){
     if(n.params.pauseSeconds!==undefined&&(!Number.isFinite(n.params.pauseSeconds)||n.params.pauseSeconds<60||n.params.pauseSeconds>900))throw new Error('Use a 60–900 second pause between OSM requests. 60 is the minimum; it can only be raised.');
     if(n.params.data.nodes.length||n.params.data.edges.length)validateNetwork(n.params.data,n.params.maxNodes);
     if(n.params.marginM!==undefined&&(!Number.isFinite(n.params.marginM)||n.params.marginM<0||n.params.marginM>2000))throw new Error('Use a 0–2,000 metre download margin.');
-    if(n.params.inputMethod!==undefined&&!['osm','file','extract'].includes(n.params.inputMethod))throw new Error('Choose an OSM download, a network file, or an extract on this device.');
+    if(n.params.inputMethod!==undefined&&!['osm','file','extract','overture','detections'].includes(n.params.inputMethod))throw new Error('Choose an OSM download, a network file, an extract on this device, Overture Maps transportation, or a road detections file.');
   }
   if(n.type==='voronoi'||n.type==='isochrone'){if(!Number.isInteger(n.params.zone)||n.params.zone<1||n.params.zone>60||!['north','south'].includes(n.params.hemisphere))throw new Error('Choose a UTM zone 1–60 and hemisphere.');}
   if(n.type==='isochrone'){const p=n.params;if(![p.minutes,p.speedMPerMin,p.bufferM,p.maxSnapM].every(Number.isFinite)||p.minutes<.1||p.minutes>60||p.speedMPerMin<1||p.speedMPerMin>200||p.bufferM<1||p.bufferM>100||p.maxSnapM<0||p.maxSnapM>1000||!['outbound','inbound'].includes(p.direction))throw new Error('Use 0.1–60 minutes, 1–200 m/min, 1–100 m buffer and 0–1,000 m snap limit.');}
@@ -401,7 +411,7 @@ export function validateCatchmentNode(n:WorkflowNode){
 }
 export function metric(zone:number,hemisphere:string){
   const definition=`+proj=utm +zone=${zone} ${hemisphere==='south'?'+south ':''}+datum=WGS84 +units=m +no_defs`,p=proj4('EPSG:4326',definition),central=zone*6-183;
-  return {crs:`EPSG:${hemisphere==='south'?32700+zone:32600+zone}`,forward:(c:Position):Position=>{if(!coordinate(c)||Math.abs(c[0]-central)>6||(hemisphere==='north'?c[1]<0:c[1]>0))throw new Error('Coordinates fall outside this prototype’s UTM zone/hemisphere guard. Choose the appropriate metric CRS.');return p.forward(c);},inverse:(c:Position):Position=>p.inverse(c)};
+  return {crs:`EPSG:${hemisphere==='south'?32700+zone:32600+zone}`,forward:(c:Position):Position=>{if(!coordinate(c)||Math.abs(((c[0]-central)%360+540)%360-180)>6||(hemisphere==='north'?c[1]<0:c[1]>0))throw new Error('Coordinates fall outside this prototype’s UTM zone/hemisphere guard. Choose the appropriate metric CRS.');return p.forward(c);},inverse:(c:Position):Position=>p.inverse(c)};
 }
 const dist=(a:Position,b:Position)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 
@@ -492,7 +502,9 @@ function halfPlane(ring:Position[],a:Position,b:Position){
 export function voronoi(input:PointCollection,area:Boundary,zone:number,hemisphere:string):Polygons{
   const fs=sites(input),m=metric(zone,hemisphere),xy=fs.map(f=>m.forward(f.geometry!.coordinates));
   for(let i=0;i<xy.length;i++)for(let j=0;j<i;j++)if(dist(xy[i],xy[j])<.001)throw new Error('Coincident sites need an explicit merge or tie policy before Voronoi.');
-  const bounds=geometryBounds(area),corners=[[bounds[0],bounds[1]],[bounds[2],bounds[1]],[bounds[2],bounds[3]],[bounds[0],bounds[3]]].map(m.forward);
+  // ACROSS 180° (0.215): the corners of the extent, west greater than east where it crosses, so the envelope is the
+  // area's and not the world's; the projection takes a longitude either side of 180° as the short way round.
+  const bounds=geometryExtent(area),corners=[[bounds[0],bounds[1]],[bounds[2],bounds[1]],[bounds[2],bounds[3]],[bounds[0],bounds[3]]].map(m.forward);
   if(dist(corners[0],corners[2])>50000)throw new Error('Voronoi prototype reporting extent must be under 50 km across.');
   const xs=corners.map(c=>c[0]),ys=corners.map(c=>c[1]),left=Math.min(...xs)-100,right=Math.max(...xs)+100,bottom=Math.min(...ys)-100,top=Math.max(...ys)+100;
   const features:Catchment[]=fs.flatMap((f,i)=>{let ring:Position[]=[[left,bottom],[right,bottom],[right,top],[left,top]];for(let j=0;j<xy.length&&ring.length;j++)if(i!==j)ring=halfPlane(ring,xy[i],xy[j]);return ring.length<3?[]:[{id:f.id,siteId:f.id,name:f.properties.name,geometry:{type:'Polygon' as const,coordinates:[[...ring,ring[0]].map(m.inverse)]}}];});
@@ -663,11 +675,11 @@ export function isochrone(input:PointCollection,network:Network,params:WorkflowN
     // band is empty, which is what bands are for. The largest budget is the only one that can say
     // "nothing at all", and because the budget only grows, its list is the intersection of them.
     const widest=results[results.length-1];
-    return {...results[0],features:results.flatMap(p=>p.features.map(f=>({...f,id:f.siteId+'-t'+f.minutes}))),method:'Cumulative network isochrones: '+params.thresholds.join(', ')+' minutes; '+params.speedMPerMin+' m/min; '+params.bufferM+' m corridor; '+params.direction,notes:[...widest.notes,'Nested thresholds are cumulative, not disjoint time bands.'],unconnected:widest.unconnected,offNetwork:widest.offNetwork};}
+    return {...results[0],features:results.flatMap(p=>p.features.map(f=>({...f,id:f.siteId+'-t'+f.minutes}))),method:'Cumulative network isochrones: '+params.thresholds.join(', ')+' minutes; '+params.speedMPerMin+' m/min; '+params.bufferM+' m corridor; '+params.direction,notes:[...widest.notes,'Nested thresholds are cumulative, not disjoint time bands.'],unconnected:widest.unconnected,offNetwork:widest.offNetwork,...(widest.detached?.length?{detached:widest.detached}:{})};}
   validateNetwork(network);validateCatchmentNode({id:'check',type:'isochrone',params,x:0,y:0});const fs=sites(input,10),m=metric(params.zone,params.hemisphere),coords=new Map(network.nodes.map(n=>[n.id,m.forward(n.coordinates)]));
   const edges=prepareEdges(network,params.direction,m.forward);
   const adjacency=new Map<string,typeof edges>();for(const e of edges){const list=adjacency.get(e.from)||[];list.push(e);adjacency.set(e.from,list);}
-  const snaps:NonNullable<Polygons['snaps']>=[],unconnected:NonNullable<Polygons['unconnected']>=[],offNetwork:NonNullable<Polygons['offNetwork']>=[],notes=['Turf/JSTS corridor buffer in a local azimuthal equidistant projection, 8 quadrant segments. Approximate corridor polygons, not exact travel-time surfaces. Edge time uses supplied length / constant speed. All three segments of the journey are charged: the straight line onto the network (D1), the streets (D2), and the leg off the street at the end (D3), which is the leg the budget still allows up to the stated limit. The region is the whole route buffered, so it narrows to nothing where the time runs out. Both straight legs assume ground that can be crossed, at street speed. Graph extent can truncate reachability. OSM snapshot is not an 1854 street reconstruction.'];
+  const snaps:NonNullable<Polygons['snaps']>=[],unconnected:NonNullable<Polygons['unconnected']>=[],offNetwork:NonNullable<Polygons['offNetwork']>=[],detached:DetachedSite[]=[],parts=networkParts(network),notes=['Turf/JSTS corridor buffer in a local azimuthal equidistant projection, 8 quadrant segments. Approximate corridor polygons, not exact travel-time surfaces. Edge time uses supplied length / constant speed. All three segments of the journey are charged: the straight line onto the network (D1), the streets (D2), and the leg off the street at the end (D3), which is the leg the budget still allows up to the stated limit. The region is the whole route buffered, so it narrows to nothing where the time runs out. Both straight legs assume ground that can be crossed, at street speed. Graph extent can truncate reachability. OSM snapshot is not an 1854 street reconstruction.'];
   const features=fs.map((f,index)=>{onProgress?.(index,fs.length);const origin=m.forward(f.geometry!.coordinates),{node:snap,distanceM:snapDistance}=nearestNetworkNode(network.nodes,coords,origin);
     /* ASSUMPTION, DEGRADING: a site further from the network than `maxSnapM` is NOT excluded. The
        crow-flies walk onto the network is charged anyway and the site is recorded in `offNetwork`,
@@ -693,6 +705,8 @@ export function isochrone(input:PointCollection,network:Network,params:WorkflowN
     if(offNetworkMetres!==undefined)offNetwork.push({siteId:String(f.id),name:String(f.properties.name),
       distanceM:offNetworkMetres,limitM:params.maxSnapM});
     snaps.push({siteId:f.id,nodeId:snap.id,distanceM:snapDistance});
+    if(!parts.inLargest(snap.id))detached.push({siteId:String(f.id),name:String(f.properties.name),
+      junctions:parts.junctionsWith(snap.id),largestJunctions:parts.largestJunctions});
     // D1 IS CHARGED. The walk from the site onto the network comes out of the budget.
     //
     // A route has three segments -- D1 site to nearest node, D2 network distance, D3 last node to
@@ -741,11 +755,15 @@ export function isochrone(input:PointCollection,network:Network,params:WorkflowN
     `${offNetwork.length} of ${fs.length} site${fs.length===1?'':'s'} started further than the ${params.maxSnapM} m snap limit from any street, and ${offNetwork.length===1?'its route was':'their routes were'} charged a straight line to reach one: `
     +offNetwork.map(u=>`${u.name} (${Math.round(u.distanceM)} m off-network)`).join(', ')
     +'. A straight line assumes the ground can be crossed at the declared speed, so those catchments are a lower bound on the journey and reach too far rather than too little.');
+  if(detached.length)notes.unshift(
+    `${detached.length} of ${fs.length} site${fs.length===1?'':'s'} snapped to a junction in a part of the network not joined to its largest part, so ${detached.length===1?'its catchment reaches':'their catchments reach'} only that part: `
+    +detached.map(u=>`${u.name} (a part of ${u.junctions.toLocaleString('en')} junction${u.junctions===1?'':'s'}; the largest has ${u.largestJunctions.toLocaleString('en')})`).join(', ')
+    +'. Look at the streets beside the site: where the part should join the rest, the network needs the link; where it is a path inside a compound, the site may be better placed at its gate.');
   if(unconnected.length)notes.unshift(
     `${unconnected.length} of ${fs.length} site${fs.length===1?'':'s'} ${unconnected.length===1?'has':'have'} no catchment: the leg to the nearest street alone spends the whole ${Math.round(params.minutes*params.speedMPerMin)} m budget. `
     +unconnected.map(u=>`${u.name} (${Math.round(u.distanceM)} m)`).join(', ')
     +'. Any count over these catchments is over the sites that reached something, not over all of them.');
-  return {features,sites:structuredClone(fs),crs:m.crs,method:`Dijkstra ${params.direction}; ${params.minutes} min; ${params.speedMPerMin} m/min; partial edges; D1+D2+D3 buffered, final leg up to ${params.bufferM} m`,notes,snaps,unconnected,offNetwork};
+  return {features,sites:structuredClone(fs),crs:m.crs,method:`Dijkstra ${params.direction}; ${params.minutes} min; ${params.speedMPerMin} m/min; partial edges; D1+D2+D3 buffered, final leg up to ${params.bufferM} m`,notes,snaps,unconnected,offNetwork,...(detached.length?{detached}:{})};
 }
 export function summarizePolygons(input:Polygons,points:PointCollection,params:WorkflowNode<'summarize_points_to_polygon'>['params']):Polygons{
   const features=input.features.map(f=>({...structuredClone(f),count:0,total:0,missingValues:0}));let matched=0,unmatched=0,missingLocation=0,multiple=0;
@@ -777,7 +795,7 @@ export function catchmentReceipt(node:WorkflowNode,value:Polygons|Network,runId:
   // asserts for the mode it was told to assume; this is the mode the graph can actually carry.
   if('nodes' in value&&typeof (value.provenance as Record<string,unknown>|undefined)?.travelMode==='string')
     facts+=`<${entity}> fw:travelMode ${JSON.stringify(String((value.provenance as Record<string,unknown>).travelMode))}.\n`;
-  if('features' in value){facts+=`<${activity}> ${operationCRS?`fw:metricCRS ${JSON.stringify(operationCRS)}; `:''}${conformsTo?`dcterms:conformsTo <${conformsTo}>; `:''}fw:method ${JSON.stringify(operationMethod)}; fw:caveats ${JSON.stringify(value.notes.join(' '))}.\n`;for(const f of value.features){const id=`${entity}:cell:${encodeURIComponent(f.id)}`,wkt='MULTIPOLYGON ('+multi(f.geometry).map(p=>'('+p.map(r=>'('+r.map(c=>c.join(' ')).join(', ')+')').join(', ')+')').join(', ')+')';facts+=`<${entity}> fw:member <${id}>.\n<${id}> a geo:Feature; fw:siteId ${JSON.stringify(f.siteId)}; geo:hasGeometry [ a geo:Geometry; geo:asWKT ${JSON.stringify('<http://www.opengis.net/def/crs/OGC/1.3/CRS84> '+wkt)}^^geo:wktLiteral ].\n`;if(f.minutes!==undefined)facts+=`<${id}> fw:travelTimeMinutes ${f.minutes}.\n`;if(f.count!==undefined)facts+=`<${id}> fw:recordCount ${f.count}; fw:missingValueCount ${f.missingValues}.\n`;}if(value.summary?.valueField)for(const f of value.features)facts+=`<${entity}:cell:${encodeURIComponent(f.id)}> fw:numericTotal ${f.total}.\n`;if(value.summary)facts+=`<${entity}> fw:summary ${JSON.stringify(JSON.stringify(value.summary))}.\n`;if(value.snaps)facts+=`<${activity}> fw:networkSnaps ${JSON.stringify(JSON.stringify(value.snaps))}.\n`;if(value.unconnected?.length)facts+=`<${activity}> fw:unconnectedSiteCount ${value.unconnected.length}; fw:unconnectedSites ${JSON.stringify(JSON.stringify(value.unconnected))}.\n`;if(value.offNetwork?.length)facts+=`<${activity}> fw:offNetworkSiteCount ${value.offNetwork.length}; fw:offNetworkSites ${JSON.stringify(JSON.stringify(value.offNetwork))}.\n`;for(const f of value.features)if(f.offNetworkMetres!==undefined)facts+=`<${entity}:cell:${encodeURIComponent(f.id)}> fw:offNetworkMetres ${f.offNetworkMetres}.\n`;}
+  if('features' in value){facts+=`<${activity}> ${operationCRS?`fw:metricCRS ${JSON.stringify(operationCRS)}; `:''}${conformsTo?`dcterms:conformsTo <${conformsTo}>; `:''}fw:method ${JSON.stringify(operationMethod)}; fw:caveats ${JSON.stringify(value.notes.join(' '))}.\n`;for(const f of value.features){const id=`${entity}:cell:${encodeURIComponent(f.id)}`,wkt='MULTIPOLYGON ('+multi(f.geometry).map(p=>'('+p.map(r=>'('+r.map(c=>c.join(' ')).join(', ')+')').join(', ')+')').join(', ')+')';facts+=`<${entity}> fw:member <${id}>.\n<${id}> a geo:Feature; fw:siteId ${JSON.stringify(f.siteId)}; geo:hasGeometry [ a geo:Geometry; geo:asWKT ${JSON.stringify('<http://www.opengis.net/def/crs/OGC/1.3/CRS84> '+wkt)}^^geo:wktLiteral ].\n`;if(f.minutes!==undefined)facts+=`<${id}> fw:travelTimeMinutes ${f.minutes}.\n`;if(f.count!==undefined)facts+=`<${id}> fw:recordCount ${f.count}; fw:missingValueCount ${f.missingValues}.\n`;}if(value.summary?.valueField)for(const f of value.features)facts+=`<${entity}:cell:${encodeURIComponent(f.id)}> fw:numericTotal ${f.total}.\n`;if(value.summary)facts+=`<${entity}> fw:summary ${JSON.stringify(JSON.stringify(value.summary))}.\n`;if(value.snaps)facts+=`<${activity}> fw:networkSnaps ${JSON.stringify(JSON.stringify(value.snaps))}.\n`;if(value.unconnected?.length)facts+=`<${activity}> fw:unconnectedSiteCount ${value.unconnected.length}; fw:unconnectedSites ${JSON.stringify(JSON.stringify(value.unconnected))}.\n`;if(value.offNetwork?.length)facts+=`<${activity}> fw:offNetworkSiteCount ${value.offNetwork.length}; fw:offNetworkSites ${JSON.stringify(JSON.stringify(value.offNetwork))}.\n`;if(value.detached?.length)facts+=`<${activity}> fw:detachedSiteCount ${value.detached.length}; fw:detachedSites ${JSON.stringify(JSON.stringify(value.detached))}.\n`;for(const f of value.features)if(f.offNetworkMetres!==undefined)facts+=`<${entity}:cell:${encodeURIComponent(f.id)}> fw:offNetworkMetres ${f.offNetworkMetres}.\n`;}
   // WHICH CAPS BOUND THIS RUN, and at what value. A knob's declared number is its default, and
   // the run was governed by whatever it was set to.
   if('nodes' in value)

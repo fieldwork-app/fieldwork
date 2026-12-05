@@ -1,7 +1,7 @@
 {
  "schema": "fieldwork/example-catalog/1",
  "catalogVersion": "0.1.0",
- "updated": "2026-11-28",
+ "updated": "2026-12-04",
  "description": "Curated worked-example repositories. This file is the trust root, on the same terms as widgets/packs.json: an example is admitted only at a full commit SHA, only from a curated owner, and every file it may fetch is pinned by digest here. A branch is never fetched, because a digest pinned against a moving ref verifies nothing.\n\nAn example is a RESOURCE -- a workflow document, data and a provenance record -- and declares no node type, so runtimeFetching: \"none\" in widgets/packs.json does not reach it. That rule governs widget definitions. See docs/experiments/127-examples-as-repositories.md.",
  "governance": {
   "curatedOwners": [
@@ -1241,6 +1241,61 @@
     }
    ],
    "workflowCount": 1
+  },
+  {
+   "id": "urn:fieldwork:example:drc-street-networks",
+   "title": "Street networks: three sources, and routes across a border",
+   "repository": "https://github.com/digital-twin-ph/example-2026-drc-street-networks",
+   "commit": "e9b73c01680e6d5171ca7aaa09a65a75a67d6a9e",
+   "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-drc-street-networks",
+   "licence": {
+    "data": "Street networks from OpenStreetMap (Geofabrik), Overture Maps transportation and Microsoft RoadDetections, all ODbL 1.0, so the project file is distributed under ODbL 1.0; hospitals from OpenStreetMap (ODbL 1.0) and Overture Maps Places (CDLA Permissive 2.0); boundaries from geoBoundaries (ODbL 1.0 and CC BY 3.0 IGO). The repository’s own files are CC0-1.0.",
+    "source": "Geofabrik extracts of the DRC and South Sudan dated 2026-12-04; Overture Maps 2026-11-18.0; Microsoft RoadDetections, Middle Africa; geoBoundaries.",
+    "note": "Each input’s size and digest is in provenance.json."
+   },
+   "description": "Which streets reach Bunia’s and Goma’s general hospitals on foot, from Geofabrik, Overture and Microsoft side by side; and how far, and how long at 40 km an hour, from Bunia to Goma and from Juba across the border to Bunia, by road.",
+   "carries": {
+    "workflow": true,
+    "data": true,
+    "geography": true
+   },
+   "uses": [
+    "isochrone",
+    "map_output",
+    "measure_distance",
+    "network_input",
+    "point_input",
+    "study_area",
+    "table_output"
+   ],
+   "files": [
+    {
+     "path": "fieldwork-project.json.gz",
+     "sha256": "bdbcd81b025a9b3785ae49be092ba247c7f46397b7d4544a9e2df2ac9bcd1617",
+     "bytes": 19770494
+    },
+    {
+     "path": "provenance.json",
+     "sha256": "30b87b7e3a69039f52b50c0749e3e983100ebf7b2039376b2ae5541182d25f2b",
+     "bytes": 3239
+    },
+    {
+     "path": "README.md",
+     "sha256": "4c82c1c4b5e131b6a3becc33f87afe633bf218cc2c75e7a9a2fc47c22b39c458",
+     "bytes": 4623
+    },
+    {
+     "path": "NOTICE.txt",
+     "sha256": "4b9dae0beb6ca1b8cbeabd5e2d1e4568fd489fd178f199e6de5359ee9ad40058",
+     "bytes": 1312
+    },
+    {
+     "path": "LICENSE",
+     "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+     "bytes": 7048
+    }
+   ],
+   "workflowCount": 4
   }
  ]
 }

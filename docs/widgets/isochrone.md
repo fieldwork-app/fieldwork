@@ -72,6 +72,7 @@ stops, which is a property of the extent that was downloaded and not of the trav
 | Example | What it does there |
 | --- | --- |
 | **John Snow · walking catchments** | five-minute walking regions around the eight Soho pumps, drawn as a plot and as an interactive map, with the 1854 deaths counted into them |
+| **Street networks: three sources, and routes across a border** | 10, 20 and 30 minutes on foot from Bunia's and Goma's general hospitals, over each of three street networks |
 
 ## What it will not do
 
@@ -106,6 +107,13 @@ measures the displacement on the example data, and the corridor check rebuilds t
 the stated rule with Shapely.
 
 ## History
+
+### 2026-12-04 · A site on a detached part of the network is named (0.9.0)
+
+A site starts from its nearest junction. When that junction is in a part of the street network that does not join the
+largest part, the site's catchment can reach only that part. Such a site is now named in the alert, as On a detached
+part, with the junctions in its part and in the largest. Goma's general hospital, on foot over Overture and over
+Microsoft's road detections, started from a stub of two junctions.
 
 ### 2026-12-04 · The Preview runs one worker at a time (0.8.1)
 

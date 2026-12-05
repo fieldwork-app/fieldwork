@@ -1,6 +1,6 @@
 # Audit — an independent review of five areas
 
-_Created 2026-12-02 · Updated 2026-12-03_
+_Created 2026-12-02 · Updated 2026-12-04_
 
 An outside review pasted by the practitioner on 2026-12-02 said its earlier findings in five areas were "still live":
 the kernel, the service worker, sealing, the binary parsers and the workers. That earlier list exists nowhere in the
@@ -191,6 +191,62 @@ identity through a reload with the risk written plainly, or stop keeping it.
   intervals, which take differences of it, are unchanged, and the log-likelihood reported is right for an outcome that is
   not whole. A negative outcome was already refused where the row is set. Test:
   `a_poisson_log_likelihood_holds_outcomes_that_are_not_whole`, against R's fitted means.
+
+- **service-worker-3** (2026-12-04, 0.215): install asks for every file with `cache: 'reload'`, and the network-first
+  branch with `cache: 'no-cache'`, so neither takes the browser's HTTP cache's copy of an earlier build. Test:
+  `a-worker-serves-its-own-build.test.mjs`, against the built `sw.js` (every file installed through the HTTP cache
+  before; none after).
+
+- **service-worker-5** (2026-12-04, 0.215): a page whose navigation the cache answered is given the cache's `app.js`
+  and stylesheet; a page the network answered waits for the network's, and falls back to the cache only when it fails.
+  Test: in `a-worker-serves-its-own-build.test.mjs` (the slow page given the new `app.js`, and the fresh page the old,
+  before). Not established: a worker the browser stops between a page and its files forgets which pages the cache
+  answered.
+
+- **service-worker-6**: settled by service-worker-1's fix. Nothing fetched is written to the cache, so it holds the
+  installed `./` and `index.html` and no other address.
+
+- **service-worker-7** (2026-12-04, 0.215): lookups open this worker's own cache rather than searching every cache on
+  the origin. Test: in `a-worker-serves-its-own-build.test.mjs` (another build's cache answered before).
+
+- **parser-8** (2026-12-04, 0.215): a directory, or a tag's value, past the end of the file is said to be damage, naming
+  the tag, rather than a DataView range error. Test: `a-damaged-tiff-says-so.test.mjs` (3 of 3 range errors before).
+
+- **parser-9** (2026-12-04, 0.215): the window's picture is held before decoding (`holdPicture`), and a part the browser
+  cannot hold is said in pixels and megabytes, with what to do. No size is chosen: the browser's own refusal is what is
+  said. Pixels past a short palette are counted and said beside the file's placement. Test:
+  `a-picture-says-what-it-cannot-draw.test.mjs`. Found while writing it: Node on macOS reserved a 3 TB array without
+  complaint, so the test uses a size past any typed array's length.
+
+- **worker-4** (2026-12-04, 0.215): the isochrone worker says it has loaded before anything is copied to it, and the
+  4-second start check ends there. Test: `an-isochrone-start-is-not-its-copy.test.mjs` (a 5-second copy reported as a
+  worker that never started, before).
+
+- **worker-8** (2026-12-04, 0.215): every place the page makes a worker handles `messageerror`. Not done: start checks
+  for the street engine, polygon reader, NetCDF reader and digest, which would be timeouts that refuse, so they wait
+  for the practitioner's decision. Test: `every-worker-hears-an-unreadable-reply.test.mjs`.
+
+- **worker-9** (2026-12-04, 0.215): the reasoner's client moved out of `app.ts` into `src/reasoner-client.ts`: one
+  handler, set once, routes each reply to its call by id; a stopped worker fails every call waiting. Test:
+  `the-reasoner-answers-each-call.test.mjs`.
+
+- **worker-10** (2026-12-04, 0.215): a NetCDF axis with a missing value, or one value throughout, is not a regular grid
+  (`src/regular-axis.ts`). Test: `a-netcdf-axis-is-regular-only-when-it-is.test.mjs`.
+
+- **worker-11** (2026-12-04, 0.215): where there is no Worker, the isochrone and the space-time scan reject rather than
+  throw at the call. Test: `no-worker-still-rejects.test.mjs` (thrown at the call, before).
+
+- **worker-12** (2026-12-04, 0.215): the satellite reader raises the resource-timing buffer at start, since a read is
+  synchronous and the buffer cannot be emptied while it runs, and clears it after each file. Test:
+  `a-satellite-read-counts-every-request.test.mjs` (600 requests counted as 250, before).
+
+- **encryption-4, the path** (2026-12-04, 0.215): a sealed file whose name inside is not the path it lies at is refused,
+  naming both. Test: `a-sealed-file-stays-at-its-path.test.mjs`. **Not done, a question for the practitioner:** who
+  sealed a file is still not proven. The fix would have the saver sign each file's header with their identity's signing
+  key, and the reader check it against the members' signing keys; files sealed before would read as unsigned.
+
+- **encryption-5** (2026-12-04, 0.215): a member's key that is not a key is named at the save and left out; the save
+  goes on for the rest. Test: in `repository-recipients.test.mjs`.
 
 ## What this does not establish
 
