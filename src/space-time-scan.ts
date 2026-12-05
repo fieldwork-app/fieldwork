@@ -293,7 +293,8 @@ export function computeSpaceTimeReplay(points:PointCollection,settings:ScanSetti
   return inWorker(points,settings,true,onProgress) as Promise<ScanReplay>;
 }
 function inWorker(points:PointCollection,settings:ScanSettings,replay:boolean,onProgress?:(done:number,of:number)=>void):Promise<ScanResult|ScanReplay>{
-  if(typeof Worker==='undefined')return Promise.resolve(replay?spaceTimeReplay(points,settings,onProgress):spaceTimeScan(points,settings,onProgress));
+  // Inline where there is no Worker, a failure still a rejection (the independent review, worker-11).
+  if(typeof Worker==='undefined')return new Promise(resolve=>resolve(replay?spaceTimeReplay(points,settings,onProgress):spaceTimeScan(points,settings,onProgress)));
   if(replay)return replayInWorkers(points,settings,onProgress);
   return oneWorker({points,settings},onProgress) as Promise<ScanResult>;
 }
@@ -309,6 +310,7 @@ function oneWorker(message:object,onProgress?:(done:number,of:number)=>void,sign
       if(data.result)resolve(data.result);else reject(new Error(data.error??'The space-time scan failed.'));
     };
     worker.onerror=event=>{clearTimeout(boot);worker.terminate();reject(new Error(event.message||'The space-time scan failed to start.'));};
+    worker.onmessageerror=()=>{clearTimeout(boot);worker.terminate();reject(new Error('The space-time scan\'s answer could not be read. Run it again.'));};
     worker.postMessage(message);
   });
 }

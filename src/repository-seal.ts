@@ -46,13 +46,18 @@ export async function openRepositoryFiles(files:Map<string,string>,identity:{pub
     try{bytes=fromBase64(text);}catch{throw new Error(`${path} on GitHub is not a sealed file Fieldwork can read.`);}
     if(!isSealed(bytes))throw new Error(`${path} on GitHub is not a sealed file Fieldwork can read.`);
     if(!identity)throw new Error('This project is encrypted on GitHub. Open your identity to read it.');
-    try{out.set(plain,dec.decode((await openSealed(bytes,{identity})).bytes));}
+    let opened:Awaited<ReturnType<typeof openSealed>>;
+    try{opened=await openSealed(bytes,{identity});}
     catch(e){
       const message=e instanceof Error?e.message:'';
       throw new Error(/not one this file was sealed for/.test(message)
         ?`This project is encrypted on GitHub, and ${plain} was not saved for your key. Give a member your key (Identity → Your key for encrypted files) so their next save includes you.`
         :`${plain}: ${message}`);
     }
+    // WHERE IT WAS SEALED (the independent review, encryption-4): the name inside is bound to the body; a file moved to
+    // another path would otherwise open as the file it replaced.
+    if(opened.content.name!==plain)throw new Error(`${plain} on GitHub holds ${opened.content.name}, sealed for that path: it was moved, so it is not read. Save the project again from a copy that reads.`);
+    out.set(plain,dec.decode(opened.bytes));
   }
   return out;
 }

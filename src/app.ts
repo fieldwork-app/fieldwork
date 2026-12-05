@@ -87,7 +87,7 @@ import type {WorkflowRun,Receipt,Output,MapRow,PointRow,CoverageValue,TableValue
 import type {CanvasAPI,NodeDescription} from './canvas.js';
 import {fittedNames,refitWhenFontsLoad} from './card-text.js';
 import type {Connection,Edge} from '@xyflow/react';
-import type {ReasonerQuad,ReasoningRequest,ReasoningResponse} from './worker-types.js';
+import {reasoner} from './reasoner-client.js';
 import {element as $,optionalElement,control} from './dom.js';
 import {errorMessage,isRecord,required} from './guards.js';
 import {supersession} from './rulesets.js';
@@ -143,7 +143,7 @@ import {readNotes,WRITE_UP_PARTS,type Note,type WriteUpPart,moveNote,forkMachine
 import {readAuthors,currentIdentity,attestIdentity,setCurrentIdentity,authorLabel,DEVICE_REPOSITORY_FIELDS,readRepository} from './identity.js';
 import {installIdentity,openIdentity,identityUntilLock,signingIdentity,identityKeepOpen} from './identity-ui.js';
 import {openSealDialog,openSealedFile,type SealMember} from './seal-ui.js';
-import {isSealed,readKeyText} from './sealed-file.js';
+import {isSealed,keyText,readKeyText} from './sealed-file.js';
 import {openRepositoryFiles,sealRepositoryFiles,recipientsDigest,holdsSealed,sealable,SEALED_SUFFIX} from './repository-seal.js';
 import {signStatement,verifyStatement,sshPublicKey,keyPublished} from './identity-file.js';
 import {fingerprint} from './sealed-file.js';
@@ -397,7 +397,7 @@ let sharedSignature='';
 /** A backup about to be imported into a shared repository, set by its button and taken by the import. */
 let pendingShare:{repository:NonNullable<Project['repository']>;at:number}|null=null;
 let incompleteShown=false;
-let workflow=EXAMPLE_TEMPLATES.hagelloch(),selected:string|null|undefined='cases',result:WorkflowRun|null=null,runWorkflow:Workflow|null=null,busy=false,dirty=true,runFailed=false,runIncomplete=false,stoppedWhy:{nodeId:string;message:string}|null=null,statuses:Record<string,string>={},history:Workflow[]=[],future:Workflow[]=[],flow:CanvasAPI|null=null,worker:Worker|null=null,seq=0,importNode:string|null=null;
+let workflow=EXAMPLE_TEMPLATES.hagelloch(),selected:string|null|undefined='cases',result:WorkflowRun|null=null,runWorkflow:Workflow|null=null,busy=false,dirty=true,runFailed=false,runIncomplete=false,stoppedWhy:{nodeId:string;message:string}|null=null,statuses:Record<string,string>={},history:Workflow[]=[],future:Workflow[]=[],flow:CanvasAPI|null=null,importNode:string|null=null;
 let toastTimer:ReturnType<typeof setTimeout>|undefined,activeOutputId:string|null=null,tablePage=0,tableAttributePage=0;
 let tableSort:import('./table-output.js').TableSort|undefined;
 let lastRunMs:number|null=null;
@@ -3874,16 +3874,7 @@ async function fillPlacedImages():Promise<void>{
     p.data=data;p.dataRef=digest;
   }
 }
-function reason(input:string):Promise<ReasonerQuad[]>{return new Promise<ReasonerQuad[]>((resolve,reject)=>{
-  if(!worker)worker=new Worker('./build/reasoning-worker.js');const id=++seq;
-  const timeout=setTimeout(()=>{worker?.terminate();worker=null;reject(new Error('Reasoning exceeded 45 seconds. Reduce the dataset and try again.'));},45000);
-  worker.onmessage=({data}:MessageEvent<ReasoningResponse>)=>{if(data.id!==id)return;clearTimeout(timeout);if('error' in data)reject(new Error(data.error));else resolve(data.quads);};
-  // WHAT WENT WRONG, NOT A FILE (2026-11-28): errorMessage reads any Event as a file that would not read, "too large for
-  // this browser tab", which is what the practitioner was told when the reasoner never loaded. An ErrorEvent with a
-  // message is the reasoner stopping mid-run; without one, its script did not arrive.
-  worker.onerror=e=>{clearTimeout(timeout);worker?.terminate();worker=null;
-    reject(new Error(e.message?`The reasoner stopped with an error: ${e.message}`:'The reasoner did not load. Reload the page and run the workflow again.'));};worker.postMessage({id,input} satisfies ReasoningRequest);
-});}
+const reason=reasoner(()=>new Worker('./build/reasoning-worker.js'));
 /** Named after a run: every ruleset this workflow pinned that a newer version supersedes.
  *
  *  The practitioner's instruction of 2026-10-14: "when new versions appear, and a workflow is run
@@ -7145,7 +7136,7 @@ function publishedOnGitHub(m:import('./project-roles.js').ProjectMember):Promise
   return signingKeysPublished.get(at)!;
 }
 const repositoryRecipients=(project:Project,mine:string)=>recipientsOf(project.members??[],mine,confirmedPrints(project.repository),
-  {verify:verifyStatement,print:fingerprint,published:publishedOnGitHub});
+  {verify:verifyStatement,print:fingerprint,published:publishedOnGitHub,readable:async key=>!!await readKeyText(keyText(key))});
 /** A key the person saving vouches for, on this device. */
 async function confirmKey(projectId:string,key:string){
   const project=readProjects().find(p=>p.id===projectId);if(!project?.repository)return;
@@ -7761,12 +7752,12 @@ function renderSharedProject(project:Project|undefined,builtIn:boolean){
       // ENCRYPTED ON GITHUB (the export encryption audit): sealed for the members with a key. Recipients changed, or the
       // files were plain before: every file sealed again. Otherwise only what changed, so a commit shows what changed.
       const repo=current.repository!,sealing=repo.sealed;
-      let send=files,remove:string[]=[],sealedFor:string|undefined,unread:string[]=[],unconfirmed:string[]=[],confirmedKeys:string[]|undefined;
+      let send=files,remove:string[]=[],sealedFor:string|undefined,unread:string[]=[],unconfirmed:string[]=[],unreadable:string[]=[],confirmedKeys:string[]|undefined;
       if(sealing){
         const me=openIdentity()?.sealing;
         if(!me){out.innerHTML='<strong>No.</strong> This project is encrypted on GitHub. Open your identity to save it.';$('#identity-button').click();return;}
         const recipients=await repositoryRecipients(current,me.publicKey),keys=recipients.keys;
-        unread=recipients.without;unconfirmed=recipients.unconfirmed.map(u=>u.name);sealedFor=await recipientsDigest(keys);
+        unread=recipients.without;unconfirmed=recipients.unconfirmed.map(u=>u.name);unreadable=recipients.unreadable;sealedFor=await recipientsDigest(keys);
         confirmedKeys=[...new Set([...confirmedPrints(repo),...await Promise.all(keys.map(fingerprint))])];
         const everything=repo.form!=='sealed'||repo.sealedFor!==sealedFor;
         if(repo.commit&&!changed.length&&!everything){out.textContent='Nothing changed here since last read or saved, so there is nothing to save.';return;}
@@ -7784,9 +7775,10 @@ function renderSharedProject(project:Project|undefined,builtIn:boolean){
       const sent=await fileDigests(files);
       updateRepository(project.id,{commit:done.sha,files:sent,remote:sent,syncedAt:new Date().toISOString(),credential:pick.value||current.repository?.credential,
         form:sealing?'sealed':'plain',...(sealedFor?{sealedFor}:{}),...(confirmedKeys?{confirmedKeys}:{})});
-      if(unread.length||unconfirmed.length)toast(['Saved encrypted.',
+      if(unread.length||unconfirmed.length||unreadable.length)toast(['Saved encrypted.',
         unread.length&&`Not yet able to read it: ${unread.join(', ')}. A member gives their key with This is me, or another member adds it under People.`,
-        unconfirmed.length&&`Not sealed for until you confirm their key under People: ${unconfirmed.join(', ')}.`].filter(Boolean).join(' '),{tone:'warning'});
+        unconfirmed.length&&`Not sealed for until you confirm their key under People: ${unconfirmed.join(', ')}.`,
+        unreadable.length&&`Not sealed for: the key given for ${unreadable.join(', ')} is not a key. Ask them to give it again with This is me.`].filter(Boolean).join(' '),{tone:'warning'});
       ($('#shared-message') as HTMLInputElement).value='';
       renderProjectDetails();
       $('#shared-result').innerHTML=`<strong>Saved.</strong> ${esc(describeChanges(changed))} in one commit: <a href="${esc(done.url)}" target="_blank" rel="noopener">open it on GitHub</a>.`

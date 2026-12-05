@@ -101,6 +101,7 @@ export async function networkInWorker(bytes:Uint8Array,request:ExtractRequest):P
         resolve(data);
       };
       worker.onerror=event=>reject(new Error(event.message||'The street engine worker did not start.'));
+      worker.onmessageerror=()=>reject(new Error('The street engine\'s answer could not be read. Read the network again.'));
       const ring=ringOf(request.boundary);
       // HANDED OVER, NOT COPIED (worker-5, the independent review of 2026-12-02): a copy kept the caller's view intact,
       // which no caller reads again, and held the extract twice, 416 MB more at the largest. The caller's bytes are empty

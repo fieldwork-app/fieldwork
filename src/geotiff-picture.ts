@@ -183,3 +183,30 @@ export function graticuleLines(wgsBox:Box,geographic:string,stepDeg=2.5/60):{val
   for(const lat of g.parallels)out.push({value:lat,along:'parallel',points:Array.from({length:steps+1},(_,i)=>to.forward([box[0]+(box[2]-box[0])*i/steps,lat]) as [number,number])});
   return out;
 }
+
+/** THE WINDOW'S RED, GREEN AND BLUE, held before anything is decoded (the independent review, parser-9): a part too large
+ *  for this browser is said in pixels and megabytes, with what to do, rather than failing as an allocation error. No
+ *  size is chosen here; the browser's own refusal is what is said. */
+export function holdPicture(window:[number,number,number,number],name:string):Uint8Array{
+  const w=window[2]-window[0],h=window[3]-window[1];
+  try{return new Uint8Array(w*h*3);}
+  catch(err){
+    if(!(err instanceof RangeError))throw err;
+    throw new Error(`${name}'s part over the study area is ${w.toLocaleString('en')} by ${h.toLocaleString('en')} pixels, `
+      +`${Math.round(w*h*3/1e6).toLocaleString('en')} MB as a picture, more than this browser could hold. `
+      +'Choose a smaller study area, or a smaller copy of the file.');
+  }
+}
+
+/** ONE BAND THROUGH ITS PALETTE: a TIFF palette holds 16-bit levels, red, then green, then blue; the top 8 bits are kept,
+ *  as geotiff.js kept them. Returns how many pixels name a colour past the palette's end: they are drawn black, and
+ *  the count is said (parser-9). */
+export function paletteRgb(levels:ArrayLike<number>,index:ArrayLike<number>,out:Uint8Array):number{
+  const third=Math.floor(levels.length/3);let past=0;
+  for(let i=0;i<index.length;i++){
+    const k=index[i]!;
+    if(!(k>=0&&k<third)){past++;out[i*3]=0;out[i*3+1]=0;out[i*3+2]=0;continue;}
+    out[i*3]=levels[k]!>>8;out[i*3+1]=levels[third+k]!>>8;out[i*3+2]=levels[2*third+k]!>>8;
+  }
+  return past;
+}

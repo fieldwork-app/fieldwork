@@ -73,6 +73,7 @@ export function fileDigest(blob:Blob,onProgress?:(read:number,of:number)=>void):
       else{const e=new Error(m.error??'The file could not be read.');if(m.name)e.name=m.name;reject(e);}
     };
     worker.onerror=event=>{worker.terminate();reject(new Error(event.message||'The file could not be read.'));};
+    worker.onmessageerror=()=>{worker.terminate();reject(new Error('The digest of the file could not be read back. Choose the file again.'));};
     worker.postMessage({blob});
   });
 }

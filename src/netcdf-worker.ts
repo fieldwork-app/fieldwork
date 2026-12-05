@@ -7,6 +7,7 @@
  *  spaced, and a variable whose shape is exactly [latitude, longitude] (or [1, latitude, longitude], a single time).
  *  Coordinates are where the values sit, so the grid is recorded as point-registered, as a node grid read from a
  *  GeoTIFF is. A fill value, missing value, scale factor and offset are applied as CF says. */
+import {regularAxis} from './regular-axis.js';
 interface Dataset {shape:number[]; dtype:string; metadata:{chunks?:number[]|null; size?:number}; attrs:Record<string,{value:unknown}|undefined>; value:unknown;
   slice(ranges:[number,number][]):ArrayLike<number>}
 interface H5File {keys():string[]; get(path:string):Dataset|null; close():void}
@@ -28,14 +29,7 @@ const numberAttr=(d:Dataset,name:string)=>{const v=Number(first(d.attrs[name]?.v
 const textAttr=(d:Dataset,name:string)=>{const v=first(d.attrs[name]?.value);return typeof v==='string'&&v.trim()?v.trim():null;};
 const axis=(file:H5File,names:string[])=>{const keys=file.keys();const name=keys.find(k=>names.includes(k.toLowerCase()));return name?{name,data:file.get(name)!}:null;};
 
-function regular(values:ArrayLike<number>,label:string):{first:number;step:number}{
-  if(values.length<2)throw new Error(`The ${label} axis has fewer than two values.`);
-  const step=(values[values.length-1]!-values[0]!)/(values.length-1);
-  // Evenly spaced to a millionth of a step at every node: a grid that is not regular has no single cell size.
-  for(let i=1;i<values.length;i++)if(Math.abs(values[i]!-values[0]!-i*step)>Math.abs(step)*1e-6+1e-9)
-    throw new Error(`The ${label} axis is not evenly spaced (at index ${i}), so it is not a regular grid. Only regular latitude-longitude grids are read.`);
-  return {first:values[0]!,step};
-}
+const regular=regularAxis;
 
 function inspect(file:H5File,wanted?:string):NetcdfGrid{
   const lat=axis(file,['latitude','lat']),lon=axis(file,['longitude','lon']);

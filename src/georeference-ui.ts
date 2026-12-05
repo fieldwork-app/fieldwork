@@ -28,7 +28,7 @@ import type {Escape} from './types.js';
 import {openConfigDialog} from './config-dialog.js';
 import {errorHistory,expectedFromOthers,fitPlacement,fitShape,groundMetres,MIN_POINTS,onGuide,type ControlPoint,type GuidePoint,type Placement,type PlacementModel} from './georeference.js';
 import {readWorldFile,turnedCorners,type WorldFile} from './map-image.js';
-import {boxToWgs84,dms,footprintOf,graticuleLines,northUpPixels,northUpPlan,pictureOrValues,printedSheetOf,projectionOf,type Box,type PictureTags} from './geotiff-picture.js';
+import {boxToWgs84,dms,footprintOf,graticuleLines,holdPicture,northUpPixels,paletteRgb,northUpPlan,pictureOrValues,printedSheetOf,projectionOf,type Box,type PictureTags} from './geotiff-picture.js';
 import {TurnedImage} from './turned-image.js';
 
 export interface MapImageDraft {
@@ -493,18 +493,19 @@ export function openMapImageConfig(o:{step:string;initial:MapImageDraft;esc:Esca
 }
 let expect:[number,number]|undefined;
 
-/** A PICTURE'S WINDOW AS RED, GREEN AND BLUE, one byte each: its first three bands, or one band through its palette
- *  (a TIFF palette holds 16-bit levels; the top 8 bits are kept, as geotiff.js kept them). */
-async function pictureRgb(file:File,h:import('./tiff-header.js').TiffHeader,window:[number,number,number,number]):Promise<Uint8Array>{
+/** A PICTURE'S WINDOW AS RED, GREEN AND BLUE, one byte each: its first three bands, or one band through its palette;
+ *  with the count of pixels past a short palette. */
+async function pictureRgb(file:File,h:import('./tiff-header.js').TiffHeader,window:[number,number,number,number]):Promise<{rgb:Uint8Array;pastPalette:number;paletteSize:number}>{
+  const out=holdPicture(window,file.name),n=out.length/3;
   const {openRaster,readCells}=await import('./terrio.js');
   const dataset=await openRaster(file);
   try{
-    const n=(window[2]-window[0])*(window[3]-window[1]),out=new Uint8Array(n*3);
     if(h.photometric===3){
-      const map=await h.value('ColorMap'),levels=Array.isArray(map)?map:[],third=levels.length/3,index=await readCells(dataset,window,1);
-      for(let i=0;i<n;i++){const k=index[i]!;out[i*3]=levels[k]!>>8;out[i*3+1]=levels[third+k]!>>8;out[i*3+2]=levels[2*third+k]!>>8;}
-    }else for(let b=0;b<3;b++){const band=await readCells(dataset,window,b+1);for(let i=0;i<n;i++)out[i*3+b]=band[i]!;}
-    return out;
+      const map=await h.value('ColorMap'),levels=Array.isArray(map)?map:[],index=await readCells(dataset,window,1);
+      return {rgb:out,pastPalette:paletteRgb(levels,index,out),paletteSize:Math.floor(levels.length/3)};
+    }
+    for(let b=0;b<3;b++){const band=await readCells(dataset,window,b+1);for(let i=0;i<n;i++)out[i*3+b]=band[i]!;}
+    return {rgb:out,pastPalette:0,paletteSize:0};
   }finally{try{dataset.free();}catch{/* already gone */}}
 }
 /** A GEOTIFF READ AS A PICTURE (TODO 35): its tags say whether it is one and where it lies; the part over the study area,
@@ -523,7 +524,7 @@ async function readTiffPicture(file:File,near?:[number,number,number,number]):Pr
   const want:Box=near?(()=>{const mx=(near[2]-near[0])*0.25,my=(near[3]-near[1])*0.25;return [near[0]-mx,near[1]-my,near[2]+mx,near[3]+my];})():foot;
   const plan=northUpPlan(tags,projection.proj,want);
   if(!plan)throw new Error(`${file.name} does not cover the study area: it lies from ${dms(foot[0],['E','W'])} to ${dms(foot[2],['E','W'])}, ${dms(foot[1],['N','S'])} to ${dms(foot[3],['N','S'])}.`);
-  const rgb=await pictureRgb(file,h,plan.window);
+  const {rgb,pastPalette,paletteSize}=await pictureRgb(file,h,plan.window);
   const pixels=northUpPixels(tags,projection.proj,plan,rgb);
   const canvas=document.createElement('canvas');canvas.width=plan.width;canvas.height=plan.height;
   canvas.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(pixels),plan.width,plan.height),0,0);
@@ -533,7 +534,8 @@ async function readTiffPicture(file:File,near?:[number,number,number,number]):Pr
   // THE PRINTED SHEET on the sheet's own datum, where its corners are numbered.
   const printed=printedSheetOf(footOnDatum)?.box;
   return {image:{data,width:plan.width,height:plan.height,bytes:file.size,sha256:'',filename:file.name},
-    tags:{world,said:`${projection.said}, read from ${file.name}`,geographic:projection.geographic,datum:projection.datum,...(printed?{printed}:{})}};
+    tags:{world,said:`${projection.said}, read from ${file.name}`
+      +(pastPalette?`; ${pastPalette.toLocaleString('en')} pixels name a colour past its palette of ${paletteSize} and are drawn black`:''),geographic:projection.geographic,datum:projection.datum,...(printed?{printed}:{})}};
 }
 
 /** THE IMAGE CUT TO A BOX in longitude and latitude, by its north-up world file: the rows and columns inside the box, and

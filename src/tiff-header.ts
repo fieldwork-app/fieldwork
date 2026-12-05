@@ -60,9 +60,14 @@ export class TiffHeader {
     const u64=(v:DataView,at:number)=>Number(v.getBigUint64(at,little));
     const ifd=big?u64(view(head),8):view(head).getUint32(4,little);
     const entrySize=big?20:12,countSize=big?8:2;
+    // A DAMAGED FILE IS SAID TO BE (the independent review, parser-8): a directory or value past the file's end was a
+    // DataView range error that named nothing.
+    const damaged=(what:string)=>new Error(`This TIFF is damaged: ${what} past the end of the file. Make or download it again.`);
     let dir=ifd+countSize+entrySize*4096<=head.length?head.subarray(ifd):await read(ifd,countSize);
+    if(dir.length<countSize)throw damaged('its image directory starts');
     const n=big?u64(view(dir),0):view(dir).getUint16(0,little);
     if(dir.length<countSize+n*entrySize)dir=await read(ifd,countSize+n*entrySize);
+    if(dir.length<countSize+n*entrySize)throw damaged(`its image directory, of ${n} entries, ends`);
     const v=view(dir),entries=new Map<number,Entry>();
     for(let i=0;i<n;i++){
       const at=countSize+i*entrySize,tag=v.getUint16(at,little),type=v.getUint16(at+2,little);
@@ -98,7 +103,14 @@ export class TiffHeader {
   async value(name:keyof typeof TAGS|number):Promise<TagValue|undefined>{
     const tag=typeof name==='number'?name:TAGS[name]!,e=this.entries.get(tag);
     if(!e)return undefined;
-    if(!this.loaded.has(tag)){const size=(TYPE_SIZE[e.type]??1)*e.count;this.loaded.set(tag,this.decode(e.type,e.count,await this.read(e.offset,size)));}
+    if(!this.loaded.has(tag)){
+      const size=(TYPE_SIZE[e.type]??1)*e.count,bytes=await this.read(e.offset,size);
+      if(bytes.length<size){
+        const name=Object.keys(TAGS).find(k=>TAGS[k]===tag)??`tag ${tag}`;
+        throw new Error(`This TIFF is damaged: the value of ${name} ends past the end of the file. Make or download it again.`);
+      }
+      this.loaded.set(tag,this.decode(e.type,e.count,bytes));
+    }
     return this.loaded.get(tag);
   }
   /** A tag already read with the directory. */

@@ -459,6 +459,7 @@ export async function areasInWorker(bytes:Uint8Array,request:AreaRequest,
       };
       worker.onerror=event=>reject(new Error(event.message
         ||'The polygon reader worker did not start.'));
+      worker.onmessageerror=()=>reject(new Error('The polygon reader\'s answer could not be read. Read the areas again.'));
       // HANDED OVER, NOT COPIED (worker-5, 2026-12-04), as networkInWorker does: the caller's bytes are empty afterwards.
       const copy=bytes.byteOffset===0&&bytes.byteLength===bytes.buffer.byteLength?bytes:bytes.slice();
       worker.postMessage({bytes:copy.buffer,request},[copy.buffer]);

@@ -113,3 +113,17 @@ export function readAtPoints(file:H5File,reader:ReaderPaths,points:readonly Poin
   const scale=Number(first(qaD.attrs['scale_factor']?.value));
   return {units:typeof units==='string'?units:null,qaScale:Number.isFinite(scale)&&scale>0?scale:1,pixels,tilesRead};
 }
+
+type Timings=Pick<Performance,'getEntriesByType'|'clearResourceTimings'|'setResourceTimingBufferSize'>;
+/** EVERY RANGE REQUEST KEPT (the independent review of 2026-12-02, worker-12): the browser's resource timings hold 250
+ *  entries by default, and a read is synchronous, so the buffer cannot be emptied while it runs. Raised to the most it
+ *  takes, so no request goes uncounted; each file's are cleared once counted. */
+export function keepEveryTiming(perf:Timings):void{perf.setResourceTimingBufferSize(0xFFFFFFFF);}
+/** WHAT A FILE'S READ COST, where the browser can say: the lazy file's range requests are resource entries for its URL. */
+export function readCost(perf:Timings,url:string):{requests:number|null;bytes:number|null}{
+  const base=url.split('?')[0]!;
+  const entries=(perf.getEntriesByType('resource') as PerformanceResourceTiming[]).filter(e=>e.name.split('?')[0]===base);
+  const bytes=entries.reduce((n,e)=>n+(e.encodedBodySize||e.transferSize||0),0);
+  perf.clearResourceTimings();
+  return {requests:entries.length||null,bytes:bytes>0?bytes:null};
+}

@@ -41,6 +41,7 @@ function readOne(url:string,reader:SatelliteReader,points:readonly SamplePoint[]
       const d=event.data as {ok:boolean;error?:string}&Omit<FileReading,'itemId'|'href'|'stream'|'orbit'|'datetime'>;
       if(d.ok)resolve(d);else reject(new Error(d.error??'The file could not be read.'));};
     worker.onerror=event=>{clearTimeout(timer);worker.terminate();reject(new Error(event.message||'The reading worker failed.'));};
+    worker.onmessageerror=()=>{clearTimeout(timer);worker.terminate();reject(new Error('The reading worker\'s answer could not be read.'));};
     worker.postMessage({url,reader,points:points.map(p=>({id:p.id,lon:p.lon,lat:p.lat}))});
   });
 }
