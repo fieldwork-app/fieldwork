@@ -128,6 +128,33 @@ No Kasenyi to Ntoroko crossing, no Tchomia crossing and none of the Kikuube land
 terminals, and no harbour or slipway is tagged anywhere on the lake. A route built on OpenStreetMap alone would find no
 way across the border by water.
 
+**What the African Transport Systems Database holds, 2026-12-05.** Colombo, Pant, Young et al., *Scientific Data*
+13:166 (2026), [doi:10.1038/s41597-025-06483-7](https://www.nature.com/articles/s41597-025-06483-7); data on
+[Zenodo, record 17861120](https://zenodo.org/records/17861120), the latest version, CC BY 4.0; code at
+[nismod/Africa-transport-database](https://github.com/nismod/Africa-transport-database). Its inland waterways
+(`africa_iww_network.gpkg`, 1.6 MB: 1,445 nodes, 1,463 links) and its links between modes (`africa_multimodal.gpkg`,
+2.4 MB) were downloaded with the practitioner's leave and read over the lake's box (29.9 to 31.7 E, 0.9 to 2.6 N):
+
+- **Two ports on the lake, both on the DR Congo shore:** Port de Kasenyi (1.391 N, 30.442 E) and Mahagi port
+  (2.142 N, 31.240 E). Both are recorded as *Republic of Congo*, COG, not the DR Congo, COD, where they are; the
+  database's own road links from them say COD. **No Ugandan port on Lake Albert**: no Ntoroko, Wanseko, Panyimur,
+  Butiaba or Kikuube landing.
+- **The water is a line, not crossings.** 64 links, 424 km, 62 of them from OpenStreetMap waterways (Africa
+  Geoportal), 2 modelled: a line through the lake that joins the Semliki at its south end and the Albert Nile at its
+  north. Each port is joined to it by one modelled link (Kasenyi 13.1 km, Mahagi 9.9 km). The three links that change
+  country do so along that line, not between landings.
+- **No Kasenyi to Ntoroko crossing.** Along the network, Kasenyi to Mahagi is 195.8 km, where the two are about 85 km
+  apart. From Kasenyi the network reaches Masindi port (417.8 km), Jinja (651.7 km) and Juba (598.8 km): it follows the
+  water past Murchison Falls and the Nile's rapids, which no boat passes. A link says water joins, not that it can be
+  travelled.
+- **Road meets water:** each port has a modelled link to the nearest road, Kasenyi 348 m and Mahagi 918 m, marked
+  freight and passenger.
+
+So the database gives the lake's two DR Congo ports and their roads, which Fieldwork could use as the Congolese
+landings; it holds none of the crossings the reports describe, and its connectivity is not navigability. The country
+of the two ports is a defect in the source, worth reporting to its authors. Fieldwork's **Lines** does not read a
+GeoPackage (Points does), so its links would come in only through a conversion or a widget change.
+
 Kasenyi on Lake Albert (DR Congo) is not Kasenyi on Lake George (Uganda); Sebagoro is also spelled Sebigoro.
 
 ## What would answer it
