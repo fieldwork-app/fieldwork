@@ -496,32 +496,12 @@
    "migrationFrom": []
   },
   "network_input": {
-   "version": "0.16.0",
-   "released": "2026-12-04",
+   "version": "0.16.1",
+   "released": "2026-12-05",
    "changes": [
     {
-     "kind": "added",
-     "description": "Overture Maps transportation as a way in: the files that cover the study area found in Overture's STAC catalogue, and only their row groups that do read by range. A junction at each of Overture's connectors; walking and driving read Overture's classes and access rules as the OpenStreetMap filters read tags. Over Bunia, one file of 128, 12.3 MB, 5.8 s in Chromium."
-    },
-    {
-     "kind": "added",
-     "description": "Microsoft's road detections as a way in: the region's .zip, or the .tsv inside, read as a stream on this device; roads joined where they share a vertex; no class, access or direction, so walking and driving read the same roads, both ways. Middle Africa's 494 MB streams in 3.6 s in Node."
-    },
-    {
-     "kind": "changed",
-     "description": "Walking is OSMnx's walk filter whichever way the network comes in: every highway but motor roads, the lifecycle values and indoor ways, with no area and no private service road. The extract's reader already applied it; Overpass and Overture walked a list of fifteen that left out trunk roads, their links, cycleways, bridleways and road. Goma's general hospital reaches the town by its trunk road, and over Overture its 30-minute walk stopped at a stub of two junctions."
-    },
-    {
-     "kind": "added",
-     "description": "The Result states the network's own measures, as OSMnx defines them: junctions where three or more streets meet, dead ends, and the share of the street length in the largest connected part, of how many."
-    },
-    {
-     "kind": "added",
-     "description": "More than one .osm.pbf extract, one per country, for a study area across a border: each read with every node kept, joined where they share OpenStreetMap nodes, then the chains between junctions collapsed. Central Equatoria and Ituri from South Sudan’s and the DRC’s files: 132,728 junctions in 32 s in Chromium, the page’s heap at most 489 MB."
-    },
-    {
      "kind": "fixed",
-     "description": "A study area of several parts is clipped to their union. The parts were read even-odd, so where two overlapped the streets in the overlap were cut out."
+     "description": "A published extract is read a block at a time where it sits, and only the part the street engine keeps from the box, the roads with a node in it and those nodes, is copied into the engine. Read whole, the file had to fit the engine's 4 GB, and Africa's 7.98 GB extract could not be read at all. Over the box of Haut-Uélé, Ituri, Western and Central Equatoria, driving: 254,499 junctions in 229 s in Chromium. A failure names the file and its size."
     }
    ],
    "breaking": false,

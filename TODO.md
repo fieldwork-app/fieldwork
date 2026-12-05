@@ -406,6 +406,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      the time, peak heap and junctions as found, with no cap added (limits-are-discovered). Whether the box's driving
      network fits a tab is not known: it takes in much of the CAR, Uganda, Rwanda, Burundi, Congo and Sudan. In the same
      pass the failure states the file's size.
+     **Done 2026-12-05**, without rebuilding the engine: `src/pbf-thin.ts` reads the file a block at a time and writes the
+     part of it the engine keeps from the box, the roads with a node in it and those nodes, and the engine builds the same
+     network from that part as from the whole file (Rwanda, walking and driving, the same nodes and edges). The box is the
+     border provinces (the practitioner, 2026-12-05: *"use a bounding box that only covers border provinces for COD and
+     SSD"*): Haut-Uélé and Ituri, Western and Central Equatoria, 26.29 to 32.17 E, 0.58 to 6.80 N; Lower Uele stops 34 km
+     short of the border. Driving: 254,499 junctions in 229 s in Chromium. Walking: the engine runs out of its 4 GB
+     building the graph, as it did over Ituri alone in experiment 129. Not done: a walking network that size, which would
+     need the box read in parts and joined, as two extracts are joined at a border.
   5. **Networks: moved to 0.215** (the practitioner, 2026-12-04: *"Move it to 0.215"*); see 0.215 above.
   6. **0.218, worked examples, deeper.** **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
      example just for visualizations, e.g., vega-lite examples ... This will also help improve and expand the

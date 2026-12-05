@@ -3,6 +3,13 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.216.0 — 2026-12-05
+
+- **Street network reads a continent's extract** a block at a time where it sits. Only the roads with a node in the
+  study area's box, and those nodes, go to the street engine, which builds the same network from them as from the
+  whole file. Africa's 7.98 GB extract, over Haut-Uélé, Ituri, Western and Central Equatoria, driving: 254,499
+  junctions in 229 s. A failure names the file and its size (0.16.1).
+
 ## 0.215.0 — 2026-12-04
 
 - **Routes across a border:** from Juba Teaching Hospital to Bunia's general hospital, 520.8 km by road, in the

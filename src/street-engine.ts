@@ -4,6 +4,7 @@ import type {Boundary} from './types.js';
 import {partsTogether} from './spatial-predicates.js';
 import type {Network, NetworkTravelMode} from './catchments.js';
 import {geometryBounds} from './study-area.js';
+import {sizeWords} from './pbf-thin.js';
 
 /** A STREET NETWORK FROM A FILE THE PRACTITIONER ALREADY HOLDS.
  *
@@ -84,22 +85,23 @@ export async function loadEngine(fetcher:typeof fetch=fetch):Promise<Engine>{
   return engine;
 }
 
-/** Build a network for `request.boundary` from `bytes`, a published .osm.pbf.
+/** Build a network for `request.boundary` from `file`, a published .osm.pbf.
  *
- *  The extract is copied into the module's memory, which is the only way in:
- *  wasm32 has no filesystem. It is read twice — the ways first, so only the
- *  nodes a road refers to are kept — and both passes drop anything outside the
- *  study area. */
+ *  READ IN PIECES (0.216): the file is read a block at a time where it sits, and only the part of it the engine would
+ *  keep from the box -- the roads with a node in it, and those nodes -- is copied into the engine's memory, which is the
+ *  only way in: wasm32 has no filesystem. Handed the whole file, the engine's 4 GB stopped Africa's 7.98 GB extract
+ *  before a single block was read (src/pbf-thin.ts). The engine reads that part twice, the ways first, and drops anything
+ *  outside the study area. */
 /** THE SAME WORK, OFF THE MAIN THREAD. Twenty to thirty seconds of synchronous WebAssembly is
  *  twenty to thirty seconds in which the page answers nothing, and Chrome offers to kill it. The
- *  extract is TRANSFERRED to the worker rather than copied, and the graph is transferred back, so
- *  neither crossing duplicates the bytes. */
-export async function networkInWorker(bytes:Uint8Array,request:ExtractRequest):Promise<Network>{
-  const size=bytes.length,{nodes,edges,junctions}=await flatInWorker(bytes,request);
-  return networkFromBuffers(nodes,edges,request,size,junctions);
+ *  file is handed to the worker as a File, which is a reference to it and not its bytes, and the
+ *  graph is transferred back. */
+export async function networkInWorker(file:Blob,request:ExtractRequest):Promise<Network>{
+  const {nodes,edges,junctions}=await flatInWorker(file,request);
+  return networkFromBuffers(nodes,edges,request,file.size,junctions);
 }
 /** The engine's answer as it comes back, three numbers per node and per edge, for joining several extracts. */
-export async function flatInWorker(bytes:Uint8Array,request:ExtractRequest):Promise<FlatGraph&{junctions:number}>{
+export async function flatInWorker(file:Blob,request:ExtractRequest):Promise<FlatGraph&{junctions:number}>{
   const worker=new Worker('./build/street-engine-worker.js');
   const [west,south,east,north]=geometryBounds(request.boundary);
   const margin=(request.marginM??0)/metresNorth((south+north)/2);
@@ -113,15 +115,10 @@ export async function flatInWorker(bytes:Uint8Array,request:ExtractRequest):Prom
       worker.onerror=event=>reject(new Error(event.message||'The street engine worker did not start.'));
       worker.onmessageerror=()=>reject(new Error('The street engine\'s answer could not be read. Read the network again.'));
       const ring=ringOf(request.boundary);
-      // HANDED OVER, NOT COPIED (worker-5, the independent review of 2026-12-02): a copy kept the caller's view intact,
-      // which no caller reads again, and held the extract twice, 416 MB more at the largest. The caller's bytes are empty
-      // afterwards; a view onto part of a larger buffer is still copied, so only its own bytes go.
-      const copy=bytes.byteOffset===0&&bytes.byteLength===bytes.buffer.byteLength?bytes:bytes.slice();
-      worker.postMessage({engineUrl:new URL(ENGINE_URL,location.href).href,bytes:copy.buffer,
+      worker.postMessage({engineUrl:new URL(ENGINE_URL,location.href).href,file,
         bounds:[west-margin,south-margin,east+margin,north+margin],ring,mode:request.mode,
         everyNode:request.everyNode,
-        walkSpeedKph:request.walkSpeedMPerMin?request.walkSpeedMPerMin*60/1000:undefined},
-        [copy.buffer]);
+        walkSpeedKph:request.walkSpeedMPerMin?request.walkSpeedMPerMin*60/1000:undefined});
     });
     return {nodes,edges,junctions};
   }finally{worker.terminate();}
@@ -159,7 +156,7 @@ export function networkFromBuffers(flatNodes:Float64Array,flatEdges:Float64Array
  *  The licence travels with it: ODbL requires attribution and this is where a
  *  practitioner meets it. */
 export function extractSource(request:ExtractRequest,bytes:number,junctions:number):string{
-  return `OpenStreetMap ${request.mode} network, read from a ${(bytes/1e6).toFixed(0)} MB published `
+  return `OpenStreetMap ${request.mode} network, read from a ${sizeWords(bytes)} published `
     +`.osm.pbf extract on this device and clipped to the study area; ${junctions.toLocaleString('en')} `
     +`junctions${request.everyNode?' with every node kept':' with chains between junctions collapsed'}. `
     +`© OpenStreetMap contributors, ODbL 1.0. Built by the street engine in this build `
@@ -169,7 +166,7 @@ export function extractSource(request:ExtractRequest,bytes:number,junctions:numb
 /** What a network read from several extracts is: each file named, how they were joined. */
 export function extractsSource(request:ExtractRequest,files:readonly {name:string;bytes:number}[],junctions:number):string{
   return `OpenStreetMap ${request.mode} network, read from ${files.length} published .osm.pbf extracts on this device `
-    +`(${files.map(f=>`${f.name}, ${(f.bytes/1e6).toFixed(0)} MB`).join('; ')}) and clipped to the study area; each read with `
+    +`(${files.map(f=>`${f.name}, ${sizeWords(f.bytes)}`).join('; ')}) and clipped to the study area; each read with `
     +`every node kept, joined where they share OpenStreetMap nodes, and the chains between junctions collapsed, leaving `
     +`${junctions.toLocaleString('en')} junctions. Nearby junctions are not merged, as they are when one extract is read. `
     +`© OpenStreetMap contributors, ODbL 1.0. Built by the street engine in this build (see vendor/street-engine-NOTICE.txt). `
