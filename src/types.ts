@@ -210,7 +210,10 @@ export type AreaParams = {source:'drawn'; label:string; selectionMode:'bbox'|'po
    *  release, as the SIMPLIFIED outline: 339 KB for DR Congo against 2.4 MB, and a context line needs no more. It is
    *  drawn, never measured against: nothing clips, counts or joins to it, and it carries its own licence because the
    *  country's terms are not the province's to inherit. */
-  countryOutline?:{geometry:Boundary; provenance:BoundaryProvenance};
+  countryOutline?:{geometry:Boundary; provenance:BoundaryProvenance;
+    /** An area across a border (0.216): the other countries' outlines, each with its own licence, in the order the
+     *  area states them. Their parts follow the first country's in `geometry`. */
+    others?:BoundaryProvenance[]};
 } & {revisions?:AreaRevision[]; boundary?:BoundaryProvenance; drawnBy?:DrawnBy; /** The key the outline and its revisions are kept under in the payload store; written on save, read only by storage. */ areaRef?:string};
 export interface Exclusion {sourceNodeId:string; featureId:string; signature:string; reason:string}
 export type AreaUnit = 'm2'|'km2'|'ha'|'ft2'|'acre'|'mi2';
@@ -663,9 +666,9 @@ export interface ParamsByType {
    *  receipt: the practitioner, 2026-10-21, *"Thresholds are knobs and settings should show up in
    *  N3 receipts."* `decisions` holds the review band's human answers, each pinned to a signature
    *  of the pair it was made about, so editing either record lapses the judgement. */
-  deduplicate_points:{label:string; pointInputCount?:number; nameField:string;
+  deduplicate_records:{label:string; pointInputCount?:number; nameField:string;
     /** What the records are. Absent means points, as every workflow before 2026-11-02. */
-    format?:'points'|'table'; blockColumns?:string[]; compareColumns?:string[];
+    format?:'points'|'table'; blockColumns?:string[]; blockMatch?:'exact'|'folded'; compareColumns?:string[];
     nameMatch:import('./deduplicate-points.js').NameMatch; fuzzyThreshold:number;
     blockDistanceM:number; nearDistanceM:number; matchThreshold:number; reviewThreshold:number;
     decisions:import('./deduplicate-points.js').PairDecision[]};
@@ -788,6 +791,8 @@ export interface ParamsByType {
      *  to pick out. It is a checkbox rather than a rule because a map on a pale ground, or one
      *  going into a printed figure, may not want it. */
     markHalo?:boolean;
+    /** How the country outline a study area carries is drawn here (0.216): line, thickness, colour, shade. */
+    outlineStyle?:import('./outline-style.js').OutlineStyle;
     /** Where a `tile-extract` basemap came from. The spec travels; the tiles stay on the device. */
     tileExtract?:import('./tile-extract.js').TileExtractSpec;
     /** Which attribute names a polygon part where a reader clicks it. The key stays what joins it. */
@@ -860,8 +865,8 @@ export type RecontractedNodeType='reproject';
  *  which refuses. Each entry is a public identifier that can never be removed, only kept
  *  resolving -- which is why the naming convention treats a name as a commitment made at D1 time
  *  and not a label adjusted later. */
-export type RenamedNodeType='samples'|'nearest'|'observations'|'area'|'summarize_polygons'|'hex_aggregate';
-export const RENAMED_NODE_TYPES:Record<RenamedNodeType,NodeType>={samples:'point_grid',nearest:'measure_distance',observations:'point_input',area:'study_area',summarize_polygons:'summarize_points_to_polygon',hex_aggregate:'aggregate_points_to_h3_cell'};
+export type RenamedNodeType='samples'|'nearest'|'observations'|'area'|'summarize_polygons'|'hex_aggregate'|'deduplicate_points';
+export const RENAMED_NODE_TYPES:Record<RenamedNodeType,NodeType>={samples:'point_grid',nearest:'measure_distance',observations:'point_input',area:'study_area',summarize_polygons:'summarize_points_to_polygon',hex_aggregate:'aggregate_points_to_h3_cell',deduplicate_points:'deduplicate_records'};
 
 /** `carriedExclusions` is what a retirement could not translate. `coverage_check` let a reviewer
  *  exclude a record BY JUDGEMENT with a written reason; `clip_points_to_area`, which replaces its

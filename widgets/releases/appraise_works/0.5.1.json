@@ -1,0 +1,101 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:appraise_works",
+ "version": "0.5.1",
+ "nodeType": "appraise_works",
+ "title": "Appraise works",
+ "released": "2026-12-05",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['appraise_works']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "Decisions are kept on the step, by digest under appraisalRef: each with the work, the stage, include or exclude, the criteria named, words, who and when. A decision is refused with no identity open; a full-text decision before inclusion on title and abstract; a full-text exclusion with neither criterion nor words. A work's classes are kept the same way, each with who and when, from the class table on the classes input; the step gives each work one class or any number (classMode), and a class not in the table is refused."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "works",
+    "type": "table"
+   },
+   {
+    "name": "classes",
+    "type": "table"
+   }
+  ],
+  "output": "table",
+  "optionalInputs": [
+   "classes"
+  ],
+  "note": "A table of works in, as Find literature for each term gives (a work column, and the works whole where the search carried them); the same works out with their decisions at each stage and where each stands, or the included only. Optionally a class table on classes (class_id, class_name, class_description); with one connected, each work's classes in force are added as classes and class_ids."
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:Appraisal",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Partial: every term the receipt asserts is declared in ontology/fieldwork.ttl; no widget-specific SHACL shape checks the result. The activity carries the counts a PRISMA 2020 flow needs and each person who decided.",
+  "emits": {
+   "classes": [
+    "Appraisal"
+   ],
+   "properties": [
+    "assessedInFullCount",
+    "awaitingFullTextCount",
+    "classCount",
+    "classifiedCount",
+    "excludedAtFullTextCount",
+    "excludedAtTitleAbstractCount",
+    "includedCount",
+    "notRetrievedCount",
+    "notScreenedCount",
+    "personName",
+    "screenedCount",
+    "soughtForRetrievalCount",
+    "workCount"
+   ]
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/appraise-config.ts",
+   "src/appraise-ui.ts",
+   "src/appraise-works.ts",
+   "src/config-dialog.ts",
+   "src/core.ts",
+   "src/full-text-jats.ts",
+   "src/full-text.ts",
+   "src/run-tables.ts",
+   "src/types.ts"
+  ],
+  "definition": "src/appraise-works.ts"
+ },
+ "changes": [
+  {
+   "kind": "fix",
+   "description": "A work with no title is listed as No title given, with its key, where the list showed an empty line."
+  },
+  {
+   "kind": "changed",
+   "description": "With One class a work, the classes are a list to choose from, the chosen class's description under it; with Any number of classes, a box for each."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "APPRAISE WORKS (2026-11-30). tests/appraise-works.test.mjs: a decision appended, changed and read back with its history; refused with no identity, before inclusion, and at full text with no reason; the PRISMA counts, an undecided work never excluded; every work or the included only. tests/appraise-works.browser.mjs: decided in the full-screen dialog with an identity open, applied, run. Node; Chromium. 0.2.1: Its test failed first; see the History entry. Chromium, 2026-12-04. tests/run-and-view-in-result.browser.mjs failed before the change (inspector-5); Chromium, 2026-12-04. 0.3.0: Its test failed first; see the History entry. Chromium, 2026-12-04. 0.4.0: tests/kept-passages-reach-notes.browser.mjs failed first; Chromium, 2026-12-04. 0.5.0: the classes tests in tests/appraise-works.test.mjs failed first; Node, 2026-12-04. 0.5.1: tsc; the Appraise works browser tests; Chromium, 2026-12-05."
+ }
+}

@@ -6,30 +6,19 @@
  *  nothing, and Chrome offers to kill it: *"PBF file upload works, with a transient Wait or Kill
  *  page warning from Chrome"*, 2026-10-22. The work is unchanged; only where it runs is.
  *
- *  The extract crosses as a transferred ArrayBuffer, so the 416 MB is moved and not copied, and
- *  the graph comes back as two flat Float64Arrays, which are transferred the same way. Nothing is
- *  structured-cloned object by object in either direction. */
+ *  The extract crosses as a File, a reference to it on the device, and is read here a block at a time; only the part in
+ *  the box is held (0.216, src/pbf-thin.ts). The graph comes back as two flat Float64Arrays, which are transferred.
+ *  Nothing is structured-cloned object by object in either direction. */
 import type {NetworkTravelMode} from './catchments.js';
+import {thinExtract,sizeWords} from './pbf-thin.js';
+import {buildInParts,EngineStopped,type Built} from './extract-parts.js';
+import {buildWith} from './engine-build.js';
 
-interface Engine {
-  memory:WebAssembly.Memory;
-  alloc(length:number):number;
-  set_bbox(west:number,south:number,east:number,north:number):void;
-  set_polygon(pointer:number,values:number):void;
-  set_two_pass(on:number):void;
-  set_retain_all(on:number):void;
-  set_walk_speed_kph(kph:number):void;
-  install_panic_hook():void;
-  graph_from_pbf(pointer:number,length:number,drive:number):number;
-  export_nodes():number; node_values():number;
-  export_edges():number; edge_values():number;
-  drop_graph():void; drop_buffers():void;
-  panic_ptr():number; panic_len():number;
-}
 
 export interface ExtractRequestMessage {
   engineUrl:string;
-  bytes:ArrayBuffer;
+  /** The extract where it sits: a File is a reference, and only the part in the box is ever read into memory. */
+  file:Blob;
   bounds:[number,number,number,number];
   /** The study area itself: [lon,lat,...] with (NaN,NaN) between rings. */
   ring?:Float64Array;
@@ -43,9 +32,12 @@ export interface ExtractReplyMessage {
   nodes?:Float64Array;
   edges?:Float64Array;
   junctions?:number;
+  /** How many parts the network was built in: 1 when the box was built whole. */
+  parts?:number;
+  /** Whether the chains were collapsed by Fieldwork's join rather than by the engine. */
+  joinedHere?:boolean;
 }
 
-const address=(value:number):number=>value>>>0;
 const say=(phase:string)=>(self as unknown as Worker).postMessage({phase} as ExtractReplyMessage);
 
 self.onmessage=async(event:MessageEvent<ExtractRequestMessage>)=>{
@@ -53,48 +45,21 @@ self.onmessage=async(event:MessageEvent<ExtractRequestMessage>)=>{
   try{
     const response=await fetch(request.engineUrl);
     if(!response.ok)throw new Error('The street engine could not be read from this build.');
-    const {instance}=await WebAssembly.instantiate(await response.arrayBuffer(),{});
-    const engine=instance.exports as unknown as Engine;
-    engine.install_panic_hook();
+    const module=await WebAssembly.compile(await response.arrayBuffer());
 
-    const bytes=new Uint8Array(request.bytes);
-    say(`Reading ${(bytes.length/1e6).toFixed(0)} MB of extract…`);
-    const pointer=address(engine.alloc(bytes.length));
-    new Uint8Array(engine.memory.buffer,pointer,bytes.length).set(bytes);
-    const [west,south,east,north]=request.bounds;
-    engine.set_bbox(west,south,east,north);
-    // THE AREA, not the box around it. The box is kept because it rejects most of a country in two
-    // comparisons; the ring decides the rest.
-    if(request.ring?.length){
-      const ringPointer=address(engine.alloc(request.ring.length*8));
-      new Float64Array(engine.memory.buffer,ringPointer,request.ring.length).set(request.ring);
-      engine.set_polygon(ringPointer,request.ring.length);
-    }else engine.set_polygon(0,0);
-    engine.set_two_pass(1);
-    engine.set_retain_all(request.everyNode?1:0);
-    if(request.walkSpeedKph)engine.set_walk_speed_kph(request.walkSpeedKph);
-
-    say('Building the street network…');
-    let junctions=0;
-    try{junctions=engine.graph_from_pbf(pointer,bytes.length,request.mode==='driving'?1:0);}
+    const {bytes}=await thinExtract(request.file,{bounds:request.bounds,onPhase:say});
+    say(`Building the street network from the ${sizeWords(bytes.length)} of it in the box…`);
+    let built:Built&{parts:number;joinedHere:boolean};
+    try{built=await buildInParts(bytes,request.bounds,!!request.everyNode,(b,every)=>buildWith(module,{...request,driving:request.mode==='driving'},b,every),say);}
     catch(error){
-      const message=(()=>{try{
-        return new TextDecoder().decode(new Uint8Array(engine.memory.buffer,
-          address(engine.panic_ptr()),address(engine.panic_len())));
-      }catch{return '';}})();
-      throw new Error(`The street engine stopped while reading this extract${
-        message?`: ${message.split('\n').pop()}`:''}. Nothing was changed. A smaller study area, `
-        +`or the other travel mode, may get through.`);
+      if(error instanceof EngineStopped)throw new Error(`${error.message} Nothing was changed. A smaller study area, `
+        +'or the other travel mode, may get through.');
+      throw error;
     }
-    if(junctions<0)throw new Error('That file could not be read as an OpenStreetMap extract (.osm.pbf), so nothing was changed.');
-    if(junctions===0)throw new Error('The extract holds no streets of this kind inside the study area. '
+    if(built.junctions===0)throw new Error('The extract holds no streets of this kind inside the study area. '
       +'Check the area, the travel mode, and that the extract covers this part of the world.');
-
-    say(`Taking ${junctions.toLocaleString('en')} junctions out…`);
-    const nodes=new Float64Array(engine.memory.buffer,address(engine.export_nodes()),address(engine.node_values())).slice();
-    const edges=new Float64Array(engine.memory.buffer,address(engine.export_edges()),address(engine.edge_values())).slice();
-    engine.drop_graph();engine.drop_buffers();
-    (self as unknown as Worker).postMessage({nodes,edges,junctions} as ExtractReplyMessage,
+    const {nodes,edges,junctions,parts,joinedHere}=built;
+    (self as unknown as Worker).postMessage({nodes,edges,junctions,parts,joinedHere} as ExtractReplyMessage,
       [nodes.buffer,edges.buffer]);
   }catch(error){
     (self as unknown as Worker).postMessage({error:error instanceof Error?error.message:String(error)} as ExtractReplyMessage);

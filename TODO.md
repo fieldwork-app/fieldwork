@@ -27,10 +27,16 @@ scarce. Not to get everything working perfectly.
 Read against that, the items below do not all serve the same people, and two
 tensions are worth seeing before choosing what to do next.
 
-**Reaches a practitioner in the field, offline.** Fieldwork itself precaches and
-reports *Available offline*. A user manual shipped with it would too. Widget
-correctness reaches them indirectly and certainly: they rely on the widget being
-right and will never run the notebook that checks it.
+**Reaches a practitioner in the field, by a planned flow.** Fieldwork does not
+promise offline use. Work goes offline only after it is planned for: while
+connected, the application is cached and what the project needs is downloaded,
+then the work can continue without a connection. Collaboration and anything that
+needs an API service wait for a connection (the practitioner, 2026-12-05: *"Plan
+for and pre-cache, download assets when connectivity is available, then go
+offline. Reserve collaborative activities or those that require API services for
+when connectivity is available."*). The manual is cached with the application.
+Widget correctness reaches them indirectly and certainly: they rely on the widget
+being right and will never run the notebook that checks it.
 
 **Written for people with connectivity, and that is correct.** The Validation
 Lab is for Fieldwork developers and contributors, who work where there is a
@@ -380,7 +386,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      thick over a faint network (0.52.0). Juba Teaching Hospital to Bunia's general hospital: 520.8 km, 13 h at 40 km an hour, in Chromium. Not done: a
      street's bends where chains were collapsed (routes are drawn junction to junction); speeds by road class; the units
      a route crosses, as the HELINA workshop lists the parishes; a lab check against OSMnx's `shortest_path`.
-  4. **0.216, the literature as data.** Works with no ISSN typed by venue and work, in one table (item 5 below);
+  4. **0.216, the literature as data.** What was still open on 2026-12-05 moved to 0.217 (the practitioner: *"Open 0.216
+     goes to 0.217"*): works with no ISSN, experiment 240's tables and figures, the DRC Ebola example's Find literature
+     workflow, public transport networks, and Map's display options for the context country outline. As first written: Works with no ISSN typed by venue and work, in one table (item 5 below);
      experiment 240's tables and figures in the full text (its step 4 moved to 0.214); the DRC Ebola
      example's Find literature workflow ("After the open-access example is solid", below). **Classifying works in Appraise works**: moved to 0.215 (see there).
      **Public transport networks** (the practitioner, 2026-12-04, for 0.216, passing on another assistant's answer to
@@ -406,7 +414,53 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      the time, peak heap and junctions as found, with no cap added (limits-are-discovered). Whether the box's driving
      network fits a tab is not known: it takes in much of the CAR, Uganda, Rwanda, Burundi, Congo and Sudan. In the same
      pass the failure states the file's size.
+     **Done 2026-12-05**, without rebuilding the engine: `src/pbf-thin.ts` reads the file a block at a time and writes the
+     part of it the engine keeps from the box, the roads with a node in it and those nodes, and the engine builds the same
+     network from that part as from the whole file (Rwanda, walking and driving, the same nodes and edges). The box is the
+     border provinces (the practitioner, 2026-12-05: *"use a bounding box that only covers border provinces for COD and
+     SSD"*): Haut-Uélé and Ituri, Western and Central Equatoria, 26.29 to 32.17 E, 0.58 to 6.80 N; Lower Uele stops 34 km
+     short of the border. Driving: 254,499 junctions in 229 s in Chromium. Walking ran the engine out of its 4 GB, as
+     over Ituri alone in experiment 129; then the box in parts (the practitioner, 2026-12-05: *"For splitting the box,
+     yes for 0.216"*), `src/extract-parts.ts`: built again with every node kept, which the engine managed where it could
+     not collapse the chains, and halved where even that stops, joined on node ids. 623,275 junctions in 327 s in
+     Chromium, kept in a normal profile; a throwaway profile's storage could not hold the 165.9 MB network. Found on the
+     way: the network was read out of the engine's memory before the export grew it ("detached ArrayBuffer"), fixed.
+     **The country outline of every country** (the practitioner, 2026-12-05, of Add over the COD and SSD border
+     provinces): an area across a border was outlined only for the country last added. **Done 2026-12-05**, Study area
+     0.17.1. Then **display options for the context country outline**, in Map only (the practitioner, 2026-12-05: *"we
+     should probably provide options for display - dashed, solid, thick, thin, color, shade. The choice selected by the
+     user depends on basemap used, and whether map is static or interactive."*), for static and interactive maps.
+     **Save the network to this device** (the practitioner, 2026-12-05, reading Overture roads over the border
+     provinces: *"is it possible to save the extract to computer to save time and reuse the extract everytime?"*;
+     *"Add to 0.216"*). A network read in Street network is kept in the browser's storage and in an exported workflow,
+     not as a file of its own. A button in Street network saves the network it holds as a file on this device, which
+     **Network file** reads back with its sources and licence, in any workflow, without reading the source again. **Done 2026-12-05**, Street network 0.17.0. A saved file's node ceiling is read as saved, with no upper bound (the practitioner, 2026-12-05: *"Leave network limit as is, no ceiling"*).
   5. **Networks: moved to 0.215** (the practitioner, 2026-12-04: *"Move it to 0.215"*); see 0.215 above.
+     **0.217, moved from 0.216** (the practitioner, 2026-12-05: *"Open 0.216 goes to 0.217"*): works with no ISSN typed by
+     venue and work; experiment 240's tables and figures in the full text; the DRC Ebola example's Find literature
+     workflow; public transport networks, as recorded under 0.216 (nothing checked or downloaded); Map's display options
+     for the context country outline (dashed, solid, thick, thin, colour, shade; static and interactive).
+     **0.217, the manual sweep** (the practitioner, 2026-12-05: *"Manual sweep can go in 0.217"*): every page in
+     `docs/widgets/` keeps only what a control does and how to use it, findings moved to their audits and experiments,
+     and "works offline" stated as what to download while connected. See "The manual is for using the interface" below.
+     **0.217, routes from local knowledge** (the practitioner, 2026-12-05: *"The use of pushpins is for quick
+     prototyping and exploration, and will be useful when local knowledge is available but no dataset exists."* As with
+     the Kibali mine: a report, the place found on imagery, a pin). **Pin pairs as routes**: pins with `pair` and `role`
+     fields, a long table split by Select rows into origins and destinations; Measure distance gains "the candidate each
+     point names", the point's `pair` matched to the candidate's, as Map's lines match `infector` to `case_ID`. No
+     long-to-wide step is needed for it. **Routes over water**, experiment 243
+     ([243](docs/experiments/243-routes-over-water-from-local-knowledge.md)): a Lake Albert journey in the street
+     networks worked example (*"We can in fact add this as a workflow in our street network worked example"*), each
+     trial its own workflow (*"trials as separate workflows"*): Kasenyi to Ntoroko, the documented crossing; Tchomia and
+     the Kikuube landings, the informal ones, pins only; Wanseko to Panyimur, the scheduled ferry; a river reach. Road,
+     water, road, joined by Relate and Derive value; the reports a figure rests on written up as authored notes, cited
+     (*"we can write up the news and clipped reports as 'authored notes'"*); the ferry's time as reported (*"Ferry time can be local knowledge,
+     and likely the case"*). River reaches drawn in Lines, OpenStreetMap's waterways and HydroRIVERS compared
+     (licence, files and size checked first, no download without asking); *"We can convert waterways to routes"*, so a
+     line layer into Street network is the widget change it tests. Its use case is not a health one (the practitioner,
+     2026-12-05: *"use case should be non-health as many times, health crises arise from non-health causes: conflict
+     zones, commerce/trade, migration flows, disasters (natural and man-made)"*), and its open questions are found by
+     trying (*"we will find out because it is an experiment"*).
   6. **0.218, worked examples, deeper.** **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
      example just for visualizations, e.g., vega-lite examples ... This will also help improve and expand the
      repertoire of our chart widget"*): Vega-Lite's example gallery (https://vega.github.io/vega-lite/examples/) as the
@@ -415,7 +469,17 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      sources under different terms), asking before any download. The audit of exercised and unexercised widget features (below); strata in
      Oswego's, MERS's and Salmonella's own workflows; the Sierra Leone heat map, measles by district and month (below);
      the Botswana walkthrough; Edit records out of Data quality; Safari's wheel in a detached manual while a dialog is
-     open (below).
+     open (below). **Synthetic data, explored for a data-quality worked example** (the practitioner, 2026-12-05: *"Add
+     that to 0.218 for exploration and incorporation in a data-quality / synthetic data worked example"*; *"Yes to
+     synthetic data for 0.218"*). Three sources, explored before one is chosen: what the Docker DHIS2 server's Sierra
+     Leone database holds for immunization, its child programme's per-child records and its aggregate figures, read
+     only, its terms read from the source, deciding whether reading DHIS2's tracker records is worth building;
+     Synthea's synthetic patients (Apache-2.0; American schedule; files asked about before any download); and a
+     generator in Fieldwork's Rust kernel writing a CC0 register, a Sierra Leone schedule and chosen traps (no open Rust
+     generator was found, 2026-12-05). The example draws on experiment 226's traps (two conflicting lab results for one
+     case, an ID whose leading zeros must survive, a duplicate, pending is not negative) and a coverage question from a
+     register ([the FETP informatics reading](docs/research/fetp-informatics-training-2026-12-01.md)). Checked in the
+     same pass: whether an ID's leading zeros survive every step.
   7. **0.219, spatial statistics:** neighbours by queen contiguity, the nearest for islands; global Moran's I and local
      clusters over Rio (item 2 below); experiment 238, the ecological niche model for urban dengue, written before
      anything is built (item 8 below).
@@ -1143,7 +1207,7 @@ for that one specific user."* Not that person's use — a second browser keeps i
 certainly not the field's.
 
 **Strictly local, and that is not a limitation to apologise for.** This application sends nothing
-and is built to run offline; a utilisation count that phoned home would contradict the premise
+and can work offline once planned for; a utilisation count that phoned home would contradict the premise
 ([the directions register](directions.json)'s `fieldwork-bounds-what-it-controls`). What it buys
 is still real: a practitioner can see which widgets they actually use, and this project can see
 which of the 47 earn their place on the evidence of runs rather than on the evidence of being
@@ -1335,7 +1399,7 @@ database, or process authority."*
 
 So that axis is platform and security, not epidemiological necessity, and it says nothing about a
 palette at 49 against a target of 41. What it IS directly relevant to is that this application is
-also browser-based, offline-first, and holds credentials, imported files and local storage —
+also browser-based, works offline once cached while connected, and holds credentials, imported files and local storage —
 so a sibling project's reasoning about what a browser may be trusted with is reusable here, where
 its reasoning about which analyses matter was never the point.
 
@@ -1526,6 +1590,39 @@ a unit per measure rather than per table, which is a change to `DataTable` and r
 consumer; or letting the output state its own margins where a reader has asserted the cells are
 commensurable. The first is smallest and the second is the one that is actually true of long
 tables, where each measure may count something different.
+
+### The manual is for using the interface (2026-12-05; in 0.217, the practitioner: *"Manual sweep can go in 0.217"*)
+
+The practitioner, 2026-12-05: *"In general we should avoid commentaries that relate to our findings, those types of
+content are best written in audit, research, experiment notes not a manual. A manual is user facing has to be concerned
+only with enabling the user to use the interface effectively, not create cognitive overload from non-relevant
+content."* Street network's page was cleared that day. The rest of `docs/widgets/` still carries measurements, timings
+and accounts of defects found, Map's most of all (its timing table and the Pyeongtaek and Kibali accounts), Find health
+facilities' request counts, and Study area's load times. Each moves to the audit, experiment or research note it came
+from, or goes, and the page keeps what a control does and how to use it.
+In the same sweep, the word offline (the practitioner, 2026-12-05: *"we have to be careful not to promise 'offline'
+features as we now know fieldwork needs a certain flow for things to work in offline mode. Plan for and pre-cache,
+download assets when connectivity is available, then go offline. Reserve collaborative activities or those that require
+API services for when connectivity is available."*): where a page says something "works offline", it says instead what
+to download or cache while connected. Seen: Map's PMTiles line and its basemap notes, Raster input's reader, Find
+literature for terms. The README already states it as a flow.
+
+
+
+The practitioner, 2026-12-05, recorded as said: *"I am usually conscientious about emptying storage of stale assets. For
+browser based applications, we can remind users to think ahead instead and download and store assets in their local
+computer filesystem so they would not need that heavy download for a project, if they have big files. This reminder
+could be during startup or first load, and could be a bunch of reminders - regular saves, encrypt stored data if with
+PII, etc."* Found that day: a 165.9 MB walking network over four border provinces could not be kept in a browser profile
+with a small storage quota. Thoughts offered, none decided:
+- At the moment it applies as well as at first load: on reading a large file, on a project not backed up for a while
+  (the header already says "Not backed up"), on a layer whose columns are described as personal data. A reminder only
+  at startup is dismissed by habit.
+- Files kept on the computer can be remembered rather than stored again: `src/file-handles.ts` already keeps a handle to
+  a chosen file in Chrome and Edge, and a large derived network could point back to its extract and recipe.
+- A storage view: what is held, its size, which workflows use it, when it was last used, and a way to remove what is
+  stale, for the habit the practitioner already has.
+- The wording is the practitioner's to write (humans-write-the-notes); at 14 px or more, plain and short.
 
 ### A Polygon layer from an OpenStreetMap extract is read whole (found 2026-11-13)
 
@@ -3953,8 +4050,9 @@ takes, and the 4 GB heap exhaustion recorded at London scale was a single buffer
 
 **What would have to be settled first.**
 
-- **Offline.** The studio precaches and reports *Available offline*. A kernel is another
-  WASM payload beside EYE-JS, and the service worker has to carry it.
+- **Cached with the application.** A kernel is another WASM payload beside EYE-JS, and the
+  service worker has to carry it, so it is there once the application has been cached while
+  connected.
 - **Every pinned number moves.** A different engine gives different vertices, so every
   pinned area, gap count and death count in the suite shifts, exactly as today's work
   shifted them. That is measure-and-repin, not a regression, but it has to be planned as

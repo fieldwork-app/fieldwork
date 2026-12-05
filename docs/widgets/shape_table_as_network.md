@@ -58,6 +58,10 @@ it, for example `Ann (author)`, so one `id` is one node.
 
 ## History
 
+### 2026-12-05 · The groups counted in the facts (0.1.1)
+
+The step's facts hold the number of groups its sentence gives for a membership network.
+
 ### 2026-12-04 · Added (0.1.0)
 
 Added with **Network** (experiment 241).

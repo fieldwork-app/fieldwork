@@ -249,6 +249,12 @@ export async function runMeasureDistance(ctx:StepContext<'measure_distance'>):Pr
   return value;
 }
 
+/** How many points and candidates joined the largest part past a nearer junction on another (0.216). */
+function passedOverSaid({points,candidates}:{points:number;candidates:number}):string{
+  const said=[points?`${points} point${points===1?'':'s'}`:'',candidates?`${candidates} candidate${candidates===1?'':'s'}`:''].filter(Boolean);
+  return `${said.join(' and ')} joined the largest part past a nearer junction on a part not joined to it; the walk to the junction joined is charged as D1 or D3.`;
+}
+
 function measureAlongStreets(ctx:StepContext<'measure_distance'>):unknown{
   const {inputs,node}=ctx,p=node.params;
   const searched=nearestAlongStreets(inputs.points,inputs.candidates,inputs.network,{unit:p.unit,candidateFilter:p.candidateFilter,speedMPerMin:p.speedMPerMin});
@@ -258,11 +264,13 @@ function measureAlongStreets(ctx:StepContext<'measure_distance'>):unknown{
   const from=inputs.points as unknown as {sourceNodeId?:string; sourceKind?:string};
   return {rows:searched.rows,centers:inputs.candidates.features,routes:searched.routes,
     method:`Along the streets: D1 from each point to its nearest junction and D3 from a candidate's nearest junction to it, `
+      +`each junction the nearest on the network's largest connected part, as OSMnx keeps it; `
       +`geodesics on the WGS84 ellipsoid (Karney, GeographicLib 2.2.0); D2 the least total of the streets' stated lengths `
       +`between them, by Dijkstra; the nearest candidate the one whose D1 + D2 + D3 is least. Each street is followed one `
       +`way where the network says so. A route is drawn junction to junction, so where a network's chains between `
       +`junctions were collapsed its bends are not drawn. Distances in ${p.unit}`
       +(p.speedMPerMin?`; minutes at ${p.speedMPerMin} m/min over all three legs.`:'.')
+      +(searched.passedOver.points+searched.passedOver.candidates?` ${passedOverSaid(searched.passedOver)}`:'')
       +(searched.unreached?` ${searched.unreached} point${searched.unreached===1?'':'s'} reached no candidate along the streets.`:'')
       +narrowed+` Network: ${inputs.network.source}`,
     candidateCount:searched.candidateCount,eligibleCount:searched.eligibleCount,

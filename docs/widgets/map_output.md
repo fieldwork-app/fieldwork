@@ -233,6 +233,13 @@ key's line saying what the shade is and how it was classed stays under the ramp,
 Where a Study area is connected beside polygon layers, such as a space-time scan's clusters, the static figure draws the
 area first, under the polygons, and frames the figure to take it in. Without one, the polygons fill the frame.
 
+## The country outline
+
+Where a Study area carries its country outline, **Configure…** has a **Country outline** group. Choose the line
+(dashed, solid or dotted), its thickness (thin, medium or thick), its colour, and whether to shade the country. A pale
+line can disappear on a light basemap and a dark one on satellite imagery, so pick what reads over the ground you use,
+on the static and the interactive map. The change is drawn at once; nothing is run again.
+
 ## The table under the map
 
 Where the polygons carry attributes, Results shows a table under the map: one row per place, and a column for every
@@ -384,6 +391,12 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-05 · The country outline, drawn as chosen (0.53.0)
+
+The country outline can be drawn dashed, solid or dotted, thin, medium or thick, in any colour, and shaded.
+
+Configure…'s preview draws a study area and a street network together; it had said the preview could not be drawn.
 
 ### 2026-12-04 · Routes from Measure distance (0.52.0)
 

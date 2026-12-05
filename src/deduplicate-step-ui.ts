@@ -19,13 +19,14 @@ export interface DedupKit extends StepKit {
 }
 
 /** DEDUPLICATE RECORDS' ONE SENTENCE (experiment 186). */
-export function dedupSentence(p:import('./types.js').ParamsByType['deduplicate_points']):string{
-  if(p.format==='table')return `Finds rows of one table that are one record entered twice, by ${(p.blockColumns?.length?p.blockColumns:['its primary key']).join(', ')}.`;
+export function dedupSentence(p:import('./types.js').ParamsByType['deduplicate_records']):string{
+  if(p.format==='table')return `Finds rows of one table that are one record entered twice, by ${(p.blockColumns?.length?p.blockColumns:['its primary key']).join(', ')}`
+    +(p.blockMatch==='folded'?', setting aside case and punctuation.':'.');
   return `Finds records in two or more point layers that are the same place: names ${p.nameMatch==='fuzzy'?`within ${p.fuzzyThreshold}`:'equal'} and within ${p.nearDistanceM} m.`;
 }
 
 /** DEDUPLICATE RECORDS' SETTINGS, for its dialog: the way in, and what that way compares. Built from a draft. */
-function dedupSettings(kit:DedupKit,n:WorkflowNode<'deduplicate_points'>,p:import('./types.js').ParamsByType['deduplicate_points']):string{
+function dedupSettings(kit:DedupKit,n:WorkflowNode<'deduplicate_records'>,p:import('./types.js').ParamsByType['deduplicate_records']):string{
   const esc=kit.esc,workflow=kit.workflow();
   const tabular=p.format==='table';
   let html=`<div class="field"><label class="field-label" for="dedup-format">The records are</label>`
@@ -48,6 +49,11 @@ function dedupSettings(kit:DedupKit,n:WorkflowNode<'deduplicate_points'>,p:impor
       html+=`<p class="description">Compares rows that share the columns identifying a row, by default the table's primary key. `
         +`Rows identical on every compared column are one record entered twice and merge on their own. Any disagreement comes to you, and you choose which row to keep.</p>`
         +(tableColumns.length?pick('blockColumns','Rows are the same record only if they share',upTable?.primaryKey??[])
+          +`<label class="field-label" for="dedup-block-match">Match those columns</label>`
+          +`<select id="dedup-block-match" data-dedup="blockMatch">`
+          +`<option value="exact" ${p.blockMatch!=='folded'?'selected':''}>Exactly as written</option>`
+          +`<option value="folded" ${p.blockMatch==='folded'?'selected':''}>Setting aside case and punctuation</option></select>`
+          +'<small>A row with nothing in them is not compared.</small>'
           +pick('compareColumns','Compare these columns',tableColumns.filter(c=>!block.includes(c)))
           :'<p class="description">Connect a table to choose its columns.</p>')
         +`<label class="field-label" for="dedup-name-match">Text comparison</label>`
@@ -83,10 +89,10 @@ function dedupSettings(kit:DedupKit,n:WorkflowNode<'deduplicate_points'>,p:impor
 /** DEDUPLICATE RECORDS' DIALOG (experiment 186): every setting on a draft. What a run found, and the pairs that wait
  *  for a person, stay in the Inspector's Result and the review dialog. */
 function openDedupConfig(kit:DedupKit,nodeId:string){
-  const esc=kit.esc,node=kit.workflow().nodes.find(x=>x.id===nodeId) as WorkflowNode<'deduplicate_points'>|undefined;if(!node)return;
-  type Draft=import('./types.js').ParamsByType['deduplicate_points'];
+  const esc=kit.esc,node=kit.workflow().nodes.find(x=>x.id===nodeId) as WorkflowNode<'deduplicate_records'>|undefined;if(!node)return;
+  type Draft=import('./types.js').ParamsByType['deduplicate_records'];
   openConfigDialog<Draft>({
-    id:'dedup-config',widget:'Deduplicate records',step:node.params.label||kit.title('deduplicate_points'),draft:structuredClone(node.params),
+    id:'dedup-config',widget:'Deduplicate records',step:node.params.label||kit.title('deduplicate_records'),draft:structuredClone(node.params),
     sections:draft=>{
       const settings=dedupSettings(kit,node,draft);
       return {settings,preview:'<p class="muted">The pairs are compared when the workflow runs; what it found, and the pairs that wait for you, are in the Inspector\u2019s Result.</p>'};
@@ -102,7 +108,7 @@ function openDedupConfig(kit:DedupKit,nodeId:string){
         draft[key]=[...root.querySelectorAll<HTMLInputElement>(`[data-dedup-columns="${key}"]:checked`)].map(b=>b.value);});
     },
     apply:draft=>{
-      kit.change(w=>{const target=w.nodes.find(x=>x.id===nodeId) as WorkflowNode<'deduplicate_points'>|undefined;if(!target)return;const was=target.params.format??'points';
+      kit.change(w=>{const target=w.nodes.find(x=>x.id===nodeId) as WorkflowNode<'deduplicate_records'>|undefined;if(!target)return;const was=target.params.format??'points';
         target.params=draft;
         // WHAT THE RECORDS ARE decides the ports, so the edges that no longer fit are removed with it.
         if((draft.format??'points')!==was){const ports=new Set(nodeInputs(target).map(([port])=>port));
@@ -111,7 +117,7 @@ function openDedupConfig(kit:DedupKit,nodeId:string){
   },esc);
 }
 
-export const dedupInspector:OwnInspector<'deduplicate_points'>={
+export const dedupInspector:OwnInspector<'deduplicate_records'>={
   markup:(n,k)=>{const kit=k as DedupKit;
     const esc=kit.esc,p=n.params,linkage=kit.linkage(n.id);let content='';
     content+=kit.section('Name',kit.name('dedup-label',p.label||'Deduplicated records'));
@@ -163,10 +169,10 @@ export const dedupInspector:OwnInspector<'deduplicate_points'>={
     root.querySelector('#configure-step')?.addEventListener('click',()=>openDedupConfig(kit,n.id));
     root.querySelector('#dedup-review-open')?.addEventListener('click',()=>{
       const linkage=kit.linkage(n.id);if(!linkage)return;
-      const node=kit.workflow().nodes.find(x=>x.id===n.id);if(node?.type!=='deduplicate_points')return;
+      const node=kit.workflow().nodes.find(x=>x.id===n.id);if(node?.type!=='deduplicate_records')return;
       const waiting=linkage.candidates.filter(c=>c.classification==='review');
       const decided=new Map(node.params.decisions.map(d=>[d.key,{decision:d.decision,reason:d.reason}]));
-      const target=(w:import('./types.js').Workflow)=>w.nodes.find(x=>x.id===n.id) as WorkflowNode<'deduplicate_points'>|undefined;
+      const target=(w:import('./types.js').Workflow)=>w.nodes.find(x=>x.id===n.id) as WorkflowNode<'deduplicate_records'>|undefined;
       openDeduplicateReview({
         title:node.params.label,candidates:waiting,decided,
         onDecide:(key,decision,reason,keep)=>{

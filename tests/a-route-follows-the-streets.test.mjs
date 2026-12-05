@@ -20,7 +20,7 @@ const pt=(id,c,extra={})=>({type:'Feature',id,properties:{name:id,...extra},geom
 const fc=features=>({type:'FeatureCollection',features});
 const both=(a,b,lengthM)=>[{from:a,to:b,lengthM},{from:b,to:a,lengthM}];
 // A street round three sides of a square, 100 m a side: s0 (0,0) s1 (0,100) s2 (100,100) s3 (100,0). The straight
-// line from s0 to s3 is 100 m; the street is 300 m. A stub t0-t1 far off is not joined to it.
+// line from s0 to s3 is 100 m; the street is 300 m. A stub t0-t1 below it is not joined to it.
 const network={source:'a square',nodes:[
   {id:'s0',coordinates:at(0,0)},{id:'s1',coordinates:at(0,100)},{id:'s2',coordinates:at(100,100)},{id:'s3',coordinates:at(100,0)},
   {id:'t0',coordinates:at(40,-60)},{id:'t1',coordinates:at(60,-60)}],
@@ -45,15 +45,25 @@ test('the distance is the three legs, and the route runs along the streets', ()=
 });
 
 test('the nearest is nearest along the streets, not in a straight line', ()=>{
-  // The stub's candidate is 50 m from home in a straight line, and no street joins its piece to home's.
+  // The clinic is 100 m from home in a straight line and 320 m along the streets; north, 170 m off in a straight line,
+  // is 170 m along them, by s1.
+  const north=pt('north',at(0,160));
+  const r=routes.nearestAlongStreets(fc([home]),fc([clinic,north]),network,{unit:'metres',speedMPerMin:75});
+  assert.equal(r.rows[0].center.id,'north');
+});
+
+test('a candidate beside a cut-off stub joins the largest part, as OSMnx does, and is reached along it (0.216)', ()=>{
+  // Until 0.216 the stub's candidate joined the stub, and no street led there from home.
   const near=pt('near',at(50,-60));
   const r=routes.nearestAlongStreets(fc([home]),fc([near,clinic]),network,{unit:'metres',speedMPerMin:75});
-  assert.equal(r.rows[0].center.id,'clinic');
+  assert.equal(r.rows[0].center.id,'near');
+  assert.deepEqual(r.passedOver,{points:0,candidates:1});
 });
 
 test('a point that reaches no candidate keeps its row, with no distance and a reason', ()=>{
-  const near=pt('near',at(50,-60));
-  const r=routes.nearestAlongStreets(fc([home]),fc([near]),network,{unit:'metres',speedMPerMin:75});
+  // One-way streets leading only towards home: the clinic's junction cannot be reached from it.
+  const oneWay={...network,edges:[{from:'s3',to:'s2',lengthM:100},{from:'s2',to:'s1',lengthM:100},{from:'s1',to:'s0',lengthM:100}]};
+  const r=routes.nearestAlongStreets(fc([home]),fc([clinic]),oneWay,{unit:'metres',speedMPerMin:75});
   assert.equal(r.rows[0].distance,null);
   assert.match(r.rows[0].reason,/street/);
   assert.equal(r.routes.features.length,0);

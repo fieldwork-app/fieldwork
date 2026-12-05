@@ -78,3 +78,22 @@ test('a free place on screen is taken before one out of sight',()=>{
   assert.ok(at.x>=view.x&&at.y>=view.y&&at.x+260<=view.x+view.width&&at.y+150<=view.y+view.height,JSON.stringify(at));
   assert.ok(!(at.x<1030+260&&1030<at.x+260&&at.y<530+150&&530<at.y+150),'and clear of the node there');
 });
+
+// AT THE CENTRE OF THE VIEW (the practitioner, 2026-12-05: "When I add a new widget it always goes to the top left. I
+// would prefer for it to go at the center of the canvas where I am looking.").
+test('a new node is placed at the centre of the view when the centre is free',()=>{
+  const view={x:1000,y:500,width:900,height:600};
+  const at=freeSpot([],{x:180,y:90},new Map(),undefined,view);
+  const {width,height}=DEFAULT_NODE_SIZE;
+  assert.deepEqual(at,{x:Math.round(1000+450-width/2),y:Math.round(500+300-height/2)});
+});
+test('with the centre taken, the free place nearest the centre, not the top left',()=>{
+  const view={x:0,y:0,width:1200,height:800};
+  const {width,height}=DEFAULT_NODE_SIZE;
+  const centred={x:600-width/2,y:400-height/2};
+  const at=freeSpot([{id:'c',...centred}],{x:180,y:90},new Map(),undefined,view);
+  const d=(p)=>Math.hypot(p.x+width/2-600,p.y+height/2-400);
+  assert.ok(!(at.x<centred.x+width&&centred.x<at.x+width&&at.y<centred.y+height&&centred.y<at.y+height),'clear of the node there');
+  assert.ok(d(at)<d({x:30,y:30}),`nearer the centre than the top left: ${JSON.stringify(at)}`);
+  assert.ok(d(at)<=Math.max(width,height)+60,`beside the centre: ${JSON.stringify(at)}`);
+});

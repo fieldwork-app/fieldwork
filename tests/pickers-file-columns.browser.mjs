@@ -10,9 +10,9 @@ const wide={id:'t',type:'table_input',x:20,y:200,params:{label:'Counties',keys:[
   data:{kind:'data-table',keys:['county','measure'],valueField:'value',rowCount:6,missingValueCount:0,
     rows:[...melted('Alpha',{total:100,male:48,female:52}),...melted('Beta',{total:200,male:99,female:101})]}}};
 const steps=[['vocab','map_terms_to_vocabulary','records'],['chains','transmission_chains','records'],['tbt','two_by_two','records'],
-  ['dedup','deduplicate_points','records'],['detect','detect_unusual_counts','records']];
+  ['dedup','deduplicate_records','records'],['detect','detect_unusual_counts','records']];
 const SETTINGS={map_terms_to_vocabulary:{column:'county',decisions:{}},detect_unusual_counts:{timeField:'county',method:'ears-c1'},
-  deduplicate_points:{format:'table',nameField:'county',nameMatch:'exact',fuzzyThreshold:0.85,blockDistanceM:500,nearDistanceM:50,
+  deduplicate_records:{format:'table',nameField:'county',nameMatch:'exact',fuzzyThreshold:0.85,blockDistanceM:500,nearDistanceM:50,
     matchThreshold:0.8,reviewThreshold:0.6,decisions:[]}};
 test('no step offers the melt\'s measure key as a column of a wide file',async({page})=>{
   const errors=collectPageErrors(page);
@@ -31,7 +31,7 @@ test('no step offers the melt\'s measure key as a column of a wide file',async({
     await page.locator('#inspector-content #configure-step').click();
     const dialog=page.locator('dialog[open]').last();
     await expect(dialog,`${type} opens Configure`).toBeVisible();
-    if(type==='deduplicate_points'&&await dialog.locator('#dedup-format').count())await dialog.locator('#dedup-format').selectOption('table');
+    if(type==='deduplicate_records'&&await dialog.locator('#dedup-format').count())await dialog.locator('#dedup-format').selectOption('table');
     await expect(dialog.locator('option[value="measure"], input[value="measure"]'),`${type} offers no "measure"`).toHaveCount(0);
     await expect(dialog.locator('option[value="county"], input[value="county"]').first(),`${type} offers the file's own county`).toBeAttached();
     await page.keyboard.press('Escape');
@@ -196,7 +196,7 @@ test('Regression offers a wide file\'s columns as outcome and exposure',async({p
 test('Deduplicate offers a wide file\'s columns when the file arrives through another step',async({page})=>{
   const errors=collectPageErrors(page);
   const select={id:'s',type:'select_rows',x:380,y:20,params:{label:'Both counties',keyColumn:'county',values:['Alpha','Beta']}};
-  const dedup={id:'dd',type:'deduplicate_points',x:720,y:20,params:{label:'Repeats',...SETTINGS.deduplicate_points,blockColumns:['county']}};
+  const dedup={id:'dd',type:'deduplicate_records',x:720,y:20,params:{label:'Repeats',...SETTINGS.deduplicate_records,blockColumns:['county']}};
   const wf={schema:'fieldwork/workflow/1',exampleId:'blank',name:'Dedup',nodes:[wide,select,dedup,{id:'out',type:'table_output',x:1060,y:20,params:{label:'Kept'}}],
     edges:[{id:'e1',from:'t',to:'s',port:'records'},{id:'e2',from:'s',to:'dd',port:'records'},{id:'e3',from:'dd',to:'out',port:'table'}]};
   await page.goto('/');await page.evaluate(()=>localStorage.clear());

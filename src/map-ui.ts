@@ -2,6 +2,7 @@ import {wordsHint} from './figure-words.js';
 /** MAP: ITS INSPECTOR AND ITS CONFIGURE DIALOG, out of app.ts (2026-11-19; the practitioner: "We can be opportunistic
  *  again with app.ts like we did with widgets"). The standard sections (experiment 186) are drawn here from the kit;
  *  the workflow is read through it and changed only through its `change`. The last run is read through `result`. */
+import {outlineDrawing} from './outline-style.js';
 import type {Workflow,WorkflowNode,BasemapChoice} from './types.js';
 import type {WorkflowRun,Output} from './results.js';
 import type {InspectorKit} from './inspector-kit.js';
@@ -93,6 +94,23 @@ function mapBasemapControls(n:WorkflowNode<'map_output'>){
       :'OpenStreetMap and OpenTopoMap are fetched once and drawn into the figure itself, with their credit; the area viewed is sent to the provider. Vector styles and PMTiles are offered on the interactive map.'}</p>
     ${tileImportControls(p)}`;
 }
+/** THE COUNTRY OUTLINE (0.216), where a study area carries one: drawn to suit the basemap and the presentation. The
+ *  practitioner, 2026-12-05: "The choice selected by the user depends on basemap used, and whether map is static or
+ *  interactive." */
+function mapOutlineSection(n:WorkflowNode<'map_output'>){
+  const drawn=ctx.result()?.outputs.find(o=>o.nodeId===n.id) as {contextOutline?:unknown}|undefined;
+  const carried=drawn?.contextOutline||ctx.workflow().nodes.some(w=>w.type==='study_area'&&(w.params as {countryOutline?:unknown}).countryOutline);
+  if(!carried)return '';
+  const o=outlineDrawing(n.params.outlineStyle),s=n.params.outlineStyle??{};
+  const select=(id:string,label:string,value:string,options:[string,string][])=>
+    `<label class="field-label" for="${id}">${label}</label><select id="${id}">`
+    +options.map(([v,w])=>`<option value="${v}"${v===value?' selected':''}>${w}</option>`).join('')+'</select>';
+  return `<span class="inspector-section">Country outline</span>`
+    +select('map-outline-line','Line',s.line??'dashed',[['dashed','Dashed'],['solid','Solid'],['dotted','Dotted']])
+    +select('map-outline-width','Thickness',s.width??'thin',[['thin','Thin'],['medium','Medium'],['thick','Thick']])
+    +`<label class="field-label" for="map-outline-colour">Colour</label><input id="map-outline-colour" type="color" value="${esc(o.colour)}">`
+    +`<label><input id="map-outline-shade" type="checkbox"${s.shade?' checked':''}> Shade the country</label>`;
+}
 /** WHAT THE FIGURE SAYS: title, subtitle, key and note. */
 function mapTextControls(n:WorkflowNode<'map_output'>){
   const p=n.params;
@@ -139,7 +157,7 @@ export function openMapConfig(nodeId:string){
         // The symbols re-resolved from the DRAFT, as renderMap re-resolves them from the live node.
         const layerSymbols=Object.fromEntries((drawn.pointLayers||[]).map((layer,index)=>
           [layer.sourceNodeId,resolveLayerSymbol(index,draft.layerSymbols?.[layer.sourceNodeId])]));
-        const shown=withoutLeftOutAreas({...drawn,layerSymbols,markHalo:draft.markHalo!==false} as typeof drawn,draft.leftOutAreas);
+        const shown=withoutLeftOutAreas({...drawn,layerSymbols,markHalo:draft.markHalo!==false,outlineStyle:draft.outlineStyle} as typeof drawn,draft.leftOutAreas);
         // THE RASTERS, as Results draws them on one map (2026-11-22, the practitioner: "On the Map configure dialog, the other
         // layers and raster do not show up"): the polygon map below drew the first area's outline and none of the cells.
         const panels=(shown as {rasterPanels?:DrawnDensity[]}).rasterPanels;
@@ -249,6 +267,10 @@ export function openMapConfig(nodeId:string){
         on(selector,el=>{draft[key]=el.value.trim();});
       on('#map-legend-toggle',el=>{draft.showLegend=el.checked;});
       on('#map-halo-toggle',el=>{draft.markHalo=el.checked;});
+      on('#map-outline-line',el=>{draft.outlineStyle={...draft.outlineStyle,line:el.value as 'dashed'};});
+      on('#map-outline-width',el=>{draft.outlineStyle={...draft.outlineStyle,width:el.value as 'thin'};});
+      on('#map-outline-colour',el=>{draft.outlineStyle={...draft.outlineStyle,colour:el.value};});
+      on('#map-outline-shade',el=>{draft.outlineStyle={...draft.outlineStyle,shade:el.checked};});
       on('#map-basemap',el=>{draft.basemap=el.value as BasemapChoice;});
       on('#map-frame-caption',el=>{const v=el.value.trim();if(v)draft.frameCaption=v;else delete draft.frameCaption;});
       on('#map-part-label',el=>{if(el.value)draft.partLabel=el.value;else delete draft.partLabel;});
@@ -401,7 +423,7 @@ function mapSettingsFlat(n:WorkflowNode<'map_output'>):string{
       // potential point layer in the map gets a configurable/selectable symbol." Only the point
       // layers actually wired are offered, because a control for a layer that does not exist is
       // a setting nobody can check against the picture.
-      +mapBasemapControls(n)+mapStudyAreasSection(n)+mapArrangeSection(n)+mapPolygonSection(n)+mapLinesSection(n)+mapRasterSection(n)+(n.params.arrangement?'':mapInsetSection(n))+`<span class="inspector-section">Layers</span>`
+      +mapBasemapControls(n)+mapOutlineSection(n)+mapStudyAreasSection(n)+mapArrangeSection(n)+mapPolygonSection(n)+mapLinesSection(n)+mapRasterSection(n)+(n.params.arrangement?'':mapInsetSection(n))+`<span class="inspector-section">Layers</span>`
       +`<p class="muted">Order, name and group the layers.</p>`
       +`<button class="button" data-manage-layers="${esc(n.id)}">Manage layers</button>`
       +(()=>{

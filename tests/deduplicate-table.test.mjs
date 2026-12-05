@@ -43,3 +43,24 @@ test('without a primary key or chosen columns there is nothing to block on, and 
   assert.throws(()=>deduplicateTable(bare,'t','T',params),/declare a primary key/);
   assert.equal(deduplicateTable(bare,'t','T',{...params,blockColumns:['ID']}).merged,1);
 });
+
+/* WORKS, ONE TITLE WRITTEN TWO WAYS (2026-12-05; the practitioner: "It's a lot of work unless we use our deduplication
+ * widget"). The open-access literature search held 291 titles shared exactly and 408 once case and punctuation are set
+ * aside, and 53 works with no title, which are not one title. */
+const works=dataTable({headers:['work','title','year'],rows:[
+  ['w1','COVID-19 in prisons: a review','2021'],['w2','Covid 19 in Prisons. A Review','2021'],
+  ['w3','',  '2020'],['w4','','2022'],['w5','Measles in Lagos','2020']]},{keys:['work','title'],valueField:'year'});
+
+test('rows with nothing in the columns identifying them are not paired, and are counted',()=>{
+  const r=deduplicateTable(works,'t','Works',{...params,blockColumns:['title'],compareColumns:['year']});
+  assert.equal(r.compared,0,'two empty titles are not one title, and the two spellings are not matched exactly');
+  assert.equal(r.unidentified,2);
+});
+
+test('titles matched ignoring case and punctuation pair the two spellings',()=>{
+  const r=deduplicateTable(works,'t','Works',{...params,blockColumns:['title'],compareColumns:['year'],blockMatch:'folded'});
+  assert.equal(r.compared,1);
+  assert.equal(r.matched,1,'the same year: one record twice');
+  assert.deepEqual(r.removedRows,[2]);
+  assert.equal(r.unidentified,2);
+});

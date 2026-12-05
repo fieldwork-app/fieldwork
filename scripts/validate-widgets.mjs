@@ -227,9 +227,9 @@ export async function validateRegistry({catalog,read=path=>readFile(localPath(pa
       }
     }
     // `coverage_check` was here until it was retired on 2026-10-21. A retired widget expands
-    // nothing, because nothing adds one. `deduplicate_points` joined the same day: it compares
+    // nothing, because nothing adds one. `deduplicate_records` joined the same day: it compares
     // ACROSS sources, so its floor is two layers rather than one.
-    const dynamic=['map_output','table_output','deduplicate_points'].includes(entry.nodeType);
+    const dynamic=['map_output','table_output','deduplicate_records'].includes(entry.nodeType);
     check(dynamic===Boolean(current.ports.dynamicInputs),'Dynamic port contract drift');
     // The same shape as map_output above, and for the same reason. These checks REQUIRED the
     // mode model until 2026-10-27 -- "Missing reasoning input mode" -- which is how a model the
@@ -246,7 +246,7 @@ export async function validateRegistry({catalog,read=path=>readFile(localPath(pa
     }
     if(dynamic){
       const d=current.ports.dynamicInputs;
-      const floor=entry.nodeType==='deduplicate_points'?2:1;
+      const floor=entry.nodeType==='deduplicate_records'?2:1;
       check(d.kind==='point-layers'&&d.minimum===floor&&d.maximum===8,'Dynamic port limits drift');
       // Counted by port NAME, not by type. A map gained an always-present `context` port on
       // 2026-10-15 which is points-typed and is not one of the point-layer slots, so counting by

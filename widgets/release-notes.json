@@ -5,6 +5,7 @@
   "added",
   "changed",
   "feature",
+  "fix",
   "fixed",
   "initial",
   "major",
@@ -235,13 +236,17 @@
    "migrationFrom": [],
    "replacementCandidate": "urn:fieldwork:widget:clip_points_to_area"
   },
-  "deduplicate_points": {
-   "version": "0.5.0",
-   "released": "2026-11-30",
+  "deduplicate_records": {
+   "version": "0.6.0",
+   "released": "2026-12-05",
    "changes": [
     {
      "kind": "changed",
-     "description": "On a wide file, records are compared whole, the file's rows with its columns by name, where each record's own columns were compared with each other as candidate pairs; the file's columns can be chosen to compare; a record removed takes all its columns with it, and rows are numbered as the file's rows."
+     "description": "Renamed from deduplicate_points: it deduplicates the rows of a table as well as points, as its title, Deduplicate records, has said since 2026-11-02. A saved workflow naming deduplicate_points is read as deduplicate_records, its settings and decisions unchanged."
+    },
+    {
+     "kind": "changed",
+     "description": "Rows of one table: the identifying columns can be matched setting aside case and punctuation, so one title written two ways is one block. A row with nothing in any identifying column is not compared, and is counted: two works with no title were one block, and 53 made 1,378 pairs."
     }
    ],
    "breaking": false,
@@ -369,12 +374,12 @@
    "migrationFrom": []
   },
   "isochrone": {
-   "version": "0.9.0",
-   "released": "2026-12-04",
+   "version": "0.10.0",
+   "released": "2026-12-05",
    "changes": [
     {
-     "kind": "added",
-     "description": "A site whose nearest junction is in a part of the street network not joined to its largest connected part is still answered, from that junction, and is now named: in the notes, in the step's alert as On a detached part with that part's junctions and the largest part's, in the Result's count, and in the receipt as fw:detachedSiteCount and fw:detachedSites. Goma's general hospital, 30 minutes on foot, snapped to a stub of two junctions over Overture and over Microsoft's road detections, and each catchment was a speck nothing explained."
+     "kind": "changed",
+     "description": "Each site starts at the nearest junction on the street network's largest connected part, the one with the most junctions, as OSMnx keeps it (retain_all=False) and its nearest_nodes searches. Until now a site started at the nearest junction wherever it was, and from 0.9.0 one on a part cut off from the rest was named On a detached part: Goma's general hospital, on foot over Microsoft's road detections, reached a stub of two junctions. That alert is removed. A site that joins past a nearer junction on another part is said in the step's notes and facts, with both distances, and the walk to the junction joined is charged as the first leg."
     }
    ],
    "breaking": false,
@@ -405,16 +410,16 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.52.0",
-   "released": "2026-12-04",
+   "version": "0.53.0",
+   "released": "2026-12-05",
    "changes": [
     {
-     "kind": "added",
-     "description": "A lines input takes a Measure distance result: its routes along the streets, or a straight line from each point to its nearest candidate. Routes are drawn thick, and a street network under them faint."
+     "kind": "feature",
+     "description": "The country outline a study area carries is drawn as the map chooses, in Configure… under Country outline: a dashed, solid or dotted line, thin, medium or thick, in any colour, with or without a shade over the country, on the static and the interactive map. Left alone it is drawn as before, grey, dashed and thin."
     },
     {
-     "kind": "fixed",
-     "description": "A Map of a street network and no point layer drew the network and dropped every line layer, keyed Review, No flag, Unknown and Facility, and counted flagged points. It now draws the lines over the network, keys the streets and each line layer, and counts the junctions and the lines."
+     "kind": "fix",
+     "description": "Configure…'s preview draws a map of a study area and a street network together. It had said \"The preview could not be drawn: Cannot read properties of undefined (reading 'min')\": the preview's one drawing surface reached the map after the study area it was to draw."
     }
    ],
    "breaking": false,
@@ -463,20 +468,12 @@
    "migrationFrom": []
   },
   "measure_distance": {
-   "version": "0.9.0",
-   "released": "2026-12-04",
+   "version": "0.10.0",
+   "released": "2026-12-05",
    "changes": [
     {
-     "kind": "added",
-     "description": "An optional street network input. Connected, each point is measured along the streets to its nearest candidate: D1 from the point onto the network, D2 along it, D3 off it to the candidate, the nearest being the one whose sum is least. No UTM zone is chosen, so a route may cross zones and borders."
-    },
-    {
-     "kind": "added",
-     "description": "The result keeps each route, which a Map draws as a line layer, and reads as a table with d1, d2 and d3, and minutes where a speed is set in Configure…."
-    },
-    {
-     "kind": "added",
-     "description": "A point that reaches no candidate along the streets keeps its row, with no distance and the reason."
+     "kind": "changed",
+     "description": "Along the streets, each point and each candidate joins the nearest junction on the street network's largest connected part, as OSMnx keeps it, so a point beside a cut-off stub is routed over the streets that go on. How many joined past a nearer junction on another part is said in the method."
     }
    ],
    "breaking": false,
@@ -496,32 +493,20 @@
    "migrationFrom": []
   },
   "network_input": {
-   "version": "0.16.0",
-   "released": "2026-12-04",
+   "version": "0.17.0",
+   "released": "2026-12-05",
    "changes": [
     {
-     "kind": "added",
-     "description": "Overture Maps transportation as a way in: the files that cover the study area found in Overture's STAC catalogue, and only their row groups that do read by range. A junction at each of Overture's connectors; walking and driving read Overture's classes and access rules as the OpenStreetMap filters read tags. Over Bunia, one file of 128, 12.3 MB, 5.8 s in Chromium."
-    },
-    {
-     "kind": "added",
-     "description": "Microsoft's road detections as a way in: the region's .zip, or the .tsv inside, read as a stream on this device; roads joined where they share a vertex; no class, access or direction, so walking and driving read the same roads, both ways. Middle Africa's 494 MB streams in 3.6 s in Node."
-    },
-    {
-     "kind": "changed",
-     "description": "Walking is OSMnx's walk filter whichever way the network comes in: every highway but motor roads, the lifecycle values and indoor ways, with no area and no private service road. The extract's reader already applied it; Overpass and Overture walked a list of fifteen that left out trunk roads, their links, cycleways, bridleways and road. Goma's general hospital reaches the town by its trunk road, and over Overture its 30-minute walk stopped at a stub of two junctions."
-    },
-    {
-     "kind": "added",
-     "description": "The Result states the network's own measures, as OSMnx defines them: junctions where three or more streets meet, dead ends, and the share of the street length in the largest connected part, of how many."
-    },
-    {
-     "kind": "added",
-     "description": "More than one .osm.pbf extract, one per country, for a study area across a border: each read with every node kept, joined where they share OpenStreetMap nodes, then the chains between junctions collapsed. Central Equatoria and Ituri from South Sudan’s and the DRC’s files: 132,728 junctions in 32 s in Chromium, the page’s heap at most 489 MB."
+     "kind": "fixed",
+     "description": "A published extract is read a block at a time where it sits, and only the part the street engine keeps from the box, the roads with a node in it and those nodes, is copied into the engine. Read whole, the file had to fit the engine's 4 GB, and Africa's 7.98 GB extract could not be read at all. A network too large for the engine at once is built again with every node kept and its chains collapsed by Fieldwork, and where that is too large too, in halves of the box joined where they share OpenStreetMap nodes; nearby junctions are not then merged, and the source says so. Over the box of Haut-Uélé, Ituri, Western and Central Equatoria in Chromium: driving, 254,499 junctions in 229 s; walking, 623,275 in 327 s. A failure names the file and its size."
     },
     {
      "kind": "fixed",
-     "description": "A study area of several parts is clipped to their union. The parts were read even-odd, so where two overlapped the streets in the overlap were cut out."
+     "description": "Taking a network out of the street engine read the engine's memory before the export grew it, so a network built with every node kept could fail with \"Cannot perform Construct on a detached ArrayBuffer\". It is exported first, then read."
+    },
+    {
+     "kind": "added",
+     "description": "Save the network to this device: the step's network is written to a file, which \"A GraphML or JSON file\" reads back with the sources it was read from, in any workflow, without reading the source again. A saved network is read back under the ceiling it was accepted under."
     }
    ],
    "breaking": false,
@@ -678,12 +663,12 @@
    "migrationFrom": []
   },
   "reachable_nodes": {
-   "version": "0.7.0",
-   "released": "2026-11-25",
+   "version": "0.8.0",
+   "released": "2026-12-05",
    "changes": [
     {
      "kind": "changed",
-     "description": "The Preview says exactly what it is waiting for, and never asks for something already connected. It was `minutes x speed` -- \"That goes up to 800 m along the streets from each site\" -- arithmetic on the two numbers just typed, identical whether the network reaches a thousand junctions or none. The budget sentence stays, and what it buys is now counted by `reachableNodes` where the sites and the network can both be read. A downloaded network is held outside the page by reference and read when the workflow runs, so that is said in place rather than asking the reader to connect a network that is already there."
+     "description": "A site this step attaches itself joins the nearest junction on the street network's largest connected part, as OSMnx keeps it, and one that joins past a nearer junction on another part is said in the notes and facts."
     }
    ],
    "breaking": false,
@@ -793,16 +778,12 @@
    "migrationFrom": []
   },
   "snap_to_network": {
-   "version": "0.2.0",
-   "released": "2026-10-14",
+   "version": "0.3.0",
+   "released": "2026-12-05",
    "changes": [
     {
-     "kind": "initial",
-     "description": "Attaches each site to its nearest network node, measured in metres, and carries how far it moved as a snapDistanceM attribute on the point. Extracted from isochrone, which snaps inside itself and then states in a note that the distance is reported but not charged; on a node of its own that admission is visible and mappable. Third of six primitives an isochrone composition needs, and the first taken from the source end: building backwards stopped because reached edges are truncated mid-street and validateNetwork requires every edge endpoint to be a declared node, so no existing carrier can hold them. Takes a UTM zone to measure a distance, which makes eight widgets that each ask for one. See docs/experiments/82-snap-to-network.md."
-    },
-    {
      "kind": "changed",
-     "description": "A site beyond the snap limit is no longer refused. It is snapped anyway and marked: the point carries offNetworkMetres as well as snapDistanceM, and the activity asserts fw:offNetworkSiteCount and fw:offNetworkSites. Refusing removed exactly the sites furthest from a mapped road, which is where street data is thinnest and where an access question is most often asked. The widget also keeps each site’s own coordinates on the point it moves, as siteLongitude and siteLatitude: it kept only the distance, so nothing downstream could draw or undo the displacement. Experiment 114."
+     "description": "Each site moves to the nearest junction on the street network's largest connected part, as OSMnx keeps it, and one that joins past a nearer junction on another part is said in the notes and facts. On the standard Inspector: one sentence, Configure… with the snap limit and the UTM zone, a Preview from the step's own function, and the run's counts in Result."
     }
    ],
    "breaking": false,
@@ -825,20 +806,12 @@
    ]
   },
   "study_area": {
-   "version": "0.17.0",
-   "released": "2026-12-04",
+   "version": "0.17.1",
+   "released": "2026-12-05",
    "changes": [
     {
-     "kind": "added",
-     "description": "Add to the area: the units chosen are added to the area already there, from another country or level, each part keeping its own boundary’s source and licence. The receipt cites every boundary and the Inspector names every country."
-    },
-    {
-     "kind": "feature",
-     "description": "Remove from the area: each unit in the area is listed, and the ticked ones are removed with every part of theirs. A level no unit is left from goes with them, its source and licence too. At least one unit stays."
-    },
-    {
-     "kind": "feature",
-     "description": "The area a step receives states its countries, and each unit its own level's country. A figure's {country} names every country of the area, and {units} each level's own name for its units."
+     "kind": "fixed",
+     "description": "The country outline covers every country of the area. An area across a border was outlined only for the country last added, and checking a second country's level cleared the tick. Each country keeps its own licence, and a country whose units are all removed loses its outline."
     }
    ],
    "breaking": false,
@@ -1108,12 +1081,12 @@
    "migrationFrom": []
   },
   "find_literature_for_terms": {
-   "version": "0.4.2",
-   "released": "2026-12-04",
+   "version": "0.4.3",
+   "released": "2026-12-05",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
+     "kind": "fix",
+     "description": "A work its source gives no title has an empty title, where Fieldwork wrote \"(no title)\", also in a search kept before. Configure… shows No title given."
     }
    ],
    "breaking": false,
@@ -1132,12 +1105,16 @@
    "migrationFrom": []
   },
   "appraise_works": {
-   "version": "0.5.0",
-   "released": "2026-12-04",
+   "version": "0.5.1",
+   "released": "2026-12-05",
    "changes": [
     {
-     "kind": "added",
-     "description": "Connect a table of classes (class_id, class_name, class_description) and give each work one class or several in Configure…; the table gains classes and class_ids."
+     "kind": "fix",
+     "description": "A work with no title is listed as No title given, with its key, where the list showed an empty line."
+    },
+    {
+     "kind": "changed",
+     "description": "With One class a work, the classes are a list to choose from, the chosen class's description under it; with Any number of classes, a box for each."
     }
    ],
    "breaking": false,
@@ -1156,12 +1133,12 @@
    "migrationFrom": []
   },
   "shape_table_as_network": {
-   "version": "0.1.0",
-   "released": "2026-12-04",
+   "version": "0.1.1",
+   "released": "2026-12-05",
    "changes": [
     {
-     "kind": "added",
-     "description": "Added (experiment 241). Makes a network from any table: one link per pair named in two columns, or members linked when they share a group, counted fully or fractionally. Gives the nodes, each with its degree, strength, connected group and a seeded position, or the links with their weights. Every row is accounted for in the sentence: rows giving no link, members joined by name or left out."
+     "kind": "fix",
+     "description": "The step's facts hold the number of groups its sentence says, for a membership network. The literature example's network said \"18,222 groups\" and held that count nowhere."
     }
    ],
    "breaking": false,

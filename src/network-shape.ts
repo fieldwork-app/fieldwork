@@ -195,7 +195,9 @@ export function networkFacts(subject:string,s:NetworkSettings,c:NetworkCounts):s
       +(s.weight?`  fw:weightColumn ${q(s.weight)};\n`:'')
       :`  fw:memberColumn ${q(s.member!)}; fw:groupColumn ${q(s.group!)}; fw:counting ${q(settings.counting)};\n`
         +(s.thenBy?`  fw:secondIdentifierColumn ${q(s.thenBy)};\n`:'')
-        +(s.name?`  fw:nameColumn ${q(s.name)}; fw:noIdentifier ${q(settings.noIdentifier)};\n`:''))
+        +(s.name?`  fw:nameColumn ${q(s.name)}; fw:noIdentifier ${q(settings.noIdentifier)};\n`:'')
+        // The groups the sentence counts (0.1.1): "18,222 groups" was said and held nowhere (found 2026-12-05).
+        +`  fw:groupCount ${i(c.groups)};\n`)
     +`  fw:nodeCount ${i(c.nodes)}; fw:linkCount ${i(c.links)}; fw:componentCount ${i(c.components)};\n`
     +`  fw:largestComponent ${i(c.largest)}; fw:isolatedNodes ${i(c.isolated)}; fw:rowsWithoutLink ${i(c.rowsWithoutLink)};\n`
     +`  fw:nodesByIdentifier ${i(c.byIdentifier)}; fw:nodesBySecondIdentifier ${i(c.bySecond)}; fw:nodesByName ${i(c.byName)}; fw:rowsLeftOut ${i(c.leftOut)}`

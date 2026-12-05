@@ -1,0 +1,84 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:snap_to_network",
+ "version": "0.3.0",
+ "nodeType": "snap_to_network",
+ "title": "Snap to street network",
+ "released": "2026-12-05",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['snap_to_network']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "shaclShapes": [],
+  "validationStatus": "application-only"
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "sites",
+    "type": "points"
+   },
+   {
+    "name": "network",
+    "type": "network"
+   }
+  ],
+  "output": "points"
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:NetworkSnap",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Emits an fw:NetworkSnap activity carrying fw:siteCount, fw:snappedNodeCount, fw:greatestSnapDistanceMetres, fw:snapLimitMetres, fw:metricCRS and, when any site lay beyond the limit, fw:offNetworkSiteCount and fw:offNetworkSites, and prov:used the site source.",
+  "emits": {
+   "classes": [
+    "NetworkSnap"
+   ],
+   "properties": [
+    "greatestSnapDistanceMetres",
+    "offNetworkSiteCount",
+    "offNetworkSites",
+    "passedOverSiteCount",
+    "passedOverSites",
+    "siteCount",
+    "snapLimitMetres",
+    "snappedNodeCount"
+   ]
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/network-snap.ts",
+   "src/core.ts",
+   "src/palette.ts",
+   "src/catchments.ts",
+   "src/network-measures.ts",
+   "src/metric-steps-ui.ts",
+   "src/app.ts"
+  ],
+  "definition": "src/network-snap.ts"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "changed",
+   "description": "Each site moves to the nearest junction on the street network's largest connected part, as OSMnx keeps it, and one that joins past a nearer junction on another part is said in the notes and facts. On the standard Inspector: one sentence, Configure… with the snap limit and the UTM zone, a Preview from the step's own function, and the run's counts in Result."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Seven unit checks cover the nearest node being taken with the displacement carried on the point; measurement in metres picking a different node than degrees would, which is the defect this guards -- at 51.5 degrees north a node 100 m east is nearer than one 120 m north, while in raw degrees the north node looks closer; a site beyond the limit stopping the run and naming the site and the distance; two sites on one node being reported rather than refused; unlocated records being excluded and counted; the uncharged walk travelling in both the notes and the method; and refusal of a bad zone, limit or label. Not established: that the nearest node is the right attachment point. Parity against OSMnx nearest_nodes is not done. 0.3.0: tests/a-site-joins-the-largest-part.test.mjs (the site beside a stub snapped to the street, the stub said in the facts), failed first; tests/snap-inspector.browser.mjs (the sentence, the dialog holding Apply on a limit past 1,000 m, the limit saved); Chromium, 2026-12-05."
+ }
+}

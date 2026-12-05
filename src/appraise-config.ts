@@ -92,6 +92,15 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
       +'</fieldset>';
   };
 
+  /** ONE CLASS A WORK, as a list to choose from (the practitioner, 2026-12-05: "make it a drop down if single choice
+   *  classification ... and checkbox if multi-class"): the chosen class's description under it, not every class's. */
+  const classList=(off:string)=>{
+    const chosen=known.find(k=>classPick.has(k.id));
+    return `<div class="field"><label class="field-label" for="appraise-class-list">Class</label>`
+      +`<select id="appraise-class-list" data-class-list${off}><option value=""${chosen?'':' selected'}>Choose a class</option>`
+      +known.map(k=>`<option value="${esc(k.id)}"${chosen===k?' selected':''}>${esc(k.name)}</option>`).join('')+'</select>'
+      +(chosen?.description?`<p class="muted" data-class-description>${esc(chosen.description)}</p>`:'')+'</div>';
+  };
   /** A WORK'S CLASSES: one or several from the class table, each with its description; kept with who and when. */
   const classBox=(d:Params,work:string,who:boolean)=>{
     if(!classTable)return '';
@@ -100,9 +109,9 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
     const named=(ids:string[])=>ids.length?ids.map(id=>known.find(k=>k.id===id)?.name??id).join('; '):'no class';
     return `<fieldset class="appraise-stage" data-appraise-classes><legend>Classes</legend>`
       +`<p data-appraise-classes-in-force>${now?`<strong>${esc(named(now.classes))}</strong>, by ${esc(now.by.name)}, ${esc(now.at.slice(0,16).replace('T',' '))} UTC`:'Not classified.'}</p>`
-      +(known.length?`<div class="appraise-criteria" role="${single?'radiogroup':'group'}" aria-label="Classes">`
-        +known.map(k=>`<label><input type="${single?'radio':'checkbox'}" name="appraise-class" data-class="${esc(k.id)}"${classPick.has(k.id)?' checked':''}${off}> `
-          +`${esc(k.name)}${k.description?` <span class="muted">${esc(k.description)}</span>`:''}</label>`).join('')+'</div>'
+      +(known.length?(single?classList(off):`<div class="appraise-criteria" role="group" aria-label="Classes">`
+        +known.map(k=>`<label><input type="checkbox" name="appraise-class" data-class="${esc(k.id)}"${classPick.has(k.id)?' checked':''}${off}> `
+          +`${esc(k.name)}${k.description?` <span class="muted">${esc(k.description)}</span>`:''}</label>`).join('')+'</div>')
         +`<div class="inspector-actions"><button class="button" data-keep-classes${off}>Keep the classes</button></div>`
         :'<p>The class table gives no class.</p>')
       +(history.length>1?'<ol class="appraise-history">'+history.map(h=>`<li>${esc(named(h.classes))}, by ${esc(h.by.name)}, `
@@ -115,7 +124,7 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
     if(!row)return '<p class="description">Choose a work on the left.</p>';
     const w=whole.get(chosen),doi=text(row.key.doi);
     const authors=w?.authorships?.length?`${w.authorships.slice(0,3).map(a=>a.name).join(', ')}${w.authorships.length>3?`, and ${w.authorships.length-3} more`:''}`:text(row.key.authors);
-    return `<h4>${esc(text(row.key.title))}</h4>`
+    return `<h4>${text(row.key.title)?esc(text(row.key.title)):'<em>No title given by the source</em>'}</h4>`
       +`<p class="muted">${esc(authors)}</p>`
       +`<p>${esc([text(row.key.journal)||text(row.key.venue),text(row.key.issn)?`ISSN ${text(row.key.issn)}`:'',text(row.key.year)].filter(Boolean).join(' · '))}</p>`
       +(doi?`<p><a href="https://doi.org/${encodeURI(doi)}" target="_blank" rel="noopener noreferrer" data-appraise-doi>Open https://doi.org/${esc(doi)}</a>`
@@ -199,7 +208,7 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
         +'<div class="appraise">'
         +`<div class="appraise-list" role="list" aria-label="Works">`+list.slice(0,shown).map(r=>{const k=text(r.key.work);
             const now=standing(decisions,k),tag=STANDING_TAGS[now];
-            return `<button role="listitem" data-appraise-work="${esc(k)}" aria-current="${k===chosen}">${esc(text(r.key.title))}`
+            return `<button role="listitem" data-appraise-work="${esc(k)}" aria-current="${k===chosen}">${text(r.key.title)?esc(text(r.key.title)):`<em>No title given</em> · ${esc(k)}`}`
               +`<div class="muted">${esc([text(r.key.year),text(r.key.journal)||text(r.key.venue),tag?'':now].filter(Boolean).join(' · '))}</div>`
               // A TAG ONCE DECIDED (the practitioner, 2026-12-04: "Once Exclude or Include is clicked the article row on the
               // left panel list of articles should have a tag"). Marked and worded, never by colour alone.
@@ -257,7 +266,9 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
       root.querySelectorAll<HTMLInputElement>('input[name="appraise-class-mode"]').forEach(i=>i.addEventListener('change',()=>{
         d.classMode=i.value as Params['classMode'];if(d.classMode==='single'&&classPick.size>1)classPick=new Set();redraw();}));
       root.querySelectorAll<HTMLInputElement>('input[data-class]').forEach(i=>i.addEventListener('change',()=>{
-        const id=i.dataset.class!;if(i.type==='radio')classPick=new Set([id]);else if(i.checked)classPick.add(id);else classPick.delete(id);}));
+        const id=i.dataset.class!;if(i.checked)classPick.add(id);else classPick.delete(id);}));
+      root.querySelector<HTMLSelectElement>('[data-class-list]')?.addEventListener('change',e=>{
+        const id=(e.target as HTMLSelectElement).value;classPick=new Set(id?[id]:[]);redraw();});
       root.querySelector('[data-keep-classes]')?.addEventListener('click',()=>{
         try{keepNow(classify(log,{work:chosen,classes:[...classPick]},kit.identity(),kit.now().toISOString(),
           {mode:d.classMode??CLASS_DEFAULT_MODE,known}));refused='';fill(d);}

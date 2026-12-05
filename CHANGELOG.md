@@ -3,6 +3,38 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.216.0 — 2026-12-05
+
+- **Street network reads a continent's extract** a block at a time where it sits. Only the roads with a node in the
+  study area's box, and those nodes, go to the street engine, which builds the same network from them as from the
+  whole file. Africa's 7.98 GB extract, over Haut-Uélé, Ituri, Western and Central Equatoria: 254,499 junctions for
+  driving in 229 s, and 623,275 for walking in 327 s. A network too large for the street engine at once is built with
+  every node kept, in parts where needed, and joined; its source says so. A failure names the file and its size (0.17.0).
+- **Street network saves its network to this device**, as a file that a file read brings back with its sources, in
+  any workflow, without reading Overture, an extract or OpenStreetMap again (0.17.0).
+- **A widget you add lands at the centre of the canvas you are looking at**, or the free place nearest it, rather than
+  in the view's top left corner.
+- **Study area's country outline covers every country of an area across a border**, each with its own licence, not
+  only the country last added (0.17.1).
+- **Map draws the country outline as you choose:** dashed, solid or dotted; thin, medium or thick; any colour; shaded or
+  not; on the static and the interactive map (0.53.0).
+- **Map's preview draws a study area and a street network together**, where it had said it could not be drawn
+  (0.53.0).
+- **Shape as a network's facts hold the number of groups** its sentence gives for a membership network (0.1.1).
+- **A site joins the street network's largest part, as OSMnx does.** Network isochrone (0.10.0), Reachable junctions
+  (0.8.0), Snap to street network (0.3.0) and Measure distance along the streets (0.10.0) attach each point to the
+  nearest junction on the part with the most junctions, so none starts on a stub it cannot leave. A site that passes a
+  nearer junction on a cut-off part is named in the notes, with both distances. Snap to street network moves to the
+  standard Inspector.
+- **Deduplicate records matches a table's rows setting aside case and punctuation**, if chosen, and no longer pairs
+  rows with nothing in their identifying columns (0.6.0).
+- **Deduplicate records is saved as `deduplicate_records`**, since it compares rows of one table as well as points; a
+  workflow saved with `deduplicate_points` opens with the new name, its settings and decisions kept (0.6.0).
+- **Find literature leaves a missing title empty**, where it wrote "(no title)" (0.4.3); Appraise works lists such a
+  work as No title given (0.5.1).
+- **Appraise works offers one class a work as a list**, the chosen class's description under it, where every class
+  and its description was listed; any number of classes keeps a box for each (0.5.1).
+
 ## 0.215.0 — 2026-12-04
 
 - **Routes across a border:** from Juba Teaching Hospital to Bunia's general hospital, 520.8 km by road, in the

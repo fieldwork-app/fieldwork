@@ -659,7 +659,7 @@
         }
       ]
     },
-    "deduplicate_points": {
+    "deduplicate_records": {
       "output": "points",
       "contracts": [
         {

@@ -1,6 +1,6 @@
 # Reachable junctions
 
-_Created 2026-11-23 · Updated 2026-11-25_
+_Created 2026-11-23 · Updated 2026-12-05_
 
 **A spatial operation.** It takes sites and a street network and gives back the street junctions each site can reach
 within a travel time, each junction carrying the time and distance it took and the budget left on arrival.
@@ -52,6 +52,10 @@ to the junction first, so it reaches less than one on the road.
 The lab's [reachability notebook](https://digital-twin-ph.github.io/validation-lab/lab/index.html?path=07-reachability-vs-networkx.ipynb) recomputes the junctions with networkx.
 
 ## History
+
+### 2026-12-05 · A site joins the largest part of the street network (0.8.0)
+
+A site this step attaches itself joins the nearest junction on the street network's largest connected part, as OSMnx does. The notes name any site that passed a nearer junction on a part cut off from it.
 
 ### 2026-11-25 · The Preview says what it is waiting for, exactly (0.7.0)
 

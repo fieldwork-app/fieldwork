@@ -122,6 +122,8 @@ export interface ChartSummary {field:'status'|'zone'|'tier'|'count'|'total'|'per
 export interface DisplayValue {
   /** The country outline the study area carries, for context: drawn under everything, never measured against (2026-11-23). */
   contextOutline?:Boundary;
+  /** How the map draws that outline, from the live Map step (0.216). */
+  outlineStyle?:import('./outline-style.js').OutlineStyle;
   polygonPresentation?:'plot'|'interactive';
   contextPoints?:PointCollection;
   polygons?:import('./catchments.js').Polygons;
@@ -163,8 +165,6 @@ export interface DeclarationGap {field:string; says:string}
 export interface RunAlert {nodeId:string;
   unconnected:import('./catchments.js').UnconnectedSite[];
   offNetwork:import('./catchments.js').OffNetworkSite[];
-  /** Sites snapped to a junction outside the network's largest connected part (2026-12-04): answered, over that part only. */
-  detached?:import('./catchments.js').DetachedSite[];
   gaps?:DeclarationGap[];
   /** What the records could not tell a step that applied rules to them. Distinct from `gaps`:
    *  a gap is something nobody DECLARED, an issue is something the data itself could not say. */

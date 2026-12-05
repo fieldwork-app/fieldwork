@@ -1,5 +1,5 @@
 import {metresEast,metresNorth,nearbyMetres} from './earth.js';
-import type {WorkflowNode,AreaParams,Boundary,Position} from './types.js';
+import type {WorkflowNode,AreaParams,Boundary,BoundaryProvenance,Position} from './types.js';
 import {SPATIAL_REFERENCE} from './config-dialog.js';
 import {element} from './dom.js';
 import {errorMessage} from './guards.js';
@@ -605,12 +605,15 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
   // OFFERED ONLY WHERE IT MEANS SOMETHING (2026-11-23): a level below the country, acquired from geoBoundaries. A
   // country picked at ADM0 is already its own outline, and a file read from this device says nothing about a country.
   const countryRow=$('#area-country-row'),countryBox=$('#area-country-outline') as HTMLInputElement;
-  const offerCountryOutline=(offer:boolean)=>{countryRow.hidden=!offer;if(!offer)countryBox.checked=false;};
+  // The tick is the area's: checking another country's level to add from keeps it while the area holds an outline (0.216).
+  const offerCountryOutline=(offer:boolean,keep=false)=>{countryRow.hidden=!offer;if(!offer&&!keep)countryBox.checked=false;};
   // EVERY OPENING STARTS THE PICKER EMPTY (2026-11-22). The dialog is reused, and the last study area's country, units
   // and terms stayed on screen with none of the state behind them: a unit chosen from that list belonged to no level, so
   // Use answered "Select at least one unit" and the area could not be applied. Found by the practitioner adding a
   // fourth study area (Rwanda) after South Sudan, DR Congo and Uganda.
   unitPick.replaceChildren();unitsBox.hidden=true;boundaryStatus.textContent='';$('#area-boundary-terms').textContent='';
+  // An area that carries an outline opens with the box ticked, so a unit removed or added keeps the other countries'.
+  countryBox.checked=!!outline;countryRow.hidden=!outline;
   ($('#area-iso') as HTMLInputElement).value='';
   // The list is filled from the bundled snapshot the moment the dialog opens, so typing
   // "Congo" offers both Congos and the practitioner picks the one they mean.
@@ -636,7 +639,7 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
         :'Choose a country, by name or by its three-letter code.';
       return;
     }
-    unitsBox.hidden=true;offerCountryOutline(false);pickedLevel=null;pickedUnits=[];
+    unitsBox.hidden=true;offerCountryOutline(false,!!outline);pickedLevel=null;pickedUnits=[];
     // The country is NAMED, not just coded. Typing "Congo" resolves correctly to the Republic
     // of the Congo -- and somebody who meant the Democratic Republic of the Congo has to be able
     // to see that before they download a boundary a thousand kilometres from their outbreak.
@@ -812,26 +815,49 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
     $('#area-feedback').classList.add('clip-preview-error');$('#area-feedback').setAttribute('role','alert');};
   /** THE COUNTRY OUTLINE, WHERE IT WAS ASKED FOR: the same release the units came from, its simplified geometry.
    *  A failure here loses the outline and nothing else -- the units are what the practitioner came for, and an
-   *  outline drawn for context is not worth refusing them over. */
-  async function readCountryOutlineIfAsked():Promise<void>{
-    if(!(countryBox.checked&&pickedLevel&&!/^ADM0/i.test(pickedLevel.level))){outline=undefined;return;}
-    const {publishedRings,levelUrl,readCountryOutline}=await import('./boundary-source.js');
+   *  outline drawn for context is not worth refusing them over.
+   *
+   *  EVERY COUNTRY THE AREA STATES (0.216). Over the COD and SSD border provinces only South Sudan was outlined: the
+   *  outline was read for the level last picked. Each country is read once, keeps its own licence (the first in
+   *  `provenance`, the rest in `others`), and its parts join the outline. */
+  const outlineRead=new Map<string,{parts:Position[][][];provenance:BoundaryProvenance}>();
+  async function readCountryOutlineIfAsked(countries?:string[]):Promise<void>{
+    const {publishedRings,levelUrl,readCountryOutline,iso3Of}=await import('./boundary-source.js');
+    // Named, for units about to be used: they must be below the country. Otherwise every country the area holds
+    // units of below ADM0, whichever level was picked last, or none.
+    const isos=countries
+      ?(pickedLevel&&!/^ADM0/i.test(pickedLevel.level)?countries:[])
+      :[...new Set((acquired?.levels??(acquired?[levelOf(acquired)]:[]))
+        .filter(l=>!/-ADM0-/i.test(l.boundaryID??'')).map(l=>iso3Of(l)).filter((c):c is string=>!!c))];
+    if(!countryBox.checked||!isos.length){outline=undefined;return;}
+    let reading='';
     try{
-      $('#area-feedback').textContent='Reading the country outline\u2026';
-      const record=readCountryOutline(pickedLevel.iso,await (await fetch(levelUrl(pickedLevel.iso,'ADM0'))).json());
-      if(!record)throw new Error('this release publishes no simplified outline for the country');
-      const payload=await (await fetch(record.geoJsonUrl)).json() as {features?:{geometry?:unknown}[]};
-      const rings=publishedRings(payload.features?.[0]?.geometry);
-      if(!rings)throw new Error('the outline carries no usable rings');
-      outline={geometry:rings.parts.length>1?{type:'MultiPolygon',coordinates:rings.parts}:{type:'Polygon',coordinates:rings.rings},
-        provenance:{boundaryID:record.boundaryID,unitID:record.boundaryID,unitName:record.name,
-          source:record.source,licence:record.licence,licenceSource:record.licenceSource,
-          yearRepresented:record.yearRepresented,canonical:record.canonical,
-          retrievedFrom:record.geoJsonUrl,retrievedAt:new Date().toISOString(),
-          vertices:rings.vertices,publishedHash:boundaryFingerprint(rings.parts.length>1
-            ?{type:'MultiPolygon',coordinates:rings.parts}:{type:'Polygon',coordinates:rings.rings})}};
+      const read=[];
+      for(const iso of isos){
+        let got=outlineRead.get(iso);
+        if(!got){
+          reading=iso;
+          $('#area-feedback').textContent='Reading the country outline\u2026';
+          const record=readCountryOutline(iso,await (await fetch(levelUrl(iso,'ADM0'))).json());
+          if(!record)throw new Error('this release publishes no simplified outline for the country');
+          const payload=await (await fetch(record.geoJsonUrl)).json() as {features?:{geometry?:unknown}[]};
+          const rings=publishedRings(payload.features?.[0]?.geometry);
+          if(!rings)throw new Error('the outline carries no usable rings');
+          const own:Boundary=rings.parts.length>1?{type:'MultiPolygon',coordinates:rings.parts}:{type:'Polygon',coordinates:rings.rings};
+          got={parts:rings.parts,provenance:{boundaryID:record.boundaryID,unitID:record.boundaryID,unitName:record.name,
+            source:record.source,licence:record.licence,licenceSource:record.licenceSource,
+            yearRepresented:record.yearRepresented,canonical:record.canonical,
+            retrievedFrom:record.geoJsonUrl,retrievedAt:new Date().toISOString(),
+            vertices:rings.vertices,publishedHash:boundaryFingerprint(own)}};
+          outlineRead.set(iso,got);
+        }
+        read.push(got);
+      }
+      const parts=read.flatMap(r=>r.parts);
+      outline={geometry:parts.length>1?{type:'MultiPolygon',coordinates:parts}:{type:'Polygon',coordinates:parts[0]!},
+        provenance:read[0]!.provenance,...(read.length>1?{others:read.slice(1).map(r=>r.provenance)}:{})};
     }catch(error){outline=undefined;countryBox.checked=false;
-      $('#area-feedback').textContent=`The country outline could not be read (${errorMessage(error)}). The units are unaffected.`;}
+      $('#area-feedback').textContent=`The country outline${isos.length>1&&reading?` of ${countryName(reading)}`:''} could not be read (${errorMessage(error)}). The units are unaffected.`;}
   }
   // TICKED OR UNTICKED AFTER THE UNITS ARE IN USE (the practitioner, 2026-12-03: "selecting country outline does not show
   // the country outline in the preview"): the outline is read or let go at once and the preview redrawn, rather than
@@ -840,7 +866,7 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
     if(!acquired){outline=undefined;refresh();return;}
     await readCountryOutlineIfAsked();refresh();})();};
   /** Takes the units chosen as the area. "Use" replaces the area with them; "Add to the area" keeps what is there. */
-  const takeUnits=async(chosen=chosenUnits())=>{
+  const takeUnits=async(chosen=chosenUnits(),adding=false)=>{
     if(!pickedLevel||!chosen.length){refuse('Select at least one unit.');return;}
     {
       // The same silence as Apply, in the phase WebKit spends it in: measured 2026-10-20, taking
@@ -856,7 +882,8 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
         await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
       }
       const {publishedRings,publishedNote}=await import('./boundary-source.js');
-      await readCountryOutlineIfAsked();
+      // Added units are outlined once they have joined the area, with every country it then states.
+      if(!adding)await readCountryOutlineIfAsked([pickedLevel.iso]);
       // ONE unit gets its OWN OUTLINE, AS PUBLISHED. "Selecting Bunia gave me a square not the
       // jurisdictional polygon" -- it did, because a bounding box was the shortcut for combining
       // several, and it was applied even to one. A box includes ground that is not in the
@@ -941,7 +968,7 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
     if(!chosen.length){refuse('Select at least one unit.');return;}
     if(!fresh.length){refuse(`${chosen.map(u=>u.name).join(', ')||'Those units'} ${chosen.length===1?'is':'are'} already in the area.`);return;}
     const mark=acquired;
-    await takeUnits(fresh);
+    await takeUnits(fresh,true);
     if(acquired===mark||!acquired||!geometry)return;
     const next=acquired,nextGeometry=geometry;
     const levels=[...levelsBefore];let at=levels.findIndex(l=>l.boundaryID===next.boundaryID);
@@ -950,7 +977,7 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
       ...unitsOf(next,nextGeometry).map(u=>({...u,level:at}))];
     const combined:Boundary={type:'MultiPolygon',coordinates:[...partsOf(before.geometry),...partsOf(nextGeometry)]};
     try{validatePublishedGeometry(combined);}
-    catch(e){acquired=before.acquired;geometry=before.geometry;refresh();refuse(errorMessage(e));return;}
+    catch(e){acquired=before.acquired;geometry=before.geometry;await readCountryOutlineIfAsked();refresh();refuse(errorMessage(e));return;}
     const distinct=(values:string[])=>[...new Set(values.filter(Boolean))].join('; ');
     const named=[...new Map(units.map(u=>[`${u.level} ${u.id}`,u])).values()];
     const repairs=[...(before.acquired.repairs??[]),...(next.repairs??[])];
@@ -960,7 +987,7 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
       vertices:before.acquired.vertices+next.vertices,...(repairs.length?{repairs}:{}),
       publishedHash:boundaryFingerprint(combined)};
     if(!acquired.levels)delete acquired.levels;
-    geometry=combined;refresh();fit();
+    geometry=combined;await readCountryOutlineIfAsked();refresh();fit();
     $('#area-boundary-terms').textContent=`${named.map(u=>u.name).join(', ')} \u00b7 ${named.length} units as published, `
       +`from ${levels.map(l=>`${l.boundaryID} (${l.source}, ${l.licence})`).join(' and ')}`;
   })();};
@@ -1014,6 +1041,8 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
     if(first.cartographic)acquired.cartographic=first.cartographic;else delete acquired.cartographic;
     for(const k of ['levels','repairs'] as const)if(acquired[k]===undefined)delete acquired[k];
     geometry=next;refresh();fit();
+    // A country none of whose units is left loses its outline.
+    void readCountryOutlineIfAsked().then(()=>refresh());
     $('#area-boundary-terms').textContent=`${named.map(u=>u.name).join(', ')} \u00b7 ${named.length} unit${named.length===1?'':'s'} as published, `
       +`from ${nextLevels.map(l=>`${l.boundaryID} (${l.source}, ${l.licence})`).join(' and ')}`;
   };

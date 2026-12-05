@@ -54,7 +54,7 @@ export const STEP_RUNNERS:{[T in NodeType]?:StepRunner<T>}={
   group_table:runGroupTable,
   append_rows:runAppendRows,
   select_rows:runSelectRows,
-  deduplicate_points:runDeduplicatePoints,
+  deduplicate_records:runDeduplicatePoints,
   apply_ruleset:runApplyRuleset,
   space_time_scan:runSpaceTimeScan,
   transmission_chains:runTransmissionChains,

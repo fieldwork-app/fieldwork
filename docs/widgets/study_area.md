@@ -1,6 +1,6 @@
 # Study area
 
-_Created 2026-10-19 · Updated 2026-12-04_
+_Created 2026-10-19 · Updated 2026-12-05_
 
 **An input widget.** It defines where your work takes place: one shape, kept on this device, that
 every later step can be scoped to.
@@ -163,6 +163,11 @@ London** workflows each use their own Soho extent, which is why three of them di
 **Street networks: three sources, and routes across a border** uses Bunia and Goma, Ituri with North Kivu, and Central Equatoria with Ituri across the border.
 
 ## History
+
+### 2026-12-05 · The country outline of every country (0.17.1)
+
+With **Include the country outline, for context** ticked, an area across a border is outlined for each of its
+countries, each with its own licence. A country whose units are all removed loses its outline.
 
 ### 2026-12-04 · Units from more than one country (0.17.0)
 

@@ -13,7 +13,7 @@ const workflow={schema:'fieldwork/workflow/1',id:'w',label:'Two sources',nodes:[
     ['c','Hôpital Général de Référence de Goma',29.21,-1.66]]),
   layer('hdx','HDX Health Facilities',[['b','Centre de Sante Ndosho',near(29.2),-1.65],
     ['d','Hôpital Général de Référence de Goma',far(29.21),-1.66]]),
-  {id:'dedup',type:'deduplicate_points',x:300,y:0,params:{label:'Deduplicated records',
+  {id:'dedup',type:'deduplicate_records',x:300,y:0,params:{label:'Deduplicated records',
     pointInputCount:2,nameField:'name',nameMatch:'fuzzy',fuzzyThreshold:0.88,
     blockDistanceM:500,nearDistanceM:50,matchThreshold:2,reviewThreshold:1,decisions:[]}},
   {id:'table',type:'table_output',x:600,y:0,params:{label:'Deduplicated'}},

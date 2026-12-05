@@ -1,6 +1,7 @@
 /** STREET NETWORK, ON THE STANDARD (experiment 186), 2026-11-23: off the old catchment panel. Name, Inputs, Settings in
  *  one sentence and Configure…, Result with the network held. Every setting is in the dialog, and since 2026-12-03 so is
  *  getting the network -- a download, an extract, a file -- under its own heading; what it gets is kept on Apply. */
+import {sizeWords} from './pbf-thin.js';
 import type {Boundary,Workflow,WorkflowNode} from './types.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {openConfigDialog} from './config-dialog.js';
@@ -99,7 +100,7 @@ function acquisition(d:NetworkDraft,data:Network,k:NetworkKit,area:ReturnType<Ne
     +'<small>Lists a file per region of the world; download the one covering the study area, which this application cannot fetch. Middle Africa is 112 MB. ODbL. Choose the file above once it has landed; it is read where it sits.</small>'+ready;
   return '<div class="field"><label class="field-label" for="network-upload">GraphML or JSON file</label>'
     +'<input id="network-upload" type="file" accept=".json,.graphml,application/json,application/xml">'
-    +`<small>${esc(`GraphML (directed, its CRS EPSG:4326), raw Overpass JSON, or a network JSON this application exported, up to ${mb(limits.maxBytes)} MB. A file keeps its own extent.`)}</small></div>`
+    +`<small>${esc(`GraphML (directed, its CRS EPSG:4326), raw Overpass JSON, or a network this application saved; others up to ${mb(limits.maxBytes)} MB. A file keeps its own extent.`)}</small></div>`
     +failed+ready
     +(!data.nodes.length?'':!offersJsonEditor(data)
       ?`<p class="muted">${esc(`Too large to edit here: ${(data.nodes.length+data.edges.length).toLocaleString('en')} junctions and streets against ${JSON_EDITOR_ELEMENT_LIMIT.toLocaleString('en')}. Export the workflow to work on the graph.`)}</p>`
@@ -158,9 +159,15 @@ export const networkInspector:OwnInspector<'network_input'>={
             +(held?`<p class="muted">${esc(held.fromCache
               ?`Served from this device's cache, first retrieved ${String(held.retrievedAt??'at an unrecorded time')}.`
               :held.retrievedAt||!held.importedAt?`${String(held.attribution??'OpenStreetMap contributors')}, retrieved ${String(held.retrievedAt??'at an unrecorded time')}.`
-              :`${String(held.attribution??'')}, read ${String(held.importedAt)}.`)}</p>`:'')
+              :held.attribution?`${String(held.attribution)}, read ${String(held.importedAt)}.`
+              :`Read from ${String(held.filename??'a file')}, ${String(held.importedAt)}.`)}</p>`:'')
+            +'<div class="inspector-actions"><button class="button" id="save-network-file">Save the network to this device</button></div>'
           :'<p class="standard-result">No network yet.</p>'));},
   wire:(n,kit,root)=>{const k=kit as NetworkKit;
+    root.querySelector('#save-network-file')?.addEventListener('click',async()=>{
+      const node=nodeIn(kit.workflow(),n.id);if(!node?.params.data.nodes.length)return;
+      const {saveNetworkFile}=await import('./network-file.js');
+      saveNetworkFile(node.params.label||k.title('network_input'),node.params.data);});
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
       const node=nodeIn(kit.workflow(),n.id);if(!node)return;const p=node.params,area=k.area(n.id),boundaryID=area?.boundaryID;
       const fallback=defaultTravelMode(boundaryID);
@@ -227,6 +234,7 @@ export const networkInspector:OwnInspector<'network_input'>={
             const input=e.target as HTMLInputElement,files=[...input.files??[]],file=files[0];if(!file)return;
             const say=(m:string)=>{const status=r.ownerDocument.querySelector<HTMLElement>('#network-config #network-extract-status');if(status)status.textContent=m;};
             busyWith='Reading the extract.';redraw();
+            let reading:File|undefined;
             try{if(!area)throw new Error('Connect a study area: the extract is clipped to it.');
               const q=draftParams();
               const {networkInWorker,flatInWorker,joinAndCollapse,networkFromBuffers,extractsSource}=await import('./street-engine.js');
@@ -234,18 +242,20 @@ export const networkInspector:OwnInspector<'network_input'>={
               // SEVERAL EXTRACTS (0.215), one per country for an area across a border: each read with every node kept, one at a
               // time so only one file is held, then joined on OpenStreetMap's node ids and the chains between junctions collapsed.
               let network:import('./catchments.js').Network;
-              if(files.length===1)network=await networkInWorker(new Uint8Array(await file.arrayBuffer()),request);
-              else{const read:import('./street-engine.js').FlatGraph[]=[];
-                for(const [i,f] of files.entries()){say(`Reading ${f.name}, ${i+1} of ${files.length}…`);
-                  read.push(await flatInWorker(new Uint8Array(await f.arrayBuffer()),{...request,everyNode:true,
+              // READ WHERE IT SITS (0.216): the File goes to the worker, which reads it a block at a time.
+              if(files.length===1){reading=file;network=await networkInWorker(file,request);reading=undefined;}
+              else{const read:(import('./street-engine.js').FlatGraph&{parts:number})[]=[];
+                for(const [i,f] of files.entries()){reading=f;say(`Reading ${f.name}, ${i+1} of ${files.length}…`);
+                  read.push(await flatInWorker(f,{...request,everyNode:true,
                     onPhase:m=>say(`${f.name}, ${i+1} of ${files.length}: ${m}`)}));}
-                say('Joining the extracts where their roads meet…');
+                reading=undefined;say('Joining the extracts where their roads meet…');
                 const joined=joinAndCollapse(read);
                 const built=networkFromBuffers(joined.nodes,joined.edges,request,0,joined.junctions);
-network={...built,source:extractsSource(request,files.map(f=>({name:f.name,bytes:f.size})),joined.junctions)};}
+network={...built,source:extractsSource(request,files.map((f,i)=>({name:f.name,bytes:f.size,parts:read[i]!.parts})),joined.junctions)};}
               say('Keeping it on this device…');
               await keep(network,d,'read from the extract');}
-            catch(error){actFailure=errorMessage(error);}
+            // THE FILE AND ITS SIZE with any failure, so a reader knows which file and how large it was.
+            catch(error){actFailure=reading?`${reading.name}, ${sizeWords(reading.size)}: ${errorMessage(error)}`:errorMessage(error);}
             finally{busyWith=null;again();}
           });
           // OVERTURE, READ BY RANGE: the files the catalogue says cover the area, and only their parts that do.
