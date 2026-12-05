@@ -1982,7 +1982,7 @@
   {
    "id": "urn:fieldwork:widget:network_input",
    "nodeType": "network_input",
-   "currentVersion": "0.16.1",
+   "currentVersion": "0.17.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2070,9 +2070,9 @@
      "sha256": "a93129e49daca5750861e279a4c0ce968afff2a64bfaafb1186c1650af530982"
     },
     {
-     "version": "0.16.1",
-     "path": "widgets/releases/network_input/0.16.1.json",
-     "sha256": "74c3671f43fe6f318290e168142895775a4c45a84ef3b93b22c34690aef03f50"
+     "version": "0.17.0",
+     "path": "widgets/releases/network_input/0.17.0.json",
+     "sha256": "700643bbaebe1b56a35e1a646aedb6118441a73ef09be05a3b9e67a25df3f918"
     }
    ]
   },

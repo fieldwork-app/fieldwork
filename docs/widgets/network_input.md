@@ -169,7 +169,7 @@ the border.
 
 ## History
 
-### 2026-12-05 · Large extracts (0.16.1)
+### 2026-12-05 · Large extracts (0.17.0)
 
 An extract of any size can be read, a continent's included. A network too large to build at once is built in parts and
 joined. A failure names the file and its size.

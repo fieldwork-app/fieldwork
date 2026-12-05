@@ -1605,7 +1605,7 @@ with a small storage quota. Thoughts offered, none decided:
   stale, for the habit the practitioner already has.
 - The wording is the practitioner's to write (humans-write-the-notes); at 14 px or more, plain and short.
 
-
+### A Polygon layer from an OpenStreetMap extract is read whole (found 2026-11-13)
 
 **Found 2026-11-13, not yet done:** a Polygon layer read from an OpenStreetMap extract reads the whole file into memory, as Raster input's digest did before it was read in slices; a country's extract of several gigabytes would fail the same way.
 

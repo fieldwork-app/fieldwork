@@ -492,7 +492,7 @@
    "migrationFrom": []
   },
   "network_input": {
-   "version": "0.16.1",
+   "version": "0.17.0",
    "released": "2026-12-05",
    "changes": [
     {

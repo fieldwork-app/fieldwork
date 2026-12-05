@@ -9,9 +9,9 @@ shown in a local build is not a claim that it has been published.
   study area's box, and those nodes, go to the street engine, which builds the same network from them as from the
   whole file. Africa's 7.98 GB extract, over Haut-Uélé, Ituri, Western and Central Equatoria: 254,499 junctions for
   driving in 229 s, and 623,275 for walking in 327 s. A network too large for the street engine at once is built with
-  every node kept, in parts where needed, and joined; its source says so. A failure names the file and its size (0.16.1).
+  every node kept, in parts where needed, and joined; its source says so. A failure names the file and its size (0.17.0).
 - **Street network saves its network to this device**, as a file that a file read brings back with its sources, in
-  any workflow, without reading Overture, an extract or OpenStreetMap again (0.16.1).
+  any workflow, without reading Overture, an extract or OpenStreetMap again (0.17.0).
 - **A widget you add lands at the centre of the canvas you are looking at**, or the free place nearest it, rather than
   in the view's top left corner.
 - **Study area's country outline covers every country of an area across a border**, each with its own licence, not
