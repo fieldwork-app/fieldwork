@@ -405,16 +405,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.52.0",
-   "released": "2026-12-04",
+   "version": "0.53.0",
+   "released": "2026-12-05",
    "changes": [
     {
-     "kind": "added",
-     "description": "A lines input takes a Measure distance result: its routes along the streets, or a straight line from each point to its nearest candidate. Routes are drawn thick, and a street network under them faint."
-    },
-    {
-     "kind": "fixed",
-     "description": "A Map of a street network and no point layer drew the network and dropped every line layer, keyed Review, No flag, Unknown and Facility, and counted flagged points. It now draws the lines over the network, keys the streets and each line layer, and counts the junctions and the lines."
+     "kind": "feature",
+     "description": "The country outline a study area carries is drawn as the map chooses, in Configure… under Country outline: a dashed, solid or dotted line, thin, medium or thick, in any colour, with or without a shade over the country, on the static and the interactive map. Left alone it is drawn as before, grey, dashed and thin."
     }
    ],
    "breaking": false,
@@ -506,6 +502,10 @@
     {
      "kind": "fixed",
      "description": "Taking a network out of the street engine read the engine's memory before the export grew it, so a network built with every node kept could fail with \"Cannot perform Construct on a detached ArrayBuffer\". It is exported first, then read."
+    },
+    {
+     "kind": "added",
+     "description": "Save the network to this device: the step's network is written to a file, which \"A GraphML or JSON file\" reads back with the sources it was read from, in any workflow, without reading the source again. A saved network is read back under the ceiling it was accepted under."
     }
    ],
    "breaking": false,
@@ -809,20 +809,12 @@
    ]
   },
   "study_area": {
-   "version": "0.17.0",
-   "released": "2026-12-04",
+   "version": "0.17.1",
+   "released": "2026-12-05",
    "changes": [
     {
-     "kind": "added",
-     "description": "Add to the area: the units chosen are added to the area already there, from another country or level, each part keeping its own boundary’s source and licence. The receipt cites every boundary and the Inspector names every country."
-    },
-    {
-     "kind": "feature",
-     "description": "Remove from the area: each unit in the area is listed, and the ticked ones are removed with every part of theirs. A level no unit is left from goes with them, its source and licence too. At least one unit stays."
-    },
-    {
-     "kind": "feature",
-     "description": "The area a step receives states its countries, and each unit its own level's country. A figure's {country} names every country of the area, and {units} each level's own name for its units."
+     "kind": "fixed",
+     "description": "The country outline covers every country of the area. An area across a border was outlined only for the country last added, and checking a second country's level cleared the tick. Each country keeps its own licence, and a country whose units are all removed loses its outline."
     }
    ],
    "breaking": false,
