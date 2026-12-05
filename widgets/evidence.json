@@ -440,9 +440,10 @@
   {
    "nodeType": "network_output",
    "exampleUses": [
-    "hagelloch-chains"
+    "hagelloch-chains",
+    "open-access-epi-journals-2026"
    ],
-   "exampleUseCount": 1,
+   "exampleUseCount": 2,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -621,9 +622,10 @@
   {
    "nodeType": "shape_table_as_network",
    "exampleUses": [
-    "hagelloch-chains"
+    "hagelloch-chains",
+    "open-access-epi-journals-2026"
    ],
-   "exampleUseCount": 1,
+   "exampleUseCount": 2,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
