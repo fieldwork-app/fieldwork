@@ -45,8 +45,9 @@ not retrieved, excluded at full text, or included. A work you have not decided i
 9. **Give the included works only** makes the table hold only the included works.
 10. **Classify the works**, if you wish. Make a table of your classes with the columns `class_id`, `class_name` and
     `class_description`, and connect it to the `classes` input. Under **Each work is given**, choose **Any number of
-    classes** or **One class**. For each work, tick its classes under **Classes**, each shown with its description, and
-    press **Keep the classes**. They are kept with your name and the time; a changed choice is added after the earlier,
+    classes** or **One class**. For each work, tick its classes under **Classes**, each shown with its description; with
+    **One class**, choose it from the **Class** list, and its description shows under the list. Then press **Keep the
+    classes**. They are kept with your name and the time; a changed choice is added after the earlier,
     which stays. The table this step gives then has two more columns: `classes`, by their names, and `class_ids`.
 11. Each decision, class, passage and note is kept as you make it, and closing the dialog loses none of them. The steps after
     this one are given the decisions and classes made up to the last **Apply**: press **Apply**, then run. Until then the panel says
@@ -72,9 +73,11 @@ duplicate not caught by DOI. A full text you could not get is not one of them: i
 
 ## History
 
-### 2026-12-05 · A work with no title is named so (0.5.1)
+### 2026-12-05 · No title named so, and one class chosen from a list (0.5.1)
 
 A work with no title is listed as **No title given**, with its key.
+
+With **One class**, the classes are a list to choose from, with the chosen class's description under it.
 
 ### 2026-12-04 · Classes from a table of your own (0.5.0)
 

@@ -51,16 +51,22 @@ test('a work is given classes from a connected class table, one or several, kept
   await identity.locator('#identity-create').click();await saving;
   await identity.locator('#identity-close').click();
 
-  // Any number of classes, by default: two kept for the first work.
+  // Any number of classes, by default: a box for each class, two kept for the first work.
+  await expect(box.locator('[data-class="res"]')).toHaveAttribute('type','checkbox');
   await box.locator('[data-class="res"]').check();
   await box.locator('[data-class="spill"]').check();
   await box.locator('[data-keep-classes]').click();
   await expect(box.locator('[data-appraise-classes-in-force]')).toContainText('Reservoir; Spillover, by Test Practitioner');
-  // One class a work: the choices become one of several, and the second work is given one.
+  // One class a work: the classes become a list to choose one from (the practitioner, 2026-12-05: "make it a drop down
+  // if single choice classification ... and checkbox if multi-class"), and the chosen class's description is shown.
   await dialog.locator('input[name="appraise-class-mode"][value="single"]').check();
-  await expect(box.locator('[data-class="res"]')).toHaveAttribute('type','radio');
+  await expect(box.locator('input[data-class]')).toHaveCount(0);
   await dialog.locator('[data-appraise-work="10.1/b"]').click();
-  await box.locator('[data-class="occ"]').check();
+  const list=box.getByLabel('Class',{exact:true});
+  await expect(list).toHaveValue('');
+  await expect(box).not.toContainText('Where the virus is kept');
+  await list.selectOption('occ');
+  await expect(box.locator('[data-class-description]')).toHaveText('Work that brings people close');
   await box.locator('[data-keep-classes]').click();
   await expect(box.locator('[data-appraise-classes-in-force]')).toContainText('Occupational, by Test Practitioner');
   await dialog.locator('#config-apply').click();

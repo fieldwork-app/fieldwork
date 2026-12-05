@@ -32,6 +32,8 @@ shown in a local build is not a claim that it has been published.
   workflow saved with `deduplicate_points` opens with the new name, its settings and decisions kept (0.6.0).
 - **Find literature leaves a missing title empty**, where it wrote "(no title)" (0.4.3); Appraise works lists such a
   work as No title given (0.5.1).
+- **Appraise works offers one class a work as a list**, the chosen class's description under it, where every class
+  and its description was listed; any number of classes keeps a box for each (0.5.1).
 
 ## 0.215.0 — 2026-12-04
 

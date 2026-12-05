@@ -2,7 +2,7 @@
 
 _Created 2026-12-05 · Updated 2026-12-05_
 
-**Status:** asked. Nothing is built. In 0.217, its trials as workflows in the street networks worked example. The design questions at the end are the practitioner's.
+**Status:** asked. Nothing is built. In 0.217, its trials as workflows in the street networks worked example. The questions at the end are found by trying.
 
 ## The question
 
@@ -37,6 +37,10 @@ The practitioner, 2026-12-05, in order:
 - *"Let's make the ferry route realistic by thinking of a use case, and from that what follows as starting and end
   points. So the question to ask is what are the ferry routes used for?"*
 - *"We have to find some more corroborating news to make the use case realistic and "the use case"."*
+- *"For 243, use case should be non-health as many times, health crises arise from non-health causes: conflict zones,
+  commerce/trade, migration flows, disasters (natural and man-made)."* (2026-12-05)
+- *"The rest of the open items for 243 we will find out because it is an experiment."* (2026-12-05)
+- *"This is the other use case for 243"*, giving the Lancet letter's address (2026-12-05).
 
 ## The use case
 
@@ -63,19 +67,27 @@ from the DR Congo, and Bugoma landing in Kikuube; Fort Portal's referral hospita
 Independent, 20 May). In Kagadi, after movement "continued unabated", boats at Ndaiga were held to two crew and 33
 licences, with screening at Ndaiga and Kitebere and marine patrols day and night (Daily Monitor, 28 October).
 
-So the question the workflows answer:
+**The use case is not a health one** (the practitioner, 2026-12-05): health crises often arise from what is not health,
+conflict, trade, migration and disasters, natural and made by people. The outbreak above is why the crossings matter
+to a surveillance officer; the journeys themselves are the lake's ordinary and forced ones, from the table: cargo and
+traders between market towns, fisherfolk between landings, and people fleeing conflict in Ituri to a settlement in
+Uganda. So the question the workflows answer:
 
-> *Someone falls ill in an Ituri health zone with cases and travels to Uganda for specialised care. By which way do
-> they reach care, and which facilities on the way would see them first?*
+> *By which way do goods and people cross Lake Albert between Ituri and Uganda, for trade or fleeing conflict, how long
+> does the journey take, and where do they land?*
 
-From it, the points:
+Its points come from the table: market towns, landings and settlements, Kasenyi or Tchomia to Ntoroko, the Kikuube
+landings or Nsonga, and Kyangwali settlement. Which journeys are tried, and in what order, is found in the trying.
 
-- **Start:** the health zones with cases, Bunia, Rwampara, Mongbwalu and Nyankunde; the practitioner picks one.
-- **Crossing:** by the lake, Kasenyi or Tchomia to Ntoroko, the Kikuube landings, or Kaiso and Runga in Hoima. By road,
-  for comparison, once its crossings have their own sources.
-- **End:** where the cases went, Kampala's private hospitals, Nakasero for case two; and on the way, the facility nearest each landing, which Measure
-  distance names when Uganda's health facilities are its candidates. Those are the facilities a surveillance officer
-  would alert.
+**The other use case: the two journeys in the Lancet letter** (the practitioner, 2026-12-05, giving its address), the
+care-seeking that carried the outbreak into Uganda, described below. Its question:
+
+> *By which way did the two people who started Uganda's outbreak reach care in Kampala, one by road and air, one by
+> boat and bus, and how long did each journey take?*
+
+Its points are the letter's and its appendix's: by road through Nebbi to Arua, a chartered flight from Arua to Entebbe,
+and by road to Kibuli Hospital for case one; by boat to Ntoroko, then by bus to Kampala and Nakasero Hospital for case
+two. Where in Ituri each started, and case two's Congolese landing, are not given.
 
 **The two journeys that started Uganda's outbreak** (Kyobe Bosa et al., correspondence, *The Lancet Infectious
 Diseases*, published online 1 June 2026, read from the practitioner's copy; the journal is closed). Both were
@@ -121,7 +133,18 @@ recorded as a supposition until a source says so. No open source names the cross
 ## How it will be tried
 
 Each trial is its own workflow in the street networks worked example (the practitioner, 2026-12-05: *"trials as
-separate workflows"*). The crossings are those the reports found on 2026-12-05 (below):
+separate workflows"*). The crossings are those the reports found on 2026-12-05 (below).
+
+**The letter's map, drawn again** (the practitioner, 2026-12-05: *"We can reproduce the map though using fieldwork
+widgets"*). A trial of its own: the appendix's two journeys on real geography, each leg as the figure's legend names
+it. Pins for the places the figure names, each checked on imagery: Nebbi, Arua, Arua's airstrip, Entebbe International
+Airport, Kibuli and Nakasero hospitals, and Ntoroko's landing. Case one by road to Arua and from Entebbe to Kibuli, along
+the streets in Measure distance; the chartered flight a straight line in Lines. Case two's boat a line from the
+Congolese landing taken as supposed, Kasenyi, to Ntoroko; the bus along the streets to Nakasero. Map draws both routes,
+each leg its own style, over the border and the districts. Where the figure's drawing and the measured legs differ is
+a finding of the trial, as is any leg a widget cannot draw. The figure itself is not copied: the journal is closed.
+
+The crossings:
 
 1. **Kasenyi to Ntoroko, the documented crossing.** Bunia by road to Kasenyi, 55 to 60 km via Bogoro; Congolese wooden
    boats to Ntoroko, about 3 hours as reported; on by road in Uganda. The road legs along the streets, the crossing's
@@ -270,12 +293,17 @@ A journey whose legs add up to a distance and a time, every figure saying whethe
 or reported by someone; or a record of where it breaks and why. A gap a widget meets on the way goes in that widget's
 manual History and is fixed there, not here.
 
-## Open, for the practitioner
+## Open, found by trying
 
-- **The use case.** Is it the one above, care-seeking across the lake during the outbreak?
-- **The start.** Which health zone: Bunia, Rwampara, Mongbwalu or Nyankunde?
-- **Uganda's facilities.** From **Find health facilities**, or another list?
-- **The Lancet letter's appendix.** Does it say where in Ituri case two started, and from which landing she left?
+The practitioner, 2026-12-05: *"The rest of the open items for 243 we will find out because it is an experiment."* So
+these are what the trials will answer, not questions to settle first.
+
+- **Where in Ituri, and which landing.** The letter's appendix does not say (read 2026-12-05 from the practitioner's
+  copy): it is one schematic map, made with Canva and marked "Routes are approximate and for illustration purposes
+  only", with case two's boat starting on the Congolese shore at a point not named. Its legs for case one are clearer
+  than the letter's: by road from the DR Congo through Nebbi to Arua, a chartered flight from Arua to Entebbe, and by
+  road from Entebbe to Kibuli Hospital. Its places are drawn by hand, so it gives the order of the legs, not where they
+  are.
 
 - **Where lines meet.** Turning waterways into routes ("We can convert waterways to routes") needs lines that end near
   each other to count as meeting. At what distance, chosen by whom?
