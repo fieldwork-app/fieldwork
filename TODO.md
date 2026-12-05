@@ -386,7 +386,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      thick over a faint network (0.52.0). Juba Teaching Hospital to Bunia's general hospital: 520.8 km, 13 h at 40 km an hour, in Chromium. Not done: a
      street's bends where chains were collapsed (routes are drawn junction to junction); speeds by road class; the units
      a route crosses, as the HELINA workshop lists the parishes; a lab check against OSMnx's `shortest_path`.
-  4. **0.216, the literature as data.** Works with no ISSN typed by venue and work, in one table (item 5 below);
+  4. **0.216, the literature as data.** What was still open on 2026-12-05 moved to 0.217 (the practitioner: *"Open 0.216
+     goes to 0.217"*): works with no ISSN, experiment 240's tables and figures, the DRC Ebola example's Find literature
+     workflow, public transport networks, and Map's display options for the context country outline. As first written: Works with no ISSN typed by venue and work, in one table (item 5 below);
      experiment 240's tables and figures in the full text (its step 4 moved to 0.214); the DRC Ebola
      example's Find literature workflow ("After the open-access example is solid", below). **Classifying works in Appraise works**: moved to 0.215 (see there).
      **Public transport networks** (the practitioner, 2026-12-04, for 0.216, passing on another assistant's answer to
@@ -434,6 +436,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      not as a file of its own. A button in Street network saves the network it holds as a file on this device, which
      **Network file** reads back with its sources and licence, in any workflow, without reading the source again. **Done 2026-12-05**, Street network 0.17.0. A saved file's node ceiling is read as saved, with no upper bound (the practitioner, 2026-12-05: *"Leave network limit as is, no ceiling"*).
   5. **Networks: moved to 0.215** (the practitioner, 2026-12-04: *"Move it to 0.215"*); see 0.215 above.
+     **0.217, moved from 0.216** (the practitioner, 2026-12-05: *"Open 0.216 goes to 0.217"*): works with no ISSN typed by
+     venue and work; experiment 240's tables and figures in the full text; the DRC Ebola example's Find literature
+     workflow; public transport networks, as recorded under 0.216 (nothing checked or downloaded); Map's display options
+     for the context country outline (dashed, solid, thick, thin, colour, shade; static and interactive).
      **0.217, the manual sweep** (the practitioner, 2026-12-05: *"Manual sweep can go in 0.217"*): every page in
      `docs/widgets/` keeps only what a control does and how to use it, findings moved to their audits and experiments,
      and "works offline" stated as what to download while connected. See "The manual is for using the interface" below.
@@ -451,7 +457,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      (*"we can write up the news and clipped reports as 'authored notes'"*); the ferry's time as reported (*"Ferry time can be local knowledge,
      and likely the case"*). River reaches drawn in Lines, OpenStreetMap's waterways and HydroRIVERS compared
      (licence, files and size checked first, no download without asking); *"We can convert waterways to routes"*, so a
-     line layer into Street network is the widget change it tests. Its open design questions are the practitioner's.
+     line layer into Street network is the widget change it tests. Its use case is not a health one (the practitioner,
+     2026-12-05: *"use case should be non-health as many times, health crises arise from non-health causes: conflict
+     zones, commerce/trade, migration flows, disasters (natural and man-made)"*), and its open questions are found by
+     trying (*"we will find out because it is an experiment"*).
   6. **0.218, worked examples, deeper.** **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
      example just for visualizations, e.g., vega-lite examples ... This will also help improve and expand the
      repertoire of our chart widget"*): Vega-Lite's example gallery (https://vega.github.io/vega-lite/examples/) as the
@@ -460,7 +469,17 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      sources under different terms), asking before any download. The audit of exercised and unexercised widget features (below); strata in
      Oswego's, MERS's and Salmonella's own workflows; the Sierra Leone heat map, measles by district and month (below);
      the Botswana walkthrough; Edit records out of Data quality; Safari's wheel in a detached manual while a dialog is
-     open (below).
+     open (below). **Synthetic data, explored for a data-quality worked example** (the practitioner, 2026-12-05: *"Add
+     that to 0.218 for exploration and incorporation in a data-quality / synthetic data worked example"*; *"Yes to
+     synthetic data for 0.218"*). Three sources, explored before one is chosen: what the Docker DHIS2 server's Sierra
+     Leone database holds for immunization, its child programme's per-child records and its aggregate figures, read
+     only, its terms read from the source, deciding whether reading DHIS2's tracker records is worth building;
+     Synthea's synthetic patients (Apache-2.0; American schedule; files asked about before any download); and a
+     generator in Fieldwork's Rust kernel writing a CC0 register, a Sierra Leone schedule and chosen traps (no open Rust
+     generator was found, 2026-12-05). The example draws on experiment 226's traps (two conflicting lab results for one
+     case, an ID whose leading zeros must survive, a duplicate, pending is not negative) and a coverage question from a
+     register ([the FETP informatics reading](docs/research/fetp-informatics-training-2026-12-01.md)). Checked in the
+     same pass: whether an ID's leading zeros survive every step.
   7. **0.219, spatial statistics:** neighbours by queen contiguity, the nearest for islands; global Moran's I and local
      clusters over Rio (item 2 below); experiment 238, the ecological niche model for urban dengue, written before
      anything is built (item 8 below).
