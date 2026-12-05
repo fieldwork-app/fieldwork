@@ -397,6 +397,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      a range of assumptions rather than invented timetables. Not established: each source's licence, coverage and date,
      read from the source itself; whether a GTFS feed is a fifth way into Street network or a widget of its own
      (examine-widgets-before-proposing). Relates to routes across a border (0.215).
+     **An extract read in pieces** (the practitioner, 2026-12-05: *"Put it on 0.216"*). Geofabrik's Africa .osm.pbf,
+     7.96 GB, over a square box of the DRC and South Sudan, failed with "The file could not be read": Street network
+     reads the file whole (`file.arrayBuffer()` in network-input-ui.ts) and copies it into the street engine, whose
+     WebAssembly memory stops at 4 GB. A .osm.pbf is a run of self-contained blocks, so read it a block at a time from
+     the file, twice: the ways for the mode and the nodes they use, then those nodes' coordinates inside the box. Needs a
+     block-at-a-time entry in the patched graphways reader and a rebuilt engine. Measure on the Africa file and record
+     the time, peak heap and junctions as found, with no cap added (limits-are-discovered). Whether the box's driving
+     network fits a tab is not known: it takes in much of the CAR, Uganda, Rwanda, Burundi, Congo and Sudan. In the same
+     pass the failure states the file's size.
   5. **Networks: moved to 0.215** (the practitioner, 2026-12-04: *"Move it to 0.215"*); see 0.215 above.
   6. **0.218, worked examples, deeper.** **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
      example just for visualizations, e.g., vega-lite examples ... This will also help improve and expand the
