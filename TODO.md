@@ -424,6 +424,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      Chromium, kept in a normal profile; a throwaway profile's storage could not hold the 165.9 MB network. Found on the
      way: the network was read out of the engine's memory before the export grew it ("detached ArrayBuffer"), fixed.
   5. **Networks: moved to 0.215** (the practitioner, 2026-12-04: *"Move it to 0.215"*); see 0.215 above.
+     **0.217, the manual sweep** (the practitioner, 2026-12-05: *"Manual sweep can go in 0.217"*): every page in
+     `docs/widgets/` keeps only what a control does and how to use it, findings moved to their audits and experiments,
+     and "works offline" stated as what to download while connected. See "The manual is for using the interface" below.
   6. **0.218, worked examples, deeper.** **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
      example just for visualizations, e.g., vega-lite examples ... This will also help improve and expand the
      repertoire of our chart widget"*): Vega-Lite's example gallery (https://vega.github.io/vega-lite/examples/) as the
@@ -1544,7 +1547,7 @@ consumer; or letting the output state its own margins where a reader has asserte
 commensurable. The first is smallest and the second is the one that is actually true of long
 tables, where each measure may count something different.
 
-### The manual is for using the interface (2026-12-05, not scheduled)
+### The manual is for using the interface (2026-12-05; in 0.217, the practitioner: *"Manual sweep can go in 0.217"*)
 
 The practitioner, 2026-12-05: *"In general we should avoid commentaries that relate to our findings, those types of
 content are best written in audit, research, experiment notes not a manual. A manual is user facing has to be concerned
