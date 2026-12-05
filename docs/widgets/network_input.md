@@ -12,33 +12,25 @@ needs: a download button, a read button, a file to choose, or an extract to read
 
 **Upload a network file.** A GraphML or JSON graph prepared elsewhere. It keeps its own extent.
 
-**Download from OpenStreetMap.** The study area's bounds go to overpass-api.de, which is asked to
-count what it would send before anything is sent, so an area past the limit is refused rather than
-transferred and discarded. One request at a time, 60 seconds minimum between them plus 30 seconds
-per megabyte received: the service is donated and the pause is the courtesy.
+**Download from OpenStreetMap.** The study area's bounds go to overpass-api.de. The service is asked
+how much there is before anything is sent, and an area past the limit is refused. Requests go one at
+a time, at least 60 seconds apart, plus 30 seconds for each megabyte received.
 
-**Read an extract on this device.** A published `.osm.pbf` — Geofabrik's country files, or any
-other OSM extract — chosen with the file picker. The file is read where it sits and is never copied
-into this browser's storage; the study area's bounding box is applied while the extract is decoded,
-so a country file yields one province's streets. Most countries have no province-level extract
-published, which is the point: the same file serves every province and every workflow after the
-first, and nothing is downloaded twice.
+**Read an extract on this device.** A published `.osm.pbf` — a Geofabrik country, region or
+continent file, or any other OpenStreetMap extract — chosen with the file picker. It is read where it
+sits and is not copied into the browser's storage; only the streets in the study area are kept. One
+country file serves every province in it.
 
-**An area across a border** needs one extract per country: choose both files at once. Each is read with every node
-kept, the two are joined where they share OpenStreetMap nodes at the border, and the chains between junctions are then
-collapsed. Central Equatoria and Ituri, from South Sudan's and the DRC's files, read in 32 seconds in Chromium and
-gave 132,728 junctions.
+**An area across a border:** choose one extract per country, all at once. They are joined where
+their roads meet.
 
-**A continent's extract** is read a block at a time, so its size is not what stops it: Africa's 7.98 GB, over the box
-of Haut-Uélé, Ituri, Western and Central Equatoria, gave 254,499 junctions for driving in 229 seconds in Chromium.
-Walking over that box is too large for the street engine to build at once. It is then built with every node kept and
-its chains collapsed by Fieldwork, or, where that is too large too, in parts joined where they share OpenStreetMap
-nodes: 623,275 junctions in 327 seconds. Built that way, nearby junctions are not merged as the engine merges them, and
-the network's source says so. A network this size takes a few hundred megabytes of the browser's storage.
+**A large file or a large area.** A continent's file takes a few minutes to read. A network too large
+to build at once is built in parts and joined, and its source says so. A large network can take
+hundreds of megabytes of the browser's storage, more than a private window allows.
 
 **Read Overture Maps transportation.** Overture's roads for the study area and its margin, read from
 Overture's files on Amazon S3. Its catalogue at stac.overturemaps.org says which files cover the
-area, and only their parts that do are read: over Bunia, one file of 128, 12 MB, about six seconds.
+area, and only their parts that do are read.
 A junction is wherever Overture places one, and walking and driving keep the same road classes and
 obey the same access and one-way rules as an OpenStreetMap download. Overture's roads are
 OpenStreetMap's and, in some countries, other sources' as well; the Result says which, segment by
@@ -50,9 +42,7 @@ the .tsv inside; it is read where it sits. Roads are joined where they meet. A d
 no class, access, name or direction, so walking and driving read the same roads, both ways. ODbL.
 
 The travel mode belongs to every way but a file. Walking keeps footways, paths and steps; driving keeps roads
-and honours vehicle one-ways. At the scale of a province the choice decides how much there is to
-read; at the scale of a district it decides what the question means. An acquired ADM1 or ADM0 study
-area defaults to driving, because nobody walks across a province.
+and honours vehicle one-ways. A study area that is a province or a country (ADM1 or ADM0) starts on driving.
 
 ## What it does
 
@@ -122,12 +112,9 @@ too, with how much had arrived, and keeps waiting for you to decide.
 
 It does not offer to hand-edit a large graph. The **Edit bounded network JSON** box is for the
 kind of network a person writes or fixes by hand — the Soho graph is about 28 KB. Above 20,000
-nodes-plus-edges it is not offered, and the panel says so. Serialising a province into that box
-cost 41.8 MB of pretty-printed JSON and 59.7 MB again after escaping, rebuilt every time the panel
-redrew, which was enough to kill the browser tab while nothing was being done. The file input
-beside it stays, so a large graph can still be replaced by a small one, and nothing about the
-graph itself changes: it is held, drawn, run and exported at any size. The limit is declared as
-the cap `json-editor-elements`, queryable in the ontology like the rest.
+nodes-plus-edges it is not offered, and the panel says so. The file input beside it stays, so a
+large graph can still be replaced by a small one; the graph itself is held, drawn, run and exported
+at any size.
 
 It does not guess your area. Without a connected study area there is nothing to bound the request.
 
@@ -177,31 +164,23 @@ the border.
 
 ## History
 
-### 2026-12-05 · An extract read in pieces (0.16.1)
+### 2026-12-05 · Large extracts (0.16.1)
 
-A published extract was loaded whole and had to fit the street engine's 4 GB, so Africa's 7.98 GB extract could not be
-read over any study area. It is now read a block at a time where it sits, and only the roads with a node in the study
-area's box, with those nodes, go to the engine, which builds the same network from them. A network too large for the
-engine at once is built with every node kept, in parts where needed, and joined. A failure names the file and its
-size.
+An extract of any size can be read, a continent's included. A network too large to build at once is built in parts and
+joined. A failure names the file and its size.
 
 ### 2026-12-04 · Overture Maps and Microsoft's road detections (0.16.0)
 
-Two more ways in: Overture Maps transportation, read by range for the study area, and Microsoft's road detections,
-a file on this device. Measured against a Geofabrik extract over Bunia, Goma and Djugu in
-[the Overture audit](../audits/overture-maps-themes.md).
+Two more ways in: Overture Maps transportation and Microsoft's road detections. Walking keeps the same roads whichever
+way the network comes in. The Result gives the network's junctions where three or more streets meet, its dead ends,
+and how much of it is in its largest connected part.
 
-Walking is now OSMnx's walk filter for every way in, as it already was for an extract: trunk roads, cycleways and
-bridleways are walked over Overpass and Overture too. The Result gives the network's junctions where three or more
-streets meet, its dead ends, and how much of it is in its largest connected part.
-
-More than one extract can be read for an area across a border, one per country, joined at the border. A study area of
-several parts is clipped to all of them together: parts that overlapped had cut out the streets where they met.
+Several extracts, one per country, can be read for an area across a border. A study area of several parts is clipped
+to all of them together.
 
 ### 2026-12-04 · An extract is read without a second copy (0.15.1)
 
-Reading an extract on this device copied it before handing it to the worker, so it was held twice while it was read.
-It is handed over as it is.
+Reading an extract on this device takes less memory.
 
 ### 2026-12-03 · Getting the network in Configure… (0.15.0)
 

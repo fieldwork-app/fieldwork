@@ -1538,7 +1538,23 @@ consumer; or letting the output state its own margins where a reader has asserte
 commensurable. The first is smallest and the second is the one that is actually true of long
 tables, where each measure may count something different.
 
-### Reminders to think ahead about storage and safety (2026-12-05, not scheduled)
+### The manual is for using the interface (2026-12-05, not scheduled)
+
+The practitioner, 2026-12-05: *"In general we should avoid commentaries that relate to our findings, those types of
+content are best written in audit, research, experiment notes not a manual. A manual is user facing has to be concerned
+only with enabling the user to use the interface effectively, not create cognitive overload from non-relevant
+content."* Street network's page was cleared that day. The rest of `docs/widgets/` still carries measurements, timings
+and accounts of defects found, Map's most of all (its timing table and the Pyeongtaek and Kibali accounts), Find health
+facilities' request counts, and Study area's load times. Each moves to the audit, experiment or research note it came
+from, or goes, and the page keeps what a control does and how to use it.
+In the same sweep, the word offline (the practitioner, 2026-12-05: *"we have to be careful not to promise 'offline'
+features as we now know fieldwork needs a certain flow for things to work in offline mode. Plan for and pre-cache,
+download assets when connectivity is available, then go offline. Reserve collaborative activities or those that require
+API services for when connectivity is available."*): where a page says something "works offline", it says instead what
+to download or cache while connected. Seen: Map's PMTiles line and its basemap notes, Raster input's reader, Find
+literature for terms. The README already states it as a flow.
+
+
 
 The practitioner, 2026-12-05, recorded as said: *"I am usually conscientious about emptying storage of stale assets. For
 browser based applications, we can remind users to think ahead instead and download and store assets in their local
