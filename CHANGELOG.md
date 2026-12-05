@@ -12,6 +12,8 @@ shown in a local build is not a claim that it has been published.
   every node kept, in parts where needed, and joined; its source says so. A failure names the file and its size (0.16.1).
 - **A widget you add lands at the centre of the canvas you are looking at**, or the free place nearest it, rather than
   in the view's top left corner.
+- **Study area's country outline covers every country of an area across a border**, each with its own licence, not
+  only the country last added (0.17.1).
 
 ## 0.215.0 — 2026-12-04
 

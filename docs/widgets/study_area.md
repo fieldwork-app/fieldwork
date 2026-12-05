@@ -164,6 +164,11 @@ London** workflows each use their own Soho extent, which is why three of them di
 
 ## History
 
+### 2026-12-05 · The country outline of every country (0.17.1)
+
+With **Include the country outline, for context** ticked, an area across a border is outlined for each of its
+countries, each with its own licence. A country whose units are all removed loses its outline.
+
 ### 2026-12-04 · Units from more than one country (0.17.0)
 
 **Add to the area** adds the units chosen to the area already there, from another country or level. Before, **Use**
