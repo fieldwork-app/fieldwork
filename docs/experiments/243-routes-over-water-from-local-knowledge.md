@@ -286,7 +286,8 @@ manual History and is fixed there, not here.
 The practitioner, 2026-12-05: *"The rest of the open items for 243 we will find out because it is an experiment."* So
 these are what the trials will answer, not questions to settle first.
 
-- **The Lancet letter's appendix.** Does it say where in Ituri case two started, and from which landing she left?
+- **The Lancet letter's appendix.** Does it say where in Ituri case two started, and from which landing she left? It is
+  not in the practitioner's copy of the letter (two pages, read 2026-12-05), which says "See Online for appendix".
 
 - **Where lines meet.** Turning waterways into routes ("We can convert waterways to routes") needs lines that end near
   each other to count as meeting. At what distance, chosen by whom?
