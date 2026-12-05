@@ -85,8 +85,9 @@ care-seeking that carried the outbreak into Uganda, described below. Its questio
 > *By which way did the two people who started Uganda's outbreak reach care in Kampala, one by road and air, one by
 > boat and bus, and how long did each journey take?*
 
-Its points are the letter's: the border at Nebbi and Arua, Entebbe and Kibuli Hospital for case one; Ntoroko, the bus
-to Kampala and Nakasero Hospital for case two. Where in Ituri each started is not given.
+Its points are the letter's and its appendix's: by road through Nebbi to Arua, a chartered flight from Arua to Entebbe,
+and by road to Kibuli Hospital for case one; by boat to Ntoroko, then by bus to Kampala and Nakasero Hospital for case
+two. Where in Ituri each started, and case two's Congolese landing, are not given.
 
 **The two journeys that started Uganda's outbreak** (Kyobe Bosa et al., correspondence, *The Lancet Infectious
 Diseases*, published online 1 June 2026, read from the practitioner's copy; the journal is closed). Both were
@@ -286,8 +287,12 @@ manual History and is fixed there, not here.
 The practitioner, 2026-12-05: *"The rest of the open items for 243 we will find out because it is an experiment."* So
 these are what the trials will answer, not questions to settle first.
 
-- **The Lancet letter's appendix.** Does it say where in Ituri case two started, and from which landing she left? It is
-  not in the practitioner's copy of the letter (two pages, read 2026-12-05), which says "See Online for appendix".
+- **Where in Ituri, and which landing.** The letter's appendix does not say (read 2026-12-05 from the practitioner's
+  copy): it is one schematic map, made with Canva and marked "Routes are approximate and for illustration purposes
+  only", with case two's boat starting on the Congolese shore at a point not named. Its legs for case one are clearer
+  than the letter's: by road from the DR Congo through Nebbi to Arua, a chartered flight from Arua to Entebbe, and by
+  road from Entebbe to Kibuli Hospital. Its places are drawn by hand, so it gives the order of the legs, not where they
+  are.
 
 - **Where lines meet.** Turning waterways into routes ("We can convert waterways to routes") needs lines that end near
   each other to count as meeting. At what distance, chosen by whom?
