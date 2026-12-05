@@ -396,6 +396,8 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 The country outline can be drawn dashed, solid or dotted, thin, medium or thick, in any colour, and shaded.
 
+Configure…'s preview draws a study area and a street network together; it had said the preview could not be drawn.
+
 ### 2026-12-04 · Routes from Measure distance (0.52.0)
 
 The lines input takes a **Measure distance** result. With a street network, it draws each point's route to its nearest

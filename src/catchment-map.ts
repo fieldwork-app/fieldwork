@@ -252,7 +252,14 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
   host.append(toolbar,canvas);
   // Views can disappear immediately on tab/workspace changes. Avoid delayed zoom
   // transition callbacks that outlive Leaflet's removed panes.
-  const map=L.map(canvas,{scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}),all=L.featureGroup(),overlays:Record<string,L.Layer>=Object.create(null);
+  // THE PREVIEW'S ONE SVG RENDERER, ON THE MAP BEFORE ANY LAYER (0.216). Layers are added before the map has a view, so
+  // each waits for the map to load, in the order added; a renderer made later by a layer's first shape (the streets)
+  // waited behind the study area, which was then drawn by a renderer not yet on the map ("reading 'min'"). Made and
+  // added here, it is the first to arrive.
+  const svgRenderer=options.svgOnly?L.svg():undefined;
+  const map=L.map(canvas,{scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false,
+    ...(svgRenderer?{renderer:svgRenderer}:{})}),all=L.featureGroup(),overlays:Record<string,L.Layer>=Object.create(null);
+  if(svgRenderer)map.addLayer(svgRenderer);
   /** ONE PANE PER LAYER, at its place in the stack. Clamped to the layers a key can tell apart, so a rank nobody set
    *  cannot climb over the sites or under the basemap; within the pane Leaflet orders by latitude, as it should. */
   const marksPane=(rank:number):string=>{

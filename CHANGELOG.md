@@ -18,6 +18,8 @@ shown in a local build is not a claim that it has been published.
   only the country last added (0.17.1).
 - **Map draws the country outline as you choose:** dashed, solid or dotted; thin, medium or thick; any colour; shaded or
   not; on the static and the interactive map (0.53.0).
+- **Map's preview draws a study area and a street network together**, where it had said it could not be drawn
+  (0.53.0).
 
 ## 0.215.0 — 2026-12-04
 
