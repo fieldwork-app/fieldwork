@@ -366,8 +366,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      OSMNx as a guide to analytics"*), and the missing step that compares two networks:
      [street network analytics](docs/research/street-network-analytics-2026-12-03.md). First, the widget survey
      (examine-widgets-before-proposing): Street network's file way in is the closest, so likely a fourth source there.
-     **Built 2026-12-04** (Street network 0.16.0) as a way in. Owed: the worked example, Geofabrik, Overture and
-     Microsoft over Bunia and Goma, whose workflows must be made again since walking changed to OSMnx's filter.
+     **Built 2026-12-04** (Street network 0.16.0) as a way in. **The worked example, built 2026-12-04**
+     ([example-2026-drc-street-networks](https://github.com/digital-twin-ph/example-2026-drc-street-networks); the
+     practitioner: *"Why not make a few workflows for street network worked example? within country, cross-country?"*):
+     four workflows, Bunia and Goma on foot from the three sources side by side, and the routes from Bunia to Goma and
+     from Juba to Bunia by road.
      **Routes across a border** (the practitioner, 2026-12-04, routing between Central Equatoria and Ituri: *"we should
      be able to find the shortest route between a point in Juba and a point in Ituri"*; the outputs *"(1) point to point
      routes (which can be superimposed as thick lines over thin faint street networks) (2) distance and travel time
@@ -380,6 +383,20 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   4. **0.216, the literature as data.** Works with no ISSN typed by venue and work, in one table (item 5 below);
      experiment 240's tables and figures in the full text (its step 4 moved to 0.214); the DRC Ebola
      example's Find literature workflow ("After the open-access example is solid", below). **Classifying works in Appraise works**: moved to 0.215 (see there).
+     **Public transport networks** (the practitioner, 2026-12-04, for 0.216, passing on another assistant's answer to
+     whether there are public data sets for transport networks; recorded as said, nothing checked or downloaded yet):
+     the African Transport Systems Database, GeoPackages of rail, air routes, maritime links, inland waterways and
+     connections between modes, with a methods paper, some layers built on OSM so not independent of Geofabrik, and not
+     a timetable; city GTFS feeds for buses and minibuses from DigitalTransport4Africa and the TUMI data portal (Nairobi,
+     Accra, Addis Ababa, Cairo; Kinshasa's archived, its service ending February 2022); trains as tracks and stations
+     from that database, passenger service confirmed with the operator (Kenya Railways' Nairobi to Mombasa timetable);
+     ferries as waterway and port links, crossings and departures from port or operator (the Port of Dakar's Gorée and
+     Ziguinchor schedules); planes as airport-to-airport links and OurAirports' public-domain airport CSV, neither a
+     current timetable, OpenFlights' routes labelled historical. Its suggested start: one city's bus or minibus feed with
+     the street network, walk-only against walk-plus-transit access to clinics, informal routes with documented waits or
+     a range of assumptions rather than invented timetables. Not established: each source's licence, coverage and date,
+     read from the source itself; whether a GTFS feed is a fifth way into Street network or a widget of its own
+     (examine-widgets-before-proposing). Relates to routes across a border (0.215).
   5. **Networks: moved to 0.215** (the practitioner, 2026-12-04: *"Move it to 0.215"*); see 0.215 above.
   6. **0.218, worked examples, deeper.** **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
      example just for visualizations, e.g., vega-lite examples ... This will also help improve and expand the

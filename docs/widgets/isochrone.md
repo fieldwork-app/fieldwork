@@ -72,6 +72,7 @@ stops, which is a property of the extent that was downloaded and not of the trav
 | Example | What it does there |
 | --- | --- |
 | **John Snow · walking catchments** | five-minute walking regions around the eight Soho pumps, drawn as a plot and as an interactive map, with the 1854 deaths counted into them |
+| **Street networks: three sources, and routes across a border** | 10, 20 and 30 minutes on foot from Bunia's and Goma's general hospitals, over each of three street networks |
 
 ## What it will not do
 

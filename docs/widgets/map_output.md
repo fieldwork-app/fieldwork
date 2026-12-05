@@ -154,6 +154,7 @@ filled from the workflow where the figure is drawn: the study area's country, wh
 study area, or its boundary's own name for them), and the year of a census read from **Census tables**. A copy of the
 workflow over another country reads that country. A word the workflow does not state is written as such, for example
 *[country not stated]*, never guessed. The dialog says what each reads here.
+| **Street networks: three sources, and routes across a border** | three walking isochrones side by side; a route drawn over a faint street network |
 
 ## What it will not do
 

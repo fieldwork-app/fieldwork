@@ -148,6 +148,8 @@ events is something your labels and your weights have to say.
 **John Snow: where were the deaths?** loads 250 death locations and eight pumps. **Measles in Hagelloch,
 1861** loads a 188-case line list.
 
+**Street networks: three sources, and routes across a border** loads one hospital per layer, each with its source.
+
 ## History
 
 ### 2026-11-30 · One point per record of a wide file (0.20.0)

@@ -114,6 +114,8 @@ checks that the note describing the figure is filed in that same section.
 The South London example, five times: the mortality rate table, both water-company tables and both
 contingency tables.
 
+**Street networks: three sources, and routes across a border**: each route's D1, D2, D3, distance and minutes.
+
 ## How it was checked
 
 Unit tests over the port list, the renderer the connections imply, and the fallback to a stored

@@ -164,6 +164,10 @@ car.
 **John Snow: who lived within a walk of the pump?**, in the 1854 Cholera Outbreak in London project, uses a prepared
 Soho network to draw what each pump could be reached from on foot.
 
+**Street networks: three sources, and routes across a border** reads walking networks over Bunia and Goma from Geofabrik, Overture Maps and Microsoft's road detections, and
+driving networks over Ituri and North Kivu, and over Central Equatoria and Ituri from two countries' extracts joined at
+the border.
+
 ## History
 
 ### 2026-12-04 · Overture Maps and Microsoft's road detections (0.16.0)

@@ -156,6 +156,8 @@ refuses shapes whose interiors overlap, and rings that cross or run along each o
 **Measles in Hagelloch, 1861** uses the village. The four **1854 Cholera Outbreak in
 London** workflows each use their own Soho extent, which is why three of them differ.
 
+**Street networks: three sources, and routes across a border** uses Bunia and Goma, Ituri with North Kivu, and Central Equatoria with Ituri across the border.
+
 ## History
 
 ### 2026-12-04 · Units from more than one country (0.17.0)

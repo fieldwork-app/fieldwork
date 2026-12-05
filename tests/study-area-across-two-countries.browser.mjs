@@ -17,8 +17,7 @@ const units={COD:[['COD-HU','Haut-Uele',28.5,3.5],['COD-IT','Ituri',29.5,2]],SSD
 
 test.use({serviceWorkers:'block'});
 
-test('units from a second country are added to the study area, each with its own source', async({page})=>{
-  const errors=collectPageErrors(page);
+const stub=async page=>{
   await page.route(/raw\.githubusercontent\.com\/digital-twin-ph\/boundaries\//,r=>r.fulfill({status:200,contentType:'application/json',body:'{}'}));
   await page.route(/geoboundaries\.org\/api/,r=>{const iso=/\/(COD|SSD)\//.exec(r.request().url())?.[1]??'COD';
     r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(iso==='COD'
@@ -27,7 +26,8 @@ test('units from a second country are added to the study area, each with its own
   await page.route(/example\.invalid\/(COD|SSD)\.geojson/,r=>{const iso=/(COD|SSD)\.geojson/.exec(r.request().url())[1];
     r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({features:units[iso].map(([id,name,x,y])=>
       ({properties:{shapeID:id,shapeName:name},geometry:blob(x,y)}))})});});
-
+};
+const open=async page=>{
   await page.goto('/');await page.evaluate(()=>localStorage.clear());
   await page.goto('/?example=hagelloch');
   await page.locator('[data-view="workflow"]').click();
@@ -36,15 +36,19 @@ test('units from a second country are added to the study area, each with its own
   await expect(page.locator('#configure-step')).toBeVisible({timeout:45000});
   await page.locator('#configure-step').click();
   await page.locator('#area-boundary-source summary').click();
-
-  const take=async(country,unit)=>{
+};
+const taking=page=>async(country,unit)=>{
     await page.locator('#area-iso').fill(country);
     await page.locator('#area-adm').selectOption('ADM1');
     await page.locator('#area-boundary-check').click();
     await expect(page.locator('#area-boundary-units')).toBeVisible({timeout:20000});
     await expect(page.locator('#area-boundary-pick option')).toHaveCount(2);
     await page.locator('#area-boundary-pick').selectOption({label:unit});
-  };
+};
+
+test('units from a second country are added to the study area, each with its own source', async({page})=>{
+  const errors=collectPageErrors(page);
+  await stub(page);await open(page);const take=taking(page);
   // Nothing to add to yet: the first units are used, not added.
   await take('Democratic Republic of the Congo','Haut-Uele');
   await expect(page.locator('#area-boundary-add')).toBeHidden();
@@ -81,5 +85,23 @@ test('units from a second country are added to the study area, each with its own
   await page.locator('#area-boundary-pick').selectOption([]);
   await page.locator('#area-boundary-add').click();
   await expect(page.locator('#area-boundary-terms')).toContainText('Select at least one unit');
+  expect(errors).toEqual([]);
+});
+
+test('a second unit of the same country and level is added too', async({page})=>{
+  // Ituri, then North Kivu from the same list (2026-12-04): Add said "Select at least one unit" with North Kivu chosen.
+  const errors=collectPageErrors(page);
+  await stub(page);await open(page);const take=taking(page);
+  await take('Democratic Republic of the Congo','Haut-Uele');
+  await page.locator('#area-boundary-use').click();
+  await expect(page.locator('#area-boundary-terms')).toContainText('Haut-Uele');
+  await take('Democratic Republic of the Congo','Ituri');
+  await page.locator('#area-boundary-add').click();
+  await expect(page.locator('#area-boundary-terms')).toContainText('Haut-Uele, Ituri');
+  await page.locator('#area-apply').click();
+  const saved=await storedArea(page);
+  expect(saved.geometry.coordinates).toHaveLength(2);
+  expect(saved.boundary.units.map(u=>u.name)).toEqual(['Haut-Uele','Ituri']);
+  expect(saved.boundary.levels).toBeUndefined();
   expect(errors).toEqual([]);
 });
