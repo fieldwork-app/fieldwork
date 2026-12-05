@@ -3,7 +3,7 @@
   "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question.",
   "lab": {
     "repository": "https://github.com/digital-twin-ph/validation-lab",
-    "commit": "e921308984356089ecfa5ada8a7437dd04338cd7",
+    "commit": "c4b7a81b9c5ca2c4e6c20b690bc4cc9f246a2b83",
     "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:dive-deeper` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
   },
   "outcomes": {
@@ -451,10 +451,10 @@
     },
     {
       "widget": "urn:fieldwork:widget:deduplicate_records",
-      "coversRelease": "0.5.0",
+      "coversRelease": "0.6.0",
       "check": "26-deduplicate",
       "result": "content/results/check-26-deduplicate.json",
-      "sha256": "4a0c63c6f348bd24f9fd4064e27bd29ec8b2c0f7614a296c174a30c427f96207",
+      "sha256": "8b1cfa2028f7410f6e9c0a5a9827d44afdab4202bf0945fa792f6a3a659eb4cb",
       "external": [
         "rapidfuzz 3.14.6",
         "jellyfish 1.3.0",

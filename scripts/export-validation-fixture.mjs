@@ -396,7 +396,7 @@ const builders={
     const namePairs=[['martha','marhta'],['dwayne','duane'],['dixon','dicksonx'],
       ['jones','johnson'],['abcvwxyz','cabvwxyz'],['',''],['a','a']];
     return {fixture:{
-      ...base('deduplicate-facilities-001','deduplicate_points','Deduplicate point records',
+      ...base('deduplicate-facilities-001','deduplicate_records','Deduplicate point records',
         'src/deduplicate-points.ts#deduplicatePoints'),
       declaredParameters:{...params,
         distanceRule:'The geodesic on the WGS84 ellipsoid, in metres (since 2026-12-02; a haversine on a 6371.0088 km sphere before). Every pair here is at least 10 m clear of both distance thresholds.',
