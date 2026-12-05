@@ -16,6 +16,7 @@
  ],
  "examplesPinned": [
   "brazil-dengue-rj-2024",
+  "drc-street-networks",
   "los-angeles-endometrial-1976",
   "mers-korea-2015",
   "nigeria-immunization-2024",
@@ -302,9 +303,10 @@
   {
    "nodeType": "isochrone",
    "exampleUses": [
+    "drc-street-networks",
     "snow-isochrone"
    ],
-   "exampleUseCount": 1,
+   "exampleUseCount": 2,
    "lab": "awaiting",
    "labOwed": true,
    "fieldUse": [],
@@ -353,6 +355,7 @@
    "nodeType": "map_output",
    "exampleUses": [
     "brazil-dengue-rj-2024",
+    "drc-street-networks",
     "hagelloch",
     "hagelloch-chains",
     "hagelloch-cluster",
@@ -374,7 +377,7 @@
     "south-london-1854",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 21,
+   "exampleUseCount": 22,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -412,10 +415,11 @@
   {
    "nodeType": "measure_distance",
    "exampleUses": [
+    "drc-street-networks",
     "sea-level-rise-philippines",
     "snow-geoprivacy"
    ],
-   "exampleUseCount": 2,
+   "exampleUseCount": 3,
    "lab": "awaiting",
    "labOwed": true,
    "fieldUse": [],
@@ -424,9 +428,10 @@
   {
    "nodeType": "network_input",
    "exampleUses": [
+    "drc-street-networks",
     "snow-isochrone"
    ],
-   "exampleUseCount": 1,
+   "exampleUseCount": 2,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -455,6 +460,7 @@
   {
    "nodeType": "point_input",
    "exampleUses": [
+    "drc-street-networks",
     "hagelloch",
     "hagelloch-chains",
     "hagelloch-cluster",
@@ -472,7 +478,7 @@
     "south-london-1854",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 16,
+   "exampleUseCount": 17,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -647,6 +653,7 @@
    "nodeType": "study_area",
    "exampleUses": [
     "brazil-dengue-rj-2024",
+    "drc-street-networks",
     "hagelloch",
     "hagelloch-chains",
     "hagelloch-cluster",
@@ -665,7 +672,7 @@
     "south-london-1854",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 18,
+   "exampleUseCount": 19,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -745,6 +752,7 @@
    "nodeType": "table_output",
    "exampleUses": [
     "brazil-dengue-rj-2024",
+    "drc-street-networks",
     "hagelloch",
     "hagelloch-chains",
     "hagelloch-cluster",
@@ -766,7 +774,7 @@
     "syndromic-surveillance-2026",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 21,
+   "exampleUseCount": 22,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],

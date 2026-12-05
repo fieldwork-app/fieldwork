@@ -91,7 +91,7 @@ function acquisition(d:NetworkDraft,data:Network,k:NetworkKit,area:ReturnType<Ne
   }
   if(m==='overture')return `<div class="inspector-actions"><button class="button primary" id="read-overture"${reading?' disabled':''}>${esc(reading?readPhase??'Reading…':'Read Overture roads')}</button></div>`
     +`<p id="network-overture-status" role="status">${esc(reading?readPhase??'':'')}</p>`+failed
-    +'<p class="muted">Finds the road files that cover the study area in Overture\'s catalogue at stac.overturemaps.org, and reads only their parts that do, from Overture\'s storage on Amazon S3. Its roads are OpenStreetMap\'s and, in some countries, other sources\' as well; the network says which.</p>'+ready;
+    +'<p class="muted">Reads only the parts of Overture\'s road files that cover the study area. Its roads are mostly OpenStreetMap\'s; the network names its sources.</p>'+ready;
   if(m==='detections')return '<div class="field"><label class="field-label" for="network-detections">Microsoft road detections, the region\'s .zip or the .tsv inside</label>'
     +'<input id="network-detections" type="file" accept=".zip,.tsv,application/zip,text/tab-separated-values"></div>'
     +'<p id="network-detections-status" class="muted" role="status"></p>'+failed
