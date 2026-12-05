@@ -100,7 +100,7 @@ function acquisition(d:NetworkDraft,data:Network,k:NetworkKit,area:ReturnType<Ne
     +'<small>Lists a file per region of the world; download the one covering the study area, which this application cannot fetch. Middle Africa is 112 MB. ODbL. Choose the file above once it has landed; it is read where it sits.</small>'+ready;
   return '<div class="field"><label class="field-label" for="network-upload">GraphML or JSON file</label>'
     +'<input id="network-upload" type="file" accept=".json,.graphml,application/json,application/xml">'
-    +`<small>${esc(`GraphML (directed, its CRS EPSG:4326), raw Overpass JSON, or a network JSON this application exported, up to ${mb(limits.maxBytes)} MB. A file keeps its own extent.`)}</small></div>`
+    +`<small>${esc(`GraphML (directed, its CRS EPSG:4326), raw Overpass JSON, or a network this application saved; others up to ${mb(limits.maxBytes)} MB. A file keeps its own extent.`)}</small></div>`
     +failed+ready
     +(!data.nodes.length?'':!offersJsonEditor(data)
       ?`<p class="muted">${esc(`Too large to edit here: ${(data.nodes.length+data.edges.length).toLocaleString('en')} junctions and streets against ${JSON_EDITOR_ELEMENT_LIMIT.toLocaleString('en')}. Export the workflow to work on the graph.`)}</p>`
@@ -160,8 +160,13 @@ export const networkInspector:OwnInspector<'network_input'>={
               ?`Served from this device's cache, first retrieved ${String(held.retrievedAt??'at an unrecorded time')}.`
               :held.retrievedAt||!held.importedAt?`${String(held.attribution??'OpenStreetMap contributors')}, retrieved ${String(held.retrievedAt??'at an unrecorded time')}.`
               :`${String(held.attribution??'')}, read ${String(held.importedAt)}.`)}</p>`:'')
+            +'<div class="inspector-actions"><button class="button" id="save-network-file">Save the network to this device</button></div>'
           :'<p class="standard-result">No network yet.</p>'));},
   wire:(n,kit,root)=>{const k=kit as NetworkKit;
+    root.querySelector('#save-network-file')?.addEventListener('click',async()=>{
+      const node=nodeIn(kit.workflow(),n.id);if(!node?.params.data.nodes.length)return;
+      const {saveNetworkFile}=await import('./network-file.js');
+      saveNetworkFile(node.params.label||k.title('network_input'),node.params.data);});
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
       const node=nodeIn(kit.workflow(),n.id);if(!node)return;const p=node.params,area=k.area(n.id),boundaryID=area?.boundaryID;
       const fallback=defaultTravelMode(boundaryID);

@@ -41,6 +41,11 @@ published as one file per region of the world. Download the region's .zip once a
 the .tsv inside; it is read where it sits. Roads are joined where they meet. A detected road has
 no class, access, name or direction, so walking and driving read the same roads, both ways. ODbL.
 
+**Save the network to this device.** Once a network is on the step, **Save the network to this device**, under
+Result, writes it to a file on your computer. Choose that file under **A GraphML or JSON file**, in this workflow or
+another, and the network comes back with the sources it was read from, without reading Overture, an extract or
+OpenStreetMap again.
+
 The travel mode belongs to every way but a file. Walking keeps footways, paths and steps; driving keeps roads
 and honours vehicle one-ways. A study area that is a province or a country (ADM1 or ADM0) starts on driving.
 
@@ -168,6 +173,8 @@ the border.
 
 An extract of any size can be read, a continent's included. A network too large to build at once is built in parts and
 joined. A failure names the file and its size.
+
+**Save the network to this device** writes the step's network to a file, which a file read brings back with its sources.
 
 ### 2026-12-04 · Overture Maps and Microsoft's road detections (0.16.0)
 

@@ -864,6 +864,10 @@ export function parseGraphML(text:string,filename:string,maxNodes?:number):Netwo
   const result={nodes,edges,source:`Uploaded ${filename}; directed GraphML, WGS84; edge length interpreted as metres. Verify the source, acquisition date and travel mode. Original tags and restrictions are not reinterpreted.`,limits:graphLimits(maxNodes)};validateNetwork(result,maxNodes);return result;
 }
 export async function importNetwork(file:File,maxNodes?:number):Promise<Network>{
+  // A NETWORK THIS APPLICATION SAVED (0.216) is read back under the ceiling it was accepted under when it was read.
+  const {savedCeiling}=await import('./network-file.js');
+  const saved=savedCeiling(await file.slice(0,512).text());
+  if(saved!==undefined)maxNodes=Math.max(maxNodes??0,saved);
   const {maxBytes}=downloadLimits(maxNodes);
   if(file.size>maxBytes)throw new Error(`This network file is ${(file.size/1e6).toFixed(1)} MB, over `
     +`the ${(maxBytes/1e6).toFixed(1)} MB this upload accepts. Raise the graph limit on the Street `
@@ -874,6 +878,6 @@ export async function importNetwork(file:File,maxNodes?:number):Promise<Network>
     // A hand-written or previously exported graph carries no accepted ceiling, so one is recorded
     // here; without it a later step would re-validate against the default and refuse a file the
     // practitioner had just been allowed to upload.
-    else{result=raw as Network;result.limits=graphLimits(maxNodes);validateNetwork(result,maxNodes);}}
+    else{result=raw as Network;delete (result as {schema?:unknown}).schema;result.limits=graphLimits(maxNodes);validateNetwork(result,maxNodes);}}
   result.provenance={...result.provenance,filename:file.name,importedAt:new Date().toISOString(),sha256:[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))].map(b=>b.toString(16).padStart(2,'0')).join('')};return result;
 }
