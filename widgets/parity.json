@@ -3,7 +3,7 @@
   "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question.",
   "lab": {
     "repository": "https://github.com/digital-twin-ph/validation-lab",
-    "commit": "fdec031752fbdf194bd62111bc6c0d510390db13",
+    "commit": "e921308984356089ecfa5ada8a7437dd04338cd7",
     "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:dive-deeper` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
   },
   "outcomes": {
@@ -1151,7 +1151,7 @@
       "coversRelease": "0.1.0",
       "check": "61-literature-networks",
       "result": "content/results/check-61-literature-networks.json",
-      "sha256": "82b9affe0cae2d85d92d5e62b317dc0d5966a565763161f90ca85c3cbf3bd98b",
+      "sha256": "6fadc9f9a2d185be8ba63159f17d881e8de437a1bdec021f68cf9fe8545288d2",
       "external": [
         "networkx 3.6"
       ],
