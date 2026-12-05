@@ -5,7 +5,8 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.215.0 — 2026-12-04
 
-- **Routes across a border:** from a point in Juba to a point in Bunia, 520.5 km along the streets.
+- **Routes across a border:** from Juba Teaching Hospital to Bunia's general hospital, 520.8 km by road, in the
+  street networks worked example.
   - Study area's **Add to the area** takes units from another country or level, each part keeping its own source and
     licence (0.17.0).
   - Street network reads one Geofabrik extract per country and joins them at the border: Central Equatoria and Ituri,

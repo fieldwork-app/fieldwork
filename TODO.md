@@ -377,7 +377,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      between two points for those routes"*; *"Fold into 0.215"*). **Built 2026-12-04**: Study area's Add to the area
      (0.17.0); Street network reads one extract per country, joined at the border, and clips to the union of the parts
      (0.16.0); Measure distance along the streets, D1 + D2 + D3 with the route and the minutes (0.9.0); Map draws routes
-     thick over a faint network (0.52.0). Juba to Bunia: 520.5 km, 13 h at 40 km an hour, in Chromium. Not done: a
+     thick over a faint network (0.52.0). Juba Teaching Hospital to Bunia's general hospital: 520.8 km, 13 h at 40 km an hour, in Chromium. Not done: a
      street's bends where chains were collapsed (routes are drawn junction to junction); speeds by road class; the units
      a route crosses, as the HELINA workshop lists the parishes; a lab check against OSMnx's `shortest_path`.
   4. **0.216, the literature as data.** Works with no ISSN typed by venue and work, in one table (item 5 below);
