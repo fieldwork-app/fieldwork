@@ -27,6 +27,23 @@ export function shapeSettingsSentence(p:NetworkSettings):string{
     :'Choose the member column and the group column in Configure…';
 }
 
+/** THE SETTINGS A DRAFT KEEPS: only the chosen shape's own columns, so a setting left over from trying the other shape
+ *  says nothing in the preview or the step. */
+export function keptNetworkSettings(d:NetworkSettings&{seed?:number;layout?:NetworkSettings['layout']}):NetworkSettings{
+  const kept:NetworkSettings=d.shape==='links'
+    ?{shape:'links',gives:d.gives,from:d.from,to:d.to,...(d.weight?{weight:d.weight}:{}),...(d.directed?{directed:true}:{})}
+    :{shape:'membership',gives:d.gives,member:d.member,...(d.thenBy?{thenBy:d.thenBy}:{}),group:d.group,...(d.counting?{counting:d.counting}:{}),
+      ...(d.name?{name:d.name,...(d.noIdentifier?{noIdentifier:d.noIdentifier}:{})}:{})};
+  if(d.gives==='nodes'&&d.layout==='none')kept.layout='none';
+  else if(d.gives==='nodes'&&d.seed!==undefined)kept.seed=d.seed;
+  return kept;
+}
+/** THE PREVIEW'S SETTINGS: the kept ones, not laid out. A layout is O(n²) a round, 2.2 s at 4,000 members in Node
+ *  (2026-12-05), on every change in the dialog; the run lays it out. */
+export function previewNetworkSettings(d:Parameters<typeof keptNetworkSettings>[0]):NetworkSettings{
+  return {...keptNetworkSettings(d),layout:'none'};
+}
+
 function openShapeConfig(k:StepKit,node:WorkflowNode<'shape_table_as_network'>){
   const esc=k.esc,table=k.tableOn(node.id,'records');
   const columns=table?fileKeyColumns(table):[];
@@ -63,8 +80,10 @@ function openShapeConfig(k:StepKit,node:WorkflowNode<'shape_table_as_network'>){
       if(!ready)return {settings,message:{tone:'warning',text:shapeSettingsSentence(d)},blocked:true};
       if(!table)return {settings,preview:'<p>Run the workflow once to see the network this makes.</p>'};
       try{
-        const made=shapeAsNetwork(table,d);
+        const made=shapeAsNetwork(table,previewNetworkSettings(d));
+        const laidLater=d.gives!=='links'&&keptNetworkSettings(d).layout!=='none';
         return {settings,preview:`<p class="select-preview-count">${esc(made.sentence)}</p>`
+          +(laidLater?'<p>The x and y columns are laid out when the workflow runs.</p>':'')
           +dataTableMarkup(d.gives==='links'?made.links:made.nodes,esc,{pageSize:PREVIEW_ROWS})};
       }catch(error){return {settings,message:{tone:'refusal',text:error instanceof Error?error.message:String(error)},blocked:true};}
     },
@@ -83,13 +102,7 @@ function openShapeConfig(k:StepKit,node:WorkflowNode<'shape_table_as_network'>){
       on('#network-seed',el=>{d.seed=Number(el.value);});
     },
     apply:d=>{k.keep(w=>{const t=w.nodes.find(x=>x.id===node.id);if(t?.type!=='shape_table_as_network')return;
-      // Only the shape's own columns are kept: a links setting left over from trying membership says nothing true.
-      const kept:NetworkSettings=d.shape==='links'
-        ?{shape:'links',gives:d.gives,from:d.from,to:d.to,...(d.weight?{weight:d.weight}:{}),...(d.directed?{directed:true}:{})}
-        :{shape:'membership',gives:d.gives,member:d.member,...(d.thenBy?{thenBy:d.thenBy}:{}),group:d.group,...(d.counting?{counting:d.counting}:{}),
-          ...(d.name?{name:d.name,...(d.noIdentifier?{noIdentifier:d.noIdentifier}:{})}:{})};
-      if(d.gives==='nodes'&&d.layout==='none')kept.layout='none';
-      else if(d.gives==='nodes'&&d.seed!==undefined)kept.seed=d.seed;
+      const kept=keptNetworkSettings(d);
       t.params={label:t.params.label,...kept};});},
   },esc);
 }

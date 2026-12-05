@@ -79,6 +79,10 @@ export function networkFromOverture(segments:Iterable<OvertureSegment>,boundary:
   // points against the study area; then the stretches with a point inside become edges.
   interface Stretch {segment:number;line:Position[];i:number;j:number;u:string;x:string;lengthM:number;forward:boolean;backward:boolean}
   const stretches:Stretch[]=[],sources:(string[])[]=[],points:Position[]=[];
+  // Two connectors placed at one vertex are one junction (Gemini on PR #21): with no stretch between them the road broke
+  // there. Each is joined to the first placed there, and every stretch's ends are read through the join.
+  const same=new Map<string,string>();
+  const root=(id:string):string=>{let r=id;while(same.has(r))r=same.get(r)!;return r;};
   for(const s of segments){
     if(s.subtype!=='road'||!classes.has(String(s.class)))continue;
     const line=s.geometry?.type==='LineString'?s.geometry.coordinates??[]:[];
@@ -90,7 +94,8 @@ export function networkFromOverture(segments:Iterable<OvertureSegment>,boundary:
     for(const c of connectors){let best=from;for(let i=from;i<line.length;i++){if(Math.abs(along[i]!/total-c.at)<=Math.abs(along[best]!/total-c.at))best=i;else if(along[i]!/total>c.at)break;}at.push(best);from=best;}
     const index=sources.length;let any=false;
     for(let k=1;k<connectors.length;k++){
-      const i=at[k-1]!,j=at[k]!,a=connectors[k-1]!.at,b=connectors[k]!.at;if(j<=i)continue;
+      const i=at[k-1]!,j=at[k]!,a=connectors[k-1]!.at,b=connectors[k]!.at;
+      if(j<=i){const u=root('ovt-'+connectors[k-1]!.connector_id),x=root('ovt-'+connectors[k]!.connector_id);if(u!==x)same.set(x,u);continue;}
       if(underConstruction(s.road_flags,a,b))continue;
       const r=stretchRules(s.access_restrictions,mode,a,b);if(!r.open||(!r.forward&&!r.backward))continue;
       stretches.push({segment:index,line,i,j,u:'ovt-'+connectors[k-1]!.connector_id,x:'ovt-'+connectors[k]!.connector_id,lengthM:along[j]!-along[i]!,forward:r.forward,backward:r.backward});
@@ -103,6 +108,7 @@ export function networkFromOverture(segments:Iterable<OvertureSegment>,boundary:
   for(const t of stretches){
     let inside=false;for(let v=t.i;v<=t.j;v++)if(relations[p++]!=='Outside')inside=true;
     if(!inside)continue;
+    t.u=root(t.u);t.x=root(t.x);if(t.u===t.x)continue;
     if(!positions.has(t.u))positions.set(t.u,t.line[t.i]!);if(!positions.has(t.x))positions.set(t.x,t.line[t.j]!);
     if(t.forward)edges.push({from:t.u,to:t.x,lengthM:t.lengthM});if(t.backward)edges.push({from:t.x,to:t.u,lengthM:t.lengthM});
     kept.add(t.segment);

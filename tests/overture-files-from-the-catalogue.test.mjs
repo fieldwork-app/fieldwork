@@ -52,3 +52,17 @@ test('row groups are chosen by their bbox statistics, and a group without them i
   assert.equal(groups,4);
   assert.deepEqual(windows,[{start:10,end:20},{start:20,end:25}]);
 });
+
+/* GEMINI ON PR #21 (2026-12-05): RFC 7946 writes a box across 180° with its west greater than its east. Read as west
+ * below east, such a box met nothing. */
+test('a box across 180° meets the boxes on either side of the line, and not those away from it',async()=>{
+  const {meets}=await import('../build/overture-stac.js');
+  const across=[179,-20,-179,-10];
+  assert.equal(meets(across,[179.5,-18,179.6,-17]),true);
+  assert.equal(meets(across,[-179.6,-18,-179.5,-17]),true);
+  assert.equal(meets([179.5,-18,179.6,-17],across),true);
+  assert.equal(meets(across,[0,-18,1,-17]),false);
+  assert.equal(meets(across,[170,-18,178,-17]),false);
+  assert.equal(meets(across,[178,-30,-178,-25]),false);
+  assert.equal(meets(across,[178.5,-15,-178.5,-12]),true);
+});

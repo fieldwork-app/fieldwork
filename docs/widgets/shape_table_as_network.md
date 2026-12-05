@@ -33,7 +33,7 @@ It is a step that **takes a table** (`records`) and **gives a table**. It sits u
 
 1. Connect a table to **Shape as a network**. A point layer works too, read as its attribute table.
 2. Press **Configure…**, choose what one row is, and the columns. The preview shows the network the last run's table
-   makes.
+   makes. Its `x` and `y` are laid out when the workflow runs.
 3. Choose whether this step gives the nodes or the links. To draw the network, add two: one giving the nodes, one the
    links, with the same columns. Nodes that are only counted need no positions: choose none, which is quicker on a
    large network.
@@ -44,7 +44,8 @@ Where the member column is an identifier (an ORCID, a ROR) and some rows have no
 A member with no identifier is then joined by its name, the default, or left out; the step says how many went each way.
 Where the table has a second identifier, choose it under **Where that is empty, it is named in**: an author with no
 ORCID is then compared by `openalex_author` before their name. Each node's `compared_by` names the column it was
-compared by.
+compared by. Where a name or a second identifier is spelled as another node's identifier, its `id` has its column after
+it, for example `Ann (author)`, so one `id` is one node.
 
 ## What it will not do
 

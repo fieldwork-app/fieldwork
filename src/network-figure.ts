@@ -59,6 +59,11 @@ export function networkFigureFacts(runId:string,nodeId:string,nodesFrom:string,l
 export function networkGraphml(figure:NetworkFigure):string{
   const x=escapeHtml;
   const {nodes,links}=figure.tables;
+  // Each node once and only the links drawn, so every edge names a node the file holds; the CSVs keep every row.
+  const once=new Set<string>();
+  const nodeRows=nodes.rows.filter(r=>{const id=String(r.key.id??'').trim();if(!id||once.has(id))return false;once.add(id);return true;});
+  const linkRows=links.rows.filter(r=>once.has(String(r.key.source??'').trim())&&once.has(String(r.key.target??'').trim()));
+  const left=links.rows.length-linkRows.length;
   const numeric=(t:DataTable,k:string)=>!!t.numericKeys&&k in t.numericKeys;
   const nodeKeys=nodes.keys.filter(k=>k!=='id'),linkKeys=links.keys.filter(k=>k!=='source'&&k!=='target');
   const keyLine=(on:'node'|'edge',t:DataTable,k:string)=>`  <key id="${on}-${x(k)}" for="${on}" attr.name="${x(k)}" attr.type="${numeric(t,k)?'double':'string'}"/>`;
@@ -66,9 +71,10 @@ export function networkGraphml(figure:NetworkFigure):string{
   return `<?xml version="1.0" encoding="UTF-8"?>\n<graphml xmlns="http://graphml.graphdrawing.org/xmlns">\n`
     +nodeKeys.map(k=>keyLine('node',nodes,k)).join('\n')+(nodeKeys.length?'\n':'')
     +linkKeys.map(k=>keyLine('edge',links,k)).join('\n')+(linkKeys.length?'\n':'')
+    +(left?`  <!-- ${left.toLocaleString('en')} ${left===1?'link naming a node the nodes table does not hold is':'links naming a node the nodes table does not hold are'} not in this file -->\n`:'')
     +`  <graph id="network" edgedefault="${figure.directed?'directed':'undirected'}">\n`
-    +nodes.rows.map(r=>`    <node id="${x(String(r.key.id??''))}">${data('node',r,nodeKeys)}</node>`).join('\n')+'\n'
-    +links.rows.map((r,i)=>`    <edge id="e${i}" source="${x(String(r.key.source??''))}" target="${x(String(r.key.target??''))}">${data('edge',r,linkKeys)}</edge>`).join('\n')
+    +nodeRows.map(r=>`    <node id="${x(String(r.key.id??''))}">${data('node',r,nodeKeys)}</node>`).join('\n')+'\n'
+    +linkRows.map((r,i)=>`    <edge id="e${i}" source="${x(String(r.key.source??''))}" target="${x(String(r.key.target??''))}">${data('edge',r,linkKeys)}</edge>`).join('\n')
     +'\n  </graph>\n</graphml>\n';
 }
 
@@ -91,6 +97,13 @@ export function networkPanelMarkup(figure:NetworkFigure,esc:Escape,title:string)
     +`<button class="button small" data-network-download="graphml">Both (GraphML)</button></div></div>`;
 }
 
+/** Cytoscape's elements: a node by its own id; an edge with no id, so Cytoscape gives it one no node holds. */
+export function networkElements(figure:NetworkFigure){
+  const most=Math.max(1,...figure.nodes.map(n=>n.degree));
+  return [...figure.nodes.map(n=>({group:'nodes' as const,data:{id:n.id,label:n.label,size:16+24*Math.sqrt(n.degree/most)},position:{x:n.x,y:n.y}})),
+    ...figure.links.map(l=>({group:'edges' as const,data:{source:l.source,target:l.target,weight:l.weight}}))];
+}
+
 /** Draws into the panel networkPanelMarkup wrote, and wires the list, the search and the downloads. Cytoscape is loaded
  *  here, on the first network drawn, as a chunk of its own. */
 export async function drawNetwork(root:HTMLElement,figure:NetworkFigure,save:(name:string,text:string,type:string)=>void):Promise<()=>void>{
@@ -100,10 +113,8 @@ export async function drawNetwork(root:HTMLElement,figure:NetworkFigure,save:(na
   const ink=colour('--ink','#1a1a1a'),accent=colour('--green','#1f6f5c'),line=colour('--muted','#6b6b6b'),
     surface=colour('--surface-raised','#ffffff'),mark=colour('--warning','#b35c00');
   const {default:cytoscape}=await import('cytoscape');
-  const most=Math.max(1,...figure.nodes.map(n=>n.degree));
   const cy=cytoscape({container:host,
-    elements:[...figure.nodes.map(n=>({group:'nodes' as const,data:{id:n.id,label:n.label,size:16+24*Math.sqrt(n.degree/most)},position:{x:n.x,y:n.y}})),
-      ...figure.links.map((l,i)=>({group:'edges' as const,data:{id:`link-${i}`,source:l.source,target:l.target,weight:l.weight}}))],
+    elements:networkElements(figure),
     layout:{name:'preset'},
     style:[
       {selector:'node',style:{'background-color':accent,width:'data(size)',height:'data(size)',label:'data(label)','font-size':14,

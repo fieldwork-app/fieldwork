@@ -12,7 +12,8 @@ Beside the drawing is a list of the nodes, most linked first. Choosing a node, i
 the nodes it is linked to and names them. The list works by keyboard and screen reader; the drawing does not.
 
 The nodes and the links download as CSV, and both together as GraphML, which Cytoscape desktop, Gephi and networkx
-read.
+read. The CSVs hold every row. The GraphML holds what is drawn: each node once, and no link to a node the nodes table
+does not hold.
 
 It is an output: it **takes two tables** (`nodes` and `links`) and draws them in **Results**. It sits under
 **Outputs**.

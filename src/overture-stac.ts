@@ -11,8 +11,11 @@ export const OVERTURE_STAC='https://stac.overturemaps.org';
 
 export interface OvertureFile {href:string;bytes:number;bbox:Bounds}
 
-/** A box meets another when they share any point. Boxes are west, south, east, north, west below east. */
-export const meets=(a:readonly number[],b:readonly number[])=>a[2]!>=b[0]!&&a[0]!<=b[2]!&&a[3]!>=b[1]!&&a[1]!<=b[3]!;
+/** A box meets another when they share any point. Boxes are west, south, east, north; a box across 180° has its west
+ *  greater than its east, as RFC 7946 writes it, and is read as its two sides of the line (Gemini on PR #21). */
+const sides=(a:readonly number[]):number[][]=>a[0]!>a[2]!?[[a[0]!,a[1]!,180,a[3]!],[-180,a[1]!,a[2]!,a[3]!]]:[[...a]];
+const plain=(a:readonly number[],b:readonly number[])=>a[2]!>=b[0]!&&a[0]!<=b[2]!&&a[3]!>=b[1]!&&a[1]!<=b[3]!;
+export const meets=(a:readonly number[],b:readonly number[])=>sides(a).some(x=>sides(b).some(y=>plain(x,y)));
 export const meetsAny=(a:readonly number[],boxes:readonly Bounds[])=>boxes.some(b=>meets(a,b));
 
 const json=async(url:string,fetcher:typeof fetch,what:string)=>{

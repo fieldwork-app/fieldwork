@@ -129,6 +129,7 @@ checks that the note describing the figure is filed in that same section.
 | **Sea-level rise at Manila’s health facilities** (its own repository) | the study area, 194 facilities and the eight AR6 tide gauges |
 | **Geoprivacy** | the same records before and after being moved |
 | **Hagelloch · who infected whom** | a line from each infector's house to the case's |
+| **Street networks: three sources, and routes across a border** | three walking isochrones side by side; a route drawn over a faint street network |
 
 ### It states its own shape in the write-up
 
@@ -154,7 +155,6 @@ filled from the workflow where the figure is drawn: the study area's country, wh
 study area, or its boundary's own name for them), and the year of a census read from **Census tables**. A copy of the
 workflow over another country reads that country. A word the workflow does not state is written as such, for example
 *[country not stated]*, never guessed. The dialog says what each reads here.
-| **Street networks: three sources, and routes across a border** | three walking isochrones side by side; a route drawn over a faint street network |
 
 ## What it will not do
 

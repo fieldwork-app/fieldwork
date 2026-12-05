@@ -84,3 +84,18 @@ test('the boxes read are the study area\'s extent and the margin, two either sid
   const taveuni={type:'MultiPolygon',coordinates:[[[[179.8,-16.9],[180,-16.9],[180,-16.7],[179.8,-16.7],[179.8,-16.9]]],[[[-180,-16.9],[-179.9,-16.9],[-179.9,-16.7],[-180,-16.7],[-180,-16.9]]]]};
   assert.equal(readBoxes(taveuni,0).length,2);
 });
+
+/* GEMINI ON PR #21 (2026-12-05): two connectors placed at one vertex had no stretch between them, so the road broke
+ * there: what reached the first could not go on past the second. They are one junction. */
+test('two connectors placed at one vertex are one junction, and the road runs on through it',()=>{
+  const line=[[0.001,0.01],[0.0035,0.01],[0.006,0.01],[0.0085,0.01],[0.011,0.01]];
+  const g=networkFromOverture([road('s1','residential',line,[['a',0],['b',0.5],['c',0.52],['d',1]]),
+    road('s2','residential',[[0.006,0.01],[0.006,0.015]],[['c',0],['e',1]])],area,'walking');
+  const next=new Map();for(const e of g.edges){if(!next.has(e.from))next.set(e.from,[]);next.get(e.from).push(e.to);}
+  const reached=new Set(['ovt-a']),queue=['ovt-a'];
+  while(queue.length)for(const to of next.get(queue.shift())??[])if(!reached.has(to)){reached.add(to);queue.push(to);}
+  assert.ok(reached.has('ovt-d'),`along the road past the shared vertex: ${[...reached]}`);
+  assert.ok(reached.has('ovt-e'),'onto the side road at the shared vertex');
+  assert.equal(g.nodes.filter(n=>n.coordinates[0]===0.006&&n.coordinates[1]===0.01).length,1,'one junction there');
+  assert.ok(g.edges.every(e=>e.from!==e.to));
+});

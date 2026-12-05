@@ -77,7 +77,7 @@ export function shapeAsNetwork(table:DataTable,settings:NetworkSettings):Network
   if(s.shape==='links'){
     for(const row of table.rows){
       const a=cell(row,s.from),b=cell(row,s.to);
-      const ia=a?node(a,a,'identifier'):undefined,ib=b?node(b,b,'identifier'):undefined;
+      const ia=a?node(`id\u0000${a}`,a,'identifier'):undefined,ib=b?node(`id\u0000${b}`,b,'identifier'):undefined;
       if(ia===undefined||ib===undefined){counts.rowsWithoutLink++;continue;}
       const raw=s.weight?cell(row,s.weight):'';
       const weight=s.weight?Number(raw):1;
@@ -89,9 +89,9 @@ export function shapeAsNetwork(table:DataTable,settings:NetworkSettings):Network
     for(const row of table.rows){
       const id=cell(row,s.member),second=cell(row,s.thenBy),name=cell(row,s.name),group=cell(row,s.group);
       let member:number|undefined;
-      if(id){member=node(id,name||id,'identifier');}
-      else if(second){member=node(`second:${second}`,name||second,'second');}
-      else if(name&&s.noIdentifier==='name'){member=node(`name:${name}`,name,'name');}
+      if(id){member=node(`id\u0000${id}`,name||id,'identifier');}
+      else if(second){member=node(`second\u0000${second}`,name||second,'second');}
+      else if(name&&s.noIdentifier==='name'){member=node(`name\u0000${name}`,name,'name');}
       if(member===undefined){counts.leftOut++;continue;}
       if(!group){counts.rowsWithoutLink++;continue;}
       let members=groups.get(group);if(!members)groups.set(group,members=new Set());
@@ -133,9 +133,13 @@ export function shapeAsNetwork(table:DataTable,settings:NetworkSettings):Network
   counts.isolated=degree.filter(d=>d===0).length;
   const number=(v:number)=>String(Math.round(v*1e9)/1e9);
   const directed=s.shape==='links'&&!!s.directed;
-  // A node's id as its column held it: the second identifier and the name without the prefix that keeps them apart.
-  const idOf=(i:number)=>how[i]==='name'?labels[i]!:how[i]==='second'?ids[i]!.slice('second:'.length):ids[i]!;
+  // A node's id as its column held it, without the prefix that keeps the three ways apart. Where a second identifier
+  // or a name is spelled as another node's id, it is written with its column after it, so one id is one node.
   const byColumn=(i:number)=>how[i]==='name'?s.name!:how[i]==='second'?s.thenBy!:s.member!;
+  const spelled=ids.map(k=>k.slice(k.indexOf('\u0000')+1));
+  const taken=new Set(spelled.filter((_,i)=>how[i]==='identifier'));
+  const written=spelled.map((v,i)=>how[i]!=='identifier'&&taken.has(v)?`${v} (${byColumn(i)})`:v);
+  const idOf=(i:number)=>written[i]!;
   const nodeKeys=['id',...(s.name||s.shape==='membership'?['name']:[]),...(s.shape==='membership'?['groups','compared_by']:[]),
     'degree',...(directed?['in_degree','out_degree']:[]),'strength','component','component_size',...(laid?['x','y']:[])];
   const nodes:DataTable={kind:'data-table',keys:nodeKeys,valueField:'',record:{one:'node',many:'nodes'},

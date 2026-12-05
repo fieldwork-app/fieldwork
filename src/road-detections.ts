@@ -31,25 +31,39 @@ export async function detectionText(file:Blob):Promise<ReadableStream<string>>{
   const entries=tail.getUint16(end+10,true),dirAt=tail.getUint32(end+16,true);
   if(entries!==1)throw new Error(`This zip holds ${entries} files; Microsoft's road detections are one .tsv in a zip. Unzip it and choose the .tsv.`);
   if(dirAt===0xFFFFFFFF)throw new Error('This zip is in the 64-bit form, which is not read here. Unzip it and choose the .tsv inside.');
+  const damaged=()=>new Error('This zip is damaged: it points past its own end. Download it again, or unzip it and choose the .tsv.');
+  if(dirAt+46>file.size)throw damaged();
   const dir=new DataView(await file.slice(dirAt,dirAt+46).arrayBuffer());
   if(dir.getUint32(0,true)!==0x02014b50)throw new Error('This zip\'s directory is damaged. Download it again, or unzip it and choose the .tsv.');
-  const method=dir.getUint16(10,true),size=dir.getUint32(20,true),local=dir.getUint32(42,true);
-  if(size===0xFFFFFFFF||local===0xFFFFFFFF)throw new Error('This zip is in the 64-bit form, which is not read here. Unzip it and choose the .tsv inside.');
+  const method=dir.getUint16(10,true),size=dir.getUint32(20,true),declared=dir.getUint32(24,true),local=dir.getUint32(42,true);
+  if(size===0xFFFFFFFF||declared===0xFFFFFFFF||local===0xFFFFFFFF)throw new Error('This zip is in the 64-bit form, which is not read here. Unzip it and choose the .tsv inside.');
+  if(local+30>file.size)throw damaged();
   const header=new DataView(await file.slice(local,local+30).arrayBuffer());
+  if(header.getUint32(0,true)!==0x04034b50)throw new Error('This zip is damaged: its directory points to no file. Download it again, or unzip it and choose the .tsv.');
   const start=local+30+header.getUint16(26,true)+header.getUint16(28,true);
+  if(start+size>file.size)throw damaged();
   const body=file.slice(start,start+size).stream();
   if(method===0)return body.pipeThrough(new TextDecoderStream());
   if(method!==8)throw new Error(`This zip is compressed by method ${method}, which is not read here. Unzip it and choose the .tsv.`);
-  return body.pipeThrough(new DecompressionStream('deflate-raw')).pipeThrough(new TextDecoderStream());
+  // Inflated no further than the directory declares (as parser-5 reads an extract's blocks): the declared size is the
+  // file's own statement, not a ceiling chosen here.
+  let out=0;
+  const within=new TransformStream<Uint8Array<ArrayBuffer>,Uint8Array<ArrayBuffer>>({transform(chunk,controller){out+=chunk.byteLength;
+    if(out>declared)controller.error(new Error(`This zip is damaged: its file expands past the ${declared.toLocaleString('en')} bytes its directory declares. Download it again, or unzip it and choose the .tsv.`));
+    else controller.enqueue(chunk);}});
+  return body.pipeThrough(new DecompressionStream('deflate-raw')).pipeThrough(within).pipeThrough(new TextDecoderStream());
 }
 
 /** The lines meeting the boxes, read from the stream line by line, each by its own extent. */
-export async function detectionsIn(text:ReadableStream<string>,boxes:readonly Bounds[],onLines?:(read:number,kept:number)=>void):Promise<{lines:Position[][];read:number;widths:number[]}>{
-  const lines:Position[][]=[],widths:number[]=[];let read=0,rest='';
+export async function detectionsIn(text:ReadableStream<string>,boxes:readonly Bounds[],onLines?:(read:number,kept:number)=>void):Promise<{lines:Position[][];read:number;notRead:number;widths:number[]}>{
+  const lines:Position[][]=[],widths:number[]=[];let read=0,notRead=0,rest='';
   const take=(row:string)=>{
-    if(!row)return;read++;
+    if(!row)return;
     const tab=row.indexOf('\t');
-    const feature=JSON.parse(row.slice(tab+1)) as {geometry?:{type?:string;coordinates?:Position[]};properties?:{WidthMeters?:string|number}};
+    let feature:{geometry?:{type?:string;coordinates?:Position[]};properties?:{WidthMeters?:string|number}};
+    try{if(tab<0)throw new Error();feature=JSON.parse(row.slice(tab+1));if(!feature||typeof feature!=='object')throw new Error();}
+    catch{notRead++;return;}
+    read++;
     const c=feature.geometry?.type==='LineString'?feature.geometry.coordinates??[]:[];
     if(c.length<2)return;
     let w=Infinity,s=Infinity,e=-Infinity,n=-Infinity;for(const [x,y] of c){if(x!<w)w=x!;if(x!>e)e=x!;if(y!<s)s=y!;if(y!>n)n=y!;}
@@ -61,7 +75,7 @@ export async function detectionsIn(text:ReadableStream<string>,boxes:readonly Bo
     const parts=(rest+value).split('\n');rest=parts.pop()!;for(const p of parts)take(p.endsWith('\r')?p.slice(0,-1):p);
     onLines?.(read,lines.length);}
   take(rest);
-  return {lines,read,widths};
+  return {lines,read,notRead,widths};
 }
 /** The graph from the detected lines: a junction where two lines share a vertex or a line ends, an edge along each
  *  chain between junctions, both ways; an edge kept where any of its points lies in the study area. */
@@ -90,20 +104,21 @@ export interface DetectionsRequest {boundary:Boundary;marginM:number;mode:Networ
 export async function readRoadDetections(file:File,q:DetectionsRequest):Promise<Network>{
   const say=q.onPhase??(()=>{}),boxes=readBoxes(q.boundary,q.marginM);
   say('Reading the road detections…');
-  const {lines,read,widths}=await detectionsIn(await detectionText(file),boxes,
+  const {lines,read,notRead,widths}=await detectionsIn(await detectionText(file),boxes,
     (n,kept)=>say(`Read ${n.toLocaleString('en')} detected roads; ${kept.toLocaleString('en')} meet the study area…`));
   if(!read)throw new Error(`${file.name} holds no road detections: each line should be a country code, a tab and a GeoJSON road.`);
   say(`Joining ${lines.length.toLocaleString('en')} detected roads where they meet…`);
   const {nodes,edges}=networkFromDetections(lines,q.boundary);
   if(!nodes.length)throw new Error(`None of the ${read.toLocaleString('en')} detected roads in ${file.name} lies in this study area. Microsoft publishes a file per region: choose the one covering it.`);
-  const median=[...widths].filter(Number.isFinite).sort((a,b)=>a-b)[Math.floor(widths.length/2)];
+  const stated=widths.filter(Number.isFinite).sort((a,b)=>a-b),median=stated[Math.floor(stated.length/2)];
   const network:Network={nodes,edges,
     source:`Microsoft road detections, read from ${file.name} on this device and clipped to the study area: `
       +`${lines.length.toLocaleString('en')} of its ${read.toLocaleString('en')} detected roads meet the area; ${nodes.length.toLocaleString('en')} junctions where they meet or end. `
       +`Detected in Bing Maps imagery by a neural network, with an estimated width and no class, access, name or direction, so walking and driving read the same graph, both ways. `
-      +`The imagery's date varies and is not stated per road. ${ROAD_DETECTIONS_ATTRIBUTION}.`,
+      +`The imagery's date varies and is not stated per road. `
+      +(notRead?`${notRead.toLocaleString('en')} lines were not detections and were skipped. `:'')+`${ROAD_DETECTIONS_ATTRIBUTION}.`,
     provenance:{provider:'Microsoft',license:ROAD_DETECTIONS_LICENCE,attribution:ROAD_DETECTIONS_ATTRIBUTION,url:'https://github.com/microsoft/RoadDetections',
-      filename:file.name,fileBytes:file.size,roadsRead:read,roadsMeetingArea:lines.length,medianWidthM:median,importedAt:new Date().toISOString(),
+      filename:file.name,fileBytes:file.size,roadsRead:read,linesNotRead:notRead,roadsMeetingArea:lines.length,medianWidthM:median,importedAt:new Date().toISOString(),
       travelMode:q.mode,bounds:boxes,marginM:q.marginM,boundary:structuredClone(q.boundary)}};
   validateNetwork(network);
   return network;

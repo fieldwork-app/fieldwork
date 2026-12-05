@@ -100,3 +100,18 @@ test('a map of a street network draws the routes over it, and the streets faint'
   assert.match(svg,/stroke-opacity="0\.35"/,'the streets under routes are faint');
   assert.doesNotMatch(preview.networkPreviewSvg(network),/stroke-opacity/,'a network alone is drawn as before');
 });
+
+/* GEMINI ON PR #21 (2026-12-05): the snap's projection was centred on the mean of the westmost and eastmost longitudes,
+ * so a network across 180° was centred near 0° and a point beside a junction across the line snapped to one far off on
+ * its own side; and an empty network was snapped into. */
+test('across 180°, a point joins the junction beside it on the other side of the line', ()=>{
+  const lat=-17,far={source:'Taveuni',nodes:[{id:'a',coordinates:[179.9,lat]},{id:'b',coordinates:[-179.999,lat]}],edges:both('a','b',11000)};
+  const r=routes.nearestAlongStreets(fc([pt('p',[179.999,lat])]),fc([pt('c',[179.9,lat+0.0005])]),far,{unit:'metres'});
+  assert.equal(r.rows[0].center.id,'c');
+  assert.ok(r.rows[0].legs.d1<300,`D1 is the 213 m across the line: ${r.rows[0].legs.d1}`);
+});
+
+test('an empty street network reaches nothing, and says so', ()=>{
+  const r=routes.nearestAlongStreets(fc([home]),fc([clinic]),{source:'none',nodes:[],edges:[]},{unit:'metres'});
+  assert.equal(r.rows[0].distance,null);assert.match(r.rows[0].reason,/no junctions/);
+});

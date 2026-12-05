@@ -29,9 +29,12 @@ function onStreets(network:Network){
   const kept=prepared.get(network);if(kept)return kept;
   const adjacency:Adjacency=new Map();
   for(const e of network.edges){const list=adjacency.get(e.from);const arc={to:e.to,lengthM:e.lengthM};if(list)list.push(arc);else adjacency.set(e.from,[arc]);}
-  let west=Infinity,east=-Infinity;for(const n of network.nodes){west=Math.min(west,n.coordinates[0]);east=Math.max(east,n.coordinates[0]);}
-  const middle=(west+east)/2,r=6371008.8,rad=Math.PI/180;
-  const project=(c:Position):Position=>[r*(c[0]-middle)*rad*Math.cos(c[1]*rad),r*c[1]*rad];
+  // The middle meridian as the mean direction of the junctions' longitudes, and each longitude taken within 180° of it,
+  // so a network across 180° is centred there and not near 0° (Gemini on PR #21).
+  const r=6371008.8,rad=Math.PI/180;let sx=0,sy=0;
+  for(const n of network.nodes){sx+=Math.cos(n.coordinates[0]*rad);sy+=Math.sin(n.coordinates[0]*rad);}
+  const middle=Math.atan2(sy,sx)/rad,offset=(lon:number)=>((lon-middle)%360+540)%360-180;
+  const project=(c:Position):Position=>[r*offset(c[0])*rad*Math.cos(c[1]*rad),r*c[1]*rad];
   const projected=new Map(network.nodes.map(n=>[n.id,project(n.coordinates)]));
   const done={adjacency,projected,project};prepared.set(network,done);return done;
 }
@@ -49,7 +52,7 @@ export function nearestAlongStreets(places:PointCollection,centers:PointCollecti
   const snap=(c:Position)=>{const {node:j}=nearestNetworkNode(network.nodes,projected,project(c));return {id:j.id,metres:geodesicMetres(c,j.coordinates)};};
   // Each junction a candidate joins at, with the shortest walk off it; of two candidates at one junction, the nearer.
   const targets=new Map<string,number>(),owner=new Map<string,PointFeature>();
-  for(const c of valid){const s=snap(c.geometry!.coordinates);const held=targets.get(s.id);
+  if(network.nodes.length)for(const c of valid){const s=snap(c.geometry!.coordinates);const held=targets.get(s.id);
     if(held===undefined||s.metres<held){targets.set(s.id,s.metres);owner.set(s.id,c);}}
   const along=(path:string[])=>{let m=0;for(let i=1;i<path.length;i++)
     m+=Math.min(...adjacency.get(path[i-1]!)!.filter(a=>a.to===path[i]).map(a=>a.lengthM));return m;};
@@ -58,6 +61,7 @@ export function nearestAlongStreets(places:PointCollection,centers:PointCollecti
     const base={id:place.id,name:place.properties.name,attributes:{...place.properties},coordinates:place.geometry?.coordinates??null,distance:null,unit,center:null};
     if(!place.geometry)return {...base,reason:'This point has no coordinates.'};
     if(!valid.length)return {...base,reason:'No candidate point with valid coordinates is available.'};
+    if(!network.nodes.length){unreached++;return {...base,reason:'The street network has no junctions, so nothing can be reached along it.'};}
     const from=snap(place.geometry.coordinates);
     const way=nearestTargetRoute(adjacency,from.id,targets,Infinity,from.metres);
     if(!way){unreached++;return {...base,reason:'No candidate can be reached along the streets from where this point joins them.'};}
