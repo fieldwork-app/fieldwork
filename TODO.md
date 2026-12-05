@@ -437,6 +437,18 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      **0.217, the manual sweep** (the practitioner, 2026-12-05: *"Manual sweep can go in 0.217"*): every page in
      `docs/widgets/` keeps only what a control does and how to use it, findings moved to their audits and experiments,
      and "works offline" stated as what to download while connected. See "The manual is for using the interface" below.
+     **0.217, routes from local knowledge** (the practitioner, 2026-12-05: *"The use of pushpins is for quick
+     prototyping and exploration, and will be useful when local knowledge is available but no dataset exists."* As with
+     the Kibali mine: a report, the place found on imagery, a pin). **Pin pairs as routes**: pins with `pair` and `role`
+     fields, a long table split by Select rows into origins and destinations; Measure distance gains "the candidate each
+     point names", the point's `pair` matched to the candidate's, as Map's lines match `infector` to `case_ID`. No
+     long-to-wide step is needed for it. **Routes over water**, experiment 243
+     ([243](docs/experiments/243-routes-over-water-from-local-knowledge.md)): a Lake Albert journey in the street
+     networks worked example (*"We can in fact add this as a workflow in our street network worked example"*), road,
+     water, road, joined by Relate and Derive value; the ferry's time as reported (*"Ferry time can be local knowledge,
+     and likely the case"*). River reaches drawn in Lines, OpenStreetMap's waterways and HydroRIVERS compared
+     (licence, files and size checked first, no download without asking); *"We can convert waterways to routes"*, so a
+     line layer into Street network is the widget change it tests. Its open design questions are the practitioner's.
   6. **0.218, worked examples, deeper.** **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
      example just for visualizations, e.g., vega-lite examples ... This will also help improve and expand the
      repertoire of our chart widget"*): Vega-Lite's example gallery (https://vega.github.io/vega-lite/examples/) as the
