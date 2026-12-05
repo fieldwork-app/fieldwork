@@ -133,7 +133,18 @@ recorded as a supposition until a source says so. No open source names the cross
 ## How it will be tried
 
 Each trial is its own workflow in the street networks worked example (the practitioner, 2026-12-05: *"trials as
-separate workflows"*). The crossings are those the reports found on 2026-12-05 (below):
+separate workflows"*). The crossings are those the reports found on 2026-12-05 (below).
+
+**The letter's map, drawn again** (the practitioner, 2026-12-05: *"We can reproduce the map though using fieldwork
+widgets"*). A trial of its own: the appendix's two journeys on real geography, each leg as the figure's legend names
+it. Pins for the places the figure names, each checked on imagery: Nebbi, Arua, Arua's airstrip, Entebbe International
+Airport, Kibuli and Nakasero hospitals, and Ntoroko's landing. Case one by road to Arua and from Entebbe to Kibuli, along
+the streets in Measure distance; the chartered flight a straight line in Lines. Case two's boat a line from the
+Congolese landing taken as supposed, Kasenyi, to Ntoroko; the bus along the streets to Nakasero. Map draws both routes,
+each leg its own style, over the border and the districts. Where the figure's drawing and the measured legs differ is
+a finding of the trial, as is any leg a widget cannot draw. The figure itself is not copied: the journal is closed.
+
+The crossings:
 
 1. **Kasenyi to Ntoroko, the documented crossing.** Bunia by road to Kasenyi, 55 to 60 km via Bogoro; Congolese wooden
    boats to Ntoroko, about 3 hours as reported; on by road in Uganda. The road legs along the streets, the crossing's
