@@ -204,3 +204,46 @@ test('the country outline covers every country of an area across a border', asyn
   expect(outline.others).toBeUndefined();
   expect(errors).toEqual([]);
 });
+
+/* REOPENED, THE OUTLINE IS KEPT (0.216, Gemini's review of PR #22). The tick box was not set from the area when the
+ * dialog opened, so after a reload removing a unit dropped every country's outline, not only the removed one's. */
+test('reopened after a reload, removing a country keeps the other country outlined', async({page})=>{
+  const errors=collectPageErrors(page);
+  await stub(page);await open(page);const take=taking(page);
+  await take('Democratic Republic of the Congo','Haut-Uele');
+  await page.locator('#area-country-outline').check();
+  await page.locator('#area-boundary-use').click();
+  await expect(page.locator('#area-map')).toHaveAttribute('data-country-outline','drawn',{timeout:20000});
+  await take('South Sudan','Western Equatoria');
+  await page.locator('#area-boundary-add').click();
+  await expect(page.locator('#area-boundary-terms')).toContainText('Western Equatoria');
+  await expect(page.locator('#area-feedback')).not.toContainText('Reading the country outline');
+  await page.locator('#area-apply').click();
+  // Saved before the page is left: both countries' outlines on the step.
+  // Saved before the page is left, in both places a reload of the example reads (the workflow and the example's own copy).
+  await expect.poll(()=>page.evaluate(()=>{
+    const others=w=>w?.nodes?.find(n=>n.type==='study_area')?.params.countryOutline?.others?.length??0;
+    return [others(JSON.parse(localStorage.getItem('fieldwork-workflow-v1'))),
+      others(JSON.parse(localStorage.getItem('fieldwork-examples-v1')??'{}').hagelloch)];})).toEqual([1,1]);
+  // And the outline of the units, which goes to this device's payload store after the workflow is written.
+  await expect.poll(async()=>(await storedArea(page)).geometry?.coordinates?.length??0).toBe(2);
+  // A new page on the saved example: the dialog is built afresh, with nothing of the last opening left in it.
+  await page.goto('/?example=hagelloch');await page.waitForSelector('html[data-ready]');
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="village"]').click();
+  // The saved area, not the example's: its countries are on the panel before Configure… opens.
+  await expect(page.locator('#inspector-content')).toContainText('South Sudan',{timeout:20000});
+  await page.locator('#configure-step').click();
+  await page.locator('#area-boundary-source summary').click();
+  await expect(page.locator('#area-country-outline')).toBeChecked();
+  await page.locator('#area-held').getByLabel(/Western Equatoria/).check();
+  await page.locator('#area-boundary-remove').click();
+  await expect(page.locator('#area-boundary-terms')).not.toContainText('Western Equatoria');
+  await expect(page.locator('#area-feedback')).not.toContainText('Reading the country outline');
+  await page.locator('#area-apply').click();
+  const outline=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1'))
+    .nodes.find(n=>n.type==='study_area').params.countryOutline);
+  expect(outline?.provenance.boundaryID).toBe('COD-ADM0-33333333');
+  expect(outline.others).toBeUndefined();
+  expect(errors).toEqual([]);
+});

@@ -612,6 +612,8 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
   // Use answered "Select at least one unit" and the area could not be applied. Found by the practitioner adding a
   // fourth study area (Rwanda) after South Sudan, DR Congo and Uganda.
   unitPick.replaceChildren();unitsBox.hidden=true;boundaryStatus.textContent='';$('#area-boundary-terms').textContent='';
+  // An area that carries an outline opens with the box ticked, so a unit removed or added keeps the other countries'.
+  countryBox.checked=!!outline;countryRow.hidden=!outline;
   ($('#area-iso') as HTMLInputElement).value='';
   // The list is filled from the bundled snapshot the moment the dialog opens, so typing
   // "Congo" offers both Congos and the practitioner picks the one they mean.
@@ -819,10 +821,15 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
    *  outline was read for the level last picked. Each country is read once, keeps its own licence (the first in
    *  `provenance`, the rest in `others`), and its parts join the outline. */
   const outlineRead=new Map<string,{parts:Position[][][];provenance:BoundaryProvenance}>();
-  async function readCountryOutlineIfAsked(countries:string[]=statedCountries()):Promise<void>{
-    if(!(countryBox.checked&&pickedLevel&&!/^ADM0/i.test(pickedLevel.level))){outline=undefined;return;}
-    const {publishedRings,levelUrl,readCountryOutline}=await import('./boundary-source.js');
-    const isos=countries.length?countries:[pickedLevel.iso];
+  async function readCountryOutlineIfAsked(countries?:string[]):Promise<void>{
+    const {publishedRings,levelUrl,readCountryOutline,iso3Of}=await import('./boundary-source.js');
+    // Named, for units about to be used: they must be below the country. Otherwise every country the area holds
+    // units of below ADM0, whichever level was picked last, or none.
+    const isos=countries
+      ?(pickedLevel&&!/^ADM0/i.test(pickedLevel.level)?countries:[])
+      :[...new Set((acquired?.levels??(acquired?[levelOf(acquired)]:[]))
+        .filter(l=>!/-ADM0-/i.test(l.boundaryID??'')).map(l=>iso3Of(l)).filter((c):c is string=>!!c))];
+    if(!countryBox.checked||!isos.length){outline=undefined;return;}
     let reading='';
     try{
       const read=[];
