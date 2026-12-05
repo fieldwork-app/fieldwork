@@ -1478,6 +1478,8 @@ function alertText(alert:NonNullable<ReturnType<typeof nodeAlert>>){
     `${alert.unconnected.length} site${alert.unconnected.length===1?'':'s'} got no result at all: the leg to the nearest street alone spends the whole travel budget. Every count and area from this widget is over the sites that reached something.`);
   if(alert.offNetwork.length)said.push(
     `${alert.offNetwork.length} site${alert.offNetwork.length===1?'':'s'} started further from the network than the snap limit allows, and ${alert.offNetwork.length===1?'its route was':'their routes were'} charged a straight line to reach it. A straight line assumes ground that can be crossed at the declared speed, so ${alert.offNetwork.length===1?'that result reaches':'those results reach'} further here than on the ground.`);
+  if(alert.detached?.length)said.push(
+    `${alert.detached.length} site${alert.detached.length===1?'':'s'} snapped to a junction in a part of the street network not joined to its largest part, so ${alert.detached.length===1?'its result reaches':'their results reach'} only that part. Look at the streets beside ${alert.detached.length===1?'it':'them'}: where the part should join the rest, the network needs the link; where it is a path inside a compound, the site may be better placed at its gate.`);
   // Catchment advice, for catchment findings. It was pushed onto EVERY alert, so a step whose
   // only finding was an undeclared field was told to extend the street network -- and from
   // 2026-10-16 so was a step that could not read a column. Advice that does not fit what was
@@ -1500,13 +1502,15 @@ function alertRows(alert:NonNullable<ReturnType<typeof nodeAlert>>){
       detail:`${Math.round(u.distanceM)} m to the nearest street, from a ${Math.round(u.budgetM)} m budget`})),
     ...alert.offNetwork.map(u=>({name:u.name,outcome:ISSUE_LABEL.RoutedOffNetwork,
       detail:`${Math.round(u.distanceM)} m charged as a straight line, past a ${u.limitM} m limit`})),
+    ...(alert.detached??[]).map(u=>({name:u.name,outcome:ISSUE_LABEL.SiteOnDetachedPart,
+      detail:`a part of ${u.junctions.toLocaleString('en')} junction${u.junctions===1?'':'s'}; the largest has ${u.largestJunctions.toLocaleString('en')}`})),
   ];
 }
 /** WHAT A RUN FOUND ON A STEP, IN FULL: the advice and every row, in the standard frame with one Close, wide enough that no
  *  column is cut off. Headed by what the rows are: columns the rules read, fields not declared, or sites. */
 function openAlertDialog(n:WorkflowNode,alert:NonNullable<ReturnType<typeof nodeAlert>>,issuesOnly:boolean,gapsOnly:boolean){
   const sitesOnly=!alert.dataIssues?.length&&!alert.gaps?.length;
-  const [first,third]=issuesOnly?['Column','What it means']:gapsOnly?['Field','What is missing']:sitesOnly?['Site','Distance']:['Column, field or site','Detail'];
+  const [first,third]=issuesOnly?['Column','What it means']:gapsOnly?['Field','What is missing']:sitesOnly?['Site',alert.detached?.length?'Detail':'Distance']:['Column, field or site','Detail'];
   const heading=issuesOnly?'Read as not recorded':gapsOnly?'Not declared':'Out of bounds';
   openConfigDialog<Record<string,never>>({id:'alert-dialog',widget:heading,step:n.params.label||TYPES[n.type].title,draft:{},readOnly:true,wide:true,report:true,
     sections:()=>({settings:`<p><strong>${esc(alertHeadline(alert))}</strong></p><p>${esc(alertText(alert))}</p>`
@@ -1523,6 +1527,7 @@ function alertHeadline(alert:NonNullable<ReturnType<typeof nodeAlert>>){
   if(alert.gaps?.length)parts.push(`${alert.gaps.length} undeclared`);
   if(alert.unconnected.length)parts.push(`${alert.unconnected.length} with no result`);
   if(alert.offNetwork.length)parts.push(`${alert.offNetwork.length} routed off-network`);
+  if(alert.detached?.length)parts.push(`${alert.detached.length} on a detached part`);
   return parts.join(' · ');
 }
 /** HOW MANY VERTICES A BOUNDARY HOLDS, for either geometry it may be.
@@ -2292,11 +2297,11 @@ function renderInspector(){
   // The heading names what was found. It read "Out of bounds" for every alert, which is right for
   // a site the streets could not reach and wrong for a field nobody filled in: a declaration gap
   // is not a geometry problem and the columns are not distances. 2026-10-15.
-  const gapsOnly=!!alert&&!!alert.gaps?.length&&!alert.unconnected.length&&!alert.offNetwork.length;
+  const gapsOnly=!!alert&&!!alert.gaps?.length&&!alert.unconnected.length&&!alert.offNetwork.length&&!alert.detached?.length;
   // A third heading, because a value the rules could not read is neither a geometry problem nor
   // something nobody declared: the data is there and this step could not use it.
   const issuesOnly=!!alert&&!!alert.dataIssues?.length&&!alert.gaps?.length
-    &&!alert.unconnected.length&&!alert.offNetwork.length;
+    &&!alert.unconnected.length&&!alert.offNetwork.length&&!alert.detached?.length;
   // THE WARNING IS READ WHOLE, in a dialog (the practitioner, 2026-11-12: its rightmost columns fell off the Inspector).
   // The Inspector keeps what was found and the way in.
   if(alert)content+=`<div class="inspector-alert" role="alert"><strong>${issuesOnly?'Read as not recorded':gapsOnly?'Not declared':'Out of bounds'} · ${esc(alertHeadline(alert))}</strong>`
@@ -3449,7 +3454,8 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
     return true;
   }
   if(result.polygons){
-    const banded=result.polygons.features.some(f=>f.minutes!==undefined);
+    // AN ISOCHRONE'S PLOT, unless the Map is arranged in panels (0.215): it drew every layer's bands on one frame.
+    const banded=!arranged&&result.polygons.features.some(f=>f.minutes!==undefined);
     // LINES JOIN A POLYGON MAP TOO (2026-11-24). Reported as *"Map output does not show hand drawn lines"*, with the
     // interactive preview showing them: this renderer is chosen whenever polygons are present and returns before the
     // lines branch below it ever runs, so the `lines` port was drawn on every other kind of map and not this one.
@@ -3668,12 +3674,12 @@ function renderMap(){
       +(item.line?`<path d="M1 7H9" stroke="${item.color}" stroke-width="1.6"/><path d="M8 3L14 7L8 11z" fill="${item.color}"/>`
         :`<path d="${markPath(item.shape||'circle',7,7,5)}" fill="${item.hollow?'none':item.color}"${item.opacity===undefined?'':` fill-opacity="${item.opacity}"`} stroke="${item.hollow?item.color:FIGURE_ROLE.quietInk}" stroke-width="1.5"/>`)+`</svg>${esc(item.label)}</span>`).join(''):'';
     $('#map-communication-key').innerHTML=key;$('#map-communication-header-key').innerHTML=key;
-    $('#map-download-svg').onclick=()=>{const content=result?.polygons&&result.polygonPresentation==='interactive'?(result.polygons.features.some(f=>f.minutes!==undefined)?catchmentPlot(result.polygons,esc,result.contextPoints):polygonFigure(result.polygons)):svg.innerHTML;
-      const viewBox=result?.polygons&&result.polygons.features.some(f=>f.minutes!==undefined)?'0 0 850 650':frameBoxOf(content);
+    $('#map-download-svg').onclick=()=>{const content=result?.polygons&&result.polygonPresentation==='interactive'?(!arranged&&result.polygons.features.some(f=>f.minutes!==undefined)?catchmentPlot(result.polygons,esc,result.contextPoints):polygonFigure(result.polygons)):svg.innerHTML;
+      const viewBox=!arranged&&result?.polygons&&result.polygons.features.some(f=>f.minutes!==undefined)?'0 0 850 650':frameBoxOf(content);
       // The scale bar is derived from the plot's own frame, and only for the catchment plot, whose
       // vertical axis is latitude. A decision table or a basemap-backed view has no single ground
       // scale, so none is offered rather than guessed.
-      const plotted=result?.polygons&&result.polygons.features.some(f=>f.minutes!==undefined)
+      const plotted=!arranged&&result?.polygons&&result.polygons.features.some(f=>f.minutes!==undefined)
         ?catchmentFrame(result.polygons,result.contextPoints):null;
       const frame=plotted?{metresPerPixel:metresPerPixel(plotted.pixelsPerDegreeLatitude)}:undefined;
       download(`${result!.nodeId}-map.svg`,standaloneMapSvg(content,viewBox,spec,frame),'image/svg+xml');};
@@ -3687,10 +3693,10 @@ function renderMap(){
       button.disabled=true;button.textContent='Rendering\u2026';
       try{
         const content=result?.polygons&&result.polygonPresentation==='interactive'
-          ?(result.polygons.features.some(f=>f.minutes!==undefined)?catchmentPlot(result.polygons,esc,result.contextPoints):polygonFigure(result.polygons))
+          ?(!arranged&&result.polygons.features.some(f=>f.minutes!==undefined)?catchmentPlot(result.polygons,esc,result.contextPoints):polygonFigure(result.polygons))
           :svg.innerHTML;
-        const viewBox=result?.polygons&&result.polygons.features.some(f=>f.minutes!==undefined)?'0 0 850 650':frameBoxOf(content);
-        const plotted=result?.polygons&&result.polygons.features.some(f=>f.minutes!==undefined)
+        const viewBox=!arranged&&result?.polygons&&result.polygons.features.some(f=>f.minutes!==undefined)?'0 0 850 650':frameBoxOf(content);
+        const plotted=!arranged&&result?.polygons&&result.polygons.features.some(f=>f.minutes!==undefined)
           ?catchmentFrame(result.polygons,result.contextPoints):null;
         const frame=plotted?{metresPerPixel:metresPerPixel(plotted.pixelsPerDegreeLatitude)}:undefined;
         const raster=await rasteriseFigure(standaloneMapSvg(content,viewBox,spec,frame));
@@ -5388,7 +5394,7 @@ function renderNotesView(){
       .filter(l=>!l.drawn).map(l=>l.sourceNodeId??l.id));
     drawStaticFigure(svg,output,node,{hidden:kept,offPage:{workflow:held.workflow}}).then(ok=>{
       if(!ok){notesMapSvg.set(key,'');refreshNotesIfOpen();return;}
-      const banded=!!output.polygons?.features.some(f=>f.minutes!==undefined);
+      const banded=!node.params.arrangement&&!!output.polygons?.features.some(f=>f.minutes!==undefined);
       const plotted=banded?catchmentFrame(output.polygons!,output.contextPoints):null;
       notesMapSvg.set(key,standaloneMapSvg(svg.innerHTML,svg.getAttribute('viewBox')||frameBoxOf(svg.innerHTML),
         mapPresentation(node,output,held.workflow),

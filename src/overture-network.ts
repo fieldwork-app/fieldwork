@@ -3,7 +3,7 @@ import {compressors} from 'hyparquet-compressors';
 import {geodesicMetres,metresEast,metresNorth} from './earth.js';
 import type {Boundary,Bounds,Position} from './types.js';
 import {validateNetwork,type Network,type NetworkTravelMode} from './catchments.js';
-import {WALKABLE_HIGHWAYS,DRIVABLE_HIGHWAYS} from './street-network.js';
+import {walkAdmits,DRIVABLE_HIGHWAYS} from './street-network.js';
 import {extentBoxes,geometryExtent} from './study-area.js';
 import {pointRelations} from './spatial-predicates.js';
 import {OVERTURE_STAC,latestOvertureRelease,overtureFilesFor,rowGroupWindows,meetsAny} from './overture-stac.js';
@@ -32,11 +32,15 @@ export interface OvertureSegment {
   geometry?:{type?:string;coordinates?:Position[]}|null;
 }
 
-/** How the walking and driving filters read Overture's columns. Overture's road classes are OpenStreetMap's highway
- *  values, a link carried as a subclass of its road's class; `unknown` is what OSM calls `road`, which driving keeps.
+/** Overture's road classes (schema, transportation/segment): OpenStreetMap's highway values, a link carried as a
+ *  subclass of its road's class, and `unknown` for what OSM calls `road`. */
+export const OVERTURE_ROAD_CLASSES=['motorway','trunk','primary','secondary','tertiary','residential','living_street',
+  'unclassified','service','pedestrian','footway','steps','path','track','cycleway','bridleway','unknown'] as const;
+/** How the walking and driving filters read Overture's columns: walking every class OSMnx's walk filter admits, which
+ *  is every class but motorway; driving the drive list, with `unknown` as `road`.
  *  The modes are Overture's: a rule naming no mode binds every mode. */
 export const MODE_RULES:Record<NetworkTravelMode,{classes:readonly string[];modes:readonly string[];headingNeedsMode:boolean;note:string}>={
-  walking:{classes:WALKABLE_HIGHWAYS.filter(c=>!c.endsWith('_link')),modes:['foot'],headingNeedsMode:true,
+  walking:{classes:OVERTURE_ROAD_CLASSES.filter(walkAdmits),modes:['foot'],headingNeedsMode:true,
     note:'A direction rule binds a walker only where it names foot: Overture writes OpenStreetMap\'s vehicle one-way as a rule naming no mode, and a vehicle one-way does not bind a walker.'},
   driving:{classes:[...DRIVABLE_HIGHWAYS.filter(c=>!c.endsWith('_link')&&c!=='road'),'unknown'],modes:['vehicle','motor_vehicle','car'],headingNeedsMode:false,
     note:'Direction rules naming no mode, or naming vehicle, motor vehicle or car, are honoured.'},

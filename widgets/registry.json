@@ -1007,7 +1007,7 @@
   {
    "id": "urn:fieldwork:widget:find_health_facilities",
    "nodeType": "find_health_facilities",
-   "currentVersion": "0.5.1",
+   "currentVersion": "0.5.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -1053,6 +1053,11 @@
      "version": "0.5.1",
      "path": "widgets/releases/find_health_facilities/0.5.1.json",
      "sha256": "51a47e1c46102198d975f784b7f0c735bef75e5697061bf2fa81bf5a8ad15b9f"
+    },
+    {
+     "version": "0.5.2",
+     "path": "widgets/releases/find_health_facilities/0.5.2.json",
+     "sha256": "31766bdfe1ab121f9ac162433b8896dc479f00a069cfb2541954a792daa308a7"
     }
    ]
   },
@@ -1218,7 +1223,7 @@
   {
    "id": "urn:fieldwork:widget:isochrone",
    "nodeType": "isochrone",
-   "currentVersion": "0.8.1",
+   "currentVersion": "0.9.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1264,6 +1269,11 @@
      "version": "0.8.1",
      "path": "widgets/releases/isochrone/0.8.1.json",
      "sha256": "9916188f76eef516e735096816266b54638130617f03089cfd6b0d0e897797d8"
+    },
+    {
+     "version": "0.9.0",
+     "path": "widgets/releases/isochrone/0.9.0.json",
+     "sha256": "eabe532e1688e5653adf4c722605553864aec8ba8651aaa98884dc7cd5e0a9ac"
     }
    ]
   },
@@ -1404,7 +1414,7 @@
   {
    "id": "urn:fieldwork:widget:map_output",
    "nodeType": "map_output",
-   "currentVersion": "0.51.2",
+   "currentVersion": "0.51.3",
    "releases": [
     {
      "version": "0.1.0",
@@ -1805,6 +1815,11 @@
      "version": "0.51.2",
      "path": "widgets/releases/map_output/0.51.2.json",
      "sha256": "8af269c996e388343a3310d170e26dc5e39d1bec3de281f10e292392931088f5"
+    },
+    {
+     "version": "0.51.3",
+     "path": "widgets/releases/map_output/0.51.3.json",
+     "sha256": "0729584471a14757e6d5dccae6b2382d0236e8c211ed08f8e96d343f8ff29d84"
     }
    ]
   },
@@ -1952,7 +1967,7 @@
   {
    "id": "urn:fieldwork:widget:network_input",
    "nodeType": "network_input",
-   "currentVersion": "0.15.1",
+   "currentVersion": "0.16.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2033,6 +2048,11 @@
      "version": "0.15.1",
      "path": "widgets/releases/network_input/0.15.1.json",
      "sha256": "6bad0e4110b880a801b4f8723e5280e8f65ad1ab41f186a5476ac7b015dee943"
+    },
+    {
+     "version": "0.16.0",
+     "path": "widgets/releases/network_input/0.16.0.json",
+     "sha256": "d1277a15adc418190f47d169bd216909c4cab22ab1998127d0b6c79e77a6ba75"
     }
    ]
   },

@@ -25,7 +25,7 @@ import type {MeanCenter} from './mean-center.js';
 import {detectSettings} from './aberration.js';
 /** Study areas a Polygon layer of their parts takes: the cap Map keeps on polygon layers. */
 export const MAX_AREA_INPUTS=6;
-import {CATCHMENT_TYPES,validateCatchmentNode,unconnectedSites,offNetworkSites} from './catchments.js';
+import {CATCHMENT_TYPES,validateCatchmentNode,unconnectedSites,offNetworkSites,detachedSites} from './catchments.js';
 import type {Polygons,Network} from './catchments.js';
 import {polygonFrame} from './catchment-output.js';
 import {validateRasterAsset} from './raster-workflow.js';
@@ -1310,13 +1310,13 @@ export function dataOrigin(workflow:Workflow,nodeId:string,runId:string):string{
  *  stack a table holding its names under another column. */
 /** The few numbers a process step's Result shows, by type; undefined for a step that keeps nothing here. */
 export function summarizeStep(node:WorkflowNode,value:unknown):StepSummary|undefined{
-  const v=value as {features?:{areaSquareMetres?:number;spanMetres?:number}[];unconnected?:unknown[];offNetwork?:unknown[]}|undefined;
+  const v=value as {features?:{areaSquareMetres?:number;spanMetres?:number}[];unconnected?:unknown[];offNetwork?:unknown[];detached?:unknown[]}|undefined;
   switch(node.type){
     case 'summarize_hull':{const f=v?.features?.[0];return f?{areaSquareMetres:f.areaSquareMetres,spanMetres:f.spanMetres}:undefined;}
     case 'voronoi':case 'donut_geomask':case 'aggregate_points_to_h3_cell':return {features:v?.features?.length??0};
     case 'line_input':{const l=value as import('./types.js').LineLayer|undefined;if(!l?.features)return undefined;
       const km=l.features.reduce((t,f)=>t+lineLengthKm(f),0);return {lines:l.features.length,km:km<10?km.toFixed(2):Math.round(km).toLocaleString('en')};}
-    case 'isochrone':case 'reachable_nodes':return {features:v?.features?.length??0,unconnected:v?.unconnected?.length??0,offNetwork:v?.offNetwork?.length??0};
+    case 'isochrone':case 'reachable_nodes':return {features:v?.features?.length??0,unconnected:v?.unconnected?.length??0,offNetwork:v?.offNetwork?.length??0,detached:v?.detached?.length??0};
     // The unreached places are half of what a microplan reads, so the run's summary counts them beside the answered.
     case 'travel_over_ground':{const attribute=(node.params as {attribute?:string}).attribute?.trim()||'minutes';
       const answered=((value as {features?:{properties?:Record<string,unknown>}[]}|undefined)?.features??[])
@@ -1723,10 +1723,10 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
   // Findings the run made that no output tab states, carried per node. `unconnectedSites` reads
   // any value, so this does not need to know which widgets report omissions.
   const alerts:WorkflowRun['alerts']=plan.flatMap(node=>{
-    const value=values.get(node.id),unconnected=unconnectedSites(value),offNetwork=offNetworkSites(value);
+    const value=values.get(node.id),unconnected=unconnectedSites(value),offNetwork=offNetworkSites(value),detached=detachedSites(value);
     const gaps=declarationGaps(value),dataIssues=dataIssuesOf(value,node.id);
-    return unconnected.length||offNetwork.length||gaps.length||dataIssues.length
-      ?[{nodeId:node.id,unconnected,offNetwork,...(gaps.length?{gaps}:{}),
+    return unconnected.length||offNetwork.length||detached.length||gaps.length||dataIssues.length
+      ?[{nodeId:node.id,unconnected,offNetwork,...(detached.length?{detached}:{}),...(gaps.length?{gaps}:{}),
          ...(dataIssues.length?{dataIssues}:{})}]:[];
   });
   // THE TABLES THE RUN PASSED BETWEEN STEPS, kept so a practitioner can look at one.

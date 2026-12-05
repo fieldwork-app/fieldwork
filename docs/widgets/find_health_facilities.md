@@ -73,6 +73,12 @@ Sierra Leone's names, 4 of 7 that could be checked against GRID3 were the wrong 
 
 ## History
 
+### 2026-12-04 · Overture's files from its catalogue (0.5.2)
+
+Overture Maps Places reads only the files Overture's catalogue says cover the study area, where it read the index of
+every file first. Over Bunia: 2.85 MB in 7 requests and under 3 seconds, from 44 MB in 52 requests and 8 to 12
+seconds, and the same places.
+
 ### 2026-11-30 · The file's own columns (0.5.1)
 
 On a wide file, Configure… no longer offers the melted table's measure key, which names the file's columns and is not one of them. Nor its value: a name or an area is text.

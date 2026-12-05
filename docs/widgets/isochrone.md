@@ -107,6 +107,13 @@ the stated rule with Shapely.
 
 ## History
 
+### 2026-12-04 · A site on a detached part of the network is named (0.9.0)
+
+A site starts from its nearest junction. When that junction is in a part of the street network that does not join the
+largest part, the site's catchment can reach only that part. Such a site is now named in the alert, as On a detached
+part, with the junctions in its part and in the largest. Goma's general hospital, on foot over Overture and over
+Microsoft's road detections, started from a stub of two junctions.
+
 ### 2026-12-04 · The Preview runs one worker at a time (0.8.1)
 
 Each change of a setting started a new Preview worker, with its own copy of the network, and left the ones for

@@ -9,6 +9,7 @@ import {downloadLimits,NETWORK_NODE_LIMIT_MAX,NETWORK_MEASURED_NODES,JSON_EDITOR
 import {networkDownloadStatus} from './network-throttle.js';
 import {payloadStoreKind,payloadBytes,dropPayload} from './payload-store.js';
 import {extractsFor,extractPage,EXTRACT_CATALOGUE_TAKEN} from './extract-catalogue.js';
+import {networkMeasures,measuresSentence} from './network-measures.js';
 import {networkPreviewSvg,networkPreviewCaption,networkCoverage,PREVIEW_SCALE_NOTE} from './network-preview.js';
 import {downloadOSMInTiles} from './network-tiles.js';
 import {importNetwork,type OverpassStatus} from './street-network.js';
@@ -150,6 +151,7 @@ export const networkInspector:OwnInspector<'network_input'>={
       +kit.section('Result',(why?`<p class="standard-result standard-result-warning">${esc(`The last run could not use this network: ${why}`)}</p>`:'')
         +(p.data.nodes.length
           ?`<p class="standard-result">${esc(`${p.data.nodes.length.toLocaleString('en')} junctions and ${p.data.edges.length.toLocaleString('en')} directed streets, saved on this step.`)}</p>`
+            +`<p class="standard-result" data-network-measures>${esc(measuresSentence(networkMeasures(p.data)))}</p>`
             +preview(p.data,area?.boundary,esc)
             +`<p class="muted">${esc(p.data.source)}</p>`
             +(held?.travelMode&&held.provider!=='Microsoft'?`<p class="muted">${esc(`${held.provider==='Overture Maps Foundation'?'Read':'Downloaded'} for ${String(held.travelMode)}.`)}</p>`:'')

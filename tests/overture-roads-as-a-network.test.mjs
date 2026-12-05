@@ -30,6 +30,7 @@ test('the classes are the OpenStreetMap filters\' own: walking keeps footways, d
   assert.ok(kept('primary','driving'));assert.ok(!kept('motorway','walking'));
   assert.ok(kept('unknown','driving'),'OSM\'s highway=road, which OSMnx keeps for driving');
   assert.ok(!kept('track','driving'));assert.ok(kept('track','walking'));
+  assert.ok(kept('trunk','walking'),'OSMnx walk keeps trunk roads');assert.ok(kept('unknown','walking'));
   assert.ok(!networkFromOverture([road('s','residential',line,ends,{subtype:'rail'})],area,'walking').edges.length,'not a road');
   assert.ok(!MODE_RULES.walking.classes.some(c=>c.endsWith('_link')),'a link is a subclass in Overture');
 });

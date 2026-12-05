@@ -383,6 +383,11 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-04 · Isochrones drawn in their panels (0.51.3)
+
+Isochrones arranged in panels are now drawn one to a panel, each with its travel-time bands and its sites as squares.
+The key's colours match the bands. Before, every isochrone was drawn on one map, over the others.
+
 ### 2026-12-04 · CARTO's styles drawn from its vector tiles (0.51.2)
 
 On an interactive map, CARTO's light, Voyager and dark styles are now drawn from CARTO's vector tiles rather than its

@@ -385,6 +385,7 @@ export const isochroneInspector:OwnInspector<'isochrone'>={
         ?row(kit,'Regions drawn',count(out.features))
           +(Number(out.unconnected)?row(kit,'Sites that reach nothing in the time',count(out.unconnected)):'')
           +(Number(out.offNetwork)?row(kit,'Sites past the snap limit, routed anyway',count(out.offNetwork)):'')
+          +(Number(out.detached)?row(kit,'Sites on a part not joined to the largest',count(out.detached)):'')
         :notRun);},
   wire:(n,kit,root)=>{
     root.querySelector('#configure-step')?.addEventListener('click',()=>{

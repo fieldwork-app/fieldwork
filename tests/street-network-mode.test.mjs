@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {osmQuery,networkFromOSM,WALKABLE_HIGHWAYS,DRIVABLE_HIGHWAYS,MODE_FILTERS} from '../build/street-network.js';
+import {osmQuery,networkFromOSM,walkAdmits,DRIVABLE_HIGHWAYS,MODE_FILTERS} from '../build/street-network.js';
 import {refuseModeMismatch} from '../build/reachable-nodes.js';
 
 // The practitioner, 2026-10-20, before downloading Bunia a second time: "I want to be able to set
@@ -13,8 +13,9 @@ test('the query asks for the mode it was given, and the mode is part of the cach
   const walk=osmQuery(AREA,250,'walking'),drive=osmQuery(AREA,250,'driving');
   assert.equal(walk.mode,'walking');
   assert.equal(drive.mode,'driving');
-  assert.match(walk.query,/footway/);
-  assert.doesNotMatch(walk.query,/motorway/);
+  // Walking excludes, as OSMnx's walk filter does: motor roads out, the rest in.
+  assert.match(walk.query,/"highway"!~"\^\(motor\.\*\|/);
+  assert.doesNotMatch(walk.query,/footway/);
   assert.match(drive.query,/motorway\|motorway_link\|trunk/);
   assert.doesNotMatch(drive.query,/footway|steps|pedestrian/);
   // Same bounds, different text: a driving download can never be served a cached walking graph.
@@ -66,7 +67,7 @@ test('a walking graph is unchanged by any of it',()=>{
   assert.equal(pair(network,5,4),1,'and neither does a roundabout');
   assert.equal(pair(network,5,6),1);
   assert.equal(pair(network,6,5),0,'oneway:foot does');
-  assert.match(network.source,/walking filter v1/);
+  assert.match(network.source,/walking filter v2/);
 });
 
 test('a barrier is consulted with the tag that belongs to the mode',()=>{
@@ -83,16 +84,13 @@ test('motor_vehicle=no removes a road from a driving graph and not from a walkin
 });
 
 test('the two filters share the ordinary streets and part company at both ends',()=>{
-  const walk=new Set(WALKABLE_HIGHWAYS),drive=new Set(DRIVABLE_HIGHWAYS);
-  const shared=[...walk].filter(h=>drive.has(h));
-  // Most of the LIST is shared -- nine of fifteen values, the ordinary road classes. The lists are
-  // not where the two graphs diverge; the data is. Measured 2026-10-20 on the Soho walk graph this
-  // repository ships, the six walking-only values carry 56.7% of its edges and 48.1% of its length.
-  assert.equal(shared.length,9);
-  assert.equal([...walk].filter(h=>!drive.has(h)).length,6);
-  assert.equal([...drive].filter(h=>!walk.has(h)).length,5);
-  for(const only of ['footway','steps','path','pedestrian'])assert.ok(walk.has(only)&&!drive.has(only));
-  for(const only of ['motorway','trunk','motorway_link'])assert.ok(drive.has(only)&&!walk.has(only));
+  // OSMnx's walk and drive filters (2026-12-04): every drive class but the motorways is walked, and the paths a
+  // walker uses are not driven. Measured 2026-10-20 on the Soho walk graph this repository ships, the walking-only
+  // values carry 56.7% of its edges and 48.1% of its length.
+  const drive=new Set(DRIVABLE_HIGHWAYS);
+  assert.deepEqual([...drive].filter(h=>!walkAdmits(h)),['motorway','motorway_link']);
+  for(const only of ['footway','steps','path','pedestrian','cycleway','track'])assert.ok(walkAdmits(only)&&!drive.has(only));
+  for(const both of ['trunk','trunk_link','primary','residential','road'])assert.ok(walkAdmits(both)&&drive.has(both));
   assert.equal(MODE_FILTERS.walking.onewayTag,'oneway:foot');
   assert.equal(MODE_FILTERS.driving.onewayTag,'oneway');
 });
