@@ -1,6 +1,7 @@
 /** STREET NETWORK, ON THE STANDARD (experiment 186), 2026-11-23: off the old catchment panel. Name, Inputs, Settings in
  *  one sentence and Configure…, Result with the network held. Every setting is in the dialog, and since 2026-12-03 so is
  *  getting the network -- a download, an extract, a file -- under its own heading; what it gets is kept on Apply. */
+import {sizeWords} from './pbf-thin.js';
 import type {Boundary,Workflow,WorkflowNode} from './types.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {openConfigDialog} from './config-dialog.js';
@@ -227,6 +228,7 @@ export const networkInspector:OwnInspector<'network_input'>={
             const input=e.target as HTMLInputElement,files=[...input.files??[]],file=files[0];if(!file)return;
             const say=(m:string)=>{const status=r.ownerDocument.querySelector<HTMLElement>('#network-config #network-extract-status');if(status)status.textContent=m;};
             busyWith='Reading the extract.';redraw();
+            let reading:File|undefined;
             try{if(!area)throw new Error('Connect a study area: the extract is clipped to it.');
               const q=draftParams();
               const {networkInWorker,flatInWorker,joinAndCollapse,networkFromBuffers,extractsSource}=await import('./street-engine.js');
@@ -234,18 +236,20 @@ export const networkInspector:OwnInspector<'network_input'>={
               // SEVERAL EXTRACTS (0.215), one per country for an area across a border: each read with every node kept, one at a
               // time so only one file is held, then joined on OpenStreetMap's node ids and the chains between junctions collapsed.
               let network:import('./catchments.js').Network;
-              if(files.length===1)network=await networkInWorker(new Uint8Array(await file.arrayBuffer()),request);
+              // READ WHERE IT SITS (0.216): the File goes to the worker, which reads it a block at a time.
+              if(files.length===1){reading=file;network=await networkInWorker(file,request);reading=undefined;}
               else{const read:import('./street-engine.js').FlatGraph[]=[];
-                for(const [i,f] of files.entries()){say(`Reading ${f.name}, ${i+1} of ${files.length}…`);
-                  read.push(await flatInWorker(new Uint8Array(await f.arrayBuffer()),{...request,everyNode:true,
+                for(const [i,f] of files.entries()){reading=f;say(`Reading ${f.name}, ${i+1} of ${files.length}…`);
+                  read.push(await flatInWorker(f,{...request,everyNode:true,
                     onPhase:m=>say(`${f.name}, ${i+1} of ${files.length}: ${m}`)}));}
-                say('Joining the extracts where their roads meet…');
+                reading=undefined;say('Joining the extracts where their roads meet…');
                 const joined=joinAndCollapse(read);
                 const built=networkFromBuffers(joined.nodes,joined.edges,request,0,joined.junctions);
 network={...built,source:extractsSource(request,files.map(f=>({name:f.name,bytes:f.size})),joined.junctions)};}
               say('Keeping it on this device…');
               await keep(network,d,'read from the extract');}
-            catch(error){actFailure=errorMessage(error);}
+            // THE FILE AND ITS SIZE with any failure, so a reader knows which file and how large it was.
+            catch(error){actFailure=reading?`${reading.name}, ${sizeWords(reading.size)}: ${errorMessage(error)}`:errorMessage(error);}
             finally{busyWith=null;again();}
           });
           // OVERTURE, READ BY RANGE: the files the catalogue says cover the area, and only their parts that do.

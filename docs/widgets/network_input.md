@@ -29,6 +29,11 @@ kept, the two are joined where they share OpenStreetMap nodes at the border, and
 collapsed. Central Equatoria and Ituri, from South Sudan's and the DRC's files, read in 32 seconds in Chromium and
 gave 132,728 junctions.
 
+**A continent's extract** is read a block at a time, so its size is not what stops it: Africa's 7.98 GB, over the box
+of Haut-Uélé, Ituri, Western and Central Equatoria, gave 254,499 junctions for driving in 229 seconds in Chromium. What
+can stop it is the network itself. Walking over that box is too large for the street engine to build, and it says so,
+with the file and its size. A smaller study area, or driving, gets through.
+
 **Read Overture Maps transportation.** Overture's roads for the study area and its margin, read from
 Overture's files on Amazon S3. Its catalogue at stac.overturemaps.org says which files cover the
 area, and only their parts that do are read: over Bunia, one file of 128, 12 MB, about six seconds.
@@ -169,6 +174,13 @@ driving networks over Ituri and North Kivu, and over Central Equatoria and Ituri
 the border.
 
 ## History
+
+### 2026-12-05 · An extract read in pieces (0.16.1)
+
+A published extract was loaded whole and had to fit the street engine's 4 GB, so Africa's 7.98 GB extract could not be
+read over any study area. It is now read a block at a time where it sits, and only the roads with a node in the study
+area's box, with those nodes, go to the engine, which builds the same network from them. A failure names the file and
+its size.
 
 ### 2026-12-04 · Overture Maps and Microsoft's road detections (0.16.0)
 

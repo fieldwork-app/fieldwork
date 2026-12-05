@@ -6,10 +6,11 @@
  *  nothing, and Chrome offers to kill it: *"PBF file upload works, with a transient Wait or Kill
  *  page warning from Chrome"*, 2026-10-22. The work is unchanged; only where it runs is.
  *
- *  The extract crosses as a transferred ArrayBuffer, so the 416 MB is moved and not copied, and
- *  the graph comes back as two flat Float64Arrays, which are transferred the same way. Nothing is
- *  structured-cloned object by object in either direction. */
+ *  The extract crosses as a File, a reference to it on the device, and is read here a block at a time; only the part in
+ *  the box is held (0.216, src/pbf-thin.ts). The graph comes back as two flat Float64Arrays, which are transferred.
+ *  Nothing is structured-cloned object by object in either direction. */
 import type {NetworkTravelMode} from './catchments.js';
+import {thinExtract,sizeWords} from './pbf-thin.js';
 
 interface Engine {
   memory:WebAssembly.Memory;
@@ -29,7 +30,8 @@ interface Engine {
 
 export interface ExtractRequestMessage {
   engineUrl:string;
-  bytes:ArrayBuffer;
+  /** The extract where it sits: a File is a reference, and only the part in the box is ever read into memory. */
+  file:Blob;
   bounds:[number,number,number,number];
   /** The study area itself: [lon,lat,...] with (NaN,NaN) between rings. */
   ring?:Float64Array;
@@ -57,11 +59,11 @@ self.onmessage=async(event:MessageEvent<ExtractRequestMessage>)=>{
     const engine=instance.exports as unknown as Engine;
     engine.install_panic_hook();
 
-    const bytes=new Uint8Array(request.bytes);
-    say(`Reading ${(bytes.length/1e6).toFixed(0)} MB of extract…`);
+    const [west,south,east,north]=request.bounds;
+    const {bytes}=await thinExtract(request.file,{bounds:request.bounds,onPhase:say});
+    say(`Reading the ${sizeWords(bytes.length)} of it in the box…`);
     const pointer=address(engine.alloc(bytes.length));
     new Uint8Array(engine.memory.buffer,pointer,bytes.length).set(bytes);
-    const [west,south,east,north]=request.bounds;
     engine.set_bbox(west,south,east,north);
     // THE AREA, not the box around it. The box is kept because it rejects most of a country in two
     // comparisons; the ring decides the rest.
