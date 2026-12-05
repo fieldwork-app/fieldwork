@@ -13,7 +13,7 @@ const drawn=node=>node.evaluate(el=>({
   handles:[...el.querySelectorAll('.react-flow__handle-left')].map(h=>h.getAttribute('data-handleid')),
   rows:[...el.querySelectorAll('.node-port-row')].map(r=>r.textContent.trim())}));
 
-test('a step taking two point layers asks which the first is, binds the second, then draws no blank port',async({page})=>{
+test('a step taking two point layers asks which the first is, binds the second, then keeps one blank port for the street network',async({page})=>{
   await page.goto('/?example=blank');
   await page.waitForSelector('html[data-ready]');
   for(const type of ['point_input','point_input','measure_distance'])
@@ -57,9 +57,9 @@ test('a step taking two point layers asks which the first is, binds the second, 
   await expect(asked).toHaveCount(0);
   assert.equal((await saved(page)).edges.find(e=>e.from===clinics&&e.to===measureId).port,'candidates');
 
-  // FULL: no blank port.
+  // BOTH POINT INPUTS BOUND: one blank port stays, for the street network it may also take (0.215).
   await expect.poll(async()=>JSON.stringify(await drawn(measure)))
-    .toBe(JSON.stringify({handles:['points','candidates'],rows:['From Cases','To Clinics']}));
+    .toBe(JSON.stringify({handles:['points','candidates','layer'],rows:['From Cases','To Clinics','+ Add an input']}));
 });
 
 /** THE BLANK PORT NEVER REPLACES (PR 10's review): Sample a raster reads at one kind of place. With its points connected,

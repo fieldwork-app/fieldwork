@@ -47,5 +47,8 @@ test('Overture is found through its catalogue, and an area no file covers is sai
   await expect(dialog.locator('#network-act-failure')).toContainText('No Overture 2026-11-18.0 road file covers this study area.');
   expect(asked).toEqual(['https://stac.overturemaps.org/catalog.json','https://stac.overturemaps.org/2026-11-18.0/transportation/segment/collection.json']);
   await dialog.locator('#config-cancel').click();
-  await expect(page.locator('#inspector-content')).not.toContainText('Overture');
+  // The step is unchanged. Its release notes, under Learn and record, name Overture as a way in.
+  for(const section of ['settings','result'])
+    await expect(page.locator(`#inspector-content [data-standard-section="${section}"]`)).not.toContainText('Overture');
+  await expect(page.locator('#inspector-content [data-standard-section="result"]')).toContainText('junctions');
 });
