@@ -88,6 +88,10 @@
   {
    "kind": "fix",
    "description": "A work with no title is listed as No title given, with its key, where the list showed an empty line."
+  },
+  {
+   "kind": "changed",
+   "description": "With One class a work, the classes are a list to choose from, the chosen class's description under it; with Any number of classes, a box for each."
   }
  ],
  "evidence": {
