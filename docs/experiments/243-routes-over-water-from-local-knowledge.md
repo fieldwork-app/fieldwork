@@ -152,7 +152,9 @@ way across the border by water.
 
 So the database gives the lake's two DR Congo ports and their roads, which Fieldwork could use as the Congolese
 landings; it holds none of the crossings the reports describe, and its connectivity is not navigability. The country
-of the two ports is a defect in the source, worth reporting to its authors. Fieldwork's **Lines** does not read a
+of the two ports is a defect in the source. Corrected in the worked example, the published values kept beside
+the corrected ones ([DATA-NOTES.md](https://github.com/digital-twin-ph/example-2026-drc-street-networks/blob/main/DATA-NOTES.md),
+`data/lake-albert-ports.geojson`, 2026-12-05); reported to the authors once the practitioner has checked it. Fieldwork's **Lines** does not read a
 GeoPackage (Points does), so its links would come in only through a conversion or a widget change.
 
 Kasenyi on Lake Albert (DR Congo) is not Kasenyi on Lake George (Uganda); Sebagoro is also spelled Sebigoro.
