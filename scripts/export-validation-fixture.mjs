@@ -13,7 +13,7 @@
 //                   | sample-satellite-s5p-001 | lag-response-brazil-001 | regression-strata-brazil-001
 //                   | lag-models-brazil-001 | sea-level-heights-manila-001 | chains-hagelloch-001 | tree-hagelloch-001 | links-hagelloch-001 | scan-hagelloch-001 | detect-unusual-counts-001 | qr-links-001 | qr-mark-001 | georef-001 | mers-korea-001 | mers-epi-001
 //                   | population-districts-001 (needs POP_FILES)
-//                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | network-hagelloch-001
+//                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | network-hagelloch-001 | network-literature-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {reprojectToCRS84,projectFromCRS84} from '../build/reproject.js';
@@ -2111,6 +2111,62 @@ const builders={
       declaredParameters:{semantics:'LINKS: one link per pair named in the two columns, rows naming the same pair added (1 a row), an empty end giving no link; directed keeps the order, undirected does not. MEMBERSHIP: two members are linked when they share a group; full counting adds 1 per shared group (networkx bipartite.weighted_projected_graph); fractional adds 1/(n-1) per shared group of n members (networkx bipartite.collaboration_weighted_projected_graph). A member twice in one group counts once. Nodes are compared as text after trimming. Degree: links a node is an end of (in plus out when directed); strength: their total weight; component: its weakly connected group, numbered from 1 in the order of the nodes\' first appearance.'},
       input:{cases:t.rows.map(r=>({case_ID:r.key.case_ID,infector:r.key.infector??'',family_ID:r.key.family_ID??'',class:r.key.class??''}))},
       output:{cases:cases_}},files:{}};
+  },
+  async 'network-literature-001'(){
+    // SHAPE AS A NETWORK ON THE LITERATURE (experiment 241, lab check 61): the open-access example's co-authorship network,
+    // 25,634 works, authors compared by ORCID or else by name, counted fully and fractionally; and the Ebola, bats and
+    // mining recording from OpenAlex, where an author with no ORCID is compared by OpenAlex's ID before the name, and
+    // institutions by ROR before OpenAlex's ID. The large network's nodes and links are given as digests of their lines
+    // (1.25 million links); the small one's in full.
+    const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples.find(e=>e.id==='urn:fieldwork:example:open-access-epi-journals-2026');
+    const repo=new URL('../../example-2026-open-access-epi-journals/',import.meta.url).pathname;
+    if(!existsSync(repo))throw new Error('example-2026-open-access-epi-journals is not on this machine beside this repository.');
+    const {execFileSync}=await import('node:child_process');
+    const search=JSON.parse(gunzipSync(execFileSync('git',['-C',repo,'show',`${pin.commit}:data/search.json.gz`],{maxBuffer:1<<30,env:OWN_REPO_ENV}))).search;
+    const {shapeAsNetwork}=await import('../build/network-shape.js');
+    const {readOpenAlex}=await import('../build/literature-search.js');
+    const tableOf=(keys,rows)=>({kind:'data-table',keys,valueField:'n',rows:rows.map(r=>({key:r,value:null})),rowCount:rows.length,missingValueCount:rows.length});
+    const sha=text=>createHash('sha256').update(text).digest('hex');
+    // THE LINES DIGESTED, in an order and a form the lab can write as well: one per node, one per link, sorted as text;
+    // a weight or strength to nine decimals, so two orders of adding fractions give one line.
+    const nodeLine=r=>[r.id,r.groups,r.degree,Number(r.strength).toFixed(9),r.component_size].join('\t');
+    const linkLine=r=>{const [a,b]=[r.source,r.target].sort();return [a,b,Number(r.weight).toFixed(9),r.groups].join('\t');};
+    const digest=lines=>({lines:lines.length,sha256:sha(lines.sort().join('\n'))});
+    // The input, compact: each text once, and each row three indices into them, separated by spaces, one row a line, in
+    // one text, so the fixture is not a line per number.
+    const strings=[],index=new Map(),at=v=>{if(!index.has(v)){index.set(v,strings.length);strings.push(v);}return index.get(v);};
+    const authorRows=[],compact=[];
+    for(const w of search.works)for(const a of w.authorships??[]){
+      const row={work:w.key,orcid:a.orcid??'',author:a.name??''};authorRows.push(row);compact.push([at(row.work),at(row.orcid),at(row.author)]);}
+    const large=tableOf(['work','orcid','author'],authorRows);
+    const largeCases=['full','fractional'].map(counting=>{
+      const declared={shape:'membership',member:'orcid',name:'author',group:'work',counting};
+      const nodes=shapeAsNetwork(large,{...declared,gives:'nodes',layout:'none'}),links=shapeAsNetwork(large,{...declared,gives:'links'});
+      return {name:`coauthors-${counting}`,declared,counts:nodes.counts,sentence:nodes.sentence,
+        nodes:digest(nodes.nodes.rows.map(r=>nodeLine(r.key))),links:digest(links.links.rows.map(r=>linkLine(r.key)))};
+    });
+    const recorded=JSON.parse(await readFile(new URL('../tests/fixtures/literature/ebola-bats-mining-openalex.json',import.meta.url),'utf8'));
+    const works=readOpenAlex(recorded.body).works;
+    const small=[];
+    for(const w of works)for(const a of w.authorships??[])small.push({work:w.key,orcid:a.orcid??'',openalex_author:a.openalex??'',author:a.name,
+      ror:(a.institutions??[])[0]?.ror??'',openalex_institution:(a.institutions??[])[0]?.openalex??'',institution:(a.institutions??[])[0]?.name??''});
+    const smallTable=tableOf(['work','orcid','openalex_author','author','ror','openalex_institution','institution'],small);
+    const keepNode=['id','name','groups','compared_by','degree','strength','component_size'];
+    const smallCases=[
+      {case:'authors-second-identifier',shape:'membership',member:'orcid',thenBy:'openalex_author',name:'author',group:'work',counting:'full'},
+      {case:'institutions-second-identifier',shape:'membership',member:'ror',thenBy:'openalex_institution',name:'institution',group:'work',counting:'fractional',noIdentifier:'leave-out'}]
+      // `case` names the network: `name` is a setting here, the column holding each member's name.
+      .map(({case:name,...declared})=>{
+        const nodes=shapeAsNetwork(smallTable,{...declared,gives:'nodes',layout:'none'}),links=shapeAsNetwork(smallTable,{...declared,gives:'links'});
+        return {name,declared,counts:nodes.counts,sentence:nodes.sentence,
+          nodes:nodes.nodes.rows.map(r=>Object.fromEntries(keepNode.map(k=>[k,r.key[k]]))),links:links.links.rows.map(r=>({...r.key}))};
+      });
+    return {fixture:{
+      ...base('network-literature-001','shape_table_as_network','Shape as a network: co-authorship and institutions, from the literature','src/network-shape.ts#shapeAsNetwork; kernel/src/graph.rs'),
+      source:`The open-access epidemiology journals example (${pin.repository}, commit ${pin.commit}, data/search.json.gz: OpenAlex, Crossref and Europe PMC, recorded 2026-11-30); and Fieldwork's recording of OpenAlex for Ebola, bats and mining (tests/fixtures/literature/ebola-bats-mining-openalex.json, 2026-11-28)`,
+      declaredParameters:{semantics:'MEMBERSHIP: two members are linked when they share a group; full counting adds 1 a shared group, fractional 1/(n-1) for a group of n. A member is compared by its identifier, else by the second identifier where one is declared, else by its name (or left out, as declared). A digest is the SHA-256 of the lines sorted as text and joined by newlines: a node line is id, groups, degree, strength to nine decimals, component size; a link line is its two ends in text order, its weight to nine decimals, its number of shared groups; separated by tabs.'},
+      input:{coauthors:{columns:['work','orcid','author'],strings,rows:compact.map(r=>r.join(' ')).join('\n')},literature:small},
+      output:{large:largeCases,small:smallCases}},files:{}};
   },
   async 'rate-rio-001'(){
     // RATE ON RIO DE JANEIRO'S 2024 DENGUE (2026-12-01, lab check 57): the example's "Where was incidence highest?", its

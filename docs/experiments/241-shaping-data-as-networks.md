@@ -258,8 +258,13 @@ into connected groups agree. Full counting is held to `bipartite.weighted_projec
 diverges on both. The fixture's nodes are made with the layout set to none, so positions are not compared; the same
 seed giving the same positions is held by tests/network-shape.test.mjs and kernel/src/graph.rs.
 
-Still owed: the literature example's co-authorship network (25,634 works) against networkx, and bibliometrix as a
-second implementation.
+**Check 61, 2026-12-04** ([validation-lab PR #5](https://github.com/digital-twin-ph/validation-lab/pull/5)): the
+literature example's co-authorship network, 191,818 authorships of 25,634 works, 130,969 authors and 1,253,577 links,
+full and fractional, agrees with networkx by digests of every node line and every link line. The OpenAlex recording's
+authors (34 by ORCID, 9 by OpenAlex's ID, 6 by name) and institutions (by ROR) agree line by line. It reaches what
+Hagelloch could not: 102,134 pairs sharing more than one work, and an author listed twice in a work.
+
+Still owed: bibliometrix as a second implementation.
 
 ## Options, not decisions
 

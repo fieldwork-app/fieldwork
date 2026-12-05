@@ -3,7 +3,7 @@
   "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question.",
   "lab": {
     "repository": "https://github.com/digital-twin-ph/validation-lab",
-    "commit": "393d86d26a88cd7c3eee988c1a6ce05330296a8a",
+    "commit": "dc9473e351671671865ea6e065fcfbc6af640c02",
     "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:dive-deeper` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
   },
   "outcomes": {
@@ -1135,16 +1135,32 @@
       "coversRelease": "0.1.0",
       "check": "60-networks",
       "result": "content/results/check-60-networks.json",
-      "sha256": "44cba1b82b60b50a04dbeb9c453220ce93c060dbb8cd5b15a2b7cb88ea65b5cb",
+      "sha256": "b1d7a090aa41dadf03b8142ab51abf9f46e403d72ab166880b7b4962cf5854c9",
       "external": [
         "networkx 3.6"
       ],
       "criterion": "every link present both ways and once only, with the same weight to 1e-9, and a membership link's shared groups equal; every node's degree, in and out degree and number of groups exactly equal, its strength to 1e-9; the same partition into connected groups, their numbering not compared",
       "outcome": "agrees",
       "measured": "five networks from Hagelloch's 188 measles cases: who infected whom, directed (184 links, 4 connected groups, the largest 173); households, full and fractional (234 links, 69 groups); classes, full and fractional (6,718 links, 3 groups, the largest 90): every link, weight and measure agrees",
-      "ranAt": "2026-12-04T22:59:32.795993+00:00",
-      "note": "Full counting is held to bipartite.weighted_projected_graph, fractional to bipartite.collaboration_weighted_projected_graph. A copy of the fixture with one weight and one degree altered diverges on both; after the review of validation-lab PR #3, so do copies with a link given twice, a pair's shared groups altered and a degree off by 1e-12. Hagelloch does not reach a pair sharing two groups, a member twice in a group, an empty group, a repeated pair or an undirected link table. The layout is not compared: its positions mean nothing a reader can measure. The literature example's co-authorship network is not yet checked.",
+      "ranAt": "2026-12-05T01:07:03.542264+00:00",
+      "note": "Full counting is held to bipartite.weighted_projected_graph, fractional to bipartite.collaboration_weighted_projected_graph. A copy of the fixture with one weight and one degree altered diverges on both; after the review of validation-lab PR #3, so do copies with a link given twice, a pair's shared groups altered and a degree off by 1e-12. Hagelloch does not reach a pair sharing two groups, a member twice in a group, an empty group, a repeated pair or an undirected link table. The layout is not compared: its positions mean nothing a reader can measure. The literature's co-authorship network is check 61.",
       "notebook": "60-networks-vs-networkx.ipynb"
+    },
+    {
+      "widget": "urn:fieldwork:widget:shape_table_as_network",
+      "coversRelease": "0.1.0",
+      "check": "61-literature-networks",
+      "result": "content/results/check-61-literature-networks.json",
+      "sha256": "022ebe632e18addf73c9763b5233e6d7fb6ea9a52bcf41f40d1bfd407b970935",
+      "external": [
+        "networkx 3.6"
+      ],
+      "criterion": "for the open-access example's co-authorship network, full and fractional: nodes, links, connected groups, the largest and isolated nodes equal, and the SHA-256 digests of every node line and every link line equal (weights and strengths to nine decimals); for the OpenAlex recording's authors and institutions: every link once with its weight to 1e-9 and shared groups exactly, every node's groups, degree and group size exactly, strength to 1e-9 and what it was compared by the same; the nodes compared by identifier, second identifier and name, and the rows left out, equal",
+      "outcome": "agrees",
+      "measured": "the open-access example's 191,818 authorships of 25,634 works: 130,969 authors, 1,253,577 links, 8,347 connected groups, the largest 88,167, full and fractional; the OpenAlex recording's 49 authorships: 49 authors (34 by ORCID, 9 by OpenAlex's ID, 6 by name), 323 links; its institutions by ROR, 14 nodes, 26 links, fractional: every digest, link and measure agrees",
+      "ranAt": "2026-12-05T01:02:00.524925+00:00",
+      "note": "Reaches what Hagelloch could not: 102,134 pairs sharing more than one work, an author listed twice in a work 361 times, and a member compared by a second identifier. Planted faults are each caught: an ORCID removed from the input, a node's way of comparing changed, a weight off by 1e-6, the second identifier ignored. A digest says whether every line agrees, not which does not. Every institution in the recording has a ROR, so none is compared by OpenAlex's ID. Ran in CPython (74 s, 1.7 GB) and the browser kernel (102 s).",
+      "notebook": "61-literature-networks-vs-networkx.ipynb"
     }
   ],
   "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-dive-deeper.mjs refuses a heading the notebook does not actually carry."
