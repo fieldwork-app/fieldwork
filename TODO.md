@@ -423,6 +423,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      not collapse the chains, and halved where even that stops, joined on node ids. 623,275 junctions in 327 s in
      Chromium, kept in a normal profile; a throwaway profile's storage could not hold the 165.9 MB network. Found on the
      way: the network was read out of the engine's memory before the export grew it ("detached ArrayBuffer"), fixed.
+     **The country outline of every country** (the practitioner, 2026-12-05, of Add over the COD and SSD border
+     provinces): an area across a border was outlined only for the country last added. **Done 2026-12-05**, Study area
+     0.17.1. Then **display options for the context country outline**, in Map only (the practitioner, 2026-12-05: *"we
+     should probably provide options for display - dashed, solid, thick, thin, color, shade. The choice selected by the
+     user depends on basemap used, and whether map is static or interactive."*), for static and interactive maps.
+     **Save the network to this device** (the practitioner, 2026-12-05, reading Overture roads over the border
+     provinces: *"is it possible to save the extract to computer to save time and reuse the extract everytime?"*;
+     *"Add to 0.216"*). A network read in Street network is kept in the browser's storage and in an exported workflow,
+     not as a file of its own. A button in Street network saves the network it holds as a file on this device, which
+     **Network file** reads back with its sources and licence, in any workflow, without reading the source again.
   5. **Networks: moved to 0.215** (the practitioner, 2026-12-04: *"Move it to 0.215"*); see 0.215 above.
      **0.217, the manual sweep** (the practitioner, 2026-12-05: *"Manual sweep can go in 0.217"*): every page in
      `docs/widgets/` keeps only what a control does and how to use it, findings moved to their audits and experiments,
