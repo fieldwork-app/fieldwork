@@ -1119,7 +1119,7 @@
    "id": "urn:fieldwork:example:open-access-epi-journals-2026",
    "title": "Open-access field epidemiology, 2020 to 2025: which journals, how many a year, and where",
    "repository": "https://github.com/digital-twin-ph/example-2026-open-access-epi-journals",
-   "commit": "3bce0bd54d66bfcf00c722f239d995a73c149582",
+   "commit": "294fa21c0f69269eb514f8df3a68964ea5f58cd9",
    "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-open-access-epi-journals",
    "licence": {
     "data": "mixed",
@@ -1137,11 +1137,14 @@
     "appraise_works",
     "appraised_works_table",
     "chart_output",
+    "deduplicate_records",
     "find_literature_for_terms",
     "group_table",
     "join_table_to_area",
     "map_output",
     "network_output",
+    "relate_table",
+    "select_rows",
     "shape_table_as_network",
     "study_area",
     "table_input",
@@ -1150,13 +1153,18 @@
    "files": [
     {
      "path": "fieldwork-project.json.gz",
-     "sha256": "360aed2ea532ba28b88c50762418d16ec4d498dd731af8c24babbf6be73693ab",
-     "bytes": 9864926
+     "sha256": "e23ca2f5ac69ba5a6d5522971c37ff5d85767b515d4cdce551a1e58f15552e75",
+     "bytes": 9866711
     },
     {
      "path": "data/terms.csv",
      "sha256": "1e1490b91a4048e0e7a0ac182d5c76be583f6d1a0f99df8128b1e8b90aa956c0",
      "bytes": 101
+    },
+    {
+     "path": "data/work-classes.csv",
+     "sha256": "dd88796ec3e73d18b2c1e52043a15e332d9e470998d93f8c0dc281d7d809c114",
+     "bytes": 2637
     },
     {
      "path": "data/search.json.gz",

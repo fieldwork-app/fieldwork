@@ -44,9 +44,9 @@
  "counts": {
   "declared only": 4,
   "example only": 6,
-  "parity only": 10,
+  "parity only": 9,
   "example, lab not applicable": 11,
-  "example+parity": 25,
+  "example+parity": 26,
   "neither applies": 1
  },
  "compositionsUsedByNoExample": [
@@ -205,12 +205,14 @@
   },
   {
    "nodeType": "deduplicate_records",
-   "exampleUses": [],
-   "exampleUseCount": 0,
+   "exampleUses": [
+    "open-access-epi-journals-2026"
+   ],
+   "exampleUseCount": 1,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
-   "rung": "parity only"
+   "rung": "example+parity"
   },
   {
    "nodeType": "detect_unusual_counts",
@@ -561,13 +563,14 @@
     "hagelloch-chains",
     "mers-korea-2015",
     "nyc-asthma-ozone-2016-2025",
+    "open-access-epi-journals-2026",
     "population-models-census",
     "salmonella-germany-2021",
     "sea-level-rise-philippines",
     "sierra-leone-measles",
     "south-london-1854"
    ],
-   "exampleUseCount": 9,
+   "exampleUseCount": 10,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -605,6 +608,7 @@
     "brazil-dengue-rj-2024",
     "nigeria-immunization-2024",
     "nyc-asthma-ozone-2016-2025",
+    "open-access-epi-journals-2026",
     "oswego-1940",
     "population-models-census",
     "salmonella-germany-2021",
@@ -613,7 +617,7 @@
     "south-london-1854",
     "syndromic-surveillance-2026"
    ],
-   "exampleUseCount": 10,
+   "exampleUseCount": 11,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
