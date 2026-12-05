@@ -121,7 +121,7 @@ export function readCrossref(body:unknown):Work|undefined{
   const year=num(((m.issued as {'date-parts'?:unknown[][]}|undefined)?.['date-parts']?.[0]?.[0]));
   const venue=text(((m['container-title']??[]) as string[])[0]);
   const issns=issnList((m.ISSN??[]) as unknown[]);
-  return {key:doi,doi,title:text(((m.title??[]) as string[])[0])||'(no title)',...(year!==undefined?{year}:{}),
+  return {key:doi,doi,title:text(((m.title??[]) as string[])[0]),...(year!==undefined?{year}:{}),
     authors:authorLine(names),...(authorships.length?{authorships}:{}),...(venue?{venue}:{}),...(issns.length?{issn:issns[0],issns}:{}),ids:{},foundIn:[]};
 }
 
@@ -186,7 +186,7 @@ export function readOpenAlex(body:unknown):{reported?:number;works:Work[]}{
     const names=authorships.map(a=>a.name);
     const from=((r.primary_location??{}) as {source?:{display_name?:string;issn_l?:string;issn?:unknown[]}|null}).source;
     const venue=text(from?.display_name),issns=issnList([from?.issn_l,...(from?.issn??[])]),linking=issnList([from?.issn_l])[0];
-    return {key:doi??`openalex:${id}`,...(doi?{doi}:{}),title:text(r.title)||'(no title)',
+    return {key:doi??`openalex:${id}`,...(doi?{doi}:{}),title:text(r.title),
       ...(num(r.publication_year)!==undefined?{year:num(r.publication_year)}:{}),authors:authorLine(names),
       ...(authorships.length?{authorships}:{}),
       ...(venue?{venue}:{}),...(issns.length?{issn:linking??issns[0],issns}:{}),...(linking&&venue?{journal:venue}:{}),
@@ -210,7 +210,7 @@ export function readEuropePmc(body:unknown):{reported?:number;works:Work[]}{
     const j=((r.journalInfo??{}) as {journal?:{title?:string;issn?:string;essn?:string}}).journal;
     const journal=text(j?.title),issns=issnList([j?.issn,j?.essn]);
     const oa=text(r.isOpenAccess);
-    return {key:doi??`europe-pmc:${source}:${id}`,...(doi?{doi}:{}),title:text(r.title).replace(/\.$/,'')||'(no title)',
+    return {key:doi??`europe-pmc:${source}:${id}`,...(doi?{doi}:{}),title:text(r.title).replace(/\.$/,''),
       ...(num(r.pubYear)!==undefined?{year:num(r.pubYear)}:{}),
       authors:authors.length?authorLine(authors):text(r.authorString).replace(/\.$/,''),...(authorships.length?{authorships}:{}),
       ...(journal?{venue:journal}:{}),...(issns.length?{issn:issns[0],issns}:{}),...(num(r.citedByCount)!==undefined?{citedBy:num(r.citedByCount)}:{}),
@@ -231,7 +231,7 @@ export function readPmc(body:unknown,reported?:number):{reported?:number;works:W
     const doi=normalDoi(idOf('doi')),pmcid=idOf('pmcid')||`PMC${uid}`,pmid=idOf('pmid');
     const names=((r.authors??[]) as {name?:string;authtype?:string}[]).filter(a=>!a.authtype||a.authtype==='Author').map(a=>text(a.name)).filter(Boolean);
     const year=num(text(r.pubdate).slice(0,4));
-    return {key:doi??`pmc:${pmcid}`,...(doi?{doi}:{}),title:text(r.title).replace(/\.$/,'')||'(no title)',
+    return {key:doi??`pmc:${pmcid}`,...(doi?{doi}:{}),title:text(r.title).replace(/\.$/,''),
       ...(year!==undefined?{year}:{}),authors:authorLine(names),...(names.length?{authorships:names.map(name=>({name}))}:{}),
       ...(text(r.fulljournalname)||text(r.source)?{venue:text(r.fulljournalname)||text(r.source)}:{}),
       ...(issnList([r.issn,r.essn]).length?{issn:issnList([r.issn,r.essn])[0],issns:issnList([r.issn,r.essn])}:{}),
@@ -500,10 +500,15 @@ export const WORK_COLUMNS=['work','title','authors','year','venue','issn','issn_
   'openalex','pmid','pmcid'] as const;
 
 /** THE STEP ITSELF, and it touches no network: the last saved search, as a table, with its receipt. */
+/** A WORK'S TITLE AS ITS SOURCE GAVE IT (0.216): empty where it gave none. Until then Fieldwork wrote "(no title)" there,
+ *  which read as a title: Deduplicate records took 53 such works in one search for one title. */
+const asGiven=(w:Work):Work=>w.title==='(no title)'?{...w,title:''}:w;
 export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,runId:string,sourceNodeId:string,
   terms?:DataTable,store?:{sha256:string;works:number}):{value:DataTable;receipt:Receipt}{
-  const search=node.params.search?.items?.at(-1);
-  if(!search)throw new Error('Nothing has been searched yet. Open Configure… and press Search: a run reads what a search kept, and never searches itself.');
+  const kept=node.params.search?.items?.at(-1);
+  if(!kept)throw new Error('Nothing has been searched yet. Open Configure… and press Search: a run reads what a search kept, and never searches itself.');
+  // A SEARCH KEPT BEFORE 0.216 holds "(no title)" where its source gave none: Fieldwork's label, not the source's title.
+  const search={...kept,works:kept.works.map(asGiven)};
   // THE TABLE CREDITED IS THE ONE SEARCHED (PR #12 review, 2026-11-29). The run reads the saved search whatever is
   // connected now, so the connected table is cited only where its terms are the ones the search sent.
   const searchedHere=(()=>{if(!terms)return false;
@@ -511,7 +516,7 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
       ===JSON.stringify(search.query.blocks);}catch{return false;}})();
   // THE JOURNAL BY ITS ISSN, linked across the searched works and those added by hand.
   const searched=new Set(search.works.map(w=>w.key));
-  const added=(node.params.search?.added??[]).filter(a=>!searched.has(a.work.key));
+  const added=(node.params.search?.added??[]).filter(a=>!searched.has(a.work.key)).map(a=>({...a,work:asGiven(a.work)}));
   const linked=linkJournals([...search.works,...added.map(a=>a.work)]);
   const journalOf=new Map(linked.map(w=>[w.key,w]));
   const issnOf=(w:Work)=>journalOf.get(w.key)?.issn??'',issnFrom=(w:Work)=>{const j=journalOf.get(w.key);return !j?.issn?'':j.issnBy==='name'?'journal name':'source';},journalNameOf=(w:Work)=>journalOf.get(w.key)?.journal??'';

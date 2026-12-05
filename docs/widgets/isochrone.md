@@ -1,6 +1,6 @@
 # Network isochrone
 
-_Created 2026-10-14 · Updated 2026-12-04_
+_Created 2026-10-14 · Updated 2026-12-05_
 
 **A process widget.** It draws the area you can reach on foot within a stated time, walking
 along real streets, from one or more sites.
@@ -107,6 +107,10 @@ measures the displacement on the example data, and the corridor check rebuilds t
 the stated rule with Shapely.
 
 ## History
+
+### 2026-12-05 · A site starts on the largest part of the street network (0.10.0)
+
+Each site starts at the nearest junction on the street network's largest connected part, the one with the most junctions, as OSMnx does. A site whose nearest junction is on a part cut off from the rest is no longer started there and marked On a detached part: it joins the largest part, and the notes say how far each junction was.
 
 ### 2026-12-04 · A site on a detached part of the network is named (0.9.0)
 

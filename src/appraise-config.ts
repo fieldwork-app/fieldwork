@@ -115,7 +115,7 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
     if(!row)return '<p class="description">Choose a work on the left.</p>';
     const w=whole.get(chosen),doi=text(row.key.doi);
     const authors=w?.authorships?.length?`${w.authorships.slice(0,3).map(a=>a.name).join(', ')}${w.authorships.length>3?`, and ${w.authorships.length-3} more`:''}`:text(row.key.authors);
-    return `<h4>${esc(text(row.key.title))}</h4>`
+    return `<h4>${text(row.key.title)?esc(text(row.key.title)):'<em>No title given by the source</em>'}</h4>`
       +`<p class="muted">${esc(authors)}</p>`
       +`<p>${esc([text(row.key.journal)||text(row.key.venue),text(row.key.issn)?`ISSN ${text(row.key.issn)}`:'',text(row.key.year)].filter(Boolean).join(' · '))}</p>`
       +(doi?`<p><a href="https://doi.org/${encodeURI(doi)}" target="_blank" rel="noopener noreferrer" data-appraise-doi>Open https://doi.org/${esc(doi)}</a>`
@@ -199,7 +199,7 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
         +'<div class="appraise">'
         +`<div class="appraise-list" role="list" aria-label="Works">`+list.slice(0,shown).map(r=>{const k=text(r.key.work);
             const now=standing(decisions,k),tag=STANDING_TAGS[now];
-            return `<button role="listitem" data-appraise-work="${esc(k)}" aria-current="${k===chosen}">${esc(text(r.key.title))}`
+            return `<button role="listitem" data-appraise-work="${esc(k)}" aria-current="${k===chosen}">${text(r.key.title)?esc(text(r.key.title)):`<em>No title given</em> · ${esc(k)}`}`
               +`<div class="muted">${esc([text(r.key.year),text(r.key.journal)||text(r.key.venue),tag?'':now].filter(Boolean).join(' · '))}</div>`
               // A TAG ONCE DECIDED (the practitioner, 2026-12-04: "Once Exclude or Include is clicked the article row on the
               // left panel list of articles should have a tag"). Marked and worded, never by colour alone.

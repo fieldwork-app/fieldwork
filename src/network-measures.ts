@@ -20,25 +20,28 @@ export interface NetworkMeasures {streets:number;streetLengthKm:number;junctions
 
 const kept=new WeakMap<Network,NetworkMeasures>();
 
-/** THE CONNECTED PART EACH JUNCTION IS IN, the network read as undirected (2026-12-04): how many junctions that part
- *  holds, and whether it is the largest, by street length as `largestPartShare` reads it. A site snapped to a junction
- *  outside the largest part can reach only its own part, which is what Goma's general hospital did over Overture and
- *  Microsoft. Kept per network, as the measures are. */
-export interface NetworkParts {junctionsWith(id:string):number;inLargest(id:string):boolean;largestJunctions:number}
-const partsKept=new WeakMap<Network,NetworkParts>();
+/** THE LARGEST CONNECTED PART, AS OSMNX KEEPS IT (0.216; the practitioner, 2026-12-05: "Follow OSMNx"). OSMnx builds a
+ *  graph with `retain_all=False`, keeping only its largest weakly connected component, the one with the most nodes, and
+ *  its `nearest_nodes` searches that graph. Here the network keeps every part, so it can be drawn as read, and a site is
+ *  attached to the nearest junction of this part: the same junction OSMnx would give. The network is read as
+ *  undirected, as a weak component is. Of two parts with as many junctions, the one holding the first junction listed.
+ *  `junctionsWith` is the size of a junction's own part, for saying what a site passed over. Kept per network. */
+export interface LargestPart {nodes:readonly Network['nodes'][number][];junctionsWith(id:string):number;holds(id:string):boolean}
+const largestKept=new WeakMap<Network,LargestPart>();
 
-export function networkParts(network:Network):NetworkParts{
-  const held=partsKept.get(network);if(held)return held;
-  const {index,find,streets}=unionStreets(network);
-  const size=new Map<number,number>(),length=new Map<number,number>();
+export function largestPart(network:Network):LargestPart{
+  const held=largestKept.get(network);if(held)return held;
+  const {index,find}=unionStreets(network);
+  const size=new Map<number,number>();
   for(let i=0;i<network.nodes.length;i++){const r=find(i);size.set(r,(size.get(r)??0)+1);}
-  for(const s of streets.values()){const r=find(s.a);length.set(r,(length.get(r)??0)+s.lengthM);}
-  let largest=-1,most=-1;for(const [r,m] of length)if(m>most){most=m;largest=r;}
+  // The first root reaching the greatest size, walking the junctions in list order.
+  let largest=-1,most=0;
+  for(let i=0;i<network.nodes.length;i++){const r=find(i),n=size.get(r)!;if(n>most){most=n;largest=r;}}
   const root=(id:string)=>{const i=index.get(id);return i===undefined?-1:find(i);};
-  const parts:NetworkParts={junctionsWith:id=>size.get(root(id))??0,inLargest:id=>root(id)===largest&&largest>=0,
-    largestJunctions:size.get(largest)??0};
-  partsKept.set(network,parts);
-  return parts;
+  const part:LargestPart={nodes:network.nodes.filter((_,i)=>find(i)===largest),
+    junctionsWith:id=>size.get(root(id))??0,holds:id=>largest>=0&&root(id)===largest};
+  largestKept.set(network,part);
+  return part;
 }
 
 /** The streets, each undirected edge once, joined into parts. */

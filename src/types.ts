@@ -666,9 +666,9 @@ export interface ParamsByType {
    *  receipt: the practitioner, 2026-10-21, *"Thresholds are knobs and settings should show up in
    *  N3 receipts."* `decisions` holds the review band's human answers, each pinned to a signature
    *  of the pair it was made about, so editing either record lapses the judgement. */
-  deduplicate_points:{label:string; pointInputCount?:number; nameField:string;
+  deduplicate_records:{label:string; pointInputCount?:number; nameField:string;
     /** What the records are. Absent means points, as every workflow before 2026-11-02. */
-    format?:'points'|'table'; blockColumns?:string[]; compareColumns?:string[];
+    format?:'points'|'table'; blockColumns?:string[]; blockMatch?:'exact'|'folded'; compareColumns?:string[];
     nameMatch:import('./deduplicate-points.js').NameMatch; fuzzyThreshold:number;
     blockDistanceM:number; nearDistanceM:number; matchThreshold:number; reviewThreshold:number;
     decisions:import('./deduplicate-points.js').PairDecision[]};
@@ -865,8 +865,8 @@ export type RecontractedNodeType='reproject';
  *  which refuses. Each entry is a public identifier that can never be removed, only kept
  *  resolving -- which is why the naming convention treats a name as a commitment made at D1 time
  *  and not a label adjusted later. */
-export type RenamedNodeType='samples'|'nearest'|'observations'|'area'|'summarize_polygons'|'hex_aggregate';
-export const RENAMED_NODE_TYPES:Record<RenamedNodeType,NodeType>={samples:'point_grid',nearest:'measure_distance',observations:'point_input',area:'study_area',summarize_polygons:'summarize_points_to_polygon',hex_aggregate:'aggregate_points_to_h3_cell'};
+export type RenamedNodeType='samples'|'nearest'|'observations'|'area'|'summarize_polygons'|'hex_aggregate'|'deduplicate_points';
+export const RENAMED_NODE_TYPES:Record<RenamedNodeType,NodeType>={samples:'point_grid',nearest:'measure_distance',observations:'point_input',area:'study_area',summarize_polygons:'summarize_points_to_polygon',hex_aggregate:'aggregate_points_to_h3_cell',deduplicate_points:'deduplicate_records'};
 
 /** `carriedExclusions` is what a retirement could not translate. `coverage_check` let a reviewer
  *  exclude a record BY JUDGEMENT with a written reason; `clip_points_to_area`, which replaces its

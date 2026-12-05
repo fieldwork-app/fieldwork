@@ -21,6 +21,17 @@ shown in a local build is not a claim that it has been published.
 - **Map's preview draws a study area and a street network together**, where it had said it could not be drawn
   (0.53.0).
 - **Shape as a network's facts hold the number of groups** its sentence gives for a membership network (0.1.1).
+- **A site joins the street network's largest part, as OSMnx does.** Network isochrone (0.10.0), Reachable junctions
+  (0.8.0), Snap to street network (0.3.0) and Measure distance along the streets (0.10.0) attach each point to the
+  nearest junction on the part with the most junctions, so none starts on a stub it cannot leave. A site that passes a
+  nearer junction on a cut-off part is named in the notes, with both distances. Snap to street network moves to the
+  standard Inspector.
+- **Deduplicate records matches a table's rows setting aside case and punctuation**, if chosen, and no longer pairs
+  rows with nothing in their identifying columns (0.6.0).
+- **Deduplicate records is saved as `deduplicate_records`**, since it compares rows of one table as well as points; a
+  workflow saved with `deduplicate_points` opens with the new name, its settings and decisions kept (0.6.0).
+- **Find literature leaves a missing title empty**, where it wrote "(no title)" (0.4.3); Appraise works lists such a
+  work as No title given (0.5.1).
 
 ## 0.215.0 — 2026-12-04
 

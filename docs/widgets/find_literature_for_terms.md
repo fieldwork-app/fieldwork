@@ -1,6 +1,6 @@
 # Find literature for each term
 
-_Created 2026-11-29 · Updated 2026-12-04_
+_Created 2026-11-29 · Updated 2026-12-05_
 
 ## What it does
 
@@ -84,6 +84,11 @@ OpenAlex gives 10,000 works without a key, and PubMed Central lists 10,000 of a 
 by two sources are kept twice, since nothing else reliably says they are the same.
 
 ## History
+
+### 2026-12-05 · A missing title left empty (0.4.3)
+
+A work its source gives no title has an empty title, where it said "(no title)", in searches kept before too.
+Configure… shows **No title given**.
 
 ### 2026-12-04 · Run and view this table, first in Result (0.4.2)
 

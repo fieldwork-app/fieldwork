@@ -229,7 +229,7 @@ export async function runSelectRows(ctx:StepContext<'select_rows'>):Promise<unkn
 }
 
 // The conversion ran when the file was saved; execution replays it offline without reprojecting again.
-export async function runDeduplicatePoints(ctx:StepContext<'deduplicate_points'>):Promise<unknown>{
+export async function runDeduplicatePoints(ctx:StepContext<'deduplicate_records'>):Promise<unknown>{
   const {inputs,linkages,node,pointInputs,receipts,runId,workflow}=ctx;
   let value:unknown;
   if(node.params.format==='table'){

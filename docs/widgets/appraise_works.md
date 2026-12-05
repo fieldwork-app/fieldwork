@@ -1,6 +1,6 @@
 # Appraise works
 
-_Created 2026-11-30 · Updated 2026-12-04_
+_Created 2026-11-30 · Updated 2026-12-05_
 
 ## What it does
 
@@ -71,6 +71,10 @@ duplicate not caught by DOI. A full text you could not get is not one of them: i
 - It does not classify a work itself, or suggest a class.
 
 ## History
+
+### 2026-12-05 · A work with no title is named so (0.5.1)
+
+A work with no title is listed as **No title given**, with its key.
 
 ### 2026-12-04 · Classes from a table of your own (0.5.0)
 

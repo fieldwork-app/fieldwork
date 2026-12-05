@@ -16,7 +16,7 @@ import type {Position,CandidateCondition,DistanceUnit,LineFeature,LineLayer} fro
 import type {PointCollection,PointFeature} from './types.js';
 import type {NearestRow} from './results.js';
 import type {Network} from './catchments.js';
-import {nearestNetworkNode} from './catchments.js';
+import {joinStreets} from './catchments.js';
 import {satisfies} from './nearest-neighbour.js';
 import {geodesicMetres} from './earth.js';
 import {nearestTargetRoute} from './network-search.js';
@@ -40,7 +40,8 @@ function onStreets(network:Network){
 }
 
 export interface RouteSettings {unit:DistanceUnit;candidateFilter?:CandidateCondition[];speedMPerMin?:number}
-export interface StreetDistances {rows:NearestRow[];routes:LineLayer;candidateCount:number;eligibleCount:number;unreached:number}
+/** `passedOver`: the points and candidates that joined the largest part past a nearer junction on another (0.216). */
+export interface StreetDistances {rows:NearestRow[];routes:LineLayer;candidateCount:number;eligibleCount:number;unreached:number;passedOver:{points:number;candidates:number}}
 
 export function nearestAlongStreets(places:PointCollection,centers:PointCollection,network:Network,settings:RouteSettings):StreetDistances{
   const {unit,candidateFilter,speedMPerMin}=settings;
@@ -49,10 +50,13 @@ export function nearestAlongStreets(places:PointCollection,centers:PointCollecti
   const inUnit=(m:number)=>unit==='metres'?m:m/1000;
   const {adjacency,projected,project}=onStreets(network);
   const node=new Map(network.nodes.map(n=>[n.id,n.coordinates]));
-  const snap=(c:Position)=>{const {node:j}=nearestNetworkNode(network.nodes,projected,project(c));return {id:j.id,metres:geodesicMetres(c,j.coordinates)};};
+  // On the network's largest part, as OSMnx keeps it (0.216): a point beside a cut-off stub joins the streets that go on.
+  const passedOver={points:0,candidates:0};
+  const snap=(c:Position,who:'points'|'candidates')=>{const {node:j,passedOver:past}=joinStreets(network,projected,project(c));
+    if(past)passedOver[who]++;return {id:j.id,metres:geodesicMetres(c,j.coordinates)};};
   // Each junction a candidate joins at, with the shortest walk off it; of two candidates at one junction, the nearer.
   const targets=new Map<string,number>(),owner=new Map<string,PointFeature>();
-  if(network.nodes.length)for(const c of valid){const s=snap(c.geometry!.coordinates);const held=targets.get(s.id);
+  if(network.nodes.length)for(const c of valid){const s=snap(c.geometry!.coordinates,'candidates');const held=targets.get(s.id);
     if(held===undefined||s.metres<held){targets.set(s.id,s.metres);owner.set(s.id,c);}}
   const along=(path:string[])=>{let m=0;for(let i=1;i<path.length;i++)
     m+=Math.min(...adjacency.get(path[i-1]!)!.filter(a=>a.to===path[i]).map(a=>a.lengthM));return m;};
@@ -62,7 +66,7 @@ export function nearestAlongStreets(places:PointCollection,centers:PointCollecti
     if(!place.geometry)return {...base,reason:'This point has no coordinates.'};
     if(!valid.length)return {...base,reason:'No candidate point with valid coordinates is available.'};
     if(!network.nodes.length){unreached++;return {...base,reason:'The street network has no junctions, so nothing can be reached along it.'};}
-    const from=snap(place.geometry.coordinates);
+    const from=snap(place.geometry.coordinates,'points');
     const way=nearestTargetRoute(adjacency,from.id,targets,Infinity,from.metres);
     if(!way){unreached++;return {...base,reason:'No candidate can be reached along the streets from where this point joins them.'};}
     const best=owner.get(way.nodeId)!,d1=from.metres,d2=along(way.path),d3=way.arrivalM,total=d1+d2+d3;
@@ -74,5 +78,5 @@ export function nearestAlongStreets(places:PointCollection,centers:PointCollecti
     return {...base,distance:inUnit(total),legs,...(minutes!==undefined?{minutes}:{}),
       center:{id:best.id,name:best.properties.name,coordinates:best.geometry!.coordinates,attributes:{...best.properties}}};
   }) as NearestRow[];
-  return {rows,routes:{kind:'lines',features,source:'routes',routes:true},candidateCount:located.length,eligibleCount:valid.length,unreached};
+  return {rows,routes:{kind:'lines',features,source:'routes',routes:true},candidateCount:located.length,eligibleCount:valid.length,unreached,passedOver};
 }

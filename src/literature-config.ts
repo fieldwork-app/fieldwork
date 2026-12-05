@@ -44,7 +44,7 @@ function worksFound(run:LiteratureSearchRun,esc:(v:string)=>string):string{
     +'<div class="table-scroll lit-works"><table><thead><tr><th scope="col">Title</th><th scope="col">Year</th>'
     +'<th scope="col">Where</th><th scope="col">Found by</th><th scope="col">Open</th></tr></thead><tbody>'
     +run.works.map(w=>'<tr data-lit-work>'
-      +`<td>${w.doi?`<a href="${esc(doi(w.doi))}" target="_blank" rel="noopener noreferrer">${esc(w.title)}</a>`:esc(w.title)}`
+      +`<td>${(t=>w.doi?`<a href="${esc(doi(w.doi))}" target="_blank" rel="noopener noreferrer">${t}</a>`:t)(w.title?esc(w.title):'<em>No title given</em>')}`
       +(w.authors?`<div class="muted">${esc(w.authors)}</div>`:'')+'</td>'
       // A SAVED SEARCH COMES BACK FROM A WORKFLOW ANYONE MAY SHARE (PR #13 review): a year is drawn only when it is one.
       +`<td>${typeof w.year==='number'&&Number.isFinite(w.year)?String(w.year):''}</td><td>${esc(w.venue??'')}</td>`

@@ -1,8 +1,8 @@
 import {metricCRSAssertion} from './metric-crs.js';
 import type {PointCollection,PointFeature,Position,WorkflowNode} from './types.js';
 import type {Network} from './catchments.js';
-import {metric,validateNetwork,nearestNetworkNode} from './catchments.js';
-import type {OffNetworkSite} from './catchments.js';
+import {metric,validateNetwork,joinStreets,passedOverNote} from './catchments.js';
+import type {OffNetworkSite,PassedOverSite} from './catchments.js';
 import {defaultSpatialReference} from './spatial-reference.js';
 import type {Receipt} from './results.js';
 
@@ -47,12 +47,14 @@ export function snapToNetwork(
   if(!located.length)throw new Error('Snapping needs at least one site with a known location.');
   const projection=metric(node.params.zone,node.params.hemisphere);
   const coords=new Map(network.nodes.map(n=>[n.id,projection.forward(n.coordinates)]));
-  const offNetwork:OffNetworkSite[]=[];
+  const offNetwork:OffNetworkSite[]=[],passedOver:PassedOverSite[]=[];
   const features:PointFeature[]=located.map((f):PointFeature=>{
     const origin=projection.forward(f.geometry!.coordinates as Position);
     // The same nearest-node search isochrone performs -- now literally the same function rather
-    // than a copy kept identical by care. Factored 2026-10-17; see nearestNetworkNode.
-    const {node:nearest,distanceM}=nearestNetworkNode(network.nodes,coords,origin);
+    // than a copy kept identical by care. Factored 2026-10-17; on the largest part, as OSMnx, from 0.216: see joinStreets.
+    const {node:nearest,distanceM,passedOver:past}=joinStreets(network,coords,origin);
+    if(past)passedOver.push({siteId:String(f.id),name:String(f.properties.name),nearestM:Number(past.distanceM.toFixed(2)),
+      junctions:past.junctions,joinedM:Number(distanceM.toFixed(2))});
     // ASSUMPTION, DEGRADING: see src/catchments.ts and experiment 114. A site beyond the limit
     // is snapped anyway and MARKED, not dropped. It threw until 2026-10-14 and was dropped for
     // the hours after that; both removed the sites furthest from a mapped road, which is where
@@ -88,6 +90,7 @@ export function snapToNetwork(
   if(offNetwork.length)notes.unshift(`${offNetwork.length} of ${located.length} site${located.length===1?'':'s'} ${offNetwork.length===1?'is':'are'} further than the ${node.params.maxSnapM} m snap limit from any node and reached the network across ground no street covers: `
     +offNetwork.map(u=>`${u.name} (${Math.round(u.distanceM)} m)`).join(', ')
     +`. ${offNetwork.length===1?'It carries':'They carry'} offNetworkMetres, and a straight line there assumes ground that can be crossed.`);
+  if(passedOver.length)notes.unshift(passedOverNote(passedOver,located.length,'site'));
   if(unlocated)notes.push(`${unlocated} record${unlocated===1?' without coordinates was':'s without coordinates were'} not snapped and ${unlocated===1?'is':'are'} not in the result.`);
   const activity=`<urn:fieldwork:run:${runId}:${node.id}:snap>`;
   const facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n@prefix dcterms: <http://purl.org/dc/terms/>.\n`
@@ -97,11 +100,12 @@ export function snapToNetwork(
     +`fw:greatestSnapDistanceMetres ${greatest.toFixed(2)}; `
     +`fw:snapLimitMetres ${node.params.maxSnapM}; `
     +(offNetwork.length?`fw:offNetworkSiteCount ${offNetwork.length}; fw:offNetworkSites ${JSON.stringify(JSON.stringify(offNetwork))}; `:'')
+    +(passedOver.length?`fw:passedOverSiteCount ${passedOver.length}; fw:passedOverSites ${JSON.stringify(JSON.stringify(passedOver))}; `:'')
     +metricCRSAssertion(projection.crs)
     +`prov:used <urn:fieldwork:run:${runId}:${sourceNodeId}>.\n`;
-  return {value:{type:'FeatureCollection',features,sourceNodeId:node.id,offNetwork,
+  return {value:{type:'FeatureCollection',features,sourceNodeId:node.id,offNetwork,...(passedOver.length?{passedOver}:{}),
     sourceKind:'input-points',spatialReference:defaultSpatialReference(),
     sourceInfo:{format:'network-snapped-points',network:network.source,notes}} as PointCollection&{sourceNodeId:string},
     receipt:{nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
-      method:`Nearest network node by straight-line distance in ${projection.crs}; limit ${node.params.maxSnapM} m. ${notes.slice(1).join(' ')}`}};
+      method:`Nearest junction on the network's largest connected part, as OSMnx keeps it, by straight-line distance in ${projection.crs}; limit ${node.params.maxSnapM} m. ${notes.slice(1).join(' ')}`}};
 }

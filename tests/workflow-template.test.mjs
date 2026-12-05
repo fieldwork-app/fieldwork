@@ -18,7 +18,7 @@ const workflow={schema:'fieldwork/workflow/1',id:'w',name:'Health Facilities Nor
       retrieved:{source:'openstreetmap-live',kept:431}}},
     {id:'clip',type:'clip_points_to_area',x:0,y:0,params:{label:'Points inside the area',
       keepBoundary:true,showExcluded:true}},
-    {id:'dedup',type:'deduplicate_points',x:0,y:0,params:{label:'Deduplicated records',
+    {id:'dedup',type:'deduplicate_records',x:0,y:0,params:{label:'Deduplicated records',
       nameField:'name',nameMatch:'fuzzy',fuzzyThreshold:0.88,blockDistanceM:500,nearDistanceM:50,
       matchThreshold:2,reviewThreshold:1,
       decisions:[{key:'osm:a|hdx:b',decision:'match',reason:'Same compound',signature:'sig'}]}},
@@ -26,7 +26,7 @@ const workflow={schema:'fieldwork/workflow/1',id:'w',name:'Health Facilities Nor
 
 test('the shape of the investigation survives, with its own identity',()=>{
   const {workflow:t}=templateFrom(workflow,{name:'Health Facilities Ituri',projectId:'p1',workflowKey:'p1/w2'});
-  assert.deepEqual(t.nodes.map(n=>n.type),['study_area','find_health_facilities','clip_points_to_area','deduplicate_points']);
+  assert.deepEqual(t.nodes.map(n=>n.type),['study_area','find_health_facilities','clip_points_to_area','deduplicate_records']);
   assert.deepEqual(t.edges,workflow.edges,'every wire comes across');
   // Its own identity, so saving it cannot write over the workflow it was taken from.
   assert.equal(t.workflowKey,'p1/w2');
@@ -67,7 +67,7 @@ test('material is cleared: a geometry, records, and judgements about those recor
 
 test('a parameter that was already empty is not reported as cleared',()=>{
   const bare=structuredClone(workflow);
-  bare.nodes=[{id:'dedup',type:'deduplicate_points',x:0,y:0,
+  bare.nodes=[{id:'dedup',type:'deduplicate_records',x:0,y:0,
     params:{label:'Deduplicated records',nameField:'name',decisions:[]}}];
   bare.edges=[];
   const {cleared}=templateFrom(bare,{name:'Ituri',workflowKey:'p1/w2'});

@@ -191,7 +191,7 @@ fw:unmatchedKey a owl:DatatypeProperty; rdfs:range xsd:string;
   rdfs:comment "One key of the first table that the second had no row for, by its raw spelling. Named rather than counted, because a name is what a practitioner can go and look for in the file.".
 fw:unmatchedDecision a owl:DatatypeProperty; rdfs:range xsd:string;
   rdfs:comment "What the practitioner decided about the unmatched rows: \"drop\" or \"keep\". Recorded because the two give different totals and the result table cannot be read for which was chosen.".
-# fw:decisionReason is NOT declared here. `deduplicate_points` already declared it in
+# fw:decisionReason is NOT declared here. `deduplicate_records` already declared it in
 # fieldwork.ttl for the same thing -- why a practitioner decided as they did -- and a second
 # declaration would be a second term's worth of maintenance for one meaning.
 fw:declaredCategory a owl:DatatypeProperty; rdfs:range xsd:string;

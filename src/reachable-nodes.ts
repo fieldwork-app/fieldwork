@@ -1,7 +1,7 @@
 import type {PointCollection,PointFeature,Position,WorkflowNode} from './types.js';
 import type {Network} from './catchments.js';
-import type {OffNetworkSite,UnconnectedSite} from './catchments.js';
-import {validateNetwork,metric,nearestNetworkNode} from './catchments.js';
+import type {OffNetworkSite,UnconnectedSite,PassedOverSite} from './catchments.js';
+import {validateNetwork,metric,joinStreets,passedOverNote} from './catchments.js';
 import {defaultSpatialReference} from './spatial-reference.js';
 import type {Receipt} from './results.js';
 import {metricCRSAssertion} from './metric-crs.js';
@@ -149,7 +149,7 @@ export function reachableNodes(
    *  Two ways in, and they must not disagree. An origin that arrives with a `networkNodeId` was
    *  attached by `snap_to_network` and is taken exactly as it arrives -- the same junction, the
    *  same `snapDistanceM`, the same `offNetworkMetres`. One that does not is attached here, by
-   *  the same `nearestNetworkNode` search over the same projection, so the two paths agree by
+   *  the same `joinStreets` search over the same projection, so the two paths agree by
    *  construction rather than by two implementations being kept alike. */
   const unsnapped=origins.filter(f=>typeof f.properties.networkNodeId!=='string'||!f.properties.networkNodeId);
   if(unsnapped.length&&(zone===undefined||hemisphere===undefined))
@@ -166,7 +166,7 @@ export function reachableNodes(
   const limitM=Number.isFinite(maxSnapM)?maxSnapM as number:Infinity;
 
   interface Attachment {nodeId:string; spentM:number; offNetworkMetres?:number; site?:Position; attachedHere:boolean}
-  const attachment=new Map<PointFeature,Attachment>();
+  const attachment=new Map<PointFeature,Attachment>(),passedOver:PassedOverSite[]=[];
   for(const f of origins){
     const id=f.properties.networkNodeId;
     if(typeof id==='string'&&id){
@@ -180,8 +180,10 @@ export function reachableNodes(
       continue;
     }
     const here=f.geometry!.coordinates as Position;
-    const {node:nearest,distanceM}=nearestNetworkNode(network.nodes,projected!,projection!.forward(here));
+    const {node:nearest,distanceM,passedOver:past}=joinStreets(network,projected!,projection!.forward(here));
     const metres=Number(distanceM.toFixed(2));
+    if(past)passedOver.push({siteId:String(f.id),name:String(f.properties.name),nearestM:Number(past.distanceM.toFixed(2)),
+      junctions:past.junctions,joinedM:metres});
     attachment.set(f,{nodeId:nearest.id,spentM:metres,
       ...(metres>limitM?{offNetworkMetres:metres}:{}),site:[...here] as Position,attachedHere:true});
   }
@@ -257,12 +259,13 @@ export function reachableNodes(
   // a junction chosen upstream from one chosen here, because the two were chosen by the same
   // search but under different parameters, and only one of them is recorded on this node.
   if(attachedHere.length)notes.unshift(`${attachedHere.length} of ${origins.length} origin${origins.length===1?'':'s'} `
-    +`${attachedHere.length===1?'was':'were'} attached to the network by this step, nearest junction by straight-line distance in ${projection!.crs}`
+    +`${attachedHere.length===1?'was':'were'} attached to the network by this step, the nearest junction on its largest connected part, as OSMnx keeps it, by straight-line distance in ${projection!.crs}`
     +`${Number.isFinite(limitM)?`, snap limit ${limitM} m`:', with no snap limit set, so none is marked as having crossed unmapped ground'}. `
     +`Nearest is straight-line, not along the network: a junction across a railway or a river can be the nearest one. `
     +`The point is not moved \u2014 it keeps its own position, and the distance to its junction is charged against the budget.`);
   if(origins.length>attachedHere.length&&attachedHere.length)
     notes.unshift(`${origins.length-attachedHere.length} origin${origins.length-attachedHere.length===1?'':'s'} arrived already snapped and ${origins.length-attachedHere.length===1?'was':'were'} used as supplied, so this result mixes two attachments made under different settings.`);
+  if(passedOver.length)notes.unshift(passedOverNote(passedOver,origins.length,'origin'));
   if(offNetwork.length)notes.unshift(`${offNetwork.length} origin${offNetwork.length===1?'':'s'} reached the network across ground no street covers (`
     +offNetwork.map(u=>`${u.name}, ${Math.round(u.distanceM)} m`).join('; ')
     +`), charged as a straight line at the street speed. ${offNetwork.length===1?'That distance is':'Those distances are'} a lower bound on the real walk, so ${offNetwork.length===1?'this origin reaches':'these origins reach'} further here than on the ground.`);
@@ -279,6 +282,7 @@ export function reachableNodes(
     +`fw:travelBudgetMetres ${budgetM.toFixed(2)}; `
     +(unconnected.length?`fw:unconnectedSiteCount ${unconnected.length}; fw:unconnectedSites ${JSON.stringify(JSON.stringify(unconnected))}; `:'')
     +(offNetwork.length?`fw:offNetworkSiteCount ${offNetwork.length}; fw:offNetworkSites ${JSON.stringify(JSON.stringify(offNetwork))}; `:'')
+    +(passedOver.length?`fw:passedOverSiteCount ${passedOver.length}; fw:passedOverSites ${JSON.stringify(JSON.stringify(passedOver))}; `:'')
     +`fw:travelBudgetMinutes ${minutes}; `
     +`fw:assumedSpeedMetresPerMinute ${speedMPerMin}; `
     +`fw:travelMode ${JSON.stringify(travelMode)}; `
@@ -295,7 +299,7 @@ export function reachableNodes(
       +(Number.isFinite(limitM)?`fw:attachmentLimitMetres ${limitM}; `:'')
       +metricCRSAssertion(projection!.crs):'')
     +`prov:used <urn:fieldwork:run:${runId}:${sourceNodeId}>.\n`;
-  return {value:{type:'FeatureCollection',features,sourceNodeId:node.id,unconnected,offNetwork,
+  return {value:{type:'FeatureCollection',features,sourceNodeId:node.id,unconnected,offNetwork,...(passedOver.length?{passedOver}:{}),
     sourceKind:'input-points',spatialReference:defaultSpatialReference(),
     sourceInfo:{format:'reachable-network-nodes',network:network.source,notes}} as PointCollection&{sourceNodeId:string},
     receipt:{nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],

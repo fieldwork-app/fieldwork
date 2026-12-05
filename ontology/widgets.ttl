@@ -33,8 +33,8 @@
 <urn:fieldwork:widget:compare_point_sets> a fw:WidgetDefinition; fw:nodeType "compare_point_sets"; rdfs:label "Compare point sets".
 <urn:fieldwork:widget:comparison_map> a fw:WidgetDefinition; fw:nodeType "comparison_map"; rdfs:label "Comparison map".
 <urn:fieldwork:widget:coverage_check> a fw:WidgetDefinition; fw:nodeType "coverage_check"; rdfs:label "Check spatial coverage".
-<urn:fieldwork:widget:deduplicate_points> a fw:WidgetDefinition; fw:nodeType "deduplicate_points"; rdfs:label "Deduplicate records";
-  fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/deduplicate_points.md>.
+<urn:fieldwork:widget:deduplicate_records> a fw:WidgetDefinition; fw:nodeType "deduplicate_records"; rdfs:label "Deduplicate records";
+  fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/deduplicate_records.md>.
 <urn:fieldwork:widget:derive_value> a fw:WidgetDefinition; fw:nodeType "derive_value"; rdfs:label "Derive a value";
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/derive_value.md>.
 <urn:fieldwork:widget:donut_geomask> a fw:WidgetDefinition; fw:nodeType "donut_geomask"; rdfs:label "Move points in a donut";

@@ -16,7 +16,7 @@ test('rows repeating a primary key: the copy merges, and the disagreement is dec
   const table='list',dedup='dedup',shown='shown';
   const held={schema:'fieldwork/workflow/1',name:'Rows that repeat a key',nodes:[
     {id:table,type:'table_input',x:0,y:0,params:{label:'Line list',keys:['ID','Food'],valueField:'Age',data}},
-    {id:dedup,type:'deduplicate_points',x:340,y:0,params:{label:'Deduplicated rows',format:'table',
+    {id:dedup,type:'deduplicate_records',x:340,y:0,params:{label:'Deduplicated rows',format:'table',
       nameField:'name',nameMatch:'exact',fuzzyThreshold:0.88,blockDistanceM:500,nearDistanceM:50,
       matchThreshold:2,reviewThreshold:1,decisions:[]}},
     {id:shown,type:'table_output',x:680,y:0,params:{label:'Deduplicated'}}],
