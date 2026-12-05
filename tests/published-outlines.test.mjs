@@ -111,7 +111,9 @@ test('Measure area checks a large part with many islands under its box quickly',
   assert.equal(islands.length,2800);
   const t0=performance.now();
   assert.equal(measurementFault({type:'MultiPolygon',coordinates:[[ring],...islands]}),null);
-  assert.ok(performance.now()-t0<1000,`took ${Math.round(performance.now()-t0)} ms`);
+  // The check this guards took 338 s for Canada. Alone it takes about 885 ms (2026-12-05); with every unit test running
+  // at once in the gate it took 1,031 and 1,033 ms in two runs, so the ceiling is 3 s: far from 338 s, clear of the load.
+  assert.ok(performance.now()-t0<3000,`took ${Math.round(performance.now()-t0)} ms`);
   assert.match(measurementFault({type:'MultiPolygon',coordinates:[[ring],...islands,[rect(9.9,-0.05,10.1,0.05)]]})??'',/share ground/);
 });
 
