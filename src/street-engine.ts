@@ -1,6 +1,7 @@
 import {geodesicMetres} from './earth.js';
 import {metresNorth} from './earth.js';
 import type {Boundary} from './types.js';
+import {partsTogether} from './spatial-predicates.js';
 import type {Network, NetworkTravelMode} from './catchments.js';
 import {geometryBounds} from './study-area.js';
 
@@ -26,8 +27,12 @@ export const ENGINE_URL='./vendor/street-engine.wasm';
  *  the engine indexes. A bounding box is what a service needs; this is what the practitioner drew.
  *  "The clip to the polygon study area is what we need as that has been the intent for the study
  *  area all along" -- 2026-10-22. */
+/** THE PARTS TOGETHER (0.215): the engine reads the rings even-odd, so ground two parts both cover counted as outside,
+ *  and two countries' outlines, drawn by different authorities, overlap along the border, where the roads cross. Over
+ *  two boxes overlapping at Aba the DRC extract kept no junction within 5 km of the town, against 453 with the boxes
+ *  touching. Several parts are unioned first; one part is handed over as it is. */
 export function ringOf(boundary:Boundary):Float64Array{
-  const polygons=boundary.type==='MultiPolygon'?boundary.coordinates:[boundary.coordinates];
+  const polygons=partsTogether(boundary);
   const flat:number[]=[];
   for(const rings of polygons)
     for(const ring of rings){
@@ -90,7 +95,12 @@ export async function loadEngine(fetcher:typeof fetch=fetch):Promise<Engine>{
  *  extract is TRANSFERRED to the worker rather than copied, and the graph is transferred back, so
  *  neither crossing duplicates the bytes. */
 export async function networkInWorker(bytes:Uint8Array,request:ExtractRequest):Promise<Network>{
-  const worker=new Worker('./build/street-engine-worker.js'),size=bytes.length;
+  const size=bytes.length,{nodes,edges,junctions}=await flatInWorker(bytes,request);
+  return networkFromBuffers(nodes,edges,request,size,junctions);
+}
+/** The engine's answer as it comes back, three numbers per node and per edge, for joining several extracts. */
+export async function flatInWorker(bytes:Uint8Array,request:ExtractRequest):Promise<FlatGraph&{junctions:number}>{
+  const worker=new Worker('./build/street-engine-worker.js');
   const [west,south,east,north]=geometryBounds(request.boundary);
   const margin=(request.marginM??0)/metresNorth((south+north)/2);
   try{
@@ -113,7 +123,7 @@ export async function networkInWorker(bytes:Uint8Array,request:ExtractRequest):P
         walkSpeedKph:request.walkSpeedMPerMin?request.walkSpeedMPerMin*60/1000:undefined},
         [copy.buffer]);
     });
-    return networkFromBuffers(nodes,edges,request,size,junctions);
+    return {nodes,edges,junctions};
   }finally{worker.terminate();}
 }
 
@@ -154,4 +164,82 @@ export function extractSource(request:ExtractRequest,bytes:number,junctions:numb
     +`junctions${request.everyNode?' with every node kept':' with chains between junctions collapsed'}. `
     +`© OpenStreetMap contributors, ODbL 1.0. Built by the street engine in this build `
     +`(see vendor/street-engine-NOTICE.txt). Verify the extract's date; it is whatever was downloaded.`;
+}
+
+/** What a network read from several extracts is: each file named, how they were joined. */
+export function extractsSource(request:ExtractRequest,files:readonly {name:string;bytes:number}[],junctions:number):string{
+  return `OpenStreetMap ${request.mode} network, read from ${files.length} published .osm.pbf extracts on this device `
+    +`(${files.map(f=>`${f.name}, ${(f.bytes/1e6).toFixed(0)} MB`).join('; ')}) and clipped to the study area; each read with `
+    +`every node kept, joined where they share OpenStreetMap nodes, and the chains between junctions collapsed, leaving `
+    +`${junctions.toLocaleString('en')} junctions. Nearby junctions are not merged, as they are when one extract is read. `
+    +`© OpenStreetMap contributors, ODbL 1.0. Built by the street engine in this build (see vendor/street-engine-NOTICE.txt). `
+    +`Verify each extract's date; it is whatever was downloaded.`;
+}
+
+/** One extract read with every node kept, as the engine hands it back: nodes as [OSM id, lon, lat] and edges as
+ *  [from index, to index, length on the engine's sphere], three numbers each. */
+export interface FlatGraph {nodes:Float64Array;edges:Float64Array}
+
+/** SEVERAL EXTRACTS, ONE NETWORK (0.215). Each is read with every node kept, so OpenStreetMap's node ids are shared
+ *  where the files overlap, which they do along a border: the DRC's extract holds roads up to 42 km into South Sudan.
+ *  Read with chains collapsed instead, each file keeps the junctions its own roads make, and over Juba to Ituri the two
+ *  shared 503 junctions and did not connect. A node in both is one junction; an edge in both is kept once.
+ *
+ *  Then the chains between junctions are collapsed, as the engine collapses one extract's: a node is on a chain where
+ *  it has two neighbours and the street runs through it the same way both sides, both ways or one way on. A ring of
+ *  chain nodes keeps one. Lengths are summed. Unlike the engine, nearby junctions are not merged.
+ *
+ *  ON THE NUMBERS, NOT ON OBJECTS: over Ituri and Central Equatoria the two files hold 1.4 million nodes and 2.9 million
+ *  edges, and as objects with string keys the tab's heap reached 1,340 MB. Only the collapsed network becomes objects. */
+export function joinAndCollapse(parts:readonly FlatGraph[]):FlatGraph&{junctions:number}{
+  // Every node once, by OSM id.
+  const index=new Map<number,number>();const lon:number[]=[],lat:number[]=[],ids:number[]=[];
+  const local:Int32Array[]=parts.map(p=>{const m=new Int32Array(p.nodes.length/3);
+    for(let i=0,j=0;i<p.nodes.length;i+=3,j++){const id=p.nodes[i]!;let k=index.get(id);
+      if(k===undefined){k=ids.length;index.set(id,k);ids.push(id);lon.push(p.nodes[i+1]!);lat.push(p.nodes[i+2]!);}m[j]=k;}
+    return m;});
+  const n=ids.length;
+  // Every edge once, by its ends and its length to the decimetre.
+  const seen=new Map<number,number[]>();const from:number[]=[],to:number[]=[],len:number[]=[];
+  parts.forEach((p,pi)=>{const m=local[pi]!;
+    for(let i=0;i<p.edges.length;i+=3){const a=m[p.edges[i]!]!,b=m[p.edges[i+1]!]!,l=p.edges[i+2]!;
+      const key=a*n+b,tenth=Math.round(l*10),had=seen.get(key);
+      if(had?.includes(tenth))continue;if(had)had.push(tenth);else seen.set(key,[tenth]);
+      from.push(a);to.push(b);len.push(l);}});
+  seen.clear();
+  const m=from.length;
+  // Out and in, as offsets into edge lists.
+  const csr=(key:number[])=>{const start=new Int32Array(n+1);for(const k of key)start[k+1]!++;for(let i=0;i<n;i++)start[i+1]!+=start[i]!;
+    const at=start.slice(0,n),list=new Int32Array(m);for(let e=0;e<m;e++)list[at[key[e]!]!++]=e;return {start,list};};
+  const out=csr(from),into=csr(to);
+  const onChain=new Uint8Array(n);
+  for(let v=0;v<n;v++){
+    const os=out.start[v]!,oe=out.start[v+1]!,is=into.start[v]!,ie=into.start[v+1]!,no=oe-os,ni=ie-is;
+    if(!((no===2&&ni===2)||(no===1&&ni===1)))continue;
+    let self=false;const near:number[]=[];
+    for(let k=os;k<oe;k++){const w=to[out.list[k]!]!;if(w===v)self=true;if(!near.includes(w))near.push(w);}
+    for(let k=is;k<ie;k++){const w=from[into.list[k]!]!;if(w===v)self=true;if(!near.includes(w))near.push(w);}
+    if(self||near.length!==2)continue;
+    if(no===1){onChain[v]=to[out.list[os]!]!!==from[into.list[is]!]!?1:0;continue;}
+    const outs=[to[out.list[os]!]!,to[out.list[os+1]!]!],ins=[from[into.list[is]!]!,from[into.list[is+1]!]!];
+    onChain[v]=near.every(w=>outs.includes(w)&&ins.includes(w))?1:0;
+  }
+  const kept=new Uint8Array(n);for(let v=0;v<n;v++)kept[v]=onChain[v]?0:1;
+  const walked=new Uint8Array(m),ef:number[]=[],et:number[]=[],el:number[]=[];
+  const walk=(s:number)=>{
+    for(let k=out.start[s]!;k<out.start[s+1]!;k++){const first=out.list[k]!;if(walked[first])continue;walked[first]=1;
+      let prev=s,at=to[first]!,l=len[first]!;
+      while(!kept[at]){let next=-1;
+        for(let q=out.start[at]!;q<out.start[at+1]!;q++){const e=out.list[q]!;if(to[e]!==prev){next=e;break;}}
+        if(next<0)next=out.list[out.start[at]!]!;
+        walked[next]=1;l+=len[next]!;prev=at;at=to[next]!;}
+      ef.push(s);et.push(at);el.push(l);}};
+  for(let v=0;v<n;v++)if(kept[v])walk(v);
+  for(let v=0;v<n;v++)if(!kept[v]){let open=false;for(let k=out.start[v]!;k<out.start[v+1]!;k++)if(!walked[out.list[k]!])open=true;
+    if(open){kept[v]=1;walk(v);}}
+  // Renumbered, the kept nodes only.
+  const renum=new Int32Array(n).fill(-1);let c=0;for(let v=0;v<n;v++)if(kept[v])renum[v]=c++;
+  const nodes=new Float64Array(c*3);for(let v=0;v<n;v++)if(kept[v]){const r=renum[v]!*3;nodes[r]=ids[v]!;nodes[r+1]=lon[v]!;nodes[r+2]=lat[v]!;}
+  const edges=new Float64Array(ef.length*3);for(let e=0;e<ef.length;e++){edges[e*3]=renum[ef[e]!]!;edges[e*3+1]=renum[et[e]!]!;edges[e*3+2]=el[e]!;}
+  return {nodes,edges,junctions:c};
 }

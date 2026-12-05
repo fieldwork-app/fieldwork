@@ -53,8 +53,8 @@ fn grow(bytes: usize) -> bool {
 
 // After BASE: f64[edges] lengths, f64[nodes] costs, f64[nodes] arrivals (a target's last leg, NaN for none),
 // (f64, u32)[edges + 1] heap, u32[edges] from, u32[edges] to, u32[nodes + 1] each node's first arc, u32[edges] arcs by node,
-// u8[nodes] settled.
-fn offsets() -> [usize; 9] {
+// u32[nodes] previous (the node each was reached from, u32::MAX for the origin and for a node not reached), u8[nodes] settled.
+fn offsets() -> [usize; 10] {
     let (n, e) = unsafe { (NODES, EDGES) };
     let lengths = 0;
     let costs = lengths + e * 8;
@@ -64,27 +64,29 @@ fn offsets() -> [usize; 9] {
     let to = from + e * 4;
     let first = to + e * 4;
     let arcs = first + (n + 1) * 4;
-    let settled = arcs + e * 4;
-    [lengths, costs, arrivals, heap, from, to, first, arcs, settled]
+    let previous = arcs + e * 4;
+    let settled = previous + n * 4;
+    [lengths, costs, arrivals, heap, from, to, first, arcs, previous, settled]
 }
 
 /// Room for `nodes` nodes and `edges` directed arcs; 1, or 0 where memory could not be had.
 #[unsafe(no_mangle)]
 pub extern "C" fn network_prepare(nodes: u32, edges: u32) -> u32 {
-    if !crate::fits(36 * edges as u128 + 21 * nodes as u128 + 64) {
+    if !crate::fits(36 * edges as u128 + 25 * nodes as u128 + 64) {
         return 0;
     }
     unsafe {
         NODES = nodes as usize;
         EDGES = edges as usize;
     }
-    if grow(offsets()[8] + nodes as usize + 8) { 1 } else { 0 }
+    if grow(offsets()[9] + nodes as usize + 8) { 1 } else { 0 }
 }
 
-/// Where the lengths (0), the costs (1), the arrivals (2), the arcs' `from` (4) and `to` (5) are.
+/// Where the lengths (0), the costs (1), the arrivals (2), the arcs' `from` (4) and `to` (5), and each node's previous
+/// node (8) are.
 #[unsafe(no_mangle)]
 pub extern "C" fn network_ptr(which: u32) -> usize {
-    unsafe { BASE + offsets()[(which as usize).min(8)] }
+    unsafe { BASE + offsets()[(which as usize).min(9)] }
 }
 
 struct Parts {
@@ -96,13 +98,14 @@ struct Parts {
     to: &'static [u32],
     first: &'static [u32],
     arcs: &'static [u32],
+    previous: &'static mut [u32],
     settled: &'static mut [u8],
 }
 
 /// The arcs grouped by `from`, everything cleared. None where an arc names a node that is not there.
 fn begin() -> Option<Parts> {
     let (n, e) = unsafe { (NODES, EDGES) };
-    let [lo, co, ar, he, fr, t, fi, ac, se] = offsets();
+    let [lo, co, ar, he, fr, t, fi, ac, pr, se] = offsets();
     let base = unsafe { BASE };
     let from = unsafe { core::slice::from_raw_parts((base + fr) as *const u32, e) };
     let to = unsafe { core::slice::from_raw_parts((base + t) as *const u32, e) };
@@ -134,6 +137,8 @@ fn begin() -> Option<Parts> {
     costs.fill(f64::INFINITY);
     let settled = unsafe { core::slice::from_raw_parts_mut((base + se) as *mut u8, n) };
     settled.fill(0);
+    let previous = unsafe { core::slice::from_raw_parts_mut((base + pr) as *mut u32, n) };
+    previous.fill(u32::MAX);
     Some(Parts {
         n,
         lengths: unsafe { core::slice::from_raw_parts((base + lo) as *const f64, e) },
@@ -143,6 +148,7 @@ fn begin() -> Option<Parts> {
         to,
         first,
         arcs,
+        previous,
         settled,
     })
 }
@@ -234,6 +240,7 @@ fn search(p: &mut Parts, origin: usize, spent: f64, budget: f64, targets: bool, 
             let candidate = cost + p.lengths[arc];
             if candidate < p.costs[next] {
                 p.costs[next] = candidate;
+                p.previous[next] = node as u32;
                 heap.push((candidate, next as u32));
             }
         }
@@ -242,6 +249,7 @@ fn search(p: &mut Parts, origin: usize, spent: f64, budget: f64, targets: bool, 
     for i in 0..p.n {
         if p.settled[i] == 0 || p.costs[i] > budget {
             p.costs[i] = f64::INFINITY;
+            p.previous[i] = u32::MAX;
         }
     }
     settled
@@ -338,5 +346,17 @@ mod tests {
         assert_eq!(network_nearest_cost(1), 210.0);
         load(3, &arcs, &[(2, 10.0)]);
         assert_eq!(network_nearest(0, 0.0, 150.0), -1, "past the budget is not reached");
+    }
+
+    #[test]
+    fn each_node_reached_names_the_node_it_was_reached_from() {
+        let _guard = NETWORK_TEST_LOCK.lock().unwrap();
+        // 0 - 1 - 2 - 3 by 100 m each, and 0 - 3 directly by 350 m: the way to 3 is round, through 1 and 2.
+        let arcs: Vec<_> = [both(0, 1, 100.0), both(1, 2, 100.0), both(2, 3, 100.0), both(0, 3, 350.0)].concat();
+        load(5, &arcs, &[(3, 0.0)]);
+        assert_eq!(network_nearest(0, 0.0, f64::INFINITY), 3);
+        let previous = unsafe { core::slice::from_raw_parts(network_ptr(8) as *const u32, 5) }.to_vec();
+        assert_eq!(previous[..4], [u32::MAX, 0, 1, 2], "the origin has none; each other node its predecessor");
+        assert_eq!(previous[4], u32::MAX, "a node not reached has none");
     }
 }

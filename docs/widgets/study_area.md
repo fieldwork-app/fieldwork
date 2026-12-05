@@ -56,6 +56,10 @@ country reads the list.
    administrative boundary**, enter a country, pick a level, press **Check this level**, and choose
    the units you need. Or open **Use a boundary file you already have**, name the property holding each boundary's
    name, and choose a GeoJSON file.
+
+   **An area across a border.** Press **Use** for the first units. Then enter another country or level, choose its
+   units, and press **Add to the area**. The area keeps what it had and adds them. Each part keeps its own boundary's
+   source and licence, and the area names every country it covers.
 4. Press **Apply study area**.
 5. Give it a label that says what it is. The label travels into the receipts.
 
@@ -153,6 +157,13 @@ refuses shapes whose interiors overlap, and rings that cross or run along each o
 London** workflows each use their own Soho extent, which is why three of them differ.
 
 ## History
+
+### 2026-12-04 · Units from more than one country (0.17.0)
+
+**Add to the area** adds the units chosen to the area already there, from another country or level. Before, **Use**
+replaced the area, so an area could hold units of one level of one country. Joining two study areas through a Polygon
+layer gave polygons, which Street network would not take. Each part keeps its own source and licence, the receipt cites
+every boundary, and the Inspector names every country.
 
 ### 2026-12-04 · The world's countries, for a world map (0.16.0)
 

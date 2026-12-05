@@ -1,5 +1,6 @@
 import {metresEast} from './earth.js';
 import type {Boundary} from './types.js';
+import {partsTogether} from './spatial-predicates.js';
 import type {Network} from './catchments.js';
 import {geometryExtent} from './study-area.js';
 import {BYTES_PER_FEATURE,FEATURES_PER_NODE,downloadLimits} from './catchments.js';
@@ -327,9 +328,8 @@ function nearRing(index:BandIndex,x:number,y:number,margin:number):boolean{
 export interface ClipResult {network:Network;keptNodes:number;droppedNodes:number;droppedEdges:number}
 
 export function clipNetworkToArea(network:Network,boundary:Boundary,marginM=0):ClipResult{
-  const rings:[number,number][][]=boundary.type==='MultiPolygon'
-    ?(boundary.coordinates as unknown as [number,number][][][]).flat()
-    :(boundary.coordinates as unknown as [number,number][][]);
+  // The parts together (0.215): the rings are read even-odd, so overlapping parts would cut the road where they overlap.
+  const rings=partsTogether(boundary).flat() as unknown as [number,number][][];
   const index=indexRings(rings);
   const margin=seamDegrees(marginM);
   const kept=new Set<string>();

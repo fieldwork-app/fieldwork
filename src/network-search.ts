@@ -75,3 +75,20 @@ export function nearestTargetCost(
   return {nodeId,networkM,arrivalM:targets.get(nodeId)!,totalM:kernel.network_nearest_cost(1)};
 }
 
+
+/** THE WAY TO THE NEAREST TARGET (0.215): `nearestTargetCost`'s answer and the junctions it passes, origin first. The
+ *  kernel keeps the junction each was reached from, so the way is read back from the target. A route is what a reader
+ *  of "how far from here to there" can check against a map (the practitioner, 2026-12-04, routing between a province
+ *  of South Sudan and one of the DRC). */
+export function nearestTargetRoute(
+  adjacency:Adjacency, originId:string,
+  targets:ReadonlyMap<string,number>, budgetM=Infinity, spentM=0,
+):{nodeId:string;networkM:number;arrivalM:number;totalM:number;path:string[]}|null{
+  const found=nearestTargetCost(adjacency,originId,targets,budgetM,spentM);
+  if(!found)return null;
+  const {kernel,ids,index}=held!;
+  const previous=new Uint32Array(kernel.memory.buffer,kernel.network_ptr(8),ids.length);
+  const path:string[]=[];
+  for(let at=index.get(found.nodeId)!;at!==4294967295&&path.length<=ids.length;at=previous[at]!)path.push(ids[at]!);
+  return {...found,path:path.reverse()};
+}

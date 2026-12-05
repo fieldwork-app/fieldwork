@@ -1,6 +1,6 @@
 # Audit — an independent review of five areas
 
-_Created 2026-12-02 · Updated 2026-12-03_
+_Created 2026-12-02 · Updated 2026-12-04_
 
 An outside review pasted by the practitioner on 2026-12-02 said its earlier findings in five areas were "still live":
 the kernel, the service worker, sealing, the binary parsers and the workers. That earlier list exists nowhere in the

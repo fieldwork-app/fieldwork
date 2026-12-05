@@ -341,7 +341,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      study area, as [overture-places.ts](src/overture-places.ts) already does for Places with hyparquet: no download
      by hand and no Overpass pause. Not established: the bytes and time for a study area (to be measured as Places
      was); whether its travel-mode rules map onto Street network's walking and driving. Likely a fourth way into
-     Street network, beside the download, the extract and the file.
+     Street network, beside the download, the extract and the file. **Built 2026-12-04** (Street network 0.16.0): read
+     by range, one file of 128 over Bunia; measured in [the Overture audit](docs/audits/overture-maps-themes.md).
      **Microsoft's road detections as another source of street networks, compared side by side with Geofabrik in a
      worked example** (the practitioner, 2026-12-03: *"We should consider this as another source of street networks,
      but we need to compare side by side with Geofabrik in a worked example like population rasters."*, of
@@ -365,6 +366,17 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      OSMNx as a guide to analytics"*), and the missing step that compares two networks:
      [street network analytics](docs/research/street-network-analytics-2026-12-03.md). First, the widget survey
      (examine-widgets-before-proposing): Street network's file way in is the closest, so likely a fourth source there.
+     **Built 2026-12-04** (Street network 0.16.0) as a way in. Owed: the worked example, Geofabrik, Overture and
+     Microsoft over Bunia and Goma, whose workflows must be made again since walking changed to OSMnx's filter.
+     **Routes across a border** (the practitioner, 2026-12-04, routing between Central Equatoria and Ituri: *"we should
+     be able to find the shortest route between a point in Juba and a point in Ituri"*; the outputs *"(1) point to point
+     routes (which can be superimposed as thick lines over thin faint street networks) (2) distance and travel time
+     between two points for those routes"*; *"Fold into 0.215"*). **Built 2026-12-04**: Study area's Add to the area
+     (0.17.0); Street network reads one extract per country, joined at the border, and clips to the union of the parts
+     (0.16.0); Measure distance along the streets, D1 + D2 + D3 with the route and the minutes (0.9.0); Map draws routes
+     thick over a faint network (0.52.0). Juba to Bunia: 520.5 km, 13 h at 40 km an hour, in Chromium. Not done: a
+     street's bends where chains were collapsed (routes are drawn junction to junction); speeds by road class; the units
+     a route crosses, as the HELINA workshop lists the parishes; a lab check against OSMnx's `shortest_path`.
   4. **0.216, the literature as data.** Works with no ISSN typed by venue and work, in one table (item 5 below);
      experiment 240's tables and figures in the full text (its step 4 moved to 0.214); the DRC Ebola
      example's Find literature workflow ("After the open-access example is solid", below). **Classifying works in Appraise works**: moved to 0.215 (see there).

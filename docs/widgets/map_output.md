@@ -27,7 +27,7 @@ You connect what you want drawn. There is no setting that says what kind of map 
 | a polygon layer | areas: districts, catchments, cells or bands — up to six separate layers |
 | a raster | prepared or clipped cells |
 | a street network | the streets themselves |
-| a line layer | routes, tracks and borders, over the area and under the points |
+| a line layer, or a Measure distance result | routes, tracks and borders, over the area and under the points; a Measure distance result's routes thick |
 
 ## How to use it
 
@@ -382,6 +382,15 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-04 · Routes from Measure distance (0.52.0)
+
+The lines input takes a **Measure distance** result. With a street network, it draws each point's route to its nearest
+candidate along the streets. Without one, it draws a straight line from each point to its nearest candidate. Routes are
+drawn thick, and a street network on the same map is drawn faint under them.
+
+A map of a street network with no point layer had dropped every line layer, and keyed and counted points it did not
+have. It now draws the lines over the streets, keys the streets and each line layer, and counts junctions and lines.
 
 ### 2026-12-04 · Isochrones drawn in their panels (0.51.3)
 

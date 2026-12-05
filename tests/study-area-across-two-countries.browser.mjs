@@ -1,0 +1,85 @@
+import {test,expect} from './fixtures.mjs';
+import {collectPageErrors} from './page-errors.mjs';
+import {storedArea} from './stored-area.mjs';
+
+/* A STUDY AREA ACROSS A BORDER (0.215). The practitioner, 2026-12-04, routing between adjacent provinces of the DRC and
+ * South Sudan: two study areas could be joined through a Polygon layer, but what came out was no longer a study area,
+ * so Street network could not take it. The boundary picker took units of one level of one country, and "Use" replaced
+ * the area. "Add to the area" keeps what is there and adds the units chosen, from another country or level, each part
+ * keeping its own source and licence. Every widget that takes an area then works across the border unchanged. */
+
+const level=(iso,name,licence)=>({boundaryID:`${iso}-ADM1-${iso==='COD'?'11111111':'22222222'}`,boundaryISO:iso,boundaryType:'ADM1',
+  boundaryName:name,admUnitCount:'2',meanVertices:'40.0',maxVertices:'41',boundaryYearRepresented:'2020.0',
+  boundaryLicense:licence,boundarySource:`${name} source`,gjDownloadURL:`https://example.invalid/${iso}.geojson`});
+const blob=(x,y)=>({type:'Polygon',coordinates:[[...Array.from({length:40},(_,i)=>{
+  const a=2*Math.PI*i/40,r=0.3*(1+0.2*Math.sin(a*5));return [x+r*Math.cos(a),y+r*Math.sin(a)];}),[x+0.3,y]]]});
+const units={COD:[['COD-HU','Haut-Uele',28.5,3.5],['COD-IT','Ituri',29.5,2]],SSD:[['SSD-WE','Western Equatoria',28.5,5],['SSD-CE','Central Equatoria',31,4.5]]};
+
+test.use({serviceWorkers:'block'});
+
+test('units from a second country are added to the study area, each with its own source', async({page})=>{
+  const errors=collectPageErrors(page);
+  await page.route(/raw\.githubusercontent\.com\/digital-twin-ph\/boundaries\//,r=>r.fulfill({status:200,contentType:'application/json',body:'{}'}));
+  await page.route(/geoboundaries\.org\/api/,r=>{const iso=/\/(COD|SSD)\//.exec(r.request().url())?.[1]??'COD';
+    r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(iso==='COD'
+      ?level('COD','Democratic Republic of the Congo','Creative Commons Attribution 3.0 Intergovernmental Organisations')
+      :level('SSD','South Sudan','Open Data Commons Open Database License 1.0'))});});
+  await page.route(/example\.invalid\/(COD|SSD)\.geojson/,r=>{const iso=/(COD|SSD)\.geojson/.exec(r.request().url())[1];
+    r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({features:units[iso].map(([id,name,x,y])=>
+      ({properties:{shapeID:id,shapeName:name},geometry:blob(x,y)}))})});});
+
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=hagelloch');
+  await page.locator('[data-view="workflow"]').click();
+  await expect(page.locator('#workflow-select')).toHaveValue('hagelloch');
+  await page.locator('.react-flow__node[data-id="village"]').click();
+  await expect(page.locator('#configure-step')).toBeVisible({timeout:45000});
+  await page.locator('#configure-step').click();
+  await page.locator('#area-boundary-source summary').click();
+
+  const take=async(country,unit)=>{
+    await page.locator('#area-iso').fill(country);
+    await page.locator('#area-adm').selectOption('ADM1');
+    await page.locator('#area-boundary-check').click();
+    await expect(page.locator('#area-boundary-units')).toBeVisible({timeout:20000});
+    await expect(page.locator('#area-boundary-pick option')).toHaveCount(2);
+    await page.locator('#area-boundary-pick').selectOption({label:unit});
+  };
+  // Nothing to add to yet: the first units are used, not added.
+  await take('Democratic Republic of the Congo','Haut-Uele');
+  await expect(page.locator('#area-boundary-add')).toBeHidden();
+  await page.locator('#area-boundary-use').click();
+  await expect(page.locator('#area-boundary-terms')).toContainText('Haut-Uele');
+
+  await take('South Sudan','Western Equatoria');
+  await expect(page.locator('#area-boundary-add')).toBeVisible();
+  await page.locator('#area-boundary-add').click();
+  await expect(page.locator('#area-boundary-terms')).toContainText('Haut-Uele');
+  await expect(page.locator('#area-boundary-terms')).toContainText('Western Equatoria');
+
+  await page.locator('#area-apply').click();
+  const saved=await storedArea(page);
+  expect(saved.geometry.type).toBe('MultiPolygon');
+  expect(saved.geometry.coordinates).toHaveLength(2);
+  const b=saved.boundary;
+  expect(b.levels.map(l=>l.boundaryID)).toEqual(['COD-ADM1-11111111','SSD-ADM1-22222222']);
+  expect(b.units.map(u=>[u.name,u.level])).toEqual([['Haut-Uele',0],['Western Equatoria',1]]);
+  // Each part's licence is its own level's; the area's names both.
+  expect(b.levels[1].licence).toMatch(/Open Database License/);
+  expect(b.licence).toMatch(/Intergovernmental/);expect(b.licence).toMatch(/Open Database License/);
+  expect(b.unitName).toBe('Haut-Uele, Western Equatoria');
+  // Both countries are the area's, as the Inspector says.
+  await expect(page.locator('#area-countries-sentence')).toContainText('South Sudan (SSD)');
+  await expect(page.locator('#area-countries-sentence')).toContainText('(COD)');
+  // Adding the same unit again adds nothing.
+  await page.locator('#configure-step').click();
+  await page.locator('#area-boundary-source summary').click();
+  await take('South Sudan','Western Equatoria');
+  await page.locator('#area-boundary-add').click();
+  await expect(page.locator('#area-boundary-terms')).toContainText('already in the area');
+  // Nothing chosen is not "already in the area".
+  await page.locator('#area-boundary-pick').selectOption([]);
+  await page.locator('#area-boundary-add').click();
+  await expect(page.locator('#area-boundary-terms')).toContainText('Select at least one unit');
+  expect(errors).toEqual([]);
+});

@@ -100,6 +100,9 @@ export interface ObservationParams extends PointParams {
  *  the licence AND `boundarySource` -- the licence states the terms of reuse, the source states
  *  who drew it, and for a contested frontier only the second one answers anything.
  */
+/** One published level an area was taken from: who drew it, under what terms, and where it was read. */
+export interface BoundaryLevel {boundaryID:string;source:string;licence:string;licenceSource:string;yearRepresented:string;
+  canonical:string;retrievedFrom:string;retrievedAt:string;cartographic?:BoundaryProvenance['cartographic']}
 export interface BoundaryProvenance {
   /** The level's content-keyed identifier, e.g. COD-ADM2-63176286. */
   boundaryID:string;
@@ -116,7 +119,13 @@ export interface BoundaryProvenance {
    *  The parts of `geometry` are in this order, so `units[i]` names part i. Optional because
    *  every study area saved before 2026-10-24 has none, and a boundary with one unit does not
    *  need it. */
-  units?:{id:string;name:string;code?:string}[];
+  units?:{id:string;name:string;code?:string;
+    /** Which of `levels` the unit was taken from, where the area holds more than one level. */
+    level?:number}[];
+  /** EVERY LEVEL THE AREA WAS TAKEN FROM, where there is more than one (0.215): a study area across a border holds
+   *  units of two countries' levels, each with its own source and licence. The fields above are then the first
+   *  level's identity, and its source, licence and licence source name every level's. Absent for one level. */
+  levels?:BoundaryLevel[];
   /** The authority that drew it, e.g. "Referenciel Geographique Commun, OCHA DR Congo". */
   source:string;
   licence:string;
@@ -715,7 +724,9 @@ export interface ParamsByType {
    *  categorical, and over a finite declared vocabulary that compiles to a set — `{Direct,
    *  Contextual}` — the same move by which OR compiles to one rule per disjunct. The authoring
    *  surface may offer "at least Contextual"; what is stored and executed is the set. */
-  measure_distance:{unit:DistanceUnit; candidateFilter?:CandidateCondition[]; label?:string};
+  measure_distance:{unit:DistanceUnit; candidateFilter?:CandidateCondition[]; label?:string;
+    /** With a street network connected: the speed a route's minutes are at, metres a minute (0.215). */
+    speedMPerMin?:number};
   travel_time:{label:string; speedMPerMin:number};
   policy:{thresholdKm:number};
   measure_area:{unit:AreaUnit;label?:string};
@@ -900,6 +911,8 @@ export type {StudyDesign};
 export interface LineFeature {type:'Feature';id:string;properties:{name:string;[key:string]:string|number};
   geometry:{type:'LineString';coordinates:[number,number][]}|{type:'MultiLineString';coordinates:[number,number][][]}}
 export interface LineLayer {kind:'lines';features:LineFeature[];source:string;
+  /** Routes along the streets, from Measure distance: a Map draws them thick, over a faint network (0.215). */
+  routes?:true;
   /** What a file held besides lines: counted, not imported. */
   notLines?:{points:number;areas:number}}
 export type PortType = 'lines'|'points'|'table'|'alert'|'distances'|'decisions'|'area'|'facilities'|'gradedFacilities'|'access'|'coverage-check'|'raster'|'ground'|'polygons'|'network'|'mean-center'|'point-comparison'|'design'|'satellite-product'|'satellite-files';

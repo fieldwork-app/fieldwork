@@ -70,7 +70,8 @@ export interface Kernel {
   geodesic_direct(lat1:number,lon1:number,azi1:number,s12:number):number; geodesic_last(which:number):number;
   geodesic_prepare(vertices:number,rings:number):number; geodesic_ptr(which:number):number; geodesic_ring_areas():number;
   // The cheapest way over a street network (kernel/src/network.rs, 2026-12-02): lengths f64 at network_ptr(0), costs f64
-  // at 1 (+∞ unreached), a target's arrival leg f64 at 2 (NaN for none), arcs' from and to u32 at 4 and 5. network_within
+  // at 1 (+∞ unreached), a target's arrival leg f64 at 2 (NaN for none), arcs' from and to u32 at 4 and 5, the node each
+  // was reached from u32 at 8 (4294967295 for the origin and the unreached, 0.215). network_within
   // returns the nodes reached, read with >>>0, 4294967295 for a malformed network; network_nearest the node, -1 none, -2
   // malformed, its network cost and total read with network_nearest_cost(0 | 1).
   network_prepare(nodes:number,edges:number):number; network_ptr(which:number):number;

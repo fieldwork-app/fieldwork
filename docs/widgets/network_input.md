@@ -24,6 +24,11 @@ so a country file yields one province's streets. Most countries have no province
 published, which is the point: the same file serves every province and every workflow after the
 first, and nothing is downloaded twice.
 
+**An area across a border** needs one extract per country: choose both files at once. Each is read with every node
+kept, the two are joined where they share OpenStreetMap nodes at the border, and the chains between junctions are then
+collapsed. Central Equatoria and Ituri, from South Sudan's and the DRC's files, read in 32 seconds in Chromium and
+gave 132,728 junctions.
+
 **Read Overture Maps transportation.** Overture's roads for the study area and its margin, read from
 Overture's files on Amazon S3. Its catalogue at stac.overturemaps.org says which files cover the
 area, and only their parts that do are read: over Bunia, one file of 128, 12 MB, about six seconds.
@@ -170,6 +175,9 @@ a file on this device. Measured against a Geofabrik extract over Bunia, Goma and
 Walking is now OSMnx's walk filter for every way in, as it already was for an extract: trunk roads, cycleways and
 bridleways are walked over Overpass and Overture too. The Result gives the network's junctions where three or more
 streets meet, its dead ends, and how much of it is in its largest connected part.
+
+More than one extract can be read for an area across a border, one per country, joined at the border. A study area of
+several parts is clipped to all of them together: parts that overlapped had cut out the streets where they met.
 
 ### 2026-12-04 · An extract is read without a second copy (0.15.1)
 

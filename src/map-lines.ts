@@ -96,7 +96,7 @@ export function lineLayersSvg(layers:readonly LineLayerOnMap[],project:(p:[numbe
     const parts=partsOf(layer),colour=LINE_COLOURS[i%LINE_COLOURS.length];
     const d=parts.map(part=>'M'+part.map(p=>project(p).map(v=>+v.toFixed(1)).join(',')).join('L')).join('');
     const heads=marksDirection(layer,arrows)?parts.map(part=>arrowHead(part,project,markScale)).filter(Boolean).join(''):'';
-    return `<path data-line-layer="${layer.sourceNodeId}" d="${d}" fill="none" stroke="${colour}" stroke-width="${2.5*markScale}" stroke-linejoin="round" stroke-linecap="round"/>`
+    return `<path data-line-layer="${layer.sourceNodeId}" d="${d}" fill="none" stroke="${colour}" stroke-width="${(layer.routes?5:2.5)*markScale}" stroke-linejoin="round" stroke-linecap="round"/>`
       // IN THE SAME SWITCHED GROUP as the line it belongs to: a layer hidden in Manage layers must take its
       // arrowheads with it, and the hide switch keys on `data-line-layer`.
       +(heads?`<path data-line-layer="${layer.sourceNodeId}" data-line-arrow="" d="${heads}" fill="${colour}" stroke="none"/>`:'');}).join('');

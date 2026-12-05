@@ -2,6 +2,7 @@ import type {Network} from './catchments.js';
 import type {Boundary,Position} from './types.js';
 import {geometryBounds} from './study-area.js';
 import {FIGURE_ROLE} from './presentation.js';
+import {lineLayersSvg,lineVerticesOf,type LineLayerOnMap} from './map-lines.js';
 
 /** A picture of a downloaded street network, for the Inspector.
  *
@@ -61,7 +62,7 @@ export function networkCoverage(network:Network,boundary?:Boundary):NetworkCover
  *  thousand strokes per pixel. Beyond this the picture is drawn from an even sample and the
  *  caption says so, which is the difference between a bounded drawing and a bounded dataset. */
 export const PREVIEW_SEGMENT_LIMIT=20000;
-export function networkPreviewSvg(network:Network,boundary?:Boundary):string{
+export function networkPreviewSvg(network:Network,boundary?:Boundary,lines:readonly LineLayerOnMap[]=[]):string{
   if(!network?.nodes?.length)return '';
   const ring=boundary?(boundary.type==='Polygon'?boundary.coordinates:boundary.coordinates.flat()).flat():[];
   // The frame holds both, so a network that misses the area shows as a gap rather than as a
@@ -75,6 +76,7 @@ export function networkPreviewSvg(network:Network,boundary?:Boundary):string{
     if(c[1]<south)south=c[1];if(c[1]>north)north=c[1];};
   for(const node of network.nodes)extend(node.coordinates);
   for(const c of ring as Position[])extend(c);
+  for(const c of lineVerticesOf(lines))extend(c);
   const cos=Math.cos(((south+north)/2)*Math.PI/180);
   const pad=10,usableW=PREVIEW_WIDTH-pad*2,usableH=PREVIEW_HEIGHT-pad*2;
   const scale=Math.min(usableW/Math.max((east-west)*cos,1e-9),usableH/Math.max(north-south,1e-9));
@@ -105,8 +107,12 @@ export function networkPreviewSvg(network:Network,boundary?:Boundary):string{
   return `<svg class="network-preview" viewBox="0 0 ${PREVIEW_WIDTH} ${PREVIEW_HEIGHT}" `
     +`width="100%" role="img" aria-label="Downloaded street network${boundary?' and the study area':''}">`
     +`<rect width="${PREVIEW_WIDTH}" height="${PREVIEW_HEIGHT}" fill="${FIGURE_ROLE.background}"/>`
-    +`<path d="${d}" fill="none" stroke="${FIGURE_ROLE.quietInk}" stroke-width="0.6" stroke-linecap="round"/>`
+    // FAINT UNDER ROUTES (0.215): "thick lines over thin faint street networks", the practitioner, 2026-12-04.
+    +`<path d="${d}" fill="none" stroke="${FIGURE_ROLE.quietInk}" stroke-width="0.6" stroke-linecap="round"${lines.some(l=>l.routes)?' stroke-opacity="0.35"':''}/>`
     +(outline?`<path d="${outline}" fill="none" stroke="${FIGURE_ROLE.attention}" stroke-width="1.4" stroke-dasharray="4 3"/>`:'')
+    // THE LINES OVER IT, at the size they are on an 850-wide map (2026-12-04: a Map of a network and a route drew the
+    // network and dropped the route, the sixth renderer to drop a layer; map-layer-list.ts names the others).
+    +lineLayersSvg(lines,project,PREVIEW_WIDTH/850)
     +`</svg>`;
 }
 

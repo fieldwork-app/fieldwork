@@ -243,13 +243,15 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
     :{countries:countriesOfArea(node.params as {countries?:string[];country?:string}),unitName:(node.params as {unitName?:string}).unitName??''};
   let about:HTMLElement|null=null,aboutKey='';
   const statedCountry=()=>countryOfArea({boundary:acquired as {boundaryID?:string}|undefined});
-  const aboutState=()=>`${!!geometry}|${statedCountry()??''}`;
+  // Every level's country, for an area across a border (0.215).
+  const statedCountries=()=>countriesOfArea({boundary:acquired as {boundaryID?:string;levels?:{boundaryID?:string}[]}|undefined});
+  const aboutState=()=>`${!!geometry}|${statedCountries().join(' ')}`;
   function drawAbout(){
     if(!aboutDraft)return;
     if(!about){about=document.createElement('section');about.id='area-about';about.className='area-about';name.after(about);}
     const stated=statedCountry(),own=levelName((acquired as {canonical?:string}|undefined)?.canonical);
     about.innerHTML=(stated
-      ?`<div class="field"><span class="field-label">Country</span><p class="muted">${esc(countryName(stated))} (${esc(stated)}), from the boundary this area was acquired as.</p></div>`
+      ?`<div class="field"><span class="field-label">${statedCountries().length>1?'Countries':'Country'}</span><p class="muted">${statedCountries().map(c=>`${esc(countryName(c))} (${esc(c)})`).join(', ')}, from the boundar${statedCountries().length>1?'ies':'y'} this area was acquired as.</p></div>`
       :countriesMarkup(aboutDraft,!!geometry,v=>esc(String(v))))
       +`<div class="field"><label class="field-label" for="area-unit-name">Its units are called</label>`
       +`<input id="area-unit-name" maxlength="60" value="${esc(aboutDraft.unitName)}" placeholder="${esc(own?own.toLowerCase():'for example provinces')}">`
@@ -260,6 +262,7 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
   }
   function refresh(){
     if(aboutDraft&&about&&aboutState()!==aboutKey)drawAbout();
+    const add=document.querySelector<HTMLButtonElement>('#area-boundary-add');if(add)add.hidden=!(acquired&&geometry);
     $('#area-feedback').classList.remove('clip-preview-error');$('#area-feedback').setAttribute('role','status');if(previewStatus)previewStatus.textContent='Draw a valid boundary to preview the clip.';
     shapes.clearLayers();handles.clearLayers();
     $('#area-geojson').textContent=geometry?geometryPreview(geometry):'No geometry selected.';
@@ -835,10 +838,10 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
   countryBox.onchange=()=>{void (async()=>{
     if(!acquired){outline=undefined;refresh();return;}
     await readCountryOutlineIfAsked();refresh();})();};
-  $('#area-boundary-use').onclick=()=>{
-    const chosen=chosenUnits();
+  /** Takes the units chosen as the area. "Use" replaces the area with them; "Add to the area" keeps what is there. */
+  const takeUnits=async(chosen=chosenUnits())=>{
     if(!pickedLevel||!chosen.length){refuse('Select at least one unit.');return;}
-    void (async()=>{
+    {
       // The same silence as Apply, in the phase WebKit spends it in: measured 2026-10-20, taking
       // North Kivu's 16,548 vertices through this button costs 7.7 s in WebKit and 0.1 s in
       // Chromium, while Apply costs 7.9 s in Chromium and little in WebKit. The work is the same
@@ -921,8 +924,45 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
         +`${parts.reduce((n,rings)=>n+rings.reduce((m,r)=>m+r.length-1,0),0)} vertices`
         +`${dropped?`, ${dropped} unit${dropped===1?'':'s'} carried no usable outline`:''} \u00b7 `
         +`${pickedLevel!.source} \u00b7 ${pickedLevel!.boundaryID} \u00b7 ${pickedLevel!.licence}`;
-    })();
+    }
   };
+  $('#area-boundary-use').onclick=()=>{void takeUnits();};
+  /** ADD TO THE AREA (0.215): the units chosen join the parts already there, from this level or another country's, each
+   *  keeping its own level, source and licence. The practitioner, 2026-12-04, routing from Juba into Ituri: two study
+   *  areas joined through a Polygon layer were no longer a study area, so Street network could not take them. A unit
+   *  already in the area is not added twice. */
+  $('#area-boundary-add').onclick=()=>{void (async()=>{
+    const before=acquired&&geometry?{acquired:structuredClone(acquired),geometry:structuredClone(geometry)}:undefined;
+    if(!before||!pickedLevel){refuse('There is no area to add to yet: use the units first.');return;}
+    const levelsBefore=before.acquired.levels??[levelOf(before.acquired)];
+    const held=new Set(unitsOf(before.acquired,before.geometry).map(u=>`${levelsBefore[u.level??0]?.boundaryID} ${u.id}`));
+    const chosen=chosenUnits(),fresh=chosen.filter(u=>!held.has(`${pickedLevel!.boundaryID} ${u.id}`));
+    if(!chosen.length){refuse('Select at least one unit.');return;}
+    if(!fresh.length){refuse(`${chosen.map(u=>u.name).join(', ')||'Those units'} ${chosen.length===1?'is':'are'} already in the area.`);return;}
+    const mark=acquired;
+    await takeUnits(fresh);
+    if(acquired===mark||!acquired||!geometry)return;
+    const next=acquired,nextGeometry=geometry;
+    const levels=[...levelsBefore];let at=levels.findIndex(l=>l.boundaryID===next.boundaryID);
+    if(at<0){levels.push(levelOf(next));at=levels.length-1;}
+    const units=[...unitsOf(before.acquired,before.geometry).map(u=>({...u,level:u.level??0})),
+      ...unitsOf(next,nextGeometry).map(u=>({...u,level:at}))];
+    const combined:Boundary={type:'MultiPolygon',coordinates:[...partsOf(before.geometry),...partsOf(nextGeometry)]};
+    try{validatePublishedGeometry(combined);}
+    catch(e){acquired=before.acquired;geometry=before.geometry;refresh();refuse(errorMessage(e));return;}
+    const distinct=(values:string[])=>[...new Set(values.filter(Boolean))].join('; ');
+    const named=[...new Map(units.map(u=>[`${u.level} ${u.id}`,u])).values()];
+    const repairs=[...(before.acquired.repairs??[]),...(next.repairs??[])];
+    acquired={...before.acquired,unitID:named.map(u=>u.id).join(' '),unitName:named.map(u=>u.name).join(', '),
+      source:distinct(levels.map(l=>l.source)),licence:distinct(levels.map(l=>l.licence)),
+      licenceSource:distinct(levels.map(l=>l.licenceSource)),units,levels:levels.length>1?levels:undefined,
+      vertices:before.acquired.vertices+next.vertices,...(repairs.length?{repairs}:{}),
+      publishedHash:boundaryFingerprint(combined)};
+    if(!acquired.levels)delete acquired.levels;
+    geometry=combined;refresh();fit();
+    $('#area-boundary-terms').textContent=`${named.map(u=>u.name).join(', ')} \u00b7 ${named.length} units as published, `
+      +`from ${levels.map(l=>`${l.boundaryID} (${l.source}, ${l.licence})`).join(' and ')}`;
+  })();};
   $('#area-fit').onclick=fit;
   name.oninput=refresh;
   /** Applying a published boundary is SLOW and was silent.
@@ -969,4 +1009,14 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
   let layoutTimer:ReturnType<typeof setTimeout>;
   dialog.addEventListener('close',()=>{about?.remove();about=null;clearTimeout(layoutTimer);window.removeEventListener('offline',tileStatus);window.removeEventListener('online',tileStatus);map.stop();map.remove();rasterControls?.remove();boxControls.remove();projectAreas?.remove();boundsDetails.open=boundsWereOpen;name.maxLength=100;nameLabel.textContent=originalLabels[0];eyebrow.textContent=originalLabels[1];draftLabel.textContent=originalLabels[2];$('#area-apply').textContent='Apply study area';},{once:true});
   drawAbout();setTool('pan');refresh();dialog.querySelector('.area-draft')!.scrollTop=0;layoutTimer=setTimeout(()=>{if(dialog.open){map.invalidateSize();fit();}},0);
+}
+
+/** The level an area acquired from one level was taken from. */
+function levelOf(a:NonNullable<DrawnParams['boundary']>):import('./types.js').BoundaryLevel{
+  return {boundaryID:a.boundaryID,source:a.source,licence:a.licence,licenceSource:a.licenceSource,yearRepresented:a.yearRepresented,
+    canonical:a.canonical,retrievedFrom:a.retrievedFrom,retrievedAt:a.retrievedAt,...(a.cartographic?{cartographic:a.cartographic}:{})};
+}
+/** Each part's unit, in part order; an area saved before units were kept names its one unit for every part. */
+function unitsOf(a:NonNullable<DrawnParams['boundary']>,g:Boundary):NonNullable<NonNullable<DrawnParams['boundary']>['units']>{
+  return a.units??partsOf(g).map(()=>({id:a.unitID,name:a.unitName}));
 }

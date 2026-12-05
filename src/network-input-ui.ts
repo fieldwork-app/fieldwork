@@ -79,8 +79,8 @@ function acquisition(d:NetworkDraft,data:Network,k:NetworkKit,area:ReturnType<Ne
     +'<div class="field"><button class="button" id="check-endpoints">Check endpoint status</button><div id="endpoint-status"></div></div>'+ready;
   if(m==='extract'){
     const regions=area?extractsFor(area.boundary):[];
-    return '<div class="field"><label class="field-label" for="network-extract">Published .osm.pbf extract</label>'
-      +'<input id="network-extract" type="file" accept=".pbf,.osm.pbf,application/octet-stream"></div>'
+    return '<div class="field"><label class="field-label" for="network-extract">Published .osm.pbf extract, or one per country for an area across a border</label>'
+      +'<input id="network-extract" type="file" multiple accept=".pbf,.osm.pbf,application/octet-stream"></div>'
       +'<p id="network-extract-status" class="muted" role="status"></p>'+failed
       // THE QUERY IS THE APP'S, THE FETCH IS THE BROWSER'S: Geofabrik sends no CORS header, so the links hand over the URL.
       +(!area?'':!regions.length?'<p class="muted">No catalogued extract covers this area.</p>'
@@ -224,14 +224,25 @@ export const networkInspector:OwnInspector<'network_input'>={
           // AN EXTRACT ON THIS DEVICE: read where it sits, clipped to the study area as it is decoded, in a worker so the
           // page stays answerable; only the network it yields is kept (experiment 129).
           r.querySelector('#network-extract')?.addEventListener('change',async e=>{
-            const input=e.target as HTMLInputElement,file=input.files?.[0];if(!file)return;
+            const input=e.target as HTMLInputElement,files=[...input.files??[]],file=files[0];if(!file)return;
             const say=(m:string)=>{const status=r.ownerDocument.querySelector<HTMLElement>('#network-config #network-extract-status');if(status)status.textContent=m;};
             busyWith='Reading the extract.';redraw();
             try{if(!area)throw new Error('Connect a study area: the extract is clipped to it.');
               const q=draftParams();
-              const {networkInWorker}=await import('./street-engine.js');
-              const network=await networkInWorker(new Uint8Array(await file.arrayBuffer()),{boundary:area.boundary,
-                mode:modeOf(q,boundaryID),marginM:q.marginM??250,walkSpeedMPerMin:75,onPhase:say});
+              const {networkInWorker,flatInWorker,joinAndCollapse,networkFromBuffers,extractsSource}=await import('./street-engine.js');
+              const request={boundary:area.boundary,mode:modeOf(q,boundaryID),marginM:q.marginM??250,walkSpeedMPerMin:75,onPhase:say};
+              // SEVERAL EXTRACTS (0.215), one per country for an area across a border: each read with every node kept, one at a
+              // time so only one file is held, then joined on OpenStreetMap's node ids and the chains between junctions collapsed.
+              let network:import('./catchments.js').Network;
+              if(files.length===1)network=await networkInWorker(new Uint8Array(await file.arrayBuffer()),request);
+              else{const read:import('./street-engine.js').FlatGraph[]=[];
+                for(const [i,f] of files.entries()){say(`Reading ${f.name}, ${i+1} of ${files.length}…`);
+                  read.push(await flatInWorker(new Uint8Array(await f.arrayBuffer()),{...request,everyNode:true,
+                    onPhase:m=>say(`${f.name}, ${i+1} of ${files.length}: ${m}`)}));}
+                say('Joining the extracts where their roads meet…');
+                const joined=joinAndCollapse(read);
+                const built=networkFromBuffers(joined.nodes,joined.edges,request,0,joined.junctions);
+network={...built,source:extractsSource(request,files.map(f=>({name:f.name,bytes:f.size})),joined.junctions)};}
               say('Keeping it on this device…');
               await keep(network,d,'read from the extract');}
             catch(error){actFailure=errorMessage(error);}

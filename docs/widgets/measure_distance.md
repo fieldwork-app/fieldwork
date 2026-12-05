@@ -2,18 +2,35 @@
 
 _Created 2026-11-09 · Updated 2026-11-28_
 
-**For each point, the nearest of a set of candidates, and how far it is.** Each facility's nearest tide gauge; each
-sampled location's nearest clinic.
+**For each point, the nearest of a set of candidates, and how far it is**: in a straight line, or along the streets of
+a connected street network. Each facility's nearest tide gauge; each sampled location's nearest clinic; the route from a
+point in Juba to a point in Bunia.
 
 ## What it does
 
-It measures the straight-line distance from every point to every candidate and keeps the nearest, on a sphere of
-6,371.0088 km (Haversine). It gives one row per point: the point, its nearest candidate, and the distance.
+It measures the straight-line distance from every point to every candidate and keeps the nearest, as a geodesic on the
+WGS84 ellipsoid. It gives one row per point: the point, its nearest candidate, and the distance.
+
+With a street network connected, the distance follows the streets in three legs, the
+[route distance legs](../glossary.md#route-distance-legs):
+
+| Leg | From | To |
+| --- | --- | --- |
+| **D1** | the point | its nearest junction, in a straight line |
+| **D2** | that junction | the candidate's nearest junction, along the streets, the shortest way |
+| **D3** | that junction | the candidate, in a straight line |
+
+The nearest candidate is the one with the least D1 + D2 + D3. Each row keeps its route, which a **Map** draws as a
+thick line over the street network.
 
 ## What you connect
 
 - **Points to measure from**: any point layer.
 - **Candidates, the nearest of which is found**: any point layer.
+- **Street network**, optional: a **Street network** step. Connected, the distance is along its streets.
+
+Its result can go to a **Map**'s lines input: the routes along the streets, or a straight line from each point to its
+nearest candidate.
 
 A step that reads a table, such as **Relate**, **Select rows** or **Table**, reads the result as a table with these
 columns:
@@ -24,6 +41,8 @@ columns:
 | `nearest_id` | Its nearest candidate |
 | `nearest_<attribute>` | Each of that candidate's own attributes: `nearest_name`, `nearest_site_id` |
 | `distance` | The distance, in the unit chosen |
+| `d1`, `d2`, `d3` | With a street network: the three legs, in the unit chosen |
+| `minutes` | With a street network and a speed: the distance at that speed |
 
 So **Relate** can bring a value that belongs to the candidate onto each point: the sea-level example matches
 `nearest_site_id` to the projections' `site_id`.
@@ -35,11 +54,15 @@ The step's panel holds its **Name**, its two inputs, one sentence saying what it
 | Setting | What it decides |
 | --- | --- |
 | **Distances in** | kilometres or metres |
+| **Speed, km an hour** | With a street network: one speed for the whole route, for the minutes. Empty gives distances only |
 | **Eligible candidates** | Conditions on a candidate's own attribute: its value is, or is not, one of those you list. A candidate without the attribute does not match |
 
 ## What it will not do
 
-- **It will not follow roads or water.** A straight-line distance is not a travel distance.
+- **Without a street network it will not follow roads or water.** A straight-line distance is not a travel distance.
+- **It will not vary the speed by road.** The minutes are the whole distance at one speed.
+- **It will not draw a street's bends where the network has none.** A route is drawn from junction to junction. A network
+  read with the chains between junctions collapsed keeps only the junctions, so a long rural road is drawn straight.
 - **It will not say a point belongs to its nearest candidate.** Nearest is a fact about distance; what it means is yours
   to state.
 - **A point with no location keeps its row**, with no nearest candidate and no distance, so it is counted.
@@ -49,6 +72,12 @@ The step's panel holds its **Name**, its two inputs, one sentence saying what it
 The sea-level example (each facility's nearest tide gauge).
 
 ## History
+
+### 2026-12-04 · Along the streets, with the route (0.9.0)
+
+A street network can be connected. The distance is then D1 + D2 + D3, the route is kept, and a Map draws it over the
+network, with its distance and travel time. No UTM zone is chosen, so a route can cross zones as well as borders. The manual had said Haversine on a
+sphere; the step had measured geodesics on the ellipsoid since 2026-12-02.
 
 ### 2026-11-28 · The Preview draws each point to its nearest candidate (0.8.0)
 

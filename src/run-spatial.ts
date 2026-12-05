@@ -17,6 +17,7 @@ import {aggregateHex,moveDonut,privacyReceipt} from './geoprivacy.js';
 import {facilitiesValue} from './health-facilities.js';
 import {computeMeanCenter,type MeanCenter,meanCenterReceipt} from './mean-center.js';
 import {snapToNetwork} from './network-snap.js';
+import {nearestAlongStreets} from './street-routes.js';
 import {GRID_METHOD,gridPoints} from './point-grid.js';
 import {reachableCorridor} from './reachable-corridor.js';
 import {reachableNodes} from './reachable-nodes.js';
@@ -231,6 +232,8 @@ export async function runClipPointsToArea(ctx:StepContext<'clip_points_to_area'>
 export async function runMeasureDistance(ctx:StepContext<'measure_distance'>):Promise<unknown>{
   const {inputs,node}=ctx;
   let value:unknown;
+  // ALONG THE STREETS where a network is connected (0.215): src/street-routes.ts.
+  if(inputs.network)return measureAlongStreets(ctx);
   const searched=nearestPlaces(inputs.points,inputs.candidates,node.params.unit,node.params.candidateFilter);
   const narrowed=node.params.candidateFilter?.length
     ? ` Candidates narrowed by ${node.params.candidateFilter.map(c=>`${c.field} ${c.comparator==='in'?'in':'not in'} {${c.values.join(', ')}}`).join('; ')}: ${searched.eligibleCount} of ${searched.candidateCount} eligible.`
@@ -244,6 +247,26 @@ export async function runMeasureDistance(ctx:StepContext<'measure_distance'>):Pr
     candidateCount:searched.candidateCount,eligibleCount:searched.eligibleCount,
     locationSource:{nodeId:from.sourceNodeId,kind:from.sourceKind==='generated-grid'?'generated-grid':'input-points'}} as unknown as DisplayValue;
   return value;
+}
+
+function measureAlongStreets(ctx:StepContext<'measure_distance'>):unknown{
+  const {inputs,node}=ctx,p=node.params;
+  const searched=nearestAlongStreets(inputs.points,inputs.candidates,inputs.network,{unit:p.unit,candidateFilter:p.candidateFilter,speedMPerMin:p.speedMPerMin});
+  const narrowed=p.candidateFilter?.length
+    ? ` Candidates narrowed by ${p.candidateFilter.map(c=>`${c.field} ${c.comparator==='in'?'in':'not in'} {${c.values.join(', ')}}`).join('; ')}: ${searched.eligibleCount} of ${searched.candidateCount} eligible.`
+    : '';
+  const from=inputs.points as unknown as {sourceNodeId?:string; sourceKind?:string};
+  return {rows:searched.rows,centers:inputs.candidates.features,routes:searched.routes,
+    method:`Along the streets: D1 from each point to its nearest junction and D3 from a candidate's nearest junction to it, `
+      +`geodesics on the WGS84 ellipsoid (Karney, GeographicLib 2.2.0); D2 the least total of the streets' stated lengths `
+      +`between them, by Dijkstra; the nearest candidate the one whose D1 + D2 + D3 is least. Each street is followed one `
+      +`way where the network says so. A route is drawn junction to junction, so where a network's chains between `
+      +`junctions were collapsed its bends are not drawn. Distances in ${p.unit}`
+      +(p.speedMPerMin?`; minutes at ${p.speedMPerMin} m/min over all three legs.`:'.')
+      +(searched.unreached?` ${searched.unreached} point${searched.unreached===1?'':'s'} reached no candidate along the streets.`:'')
+      +narrowed+` Network: ${inputs.network.source}`,
+    candidateCount:searched.candidateCount,eligibleCount:searched.eligibleCount,
+    locationSource:{nodeId:from.sourceNodeId,kind:from.sourceKind==='generated-grid'?'generated-grid':'input-points'}};
 }
 
 export async function runMeasureArea(ctx:StepContext<'measure_area'>):Promise<unknown>{

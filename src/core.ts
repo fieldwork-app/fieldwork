@@ -276,7 +276,7 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   // the nearest member of the set. D7 names this failure -- a port name that encodes a use rather
   // than what the port carries -- and it is why this widget read as example-specific while its
   // computation never was. The unit knob landed earlier the same day.
-  measure_distance: {title:'Measure distance', group:'Spatial operations', icon:'⌁', color:'teal', description:'For each point, the straight-line distance to the nearest of a set of candidate points', inputs:[['points','points'],['candidates','points']], output:'distances'},
+  measure_distance: {title:'Measure distance', group:'Spatial operations', icon:'⌁', color:'teal', description:'For each point, the nearest of a set of candidate points: in a straight line, or along the streets of a connected network', inputs:[['points','points'],['candidates','points'],['network','network']], output:'distances'},
   policy: {title:'Outreach criteria', group:'Semantic reasoning', icon:'⋈', color:'purple', description:'Apply N3 rules with EYE-JS', inputs:[['distances','distances'],['alert','alert']], output:'decisions'},
   // Study area's definition lived in Old Naledi's module until 2026-11-11 (docs/audits/old-naledi-audit.md).
   study_area:{title:'Study area',group:'Sources',icon:'⬡',color:'blue',description:'Define the geographic extent used by your workflow',inputs:[],output:'area'},
@@ -317,7 +317,17 @@ const point = (id:string,name:string,coordinates:Position|null|undefined):PointF
 /** WHETHER A PORT TAKES A RESULT. The same type, or a distances result on a table port (experiment 197): one row per point,
  *  its nearest candidate and the distance, which is a table, and which Relate and Select rows can then read. */
 export function portAccepts(wanted:PortType|undefined,given:PortType|null):boolean{
-  return !!wanted&&!!given&&(wanted===given||(wanted==='table'&&(given==='distances'||given==='points'||given==='polygons'))||(wanted==='points'&&given==='mean-center'));
+  return !!wanted&&!!given&&(wanted===given||(wanted==='table'&&(given==='distances'||given==='points'||given==='polygons'))||(wanted==='points'&&given==='mean-center')
+    ||(wanted==='lines'&&given==='distances'));
+}
+/** A DISTANCES RESULT AS A LINE LAYER (0.215): its routes along the streets where it has them, and otherwise a straight
+ *  line from each point to its nearest candidate, which is what was measured. A point with no candidate has no line. */
+export function distancesAsLines(value:{rows?:NearestRow[];routes?:import('./types.js').LineLayer}|undefined):import('./types.js').LineLayer{
+  if(value?.routes)return structuredClone(value.routes);
+  const features=(value?.rows??[]).filter(r=>r.coordinates&&r.center?.coordinates).map(r=>({type:'Feature' as const,id:`${r.id}-line`,
+    properties:{name:`${r.name} to ${r.center!.name}`,point_id:r.id,nearest_id:r.center!.id,...(typeof r.distance==='number'?{distance:r.distance,unit:r.unit}:{})},
+    geometry:{type:'LineString' as const,coordinates:[r.coordinates,r.center!.coordinates] as [number,number][]}}));
+  return {kind:'lines',features,source:'straight lines'};
 }
 
 /** A POINT LAYER AS A TABLE (experiment 200): one row per point, its id and its attributes as columns, and no geometry,
@@ -392,7 +402,10 @@ export function distancesAsTable(value:{rows?:NearestRow[]}|undefined):DataTable
   const columns:[string,(row:NearestRow)=>unknown][]=[['point_id',r=>r.id],
     ...own.map(k=>[`point_${k}`,(r:NearestRow)=>(r.attributes as Record<string,unknown>|undefined)?.[k]] as [string,(row:NearestRow)=>unknown]),
     ['nearest_id',r=>r.center?.id],
-    ...theirs.map(k=>[`nearest_${k}`,(r:NearestRow)=>(r.center?.attributes as Record<string,unknown>|undefined)?.[k]] as [string,(row:NearestRow)=>unknown])];
+    ...theirs.map(k=>[`nearest_${k}`,(r:NearestRow)=>(r.center?.attributes as Record<string,unknown>|undefined)?.[k]] as [string,(row:NearestRow)=>unknown]),
+    // ALONG THE STREETS (0.215): the three legs whose sum is the distance, and the minutes at the stated speed.
+    ...(rows.some(r=>r.legs)?(['d1','d2','d3'] as const).map(k=>[k,(r:NearestRow)=>r.legs?.[k]] as [string,(row:NearestRow)=>unknown]):[]),
+    ...(rows.some(r=>typeof r.minutes==='number')?[['minutes',(r:NearestRow)=>r.minutes] as [string,(row:NearestRow)=>unknown]]:[])];
   const out=rows.map(row=>({key:Object.fromEntries(columns.map(([name,read])=>[name,said(read(row))])) as Record<string,string>,
     value:typeof row.distance==='number'&&Number.isFinite(row.distance)?row.distance:null}));
   // NUMERIC WHERE THE ATTRIBUTE WAS A NUMBER on every row that has it: a sampled height, a population. Not guessed from text.
@@ -448,6 +461,8 @@ export function requiredInputs(node:WorkflowNode):[string,PortType][]{
   // A SEARCH'S AREA MAY BE TYPED IN ITS DIALOG, as in JLT's STAC Browser, so a Study area fills it but is not required.
   // Requiring it left Search grey with no way forward inside the dialog (the practitioner, 2026-11-05).
   if(node.type==='search_satellite_catalog')return all.filter(([port])=>port!=='area');
+  // THE STREETS ARE OPTIONAL (0.215): without them the distance is a straight line, with them it follows the streets.
+  if(node.type==='measure_distance')return all.filter(([port])=>port!=='network');
   // THE CLASS TABLE IS OPTIONAL (2026-12-04): works are appraised with or without classes.
   if(node.type==='appraise_works')return all.filter(([port])=>port!=='classes');
   // A STUDY AREA OR A POLYGON LAYER, never both and never neither (2026-11-24). The same shape as the sampler
@@ -1485,7 +1500,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
       if(wanted==='points'&&from?.type==='mean_center'){const c=value as import('./mean-center.js').MeanCenter;
         return [e.port,{type:'FeatureCollection',features:[{type:'Feature',id:`${from.id}-centre`,
           properties:{name:from.params.label||'Mean center',count:c.count},geometry:{type:'Point',coordinates:c.coordinates}}]}];}
-      return [e.port,wanted==='table'?asTableInput(from,value):value];
+      return [e.port,wanted==='table'?asTableInput(from,value):wanted==='lines'&&from&&outputOf(from)==='distances'?distancesAsLines(value as never):value];
     })) as unknown as ExecutionInputs;
     // A MAP'S POLYGON LAYERS, collected as one value the way Collect polygon layers did: each feature keeps its layer's
     // name, so the layer list shows each layer; nothing is merged; larger ones draw first.

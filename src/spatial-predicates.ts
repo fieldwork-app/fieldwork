@@ -1,5 +1,6 @@
 import type {Position,Boundary,SpatialRelation} from './types.js';
 import {kernelHere} from './kernel-handle.js';
+import * as polygonClipping from 'polyclip-ts';
 
 /** THE AREA AS THE KERNEL READS IT, flattened once per outline: its coordinates, each part's first ring and each ring's
  *  first vertex. Kept by the coordinates array, so an outline is flattened once however many points are asked of it. */
@@ -68,3 +69,12 @@ export function pointRelation(coordinates:Position|null|undefined,boundary:Bound
  *  See docs/research/ogc-standards-assessment-2026-10-12.md. */
 export const GEOSPARQL_PREDICATE:Readonly<Record<Exclude<SpatialRelation,'MissingLocation'>,string>>=
   Object.freeze({Inside:'sfWithin',Boundary:'sfTouches',Outside:'sfDisjoint'});
+
+/** AN AREA'S PARTS TOGETHER (0.215): the polygons of an outline with overlapping parts unioned, for a reader that tests
+ *  rings even-odd, which counts ground two parts both cover as outside. Two countries' outlines, drawn by different
+ *  authorities, overlap along the border, where the roads cross. One part is returned as it is. */
+export function partsTogether(boundary:Boundary):Position[][][]{
+  if(boundary.type!=='MultiPolygon')return [boundary.coordinates as Position[][]];
+  if(boundary.coordinates.length<2)return boundary.coordinates as Position[][][];
+  return polygonClipping.union(...(boundary.coordinates.map(p=>[p]) as unknown as [polygonClipping.Geom,...polygonClipping.Geom[]])) as unknown as Position[][][];
+}

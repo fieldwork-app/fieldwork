@@ -1075,6 +1075,8 @@ function distancesColumns(up:WorkflowNode):Record<string,string[]>{
   for(const [k,values] of Object.entries(pointLayerColumns(layer('points'))))held[`point_${k}`]=values;
   held.nearest_id=pointLayerIds(layer('candidates'));
   for(const [k,values] of Object.entries(pointLayerColumns(layer('candidates'))))held[`nearest_${k}`]=values;
+  // ALONG THE STREETS (0.215): the three legs, and the minutes where a speed is set.
+  if(layer('network')){held.d1=[];held.d2=[];held.d3=[];if((up.params as {speedMPerMin?:number}).speedMPerMin)held.minutes=[];}
   return held;
 }
 /** THE ATTRIBUTES A POINT LAYER CARRIES, known before a run: a point layer's own, a retrieval's, and each attribute a
@@ -1563,7 +1565,7 @@ function portsDrawn(n:WorkflowNode):Pick<NodeDescription,'inputsIn'|'canAdd'|'ta
   const takes=[...new Set(free.map(([,type])=>SYMBOL_WORDS[symbolOf(type)]))].join(', ');
   return {inputsIn,canAdd,takes};
 }
-function describe(n:WorkflowNode,status?:string):NodeDescription{let subtitle=TYPES[n.type].description,detail='Ready';if(n.type==='raster_input'){detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Prepare a local GeoTIFF';}if(n.type==='clip_raster'){subtitle='Raster + polygon -> masked raster';detail=n.params.method+' / margin '+(n.params.marginPixels||0)+' px';}if(n.type==='measure_distance'){detail='Kilometers · straight-line';}if(n.type==='output'){subtitle={table:'Table with supporting evidence',bars:'Grouped result counts',map:'Map of results and locations'}[n.params.view];detail='Creates a Results tab';}if(n.type==='study_area'){const p=n.params;subtitle=p.geometry?`Drawn ${p.selectionMode==='bbox'?'box':'polygon'}`:'No boundary selected yet';detail=!p.geometry?'Select it on the map':'CRS84';}if(n.type==='point_grid'){subtitle=`Regular grid · ${n.params.spacingM} m`;detail='Demonstration points';}if(n.type==='facilities'){subtitle=`Search within ${n.params.radiusKm} km`;detail='Historical registry · 214 points';}if(n.type==='xpert'){subtitle='Named evidence → facility type';detail='NB06 hierarchy · N3';}if(n.type==='access'){subtitle=`${n.params.minimumEvidence} evidence · ${n.params.service==='onsite'?'onsite':'incl. referral'}`;detail=`Straight-line proxy · ${n.params.speedMPerMin} m/min`;}if(n.type==='access_policy'){subtitle=`Review proxy time > ${n.params.thresholdMin} min`;detail='N3 · missing stays unknown';}if(n.type==='facility_audit'){subtitle='Service, evidence, and references';detail='All candidate facilities';}const alert=badgeFor(n.id);return {flagged:!!nodeAlert(n.id),definition:{...TYPES[n.type],inputs:nodeInputs(n),output:outputOf(n)},
+function describe(n:WorkflowNode,status?:string):NodeDescription{let subtitle=TYPES[n.type].description,detail='Ready';if(n.type==='raster_input'){detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Prepare a local GeoTIFF';}if(n.type==='clip_raster'){subtitle='Raster + polygon -> masked raster';detail=n.params.method+' / margin '+(n.params.marginPixels||0)+' px';}if(n.type==='measure_distance'){detail=`${n.params.unit==='metres'?'Metres':'Kilometres'} · ${workflow.edges.some(e=>e.to===n.id&&e.port==='network')?'along the streets':'straight line'}`;}if(n.type==='output'){subtitle={table:'Table with supporting evidence',bars:'Grouped result counts',map:'Map of results and locations'}[n.params.view];detail='Creates a Results tab';}if(n.type==='study_area'){const p=n.params;subtitle=p.geometry?`Drawn ${p.selectionMode==='bbox'?'box':'polygon'}`:'No boundary selected yet';detail=!p.geometry?'Select it on the map':'CRS84';}if(n.type==='point_grid'){subtitle=`Regular grid · ${n.params.spacingM} m`;detail='Demonstration points';}if(n.type==='facilities'){subtitle=`Search within ${n.params.radiusKm} km`;detail='Historical registry · 214 points';}if(n.type==='xpert'){subtitle='Named evidence → facility type';detail='NB06 hierarchy · N3';}if(n.type==='access'){subtitle=`${n.params.minimumEvidence} evidence · ${n.params.service==='onsite'?'onsite':'incl. referral'}`;detail=`Straight-line proxy · ${n.params.speedMPerMin} m/min`;}if(n.type==='access_policy'){subtitle=`Review proxy time > ${n.params.thresholdMin} min`;detail='N3 · missing stays unknown';}if(n.type==='facility_audit'){subtitle='Service, evidence, and references';detail='All candidate facilities';}const alert=badgeFor(n.id);return {flagged:!!nodeAlert(n.id),definition:{...TYPES[n.type],inputs:nodeInputs(n),output:outputOf(n)},
     ...portsDrawn(n),
     type:n.type,label:n.params.label||TYPES[n.type].title,subtitle,detail,status,glow:justFinished.has(n.id),alert:alert?alertHeadline(alert):undefined};}
 function render(){
@@ -2221,6 +2223,13 @@ function layerOnPort(nodeId:string,port:string):import('./types.js').PointCollec
   const ran=!dirty?result?.outputs.find(o=>o.nodeId===from.id) as
     {features?:import('./types.js').PointFeature[]}|undefined:undefined;
   return ran?.features?.length?{type:'FeatureCollection',features:ran.features}:undefined;
+}
+/** The street network a step's port is connected to, where its source holds one. */
+function networkOnPort(id:string,port='network'):import('./catchments.js').Network|undefined{
+  const e=workflow.edges.find(x=>x.to===id&&x.port===port);
+  const from=e&&workflow.nodes.find(n=>n.id===e.from);
+  const held=(from?.params as {data?:import('./catchments.js').Network}|undefined)?.data;
+  return held?.nodes?.length?held:undefined;
 }
 function tableOnPort(w:Workflow,nodeId:string,port:string):import('./data-table.js').DataTable|null{
   const edge=w.edges.find(e=>e.to===nodeId&&e.port===port);
@@ -2934,6 +2943,10 @@ function renderResults(){
   if(output)$(`#${output.view}-panel`).setAttribute('aria-labelledby',`result-tab-${output.nodeId}`);
   $('#results-empty').hidden=!!output;
   const rows=output?.rows||[];$('#result-metrics').innerHTML=output?`<span class="metric review"><b>${rows.filter(r=>r.status==='Review').length}</b> flagged for review</span><span class="metric"><b>${rows.filter(r=>r.status==='NoFlag').length}</b> no flag</span><span class="metric unknown"><b>${rows.filter(r=>r.status==='Unknown').length}</b> insufficient data</span>`:'';
+  // A STREET NETWORK WITH NO POINTS (2026-12-04) counts what it draws: its junctions, and the lines over them.
+  if(output&&(output as {network?:{nodes:unknown[]}}).network&&!rows.length)$('#result-metrics').innerHTML=
+    `<span class="metric"><b>${(output as unknown as {network:{nodes:unknown[]}}).network.nodes.length.toLocaleString('en')}</b> junctions</span>`
+    +lineLayersOf(output).map(l=>`<span class="metric"><b>${l.features.length.toLocaleString('en')}</b> ${esc(l.label)}</span>`).join('');
   if(output?.kind==='access')$('#result-metrics').innerHTML+=`<span class="metric">${output.eligibleCount} eligible facilities · ${rows.length} ${output.locationSource?.kind==='input-points'?'input locations':'grid samples'}</span>`;
   if(output?.kind==='study-area')$('#result-metrics').innerHTML=`<span class="metric"><b>1</b> stored geometry</span><span class="metric">CRS84 · longitude, latitude</span><span class="metric">${output.ready?'N3: ready for spatial analysis':'Source preview'}</span>`;
   if(output?.kind==='study-area'&&output.measurement)$('#result-metrics').innerHTML=`<span class="metric"><b>${esc(formatArea(output.measurement))}</b> enclosed area</span><span class="metric">Approximate · spherical calculation</span>`;
@@ -3450,7 +3463,7 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
   }
   if(result.network&&!result.pointLayers?.length){
     svg.setAttribute('viewBox','0 0 252 168');
-    svg.innerHTML=networkPreviewSvg(result.network,result.boundary as never).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
+    svg.innerHTML=networkPreviewSvg(result.network,result.boundary as never,lineLayersOf(result)).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
     return true;
   }
   if(result.polygons){
@@ -3728,7 +3741,7 @@ function renderMap(){
     $('#map-panel').querySelector('#map-note')!.textContent=networkPreviewCaption(coverage);
     svg.style.display='';svg.setAttribute('viewBox','0 0 252 168');
     // The area goes in the same frame as the streets, as the Inspector's preview has always done.
-    svg.innerHTML=networkPreviewSvg(result.network,result.boundary as never).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
+    svg.innerHTML=networkPreviewSvg(result.network,result.boundary as never,lineLayersOf(result)).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
     return;
   }
   svg.style.display='';applyFrame(svg,'');
@@ -4172,11 +4185,7 @@ const zoneAdvice:AreaStepKit['zoneAdvice']=(zone,hemisphere)=>{const advice=sugg
 function areaStepKit():AreaStepKit{
   return {...inspectorKit(),output:id=>result?.outputs.find(o=>o.nodeId===id) as ReturnType<AreaStepKit['output']>,current:()=>!dirty,
     recordsOn:layerOnPort,
-    networkOn:(id,port='network')=>{
-      const e=workflow.edges.find(x=>x.to===id&&x.port===port);
-      const from=e&&workflow.nodes.find(n=>n.id===e.from);
-      const held=(from?.params as {data?:import('./catchments.js').Network}|undefined)?.data;
-      return held?.nodes?.length?held:undefined;},
+    networkOn:networkOnPort,
     method:id=>result?.receipts.find(r=>r.nodeId===id)?.method,
     // THE NUMBERS ARRIVING, read from the source's own records where it holds them (Point data, a pinned layer).
     numericFields:(id,port)=>{const e=workflow.edges.find(x=>x.to===id&&x.port===port),source=e&&workflow.nodes.find(n=>n.id===e.from);
@@ -4238,7 +4247,7 @@ function chartKit():ChartKit{
 }
 /** MEASURE DISTANCE'S KIT (distance-ui.ts): the step kit, with the points on its ports and the table its last run made. */
 function distanceKit():DistanceKit{
-  return {...stepKit(),layerOn:(id,port)=>layerOnPort(id,port),made:id=>result?.tables?.[id]};
+  return {...stepKit(),layerOn:(id,port)=>layerOnPort(id,port),networkOn:id=>networkOnPort(id),made:id=>result?.tables?.[id]};
 }
 /** POINT DATA'S KIT (point-data-ui.ts): the step kit, with the columns of the table it reads, the records panel, and the
  *  Input data editor for points held on the step. */

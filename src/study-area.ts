@@ -511,15 +511,19 @@ export function studyAreaN3(node:Pick<WorkflowNode<'study_area'>,'id'|'params'>)
             ?`It has the published ${vertices} vertices but one or more were moved.`
             :`The source published ${acquired.vertices} vertices; this shape has ${vertices}.`)
         +' The source is cited for what this was derived from, not as the author of this shape.';
-    provenance=`  dcterms:source ${JSON.stringify(acquired.source)};\n`
-      +`  dcterms:identifier ${JSON.stringify(acquired.boundaryID+' / '+acquired.unitID)};\n`
+    // EACH LEVEL ITS OWN (0.215): an area across a border cites every level it was taken from, its source, its licence
+    // and its file, where one level's fields stood for the whole.
+    const levels=acquired.levels?.length?acquired.levels:[acquired];
+    const each=(values:string[])=>[...new Set(values.filter(Boolean))].map(v=>JSON.stringify(v)).join(', ');
+    provenance=`  dcterms:source ${each(levels.map(l=>l.source))};\n`
+      +`  dcterms:identifier ${JSON.stringify(levels.map(l=>l.boundaryID).join(' + ')+' / '+acquired.unitID)};\n`
       +`  dcterms:title ${JSON.stringify(acquired.unitName)};\n`
-      +`  dcterms:license ${JSON.stringify(acquired.licence)};\n`
+      +`  dcterms:license ${each(levels.map(l=>l.licence))};\n`
       +(acquired.canonical?`  dcterms:type ${JSON.stringify(acquired.canonical)};\n`:'')
       +(acquired.yearRepresented?`  dcterms:date ${JSON.stringify(acquired.yearRepresented)};\n`:'')
       +`  dcterms:provenance ${JSON.stringify(state)};\n`
       +`  fw:geometryAsPublished ${unchanged};\n`
-      +(acquired.retrievedFrom?`  prov:wasDerivedFrom <${acquired.retrievedFrom}>;\n`:'')
+      +(levels.some(l=>l.retrievedFrom)?`  prov:wasDerivedFrom ${[...new Set(levels.map(l=>l.retrievedFrom).filter(Boolean))].map(u=>`<${u}>`).join(', ')};\n`:'')
       +(acquired.retrievedAt?`  prov:generatedAtTime ${JSON.stringify(acquired.retrievedAt)}^^xsd:dateTime;\n`:'');
   }
   // WHO DREW IT, for the shape no source can be cited for.
