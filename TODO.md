@@ -27,10 +27,16 @@ scarce. Not to get everything working perfectly.
 Read against that, the items below do not all serve the same people, and two
 tensions are worth seeing before choosing what to do next.
 
-**Reaches a practitioner in the field, offline.** Fieldwork itself precaches and
-reports *Available offline*. A user manual shipped with it would too. Widget
-correctness reaches them indirectly and certainly: they rely on the widget being
-right and will never run the notebook that checks it.
+**Reaches a practitioner in the field, by a planned flow.** Fieldwork does not
+promise offline use. Work goes offline only after it is planned for: while
+connected, the application is cached and what the project needs is downloaded,
+then the work can continue without a connection. Collaboration and anything that
+needs an API service wait for a connection (the practitioner, 2026-12-05: *"Plan
+for and pre-cache, download assets when connectivity is available, then go
+offline. Reserve collaborative activities or those that require API services for
+when connectivity is available."*). The manual is cached with the application.
+Widget correctness reaches them indirectly and certainly: they rely on the widget
+being right and will never run the notebook that checks it.
 
 **Written for people with connectivity, and that is correct.** The Validation
 Lab is for Fieldwork developers and contributors, who work where there is a
@@ -3997,8 +4003,9 @@ takes, and the 4 GB heap exhaustion recorded at London scale was a single buffer
 
 **What would have to be settled first.**
 
-- **Offline.** The studio precaches and reports *Available offline*. A kernel is another
-  WASM payload beside EYE-JS, and the service worker has to carry it.
+- **Cached with the application.** A kernel is another WASM payload beside EYE-JS, and the
+  service worker has to carry it, so it is there once the application has been cached while
+  connected.
 - **Every pinned number moves.** A different engine gives different vertices, so every
   pinned area, gap count and death count in the suite shifts, exactly as today's work
   shifted them. That is measure-and-repin, not a regression, but it has to be planned as
