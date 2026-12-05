@@ -8039,7 +8039,14 @@ $('#workflow-file').onchange=async e=>{let file=(control(e) as HTMLInputElement)
   // A PROJECT DOCUMENT comes in through the same control: a practitioner handed a file should not
   // have to know which of two buttons made it.
   if((parsed as {schema?:string})?.schema===PROJECT_DOCUMENT_SCHEMA){await importProjectDocument(parsed);control(e).value='';return;}
-  const next=await importWorkflowDocument(parsed,validateWorkflow);const persisted=change(w=>{replaceWorkflow(w,next);selected=next.nodes.find(n=>n.type==='output')?.id;},{requirePersistence:true});if(!persisted)throw new Error('Workflow could not be saved. The previous workflow is unchanged.');discardPreviousRun();renderLibrary();flow?.fit();toast('Workflow imported. Run it to update results.');}catch(err){toast(errorMessage(err),{tone:'failure'});}control(e).value='';};
+  const next=await importWorkflowDocument(parsed,validateWorkflow);
+  // A WORKFLOW IMPORTED INTO A PROJECT JOINS IT (found 2026-12-04 while fixing Copilot's review of PR #20): a file naming a
+  // project on this device but no key of its own takes one there, beside the project's other workflows, so its run
+  // reaches that project's Notes board.
+  const projects=readProjects(),owner=next.projectId?projects.find(p=>p.id===next.projectId):undefined;
+  if(owner&&!next.workflowKey){next.workflowKey=mintWorkflowKey(owner.id,projects);next.exampleId=undefined;}
+  const persisted=change(w=>{replaceWorkflow(w,next);selected=next.nodes.find(n=>n.type==='output')?.id;},{requirePersistence:true});if(!persisted)throw new Error('Workflow could not be saved. The previous workflow is unchanged.');
+  if(owner&&next.workflowKey&&!owner.workflows.includes(next.workflowKey)){owner.workflows=[...owner.workflows,next.workflowKey];writeProjects(projects);renderProjectOptions();}discardPreviousRun();renderLibrary();flow?.fit();toast('Workflow imported. Run it to update results.');}catch(err){toast(errorMessage(err),{tone:'failure'});}control(e).value='';};
 $('#geojson-file').onchange=async e=>{const file=(control(e) as HTMLInputElement).files?.[0];if(!file)return;try{if(file.size>5e6)throw new Error('GeoJSON file is too large (5 MB maximum).');const data=validateGeoJSON(JSON.parse(await file.text()));change(w=>{const n=w.nodes.find(n=>n.id===importNode);if(!n)throw new Error('Source node no longer exists.');updateParam(w,n.id,'data',data);});toast('Local geographic data loaded. Run to update results.');}catch(err){toast(errorMessage(err),{tone:'failure'});}control(e).value='';};
 /** A RASTER'S CELLS, WRITTEN AS A LIST, no data as null, as a receipt always wrote them: a typed array (2026-11-13) would
  *  otherwise be written as an object keyed "0", "1", ... */
