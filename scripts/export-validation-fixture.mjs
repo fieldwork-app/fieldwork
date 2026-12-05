@@ -2151,7 +2151,9 @@ const builders={
     for(const w of works)for(const a of w.authorships??[])small.push({work:w.key,orcid:a.orcid??'',openalex_author:a.openalex??'',author:a.name,
       ror:(a.institutions??[])[0]?.ror??'',openalex_institution:(a.institutions??[])[0]?.openalex??'',institution:(a.institutions??[])[0]?.name??''});
     const smallTable=tableOf(['work','orcid','openalex_author','author','ror','openalex_institution','institution'],small);
-    const keepNode=['id','name','groups','compared_by','degree','strength','component_size'];
+    // `component` since 2026-12-05 (the review of lab check 61): each node's connected group, so the lab compares the
+    // partition and not only each group's size.
+    const keepNode=['id','name','groups','compared_by','degree','strength','component','component_size'];
     const smallCases=[
       {case:'authors-second-identifier',shape:'membership',member:'orcid',thenBy:'openalex_author',name:'author',group:'work',counting:'full'},
       {case:'institutions-second-identifier',shape:'membership',member:'ror',thenBy:'openalex_institution',name:'institution',group:'work',counting:'fractional',noIdentifier:'leave-out'}]
@@ -2161,12 +2163,25 @@ const builders={
         return {name,declared,counts:nodes.counts,sentence:nodes.sentence,
           nodes:nodes.nodes.rows.map(r=>Object.fromEntries(keepNode.map(k=>[k,r.key[k]]))),links:links.links.rows.map(r=>({...r.key}))};
       });
+    // A COLLISION, on rows made for it (2026-12-05): an identifier that reads as another author's name ("Alice", and an
+    // Alice with none), and two authors sharing a name under different ORCIDs, with a third of that name and none. The
+    // lab had checked the rule for such ids on rows of its own; here it compares Fieldwork's network for them.
+    const collisionRows=[
+      {work:'w1',orcid:'Alice',author:'Alice A.'},{work:'w1',orcid:'',author:'Alice'},{work:'w1',orcid:'',author:'Bob'},
+      {work:'w2',orcid:'0000-0001-0000-0001',author:'J. Smith'},{work:'w2',orcid:'',author:'Bob'},
+      {work:'w3',orcid:'0000-0002-0000-0002',author:'J. Smith'},{work:'w3',orcid:'',author:'J. Smith'},{work:'w4',orcid:'',author:'Carol'}];
+    const collisionDeclared={shape:'membership',member:'orcid',name:'author',group:'work',counting:'full'};
+    const collisionTable=tableOf(['work','orcid','author'],collisionRows);
+    const collisionNodes=shapeAsNetwork(collisionTable,{...collisionDeclared,gives:'nodes',layout:'none'}),
+      collisionLinks=shapeAsNetwork(collisionTable,{...collisionDeclared,gives:'links'});
+    const collision={name:'collision',declared:collisionDeclared,counts:collisionNodes.counts,sentence:collisionNodes.sentence,
+      nodes:collisionNodes.nodes.rows.map(r=>Object.fromEntries(keepNode.map(k=>[k,r.key[k]]))),links:collisionLinks.links.rows.map(r=>({...r.key}))};
     return {fixture:{
       ...base('network-literature-001','shape_table_as_network','Shape as a network: co-authorship and institutions, from the literature','src/network-shape.ts#shapeAsNetwork; kernel/src/graph.rs'),
       source:`The open-access epidemiology journals example (${pin.repository}, commit ${pin.commit}, data/search.json.gz: OpenAlex, Crossref and Europe PMC, recorded 2026-11-30); and Fieldwork's recording of OpenAlex for Ebola, bats and mining (tests/fixtures/literature/ebola-bats-mining-openalex.json, 2026-11-28)`,
       declaredParameters:{semantics:'MEMBERSHIP: two members are linked when they share a group; full counting adds 1 a shared group, fractional 1/(n-1) for a group of n. A member is compared by its identifier, else by the second identifier where one is declared, else by its name (or left out, as declared). A digest is the SHA-256 of the lines sorted as text and joined by newlines: a node line is id, groups, degree, strength to nine decimals, component size; a link line is its two ends in text order, its weight to nine decimals, its number of shared groups; separated by tabs.'},
-      input:{coauthors:{columns:['work','orcid','author'],strings,rows:compact.map(r=>r.join(' ')).join('\n')},literature:small},
-      output:{large:largeCases,small:smallCases}},files:{}};
+      input:{coauthors:{columns:['work','orcid','author'],strings,rows:compact.map(r=>r.join(' ')).join('\n')},literature:small,collision:collisionRows},
+      output:{large:largeCases,small:smallCases,collision}},files:{}};
   },
   async 'rate-rio-001'(){
     // RATE ON RIO DE JANEIRO'S 2024 DENGUE (2026-12-01, lab check 57): the example's "Where was incidence highest?", its
