@@ -791,6 +791,8 @@ export interface ParamsByType {
      *  to pick out. It is a checkbox rather than a rule because a map on a pale ground, or one
      *  going into a printed figure, may not want it. */
     markHalo?:boolean;
+    /** How the country outline a study area carries is drawn here (0.216): line, thickness, colour, shade. */
+    outlineStyle?:import('./outline-style.js').OutlineStyle;
     /** Where a `tile-extract` basemap came from. The spec travels; the tiles stay on the device. */
     tileExtract?:import('./tile-extract.js').TileExtractSpec;
     /** Which attribute names a polygon part where a reader clicks it. The key stays what joins it. */

@@ -16,6 +16,8 @@ shown in a local build is not a claim that it has been published.
   in the view's top left corner.
 - **Study area's country outline covers every country of an area across a border**, each with its own licence, not
   only the country last added (0.17.1).
+- **Map draws the country outline as you choose:** dashed, solid or dotted; thin, medium or thick; any colour; shaded or
+  not; on the static and the interactive map (0.53.0).
 
 ## 0.215.0 — 2026-12-04
 

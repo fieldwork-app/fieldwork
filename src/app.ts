@@ -3672,6 +3672,8 @@ function renderMap(){
       [layer.sourceNodeId,resolveLayerSymbol(index,mapNode.params.layerSymbols?.[layer.sourceNodeId])]));
     (result as {layerSymbols?:unknown}).layerSymbols=live;
   }
+  // The country outline's drawing is presentation too, read from the live node (0.216).
+  if(result&&mapNode)(result as {outlineStyle?:unknown}).outlineStyle=mapNode.params.outlineStyle;
   // AND THE LAYERS IN THE ORDER SET NOW (2026-11-12, the practitioner: the pumps would not come to the top). Moving a layer
   // in Manage layers is presentation too, so it is drawn from the live node, not from the order the last run recorded.
   if(result&&mapNode&&(result as {mapLayers?:unknown}).mapLayers){

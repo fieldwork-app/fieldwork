@@ -8,6 +8,7 @@ import {linkLinesSvg} from './map-links.js';
 import type {Escape,Position} from './types.js';
 import type {DisplayValue} from './results.js';
 import {markPath} from './presentation.js';
+import {outlineDrawing} from './outline-style.js';
 import {markLabel,LABEL_CEILING,MERGED_MARKS_FROM,MarkBatch} from './point-layers.js';
 import {lineLayersOf,lineLayersSvg,lineVerticesOf} from './map-lines.js';
 
@@ -58,8 +59,13 @@ export function staticBoundaryMap(output:DisplayValue,selected:string|null|undef
   if(output.contextOutline){
     const parts=output.contextOutline.type==='MultiPolygon'
       ?output.contextOutline.coordinates as Position[][][]:[output.contextOutline.coordinates as Position[][]];
+    // Drawn as the Map chooses (0.216): line, thickness, colour and shade.
+    const o=outlineDrawing(output.outlineStyle);
     svg+=`<path data-country-outline d="${parts.flat().map(ring=>'M'+ring.map(p=>project(p as Position).join(',')).join('L')+'Z').join(' ')}" `
-      +`fill="none" stroke="#8a9a8f" stroke-width="${1.2*markScale}" stroke-dasharray="${6*markScale} ${4*markScale}"/>`;
+      +(o.shade?`fill="${o.colour}" fill-opacity="${o.shade}" fill-rule="evenodd" `:'fill="none" ')
+      +`stroke="${o.colour}" stroke-width="${o.width*markScale}"`
+      +(o.dash?` stroke-dasharray="${o.dash.map(d=>+(d*markScale).toFixed(2)).join(' ')}"`:'')
+      +(o.cap==='round'?' stroke-linecap="round"':'')+'/>';
   }
   svg+=polygons.map(rings=>`<path data-fill-role="context" d="${rings.map(ring=>'M'+ring.map(p=>project(p).join(',')).join('L')+'Z').join(' ')}" fill="#dbe8d6" stroke="#668870" stroke-width="${1.5*markScale}" fill-rule="evenodd"/>`).join('');
   svg+=lineLayersSvg(lineLayersOf(output),project as never,markScale,lineArrows);

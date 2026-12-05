@@ -122,6 +122,8 @@ export interface ChartSummary {field:'status'|'zone'|'tier'|'count'|'total'|'per
 export interface DisplayValue {
   /** The country outline the study area carries, for context: drawn under everything, never measured against (2026-11-23). */
   contextOutline?:Boundary;
+  /** How the map draws that outline, from the live Map step (0.216). */
+  outlineStyle?:import('./outline-style.js').OutlineStyle;
   polygonPresentation?:'plot'|'interactive';
   contextPoints?:PointCollection;
   polygons?:import('./catchments.js').Polygons;

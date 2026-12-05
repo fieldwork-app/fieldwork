@@ -1,4 +1,5 @@
 import {escapeHtml} from './html-escape.js';
+import {outlineDrawing} from './outline-style.js';
 import {LINE_COLOURS,arrowIconSvg,endBearing,marksDirection} from './map-lines.js';
 import {proportionalRadius,layerRanks,colouredClasses,MERGED_MARKS_FROM,recordAttributesHtml,observationRadius} from './point-layers.js';
 import {RASTER_POINT_COLOURS} from './raster-panels.js';
@@ -156,6 +157,8 @@ export interface MapLayers {
   boundary?:{type:string;coordinates:unknown};
   /** The country outline the study area carries, for context: a line under everything, never measured against. */
   contextOutline?:{type:string;coordinates:unknown};
+  /** How that outline is drawn (0.216). */
+  outlineStyle?:import('./outline-style.js').OutlineStyle;
   /** A raster, drawn UNDER the study area: it is the most ground-like thing a map carries.
    *  Arrives as a layer rather than as a mode, so a map showing streets and facilities can
    *  show the population they are to be read against. */
@@ -313,11 +316,15 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
     // Named for its source and what it shows, not "Population raster" whatever it holds (2026-11-17).
     place('raster',layers.rasterScale?`${layers.rasterScale.layers[0]} \u00b7 ${layers.rasterScale.label}`:'Raster',overlay);
   }
-  // THE COUNTRY OUTLINE FIRST, so nothing it crosses is hidden by it (2026-11-23): a dashed line and no fill, offered
-  // in the layer list like anything else a reader may want out of the way.
+  // THE COUNTRY OUTLINE FIRST, so nothing it crosses is hidden by it (2026-11-23), drawn as the Map chooses (0.216),
+  // offered in the layer list like anything else a reader may want out of the way.
   if(layers.contextOutline){
+    const o=outlineDrawing(layers.outlineStyle);
     const country=L.geoJSON(layers.contextOutline as never,{renderer:canvasRenderer(),interactive:false,
-      style:{color:'#8a9a8f',weight:1.2,dashArray:'6 4',fill:false}} as L.GeoJSONOptions);
+      style:{color:o.colour,weight:o.width,dashArray:o.dash?o.dash.join(' '):undefined,lineCap:o.cap,
+        fill:o.shade>0,fillColor:o.colour,fillOpacity:o.shade}} as L.GeoJSONOptions);
+    // What was drawn, said on the map's element as the study area's preview says it, since a canvas line cannot be read back.
+    host.dataset.countryOutline=`${o.colour} ${o.width} ${o.dash?o.dash.join(','):'solid'}${o.shade?' shaded':''}`;
     if(!hiddenPort('country-outline')){country.addTo(map);all.addLayer(country);}
     place('country-outline','Country outline',country);
   }
