@@ -40,6 +40,7 @@ The practitioner, 2026-12-05, in order:
 - *"For 243, use case should be non-health as many times, health crises arise from non-health causes: conflict zones,
   commerce/trade, migration flows, disasters (natural and man-made)."* (2026-12-05)
 - *"The rest of the open items for 243 we will find out because it is an experiment."* (2026-12-05)
+- *"This is the other use case for 243"*, giving the Lancet letter's address (2026-12-05).
 
 ## The use case
 
@@ -77,6 +78,15 @@ Uganda. So the question the workflows answer:
 
 Its points come from the table: market towns, landings and settlements, Kasenyi or Tchomia to Ntoroko, the Kikuube
 landings or Nsonga, and Kyangwali settlement. Which journeys are tried, and in what order, is found in the trying.
+
+**The other use case: the two journeys in the Lancet letter** (the practitioner, 2026-12-05, giving its address), the
+care-seeking that carried the outbreak into Uganda, described below. Its question:
+
+> *By which way did the two people who started Uganda's outbreak reach care in Kampala, one by road and air, one by
+> boat and bus, and how long did each journey take?*
+
+Its points are the letter's: the border at Nebbi and Arua, Entebbe and Kibuli Hospital for case one; Ntoroko, the bus
+to Kampala and Nakasero Hospital for case two. Where in Ituri each started is not given.
 
 **The two journeys that started Uganda's outbreak** (Kyobe Bosa et al., correspondence, *The Lancet Infectious
 Diseases*, published online 1 June 2026, read from the practitioner's copy; the journal is closed). Both were
