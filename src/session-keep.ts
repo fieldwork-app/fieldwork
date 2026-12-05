@@ -69,6 +69,11 @@ export function wireSharedComputer(box:HTMLInputElement|null,after:()=>void=()=>
   box?.addEventListener('change',()=>void setSharedComputer(box.checked).then(after));
 }
 
+/** A WRITE THAT ASKS FIRST, inside its own transaction (WebKit on CI, 2026-12-04): a keep or an extension under way when
+ *  the computer was marked shared, its record read or encrypted before the clear and written after it, put the copy
+ *  back. Transactions on the store run in the order they were made, so one made after the mark sees it, and one made
+ *  before is cleared after. */
+const unlessShared=(store:IDBObjectStore,write:()=>IDBRequest):IDBRequest=>sharedComputer()?store.count():write();
 const lockedKey=(name:string)=>`fieldwork-locked-${name}`;
 const lockedAt=(name:string)=>{try{return Number(localStorage.getItem(lockedKey(name))??0);}catch{return 0;}};
 
@@ -82,7 +87,7 @@ export async function keep(name:string,value:unknown,expiresAt:number,keys?:Reco
   try{const iv=crypto.getRandomValues(new Uint8Array(12));
     const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await wrapKey(),new TextEncoder().encode(JSON.stringify(value)));
     const record:Kept={iv,data,expiresAt,keptAt,...(keys?{keys}:{})};
-    await run('readwrite',s=>s.put(record,name));}
+    await run('readwrite',s=>unlessShared(s,()=>s.put(record,name)));}
   catch{/* private browsing, or storage refused: unlocked for this page only */}
 }
 /** What was kept, if it has not expired. An expired record is deleted. */
@@ -98,7 +103,7 @@ export async function restore<T>(name:string,now=Date.now()):Promise<{value:T;ex
 /** Moves the expiry on, after use. */
 export async function extend(name:string,expiresAt:number):Promise<void>{
   try{const record=await run('readonly',s=>s.get(name)) as Kept|undefined;
-    if(record)await run('readwrite',s=>s.put({...record,expiresAt},name));}
+    if(record)await run('readwrite',s=>unlessShared(s,()=>s.put({...record,expiresAt},name)));}
   catch{/* the record expires at its old time */}
 }
 export async function drop(name:string):Promise<void>{
