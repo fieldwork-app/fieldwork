@@ -38,3 +38,20 @@ test('a network is saved to this device and read back with its sources',async({p
   await expect(panel).toContainText('Overture Maps Foundation, retrieved 2026-12-05T10:00:00.000Z');
   expect(errors).toEqual([]);
 });
+
+/* REVIEW OF PR #22. A network read from a file that names no attribution said ", read 2026-…": a sentence with its
+ * subject missing. It says when it was read, and from which file. */
+test('a file with no attribution says when it was read, with no stray comma',async({page})=>{
+  const errors=collectPageErrors(page);
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
+  const panel=page.locator('#inspector-content'),dialog=page.locator('#network-config');
+  await page.locator('[data-add="network_input"]').click();
+  await panel.locator('#configure-step').click();
+  const bare={nodes:network.nodes,edges:network.edges,source:'Drawn by hand.'};
+  await dialog.locator('#network-upload').setInputFiles({name:'bare.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bare))});
+  await expect(dialog.locator('[data-network-acquired]')).toContainText('3 junctions');
+  await dialog.locator('#config-apply').click();await expect(dialog).toBeHidden();
+  await expect(panel.locator('p.muted').filter({hasText:/^\s*,/})).toHaveCount(0);
+  await expect(panel).toContainText('Read from bare.json');
+  expect(errors).toEqual([]);
+});

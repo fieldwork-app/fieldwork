@@ -159,7 +159,8 @@ export const networkInspector:OwnInspector<'network_input'>={
             +(held?`<p class="muted">${esc(held.fromCache
               ?`Served from this device's cache, first retrieved ${String(held.retrievedAt??'at an unrecorded time')}.`
               :held.retrievedAt||!held.importedAt?`${String(held.attribution??'OpenStreetMap contributors')}, retrieved ${String(held.retrievedAt??'at an unrecorded time')}.`
-              :`${String(held.attribution??'')}, read ${String(held.importedAt)}.`)}</p>`:'')
+              :held.attribution?`${String(held.attribution)}, read ${String(held.importedAt)}.`
+              :`Read from ${String(held.filename??'a file')}, ${String(held.importedAt)}.`)}</p>`:'')
             +'<div class="inspector-actions"><button class="button" id="save-network-file">Save the network to this device</button></div>'
           :'<p class="standard-result">No network yet.</p>'));},
   wire:(n,kit,root)=>{const k=kit as NetworkKit;

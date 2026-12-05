@@ -5,14 +5,22 @@
  *
  *  The file says what it is and the ceiling the network was accepted under first, so a reader can take both from its
  *  head before reading the rest: a network admitted when it was read is admitted when it is read back. */
-import {graphLimits,NETWORK_NODE_LIMIT,type Network} from './catchments.js';
+import {graphLimits,NETWORK_NODE_LIMIT,BYTES_PER_NODE,type Network} from './catchments.js';
 
 export const NETWORK_FILE_SCHEMA='fieldwork/network/1';
 
 export function networkFileText(network:Network):string{
-  const limits=network.limits??graphLimits(Math.max(NETWORK_NODE_LIMIT,network.nodes.length));
-  return JSON.stringify({schema:NETWORK_FILE_SCHEMA,limits,source:network.source,
-    ...(network.provenance?{provenance:network.provenance}:{}),nodes:network.nodes,edges:network.edges});
+  const body=JSON.stringify({source:network.source,
+    ...(network.provenance?{provenance:network.provenance}:{}),nodes:network.nodes,edges:network.edges}).slice(1);
+  // THE CEILING ADMITS THE FILE (review of PR #22): reading a file back checks its bytes against BYTES_PER_NODE times
+  // the ceiling, so a network with long ids or drawn streets is saved under one its own size fits.
+  let limits=network.limits??graphLimits(Math.max(NETWORK_NODE_LIMIT,network.nodes.length));
+  for(;;){
+    const text=`{"schema":${JSON.stringify(NETWORK_FILE_SCHEMA)},"limits":${JSON.stringify(limits)},${body}`;
+    const needed=Math.ceil(new TextEncoder().encode(text).length/BYTES_PER_NODE);
+    if(limits.maxNodes>=needed)return text;
+    limits=graphLimits(needed);
+  }
 }
 
 /** The ceiling a saved network was accepted under, from the head of the file; undefined for any other file. */
