@@ -1,6 +1,6 @@
 # Snap to network
 
-_Created 2026-10-14 · Updated 2026-10-15_
+_Created 2026-10-14 · Updated 2026-12-05_
 
 **A process widget.** It moves each of your sites onto the nearest junction of a street
 network, so that steps which travel along streets have somewhere to start.

@@ -72,6 +72,10 @@ duplicate not caught by DOI. A full text you could not get is not one of them: i
 
 ## History
 
+### 2026-12-05 · A work with no title is named so (0.5.1)
+
+A work with no title is listed as **No title given**, with its key.
+
 ### 2026-12-04 · Classes from a table of your own (0.5.0)
 
 Connect a table of classes (`class_id`, `class_name`, `class_description`) and give each work one class or several in

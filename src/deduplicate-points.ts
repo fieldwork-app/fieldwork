@@ -264,6 +264,7 @@ export function deduplicateTableReceipt(node:WorkflowNode<'deduplicate_points'>,
   let facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n`
     +`<${activity}> a fw:RecordDeduplication, prov:Activity; prov:used <urn:fieldwork:source:${sourceNodeId}>; `
     +`fw:blockColumns ${quote((p.blockColumns?.length?p.blockColumns:['the declared primary key']).join(', '))}; `
+    +`fw:blockMatch ${quote(p.blockMatch==='folded'?'case and punctuation set aside':'exact')}; fw:unidentifiedRowCount ${result.unidentified}; `
     +`fw:nameMatchMethod ${quote(p.nameMatch==='fuzzy'?'jaro-winkler':'exact')}; fw:fuzzyThreshold ${p.fuzzyThreshold}; `
     +`fw:comparedPairCount ${result.compared}; fw:blockedPairCount ${result.blocked}; `
     +`fw:matchedPairCount ${result.matched}; fw:awaitingDecisionCount ${result.awaiting}; `
@@ -278,8 +279,10 @@ export function deduplicateTableReceipt(node:WorkflowNode<'deduplicate_points'>,
     facts+=`<${activity}> fw:linkageCandidate ${pair}.\n`;
   }
   return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
-    method:`Within-table record linkage: ${result.compared} pairs sharing the blocking columns compared, `
+    method:`Within-table record linkage: ${result.compared} pairs sharing the blocking columns`
+      +(p.blockMatch==='folded'?', with case and punctuation set aside,':'')+` compared, `
       +`${result.matched} identical on every compared column and merged, ${result.awaiting} awaiting a decision, `
       +`${result.merged} rows removed${result.removedRows.length?` (file rows ${result.removedRows.join(', ')})`:''}. `
+      +(result.unidentified?`${result.unidentified} row${result.unidentified===1?'':'s'} with nothing in the blocking columns ${result.unidentified===1?'was':'were'} not compared, and ${result.unidentified===1?'is':'are'} kept. `:'')
       +'A pair that disagrees stays two rows until a person decides which to keep.'};
 }

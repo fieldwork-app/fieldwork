@@ -20,7 +20,8 @@ export interface DedupKit extends StepKit {
 
 /** DEDUPLICATE RECORDS' ONE SENTENCE (experiment 186). */
 export function dedupSentence(p:import('./types.js').ParamsByType['deduplicate_points']):string{
-  if(p.format==='table')return `Finds rows of one table that are one record entered twice, by ${(p.blockColumns?.length?p.blockColumns:['its primary key']).join(', ')}.`;
+  if(p.format==='table')return `Finds rows of one table that are one record entered twice, by ${(p.blockColumns?.length?p.blockColumns:['its primary key']).join(', ')}`
+    +(p.blockMatch==='folded'?', setting aside case and punctuation.':'.');
   return `Finds records in two or more point layers that are the same place: names ${p.nameMatch==='fuzzy'?`within ${p.fuzzyThreshold}`:'equal'} and within ${p.nearDistanceM} m.`;
 }
 
@@ -48,6 +49,11 @@ function dedupSettings(kit:DedupKit,n:WorkflowNode<'deduplicate_points'>,p:impor
       html+=`<p class="description">Compares rows that share the columns identifying a row, by default the table's primary key. `
         +`Rows identical on every compared column are one record entered twice and merge on their own. Any disagreement comes to you, and you choose which row to keep.</p>`
         +(tableColumns.length?pick('blockColumns','Rows are the same record only if they share',upTable?.primaryKey??[])
+          +`<label class="field-label" for="dedup-block-match">Match those columns</label>`
+          +`<select id="dedup-block-match" data-dedup="blockMatch">`
+          +`<option value="exact" ${p.blockMatch!=='folded'?'selected':''}>Exactly as written</option>`
+          +`<option value="folded" ${p.blockMatch==='folded'?'selected':''}>Setting aside case and punctuation</option></select>`
+          +'<small>A row with nothing in them is not compared.</small>'
           +pick('compareColumns','Compare these columns',tableColumns.filter(c=>!block.includes(c)))
           :'<p class="description">Connect a table to choose its columns.</p>')
         +`<label class="field-label" for="dedup-name-match">Text comparison</label>`

@@ -1,6 +1,6 @@
 # Reachable junctions
 
-_Created 2026-11-23 · Updated 2026-11-25_
+_Created 2026-11-23 · Updated 2026-12-05_
 
 **A spatial operation.** It takes sites and a street network and gives back the street junctions each site can reach
 within a travel time, each junction carrying the time and distance it took and the budget left on arrival.

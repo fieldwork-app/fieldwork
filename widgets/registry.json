@@ -855,7 +855,7 @@
   {
    "id": "urn:fieldwork:widget:deduplicate_points",
    "nodeType": "deduplicate_points",
-   "currentVersion": "0.5.0",
+   "currentVersion": "0.6.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -891,6 +891,11 @@
      "version": "0.5.0",
      "path": "widgets/releases/deduplicate_points/0.5.0.json",
      "sha256": "9385a5a5c5cc2515f6248208ce39505879ec0791ad2844b54bf0594674f9d36d"
+    },
+    {
+     "version": "0.6.0",
+     "path": "widgets/releases/deduplicate_points/0.6.0.json",
+     "sha256": "21fcb3b677c4201cbd08c0989c7f28dcecf23c2104471b7a95a8c04c6cdd6821"
     }
    ]
   },
@@ -4303,7 +4308,7 @@
   {
    "id": "urn:fieldwork:widget:find_literature_for_terms",
    "nodeType": "find_literature_for_terms",
-   "currentVersion": "0.4.2",
+   "currentVersion": "0.4.3",
    "releases": [
     {
      "version": "0.1.0",
@@ -4334,6 +4339,11 @@
      "version": "0.4.2",
      "path": "widgets/releases/find_literature_for_terms/0.4.2.json",
      "sha256": "394e564a8d068d77f66b4f87218ca595eed360e25ca6594419a00e38d3796a96"
+    },
+    {
+     "version": "0.4.3",
+     "path": "widgets/releases/find_literature_for_terms/0.4.3.json",
+     "sha256": "80708b02139ef7b5820ccacc20c024d691b76dfc23816b2fa6c9b5ea3570eadd"
     }
    ]
   },
@@ -4362,7 +4372,7 @@
   {
    "id": "urn:fieldwork:widget:appraise_works",
    "nodeType": "appraise_works",
-   "currentVersion": "0.5.0",
+   "currentVersion": "0.5.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -4398,6 +4408,11 @@
      "version": "0.5.0",
      "path": "widgets/releases/appraise_works/0.5.0.json",
      "sha256": "62fa477974db88768408c5341db86fd360627a419df73b4905b1809f346ea20a"
+    },
+    {
+     "version": "0.5.1",
+     "path": "widgets/releases/appraise_works/0.5.1.json",
+     "sha256": "7d5885f9fbba7772f887992b37731e9dd0fcdcb09d95f4150a9232775cca56ab"
     }
    ]
   },

@@ -1,6 +1,6 @@
 # Measure distance
 
-_Created 2026-11-09 · Updated 2026-12-04_
+_Created 2026-11-09 · Updated 2026-12-05_
 
 **For each point, the nearest of a set of candidates, and how far it is**: in a straight line, or along the streets of
 a connected street network. Each facility's nearest tide gauge; each sampled location's nearest clinic; the route from a

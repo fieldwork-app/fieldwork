@@ -237,12 +237,12 @@
    "replacementCandidate": "urn:fieldwork:widget:clip_points_to_area"
   },
   "deduplicate_points": {
-   "version": "0.5.0",
-   "released": "2026-11-30",
+   "version": "0.6.0",
+   "released": "2026-12-05",
    "changes": [
     {
      "kind": "changed",
-     "description": "On a wide file, records are compared whole, the file's rows with its columns by name, where each record's own columns were compared with each other as candidate pairs; the file's columns can be chosen to compare; a record removed takes all its columns with it, and rows are numbered as the file's rows."
+     "description": "Rows of one table: the identifying columns can be matched setting aside case and punctuation, so one title written two ways is one block. A row with nothing in any identifying column is not compared, and is counted: two works with no title were one block, and 53 made 1,378 pairs."
     }
    ],
    "breaking": false,
@@ -1077,12 +1077,12 @@
    "migrationFrom": []
   },
   "find_literature_for_terms": {
-   "version": "0.4.2",
-   "released": "2026-12-04",
+   "version": "0.4.3",
+   "released": "2026-12-05",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
+     "kind": "fix",
+     "description": "A work its source gives no title has an empty title, where Fieldwork wrote \"(no title)\", also in a search kept before. Configure… shows No title given."
     }
    ],
    "breaking": false,
@@ -1101,12 +1101,12 @@
    "migrationFrom": []
   },
   "appraise_works": {
-   "version": "0.5.0",
-   "released": "2026-12-04",
+   "version": "0.5.1",
+   "released": "2026-12-05",
    "changes": [
     {
-     "kind": "added",
-     "description": "Connect a table of classes (class_id, class_name, class_description) and give each work one class or several in Configure…; the table gains classes and class_ids."
+     "kind": "fix",
+     "description": "A work with no title is listed as No title given, with its key, where the list showed an empty line."
     }
    ],
    "breaking": false,

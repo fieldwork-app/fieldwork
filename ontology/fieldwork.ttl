@@ -1677,6 +1677,10 @@ fw:blockDistanceM a owl:DatatypeProperty; rdfs:range xsd:decimal;
   rdfs:comment "Pairs further apart than this were never compared.".
 fw:blockColumns a owl:DatatypeProperty; rdfs:range xsd:string;
   rdfs:comment "Rows of a table were compared only when they shared these columns. The table form of fw:blockDistanceM.".
+fw:blockMatch a owl:DatatypeProperty; rdfs:range xsd:string;
+  rdfs:comment "How the blocking columns were matched: exactly as written, or with case and punctuation set aside.".
+fw:unidentifiedRowCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger;
+  rdfs:comment "Rows with nothing in any blocking column: not compared, since an empty value is not a shared one, and kept.".
 fw:nearDistanceM a owl:DatatypeProperty; rdfs:range xsd:decimal.
 fw:matchThreshold a owl:DatatypeProperty; rdfs:range xsd:decimal.
 fw:reviewThreshold a owl:DatatypeProperty; rdfs:range xsd:decimal.

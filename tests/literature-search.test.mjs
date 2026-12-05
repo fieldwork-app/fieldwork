@@ -446,3 +446,19 @@ test('a saved search with a count that is not a whole number, or a source it doe
     ['a work with no key',r=>{r.works=[{title:'x'}];}],
   ])assert.throws(()=>validateWorkflow(bad(patch)),/search/i,what);
 });
+
+test('a work the source gives no title has an empty title, not "(no title)", in a search kept before too (2026-12-05)',async()=>{
+  /* Fieldwork wrote "(no title)" where a source gave none: a label over an empty cell, and 53 works in the open-access
+   * literature search that Deduplicate records would have taken for one title. */
+  const openalex=readOpenAlex({meta:{count:1},results:[{id:'https://openalex.org/W1',doi:'https://doi.org/10.1/x',title:null,
+    publication_year:2021,authorships:[],primary_location:null,open_access:{is_oa:true}}]});
+  assert.equal(openalex.works[0].title,'');
+  const second=await searchLiterature({query,sources:['openalex','europe-pmc','pmc'],by:ME,now,wait:noWait,fetchJson:fetchFrom()});
+  const kept={...second,works:second.works.map((w,i)=>i===0?{...w,title:'(no title)'}:w)};
+  const node={id:'lit',type:'find_literature_for_terms',params:{label:'L',conceptColumn:'concept',termColumn:'term',
+    sources:['openalex'],search:{items:[kept]}}};
+  const {value}=literatureTable(node,'r1','terms');
+  const row=value.rows.find(r=>r.key.work===kept.works[0].key);
+  assert.equal(row.key.title,'');
+  assert.equal(value.literature.works.find(w=>w.key===kept.works[0].key).title,'');
+});

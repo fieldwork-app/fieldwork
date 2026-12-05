@@ -85,6 +85,11 @@ by two sources are kept twice, since nothing else reliably says they are the sam
 
 ## History
 
+### 2026-12-05 · A missing title left empty (0.4.3)
+
+A work its source gives no title has an empty title, where it said "(no title)", in searches kept before too.
+Configure… shows **No title given**.
+
 ### 2026-12-04 · Run and view this table, first in Result (0.4.2)
 
 **Run and view this table** is the first thing under Result, the same place on every step that makes a table.

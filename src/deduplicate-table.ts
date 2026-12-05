@@ -18,6 +18,10 @@ import {jaroWinkler,normaliseName,pairSignature} from './deduplicate-points.js';
  *    the first would silently delete a case. */
 export interface TableDeduplicateParams {
   blockColumns?:string[];
+  /** How the identifying columns are matched (2026-12-05, a literature search's titles): exactly as written, the
+   *  default, or with case and punctuation set aside, as "COVID-19 in prisons: a review" and "Covid 19 in Prisons. A
+   *  Review" are one title. */
+  blockMatch?:'exact'|'folded';
   compareColumns?:string[];
   nameMatch:NameMatch;
   fuzzyThreshold:number;
@@ -25,6 +29,8 @@ export interface TableDeduplicateParams {
 export interface TableDeduplicateResult {
   table:DataTable; candidates:Candidate[]; compared:number; blocked:number;
   matched:number; awaiting:number; merged:number; inputCount:number;
+  /** Rows with nothing in any identifying column: not paired, since an empty title is not a shared one (2026-12-05). */
+  unidentified:number;
   /** File row numbers, from 1, that the output does not carry. */
   removedRows:number[];
 }
@@ -74,8 +80,15 @@ function deduplicateRows(table:DataTable,sourceNodeId:string,sourceLabel:string,
       attributes:Object.fromEntries(columns.map(c=>[c,cell(table,row,c)]))};
   };
   const groups=new Map<string,number[]>();
+  // NOTHING TO IDENTIFY A ROW BY IS NOT AN IDENTITY (2026-12-05): two works with no title were one block, so 53 untitled
+  // works made 1,378 pairs. Such a row is counted and not paired.
+  const identity=(row:DataTable['rows'][number])=>blocking.map(c=>{const v=cell(table,row,c)??'';
+    return params.blockMatch==='folded'?normaliseName(v,'fuzzy'):v;});
+  let unidentified=0;
   table.rows.forEach((row,at)=>{
-    const signature=blocking.map(c=>cell(table,row,c)).join('\u0000');
+    const parts=identity(row);
+    if(parts.every(v=>String(v).trim()==='')){unidentified++;return;}
+    const signature=parts.join('\u0000');
     (groups.get(signature)??groups.set(signature,[]).get(signature)!).push(at);
   });
   const byKey=new Map(decisions.map(d=>[d.key,d]));
@@ -115,7 +128,7 @@ function deduplicateRows(table:DataTable,sourceNodeId:string,sourceLabel:string,
   const positions=table.rows.map((_,at)=>at+1).filter(n=>!removed.has(n));
   // WHAT IS STILL WRONG, in the file's row numbers so it matches Data quality on the input.
   const repeats=new Map<string,number[]>();
-  kept.forEach((row,at)=>{const s=blocking.map(c=>cell(table,row,c)).join('\u0000');(repeats.get(s)??repeats.set(s,[]).get(s)!).push(positions[at]!);});
+  kept.forEach((row,at)=>{if(identity(row).every(v=>String(v).trim()===''))return;const s=blocking.map(c=>cell(table,row,c)).join('\u0000');(repeats.get(s)??repeats.set(s,[]).get(s)!).push(positions[at]!);});
   const findings:TableFinding[]=[
     ...(table.findings??[]).filter(f=>f.kind!=='repeated-key'&&f.rows.every(n=>!removed.has(n))),
     ...[...repeats.values()].filter(r=>r.length>1).map(rows=>({kind:'repeated-key' as const,rows,
@@ -126,5 +139,5 @@ function deduplicateRows(table:DataTable,sourceNodeId:string,sourceLabel:string,
     candidates,compared,blocked:table.rows.length*(table.rows.length-1)/2-compared,
     matched:candidates.filter(c=>c.classification==='match').length,
     awaiting:candidates.filter(c=>c.classification==='review'&&!c.decided).length,
-    merged:removed.size,inputCount:table.rows.length,removedRows:[...removed].sort((x,y)=>x-y)};
+    merged:removed.size,inputCount:table.rows.length,unidentified,removedRows:[...removed].sort((x,y)=>x-y)};
 }

@@ -31,6 +31,10 @@ quality reports as repeating a key.
 | Identical on every compared column | One record entered twice: the later row is left out on its own |
 | Any compared column differs | Waits for you. Choose **Two records**, or **Same record** and which row to keep |
 
+**Match those columns** chooses how the identifying columns are matched: *Exactly as written*, or *Setting aside
+case and punctuation*, so "COVID-19 in prisons: a review" and "Covid 19 in Prisons. A Review" are compared. A row with
+nothing in any identifying column is not compared: an empty title is not a shared one. The receipt counts those rows.
+
 The rows left out are named in the receipt, and the input table is not changed. A row is never dropped because
 it came second: keeping the first row of a pair that disagrees would silently delete a case.
 
@@ -121,6 +125,11 @@ agrees with another missing value. This widget adds the spatial comparison and t
 thresholds licence.
 
 ## History
+
+### 2026-12-05 · Matched setting aside case and punctuation (0.6.0)
+
+Rows of one table: **Match those columns** can set aside case and punctuation. A row with nothing in any identifying
+column is no longer compared, and is counted.
 
 ### 2026-11-30 · A wide file's records compared whole (0.5.0)
 

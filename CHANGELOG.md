@@ -26,6 +26,10 @@ shown in a local build is not a claim that it has been published.
   nearest junction on the part with the most junctions, so none starts on a stub it cannot leave. A site that passes a
   nearer junction on a cut-off part is named in the notes, with both distances. Snap to street network moves to the
   standard Inspector.
+- **Deduplicate records matches a table's rows setting aside case and punctuation**, if chosen, and no longer pairs
+  rows with nothing in their identifying columns (0.6.0).
+- **Find literature leaves a missing title empty**, where it wrote "(no title)" (0.4.3); Appraise works lists such a
+  work as No title given (0.5.1).
 
 ## 0.215.0 — 2026-12-04
 
