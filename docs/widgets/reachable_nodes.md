@@ -53,6 +53,10 @@ The lab's [reachability notebook](https://digital-twin-ph.github.io/validation-l
 
 ## History
 
+### 2026-12-05 · A site joins the largest part of the street network (0.8.0)
+
+A site this step attaches itself joins the nearest junction on the street network's largest connected part, as OSMnx does. The notes name any site that passed a nearer junction on a part cut off from it.
+
 ### 2026-11-25 · The Preview says what it is waiting for, exactly (0.7.0)
 
 Its Preview multiplied the minutes by the speed, which is the two numbers just typed: the same sentence whether the

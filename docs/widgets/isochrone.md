@@ -108,6 +108,10 @@ the stated rule with Shapely.
 
 ## History
 
+### 2026-12-05 · A site starts on the largest part of the street network (0.10.0)
+
+Each site starts at the nearest junction on the street network's largest connected part, the one with the most junctions, as OSMnx does. A site whose nearest junction is on a part cut off from the rest is no longer started there and marked On a detached part: it joins the largest part, and the notes say how far each junction was.
+
 ### 2026-12-04 · A site on a detached part of the network is named (0.9.0)
 
 A site starts from its nearest junction. When that junction is in a part of the street network that does not join the

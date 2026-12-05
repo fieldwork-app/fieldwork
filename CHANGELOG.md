@@ -21,6 +21,11 @@ shown in a local build is not a claim that it has been published.
 - **Map's preview draws a study area and a street network together**, where it had said it could not be drawn
   (0.53.0).
 - **Shape as a network's facts hold the number of groups** its sentence gives for a membership network (0.1.1).
+- **A site joins the street network's largest part, as OSMnx does.** Network isochrone (0.10.0), Reachable junctions
+  (0.8.0), Snap to street network (0.3.0) and Measure distance along the streets (0.10.0) attach each point to the
+  nearest junction on the part with the most junctions, so none starts on a stub it cannot leave. A site that passes a
+  nearer junction on a cut-off part is named in the notes, with both distances. Snap to street network moves to the
+  standard Inspector.
 
 ## 0.215.0 — 2026-12-04
 

@@ -76,6 +76,11 @@ hospital across the border to Bunia's.
 
 ## History
 
+### 2026-12-05 · Along the streets, points join the largest part (0.10.0)
+
+Along the streets, each point and each candidate joins the nearest junction on the street network's largest
+connected part, as OSMnx does, so a point beside a cut-off stub is routed over the streets that go on.
+
 ### 2026-12-04 · Along the streets, with the route (0.9.0)
 
 A street network can be connected. The distance is then D1 + D2 + D3, the route is kept, and a Map draws it over the

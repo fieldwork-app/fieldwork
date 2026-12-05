@@ -1223,7 +1223,7 @@
   {
    "id": "urn:fieldwork:widget:isochrone",
    "nodeType": "isochrone",
-   "currentVersion": "0.9.0",
+   "currentVersion": "0.10.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1274,6 +1274,11 @@
      "version": "0.9.0",
      "path": "widgets/releases/isochrone/0.9.0.json",
      "sha256": "eabe532e1688e5653adf4c722605553864aec8ba8651aaa98884dc7cd5e0a9ac"
+    },
+    {
+     "version": "0.10.0",
+     "path": "widgets/releases/isochrone/0.10.0.json",
+     "sha256": "c7dae5ac77ce9bc755fa01f7ac31832c202a062f5ba37c739e8968fb95972c25"
     }
    ]
   },
@@ -1905,7 +1910,7 @@
   {
    "id": "urn:fieldwork:widget:measure_distance",
    "nodeType": "measure_distance",
-   "currentVersion": "0.9.0",
+   "currentVersion": "0.10.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1951,6 +1956,11 @@
      "version": "0.9.0",
      "path": "widgets/releases/measure_distance/0.9.0.json",
      "sha256": "6c5000ae25828db2c3416b45ec97c46494960ca2b13bb87cafa8f179eb12f417"
+    },
+    {
+     "version": "0.10.0",
+     "path": "widgets/releases/measure_distance/0.10.0.json",
+     "sha256": "a83a85ca69efb4e3de766b0c1ad64f31985c7b8c493cd96ee53e6ab48fcbf12a"
     }
    ],
    "previousNodeTypes": [
@@ -2620,7 +2630,7 @@
   {
    "id": "urn:fieldwork:widget:reachable_nodes",
    "nodeType": "reachable_nodes",
-   "currentVersion": "0.7.0",
+   "currentVersion": "0.8.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2656,6 +2666,11 @@
      "version": "0.7.0",
      "path": "widgets/releases/reachable_nodes/0.7.0.json",
      "sha256": "24ac9a343d7fd27d4a861a33703818e96d0480d6e5943c7f1bae159bce22afee"
+    },
+    {
+     "version": "0.8.0",
+     "path": "widgets/releases/reachable_nodes/0.8.0.json",
+     "sha256": "e8746a88242bf353673f5118043c8569eb9c1250fcd3c2220ec1c0bc6504306d"
     }
    ]
   },
@@ -3093,7 +3108,7 @@
   {
    "id": "urn:fieldwork:widget:snap_to_network",
    "nodeType": "snap_to_network",
-   "currentVersion": "0.2.0",
+   "currentVersion": "0.3.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3104,6 +3119,11 @@
      "version": "0.2.0",
      "path": "widgets/releases/snap_to_network/0.2.0.json",
      "sha256": "649489d1499dcecd24157adc03f2fefea195101bf567928768858cb4059bc98b"
+    },
+    {
+     "version": "0.3.0",
+     "path": "widgets/releases/snap_to_network/0.3.0.json",
+     "sha256": "2cef0d19facc174ddc07483b7a92c4b0ee994f28d9892b79ff96bdd85b9cba4c"
     }
    ]
   },

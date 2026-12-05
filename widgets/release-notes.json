@@ -370,12 +370,12 @@
    "migrationFrom": []
   },
   "isochrone": {
-   "version": "0.9.0",
-   "released": "2026-12-04",
+   "version": "0.10.0",
+   "released": "2026-12-05",
    "changes": [
     {
-     "kind": "added",
-     "description": "A site whose nearest junction is in a part of the street network not joined to its largest connected part is still answered, from that junction, and is now named: in the notes, in the step's alert as On a detached part with that part's junctions and the largest part's, in the Result's count, and in the receipt as fw:detachedSiteCount and fw:detachedSites. Goma's general hospital, 30 minutes on foot, snapped to a stub of two junctions over Overture and over Microsoft's road detections, and each catchment was a speck nothing explained."
+     "kind": "changed",
+     "description": "Each site starts at the nearest junction on the street network's largest connected part, the one with the most junctions, as OSMnx keeps it (retain_all=False) and its nearest_nodes searches. Until now a site started at the nearest junction wherever it was, and from 0.9.0 one on a part cut off from the rest was named On a detached part: Goma's general hospital, on foot over Microsoft's road detections, reached a stub of two junctions. That alert is removed. A site that joins past a nearer junction on another part is said in the step's notes and facts, with both distances, and the walk to the junction joined is charged as the first leg."
     }
    ],
    "breaking": false,
@@ -464,20 +464,12 @@
    "migrationFrom": []
   },
   "measure_distance": {
-   "version": "0.9.0",
-   "released": "2026-12-04",
+   "version": "0.10.0",
+   "released": "2026-12-05",
    "changes": [
     {
-     "kind": "added",
-     "description": "An optional street network input. Connected, each point is measured along the streets to its nearest candidate: D1 from the point onto the network, D2 along it, D3 off it to the candidate, the nearest being the one whose sum is least. No UTM zone is chosen, so a route may cross zones and borders."
-    },
-    {
-     "kind": "added",
-     "description": "The result keeps each route, which a Map draws as a line layer, and reads as a table with d1, d2 and d3, and minutes where a speed is set in Configure…."
-    },
-    {
-     "kind": "added",
-     "description": "A point that reaches no candidate along the streets keeps its row, with no distance and the reason."
+     "kind": "changed",
+     "description": "Along the streets, each point and each candidate joins the nearest junction on the street network's largest connected part, as OSMnx keeps it, so a point beside a cut-off stub is routed over the streets that go on. How many joined past a nearer junction on another part is said in the method."
     }
    ],
    "breaking": false,
@@ -667,12 +659,12 @@
    "migrationFrom": []
   },
   "reachable_nodes": {
-   "version": "0.7.0",
-   "released": "2026-11-25",
+   "version": "0.8.0",
+   "released": "2026-12-05",
    "changes": [
     {
      "kind": "changed",
-     "description": "The Preview says exactly what it is waiting for, and never asks for something already connected. It was `minutes x speed` -- \"That goes up to 800 m along the streets from each site\" -- arithmetic on the two numbers just typed, identical whether the network reaches a thousand junctions or none. The budget sentence stays, and what it buys is now counted by `reachableNodes` where the sites and the network can both be read. A downloaded network is held outside the page by reference and read when the workflow runs, so that is said in place rather than asking the reader to connect a network that is already there."
+     "description": "A site this step attaches itself joins the nearest junction on the street network's largest connected part, as OSMnx keeps it, and one that joins past a nearer junction on another part is said in the notes and facts."
     }
    ],
    "breaking": false,
@@ -782,16 +774,12 @@
    "migrationFrom": []
   },
   "snap_to_network": {
-   "version": "0.2.0",
-   "released": "2026-10-14",
+   "version": "0.3.0",
+   "released": "2026-12-05",
    "changes": [
     {
-     "kind": "initial",
-     "description": "Attaches each site to its nearest network node, measured in metres, and carries how far it moved as a snapDistanceM attribute on the point. Extracted from isochrone, which snaps inside itself and then states in a note that the distance is reported but not charged; on a node of its own that admission is visible and mappable. Third of six primitives an isochrone composition needs, and the first taken from the source end: building backwards stopped because reached edges are truncated mid-street and validateNetwork requires every edge endpoint to be a declared node, so no existing carrier can hold them. Takes a UTM zone to measure a distance, which makes eight widgets that each ask for one. See docs/experiments/82-snap-to-network.md."
-    },
-    {
      "kind": "changed",
-     "description": "A site beyond the snap limit is no longer refused. It is snapped anyway and marked: the point carries offNetworkMetres as well as snapDistanceM, and the activity asserts fw:offNetworkSiteCount and fw:offNetworkSites. Refusing removed exactly the sites furthest from a mapped road, which is where street data is thinnest and where an access question is most often asked. The widget also keeps each site’s own coordinates on the point it moves, as siteLongitude and siteLatitude: it kept only the distance, so nothing downstream could draw or undo the displacement. Experiment 114."
+     "description": "Each site moves to the nearest junction on the street network's largest connected part, as OSMnx keeps it, and one that joins past a nearer junction on another part is said in the notes and facts. On the standard Inspector: one sentence, Configure… with the snap limit and the UTM zone, a Preview from the step's own function, and the run's counts in Result."
     }
    ],
    "breaking": false,

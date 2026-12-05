@@ -1061,7 +1061,7 @@ function drawRunProgress(){
 /** THE WIDGETS WHOSE INSPECTOR FOLLOWS THE STANDARD (experiment 186): Name, Inputs, Settings, Result, the links,
  *  Actions, in that order and nothing else, with every setting in the widget's configuration dialog. One at a time,
  *  Relate first; the set grows as each widget is moved, and a check holds them to it. */
-export const STANDARD_INSPECTOR=new Set<NodeType>(['find_literature_for_terms','appraise_works','appraised_works_table','shape_table_as_network','network_output','line_input','search_satellite_catalog','find_satellite_products','transmission_chains','detect_unusual_counts','case_series','regression','point_input','chart_output','raster_input','sample_raster','measure_distance','table_output','relate_table','select_rows','table_input','find_health_facilities','group_table','apply_ruleset','map_output','deduplicate_points','rate','study_area','space_time_scan','map_image_input','two_by_two','append_rows','clip_raster','buffer_point','measure_area','clip_polygons','join_table_to_area','clip_points_to_area','summarize_points_to_polygon','summarize_hull','voronoi','isochrone','mean_center','donut_geomask','aggregate_points_to_h3_cell','reachable_nodes','network_input','travel_over_ground','map_terms_to_vocabulary']);
+export const STANDARD_INSPECTOR=new Set<NodeType>(['find_literature_for_terms','appraise_works','appraised_works_table','shape_table_as_network','network_output','line_input','search_satellite_catalog','find_satellite_products','transmission_chains','detect_unusual_counts','case_series','regression','point_input','chart_output','raster_input','sample_raster','measure_distance','table_output','relate_table','select_rows','table_input','find_health_facilities','group_table','apply_ruleset','map_output','deduplicate_points','rate','study_area','space_time_scan','map_image_input','two_by_two','append_rows','clip_raster','buffer_point','measure_area','clip_polygons','join_table_to_area','clip_points_to_area','summarize_points_to_polygon','summarize_hull','voronoi','isochrone','mean_center','donut_geomask','aggregate_points_to_h3_cell','reachable_nodes','snap_to_network','network_input','travel_over_ground','map_terms_to_vocabulary']);
 function samplerProduct(node:WorkflowNode){
   const up=(id:string,port:string)=>{const e=workflow.edges.find(x=>x.to===id&&x.port===port);return e?workflow.nodes.find(m=>m.id===e.from):undefined;};
   const search=up(node.id,'files'),find=search?up(search.id,'product'):undefined;
@@ -1480,8 +1480,6 @@ function alertText(alert:NonNullable<ReturnType<typeof nodeAlert>>){
     `${alert.unconnected.length} site${alert.unconnected.length===1?'':'s'} got no result at all: the leg to the nearest street alone spends the whole travel budget. Every count and area from this widget is over the sites that reached something.`);
   if(alert.offNetwork.length)said.push(
     `${alert.offNetwork.length} site${alert.offNetwork.length===1?'':'s'} started further from the network than the snap limit allows, and ${alert.offNetwork.length===1?'its route was':'their routes were'} charged a straight line to reach it. A straight line assumes ground that can be crossed at the declared speed, so ${alert.offNetwork.length===1?'that result reaches':'those results reach'} further here than on the ground.`);
-  if(alert.detached?.length)said.push(
-    `${alert.detached.length} site${alert.detached.length===1?'':'s'} snapped to a junction in a part of the street network not joined to its largest part, so ${alert.detached.length===1?'its result reaches':'their results reach'} only that part. Look at the streets beside ${alert.detached.length===1?'it':'them'}: where the part should join the rest, the network needs the link; where it is a path inside a compound, the site may be better placed at its gate.`);
   // Catchment advice, for catchment findings. It was pushed onto EVERY alert, so a step whose
   // only finding was an undeclared field was told to extend the street network -- and from
   // 2026-10-16 so was a step that could not read a column. Advice that does not fit what was
@@ -1504,15 +1502,13 @@ function alertRows(alert:NonNullable<ReturnType<typeof nodeAlert>>){
       detail:`${Math.round(u.distanceM)} m to the nearest street, from a ${Math.round(u.budgetM)} m budget`})),
     ...alert.offNetwork.map(u=>({name:u.name,outcome:ISSUE_LABEL.RoutedOffNetwork,
       detail:`${Math.round(u.distanceM)} m charged as a straight line, past a ${u.limitM} m limit`})),
-    ...(alert.detached??[]).map(u=>({name:u.name,outcome:ISSUE_LABEL.SiteOnDetachedPart,
-      detail:`a part of ${u.junctions.toLocaleString('en')} junction${u.junctions===1?'':'s'}; the largest has ${u.largestJunctions.toLocaleString('en')}`})),
   ];
 }
 /** WHAT A RUN FOUND ON A STEP, IN FULL: the advice and every row, in the standard frame with one Close, wide enough that no
  *  column is cut off. Headed by what the rows are: columns the rules read, fields not declared, or sites. */
 function openAlertDialog(n:WorkflowNode,alert:NonNullable<ReturnType<typeof nodeAlert>>,issuesOnly:boolean,gapsOnly:boolean){
   const sitesOnly=!alert.dataIssues?.length&&!alert.gaps?.length;
-  const [first,third]=issuesOnly?['Column','What it means']:gapsOnly?['Field','What is missing']:sitesOnly?['Site',alert.detached?.length?'Detail':'Distance']:['Column, field or site','Detail'];
+  const [first,third]=issuesOnly?['Column','What it means']:gapsOnly?['Field','What is missing']:sitesOnly?['Site','Distance']:['Column, field or site','Detail'];
   const heading=issuesOnly?'Read as not recorded':gapsOnly?'Not declared':'Out of bounds';
   openConfigDialog<Record<string,never>>({id:'alert-dialog',widget:heading,step:n.params.label||TYPES[n.type].title,draft:{},readOnly:true,wide:true,report:true,
     sections:()=>({settings:`<p><strong>${esc(alertHeadline(alert))}</strong></p><p>${esc(alertText(alert))}</p>`
@@ -1529,7 +1525,6 @@ function alertHeadline(alert:NonNullable<ReturnType<typeof nodeAlert>>){
   if(alert.gaps?.length)parts.push(`${alert.gaps.length} undeclared`);
   if(alert.unconnected.length)parts.push(`${alert.unconnected.length} with no result`);
   if(alert.offNetwork.length)parts.push(`${alert.offNetwork.length} routed off-network`);
-  if(alert.detached?.length)parts.push(`${alert.detached.length} on a detached part`);
   return parts.join(' · ');
 }
 /** HOW MANY VERTICES A BOUNDARY HOLDS, for either geometry it may be.
@@ -2306,11 +2301,11 @@ function renderInspector(){
   // The heading names what was found. It read "Out of bounds" for every alert, which is right for
   // a site the streets could not reach and wrong for a field nobody filled in: a declaration gap
   // is not a geometry problem and the columns are not distances. 2026-10-15.
-  const gapsOnly=!!alert&&!!alert.gaps?.length&&!alert.unconnected.length&&!alert.offNetwork.length&&!alert.detached?.length;
+  const gapsOnly=!!alert&&!!alert.gaps?.length&&!alert.unconnected.length&&!alert.offNetwork.length;
   // A third heading, because a value the rules could not read is neither a geometry problem nor
   // something nobody declared: the data is there and this step could not use it.
   const issuesOnly=!!alert&&!!alert.dataIssues?.length&&!alert.gaps?.length
-    &&!alert.unconnected.length&&!alert.offNetwork.length&&!alert.detached?.length;
+    &&!alert.unconnected.length&&!alert.offNetwork.length;
   // THE WARNING IS READ WHOLE, in a dialog (the practitioner, 2026-11-12: its rightmost columns fell off the Inspector).
   // The Inspector keeps what was found and the way in.
   if(alert)content+=`<div class="inspector-alert" role="alert"><strong>${issuesOnly?'Read as not recorded':gapsOnly?'Not declared':'Out of bounds'} · ${esc(alertHeadline(alert))}</strong>`

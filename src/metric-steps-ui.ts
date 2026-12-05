@@ -1,5 +1,5 @@
 /** STEPS THAT MEASURE IN METRES, ON THE STANDARD (experiment 186), 2026-11-22: Convex hull, Voronoi catchments, Network
- *  isochrone and Mean center; Reachable junctions 2026-11-23. Moved out of app.ts and catchment-ui.ts by the rule for any widget touched: Name, Inputs,
+ *  isochrone and Mean center; Reachable junctions 2026-11-23; Snap to street network 2026-12-05. Moved out of app.ts and catchment-ui.ts by the rule for any widget touched: Name, Inputs,
  *  Settings in one sentence with Configure…, Result. Each dialog carries the UTM zone with the zone the workflow's data
  *  suggests and what the chosen zone stretches, which the Inspector showed below the step before. */
 import {networkIdentity} from './network-preview.js';
@@ -15,6 +15,7 @@ import {validateMeanCenterNode,computeMeanCenter} from './mean-center.js';
 import {reachableNodes} from './reachable-nodes.js';
 import {calculateArea} from './area-computation.js';
 import {validateReachNode,MODE_SPEED_BANDS} from './reachable-nodes.js';
+import {snapToNetwork,validateSnapNode} from './network-snap.js';
 import {errorMessage} from './guards.js';
 import {SHOW_ME,showMeIn} from './table-walkthrough.js';
 import {hullWalkthrough,voronoiWalkthrough,isochroneWalkthrough,meanCenterWalkthrough,previewDrawing} from './spatial-walkthroughs.js';
@@ -385,7 +386,7 @@ export const isochroneInspector:OwnInspector<'isochrone'>={
         ?row(kit,'Regions drawn',count(out.features))
           +(Number(out.unconnected)?row(kit,'Sites that reach nothing in the time',count(out.unconnected)):'')
           +(Number(out.offNetwork)?row(kit,'Sites past the snap limit, routed anyway',count(out.offNetwork)):'')
-          +(Number(out.detached)?row(kit,'Sites on a part not joined to the largest',count(out.detached)):'')
+          +(Number(out.passedOver)?row(kit,'Sites joined past a nearer, cut-off junction',count(out.passedOver)):'')
         :notRun);},
   wire:(n,kit,root)=>{
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
@@ -484,6 +485,7 @@ export const reachInspector:OwnInspector<'reachable_nodes'>={
         ?row(kit,'Junctions reached',count(out.features))
           +(Number(out.unconnected)?row(kit,'Sites that reach nothing in the time',count(out.unconnected)):'')
           +(Number(out.offNetwork)?row(kit,'Sites past the snap limit, routed anyway',count(out.offNetwork)):'')
+          +(Number(out.passedOver)?row(kit,'Sites joined past a nearer, cut-off junction',count(out.passedOver)):'')
         :notRun);},
   wire:(n,kit,root)=>{
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
@@ -532,5 +534,66 @@ export const reachInspector:OwnInspector<'reachable_nodes'>={
   },
 };
 
+/** SNAP TO STREET NETWORK (2026-12-05, onto the standard when it began joining the largest part, as OSMnx). Its settings
+ *  were the generic panel's; its Preview runs `snapToNetwork`, the function the run calls, on the sites connected. */
+interface SnapDraft extends Zoned {maxSnapM:string}
+const snapParams=(d:SnapDraft)=>({...zoneOf(d),maxSnapM:Number(d.maxSnapM)});
+export function snapSentence(p:WorkflowNode<'snap_to_network'>['params']):string{
+  return `Each site moved to the nearest junction on the street network's largest connected part, measured in UTM zone `
+    +`${zoneName(p.zone,p.hemisphere)}; a site further than ${p.maxSnapM} m from it is marked, and every site carries how far it moved.`;
+}
+function snapPreview(kit:InspectorKit,n:WorkflowNode,params:WorkflowNode<'snap_to_network'>['params']):string{
+  const sites=(kit as AreaStepKit).recordsOn(n.id,'sites');
+  const network=(kit as AreaStepKit).networkOn(n.id);
+  if(!sites||!network){
+    const connected=(port:string)=>kit.workflow().edges.some(e=>e.to===n.id&&e.port===port);
+    const missing=[!sites&&!connected('sites')?'the sites':'',!network&&!connected('network')?'a street network':''].filter(Boolean);
+    return missing.length?waitingFor(missing.join(' and '))
+      :'<p class="muted">The street network is kept outside the page and read when the workflow runs, so where each site '
+        +'joins it is in the Inspector after a run rather than here.</p>';
+  }
+  try{
+    const {value}=snapToNetwork(sites,network,{...n,type:'snap_to_network',params} as WorkflowNode<'snap_to_network'>,'preview',n.id);
+    const moved=value.features.map(f=>Number(f.properties.snapDistanceM));
+    const most=moved.reduce((a,b)=>Math.max(a,b),0);
+    const off=(value as unknown as {offNetwork?:unknown[]}).offNetwork?.length??0;
+    const past=(value as unknown as {passedOver?:unknown[]}).passedOver?.length??0;
+    const n0=(v:number)=>v.toLocaleString('en-US');
+    return `<p class="standard-result"><strong>${n0(value.features.length)}</strong> site${value.features.length===1?'':'s'} `
+      +`snapped, the furthest moved <strong>${kit.esc(metres(most))}</strong>, over ${kit.esc(network.source)}.</p>`
+      +(off?`<p class="profile-flag">${n0(off)} site${off===1?' is':'s are'} further than ${params.maxSnapM} m from a street, and marked.</p>`:'')
+      +(past?`<p class="profile-flag">${n0(past)} site${past===1?'':'s'} joined the largest part past a nearer junction on a part cut off from it.</p>`:'');
+  }catch(error){return cannotYet(kit,error);}
+}
+export const snapInspector:OwnInspector<'snap_to_network'>={
+  markup:(n,kit)=>{const out=summaryOf(kit,n);
+    return kit.section('Name',kit.name('snap-label',n.params.label||'Snap sites to the network'))
+      +kit.section('Inputs',kit.inputs(n,{sites:'The sites to attach',network:'The street network'}))
+      +kit.section('Settings',sentence(kit,snapSentence(n.params))+zoneMismatch(kit,n.params)+configure)
+      +kit.section('Result',out
+        ?row(kit,'Sites snapped',count(out.features))
+          +(Number(out.offNetwork)?row(kit,'Sites past the snap limit, snapped anyway',count(out.offNetwork)):'')
+          +(Number(out.passedOver)?row(kit,'Sites joined past a nearer, cut-off junction',count(out.passedOver)):'')
+        :notRun);},
+  wire:(n,kit,root)=>{
+    root.querySelector('#configure-step')?.addEventListener('click',()=>{
+      const node=nodeIn(kit,n);if(!node)return;const p=node.params;
+      openConfigDialog<SnapDraft>({id:'snap-dialog',widget:'Snap to street network',step:p.label||'',
+        draft:{zone:String(p.zone),hemisphere:p.hemisphere,maxSnapM:String(p.maxSnapM)},
+        sections:d=>({settings:`<div class="field"><label class="field-label" for="snap-maxSnapM">Snap limit: a site further from a street is marked (metres)</label>`
+            +`<input id="snap-maxSnapM" type="number" min="0" max="1000" value="${kit.esc(d.maxSnapM)}">`
+            +'<small>A site past the limit is snapped and marked, not dropped.</small></div>'
+            +zoneFields(kit as AreaStepKit,d,'snap'),
+          preview:snapPreview(kit,n,{...p,...snapParams(d)}),
+          ...refusal(()=>validateSnapNode({...node,params:{...p,...snapParams(d)}}))}),
+        wire:(r,d,redraw)=>{
+          r.querySelector<HTMLInputElement>('#snap-maxSnapM')!.onchange=e=>{d.maxSnapM=(e.target as HTMLInputElement).value;redraw();};
+          wireZone(r,d,redraw,'snap');},
+        apply:d=>kit.change(w=>{const t=w.nodes.find(x=>x.id===n.id);if(t?.type!=='snap_to_network')return;Object.assign(t.params,snapParams(d));}),
+      },kit.esc);
+    });
+  },
+};
+
 export const METRIC_STEP_INSPECTORS={summarize_hull:hullInspector,voronoi:voronoiInspector,isochrone:isochroneInspector,
-  mean_center:meanCenterInspector,reachable_nodes:reachInspector} as const;
+  mean_center:meanCenterInspector,reachable_nodes:reachInspector,snap_to_network:snapInspector} as const;

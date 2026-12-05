@@ -148,9 +148,12 @@ is the same step). Port de Kasenyi comes from the African Transport Systems Data
 
 **Two limits, found in the code on 2026-12-05.** Only Street network makes a network, and no widget adds a link to one,
 so the crossing cannot join the road network: the legs are added after, and the route cannot weigh the crossing against
-going round by road. And the nearest junction is taken wherever it is: on a road cut off from the rest, the step says
-the end cannot be reached rather than trying the next junction. Whether that happens at a landing is seen when the
-workflow is built.
+going round by road. And the nearest junction was taken wherever it was: on a road cut off from the rest, the step said
+the end could not be reached rather than trying the next junction. Resolved 2026-12-05 (the practitioner: *"Follow
+OSMNx"*): every step that attaches a point to the streets now takes the nearest junction on the network's largest
+connected part, the one with the most junctions, as OSMnx keeps it, and names a point that passed a nearer junction on
+a cut-off part (Network isochrone 0.10.0, Reachable junctions 0.8.0, Snap to street network 0.3.0, Measure distance
+0.10.0).
 
 Relate and Derive value add each journey's legs, and Map draws them. A crossing time nobody has reported stays empty,
 and so does the journey's total; no speed is assumed to fill it.
