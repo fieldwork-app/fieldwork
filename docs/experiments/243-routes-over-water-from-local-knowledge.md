@@ -31,6 +31,81 @@ The practitioner, 2026-12-05, in order:
 - *"What about Hydrosheds?"*
 - *"We can convert waterways to routes."*
 - *"It's also an experiment of sorts"*
+- *"So if we can find the closest OSM node IDs to the ports that becomes our route. And since the origin or
+  destination are already node IDs, it makes route merging easy, correct?"*
+- *"So this should be part of the worked example too as a workflow"*
+- *"Let's make the ferry route realistic by thinking of a use case, and from that what follows as starting and end
+  points. So the question to ask is what are the ferry routes used for?"*
+- *"We have to find some more corroborating news to make the use case realistic and "the use case"."*
+
+## The use case
+
+**What the crossings are used for**, as the reports below give it:
+
+| Use | What is reported | Start, crossing, end |
+| --- | --- | --- |
+| Trade and cargo | wooden boats, about 3 hours Kasenyi to Ntoroko; a new port at Ntoroko, an upgrade at Kasenyi | a market town; Kasenyi to Ntoroko; a market across the lake |
+| Fishing | fisherfolk at Kasenyi, Kanara and Ntoroko; boats laid up when fuel is dear | landing to landing; fish markets |
+| People crossing outside screening | Kasenyi, Mahagi Port and Tchomia unscreened (ACAPS, May 2026); more than 24 informal landings counted in Kikuube; 5 to 8 boats and about 300 people a day in an earlier outbreak | where the cases are; any landing; wherever the traveller goes next |
+| Refugees | Tchomia to Nsonga, 2018 | villages in Ituri; Tchomia to Nsonga; a settlement in Uganda |
+
+**The use case, from the 2026 outbreak of Ebola disease caused by Bundibugyo virus.** Uganda counted 20 confirmed
+cases, 15 imported from the DR Congo and 5 infected in Uganda; the imports were "principally among persons in search
+of specialized medical care" (Kayiwa et al., *Emerging Infectious Diseases*, 2026). WHO: about 70% of Uganda's cases
+were Congolese nationals who came for medical care, all in Kampala and Wakiso (DON606, 8 June 2026). In Ituri the
+cases were in Bunia (142), Rwampara (98), Mongbwalu (92) and Nyankunde (24) health zones (DON606), and the sick in
+Mongbwalu moved to Rwampara and Bunia for care (DON602). Uganda's first known crossing was on 8 May; the index case was
+admitted to a private hospital in Kampala on 11 May and died on 14 May. Detection "benefited from informal advanced
+notice" from Ituri, and cross-border data-sharing was a bottleneck (Kayiwa et al.).
+
+On the lake: landing sites in Hoima (Kaiso, Runga, Hoima) were screened again in May for their "high traffic" to and
+from the DR Congo, and Bugoma landing in Kikuube; Fort Portal's referral hospital has an isolation unit (The
+Independent, 20 May). In Kagadi, after movement "continued unabated", boats at Ndaiga were held to two crew and 33
+licences, with screening at Ndaiga and Kitebere and marine patrols day and night (Daily Monitor, 28 October).
+
+So the question the workflows answer:
+
+> *Someone falls ill in an Ituri health zone with cases and travels to Uganda for specialised care. By which way do
+> they reach care, and which facilities on the way would see them first?*
+
+From it, the points:
+
+- **Start:** the health zones with cases, Bunia, Rwampara, Mongbwalu and Nyankunde; the practitioner picks one.
+- **Crossing:** by the lake, Kasenyi or Tchomia to Ntoroko, the Kikuube landings, or Kaiso and Runga in Hoima. By road,
+  for comparison, once its crossings have their own sources.
+- **End:** where the cases went, Kampala's private hospitals, Nakasero for case two; and on the way, the facility nearest each landing, which Measure
+  distance names when Uganda's health facilities are its candidates. Those are the facilities a surveillance officer
+  would alert.
+
+**The two journeys that started Uganda's outbreak** (Kyobe Bosa et al., correspondence, *The Lancet Infectious
+Diseases*, published online 1 June 2026, read from the practitioner's copy; the journal is closed). Both were
+self-referrals from the epicentre in Ituri, seeking advanced care in Uganda:
+
+- **Case one**, a man of 59: by road across the northwestern border at Nebbi and Arua, then a chartered flight to
+  Entebbe, to Kibuli Hospital, a private hospital in Kampala's central business district.
+- **Case two**, a woman of 54: by boat across Lake Albert, landing at Ntoroko, then by bus to Kampala's central
+  business district, admitted to Nakasero Hospital, another private hospital.
+
+The authors name the movements behind such journeys as trade, minerals and mining, timber logging, humanitarian
+crises, and medical care, with Kampala as the place people from the eastern DR Congo and South Sudan go for
+specialised care. So case two's journey is the workflow: the lake crossing is documented, not supposed.
+
+**How many cross, from IOM's flow monitoring** (22 December 2018 to 5 January 2019; IOM's terms allow no
+redistribution, so the file is not carried, see the worked example's data notes). At the two Lake Albert points, all
+by boat, people a day from the DR Congo into Uganda and back: Nsonga (Kikuube) 75 and 72, Canara (Kanara, Ntoroko) 35
+and 20. Those landing at Canara came from Irumu, Bunia and Djugu, and went to Ntoroko (384 of 525), Kampala (97) and
+Kabarole (27): case two's crossing, counted. At Nsonga, 1,009 of 1,125 were going to Kyangwali refugee settlement.
+Few of the lake's travellers gave health care as the reason (5 at Canara); most of the 387 who did crossed by land at
+Busunga, Butogo and Mpondwe, for specialised care in Bundibugyo, Kasese and Kampala.
+
+**IOM's file is downloaded by each learner** (the practitioner, 2026-12-05: *"It's OK to let user download the file,
+makes the workflow more realistic"*). Table input reads a file from a link and keeps only the link in the project,
+which suits IOM's terms; but IOM's download sends no header letting a browser read it from another site, so in
+Fieldwork the learner downloads it and chooses the file.
+
+**Not established.** The letter does not say where in Ituri either case started, or from which Congolese landing case
+two left (its online appendix may; not read). Kasenyi, the documented crossing to Ntoroko, is the likeliest, and is
+recorded as a supposition until a source says so. No open source names the crossing of the other imported cases.
 
 ## What exists (inventory, by input and output)
 
@@ -64,6 +139,19 @@ separate workflows"*). The crossings are those the reports found on 2026-12-05 (
    For each: does it reach both landings, how far it strays from the channel seen on imagery, how much of the water is
    there at all.
 
+**How the legs join.** Each leg is its own Measure distance. A point off the streets is snapped to its nearest junction
+inside the step, and the gaps are charged as legs of their own: D1 from the start to the streets, D2 along them, D3 from
+the streets to the end. So the road leg to Port de Kasenyi ends at the port itself, the 348 m to its road included, and
+the legs join on the port and the landing pins, not on junction ids (`src/street-routes.ts`; OSMnx's `nearest_nodes`
+is the same step). Port de Kasenyi comes from the African Transport Systems Database, its country corrected
+(`data/lake-albert-ports.geojson`); Ntoroko and the other Ugandan landings are pins, each checked on imagery.
+
+**Two limits, found in the code on 2026-12-05.** Only Street network makes a network, and no widget adds a link to one,
+so the crossing cannot join the road network: the legs are added after, and the route cannot weigh the crossing against
+going round by road. And the nearest junction is taken wherever it is: on a road cut off from the rest, the step says
+the end cannot be reached rather than trying the next junction. Whether that happens at a landing is seen when the
+workflow is built.
+
 Relate and Derive value add each journey's legs, and Map draws them. A crossing time nobody has reported stays empty,
 and so does the journey's total; no speed is assumed to fill it.
 
@@ -96,6 +184,20 @@ and fares move with fuel prices and outbreaks.
 - [Research Square, preprint, not peer reviewed: cross-border transmission corridors of Ebola virus in the Great Lakes basin, 1976–2025](https://www.researchsquare.com/article/rs-6822625/v1)
 - [Pacific Standard: Congolese refugees cross Lake Albert seeking safety in Uganda](https://psmag.com/news/viewfinder-congolese-refugees-cross-lake-albert/) (from Tchomia to Nsonga, 2018)
 - [The Independent: Bunyoro leaders push for urgent demarcation of the Lake Albert boundary](https://www.independent.co.ug/bunyoro-leaders-push-for-urgent-demarcation-of-lake-albert-boundary/)
+
+*The 2026 outbreak, and why people crossed:*
+- [Kayiwa et al., Emerging Infectious Diseases 32(10), 2026: early action review, cross-border Bundibugyo virus disease outbreak, Uganda](https://wwwnc.cdc.gov/eid/article/32/10/26-1411_article) (15 of 20 imported; care-seeking; 7-1-7 met; data-sharing a bottleneck)
+- [MMWR, Notes from the Field, 11 June 2026](https://www.cdc.gov/mmwr/volumes/75/wr/mm7522e3.htm) (travellers from the DR Congo, then health workers)
+- [WHO Disease Outbreak News 602, 16 May 2026](https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON602) (Mongbwalu, Rwampara, Bunia; the index case in Kampala)
+- [WHO Disease Outbreak News 606, 8 June 2026](https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON606) (about 70% Congolese seeking care; cases by health zone)
+- [allAfrica, from The Independent: officials intensify screening along DRC border districts, 20 May 2026](https://allafrica.com/stories/202605220602.html) (Kaiso, Runga, Hoima, Bugoma landings; Fort Portal's isolation unit)
+- [Al Jazeera: Uganda orders a 21-day quarantine for citizens returning from DR Congo, 25 October 2026](https://www.aljazeera.com/news/2026/10/25/uganda-orders-21-day-ebola-quarantine-for-citizens-returning-from-dr-congo) (Uganda's outbreak over, 20 infections and 2 deaths; the date given as 28 July here, WHO's declaration 27 August)
+- [Kyobe Bosa et al., The Lancet Infectious Diseases 26: e275–e276, 2026, correspondence: cross-border transmission of Ebola virus disease caused by Bundibugyo virus into Uganda](https://doi.org/10.1016/S1473-3099(26)00288-4) (closed; read from the practitioner's copy; case one by road and air to Kibuli Hospital, case two by boat to Ntoroko and bus to Nakasero Hospital)
+- [IOM, January 2019, Displacement Tracking Matrix: DTM Uganda- Flow monitoring (22 Dec 2018 - 05 Jan 2019)](https://dtm.iom.int/datasets/uganda-flow-monitoring-22-dec-2018-05-jan-2019) (read from the practitioner's download; [terms](https://dtm.iom.int/terms-and-conditions): non-commercial, no redistribution without IOM's written permission)
+- [King et al., PLOS Global Public Health 4: e0002983, 2024](https://doi.org/10.1371/journal.pgph.0002983) (open, CC BY; read: participatory mapping of official and unofficial crossings with border communities, the CDC's Population Connectivity Across Borders method, on the Kenya and Rwanda borders in 2022; unofficial crossings preferred to avoid screening; health care among the reasons to cross)
+- [Fanelli, Parino et al., Nature Health 1: 1556–1566, 2026: risk of Ebola Bundibugyo importation and readiness gaps across African countries](https://doi.org/10.1038/s44360-026-00217-8) (closed; read from the practitioner's copy; [code and estimates open](https://github.com/EPIcx-lab/2026-Bundibugyo-Ebola-importation-risk-and-readiness). Land carries 89% of the DR Congo's cross-border movement with its neighbours; travel times from each affected health district over the Malaria Atlas Project's friction surface, adjusted for conflict, 8 hours' driving a day; Uganda left out as a destination once its outbreak was over; no movement over water modelled, "comparable data on maritime mobility are not available")
+- [Walekhwa et al., medRxiv preprint, not peer reviewed, 2026: network-based modelling of Bundibugyo importation and spread in Uganda using Displacement Tracking Matrix flow data](https://doi.org/10.64898/2026.06.22.26356210) (cited by Fanelli et al.; not yet read)
+- [IOM: flow monitoring dashboards, Uganda–DRC border](https://dtm.iom.int/report-product-series/flow-monitoring-dashboard-ugandadrc-border) (cited by the letter; the published summaries of the counts)
 
 *Wanseko to Panyimur, the scheduled ferry:*
 - [The Independent: resumption of the Wanseko–Panyimur ferry boosts business](https://www.independent.co.ug/resumption-of-wanseko-panyimur-ferry-boosts-business/) (12 nautical miles)
@@ -166,6 +268,11 @@ or reported by someone; or a record of where it breaks and why. A gap a widget m
 manual History and is fixed there, not here.
 
 ## Open, for the practitioner
+
+- **The use case.** Is it the one above, care-seeking across the lake during the outbreak?
+- **The start.** Which health zone: Bunia, Rwampara, Mongbwalu or Nyankunde?
+- **Uganda's facilities.** From **Find health facilities**, or another list?
+- **The Lancet letter's appendix.** Does it say where in Ituri case two started, and from which landing she left?
 
 - **Where lines meet.** Turning waterways into routes ("We can convert waterways to routes") needs lines that end near
   each other to count as meeting. At what distance, chosen by whom?

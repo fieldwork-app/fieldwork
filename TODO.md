@@ -432,7 +432,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      provinces: *"is it possible to save the extract to computer to save time and reuse the extract everytime?"*;
      *"Add to 0.216"*). A network read in Street network is kept in the browser's storage and in an exported workflow,
      not as a file of its own. A button in Street network saves the network it holds as a file on this device, which
-     **Network file** reads back with its sources and licence, in any workflow, without reading the source again.
+     **Network file** reads back with its sources and licence, in any workflow, without reading the source again. **Done 2026-12-05**, Street network 0.17.0. A saved file's node ceiling is read as saved, with no upper bound (the practitioner, 2026-12-05: *"Leave network limit as is, no ceiling"*).
   5. **Networks: moved to 0.215** (the practitioner, 2026-12-04: *"Move it to 0.215"*); see 0.215 above.
      **0.217, the manual sweep** (the practitioner, 2026-12-05: *"Manual sweep can go in 0.217"*): every page in
      `docs/widgets/` keeps only what a control does and how to use it, findings moved to their audits and experiments,
