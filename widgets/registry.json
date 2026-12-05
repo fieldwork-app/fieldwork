@@ -4411,12 +4411,17 @@
   {
    "id": "urn:fieldwork:widget:shape_table_as_network",
    "nodeType": "shape_table_as_network",
-   "currentVersion": "0.1.0",
+   "currentVersion": "0.1.1",
    "releases": [
     {
      "version": "0.1.0",
      "path": "widgets/releases/shape_table_as_network/0.1.0.json",
      "sha256": "f97d8598fb9d491f22291ae1d17088ed691aebea4b794cc3b2738b4230b9becb"
+    },
+    {
+     "version": "0.1.1",
+     "path": "widgets/releases/shape_table_as_network/0.1.1.json",
+     "sha256": "3ecdf818ff6759c04400ac5d3463a373459343e3d77e9c9de5a4a023ab625050"
     }
    ]
   },

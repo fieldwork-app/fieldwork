@@ -1137,12 +1137,12 @@
    "migrationFrom": []
   },
   "shape_table_as_network": {
-   "version": "0.1.0",
-   "released": "2026-12-04",
+   "version": "0.1.1",
+   "released": "2026-12-05",
    "changes": [
     {
-     "kind": "added",
-     "description": "Added (experiment 241). Makes a network from any table: one link per pair named in two columns, or members linked when they share a group, counted fully or fractionally. Gives the nodes, each with its degree, strength, connected group and a seeded position, or the links with their weights. Every row is accounted for in the sentence: rows giving no link, members joined by name or left out."
+     "kind": "fix",
+     "description": "The step's facts hold the number of groups its sentence says, for a membership network. The literature example's network said \"18,222 groups\" and held that count nowhere."
     }
    ],
    "breaking": false,

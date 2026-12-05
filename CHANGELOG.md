@@ -20,6 +20,7 @@ shown in a local build is not a claim that it has been published.
   not; on the static and the interactive map (0.53.0).
 - **Map's preview draws a study area and a street network together**, where it had said it could not be drawn
   (0.53.0).
+- **Shape as a network's facts hold the number of groups** its sentence gives for a membership network (0.1.1).
 
 ## 0.215.0 — 2026-12-04
 

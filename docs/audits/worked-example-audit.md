@@ -19,8 +19,8 @@ asset shows up.
 | Reach | Widgets |
 | --- | --- |
 | Used by no workflow | **15** |
-| Used by exactly one | 13 |
-| Used by two or more | **29** |
+| Used by exactly one | 11 |
+| Used by two or more | **31** |
 
 `isochrone` and `compute_walking_catchment` are a special case the practitioner ruled on
 2026-10-29: use of the monolith is use of its components. Four of the unused names below are
@@ -51,8 +51,6 @@ Each of these has one workflow's worth of evidence. If that example changes, it 
 
 | Widget | Its only example |
 | --- | --- |
-| `network_output` | hagelloch-chains |
-| `shape_table_as_network` | hagelloch-chains |
 | `space_time_scan` | hagelloch-cluster |
 | `transmission_chains` | mers-korea-2015 |
 | `appraise_works` | open-access-epi-journals-2026 |
@@ -99,8 +97,10 @@ evidence about that example.
 | `find_satellite_products` | 2 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025 |
 | `isochrone` | 2 | drc-street-networks, snow-isochrone |
 | `network_input` | 2 | drc-street-networks, snow-isochrone |
+| `network_output` | 2 | hagelloch-chains, open-access-epi-journals-2026 |
 | `raster_input` | 2 | population-models-census, sea-level-rise-philippines |
 | `search_satellite_catalog` | 2 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025 |
+| `shape_table_as_network` | 2 | hagelloch-chains, open-access-epi-journals-2026 |
 | `summarize_points_to_polygon` | 2 | snow-isochrone, snow-voronoi |
 
 **Read the bottom of that table with care.** Two examples of the SAME study are weaker evidence
@@ -115,7 +115,6 @@ rows above `case_series` are the ones that have genuinely done both.
 | --- | --- |
 | snow-geoprivacy | **3** — `aggregate_points_to_h3_cell`, `donut_geomask`, `mean_center` |
 | open-access-epi-journals-2026 | **3** — `appraise_works`, `appraised_works_table`, `find_literature_for_terms` |
-| hagelloch-chains | **2** — `network_output`, `shape_table_as_network` |
 | syndromic-surveillance-2026 | **1** — `detect_unusual_counts` |
 | hagelloch-cluster | **1** — `space_time_scan` |
 | snow-extent | **1** — `summarize_hull` |
@@ -277,7 +276,7 @@ be read, selected and named inside the application, and claim B would hold for t
 - `urn:fieldwork:example:mers-korea-2015` declares 12 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:population-models-census` declares 13 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:syndromic-surveillance-2026` declares 7 node types. Its inputs are files in its own repository.
-- `urn:fieldwork:example:open-access-epi-journals-2026` declares 10 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:open-access-epi-journals-2026` declares 12 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:los-angeles-endometrial-1976` declares 4 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:drc-street-networks` declares 7 node types. Its inputs are files in its own repository.
 

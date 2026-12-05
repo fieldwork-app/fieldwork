@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {shapeAsNetwork} from '../build/network-shape.js';
+import {shapeAsNetwork,networkFacts} from '../build/network-shape.js';
 
 /** SHAPE AS A NETWORK (experiment 241): the two shapes a table comes in, each counted as stated, every row accounted for.
  *  The figures for the small tables are worked by hand here; the lab holds the same to networkx. */
@@ -87,4 +87,17 @@ test('Hagelloch, 1861: who infected whom as a link table, every case a node and 
   assert.equal(counts.nodes,new Set(rows.flatMap(r=>[String(r.case_ID),...(r.infector==null||String(r.infector).trim()===''?[]:[String(r.infector)])])).size);
   // Each case has at most one recorded source, so a case's arriving links are 0 or 1.
   assert.ok(nodes.rows.every(r=>Number(r.key.in_degree)<=1));
+});
+
+test('the facts hold every count the sentence says: a membership network\'s groups too (found 2026-12-05)',()=>{
+  /* The literature example's network said "18,222 groups" while its facts held no group count, so the sentence gave a
+   * number found in no result of the step (validate:sentence-numbers). */
+  const s={shape:'membership',member:'author',group:'paper',gives:'links'};
+  const {counts,sentence}=shapeAsNetwork(papers,s);
+  assert.match(sentence,/; 3 groups/);
+  assert.match(networkFacts('<urn:x>',s,counts),/fw:groupCount "3"\^\^xsd:integer/);
+  // A links table has no groups, and its facts say none.
+  const pairs=table(['from','to'],[['a','b']]);
+  const l={shape:'links',from:'from',to:'to',gives:'links'};
+  assert.doesNotMatch(networkFacts('<urn:x>',l,shapeAsNetwork(pairs,l).counts),/groupCount/);
 });

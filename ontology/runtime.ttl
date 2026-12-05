@@ -723,6 +723,7 @@ fw:nodesByIdentifier a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:
 fw:nodesBySecondIdentifier a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "nodes compared by the second identifier" .
 fw:nodesByName a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "nodes compared by name" .
 fw:rowsLeftOut a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "rows left out" .
+fw:groupCount a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "group count" .
 fw:layoutSeed a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "layout seed"; rdfs:comment "The seed the positions were drawn from: the same network and seed give the same positions. Positions mean nothing a reader can measure." .
 fw:layoutIterations a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:range xsd:integer; rdfs:label "layout iterations" .
 fw:NetworkFigure a owl:Class; rdfs:subClassOf prov:Activity; rdfs:label "network figure"; rdfs:comment "A drawing of a nodes table and a links table, each node where the nodes table places it (experiment 241). Computes nothing; where a node sits means nothing a reader can measure." .
