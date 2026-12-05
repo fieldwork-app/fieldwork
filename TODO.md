@@ -444,8 +444,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      point names", the point's `pair` matched to the candidate's, as Map's lines match `infector` to `case_ID`. No
      long-to-wide step is needed for it. **Routes over water**, experiment 243
      ([243](docs/experiments/243-routes-over-water-from-local-knowledge.md)): a Lake Albert journey in the street
-     networks worked example (*"We can in fact add this as a workflow in our street network worked example"*), road,
-     water, road, joined by Relate and Derive value; the ferry's time as reported (*"Ferry time can be local knowledge,
+     networks worked example (*"We can in fact add this as a workflow in our street network worked example"*), each
+     trial its own workflow (*"trials as separate workflows"*): Kasenyi to Ntoroko, the documented crossing; Tchomia and
+     the Kikuube landings, the informal ones, pins only; Wanseko to Panyimur, the scheduled ferry; a river reach. Road,
+     water, road, joined by Relate and Derive value; the reports a figure rests on written up as authored notes, cited
+     (*"we can write up the news and clipped reports as 'authored notes'"*); the ferry's time as reported (*"Ferry time can be local knowledge,
      and likely the case"*). River reaches drawn in Lines, OpenStreetMap's waterways and HydroRIVERS compared
      (licence, files and size checked first, no download without asking); *"We can convert waterways to routes"*, so a
      line layer into Street network is the widget change it tests. Its open design questions are the practitioner's.
