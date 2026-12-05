@@ -32,23 +32,32 @@ export async function buildInParts(whole:Uint8Array,bounds:Bounds,everyNode:bool
   try{return {...await build(whole,everyNode),parts:1,joinedHere:false};}
   catch(error){if(!(error instanceof EngineStopped))throw error;}
   const graphs:Built[]=[];
-  const queue:{core:Bounds;above:number}[]=[{core:bounds,above:Infinity}];
+  // `built`: this part has already been tried with every node kept and stopped, so it is cut without trying it again.
+  // That is the whole box when every node was asked for from the start (review of PR #22).
+  const queue:{core:Bounds;above:number;built?:boolean}[]=[{core:bounds,above:Infinity,built:everyNode}];
   let tried=0;
   while(queue.length){
-    const {core,above}=queue.shift()!;
+    const {core,above,built}=queue.shift()!;
     const part=await thinExtract(new Blob([whole as BlobPart]),{bounds,core});
-    if(!part.read.ways)continue;
+    if(!part.read.ways||!part.read.extent)continue;
     // A part no smaller than the one it was cut from would be cut for ever: every node in it on one spot.
     if(part.read.nodes>=above)throw new EngineStopped('The street network is too large for the street engine even in parts.');
-    tried++;
-    onPhase(tried===1?'Too large to build at once: building it again with every node kept…'
-      :`Too large to build at once: building it in parts, part ${tried}, ${part.read.nodes.toLocaleString('en')} road nodes…`);
-    try{const g=await build(part.bytes,true);if(g.junctions>0)graphs.push(g);}
-    catch(error){if(!(error instanceof EngineStopped))throw error;
-      const [a,b]=halves(core);queue.unshift({core:a,above:part.read.nodes},{core:b,above:part.read.nodes});}
+    if(!built){
+      tried++;
+      onPhase(tried===1&&!everyNode?'Too large to build at once: building it again with every node kept…'
+        :`Too large to build at once: building it in parts, part ${tried}, ${part.read.nodes.toLocaleString('en')} road nodes…`);
+      try{const g=await build(part.bytes,true);if(g.junctions>0)graphs.push(g);continue;}
+      catch(error){if(!(error instanceof EngineStopped))throw error;}
+    }
+    // CUT WHERE ITS ROADS ARE (review of PR #22): the extent of the kept nodes inside the part, not the part's box, so a
+    // part whose roads lie in one corner is not cut into a half holding them all and a half holding none.
+    const [w,s_,e,n]=part.read.extent;
+    if(w===e&&s_===n)throw new EngineStopped('The street network is too large for the street engine even in parts.');
+    const [a,b]=halves(part.read.extent);queue.unshift({core:a,above:part.read.nodes},{core:b,above:part.read.nodes});
   }
-  onPhase(graphs.length>1?`Joining ${graphs.length} parts where their roads meet…`:'Collapsing the chains between junctions…');
+  onPhase(graphs.length>1?`Joining ${graphs.length} parts where their roads meet…`:everyNode?'Joining…':'Collapsing the chains between junctions…');
   // joinedHere: the chains were collapsed by src/flat-join.ts, not by the engine, even when one part held the whole box:
-  // over the border provinces the engine built walking with every node kept where it could not collapse it.
-  return {...joinAndCollapse(graphs,{collapse:!everyNode}),parts:graphs.length,joinedHere:true};
+  // over the border provinces the engine built walking with every node kept where it could not collapse it. With every
+  // node asked for, nothing is collapsed here, so nothing is said to be.
+  return {...joinAndCollapse(graphs,{collapse:!everyNode}),parts:graphs.length,joinedHere:!everyNode};
 }

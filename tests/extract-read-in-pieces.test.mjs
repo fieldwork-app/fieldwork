@@ -21,7 +21,11 @@ test('only the roads with a node in the box are kept, whole, with the nodes in t
   const source=await contents(file);
   for(const id of keptNodes)assert.deepEqual(held.nodes.get(id),source.nodes.get(id),`node ${id} where the file put it`);
   assert.equal(held.kinds[0],'OSMHeader');
-  assert.deepEqual(thin.read,{fileBytes:file.length,blocks:5,nodesInBox:19,ways:10,nodes:16,passes:1});
+  const {extent,...counts}=thin.read;
+  assert.deepEqual(counts,{fileBytes:file.length,blocks:5,nodesInBox:19,ways:10,nodes:16,passes:1});
+  // Where the kept nodes lie, for cutting a box where its roads are (review of PR #22).
+  const near=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<1e-9);
+  assert.ok(near(extent,[-0.1372,51.5124,-0.1357,51.5139]),String(extent));
 });
 
 test('the file is read a window at a time, never whole',async()=>{

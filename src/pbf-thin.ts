@@ -31,7 +31,9 @@ export interface ThinRequest {
 export interface Thinned {
   bytes:Uint8Array;
   /** What was read and what was kept, for the network's source and for measurement. */
-  read:{fileBytes:number;blocks:number;nodesInBox:number;ways:number;nodes:number;passes:number};
+  read:{fileBytes:number;blocks:number;nodesInBox:number;ways:number;nodes:number;passes:number;
+    /** Where the kept roads' nodes inside the part (or the box) lie, for cutting it where its roads are; null when none. */
+    extent:Bounds|null};
 }
 
 /* ---------- reading ---------- */
@@ -357,6 +359,10 @@ export async function thinExtract(file:Blob,request:ThinRequest):Promise<Thinned
   say('Writing the part of the extract in the box…');
   let nodes=0;
   const idv=ids.view(),latv=lats.view(),lonv=lons.view();
+  let ew=Infinity,es=Infinity,ee=-Infinity,en=-Infinity;
+  for(let i=0;i<idv.length;i++)if(needed[i]&&(!inCore||inCore.a[i]===1)){
+    const la=1e-9*latv[i]!,lo=1e-9*lonv[i]!;if(lo<ew)ew=lo;if(lo>ee)ee=lo;if(la<es)es=la;if(la>en)en=la;}
+  const extent:Bounds|null=ew<=ee?[ew,es,ee,en]:null;
   for(let start=0;start<idv.length;){
     const pi=new Out(),pa=new Out(),po=new Out();let count=0,pid=0,pla=0,plo=0;
     for(;start<idv.length&&count<8000;start++){if(!needed[start])continue;
@@ -378,5 +384,5 @@ export async function thinExtract(file:Blob,request:ThinRequest):Promise<Thinned
   const size=head.length+out.reduce((s,p)=>s+p.length,0);
   const bytes=new Uint8Array(size);let at=0;
   bytes.set(head,at);at+=head.length;for(const p of out){bytes.set(p,at);at+=p.length;}
-  return {bytes,read:{fileBytes:total,blocks,nodesInBox:ids.n,ways,nodes,passes}};
+  return {bytes,read:{fileBytes:total,blocks,nodesInBox:ids.n,ways,nodes,passes,extent}};
 }

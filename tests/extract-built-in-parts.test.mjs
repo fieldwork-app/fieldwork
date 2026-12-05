@@ -99,3 +99,28 @@ test('a file the engine cannot read is not cut into parts',async()=>{
   await assert.rejects(buildInParts(new Uint8Array(10),[0,0,1,1],false,async()=>{builds++;throw new Error('not an extract');}),/not an extract/);
   assert.equal(builds,1);
 });
+
+/* GEMINI'S REVIEW OF PR #22. A half holding every road, the other none, stopped the read: it was no smaller than the
+ * part it was cut from. Roads in one corner of a box, as one country's roads are in a box drawn over two, are cut along
+ * their own extent, so both halves hold some. */
+test('roads in one corner of the box are still built in parts',async()=>{
+  const {file,bounds:own}=grid(SOHO);
+  // The box reaches far east of the roads, so its west half holds every one of them.
+  const bounds=[own[0],own[1],own[2]+4*(own[2]-own[0]),own[3]];
+  const whole=(await thinExtract(new Blob([file]),{bounds})).bytes;
+  const once=joinAndCollapse([await engineFor(bounds)(whole,true)]);
+  const parted=await buildInParts(whole,bounds,false,engineFor(bounds,whole.length-1));
+  assert.ok(parted.parts>=2,`built in ${parted.parts} parts`);
+  assert.deepEqual(canonical(parted),canonical(once));
+});
+
+test('with every node already asked for, a box that stops is cut at once, not built whole again',async()=>{
+  const {file,bounds}=grid(SOHO);
+  const whole=(await thinExtract(new Blob([file]),{bounds})).bytes;
+  const sizes=[];const real=engineFor(bounds,whole.length-1);
+  const parted=await buildInParts(whole,bounds,true,async(bytes,every)=>{sizes.push(bytes.length);return real(bytes,every);});
+  assert.equal(sizes[0],whole.length);
+  assert.ok(sizes.slice(1).every(n=>n<whole.length),`after the whole, only parts: ${sizes.join(', ')}`);
+  // Nothing was collapsed here: the chains are the engine's, every node kept, for the join with another extract.
+  assert.equal(parted.joinedHere,false);
+});
