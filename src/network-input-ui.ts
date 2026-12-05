@@ -238,14 +238,14 @@ export const networkInspector:OwnInspector<'network_input'>={
               let network:import('./catchments.js').Network;
               // READ WHERE IT SITS (0.216): the File goes to the worker, which reads it a block at a time.
               if(files.length===1){reading=file;network=await networkInWorker(file,request);reading=undefined;}
-              else{const read:import('./street-engine.js').FlatGraph[]=[];
+              else{const read:(import('./street-engine.js').FlatGraph&{parts:number})[]=[];
                 for(const [i,f] of files.entries()){reading=f;say(`Reading ${f.name}, ${i+1} of ${files.length}…`);
                   read.push(await flatInWorker(f,{...request,everyNode:true,
                     onPhase:m=>say(`${f.name}, ${i+1} of ${files.length}: ${m}`)}));}
                 reading=undefined;say('Joining the extracts where their roads meet…');
                 const joined=joinAndCollapse(read);
                 const built=networkFromBuffers(joined.nodes,joined.edges,request,0,joined.junctions);
-network={...built,source:extractsSource(request,files.map(f=>({name:f.name,bytes:f.size})),joined.junctions)};}
+network={...built,source:extractsSource(request,files.map((f,i)=>({name:f.name,bytes:f.size,parts:read[i]!.parts})),joined.junctions)};}
               say('Keeping it on this device…');
               await keep(network,d,'read from the extract');}
             // THE FILE AND ITS SIZE with any failure, so a reader knows which file and how large it was.

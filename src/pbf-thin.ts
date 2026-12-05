@@ -21,6 +21,9 @@
 export type Bounds=readonly [west:number,south:number,east:number,north:number];
 export interface ThinRequest {
   bounds:Bounds;
+  /** A PART OF THE BOX (0.216, src/extract-parts.ts): only the roads with a node in this part are kept, each still whole,
+   *  with every node of it inside `bounds`, so a road crossing from one part into the next is in both. */
+  core?:Bounds;
   onPhase?:(message:string)=>void;
   /** Bytes read from the file at a time. A block larger than this is read whole. */
   window?:number;
@@ -218,6 +221,9 @@ export async function thinExtract(file:Blob,request:ThinRequest):Promise<Thinned
 
   // The in-box nodes: ids in file order, and their positions in nanodegrees as the file states them.
   const ids=new Grow(),lats=new Grow(),lons=new Grow(),buckets=new Buckets();
+  // Whether each in-box node is in the part, when a part is asked for.
+  const core=request.core,inCore=core?new Grow():null;
+  const [cw,cs,ce,cn]=core??request.bounds;
   let sorted=false,blocks=0,lastNode=-Infinity,idsInOrder=true,lateNodes=false;
   const wayBlobs:BlobAt[]=[];
   const out:Uint8Array[]=[];
@@ -245,7 +251,8 @@ export async function thinExtract(file:Blob,request:ThinRequest):Promise<Thinned
             const nLat=lo+g*la,nLon=oo+g*lo_;
             const lat=1e-9*nLat,lon=1e-9*nLon;
             if(id<lastNode)idsInOrder=false;lastNode=id;
-            if(lon>=west&&lon<=east&&lat>=south&&lat<=north){ids.push(id);lats.push(nLat);lons.push(nLon);buckets.add(id);}
+            if(lon>=west&&lon<=east&&lat>=south&&lat<=north){ids.push(id);lats.push(nLat);lons.push(nLon);buckets.add(id);
+              inCore?.push(lon>=cw&&lon<=ce&&lat>=cs&&lat<=cn?1:0);}
           }
         }else if(f===1&&w===2){// a plain Node
           const n=p.varint(),end=p.i+n;let id=0,la=0,lo_=0;
@@ -253,7 +260,8 @@ export async function thinExtract(file:Blob,request:ThinRequest):Promise<Thinned
             if(ff===1&&ww===0)id=unzig(p.varint());else if(ff===8&&ww===0)la=unzig(p.varint());else if(ff===9&&ww===0)lo_=unzig(p.varint());else p.skip(ww);}
           const nLat=lo+g*la,nLon=oo+g*lo_,lat=1e-9*nLat,lon=1e-9*nLon;
           if(id<lastNode)idsInOrder=false;lastNode=id;
-          if(lon>=west&&lon<=east&&lat>=south&&lat<=north){ids.push(id);lats.push(nLat);lons.push(nLon);buckets.add(id);}
+          if(lon>=west&&lon<=east&&lat>=south&&lat<=north){ids.push(id);lats.push(nLat);lons.push(nLon);buckets.add(id);
+              inCore?.push(lon>=cw&&lon<=ce&&lat>=cs&&lat<=cn?1:0);}
         }else p.skip(w);}
     }
   };
@@ -288,7 +296,7 @@ export async function thinExtract(file:Blob,request:ThinRequest):Promise<Thinned
         if(!tagged)continue;
         refs.length=0;let r=0,inside=false;
         const pr=new Pb(b,rA,rE);
-        while(pr.i<pr.end){r+=unzig(pr.varint());refs.push(r);if(!inside&&buckets.has(r)&&find(inBox,r)>=0)inside=true;}
+        while(pr.i<pr.end){r+=unzig(pr.varint());refs.push(r);if(!inside&&buckets.has(r)){const at=find(inBox,r);if(at>=0&&(!inCore||inCore.a[at]===1))inside=true;}}
         if(!inside)continue;
         for(const ref of refs)if(buckets.has(ref)){const at=find(inBox,ref);if(at>=0)mark[at]=1;}
         // Written out whole: the id, every tag, every reference, outside the box or not.
@@ -334,6 +342,7 @@ export async function thinExtract(file:Blob,request:ThinRequest):Promise<Thinned
       const a=new Float64Array(ids.n),la=new Float64Array(ids.n),lo=new Float64Array(ids.n);
       order.forEach((from,to)=>{a[to]=ids.a[from]!;la[to]=lats.a[from]!;lo[to]=lons.a[from]!;});
       ids.a=a;lats.a=la;lons.a=lo;
+      if(inCore){const c=new Float64Array(ids.n);order.forEach((from,to)=>{c[to]=inCore.a[from]!;});inCore.a=c;}
     }
     if(wayBlobs.length){
       passes=2;needed=new Uint8Array(ids.n);

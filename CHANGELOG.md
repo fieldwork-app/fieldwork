@@ -7,8 +7,11 @@ shown in a local build is not a claim that it has been published.
 
 - **Street network reads a continent's extract** a block at a time where it sits. Only the roads with a node in the
   study area's box, and those nodes, go to the street engine, which builds the same network from them as from the
-  whole file. Africa's 7.98 GB extract, over Haut-Uélé, Ituri, Western and Central Equatoria, driving: 254,499
-  junctions in 229 s. A failure names the file and its size (0.16.1).
+  whole file. Africa's 7.98 GB extract, over Haut-Uélé, Ituri, Western and Central Equatoria: 254,499 junctions for
+  driving in 229 s, and 623,275 for walking in 327 s. A network too large for the street engine at once is built with
+  every node kept, in parts where needed, and joined; its source says so. A failure names the file and its size (0.16.1).
+- **A widget you add lands at the centre of the canvas you are looking at**, or the free place nearest it, rather than
+  in the view's top left corner.
 
 ## 0.215.0 — 2026-12-04
 

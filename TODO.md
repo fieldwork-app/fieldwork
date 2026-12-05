@@ -411,9 +411,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      network from that part as from the whole file (Rwanda, walking and driving, the same nodes and edges). The box is the
      border provinces (the practitioner, 2026-12-05: *"use a bounding box that only covers border provinces for COD and
      SSD"*): Haut-Uélé and Ituri, Western and Central Equatoria, 26.29 to 32.17 E, 0.58 to 6.80 N; Lower Uele stops 34 km
-     short of the border. Driving: 254,499 junctions in 229 s in Chromium. Walking: the engine runs out of its 4 GB
-     building the graph, as it did over Ituri alone in experiment 129. Not done: a walking network that size, which would
-     need the box read in parts and joined, as two extracts are joined at a border.
+     short of the border. Driving: 254,499 junctions in 229 s in Chromium. Walking ran the engine out of its 4 GB, as
+     over Ituri alone in experiment 129; then the box in parts (the practitioner, 2026-12-05: *"For splitting the box,
+     yes for 0.216"*), `src/extract-parts.ts`: built again with every node kept, which the engine managed where it could
+     not collapse the chains, and halved where even that stops, joined on node ids. 623,275 junctions in 327 s in
+     Chromium, kept in a normal profile; a throwaway profile's storage could not hold the 165.9 MB network. Found on the
+     way: the network was read out of the engine's memory before the export grew it ("detached ArrayBuffer"), fixed.
   5. **Networks: moved to 0.215** (the practitioner, 2026-12-04: *"Move it to 0.215"*); see 0.215 above.
   6. **0.218, worked examples, deeper.** **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
      example just for visualizations, e.g., vega-lite examples ... This will also help improve and expand the
@@ -1535,7 +1538,24 @@ consumer; or letting the output state its own margins where a reader has asserte
 commensurable. The first is smallest and the second is the one that is actually true of long
 tables, where each measure may count something different.
 
-### A Polygon layer from an OpenStreetMap extract is read whole (found 2026-11-13)
+### Reminders to think ahead about storage and safety (2026-12-05, not scheduled)
+
+The practitioner, 2026-12-05, recorded as said: *"I am usually conscientious about emptying storage of stale assets. For
+browser based applications, we can remind users to think ahead instead and download and store assets in their local
+computer filesystem so they would not need that heavy download for a project, if they have big files. This reminder
+could be during startup or first load, and could be a bunch of reminders - regular saves, encrypt stored data if with
+PII, etc."* Found that day: a 165.9 MB walking network over four border provinces could not be kept in a browser profile
+with a small storage quota. Thoughts offered, none decided:
+- At the moment it applies as well as at first load: on reading a large file, on a project not backed up for a while
+  (the header already says "Not backed up"), on a layer whose columns are described as personal data. A reminder only
+  at startup is dismissed by habit.
+- Files kept on the computer can be remembered rather than stored again: `src/file-handles.ts` already keeps a handle to
+  a chosen file in Chrome and Edge, and a large derived network could point back to its extract and recipe.
+- A storage view: what is held, its size, which workflows use it, when it was last used, and a way to remove what is
+  stale, for the habit the practitioner already has.
+- The wording is the practitioner's to write (humans-write-the-notes); at 14 px or more, plain and short.
+
+
 
 **Found 2026-11-13, not yet done:** a Polygon layer read from an OpenStreetMap extract reads the whole file into memory, as Raster input's digest did before it was read in slices; a country's extract of several gigabytes would fail the same way.
 

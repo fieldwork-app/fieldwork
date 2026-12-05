@@ -100,3 +100,17 @@ export async function contents(bytes){
   }
   return {kinds,nodes,ways};
 }
+
+/** A grid of n by n junctions, a way for each block of street as OpenStreetMap usually has them, so a half of the box
+ *  holds about half the roads. Every other row is a primary road, so driving and walking differ. */
+export function grid([lon,lat],n=10){
+  const step=0.0005,nodes=[],ways=[];const id=(r,c)=>1+r*n+c;
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)nodes.push([id(r,c),lon+c*step,lat+r*step]);
+  let w=1000;
+  for(let r=0;r<n;r++)for(let c=0;c+1<n;c++)ways.push({id:w++,tags:[['highway',r%2?'primary':'footway']],refs:[id(r,c),id(r,c+1)]});
+  for(let c=0;c<n;c++)for(let r=0;r+1<n;r++)ways.push({id:w++,tags:[['highway','residential']],refs:[id(r,c),id(r+1,c)]});
+  const bounds=[lon-step/2,lat-step/2,lon+(n-1)*step+step/2,lat+(n-1)*step+step/2];
+  const chunk=(a,k)=>Array.from({length:Math.ceil(a.length/k)},(_,i)=>a.slice(i*k,i*k+k));
+  const file=pbf([...chunk(nodes,40).map(dense=>block(STRINGS,{dense})),...chunk(ways,60).map(w_=>block(STRINGS,{ways:w_}))]);
+  return {file,bounds};
+}

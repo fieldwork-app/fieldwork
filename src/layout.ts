@@ -96,11 +96,21 @@ export function freeSpot(nodes:readonly {id:string;x:number;y:number}[],want:{x:
   const gap=ROW_GAP;
   const clear=(x:number,y:number)=>boxes.every(b=>x+size.width+gap<=b.x||b.x+b.width+gap<=x||y+size.height+gap<=b.y||b.y+b.height+gap<=y);
   // ON SCREEN FIRST (2026-11-28): placed below everything, a node added to a full canvas landed out of sight, and the
-  // practitioner would have added it without seeing it. Inside the view, from its top left, a gap in from the edges.
+  // practitioner would have added it without seeing it. AT THE CENTRE OF THE VIEW, and failing that the free place
+  // nearest it (the practitioner, 2026-12-05: "I would prefer for it to go at the center of the canvas where I am
+  // looking"): the view's top left put every new widget in the corner. A gap in from the edges.
   if(visible){
-    for(let x=visible.x+gap;x+size.width<=visible.x+visible.width-gap;x+=size.width+gap)
-      for(let y=visible.y+gap;y+size.height<=visible.y+visible.height-gap;y+=Math.round((size.height+gap)/2))
-        if(clear(x,y))return {x:Math.round(x),y:Math.round(y)};
+    const cx=visible.x+visible.width/2-size.width/2,cy=visible.y+visible.height/2-size.height/2;
+    const stepX=(size.width+gap)/2,stepY=(size.height+gap)/2;
+    const inside=(x:number,y:number)=>x>=visible.x+gap&&x+size.width<=visible.x+visible.width-gap
+      &&y>=visible.y+gap&&y+size.height<=visible.y+visible.height-gap;
+    const spots:{x:number;y:number;d:number}[]=[];
+    const reachX=Math.ceil(visible.width/stepX),reachY=Math.ceil(visible.height/stepY);
+    // The centre itself is tried even in a view too small to hold the node; the rest only where they fit inside.
+    for(let i=-reachX;i<=reachX;i++)for(let j=-reachY;j<=reachY;j++){const x=cx+i*stepX,y=cy+j*stepY;
+      if((i===0&&j===0)||inside(x,y))spots.push({x,y,d:Math.hypot(i*stepX,j*stepY)});}
+    spots.sort((p,q)=>p.d-q.d);
+    for(const {x,y} of spots)if(clear(x,y))return {x:Math.round(x),y:Math.round(y)};
   }
   // Down the column first, as far as twelve rows, then the next column over: a canvas is read left to right.
   for(let column=0;column<40;column++)

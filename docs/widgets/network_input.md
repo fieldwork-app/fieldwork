@@ -1,6 +1,6 @@
 # Street network
 
-_Created 2026-10-19 · Updated 2026-12-04_
+_Created 2026-10-19 · Updated 2026-12-05_
 
 **An input widget.** It supplies the streets that walking-distance work is measured along: a graph
 of points joined by segments, each with a length.
@@ -30,9 +30,11 @@ collapsed. Central Equatoria and Ituri, from South Sudan's and the DRC's files, 
 gave 132,728 junctions.
 
 **A continent's extract** is read a block at a time, so its size is not what stops it: Africa's 7.98 GB, over the box
-of Haut-Uélé, Ituri, Western and Central Equatoria, gave 254,499 junctions for driving in 229 seconds in Chromium. What
-can stop it is the network itself. Walking over that box is too large for the street engine to build, and it says so,
-with the file and its size. A smaller study area, or driving, gets through.
+of Haut-Uélé, Ituri, Western and Central Equatoria, gave 254,499 junctions for driving in 229 seconds in Chromium.
+Walking over that box is too large for the street engine to build at once. It is then built with every node kept and
+its chains collapsed by Fieldwork, or, where that is too large too, in parts joined where they share OpenStreetMap
+nodes: 623,275 junctions in 327 seconds. Built that way, nearby junctions are not merged as the engine merges them, and
+the network's source says so. A network this size takes a few hundred megabytes of the browser's storage.
 
 **Read Overture Maps transportation.** Overture's roads for the study area and its margin, read from
 Overture's files on Amazon S3. Its catalogue at stac.overturemaps.org says which files cover the
@@ -179,8 +181,9 @@ the border.
 
 A published extract was loaded whole and had to fit the street engine's 4 GB, so Africa's 7.98 GB extract could not be
 read over any study area. It is now read a block at a time where it sits, and only the roads with a node in the study
-area's box, with those nodes, go to the engine, which builds the same network from them. A failure names the file and
-its size.
+area's box, with those nodes, go to the engine, which builds the same network from them. A network too large for the
+engine at once is built with every node kept, in parts where needed, and joined. A failure names the file and its
+size.
 
 ### 2026-12-04 · Overture Maps and Microsoft's road detections (0.16.0)
 
