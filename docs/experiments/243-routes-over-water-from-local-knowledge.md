@@ -143,8 +143,8 @@ way across the border by water.
   Geoportal), 2 modelled: a line through the lake that joins the Semliki at its south end and the Albert Nile at its
   north. Each port is joined to it by one modelled link (Kasenyi 13.1 km, Mahagi 9.9 km). The three links that change
   country do so along that line, not between landings.
-- **No Kasenyi to Ntoroko crossing.** Along the network, Kasenyi to Mahagi is 195.8 km, where the two are about 85 km
-  apart. From Kasenyi the network reaches Masindi port (417.8 km), Jinja (651.7 km) and Juba (598.8 km): it follows the
+- **No Kasenyi to Ntoroko crossing.** Along the network, Kasenyi to Mahagi is 195.8 km, where the two are 121.7 km
+  apart in a straight line. From Kasenyi the network reaches Masindi port (417.8 km), Jinja (651.7 km) and Juba (598.8 km): it follows the
   water past Murchison Falls and the Nile's rapids, which no boat passes. A link says water joins, not that it can be
   travelled.
 - **Road meets water:** each port has a modelled link to the nearest road, Kasenyi 348 m and Mahagi 918 m, marked
