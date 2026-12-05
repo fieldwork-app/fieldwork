@@ -38,6 +38,7 @@ export interface Thinned {
 
 /* ---------- reading ---------- */
 
+const CUT_OFF='This .osm.pbf is damaged: a number in it ends inside the field that holds it, so it is not read on.';
 /** A protobuf cursor over one decoded block. A class with two numeric fields, so the hot loops stay monomorphic. */
 class Pb {
   i:number;end:number;
@@ -45,13 +46,14 @@ class Pb {
   varint():number{
     const b=this.b;let x=b[this.i++]!;if(x<0x80)return x;
     let r=x&0x7f,s=128;
-    do{x=b[this.i++]!;r+=(x&0x7f)*s;s*=128;}while(x&0x80);
+    // A number cut off mid-way is refused rather than read on into the next field (review of PR #22).
+    do{if(this.i>=this.end)throw new Error(CUT_OFF);x=b[this.i++]!;r+=(x&0x7f)*s;s*=128;}while(x&0x80);
     return r;
   }
   /** An int64 that may be negative, which protobuf writes as ten bytes: read exactly, through BigInt. */
   int64():number{
     const b=this.b;let r=0n,s=0n,x:number;
-    do{x=b[this.i++]!;r|=BigInt(x&0x7f)<<s;s+=7n;}while(x&0x80);
+    do{if(this.i>=this.end)throw new Error(CUT_OFF);x=b[this.i++]!;r|=BigInt(x&0x7f)<<s;s+=7n;}while(x&0x80);
     return Number(BigInt.asIntN(64,r));
   }
   skip(wire:number):void{
@@ -65,8 +67,13 @@ class Pb {
 }
 const unzig=(v:number)=>v%2?-(v+1)/2:v/2;
 
-const FORMAT_MAX_BLOCK=32*1024*1024;
+/** The format's own limits (wiki.openstreetmap.org/wiki/PBF_Format): a block header under 64 KiB, a block under
+ *  32 MiB. Checked before anything is set aside, so a file that is not an .osm.pbf costs nothing to refuse. */
+const FORMAT_MAX_BLOCK=32*1024*1024,FORMAT_MAX_HEADER=64*1024;
 async function inflate(bytes:Uint8Array,declared:number|null):Promise<Uint8Array>{
+  if(declared!==null&&declared>FORMAT_MAX_BLOCK)throw new Error(`A data block of this .osm.pbf declares `
+    +`${declared.toLocaleString('en')} bytes uncompressed, more than the format's 32 MiB. The file is damaged, or not what `
+    +'it says it is, so it is not read.');
   const most=declared??FORMAT_MAX_BLOCK;
   const reader=new Blob([bytes as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
   const out=new Uint8Array(most);let total=0;
@@ -98,11 +105,15 @@ async function*blobs(file:Blob,window:number,only?:readonly BlobAt[]):AsyncGener
     await read(at,4);
     const view=new DataView(buffer.buffer,buffer.byteOffset+at-base,4);
     const length=view.getUint32(0);
+    if(length===0||length>FORMAT_MAX_HEADER)throw new Error('This file is not an .osm.pbf: it does not begin as one, with '
+      +'a block header of under 64 KiB. Choose the .osm.pbf extract itself.');
     await read(at,4+length);
     const p=new Pb(buffer,at-base+4,at-base+4+length);let kind='',dataSize=0;
     while(p.i<p.end){const tag=p.varint(),f=tag>>>3,w=tag&7;
       if(f===1&&w===2){const n=p.varint();kind=new TextDecoder().decode(buffer.subarray(p.i,p.i+n));p.i+=n;}
       else if(f===3&&w===0)dataSize=p.varint();else p.skip(w);}
+    if(dataSize>FORMAT_MAX_BLOCK)throw new Error(`A block of this .osm.pbf is ${dataSize.toLocaleString('en')} bytes, more than `
+      +'the format\'s 32 MiB. The file is damaged, or not what it says it is, so it is not read.');
     return {kind,dataAt:at+4+length,dataSize};
   };
   if(only){
@@ -201,8 +212,10 @@ class Grow {
 /** A coarse membership test before the binary search: one bit per 256 node ids. */
 class Buckets {
   bits=new Uint8Array(1<<16);
-  add(id:number){const k=Math.floor(id/256),byte=k>>>3;if(byte>=this.bits.length){let c=this.bits.length*2;while(c<=byte)c*=2;const nb=new Uint8Array(c);nb.set(this.bits);this.bits=nb;}this.bits[byte]!|=1<<(k&7);}
-  has(id:number){const k=Math.floor(id/256),byte=k>>>3;return byte<this.bits.length&&(this.bits[byte]!&(1<<(k&7)))!==0;}
+  // IDS BELOW ZERO, as an editor gives nodes not yet uploaded, are kept apart: as bits they set aside half a gigabyte.
+  below=new Set<number>();
+  add(id:number){if(id<0){this.below.add(id);return;}const k=Math.floor(id/256),byte=k>>>3;if(byte>=this.bits.length){let c=this.bits.length*2;while(c<=byte)c*=2;const nb=new Uint8Array(c);nb.set(this.bits);this.bits=nb;}this.bits[byte]!|=1<<(k&7);}
+  has(id:number){if(id<0)return this.below.has(id);const k=Math.floor(id/256),byte=k>>>3;return byte<this.bits.length&&(this.bits[byte]!&(1<<(k&7)))!==0;}
 }
 function find(ids:Float64Array,id:number):number{
   let lo=0,hi=ids.length-1;
