@@ -236,10 +236,14 @@
    "migrationFrom": [],
    "replacementCandidate": "urn:fieldwork:widget:clip_points_to_area"
   },
-  "deduplicate_points": {
+  "deduplicate_records": {
    "version": "0.6.0",
    "released": "2026-12-05",
    "changes": [
+    {
+     "kind": "changed",
+     "description": "Renamed from deduplicate_points: it deduplicates the rows of a table as well as points, as its title, Deduplicate records, has said since 2026-11-02. A saved workflow naming deduplicate_points is read as deduplicate_records, its settings and decisions unchanged."
+    },
     {
      "kind": "changed",
      "description": "Rows of one table: the identifying columns can be matched setting aside case and punctuation, so one title written two ways is one block. A row with nothing in any identifying column is not compared, and is counted: two works with no title were one block, and 53 made 1,378 pairs."

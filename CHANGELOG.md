@@ -28,6 +28,8 @@ shown in a local build is not a claim that it has been published.
   standard Inspector.
 - **Deduplicate records matches a table's rows setting aside case and punctuation**, if chosen, and no longer pairs
   rows with nothing in their identifying columns (0.6.0).
+- **Deduplicate records is saved as `deduplicate_records`**, since it compares rows of one table as well as points; a
+  workflow saved with `deduplicate_points` opens with the new name, its settings and decisions kept (0.6.0).
 - **Find literature leaves a missing title empty**, where it wrote "(no title)" (0.4.3); Appraise works lists such a
   work as No title given (0.5.1).
 

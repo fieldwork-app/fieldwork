@@ -204,7 +204,7 @@
    "rung": "parity only"
   },
   {
-   "nodeType": "deduplicate_points",
+   "nodeType": "deduplicate_records",
    "exampleUses": [],
    "exampleUseCount": 0,
    "lab": "parity",

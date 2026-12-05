@@ -1,11 +1,15 @@
 # Deduplicate records
 
-_Created 2026-10-21 · Updated 2026-11-30_
+_Created 2026-12-05 · Updated 2026-12-05_
 
-**A comparison.** It takes two or more point layers from different sources, finds the records that
-are the same place, and merges the pairs that agree. The pairs it is unsure about it gives to you.
+**A comparison.** It finds records that are the same thing entered more than once: rows of one table, such as the
+works a literature search returns, or points from two or more sources that are the same place. It merges the pairs
+that agree, and gives you the pairs it is unsure about.
 
 ## What it does
+
+**The records are** sets which form it takes: **Points, in two or more sources**, described first, or **Rows of one
+table**, described after.
 
 Two sources over one study area draw the same hospital twice. A count of facilities is then wrong
 by however many of those there are, and no amount of care downstream fixes it, because nothing
@@ -40,8 +44,10 @@ it came second: keeping the first row of a pair that disagrees would silently de
 
 ## What you connect
 
-Two or more **point** layers, each from a different source. One layer has nothing to compare with,
-so two is the floor rather than the shape; use **Add point input** for a third and a fourth.
+For **Rows of one table**: one table, such as Find literature's works.
+
+For **Points, in two or more sources**: two or more **point** layers, each from a different source. One layer has
+nothing to compare with, so two is the floor rather than the shape; use **Add point input** for a third and a fourth.
 
 ## How to use it
 
@@ -125,6 +131,11 @@ agrees with another missing value. This widget adds the spatial comparison and t
 thresholds licence.
 
 ## History
+
+### 2026-12-05 · Renamed Deduplicate records (0.6.0)
+
+The widget was saved as `deduplicate_points`; it is now `deduplicate_records`, since it also compares rows of one
+table. A saved workflow with the old name opens with the new one, its settings and decisions kept.
 
 ### 2026-12-05 · Matched setting aside case and punctuation (0.6.0)
 

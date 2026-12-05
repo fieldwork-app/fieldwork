@@ -853,50 +853,53 @@
    ]
   },
   {
-   "id": "urn:fieldwork:widget:deduplicate_points",
-   "nodeType": "deduplicate_points",
+   "id": "urn:fieldwork:widget:deduplicate_records",
+   "nodeType": "deduplicate_records",
    "currentVersion": "0.6.0",
    "releases": [
     {
      "version": "0.1.0",
-     "path": "widgets/releases/deduplicate_points/0.1.0.json",
+     "path": "widgets/releases/deduplicate_records/0.1.0.json",
      "sha256": "8385fa43aeb14d2a9e256301462704c368e72f5cd458acfb3cb3fe0d79edf4a7"
     },
     {
      "version": "0.2.0",
-     "path": "widgets/releases/deduplicate_points/0.2.0.json",
+     "path": "widgets/releases/deduplicate_records/0.2.0.json",
      "sha256": "46bec9637d0e9e71e448608176701343ae13484a63f9418fc6cd4c89df1de85b"
     },
     {
      "version": "0.3.0",
-     "path": "widgets/releases/deduplicate_points/0.3.0.json",
+     "path": "widgets/releases/deduplicate_records/0.3.0.json",
      "sha256": "9bc9780b5879392a9c296f196b0ca1dc7ea23f4e9ea89375ff84d5040b936bf2"
     },
     {
      "version": "0.3.1",
-     "path": "widgets/releases/deduplicate_points/0.3.1.json",
+     "path": "widgets/releases/deduplicate_records/0.3.1.json",
      "sha256": "fd6d70b0675bd35ed7c8536a15d91a1e7ccac18cb421bda4659df0ea1ec1859b"
     },
     {
      "version": "0.4.0",
-     "path": "widgets/releases/deduplicate_points/0.4.0.json",
+     "path": "widgets/releases/deduplicate_records/0.4.0.json",
      "sha256": "b5030b5fee806bfd0d652c9feab8c2fdf38615a617e5f50fe9179ae8b57e3f2f"
     },
     {
      "version": "0.4.1",
-     "path": "widgets/releases/deduplicate_points/0.4.1.json",
+     "path": "widgets/releases/deduplicate_records/0.4.1.json",
      "sha256": "16d49f38341687cef96b35143c6afbc424e7df96a8ac672260ce19776a118623"
     },
     {
      "version": "0.5.0",
-     "path": "widgets/releases/deduplicate_points/0.5.0.json",
+     "path": "widgets/releases/deduplicate_records/0.5.0.json",
      "sha256": "9385a5a5c5cc2515f6248208ce39505879ec0791ad2844b54bf0594674f9d36d"
     },
     {
      "version": "0.6.0",
-     "path": "widgets/releases/deduplicate_points/0.6.0.json",
-     "sha256": "21fcb3b677c4201cbd08c0989c7f28dcecf23c2104471b7a95a8c04c6cdd6821"
+     "path": "widgets/releases/deduplicate_records/0.6.0.json",
+     "sha256": "2a31d088eb9d58ade95ced24c263f533c4faaf9677073b393af83f25c9e430e4"
     }
+   ],
+   "previousNodeTypes": [
+    "deduplicate_points"
    ]
   },
   {

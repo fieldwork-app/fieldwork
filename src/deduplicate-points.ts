@@ -220,7 +220,7 @@ export function deduplicatePoints(layers:PointLayer[],params:DeduplicateParams,d
     merged,inputCount:records.length};
 }
 
-export function deduplicateReceipt(node:WorkflowNode<'deduplicate_points'>,result:DeduplicateResult,
+export function deduplicateReceipt(node:WorkflowNode<'deduplicate_records'>,result:DeduplicateResult,
   runId:string,sourceNodeIds:string[]):Receipt{
   const p=node.params;
   const entity=`urn:fieldwork:run:${runId}:output:${node.id}`,activity=`${entity}:activity`;
@@ -256,7 +256,7 @@ export function deduplicateReceipt(node:WorkflowNode<'deduplicate_points'>,resul
 
 /** The table form's receipt: the same vocabulary, with the blocking columns where the distance was,
  *  and every row removed named, so nothing leaves a table without saying which. Experiment 164. */
-export function deduplicateTableReceipt(node:WorkflowNode<'deduplicate_points'>,
+export function deduplicateTableReceipt(node:WorkflowNode<'deduplicate_records'>,
   result:import('./deduplicate-table.js').TableDeduplicateResult,runId:string,sourceNodeId:string):Receipt{
   const p=node.params;
   const entity=`urn:fieldwork:run:${runId}:output:${node.id}`,activity=`${entity}:activity`;

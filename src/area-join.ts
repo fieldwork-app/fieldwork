@@ -32,11 +32,11 @@ const codes=(u:{code?:string})=>u.code?[u.code,...(ALPHA2.has(u.code)?[ALPHA2.ge
  *  **It is a keyed join and not a linkage.** Every comparison here is equality after
  *  normalisation. There is no similarity, no threshold and no review band — if two names differ
  *  by more than punctuation this says so rather than guessing, and the practitioner fixes the
- *  data or declares a synonym. The graded machinery exists next door in `deduplicate_points` and
+ *  data or declares a synonym. The graded machinery exists next door in `deduplicate_records` and
  *  is not reached for until an example needs it. */
 
 /** The ways a keyed join fails, as a closed set. Borrowed in shape from the record-linkage
- *  contracts this project already took `deduplicate_points`'s blocking and banding from: a join
+ *  contracts this project already took `deduplicate_records`'s blocking and banding from: a join
  *  that reports only "matched N of M" tells a practitioner nothing they can act on, and each of
  *  these names a different thing to go and fix. */
 export type AreaJoinCode=

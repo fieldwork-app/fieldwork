@@ -56,3 +56,17 @@ test('a rename runs before a retirement refuses, so the refusal names the right 
     return true;
   });
 });
+
+test('a saved Deduplicate records step, typed deduplicate_points before 0.216, opens with its decisions (2026-12-05)', ()=>{
+  const table={kind:'data-table',keys:['work','title'],valueField:'year',rows:[{key:{work:'w1',title:'A'},value:2021}],rowCount:1,missingValueCount:0};
+  const decisions=[{key:'t:1|t:2',decision:'match',keep:'a',signature:'s',reason:'one work twice'}];
+  const w=validateWorkflow(workflow([
+    {id:'t',type:'table_input',x:0,y:0,params:{label:'Works',keys:['work','title'],valueField:'year',data:table}},
+    {id:'d',type:'deduplicate_points',x:10,y:10,params:{label:'One row per work',format:'table',blockColumns:['title'],nameField:'name',
+      nameMatch:'exact',fuzzyThreshold:0.88,blockDistanceM:500,nearDistanceM:50,matchThreshold:2,reviewThreshold:1,decisions}}],
+    [{id:'e1',from:'t',to:'d',port:'records'}]));
+  const node=w.nodes.find(n=>n.id==='d');
+  assert.equal(node.type,'deduplicate_records');
+  assert.deepEqual(node.sourceMigration,{fromType:'deduplicate_points',version:'1'});
+  assert.deepEqual(node.params.decisions,decisions,'the decisions a person made survive the rename');
+});

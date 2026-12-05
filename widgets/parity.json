@@ -450,7 +450,7 @@
       "checkedThrough": "urn:fieldwork:widget:apply_ruleset"
     },
     {
-      "widget": "urn:fieldwork:widget:deduplicate_points",
+      "widget": "urn:fieldwork:widget:deduplicate_records",
       "coversRelease": "0.5.0",
       "check": "26-deduplicate",
       "result": "content/results/check-26-deduplicate.json",

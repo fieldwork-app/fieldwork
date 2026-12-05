@@ -166,7 +166,7 @@ export interface RelateGap {key:string; rows:number}
  *  Settled 2026-10-28 on the practitioner's point that the join is a decision with downstream
  *  consequences and not a detail: *"What the user decides to do after that has downstream
  *  consequences."* So where anything is unmatched this is required, and the shape is
- *  `deduplicate_points`' review decision rather than a parameter -- a judgement recorded together
+ *  `deduplicate_records`' review decision rather than a parameter -- a judgement recorded together
  *  with a signature of the data it was made about, so editing the data or changing the comparison
  *  lapses it instead of letting a stale answer ride on changed rows.
  *
@@ -238,7 +238,7 @@ const DEFAULT_NORMALISATION='fuzzy' as const;
 
 /** A signature of the gap a declaration was made about. Covers the comparison too, because
  *  changing it changes which rows are in the gap, and a decision made about nine missing keys is
- *  not a decision about none. The device `deduplicate_points` uses, for the same reason. */
+ *  not a decision about none. The device `deduplicate_records` uses, for the same reason. */
 export function gapSignature(gaps:RelateGap[],normalisation:'exact'|'fuzzy'):string{
   return signatureDigest(legacyGapSignature(gaps,normalisation));
 }

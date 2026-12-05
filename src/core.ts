@@ -200,7 +200,7 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   slr_site_assignment:{title:'Assign projection site',group:'Spatial operations',icon:'⊕',color:'teal',description:'Assign each point its nearest published projection site and record the distance',inputs:[['points','points'],['sites','points'],['projections','table']],output:'table'},
   slr_threshold_comparison:{title:'Compare level to elevation',group:'Comparisons and checks',icon:'⋚',color:'purple',description:'Compare one projected change against a supplied elevation on a stated datum',inputs:[['assignments','table']],output:'decisions'},
   reproject:{title:'Reproject points',group:'Spatial operations',icon:'⇄',color:'blue',description:'Retired: connect the points to a Table and choose coordinates in metres',inputs:[['points','points']],output:'points'},
-  deduplicate_points:{title:'Deduplicate records',group:'Comparisons and checks',icon:'⧉',color:'purple',
+  deduplicate_records:{title:'Deduplicate records',group:'Comparisons and checks',icon:'⧉',color:'purple',
     description:'Find records that are the same, in two point sources or within one table, and merge the ones that agree',
     inputs:[['points','points'],['points_2','points'],['records','table']],output:'points'},
   // THE MASK IS A STUDY AREA OR A POLYGON LAYER (2026-11-24). Both ports are always offered, so connecting one is
@@ -429,7 +429,7 @@ export function outputOf(node:WorkflowNode):PortType|null{
   // street network and the facility search will take; kept apart, they are a layer you can see the overlaps in.
   if(node.type==='buffer_point')return node.params.yields==='polygons'?'polygons':'area';
   if(node.type==='apply_ruleset')return node.params.ruleset?.output??null;
-  if(node.type==='deduplicate_points'&&node.params.format==='table')return 'table';
+  if(node.type==='deduplicate_records'&&node.params.format==='table')return 'table';
   // THE OUTPUT FOLLOWS THE INPUT (experiment 205): satellite files give a table of places by period; a raster over areas
   // gives the areas, each with its total; a raster at points, the points with their values.
   if(node.type==='sample_raster')return node.params.source==='satellite-files'?'table':node.params.over==='areas'?'polygons':'points';
@@ -620,8 +620,8 @@ export function nodeInputs(node:WorkflowNode):[string,PortType][]{
   // `network` and none of them was an output, so a downloaded network could not be seen.
   // Deduplication compares ACROSS sources, so two layers is its floor rather than its shape: a
   // practitioner with OSM, Overture and HDX over one area has three.
-  if(node.type==='deduplicate_points'&&node.params.format==='table')return [['records','table']];
-  if(node.type==='deduplicate_points')
+  if(node.type==='deduplicate_records'&&node.params.format==='table')return [['records','table']];
+  if(node.type==='deduplicate_records')
     return Array.from({length:Math.max(2,Math.min(MAX_POINT_LAYERS,node.params.pointInputCount??2))},
       (_,i)=>[pointPort(i),'points']) as [string,PortType][];
   // EVERY PORT A TABLE CAN SHOW, ALWAYS -- the same change `map_output` took above, and for the
@@ -1123,7 +1123,7 @@ export function validateWorkflow(raw:unknown):Workflow {
     if(n.type==='detect_unusual_counts'){if(typeof n.params.label!=='string'||!n.params.label.trim()||n.params.label.length>100)throw new Error('Name the detection using 1–100 characters.');detectSettings(n.params);}
     if(n.type==='append_rows'&&n.params.valuesAs!==undefined&&(typeof n.params.valuesAs!=='string'||!n.params.valuesAs.trim()))throw new Error('Name the value column the tables are stacked under, or leave each its own.');
     if(n.type==='append_rows'&&n.params.tableCount!==undefined&&(!Number.isInteger(n.params.tableCount)||n.params.tableCount<2))throw new Error('Append rows stacks two tables or more.');
-    if((n.type==='map_output'||n.type==='table_output'||n.type==='deduplicate_points')&&n.params.pointInputCount!==undefined&&(!Number.isInteger(n.params.pointInputCount)||n.params.pointInputCount<1||n.params.pointInputCount>MAX_POINT_LAYERS))throw new Error(`Use 1–${MAX_POINT_LAYERS} point input ports.`);
+    if((n.type==='map_output'||n.type==='table_output'||n.type==='deduplicate_records')&&n.params.pointInputCount!==undefined&&(!Number.isInteger(n.params.pointInputCount)||n.params.pointInputCount<1||n.params.pointInputCount>MAX_POINT_LAYERS))throw new Error(`Use 1–${MAX_POINT_LAYERS} point input ports.`);
     if(n.type==='space_time_scan')validateScanParams(n.params as never);
     // THE ARRANGEMENT AND THE POLYGON INPUTS, checked as they arrive (Map's manual, History: panels; Collect polygon layers retired).
     if((n.type==='point_input'||n.type==='table_input')&&(n.params as {edits?:unknown}).edits!==undefined&&!validEdits((n.params as {edits?:unknown}).edits))
@@ -1163,7 +1163,7 @@ export function validateWorkflow(raw:unknown):Workflow {
     ports.add(key);
   }
   const visited=new Set(), stack=new Set();
-  for(const n of w.nodes.filter(n=>(n.type==='map_output'||n.type==='table_output'||n.type==='deduplicate_points'))){const sources=w.edges.filter(e=>e.to===n.id&&isPointPort(e.port)).map(e=>e.from);if(new Set(sources).size!==sources.length)throw new Error('Connect each point source once per operation.');}
+  for(const n of w.nodes.filter(n=>(n.type==='map_output'||n.type==='table_output'||n.type==='deduplicate_records'))){const sources=w.edges.filter(e=>e.to===n.id&&isPointPort(e.port)).map(e=>e.from);if(new Set(sources).size!==sources.length)throw new Error('Connect each point source once per operation.');}
   function visit(id:string) {if(stack.has(id)) throw new Error('Workflow cycles are not supported. Keep inference inside the rule node.');if(visited.has(id))return;stack.add(id);w.edges.filter(e=>e.to===id).forEach(e=>visit(e.from));stack.delete(id);visited.add(id);}
   w.nodes.forEach(n=>visit(n.id));
   if(w.outputId && !w.nodes.some(n=>n.id===w.outputId && ['output','map_output','table_output','chart_output','comparison_map'].includes(n.type))) throw new Error('Selected output does not exist.');

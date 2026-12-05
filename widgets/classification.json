@@ -90,7 +90,7 @@
       "retired": true
     },
     {
-      "nodeType": "deduplicate_points",
+      "nodeType": "deduplicate_records",
       "classification": "standard"
     },
     {

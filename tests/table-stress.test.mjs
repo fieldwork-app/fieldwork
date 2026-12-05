@@ -192,9 +192,9 @@ test('Rate: a denominator of zero gives no rate and says so, rather than a refus
 test('Deduplicate records: two rows blank in a compared column wait for a person rather than being merged',async()=>{
   const params={label:'Dedupe',format:'table',nameField:'name',blockColumns:['district'],compareColumns:[],nameMatch:'fuzzy',fuzzyThreshold:0.88,
     blockDistanceM:500,nearDistanceM:50,matchThreshold:2,reviewThreshold:1,decisions:[]};
-  const blank=await one(T(['name,district,n',',North,1',',North,1','St Anne,South,1'],['name','district'],'n'),'n','deduplicate_points',params,'records');
+  const blank=await one(T(['name,district,n',',North,1',',North,1','St Anne,South,1'],['name','district'],'n'),'n','deduplicate_records',params,'records');
   assert.equal(blank.rows.length,3);assert.match(blank.receipt.method,/0 identical on every compared column and merged, 1 awaiting a decision/);
-  const same=await one(T(['name,district,n','Mercy Clinic,North,1','Mercy  clinic,North,1'],['name','district'],'n'),'n','deduplicate_points',params,'records');
+  const same=await one(T(['name,district,n','Mercy Clinic,North,1','Mercy  clinic,North,1'],['name','district'],'n'),'n','deduplicate_records',params,'records');
   assert.equal(same.rows.length,1);
 });
 
