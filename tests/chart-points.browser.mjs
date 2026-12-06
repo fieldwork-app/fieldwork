@@ -70,3 +70,26 @@ test('each of the four forms is chosen in Configure…, drawn in Results, and of
   await expect(preview.locator('select')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+/** THE WRITE-UP DRAWS THE FORM, NOT ITS TABLE (experiment 244, 2026-12-06): the four forms reached Notes, every draft and
+ *  the gallery as the table behind them, since the write-up drew a chart only from bars. Found by laying the charts
+ *  worked example out as a gallery. */
+test('each of the four forms is drawn in Notes as the chart, not as its table',async({page})=>{
+  test.setTimeout(180_000);
+  const errors=collectPageErrors(page);
+  const settings={dots:{along:'date',colourBy:'satellite'},strip:{rows:'place'},heatmap:{rows:'place',along:'date',oneAtATime:'satellite'},
+    xy:{pairBy:'satellite',pairX:'terra',pairY:'aqua',matchOn:['place','date']}};
+  const four={...flow,name:'Four forms',nodes:[flow.nodes[0],...Object.entries(settings).map(([form,points],i)=>
+    ({id:form,type:'chart_output',x:320,y:100+i*120,params:{label:`As ${form}`,figure:form,points}}))],
+    edges:Object.keys(settings).map((form,i)=>({id:`e${i}`,from:'temps',to:form,port:'records'}))};
+  await page.goto('/?example=blank');
+  await page.locator('#workflow-file').setInputFiles({name:'four.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(four))});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:30000});
+  await page.locator('[data-view="notes"]').click();
+  // Each form's description note carries its figure: four charts, and none of them the table.
+  await expect(page.locator('#notes-view .notes-figure[data-figure="chart"]')).toHaveCount(4,{timeout:30000});
+  await expect(page.locator('#notes-view .notes-figure[data-figure="table"]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

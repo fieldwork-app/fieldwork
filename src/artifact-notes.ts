@@ -179,6 +179,13 @@ export function chartDescriptionNote(chart:ChartSummary,label:string|undefined,
   // "each a value in per 1,000 people" -- two prepositions and the same fact twice. Said only
   // where the chart's own caption has not already said it.
   const unit=chart.unit&&!said.includes(chart.unit)?` in ${chart.unit}`:'';
+  // EVERY ROW A MARK (experiment 244, 2026-12-06): a form that draws its rows counts its marks, and the rows it could
+  // not draw. It had said "0 bars".
+  if(chart.points){
+    const drawn=chart.points.rows.filter(r=>r.y!==null).length,absent=chart.points.absent;
+    return describes(nodeId,`${titled(label)}${said}. ${count(drawn,'mark')}, one for each row with a value`
+      +(absent?`; ${count(absent,'row with no value is','rows with no value are')} not drawn`:'')+'.');
+  }
   let text=`${titled(label)}${said}. `
     // WHAT IS DRAWN IS COUNTED: an estimate with its interval is a point and a whisker, and a line joins points; neither
     // is a bar (the practitioner, 2026-11-12, of Brazil's "7 bars, one per shift" over seven estimates).

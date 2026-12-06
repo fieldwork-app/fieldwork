@@ -1,6 +1,6 @@
 # Notes
 
-_Created 2026-11-07 · Updated 2026-11-19_
+_Created 2026-11-07 · Updated 2026-12-06_
 
 ## What it does
 

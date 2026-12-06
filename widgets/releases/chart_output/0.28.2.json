@@ -110,6 +110,10 @@
   {
    "kind": "fixed",
    "description": "Stacked bars name the count in the tooltip as the axis does; it always read \"cases\"."
+  },
+  {
+   "kind": "fixed",
+   "description": "The four forms that draw every row (every value through time, the range of each, a heat map, two numbers) are drawn in Notes, every draft and the gallery as the chart. They had reached them as the table behind the chart, with a note counting \"0 bars\"; the note now counts the marks drawn and the rows with no value."
   }
  ],
  "evidence": {

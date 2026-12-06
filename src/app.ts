@@ -5391,8 +5391,10 @@ function renderNotesView(){
     // WHO INFECTED WHOM, as Results draws it (2026-11-15: MERS's tree reached Notes as its sentence and no figure).
     const tree=(output as {kind?:string;tree?:import('./transmission-tree.js').TransmissionTree}|undefined);
     if(tree?.kind==='transmission-tree'&&tree.tree&&node)return treeSvg(tree.tree,esc,fillWords(node.params.chartTitle,figureWords())||'');
-    if(!output?.chart?.bins?.length||!node)return null;
-    if(chartRenderer(node.params)!=='vega-lite'&&!output.chart.interval&&!output.chart.panels?.length)return null;
+    // EVERY ROW A MARK is drawn too (experiment 244, 2026-12-06): a form that draws its rows has points, not bins, and
+    // reached the write-up as the table behind it.
+    if(!(output?.chart?.bins?.length||output?.chart?.points)||!node)return null;
+    if(chartRenderer(node.params)!=='vega-lite'&&!output.chart.interval&&!output.chart.panels?.length&&!output.chart.points)return null;
     const key=`${held.run.runId}:${nodeId}`,drawn=notesChartSvg.get(key);
     if(drawn!==undefined)return drawn||null;
     notesChartSvg.set(key,'<p class="muted">Drawing the chart\u2026</p>');
