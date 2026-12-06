@@ -164,5 +164,17 @@ test('in a window with room for both, the detached manual and Credentials sit si
   await page.mouse.move(hb.x+14,hb.y+hb.height/2);await page.mouse.down();
   await page.mouse.move(hb.x+14-400,hb.y+hb.height/2,{steps:8});await page.mouse.up();
   expect((await manual.boundingBox()).x,'not past the window\'s left edge').toBeGreaterThanOrEqual(0);
+  // NOR PAST THE RIGHT (the practitioner, Chrome and Safari, 2026-12-05: Credentials over the window's right edge):
+  // each, where it fits, stays wholly in the window.
+  const mh=await manual.locator('.manual-float-head').boundingBox();
+  await page.mouse.move(mh.x+14,mh.y+mh.height/2);await page.mouse.down();
+  await page.mouse.move(mh.x+14+1200,mh.y+mh.height/2,{steps:8});await page.mouse.up();
+  const m=await manual.boundingBox();
+  expect(m.x+m.width,'the manual not past the window\'s right edge').toBeLessThanOrEqual(1148);
+  const title=dialog.locator('#credential-title'),tb=await title.boundingBox();
+  await page.mouse.move(tb.x+4,tb.y+tb.height/2);await page.mouse.down();
+  await page.mouse.move(tb.x+4+1200,tb.y+tb.height/2,{steps:8});await page.mouse.up();
+  const d=await dialog.boundingBox();
+  expect(d.x+d.width,'Credentials not past the window\'s right edge').toBeLessThanOrEqual(1148);
   expect(errors).toEqual([]);
 });

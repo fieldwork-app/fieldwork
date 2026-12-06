@@ -9,8 +9,8 @@ shown in a local build is not a claim that it has been published.
   a text selection instead, and the dialog stopped following the pointer. Credentials is moved by any part that is not a
   control again.
 - **A detached manual and Credentials side by side in a smaller window.** Where neither side of the manual had room,
-  Credentials was put under it at the window's edge; the manual now moves left as far as the two need. And the manual
-  dragged past the window's edge stops there, its title within reach.
+  Credentials was put under it at the window's edge; the manual now moves left as far as the two need. Dragged, the
+  manual and Credentials each stay wholly in the window where they fit, where they ran past its left and right edges.
 
 ## 0.216.0 — 2026-12-05
 
