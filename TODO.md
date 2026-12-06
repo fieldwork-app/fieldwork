@@ -755,8 +755,11 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   offered. For the exercised options, we can confirm that the reasons for inclusion were met based on use."*): 455 of
   465 have a recorded reason, 10 none; of the 288 used, 248 meet it, 28 partly, 10 do not, 2 not judged; all 21 unused
   widgets have one. Findings `features-9` to `features-14`. **Open:** the 10 with no reason are a question for the
-  practitioner; the example defects in `features-9` (Sierra Leone's facilities step set to `PHL`, Deduplicate's unread
-  settings) wait on the practitioner's word.
+  practitioner. **`features-9` and `features-12` closed the same day:** a step keeps only the settings its form reads
+  (`src/unread-settings.ts`; `tests/examples-keep-only-read-settings.test.mjs`), the healthsites conversion no longer
+  stands in `PHL`, and six examples were rebuilt; both literature examples decide and class a few works, one type a
+  work in the journals example and any number in DR Congo Ebola. **Open:** the drafted decisions and classes, for the
+  practitioner's review.
 - **Later: the sibling repositories under fieldwork-app** (the practitioner, 2026-12-01: *"Leave siblings for now, we
   will do that later."*). The Validation Lab, the Ontology viewer and the example repositories are still under
   digital-twin-ph, and their Pages addresses work. Moving them breaks every `digital-twin-ph.github.io` link, since GitHub

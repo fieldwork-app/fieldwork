@@ -75,7 +75,7 @@ the example's span holds enough of them was not checked.
 steps. Strata in Oswego's, MERS's and Salmonella's own workflows were queued in this batch (TODO, item 7). **Closed the same
 day:** Oswego within sex, MERS within age class and Salmonella
 within sex, each in the workflow that asks the question, equal to the lab's check 58
-([237](../experiments/237-tests-inside-two-by-two.md)). The tables below are measured after that change.
+([237](../experiments/237-tests-inside-two-by-two.md)). The tables below are measured after that change, and before the changes closing features-9 and features-12.
 
 **features-4: the three examples with a Study design answer none of its questions.** South London, Salmonella and Los
 Angeles name the design (8 steps). In all 8, the note is empty and `answers`, `computations` and `table` are unset, so the
@@ -137,7 +137,14 @@ in table mode it reads only the columns to block on and compare and how to match
 Leone's Find health facilities runs from a list and returns before it reads its source, its kinds, its country, which is
 `PHL`, the Philippines, or its confidence (`src/health-facilities.ts:265`). Point data in Oswego, the rulesets and sea
 level store sequential pin IDs on imported layers where no pin is placed. Appraise works in the open-access example is
-set to one class a work, and no work is classed. Each looks exercised in the count above and is not.
+set to one class a work, and no work is classed. Each looks exercised in the count above and is not. **Closed the same
+day** (the practitioner: *"We have to fix the rest of these settings."*): a step now keeps only the settings its form
+reads, one rule (`src/unread-settings.ts`) applied when a workflow is opened and when a dialog applies; Sierra Leone's
+`PHL` came from the conversion of the retired healthsites widget, which stood it in, and no longer does. The six
+examples were rebuilt without them, and `tests/examples-keep-only-read-settings.test.mjs` fails on any example that keeps
+one (Deduplicate records 0.7.0, Find health facilities 0.6.0, Point data 0.21.0). The test found two more than the
+audit: sea level's confidence on its facilities step, which only Overture reads, in all three workflows, and its third
+workflow's pin IDs, stored in the packaged form the audit's reader missed.
 
 **features-10: some settings are used, but not for the case they were added for.** Total within groups' aggregate was
 added for South London's Dulwich assumptions, done by hand; South London has no such step. Map's class of each pin was
@@ -157,7 +164,13 @@ pump-handle date marked on the axis and points drawn for context (South London).
 
 **features-12: the literature examples never appraise.** Both stop before any work is decided, as their READMEs say, so
 the appraisal, its classes, *included only* and the decisions and classes tables are never used. They were added for
-PRISMA counts from each reviewer's decisions ([232](../experiments/232-terms-looked-up-and-appraised.md)).
+PRISMA counts from each reviewer's decisions ([232](../experiments/232-terms-looked-up-and-appraised.md)). **Closed the
+same day** (the practitioner: *"Literature should have option to be single class or multi-class per work … Exercising
+this means giving a few examples within the worked example."*): the journals example decides six works on title and
+abstract and gives each one literature type; DR Congo Ebola decides seven and classes them by what they are about, any
+number of classes a work, from a class table of its own. Both add the decisions and classes tables. The decisions and
+classes are drafted under the examples' name, *Fieldwork worked example*, for the practitioner's review. *Included
+only* and full-text decisions are still in neither.
 
 **features-13: provenance is missing where the record asks for it on every input** (`src/input-provenance.ts`, the
 practitioner, 2026-10-27). Tabular data in 4 of the 15 examples that use it, Point data in 1 of 7, Nigeria's and

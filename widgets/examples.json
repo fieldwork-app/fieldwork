@@ -170,7 +170,7 @@
       "id": "urn:fieldwork:example:oswego-1940",
       "title": "The Oswego church supper, 1940",
       "repository": "https://github.com/digital-twin-ph/example-1940-oswego-church-supper",
-      "commit": "f442fb9e950a5cdd8c269bd4c5440ae7e6b0d087",
+      "commit": "55d074c10d3181400b24d6db20719246d356c586",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-1940-oswego-church-supper",
       "licence": {
         "data": "Stated as unconfirmed public domain for the line list; geo/lycoming-church.geojson is ODbL-1.0; the arrangement is CC0-1.0",
@@ -200,8 +200,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "5dd34dfb0d63004337c07c795237e02db35b05c309edf3aae1b79efe00a03317",
-          "bytes": 36460
+          "sha256": "08ae6d529f8aa5be7065feda893f50bbb34d369de5f99f78184121d0ac90d273",
+          "bytes": 36451
         },
         {
           "path": "data/oswego-line-list.csv",
@@ -562,7 +562,7 @@
       "id": "urn:fieldwork:example:workflows-rulesets",
       "title": "Rules on synthetic data",
       "repository": "https://github.com/digital-twin-ph/example-workflows-rulesets",
-      "commit": "182f0d73aabd33a0d8d64b8838a967d07e1c2f55",
+      "commit": "221a046cbbccafa696c9253e8d2ab5d8922dd0d5",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-workflows-rulesets",
       "licence": {
         "data": "CC0-1.0",
@@ -587,8 +587,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "34527a5a88e9f2a8a0efe1a1d05809ad8b85e38e43e8f0104090606a1f1d5665",
-          "bytes": 4968
+          "sha256": "2f5291f2e88e89133059a3516531012b2b244f53d74ba8766934020bfee70580",
+          "bytes": 4893
         },
         {
           "path": "manual.json",
@@ -658,7 +658,7 @@
       "id": "urn:fieldwork:example:sierra-leone-measles",
       "title": "Measles in Sierra Leone, 2019 to 2023",
       "repository": "https://github.com/digital-twin-ph/example-2019-sierra-leone-measles",
-      "commit": "f3c5fa0ac8b5c7c40d31a546403c4972d534b33f",
+      "commit": "00fdcc2115c13b23eb3cf0e470d092b0c68ef26b",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2019-sierra-leone-measles",
       "licence": {
         "data": "Used with the Sierra Leone FETP’s agreement for distributable training materials; modified for a public teaching repository",
@@ -689,8 +689,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "855266b2d68dd73225313500a1cbd6435ff77c07a6a1442e6509b78520c3d08d",
-          "bytes": 838464
+          "sha256": "5052262a9d7d44f36adadfdf67fe9e714ba0e6b63fe3b77be1a28e7673a1f0f5",
+          "bytes": 827282
         },
         {
           "path": "manual.json",
@@ -740,7 +740,7 @@
       "id": "urn:fieldwork:example:sea-level-rise-philippines",
       "title": "Sea-level rise at Manila’s health facilities",
       "repository": "https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
-      "commit": "40b6d76e277035fa2781a502880270acf49f9625",
+      "commit": "21459d2f8f62faa38d36a7eb065dbc715a8f8347",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
       "licence": {
         "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; facilities retrieved from OpenStreetMap (ODbL 1.0) by the workflows; the study area, diagram, manual and scripts CC0 1.0",
@@ -770,8 +770,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "8ba0a9dd505b4593e71ff3f7ef85a84ed35540b7965f1b782073fdbc6be2ef4e",
-          "bytes": 779308
+          "sha256": "6a5c5ab96afeffc955e86376962c4d6e4f0730d5e4968f857c77501897b67131",
+          "bytes": 794034
         },
         {
           "path": "manual.json",
@@ -1119,20 +1119,20 @@
       "id": "urn:fieldwork:example:open-access-epi-journals-2026",
       "title": "Open-access field epidemiology, 2020 to 2025: which journals, how many a year, and where",
       "repository": "https://github.com/digital-twin-ph/example-2026-open-access-epi-journals",
-      "commit": "7cc6a8dd41e858170a19ac496a8bbacaf74d7641",
+      "commit": "2a3240db6e3f5d68b298395e8acdb079f00bb832",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-open-access-epi-journals",
       "licence": {
         "data": "mixed",
         "source": "OpenAlex, Europe PMC and PubMed Central, searched 2026-12-06 (UTC); Natural Earth 1:50m countries",
         "note": "OpenAlex's data is CC0; Europe PMC's and PubMed Central's records keep their services' terms (not reviewed); abstracts removed. The world's countries are Natural Earth's, public domain, but Gibraltar, geoBoundaries', CC BY 4.0. Scripts and text CC BY 4.0."
       },
-      "description": "25,749 open-access works on field epidemiology, outbreak investigation and field epidemiology training, 2020 to 2025, from OpenAlex, Europe PMC and PubMed Central, every page read. Counted by venue (its type, and a journal by ISSN) and by year, and by the countries of their authors' institutions mapped on the world's countries.",
+      "description": "25,749 open-access works on field epidemiology, outbreak investigation and field epidemiology training, 2020 to 2025, from OpenAlex, Europe PMC and PubMed Central, every page read. Counted by venue (its type, and a journal by ISSN) and by year, and by the countries of their authors' institutions mapped on the world's countries. Six works decided on their title and abstract and given one literature type each, to show how.",
       "carries": {
         "workflow": true,
         "data": true,
         "geography": true
       },
-      "notYet": "No work has been read or decided: Appraise works holds every work as not screened. PubMed Central's last 2,628 works were not read (it gives at most 10,000 IDs).",
+      "notYet": "Only six works have been read and decided, to show how; the rest are not screened. PubMed Central's last 2,628 works were not read (it gives at most 10,000 IDs).",
       "uses": [
         "appraise_works",
         "appraised_works_table",
@@ -1153,8 +1153,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "180e1a6a453713c3e640bb246e5f32a2bf1d1fd5cb5b3757f444692d6cd32488",
-          "bytes": 11632844
+          "sha256": "5f4f63458bb7e751714d04a7e3402b3c72b9cac599cd87257cc18442c8fc113e",
+          "bytes": 11633273
         },
         {
           "path": "data/terms.csv",
@@ -1178,20 +1178,20 @@
       "id": "urn:fieldwork:example:drc-ebola-2026",
       "title": "Ebola in DR Congo: mining sites and fruit bats",
       "repository": "https://github.com/digital-twin-ph/example-2026-drc-ebola",
-      "commit": "33ef8a3558c61e3348d9ed7ee98ff92c814e17c8",
+      "commit": "753f6c14e289209cd596e4d8a0f9873498873564",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-drc-ebola",
       "licence": {
         "data": "mixed",
         "source": "OpenAlex, Europe PMC and PubMed Central, searched 2026-12-06 (UTC)",
         "note": "OpenAlex's data is CC0; Europe PMC's and PubMed Central's records keep their services' terms (not reviewed); abstracts removed. The repository's own files CC0-1.0."
       },
-      "description": "1,283 works on Ebola, bats and mining, 2014 to 2024, from OpenAlex, Europe PMC and PubMed Central, every page read. Counted by venue, by year, and by the countries of their authors' institutions.",
+      "description": "1,283 works on Ebola, bats and mining, 2014 to 2024, from OpenAlex, Europe PMC and PubMed Central, every page read. Counted by venue, by year, and by the countries of their authors' institutions. Seven works decided on their title and abstract and classed by what they are about, any number of classes a work, to show how.",
       "carries": {
         "workflow": true,
         "data": true,
         "geography": false
       },
-      "notYet": "The literature only: the mining sites and bat records are not in the project yet. No work has been read or decided.",
+      "notYet": "The literature only: the mining sites and bat records are not in the project yet. Only seven works have been read and decided, to show how.",
       "uses": [
         "appraise_works",
         "appraised_works_table",
@@ -1205,8 +1205,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "191892520f2cf2cd924597c5e533854319012a002b8a0258bc46cb984e87c85e",
-          "bytes": 458321
+          "sha256": "413157195b887deb9085e18186118d09476c5acea59c8155713f1f7c1d1c925a",
+          "bytes": 459167
         },
         {
           "path": "data/terms.csv",
@@ -1220,8 +1220,8 @@
         },
         {
           "path": "provenance.json",
-          "sha256": "afe7badce7a2c23e0808d5ce3690d9b1b44c21779db48cae4ba8eaaac69e3187",
-          "bytes": 1287
+          "sha256": "d730085d00e241c74bac74aef0b780b558453c4bc1f9dcbfa3a32dd097ff8c92",
+          "bytes": 1697
         }
       ],
       "workflowCount": 1
