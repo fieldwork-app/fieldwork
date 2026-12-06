@@ -1,15 +1,12 @@
 # Two-by-two table
 
-_Created 2026-10-26 · Updated 2026-12-04_
+_Created 2026-10-26 · Updated 2026-12-05_
 
 **The analysis under the table.** It takes four counts — two groups by two outcomes — and reports
 the risk in each group, the risk ratio, the odds ratio and the risk difference, each naming the
 method that produced it, and, folded under them, the tests against no association. Read as **events and units at risk** instead, it reports the rate ratio.
 
 ## What it does
-
-A two-by-two is the central table of field epidemiology, and this application could draw one for
-months before it could analyse one: it showed the four counts and their margins and stopped there.
 
 On Snow's South London people, built inside the application from two of his tables:
 
@@ -25,24 +22,6 @@ On Snow's South London people, built inside the application from two of his tabl
 | **Risk ratio** | **5.35** | 3.36 to 8.53 · Katz log |
 | **Odds ratio** | **5.37** | 3.37 to 8.57 · Wald log |
 | **Risk difference** | **4.09 per 1,000** | Wald unpooled |
-
-## Why this exists, and the number to be careful about
-
-The same project carries a **rate ratio of 8.40** on Snow's houses. The risk ratio here, on his
-people, is **5.35**. Both are correct and they are 57% apart.
-
-It is tempting to say that is because one is a rate ratio and the other a risk ratio. **It is
-not.** A risk ratio over the same houses is **8.401853429780243** — the rate ratio's value exactly,
-bit for bit. Deaths per house *is* a risk when a house can hold at most one death, so the two are
-the same division. Only the intervals differ, and only in the second decimal: **6.84 to 10.32**
-from the rate ratio against **6.85 to 10.31** here.
-
-So what moves the number from 8.40 to 5.35 is the **subject being counted**: a house, or a person.
-And that is the one thing the familiar layout does not show. A reader who takes 8.40 for the risk
-ratio beside the houses table is right — and is thereby taught that the substitution is always
-safe, which it is not. Make the outcome common instead of rare and the two part company.
-
-This widget supplies the estimate. **Reading the denominator is still yours.**
 
 **The names above assume a declared cohort.** Connect a *Study design* and it decides what is
 reported. With none connected, every measure is still computed, named by its arithmetic:
@@ -111,9 +90,6 @@ A declared study design decides whether a rate ratio may be reported: a **cohort
 design the step stops and says why. With no design connected the rate ratio keeps its name, because
 events over units at risk is a rate under any design.
 
-This replaced the **Rate ratio with an interval** widget on 2026-11-05. That widget read only a Rate
-step's result; this reads the table. The numbers are the same to the last digit.
-
 **What it writes into the notes.** A Methods note gives the four cells, each formula the declared design
 reports, the numbers substituted and the interval method, and cites the method. With several exposures on one
 node the formulas are written once, in symbols. The numbers are in the step's table, which a Table output
@@ -139,13 +115,10 @@ changes until **Apply**.
 
 ### Why you name the two groups
 
-Because a table may hold more than two. Snow's people-denominated table has **three** supply
-categories: 16 of his 32 sub-districts were supplied by *both* companies. That stratum is not an
-exposure group, and it is the reason Snow's sub-district comparison could not settle the question
-and he went to the house level.
+Because a table may hold more than two.
 
 Whatever you leave out is **named on the result**, and the totals are of the two groups you chose
-rather than of the table. A stratum silently excluded is the commonest way a two-by-two misleads.
+rather than of the table.
 
 ## Reading what you get
 
@@ -161,23 +134,12 @@ can find the row you were trained to look for:
 | odds ratio · Wald log | `Odds Ratio (cross product)` |
 | risk difference · Wald unpooled | `Risk Difference (RD%)` |
 
-**Read from an earlier engine's results panel, not from a classic analysis package.** That is a sibling project whose epi
-kernel was synthesized from the original, so these are a good deduction and not a verification —
-and every estimate records which, in `conventionalLabelSource`. The receipt says `deduced`. If somebody
-reads the labels off a classic analysis package itself the source becomes `verified`, and the words may or may not
-change; that is a different claim and the field keeps the two apart.
+In the receipt, each of these labels, and each test's, is marked `deduced`: it was taken from another program's
+results, not checked against the program that first printed it. A label checked that way would be marked `verified`.
 
-`Odds Ratio (cross product)` keeps its qualifier on purpose: the same panel prints an
-`Odds Ratio (conditional MLE)` beside it, which is a different estimator. Since 0.9.0 it is computed too, as **odds
-ratio, conditional MLE**: the odds ratio at which the exposed cases expected from the margins equal those observed,
-reported twice, with Fisher's exact interval and with the mid-P one. On Snow's people it is close to the cross product;
-on a small table it is not: [[3,1],[1,3]] gives a cross product of 9 and a conditional MLE of 6.41 (0.21 to 626.24,
-Fisher exact). Under a cross-sectional design it is the prevalence odds ratio, conditional MLE.
-
-**One scale difference, stated rather than reconciled.** That panel prints the risk difference as a
-*percentage*. Snow's figure is `0.004093` here and `0.4093%` there — the same quantity on a
-different scale, and the estimate says so where the number is, so nobody reads the two screens
-side by side and concludes the implementations disagree.
+`Odds Ratio (cross product)` keeps its qualifier: the **odds ratio, conditional MLE** is a different estimator, and is
+computed too: the odds ratio at which the exposed cases expected from the margins equal those observed,
+reported twice, with Fisher's exact interval and with the mid-P one. Under a cross-sectional design it is the prevalence odds ratio, conditional MLE.
 
 ### The tests
 
@@ -197,10 +159,8 @@ people:
 **The chi-squares rest on an approximation where a cell is expected to be small.** The figure states the smallest
 expected count, the count each cell would hold were exposure and outcome unrelated, and warns below 5; Fisher's and the
 mid-P exact tests do not rest on it. Below 5 the folded section's own label says so: *Statistical tests: the smallest
-expected count is under 5, so Fisher's exact test applies*. Snow's smallest is 88.3. Where nobody is a case, or nobody is not, a margin is zero
-and each test says it has no value. The rate layout has no tests. Each test's label as the results panel prints it
-(`Chi-square - uncorrected`, `Mid-p exact`, `Fisher exact`, …) travels in the receipt as `deduced`, as the estimates'
-do. With strata, the Mantel-Haenszel chi-square and Breslow-Day join the table; with matched pairs, McNemar's and the
+expected count is under 5, so Fisher's exact test applies*. Where nobody is a case, or nobody is not, a margin is zero
+and each test says it has no value. The rate layout has no tests. With strata, the Mantel-Haenszel chi-square and Breslow-Day join the table; with matched pairs, McNemar's and the
 exact tests ([experiment 237](../experiments/237-tests-inside-two-by-two.md)).
 
 ### Strata
@@ -242,13 +202,7 @@ and then each measure twice: once as the formula, once with this run's numbers s
 
 $$\mathrm{RR} = \frac{a/(a+b)}{c/(c+d)} \qquad \mathrm{OR} = \frac{ad}{bc}$$
 
-**Why both forms.** A formula on its own restates a textbook. The same formula with your numbers
-in it lets a reader check the arithmetic without rerunning anything, which is the thing a Methods
-section is for.
-
-**Each interval method is cited, or it says no source has been read for it.** A citation here is
-read off a source or it is absent; none is written from memory, because a plausible-looking
-reference is the kind of error a reader stops checking at.
+**Each interval method is cited, or it says no source has been read for it.**
 
 | method | source |
 | --- | --- |
@@ -266,9 +220,6 @@ machined one goes on being rewritten by every run.
 
 ## What it will not do
 
-- **It will not claim agreement with another package.** These are standard methods, named honestly, with
-  labels deduced from a project built from a classic analysis package. A parity claim needs a parity suite nobody has
-  written.
 - **It will not treat an empty cell as a zero.** An empty cell is unknown, and a two-by-two
   computed as though it were zero would understate that group.
 - **It will not add half a case to make a ratio computable.** A group with no cases has no risk
@@ -283,10 +234,6 @@ machined one goes on being rewritten by every run.
   are adjusted for that column alone. No estimate here is an effect.
 - **It will not call a result significant.** The tests' p values stand beside the estimates; no threshold is applied
   and no word is put on them.
-- **It will not check that the equation it prints is the one the source paper states.** The
-  formulas in the note were read off this widget's own code, so they state what it computes. That
-  the code matches Katz and Woolf is a different question, and the computations audit that would
-  answer it is not written.
 
 ## Where it is used
 
@@ -305,8 +252,7 @@ The MERS-CoV example: *Death by sex, a two-by-two*.
 
 The tests sit in a closed **Statistical tests** section under the estimates, here and in the write-up figure, and no
 p value stands above an estimate. Where the smallest expected count is under 5, the section's label says Fisher's
-exact test applies. Fisher's p is not promoted beside the estimates, as another engine does; the reasons are in
-experiment 237. The receipt and the Methods note carry every test as before.
+exact test applies. The receipt and the Methods note carry every test as before.
 
 ### 2026-12-01 · The tests, strata and matched pairs, inside the table (0.9.0)
 
@@ -324,5 +270,4 @@ On a wide file, Configure… no longer offers the melted table's measure key, wh
 ### 2026-11-19 · What to do is the application's, not the draft's (0.8.2)
 
 With no study design connected, the table says its measures are named by their arithmetic, in the application and in a
-draft. What to do about it, connecting a study design, is said in the application only. Found by the target outputs
-audit ([audit](../audits/target-outputs-audit.md)).
+draft. What to do about it, connecting a study design, is said in the application only.

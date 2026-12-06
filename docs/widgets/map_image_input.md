@@ -1,6 +1,6 @@
 # Georeferenced map image
 
-_Created 2026-10-27 · Updated 2026-12-04_
+_Created 2026-10-27 · Updated 2026-12-05_
 
 ## What it does
 
@@ -28,8 +28,7 @@ Its output goes to a **Map**, on the `ground` port.
 ## Reading what you get
 
 The figure says which plate it drew, where it came from, and **about how many metres one of its
-pixels covers**. Snow's plate over south London, UCLA's full scan, is about 1.2 metres per pixel: zoom in and its
-print can be read. It is still ink, not a survey of the streets.
+pixels covers**.
 
 The receipt records the image's digest, its pixel size, the four bounds, that ground resolution,
 and `layerRole "context"`.
@@ -38,8 +37,7 @@ and `layerRole "context"`.
 
 - **It will not let you measure it.** The output carries its own port type, so it cannot be
   connected to Clip raster or Sample raster at all. A plate's pixels are a printer's ink: sampling
-  them returns the colour of a line, which is a number with no referent. This is the one thing the
-  widget refuses by construction rather than by warning.
+  them returns the colour of a line, which is a number with no referent.
 - **It will not join anything to what the map shows.** A boundary drawn on an 1855 plate is a
   picture of a boundary. Use a study area for the frame.
 - **It will not draw a rotated plate.** If the world file carries rotation terms, it stops and says
@@ -54,18 +52,6 @@ and `layerRole "context"`.
 ## Where it is used
 
 The South London example: Snow's Map 2 under the sub-district choropleth.
-
-## How it was checked
-
-Unit tests over the world-file reader, the bounds it derives from it, the ground resolution, and
-each refusal — a rotated world file, a flipped image, crossed corners and corners outside the
-world. A browser test places a plate under a figure and confirms it is drawn beneath the workflow's
-own layers rather than over them.
-
-What no test establishes is whether the georeference is **correct**. See
-[experiment 143](../experiments/143-a-georeferenced-plate-as-ground.md), which records that
-measuring the residual at the plate's four control points against modern boundaries is what would
-close it, and that it has not been done.
 
 ## Placing an image by matching points
 
@@ -121,7 +107,7 @@ not the image's bytes. When the workflow first runs, the image is fetched, check
 this device; a file that does not match is refused. It comes from beside the application, or from the example's own
 repository at the commit Fieldwork pins. Hagelloch's cluster map has the 1824 cadastral sheet under it this way, placed
 from the same four junctions the sheet workflow asks a learner to match. South London's choropleth and its plate as
-published have Snow's Map 2 under them this way, at 12,828 × 10,097 pixels. The workflows that ask the learner to place
+published have Snow's Map 2 under them this way. The workflows that ask the learner to place
 the image still wait for the learner to choose it.
 
 ## A scanned sheet as a GeoTIFF
@@ -133,8 +119,7 @@ Choose a `.tif` and the widget reads its tags first:
 - **Its projection**, from the tags: longitude and latitude; UTM by its code on WGS 84, NAD83 or NAD27; or a projection
   the file defines itself, polyconic, transverse Mercator, Lambert conformal or Albers, as published sheets use. NAD27 is
   carried to WGS 84 by its mean shift for the conterminous United States, good to a few metres.
-- **The part over the study area**, with a quarter of its size again on every side, redrawn north up. A sheet of 6,600
-  pixels is not decoded whole.
+- **The part over the study area**, with a quarter of its size again on every side, redrawn north up.
 
 The dialog then opens **on the file's own placement**, before any pair, and its preview over today's map draws the
 sheet's **graticule** dashed, on the sheet's own datum: the printed ticks and the sheet's edge should lie on it. Where
@@ -146,10 +131,6 @@ one, with the pairs.
 **Keep only the printed sheet** cuts the image to the sheet's printed edge in its final placement, rounded from the
 file's extent to 7½′, 15′ or 30′, so its margin covers no neighbouring sheet.
 
-USGS's *Oswego East, NY, 1943*: its tags place it 652 m east-west off its printed corners. One pair at its north-east
-corner moves it 652 m east and 11 m south, the same as measured from its pixels. *West of Texas, NY, 1943*, the sheet
-north of it, is placed correctly by its tags.
-
 ## History
 
 ### 2026-12-04 · No empty Inputs heading (0.8.2)
@@ -159,8 +140,7 @@ A step that takes no input shows no Inputs heading.
 ### 2026-11-28 · A placed image from an example's repository
 
 A worked example's placed image can now be fetched from the example's repository, by its pinned digest, when the
-workflow first runs. Before, only an image served beside the application could be. Snow's Map 2 uses it: UCLA's scan
-of 46 MB, too large to carry inside the project file. Nothing in the widget's settings changed.
+workflow first runs. Before, only an image served beside the application could be. Snow's Map 2 uses it. Nothing in the widget's settings changed.
 
 ### 2026-11-22 · Moved out of the application's main file (0.8.1)
 

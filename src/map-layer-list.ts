@@ -1,3 +1,4 @@
+import {isLinesPort} from './map-lines.js';
 import type {WorkflowNode} from './types.js';
 import {isPointPort} from './point-layers.js';
 
@@ -97,7 +98,7 @@ const KIND_BY_PORT=(port:string):LayerKind|null=>
   // polygon"*: `drawablePort` is built from this table, so a line layer was drawn on the map and listed nowhere,
   // could not be renamed, reordered, grouped or switched off, and reached no receipt. The fifth instance of the
   // failure this module's own header enumerates four of.
-  :port==='lines'?'LinesLayer'
+  :isLinesPort(port)?'LinesLayer'
   :isPointPort(port)||port==='context'||port==='decisions'?'PointsLayer'
   :null;
 
@@ -115,6 +116,7 @@ const defaultLabel=(port:string,sourceLabel?:string):string=>{
   const given=sourceLabel?.trim();
   if(given)return given.slice(0,LAYER_LABEL_LIMIT);
   if(PORT_LABEL[port])return PORT_LABEL[port];
+  if(isLinesPort(port))return `Lines ${port.replace('lines_','')}`;
   const index=port==='points'?1:Number(port.replace('points_',''));
   return Number.isFinite(index)?`Points ${index}`:port;
 };

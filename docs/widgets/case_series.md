@@ -1,6 +1,6 @@
 # Cases by period
 
-_Created 2026-11-07 · Updated 2026-12-04_
+_Created 2026-11-07 · Updated 2026-12-05_
 
 **An epidemic curve's counts.** Cases per day, week or month, or by day of the week or month of the year, by a date whose kind you state: onset, report, death,
 specimen collection, or a date of unstated kind.
@@ -47,8 +47,7 @@ week of the Monday six days before it, and every bar is labelled a day early. A 
 
 **By day of the week**, the dates are counted Monday to Sunday, all seven kept, so a weekly rhythm can be seen: a
 clinic closed on Sundays, reports filed on Mondays. It is a cycle, not a time axis, and it does not say whether the
-differences between days are more than chance. Hagelloch's 188 prodrome dates: Monday 23, Tuesday 21, Wednesday 25,
-Thursday 34, Friday 30, Saturday 27, Sunday 28.
+differences between days are more than chance.
 
 **By month of the year**, the dates are counted January to December, every year's January together, all twelve kept: a
 season across several years of data. Over less than a year it shows only the months the outbreak lasted, and a month
@@ -81,11 +80,6 @@ or month-first.
 **It will not restrict the curve to a period.** Use **Select rows by value**, a range of dates, before it.
 
 **It will not join places to dates.** Snow's map has places and no dates, and his table has dates and no places.
-
-## What this does not establish
-
-That the kind of date chosen is the one the counts were made by: that is the source's to say. And that a weekly
-count is complete: late notifications reach the last weeks after the data were taken.
 
 ## By the hour
 
@@ -123,7 +117,7 @@ the curve is then drawn as though they had never been there.
 
 ### 2026-11-22 · A blank count is not zero, and what is left out is counted (0.8.0)
 
-Found by the stress tests of the table operations. A row with an empty count made its period's total 0; it is now
+A row with an empty count made its period's total 0; it is now
 refused, saying how many rows have none, since a count is not guessed. Dates it cannot read as ISO 8601 were said to be
 excluded and counted, without the count: the sentence now gives how many, of how many, and what they held, such as
 "06/01/2026". And a date range too long to draw, which one mistyped year can make, names its first and last date.

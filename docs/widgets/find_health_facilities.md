@@ -1,6 +1,6 @@
 # Find health facilities
 
-_Created 2026-11-08 · Updated 2026-12-04_
+_Created 2026-11-08 · Updated 2026-12-05_
 
 **A source of facility points**, two ways: every facility a source records inside a study area, or the facility each
 row of a list names.
@@ -64,20 +64,14 @@ points carrying the outcome, the register's name and identifier, and the score.
 - Place anyone at home. A point is where the register places the facility.
 - Guess. A type that differs, an ambiguous name, a spelling held, an area and a name not found have no point until you decide.
 - Geocode an address or a place that is not a facility.
-
-## What this does not establish
-
-That a source records every facility that exists: an absence is not evidence of absence. That 0.88 suits every
-country's names: it was checked by hand on Sierra Leone's. That OpenStreetMap's spellings can be trusted anywhere: on
-Sierra Leone's names, 4 of 7 that could be checked against GRID3 were the wrong facility.
+- Show every facility that exists. A source records what it records: an absence is not evidence of absence.
 
 ## History
 
 ### 2026-12-04 · Overture's files from its catalogue (0.5.2)
 
 Overture Maps Places reads only the files Overture's catalogue says cover the study area, where it read the index of
-every file first. Over Bunia: 2.85 MB in 7 requests and under 3 seconds, from 44 MB in 52 requests and 8 to 12
-seconds, and the same places.
+every file first.
 
 ### 2026-11-30 · The file's own columns (0.5.1)
 
@@ -89,9 +83,6 @@ On a wide file, Configure… no longer offers the melted table's measure key, wh
 the registers**, when you are matching a list — has moved down to **Result**, beside the facilities it produces. It
 is the highlighted button until there is something, and highlighted again when what the step holds is not what the
 settings now ask for.
-
-The two used to share a row, swapping which of them looked like the thing to press. They are not the same kind of
-act: Configure… opens a dialog, and Retrieve reaches out to the source and changes what the step holds.
 
 The dialog also used to send you to retrieve "under Settings", which was not where the button was. It names Result
 now, and says to apply your settings first.

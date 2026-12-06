@@ -1164,6 +1164,11 @@ export function wideFrame(table:DataTable):WideFrame|null{
   // are separate fields (see `shownWide` in data-table.ts).
   const reading=table.wide??table.shownWide;
   if(reading&&keys.includes(reading.measureKey))return declaredFrame(table,reading.measureKey,reading.subjectKeys);
+  // ONE ROW PER RECORD, AS DECLARED (experiment 243, 2026-12-06): a table that names one key column as the key of its rows
+  // holds one record a row, so no column of it is a variable to spread. A distances table of one leg, every pin
+  // "not yet checked", was headed by that value.
+  if(table.primaryKey?.length===1&&keys.includes(table.primaryKey[0]!)
+    &&new Set(table.rows.map(r=>String(r.key[table.primaryKey![0]!]))).size===table.rows.length)return null;
   const distinct=(k:string)=>new Set(table.rows.map(r=>String(r.key[k]))).size;
   // The subject identifies a row most finely.
   const subject=[...keys].sort((a,b)=>distinct(b)-distinct(a))[0];

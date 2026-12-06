@@ -17,7 +17,10 @@ export function makeMovable(dialog:HTMLDialogElement,handle:HTMLElement,key:stri
   // WHERE IT WAS LEFT IS KEPT, and where it is shown is clamped to the window as it is now (PR #14's Copilot review):
   // a window narrowed after a drag left the title, the only way to move it back, off screen behind a modal.
   const show=({left,top}:{left:number;top:number})=>{
-    const l=Math.max(0,Math.min(left,innerWidth-160)),t=Math.max(0,Math.min(top,innerHeight-60));
+    // WHOLLY IN THE WINDOW WHERE IT FITS (the practitioner, Chrome and Safari, 2026-12-05: Credentials over the right
+    // edge); where it does not, its top left corner is, so the title can always be reached.
+    const box=dialog.getBoundingClientRect();
+    const l=Math.max(0,Math.min(left,innerWidth-box.width)),t=Math.max(0,Math.min(top,innerHeight-box.height));
     dialog.style.position='fixed';dialog.style.margin='0';dialog.style.left=`${l}px`;dialog.style.top=`${t}px`;
     return {left:l,top:t};};
   const keep=(left:number,top:number)=>placed.set(key,show({left,top}));
@@ -27,6 +30,9 @@ export function makeMovable(dialog:HTMLDialogElement,handle:HTMLElement,key:stri
   dialog.addEventListener('close',()=>removeEventListener('resize',resized),{once:true});
   handle.classList.add('dialog-handle');handle.title='Drag to move';
   const drag=(from:HTMLElement,e:PointerEvent)=>{
+    // A DRAG IS NOT A SELECTION (Verify on WebKit, 2026-12-03 to 05): WebKit began selecting the words pressed on, and the
+    // dialog stopped following the pointer. The press that starts a drag cancels the browser's own.
+    e.preventDefault();
     const box=dialog.getBoundingClientRect(),dx=e.clientX-box.left,dy=e.clientY-box.top;
     from.setPointerCapture(e.pointerId);
     from.onpointermove=m=>keep(m.clientX-dx,m.clientY-dy);

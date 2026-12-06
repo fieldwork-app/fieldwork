@@ -1,6 +1,6 @@
 # Detect unusual counts
 
-_Created 2026-11-21 · Updated 2026-12-04_
+_Created 2026-11-21 · Updated 2026-12-05_
 
 **An epidemiology widget.** It reads a table of counts per period, such as Cases by period gives, and flags each period
 whose count passes a threshold set from the series' own past. A signal says a count passed a threshold set for few
@@ -64,22 +64,6 @@ years: the weeks read, what the method expects and its upper limit.
 - **It will not read two counts for one period.** A series with two rows for a period is refused: choose the column that
   splits the series, or select one measure first.
 
-## How it was checked
-
-Against R's `surveillance` package (1.25.0) on a series with five days of excess: EARS C1 and C2 thresholds within 7e-8
-and the same signals; CUSUM's sums, bounds and signals the same. EARS C3 follows the published definition, which
-counts the current period; R's bound does not, so this step can signal a day earlier. EWMA is checked against its
-formula. Sources: Hutwagner and colleagues, J Urban Health 2003 (EARS, open at PubMed Central); Page, Biometrika 1954
-(CUSUM); Roberts, Technometrics 1959 (EWMA).
-
-Farrington flexible and historical limits are ported from `surveillance`'s own code and checked against it on seven
-years of simulated weekly counts with an outbreak: upper limits, expected counts and dispersion within 1e-7, and the
-same signals, with its defaults and with Noufaily's settings; the historical limits exactly. One behaviour of
-`surveillance` is kept so the two agree: after weighing down unusual weeks, its trend test and the prediction's spread
-use a dispersion computed from those weights rather than the model's, which keeps a trend more readily. Sources:
-Noufaily and colleagues, Statistics in Medicine 2013, and Farrington and colleagues, JRSS A 1996 (Farrington flexible);
-Stroup and colleagues, Statistics in Medicine 1989 (historical limits).
-
 ## History
 
 ### 2026-12-04 · Run and view this table, first in Result (0.4.2)
@@ -88,9 +72,8 @@ Stroup and colleagues, Statistics in Medicine 1989 (historical limits).
 
 ### 2026-12-02 · The same season in earlier years (0.4.0)
 
-Farrington flexible, with its defaults or Noufaily's settings, and the CDC's historical limits, each checked against R's
-`surveillance`. Every method, EARS, CUSUM and EWMA included, is now computed by the Rust kernel, the same checks against
-R passing; EARS's thresholds move by under 1e-7, its normal quantile now computed as R's is.
+Farrington flexible, with its defaults or Noufaily's settings, and the CDC's historical limits. Every method, EARS,
+CUSUM and EWMA included, is now computed by the Rust kernel.
 
 ### 2026-11-30 · The file's own columns (0.3.1)
 

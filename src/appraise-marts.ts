@@ -11,7 +11,7 @@ const n=(x:number)=>x.toLocaleString('en');
 /** THE MARTS: one fixed shape each, read by the table steps that exist (experiment 232, 2026-11-30). */
 export type Mart='authors'|'countries'|'journal-year'|'decisions'|'classes';
 export const MART_NAMES:Record<Mart,string>={authors:'One row per author of a work',countries:'One row per country of a work',
-  'journal-year':'Works by journal and year',decisions:'Every decision, with who and when',
+  'journal-year':'Works by venue and year',decisions:'Every decision, with who and when',
   classes:'One row per class of a work'};
 
 export function martTable(node:WorkflowNode<'appraised_works_table'>,input:DataTable,runId:string,sourceNodeId:string):{value:DataTable;receipt:Receipt}{
@@ -55,18 +55,29 @@ export function martTable(node:WorkflowNode<'appraised_works_table'>,input:DataT
       record:{one:'work in a country',many:'works in a country'},columns:{country:{label:'Country',origin:'practitioner',confirmed:false,
         description:'ISO 3166-1 alpha-2 code of the country of an author’s institution, as the source stated it.'}}};
   }else if(mart==='journal-year'){
-    const counts=new Map<string,{issn:string;journal:string;year:string;works:number}>();
-    for(const row of input.rows){const k=String(row.key.work??'');
+    // ONE TABLE, THE TYPES ITS FIRST KEYS (0.217; the practitioner, 2026-12-01: "One table"): journals and the rest,
+    // preprint servers, repositories and works naming no venue, add up to the works.
+    type Held={venue_type:string;work_type:string;issn:string;journal:string;year:string;works:number};
+    const counts=new Map<string,Held>();
+    for(const row of input.rows){
+      const venue_type=String(row.key.venue_type??''),work_type=String(row.key.work_type??'');
       const issn=String(row.key.issn??''),journal=String(row.key.journal??'')||String(row.key.venue??''),year=String(row.key.year??'');
-      const id=`${issn||journal}\u0000${year}`;const held=counts.get(id)??{issn,journal,year,works:0};held.works++;counts.set(id,held);void k;}
+      const id=[venue_type,work_type,issn||journal,year].join('\u0000');
+      const held=counts.get(id)??{venue_type,work_type,issn,journal,year,works:0};held.works++;counts.set(id,held);}
     const rows=[...counts.values()].sort((a,b)=>b.works-a.works||a.journal.localeCompare(b.journal)||a.year.localeCompare(b.year))
-      .map(c=>({key:{issn:c.issn,journal:c.journal,year:c.year},value:c.works}));
+      .map(c=>({key:{venue_type:c.venue_type,work_type:c.work_type,issn:c.issn,journal:c.journal,year:c.year},value:c.works}));
     const noIssn=input.rows.filter(r=>!r.key.issn).length;
-    counted.push(['fw:workCount',input.rows.length],['fw:withoutIssnCount',noIssn]);
-    lines.push(`${n(input.rows.length)} works in ${n(rows.length)} journal-years, a journal by its ISSN where it has one, by its name where not`
-      +(noIssn?` (${n(noIssn)} works, so one journal spelled two ways may count twice there)`:'')+'.');
-    table={kind:'data-table',keys:['issn','journal','year'],valueField:'works',rows,rowCount:rows.length,missingValueCount:0,
-      numericKeys:{year:'year'},columns:{works:{label:'Works',unit:'works',origin:'practitioner',confirmed:false,description:'The works in this journal that year.'}}};
+    const untyped=input.rows.filter(r=>!r.key.venue_type&&!r.key.work_type).length;
+    counted.push(['fw:workCount',input.rows.length],['fw:withoutIssnCount',noIssn],['fw:untypedWorkCount',untyped]);
+    lines.push(`${n(input.rows.length)} works in ${n(rows.length)} rows, by the venue's type and the work's type as their source stated them, `
+      +`then a journal by its ISSN where it has one, by its name where not`
+      +(noIssn?` (${n(noIssn)} works, so one venue spelled two ways may count twice there)`:'')+'.'
+      +(untyped?` ${n(untyped)} work${untyped===1?' has':'s have'} no type stated.`:''));
+    table={kind:'data-table',keys:['venue_type','work_type','issn','journal','year'],valueField:'works',rows,rowCount:rows.length,missingValueCount:0,
+      numericKeys:{year:'year'},columns:{
+        venue_type:{label:'Venue type',origin:'practitioner',confirmed:false,description:'The type of the venue as its source stated it: journal, repository…. Empty where it stated none.'},
+        work_type:{label:'Work type',origin:'practitioner',confirmed:false,description:'The type of the work as its source stated it: article, preprint…. Empty where it stated none.'},
+        works:{label:'Works',unit:'works',origin:'practitioner',confirmed:false,description:'The works of these types in this venue that year.'}}};
   }else if(mart==='classes'){
     // A ROW IS A CLASS OF A WORK (2026-12-04): a work in two classes is two rows, so counted by class each class's count
     // is its works.

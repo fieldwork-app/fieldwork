@@ -1,5 +1,5 @@
 import {geodesicMetres} from './earth.js';
-import type {Position,CandidateCondition} from './types.js';
+import type {Position,CandidateCondition,NamedCandidate} from './types.js';
 
 /** Nearest-neighbour with distance, once.
  *
@@ -29,6 +29,16 @@ export function distanceKm(a:Position,b:Position):number{
  *  it. That is the stricter reading and it is the right one here: a candidate whose evidence level
  *  is unrecorded has not met a minimum evidence level, and treating an absent attribute as
  *  satisfying a filter would quietly widen the search. */
+/** WHICH CANDIDATES A POINT NAMES (0.217): those whose column holds the value the point's column does, compared as
+ *  written, trimmed. A point naming nothing, or a name no candidate carries, gets a reason and no candidate: the
+ *  nearest is never put in its place. */
+export function namedBy<T extends {properties:Record<string,unknown>}>(point:Record<string,unknown>,candidates:T[],
+  named:NamedCandidate):{among:T[];reason?:string}{
+  const value=String(point[named.pointColumn]??'').trim();
+  if(!value)return {among:[],reason:`This point's ${named.pointColumn} is empty, so it names no candidate.`};
+  const among=candidates.filter(c=>String(c.properties[named.candidateColumn]??'').trim()===value);
+  return among.length?{among}:{among,reason:`No candidate's ${named.candidateColumn} is ${value}.`};
+}
 export function satisfies(attributes:Record<string,unknown>|undefined,conditions:CandidateCondition[]|undefined):boolean{
   if(!conditions?.length)return true;
   return conditions.every(condition=>{

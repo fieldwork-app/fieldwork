@@ -16,6 +16,7 @@
  ],
  "examplesPinned": [
   "brazil-dengue-rj-2024",
+  "drc-ebola-2026",
   "drc-street-networks",
   "los-angeles-endometrial-1976",
   "mers-korea-2015",
@@ -42,8 +43,8 @@
  "weakest": "exampleUseCount 0 and a lab check still owed. That is the bottom of the ladder and the population the pending exemption is about.",
  "note": "Derived by scripts/widget-evidence.mjs from the shipped example workflows, the node types declared for each pinned worked example in widgets/examples.json, and widgets/check-coverage.json. Never hand-edited. Use counts through a composition, because a micro_workflow node is its members. A pinned example in its own repository counts as one example use like any other, and is read from the catalogue declaration rather than from a clone, so this file does not depend on what any machine happens to have checked out. Field use is declared and empty: an empty top rung is a measurement, a missing one is a flattering omission.",
  "counts": {
-  "declared only": 4,
-  "example only": 6,
+  "declared only": 3,
+  "example only": 7,
   "parity only": 9,
   "example, lab not applicable": 11,
   "example+parity": 26,
@@ -68,11 +69,12 @@
    "nodeType": "append_rows",
    "exampleUses": [
     "brazil-dengue-rj-2024",
+    "drc-street-networks",
     "population-models-census",
     "salmonella-germany-2021",
     "snow-geoprivacy"
    ],
-   "exampleUseCount": 4,
+   "exampleUseCount": 5,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -101,9 +103,10 @@
   {
    "nodeType": "appraise_works",
    "exampleUses": [
+    "drc-ebola-2026",
     "open-access-epi-journals-2026"
    ],
-   "exampleUseCount": 1,
+   "exampleUseCount": 2,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -112,9 +115,10 @@
   {
    "nodeType": "appraised_works_table",
    "exampleUses": [
+    "drc-ebola-2026",
     "open-access-epi-journals-2026"
    ],
-   "exampleUseCount": 1,
+   "exampleUseCount": 2,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -151,6 +155,7 @@
    "nodeType": "chart_output",
    "exampleUses": [
     "brazil-dengue-rj-2024",
+    "drc-ebola-2026",
     "hagelloch",
     "hagelloch-chains",
     "hagelloch-cluster",
@@ -167,7 +172,7 @@
     "south-london-1854",
     "syndromic-surveillance-2026"
    ],
-   "exampleUseCount": 16,
+   "exampleUseCount": 17,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -206,9 +211,10 @@
   {
    "nodeType": "deduplicate_records",
    "exampleUses": [
+    "drc-ebola-2026",
     "open-access-epi-journals-2026"
    ],
-   "exampleUseCount": 1,
+   "exampleUseCount": 2,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -260,9 +266,10 @@
   {
    "nodeType": "find_literature_for_terms",
    "exampleUses": [
+    "drc-ebola-2026",
     "open-access-epi-journals-2026"
    ],
-   "exampleUseCount": 1,
+   "exampleUseCount": 2,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -284,6 +291,8 @@
    "nodeType": "group_table",
    "exampleUses": [
     "brazil-dengue-rj-2024",
+    "drc-ebola-2026",
+    "drc-street-networks",
     "hagelloch-chains",
     "hagelloch-people",
     "mers-korea-2015",
@@ -296,7 +305,7 @@
     "south-london-1854",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 12,
+   "exampleUseCount": 14,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -333,12 +342,14 @@
   },
   {
    "nodeType": "line_input",
-   "exampleUses": [],
-   "exampleUseCount": 0,
+   "exampleUses": [
+    "drc-street-networks"
+   ],
+   "exampleUseCount": 1,
    "lab": "awaiting",
    "labOwed": true,
    "fieldUse": [],
-   "rung": "declared only"
+   "rung": "example only"
   },
   {
    "nodeType": "map_image_input",
@@ -733,6 +744,7 @@
    "nodeType": "table_input",
    "exampleUses": [
     "brazil-dengue-rj-2024",
+    "drc-ebola-2026",
     "los-angeles-endometrial-1976",
     "mers-korea-2015",
     "nigeria-immunization-2024",
@@ -748,7 +760,7 @@
     "syndromic-surveillance-2026",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 15,
+   "exampleUseCount": 16,
    "lab": "awaiting",
    "labOwed": true,
    "fieldUse": [],
@@ -758,6 +770,7 @@
    "nodeType": "table_output",
    "exampleUses": [
     "brazil-dengue-rj-2024",
+    "drc-ebola-2026",
     "drc-street-networks",
     "hagelloch",
     "hagelloch-chains",
@@ -780,7 +793,7 @@
     "syndromic-surveillance-2026",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 22,
+   "exampleUseCount": 23,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],

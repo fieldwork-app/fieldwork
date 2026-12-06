@@ -2,7 +2,7 @@
 
 _Created 2026-12-05 · Updated 2026-12-05_
 
-**Status:** asked. Nothing is built. In 0.217, its trials as workflows in the street networks worked example. The questions at the end are found by trying.
+**Status:** tried. Every trial run, as workflows in the street networks worked example (2026-12-06): the letter's two journeys, Bunia to Ntoroko across the lake, the landings no dataset holds, the Wanseko ferry and the Albert Nile. No pin checked on imagery yet, and the reports not yet written up as authored notes (both moved to 0.218). The questions at the end are found by trying.
 
 ## The question
 
@@ -293,6 +293,106 @@ A journey whose legs add up to a distance and a time, every figure saying whethe
 or reported by someone; or a record of where it breaks and why. A gap a widget meets on the way goes in that widget's
 manual History and is fixed there, not here.
 
+## What the trials found, 2026-12-06
+
+Each trial is a workflow: a study area, a driving network read from a Geofabrik extract with a 250 m margin, the pins,
+one Measure distance along the streets for the road legs and one in a straight line for the flight and the boat, each
+point paired to its own end by a `pair` column, and a Map drawing both. Run in Fieldwork 0.217 (built from this branch)
+in Chromium.
+
+**The letter's two journeys** (study area Uganda, geoBoundaries ADM0; `uganda-261205.osm.pbf`, 372.4 MB, read in 44 s):
+
+| Leg | How measured | km |
+| --- | --- | --- |
+| Case one: Nebbi to Arua Airfield | along the roads | 76.1 |
+| Case one: Arua to Entebbe, the chartered flight | straight | 374.1 |
+| Case one: Entebbe International Airport to Kibuli Muslim Hospital | along the roads | 39.9 |
+| Case two: Port de Kasenyi (supposed) to Ntoroko Landing Site | straight | 38.3 |
+| Case two: Ntoroko to Nakasero Hospital, the bus | along the roads | 366.6 |
+
+**Bunia to Ntoroko across the lake** (study area Ituri, ADM1; the DR Congo's extract): Bunia's general hospital to
+Port de Kasenyi is **85.6 km** along the roads (D1 0.10 km, D2 85.44 km, D3 0.05 km), and on to Ntoroko 38.3 km
+straight. The reports give Bunia to Kasenyi as 55 to 60 km via Bogoro. The route has not yet been read on the map to
+see which way it went or where the roads it would need are missing; until then the gap is a finding, not an error of
+either.
+
+*Read on the map, later on 2026-12-06.* The route does not go via Bogoro: it runs north-east from Bunia to the lake
+shore near 1.68 N and south along it to the port. Bogoro, placed by hand at about 1.397 N, 30.284 E, is 27.2 km from
+Bunia by road and 109 km from Kasenyi, and 105 km even on foot over the walking network, which keeps tracks and paths.
+So the DR Congo's extract of 2026-12-04 holds no way down the escarpment from Bogoro to Kasenyi. Microsoft's road
+detections, read over the same box, do not reach the port either: their nearest point to it is 16.2 km away. The
+55 to 60 km is not in either source. Not established: whether the road exists and is unmapped, and Bogoro's place,
+which is not from a source.
+
+No times: no crossing time or bus time is in a workflow yet, and no speed is assumed to fill one.
+
+**Each journey added up** (Append rows stacks the road legs and the straight legs, Total within groups adds them by a
+`journey` column on each pin): case one 490.1 km, case two 404.9 km, Bunia to Ntoroko 123.9 km. No widget was
+missing for it.
+
+**The landings no dataset holds** (crossing 2, pins only, each from OpenStreetMap, a boatyard where one is mapped):
+from each Congolese landing to the nearest of four the reports name in Kikuube, in a straight line. Tchomia to Nsonga
+35.7 km, Kasenyi to Nsonga 36.8 km, Mahagi Port to Kyehoro 75.8 km. Nearest is the shortest crossing, not where boats
+go.
+
+**The Wanseko ferry** (crossing 3): OpenStreetMap's way 489540065 as a line layer, made a network by Street network,
+13.4 km along it between its two terminals and 13.1 km straight. The Independent's 12 nautical miles is 22 km. Which
+is the route as sailed stays open.
+
+**The Albert Nile, Pakwach to Nimule** (crossing 4), three sources over the same water:
+
+| Lines | Along the river | Straight |
+| --- | --- | --- |
+| OpenStreetMap, the 15 ways named for the Nile (Overpass, data as of 2026-12-06T04:18:54Z) | 200.6 km | 140.3 km |
+| OpenStreetMap, all 377 `waterway=river` ways in the box | 202.6 km | 140.3 km |
+| HydroRIVERS v1.0, the 94 reaches of Strahler order 6 and above | 206.6 km | 140.3 km |
+
+The three agree within 6 km. A route drawn by hand in Lines was not tried. **HydroRIVERS cannot be carried in the
+worked example.** The HydroSHEDS licence agreement (Appendix A of its technical documentation v1.4, read 2026-12-06)
+lets a licensee distribute the data only built into a derived product, to end users bound by a licence at least as
+protective, never as data on its own, and its end users may not redistribute. A public repository lets anyone pass on
+what it holds. So the example uses OpenStreetMap's waterways (ODbL, as the rest), and HydroRIVERS was compared on this
+machine only. Its file, `HydroRIVERS_v10_af_shp.zip`, 107.9 MB, sha256 `63cc615134d8812b73f27ee9dfd9d790c520af96bc609dfc97bcd47811fec125`.
+
+**Gaps the trials met, each fixed in its widget** (release in brackets):
+
+- **Map drew one line layer** (Map 0.54.0). Road legs and straight legs are two Measure distance results; a map took
+  one. It took up to six, copied from the polygon layers' limit without a decision; on 2026-12-06 the practitioner said
+  *"Make it have no limit"*, and it takes as many as are connected
+  ([limits outside the ledger](../audits/limits-outside-the-ledger.md)).
+- **Table read the distances as a wide table** (Measure distance 0.11.0). Its header named a column after a pin's
+  `on_imagery` value, *not yet checked*. The distances table is now keyed by `point_id`, and a table with a unique
+  single key is never spread.
+- **No network along water** (Street network 0.18.0). A river or a ferry is a line, not a street, and only Street
+  network makes a network. It now builds one from a connected Line layer, each vertex a junction, lines joined only
+  where they share a point.
+- **An extract was clipped to the outline, not the margin** (Street network 0.18.0). The first letter run gave Nebbi
+  to Arua as 237 km, with 45 km from Nebbi to its first junction and 57 km from the last to Arua. Uganda's outline
+  leaves the Albert Nile out up to Pakwach, and the middle node of the Pakwach bridge (OpenStreetMap node 60192771, on
+  ways 168119256 and 168119257) lies on it, so the bridge was dropped and West Nile became a part of its own: 30,426
+  junctions against 388,648. The margin had widened only the box the engine reads. The engine now reads the outline
+  grown by the margin, which took 1.5 s for Uganda's 43,107 vertices: 433,802 junctions, Nebbi to Arua 76.1 km with
+  7.5 m to its first junction. A download kept the margin all along.
+
+**The fix changed the worked example's other networks.** Its four extract networks were read again (Overture and
+Microsoft untouched, as they were read another way):
+
+| Network | Streets before | after | km before | after |
+| --- | --- | --- | --- | --- |
+| Bunia, walking | 16,506 | 17,634 | 1,216 | 1,315 |
+| Goma, walking | 9,430 | 10,355 | 780 | 858 |
+| Ituri and North Kivu, driving | 240,228 | 241,316 | 52,826 | 53,176 |
+| Central Equatoria and Ituri, driving | 175,306 | 176,138 | 41,424 | 41,738 |
+
+Before, Overture had more street than OpenStreetMap's extract in both towns (Bunia 1,240 km against 1,216); after, the
+extract has more (1,315). Part of the difference between the sources had been the defect.
+Juba to Bunia along the roads went from 520.8 km to 516.5 km, still through Yei and near Morobo; Bunia to Goma stayed
+at 520.2 km.
+
+**Not established.** No pin has been checked on imagery (`on_imagery` reads *not yet checked* on every one). Arua
+Airfield stands for "Arua", and Port de Kasenyi for case two's landing, which no source names. Case two's bus is
+measured as the shortest road, not a bus route.
+
 ## Open, found by trying
 
 The practitioner, 2026-12-05: *"The rest of the open items for 243 we will find out because it is an experiment."* So
@@ -306,8 +406,11 @@ these are what the trials will answer, not questions to settle first.
   are.
 
 - **Where lines meet.** Turning waterways into routes ("We can convert waterways to routes") needs lines that end near
-  each other to count as meeting. At what distance, chosen by whom?
+  each other to count as meeting. At what distance, chosen by whom? *Tried 2026-12-06:* only where they share a point,
+  so no distance is chosen. OpenStreetMap's ways and HydroRIVERS' reaches share their ends, and both routed. A line
+  drawn by hand that stops short would not join; not yet met.
 - **A river's time.** One reported time per drawn route, or a speed per river?
 - **Road meets water.** Legs chained at the landings, which works with what exists, or road and water joined into one
-  network?
+  network? *Tried 2026-12-06:* chained, and added up by journey with Append rows and Total within groups. One network
+  of road and water is not built: Measure distance takes one network.
 - **Upstream and downstream.** The same time both ways, or not?

@@ -51,7 +51,7 @@ export interface Translation {
 }
 
 export const OPENALEX_WORKS='https://api.openalex.org/works';
-export const OPENALEX_SELECT='id,doi,title,publication_year,authorships,primary_location,open_access,language,type,cited_by_count,abstract_inverted_index';
+export const OPENALEX_SELECT='id,doi,title,publication_year,authorships,primary_location,locations,open_access,language,type,cited_by_count,abstract_inverted_index';
 export const EUROPE_PMC_SEARCH='https://www.ebi.ac.uk/europepmc/webservices/rest/search';
 export const GLOBAL_INDEX_MEDICUS='https://pesquisa.bvsalud.org/gim/';
 export const GOOGLE_SCHOLAR='https://scholar.google.com/scholar';

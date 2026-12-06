@@ -59,7 +59,7 @@ network where it stops short, or accept the list and say so in what you publish.
 
 The lab's [snapping notebook](https://digital-twin-ph.github.io/validation-lab/lab/index.html?path=19-snap-vs-pyproj.ipynb)
 checks the junction choice against pyproj and measures each displacement against a five-minute
-walking budget — one of the eight example pumps was decided by 0.43 m.
+walking budget.
 
 ## History
 

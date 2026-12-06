@@ -1,6 +1,6 @@
 # Open science inventory
 
-_Created 2026-11-16 · Updated 2026-12-04_
+_Created 2026-11-16 · Updated 2026-12-05_
 
 A running list of the open science features a Fieldwork project needs, and where each stands. The practitioner,
 2026-11-16: *"So by now we have begun to address a few Open Science items - ORCID, ROR. We can keep a running
@@ -29,7 +29,7 @@ output; **Not built**; **Policy** is a rule the project keeps rather than a feat
 | Independent recomputation | Validation Lab | **Partial** | 31 of 42 computing widgets checked; 3 checks disagree at 0.200.0 and the published lab stops at check 25 (audit of 2026-11-26) | [validation](validation.md), [lab audit](validation-lab-audit.md) |
 | The vocabulary, published | OWL, SHACL | **Built** | Read-only view at digital-twin-ph.github.io/fieldwork-ontology | `ontology/` |
 | What each column means | Data dictionaries, column metadata | **Built** | Described by the practitioner; source metadata pre-fills | [211](../experiments/211-the-measurement-scale-of-a-column.md) |
-| Worked examples as their own repositories | Pinned by digest | **Built** | Fifteen example repositories, each with its terms (the fifteenth, street networks from three sources and routes across a border, 2026-12-04) | `widgets/examples.json` |
+| Worked examples as their own repositories | Pinned by digest | **Built** | Sixteen example repositories, each with its terms (the sixteenth, the DRC Ebola literature, 2026-12-06; street networks widened to routes over water, 2026-12-06) | `widgets/examples.json` |
 | Sources cited by DOI | DOI | **Built** | Citations keep a DOI and are matched by it | `src/references.ts` |
 | A term linked to a published vocabulary | Wikidata QID, linked data | **Built** 2026-11-24 | **Map a column’s terms to a vocabulary**: each term carries the entity a person judged it to name, asserted so an outside reader can resolve it. Until this, every term meant something only inside the workflow that held it. One vocabulary so far | `src/vocabulary-map.ts`, [232](../experiments/232-terms-looked-up-and-appraised.md) |
 | Literature found for a term, and appraised | OpenAlex, Semantic Scholar; PRISMA-S; W3C PROV-O | **Not built** (decided 2026-11-27) | **Find literature for each term**, a widget of its own beside Map to a vocabulary. **A reproducible search:** one query (concept blocks of synonyms, a NOT block, filters) translated for each source, both strings shown verbatim and kept; the result saved with the step by digest, so a run reads it rather than searching again; **Search again** keeps every earlier result. **Timestamped and attributed:** each search's start and end in UTC, and the person who ran it from their open identity; each include or exclude with its reason, its time and who made it. **Provenance, tracked in the ontology:** the query as a `prov:Plan`, each search an activity, the result an entity, the appraisal an activity of the person; the method reported as PRISMA-S counts. Each work's open-access status in the dialog where it is judged | [232](../experiments/232-terms-looked-up-and-appraised.md) |

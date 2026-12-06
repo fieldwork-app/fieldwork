@@ -1,6 +1,6 @@
 # Apply ruleset
 
-_Created 2026-11-08 · Updated 2026-12-04_
+_Created 2026-11-08 · Updated 2026-12-05_
 
 **Rules over records.** Each rule says *if* some conditions hold *then* a record gets a category, such as a band, or a
 new value computed from its columns. The rules are written in the step's dialog, or read from a published ruleset.
@@ -87,7 +87,7 @@ conclusion, then the date column and how it writes dates (*month/day*, *day/mont
 choose *one date for every record* and type it. A value that does not fit what was declared is never guessed: the
 record gets no date and time, and the step says which record and what it saw, such as `"12:00 AM*" is not a 12-hour
 time`. Times have no time zone: they are the record's local times, as written. One date and time minus another names
-its unit, **days, hours or minutes**: Oswego's hours from the meal to onset, a median of 4. A date is not taken from a
+its unit, **days, hours or minutes**. A date is not taken from a
 date and time, which would read the date as midnight.
 
 **Units.** Each column the rules read states its unit, under *Records and columns*. A setting compared with a
@@ -378,10 +378,6 @@ version is under **Decisions**: the step stays on the version it was built on un
 - Guess a unit, a kind or a column from its name.
 - Change a published ruleset in place. A copy can be edited on the step.
 
-
-## What this does not establish
-
-That a rule is right for its question. Rules do exactly what they say, including what was meant and not written.
 
 ## History
 

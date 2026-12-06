@@ -1,5 +1,6 @@
 import {geodesicMetres} from './earth.js';
-import {metresNorth} from './earth.js';
+import {buffer} from '@turf/buffer';
+import {metresEast,metresNorth} from './earth.js';
 import type {Boundary} from './types.js';
 import {partsTogether} from './spatial-predicates.js';
 import type {Network, NetworkTravelMode} from './catchments.js';
@@ -33,6 +34,32 @@ export const ENGINE_URL='./vendor/street-engine.wasm';
  *  and two countries' outlines, drawn by different authorities, overlap along the border, where the roads cross. Over
  *  two boxes overlapping at Aba the DRC extract kept no junction within 5 km of the town, against 453 with the boxes
  *  touching. Several parts are unioned first; one part is handed over as it is. */
+/** THE RING THE ENGINE CLIPS TO, WITH THE MARGIN (experiment 243, 0.217). Street network keeps the study area "and
+ *  250 m around it", and a network downloaded from OpenStreetMap does; one read from an extract was clipped to the outline
+ *  itself, the margin widening only the box. Uganda's outline leaves the Albert Nile out up to Pakwach, the bridge's
+ *  middle node stands on the water's edge, and the bridge was dropped: West Nile's roads were cut off from the rest. The
+ *  outline is buffered by the margin on the ground (Turf, in metres) before the engine reads it. */
+export function clipRingOf(boundary:Boundary,marginM=0):Float64Array{
+  if(!(marginM>0))return ringOf(boundary);
+  const grown=buffer({type:'Feature',properties:{},geometry:boundary} as never,marginM/1000,{units:'kilometers'});
+  const geometry=grown?.geometry as Boundary|undefined;
+  return geometry&&(geometry.type==='Polygon'||geometry.type==='MultiPolygon')?ringOf(geometry):ringOf(boundary);
+}
+/** THE BOX AN EXTRACT IS THINNED TO, before the ring is read: the grown ring's own least and greatest positions, so
+ *  it holds the ring at any latitude (PR #23's review, 2026-12-06). It was the outline's box widened by the margin in
+ *  degrees north on all four sides, and a degree east is shorter than a degree north away from the equator: at 51.5° N
+ *  the box fell 400 m short of a 1 km margin east and west, and the roads there were dropped before the ring was read.
+ *  An outline across 180° keeps its own box, widened by the margin in degrees east at its poleward edge. */
+export function extractBounds(boundary:Boundary,marginM=0,ring?:Float64Array):[number,number,number,number]{
+  const [west,south,east,north]=geometryBounds(boundary);
+  if(!(marginM>0))return [west,south,east,north];
+  if(west>east){const dy=marginM/metresNorth((south+north)/2),dx=marginM/metresEast(Math.max(Math.abs(south),Math.abs(north)));
+    return [west-dx,south-dy,east+dx,north+dy];}
+  ring??=clipRingOf(boundary,marginM);let w=Infinity,s=Infinity,e=-Infinity,n=-Infinity;
+  for(let i=0;i<ring.length;i+=2){const x=ring[i]!,y=ring[i+1]!;if(Number.isNaN(x))continue;
+    if(x<w)w=x;if(x>e)e=x;if(y<s)s=y;if(y>n)n=y;}
+  return [Math.min(w,west),Math.min(s,south),Math.max(e,east),Math.max(n,north)];
+}
 export function ringOf(boundary:Boundary):Float64Array{
   const polygons=partsTogether(boundary);
   const flat:number[]=[];
@@ -104,8 +131,7 @@ export async function networkInWorker(file:Blob,request:ExtractRequest):Promise<
 /** The engine's answer as it comes back, three numbers per node and per edge, for joining several extracts. */
 export async function flatInWorker(file:Blob,request:ExtractRequest):Promise<FlatGraph&{junctions:number;parts:number;joinedHere:boolean}>{
   const worker=new Worker('./build/street-engine-worker.js');
-  const [west,south,east,north]=geometryBounds(request.boundary);
-  const margin=(request.marginM??0)/metresNorth((south+north)/2);
+  const ring=clipRingOf(request.boundary,request.marginM??0),bounds=extractBounds(request.boundary,request.marginM??0,ring);
   try{
     const {nodes,edges,junctions,parts,joinedHere}=await new Promise<{nodes:Float64Array;edges:Float64Array;junctions:number;parts?:number;joinedHere?:boolean}>((resolve,reject)=>{
       worker.onmessage=({data})=>{
@@ -115,9 +141,8 @@ export async function flatInWorker(file:Blob,request:ExtractRequest):Promise<Fla
       };
       worker.onerror=event=>reject(new Error(event.message||'The street engine worker did not start.'));
       worker.onmessageerror=()=>reject(new Error('The street engine\'s answer could not be read. Read the network again.'));
-      const ring=ringOf(request.boundary);
       worker.postMessage({engineUrl:new URL(ENGINE_URL,location.href).href,file,
-        bounds:[west-margin,south-margin,east+margin,north+margin],ring,mode:request.mode,
+        bounds,ring,mode:request.mode,
         everyNode:request.everyNode,
         walkSpeedKph:request.walkSpeedMPerMin?request.walkSpeedMPerMin*60/1000:undefined});
     });

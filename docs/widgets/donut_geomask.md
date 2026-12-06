@@ -1,6 +1,6 @@
 # Move points in a donut
 
-_Created 2026-11-22 · Updated 2026-11-30_
+_Created 2026-11-22 · Updated 2026-12-05_
 
 **A geoprivacy teaching step.** It takes points and gives back the same number of points, each moved a random distance
 in a random direction, between a least and a most distance from where it was.
@@ -38,18 +38,12 @@ and measure between them, and from each to the places that matter, with **Measur
 - **It does not keep attributes.** A moved point has a new name and id only, so it cannot be weighted afterwards.
 - **It does not remove the original.** The source stays in the project and in the run's evidence.
 
-## How it was checked
-
-No lab notebook checks it yet. The browser test asserts that every point moved within the stated ring. A unit test
-checks that the least, median and most it states agree with each point's own distance and lie inside the ring.
-
 ## History
 
 ### 2026-11-30 · Says how far its points moved (0.6.0)
 
 The receipt states the least, median and most distance a point moved. This was measured by **Compare point sets**,
-retired the same day. Measured on a sphere, so it lies inside the distances set; on Snow's deaths the median is within
-a metre of the 88.3 m that step gave.
+retired the same day. Measured on a sphere, so it lies inside the distances set.
 
 ### 2026-11-28 · The Preview draws where the points move (0.5.0)
 

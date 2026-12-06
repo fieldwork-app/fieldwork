@@ -1,6 +1,6 @@
 # Clip raster
 
-_Created 2026-11-18 · Updated 2026-11-20_
+_Created 2026-11-18 · Updated 2026-12-05_
 
 **A raster cut to a boundary, cell by cell.** The population living inside a district rather than in its bounding box.
 
@@ -40,12 +40,6 @@ polygon; a boundary with holes or several parts is kept but cannot be edited the
 - **It will not weight a cell by how much of it is inside.** A cell is kept whole or not at all.
 - **It will not resample or reproject.** The raster must be in latitude and longitude, as Raster input keeps it.
 - **It will not change the study area** when its own boundary is drawn.
-
-## How it was checked
-
-Compared with rasterio 1.5.2 and GDAL 3.12.2 over a synthetic grid and a concave cutline. *Centre inside* agrees
-exactly. *All touched* differs by 2 of 146 cells, both kept by GDAL only, where a boundary corner lies exactly on a
-cell border. The margin has no GDAL equivalent and is checked only against a model of it, so it is not validated.
 
 ## Where it is used
 

@@ -100,12 +100,6 @@ is.** Streets and footpaths are mapped unevenly, and informal settlements least 
 region over sparsely mapped ground as optimistic, check the alert for sites routed off the
 network, and check how far each site had to go to reach a street.
 
-## Checking it yourself
-
-The lab's [snapping notebook](https://digital-twin-ph.github.io/validation-lab/lab/index.html?path=19-snap-vs-pyproj.ipynb)
-measures the displacement on the example data, and the corridor check rebuilds the region from
-the stated rule with Shapely.
-
 ## History
 
 ### 2026-12-05 · A site starts on the largest part of the street network (0.10.0)
@@ -116,8 +110,7 @@ Each site starts at the nearest junction on the street network's largest connect
 
 A site starts from its nearest junction. When that junction is in a part of the street network that does not join the
 largest part, the site's catchment can reach only that part. Such a site is now named in the alert, as On a detached
-part, with the junctions in its part and in the largest. Goma's general hospital, on foot over Overture and over
-Microsoft's road detections, started from a stub of two junctions.
+part, with the junctions in its part and in the largest.
 
 ### 2026-12-04 · The Preview runs one worker at a time (0.8.1)
 

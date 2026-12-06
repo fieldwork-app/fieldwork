@@ -1,6 +1,6 @@
 # Point data
 
-_Created 2026-10-19 · Updated 2026-12-04_
+_Created 2026-10-19 · Updated 2026-12-05_
 
 **An input widget.** It brings located records into a workflow — one row per thing, each with a
 position and whatever attributes came with it.
@@ -192,9 +192,6 @@ be typed in degrees, minutes and seconds, a place found by name, a satellite bas
 hold photos. GPX, KML and KMZ waypoints import. The editor is the standard dialog: Cancel and Apply where Save Edits
 was. Experiment 09's open items 1 to 14.
 
-**What it does not establish:** not tried on a phone, with a real GPS fix, a real phone photo or a real handheld's
-GPX; the tests give the browser a position, a photo and a file.
-
 ### 2026-11-21 · A study area connected to generate in (0.12.0)
 
 Its generator chose from a list of the workflow's Study areas, with nothing on the canvas to say which. Now an area connected to it is offered first, and an
@@ -203,13 +200,8 @@ before.
 
 ### 2026-11-19 · Up to 250,000 records (0.11.0)
 
-Point data took at most 2,000 records from a file, pins, generated points or reprojection, and files of at most 5 MB:
-numbers chosen when the widget was new. It now takes 250,000 records and files of up to 40 MB, the limits measured
-for tables, and every place it reads points follows the one number. The maps and tables it feeds were measured at the
-same sizes; Map's manual has the times.
-
-**What it does not establish:** a 250,000-row CSV imported through this dialog was not timed; the measurement read the
-points from a workflow file and from a table.
+Point data took at most 2,000 records from a file, pins, generated points or reprojection, and files of at most 5 MB.
+It now takes 250,000 records and files of up to 40 MB, and every place it reads points follows the one number.
 
 ---
 

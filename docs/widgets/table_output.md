@@ -1,6 +1,6 @@
 # Table
 
-_Created 2026-10-27 · Updated 2026-12-04_
+_Created 2026-10-27 · Updated 2026-12-05_
 
 ## What it does
 
@@ -116,16 +116,6 @@ contingency tables.
 
 **Street networks: three sources, and routes across a border**: each route's D1, D2, D3, distance and minutes.
 
-## How it was checked
-
-Unit tests over the port list, the renderer the connections imply, and the fallback to a stored
-mode for a workflow saved before the mode was removed. One pins the defect directly: a freshly
-added table offers a `table` port with no mode set.
-
-What no test establishes is whether the four renderers should be one widget at all. The split is
-inherited and is recorded as open in
-[experiment 21](../experiments/21-shared-result-outputs.md).
-
 ## History
 
 ### 2026-12-04 · Its own inputs, and the write-up section in Configure… (0.16.1)
@@ -137,8 +127,7 @@ Inputs holds only the table's own list of what is connected. The write-up sectio
 What the table standards leave to the author, column by column, set in **Configure…**: decimal places, a unit or
 denominator in the heading, a note numbered "[note 1]" (the UK Analysis Function's way, read aloud where a superscript
 is not), and a count with its percentage in one cell. **Small counts not shown** hides a count from 1 up to a threshold
-as [c] or [u], and says so below the table: thresholds differ by agency (CDC WONDER under 10, United States Cancer
-Statistics under 16), so it is declared, never assumed.
+as [c] or [u], and says so below the table.
 
 The write-up and the printed draft draw the table as Results does. They had drawn their own cells and read none of the
 Presentation. A draft's attached CSV hides the same small counts, so what the page withholds is not handed on beside
@@ -178,11 +167,9 @@ polygons is shown by the standard Inspector as any table is.
 ### 2026-11-19 · No 2,000-record ceiling (0.13.0)
 
 A table of points refused more than 2,000 records across its point inputs. That ceiling is gone; Point data's own
-limit, 250,000, is the one that applies. A table of 250,000 points ran in 10 s and was shown in 5.5 s (Chromium,
-development Mac, `tests/measure-point-count.browser.mjs`).
+limit, 250,000, is the one that applies.
 
 ### 2026-11-19 · Long tables shown 200 rows at a time (0.13.1)
 
-A table shown as rows by subject, or as a cross-tabulation, drew every row: 25,000 rows were 325,971 elements on the
-page. It now shows 200 at a time, with Previous and Next; totals still count every row.
+A table shown as rows by subject, or as a cross-tabulation, drew every row. It now shows 200 at a time, with Previous and Next; totals still count every row.
 

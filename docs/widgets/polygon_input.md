@@ -1,6 +1,6 @@
 # Polygon layer
 
-_Created 2026-10-28 · Updated 2026-12-04_
+_Created 2026-10-28 · Updated 2026-12-05_
 
 **An input widget.** It supplies a layer of polygons — many areas, each with its own name and
 attributes — as distinct from a study area, which is the single boundary your work sits inside.
@@ -51,8 +51,7 @@ everything else you have saved.
 tags mean an area of that kind. Water covers lakes, rivers, basins and docks. Buildings covers
 anything tagged as a building. Nothing is matched on a feature's name.
 
-**A vertex threshold.** A kind on its own is usually too coarse: water over a London-sized box
-returns about a thousand features, most of them ponds, basins and ornamental lakes. Setting a
+**A vertex threshold.** A kind on its own is usually too coarse. Setting a
 minimum number of vertices keeps the large features and leaves the small ones unread. If what you
 asked for is more than a layer can hold, the refusal tells you which threshold would fit, worked
 out from the features actually found rather than guessed, so the second attempt is informed.
@@ -119,15 +118,12 @@ which published file covers your box and links it; your browser does the downloa
 choosing the file again.
 
 **How many features is not a limit.** What refuses is vertices — two hundred thousand of them,
-because that is the thing that costs. A read of Greater London's water areas returns six hundred
-features and comes through. If a layer does pass the vertex budget, the refusal tells you which
+because that is the thing that costs. If a layer does pass the vertex budget, the refusal tells you which
 vertex floor would fit, read off the features the read actually found.
 
 ## Choosing which features to keep
 
 A read of a published extract gives you everything of the kinds you asked for inside your box.
-Greater London's water areas are 606 features; the Thames is two of them. The rest are ponds,
-basins and a boating lake.
 
 Under **Preview** in Configure…, every feature the read returned is a row, beside a map of all of
 them. An extract's areas are listed once they are read: press **Apply**, then open Configure… again. Select a row and its polygon is marked on the map, so you can tell which one it is
@@ -135,9 +131,8 @@ before deciding. Clear a row's box and that feature leaves the layer when you
 press **Apply**; **Cancel** leaves the layer as it was.
 
 Nothing is deleted. The read is unchanged, so a feature you set aside comes back by ticking it
-again rather than by reading 124 MB a second time. The receipt records how many the read returned
-and how many you set aside, because a layer of two drawn from a read of 606 is a choice, and a
-reader of your evidence should be able to see that you made it.
+again rather than by reading the file a second time. The receipt records how many the read returned
+and how many you set aside.
 
 Setting every feature aside is refused: a layer that holds nothing is not a layer.
 
@@ -151,7 +146,7 @@ Setting every feature aside is refused: a layer that holds nothing is not a laye
 
 Adjacency is not checked before a merge. Features that do not touch become one feature of two
 parts, which is a real answer — a river above and below a lock is one river whether or not the
-data drew it sharing an edge — and refusing it would need a tolerance nobody has measured.
+data drew it sharing an edge.
 
 **And you can name them.** Type over any feature's name. A map whose polygons read "Feature 37"
 names nothing a reader can use, and the file does not always carry a property worth naming them
@@ -160,10 +155,6 @@ a value for each feature, never whether the name looks automatic.
 
 All four are decisions applied when the workflow runs, not edits to the data. The read stays as
 it was published, so every one of them is reversible, and the receipt records what you chose.
-
-*Why looking rather than typing:* the first design for this filtered at read time by a property
-name and a list of values. You cannot name values you have not seen, and nobody knows in advance
-what OpenStreetMap calls the boating lake.
 
 ## Worked examples that use it
 

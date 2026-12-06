@@ -8,6 +8,8 @@ import type {SiblingArea} from './project.js';
 type DrawnParams=Extract<AreaParams,{source:'drawn'}>;
 type DrawTool='pan'|'bbox'|'polygon'|'circle';
 import L from 'leaflet';
+import {guardCanvasRedraw} from './leaflet-canvas-guard.js';
+guardCanvasRedraw(L);
 import 'leaflet/dist/leaflet.css';
 /** MapLibre's stylesheet, linked eagerly even though its renderer loads on demand.
  *

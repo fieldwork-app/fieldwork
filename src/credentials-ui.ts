@@ -2,7 +2,7 @@ import {escapeHtml} from './html-escape.js';
 import {CredentialSession,decryptCredentials,encryptCredentials} from './credentials.js';
 import {credentialsFileName,openIdentity} from './identity-ui.js';
 import {keep,restore,extend,drop,sharedComputerField,wireSharedComputer} from './session-keep.js';
-import {openManual} from './manual.js';
+import {openManual,placeManual} from './manual.js';
 import {supabaseKeyProblem} from './supabase-check.js';
 import {makeMovable,type Movable} from './movable-dialog.js';
 /** A widget's manual detached beside the page: while one is, Credentials moves by any empty part. */
@@ -14,6 +14,12 @@ const detached=()=>!!document.getElementById('widget-manual-float');
 function besideManual(dialog:HTMLDialogElement,movable:Movable):void{
   requestAnimationFrame(()=>{const panel=document.getElementById('widget-manual-float');if(!panel)return;
     const m=panel.getBoundingClientRect(),w=dialog.getBoundingClientRect().width,gap=16;
+    // NEITHER SIDE HAS ROOM, BUT THE WINDOW HAS (the practitioner, Safari, 2026-12-05, at 1,148 px: the manual left in the
+    // middle and the dialog put under it at the edge): the manual moves left as far as the pair needs, the dialog after it.
+    if(m.right+gap+w>innerWidth&&m.left-gap-w<0&&m.width+gap+w<=innerWidth){
+      const manualLeft=Math.max(0,Math.min(m.left,innerWidth-(m.width+gap+w)));
+      placeManual(manualLeft,m.top);
+      movable.moveTo(manualLeft+m.width+gap,Math.max(16,m.top-50));return;}
     const left=m.right+gap+w<=innerWidth?m.right+gap:Math.max(0,m.left-gap-w);
     movable.moveTo(left,Math.max(16,m.top-50));});
 }

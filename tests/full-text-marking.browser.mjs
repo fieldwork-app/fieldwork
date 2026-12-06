@@ -24,7 +24,7 @@ const JATS=`<?xml version="1.0"?><article xmlns:xlink="http://www.w3.org/1999/xl
 <abstract><p>Training programmes were reviewed.</p></abstract></article-meta></front>
 <body><sec><title>Introduction</title><p>Field epidemiology training began in 1951.</p></sec>
 <sec><title>Results</title><p>Programmes in 12 countries trained 400 residents, most in outbreak response.</p>
-<sec><title>Africa</title><p>Nine programmes were in Africa.</p></sec></sec></body></article>`;
+<sec><title>Africa</title><p>Nine programmes were in Africa.</p><table-wrap><label>Table 1</label><caption><title>Programmes.</title></caption><table><tr><th>Region</th><th>Programmes</th></tr><tr><td>Africa</td><td>9</td></tr></table></table-wrap></sec></sec></body></article>`;
 
 test.use({serviceWorkers:'block'});
 test('a paper\'s full text is read on asking, a passage kept with who and when, and a note written from it',async({page})=>{
@@ -58,7 +58,10 @@ test('a paper\'s full text is read on asking, a passage kept with who and when, 
   await expect(dialog.locator('[data-appraise-full-text-said]')).toContainText('could not be reached just now');
   await dialog.locator('[data-appraise-read]').click();
   await expect(dialog.locator('[data-appraise-licence]')).toContainText('PMC0000001 · CC BY 4.0');
-  await expect(dialog.locator('.appraise-section summary')).toHaveText(['Abstract','Introduction','Results','Results: Africa']);
+  await expect(dialog.locator('.appraise-section summary')).toHaveText(['Abstract','Introduction','Results','Results: Africa','Table 1. Programmes.']);
+  // A TABLE'S CELLS ARE DRAWN AS ROWS (0.217).
+  await expect(dialog.locator('[data-full-text-table] tr')).toHaveCount(2);
+  await expect(dialog.locator('[data-full-text-table] th').first()).toHaveText('Region');
   // A PASSAGE SELECTED IN ONE PARAGRAPH, kept.
   const keep=dialog.locator('[data-appraise-keep]');
   await expect(keep).toBeDisabled();

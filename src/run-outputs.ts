@@ -2,6 +2,7 @@
  *  `executeWorkflow` on 2026-11-25 (code review), one function per step type, each given the run's context rather
  *  than reaching into the executor. The text of each step is as it stood in the switch; a step that ended there now
  *  returns its value. */
+import {isLinesPort} from './map-lines.js';
 import {areasBehindPolygons} from './areas-behind.js';
 import {seriesChart} from './case-series.js';
 import {polygonDisplay,polygonPresentationReceipt,shadeFeaturesOf} from './catchment-output.js';
@@ -351,7 +352,7 @@ export async function runMapOutput(ctx:StepContext<'map_output'>):Promise<unknow
     // undefined (reading 'boundary')", reported 2026-10-21 on a Map wired to a deduplication
     // and nothing else. A refusal that names the node and the port is the least this owes.
     // A MAP OF LINES ALONE draws them in their own frame (experiment 229): there are no points to place against an area.
-    if(!inputs.area&&!pointInputs().layers.length&&(inputs as unknown as {lines?:unknown}).lines){
+    if(!inputs.area&&!pointInputs().layers.length&&Object.entries(inputs).some(([port,v])=>isLinesPort(port)&&v)){
       value={kind:'spatial-map',rows:[],centers:[],label:node.params.label||'Map'} as unknown as DisplayValue;return value;}
     if(!inputs.area)throw new Error(`Connect a study area to "${node.params.label||node.id}". `
       +`A Map places its points by their relation to an area -- inside it, on its boundary, or `

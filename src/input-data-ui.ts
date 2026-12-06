@@ -10,6 +10,8 @@ import {readGpx,readKml,readKmz,gpsSentence} from './gps-import.js';
 import type {NoteImagePayload} from './note-image.js';
 const attributeType=(value:string):AttributeType=>{if(!ATTRIBUTE_TYPES.includes(value))throw new Error('Choose a supported attribute type.');return value as AttributeType;};
 import L from 'leaflet';
+import {guardCanvasRedraw} from './leaflet-canvas-guard.js';
+guardCanvasRedraw(L);
 import {readXlsx} from './xlsx.js';
 import {parseCSV,readTextFile,COLUMN_ALIASES,csvPoints,syntheticPoints,loadSQLite,geoPackageLayers,geoPackagePoints,geoJSONDeclaredCRS,type CSVCoordinateReport} from './input-data.js';
 import {coordinateSentence,readCoordinate} from './coordinates.js';

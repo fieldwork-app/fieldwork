@@ -681,7 +681,7 @@ export interface ParamsByType {
    *  raise the pause: the module takes the longest of the 60-second floor, the volume a response
    *  actually cost, and this. Being more respectful of a public service is always permitted;
    *  being less is not. */
-  network_input:{provenance?:import('./input-provenance.js').InputProvenance;label:string;data:import('./catchments.js').Network;dataRef?:string;inputMethod?:'osm'|'file'|'extract'|'overture'|'detections';marginM?:number;maxNodes?:number;pauseSeconds?:number;travelMode?:import('./catchments.js').NetworkTravelMode};
+  network_input:{provenance?:import('./input-provenance.js').InputProvenance;label:string;data:import('./catchments.js').Network;dataRef?:string;inputMethod?:'osm'|'file'|'extract'|'overture'|'detections'|'lines';marginM?:number;maxNodes?:number;pauseSeconds?:number;travelMode?:import('./catchments.js').NetworkTravelMode};
   voronoi:{label:string;zone:number;hemisphere:'north'|'south'};
   isochrone:{label:string;zone:number;hemisphere:'north'|'south';minutes:number;thresholds?:number[];fillHoles?:boolean;speedMPerMin:number;bufferM:number;maxSnapM:number;direction:'inbound'|'outbound'};
   clip_polygons:{label:string};
@@ -728,6 +728,8 @@ export interface ParamsByType {
    *  Contextual}` — the same move by which OR compiles to one rule per disjunct. The authoring
    *  surface may offer "at least Contextual"; what is stored and executed is the set. */
   measure_distance:{unit:DistanceUnit; candidateFilter?:CandidateCondition[]; label?:string;
+    /** Each point to the candidate it names rather than the nearest (0.217). */
+    named?:NamedCandidate;
     /** With a street network connected: the speed a route's minutes are at, metres a minute (0.215). */
     speedMPerMin?:number};
   travel_time:{label:string; speedMPerMin:number};
@@ -748,6 +750,8 @@ export interface ParamsByType {
     inset?:import('./map-inset.js').InsetSettings; pointInputCount?:number;
     /** How many polygon layers it takes, as `polygons`, `polygons_2` … (2026-11-13: Collect polygon layers retired). */
     polygonInputCount?:number;
+    /** How many line layers the map draws, each its own port (experiment 243). */
+    linesInputCount?:number;
     /** How many rasters, as `raster` to `raster_4` (Map's manual, History: panels, grid cells in panels). */
     rasterInputCount?:number;
     /** How raster panels are shown, chosen in Configure…; absent, each raster's stated unit decides (2026-11-17). */
@@ -902,6 +906,9 @@ export type DistanceUnit = 'metres'|'kilometres';
  *  condition (experiment 106), pointed at selection rather than at classification — a third caller
  *  for that form, after classification and the role binding experiment 61 proposes. */
 export interface CandidateCondition {field:string; comparator:'in'|'notIn'; values:Scalar[]}
+/** THE CANDIDATE EACH POINT NAMES (0.217): a column on the points matched to a column on the candidates, as Map's lines
+ *  match `infector` to `case_ID`. Absent: the nearest candidate. */
+export interface NamedCandidate {pointColumn:string; candidateColumn:string}
 /** `ground` added 2026-10-27, and it is a BASE-CONTRACT CHANGE made on purpose.
  *
  *  A georeferenced plate is ink, not measurement. Giving it the `raster` type would make it

@@ -1,6 +1,6 @@
 # Derive a value
 
-_Created 2026-10-26 · Updated 2026-11-01_
+_Created 2026-10-26 · Updated 2026-12-05_
 
 **Arithmetic.** It takes a table, combines two of its values with one operation, and gives the
 table back with a new value added for every group of rows.
@@ -16,8 +16,7 @@ same subject are two rows, not two columns. Snow's Table IX holds
 | Southwark and Vauxhall Company | deaths | 1,263 |
 
 and the number a 2×2 needs — **houses without a death** — is in neither row. It is `houses` minus
-`deaths`, and until this widget existed the only way to get it was to compute it somewhere else
-and import the answer.
+`deaths`.
 
 This step computes it once per group: all the rows sharing the other key columns are one group,
 and `measure` is the column holding the names of the values to combine.
@@ -68,13 +67,3 @@ derived row, and any figure you draw from the result is missing them — count t
 present it.
 
 It will not reach across tables. Both values must already be in the one table you connect.
-
-## What this does not establish
-
-The widget does not know what its numbers count. Subtracting deaths from houses is sound only
-because both count houses; subtracting a rate from a count is equally permitted here and is
-nonsense. Nothing checks that the two values are commensurable, because nothing in the table says
-so — the unit belongs to the table as a whole, not to each measure.
-
-A derived value is also not a measurement. `houses without a death` was never observed; it is an
-inference from two things that were, and it inherits every error in both.

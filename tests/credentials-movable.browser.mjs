@@ -57,6 +57,14 @@ test('detaching its manual sets Credentials beside it, and the dialog moves by i
   await page.locator('#manual-detach-page').click();
   const manual=page.locator('#widget-manual-float');
   await expect(manual).toBeVisible();
+  // THE MANUAL MOVED BY ITS TITLE'S WORDS, and nothing selected (the same press as the dialog's, in manual.ts).
+  const head=manual.locator('.manual-float-head'),hb=await head.boundingBox(),mb=await manual.boundingBox();
+  await page.mouse.move(hb.x+14,hb.y+hb.height/2);await page.mouse.down();
+  await page.mouse.move(hb.x+14,hb.y+hb.height/2+60,{steps:8});await page.mouse.up();
+  expect((await manual.boundingBox()).y-mb.y,'the manual moved by its title').toBeGreaterThan(40);
+  expect(await page.evaluate(()=>String(getSelection())),'no words of the manual selected').toBe('');
+  await page.mouse.move(hb.x+14,hb.y+hb.height/2+60);await page.mouse.down();
+  await page.mouse.move(hb.x+14,hb.y+hb.height/2,{steps:8});await page.mouse.up();
   // BESIDE IT, WITHOUT A DRAG.
   await expect.poll(async()=>{const [m,c]=[await manual.boundingBox(),await dialog.boundingBox()];return c.x-(m.x+m.width);},
     'beside the manual, not over it').toBeGreaterThanOrEqual(0);
@@ -73,6 +81,22 @@ test('detaching its manual sets Credentials beside it, and the dialog moves by i
   const x=before.x+before.width-30,y=grip.y+grip.height/2;
   await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+120,y+20,{steps:8});await page.mouse.up();
   expect((await dialog.boundingBox()).x-before.x,'moved by an empty part').toBeGreaterThan(80);
+  // NOTHING SELECTED BY A DRAG (Verify on WebKit, 2026-12-03 to 05, three runs: the press on an empty part began a text
+  // selection, every word of the dialog highlighted, and the dialog moved 15 px rather than following the pointer).
+  expect(await page.evaluate(()=>String(getSelection())),'no text selected by the drag').toBe('');
+  // BY ITS WORDS, which are not a control either: where the press lands on a sentence, as CI's fonts put it.
+  const words=await dialog.evaluate(d=>{
+    for(const p of d.querySelectorAll('p')){
+      if(p.closest('.manual-float'))continue;
+      const r=p.getBoundingClientRect(),x=r.left+20,y=r.top+r.height/2;
+      if(r.width>40&&document.elementFromPoint(x,y)===p)return {x,y};
+    }
+    return null;});
+  expect(words,'a sentence of the dialog, uncovered').not.toBeNull();before=await dialog.boundingBox();
+  await page.mouse.move(words.x,words.y);await page.mouse.down();
+  await page.mouse.move(words.x+100,words.y+10,{steps:8});await page.mouse.up();
+  expect((await dialog.boundingBox()).x-before.x,'moved by its words').toBeGreaterThan(80);
+  expect(await page.evaluate(()=>String(getSelection())),'no words selected by the drag').toBe('');
   // A DRAG THE BROWSER CANCELS ENDS THERE (Copilot's review of PR #16): no pointerup comes, and the dialog must not
   // follow the pointer afterwards.
   before=await dialog.boundingBox();
@@ -113,5 +137,44 @@ test('opened after a reload with its manual still detached, Credentials sits bes
   const dialog=page.locator('#credential-dialog'),manual=page.locator('#widget-manual-float');
   await expect.poll(async()=>{const [m,c]=[await manual.boundingBox(),await dialog.boundingBox()];return c.x-(m.x+m.width);},
     'beside the manual, not over it').toBeGreaterThanOrEqual(0);
+  expect(errors).toEqual([]);
+});
+
+/** SIDE BY SIDE IN A SMALLER WINDOW (the practitioner, Safari, 2026-12-05: the detached manual over Credentials' form,
+ *  and running off the window's left edge). At 1,148 by 800 there is room for both, 420 and 520 px wide: the manual was
+ *  left where it opened, and Credentials put under it at the window's edge. */
+test('in a window with room for both, the detached manual and Credentials sit side by side, each wholly on screen',async({page})=>{
+  const errors=collectPageErrors(page);
+  await page.setViewportSize({width:1148,height:800});
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
+  await page.locator('#credentials-button').click();
+  const dialog=page.locator('#credential-dialog');
+  await dialog.locator('#credential-manual').click();
+  await page.locator('#manual-detach-page').click();
+  const manual=page.locator('#widget-manual-float');
+  await expect(manual).toBeVisible();
+  await expect.poll(async()=>{
+    const [m,d]=[await manual.boundingBox(),await dialog.boundingBox()];
+    const apart=m.x+m.width<=d.x||d.x+d.width<=m.x;
+    const inside=[m,d].every(b=>b.x>=0&&b.x+b.width<=1148);
+    return apart&&inside;
+  },'side by side, neither over the other, both inside the window').toBe(true);
+  // DRAGGED PAST THE LEFT EDGE, it stops there: its title and the start of every line stay in the window.
+  const hb=await manual.locator('.manual-float-head').boundingBox();
+  await page.mouse.move(hb.x+14,hb.y+hb.height/2);await page.mouse.down();
+  await page.mouse.move(hb.x+14-400,hb.y+hb.height/2,{steps:8});await page.mouse.up();
+  expect((await manual.boundingBox()).x,'not past the window\'s left edge').toBeGreaterThanOrEqual(0);
+  // NOR PAST THE RIGHT (the practitioner, Chrome and Safari, 2026-12-05: Credentials over the window's right edge):
+  // each, where it fits, stays wholly in the window.
+  const mh=await manual.locator('.manual-float-head').boundingBox();
+  await page.mouse.move(mh.x+14,mh.y+mh.height/2);await page.mouse.down();
+  await page.mouse.move(mh.x+14+1200,mh.y+mh.height/2,{steps:8});await page.mouse.up();
+  const m=await manual.boundingBox();
+  expect(m.x+m.width,'the manual not past the window\'s right edge').toBeLessThanOrEqual(1148);
+  const title=dialog.locator('#credential-title'),tb=await title.boundingBox();
+  await page.mouse.move(tb.x+4,tb.y+tb.height/2);await page.mouse.down();
+  await page.mouse.move(tb.x+4+1200,tb.y+tb.height/2,{steps:8});await page.mouse.up();
+  const d=await dialog.boundingBox();
+  expect(d.x+d.width,'Credentials not past the window\'s right edge').toBeLessThanOrEqual(1148);
   expect(errors).toEqual([]);
 });

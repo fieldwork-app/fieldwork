@@ -57,8 +57,15 @@ export interface Work {
    *  given; `journal` OpenAlex's name for that ISSN-L. Set across a search by `linkJournals`. */
   issn?:string;
   issns?:string[];
-  /** 'name' where the ISSN came from the one journal in the search with this work's journal name, its source giving none. */
-  issnBy?:'name';
+  /** 'name' where the ISSN came from the one journal in the search with this work's journal name, its source giving none;
+   *  'location' where OpenAlex placed the work in a repository and named its journal at another of its locations. */
+  issnBy?:'name'|'location';
+  /** THE TYPES AS THE SOURCE STATES THEM (0.217): the venue's (OpenAlex: journal, repository, ebook platform...) and the
+   *  work's (OpenAlex: article, preprint, dataset...; Europe PMC: its publication types). Both from one source, named in
+   *  `typedBy`; never guessed, from a DOI prefix or anything else. */
+  venueType?:string;
+  workType?:string;
+  typedBy?:RecordedSource;
   journal?:string;
   citedBy?:number;
   openAccess?:boolean;
@@ -184,12 +191,21 @@ export function readOpenAlex(body:unknown):{reported?:number;works:Work[]}{
         ...(position==='first'||position==='middle'||position==='last'?{position}:{}),...(a.is_corresponding?{corresponding:true}:{}),
         ...(institutions.length?{institutions}:{}),...(countries.length?{countries}:{})};});
     const names=authorships.map(a=>a.name);
-    const from=((r.primary_location??{}) as {source?:{display_name?:string;issn_l?:string;issn?:unknown[]}|null}).source;
+    type OaSource={display_name?:string;type?:string;issn_l?:string;issn?:unknown[]}|null|undefined;
+    const primary=((r.primary_location??{}) as {source?:OaSource}).source;
+    // A JOURNAL ARTICLE OpenAlex PLACED IN A REPOSITORY (0.217; 38 at "PubMed Central" in the open-access search, the
+    // PeerJ work at five locations): its journal is taken from another location that is a journal with an ISSN.
+    const elsewhere=primary?.type==='journal'&&issnList([primary?.issn_l]).length?undefined
+      :((r.locations??[]) as {source?:OaSource}[]).map(l=>l?.source).find(s=>s?.type==='journal'&&issnList([s?.issn_l]).length);
+    const from=elsewhere??primary;
     const venue=text(from?.display_name),issns=issnList([from?.issn_l,...(from?.issn??[])]),linking=issnList([from?.issn_l])[0];
+    const venueType=venue?text(from?.type):'',workType=text(r.type);
     return {key:doi??`openalex:${id}`,...(doi?{doi}:{}),title:text(r.title),
       ...(num(r.publication_year)!==undefined?{year:num(r.publication_year)}:{}),authors:authorLine(names),
       ...(authorships.length?{authorships}:{}),
       ...(venue?{venue}:{}),...(issns.length?{issn:linking??issns[0],issns}:{}),...(linking&&venue?{journal:venue}:{}),
+      ...(elsewhere&&linking?{issnBy:'location' as const}:{}),
+      ...(venueType?{venueType}:{}),...(workType?{workType}:{}),...(venueType||workType?{typedBy:'openalex' as const}:{}),
       ...(num(r.cited_by_count)!==undefined?{citedBy:num(r.cited_by_count)}:{}),
       ...(typeof oa.is_oa==='boolean'?{openAccess:oa.is_oa}:{}),...(oa.oa_status?{openAccessDetail:`OpenAlex: ${oa.oa_status}`}:{}),
       ...(invertedAbstract(r.abstract_inverted_index)?{abstract:invertedAbstract(r.abstract_inverted_index)}:{}),
@@ -208,12 +224,14 @@ export function readEuropePmc(body:unknown):{reported?:number;works:Work[]}{
       return {name:text(a.fullName),...(orcid?{orcid}:{}),...(affiliations.length?{affiliations}:{})};});
     const authors=authorships.map(a=>a.name);
     const j=((r.journalInfo??{}) as {journal?:{title?:string;issn?:string;essn?:string}}).journal;
-    const journal=text(j?.title),issns=issnList([j?.issn,j?.essn]);
+    // A PREPRINT'S SERVER is its publisher in Europe PMC's record (Research Square, medRxiv); it states no venue type.
+    const journal=text(j?.title)||text((r.bookOrReportDetails as {publisher?:string}|undefined)?.publisher),issns=issnList([j?.issn,j?.essn]);
+    const workType=((r.pubTypeList as {pubType?:unknown[]}|undefined)?.pubType??[]).map(text).filter(Boolean).join('; ');
     const oa=text(r.isOpenAccess);
     return {key:doi??`europe-pmc:${source}:${id}`,...(doi?{doi}:{}),title:text(r.title).replace(/\.$/,''),
       ...(num(r.pubYear)!==undefined?{year:num(r.pubYear)}:{}),
       authors:authors.length?authorLine(authors):text(r.authorString).replace(/\.$/,''),...(authorships.length?{authorships}:{}),
-      ...(journal?{venue:journal}:{}),...(issns.length?{issn:issns[0],issns}:{}),...(num(r.citedByCount)!==undefined?{citedBy:num(r.citedByCount)}:{}),
+      ...(journal?{venue:journal}:{}),...(issns.length?{issn:issns[0],issns}:{}),...(workType?{workType,typedBy:'europe-pmc' as const}:{}),...(num(r.citedByCount)!==undefined?{citedBy:num(r.citedByCount)}:{}),
       ...(oa?{openAccess:oa==='Y'}:{}),...(text(r.license)?{openAccessDetail:`Europe PMC: ${text(r.license)}`}:{}),
       ...(text(r.abstractText)?{abstract:text(r.abstractText).replace(/<[^>]+>/g,'')}:{}),
       ids:{...(text(r.pmid)?{pmid:text(r.pmid)}:{}),...(text(r.pmcid)?{pmcid:text(r.pmcid)}:{})},foundIn:['europe-pmc' as const]} satisfies Work;
@@ -307,8 +325,12 @@ export function mergeWorks(lists:Work[][]):Work[]{
   for(const list of lists)for(const w of list){
     const held=byKey.get(w.key);
     if(!held){byKey.set(w.key,structuredClone(w));continue;}
+    const hadIssn=held.issn!==undefined;
     for(const field of ['year','venue','issn','journal','citedBy','openAccess','abstract'] as const)
       if(held[field]===undefined&&w[field]!==undefined)(held as unknown as Record<string,unknown>)[field]=w[field];
+    // THE TYPES FROM ONE SOURCE, the first that states any: OpenAlex's words and Europe PMC's are not one vocabulary.
+    if(!held.typedBy&&w.typedBy){held.venueType=w.venueType;held.workType=w.workType;held.typedBy=w.typedBy;}
+    if(!hadIssn&&w.issnBy!==undefined&&held.issn===w.issn)held.issnBy=w.issnBy;
     if(w.openAccessDetail&&!held.openAccessDetail?.includes(w.openAccessDetail))
       held.openAccessDetail=[held.openAccessDetail,w.openAccessDetail].filter(Boolean).join('; ');
     held.ids={...w.ids,...held.ids};
@@ -496,7 +518,7 @@ export async function searchLiterature(opts:SearchOptions):Promise<LiteratureSea
 
 /** THE COLUMNS OF THE TABLE A RUN MAKES, one row per work. The citation count is the value, since a table holds one
  *  number per row; everything else is a column of text. */
-export const WORK_COLUMNS=['work','title','authors','year','venue','issn','issn_from','journal','doi','open_access','open_access_detail','found_in',
+export const WORK_COLUMNS=['work','title','authors','year','venue','venue_type','work_type','typed_by','issn','issn_from','journal','doi','open_access','open_access_detail','found_in',
   'openalex','pmid','pmcid'] as const;
 
 /** THE STEP ITSELF, and it touches no network: the last saved search, as a table, with its receipt. */
@@ -519,16 +541,17 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
   const added=(node.params.search?.added??[]).filter(a=>!searched.has(a.work.key)).map(a=>({...a,work:asGiven(a.work)}));
   const linked=linkJournals([...search.works,...added.map(a=>a.work)]);
   const journalOf=new Map(linked.map(w=>[w.key,w]));
-  const issnOf=(w:Work)=>journalOf.get(w.key)?.issn??'',issnFrom=(w:Work)=>{const j=journalOf.get(w.key);return !j?.issn?'':j.issnBy==='name'?'journal name':'source';},journalNameOf=(w:Work)=>journalOf.get(w.key)?.journal??'';
+  const typesOf=(w:Work)=>({venue_type:w.venueType??'',work_type:w.workType??'',typed_by:w.typedBy?SOURCE_NAMES[w.typedBy]:''});
+  const issnOf=(w:Work)=>journalOf.get(w.key)?.issn??'',issnFrom=(w:Work)=>{const j=journalOf.get(w.key);return !j?.issn?'':j.issnBy==='name'?'journal name':j.issnBy==='location'?'another location':'source';},journalNameOf=(w:Work)=>journalOf.get(w.key)?.journal??'';
   const rows=search.works.map(w=>({key:{
-    work:w.key,title:w.title,authors:w.authors,year:w.year===undefined?'':String(w.year),venue:w.venue??'',
+    work:w.key,title:w.title,authors:w.authors,year:w.year===undefined?'':String(w.year),venue:w.venue??'',...typesOf(w),
     issn:issnOf(w),issn_from:issnFrom(w),journal:journalNameOf(w),doi:w.doi??'',
     open_access:w.openAccess===undefined?'':w.openAccess?'yes':'no',open_access_detail:w.openAccessDetail??'',
     found_in:w.foundIn.map(s=>SOURCE_NAMES[s]).join(', '),openalex:w.ids.openalex??'',pmid:w.ids.pmid??'',
     pmcid:w.ids.pmcid??''},value:w.citedBy??null}));
   // WORKS ADDED BY HAND, after the searched ones; a DOI the search already found is not listed twice.
   rows.push(...added.map(a=>({key:{work:a.work.key,title:a.work.title,authors:a.work.authors,year:a.work.year===undefined?'':String(a.work.year),
-    venue:a.work.venue??'',issn:issnOf(a.work),issn_from:issnFrom(a.work),journal:journalNameOf(a.work),doi:a.work.doi??'',open_access:'',open_access_detail:'',found_in:`by hand in ${a.via}, added by ${a.by.name}`,
+    venue:a.work.venue??'',...typesOf(a.work),issn:issnOf(a.work),issn_from:issnFrom(a.work),journal:journalNameOf(a.work),doi:a.work.doi??'',open_access:'',open_access_detail:'',found_in:`by hand in ${a.via}, added by ${a.by.name}`,
     openalex:'',pmid:'',pmcid:''},value:null})));
   const unmatched=search.works.filter(w=>!w.doi).length;
   const inSeveral=search.works.filter(w=>w.foundIn.length>1).length;
@@ -580,7 +603,10 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
     rows,rowCount:rows.length,missingValueCount:rows.filter(r=>r.value===null).length,primaryKey:['work'],numericKeys:{year:'year'},
     columns:{work:{label:'Work',origin:'practitioner',confirmed:false,description:'Its DOI, or a source’s own identifier where it has none.'},
       cited_by:{label:'Cited by',origin:'practitioner',confirmed:false,description:'Citations counted by the first source that found it, on the day of the search.'},
-      found_in:{label:'Found in',origin:'practitioner',confirmed:false,description:'Every source that returned it.'}}};
+      found_in:{label:'Found in',origin:'practitioner',confirmed:false,description:'Every source that returned it.'},
+      venue_type:{label:'Venue type',origin:'practitioner',confirmed:false,description:'The type of its venue as the source in typed by stated it: journal, repository, ebook platform…. Empty where it stated none.'},
+      work_type:{label:'Work type',origin:'practitioner',confirmed:false,description:'The type of the work as the source in typed by stated it: article, preprint, dataset…. Empty where it stated none.'},
+      typed_by:{label:'Typed by',origin:'practitioner',confirmed:false,description:'The source whose venue type and work type these are; each source has its own words for them.'}}};
   return {value:table,receipt:{nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
     method:`The works a literature search found for the terms, as kept on ${search.startedAt.slice(0,10)}. ${notes.join(' ')}`}};
 }

@@ -405,6 +405,27 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      a range of assumptions rather than invented timetables. Not established: each source's licence, coverage and date,
      read from the source itself; whether a GTFS feed is a fifth way into Street network or a widget of its own
      (examine-widgets-before-proposing). Relates to routes across a border (0.215).
+     **Read 2026-12-06** (pages only, no file downloaded). City GTFS for the region is on DigitalTransport4Africa's
+     GitLab (`digitaltransport/data/africa`) and mirrored in the Mobility Database: Kinshasa dry and wet (mdb-1963,
+     mdb-1964; collected January to March 2020, calendars ending 2022-02-28, which is the feed's end date, not proof the
+     buses stopped), Kampala 14-seater taxis (mdb-1813, 2019-10 to 2020-09), Kigali dry and wet (mdb-1961, mdb-1962),
+     Nairobi's Digital Matatus (mdb-1815, 2019 to 2020). None for South Sudan. **Licence:** only Kampala carries one, a
+     `LICENSE_CC-BY-3.0` file (GitLab reads it as CC BY 3.0 US); Kinshasa, Kigali and Nairobi state none in the
+     repository or the catalogues, so redistributing them in an example is not established. No feed found running past
+     2022. The African Transport Systems Database (Zenodo 17861120, v3, 2025-12-10, CC BY 4.0) has rail
+     (`africa_railways_network.gpkg`, 52.7 MB, 4,412 stations), airports with routes (671.7 kB) and maritime ports
+     (532.5 kB), no timetable. OurAirports is public domain and refreshed nightly; OpenFlights' routes are ODbL and
+     stopped in June 2014. Kenya Railways' Madaraka Express timetable is an undated HTML table
+     (https://krc.co.ke/train-fares/). No published timetable found for the Dakar ferries. Not read: the TUMI hub (timed
+     out), Transitland (403), any feed's own files. Next, if wanted: the Kampala GTFS zip (size not stated) and
+     Kinshasa_GTFS.zip (1.35 MB), each asked before downloading.
+     **Downloaded 2026-12-06** with the practitioner's leave, to ~/Downloads/FieldWork: Kampala's `GTFS.zip` (2,288,313
+     bytes, sha256 c9471c3d…339e; Transport for Cairo, 397 routes of 14-seater taxis and buses, 1,242 stops, frequencies
+     and shapes, calendar 2019-10-10 to 2020-09-29; its `LICENSE_CC-BY-3.0` is the CC BY 3.0 legal code) and Kinshasa's
+     `Kinshasa_GTFS.zip` (1,410,968 bytes, sha256 0c47493f…61e0a7; GoMetro, 274 routes, 3,335 stops, frequencies, fares
+     and shapes, calendar 2020-01-31 to 2022-02-28, no feed_info and no licence). Both are frequency-based: routes and
+     headways, not timetables. Not done: how Fieldwork reads a feed, whether as a way into Street network or a widget of
+     its own, examined against the widgets first.
      **An extract read in pieces** (the practitioner, 2026-12-05: *"Put it on 0.216"*). Geofabrik's Africa .osm.pbf,
      7.96 GB, over a square box of the DRC and South Sudan, failed with "The file could not be read": Street network
      reads the file whole (`file.arrayBuffer()` in network-input-ui.ts) and copies it into the street engine, whose
@@ -430,6 +451,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      0.17.1. Then **display options for the context country outline**, in Map only (the practitioner, 2026-12-05: *"we
      should probably provide options for display - dashed, solid, thick, thin, color, shade. The choice selected by the
      user depends on basemap used, and whether map is static or interactive."*), for static and interactive maps.
+     **Done in 0.216**, Map 0.53.0; listed under 0.217 below by mistake.
      **Save the network to this device** (the practitioner, 2026-12-05, reading Overture roads over the border
      provinces: *"is it possible to save the extract to computer to save time and reuse the extract everytime?"*;
      *"Add to 0.216"*). A network read in Street network is kept in the browser's storage and in an exported workflow,
@@ -438,8 +460,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   5. **Networks: moved to 0.215** (the practitioner, 2026-12-04: *"Move it to 0.215"*); see 0.215 above.
      **0.217, moved from 0.216** (the practitioner, 2026-12-05: *"Open 0.216 goes to 0.217"*): works with no ISSN typed by
      venue and work; experiment 240's tables and figures in the full text; the DRC Ebola example's Find literature
-     workflow; public transport networks, as recorded under 0.216 (nothing checked or downloaded); Map's display options
-     for the context country outline (dashed, solid, thick, thin, colour, shade; static and interactive).
+     workflow; public transport networks, as recorded under 0.216 (nothing checked or downloaded). (Map's display options
+     for the context country outline were listed here too; they were done in 0.216, Map 0.53.0.) Works with no ISSN:
+     **code done 2026-12-05** (Find literature 0.5.0, Table of appraised works 0.3.0); the example's search re-run
+     2026-12-06 (UTC) and pinned at 7cc6a8d. Experiment 240's tables and figures: **tried 2026-12-05**, Appraise works
+     0.6.0. The DRC Ebola example's Find literature workflow: **done 2026-12-06**, pinned at 33ef8a3.
      **0.217, the manual sweep** (the practitioner, 2026-12-05: *"Manual sweep can go in 0.217"*): every page in
      `docs/widgets/` keeps only what a control does and how to use it, findings moved to their audits and experiments,
      and "works offline" stated as what to download while connected. See "The manual is for using the interface" below.
@@ -461,7 +486,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      2026-12-05: *"use case should be non-health as many times, health crises arise from non-health causes: conflict
      zones, commerce/trade, migration flows, disasters (natural and man-made)"*), and its open questions are found by
      trying (*"we will find out because it is an experiment"*).
-  6. **0.218, worked examples, deeper.** **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
+     **Done 2026-12-06** (0.217): every trial run as a workflow in the street networks example, pinned at a317291 (nine
+     workflows): the letter's two journeys, Bunia to Ntoroko, the landings no dataset holds, the Wanseko ferry and the
+     Albert Nile, each journey's legs added up; Street network 0.18.0 builds a network from a line layer for the water.
+     Findings in [243](docs/experiments/243-routes-over-water-from-local-knowledge.md). **Moved to 0.218** (the
+     practitioner, 2026-12-06: *"Move 2 and 7 to next batch"*): checking every pin on imagery, and the reports written up
+     as authored notes.
+  6. **0.218, worked examples, deeper.** **From 0.217:** each pin in the street networks example checked on imagery, and
+     experiment 243's reports written up as authored notes (humans write them; the example's README lists the citations
+     and facts). **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
      example just for visualizations, e.g., vega-lite examples ... This will also help improve and expand the
      repertoire of our chart widget"*): Vega-Lite's example gallery (https://vega.github.io/vega-lite/examples/) as the
      inventory, each kind of chart rebuilt through Chart from a table, and each one Chart cannot draw recorded as a gap
@@ -552,6 +585,13 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
    takes the journal from OpenAlex's other locations where one has an ISSN. The example's search re-run to carry the
    new fields. **One table** (the practitioner, 2026-12-01: *"One table"*), the types its first keys, so the journals
    and the rest add up to the search.
+   **Code done 2026-12-05** (0.217): Find literature 0.5.0 carries `venue_type`, `work_type` and `typed_by`, and takes
+   a repository-placed article's journal from another OpenAlex location (`issn_from` "another location"); Table of
+   appraised works 0.3.0's **Works by venue and year** keys on the two types first. Left: re-running the example's
+   search so its saved works carry the types (a search saved before 0.217 has them blank). **Re-run 2026-12-06 (UTC)**,
+   pinned at 7cc6a8d: 25,749 works. Found: PubMed Central's 2,610 works found by it alone carry no type (its summaries
+   are not read for one), and Europe PMC's publication types are lists as written, so the venue table has 178 pairs of
+   types and the two sources' words for one kind of work are different rows.
 6. **WorldPop's list moved to R2025A, for 0.212** (the practitioner, 2026-12-01: *"For WorldPop list yes, add to TODO and
    include in one upcoming batch."*). **Done 2026-12-02:** the 100 m totals had been offered since 2026-11-11, so this
    line's "2000–2020 only" was out of date; added, age and sex at 100 m and 1 km and the 1 km totals, each with its
@@ -647,6 +687,8 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   include the find literature workflow as a test of the widgets. We can do this after our open science worked example
   is rock solid."*): the DRC Ebola worked example gains a Find literature workflow on the Ebola, bats and mining
   question, the search the literature browser test already answers from recordings.
+  **Done 2026-12-06** (0.217): the search on the test's terms (the practitioner, 2026-12-05: *"The test's terms"*), 1,283
+  works, and the project's first workflow, pinned at 33ef8a3; the mining sites and bats are not in it yet.
 - **Carried from 0.209 to 0.210 (2026-11-30, when PR #14 was made ready to merge):** literature as data (each source's
   results past its first page, journals by ISSN, every author with ORCID, institutions and countries, counts said as
   works, the receipt naming its works in standard terms); the repository `example-2026-open-access-epi-journals`.

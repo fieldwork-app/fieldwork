@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../src/leaflet-canvas-guard.ts"],
+  "sourcesContent": ["/** A CANVAS REDRAW AFTER ITS MAP IS GONE (0.217). Leaflet's canvas renderer deletes its drawing context when its map is\n *  removed, and cancels the redraw it had asked for; a redraw that still arrives then throws \"Cannot read properties of\n *  undefined (reading 'clearRect')\". Found in the 0.217 gate on the study area dialog, applied twice in quick\n *  succession, and passing alone eight times out of eight: a teardown race. Configure\u2026's preview had met it before and\n *  moved to SVG (catchment-map.ts). A renderer with nothing to draw on now draws nothing. Applied once, to Leaflet's\n *  own prototype, so every canvas in the application has it. */\ntype CanvasProto={_redraw:(this:{_ctx?:unknown;_redrawRequest?:unknown})=>void;_fieldworkGuarded?:true};\nexport function guardCanvasRedraw(leaflet:{Canvas:{prototype:unknown}}):void{\n  const proto=leaflet.Canvas.prototype as CanvasProto;\n  if(proto._fieldworkGuarded)return;\n  const redraw=proto._redraw;\n  proto._redraw=function(){if(!this._ctx){this._redrawRequest=null;return;}redraw.call(this);};\n  proto._fieldworkGuarded=true;\n}\n"],
+  "mappings": "AAOO,SAASA,EAAkBC,EAA0C,CAC1E,IAAMC,EAAMD,EAAQ,OAAO,UAC3B,GAAGC,EAAM,kBAAkB,OAC3B,IAAMC,EAAOD,EAAM,QACnBA,EAAM,QAAQ,UAAU,CAAC,GAAG,CAAC,KAAK,KAAK,CAAC,KAAK,eAAe,KAAK,MAAO,CAACC,EAAO,KAAK,IAAI,CAAE,EAC3FD,EAAM,kBAAkB,EAC1B",
+  "names": ["guardCanvasRedraw", "leaflet", "proto", "redraw"]
+}

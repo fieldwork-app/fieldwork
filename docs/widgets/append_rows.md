@@ -1,6 +1,6 @@
 # Append rows
 
-_Created 2026-11-03 · Updated 2026-12-04_
+_Created 2026-11-03 · Updated 2026-12-05_
 
 **A summary step.** It stacks the rows of two or more tables, one after another, as pandas `concat` does.
 
@@ -117,14 +117,9 @@ Tabular data now names a wide file's value after its own column, so a census arr
 Stack a 2025 model under a 2022 census and the step now says so: *three years apart*. Each table's period is carried
 on the result, one per source, named the way the source column names each row.
 
-This is said, not refused — unlike a unit difference, which is. Counts of people under counts of houses is wrong;
-2022 under 2025 is ordinary field epidemiology, and what you need is to be able to see it.
+The **widest** gap is the one reported.
 
-The **widest** gap is the one reported. Three tables of 1984, 2022 and 2025 are forty-one years apart at their
-extremes, and calling that "three years apart" would be true of a pair and false of the stack.
-
-Where no table says anything about its period, the step says nothing — otherwise the line would appear every time and
-mean only that nobody had told Fieldwork anything. Where some do and others do not, the silent ones are named.
+Where no table says anything about its period, the step says nothing. Where some do and others do not, the silent ones are named.
 
 ### 2026-11-23 · One column under two names (0.5.1)
 
@@ -147,7 +142,7 @@ is asked for. Its last step is the table this step makes from the same rows. Exp
 
 ### 2026-11-19 · The example's own names (0.3.1)
 
-Show me how it works follows the choice to name each row's table and uses the example's own column and labels, not the person's. Found in use on Hagelloch's *Each case's infector* step.
+Show me how it works follows the choice to name each row's table and uses the example's own column and labels, not the person's.
 
 ### 2026-11-20 · Columns lined up in a grid (0.4.0)
 

@@ -9,6 +9,8 @@
  *  MapLibre is fetched only when online (build.mjs, ONLINE_ONLY), and a laptop may have no WebGL. Either way the marks
  *  are drawn as circles on a canvas, in their colour and fill, and the map says so: the shape is the one thing lost. */
 import L from 'leaflet';
+import {guardCanvasRedraw} from './leaflet-canvas-guard.js';
+guardCanvasRedraw(L);
 import {markPath,MARK_HALO,type LayerShape} from './presentation.js';
 import {INTERACTIVE_MARKS_LIMIT} from './point-layers.js';
 

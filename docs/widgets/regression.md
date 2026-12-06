@@ -1,6 +1,6 @@
 # Regression
 
-_Created 2026-11-04 · Updated 2026-12-04_
+_Created 2026-11-04 · Updated 2026-12-05_
 
 **A model.** Logistic regression for a case-control or cross-sectional study, reporting odds ratios; Poisson
 regression for counts over time or area, reporting rate ratios. Each estimate is adjusted for the variables you add.
@@ -82,7 +82,7 @@ Untick every column to go back to one model.
 | case series | stops: no comparison group | stops |
 
 With no design connected the measure keeps its plain name, odds ratio or rate ratio, and the receipt says no design was
-declared. The NYC study, a time series of daily counts, is none of these five and is run without one. Experiment 176.
+declared.
 
 **In the N3 & evidence view** the fit is a `fw:RegressionModel`: the family, the outcome, the exposure and each
 adjustment with how it entered the model, strata, an offset, how the intervals were made, and the rows used. Each
@@ -91,22 +91,6 @@ says so.
 
 **It does not do** model selection, interaction terms, random effects, conditional logistic regression for individually
 matched studies, or exact methods.
-
-## Checked against published results
-
-| Example | Published | Fieldwork |
-| --- | --- | --- |
-| NYC, ozone per 10 ppb, Poisson with 840 strata, a temperature spline and HAC errors (14 lags) | 1.061 (1.035–1.088) | 1.0609 (1.0348–1.0877); coefficient and HAC standard error equal to the authors' archived R result to 12 significant figures |
-| Brazil, two municipalities 2010–2025, cases on weekly air temperature and rainfall, strata of municipality × year × month, overdispersed | statsmodels, one indicator per stratum (Validation Lab check 37) | The same 1,613 rows and 364 strata; coefficients and Pearson-scaled standard errors equal to the digits printed, in CPython and Pyodide |
-| Salmonella, Galia melon in April against classical controls, adjusted for age group and sex, likelihood-ratio interval | 96 (15–2100) | 96.4 (15.4–2067) |
-| The same, against panel controls | 18 (4.6–100) | 18.4 (4.6–101) |
-
-Experiment 167.
-
-## What this does not establish
-
-That a model is well specified. A ratio adjusted for the wrong variables is precise and wrong, and nothing in the fit
-can tell.
 
 ## History
 
@@ -141,5 +125,4 @@ The Preview read the plan back and never said whether a model could be fitted at
 carry every column the plan names, how the outcome divides, and whether a level of the exposure is left with too few
 rows to estimate on.
 
-Those are counted now, from the table connected, without fitting anything: a fit is iterative and belongs in the run,
-while completeness is a single pass over the rows and is the part to act on while the settings are still in view.
+Those are counted now, from the table connected, without fitting anything.

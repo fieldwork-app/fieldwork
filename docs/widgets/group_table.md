@@ -1,6 +1,6 @@
 # Total within groups
 
-_Created 2026-10-26 · Updated 2026-12-04_
+_Created 2026-10-26 · Updated 2026-12-05_
 
 **Addition, or a count.** It takes a table, keeps the key columns you name, and adds up the values
 of every row that agrees on them, or counts those rows.
@@ -109,30 +109,6 @@ rows collapsed into how many groups, and every group that held an empty cell.
 
 The South London example: *Were deaths more common with one water supply than the other?* The MERS-CoV example: *How long from exposure to onset, and from onset to death?*.
 
-## What this does not establish
-
-That a share is the measure you need. A share of rows is not a rate: it has no denominator of
-people unless each row is one person.
-
-## How it was checked
-
-Validation Lab check **29**, `29-group-table-vs-pandas.ipynb`, against a pandas groupby. All six
-totals of the Snow contingency table agree exactly — they are integer counts, so the tolerance is
-zero rather than small.
-
-The empty cell is the case worth checking, and **pandas has no option for the rule this widget
-states**. `min_count=1` reads like it and is the first thing anyone writes: it bounds how many
-values must be *present*, not whether any are *absent*, so on eleven numbers and one empty cell it
-returns the eleven. On this data that is 147,945 people instead of nothing known — short by the one
-sub-district nobody recorded. The comparison that does hold is a per-group `sum(skipna=False)`.
-
-Validation Lab check **39**, `39-group-shares-vs-pandas.ipynb`, recomputes the shares with pandas on
-the same table: each company's share of the people and of the deaths, a count's share of all, and one
-emptied cell. Every number agrees exactly, in CPython and in the browser kernel.
-
-What no check can verify is the protection that matters most here: summing is the only operation
-offered, because this step cannot tell a count from a rate.
-
 ## History
 
 ### 2026-12-04 · Run and view this table, first in Result (0.9.1)
@@ -159,7 +135,7 @@ number, and a count counts records.
 
 ### 2026-11-22 · What the keys hide, said (0.7.0)
 
-Found by the stress tests of the table operations. Rows whose key was blank were totalled as a group with nothing to
+Rows whose key was blank were totalled as a group with nothing to
 name it, and "South" and "south" were totalled apart without a word. Both are now said in the step's sentence of what
 it did, and nothing is merged or dropped: which spellings are one place is yours to say.
 

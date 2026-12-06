@@ -1,6 +1,6 @@
 # Find satellite products
 
-_Created 2026-11-05 · Updated 2026-12-04_
+_Created 2026-11-05 · Updated 2026-12-05_
 
 **Which satellites and products measure a variable, and what each one measures.** It chooses where satellite data
 will come from. It downloads nothing.
@@ -39,12 +39,6 @@ A ground monitor measures air at the surface. A satellite NO₂ product measures
 ground to the top of the troposphere; an aerosol optical depth measures how much the whole column dims light; most
 ozone products measure the whole atmosphere, mostly the stratosphere. They can move together with the monitors over
 time. They do not agree in value, and a card never lets them look as if they should.
-
-## Why the licence is read, not taken from the catalog
-
-Planetary Computer gives Sentinel-5P's licence as *proprietary* and links an address that no longer exists. The
-licence itself, read at its new address, grants free, full and open access with attribution. So a card states the
-licence as read, where and when, and says when nobody has read it.
 
 ## Where the products come from
 

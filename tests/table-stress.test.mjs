@@ -85,6 +85,13 @@ test('what a total hides is said: a blank key, and names differing only in capit
   assert.doesNotMatch(receiptOf(await run('plain','group_table')).method,/blank|capitals/);
 });
 
+// A NUMBER IN THE SENTENCE IS A NUMBER ON THE RECEIPT (0.217): "575 rows with a blank venue_type or work_type or issn or
+// journal" stood in the DRC Ebola example's receipt with no field holding 575, and validate:sentence-numbers failed.
+test('the receipt carries the blank rows and the near keys its sentence names',async()=>{
+  assert.deepEqual(receiptOf(await run('missing','group_table')).blankKeys,{rows:1,groups:1});
+  assert.deepEqual(receiptOf(await run('dupkeys','group_table')).nearKeys,[['South','south']]);
+});
+
 test('Relate a column does not choose a key\'s readable value over its empty cell',async()=>{
   await assert.rejects(run('textnum','relate_table'),/gives "North" more than one "cases": "4" and an empty cell/);
 });

@@ -1,6 +1,6 @@
 # Relate a column from another table
 
-_Created 2026-10-26 · Updated 2026-12-04_
+_Created 2026-10-26 · Updated 2026-12-05_
 
 **A join, narrowly.** It takes two tables that name the same subjects, and brings a *category* from the
 second one onto the rows of the first.
@@ -10,9 +10,7 @@ second one onto the rows of the first.
 Two tables often describe the same subjects and carry different things about them. John Snow's
 Table VIII gives each of 32 South London sub-districts its population and its cholera deaths;
 his Table XII gives each of the same 32 sub-districts the company that supplied its water. Neither
-table alone can answer *how many people died in the sub-districts supplied by one company*, and
-until this widget existed the application could not put them together — so the example repository
-carried that answer as a table somebody had computed by hand.
+table alone can answer *how many people died in the sub-districts supplied by one company*.
 
 Relating Table XII's `water_supply` onto Table VIII gives every row a supply category. Nothing is
 added up yet; that is the next step.
@@ -57,10 +55,8 @@ have changed something, the dialog asks before discarding it.
 
 ### Compare keys
 
-Two sources spell names differently. Snow's own tables agree with each other, because both
-transcribe the same book — but his sub-district names against the published boundaries match **23
-of 32** exactly and **32 of 32** once punctuation is folded, and every one of the nine differences
-is a single comma. So folding is the default, and the choice is recorded in the evidence.
+Two sources spell names differently. Folding punctuation and case is the default, and the choice is recorded in the
+evidence.
 
 Tighten it to **exactly** when a punctuation difference means two different subjects. Loosen it
 when it means one subject written twice.
@@ -166,7 +162,7 @@ by name: keep one row per period first. A date in no period is a row with no mat
 its own named by the shift: `LST_Day_1km_-11d`, `LST_Day_1km_-25d`. Every row is kept. A row with no value at a shift
 has that column left empty, and the preview and the run count the empties per shift. So there is no decision about
 unmatched rows to make: nothing is dropped. Several shifts need a date within a period, each a whole number of days,
-none listed twice. There is no limit on how many: each shift takes about half a second on 77,740 rows.
+none listed twice. There is no limit on how many.
 
 **A table can be related to itself, shifted.** Rainfall two weeks before each case week is the weekly table's own
 rainfall, 14 days earlier: choose the week's start as the date, the period's start and its end. The first table
@@ -174,9 +170,7 @@ already has that column, so the matched week is written as `data_iniSE_matched` 
 kept. A second shift on a table that already holds one is written as `data_iniSE_shifted_2`, beside the first.
 
 **A decision about unmatched rows is kept as a short digest** of the rows it was made about, so it lapses when they
-change. Sixteen years of weekly cases left 58,401 rows unmatched in one join; the decision used to be stored with all of
-them written out, and seven such joins filled the browser's storage. A decision saved that way before 0.41.0 still
-holds.
+change. A decision saved before 0.41.0 still holds.
 
 ## Reading what you get
 
@@ -228,29 +222,12 @@ The South London example: *Were deaths more common with one water supply than th
 see the city's NO₂?*, which matches satellite and ground readings on `site` and `date` together and
 brings the ground reading, the second table's value, across.
 
-## How it was checked
-
-Validation Lab check **28**, `28-relate-table-vs-pandas.ipynb`, against a pandas left merge of
-Snow's Table XII onto his Table VIII. There is no arithmetic to check, so what was recomputed is
-the matching: the same category on the same row, the row count unchanged at 64, and the same rows
-dropped and named when a sub-district is withheld.
-
-The case worth an outside eye is the ambiguous key. A merge resolves it by **multiplying rows** —
-66 rows out of a 64-row table — so the sub-district's population would appear under both companies
-with no total revealing it. This refuses instead, and the check records the merge's row count as
-the measure of what the refusal prevents.
-
-What it does not reach: Snow's two tables spell every sub-district identically, so a name
-differing by punctuation or case — the case you will actually meet — is never exercised.
-
 ## History
 
 ### 2026-12-04 · Each shift planned once (0.16.1)
 
-With several shifts, every change in the dialog planned every shift again, so on sixteen years of weeks each **+ Add
-a shift** and each value typed took two to four seconds. A shift already planned for the same two tables and settings
-is now read back, and only a new one is planned: about a second each, the same table. Found by timing Brazil's
-from-scratch test.
+With several shifts, every change in the dialog planned every shift again. A shift already planned for the same two
+tables and settings is now read back, and only a new one is planned.
 
 **Run and view this table** is the first thing under Result, the same place on every step that makes a table.
 
@@ -261,12 +238,10 @@ From a wide second table, Bring across offers the file's own columns and brings 
 ### 2026-11-24 · Show me how keeps the rows it has matched (0.15.0)
 
 When a key is found twice and you have chosen to stop, the walkthrough said *"the step will stop once every row is
-checked"* — and emptied the result beside it at the same moment. Both could not be true, and the earlier steps, which
-had added Alpha and St. Ann one at a time, were made to look as though they had been lying.
+checked"* — and emptied the result beside it at the same moment.
 
 The rows now stay while the walk goes on, because the step really does go on matching them, with a line underneath:
-**None of this will be passed on.** That is the thing worth learning here — the matching is fine and the outcome is
-still nothing. The last step is unchanged: no table, nothing passed on.
+**None of this will be passed on.** The last step is unchanged: no table, nothing passed on.
 
 ### 2026-11-22 · Keys proposed from their values, and an empty cell is one of a key's values (0.14.0)
 
@@ -276,11 +251,18 @@ table, after the same folding the match uses: "LGA" in one table and "lga_name" 
 places. It says how many keys the pair links, and the choice stays yours. Every other pair sharing values is listed beside it, with the counts, and **Match on these** chooses one. Where no pair links anything and one column
 holds codes, such as P-codes, while the other holds names, it says so: relating them needs a table that holds both.
 
-
-Also found by the stress tests of the table operations: where the second table held North twice, once with 4 and once with
-an empty cell, North was related as 4: a choice nobody made. The empty cell now counts as one of North's values, so
+Where the second table held North twice, once with 4 and once with an empty cell, North was related as 4: a choice nobody made. The empty cell now counts as one of North's values, so
 the step stops as it does for any key with two values, and says "4" and an empty cell. A key whose only values are
 empty still brings nothing.
+
+### 2026-11-20 · What each table holds, when nothing matches (0.13.2)
+
+When no key of the first table appears in the second, the message names both columns and shows a few keys from each,
+so two kinds of key are seen side by side: DR Congo's 1984 regions beside today's provinces.
+
+### 2026-11-19 · The example's own names (0.13.1)
+
+Show me how it works follows the choice to keep unmatched rows and writes the example's own name, "Not known", not the person's, which is about their data.
 
 ### 2026-11-19 · Shown on a made-up example (0.13.0)
 
@@ -289,12 +271,3 @@ dialog and not yet applied: a plain match, a name with a full stop in one table 
 table does not have, a name it has twice, and a name only the second table has. Back, Step and Play; nothing moves
 where reduced motion is asked for. Its last step is the table this step makes from the same rows, or the words it
 stops with. Experiment [223](../experiments/223-a-table-step-shown-on-a-small-example.md).
-
-### 2026-11-19 · The example's own names (0.13.1)
-
-Show me how it works follows the choice to keep unmatched rows and writes the example's own name, "Not known", not the person's, which is about their data. Found in use on Hagelloch's *Each case's infector* step.
-
-### 2026-11-20 · What each table holds, when nothing matches (0.13.2)
-
-When no key of the first table appears in the second, the message names both columns and shows a few keys from each,
-so two kinds of key are seen side by side: DR Congo's 1984 regions beside today's provinces.

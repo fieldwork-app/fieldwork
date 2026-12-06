@@ -19,6 +19,7 @@ import {createHash} from 'node:crypto';
 import {Parser} from 'n3';
 import {EXAMPLE_TEMPLATES} from '../build/example-templates.js';
 import {executeWorkflow,validateWorkflow} from '../build/core.js';
+import {workflowOfProject} from '../build/project-document.js';
 
 const root=new URL('..',import.meta.url);
 /** THE PINNED FILES, FROM THE CHECKOUTS: a table an example fetches from GitHub at its pinned commit is read from the
@@ -70,7 +71,11 @@ function* workflows(){
     try{doc=JSON.parse(gunzipSync(process.argv.includes('--working')?readFileSync(new URL('fieldwork-project.json.gz',repo))
       :execFileSync('git',['-C',repo.pathname,'show',`${entry.commit}:fieldwork-project.json.gz`],{maxBuffer:1<<30})));}
     catch{yield {example:entry.id,notRun:'the pinned commit is not in the local checkout'};continue;}
-    for(const w of doc.workflows??[])yield {example:`${entry.id.split(':').pop()} · ${w.document?.name??w.key}`,make:()=>structuredClone(w.document?.workflow??w.document)};
+    // THE SHARED PAYLOADS PUT BACK, as the app reads a project (PR #23's review, 2026-12-06): a study area kept once in
+    // `payloads` and named by `areaRef` read as no geometry, the manifest did not match, and the four over-water
+    // workflows of the street networks example were set aside as not run.
+    for(const [i,w] of (doc.workflows??[]).entries())yield {example:`${entry.id.split(':').pop()} · ${w.document?.name??w.key}`,
+      make:()=>{const d=structuredClone(workflowOfProject(doc,i));return d?.workflow??d;}};
   }
 }
 

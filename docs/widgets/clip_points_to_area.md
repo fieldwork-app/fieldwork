@@ -1,6 +1,6 @@
 # Keep points inside the area
 
-_Created 2026-10-20 · Updated 2026-11-29_
+_Created 2026-10-20 · Updated 2026-12-05_
 
 **A spatial operation.** It takes a layer of points and a mask — **a study area or a polygon layer** — and passes on
 the points that are inside it.
@@ -17,10 +17,6 @@ A polygon layer is **many** masks, so a point kept by one records **which** poly
 name. "Inside the buffer" is not enough when the buffer is 32 stretches of a border and you want to know which
 stretch a facility is near. A study area has one mask and nothing to name, so it writes nothing.
 
-This matters beyond tidiness. A buffer wide enough to be interesting often cannot be a study area at all — a 10-mile
-buffer around 656 km of border spans more than three degrees, and a study area windows every raster a workflow
-reads. Kept as a polygon layer it has no such limit, and this is what lets you clip by it.
-
 The test is the same one the coverage check and the map use. A point counted inside here is inside
 there, and a figure you quote from one agrees with the other.
 
@@ -29,12 +25,7 @@ there, and a figure you quote from one agrees with the other.
 A source gives you what its own request asked for, and almost every source is bounded by a
 **rectangle**: OpenStreetMap's query takes a bounding box, a cloud dataset is read by extent, a
 country export is clipped to one. A rectangle is not a jurisdiction. Draw North Kivu — long,
-curved, a province of the DRC — and its bounding box covers large parts of Uganda and Rwanda; a
-facility search inside it returned 961 places of which 526 stood in the neighbouring countries.
-
-This widget is where that is decided, visibly, on the canvas. Before it existed the decision was
-made privately inside whichever widget happened to need it, which meant it could not be seen,
-changed, or recorded.
+curved, a province of the DRC — and its bounding box covers large parts of Uganda and Rwanda.
 
 ## How to use it
 
@@ -63,8 +54,7 @@ map already uses for points outside the area, and they are **not** passed to any
 the next widget receives only what is in the area.
 
 The count tells you how many were set aside. Seeing them tells you whether setting them aside was
-right: 526 facilities in a tight cluster over one border is a different fact from 526 scattered in
-every direction, and no number distinguishes those.
+right.
 
 ## What it records
 
@@ -88,7 +78,7 @@ a rule nobody chose.
 
 ## Worked examples that use it
 
-None yet. It was built on 2026-10-20, from a defect found in a real study area.
+None yet.
 
 ## History
 
@@ -96,16 +86,9 @@ None yet. It was built on 2026-10-20, from a defect found in a real study area.
 
 From 0.4.0 the step clipped by a polygon layer, and then read the study area it did not have: every run with only a
 polygon layer connected failed with *Cannot read properties of undefined*, and so did its message when no point fell
-inside. Found against a 10-mile buffer across the South Sudan–DR Congo border and confirmed with synthetic
-inputs. The receipt now names the polygon layer it used, and the message names it too. A test
-runs a polygon layer with no study area; it failed before the change.
+inside. The receipt now names the polygon layer it used, and the message names it too.
 
 ### 2026-11-24 · The mask may be a polygon layer (0.4.0)
-
-Until now every clip in Fieldwork masked by a **study area** — this one, Clip polygons and Clip raster alike — and
-nothing could clip by a polygon layer. That left a dead end: a buffer spanning degrees cannot be a study area,
-because a study area windows every raster a workflow reads, so it can only be a polygon layer, and no step would
-take one as a mask.
 
 Both ports are now offered and neither is required on its own; connecting one is how the mask is chosen. A point
 kept by a layer records which polygon held it.

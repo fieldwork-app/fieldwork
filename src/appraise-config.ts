@@ -163,6 +163,10 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
         +a.sections.map((sec,i)=>`<details class="appraise-section"${i<2?' open':''}><summary>${esc(sec.title)}</summary>`
           +sec.paragraphs.map((para,j)=>`<p data-full-text-section="${i}" data-full-text-paragraph="${j}">`
             +marked(para,marks.filter(m=>m.section===sec.title).map(m=>({id:m.id,at:findQuote(para,m.selector),length:m.selector.exact.length})))+'</p>').join('')
+          // A TABLE'S CELLS AS ROWS (0.217), its first row its head; a figure's image is not fetched.
+          +(sec.rows?.length?`<div class="appraise-full-text-table"><table data-full-text-table="${i}">`
+            +sec.rows.map((row,r)=>'<tr>'+row.map(c=>r===0?`<th>${esc(c)}</th>`:`<td>${esc(c)}</td>`).join('')+'</tr>').join('')+'</table></div>':'')
+          +(sec.kind==='figure'?`<p class="muted" data-full-text-figure>The figure itself is on <a href="https://europepmc.org/article/PMC/${encodeURIComponent(a.pmcid)}" target="_blank" rel="noopener">the article’s page at Europe PMC</a>.</p>`:'')
           +'</details>').join('');
     }
     const found=(m:typeof marks[number])=>state&&state!=='reading'&&state.status==='read'

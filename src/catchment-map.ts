@@ -29,6 +29,8 @@ const SITES_PANE='fw-sites';
 const SITES_PANE_Z=640;
 import {MAX_MANAGED_LAYERS} from './map-layer-list.js';
 import L from 'leaflet';
+import {guardCanvasRedraw} from './leaflet-canvas-guard.js';
+guardCanvasRedraw(L);
 import {TurnedImage} from './turned-image.js';
 /** HOW MANY STREET SEGMENTS AN INTERACTIVE MAP DRAWS. See the sampling below for the measurement
  *  this comes from: past about a quarter of a million, every pan and zoom reprojects them all. */

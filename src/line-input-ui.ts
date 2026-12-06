@@ -8,6 +8,8 @@ import {openConfigDialog} from './config-dialog.js';
 import {readLinesGpx,readLinesKml,readLinesKmz,readLinesGeoJson,sharedBorder,lineSentence,lengthKm,BORDER_TOLERANCE_M} from './line-layer.js';
 import {type DrawnLine,addVertex,finishLine,reverseLine,endsOf,drawnLayer,linesFromLayer,LINE_MINIMUM} from './line-draw.js';
 import L from 'leaflet';
+import {guardCanvasRedraw} from './leaflet-canvas-guard.js';
+guardCanvasRedraw(L);
 import 'leaflet/dist/leaflet.css';
 import {rasterBasemap,PIN_BASEMAPS,BASEMAP_LABELS} from './catchment-map.js';
 import {arrowIconSvg,endBearing} from './map-lines.js';
