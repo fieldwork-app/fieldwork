@@ -26,9 +26,9 @@ test('an OpenFreeMap vector style draws under the workflow layers, and is credit
 
   // The basemap control is in the map's own toolbar, so it is on the results tab.
   await page.locator('[data-view="results"]').click();
-  // Six basemaps: offline, two raster, three vector designs.
+  // Six basemaps: none, two raster, three vector designs, and an imported extract. None promises nothing offline (0.217).
   await expect(page.locator('[data-basemap] option')).toHaveText([
-    'None \u00b7 works offline','OpenStreetMap streets','OpenTopoMap terrain',
+    'None','OpenStreetMap streets','OpenTopoMap terrain',
     'OpenFreeMap Liberty','OpenFreeMap Positron (muted)','OpenFreeMap Bright','OpenStreetMap extract (PMTiles) · imported to this device']);
 
   await page.locator('select[data-basemap]').selectOption('ofm-positron');

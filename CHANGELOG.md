@@ -17,6 +17,8 @@ shown in a local build is not a claim that it has been published.
 - **A paper's tables and figures are read with its text.** In Appraise works, each table and figure is a part of its
   own after the section that holds it, its caption and notes paragraphs a passage can be kept from, a table's cells
   drawn as rows. A figure's image is not fetched; a link opens the article at Europe PMC (0.6.0).
+- **Map's basemap choices make no offline promise.** *None* and *Natural Earth 1:110m* no longer say "works
+  offline" (Map 0.53.1).
 - **A dialog dragged by its words moves, and selects nothing.** In Safari, pressing on a dialog's text to drag it began
   a text selection instead, and the dialog stopped following the pointer. Credentials is moved by any part that is not a
   control again.

@@ -364,6 +364,10 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-06 · Basemap choices without an offline promise (0.53.1)
+
+**None** and **Natural Earth 1:110m** no longer say they work offline.
+
 ### 2026-12-05 · The country outline, drawn as chosen (0.53.0)
 
 The country outline can be drawn dashed, solid or dotted, thin, medium or thick, in any colour, and shaded.

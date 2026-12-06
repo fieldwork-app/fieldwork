@@ -90,7 +90,7 @@ export function extentSpanKm(bounds:[number,number,number,number]):number{
  *  A label is vocabulary, not rendering: it is what a reader of a receipt or a conformance report
  *  is shown for `fw:mapBasemap`, so it must be readable where Leaflet is not. */
 export const BASEMAP_LABELS:Record<BasemapChoice,string>={
-  none:'None \u00b7 works offline',
+  none:'None',
   osm:'OpenStreetMap streets',
   topo:'OpenTopoMap terrain',
   'ofm-liberty':'OpenFreeMap Liberty',
@@ -101,7 +101,7 @@ export const BASEMAP_LABELS:Record<BasemapChoice,string>={
   // layer must name its scale, and because 1:110m is a limit rather than a setting: these lines
   // are displaced by kilometres and a reader has to see which generalisation they are looking at
   // without opening a receipt.
-  'natural-earth-110m':'Natural Earth 1:110m \u00b7 bundled, works offline',
+  'natural-earth-110m':'Natural Earth 1:110m \u00b7 bundled',
   'carto-positron':'CARTO Positron (light) \u00b7 your CARTO key',
   'carto-voyager':'CARTO Voyager \u00b7 your CARTO key',
   'carto-dark-matter':'CARTO Dark Matter (dark) \u00b7 your CARTO key',
