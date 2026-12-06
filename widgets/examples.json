@@ -1119,20 +1119,20 @@
    "id": "urn:fieldwork:example:open-access-epi-journals-2026",
    "title": "Open-access field epidemiology, 2020 to 2025: which journals, how many a year, and where",
    "repository": "https://github.com/digital-twin-ph/example-2026-open-access-epi-journals",
-   "commit": "294fa21c0f69269eb514f8df3a68964ea5f58cd9",
+   "commit": "7cc6a8dd41e858170a19ac496a8bbacaf74d7641",
    "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-open-access-epi-journals",
    "licence": {
     "data": "mixed",
-    "source": "OpenAlex, Europe PMC and PubMed Central, searched 2026-12-01; Natural Earth 1:50m countries",
+    "source": "OpenAlex, Europe PMC and PubMed Central, searched 2026-12-06 (UTC); Natural Earth 1:50m countries",
     "note": "OpenAlex's data is CC0; Europe PMC's and PubMed Central's records keep their services' terms (not reviewed); abstracts removed. The world's countries are Natural Earth's, public domain, but Gibraltar, geoBoundaries', CC BY 4.0. Scripts and text CC BY 4.0."
    },
-   "description": "25,634 open-access works on field epidemiology, outbreak investigation and field epidemiology training, 2020 to 2025, from OpenAlex, Europe PMC and PubMed Central, every page read. Counted by journal (ISSN) and by year, and by the countries of their authors' institutions mapped on the world's countries.",
+   "description": "25,749 open-access works on field epidemiology, outbreak investigation and field epidemiology training, 2020 to 2025, from OpenAlex, Europe PMC and PubMed Central, every page read. Counted by venue (its type, and a journal by ISSN) and by year, and by the countries of their authors' institutions mapped on the world's countries.",
    "carries": {
     "workflow": true,
     "data": true,
     "geography": true
    },
-   "notYet": "No work has been read or decided: Appraise works holds every work as not screened. PubMed Central's last 2,617 works were not read (it gives at most 10,000 IDs).",
+   "notYet": "No work has been read or decided: Appraise works holds every work as not screened. PubMed Central's last 2,628 works were not read (it gives at most 10,000 IDs).",
    "uses": [
     "appraise_works",
     "appraised_works_table",
@@ -1153,8 +1153,8 @@
    "files": [
     {
      "path": "fieldwork-project.json.gz",
-     "sha256": "e23ca2f5ac69ba5a6d5522971c37ff5d85767b515d4cdce551a1e58f15552e75",
-     "bytes": 9866711
+     "sha256": "180e1a6a453713c3e640bb246e5f32a2bf1d1fd5cb5b3757f444692d6cd32488",
+     "bytes": 11632844
     },
     {
      "path": "data/terms.csv",
@@ -1168,8 +1168,8 @@
     },
     {
      "path": "data/search.json.gz",
-     "sha256": "8fb06e908b197fc24da0c3f52b21d69a445777f1e93a25bb93215cedbf753ce9",
-     "bytes": 9084149
+     "sha256": "d69507b3e047a987e4aacaf9b51e1db8abae62a338f13a91a20770f64d9a665a",
+     "bytes": 10849956
     }
    ],
    "workflowCount": 1
