@@ -182,3 +182,13 @@ test('a chart of every row counts the marks it draws and the rows with no value,
   assert.doesNotMatch(note.text,/bars?\b/);
   assert.match(note.text,/2 marks, one for each row with a value; 1 row with no value is not drawn\./);
 });
+
+// A SENTENCE STARTS WITH A CAPITAL (experiment 244, the charts worked example, 2026-12-06): a pyramid's note read
+// "one panel per sex. a population pyramid of 10 bars".
+test('a pyramid\'s note starts its count with a capital',()=>{
+  const chart={caption:'rows by age_group, one panel per sex',field:'count',total:30,panels:['F','M'],categoryTitle:'age_group',
+    bins:[{key:'F0',label:'0-4',panel:'F',count:10},{key:'M0',label:'0-4',panel:'M',count:20}]};
+  const note=chartDescriptionNote(chart,'Visits','p','pyramid');
+  assert.doesNotMatch(note.text,/\. a /,note.text);
+  assert.match(note.text,/\. A population pyramid of 2 bars/,note.text);
+});

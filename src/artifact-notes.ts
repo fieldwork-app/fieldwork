@@ -200,7 +200,7 @@ export function chartDescriptionNote(chart:ChartSummary,label:string|undefined,
     // is a bar (the practitioner, 2026-11-12, of Brazil's "7 bars, one per shift" over seven estimates).
     +(chart.interval?`${count(chart.bins.length,'estimate')} with ${chart.bins.length===1?'its':'their'} ${chart.interval.level}% interval${chart.bins.length===1?'':'s'}`
       :mark==='stacked'?`${count(new Set(chart.bins.map(b=>b.label)).size,'stacked bar')}, one per period, divided by ${chart.groupedBy??'group'} into ${count(chart.panels?.length??0,'value')}`
-      :mark==='pyramid'?`a population pyramid of ${count(chart.bins.filter(b=>b.panel!=='').length,'bar')}, two groups back to back`:mark==='line'?`${count(chart.bins.length,'point')} on a line`:mark==='point'?count(chart.bins.length,'dot'):count(chart.bins.length,'bar'))
+      :mark==='pyramid'?`A population pyramid of ${count(chart.bins.filter(b=>b.panel!=='').length,'bar')}, two groups back to back`:mark==='line'?`${count(chart.bins.length,'point')} on a line`:mark==='point'?count(chart.bins.length,'dot'):count(chart.bins.length,'bar'))
     +(chart.categoryTitle?`, one per \`${chart.categoryTitle}\``:'')
     +(measure&&unit?`, each ${measure}${unit}`:unit?`, each value${unit}`:'')+'.';
   // A BAR OF ZERO IS NOT A BAR OF NOTHING, and the two look identical. `rateChart` draws a

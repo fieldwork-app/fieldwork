@@ -165,6 +165,10 @@
     {
      "kind": "fixed",
      "description": "The note for series together and for panels counts the lines and the series of bars drawn, one per value of the column they are split by. It had counted every point as a bar and said a withheld value and a measured zero are drawn the same way, which is no longer so: a point with no value is a gap."
+    },
+    {
+     "kind": "fixed",
+     "description": "A population pyramid's note starts its count with a capital."
     }
    ],
    "breaking": false,
