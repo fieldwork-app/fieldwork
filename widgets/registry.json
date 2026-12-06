@@ -1918,7 +1918,7 @@
   {
    "id": "urn:fieldwork:widget:measure_distance",
    "nodeType": "measure_distance",
-   "currentVersion": "0.10.0",
+   "currentVersion": "0.11.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1969,6 +1969,11 @@
      "version": "0.10.0",
      "path": "widgets/releases/measure_distance/0.10.0.json",
      "sha256": "a83a85ca69efb4e3de766b0c1ad64f31985c7b8c493cd96ee53e6ab48fcbf12a"
+    },
+    {
+     "version": "0.11.0",
+     "path": "widgets/releases/measure_distance/0.11.0.json",
+     "sha256": "c8ddd0ad8b2668fff591b251e4cafa919e59e55acd294b06748f9a44fec9c5f5"
     }
    ],
    "previousNodeTypes": [
@@ -4311,7 +4316,7 @@
   {
    "id": "urn:fieldwork:widget:find_literature_for_terms",
    "nodeType": "find_literature_for_terms",
-   "currentVersion": "0.4.3",
+   "currentVersion": "0.5.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4347,6 +4352,11 @@
      "version": "0.4.3",
      "path": "widgets/releases/find_literature_for_terms/0.4.3.json",
      "sha256": "80708b02139ef7b5820ccacc20c024d691b76dfc23816b2fa6c9b5ea3570eadd"
+    },
+    {
+     "version": "0.5.0",
+     "path": "widgets/releases/find_literature_for_terms/0.5.0.json",
+     "sha256": "6fd9fe28f676dc0fa0b141162eb3d5109416c78f4024098634ac5fe5b62e9803"
     }
    ]
   },
@@ -4375,7 +4385,7 @@
   {
    "id": "urn:fieldwork:widget:appraise_works",
    "nodeType": "appraise_works",
-   "currentVersion": "0.5.1",
+   "currentVersion": "0.6.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4416,13 +4426,18 @@
      "version": "0.5.1",
      "path": "widgets/releases/appraise_works/0.5.1.json",
      "sha256": "1011db2a8fb0c7bfe019a0236cb687300a70e38339730854c4489bc3769da4bb"
+    },
+    {
+     "version": "0.6.0",
+     "path": "widgets/releases/appraise_works/0.6.0.json",
+     "sha256": "f1c13571fb3a58693f1961f5964d6e9aa88fc6f7e0bca45709d74794500076d7"
     }
    ]
   },
   {
    "id": "urn:fieldwork:widget:appraised_works_table",
    "nodeType": "appraised_works_table",
-   "currentVersion": "0.2.0",
+   "currentVersion": "0.3.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4443,6 +4458,11 @@
      "version": "0.2.0",
      "path": "widgets/releases/appraised_works_table/0.2.0.json",
      "sha256": "fa8f27078d895b90a2b8372e57ca437381a148649d0f85fe710310803347d671"
+    },
+    {
+     "version": "0.3.0",
+     "path": "widgets/releases/appraised_works_table/0.3.0.json",
+     "sha256": "de5f03779655da75310144201c3469b6873fa60ffeaeb048d850060492b9a5ac"
     }
    ]
   },

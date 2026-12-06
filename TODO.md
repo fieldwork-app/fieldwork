@@ -430,6 +430,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      0.17.1. Then **display options for the context country outline**, in Map only (the practitioner, 2026-12-05: *"we
      should probably provide options for display - dashed, solid, thick, thin, color, shade. The choice selected by the
      user depends on basemap used, and whether map is static or interactive."*), for static and interactive maps.
+     **Done in 0.216**, Map 0.53.0; listed under 0.217 below by mistake.
      **Save the network to this device** (the practitioner, 2026-12-05, reading Overture roads over the border
      provinces: *"is it possible to save the extract to computer to save time and reuse the extract everytime?"*;
      *"Add to 0.216"*). A network read in Street network is kept in the browser's storage and in an exported workflow,
@@ -438,8 +439,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   5. **Networks: moved to 0.215** (the practitioner, 2026-12-04: *"Move it to 0.215"*); see 0.215 above.
      **0.217, moved from 0.216** (the practitioner, 2026-12-05: *"Open 0.216 goes to 0.217"*): works with no ISSN typed by
      venue and work; experiment 240's tables and figures in the full text; the DRC Ebola example's Find literature
-     workflow; public transport networks, as recorded under 0.216 (nothing checked or downloaded); Map's display options
-     for the context country outline (dashed, solid, thick, thin, colour, shade; static and interactive).
+     workflow; public transport networks, as recorded under 0.216 (nothing checked or downloaded). (Map's display options
+     for the context country outline were listed here too; they were done in 0.216, Map 0.53.0.) Works with no ISSN:
+     **code done 2026-12-05** (Find literature 0.5.0, Table of appraised works 0.3.0); the example's search not yet re-run.
      **0.217, the manual sweep** (the practitioner, 2026-12-05: *"Manual sweep can go in 0.217"*): every page in
      `docs/widgets/` keeps only what a control does and how to use it, findings moved to their audits and experiments,
      and "works offline" stated as what to download while connected. See "The manual is for using the interface" below.
@@ -552,6 +554,10 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
    takes the journal from OpenAlex's other locations where one has an ISSN. The example's search re-run to carry the
    new fields. **One table** (the practitioner, 2026-12-01: *"One table"*), the types its first keys, so the journals
    and the rest add up to the search.
+   **Code done 2026-12-05** (0.217): Find literature 0.5.0 carries `venue_type`, `work_type` and `typed_by`, and takes
+   a repository-placed article's journal from another OpenAlex location (`issn_from` "another location"); Table of
+   appraised works 0.3.0's **Works by venue and year** keys on the two types first. Left: re-running the example's
+   search so its saved works carry the types (a search saved before 0.217 has them blank).
 6. **WorldPop's list moved to R2025A, for 0.212** (the practitioner, 2026-12-01: *"For WorldPop list yes, add to TODO and
    include in one upcoming batch."*). **Done 2026-12-02:** the 100 m totals had been offered since 2026-11-11, so this
    line's "2000–2020 only" was out of date; added, age and sex at 100 m and 1 km and the 1 km totals, each with its

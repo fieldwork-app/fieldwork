@@ -468,12 +468,12 @@
    "migrationFrom": []
   },
   "measure_distance": {
-   "version": "0.10.0",
+   "version": "0.11.0",
    "released": "2026-12-05",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Along the streets, each point and each candidate joins the nearest junction on the street network's largest connected part, as OSMnx keeps it, so a point beside a cut-off stub is routed over the streets that go on. How many joined past a nearer junction on another part is said in the method."
+     "kind": "added",
+     "description": "Which candidate: the nearest, or the one each point names, a column of the points matched to a column of the candidates, in a straight line and along the streets. A point naming none, or a name no candidate carries, has no distance and says why; a point naming several is measured to the nearer of them, and the method counts it."
     }
    ],
    "breaking": false,
@@ -1081,12 +1081,16 @@
    "migrationFrom": []
   },
   "find_literature_for_terms": {
-   "version": "0.4.3",
+   "version": "0.5.0",
    "released": "2026-12-05",
    "changes": [
     {
-     "kind": "fix",
-     "description": "A work its source gives no title has an empty title, where Fieldwork wrote \"(no title)\", also in a search kept before. Configure… shows No title given."
+     "kind": "added",
+     "description": "Each work carries its venue type and work type as its source stated them, and which source that was: OpenAlex's venue type (journal, repository…) and work type (article, preprint, dataset…), Europe PMC's publication types. Nothing is guessed from a DOI prefix. A preprint from Europe PMC names its server as its venue."
+    },
+    {
+     "kind": "changed",
+     "description": "A journal article OpenAlex placed in a repository takes its journal and ISSN from another of its locations that is a journal; issn_from says another location."
     }
    ],
    "breaking": false,
@@ -1105,28 +1109,24 @@
    "migrationFrom": []
   },
   "appraise_works": {
-   "version": "0.5.1",
+   "version": "0.6.0",
    "released": "2026-12-05",
    "changes": [
     {
-     "kind": "fix",
-     "description": "A work with no title is listed as No title given, with its key, where the list showed an empty line."
-    },
-    {
-     "kind": "changed",
-     "description": "With One class a work, the classes are a list to choose from, the chosen class's description under it; with Any number of classes, a box for each."
+     "kind": "added",
+     "description": "A paper's full text shows its tables and figures, each a part of its own after the section that holds it: its label and caption title, its caption and notes as paragraphs a passage can be kept from, and a table's cells as rows. A figure's image is not fetched; a link opens the article at Europe PMC. A paragraph holding a table no longer takes the table's cells into its words."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "appraised_works_table": {
-   "version": "0.2.0",
-   "released": "2026-12-04",
+   "version": "0.3.0",
+   "released": "2026-12-05",
    "changes": [
     {
-     "kind": "added",
-     "description": "One row per class of a work: each class a work was given in Appraise works, by its class_id and class_name."
+     "kind": "changed",
+     "description": "Works by venue and year: one table with the venue type and work type as its first keys, so journals, preprint servers, repositories and works naming no venue add up to the works."
     }
    ],
    "breaking": false,
