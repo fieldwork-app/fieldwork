@@ -27,6 +27,9 @@ export function makeMovable(dialog:HTMLDialogElement,handle:HTMLElement,key:stri
   dialog.addEventListener('close',()=>removeEventListener('resize',resized),{once:true});
   handle.classList.add('dialog-handle');handle.title='Drag to move';
   const drag=(from:HTMLElement,e:PointerEvent)=>{
+    // A DRAG IS NOT A SELECTION (Verify on WebKit, 2026-12-03 to 05): WebKit began selecting the words pressed on, and the
+    // dialog stopped following the pointer. The press that starts a drag cancels the browser's own.
+    e.preventDefault();
     const box=dialog.getBoundingClientRect(),dx=e.clientX-box.left,dy=e.clientY-box.top;
     from.setPointerCapture(e.pointerId);
     from.onpointermove=m=>keep(m.clientX-dx,m.clientY-dy);

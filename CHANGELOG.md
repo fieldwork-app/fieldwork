@@ -3,6 +3,15 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.217.0 — 2026-12-05
+
+- **A dialog dragged by its words moves, and selects nothing.** In Safari, pressing on a dialog's text to drag it began
+  a text selection instead, and the dialog stopped following the pointer. Credentials is moved by any part that is not a
+  control again.
+- **A detached manual and Credentials side by side in a smaller window.** Where neither side of the manual had room,
+  Credentials was put under it at the window's edge; the manual now moves left as far as the two need. And the manual
+  dragged past the window's edge stops there, its title within reach.
+
 ## 0.216.0 — 2026-12-05
 
 - **Street network reads a continent's extract** a block at a time where it sits. Only the roads with a node in the

@@ -84,6 +84,14 @@ const keepPage=(state:DetachedPage|undefined)=>{
   try{if(state)localStorage.setItem(PAGE_DETACHED,JSON.stringify(state));else localStorage.removeItem(PAGE_DETACHED);}
   catch{/* the panel still opens; it is not remembered */}};
 const escText=escapeHtml;
+/** MOVE THE DETACHED MANUAL, kept on screen and remembered as a drag of its title would be: for a dialog that makes room
+ *  beside it (credentials-ui.ts). */
+export function placeManual(left:number,top:number):void{
+  const panel=document.getElementById('widget-manual-float'),now=heldPage();if(!panel||!now)return;
+  const l=Math.max(0,Math.min(left,innerWidth-120)),t=Math.max(0,Math.min(top,innerHeight-60));
+  panel.style.left=`${l}px`;panel.style.top=`${t}px`;panel.style.right='auto';panel.style.bottom='auto';
+  keepPage({...now,left:Math.round(l),top:Math.round(t)});
+}
 export function renderManualPage(scroll=0):void{
   const state=heldPage(),page=state?MANUAL_PAGES[state.nodeType]:undefined;
   let panel=document.getElementById('widget-manual-float');
@@ -106,7 +114,10 @@ export function renderManualPage(scroll=0):void{
     if((e.target as HTMLElement).closest('button'))return;
     const box=panel!.getBoundingClientRect(),dx=e.clientX-box.left,dy=e.clientY-box.top;
     head.setPointerCapture(e.pointerId);
-    head.onpointermove=m=>{panel!.style.left=`${m.clientX-dx}px`;panel!.style.top=`${m.clientY-dy}px`;panel!.style.right='auto';panel!.style.bottom='auto';};
+    // KEPT IN THE WINDOW (the practitioner, Safari, 2026-12-05: dragged past the left edge, its title and the start of
+    // every line were cut off), by the rule a reload applies: the left edge in, the title within reach.
+    head.onpointermove=m=>{panel!.style.left=`${Math.max(0,Math.min(m.clientX-dx,innerWidth-120))}px`;
+      panel!.style.top=`${Math.max(0,Math.min(m.clientY-dy,innerHeight-60))}px`;panel!.style.right='auto';panel!.style.bottom='auto';};
     head.onpointerup=()=>{head.onpointermove=null;head.onpointerup=null;const placed=panel!.getBoundingClientRect(),now=heldPage();
       if(now)keepPage({...now,left:Math.round(placed.left),top:Math.round(placed.top)});};
   };
