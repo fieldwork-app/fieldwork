@@ -751,10 +751,15 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   will do that later."*). The Validation Lab, the Ontology viewer and the example repositories are still under
   digital-twin-ph, and their Pages addresses work. Moving them breaks every `digital-twin-ph.github.io` link, since GitHub
   redirects repositories but not Pages: in the code, the docs, the examples, the Lab's pins and the address check's list.
-- **Next batch: a heat map of measles by district and month in the Sierra Leone example** (the practitioner, 2026-12-01:
+- **Done 2026-12-06: a heat map of measles by district and month in the Sierra Leone example** (the practitioner, 2026-12-01:
   *"Add for next batch."*). Total within groups counting cases by `Residential District` and onset month, drawn by
   Chart's heat map (0.27.0), a district picked out by a click. Its data are semi-synthetic, so what it shows is not a
   finding.
+  **Built** as the example's fifth workflow, "Which districts had cases, and when?", at example commit `f3c5fa0`, pinned
+  in `widgets/examples.json` (workflow count 5). Run on this batch's build: 1,020 cells, cases with no residential district
+  drawn as their own row, "Residential District blank". The first run counted ages, not cases (Cases by period weighted
+  by the table's value column, "Age (years)"); Select rows on onset 2019 to 2023 and Total within groups' count before it
+  fix that. **Open:** the example's `manual.json` walks the first four workflows only; the fifth has no walkthrough yet.
 - **Done 2026-12-06: in Safari, a detached manual does not scroll by the wheel while a dialog is open** (found 2026-12-01, fixing
   Credentials beside its manual). While a modal is open the panel is moved inside it (`placeManualFloat`, app.ts); in
   WebKit the wheel over it then scrolls nothing, where Chromium scrolls it. With no dialog open it scrolls in both.

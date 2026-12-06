@@ -658,14 +658,14 @@
       "id": "urn:fieldwork:example:sierra-leone-measles",
       "title": "Measles in Sierra Leone, 2019 to 2023",
       "repository": "https://github.com/digital-twin-ph/example-2019-sierra-leone-measles",
-      "commit": "b4c04f8550bb935745002708c2d4e0544e35d8bb",
+      "commit": "f3c5fa0ac8b5c7c40d31a546403c4972d534b33f",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2019-sierra-leone-measles",
       "licence": {
         "data": "Used with the Sierra Leone FETP’s agreement for distributable training materials; modified for a public teaching repository",
         "source": "Sierra Leone Field Epidemiology Training Program, measles line list; de-identified and made semi-synthetic by the Fieldwork project",
         "note": "Stated in the repository’s README and CITATION.cff, which credit both contributions. No row is a person; the file is not surveillance data."
       },
-      "description": "A semi-synthetic measles line list of 2,606 suspected cases: the epidemic curve by month of onset, the facilities that saw ten cases or more, found by name in GRID3’s register and mapped by band, and cases per 100,000 people by district over the 2021 census, on OCHA’s districts.",
+      "description": "A semi-synthetic measles line list of 2,606 suspected cases: the epidemic curve by month of onset, the facilities that saw ten cases or more, found by name in GRID3’s register and mapped by band, and cases per 100,000 people by district over the 2021 census, on OCHA’s districts, and a heat map of cases by district and month.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -689,8 +689,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "046336f1de3641b0e9c35174d42b68faa76e530ca3a7b252123f5630941a7def",
-          "bytes": 826782
+          "sha256": "855266b2d68dd73225313500a1cbd6435ff77c07a6a1442e6509b78520c3d08d",
+          "bytes": 838464
         },
         {
           "path": "manual.json",
@@ -704,8 +704,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "887c6ec7ed068476dba5b60f16785785e76a1fb68b46dcc9ce36e5e5bc47abad",
-          "bytes": 9363
+          "sha256": "67ab940c301671919420c21eb81f59df472a412fea6a0a037ee5c3f699934a48",
+          "bytes": 9757
         },
         {
           "path": "CITATION.cff",
@@ -733,7 +733,7 @@
           "bytes": 787745
         }
       ],
-      "workflowCount": 4,
+      "workflowCount": 5,
       "notYet": "The case classification by WHO’s definition, waiting on the FETP’s data dictionary."
     },
     {
