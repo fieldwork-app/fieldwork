@@ -506,7 +506,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      kind laying out a project's figures only, each with its caption and traced to its workflow; the charts worked
      example shown through it. Written as an experiment first. *"Summary"* is the surveillance summary Draft as already
      offers. **The story map** (*"Story map was another render we planned"*; [133](docs/experiments/133-the-planning-stage-and-historical-notes.md),
-     superseded by [141](docs/experiments/141-organising-snows-notes.md)): reopened as an experiment in a later batch. **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
+     superseded by [141](docs/experiments/141-organising-snows-notes.md)): reopened as an experiment in a later batch. **A timeline**
+     (the practitioner, 2026-12-06: *"Another render is Timeline, like TimelineJS from Knight Labs"*): a later batch
+     with the story map, as an experiment first. [232](docs/experiments/232-terms-looked-up-and-appraised.md)'s time view
+     already noted that TimelineJS tells a story one slide at a time, fits a write-up rather than the analysis, and loads
+     from Knight Lab's servers by default. **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
      example just for visualizations, e.g., vega-lite examples ... This will also help improve and expand the
      repertoire of our chart widget"*): Vega-Lite's example gallery (https://vega.github.io/vega-lite/examples/) as the
      inventory, each kind of chart rebuilt through Chart from a table, and each one Chart cannot draw recorded as a gap
