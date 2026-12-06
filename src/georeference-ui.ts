@@ -24,6 +24,8 @@ import {exampleById,verifiedFile} from './example-catalog.js';
  *
  *  The map pane fetches OpenStreetMap's tiles, which sends the area viewed to its servers, and says so. */
 import L from 'leaflet';
+import {guardCanvasRedraw} from './leaflet-canvas-guard.js';
+guardCanvasRedraw(L);
 import type {Escape} from './types.js';
 import {openConfigDialog} from './config-dialog.js';
 import {errorHistory,expectedFromOthers,fitPlacement,fitShape,groundMetres,MIN_POINTS,onGuide,type ControlPoint,type GuidePoint,type Placement,type PlacementModel} from './georeference.js';

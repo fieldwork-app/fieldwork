@@ -1,6 +1,8 @@
 import type {WorkflowNode} from './types.js';
 import {element} from './dom.js';
 import L from 'leaflet';
+import {guardCanvasRedraw} from './leaflet-canvas-guard.js';
+guardCanvasRedraw(L);
 import {clipToBox,applyNames,applyMerges,namedByFile} from './polygon-layer.js';
 
 /** SEE THE POLYGONS, THEN KEEP THE ONES YOU CAME FOR.

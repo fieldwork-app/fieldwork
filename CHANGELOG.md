@@ -22,6 +22,8 @@ shown in a local build is not a claim that it has been published.
   by `point_id`, and Table shows its columns as they are (0.11.0).
 - **A street network read from an extract keeps the margin** around the study area, as a download does. A bridge over a
   river the outline leaves out had been cut, as the Albert Nile's at Pakwach was in Uganda (Street network 0.18.0).
+- **A map no longer throws when it closes mid-drawing.** A map's canvas could redraw after the map was removed, as the
+  study area dialog did when applied twice quickly; it now draws nothing.
 - **A network from a line layer.** Street network builds its network from a connected Line layer, so a distance can
   follow a river or a ferry crossing; lines join where they share a point (Street network 0.18.0).
 - **Map's basemap choices make no offline promise.** *None* and *Natural Earth 1:110m* no longer say "works

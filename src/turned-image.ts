@@ -1,4 +1,6 @@
 import L from 'leaflet';
+import {guardCanvasRedraw} from './leaflet-canvas-guard.js';
+guardCanvasRedraw(L);
 
 /** A TURNED IMAGE ON THE MAP (experiment 201). Leaflet draws an image overlay upright, between two corners; a plan placed
  *  by matched points may be turned and sheared. So the image is placed in the overlay pane through a CSS matrix made
