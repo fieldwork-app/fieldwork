@@ -1,0 +1,2 @@
+var s=new Map,o=/data:(image\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)/gi,i=Uint8Array.fromBase64;function c(r){if(i)return i(r);let t=atob(r),n=new Uint8Array(t.length);for(let e=0;e<t.length;e++)n[e]=t.charCodeAt(e);return n}function f(r){return r.replace(o,(t,n,e)=>{let a=s.get(t);if(!a){try{a=URL.createObjectURL(new Blob([c(e)],{type:n}))}catch{return t}s.set(t,a)}return a})}function u(){for(let r of s.values())URL.revokeObjectURL(r);s.clear()}export{f as a,u as b};
+//# sourceMappingURL=chunk-QTI5EVAN.js.map
