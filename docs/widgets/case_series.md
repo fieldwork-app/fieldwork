@@ -1,6 +1,6 @@
 # Cases by period
 
-_Created 2026-11-07 · Updated 2026-12-04_
+_Created 2026-11-07 · Updated 2026-12-05_
 
 **An epidemic curve's counts.** Cases per day, week or month, or by day of the week or month of the year, by a date whose kind you state: onset, report, death,
 specimen collection, or a date of unstated kind.
@@ -80,11 +80,6 @@ or month-first.
 **It will not restrict the curve to a period.** Use **Select rows by value**, a range of dates, before it.
 
 **It will not join places to dates.** Snow's map has places and no dates, and his table has dates and no places.
-
-## What this does not establish
-
-That the kind of date chosen is the one the counts were made by: that is the source's to say. And that a weekly
-count is complete: late notifications reach the last weeks after the data were taken.
 
 ## By the hour
 

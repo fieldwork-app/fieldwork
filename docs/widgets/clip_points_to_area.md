@@ -1,6 +1,6 @@
 # Keep points inside the area
 
-_Created 2026-10-20 · Updated 2026-11-29_
+_Created 2026-10-20 · Updated 2026-12-05_
 
 **A spatial operation.** It takes a layer of points and a mask — **a study area or a polygon layer** — and passes on
 the points that are inside it.

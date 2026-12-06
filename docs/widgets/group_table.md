@@ -1,6 +1,6 @@
 # Total within groups
 
-_Created 2026-10-26 · Updated 2026-12-04_
+_Created 2026-10-26 · Updated 2026-12-05_
 
 **Addition, or a count.** It takes a table, keeps the key columns you name, and adds up the values
 of every row that agrees on them, or counts those rows.
@@ -108,11 +108,6 @@ rows collapsed into how many groups, and every group that held an empty cell.
 ## Where it is used
 
 The South London example: *Were deaths more common with one water supply than the other?* The MERS-CoV example: *How long from exposure to onset, and from onset to death?*.
-
-## What this does not establish
-
-That a share is the measure you need. A share of rows is not a rate: it has no denominator of
-people unless each row is one person.
 
 ## History
 

@@ -1,6 +1,6 @@
 # Georeferenced map image
 
-_Created 2026-10-27 · Updated 2026-12-04_
+_Created 2026-10-27 · Updated 2026-12-05_
 
 ## What it does
 

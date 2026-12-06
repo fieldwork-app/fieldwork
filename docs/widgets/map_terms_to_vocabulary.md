@@ -1,6 +1,6 @@
 # Map a column’s terms to a vocabulary
 
-_Created 2026-11-24 · Updated 2026-12-04_
+_Created 2026-11-24 · Updated 2026-12-05_
 
 **A semantic operation.** It takes a table, and gives each term in a column you choose the Wikidata entity **you**
 judged that term to name. The rows come out with a link that means something outside your workflow.

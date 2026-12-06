@@ -1,6 +1,6 @@
 # Apply ruleset
 
-_Created 2026-11-08 · Updated 2026-12-04_
+_Created 2026-11-08 · Updated 2026-12-05_
 
 **Rules over records.** Each rule says *if* some conditions hold *then* a record gets a category, such as a band, or a
 new value computed from its columns. The rules are written in the step's dialog, or read from a published ruleset.
@@ -378,10 +378,6 @@ version is under **Decisions**: the step stays on the version it was built on un
 - Guess a unit, a kind or a column from its name.
 - Change a published ruleset in place. A copy can be edited on the step.
 
-
-## What this does not establish
-
-That a rule is right for its question. Rules do exactly what they say, including what was meant and not written.
 
 ## History
 

@@ -1,6 +1,6 @@
 # The manual is for using the interface: what left the widget pages
 
-_Created 2026-12-06 · Updated 2026-12-06_
+_Created 2026-12-05 · Updated 2026-12-05_
 
 The practitioner, 2026-12-05: *"In general we should avoid commentaries that relate to our findings, those types of
 content are best written in audit, research, experiment notes not a manual. A manual is user facing has to be
@@ -40,6 +40,10 @@ From *How to use it* (A date and time):
 
 : Oswego's hours from the meal to onset, a median of 4.
 
+From *What this does not establish*:
+
+That a rule is right for its question. Rules do exactly what they say, including what was meant and not written.
+
 ## appraise_works
 
 From *History, 2026-12-02 · Reading the full text, and keeping passages from it (0.2.0)*:
@@ -74,6 +78,11 @@ Thursday 34, Friday 30, Saturday 27, Sunday 28.
 From *History, 2026-11-22 · A blank count is not zero, and what is left out is counted (0.8.0)*:
 
 Found by the stress tests of the table operations.
+
+From *What this does not establish*:
+
+That the kind of date chosen is the one the counts were made by: that is the source's to say. And that a weekly
+count is complete: late notifications reach the last weeks after the data were taken.
 
 ## chart_output
 
@@ -308,6 +317,11 @@ offered, because this step cannot tell a count from a rate.
 From *History, 2026-11-22 · What the keys hide, said (0.7.0)*:
 
 Found by the stress tests of the table operations.
+
+From *What this does not establish*:
+
+That a share is the measure you need. A share of rows is not a rate: it has no denominator of
+people unless each row is one person.
 
 ## isochrone
 
@@ -1182,6 +1196,11 @@ From *History, 2026-11-25 · The Preview says what it is waiting for, exactly (0
 
 Asking for a street network over a connected one sends you to fix something that is not broken.
 
+From *What this does not establish*:
+
+That the speed holds where you use it, or that the network is complete. A site set back from the road spends its walk
+to the junction first, so it reaches less than one on the road.
+
 ## regression
 
 From *What it will not do*:
@@ -1205,6 +1224,11 @@ From *History, 2026-11-25 · The Preview counts the rows the model would be fitt
 
 a fit is iterative and belongs in the run,
 while completeness is a single pass over the rows and is the part to act on while the settings are still in view.
+
+From *What this does not establish*:
+
+That a model is well specified. A ratio adjusted for the wrong variables is precise and wrong, and nothing in the fit
+can tell.
 
 ## relate_table
 

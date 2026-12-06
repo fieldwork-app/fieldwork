@@ -1,6 +1,6 @@
 # Combined area
 
-_Created 2026-10-22 · Updated 2026-10-22_
+_Created 2026-10-22 · Updated 2026-12-05_
 
 Takes areas and gives back one area, or takes polygons and gives back one polygons result. It
 combines whatever kind it is given, and hands back the same kind.

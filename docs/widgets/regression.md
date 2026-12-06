@@ -1,6 +1,6 @@
 # Regression
 
-_Created 2026-11-04 · Updated 2026-12-04_
+_Created 2026-11-04 · Updated 2026-12-05_
 
 **A model.** Logistic regression for a case-control or cross-sectional study, reporting odds ratios; Poisson
 regression for counts over time or area, reporting rate ratios. Each estimate is adjusted for the variables you add.
@@ -91,11 +91,6 @@ says so.
 
 **It does not do** model selection, interaction terms, random effects, conditional logistic regression for individually
 matched studies, or exact methods.
-
-## What this does not establish
-
-That a model is well specified. A ratio adjusted for the wrong variables is precise and wrong, and nothing in the fit
-can tell.
 
 ## History
 

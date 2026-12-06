@@ -42,11 +42,6 @@ Each junction reached is a point carrying the site it was reached from, the metr
   because the downloaded network stops short of it. The two look the same.
 - **It does not re-measure the streets.** Lengths are the network's, as supplied.
 
-## What this does not establish
-
-That the speed holds where you use it, or that the network is complete. A site set back from the road spends its walk
-to the junction first, so it reaches less than one on the road.
-
 ## How it was checked
 
 The lab's [reachability notebook](https://digital-twin-ph.github.io/validation-lab/lab/index.html?path=07-reachability-vs-networkx.ipynb) recomputes the junctions with networkx.

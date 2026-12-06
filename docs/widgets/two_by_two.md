@@ -1,6 +1,6 @@
 # Two-by-two table
 
-_Created 2026-10-26 · Updated 2026-12-04_
+_Created 2026-10-26 · Updated 2026-12-05_
 
 **The analysis under the table.** It takes four counts — two groups by two outcomes — and reports
 the risk in each group, the risk ratio, the odds ratio and the risk difference, each naming the
@@ -133,6 +133,9 @@ can find the row you were trained to look for:
 | risk ratio · Katz log | `Risk Ratio (RR)` |
 | odds ratio · Wald log | `Odds Ratio (cross product)` |
 | risk difference · Wald unpooled | `Risk Difference (RD%)` |
+
+In the receipt, each of these labels, and each test's, is marked `deduced`: it was taken from another program's
+results, not checked against the program that first printed it. A label checked that way would be marked `verified`.
 
 `Odds Ratio (cross product)` keeps its qualifier: the **odds ratio, conditional MLE** is a different estimator, and is
 computed too: the odds ratio at which the exposed cases expected from the margins equal those observed,
