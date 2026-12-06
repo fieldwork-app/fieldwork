@@ -494,7 +494,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      as authored notes.
   6. **0.218, worked examples, deeper.** **From 0.217:** each pin in the street networks example checked on imagery, and
      experiment 243's reports written up as authored notes (humans write them; the example's README lists the citations
-     and facts). **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
+     and facts). **The two journeys' map grouped by case** (the practitioner, 2026-12-06: *"we want the interactive map's
+     layers grouped by case so we can click case 1's or case 2's path"*, then *"That map fix can go in 0.218"*): each
+     line layer now holds both cases, so each case's road and straight legs become their own layers, split by the pins'
+     `journey` column, grouped Case one and Case two in Manage layers. The interactive map lists a group's members one by
+     one and switches none as a whole, so one click per case is a change to Map, decided when it is reached. **Two
+     browser tests that race** (Verify on WebKit, 2026-12-05 and 06): `draft-products` clicks Draft while Notes redraws
+     (2 of 3 runs), `rule-editor` presses Run before the page is ready (1 of 3); each repaired from a failing test. **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
      example just for visualizations, e.g., vega-lite examples ... This will also help improve and expand the
      repertoire of our chart widget"*): Vega-Lite's example gallery (https://vega.github.io/vega-lite/examples/) as the
      inventory, each kind of chart rebuilt through Chart from a table, and each one Chart cannot draw recorded as a gap
@@ -515,7 +521,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      same pass: whether an ID's leading zeros survive every step.
   7. **0.219, spatial statistics:** neighbours by queen contiguity, the nearest for islands; global Moran's I and local
      clusters over Rio (item 2 below); experiment 238, the ecological niche model for urban dengue, written before
-     anything is built (item 8 below).
+     anything is built (item 8 below). **Street network against friction surface for immunization microplanning** (the
+     practitioner, 2026-12-06: *"Also potentially we can compare street networks and friction surface in immunization
+     microplanning?"*, then *"Perhaps 0.219 and yes as an experiment"*): the same settlements and facilities timed both
+     ways, Reachable junctions along the streets and Travel time over ground over the Malaria Atlas Project's walking
+     surface, and where the two disagree. Written as an experiment before anything is built; the network source's
+     licence, the surface's and the walking speed stated first; no download without asking. Experiment 231 set the two
+     against each other as alternatives and measured neither.
   8. **0.220, disease models** (*"let's explore our options, go back to experiment"*): experiment 220 reopened with 236
      (item 1 below).
   9. **0.221:** Nigeria's microplanning (item 4 below). **0.222:** London ozone's regression, Snow's deaths per house,
