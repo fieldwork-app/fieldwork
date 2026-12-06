@@ -500,7 +500,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      `journey` column, grouped Case one and Case two in Manage layers. The interactive map lists a group's members one by
      one and switches none as a whole, so one click per case is a change to Map, decided when it is reached. **Two
      browser tests that race** (Verify on WebKit, 2026-12-05 and 06): `draft-products` clicks Draft while Notes redraws
-     (2 of 3 runs), `rule-editor` presses Run before the page is ready (1 of 3); each repaired from a failing test. **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
+     (2 of 3 runs), `rule-editor` presses Run before the page is ready (1 of 3); each repaired from a failing test. **A gallery as a
+     product** (the practitioner, 2026-12-06: *"Perhaps we can have another type of output so we can show visual products
+     - a gallery!"*, *"So publication, report, summary, gallery..."*, then *"Gallery 0.218, story map later"*): a Draft as
+     kind laying out a project's figures only, each with its caption and traced to its workflow; the charts worked
+     example shown through it. Written as an experiment first. *"Summary"* is the surveillance summary Draft as already
+     offers. **The story map** (*"Story map was another render we planned"*; [133](docs/experiments/133-the-planning-stage-and-historical-notes.md),
+     superseded by [141](docs/experiments/141-organising-snows-notes.md)): reopened as an experiment in a later batch. **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
      example just for visualizations, e.g., vega-lite examples ... This will also help improve and expand the
      repertoire of our chart widget"*): Vega-Lite's example gallery (https://vega.github.io/vega-lite/examples/) as the
      inventory, each kind of chart rebuilt through Chart from a table, and each one Chart cannot draw recorded as a gap
