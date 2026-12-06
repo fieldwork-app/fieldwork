@@ -17,6 +17,11 @@ shown in a local build is not a claim that it has been published.
 - **A paper's tables and figures are read with its text.** In Appraise works, each table and figure is a part of its
   own after the section that holds it, its caption and notes paragraphs a passage can be kept from, a table's cells
   drawn as rows. A figure's image is not fetched; a link opens the article at Europe PMC (0.6.0).
+- **A map draws several line layers.** Up to six, such as the routes along the streets and the straight lines for the
+  same pairs, each keyed and listed on its own (Map 0.54.0). Measure distance's table is one row for each point, keyed
+  by `point_id`, and Table shows its columns as they are (0.11.0).
+- **A street network read from an extract keeps the margin** around the study area, as a download does. A bridge over a
+  river the outline leaves out had been cut, as the Albert Nile's at Pakwach was in Uganda (Street network 0.18.0).
 - **Map's basemap choices make no offline promise.** *None* and *Natural Earth 1:110m* no longer say "works
   offline" (Map 0.53.1).
 - **A dialog dragged by its words moves, and selects nothing.** In Safari, pressing on a dialog's text to drag it began

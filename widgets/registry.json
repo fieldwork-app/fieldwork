@@ -1427,7 +1427,7 @@
   {
    "id": "urn:fieldwork:widget:map_output",
    "nodeType": "map_output",
-   "currentVersion": "0.53.1",
+   "currentVersion": "0.54.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1848,6 +1848,11 @@
      "version": "0.53.1",
      "path": "widgets/releases/map_output/0.53.1.json",
      "sha256": "a2a7c9ab0008bd2b623f44816f0133207800dd304434aaf28b0b5d37e9b40f8f"
+    },
+    {
+     "version": "0.54.0",
+     "path": "widgets/releases/map_output/0.54.0.json",
+     "sha256": "d7fd86d63a9f94fb1365b40cc3102c97eea8ada23583c6d4da0ef0399ffc1898"
     }
    ]
   },
@@ -1978,7 +1983,7 @@
     {
      "version": "0.11.0",
      "path": "widgets/releases/measure_distance/0.11.0.json",
-     "sha256": "c8ddd0ad8b2668fff591b251e4cafa919e59e55acd294b06748f9a44fec9c5f5"
+     "sha256": "d195743e33fbd525409b77aac043a051bd4c2a3d0ae1fd353c65b9903fce1d9e"
     }
    ],
    "previousNodeTypes": [
@@ -2010,7 +2015,7 @@
   {
    "id": "urn:fieldwork:widget:network_input",
    "nodeType": "network_input",
-   "currentVersion": "0.17.0",
+   "currentVersion": "0.18.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2101,6 +2106,11 @@
      "version": "0.17.0",
      "path": "widgets/releases/network_input/0.17.0.json",
      "sha256": "700643bbaebe1b56a35e1a646aedb6118441a73ef09be05a3b9e67a25df3f918"
+    },
+    {
+     "version": "0.18.0",
+     "path": "widgets/releases/network_input/0.18.0.json",
+     "sha256": "913d91bd7c44a47310c3917a466051458243e50df19b72aaf6976a4f164b6fa7"
     }
    ]
   },

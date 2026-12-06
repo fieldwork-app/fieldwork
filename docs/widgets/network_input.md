@@ -167,6 +167,11 @@ the border.
 
 ## History
 
+### 2026-12-06 · An extract keeps the margin (0.18.0)
+
+A network read from an extract keeps the roads within the margin around the study area, as a download does. It had
+kept only those inside the outline, so a bridge over a river the outline leaves out was cut.
+
 ### 2026-12-05 · Large extracts (0.17.0)
 
 An extract of any size can be read, a continent's included. A network too large to build at once is built in parts and

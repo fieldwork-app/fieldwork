@@ -410,12 +410,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.53.1",
+   "version": "0.54.0",
    "released": "2026-12-06",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The basemap choices None and Natural Earth 1:110m no longer say they work offline: a map drawn without a connection needs what it uses fetched while connected."
+     "kind": "added",
+     "description": "A map takes up to six line layers, each from a line layer or a Measure distance result, so the routes along the streets and the straight lines for the same pairs draw on one map, each keyed and listed on its own. A Measure distance result connected to a map that already has its line input taken goes to the next one."
     }
    ],
    "breaking": false,
@@ -470,6 +470,10 @@
     {
      "kind": "added",
      "description": "Which candidate: the nearest, or the one each point names, a column of the points matched to a column of the candidates, in a straight line and along the streets. A point naming none, or a name no candidate carries, has no distance and says why; a point naming several is measured to the nearer of them, and the method counts it."
+    },
+    {
+     "kind": "fixed",
+     "description": "The table of distances is keyed by point_id, one row for each point, so Table shows its columns as they are. Its header had read the table as a wide one and named a column after a value."
     }
    ],
    "breaking": false,
@@ -489,20 +493,12 @@
    "migrationFrom": []
   },
   "network_input": {
-   "version": "0.17.0",
-   "released": "2026-12-05",
+   "version": "0.18.0",
+   "released": "2026-12-06",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A published extract is read a block at a time where it sits, and only the part the street engine keeps from the box, the roads with a node in it and those nodes, is copied into the engine. Read whole, the file had to fit the engine's 4 GB, and Africa's 7.98 GB extract could not be read at all. A network too large for the engine at once is built again with every node kept and its chains collapsed by Fieldwork, and where that is too large too, in halves of the box joined where they share OpenStreetMap nodes; nearby junctions are not then merged, and the source says so. Over the box of Haut-Uélé, Ituri, Western and Central Equatoria in Chromium: driving, 254,499 junctions in 229 s; walking, 623,275 in 327 s. A failure names the file and its size."
-    },
-    {
-     "kind": "fixed",
-     "description": "Taking a network out of the street engine read the engine's memory before the export grew it, so a network built with every node kept could fail with \"Cannot perform Construct on a detached ArrayBuffer\". It is exported first, then read."
-    },
-    {
-     "kind": "added",
-     "description": "Save the network to this device: the step's network is written to a file, which \"A GraphML or JSON file\" reads back with the sources it was read from, in any workflow, without reading the source again. A saved network is read back under the ceiling it was accepted under."
+     "description": "A network read from an extract keeps the roads within the margin around the study area, as a download does: the street engine reads the outline grown by the margin, not the outline itself. Uganda's outline leaves the Albert Nile out up to Pakwach, the bridge's middle node lies on it, and the bridge was dropped, cutting West Nile from the rest of the country's roads."
     }
    ],
    "breaking": false,

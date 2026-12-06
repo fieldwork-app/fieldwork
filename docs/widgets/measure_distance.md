@@ -33,7 +33,7 @@ Its result can go to a **Map**'s lines input: the routes along the streets, or a
 nearest candidate.
 
 A step that reads a table, such as **Relate**, **Select rows** or **Table**, reads the result as a table with these
-columns:
+columns, one row for each point:
 
 | Column | Holds |
 | --- | --- |
@@ -87,6 +87,8 @@ hospital across the border to Bunia's.
 
 **Which candidate** in **Configure…**: the nearest, or the one each point names, a column of the points matched to a
 column of the candidates, in a straight line and along the streets.
+
+Its table is one row for each point, keyed by `point_id`.
 
 ### 2026-12-05 · Along the streets, points join the largest part (0.10.0)
 

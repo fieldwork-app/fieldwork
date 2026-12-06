@@ -1,4 +1,5 @@
 import {geodesicMetres} from './earth.js';
+import {buffer} from '@turf/buffer';
 import {metresNorth} from './earth.js';
 import type {Boundary} from './types.js';
 import {partsTogether} from './spatial-predicates.js';
@@ -33,6 +34,17 @@ export const ENGINE_URL='./vendor/street-engine.wasm';
  *  and two countries' outlines, drawn by different authorities, overlap along the border, where the roads cross. Over
  *  two boxes overlapping at Aba the DRC extract kept no junction within 5 km of the town, against 453 with the boxes
  *  touching. Several parts are unioned first; one part is handed over as it is. */
+/** THE RING THE ENGINE CLIPS TO, WITH THE MARGIN (experiment 243, 0.217). Street network keeps the study area "and
+ *  250 m around it", and a network downloaded from OpenStreetMap does; one read from an extract was clipped to the outline
+ *  itself, the margin widening only the box. Uganda's outline leaves the Albert Nile out up to Pakwach, the bridge's
+ *  middle node stands on the water's edge, and the bridge was dropped: West Nile's roads were cut off from the rest. The
+ *  outline is buffered by the margin on the ground (Turf, in metres) before the engine reads it. */
+export function clipRingOf(boundary:Boundary,marginM=0):Float64Array{
+  if(!(marginM>0))return ringOf(boundary);
+  const grown=buffer({type:'Feature',properties:{},geometry:boundary} as never,marginM/1000,{units:'kilometers'});
+  const geometry=grown?.geometry as Boundary|undefined;
+  return geometry&&(geometry.type==='Polygon'||geometry.type==='MultiPolygon')?ringOf(geometry):ringOf(boundary);
+}
 export function ringOf(boundary:Boundary):Float64Array{
   const polygons=partsTogether(boundary);
   const flat:number[]=[];
@@ -115,7 +127,7 @@ export async function flatInWorker(file:Blob,request:ExtractRequest):Promise<Fla
       };
       worker.onerror=event=>reject(new Error(event.message||'The street engine worker did not start.'));
       worker.onmessageerror=()=>reject(new Error('The street engine\'s answer could not be read. Read the network again.'));
-      const ring=ringOf(request.boundary);
+      const ring=clipRingOf(request.boundary,request.marginM??0);
       worker.postMessage({engineUrl:new URL(ENGINE_URL,location.href).href,file,
         bounds:[west-margin,south-margin,east+margin,north+margin],ring,mode:request.mode,
         everyNode:request.everyNode,

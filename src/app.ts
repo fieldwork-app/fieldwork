@@ -1,7 +1,7 @@
 // THE KERNEL, loaded before anything runs, so code shared with workers finds the page's instance (kernel-handle.ts).
 import './kernel.js';
 import {metresEast} from './earth.js';
-import {MAX_GROUND_LAYERS,groundPort,isGroundPort} from './core.js';
+import {MAX_GROUND_LAYERS,groundPort,isGroundPort,MAX_LINE_LAYERS,linesPort} from './core.js';
 import {escapeHtml as esc} from './html-escape.js';
 import {noteImageDigest,noteImageFigure,noteImageKey,readNoteImagePayload,type NoteImage} from './note-image.js';
 import {openChangelog} from './changelog-ui.js';
@@ -1275,7 +1275,9 @@ function layerPortFor(w:Workflow,source:WorkflowNode,target:WorkflowNode<'map_ou
   if(!given)return undefined;
   // BOUND AS THE TYPE A PORT TAKES IT AS (Copilot on #20, 2026-12-04): a map has no mean-center port, and draws a mean
   // centre on a points port, which `portAccepts` says it may.
-  const type=target.type==='map_output'&&!nodeInputs(target).some(([,t])=>t===given)&&portAccepts('points',given)?'points':given;
+  // A DISTANCES RESULT IS DRAWN AS LINES (experiment 243): its routes, or a straight line to each point's candidate.
+  const type=target.type==='map_output'&&given==='distances'?'lines'
+    :target.type==='map_output'&&!nodeInputs(target).some(([,t])=>t===given)&&portAccepts('points',given)?'points':given;
   const taken=(port:string)=>w.edges.some(e=>e.to===target.id&&e.port===port);
   // `context` is points-typed and is not a point layer: it means "points drawn beside polygons".
   // Binding a second point source there because it happened to be free would quietly give the
@@ -1300,6 +1302,10 @@ function layerPortFor(w:Workflow,source:WorkflowNode,target:WorkflowNode<'map_ou
   if(type==='ground'&&target.type==='map_output'){
     const next=(target.params.groundInputCount??1)+1;
     if(next<=MAX_GROUND_LAYERS){target.params.groundInputCount=next;return groundPort(next-1);}
+  }
+  if(type==='lines'&&target.type==='map_output'){
+    const next=(target.params.linesInputCount??1)+1;
+    if(next<=MAX_LINE_LAYERS){target.params.linesInputCount=next;return linesPort(next-1);}
   }
   if(type==='polygons'&&target.type==='map_output'){
     const next=(target.params.polygonInputCount??1)+1;

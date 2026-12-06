@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+
+/* A JOURNEY DRAWS EVERY LEG (experiment 243, 0.217). The letter's two journeys go by road, by air and by boat: the road
+ * legs are measured along the streets by one Measure distance, the flight and the crossing in a straight line by
+ * another. Map took one line layer, so the journey could not be drawn on one map. It now takes several, each its own
+ * input, as it takes several polygon layers. */
+const bundle=async entry=>{
+  const r=await build({absWorkingDir:process.cwd(),entryPoints:[entry],bundle:true,write:false,platform:'node',format:'esm'});
+  return import('data:text/javascript;base64,'+Buffer.from(r.outputFiles[0].text).toString('base64'));
+};
+const core=await bundle('src/core.ts');
+const P=(id,c,pair)=>({type:'Feature',id,properties:{name:id,pair},geometry:{type:'Point',coordinates:c}});
+const fc=f=>({type:'FeatureCollection',features:f});
+const pts=(id,label,features)=>({id,type:'point_input',x:0,y:0,params:{label,data:fc(features)}});
+const dist=(id,label)=>({id,type:'measure_distance',x:0,y:0,params:{label,unit:'kilometres',named:{pointColumn:'pair',candidateColumn:'pair'}}});
+const workflow=()=>({schema:'fieldwork/workflow/1',name:'Journey',nodes:[
+  pts('o1','Road from',[P('nebbi',[31.09,2.479],'1')]),pts('d1','Road to',[P('arua',[30.912,3.049],'1')]),
+  pts('o2','Flight from',[P('arua-air',[30.912,3.049],'2')]),pts('d2','Flight to',[P('entebbe',[32.447,0.039],'2')]),
+  dist('road','Road legs'),dist('air','Flight'),
+  {id:'map',type:'map_output',x:0,y:0,params:{label:'The journey',linesInputCount:2}}],
+  edges:[{id:'a',from:'o1',to:'road',port:'points'},{id:'b',from:'d1',to:'road',port:'candidates'},
+    {id:'c',from:'o2',to:'air',port:'points'},{id:'d',from:'d2',to:'air',port:'candidates'},
+    {id:'e',from:'road',to:'map',port:'lines'},{id:'f',from:'air',to:'map',port:'lines_2'}]});
+
+test('Map takes a second line layer as its own input', ()=>{
+  const map=workflow().nodes.find(n=>n.id==='map');
+  assert.deepEqual(core.nodeInputs(map).filter(([,t])=>t==='lines').map(([p])=>p),['lines','lines_2']);
+  assert.deepEqual(core.nodeInputs({...map,params:{label:'M'}}).filter(([,t])=>t==='lines').map(([p])=>p),['lines'],'one until a second is connected');
+});
+
+test('both legs are drawn, each a layer named by the step that measured it', async()=>{
+  const w=workflow();core.validateWorkflow(w);
+  const run=await core.executeWorkflow(w,async()=>[]);
+  assert.deepEqual(run.unfinished??[],[]);
+  const lines=run.outputs.find(o=>o.nodeId==='map').lines;
+  assert.deepEqual(lines.map(l=>[l.sourceNodeId,l.label,l.features.length]),[['road','Road legs',1],['air','Flight',1]]);
+});
+
+test('a map\'s count of line layers is checked', ()=>{
+  const w=workflow();w.nodes.find(n=>n.id==='map').params.linesInputCount=0;
+  assert.throws(()=>core.validateWorkflow(w),/line layers/);
+});

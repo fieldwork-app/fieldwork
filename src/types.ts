@@ -750,6 +750,8 @@ export interface ParamsByType {
     inset?:import('./map-inset.js').InsetSettings; pointInputCount?:number;
     /** How many polygon layers it takes, as `polygons`, `polygons_2` … (2026-11-13: Collect polygon layers retired). */
     polygonInputCount?:number;
+    /** How many line layers the map draws, each its own port (experiment 243). */
+    linesInputCount?:number;
     /** How many rasters, as `raster` to `raster_4` (Map's manual, History: panels, grid cells in panels). */
     rasterInputCount?:number;
     /** How raster panels are shown, chosen in Configure…; absent, each raster's stated unit decides (2026-11-17). */

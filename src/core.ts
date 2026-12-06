@@ -102,6 +102,10 @@ export const NS = 'urn:fieldwork:';
 /** A MAP'S GROUND PORTS: `ground`, then `ground_2` to `ground_4`, as its raster ports are numbered. */
 export const MAX_GROUND_LAYERS=4;
 export const groundPort=(index:number)=>index===0?'ground':`ground_${index+1}`;
+/** SEVERAL LINE LAYERS (experiment 243, 0.217): a journey's road legs and its flight or crossing, each measured by its
+ *  own step, drawn on one map. As many as the map's polygon layers. */
+export const MAX_LINE_LAYERS=MAX_POLYGON_LAYERS;
+export const linesPort=(index:number)=>index===0?'lines':`lines_${index+1}`;
 export const isGroundPort=(port:string)=>port==='ground'||/^ground_[2-4]$/.test(port);
 export const TYPES:Record<NodeType,NodeDefinition> = {
   mean_center:{title:'Mean center',group:'Spatial operations',icon:'⊙',color:'teal',description:'Compute the center of point locations in a metric CRS, optionally weighted by a record attribute',inputs:[['points','points']],output:'mean-center'},
@@ -413,8 +417,10 @@ export function distancesAsTable(value:{rows?:NearestRow[]}|undefined):DataTable
   const numeric=columns.filter(([name,read])=>name!=='point_id'&&name!=='nearest_id'&&rows.some(r=>typeof read(r)==='number')
     &&rows.every(r=>{const v=read(r);return v===undefined||v===null||typeof v==='number';})).map(([name])=>name);
   const unit=rows[0]?.unit;
+  // ONE ROW PER POINT, keyed by it (experiment 243): so no view spreads the table by guessing a column is a variable.
+  const unique=new Set(out.map(r=>r.key.point_id)).size===out.length;
   return {kind:'data-table',keys:columns.map(([name])=>name),valueField:'distance',...(unit?{unit}:{}),rows:out as DataTable['rows'],
-    rowCount:out.length,missingValueCount:out.filter(r=>r.value===null).length,
+    ...(unique&&out.length?{primaryKey:['point_id']}:{}),rowCount:out.length,missingValueCount:out.filter(r=>r.value===null).length,
     ...(numeric.length?{numericKeys:Object.fromEntries(numeric.map(n=>[n,'']))}:{})};
 }
 
@@ -613,8 +619,8 @@ export function nodeInputs(node:WorkflowNode):[string,PortType][]{
     // SEVERAL SHEETS AS GROUND (TODO 35, 2026-11-15): Lycoming lies across two 1943 sheets, each placed and cut on its own.
     ...Array.from({length:Math.max(1,Math.min(MAX_GROUND_LAYERS,node.params.groundInputCount??1))},(_,i)=>[groundPort(i),'ground'] as [string,PortType]),
     ['network','network'],
-    // LINES, drawn over whatever else the map draws (experiment 229).
-    ['lines','lines']];
+    // LINES, drawn over whatever else the map draws (experiment 229); several, each its own input (experiment 243).
+    ...Array.from({length:Math.max(1,Math.min(MAX_LINE_LAYERS,node.params.linesInputCount??1))},(_,i)=>[linesPort(i),'lines'] as [string,PortType])];
 
   // A street network is a thing to look at, not only a thing to route over. Four widgets consume a
   // `network` and none of them was an output, so a downloaded network could not be seen.
@@ -1135,6 +1141,8 @@ export function validateWorkflow(raw:unknown):Workflow {
     if(n.type==='map_output'&&n.params.leftOutAreas!==undefined&&!(Array.isArray(n.params.leftOutAreas)&&n.params.leftOutAreas.length<=50&&n.params.leftOutAreas.every(a=>typeof a==='string'&&a.length<=120)))throw new Error('Name the study areas left out of the map as a list.');
     if(n.type==='map_output'&&n.params.polygonInputCount!==undefined&&!(Number.isInteger(n.params.polygonInputCount)&&n.params.polygonInputCount>=1&&n.params.polygonInputCount<=MAX_POLYGON_LAYERS))
       throw new Error(`A map takes 1 to ${MAX_POLYGON_LAYERS} polygon layers.`);
+    if(n.type==='map_output'&&n.params.linesInputCount!==undefined&&!(Number.isInteger(n.params.linesInputCount)&&n.params.linesInputCount>=1&&n.params.linesInputCount<=MAX_LINE_LAYERS))
+      throw new Error(`A map takes 1 to ${MAX_LINE_LAYERS} line layers.`);
     if(n.type==='map_output'&&n.params.rasterShading!==undefined&&!validRasterShading(n.params.rasterShading))
       throw new Error('A map\u2019s raster panels show a count per km² or the cell value, in YlOrRd or viridis, in quantile classes or equal steps.');
     if(n.type==='map_output'&&n.params.arrangement!==undefined){const a=n.params.arrangement;
@@ -1599,10 +1607,13 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
     // ATTACHED BEFORE THE LAYER LIST IS BUILT, not after (2026-11-24). It ran below the block that follows, so
     // `mapLayerList` could not see a line layer and `drawnExtents` measured in a frame that did not span one --
     // which is exactly the wrong-frame trap that block's own comment warns of.
-    if(node.type==='map_output'&&value&&(inputs as unknown as {lines?:import('./types.js').LineLayer}).lines){
-      const edge=workflow.edges.find(e=>e.to===node.id&&e.port==='lines')!,from=workflow.nodes.find(n=>n.id===edge.from);
-      (value as unknown as {lines:unknown}).lines=[{...structuredClone((inputs as unknown as {lines:import('./types.js').LineLayer}).lines),
-        sourceNodeId:edge.from,label:(from?.params as {label?:string})?.label||edge.from}];}
+    if(node.type==='map_output'&&value){
+      const held=inputs as unknown as Record<string,import('./types.js').LineLayer|undefined>;
+      const layers=Array.from({length:MAX_LINE_LAYERS},(_,i)=>linesPort(i)).flatMap(port=>{
+        const layer=held[port];if(!layer)return [];
+        const edge=workflow.edges.find(e=>e.to===node.id&&e.port===port)!,from=workflow.nodes.find(n=>n.id===edge.from);
+        return [{...structuredClone(layer),sourceNodeId:edge.from,label:(from?.params as {label?:string})?.label||edge.from}];});
+      if(layers.length)(value as unknown as {lines:unknown}).lines=layers;}
     if(node.type==='map_output'&&isRecord(value)){
       const originOf=layerOrigins((value as {pointLayers?:{sourceNodeId:string;port?:string}[]}).pointLayers);
       const plan=mapLayerList(node,workflow.edges,

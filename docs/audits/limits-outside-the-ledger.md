@@ -195,6 +195,7 @@ themselves were not pushed: an Overpass answer or a country export of that size 
 | `MAX_BUFFER_M` | area-buffer.ts | 50 km | Refuses | Chosen; raised from 5 km, 2026-10-12 |
 | `MAX_POLYGON_LAYERS` | polygon-layers.ts | 6 | Refuses | Chosen, 2026-11-13 |
 | `MAX_AREA_INPUTS` | core.ts | 6 | No more ports; says so | Copies `MAX_POLYGON_LAYERS` |
+| `MAX_LINE_LAYERS` | core.ts | 6 | No more ports; validation refuses | Copies `MAX_POLYGON_LAYERS`, 2026-12-06, where a map had one line input; not yet decided with the practitioner |
 | `MAX_RASTER_LAYERS` | raster-panels.ts | 4 | No more ports; validation refuses | Chosen, 2026-11-13 |
 | `MAX_GROUND_LAYERS` | core.ts | 4 | No more ports; validation refuses | Chosen |
 | `MAX_MANAGED_LAYERS` | map-layer-list.ts | 24 | Refuses; says to split the map | Chosen, no comment |

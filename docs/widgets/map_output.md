@@ -27,7 +27,7 @@ You connect what you want drawn. There is no setting that says what kind of map 
 | a polygon layer | areas: districts, catchments, cells or bands — up to six separate layers |
 | a raster | prepared or clipped cells |
 | a street network | the streets themselves |
-| a line layer, or a Measure distance result | routes, tracks and borders, over the area and under the points; a Measure distance result's routes thick |
+| a line layer, or a Measure distance result | routes, tracks and borders, over the area and under the points; a Measure distance result's routes thick — up to six separate layers |
 
 ## How to use it
 
@@ -363,6 +363,11 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-06 · Several line layers (0.54.0)
+
+A map takes up to six line layers, such as the routes along the streets and the straight lines for the same pairs,
+each keyed and listed on its own.
 
 ### 2026-12-06 · Basemap choices without an offline promise (0.53.1)
 
