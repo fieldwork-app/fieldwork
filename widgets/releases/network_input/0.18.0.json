@@ -19,6 +19,10 @@
    {
     "name": "area",
     "type": "area"
+   },
+   {
+    "name": "lines",
+    "type": "lines"
    }
   ],
   "output": "network",
@@ -55,7 +59,8 @@
    "src/network-measures.ts",
    "src/street-engine.ts",
    "src/network-tiles.ts",
-   "src/spatial-predicates.ts"
+   "src/spatial-predicates.ts",
+   "src/network-from-lines.ts"
   ],
   "definition": "src/core.ts#TYPES"
  },
@@ -69,10 +74,14 @@
   {
    "kind": "fixed",
    "description": "A network read from an extract keeps the roads within the margin around the study area, as a download does: the street engine reads the outline grown by the margin, not the outline itself. Uganda's outline leaves the Albert Nile out up to Pakwach, the bridge's middle node lies on it, and the bridge was dropped, cutting West Nile from the rest of the country's roads."
+  },
+  {
+   "kind": "added",
+   "description": "A sixth way in: a network built from a connected Line layer each time the workflow runs, each vertex a junction and each segment a link both ways, lines joined only where their vertices coincide. A river reach or a ferry crossing can carry a distance. Its port is lines; it has no travel mode."
   }
  ],
  "evidence": {
   "status": "not-individually-certified",
-  "note": "Acquisition only; the graph it produces is checked where it is used. The pacing follows the service's own /api/status rather than a client-side guess, measured against OSMnx's behaviour on 2026-10-19. 0.14.0: tests/network-mode, travel-mode-default, street-engine, catchments, payload-store-fallback, large-network-storage, large-project-package and encrypted-project-roundtrip through Configure… and Apply; Chromium, 2026-11-23. 0.15.1: tests/osm-areas.test.mjs failed first (parser-5); the extract tests; 2026-12-04. 0.16.0: tests/overture-roads-as-a-network, road-detections-as-a-network and overture-files-from-the-catalogue (Node), network-from-overture-and-detections (Chromium); read live over Bunia, Goma and Djugu against a Geofabrik extract, docs/audits/overture-maps-themes.md; 2026-12-04. Walking: tests/walking-is-osmnx-walk-every-way-in.test.mjs; measures: tests/a-street-network-states-its-measures.test.mjs; 2026-12-04.\n\nACROSS A BORDER (2026-12-04). tests/two-extracts-join-at-the-border.test.mjs and tests/an-extract-is-clipped-to-every-part.test.mjs; Juba to Bunia read from two Geofabrik extracts in Chromium. NOT established: WebKit, which CI runs; more than two extracts. 0.17.0: tests/extract-read-in-pieces.browser.mjs failed first, against main (the file was loaded whole, and a failure did not name it); tests/extract-read-in-pieces.test.mjs shows the engine builds the same network from the part as from the whole file, walking and driving; Rwanda's 68 MB extract gives the same nodes and edges either way; tests/extract-built-in-parts.test.mjs shows the parts joined equal the whole box built with every node kept and joined; tests/engine-build.test.mjs failed first on the detached memory; Chromium, 2026-12-05. Saving: tests/network-saved-to-this-device.test.mjs (3) and tests/network-saved-to-this-device.browser.mjs (saved, read back into another step with its sources); Chromium, 2026-12-05. 0.18.0: tests/an-extract-keeps-its-margin.test.mjs (4), the read with the outline itself reproducing the cut road; Uganda's extract (Geofabrik, 2026-12-05) rebuilt in the experiment 243 letter trial; Chromium, 2026-12-06."
+  "note": "Acquisition only; the graph it produces is checked where it is used. The pacing follows the service's own /api/status rather than a client-side guess, measured against OSMnx's behaviour on 2026-10-19. 0.14.0: tests/network-mode, travel-mode-default, street-engine, catchments, payload-store-fallback, large-network-storage, large-project-package and encrypted-project-roundtrip through Configure… and Apply; Chromium, 2026-11-23. 0.15.1: tests/osm-areas.test.mjs failed first (parser-5); the extract tests; 2026-12-04. 0.16.0: tests/overture-roads-as-a-network, road-detections-as-a-network and overture-files-from-the-catalogue (Node), network-from-overture-and-detections (Chromium); read live over Bunia, Goma and Djugu against a Geofabrik extract, docs/audits/overture-maps-themes.md; 2026-12-04. Walking: tests/walking-is-osmnx-walk-every-way-in.test.mjs; measures: tests/a-street-network-states-its-measures.test.mjs; 2026-12-04.\n\nACROSS A BORDER (2026-12-04). tests/two-extracts-join-at-the-border.test.mjs and tests/an-extract-is-clipped-to-every-part.test.mjs; Juba to Bunia read from two Geofabrik extracts in Chromium. NOT established: WebKit, which CI runs; more than two extracts. 0.17.0: tests/extract-read-in-pieces.browser.mjs failed first, against main (the file was loaded whole, and a failure did not name it); tests/extract-read-in-pieces.test.mjs shows the engine builds the same network from the part as from the whole file, walking and driving; Rwanda's 68 MB extract gives the same nodes and edges either way; tests/extract-built-in-parts.test.mjs shows the parts joined equal the whole box built with every node kept and joined; tests/engine-build.test.mjs failed first on the detached memory; Chromium, 2026-12-05. Saving: tests/network-saved-to-this-device.test.mjs (3) and tests/network-saved-to-this-device.browser.mjs (saved, read back into another step with its sources); Chromium, 2026-12-05. 0.18.0: tests/an-extract-keeps-its-margin.test.mjs (4), the read with the outline itself reproducing the cut road; Uganda's extract (Geofabrik, 2026-12-05) rebuilt in the experiment 243 letter trial; Chromium, 2026-12-06. The line layer: tests/a-network-from-lines.test.mjs (4), failed first on a stub, and tests/a-network-from-lines.browser.mjs; Chromium, 2026-12-06."
  }
 }

@@ -25,7 +25,8 @@ All positions are longitude and latitude on WGS84, as every one of these formats
 | **area** | in border mode only: a study area |
 | **area_2** | in border mode only: the study area it borders |
 
-Read from a file, it takes no input. Its output is **lines**, which Map takes on its **lines** port.
+Read from a file, it takes no input. Its output is **lines**, which Map takes on its **lines** port, and which
+**Street network** takes on its **lines** port to build a network along them.
 
 ## How to use it
 

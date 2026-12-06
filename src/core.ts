@@ -460,7 +460,9 @@ export function requiredInputs(node:WorkflowNode):[string,PortType][]{
   if(node.type==='polygon_input'&&node.params.inputMethod==='areas')return all.filter(([port])=>port==='area');
   // A LINE LAYER READ FROM A FILE needs nothing connected; a border needs both areas (experiment 229).
   if(node.type==='line_input')return node.params.inputMethod==='border'?all:[];
-  if(node.type==='network_input'||node.type==='polygon_input')
+  // A NETWORK BUILT FROM LINES needs the lines; every other way in needs nothing connected (experiment 243).
+  if(node.type==='network_input')return node.params.inputMethod==='lines'?all.filter(([port])=>port==='lines'):all.filter(([port])=>port!=='area'&&port!=='lines');
+  if(node.type==='polygon_input')
     return all.filter(([port])=>port!=='area');
   // THE AREA TO GENERATE IN, optional too (2026-11-21): connected, it is the one Configure… generates in.
   if(node.type==='point_input')return all.filter(([port])=>port!=='records'&&port!=='area');

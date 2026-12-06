@@ -2,6 +2,7 @@
  *  and catchments. Moved out of `executeWorkflow` on 2026-11-25 (code review), one function per step type, each given
  *  the run's context rather than reaching into the executor. The text of each step is as it stood in the switch; a
  *  step that ended there now returns its value. */
+import {networkFromLines} from './network-from-lines.js';
 import facilityRegisters from '../widgets/facility-registers.json' with {type:'json'};
 import {areaJoinReceipt,joinedPolygons,joinTableToAreas,keyColumnForRun} from './area-join.js';
 import {measureArea} from './area-measurement.js';
@@ -139,6 +140,14 @@ export async function runCatchmentSteps(ctx:StepContext<'network_input'|'voronoi
     // only what the value lacks sent the practitioner round three times on 2026-10-19,
     // redownloading an area the span cap had refused and reading "needs at least one
     // junction" each time. The refusal now names the action.
+    // BUILT FROM A LINE LAYER when the workflow runs, so a river or a crossing redrawn upstream is the network here.
+    if(node.params.inputMethod==='lines'){
+      const layer=(inputs as unknown as {lines?:import('./types.js').LineLayer}).lines;
+      if(!layer?.features?.length)throw new Error(`"${node.params.label}" builds its network from a line layer. Connect a Line layer that holds lines to its lines input.`);
+      const built=networkFromLines(layer,String(workflow.nodes.find(n=>n.id===workflow.edges.find(e=>e.to===node.id&&e.port==='lines')?.from)?.params.label??'lines'));
+      validateNetwork(built);
+      receipts.push(catchmentReceipt(node,built,runId,workflow.edges.filter(e=>e.to===node.id).map(e=>e.from)));return built;
+    }
     const network=node.params.data;
     if(!network?.nodes?.length&&!network?.edges?.length)
       throw new Error(node.params.inputMethod==='file'

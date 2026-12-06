@@ -17,7 +17,7 @@ import {importNetwork,type OverpassStatus} from './street-network.js';
 import {errorMessage} from './guards.js';
 
 type Params=WorkflowNode<'network_input'>['params'];
-type Method='file'|'osm'|'extract'|'overture'|'detections';
+type Method='file'|'osm'|'extract'|'overture'|'detections'|'lines';
 
 export interface NetworkKit extends StepKit {
   /** The study area connected, and the published boundary it is, where one is. */
@@ -36,7 +36,7 @@ let endpointStatuses:OverpassStatus[]|null=null,endpointsCheckedAt:string|null=n
 let reading=false,readPhase:string|null=null;
 const DETECTIONS_PAGE='https://github.com/microsoft/RoadDetections';
 
-const methodOf=(p:Params):Method=>p.inputMethod==='osm'||p.inputMethod==='extract'||p.inputMethod==='overture'||p.inputMethod==='detections'?p.inputMethod:'file';
+const methodOf=(p:Params):Method=>p.inputMethod==='osm'||p.inputMethod==='extract'||p.inputMethod==='overture'||p.inputMethod==='detections'||p.inputMethod==='lines'?p.inputMethod:'file';
 const modeOf=(p:Params,boundaryID?:string):NetworkTravelMode=>p.travelMode??defaultTravelMode(boundaryID);
 const mb=(bytes:number)=>(bytes/1e6).toFixed(1);
 const nodeIn=(w:Workflow,id:string)=>{const n=w.nodes.find(x=>x.id===id);return n?.type==='network_input'?n as WorkflowNode<'network_input'>:undefined;};
@@ -52,6 +52,7 @@ export function networkSentence(p:Params,boundaryID?:string):string{
     +`and ${margin} m around it.`;
   if(m==='detections')return 'A street network of the roads Microsoft detected in satellite imagery, read from its file on this device and clipped '
     +`to the study area and ${margin} m around it.`;
+  if(m==='lines')return 'A network built from the connected line layer when the workflow runs, its lines joined where their vertices coincide.';
   return 'A street network read from a GraphML or JSON file.';
 }
 
@@ -90,6 +91,7 @@ function acquisition(d:NetworkDraft,data:Network,k:NetworkKit,area:ReturnType<Ne
           +`</div><small>${esc(`Each opens the region's page at ${new URL(regions[0]!.pbf).host}; download the .osm.pbf it lists there, which this application cannot fetch. `
             +`Catalogue of ${EXTRACT_CATALOGUE_TAKEN}; ODbL. A country is typically hundreds of megabytes. Choose the file above once it has landed.`)}</small>`)+ready;
   }
+  if(m==='lines')return '<p class="muted">Connect a Line layer to this step\'s lines input. The network is built from it each time the workflow runs.</p>';
   if(m==='overture')return `<div class="inspector-actions"><button class="button primary" id="read-overture"${reading?' disabled':''}>${esc(reading?readPhase??'Reading…':'Read Overture roads')}</button></div>`
     +`<p id="network-overture-status" role="status">${esc(reading?readPhase??'':'')}</p>`+failed
     +'<p class="muted">Reads only the parts of Overture\'s road files that cover the study area. Its roads are mostly OpenStreetMap\'s; the network names its sources.</p>'+ready;
@@ -187,9 +189,9 @@ export const networkInspector:OwnInspector<'network_input'>={
           const limits=downloadLimits(Number(d.maxNodes));
           const settings='<div class="field"><label class="field-label" for="network-input-method">Where the network comes from</label><select id="network-input-method">'
             +([['file','A GraphML or JSON file'],['osm','Download from OpenStreetMap'],['extract','A published .osm.pbf extract (Geofabrik)'],
-              ['overture','Overture Maps transportation'],['detections','Microsoft road detections (a file)']] as const)
+              ['overture','Overture Maps transportation'],['detections','Microsoft road detections (a file)'],['lines','A line layer connected to this step']] as const)
               .map(([v,w])=>`<option value="${v}"${d.inputMethod===v?' selected':''}>${w}</option>`).join('')+'</select></div>'
-            +(d.inputMethod==='file'?''
+            +(d.inputMethod==='file'||d.inputMethod==='lines'?''
               :`<div class="field"><label class="field-label" for="network-travel-mode">Travel mode to ${d.inputMethod==='osm'?'download':'read'} for</label><select id="network-travel-mode">`
                 +(['walking','driving'] as const).map(v=>`<option value="${v}"${d.travelMode===v?' selected':''}>${v[0]!.toUpperCase()+v.slice(1)}</option>`).join('')+'</select>'
                 +(d.inputMethod==='detections'?'<small>A detected road carries no class, access or direction, so both modes read the same roads, both ways.</small></div>'
@@ -327,6 +329,7 @@ network={...built,source:extractsSource(request,files.map((f,i)=>({name:f.name,b
 /** A travel mode left to the default is not written, so the default can follow the study area until someone chooses. */
 function paramsOf(d:NetworkDraft,p:Params,fallback:NetworkTravelMode):Partial<Params>{
   const chosen=p.travelMode!==undefined||d.travelMode!==fallback;
+  if(d.inputMethod==='lines')return {inputMethod:'lines',travelMode:p.travelMode};
   return {inputMethod:d.inputMethod,...(d.inputMethod!=='file'?{marginM:Number(d.marginM)}:{}),
     ...(d.inputMethod==='osm'?{pauseSeconds:Number(d.pauseSeconds),maxNodes:Number(d.maxNodes)}:{}),
     travelMode:d.inputMethod!=='file'&&chosen?d.travelMode:p.travelMode};

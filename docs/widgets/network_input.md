@@ -5,7 +5,7 @@ _Created 2026-10-19 · Updated 2026-12-05_
 **An input widget.** It supplies the streets that walking-distance work is measured along: a graph
 of points joined by segments, each with a length.
 
-## Five ways in
+## Six ways in
 
 Choose one in **Configure…**. Under **Get the network**, the dialog then shows only what that way
 needs: a download button, a read button, a file to choose, or an extract to read.
@@ -41,12 +41,17 @@ published as one file per region of the world. Download the region's .zip once a
 the .tsv inside; it is read where it sits. Roads are joined where they meet. A detected road has
 no class, access, name or direction, so walking and driving read the same roads, both ways. ODbL.
 
+**Build it from a line layer.** Connect a **Line layer** to the step's **lines** input: a river, a ferry crossing or
+a track drawn from what someone knows. Each bend of a line is a junction, and lines join only where they share a
+point, as published river reaches do at their ends. Two lines that only come close stay apart. The network is built
+each time the workflow runs, so a line redrawn upstream changes it. It has no travel mode.
+
 **Save the network to this device.** Once a network is on the step, **Save the network to this device**, under
 Result, writes it to a file on your computer. Choose that file under **A GraphML or JSON file**, in this workflow or
 another, and the network comes back with the sources it was read from, without reading Overture, an extract or
 OpenStreetMap again.
 
-The travel mode belongs to every way but a file. Walking keeps footways, paths and steps; driving keeps roads
+The travel mode belongs to every way but a file and a line layer. Walking keeps footways, paths and steps; driving keeps roads
 and honours vehicle one-ways. A study area that is a province or a country (ADM1 or ADM0) starts on driving.
 
 ## What it does
@@ -66,7 +71,8 @@ raising it raises what can be fetched.
 
 ## What you connect
 
-It takes an `area` — the study area that says where to download — and emits a `network`, which the
+It takes an `area` — the study area that says where to download — or, built from a line layer, `lines`, and emits
+a `network`, which the
 isochrone, the junction reachability step, the corridor and the snapping step all accept. A map can
 draw one directly.
 
@@ -167,10 +173,12 @@ the border.
 
 ## History
 
-### 2026-12-06 · An extract keeps the margin (0.18.0)
+### 2026-12-06 · An extract keeps the margin; a network from a line layer (0.18.0)
 
 A network read from an extract keeps the roads within the margin around the study area, as a download does. It had
 kept only those inside the outline, so a bridge over a river the outline leaves out was cut.
+
+A network can be built from a connected line layer, so a distance can follow a river or a ferry crossing.
 
 ### 2026-12-05 · Large extracts (0.17.0)
 
