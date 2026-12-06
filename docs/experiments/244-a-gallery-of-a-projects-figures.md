@@ -294,7 +294,7 @@ There are three kinds of time in the record:
 - **The period a source represents.** `provenance.represents`, as the person stated it.
 - **When events happened.** The dates in the data.
 
-Each example's bundle was read from its repository: 16 of 16. `tests/kinds-of-time-in-the-examples.test.mjs` holds the
+Each example’s bundle was read from its repository: 16 of 16, and the charts example, 17 of 17, when it was pinned. `tests/kinds-of-time-in-the-examples.test.mjs` holds the
 table below to the bundles, so a change in an example fails the test until this table is updated with it.
 
 | Example | Event dates in its bundle | Period represented | Works with a publication date |
@@ -307,6 +307,7 @@ table below to the bundles, so a change in an example fails the test until this 
 | Open-access field epidemiology; Ebola in DR Congo | none | — | fetched by the literature search when it runs |
 | NYC ozone, Brazil dengue, rulesets, Sierra Leone measles, Manila sea level | not in the bundle: every table is fetched when it runs | — | — |
 | Nigeria, Salmonella, Los Angeles, street networks | none | — | — |
+| Charts from the worked examples (pinned later the same day) | `dt_onset`, `date` and `diagnosis_received`, from the workflows it takes from MERS and syndromic surveillance; Oswego's `Date of onset` as month/day | 2015 | fetched by the DR Congo Ebola search when it runs |
 
 **What it shows.**
 
