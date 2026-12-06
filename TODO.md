@@ -748,10 +748,15 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   waiting on data, or never asked for. Chart 0.27.0's four forms are one current case: built for the Rio example on
   2026-12-01 and exercised by it alone.
   **Written** ([the audit](docs/audits/widget-features-exercised.md)): of 465 settings and values in the 36 widgets the
-  16 pinned examples use, 287 are used, 119 are choices no example makes, 29 are defaults no example stores, and 30 are
-  records Fieldwork keeps; 21 widgets in service are in no example. Eight findings, `features-1` to `features-8`. The
-  heat map is now in two examples (Sierra Leone since 2026-12-06). **Open:** why, for every finding but strata
-  (waiting on this batch): a question for the practitioner.
+  16 pinned examples use, 288 are used, 118 are choices no example makes, 29 are defaults no example stores, and 30 are
+  records Fieldwork keeps; 21 widgets in service are in no pinned example, 8 of them used by built-in projects. The
+  heat map is now in two examples (Sierra Leone since 2026-12-06).
+  **Reasons, 2026-12-06** (the practitioner: *"there must have been a recorded reason why they were included or
+  offered. For the exercised options, we can confirm that the reasons for inclusion were met based on use."*): 455 of
+  465 have a recorded reason, 10 none; of the 288 used, 248 meet it, 28 partly, 10 do not, 2 not judged; all 21 unused
+  widgets have one. Findings `features-9` to `features-14`. **Open:** the 10 with no reason are a question for the
+  practitioner; the example defects in `features-9` (Sierra Leone's facilities step set to `PHL`, Deduplicate's unread
+  settings) wait on the practitioner's word.
 - **Later: the sibling repositories under fieldwork-app** (the practitioner, 2026-12-01: *"Leave siblings for now, we
   will do that later."*). The Validation Lab, the Ontology viewer and the example repositories are still under
   digital-twin-ph, and their Pages addresses work. Moving them breaks every `digital-twin-ph.github.io` link, since GitHub
