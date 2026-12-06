@@ -555,7 +555,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      PubMed Central, free text alone for OpenAlex and Crossref; each source's exact query shown before sending, as now.
      The descriptor chosen from Map terms to vocabulary's Wikidata lookup, where Wikidata records one (how often it does
      is unchecked). Indexing lags and preprints carry no headings, so free text stays. Recorded with
-     [232](docs/experiments/232-terms-looked-up-and-appraised.md).
+     [232](docs/experiments/232-terms-looked-up-and-appraised.md). **Transmission chains in Hagelloch** (the practitioner,
+     2026-12-06: *"Hagelloch also has transmission chains"*, then *"Add it in next batch"*): Hagelloch's built-in chains
+     workflow (`src/hagelloch-example.ts`, 2026-11-09) predates the widget (2026-11-14, built for MERS) and draws its
+     chains without it. A Transmission chains step on its cases, every existing step kept as lab check 43 holds it;
+     its `offspring` checked against the secondary cases Hagelloch counts by hand, and its chains and generations stated.
   8. **0.220, disease models** (*"let's explore our options, go back to experiment"*): experiment 220 reopened with 236
      (item 1 below).
   9. **0.221:** Nigeria's microplanning (item 4 below). **0.222:** London ozone's regression, Snow's deaths per house,
