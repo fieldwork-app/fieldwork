@@ -286,6 +286,8 @@ across it. **Stacked bars** name the count in the tooltip as the axis does; it a
 The four forms that draw every row are drawn in **Notes**, every draft and the gallery as the chart. They had appeared
 there as the table behind the chart. Their note counts the marks drawn and the rows with no value.
 
+The note for **series together** and for **panels** counts the lines and bars drawn. It had counted every point as a bar.
+
 ### 2026-12-04 · The write-up section in Configure… (0.28.1)
 
 The write-up section is chosen in **Configure…** and kept on Apply, as on Map, rather than under Name.

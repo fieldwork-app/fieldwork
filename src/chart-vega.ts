@@ -325,6 +325,21 @@ export const PANEL_BAR_LIMIT=60;
 export const panelMark=(chart:ChartSummary,params:ChartParams,panel:string):'bar'|'line'=>
   params.panelMarks?.[panel]??(chart.bins.filter(b=>b.panel===panel).length<=PANEL_BAR_LIMIT?'bar':'line');
 
+/** WHAT EACH SERIES OR PANEL IS DRAWN WITH, so the note the run writes counts lines as lines (experiment 244,
+ *  2026-12-06: every series-together chart in the syndromic surveillance example said "1,050 bars"). The same choice
+ *  `seriesVegaSpec` and `panelVegaSpec` make. Null where the chart is drawn neither way. */
+export function drawnSeries(chart:ChartSummary,params:ChartParams):{by:string;marks:('bar'|'line')[]}|null{
+  if(chartRenderer(params)!=='vega-lite'||!chart.panels?.length||chart.points||chart.interval)return null;
+  if(params.figure==='pyramid'||params.figure==='stacked')return null;
+  if(params.figure==='series'){
+    const by=params.panelsBy?.trim()||chart.groupedBy||'series',marks=params.seriesMarks??{};
+    const listed=Object.keys(marks).filter(k=>marks[k]);
+    const shown=(listed.length?listed:chart.panels).filter(g=>chart.panels!.includes(g));
+    return {by,marks:shown.map(g=>marks[g]==='bar'?'bar':'line')};
+  }
+  return {by:params.panelsBy?.trim()||chart.groupedBy||'panel',marks:chart.panels.map(panel=>panelMark(chart,params,panel))};
+}
+
 /** ALIGNED PANELS ON ONE SHARED X AXIS, each with its own y scale (experiment 174). Concatenated rather than faceted,
  *  because a facet draws every panel with one mark and the practitioner chooses a mark per panel. Only the bottom panel
  *  carries the x axis, so the panels read as one figure. A shaded period is a rectangle behind every panel; it needs a

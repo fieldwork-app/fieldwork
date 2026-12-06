@@ -19,6 +19,8 @@ shown in a local build is not a claim that it has been published.
   names the count as its axis does (Chart 0.28.2).
 - **Every value through time, the range of each, a heat map and two numbers are drawn in Notes and every draft** as the
   chart, not the table behind it, and their note counts the marks drawn (Chart 0.28.2).
+- **The note for series together and for panels counts lines as lines.** It had counted every point as a bar (Chart
+  0.28.2).
 - **A draft shows a map as soon as it is drawn.** A draft opened before its maps were ready said *Drawing the map…* until
   its kind was changed.
 
