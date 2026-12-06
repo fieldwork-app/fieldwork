@@ -68,7 +68,9 @@ the example's span holds enough of them was not checked.
 
 **features-3: no example stratifies a two-by-two table.** `stratumColumn` is set in none of the 10 Two-by-two table
 steps. Strata in Oswego's, MERS's and Salmonella's own workflows are queued in this batch (TODO, item 7). The reason is
-on record: it waits on that work.
+on record: it waits on that work. **Closed the same day:** Oswego within sex, MERS within age class and Salmonella
+within sex, each in the workflow that asks the question, equal to the lab's check 58
+([237](../experiments/237-tests-inside-two-by-two.md)). The tables below are as measured, before that change.
 
 **features-4: the three examples with a Study design answer none of its questions.** South London, Salmonella and Los
 Angeles name the design (8 steps). In all 8, the note is empty and `answers`, `computations` and `table` are unset, so the

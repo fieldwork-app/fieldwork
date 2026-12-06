@@ -170,7 +170,7 @@
       "id": "urn:fieldwork:example:oswego-1940",
       "title": "The Oswego church supper, 1940",
       "repository": "https://github.com/digital-twin-ph/example-1940-oswego-church-supper",
-      "commit": "a0e306a9b5da1fd260045b153e68bc73390fa430",
+      "commit": "f442fb9e950a5cdd8c269bd4c5440ae7e6b0d087",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-1940-oswego-church-supper",
       "licence": {
         "data": "Stated as unconfirmed public domain for the line list; geo/lycoming-church.geojson is ODbL-1.0; the arrangement is CC0-1.0",
@@ -200,8 +200,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "ca87678088f405c30c330d6c24381bf5f33e35e0bcdd69c8a8939b83b05474c6",
-          "bytes": 36314
+          "sha256": "5dd34dfb0d63004337c07c795237e02db35b05c309edf3aae1b79efe00a03317",
+          "bytes": 36460
         },
         {
           "path": "data/oswego-line-list.csv",
@@ -220,8 +220,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "887a403f310623730bb6cfc0af826af43541d76e70ad05aae95a86e545008c73",
-          "bytes": 7606
+          "sha256": "f674ba29bfca477a844046941a6cf878d7224e352f6051c4ed71968fc17cf5ee",
+          "bytes": 7940
         },
         {
           "path": "NOTICE.txt",
@@ -315,7 +315,7 @@
       "id": "urn:fieldwork:example:salmonella-germany-2021",
       "title": "Salmonella Braenderup and melons, Germany 2021",
       "repository": "https://github.com/digital-twin-ph/example-2021-salmonella-germany",
-      "commit": "0eddfc63cd7f9c9ce69d10bf14309357114211c4",
+      "commit": "10e03829a6b9a7efdb1dea3274f2e12a422a671a",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2021-salmonella-germany",
       "licence": {
         "data": "CC-BY-4.0",
@@ -346,8 +346,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "ea17bd871de7ed49feb9fe1c7ca27f5242fcd897df615edff332fa2f411ea0d5",
-          "bytes": 455272
+          "sha256": "6812d42f2b7f22a70283769c9beee4dbc92dfe78543ee32c3448fd8d0af6454d",
+          "bytes": 462280
         },
         {
           "path": "data/Complete_dataset_Luczynska_et_al_2022.csv",
@@ -371,8 +371,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "c531e548efa0843428ae9f725a7ac8a1e833dddbb3b54e4ea1b7abe597868caf",
-          "bytes": 9226
+          "sha256": "c47aa47ce3b0895651bb8f14b386aa85b843b770c368d74247e2711249ca191a",
+          "bytes": 9430
         },
         {
           "path": "NOTICE.txt",
@@ -841,7 +841,7 @@
       "id": "urn:fieldwork:example:mers-korea-2015",
       "title": "MERS-CoV, South Korea, 2015",
       "repository": "https://github.com/digital-twin-ph/example-2015-mers-korea",
-      "commit": "bc2d8f31437dc534b275cb5d243ceb46041f7023",
+      "commit": "a73d2336205744c8716dc6eedb7c8988d65557a7",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2015-mers-korea",
       "licence": {
         "data": "No licence stated for the data; used for teaching, as the outbreaks package describes it. The repository’s own files are CC0-1.0.",
@@ -872,8 +872,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "efaf3bf4328e1b553d15c4790e98812f21da18134d8852e22bc62e05292a98ce",
-          "bytes": 156868
+          "sha256": "7909146840bd5319db24c2196ad5309862283a349ce4143418308712e358c9a1",
+          "bytes": 156872
         },
         {
           "path": "data/mers_korea_2015_linelist.csv",
@@ -902,8 +902,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "bfea8bbf0eeb5b3c678a882e2174045e8b1ec23be9ad88e26988d2d18a929ca1",
-          "bytes": 10863
+          "sha256": "9d24fc22924dd959610fa95ec31cf1b2325f6548de138a34eb8135f118649475",
+          "bytes": 11068
         },
         {
           "path": "NOTICE.txt",
