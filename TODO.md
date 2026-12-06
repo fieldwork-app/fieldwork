@@ -752,10 +752,13 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   *"Add for next batch."*). Total within groups counting cases by `Residential District` and onset month, drawn by
   Chart's heat map (0.27.0), a district picked out by a click. Its data are semi-synthetic, so what it shows is not a
   finding.
-- **In Safari, a detached manual does not scroll by the wheel while a dialog is open** (found 2026-12-01, fixing
+- **Done 2026-12-06: in Safari, a detached manual does not scroll by the wheel while a dialog is open** (found 2026-12-01, fixing
   Credentials beside its manual). While a modal is open the panel is moved inside it (`placeManualFloat`, app.ts); in
   WebKit the wheel over it then scrolls nothing, where Chromium scrolls it. With no dialog open it scrolls in both.
   Measured in Playwright's WebKit, not yet in Safari itself.
+  **Already fixed** by showing the panel as a popover above the dialog (2026-12-02). `tests/a-detached-manual-scrolls-over-a-dialog.browser.mjs`
+  holds it: it passes on both engines, and fails on WebKit alone with the popover taken away, as the defect was found.
+  Not checked in Safari itself.
 - **Done in part 2026-12-04 in 0.214. Sample a raster reads three files where one is read** (the practitioner, 2026-12-01: *"Sample a raster here is
   slow. Does this already run in a Rust GIS kernel?"*). It does: terrio decodes every cell (experiment 221). The time is
   the network: 2,891 MODIS files at about 0.5 s each, measured at 48 files (experiment 182), with Chrome's six
