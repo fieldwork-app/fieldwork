@@ -41,12 +41,6 @@ polygon; a boundary with holes or several parts is kept but cannot be edited the
 - **It will not resample or reproject.** The raster must be in latitude and longitude, as Raster input keeps it.
 - **It will not change the study area** when its own boundary is drawn.
 
-## How it was checked
-
-Compared with rasterio 1.5.2 and GDAL 3.12.2 over a synthetic grid and a concave cutline. *Centre inside* agrees
-exactly. *All touched* differs by 2 of 146 cells, both kept by GDAL only, where a boundary corner lies exactly on a
-cell border. The margin has no GDAL equivalent and is checked only against a model of it, so it is not validated.
-
 ## Where it is used
 
 No worked example uses it today. The Old Naledi example did, until it was retired on 2026-11-11

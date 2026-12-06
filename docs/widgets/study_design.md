@@ -19,10 +19,6 @@ computations downstream find it by walking upstream from themselves.
 | **ecological** | **a group** | the same measures, as group-level quantities |
 | **case-series** | a person | counts and intervals — no comparison group, so no ratio |
 
-Five, not the twenty-two of the reference survey. Each is one this application can actually serve
-with the widgets it has; a sixth that licensed no computation would be a declaration doing no
-work.
-
 ## Why case-control is the one that matters
 
 In a cohort you sample people and follow them, so the row totals `a+b` and `c+d` are populations
@@ -46,8 +42,7 @@ field for it.
 
 **Cross-sectional is the quieter failure.** There the arithmetic keeps its value and loses its
 name: `a/(a+b)` is a prevalence, not a risk, and a prevalence ratio printed as `Risk Ratio (RR)`
-is correct to three decimals and wrong about what it measures. Nothing looks amiss, which is why
-it is the worse of the two.
+is correct to three decimals and wrong about what it measures.
 
 **Ecological is the inference, not the arithmetic.** The rows count groups. South London's
 `contingency` workflow attaches a water company to each of 32 sub-districts, so every measure
@@ -56,10 +51,7 @@ hold between individuals.
 
 ## The study period
 
-Declared here because it belongs to the **study**, not to a computation. `rate` carries a
-`numeratorPeriod` and a `denominatorVintage`, and `case_series` carries a period, all of which are
-properties of one calculation — which is backwards for a title, whose time element is the period
-of the study.
+Declared here because it belongs to the **study**, not to a computation.
 
 Written as it should read: `1854`, or `July–September 1854`.
 
@@ -112,7 +104,7 @@ Answers stay stored if you change design, so trying another one loses nothing. T
 and whether the outcome can spread or cluster. If exposure was decided outside the investigators, two
 more follow: what supports that claim, and whether to call this a natural experiment. That term has
 more than one definition, so the note always names which one it means, and it never licenses causal
-language. The wording of these questions is untested.
+language.
 
 ## The checklist
 
@@ -127,6 +119,14 @@ right.
 
 The checklist reports and does not grade. Nothing on it stops a run. *Open* means no answer yet, and
 *stated as unknown* means you answered that you do not know, which is a different fact. *Differs* means your words and the computation's do not match: they may still be one group, and that is for you to judge.
+
+## More than one exposure
+
+Most investigations of a shared meal compare a whole menu. **How were the exposures chosen?** records
+whether they were named in advance or all compared as a screen. A screen raises a question and needs
+other evidence to answer it. With several exposures, describe the table's groups in general, such as
+*ate* and *did not eat*, because the same description applies to each. The checklist then says how many
+were compared, and does not compare each with the declared groups.
 
 ## What it will not do
 
@@ -147,17 +147,10 @@ The checklist reports and does not grade. Nothing on it stops a run. *Open* mean
 
 **It governs the two-by-two only.** A connected design decides what `two_by_two` reports: case-control keeps the odds ratio and drops the word risk, cross-sectional reports prevalence measures, and a case series reports no comparison measure. `rate_ratio` carries the design and is not changed by it.
 
-**An undeclared design is reported, not punished.** With no design connected, every measure is still computed, under a name for its arithmetic: ratio of row proportions, cross-product ratio, difference of row proportions. A line says no design is connected. The numbers are the same as before; only the names differ, because `a/(a+b)` is a risk only under some designs. A practitioner with their own data may not be sure which design they
-have, and an application that refused to compute until told would be worse than one that stays
-quiet.
+**An undeclared design is reported, not punished.** With no design connected, every measure is still computed, under a name for its arithmetic: ratio of row proportions, cross-product ratio, difference of row proportions. A line says no design is connected. The numbers are the same as before; only the names differ, because `a/(a+b)` is a risk only under some designs.
 
 **It does not make a result correct.** It makes a wrong measure refusable. Whether the groups are
-comparable, and whether a denominator's period covers its numerator's, are untouched — and the
-period check `rate` performs today is string equality where the condition is coverage.
-
-See [experiment 154](../experiments/154-a-workflow-declares-how-as-well-as-where.md) for the
-admission review, and [the study-design audit](../audits/study-designs-and-our-computations.md)
-for how the designs were chosen.
+comparable, and whether a denominator's period covers its numerator's, are untouched.
 
 ## History
 
@@ -176,11 +169,3 @@ reads the draft, so it shows what has just been answered.
 The Inspector became the standard one: name, inputs, one sentence of the design, what it reports, its period and its
 unit, then **Configure…**, and the checklist under Result. The period, the unit of analysis and the note moved from the
 Inspector into the dialog's first page, beside the design.
-
-## More than one exposure
-
-Most investigations of a shared meal compare a whole menu. **How were the exposures chosen?** records
-whether they were named in advance or all compared as a screen. A screen raises a question and needs
-other evidence to answer it. With several exposures, describe the table's groups in general, such as
-*ate* and *did not eat*, because the same description applies to each. The checklist then says how many
-were compared, and does not compare each with the declared groups.

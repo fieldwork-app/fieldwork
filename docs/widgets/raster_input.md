@@ -8,7 +8,7 @@ _Created 2026-11-09 · Updated 2026-12-04_
 
 It reads a single-band GeoTIFF in latitude and longitude (WGS84, EPSG:4326), or one grid from a NetCDF-4 file, and
 keeps only the cells around the connected study area, at the file's own resolution. Nothing is resampled or reprojected. What it keeps travels with the
-project, so a run needs neither the file nor the connection again.
+project, so a run does not read the file or its address again.
 
 ## What you connect
 
@@ -37,7 +37,7 @@ border**, where the study area states several countries, Configure… offers tho
 one file, so the part of the area in another country has no population from it.
 
 **Or from GRID3**, under *Population source*: GRID3's 2025 estimates for the 52 countries of sub-Saharan Africa, one file
-per country (Botswana's is 11.6 MB, against WorldPop's 293 MB). They are modelled top-down, from national projections
+per country. They are modelled top-down, from national projections
 spread over settled areas; they are not official government statistics and carry no uncertainty layer. Where GRID3
 publishes nothing for the country, the dialog says so. The download is your browser's, as WorldPop's is.
 
@@ -74,7 +74,7 @@ has been checked; **Cancel** or × leaves the step as it was. A NetCDF file show
 | **GeoTIFF or NetCDF file** | Choose a file on this device. A large file is read in parts: only the window is read |
 | **Variable** | Shown for a NetCDF file holding more than one grid: choose which. DTU25MSS, for one, holds the mean sea surface and its uncertainty |
 | **Or a GeoTIFF at a URL** | Give its address and press **Read**. Only the header and the window are fetched |
-| **Download the whole file** | Offered with a URL, with the file's name, source and size: keep it on this laptop and choose it above to work without the connection |
+| **Download the whole file** | Offered with a URL, with the file's name, source and size: download it while connected, keep it on this laptop and choose it above |
 | **Extra source coverage** | One cell more around the area, for clipping or for reading a value between cells near the edge |
 | **Source metadata and citation** | Who made it, its terms, and how to cite it: entered by you, kept with the window |
 
@@ -82,20 +82,18 @@ has been checked; **Cancel** or × leaves the step as it was. A NetCDF file show
 and the panel says so. A NetCDF grid always is: its latitudes and longitudes are where its values sit.
 
 **A NetCDF file** must be NetCDF-4 (HDF5 inside), with one-dimensional coordinates named `latitude` or `lat` and
-`longitude` or `lon`, evenly spaced, west to east. Its fill value, scale factor and offset are applied. It works
-offline once Fieldwork has been opened online, since its reader is saved with the application.
+`longitude` or `lon`, evenly spaced, west to east. Its fill value, scale factor and offset are applied. Its reader
+is saved with the application when Fieldwork is opened while connected.
 
 **WorldPop's list of countries and years** is kept with Fieldwork, since WorldPop's site does not let a browser read
-it. It is checked against WorldPop's folders every week; a change comes as a pull request to the repository, and a newer
-release is reported for a person to read before it is offered.
+it.
 
 **A file at a URL is read in about twenty parts**, and the dialog says how far it has got. A part whose connection
 drops is tried again, up to four times, with a longer pause each time. If the connection stays down, the dialog says
 where it stopped; what was read is kept while the page is open, and **Apply** again carries on from there.
 
 **A study area reaching past the raster** keeps the part the raster covers. The dialog says how far past which edge,
-and the run records it as a data issue, *Area beyond the raster*. Two outlines of one country rarely agree at the
-border: Botswana's provinces from geoBoundaries reach a little past WorldPop's file for Botswana. Only an area that
+and the run records it as a data issue, *Area beyond the raster*. Only an area that
 does not overlap the raster at all is refused.
 
 ## What it will not do
@@ -125,13 +123,22 @@ The sea-level example (EGM2008, the mean sea surface and DeltaDTM around Manila)
 ### 2026-12-04 · A NetCDF window is handed over, not copied twice (0.17.1)
 
 A window read from a NetCDF file came back as a plain list of numbers, copied to the page and then copied again. It
-now comes back as the grid itself: at 20 million cells, about 160 MB in 0.03 s against about 1,090 MB in 1.07 s,
-measured outside the browser.
+now comes back as the grid itself.
 
 ### 2026-12-02 · Population by age and sex, and at 1 km (0.17.0)
 
 WorldPop Global2's age-and-sex files and its 1 km files are offered beside the 100 m totals, each cited by its own
 dataset, and a downloaded one is recognised by its name. Before, only the 100 m totals were offered.
+
+### 2026-11-24 · A coverage placed by a matrix is read (0.16.0)
+
+A GeoTIFF says where its cells sit in one of two ways: a pixel scale with a tie point, or one 4×4 matrix. Only the
+first was read. The second was refused with *"Use a north-up GeoTIFF without a rotated transform"* — which named a
+rotation that, in the ordinary case, is not in the file.
+
+A matrix that **turns or shears** the grid is still refused, because a cell is then not a rectangle in longitude and
+latitude and every window, clip and sample here places cells by arithmetic on an origin and a resolution. It is now
+refused for being unfit, and says so: *"This GeoTIFF is turned or sheared on the ground."*
 
 ### 2026-11-23 · A copy on this device, where the window came from an address (0.15.0)
 
@@ -147,38 +154,17 @@ reads its full cells from that copy at each run.
 newest year, whatever the step held: a GRID3 2025 step's dialog read *Population (WorldPop)*, with 2026 offered. It now
 starts at the step's own source and year. Nothing the step held was changed by it.
 
-### 2026-11-19 · A window too large to keep is streamed (0.13.0)
-
-GHS-POP over DR Congo was refused: about 519 million cells of 8 bytes, 4.2 GB, past the 2.1 GB a tab decodes at once
-(found running the population rasters example). WorldPop's 4-byte cells fit; GHS-POP's did not. Chosen
-over holding GHS-POP's cells in 4 bytes, which would have changed its values in the eighth figure. A window past either limit is now kept as a copy in blocks and read from its source in strips by Sample
-a raster. Checked on a small GeoTIFF read by terrio (`tests/raster-stream.test.mjs`): the blocks equal their cells'
-sums and means. On DR Congo in Node.js, the copy in blocks of 10 took 6.3 s (Sample a raster's manual, History). **Not yet
-measured in a browser tab.**
-
 ### 2026-11-20 · Streamed by file or by address; chosen again from the stop message (0.14.0)
 
-A window past what a tab holds, 166.4 million cells or 1.1 GB, is streamed rather than refused, by file or by address:
-GHS-POP's 12.3 GB global file over DR Congo's provinces is applied in about a minute and a half. A window saved before
+A window past what a tab holds, 166.4 million cells or 1.1 GB, is streamed rather than refused, by file or by address. A window saved before
 under the old limit is still read and drawn. When a run needs a streamed file again, its stop message offers to choose
 it; Chrome and Edge remember the file across sessions. **Configure…** always opens, even where the kept bytes cannot be
 read on this device.
 
-### 2026-11-24 · A coverage placed by a matrix is read (0.16.0)
+### 2026-11-19 · A window too large to keep is streamed (0.13.0)
 
-A GeoTIFF says where its cells sit in one of two ways: a pixel scale with a tie point, or one 4×4 matrix. Only the
-first was read. The second was refused with *"Use a north-up GeoTIFF without a rotated transform"* — which named a
-rotation that, in the ordinary case, is not in the file.
-
-The cost was larger than it looks. **GeoServer's WCS writes the matrix form**, so a raster window pulled from any WCS
-was refused, and the message sent you hunting for a rotation that was not there. Found pulling the Malaria Atlas
-Project's walking friction surface for a Nigeria microplanning example: its matrix is a pure scale and shift, every
-rotation and shear term exactly zero, and Fieldwork was already reading the correct origin and resolution from it
-before refusing the file.
-
-A matrix that **turns or shears** the grid is still refused, because a cell is then not a rectangle in longitude and
-latitude and every window, clip and sample here places cells by arithmetic on an origin and a resolution. It is now
-refused for being unfit, and says so: *"This GeoTIFF is turned or sheared on the ground."*
+GHS-POP over DR Congo was refused, past what a tab decodes at once. A window that large is now kept as a copy in blocks
+and read from its source in strips by Sample a raster.
 
 ---
 

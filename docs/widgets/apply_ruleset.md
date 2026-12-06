@@ -87,7 +87,7 @@ conclusion, then the date column and how it writes dates (*month/day*, *day/mont
 choose *one date for every record* and type it. A value that does not fit what was declared is never guessed: the
 record gets no date and time, and the step says which record and what it saw, such as `"12:00 AM*" is not a 12-hour
 time`. Times have no time zone: they are the record's local times, as written. One date and time minus another names
-its unit, **days, hours or minutes**: Oswego's hours from the meal to onset, a median of 4. A date is not taken from a
+its unit, **days, hours or minutes**. A date is not taken from a
 date and time, which would read the date as midnight.
 
 **Units.** Each column the rules read states its unit, under *Records and columns*. A setting compared with a

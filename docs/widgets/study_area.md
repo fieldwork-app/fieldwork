@@ -94,8 +94,7 @@ Neither changes the area any outline encloses. Every other vertex is kept as pub
 boundary as it is read, a downloaded level or a file, and the dialog says what it removed, by district for a spike.
 
 **It is recorded, so it can be redone.** The evidence says how many of the published vertices were removed, by this
-rule, and lists each one by unit, kind and position. OCHA's districts of Sierra Leone are the case it was found on:
-84 repeated vertices across 14 districts, and one spike about a metre long in Bonthe.
+rule, and lists each one by unit, kind and position.
 
 A ring that touches itself anywhere else is not repaired, and is still refused, because that is a different shape.
 
@@ -111,7 +110,7 @@ geoBoundaries, as is a held one that cannot be read.
 
 **The world's countries** are geoBoundaries' 233 countries, each as its own source drew it: for anything measured.
 **The world's countries, for a world map** are Natural Earth's countries at 1:50 million, drawn for maps of the whole
-world and far lighter (about 100,000 vertices against 1.75 million). They are for a world map whose table is joined by
+world and far lighter. They are for a world map whose table is joined by
 country code. Three changes give every country a unit to join to: France's overseas departments (French Guiana,
 Guadeloupe, Martinique, Mayotte, Réunion) are units of their own, Gibraltar is geoBoundaries' outline, and Kosovo has
 the code XKX. That makes 248. A step that measures or places points refuses them and says why; use geoBoundaries' for that.
@@ -131,8 +130,7 @@ of the coordinates on the canvas. Nothing is set by the study area. Each measuri
 own Configure dialog, with how far that zone stretches ground distance over this area.
 
 An area that spans two zones has no single right one. The choice is which side to keep whole: the zone holding most of
-the area stretches the far side more. A zone off by one costs about 0.17% at London's latitude and 0.47% at 15°N; a
-coordinate more than 6 degrees from the zone's central meridian is refused.
+the area stretches the far side more. A coordinate more than 6 degrees from the zone's central meridian is refused.
 
 ## What it will not do
 
@@ -152,7 +150,7 @@ Several selected units stay several shapes. They are not merged into one outline
 bounding box around the group.
 
 It does not refuse units that share a border, or rings that meet at a single point, such as an island touching
-another at a corner or a hole touching its outline. Both are valid shapes, and Brazil's municipalities have them. It
+another at a corner or a hole touching its outline. Both are valid shapes. It
 refuses shapes whose interiors overlap, and rings that cross or run along each other.
 
 ## Worked examples that use it
@@ -189,8 +187,8 @@ naming any of them joins.
 
 ### 2026-12-04 · A study area of many parts opens in its map (0.15.1)
 
-**Configure…** on the world's countries, 31,309 parts, held the page and then closed it. The map now draws all the parts
-on one canvas, and opens in a few seconds.
+**Configure…** on the world's countries held the page and then closed it. The map now draws all the parts on one
+canvas.
 
 ### 2026-12-04 · One Configure… (0.15.0)
 
@@ -220,8 +218,7 @@ may not, are taken as they are.
 
 A province acquired on its own was drawn with nothing around it, which makes it hard to place. Picking a level below
 **ADM0** now offers **Include the country outline, for context**. It is read from the same geoBoundaries release as the
-units, as the simplified geometry — DR Congo's outline is 339 KB against 2.4 MB, and a line drawn for context needs no
-more — and it carries its own licence, which is not the unit's to inherit.
+units, as the simplified geometry, and it carries its own licence, which is not the unit's to inherit.
 
 It is drawn under everything as a line with no fill, and it can be switched off in the layer list like any other layer.
 Nothing clips, counts or joins to it: it says where the country is and nothing else. If it cannot be read, the units
@@ -229,23 +226,13 @@ are unaffected and the dialog says so.
 
 ### 2026-11-22 · A second study area's picker starts empty (0.12.1)
 
-Adding a fourth study area, Rwanda, after South Sudan, DR Congo and Uganda, the boundary could not be applied: the dialog,
-reused for every study area, still showed the last one's country, units and terms, with none of what was behind them,
+Adding a second study area, the boundary could not be applied: the dialog, reused for every study area, still showed the last one's country, units and terms, with none of what was behind them,
 so a unit chosen there answered "Select at least one unit". Each opening now starts the picker empty.
 
-### 2026-11-19 · Holes that touch are accepted (0.9.4)
+### 2026-11-20 · Its parts, by name (0.12.0)
 
-Rwanda, chosen by a colleague as a study area, was refused with "Interior rings must not contain one another". Two holes
-in an outline can meet, and the check asked whether one hole was inside the other from a single corner that lay on the
-other's edge, where a point can read as inside. It now asks from a corner that is not on the other hole. A hole inside
-another hole is still refused.
-
-### 2026-11-20 · Large boundaries quick to choose; the shape named by its digest (0.10.0)
-
-DR Congo's 26 provinces are chosen, applied and reopened in about a second each, where each took 5 to 7 seconds and
-Chrome called the page unresponsive. Every receipt names the shape by the SHA-256 of its GeoJSON instead of writing out
-its coordinates, 4.3 MB for those provinces. The dialog's summary counts several polygons. **Its units are called** is
-new, read by figures as {units}; an edit on the map no longer drops the countries the area states.
+A study area acquired as administrative units says how many parts it holds, and **View the parts** lists each one's
+name and id: the names a table joined to the area is matched against.
 
 ### 2026-11-20 · Boundaries Fieldwork holds (0.11.0)
 
@@ -255,10 +242,18 @@ and kept on this device, before geoBoundaries is asked. The study area records w
 **Check this level** says what the level holds: its own name where geoBoundaries states one, and its units beside each
 level of the country's census in Census tables, saying where none has as many.
 
-### 2026-11-20 · Its parts, by name (0.12.0)
+### 2026-11-20 · Large boundaries quick to choose; the shape named by its digest (0.10.0)
 
-A study area acquired as administrative units says how many parts it holds, and **View the parts** lists each one's
-name and id: the names a table joined to the area is matched against.
+A large boundary, such as DR Congo's 26 provinces, is chosen, applied and reopened more quickly. Every receipt names
+the shape by the SHA-256 of its GeoJSON instead of writing out its coordinates. The dialog's summary counts several polygons. **Its units are called** is
+new, read by figures as {units}; an edit on the map no longer drops the countries the area states.
+
+### 2026-11-19 · Holes that touch are accepted (0.9.4)
+
+An outline whose holes meet was refused with "Interior rings must not contain one another". Two holes
+in an outline can meet, and the check asked whether one hole was inside the other from a single corner that lay on the
+other's edge, where a point can read as inside. It now asks from a corner that is not on the other hole. A hole inside
+another hole is still refused.
 
 ---
 

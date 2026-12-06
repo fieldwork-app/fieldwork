@@ -40,12 +40,6 @@ ground to the top of the troposphere; an aerosol optical depth measures how much
 ozone products measure the whole atmosphere, mostly the stratosphere. They can move together with the monitors over
 time. They do not agree in value, and a card never lets them look as if they should.
 
-## Why the licence is read, not taken from the catalog
-
-Planetary Computer gives Sentinel-5P's licence as *proprietary* and links an address that no longer exists. The
-licence itself, read at its new address, grants free, full and open access with attribution. So a card states the
-licence as read, where and when, and says when nobody has read it.
-
 ## Where the products come from
 
 The topics and most routes are JLT's, from the [EO Satellite

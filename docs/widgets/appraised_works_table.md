@@ -11,7 +11,7 @@ canvas shows which it makes, so several side by side read apart:
 | --- | --- | --- |
 | One row per author of a work | author of each work | work, doi, author_position, author, orcid, openalex_author, role, corresponding, institutions, ror, openalex_institutions, countries, affiliations |
 | One row per country of a work | country of an author's institution, once per work | work, doi, country |
-| Works by journal and year | journal and year | issn, journal, year; the number of works |
+| Works by venue and year | venue type, work type, venue and year | venue_type, work_type, issn, journal, year; the number of works |
 | Every decision, with who and when | decision, a changed one included | work, stage, decision, criteria, words, by, by_id, at, in_force |
 | One row per class of a work | class each work was given in Appraise works | work, doi, class_id, class_name |
 
@@ -39,6 +39,12 @@ countries** in a study area, it maps them.
   row of the author or country tables.
 
 ## History
+
+### 2026-12-05 · Works by venue and year, by type first (0.3.0)
+
+**Works by journal and year** is now **Works by venue and year**: one table with **venue_type** and **work_type** as
+its first columns, so journals, preprint servers, repositories and works naming no venue add up to the works. A
+venue with no ISSN is counted by its name, in **journal**.
 
 ### 2026-12-04 · One row per class of a work (0.2.0)
 

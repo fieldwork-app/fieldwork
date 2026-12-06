@@ -34,7 +34,9 @@ not retrieved, excluded at full text, or included. A work you have not decided i
    retrieved, and neither assessed nor excluded.
 7. **Read the full text in Fieldwork**, for an open-access article Europe PMC holds: under the decisions, press
    **Read the full text from Europe PMC**. Nothing is fetched until you press it. The article comes by section, with
-   its licence. Select words in one paragraph and press **Keep as a quote**: the passage is kept with its section, the
+   its licence. Each table and figure comes as a part of its own after the section that holds it: its caption and
+   notes as paragraphs, a table's cells as rows. A figure's image is not fetched; its part links to the article at
+   Europe PMC. Select words in one paragraph and press **Keep as a quote**: the passage is kept with its section, the
    licence, your name and the time, and marked in the text. Under each kept passage, write your own note from it, a
    précis, a paraphrase or a comment, and press **Keep the note**. When the text is read again, each passage says
    whether it was found again in that copy. If Europe PMC cannot be reached just then, Fieldwork says so; try again in
@@ -73,6 +75,11 @@ duplicate not caught by DOI. A full text you could not get is not one of them: i
 
 ## History
 
+### 2026-12-05 · Tables and figures in the full text (0.6.0)
+
+A paper's tables and figures are read with its text, each a part of its own, its caption and notes paragraphs a
+passage can be kept from, a table's cells drawn as rows.
+
 ### 2026-12-05 · No title named so, and one class chosen from a list (0.5.1)
 
 A work with no title is listed as **No title given**, with its key.
@@ -108,8 +115,7 @@ or *✕ Excluded at full text*; a work not yet screened has none.
 ### 2026-12-02 · Reading the full text, and keeping passages from it (0.2.0)
 
 An open-access article Europe PMC holds can be read by section inside the dialog. A passage selected in it is kept as
-a quote with where it came from, and a note written from it in your words (experiment 240). Tried on Koyie and others
-2024, read in 2 to 10 seconds: three passages from three sections, kept, and found again after reopening.
+a quote with where it came from, and a note written from it in your words (experiment 240).
 
 The same day: Configure… reads the works from the connected search, so a workflow that ends here, and so cannot run,
 is appraised all the same. It had asked for a run that could not be made.
@@ -119,7 +125,7 @@ is appraised all the same. It had asked for a run that could not be made.
 "Full text not available" was an exclusion criterion, so a report never read was counted as assessed and excluded: one
 included, one excluded on reading and one not had counted three assessed and two excluded. PRISMA 2020 counts it as a
 report sought and not retrieved. It now has its own button and its own count, and a decision saved with that criterion
-alone reads as not retrieved. Found in a review of the release.
+alone reads as not retrieved.
 
 ### 2026-11-30 · Added (0.1.0)
 

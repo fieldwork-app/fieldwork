@@ -44,12 +44,10 @@ and ask first if you changed something.
 | **Values to keep** | Ticked from the values on offer, or typed one per line. A list of more than 12 can be searched, and **Ticked only** shows what you have kept. |
 | **From** and **To** | The range. Both ends are kept; leave one empty to run from the start or to the end. |
 
-**Leaving values out keeps the table's order**, and every row whose value is not one of those ticked. The Brazil
-sixteen-year workflow leaves out the twelve weeks the file holds twice, with twelve ticks instead of 821. A value
+**Leaving values out keeps the table's order**, and every row whose value is not one of those ticked. A value
 ticked that the table does not hold is reported, as when keeping.
 
-**A range keeps the table's order**, and a row with no value in the column is outside every range. For 1 to 14 June
-2023 out of ten years of days, that is two fields instead of fourteen ticks. Dates compare as dates written
+**A range keeps the table's order**, and a row with no value in the column is outside every range. Dates compare as dates written
 year-month-day; numbers as numbers, so 9 comes before 10. A column of names gets no range, because any order for it
 would be one the application made up.
 
@@ -59,9 +57,7 @@ again moves it to the end, which is how you reorder without a second control.
 
 ## What it refuses, and why
 
-**A value the table does not hold is reported, not ignored.** Asking for a row that is not there is
-usually a typo, or a table upstream that changed. Quietly returning fewer rows than you asked for
-is how a figure loses a category nobody noticed.
+**A value the table does not hold is reported, not ignored.**
 
 **Keeping nothing the table holds is refused** in the settings, where **Apply** waits until it is changed, rather than handing back an empty table. So is a range that keeps
 nothing, which says where the column runs from and to; a range written backwards; and an end that is not a date, or
@@ -78,13 +74,6 @@ reports it; it does not create an empty category to hold a place in a figure.
 
 It will not change what the rows mean. The unit, the value field and the key columns are the
 table's, and they come back as they went in.
-
-## What this does not establish
-
-That a selection is an honest one. Keeping a subset of categories is exactly how a figure
-misleads, and this widget cannot tell a partition from a cherry-pick: it will drop the rows that
-disagree with you as readily as the ones that double-count. The evidence records which values were
-kept and how many rows went, so the choice is at least visible to a reader.
 
 ## History
 

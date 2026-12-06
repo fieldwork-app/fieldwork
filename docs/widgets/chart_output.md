@@ -93,8 +93,7 @@ Relate's *keep one row per match* makes from MERS's contacts. The case is drawn 
 each other recorded link is drawn as a dashed line, and the cases and links are counted. **Written where no source is
 recorded** names a value, such as *none recorded*, that means no source; an empty cell always does.
 
-Hagelloch, 1861: 188 cases in 4 chains, 184 links; the largest chain starts with case 184 and holds 173 cases over 6
-generations. The tree draws the reconstruction of who infected whom that the table holds; it does not estimate one.
+The tree draws the reconstruction of who infected whom that the table holds; it does not estimate one.
 
 ### A date marked on the curve
 
@@ -142,7 +141,7 @@ standardized statistic in panels (below), each on its own scale.
 ### Every row a mark: dots, ranges, a heat map, two numbers
 
 Four forms draw a table's rows themselves rather than a bar per category, for a table with many rows on each date or
-for each subject: 92 municipalities by 45 periods by two satellites is 8,188 rows. Nothing is added up.
+for each subject. Nothing is added up.
 
 | **Draw** | What it shows | What you choose in Configure… |
 | --- | --- | --- |
@@ -183,8 +182,8 @@ between panels.
 | **Shade a period**, From and To | Dates shaded behind every panel, both days included. Offered when the axis is dates |
 
 A value missing from a panel is a gap in its line, never a zero. Panels draw up to 250,000 points, the same as a
-table holds; measured in Chromium, 100,000 points took about 10 seconds to draw and 250,000 about 30 (experiment 175). They are drawn by the Vega-Lite renderer; the plain renderer and the write-up figure say so
-instead of drawing them on one scale. Experiment 174.
+table holds. They are drawn by the Vega-Lite renderer; the plain renderer and the write-up figure say so
+instead of drawing them on one scale.
 
 **Or one panel per column.** When the variables are separate columns of numbers in one table, tick them under **Or one
 panel per column**: each is its own panel, on its own scale, along the category column. A column holding a blank or a
@@ -212,8 +211,7 @@ interval's level. **Log scale** and **A dashed line at 1** in the Inspector turn
 evenly spaced, in the table's order.
 
 The Brazil dengue example's fourth workflow draws its five lag models this way: five Regression tables stacked by
-**Append rows**, the temperature term kept, one point per lag. Validation Lab check 36 rebuilds the stack and the
-points with pandas and agrees with every number. Experiment 181.
+**Append rows**, the temperature term kept, one point per lag.
 
 **Each point is what the table holds, and no more.** Five points from five separate models are not adjusted for each
 other, and a figure cannot add what the models left out.
@@ -284,8 +282,7 @@ The write-up section is chosen in **Configure…** and kept on Apply, as on Map,
 ### 2026-12-01 · Every row a mark (0.27.0)
 
 Four forms that draw every row: every value through time, the range of each, a heat map, and two numbers against each
-other, each with a subject picked out from a list or by a click. Made for Rio de Janeiro's ground temperatures, 8,188
-rows (experiment 235).
+other, each with a subject picked out from a list or by a click.
 
 ### 2026-11-30 · A wide file drawn a panel per column (0.26.0)
 
@@ -305,17 +302,10 @@ The Inspector moved into `src/chart-ui.ts`, beside Configure…. Nothing it show
 
 A panel whose values were all 0 labelled its axis 0.000000. It now reads 0.
 
-
 ### 2026-11-22 · Squares in a series chart's legend (0.25.1)
 
 A series chart's legend showed a line series as a short stroke, hard to tell apart at six syndromes. Each series is now
 a filled square in its colour, as in the bar charts' legend.
-### 2026-11-19 · The source line ends at its source (0.23.1)
-
-A chart's default source line read "Source: … · See N3 & evidence for method.", and the pointer, an instruction for
-someone in the application, was printed in every figure and draft. The default is now "Source: …" and nothing more. A
-source line written in Configure is printed as written. Found by the target outputs audit
-([audit](../audits/target-outputs-audit.md)).
 
 ### 2026-11-21 · Series together (0.25.0)
 
@@ -327,3 +317,9 @@ signals. Its settings moved, with the rest of Configure…, out of the applicati
 
 The title, subtitle, axis titles and source note take {country}, {units}, {unit} and {census} from the workflow, so a
 copy over another country reads its own. A copy of a workflow leaves the subtitle empty: it was the original's finding.
+
+### 2026-11-19 · The source line ends at its source (0.23.1)
+
+A chart's default source line read "Source: … · See N3 & evidence for method.", and the pointer, an instruction for
+someone in the application, was printed in every figure and draft. The default is now "Source: …" and nothing more. A
+source line written in Configure is printed as written.

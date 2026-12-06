@@ -24,7 +24,7 @@ country file serves every province in it.
 **An area across a border:** choose one extract per country, all at once. They are joined where
 their roads meet.
 
-**A large file or a large area.** A continent's file takes a few minutes to read. A network too large
+**A large file or a large area.** A network too large
 to build at once is built in parts and joined, and its source says so. A large network can take
 hundreds of megabytes of the browser's storage, more than a private window allows.
 
@@ -61,9 +61,7 @@ Each street's length is measured on the WGS84 ellipsoid, as every distance in Fi
 the file gives them.
 
 **Graph limit.** The limit counts every point in the graph, including each bend a street was drawn
-with, not only the places two streets meet. A town can hold three points for every real
-intersection and a road following a coastline can hold seventeen, so the same limit allows very
-different amounts of street in different places. The download size allowed follows this number, so
+with, not only the places two streets meet. The download size allowed follows this number, so
 raising it raises what can be fetched.
 
 ## What you connect
@@ -116,7 +114,7 @@ falling number rather than a frozen one. If it goes quiet for ninety seconds the
 too, with how much had arrived, and keeps waiting for you to decide.
 
 It does not offer to hand-edit a large graph. The **Edit bounded network JSON** box is for the
-kind of network a person writes or fixes by hand — the Soho graph is about 28 KB. Above 20,000
+kind of network a person writes or fixes by hand. Above 20,000
 nodes-plus-edges it is not offered, and the panel says so. The file input beside it stays, so a
 large graph can still be replaced by a small one; the graph itself is held, drawn, run and exported
 at any size.

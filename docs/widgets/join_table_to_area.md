@@ -24,13 +24,12 @@ attributes exactly as a CSV does. This widget matches the two on one named colum
   there is nothing to key on and this says so rather than drawing an empty choropleth that looks
   like a finding.
 
-**Or a polygon layer.** Connect a *Polygon layer* in place of a study area when there are many parts. A
-study area is one extent of about 26,000 vertices, and Nigeria's 774 LGAs are about 218,000. The layer's
+**Or a polygon layer.** Connect a *Polygon layer* in place of a study area when there are many parts. The layer's
 name property is what rows are matched on. Connect one or the other.
 
 **Joining twice** adds a column: what a polygon holds is kept. Join coverage and then zero-dose counts and
 each LGA carries both, which is what a rule needs to read both. A layer joined this way can be matched on
-a code, which matters where names repeat: 5 of Nigeria's LGA names belong to two places each.
+a code, which matters where names repeat.
 
 ## How to use it
 
@@ -60,8 +59,7 @@ Names are compared for **equality**, never for resemblance. There is no similari
 threshold to set, because a name either is the name of that part or it is not.
 
 Ignoring punctuation and spacing is what matches `St. George, Camberwell` to
-`St. George  Camberwell`. On Snow's South London files it is the difference between **23 of 32**
-rows matching and **32 of 32**: the nine that fail differ only by a comma. It will **not** match an
+`St. George  Camberwell`. It will **not** match an
 abbreviation to a full name, or a historical spelling to a modern one, and it says so rather than
 guessing.
 
@@ -100,27 +98,6 @@ did not, and every part left without a value, so a figure made from this can say
   the right denominator, whether the classes are honest, and whether a reader will take area for
   magnitude are questions this widget does not answer.
 
-## How it was checked
-
-Validation Lab check **31**, `31-area-join-vs-pandas.ipynb`, against a pandas left merge. Every
-part takes the value a merge gives it, nulls included, and the counts agree — 33 of 33 parts and
-32 of 32 rows after folding, with Streatham's two parts carrying one value between them.
-
-**What the folding bought, measured.** On the raw strings only 23 of 32 rows match. The nine that
-need folding are all a comma: the table writes `St. George, Camberwell` where the boundary file
-writes `St. George  Camberwell`. A join on raw keys would have drawn a choropleth missing 28% of
-its sub-districts. The check also confirms the folding touched nothing *but* punctuation — it is
-not reimplemented there, because a second copy by the same author is not a second opinion, so what
-is checked is the property it must satisfy.
-
-**And the data cannot supply a negative control**, which is worth knowing when you rely on this.
-Snow's table and these boundaries contain no pair differing by more than punctuation, so nothing
-in the example tests a name that *ought* not to match — 32 of 32 is also what a rule that matched
-too readily would score. The check constructs one: a part renamed to `Camberwell Green`, which
-this join reports unmatched. Jaro-Winkler to `Camberwell` is 0.925, so a similarity-based linkage
-at the usual 0.90 threshold would have accepted it. That figure is what having no threshold here
-is worth.
-
 ## Frames
 
 **Frames from** names a key column whose values are frames, such as `measure` holding `dtp1_2005` to `dtp1_2024`.
@@ -133,7 +110,7 @@ the last frame's. A key repeated across frames is expected; a key repeated withi
 
 **Fixed:** where the table's columns cannot be read up the workflow, as with a table from satellite files, Configure… lists
 the columns of the table the last run made. It showed the table's rows in its preview while its lists said *Connect a
-table first*. Found replaying the Rio de Janeiro example's manual.
+table first*.
 
 ### 2026-11-30 · Countries by their codes (0.9.0)
 

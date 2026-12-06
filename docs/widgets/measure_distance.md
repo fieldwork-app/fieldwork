@@ -56,6 +56,13 @@ The step's panel holds its **Name**, its two inputs, one sentence saying what it
 | **Distances in** | kilometres or metres |
 | **Speed, km an hour** | With a street network: one speed for the whole route, for the minutes. Empty gives distances only |
 | **Eligible candidates** | Conditions on a candidate's own attribute: its value is, or is not, one of those you list. A candidate without the attribute does not match |
+| **Which candidate** | **The nearest**, or **The one each point names**: a column of the points (**The point names it in**) matched to a column of the candidates (**The candidate’s name is in**) |
+
+**Measuring each point to the candidate it names.** Pins for journeys carry a `pair` and a `role`; **Select rows**
+splits them into origins and destinations; choose **The one each point names**, with `pair` in both columns, and each
+origin is measured to its own destination, in a straight line or along the streets. A point whose column is empty, or
+names a value no candidate has, keeps its row with no distance and the reason. A point naming two or more candidates is
+measured to the nearer, and the method says how many points did.
 
 ## What it will not do
 
@@ -76,6 +83,11 @@ hospital across the border to Bunia's.
 
 ## History
 
+### 2026-12-05 · Each point to the candidate it names (0.11.0)
+
+**Which candidate** in **Configure…**: the nearest, or the one each point names, a column of the points matched to a
+column of the candidates, in a straight line and along the streets.
+
 ### 2026-12-05 · Along the streets, points join the largest part (0.10.0)
 
 Along the streets, each point and each candidate joins the nearest junction on the street network's largest
@@ -84,8 +96,7 @@ connected part, as OSMnx does, so a point beside a cut-off stub is routed over t
 ### 2026-12-04 · Along the streets, with the route (0.9.0)
 
 A street network can be connected. The distance is then D1 + D2 + D3, the route is kept, and a Map draws it over the
-network, with its distance and travel time. No UTM zone is chosen, so a route can cross zones as well as borders. The manual had said Haversine on a
-sphere; the step had measured geodesics on the ellipsoid since 2026-12-02.
+network, with its distance and travel time. No UTM zone is chosen, so a route can cross zones as well as borders.
 
 ### 2026-11-28 · The Preview draws each point to its nearest candidate (0.8.0)
 
@@ -99,9 +110,6 @@ The Inspector, its sentence and Configure… moved into `src/distance-ui.ts`. No
 
 ### 2026-11-25 · The Preview counts the candidates a condition keeps (0.7.0)
 
-The conditions are the setting on the screen, and the one number they exist to change — how many candidates survive
-them — could be seen only by running the workflow and reading the receipt. The Preview named the conditions back.
-
-It now runs this step's own search, so the eligible count moves as a condition is typed, beside the nearest, median and
+The Preview now runs this step's own search, so the eligible count moves as a condition is typed, beside the nearest, median and
 furthest distance. Points left with no distance are counted: a condition that keeps nothing leaves every point without
 one, which a table of distances shows only as a column of gaps.

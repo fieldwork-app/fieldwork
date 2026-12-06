@@ -213,9 +213,7 @@ A finding left unresolved goes into the write-up as a machined limitation.
 A file with no rows, too many rows or a missing column is still refused, because there is no table to look at.
 
 **Read as wide, a repeated subject is kept.** When the key columns repeat a subject, the dialog says the file may be
-long and offers to read it so. Usually it is. But a wide file can repeat a subject because the source has a fault,
-and the Brazil dengue file has one week twice for every municipality. Read as wide anyway, every row is kept and
-each repeat is a finding in Data quality.
+long and offers to read it so. Read as wide anyway, every row is kept and each repeat is a finding in Data quality.
 
 ## Editing a value by hand
 
@@ -227,7 +225,7 @@ with **Remove**, which takes it back.
 
 An edit is applied only where the record still holds the value it was made against. If the data has changed under it,
 after a new import, the edit is not applied and Data quality says so. The run's record states each edit, before and
-after (`fw:CellEdit`). Experiment 214.
+after (`fw:CellEdit`).
 
 ## What it will not do
 
@@ -264,7 +262,7 @@ A file with no number column was refused with "Choose at least one column holdin
 
 *Always show this table wide* was writing the field that says a file arrived wide. That field is not a preference:
 steps read it to rebuild one record per subject, and Apply ruleset then judges rules against those subjects instead of
-against rows. Keeping the preference quietly changed what was computed.
+against rows.
 
 It is kept separately now, and only views read it. Two more from the same reading: a key that varies within a record —
 a year, say — is shown as its own column rather than only used to keep two records apart, and the offer to keep a
@@ -296,10 +294,9 @@ different file afterwards, so one source's date can never end up on another's ro
 A column named as a **latitude** or a **longitude** is read as a key, beside the rule that an identifier written in
 digits is one. Proposed as a variable, both were melted into `measure` and `value`, so the table carried no coordinates
 and **Point data** had none to offer. Repetition does not make a poor key: repeats are judged on the whole combination of key
-columns, and on the African Bat Database carrying the coordinates took the repeated-key findings from 207 to 69.
+columns.
 
-The **Result** now says what it counts. A file of 18,409 records read wide was reported as **92,045 rows**, five per
-record, and that number reached the write-up's prose and the receipt. It reads *18,409 records*; the receipt asserts
+The **Result** now says what it counts: records, not the rows of the melted table. The receipt asserts
 `fw:tableRecordCount` beside the row count, never in place of it.
 
 ### 2026-11-23 · A column with no name, and a file that is not UTF-8 (0.18.0)
@@ -377,15 +374,9 @@ Tabular data".
 
 ### 2026-11-19 · A large table no longer stalls the dialog (0.11.1)
 
-Importing 250,000 rows of points to measure maps, ticking four key columns took over an hour (Chromium, development
-Mac). Two causes, both found by profiling one tick:
+- **Rows that repeat a key were grouped by copying the group at every row.** They are now added in place; the groups
+  are the same. A finding names its first ten rows and how many more, not every row.
+- **The table under the dialog drew every row.** It now shows 200 rows at a time, with Previous and Next, as Results
+  does.
 
-- **Rows that repeat a key were grouped by copying the group at every row.** With a key of five values over 250,000
-  rows, each group was copied tens of thousands of times. They are now added in place; the groups are the same. A
-  finding names its first ten rows and how many more, not every row.
-- **The table under the dialog drew every row.** At 25,000 rows that was 325,971 elements on the page, and every
-  click searched them. It now shows 200 rows at a time, with Previous and Next, as Results does.
-
-After: a tick that rebuilds the table takes 0.4 to 0.6 s at 250,000 rows, measured by unticking and ticking a key
-column. A table of 200 rows or fewer looks as it did.
-
+A table of 200 rows or fewer looks as it did.

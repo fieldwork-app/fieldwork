@@ -39,11 +39,6 @@ and their deaths, counted into eight catchments, is John Snow's.
 - It does not divide a count by anything. A rate needs its denominator, from **Rate**.
 - It does not measure on a map projection: points and polygons are compared in longitude and latitude.
 
-## How it was checked
-
-The Validation Lab's check 14 recomputes every polygon's count and total with Shapely: exact over 250 locations in 8
-polygons, release 0.2.0.
-
 ## History
 
 ### 2026-11-27 · The Preview draws, with the numbers it adds up (0.8.0)
@@ -51,9 +46,7 @@ polygons, release 0.2.0.
 **Configure…**'s Preview draws the polygons shaded by what each is given, on the scale Map uses and with its key, and
 draws faint any point that falls in none. It had only counted.
 
-Drawing it found a fault the count had hidden: the Preview read each point's name and location and not its other
-values, so a number to add up was missing from every point and every total came to nothing. It now reads the points
-whole, as the run does.
+It now reads the points whole, as the run does.
 
 ### 2026-11-26 · Map shades the polygons by what was counted (0.7.0)
 

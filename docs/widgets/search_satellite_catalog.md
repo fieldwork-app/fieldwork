@@ -38,8 +38,7 @@ overpass with one or more files.
 
 A search tells you **whether there was an overpass**: which dates have an item over your area. It cannot tell you
 whether that overpass holds a usable value over your area. Clouds remove retrievals, and a product's quality flags
-mark others as unreliable. On 7 June 2023, the one Sentinel-5P NO₂ overpass of New York City came as two items, and
-the near-real-time one measured had no pixel passing the usual quality threshold. So every item says its completeness
+mark others as unreliable. So every item says its completeness
 is not known until a reader opens the file, and the run records that it was not read. **Sample satellite files at
 points** is the reader.
 
@@ -54,10 +53,8 @@ stream for time series. Tick one back if you need it.
 ## What it will not do
 
 - **It will not download a file.** Reading the pixels at your points is a separate step, not yet built.
-- **It does not stop at a number of items.** Sixteen years of MODIS over Rio de Janeiro state is 2,891 items, read in
-  29 pages in about 19 s. Up to 0.40.0 it stopped at 500, the bound of the STAC Browser it was adapted from.
-- **It keeps only the files a reader reads.** A MODIS item lists 15 files and the reader uses 6, so the other 9 are
-  not stored; the search says which were kept and how many each item offered. A product with no reader keeps them all.
+- **It does not stop at a number of items.**
+- **It keeps only the files a reader reads.** The others are not stored; the search says which were kept and how many each item offered. A product with no reader keeps them all.
 - **It will not search all time.** It needs dates.
 - **It will not search across the antimeridian or by the outline of the area**: the area's extent is searched, so
   items over nearby water or another country can appear. West must be less than east; split an area across the
@@ -79,8 +76,7 @@ The NYC example, *Did the satellite see the city's NO₂?* (1 to 14 June 2023).
 
 ### 2026-12-01 · A satellite kept or dropped whole (0.7.0)
 
-**Satellites**, a box for each platform a search found, keeps or drops all its files. The sixteen-year Rio workflow read
-2,891 MODIS files and kept Terra's rows only; it now reads Terra's 1,448.
+**Satellites**, a box for each platform a search found, keeps or drops all its files.
 
 ### 2026-12-01 · A product with no dates (0.6.0)
 
@@ -90,10 +86,7 @@ states `fw:searchedWithoutDates` in place of the dates (experiment 235).
 
 ### 2026-11-19 · A month at a time, and the standard Inspector (0.5.0)
 
-Planetary Computer answered the first page of a year of MODIS over Rio de Janeiro state in a second, and the second page
-with a timeout after 15 seconds and no cross-origin header, so a browser could say only that it could not reach the
-catalog. A search longer than a month is now made a month at a time, each month fitting one page: the year's 180 items
-in 12 requests and about five seconds. An item spanning two months is kept once. A request that fails is tried twice
+A search longer than a month is now made a month at a time, each month fitting one page. An item spanning two months is kept once. A request that fails is tried twice
 more, after a pause; one the catalog refuses is not.
 
 Moved to the standard Inspector (experiment 186): Name, Inputs, one sentence and Configure…, which opens the search, and

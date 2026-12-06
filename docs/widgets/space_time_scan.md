@@ -79,9 +79,7 @@ log likelihood ratio and the p-value. The case ids inside it are listed.
 - **The most likely cluster** is the one least likely to be chance; the others are **secondary**, each with its own
   p-value. A p-value near 1 says that cluster is what shuffling the dates gives routinely.
 - **A cluster at one house is a ring round it**, red for the most likely and blue for a secondary one, so the
-  house shows through and the ring stands out on a black-and-white sheet; its size is not an area. Hagelloch's most
-  likely cluster is one house: 8 children of three families, the outbreak's first case among them, ill from 30 October to
-  18 November 1861, where 0.55 were expected, p = 0.001.
+  house shows through and the ring stands out on a black-and-white sheet; its size is not an area.
 - **It says where and when, not who infected whom.** That is the transmission tree's question.
 - **A cluster over several houses is filled**, in its rank's colour. Neither colour nor ring says the p-value: read it
   from the table of clusters.
@@ -98,8 +96,7 @@ log likelihood ratio and the p-value. The case ids inside it are listed.
   cluster here. A rise everywhere at once is not a cluster either.
 - **It does not say a cluster is an outbreak.** A cluster is a place and time to look at, not a finding.
 - **It does not use a population.** That is the Poisson scan, not built yet.
-- **Day and week can disagree.** On Hagelloch the second cluster has p = 0.07 by day and 0.01 by week. Choose the unit
-  for the question, before you look.
+- **Day and week can disagree.** Choose the unit for the question, before you look.
 
 Experiment 200.
 
@@ -108,7 +105,7 @@ Experiment 200.
 ### 2026-12-04 · A replay stops whole (0.8.1)
 
 The replay deals its days out to several workers. When one failed, the run said so and the others went on scanning
-until they finished, seven of them in the test. They are now stopped with it.
+until they finished. They are now stopped with it.
 
 ### 2026-11-25 · No limit shorter than the scan can run (0.8.0)
 
@@ -116,9 +113,6 @@ The shortest run the scan ever applies is one period. The Preview worked the sha
 zero — five days at a tenth read *up to 0 days* of a scan that runs one-day windows.
 
 ### 2026-11-25 · The Preview says what the shares come to (0.7.0)
-
-Every setting here but two is a share, and a share says nothing on its own: circles up to 20% of the cases means two
-over ten cases and two thousand over ten thousand. The dialog held the numbers and left the arithmetic to be done.
 
 It now counts the cases carrying a date it can read, the period they span, and what each share works out to in the units
 of the thing it limits — cases for a circle, days or weeks for a run. The scan itself is not run here: it shuffles the

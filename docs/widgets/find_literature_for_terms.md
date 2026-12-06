@@ -13,7 +13,15 @@ Each work's journal is given three ways: **venue**, as the source spelled it; **
 by two sources counts twice. A journal OpenAlex did not name in the search keeps the first ISSN its source gave, and
 no **journal**. PubMed Central gives no ISSN: a work with none takes the ISSN of the one journal in the search with its
 name, and **issn_from** says whether its ISSN came from its source or by **journal name**. A name two journals share
-links nothing.
+links nothing. A journal article OpenAlex places in a repository, such as PubMed Central, takes its journal from
+another of its locations that is a journal with an ISSN, and **issn_from** says **another location**.
+
+Each work's type is given as its source states it: **venue_type**, the type of its venue (from OpenAlex: journal,
+repository, ebook platform…), **work_type**, the type of the work (from OpenAlex: article, preprint, dataset…; from
+Europe PMC: its publication types, such as Preprint), and **typed_by**, the source whose words these are. Each source
+has its own words, so both come from one source. Where none states a type, the cell is empty. A Europe PMC preprint
+names its server, such as Research Square, as its **venue**. A search saved before 0.217 has no types; search again to
+get them.
 
 Every author of each work is kept, as their source described them: from OpenAlex, with their ORCID iD, OpenAlex's ID
 for the author, their institutions with ROR IDs and OpenAlex's IDs, and the institutions' countries; from Europe PMC, with ORCID and the affiliation as written;
@@ -26,8 +34,7 @@ same search can be checked against the receipt.
 It is a step that **takes a table** (`terms`) and **gives a table**. It sits under **Semantic reasoning**, beside **Map
 a column's terms to a vocabulary**.
 
-A work it finds matched the words you searched for. That does not make it evidence for your question: on one search,
-"mining" found papers on data mining and on the mining industry. Read each one before relying on it.
+A work it finds matched the words you searched for. That does not make it evidence for your question. Read each one before relying on it.
 
 **Searched by Fieldwork:** OpenAlex, Europe PMC (with medRxiv's and other preprints) and PubMed Central. **Searched by
 you, from a link:** Google Scholar, Global Index Medicus, SciELO, LILACS and the Cochrane Library, which Fieldwork cannot
@@ -54,7 +61,7 @@ search for you; a work you find there can be added by its DOI.
 5. Press **Configure…**. Choose the concept and term columns, the years, whether to keep open-access works only, a
    language, and the sources. Each source's exact query is shown before anything is sent.
 6. Press **Search**. Every page each source holds is read, and how many works have come so far is shown as they come.
-   A large search takes minutes: one of 25,000 works took about five. **Stop** keeps what has come and says the search
+   A large search takes minutes. **Stop** keeps what has come and says the search
    was stopped. Each source's answer is kept: how many works it said it held, how many it sent, or why it refused.
    The works found are listed below it, each title linked to its DOI where it has one, so you can read them before
    pressing **Apply**.
@@ -85,6 +92,11 @@ by two sources are kept twice, since nothing else reliably says they are the sam
 
 ## History
 
+### 2026-12-05 · Each work's venue type and work type, as its source states them (0.5.0)
+
+Three columns, **venue_type**, **work_type** and **typed_by**. A Europe PMC preprint names its server as its venue. A
+journal article OpenAlex places in a repository takes its journal from another location; **issn_from** says so.
+
 ### 2026-12-05 · A missing title left empty (0.4.3)
 
 A work its source gives no title has an empty title, where it said "(no title)", in searches kept before too.
@@ -96,15 +108,14 @@ Configure… shows **No title given**.
 
 ### 2026-11-30 · Every page (0.4.0)
 
-It reads every page each source holds, where it read the first 100 works of each. A search of three terms, open access,
-2020 to 2025, kept 25,634 works where it had kept 186. It shows how many have come as they come, and **Stop** keeps what
+It reads every page each source holds, where it read the first 100 works of each. It shows how many have come as they come, and **Stop** keeps what
 came. Each work's journal has its linking ISSN and OpenAlex's name for it, in **issn** and **journal**. Every author is
 kept, with ORCID, institution and country where the source gave them, and the works can be saved as JSON lines, which
 the receipt names by their SHA-256.
 
 ### 2026-11-30 · New sources (0.3.0)
 
-Semantic Scholar is no longer searched: it answered 4 of 12 requests made with a key. PubMed Central is searched in its place, and SciELO, LILACS and the Cochrane Library are
+Semantic Scholar is no longer searched. PubMed Central is searched in its place, and SciELO, LILACS and the Cochrane Library are
 offered as searches you run by hand; a work found there is added by its DOI. Cochrane reviews only, and leaving out
 preprints, are new choices. A search kept
 before still names the works Semantic Scholar found.
@@ -113,7 +124,7 @@ before still names the works Semantic Scholar found.
 
 After a search, Configure… lists every work kept: its title, linked to its DOI, its authors, year, journal, the
 sources that found it and whether it is open access. Configure… and the search now load when Configure… is first
-pressed rather than when Fieldwork opens; they are stored for offline use like the rest of Fieldwork.
+pressed rather than when Fieldwork opens; they are downloaded and kept with the rest of Fieldwork while you are connected.
 When Semantic Scholar's request fails where the page cannot read why, which is how its refusals reach a page, the
 search waits and tries again, longer each time, as it does for a refusal it can read; if every try fails it says so,
 and that Check beside its key in Credentials shows whether it answers now.

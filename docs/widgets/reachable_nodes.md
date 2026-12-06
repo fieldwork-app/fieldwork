@@ -65,7 +65,6 @@ network reaches a thousand junctions or none.
 The budget sentence stays, because it is what the two settings mean, and what that budget buys is counted where the
 sites and the network can both be read. Where they cannot, what is missing is said exactly: a port with nothing on it is
 waiting to be connected, while a downloaded street network is held outside the page and read when the workflow runs.
-Asking for a street network over a connected one sends you to fix something that is not broken.
 
 ### 2026-11-23 · On the standard (0.6.0)
 
