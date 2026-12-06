@@ -495,8 +495,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   6. **0.218, worked examples, deeper.** **From 0.217:** each pin in the street networks example checked on imagery
      (**done 2026-12-06**, [243](docs/experiments/243-routes-over-water-from-local-knowledge.md): four not where their names say, none
      moved, which is the practitioner's to decide), and
-     experiment 243's reports written up as authored notes (humans write them; the example's README lists the citations
-     and facts). **The two journeys' map grouped by case** (the practitioner, 2026-12-06: *"we want the interactive map's
+     experiment 243's reports written up as authored notes (humans write them; the citations and facts are prepared in the
+     example's DATA-NOTES, **2026-12-06**; the notes themselves wait for a person). **The two journeys' map grouped by case** (the practitioner, 2026-12-06: *"we want the interactive map's
      layers grouped by case so we can click case 1's or case 2's path"*, then *"That map fix can go in 0.218"*): each
      line layer now holds both cases, so each case's road and straight legs become their own layers, split by the pins'
      `journey` column, grouped Case one and Case two in Manage layers. The interactive map lists a group's members one by

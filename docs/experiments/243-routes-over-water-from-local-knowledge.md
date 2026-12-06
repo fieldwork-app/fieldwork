@@ -1,8 +1,8 @@
 # 243 · Routes over water, from local knowledge
 
-_Created 2026-12-05 · Updated 2026-12-05_
+_Created 2026-12-05 · Updated 2026-12-06_
 
-**Status:** tried. Every trial run, as workflows in the street networks worked example (2026-12-06): the letter's two journeys, Bunia to Ntoroko across the lake, the landings no dataset holds, the Wanseko ferry and the Albert Nile. Each pin checked on imagery on 2026-12-06: four are not where their names say, and none was moved. The reports are not yet written up as authored notes (moved to 0.218). The questions at the end are found by trying.
+**Status:** tried. Every trial run, as workflows in the street networks worked example (2026-12-06): the letter's two journeys, Bunia to Ntoroko across the lake, the landings no dataset holds, the Wanseko ferry and the Albert Nile. Each pin checked on imagery on 2026-12-06: four are not where their names say, and none was moved. The reports' citations and the facts the example takes from each are in its DATA-NOTES (2026-12-06); the authored notes themselves are for a person to write. The questions at the end are found by trying.
 
 ## The question
 
@@ -186,6 +186,10 @@ and so does the journey's total; no speed is assumed to fill it.
 own words, answering *whose words* and *whose argument*; at most a short quotation where the wording matters, never
 the article. A figure that came from a report cites its note, so a journey's time traces to a named source. The
 example's README data notes list each report's citation and the facts it states, for whoever writes the notes.
+
+*Prepared 2026-12-06,* in the example's [DATA-NOTES](https://github.com/digital-twin-ph/example-2026-drc-street-networks/blob/main/DATA-NOTES.md):
+six reports, each with what the example takes from it. Two things were found doing it. Which source gives Bunia to
+Kasenyi as 55 to 60 km is not recorded. And the Kikuube report spells *Sebigoro* where OpenStreetMap has *Sebagoro*.
 
 **The reports found, 2026-12-05.** Search results read, nothing downloaded. Mostly news, some of it years old; times
 and fares move with fuel prices and outbreaks.
