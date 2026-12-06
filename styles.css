@@ -1941,6 +1941,7 @@ tr.detect-signal-row td{font-weight:700}
 .appraise-full-text{border-top:1px solid var(--line);margin-top:14px;padding-top:6px}
 .appraise-section{margin:6px 0}.appraise-section summary{font-weight:600;cursor:pointer;padding:4px 0}
 .appraise-section p{margin:8px 0}
+.appraise-full-text-table{overflow-x:auto}.appraise-full-text-table table{border-collapse:collapse;font-size:14px}.appraise-full-text-table th,.appraise-full-text-table td{border:1px solid var(--line,#888);padding:4px 8px;text-align:left;vertical-align:top}
 .appraise-full-text mark{background:var(--warning-wash-7);color:var(--text);box-shadow:0 0 0 1px var(--warning);border-radius:2px}
 .appraise-keep-bar{position:sticky;top:0;background:var(--surface-raised);padding:6px 0;margin:6px 0;z-index:1}
 .appraise-kept{margin:12px 0;padding:8px 12px;border-left:4px solid var(--warning);background:var(--warning-wash)}

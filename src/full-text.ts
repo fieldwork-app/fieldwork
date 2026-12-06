@@ -12,7 +12,9 @@ export const EUROPE_PMC='https://www.ebi.ac.uk/europepmc/webservices/rest';
 
 /** The W3C Web Annotation Data Model's TextQuoteSelector (https://www.w3.org/TR/annotation-model/#text-quote-selector). */
 export interface TextQuoteSelector {type:'TextQuoteSelector'; exact:string; prefix:string; suffix:string}
-export interface Section {title:string; paragraphs:string[]}
+/** A part of the article: a section, or a table or figure as a part of its own (0.217), whose paragraphs are its
+ *  caption's and its notes', and a table's cells its rows. A figure's image is not fetched. */
+export interface Section {title:string; paragraphs:string[]; kind?:'table'|'figure'; rows?:string[][]}
 export interface Article {pmcid:string; title:string; licence:string; licenceUrl?:string; sections:Section[]}
 export type FullText={status:'read';article:Article}|{status:'not-held';said:string}|{status:'unavailable';said:string};
 

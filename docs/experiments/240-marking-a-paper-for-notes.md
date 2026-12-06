@@ -113,6 +113,16 @@ typed, the suffix and a position in the changed copy; the code was right.
 **Not yet:** tables and figures, which the reading leaves out with their captions; the kept passages reaching the
 Notes and the write-up's References (step 4); a PDF; and the practitioner's own observation written above.
 
+**Tables and figures, tried 2026-12-05** (Appraise works 0.6.0). Each `table-wrap` and `fig` is read as a part of its
+own, after the section that holds it, directly or inside one of its paragraphs; one in the `floats-group` at the end
+comes last. Its title is its label and caption title; its paragraphs, which a passage can be kept from as from any
+other, are its caption's and its table notes'; a table's cells are drawn as rows, the first row as its head. Found on
+the way: a paragraph holding a table took the table's caption and cells into its own words, so a passage kept there
+quoted cells as if they were prose; the paragraph now keeps its own words only. A figure's image is not fetched; the
+part links to the article at Europe PMC. Tested on a made-up article (`tests/full-text-tables-and-figures.browser.mjs`),
+Chromium. Not established: a real article's tables, merged or spanning cells (drawn here one cell per `th` or `td`,
+spans ignored), and keeping a passage from a table's cells, which this step does not offer.
+
 ## What this does not establish
 
 That every work in a review can be read this way: only open-access articles Europe PMC holds, which in the epidemiology
