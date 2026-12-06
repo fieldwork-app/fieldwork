@@ -10,6 +10,10 @@ shown in a local build is not a claim that it has been published.
 - **A group of layers switches as one on an interactive map.** A group made in **Manage layers** is one entry in the
   map's layer list, so one click shows or hides everything in it, as a group of rasters already did. Line layers take
   their place, name and group from **Manage layers** (Map 0.55.0).
+- **Draft as Gallery.** The project's charts and maps alone, two to a row, each numbered, with its note as its caption
+  and the workflow it came from named under it. A figure's width in the gallery is the gallery's own.
+- **A draft shows a map as soon as it is drawn.** A draft opened before its maps were ready said *Drawing the map…* until
+  its kind was changed.
 
 ## 0.217.0 — 2026-12-06
 

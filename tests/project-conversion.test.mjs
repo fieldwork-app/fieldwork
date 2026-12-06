@@ -86,3 +86,16 @@ test('a publication part longer than 20,000 characters is read back whole',()=>{
   const read=validateProject({schema:'fieldwork/project/2',id:'p',name:'P',subject:'s',workflows:['p/w1'],publication:{methods}});
   assert.equal(read.publication?.methods,methods);
 });
+
+// EVERY KIND DRAFT AS OFFERS IS KEPT (experiment 244, 2026-12-06): the gallery's width for a figure was dropped the next
+// time the project was read, because the kinds kept were listed here apart from the kinds offered.
+test('every kind Draft as offers keeps its choice and its figures\' layout when the project is read back',async()=>{
+  const {PRODUCT_KINDS}=await import('../build/publication.js');
+  for(const {kind} of PRODUCT_KINDS){
+    const read=validateProject({schema:'fieldwork/project/2',id:'p',name:'P',subject:'s',workflows:['p/w1'],targets:[kind],
+      publication:{kind,[`layout:${kind}:chart:description`]:'third|out'}});
+    assert.equal(read.publication?.kind,kind,kind);
+    assert.equal(read.publication?.[`layout:${kind}:chart:description`],'third|out',kind);
+    assert.deepEqual(read.targets,[kind],kind);
+  }
+});

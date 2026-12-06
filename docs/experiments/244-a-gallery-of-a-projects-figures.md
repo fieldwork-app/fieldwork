@@ -2,8 +2,8 @@
 
 _Created 2026-12-06 · Updated 2026-12-06_
 
-**Status:** asked. A design for a new product of the record in [202](202-one-record-several-products.md), not yet built.
-Planned for 0.218, with the charts worked example shown through it.
+**Status:** tried. A new product of the record in [202](202-one-record-several-products.md), built in 0.218 and tried on
+South London (2026-12-06). Not yet tried on the charts worked example or on a project with no figures.
 
 ## The question
 
@@ -80,6 +80,57 @@ URLs for embedded scans (0.218 item 1). It needs no annex file, because it holds
 - Are the publication's three widths enough for a grid of maps and charts?
 - Should a figure the person has left out of the publication be in the gallery? Today, each product keeps its own
   layout.
+
+## Tried on South London, 2026-12-06
+
+Six figures: two charts and four maps. Trying it found four things. Each was repaired from a test that failed first.
+
+1. **The open workflow's figures named no workflow.** The draft names a note's workflow only when it is not the one
+   open, as the Notes tab does. A gallery is read without the canvas beside it, so it now names every one
+   (`workflowOf`), without the run date.
+2. **A width set in the gallery was gone after switching kinds.** A project kept a kind's choices only for the
+   publication and the declared formats, so reading the project back dropped the gallery's. The kinds a project keeps
+   are now one list, and a test holds it to the kinds Draft as offers.
+3. **A map drawn after the draft opened stayed "Drawing the map…"** until the kind was changed. This was in every kind,
+   not only the gallery. It was not seen before because the browser tests answer map tiles at once. An open draft now
+   redraws when a figure arrives, unless a part is being written.
+4. **A workflow named as a question** ended in "?.".
+
+What it showed: the default half width puts the ranked bars, 32 rows tall, beside a map a third its height, leaving a
+gap under the map. Whether a row should take the height of its taller figure, or figures should flow into columns, is
+the layout question above. It is not decided.
+
+## Each render a focus, 2026-12-06
+
+The practitioner, thinking out loud about the underlying logic, recorded as said:
+
+- *"Essentially each type of render focus on an aspect of fieldwork. The rendered output is adjusted according to
+  purpose (publication, surveillance summary, sit rep) but the outputs could also focus on specific aspect of workflow -
+  for gallery it would be non-tabular outputs, and certain visual inputs (georeferenced images, etc.). It could also
+  focus on outputs and story sequence (story map) or outputs and time stamp (timeline)."*
+- *"Is it better to harvest outputs from projects and worked examples for a gallery rather than generate the outputs
+  independently?"*
+
+**Read as:** each render chooses three things from one record. It chooses what it shows: all notes by purpose (the
+publication and the formats), the outputs that are not tables (the gallery), or views (the story map). It chooses an
+order: by section, by the build or story sequence, or by time. And it chooses a layout.
+
+**Harvested, not generated (answered the same day):** a harvested figure traces to its workflow, its data and its run,
+and has passed the same checks as the rest of the run. A figure made for the gallery would trace to nothing, and would
+be a fixture in the wrong place. A kind Fieldwork cannot draw from real data is absent from the gallery, and that
+absence is the finding the [chart gallery audit](../audits/chart-gallery-inventory.md) marks as a gap. The charts
+worked example is harvested like any project: real workflows on Fieldwork's own data.
+
+**Open from it:**
+
+- **Visual inputs.** The gallery takes a figure only from a note drawn as a chart or a map, so a georeferenced scan
+  appears only through a map that shows it. Taking an image input directly is a change to what the gallery selects.
+- **A gallery across worked examples** is a different product from a project's gallery. Its figures are drawn from
+  runs, so it would mean running every example in one tab, or keeping each drawn figure with its digest in the example's
+  repository. Neither is measured, and whether it is wanted is not asked.
+- **Which time a timeline orders by:** when a workflow ran, when the events in the data happened, or when a work was
+  published. [232](232-terms-looked-up-and-appraised.md) already noted that a publication date is a report date, not an
+  onset.
 
 ## What would close it
 

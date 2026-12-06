@@ -199,6 +199,7 @@ chooses the kind:
 | Format | Follows | Its parts |
 | --- | --- | --- |
 | Publication | a journal article | Title, abstract, Introduction, Methods, Results, Discussion, data availability, references, appendix |
+| Gallery | | The charts and maps alone, each with its caption and the workflow it came from |
 | Situation report, WHO style | WHO situation reports | Report number, data as of, highlights, situation in numbers, background, epidemiological update, risk assessment, preparedness and response, recommendations, data notes, references |
 | Situation report, OCHA style | UN OCHA situation reports | Report number, as of, highlights, key figures, situation overview, response, gaps and challenges, notes on the data, references, contacts |
 | Surveillance report, ECDC style | ECDC annual epidemiological reports | Reporting period, key facts, introduction, methods, epidemiology, discussion, public health implications, references |
@@ -209,6 +210,10 @@ Each format is filled from the same notes. The parts you write, such as highligh
 place with **Write**; until then the part shows what it is for and how long it runs, and prints nothing. **What you write
 follows you between formats**: highlights written for a WHO-style sit rep are the key facts of an ECDC-style report. A
 part one format has and another does not is named on screen, not lost.
+
+**A gallery** shows the project's charts and maps and nothing else but the title. Each figure is numbered, its note is
+its caption, and the workflow it came from is named under it. Tables are left out. Figures start at half width, two to
+a row; each can be made wider or narrower, or left out.
 
 **Each figure and table has a width and a place**, set above it:
 

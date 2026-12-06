@@ -227,3 +227,61 @@ test('a quoted note citing a work carries its number from References',()=>{
     references:[{kind:'work',text:'Author A. A made-up review. 2024.',workKey:'doi:10.9999/made-up',citedBy:['Notes']}]},esc);
   assert.match(out,/trained 400 residents[\s\S]*?\[1\]/);
 });
+
+// A GALLERY (experiment 244, 2026-12-06): the project's charts and maps only, each numbered, captioned by its note and
+// naming the workflow it came from. No headings, no prompts, no tables.
+const galleryNotes=[...notes,{kind:'machined',id:'chart:description',section:'Results',text:'**Cases by day.** 40 bars.',nodeId:'chart'},
+  {kind:'machined',id:'chart2:description',section:'Results',text:'**Cases by day.** 40 bars.',nodeId:'chart2'}];
+const galleryFrom={...from,chart:'Curve',chart2:'Cluster'};
+const gallery=(extra={})=>publicationMarkup({title:'Measles in Hagelloch, 1861',authors:['A. Author'],date:'6 December 2026',
+  notes:galleryNotes,sourceOf:n=>galleryFrom[n.nodeId],
+  figureOf:n=>n.nodeId==='src'||n.nodeId==='t'?'<figure class="notes-figure" data-figure="table"><table><tr><td>188 rows</td></tr></table></figure>'
+    :n.nodeId==='map'&&n.id.endsWith('description')?'<figure class="notes-figure" data-figure="map"><svg></svg></figure>'
+    :n.nodeId.startsWith('chart')?'<figure class="notes-figure" data-figure="chart"><svg></svg></figure>':undefined,
+  references:[],kind:'gallery',...extra},esc);
+test('Draft as offers a gallery',async()=>{
+  const {PRODUCT_KINDS,isProductKind}=await import('../build/publication.js');
+  assert.ok(PRODUCT_KINDS.some(k=>k.kind==='gallery'&&k.label==='Gallery'));
+  assert.ok(isProductKind('gallery'));
+});
+test('a gallery holds the charts and maps only, numbered, each captioned and naming its workflow',()=>{
+  const html=gallery();
+  assert.match(html,/<p class="pub-kicker">Gallery<\/p>/);
+  assert.ok(!html.includes('188 rows'),'no table');
+  assert.ok(!html.includes('Cases were counted by day.'),'no text note');
+  assert.ok(!/pub-prompt|<h2/.test(html),'no headings and nothing to write but the title');
+  assert.match(html,/<strong>Figure 1\.<\/strong> <strong>Cluster map\.<\/strong> 3 layers\.[\s\S]*?<p class="pub-from">Workflow: Cluster\.<\/p>/);
+  // The same figure note from two workflows is shown once, naming both.
+  assert.equal(html.split('Cases by day.').length-1,1);
+  assert.match(html,/<strong>Figure 2\.<\/strong> <strong>Cases by day\.<\/strong> 40 bars\.[\s\S]*?Workflows: Curve; Cluster\./);
+  assert.doesNotMatch(html,/Figure 3\./);
+});
+test('a gallery lays figures out at half width by default, set per figure for the gallery alone',()=>{
+  assert.match(gallery(),/class="pub-figure pub-w-half pub-p-line" data-pub-note="map:description"/);
+  const written={[layoutKey('gallery','map:description')]:'third|line',[layoutKey('gallery','chart:description')]:'full|out'};
+  const html=gallery({written});
+  assert.match(html,/class="pub-figure pub-w-third pub-p-line" data-pub-note="map:description"/);
+  assert.doesNotMatch(html,/Cases by day/,'left out');
+  assert.match(publicationMarkup({...base,kind:'sitrep-who',written},esc),/class="pub-figure pub-w-full pub-p-line"/,'not moved elsewhere');
+});
+test('a gallery offers a width and leaving out, not text running round a figure',()=>{
+  const html=gallery({writable:true});
+  assert.match(html,/data-pub-layout="map:description"/);
+  assert.match(html,/<option value="out"/);
+  assert.doesNotMatch(html,/<option value="beside"|<option value="left"|<option value="right"/);
+});
+test('a gallery of a project with no chart or map says so',()=>{
+  const html=publicationMarkup({title:'T',authors:[],date:'6 December 2026',notes:notes.slice(0,3),sourceOf:()=>undefined,
+    figureOf:()=>undefined,references:[],kind:'gallery'},esc);
+  assert.match(html,/<p class="pub-empty">No chart or map in this project's notes yet\.<\/p>/);
+});
+test('a gallery names the workflow of every figure, the open one\'s included, without its run date',()=>{
+  // sourceOf leaves the open workflow unnamed, as the Notes tab does; workflowOf names every one.
+  const html=gallery({sourceOf:n=>n.nodeId==='map'?undefined:`${galleryFrom[n.nodeId]} · ran 2026-12-06`,workflowOf:n=>galleryFrom[n.nodeId]});
+  assert.match(html,/Cluster map\.<\/strong> 3 layers\.[\s\S]*?<p class="pub-from">Workflow: Cluster\.<\/p>/);
+  assert.doesNotMatch(html,/ran 2026/);
+});
+test('a workflow named as a question keeps its question mark, with no full stop after it',()=>{
+  const html=gallery({workflowOf:n=>n.nodeId==='map'?'Where were the cases?':galleryFrom[n.nodeId]});
+  assert.match(html,/<p class="pub-from">Workflow: Where were the cases\?<\/p>/);
+});

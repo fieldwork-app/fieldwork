@@ -1525,6 +1525,12 @@ th .column-label{display:block;font-weight:400;color:var(--muted);font-size:14px
 .publication-page .pub-leftover{border:1px dashed #6b6b6b;padding:6px 10px;margin:12px 0;font:14px system-ui,sans-serif;color:#222}
 .publication-page .pub-left-out{border:1px dashed #6b6b6b;padding:6px 10px;margin:10px 0;font:14px system-ui,sans-serif;color:#222}
 .publication-page .pub-left-out p{margin:4px 0 0}
+/* A GALLERY (experiment 244): figures in rows, each with its caption and the workflow it came from. */
+.publication-page .pub-gallery{display:flex;flex-wrap:wrap;gap:24px 2%;align-items:flex-start;margin:20px 0}
+.publication-page .pub-gallery>.pub-figure{margin:0}
+.publication-page .pub-gallery>.pub-left-out{width:100%;margin:0}
+.publication-page .pub-from{font:14px/1.4 system-ui,sans-serif;color:#3d3d3d;margin:4px 0 0}
+.publication-page .pub-empty{font:16px/1.5 system-ui,sans-serif;color:#222}
 .publication-page .pub-row{display:flex;gap:2%;align-items:flex-start;margin:16px 0;break-inside:avoid}
 .publication-page .pub-row>*{margin:0;float:none}
 .publication-page .pub-row>.pub-w-full{flex:1 1 0;width:auto}

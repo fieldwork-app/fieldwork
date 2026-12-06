@@ -258,9 +258,12 @@ export const PUBLICATION_PARTS=['title','affiliations','background','methods','r
  *  chosen; a surveillance report's or a sit rep's own parts under their kind's name; a figure's width and place per
  *  product and note. Until these were listed here, reading a project dropped them, so a figure set beside another lost
  *  its setting the moment a second one was set. */
+/** THE KINDS A PROJECT KEEPS: the publication, the gallery (experiment 244) and each declared format. The same kinds as
+ *  Draft as offers (`PRODUCT_KINDS` in src/publication.ts), which tests/project-conversion.test.mjs holds them to. */
+const keptKinds=()=>['publication','gallery',...REPORT_FORMATS.formats.map(f=>f.id)];
 export function isPublicationEntry(key:string,value:string):boolean{
   if(PUBLICATION_PARTS.includes(key))return true;
-  const formats=['publication',...REPORT_FORMATS.formats.map(f=>f.id)];
+  const formats=keptKinds();
   if(key==='kind')return formats.includes(value);
   const layout=/^layout:([a-z-]+):(.{1,200})$/.exec(key);
   if(layout)return formats.includes(layout[1]!)&&/^(full|half|third)\|(line|beside|left|right|out)$/.test(value);
@@ -301,7 +304,7 @@ export function validateProject(raw:unknown):Project{
   // Each part a string of its own, kept as written and whole (0.213: a part past 20,000 characters was left out on
   // reading); anything else is dropped, never coerced.
   // Targets named, kept only where they are the publication or a declared format, each once, in the order given.
-  const known=['publication',...REPORT_FORMATS.formats.map(f=>f.id)];
+  const known=keptKinds();
   // The plan, read as notes are: a part that cannot be read is dropped, never coerced.
   const plan=readPlan(raw.plan);
   const targets=Array.isArray(raw.targets)?[...new Set((raw.targets as unknown[]).filter((t):t is string=>typeof t==='string'&&known.includes(t)))]:[];

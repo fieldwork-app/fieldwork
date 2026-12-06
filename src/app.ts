@@ -111,7 +111,7 @@ import {partsTable,partsTableMarkup} from './map-parts-table.js';
 import {TARGETS,projectOutline,outlineMarkup,slotsForNote} from './outline.js';
 import {planView,planMarkup,openPlanDialog,withPart,markedComplete,unmarked,type Plan} from './plan.js';
 import {auditTarget,openAuditDialog} from './notes-audit.js';
-import {publicationParts,promptFor,PRODUCT_KINDS,isProductKind,layoutKey,type ProductKind,type PublicationInput,type AttachableTable} from './publication.js';
+import {publicationParts,promptFor,PRODUCT_KINDS,isProductKind,layoutKey,defaultLayout,type ProductKind,type PublicationInput,type AttachableTable} from './publication.js';
 import {CHAIN_COLUMNS} from './transmission-chains.js';
 import {boxInside,composeInset,insetWidth,focusDiameter} from './map-inset.js';
 import {notesPanel,openNoteDialog,noteKey} from './notes-ui.js';
@@ -664,7 +664,10 @@ const REVISIONS='fieldwork-example-revisions-v1';
 let runningBuild:string|undefined;
 /** Declared as a function so it may be called before `currentView` is initialised; it reads it
  *  only when the manifest resolves, which is after this module has finished evaluating. */
-function refreshNotesIfOpen(){if(currentView==='notes')renderNotesView();}
+function refreshNotesIfOpen(){if(currentView==='notes')renderNotesView();redrawDraft?.();}
+/** AN OPEN DRAFT REDRAWN when a figure it shows arrives (experiment 244, 2026-12-06): a map drawn after the draft opened
+ *  stayed "Drawing the map…" until the kind was changed. Not while a part is being written, whose words would go. */
+let redrawDraft:(()=>void)|null=null;
 /** Charts drawn for the notes, by run and step: the SVG, a line while it is drawn, or empty where it could not be. */
 const notesChartSvg=new Map<string,string>();
 /** The write-up's maps, drawn off the page by the Results tab's renderer, by run and node. */
@@ -5319,6 +5322,7 @@ function renderNotesView(){
     const entry=of.get(noteKey(note));
     return entry?sourceOfNote(entry,storageKey(workflow)):undefined;
   };
+  const workflowOf=(note:Note)=>of.get(noteKey(note))?.workflowName;
   // WHICH WORKFLOWS CANNOT BE DRAWN, by name. Asked of MEMORY rather than of the store, which is
   // the correction of 2026-10-30: the words are kept and the figures are not, so a write-up
   // reopened tomorrow has every note, no figure, and -- under the old question -- nothing
@@ -5541,7 +5545,7 @@ function renderNotesView(){
     title:project?.name||workflow.name,
     authors:(project?.authors||[]).map(a=>a.name||a.login),
     date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),
-    notes:[...(project?.notes||[]),...derived,...machined],sourceOf,figureOf,references,tableOf,
+    notes:[...(project?.notes||[]),...derived,...machined],sourceOf,workflowOf,figureOf,references,tableOf,
     // READ AS STORED NOW, not as when Notes was drawn: a kind or a layout set since then is kept, and must be what opens.
     written:(project&&readProjects().find(p=>p.id===project.id)?.publication)||project?.publication,writable:!!project&&!keptHere(project)},
     // KEPT WITH THE PROJECT, as its notes are; a shipped example has nowhere to keep it, and is offered no Write.
@@ -5636,12 +5640,14 @@ function openPublication(input:PublicationInput,keep:(key:string,text:string)=>R
     const tools=target.closest<HTMLElement>('[data-pub-layout]');
     if(tools){
       const width=tools.querySelector<HTMLSelectElement>('[data-pub-width]')!.value,place=tools.querySelector<HTMLSelectElement>('[data-pub-place]')!.value;
-      const kept=keep(layoutKey(kind,tools.dataset.pubLayout!),width==='full'&&place==='line'?'':`${width}|${place}`);
+      const fallback=defaultLayout(kind);
+      const kept=keep(layoutKey(kind,tools.dataset.pubLayout!),width===fallback.width&&place===fallback.place?'':`${width}|${place}`);
       if(!kept){toast('That could not be kept on this device.',{tone:'failure'});return;}
       input={...input,written:kept};draw();
     }
   };
   draw();
+  redrawDraft=()=>{if(!view!.hidden&&!view!.querySelector('.pub-editor'))draw();};
   view.hidden=false;document.body.classList.add('showing-publication');
   // WRITING A PART IN PLACE: what it is for and its length above the box, the words counted as they are typed.
   view.onclick=event=>{
@@ -5676,7 +5682,7 @@ function openPublication(input:PublicationInput,keep:(key:string,text:string)=>R
   };
   // BACK TO NOTES REDRAWS THEM: the outline counts what the draft holds, and a title or abstract written there was
   // still "empty" in it until something else redrew Notes (the practitioner, 2026-11-16).
-  const close=()=>{view!.hidden=true;document.body.classList.remove('showing-publication');
+  const close=()=>{view!.hidden=true;document.body.classList.remove('showing-publication');redrawDraft=null;
     renderNotesView();
     (optionalElement('[data-publication]') as HTMLButtonElement|null)?.focus();};
   view.onkeydown=event=>{if(event.key!=='Escape')return;if((event.target as HTMLElement).closest('.pub-editor'))draw();else close();};
