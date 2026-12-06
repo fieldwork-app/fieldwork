@@ -289,6 +289,7 @@ fw:worksWithoutClassCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInte
 fw:worksWithoutAuthorsCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works whose source lists no author".
 fw:worksNotCarriedCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works in a table that were not carried whole from a search".
 fw:withoutIssnCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works with no ISSN".
+fw:untypedWorkCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works whose source stated no venue type and no work type".
 fw:boundaryUnitCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Units of a boundary, by their ID; one unit may be many polygons".
 fw:matchedUnitCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger; rdfs:label "Units of a boundary that took a value".
 fw:personName a owl:DatatypeProperty; rdfs:domain prov:Person; rdfs:range xsd:string; rdfs:label "A person's name, as their open identity gives it".
