@@ -1175,6 +1175,58 @@
    "workflowCount": 1
   },
   {
+   "id": "urn:fieldwork:example:drc-ebola-2026",
+   "title": "Ebola in DR Congo: mining sites and fruit bats",
+   "repository": "https://github.com/digital-twin-ph/example-2026-drc-ebola",
+   "commit": "33ef8a3558c61e3348d9ed7ee98ff92c814e17c8",
+   "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-drc-ebola",
+   "licence": {
+    "data": "mixed",
+    "source": "OpenAlex, Europe PMC and PubMed Central, searched 2026-12-06 (UTC)",
+    "note": "OpenAlex's data is CC0; Europe PMC's and PubMed Central's records keep their services' terms (not reviewed); abstracts removed. The repository's own files CC0-1.0."
+   },
+   "description": "1,283 works on Ebola, bats and mining, 2014 to 2024, from OpenAlex, Europe PMC and PubMed Central, every page read. Counted by venue, by year, and by the countries of their authors' institutions.",
+   "carries": {
+    "workflow": true,
+    "data": true,
+    "geography": false
+   },
+   "notYet": "The literature only: the mining sites and bat records are not in the project yet. No work has been read or decided.",
+   "uses": [
+    "appraise_works",
+    "appraised_works_table",
+    "chart_output",
+    "deduplicate_records",
+    "find_literature_for_terms",
+    "group_table",
+    "table_input",
+    "table_output"
+   ],
+   "files": [
+    {
+     "path": "fieldwork-project.json.gz",
+     "sha256": "191892520f2cf2cd924597c5e533854319012a002b8a0258bc46cb984e87c85e",
+     "bytes": 458321
+    },
+    {
+     "path": "data/terms.csv",
+     "sha256": "15a0e4c2dbff307b4a3f66190b91d11ae078bec7b641f6e57f42514a2c64f232",
+     "bytes": 107
+    },
+    {
+     "path": "data/search.json.gz",
+     "sha256": "151d903a82d9787e6b7940b32a1f509cb5e2d6fd04aa867b7983cf0dedc76691",
+     "bytes": 456890
+    },
+    {
+     "path": "provenance.json",
+     "sha256": "afe7badce7a2c23e0808d5ce3690d9b1b44c21779db48cae4ba8eaaac69e3187",
+     "bytes": 1287
+    }
+   ],
+   "workflowCount": 1
+  },
+  {
    "id": "urn:fieldwork:example:los-angeles-endometrial-1976",
    "title": "Endometrial cancer, Los Angeles: one case, one control",
    "repository": "https://github.com/digital-twin-ph/example-1976-los-angeles-endometrial",

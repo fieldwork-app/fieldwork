@@ -14,13 +14,13 @@ asset shows up.
 
 ## 1 · Widget utilization
 
-57 live widgets across 11 shipped examples and 15 pinned in its own repository.
+57 live widgets across 11 shipped examples and 16 pinned in its own repository.
 
 | Reach | Widgets |
 | --- | --- |
 | Used by no workflow | **14** |
-| Used by exactly one | 12 |
-| Used by two or more | **31** |
+| Used by exactly one | 8 |
+| Used by two or more | **35** |
 
 `isochrone` and `compute_walking_catchment` are a special case the practitioner ruled on
 2026-10-29: use of the monolith is use of its components. Four of the unused names below are
@@ -52,10 +52,6 @@ Each of these has one workflow's worth of evidence. If that example changes, it 
 | --- | --- |
 | `space_time_scan` | hagelloch-cluster |
 | `transmission_chains` | mers-korea-2015 |
-| `appraise_works` | open-access-epi-journals-2026 |
-| `appraised_works_table` | open-access-epi-journals-2026 |
-| `deduplicate_records` | open-access-epi-journals-2026 |
-| `find_literature_for_terms` | open-access-epi-journals-2026 |
 | `summarize_hull` | snow-extent |
 | `aggregate_points_to_h3_cell` | snow-geoprivacy |
 | `donut_geomask` | snow-geoprivacy |
@@ -71,13 +67,13 @@ evidence about that example.
 
 | Widget | Examples | Which |
 | --- | ---: | --- |
+| `table_output` | 23 | brazil-dengue-rj-2024, drc-ebola-2026, drc-street-networks, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-people, los-angeles-endometrial-1976, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, snow-deaths, snow-geoprivacy, snow-isochrone, snow-voronoi, south-london-1854, syndromic-surveillance-2026, workflows-rulesets |
 | `map_output` | 22 | brazil-dengue-rj-2024, drc-street-networks, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-sheet, mers-korea-2015, nigeria-immunization-2024, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, snow-deaths, snow-extent, snow-geoprivacy, snow-isochrone, snow-voronoi, south-london-1854, workflows-rulesets |
-| `table_output` | 22 | brazil-dengue-rj-2024, drc-street-networks, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-people, los-angeles-endometrial-1976, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, snow-deaths, snow-geoprivacy, snow-isochrone, snow-voronoi, south-london-1854, syndromic-surveillance-2026, workflows-rulesets |
 | `study_area` | 19 | brazil-dengue-rj-2024, drc-street-networks, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-sheet, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, sea-level-rise-philippines, sierra-leone-measles, snow-deaths, snow-geoprivacy, snow-isochrone, snow-voronoi, south-london-1854, workflows-rulesets |
+| `chart_output` | 17 | brazil-dengue-rj-2024, drc-ebola-2026, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-people, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, sierra-leone-measles, snow-curve, snow-isochrone, snow-voronoi, south-london-1854, syndromic-surveillance-2026 |
 | `point_input` | 17 | drc-street-networks, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-people, hagelloch-sheet, mers-korea-2015, nyc-asthma-ozone-2016-2025, oswego-1940, sea-level-rise-philippines, snow-deaths, snow-extent, snow-geoprivacy, snow-isochrone, snow-voronoi, south-london-1854, workflows-rulesets |
-| `chart_output` | 16 | brazil-dengue-rj-2024, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-people, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, sierra-leone-measles, snow-curve, snow-isochrone, snow-voronoi, south-london-1854, syndromic-surveillance-2026 |
-| `table_input` | 15 | brazil-dengue-rj-2024, los-angeles-endometrial-1976, mers-korea-2015, nigeria-immunization-2024, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, snow-curve, south-london-1854, syndromic-surveillance-2026, workflows-rulesets |
-| `group_table` | 12 | brazil-dengue-rj-2024, hagelloch-chains, hagelloch-people, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sierra-leone-measles, south-london-1854, workflows-rulesets |
+| `table_input` | 16 | brazil-dengue-rj-2024, drc-ebola-2026, los-angeles-endometrial-1976, mers-korea-2015, nigeria-immunization-2024, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, snow-curve, south-london-1854, syndromic-surveillance-2026, workflows-rulesets |
+| `group_table` | 13 | brazil-dengue-rj-2024, drc-ebola-2026, hagelloch-chains, hagelloch-people, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sierra-leone-measles, south-london-1854, workflows-rulesets |
 | `select_rows` | 11 | brazil-dengue-rj-2024, nigeria-immunization-2024, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, south-london-1854, syndromic-surveillance-2026 |
 | `apply_ruleset` | 10 | hagelloch-chains, mers-korea-2015, nigeria-immunization-2024, oswego-1940, population-models-census, sea-level-rise-philippines, sierra-leone-measles, south-london-1854, syndromic-surveillance-2026, workflows-rulesets |
 | `relate_table` | 10 | brazil-dengue-rj-2024, hagelloch-chains, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, south-london-1854 |
@@ -92,8 +88,12 @@ evidence about that example.
 | `rate` | 3 | brazil-dengue-rj-2024, sierra-leone-measles, south-london-1854 |
 | `regression` | 3 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025, salmonella-germany-2021 |
 | `study_design` | 3 | los-angeles-endometrial-1976, salmonella-germany-2021, south-london-1854 |
+| `appraise_works` | 2 | drc-ebola-2026, open-access-epi-journals-2026 |
+| `appraised_works_table` | 2 | drc-ebola-2026, open-access-epi-journals-2026 |
 | `clip_polygons` | 2 | snow-isochrone, snow-voronoi |
+| `deduplicate_records` | 2 | drc-ebola-2026, open-access-epi-journals-2026 |
 | `find_health_facilities` | 2 | sea-level-rise-philippines, sierra-leone-measles |
+| `find_literature_for_terms` | 2 | drc-ebola-2026, open-access-epi-journals-2026 |
 | `find_satellite_products` | 2 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025 |
 | `isochrone` | 2 | drc-street-networks, snow-isochrone |
 | `network_input` | 2 | drc-street-networks, snow-isochrone |
@@ -113,7 +113,6 @@ rows above `case_series` are the ones that have genuinely done both.
 
 | Example | Widgets it is the sole user of |
 | --- | --- |
-| open-access-epi-journals-2026 | **4** — `appraise_works`, `appraised_works_table`, `deduplicate_records`, `find_literature_for_terms` |
 | snow-geoprivacy | **3** — `aggregate_points_to_h3_cell`, `donut_geomask`, `mean_center` |
 | syndromic-surveillance-2026 | **1** — `detect_unusual_counts` |
 | hagelloch-cluster | **1** — `space_time_scan` |
@@ -277,6 +276,7 @@ be read, selected and named inside the application, and claim B would hold for t
 - `urn:fieldwork:example:population-models-census` declares 13 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:syndromic-surveillance-2026` declares 7 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:open-access-epi-journals-2026` declares 15 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:drc-ebola-2026` declares 8 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:los-angeles-endometrial-1976` declares 4 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:drc-street-networks` declares 7 node types. Its inputs are files in its own repository.
 
@@ -292,7 +292,7 @@ doing: that is a decision with a cost, and this file measures.
 
 **R3. Settle what a monolith and its decomposition owe each other.** Use propagates from a composition to its members and not from an equivalent monolith, so 4 widgets read as unreached while a workflow performs their work. It is a question about the admission criteria rather than about those widgets, and the count is deliberately left as it is until it is answered.
 
-**R4. Give a second workflow to the widgets one example carries alone.** `open-access-epi-journals-2026` is the sole evidence for 4 widgets. Restructuring an example can take that evidence with it and nothing reports the loss. Closing it means a second workflow reaching those widgets, or recording the fragility as accepted.
+**R4. Give a second workflow to the widgets one example carries alone.** `snow-geoprivacy` is the sole evidence for 3 widgets. Restructuring an example can take that evidence with it and nothing reports the loss. Closing it means a second workflow reaching those widgets, or recording the fragility as accepted.
 
 **R5. Extend the from-scratch rebuild past one workflow.** `tests/recreate-from-scratch.browser.mjs` proves `south-london/ground` can be built from an empty canvas and published files. The other five South London workflows and all 11 shipped examples are unproven, and it is the only test that can show a parameter is reachable from its own panel.
 

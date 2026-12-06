@@ -441,7 +441,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      venue and work; experiment 240's tables and figures in the full text; the DRC Ebola example's Find literature
      workflow; public transport networks, as recorded under 0.216 (nothing checked or downloaded). (Map's display options
      for the context country outline were listed here too; they were done in 0.216, Map 0.53.0.) Works with no ISSN:
-     **code done 2026-12-05** (Find literature 0.5.0, Table of appraised works 0.3.0); the example's search not yet re-run.
+     **code done 2026-12-05** (Find literature 0.5.0, Table of appraised works 0.3.0); the example's search re-run
+     2026-12-06 (UTC) and pinned at 7cc6a8d. Experiment 240's tables and figures: **tried 2026-12-05**, Appraise works
+     0.6.0. The DRC Ebola example's Find literature workflow: **done 2026-12-06**, pinned at 33ef8a3.
      **0.217, the manual sweep** (the practitioner, 2026-12-05: *"Manual sweep can go in 0.217"*): every page in
      `docs/widgets/` keeps only what a control does and how to use it, findings moved to their audits and experiments,
      and "works offline" stated as what to download while connected. See "The manual is for using the interface" below.
@@ -557,7 +559,10 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
    **Code done 2026-12-05** (0.217): Find literature 0.5.0 carries `venue_type`, `work_type` and `typed_by`, and takes
    a repository-placed article's journal from another OpenAlex location (`issn_from` "another location"); Table of
    appraised works 0.3.0's **Works by venue and year** keys on the two types first. Left: re-running the example's
-   search so its saved works carry the types (a search saved before 0.217 has them blank).
+   search so its saved works carry the types (a search saved before 0.217 has them blank). **Re-run 2026-12-06 (UTC)**,
+   pinned at 7cc6a8d: 25,749 works. Found: PubMed Central's 2,610 works found by it alone carry no type (its summaries
+   are not read for one), and Europe PMC's publication types are lists as written, so the venue table has 178 pairs of
+   types and the two sources' words for one kind of work are different rows.
 6. **WorldPop's list moved to R2025A, for 0.212** (the practitioner, 2026-12-01: *"For WorldPop list yes, add to TODO and
    include in one upcoming batch."*). **Done 2026-12-02:** the 100 m totals had been offered since 2026-11-11, so this
    line's "2000–2020 only" was out of date; added, age and sex at 100 m and 1 km and the 1 km totals, each with its
@@ -653,6 +658,8 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   include the find literature workflow as a test of the widgets. We can do this after our open science worked example
   is rock solid."*): the DRC Ebola worked example gains a Find literature workflow on the Ebola, bats and mining
   question, the search the literature browser test already answers from recordings.
+  **Done 2026-12-06** (0.217): the search on the test's terms (the practitioner, 2026-12-05: *"The test's terms"*), 1,283
+  works, and the project's first workflow, pinned at 33ef8a3; the mining sites and bats are not in it yet.
 - **Carried from 0.209 to 0.210 (2026-11-30, when PR #14 was made ready to merge):** literature as data (each source's
   results past its first page, journals by ISSN, every author with ORCID, institutions and countries, counts said as
   works, the receipt naming its works in standard terms); the repository `example-2026-open-access-epi-journals`.
