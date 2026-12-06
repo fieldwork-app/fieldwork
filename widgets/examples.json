@@ -1308,14 +1308,14 @@
    "id": "urn:fieldwork:example:drc-street-networks",
    "title": "Street networks: three sources, and routes across a border",
    "repository": "https://github.com/digital-twin-ph/example-2026-drc-street-networks",
-   "commit": "3f41df55e746b23841514e168868ec7dc1b3de44",
+   "commit": "71545209428b41cfcfcdf6aec0fa39e70c8ca837",
    "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-drc-street-networks",
    "licence": {
     "data": "Street networks from OpenStreetMap (Geofabrik), Overture Maps transportation and Microsoft RoadDetections, all ODbL 1.0, so the project file is distributed under ODbL 1.0; hospitals from OpenStreetMap (ODbL 1.0) and Overture Maps Places (CDLA Permissive 2.0); boundaries from geoBoundaries (ODbL 1.0 and CC BY 3.0 IGO).; Lake Albert’s two ports from the African Transport Systems Database (CC BY 4.0), their country corrected. The repository’s own files are CC0-1.0.",
-    "source": "Geofabrik extracts of the DRC and South Sudan dated 2026-12-04; Overture Maps 2026-11-18.0; Microsoft RoadDetections, Middle Africa; geoBoundaries.",
+    "source": "Geofabrik extracts of the DRC and South Sudan dated 2026-12-04 and of Uganda dated 2026-12-05; Overture Maps 2026-11-18.0; Microsoft RoadDetections, Middle Africa; geoBoundaries.",
     "note": "Each input’s size and digest is in provenance.json."
    },
-   "description": "Which streets reach Bunia’s and Goma’s general hospitals on foot, from Geofabrik, Overture and Microsoft side by side; and how far, and how long at 40 km an hour, from Bunia to Goma and from Juba across the border to Bunia, by road.",
+   "description": "Which streets reach Bunia’s and Goma’s general hospitals on foot, from Geofabrik, Overture and Microsoft side by side; and how far, and how long at 40 km an hour, from Bunia to Goma and from Juba across the border to Bunia, by road. Across Lake Albert: Bunia by road to Port de Kasenyi and by boat to Ntoroko, and the two journeys that carried Ebola into Uganda in 2026, each leg along the roads or in a straight line.",
    "carries": {
     "workflow": true,
     "data": true,
@@ -1333,18 +1333,18 @@
    "files": [
     {
      "path": "fieldwork-project.json.gz",
-     "sha256": "bdbcd81b025a9b3785ae49be092ba247c7f46397b7d4544a9e2df2ac9bcd1617",
-     "bytes": 19770494
+     "sha256": "11ea3ba983ac750ec80f21e6c37bfdf7236bab3f5c95d0a7beeb36e5fd3c59c4",
+     "bytes": 47289427
     },
     {
      "path": "provenance.json",
-     "sha256": "86ed1a5ed9ace90d937ddcafc2e143d44726b7cccf328a5f985e7f7d00a4f495",
-     "bytes": 5114
+     "sha256": "c0c00a62633fac7c5fa51effe6482ee9050c24b51682c7135094b8a9f6e0ba87",
+     "bytes": 7620
     },
     {
      "path": "README.md",
-     "sha256": "2fbb0690443614134548f53c49432ebe7faf1bfc0278779b7c4e9b44c0229a97",
-     "bytes": 4799
+     "sha256": "13a1ac763cd217f16e942082f365d8a9af49723324a85ed6eccb37915d5c1fab",
+     "bytes": 7289
     },
     {
      "path": "NOTICE.txt",
@@ -1357,7 +1357,7 @@
      "bytes": 7048
     }
    ],
-   "workflowCount": 4
+   "workflowCount": 6
   }
  ]
 }

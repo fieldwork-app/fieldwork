@@ -2,7 +2,7 @@
 
 _Created 2026-12-05 · Updated 2026-12-05_
 
-**Status:** asked. Nothing is built. In 0.217, its trials as workflows in the street networks worked example. The questions at the end are found by trying.
+**Status:** tried. Two trials run, as workflows in the street networks worked example (2026-12-06): the letter's two journeys, and Bunia to Ntoroko across the lake. Crossings 2 to 4 not yet tried. The questions at the end are found by trying.
 
 ## The question
 
@@ -292,6 +292,66 @@ Kasenyi on Lake Albert (DR Congo) is not Kasenyi on Lake George (Uganda); Sebago
 A journey whose legs add up to a distance and a time, every figure saying whether it was measured, read from a source
 or reported by someone; or a record of where it breaks and why. A gap a widget meets on the way goes in that widget's
 manual History and is fixed there, not here.
+
+## What the trials found, 2026-12-06
+
+Each trial is a workflow: a study area, a driving network read from a Geofabrik extract with a 250 m margin, the pins,
+one Measure distance along the streets for the road legs and one in a straight line for the flight and the boat, each
+point paired to its own end by a `pair` column, and a Map drawing both. Run in Fieldwork 0.217 (built from this branch)
+in Chromium.
+
+**The letter's two journeys** (study area Uganda, geoBoundaries ADM0; `uganda-261205.osm.pbf`, 372.4 MB, read in 44 s):
+
+| Leg | How measured | km |
+| --- | --- | --- |
+| Case one: Nebbi to Arua Airfield | along the roads | 76.1 |
+| Case one: Arua to Entebbe, the chartered flight | straight | 374.1 |
+| Case one: Entebbe International Airport to Kibuli Muslim Hospital | along the roads | 39.9 |
+| Case two: Port de Kasenyi (supposed) to Ntoroko Landing Site | straight | 38.3 |
+| Case two: Ntoroko to Nakasero Hospital, the bus | along the roads | 366.6 |
+
+**Bunia to Ntoroko across the lake** (study area Ituri, ADM1; the DR Congo's extract): Bunia's general hospital to
+Port de Kasenyi is **85.6 km** along the roads (D1 0.10 km, D2 85.44 km, D3 0.05 km), and on to Ntoroko 38.3 km
+straight. The reports give Bunia to Kasenyi as 55 to 60 km via Bogoro. The route has not yet been read on the map to
+see which way it went or where the roads it would need are missing; until then the gap is a finding, not an error of
+either.
+
+No times: no crossing time or bus time is in a workflow yet, and no speed is assumed to fill one.
+
+**Gaps the trials met, each fixed in its widget** (release in brackets):
+
+- **Map drew one line layer** (Map 0.54.0). Road legs and straight legs are two Measure distance results; a map took
+  one. It now takes up to six. Six copies the polygon layers' limit and is not yet decided with the practitioner
+  ([limits outside the ledger](../audits/limits-outside-the-ledger.md)).
+- **Table read the distances as a wide table** (Measure distance 0.11.0). Its header named a column after a pin's
+  `on_imagery` value, *not yet checked*. The distances table is now keyed by `point_id`, and a table with a unique
+  single key is never spread.
+- **An extract was clipped to the outline, not the margin** (Street network 0.18.0). The first letter run gave Nebbi
+  to Arua as 237 km, with 45 km from Nebbi to its first junction and 57 km from the last to Arua. Uganda's outline
+  leaves the Albert Nile out up to Pakwach, and the middle node of the Pakwach bridge (OpenStreetMap node 60192771, on
+  ways 168119256 and 168119257) lies on it, so the bridge was dropped and West Nile became a part of its own: 30,426
+  junctions against 388,648. The margin had widened only the box the engine reads. The engine now reads the outline
+  grown by the margin, which took 1.5 s for Uganda's 43,107 vertices: 433,802 junctions, Nebbi to Arua 76.1 km with
+  7.5 m to its first junction. A download kept the margin all along.
+
+**The fix changed the worked example's other networks.** Its four extract networks were read again (Overture and
+Microsoft untouched, as they were read another way):
+
+| Network | Streets before | after | km before | after |
+| --- | --- | --- | --- | --- |
+| Bunia, walking | 16,506 | 17,634 | 1,216 | 1,315 |
+| Goma, walking | 9,430 | 10,355 | 780 | 858 |
+| Ituri and North Kivu, driving | 240,228 | 241,316 | 52,826 | 53,176 |
+| Central Equatoria and Ituri, driving | 175,306 | 176,138 | 41,424 | 41,738 |
+
+Before, Overture had more street than OpenStreetMap's extract in both towns (Bunia 1,240 km against 1,216); after, the
+extract has more (1,315). Part of the difference between the sources had been the defect.
+Juba to Bunia along the roads went from 520.8 km to 516.5 km, still through Yei and near Morobo; Bunia to Goma stayed
+at 520.2 km.
+
+**Not established.** No pin has been checked on imagery (`on_imagery` reads *not yet checked* on every one). Arua
+Airfield stands for "Arua", and Port de Kasenyi for case two's landing, which no source names. Case two's bus is
+measured as the shortest road, not a bus route.
 
 ## Open, found by trying
 

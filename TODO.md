@@ -405,6 +405,20 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      a range of assumptions rather than invented timetables. Not established: each source's licence, coverage and date,
      read from the source itself; whether a GTFS feed is a fifth way into Street network or a widget of its own
      (examine-widgets-before-proposing). Relates to routes across a border (0.215).
+     **Read 2026-12-06** (pages only, no file downloaded). City GTFS for the region is on DigitalTransport4Africa's
+     GitLab (`digitaltransport/data/africa`) and mirrored in the Mobility Database: Kinshasa dry and wet (mdb-1963,
+     mdb-1964; collected January to March 2020, calendars ending 2022-02-28, which is the feed's end date, not proof the
+     buses stopped), Kampala 14-seater taxis (mdb-1813, 2019-10 to 2020-09), Kigali dry and wet (mdb-1961, mdb-1962),
+     Nairobi's Digital Matatus (mdb-1815, 2019 to 2020). None for South Sudan. **Licence:** only Kampala carries one, a
+     `LICENSE_CC-BY-3.0` file (GitLab reads it as CC BY 3.0 US); Kinshasa, Kigali and Nairobi state none in the
+     repository or the catalogues, so redistributing them in an example is not established. No feed found running past
+     2022. The African Transport Systems Database (Zenodo 17861120, v3, 2025-12-10, CC BY 4.0) has rail
+     (`africa_railways_network.gpkg`, 52.7 MB, 4,412 stations), airports with routes (671.7 kB) and maritime ports
+     (532.5 kB), no timetable. OurAirports is public domain and refreshed nightly; OpenFlights' routes are ODbL and
+     stopped in June 2014. Kenya Railways' Madaraka Express timetable is an undated HTML table
+     (https://krc.co.ke/train-fares/). No published timetable found for the Dakar ferries. Not read: the TUMI hub (timed
+     out), Transitland (403), any feed's own files. Next, if wanted: the Kampala GTFS zip (size not stated) and
+     Kinshasa_GTFS.zip (1.35 MB), each asked before downloading.
      **An extract read in pieces** (the practitioner, 2026-12-05: *"Put it on 0.216"*). Geofabrik's Africa .osm.pbf,
      7.96 GB, over a square box of the DRC and South Sudan, failed with "The file could not be read": Street network
      reads the file whole (`file.arrayBuffer()` in network-input-ui.ts) and copies it into the street engine, whose
