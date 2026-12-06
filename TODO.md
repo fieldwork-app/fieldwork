@@ -526,7 +526,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      2026-12-06, [244](docs/experiments/244-a-gallery-of-a-projects-figures.md)). A gallery across projects reads the marks;
      laying one out still needs each project's figures kept, not measured. The audit of exercised and unexercised widget features (below); strata in
      Oswego's, MERS's and Salmonella's own workflows (done 2026-12-06, [237](docs/experiments/237-tests-inside-two-by-two.md)); the Sierra Leone heat map, measles by district and month (below);
-     the Botswana walkthrough; Edit records out of Data quality; Safari's wheel in a detached manual while a dialog is
+     the Botswana walkthrough (done 2026-12-06: 112 of 112 shares equal, [209](docs/experiments/209-three-population-rasters-and-the-census.md)); Edit records out of Data quality; Safari's wheel in a detached manual while a dialog is
      open (below). **Synthetic data, explored for a data-quality worked example** (the practitioner, 2026-12-05: *"Add
      that to 0.218 for exploration and incorporation in a data-quality / synthetic data worked example"*; *"Yes to
      synthetic data for 0.218"*). Three sources, explored before one is chosen: what the Docker DHIS2 server's Sierra

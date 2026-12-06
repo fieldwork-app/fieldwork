@@ -174,6 +174,7 @@ the total per km².
 | --- | --- |
 | `tests/population-models-from-scratch.browser.mjs`, Rwanda: 30 districts × 4 sources, each share against rasterio's totals over the same files, rounded as the step rounds | 120 of 120 equal, 46 s |
 | The same, Botswana | 112 of 112 equal, 1.2 min |
+| The same, Botswana, 2026-12-06 (0.218): its 28 districts read from geoBoundaries' gbHumanitarian ADM2 file through Study area's file source, as the test has done since 2026-11-29 (the file downloaded 2026-12-06, 1,383,000 bytes, sha256 `32a398b6…`, the digest check 50 holds); the reference is check 50's fixture, whose totals agree with rasterio's | 112 of 112 equal, 2.0 min |
 | `tests/population-example-opens.browser.mjs`: the pinned example opened, Rwanda's three windows read again (two files, one by range) and checked, then run | passes; Gasabo 6.6 % in the census, WorldPop and GRID3 |
 | `tests/raster-reread.browser.mjs`: a window exported without its bytes, a different file refused, the right one read again | passes |
 | `tests/raster-areas-scanline.test.mjs`, `tests/sample-raster-areas.browser.mjs` (zonal statistics by hand) | pass |
