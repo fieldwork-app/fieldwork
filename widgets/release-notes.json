@@ -143,36 +143,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.28.2",
+   "version": "0.28.3",
    "released": "2026-12-06",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A bar below zero is drawn inside the plot, from zero. A negative value was accepted, but the scale was held to start at zero, so its bar was drawn below the plot, or over the category labels when horizontal. A chart with no value below zero still starts at zero."
-    },
-    {
-     "kind": "fixed",
-     "description": "Series together breaks a line where a value is missing, as its caption says. The point was dropped, so the line was joined straight across it."
-    },
-    {
-     "kind": "fixed",
-     "description": "Stacked bars name the count in the tooltip as the axis does; it always read \"cases\"."
-    },
-    {
-     "kind": "fixed",
-     "description": "The four forms that draw every row (every value through time, the range of each, a heat map, two numbers) are drawn in Notes, every draft and the gallery as the chart. They had reached them as the table behind the chart, with a note counting \"0 bars\"; the note now counts the marks drawn and the rows with no value."
-    },
-    {
-     "kind": "fixed",
-     "description": "The note for series together and for panels counts the lines and the series of bars drawn, one per value of the column they are split by. It had counted every point as a bar and said a withheld value and a measured zero are drawn the same way, which is no longer so: a point with no value is a gap."
-    },
-    {
-     "kind": "fixed",
-     "description": "A population pyramid's note starts its count with a capital."
-    },
-    {
-     "kind": "fixed",
-     "description": "A heat map or the range of each names a row with no value \"<column> blank\", orders it with the rest and lets it be picked out. It had been drawn with no name."
+     "description": "A heat map says when two blank rows fall in one cell, whether a value is empty or only spaces. Both are drawn as one row, \"<column> blank\", and one was drawn over the other."
     }
    ],
    "breaking": false,
@@ -430,12 +406,16 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.55.0",
+   "version": "0.55.1",
    "released": "2026-12-06",
    "changes": [
     {
-     "kind": "changed",
-     "description": "A group of layers is one entry in the interactive map's layer list, switching every member together, as a group of rasters already was: a group of line, point or polygon layers had only put its name before each member's, each switched alone. Line layers take their place, name and group from Manage layers; each had taken its step's label."
+     "kind": "fixed",
+     "description": "The interactive map opens as Manage layers says. A layer hidden there was drawn when it was in a group, and a hidden line layer was always drawn. A group starts switched on when any of its members is shown, and switching it on draws every member."
+    },
+    {
+     "kind": "fixed",
+     "description": "A layer's name is listed in the layer list as written. A name holding markup was read as markup."
     }
    ],
    "breaking": false,
@@ -878,20 +858,12 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.27.0",
+   "version": "0.27.1",
    "released": "2026-12-06",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Values are edited by hand in Edit records…, opened from the Inspector or from Data quality, which no longer has its Records and Edits tabs. Data quality keeps saying what is wrong and where."
-    },
-    {
-     "kind": "added",
-     "description": "A record can be added, with a value for each column, and a record removed, each a version in the step's edit log that can be taken back. A record is removed only while it holds the values it held when removed. The run states each, with its values (fw:RecordAdded, fw:RecordRemoved)."
-    },
-    {
-     "kind": "added",
-     "description": "Download as CSV, in Edit records…, writes the records as shown, wide where the file was, with every edit applied, as a new file. The file the step read is not changed."
+     "kind": "fixed",
+     "description": "An edit in a step's edit log is one kind: a value changed, a record added or a record removed. An entry holding both a change and an addition was accepted, and applied as an addition."
     }
    ],
    "breaking": false,

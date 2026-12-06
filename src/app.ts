@@ -1,5 +1,5 @@
 // THE KERNEL, loaded before anything runs, so code shared with workers finds the page's instance (kernel-handle.ts).
-import {withObjectUrls} from './object-urls.js';
+import {withObjectUrls,releaseObjectUrls} from './object-urls.js';
 import './kernel.js';
 import {metresEast} from './earth.js';
 import {MAX_GROUND_LAYERS,groundPort,isGroundPort,linesPort} from './core.js';
@@ -109,9 +109,9 @@ import {openEditRecords,type RecordsView} from './edit-records-ui.js';
 import {MAX_POLYGON_LAYERS,polygonPort} from './polygon-layers.js';
 import {MAX_RASTER_LAYERS,rasterPort} from './raster-panels.js';
 import {partsTable,partsTableMarkup} from './map-parts-table.js';
-import {TARGETS,projectOutline,outlineMarkup,slotsForNote} from './outline.js';
+import {TARGETS,hasOutline,projectOutline,outlineMarkup,slotsForNote} from './outline.js';
 import {planView,planMarkup,openPlanDialog,withPart,markedComplete,unmarked,type Plan} from './plan.js';
-import {auditTarget,openAuditDialog} from './notes-audit.js';
+import {auditTarget,auditableTargets,openAuditDialog} from './notes-audit.js';
 import {publicationParts,mapImageVisual,galleryTakes,promptFor,PRODUCT_KINDS,isProductKind,layoutKey,defaultLayout,type ProductKind,type PublicationInput,type AttachableTable} from './publication.js';
 import {CHAIN_COLUMNS} from './transmission-chains.js';
 import {boxInside,composeInset,insetWidth,focusDiameter} from './map-inset.js';
@@ -5638,9 +5638,9 @@ function renderNotesView(){
    const auditOf=(target:string)=>auditTarget(target,[...(project?.notes||[]),...derived,...machined],
      stored?.publication??project?.publication??{},stored?.plan??project?.plan,
      {works:references.filter(r=>!r.uncited).length,uncited:references.filter(r=>r.uncited).length},{isComponent,workflowName:nameOfKey});
-   const auditTargets=targets.map(id=>({id,label:TARGETS.find(t=>t.id===id)?.label??id}));
+   const auditTargets=auditableTargets(targets);
    const auditButton=document.querySelector<HTMLButtonElement>('#notes-view [data-notes-audit]');
-   if(auditButton)auditButton.onclick=()=>openAuditDialog(auditTargets,targets[0]!,auditOf,esc);
+   if(auditButton){auditButton.hidden=!auditTargets.length;auditButton.onclick=()=>openAuditDialog(auditTargets,auditTargets[0]!.id,auditOf,esc);}
    lastAudit={targets:auditTargets,of:auditOf};
    // THE PLAN, above the outline (experiment 202, 2026-11-18): never in a product, so drawn here and nowhere else.
    if(targets.length){
@@ -5760,7 +5760,7 @@ function openPublication(input:PublicationInput,keep:(key:string,text:string)=>R
       +`<label class="pub-kind">Draft as <select data-publication-kind>`
         +(chosen.length?`<optgroup label="Writing towards">${chosen.map(option).join('')}</optgroup><optgroup label="Other formats">${others.map(option).join('')}</optgroup>`
           :PRODUCT_KINDS.map(option).join(''))+`</select></label>`
-      +(lastAudit?`<button class="button" data-publication-audit>Notes audit</button>`:'')
+      +(lastAudit&&hasOutline(kind)?`<button class="button" data-publication-audit>Notes audit</button>`:'')
       +(parts.attachments.length||parts.annex?`<button class="button" data-publication-files>Download the attached files</button>`:'')
       +`<button class="button primary" data-publication-print>Print or save as PDF</button></div>`
       +withObjectUrls(parts.html);
@@ -5821,7 +5821,7 @@ function openPublication(input:PublicationInput,keep:(key:string,text:string)=>R
   };
   // BACK TO NOTES REDRAWS THEM: the outline counts what the draft holds, and a title or abstract written there was
   // still "empty" in it until something else redrew Notes (the practitioner, 2026-11-16).
-  const close=()=>{view!.hidden=true;document.body.classList.remove('showing-publication');redrawDraft=null;
+  const close=()=>{view!.hidden=true;document.body.classList.remove('showing-publication');redrawDraft=null;view!.innerHTML='';releaseObjectUrls();
     renderNotesView();
     (optionalElement('[data-publication]') as HTMLButtonElement|null)?.focus();};
   view.onkeydown=event=>{if(event.key!=='Escape')return;if((event.target as HTMLElement).closest('.pub-editor'))draw();else close();};

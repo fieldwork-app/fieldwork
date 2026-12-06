@@ -275,6 +275,11 @@ it.
 
 ## History
 
+### 2026-12-06 · Two blank rows in one cell (0.28.3)
+
+A heat map says when two blank rows fall in one cell, whether a value is empty or only spaces. Both are drawn as one
+row, *column* blank, and one had been drawn over the other.
+
 ### 2026-12-06 · A bar below zero, a gap in a line (0.28.2)
 
 A bar below zero is drawn inside the plot, from zero, as a change from one period to the next needs. It had been drawn

@@ -4,7 +4,7 @@ _Created 2026-12-06 · Updated 2026-12-06_
 
 **Status:** tried. A new product of the record in [202](202-one-record-several-products.md), built in 0.218. It was tried
 on South London, and then on all 16 worked examples in one tab (2026-12-06). Visual inputs were added and tested. Which
-time a timeline orders by was measured, not decided. Tried on the charts worked example: 13 workflows, 19 figures, three
+time a timeline orders by was measured, not decided. Tried on the charts worked example: 13 workflows and 19 figures, published with 14 workflows; three
 note defects repaired, small print at half width open.
 
 ## The question

@@ -24,6 +24,8 @@ export const TARGETS:readonly {id:string;label:string}[]=[{id:'publication',labe
   // no outline of parts to fill, so it adds none.
   {id:'gallery',label:'Gallery'}];
 export const isTarget=(id:unknown):id is string=>TARGETS.some(t=>t.id===id);
+/** Whether a target has parts to fill: a gallery has none. */
+export const hasOutline=(target:string)=>(OUTLINES[target]??[]).length>0;
 
 export interface OutlineSlot {
   role:string; label:string; source:RoleDeclaration['source'];
@@ -79,7 +81,7 @@ export function projectOutline(targets:readonly string[],notes:readonly Note[],w
   }
   const slots=order.map(r=>byRole.get(r)!);
   // A target with no parts to fill (a gallery) has no coverage to report.
-  const coverage=chosen.filter(target=>(OUTLINES[target]??[]).length).map(target=>{const mine=slots.filter(s=>s.byTarget[target]);
+  const coverage=chosen.filter(hasOutline).map(target=>{const mine=slots.filter(s=>s.byTarget[target]);
     return {target,label:TARGETS.find(t=>t.id===target)!.label,filled:mine.filter(s=>s.filled>0).length,of:mine.length};});
   return {slots,coverage};
 }

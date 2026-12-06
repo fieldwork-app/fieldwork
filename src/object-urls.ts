@@ -4,7 +4,7 @@
  *  its own. Shown in the page, every one of those characters is HTML to parse: South London's draft held the
  *  high-resolution scan of Snow's Map 2 in two figures, twice each, and parsed 124 MB of HTML on every open and redraw,
  *  2 to 3 s on a laptop and past 15 s on Verify on WebKit. The scan stays at full resolution (it is there to be read
- *  when zoomed); here each picture becomes one object URL, made once and reused for as long as the page is open. */
+ *  when zoomed); here each picture becomes one object URL, made once and reused while the draft is open. */
 const made=new Map<string,string>();
 const DATA_IMAGE=/data:(image\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)/gi;
 
@@ -18,9 +18,18 @@ function bytesOf(base64:string):Uint8Array<ArrayBuffer>{
   return bytes;
 }
 
+/** A picture that does not decode is left as it was (review of PR #24): one malformed picture in a note stopped the
+ *  whole draft from drawing. */
 export function withObjectUrls(html:string):string{
   return html.replace(DATA_IMAGE,(whole,type:string,base64:string)=>{
     let url=made.get(whole);
-    if(!url){url=URL.createObjectURL(new Blob([bytesOf(base64)],{type}));made.set(whole,url);}
+    if(!url){try{url=URL.createObjectURL(new Blob([bytesOf(base64)],{type}));}catch{return whole;}made.set(whole,url);}
     return url;});
+}
+
+/** WHEN THE DRAFT CLOSES (review of PR #24). Each picture was held, with its text, for as long as the page was open,
+ *  across projects; now only while the draft that shows it is open. */
+export function releaseObjectUrls():void{
+  for(const url of made.values())URL.revokeObjectURL(url);
+  made.clear();
 }

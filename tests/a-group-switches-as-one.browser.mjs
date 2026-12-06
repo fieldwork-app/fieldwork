@@ -38,3 +38,60 @@ test('a group of line layers is one entry in the map\'s layer list, switching it
   await expect(lines).toHaveCount(before);
   expect(errors).toEqual([]);
 });
+
+/* WHAT MANAGE LAYERS HID STAYS HIDDEN (review of PR #24, 2026-12-06). A group was put on the map before its members were
+ * added to it, so Leaflet drew every member, hidden ones too; a line layer was put on the map whether it was hidden or
+ * not; and a layer's own name went into the list as markup. The map opens as Manage layers says; switching a group on
+ * still switches every member on together. */
+const run=async(page,layers,layerGroups=[{id:'c1',label:'Case one',index:0}])=>{
+  const w=workflow();Object.assign(w.nodes[3].params,{layers,layerGroups});
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
+  await importWorkflow(page,w,'journeys.json');
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:30000});
+  await page.locator('[data-view="results"]').click();
+  await expect(page.locator('.leaflet-control-layers-overlays label').first()).toBeVisible({timeout:15000});
+  return {entry:name=>page.locator('.leaflet-control-layers-overlays label').filter({hasText:new RegExp(`^\\s*${name}\\s*$`)}).locator('input'),
+    lines:page.locator('.leaflet-overlay-pane path.leaflet-interactive')};
+};
+
+test('a line layer hidden in Manage layers is listed and not drawn',async({page})=>{
+  const errors=collectPageErrors(page);
+  const {entry,lines}=await run(page,{lines_3:{drawn:false}},[]);
+  await expect(lines).toHaveCount(2);
+  await expect(entry('Case two by road')).not.toBeChecked();
+  await entry('Case two by road').check();
+  await expect(lines).toHaveCount(3);
+  expect(errors).toEqual([]);
+});
+
+test('a group opens with its hidden member not drawn, and switching it on draws every member',async({page})=>{
+  const errors=collectPageErrors(page);
+  const {entry,lines}=await run(page,{lines:{group:'c1'},lines_2:{group:'c1',drawn:false}});
+  await expect(lines).toHaveCount(2);
+  await expect(entry('Case one')).toBeChecked();
+  await entry('Case one').uncheck();
+  await expect(lines).toHaveCount(1);
+  await entry('Case one').check();
+  await expect(lines).toHaveCount(3);
+  expect(errors).toEqual([]);
+});
+
+test('a group whose members are all hidden opens switched off',async({page})=>{
+  const errors=collectPageErrors(page);
+  const {entry,lines}=await run(page,{lines:{group:'c1',drawn:false},lines_2:{group:'c1',drawn:false}});
+  await expect(lines).toHaveCount(1);
+  await expect(entry('Case one')).not.toBeChecked();
+  await entry('Case one').check();
+  await expect(lines).toHaveCount(3);
+  expect(errors).toEqual([]);
+});
+
+test('a layer\'s name is listed as text, not read as markup',async({page})=>{
+  const errors=collectPageErrors(page);
+  await run(page,{lines_3:{label:'Case <b>two</b>'}},[]);
+  const overlays=page.locator('.leaflet-control-layers-overlays');
+  await expect(overlays.locator('b')).toHaveCount(0);
+  await expect(overlays).toContainText('Case <b>two</b>');
+  expect(errors).toEqual([]);
+});

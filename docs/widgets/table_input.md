@@ -240,6 +240,11 @@ It does not choose between rows that disagree. The table stays as read until a l
 
 ## History
 
+### 2026-12-06 · One kind of edit at a time (0.27.1)
+
+An edit in a step's edit log is a value changed, a record added or a record removed, never two at once. An entry holding
+a change and an addition had been accepted, and applied as an addition.
+
 ### 2026-12-06 · Edit records…, with records added and removed (0.27.0)
 
 Editing moved out of Data quality into **Edit records…**. A record can now be added and removed, each kept as a version

@@ -177,8 +177,9 @@ export function validEdits(edits:unknown):boolean{
     (e?.version===undefined||Number.isInteger(e.version)&&e.version===i+1)&&typeof e?.at==='string'&&e.at.length<=40&&(
     typeof e.record==='string'&&e.record.length<=200&&(
       typeof e.column==='string'&&e.column.length<=200&&(e.from===null||typeof e.from==='string'&&e.from.length<=2000)
-      &&(e.to===null||typeof e.to==='string'&&e.to.length<=2000)
-      ||validValues(e.added)&&e.removed===undefined||validValues(e.removed)&&e.added===undefined)
+      &&(e.to===null||typeof e.to==='string'&&e.to.length<=2000)&&e.added===undefined&&e.removed===undefined
+      // ONE KIND AT ONCE (review of PR #24): an entry with a column and an addition was accepted and applied as an addition.
+      ||e.column===undefined&&(validValues(e.added)&&e.removed===undefined||validValues(e.removed)&&e.added===undefined))
     ||Number.isInteger(e.revokes)&&e.revokes>=1&&e.revokes<=i
     ||Number.isInteger(e.restore)&&e.restore>=0&&e.restore<=i));
 }

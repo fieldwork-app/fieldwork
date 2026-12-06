@@ -36,6 +36,13 @@ shown in a local build is not a claim that it has been published.
 - **A heat map names a row with no value** *column* blank, and orders it with the rest (Chart 0.28.2).
 - **A draft shows a map as soon as it is drawn.** A draft opened before its maps were ready said *Drawing the map…* until
   its kind was changed.
+- **An interactive map opens as Manage layers says.** A layer hidden there was drawn when it was in a group, and a hidden
+  line layer was always drawn. A layer's name is listed as written (Map 0.55.1).
+- **A heat map says when two blank rows fall in one cell**, whether a value is empty or only spaces (Chart 0.28.3).
+- **An edit is one kind**: a value changed, a record added or a record removed, never two at once (Tabular data 0.27.1).
+- **A picture in a draft that does not decode is left as it was**, and the rest of the draft is drawn. The pictures a draft
+  shows are let go when it closes.
+- **The Notes audit is not offered for a gallery**, which has no parts to write. It had said *0 of 0 parts written*.
 
 ## 0.217.0 — 2026-12-06
 

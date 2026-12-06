@@ -162,3 +162,11 @@ test('a heat map names its blank row "<column> blank", orders it and lets it be 
     assert.ok(!c.points.rows.some(r=>r.p===''),`${form}: no pick without a name`);
   }
 });
+
+/** ONE BLANK ROW, HOWEVER IT IS BLANK (review of PR #24, 2026-12-06): "" and "   " are drawn as one row, "district blank",
+ *  so two of them in one month are two marks in one cell, and the heat map says so rather than drawing one over the other. */
+test('a heat map refuses two blank rows in one cell, whether empty or spaces',()=>{
+  const t={kind:'data-table',keys:['district','month'],valueField:'cases',rowCount:2,missingValueCount:0,rows:[
+    {key:{district:'',month:'2024-01'},value:3},{key:{district:'   ',month:'2024-01'},value:4}]};
+  assert.throws(()=>pointChart(t,'heatmap',{rows:'district',along:'month'}),/Two rows share district "district blank" and month "2024-01"/);
+});

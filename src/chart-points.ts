@@ -170,8 +170,9 @@ export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):Ch
     const order=[...distinct(table,by),...(hasBlank(by)?[`${by} blank`]:[])].sort((a,b)=>(held.has(b)?median(held.get(b)!):-Infinity)-(held.has(a)?median(held.get(a)!):-Infinity)||a.localeCompare(b));
     if(along){
       const seen=new Set<string>();
-      for(const row of table.rows){const k=[row.key[by],row.key[along],only?row.key[only]:''].join('\u0000');
-        if(seen.has(k))throw new Error(`Two rows share ${by} "${row.key[by]}" and ${along} "${row.key[along]}"${only?` and ${only} "${row.key[only]}"`:''}. `
+      // KEYED AS DRAWN (review of PR #24): "" and "   " are one row, "<column> blank", and were two keys here.
+      for(const row of table.rows){const k=[named(by,row),row.key[along],only?row.key[only]:''].join('\u0000');
+        if(seen.has(k))throw new Error(`Two rows share ${by} "${named(by,row)}" and ${along} "${row.key[along]}"${only?` and ${only} "${row.key[only]}"`:''}. `
           +`A heat map has one cell for each${only?`, one ${only} at a time`:''}: select rows first, or show ${only?'another column':'a column'} one value at a time.`);
         seen.add(k);}
     }

@@ -74,3 +74,13 @@ test('Download as CSV writes the records as shown, an unknown value left empty a
   const csv=recordsCsv({columns:['district','cases'],rows:[{district:'Bo, east',cases:4},{district:'Kenema',cases:null}]});
   assert.equal(csv,'district,cases\r\n"Bo, east",4\r\nKenema,\r\n');
 });
+
+test('an edit is one kind: a value changed, a record added or a record removed, never two at once',()=>{
+  // Review of PR #24, 2026-12-06: an entry with a column and an addition was accepted, and applied as an addition.
+  const at='2026-12-06T00:00:00Z';
+  assert.ok(!validEdits([{record:'row 1',column:'cases',from:'1',to:'2',added:{district:'Bo'},at,version:1}]),'a change and an addition');
+  assert.ok(!validEdits([{record:'row 1',column:'cases',from:'1',to:'2',removed:{district:'Bo'},at,version:1}]),'a change and a removal');
+  assert.ok(!validEdits([{record:'row 1',column:'cases',added:{district:'Bo'},at,version:1}]),'an addition naming a column');
+  assert.ok(validEdits([{record:'row 1',column:'cases',from:'1',to:'2',at,version:1}]),'a change alone');
+  assert.ok(validEdits([{record:'row 1',added:{district:'Bo'},at,version:1}]),'an addition alone');
+});

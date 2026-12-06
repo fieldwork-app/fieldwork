@@ -290,7 +290,7 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
    *  rasters already was. Until then a group only put its name before each member's, and each was switched alone. */
   const place=(port:string,fallback:string,layer:L.Layer)=>{
     const found=byId.get(port);
-    placed.push({order:found?.index??100+placed.length,key:found?.label||fallback,layer,...(found?.group?{group:esc(found.group.label)}:{})});
+    placed.push({order:found?.index??100+placed.length,key:found?.label?esc(found.label):fallback,layer,...(found?.group?{group:esc(found.group.label)}:{})});
   };
   // POINT MARKS GET THEIR OWN PANE, under the markers. They used to be circleMarkers, which
   // Leaflet draws in the overlay pane -- below every marker. Drawing each mark as an icon so it
@@ -519,7 +519,10 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
       }}
     // IN THE MANAGED ORDER, by its own port (0.218): each line layer took its step's label here, whatever Manage layers
     // called it or put it with.
-    group.addTo(map);all.addLayer(group);place((layer as {port?:string}).port??(i?`lines_${i+1}`:'lines'),esc(layer.label),group);});
+    // HIDDEN AS MANAGE LAYERS SAYS (review of PR #24): a line layer was put on the map whether it was hidden or not.
+    const port=(layer as {port?:string}).port??(i?`lines_${i+1}`:'lines');
+    if(!hiddenPort(port)){group.addTo(map);all.addLayer(group);}
+    place(port,esc(layer.label),group);});
   const observations=L.featureGroup();
   // NO COLUMN OF ITS OWN (2026-11-27): these were sized by DEATHS, a column of one example's data named in the map's
   // code. With a study area wired they are a point layer of the map, sized as Configure… says; without one they are
@@ -760,12 +763,28 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
   // BOTTOM TO TOP, as the list says. Insertion order decided this until now, which meant the
   // order the constructing lines happen to run in -- defensible for the drawing, meaningless for
   // the reader, and impossible for a practitioner to change.
-  const groups=new Map<string,L.LayerGroup>();
+  // A GROUP OPENS AS MANAGE LAYERS SAYS (review of PR #24, 2026-12-06). The group was put on the map before its members
+  // were added to it, so Leaflet drew every member, hidden ones too. A member is shown if it was put on the map above; the
+  // group starts switched on when any member is, holding only those, and takes its hidden members when it is next
+  // switched on, so the one entry still switches every member together.
+  const groups=new Map<string,{held:L.LayerGroup;later:L.Layer[]}>();
   for(const {key,layer,group} of placed.sort((a,b)=>a.order-b.order)){
-    if(group){let held=groups.get(group);
-      if(!held){held=L.layerGroup().addTo(map);groups.set(group,held);overlays[Object.hasOwn(overlays,group)?`${group} (group)`:group]=held;}
-      held.addLayer(layer);continue;}
+    if(group){let g=groups.get(group);
+      if(!g){g={held:L.layerGroup(),later:[]};groups.set(group,g);overlays[Object.hasOwn(overlays,group)?`${group} (group)`:group]=g.held;}
+      if(map.hasLayer(layer))g.held.addLayer(layer);else g.later.push(layer);
+      continue;}
     overlays[Object.hasOwn(overlays,key)?`${key} (2)`:key]=layer;}
+  for(const g of groups.values()){
+    if(!g.held.getLayers().length){for(const layer of g.later)g.held.addLayer(layer);continue;}
+    g.held.addTo(map);
+    // Only once it has been switched off: Leaflet adds the layers of a map that has no view yet when it gets one, which
+    // announces the group as switched on, after the list is made.
+    if(g.later.length){let off=false;
+      map.on('overlayremove',(e:L.LayersControlEvent)=>{if(e.layer===g.held)off=true;});
+      map.on('overlayadd',function take(e:L.LayersControlEvent){
+        if(e.layer!==g.held||!off)return;
+        for(const layer of g.later)g.held.addLayer(layer);
+        g.later=[];map.off('overlayadd',take);});}}
   L.control.layers({},overlays,{collapsed:false}).addTo(map);L.control.scale({imperial:false}).addTo(map);
   // THE SAME LEGEND THE STATIC FIGURE CARRIES. A choropleth here had its classes and no key to
   // read them by: a reader could see five shades and had no way to turn one into a number, which

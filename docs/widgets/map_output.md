@@ -364,6 +364,12 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-06 · Hidden layers stay hidden (0.55.1)
+
+The interactive map opens as **Manage layers** says. A layer hidden there was drawn when it was in a group, and a hidden
+line layer was always drawn. A group starts switched on when any of its members is shown; switching it on draws every
+member. A layer's name is listed as written.
+
 ### 2026-12-06 · A group switches as one (0.55.0)
 
 A group of layers is one entry in the interactive map's layer list, and its box switches every layer in it, as a group
