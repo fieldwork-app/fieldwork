@@ -1,4 +1,5 @@
 import {test,expect} from './fixtures.mjs';
+import {importWorkflow} from './import-workflow.mjs';
 import assert from 'node:assert/strict';
 import {syntheticWorkflow} from './fixtures/synthetic-workflow.mjs';
 import {runOpened} from './run-opened.mjs';
@@ -17,7 +18,7 @@ const saved=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-w
 test('legacy point inputs use shared editors, preserve labels and save attributes offline',async({page,context})=>{
   await page.goto('/?example=blank');
   const legacy=exampleWorkflow();legacy.nodes[0].type='places';legacy.nodes[1].type='centers';
-  await page.locator('#workflow-file').setInputFiles({name:'legacy-heat.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy))});
+  await importWorkflow(page,legacy,'legacy-heat.json');
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
   await page.locator('[data-view="results"]').click();

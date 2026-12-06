@@ -1,4 +1,5 @@
 // THE KERNEL, loaded before anything runs, so code shared with workers finds the page's instance (kernel-handle.ts).
+import {withObjectUrls} from './object-urls.js';
 import './kernel.js';
 import {metresEast} from './earth.js';
 import {MAX_GROUND_LAYERS,groundPort,isGroundPort,linesPort} from './core.js';
@@ -5620,9 +5621,10 @@ function openPublication(input:PublicationInput,keep:(key:string,text:string)=>R
       +(lastAudit?`<button class="button" data-publication-audit>Notes audit</button>`:'')
       +(parts.attachments.length||parts.annex?`<button class="button" data-publication-files>Download the attached files</button>`:'')
       +`<button class="button primary" data-publication-print>Print or save as PDF</button></div>`
-      +parts.html;
+      +withObjectUrls(parts.html);
     view!.scrollTop=top;void typeset(view!);};
-  let parts=publicationParts({...input,kind},esc);
+  // Built by draw(), once per open: it was built here as well, and every part of the draft was made twice.
+  let parts!:ReturnType<typeof publicationParts>;
   // A FIGURE'S WIDTH AND PLACE, and the kind, set where they are shown.
   view.onchange=event=>{
     const target=event.target as HTMLElement;
@@ -8053,6 +8055,10 @@ $('#export-button').onclick=async()=>{try{if($('#backup-dialog').open)$('#backup
   const exported=await workflowDocument(workflow);const text=JSON.stringify(exported);
   const name=exported.schema==='fieldwork/bundle/1'?'fieldwork-workflow-bundle.json.gz':'fieldwork-workflow.json.gz';
   downloadBlob(name,await gzipText(text));}catch(error){toast(errorMessage(error),{tone:'failure'});}};$('#import-button').onclick=()=>$('#workflow-file').click();
+/** EACH IMPORT APPLIED, COUNTED on html[data-imported] (0.218): reading, validating and storing a file takes a moment
+ *  after it is chosen, and a test that pressed Run in that moment ran the workflow before it (rule-editor on Verify on
+ *  WebKit, 2026-12-06). Tests wait for the count to move (tests/import-workflow.mjs). */
+function markImported(){const html=document.documentElement;html.dataset.imported=String(Number(html.dataset.imported??0)+1);}
 $('#workflow-file').onchange=async e=>{let file=(control(e) as HTMLInputElement).files?.[0];if(!file)return;try{
   // A SEALED BACKUP (the export encryption audit) is opened first, with the open identity or a passphrase, and then goes the way a
   // plain file does. Known by its first bytes, not its name.
@@ -8064,7 +8070,7 @@ $('#workflow-file').onchange=async e=>{let file=(control(e) as HTMLInputElement)
   const parsed=JSON.parse(await readMaybeGzipped(file));
   // A PROJECT DOCUMENT comes in through the same control: a practitioner handed a file should not
   // have to know which of two buttons made it.
-  if((parsed as {schema?:string})?.schema===PROJECT_DOCUMENT_SCHEMA){await importProjectDocument(parsed);control(e).value='';return;}
+  if((parsed as {schema?:string})?.schema===PROJECT_DOCUMENT_SCHEMA){await importProjectDocument(parsed);markImported();control(e).value='';return;}
   const next=await importWorkflowDocument(parsed,validateWorkflow);
   // A WORKFLOW IMPORTED INTO A PROJECT JOINS IT (found 2026-12-04 while fixing Copilot's review of PR #20): a file naming a
   // project on this device but no key of its own takes one there, beside the project's other workflows, so its run
@@ -8072,7 +8078,7 @@ $('#workflow-file').onchange=async e=>{let file=(control(e) as HTMLInputElement)
   const projects=readProjects(),owner=next.projectId?projects.find(p=>p.id===next.projectId):undefined;
   if(owner&&!next.workflowKey){next.workflowKey=mintWorkflowKey(owner.id,projects);next.exampleId=undefined;}
   const persisted=change(w=>{replaceWorkflow(w,next);selected=next.nodes.find(n=>n.type==='output')?.id;},{requirePersistence:true});if(!persisted)throw new Error('Workflow could not be saved. The previous workflow is unchanged.');
-  if(owner&&next.workflowKey&&!owner.workflows.includes(next.workflowKey)){owner.workflows=[...owner.workflows,next.workflowKey];writeProjects(projects);renderProjectOptions();}discardPreviousRun();renderLibrary();flow?.fit();toast('Workflow imported. Run it to update results.');}catch(err){toast(errorMessage(err),{tone:'failure'});}control(e).value='';};
+  if(owner&&next.workflowKey&&!owner.workflows.includes(next.workflowKey)){owner.workflows=[...owner.workflows,next.workflowKey];writeProjects(projects);renderProjectOptions();}discardPreviousRun();renderLibrary();flow?.fit();markImported();toast('Workflow imported. Run it to update results.');}catch(err){toast(errorMessage(err),{tone:'failure'});}control(e).value='';};
 $('#geojson-file').onchange=async e=>{const file=(control(e) as HTMLInputElement).files?.[0];if(!file)return;try{if(file.size>5e6)throw new Error('GeoJSON file is too large (5 MB maximum).');const data=validateGeoJSON(JSON.parse(await file.text()));change(w=>{const n=w.nodes.find(n=>n.id===importNode);if(!n)throw new Error('Source node no longer exists.');updateParam(w,n.id,'data',data);});toast('Local geographic data loaded. Run to update results.');}catch(err){toast(errorMessage(err),{tone:'failure'});}control(e).value='';};
 /** A RASTER'S CELLS, WRITTEN AS A LIST, no data as null, as a receipt always wrote them: a typed array (2026-11-13) would
  *  otherwise be written as an object keyed "0", "1", ... */

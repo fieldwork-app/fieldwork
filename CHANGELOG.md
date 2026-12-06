@@ -3,6 +3,11 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.218.0 — In development
+
+- **Draft opens in under half a second.** On South London it took 2 to 3 seconds each time, because the high-resolution
+  scan of Snow's Map 2 was written into the page as text in two figures. The scan is still shown at full resolution.
+
 ## 0.217.0 — 2026-12-06
 
 - **Measure distance measures each point to the candidate it names**, if chosen under **Which candidate**: a column of

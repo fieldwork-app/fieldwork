@@ -1,4 +1,5 @@
 import {test,expect} from './fixtures.mjs';
+import {importWorkflow} from './import-workflow.mjs';
 import {compareLevelWorkflow} from './compare-level-workflow.mjs';
 import {openFixture} from './open-fixture.mjs';
 import {collectPageErrors} from './page-errors.mjs';
@@ -132,7 +133,7 @@ test('a published ruleset is read in the editor, and is not editable there',asyn
   await page.evaluate(()=>localStorage.clear());
   // compare-level-to-elevation on a small table since 2026-11-11, when Snow's extent rule retired (tests/compare-level-workflow.mjs).
   await page.goto('/?example=blank');
-  await page.locator('#workflow-file').setInputFiles({name:'compare.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(compareLevelWorkflow()))});
+  await importWorkflow(page,compareLevelWorkflow(),'compare.json');
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
 
@@ -178,7 +179,7 @@ test('writing rules for a pinned step keeps what is wired to it',async({page})=>
   await page.evaluate(()=>localStorage.clear());
   // compare-level-to-elevation on a small table since 2026-11-11, when Snow's extent rule retired (tests/compare-level-workflow.mjs).
   await page.goto('/?example=blank');
-  await page.locator('#workflow-file').setInputFiles({name:'compare.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(compareLevelWorkflow()))});
+  await importWorkflow(page,compareLevelWorkflow(),'compare.json');
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
 
