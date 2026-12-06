@@ -247,6 +247,35 @@ made.
   A rotated label's box is taller than its print, so the smallest is the measure that counts. Half width is the gallery's
   default. Whether a chart is drawn larger, or laid out full width by default, is the practitioner's decision.
 
+## Marked for the gallery, and picked in it, 2026-12-06
+
+The practitioner, 2026-12-06: *"we can add the gallery option, and when it's checked, marks inputs and outputs that can
+be harvested for galleries"*. Then *"That marking of assets should work for both cross-project and within project
+gallery"*, and *"During the render for gallery, we should then be able to pick which artifacts we want included,
+default is all."* Chosen with it: the marks are shown on the canvas and in the Inspector, and the gallery follows the
+write-up, so a figure left out of the write-up is not marked.
+
+**What was built:**
+
+- **Gallery under Writing towards.** It has no parts to fill, so it adds nothing to the outline.
+- **The marks.** Each time a workflow runs, the steps whose figure the gallery takes are worked out and kept in the
+  project, by workflow (`gallery` in the project file). Taken: a step with a note in the write-up whose figure is a
+  chart or a map, and a placed image an input brings in. Nothing is drawn to decide. `figureKindFor` answers from the
+  run what `figureFor` would draw, and `tests/gallery-marks.test.mjs` holds the two to the same answer for classic bars,
+  a chart drawn as on screen, a map, a table, a two-by-two and a step that published nothing.
+- **On the canvas and in the Inspector**, while Gallery is chosen. The Inspector says what is taken, or why not: left
+  out of the write-up, or not a chart or a map.
+- **Include** on each figure and picture of a gallery draft, all ticked to start. It is kept where a figure's place was
+  kept, on its line or left out, so a draft kept before means what it did.
+
+**Tried on South London** (`tests/a-gallery-of-figures.browser.mjs`): no mark before Gallery is chosen; after it, one
+mark on the open workflow's canvas for each figure the gallery shows from that workflow, and the marks kept in the
+project. A figure unticked is left out and stays out when the draft is drawn again.
+
+**Across projects: not built.** A project's marks now say which of its steps a gallery takes, without running it. A
+gallery across projects still needs the figures themselves. Running every example in one tab was measured above at
+2.7 GB, so they would be kept with each project or example, which has not been measured.
+
 ## Which time a timeline orders by, measured 2026-12-06
 
 There are three kinds of time in the record:

@@ -21,6 +21,9 @@ shown in a local build is not a claim that it has been published.
   chart, not the table behind it, and their note counts the marks drawn (Chart 0.28.2).
 - **The note for series together and for panels counts lines as lines.** It had counted every point as a bar (Chart
   0.28.2).
+- **Gallery under Writing towards.** With it chosen, each step whose figure a gallery takes is marked on the canvas and
+  in the Inspector. The marks are kept with the project after each run. In a gallery draft, **Include** picks the
+  figures, all of them to start.
 - **A heat map names a row with no value** *column* blank, and orders it with the rest (Chart 0.28.2).
 - **A draft shows a map as soon as it is drawn.** A draft opened before its maps were ready said *Drawing the map…* until
   its kind was changed.

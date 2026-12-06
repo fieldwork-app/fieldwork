@@ -66,7 +66,40 @@ test('Draft as Gallery: the figures alone, two to a row, each captioned and nami
   await expect(paper.locator(`.pub-figure[data-pub-note="${id}"]`)).toHaveClass(/pub-w-full/);
   await view.locator('[data-publication-kind]').selectOption('gallery');
   await expect(paper.locator(`.pub-figure[data-pub-note="${id}"]`)).toHaveClass(/pub-w-third/);
-  await expect(paper.locator(`.pub-figure[data-pub-note="${id}"] [data-pub-place] option`)).toHaveText(['On its own line','Left out of this product']);
+  // PICKED, ALL TO START (the practitioner, 2026-12-06: "we should then be able to pick which artifacts we want included,
+  // default is all"): every figure and picture ticked; one unticked is left out, and stays out when the draft is drawn again.
+  await expect(paper.locator('[data-pub-place]')).toHaveCount(0);
+  await expect(paper.locator('.pub-figure [data-pub-include]:not(:checked)')).toHaveCount(0);
+  await expect(paper.locator('.pub-figure [data-pub-include]')).toHaveCount(n);
+  await paper.locator(`.pub-figure[data-pub-note="${id}"] [data-pub-include]`).click();
+  await expect(paper.locator(`.pub-left-out[data-pub-note="${id}"]`)).toBeVisible();
+  await expect(figures).toHaveCount(n-1);
+  await view.locator('[data-publication-kind]').selectOption('publication');
+  await view.locator('[data-publication-kind]').selectOption('gallery');
+  await expect(paper.locator(`.pub-left-out[data-pub-note="${id}"] [data-pub-include]`)).not.toBeChecked();
+  await paper.locator(`.pub-left-out[data-pub-note="${id}"] [data-pub-include]`).click();
+  await expect(figures).toHaveCount(n);
+  // THE STEPS MARKED ARE THE STEPS THE GALLERY TAKES (the practitioner, 2026-12-06: Gallery under Writing towards marks
+  // what can be harvested, for a gallery within a project and across projects). For the open workflow: one mark on the
+  // canvas for each figure the gallery shows from it, none before Gallery is chosen, and the marks kept in the project.
+  const openName=(await page.locator('#workflow-select option:checked').textContent()).trim();
+  const fromOpen=await figures.locator('.pub-from').evaluateAll((els,name)=>els.filter(e=>e.textContent.includes(name)).length,openName);
+  expect(fromOpen,'the open workflow has a figure in the gallery').toBeGreaterThan(0);
+  await view.getByRole('button',{name:'Back to Notes'}).click();
+  await page.locator('[data-view="workflow"]').click();
+  await expect(page.locator('.react-flow__node [data-gallery-mark]')).toHaveCount(0);
+  await page.locator('[data-view="project"]').click();
+  await page.locator('#project-tab-this-button').click();
+  await page.locator('input[name="project-target-edit"][value="gallery"]').check();
+  await page.locator('#project-apply').click();
+  await page.locator('[data-view="workflow"]').click();
+  await expect(page.locator('.react-flow__node [data-gallery-mark]')).toHaveCount(fromOpen);
+  const kept=await page.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('fieldwork-projects-v1')||'[]')
+    .find(p=>p.targets?.includes('gallery'))?.gallery??{}).flat().length);
+  expect(kept,'the marks are kept in the project').toBeGreaterThanOrEqual(fromOpen);
+  // The Inspector says so on a marked step.
+  await page.locator('.react-flow__node:has([data-gallery-mark])').first().click();
+  await expect(page.locator('[data-gallery-mark]').filter({hasText:/^The gallery takes its (chart|map|picture)\.$/})).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 

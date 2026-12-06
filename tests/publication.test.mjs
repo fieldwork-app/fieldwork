@@ -264,11 +264,15 @@ test('a gallery lays figures out at half width by default, set per figure for th
   assert.doesNotMatch(html,/Cases by day/,'left out');
   assert.match(publicationMarkup({...base,kind:'sitrep-who',written},esc),/class="pub-figure pub-w-full pub-p-line"/,'not moved elsewhere');
 });
-test('a gallery offers a width and leaving out, not text running round a figure',()=>{
+test('a gallery offers a width and Include, ticked to start, not text running round a figure',()=>{
   const html=gallery({writable:true});
   assert.match(html,/data-pub-layout="map:description"/);
-  assert.match(html,/<option value="out"/);
-  assert.doesNotMatch(html,/<option value="beside"|<option value="left"|<option value="right"/);
+  // Picked, all to start (the practitioner, 2026-12-06): Include, kept as the place on its line or left out.
+  assert.equal((html.match(/<input type="checkbox" data-pub-include checked> Include/g)??[]).length,2);
+  assert.doesNotMatch(html,/data-pub-place|<option value="beside"|<option value="left"|<option value="right"/);
+  const out=gallery({writable:true,written:{[layoutKey('gallery','map:description')]:'half|out'}});
+  assert.match(out,/<input type="checkbox" data-pub-include> Include/);
+  assert.match(out,/is left out of this product/);
 });
 test('a gallery of a project with no chart or map says so',()=>{
   const html=publicationMarkup({title:'T',authors:[],date:'6 December 2026',notes:notes.slice(0,3),sourceOf:()=>undefined,

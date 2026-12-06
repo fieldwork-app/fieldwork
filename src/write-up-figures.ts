@@ -242,6 +242,21 @@ export function figureFor(nodeId:string,run:RunArtifacts|undefined,esc:Escape):s
   return chartFigure(output?.chart,esc);
 }
 
+/** WHAT A STEP'S FIGURE IS, WITHOUT DRAWING IT (experiment 244, 2026-12-06): `figureFor`'s own order, asked of the run
+ *  alone, so a gallery's marks can be kept after every run without drawing each chart and map off the page.
+ *  `chartDrawn` says whether the caller draws the step's chart as on screen, as `chartSvg` would; a drawing that then
+ *  fails falls back as `figureFor` does. `tests/gallery-marks.test.mjs` holds the two to the same answer. */
+export type FigureKind='two-by-two'|'chart'|'map'|'table';
+export function figureKindFor(nodeId:string,run:RunArtifacts|undefined,esc:Escape,chartDrawn?:(nodeId:string)=>boolean):FigureKind|null{
+  if(!run)return null;
+  const table=run.tables?.[nodeId],output=run.outputs?.find(o=>o.nodeId===nodeId);
+  if((table as unknown as {twoByTwo?:{kind?:string}}|undefined)?.twoByTwo?.kind==='two-by-two')return 'two-by-two';
+  if(output?.view==='bars'&&(chartDrawn?.(nodeId)||chartFigure(output.chart,esc)))return 'chart';
+  if(output?.view==='map')return 'map';
+  if(tableFigure(table,output?.label,esc,run.presentationOf?.(nodeId)))return 'table';
+  return chartFigure(output?.chart,esc)?'chart':null;
+}
+
 /** A TABLE AS CSV, its columns spelled as the table holds them and an unknown cell left empty, never written as zero.
  *  For the files attached to a draft (experiment 202, 2026-11-19), where a table too long to print goes. */
 export function tableCsv(table:DataTable,present?:TablePresentation):string{

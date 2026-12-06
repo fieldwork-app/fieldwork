@@ -19,7 +19,10 @@ const OUTLINES=(reportFormats as unknown as {outlines:Record<string,OutlineSlotD
 
 /** The targets a project can name: the publication and every declared format, by id, with the name shown. */
 export const TARGETS:readonly {id:string;label:string}[]=[{id:'publication',label:'Publication'},
-  ...(reportFormats.formats as {id:string;label:string}[]).map(f=>({id:f.id,label:f.label}))];
+  ...(reportFormats.formats as {id:string;label:string}[]).map(f=>({id:f.id,label:f.label})),
+  // A GALLERY (experiment 244; the practitioner, 2026-12-06): checked, the steps whose figures it takes are marked. It has
+  // no outline of parts to fill, so it adds none.
+  {id:'gallery',label:'Gallery'}];
 export const isTarget=(id:unknown):id is string=>TARGETS.some(t=>t.id===id);
 
 export interface OutlineSlot {
@@ -75,7 +78,8 @@ export function projectOutline(targets:readonly string[],notes:readonly Note[],w
     slot.byTarget[target]={heading:decl.heading,length:decl.length};
   }
   const slots=order.map(r=>byRole.get(r)!);
-  const coverage=chosen.map(target=>{const mine=slots.filter(s=>s.byTarget[target]);
+  // A target with no parts to fill (a gallery) has no coverage to report.
+  const coverage=chosen.filter(target=>(OUTLINES[target]??[]).length).map(target=>{const mine=slots.filter(s=>s.byTarget[target]);
     return {target,label:TARGETS.find(t=>t.id===target)!.label,filled:mine.filter(s=>s.filled>0).length,of:mine.length};});
   return {slots,coverage};
 }

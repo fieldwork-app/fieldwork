@@ -35,6 +35,10 @@ export const ROLES=reportFormats.roles as unknown as Record<string,RoleDeclarati
 export const FORMATS=reportFormats.formats as unknown as ReportFormat[];
 /** A GALLERY (experiment 244, 2026-12-06): the project's charts and maps only, each with its caption and workflow. */
 export const GALLERY='gallery';
+/** WHAT A GALLERY TAKES: a chart or a map, never a table or a two-by-two. The one rule for the gallery a draft lays out and
+ *  for the marks a project keeps of it (the practitioner, 2026-12-06: marked for the gallery within a project and across
+ *  projects alike). */
+export const galleryTakes=(kind:string|undefined|null):boolean=>!!kind&&kind!=='table'&&kind!=='two-by-two';
 export const PRODUCT_KINDS:readonly {kind:ProductKind;label:string}[]=[{kind:'publication',label:'Publication'},
   {kind:GALLERY,label:'Gallery'},...FORMATS.map(f=>({kind:f.id,label:f.label}))];
 export const isProductKind=(v:unknown):v is ProductKind=>PRODUCT_KINDS.some(k=>k.kind===v);
@@ -194,7 +198,11 @@ export function publicationParts(input:PublicationInput,esc:Escape):PublicationP
     const places=kind===GALLERY?PLACES.filter(([v])=>v==='line'||v==='out'):PLACES;
     const tools=input.writable&&id?`<div class="pub-layout" data-pub-layout="${esc(id)}">`
       +`<label>Width <select data-pub-width>${WIDTHS.map(([v,l])=>`<option value="${v}"${v===width?' selected':''}>${l}</option>`).join('')}</select></label>`
-      +`<label>Place <select data-pub-place>${places.map(([v,l])=>`<option value="${v}"${v===place?' selected':''}>${l}</option>`).join('')}</select></label></div>`:'';
+      // A GALLERY'S FIGURES ARE PICKED, all of them to start (the practitioner, 2026-12-06: *"we should then be able to pick
+      // which artifacts we want included, default is all"*): Include, kept as the place it always was, on its line or out.
+      +(kind===GALLERY
+        ?`<label><input type="checkbox" data-pub-include${place==='out'?'':' checked'}> Include</label></div>`
+        :`<label>Place <select data-pub-place>${places.map(([v,l])=>`<option value="${v}"${v===place?' selected':''}>${l}</option>`).join('')}</select></label></div>`):'';
     // LEFT OUT OF THIS PRODUCT: nothing where it cannot be kept or printed; a slim line with its controls where it can, to bring it back.
     if(place==='out')return tools?`<div class="pub-left-out" data-pub-note="${esc(id!)}">${tools}<p>${esc(/<strong>([^<]*)<\/strong>\s*<strong>([^<]*)<\/strong>/.exec(inner)?.[2]?.replace(/\.$/,"")||'A figure')} is left out of this product.</p></div>`:'';
     return `<${tag} class="${extra} pub-w-${width} pub-p-${place}"${id?` data-pub-note="${esc(id)}"`:''}>${tools}${inner}</${tag}>`;};
@@ -294,7 +302,7 @@ export function publicationParts(input:PublicationInput,esc:Escape):PublicationP
       if(note.kind==='derived'&&fnOf(note)==='source')return false;
       const figure=input.figureOf(note)??'',kind=/data-figure="([a-z-]+)"/.exec(figure)?.[1];
       // A PICTURE SOMEBODY PUT IN THEIR NOTE is a visual product too.
-      return figure.includes('data-note-image=')||(!!kind&&kind!=='table'&&kind!=='two-by-two');}),input.workflowOf??input.sourceOf);
+      return figure.includes('data-note-image=')||galleryTakes(kind);}),input.workflowOf??input.sourceOf);
     const from=(names:readonly string[])=>{const all=names.map(esc).join('; ');
       // A name that is a question ends on its own mark.
       return names.length?`<p class="pub-from">Workflow${names.length>1?'s':''}: ${all}${/[.?!]$/.test(all)?'':'.'}</p>`:'';};

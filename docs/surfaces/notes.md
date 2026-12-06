@@ -121,7 +121,13 @@ Both are optional and read **unstated** until answered. A note on your own data,
 ## The outline: what the project is writing towards
 
 A project names what it is writing towards, with its question: in **New project**, or later on the **Project** tab
-under **Writing towards**. One or more: a publication, a situation report, a surveillance report. None yet is fine.
+under **Writing towards**. One or more: a publication, a situation report, a surveillance report, a gallery. None yet
+is fine.
+
+**Gallery** has no parts to fill. With it chosen, each step whose figure the gallery takes is marked **Gallery** on the
+canvas, and its Inspector says what the gallery takes from it: its chart, its map or its picture. A chart or map left out
+of the write-up is not taken, and the Inspector says so. The marks are worked out each time a workflow runs and kept
+with the project, so they travel in every backup.
 
 Once one is named, Notes opens on its **outline**: every part those products need, in reading order. Each part says:
 
@@ -213,7 +219,8 @@ part one format has and another does not is named on screen, not lost.
 
 **A gallery** shows the project's charts and maps and nothing else but the title. Each figure is numbered, its note is
 its caption, and the workflow it came from is named under it. Tables are left out. Figures start at half width, two to
-a row; each can be made wider or narrower, or left out.
+a row; each can be made wider or narrower. Every figure is included to start: untick **Include** above one to leave it
+out, and tick it again to bring it back.
 
 **Each figure and table has a width and a place**, set above it:
 

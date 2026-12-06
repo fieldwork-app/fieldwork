@@ -1992,3 +1992,6 @@ details.two-by-two-tests-fold{margin-top:12px}details.two-by-two-tests-fold>summ
 .network-list button[aria-pressed=true]{font-weight:600;background:var(--surface-tint)}
 .network-selected{margin:0;font-size:15px}
 @media (max-width:760px){.network-body{flex-direction:column}.network-side{flex-basis:auto}}
+
+/* A GALLERY MARK ON A CANVAS STEP (experiment 244, 2026-12-06): what a gallery takes, while the project writes towards one. */
+.node-gallery{margin-left:auto;align-self:flex-start;font-size:14px;font-weight:600;line-height:20px;padding:0 6px;color:var(--green);background:var(--surface-raised-1);border:1px solid var(--green);border-radius:4px;white-space:nowrap}

@@ -111,13 +111,13 @@ import {partsTable,partsTableMarkup} from './map-parts-table.js';
 import {TARGETS,projectOutline,outlineMarkup,slotsForNote} from './outline.js';
 import {planView,planMarkup,openPlanDialog,withPart,markedComplete,unmarked,type Plan} from './plan.js';
 import {auditTarget,openAuditDialog} from './notes-audit.js';
-import {publicationParts,mapImageVisual,promptFor,PRODUCT_KINDS,isProductKind,layoutKey,defaultLayout,type ProductKind,type PublicationInput,type AttachableTable} from './publication.js';
+import {publicationParts,mapImageVisual,galleryTakes,promptFor,PRODUCT_KINDS,isProductKind,layoutKey,defaultLayout,type ProductKind,type PublicationInput,type AttachableTable} from './publication.js';
 import {CHAIN_COLUMNS} from './transmission-chains.js';
 import {boxInside,composeInset,insetWidth,focusDiameter} from './map-inset.js';
 import {notesPanel,openNoteDialog,noteKey} from './notes-ui.js';
 // THE WRITE-UP IS THE PROJECT'S. A run contributes its notes to a store the Notes tab reads
 // across every workflow of the project, rather than the tab reading the open run alone.
-import {figureFor,describedNode,tableCsv,tableRowCount} from './write-up-figures.js';
+import {figureFor,figureKindFor,describedNode,tableCsv,tableRowCount} from './write-up-figures.js';
 import type {InspectorKit,OwnInspector,StepKit} from './inspector-kit.js';
 import {setFigureWords,figureWordsOf,fillWords,figureWords} from './figure-words.js';
 import {tableInspector,type TableKit} from './data-table-ui.js';
@@ -192,7 +192,7 @@ import {contentHash} from './project-files.js';
 import {projectDocument,readProjectDocument,workflowOfProject,unbundledReferences,PROJECT_DOCUMENT_SCHEMA} from './project-document.js';
 import {openPackageDialog} from './package-ui.js';
 import {syncProjectManifest} from './project-manifest.js';
-import {withDictionary,BUILT_IN_PROJECTS,WORKFLOW_LABELS,projectOfWorkflow,projectById,siblingAreas,newProject,validateProject,siblingInputs,payloadDigest,tableDataKey,dataPayloadKey,INLINE_DATA_LIMIT,areaPayloadKey,searchPayloadKey,appraisalPayloadKey,payloadsOf,heldPayloadsOf,reconcilePayloadRefs,assignPayloadRefs,dehydrateWorkflow,hydrateWorkflow,projectSafety,unexportedWork,exportPredatesWork,type Project,type ProjectWork} from './project.js';
+import {type GalleryMark,withDictionary,BUILT_IN_PROJECTS,WORKFLOW_LABELS,projectOfWorkflow,projectById,siblingAreas,newProject,validateProject,siblingInputs,payloadDigest,tableDataKey,dataPayloadKey,INLINE_DATA_LIMIT,areaPayloadKey,searchPayloadKey,appraisalPayloadKey,payloadsOf,heldPayloadsOf,reconcilePayloadRefs,assignPayloadRefs,dehydrateWorkflow,hydrateWorkflow,projectSafety,unexportedWork,exportPredatesWork,type Project,type ProjectWork} from './project.js';
 import {mountPanelLayout} from './panel-layout.js';
 import {newMapOutput,mapEvidence,withoutLeftOutAreas} from './map-output.js';
 import {newTableOutput,pointTableMarkup,pointTableEvidence,pointTableColumns} from './table-output.js';
@@ -744,6 +744,57 @@ function rememberRunNotes(ran:Workflow,run:WorkflowRun):void{
     localStorage.setItem(WRITE_UP_STORE,
       JSON.stringify(recordEntry(readWriteUpStore(),entry,project?.workflows)));
   }catch{/* Storage may be full. The run stands; the write-up shows this workflow from memory. */}
+  keepGalleryMarks(key,galleryMarksFor(key,ran,run,entry),project);
+}
+/** WHETHER A STEP'S CHART IS DRAWN AS ON SCREEN, asked without drawing it: the one test `chartSvgOf` makes before it
+ *  draws, and the one a gallery's marks make (experiment 244). A transmission tree is drawn; so is any chart Chart draws
+ *  with Vega-Lite, an estimate with its interval, panels, or a form that draws every row. Classic bars are drawn here by
+ *  `chartFigure`. */
+function chartDrawable(held:{run:WorkflowRun; workflow:Workflow},nodeId:string):boolean{
+  const output=held.run.outputs?.find(o=>o.nodeId===nodeId) as unknown as {kind?:string;tree?:unknown;chart?:import('./results.js').ChartSummary}|undefined;
+  const node=held.workflow.nodes.find((n):n is WorkflowNode<'chart_output'>=>n.id===nodeId&&n.type==='chart_output');
+  if(!output||!node)return false;
+  if(output.kind==='transmission-tree'&&output.tree)return true;
+  if(!(output.chart?.bins?.length||output.chart?.points))return false;
+  return chartRenderer(node.params)==='vega-lite'||!!output.chart.interval||!!output.chart.panels?.length||!!output.chart.points;
+}
+/** WHAT A GALLERY TAKES FROM ONE RUN (the practitioner, 2026-12-06: *"when it's checked, marks inputs and outputs that can
+ *  be harvested for galleries"*, then *"That marking of assets should work for both cross-project and within project
+ *  gallery"*). A step is taken where the write-up holds a note for it and its figure is a chart or a map, by the
+ *  gallery's own rule; a placed image an input brings in is taken as the gallery takes it. Nothing is drawn to decide. */
+function galleryMarksFor(key:string,ran:Workflow,run:WorkflowRun,entry:WriteUpEntry):GalleryMark[]{
+  const held={run,workflow:ran},noted=new Set<string>();
+  for(const note of entry.machined)if('nodeId' in note&&note.nodeId&&describedNode(note.id))noted.add(note.nodeId);
+  for(const note of entry.derived)if('nodeId' in note&&note.nodeId&&!('fn' in note&&note.fn==='source'))noted.add(note.nodeId);
+  const marks:GalleryMark[]=[];
+  for(const node of ran.nodes){
+    const label=typeof node.params.label==='string'&&node.params.label.trim()?{label:node.params.label.trim()}:{};
+    if(node.type==='map_image_input'){
+      if(mapImageVisual(node as WorkflowNode<'map_image_input'>,key,ran.name||key,esc))marks.push({node:node.id,figure:'image',...label});
+      continue;}
+    if(!noted.has(node.id))continue;
+    const kind=figureKindFor(node.id,run,esc,id=>chartDrawable(held,id));
+    if(galleryTakes(kind))marks.push({node:node.id,figure:kind as 'chart'|'map',...label});
+  }
+  return marks;
+}
+/** The marks of each workflow run here, for a project this device cannot write to (a built-in one) as well. */
+const liveGalleryMarks=new Map<string,GalleryMark[]>();
+function keepGalleryMarks(key:string,marks:GalleryMark[],project:Project|undefined):void{
+  liveGalleryMarks.set(key,marks);
+  if(!project||!readProjects().some(p=>p.id===project.id))return;
+  const stored=readProjects();
+  const was=stored.find(p=>p.id===project.id)!;
+  if(JSON.stringify(was.gallery?.[key]??[])===JSON.stringify(marks))return;
+  const gallery={...(was.gallery??{})};
+  if(marks.length)gallery[key]=marks;else delete gallery[key];
+  const {gallery:_,...rest}=was;void _;
+  writeProjects(stored.map(p=>p.id===was.id?{...rest,...(Object.keys(gallery).length?{gallery}:{})}:p));
+}
+/** The steps of this workflow a gallery takes, and how: from this session's run, else as the project keeps them. */
+function galleryMarksOf(key:string|undefined):GalleryMark[]|undefined{
+  if(!key)return undefined;
+  return liveGalleryMarks.get(key)??projectOfWorkflow(key,allProjects())?.gallery?.[key];
 }
 /** Stable over a template's shape: the nodes it has and how they are wired. A label or a
  *  coordinate changing is not worth interrupting anybody for; a workflow gaining two halves is. */
@@ -1706,7 +1757,26 @@ function tableNodeSubtitle(p:WorkflowNode<'table_input'>['params']):string{
 function tableNodeColumns(p:WorkflowNode<'table_input'>['params']):string|undefined{
   return p.wide||!p.keys.length?undefined:fittedNames(p.keys,` \u2192 ${p.valueField}`).full;
 }
-function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=tableNodeSubtitle(n.params);const every=tableNodeColumns(n.params);if(every)d.more=`Columns: ${every}`;d.detail=n.params.data.rows.length?recordsSaid(declaredWide(n.params.data,n.params.wide)):'Choose a file in Configure\u2026';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · on the WGS84 ellipsoid`;}if(n.type==='appraised_works_table'){d.subtitle=MART_NAMES[n.params.mart]??'Choose which summary in Configure\u2026';}return d;}
+function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=tableNodeSubtitle(n.params);const every=tableNodeColumns(n.params);if(every)d.more=`Columns: ${every}`;d.detail=n.params.data.rows.length?recordsSaid(declaredWide(n.params.data,n.params.wide)):'Choose a file in Configure\u2026';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · on the WGS84 ellipsoid`;}if(n.type==='appraised_works_table'){d.subtitle=MART_NAMES[n.params.mart]??'Choose which summary in Configure\u2026';}const mark=galleryMarkOf(n.id);if(mark)d.gallery=`In the gallery: its ${GALLERY_WORDS[mark.figure]}`;return d;}
+/** WHAT A GALLERY MARK SAYS, in a reader's words. */
+const GALLERY_WORDS:Record<GalleryMark['figure'],string>={chart:'chart',map:'map',image:'picture'};
+/** THE MARK ON A STEP, while the project is writing towards a gallery (the practitioner, 2026-12-06): shown on the canvas
+ *  and in the Inspector, never while the gallery is not chosen. */
+const writingTowardsGallery=()=>!!projectNow()?.targets?.includes('gallery');
+function galleryMarkOf(nodeId:string):GalleryMark|undefined{
+  return writingTowardsGallery()?galleryMarksOf(storageKey(workflow))?.find(m=>m.node===nodeId):undefined;
+}
+/** THE INSPECTOR'S GALLERY LINE: what the gallery takes from this step, or why it takes nothing, where a reader would ask. */
+function galleryInspectorLine(n:WorkflowNode):string{
+  if(!writingTowardsGallery())return '';
+  const mark=galleryMarkOf(n.id);
+  if(mark)return `<p class="standard-result" data-gallery-mark="${mark.figure}">The gallery takes its ${GALLERY_WORDS[mark.figure]}.</p>`;
+  if(!['chart_output','map_output','map_image_input'].includes(n.type))return '';
+  if(!galleryMarksOf(storageKey(workflow)))return '<p class="standard-result">Run the workflow to see whether the gallery takes this step.</p>';
+  if(n.type!=='map_image_input'&&!inWriteUp(n.params as {section?:string}))
+    return '<p class="standard-result">Left out of the write-up, so the gallery does not take it.</p>';
+  return `<p class="standard-result">The gallery does not take it: ${n.type==='map_image_input'?'no picture is placed':'its figure is not a chart or a map'}.</p>`;
+}
 function runEvidenceText(){return result?result.receipts.map(receiptText).join('\n\n')+(result.provenanceN3?'\n\n# WORKFLOW, WIDGET AND REFERENCE PROVENANCE (recorded metadata, not rule premises)\n'+result.provenanceN3:''):'';}
 // A DECLARATION NODE STATES FACTS AND INFERS NOTHING, which is a third kind and not a rule with
 // an empty conclusion list. Added 2026-10-31 with `study_design`: without it a declaration fell
@@ -2396,6 +2466,8 @@ function renderInspector(){
   // NO COORDINATE REFERENCE SYSTEM IN THE INSPECTOR (the practitioner, 2026-11-28): WGS84 is the default every step
   // stores, a step using another names it, and it is shown in Configure (config-dialog.ts, SPATIAL_REFERENCE).
   // A map can always take another point layer: there is no mode in which it cannot draw points.
+  const galleryLine=galleryInspectorLine(n);
+  if(galleryLine)content+=standardSection('Gallery',galleryLine);
   if(standard){
     // MANUAL · EVIDENCE · VERSION, the same three on every standard step, then the actions.
     const identity=widgetIdentity(n.type);
@@ -5393,8 +5465,7 @@ function renderNotesView(){
     if(tree?.kind==='transmission-tree'&&tree.tree&&node)return treeSvg(tree.tree,esc,fillWords(node.params.chartTitle,figureWords())||'');
     // EVERY ROW A MARK is drawn too (experiment 244, 2026-12-06): a form that draws its rows has points, not bins, and
     // reached the write-up as the table behind it.
-    if(!(output?.chart?.bins?.length||output?.chart?.points)||!node)return null;
-    if(chartRenderer(node.params)!=='vega-lite'&&!output.chart.interval&&!output.chart.panels?.length&&!output.chart.points)return null;
+    if(!chartDrawable(held,nodeId)||!output?.chart||!node)return null;
     const key=`${held.run.runId}:${nodeId}`,drawn=notesChartSvg.get(key);
     if(drawn!==undefined)return drawn||null;
     notesChartSvg.set(key,'<p class="muted">Drawing the chart\u2026</p>');
@@ -5645,7 +5716,8 @@ function openPublication(input:PublicationInput,keep:(key:string,text:string)=>R
     }
     const tools=target.closest<HTMLElement>('[data-pub-layout]');
     if(tools){
-      const width=tools.querySelector<HTMLSelectElement>('[data-pub-width]')!.value,place=tools.querySelector<HTMLSelectElement>('[data-pub-place]')!.value;
+      const width=tools.querySelector<HTMLSelectElement>('[data-pub-width]')!.value,include=tools.querySelector<HTMLInputElement>('[data-pub-include]');
+      const place=include?(include.checked?'line':'out'):tools.querySelector<HTMLSelectElement>('[data-pub-place]')!.value;
       const fallback=defaultLayout(kind);
       const kept=keep(layoutKey(kind,tools.dataset.pubLayout!),width===fallback.width&&place===fallback.place?'':`${width}|${place}`);
       if(!kept){toast('That could not be kept on this device.',{tone:'failure'});return;}

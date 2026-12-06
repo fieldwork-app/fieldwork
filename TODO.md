@@ -521,7 +521,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      ([244](docs/experiments/244-a-gallery-of-a-projects-figures.md)): 13 workflows from the examples' own data, 19
      figures, three note defects repaired in Chart 0.28.2. Open: South London's comparison chart is titled "Chart" (its
      example's label), the print in a half-width chart is 3.7 to 7 px (the practitioner's decision), and its repository
-     is not decided. The audit of exercised and unexercised widget features (below); strata in
+     is not decided. **Gallery marks** (the practitioner, 2026-12-06): Gallery under Writing towards marks what a gallery
+     takes, on the canvas and in the Inspector, kept in the project; Include picks figures in the draft (done
+     2026-12-06, [244](docs/experiments/244-a-gallery-of-a-projects-figures.md)). A gallery across projects reads the marks;
+     laying one out still needs each project's figures kept, not measured. The audit of exercised and unexercised widget features (below); strata in
      Oswego's, MERS's and Salmonella's own workflows; the Sierra Leone heat map, measles by district and month (below);
      the Botswana walkthrough; Edit records out of Data quality; Safari's wheel in a detached manual while a dialog is
      open (below). **Synthetic data, explored for a data-quality worked example** (the practitioner, 2026-12-05: *"Add
