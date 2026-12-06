@@ -527,7 +527,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      ways, Reachable junctions along the streets and Travel time over ground over the Malaria Atlas Project's walking
      surface, and where the two disagree. Written as an experiment before anything is built; the network source's
      licence, the surface's and the walking speed stated first; no download without asking. Experiment 231 set the two
-     against each other as alternatives and measured neither.
+     against each other as alternatives and measured neither. **MeSH beside free text in the literature search** (the
+     practitioner, 2026-12-06: *"For literature workflow is it better to construct search terms using MeSH?"*, then
+     *"Batch MeSH with 0.219"*): a concept's MeSH descriptor beside its free-text terms, searched by Europe PMC and
+     PubMed Central, free text alone for OpenAlex and Crossref; each source's exact query shown before sending, as now.
+     The descriptor chosen from Map terms to vocabulary's Wikidata lookup, where Wikidata records one (how often it does
+     is unchecked). Indexing lags and preprints carry no headings, so free text stays. Recorded with
+     [232](docs/experiments/232-terms-looked-up-and-appraised.md).
   8. **0.220, disease models** (*"let's explore our options, go back to experiment"*): experiment 220 reopened with 236
      (item 1 below).
   9. **0.221:** Nigeria's microplanning (item 4 below). **0.222:** London ozone's regression, Snow's deaths per house,
