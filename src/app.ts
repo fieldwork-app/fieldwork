@@ -1,7 +1,7 @@
 // THE KERNEL, loaded before anything runs, so code shared with workers finds the page's instance (kernel-handle.ts).
 import './kernel.js';
 import {metresEast} from './earth.js';
-import {MAX_GROUND_LAYERS,groundPort,isGroundPort,MAX_LINE_LAYERS,linesPort} from './core.js';
+import {MAX_GROUND_LAYERS,groundPort,isGroundPort,linesPort} from './core.js';
 import {escapeHtml as esc} from './html-escape.js';
 import {noteImageDigest,noteImageFigure,noteImageKey,readNoteImagePayload,type NoteImage} from './note-image.js';
 import {openChangelog} from './changelog-ui.js';
@@ -1305,7 +1305,7 @@ function layerPortFor(w:Workflow,source:WorkflowNode,target:WorkflowNode<'map_ou
   }
   if(type==='lines'&&target.type==='map_output'){
     const next=(target.params.linesInputCount??1)+1;
-    if(next<=MAX_LINE_LAYERS){target.params.linesInputCount=next;return linesPort(next-1);}
+    target.params.linesInputCount=next;return linesPort(next-1);
   }
   if(type==='polygons'&&target.type==='map_output'){
     const next=(target.params.polygonInputCount??1)+1;

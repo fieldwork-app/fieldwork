@@ -188,7 +188,8 @@ export async function runGroupTable(ctx:StepContext<'group_table'>):Promise<unkn
       +(result.blankKeys?`; ${result.blankKeys.rows} row${result.blankKeys.rows===1?'':'s'} with a blank ${node.params.by.join(' or ')}, totalled as a group of ${result.blankKeys.rows===1?'its':'their'} own`:'')
       +(result.nearKeys?`; ${result.nearKeys.map(n=>n.map(x=>`“${x}”`).join(' and ')).join(', ')} differ only in capitals or spaces and were totalled apart`:''),
     groups:result.groups,collapsedFrom:result.collapsedFrom,
-    dropped:result.dropped,gaps:result.gaps} as unknown as Receipt);
+    dropped:result.dropped,gaps:result.gaps,
+    ...(result.blankKeys?{blankKeys:result.blankKeys}:{}),...(result.nearKeys?{nearKeys:result.nearKeys}:{})} as unknown as Receipt);
   return value;
 }
 

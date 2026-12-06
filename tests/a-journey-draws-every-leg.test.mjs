@@ -42,3 +42,18 @@ test('a map\'s count of line layers is checked', ()=>{
   const w=workflow();w.nodes.find(n=>n.id==='map').params.linesInputCount=0;
   assert.throws(()=>core.validateWorkflow(w),/line layers/);
 });
+
+// NO LIMIT ON LINE LAYERS (the practitioner, 2026-12-06: "Make it have no limit"). Six had been copied from the polygon
+// layers without a decision.
+test('a map takes as many line layers as are connected, each drawn', async()=>{
+  const map={id:'map',type:'map_output',x:0,y:0,params:{label:'M',linesInputCount:9}};
+  assert.equal(core.nodeInputs(map).filter(([,t])=>t==='lines').length,9);
+  const w=workflow();const legs=[];
+  for(let i=0;i<9;i++){legs.push(pts(`o${i}x`,`From ${i}`,[P(`a${i}`,[31+i*0.01,2],'1')]),pts(`d${i}x`,`To ${i}`,[P(`b${i}`,[31+i*0.01,2.1],'1')]),dist(`m${i}`,`Leg ${i}`));}
+  w.nodes=[...legs,{...map}];
+  w.edges=Array.from({length:9},(_,i)=>[{id:`p${i}`,from:`o${i}x`,to:`m${i}`,port:'points'},{id:`c${i}`,from:`d${i}x`,to:`m${i}`,port:'candidates'},
+    {id:`l${i}`,from:`m${i}`,to:'map',port:i?`lines_${i+1}`:'lines'}]).flat();
+  core.validateWorkflow(w);
+  const run=await core.executeWorkflow(w,async()=>[]);
+  assert.equal(run.outputs.find(o=>o.nodeId==='map').lines.length,9);
+});

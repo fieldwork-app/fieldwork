@@ -321,7 +321,8 @@ No times: no crossing time or bus time is in a workflow yet, and no speed is ass
 **Gaps the trials met, each fixed in its widget** (release in brackets):
 
 - **Map drew one line layer** (Map 0.54.0). Road legs and straight legs are two Measure distance results; a map took
-  one. It now takes up to six. Six copies the polygon layers' limit and is not yet decided with the practitioner
+  one. It took up to six, copied from the polygon layers' limit without a decision; on 2026-12-06 the practitioner said
+  *"Make it have no limit"*, and it takes as many as are connected
   ([limits outside the ledger](../audits/limits-outside-the-ledger.md)).
 - **Table read the distances as a wide table** (Measure distance 0.11.0). Its header named a column after a pin's
   `on_imagery` value, *not yet checked*. The distances table is now keyed by `point_id`, and a table with a unique

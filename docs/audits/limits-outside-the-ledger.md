@@ -176,6 +176,13 @@ records inside a 1,000-vertex outline (`parseFacilityRecords`), Node 22, 2026-12
 facilities are points, and the map was measured with 250,000 points in 0.213 (drawn in 23.8 s, 1.5 GB). The sources
 themselves were not pushed: an Overpass answer or a country export of that size was not fetched.
 
+### 2026-12-06: `MAX_LINE_LAYERS` removed
+
+Map 0.54.0 gave a map several line inputs and copied the polygon layers' limit of six, with no decision behind it. The
+practitioner, 2026-12-06: *"Make it have no limit"*. A map takes as many line layers as are connected
+(`tests/a-journey-draws-every-leg.test.mjs`: nine drawn, failed first at six). A map's whole count of layers is still
+held by `MAX_MANAGED_LAYERS` (24), unchanged.
+
 ## Capacity and time limits
 
 | Limit | File | Value | At the limit | Origin |
@@ -195,7 +202,7 @@ themselves were not pushed: an Overpass answer or a country export of that size 
 | `MAX_BUFFER_M` | area-buffer.ts | 50 km | Refuses | Chosen; raised from 5 km, 2026-10-12 |
 | `MAX_POLYGON_LAYERS` | polygon-layers.ts | 6 | Refuses | Chosen, 2026-11-13 |
 | `MAX_AREA_INPUTS` | core.ts | 6 | No more ports; says so | Copies `MAX_POLYGON_LAYERS` |
-| `MAX_LINE_LAYERS` | core.ts | 6 | No more ports; validation refuses | Copies `MAX_POLYGON_LAYERS`, 2026-12-06, where a map had one line input; not yet decided with the practitioner |
+| `MAX_LINE_LAYERS` | core.ts | | | Copied `MAX_POLYGON_LAYERS` (6), 2026-12-06; removed the same day (below) |
 | `MAX_RASTER_LAYERS` | raster-panels.ts | 4 | No more ports; validation refuses | Chosen, 2026-11-13 |
 | `MAX_GROUND_LAYERS` | core.ts | 4 | No more ports; validation refuses | Chosen |
 | `MAX_MANAGED_LAYERS` | map-layer-list.ts | 24 | Refuses; says to split the map | Chosen, no comment |

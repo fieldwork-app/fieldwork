@@ -17,7 +17,7 @@ shown in a local build is not a claim that it has been published.
 - **A paper's tables and figures are read with its text.** In Appraise works, each table and figure is a part of its
   own after the section that holds it, its caption and notes paragraphs a passage can be kept from, a table's cells
   drawn as rows. A figure's image is not fetched; a link opens the article at Europe PMC (0.6.0).
-- **A map draws several line layers.** Up to six, such as the routes along the streets and the straight lines for the
+- **A map draws several line layers.** As many as are connected, such as the routes along the streets and the straight lines for the
   same pairs, each keyed and listed on its own (Map 0.54.0). Measure distance's table is one row for each point, keyed
   by `point_id`, and Table shows its columns as they are (0.11.0).
 - **A street network read from an extract keeps the margin** around the study area, as a download does. A bridge over a

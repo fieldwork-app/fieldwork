@@ -415,7 +415,7 @@
    "changes": [
     {
      "kind": "added",
-     "description": "A map takes up to six line layers, each from a line layer or a Measure distance result, so the routes along the streets and the straight lines for the same pairs draw on one map, each keyed and listed on its own. A Measure distance result connected to a map that already has its line input taken goes to the next one."
+     "description": "A map takes as many line layers as are connected, each from a line layer or a Measure distance result, so the routes along the streets and the straight lines for the same pairs draw on one map, each keyed and listed on its own. A Measure distance result connected to a map that already has its line input taken goes to the next one."
     }
    ],
    "breaking": false,
