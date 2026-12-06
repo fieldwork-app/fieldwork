@@ -419,6 +419,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      (https://krc.co.ke/train-fares/). No published timetable found for the Dakar ferries. Not read: the TUMI hub (timed
      out), Transitland (403), any feed's own files. Next, if wanted: the Kampala GTFS zip (size not stated) and
      Kinshasa_GTFS.zip (1.35 MB), each asked before downloading.
+     **Downloaded 2026-12-06** with the practitioner's leave, to ~/Downloads/FieldWork: Kampala's `GTFS.zip` (2,288,313
+     bytes, sha256 c9471c3d…339e; Transport for Cairo, 397 routes of 14-seater taxis and buses, 1,242 stops, frequencies
+     and shapes, calendar 2019-10-10 to 2020-09-29; its `LICENSE_CC-BY-3.0` is the CC BY 3.0 legal code) and Kinshasa's
+     `Kinshasa_GTFS.zip` (1,410,968 bytes, sha256 0c47493f…61e0a7; GoMetro, 274 routes, 3,335 stops, frequencies, fares
+     and shapes, calendar 2020-01-31 to 2022-02-28, no feed_info and no licence). Both are frequency-based: routes and
+     headways, not timetables. Not done: how Fieldwork reads a feed, whether as a way into Street network or a widget of
+     its own, examined against the widgets first.
      **An extract read in pieces** (the practitioner, 2026-12-05: *"Put it on 0.216"*). Geofabrik's Africa .osm.pbf,
      7.96 GB, over a square box of the DRC and South Sudan, failed with "The file could not be read": Street network
      reads the file whole (`file.arrayBuffer()` in network-input-ui.ts) and copies it into the street engine, whose
@@ -479,7 +486,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      2026-12-05: *"use case should be non-health as many times, health crises arise from non-health causes: conflict
      zones, commerce/trade, migration flows, disasters (natural and man-made)"*), and its open questions are found by
      trying (*"we will find out because it is an experiment"*).
-  6. **0.218, worked examples, deeper.** **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
+     **Done 2026-12-06** (0.217): every trial run as a workflow in the street networks example, pinned at a317291 (nine
+     workflows): the letter's two journeys, Bunia to Ntoroko, the landings no dataset holds, the Wanseko ferry and the
+     Albert Nile, each journey's legs added up; Street network 0.18.0 builds a network from a line layer for the water.
+     Findings in [243](docs/experiments/243-routes-over-water-from-local-knowledge.md). **Moved to 0.218** (the
+     practitioner, 2026-12-06: *"Move 2 and 7 to next batch"*): checking every pin on imagery, and the reports written up
+     as authored notes.
+  6. **0.218, worked examples, deeper.** **From 0.217:** each pin in the street networks example checked on imagery, and
+     experiment 243's reports written up as authored notes (humans write them; the example's README lists the citations
+     and facts). **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
      example just for visualizations, e.g., vega-lite examples ... This will also help improve and expand the
      repertoire of our chart widget"*): Vega-Lite's example gallery (https://vega.github.io/vega-lite/examples/) as the
      inventory, each kind of chart rebuilt through Chart from a table, and each one Chart cannot draw recorded as a gap
