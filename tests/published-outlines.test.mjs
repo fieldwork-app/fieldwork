@@ -77,7 +77,11 @@ test('Measure area refuses crossed parts, measures neighbours, and checks many p
   // 31,309 small parts apart from each other, the count of the world's polygons: checked in well under a second.
   const many={type:'MultiPolygon',coordinates:Array.from({length:31309},(_,i)=>[rect((i%200)*0.5,Math.floor(i/200)*0.5,(i%200)*0.5+0.2,Math.floor(i/200)*0.5+0.2)])};
   const t0=performance.now();assert.equal(measurementFault(many),null);
-  assert.ok(performance.now()-t0<1000,`took ${Math.round(performance.now()-t0)} ms`);
+  // Alone it takes about 220 ms (2026-12-06); on GitHub's runner, with four checks at once, it took 1,043, 1,032 and
+  // 1,318 ms in three Verify runs, each stopping Verify before WebKit. The ceiling is 3 s, as for the many-islands check
+  // below: clear of the runner's load, and far from a check pairing every part with every other, which stalled a run.
+  // The practitioner, 2026-12-06: "Yes".
+  assert.ok(performance.now()-t0<3000,`took ${Math.round(performance.now()-t0)} ms`);
 });
 
 /** COPILOT'S FOURTH REVIEW OF PR #15: overlaps with no proper crossing, and a hole outside its part. Settled by points: a vertex
