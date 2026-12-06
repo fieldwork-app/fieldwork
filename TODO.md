@@ -515,7 +515,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      repertoire of our chart widget"*): Vega-Lite's example gallery (https://vega.github.io/vega-lite/examples/) as the
      inventory, each kind of chart rebuilt through Chart from a table, and each one Chart cannot draw recorded as a gap
      in Chart's manual page History and closed there. Its datasets' licences checked one by one (vega-datasets gathers
-     sources under different terms), asking before any download. The audit of exercised and unexercised widget features (below); strata in
+     sources under different terms), asking before any download. **Run 2026-12-06**
+     ([244](docs/experiments/244-a-gallery-of-a-projects-figures.md)): 13 workflows from the examples' own data, 19
+     figures, three note defects repaired in Chart 0.28.2. Open: South London's comparison chart is titled "Chart" (its
+     example's label), the print in a half-width chart is 3.7 to 7 px (the practitioner's decision), and its repository
+     is not decided. The audit of exercised and unexercised widget features (below); strata in
      Oswego's, MERS's and Salmonella's own workflows; the Sierra Leone heat map, measles by district and month (below);
      the Botswana walkthrough; Edit records out of Data quality; Safari's wheel in a detached manual while a dialog is
      open (below). **Synthetic data, explored for a data-quality worked example** (the practitioner, 2026-12-05: *"Add

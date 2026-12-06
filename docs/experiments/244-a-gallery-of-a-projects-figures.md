@@ -4,7 +4,8 @@ _Created 2026-12-06 · Updated 2026-12-06_
 
 **Status:** tried. A new product of the record in [202](202-one-record-several-products.md), built in 0.218. It was tried
 on South London, and then on all 16 worked examples in one tab (2026-12-06). Visual inputs were added and tested. Which
-time a timeline orders by was measured, not decided. Not yet tried on the charts worked example.
+time a timeline orders by was measured, not decided. Tried on the charts worked example: 13 workflows, 19 figures, three
+note defects repaired, small print at half width open.
 
 ## The question
 
@@ -198,6 +199,53 @@ The script is `.roads-q.mjs` in the scratch area, not in the repository.
 
 **Not decided:** whether a gallery across examples is wanted. If it is, it would be laid out from figures kept with each
 example, or as a map simplified for the gallery. Running every example in one tab, as measured, is not the way.
+
+## The charts worked example, run 2026-12-06
+
+**What was run.** A project of 13 workflows, built from the worked examples' own data:
+
+- **Ten harvested** as they are: two from South London, Oswego's epidemic curve, four from MERS, two from syndromic
+  surveillance and the Ebola literature search's works each year.
+- **Three built** for the forms no runnable example draws, each on a copy of an example's own table with its provenance:
+  - a population pyramid of the syndromic surveillance visits;
+  - every value through time, the range of each, and a heat map of the same visits by facility and day;
+  - two numbers against each other: Nigeria's DTP1 coverage, 2005 against 2024, by LGA.
+
+It was imported into a blank Fieldwork in Chromium, run, and laid out as **Gallery**. The script is `.roads-s.mjs` in the
+scratch area, and the project and the script that builds it are kept beside this repository in `charts-example-draft/`,
+not published. Map tiles were answered with a blank tile and every other request outside the page was refused: none was
+made.
+
+| Measure | Result |
+| --- | --- |
+| Workflows run | 13 of 13, in 3.8 s |
+| Figures in the gallery | 19, every one a chart |
+| Requests refused | 0 |
+| Page errors | 0 |
+
+**Defects it found, each repaired from a failing test (Chart 0.28.2):**
+
+- The four forms that draw every row reached Notes, every draft and the gallery as the table behind the chart, and their
+  note counted "0 bars" (`tests/chart-points.browser.mjs`, `tests/artifact-notes.test.mjs`).
+- Every series-together chart and every panel chart was described as bars: "1,050 bars, one per period", and that a
+  withheld value and a measured zero are drawn the same way, which a gap no longer is
+  (`tests/a-line-is-not-counted-as-bars.test.mjs`).
+- A population pyramid's note began its count with a small letter (`tests/artifact-notes.test.mjs`).
+
+**Open, not repaired:**
+
+- **South London's comparison chart is titled "Chart."** The step's label is the widget's default, so the figure reads
+  "Figure 2. Chart." The fix belongs in the example, not in Chart.
+- **The print in a half-width chart is small.** Each figure's smallest text was measured on screen, as the height of its
+  box:
+
+  | Width | Smallest text |
+  | --- | --- |
+  | Half, 314 px | 3.7 to 7 px in every figure |
+  | Full, 640 px | 15 to 16 px in 14 of 19; 12 px in the range of each and the heat map; 10 px in the ranked bars; 7.8 px in the offspring distribution; 7.2 px in the transmission tree |
+
+  A rotated label's box is taller than its print, so the smallest is the measure that counts. Half width is the gallery's
+  default. Whether a chart is drawn larger, or laid out full width by default, is the practitioner's decision.
 
 ## Which time a timeline orders by, measured 2026-12-06
 

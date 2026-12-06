@@ -333,9 +333,14 @@ tests (Chart 0.28.2):
 
 A stacked chart's tooltip also read *cases* whatever its axis said.
 
+**The charts worked example was run on 2026-12-06** (experiment 244). It draws eleven of Chart's forms from the worked examples' own
+data: ranked bars, panels, an epidemic curve, a stacked epidemic curve, a transmission tree, series together, a
+population pyramid, every value through time, the range of each, a heat map and two numbers. Bars below zero and an
+estimate with its interval are not in it.
+
 ## What this does not establish
 
-- No example has been rebuilt; **Draws** is read from Chart's manual and forms, not from a figure made.
+- **Draws** is read from Chart's manual and forms. Only the forms the charts worked example draws were seen as figures.
 - **To check** rows are open until tried in the worked example.
 - No dataset's licence has been read; the worked example's data is chosen after that.
 - Which gaps matter is the practitioner's call. Several are routine in surveillance and are noted where so (a moving
