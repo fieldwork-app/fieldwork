@@ -367,7 +367,7 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 ### 2026-12-06 · Several line layers (0.54.0)
 
 A map takes as many line layers as you connect, such as the routes along the streets and the straight lines for the same pairs,
-each keyed and listed on its own.
+each keyed and listed on its own in **Manage layers**. A map of line layers needs no study area.
 
 ### 2026-12-06 · Basemap choices without an offline promise (0.53.1)
 

@@ -62,3 +62,16 @@ test('with the margin, the ring the engine reads keeps it, and nothing far beyon
 test('with no margin, the ring is the outline', ()=>{
   assert.deepEqual([...engine.clipRingOf(pinched,0)],[...engine.ringOf(pinched)]);
 });
+
+// THE BOX ENCLOSES THE RING (PR #23 review, 2026-12-06). The box the extract is thinned to was widened east and west by
+// the margin in degrees NORTH, so away from the equator it fell short of the grown ring: at 60° N half the margin's
+// roads east and west were dropped before the ring was read.
+test('the box an extract is thinned to holds the whole grown outline, far from the equator too', ()=>{
+  for(const lat of [0,51.5,60,70]){
+    const boundary={type:'Polygon',coordinates:sq(10,lat,10.2,lat+0.1)},ring=engine.clipRingOf(boundary,1000);
+    const [w,s,e,n]=engine.extractBounds(boundary,1000);
+    for(let i=0;i<ring.length;i+=2){if(Number.isNaN(ring[i]))continue;
+      assert.ok(ring[i]>=w&&ring[i]<=e&&ring[i+1]>=s&&ring[i+1]<=n,`${lat}° N: vertex ${ring[i]},${ring[i+1]} outside [${w},${s},${e},${n}]`);}
+  }
+  assert.deepEqual(engine.extractBounds({type:'Polygon',coordinates:sq(10,1,11,2)},0),[10,1,11,2],'no margin, the outline\'s own box');
+});

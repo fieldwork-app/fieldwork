@@ -4373,7 +4373,8 @@ function networkKit():NetworkKit{
       return {boundary,...(node.params.source==='drawn'&&node.params.boundary?.boundaryID?{boundaryID:node.params.boundary.boundaryID}:{})};}catch{return undefined;}},
     keepNetwork:async network=>{const digest=await payloadDigest(network);return await keepDataset(digest,network)?digest:null;},
     saved:edit=>change(edit,{requirePersistence:true})!==false,
-    say:(message,failure)=>toast(message,failure?{tone:'failure'}:undefined)};
+    say:(message,failure)=>toast(message,failure?{tone:'failure'}:undefined),
+    built:id=>dirty?undefined:result?.builtNetworks?.[id]};
 }
 /** WHY A STEP DID NOT FINISH IN THE LAST RUN: a step under construction set aside, or the step that stopped the run
  *  (2026-11-29). The second said "Not run yet." in its own Inspector, and only a toast said why. */

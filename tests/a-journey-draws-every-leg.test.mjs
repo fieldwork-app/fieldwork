@@ -57,3 +57,25 @@ test('a map takes as many line layers as are connected, each drawn', async()=>{
   const run=await core.executeWorkflow(w,async()=>[]);
   assert.equal(run.outputs.find(o=>o.nodeId==='map').lines.length,9);
 });
+
+// EVERY LINE PORT IS A LAYER (PR #23 review, 2026-12-06): `KIND_BY_PORT` knew only `lines`, so a second line layer was
+// drawn and listed nowhere in Manage layers, and the receipt gave every line layer the port `lines`.
+test('every line layer is listed in Manage layers, named by its own step', async()=>{
+  const {drawablePort,mapLayerList}=await bundle('src/map-layer-list.ts');
+  assert.equal(drawablePort('lines_2'),true);assert.equal(drawablePort('lines_12'),true);
+  const node={id:'map',type:'map_output',params:{label:'Map',linesInputCount:3}};
+  const edges=[{to:'map',from:'road',port:'lines'},{to:'map',from:'air',port:'lines_3'}];
+  const list=mapLayerList(node,edges,id=>({road:'Road legs',air:'Flight'}[id]));
+  assert.deepEqual(list.filter(l=>l.kind==='LinesLayer').map(l=>[l.port,l.label]),[['lines','Road legs'],['lines_3','Flight']]);
+  assert.equal(mapLayerList(node,[{to:'map',from:'x',port:'lines_2'}],()=>undefined)[0].label,'Lines 2','the port when the step has no name');
+});
+
+test('the receipt names each line layer\'s own port', async()=>{
+  const w=workflow();w.edges=w.edges.filter(e=>e.port!=='lines');
+  const run=await core.executeWorkflow(w,async()=>[]);
+  const {mapSpecificationFacts}=await bundle('src/map-communication.ts');
+  const receipt={facts:''};mapSpecificationFacts(w.nodes.find(n=>n.id==='map'),run.outputs.find(o=>o.nodeId==='map'),w,'run',receipt);
+  const facts=receipt.facts;
+  const lines=[...facts.matchAll(/fw:layerKind <urn:fieldwork:LinesLayer>;[^\]]*fw:layerPort "([^"]+)"/g)].map(m=>m[1]);
+  assert.deepEqual(lines,['lines_2'],'the flight came in on lines_2 with lines unplugged');
+});

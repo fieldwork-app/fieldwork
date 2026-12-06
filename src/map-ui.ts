@@ -1,3 +1,4 @@
+import {isLinesPort} from './map-lines.js';
 import {wordsHint} from './figure-words.js';
 /** MAP: ITS INSPECTOR AND ITS CONFIGURE DIALOG, out of app.ts (2026-11-19; the practitioner: "We can be opportunistic
  *  again with app.ts like we did with widgets"). The standard sections (experiment 186) are drawn here from the kit;
@@ -359,7 +360,7 @@ function mapPolygonSection(n:WorkflowNode<'map_output'>):string{
  *  point controls are. Off by default: a flow is defined by its direction, a border and a river reach are not, and
  *  the same renderer draws both. */
 function mapLinesSection(n:WorkflowNode<'map_output'>):string{
-  if(!ctx.workflow().edges.some(e=>e.to===n.id&&e.port==='lines'))return '';
+  if(!ctx.workflow().edges.some(e=>e.to===n.id&&isLinesPort(e.port)))return '';
   return '<span class="inspector-section">Lines</span>'
     +'<div class="field"><label class="field-label" for="line-arrows">An arrowhead showing which way each line runs</label>'
     +'<select id="line-arrows">'

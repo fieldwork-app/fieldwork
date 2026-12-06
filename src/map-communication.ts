@@ -356,7 +356,7 @@ export function mapSpecificationFacts(node:WorkflowNode<'map_output'>,output:Out
   // where both renderers put them, so that is where they are enumerated.
   for(const layer of lineLayersOf(output))
     if(layer.features.length)
-      drawn.push({kind:'LinesLayer',features:layer.features.length,port:portOf('lines')?.port});
+      drawn.push({kind:'LinesLayer',features:layer.features.length,port:layer.port??portOf('lines')?.port});
   if(output.contextPoints?.features?.length)
     drawn.push({kind:'PointsLayer',features:output.contextPoints.features.length,port:portOf('context')?.port,role:'context'});
   else if(output.polygons?.sites?.length)

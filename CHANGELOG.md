@@ -3,7 +3,7 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.217.0 — 2026-12-05
+## 0.217.0 — 2026-12-06
 
 - **Measure distance measures each point to the candidate it names**, if chosen under **Which candidate**: a column of
   the points matched to a column of the candidates, so pins carrying a `pair` go to their own destination rather than
@@ -18,14 +18,17 @@ shown in a local build is not a claim that it has been published.
   own after the section that holds it, its caption and notes paragraphs a passage can be kept from, a table's cells
   drawn as rows. A figure's image is not fetched; a link opens the article at Europe PMC (0.6.0).
 - **A map draws several line layers.** As many as are connected, such as the routes along the streets and the straight lines for the
-  same pairs, each keyed and listed on its own (Map 0.54.0). Measure distance's table is one row for each point, keyed
+  same pairs, each keyed and listed on its own in **Manage layers** and the run's record, whichever line input it
+  arrives on; a map of line layers alone needs no study area on any of them (Map 0.54.0). Measure distance's table is one row for each point, keyed
   by `point_id`, and Table shows its columns as they are (0.11.0).
-- **A street network read from an extract keeps the margin** around the study area, as a download does. A bridge over a
+- **A street network read from an extract keeps the margin** around the study area on every side and at any latitude,
+  as a download does. A bridge over a
   river the outline leaves out had been cut, as the Albert Nile's at Pakwach was in Uganda (Street network 0.18.0).
 - **A map no longer throws when it closes mid-drawing.** A map's canvas could redraw after the map was removed, as the
   study area dialog did when applied twice quickly; it now draws nothing.
 - **A network from a line layer.** Street network builds its network from a connected Line layer, so a distance can
-  follow a river or a ferry crossing; lines join where they share a point (Street network 0.18.0).
+  follow a river or a ferry crossing; lines join where they share a point. Its **Result** shows the network the last
+  run built (Street network 0.18.0).
 - **Map's basemap choices make no offline promise.** *None* and *Natural Earth 1:110m* no longer say "works
   offline" (Map 0.53.1).
 - **A dialog dragged by its words moves, and selects nothing.** In Safari, pressing on a dialog's text to drag it began

@@ -1852,7 +1852,7 @@
     {
      "version": "0.54.0",
      "path": "widgets/releases/map_output/0.54.0.json",
-     "sha256": "ed8e932ee89e573c2dcd50280ba1ddd9ac49a07991b3203659d2fc247579513f"
+     "sha256": "88027c31a9e5a636b0e68f6403e714bfe6433db3c43959ecb30296e4bca5b811"
     }
    ]
   },
@@ -2110,7 +2110,7 @@
     {
      "version": "0.18.0",
      "path": "widgets/releases/network_input/0.18.0.json",
-     "sha256": "c81291f40a57ed6abda547c2b96bdc1c1f89c5b8def7aaf077f24063047fe17b"
+     "sha256": "1d23ac8a7fd3883ed38f603c75b79ec70339669097ad6809971bf7619d470283"
     }
    ]
   },

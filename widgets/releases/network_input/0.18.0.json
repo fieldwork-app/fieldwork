@@ -73,11 +73,11 @@
  "changes": [
   {
    "kind": "fixed",
-   "description": "A network read from an extract keeps the roads within the margin around the study area, as a download does: the street engine reads the outline grown by the margin, not the outline itself. Uganda's outline leaves the Albert Nile out up to Pakwach, the bridge's middle node lies on it, and the bridge was dropped, cutting West Nile from the rest of the country's roads."
+   "description": "A network read from an extract keeps the roads within the margin around the study area, as a download does, on every side and at any latitude: the street engine reads the outline grown by the margin, not the outline itself, and the box the extract is thinned to is the grown outline's own. Uganda's outline leaves the Albert Nile out up to Pakwach, the bridge's middle node lies on it, and the bridge was dropped, cutting West Nile from the rest of the country's roads."
   },
   {
    "kind": "added",
-   "description": "A sixth way in: a network built from a connected Line layer each time the workflow runs, each vertex a junction and each segment a link both ways, lines joined only where their vertices coincide. A river reach or a ferry crossing can carry a distance. Its port is lines; it has no travel mode."
+   "description": "A sixth way in: a network built from a connected Line layer each time the workflow runs, each vertex a junction and each segment a link both ways, lines joined only where their vertices coincide. A river reach or a ferry crossing can carry a distance. Its port is lines; it has no travel mode. Its Result shows the network the last run built."
   }
  ],
  "evidence": {

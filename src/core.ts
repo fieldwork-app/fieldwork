@@ -1613,7 +1613,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
       const layers=Array.from({length:Math.max(1,node.params.linesInputCount??1)},(_,i)=>linesPort(i)).flatMap(port=>{
         const layer=held[port];if(!layer)return [];
         const edge=workflow.edges.find(e=>e.to===node.id&&e.port===port)!,from=workflow.nodes.find(n=>n.id===edge.from);
-        return [{...structuredClone(layer),sourceNodeId:edge.from,label:(from?.params as {label?:string})?.label||edge.from}];});
+        return [{...structuredClone(layer),sourceNodeId:edge.from,port,label:(from?.params as {label?:string})?.label||edge.from}];});
       if(layers.length)(value as unknown as {lines:unknown}).lines=layers;}
     if(node.type==='map_output'&&isRecord(value)){
       const originOf=layerOrigins((value as {pointLayers?:{sourceNodeId:string;port?:string}[]}).pointLayers);
@@ -1816,6 +1816,12 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
       for(const [nodeId,value] of values){const n=workflow.nodes.find(x=>x.id===nodeId),v=value as AreaValue|undefined;
         if(n&&n.type!=='study_area'&&outputOf(n)==='area'&&v?.boundary)areas[nodeId]={label:v.label,boundary:v.boundary};}
       return Object.keys(areas).length?{areas}:{};})(),
+    // A NETWORK BUILT FROM A LINE LAYER exists only in the run that built it, so its Inspector reads it here (PR #23's
+    // review, 2026-12-06: its Result read "No network yet." after every run).
+    ...(()=>{const builtNetworks:Record<string,import('./catchments.js').Network>={};
+      for(const n of workflow.nodes)if(n.type==='network_input'&&n.params.inputMethod==='lines'&&values.has(n.id))
+        builtNetworks[n.id]=values.get(n.id) as import('./catchments.js').Network;
+      return Object.keys(builtNetworks).length?{builtNetworks}:{};})(),
     ...(unfinished.length?{unfinished}:{}),
     ...(Object.keys(linkages).length?{linkages}:{}),
     ...(Object.keys(relations).length?{relations}:{}),

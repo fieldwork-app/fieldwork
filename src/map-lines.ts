@@ -11,7 +11,12 @@ import type {DisplayValue} from './results.js';
 
 /** A line layer as a map carries it: the layer, plus the step it came from and that step's label, which is what
  *  Manage layers lists it by and what the hide switch keys on. */
-export type LineLayerOnMap=LineLayer&{sourceNodeId:string;label:string};
+export type LineLayerOnMap=LineLayer&{sourceNodeId:string;label:string;port?:string};
+
+/** WHETHER A PORT CARRIES A LINE LAYER: `lines`, then `lines_2`, `lines_3` and on without a limit (0.217). Every
+ *  place that asks must ask this, not `port==='lines'`: PR #23's review found Manage layers, the receipt and the
+ *  Inspector each knowing only the first. */
+export const isLinesPort=(port:string):boolean=>port==='lines'||/^lines_[1-9]\d*$/.test(port);
 
 export const lineLayersOf=(output:DisplayValue):LineLayerOnMap[]=>
   ((output as unknown as {lines?:LineLayerOnMap[]}).lines??[]);

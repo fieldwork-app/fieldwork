@@ -44,7 +44,8 @@ no class, access, name or direction, so walking and driving read the same roads,
 **Build it from a line layer.** Connect a **Line layer** to the step's **lines** input: a river, a ferry crossing or
 a track drawn from what someone knows. Each bend of a line is a junction, and lines join only where they share a
 point, as published river reaches do at their ends. Two lines that only come close stay apart. The network is built
-each time the workflow runs, so a line redrawn upstream changes it. It has no travel mode.
+each time the workflow runs, so a line redrawn upstream changes it. It has no travel mode. After a run, **Result**
+shows the network it built.
 
 **Save the network to this device.** Once a network is on the step, **Save the network to this device**, under
 Result, writes it to a file on your computer. Choose that file under **A GraphML or JSON file**, in this workflow or
@@ -175,10 +176,11 @@ the border.
 
 ### 2026-12-06 · An extract keeps the margin; a network from a line layer (0.18.0)
 
-A network read from an extract keeps the roads within the margin around the study area, as a download does. It had
-kept only those inside the outline, so a bridge over a river the outline leaves out was cut.
+A network read from an extract keeps the roads within the margin around the study area on every side, as a download
+does. It had kept only those inside the outline, so a bridge over a river the outline leaves out was cut.
 
-A network can be built from a connected line layer, so a distance can follow a river or a ferry crossing.
+A network can be built from a connected line layer, so a distance can follow a river or a ferry crossing. After a run,
+**Result** shows the network it built.
 
 ### 2026-12-05 · Large extracts (0.17.0)
 

@@ -415,7 +415,7 @@
    "changes": [
     {
      "kind": "added",
-     "description": "A map takes as many line layers as are connected, each from a line layer or a Measure distance result, so the routes along the streets and the straight lines for the same pairs draw on one map, each keyed and listed on its own. A Measure distance result connected to a map that already has its line input taken goes to the next one."
+     "description": "A map takes as many line layers as are connected, each from a line layer or a Measure distance result, so the routes along the streets and the straight lines for the same pairs draw on one map, each keyed and listed on its own in Manage layers and the run's record, whichever line input it arrives on; a map of line layers alone needs no study area on any of them. A Measure distance result connected to a map that already has its line input taken goes to the next one."
     }
    ],
    "breaking": false,
@@ -498,11 +498,11 @@
    "changes": [
     {
      "kind": "fixed",
-     "description": "A network read from an extract keeps the roads within the margin around the study area, as a download does: the street engine reads the outline grown by the margin, not the outline itself. Uganda's outline leaves the Albert Nile out up to Pakwach, the bridge's middle node lies on it, and the bridge was dropped, cutting West Nile from the rest of the country's roads."
+     "description": "A network read from an extract keeps the roads within the margin around the study area, as a download does, on every side and at any latitude: the street engine reads the outline grown by the margin, not the outline itself, and the box the extract is thinned to is the grown outline's own. Uganda's outline leaves the Albert Nile out up to Pakwach, the bridge's middle node lies on it, and the bridge was dropped, cutting West Nile from the rest of the country's roads."
     },
     {
      "kind": "added",
-     "description": "A sixth way in: a network built from a connected Line layer each time the workflow runs, each vertex a junction and each segment a link both ways, lines joined only where their vertices coincide. A river reach or a ferry crossing can carry a distance. Its port is lines; it has no travel mode."
+     "description": "A sixth way in: a network built from a connected Line layer each time the workflow runs, each vertex a junction and each segment a link both ways, lines joined only where their vertices coincide. A river reach or a ferry crossing can carry a distance. Its port is lines; it has no travel mode. Its Result shows the network the last run built."
     }
    ],
    "breaking": false,

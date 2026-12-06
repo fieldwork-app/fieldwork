@@ -254,4 +254,6 @@ export interface WorkflowRun {alerts:RunAlert[]; evidence:NodeEvidence[]; proven
   pointColumns?:Record<string,{attribute:string;kind:'number'|'term'}[]>;
   /** THE STUDY AREAS STEPS MADE, by step (2026-11-21): a Combined area of DR Congo and South Sudan, for Point data to
    *  generate points in. Only areas a step computed; a Study area holds its own shape. */
-  areas?:Record<string,{label:string;boundary:import('./types.js').Boundary}>}
+  areas?:Record<string,{label:string;boundary:import('./types.js').Boundary}>;
+  /** Each Street network built from a line layer in this run, by node: not saved on the step, so read from here. */
+  builtNetworks?:Record<string,import('./catchments.js').Network>}

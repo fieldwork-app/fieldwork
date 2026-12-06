@@ -32,8 +32,16 @@ test('Street network built from a connected line layer measures along it', async
   await expect(page.locator('#network-config')).toContainText('Connect a Line layer to this step');
   await expect(page.locator('#network-config #network-travel-mode')).toHaveCount(0);
   await page.keyboard.press('Escape');
+  // THE RESULT SAYS WHAT IS BUILT, before and after a run (PR #23's review, 2026-12-06: it read "No network yet." after
+  // every run, because the network is built at run time and never saved on the step).
+  const inspector=page.locator('#inspector-content');
+  await expect(inspector).toContainText('Built from the connected line layer each time the workflow runs.');
+  await expect(inspector).toContainText('Line layer');
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:30000});
+  await page.locator('.react-flow__node[data-id="net"]').click();
+  await expect(inspector).toContainText('4 junctions and 6 directed streets, built from the connected line layer in the last run.');
+  await expect(inspector).not.toContainText('No network yet.');
   await page.locator('[data-view="results"]').click();
   await page.locator('[data-output="tab"]').click();
   await expect(page.locator('#table-panel')).toContainText('22.2');

@@ -27,6 +27,9 @@ export interface NetworkKit extends StepKit {
   /** A change that must reach storage: false where it was refused. */
   saved:(edit:(w:Workflow)=>void)=>boolean;
   say:(message:string,failure?:boolean)=>void;
+  /** The network the last run built on this step, where it built one: a network from a line layer is not saved on the
+   *  step, so this is the only place its Result can be read from. */
+  built:(nodeId:string)=>Network|undefined;
 }
 
 /** A download in progress, the last failure and the last endpoint check, kept across Inspector redraws. Not fetched on
@@ -144,15 +147,25 @@ interface NetworkDraft {inputMethod:Method;travelMode:NetworkTravelMode;marginM:
    *  held beside the draft, since the draft is compared as text on every close. */
   acquired?:{digest:string;nodes:number;edges:number;how:string}}
 
+function linesResult(built:Network|undefined,boundary:Boundary|undefined,esc:(s:string)=>string):string{
+  if(!built?.nodes.length)return '<p class="standard-result">Built from the connected line layer each time the workflow runs.</p>';
+  return `<p class="standard-result">${esc(`${built.nodes.length.toLocaleString('en')} junctions and ${built.edges.length.toLocaleString('en')} directed streets, built from the connected line layer in the last run.`)}</p>`
+    +`<p class="standard-result" data-network-measures>${esc(measuresSentence(networkMeasures(built)))}</p>`
+    +preview(built,boundary,esc)+`<p class="muted">${esc(built.source)}</p>`;
+}
+
 export const networkInspector:OwnInspector<'network_input'>={
   markup:(n,kit)=>{const k=kit as NetworkKit,p=n.params,esc=kit.esc,area=k.area(n.id),why=k.unfinished(n.id);
     const held=p.data.provenance as Record<string,unknown>|undefined;
     return kit.section('Name',kit.name('network-label',p.label||k.title('network_input')))
-      +kit.section('Inputs',kit.inputs(n,{area:'Study area'}))
+      +kit.section('Inputs',kit.inputs(n,{area:'Study area',lines:'Line layer'}))
       +kit.section('Settings',`<p class="standard-sentence">${esc(networkSentence(p,area?.boundaryID))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')
       +kit.section('Result',(why?`<p class="standard-result standard-result-warning">${esc(`The last run could not use this network: ${why}`)}</p>`:'')
-        +(p.data.nodes.length
+        // BUILT WHEN THE WORKFLOW RUNS, from the line layer, and not saved on the step (PR #23's review, 2026-12-06): the
+        // Result read "No network yet." after every run, because it looked only at what the step holds.
+        +(p.inputMethod==='lines'?linesResult(k.built(n.id),area?.boundary,esc)
+          :p.data.nodes.length
           ?`<p class="standard-result">${esc(`${p.data.nodes.length.toLocaleString('en')} junctions and ${p.data.edges.length.toLocaleString('en')} directed streets, saved on this step.`)}</p>`
             +`<p class="standard-result" data-network-measures>${esc(measuresSentence(networkMeasures(p.data)))}</p>`
             +preview(p.data,area?.boundary,esc)

@@ -106,6 +106,7 @@
    "src/raster-image.ts",
    "src/raster-map-plan.ts",
    "src/raster-panels.ts",
+   "src/run-outputs.ts",
    "src/static-map.ts",
    "src/workflow-template.ts",
    "styles.css"
@@ -127,7 +128,7 @@
  "changes": [
   {
    "kind": "added",
-   "description": "A map takes as many line layers as are connected, each from a line layer or a Measure distance result, so the routes along the streets and the straight lines for the same pairs draw on one map, each keyed and listed on its own. A Measure distance result connected to a map that already has its line input taken goes to the next one."
+   "description": "A map takes as many line layers as are connected, each from a line layer or a Measure distance result, so the routes along the streets and the straight lines for the same pairs draw on one map, each keyed and listed on its own in Manage layers and the run's record, whichever line input it arrives on; a map of line layers alone needs no study area on any of them. A Measure distance result connected to a map that already has its line input taken goes to the next one."
   }
  ],
  "evidence": {
