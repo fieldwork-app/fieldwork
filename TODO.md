@@ -738,7 +738,7 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   Tanzania and Ireland, mostly from geoBoundaries' simplification. **Done 2026-12-01** (the practitioner chose it): an
   outline still as published has its structure and coordinates checked, and nothing written for a drawn one. **Left:**
   what a study area that crosses the antimeridian does to the steps reading its extent (a box from −180 to 180). **Done 2026-12-04** for the steps that compute from it ([the audit](docs/audits/antimeridian-study-areas.md)); the maps are not.
-- **An audit of widget features exercised and not exercised by the worked examples** (the practitioner, 2026-12-01:
+- **Done 2026-12-06: an audit of widget features exercised and not exercised by the worked examples** (the practitioner, 2026-12-01:
   *"An audit of exercised and unexercised widget features based on existing worked examples. We need to find out why we
   have unexercised features."*). An audit, in `docs/audits/`. What is measured today is coarser: `npm run usage:widgets`
   counts examples per widget, and `examples:uses` lists the widgets each pinned example uses, so a widget used once
@@ -747,6 +747,11 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   pinned project files, and then asks of each unexercised one why: built for a question no example asks, superseded,
   waiting on data, or never asked for. Chart 0.27.0's four forms are one current case: built for the Rio example on
   2026-12-01 and exercised by it alone.
+  **Written** ([the audit](docs/audits/widget-features-exercised.md)): of 465 settings and values in the 36 widgets the
+  16 pinned examples use, 287 are used, 119 are choices no example makes, 29 are defaults no example stores, and 30 are
+  records Fieldwork keeps; 21 widgets in service are in no example. Eight findings, `features-1` to `features-8`. The
+  heat map is now in two examples (Sierra Leone since 2026-12-06). **Open:** why, for every finding but strata
+  (waiting on this batch): a question for the practitioner.
 - **Later: the sibling repositories under fieldwork-app** (the practitioner, 2026-12-01: *"Leave siblings for now, we
   will do that later."*). The Validation Lab, the Ontology viewer and the example repositories are still under
   digital-twin-ph, and their Pages addresses work. Moving them breaks every `digital-twin-ph.github.io` link, since GitHub
