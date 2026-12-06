@@ -125,6 +125,13 @@ similarity. A figure that reports a deduplicated count can therefore say what pr
 
 ## History
 
+### 2026-12-06 · Only the settings its form reads (0.7.0)
+
+A step comparing a table keeps no name field, distances or match thresholds, which only points use; a step comparing
+points keeps no blocking or compared columns; and with exact names, no fuzzy threshold is kept. A workflow saved with
+them opens without them, and the run says the same as before. Changing the form starts the other form's settings from
+their defaults.
+
 ### 2026-12-05 · Renamed Deduplicate records (0.6.0)
 
 The widget was saved as `deduplicate_points`; it is now `deduplicate_records`, since it also compares rows of one

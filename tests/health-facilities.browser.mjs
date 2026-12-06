@@ -8,7 +8,7 @@ const workflow=()=>({schema:'fieldwork/workflow/1',id:'facilities-trial',name:'F
       params:{label:'Study area',source:'drawn',selectionMode:'polygon',geometry:AREA}},
     {id:'hf',type:'find_health_facilities',x:320,y:40,
       params:{label:'Find health facilities',source:'openstreetmap-live',kinds:['hospital','clinic'],
-        requireName:true,country:'PHL',minConfidence:0.7,data:null,retrieved:null}},
+        requireName:true,data:null,retrieved:null}},
     {id:'map',type:'map_output',x:600,y:40,params:{label:'Facilities',inputMode:'spatial'}}],
   edges:[{id:'e1',from:'area',to:'hf',port:'area'},{id:'e2',from:'area',to:'map',port:'area'},
     {id:'e3',from:'hf',to:'map',port:'points'}]});
@@ -45,7 +45,12 @@ test('the node is a source of points and admits it holds none',async({page})=>{
 });
 
 test('the country code field appears only for the source that needs one',async({page})=>{
-  await load(page);
+  // THE COUNTRY IS THE STUDY AREA'S where the step keeps none: Overpass reads no country, so none is kept on it
+  // (features-9, 2026-12-06), and the HOT export, which reads one, starts from the area's.
+  const w=workflow();w.nodes[0].params.country='PHL';
+  await page.goto('/?example=blank');
+  await page.locator('#workflow-file').setInputFiles({name:'facilities.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(w))});
+  await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="hf"]').click();
   await page.locator('#configure-step').click();
   const dialog=page.locator('#facilities-config');
@@ -120,10 +125,10 @@ test.describe('retrieval',()=>{
 
   // A STEP NAMING NO COUNTRY takes the study area's, and the retrieval goes ahead: it was refused as "the workflow changed
   // during retrieval" before 0.4.3, the country written after the workflow was noted.
-  test('a step naming no country takes the study area\'s and still retrieves',async({page})=>{
+  test('a step naming no country still retrieves',async({page})=>{
     await page.route('https://overpass-api.de/api/interpreter',route=>route.fulfill({json:OVERPASS_REPLY}));
     const w=workflow();
-    w.nodes[0].params.country='PHL';w.nodes[1].params.country='';
+    w.nodes[0].params.country='PHL';
     await page.goto('/?example=blank');
     await page.locator('#workflow-file').setInputFiles(
       {name:'facilities.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(w))});
@@ -133,7 +138,9 @@ test.describe('retrieval',()=>{
     await expect(page.locator('#inspector-content')).toContainText(/2 facilities/,{timeout:20000});
     await expect(page.locator('#inspector-content')).not.toContainText(/workflow changed during retrieval/);
     const saved=JSON.parse(await page.evaluate(()=>localStorage.getItem('fieldwork-workflow-v1')));
-    assert.equal(saved.nodes.find(n=>n.id==='hf').params.country,'PHL');
+    // Overpass reads no country, so none is written onto the step (features-9, 2026-12-06); the HOT export, which reads
+    // one, has it written before the workflow is noted, as before.
+    assert.equal(saved.nodes.find(n=>n.id==='hf').params.country,undefined);
   });
 
   test('a refusal leaves the node as it was, with the reason shown',async({page})=>{

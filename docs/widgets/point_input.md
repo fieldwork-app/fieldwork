@@ -157,6 +157,8 @@ events is something your labels and your weights have to say.
 
 Editing a value moved out of Data quality into **Edit records…**, under the records in the Inspector.
 
+Sequential pin IDs are no longer stored as if chosen, since they are what no choice means; UUIDs, when chosen, are kept.
+
 ### 2026-11-30 · One point per record of a wide file (0.20.0)
 
 From a wide file, each record is one point, where a point was made for each of its columns; a column the file had among its values, such as Latitude or Longitude, is offered by name for the coordinates, the record ID and the label; and the melt's key and its value are no longer offered.

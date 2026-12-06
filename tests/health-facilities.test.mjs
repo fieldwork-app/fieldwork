@@ -250,7 +250,9 @@ test('a workflow saved with the excluded healthsites node still opens',()=>{
   assert.equal(migrated.type,'find_health_facilities');
   assert.equal(migrated.params.source,'openstreetmap-live','a source a browser can actually reach');
   assert.deepEqual(migrated.params.kinds,['hospital','clinic'],'the configuration worth keeping is kept');
-  assert.equal(migrated.params.country,'PHL','a free-text country name is not guessed into a code');
+  // NO COUNTRY IS GUESSED, NOR ONE STOOD IN: 'PHL' was stood in until 2026-12-06 and reached Sierra Leone's example that
+  // way (features-9). Overpass reads no country; one is chosen where a source needs it.
+  assert.equal(migrated.params.country,undefined,'a free-text country name is not guessed into a code, nor replaced by another');
   // Relabelling a hand-back of an unseen file as an OpenStreetMap retrieval would be a false
   // provenance record, so the facilities are not carried over.
   assert.equal(migrated.params.data,null);

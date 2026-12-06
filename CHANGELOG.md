@@ -5,6 +5,11 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.218.0 — In development
 
+- **A step keeps only the settings it reads.** Deduplicate records comparing a table keeps no point distances or
+  thresholds; Find health facilities from a list keeps no source, kinds, country or confidence; Point data keeps no
+  sequential pin IDs, which is what no choice means. A workflow saved with them opens without them. A step converted
+  from the retired healthsites widget is no longer given the country PHL (Deduplicate records 0.7.0, Find health
+  facilities 0.6.0, Point data 0.21.0).
 - **Edit records…, out of Data quality.** Values are edited by hand in a dialog of their own, opened from the Inspector
   or from Data quality. In Tabular data a record can be added and removed, each a version that can be taken back, and
   **Download as CSV** writes the edited table to a new file; the file the step read is not changed (Tabular data 0.27.0,

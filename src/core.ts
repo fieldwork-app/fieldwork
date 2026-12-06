@@ -1,3 +1,4 @@
+import {dropUnreadSettings} from './unread-settings.js';
 import {validatePresentation} from './table-presentation.js';
 import {carried} from './carried.js';
 import {keptSearchProblem} from './literature-sources.js';
@@ -814,6 +815,8 @@ export function validateWorkflow(raw:unknown):Workflow {
   migrateGroupTableNulls(w);
   migrateSurveillanceDesign(w);
   shortenMadeIds(w,given);
+  // SETTINGS THE STEP'S FORM NEVER READS are not kept (features-9, 2026-12-06), after every migration has run.
+  for(const n of w.nodes)if(n&&isRecord(n.params))dropUnreadSettings(n);
   // Every migration above has run, so a node still naming a retired widget is one that cannot be
   // migrated — and the practitioner's rule is that such a workflow ceases to work, naming the
   // widget. It used to fail further down as "Incompatible node connection", which told a reader

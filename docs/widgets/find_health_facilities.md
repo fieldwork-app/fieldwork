@@ -68,6 +68,13 @@ points carrying the outcome, the register's name and identifier, and the score.
 
 ## History
 
+### 2026-12-06 · Only the settings its way in reads (0.6.0)
+
+From a list, a step keeps no source, kinds, country or confidence: those are for a search inside a study area. Inside a
+study area, the confidence is kept only for Overture Places and the country only for the HOT country export, and
+**Retrieve** fills in the study area's country only for that source. A step converted from the retired healthsites
+widget is no longer given the country PHL, the Philippines, which nobody chose.
+
 ### 2026-12-04 · Overture's files from its catalogue (0.5.2)
 
 Overture Maps Places reads only the files Overture's catalogue says cover the study area, where it read the index of
