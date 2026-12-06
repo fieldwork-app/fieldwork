@@ -14,6 +14,9 @@ shown in a local build is not a claim that it has been published.
   and the workflow it came from named under it. A picture put in a note is in it, and so is each placed map image,
   shown once however many workflows hold it, with its source, its size and how it was placed. A figure's width in the
   gallery is the gallery's own.
+- **A bar below zero is drawn inside the plot.** It had been drawn below the plot, or over the labels when horizontal.
+  **Series together** breaks a line where a value is missing, as its caption said it did, and a stacked chart's tooltip
+  names the count as its axis does (Chart 0.28.2).
 - **A draft shows a map as soon as it is drawn.** A draft opened before its maps were ready said *Drawing the map…* until
   its kind was changed.
 

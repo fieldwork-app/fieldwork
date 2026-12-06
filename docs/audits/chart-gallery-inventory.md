@@ -87,25 +87,25 @@ Heat map · Two numbers against each other · An estimate with its interval (for
 | Simple Bar Chart (`bar`) | Draws | Bars |
 | Responsive Bar Chart (`bar_size_responsive`) | Interaction | width follows the page |
 | Aggregate Bar Chart (`bar_aggregate`) | After a step | Total within groups, then Bars |
-| Aggregate Bar Chart, sorted (`bar_aggregate_sort_by_encoding`) | To check | bars in order of their value |
+| Aggregate Bar Chart, sorted (`bar_aggregate_sort_by_encoding`) | Draws | bars largest or smallest first; `tests/a-chart-orders-its-bars.test.mjs` |
 | Grouped Bar Chart (`bar_grouped`) | Gap | bars side by side within each category |
 | Grouped Bar Chart, repeat (`bar_grouped_repeated`) | Gap | several measures side by side |
-| Stacked Bar Chart (`stacked_bar_weather`) | To check | Stacked epidemic curve stacks a series by period; a stack over categories that are not periods is unconfirmed |
-| Stacked, rounded corners (`stacked_bar_count_corner_radius_mark`) | To check | as above |
+| Stacked Bar Chart (`stacked_bar_weather`) | Draws | Stacked bars stack any categories, not only periods; the tooltip names the count as the axis does (Chart 0.28.2, `tests/a-series-line-breaks-at-a-gap.test.mjs`) |
+| Stacked, rounded corners (`stacked_bar_count_corner_radius_mark`) | Gap | bar ends are square |
 | Horizontal Stacked Bar Chart (`stacked_bar_h`) | Gap | stacked horizontal bars |
 | Normalized Stacked Bar Chart (`stacked_bar_normalize`) | Gap | each bar as shares of 100% |
 | Normalized, with labels (`stacked_bar_h_normalized_labeled`) | Gap | as above, labelled |
-| Gantt Chart (`bar_gantt`) | To check | Range of each draws a start and an end per row |
+| Gantt Chart (`bar_gantt`) | Gap | Range of each draws a tick per value, not a bar from a start to an end |
 | Colour names in the data (`bar_color_disabled_scale`) | Gap | colours read from a column; FW keeps its validated palette |
 | Layered Bar Chart (`bar_layered_transparent`) | Gap | overlapping bars |
 | Population Pyramid, diverging stack (`bar_diverging_stack_population_pyramid`) | Draws | Population pyramid |
 | Diverging Stacked Bar, neutral parts (`bar_diverging_stack_transform`) | Gap | a Likert scale either side of neutral |
-| Bar Chart with Labels (`layer_bar_labels`) | To check | the value printed on each bar |
-| Bar Chart with Label Overlays (`layer_bar_labels_grey`) | To check | as above, inside the bar |
-| Month initials (`bar_month_temporal_initial`) | To check | how a month axis is labelled |
+| Bar Chart with Labels (`layer_bar_labels`) | Gap | no value printed on a bar; the tooltip gives it |
+| Bar Chart with Label Overlays (`layer_bar_labels_grey`) | Gap | as above |
+| Month initials (`bar_month_temporal_initial`) | Gap | a period is labelled with its bin's own words, never shortened |
 | Bars centred on time ticks (`bar_month_temporal_band_center`) | Draws | Epidemic curve places a bar on its period |
-| Negative values (`bar_negative`) | To check | bars below a zero line |
-| Negative values, horizontal, labelled (`bar_negative_horizontal_label`) | To check | as above |
+| Negative values (`bar_negative`) | Draws | bars below zero, inside the plot (Chart 0.28.2, `tests/a-bar-below-zero-is-drawn.test.mjs`); they had been drawn outside it |
+| Negative values, horizontal, labelled (`bar_negative_horizontal_label`) | Gap | bars below zero draw (0.28.2); the value printed beside each does not |
 | Space-saving axis (`bar_axis_space_saving`) | Gap | labels inside the axis |
 | Heat Lane Chart (`bar_heatlane`) | Gap | |
 
@@ -134,11 +134,11 @@ Heat map · Two numbers against each other · An estimate with its interval (for
 | Example | Mark | Note |
 | --- | --- | --- |
 | Scatterplot (`point_2d`) | Draws | Two numbers against each other |
-| 1D Strip Plot (`tick_dot`) | To check | Every value through time places every value on one scale |
-| Strip Plot (`tick_strip`) | To check | as above, by category |
-| Coloured Scatterplot (`point_color_with_shape`) | To check | a category's colour and shape on Two numbers |
+| 1D Strip Plot (`tick_dot`) | Gap | every value on one scale needs a date (Every value through time) or a subject per row (Range of each) |
+| Strip Plot (`tick_strip`) | Draws | Range of each, one row per subject; `tests/chart-points.test.mjs` |
+| Coloured Scatterplot (`point_color_with_shape`) | Gap | Two numbers colours by a column; a shape per category is not drawn |
 | Bubble Plot (`point_bubble`) | Gap | a third number as size |
-| Null values in grey (`point_invalid_color`) | To check | how a missing value is shown |
+| Null values in grey (`point_invalid_color`) | Draws | a mark with no number to shade by is grey, and counted; `tests/chart-points.test.mjs` |
 | Filled Circles (`circle`) | Draws | Two numbers against each other |
 | Bubble Plot, Gapminder (`circle_bubble_health_income`) | Gap | size and colour |
 | Bubble Plot, natural disasters (`circle_natural_disasters`) | Gap | |
@@ -165,11 +165,11 @@ Heat map · Two numbers against each other · An estimate with its interval (for
 | Bump Chart (`line_bump`) | Gap | ranks over time |
 | Varying size, trail (`trail_color`) | Gap | |
 | Comet chart (`trail_comet`) | Gap | |
-| Markers and invalid values (`line_skip_invalid_mid_overlay`) | To check | a break where a value is missing |
+| Markers and invalid values (`line_skip_invalid_mid_overlay`) | Draws | a line breaks where a value is missing, in panels and, since Chart 0.28.2, in Series together, which had joined across it; `tests/a-series-line-breaks-at-a-gap.test.mjs` |
 | CO2 in the atmosphere (`layer_line_co2_concentration`) | Gap | a trend and its annotation layered |
 | Ranks over time (`window_rank`) | Gap | |
 | Sine and cosine (`sequence_line_fold`) | Gap | generated data; not a table |
-| Varying stroke dash (`line_strokedash`) | To check | Series together tells its series apart |
+| Varying stroke dash (`line_strokedash`) | Draws | Series together draws a series as a dashed line; `tests/chart-series.browser.mjs` |
 | A dashed part (`line_dashed_part`) | Gap | a projected part drawn dashed |
 
 ## Area charts
@@ -191,7 +191,7 @@ Heat map · Two numbers against each other · An estimate with its interval (for
 | Table Heatmap (`rect_heatmap`) | Draws | Heat map |
 | Annual Weather Heatmap (`rect_heatmap_weather`) | Draws | Heat map, by date |
 | Punch card (`circle_github_punchcard`) | Gap | a bubble per cell |
-| Heatmap with Labels (`layer_text_heatmap`) | To check | the value printed in each cell |
+| Heatmap with Labels (`layer_text_heatmap`) | Gap | no value printed in a cell; the tooltip gives it |
 | Lasagna Plot (`rect_lasagna`) | Draws | Heat map, a row per series and a column per date |
 | Mosaic Chart (`rect_mosaic_labelled_with_offset`) | Gap | |
 | Wind Vector Map (`point_angle_windvector`) | Elsewhere | a map's marks |
@@ -224,7 +224,7 @@ Heat map · Two numbers against each other · An estimate with its interval (for
 | Rolling averages over raw values (`layer_line_rolling_mean_point_raw`) | Gap | a moving average over the counts, as an epidemic curve often carries |
 | Benchmarking results (`layer_line_window`) | Gap | |
 | QQ Plot (`point_quantile_quantile`) | Gap | |
-| Linear Regression (`layer_point_line_regression`) | To check | Two numbers with a fitted line; Regression draws estimates, not the line over points |
+| Linear Regression (`layer_point_line_regression`) | Gap | Two numbers draws a diagonal where asked, never a fitted line |
 | Loess Regression (`layer_point_line_loess`) | Gap | |
 | Imputing by window (`window_impute_null`) | Gap | |
 | Ternary chart (`ternary`) | Gap | |
@@ -234,7 +234,7 @@ Heat map · Two numbers against each other · An estimate with its interval (for
 | Example | Mark | Note |
 | --- | --- | --- |
 | Error bars, confidence interval (`layer_point_errorbar_ci`) | Draws | An estimate with its interval |
-| Error bars, standard deviation (`layer_point_errorbar_stdev`) | To check | an interval that is not a confidence interval |
+| Error bars, standard deviation (`layer_point_errorbar_stdev`) | Gap | an interval is drawn with its level, as lower and upper n%; a standard deviation has none |
 | Line with a confidence band (`layer_line_errorband_ci`) | Draws | An estimate with its interval, lag-response |
 | Mean and standard deviation over a scatter (`layer_scatter_errorband_1D_stdev_global_mean`) | Gap | |
 | Box Plot, min and max (`boxplot_minmax_2D_vertical`) | Gap | |
@@ -258,7 +258,7 @@ Heat map · Two numbers against each other · An estimate with its interval (for
 | Example | Mark | Note |
 | --- | --- | --- |
 | Candlestick (`layer_candlestick`) | Gap | |
-| Ranged Dot Plot (`layer_ranged_dot`) | To check | Range of each draws a start and an end |
+| Ranged Dot Plot (`layer_ranged_dot`) | Gap | Range of each draws each value as a tick, with no line joining a row's two ends |
 | Bullet Chart (`facet_bullet`) | Gap | |
 | Dual axis (`layer_dual_axis`) | Gap, by choice | Fieldwork's figures keep one axis; two measures are two charts |
 | Weekly weather (`bar_layered_weather`) | Gap | |
@@ -268,7 +268,7 @@ Heat map · Two numbers against each other · An estimate with its interval (for
 
 | Example | Mark | Note |
 | --- | --- | --- |
-| Trellis Bar Chart (`trellis_bar`) | To check | Chart draws panels for a curve divided by a column |
+| Trellis Bar Chart (`trellis_bar`) | Draws | panels by a column, one above another, each its own scale; `tests/chart-panels.test.mjs` |
 | Trellis Stacked Bar (`trellis_stacked_bar`) | Gap | |
 | Trellis Scatter (`trellis_scatter`) | Gap | |
 | Trellis Histograms (`trellis_bar_histogram`) | Gap | |
@@ -314,15 +314,24 @@ One row per example; an example the gallery lists in two sections is counted onc
 
 | Mark | Examples |
 | --- | --- |
-| Draws | 17 |
+| Draws | 25 |
 | After a step | 9 |
-| To check | 20 |
-| Gap | 95, one of them by choice (a second axis) |
+| To check | 0 |
+| Gap | 107, one of them by choice (a second axis) |
 | Elsewhere | 15 |
 | Interaction | 33 |
 | **All** | **189** |
 
 The community examples the gallery links to are outside this inventory.
+
+**The 20 rows marked To check were checked on 2026-12-06**, each by a test run through Vega or, for a feature Chart
+lacks, by its code: 8 draw and 12 are gaps. Two of the eight drew wrongly until then, and were repaired from failing
+tests (Chart 0.28.2):
+
+- A bar below zero was drawn outside the plot, because the scale was held at zero.
+- Series together joined a line across a missing value while its caption said it was left as a gap.
+
+A stacked chart's tooltip also read *cases* whatever its axis said.
 
 ## What this does not establish
 

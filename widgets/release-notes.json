@@ -143,12 +143,20 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.28.1",
-   "released": "2026-12-04",
+   "version": "0.28.2",
+   "released": "2026-12-06",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The write-up section is chosen in Configure… and kept on Apply, as on Map, rather than under Name."
+     "kind": "fixed",
+     "description": "A bar below zero is drawn inside the plot, from zero. A negative value was accepted, but the scale was held to start at zero, so its bar was drawn below the plot, or over the category labels when horizontal. A chart with no value below zero still starts at zero."
+    },
+    {
+     "kind": "fixed",
+     "description": "Series together breaks a line where a value is missing, as its caption says. The point was dropped, so the line was joined straight across it."
+    },
+    {
+     "kind": "fixed",
+     "description": "Stacked bars name the count in the tooltip as the axis does; it always read \"cases\"."
     }
    ],
    "breaking": false,

@@ -1,6 +1,6 @@
 # Chart
 
-_Created 2026-10-28 · Updated 2026-12-05_
+_Created 2026-10-28 · Updated 2026-12-06_
 
 **An output widget.** It draws bars: a set of labelled categories with a number each. It creates a
 named tab in Results and changes nothing about the data it is given.
@@ -274,6 +274,14 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-06 · A bar below zero, a gap in a line (0.28.2)
+
+A bar below zero is drawn inside the plot, from zero, as a change from one period to the next needs. It had been drawn
+below the plot, or over the category labels when horizontal.
+
+**Series together** breaks a line where a value is missing, as its caption says. The line had been joined straight
+across it. **Stacked bars** name the count in the tooltip as the axis does; it always read *cases*.
 
 ### 2026-12-04 · The write-up section in Configure… (0.28.1)
 
