@@ -261,16 +261,12 @@
    "replacementCandidate": "urn:fieldwork:widget:clip_points_to_area"
   },
   "deduplicate_records": {
-   "version": "0.6.0",
-   "released": "2026-12-05",
+   "version": "0.7.0",
+   "released": "2026-12-06",
    "changes": [
     {
      "kind": "changed",
-     "description": "Renamed from deduplicate_points: it deduplicates the rows of a table as well as points, as its title, Deduplicate records, has said since 2026-11-02. A saved workflow naming deduplicate_points is read as deduplicate_records, its settings and decisions unchanged."
-    },
-    {
-     "kind": "changed",
-     "description": "Rows of one table: the identifying columns can be matched setting aside case and punctuation, so one title written two ways is one block. A row with nothing in any identifying column is not compared, and is counted: two works with no title were one block, and 53 made 1,378 pairs."
+     "description": "A step keeps only the settings its form reads: a table keeps no name field, distances or match thresholds, points keep no blocking or compared columns, and exact names keep no fuzzy threshold. They are removed when a workflow is opened and when the dialog applies, and filled from their defaults where the other form needs them. The receipt states the fuzzy threshold only for fuzzy names."
     }
    ],
    "breaking": false,
@@ -356,12 +352,12 @@
    "migrationFrom": []
   },
   "find_health_facilities": {
-   "version": "0.5.2",
-   "released": "2026-12-04",
+   "version": "0.6.0",
+   "released": "2026-12-06",
    "changes": [
     {
      "kind": "changed",
-     "description": "Overture Maps Places reads only the files Overture's STAC catalogue says meet the study area, one footer at a time, where it read every file's footer at once. Over Bunia: 2.85 MB in 7 requests and 2.7 to 2.9 s, from 44.08 MB in 52 requests and 8.0 to 12.2 s, one run of five failing part-way; the same 21,993 rows read and the same place kept."
+     "description": "A step from a list keeps no source, kinds, country or confidence, which only the study-area search reads; inside a study area, the confidence is kept only for Overture Places and the country only for the HOT country export. Retrieve writes the study area's country only for the source that reads one. A step migrated from the retired healthsites widget no longer gets the country PHL, which nobody chose."
     }
    ],
    "breaking": false,
@@ -581,6 +577,10 @@
     {
      "kind": "changed",
      "description": "Values are edited by hand in Edit records…, opened from the Inspector's records or from Data quality, which no longer has its Records and Edits tabs. A point is not added or removed there: it needs a place."
+    },
+    {
+     "kind": "changed",
+     "description": "Sequential pin IDs are what no setting means, so they are no longer stored as if chosen; UUIDs, when chosen, are kept."
     }
    ],
    "breaking": false,
