@@ -492,7 +492,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      Findings in [243](docs/experiments/243-routes-over-water-from-local-knowledge.md). **Moved to 0.218** (the
      practitioner, 2026-12-06: *"Move 2 and 7 to next batch"*): checking every pin on imagery, and the reports written up
      as authored notes.
-  6. **0.218, worked examples, deeper.** **From 0.217:** each pin in the street networks example checked on imagery, and
+  6. **0.218, worked examples, deeper.** **From 0.217:** each pin in the street networks example checked on imagery
+     (**done 2026-12-06**, [243](docs/experiments/243-routes-over-water-from-local-knowledge.md): four not where their names say, none
+     moved, which is the practitioner's to decide), and
      experiment 243's reports written up as authored notes (humans write them; the example's README lists the citations
      and facts). **The two journeys' map grouped by case** (the practitioner, 2026-12-06: *"we want the interactive map's
      layers grouped by case so we can click case 1's or case 2's path"*, then *"That map fix can go in 0.218"*): each
