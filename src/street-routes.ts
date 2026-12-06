@@ -12,12 +12,12 @@
  *  Bunia (zone 35) crosses two. Here the straight legs are geodesics on WGS84 (Karney, the kernel's), the streets their
  *  stated lengths, and a projection is used only to find the junction nearest a point: a sinusoidal one about the
  *  network's middle meridian, in which a junction's nearness is true to well under a metre across a country. */
-import type {Position,CandidateCondition,DistanceUnit,LineFeature,LineLayer} from './types.js';
+import type {Position,CandidateCondition,NamedCandidate,DistanceUnit,LineFeature,LineLayer} from './types.js';
 import type {PointCollection,PointFeature} from './types.js';
 import type {NearestRow} from './results.js';
 import type {Network} from './catchments.js';
 import {joinStreets} from './catchments.js';
-import {satisfies} from './nearest-neighbour.js';
+import {satisfies,namedBy} from './nearest-neighbour.js';
 import {geodesicMetres} from './earth.js';
 import {nearestTargetRoute} from './network-search.js';
 
@@ -39,12 +39,14 @@ function onStreets(network:Network){
   const done={adjacency,projected,project};prepared.set(network,done);return done;
 }
 
-export interface RouteSettings {unit:DistanceUnit;candidateFilter?:CandidateCondition[];speedMPerMin?:number}
+export interface RouteSettings {unit:DistanceUnit;candidateFilter?:CandidateCondition[];speedMPerMin?:number;named?:NamedCandidate}
 /** `passedOver`: the points and candidates that joined the largest part past a nearer junction on another (0.216). */
-export interface StreetDistances {rows:NearestRow[];routes:LineLayer;candidateCount:number;eligibleCount:number;unreached:number;passedOver:{points:number;candidates:number}}
+export interface StreetDistances {rows:NearestRow[];routes:LineLayer;candidateCount:number;eligibleCount:number;unreached:number;passedOver:{points:number;candidates:number};
+  /** Points naming more than one candidate, each measured to the nearer of those it names (0.217). */
+  namedSeveral:number}
 
 export function nearestAlongStreets(places:PointCollection,centers:PointCollection,network:Network,settings:RouteSettings):StreetDistances{
-  const {unit,candidateFilter,speedMPerMin}=settings;
+  const {unit,candidateFilter,speedMPerMin,named}=settings;
   const located=centers.features.filter(f=>f.geometry);
   const valid=located.filter(f=>satisfies(f.properties,candidateFilter));
   const inUnit=(m:number)=>unit==='metres'?m:m/1000;
@@ -55,9 +57,16 @@ export function nearestAlongStreets(places:PointCollection,centers:PointCollecti
   const snap=(c:Position,who:'points'|'candidates')=>{const {node:j,passedOver:past}=joinStreets(network,projected,project(c));
     if(past)passedOver[who]++;return {id:j.id,metres:geodesicMetres(c,j.coordinates)};};
   // Each junction a candidate joins at, with the shortest walk off it; of two candidates at one junction, the nearer.
-  const targets=new Map<string,number>(),owner=new Map<string,PointFeature>();
-  if(network.nodes.length)for(const c of valid){const s=snap(c.geometry!.coordinates,'candidates');const held=targets.get(s.id);
-    if(held===undefined||s.metres<held){targets.set(s.id,s.metres);owner.set(s.id,c);}}
+  // Each candidate is joined to the streets once, whichever points name it.
+  const joined=new Map<PointFeature,{id:string;metres:number}>();
+  if(network.nodes.length)for(const c of valid)joined.set(c,snap(c.geometry!.coordinates,'candidates'));
+  const targetsOf=(among:PointFeature[])=>{const targets=new Map<string,number>(),owner=new Map<string,PointFeature>();
+    for(const c of among){const s=joined.get(c);if(!s)continue;const held=targets.get(s.id);
+      if(held===undefined||s.metres<held){targets.set(s.id,s.metres);owner.set(s.id,c);}}
+    return {targets,owner};};
+  const all=targetsOf(valid);
+  // THE CANDIDATES A POINT NAMES (0.217), their junctions kept by the name, so points naming one share them.
+  const byName=new Map<string,ReturnType<typeof targetsOf>>();let namedSeveral=0;
   const along=(path:string[])=>{let m=0;for(let i=1;i<path.length;i++)
     m+=Math.min(...adjacency.get(path[i-1]!)!.filter(a=>a.to===path[i]).map(a=>a.lengthM));return m;};
   const features:LineFeature[]=[];let unreached=0;
@@ -66,6 +75,12 @@ export function nearestAlongStreets(places:PointCollection,centers:PointCollecti
     if(!place.geometry)return {...base,reason:'This point has no coordinates.'};
     if(!valid.length)return {...base,reason:'No candidate point with valid coordinates is available.'};
     if(!network.nodes.length){unreached++;return {...base,reason:'The street network has no junctions, so nothing can be reached along it.'};}
+    let {targets,owner}=all;
+    if(named){const chosen=namedBy(place.properties,valid,named);
+      if(chosen.reason)return {...base,reason:chosen.reason};
+      if(chosen.among.length>1)namedSeveral++;
+      const key=String(place.properties[named.pointColumn]).trim();
+      ({targets,owner}=byName.get(key)??byName.set(key,targetsOf(chosen.among)).get(key)!);}
     const from=snap(place.geometry.coordinates,'points');
     const way=nearestTargetRoute(adjacency,from.id,targets,Infinity,from.metres);
     if(!way){unreached++;return {...base,reason:'No candidate can be reached along the streets from where this point joins them.'};}
@@ -78,5 +93,5 @@ export function nearestAlongStreets(places:PointCollection,centers:PointCollecti
     return {...base,distance:inUnit(total),legs,...(minutes!==undefined?{minutes}:{}),
       center:{id:best.id,name:best.properties.name,coordinates:best.geometry!.coordinates,attributes:{...best.properties}}};
   }) as NearestRow[];
-  return {rows,routes:{kind:'lines',features,source:'routes',routes:true},candidateCount:located.length,eligibleCount:valid.length,unreached,passedOver};
+  return {rows,routes:{kind:'lines',features,source:'routes',routes:true},candidateCount:located.length,eligibleCount:valid.length,unreached,passedOver,namedSeveral};
 }

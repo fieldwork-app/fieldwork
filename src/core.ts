@@ -39,7 +39,7 @@ import {mapSpecificationFacts} from './map-communication.js';
 import {assertProjectManifest,syncProjectManifest} from './project-manifest.js';
 import {migrateOutputNodes} from './output-contract.js';
 import {referencedPDFs,evidenceProvenance} from './evidence.js';
-import type {Exclusion,Workflow,WorkflowNode,NodeDefinition,NodeType,PortType,PointFeature,PointCollection,Position,ParamsByType,PointInput,Scalar,DistanceUnit,RetiredNodeType,RenamedNodeType,CandidateCondition} from './types.js';
+import type {Exclusion,Workflow,WorkflowNode,NodeDefinition,NodeType,PortType,PointFeature,PointCollection,Position,ParamsByType,PointInput,Scalar,DistanceUnit,RetiredNodeType,RenamedNodeType,CandidateCondition,NamedCandidate} from './types.js';
 import {RENAMED_NODE_TYPES,isProjectedReference,BASEMAP_CHOICES} from './types.js';
 import type {DeduplicateResult} from './deduplicate-points.js';
 import {workflowMetricCRS} from './metric-crs.js';
@@ -97,7 +97,7 @@ import type {DataTable} from './data-table.js';
 import {validateRateNode} from './rate.js';
 import {validateCaseSeriesNode} from './case-series.js';
 import {validateSeaLevelNode} from './sea-level.js';
-import {distanceKm,nearestOf,satisfies} from './nearest-neighbour.js';
+import {distanceKm,nearestOf,satisfies,namedBy} from './nearest-neighbour.js';
 export const NS = 'urn:fieldwork:';
 /** A MAP'S GROUND PORTS: `ground`, then `ground_2` to `ground_4`, as its raster ports are numbered. */
 export const MAX_GROUND_LAYERS=4;
@@ -258,7 +258,7 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
     description:'Decide on each work found, on its title and abstract and then its full text, with the criteria it meets or fails, kept with who and when',
     inputs:[['works','table'],['classes','table']],output:'table'},
   appraised_works_table:{title:'Appraisal summaries',group:'Semantic reasoning',icon:'\u25a6',color:'purple',
-    description:'One summary of the works Appraise works appraised: their authors, their countries, works by journal and year, or every decision',
+    description:'One summary of the works Appraise works appraised: their authors, their countries, works by venue and year, or every decision',
     inputs:[['works','table']],output:'table'},
   shape_table_as_network:{title:'Shape as a network',group:'Summaries',icon:'\u2b21',color:'teal',
     description:'Make a network from a table: links named in two columns, or members linked by the groups they share; gives its nodes, with their degree and connected group, or its links',
@@ -1285,7 +1285,7 @@ export {distanceKm};
  *  null distance **and a reason** -- which is what lets `policy` answer Unknown rather than
  *  defaulting, so it is part of the contract and not an error path. */
 export function nearestPlaces(places:PointCollection,centers:PointCollection,unit:DistanceUnit='kilometres',
-  candidateFilter?:CandidateCondition[]):{rows:NearestRow[];candidateCount:number;eligibleCount:number} {
+  candidateFilter?:CandidateCondition[],named?:NamedCandidate):{rows:NearestRow[];candidateCount:number;eligibleCount:number;namedSeveral:number} {
   // The filter runs before the search, on the candidates' own attributes. Its two counts are the
   // filter's provenance and belong in this receipt, where the exclusion and the search cannot
   // disagree about what was considered -- which is what holding it as a knob buys over a
@@ -1293,14 +1293,19 @@ export function nearestPlaces(places:PointCollection,centers:PointCollection,uni
   const located=centers.features.filter(f=>f.geometry);
   const valid=located.filter(f=>satisfies(f.properties,candidateFilter));
   const inUnit=(kilometres:number)=>unit==='metres'?kilometres*1000:kilometres;
+  let namedSeveral=0;
   const rows=places.features.map(place=>{
     if (!place.geometry || !valid.length) return {id:place.id,name:place.properties.name,attributes:{...place.properties},coordinates:place.geometry?.coordinates ?? null,distance:null,unit,center:null,reason:!place.geometry?'This point has no coordinates.':'No candidate point with valid coordinates is available.'};
+    // THE CANDIDATE IT NAMES, where that is asked (0.217): the search runs over those alone.
+    const chosen=named?namedBy(place.properties,valid,named):{among:valid};
+    if(chosen.reason)return {id:place.id,name:place.properties.name,attributes:{...place.properties},coordinates:place.geometry.coordinates,distance:null,unit,center:null,reason:chosen.reason};
+    if(named&&chosen.among.length>1)namedSeveral++;
     // One shared search, three callers: see src/nearest-neighbour.ts.
-    const match=nearestOf(place.geometry.coordinates,valid,center=>center.geometry?.coordinates);
+    const match=nearestOf(place.geometry.coordinates,chosen.among,center=>center.geometry?.coordinates);
     const best=match!.candidate,distance=match!.kilometres;
     return {id:place.id,name:place.properties.name,coordinates:place.geometry.coordinates,attributes:{...place.properties},distance:inUnit(distance),unit,center:{id:best!.id,name:best!.properties.name,coordinates:best!.geometry!.coordinates,attributes:{...best!.properties}}};
   });
-  return {rows,candidateCount:located.length,eligibleCount:valid.length};
+  return {rows,candidateCount:located.length,eligibleCount:valid.length,namedSeveral};
 }
 /** Every machined note says which widget wrote it, stamped here so no producer can forget. */
 function signedByWidget(machined:Record<string,MachinedNote[]>,workflow:Workflow){

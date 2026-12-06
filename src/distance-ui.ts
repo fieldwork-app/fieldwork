@@ -35,8 +35,11 @@ export function distanceSentence(w:Workflow,n:WorkflowNode<'measure_distance'>):
   const narrowed=(n.params.candidateFilter??[]).filter(c=>c.field.trim())
     .map(c=>`whose ${c.field} is ${c.comparator==='in'?'':'not '}one of ${c.values.join(', ')||'nothing yet'}`).join(' and ');
   const streets=from('network'),speed=n.params.speedMPerMin;
-  return `For each point of ${from('points')||'the points connected'}, the ${streets?`distance along the streets of ${streets}`:'straight-line distance'} to the nearest of `
-    +`${from('candidates')||'the candidates connected'}${narrowed?`, among those ${narrowed}`:''}, in ${n.params.unit}`
+  const named=n.params.named;
+  return `For each point of ${from('points')||'the points connected'}, the ${streets?`distance along the streets of ${streets}`:'straight-line distance'} to `
+    +(named?`the one of ${from('candidates')||'the candidates connected'} it names, its ${named.pointColumn} matched to their ${named.candidateColumn}`
+      :`the nearest of ${from('candidates')||'the candidates connected'}`)
+    +`${narrowed?`, among those ${narrowed}`:''}, in ${n.params.unit}`
     +(streets?(speed?`, and the minutes at ${kmh(speed)} km an hour.`:'. Set a speed for the minutes.'):'.');
 }
 
@@ -54,10 +57,12 @@ function distancePreview(kit:DistanceKit,node:WorkflowNode<'measure_distance'>,d
   if(!points||!candidates)return said+`<p class="muted">Connect `
     +`${!points&&!candidates?'the points and the candidates':!points?'the points':'the candidates'}`
     +', and what this step would measure is counted here.</p>';
+  // NAMED ONCE BOTH COLUMNS ARE CHOSEN; until then the preview measures to the nearest.
+  draft={...draft,named:draft.named?.pointColumn&&draft.named.candidateColumn?draft.named:undefined};
   // ALONG THE STREETS where the network is on this device (0.215): the run's own search, and its routes drawn.
   const network=kit.workflow().edges.some(e=>e.to===node.id&&e.port==='network')?kit.networkOn(node.id):undefined;
-  const streets=network?nearestAlongStreets(points,candidates,network,{unit:draft.unit,candidateFilter:draft.candidateFilter,speedMPerMin:draft.speedMPerMin}):undefined;
-  const {rows,candidateCount,eligibleCount}=streets??nearestPlaces(points,candidates,draft.unit,draft.candidateFilter);
+  const streets=network?nearestAlongStreets(points,candidates,network,{unit:draft.unit,candidateFilter:draft.candidateFilter,speedMPerMin:draft.speedMPerMin,named:draft.named}):undefined;
+  const {rows,candidateCount,eligibleCount}=streets??nearestPlaces(points,candidates,draft.unit,draft.candidateFilter,draft.named);
   const measured=(rows as {distance:number|null}[]).filter(r=>typeof r.distance==='number')
     .map(r=>r.distance as number).sort((a:number,b:number)=>a-b);
   const n=(v:number)=>v.toLocaleString('en-US');
@@ -93,11 +98,25 @@ function distancePreview(kit:DistanceKit,node:WorkflowNode<'measure_distance'>,d
     // to -- which a condition can cause, and which a table of distances shows only as a gap.
     +(rows.length>measured.length
       ?`<p class="profile-flag">${n(rows.length-measured.length)} of ${n(rows.length)} points get no distance: `
-        +`${esc(!eligibleCount?'no candidate is eligible':streets?.unreached?'no coordinates of their own, or no candidate reached along the streets':'no coordinates of their own')}.</p>`
+        +`${esc(!eligibleCount?'no candidate is eligible':draft.named?'no coordinates of their own, or no eligible candidate with the name they give'+(streets?.unreached?', or none reached along the streets':''):streets?.unreached?'no coordinates of their own, or no candidate reached along the streets':'no coordinates of their own')}.</p>`
       :'')
     // A NETWORK CONNECTED BUT NOT ON THIS DEVICE YET: the lines above are straight, and the run will follow the streets.
     +(kit.workflow().edges.some(e=>e.to===node.id&&e.port==='network')&&!streets
       ?'<p class="muted">The street network is not read yet, so these lines are straight. The run measures along the streets.</p>':'');
+}
+
+/** WHICH CANDIDATE (0.217): the nearest, or the one each point names, a column of the points matched to a column of the
+ *  candidates. The columns offered are those the connected layers carry; before they are read, none is. */
+function whichCandidate(kit:DistanceKit,nodeId:string,draft:WorkflowNode<'measure_distance'>['params']):string{
+  const columns=(layer:ReturnType<DistanceKit['layerOn']>)=>[...new Set((layer?.features??[]).flatMap(f=>Object.keys(f.properties??{})))];
+  const pick=(id:string,label:string,list:string[],now:string)=>`<div class="field"><label class="field-label" for="${id}">${label}</label>`
+    +`<select id="${id}"><option value=""${now?'':' selected'}>Choose a column</option>`
+    +list.map(c=>`<option value="${esc(c)}"${c===now?' selected':''}>${esc(c)}</option>`).join('')+'</select></div>';
+  const named=draft.named;
+  return `<div class="field"><label class="field-label" for="distance-which">Which candidate</label><select id="distance-which">`
+    +`<option value="nearest"${named?'':' selected'}>The nearest</option><option value="named"${named?' selected':''}>The one each point names</option></select></div>`
+    +(named?pick('distance-point-column','The point names it in',columns(kit.layerOn(nodeId,'points')),named.pointColumn)
+      +pick('distance-candidate-column','The candidate\u2019s name is in',columns(kit.layerOn(nodeId,'candidates')),named.candidateColumn):'');
 }
 
 /** MEASURE DISTANCE'S CONFIGURATION DIALOG (experiment 186): the unit, and the conditions a candidate must meet, on a
@@ -115,6 +134,7 @@ function openDistanceConfig(kit:DistanceKit,nodeId:string){
         +(streets?`<div class="field"><label class="field-label" for="distance-speed">Speed, km an hour</label>`
           +`<input id="distance-speed" type="number" min="0.1" step="any" value="${draft.speedMPerMin?kmh(draft.speedMPerMin):''}">`
           +'<p class="description">One speed over the whole route, so the minutes are the distance at that speed. Leave it empty for distances only.</p></div>':'')
+        +whichCandidate(kit,nodeId,draft)
         +'<h4 class="field-label">Eligible candidates</h4>'
         +(conditions.length?'<p class="description">An attribute of the candidates, then the values to match, separated by commas. A candidate without that attribute does not match.</p>'
           :'<p class="description">Every candidate is eligible. Add a condition to narrow the search by the candidates’ own attributes.</p>')
@@ -132,6 +152,10 @@ function openDistanceConfig(kit:DistanceKit,nodeId:string){
       root.querySelector<HTMLSelectElement>('#distance-unit')?.addEventListener('change',e=>{draft.unit=(e.target as HTMLSelectElement).value as Draft['unit'];redraw();});
       root.querySelector<HTMLInputElement>('#distance-speed')?.addEventListener('change',e=>{const v=Number((e.target as HTMLInputElement).value);
         if((e.target as HTMLInputElement).value.trim()&&Number.isFinite(v)&&v>0)draft.speedMPerMin=v*1000/60;else delete draft.speedMPerMin;redraw();});
+      root.querySelector<HTMLSelectElement>('#distance-which')?.addEventListener('change',e=>{
+        if((e.target as HTMLSelectElement).value==='named')draft.named={pointColumn:'',candidateColumn:''};else delete draft.named;redraw();});
+      root.querySelector<HTMLSelectElement>('#distance-point-column')?.addEventListener('change',e=>{draft.named!.pointColumn=(e.target as HTMLSelectElement).value;redraw();});
+      root.querySelector<HTMLSelectElement>('#distance-candidate-column')?.addEventListener('change',e=>{draft.named!.candidateColumn=(e.target as HTMLSelectElement).value;redraw();});
       root.querySelector('#filter-add')?.addEventListener('click',()=>{list().push({field:'',comparator:'in',values:[]});redraw();});
       root.querySelectorAll<HTMLButtonElement>('[data-filter-remove]').forEach(b=>b.addEventListener('click',()=>{
         list().splice(Number(b.dataset.filterRemove),1);if(!list().length)delete draft.candidateFilter;redraw();}));

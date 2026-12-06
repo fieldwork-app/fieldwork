@@ -728,6 +728,8 @@ export interface ParamsByType {
    *  Contextual}` — the same move by which OR compiles to one rule per disjunct. The authoring
    *  surface may offer "at least Contextual"; what is stored and executed is the set. */
   measure_distance:{unit:DistanceUnit; candidateFilter?:CandidateCondition[]; label?:string;
+    /** Each point to the candidate it names rather than the nearest (0.217). */
+    named?:NamedCandidate;
     /** With a street network connected: the speed a route's minutes are at, metres a minute (0.215). */
     speedMPerMin?:number};
   travel_time:{label:string; speedMPerMin:number};
@@ -902,6 +904,9 @@ export type DistanceUnit = 'metres'|'kilometres';
  *  condition (experiment 106), pointed at selection rather than at classification — a third caller
  *  for that form, after classification and the role binding experiment 61 proposes. */
 export interface CandidateCondition {field:string; comparator:'in'|'notIn'; values:Scalar[]}
+/** THE CANDIDATE EACH POINT NAMES (0.217): a column on the points matched to a column on the candidates, as Map's lines
+ *  match `infector` to `case_ID`. Absent: the nearest candidate. */
+export interface NamedCandidate {pointColumn:string; candidateColumn:string}
 /** `ground` added 2026-10-27, and it is a BASE-CONTRACT CHANGE made on purpose.
  *
  *  A georeferenced plate is ink, not measurement. Giving it the `raster` type would make it

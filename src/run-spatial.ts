@@ -23,7 +23,7 @@ import {reachableCorridor} from './reachable-corridor.js';
 import {reachableNodes} from './reachable-nodes.js';
 import type {DisplayValue,Receipt} from './results.js';
 import {travelTimeBand} from './travel-time-band.js';
-import type {PointCollection,PointFeature,Scalar} from './types.js';
+import type {PointCollection,PointFeature,Scalar,NamedCandidate} from './types.js';
 import type {StepContext} from './core.js';
 import {TYPES,nearestPlaces} from './core.js';
 
@@ -232,9 +232,12 @@ export async function runClipPointsToArea(ctx:StepContext<'clip_points_to_area'>
 export async function runMeasureDistance(ctx:StepContext<'measure_distance'>):Promise<unknown>{
   const {inputs,node}=ctx;
   let value:unknown;
+  const named=node.params.named;
+  if(named&&(!named.pointColumn||!named.candidateColumn))
+    throw new Error(`Choose the column ${!named.pointColumn?'the point names its candidate in':'holding the candidate\u2019s name'} in this step\u2019s Configure…`);
   // ALONG THE STREETS where a network is connected (0.215): src/street-routes.ts.
   if(inputs.network)return measureAlongStreets(ctx);
-  const searched=nearestPlaces(inputs.points,inputs.candidates,node.params.unit,node.params.candidateFilter);
+  const searched=nearestPlaces(inputs.points,inputs.candidates,node.params.unit,node.params.candidateFilter,node.params.named);
   const narrowed=node.params.candidateFilter?.length
     ? ` Candidates narrowed by ${node.params.candidateFilter.map(c=>`${c.field} ${c.comparator==='in'?'in':'not in'} {${c.values.join(', ')}}`).join('; ')}: ${searched.eligibleCount} of ${searched.candidateCount} eligible.`
     : '';
@@ -243,12 +246,18 @@ export async function runMeasureDistance(ctx:StepContext<'measure_distance'>):Pr
   // what. Carried here so the value stays thin -- it is the points input's own provenance.
   const from=inputs.points as unknown as {sourceNodeId?:string; sourceKind?:string};
   value={rows:searched.rows,centers:inputs.candidates.features,
-    method:`Geodesic distance on the WGS84 ellipsoid (Karney, GeographicLib 2.2.0); CRS84 longitude/latitude; distances in ${node.params.unit}.${narrowed}`,
+    method:`Geodesic distance on the WGS84 ellipsoid (Karney, GeographicLib 2.2.0); CRS84 longitude/latitude; distances in ${node.params.unit}.${narrowed}${namedSaid(node.params.named,searched.namedSeveral)}`,
     candidateCount:searched.candidateCount,eligibleCount:searched.eligibleCount,
     locationSource:{nodeId:from.sourceNodeId,kind:from.sourceKind==='generated-grid'?'generated-grid':'input-points'}} as unknown as DisplayValue;
   return value;
 }
 
+/** THE CANDIDATE EACH POINT NAMES, said in the method (0.217). */
+function namedSaid(named:NamedCandidate|undefined,several:number):string{
+  if(!named)return '';
+  return ` Each point measured to the candidate it names, its ${named.pointColumn} matched to the candidate's ${named.candidateColumn} as written, not to the nearest; a point naming none, or a name no candidate carries, has no distance.`
+    +(several?` ${several} point${several===1?'':'s'} named more than one candidate, and ${several===1?'was':'were'} measured to the nearer.`:'');
+}
 /** How many points and candidates joined the largest part past a nearer junction on another (0.216). */
 function passedOverSaid({points,candidates}:{points:number;candidates:number}):string{
   const said=[points?`${points} point${points===1?'':'s'}`:'',candidates?`${candidates} candidate${candidates===1?'':'s'}`:''].filter(Boolean);
@@ -257,7 +266,7 @@ function passedOverSaid({points,candidates}:{points:number;candidates:number}):s
 
 function measureAlongStreets(ctx:StepContext<'measure_distance'>):unknown{
   const {inputs,node}=ctx,p=node.params;
-  const searched=nearestAlongStreets(inputs.points,inputs.candidates,inputs.network,{unit:p.unit,candidateFilter:p.candidateFilter,speedMPerMin:p.speedMPerMin});
+  const searched=nearestAlongStreets(inputs.points,inputs.candidates,inputs.network,{unit:p.unit,candidateFilter:p.candidateFilter,speedMPerMin:p.speedMPerMin,named:p.named});
   const narrowed=p.candidateFilter?.length
     ? ` Candidates narrowed by ${p.candidateFilter.map(c=>`${c.field} ${c.comparator==='in'?'in':'not in'} {${c.values.join(', ')}}`).join('; ')}: ${searched.eligibleCount} of ${searched.candidateCount} eligible.`
     : '';
@@ -266,13 +275,13 @@ function measureAlongStreets(ctx:StepContext<'measure_distance'>):unknown{
     method:`Along the streets: D1 from each point to its nearest junction and D3 from a candidate's nearest junction to it, `
       +`each junction the nearest on the network's largest connected part, as OSMnx keeps it; `
       +`geodesics on the WGS84 ellipsoid (Karney, GeographicLib 2.2.0); D2 the least total of the streets' stated lengths `
-      +`between them, by Dijkstra; the nearest candidate the one whose D1 + D2 + D3 is least. Each street is followed one `
+      +`between them, by Dijkstra; ${p.named?'of the candidates a point names, ':''}the nearest candidate the one whose D1 + D2 + D3 is least. Each street is followed one `
       +`way where the network says so. A route is drawn junction to junction, so where a network's chains between `
       +`junctions were collapsed its bends are not drawn. Distances in ${p.unit}`
       +(p.speedMPerMin?`; minutes at ${p.speedMPerMin} m/min over all three legs.`:'.')
       +(searched.passedOver.points+searched.passedOver.candidates?` ${passedOverSaid(searched.passedOver)}`:'')
       +(searched.unreached?` ${searched.unreached} point${searched.unreached===1?'':'s'} reached no candidate along the streets.`:'')
-      +narrowed+` Network: ${inputs.network.source}`,
+      +narrowed+namedSaid(p.named,searched.namedSeveral)+` Network: ${inputs.network.source}`,
     candidateCount:searched.candidateCount,eligibleCount:searched.eligibleCount,
     locationSource:{nodeId:from.sourceNodeId,kind:from.sourceKind==='generated-grid'?'generated-grid':'input-points'}};
 }
