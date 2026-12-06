@@ -283,15 +283,14 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
   // practitioner, 2026-10-29: *"Map output should have a dialog modal for layer management
   // (ordering, labeling, grouping)."*
   const byId=new Map((layers.mapLayers||[]).map(l=>[l.id,l]));
-  const placed:{order:number;key:string;layer:L.Layer}[]=[];
+  const placed:{order:number;key:string;layer:L.Layer;group?:string}[]=[];
   const hiddenPort=(id:string)=>byId.get(id)?.drawn===false;
-  /** The name a reader sees. A group prefixes its members, which is the most a Leaflet layer
-   *  control can show without a plugin: the grouping is the practitioner's reading of the map,
-   *  so it is carried into the key rather than kept in the dialog. */
+  /** The name a reader sees, and the group it is switched with. A GROUP IS ONE ENTRY in the layer list, switching every
+   *  member together (0.218; the practitioner, 2026-12-06: "so we can click case 1's or case 2's path"), as a group of
+   *  rasters already was. Until then a group only put its name before each member's, and each was switched alone. */
   const place=(port:string,fallback:string,layer:L.Layer)=>{
     const found=byId.get(port);
-    const key=(found?.group?`${found.group.label} \u00b7 `:'')+(found?.label||fallback);
-    placed.push({order:found?.index??100+placed.length,key,layer});
+    placed.push({order:found?.index??100+placed.length,key:found?.label||fallback,layer,...(found?.group?{group:esc(found.group.label)}:{})});
   };
   // POINT MARKS GET THEIR OWN PANE, under the markers. They used to be circleMarkers, which
   // Leaflet draws in the overlay pane -- below every marker. Drawing each mark as an icon so it
@@ -518,7 +517,9 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
         L.marker(L.latLng(part[part.length-1]!),{interactive:false,keyboard:false,
           icon:L.divIcon({className:'line-arrow',iconSize:[20,20],iconAnchor:[10,10],html:arrowIconSvg(angle,colour)})}).addTo(group);
       }}
-    group.addTo(map);all.addLayer(group);overlays[esc(layer.label)]=group;});
+    // IN THE MANAGED ORDER, by its own port (0.218): each line layer took its step's label here, whatever Manage layers
+    // called it or put it with.
+    group.addTo(map);all.addLayer(group);place((layer as {port?:string}).port??(i?`lines_${i+1}`:'lines'),esc(layer.label),group);});
   const observations=L.featureGroup();
   // NO COLUMN OF ITS OWN (2026-11-27): these were sized by DEATHS, a column of one example's data named in the map's
   // code. With a study area wired they are a point layer of the map, sized as Configure… says; without one they are
@@ -759,8 +760,12 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
   // BOTTOM TO TOP, as the list says. Insertion order decided this until now, which meant the
   // order the constructing lines happen to run in -- defensible for the drawing, meaningless for
   // the reader, and impossible for a practitioner to change.
-  for(const {key,layer} of placed.sort((a,b)=>a.order-b.order))
-    overlays[Object.hasOwn(overlays,key)?`${key} (2)`:key]=layer;
+  const groups=new Map<string,L.LayerGroup>();
+  for(const {key,layer,group} of placed.sort((a,b)=>a.order-b.order)){
+    if(group){let held=groups.get(group);
+      if(!held){held=L.layerGroup().addTo(map);groups.set(group,held);overlays[Object.hasOwn(overlays,group)?`${group} (group)`:group]=held;}
+      held.addLayer(layer);continue;}
+    overlays[Object.hasOwn(overlays,key)?`${key} (2)`:key]=layer;}
   L.control.layers({},overlays,{collapsed:false}).addTo(map);L.control.scale({imperial:false}).addTo(map);
   // THE SAME LEGEND THE STATIC FIGURE CARRIES. A choropleth here had its classes and no key to
   // read them by: a reader could see five shades and had no way to turn one into a number, which

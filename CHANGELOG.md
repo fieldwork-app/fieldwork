@@ -7,6 +7,9 @@ shown in a local build is not a claim that it has been published.
 
 - **Draft opens in under half a second.** On South London it took 2 to 3 seconds each time, because the high-resolution
   scan of Snow's Map 2 was written into the page as text in two figures. The scan is still shown at full resolution.
+- **A group of layers switches as one on an interactive map.** A group made in **Manage layers** is one entry in the
+  map's layer list, so one click shows or hides everything in it, as a group of rasters already did. Line layers take
+  their place, name and group from **Manage layers** (Map 0.55.0).
 
 ## 0.217.0 — 2026-12-06
 

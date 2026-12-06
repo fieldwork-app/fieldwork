@@ -410,12 +410,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.54.0",
+   "version": "0.55.0",
    "released": "2026-12-06",
    "changes": [
     {
-     "kind": "added",
-     "description": "A map takes as many line layers as are connected, each from a line layer or a Measure distance result, so the routes along the streets and the straight lines for the same pairs draw on one map, each keyed and listed on its own in Manage layers and the run's record, whichever line input it arrives on; a map of line layers alone needs no study area on any of them. A Measure distance result connected to a map that already has its line input taken goes to the next one."
+     "kind": "changed",
+     "description": "A group of layers is one entry in the interactive map's layer list, switching every member together, as a group of rasters already was: a group of line, point or polygon layers had only put its name before each member's, each switched alone. Line layers take their place, name and group from Manage layers; each had taken its step's label."
     }
    ],
    "breaking": false,
