@@ -14,7 +14,7 @@ asset shows up.
 
 ## 1 · Widget utilization
 
-57 live widgets across 11 shipped examples and 16 pinned in its own repository.
+57 live widgets across 11 shipped examples and 17 pinned in its own repository.
 
 | Reach | Widgets |
 | --- | --- |
@@ -280,6 +280,7 @@ be read, selected and named inside the application, and claim B would hold for t
 - `urn:fieldwork:example:drc-ebola-2026` declares 8 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:los-angeles-endometrial-1976` declares 4 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:drc-street-networks` declares 10 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:charts-from-the-worked-examples` declares 15 node types. Its inputs are files in its own repository.
 
 ## 3 · Recommendations
 

@@ -232,10 +232,19 @@ made.
   (`tests/a-line-is-not-counted-as-bars.test.mjs`).
 - A population pyramid's note began its count with a small letter (`tests/artifact-notes.test.mjs`).
 
+**Published 2026-12-06** (the practitioner: *"Let's create the public repo"*) as
+[example-charts](https://github.com/digital-twin-ph/example-charts), pinned in `widgets/examples.json`. Its
+`scripts/build_project.mjs` takes each workflow from the examples at the commits it names and runs all of them before
+writing, in place of the scratch script. Two changes from the run above: Sierra Leone's own heat map (added to that
+example the same day) replaces the heat map built on the syndromic visits, so 14 workflows draw the 19 charts; and South
+London's comparison chart is labelled by its title, in South London itself. Seen as a gallery in Chromium, Fieldwork
+70eaf101: 14 of 14 ran, 19 figures, no page error and no request outside the page, Sierra Leone's line list answered from
+its repository at the pinned commit.
+
 **Open, not repaired:**
 
-- **South London's comparison chart is titled "Chart."** The step's label is the widget's default, so the figure reads
-  "Figure 2. Chart." The fix belongs in the example, not in Chart.
+- ~~**South London's comparison chart is titled "Chart."**~~ Repaired in the example 2026-12-06: it is labelled by its
+  title, *Cholera deaths fell where Lambeth moved its intake*.
 - **The print in a half-width chart is small.** Each figure's smallest text was measured on screen, as the height of its
   box:
 

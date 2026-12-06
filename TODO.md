@@ -519,9 +519,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      in Chart's manual page History and closed there. Its datasets' licences checked one by one (vega-datasets gathers
      sources under different terms), asking before any download. **Run 2026-12-06**
      ([244](docs/experiments/244-a-gallery-of-a-projects-figures.md)): 13 workflows from the examples' own data, 19
-     figures, three note defects repaired in Chart 0.28.2. Open: South London's comparison chart is titled "Chart" (its
-     example's label), the print in a half-width chart is 3.7 to 7 px (the practitioner's decision), and its repository
-     is not decided. **Gallery marks** (the practitioner, 2026-12-06): Gallery under Writing towards marks what a gallery
+     figures, three note defects repaired in Chart 0.28.2. **Published 2026-12-06** (the practitioner: *"Let's create the
+     public repo"*): [example-charts](https://github.com/digital-twin-ph/example-charts), pinned as the seventeenth
+     example; 14 workflows, 19 charts, all nine kinds, built from the examples at their commits by its own script and seen
+     as a gallery in Chromium; Sierra Leone's heat map replaces the one built on the syndromic visits, and South London's
+     comparison chart is named by its title. Open: the print in a half-width chart is 3.7 to 7 px (the practitioner's
+     decision). **Gallery marks** (the practitioner, 2026-12-06): Gallery under Writing towards marks what a gallery
      takes, on the canvas and in the Inspector, kept in the project; Include picks figures in the draft (done
      2026-12-06, [244](docs/experiments/244-a-gallery-of-a-projects-figures.md)). A gallery across projects reads the marks;
      laying one out still needs each project's figures kept, not measured. The audit of exercised and unexercised widget features (below); strata in
