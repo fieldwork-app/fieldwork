@@ -5,6 +5,10 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.218.0 — In development
 
+- **Edit records…, out of Data quality.** Values are edited by hand in a dialog of their own, opened from the Inspector
+  or from Data quality. In Tabular data a record can be added and removed, each a version that can be taken back, and
+  **Download as CSV** writes the edited table to a new file; the file the step read is not changed (Tabular data 0.27.0,
+  Point data 0.21.0).
 - **Draft opens in under half a second.** On South London it took 2 to 3 seconds each time, because the high-resolution
   scan of Snow's Map 2 was written into the page as text in two figures. The scan is still shown at full resolution.
 - **A group of layers switches as one on an interactive map.** A group made in **Manage layers** is one entry in the

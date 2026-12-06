@@ -1,13 +1,13 @@
 import {test,expect} from './fixtures.mjs';
 import {collectPageErrors} from './page-errors.mjs';
 
-/** EDITING A TABLE'S VALUES INLINE, IN DATA QUALITY (experiment 214). A misspelled district corrected and an empty count
+/** EDITING A TABLE'S VALUES INLINE, IN EDIT RECORDS… (experiment 214; in Data quality until 0.218). A misspelled district corrected and an empty count
  *  filled, each recorded on the step with the value it replaced, applied when the rows are handed on, stated in the run,
  *  and taken back by Remove. The file is not changed. */
 test.use({serviceWorkers:'block'});
 const csv='district,cases\nBo Distrct,12\nKenema,\nKailahun,7\n';
 
-test('a value corrected and an empty one filled in Data quality: recorded, applied, stated, and removable',async({page})=>{
+test('a value corrected and an empty one filled in Edit records: recorded, applied, stated, and removable',async({page})=>{
   const errors=collectPageErrors(page);
   await page.goto('/');await page.evaluate(()=>localStorage.clear());
   await page.goto('/?example=blank');
@@ -24,8 +24,8 @@ test('a value corrected and an empty one filled in Data quality: recorded, appli
   await page.locator('#table-save').click();
   await expect(page.locator('#table-dialog')).toHaveCount(0);
 
-  await page.locator('#table-quality').click();
-  const quality=page.locator('#data-quality');
+  await page.locator('#table-edit-records').click();
+  const quality=page.locator('#edit-records');
   await quality.getByRole('tab',{name:'Records'}).click();
   const cell=(record,column)=>quality.locator(`[data-edit-record="${record}"][data-edit-column="${column}"]`);
   await expect(cell('row 1','district')).toHaveValue('Bo Distrct');
@@ -38,7 +38,7 @@ test('a value corrected and an empty one filled in Data quality: recorded, appli
   await expect(quality).toContainText('2 values edited by hand on this step, 1 of them filling an empty cell');
   const node=(await saved()).nodes.find(n=>n.id===id);
   expect(node.params.edits.map(e=>[e.version,e.record,e.column,e.from,e.to])).toEqual([[1,'row 1','district','Bo Distrct','Bo District'],[2,'row 2','cases',null,'9']]);
-  await quality.locator('#data-quality-close').click();
+  await quality.locator('#edit-records-close').click();
 
   // HANDED ON EDITED, AND SAID.
   await page.locator('#node-library [data-add="table_output"]').click();
@@ -66,7 +66,7 @@ test('a value corrected and an empty one filled in Data quality: recorded, appli
   // "The edit should be reversible and also versioned").
   await page.locator('[data-view="workflow"]').click();
   await page.locator(`.react-flow__node[data-id="${id}"]`).click();
-  await page.locator('#table-quality').click();
+  await page.locator('#table-edit-records').click();
   await quality.getByRole('tab',{name:'Edits (2)'}).click();
   await quality.locator('[data-remove-edit="1"]').click();
   await quality.getByRole('tab',{name:'Records'}).click();

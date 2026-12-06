@@ -575,12 +575,12 @@
    "migrationFrom": []
   },
   "point_input": {
-   "version": "0.20.0",
-   "released": "2026-11-30",
+   "version": "0.21.0",
+   "released": "2026-12-06",
    "changes": [
     {
      "kind": "changed",
-     "description": "From a wide file, each record is one point, where a point was made for each of its columns; a column the file had among its values, such as Latitude or Longitude, is offered by name for the coordinates, the record ID and the label; and the melt's key and its value are no longer offered."
+     "description": "Values are edited by hand in Edit records…, opened from the Inspector's records or from Data quality, which no longer has its Records and Edits tabs. A point is not added or removed there: it needs a place."
     }
    ],
    "breaking": false,
@@ -878,12 +878,20 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.26.3",
-   "released": "2026-12-04",
+   "version": "0.27.0",
+   "released": "2026-12-06",
    "changes": [
     {
      "kind": "changed",
-     "description": "On the canvas, a table's card named every one of its columns, so a line list of many columns made a card as long as its list. The card now names the columns that fit in two lines, then how many more, such as *id, fall, wamelo_apr2 and 5 more → alter*. Every column is named in the card's hover box, and in the Inspector's sentence."
+     "description": "Values are edited by hand in Edit records…, opened from the Inspector or from Data quality, which no longer has its Records and Edits tabs. Data quality keeps saying what is wrong and where."
+    },
+    {
+     "kind": "added",
+     "description": "A record can be added, with a value for each column, and a record removed, each a version in the step's edit log that can be taken back. A record is removed only while it holds the values it held when removed. The run states each, with its values (fw:RecordAdded, fw:RecordRemoved)."
+    },
+    {
+     "kind": "added",
+     "description": "Download as CSV, in Edit records…, writes the records as shown, wide where the file was, with every edit applied, as a new file. The file the step read is not changed."
     }
    ],
    "breaking": false,

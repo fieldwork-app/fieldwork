@@ -123,14 +123,15 @@ because Point data holds points.
 
 ## Editing a value by hand
 
-**Data quality**'s **Records** tab shows the records as the steps after this one read them, a page at a time, each value
-in a box. Change a value and leave the box: it is kept as an **edit** on this step, with the value it replaced and when,
-and the run applies it to a copy of the records. The file is not changed. An empty value can be filled the same way; such
-edits are counted apart, because a supplied value is not a reading. **Edits (n)** lists every edit, newest first, each
-with **Remove**, which takes it back.
+**Edit records…**, under the records in the Inspector or in **Data quality**, shows the records as the steps after this
+one read them, a page at a time, each value in a box. Change a value and leave the box: it is kept as an **edit** on this
+step, with the value it replaced and when, and the run applies it to a copy of the records. The file is not changed. An
+empty value can be filled the same way; such edits are counted apart, because a supplied value is not a reading.
+**Edits (n)** lists every edit, newest first, each with **Take back**. **History** keeps every version, and any of them
+can be restored. A point cannot be added or removed here, because a point needs a place.
 
 An edit is applied only where the record still holds the value it was made against. If the data has changed under it,
-after a new import, the edit is not applied and Data quality says so. The run's record states each edit, before and
+after a new import, the edit is not applied and Edit records says so. The run's record states each edit, before and
 after (`fw:CellEdit`). Experiment 214.
 
 ## What it will not do
@@ -151,6 +152,10 @@ events is something your labels and your weights have to say.
 **Street networks: three sources, and routes across a border** loads one hospital per layer, each with its source.
 
 ## History
+
+### 2026-12-06 · Edit records… (0.21.0)
+
+Editing a value moved out of Data quality into **Edit records…**, under the records in the Inspector.
 
 ### 2026-11-30 · One point per record of a wide file (0.20.0)
 

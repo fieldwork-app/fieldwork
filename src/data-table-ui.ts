@@ -1639,6 +1639,7 @@ export const tableInspector:OwnInspector<'table_input'>={
         +(p.dictionary?`<p class="standard-state" data-table-dictionary>Data dictionary: ${esc(p.dictionary.name)}, ${p.dictionary.sheets[0]?.rows.length??0} variables.</p>`:'')
         +'<div class="inspector-actions"><button id="quick-look" class="button">Quick look at the table</button>'
         +'<button id="table-quality" class="button">Data quality</button>'
+        +'<button id="table-edit-records" class="button">Edit records…</button>'
         +'<button id="describe-columns" class="button">Describe columns…</button>'
         +(p.dictionary?'<button id="view-dictionary" class="button">View the data dictionary</button>':'')+'</div>'
         +(!k.feeds(n.id)?'<div class="inspector-actions"><button id="add-table-view" class="button small">＋ Display as table</button></div>':'')

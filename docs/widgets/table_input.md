@@ -215,23 +215,35 @@ A file with no rows, too many rows or a missing column is still refused, because
 **Read as wide, a repeated subject is kept.** When the key columns repeat a subject, the dialog says the file may be
 long and offers to read it so. Read as wide anyway, every row is kept and each repeat is a finding in Data quality.
 
-## Editing a value by hand
+## Editing records by hand
 
-**Data quality**'s **Records** tab shows the records as the steps after this one read them, a page at a time, each value
-in a box. Change a value and leave the box: it is kept as an **edit** on this step, with the value it replaced and when,
-and the run applies it to a copy of the records. The file is not changed. An empty value can be filled the same way; such
-edits are counted apart, because a supplied value is not a reading. **Edits (n)** lists every edit, newest first, each
-with **Remove**, which takes it back.
+**Edit records…**, in the Inspector or in **Data quality**, shows the records as the steps after this one read them, a
+page at a time, each value in a box. Change a value and leave the box: it is kept as an **edit** on this step, with the
+value it replaced and when, and the run applies it to a copy of the records. The file is not changed. An empty value can
+be filled the same way; such edits are counted apart, because a supplied value is not a reading.
 
-An edit is applied only where the record still holds the value it was made against. If the data has changed under it,
-after a new import, the edit is not applied and Data quality says so. The run's record states each edit, before and
-after (`fw:CellEdit`).
+**Add a record** takes a value for each column and adds the record at the end. In a wide table, the column that names
+each row must be given. **Remove**, beside a record, removes it. Each is an edit like a changed value.
+
+**Edits (n)** lists every edit, newest first, each with **Take back**. **History** keeps every version, and any of them
+can be restored.
+
+An edit is applied only where the record still holds the value it was made against, and a record is removed only while
+it holds the values it held. If the data has changed under it, after a new import, the edit is not applied and Edit
+records says so. The run's record states each edit (`fw:CellEdit`, `fw:RecordAdded`, `fw:RecordRemoved`).
+
+**Download as CSV** writes the records as shown, with every edit applied, to a new file.
 
 ## What it will not do
 
 It does not choose between rows that disagree. The table stays as read until a later step changes it.
 
 ## History
+
+### 2026-12-06 · Edit records…, with records added and removed (0.27.0)
+
+Editing moved out of Data quality into **Edit records…**. A record can now be added and removed, each kept as a version
+that can be taken back, and **Download as CSV** writes the edited table to a new file.
 
 ### 2026-12-04 · A card of many columns stays two lines (0.26.3)
 

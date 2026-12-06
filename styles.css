@@ -443,8 +443,8 @@ body.playing-back #node-library{border-left:2px solid var(--accent-muted-1)}
 
 /* Data quality, per input. Wide because a column's profile is the subject here rather than
    context for rows, and one card per column because that is the unit a practitioner acts on. */
-#data-quality{width:min(880px,94vw);max-width:min(880px,94vw);padding:0}
-#data-quality .manual-head{padding:20px 24px;border-bottom:1px solid var(--line);margin:0}
+#data-quality,#edit-records{width:min(880px,94vw);max-width:min(880px,94vw);padding:0}
+#data-quality .manual-head,#edit-records .manual-head{padding:20px 24px;border-bottom:1px solid var(--line);margin:0}
 .quality-body{padding:16px 24px 24px;max-height:min(76vh,800px);overflow:auto}
 .quality-column{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0 0 12px}
 .quality-column header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}

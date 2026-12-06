@@ -107,7 +107,7 @@ export function stepSentence(step:ManualStep,types:Record<string,string>,title:(
   if('pick' in step)return sentence(`Under ${bold(step.label,esc)}, choose ${step.values.map(v=>bold(v,esc)).join(', ')}. `
     +'Hold Ctrl, or \u2318 on a Mac, to choose more than one.');
   if('keyRole' in step)return sentence(`Make <code>${esc(step.keyRole)}</code> a ${bold(step.shown,esc)}.`);
-  if('edit' in step)return `Open ${bold('Data quality',esc)} of ${node(step.edit)}, and under ${bold('Records',esc)} set `
+  if('edit' in step)return `Open ${bold('Edit records…',esc)} of ${node(step.edit)}, and under ${bold('Records',esc)} set `
     +`<code>${esc(step.column)}</code> of ${bold(step.record,esc)} to <code>${esc(step.value)}</code>. It is kept as an edit on the step, with the value it replaced; the file is not changed.`;
   if('run' in step)return `Press ${bold('Run workflow',esc)}.`;
   if('see' in step)return `You should see ${esc(step.see)}.`;
