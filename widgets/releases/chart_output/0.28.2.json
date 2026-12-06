@@ -122,6 +122,10 @@
   {
    "kind": "fixed",
    "description": "A population pyramid's note starts its count with a capital."
+  },
+  {
+   "kind": "fixed",
+   "description": "A heat map or the range of each names a row with no value \"<column> blank\", orders it with the rest and lets it be picked out. It had been drawn with no name."
   }
  ],
  "evidence": {
