@@ -174,6 +174,8 @@ export function withGroundUnder(content:string,markup:string):string{
     tag=>tag.replace(/\bfill="[^"]*"/,'fill="none"'));
 }
 
+/** A licence a reader can go and check, or nothing: the vocabulary's own words reach no figure or caption. */
+export const namedLicence=(licence:string|undefined):string=>licence&&licence!=='none-applies'&&licence!=='unstated'?licence:'';
 /** One line of credit, from what the plate declares. Public domain or not, a reader of a figure
  *  is entitled to know which ground it was drawn on and when that ground was made. */
 export const mapImageCredit=(image:MapImage):string=>{
@@ -182,8 +184,7 @@ export const mapImageCredit=(image:MapImage):string=>{
   // printed verbatim: the South London plate's credit read "John Snow, Map 2, 1855 ·
   // none-applies" the first time a worked example wired one, on 2026-10-27. A named licence is
   // different -- it is a term a reader can go and check, and an obligation may attach to it.
-  const licence=image.source?.licence;
-  const named=licence&&licence!=='none-applies'&&licence!=='unstated'?licence:'';
+  const named=namedLicence(image.source?.licence);
   return [image.source?.title,named].filter(Boolean).join(' · ')
     ||image.filename||'Supplied map image';
 };

@@ -111,7 +111,7 @@ import {partsTable,partsTableMarkup} from './map-parts-table.js';
 import {TARGETS,projectOutline,outlineMarkup,slotsForNote} from './outline.js';
 import {planView,planMarkup,openPlanDialog,withPart,markedComplete,unmarked,type Plan} from './plan.js';
 import {auditTarget,openAuditDialog} from './notes-audit.js';
-import {publicationParts,promptFor,PRODUCT_KINDS,isProductKind,layoutKey,defaultLayout,type ProductKind,type PublicationInput,type AttachableTable} from './publication.js';
+import {publicationParts,mapImageVisual,promptFor,PRODUCT_KINDS,isProductKind,layoutKey,defaultLayout,type ProductKind,type PublicationInput,type AttachableTable} from './publication.js';
 import {CHAIN_COLUMNS} from './transmission-chains.js';
 import {boxInside,composeInset,insetWidth,focusDiameter} from './map-inset.js';
 import {notesPanel,openNoteDialog,noteKey} from './notes-ui.js';
@@ -5323,6 +5323,10 @@ function renderNotesView(){
     return entry?sourceOfNote(entry,storageKey(workflow)):undefined;
   };
   const workflowOf=(note:Note)=>of.get(noteKey(note))?.workflowName;
+  // THE PICTURES THE PROJECT'S INPUTS BRING IN, for a gallery (experiment 244): each placed map image, as its workflow holds it.
+  const visualInputs=()=>entries.flatMap(e=>(heldFor(e.workflowKey)?.workflow.nodes??[]).flatMap(n=>{
+    const v=n.type==='map_image_input'?mapImageVisual(n as WorkflowNode<'map_image_input'>,e.workflowKey,e.workflowName,esc):undefined;
+    return v?[v]:[];}));
   // WHICH WORKFLOWS CANNOT BE DRAWN, by name. Asked of MEMORY rather than of the store, which is
   // the correction of 2026-10-30: the words are kept and the figures are not, so a write-up
   // reopened tomorrow has every note, no figure, and -- under the old question -- nothing
@@ -5545,7 +5549,7 @@ function renderNotesView(){
     title:project?.name||workflow.name,
     authors:(project?.authors||[]).map(a=>a.name||a.login),
     date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),
-    notes:[...(project?.notes||[]),...derived,...machined],sourceOf,workflowOf,figureOf,references,tableOf,
+    notes:[...(project?.notes||[]),...derived,...machined],sourceOf,workflowOf,visualInputs:visualInputs(),figureOf,references,tableOf,
     // READ AS STORED NOW, not as when Notes was drawn: a kind or a layout set since then is kept, and must be what opens.
     written:(project&&readProjects().find(p=>p.id===project.id)?.publication)||project?.publication,writable:!!project&&!keptHere(project)},
     // KEPT WITH THE PROJECT, as its notes are; a shipped example has nowhere to keep it, and is offered no Write.

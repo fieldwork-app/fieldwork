@@ -2,8 +2,9 @@
 
 _Created 2026-12-06 · Updated 2026-12-06_
 
-**Status:** tried. A new product of the record in [202](202-one-record-several-products.md), built in 0.218 and tried on
-South London (2026-12-06). Not yet tried on the charts worked example or on a project with no figures.
+**Status:** tried. A new product of the record in [202](202-one-record-several-products.md), built in 0.218. It was tried
+on South London, and then on all 16 worked examples in one tab (2026-12-06). Visual inputs were added and tested. Which
+time a timeline orders by was measured, not decided. Not yet tried on the charts worked example.
 
 ## The question
 
@@ -121,16 +122,117 @@ be a fixture in the wrong place. A kind Fieldwork cannot draw from real data is 
 absence is the finding the [chart gallery audit](../audits/chart-gallery-inventory.md) marks as a gap. The charts
 worked example is harvested like any project: real workflows on Fieldwork's own data.
 
-**Open from it:**
+**Open from it, each then tested and recorded below:** visual inputs; a gallery across worked examples; which time a
+timeline orders by.
 
-- **Visual inputs.** The gallery takes a figure only from a note drawn as a chart or a map, so a georeferenced scan
-  appears only through a map that shows it. Taking an image input directly is a change to what the gallery selects.
-- **A gallery across worked examples** is a different product from a project's gallery. Its figures are drawn from
-  runs, so it would mean running every example in one tab, or keeping each drawn figure with its digest in the example's
-  repository. Neither is measured, and whether it is wanted is not asked.
-- **Which time a timeline orders by:** when a workflow ran, when the events in the data happened, or when a work was
-  published. [232](232-terms-looked-up-and-appraised.md) already noted that a publication date is a report date, not an
-  onset.
+## Visual inputs, tried 2026-12-06
+
+**Found.** The gallery took a figure only from a note drawn as a chart or a map. Two kinds of picture were missing:
+
+- **A picture somebody put in their note** (experiment 196) is drawn without a figure kind, so the gallery dropped it.
+- **A placed map image** has no note at all. Its input records `source` (a title and a licence), not `provenance`, so
+  no source note is made for it. Snow's Map 2 reached the gallery only through the maps that draw it.
+
+**Changed, each from a failing test** (`tests/publication.test.mjs`, `tests/a-gallery-of-figures.browser.mjs`):
+
+1. A picture in a note is a gallery figure.
+2. Each placed map image is a gallery figure of its own. It comes before the outputs, as a reader meets a source before
+   what was made from it. Its caption is what its input states, in this order: its label, its source, its size, and how
+   it was placed. On South London the caption reads: *Snow's Map 2, 1855. John Snow, Map 2, 1855. Scan: UCLA Department
+   of Epidemiology, John Snow website (R. R. Frerichs). 12,828 × 10,097 pixels, placed by its world file.*
+3. The same picture held by two workflows is one figure, merged by the image's digest and naming both workflows. On
+   South London it had been shown twice.
+4. A licence that is the vocabulary's own word, `none-applies` or `unstated`, is not printed. The map's credit already
+   followed that rule (`namedLicence`, shared now). The first caption had read *none-applies.*
+
+The scan is shown from an object URL, not written into the page. The draft for South London was 891,203 characters
+with the scan included, and the gallery drew in 305 ms.
+
+**Not taken: a raster input.** A population raster is data drawn on a map, not a picture, and it reaches the gallery
+through its map.
+
+## A gallery across the worked examples, measured 2026-12-06
+
+**What was run.** Each of the 16 worked examples was opened and run in turn in one Chromium tab, on a laptop, and its
+gallery was laid out:
+
+- Each example's pinned files were served from its repository beside this one.
+- Map tiles were answered with a blank tile.
+- Anything else an example asked the network for was refused, not fetched, and counted.
+
+The script is `.roads-q.mjs` in the scratch area, not in the repository.
+
+| Example | Run, s | Figures in its gallery | Gallery, characters | Heap after, MB |
+| --- | --- | --- | --- | --- |
+| South London | 5.7 | 1 image, 2 charts, 4 maps | 889,356 | 626 |
+| Oswego | 0.5 | 1 chart, 1 map | 150,856 | 652 |
+| Nigeria immunization | 6.4 | 6 maps | 49,168,233 | 1,624 |
+| Salmonella | 1.3 | 1 map | 1,031,641 | 309 |
+| NYC ozone | 0.3, nothing ran: its counts are fetched first | 1 picture in a note | 2,580 | 304 |
+| Brazil dengue | 5.8, stopped: its rasters are read from planetarycomputer.microsoft.com (18 refused) | none | 378 | 293 |
+| Rules on synthetic data | 1.0, 1 of 7 ran: the others' tables are fetched first | 1 map | 8,338 | 310 |
+| Sierra Leone measles | 0.8, nothing ran: its tables are fetched first | no draft: Draft was not there to press | — | 270 |
+| Manila sea level | 0.6, 1 of 3 ran | 1 picture in a note, 1 map | 81,501 | 325 |
+| MERS | 2.1 | 4 charts, 1 map | 477,973 | 363 |
+| Population models | 35.0 | 4 charts, 3 maps | 29,644,343 | 726 |
+| Syndromic surveillance | 13.1 | 7 charts | 485,570 | 892 |
+| Open-access journals | 11.7 | 1 chart, 1 map | 4,023,362 | 1,780 |
+| Ebola, DR Congo | 0.5 | 1 chart | 11,723 | 1,831 |
+| Los Angeles | 0.3 | none: its one output is a two-by-two | 373 | 1,832 |
+| Street networks | 88.4, 7 of 9 ran: two download a network first | 7 maps | 5,798,922 | 2,742 |
+
+**Totals.** All 16 together took 268 seconds. The heap rose from 21 MB to 2,742 MB by the end, in one tab.
+
+**What it shows.**
+
+- **Harvesting across examples by running them works for most examples.** Without the network, 10 of 16 ran in full
+  and 3 in part (rules, Manila, street networks). Five need data fetched first, which is a download and was not done:
+  four fetch their tables (NYC, rules, Sierra Leone, Manila) and one reads rasters from the Planetary Computer (Brazil).
+- **The cost is memory and markup, not time.** The run took four and a half minutes. But the heap reached 2.7 GB, and
+  two galleries are tens of megabytes of markup: Nigeria's six maps are 49 MB and Population models' 30 MB, because a
+  map is drawn as SVG with every feature in it. A tab holding all of it is past what an ordinary laptop should be asked
+  for.
+- **Keeping each drawn figure in its example's repository** is the other way. The sizes above are what that would
+  store: under a megabyte for most examples, and 30 to 50 MB for the two with detailed maps. No figure was stored, so
+  that cost is estimated from the markup, not measured.
+
+**Not decided:** whether a gallery across examples is wanted. If it is, it would be laid out from figures kept with each
+example, or as a map simplified for the gallery. Running every example in one tab, as measured, is not the way.
+
+## Which time a timeline orders by, measured 2026-12-06
+
+There are three kinds of time in the record:
+
+- **When a workflow ran.** Every run's write-up entry has `runAt` (held by `tests/write-up.test.mjs`). It is not in an
+  example's bundle, because it is made by running.
+- **The period a source represents.** `provenance.represents`, as the person stated it.
+- **When events happened.** The dates in the data.
+
+Each example's bundle was read from its repository: 16 of 16. `tests/kinds-of-time-in-the-examples.test.mjs` holds the
+table below to the bundles, so a change in an example fails the test until this table is updated with it.
+
+| Example | Event dates in its bundle | Period represented | Works with a publication date |
+| --- | --- | --- | --- |
+| MERS-CoV, South Korea, 2015 | 9 columns as ISO dates: `dt_onset`, `dt_report`, `dt_diag`, `dt_death` and five more | 2015 | — |
+| Syndromic surveillance, 2026 | `date`, `diagnosis_received` | — | — |
+| Oswego, 1940 | `Date of onset` as month/day with no year (*4/18*); `Time of onset` and `Time of meal` on a 12-hour clock | — | — |
+| South London, 1854 | none | 1849 and 1854; 1849–1854; 1854; 1855 | — |
+| Population models beside a census | not in the bundle: its tables are fetched | 2022 | — |
+| Open-access field epidemiology; Ebola in DR Congo | none | — | fetched by the literature search when it runs |
+| NYC ozone, Brazil dengue, rulesets, Sierra Leone measles, Manila sea level | not in the bundle: every table is fetched when it runs | — | — |
+| Nigeria, Salmonella, Los Angeles, street networks | none | — | — |
+
+**What it shows.**
+
+- Run time is the one kind every project has, but it says when the analysis was done, not when anything happened.
+- Event dates as ISO dates are carried by only two examples' bundles.
+- Oswego's are written the way its 1940 form wrote them, so a timeline by event time would need the year supplied from
+  what the data represents. That supplying is the practitioner's step, not Fieldwork's.
+- Publication dates exist only after a literature search runs.
+
+**Not decided:** which time a timeline orders by. The table says what each would have to work with. Five examples'
+event dates are unknown until their tables are fetched. They were not fetched, because fetching them would be a
+download, and none was asked for.
 
 ## What would close it
 

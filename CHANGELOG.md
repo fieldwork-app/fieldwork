@@ -11,7 +11,9 @@ shown in a local build is not a claim that it has been published.
   map's layer list, so one click shows or hides everything in it, as a group of rasters already did. Line layers take
   their place, name and group from **Manage layers** (Map 0.55.0).
 - **Draft as Gallery.** The project's charts and maps alone, two to a row, each numbered, with its note as its caption
-  and the workflow it came from named under it. A figure's width in the gallery is the gallery's own.
+  and the workflow it came from named under it. A picture put in a note is in it, and so is each placed map image,
+  shown once however many workflows hold it, with its source, its size and how it was placed. A figure's width in the
+  gallery is the gallery's own.
 - **A draft shows a map as soon as it is drawn.** A draft opened before its maps were ready said *Drawing the map…* until
   its kind was changed.
 

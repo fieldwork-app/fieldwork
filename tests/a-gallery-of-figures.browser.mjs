@@ -40,6 +40,13 @@ test('Draft as Gallery: the figures alone, two to a row, each captioned and nami
   await expect(paper.getByText('Drawing the map\u2026')).toHaveCount(0,{timeout:60000});
   await expect(paper.locator('h2')).toHaveCount(0);
   await expect(paper.locator('.pub-table,.pub-prompt')).toHaveCount(0);
+  // The plate the project placed is shown as an input brings it in, first, from an object URL and not as text in the page.
+  const plate=paper.locator('.pub-gallery > .pub-figure').first();
+  await expect(plate.locator('[data-figure="image"] img')).toHaveAttribute('src',/^blob:/);
+  await expect(plate.locator('.pub-caption')).toContainText(/Map 2[\s\S]*pixels, placed/);
+  // Two workflows hold the same plate: one figure, naming both.
+  await expect(paper.locator('[data-figure="image"]')).toHaveCount(1);
+  await expect(plate.locator('.pub-from')).toContainText(/^Workflows: .+; .+/);
   const figures=paper.locator('.pub-gallery > .pub-figure');
   const n=await figures.count();
   expect(n,'South London has more than one chart or map').toBeGreaterThan(1);
@@ -50,13 +57,44 @@ test('Draft as Gallery: the figures alone, two to a row, each captioned and nami
   const [a,b]=[await figures.nth(0).boundingBox(),await figures.nth(1).boundingBox()];
   expect(Math.abs(a.y-b.y)<2&&b.x>a.x+a.width-4,'the first two side by side').toBe(true);
   // A width set in the gallery is the gallery's alone.
-  const id=await figures.first().getAttribute('data-pub-note');
-  await figures.first().locator('[data-pub-width]').selectOption('third');
+  // A figure from a note, which the publication shows too; an input's picture is the gallery's alone.
+  const fromNote=paper.locator('.pub-gallery > .pub-figure:not([data-pub-note^="input:"])').first();
+  const id=await fromNote.getAttribute('data-pub-note');
+  await fromNote.locator('[data-pub-width]').selectOption('third');
   await expect(paper.locator(`.pub-figure[data-pub-note="${id}"]`)).toHaveClass(/pub-w-third/);
   await view.locator('[data-publication-kind]').selectOption('publication');
   await expect(paper.locator(`.pub-figure[data-pub-note="${id}"]`)).toHaveClass(/pub-w-full/);
   await view.locator('[data-publication-kind]').selectOption('gallery');
   await expect(paper.locator(`.pub-figure[data-pub-note="${id}"]`)).toHaveClass(/pub-w-third/);
   await expect(paper.locator(`.pub-figure[data-pub-note="${id}"] [data-pub-place] option`)).toHaveText(['On its own line','Left out of this product']);
+  expect(errors).toEqual([]);
+});
+
+/** A PICTURE SOMEBODY PUT IN THEIR NOTE IS IN THE GALLERY (experiment 244; the practitioner, 2026-12-06: "Yes to picture
+ *  from notes and this should be testable"). On the Manila sea-level example, whose Introduction holds a drawn
+ *  cross-section of the coast. Nothing is run: a note's picture is there before any workflow is. */
+const SEA=new URL('../../example-2026-sea-level-rise-philippines/',import.meta.url);
+const noSea=existsSync(SEA)?false:'example-2026-sea-level-rise-philippines is not checked out beside this repository.';
+test('Draft as Gallery: a picture put in a note is a figure, captioned by its note',async({page})=>{
+  test.skip(!!noSea,noSea);test.setTimeout(120000);
+  const errors=collectPageErrors(page);
+  await page.route(/raw\.githubusercontent\.com\/digital-twin-ph\/example-2026-sea-level-rise-philippines\/[0-9a-f]{40}\//,route=>{
+    const path=new URL(route.request().url()).pathname.split('/').slice(4).join('/');
+    route.fulfill({status:200,body:readFileSync(new URL(path,SEA)),headers:{'access-control-allow-origin':'*'}});});
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');
+  await expect(page.locator('html[data-ready="true"]')).toHaveCount(1,{timeout:30000});
+  await page.locator('[data-view="project"]').click();
+  await page.locator('[data-open-example="urn:fieldwork:example:sea-level-rise-philippines"]').click();
+  await expect(page.locator('[data-example-status="urn:fieldwork:example:sea-level-rise-philippines"]')).toContainText('digest matched',{timeout:30000});
+  await page.locator('[data-view="notes"]').click();
+  await page.locator('[data-publication]').first().click();
+  const view=page.locator('#publication-view'),paper=view.locator('.publication-page');
+  await view.locator('[data-publication-kind]').selectOption('gallery');
+  const picture=paper.locator('.pub-gallery > .pub-figure:has([data-note-image])');
+  await expect(picture).toHaveCount(1);
+  await expect(picture.locator('img')).toHaveAttribute('alt',/cross-section of a low coast/);
+  await expect(picture.locator('.pub-caption > strong:first-child')).toHaveText(/^Figure \d+\.$/);
+  await expect(picture.locator('.pub-caption')).toContainText('A projected rise is a change in the sea');
   expect(errors).toEqual([]);
 });

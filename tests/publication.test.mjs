@@ -285,3 +285,53 @@ test('a workflow named as a question keeps its question mark, with no full stop 
   const html=gallery({workflowOf:n=>n.nodeId==='map'?'Where were the cases?':galleryFrom[n.nodeId]});
   assert.match(html,/<p class="pub-from">Workflow: Where were the cases\?<\/p>/);
 });
+
+// VISUAL INPUTS IN A GALLERY (experiment 244; the practitioner, 2026-12-06: "for gallery it would be non-tabular outputs,
+// and certain visual inputs (georeferenced images, etc.)").
+test('a gallery shows a picture somebody put in their note',()=>{
+  const photo={kind:'authored',id:'p1',section:'Results',text:'**The pump today.** Broad Street, 2026.'};
+  const html=gallery({notes:[...galleryNotes,photo],
+    figureOf:n=>n.id==='p1'?'<figure class="notes-image" data-note-image="abc123"><img src="data:image/png;base64,AA" alt="A pump"><figcaption>The pump</figcaption></figure>'
+      :n.nodeId==='map'&&n.id.endsWith('description')?'<figure class="notes-figure" data-figure="map"><svg></svg></figure>':undefined});
+  assert.match(html,/data-pub-note="p1"[\s\S]*?data-note-image="abc123"[\s\S]*?<strong>Figure 2\.<\/strong> <strong>The pump today\.<\/strong>/);
+});
+const plate={id:'input:snow/plate',workflow:'What did Snow’s Map 2 show in 1855?',
+  caption:'<strong>Snow’s Map 2, 1855.</strong> Placed on today’s map by 6 matched points.',
+  figure:'<figure class="notes-figure" data-figure="image"><img src="data:image/jpeg;base64,AA" alt="Snow’s Map 2, 1855"></figure>'};
+test('a gallery shows a georeferenced image an input placed, first, with its caption and workflow',()=>{
+  const html=gallery({visualInputs:[plate]});
+  assert.match(html,/<figure class="pub-figure pub-w-half pub-p-line" data-pub-note="input:snow\/plate"><figure class="notes-figure" data-figure="image"><img[^>]*><\/figure><figcaption class="pub-caption"><strong>Figure 1\.<\/strong> <strong>Snow’s Map 2, 1855\.<\/strong> Placed on today’s map by 6 matched points\.<p class="pub-from">Workflow: What did Snow’s Map 2 show in 1855\?<\/p>/);
+  assert.match(html,/<strong>Figure 2\.<\/strong> <strong>Cluster map\.<\/strong>/);
+  assert.match(gallery({visualInputs:[plate],written:{[layoutKey('gallery','input:snow/plate')]:'full|out'}}),/^(?![\s\S]*Snow’s Map 2)/);
+});
+test('the other kinds of document do not take the inputs a gallery shows',()=>{
+  assert.doesNotMatch(publicationMarkup({...base,visualInputs:[plate]},esc),/Snow’s Map 2/);
+  assert.doesNotMatch(publicationMarkup({...base,kind:'sitrep-who',visualInputs:[plate]},esc),/Snow’s Map 2/);
+});
+test('a placed map image is captioned with its label, its source, its size and how it was placed',async()=>{
+  const {mapImageVisual}=await import('../build/publication.js');
+  const node={id:'plate',type:'map_image_input',params:{label:'Snow’s Map 2, 1855',data:'data:image/jpeg;base64,AA',
+    image:{width:4000,height:3000,bytes:9,sha256:'x'},bounds:[0,0,1,1],placement:'points',controlPoints:[{},{},{},{},{},{}],
+    source:{title:'UCLA Department of Epidemiology scan',licence:'Public domain'}}};
+  const v=mapImageVisual(node,'snow','Map 2',esc);
+  assert.equal(v.id,'input:snow/plate');
+  assert.equal(v.caption,'<strong>Snow’s Map 2, 1855.</strong> UCLA Department of Epidemiology scan. Public domain. 4,000 × 3,000 pixels, placed on today’s map by 6 matched points.');
+  assert.match(v.figure,/^<figure class="notes-figure" data-figure="image"><img src="data:image\/jpeg;base64,AA" alt="Snow’s Map 2, 1855"><\/figure>$/);
+  assert.equal(mapImageVisual({...node,params:{...node.params,data:undefined}},'snow','Map 2',esc),undefined,'an image not chosen yet is not shown');
+  assert.match(mapImageVisual({...node,params:{...node.params,placement:'world-file'}},'snow','Map 2',esc).caption,/placed by its world file\.$/);
+});
+test('a plate whose licence is the vocabulary\'s "none-applies" or "unstated" shows no licence, as its map credit does',async()=>{
+  const {mapImageVisual}=await import('../build/publication.js');
+  for(const licence of ['none-applies','unstated']){
+    const v=mapImageVisual({id:'plate',params:{label:'Map 2',data:'data:image/jpeg;base64,AA',image:{width:2,height:1},
+      placement:'world-file',source:{title:'John Snow, Map 2, 1855',licence}}},'snow','Map 2',esc);
+    assert.equal(v.caption,'<strong>Map 2.</strong> John Snow, Map 2, 1855. 2 × 1 pixels, placed by its world file.');
+  }
+});
+test('the same picture held by two workflows is shown once, naming both',async()=>{
+  const {mapImageVisual}=await import('../build/publication.js');
+  const node={id:'plate',params:{label:'Map 2',data:'data:image/jpeg;base64,AA',image:{width:2,height:1,sha256:'abc'},placement:'world-file'}};
+  const html=gallery({visualInputs:[mapImageVisual(node,'w1','First?',esc),mapImageVisual({...node,id:'plate2'},'w2','Second',esc)]});
+  assert.equal(html.split('data-figure="image"').length-1,1);
+  assert.match(html,/<p class="pub-from">Workflows: First\?; Second\.<\/p>/);
+});

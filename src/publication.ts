@@ -14,6 +14,7 @@
  *  Limitations are gathered under Discussion; display formulas go to a numbered Appendix, a pointer left in their place. */
 import {notesOfPart,noteKey,objectivesOf,UNWRITTEN,type Note,type WriteUpPart} from './notes.js';
 import {toHTML} from './prose.js';
+import {namedLicence} from './map-image.js';
 import {workKey,type ReferenceEntry} from './references.js';
 import type {Escape} from './types.js';
 
@@ -64,6 +65,8 @@ export interface PublicationInput {
   sourceOf:(note:Note)=>string|undefined;
   /** The workflow's name alone, the open one's included, for a product read without the canvas beside it: the gallery. */
   workflowOf?:(note:Note)=>string|undefined;
+  /** THE PICTURES AN INPUT BRINGS IN, for the gallery alone: a georeferenced image as it was placed (experiment 244). */
+  visualInputs?:readonly VisualInput[];
   /** The figure a note speaks for, as markup, as the Notes tab draws it. */
   figureOf:(note:Note)=>string|undefined;
   references:readonly ReferenceEntry[];
@@ -74,6 +77,25 @@ export interface PublicationInput {
   /** The rows behind a table's note, where the caller has them: how many, whether the step reads its input as a source,
    *  the rows as CSV, and where they were fetched from when the project does not carry them. */
   tableOf?:(note:Note)=>AttachableTable|undefined;
+}
+/** An input's picture: a stable id for its layout, its workflow's name, its caption as markup, and the figure. */
+export interface VisualInput {id:string; workflow:string; caption:string; figure:string;
+  /** The picture's own digest, so the same picture held by two workflows is one figure. */
+  digest?:string}
+/** A GEOREFERENCED IMAGE AS THE GALLERY SHOWS IT (experiment 244): the picture as it was chosen, captioned with what
+ *  its input states and how it was placed. Nothing where no image has been chosen yet. */
+export function mapImageVisual(node:{id:string;params:{label:string;data?:string;image?:{width:number;height:number};
+  placement?:'world-file'|'points';controlPoints?:readonly unknown[];source?:{title?:string;licence?:string}}},
+  workflowKey:string,workflow:string,esc:Escape):VisualInput|undefined{
+  const p=node.params as typeof node.params&{image?:{sha256?:string}};
+  if(typeof p.data!=='string'||!p.data.startsWith('data:image/'))return undefined;
+  const size=p.image?`${p.image.width.toLocaleString('en-US')} × ${p.image.height.toLocaleString('en-US')} pixels, `:'';
+  const how=p.placement==='points'?`placed on today’s map by ${p.controlPoints?.length??0} matched points`
+    :p.placement==='world-file'?'placed by its world file':'placed by its corners';
+  const said=[p.source?.title?.trim(),namedLicence(p.source?.licence?.trim())].filter((x):x is string=>!!x).map(x=>`${esc(x.replace(/\.$/,''))}. `).join('');
+  return {id:`input:${workflowKey}/${node.id}`,workflow,...p.image?.sha256?{digest:p.image.sha256}:{},
+    caption:`<strong>${esc(p.label.replace(/\.$/,''))}.</strong> ${said}${size.charAt(0).toUpperCase()}${size.slice(1)}${size?how:how.charAt(0).toUpperCase()+how.slice(1)}.`,
+    figure:`<figure class="notes-figure" data-figure="image"><img src="${esc(p.data)}" alt="${esc(p.label)}"></figure>`};
 }
 export interface AttachableTable {rows:number; source?:boolean; csv:()=>string; fetchedFrom?:string}
 /** A TABLE TOO LONG TO PRINT WHOLE is attached instead: the rows a figure draws, as `write-up-figures.ts` caps them. */
@@ -270,20 +292,30 @@ export function publicationParts(input:PublicationInput,esc:Escape):PublicationP
     // its note is its caption, and the workflow it came from is named under it. The same figure from two workflows once.
     const shown=merged(input.notes.filter(note=>{
       if(note.kind==='derived'&&fnOf(note)==='source')return false;
-      const kind=/data-figure="([a-z-]+)"/.exec(input.figureOf(note)??'')?.[1];
-      return !!kind&&kind!=='table'&&kind!=='two-by-two';}),input.workflowOf??input.sourceOf);
-    const tiles=shown.map(({note,from})=>{
+      const figure=input.figureOf(note)??'',kind=/data-figure="([a-z-]+)"/.exec(figure)?.[1];
+      // A PICTURE SOMEBODY PUT IN THEIR NOTE is a visual product too.
+      return figure.includes('data-note-image=')||(!!kind&&kind!=='table'&&kind!=='two-by-two');}),input.workflowOf??input.sourceOf);
+    const from=(names:readonly string[])=>{const all=names.map(esc).join('; ');
+      // A name that is a question ends on its own mark.
+      return names.length?`<p class="pub-from">Workflow${names.length>1?'s':''}: ${all}${/[.?!]$/.test(all)?'':'.'}</p>`:'';};
+    // THE INPUTS' PICTURES FIRST, as a reader meets a source before what was made from it.
+    // The same picture from two workflows once, naming both, as a note is.
+    const pictures:{v:VisualInput;names:string[]}[]=[];
+    for(const v of input.visualInputs??[]){
+      const same=pictures.find(x=>(x.v.digest??x.v.figure)===(v.digest??v.figure));
+      if(same){if(!same.names.includes(v.workflow))same.names.push(v.workflow);}else pictures.push({v,names:[v.workflow]});}
+    const inputs=pictures.map(({v,names})=>placed({kind:'derived',id:v.id,section:'Methods',text:''} as Note,
+      `${v.figure}<figcaption class="pub-caption"><strong>Figure 1.</strong> ${v.caption}${from(names)}</figcaption>`,'figure','pub-figure'));
+    const tiles=[...inputs,...shown.map(({note,from:names})=>{
       let figure=input.figureOf(note)!;
       if(/data-figure="map"/.test(figure))figure=withoutHeading(figure);
       const caption=prose(note).replace(/^<p>/,'').replace(/<\/p>$/,'');
-      // A name that is a question ends on its own mark.
-      const names=from.map(esc).join('; '),workflow=from.length?`<p class="pub-from">Workflow${from.length>1?'s':''}: ${names}${/[.?!]$/.test(names)?'':'.'}</p>`:'';
-      return placed(note,`${figure}<figcaption class="pub-caption"><strong>Figure 1.</strong> ${caption}${workflow}</figcaption>`,'figure','pub-figure');
-    }).join('');
+      return placed(note,`${figure}<figcaption class="pub-caption"><strong>Figure 1.</strong> ${caption}${from(names)}</figcaption>`,'figure','pub-figure');
+    })];
     const head=`<p class="pub-kicker">Gallery</p>`
       +`<h1 data-pub-part="${roleKey('title')}">${esc(written[roleKey('title')]?.trim()||input.title)}</h1>`+control(roleKey('title'),'Edit title')
       +(input.authors.length?`<p class="pub-authors">${input.authors.map(esc).join(', ')}</p>`:'')+date;
-    const body=shown.length?`<div class="pub-gallery">${tiles}</div>`:`<p class="pub-empty">No chart or map in this project's notes yet.</p>`;
+    const body=shown.length+inputs.length?`<div class="pub-gallery">${tiles.join('')}</div>`:`<p class="pub-empty">No chart or map in this project's notes yet.</p>`;
     return {html:numbered(`<article class="publication-page pub-kind-gallery" lang="en">${head}${body}</article>`),attachments};
   }
   if(format){
