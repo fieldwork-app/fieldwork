@@ -284,6 +284,13 @@ group's mean beside each row, a residual, the first *n* by a value, the largest 
 captioned with its gallery example's title. Not seen in WebKit or on the published site. Three captions (Figures 6, 8 and
 26) read *"one panel for each of its columns"* where a single chart is drawn; not repaired.
 
+**Each figure named, with its type** (the practitioner, of the gallery on Notes: *"It lacks the name and type of
+chart"*). Over each figure, its step's name and the form it is drawn as, as Draw names it (Chart 0.28.4,
+`tests/chart-proposals.test.mjs`, `tests/publication.test.mjs`). Naming the 27 found that a form drawing every row drawn
+from a case series (the Lasagna Plot's heat map) was named an epidemic curve: the run draws the heat map, and the name
+now follows the run. **Open:** the Inspector's Draw for a chart on a case series lists only the curve, the stacked curve
+and series together, so for that chart it still shows *Epidemic curve* while a heat map is drawn.
+
 ## Marked for the gallery, and picked in it, 2026-12-06
 
 The practitioner, 2026-12-06: *"we can add the gallery option, and when it's checked, marks inputs and outputs that can

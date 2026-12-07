@@ -275,6 +275,12 @@ it.
 
 ## History
 
+### 2026-12-06 · Each figure named with its form (0.28.4)
+
+A gallery says over each chart its name and the form it is drawn as, as **Draw** names it: *Simple Bar Chart · Bars*. A
+heat map, a scatter, a strip or every value through time drawn from a case series is named for what is drawn; it had been
+named an epidemic curve. A curve or bars drawn as a line or as dots say so.
+
 ### 2026-12-06 · Two blank rows in one cell (0.28.3)
 
 A heat map says when two blank rows fall in one cell, whether a value is empty or only spaces. Both are drawn as one

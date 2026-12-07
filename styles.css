@@ -1999,3 +1999,4 @@ details.two-by-two-tests-fold{margin-top:12px}details.two-by-two-tests-fold>summ
 
 /* A GALLERY MARK ON A CANVAS STEP (experiment 244, 2026-12-06): what a gallery takes, while the project writes towards one. */
 .node-gallery{margin-left:auto;align-self:flex-start;font-size:14px;font-weight:600;line-height:20px;padding:0 6px;color:var(--green);background:var(--surface-raised-1);border:1px solid var(--green);border-radius:4px;white-space:nowrap}
+.pub-figure-name{margin:0 0 6px;font-size:15px;line-height:1.35;color:var(--ink)}

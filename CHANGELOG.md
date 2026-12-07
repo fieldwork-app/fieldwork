@@ -25,6 +25,8 @@ shown in a local build is not a claim that it has been published.
   gallery is the gallery's own.
 - **A project writing towards a gallery shows it on the Notes tab.** When Gallery is the only thing a project writes
   towards, Notes opens on the gallery, with **Gallery** and **Notes** to switch between it and the notes.
+- **Each figure in a gallery is named, with its type.** Over each chart, its name and the form it is drawn as, as
+  **Draw** names it; over each map, its name and *Map* (Chart 0.28.4).
 - **An imported project keeps what it writes towards**, its publication's parts and its plan. They had been dropped, so
   a fetched gallery project opened as a publication.
 - **The charts worked example reproduces Vega-Lite's gallery.** One workflow for each of 27 gallery examples, named after

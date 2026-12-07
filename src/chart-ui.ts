@@ -12,7 +12,7 @@ import {errorMessage} from './guards.js';
 import {wordsHint} from './figure-words.js';
 import {chartRenderer,chartOrientation,chartVegaSpec} from './chart-vega.js';
 import {tableChart,chartMarkup,orderableBins} from './chart-output.js';
-import {proposeChartForms,proposalOrder,type ChartForm,type ChartProposal} from './chart-proposals.js';
+import {proposeChartForms,proposalOrder,chartFormOf,type ChartForm,type ChartProposal} from './chart-proposals.js';
 import {scalesOf,declaredUpstream} from './column-metadata.js';
 import {orderOf} from './select-rows.js';
 import {TYPES} from './core.js';
@@ -229,7 +229,7 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
     :arrivedTable?proposeChartForms({kind:'table',table:arrivedTable,scales:declaredScales}):null;
   const formValue=(f:ChartForm)=>curve?(f==='stacked'||f==='series'?f:''):f;
   const drawField=(draft:WorkflowNode<'chart_output'>['params'])=>{
-    const chosen:ChartForm=curve?(draft.figure==='stacked'||draft.figure==='series'?draft.figure:'curve'):(draft.figure==='tree'||draft.figure==='pyramid'||draft.figure==='series'||isPointForm(draft.figure)?draft.figure:'bars');
+    const chosen:ChartForm=chartFormOf(draft,curve);
     const listed=proposals??proposeChartForms(curve?{kind:'series'}:{kind:'table',table:{keys:[],rows:[]}});
     const option=(p:ChartProposal)=>`<option value="${formValue(p.form)}" ${p.form===chosen?'selected':''}>${esc(p.question)} ${esc(p.name)}</option>`;
     const ordered=proposalOrder(listed),fit=ordered.filter(p=>p.fits),rest=ordered.filter(p=>!p.fits);

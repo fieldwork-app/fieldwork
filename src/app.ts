@@ -110,6 +110,7 @@ import {MAX_POLYGON_LAYERS,polygonPort} from './polygon-layers.js';
 import {MAX_RASTER_LAYERS,rasterPort} from './raster-panels.js';
 import {partsTable,partsTableMarkup} from './map-parts-table.js';
 import {TARGETS,hasOutline,projectOutline,outlineMarkup,slotsForNote} from './outline.js';
+import {chartFormName} from './chart-proposals.js';
 import {planView,planMarkup,openPlanDialog,withPart,markedComplete,unmarked,type Plan} from './plan.js';
 import {auditTarget,auditableTargets,openAuditDialog} from './notes-audit.js';
 import {publicationParts,GALLERY,mapImageVisual,galleryTakes,promptFor,PRODUCT_KINDS,isProductKind,layoutKey,defaultLayout,type ProductKind,type PublicationInput,type AttachableTable} from './publication.js';
@@ -5604,6 +5605,20 @@ function renderNotesView(){
     const held=heldFor(key);
     return figureFor(id,held?{...held.run,mapSvg:mapSvgOf(held),chartSvg:chartSvgOf(held),presentationOf:presentationIn(appliedWorkflow(key,held))}:undefined,esc)||undefined;
   };
+  // WHAT A FIGURE IS, for the gallery (the practitioner, 2026-12-06: "It lacks the name and type of chart"): a chart's
+  // label and the form Draw names; a map's label and Map. As the step that drew it says, from the workflow it ran.
+  const figureNameOf=(note:Note):{name:string;type:string}|undefined=>{
+    const id='nodeId' in note&&note.nodeId?note.nodeId:undefined;
+    if(!id||(note.kind!=='machined'&&note.kind!=='derived'))return undefined;
+    const held=heldFor('workflowKey' in note&&note.workflowKey?note.workflowKey:storageKey(workflow));
+    const node=held?.workflow.nodes.find(n=>n.id===id);
+    if(node?.type==='map_output')return {name:node.params.label||'Map',type:'Map'};
+    if(node?.type!=='chart_output')return undefined;
+    const from=held!.workflow.edges.find(e=>e.to===id)?.from;
+    const series=held!.workflow.nodes.find(n=>n.id===from)?.type==='case_series';
+    const drawn=held!.run.outputs?.find(o=>o.nodeId===id) as {chart?:{interval?:unknown}}|undefined;
+    return {name:node.params.label||'Chart',type:chartFormName(node.params,series,{interval:!!drawn?.chart?.interval})};
+  };
   // THE ROWS BEHIND A TABLE'S NOTE, for a draft that attaches what it cannot print (experiment 202, 2026-11-19). A workflow
   // whose table was fetched from elsewhere names where, and its rows are never handed on: the project does not carry them.
   const tableOf=(note:Note):AttachableTable|undefined=>{
@@ -5684,7 +5699,7 @@ function renderNotesView(){
     title:project?.name||workflow.name,
     authors:(project?.authors||[]).map(a=>a.name||a.login),
     date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),
-    notes:[...(project?.notes||[]),...derived,...machined],sourceOf,workflowOf,visualInputs:visualInputs(),figureOf,references,tableOf,
+    notes:[...(project?.notes||[]),...derived,...machined],sourceOf,workflowOf,visualInputs:visualInputs(),figureOf,figureNameOf,references,tableOf,
     // READ AS STORED NOW, not as when Notes was drawn: a kind or a layout set since then is kept, and must be what opens.
     written:(project&&readProjects().find(p=>p.id===project.id)?.publication)||project?.publication,writable:!!project&&!keptHere(project)});
   // EVERY "Write" that opens the draft, the outline's among them.

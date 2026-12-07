@@ -256,6 +256,15 @@ test('a gallery holds the charts and maps only, numbered, each captioned and nam
   assert.match(html,/<strong>Figure 2\.<\/strong> <strong>Cases by day\.<\/strong> 40 bars\.[\s\S]*?Workflows: Curve; Cluster\./);
   assert.doesNotMatch(html,/Figure 3\./);
 });
+// EACH FIGURE'S NAME AND TYPE over it (the practitioner, 2026-12-06: "It lacks the name and type of chart").
+test('a gallery names each figure and its type over it, where the caller says them',()=>{
+  const named={chart:{name:'Simple Bar Chart',type:'Bars'},map:{name:'Cluster map',type:'Map'}};
+  const html=gallery({figureNameOf:n=>named[n.nodeId]});
+  assert.match(html,/<p class="pub-figure-name"><strong>Cluster map<\/strong> · Map<\/p><figure class="notes-figure" data-figure="map">/);
+  assert.match(html,/<p class="pub-figure-name"><strong>Simple Bar Chart<\/strong> · Bars<\/p><figure class="notes-figure" data-figure="chart">/);
+  assert.doesNotMatch(gallery(),/pub-figure-name/,'nothing said where nothing is known');
+  assert.doesNotMatch(publicationMarkup({...base,figureNameOf:()=>({name:'X',type:'Bars'})},esc),/pub-figure-name/,'the gallery alone');
+});
 test('a gallery lays figures out at half width by default, set per figure for the gallery alone',()=>{
   assert.match(gallery(),/class="pub-figure pub-w-half pub-p-line" data-pub-note="map:description"/);
   const written={[layoutKey('gallery','map:description')]:'third|line',[layoutKey('gallery','chart:description')]:'full|out'};

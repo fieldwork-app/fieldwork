@@ -71,6 +71,9 @@ export interface PublicationInput {
   workflowOf?:(note:Note)=>string|undefined;
   /** THE PICTURES AN INPUT BRINGS IN, for the gallery alone: a georeferenced image as it was placed (experiment 244). */
   visualInputs?:readonly VisualInput[];
+  /** WHAT A FIGURE IS, for the gallery: its name and its type, as its step names them (the practitioner, 2026-12-06: "It
+   *  lacks the name and type of chart"). Said over the figure where the caller knows them. */
+  figureNameOf?:(note:Note)=>{name:string;type:string}|undefined;
   /** The figure a note speaks for, as markup, as the Notes tab draws it. */
   figureOf:(note:Note)=>string|undefined;
   references:readonly ReferenceEntry[];
@@ -318,6 +321,8 @@ export function publicationParts(input:PublicationInput,esc:Escape):PublicationP
       let figure=input.figureOf(note)!;
       if(/data-figure="map"/.test(figure))figure=withoutHeading(figure);
       const caption=prose(note).replace(/^<p>/,'').replace(/<\/p>$/,'');
+      const named=input.figureNameOf?.(note);
+      if(named)figure=`<p class="pub-figure-name"><strong>${esc(named.name)}</strong> · ${esc(named.type)}</p>${figure}`;
       return placed(note,`${figure}<figcaption class="pub-caption"><strong>Figure 1.</strong> ${caption}${from(names)}</figcaption>`,'figure','pub-figure');
     })];
     const head=`<p class="pub-kicker">Gallery</p>`

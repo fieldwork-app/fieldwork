@@ -143,12 +143,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.28.3",
+   "version": "0.28.4",
    "released": "2026-12-06",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A heat map says when two blank rows fall in one cell, whether a value is empty or only spaces. Both are drawn as one row, \"<column> blank\", and one was drawn over the other."
+     "description": "The form a chart is drawn as is named as the run draws it: a heat map, a scatter, a strip or every value through time is drawn whatever arrived, a case series included, and is no longer named an epidemic curve. The name is said over each figure of a gallery, with the chart's name, and a curve or bars drawn as a line or as dots say so."
     }
    ],
    "breaking": false,
