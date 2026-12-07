@@ -583,7 +583,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      reviewer and their agreement in Appraise works; the PRISMA flow diagram in Appraisal summaries; a forest plot and the
      line at a value on an interval chart in Chart; reading a database's export in Find literature; a span matched to the
      periods it overlaps in Relate; an interval carried through Derive a value; studies and interval width on Map; an
-     extraction form and a risk-of-bias step; a systematic-review format. **The gallery fills Chart's gaps** (the practitioner,
+     extraction form and a risk-of-bias step; a systematic-review format. **Small items** (the practitioner, 2026-12-07: *"Let's add small
+     items to 0.220"*), each with a test that fails first: Bunia's map carries two legends that do not match, swatches
+     under its panels and a key of pale dots (Map, [244](docs/experiments/244-a-gallery-of-a-projects-figures.md)); an arc
+     diagram draws no arrow on a directed network, and two of its names can touch (Network); the co-authors network's
+     still picture is 5.0 MB as nodes and links (Network); an interval for a proportion in Rate with a denominator, and
+     the line at a value on an estimate with its interval in Chart, both from 245; and the small open items the sweep of
+     the unscheduled backlog finds, once the practitioner has seen them. **The gallery fills Chart's gaps** (the practitioner,
      2026-12-07: *"But that is the purpose of this gallery exercise, to fill Chart output gaps"*): the 112 gaps in
      [the inventory](docs/audits/chart-gallery-inventory.md) are closed family by family, each a Chart release with its
      History, each example closed gaining its workflow in example-charts; and the gallery's maps, which Map draws, gain
