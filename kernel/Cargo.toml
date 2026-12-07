@@ -7,7 +7,7 @@ edition = "2024"
 crate-type = ["cdylib"]
 
 [dependencies]
-libm = "=0.2.8"
+libm = "=0.2.16"
 
 [profile.release]
 opt-level = "s"
