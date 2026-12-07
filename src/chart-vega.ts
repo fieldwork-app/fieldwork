@@ -181,7 +181,7 @@ export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
   // FROM ZERO, AND BELOW IT WHERE A VALUE IS (the chart gallery audit, 2026-12-06): held at zero, a negative bar was drawn
   // outside the plot, below it or over the labels. Vega's scale includes zero by default, so it is only not held there.
   const quantity={field:difference?'bandCount':'count',type:'quantitative' as const,
-    scale:values.some(v=>v.count<0)?{zero:true}:{domainMin:0}};
+    scale:values.some(v=>v.count<0)||(level!==undefined&&level.value<0)?{zero:true}:{domainMin:0}};
   // THE AXIS SAYS WHAT THE NUMBER IS. "Recorded count" over deaths per 1,000 people is a wrong
   // label on a right figure, and the unit was available the whole time.
   const quantityTitle=difference
@@ -199,6 +199,7 @@ export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
     :params.colorByCategory?{color:{field:'displayLabel',type:'nominal' as const,scale:{domain:values.map(v=>v.displayLabel),range:colors.slice(0,values.length)},legend:{title:'Category'}}}:{};
   const sourceNote=chartSourceNote(params,context.sourceId,context.sourceLabel);
   const chartWidth=Math.min(560,Math.max(300,chart.bins.length*72));
+  const chartHeight=orientation==='horizontal'?Math.max(140,chart.bins.length*38):280;
   const spec={
     $schema:'https://vega.github.io/schema/vega-lite/v6.json',
     // Stated so an exported figure carries its own surface. Without it the SVG is transparent
@@ -225,13 +226,13 @@ export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
     ...(()=>{
       // A MARKED DATE IS A LAYER OVER THE CHART (experiment 210): its rule at the bin it falls in, and its label.
       const along=orientation==='horizontal'?'y':'x',labels=values.map(v=>v.displayLabel);
-      const behind=periodLayers(periodSpans(periodsOf(params),source,labels),labels,along,along==='x'?chartWidth:280);
-      const marked=[...trendLayers(params.trend,source,shown,labels,along),...markedLayers(params,labels,chart.bins,along),
+      const behind=periodLayers(periodSpans(periodsOf(params),source,labels),labels,along,along==='x'?chartWidth:chartHeight);
+      const marked=[...trendLayers(params.trend,source,shown,labels,along),...markedLayers(params,labels,source,along),
         ...(level?levelLayers(level,orientation==='horizontal'?'x':'y'):[])];
       return {...(behind.length?{behind}:{}),...(marked.length?{marked}:{})};
     })(),
     width:chartWidth,
-    height:orientation==='horizontal'?Math.max(140,chart.bins.length*38):280,
+    height:chartHeight,
     // One type scale with the map, including the family: a chart that inherits the page font and a
     // map that names Arial are two figures, not a pair.
     // After Tufte and Cairo: the frame, the domain lines and the ticks carry no data and go; the
@@ -268,9 +269,11 @@ export const ratioScale=(chart:ChartSummary,params:ChartParams):{log:boolean;lin
 export function markedBin(bins:readonly {key:string}[],date:string):number|undefined{
   const dated=bins.map((b,i)=>({i,key:b.key})).filter(b=>/^\d{4}-\d{2}(-\d{2})?$/.test(b.key));
   if(!dated.length||dated.length!==bins.length)return undefined;
-  let found:number|undefined;
-  for(const b of dated)if(b.key<=date)found=b.i;
-  return found;
+  // THE LATEST BAR ON OR BEFORE THE DAY, in whatever order the bars are drawn (the review of 0.219: bars ordered by size
+  // put the line at the last bar in drawing order whose date was before it).
+  let found:{i:number;key:string}|undefined;
+  for(const b of dated)if(b.key<=date&&(!found||b.key>found.key))found=b;
+  return found?.i;
 }
 /** WHERE THE LINE IS, AND WHAT IT IS CALLED (experiment 244, 2026-12-07): a stated value, or the mean or median of the
  *  values drawn. A stated value that is not a number draws no line, never a line at 0. */
@@ -309,7 +312,10 @@ function levelLayers(level:{value:number;text:string},axis:'x'|'y'){
 }
 /** THE PERIODS A CHART SHADES (experiment 244, 2026-12-07): `periods`, or an old `shade` read as one with no label. */
 export const periodsOf=(p:ChartParams):{from:string;to:string;label:string}[]=>
-  p.periods??(p.shade&&(p.shade.from||p.shade.to)?[{from:p.shade.from,to:p.shade.to,label:''}]:[]);
+  (p.periods??(p.shade&&(p.shade.from||p.shade.to)?[{from:p.shade.from,to:p.shade.to,label:''}]:[]))
+    .filter(q=>[q.from,q.to].every(d=>!d||isDay(d)));
+/** A day as a period holds it, YYYY-MM-DD, and one the calendar has. */
+export const isDay=(d:string)=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(`${d}T00:00:00Z`));
 const dateIn=(text:string)=>/\d{4}-\d{2}(-\d{2})?/.exec(text)?.[0];
 const dayOf=(date:string)=>date.length===7?`${date}-01`:date;
 /** THE BARS EACH PERIOD COVERS, first to last, on a category axis whose bins are dated (by key, or else by label). A period
@@ -335,7 +341,8 @@ export function periodSpans(periods:readonly {from:string;to:string;label:string
 }
 /** The periods as rectangles behind the chart, whole bars, each label at its start. LABELS THAT WOULD MEET are set a
  *  row lower (the charts example, 2026-12-07: a ten-day outbreak's label ran into the measles cluster's), placed by the
- *  approximate width of their text along a plot `width` pixels wide. */
+ *  approximate width of their text along a plot `width` pixels long. Down a horizontal chart a label takes one line of
+ *  that length, not its width (the review of 0.219: measured by width on 280 px, labels far apart were set a row lower). */
 function periodLayers(spans:readonly {displayLabel:string;end:string;text:string}[],labels:readonly string[],axis:'x'|'y',width=560){
   if(!spans.length)return [];
   // The bars' own spacing kept: a rectangle on the axis would otherwise set the gap between bars to none.
@@ -343,7 +350,7 @@ function periodLayers(spans:readonly {displayLabel:string;end:string;text:string
   const rowEnds:number[]=[];
   const rows=new Map<number,{displayLabel:string;text:string}[]>();
   for(const s of spans.filter(s=>s.text)){
-    const start=labels.indexOf(s.displayLabel)/Math.max(1,labels.length)*width,end=start+s.text.length*6.6+8;
+    const start=labels.indexOf(s.displayLabel)/Math.max(1,labels.length)*width,end=start+(axis==='x'?s.text.length*6.6+8:16);
     let row=rowEnds.findIndex(e=>e<=start);if(row<0){row=rowEnds.length;rowEnds.push(0);}
     rowEnds[row]=end;rows.set(row,[...(rows.get(row)??[]),{displayLabel:s.displayLabel,text:s.text}]);
   }
@@ -518,7 +525,7 @@ export function stackedVegaSpec(chart:ChartSummary,given:ChartParams,context:{so
   const marked=markedLayers(params,labels,periodBins,'x');
   const behind=periodLayers(periodSpans(periodsOf(params),periodBins,labels),labels,'x',width);
   const drawn={mark:{type:'bar' as const},encoding:{
-    x:{field:'displayLabel',type:'nominal' as const,sort:labels,...(({title,labelExpr})=>({title,axis:{labelOverlap:'parity' as const,labelSeparation:2,...(labelExpr?{labelExpr}:{})}}))(weekAxis(labels,params.xAxisTitle?.trim(),chart.categoryTitle))},
+    x:{field:'displayLabel',type:'nominal' as const,sort:null,scale:{domain:labels},...(({title,labelExpr})=>({title,axis:{labelOverlap:'parity' as const,labelSeparation:2,...(labelExpr?{labelExpr}:{})}}))(weekAxis(labels,params.xAxisTitle?.trim(),chart.categoryTitle))},
     y:{field:'count',type:'quantitative' as const,stack:'zero' as const,title:params.yAxisTitle?.trim()||'Cases'},
     color:{field:'group',type:'nominal' as const,scale:{domain:groups.map(name),range:FIGURE_PALETTE.slice(0,groups.length)},legend:{title:by,orient:'top' as const,labelLimit:400}},
     order:{field:'order',type:'quantitative' as const},
@@ -560,7 +567,7 @@ export function seriesVegaSpec(chart:ChartSummary,given:ChartParams,context:{sou
   const values=chart.bins.filter(b=>shown.includes(b.panel??'')).map(b=>({displayLabel:b.label,series:b.panel??'',count:b.missing?null:b.count}));
   const width=Math.min(640,Math.max(300,labels.length*8)),sourceNote=chartSourceNote(params,context.sourceId,context.sourceLabel);
   const {title:xTitle,labelExpr:xLabels}=weekAxis(labels,params.xAxisTitle?.trim(),chart.categoryTitle);
-  const x={field:'displayLabel',type:'nominal' as const,sort:labels,scale:{domain:labels},title:xTitle,
+  const x={field:'displayLabel',type:'nominal' as const,sort:null,scale:{domain:labels},title:xTitle,
     axis:{labelOverlap:'parity' as const,labelSeparation:4,...(xLabels?{labelExpr:xLabels}:{})}};
   const y={field:'count',type:'quantitative' as const,title:params.yAxisTitle?.trim()||chart.caption.split(' by ')[0]||'value'};
   // FILLED SQUARES IN THE LEGEND, each in its series' colour, as the bar charts' (2026-11-22, the practitioner, of six

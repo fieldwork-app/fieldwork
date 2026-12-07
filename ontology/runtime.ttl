@@ -729,7 +729,9 @@ fw:layoutIterations a owl:DatatypeProperty; rdfs:domain fw:ShapedNetwork; rdfs:r
 fw:NetworkFigure a owl:Class; rdfs:subClassOf prov:Activity; rdfs:label "network figure"; rdfs:comment "A drawing of a nodes table and a links table, each node where the nodes table places it (experiment 241). Computes nothing; where a node sits means nothing a reader can measure." .
 fw:nodesDrawn a owl:DatatypeProperty; rdfs:domain fw:NetworkFigure; rdfs:range xsd:integer; rdfs:label "nodes drawn" .
 fw:linksNotDrawn a owl:DatatypeProperty; rdfs:domain fw:NetworkFigure; rdfs:range xsd:integer; rdfs:label "links not drawn"; rdfs:comment "Links naming a node the nodes table does not hold." .
-fw:positionsMeaning a owl:DatatypeProperty; rdfs:domain fw:NetworkFigure; rdfs:range xsd:string; rdfs:label "what the positions mean" .
+fw:positionsMeaning a owl:DatatypeProperty; rdfs:domain fw:NetworkFigure; rdfs:range xsd:string; rdfs:label "what the positions mean"; rdfs:comment "Stated for nodes and links, the one form that places its nodes." .
+fw:networkForm a owl:DatatypeProperty; rdfs:domain fw:NetworkFigure; rdfs:range xsd:string; rdfs:label "network form"; rdfs:comment "What the network is drawn as: node-link, matrix (an adjacency matrix) or arc (an arc diagram)." .
+fw:nodeOrder a owl:DatatypeProperty; rdfs:domain fw:NetworkFigure; rdfs:range xsd:string; rdfs:label "node order"; rdfs:comment "The order an adjacency matrix or an arc diagram gives its nodes, which they are drawn in place of positions." .
 fw:rowsWithoutCaseId a owl:DatatypeProperty; rdfs:domain fw:TransmissionChains; rdfs:range xsd:integer; rdfs:label "rows without a case id"; rdfs:comment "Rows that name no case, handed on without a chain and counted." .
 fw:MapLinks a owl:Class; rdfs:label "map links"; rdfs:comment "Lines on a map from each record to the record it names in one column, found by another column. Every record of the layer is counted, drawn or not." .
 fw:drawsLinks a owl:ObjectProperty; rdfs:domain fw:MapView; rdfs:range fw:MapLinks; rdfs:label "draws links" .

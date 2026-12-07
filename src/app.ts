@@ -112,6 +112,7 @@ import {MAX_RASTER_LAYERS,rasterPort} from './raster-panels.js';
 import {partsTable,partsTableMarkup} from './map-parts-table.js';
 import {TARGETS,hasOutline,projectOutline,outlineMarkup,slotsForNote} from './outline.js';
 import {chartFormName} from './chart-proposals.js';
+import {networkFormName} from './network-forms.js';
 import {planView,planMarkup,openPlanDialog,withPart,markedComplete,unmarked,type Plan} from './plan.js';
 import {auditTarget,auditableTargets,openAuditDialog} from './notes-audit.js';
 import {publicationParts,GALLERY,mapImageVisual,galleryTakes,promptFor,PRODUCT_KINDS,isProductKind,layoutKey,defaultLayout,type ProductKind,type PublicationInput,type AttachableTable} from './publication.js';
@@ -5623,7 +5624,7 @@ function renderNotesView(){
     const held=heldFor('workflowKey' in note&&note.workflowKey?note.workflowKey:storageKey(workflow));
     const node=held?.workflow.nodes.find(n=>n.id===id);
     if(node?.type==='map_output')return {name:node.params.label||'Map',type:'Map'};
-    if(node?.type==='network_output')return {name:node.params.label||'Network',type:'Network'};
+    if(node?.type==='network_output')return {name:node.params.label||'Network',type:networkFormName(node.params.form)};
     if(node?.type!=='chart_output')return undefined;
     const from=held!.workflow.edges.find(e=>e.to===id)?.from;
     const series=held!.workflow.nodes.find(n=>n.id===from)?.type==='case_series';

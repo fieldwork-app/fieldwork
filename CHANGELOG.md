@@ -13,6 +13,12 @@ shown in a local build is not a claim that it has been published.
   its columns* over a single set of bars.
 - **A line across a chart.** Chart draws a dashed line at a value you give, such as an alert threshold, or at the mean
   or median of the bars, with your label. The bars above it can be coloured, and a legend names both colours (Chart 0.29.0).
+- **Found in review of 0.219, before release.** Stacked bars and series together past about 1,000 periods stopped; a
+  marked date followed the bars' old order when ordered by size; a line below zero over bars that are not was outside the
+  plot; a shaded period whose day is not a date stopped panels being drawn, and is now refused when a workflow is read;
+  labels of periods down horizontal bars were set a row lower when they did not meet (Chart 0.29.0). An adjacency matrix
+  and an arc diagram said their nodes were placed and sized by degree, and now say how they are ordered; a gallery names
+  the form drawn (Network 0.2.0).
 - **Shaded periods, each with its label, on any chart over dates.** Bars, a curve, series together, stacked bars and
   panels can each shade as many periods as wanted, such as a school holiday or weeks whose reports are still coming
   in. Before, only panels could shade a period, one, with no label (Chart 0.29.0).

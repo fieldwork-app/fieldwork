@@ -1035,6 +1035,10 @@ export function validateWorkflow(raw:unknown):Workflow {
     if(n.type==='chart_output'&&n.params.markedDates!==undefined&&(!Array.isArray(n.params.markedDates)||n.params.markedDates.length>10
       ||n.params.markedDates.some(m=>typeof m?.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(m.date)||typeof m.label!=='string'||m.label.length>80)))
       throw new Error('A marked date is a day, YYYY-MM-DD, with a label of at most 80 characters; at most ten to a chart.');
+    // A SHADED PERIOD'S DAYS ARE DAYS (the review of 0.219): a malformed one in a workflow read from a file stopped panels being drawn.
+    if(n.type==='chart_output'&&n.params.periods!==undefined&&(!Array.isArray(n.params.periods)
+      ||n.params.periods.some(p=>typeof p?.label!=='string'||![p.from,p.to].every(d=>d===''||(typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(`${d}T00:00:00Z`)))))))
+      throw new Error('A shaded period runs from a day to a day, each YYYY-MM-DD or left empty, with a label.');
     if(n.type==='chart_output'&&chartRenderer(n.params)!=='vega-lite'&&(n.params.mark==='point'||n.params.mark==='line'))throw new Error('Dots and a line need the enhanced renderer; the classic bars draw bars.');
     if(n.type==='chart_output'){
       // Raised to match the map's on 2026-10-13, and for the same reason: a chart subtitle does the

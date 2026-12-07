@@ -384,9 +384,10 @@ export async function runNetworkOutput(ctx:StepContext<'network_output'>):Promis
   }
   const {networkFigure,networkFigureFacts}=await import('./network-figure.js');
   const {networkVegaSpec,recordedNetworkSpec}=await import('./network-vega.js');
-  const figure=networkFigure(nodes,links);
+  const form=node.params.form??'node-link';
+  const figure=networkFigure(nodes,links,form);
   const used=(port:string)=>workflow.edges.find(e=>e.to===node.id&&e.port===port)?.from??'';
-  const spec=recordedNetworkSpec(networkVegaSpec(figure,{title:node.params.label||'Network',form:node.params.form??'node-link'}));
+  const spec=recordedNetworkSpec(networkVegaSpec(figure,{title:node.params.label||'Network',form}));
   const facts=networkFigureFacts(runId,node.id,used('nodes'),used('links'),figure,spec);
   receipts.push({nodeId:node.id,kind:'presentation',facts,rules:'',input:facts,conclusions:[],method:figure.sentence});
   return {kind:'network',graph:figure,sentence:figure.sentence,rows:[],centers:[]} as unknown as DisplayValue;

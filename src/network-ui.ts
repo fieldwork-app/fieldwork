@@ -10,7 +10,7 @@ import {NETWORK_DEFAULTS,shapeAsNetwork,type NetworkSettings} from './network-sh
 import type {WorkflowRun} from './results.js';
 import type {NetworkFigure} from './network-figure.js';
 import {networkVegaSvg} from './network-vega.js';
-import {NETWORK_FORMS,type NetworkForm} from './network-forms.js';
+import {NETWORK_FORMS,unplacedReason,type NetworkForm} from './network-forms.js';
 import {DEFAULT_FIGURE_SECTIONS,figureSection,inWriteUp,type FigureSection} from './notes.js';
 
 /** NETWORK'S KIT: the step kit, with the last run and the write-up control the application draws for every output. */
@@ -161,6 +161,8 @@ function openNetworkConfig(k:NetworkKit,node:WorkflowNode<'network_output'>){
         if(el.value==='node-link')delete d.form;else d.form=el.value as NetworkForm;redraw();}));
       const host=root.querySelector<HTMLElement>('#network-config-preview');
       // A placed network needs x and y; a matrix and an arc diagram do not, and a nodes table without them is drawn so.
+      const unplaced=graph?unplacedReason(graph.tables?.nodes?.keys??[],d.form):undefined;
+      if(host&&unplaced){host.textContent=unplaced;return;}
       if(host&&graph)void networkVegaSvg(graph,{title:name,form:d.form??'node-link'})
         .then(svg=>{if(host.isConnected)host.innerHTML=svg;},e=>{if(host.isConnected)host.textContent=`The preview could not be drawn: ${e instanceof Error?e.message:String(e)}`;});
     },

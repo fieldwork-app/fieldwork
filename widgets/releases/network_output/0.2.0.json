@@ -41,6 +41,8 @@
    "properties": [
     "linksDrawn",
     "linksNotDrawn",
+    "networkForm",
+    "nodeOrder",
     "nodesDrawn",
     "positionsMeaning",
     "rendererSpecification"
@@ -81,6 +83,10 @@
   {
    "kind": "feature",
    "description": "Two forms beside nodes and links, chosen in Configure…: an adjacency matrix and an arc diagram, the nodes ordered by connected group, then degree, then name, needing no x or y. Results draws them from the specification, beside the same list and downloads; nodes and links stay on Cytoscape's canvas."
+  },
+  {
+   "kind": "fixed",
+   "description": "An adjacency matrix and an arc diagram say how their nodes are ordered, in the note, the receipt's method and its facts (fw:networkForm, fw:nodeOrder); they said each node was where the nodes table places it, sized by its degree. Configure… says why nodes and links cannot be previewed from a nodes table without x and y, where it drew every node at one point; a gallery names the form drawn (found in review of 0.219)."
   }
  ],
  "evidence": {

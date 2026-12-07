@@ -122,6 +122,10 @@
   {
    "kind": "fixed",
    "description": "Draw names a series drawn as a heat map, dots or a range, and applying the dialog unchanged keeps it; one column left of a wide file is drawn as bars named by that column; a layer over a chart no longer re-sorts its bars; a series legend names each value in full."
+  },
+  {
+   "kind": "fixed",
+   "description": "Found in review of 0.219: stacked bars and series together over 2,000 periods are drawn, ordered by the scale's domain as single bars are; a marked date is drawn at its own bar when the bars are ordered by size; a line at a value below zero over bars that are not is inside the plot; a shaded period whose day is not a date is refused when a workflow is read, and not drawn, where it stopped panels being drawn; labels of periods down horizontal bars are set apart by where they sit, not by their length."
   }
  ],
  "evidence": {

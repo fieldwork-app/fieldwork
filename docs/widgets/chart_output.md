@@ -321,6 +321,12 @@ given: 5,000 daily bars, the most Cases by period makes, drew in 83 milliseconds
 curve, each label was cut to *Week beginning …*; the date now goes under the bar and *week beginning* into the axis
 title.
 
+In review before release, stacked bars and series together were found still to stop past about 1,000 periods, and are
+drawn as single bars are. A marked date followed the bars' old order when they were ordered by size; a line at a value
+below zero over bars that are not was drawn outside the plot; a shaded period whose day is not a date stopped panels
+being drawn, and is now refused when a workflow is read; labels of periods down horizontal bars were set a row lower
+when they did not meet. Each is repaired.
+
 ### 2026-12-07 · A line through the values (0.29.0)
 
 A moving average, trailing or centred, or the mean of each week, month or year, drawn over bars or a curve over dates

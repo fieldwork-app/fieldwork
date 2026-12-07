@@ -51,3 +51,35 @@ test('a form that is not one of the three is refused',async()=>{
   const {validateWorkflow}=await import('../build/core.js');
   assert.throws(()=>validateWorkflow(unplaced('chord')),/nodes and links, an adjacency matrix or an arc diagram/);
 });
+
+/** WHAT A MATRIX OR AN ARC DIAGRAM SAYS IT DREW (the review of 0.219): each said its nodes were where the nodes table
+ *  places them and sized by degree, in the note, the receipt's method and its facts, and neither places a node. */
+for(const form of ['matrix','arc']){
+  test(`an ${form==='arc'?'arc diagram':'adjacency matrix'} says how its nodes are ordered, not where they are placed`,async()=>{
+    const run=await executeWorkflow(unplaced(form),async()=>[]);
+    const note=run.machined.net[0].text,receipt=run.receipts.find(r=>r.nodeId==='net');
+    for(const said of [note,receipt.method]){
+      assert.doesNotMatch(said,/where the nodes table places it|sized by its degree/);
+      assert.match(said,/connected group, then degree, then name/);
+    }
+    assert.doesNotMatch(receipt.facts,/fw:positionsMeaning/);
+    assert.match(receipt.facts,new RegExp(`fw:networkForm "${form}"`));
+  });
+}
+
+test('nodes and links still says where its nodes are, and that it means nothing to measure',async()=>{
+  const run=await executeWorkflow(flow(),async()=>[]);
+  const receipt=run.receipts.find(r=>r.nodeId==='net');
+  assert.match(receipt.method,/where the nodes table places it/);
+  assert.match(receipt.facts,/fw:positionsMeaning "none a reader can measure"/);
+  assert.match(receipt.facts,/fw:networkForm "node-link"/);
+});
+
+test('Configure… says why nodes and links cannot be previewed from a nodes table without positions',async()=>{
+  const {unplacedReason,networkFormName}=await import('../build/network-forms.js');
+  assert.match(unplacedReason(['id','name','degree'],'node-link'),/no x or y column/);
+  assert.equal(unplacedReason(['id','x','y'],'node-link'),undefined);
+  assert.equal(unplacedReason(['id'],'matrix'),undefined);
+  // The gallery names the form drawn, as it names a chart's.
+  assert.deepEqual(['node-link','matrix','arc',undefined].map(networkFormName),['Nodes and links','Adjacency matrix','Arc diagram','Nodes and links']);
+});

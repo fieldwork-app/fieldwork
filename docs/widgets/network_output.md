@@ -25,7 +25,9 @@ In **Configure…** it is drawn as one of three forms:
 
 In the matrix and the arc diagram the nodes are ordered by connected group, largest first, then by degree, then by
 name, and the nodes table needs no `x` or `y`. Both are drawn in Results in place of the canvas, beside the same list
-and downloads.
+and downloads. Their note says how the nodes are ordered rather than where they sit. A nodes table without `x` and `y`
+cannot be drawn as nodes and links: **Configure…** says so in place of the preview, and a run stops with the same words.
+A gallery names the form drawn.
 
 In the **Notes**, a draft and a gallery, the network is drawn in the chosen form from a Vega specification, and the
 receipt records that specification, its data named rather than copied. Names are printed at 14 px, most linked first,
@@ -57,7 +59,8 @@ It is an output: it **takes two tables** (`nodes` and `links`) and draws them in
 A network wrote no note and had no still picture, so it reached neither the Notes nor a draft nor a gallery. It now
 writes its note, in Results unless **Configure…** files it elsewhere, and is drawn there from a Vega specification
 the receipt records (experiment 244). **Configure…** is new with it, and with it two more forms: an adjacency matrix and
-an arc diagram.
+an arc diagram. In review before release, the matrix and the arc diagram were found to describe their nodes as placed
+and sized by degree; they now say how they order them, and the receipt records the form.
 
 ### 2026-12-04 · Added (0.1.0)
 

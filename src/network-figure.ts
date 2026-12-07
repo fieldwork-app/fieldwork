@@ -6,6 +6,7 @@
 import type {DataTable} from './data-table.js';
 import {escapeHtml} from './html-escape.js';
 import {tableCsv} from './write-up-figures.js';
+import type {NetworkForm} from './network-forms.js';
 
 export interface FigureNode {id:string;label:string;x:number;y:number;degree:number;component:string}
 export interface FigureLink {source:string;target:string;weight:number}
@@ -14,13 +15,15 @@ export interface NetworkFigure {
   /** Links naming a node the nodes table does not hold: not drawn, counted. */
   notDrawn:number;
   directed:boolean;
+  /** The form it is drawn as: a matrix and an arc diagram order the nodes and place none. */
+  form:NetworkForm;
   sentence:string;
   tables:{nodes:DataTable;links:DataTable};
 }
 
 const count=(v:number,one:string,many=one+'s')=>`${v.toLocaleString('en')} ${v===1?one:many}`;
 
-export function networkFigure(nodes:DataTable,links:DataTable):NetworkFigure{
+export function networkFigure(nodes:DataTable,links:DataTable,form:NetworkForm='node-link'):NetworkFigure{
   const at=(row:{key:Record<string,string>},c:string)=>String(row.key[c]??'').trim();
   const drawn:FigureNode[]=[],held=new Set<string>();
   for(const row of nodes.rows){
@@ -40,9 +43,14 @@ export function networkFigure(nodes:DataTable,links:DataTable):NetworkFigure{
   const sentence=`${count(drawn.length,'node')} and ${count(joined.length,'link')} drawn`
     +(directed?', each link pointing from its source to its target':'')
     +(notDrawn?`; ${count(notDrawn,'link')} not drawn, naming a node the nodes table does not hold`:'')
-    +'. Each node is where the nodes table places it and sized by its degree; where a node sits, and how far apart two '
-    +'sit, mean nothing a reader can measure.';
-  return {nodes:drawn,links:joined,notDrawn,directed,sentence,tables:{nodes,links}};
+    // WHAT THE FORM SAYS (the review of 0.219): a matrix and an arc diagram order the nodes and place none.
+    +(form==='matrix'?`. Each cell is a link, ${directed?'its source on the row and its target in the column':'between the nodes of its row and its column'}`
+        +', shaded by its weight where weights differ; the nodes are in order of connected group, then degree, then name.'
+      :form==='arc'?'. The nodes are along a line in order of connected group, then degree, then name, and each link is an arc '
+        +'above it; how far apart two nodes sit means nothing a reader can measure.'
+      :'. Each node is where the nodes table places it and sized by its degree; where a node sits, and how far apart two '
+        +'sit, mean nothing a reader can measure.');
+  return {nodes:drawn,links:joined,notDrawn,directed,form,sentence,tables:{nodes,links}};
 }
 
 /** The figure's facts, typed fw:NetworkFigure: what it drew from which tables, and what it did not. */
@@ -53,7 +61,8 @@ export function networkFigureFacts(runId:string,nodeId:string,nodesFrom:string,l
     +`<urn:fieldwork:run:${runId}:view:${nodeId}> a fw:NetworkFigure, prov:Activity; `
     +`prov:used <urn:fieldwork:run:${runId}:output:${nodesFrom}>, <urn:fieldwork:run:${runId}:output:${linksFrom}>;\n`
     +`  fw:nodesDrawn ${n(figure.nodes.length)}; fw:linksDrawn ${n(figure.links.length)}; fw:linksNotDrawn ${n(figure.notDrawn)};\n`
-    +`  fw:positionsMeaning "none a reader can measure"`
+    +`  fw:networkForm "${figure.form}"; `
+    +(figure.form==='node-link'?`fw:positionsMeaning "none a reader can measure"`:`fw:nodeOrder "connected group, then degree, then name"`)
     // THE SPECIFICATION IT IS DRAWN FROM, its data named and not copied (network-vega.ts#recordedNetworkSpec).
     +(spec?`;\n  fw:rendererSpecification ${JSON.stringify(JSON.stringify(spec))}`:'')+'.\n';
 }
