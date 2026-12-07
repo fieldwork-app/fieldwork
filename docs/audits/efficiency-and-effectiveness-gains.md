@@ -1,6 +1,6 @@
 # Efficiency and effectiveness gains
 
-_Created 2026-12-03 · Updated 2026-12-06_
+_Created 2026-12-03 · Updated 2026-12-07_
 
 A running record of what each change made faster, lighter on the network or on memory, or more right. The
 practitioner, 2026-12-03, re-batching the TODO: *"Let's prioritize foundational updates, e.g. kernel, etc."*, then

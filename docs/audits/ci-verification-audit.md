@@ -172,3 +172,22 @@ What this says about the engine, stated carefully: WebKit has several real disag
 and they were not visible while verification was being cancelled. It does not say they are new, or that they are
 defects in the application rather than in the tests' assumptions about timing -- three of the four are waits, and the
 fourth is a fetch the application already catches.
+
+## Dependency updates (2026-12-07)
+
+The practitioner asked how Fieldwork notices new versions of what it depends on, such as Vega-Lite, and agreed to
+Dependabot: *"Yes to dependabot"*. `.github/dependabot.yml` asks GitHub each week for new versions of:
+
+| What | Where | Grouped |
+| --- | --- | --- |
+| npm packages | `package.json` | vega, vega-lite and vega-embed in one pull request, since they move together |
+| Rust crates | `kernel/Cargo.toml` | no |
+| GitHub Actions | `.github/workflows` | no |
+
+How its pull requests are used: as notices. An update is folded into the next batch, built and gated there, and
+Dependabot's own pull request is closed in favour of the batch. Nothing merges on its own. No limit on open pull
+requests was chosen; GitHub's default applies.
+
+What this does not establish: Dependabot reports that a version exists, not that it works here. Whether a new Vega-Lite
+changes a figure is found by the gate and the charts example, not by this. Security alerts are a separate repository
+setting, not part of this file. The spike under `docs/spikes/` has its own `Cargo.toml` and is not watched.
