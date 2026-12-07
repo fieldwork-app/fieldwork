@@ -561,7 +561,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      and the gallery's snapshot grid are organised by the three regions: in both (a Vega-Lite example Fieldwork
      reproduces), Fieldwork only (maps, networks, transmission trees, epidemic curves and the other figures the gallery
      has no example of), and Vega-Lite only (the gaps). The count of each is kept as the gaps close.
-     **0.220:** spatial statistics, MeSH beside free text and Hagelloch's transmission chains, moved from 0.219; experiment 238, street network against friction surface, the hybrid
+     **0.220:** spatial statistics, MeSH beside free text and Hagelloch's transmission chains, moved from 0.219; the hybrid
      gallery's datasets outside the worked examples (licences checked, each download asked for), the gallery as a grid of
      snapshots, each opening its figure full size ([244](docs/experiments/244-a-gallery-of-a-projects-figures.md)), and
      the five gallery examples that need a missing step; disease models (item 8) as before. **Dryad in the credentials
@@ -601,11 +601,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      scatter and line variants; circular. Interactive examples are not counted as gaps; whether any matter is open.
      **0.219, spatial statistics:** neighbours by queen contiguity, the nearest for islands; global Moran's I and local
      clusters over Rio (item 2 below). **0.220:** experiment 238, the ecological niche model for urban dengue, written before
-     anything is built (item 8 below). **0.220: Street network against friction surface for immunization microplanning** (the
+     anything is built (item 8 below). **0.221 (moved from 0.220 by the practitioner, 2026-12-07: *"We can move 238 to next batch"*): Street network against friction surface for immunization microplanning** (the
      practitioner, 2026-12-06: *"Also potentially we can compare street networks and friction surface in immunization
      microplanning?"*, then *"Perhaps 0.219 and yes as an experiment"*): the same settlements and facilities timed both
      ways, Reachable junctions along the streets and Travel time over ground over the Malaria Atlas Project's walking
-     surface, and where the two disagree. Written as an experiment before anything is built; the network source's
+     surface, and where the two disagree. Called experiment 238 in error when 0.219 opened: 238 is the ecological niche
+     model above, and this takes the next free number when it is written. Written as an experiment before anything is built; the network source's
      licence, the surface's and the walking speed stated first; no download without asking. Experiment 231 set the two
      against each other as alternatives and measured neither. **MeSH beside free text in the literature search** (the
      practitioner, 2026-12-06: *"For literature workflow is it better to construct search terms using MeSH?"*, then
