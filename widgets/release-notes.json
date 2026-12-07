@@ -1171,6 +1171,10 @@
     {
      "kind": "feature",
      "description": "In the Notes, a draft and a gallery (experiment 244): a network writes its note in Results, saying how many nodes and links it drew, and is drawn there as a still picture of the same drawing (src/network-svg.ts), nodes sized by degree, names at 14 px most linked first where one fits. Before, it wrote no note and its canvas could not be printed, so it reached none of them."
+    },
+    {
+     "kind": "feature",
+     "description": "Configure…: where the network's note goes in the write-up, as Chart, Table and Map choose it, previewed with the still picture the Notes and a gallery show; the Inspector says it in its Settings sentence."
     }
    ],
    "breaking": false,

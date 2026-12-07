@@ -7,6 +7,16 @@ import {fileKeyColumns} from './data-table.js';
 import {dataTableMarkup} from './data-table-ui.js';
 import {PREVIEW_ROWS} from './long-tables.js';
 import {NETWORK_DEFAULTS,shapeAsNetwork,type NetworkSettings} from './network-shape.js';
+import type {WorkflowRun} from './results.js';
+import type {NetworkFigure} from './network-figure.js';
+import {networkSvg} from './network-svg.js';
+import {DEFAULT_FIGURE_SECTIONS,figureSection,inWriteUp,type FigureSection} from './notes.js';
+
+/** NETWORK'S KIT: the step kit, with the last run and the write-up control the application draws for every output. */
+export interface NetworkKit extends StepKit {
+  result:()=>WorkflowRun|undefined;
+  writeUpSelect:(n:WorkflowNode)=>string;
+}
 
 const configure='<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>';
 const result=(k:StepKit,id:string,otherwise:string)=>{const why=k.unfinished(id),method=k.method(id);
@@ -117,12 +127,38 @@ export const shapeInspector:OwnInspector<'shape_table_as_network'>={
     const node=k.workflow().nodes.find(x=>x.id===n.id);if(node?.type==='shape_table_as_network')openShapeConfig(k,node as WorkflowNode<'shape_table_as_network'>);});},
 };
 
+/** NETWORK'S SETTINGS IN ONE SENTENCE: what it draws, and where its note goes in the write-up. */
+export function networkSettingsSentence(p:{section?:string}):string{
+  return 'Draws each node where the nodes table places it, sized by its degree, and each link between the nodes it names. '
+    +(inWriteUp(p)?`Its note goes in the write-up under ${figureSection(p,'network_output')}.`
+      :'It is left out of the write-up, and still drawn in the Results tab.');
+}
+
+/** NETWORK'S CONFIGURE… (the practitioner, 2026-12-07: "Build the configure dialog for network"): where its note goes in
+ *  the write-up, as Chart, Table and Map choose it, previewed with the still picture the Notes and a gallery show. */
+function openNetworkConfig(k:NetworkKit,node:WorkflowNode<'network_output'>){
+  const esc=k.esc,name=node.params.label||k.title('network_output');
+  const ran=k.result()?.outputs?.find(o=>o.nodeId===node.id) as unknown as {kind?:string;graph?:NetworkFigure}|undefined;
+  const graph=ran?.kind==='network'?ran.graph:undefined;
+  type Draft={section?:string};
+  openConfigDialog<Draft>({id:'network-config',widget:k.title('network_output'),step:name,
+    draft:node.params.section?{section:node.params.section}:{},
+    sections:d=>({settings:k.writeUpSelect({...node,params:{...node.params,section:d.section}} as WorkflowNode),
+      preview:graph?networkSvg(graph,esc,name):'<p>Run the workflow once to see the network.</p>'}),
+    wire:(root,d)=>{root.querySelector<HTMLSelectElement>('#output-section')?.addEventListener('change',e=>{
+      const chosen=(e.target as HTMLSelectElement).value as FigureSection|'none';
+      if(chosen===DEFAULT_FIGURE_SECTIONS.network_output)delete d.section;else d.section=chosen;});},
+    apply:d=>{k.keep(w=>{const t=w.nodes.find(x=>x.id===node.id);if(t?.type!=='network_output')return;
+      if(d.section)t.params.section=d.section;else delete t.params.section;});},
+  },esc);
+}
+
 export const networkFigureInspector:OwnInspector<'network_output'>={
   markup:(n,kit)=>{const k=kit as StepKit;
     return kit.section('Name',kit.name('network-label',n.params.label||k.title('network_output')))
       +kit.section('Inputs',kit.inputs(n,{nodes:'Shape as a network, giving the nodes',links:'Shape as a network, giving the links'}))
-      +kit.section('Settings','<p class="standard-sentence">Draws each node where the nodes table places it, sized by its degree, '
-        +'and each link between the nodes it names.</p>')
+      +kit.section('Settings',`<p id="network-settings-sentence" class="standard-sentence">${kit.esc(networkSettingsSentence(n.params))}</p>`+configure)
       +kit.section('Result',result(k,n.id,'Not run yet.'));},
-  wire:()=>{},
+  wire:(n,kit,root)=>{const k=kit as NetworkKit;root.querySelector('#configure-step')?.addEventListener('click',()=>{
+    const node=k.workflow().nodes.find(x=>x.id===n.id);if(node?.type==='network_output')openNetworkConfig(k,node as WorkflowNode<'network_output'>);});},
 };

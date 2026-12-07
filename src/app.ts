@@ -2136,7 +2136,7 @@ function generationAreas(nodeId:string):{id:string;label:string;geometry:Boundar
 
 
 /** WHERE AN OUTPUT'S FIGURE GOES IN THE WRITE-UP, or that it is left out, one control for all three output widgets. */
-function writeUpSelect(n:WorkflowNode<'map_output'|'table_output'|'chart_output'>):string{
+function writeUpSelect(n:WorkflowNode<'map_output'|'table_output'|'chart_output'|'network_output'>):string{
   const at=inWriteUp(n.params)?figureSection(n.params,n.type):LEFT_OUT,fallback=DEFAULT_FIGURE_SECTIONS[n.type];
   return `<div class="field"><label class="field-label" for="output-section">In the write-up, under</label>`
     +`<select id="output-section">${FIGURE_SECTIONS.map(s=>`<option value="${s}" ${s===at?'selected':''}>${s}${s===fallback?' (default)':''}</option>`).join('')}`
@@ -2493,7 +2493,7 @@ function renderInspector(){
   }else if(n.type==='shape_table_as_network'){
     content+=shapeInspector.markup(n,stepKit());
   }else if(n.type==='network_output'){
-    content+=networkFigureInspector.markup(n,stepKit());
+    content+=networkFigureInspector.markup(n,networkFigureKit());
   }else if(n.type==='map_terms_to_vocabulary'){
     content+=vocabularyInspector.markup(n,vocabularyKit());
   }else if(n.type==='raster_input'||n.type==='clip_raster'){
@@ -2748,6 +2748,7 @@ function renderInspector(){
   if(n.type==='appraise_works')appraiseInspector.wire(n,appraiseKit(),document);
   if(n.type==='appraised_works_table')martInspector.wire(n,stepKit(),document);
   if(n.type==='shape_table_as_network')shapeInspector.wire(n,stepKit(),document);
+  if(n.type==='network_output')networkFigureInspector.wire(n,networkFigureKit(),document);
   if(n.type==='chart_output')chartInspector.wire(n,chartKit(),document);
   if(n.type==='polygon_input')polygonInspector.wire(n,polygonKit(),document);
   if(n.type==='map_image_input')mapImageStep.wire(n,mapImageKit(),document);
@@ -4376,6 +4377,10 @@ function areaStepKit():AreaStepKit{
 /** How many point names one step will list. Above it the list is cut and the dialog says by how much. */
 const POINT_CHOICE_LIMIT=500;
 /** THE KIT OF A STEP MOVED OUT OF APP.TS WITH ITS LAST RUN (inspector-kit.ts). */
+/** NETWORK'S FIGURE KIT (network-ui.ts): the step kit, with the last run and the write-up control. */
+function networkFigureKit():import('./network-ui.js').NetworkKit{
+  return {...stepKit(),result:()=>result??undefined,writeUpSelect:n=>writeUpSelect(n as never)};
+}
 /** CHART'S KIT (chart-ui.ts): the step kit, with the last run, the columns read up the workflow, and the controls the
  *  application draws for every output. */
 function chartKit():ChartKit{

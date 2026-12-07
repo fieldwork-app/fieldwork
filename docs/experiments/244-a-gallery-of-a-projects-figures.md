@@ -451,8 +451,9 @@ Found on the way: the charts example carried the open-access literature search, 
 because its build wrote workflows without the digests Fieldwork gives a held payload when it saves; written through
 Fieldwork's own project export with those digests, the search is kept once and the file is 16.5 MB, not 33.1 MB. Not
 established: whether a picture of 2,472 nodes at half width says anything a reader can use (its names print smaller
-than 14 px there, as a map's do), and the co-authors' picture is 1.5 MB of SVG. Open: a network's note always goes in
-Results, as Network has no Configure… to choose its section.
+than 14 px there, as a map's do), and the co-authors' picture is 1.5 MB of SVG. Network's Configure…, built the same day at
+the practitioner's word (*"Build the configure dialog for network"*), chooses where its note goes, previewed with the
+picture.
 
 ## What would close it
 
