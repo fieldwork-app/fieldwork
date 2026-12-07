@@ -247,3 +247,41 @@ test('reopened after a reload, removing a country keeps the other country outlin
   expect(outline.others).toBeUndefined();
   expect(errors).toEqual([]);
 });
+
+/* APPLY WAITS FOR THE OUTLINE BEING READ (0.219). Removing a unit reads the outline of the countries left again; Apply
+ * saved whatever outline it held at that moment, so pressed during the reading it kept the removed country's. Seen as
+ * the reload test above failing under the gate's load (0.218, 1 run in 20 alone). Here the reading is held open across
+ * the press. */
+test('Apply pressed while the remaining country outline is read saves that outline, not the old one', async({page})=>{
+  const errors=collectPageErrors(page);
+  await stub(page);await open(page);const take=taking(page);
+  await take('Democratic Republic of the Congo','Haut-Uele');
+  await page.locator('#area-country-outline').check();
+  await page.locator('#area-boundary-use').click();
+  await expect(page.locator('#area-map')).toHaveAttribute('data-country-outline','drawn',{timeout:20000});
+  await take('South Sudan','Western Equatoria');
+  await page.locator('#area-boundary-add').click();
+  await expect(page.locator('#area-boundary-terms')).toContainText('Western Equatoria');
+  await expect(page.locator('#area-feedback')).not.toContainText('Reading the country outline');
+  await page.locator('#area-apply').click();
+  await expect.poll(async()=>(await storedArea(page)).geometry?.coordinates?.length??0).toBe(2);
+  // A new page, so no outline is held yet: the remaining country's is read again, and that reading is held open.
+  await page.goto('/?example=hagelloch');await page.waitForSelector('html[data-ready]');
+  let release;const held=new Promise(resolve=>{release=resolve;});
+  await page.route(/example\.invalid\/COD-adm0-simplified/,async r=>{await held;
+    r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({features:[{properties:{},geometry:outlines.COD}]})});});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="village"]').click();
+  await expect(page.locator('#inspector-content')).toContainText('South Sudan',{timeout:20000});
+  await page.locator('#configure-step').click();
+  await page.locator('#area-boundary-source summary').click();
+  await page.locator('#area-held').getByLabel(/Western Equatoria/).check();
+  await page.locator('#area-boundary-remove').click();
+  await expect(page.locator('#area-feedback')).toContainText('Reading the country outline');
+  await page.locator('#area-apply').click();
+  release();
+  await expect.poll(()=>page.evaluate(()=>{const n=JSON.parse(localStorage.getItem('fieldwork-workflow-v1'))
+    .nodes.find(n=>n.type==='study_area').params.countryOutline;return n?{id:n.provenance.boundaryID,others:n.others?.length??0}:null;}),
+    {timeout:20000}).toEqual({id:'COD-ADM0-33333333',others:0});
+  expect(errors).toEqual([]);
+});
