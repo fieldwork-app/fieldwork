@@ -237,7 +237,7 @@ jobs:
           ref: 356884ab7796e50508b4ef3ca23e38a005963db4
           fetch-depth: 0
           path: example-london-checkout
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
