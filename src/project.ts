@@ -52,8 +52,8 @@ import hagellochNotes from '../examples/hagelloch-1861/notes.json';
  *  honest reading of that is NEVER EXPORTED. Saying "backed up" of a project whose export nobody
  *  recorded would be the interface making a promise the data cannot keep. */
 /** A STEP A GALLERY TAKES: the step, what its figure is, and its name when the mark was made. */
-export interface GalleryMark {node:string; figure:'chart'|'map'|'image'; label?:string}
-const GALLERY_FIGURES=['chart','map','image'] as const;
+export interface GalleryMark {node:string; figure:'chart'|'map'|'network'|'image'; label?:string}
+const GALLERY_FIGURES=['chart','map','network','image'] as const;
 /** Marks read as targets are: a workflow the project does not list, or a mark that cannot be read, is dropped. */
 export function readGalleryMarks(raw:unknown,workflows:readonly string[]):Record<string,GalleryMark[]>{
   if(!isRecord(raw))return {};

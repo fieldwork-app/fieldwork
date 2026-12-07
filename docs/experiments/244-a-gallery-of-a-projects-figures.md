@@ -440,6 +440,20 @@ storage; and at half width a map's legend and source lines print smaller still t
 carries two legends, swatches under its panels and a key of pale dots that do not match them, which is Map's and is
 open.
 
+**Networks in the gallery, 2026-12-07.** The open-access example's two networks are figures 39 and 40 of the charts
+example, Fieldwork's only, as Vega-Lite's gallery has no network: the countries whose authors publish together (195
+nodes, 5,130 links) and who writes together in Eurosurveillance (2,472 nodes, 26,007 links). Run from the Notes tab in
+Chromium, all 40 workflows ran and the gallery showed 40 figures. Two things stood in the way. Network wrote no note,
+so the Notes held nothing for it; it now writes one in Results, as a transmission tree does. And its canvas could not
+be printed; it is now also drawn as an SVG from the same two tables, nodes sized by degree as on the canvas, names at
+14 px most linked first where one fits (46 of 195 countries, 53 of 2,472 authors). Both repaired from failing tests.
+Found on the way: the charts example carried the open-access literature search, 63 MB as text, once for each network,
+because its build wrote workflows without the digests Fieldwork gives a held payload when it saves; written through
+Fieldwork's own project export with those digests, the search is kept once and the file is 16.5 MB, not 33.1 MB. Not
+established: whether a picture of 2,472 nodes at half width says anything a reader can use (its names print smaller
+than 14 px there, as a map's do), and the co-authors' picture is 1.5 MB of SVG. Open: a network's note always goes in
+Results, as Network has no Configure… to choose its section.
+
 ## What would close it
 
 **Validated** when three things hold. First, Draft as offers **Gallery** and lays out the charts worked example's

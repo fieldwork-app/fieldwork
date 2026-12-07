@@ -1606,6 +1606,14 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
         nodeId:node.id,text:`**${node.params.label||'Who infected whom'}.** ${sentence}`};
         machined[node.id]=[note];withNote(receipts,runId,node.id,[note]);}
     }
+    // A NETWORK SAYS WHAT IT DREW, in Results, as a transmission tree does (experiment 244, 2026-12-07: it wrote no note, so
+    // its figure reached neither the Notes nor a gallery).
+    if(node.type==='network_output'&&isRecord(value)&&(value as {kind?:string}).kind==='network'){
+      const sentence=String((value as {sentence?:unknown}).sentence??'').trim();
+      if(sentence&&inWriteUp(node.params)){const note:MachinedNote={kind:'machined',id:`${node.id}:description`,section:figureSection(node.params,node.type),
+        nodeId:node.id,text:`**${node.params.label||'Network'}.** ${sentence}`};
+        machined[node.id]=[note];withNote(receipts,runId,node.id,[note]);}
+    }
     // LINES JOIN EVERY MAP, whichever renderer leads: a map's layers are not a mode (experiment 229).
     //
     // ATTACHED BEFORE THE LAYER LIST IS BUILT, not after (2026-11-24). It ran below the block that follows, so
@@ -1747,7 +1755,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
   const display=(id:string)=>required(values.get(id)) as DisplayValue;
   const outputs:Output[]=outputNodes.length?outputNodes.flatMap((n):Output[]=>{
     const view=n.type==='output'?n.params.view:n.type==='table_output'?'table':n.type==='chart_output'||n.type==='network_output'?'bars':'map';
-    return [{...display(n.id),nodeId:n.id,label:n.params.label||(n.type==='measure_area'?'Area · '+display(n.id).label:(view==='table'?'Table':'Map')+' · '+n.id),view}];
+    return [{...display(n.id),nodeId:n.id,label:n.params.label||(n.type==='measure_area'?'Area · '+display(n.id).label:n.type==='network_output'?'Network':(view==='table'?'Table':'Map')+' · '+n.id),view}];
   }):plan.filter(n=>n.type==='study_area').map(n=>({...display(n.id),kind:'study-area',rows:[],centers:[],nodeId:n.id,label:n.params.label||'Study area preview',view:'map'}));
   for(const node of plan.filter((n):n is WorkflowNode<'map_output'>=>n.type==='map_output')){
     const output=outputs.find(o=>o.nodeId===node.id),receipt=receipts.find(r=>r.nodeId===node.id);

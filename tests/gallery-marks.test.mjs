@@ -25,6 +25,9 @@ const RUNS={
   'a map not yet drawn':{outputs:[{nodeId:'s',view:'map'}]},
   'a table':{tables:{s:table},outputs:[{nodeId:'s',view:'table'}]},
   'a two-by-two':{tables:{s:{...table,twoByTwo:tbt}},outputs:[{nodeId:'s',view:'table'}]},
+  'a network':{outputs:[{nodeId:'s',view:'bars',kind:'network',label:'Co-authors',graph:{nodes:[{id:'a',label:'A',x:0,y:0,degree:1,component:'1'},
+    {id:'b',label:'B',x:10,y:5,degree:1,component:'1'}],links:[{source:'a',target:'b',weight:1}],notDrawn:0,directed:false,
+    sentence:'2 nodes and 1 link drawn',tables:{}}}]},
   'nothing published':{outputs:[]},
 };
 for(const [name,{drawn,...run}] of Object.entries(RUNS)){
@@ -37,14 +40,14 @@ for(const [name,{drawn,...run}] of Object.entries(RUNS)){
   });
 }
 
-test('the gallery takes charts and maps only',()=>{
-  assert.deepEqual(['chart','map','table','two-by-two',null,undefined].map(galleryTakes),[true,true,false,false,false,false]);
+test('the gallery takes charts, maps and networks only',()=>{
+  assert.deepEqual(['chart','map','network','table','two-by-two',null,undefined].map(galleryTakes),[true,true,true,false,false,false,false]);
 });
 
 test('a project keeps the marks of the workflows it lists, and drops what cannot be read',()=>{
-  const raw={'p/w1':[{node:'a',figure:'chart',label:'Deaths'},{node:'b',figure:'table'},{node:'',figure:'map'},{node:'c',figure:'image'}],
+  const raw={'p/w1':[{node:'a',figure:'chart',label:'Deaths'},{node:'b',figure:'table'},{node:'',figure:'map'},{node:'c',figure:'image'},{node:'d',figure:'network'}],
     'p/gone':[{node:'x',figure:'map'}],'p/w2':'not a list'};
-  assert.deepEqual(readGalleryMarks(raw,['p/w1','p/w2']),{'p/w1':[{node:'a',figure:'chart',label:'Deaths'},{node:'c',figure:'image'}]});
+  assert.deepEqual(readGalleryMarks(raw,['p/w1','p/w2']),{'p/w1':[{node:'a',figure:'chart',label:'Deaths'},{node:'c',figure:'image'},{node:'d',figure:'network'}]});
   assert.deepEqual(readGalleryMarks(null,['p/w1']),{});
 });
 

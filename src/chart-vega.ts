@@ -697,7 +697,7 @@ function panelVegaSpec(chart:ChartSummary,params:ChartParams,context:{sourceId?:
         ?{field:'label',type:'temporal' as const,title:last?(params.xAxisTitle?.trim()||chart.categoryTitle||null):null,
           axis:last?{labelOverlap:true,format:'%-d %b %Y'}:{labels:false,ticks:false,title:null}}
         :(({title,labelExpr})=>({field:'label',type:'nominal' as const,sort:order,title:last?title:null,
-          axis:last?{labelOverlap:'parity' as const,...(labelExpr?{labelExpr}:{})}:{labels:false,ticks:false,title:null}}))(weekAxis(order,params.xAxisTitle?.trim(),chart.categoryTitle));
+          axis:last?{labelOverlap:'parity' as const,...(labelExpr?{labelExpr}:{})}:{labels:false,ticks:false,title:null}}))(weekAxis(order??[],params.xAxisTitle?.trim(),chart.categoryTitle));
       const drawn={transform:[{filter:`datum.panel === ${JSON.stringify(panel)}`}],
         mark:mark==='bar'
           ?{type:'bar' as const,color:FIGURE_ROLE.primary}

@@ -766,7 +766,7 @@ function galleryMarksFor(key:string,ran:Workflow,run:WorkflowRun,entry:WriteUpEn
       continue;}
     if(!noted.has(node.id))continue;
     const kind=figureKindFor(node.id,run,esc,id=>chartDrawable(held,id));
-    if(galleryTakes(kind))marks.push({node:node.id,figure:kind as 'chart'|'map',...label});
+    if(galleryTakes(kind))marks.push({node:node.id,figure:kind as 'chart'|'map'|'network',...label});
   }
   return marks;
 }
@@ -1751,7 +1751,7 @@ function tableNodeColumns(p:WorkflowNode<'table_input'>['params']):string|undefi
 }
 function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=tableNodeSubtitle(n.params);const every=tableNodeColumns(n.params);if(every)d.more=`Columns: ${every}`;d.detail=n.params.data.rows.length?recordsSaid(declaredWide(n.params.data,n.params.wide)):'Choose a file in Configure\u2026';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · on the WGS84 ellipsoid`;}if(n.type==='appraised_works_table'){d.subtitle=MART_NAMES[n.params.mart]??'Choose which summary in Configure\u2026';}const mark=galleryMarkOf(n.id);if(mark)d.gallery=`In the gallery: its ${GALLERY_WORDS[mark.figure]}`;return d;}
 /** WHAT A GALLERY MARK SAYS, in a reader's words. */
-const GALLERY_WORDS:Record<GalleryMark['figure'],string>={chart:'chart',map:'map',image:'picture'};
+const GALLERY_WORDS:Record<GalleryMark['figure'],string>={chart:'chart',map:'map',network:'network',image:'picture'};
 /** THE MARK ON A STEP, while the project is writing towards a gallery (the practitioner, 2026-12-06): shown on the canvas
  *  and in the Inspector, never while the gallery is not chosen. */
 const writingTowardsGallery=()=>!!projectNow()?.targets?.includes('gallery');
@@ -5603,6 +5603,7 @@ function renderNotesView(){
     const held=heldFor('workflowKey' in note&&note.workflowKey?note.workflowKey:storageKey(workflow));
     const node=held?.workflow.nodes.find(n=>n.id===id);
     if(node?.type==='map_output')return {name:node.params.label||'Map',type:'Map'};
+    if(node?.type==='network_output')return {name:node.params.label||'Network',type:'Network'};
     if(node?.type!=='chart_output')return undefined;
     const from=held!.workflow.edges.find(e=>e.to===id)?.from;
     const series=held!.workflow.nodes.find(n=>n.id===from)?.type==='case_series';
