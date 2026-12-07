@@ -272,7 +272,7 @@ test('Apply pressed while the remaining country outline is read saves that outli
     r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({features:[{properties:{},geometry:outlines.COD}]})});});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="village"]').click();
-  await expect(page.locator('#inspector-content')).toContainText('South Sudan',{timeout:20000});
+  await expect(page.locator('#area-countries-sentence')).toContainText('South Sudan',{timeout:20000});
   await page.locator('#configure-step').click();
   await page.locator('#area-boundary-source summary').click();
   await page.locator('#area-held').getByLabel(/Western Equatoria/).check();
