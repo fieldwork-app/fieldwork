@@ -155,7 +155,10 @@ export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
   // all drawn and the tooltip names each one.
   const categoryAxis={labelOverlap:'parity' as const,labelSeparation:2};
   const category={field:'displayLabel',type:'nominal' as const,sort:values.map(b=>b.displayLabel),axis:categoryAxis};
-  const quantity={field:difference?'bandCount':'count',type:'quantitative' as const,scale:{domainMin:0}};
+  // FROM ZERO, AND BELOW IT WHERE A VALUE IS (the chart gallery audit, 2026-12-06): held at zero, a negative bar was drawn
+  // outside the plot, below it or over the labels. Vega's scale includes zero by default, so it is only not held there.
+  const quantity={field:difference?'bandCount':'count',type:'quantitative' as const,
+    scale:values.some(v=>v.count<0)?{zero:true}:{domainMin:0}};
   // THE AXIS SAYS WHAT THE NUMBER IS. "Recorded count" over deaths per 1,000 people is a wrong
   // label on a right figure, and the unit was available the whole time.
   const quantityTitle=difference
@@ -322,6 +325,21 @@ export const PANEL_BAR_LIMIT=60;
 export const panelMark=(chart:ChartSummary,params:ChartParams,panel:string):'bar'|'line'=>
   params.panelMarks?.[panel]??(chart.bins.filter(b=>b.panel===panel).length<=PANEL_BAR_LIMIT?'bar':'line');
 
+/** WHAT EACH SERIES OR PANEL IS DRAWN WITH, so the note the run writes counts lines as lines (experiment 244,
+ *  2026-12-06: every series-together chart in the syndromic surveillance example said "1,050 bars"). The same choice
+ *  `seriesVegaSpec` and `panelVegaSpec` make. Null where the chart is drawn neither way. */
+export function drawnSeries(chart:ChartSummary,params:ChartParams):{by:string;marks:('bar'|'line')[]}|null{
+  if(chartRenderer(params)!=='vega-lite'||!chart.panels?.length||chart.points||chart.interval)return null;
+  if(params.figure==='pyramid'||params.figure==='stacked')return null;
+  if(params.figure==='series'){
+    const by=params.panelsBy?.trim()||chart.groupedBy||'series',marks=params.seriesMarks??{};
+    const listed=Object.keys(marks).filter(k=>marks[k]);
+    const shown=(listed.length?listed:chart.panels).filter(g=>chart.panels!.includes(g));
+    return {by,marks:shown.map(g=>marks[g]==='bar'?'bar':'line')};
+  }
+  return {by:params.panelsBy?.trim()||chart.groupedBy||'panel',marks:chart.panels.map(panel=>panelMark(chart,params,panel))};
+}
+
 /** ALIGNED PANELS ON ONE SHARED X AXIS, each with its own y scale (experiment 174). Concatenated rather than faceted,
  *  because a facet draws every panel with one mark and the practitioner chooses a mark per panel. Only the bottom panel
  *  carries the x axis, so the panels read as one figure. A shaded period is a rectangle behind every panel; it needs a
@@ -344,7 +362,7 @@ export function stackedVegaSpec(chart:ChartSummary,given:ChartParams,context:{so
     y:{field:'count',type:'quantitative' as const,stack:'zero' as const,title:params.yAxisTitle?.trim()||'Cases'},
     color:{field:'group',type:'nominal' as const,scale:{domain:groups.map(name),range:FIGURE_PALETTE.slice(0,groups.length)},legend:{title:by,orient:'top' as const}},
     order:{field:'order',type:'quantitative' as const},
-    tooltip:[{field:'displayLabel',type:'nominal' as const,title:chart.categoryTitle??'period'},{field:'group',type:'nominal' as const,title:by},{field:'count',type:'quantitative' as const,title:'cases'}]}};
+    tooltip:[{field:'displayLabel',type:'nominal' as const,title:chart.categoryTitle??'period'},{field:'group',type:'nominal' as const,title:by},{field:'count',type:'quantitative' as const,title:params.yAxisTitle?.trim()||'Cases'}]}};
   return {
     $schema:'https://vega.github.io/schema/vega-lite/v6.json',
     background:FIGURE_ROLE.background,
@@ -377,7 +395,9 @@ export function seriesVegaSpec(chart:ChartSummary,given:ChartParams,context:{sou
   if(shown.length>FIGURE_PALETTE.length)throw new Error(`Series together give each value of ${by} its own colour, and ${shown.length} are drawn, more than the ${FIGURE_PALETTE.length} colours that can be told apart. Draw panels instead.`);
   const labels=[...new Set(chart.bins.map(b=>b.label))];
   const colour=(g:string)=>FIGURE_PALETTE[shown.indexOf(g)]!;
-  const values=chart.bins.filter(b=>shown.includes(b.panel??'')&&!b.missing).map(b=>({displayLabel:b.label,series:b.panel??'',count:b.count}));
+  // A POINT WITH NO VALUE IS KEPT, with none (the chart gallery audit, 2026-12-06): dropped, a line was joined straight
+  // across it while the caption said it was left as a gap. Kept as null, the line breaks there and a bar is not drawn.
+  const values=chart.bins.filter(b=>shown.includes(b.panel??'')).map(b=>({displayLabel:b.label,series:b.panel??'',count:b.missing?null:b.count}));
   const width=Math.min(640,Math.max(300,labels.length*8)),sourceNote=chartSourceNote(params,context.sourceId,context.sourceLabel);
   const x={field:'displayLabel',type:'nominal' as const,sort:labels,title:params.xAxisTitle?.trim()||chart.categoryTitle||null,
     axis:{labelOverlap:'parity' as const,labelSeparation:4}};

@@ -227,3 +227,124 @@ test('a quoted note citing a work carries its number from References',()=>{
     references:[{kind:'work',text:'Author A. A made-up review. 2024.',workKey:'doi:10.9999/made-up',citedBy:['Notes']}]},esc);
   assert.match(out,/trained 400 residents[\s\S]*?\[1\]/);
 });
+
+// A GALLERY (experiment 244, 2026-12-06): the project's charts and maps only, each numbered, captioned by its note and
+// naming the workflow it came from. No headings, no prompts, no tables.
+const galleryNotes=[...notes,{kind:'machined',id:'chart:description',section:'Results',text:'**Cases by day.** 40 bars.',nodeId:'chart'},
+  {kind:'machined',id:'chart2:description',section:'Results',text:'**Cases by day.** 40 bars.',nodeId:'chart2'}];
+const galleryFrom={...from,chart:'Curve',chart2:'Cluster'};
+const gallery=(extra={})=>publicationMarkup({title:'Measles in Hagelloch, 1861',authors:['A. Author'],date:'6 December 2026',
+  notes:galleryNotes,sourceOf:n=>galleryFrom[n.nodeId],
+  figureOf:n=>n.nodeId==='src'||n.nodeId==='t'?'<figure class="notes-figure" data-figure="table"><table><tr><td>188 rows</td></tr></table></figure>'
+    :n.nodeId==='map'&&n.id.endsWith('description')?'<figure class="notes-figure" data-figure="map"><svg></svg></figure>'
+    :n.nodeId.startsWith('chart')?'<figure class="notes-figure" data-figure="chart"><svg></svg></figure>':undefined,
+  references:[],kind:'gallery',...extra},esc);
+test('Draft as offers a gallery',async()=>{
+  const {PRODUCT_KINDS,isProductKind}=await import('../build/publication.js');
+  assert.ok(PRODUCT_KINDS.some(k=>k.kind==='gallery'&&k.label==='Gallery'));
+  assert.ok(isProductKind('gallery'));
+});
+test('a gallery holds the charts and maps only, numbered, each captioned and naming its workflow',()=>{
+  const html=gallery();
+  assert.match(html,/<p class="pub-kicker">Gallery<\/p>/);
+  assert.ok(!html.includes('188 rows'),'no table');
+  assert.ok(!html.includes('Cases were counted by day.'),'no text note');
+  assert.ok(!/pub-prompt|<h2/.test(html),'no headings and nothing to write but the title');
+  assert.match(html,/<strong>Figure 1\.<\/strong> <strong>Cluster map\.<\/strong> 3 layers\.[\s\S]*?<p class="pub-from">Workflow: Cluster\.<\/p>/);
+  // The same figure note from two workflows is shown once, naming both.
+  assert.equal(html.split('Cases by day.').length-1,1);
+  assert.match(html,/<strong>Figure 2\.<\/strong> <strong>Cases by day\.<\/strong> 40 bars\.[\s\S]*?Workflows: Curve; Cluster\./);
+  assert.doesNotMatch(html,/Figure 3\./);
+});
+// EACH FIGURE'S NAME AND TYPE over it (the practitioner, 2026-12-06: "It lacks the name and type of chart").
+test('a gallery names each figure and its type over it, where the caller says them',()=>{
+  const named={chart:{name:'Simple Bar Chart',type:'Bars'},map:{name:'Cluster map',type:'Map'}};
+  const html=gallery({figureNameOf:n=>named[n.nodeId]});
+  assert.match(html,/<p class="pub-figure-name"><strong>Cluster map<\/strong> · Map<\/p><figure class="notes-figure" data-figure="map">/);
+  assert.match(html,/<p class="pub-figure-name"><strong>Simple Bar Chart<\/strong> · Bars<\/p><figure class="notes-figure" data-figure="chart">/);
+  assert.doesNotMatch(gallery(),/pub-figure-name/,'nothing said where nothing is known');
+  assert.doesNotMatch(publicationMarkup({...base,figureNameOf:()=>({name:'X',type:'Bars'})},esc),/pub-figure-name/,'the gallery alone');
+});
+test('a gallery lays figures out at half width by default, set per figure for the gallery alone',()=>{
+  assert.match(gallery(),/class="pub-figure pub-w-half pub-p-line" data-pub-note="map:description"/);
+  const written={[layoutKey('gallery','map:description')]:'third|line',[layoutKey('gallery','chart:description')]:'full|out'};
+  const html=gallery({written});
+  assert.match(html,/class="pub-figure pub-w-third pub-p-line" data-pub-note="map:description"/);
+  assert.doesNotMatch(html,/Cases by day/,'left out');
+  assert.match(publicationMarkup({...base,kind:'sitrep-who',written},esc),/class="pub-figure pub-w-full pub-p-line"/,'not moved elsewhere');
+});
+test('a gallery offers a width and Include, ticked to start, not text running round a figure',()=>{
+  const html=gallery({writable:true});
+  assert.match(html,/data-pub-layout="map:description"/);
+  // Picked, all to start (the practitioner, 2026-12-06): Include, kept as the place on its line or left out.
+  assert.equal((html.match(/<input type="checkbox" data-pub-include checked> Include/g)??[]).length,2);
+  assert.doesNotMatch(html,/data-pub-place|<option value="beside"|<option value="left"|<option value="right"/);
+  const out=gallery({writable:true,written:{[layoutKey('gallery','map:description')]:'half|out'}});
+  assert.match(out,/<input type="checkbox" data-pub-include> Include/);
+  assert.match(out,/is left out of this product/);
+});
+test('a gallery of a project with no chart or map says so',()=>{
+  const html=publicationMarkup({title:'T',authors:[],date:'6 December 2026',notes:notes.slice(0,3),sourceOf:()=>undefined,
+    figureOf:()=>undefined,references:[],kind:'gallery'},esc);
+  assert.match(html,/<p class="pub-empty">No chart or map in this project's notes yet\.<\/p>/);
+});
+test('a gallery names the workflow of every figure, the open one\'s included, without its run date',()=>{
+  // sourceOf leaves the open workflow unnamed, as the Notes tab does; workflowOf names every one.
+  const html=gallery({sourceOf:n=>n.nodeId==='map'?undefined:`${galleryFrom[n.nodeId]} · ran 2026-12-06`,workflowOf:n=>galleryFrom[n.nodeId]});
+  assert.match(html,/Cluster map\.<\/strong> 3 layers\.[\s\S]*?<p class="pub-from">Workflow: Cluster\.<\/p>/);
+  assert.doesNotMatch(html,/ran 2026/);
+});
+test('a workflow named as a question keeps its question mark, with no full stop after it',()=>{
+  const html=gallery({workflowOf:n=>n.nodeId==='map'?'Where were the cases?':galleryFrom[n.nodeId]});
+  assert.match(html,/<p class="pub-from">Workflow: Where were the cases\?<\/p>/);
+});
+
+// VISUAL INPUTS IN A GALLERY (experiment 244; the practitioner, 2026-12-06: "for gallery it would be non-tabular outputs,
+// and certain visual inputs (georeferenced images, etc.)").
+test('a gallery shows a picture somebody put in their note',()=>{
+  const photo={kind:'authored',id:'p1',section:'Results',text:'**The pump today.** Broad Street, 2026.'};
+  const html=gallery({notes:[...galleryNotes,photo],
+    figureOf:n=>n.id==='p1'?'<figure class="notes-image" data-note-image="abc123"><img src="data:image/png;base64,AA" alt="A pump"><figcaption>The pump</figcaption></figure>'
+      :n.nodeId==='map'&&n.id.endsWith('description')?'<figure class="notes-figure" data-figure="map"><svg></svg></figure>':undefined});
+  assert.match(html,/data-pub-note="p1"[\s\S]*?data-note-image="abc123"[\s\S]*?<strong>Figure 2\.<\/strong> <strong>The pump today\.<\/strong>/);
+});
+const plate={id:'input:snow/plate',workflow:'What did Snow’s Map 2 show in 1855?',
+  caption:'<strong>Snow’s Map 2, 1855.</strong> Placed on today’s map by 6 matched points.',
+  figure:'<figure class="notes-figure" data-figure="image"><img src="data:image/jpeg;base64,AA" alt="Snow’s Map 2, 1855"></figure>'};
+test('a gallery shows a georeferenced image an input placed, first, with its caption and workflow',()=>{
+  const html=gallery({visualInputs:[plate]});
+  assert.match(html,/<figure class="pub-figure pub-w-half pub-p-line" data-pub-note="input:snow\/plate"><figure class="notes-figure" data-figure="image"><img[^>]*><\/figure><figcaption class="pub-caption"><strong>Figure 1\.<\/strong> <strong>Snow’s Map 2, 1855\.<\/strong> Placed on today’s map by 6 matched points\.<p class="pub-from">Workflow: What did Snow’s Map 2 show in 1855\?<\/p>/);
+  assert.match(html,/<strong>Figure 2\.<\/strong> <strong>Cluster map\.<\/strong>/);
+  assert.match(gallery({visualInputs:[plate],written:{[layoutKey('gallery','input:snow/plate')]:'full|out'}}),/^(?![\s\S]*Snow’s Map 2)/);
+});
+test('the other kinds of document do not take the inputs a gallery shows',()=>{
+  assert.doesNotMatch(publicationMarkup({...base,visualInputs:[plate]},esc),/Snow’s Map 2/);
+  assert.doesNotMatch(publicationMarkup({...base,kind:'sitrep-who',visualInputs:[plate]},esc),/Snow’s Map 2/);
+});
+test('a placed map image is captioned with its label, its source, its size and how it was placed',async()=>{
+  const {mapImageVisual}=await import('../build/publication.js');
+  const node={id:'plate',type:'map_image_input',params:{label:'Snow’s Map 2, 1855',data:'data:image/jpeg;base64,AA',
+    image:{width:4000,height:3000,bytes:9,sha256:'x'},bounds:[0,0,1,1],placement:'points',controlPoints:[{},{},{},{},{},{}],
+    source:{title:'UCLA Department of Epidemiology scan',licence:'Public domain'}}};
+  const v=mapImageVisual(node,'snow','Map 2',esc);
+  assert.equal(v.id,'input:snow/plate');
+  assert.equal(v.caption,'<strong>Snow’s Map 2, 1855.</strong> UCLA Department of Epidemiology scan. Public domain. 4,000 × 3,000 pixels, placed on today’s map by 6 matched points.');
+  assert.match(v.figure,/^<figure class="notes-figure" data-figure="image"><img src="data:image\/jpeg;base64,AA" alt="Snow’s Map 2, 1855"><\/figure>$/);
+  assert.equal(mapImageVisual({...node,params:{...node.params,data:undefined}},'snow','Map 2',esc),undefined,'an image not chosen yet is not shown');
+  assert.match(mapImageVisual({...node,params:{...node.params,placement:'world-file'}},'snow','Map 2',esc).caption,/placed by its world file\.$/);
+});
+test('a plate whose licence is the vocabulary\'s "none-applies" or "unstated" shows no licence, as its map credit does',async()=>{
+  const {mapImageVisual}=await import('../build/publication.js');
+  for(const licence of ['none-applies','unstated']){
+    const v=mapImageVisual({id:'plate',params:{label:'Map 2',data:'data:image/jpeg;base64,AA',image:{width:2,height:1},
+      placement:'world-file',source:{title:'John Snow, Map 2, 1855',licence}}},'snow','Map 2',esc);
+    assert.equal(v.caption,'<strong>Map 2.</strong> John Snow, Map 2, 1855. 2 × 1 pixels, placed by its world file.');
+  }
+});
+test('the same picture held by two workflows is shown once, naming both',async()=>{
+  const {mapImageVisual}=await import('../build/publication.js');
+  const node={id:'plate',params:{label:'Map 2',data:'data:image/jpeg;base64,AA',image:{width:2,height:1,sha256:'abc'},placement:'world-file'}};
+  const html=gallery({visualInputs:[mapImageVisual(node,'w1','First?',esc),mapImageVisual({...node,id:'plate2'},'w2','Second',esc)]});
+  assert.equal(html.split('data-figure="image"').length-1,1);
+  assert.match(html,/<p class="pub-from">Workflows: First\?; Second\.<\/p>/);
+});

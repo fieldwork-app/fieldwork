@@ -1,4 +1,5 @@
 import {test,expect} from './fixtures.mjs';
+import {importWorkflow} from './import-workflow.mjs';
 import {inTableSettings,inChartSettings} from './map-settings.mjs';
 import {useClassicBars} from './classic-bars.mjs';
 import assert from 'node:assert/strict';
@@ -12,7 +13,7 @@ test('Vega-Lite Chart enhancement renders from local count bins and reopens offl
   const w=EXAMPLE_TEMPLATES.hagelloch();delete w.exampleId;w.name='Hagelloch, charted';
   w.nodes.push({id:'enhanced',type:'chart_output',x:850,y:420,params:{label:'Enhanced counts',renderer:'vega-lite',mark:'point',orientation:'horizontal'}});
   w.edges.push({id:'enhanced-edge',from:'curve',to:'enhanced',port:'records'});
-  await page.goto('/?example=blank');await page.locator('#workflow-file').setInputFiles({name:'enhanced.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(w))});
+  await page.goto('/?example=blank');await importWorkflow(page,w,'enhanced.json');
   await page.locator('#run-button').click();await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
   await page.locator('[data-view="results"]').click();
   await page.getByRole('tab',{name:'Enhanced counts'}).click();

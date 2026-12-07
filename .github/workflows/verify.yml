@@ -55,6 +55,15 @@ jobs:
     # 46158678955 (da67e317) was cancelled at 75 minutes with 690 of 707 tests run. Two workers were tried and withdrawn
     # the same day (below).
     timeout-minutes: 120
+    # FOUR MACHINES, A QUARTER OF THE WEBKIT FILES EACH (the practitioner, 2026-12-06: "Yes let's do the WebKit run on 4
+    # machines"). One machine at one file at a time took 1.8 hours (run 47725618675: 814 tests, 105 minutes of them in
+    # the browser). Each machine still runs one file at a time with its own server and browser, so nothing is shared
+    # between files at once, which is what made two workers fail (below). The validators and unit tests run on the first
+    # alone. docs/audits/ci-verification-audit.md.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     # ONE JOB PER BROWSER, side by side. On 2026-11-04 the run for 94d4e50 was cancelled at the 75-minute bound with
     # Chromium and WebKit in one job, one after the other; the last complete run had taken 56 minutes. Split, each job
     # does half the browser work, a WebKit-only break reports as its own job, and neither waits on the other.
@@ -67,12 +76,14 @@ jobs:
       # Tried at two again on 2026-11-28 (run 46178042621, on main at 53a2289b): 662 passed and 15 failed in 52 minutes,
       # and the refusal came back, on 3 tests, with 2 more reading "Load failed". Back to one; the 120-minute bound stays.
       FIELDWORK_WORKERS: 1
+      FIELDWORK_SHARD: ${{ matrix.shard }}/4
     # A superseded verify is verifying a commit nobody is looking at any more, and two 30-minute
     # gates queued behind each other is how the old lag was built. The newest commit is the one
     # that gets checked; an older one that was cancelled is recorded as cancelled, not as green.
     # Per browser, so the two jobs of one run do not cancel each other.
+    # Per machine: one group for all four would have each cancel the others.
     concurrency:
-      group: verify-webkit
+      group: verify-webkit-${{ matrix.shard }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v6
@@ -274,7 +285,11 @@ jobs:
           mv example-dengue-checkout ../example-2024-brazil-dengue
           mv example-endometrial-checkout ../example-1976-los-angeles-endometrial
       - name: Type check, build and run regression tests
+        if: matrix.shard == 1
         run: npm run check
+      - name: Build and run this quarter of the browser tests
+        if: matrix.shard != 1
+        run: npm run build && npm run test:browser
       # A FAILURE THAT REPRODUCES ONLY HERE needs its screenshot and trace. On 2026-11-04 the Nigeria playback test
       # failed on this runner, passed locally, and left nothing to look at.
       - name: Keep the failed tests' screenshots and traces
@@ -282,6 +297,6 @@ jobs:
         if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results-webkit
+          name: test-results-webkit-${{ matrix.shard }}
           path: test-results/artifacts
           retention-days: 14

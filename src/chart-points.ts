@@ -145,9 +145,13 @@ export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):Ch
   if(table.rows.length>POINT_LIMIT)throw new Error(`These forms draw at most ${POINT_LIMIT.toLocaleString('en')} points, and this `
     +`table has ${table.rows.length.toLocaleString('en')}. Select rows first.`);
   const value=table.valueField??'value',unit=table.unit,yTitle=`${value}${unit?`, ${unit}`:''}`;
+  // A BLANK VALUE IS NAMED "<column> blank", as a blank panel is (chart-vega.ts), so a row of it is drawn with a name and
+  // can be picked out (Sierra Leone's measles by district and month, 2026-12-06: the cases with no district had none).
+  const named=(column:string,row:DataTable['rows'][number])=>(row.key[column]??'').trim()||`${column} blank`;
+  const hasBlank=(column:string)=>table.rows.some(row=>!(row.key[column]??'').trim());
   const pickBy=s.pickBy&&table.keys.includes(s.pickBy)?s.pickBy:undefined;
-  const picks=pickBy?distinct(table,pickBy).sort((a,b)=>a.localeCompare(b)):undefined;
-  const pick=(row:DataTable['rows'][number])=>pickBy?{p:row.key[pickBy]??''}:{};
+  const picks=pickBy?[...distinct(table,pickBy).sort((a,b)=>a.localeCompare(b)),...(hasBlank(pickBy)?[`${pickBy} blank`]:[])]:undefined;
+  const pick=(row:DataTable['rows'][number])=>pickBy?{p:named(pickBy,row)}:{};
   let points:PointChart;
   if(form==='dots'){
     const along=need(table,s.along,'along the bottom');
@@ -162,16 +166,17 @@ export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):Ch
     const only=form==='heatmap'&&s.oneAtATime&&table.keys.includes(s.oneAtATime)&&s.oneAtATime!==by&&s.oneAtATime!==along?s.oneAtATime:undefined;
     // EACH ROW'S MEDIAN decides its place, highest first: the one computation these forms make, and said.
     const held=new Map<string,number[]>();
-    for(const row of table.rows)if(row.value!==null)(held.get(row.key[by]??'')??held.set(row.key[by]??'',[]).get(row.key[by]??'')!).push(row.value);
-    const order=distinct(table,by).sort((a,b)=>(held.has(b)?median(held.get(b)!):-Infinity)-(held.has(a)?median(held.get(a)!):-Infinity)||a.localeCompare(b));
+    for(const row of table.rows)if(row.value!==null)(held.get(named(by,row))??held.set(named(by,row),[]).get(named(by,row))!).push(row.value);
+    const order=[...distinct(table,by),...(hasBlank(by)?[`${by} blank`]:[])].sort((a,b)=>(held.has(b)?median(held.get(b)!):-Infinity)-(held.has(a)?median(held.get(a)!):-Infinity)||a.localeCompare(b));
     if(along){
       const seen=new Set<string>();
-      for(const row of table.rows){const k=[row.key[by],row.key[along],only?row.key[only]:''].join('\u0000');
-        if(seen.has(k))throw new Error(`Two rows share ${by} "${row.key[by]}" and ${along} "${row.key[along]}"${only?` and ${only} "${row.key[only]}"`:''}. `
+      // KEYED AS DRAWN (review of PR #24): "" and "   " are one row, "<column> blank", and were two keys here.
+      for(const row of table.rows){const k=[named(by,row),row.key[along],only?row.key[only]:''].join('\u0000');
+        if(seen.has(k))throw new Error(`Two rows share ${by} "${named(by,row)}" and ${along} "${row.key[along]}"${only?` and ${only} "${row.key[only]}"`:''}. `
           +`A heat map has one cell for each${only?`, one ${only} at a time`:''}: select rows first, or show ${only?'another column':'a column'} one value at a time.`);
         seen.add(k);}
     }
-    const rows=table.rows.map(row=>({x:along?row.key[along]??'':'',y:row.value,r:row.key[by]??'',...(colours?{g:row.key[s.colourBy!]??''}:{}),
+    const rows=table.rows.map(row=>({x:along?row.key[along]??'':'',y:row.value,r:named(by,row),...(colours?{g:row.key[s.colourBy!]??''}:{}),
       ...(only?{o:row.key[only]??''}:{}),...pick(row)}));
     points={form,rows,xTitle:along??yTitle,yTitle,...(unit?{unit}:{}),order,rowsTitle:by,temporal:!!along&&isDate(table,along),
       ...(colours?{colours,colourTitle:s.colourBy}:{}),...(only?{only:{title:only,values:distinct(table,only)}}:{}),absent:rows.filter(r=>r.y===null).length};

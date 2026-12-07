@@ -521,7 +521,7 @@ export function openInputDataEditor(node:WorkflowNode<'point_input'>,areas:{id:s
     // THE PHOTOS' BYTES KEPT FIRST, those still referred to, so the step never names a photo this device does not hold.
     const ids=new Set(data.features.map(f=>String(f.id)));photos=Object.fromEntries(Object.entries(photos).filter(([pin,list])=>ids.has(pin)&&list.length));
     for(const list of Object.values(photos))for(const p of list){const payload=pendingPhotos.get(p.sha256);if(payload&&!await photoStore.keep(p.sha256,payload))throw new Error('A photo could not be kept on this device. Your draft is still open; try Apply again.');}
-    const saved=onApply({...structuredClone(node.params),data:structuredClone(data),fields:structuredClone(fields),attributeRules:structuredClone(attributeRules),sourceInfo:structuredClone(source),pinIdStrategy:$('#pin-use-uuid').checked?'uuid':'sequential',pinPhotos:Object.keys(photos).length?structuredClone(photos):undefined});
+    const saved=onApply({...structuredClone(node.params),data:structuredClone(data),fields:structuredClone(fields),attributeRules:structuredClone(attributeRules),sourceInfo:structuredClone(source),pinIdStrategy:$('#pin-use-uuid').checked?'uuid':undefined,pinPhotos:Object.keys(photos).length?structuredClone(photos):undefined});
     if(saved===false)throw new Error('Edits could not be saved on this device. Your draft is still open; try Apply again.');return true;}
     catch(e){error(e);return false;}};
   release=()=>{closed=true;requestId++;db?.close();map?.stop();map?.remove();};

@@ -1,6 +1,6 @@
 # Find health facilities
 
-_Created 2026-11-08 · Updated 2026-12-05_
+_Created 2026-11-08 · Updated 2026-12-06_
 
 **A source of facility points**, two ways: every facility a source records inside a study area, or the facility each
 row of a list names.
@@ -67,6 +67,13 @@ points carrying the outcome, the register's name and identifier, and the score.
 - Show every facility that exists. A source records what it records: an absence is not evidence of absence.
 
 ## History
+
+### 2026-12-06 · Only the settings its way in reads (0.6.0)
+
+From a list, a step keeps no source, kinds, country or confidence: those are for a search inside a study area. Inside a
+study area, the confidence is kept only for Overture Places and the country only for the HOT country export, and
+**Retrieve** fills in the study area's country only for that source. A step converted from the retired healthsites
+widget is no longer given the country PHL, the Philippines, which nobody chose.
 
 ### 2026-12-04 · Overture's files from its catalogue (0.5.2)
 

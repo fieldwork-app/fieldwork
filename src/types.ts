@@ -598,7 +598,9 @@ export interface ParamsByType {
    *  the registers' facilities as points, kept on the device by digest. Absent: inside the study area, as before. */
   find_health_facilities:{mode?:'area'|'list';list?:import('./facility-matching.js').FacilityListSettings;
     registerRetrieved?:{registers:{id:string;title:string;licence:string;records:number;country?:string}[];at:string};
-    label:string;source:'openstreetmap-live'|'hdx-hot-export'|'overture-places';kinds:string[];requireName:boolean;country:string;minConfidence:number;data:PointCollection|null;retrieved:{source:'openstreetmap-live'|'hdx-hot-export'|'overture-places';sourceLabel:string;licence:string;licenceIRI:string;sourceIRI:string;attribution:string;origin:string;kept:number;dropped:{kind:number;coordinates:number;name:number;outside?:number};at:string;scope:string;filename?:string;sha256?:string;bytes?:number;release?:string;belowConfidence?:number;unmappedCategory?:number;minConfidence?:number}|null};
+    label:string;
+    /** Read inside a study area only, each where its source reads it (src/unread-settings.ts); absent, its default. */
+    source?:'openstreetmap-live'|'hdx-hot-export'|'overture-places';kinds?:string[];requireName?:boolean;country?:string;minConfidence?:number;data:PointCollection|null;retrieved:{source:'openstreetmap-live'|'hdx-hot-export'|'overture-places';sourceLabel:string;licence:string;licenceIRI:string;sourceIRI:string;attribution:string;origin:string;kept:number;dropped:{kind:number;coordinates:number;name:number;outside?:number};at:string;scope:string;filename?:string;sha256?:string;bytes?:number;release?:string;belowConfidence?:number;unmappedCategory?:number;minConfidence?:number}|null};
   /** `pointId` names ONE feature to buffer; empty means every feature connected (2026-11-23, several points).
    *  `yields` is the union offer: an area dissolves the buffers into one scope, polygons keeps them apart. */
   buffer_point:{label:string;pointId:string;distanceM:number;yields?:'area'|'polygons'};
@@ -666,11 +668,13 @@ export interface ParamsByType {
    *  receipt: the practitioner, 2026-10-21, *"Thresholds are knobs and settings should show up in
    *  N3 receipts."* `decisions` holds the review band's human answers, each pinned to a signature
    *  of the pair it was made about, so editing either record lapses the judgement. */
-  deduplicate_records:{label:string; pointInputCount?:number; nameField:string;
+  deduplicate_records:{label:string; pointInputCount?:number;
+    /** Point linkage's settings, read for points only, the threshold for fuzzy names only (src/unread-settings.ts). */
+    nameField?:string;
     /** What the records are. Absent means points, as every workflow before 2026-11-02. */
     format?:'points'|'table'; blockColumns?:string[]; blockMatch?:'exact'|'folded'; compareColumns?:string[];
-    nameMatch:import('./deduplicate-points.js').NameMatch; fuzzyThreshold:number;
-    blockDistanceM:number; nearDistanceM:number; matchThreshold:number; reviewThreshold:number;
+    nameMatch:import('./deduplicate-points.js').NameMatch; fuzzyThreshold?:number;
+    blockDistanceM?:number; nearDistanceM?:number; matchThreshold?:number; reviewThreshold?:number;
     decisions:import('./deduplicate-points.js').PairDecision[]};
   reproject:{label:string;zone:number;hemisphere:'north'|'south';data?:PointCollection;spatialReference?:SpatialReference;source?:import('./reproject.js').ReprojectSource;provenance?:import('./reproject.js').ReprojectProvenance};
   /** `maxNodes` is the graph ceiling, a knob rather than a fixed cap: the contract does not move

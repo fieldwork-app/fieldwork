@@ -16,6 +16,7 @@
  ],
  "examplesPinned": [
   "brazil-dengue-rj-2024",
+  "charts-from-the-worked-examples",
   "drc-ebola-2026",
   "drc-street-networks",
   "los-angeles-endometrial-1976",
@@ -83,6 +84,7 @@
   {
    "nodeType": "apply_ruleset",
    "exampleUses": [
+    "charts-from-the-worked-examples",
     "hagelloch-chains",
     "mers-korea-2015",
     "nigeria-immunization-2024",
@@ -94,7 +96,7 @@
     "syndromic-surveillance-2026",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 10,
+   "exampleUseCount": 11,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -137,6 +139,7 @@
    "nodeType": "case_series",
    "exampleUses": [
     "brazil-dengue-rj-2024",
+    "charts-from-the-worked-examples",
     "hagelloch",
     "hagelloch-people",
     "mers-korea-2015",
@@ -145,7 +148,7 @@
     "snow-curve",
     "syndromic-surveillance-2026"
    ],
-   "exampleUseCount": 8,
+   "exampleUseCount": 9,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -155,6 +158,7 @@
    "nodeType": "chart_output",
    "exampleUses": [
     "brazil-dengue-rj-2024",
+    "charts-from-the-worked-examples",
     "drc-ebola-2026",
     "hagelloch",
     "hagelloch-chains",
@@ -172,7 +176,7 @@
     "south-london-1854",
     "syndromic-surveillance-2026"
    ],
-   "exampleUseCount": 17,
+   "exampleUseCount": 18,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -211,10 +215,11 @@
   {
    "nodeType": "deduplicate_records",
    "exampleUses": [
+    "charts-from-the-worked-examples",
     "drc-ebola-2026",
     "open-access-epi-journals-2026"
    ],
-   "exampleUseCount": 2,
+   "exampleUseCount": 3,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -223,9 +228,10 @@
   {
    "nodeType": "detect_unusual_counts",
    "exampleUses": [
+    "charts-from-the-worked-examples",
     "syndromic-surveillance-2026"
    ],
-   "exampleUseCount": 1,
+   "exampleUseCount": 2,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -266,10 +272,11 @@
   {
    "nodeType": "find_literature_for_terms",
    "exampleUses": [
+    "charts-from-the-worked-examples",
     "drc-ebola-2026",
     "open-access-epi-journals-2026"
    ],
-   "exampleUseCount": 2,
+   "exampleUseCount": 3,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -291,6 +298,7 @@
    "nodeType": "group_table",
    "exampleUses": [
     "brazil-dengue-rj-2024",
+    "charts-from-the-worked-examples",
     "drc-ebola-2026",
     "drc-street-networks",
     "hagelloch-chains",
@@ -305,7 +313,7 @@
     "south-london-1854",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 14,
+   "exampleUseCount": 15,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -527,10 +535,11 @@
    "nodeType": "rate",
    "exampleUses": [
     "brazil-dengue-rj-2024",
+    "charts-from-the-worked-examples",
     "sierra-leone-measles",
     "south-london-1854"
    ],
-   "exampleUseCount": 3,
+   "exampleUseCount": 4,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -558,10 +567,11 @@
    "nodeType": "regression",
    "exampleUses": [
     "brazil-dengue-rj-2024",
+    "charts-from-the-worked-examples",
     "nyc-asthma-ozone-2016-2025",
     "salmonella-germany-2021"
    ],
-   "exampleUseCount": 3,
+   "exampleUseCount": 4,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -571,6 +581,7 @@
    "nodeType": "relate_table",
    "exampleUses": [
     "brazil-dengue-rj-2024",
+    "charts-from-the-worked-examples",
     "hagelloch-chains",
     "mers-korea-2015",
     "nyc-asthma-ozone-2016-2025",
@@ -581,7 +592,7 @@
     "sierra-leone-measles",
     "south-london-1854"
    ],
-   "exampleUseCount": 10,
+   "exampleUseCount": 11,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -617,6 +628,7 @@
    "nodeType": "select_rows",
    "exampleUses": [
     "brazil-dengue-rj-2024",
+    "charts-from-the-worked-examples",
     "nigeria-immunization-2024",
     "nyc-asthma-ozone-2016-2025",
     "open-access-epi-journals-2026",
@@ -628,7 +640,7 @@
     "south-london-1854",
     "syndromic-surveillance-2026"
    ],
-   "exampleUseCount": 11,
+   "exampleUseCount": 12,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -698,11 +710,12 @@
   {
    "nodeType": "study_design",
    "exampleUses": [
+    "charts-from-the-worked-examples",
     "los-angeles-endometrial-1976",
     "salmonella-germany-2021",
     "south-london-1854"
    ],
-   "exampleUseCount": 3,
+   "exampleUseCount": 4,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -744,6 +757,7 @@
    "nodeType": "table_input",
    "exampleUses": [
     "brazil-dengue-rj-2024",
+    "charts-from-the-worked-examples",
     "drc-ebola-2026",
     "los-angeles-endometrial-1976",
     "mers-korea-2015",
@@ -760,7 +774,7 @@
     "syndromic-surveillance-2026",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 16,
+   "exampleUseCount": 17,
    "lab": "awaiting",
    "labOwed": true,
    "fieldUse": [],
@@ -802,9 +816,10 @@
   {
    "nodeType": "transmission_chains",
    "exampleUses": [
+    "charts-from-the-worked-examples",
     "mers-korea-2015"
    ],
-   "exampleUseCount": 1,
+   "exampleUseCount": 2,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],

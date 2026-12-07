@@ -169,7 +169,8 @@ export function mapDescriptionNote(layers:readonly MapLayer[],label:string|undef
  *  So this does not write a second caption over the top of it. It carries the one the chart
  *  already states and adds what a reader of a published figure needs around it. */
 export function chartDescriptionNote(chart:ChartSummary,label:string|undefined,
-  nodeId:string,mark:'bar'|'line'|'point'|'pyramid'|'stacked'='bar'):MachinedNote|null{
+  nodeId:string,mark:'bar'|'line'|'point'|'pyramid'|'stacked'='bar',
+  drawn?:{by:string;marks:('bar'|'line')[]}|null):MachinedNote|null{
   if(!chart?.bins)return null;
   const measures={'record-count':'a count of records','numeric-total':'a total',
     value:'a value'} as const;
@@ -179,12 +180,27 @@ export function chartDescriptionNote(chart:ChartSummary,label:string|undefined,
   // "each a value in per 1,000 people" -- two prepositions and the same fact twice. Said only
   // where the chart's own caption has not already said it.
   const unit=chart.unit&&!said.includes(chart.unit)?` in ${chart.unit}`:'';
+  // EVERY ROW A MARK (experiment 244, 2026-12-06): a form that draws its rows counts its marks, and the rows it could
+  // not draw. It had said "0 bars".
+  if(chart.points){
+    const drawn=chart.points.rows.filter(r=>r.y!==null).length,absent=chart.points.absent;
+    return describes(nodeId,`${titled(label)}${said}. ${count(drawn,'mark')}, one for each row with a value`
+      +(absent?`; ${count(absent,'row with no value is','rows with no value are')} not drawn`:'')+'.');
+  }
+  // SERIES AND PANELS COUNT WHAT EACH IS DRAWN WITH (experiment 244, 2026-12-06). Both keep a point with no value as a
+  // gap, so nothing withheld is drawn as zero and the sentence about zeros below does not apply.
+  if(drawn?.marks.length){
+    const lines=drawn.marks.filter(m=>m==='line').length,bars=drawn.marks.length-lines;
+    return describes(nodeId,`${titled(label)}${said}. `
+      +[lines?count(lines,'line'):'',bars?`${count(bars,'series','series')} of bars`:''].filter(Boolean).join(' and ')
+      +`, one per \`${drawn.by}\`.`);
+  }
   let text=`${titled(label)}${said}. `
     // WHAT IS DRAWN IS COUNTED: an estimate with its interval is a point and a whisker, and a line joins points; neither
     // is a bar (the practitioner, 2026-11-12, of Brazil's "7 bars, one per shift" over seven estimates).
     +(chart.interval?`${count(chart.bins.length,'estimate')} with ${chart.bins.length===1?'its':'their'} ${chart.interval.level}% interval${chart.bins.length===1?'':'s'}`
       :mark==='stacked'?`${count(new Set(chart.bins.map(b=>b.label)).size,'stacked bar')}, one per period, divided by ${chart.groupedBy??'group'} into ${count(chart.panels?.length??0,'value')}`
-      :mark==='pyramid'?`a population pyramid of ${count(chart.bins.filter(b=>b.panel!=='').length,'bar')}, two groups back to back`:mark==='line'?`${count(chart.bins.length,'point')} on a line`:mark==='point'?count(chart.bins.length,'dot'):count(chart.bins.length,'bar'))
+      :mark==='pyramid'?`A population pyramid of ${count(chart.bins.filter(b=>b.panel!=='').length,'bar')}, two groups back to back`:mark==='line'?`${count(chart.bins.length,'point')} on a line`:mark==='point'?count(chart.bins.length,'dot'):count(chart.bins.length,'bar'))
     +(chart.categoryTitle?`, one per \`${chart.categoryTitle}\``:'')
     +(measure&&unit?`, each ${measure}${unit}`:unit?`, each value${unit}`:'')+'.';
   // A BAR OF ZERO IS NOT A BAR OF NOTHING, and the two look identical. `rateChart` draws a

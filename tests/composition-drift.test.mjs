@@ -46,9 +46,9 @@ test('the facilities it held are gone, and the workflow does not say so',()=>{
 test('the configuration that survived is not flagged as reinterpreted either',()=>{
   const after=validateWorkflow(saved()).nodes.find(n=>n.id==='hs');
   assert.deepEqual(after.params.kinds,['hospital','clinic'],'kinds carried across');
-  // `country: "Philippines"` became `country: "PHL"` — a different vocabulary for the same
-  // field name. A reader comparing the saved file with what opened would see a value they
-  // never typed.
-  assert.equal(after.params.country,'PHL');
+  // `country: "Philippines"` became `country: "PHL"` until 2026-12-06, a value nobody typed, and it reached Sierra
+  // Leone's example that way (features-9). Now no country is kept: Overpass reads none, and one is chosen where a
+  // source needs it.
+  assert.equal(after.params.country,undefined);
   assert.equal(saved().nodes.find(n=>n.id==='hs').params.country,'Philippines');
 });

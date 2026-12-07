@@ -1,4 +1,5 @@
 import {test,expect} from './fixtures.mjs';
+import {importWorkflow} from './import-workflow.mjs';
 import {collectPageErrors} from './page-errors.mjs';
 
 /** THE COUNTRY OUTLINE, FOR CONTEXT (2026-11-23). The practitioner, of a province drawn with nothing around it: *"when
@@ -86,7 +87,7 @@ test('the interactive map draws the outline as chosen too',async({page})=>{
   await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
   const w=workflow(true,{line:'solid',width:'thick',colour:'#aa3377',shade:true});
   w.nodes[1].params.presentation='interactive';
-  await page.locator('#workflow-file').setInputFiles({name:'w.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(w))});
+  await importWorkflow(page,w,'w.json');
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
   await page.locator('[data-view="results"]').click();

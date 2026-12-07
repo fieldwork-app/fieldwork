@@ -42,3 +42,15 @@ test('a dataset kept by reference is counted, because the file does not carry it
   assert.equal(unbundledReferences([inline]),0,'a workflow carrying its own data leaves nothing behind');
   assert.equal(unbundledReferences([{nodes:[]}]),0);
 });
+
+/* THE GALLERY'S MARKS COME WITH AN IMPORT (review of PR #24, 2026-12-07). A backup keeps them under each workflow's key;
+ * an import gives every workflow a new key, and the marks were left behind until each workflow ran again. */
+test('a gallery mark is carried to the key its workflow is given on import, and a mark for no workflow is not',async()=>{
+  const {galleryMarksUnder}=await import('../build/project-document.js');
+  const document={schema:'fieldwork/project-document/1',
+    project:{schema:'fieldwork/project/2',id:'p1',name:'P',subject:'',workflows:['p1/a','p1/b'],
+      gallery:{'p1/a':[{node:'chart',figure:'chart'}],'p1/b':[{node:'map',figure:'map',label:'Pumps'}],'p1/gone':[{node:'x',figure:'chart'}]}},
+    workflows:[{key:'p1/a',document:{}},{key:'p1/b',document:{}}]};
+  assert.deepEqual(galleryMarksUnder(document,['p9/1','p9/2']),
+    {'p9/1':[{node:'chart',figure:'chart'}],'p9/2':[{node:'map',figure:'map',label:'Pumps'}]});
+});

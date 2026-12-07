@@ -143,12 +143,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.28.1",
-   "released": "2026-12-04",
+   "version": "0.28.4",
+   "released": "2026-12-06",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The write-up section is chosen in Configure… and kept on Apply, as on Map, rather than under Name."
+     "kind": "fixed",
+     "description": "The form a chart is drawn as is named as the run draws it: a heat map, a scatter, a strip or every value through time is drawn whatever arrived, a case series included, and is no longer named an epidemic curve. The name is said over each figure of a gallery, with the chart's name, and a curve or bars drawn as a line or as dots say so."
     }
    ],
    "breaking": false,
@@ -237,16 +237,12 @@
    "replacementCandidate": "urn:fieldwork:widget:clip_points_to_area"
   },
   "deduplicate_records": {
-   "version": "0.6.0",
-   "released": "2026-12-05",
+   "version": "0.7.0",
+   "released": "2026-12-06",
    "changes": [
     {
      "kind": "changed",
-     "description": "Renamed from deduplicate_points: it deduplicates the rows of a table as well as points, as its title, Deduplicate records, has said since 2026-11-02. A saved workflow naming deduplicate_points is read as deduplicate_records, its settings and decisions unchanged."
-    },
-    {
-     "kind": "changed",
-     "description": "Rows of one table: the identifying columns can be matched setting aside case and punctuation, so one title written two ways is one block. A row with nothing in any identifying column is not compared, and is counted: two works with no title were one block, and 53 made 1,378 pairs."
+     "description": "A step keeps only the settings its form reads: a table keeps no name field, distances or match thresholds, points keep no blocking or compared columns, and exact names keep no fuzzy threshold. They are removed when a workflow is opened and when the dialog applies, and filled from their defaults where the other form needs them. The receipt states the fuzzy threshold only for fuzzy names."
     }
    ],
    "breaking": false,
@@ -332,12 +328,12 @@
    "migrationFrom": []
   },
   "find_health_facilities": {
-   "version": "0.5.2",
-   "released": "2026-12-04",
+   "version": "0.6.0",
+   "released": "2026-12-06",
    "changes": [
     {
      "kind": "changed",
-     "description": "Overture Maps Places reads only the files Overture's STAC catalogue says meet the study area, one footer at a time, where it read every file's footer at once. Over Bunia: 2.85 MB in 7 requests and 2.7 to 2.9 s, from 44.08 MB in 52 requests and 8.0 to 12.2 s, one run of five failing part-way; the same 21,993 rows read and the same place kept."
+     "description": "A step from a list keeps no source, kinds, country or confidence, which only the study-area search reads; inside a study area, the confidence is kept only for Overture Places and the country only for the HOT country export. Retrieve writes the study area's country only for the source that reads one. A step migrated from the retired healthsites widget no longer gets the country PHL, which nobody chose."
     }
    ],
    "breaking": false,
@@ -410,12 +406,16 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.54.0",
+   "version": "0.55.1",
    "released": "2026-12-06",
    "changes": [
     {
-     "kind": "added",
-     "description": "A map takes as many line layers as are connected, each from a line layer or a Measure distance result, so the routes along the streets and the straight lines for the same pairs draw on one map, each keyed and listed on its own in Manage layers and the run's record, whichever line input it arrives on; a map of line layers alone needs no study area on any of them. A Measure distance result connected to a map that already has its line input taken goes to the next one."
+     "kind": "fixed",
+     "description": "The interactive map opens as Manage layers says. A layer hidden there was drawn when it was in a group, and a hidden line layer was always drawn. A group starts switched on when any of its members is shown, and switching it on draws every member."
+    },
+    {
+     "kind": "fixed",
+     "description": "A layer's name is listed in the layer list as written. A name holding markup was read as markup."
     }
    ],
    "breaking": false,
@@ -551,12 +551,16 @@
    "migrationFrom": []
   },
   "point_input": {
-   "version": "0.20.0",
-   "released": "2026-11-30",
+   "version": "0.21.0",
+   "released": "2026-12-06",
    "changes": [
     {
      "kind": "changed",
-     "description": "From a wide file, each record is one point, where a point was made for each of its columns; a column the file had among its values, such as Latitude or Longitude, is offered by name for the coordinates, the record ID and the label; and the melt's key and its value are no longer offered."
+     "description": "Values are edited by hand in Edit records…, opened from the Inspector's records or from Data quality, which no longer has its Records and Edits tabs. A point is not added or removed there: it needs a place."
+    },
+    {
+     "kind": "changed",
+     "description": "Sequential pin IDs are what no setting means, so they are no longer stored as if chosen; UUIDs, when chosen, are kept."
     }
    ],
    "breaking": false,
@@ -854,12 +858,12 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.26.3",
-   "released": "2026-12-04",
+   "version": "0.27.1",
+   "released": "2026-12-06",
    "changes": [
     {
-     "kind": "changed",
-     "description": "On the canvas, a table's card named every one of its columns, so a line list of many columns made a card as long as its list. The card now names the columns that fit in two lines, then how many more, such as *id, fall, wamelo_apr2 and 5 more → alter*. Every column is named in the card's hover box, and in the Inspector's sentence."
+     "kind": "fixed",
+     "description": "An edit in a step's edit log is one kind: a value changed, a record added or a record removed. An entry holding both a change and an addition was accepted, and applied as an addition."
     }
    ],
    "breaking": false,

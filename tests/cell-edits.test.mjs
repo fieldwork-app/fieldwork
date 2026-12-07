@@ -49,7 +49,7 @@ test('a manual can ask for an edit, and its playback places the nodes added so f
   const {validateManual,stepSentence,placedByStep}=await import('../build/worked-example-manual.js');
   const steps=[{add:'table_input',as:'cases'},{edit:'cases',record:'row 1',column:'district',value:'Bo District'},{add:'table_output',as:'shown'},{run:true}];
   validateManual({schema:'fieldwork/worked-example-manual/1',example:'x',workflows:[{name:'w',steps}]});
-  assert.match(stepSentence(steps[1],{cases:'table_input'},t=>t,s=>s),/Data quality.*Records.*district.*row 1.*Bo District/);
+  assert.match(stepSentence(steps[1],{cases:'table_input'},t=>t,s=>s),/Edit records….*Records.*district.*row 1.*Bo District/);
   const placed=placedByStep(steps,[{id:'n-out',type:'table_output'},{id:'n-in',type:'table_input'}]);
   assert.deepEqual(placed,[['n-in'],['n-in'],['n-in','n-out'],['n-in','n-out']]);
   assert.throws(()=>validateManual({schema:'fieldwork/worked-example-manual/1',example:'x',workflows:[{name:'w',steps:[{edit:'nobody',record:'row 1',column:'a',value:'b'}]}]}),/before it is added/);

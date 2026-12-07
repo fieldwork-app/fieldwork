@@ -1,8 +1,8 @@
 # 243 · Routes over water, from local knowledge
 
-_Created 2026-12-05 · Updated 2026-12-05_
+_Created 2026-12-05 · Updated 2026-12-06_
 
-**Status:** tried. Every trial run, as workflows in the street networks worked example (2026-12-06): the letter's two journeys, Bunia to Ntoroko across the lake, the landings no dataset holds, the Wanseko ferry and the Albert Nile. No pin checked on imagery yet, and the reports not yet written up as authored notes (both moved to 0.218). The questions at the end are found by trying.
+**Status:** tried. Every trial run, as workflows in the street networks worked example (2026-12-06): the letter's two journeys, Bunia to Ntoroko across the lake, the landings no dataset holds, the Wanseko ferry and the Albert Nile. Each pin checked on imagery on 2026-12-06: four are not where their names say, and none was moved. The reports' citations and the facts the example takes from each are in its DATA-NOTES (2026-12-06); the authored notes themselves are for a person to write. The questions at the end are found by trying.
 
 ## The question
 
@@ -186,6 +186,10 @@ and so does the journey's total; no speed is assumed to fill it.
 own words, answering *whose words* and *whose argument*; at most a short quotation where the wording matters, never
 the article. A figure that came from a report cites its note, so a journey's time traces to a named source. The
 example's README data notes list each report's citation and the facts it states, for whoever writes the notes.
+
+*Prepared 2026-12-06,* in the example's [DATA-NOTES](https://github.com/digital-twin-ph/example-2026-drc-street-networks/blob/main/DATA-NOTES.md):
+six reports, each with what the example takes from it. Two things were found doing it. Which source gives Bunia to
+Kasenyi as 55 to 60 km is not recorded. And the Kikuube report spells *Sebigoro* where OpenStreetMap has *Sebagoro*.
 
 **The reports found, 2026-12-05.** Search results read, nothing downloaded. Mostly news, some of it years old; times
 and fares move with fuel prices and outbreaks.
@@ -389,9 +393,51 @@ extract has more (1,315). Part of the difference between the sources had been th
 Juba to Bunia along the roads went from 520.8 km to 516.5 km, still through Yei and near Morobo; Bunia to Goma stayed
 at 520.2 km.
 
-**Not established.** No pin has been checked on imagery (`on_imagery` reads *not yet checked* on every one). Arua
+**Not established.** Arua
 Airfield stands for "Arua", and Port de Kasenyi for case two's landing, which no source names. Case two's bus is
 measured as the shortest road, not a bus route.
+
+## Each pin on imagery, 2026-12-06
+
+**What was done.** Each of the 21 places the example's pins hold was drawn on Esri World Imagery's public tiles at two
+scales, about 900 m and 7 km across, with a crosshair on the pin's coordinates. The script is `.roads-v.mjs` in the
+scratch area. Each place was then looked at, and what is there was written into its pin's `on_imagery` column in the
+example (commit `d090301`). Distances were read by eye from the imagery, so they are good to tens of metres. The date of
+the imagery under each pin was not read. No pin was moved.
+
+| Pin | On imagery |
+| --- | --- |
+| Hôpital Général de Référence de Bunia | on a compound of long single-storey blocks |
+| Hôpital Général de Référence du Nord Kivu (Goma); Juba Teaching Hospital | each on a compound of buildings; these pins have no `on_imagery` column |
+| Kibuli Muslim Hospital | on a building in a compound among trees |
+| Nakasero Hospital | on a multi-storey building |
+| Arua Airfield | on the runway, beside the apron |
+| Entebbe International Airport | on open grass inside the airport, not at a building |
+| Nebbi | at the crossroads in the town centre |
+| Pakwach | on the main street, about 230 m from the river bank |
+| Nimule | in the town, beside the main road |
+| Port de Kasenyi | in the lake, about 40 m off the town's shore; no jetty seen |
+| Kasenyi, the town | in the town, about 470 m west of the port's pin |
+| Tchomia | in the town, about 260 m from the shore |
+| Mahagi Port | in the village, about 110 m from the shore |
+| Wanseko ferry terminal | in the lake, about 60 m from where the road meets a pier about 470 m long |
+| Sebagoro landing | in the lake, about 40 m off a beach where canoes are drawn up |
+| Buhuka | on a cleared plot in the settlement |
+| **Ntoroko Landing Site** | in the lake, about 50 m off the peninsula's tip; the canoes are on its west beach, about 290 m away |
+| **Nsonga landing** | in the lake, about 180 m off the shore; no boats or landing seen |
+| **Panyimur ferry terminal** | in the lake, about 55 m off a marshy shore; no jetty, boat or road to the shore seen, under haze |
+| **Kyehoro** | on open grassland; the nearest buildings are about 2.5 km to the northeast. Its coordinates are rounded (1.51667, 30.95) |
+
+**What it shows.**
+
+- Seventeen pins are where their names say, or within a few hundred metres of it.
+- **Four are not.** Kyehoro is the furthest off. Mahagi Port's nearest Kikuube landing is Kyehoro, at 75.8 km, so that
+  distance could change by up to about 2.5 km. Ntoroko is the landing for both journeys across the lake, but its pin is
+  in the water, not at the beach where the canoes are.
+- Imagery shows what is on the ground. It does not name it: a compound of blocks is not, by itself, a hospital.
+
+**Not decided:** whether the four pins are moved. Each comes from OpenStreetMap. If any is moved, the pin would keep both
+places and say which source gives each, as a scan's placements are kept.
 
 ## Open, found by trying
 

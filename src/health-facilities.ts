@@ -1,4 +1,5 @@
 import type {Boundary,PointCollection,Workflow,WorkflowNode} from './types.js';
+import {facilityAreaSettings} from './unread-settings.js';
 import type {Receipt} from './results.js';
 import {facilityRecordsIn,parseFacilityRecords} from './facility-records.js';
 import type {FacilityDropCounts,ParsedFacilities} from './facility-records.js';
@@ -190,11 +191,11 @@ export async function downloadFacilities(
   node:WorkflowNode<'find_health_facilities'>, boundary:Boundary, fetcher:typeof fetch=fetch,
   onProgress?:(message:string)=>void,
 ):Promise<{parsed:ParsedFacilities;retrieval:FacilityRetrieval}>{
-  const source=node.params.source;
+  const area=facilityAreaSettings(node.params),source=area.source;
   const descriptor=FACILITY_SOURCES[source];
   const bounds=boundsOf(boundary);
-  const kinds=[...(node.params.kinds||[])];
-  const requireName=node.params.requireName!==false;
+  const kinds=[...area.kinds];
+  const requireName=area.requireName;
   let records:readonly unknown[], filename:string|undefined, bytes:number|undefined, scope:string;
   let extra:Partial<FacilityRetrieval>={};
   if(source==='openstreetmap-live'){
@@ -204,7 +205,7 @@ export async function downloadFacilities(
     // Overture filters before this point, by confidence and by whether its category maps onto a
     // facility kind at all. Those two counts are reported separately from the shared drop counts
     // because they are judgements this application made, not gaps in the source.
-    const minConfidence=confidenceOf(node.params.minConfidence);
+    const minConfidence=confidenceOf(area.minConfidence);
     const {records:places,scan}=await readOverturePlaces(
       {bounds,minConfidence,fetcher,onProgress});
     records=places;
@@ -212,9 +213,9 @@ export async function downloadFacilities(
     extra={release:scan.release,belowConfidence:scan.belowConfidence,
       unmappedCategory:scan.unmappedCategory,minConfidence};
   }else{
-    const got=await fetchHotExport(node.params.country,fetcher);
+    const got=await fetchHotExport(area.country,fetcher);
     records=facilityRecordsIn(got.payload);filename=got.filename;bytes=got.bytes;
-    scope=`${normalizeCountryCode(node.params.country)} export, clipped to the study area`;
+    scope=`${normalizeCountryCode(area.country)} export, clipped to the study area`;
   }
   if(records.length>MAX_FACILITY_RECORDS)throw new Error(
     `That source returned ${records.length.toLocaleString()} records, over the ${MAX_FACILITY_RECORDS.toLocaleString()} this holds. Narrow the study area or the facility kinds.`);
@@ -246,23 +247,22 @@ export async function downloadFacilities(
  *  requireRunnable so a half-configured node can sit on the canvas, which experiment 48 recorded
  *  as a mistake worth not repeating. */
 export function validateFindHealthFacilitiesNode(node:WorkflowNode<'find_health_facilities'>):void{
-  const p=node.params;
-  // A workflow saved before the confidence threshold existed has none, and an absent number is
-  // not a threshold of zero. Filled here, where the other parameter defaults are filled.
-  p.minConfidence??=OVERTURE_DEFAULT_CONFIDENCE;
+  // FROM A LIST, the data is the registers' facilities, recorded by `registerRetrieved` (experiment 190); the study-area
+  // search's settings are not read, nor kept (src/unread-settings.ts).
+  if(node.params.mode==='list'){if(node.params.data&&!node.params.registerRetrieved)throw new Error('Find health facilities holds a register with no record of where it came from.');return;}
+  // An absent setting is its default, never zero or nothing: a confidence threshold not stored is 0.7, not 0.
+  const p=facilityAreaSettings(node.params);
   if(!isFacilitySource(p.source))throw new Error('Choose a source for Find health facilities.');
   if(!Array.isArray(p.kinds))throw new Error('Facility kinds must be a list.');
   for(const kind of p.kinds)if(!/^[a-z_]+$/.test(kind))
     throw new Error(`"${kind}" is not an OpenStreetMap facility kind. Use lower-case words such as hospital or health_post.`);
-  // FROM A LIST, the data is the registers' facilities, recorded by `registerRetrieved` (experiment 190).
-  if(p.mode==='list'){if(p.data&&!p.registerRetrieved)throw new Error('Find health facilities holds a register with no record of where it came from.');return;}
-  if(p.data&&!p.retrieved)throw new Error('Find health facilities holds facilities with no record of where they came from.');
+  if(node.params.data&&!node.params.retrieved)throw new Error('Find health facilities holds facilities with no record of where they came from.');
 }
 
 export function requireRunnableFindHealthFacilities(node:WorkflowNode<'find_health_facilities'>):void{
   validateFindHealthFacilitiesNode(node);
-  const p=node.params, descriptor=FACILITY_SOURCES[p.source];
-  if(p.mode==='list')return;
+  if(node.params.mode==='list')return;
+  const p=facilityAreaSettings(node.params), descriptor=FACILITY_SOURCES[p.source];
   if(!p.kinds.length)throw new Error('Choose at least one facility kind to look for.');
   if(descriptor.needsCountry)normalizeCountryCode(p.country);
   if(descriptor.confidence)confidenceOf(p.minConfidence);
@@ -353,10 +353,9 @@ export function migrateHealthsitesNodes(workflow:Workflow):void{
       source:'openstreetmap-live' as const,
       kinds:kinds.length?kinds:['hospital','clinic'],
       requireName:true,
-      // The old node named a country in words; this one needs an ISO code, and guessing one from
-      // a free-text name would be inventing data. The default stands and the practitioner adjusts.
-      country:'PHL',
-      minConfidence:OVERTURE_DEFAULT_CONFIDENCE,
+      // The old node named a country in words; this one needs an ISO code, and guessing one from a free-text name would
+      // be inventing data. None is stored: Overpass reads none, and a country is chosen where a source needs one. It was
+      // 'PHL' until 2026-12-06, a value nobody typed (experiment 77), and reached Sierra Leone's example that way.
       data:null,retrieved:null,
     }};
   });

@@ -5,7 +5,7 @@
  *  It reports and never refuses: a gap is said, with a word and a mark, and the render is never held back by it. It
  *  scores no sentence and drafts none (the notes are the person's own). Per target, because each target's slots and
  *  lengths are its own. */
-import {projectOutline,TARGETS,type OutlineRecord} from './outline.js';
+import {projectOutline,TARGETS,hasOutline,type OutlineRecord} from './outline.js';
 import {UNWRITTEN,noteKey,type Note} from './notes.js';
 import type {Plan} from './plan.js';
 
@@ -122,6 +122,12 @@ export function auditMarkup(audit:Audit,esc:(v:unknown)=>string):string{
 }
 
 /** THE AUDIT, ON REQUEST: one target at a time, the targets as tabs. Closing it changes nothing. */
+/** THE TARGETS AN AUDIT IS OFFERED FOR: those with parts to write (review of PR #24, 2026-12-06). A gallery has none, and
+ *  its audit read "0 of 0 parts written" and listed every note as one it does not use. */
+export function auditableTargets(targets:readonly string[]):{id:string;label:string}[]{
+  return targets.filter(hasOutline).map(id=>({id,label:TARGETS.find(t=>t.id===id)?.label??id}));
+}
+
 export function openAuditDialog(targets:readonly {id:string;label:string}[],first:string,audit:(target:string)=>Audit,
   esc:(v:unknown)=>string):void{
   document.querySelector('#notes-audit-dialog')?.remove();

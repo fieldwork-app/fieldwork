@@ -173,3 +173,22 @@ test('a chart counts what it draws: estimates with intervals, points on a line, 
   assert.match(chartDescriptionNote(CHART,'Ranked','n3','point').text,/2 dots, one per `group`/);
   assert.match(chartDescriptionNote(CHART,'Ranked','n3').text,/2 bars, one per `group`/);
 });
+
+// A FORM THAT DRAWS ITS ROWS COUNTS ITS MARKS, not bars (experiment 244, 2026-12-06): every one said "0 bars".
+test('a chart of every row counts the marks it draws and the rows with no value, and never bars',()=>{
+  const chart={caption:'Every day\'s visits, by facility',bins:[],field:'count',total:0,
+    points:{form:'dots',rows:[{x:'2026-01-01',y:3},{x:'2026-01-02',y:5},{x:'2026-01-03',y:null}],xTitle:'date',yTitle:'visits',absent:1}};
+  const note=chartDescriptionNote(chart,undefined,'dots');
+  assert.doesNotMatch(note.text,/bars?\b/);
+  assert.match(note.text,/2 marks, one for each row with a value; 1 row with no value is not drawn\./);
+});
+
+// A SENTENCE STARTS WITH A CAPITAL (experiment 244, the charts worked example, 2026-12-06): a pyramid's note read
+// "one panel per sex. a population pyramid of 10 bars".
+test('a pyramid\'s note starts its count with a capital',()=>{
+  const chart={caption:'rows by age_group, one panel per sex',field:'count',total:30,panels:['F','M'],categoryTitle:'age_group',
+    bins:[{key:'F0',label:'0-4',panel:'F',count:10},{key:'M0',label:'0-4',panel:'M',count:20}]};
+  const note=chartDescriptionNote(chart,'Visits','p','pyramid');
+  assert.doesNotMatch(note.text,/\. a /,note.text);
+  assert.match(note.text,/\. A population pyramid of 2 bars/,note.text);
+});

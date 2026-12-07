@@ -14,6 +14,7 @@
  *  select rows are covered without being named.
  */
 import {test,expect} from './fixtures.mjs';
+import {importWorkflow} from './import-workflow.mjs';
 import {collectPageErrors} from './page-errors.mjs';
 import {runOpened} from './run-opened.mjs';
 
@@ -90,7 +91,7 @@ test('a step offers its table at the top, and toggles before and after',async({p
     {id:'out',type:'table_output',x:680,y:120,params:{label:'Out',inputMode:'table'}}],
     edges:[{id:'1',from:'cells',to:'t',port:'records'},{id:'2',from:'t',to:'out',port:'table'}]};
   await page.goto('/');await page.evaluate(()=>localStorage.clear());await page.goto('/?example=blank');
-  await page.locator('#workflow-file').setInputFiles({name:'w.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(w))});
+  await importWorkflow(page,w,'w.json');
   await page.locator('#run-button').click();
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="t"]').click({force:true});

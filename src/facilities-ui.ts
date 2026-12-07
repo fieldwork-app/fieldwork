@@ -5,18 +5,20 @@
 import type {Boundary,ParamsByType,Escape,PointCollection,Workflow} from './types.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {openConfigDialog} from './config-dialog.js';
+import {facilityAreaSettings,dropUnreadSettings} from './unread-settings.js';
 import {FACILITY_SOURCES,FACILITY_SOURCE_KEYS,FACILITY_KINDS,downloadFacilities,fetchHotExport,requireRunnableFindHealthFacilities} from './health-facilities.js';
 import {matchFacilityNames,matchCounts,OUTCOME_WORDS,DEFAULT_LIST_SETTINGS,registersFromLayer,fetchRegister,registerLayer,
   type FacilityListSettings,type RegisterEntry,type LoadedRegister} from './facility-matching.js';
 
 type Params=ParamsByType['find_health_facilities'];
-export interface FacilitiesDraft {mode:'area'|'list'; source:Params['source']; country:string; kinds:string; requireName:boolean;
+export interface FacilitiesDraft {mode:'area'|'list'; source:NonNullable<Params['source']>; country:string; kinds:string; requireName:boolean;
   minConfidence:number; list:FacilityListSettings}
 
 /** `stated` is the country the study area says, filled in where the step names none. */
 export function facilitiesDraftOf(p:Params,stated=''):FacilitiesDraft{
-  return {mode:p.mode??'area',source:p.source,country:p.country||stated,kinds:(p.kinds??[]).join(', '),requireName:p.requireName,
-    minConfidence:p.minConfidence,list:{...structuredClone(p.list??DEFAULT_LIST_SETTINGS([])),...(!p.list?.country&&stated?{country:stated}:{})}};
+  const a=facilityAreaSettings(p);
+  return {mode:p.mode??'area',source:a.source,country:a.country||stated,kinds:a.kinds.join(', '),requireName:a.requireName,
+    minConfidence:a.minConfidence,list:{...structuredClone(p.list??DEFAULT_LIST_SETTINGS([])),...(!p.list?.country&&stated?{country:stated}:{})}};
 }
 export function applyFacilitiesDraft(p:Params,draft:FacilitiesDraft):void{
   p.mode=draft.mode;
@@ -24,6 +26,8 @@ export function applyFacilitiesDraft(p:Params,draft:FacilitiesDraft):void{
   p.kinds=draft.kinds.split(',').map(k=>k.trim().toLowerCase()).filter(Boolean);
   p.list=structuredClone(draft.list);
   if(draft.mode==='area')delete p.list;
+  // WHAT THE WAY CHOSEN DOES NOT READ IS NOT KEPT (src/unread-settings.ts).
+  dropUnreadSettings({type:'find_health_facilities',params:p});
 }
 
 /** THE INSPECTOR'S ONE SENTENCE. */
@@ -35,8 +39,9 @@ export function facilitiesSentence(p:Params,catalogue:readonly RegisterEntry[]):
     return `Finds the facility each row of the list names, by ${l.nameColumn}${l.areaColumn?` and ${l.areaColumn}`:''}, in ${titles}; `
       +`spelling allowed to ${l.threshold}${l.areaMarkers.length?`, and names with ${l.areaMarkers.join(' or ')} read as areas`:''}.`;
   }
-  return `Finds ${(p.kinds??[]).join(', ')||'health facilities'} inside the study area, from ${FACILITY_SOURCES[p.source].label}`
-    +`${p.requireName?', named ones only':''}.`;
+  const a=facilityAreaSettings(p);
+  return `Finds ${a.kinds.join(', ')||'health facilities'} inside the study area, from ${FACILITY_SOURCES[a.source].label}`
+    +`${a.requireName?', named ones only':''}.`;
 }
 
 export interface FacilitiesConfigView {
@@ -129,7 +134,7 @@ export function openFacilitiesConfig(view:FacilitiesConfigView,esc:Escape):void{
       const on=(id:string,fn:(el:HTMLInputElement&HTMLSelectElement)=>void)=>{const el=root.querySelector<HTMLInputElement&HTMLSelectElement>(`#${id}`);
         if(el)el.onchange=()=>{fn(el);redraw();};};
       on('hf-mode',el=>{draft.mode=el.value as 'area'|'list';});
-      on('hf-source',el=>{draft.source=el.value as Params['source'];});
+      on('hf-source',el=>{draft.source=el.value as FacilitiesDraft['source'];});
       on('hf-country',el=>{draft.country=el.value;});
       on('hf-confidence',el=>{draft.minConfidence=Number(el.value);});
       on('hf-kinds',el=>{draft.kinds=el.value;});
@@ -172,7 +177,7 @@ type FacilitiesNode=import('./types.js').WorkflowNode<'find_health_facilities'>;
 const nodeIn=(w:Workflow,id:string)=>{const n=w.nodes.find(x=>x.id===id);return n?.type==='find_health_facilities'?n as FacilitiesNode:undefined;};
 
 export const facilitiesInspector:OwnInspector<'find_health_facilities'>={
-  markup:(n,kit)=>{const k=kit as FacilitiesKit,esc=kit.esc,p=n.params,descriptor=FACILITY_SOURCES[p.source],list=p.mode==='list';
+  markup:(n,kit)=>{const k=kit as FacilitiesKit,esc=kit.esc,p=n.params,descriptor=FACILITY_SOURCES[facilityAreaSettings(p).source],list=p.mode==='list';
     const fetched=list?p.registerRetrieved:p.retrieved;
     // STALE when the registers chosen, or the country read for one covering every country, are not what was fetched.
     const stale=list&&!!p.registerRetrieved&&!!p.list&&(p.list.registers.join()!==p.registerRetrieved.registers.map(r=>r.id).join()
@@ -259,12 +264,12 @@ export const facilitiesInspector:OwnInspector<'find_health_facilities'>={
         // A country the study area stated and nobody touched is still the country. Written onto the node before the
         // request, so the receipt says what was asked for rather than leaving it to be inferred from an area the
         // workflow may later be rewired away from.
-        if(!node.params.country){const stated=k.stated(n.id);
+        if(!node.params.country&&FACILITY_SOURCES[facilityAreaSettings(node.params).source].needsCountry){const stated=k.stated(n.id);
           if(stated){kit.change(w=>{const t=nodeIn(w,n.id);if(t)t.params.country=stated;});node=nodeIn(kit.workflow(),n.id)??node;}}
         const baseline=JSON.stringify(kit.workflow());
         requireRunnableFindHealthFacilities(node);
         const boundary=k.boundary(n.id),s=status();
-        if(s)s.textContent=`Querying ${FACILITY_SOURCES[node.params.source].label}\u2026`;
+        if(s)s.textContent=`Querying ${FACILITY_SOURCES[facilityAreaSettings(node.params).source].label}\u2026`;
         const {parsed,retrieval}=await downloadFacilities(node,boundary,undefined,message=>{const t=status();if(t)t.textContent=message;});
         if(JSON.stringify(kit.workflow())!==baseline)throw new Error('The workflow changed during retrieval. Press Retrieve again with the current area.');
         if(k.saved(w=>{const t=nodeIn(w,n.id);if(!t)return;t.params.data=parsed.collection;t.params.retrieved=retrieval;}))

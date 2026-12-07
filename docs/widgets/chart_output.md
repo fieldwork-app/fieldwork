@@ -1,6 +1,6 @@
 # Chart
 
-_Created 2026-10-28 · Updated 2026-12-05_
+_Created 2026-10-28 · Updated 2026-12-06_
 
 **An output widget.** It draws bars: a set of labelled categories with a number each. It creates a
 named tab in Results and changes nothing about the data it is given.
@@ -274,6 +274,32 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-06 · Each figure named with its form (0.28.4)
+
+A gallery says over each chart its name and the form it is drawn as, as **Draw** names it: *Simple Bar Chart · Bars*. A
+heat map, a scatter, a strip or every value through time drawn from a case series is named for what is drawn; it had been
+named an epidemic curve. A curve or bars drawn as a line or as dots say so.
+
+### 2026-12-06 · Two blank rows in one cell (0.28.3)
+
+A heat map says when two blank rows fall in one cell, whether a value is empty or only spaces. Both are drawn as one
+row, *column* blank, and one had been drawn over the other.
+
+### 2026-12-06 · A bar below zero, a gap in a line (0.28.2)
+
+A bar below zero is drawn inside the plot, from zero, as a change from one period to the next needs. It had been drawn
+below the plot, or over the category labels when horizontal.
+
+**Series together** breaks a line where a value is missing, as its caption says. The line had been joined straight
+across it. **Stacked bars** name the count in the tooltip as the axis does; it always read *cases*.
+
+The four forms that draw every row are drawn in **Notes**, every draft and the gallery as the chart. They had appeared
+there as the table behind the chart. Their note counts the marks drawn and the rows with no value.
+
+The note for **series together** and for **panels** counts the lines and bars drawn. It had counted every point as a bar.
+
+In a **heat map** and **the range of each**, a row with no value is named *column* blank, as a blank panel is. It had no name.
 
 ### 2026-12-04 · The write-up section in Configure… (0.28.1)
 

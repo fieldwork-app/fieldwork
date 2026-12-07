@@ -1,0 +1,116 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:deduplicate_records",
+ "version": "0.7.0",
+ "nodeType": "deduplicate_records",
+ "title": "Deduplicate records",
+ "released": "2026-12-06",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['deduplicate_records']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": []
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "points",
+    "type": "points"
+   },
+   {
+    "name": "points_2",
+    "type": "points"
+   },
+   {
+    "name": "records",
+    "type": "table"
+   }
+  ],
+  "output": "points",
+  "dynamicInputs": {
+   "kind": "point-layers",
+   "minimum": 2,
+   "maximum": 8,
+   "implementation": "src/core.ts#nodeInputs"
+  },
+  "note": "Two layers is the floor, not the shape: comparison is across sources, so one layer has nothing to compare with. With The records are set to Rows of one table, the only input is records and the output is a table."
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:RecordDeduplication",
+    "file": "ontology/fieldwork.ttl"
+   },
+   {
+    "role": "entity",
+    "iri": "urn:fieldwork:LinkageCandidate",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "The vocabulary follows a record-linkage command the practitioner wrote earlier in the an earlier engine of the practitioner's own repository rather than inventing a second set of words: candidate, class, thresholds, decision. Every threshold the run used is asserted, and every pair that was not a non-match is named with its score, its distance and its name similarity.",
+  "emits": {
+   "classes": [
+    "DataTable",
+    "LinkageCandidate",
+    "PointDataset",
+    "RecordDeduplication"
+   ],
+   "properties": [
+    "awaitingDecisionCount",
+    "blockColumns",
+    "blockDistanceM",
+    "blockMatch",
+    "blockedPairCount",
+    "candidateClass",
+    "candidateScore",
+    "comparedPairCount",
+    "decisionReason",
+    "fuzzyThreshold",
+    "linkageCandidate",
+    "matchThreshold",
+    "matchedDistanceM",
+    "matchedName",
+    "matchedPairCount",
+    "mergedRecordCount",
+    "nameComparable",
+    "nameField",
+    "nameMatchMethod",
+    "nearDistanceM",
+    "recordCount",
+    "reviewThreshold",
+    "unidentifiedRowCount"
+   ]
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/deduplicate-points.ts",
+   "src/deduplicate-ui.ts",
+   "src/deduplicate-step-ui.ts",
+   "src/unread-settings.ts",
+   "src/run-tables.ts"
+  ],
+  "definition": "src/deduplicate-points.ts"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "changed",
+   "description": "A step keeps only the settings its form reads: a table keeps no name field, distances or match thresholds, points keep no blocking or compared columns, and exact names keep no fuzzy threshold. They are removed when a workflow is opened and when the dialog applies, and filled from their defaults where the other form needs them. The receipt states the fuzzy threshold only for fuzzy names."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Jaro-Winkler is checked against the textbook values for martha/marhta and dwayne/duane, and the blocking, the three classes, the one-record-per-source rule and the lapsing of a decision are each pinned by a test. What is NOT established is the thresholds: the ones that ship are proposals, and what they should be is a measurement on the practitioner's own sources rather than a default worth trusting. 0.4.0: tests/table-stress.test.mjs (the second pass); Node with the reasoner, 2026-11-22. tests/deduplicate-widget and deduplicate-table, Chromium and WebKit. 0.6.0: tests/deduplicate-table.test.mjs, two cases failing first (empty titles paired; two spellings not matched) and passing; Chromium, 2026-12-05. 0.7.0: tests/examples-keep-only-read-settings.test.mjs (the rule; a workflow opened keeps none; no pinned example keeps one, packaged workflows read too). tests/deduplicate-*.test.mjs, tests/table-stress.test.mjs; tests/deduplicate-widget.browser.mjs and tests/deduplicate-table.browser.mjs on Chromium and WebKit, development Mac, 2026-12-06."
+ }
+}

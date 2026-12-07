@@ -16,7 +16,7 @@
       "id": "urn:fieldwork:example:south-london-1854",
       "title": "Snow's South London water supply study, 1854",
       "repository": "https://github.com/digital-twin-ph/example-1855-cholera-south-london",
-      "commit": "0d6fc25fc8eb6b29c27c53478a33e0e3de87cb06",
+      "commit": "37fb5715df900711da75428105ef6c0234b1a5b0",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-1855-cholera-south-london",
       "licence": {
         "data": "CC0-1.0, except geo/sub-districts-csds.geojson which is BSD-2-Clause and geo/thames-reaches.geojson and geo/thames-tidal-limit.geojson which are ODbL-1.0",
@@ -33,8 +33,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "d0a46d0bbb78b1c97679963eac9899bb93103b363763391d9b10bc783edfb5f4",
-          "bytes": 487162
+          "sha256": "8d3780210fcdc3bcc38e9be203be9bca2ba6455ebd2830548461cce1ecce042e",
+          "bytes": 479356
         },
         {
           "path": "README.md",
@@ -170,7 +170,7 @@
       "id": "urn:fieldwork:example:oswego-1940",
       "title": "The Oswego church supper, 1940",
       "repository": "https://github.com/digital-twin-ph/example-1940-oswego-church-supper",
-      "commit": "a0e306a9b5da1fd260045b153e68bc73390fa430",
+      "commit": "55d074c10d3181400b24d6db20719246d356c586",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-1940-oswego-church-supper",
       "licence": {
         "data": "Stated as unconfirmed public domain for the line list; geo/lycoming-church.geojson is ODbL-1.0; the arrangement is CC0-1.0",
@@ -200,8 +200,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "ca87678088f405c30c330d6c24381bf5f33e35e0bcdd69c8a8939b83b05474c6",
-          "bytes": 36314
+          "sha256": "08ae6d529f8aa5be7065feda893f50bbb34d369de5f99f78184121d0ac90d273",
+          "bytes": 36451
         },
         {
           "path": "data/oswego-line-list.csv",
@@ -220,8 +220,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "887a403f310623730bb6cfc0af826af43541d76e70ad05aae95a86e545008c73",
-          "bytes": 7606
+          "sha256": "f674ba29bfca477a844046941a6cf878d7224e352f6051c4ed71968fc17cf5ee",
+          "bytes": 7940
         },
         {
           "path": "NOTICE.txt",
@@ -315,7 +315,7 @@
       "id": "urn:fieldwork:example:salmonella-germany-2021",
       "title": "Salmonella Braenderup and melons, Germany 2021",
       "repository": "https://github.com/digital-twin-ph/example-2021-salmonella-germany",
-      "commit": "0eddfc63cd7f9c9ce69d10bf14309357114211c4",
+      "commit": "10e03829a6b9a7efdb1dea3274f2e12a422a671a",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2021-salmonella-germany",
       "licence": {
         "data": "CC-BY-4.0",
@@ -346,8 +346,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "ea17bd871de7ed49feb9fe1c7ca27f5242fcd897df615edff332fa2f411ea0d5",
-          "bytes": 455272
+          "sha256": "6812d42f2b7f22a70283769c9beee4dbc92dfe78543ee32c3448fd8d0af6454d",
+          "bytes": 462280
         },
         {
           "path": "data/Complete_dataset_Luczynska_et_al_2022.csv",
@@ -371,8 +371,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "c531e548efa0843428ae9f725a7ac8a1e833dddbb3b54e4ea1b7abe597868caf",
-          "bytes": 9226
+          "sha256": "c47aa47ce3b0895651bb8f14b386aa85b843b770c368d74247e2711249ca191a",
+          "bytes": 9430
         },
         {
           "path": "NOTICE.txt",
@@ -562,7 +562,7 @@
       "id": "urn:fieldwork:example:workflows-rulesets",
       "title": "Rules on synthetic data",
       "repository": "https://github.com/digital-twin-ph/example-workflows-rulesets",
-      "commit": "182f0d73aabd33a0d8d64b8838a967d07e1c2f55",
+      "commit": "221a046cbbccafa696c9253e8d2ab5d8922dd0d5",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-workflows-rulesets",
       "licence": {
         "data": "CC0-1.0",
@@ -587,8 +587,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "34527a5a88e9f2a8a0efe1a1d05809ad8b85e38e43e8f0104090606a1f1d5665",
-          "bytes": 4968
+          "sha256": "2f5291f2e88e89133059a3516531012b2b244f53d74ba8766934020bfee70580",
+          "bytes": 4893
         },
         {
           "path": "manual.json",
@@ -658,14 +658,14 @@
       "id": "urn:fieldwork:example:sierra-leone-measles",
       "title": "Measles in Sierra Leone, 2019 to 2023",
       "repository": "https://github.com/digital-twin-ph/example-2019-sierra-leone-measles",
-      "commit": "b4c04f8550bb935745002708c2d4e0544e35d8bb",
+      "commit": "00fdcc2115c13b23eb3cf0e470d092b0c68ef26b",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2019-sierra-leone-measles",
       "licence": {
         "data": "Used with the Sierra Leone FETP’s agreement for distributable training materials; modified for a public teaching repository",
         "source": "Sierra Leone Field Epidemiology Training Program, measles line list; de-identified and made semi-synthetic by the Fieldwork project",
         "note": "Stated in the repository’s README and CITATION.cff, which credit both contributions. No row is a person; the file is not surveillance data."
       },
-      "description": "A semi-synthetic measles line list of 2,606 suspected cases: the epidemic curve by month of onset, the facilities that saw ten cases or more, found by name in GRID3’s register and mapped by band, and cases per 100,000 people by district over the 2021 census, on OCHA’s districts.",
+      "description": "A semi-synthetic measles line list of 2,606 suspected cases: the epidemic curve by month of onset, the facilities that saw ten cases or more, found by name in GRID3’s register and mapped by band, and cases per 100,000 people by district over the 2021 census, on OCHA’s districts, and a heat map of cases by district and month.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -689,8 +689,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "046336f1de3641b0e9c35174d42b68faa76e530ca3a7b252123f5630941a7def",
-          "bytes": 826782
+          "sha256": "5052262a9d7d44f36adadfdf67fe9e714ba0e6b63fe3b77be1a28e7673a1f0f5",
+          "bytes": 827282
         },
         {
           "path": "manual.json",
@@ -704,8 +704,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "887c6ec7ed068476dba5b60f16785785e76a1fb68b46dcc9ce36e5e5bc47abad",
-          "bytes": 9363
+          "sha256": "67ab940c301671919420c21eb81f59df472a412fea6a0a037ee5c3f699934a48",
+          "bytes": 9757
         },
         {
           "path": "CITATION.cff",
@@ -733,14 +733,14 @@
           "bytes": 787745
         }
       ],
-      "workflowCount": 4,
+      "workflowCount": 5,
       "notYet": "The case classification by WHO’s definition, waiting on the FETP’s data dictionary."
     },
     {
       "id": "urn:fieldwork:example:sea-level-rise-philippines",
       "title": "Sea-level rise at Manila’s health facilities",
       "repository": "https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
-      "commit": "40b6d76e277035fa2781a502880270acf49f9625",
+      "commit": "21459d2f8f62faa38d36a7eb065dbc715a8f8347",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
       "licence": {
         "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; facilities retrieved from OpenStreetMap (ODbL 1.0) by the workflows; the study area, diagram, manual and scripts CC0 1.0",
@@ -770,8 +770,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "8ba0a9dd505b4593e71ff3f7ef85a84ed35540b7965f1b782073fdbc6be2ef4e",
-          "bytes": 779308
+          "sha256": "6a5c5ab96afeffc955e86376962c4d6e4f0730d5e4968f857c77501897b67131",
+          "bytes": 794034
         },
         {
           "path": "manual.json",
@@ -841,7 +841,7 @@
       "id": "urn:fieldwork:example:mers-korea-2015",
       "title": "MERS-CoV, South Korea, 2015",
       "repository": "https://github.com/digital-twin-ph/example-2015-mers-korea",
-      "commit": "bc2d8f31437dc534b275cb5d243ceb46041f7023",
+      "commit": "a73d2336205744c8716dc6eedb7c8988d65557a7",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2015-mers-korea",
       "licence": {
         "data": "No licence stated for the data; used for teaching, as the outbreaks package describes it. The repository’s own files are CC0-1.0.",
@@ -872,8 +872,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "efaf3bf4328e1b553d15c4790e98812f21da18134d8852e22bc62e05292a98ce",
-          "bytes": 156868
+          "sha256": "7909146840bd5319db24c2196ad5309862283a349ce4143418308712e358c9a1",
+          "bytes": 156872
         },
         {
           "path": "data/mers_korea_2015_linelist.csv",
@@ -902,8 +902,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "bfea8bbf0eeb5b3c678a882e2174045e8b1ec23be9ad88e26988d2d18a929ca1",
-          "bytes": 10863
+          "sha256": "9d24fc22924dd959610fa95ec31cf1b2325f6548de138a34eb8135f118649475",
+          "bytes": 11068
         },
         {
           "path": "NOTICE.txt",
@@ -1119,20 +1119,20 @@
       "id": "urn:fieldwork:example:open-access-epi-journals-2026",
       "title": "Open-access field epidemiology, 2020 to 2025: which journals, how many a year, and where",
       "repository": "https://github.com/digital-twin-ph/example-2026-open-access-epi-journals",
-      "commit": "7cc6a8dd41e858170a19ac496a8bbacaf74d7641",
+      "commit": "2a3240db6e3f5d68b298395e8acdb079f00bb832",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-open-access-epi-journals",
       "licence": {
         "data": "mixed",
         "source": "OpenAlex, Europe PMC and PubMed Central, searched 2026-12-06 (UTC); Natural Earth 1:50m countries",
         "note": "OpenAlex's data is CC0; Europe PMC's and PubMed Central's records keep their services' terms (not reviewed); abstracts removed. The world's countries are Natural Earth's, public domain, but Gibraltar, geoBoundaries', CC BY 4.0. Scripts and text CC BY 4.0."
       },
-      "description": "25,749 open-access works on field epidemiology, outbreak investigation and field epidemiology training, 2020 to 2025, from OpenAlex, Europe PMC and PubMed Central, every page read. Counted by venue (its type, and a journal by ISSN) and by year, and by the countries of their authors' institutions mapped on the world's countries.",
+      "description": "25,749 open-access works on field epidemiology, outbreak investigation and field epidemiology training, 2020 to 2025, from OpenAlex, Europe PMC and PubMed Central, every page read. Counted by venue (its type, and a journal by ISSN) and by year, and by the countries of their authors' institutions mapped on the world's countries. Six works decided on their title and abstract and given one literature type each, to show how.",
       "carries": {
         "workflow": true,
         "data": true,
         "geography": true
       },
-      "notYet": "No work has been read or decided: Appraise works holds every work as not screened. PubMed Central's last 2,628 works were not read (it gives at most 10,000 IDs).",
+      "notYet": "Only six works have been read and decided, to show how; the rest are not screened. PubMed Central's last 2,628 works were not read (it gives at most 10,000 IDs).",
       "uses": [
         "appraise_works",
         "appraised_works_table",
@@ -1153,8 +1153,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "180e1a6a453713c3e640bb246e5f32a2bf1d1fd5cb5b3757f444692d6cd32488",
-          "bytes": 11632844
+          "sha256": "5f4f63458bb7e751714d04a7e3402b3c72b9cac599cd87257cc18442c8fc113e",
+          "bytes": 11633273
         },
         {
           "path": "data/terms.csv",
@@ -1178,20 +1178,20 @@
       "id": "urn:fieldwork:example:drc-ebola-2026",
       "title": "Ebola in DR Congo: mining sites and fruit bats",
       "repository": "https://github.com/digital-twin-ph/example-2026-drc-ebola",
-      "commit": "33ef8a3558c61e3348d9ed7ee98ff92c814e17c8",
+      "commit": "753f6c14e289209cd596e4d8a0f9873498873564",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-drc-ebola",
       "licence": {
         "data": "mixed",
         "source": "OpenAlex, Europe PMC and PubMed Central, searched 2026-12-06 (UTC)",
         "note": "OpenAlex's data is CC0; Europe PMC's and PubMed Central's records keep their services' terms (not reviewed); abstracts removed. The repository's own files CC0-1.0."
       },
-      "description": "1,283 works on Ebola, bats and mining, 2014 to 2024, from OpenAlex, Europe PMC and PubMed Central, every page read. Counted by venue, by year, and by the countries of their authors' institutions.",
+      "description": "1,283 works on Ebola, bats and mining, 2014 to 2024, from OpenAlex, Europe PMC and PubMed Central, every page read. Counted by venue, by year, and by the countries of their authors' institutions. Seven works decided on their title and abstract and classed by what they are about, any number of classes a work, to show how.",
       "carries": {
         "workflow": true,
         "data": true,
         "geography": false
       },
-      "notYet": "The literature only: the mining sites and bat records are not in the project yet. No work has been read or decided.",
+      "notYet": "The literature only: the mining sites and bat records are not in the project yet. Only seven works have been read and decided, to show how.",
       "uses": [
         "appraise_works",
         "appraised_works_table",
@@ -1205,8 +1205,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "191892520f2cf2cd924597c5e533854319012a002b8a0258bc46cb984e87c85e",
-          "bytes": 458321
+          "sha256": "413157195b887deb9085e18186118d09476c5acea59c8155713f1f7c1d1c925a",
+          "bytes": 459167
         },
         {
           "path": "data/terms.csv",
@@ -1220,8 +1220,8 @@
         },
         {
           "path": "provenance.json",
-          "sha256": "afe7badce7a2c23e0808d5ce3690d9b1b44c21779db48cae4ba8eaaac69e3187",
-          "bytes": 1287
+          "sha256": "d730085d00e241c74bac74aef0b780b558453c4bc1f9dcbfa3a32dd097ff8c92",
+          "bytes": 1697
         }
       ],
       "workflowCount": 1
@@ -1308,7 +1308,7 @@
       "id": "urn:fieldwork:example:drc-street-networks",
       "title": "Street networks: three sources, and routes across a border",
       "repository": "https://github.com/digital-twin-ph/example-2026-drc-street-networks",
-      "commit": "a3172915576e26d70ec8535fab5eb05ee85610e2",
+      "commit": "d56025bae15a8c66ee50d5ec069d1aed6ae34b58",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-drc-street-networks",
       "licence": {
         "data": "Street networks from OpenStreetMap (Geofabrik), Overture Maps transportation and Microsoft RoadDetections, all ODbL 1.0, so the project file is distributed under ODbL 1.0; hospitals from OpenStreetMap (ODbL 1.0) and Overture Maps Places (CDLA Permissive 2.0); boundaries from geoBoundaries (ODbL 1.0 and CC BY 3.0 IGO).; Lake Albert’s two ports from the African Transport Systems Database (CC BY 4.0), their country corrected. The repository’s own files are CC0-1.0.",
@@ -1336,18 +1336,18 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "bd5a57f625e7cf614a57921c32884003b27a37cd024c9999cc9eb50950a3e41c",
-          "bytes": 47307906
+          "sha256": "9746667ec667551e6a4be45cde0847a16a19790cfd1f85accb88dd291ae89b5c",
+          "bytes": 46278483
         },
         {
           "path": "provenance.json",
-          "sha256": "a274009cfbb7df589bf4be7fdd2383f7dcc72cc92607361d696a03cd57fa398f",
-          "bytes": 10321
+          "sha256": "3acc9459298a1eeffb78ea4149441ae19953dda9686bb2ebdebda1c02ce8ad5f",
+          "bytes": 10257
         },
         {
           "path": "README.md",
-          "sha256": "73500b7941437b40c9a2b82216a404e91aa5bb31b7d4a11530f50543f8d1348b",
-          "bytes": 9621
+          "sha256": "f57835a076f28a15ce2c07092c7e38f0738cbfc181f9ad41441c539592f4a5f3",
+          "bytes": 10492
         },
         {
           "path": "NOTICE.txt",
@@ -1361,6 +1361,64 @@
         }
       ],
       "workflowCount": 9
+    },
+    {
+      "id": "urn:fieldwork:example:charts-from-the-worked-examples",
+      "title": "Vega-Lite’s gallery, from the worked examples",
+      "repository": "https://github.com/digital-twin-ph/example-charts",
+      "commit": "109076eab39afe4ee3b9b7468d73a43530d11d64",
+      "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-charts",
+      "licence": {
+        "data": "mixed: each workflow keeps its example's terms",
+        "source": "Fieldwork's worked examples: South London 1854, Oswego 1940, MERS in Korea 2015, Salmonella in Germany 2021, vaccination coverage in Nigeria 2024, Ebola, bats and mining 2026, and syndromic surveillance 2026",
+        "note": "Listed example by example in NOTICE.txt. The repository's own files are CC0-1.0."
+      },
+      "description": "Vega-Lite’s example gallery drawn by Chart from the worked examples’ own data: 27 workflows, one for each of 27 of the 34 gallery examples Chart draws, each named after its gallery example and built from a worked example’s own steps. The project writes towards a gallery, so the Notes tab shows every chart on one page.",
+      "carries": {
+        "workflow": true,
+        "data": true,
+        "geography": false
+      },
+      "notYet": "7 gallery examples Chart draws, or draws after a step, are not here yet; the README names each and what stands in the way. The smallest print of a half-width chart in the gallery is small (experiment 244).",
+      "uses": [
+        "apply_ruleset",
+        "case_series",
+        "chart_output",
+        "deduplicate_records",
+        "detect_unusual_counts",
+        "find_literature_for_terms",
+        "group_table",
+        "rate",
+        "regression",
+        "relate_table",
+        "select_rows",
+        "study_design",
+        "table_input",
+        "transmission_chains"
+      ],
+      "files": [
+        {
+          "path": "fieldwork-project.json.gz",
+          "sha256": "c0387225184aa68f3decc57ea93718cb2427737a4a6a3198f45dbcf8540c0aa8",
+          "bytes": 5822265
+        },
+        {
+          "path": "sources.json",
+          "sha256": "028828b2ae152c967a04c051a534db3bda22ef3d96dde8ec9d89b6c333cf0be0",
+          "bytes": 15481
+        },
+        {
+          "path": "provenance.json",
+          "sha256": "b08eca066444c31c432dad4aa77e961d99b3a55ecd4a025b187b268bfc6f05c8",
+          "bytes": 1367
+        },
+        {
+          "path": "NOTICE.txt",
+          "sha256": "ea2eb80de5fac9df2b0386552ec0cb9ec40e074d668e290b72584dc7e3fe8099",
+          "bytes": 2251
+        }
+      ],
+      "workflowCount": 27
     }
   ]
 }

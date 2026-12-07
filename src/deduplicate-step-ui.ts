@@ -9,6 +9,7 @@ import type {DeduplicateResult} from './deduplicate-points.js';
 import {pairSignature} from './deduplicate-points.js';
 import {openDeduplicateReview} from './deduplicate-ui.js';
 import {openConfigDialog} from './config-dialog.js';
+import {dedupPointSettings,dropUnreadSettings} from './unread-settings.js';
 import {nodeInputs} from './core.js';
 
 export interface DedupKit extends StepKit {
@@ -22,7 +23,8 @@ export interface DedupKit extends StepKit {
 export function dedupSentence(p:import('./types.js').ParamsByType['deduplicate_records']):string{
   if(p.format==='table')return `Finds rows of one table that are one record entered twice, by ${(p.blockColumns?.length?p.blockColumns:['its primary key']).join(', ')}`
     +(p.blockMatch==='folded'?', setting aside case and punctuation.':'.');
-  return `Finds records in two or more point layers that are the same place: names ${p.nameMatch==='fuzzy'?`within ${p.fuzzyThreshold}`:'equal'} and within ${p.nearDistanceM} m.`;
+  const s=dedupPointSettings(p);
+  return `Finds records in two or more point layers that are the same place: names ${s.nameMatch==='fuzzy'?`within ${s.fuzzyThreshold}`:'equal'} and within ${s.nearDistanceM} m.`;
 }
 
 /** DEDUPLICATE RECORDS' SETTINGS, for its dialog: the way in, and what that way compares. Built from a draft. */
@@ -92,7 +94,7 @@ function openDedupConfig(kit:DedupKit,nodeId:string){
   const esc=kit.esc,node=kit.workflow().nodes.find(x=>x.id===nodeId) as WorkflowNode<'deduplicate_records'>|undefined;if(!node)return;
   type Draft=import('./types.js').ParamsByType['deduplicate_records'];
   openConfigDialog<Draft>({
-    id:'dedup-config',widget:'Deduplicate records',step:node.params.label||kit.title('deduplicate_records'),draft:structuredClone(node.params),
+    id:'dedup-config',widget:'Deduplicate records',step:node.params.label||kit.title('deduplicate_records'),draft:{...structuredClone(node.params),...dedupPointSettings(node.params),nameMatch:node.params.nameMatch},
     sections:draft=>{
       const settings=dedupSettings(kit,node,draft);
       return {settings,preview:'<p class="muted">The pairs are compared when the workflow runs; what it found, and the pairs that wait for you, are in the Inspector\u2019s Result.</p>'};
@@ -109,7 +111,8 @@ function openDedupConfig(kit:DedupKit,nodeId:string){
     },
     apply:draft=>{
       kit.change(w=>{const target=w.nodes.find(x=>x.id===nodeId) as WorkflowNode<'deduplicate_records'>|undefined;if(!target)return;const was=target.params.format??'points';
-        target.params=draft;
+        // WHAT THE FORM CHOSEN DOES NOT READ IS NOT KEPT (src/unread-settings.ts).
+        target.params=draft;dropUnreadSettings(target);
         // WHAT THE RECORDS ARE decides the ports, so the edges that no longer fit are removed with it.
         if((draft.format??'points')!==was){const ports=new Set(nodeInputs(target).map(([port])=>port));
           w.edges=w.edges.filter(edge=>edge.to!==nodeId||ports.has(edge.port));}});

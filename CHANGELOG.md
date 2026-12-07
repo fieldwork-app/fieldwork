@@ -3,6 +3,57 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.218.0 — In development
+
+- **A step keeps only the settings it reads.** Deduplicate records comparing a table keeps no point distances or
+  thresholds; Find health facilities from a list keeps no source, kinds, country or confidence; Point data keeps no
+  sequential pin IDs, which is what no choice means. A workflow saved with them opens without them. A step converted
+  from the retired healthsites widget is no longer given the country PHL (Deduplicate records 0.7.0, Find health
+  facilities 0.6.0, Point data 0.21.0).
+- **Edit records…, out of Data quality.** Values are edited by hand in a dialog of their own, opened from the Inspector
+  or from Data quality. In Tabular data a record can be added and removed, each a version that can be taken back, and
+  **Download as CSV** writes the edited table to a new file; the file the step read is not changed (Tabular data 0.27.0,
+  Point data 0.21.0).
+- **Draft opens in under half a second.** On South London it took 2 to 3 seconds each time, because the high-resolution
+  scan of Snow's Map 2 was written into the page as text in two figures. The scan is still shown at full resolution.
+- **A group of layers switches as one on an interactive map.** A group made in **Manage layers** is one entry in the
+  map's layer list, so one click shows or hides everything in it, as a group of rasters already did. Line layers take
+  their place, name and group from **Manage layers** (Map 0.55.0).
+- **Draft as Gallery.** The project's charts and maps alone, two to a row, each numbered, with its note as its caption
+  and the workflow it came from named under it. A picture put in a note is in it, and so is each placed map image,
+  shown once however many workflows hold it, with its source, its size and how it was placed. A figure's width in the
+  gallery is the gallery's own.
+- **A project writing towards a gallery shows it on the Notes tab.** When Gallery is the only thing a project writes
+  towards, Notes opens on the gallery, with **Gallery** and **Notes** to switch between it and the notes.
+- **Each figure in a gallery is named, with its type.** Over each chart, its name and the form it is drawn as, as
+  **Draw** names it; over each map, its name and *Map* (Chart 0.28.4).
+- **An imported project keeps what it writes towards**, its publication's parts, its plan and which steps its gallery
+  takes. They had been dropped, so a fetched gallery project opened as a publication.
+- **The Notes tab opens quickly once South London has run.** It held Snow's Map 2 as text, 124 MB of it; now each
+  picture is held once, as in Draft, and closing Draft no longer takes pictures from the Notes tab.
+- **The charts worked example reproduces Vega-Lite's gallery.** One workflow for each of 27 gallery examples, named after
+  it and built from a worked example's own steps; it opens as a gallery.
+- **A bar below zero is drawn inside the plot.** It had been drawn below the plot, or over the labels when horizontal.
+  **Series together** breaks a line where a value is missing, as its caption said it did, and a stacked chart's tooltip
+  names the count as its axis does (Chart 0.28.2).
+- **Every value through time, the range of each, a heat map and two numbers are drawn in Notes and every draft** as the
+  chart, not the table behind it, and their note counts the marks drawn (Chart 0.28.2).
+- **The note for series together and for panels counts lines as lines.** It had counted every point as a bar (Chart
+  0.28.2).
+- **Gallery under Writing towards.** With it chosen, each step whose figure a gallery takes is marked on the canvas and
+  in the Inspector. The marks are kept with the project after each run. In a gallery draft, **Include** picks the
+  figures, all of them to start.
+- **A heat map names a row with no value** *column* blank, and orders it with the rest (Chart 0.28.2).
+- **A draft shows a map as soon as it is drawn.** A draft opened before its maps were ready said *Drawing the map…* until
+  its kind was changed.
+- **An interactive map opens as Manage layers says.** A layer hidden there was drawn when it was in a group, and a hidden
+  line layer was always drawn. A layer's name is listed as written (Map 0.55.1).
+- **A heat map says when two blank rows fall in one cell**, whether a value is empty or only spaces (Chart 0.28.3).
+- **An edit is one kind**: a value changed, a record added or a record removed, never two at once (Tabular data 0.27.1).
+- **A picture in a draft that does not decode is left as it was**, and the rest of the draft is drawn. The pictures a draft
+  shows are let go when it closes.
+- **The Notes audit is not offered for a gallery**, which has no parts to write. It had said *0 of 0 parts written*.
+
 ## 0.217.0 — 2026-12-06
 
 - **Measure distance measures each point to the candidate it names**, if chosen under **Which candidate**: a column of

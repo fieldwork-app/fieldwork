@@ -426,7 +426,7 @@
   {
    "id": "urn:fieldwork:widget:chart_output",
    "nodeType": "chart_output",
-   "currentVersion": "0.28.1",
+   "currentVersion": "0.28.4",
    "releases": [
     {
      "version": "0.1.0",
@@ -642,6 +642,21 @@
      "version": "0.28.1",
      "path": "widgets/releases/chart_output/0.28.1.json",
      "sha256": "27b7aa0e9cd03d1648f9ebc97810f272e6ecfb3d166815666580a0fc499bc4ea"
+    },
+    {
+     "version": "0.28.2",
+     "path": "widgets/releases/chart_output/0.28.2.json",
+     "sha256": "afd4bdb276248bc21d8101d38f0c3ecaa86d84c38a49fb58b0d1e85862c1ba5a"
+    },
+    {
+     "version": "0.28.3",
+     "path": "widgets/releases/chart_output/0.28.3.json",
+     "sha256": "d14f8eddfddb1e2e061dad3f5ffa5900ab8f8385dbdb9ba3c68e5fc6f51fbfa9"
+    },
+    {
+     "version": "0.28.4",
+     "path": "widgets/releases/chart_output/0.28.4.json",
+     "sha256": "f0a49a78c12b861b59e4de03ae904370a72f9987a388e684bc822b5b0655c856"
     }
    ]
   },
@@ -855,7 +870,7 @@
   {
    "id": "urn:fieldwork:widget:deduplicate_records",
    "nodeType": "deduplicate_records",
-   "currentVersion": "0.6.0",
+   "currentVersion": "0.7.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -896,6 +911,11 @@
      "version": "0.6.0",
      "path": "widgets/releases/deduplicate_records/0.6.0.json",
      "sha256": "2a31d088eb9d58ade95ced24c263f533c4faaf9677073b393af83f25c9e430e4"
+    },
+    {
+     "version": "0.7.0",
+     "path": "widgets/releases/deduplicate_records/0.7.0.json",
+     "sha256": "23b4faa1f8fc78312ca716d17d2d8275ddfd78029fc405950d1ef118fd3744be"
     }
    ],
    "previousNodeTypes": [
@@ -1015,7 +1035,7 @@
   {
    "id": "urn:fieldwork:widget:find_health_facilities",
    "nodeType": "find_health_facilities",
-   "currentVersion": "0.5.2",
+   "currentVersion": "0.6.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1066,6 +1086,11 @@
      "version": "0.5.2",
      "path": "widgets/releases/find_health_facilities/0.5.2.json",
      "sha256": "31766bdfe1ab121f9ac162433b8896dc479f00a069cfb2541954a792daa308a7"
+    },
+    {
+     "version": "0.6.0",
+     "path": "widgets/releases/find_health_facilities/0.6.0.json",
+     "sha256": "774be897dc45891b569f6c24d9da392c640ed91115dd5aa4bd7867520ce6e99d"
     }
    ]
   },
@@ -1427,7 +1452,7 @@
   {
    "id": "urn:fieldwork:widget:map_output",
    "nodeType": "map_output",
-   "currentVersion": "0.54.0",
+   "currentVersion": "0.55.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -1853,6 +1878,16 @@
      "version": "0.54.0",
      "path": "widgets/releases/map_output/0.54.0.json",
      "sha256": "88027c31a9e5a636b0e68f6403e714bfe6433db3c43959ecb30296e4bca5b811"
+    },
+    {
+     "version": "0.55.0",
+     "path": "widgets/releases/map_output/0.55.0.json",
+     "sha256": "37d13ff5df33f5287b705421d194844bae3be70f1c1a2c15f4096572dc142efb"
+    },
+    {
+     "version": "0.55.1",
+     "path": "widgets/releases/map_output/0.55.1.json",
+     "sha256": "b29488cb9b5e5032e2a36b469979583fc1cfcd812d09b4b9dc758fa8082173ef"
     }
    ]
   },
@@ -2201,7 +2236,7 @@
   {
    "id": "urn:fieldwork:widget:point_input",
    "nodeType": "point_input",
-   "currentVersion": "0.20.0",
+   "currentVersion": "0.21.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2317,6 +2352,11 @@
      "version": "0.20.0",
      "path": "widgets/releases/point_input/0.20.0.json",
      "sha256": "53534f14c150b3d5b9fea2a770851e01fdd28f72dbb2e25dea8f85613e510fcf"
+    },
+    {
+     "version": "0.21.0",
+     "path": "widgets/releases/point_input/0.21.0.json",
+     "sha256": "e75c616b6a2ca252fad965cb9482c60abbf345ca29a6473491154e2b444c1b8b"
     }
    ],
    "previousNodeTypes": [
@@ -3429,7 +3469,7 @@
   {
    "id": "urn:fieldwork:widget:table_input",
    "nodeType": "table_input",
-   "currentVersion": "0.26.3",
+   "currentVersion": "0.27.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -3610,6 +3650,16 @@
      "version": "0.26.3",
      "path": "widgets/releases/table_input/0.26.3.json",
      "sha256": "a14a260bc57e604fe1e0f62c590aef1ceff82f3e5833b88d60a5b5617f04c11a"
+    },
+    {
+     "version": "0.27.0",
+     "path": "widgets/releases/table_input/0.27.0.json",
+     "sha256": "921a2d6e4c903f0c2c8551d5ea479f37adb4309d6cb9402be0256f9a7efed616"
+    },
+    {
+     "version": "0.27.1",
+     "path": "widgets/releases/table_input/0.27.1.json",
+     "sha256": "b6d4a0542fd83508c7dcd0c11872507de041b6aa9b89b2914684d9e183469258"
     }
    ]
   },

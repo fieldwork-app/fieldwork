@@ -55,7 +55,10 @@ test('a note carries a picture with its alt text and caption, kept by digest, an
   await page.waitForSelector('html[data-ready]');
   await page.locator('[data-view="notes"]').click();
   await page.locator('.notes-part').first().waitFor();
-  await expect(page.locator(INTRO).locator('figure.notes-image img')).toHaveAttribute('src',/^data:image\/svg\+xml;base64,/);
+  // SHOWN FROM AN OBJECT URL, as every picture on the Notes tab is (review of PR #24, 2026-12-07), and it loads.
+  const restored=page.locator(INTRO).locator('figure.notes-image img');
+  await expect(restored).toHaveAttribute('src',/^blob:/);
+  await expect.poll(()=>restored.evaluate(img=>img.complete&&img.naturalWidth)).toBeGreaterThan(0);
 
   // AND IT TRAVELS: the exported project carries the bytes under the digest the note names.
   await page.locator('[data-view="project"]').click();

@@ -1,4 +1,5 @@
 import {test,expect} from './fixtures.mjs';
+import {importWorkflow} from './import-workflow.mjs';
 import {collectPageErrors} from './page-errors.mjs';
 
 /** A LARGE POINT LAYER ON THE INTERACTIVE MAP (src/gl-marks.ts): over MERGED_MARKS_FROM marks it is drawn on the graphics
@@ -24,7 +25,7 @@ const workflow={schema:'fieldwork/workflow/1',id:'w',label:'Many records',nodes:
 test(`a layer of ${N.toLocaleString('en')} records is drawn on the graphics card, opens a popup and hides from the layer list`,async({page})=>{
   const errors=collectPageErrors(page);
   await page.goto('/?example=blank');
-  await page.locator('#workflow-file').setInputFiles({name:'many.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(workflow))});
+  await importWorkflow(page,workflow,'many.json');
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:60000});
   await page.locator('[data-view="results"]').click();

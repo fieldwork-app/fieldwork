@@ -1,6 +1,6 @@
 # 237 · Tests inside Two-by-two
 
-_Created 2026-12-01 · Updated 2026-12-02_
+_Created 2026-12-01 · Updated 2026-12-06_
 
 **Status:** tried. Steps 1 to 3 built in 0.211.0 (Two-by-two 0.9.0); all three compared in the Validation Lab (checks 55
 and 58).
@@ -98,3 +98,11 @@ Fisher's test where counts are small gives the reader the test they expect witho
 - Matched pairs on a worked example's own data: none has one case matched to one control (Los Angeles endometrial
   cancer, queued for 0.212, would).
 - Strata in a worked example's own workflow: Oswego, MERS and Salmonella are checked in the lab, not yet as workflows.
+  **Done 2026-12-06** (0.218): each carries the stratified table in the workflow that asks the question, read from the
+  same line list as the crude table: Oswego's *Was it the vanilla ice cream?* within `Sex` (example commit `f442fb9`),
+  MERS's *How deadly was it, and for whom?* within `age_class` (`a73d233`), and Salmonella's *Which foods did cases eat
+  more often than classical controls?*, any melon within `sex`, its case-control design connected (`10e0382`). Each run
+  equals check 58: the Mantel-Haenszel odds ratio and its interval, the Mantel-Haenszel chi-square and Breslow-Day to
+  within 10⁻⁹, and the strata named. Salmonella reports no risk ratio across strata, as its design requires.
+  `tests/strata-in-the-examples.test.mjs` runs each workflow from its bundle; it failed on all three before the steps
+  were added.

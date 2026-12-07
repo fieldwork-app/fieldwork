@@ -1,6 +1,7 @@
 import type {PointCollection,PointFeature,PointLayer,Position,WorkflowNode} from './types.js';
 import type {Receipt} from './results.js';
 import {distanceKm} from './nearest-neighbour.js';
+import {dedupPointSettings} from './unread-settings.js';
 
 /** Deciding that two records are one facility.
  *
@@ -222,14 +223,15 @@ export function deduplicatePoints(layers:PointLayer[],params:DeduplicateParams,d
 
 export function deduplicateReceipt(node:WorkflowNode<'deduplicate_records'>,result:DeduplicateResult,
   runId:string,sourceNodeIds:string[]):Receipt{
-  const p=node.params;
+  const p=dedupPointSettings(node.params);
   const entity=`urn:fieldwork:run:${runId}:output:${node.id}`,activity=`${entity}:activity`;
   const quote=(v:unknown)=>JSON.stringify(String(v));
   let facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n`
     +`<${activity}> a fw:RecordDeduplication, prov:Activity; `
     +sourceNodeIds.map(id=>`prov:used <urn:fieldwork:source:${id}>`).join('; ')+'; '
     +`fw:nameField ${quote(p.nameField)}; fw:nameMatchMethod ${quote(p.nameMatch==='fuzzy'?'jaro-winkler':'exact')}; `
-    +`fw:fuzzyThreshold ${p.fuzzyThreshold}; fw:blockDistanceM ${p.blockDistanceM}; `
+    // The threshold is stated where it was read: for fuzzy names only.
+    +(p.nameMatch==='fuzzy'?`fw:fuzzyThreshold ${p.fuzzyThreshold}; `:'')+`fw:blockDistanceM ${p.blockDistanceM}; `
     +`fw:nearDistanceM ${p.nearDistanceM}; fw:matchThreshold ${p.matchThreshold}; `
     +`fw:reviewThreshold ${p.reviewThreshold}; fw:comparedPairCount ${result.compared}; `
     +`fw:blockedPairCount ${result.blocked}; fw:matchedPairCount ${result.matched}; `
@@ -265,7 +267,7 @@ export function deduplicateTableReceipt(node:WorkflowNode<'deduplicate_records'>
     +`<${activity}> a fw:RecordDeduplication, prov:Activity; prov:used <urn:fieldwork:source:${sourceNodeId}>; `
     +`fw:blockColumns ${quote((p.blockColumns?.length?p.blockColumns:['the declared primary key']).join(', '))}; `
     +`fw:blockMatch ${quote(p.blockMatch==='folded'?'case and punctuation set aside':'exact')}; fw:unidentifiedRowCount ${result.unidentified}; `
-    +`fw:nameMatchMethod ${quote(p.nameMatch==='fuzzy'?'jaro-winkler':'exact')}; fw:fuzzyThreshold ${p.fuzzyThreshold}; `
+    +`fw:nameMatchMethod ${quote(p.nameMatch==='fuzzy'?'jaro-winkler':'exact')}; `+(p.nameMatch==='fuzzy'?`fw:fuzzyThreshold ${dedupPointSettings(p).fuzzyThreshold}; `:'')
     +`fw:comparedPairCount ${result.compared}; fw:blockedPairCount ${result.blocked}; `
     +`fw:matchedPairCount ${result.matched}; fw:awaitingDecisionCount ${result.awaiting}; `
     +`fw:mergedRecordCount ${result.merged}.\n`

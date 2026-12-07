@@ -1,0 +1,126 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:chart_output",
+ "version": "0.28.3",
+ "nodeType": "chart_output",
+ "title": "Chart",
+ "released": "2026-12-06",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['chart_output']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "shaclShapes": [],
+  "validationStatus": "application-only"
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "records",
+    "type": "table"
+   },
+   {
+    "name": "polygons",
+    "type": "polygons"
+   }
+  ],
+  "output": null,
+  "optionalInputs": [
+   "records",
+   "decisions",
+   "polygons"
+  ],
+  "note": "Two ports, Table (`records`) and Polygon summaries (`polygons`), named the same on the canvas and in the Inspector (src/port-names.ts). The `series` port is retired: a workflow saved with it opens with the edge on Table and its inputMode removed (src/core.ts#migrateChartSeriesPort), and a case series on Table draws the same curve with the same receipt, its period and kind of date."
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:ChartView",
+    "file": "ontology/fieldwork.ttl"
+   },
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:CategoricalCount",
+    "file": "ontology/fieldwork.ttl"
+   },
+   {
+    "role": "configuration",
+    "iri": "urn:fieldwork:ChartSpecification",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Existing ontology alignment; full configuration and port shape contracts remain to be defined. The transmission tree asserts fw:TransmissionTree with its columns and counts, declared in ontology/runtime.ttl; listed here as none because this widget is defined in core.ts#TYPES, which the coupling check cannot attribute.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/artifact-notes.ts",
+   "src/canvas.tsx",
+   "src/chart-figure.ts",
+   "src/chart-output.ts",
+   "src/chart-points.ts",
+   "src/chart-proposals.ts",
+   "src/chart-ui.ts",
+   "src/chart-vega.ts",
+   "src/column-metadata.ts",
+   "src/core.ts",
+   "src/figure-words.ts",
+   "src/hagelloch-example.ts",
+   "src/john-snow.ts",
+   "src/notes.ts",
+   "src/port-names.ts",
+   "src/presentation.ts",
+   "src/publication.ts",
+   "src/rate.ts",
+   "src/results.ts",
+   "src/transmission-tree.ts",
+   "src/types.ts",
+   "src/workflow-template.ts"
+  ],
+  "definition": "src/core.ts#TYPES"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [
+   {
+    "nodeType": "output",
+    "adapterVersion": "1",
+    "implementation": "src/output-contract.ts#migrateOutputNodes"
+   }
+  ],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "fixed",
+   "description": "A heat map says when two blank rows fall in one cell, whether a value is empty or only spaces. Both are drawn as one row, \"<column> blank\", and one was drawn over the other."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Repository regression coverage exists; this release entry does not certify a widget independently. The self-description added in 0.8.0 is covered by tests/artifact-notes.test.mjs (13 unit checks, including that nothing machined numbers its own artifact or calls itself a caption, that an unnamed artifact is left unnamed rather than titled, and that a unit is stated once) and by tests/equation-notes.browser.mjs over the South London example on Chromium and WebKit. Both were mutation-checked by reintroducing the behaviour they forbid. 0.13.0: tests/hagelloch-transmission-tree.browser.mjs and tests/hagelloch-chains-example.browser.mjs on Chromium. 0.14.1: tests/chart-panels.test.mjs (a blank panel drawn and named; 2, 9, 10 in number order) and tests/hagelloch-people-example.browser.mjs (ages 0 to 15, the gender-blank panel, 38 bars); Chromium. 0.15.0: tests/chart-panels.test.mjs (the line, band order), tests/transmission-tree.test.mjs and tests/relate-several.test.mjs (MERS: 162 cases, 2 with several sources, 3 further links). 0.15.1: tests/artifact-notes.test.mjs (estimates with their intervals, points on a line, dots and bars each counted as drawn). 0.16.0: tests/chart-pyramid.test.mjs (the two sides signed, the youngest at the bottom, the blanks said, a column of three refused) and tests/hagelloch-people-example.browser.mjs (Hagelloch's pyramid, ages 0 to 15, 11 without gender said); Chromium. 0.17.0: tests/chart-pyramid.test.mjs (a date falls in the bin that holds it; drawn as a rule and its label) and tests/epidemic-curve.browser.mjs (Snow's curve marked, a second date added in Configure); Chromium. 0.18.0: tests/chart-pyramid.test.mjs (stacked, refused past six) and tests/hagelloch-people-example.browser.mjs (39 bars, 13 weeks by 3 classes); Chromium. 0.19.0: tests/chart-ports.test.mjs (two ports and their names; Snow's curve saved 2026-10-09 with the series port opens on Table with no mode) and tests/epidemic-curve.browser.mjs, tests/shared-chart.browser.mjs and the Hagelloch examples' tests; Chromium. 0.20.0: tests/chart-proposals.test.mjs (a split series proposes the stacked curve; ages by gender the pyramid; a case, its source and a date the tree, and two words for no source do not) and tests/chart-preview.browser.mjs (Hagelloch's pyramid and stacked curve: the Draw groups and reasons, the preview drawn and redrawn on a title and a form changed before Apply); Chromium. 0.20.1: tests/chart-*.browser.mjs, tests/epidemic-curve.browser.mjs, tests/hagelloch-people-example.browser.mjs; Chromium. 0.21.0: tests/chart-proposals.test.mjs (pyramid bands by declaration; bars in code order with meanings; declarations found two steps up, accepted only); Chromium pending. 0.21.1: tests/population-models-from-scratch.browser.mjs; Chromium. 0.21.2: tests/mers-from-scratch.browser.mjs (KDCA's weeks of report as bars, 21 to 28); the chart tests; Chromium. 0.21.3: tests/cell-edits.test.mjs (a confirmed label beside the column; an unconfirmed one not shown); tests/mers-from-scratch.browser.mjs (KDCA's week of report); Chromium. 0.21.4: tests/notes-coverage.test.mjs; tests/mers-from-scratch.browser.mjs; Chromium. 0.22.0: Experiment 202, the publication render; the practitioner, 2026-11-14, of Hagelloch's daily-scan map: \"we can leave it out of the notes\". tests/write-up-shapes.test.mjs, tests/publication.test.mjs. 0.22.1: The practitioner, 2026-11-15, of MERS: \"This transmission chain graph does not show up in Notes.\" tests/mers-chains-inset.browser.mjs; Chromium. 0.23.0: tests/hagelloch-cluster-example.browser.mjs on Chromium: Hagelloch's daily scan charted as p_value with a line at 0.05 over cases_known, 78 evenings; Configure shows the columns ticked and the line at 0.05 labelled p = 0.05; the Inspector says so. 0.23.1: tests/chart-figure.test.mjs and the draft tests (tests/publication.browser.mjs, tests/draft-products.browser.mjs), Chromium and WebKit. 0.25.2: the population example's difference chart, Chromium, 2026-11-23. 0.25.3: the Chromium gate, 2026-11-26, with the browser tests that open its Inspector and Configure…; nothing it shows or does was meant to change. NOT established: WebKit, which CI runs. 0.28.0: tests/chart-points.test.mjs, a ramp by name and the edge on by default where marks are shaded; Chromium. 0.28.1: tests/write-up-section-in-dialog.browser.mjs failed before the change (inspector-7); Chromium, 2026-12-04."
+ },
+ "renderers": {
+  "defaultRenderer": "vega-lite",
+  "vega-lite": {
+   "libraries": {
+    "vega-lite": "6.4.3",
+    "vega": "6.4.0",
+    "vega-embed": "7.3.0"
+   },
+   "specificationRecordedAs": "fw:rendererSpecification"
+  },
+  "html": {
+   "implementation": "src/chart-output.ts#chartMarkup",
+   "note": "This project's own bars. Versioned by this release rather than by a library, and it emits no specification because it has none to give."
+  }
+ }
+}

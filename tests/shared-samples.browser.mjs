@@ -1,4 +1,5 @@
 import {test,expect} from './fixtures.mjs';
+import {importWorkflow} from './import-workflow.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {gridPoints} from '../build/point-grid.js';
@@ -16,7 +17,7 @@ test('generated samples feed shared outputs and reopen offline',async({page,cont
     {id:'sample-map',type:'map_output',x:250,y:650,params:{label:'Generated sample map'}}],
     edges:[{id:'grid-area',from:'area',to:'samples',port:'area'},{id:'sample-table-edge',from:'samples',to:'sample-table',port:'points'},
       {id:'sample-map-edge',from:'samples',to:'sample-map',port:'points'},{id:'sample-map-area',from:'area',to:'sample-map',port:'area'}]};
-  await page.goto('/?example=blank');await page.locator('#workflow-file').setInputFiles({name:'shared-samples.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(w))});
+  await page.goto('/?example=blank');await importWorkflow(page,w,'shared-samples.json');
   await page.locator('#run-button').click();await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
   await page.locator('[data-view="results"]').click();
   await page.getByRole('tab',{name:'Generated sample table'}).click();

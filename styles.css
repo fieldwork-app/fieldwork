@@ -443,8 +443,8 @@ body.playing-back #node-library{border-left:2px solid var(--accent-muted-1)}
 
 /* Data quality, per input. Wide because a column's profile is the subject here rather than
    context for rows, and one card per column because that is the unit a practitioner acts on. */
-#data-quality{width:min(880px,94vw);max-width:min(880px,94vw);padding:0}
-#data-quality .manual-head{padding:20px 24px;border-bottom:1px solid var(--line);margin:0}
+#data-quality,#edit-records{width:min(880px,94vw);max-width:min(880px,94vw);padding:0}
+#data-quality .manual-head,#edit-records .manual-head{padding:20px 24px;border-bottom:1px solid var(--line);margin:0}
 .quality-body{padding:16px 24px 24px;max-height:min(76vh,800px);overflow:auto}
 .quality-column{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0 0 12px}
 .quality-column header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
@@ -890,6 +890,10 @@ body.playing-back #node-library{border-left:2px solid var(--accent-muted-1)}
    as prose rather than as a row in a table. */
 .project-notes{margin-top:1.25rem;border-top:1px solid var(--rule,#2a3a36);padding-top:1rem}
 .notes-head{display:flex;gap:.75rem;align-items:baseline;flex-wrap:wrap}
+/* WHICH THE NOTES TAB SHOWS of a project writing towards a gallery (2026-12-06). */
+.notes-show{display:flex;gap:8px;margin:8px 0 12px}
+.notes-show [aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green)}
+#notes-view .notes-part[hidden]{display:none}
 .notes-part{margin:1rem 0}
 .notes-part h3{margin:0 0 .4rem;font-size:1rem}
 .notes-part.is-empty{opacity:1}
@@ -1525,6 +1529,12 @@ th .column-label{display:block;font-weight:400;color:var(--muted);font-size:14px
 .publication-page .pub-leftover{border:1px dashed #6b6b6b;padding:6px 10px;margin:12px 0;font:14px system-ui,sans-serif;color:#222}
 .publication-page .pub-left-out{border:1px dashed #6b6b6b;padding:6px 10px;margin:10px 0;font:14px system-ui,sans-serif;color:#222}
 .publication-page .pub-left-out p{margin:4px 0 0}
+/* A GALLERY (experiment 244): figures in rows, each with its caption and the workflow it came from. */
+.publication-page .pub-gallery{display:flex;flex-wrap:wrap;gap:24px 2%;align-items:flex-start;margin:20px 0}
+.publication-page .pub-gallery>.pub-figure{margin:0}
+.publication-page .pub-gallery>.pub-left-out{width:100%;margin:0}
+.publication-page .pub-from{font:14px/1.4 system-ui,sans-serif;color:#3d3d3d;margin:4px 0 0}
+.publication-page .pub-empty{font:16px/1.5 system-ui,sans-serif;color:#222}
 .publication-page .pub-row{display:flex;gap:2%;align-items:flex-start;margin:16px 0;break-inside:avoid}
 .publication-page .pub-row>*{margin:0;float:none}
 .publication-page .pub-row>.pub-w-full{flex:1 1 0;width:auto}
@@ -1986,3 +1996,7 @@ details.two-by-two-tests-fold{margin-top:12px}details.two-by-two-tests-fold>summ
 .network-list button[aria-pressed=true]{font-weight:600;background:var(--surface-tint)}
 .network-selected{margin:0;font-size:15px}
 @media (max-width:760px){.network-body{flex-direction:column}.network-side{flex-basis:auto}}
+
+/* A GALLERY MARK ON A CANVAS STEP (experiment 244, 2026-12-06): what a gallery takes, while the project writes towards one. */
+.node-gallery{margin-left:auto;align-self:flex-start;font-size:14px;font-weight:600;line-height:20px;padding:0 6px;color:var(--green);background:var(--surface-raised-1);border:1px solid var(--green);border-radius:4px;white-space:nowrap}
+.pub-figure-name{margin:0 0 6px;font-size:15px;line-height:1.35;color:var(--ink)}

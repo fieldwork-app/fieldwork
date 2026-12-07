@@ -146,3 +146,27 @@ test('a shaded chart takes a ramp by name and edges its marks, by default where 
   assert.doesNotMatch(spec({x:'elevation_m'}),/"strokeWidth":0.8/,'marks of one colour are not edged unless asked');
   assert.match(spec({x:'elevation_m',outline:true}),/"strokeWidth":0.8/);
 });
+
+/** A BLANK ROW IS NAMED, as a blank panel is (Sierra Leone's measles by district and month, 2026-12-06): the cases with no
+ *  residential district were drawn as a row with no name, holding the largest month of all. */
+test('a heat map names its blank row "<column> blank", orders it and lets it be picked',()=>{
+  const rows=[];for(const district of ['Bo','Kambia',''])for(const month of ['2023-01','2023-02'])
+    rows.push({key:{district,period:month},value:district===''?90:district==='Bo'?2:5});
+  const t={kind:'data-table',keys:['district','period'],valueField:'cases',rows,rowCount:rows.length,missingValueCount:0};
+  for(const form of ['heatmap','strip']){
+    const c=pointChart(t,form,{rows:'district',along:form==='heatmap'?'period':undefined,pickBy:'district'});
+    assert.ok(!c.points.rows.some(r=>r.r===''),`${form}: no row is left without a name`);
+    assert.equal(c.points.rows.filter(r=>r.r==='district blank').length,2,`${form}: the blank rows named`);
+    assert.deepEqual(c.points.order,['district blank','Kambia','Bo'],`${form}: ordered by median with the rest`);
+    assert.ok(c.points.picks.includes('district blank'),`${form}: the blank row can be picked out`);
+    assert.ok(!c.points.rows.some(r=>r.p===''),`${form}: no pick without a name`);
+  }
+});
+
+/** ONE BLANK ROW, HOWEVER IT IS BLANK (review of PR #24, 2026-12-06): "" and "   " are drawn as one row, "district blank",
+ *  so two of them in one month are two marks in one cell, and the heat map says so rather than drawing one over the other. */
+test('a heat map refuses two blank rows in one cell, whether empty or spaces',()=>{
+  const t={kind:'data-table',keys:['district','month'],valueField:'cases',rowCount:2,missingValueCount:0,rows:[
+    {key:{district:'',month:'2024-01'},value:3},{key:{district:'   ',month:'2024-01'},value:4}]};
+  assert.throws(()=>pointChart(t,'heatmap',{rows:'district',along:'month'}),/Two rows share district "district blank" and month "2024-01"/);
+});

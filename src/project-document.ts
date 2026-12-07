@@ -1,6 +1,6 @@
 import type {Workflow} from './types.js';
 import type {Project} from './project.js';
-import {payloadsOf,dehydrateWorkflow,hydrateWorkflow} from './project.js';
+import {payloadsOf,dehydrateWorkflow,hydrateWorkflow,readGalleryMarks,type GalleryMark} from './project.js';
 
 /** A PROJECT AS ONE DOCUMENT: the investigation and every workflow in it.
  *
@@ -100,6 +100,16 @@ export function readProjectDocument(raw:unknown):ProjectDocument{
   if(record.payloads!==undefined&&(!record.payloads||typeof record.payloads!=='object'||Array.isArray(record.payloads)))
     throw new Error('The project document\'s shared data is not a set of payloads by digest.');
   return record as ProjectDocument;
+}
+
+/** THE GALLERY'S MARKS UNDER THE KEYS GIVEN ON IMPORT (review of PR #24, 2026-12-07). A backup keeps them under each
+ *  workflow's key; an import gives every workflow a new one, `keys[i]` for the document's `workflows[i]`, and the marks
+ *  were left behind until each workflow ran again. Read as `validateProject` reads them. */
+export function galleryMarksUnder(document:ProjectDocument,keys:readonly string[]):Record<string,GalleryMark[]>{
+  const was=readGalleryMarks((document.project as {gallery?:unknown}).gallery,document.workflows.map(w=>w.key));
+  const out:Record<string,GalleryMark[]>={};
+  document.workflows.forEach((w,i)=>{const marks=was[w.key];if(marks&&keys[i])out[keys[i]!]=marks;});
+  return out;
 }
 
 /** The payload references a document leaves behind, so the export can say what will not travel. */

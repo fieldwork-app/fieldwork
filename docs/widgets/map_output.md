@@ -1,6 +1,6 @@
 # Map
 
-_Created 2026-10-14 · Updated 2026-12-05_
+_Created 2026-10-14 · Updated 2026-12-06_
 
 **An output widget.** It draws what your workflow produced. It computes nothing, changes
 nothing and decides nothing — if a number looks wrong on the map, the step that produced it is
@@ -52,7 +52,7 @@ You connect what you want drawn. There is no setting that says what kind of map 
    *Credentials* for how to get a key. A static plot draws OpenStreetMap in their place.
 7. **Title it**, and write the source note. Both appear on the map and in its export.
 8. **Run the workflow.** The map appears as a Results tab. **Manage layers…** orders, names and groups the
-   layers it draws.
+   layers it draws. On an interactive map a group is one entry in the layer list: its box switches every layer in it.
 
 ### Reading what you get
 
@@ -363,6 +363,17 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-06 · Hidden layers stay hidden (0.55.1)
+
+The interactive map opens as **Manage layers** says. A layer hidden there was drawn when it was in a group, and a hidden
+line layer was always drawn. A group starts switched on when any of its members is shown; switching it on draws every
+member. A layer's name is listed as written.
+
+### 2026-12-06 · A group switches as one (0.55.0)
+
+A group of layers is one entry in the interactive map's layer list, and its box switches every layer in it, as a group
+of rasters already did. Line layers take their place, name and group from **Manage layers**.
 
 ### 2026-12-06 · Several line layers (0.54.0)
 

@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-05_
+_Created 2026-10-10 · Updated 2026-12-06_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -492,16 +492,47 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      Findings in [243](docs/experiments/243-routes-over-water-from-local-knowledge.md). **Moved to 0.218** (the
      practitioner, 2026-12-06: *"Move 2 and 7 to next batch"*): checking every pin on imagery, and the reports written up
      as authored notes.
-  6. **0.218, worked examples, deeper.** **From 0.217:** each pin in the street networks example checked on imagery, and
-     experiment 243's reports written up as authored notes (humans write them; the example's README lists the citations
-     and facts). **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
+  6. **0.218, worked examples, deeper.** **From 0.217:** each pin in the street networks example checked on imagery
+     (**done 2026-12-06**, [243](docs/experiments/243-routes-over-water-from-local-knowledge.md): four not where their names say, none
+     moved, which is the practitioner's to decide), and
+     experiment 243's reports written up as authored notes (humans write them; the citations and facts are prepared in the
+     example's DATA-NOTES, **2026-12-06**; the notes themselves wait for a person). **The two journeys' map grouped by case** (the practitioner, 2026-12-06: *"we want the interactive map's
+     layers grouped by case so we can click case 1's or case 2's path"*, then *"That map fix can go in 0.218"*): each
+     line layer now holds both cases, so each case's road and straight legs become their own layers, split by the pins'
+     `journey` column, grouped Case one and Case two in Manage layers. The interactive map lists a group's members one by
+     one and switches none as a whole, so one click per case is a change to Map, decided when it is reached. **Two
+     browser tests that race** (Verify on WebKit, 2026-12-05 and 06): `draft-products` clicks Draft while Notes redraws
+     (2 of 3 runs), `rule-editor` presses Run before the page is ready (1 of 3); each repaired from a failing test. **A gallery as a
+     product** (the practitioner, 2026-12-06: *"Perhaps we can have another type of output so we can show visual products
+     - a gallery!"*, *"So publication, report, summary, gallery..."*, then *"Gallery 0.218, story map later"*): a Draft as
+     kind laying out a project's figures only, each with its caption and traced to its workflow; the charts worked
+     example shown through it. Written as an experiment first. *"Summary"* is the surveillance summary Draft as already
+     offers. **The story map** (*"Story map was another render we planned"*; [133](docs/experiments/133-the-planning-stage-and-historical-notes.md),
+     superseded by [141](docs/experiments/141-organising-snows-notes.md)): reopened as an experiment in a later batch. **A timeline**
+     (the practitioner, 2026-12-06: *"Another render is Timeline, like TimelineJS from Knight Labs"*): a later batch
+     with the story map, as an experiment first. [232](docs/experiments/232-terms-looked-up-and-appraised.md)'s time view
+     already noted that TimelineJS tells a story one slide at a time, fits a write-up rather than the analysis, and loads
+     from Knight Lab's servers by default. **A worked example for charts** (the practitioner, 2026-12-04: *"a worked
      example just for visualizations, e.g., vega-lite examples ... This will also help improve and expand the
      repertoire of our chart widget"*): Vega-Lite's example gallery (https://vega.github.io/vega-lite/examples/) as the
      inventory, each kind of chart rebuilt through Chart from a table, and each one Chart cannot draw recorded as a gap
      in Chart's manual page History and closed there. Its datasets' licences checked one by one (vega-datasets gathers
-     sources under different terms), asking before any download. The audit of exercised and unexercised widget features (below); strata in
-     Oswego's, MERS's and Salmonella's own workflows; the Sierra Leone heat map, measles by district and month (below);
-     the Botswana walkthrough; Edit records out of Data quality; Safari's wheel in a detached manual while a dialog is
+     sources under different terms), asking before any download. **Run 2026-12-06**
+     ([244](docs/experiments/244-a-gallery-of-a-projects-figures.md)): 13 workflows from the examples' own data, 19
+     figures, three note defects repaired in Chart 0.28.2. **Published 2026-12-06** (the practitioner: *"Let's create the
+     public repo"*): [example-charts](https://github.com/digital-twin-ph/example-charts), pinned as the seventeenth
+     example; 14 workflows, 19 charts, all nine kinds, built from the examples at their commits by its own script and seen
+     as a gallery in Chromium; Sierra Leone's heat map replaces the one built on the syndromic visits, and South London's
+     comparison chart is named by its title. Open: the print in a half-width chart is 3.7 to 7 px (the practitioner's
+     decision). **Rebuilt as Vega-Lite's gallery** (the practitioner, 2026-12-06: *"We are supposed to reproduce as much of the
+     Vega-lite gallery"*): 27 workflows, one per gallery example, shown on the Notes tab of a project writing towards a
+     gallery; import keeps a project's targets; five inventory rows found to need a missing step are now gaps, and two
+     drawable examples wait for data (done 2026-12-06, [244](docs/experiments/244-a-gallery-of-a-projects-figures.md)). **Gallery marks** (the practitioner, 2026-12-06): Gallery under Writing towards marks what a gallery
+     takes, on the canvas and in the Inspector, kept in the project; Include picks figures in the draft (done
+     2026-12-06, [244](docs/experiments/244-a-gallery-of-a-projects-figures.md)). A gallery across projects reads the marks;
+     laying one out still needs each project's figures kept, not measured. The audit of exercised and unexercised widget features (below); strata in
+     Oswego's, MERS's and Salmonella's own workflows (done 2026-12-06, [237](docs/experiments/237-tests-inside-two-by-two.md)); the Sierra Leone heat map, measles by district and month (below);
+     the Botswana walkthrough (done 2026-12-06: 112 of 112 shares equal, [209](docs/experiments/209-three-population-rasters-and-the-census.md)); Edit records out of Data quality (done 2026-12-06, [214](docs/experiments/214-editing-a-table-inline.md)); Safari's wheel in a detached manual while a dialog is
      open (below). **Synthetic data, explored for a data-quality worked example** (the practitioner, 2026-12-05: *"Add
      that to 0.218 for exploration and incorporation in a data-quality / synthetic data worked example"*; *"Yes to
      synthetic data for 0.218"*). Three sources, explored before one is chosen: what the Docker DHIS2 server's Sierra
@@ -515,7 +546,23 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      same pass: whether an ID's leading zeros survive every step.
   7. **0.219, spatial statistics:** neighbours by queen contiguity, the nearest for islands; global Moran's I and local
      clusters over Rio (item 2 below); experiment 238, the ecological niche model for urban dengue, written before
-     anything is built (item 8 below).
+     anything is built (item 8 below). **Street network against friction surface for immunization microplanning** (the
+     practitioner, 2026-12-06: *"Also potentially we can compare street networks and friction surface in immunization
+     microplanning?"*, then *"Perhaps 0.219 and yes as an experiment"*): the same settlements and facilities timed both
+     ways, Reachable junctions along the streets and Travel time over ground over the Malaria Atlas Project's walking
+     surface, and where the two disagree. Written as an experiment before anything is built; the network source's
+     licence, the surface's and the walking speed stated first; no download without asking. Experiment 231 set the two
+     against each other as alternatives and measured neither. **MeSH beside free text in the literature search** (the
+     practitioner, 2026-12-06: *"For literature workflow is it better to construct search terms using MeSH?"*, then
+     *"Batch MeSH with 0.219"*): a concept's MeSH descriptor beside its free-text terms, searched by Europe PMC and
+     PubMed Central, free text alone for OpenAlex and Crossref; each source's exact query shown before sending, as now.
+     The descriptor chosen from Map terms to vocabulary's Wikidata lookup, where Wikidata records one (how often it does
+     is unchecked). Indexing lags and preprints carry no headings, so free text stays. Recorded with
+     [232](docs/experiments/232-terms-looked-up-and-appraised.md). **Transmission chains in Hagelloch** (the practitioner,
+     2026-12-06: *"Hagelloch also has transmission chains"*, then *"Add it in next batch"*): Hagelloch's built-in chains
+     workflow (`src/hagelloch-example.ts`, 2026-11-09) predates the widget (2026-11-14, built for MERS) and draws its
+     chains without it. A Transmission chains step on its cases, every existing step kept as lab check 43 holds it;
+     its `offspring` checked against the secondary cases Hagelloch counts by hand, and its chains and generations stated.
   8. **0.220, disease models** (*"let's explore our options, go back to experiment"*): experiment 220 reopened with 236
      (item 1 below).
   9. **0.221:** Nigeria's microplanning (item 4 below). **0.222:** London ozone's regression, Snow's deaths per house,
@@ -701,7 +748,7 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   Tanzania and Ireland, mostly from geoBoundaries' simplification. **Done 2026-12-01** (the practitioner chose it): an
   outline still as published has its structure and coordinates checked, and nothing written for a drawn one. **Left:**
   what a study area that crosses the antimeridian does to the steps reading its extent (a box from −180 to 180). **Done 2026-12-04** for the steps that compute from it ([the audit](docs/audits/antimeridian-study-areas.md)); the maps are not.
-- **An audit of widget features exercised and not exercised by the worked examples** (the practitioner, 2026-12-01:
+- **Done 2026-12-06: an audit of widget features exercised and not exercised by the worked examples** (the practitioner, 2026-12-01:
   *"An audit of exercised and unexercised widget features based on existing worked examples. We need to find out why we
   have unexercised features."*). An audit, in `docs/audits/`. What is measured today is coarser: `npm run usage:widgets`
   counts examples per widget, and `examples:uses` lists the widgets each pinned example uses, so a widget used once
@@ -710,18 +757,39 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   pinned project files, and then asks of each unexercised one why: built for a question no example asks, superseded,
   waiting on data, or never asked for. Chart 0.27.0's four forms are one current case: built for the Rio example on
   2026-12-01 and exercised by it alone.
+  **Written** ([the audit](docs/audits/widget-features-exercised.md)): of 465 settings and values in the 36 widgets the
+  16 pinned examples use, 288 are used, 118 are choices no example makes, 29 are defaults no example stores, and 30 are
+  records Fieldwork keeps; 21 widgets in service are in no pinned example, 8 of them used by built-in projects. The
+  heat map is now in two examples (Sierra Leone since 2026-12-06).
+  **Reasons, 2026-12-06** (the practitioner: *"there must have been a recorded reason why they were included or
+  offered. For the exercised options, we can confirm that the reasons for inclusion were met based on use."*): 455 of
+  465 have a recorded reason, 10 none; of the 288 used, 248 meet it, 28 partly, 10 do not, 2 not judged; all 21 unused
+  widgets have one. Findings `features-9` to `features-14`. **Open:** the 10 with no reason are a question for the
+  practitioner. **`features-9` and `features-12` closed the same day:** a step keeps only the settings its form reads
+  (`src/unread-settings.ts`; `tests/examples-keep-only-read-settings.test.mjs`), the healthsites conversion no longer
+  stands in `PHL`, and six examples were rebuilt; both literature examples decide and class a few works, one type a
+  work in the journals example and any number in DR Congo Ebola. **Open:** the drafted decisions and classes, for the
+  practitioner's review.
 - **Later: the sibling repositories under fieldwork-app** (the practitioner, 2026-12-01: *"Leave siblings for now, we
   will do that later."*). The Validation Lab, the Ontology viewer and the example repositories are still under
   digital-twin-ph, and their Pages addresses work. Moving them breaks every `digital-twin-ph.github.io` link, since GitHub
   redirects repositories but not Pages: in the code, the docs, the examples, the Lab's pins and the address check's list.
-- **Next batch: a heat map of measles by district and month in the Sierra Leone example** (the practitioner, 2026-12-01:
+- **Done 2026-12-06: a heat map of measles by district and month in the Sierra Leone example** (the practitioner, 2026-12-01:
   *"Add for next batch."*). Total within groups counting cases by `Residential District` and onset month, drawn by
   Chart's heat map (0.27.0), a district picked out by a click. Its data are semi-synthetic, so what it shows is not a
   finding.
-- **In Safari, a detached manual does not scroll by the wheel while a dialog is open** (found 2026-12-01, fixing
+  **Built** as the example's fifth workflow, "Which districts had cases, and when?", at example commit `f3c5fa0`, pinned
+  in `widgets/examples.json` (workflow count 5). Run on this batch's build: 1,020 cells, cases with no residential district
+  drawn as their own row, "Residential District blank". The first run counted ages, not cases (Cases by period weighted
+  by the table's value column, "Age (years)"); Select rows on onset 2019 to 2023 and Total within groups' count before it
+  fix that. **Open:** the example's `manual.json` walks the first four workflows only; the fifth has no walkthrough yet.
+- **Done 2026-12-06: in Safari, a detached manual does not scroll by the wheel while a dialog is open** (found 2026-12-01, fixing
   Credentials beside its manual). While a modal is open the panel is moved inside it (`placeManualFloat`, app.ts); in
   WebKit the wheel over it then scrolls nothing, where Chromium scrolls it. With no dialog open it scrolls in both.
   Measured in Playwright's WebKit, not yet in Safari itself.
+  **Already fixed** by showing the panel as a popover above the dialog (2026-12-02). `tests/a-detached-manual-scrolls-over-a-dialog.browser.mjs`
+  holds it: it passes on both engines, and fails on WebKit alone with the popover taken away, as the defect was found.
+  Not checked in Safari itself.
 - **Done in part 2026-12-04 in 0.214. Sample a raster reads three files where one is read** (the practitioner, 2026-12-01: *"Sample a raster here is
   slow. Does this already run in a Rust GIS kernel?"*). It does: terrio decodes every cell (experiment 221). The time is
   the network: 2,891 MODIS files at about 0.5 s each, measured at 48 files (experiment 182), with Chrome's six

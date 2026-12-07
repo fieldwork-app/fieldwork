@@ -1,6 +1,6 @@
 # 214 · Editing a table's values inline, in Data quality
 
-_Created 2026-11-14 · Updated 2026-11-29_
+_Created 2026-11-14 · Updated 2026-12-06_
 
 **Status:** validated. Built 2026-11-14 in 0.114.0 (Tabular data 0.11.0, Point data 0.8.0); the practitioner has used the
 inline edit in their own work (2026-11-21), the observation this record was waiting on.
@@ -88,6 +88,21 @@ records…**, with a record added and a record removed as versioned edits beside
 CSV** writing the table with its edits applied, wide, as a new file. Data quality keeps showing what is wrong and
 where, and links to the edit. Decided: *"For edit records move edit out of data quality"*, for 0.210. Adding and
 removing records were *Not in this experiment* when it was validated; they are now its next step.
+
+**Built 2026-12-06, 0.218** (Tabular data 0.27.0, Point data 0.21.0). **Edit records…** is a dialog of its own
+(`src/edit-records-ui.ts`), opened from the Inspector and from Data quality, which lost its Records and Edits tabs and
+gained a button to it. A record added is kept as `added V`, V the version that added it, and a record removed names the
+values it held; every row keeps its id when others are added or removed, so a later edit still finds its row
+(`applyTableEdits` returns the ids). In a wide table, adding a subject writes a stored row for each column, together in
+one change, and removing one removes every stored row behind it; adding is offered only where one key names a subject.
+Point data edits values only: a point needs a place, which adding a record does not ask for. The run states each as
+`fw:RecordAdded` or `fw:RecordRemoved` with its values (ontology: `fw:RecordEdit` above all three). **Download as CSV**
+writes the records as shown, wide where the file was, an unknown value left empty.
+
+Tests: `tests/records-added-and-removed.test.mjs` (7, the log and its replay, a stale removal, the sentence and facts,
+the CSV) and `tests/records-added-and-removed.browser.mjs` (a county added and one removed in a wide file, the CSV, the
+run and its receipt), with `table-edit`, `table-list` and `wide-in-every-view` moved to the dialog; all pass on Chromium
+and WebKit.
 
 ## What this does not establish
 

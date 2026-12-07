@@ -63,3 +63,35 @@ test('bars of an ordinal column in its declared order, each code with its meanin
   const found=declaredUpstream(nodes,edges,'chart');
   assert.deepEqual(Object.keys(found),['class'],'accepted declarations only, found two steps up');
 });
+
+// THE NAME OF THE FORM DRAWN (the practitioner, 2026-12-06, of the gallery on Notes: "It lacks the name and type of
+// chart"). One answer for the Inspector's Draw and for the gallery, so the two cannot disagree.
+test('the form a chart is drawn as is named as Draw names it',async()=>{
+  const {chartFormOf,chartFormName}=await import('../build/chart-proposals.js');
+  assert.equal(chartFormOf({},false),'bars');
+  assert.equal(chartFormOf({figure:'pyramid'},false),'pyramid');
+  assert.equal(chartFormOf({figure:'xy'},false),'xy');
+  assert.equal(chartFormOf({},true),'curve');
+  assert.equal(chartFormOf({figure:'stacked'},true),'stacked');
+  assert.equal(chartFormOf({figure:'pyramid'},true),'curve','a case series is drawn as a curve unless stacked or together');
+  // As the run draws it (run-outputs.ts): a form drawing every row is drawn whatever arrived, a case series included.
+  assert.equal(chartFormOf({figure:'heatmap'},true),'heatmap');
+  assert.equal(chartFormName({mark:'line'},true),'Epidemic curve, drawn as a line');
+  assert.equal(chartFormName({},false),'Bars');
+  assert.equal(chartFormName({mark:'line'},false),'Bars, drawn as a line');
+  assert.equal(chartFormName({mark:'point'},false),'Bars, drawn as dots');
+  assert.equal(chartFormName({},false,{interval:true}),'An estimate with its interval');
+  assert.equal(chartFormName({},true),'Epidemic curve');
+  assert.equal(chartFormName({figure:'series'},true),'Series together');
+  assert.equal(chartFormName({figure:'heatmap'},false),'Heat map');
+  assert.equal(chartFormName({figure:'xy'},false),'Two numbers against each other');
+  assert.equal(chartFormName({figure:'strip'},false),'Range of each');
+  assert.equal(chartFormName({figure:'dots'},false),'Every value through time');
+  assert.equal(chartFormName({figure:'tree'},false),'Transmission tree');
+});
+test('every form Draw proposes is named as the gallery names it',async()=>{
+  const {CHART_FORM_NAMES}=await import('../build/chart-proposals.js');
+  const table={keys:['area','age','sex','date','n'],rows:[{key:{area:'A',age:'0-4',sex:'F',date:'2026-01-01',n:'2'},value:1}]};
+  const all=[{kind:'series',splitBy:'x'},{kind:'table',table}].flatMap(a=>proposeChartForms(a));
+  for(const p of all)assert.equal(p.name,CHART_FORM_NAMES[p.form],p.form);
+});

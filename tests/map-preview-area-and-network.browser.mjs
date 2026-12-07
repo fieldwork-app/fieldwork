@@ -1,4 +1,5 @@
 import {test,expect} from './fixtures.mjs';
+import {importWorkflow} from './import-workflow.mjs';
 import {blankWorkflow} from '../build/study-area.js';
 import {collectPageErrors} from './page-errors.mjs';
 
@@ -26,7 +27,7 @@ test('Configure…\'s preview draws a study area and a street network together',
   w.edges=[{id:'e1',from:'area',to:'net',port:'area'},{id:'e2',from:'net',to:'map',port:'network'},{id:'e3',from:'area',to:'map',port:'area'}];
   await page.goto('/');await page.evaluate(()=>localStorage.clear());
   await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
-  await page.locator('#workflow-file').setInputFiles({name:'box.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(w))});
+  await importWorkflow(page,w,'box.json');
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
   await page.locator('[data-view="workflow"]').click();

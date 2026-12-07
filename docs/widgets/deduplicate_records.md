@@ -1,6 +1,6 @@
 # Deduplicate records
 
-_Created 2026-10-21 · Updated 2026-12-05_
+_Created 2026-10-21 · Updated 2026-12-06_
 
 **A comparison.** It finds records that are the same thing entered more than once: rows of one table, such as the
 works a literature search returns, or points from two or more sources that are the same place. It merges the pairs
@@ -124,6 +124,13 @@ similarity. A figure that reports a deduplicated count can therefore say what pr
   only way to know is to look at the pairs it offers.
 
 ## History
+
+### 2026-12-06 · Only the settings its form reads (0.7.0)
+
+A step comparing a table keeps no name field, distances or match thresholds, which only points use; a step comparing
+points keeps no blocking or compared columns; and with exact names, no fuzzy threshold is kept. A workflow saved with
+them opens without them, and the run says the same as before. Changing the form starts the other form's settings from
+their defaults.
 
 ### 2026-12-05 · Renamed Deduplicate records (0.6.0)
 

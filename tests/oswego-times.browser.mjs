@@ -64,7 +64,8 @@ test('Oswego by the hour, the hours from the meal, who fell ill, and the vanilla
   // Was it the vanilla ice cream?
   await run(page,'Was it the vanilla ice cream?');
   await page.locator('[data-view="results"]').click();
-  await page.getByRole('tab',{name:'Vanilla ice cream and illness'}).click();
+  // THE WHOLE NAME: since 2026-12-06 the workflow also holds "Vanilla ice cream and illness, within sex".
+  await page.getByRole('tab',{name:/^\W*Vanilla ice cream and illness$/}).click();
   await expect(main).toContainText('5.57');
   await page.getByRole('tab',{name:'The ill who did not eat vanilla ice cream'}).click();
   await expect(main.locator('tbody tr')).toHaveCount(3);

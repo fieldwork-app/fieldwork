@@ -1,3 +1,4 @@
+import {dropUnreadSettings} from './unread-settings.js';
 import {validatePresentation} from './table-presentation.js';
 import {carried} from './carried.js';
 import {keptSearchProblem} from './literature-sources.js';
@@ -34,7 +35,7 @@ import {validateClipOptions} from './raster.js';
 import {projectFiles} from './project-files.js';
 import type {RasterGrid} from './raster.js';
 import type {ChartSummary} from './results.js';
-import {chartRenderer} from './chart-vega.js';
+import {chartRenderer,drawnSeries} from './chart-vega.js';
 import {mapSpecificationFacts} from './map-communication.js';
 import {assertProjectManifest,syncProjectManifest} from './project-manifest.js';
 import {migrateOutputNodes} from './output-contract.js';
@@ -814,6 +815,8 @@ export function validateWorkflow(raw:unknown):Workflow {
   migrateGroupTableNulls(w);
   migrateSurveillanceDesign(w);
   shortenMadeIds(w,given);
+  // SETTINGS THE STEP'S FORM NEVER READS are not kept (features-9, 2026-12-06), after every migration has run.
+  for(const n of w.nodes)if(n&&isRecord(n.params))dropUnreadSettings(n);
   // Every migration above has run, so a node still naming a retired widget is one that cannot be
   // migrated — and the practitioner's rule is that such a workflow ceases to work, naming the
   // widget. It used to fail further down as "Incompatible node connection", which told a reader
@@ -1589,7 +1592,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
     }
     if(node.type==='chart_output'&&isRecord(value)&&(value as {chart?:ChartSummary}).chart){
       const chart=(value as {chart:ChartSummary}).chart;
-      const described=chartDescriptionNote(chart,node.params.label,node.id,node.params.figure==='pyramid'||node.params.figure==='stacked'?node.params.figure:chartRenderer(node.params)==='vega-lite'?node.params.mark??'bar':'bar');
+      const described=chartDescriptionNote(chart,node.params.label,node.id,node.params.figure==='pyramid'||node.params.figure==='stacked'?node.params.figure:chartRenderer(node.params)==='vega-lite'?node.params.mark??'bar':'bar',drawnSeries(chart,node.params));
       const note=described&&{...described,section:figureSection(node.params,node.type)};
       if(!inWriteUp(node.params))withArtifact(receipts,runId,node.id,{kind:'chart',barCount:chart.bins.length,leftOut:true});
       else if(note){machined[node.id]=[note];withNote(receipts,runId,node.id,[note]);

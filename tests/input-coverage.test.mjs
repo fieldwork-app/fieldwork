@@ -75,7 +75,9 @@ test('attribute data types and value sets validate values, defaults and imported
 });
 test('pin ID strategy is optional for older workflows and rejects unsupported generation modes',()=>{
   const w=clipExercise();assert.doesNotThrow(()=>validateWorkflow(w));
-  for(const strategy of ['uuid','sequential']){w.nodes[1].params.pinIdStrategy=strategy;assert.equal(validateWorkflow(w).nodes[1].params.pinIdStrategy,strategy);}
+  w.nodes[1].params.pinIdStrategy='uuid';assert.equal(validateWorkflow(w).nodes[1].params.pinIdStrategy,'uuid');
+  // SEQUENTIAL IS WHAT AN ABSENT SETTING MEANS, so it is not kept as if chosen (features-9, 2026-12-06).
+  w.nodes[1].params.pinIdStrategy='sequential';assert.equal(validateWorkflow(w).nodes[1].params.pinIdStrategy,undefined);
   w.nodes[1].params.pinIdStrategy='replace-existing';assert.throws(()=>validateWorkflow(w),/identifiers for new pins/);
 });
 

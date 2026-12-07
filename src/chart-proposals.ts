@@ -10,9 +10,29 @@ import type {Scale} from './column-metadata.js';
 /** What the sources declared each column to be (experiment 211), read before the values. */
 type Scales=Record<string,{scale?:Scale}>;
 
-import {pointProposals} from './chart-points.js';
+import {pointProposals,isPointForm} from './chart-points.js';
 export type ChartForm='bars'|'pyramid'|'tree'|'curve'|'stacked'|'series'|import('./chart-points.js').PointForm;
 export interface ChartProposal {form:ChartForm; question:string; name:string; because:string; fits:boolean}
+
+/** EACH FORM'S NAME, as Draw lists it. The proposals below use these names, and a test holds them to it. */
+export const CHART_FORM_NAMES:Record<ChartForm,string>={bars:'Bars',curve:'Epidemic curve',stacked:'Stacked epidemic curve',
+  series:'Series together',tree:'Transmission tree',pyramid:'Population pyramid',dots:'Every value through time',
+  strip:'Range of each',heatmap:'Heat map',xy:'Two numbers against each other'};
+/** THE FORM A CHART IS DRAWN AS, from its settings, as the run draws it: a form drawing every row whatever arrived; a
+ *  case series otherwise a curve unless stacked or drawn together; any other table bars unless another form is chosen. */
+export const chartFormOf=(params:{figure?:string},fromCaseSeries:boolean):ChartForm=>isPointForm(params.figure)?params.figure
+  :fromCaseSeries?(params.figure==='stacked'||params.figure==='series'?params.figure:'curve')
+  :(params.figure==='tree'||params.figure==='pyramid'||params.figure==='series'?params.figure:'bars');
+/** THE NAME OF WHAT IS DRAWN, for a reader who sees the figure without its Inspector (the practitioner, 2026-12-06, of the
+ *  gallery: "It lacks the name and type of chart"). Bars drawn as dots or a line say so; bars carrying an interval are an
+ *  estimate with its interval, which is what Chart draws for them. */
+export function chartFormName(params:{figure?:string;mark?:string},fromCaseSeries:boolean,drawn?:{interval?:boolean}):string{
+  const form=chartFormOf(params,fromCaseSeries);
+  if(form==='bars'&&drawn?.interval)return 'An estimate with its interval';
+  const name=CHART_FORM_NAMES[form];
+  if(form!=='bars'&&form!=='curve')return name;
+  return params.mark==='line'?`${name}, drawn as a line`:params.mark==='point'?`${name}, drawn as dots`:name;
+}
 export type ChartArrival=
   |{kind:'series'; splitBy?:string}
   |{kind:'polygons'}

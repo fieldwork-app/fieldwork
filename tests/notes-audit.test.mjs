@@ -42,3 +42,11 @@ test('written and not planned, and notes the target does not use, are listed apa
   assert.match(html,/role="img" aria-label="\d+ of \d+ parts written"/);
   assert.match(html,/1 named but not read/);
 });
+
+test('a gallery has no parts to write, so the Notes audit is not offered for it',async()=>{
+  // Review of PR #24, 2026-12-06: Gallery under Writing towards showed "0 of 0 parts written for Gallery" and listed every
+  // note as one it does not use.
+  const {auditableTargets}=await import('../build/notes-audit.js');
+  assert.deepEqual(auditableTargets(['publication','gallery']),[{id:'publication',label:'Publication'}]);
+  assert.deepEqual(auditableTargets(['gallery']),[]);
+});

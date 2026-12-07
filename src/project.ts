@@ -51,6 +51,22 @@ import hagellochNotes from '../examples/hagelloch-1861/notes.json';
  *  over from before this knows neither when it changed nor whether it was ever exported, and the
  *  honest reading of that is NEVER EXPORTED. Saying "backed up" of a project whose export nobody
  *  recorded would be the interface making a promise the data cannot keep. */
+/** A STEP A GALLERY TAKES: the step, what its figure is, and its name when the mark was made. */
+export interface GalleryMark {node:string; figure:'chart'|'map'|'image'; label?:string}
+const GALLERY_FIGURES=['chart','map','image'] as const;
+/** Marks read as targets are: a workflow the project does not list, or a mark that cannot be read, is dropped. */
+export function readGalleryMarks(raw:unknown,workflows:readonly string[]):Record<string,GalleryMark[]>{
+  if(!isRecord(raw))return {};
+  const out:Record<string,GalleryMark[]>={};
+  for(const [key,list] of Object.entries(raw as Record<string,unknown>)){
+    if(!workflows.includes(key)||!Array.isArray(list))continue;
+    const marks=list.filter((m):m is GalleryMark=>isRecord(m)&&typeof m.node==='string'&&!!m.node
+      &&(GALLERY_FIGURES as readonly unknown[]).includes(m.figure)&&(m.label===undefined||typeof m.label==='string'))
+      .map(m=>({node:m.node,figure:m.figure,...(m.label?{label:m.label}:{})}));
+    if(marks.length)out[key]=marks;
+  }
+  return out;
+}
 export interface Project {
   schema:'fieldwork/project/2'; id:string; name:string; subject:string; workflows:string[];
   /** When any workflow in it last changed. Absent on a project carried over. */
@@ -88,6 +104,10 @@ export interface Project {
   /** WHAT THE PROJECT IS WRITING TOWARDS (experiment 202, Stage A): the publication or declared formats, by id, chosen
    *  with its question. Absent means not chosen yet, which is allowed: the outline appears once one is named. */
   targets?:string[];
+  /** WHAT A GALLERY TAKES FROM EACH WORKFLOW, by workflow key (experiment 244; the practitioner, 2026-12-06): each step
+   *  whose figure is a chart or a map in the write-up, and each placed image an input brings in. Worked out from each
+   *  run and kept here, so a gallery within the project and one across projects find them without running anything. */
+  gallery?:Record<string,GalleryMark[]>;
   /** THE PLAN (experiment 202, 2026-11-18): what each part of the outline will hold, kept beside the notes and never
    *  rendered. See `src/plan.ts`. */
   plan?:import('./plan.js').Plan;
@@ -258,9 +278,12 @@ export const PUBLICATION_PARTS=['title','affiliations','background','methods','r
  *  chosen; a surveillance report's or a sit rep's own parts under their kind's name; a figure's width and place per
  *  product and note. Until these were listed here, reading a project dropped them, so a figure set beside another lost
  *  its setting the moment a second one was set. */
+/** THE KINDS A PROJECT KEEPS: the publication, the gallery (experiment 244) and each declared format. The same kinds as
+ *  Draft as offers (`PRODUCT_KINDS` in src/publication.ts), which tests/project-conversion.test.mjs holds them to. */
+const keptKinds=()=>['publication','gallery',...REPORT_FORMATS.formats.map(f=>f.id)];
 export function isPublicationEntry(key:string,value:string):boolean{
   if(PUBLICATION_PARTS.includes(key))return true;
-  const formats=['publication',...REPORT_FORMATS.formats.map(f=>f.id)];
+  const formats=keptKinds();
   if(key==='kind')return formats.includes(value);
   const layout=/^layout:([a-z-]+):(.{1,200})$/.exec(key);
   if(layout)return formats.includes(layout[1]!)&&/^(full|half|third)\|(line|beside|left|right|out)$/.test(value);
@@ -301,9 +324,10 @@ export function validateProject(raw:unknown):Project{
   // Each part a string of its own, kept as written and whole (0.213: a part past 20,000 characters was left out on
   // reading); anything else is dropped, never coerced.
   // Targets named, kept only where they are the publication or a declared format, each once, in the order given.
-  const known=['publication',...REPORT_FORMATS.formats.map(f=>f.id)];
+  const known=keptKinds();
   // The plan, read as notes are: a part that cannot be read is dropped, never coerced.
   const plan=readPlan(raw.plan);
+  const gallery=readGalleryMarks(raw.gallery,Array.isArray(raw.workflows)?(raw.workflows as unknown[]).filter((k):k is string=>typeof k==='string'):[]);
   const targets=Array.isArray(raw.targets)?[...new Set((raw.targets as unknown[]).filter((t):t is string=>typeof t==='string'&&known.includes(t)))]:[];
   const publication:Record<string,string>=isRecord(raw.publication)?Object.fromEntries(Object.entries(raw.publication as Record<string,unknown>)
     .filter(([key,value])=>typeof value==='string'&&isPublicationEntry(key,value)&&value.trim()) as [string,string][]):{};
@@ -313,7 +337,7 @@ export function validateProject(raw:unknown):Project{
     ...(notes.length?{notes}:{}),...(authors.length?{authors}:{}),
     ...(createdAt?{createdAt}:{}),...(repository?{repository}:{}),...(dictionaries.length?{dictionaries}:{}),
     ...(Object.keys(publication).length?{publication}:{}),
-    ...(targets.length?{targets}:{}),...(members.length?{members}:{}),...(plan?{plan}:{})};
+    ...(targets.length?{targets}:{}),...(Object.keys(gallery).length?{gallery}:{}),...(members.length?{members}:{}),...(plan?{plan}:{})};
 }
 
 /** The input widgets whose payload two workflows can genuinely share.

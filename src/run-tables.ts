@@ -2,6 +2,7 @@
  *  out of `executeWorkflow` on 2026-11-25 (code review), one function per step type, each given the run's context
  *  rather than reaching into the executor. The text of each step is as it stood in the switch; a step that ended
  *  there now returns its value. */
+import {dedupPointSettings} from './unread-settings.js';
 import {appendPort,appendSentence,appendTableCount,appendTables} from './append-rows.js';
 import {deduplicatePoints,deduplicateReceipt,type DeduplicateResult,deduplicateTableReceipt} from './deduplicate-points.js';
 import {deduplicateTable} from './deduplicate-table.js';
@@ -238,7 +239,7 @@ export async function runDeduplicatePoints(ctx:StepContext<'deduplicate_records'
     if(table?.kind!=='data-table')throw new Error('Connect a table: this step compares its rows.');
     const from=workflow.edges.find(e=>e.to===node.id&&e.port==='records')?.from??node.id;
     const label=String(workflow.nodes.find(n=>n.id===from)?.params.label||'Table');
-    const linked=deduplicateTable(table,from,label,node.params,node.params.decisions);
+    const linked=deduplicateTable(table,from,label,{...node.params,fuzzyThreshold:dedupPointSettings(node.params).fuzzyThreshold},node.params.decisions);
     linkages[node.id]=linked as unknown as DeduplicateResult;
     value=linked.table as unknown as DisplayValue;
     receipts.push(deduplicateTableReceipt(node,linked,runId,from));
@@ -246,7 +247,7 @@ export async function runDeduplicatePoints(ctx:StepContext<'deduplicate_records'
   }
   const layers=pointInputs().layers;
   if(layers.length<2)throw new Error('Deduplication compares records ACROSS sources, so it needs at least two point layers.');
-  const linked=deduplicatePoints(layers,node.params,node.params.decisions);
+  const linked=deduplicatePoints(layers,dedupPointSettings(node.params),node.params.decisions);
   linkages[node.id]=linked;
   value={...linked.collection,sourceNodeId:node.id,sourceKind:'input-points',
     sourceInfo:{format:'deduplicated-points',

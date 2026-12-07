@@ -7,7 +7,7 @@ import {collectPageErrors} from './page-errors.mjs';
  *  showed it long or offered to "always show it wide" as though nobody had said. The file's own columns, every time. */
 const csv='county,total,male,female\nAlpha,100,48,52\nBeta,200,99,101\nGamma,50,24,26\n';
 
-test('a wide CSV keeps its own columns in Data quality and in Quick look',async({page})=>{
+test('a wide CSV keeps its own columns in Edit records and in Quick look',async({page})=>{
   const errors=collectPageErrors(page);
   await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
   await page.locator('[data-view="workflow"]').click();
@@ -28,9 +28,9 @@ test('a wide CSV keeps its own columns in Data quality and in Quick look',async(
   await expect(node).toContainText('3 records');
   await expect(node).not.toContainText('9 rows');
   await expect(node).not.toContainText('key columns');
-  // DATA QUALITY'S RECORDS: the file's columns, not measure and value.
-  await page.locator('#table-quality').click();
-  const quality=page.locator('#data-quality');
+  // EDIT RECORDS: the file's columns, not measure and value.
+  await page.locator('#table-edit-records').click();
+  const quality=page.locator('#edit-records');
   await quality.getByRole('tab',{name:/Records/}).click();
   const columns=await quality.locator('[data-edit-record="row 1"]').evaluateAll(cells=>cells.map(c=>c.dataset.editColumn));
   expect(columns).toEqual(['county','total','male','female']);
