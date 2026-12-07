@@ -22,7 +22,7 @@ export const CHART_FORM_NAMES:Record<ChartForm,string>={bars:'Bars',curve:'Epide
  *  case series otherwise a curve unless stacked or drawn together; any other table bars unless another form is chosen. */
 export const chartFormOf=(params:{figure?:string},fromCaseSeries:boolean):ChartForm=>isPointForm(params.figure)?params.figure
   :fromCaseSeries?(params.figure==='stacked'||params.figure==='series'?params.figure:'curve')
-  :(params.figure==='tree'||params.figure==='pyramid'||params.figure==='series'||isPointForm(params.figure)?params.figure as ChartForm:'bars');
+  :(params.figure==='tree'||params.figure==='pyramid'||params.figure==='series'?params.figure:'bars');
 /** THE NAME OF WHAT IS DRAWN, for a reader who sees the figure without its Inspector (the practitioner, 2026-12-06, of the
  *  gallery: "It lacks the name and type of chart"). Bars drawn as dots or a line say so; bars carrying an interval are an
  *  estimate with its interval, which is what Chart draws for them. */

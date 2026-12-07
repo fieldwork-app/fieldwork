@@ -43,3 +43,40 @@ test('a draft shows each embedded picture from an object URL, not as text in the
   expect(after).toEqual(before);
   expect(errors).toEqual([]);
 });
+
+/* THE NOTES TAB, TOO (review of PR #24, 2026-12-07). Once the run finished, the Notes tab drew Snow's Map 2 as base64
+ * text, and on Verify on WebKit the next click waited past 15 s (outline, write-up-is-the-projects, draft-products and
+ * this file, on every run). */
+test('the Notes tab shows each embedded picture from an object URL, not as text in the page',async({page})=>{
+  test.skip(!!skip,skip);test.setTimeout(400000);
+  const errors=collectPageErrors(page);
+  await page.setViewportSize({width:1300,height:1600});
+  await page.route(/raw\.githubusercontent\.com\/digital-twin-ph\/example-1855-cholera-south-london\/[0-9a-f]{40}\//,route=>{
+    const path=new URL(route.request().url()).pathname.split('/').slice(4).join('/');
+    route.fulfill({status:200,body:readFileSync(new URL(path,REPO)),headers:{'access-control-allow-origin':'*'}});});
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');
+  await expect(page.locator('html[data-ready="true"]')).toHaveCount(1,{timeout:30000});
+  await page.locator('[data-view="project"]').click();
+  await page.locator('[data-open-example="urn:fieldwork:example:south-london-1854"]').click();
+  await expect(page.locator('[data-example-status="urn:fieldwork:example:south-london-1854"]')).toContainText('digest matched',{timeout:30000});
+  await page.locator('[data-view="notes"]').click();
+  const pending=page.locator('[data-run-pending]');
+  if(await pending.count()){await pending.click();await expect(page.locator('.toast').last()).toContainText('ran',{timeout:300000});}
+  await page.locator('[data-view="notes"]').click();
+  const view=page.locator('#notes-view');
+  await expect(view.locator('svg image').first()).toBeAttached({timeout:60000});
+  const seen=await view.evaluate(v=>({inline:(v.innerHTML.match(/data:image\//g)||[]).length,
+    objects:[...v.querySelectorAll('image,img')].map(i=>i.getAttribute('href')??i.getAttribute('src')??'').filter(h=>h.startsWith('blob:')).length}));
+  expect(seen.inline,'no picture held as text in the page').toBe(0);
+  expect(seen.objects,'the pictures are still there, from object URLs').toBeGreaterThan(0);
+  // CLOSING THE DRAFT DOES NOT TAKE THEM FROM THE NOTES TAB.
+  await page.locator('[data-publication]').click();
+  await expect(page.locator('#publication-view .publication-page')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#publication-view')).toBeHidden();
+  const live=await view.evaluate(async v=>{const hrefs=[...new Set([...v.querySelectorAll('image')].map(i=>i.getAttribute('href')??'').filter(h=>h.startsWith('blob:')))];
+    return (await Promise.all(hrefs.map(h=>fetch(h).then(r=>r.ok,()=>false)))).every(Boolean);});
+  expect(live,'every picture on the Notes tab still loads').toBe(true);
+  expect(errors).toEqual([]);
+});

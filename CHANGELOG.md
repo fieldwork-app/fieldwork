@@ -27,8 +27,10 @@ shown in a local build is not a claim that it has been published.
   towards, Notes opens on the gallery, with **Gallery** and **Notes** to switch between it and the notes.
 - **Each figure in a gallery is named, with its type.** Over each chart, its name and the form it is drawn as, as
   **Draw** names it; over each map, its name and *Map* (Chart 0.28.4).
-- **An imported project keeps what it writes towards**, its publication's parts and its plan. They had been dropped, so
-  a fetched gallery project opened as a publication.
+- **An imported project keeps what it writes towards**, its publication's parts, its plan and which steps its gallery
+  takes. They had been dropped, so a fetched gallery project opened as a publication.
+- **The Notes tab opens quickly once South London has run.** It held Snow's Map 2 as text, 124 MB of it; now each
+  picture is held once, as in Draft, and closing Draft no longer takes pictures from the Notes tab.
 - **The charts worked example reproduces Vega-Lite's gallery.** One workflow for each of 27 gallery examples, named after
   it and built from a worked example's own steps; it opens as a gallery.
 - **A bar below zero is drawn inside the plot.** It had been drawn below the plot, or over the labels when horizontal.

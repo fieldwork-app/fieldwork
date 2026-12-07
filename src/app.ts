@@ -1,5 +1,5 @@
 // THE KERNEL, loaded before anything runs, so code shared with workers finds the page's instance (kernel-handle.ts).
-import {withObjectUrls,releaseObjectUrls} from './object-urls.js';
+import {withObjectUrls,releaseObjectUrls,objectUrlsIn} from './object-urls.js';
 import './kernel.js';
 import {metresEast} from './earth.js';
 import {MAX_GROUND_LAYERS,groundPort,isGroundPort,linesPort} from './core.js';
@@ -191,7 +191,7 @@ import {initTheme,applyTheme,saveThemePreference,isThemePreference} from './them
 import {previewArea,prepareRasterPreview,rasterOfNode} from './raster-preview.js';
 import {polygonInspector,type PolygonKit} from './polygon-input-ui.js';
 import {contentHash} from './project-files.js';
-import {projectDocument,readProjectDocument,workflowOfProject,unbundledReferences,PROJECT_DOCUMENT_SCHEMA} from './project-document.js';
+import {projectDocument,readProjectDocument,workflowOfProject,galleryMarksUnder,unbundledReferences,PROJECT_DOCUMENT_SCHEMA} from './project-document.js';
 import {openPackageDialog} from './package-ui.js';
 import {syncProjectManifest} from './project-manifest.js';
 import {type GalleryMark,withDictionary,BUILT_IN_PROJECTS,WORKFLOW_LABELS,projectOfWorkflow,projectById,siblingAreas,newProject,validateProject,siblingInputs,payloadDigest,tableDataKey,dataPayloadKey,INLINE_DATA_LIMIT,areaPayloadKey,searchPayloadKey,appraisalPayloadKey,payloadsOf,heldPayloadsOf,reconcilePayloadRefs,assignPayloadRefs,dehydrateWorkflow,hydrateWorkflow,projectSafety,unexportedWork,exportPredatesWork,type Project,type ProjectWork} from './project.js';
@@ -5636,7 +5636,9 @@ function renderNotesView(){
   // THE WORKS THIS PROJECT CITES, assembled from the entries rather than stored beside them.
   const references=referenceList(entries.map(e=>
     ({workflowName:e.workflowName,machined:e.machined,derived:e.derived})),[...(project?.notes||[]),...entries.flatMap(e=>e.kept??[])] as Note[]);
-  $('#notes-view').innerHTML=notesPanel(project?.notes||[],machined,
+  // PICTURES FROM OBJECT URLS, AS IN THE DRAFT (review of PR #24, 2026-12-07): once South London's run finished, this
+  // view drew Snow's Map 2 as base64 text, 42 pictures of it, and on Verify on WebKit the next click waited past 15 s.
+  $('#notes-view').innerHTML=withObjectUrls(notesPanel(project?.notes||[],machined,
     labelOf,esc,derived,sourceOf,
     // AND HOW MANY THERE ARE AT ALL, so the control can tell a project whose workflows have all
     // run from a workflow that is in no project. 0 is the second of those, not the first.
@@ -5644,7 +5646,7 @@ function renderNotesView(){
     figureOf,references,exampleLinksBlock(onlineLinks(project),esc),
     // THE DRAFTS OFFERED ARE THE TARGETS CHOSEN, as stored now.
     ((project&&readProjects().find(p=>p.id===project.id)?.targets)??project?.targets??[])
-      .map(id=>({kind:id,label:TARGETS.find(t=>t.id===id)?.label??id})));
+      .map(id=>({kind:id,label:TARGETS.find(t=>t.id===id)?.label??id}))),'notes');
   // THE OUTLINE OF WHAT THE PROJECT IS WRITING TOWARDS (experiment 202, Stage A), above the notes it is filled from.
   {const stored=project&&readProjects().find(p=>p.id===project.id);
    const targets=stored?.targets??project?.targets??[];
@@ -5722,10 +5724,13 @@ function renderNotesView(){
      const choose=(which:'gallery'|'notes',label:string)=>
        `<button type="button" class="button small" data-notes-show="${which}" aria-pressed="${showing===which}">${label}</button>`;
      head?.insertAdjacentHTML('afterend',`<div class="notes-show" role="group" aria-label="Show">${choose('gallery','Gallery')}${choose('notes','Notes')}</div>`
-       +`<section class="notes-gallery"${showing==='gallery'?'':' hidden'}>${withObjectUrls(publicationParts({...draftInput(GALLERY),writable:false},esc).html)}</section>`);
+       // BUILT ONLY WHILE IT SHOWS (review of PR #24): a switch draws Notes again.
+       +(showing==='gallery'?`<section class="notes-gallery">${withObjectUrls(publicationParts({...draftInput(GALLERY),writable:false},esc).html,'notes')}</section>`:''));
      for(const part of document.querySelectorAll<HTMLElement>('#notes-view .notes-part'))part.hidden=showing==='gallery';
      for(const b of document.querySelectorAll<HTMLButtonElement>('#notes-view [data-notes-show]'))
        b.onclick=()=>{notesShowing.set(project!.id,b.dataset.notesShow as 'gallery'|'notes');renderNotesView();};}}
+  // WHAT NOTES NO LONGER SHOWS IS LET GO, a picture the draft still shows kept for it.
+  releaseObjectUrls('notes',objectUrlsIn($('#notes-view').innerHTML));
   // THE FORMULAE, ONCE THE PANEL IS IN THE DOCUMENT. `notesPanel` returns the LaTeX on the
   // element that will hold it, so a note reads correctly before the converter has loaded and on
   // any machine where it never does. See `src/prose.ts`.
@@ -5856,7 +5861,7 @@ function openPublication(input:PublicationInput,keep:(key:string,text:string)=>R
   };
   // BACK TO NOTES REDRAWS THEM: the outline counts what the draft holds, and a title or abstract written there was
   // still "empty" in it until something else redrew Notes (the practitioner, 2026-11-16).
-  const close=()=>{view!.hidden=true;document.body.classList.remove('showing-publication');redrawDraft=null;view!.innerHTML='';releaseObjectUrls();
+  const close=()=>{view!.hidden=true;document.body.classList.remove('showing-publication');redrawDraft=null;view!.innerHTML='';releaseObjectUrls('draft');
     renderNotesView();
     (optionalElement('[data-publication]') as HTMLButtonElement|null)?.focus();};
   view.onkeydown=event=>{if(event.key!=='Escape')return;if((event.target as HTMLElement).closest('.pub-editor'))draw();else close();};
@@ -7433,6 +7438,8 @@ async function importProjectDocument(raw:unknown,imported?:Workflow[]):Promise<s
     workflows.push({...next,projectId:project.id,workflowKey:key,exampleId:undefined});
   }
   project.workflows=keys;
+  // AND THE GALLERY'S MARKS, under the keys just given (review of PR #24, 2026-12-07).
+  {const gallery=galleryMarksUnder(document,keys);if(Object.keys(gallery).length)project.gallery=gallery;}
   if(!writeProjects([...existing,project]))throw new Error('The project could not be recorded on this device.');
   // Every workflow is written before any is opened, so a refusal half way through does not leave a
   // project claiming workflows that were never saved.
