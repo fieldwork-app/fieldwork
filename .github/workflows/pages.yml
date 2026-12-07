@@ -63,7 +63,7 @@ jobs:
     steps:
       - name: Publish site
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   # THE GATE RUNS IN .github/workflows/verify.yml, nightly and on request, on WebKit alone.
   # It was a job here, on every push, and cancelled itself whenever a newer push arrived; over the fifteen runs
