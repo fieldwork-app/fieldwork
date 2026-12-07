@@ -600,7 +600,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      layering; area; error bars and box plots; histograms and density; advanced calculations; small multiples; bar,
      scatter and line variants; circular. Interactive examples are not counted as gaps; whether any matter is open.
      **0.219, spatial statistics:** neighbours by queen contiguity, the nearest for islands; global Moran's I and local
-     clusters over Rio (item 2 below). **0.220:** experiment 238, the ecological niche model for urban dengue, written before
+     clusters over Rio (item 2 below). **0.221** (moved from 0.220 by the practitioner, 2026-12-07: *"We can move dengue model to next batch also"*): experiment 238, the ecological niche model for urban dengue, written before
      anything is built (item 8 below). **0.221 (moved from 0.220 by the practitioner, 2026-12-07: *"We can move 238 to next batch"*): Street network against friction surface for immunization microplanning** (the
      practitioner, 2026-12-06: *"Also potentially we can compare street networks and friction surface in immunization
      microplanning?"*, then *"Perhaps 0.219 and yes as an experiment"*): the same settlements and facilities timed both
