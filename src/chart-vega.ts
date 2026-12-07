@@ -208,9 +208,11 @@ export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
       :{x:{...category,title:params.xAxisTitle?.trim()||chart.categoryTitle||'Category'},y:{...quantity,title:params.yAxisTitle?.trim()||quantityTitle},...color,tooltip:[{field:'displayLabel',type:'nominal' as const,title:'Category'},{field:difference?'bandCount':'count',type:'quantitative' as const,title:quantityTitle},...(difference?[{field:'count',type:'quantitative' as const,title:'Cumulative to this band'}]:[]),...pastTooltip]},
     ...(()=>{
       // A MARKED DATE IS A LAYER OVER THE CHART (experiment 210): its rule at the bin it falls in, and its label.
-      const marked=[...markedLayers(params,values.map(v=>v.displayLabel),chart.bins,orientation==='horizontal'?'y':'x'),
+      const along=orientation==='horizontal'?'y':'x',labels=values.map(v=>v.displayLabel);
+      const behind=periodLayers(periodSpans(periodsOf(params),source,labels),labels,along,along==='x'?chartWidth:280);
+      const marked=[...markedLayers(params,labels,chart.bins,along),
         ...(level?levelLayers(level,orientation==='horizontal'?'x':'y'):[])];
-      return marked.length?{marked}:{};
+      return {...(behind.length?{behind}:{}),...(marked.length?{marked}:{})};
     })(),
     width:chartWidth,
     height:orientation==='horizontal'?Math.max(140,chart.bins.length*38):280,
@@ -229,10 +231,11 @@ export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
         symbolStrokeWidth:0,offset:12},
       bar:{binSpacing:2}},
   };
-  // Drawn as layers when dates are marked: the chart's own mark first, then each date's rule and label over it.
-  if(!('marked' in spec))return spec;
-  const {mark:drawnMark,encoding:drawnEncoding,marked,...rest}=spec as typeof spec&{marked:unknown[]};
-  return {...rest,layer:[{mark:drawnMark,encoding:drawnEncoding},...marked]};
+  // Drawn as layers when there is more than the bars: periods behind them, then the bars, then each date's rule and label
+  // and the line across, over them.
+  if(!('marked' in spec)&&!('behind' in spec))return spec;
+  const {mark:drawnMark,encoding:drawnEncoding,marked,behind,...rest}=spec as typeof spec&{marked?:unknown[];behind?:unknown[]};
+  return {...rest,layer:[...(behind??[]),{mark:drawnMark,encoding:drawnEncoding},...(marked??[])]};
 }
 
 /** The mark a panel is drawn with: the practitioner's, or bars up to 60 points and a line beyond, because 3,653 daily
@@ -288,12 +291,62 @@ function levelLayers(level:{value:number;text:string},axis:'x'|'y'){
       encoding:{...at,text:{field:'text',type:'nominal' as const}}},
   ];
 }
+/** THE PERIODS A CHART SHADES (experiment 244, 2026-12-07): `periods`, or an old `shade` read as one with no label. */
+export const periodsOf=(p:ChartParams):{from:string;to:string;label:string}[]=>
+  p.periods??(p.shade&&(p.shade.from||p.shade.to)?[{from:p.shade.from,to:p.shade.to,label:''}]:[]);
+const dateIn=(text:string)=>/\d{4}-\d{2}(-\d{2})?/.exec(text)?.[0];
+const dayOf=(date:string)=>date.length===7?`${date}-01`:date;
+/** THE BARS EACH PERIOD COVERS, first to last, on a category axis whose bins are dated (by key, or else by label). A period
+ *  is drawn from the bar its start falls in to the bar its end falls in. One wholly before or after the bars, or ending
+ *  before it starts, is not drawn. Bins not all dated: none. */
+export function periodSpans(periods:readonly {from:string;to:string;label:string}[],bins:readonly {key:string;label:string}[],labels:readonly string[])
+  :{displayLabel:string;end:string;text:string}[]{
+  if(!periods.length)return [];
+  const dates=bins.map(b=>dateIn(b.key)??dateIn(b.label));
+  if(!dates.length||dates.some(d=>!d||!Number.isFinite(Date.parse(dayOf(d)))))return [];
+  const days=dates.map(d=>dayOf(d!));
+  // Where the last bar ends: a bar's width is the step between the first two.
+  const step=days.length>1?Math.max(86_400_000,Date.parse(days[1]!)-Date.parse(days[0]!)):86_400_000;
+  const after=new Date(Date.parse(days.at(-1)!)+step).toISOString().slice(0,10);
+  const at=(date:string)=>{let found:number|undefined;days.forEach((d,i)=>{if(d<=date)found=i;});return found;};
+  return periods.flatMap(p=>{
+    const from=p.from||days[0]!,to=p.to||days.at(-1)!;
+    if(to<from||from>=after)return [];
+    const last=at(to);if(last===undefined)return [];
+    const first=at(from)??0;
+    return [{displayLabel:labels[first]!,end:labels[last]!,text:p.label.trim()}];
+  });
+}
+/** The periods as rectangles behind the chart, whole bars, each label at its start. LABELS THAT WOULD MEET are set a
+ *  row lower (the charts example, 2026-12-07: a ten-day outbreak's label ran into the measles cluster's), placed by the
+ *  approximate width of their text along a plot `width` pixels wide. */
+function periodLayers(spans:readonly {displayLabel:string;end:string;text:string}[],labels:readonly string[],axis:'x'|'y',width=560){
+  if(!spans.length)return [];
+  // The bars' own spacing kept: a rectangle on the axis would otherwise set the gap between bars to none.
+  const along={field:'displayLabel',type:'nominal' as const,scale:{domain:[...labels],paddingInner:0.1},bandPosition:0};
+  const rowEnds:number[]=[];
+  const rows=new Map<number,{displayLabel:string;text:string}[]>();
+  for(const s of spans.filter(s=>s.text)){
+    const start=labels.indexOf(s.displayLabel)/Math.max(1,labels.length)*width,end=start+s.text.length*6.6+8;
+    let row=rowEnds.findIndex(e=>e<=start);if(row<0){row=rowEnds.length;rowEnds.push(0);}
+    rowEnds[row]=end;rows.set(row,[...(rows.get(row)??[]),{displayLabel:s.displayLabel,text:s.text}]);
+  }
+  return [
+    {data:{values:spans},mark:{type:'rect' as const,color:FIGURE_ROLE.quietInk,opacity:.12},
+      encoding:{[axis]:along,[`${axis}2`]:{field:'end',bandPosition:1},tooltip:[{field:'text',type:'nominal' as const,title:'Period'}]}},
+    ...[...rows].map(([row,values])=>({data:{values},mark:{type:'text' as const,fontSize:FIGURE_TYPE.tick,color:FIGURE_ROLE.quietInk,
+      ...(axis==='x'?{align:'left' as const,baseline:'top' as const,dx:3,dy:2+row*15,y:0}:{align:'right' as const,baseline:'top' as const,dx:-3,dy:2+row*15,x:'width' as const})},
+      encoding:{[axis]:along,text:{field:'text',type:'nominal' as const}}})),
+  ];
+}
 /** The rule and its label, as layers over a chart whose category axis lists the bins. */
 function markedLayers(params:ChartParams,labels:readonly string[],bins:readonly {key:string}[],axis:'x'|'y'){
   const marks=(params.markedDates??[]).map(m=>({...m,at:markedBin(bins,m.date)})).filter(m=>m.at!==undefined)
     .map(m=>({displayLabel:labels[m.at!]!,text:m.label.trim()||m.date,date:m.date}));
   if(!marks.length)return [];
-  const position={[axis]:{field:'displayLabel',type:'nominal' as const}};
+  // THE AXIS ORDER PINNED (2026-12-07): a layer whose labels are a subset made Vega re-sort the axis alphabetically, so
+  // "Week of 8 Jul" fell after "Week of 29 Jul".
+  const position={[axis]:{field:'displayLabel',type:'nominal' as const,scale:{domain:[...labels]}}};
   return [
     {data:{values:marks},mark:{type:'rule' as const,color:FIGURE_ROLE.ink,strokeWidth:1.5,strokeDash:[5,3]},encoding:{...position,
       tooltip:[{field:'date',type:'nominal' as const,title:'Date'},{field:'text',type:'nominal' as const,title:'Marked'}]}},
@@ -402,10 +455,11 @@ export function stackedVegaSpec(chart:ChartSummary,given:ChartParams,context:{so
   const values=chart.bins.map(b=>({displayLabel:b.label,group:name(b.panel??''),order:groups.indexOf(b.panel??''),count:b.missing?0:b.count}));
   const width=Math.min(640,Math.max(300,labels.length*14)),sourceNote=chartSourceNote(params,context.sourceId,context.sourceLabel);
   const marked=markedLayers(params,labels,periodBins,'x');
+  const behind=periodLayers(periodSpans(periodsOf(params),periodBins,labels),labels,'x',width);
   const drawn={mark:{type:'bar' as const},encoding:{
     x:{field:'displayLabel',type:'nominal' as const,sort:labels,title:params.xAxisTitle?.trim()||chart.categoryTitle||null,axis:{labelOverlap:'parity' as const,labelSeparation:2}},
     y:{field:'count',type:'quantitative' as const,stack:'zero' as const,title:params.yAxisTitle?.trim()||'Cases'},
-    color:{field:'group',type:'nominal' as const,scale:{domain:groups.map(name),range:FIGURE_PALETTE.slice(0,groups.length)},legend:{title:by,orient:'top' as const}},
+    color:{field:'group',type:'nominal' as const,scale:{domain:groups.map(name),range:FIGURE_PALETTE.slice(0,groups.length)},legend:{title:by,orient:'top' as const,labelLimit:400}},
     order:{field:'order',type:'quantitative' as const},
     tooltip:[{field:'displayLabel',type:'nominal' as const,title:chart.categoryTitle??'period'},{field:'group',type:'nominal' as const,title:by},{field:'count',type:'quantitative' as const,title:params.yAxisTitle?.trim()||'Cases'}]}};
   return {
@@ -416,7 +470,7 @@ export function stackedVegaSpec(chart:ChartSummary,given:ChartParams,context:{so
     title:{text:params.chartTitle?.trim()||chart.caption,
       subtitle:[params.subtitle?.trim(),sourceNote].filter((part):part is string=>!!part).flatMap(part=>wrapToWidth(part,width)),anchor:'start' as const},
     width,height:280,
-    ...(marked.length?{layer:[drawn,...marked]}:drawn),
+    ...(marked.length||behind.length?{layer:[...behind,drawn,...marked]}:drawn),
     config:{view:{stroke:null},font:FIGURE_TYPE.family,
       axis:{...TUFTE_AXIS,labelFontSize:FIGURE_TYPE.tick,titleFontSize:FIGURE_TYPE.axisTitle,labelColor:FIGURE_ROLE.quietInk,titleColor:FIGURE_ROLE.ink},
       axisQuantitative:{grid:true,gridColor:FIGURE_GRID,gridWidth:1},
@@ -444,13 +498,14 @@ export function seriesVegaSpec(chart:ChartSummary,given:ChartParams,context:{sou
   // across it while the caption said it was left as a gap. Kept as null, the line breaks there and a bar is not drawn.
   const values=chart.bins.filter(b=>shown.includes(b.panel??'')).map(b=>({displayLabel:b.label,series:b.panel??'',count:b.missing?null:b.count}));
   const width=Math.min(640,Math.max(300,labels.length*8)),sourceNote=chartSourceNote(params,context.sourceId,context.sourceLabel);
-  const x={field:'displayLabel',type:'nominal' as const,sort:labels,title:params.xAxisTitle?.trim()||chart.categoryTitle||null,
+  const x={field:'displayLabel',type:'nominal' as const,sort:labels,scale:{domain:labels},title:params.xAxisTitle?.trim()||chart.categoryTitle||null,
     axis:{labelOverlap:'parity' as const,labelSeparation:4}};
   const y={field:'count',type:'quantitative' as const,title:params.yAxisTitle?.trim()||chart.caption.split(' by ')[0]||'value'};
   // FILLED SQUARES IN THE LEGEND, each in its series' colour, as the bar charts' (2026-11-22, the practitioner, of six
   // syndromes: "the legend colors would be easier to perceive if they were circles instead of lines", then "Or squares like
   // the GI graph"). A line's swatch was a short stroke.
-  const color={field:'series',type:'nominal' as const,scale:{domain:shown,range:shown.map(colour)},legend:{title:by,orient:'top' as const,
+  // NAMES IN FULL (2026-12-07): the default limit cut "gastrointestinal" to "gastrointesti…".
+  const color={field:'series',type:'nominal' as const,scale:{domain:shown,range:shown.map(colour)},legend:{title:by,orient:'top' as const,labelLimit:400,
     symbolType:'square',symbolSize:150,symbolStrokeWidth:0,symbolOpacity:1,
     encode:{symbols:{update:{fill:{scale:'color',field:'value'},stroke:{value:'transparent'}}}}}};
   const tooltip=[{field:'displayLabel',type:'nominal' as const,title:chart.categoryTitle??'period'},{field:'series',type:'nominal' as const,title:by},{field:'count',type:'quantitative' as const,title:'value'}];
@@ -458,6 +513,8 @@ export function seriesVegaSpec(chart:ChartSummary,given:ChartParams,context:{sou
     return {transform:[{filter:{field:'series',equal:g}}],
       mark:kind==='bar'?{type:'bar' as const,opacity:0.85}:{type:'line' as const,strokeWidth:kind==='dashed'?2:2.5,...(kind==='dashed'?{strokeDash:[6,4]}:{}),interpolate:'linear' as const},
       encoding:{x,y,color,tooltip}};});
+  // PERIODS BEHIND THE SERIES (experiment 244, 2026-12-07), each bar a period of the axis.
+  layer.unshift(...periodLayers(periodSpans(periodsOf(params),labels.map(l=>chart.bins.find(b=>b.label===l)!),labels),labels,'x',width));
   // SIGNALS, as triangles on the series named, at the periods where the signal series is 1.
   const sig=params.signals;
   if(sig?.from&&sig.on){
@@ -549,14 +606,20 @@ function panelVegaSpec(chart:ChartSummary,params:ChartParams,context:{sourceId?:
   // A BLANK PANEL IS NAMED AS BLANK, and its rows are drawn: matched by expression, since a filter on an empty string
   // matched nothing and left the panel empty with no name (the 11 Hagelloch children with no gender, 2026-11-12).
   const nameOf=(panel:string)=>panel===''?`${params.panelsBy?.trim()||'value'} blank`:panel;
-  const shade=temporal&&params.shade&&(params.shade.from||params.shade.to)?(()=>{
+  // PERIODS BEHIND EVERY PANEL on the shared time axis, each label once, on the first (experiment 244, 2026-12-07).
+  const shaded=temporal?(()=>{
     const dates=chart.bins.map(b=>b.label).sort();
-    const from=params.shade!.from||dates[0]!,to=params.shade!.to||dates.at(-1)!;
-    // To the end of the last day, so the last day's bar is inside the shading rather than cut through its middle.
-    const end=new Date(Date.parse(`${to}T00:00:00Z`)+86_400_000).toISOString().slice(0,10);
-    return {data:{values:[{from,to:end}]},mark:{type:'rect' as const,color:FIGURE_ROLE.quietInk,opacity:.12},
-      encoding:{x:{field:'from',type:'temporal' as const},x2:{field:'to'}}};
-  })():null;
+    return periodsOf(params).flatMap(p=>{
+      const from=p.from||dates[0]!,to=p.to||dates.at(-1)!;
+      if(to<from)return [];
+      // To the end of the last day, so the last day's bar is inside the shading rather than cut through its middle.
+      return [{from,to:new Date(Date.parse(`${to}T00:00:00Z`)+86_400_000).toISOString().slice(0,10),text:p.label.trim()}];
+    });
+  })():[];
+  const shade=shaded.length?{data:{values:shaded},mark:{type:'rect' as const,color:FIGURE_ROLE.quietInk,opacity:.12},
+    encoding:{x:{field:'from',type:'temporal' as const},x2:{field:'to'},tooltip:[{field:'text',type:'nominal' as const,title:'Period'}]}}:null;
+  const shadeLabels=shaded.some(s=>s.text)?{data:{values:shaded.filter(s=>s.text)},mark:{type:'text' as const,align:'left' as const,baseline:'top' as const,dx:3,dy:2,y:0,
+    fontSize:FIGURE_TYPE.tick,color:FIGURE_ROLE.quietInk},encoding:{x:{field:'from',type:'temporal' as const},text:{field:'text',type:'nominal' as const}}}:null;
   const sourceNote=chartSourceNote(params,context.sourceId,context.sourceLabel);
   return {
     $schema:'https://vega.github.io/schema/vega-lite/v6.json',
@@ -598,7 +661,7 @@ function panelVegaSpec(chart:ChartSummary,params:ChartParams,context:{sourceId?:
         {data:{values:[{y:at.value,text:at.label.trim()||String(at.value)}]},
           mark:{type:'text' as const,align:'right' as const,baseline:'bottom' as const,dy:-3,x:'width' as const,fontSize:FIGURE_TYPE.tick,color:'#c0392b'},
           encoding:{y:{field:'y',type:'quantitative' as const},text:{field:'text',type:'nominal' as const}}}]:[];
-      return {width,height,layer:[...(shade?[shade]:[]),drawn,...rules,...level]};
+      return {width,height,layer:[...(shade?[shade]:[]),drawn,...rules,...level,...(index===0&&shadeLabels?[shadeLabels]:[])]};
     }),
     resolve:{scale:{x:'shared' as const,y:'independent' as const}},
     spacing:6,

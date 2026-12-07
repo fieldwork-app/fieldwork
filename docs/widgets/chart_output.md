@@ -120,6 +120,16 @@ The preview shows the line before **Apply**. The run's receipt records it as par
 A threshold that changes from week to week, such as the median of the same week over past years, is a column. Draw it
 with **Series together** as a dashed line. Panels have their own line, set per panel.
 
+### Shaded periods
+
+Where the chart's axis is dates, **Configure…** has **Shaded periods**: a first and last day and a label in your own
+words, such as *School holiday* or *Reports still coming in*, and **+ Add a period** for more. Each is shaded behind
+the bars, curve, series or panels, both days included, with its label at its start. An empty **From** or **To** runs
+to the chart's edge. On panels the period is shaded behind every panel and labelled on the first. A period wholly
+outside the chart's dates is not drawn, and one with neither day is not kept.
+
+A workflow saved with the earlier single shaded period on panels opens with it as one period with no label.
+
 ### A curve divided by a column: stacked bars
 
 Where Cases by period counts each value of a column, as Hagelloch's school classes, **Draw** *When, and of which kind? Stacked epidemic curve* gives one
@@ -196,7 +206,6 @@ between panels.
 | --- | --- |
 | **One panel per** | The key column whose values become panels. *No panels* is one chart, as before |
 | **Mark for** each panel | Bars or a line. *Automatic* is bars up to 60 points and a line beyond |
-| **Shade a period**, From and To | Dates shaded behind every panel, both days included. Offered when the axis is dates |
 
 A value missing from a panel is a gap in its line, never a zero. Panels draw up to 250,000 points, the same as a
 table holds. They are drawn by the Vega-Lite renderer; the plain renderer and the write-up figure say so
@@ -291,6 +300,15 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-07 · Shaded periods, labelled, on any dated chart (0.29.0)
+
+Periods shaded behind bars, a curve, series together, stacked bars or panels, each with its own label, as many as
+wanted: from the charts gallery's gaps (experiment 244), where Vega-Lite's *Line Chart with Highlighted Rectangles* had
+no counterpart. Panels had one period, unlabelled. A line or period drawn over a chart whose labels do not sort as
+its dates no longer re-sorts its bars: a marked date on weeks labelled *Week of 8 Jul* had put that week last.
+Labels of periods close together are set on separate rows. The legend of series together and of stacked bars names
+each value in full; *gastrointestinal* had been cut to *gastrointesti…*.
 
 ### 2026-12-07 · A line across the chart (0.29.0)
 

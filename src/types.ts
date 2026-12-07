@@ -830,7 +830,12 @@ export interface ParamsByType {
       none?:string};
     /** ONE PANEL PER VALUE of this key column, stacked on a shared x axis, each with its own y scale (experiment 174).
      *  `panelMarks` names a mark per panel; `shade` marks a period across every panel. */
-    panelsBy?:string;panelMarks?:Record<string,'bar'|'line'>;shade?:{from:string;to:string};
+    panelsBy?:string;panelMarks?:Record<string,'bar'|'line'>;
+    /** One period across every panel, unlabelled: what `periods` replaced (2026-12-07). Read as one period with no label. */
+    shade?:{from:string;to:string};
+    /** PERIODS SHADED BEHIND A DATED CHART, each with the practitioner's label (experiment 244, 2026-12-07): bars, a curve,
+     *  series together, stacked bars and panels. An empty end runs to the chart's edge. */
+    periods?:{from:string;to:string;label:string}[];
     /** COLUMNS AS PANELS (2026-11-15): several number columns of one table, each its own panel on the shared axis, as
      *  Hagelloch's daily scan draws its p-value over the cases known. Ignored where `panelsBy` is set. */
     panelColumns?:string[];

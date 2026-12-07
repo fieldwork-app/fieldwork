@@ -13,6 +13,9 @@ shown in a local build is not a claim that it has been published.
   its columns* over a single set of bars.
 - **A line across a chart.** Chart draws a dashed line at a value you give, such as an alert threshold, or at the mean
   or median of the bars, with your label. The bars above it can be coloured, and a legend names both colours (Chart 0.29.0).
+- **Shaded periods, each with its label, on any chart over dates.** Bars, a curve, series together, stacked bars and
+  panels can each shade as many periods as wanted, such as a school holiday or weeks whose reports are still coming
+  in. Before, only panels could shade a period, one, with no label (Chart 0.29.0).
 
 ## 0.218.0 — 2026-12-07
 
