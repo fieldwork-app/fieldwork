@@ -416,8 +416,18 @@ on a worked example's own data: `layer_bar_annotations` and `layer_line_rolling_
 cluster as the periods), `layer_line_mean_point_raw` on MERS onsets. Found on the way: a layer over a chart whose
 labels do not sort as its dates re-sorted the bars (latent; Fieldwork's own labels sort correctly), and a series
 legend cut *gastrointestinal* short; both repaired from failing tests. Not built: a threshold that changes by week on
-a single chart, which series together already draw as a dashed series; a single chart still holds at most 100 bars,
-so six months of daily counts cannot carry a moving average as one chart.
+a single chart, which series together already draw as a dashed series.
+
+**More than 100 bars, 2026-12-07.** The practitioner: *"Increase bar limit."* The cap went, and the time to draw was
+measured instead: Vega in Node, median of three, daily bars with and without a 7-day moving average. 100 bars took
+13 ms; 183 (six months) 9 ms; 365, 14 ms; 1,000, 24 ms; 2,000, 31 ms; 5,000, the most Cases by period makes, 83 ms
+(90 ms with the average). Removing the cap uncovered a second one: past about 1,000 bars Vega-Lite overflowed the
+stack, because the bars' order was passed as a sort list, which it compiles into one expression as long as the list.
+The order now comes from the scale's domain; repaired from a failing test. Not measured: the browser's own drawing
+and the page's response with several such charts; and at 5,000 bars in a 560-pixel chart each bar is a tenth of a
+pixel wide, which draws but cannot be read bar by bar. Also found on the way, and repaired: under a weekly curve
+every label was cut to *Week beginning …*, so the dates could not be read. The date now goes under the bar and
+*week beginning* into the axis title once; the tooltip and the table keep the whole label.
 
 **Maps in the gallery, 2026-12-07.** Six of Vega-Lite's map examples are in the charts example as figures 33 to 38,
 each a worked example's own map, drawn by Map and not changed: `geo_choropleth` (Nigeria's DTP1 coverage),

@@ -102,6 +102,16 @@ export function wrapToWidth(value:string,width:number):string[]{
   return lines;
 }
 
+/** WEEKS BY THEIR FIRST DAY (2026-12-07): case series names a week "Week beginning 2024-07-01", and under a bar the label
+ *  was cut to "Week beginning …", losing the date. The date goes under the bar and "week beginning" into the axis title,
+ *  once; the tooltip and the table keep the whole label. A title the practitioner typed is kept as typed. */
+const WEEK_PREFIX='Week beginning ';
+const weekly=(labels:string[])=>labels.length>0&&labels.every(l=>l.startsWith(WEEK_PREFIX));
+const weekTitle=(title:string|null|undefined)=>!title?'Week beginning':/\bweek$/i.test(title)?`${title} beginning`:`${title}, week beginning`;
+const weekAxis=(labels:string[],own:string|undefined,fallback:string|null|undefined)=>weekly(labels)
+  ?{title:own||weekTitle(fallback),labelExpr:`replace(datum.label,${JSON.stringify(WEEK_PREFIX)},'')`}
+  :{title:own||fallback||null};
+
 export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sourceId?:string;runId?:string;sourceLabel?:string}={}){
   const params=filledParams(given,figureWords());
   if(chartRenderer(params)!=='vega-lite')throw new Error('Vega-Lite rendering is not selected.');
@@ -120,7 +130,9 @@ export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
   // whole run rather than the figure. The practitioner: *"There should be a way to present bars
   // with positive and negative values."* What is still refused is what was always wrong: a
   // value that is not finite, a bin with no label, and more bins than a figure can carry.
-  if(!Array.isArray(chart.bins)||chart.bins.length>100||chart.bins.some(b=>!Number.isFinite(b.count)||typeof b.label!=='string'||typeof b.key!=='string'))throw new Error('Chart requires at most 100 labelled, finite bins.');
+  // NO CAP ON THE BARS (the practitioner, 2026-12-07): at most 100 until then, so six months of daily counts could not be
+  // one chart. Draw times measured in experiment 244; case series makes up to 5,000 periods.
+  if(!Array.isArray(chart.bins)||chart.bins.some(b=>!Number.isFinite(b.count)||typeof b.label!=='string'||typeof b.key!=='string'))throw new Error('Chart requires labelled, finite bins.');
   if(new Set(chart.bins.map(b=>b.key)).size!==chart.bins.length)throw new Error('Chart categories require unique stable keys.');
   if(params.colorByCategory&&chart.bins.length>colors.length)throw new Error(`Category legend supports at most ${colors.length} distinct categories, and this chart has ${chart.bins.length}. The palette is six validated hues rather than eight, because the yellow and the black fell outside the usable lightness band; past six the honest move is to group the tail upstream rather than invent a seventh hue. Turn off the legend, or reduce the categories.`);
   const labels=chart.bins.map(b=>b.label),duplicateLabels=new Set(labels).size!==labels.length;
@@ -161,7 +173,11 @@ export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
   // evenly spaced and the axis stays readable at any bin count. No data is hidden: the bars are
   // all drawn and the tooltip names each one.
   const categoryAxis={labelOverlap:'parity' as const,labelSeparation:2};
-  const category={field:'displayLabel',type:'nominal' as const,sort:values.map(b=>b.displayLabel),axis:categoryAxis};
+  // IN ORDER BY THE SCALE'S DOMAIN, not a sort list (2026-12-07): Vega-Lite turns a sort list into one expression as long
+  // as the list, and past about 1,000 bars that expression overflowed the stack and nothing was drawn.
+  const weeks=weekly(values.map(b=>b.displayLabel)),weekLabels=weeks?{labelExpr:`replace(datum.label,${JSON.stringify(WEEK_PREFIX)},'')`}:{};
+  const category={field:'displayLabel',type:'nominal' as const,sort:null,scale:{domain:values.map(b=>b.displayLabel)},axis:{...categoryAxis,...weekLabels}};
+  const categoryName=weeks?weekTitle(chart.categoryTitle):chart.categoryTitle||'Category';
   // FROM ZERO, AND BELOW IT WHERE A VALUE IS (the chart gallery audit, 2026-12-06): held at zero, a negative bar was drawn
   // outside the plot, below it or over the labels. Vega's scale includes zero by default, so it is only not held there.
   const quantity={field:difference?'bandCount':'count',type:'quantitative' as const,
@@ -204,8 +220,8 @@ export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
         ...(params.colorByCategory?{}:{color:FIGURE_ROLE.primary})}
       :{type:mark,filled:true,...(params.colorByCategory?{}:{color:FIGURE_ROLE.primary}),...(mark==='point'?{size:110}:{})},
     encoding:orientation==='horizontal'
-      ?{x:{...quantity,title:params.xAxisTitle?.trim()||quantityTitle},y:{...category,title:params.yAxisTitle?.trim()||chart.categoryTitle||'Category'},...color,tooltip:[{field:'displayLabel',type:'nominal' as const,title:'Category'},{field:difference?'bandCount':'count',type:'quantitative' as const,title:quantityTitle},...(difference?[{field:'count',type:'quantitative' as const,title:'Cumulative to this band'}]:[]),...pastTooltip]}
-      :{x:{...category,title:params.xAxisTitle?.trim()||chart.categoryTitle||'Category'},y:{...quantity,title:params.yAxisTitle?.trim()||quantityTitle},...color,tooltip:[{field:'displayLabel',type:'nominal' as const,title:'Category'},{field:difference?'bandCount':'count',type:'quantitative' as const,title:quantityTitle},...(difference?[{field:'count',type:'quantitative' as const,title:'Cumulative to this band'}]:[]),...pastTooltip]},
+      ?{x:{...quantity,title:params.xAxisTitle?.trim()||quantityTitle},y:{...category,title:params.yAxisTitle?.trim()||categoryName},...color,tooltip:[{field:'displayLabel',type:'nominal' as const,title:'Category'},{field:difference?'bandCount':'count',type:'quantitative' as const,title:quantityTitle},...(difference?[{field:'count',type:'quantitative' as const,title:'Cumulative to this band'}]:[]),...pastTooltip]}
+      :{x:{...category,title:params.xAxisTitle?.trim()||categoryName},y:{...quantity,title:params.yAxisTitle?.trim()||quantityTitle},...color,tooltip:[{field:'displayLabel',type:'nominal' as const,title:'Category'},{field:difference?'bandCount':'count',type:'quantitative' as const,title:quantityTitle},...(difference?[{field:'count',type:'quantitative' as const,title:'Cumulative to this band'}]:[]),...pastTooltip]},
     ...(()=>{
       // A MARKED DATE IS A LAYER OVER THE CHART (experiment 210): its rule at the bin it falls in, and its label.
       const along=orientation==='horizontal'?'y':'x',labels=values.map(v=>v.displayLabel);
@@ -412,8 +428,8 @@ export function ratioScaleNote(chart:ChartSummary,params:ChartParams):string|und
  *  at 1 (experiment 181). A category declared numeric is placed as a number, so lags of 0, 1, 2, 4 and 8 weeks sit
  *  at their distances; otherwise categories are evenly spaced in the table's order. */
 function intervalVegaSpec(chart:ChartSummary,params:ChartParams,context:{sourceId?:string;runId?:string;sourceLabel?:string}){
-  if(!Array.isArray(chart.bins)||chart.bins.length>100||chart.bins.some(b=>!Number.isFinite(b.count)))
-    throw new Error('Chart requires at most 100 estimates, each a finite number.');
+  if(!Array.isArray(chart.bins)||chart.bins.some(b=>!Number.isFinite(b.count)))
+    throw new Error('Chart requires each estimate to be a finite number.');
   const {log,line}=ratioScale(chart,params),interval=chart.interval!;
   const numeric=!!chart.numericCategory&&chart.bins.every(b=>Number.isFinite(b.order));
   const values=chart.bins.map(b=>({key:b.key,label:b.label,at:numeric?b.order:b.label,estimate:b.count,
@@ -502,7 +518,7 @@ export function stackedVegaSpec(chart:ChartSummary,given:ChartParams,context:{so
   const marked=markedLayers(params,labels,periodBins,'x');
   const behind=periodLayers(periodSpans(periodsOf(params),periodBins,labels),labels,'x',width);
   const drawn={mark:{type:'bar' as const},encoding:{
-    x:{field:'displayLabel',type:'nominal' as const,sort:labels,title:params.xAxisTitle?.trim()||chart.categoryTitle||null,axis:{labelOverlap:'parity' as const,labelSeparation:2}},
+    x:{field:'displayLabel',type:'nominal' as const,sort:labels,...(({title,labelExpr})=>({title,axis:{labelOverlap:'parity' as const,labelSeparation:2,...(labelExpr?{labelExpr}:{})}}))(weekAxis(labels,params.xAxisTitle?.trim(),chart.categoryTitle))},
     y:{field:'count',type:'quantitative' as const,stack:'zero' as const,title:params.yAxisTitle?.trim()||'Cases'},
     color:{field:'group',type:'nominal' as const,scale:{domain:groups.map(name),range:FIGURE_PALETTE.slice(0,groups.length)},legend:{title:by,orient:'top' as const,labelLimit:400}},
     order:{field:'order',type:'quantitative' as const},
@@ -543,8 +559,9 @@ export function seriesVegaSpec(chart:ChartSummary,given:ChartParams,context:{sou
   // across it while the caption said it was left as a gap. Kept as null, the line breaks there and a bar is not drawn.
   const values=chart.bins.filter(b=>shown.includes(b.panel??'')).map(b=>({displayLabel:b.label,series:b.panel??'',count:b.missing?null:b.count}));
   const width=Math.min(640,Math.max(300,labels.length*8)),sourceNote=chartSourceNote(params,context.sourceId,context.sourceLabel);
-  const x={field:'displayLabel',type:'nominal' as const,sort:labels,scale:{domain:labels},title:params.xAxisTitle?.trim()||chart.categoryTitle||null,
-    axis:{labelOverlap:'parity' as const,labelSeparation:4}};
+  const {title:xTitle,labelExpr:xLabels}=weekAxis(labels,params.xAxisTitle?.trim(),chart.categoryTitle);
+  const x={field:'displayLabel',type:'nominal' as const,sort:labels,scale:{domain:labels},title:xTitle,
+    axis:{labelOverlap:'parity' as const,labelSeparation:4,...(xLabels?{labelExpr:xLabels}:{})}};
   const y={field:'count',type:'quantitative' as const,title:params.yAxisTitle?.trim()||chart.caption.split(' by ')[0]||'value'};
   // FILLED SQUARES IN THE LEGEND, each in its series' colour, as the bar charts' (2026-11-22, the practitioner, of six
   // syndromes: "the legend colors would be easier to perceive if they were circles instead of lines", then "Or squares like
@@ -679,8 +696,8 @@ function panelVegaSpec(chart:ChartSummary,params:ChartParams,context:{sourceId?:
       const x=temporal
         ?{field:'label',type:'temporal' as const,title:last?(params.xAxisTitle?.trim()||chart.categoryTitle||null):null,
           axis:last?{labelOverlap:true,format:'%-d %b %Y'}:{labels:false,ticks:false,title:null}}
-        :{field:'label',type:'nominal' as const,sort:order,title:last?(params.xAxisTitle?.trim()||chart.categoryTitle||null):null,
-          axis:last?{labelOverlap:'parity' as const}:{labels:false,ticks:false,title:null}};
+        :(({title,labelExpr})=>({field:'label',type:'nominal' as const,sort:order,title:last?title:null,
+          axis:last?{labelOverlap:'parity' as const,...(labelExpr?{labelExpr}:{})}:{labels:false,ticks:false,title:null}}))(weekAxis(order,params.xAxisTitle?.trim(),chart.categoryTitle));
       const drawn={transform:[{filter:`datum.panel === ${JSON.stringify(panel)}`}],
         mark:mark==='bar'
           ?{type:'bar' as const,color:FIGURE_ROLE.primary}

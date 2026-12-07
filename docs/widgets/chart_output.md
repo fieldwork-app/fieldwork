@@ -293,7 +293,7 @@ it uses the first, and says which in the caption. Nothing is guessed from a colu
 **It will not merge two rows that share a category.** They stay as two bars. Adding them would be a
 total nobody asked for, and rates cannot be added at all.
 
-**It will not draw more than 100 bars or estimates**, and will not colour more than six categories.
+**It will not colour more than six categories.**
 
 **It will not put a count and a concentration on one scale.** Use panels.
 
@@ -313,6 +313,13 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-07 · As many bars as the series has, and weeks by their dates (0.29.0)
+
+A chart held at most 100 bars, so six months of daily counts could not be one chart. It now draws as many as it is
+given: 5,000 daily bars, the most Cases by period makes, drew in 83 milliseconds (experiment 244). Under a weekly
+curve, each label was cut to *Week beginning …*; the date now goes under the bar and *week beginning* into the axis
+title.
 
 ### 2026-12-07 · A line through the values (0.29.0)
 
