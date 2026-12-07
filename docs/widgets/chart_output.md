@@ -1,6 +1,6 @@
 # Chart
 
-_Created 2026-10-28 · Updated 2026-12-06_
+_Created 2026-10-28 · Updated 2026-12-07_
 
 **An output widget.** It draws bars: a set of labelled categories with a number each. It creates a
 named tab in Results and changes nothing about the data it is given.
@@ -110,10 +110,10 @@ On bars or a curve drawn as one chart, **Configure…** has **A line across the 
 - **At a value I give**, such as an alert threshold of 8 cases a week;
 - **At the mean of the bars** or **At the median of the bars**, worked out from the values drawn.
 
-Give it a label in your own words. Left empty, the label names the mean or median and its value, such as *Mean, 6*.
-**Colour the bars above the line** draws those bars in a second colour and names both colours in a legend. The
-option is unavailable while each bar has its own colour, and on a line. The line is drawn dashed, with its label at
-the right-hand end.
+Give it a label in your own words. Left empty, the label names the mean or median and its value to three figures,
+such as *Mean, 6* or *Mean, 973*. **Colour the bars above the line** draws those bars in a second colour and names
+both colours in a legend. The option is unavailable while each bar has its own colour, and on a line. The line is
+drawn dashed, with its label just past its right-hand end, clear of the bars; on horizontal bars, above the chart.
 
 The preview shows the line before **Apply**. The run's receipt records it as part of the chart's specification.
 
