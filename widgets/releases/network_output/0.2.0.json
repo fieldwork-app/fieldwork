@@ -1,0 +1,80 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:network_output",
+ "version": "0.2.0",
+ "nodeType": "network_output",
+ "title": "Network",
+ "released": "2026-12-07",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['network_output']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "A label, an optional title, and where its note goes in the write-up (Results unless set; no Configure… sets it yet). Everything drawn comes from the two tables."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "nodes",
+    "type": "table"
+   },
+   {
+    "name": "links",
+    "type": "table"
+   }
+  ],
+  "output": null,
+  "optionalInputs": [],
+  "note": "A nodes table with id, x and y, and a links table with source and target, as Shape as a network gives them; drawn in Results."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No ontology mapping yet: the figure is a prov:Activity using the two tables, and the receipt states what it drew and what it did not in terms declared in ontology/fieldwork.ttl.",
+  "emits": {
+   "classes": [
+    "NetworkFigure"
+   ],
+   "properties": [
+    "linksDrawn",
+    "linksNotDrawn",
+    "nodesDrawn",
+    "positionsMeaning"
+   ]
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/core.ts",
+   "src/network-figure.ts",
+   "src/network-svg.ts",
+   "src/network-ui.ts",
+   "src/notes.ts",
+   "src/project.ts",
+   "src/run-outputs.ts",
+   "src/types.ts",
+   "src/write-up-figures.ts"
+  ],
+  "definition": "src/network-figure.ts"
+ },
+ "changes": [
+  {
+   "kind": "feature",
+   "description": "In the Notes, a draft and a gallery (experiment 244): a network writes its note in Results, saying how many nodes and links it drew, and is drawn there as a still picture of the same drawing (src/network-svg.ts), nodes sized by degree, names at 14 px most linked first where one fits. Before, it wrote no note and its canvas could not be printed, so it reached none of them."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "0.2.0: tests/a-network-has-a-still-figure.test.mjs, tests/a-network-writes-its-note.test.mjs (failed before), tests/gallery-marks.test.mjs; the charts example's two networks, figures 39 and 40, in Chromium, 2026-12-07. Computes nothing: what it draws is what the two tables hold. NOT established: WebKit."
+ }
+}

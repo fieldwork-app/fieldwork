@@ -105,10 +105,11 @@
   {
    "nodeType": "appraise_works",
    "exampleUses": [
+    "charts-from-the-worked-examples",
     "drc-ebola-2026",
     "open-access-epi-journals-2026"
    ],
-   "exampleUseCount": 2,
+   "exampleUseCount": 3,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -117,10 +118,11 @@
   {
    "nodeType": "appraised_works_table",
    "exampleUses": [
+    "charts-from-the-worked-examples",
     "drc-ebola-2026",
     "open-access-epi-journals-2026"
    ],
-   "exampleUseCount": 2,
+   "exampleUseCount": 3,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -322,10 +324,11 @@
   {
    "nodeType": "isochrone",
    "exampleUses": [
+    "charts-from-the-worked-examples",
     "drc-street-networks",
     "snow-isochrone"
    ],
-   "exampleUseCount": 2,
+   "exampleUseCount": 3,
    "lab": "awaiting",
    "labOwed": true,
    "fieldUse": [],
@@ -335,6 +338,7 @@
    "nodeType": "join_table_to_area",
    "exampleUses": [
     "brazil-dengue-rj-2024",
+    "charts-from-the-worked-examples",
     "nigeria-immunization-2024",
     "open-access-epi-journals-2026",
     "population-models-census",
@@ -342,7 +346,7 @@
     "sierra-leone-measles",
     "south-london-1854"
    ],
-   "exampleUseCount": 7,
+   "exampleUseCount": 8,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -351,9 +355,10 @@
   {
    "nodeType": "line_input",
    "exampleUses": [
+    "charts-from-the-worked-examples",
     "drc-street-networks"
    ],
-   "exampleUseCount": 1,
+   "exampleUseCount": 2,
    "lab": "awaiting",
    "labOwed": true,
    "fieldUse": [],
@@ -376,6 +381,7 @@
    "nodeType": "map_output",
    "exampleUses": [
     "brazil-dengue-rj-2024",
+    "charts-from-the-worked-examples",
     "drc-street-networks",
     "hagelloch",
     "hagelloch-chains",
@@ -398,7 +404,7 @@
     "south-london-1854",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 22,
+   "exampleUseCount": 23,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -436,11 +442,12 @@
   {
    "nodeType": "measure_distance",
    "exampleUses": [
+    "charts-from-the-worked-examples",
     "drc-street-networks",
     "sea-level-rise-philippines",
     "snow-geoprivacy"
    ],
-   "exampleUseCount": 3,
+   "exampleUseCount": 4,
    "lab": "awaiting",
    "labOwed": true,
    "fieldUse": [],
@@ -449,10 +456,11 @@
   {
    "nodeType": "network_input",
    "exampleUses": [
+    "charts-from-the-worked-examples",
     "drc-street-networks",
     "snow-isochrone"
    ],
-   "exampleUseCount": 2,
+   "exampleUseCount": 3,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -461,10 +469,11 @@
   {
    "nodeType": "network_output",
    "exampleUses": [
+    "charts-from-the-worked-examples",
     "hagelloch-chains",
     "open-access-epi-journals-2026"
    ],
-   "exampleUseCount": 2,
+   "exampleUseCount": 3,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -482,6 +491,7 @@
   {
    "nodeType": "point_input",
    "exampleUses": [
+    "charts-from-the-worked-examples",
     "drc-street-networks",
     "hagelloch",
     "hagelloch-chains",
@@ -500,7 +510,7 @@
     "south-london-1854",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 17,
+   "exampleUseCount": 18,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -509,11 +519,12 @@
   {
    "nodeType": "polygon_input",
    "exampleUses": [
+    "charts-from-the-worked-examples",
     "nigeria-immunization-2024",
     "salmonella-germany-2021",
     "south-london-1854"
    ],
-   "exampleUseCount": 3,
+   "exampleUseCount": 4,
    "lab": "awaiting",
    "labOwed": true,
    "fieldUse": [],
@@ -649,10 +660,11 @@
   {
    "nodeType": "shape_table_as_network",
    "exampleUses": [
+    "charts-from-the-worked-examples",
     "hagelloch-chains",
     "open-access-epi-journals-2026"
    ],
-   "exampleUseCount": 2,
+   "exampleUseCount": 3,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -682,6 +694,7 @@
    "nodeType": "study_area",
    "exampleUses": [
     "brazil-dengue-rj-2024",
+    "charts-from-the-worked-examples",
     "drc-street-networks",
     "hagelloch",
     "hagelloch-chains",
@@ -701,7 +714,7 @@
     "south-london-1854",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 19,
+   "exampleUseCount": 20,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],

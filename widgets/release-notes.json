@@ -143,12 +143,32 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.28.4",
-   "released": "2026-12-06",
+   "version": "0.29.0",
+   "released": "2026-12-07",
    "changes": [
     {
+     "kind": "feature",
+     "description": "A line across the chart: at a value given, such as an alert threshold, or at the mean or median of the bars, dashed, with its label; the bars above it can be coloured, and a legend names both colours (experiment 244, the first gap family; Vega-Lite's layer_bar_annotations)."
+    },
+    {
+     "kind": "feature",
+     "description": "Shaded periods, each with its label, behind any chart over dates: bars, a curve, series together, stacked bars and panels, as many as wanted. Before, only panels could shade a period, one, with no label."
+    },
+    {
+     "kind": "feature",
+     "description": "A line through the values: a moving average over as many bars as given, trailing or centred, or the mean of each week, month or year, drawn over bars or a curve over dates and named at its end."
+    },
+    {
+     "kind": "changed",
+     "description": "No cap on the bars: a chart held at most 100, so six months of daily counts could not be one chart. 5,000 daily bars drew in 83 ms in Node (experiment 244). The bars' order now comes from the scale's domain: as a sort list, Vega-Lite overflowed the stack past about 1,000 bars."
+    },
+    {
      "kind": "fixed",
-     "description": "The form a chart is drawn as is named as the run draws it: a heat map, a scatter, a strip or every value through time is drawn whatever arrived, a case series included, and is no longer named an epidemic curve. The name is said over each figure of a gallery, with the chart's name, and a curve or bars drawn as a line or as dots say so."
+     "description": "A weekly curve shows each week's date: under each bar the label was cut to \"Week beginning …\". The date goes under the bar and \"week beginning\" into the axis title; the tooltip and the table keep the whole label."
+    },
+    {
+     "kind": "fixed",
+     "description": "Draw names a series drawn as a heat map, dots or a range, and applying the dialog unchanged keeps it; one column left of a wide file is drawn as bars named by that column; a layer over a chart no longer re-sorts its bars; a series legend names each value in full."
     }
    ],
    "breaking": false,
@@ -1145,12 +1165,12 @@
    "migrationFrom": []
   },
   "network_output": {
-   "version": "0.1.0",
-   "released": "2026-12-04",
+   "version": "0.2.0",
+   "released": "2026-12-07",
    "changes": [
     {
-     "kind": "added",
-     "description": "Added (experiment 241; drawn with Cytoscape.js, decided 2026-12-03). Draws a nodes table and a links table: each node where the nodes table places it, sized by its degree, each link between the nodes it names. A list of the nodes beside the drawing selects a node and its neighbours by keyboard as well as by pointer. The nodes and links download as CSV, and both as GraphML."
+     "kind": "feature",
+     "description": "In the Notes, a draft and a gallery (experiment 244): a network writes its note in Results, saying how many nodes and links it drew, and is drawn there as a still picture of the same drawing (src/network-svg.ts), nodes sized by degree, names at 14 px most linked first where one fits. Before, it wrote no note and its canvas could not be printed, so it reached none of them."
     }
    ],
    "breaking": false,
