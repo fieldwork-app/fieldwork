@@ -544,9 +544,18 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      case, an ID whose leading zeros must survive, a duplicate, pending is not negative) and a coverage question from a
      register ([the FETP informatics reading](docs/research/fetp-informatics-training-2026-12-01.md)). Checked in the
      same pass: whether an ID's leading zeros survive every step.
-  7. **0.219, spatial statistics:** neighbours by queen contiguity, the nearest for islands; global Moran's I and local
-     clusters over Rio (item 2 below); experiment 238, the ecological niche model for urban dengue, written before
-     anything is built (item 8 below). **Street network against friction surface for immunization microplanning** (the
+  7. **0.219 and 0.220, split** (the practitioner, 2026-12-07: *"Agree with split for 0.219 and 0.220"*). **0.219:** fixes
+     first: the 4 WebKit click timeouts (done 2026-12-07 in 0.218, review of PR #24: the Notes tab held Snow's Map 2 as
+     124 MB of text; Verify run 47802209780 passed), the study-area race in `study-area-across-two-countries:247`, the
+     Inspector's Draw naming a point form on a case series "Epidemic curve", and the captions of the charts example's
+     Figures 6, 8 and 26 saying "one panel for each of its columns"; then spatial statistics, MeSH beside free text, and
+     Hagelloch's transmission chains. **0.220:** experiment 238, street network against friction surface, the hybrid
+     gallery's datasets outside the worked examples (licences checked, each download asked for), the gallery as a grid of
+     snapshots, each opening its figure full size ([244](docs/experiments/244-a-gallery-of-a-projects-figures.md)), and
+     the five gallery examples that need a missing step; disease models (item 8) as before.
+     **0.219, spatial statistics:** neighbours by queen contiguity, the nearest for islands; global Moran's I and local
+     clusters over Rio (item 2 below). **0.220:** experiment 238, the ecological niche model for urban dengue, written before
+     anything is built (item 8 below). **0.220: Street network against friction surface for immunization microplanning** (the
      practitioner, 2026-12-06: *"Also potentially we can compare street networks and friction surface in immunization
      microplanning?"*, then *"Perhaps 0.219 and yes as an experiment"*): the same settlements and facilities timed both
      ways, Reachable junctions along the streets and Travel time over ground over the Malaria Atlas Project's walking
@@ -554,7 +563,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      licence, the surface's and the walking speed stated first; no download without asking. Experiment 231 set the two
      against each other as alternatives and measured neither. **MeSH beside free text in the literature search** (the
      practitioner, 2026-12-06: *"For literature workflow is it better to construct search terms using MeSH?"*, then
-     *"Batch MeSH with 0.219"*): a concept's MeSH descriptor beside its free-text terms, searched by Europe PMC and
+     *"Batch MeSH with 0.219"*), **0.219**: a concept's MeSH descriptor beside its free-text terms, searched by Europe PMC and
      PubMed Central, free text alone for OpenAlex and Crossref; each source's exact query shown before sending, as now.
      The descriptor chosen from Map terms to vocabulary's Wikidata lookup, where Wikidata records one (how often it does
      is unchecked). Indexing lags and preprints carry no headings, so free text stays. Recorded with

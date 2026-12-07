@@ -3,7 +3,9 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.218.0 — In development
+## 0.219.0 — In development
+
+## 0.218.0 — 2026-12-07
 
 - **A step keeps only the settings it reads.** Deduplicate records comparing a table keeps no point distances or
   thresholds; Find health facilities from a list keeps no source, kinds, country or confidence; Point data keeps no
