@@ -836,6 +836,10 @@ export interface ParamsByType {
     panelColumns?:string[];
     /** A LINE AT A STATED VALUE in a panel, dashed, with the practitioner's label: p = 0.05 on a p-value. */
     panelLines?:Record<string,{value:number;label:string}>;
+    /** A LINE AT A STATED VALUE, THE MEAN OR THE MEDIAN across the bars of a single chart, labelled, with the bars past it
+     *  marked where `markPast` is set (experiment 244, the first gap family, 2026-12-07): an alert threshold on an epidemic
+     *  curve. The mean and median are of the values drawn. */
+    level?:{at:'value'|'mean'|'median';value?:number;label:string;markPast?:boolean};
     /** DATES MARKED ON A TIME AXIS, each with the practitioner's own label (experiment 210). */ markedDates?:{date:string;label:string}[];
     /** For an estimate that is a ratio: a log scale and a dashed line at 1, on unless turned off (experiment 181). */
     ratioScale?:'log'|'linear';referenceLine?:boolean;

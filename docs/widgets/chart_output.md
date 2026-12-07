@@ -103,6 +103,23 @@ in the bar that holds it for a weekly or monthly curve, with its label beside it
 bars do not draw them. A day of the week or a month of the year is a cycle, not a date, and is not offered. The run's
 receipt records each date and its label. John Snow's *When did people die?* marks 8 September 1854.
 
+### A line across the chart: a threshold, the mean or the median
+
+On bars or a curve drawn as one chart, **Configure…** has **A line across the chart**. Choose where it sits:
+
+- **At a value I give**, such as an alert threshold of 8 cases a week;
+- **At the mean of the bars** or **At the median of the bars**, worked out from the values drawn.
+
+Give it a label in your own words. Left empty, the label names the mean or median and its value, such as *Mean, 6*.
+**Colour the bars above the line** draws those bars in a second colour and names both colours in a legend. The
+option is unavailable while each bar has its own colour, and on a line. The line is drawn dashed, with its label at
+the right-hand end.
+
+The preview shows the line before **Apply**. The run's receipt records it as part of the chart's specification.
+
+A threshold that changes from week to week, such as the median of the same week over past years, is a column. Draw it
+with **Series together** as a dashed line. Panels have their own line, set per panel.
+
 ### A curve divided by a column: stacked bars
 
 Where Cases by period counts each value of a column, as Hagelloch's school classes, **Draw** *When, and of which kind? Stacked epidemic curve* gives one
@@ -274,6 +291,13 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-07 · A line across the chart (0.29.0)
+
+A dashed line at a value given, or at the mean or median of the bars, labelled, with the bars above it coloured where
+asked: an alert threshold on an epidemic curve. From the charts gallery's gaps (experiment 244), where Vega-Lite's
+*Bar Chart with a Threshold* and *Bar Chart with a Mean Line* had no counterpart. WHO AFRO's IDSR training draws alert
+and epidemic thresholds this way.
 
 ### 2026-12-06 · Each figure named with its form (0.28.4)
 

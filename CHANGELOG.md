@@ -11,6 +11,8 @@ shown in a local build is not a claim that it has been published.
   Lasagna Plot, and applying the dialog unchanged turned the chart back into a curve.
 - **One column left of a wide file is drawn as bars, named by that column.** It was captioned *one panel for each of
   its columns* over a single set of bars.
+- **A line across a chart.** Chart draws a dashed line at a value you give, such as an alert threshold, or at the mean
+  or median of the bars, with your label. The bars above it can be coloured, and a legend names both colours (Chart 0.29.0).
 
 ## 0.218.0 — 2026-12-07
 

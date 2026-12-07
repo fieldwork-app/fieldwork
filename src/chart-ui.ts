@@ -117,6 +117,31 @@ function markedDatesControls(kit:ChartKit,nodeId:string,draft:WorkflowNode<'char
     +`<button type="button" class="button small" id="chart-mark-add">+ Add a date</button>`
     +`<small>A line at each date, with its label, over the chart and in its figure, as the enhanced renderer draws it; the classic bars do not.${range==='later'?' The dates the chart covers are known after a run.':''}</small></div>`;
 }
+/** The line across the chart, said in the step's summary. */
+const levelSaid=(p:WorkflowNode<'chart_output'>['params']):string=>{const l=p.level;if(!l)return '';
+  const where=l.at==='value'?(l.value!==undefined&&Number.isFinite(l.value)?`at ${l.value}`:''):`at the ${l.at}`;
+  if(!where)return '';
+  return `, a dashed line ${where}${l.label?` labelled \u201c${l.label}\u201d`:''}${l.markPast?', the bars above it coloured':''}`;};
+/** A LINE ACROSS THE BARS (experiment 244, 2026-12-07): at a value the practitioner states, such as an alert threshold, or
+ *  at the mean or median of the bars; labelled, and the bars above it coloured where asked. One chart only: panels carry
+ *  their own lines, and series together draw a threshold that changes by period as a dashed series. */
+export const levelApplies=(p:WorkflowNode<'chart_output'>['params'],interval:boolean):boolean=>
+  !interval&&(!p.figure||p.figure==='bars')&&!p.panelsBy&&!p.panelColumns?.length&&chartRenderer(p)==='vega-lite';
+function levelControls(draft:WorkflowNode<'chart_output'>['params']):string{
+  const l=draft.level,at=l?.at??'';
+  const colourNote=draft.colorByCategory?' Not while each bar has its own colour.':draft.mark==='line'?' Not on a line.':'';
+  return `<div class="config-group"><span class="inspector-section">A line across the chart</span>`
+    +`<div class="field"><label class="field-label" for="chart-level-at">Line</label><select id="chart-level-at">`
+    +([['','None'],['value','At a value I give'],['mean','At the mean of the bars'],['median','At the median of the bars']] as const)
+      .map(([v,t])=>`<option value="${v}" ${at===v?'selected':''}>${t}</option>`).join('')+`</select></div>`
+    +(at==='value'?`<div class="field"><label class="field-label" for="chart-level-value">Value</label>`
+      +`<input id="chart-level-value" type="number" step="any" value="${l?.value!==undefined&&Number.isFinite(l.value)?esc(String(l.value)):''}" placeholder="for example 8"></div>`:'')
+    +(at?`<div class="field"><label class="field-label" for="chart-level-label">Label, in your words</label>`
+      +`<input id="chart-level-label" maxlength="80" value="${esc(l?.label??'')}" placeholder="${at==='value'?'for example Alert threshold':'Left empty, it names the '+at+' and its value'}"></div>`
+      +`<label class="check"><input type="checkbox" id="chart-level-past" ${l?.markPast?'checked':''} ${colourNote?'disabled':''}> Colour the bars above the line</label>`
+      +`<small>A dashed line with its label. Coloured bars are also named in a legend.${colourNote}</small>`:'')
+    +`</div>`;
+}
 function chartTableControls(kit:ChartKit,n:WorkflowNode<'chart_output'>):string{
   let out='';
       // WHICH COLUMN, only where there is a choice to make. A rate keys on `group` alone, so
@@ -206,7 +231,7 @@ export function chartSentence(kit:ChartKit,n:WorkflowNode<'chart_output'>):strin
   if(p.figure==='pyramid')return p.panelsBy
     ?`Draws ${source} as a population pyramid: ${p.keyColumn||'each band'} up the middle, the two groups of ${p.panelsBy} back to back.`
     :`Draws ${source} as a population pyramid. Name the column whose two groups sit back to back in Configure\u2026`;
-  return `Draws ${source} as ${chartRenderer(p)==='vega-lite'&&p.mark==='point'?'dots':chartRenderer(p)==='vega-lite'&&p.mark==='line'?'a line':'bars'}${p.panelsBy?`, one panel per ${p.panelsBy}`:p.panelColumns?.length?`, one panel each for ${p.panelColumns.join(' and ')}`:''}${Object.entries(p.panelLines??{}).map(([c,l])=>`, a dashed line at ${l.value} on ${c}`).join('')}${marked}${p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:''}.`;
+  return `Draws ${source} as ${chartRenderer(p)==='vega-lite'&&p.mark==='point'?'dots':chartRenderer(p)==='vega-lite'&&p.mark==='line'?'a line':'bars'}${p.panelsBy?`, one panel per ${p.panelsBy}`:p.panelColumns?.length?`, one panel each for ${p.panelColumns.join(' and ')}`:''}${Object.entries(p.panelLines??{}).map(([c,l])=>`, a dashed line at ${l.value} on ${c}`).join('')}${levelSaid(p)}${marked}${p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:''}.`;
 }
 
 
@@ -317,7 +342,8 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
             +(curve?`<div class="field"><label class="field-label" for="series-orientation">Bars</label>`
               +`<select id="series-orientation"><option value="vertical" ${chartOrientation(draft)==='vertical'?'selected':''}>Vertical \u00b7 periods along the bottom</option>`
               +`<option value="horizontal" ${chartOrientation(draft)==='horizontal'?'selected':''}>Horizontal \u00b7 periods down the side</option></select></div>`:'')
-            +markedDatesControls(kit,nodeId,draft))
+            +markedDatesControls(kit,nodeId,draft)
+            +(levelApplies(draft,!!(kit.result()?.outputs.find(o=>o.nodeId===nodeId) as {chart?:{interval?:unknown}}|undefined)?.chart?.interval)?levelControls(draft):''))
         // WHERE ITS FIGURE GOES IN THE WRITE-UP, set here as Map sets it (the Inspector audit, 2026-12-04, inspector-7).
         +kit.writeUpSelect(shown);
       // THE CHART ITSELF, AS IT WILL LOOK (the practitioner, 2026-11-13: "The ability to preview the Chart would be extremely
@@ -376,6 +402,13 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
       on('#chart-log-scale',el=>{if(el.checked)delete draft.ratioScale;else draft.ratioScale='linear';});
       on('#chart-reference-line',el=>{if(el.checked)delete draft.referenceLine;else draft.referenceLine=false;});
       on('#chart-bar-order',el=>{draft.barOrder=el.value as BarOrder;});
+      // THE LINE ACROSS THE CHART: where it sits, its value, its label, and whether the bars above it are coloured.
+      on('#chart-level-at',el=>{if(!el.value){delete draft.level;return;}
+        draft.level={label:'',...draft.level,at:el.value as 'value'|'mean'|'median'};if(el.value!=='value')delete draft.level.value;});
+      on('#chart-level-value',el=>{if(!draft.level)return;const raw=el.value.trim();
+        if(raw===''||!Number.isFinite(Number(raw)))delete draft.level.value;else draft.level.value=Number(raw);});
+      on('#chart-level-label',el=>{if(draft.level)draft.level.label=el.value.trim();});
+      on('#chart-level-past',el=>{if(draft.level){if(el.checked)draft.level.markPast=true;else delete draft.level.markPast;}});
       for(const [selector,key] of [['#chart-title','chartTitle'],['#chart-subtitle','subtitle'],['#chart-x-axis','xAxisTitle'],['#chart-y-axis','yAxisTitle'],['#chart-source-note','sourceNote']] as const)
         on(selector,el=>{draft[key]=el.value.trim();});
       on('#chart-legend',el=>{draft.colorByCategory=el.checked;});

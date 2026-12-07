@@ -144,7 +144,14 @@ export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
   // sequence alone, so the epidemic curve and the travel-time bands are unaffected, and the
   // difference chart keeps its own nesting sort.
   const source=difference?ordered:orderBins(chart.bins,chart.barOrder);
-  const values=source.map(b=>({key:b.key,label:b.label,displayLabel:duplicateLabels?`${b.label} (${b.key})`:b.label,count:b.count,...(b.order===undefined?{}:{order:b.order})}));
+  // THE NUMBER EACH BAR SHOWS: its count, or for a band difference its count less the band inside it.
+  const shown=source.map((b,i)=>difference?b.count-(i?source[i-1]!.count:0):b.count);
+  const level=levelOf(params.level,shown);
+  const pastName=level?`${level.name}`:'';
+  const markPast=!!level&&!!params.level?.markPast&&!params.colorByCategory&&mark!=='line';
+  const sideOf=(n:number)=>n>level!.value?`Above ${pastName}`:`At or below ${pastName}`;
+  const values=source.map((b,i)=>({key:b.key,label:b.label,displayLabel:duplicateLabels?`${b.label} (${b.key})`:b.label,count:b.count,...(b.order===undefined?{}:{order:b.order}),
+    ...(markPast?{past:sideOf(shown[i]!)}:{})}));
   // LABELS THAT FIT. Vega-Lite thins overlapping labels by default on quantitative and temporal
   // axes and NOT on nominal ones, so a date axis modelled as categories -- which an epidemic
   // curve is -- draws every label and they collide. 87 daily bins across the plot width rendered
@@ -171,7 +178,9 @@ export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
     {window:[{op:'lag' as const,field:'count',as:'innerCount'}],sort:[{field:'order',order:'ascending' as const}]},
     {calculate:'datum.count - (datum.innerCount == null ? 0 : datum.innerCount)',as:'bandCount'},
   ]}:{};
-  const color=params.colorByCategory?{color:{field:'displayLabel',type:'nominal' as const,scale:{domain:values.map(v=>v.displayLabel),range:colors.slice(0,values.length)},legend:{title:'Category'}}}:{};
+  const pastTooltip=markPast?[{field:'past',type:'nominal' as const,title:level!.name}]:[];
+  const color=markPast?{color:{field:'past',type:'nominal' as const,scale:{domain:[`At or below ${pastName}`,`Above ${pastName}`],range:[FIGURE_ROLE.primary,FIGURE_ROLE.attention]},legend:{title:null,orient:'top' as const,labelLimit:400}}}
+    :params.colorByCategory?{color:{field:'displayLabel',type:'nominal' as const,scale:{domain:values.map(v=>v.displayLabel),range:colors.slice(0,values.length)},legend:{title:'Category'}}}:{};
   const sourceNote=chartSourceNote(params,context.sourceId,context.sourceLabel);
   const chartWidth=Math.min(560,Math.max(300,chart.bins.length*72));
   const spec={
@@ -195,11 +204,12 @@ export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
         ...(params.colorByCategory?{}:{color:FIGURE_ROLE.primary})}
       :{type:mark,filled:true,...(params.colorByCategory?{}:{color:FIGURE_ROLE.primary}),...(mark==='point'?{size:110}:{})},
     encoding:orientation==='horizontal'
-      ?{x:{...quantity,title:params.xAxisTitle?.trim()||quantityTitle},y:{...category,title:params.yAxisTitle?.trim()||chart.categoryTitle||'Category'},...color,tooltip:[{field:'displayLabel',type:'nominal' as const,title:'Category'},{field:difference?'bandCount':'count',type:'quantitative' as const,title:quantityTitle},...(difference?[{field:'count',type:'quantitative' as const,title:'Cumulative to this band'}]:[])]}
-      :{x:{...category,title:params.xAxisTitle?.trim()||chart.categoryTitle||'Category'},y:{...quantity,title:params.yAxisTitle?.trim()||quantityTitle},...color,tooltip:[{field:'displayLabel',type:'nominal' as const,title:'Category'},{field:difference?'bandCount':'count',type:'quantitative' as const,title:quantityTitle},...(difference?[{field:'count',type:'quantitative' as const,title:'Cumulative to this band'}]:[])]},
+      ?{x:{...quantity,title:params.xAxisTitle?.trim()||quantityTitle},y:{...category,title:params.yAxisTitle?.trim()||chart.categoryTitle||'Category'},...color,tooltip:[{field:'displayLabel',type:'nominal' as const,title:'Category'},{field:difference?'bandCount':'count',type:'quantitative' as const,title:quantityTitle},...(difference?[{field:'count',type:'quantitative' as const,title:'Cumulative to this band'}]:[]),...pastTooltip]}
+      :{x:{...category,title:params.xAxisTitle?.trim()||chart.categoryTitle||'Category'},y:{...quantity,title:params.yAxisTitle?.trim()||quantityTitle},...color,tooltip:[{field:'displayLabel',type:'nominal' as const,title:'Category'},{field:difference?'bandCount':'count',type:'quantitative' as const,title:quantityTitle},...(difference?[{field:'count',type:'quantitative' as const,title:'Cumulative to this band'}]:[]),...pastTooltip]},
     ...(()=>{
       // A MARKED DATE IS A LAYER OVER THE CHART (experiment 210): its rule at the bin it falls in, and its label.
-      const marked=markedLayers(params,values.map(v=>v.displayLabel),chart.bins,orientation==='horizontal'?'y':'x');
+      const marked=[...markedLayers(params,values.map(v=>v.displayLabel),chart.bins,orientation==='horizontal'?'y':'x'),
+        ...(level?levelLayers(level,orientation==='horizontal'?'x':'y'):[])];
       return marked.length?{marked}:{};
     })(),
     width:chartWidth,
@@ -242,6 +252,37 @@ export function markedBin(bins:readonly {key:string}[],date:string):number|undef
   let found:number|undefined;
   for(const b of dated)if(b.key<=date)found=b.i;
   return found;
+}
+/** WHERE THE LINE IS, AND WHAT IT IS CALLED (experiment 244, 2026-12-07): a stated value, or the mean or median of the
+ *  values drawn. A stated value that is not a number draws no line, never a line at 0. */
+export function levelOf(given:ChartParams['level'],drawn:readonly number[]):{value:number;name:string;text:string}|undefined{
+  if(!given)return undefined;
+  const finite=drawn.filter(Number.isFinite);
+  let value:number;
+  if(given.at==='value'){if(typeof given.value!=='number'||!Number.isFinite(given.value))return undefined;value=given.value;}
+  else{
+    if(!finite.length)return undefined;
+    const sorted=[...finite].sort((a,b)=>a-b),mid=Math.floor(sorted.length/2);
+    value=given.at==='mean'?finite.reduce((a,b)=>a+b,0)/finite.length
+      :sorted.length%2?sorted[mid]!:(sorted[mid-1]!+sorted[mid]!)/2;
+  }
+  const shown=value.toLocaleString('en',{maximumFractionDigits:2});
+  const own=given.label.trim();
+  const name=own||(given.at==='mean'?'the mean':given.at==='median'?'the median':shown);
+  const text=own||(given.at==='mean'?`Mean, ${shown}`:given.at==='median'?`Median, ${shown}`:shown);
+  return {value,name,text};
+}
+/** The line and its label, dashed, across the measured axis, its label at the far end. */
+function levelLayers(level:{value:number;text:string},axis:'x'|'y'){
+  const values=[{level:level.value,text:level.text}];
+  const at={[axis]:{field:'level',type:'quantitative' as const}};
+  return [
+    {data:{values},mark:{type:'rule' as const,color:FIGURE_ROLE.ink,strokeWidth:1.5,strokeDash:[6,3]},encoding:{...at,
+      tooltip:[{field:'text',type:'nominal' as const,title:'Line'},{field:'level',type:'quantitative' as const,title:'At',format:',.4~r'}]}},
+    {data:{values},mark:{type:'text' as const,fontSize:FIGURE_TYPE.tick,color:FIGURE_ROLE.ink,
+      ...(axis==='y'?{align:'right' as const,baseline:'bottom' as const,dy:-3,x:'width' as const}:{align:'left' as const,baseline:'top' as const,dx:4,y:0})},
+      encoding:{...at,text:{field:'text',type:'nominal' as const}}},
+  ];
 }
 /** The rule and its label, as layers over a chart whose category axis lists the bins. */
 function markedLayers(params:ChartParams,labels:readonly string[],bins:readonly {key:string}[],axis:'x'|'y'){
