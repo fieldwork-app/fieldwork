@@ -179,7 +179,7 @@ export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
     {calculate:'datum.count - (datum.innerCount == null ? 0 : datum.innerCount)',as:'bandCount'},
   ]}:{};
   const pastTooltip=markPast?[{field:'past',type:'nominal' as const,title:level!.name}]:[];
-  const color=markPast?{color:{field:'past',type:'nominal' as const,scale:{domain:[`At or below ${pastName}`,`Above ${pastName}`],range:[FIGURE_ROLE.primary,FIGURE_ROLE.attention]},legend:{title:null,orient:'top' as const,labelLimit:400}}}
+  const color=markPast?{color:{field:'past',type:'nominal' as const,scale:{domain:[`At or below ${pastName}`,`Above ${pastName}`],range:[FIGURE_ROLE.primary,FIGURE_ROLE.attention]},legend:{title:null,orient:'top' as const,labelLimit:400,...(orientation==='horizontal'?{offset:28}:{})}}}
     :params.colorByCategory?{color:{field:'displayLabel',type:'nominal' as const,scale:{domain:values.map(v=>v.displayLabel),range:colors.slice(0,values.length)},legend:{title:'Category'}}}:{};
   const sourceNote=chartSourceNote(params,context.sourceId,context.sourceLabel);
   const chartWidth=Math.min(560,Math.max(300,chart.bins.length*72));
@@ -266,7 +266,9 @@ export function levelOf(given:ChartParams['level'],drawn:readonly number[]):{val
     value=given.at==='mean'?finite.reduce((a,b)=>a+b,0)/finite.length
       :sorted.length%2?sorted[mid]!:(sorted[mid-1]!+sorted[mid]!)/2;
   }
-  const shown=value.toLocaleString('en',{maximumFractionDigits:2});
+  // A stated value as given; a worked-out one to three significant figures, or to a whole number from 1,000 up.
+  const shown=given.at==='value'?value.toLocaleString('en',{maximumFractionDigits:20})
+    :Math.abs(value)>=1000?Math.round(value).toLocaleString('en'):value.toLocaleString('en',{maximumSignificantDigits:3});
   const own=given.label.trim();
   const name=own||(given.at==='mean'?'the mean':given.at==='median'?'the median':shown);
   const text=own||(given.at==='mean'?`Mean, ${shown}`:given.at==='median'?`Median, ${shown}`:shown);
@@ -280,7 +282,9 @@ function levelLayers(level:{value:number;text:string},axis:'x'|'y'){
     {data:{values},mark:{type:'rule' as const,color:FIGURE_ROLE.ink,strokeWidth:1.5,strokeDash:[6,3]},encoding:{...at,
       tooltip:[{field:'text',type:'nominal' as const,title:'Line'},{field:'level',type:'quantitative' as const,title:'At',format:',.4~r'}]}},
     {data:{values},mark:{type:'text' as const,fontSize:FIGURE_TYPE.tick,color:FIGURE_ROLE.ink,
-      ...(axis==='y'?{align:'right' as const,baseline:'bottom' as const,dy:-3,x:'width' as const}:{align:'left' as const,baseline:'top' as const,dx:4,y:0})},
+      // PAST THE LINE'S END, clear of the bars: over them, a mean's label sat on the bars it is the mean of (the charts
+      // example's weekly visits, 2026-12-07).
+      ...(axis==='y'?{align:'left' as const,baseline:'middle' as const,dx:6,x:'width' as const}:{align:'center' as const,baseline:'bottom' as const,dy:-4,y:0})},
       encoding:{...at,text:{field:'text',type:'nominal' as const}}},
   ];
 }
