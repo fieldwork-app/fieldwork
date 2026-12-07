@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-06_
+_Created 2026-10-10 · Updated 2026-12-07_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -595,7 +595,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      its `offspring` checked against the secondary cases Hagelloch counts by hand, and its chains and generations stated.
   8. **0.220, disease models** (*"let's explore our options, go back to experiment"*): experiment 220 reopened with 236
      (item 1 below).
-  9. **0.221:** Nigeria's microplanning (item 4 below). **0.222:** London ozone's regression, Snow's deaths per house,
+  9. **0.221:** Nigeria's microplanning (item 4 below). **0.221, a malaria worked example** (the practitioner,
+     2026-12-07: *"Let's line up #1 as a worked example, perhaps 0.221"*): malaria prevalence surveys
+     ([Snow and others 2017](https://doi.org/10.7910/DVN/Z29FR0)) with the Anopheles inventory
+     ([Kyalo and others 2017](https://doi.org/10.7910/DVN/NQ6CUN)), both CC BY 4.0 by their Dataverse terms, in one
+     country, Kenya or Uganda, not yet chosen. What it would exercise: Rate on examined and positive, the survey and
+     mosquito points on a map, elevation sampled at each survey, and prevalence before and after bed nets were scaled up.
+     **Before anything is built:** read the data dictionary and readme, and handle surveys that differ in method and age
+     group. Ranked first of five malaria candidates on 2026-12-07. None of the five has five years of weekly routine
+     counts, so none carries IDSR's malaria threshold. **0.222:** London ozone's regression, Snow's deaths per house,
      trend and sample size; epi-kernel-1, Farrington and regression on one fit in `glm.rs`
      ([the kernel coverage audit](docs/audits/kernel-coverage-audit.md)), beside the regression work.
   - **The lab, by pull request, alongside:** the distance, area and scan checks moved to pyproj's Geod (beside 0.214 or
