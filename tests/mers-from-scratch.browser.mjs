@@ -47,7 +47,7 @@ const label=async(page,id,text)=>{
   await page.locator('[data-view="workflow"]').click();
   await page.locator(`.react-flow__node[data-id="${id}"]`).click();
   // A step on the standard Inspector names itself under Name; one not yet on it, under Node label.
-  const standard=page.locator('[data-standard-section="name"] input').first();
+  const standard=page.locator('[data-standard-section="label"] input').first();
   const box=await standard.count()?standard:page.locator('#inspector-content').getByLabel('Node label',{exact:true});
   await box.fill(text);await box.press('Enter');
   if(!await standard.count())await page.getByRole('button',{name:'Apply label'}).click();

@@ -110,7 +110,7 @@ export const travelInspector:OwnInspector<'travel_over_ground'>={
   markup:(n,kit)=>{
     const k=kit as StepKit,esc=kit.esc,why=k.unfinished(n.id),method=k.method(n.id);
     const {missing}=travelArrivals(k,n.id);
-    return kit.section('Name',kit.name('travel-label',n.params.label||k.title('travel_over_ground')))
+    return kit.section('Label',kit.name('travel-label',n.params.label||k.title('travel_over_ground')))
       +kit.section('Inputs',kit.inputs(n,{friction:'Friction surface',origins:'Start from',places:'Places'}))
       +kit.section('Settings',`<p class="standard-sentence">${esc(travelSentence(n))}</p>`
         +(missing.length?`<p class="notice">Still needs ${esc(missing.join(', '))}.</p>`:'')

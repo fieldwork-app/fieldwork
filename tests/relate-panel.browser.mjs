@@ -45,7 +45,7 @@ test('the relate step reports the join before the table it produced',async({page
 
   // THE STANDARD INSPECTOR (experiment 186): six sections in one order, and the settings in one sentence.
   const sections=await inspector.locator('[data-standard-section]').evaluateAll(els=>els.map(e=>e.dataset.standardSection));
-  expect(sections).toEqual(['name','inputs','settings','result','learn and record']);
+  expect(sections).toEqual(['label','inputs','settings','result','learn and record']);
   await expect(inspector.locator('#duplicate-node')).toBeVisible();
   await expect(inspector.locator('#delete-node')).toBeVisible();
   await expect(inspector.locator('.standard-sentence')).toContainText('Brings water_supply from');

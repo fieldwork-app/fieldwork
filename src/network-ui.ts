@@ -120,7 +120,7 @@ function openShapeConfig(k:StepKit,node:WorkflowNode<'shape_table_as_network'>){
 
 export const shapeInspector:OwnInspector<'shape_table_as_network'>={
   markup:(n,kit)=>{const k=kit as StepKit;
-    return kit.section('Name',kit.name('network-shape-label',n.params.label||k.title('shape_table_as_network')))
+    return kit.section('Label',kit.name('network-shape-label',n.params.label||k.title('shape_table_as_network')))
       +kit.section('Inputs',kit.inputs(n,{records:'A table whose rows are links, or members of groups'}))
       +kit.section('Settings',`<p class="standard-sentence">${kit.esc(shapeSettingsSentence(n.params))}</p>`+configure)
       +kit.section('Result',result(k,n.id,'Not run yet.'));},
@@ -174,7 +174,7 @@ function openNetworkConfig(k:NetworkKit,node:WorkflowNode<'network_output'>){
 
 export const networkFigureInspector:OwnInspector<'network_output'>={
   markup:(n,kit)=>{const k=kit as StepKit;
-    return kit.section('Name',kit.name('network-label',n.params.label||k.title('network_output')))
+    return kit.section('Label',kit.name('network-label',n.params.label||k.title('network_output')))
       +kit.section('Inputs',kit.inputs(n,{nodes:'Shape as a network, giving the nodes',links:'Shape as a network, giving the links'}))
       +kit.section('Settings',`<p id="network-settings-sentence" class="standard-sentence">${kit.esc(networkSettingsSentence(n.params))}</p>`+configure)
       +kit.section('Result',result(k,n.id,'Not run yet.'));},

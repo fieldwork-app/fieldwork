@@ -18,7 +18,7 @@ test('Table is on the standard Inspector, and its totals claim is set in Configu
   await page.locator('.react-flow__node[data-id="table"]').click();
   const inspector=page.locator('#inspector-content');
   expect(await inspector.locator('[data-standard-section]').evaluateAll(els=>els.map(e=>e.dataset.standardSection)))
-    .toEqual(['name','inputs','settings','result','learn and record']);
+    .toEqual(['label','inputs','settings','result','learn and record']);
   await expect(inspector.locator('#table-table')).toHaveValue('deaths');
   await expect(inspector.locator('.standard-sentence')).toContainText('Shows the rows of Deaths by company as they stand');
   await expect(inspector.locator('#output-totals')).toHaveCount(0);

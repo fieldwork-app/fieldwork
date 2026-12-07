@@ -136,7 +136,7 @@ export const sampleInspector:OwnInspector<'sample_raster'>={
       // the name; its inputs; one sentence and Configure…, where the layer, quality rule, unit and place column are set and
       // saved readings are read again or forgotten; and what the last run read. The controls' ids are kept, in the dialog.
       const said=k.said(n.id);
-      return kit.section('Name',kit.name('satellite-sample-label',p.label||'Sample a raster'))
+      return kit.section('Label',kit.name('satellite-sample-label',p.label||'Sample a raster'))
         +kit.section('Inputs',kit.inputs(n,{files:'Satellite files',points:'Points',areas:'Areas, a polygon layer',area:'Or: a study area’s named parts'}))
         +kit.section('Settings',`<p class="standard-sentence">${esc(satelliteSampleSentence(k,n))}</p>`
           +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')
@@ -151,7 +151,7 @@ export const sampleInspector:OwnInspector<'sample_raster'>={
       :{sampled:count('sampledCount')!,noData:count('noDataCount')!,outside:count('outsideRasterCount')!,unlocated:count('unlocatedCount')!};
     // Over areas (experiment 205) the receipt's method is the sentence: the areas, the cells, and what was left out.
     const areaSentence=/fw:RasterAreaTotal/.test(facts)?k.method(n.id):undefined;
-    return kit.section('Name',`<div class="field"><label class="field-label" for="sample-label">Name</label><input id="sample-label" data-sample="label" maxlength="60" value="${esc(p.label||k.title('sample_raster'))}"></div>`)
+    return kit.section('Label',`<div class="field"><label class="field-label" for="sample-label">Label</label><input id="sample-label" data-sample="label" maxlength="60" value="${esc(p.label||k.title('sample_raster'))}"></div>`)
       +kit.section('Inputs',kit.inputs(n))
       +kit.section('Settings',`<p class="standard-sentence">${esc(sampleSentence(n))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')

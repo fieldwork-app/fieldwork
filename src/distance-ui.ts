@@ -172,7 +172,7 @@ function openDistanceConfig(kit:DistanceKit,nodeId:string){
 export const distanceInspector:OwnInspector<'measure_distance'>={
   markup:(n,kitIn)=>{
     const kit=kitIn as DistanceKit,measured=kit.made(n.id),why=kit.unfinished(n.id);
-    return kit.section('Name',`<div class="field"><label class="field-label" for="distance-label">Name</label><input id="distance-label" maxlength="60" value="${esc(n.params.label||TYPES.measure_distance.title)}"></div>`)
+    return kit.section('Label',`<div class="field"><label class="field-label" for="distance-label">Label</label><input id="distance-label" maxlength="60" value="${esc(n.params.label||TYPES.measure_distance.title)}"></div>`)
       +kit.section('Inputs',kit.inputs(n,{points:'Points to measure from',candidates:'Candidates, the nearest of which is found',network:'Street network, to measure along its streets (optional)'}))
       +kit.section('Settings',`<p class="standard-sentence">${esc(distanceSentence(kit.workflow(),n))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')

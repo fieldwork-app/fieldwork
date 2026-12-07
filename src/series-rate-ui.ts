@@ -251,14 +251,14 @@ const result=(kit:SeriesRateKit,id:string,ran:string)=>{const why=kit.unfinished
   return `<p class="standard-result${why?' standard-result-warning':''}">${kit.esc(why?`The last run could not compute this step: ${why}`:ran)}</p>`;};
 export const rateInspector:OwnInspector<'rate'>={
   markup:(n,kit)=>{const k=kit as SeriesRateKit,p=n.params;
-    return kit.section('Name',kit.name('rate-label',p.label||k.title('rate')))+kit.section('Inputs',kit.inputs(n))
+    return kit.section('Label',kit.name('rate-label',p.label||k.title('rate')))+kit.section('Inputs',kit.inputs(n))
       +kit.section('Settings',`<p class="standard-sentence">${kit.esc(rateSentence(p))}</p>`+configure)
       +kit.section('Result',result(k,n.id,k.method(n.id)!==undefined?'Computed in the last run: the rates are in its table.':'Not run yet.'));},
   wire:(n,kit,root)=>{root.querySelector('#configure-step')?.addEventListener('click',()=>openRateConfig(kit as SeriesRateKit,n.id));},
 };
 export const caseSeriesInspector:OwnInspector<'case_series'>={
   markup:(n,kit)=>{const k=kit as SeriesRateKit,p=n.params,method=k.method(n.id);
-    return kit.section('Name',kit.name('series-label',p.label||k.title('case_series')))+kit.section('Inputs',kit.inputs(n))
+    return kit.section('Label',kit.name('series-label',p.label||k.title('case_series')))+kit.section('Inputs',kit.inputs(n))
       +kit.section('Settings',`<p class="standard-sentence">${kit.esc(seriesSentence(p))}</p>`+configure)
       +kit.section('Result',result(k,n.id,method?method.split('. ')[0]+'.':'Not run yet.')
         +(k.feedsAnything(n.id)?'':'<div class="inspector-actions"><button id="add-series-chart" class="button small">\uff0b Add epidemic curve</button></div>'));},

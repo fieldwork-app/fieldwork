@@ -45,7 +45,7 @@ import {PROJECT_ROLES,PROJECT_ROLE_LABEL,REPOSITORY_ROLES,proposedProjectRole,ro
 import {readProjectAt,projectDocumentFromFiles,fileDigests,changedPaths,headCommit,recentDiscussions,listCollaborators,discussionTargets,tokenRepositories,namedRepository,mergeLatest,type Merge} from './shared-project.js';
 import {checkRepository,postDiscussion,repositoryName,GITHUB_API,type RepositoryCheck} from './repository-check.js';
 import type {CredentialAccess} from './credentials-ui.js';
-import {addableTypes,PALETTE_GROUPS,ADDABLE_VIA_RULESET,INPUT_STAGE} from './palette.js';
+import {addableTypes,ADDABLE_VIA_RULESET,INPUT_STAGE,paletteOrder} from './palette.js';
 import {tidyLayout,alreadyTidy,freeSpot} from './layout.js';
 import {openStepViewer,openTableViewer,shapeChange,stepLabels,tableViewOf,type TableView} from './table-viewer.js';
 import {relateInspector,type RelateKit} from './relate-ui.js';
@@ -2157,7 +2157,7 @@ function renderLibrary(search=''){
   // What progressive reveal would offer at this step. Dimmed rather than removed: a hidden
   // widget can make a practitioner conclude the application cannot do something it can.
   const revealed=playbackStep===null?null:revealedTypes(playbackPlaced());
-  let group='';const entries=Object.entries(TYPES).filter(([k,t])=>allowed.has(k)&&!ADDABLE_VIA_RULESET.includes(k as typeof ADDABLE_VIA_RULESET[number])&&(t.title+' '+t.description).toLowerCase().includes(search.toLowerCase())).sort((a,b)=>PALETTE_GROUPS.indexOf(a[1].group as typeof PALETTE_GROUPS[number])-PALETTE_GROUPS.indexOf(b[1].group as typeof PALETTE_GROUPS[number]));$('#library-count').textContent=revealed?`${entries.filter(([k])=>revealed.has(k as NodeType)).length} of ${allowed.size}`:String(allowed.size);$('#node-library').innerHTML=entries.map(([k,t])=>{const heading=t.group!==group?`<div class="library-group">${t.group}</div>`:'';group=t.group;return `${heading}<button class="palette-node ${t.color} ${workflow.nodes.find(n=>n.id===selected)?.type===k?'primitive-selected':''} ${revealed&&!revealed.has(k as NodeType)?'unrevealed':''}" ${revealed&&!revealed.has(k as NodeType)?'title="Nothing on the canvas emits what this takes, at this step"':''} aria-current="${workflow.nodes.find(n=>n.id===selected)?.type===k?'true':'false'}" data-add="${k}"${busy?' disabled':''}><span class="palette-icon">${iconMarkup(k,t.icon)}</span><strong>${t.title}</strong>${revealed&&!revealed.has(k as NodeType)?'<span class="sr-only">, nothing on the canvas feeds it yet</span>':''}<span class="hover-description" aria-hidden="true">${esc(t.description)}</span><span>+</span></button>`;}).join('');
+  let group='';const entries=Object.entries(TYPES).filter(([k,t])=>allowed.has(k)&&!ADDABLE_VIA_RULESET.includes(k as typeof ADDABLE_VIA_RULESET[number])&&(t.title+' '+t.description).toLowerCase().includes(search.toLowerCase())); entries.splice(0,entries.length,...paletteOrder(entries));$('#library-count').textContent=revealed?`${entries.filter(([k])=>revealed.has(k as NodeType)).length} of ${allowed.size}`:String(allowed.size);$('#node-library').innerHTML=entries.map(([k,t])=>{const heading=t.group!==group?`<div class="library-group">${t.group}</div>`:'';group=t.group;return `${heading}<button class="palette-node ${t.color} ${workflow.nodes.find(n=>n.id===selected)?.type===k?'primitive-selected':''} ${revealed&&!revealed.has(k as NodeType)?'unrevealed':''}" ${revealed&&!revealed.has(k as NodeType)?'title="Nothing on the canvas emits what this takes, at this step"':''} aria-current="${workflow.nodes.find(n=>n.id===selected)?.type===k?'true':'false'}" data-add="${k}"${busy?' disabled':''}><span class="palette-icon">${iconMarkup(k,t.icon)}</span><strong>${t.title}</strong>${revealed&&!revealed.has(k as NodeType)?'<span class="sr-only">, nothing on the canvas feeds it yet</span>':''}<span class="hover-description" aria-hidden="true">${esc(t.description)}</span><span>+</span></button>`;}).join('');
   // One entry per bundled ruleset, each adding a node with that ruleset already pinned. The
   // generic "Apply ruleset" entry that stood here until 2026-10-14 added a node with no ruleset,
   // which has no ports and cannot run -- exactly what src/palette.ts said must not happen, while
@@ -2423,9 +2423,13 @@ function renderInspector(){
   if(selected?.startsWith('edge:')){renderConnection(selected.slice(5));return;}
   if(exampleKey(workflow)==='blank'&&!workflow.nodes.some(n=>n.id===selected)){$('#inspector-content').innerHTML='<div class="inspector-body"><p class="description">Add a Study area, then select it to draw the area on the map.</p></div';return;}
   const n=workflow.nodes.find(n=>n.id===selected);if(!n){$('#inspector-content').innerHTML=`<div class="inspector-body"><p class="description">Choose a node to inspect its settings, or select a result to inspect its evidence.</p></div>`;return;}
-  // ONE SHAPE FOR EVERY PANEL: title, one line of what it does, the way in for a learner, then the
-  // controls. The two links used to sit after whatever alerts a run had raised, so their position
-  // moved with the state of the workflow and their size said they were an afterthought.
+  // TWO SHAPES OF PANEL. A STANDARD ONE (186) is the title and six sections and nothing else: Label, Inputs, Settings,
+  // Result, Learn and record, Actions. What the step does is its Settings sentence, said with its current settings, and
+  // the Manual link is in Learn and record; so no description line or learn block opens it (the practitioner,
+  // 2026-12-07, on this comment and the code disagreeing: "make sure the code meets required functionality, and that
+  // the comment agrees"). A panel not yet on the standard opens with the title, one line of what the step does and the
+  // way in for a learner, then its controls; the two links used to sit after whatever alerts a run had raised, so their
+  // position moved with the state of the workflow.
   const standard=STANDARD_INSPECTOR.has(n.type);
   let content=title(n)+(standard?'':`<p class="description">${esc(n.type==='map_output'&&n.params.inputMode==='raster'?'Display native raster cells and the clipping boundary':TYPES[n.type].description)}. </p>`
     +learnBlock(n.type,esc,hasManual(n.type)?n.type:''));
@@ -4741,7 +4745,7 @@ function studyAreaKit():StudyAreaKit{
   return {...stepKit(),edit:id=>editStudyArea(id)};
 }
 function inspectorKit():InspectorKit{
-  return {esc,section:standardSection,name:(id,value)=>labelForm(id,'Name',value),inputs:standardInputs,
+  return {esc,section:standardSection,name:(id,value)=>labelForm(id,'Label',value),inputs:standardInputs,
     workflow:()=>workflow,change:edit=>change(edit)};
 }
 /** MAP'S KIT (map-ui.ts): the standard one, with the last run and what its figure and dialog need of the application. */
@@ -5300,7 +5304,7 @@ function renderWidgetsView():void{
   const keys=project?.workflows?.length?[...project.workflows]:[here];
   const docs=keys.map(key=>({key,doc:docOf(key)})).filter((x):x is {key:string;doc:Workflow}=>!!x.doc)
     .map(({key,doc})=>({key,name:doc.name?.trim()||WORKFLOW_LABELS[key]||key,nodes:doc.nodes}));
-  const order=PALETTE_GROUPS.flatMap(g=>(Object.keys(TYPES) as NodeType[]).filter(t=>TYPES[t].group===g));
+  const order=paletteOrder(Object.entries(TYPES)).map(([k])=>k as NodeType);
   const rows=projectWidgets(docs,order);
   const view=$('#widgets-view');
   view.innerHTML=projectWidgetsMarkup(project?.name??workflow.name??'this workflow',rows,docs.length,

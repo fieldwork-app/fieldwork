@@ -29,7 +29,7 @@ It gives back a table of periods and counts. **＋ Add epidemic curve** draws it
 
 ## How to use it
 
-The step's panel holds its **Name**, its input, one sentence saying what it counts, and **Configure…**, where these are
+The step's panel holds its **Label**, its input, one sentence saying what it counts, and **Configure…**, where these are
 set and applied with **Apply**:
 
 | Setting | What it decides |

@@ -35,7 +35,7 @@ than the table beside it.
 
 ## How to use it
 
-1. Add **Chart** and select it. Name the Results tab under **Name**, and choose where it goes in the write-up.
+1. Add **Chart** and select it. Name the Results tab under **Label**, and choose where it goes in the write-up.
 2. Under **Inputs**, pick what it should draw: *Table* or *Polygon summaries*.
 3. Press **Configure…**. Everything else is set there, and **Apply** writes it:
    - **Draw**: what to draw, listed by the question each form answers. Once the workflow has run, the forms that suit
@@ -273,7 +273,7 @@ being rewritten by every run.
 
 ### Where it goes in the write-up
 
-**In the write-up, under**, just below **Results tab name** in the Inspector, chooses the part of the Notes write-up this output's figure and its note go in:
+**In the write-up, under**, just below **Label** in the Inspector, chooses the part of the Notes write-up this output's figure and its note go in:
 Introduction, Methods, Results or Discussion. **Results** is the default. A map of the study area belongs in the
 Introduction; a figure that shows how the analysis was done can go in Methods. References is not offered, because it
 holds works and not figures. The run's receipt states the section and whether you chose it, and a validation rule

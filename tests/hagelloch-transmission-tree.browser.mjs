@@ -18,7 +18,7 @@ test('Hagelloch drawn as chains over time: a Chart set to Transmission tree in C
   await page.locator('.react-flow__node[data-id="tree"]').click();
   const inspector=page.locator('#inspector-content');
   expect(await inspector.locator('[data-standard-section]').evaluateAll(els=>els.map(e=>e.dataset.standardSection)))
-    .toEqual(['name','inputs','settings','result','learn and record']);
+    .toEqual(['label','inputs','settings','result','learn and record']);
   await page.locator('#configure-step').click();
   await page.locator('#chart-figure').selectOption('tree');
   await page.locator('#chart-tree-id').selectOption('case_ID');

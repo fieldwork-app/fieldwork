@@ -63,7 +63,7 @@ layer rather than remembered separately.
 
 ## How to use it
 
-The step's panel holds its **Name**, its **Study area**, one sentence saying what it holds, and **Configure…**. Under
+The step's panel holds its **Label**, its **Study area**, one sentence saying what it holds, and **Configure…**. Under
 **Result**, the layer it read.
 
 **From a file.** Add the widget and press **Configure…**. Leave the method on *A GeoJSON file*, choose your file, and if

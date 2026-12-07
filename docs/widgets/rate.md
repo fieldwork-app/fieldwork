@@ -29,7 +29,7 @@ It gives back a table of groups and rates, which **Join a table to the study are
 
 ## How to use it
 
-The step's panel holds its **Name**, its input, one sentence saying what it divides by what, and **Configure…**,
+The step's panel holds its **Label**, its input, one sentence saying what it divides by what, and **Configure…**,
 where every setting is. The dialog's preview shows each group's numerator, denominator and rate before you apply,
 once the table can be read.
 

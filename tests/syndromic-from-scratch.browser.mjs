@@ -29,7 +29,7 @@ const wire=async(page,from,to,port)=>{
   await expect.poll(async()=>(await saved(page)).edges.some(e=>e.from===from&&e.to===to&&e.port===port),{message:`${from} -> ${to}`}).toBe(true);
 };
 const open=async(page,id)=>{await page.locator('[data-view="workflow"]').click();await page.locator(`.react-flow__node[data-id="${id}"]`).click();};
-const label=async(page,id,text)=>{await open(page,id);const box=page.locator('[data-standard-section="name"] input').first();await box.fill(text);await box.press('Enter');};
+const label=async(page,id,text)=>{await open(page,id);const box=page.locator('[data-standard-section="label"] input').first();await box.fill(text);await box.press('Enter');};
 const named=async(page,name)=>{await page.locator('[data-view="project"]').click();await page.locator('#workflow-name-edit').fill(name);
   await page.locator('#workflow-name-edit').press('Enter');await page.locator('[data-view="workflow"]').click();};
 /** A box that lists the columns once they are known, and takes them typed until then. */

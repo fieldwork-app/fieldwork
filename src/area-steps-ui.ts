@@ -184,7 +184,7 @@ const collectPaths=(g:{type:string;coordinates:unknown}):[number,number][][]=>{
 
 export const bufferPointInspector:OwnInspector<'buffer_point'>={
   markup:(n,kit)=>{const k=kit as AreaStepKit,p=n.params;
-    return kit.section('Name',kit.name('bp-label',p.label||'Geometry buffer'))
+    return kit.section('Label',kit.name('bp-label',p.label||'Geometry buffer'))
       +kit.section('Inputs',kit.inputs(n,{points:'Points',lines:'Lines',polygons:'Polygon layer'}))
       +kit.section('Settings',sentence(kit,bufferSentence(p))+configure)
       +kit.section('Result',areaResult(k,n,'The area drawn'));},
@@ -388,7 +388,7 @@ function summarizePointsPreview(kit:AreaStepKit,n:WorkflowNode,params:{boundary:
 
 export const measureAreaInspector:OwnInspector<'measure_area'>={
   markup:(n,kit)=>{const k=kit as AreaStepKit,p=n.params;
-    return kit.section('Name',kit.name('measure-label',p.label||'Calculate area'))
+    return kit.section('Label',kit.name('measure-label',p.label||'Calculate area'))
       +kit.section('Inputs',kit.inputs(n,{area:'The study area to measure'}))
       +kit.section('Settings',sentence(kit,`Measures the study area on the curved Earth, in ${unitLabel(p.unit)}, and passes the same area on with its size attached.`)+configure)
       +kit.section('Result',areaResult(k,n,'Calculated area'));},
@@ -413,7 +413,7 @@ const unitLabel=(unit:AreaUnit)=>({m2:'square metres',km2:'square kilometres',ha
 export const clipPolygonsInspector:OwnInspector<'clip_polygons'>={
   markup:(n,kit)=>{
     const k=kit as AreaStepKit,out=k.current()?k.output(n.id) as {features?:unknown[]}|undefined:undefined;
-    return kit.section('Name',kit.name('clip-label',n.params.label||'Clip polygons'))
+    return kit.section('Label',kit.name('clip-label',n.params.label||'Clip polygons'))
       +kit.section('Inputs',kit.inputs(n,{area:'The study area to clip to',polygons:'The polygons to clip'}))
       +kit.section('Settings',sentence(kit,'Cuts each polygon to the study area: one inside is kept whole, one across its edge is cut along it, and one outside is left out. Nothing to set.')+configure)
       +kit.section('Result',out?.features?`<div class="detail-row"><span>Polygons kept</span><strong>${out.features.length.toLocaleString('en')}</strong></div>`
@@ -477,7 +477,7 @@ export const clipPointsInspector:OwnInspector<'clip_points_to_area'>={
     const layer=masked('polygons'),both=layer&&masked('area');
     const mask=both?'two masks':layer?'the polygon layer':'the study area';
     const named=p.insideAttribute?.trim()||'inside_polygon';
-    return kit.section('Name',kit.name('clip-points-label',p.label||'Points inside the area'))
+    return kit.section('Label',kit.name('clip-points-label',p.label||'Points inside the area'))
       +kit.section('Inputs',kit.inputs(n,{area:'A study area',polygons:'Or: a polygon layer',points:'The points to keep or set aside'}))
       +kit.section('Settings',sentence(kit,both
         ?'A study area AND a polygon layer are connected, and a point inside one but outside the other would have no '
@@ -514,7 +514,7 @@ export const clipPointsInspector:OwnInspector<'clip_points_to_area'>={
 };
 export const summarizePointsInspector:OwnInspector<'summarize_points_to_polygon'>={
   markup:(n,kit)=>{const p=n.params,field=p.valueField?.trim();
-    return kit.section('Name',kit.name('summarize-label',p.label||'Summarize points to polygons'))
+    return kit.section('Label',kit.name('summarize-label',p.label||'Summarize points to polygons'))
       +kit.section('Inputs',kit.inputs(n,{polygons:'The polygons to count in',points:'The points to count'}))
       +kit.section('Settings',sentence(kit,`Counts the points in each polygon${field?` and adds their ${field}`:''}. `
         +(p.boundary==='include'?'A point on an edge is counted in every polygon it touches.':'A point on an edge is counted in none.')

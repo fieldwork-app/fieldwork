@@ -39,7 +39,7 @@ The practitioner, 2026-11-07, across one afternoon of [184](184-heuristic-evalua
 
 | # | Section | What it holds |
 | --- | --- | --- |
-| 1 | **Name** | The step's label, editable |
+| 1 | **Label** | The step's label, editable, with **Apply label**. Named **Name** until 2026-12-07, when the practitioner chose one word for it |
 | 2 | **Inputs** | One list per input, named in plain words: "Not connected", then every step that can feed it. Absent for a source step |
 | 3 | **Settings** | One plain sentence saying what the step will do with its current settings, and **Configure…**, which opens the widget's dialog. Absent for a widget with nothing to configure |
 | 4 | **Result** | One status line after a run: what came out, and what was left out or empty, counted |

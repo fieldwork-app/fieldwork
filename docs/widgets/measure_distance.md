@@ -49,7 +49,7 @@ So **Relate** can bring a value that belongs to the candidate onto each point: t
 
 ## How to use it
 
-The step's panel holds its **Name**, its two inputs, one sentence saying what it measures, and **Configure…**:
+The step's panel holds its **Label**, its two inputs, one sentence saying what it measures, and **Configure…**:
 
 | Setting | What it decides |
 | --- | --- |

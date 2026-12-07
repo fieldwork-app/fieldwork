@@ -123,7 +123,7 @@ function openDedupConfig(kit:DedupKit,nodeId:string){
 export const dedupInspector:OwnInspector<'deduplicate_records'>={
   markup:(n,k)=>{const kit=k as DedupKit;
     const esc=kit.esc,p=n.params,linkage=kit.linkage(n.id);let content='';
-    content+=kit.section('Name',kit.name('dedup-label',p.label||'Deduplicated records'));
+    content+=kit.section('Label',kit.name('dedup-label',p.label||'Deduplicated records'));
     content+=kit.section('Inputs',kit.inputs(n));
     content+=kit.section('Settings',`<p class="standard-sentence">${esc(dedupSentence(p))}</p>`
       +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure\u2026</button></div>');

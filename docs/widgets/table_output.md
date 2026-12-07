@@ -34,7 +34,7 @@ the more specific wins: a keyed table before polygons, and the point path is the
 2. Drag from the step's output to **+ Add an input**, or choose it under **Inputs › Add an input**.
 3. Name the Results tab.
 
-The step's panel holds its **Name** and where it goes in the write-up, its **Inputs**, one sentence saying what it
+The step's panel holds its **Label** and where it goes in the write-up, its **Inputs**, one sentence saying what it
 shows, **Configure…**, and what the last run showed.
 
 | In Configure… | When it is offered |
@@ -92,7 +92,7 @@ being rewritten by every run.
 
 ### Where it goes in the write-up
 
-**In the write-up, under**, just below **Results tab name** in the panel, chooses the part of the Notes write-up this output's figure and its note go in:
+**In the write-up, under**, just below **Label** in the panel, chooses the part of the Notes write-up this output's figure and its note go in:
 Introduction, Methods, Results or Discussion. **Results** is the default. A map of the study area belongs in the
 Introduction; a figure that shows how the analysis was done can go in Methods. References is not offered, because it
 holds works and not figures. The run's receipt states the section and whether you chose it, and a validation rule

@@ -370,7 +370,7 @@ export const lineInspector:OwnInspector<'line_input'>={
   markup:(node,kit)=>{const k=kit as LineKit,p=node.params,why=k.unfinished(node.id),made=k.summary(node.id);
     const result=why?`The last run could not make this layer: ${why}`
       :made?`${made.lines} ${made.lines===1?'line':'lines'}, ${made.km} km in all.`:'Not run yet.';
-    return kit.section('Name',kit.name('line-label',p.label||k.title('line_input')))
+    return kit.section('Label',kit.name('line-label',p.label||k.title('line_input')))
       +(p.inputMethod==='border'?kit.section('Inputs',kit.inputs(node,{area:'A study area',area_2:'The study area it borders'})):'')
       +kit.section('Settings',`<p class="standard-sentence">${kit.esc(lineSettingsSentence(p,k.areasOn(node.id)))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')

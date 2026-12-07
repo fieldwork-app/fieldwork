@@ -2695,7 +2695,8 @@ not observed:** whether any of them gets in a practitioner's way is not known. B
    lines.
 2. **Order within a group is the order the code was written in.** `renderLibrary` sorts by group only, so `TYPES`'
    order decides the rest. Study area is 9th of 10 in Sources and Point data last; Spatial operations opens with Mean
-   center and Compare point sets; Epidemiology opens with Regression and ends with Cases by period.
+   center and Compare point sets; Epidemiology opens with Regression and ends with Cases by period. *Done 2026-12-07
+   (0.220), the practitioner: "alphabetical". By group, then by title; the Widgets view in the same order.*
 3. **Uneven groups.** Spatial operations holds 20 of 51; Comparisons and checks and Semantic reasoning one each;
    Micro-workflows none, so it never shows. The planned retirements (51 to about 41, under [Urgent](#urgent)) change
    these counts.
@@ -2729,12 +2730,17 @@ the code, not checked in the running app or with a practitioner.**
    catchments and Point grid. The [Inspector move](#urgent)'s batches C to E reduce the 18.
 3. **Standard panels leave out the line saying what the step does.** `renderInspector`'s comment says every panel opens
    with the title, one line on what the step does, then the way in for a learner; for a standard step the description
-   and learn block are skipped there, and the Manual link moves to Learn and record at the bottom.
+   and learn block are skipped there, and the Manual link moves to Learn and record at the bottom. *Done 2026-12-07
+   (0.220), the practitioner: "make sure the code meets required functionality, and that the comment agrees". 186 asks
+   for six sections and nothing else, what the step does being the Settings sentence: the code met it, and the comment
+   now says so.*
 4. **Study design is not in `STANDARD_INSPECTOR`.** The Inspector move (under [Urgent](#urgent)) says it moved to the
    standard Inspector in 0.165.0. Read from the code, it therefore also gets the older description and learning links
    at the top and the older evidence and version blocks at the bottom. Not seen in the app; check there first.
 5. **One field, three names.** Section "Name", field "Name", button "Apply label" (`labelForm`); on Chart, Map and Table
-   the same field is "Results tab name".
+   the same field is "Results tab name". *Done 2026-12-07 (0.220), the practitioner: "use Apply label". Section
+   **Label**, field **Label**, button **Apply label**, on every panel, Study area's "Study area label" too; 186's table
+   says Label.*
 6. **Narrow, and below 850 px it leaves the canvas.** 292 px, 253 px below 1,150 px of window, 320 px above 1,600 px
    (`styles.css`, `.studio`); below 850 px it moves under the canvas at full width, away from the node being edited.
 
@@ -5296,7 +5302,8 @@ its measured cost and a button that applies the suggestion
 `metric()` allows ±6° from the central meridian where a zone spans ±3°, so an off-by-one zone
 still passes, costing +0.17% at London's latitude and **+0.47% at 15°N**, which is where the
 Philippines is. Tightening it to ±3° is one character and would start refusing workflows that
-run today, so it needs checking against the shipped examples first.
+run today, so it needs checking against the shipped examples first. *Decided 2026-12-07, the practitioner: "keep
+current zone guard". Closed; not to be re-raised.*
 
 **Metres and angles are related through a constant, in nine places, with the same error.**
 Audited 2026-10-12 by `npm run audit:metres`, which measures every site against a Vincenty

@@ -183,7 +183,7 @@ const said=(kit:OutbreakKit,id:string,ran:string|undefined)=>{const why=kit.unfi
 export const chainsInspector:OwnInspector<'transmission_chains'>={
   // The columns are in Configure…; here, what it follows, and what the last run found (experiment 216).
   markup:(n,kit)=>{const k=kit as OutbreakKit,p=n.params;
-    return kit.section('Name',kit.name('chains-label',p.label||'Transmission chains'))
+    return kit.section('Label',kit.name('chains-label',p.label||'Transmission chains'))
       +kit.section('Inputs',kit.inputs(n,{records:'Cases, each with its recorded source'}))
       +kit.section('Settings',`<p class="standard-sentence">${kit.esc(p.id&&p.parent
         ?`Follows ${p.parent} from each ${p.id} back to the case its chain starts with${p.none?`; "${p.none}" means no source`:''}.`
@@ -195,7 +195,7 @@ export const chainsInspector:OwnInspector<'transmission_chains'>={
 export const scanInspector:OwnInspector<'space_time_scan'>={
   // The settings are in Configure…; here, one sentence of what it scans and what the last run found (experiment 200).
   markup:(n,kit)=>{const k=kit as OutbreakKit,p=n.params;
-    return kit.section('Name',kit.name('scan-label',p.label||'Space-time scan'))
+    return kit.section('Label',kit.name('scan-label',p.label||'Space-time scan'))
       +kit.section('Inputs',kit.inputs(n,{points:'Cases, with a date and a place'}))
       +kit.section('Settings',`<p class="standard-sentence">${kit.esc(scanSettingsSentence(p))}</p>`+configure)
       +kit.section('Result',said(k,n.id,k.receipt(n.id)?.method)+'<div data-standard-result></div>');},
@@ -211,7 +211,7 @@ export const designInspector:OwnInspector<'study_design'>={
   // Declared and never inferred: nothing reads a design off a table. What each design licenses is shown in Configure…
   // before it is chosen; here, what was chosen, and the checklist of what the workflow has declared under it.
   markup:(n,kit)=>{const k=kit as OutbreakKit,p=n.params;
-    return kit.section('Name',kit.name('design-label',p.label||'Study design'))+kit.section('Inputs',kit.inputs(n))
+    return kit.section('Label',kit.name('design-label',p.label||'Study design'))+kit.section('Inputs',kit.inputs(n))
       +kit.section('Settings',`<p class="standard-sentence">${kit.esc(designSentence(p))}</p>`
         +`<p class="description">${kit.esc(DESIGN_LICENCES[p.design].because)}</p>`+configure)
       +kit.section('Result',`<p class="standard-result" id="design-checklist-summary">${kit.esc(checklistSummary(k.checklist(n.id)))}</p>`);},

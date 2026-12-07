@@ -10,6 +10,6 @@ for(const type of ['apply_ruleset','study_area','find_satellite_products','map_i
     await page.locator('[data-view="workflow"]').click();
     await page.locator('.react-flow__node').last().click();
     const inspector=page.locator('#inspector-content');
-    await expect(inspector.locator('[data-standard-section="name"]')).toBeVisible();
+    await expect(inspector.locator('[data-standard-section="label"]')).toBeVisible();
     await expect(inspector.locator('[data-standard-section="inputs"]')).toHaveCount(0);
   });

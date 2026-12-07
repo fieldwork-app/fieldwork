@@ -208,7 +208,7 @@ export const searchCatalogInspector:OwnInspector<'search_satellite_catalog'>={
     const sentence=!product?'Connect Find satellite products, which says what to search for.'
       :search?`Searches ${product.route.collection}${search.timeless?', with no dates,':` from ${search.from} to ${search.until}`}, over ${search.areaFrom==='typed extent'?'the typed extent':'the study area'}. Reads catalog records only: no file is downloaded.`
       :`Searches ${product.route.collection} over the study area, or edges you type${isTimeless(product)?', with no dates: the product is one surface':', between two dates'}. Reads catalog records only: no file is downloaded.`;
-    return kit.section('Name',kit.name('catalog-label',p.label||'Search a satellite catalog'))
+    return kit.section('Label',kit.name('catalog-label',p.label||'Search a satellite catalog'))
       +kit.section('Inputs',kit.inputs(n,{product:'The product to search for',area:'The area to search, its extent'}))
       +kit.section('Settings',`<p class="standard-sentence">${esc(sentence)}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure\u2026</button></div>')

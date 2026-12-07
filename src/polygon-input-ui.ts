@@ -393,7 +393,7 @@ export function openPolygonConfig(kit:PolygonKit,nodeId:string){
 export const polygonInspector:OwnInspector<'polygon_input'>={
   markup:(n,k)=>{const kit=k as PolygonKit;
     const esc=kit.esc,p=n.params;let content='';
-    content+=kit.section('Name',kit.name('polygon-label',p.label||'Polygon layer'));
+    content+=kit.section('Label',kit.name('polygon-label',p.label||'Polygon layer'));
     content+=kit.section('Inputs',kit.inputs(n,p.inputMethod==='areas'
       ?Object.fromEntries(Array.from({length:MAX_AREA_INPUTS},(_,i)=>[i===0?'area':`area_${i+1}`,`Study area ${i+1}`]))
       :{area:'Study area to read inside, for an extract'}));

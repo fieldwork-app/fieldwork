@@ -184,7 +184,7 @@ test('Clip raster\'s Inspector is the standard one, and its settings change only
  await page.goto('/?example=blank');await page.locator('#workflow-file').setInputFiles({name:'raster.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(rasterWorkflow()))});
  await page.locator('[data-view="workflow"]').click();await page.locator('.react-flow__node[data-id="raster-clip"]').click();
  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id==='raster-clip').params);
- for(const name of ['name','inputs','settings','result'])await expect(page.locator(`#inspector-content [data-standard-section="${name}"]`)).toHaveCount(1);
+ for(const name of ['label','inputs','settings','result'])await expect(page.locator(`#inspector-content [data-standard-section="${name}"]`)).toHaveCount(1);
  await expect(page.locator('#connect-raster')).toHaveValue('raster-input');await expect(page.locator('#connect-area')).toHaveValue('area');
  await expect(page.locator('.standard-sentence')).toContainText('its own, saved here');
  await expect(page.locator('.standard-result')).toContainText('Not run yet');

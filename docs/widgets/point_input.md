@@ -43,7 +43,7 @@ attributes, without its location.
 
 ## How to use it
 
-The step's panel holds its **Name**, its input, one sentence saying what it holds, **Configure…**, and the records.
+The step's panel holds its **Label**, its input, one sentence saying what it holds, **Configure…**, and the records.
 
 | In Configure… | What it does |
 | --- | --- |

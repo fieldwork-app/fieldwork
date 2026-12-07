@@ -51,7 +51,7 @@ nothing to compare with, so two is the floor rather than the shape; use **Add po
 
 ## How to use it
 
-The step's panel holds its **Name**, its **Inputs**, one sentence saying what it compares, and **Configure…**. After a
+The step's panel holds its **Label**, its **Inputs**, one sentence saying what it compares, and **Configure…**. After a
 run, **Result** says what it found: the pairs counted, the records merged away, and **Review pairs** where some wait
 for you. Under that, **Manual**, **Evidence** and **Version**, then **Duplicate** and **Remove**.
 

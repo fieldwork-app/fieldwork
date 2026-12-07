@@ -117,7 +117,7 @@ export function findProductsSentence(p:WorkflowNode<'find_satellite_products'>['
 export const findProductsInspector:OwnInspector<'find_satellite_products'>={
   markup:(n,kit:InspectorKit)=>{
     const esc=kit.esc,p=n.params,chosen=p.topic&&p.route?productFor(p.topic,p.route):null;
-    return kit.section('Name',kit.name('satellite-label',p.label||'Find satellite products'))
+    return kit.section('Label',kit.name('satellite-label',p.label||'Find satellite products'))
       +kit.section('Inputs',kit.inputs(n))
       +kit.section('Settings',`<p class="standard-sentence">${esc(findProductsSentence(p))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure\u2026</button></div>')

@@ -254,7 +254,7 @@ export function openDetectConfig(view:DetectView,esc:Escape):void{
 export const detectInspector:OwnInspector<'detect_unusual_counts'>={
   markup:(node,kit)=>{const k=kit as StepKit,p=node.params,why=k.unfinished(node.id);
     let sentence:string;try{sentence=detectSettingsSentence(p);}catch(error){sentence=error instanceof Error?error.message:String(error);}
-    return kit.section('Name',kit.name('detect-label',p.label||k.title('detect_unusual_counts')))
+    return kit.section('Label',kit.name('detect-label',p.label||k.title('detect_unusual_counts')))
       +kit.section('Inputs',kit.inputs(node,{records:'A table of counts per period'}))
       +kit.section('Settings',`<p class="standard-sentence">${kit.esc(sentence)}</p>`
         +(p.timeField?'':'<div class="notice notice-warning" data-detect-missing>Choose the column holding each period in Configure… before running.</div>')

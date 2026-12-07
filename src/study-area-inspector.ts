@@ -28,7 +28,7 @@ export const studyAreaInspector:OwnInspector<'study_area'>={
     // step's dialog; and what it holds -- the shape, what the boundary repair removed, and every extent it has had.
     const p=n.params,esc=kit.esc;
     let content='';
-    content+=kit.section('Name',`<form id="study-area-label-form" class="field"><label class="field-label" for="study-area-label">Study area label</label><input id="study-area-label" maxlength="100" required value="${esc(p.label||'My study area')}"><button type="submit" class="button small">Apply label</button></form>`);
+    content+=kit.section('Label',`<form id="study-area-label-form" class="field"><label class="field-label" for="study-area-label">Label</label><input id="study-area-label" maxlength="100" required value="${esc(p.label||'My study area')}"><button type="submit" class="button small">Apply label</button></form>`);
     content+=kit.section('Inputs',kit.inputs(n));
     // THE COUNTRY, SAID ONCE, HERE (the practitioner, 2026-10-23: "pick country once. Not twice."). Every widget that needs
     // one reads it from the area. Stated from an acquired boundary, or listed in Configure… (experiment 204), where it and

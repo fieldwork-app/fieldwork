@@ -5,6 +5,11 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.220.0 — In development
 
+- **One word for a step's label.** Every panel's first section is **Label**, its field **Label** and its button
+  **Apply label**. Chart, Map and Table called it *Results tab name*, Study area *Study area label*, and the rest
+  *Name*.
+- **The palette is alphabetical within each group.** It was in the order the widgets were written, so Study area was
+  ninth of ten in Sources. The Widgets view follows the same order.
 - **PubMed, and an NCBI key.** Find literature for each term searches PubMed as well as PubMed Central: most of PubMed
   has no copy in PubMed Central, so a review searching PubMed Central alone missed every study without a free full
   text. An NCBI key in Credentials is used for both, and **Check** says whether NCBI accepts it. With the key a large

@@ -532,7 +532,7 @@ export const chartInspector:OwnInspector<'chart_output'>={
   markup:(n,kitIn)=>{
     const kit=kitIn as ChartKit,label=n.params.label||'Chart';
     const drawn=kit.result()?.outputs.find(o=>o.nodeId===n.id),why=kit.unfinished(n.id);
-    return kit.section('Name',kit.labelForm('chart-label','Results tab name',label))
+    return kit.section('Label',kit.labelForm('chart-label','Label',label))
       +kit.section('Inputs',kit.standardInputs(n,{decisions:'Reasoning result'}))
       +kit.section('Settings',`<p class="standard-sentence">${esc(chartSentence(kit,n))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure\u2026</button></div>')

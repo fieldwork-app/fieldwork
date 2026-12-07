@@ -33,7 +33,7 @@ test(`rules are blocks with their words, legible in ${theme}; is not and an othe
   await expect(page.locator('#node-library')).toBeVisible({timeout:45000});
   await page.locator('#workflow-file').setInputFiles({name:'w.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(workflow))});
   await page.locator('.react-flow__node[data-id="r"]').click();
-  for(const section of ['name','inputs','settings','result'])await expect(page.locator(`[data-standard-section="${section}"]`)).toBeVisible();
+  for(const section of ['label','inputs','settings','result'])await expect(page.locator(`[data-standard-section="${section}"]`)).toBeVisible();
   await expect(page.locator('.inspector .standard-sentence')).toContainText('Classify the cases: 2 rules written on this step, giving class');
   await page.locator('#configure-step').click();
   const dialog=page.locator('#rule-editor');

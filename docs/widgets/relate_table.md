@@ -28,7 +28,7 @@ its rows to each other: Hagelloch's cases, each matched on `infector` to its inf
 
 ## How to use it
 
-The step's panel holds four things: its **Name**, its two **Inputs** (*Table being added to* and *Table read from*), one
+The step's panel holds four things: its **Label**, its two **Inputs** (*Table being added to* and *Table read from*), one
 sentence saying what it will do, and **Configure…**. After a run it says, in one line, how many rows related and which
 were dropped. Under that, **Manual**, **Evidence** and **Version**, then **Duplicate** and **Remove**.
 

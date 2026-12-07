@@ -296,7 +296,7 @@ const said=(kit:TableStepKit,id:string,ran:string|undefined,warn=false)=>{const 
 const nodeIn=<T extends NodeType>(kit:StepKit,n:WorkflowNode<T>)=>kit.workflow().nodes.find(x=>x.id===n.id) as WorkflowNode<T>|undefined;
 export const regressionInspector:OwnInspector<'regression'>={
   markup:(n,kit)=>{const k=kit as TableStepKit,p=n.params;
-    return kit.section('Name',kit.name('regression-label',p.label||k.title('regression')))+kit.section('Inputs',kit.inputs(n))
+    return kit.section('Label',kit.name('regression-label',p.label||k.title('regression')))+kit.section('Inputs',kit.inputs(n))
       +kit.section('Settings',sentence(k,regressionPlan(p)))+kit.section('Result',said(k,n.id,k.receipt(n.id)?.method));},
   wire:(n,kit,root)=>{root.querySelector('#configure-step')?.addEventListener('click',()=>openRegressionConfig(kit as TableStepKit,n.id));},
 };
@@ -308,7 +308,7 @@ export const selectRowsInspector:OwnInspector<'select_rows'>={
     const line=receipt&&typeof receipt.kept==='number'
       ?`${receipt.kept.toLocaleString()} of ${(receipt.kept+(receipt.dropped??0)).toLocaleString()} rows kept; `
         +`${(receipt.dropped??0).toLocaleString()} left out.`+(absent.length?` Not in the table: ${absent.join(', ')}.`:''):undefined;
-    return kit.section('Name',kit.name('select-label',p.label||'Select rows by value'))
+    return kit.section('Label',kit.name('select-label',p.label||'Select rows by value'))
       +kit.section('Inputs',kit.inputs(n,{records:'Table to choose rows from'}))
       +kit.section('Settings',sentence(k,selectSentence(p)))
       +kit.section('Result',said(k,n.id,line,absent.length>0)+'<div data-standard-result></div>');},
@@ -324,7 +324,7 @@ export const groupTableInspector:OwnInspector<'group_table'>={
   // What is kept, the aggregate, empty cells and shares are in Configure…; here, one sentence of what the step totals and
   // what the last run made.
   markup:(n,kit)=>{const k=kit as TableStepKit,p=n.params,receipt=k.receipt(n.id) as unknown as {method?:string;gaps?:unknown[]}|undefined;
-    return kit.section('Name',kit.name('group-label',p.label||'Total within groups'))
+    return kit.section('Label',kit.name('group-label',p.label||'Total within groups'))
       +kit.section('Inputs',kit.inputs(n,{records:'Table to total'}))
       +kit.section('Settings',sentence(k,groupSentence(p)))
       +kit.section('Result',said(k,n.id,receipt?.method?`${receipt.method}.`:undefined,!!receipt?.gaps?.length)+'<div data-standard-result></div>');},
@@ -339,7 +339,7 @@ export const groupTableInspector:OwnInspector<'group_table'>={
 };
 export const twoByTwoInspector:OwnInspector<'two_by_two'>={
   markup:(n,kit)=>{const k=kit as TableStepKit,p=n.params;
-    return kit.section('Name',kit.name('twobytwo-label',p.label||k.title('two_by_two')))+kit.section('Inputs',kit.inputs(n))
+    return kit.section('Label',kit.name('twobytwo-label',p.label||k.title('two_by_two')))+kit.section('Inputs',kit.inputs(n))
       +kit.section('Settings',sentence(k,twoByTwoSettingsSentence(p)))+kit.section('Result',said(k,n.id,k.receipt(n.id)?.method));},
   wire:(n,kit,root)=>{const k=kit as TableStepKit;
     root.querySelector('#configure-step')?.addEventListener('click',()=>{const node=nodeIn(k,n);if(!node)return;

@@ -235,7 +235,7 @@ function meanCenterPreview(kit:InspectorKit,n:WorkflowNode,params:WorkflowNode<'
 
 export const hullInspector:OwnInspector<'summarize_hull'>={
   markup:(n,kit)=>{const p=n.params,f=summaryOf(kit,n) as {areaSquareMetres?:number;spanMetres?:number}|undefined;
-    return kit.section('Name',kit.name('hull-label',p.label||'Convex hull'))
+    return kit.section('Label',kit.name('hull-label',p.label||'Convex hull'))
       +kit.section('Inputs',kit.inputs(n,{points:'The points to outline'}))
       +kit.section('Settings',sentence(kit,`The smallest convex outline around the points, measured in metres in UTM zone ${zoneName(p.zone,p.hemisphere)}.`)+zoneMismatch(kit,p)+configure)
       +kit.section('Result',f?.areaSquareMetres!==undefined
@@ -257,7 +257,7 @@ export const hullInspector:OwnInspector<'summarize_hull'>={
 
 export const voronoiInspector:OwnInspector<'voronoi'>={
   markup:(n,kit)=>{const p=n.params,out=summaryOf(kit,n);
-    return kit.section('Name',kit.name('voronoi-label',p.label||'Voronoi catchments'))
+    return kit.section('Label',kit.name('voronoi-label',p.label||'Voronoi catchments'))
       +kit.section('Inputs',kit.inputs(n,{area:'The study area to divide',sites:'The sites, up to 100'}))
       +kit.section('Settings',sentence(kit,`Gives every place in the study area to its nearest site in a straight line, measured in metres in UTM zone ${zoneName(p.zone,p.hemisphere)}. `
         +'A straight line ignores roads, rivers and travel time.')+zoneMismatch(kit,p)+configure)
@@ -379,7 +379,7 @@ function isochronePreview(kit:InspectorKit,n:WorkflowNode,params:WorkflowNode<'i
 
 export const isochroneInspector:OwnInspector<'isochrone'>={
   markup:(n,kit)=>{const out=summaryOf(kit,n);
-    return kit.section('Name',kit.name('isochrone-label',n.params.label||'Network isochrone'))
+    return kit.section('Label',kit.name('isochrone-label',n.params.label||'Network isochrone'))
       +kit.section('Inputs',kit.inputs(n,{sites:'The sites to travel from or to',network:'The street network'}))
       +kit.section('Settings',sentence(kit,isochroneSentence(n.params))+zoneMismatch(kit,n.params)+configure)
       +kit.section('Result',out
@@ -428,7 +428,7 @@ export const isochroneInspector:OwnInspector<'isochrone'>={
 interface MeanDraft extends Zoned {weightField:string}
 export const meanCenterInspector:OwnInspector<'mean_center'>={
   markup:(n,kit)=>{const p=n.params,field=p.weightField?.trim(),out=summaryOf(kit,n);
-    return kit.section('Name',kit.name('mean-center-label',p.label||'Mean center'))
+    return kit.section('Label',kit.name('mean-center-label',p.label||'Mean center'))
       +kit.section('Inputs',kit.inputs(n,{points:'The points to find the centre of'}))
       +kit.section('Settings',sentence(kit,`The average position of the points${field?`, each counted in proportion to its ${field}`:', each counted once'}, `
         +`measured in metres in UTM zone ${zoneName(p.zone,p.hemisphere)}.`)+zoneMismatch(kit,p)+configure)
@@ -477,7 +477,7 @@ export function reachSentence(p:WorkflowNode<'reachable_nodes'>['params']):strin
 }
 export const reachInspector:OwnInspector<'reachable_nodes'>={
   markup:(n,kit)=>{const out=summaryOf(kit,n);
-    return kit.section('Name',kit.name('reach-label',n.params.label||'Reachable junctions'))
+    return kit.section('Label',kit.name('reach-label',n.params.label||'Reachable junctions'))
       +kit.section('Inputs',kit.inputs(n,{sites:'The sites to travel from or to',network:'The street network'}))
       +kit.section('Settings',sentence(kit,reachSentence(n.params))
         +(n.params.zone&&n.params.hemisphere?zoneMismatch(kit,{zone:n.params.zone,hemisphere:n.params.hemisphere}):'')+configure)
@@ -567,7 +567,7 @@ function snapPreview(kit:InspectorKit,n:WorkflowNode,params:WorkflowNode<'snap_t
 }
 export const snapInspector:OwnInspector<'snap_to_network'>={
   markup:(n,kit)=>{const out=summaryOf(kit,n);
-    return kit.section('Name',kit.name('snap-label',n.params.label||'Snap sites to the network'))
+    return kit.section('Label',kit.name('snap-label',n.params.label||'Snap sites to the network'))
       +kit.section('Inputs',kit.inputs(n,{sites:'The sites to attach',network:'The street network'}))
       +kit.section('Settings',sentence(kit,snapSentence(n.params))+zoneMismatch(kit,n.params)+configure)
       +kit.section('Result',out

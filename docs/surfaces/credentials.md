@@ -1,6 +1,6 @@
 # Credentials
 
-_Created 2026-11-17 · Updated 2026-12-02_
+_Created 2026-11-17 · Updated 2026-12-07_
 
 ## What it does
 
