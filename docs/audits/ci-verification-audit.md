@@ -1,6 +1,6 @@
 # Audit — verification on CI
 
-_Created 2026-11-24 · Updated 2026-11-26_
+_Created 2026-11-24 · Updated 2026-12-06_
 
 Written after four releases went out in one afternoon and the run for each was reported to the practitioner. The
 third report noted that `verify` had been cancelled rather than failed, which prompted counting how often it reaches
@@ -102,6 +102,29 @@ rather than as the mechanism it had become.
 too, republishing a site that has not changed, unless each job is gated on the event name — which means editing the
 publishing path in order to change the verification path. A separate file leaves `build` and `deploy` exactly as they
 are.
+
+## WebKit over four machines (2026-12-06)
+
+The practitioner, on the run for PR #24: *"1.8 hours is a long time to run WebKit"*, then, offered a split over four
+machines: *"Yes let's do the WebKit run on 4 machines"*.
+
+**Before.** Run 47725618675 (13e791ae): 814 WebKit tests, 105 minutes of them in the browser, 1.8 hours in all; setup
+about one minute. The time is spread: the slowest file, `brazil-dengue-from-scratch`, took 12 minutes, the twelve
+slowest 41 minutes together, the other 314 files 64. Its predecessor on the same commit, 47702132500, was cancelled at the
+120-minute bound. Two files at once on one machine was tried twice (2026-11-22, 2026-11-28) and withdrawn both times: WebKit's
+service worker refused the reasoning worker *"due to access control checks"*.
+
+**Changed.** `verify.yml` runs four jobs, each on its own machine with its own server and browser, each running a quarter of
+the test files one at a time (`FIELDWORK_SHARD`, read by `playwright.config.mjs`). Nothing runs two files at once, so the
+refusal's condition is not met. The validators and unit tests run on the first machine alone. Each machine has its own
+cancellation group, since one group for four would have each cancel the others, and keeps its own failure screenshots and
+traces. The 120-minute bound is unchanged.
+
+**What it costs.** A failure is reported by one of four jobs, so finding it means opening that job. Runner minutes are
+about the same in total, plus three setups; the repository is public, so they are not billed.
+
+**After.** Not yet measured: the first run on the branch is recorded in the
+[gains audit](efficiency-and-effectiveness-gains.md) when it finishes.
 
 ## What this gives up, stated plainly
 

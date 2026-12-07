@@ -15,6 +15,10 @@ export default defineConfig({
   // HOW MANY TEST FILES RUN AT ONCE, measured before it changes (the gating audit, 2026-11-19). One until a measured run
   // says otherwise: nothing recorded why it was one, and a gate on a 14-core machine spent 38 minutes doing one at a time.
   workers:Number(process.env.FIELDWORK_WORKERS||1),
+  // ONE PART OF THE SUITE, where Verify splits WebKit over four machines (the practitioner, 2026-12-06: "Yes let's do the
+  // WebKit run on 4 machines"): FIELDWORK_SHARD="2/4" runs the second quarter of the test files. Unset, all of them.
+  ...(()=>{const m=/^(\d+)\/(\d+)$/.exec(process.env.FIELDWORK_SHARD??'');
+    return m?{shard:{current:Number(m[1]),total:Number(m[2])}}:{};})(),
   retries:0,
   forbidOnly:true,
   timeout:180_000,
