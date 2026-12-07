@@ -16,7 +16,7 @@ import {proposeChartForms,proposalOrder,chartFormOf,type ChartForm,type ChartPro
 import {scalesOf,declaredUpstream} from './column-metadata.js';
 import {orderOf} from './select-rows.js';
 import {TYPES} from './core.js';
-import {isPointForm,formChart,suggestedSettings,SHADE_RAMPS,type PointForm,type PointSettings,type ShadeRamp} from './chart-points.js';
+import {isPointForm,pointProposals,formChart,suggestedSettings,SHADE_RAMPS,type PointForm,type PointSettings,type ShadeRamp} from './chart-points.js';
 /** THE MELT'S KEY, WHERE THE TABLE CAME FROM A WIDE FILE (2026-11-30, the pickers' group B): the step that read the file
  *  states it, or the last run's table carries it. Undefined for a table read long. */
 function meltKeyOf(kit:{result:()=>unknown},up:WorkflowNode|undefined):string|undefined{
@@ -227,10 +227,13 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
   const declaredScales=scalesOf(declaredUpstream(kit.workflow().nodes,kit.workflow().edges,nodeId));
   const proposals=curve?proposeChartForms({kind:'series',splitBy:(upstream as WorkflowNode<'case_series'>).params.splitBy})
     :arrivedTable?proposeChartForms({kind:'table',table:arrivedTable,scales:declaredScales}):null;
-  const formValue=(f:ChartForm)=>curve?(f==='stacked'||f==='series'?f:''):f;
+  const formValue=(f:ChartForm)=>curve?(f==='stacked'||f==='series'||isPointForm(f)?f:''):f;
   const drawField=(draft:WorkflowNode<'chart_output'>['params'])=>{
     const chosen:ChartForm=chartFormOf(draft,curve);
-    const listed=proposals??proposeChartForms(curve?{kind:'series'}:{kind:'table',table:{keys:[],rows:[]}});
+    // A SERIES DRAWN AS A POINT FORM (0.219): the charts example's Lasagna Plot is a heat map of a series. The list for a
+    // series offered only the curves, so none was selected and Draw showed "Epidemic curve" over a heat map.
+    const pointChosen=curve&&isPointForm(chosen)?pointProposals(arrivedTable??{keys:[],rows:[]}).filter(p=>p.form===chosen):[];
+    const listed=[...(proposals??proposeChartForms(curve?{kind:'series'}:{kind:'table',table:{keys:[],rows:[]}})),...pointChosen];
     const option=(p:ChartProposal)=>`<option value="${formValue(p.form)}" ${p.form===chosen?'selected':''}>${esc(p.question)} ${esc(p.name)}</option>`;
     const ordered=proposalOrder(listed),fit=ordered.filter(p=>p.fits),rest=ordered.filter(p=>!p.fits);
     const said=listed.find(p=>p.form===chosen);
@@ -329,7 +332,7 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
         if(chosen===DEFAULT_FIGURE_SECTIONS.chart_output)delete draft.section;else draft.section=chosen;});
       const on=(selector:string,fn:(el:HTMLInputElement&HTMLSelectElement&HTMLTextAreaElement)=>void)=>
         root.querySelectorAll<HTMLInputElement&HTMLSelectElement&HTMLTextAreaElement>(selector).forEach(el=>el.addEventListener('change',()=>{fn(el);redraw();}));
-      on('#chart-series-figure',el=>{if(el.value==='stacked'||el.value==='series'){draft.figure=el.value;draft.renderer='vega-lite';}else delete draft.figure;});
+      on('#chart-series-figure',el=>{if(el.value==='stacked'||el.value==='series'||isPointForm(el.value)){draft.figure=el.value;draft.renderer='vega-lite';}else delete draft.figure;});
       on('#chart-figure',el=>{if(el.value==='tree'||el.value==='pyramid'||el.value==='series'){draft.figure=el.value;if(el.value!=='tree')draft.renderer='vega-lite';}
         // EVERY ROW A MARK (experiment 235): chosen with the columns that suit each role filled in, to change here.
         // Each form's own columns: switching from one to another fills the new one's afresh, since a range needs its rows
