@@ -1988,6 +1988,7 @@ details.two-by-two-tests-fold{margin-top:12px}details.two-by-two-tests-fold>summ
 .network-title{margin:0;font-size:17px}
 .network-body{display:flex;gap:16px;align-items:stretch;min-height:520px}
 .network-canvas{flex:1 1 auto;min-width:0;min-height:520px;border:1px solid var(--line);border-radius:8px;background:var(--surface-raised)}
+.network-still-host{min-height:0;overflow:auto;padding:8px}.network-still-host svg{max-width:none;height:auto}
 .network-side{flex:0 0 280px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .network-side input[type=search]{font-size:15px}
 .network-list{list-style:none;margin:0;padding:0;overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px}

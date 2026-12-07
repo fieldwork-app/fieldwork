@@ -28,3 +28,26 @@ test('left out of the write-up, it writes none',async()=>{
   const notes=run.machined?.net;
   assert.equal(notes,undefined);
 });
+
+/** A MATRIX OR AN ARC DIAGRAM PLACES NO NODE (2026-12-07): a nodes table without x and y, as Shape as a network gives
+ *  it with its layout set to none, is drawn so; nodes and links still need the positions they are drawn at. */
+const unplaced=form=>{const f=flow();const n=f.nodes[0];
+  n.params={...n.params,keys:['id','name','degree'],data:table(['id','name','degree'],'n',[['a','Ana',1],['b','Ben',2],['c','Cy',1]])};
+  f.nodes[2].params={...f.nodes[2].params,...(form?{form}:{})};return f;};
+
+test('a matrix needs no positions, and its receipt records the specification it is drawn from',async()=>{
+  const run=await executeWorkflow(unplaced('matrix'),async()=>[]);
+  assert.deepEqual(run.unfinished??[],[]);
+  const receipt=run.receipts.find(r=>r.nodeId==='net');
+  assert.match(receipt.facts,/fw:rendererSpecification "/);
+  assert.match(receipt.facts,/\\"rect\\"/);
+});
+
+test('nodes and links still need x and y',async()=>{
+  await assert.rejects(executeWorkflow(unplaced(),async()=>[]),/The nodes table has no x or y column/);
+});
+
+test('a form that is not one of the three is refused',async()=>{
+  const {validateWorkflow}=await import('../build/core.js');
+  assert.throws(()=>validateWorkflow(unplaced('chord')),/nodes and links, an adjacency matrix or an arc diagram/);
+});

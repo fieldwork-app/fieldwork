@@ -15,10 +15,22 @@ The nodes and the links download as CSV, and both together as GraphML, which Cyt
 read. The CSVs hold every row. The GraphML holds what is drawn: each node once, and no link to a node the nodes table
 does not hold.
 
-In the **Notes**, a draft and a gallery, the network is a still picture of the same drawing: each node where the
-nodes table places it, sized by its degree, and each link. Names are printed most linked first, wherever one fits
-without covering another; a line under the picture says how many are named. Its note says how many nodes and links
-were drawn, and goes in the write-up under **Results** unless **Configure…** puts it elsewhere or leaves it out.
+In **Configure…** it is drawn as one of three forms:
+
+- **Nodes and links**, each node where the nodes table places it, sized by its degree, with an arrow on a directed link.
+  This is the form drawn on the canvas in Results.
+- **An adjacency matrix**, a cell for each link, its source on the row and its target in the column, shaded by weight
+  where the weights differ. It needs no positions and does not tangle.
+- **An arc diagram**, the nodes along a line and each link a half-circle above it.
+
+In the matrix and the arc diagram the nodes are ordered by connected group, largest first, then by degree, then by
+name, and the nodes table needs no `x` or `y`. Both are drawn in Results in place of the canvas, beside the same list
+and downloads.
+
+In the **Notes**, a draft and a gallery, the network is drawn in the chosen form from a Vega specification, and the
+receipt records that specification, its data named rather than copied. Names are printed at 14 px, most linked first,
+wherever one fits without covering a node or another name. Its note says how many nodes and links were drawn, and goes
+in the write-up under **Results** unless **Configure…** puts it elsewhere or leaves it out.
 
 It is an output: it **takes two tables** (`nodes` and `links`) and draws them in **Results**. It sits under
 **Outputs**.
@@ -28,8 +40,8 @@ It is an output: it **takes two tables** (`nodes` and `links`) and draws them in
 1. Add two **Shape as a network** steps on the same table, one giving the nodes and one the links.
 2. Connect the nodes to the `nodes` port of **Network**, and the links to its `links` port.
 3. Run the workflow and open the network in **Results**. Pan by dragging, zoom with the wheel or a pinch.
-4. To file its note under another part of the write-up, or leave it out, choose **Configure…** in the Inspector. The
-   picture the Notes will show is previewed there.
+4. To draw it as a matrix or an arc diagram, or to file its note under another part of the write-up or leave it out,
+   choose **Configure…** in the Inspector. The figure the Notes will show is previewed there.
 
 ## What it will not do
 
@@ -43,8 +55,9 @@ It is an output: it **takes two tables** (`nodes` and `links`) and draws them in
 ### 2026-12-07 · In the Notes and a gallery (0.2.0)
 
 A network wrote no note and had no still picture, so it reached neither the Notes nor a draft nor a gallery. It now
-writes its note, in Results unless **Configure…** files it elsewhere, and is drawn as a picture there (experiment 244).
-**Configure…** is new with it.
+writes its note, in Results unless **Configure…** files it elsewhere, and is drawn there from a Vega specification
+the receipt records (experiment 244). **Configure…** is new with it, and with it two more forms: an adjacency matrix and
+an arc diagram.
 
 ### 2026-12-04 · Added (0.1.0)
 

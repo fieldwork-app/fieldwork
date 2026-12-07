@@ -23,8 +23,9 @@ shown in a local build is not a claim that it has been published.
 - **A weekly curve shows each week's date.** Under each bar the label was cut to *Week beginning …*; the date is now
   there, and *week beginning* is in the axis title (Chart 0.29.0).
 - **A network is in the Notes, a draft and a gallery.** Network wrote no note and its canvas could not be printed, so a
-  network reached none of them. It now writes its note, drawn as a picture with its names where they fit. Its new
-  **Configure…** chooses where the note goes in the write-up, with the picture as its preview (Network 0.2.0).
+  network reached none of them. It now writes its note, and is drawn there from a Vega specification that its receipt
+  records. Its new **Configure…** chooses where the note goes, and draws the network as nodes and links, an adjacency
+  matrix or an arc diagram, previewed before Apply (Network 0.2.0).
 - **Run workflows runs a network built from a line layer.** It skipped such a workflow, saying its street network was
   to be downloaded first, as with the street networks example's Albert Nile; run alone, the workflow ran.
 

@@ -98,6 +98,7 @@ import type {DataTable} from './data-table.js';
 import {validateRateNode} from './rate.js';
 import {validateCaseSeriesNode} from './case-series.js';
 import {validateSeaLevelNode} from './sea-level.js';
+import {isNetworkForm} from './network-forms.js';
 import {distanceKm,nearestOf,satisfies,namedBy} from './nearest-neighbour.js';
 export const NS = 'urn:fieldwork:';
 /** A MAP'S GROUND PORTS: `ground`, then `ground_2` to `ground_4`, as its raster ports are numbered. */
@@ -1123,6 +1124,7 @@ export function validateWorkflow(raw:unknown):Workflow {
       if (!['map','table','bars'].includes(n.params.view)) throw new Error('Visual outputs must use a map, table, or bar chart.');
       if (n.params.label !== undefined && (typeof n.params.label!=='string' || n.params.label.length>60)) throw new Error('Output names must be text of at most 60 characters.');
     }
+    if (n.type==='network_output' && n.params.form!==undefined && !isNetworkForm(n.params.form)) throw new Error('A network is drawn as nodes and links, an adjacency matrix or an arc diagram.');
     if (n.type==='point_grid' && (!Number.isFinite(n.params.spacingM) || n.params.spacingM<150 || n.params.spacingM>1000)) throw new Error('spacingM must be between 150 and 1000.');
     if (n.type==='policy' && (!Number.isFinite(n.params.thresholdKm) || n.params.thresholdKm<0 || n.params.thresholdKm>1000)) throw new Error('Distance threshold must be between 0 and 1,000 km.');
     if (n.type==='alert' && (![true,false,null].includes(n.params.active) || !/^\d{4}-\d{2}-\d{2}$/.test(n.params.date) || !Number.isFinite(Date.parse(n.params.date)) || new Date(n.params.date).toISOString().slice(0,10)!==n.params.date)) throw new Error('Invalid heat alert or assessment date.');

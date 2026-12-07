@@ -46,13 +46,16 @@ export function networkFigure(nodes:DataTable,links:DataTable):NetworkFigure{
 }
 
 /** The figure's facts, typed fw:NetworkFigure: what it drew from which tables, and what it did not. */
-export function networkFigureFacts(runId:string,nodeId:string,nodesFrom:string,linksFrom:string,figure:NetworkFigure):string{
+export function networkFigureFacts(runId:string,nodeId:string,nodesFrom:string,linksFrom:string,figure:NetworkFigure,
+  spec?:Record<string,unknown>):string{
   const n=(v:number)=>`"${v}"^^xsd:integer`;
   return `@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.\n`
     +`<urn:fieldwork:run:${runId}:view:${nodeId}> a fw:NetworkFigure, prov:Activity; `
     +`prov:used <urn:fieldwork:run:${runId}:output:${nodesFrom}>, <urn:fieldwork:run:${runId}:output:${linksFrom}>;\n`
     +`  fw:nodesDrawn ${n(figure.nodes.length)}; fw:linksDrawn ${n(figure.links.length)}; fw:linksNotDrawn ${n(figure.notDrawn)};\n`
-    +`  fw:positionsMeaning "none a reader can measure".\n`;
+    +`  fw:positionsMeaning "none a reader can measure"`
+    // THE SPECIFICATION IT IS DRAWN FROM, its data named and not copied (network-vega.ts#recordedNetworkSpec).
+    +(spec?`;\n  fw:rendererSpecification ${JSON.stringify(JSON.stringify(spec))}`:'')+'.\n';
 }
 
 /** GRAPHML, for Cytoscape desktop, Gephi or networkx: every column of both tables kept as the tables hold it. */
@@ -106,8 +109,12 @@ export function networkElements(figure:NetworkFigure){
 
 /** Draws into the panel networkPanelMarkup wrote, and wires the list, the search and the downloads. Cytoscape is loaded
  *  here, on the first network drawn, as a chunk of its own. */
-export async function drawNetwork(root:HTMLElement,figure:NetworkFigure,save:(name:string,text:string,type:string)=>void):Promise<()=>void>{
+export async function drawNetwork(root:HTMLElement,figure:NetworkFigure,save:(name:string,text:string,type:string)=>void,
+  form:import('./network-forms.js').NetworkForm='node-link'):Promise<()=>void>{
   const host=root.querySelector<HTMLElement>('#network-canvas')!;
+  // A MATRIX OR AN ARC DIAGRAM is Vega's to draw (Cytoscape draws nodes and links only): the figure the Notes show, with
+  // the list, the search and the downloads as for the canvas. Choosing a node names its neighbours from the links table.
+  if(form!=='node-link')return drawStillNetwork(root,host,figure,save,form);
   const style=getComputedStyle(root);
   const colour=(name:string,fallback:string)=>style.getPropertyValue(name).trim()||fallback;
   const ink=colour('--ink','#1a1a1a'),accent=colour('--green','#1f6f5c'),line=colour('--muted','#6b6b6b'),
@@ -155,4 +162,31 @@ export async function drawNetwork(root:HTMLElement,figure:NetworkFigure,save:(na
     else save(`network-${which}.csv`,networkCsv(figure,which as 'nodes'|'links'),'text/csv');
   });
   return ()=>cy.destroy();
+}
+
+async function drawStillNetwork(root:HTMLElement,host:HTMLElement,figure:NetworkFigure,save:(name:string,text:string,type:string)=>void,
+  form:import('./network-forms.js').NetworkForm):Promise<()=>void>{
+  const {networkVegaSvg}=await import('./network-vega.js');
+  host.classList.add('network-still-host');
+  host.innerHTML=await networkVegaSvg(figure,{form});
+  const label=new Map(figure.nodes.map(n=>[n.id,n.label]));
+  const near=new Map<string,Set<string>>();
+  for(const l of figure.links){for(const [a,b] of [[l.source,l.target],[l.target,l.source]] as const){
+    if(a===b)continue;if(!near.has(a))near.set(a,new Set());near.get(a)!.add(b);}}
+  const said=root.querySelector<HTMLElement>('#network-selected')!;
+  const list=root.querySelector<HTMLElement>('#network-list')!;
+  list.querySelectorAll<HTMLButtonElement>('[data-network-node]').forEach(b=>b.onclick=()=>{
+    list.querySelectorAll('[aria-pressed]').forEach(x=>x.removeAttribute('aria-pressed'));b.setAttribute('aria-pressed','true');
+    const id=b.dataset.networkNode!,names=[...(near.get(id)??[])].map(x=>label.get(x)??x).sort((a,c)=>a.localeCompare(c));
+    said.textContent=`${label.get(id)??id}: linked to ${names.length?names.join(', '):'nothing'}.`;});
+  root.querySelector<HTMLInputElement>('#network-find')!.oninput=e=>{
+    const q=(e.target as HTMLInputElement).value.trim().toLowerCase();
+    list.querySelectorAll<HTMLLIElement>('li').forEach(li=>{li.hidden=!!q&&!li.textContent!.toLowerCase().includes(q);});
+  };
+  root.querySelectorAll<HTMLButtonElement>('[data-network-download]').forEach(b=>b.onclick=()=>{
+    const which=b.dataset.networkDownload;
+    if(which==='graphml')save('network.graphml',networkGraphml(figure),'application/graphml+xml');
+    else save(`network-${which}.csv`,networkCsv(figure,which as 'nodes'|'links'),'text/csv');
+  });
+  return ()=>{};
 }

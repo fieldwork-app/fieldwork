@@ -67,7 +67,6 @@ import {presentValue,pairedValue,pairedColumns,headingMarks,noteNumbers,tableNot
 import {chartMarkup} from './chart-output.js';
 import {twoByTwoMarkup} from './two-by-two-view.js';
 import type {TwoByTwoResult} from './two-by-two.js';
-import {networkSvg} from './network-svg.js';
 import type {NetworkFigure} from './network-figure.js';
 /** A Network step's figure, as the run holds it, and the step's own name for it. */
 const networkOf=(output:unknown):{graph:NetworkFigure;title:string}|undefined=>{
@@ -99,6 +98,9 @@ export interface RunArtifacts {
    *  The practitioner, 2026-11-12: Brazil's chart of estimates with their intervals did not show in the notes, which
    *  drew classic bars and those decline an interval. */
   chartSvg?:(nodeId:string)=>string|null;
+  /** THE NETWORK AS ITS VEGA SPECIFICATION DRAWS IT (network-vega.ts), composed by the caller from this run: the SVG, or
+   *  a line saying it is still being drawn. */
+  networkSvg?:(nodeId:string)=>string|null;
 }
 
 
@@ -234,7 +236,7 @@ export function figureFor(nodeId:string,run:RunArtifacts|undefined,esc:Escape):s
   // construction rather than by a rule here that has to keep up.
   // A NETWORK, still (experiment 244, 2026-12-07): the canvas cannot be printed, so its nodes and links are drawn as an SVG.
   const network=networkOf(output);
-  if(network)return `<figure class="notes-figure" data-figure="network">${networkSvg(network.graph,esc,network.title)}</figure>`;
+  if(network)return `<figure class="notes-figure" data-figure="network">${run.networkSvg?.(nodeId)??'<p class="muted">Drawing the network\u2026</p>'}</figure>`;
   if(output?.view==='bars'){
     const drawn=run.chartSvg?.(nodeId);
     if(drawn)return `<figure class="notes-figure" data-figure="chart">${drawn}</figure>`;

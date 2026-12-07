@@ -455,6 +455,22 @@ than 14 px there, as a map's do), and the co-authors' picture is 1.5 MB of SVG. 
 the practitioner's word (*"Build the configure dialog for network"*), chooses where its note goes, previewed with the
 picture.
 
+**A network as a Vega specification, 2026-12-07.** The practitioner: *"Is it possible for network visualization to be
+configured like Vega lite with declarative JSON?"*, then, of the answer, *"0.219"*. Vega, not Vega-Lite: Vega-Lite has
+no link path and no label placement. Network's figure in the Notes, a draft and a gallery is now drawn from a Vega
+specification, which its receipt records with the data named and not copied; the SVG built by hand earlier the same day
+is gone, so one specification draws it. With it, two forms Cytoscape does not draw: an adjacency matrix and an arc
+diagram, both ordered by connected group, then degree, then name, and both needing no positions. Results keeps
+Cytoscape's canvas for nodes and links and draws the other two from the specification. Measured in Chromium, median of
+three: the countries (195 nodes, 5,130 links) in 51 ms as nodes and links, 52 ms as a matrix, 68 ms as arcs; the
+co-authors (2,472 nodes, 26,007 links) in 208, 171 and 295 ms; their SVGs are 0.9 and 5.0 MB as nodes and links. Vega
+places names most linked first where they fit: 47 of 195 countries and 24 of 2,472 authors. Found on the way: Vega's
+label placement measures text on a canvas, so outside a browser it places none and prints every name; Vega's own arc
+shape bent some links below the line, so each arc is drawn as a half-circle; a name map written into the matrix's
+axis expression would have grown with the nodes, so names come from a scale; and Results shrank the figure to its box,
+printing 14 px names at about 9, so it now keeps its size and scrolls. Not established: arcs carry no arrow, so a
+directed network's direction is read from the matrix or the canvas; two names in the arc diagram can touch.
+
 ## What would close it
 
 **Validated** when three things hold. First, Draft as offers **Gallery** and lays out the charts worked example's

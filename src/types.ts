@@ -814,7 +814,7 @@ export interface ParamsByType {
     coordinates?:{zone:number;hemisphere:'north'|'south'}};
   /** NETWORK (experiment 241): a nodes table and a links table drawn as nodes and links, each node where the nodes table
    *  places it. */
-  network_output:{label:string;chartTitle?:string;section?:string};
+  network_output:{label:string;chartTitle?:string;section?:string;form?:import('./network-forms.js').NetworkForm};
   chart_output:{label:string; section?:import('./notes.js').FigureSection|'none';
     /** WHAT IS DRAWN: bars (the default), or who infected whom as chains over time (experiment 200, step 5), with the
      *  columns naming each case, its infector and its date. */

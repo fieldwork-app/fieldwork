@@ -662,6 +662,8 @@ function refreshNotesIfOpen(){if(currentView==='notes')renderNotesView();redrawD
 let redrawDraft:(()=>void)|null=null;
 /** Charts drawn for the notes, by run and step: the SVG, a line while it is drawn, or empty where it could not be. */
 const notesChartSvg=new Map<string,string>();
+/** Each network the Notes show, drawn from its Vega specification, by run and step, as a chart's is. */
+const notesNetworkSvg=new Map<string,string>();
 /** The write-up's maps, drawn off the page by the Results tab's renderer, by run and node. */
 const notesMapSvg=new Map<string,string>();
 /** Settled once the build is known or cannot be, so a kept run is compared with the build it ran on. */
@@ -3147,7 +3149,7 @@ function renderResults(){
     const panel=$('#bars-panel');
     void import('./network-figure.js').then(async({networkPanelMarkup,drawNetwork})=>{
       panel.innerHTML=networkPanelMarkup(figure,esc,fillWords(node?.params.chartTitle,figureWords())||'');
-      const dispose=await drawNetwork(panel,figure,download);
+      const dispose=await drawNetwork(panel,figure,download,node?.params.form??'node-link');
       if(panel.isConnected&&activeOutputId===output!.nodeId)disposeNetwork=dispose;else dispose();
     }).catch(e=>{if(panel.isConnected)panel.textContent=`The network could not be drawn: ${errorMessage(e)}. Its tables remain available.`;});
   }else $('#bars-panel').innerHTML=output?.chart?chartMarkup(output.chart,esc,chartOrientation(chartNode?.params??{})):'';
@@ -5536,6 +5538,19 @@ function renderNotesView(){
         error=>{notesChartSvg.set(key,'');console.error(error);refreshNotesIfOpen();});
     return notesChartSvg.get(key)!;
   };
+  // A NETWORK FROM ITS VEGA SPECIFICATION (network-vega.ts), drawn off the page and kept, as a chart's is.
+  const networkSvgOf=(held:{run:WorkflowRun; workflow:Workflow})=>(nodeId:string):string|null=>{
+    const output=held.run.outputs?.find(o=>o.nodeId===nodeId) as unknown as {kind?:string;graph?:import('./network-figure.js').NetworkFigure}|undefined;
+    const node=held.workflow.nodes.find((n):n is WorkflowNode<'network_output'>=>n.id===nodeId&&n.type==='network_output');
+    if(output?.kind!=='network'||!output.graph||!node)return null;
+    const form=node.params.form??'node-link',key=`${held.run.runId}:${nodeId}:${form}`,drawn=notesNetworkSvg.get(key);
+    if(drawn!==undefined)return drawn||null;
+    notesNetworkSvg.set(key,'<p class="muted">Drawing the network\u2026</p>');
+    void import('./network-vega.js').then(({networkVegaSvg})=>networkVegaSvg(output.graph!,{title:node.params.label||'Network',form}))
+      .then(svg=>{notesNetworkSvg.set(key,svg);refreshNotesIfOpen();},
+        error=>{notesNetworkSvg.set(key,'');console.error(error);refreshNotesIfOpen();});
+    return notesNetworkSvg.get(key)!;
+  };
   const mapSvgOf=(held:{run:WorkflowRun; workflow:Workflow}|undefined)=>(nodeId:string)=>{
     if(!held)return null;
     const output=held.run.outputs?.find(o=>o.nodeId===nodeId);
@@ -5598,7 +5613,7 @@ function renderNotesView(){
     if(note.kind!=='machined'&&note.kind!=='derived')return undefined;
     const key='workflowKey' in note&&note.workflowKey?note.workflowKey:storageKey(workflow);
     const held=heldFor(key);
-    return figureFor(id,held?{...held.run,mapSvg:mapSvgOf(held),chartSvg:chartSvgOf(held),presentationOf:presentationIn(appliedWorkflow(key,held))}:undefined,esc)||undefined;
+    return figureFor(id,held?{...held.run,mapSvg:mapSvgOf(held),chartSvg:chartSvgOf(held),networkSvg:networkSvgOf(held),presentationOf:presentationIn(appliedWorkflow(key,held))}:undefined,esc)||undefined;
   };
   // WHAT A FIGURE IS, for the gallery (the practitioner, 2026-12-06: "It lacks the name and type of chart"): a chart's
   // label and the form Draw names; a map's label and Map. As the step that drew it says, from the workflow it ran.
