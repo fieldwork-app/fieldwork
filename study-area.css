@@ -35,7 +35,7 @@
 #catchment-map-host:fullscreen{background:var(--surface-raised-1);padding:16px;overflow:auto}
 
 .palette-node.primitive-selected{outline:3px solid var(--info-4);outline-offset:1px;background:var(--info-wash-1)!important;box-shadow:0 0 0 5px var(--shadow-18)}
-.palette-node.primitive-selected strong::after{content:'Selected primitive';display:block;font-size:14px;color:var(--info-5);margin-top:3px}
+.palette-node.primitive-selected strong::after{content:'Selected widget';display:block;font-size:14px;color:var(--info-5);margin-top:3px}
 .catchment-results #map-panel{flex:none;height:auto;min-height:320px;overflow:visible;background:var(--surface-raised-1)}
 .catchment-results #map{width:100%;height:min(52vh,650px);min-height:320px;max-height:none;display:block}
 #catchment-map-host{padding:10px}

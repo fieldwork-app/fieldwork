@@ -154,6 +154,10 @@ comparable, and whether a denominator's period covers its numerator's, are untou
 
 ## History
 
+### 2026-12-07 · On the standard Inspector (0.8.2)
+
+On the standard Inspector, as recorded since 0.165.0 while the code did not do it: the panel opens with its **Label**, and ends with **Learn and record**.
+
 ### 2026-12-04 · No empty Inputs heading (0.8.1)
 
 A step that takes no input shows no Inputs heading.

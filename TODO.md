@@ -2708,9 +2708,11 @@ not observed:** whether any of them gets in a practitioner's way is not known. B
 6. **Three words for one item.** "Node library" and "Find a node…" (`index.html`), "Selected primitive"
    (`study-area.css`), "Widget catalog". AGENTS.md: a widget is the contract, a node one instance of it; the palette
    lists widgets. A naming finding, so it waits on the naming review ([rule audit](docs/audits/rule-audit.md): nine
-   findings, no renames, on purpose).
+   findings, no renames, on purpose). *"Node library" and "Find a node" were renamed in 0.204.1; "Selected primitive"
+   is "Selected widget" since 2026-12-07 (0.220), the word AGENTS.md gives the palette's entries.*
 7. **No search and no groups at phone width.** Below 530 px the search box and group headings are hidden and all 51
-   entries sit in one sideways-scrolling row.
+   entries sit in one sideways-scrolling row. *The search box shows since 2026-12-07 (0.220); the groups are still
+   hidden.*
 8. **Search matches text that is not shown.** The filter reads title and description; only the title is displayed, so
    a match on the description lists a widget with no visible reason.
 
@@ -2737,6 +2739,7 @@ the code, not checked in the running app or with a practitioner.**
 4. **Study design is not in `STANDARD_INSPECTOR`.** The Inspector move (under [Urgent](#urgent)) says it moved to the
    standard Inspector in 0.165.0. Read from the code, it therefore also gets the older description and learning links
    at the top and the older evidence and version blocks at the bottom. Not seen in the app; check there first.
+   *Done 2026-12-07 (0.220): Study design and Polygon layer are both in it, each in a release (0.8.2, 0.8.4).*
 5. **One field, three names.** Section "Name", field "Name", button "Apply label" (`labelForm`); on Chart, Map and Table
    the same field is "Results tab name". *Done 2026-12-07 (0.220), the practitioner: "use Apply label". Section
    **Label**, field **Label**, button **Apply label**, on every panel, Study area's "Study area label" too; 186's table
@@ -2771,7 +2774,8 @@ tabs and header wrap.
    input. On the rest a port is a dot whose `.handle-name` is at opacity 0 until hover (`build/canvas.css`), and shows
    the raw id, such as "records".
 6. **A node's actions are not on the node.** Duplicate and Remove node are at the foot of the Inspector. On the canvas
-   a selected node is removed by Backspace or Delete (`deleteKeyCode`), and nothing on screen says so.
+   a selected node is removed by Backspace or Delete (`deleteKeyCode`), and nothing on screen says so. *Said under
+   the two buttons since 2026-12-07 (0.220), in the text colour, as a connection's panel said it; that one was grey.*
 
 #### Maps, charts and tables on screen (2026-11-26), not yet ordered
 
@@ -4697,7 +4701,8 @@ The numbers, as measured on 2026-10-29:
   `snow-voronoi` (1), `snow-isochrone` (2), `sea-level` (2), `snow-extent` (1), `rulesets` (2).
   Each needs a `sourceInfo`/`provenance` block or a published file beside the example, the way
   `geo/water-intakes.geojson` was written that day. Until then it is a payload a rebuild must
-  copy rather than fetch.
+  copy rather than fetch. *Closed 2026-12-07 (0.220): Snow's dates table and context pumps name their sources, and
+  the audit reads the 1824 sheet's offered file and credit as one. tests/examples-name-their-sources.test.mjs.*
 - **R2 · 7 widgets no workflow reaches**: `buffer_point`, `deduplicate_points`,
   `fill_interior_gaps`, `measure_area`, `sample_raster`, `slr_threshold_comparison`,
   `summarize_combined_area`. Not a retirement list; D11 is the question and this audit does not
@@ -4885,7 +4890,9 @@ scope** entry says *"geoBoundaries is used instead"*. Testing the service
 eleven country-levels**, including **ODbL, which is share-alike** — and the three ODbL levels
 are the DRC and Uganda ones. The glossary sentence also reads as a capability: nothing in
 `src/` references geoBoundaries, and there is no polygon ingestion path for it to use. Both
-statements are mine to flag and the practitioner's to correct.
+statements are mine to flag and the practitioner's to correct. *The capability sentence corrected 2026-12-07 (0.220),
+for the practitioner's review: geoBoundaries is read by Study area and Values on the study area. The licence part was
+already corrected.*
 
 **The two buffers, and what the edge decides.** `buffer_point` imports `validateBuffer`
 from `area-buffer.ts`, so the distance knob and its 0–50,000 m range are already one thing.

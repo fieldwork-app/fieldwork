@@ -591,12 +591,12 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "polygon_input": {
-   "version": "0.8.3",
-   "released": "2026-12-04",
+   "version": "0.8.4",
+   "released": "2026-12-07",
    "changes": [
     {
      "kind": "fixed",
-     "description": "Reading areas from an extract copied it before handing it to the worker, so it was held twice while it was read. It is handed over as it is. Each data block of an extract says how large it is uncompressed, and the format allows at most 32 MiB. A block that inflated past that was inflated whole, however far it went; the read now stops there and says the file is damaged."
+     "description": "On the standard Inspector: the panel opens with its Label section, no description line or learning links above it, and ends with Learn and record (Manual, Evidence, Version) in place of the older evidence and version blocks."
     }
    ],
    "breaking": false,
@@ -924,12 +924,12 @@
    "migrationFrom": []
   },
   "study_design": {
-   "version": "0.8.1",
-   "released": "2026-12-04",
+   "version": "0.8.2",
+   "released": "2026-12-07",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A step that takes no input shows no Inputs heading."
+     "description": "On the standard Inspector, as 186 had recorded since 0.165.0 while the code did not: the panel opens with its Label section, no description line or learning links above it, and ends with Learn and record (Manual, Evidence, Version) in place of the older evidence and version blocks."
     }
    ],
    "breaking": false,

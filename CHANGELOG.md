@@ -5,6 +5,12 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.220.0 — In development
 
+- **Study design and Polygon layer on the standard Inspector.** Both drew its sections, but a description line opened
+  their panels and the older evidence and version blocks closed them (Study design 0.8.2, Polygon layer 0.8.4).
+- **Small things found in the Inspector and palette audits.** The palette keeps its search box below 530 px wide. A
+  node's panel says Delete or Backspace removes it, in readable text. The palette marks the selected node's widget as
+  *Selected widget*, where it said *Selected primitive*.
+- **Every example node that ships data names its source.** Snow's dates table and its eight context pumps did not.
 - **One word for a step's label.** Every panel's first section is **Label**, its field **Label** and its button
   **Apply label**. Chart, Map and Table called it *Results tab name*, Study area *Study area label*, and the rest
   *Name*.

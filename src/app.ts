@@ -1111,7 +1111,7 @@ function drawRunProgress(){
 /** THE WIDGETS WHOSE INSPECTOR FOLLOWS THE STANDARD (experiment 186): Name, Inputs, Settings, Result, the links,
  *  Actions, in that order and nothing else, with every setting in the widget's configuration dialog. One at a time,
  *  Relate first; the set grows as each widget is moved, and a check holds them to it. */
-export const STANDARD_INSPECTOR=new Set<NodeType>(['find_literature_for_terms','appraise_works','appraised_works_table','shape_table_as_network','network_output','line_input','search_satellite_catalog','find_satellite_products','transmission_chains','detect_unusual_counts','case_series','regression','point_input','chart_output','raster_input','sample_raster','measure_distance','table_output','relate_table','select_rows','table_input','find_health_facilities','group_table','apply_ruleset','map_output','deduplicate_records','rate','study_area','space_time_scan','map_image_input','two_by_two','append_rows','clip_raster','buffer_point','measure_area','clip_polygons','join_table_to_area','clip_points_to_area','summarize_points_to_polygon','summarize_hull','voronoi','isochrone','mean_center','donut_geomask','aggregate_points_to_h3_cell','reachable_nodes','snap_to_network','network_input','travel_over_ground','map_terms_to_vocabulary']);
+export const STANDARD_INSPECTOR=new Set<NodeType>(['study_design','polygon_input','find_literature_for_terms','appraise_works','appraised_works_table','shape_table_as_network','network_output','line_input','search_satellite_catalog','find_satellite_products','transmission_chains','detect_unusual_counts','case_series','regression','point_input','chart_output','raster_input','sample_raster','measure_distance','table_output','relate_table','select_rows','table_input','find_health_facilities','group_table','apply_ruleset','map_output','deduplicate_records','rate','study_area','space_time_scan','map_image_input','two_by_two','append_rows','clip_raster','buffer_point','measure_area','clip_polygons','join_table_to_area','clip_points_to_area','summarize_points_to_polygon','summarize_hull','voronoi','isochrone','mean_center','donut_geomask','aggregate_points_to_h3_cell','reachable_nodes','snap_to_network','network_input','travel_over_ground','map_terms_to_vocabulary']);
 function samplerProduct(node:WorkflowNode){
   const up=(id:string,port:string)=>{const e=workflow.edges.find(x=>x.to===id&&x.port===port);return e?workflow.nodes.find(m=>m.id===e.from):undefined;};
   const search=up(node.id,'files'),find=search?up(search.id,'product'):undefined;
@@ -2415,7 +2415,7 @@ function renderConnection(id:string):void{
     +standardSection('Connection',`<p class="standard-sentence">From <strong>${esc(name(from))}</strong> to <strong>${esc(name(to))}</strong>, `
       +`as its ${esc(port)}.</p>`
       +`<div class="inspector-actions"><button type="button" id="remove-connection" class="button danger"${busy?' disabled':''}>Remove connection</button></div>`
-      +'<p class="muted">Delete or Backspace removes it too. Undo brings it back.</p>')+'</div>';
+      +'<p class="inspector-hint">Delete or Backspace removes it too. Undo brings it back.</p>')+'</div>';
   optionalElement('#remove-connection')?.addEventListener('click',()=>{change(w=>{w.edges=w.edges.filter(e=>e.id!==id);});selected=null;render();});
 }
 function renderInspector(){
@@ -2559,7 +2559,10 @@ function renderInspector(){
         +`<select id="connect-${esc(port)}" class="connect-port" data-connect-port="${esc(port)}"><option value="">${offers.length?'Not connected':'Nothing in this workflow can feed this yet'}</option>`
         +offers.map(x=>`<option value="${esc(x.id)}"${x.id===now?' selected':''}>${esc(nameOf(x.id))}</option>`).join('')+`</select>`;
     }).join('');
-  content+=``+`<div class="inspector-actions"><button id="duplicate-node" class="button small">Duplicate</button><button id="delete-node" class="button small danger">Remove node</button></div>`;
+  content+=``+`<div class="inspector-actions"><button id="duplicate-node" class="button small">Duplicate</button><button id="delete-node" class="button small danger">Remove node</button></div>`
+    // SAID WHERE THE BUTTON IS (the Inspector audit, 2026-12-04): Delete and Backspace removed a selected node, and only
+    // a connection's panel said so. In the ordinary text colour: a hint in grey goes unread.
+    +'<p class="inspector-hint">Delete or Backspace removes it too. Undo brings it back.</p>';
   // One note for all nine zone-taking widgets, appended here rather than written into each of
   // the five places a zone field is rendered. It reports; it does not refuse. `metric()` already
   // refuses a coordinate more than 6 degrees from the central meridian -- which is a zone too
