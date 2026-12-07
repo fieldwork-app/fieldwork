@@ -564,7 +564,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      **0.220:** spatial statistics, MeSH beside free text and Hagelloch's transmission chains, moved from 0.219; experiment 238, street network against friction surface, the hybrid
      gallery's datasets outside the worked examples (licences checked, each download asked for), the gallery as a grid of
      snapshots, each opening its figure full size ([244](docs/experiments/244-a-gallery-of-a-projects-figures.md)), and
-     the five gallery examples that need a missing step; disease models (item 8) as before. **The gallery fills Chart's gaps** (the practitioner,
+     the five gallery examples that need a missing step; disease models (item 8) as before. **Dryad in the credentials
+     file** (the practitioner, 2026-12-07: *"We can work on adding Dryad to the credentials file and manual later
+     0.220"*): Dryad's client ID and secret as a key the credentials file holds, the 10-hour token requested from them by
+     the client-credentials grant, and [the Credentials manual page](docs/surfaces/credentials.md) saying how to get
+     them. Dryad's API refuses file downloads without a token, and its public link refuses scripts. **The gallery fills Chart's gaps** (the practitioner,
      2026-12-07: *"But that is the purpose of this gallery exercise, to fill Chart output gaps"*): the 112 gaps in
      [the inventory](docs/audits/chart-gallery-inventory.md) are closed family by family, each a Chart release with its
      History, each example closed gaining its workflow in example-charts; and the gallery's maps, which Map draws, gain
