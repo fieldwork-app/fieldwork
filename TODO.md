@@ -552,7 +552,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      Hagelloch's transmission chains. **0.220:** experiment 238, street network against friction surface, the hybrid
      gallery's datasets outside the worked examples (licences checked, each download asked for), the gallery as a grid of
      snapshots, each opening its figure full size ([244](docs/experiments/244-a-gallery-of-a-projects-figures.md)), and
-     the five gallery examples that need a missing step; disease models (item 8) as before.
+     the five gallery examples that need a missing step; disease models (item 8) as before. **The gallery fills Chart's gaps** (the practitioner,
+     2026-12-07: *"But that is the purpose of this gallery exercise, to fill Chart output gaps"*): the 112 gaps in
+     [the inventory](docs/audits/chart-gallery-inventory.md) are closed family by family, each a Chart release with its
+     History, each example closed gaining its workflow in example-charts; and the gallery's maps, which Map draws, gain
+     their workflows. Proposed order, by surveillance use, awaiting the practitioner's ranking: labels, annotation and
+     layering; area; error bars and box plots; histograms and density; advanced calculations; small multiples; bar,
+     scatter and line variants; circular. Interactive examples are not counted as gaps; whether any matter is open.
      **0.219, spatial statistics:** neighbours by queen contiguity, the nearest for islands; global Moran's I and local
      clusters over Rio (item 2 below). **0.220:** experiment 238, the ecological niche model for urban dengue, written before
      anything is built (item 8 below). **0.220: Street network against friction surface for immunization microplanning** (the
