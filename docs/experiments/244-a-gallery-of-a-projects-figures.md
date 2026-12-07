@@ -282,14 +282,16 @@ group's mean beside each row, a residual, the first *n* by a value, the largest 
 
 **Seen** in Chromium, served locally: the project imported, 27 workflows ran, Notes showed Figures 1 to 27, each
 captioned with its gallery example's title. Not seen in WebKit or on the published site. Three captions (Figures 6, 8 and
-26) read *"one panel for each of its columns"* where a single chart is drawn; not repaired.
+26) read *"one panel for each of its columns"* where a single chart is drawn; repaired in 0.219 from a failing test
+(`tests/chart-wide.test.mjs`): one column left of a wide file is drawn as bars, named by that column.
 
 **Each figure named, with its type** (the practitioner, of the gallery on Notes: *"It lacks the name and type of
 chart"*). Over each figure, its step's name and the form it is drawn as, as Draw names it (Chart 0.28.4,
 `tests/chart-proposals.test.mjs`, `tests/publication.test.mjs`). Naming the 27 found that a form drawing every row drawn
 from a case series (the Lasagna Plot's heat map) was named an epidemic curve: the run draws the heat map, and the name
-now follows the run. **Open:** the Inspector's Draw for a chart on a case series lists only the curve, the stacked curve
-and series together, so for that chart it still shows *Epidemic curve* while a heat map is drawn.
+now follows the run. The Inspector's Draw for a chart on a case series listed only the curve, the stacked curve and
+series together, so it showed *Epidemic curve* while a heat map was drawn, and applying the dialog unchanged made the
+chart a curve again; repaired in 0.219 from a failing test (`tests/draw-names-the-form-drawn.browser.mjs`).
 
 ## Marked for the gallery, and picked in it, 2026-12-06
 
@@ -355,6 +357,43 @@ table below to the bundles, so a change in an example fails the test until this 
 **Not decided:** which time a timeline orders by. The table says what each would have to work with. Five examples'
 event dates are unknown until their tables are fetched. They were not fetched, because fetching them would be a
 download, and none was asked for.
+
+## Two galleries, 2026-12-07
+
+**The purpose is to fill Chart's gaps.** The practitioner, on the count of 27: *"But that is the purpose of this gallery
+exercise, to fill Chart output gaps."* The gaps had been set out as a plan beside the gallery; they are its main line.
+Closing one is widget evolution, recorded in Chart's manual page History; this experiment records what the gallery
+shows of it.
+
+**Two galleries as a Venn diagram.** The practitioner: *"Think of Vega Lite and Fieldwork galleries as like a Venn
+diagram - there will be items common to both, there will be fieldwork only and the ones from Vega Lite we do not have in
+fieldwork."* Three regions, counted from [the inventory](../audits/chart-gallery-inventory.md) as of 0.219's opening:
+
+| Region | What is in it | Count |
+| --- | --- | --- |
+| In both | a Vega-Lite example Fieldwork reproduces | 27 reproduced; 2 more Chart draws, waiting for data; the map examples Map draws, once their workflows are built |
+| Fieldwork only | Fieldwork's figures the Vega-Lite gallery has no example of | not yet counted |
+| Vega-Lite only | the gaps | 112, one by choice (a second axis); 33 interactive examples are counted apart |
+
+A gap closed moves an example from Vega-Lite only to in both, which is how progress is counted. Fieldwork only is not a
+gap: it is what public-health work draws that a general chart gallery does not show.
+
+**Maps and networks join the gallery** (the practitioner: *"And let's include some of our maps from worked examples"*;
+*"We should also include Network outputs"*). Map draws most of the gallery's map examples, which belong in both once
+built from a worked example's map. Network draws on an interactive canvas and has no still figure for the Notes, a
+draft or a gallery; it gains one drawn from its two tables, and a gallery mark beside chart, map and picture. The
+Vega-Lite gallery has no network example, so Network's figures are Fieldwork only.
+
+**Gaps ranked by evidence.** The practitioner: *"For those in Vega Lite not in Fieldwork we can prioritize which gaps to
+add, those that have clearly public health value based on existing evidence."* This replaces an order proposed the same
+day by surveillance use, which was a judgement, not evidence. Each Vega-Lite-only example is to carry its evidence, open
+and cited, or *none found*; examples with clear evidence are built first, and the rest stay recorded. The search was
+started 2026-12-07 and its result is not in yet.
+
+**First family, in 0.219:** a line at a stated value or at the mean, with the bars past it marked; labelled shaded periods
+behind any time axis; each bar's value written on it; and Range of each joining a row's two ends. Five Vega-Lite-only
+examples, if all are built: `layer_bar_annotations`, `layer_precipitation_mean`, `layer_falkensee`, `layer_bar_fruit`,
+`layer_ranged_dot`.
 
 ## What would close it
 
