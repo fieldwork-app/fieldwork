@@ -123,8 +123,11 @@ traces. The 120-minute bound is unchanged.
 **What it costs.** A failure is reported by one of four jobs, so finding it means opening that job. Runner minutes are
 about the same in total, plus three setups; the repository is public, so they are not billed.
 
-**After.** Not yet measured: the first run on the branch is recorded in the
-[gains audit](efficiency-and-effectiveness-gains.md) when it finishes.
+**After.** Run 47742723011 (9b0ce8d1), the first split: **40 minutes** from start to the last machine done, against 1.8
+hours. The machines took 18, 25, 28 and 40 minutes; the first is the longest because it also runs the validators and unit
+tests (its browser quarter took 34.6 minutes). 813 passed, 4 failed, 44 skipped: the same 4 tests that failed on the run
+before, each a click that waited 15 seconds, so the split neither caused nor cured them. Recorded in the
+[gains audit](efficiency-and-effectiveness-gains.md).
 
 ## What this gives up, stated plainly
 
