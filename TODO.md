@@ -573,7 +573,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      an NCBI API key the credentials file holds, sent with Find literature's PubMed Central requests, which NCBI allows 3
      a second without one and 10 with; its **Check**, and the Credentials manual page saying how to make one in an NCBI
      account. The key goes in the request's address, as E-utilities asks, so the search Find literature keeps records the
-     address without it. Searching PubMed itself, not only PubMed Central, is a separate question ([245](docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md)). **A
+     address without it. **PubMed as a source of Find literature** (the practitioner, 2026-12-07: *"Yes in 0.220 for
+     PubMed"*): PubMed's citations and abstracts, through the same E-utilities with `db=pubmed` and the same key, beside
+     PubMed Central's full text; most of PubMed has no copy in PubMed Central, so a review searching PubMed Central alone
+     misses every study without a free full text ([245](docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md)). **A
      review that pools HIV drug resistance** ([245](docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md), asked
      2026-12-07, an HIV program scientist's four questions): the pooling step needs its admission review before any code;
      the widget gaps it found, not yet scheduled: an interval for a proportion in Rate with a denominator; a second
