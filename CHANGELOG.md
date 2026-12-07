@@ -5,6 +5,13 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.219.0 — In development
 
+- **Apply waits for the country outline being read.** Pressed while a study area's outline was read again after a unit
+  was removed, it saved the old outline, the removed country's included.
+- **Draw names a series drawn as a heat map, dots or a range.** It showed *Epidemic curve* over the charts example's
+  Lasagna Plot, and applying the dialog unchanged turned the chart back into a curve.
+- **One column left of a wide file is drawn as bars, named by that column.** It was captioned *one panel for each of
+  its columns* over a single set of bars.
+
 ## 0.218.0 — 2026-12-07
 
 - **A step keeps only the settings it reads.** Deduplicate records comparing a table keeps no point distances or

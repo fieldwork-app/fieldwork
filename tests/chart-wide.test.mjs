@@ -16,3 +16,15 @@ test('a wide file is drawn a panel per column, never a bar per melted row',()=>{
   assert.doesNotMatch(r.caption??'',/measure|value by/,'not captioned in the melt\'s words');
   assert.deepEqual(r.panels,['cases','tests']);
 });
+
+/** ONE COLUMN LEFT IS NOT A SET OF PANELS (0.219). The charts example's Figures 6, 8 and 26 drew one set of bars captioned
+ *  "one panel for each of its columns. 1 series of bars, one per panel": a wide file narrowed to one column, or a share
+ *  computed as one, still went to panels. It is drawn as bars, captioned by the column it measures. */
+test('a wide file with one column left is drawn as bars named by that column, not as one panel',()=>{
+  const one={...t,rows:t.rows.filter(r=>r.key.measure==='cases')};one.rowCount=one.rows.length;
+  const r=tableChart(one,'county');
+  assert.equal(r.panels,undefined,'no panels');
+  assert.doesNotMatch(r.caption??'',/panel/);
+  assert.match(r.caption??'',/^cases by county/);
+  assert.deepEqual(r.bins.map(b=>[b.label,b.count]),[['Alpha',4],['Beta',7]]);
+});

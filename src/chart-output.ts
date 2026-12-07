@@ -32,7 +32,9 @@ export function barNumber(value:number,measure?:ChartSummary['measure']):string{
 /** WHAT THE NUMBERS ARE: a table's value column, or, where every row is a share Total within groups made (its
  *  `statistic` key holding one value, such as "% within source"), that share (2026-11-13: Botswana's shares were captioned
  *  "population by name"). */
+/** One kind of thing measured is named by it: a statistic, or the one column a wide file has left (0.219). */
 const measured=(table:DataTable):string=>{
+  const only=onlyColumnLeft(table);if(only!==undefined)return only;
   if(!table.keys.includes('statistic'))return table.valueField;
   const kinds=new Set(table.rows.map(r=>r.key.statistic));
   return kinds.size===1?[...kinds][0]!:table.valueField;
@@ -44,6 +46,13 @@ export const columnTitle=(table:DataTable,column:string):string=>{
   const meta=table.columns?.[column],label=meta?.confirmed?meta.label?.trim():undefined;
   return label&&label!==column?`${column} (${label})`:column;
 };
+/** The one column of a wide file left in a table, where only one is: narrowed by Select rows, or computed as one. */
+function onlyColumnLeft(table:DataTable):string|undefined{
+  const key=table.kind==='data-table'&&table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+  if(!key||!table.rows.length)return undefined;
+  const values=new Set(table.rows.map(r=>r.key[key]??''));
+  return values.size===1?String([...values][0]):undefined;
+}
 export function tableChart(table:DataTable,keyColumn?:string,panelsBy?:string,
     said:Record<string,{scale?:Scale;codes?:readonly Code[]}>={},panelColumns?:readonly string[]):ChartSummary{
   if(panelsBy?.trim())return panelChart(table,keyColumn,panelsBy.trim(),said);
@@ -51,7 +60,8 @@ export function tableChart(table:DataTable,keyColumn?:string,panelsBy?:string,
   // A WIDE FILE IS DRAWN A PANEL PER COLUMN (2026-11-30, group C of the pickers): with no panels chosen it drew a bar per
   // melted row, each subject once per column on one scale. Each column its own panel and scale, a bar per subject.
   const made=table.kind==='data-table'&&table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
-  if(made&&keyColumn?.trim()!==made)return panelChart(table,keyColumn,made,said);
+  // ONE COLUMN LEFT IS NOT A SET OF PANELS (0.219): drawn as bars, named by that column.
+  if(made&&keyColumn?.trim()!==made&&onlyColumnLeft(table)===undefined)return panelChart(table,keyColumn,made,said);
   if(table.kind!=='data-table')throw new Error('A chart of a table needs a table.');
   if(table.interval)return intervalChart(table,keyColumn);
   const column=keyColumn?.trim()||table.keys[0];
