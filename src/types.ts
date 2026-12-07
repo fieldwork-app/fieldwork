@@ -845,6 +845,9 @@ export interface ParamsByType {
      *  marked where `markPast` is set (experiment 244, the first gap family, 2026-12-07): an alert threshold on an epidemic
      *  curve. The mean and median are of the values drawn. */
     level?:{at:'value'|'mean'|'median';value?:number;label:string;markPast?:boolean};
+    /** A LINE THROUGH THE VALUES of a chart over dates (experiment 244, 2026-12-07): a moving average over `periods` bars,
+     *  over those before (trailing) or centred, or the mean of each week, month or year. */
+    trend?:{kind:'moving';periods:number;centred?:boolean}|{kind:'mean-by';unit:'week'|'month'|'year'};
     /** DATES MARKED ON A TIME AXIS, each with the practitioner's own label (experiment 210). */ markedDates?:{date:string;label:string}[];
     /** For an estimate that is a ratio: a log scale and a dashed line at 1, on unless turned off (experiment 181). */
     ratioScale?:'log'|'linear';referenceLine?:boolean;

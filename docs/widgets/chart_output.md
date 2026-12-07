@@ -120,6 +120,19 @@ The preview shows the line before **Apply**. The run's receipt records it as par
 A threshold that changes from week to week, such as the median of the same week over past years, is a column. Draw it
 with **Series together** as a dashed line. Panels have their own line, set per panel.
 
+### A line through the values: a moving average, or each month's mean
+
+On bars or a curve over dates, **Configure…** has **A line through the values**:
+
+- **A moving average**, over as many bars as you say: by default over each bar and those before it, or **Centred on
+  each bar**. It is not drawn where its bars would run off the chart, so a 7-day average starts on the seventh day.
+- **The mean of each week**, **month** or **year**: one level for every bar in it, drawn as steps. Weeks start on
+  Monday. A week or month only partly on the chart is the mean of the bars shown, so a last week of one day is that
+  day.
+
+The line is dark and named at its last value, such as *7-day moving average* or *Mean of each month*. It is not
+offered on bars that are not dates.
+
 ### Shaded periods
 
 Where the chart's axis is dates, **Configure…** has **Shaded periods**: a first and last day and a label in your own
@@ -300,6 +313,12 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-07 · A line through the values (0.29.0)
+
+A moving average, trailing or centred, or the mean of each week, month or year, drawn over bars or a curve over dates
+and named at its end: from the charts gallery's gaps (experiment 244), where Vega-Lite's *Layering Rolling Averages
+over Raw Values* and *Layering Averages over Raw Values* had no counterpart.
 
 ### 2026-12-07 · Shaded periods, labelled, on any dated chart (0.29.0)
 

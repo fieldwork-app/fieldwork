@@ -210,7 +210,7 @@ export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
       // A MARKED DATE IS A LAYER OVER THE CHART (experiment 210): its rule at the bin it falls in, and its label.
       const along=orientation==='horizontal'?'y':'x',labels=values.map(v=>v.displayLabel);
       const behind=periodLayers(periodSpans(periodsOf(params),source,labels),labels,along,along==='x'?chartWidth:280);
-      const marked=[...markedLayers(params,labels,chart.bins,along),
+      const marked=[...trendLayers(params.trend,source,shown,labels,along),...markedLayers(params,labels,chart.bins,along),
         ...(level?levelLayers(level,orientation==='horizontal'?'x':'y'):[])];
       return {...(behind.length?{behind}:{}),...(marked.length?{marked}:{})};
     })(),
@@ -337,6 +337,51 @@ function periodLayers(spans:readonly {displayLabel:string;end:string;text:string
     ...[...rows].map(([row,values])=>({data:{values},mark:{type:'text' as const,fontSize:FIGURE_TYPE.tick,color:FIGURE_ROLE.quietInk,
       ...(axis==='x'?{align:'left' as const,baseline:'top' as const,dx:3,dy:2+row*15,y:0}:{align:'right' as const,baseline:'top' as const,dx:-3,dy:2+row*15,x:'width' as const})},
       encoding:{[axis]:along,text:{field:'text',type:'nominal' as const}}})),
+  ];
+}
+/** THE LINE THROUGH THE VALUES, one number or none for each bar, in their order (experiment 244, 2026-12-07). A moving
+ *  average is drawn only where its window is full: over the bars before (trailing) or centred on the bar. The mean of
+ *  each week (from Monday), month or year is the same for every bar in it. Dates are the bins' keys. */
+export function trendValues(trend:NonNullable<ChartParams['trend']>,values:readonly number[],dates:readonly string[]):(number|null)[]{
+  if(trend.kind==='moving'){
+    const n=Math.floor(trend.periods);if(!(n>=1))return values.map(()=>null);
+    const before=trend.centred?Math.floor((n-1)/2):n-1,after=n-1-before;
+    return values.map((_v,i)=>{if(i-before<0||i+after>=values.length)return null;
+      let sum=0;for(let j=i-before;j<=i+after;j++)sum+=values[j]!;return sum/n;});
+  }
+  const groupOf=(date:string)=>{const d=dayOf(date);
+    if(trend.unit==='year')return d.slice(0,4);
+    if(trend.unit==='month')return d.slice(0,7);
+    const t=new Date(`${d}T00:00:00Z`),back=(t.getUTCDay()+6)%7;return new Date(t.getTime()-back*86_400_000).toISOString().slice(0,10);};
+  const groups=dates.map(groupOf),sums=new Map<string,{sum:number;n:number}>();
+  groups.forEach((g,i)=>{const at=sums.get(g)??{sum:0,n:0};at.sum+=values[i]!;at.n++;sums.set(g,at);});
+  return groups.map(g=>{const at=sums.get(g)!;return at.sum/at.n;});
+}
+/** What the line is called: "7-day moving average", "Mean of each month". The bar's length is read from its dates. */
+function trendName(trend:NonNullable<ChartParams['trend']>,dates:readonly string[]):string{
+  if(trend.kind==='mean-by')return `Mean of each ${trend.unit}`;
+  const step=dates.length>1?Math.round((Date.parse(dayOf(dates[1]!))-Date.parse(dayOf(dates[0]!)))/86_400_000):NaN;
+  const unit=step===1?'day':step===7?'week':step>=28&&step<=31?'month':step>=365&&step<=366?'year':'period';
+  return `${Math.floor(trend.periods)}-${unit} ${trend.centred?'centred ':''}moving average`;
+}
+/** The line over the chart, dark, named at its last value. Only on bars whose every bin is a date. */
+function trendLayers(trend:ChartParams['trend'],bins:readonly {key:string;label:string}[],values:readonly number[],labels:readonly string[],along:'x'|'y'){
+  if(!trend)return [];
+  const dates=bins.map(b=>dateIn(b.key)??dateIn(b.label));
+  if(!dates.length||dates.some(d=>!d))return [];
+  const line=trendValues(trend,values,dates as string[]);
+  if(line.every(v=>v===null))return [];
+  const name=trendName(trend,dates as string[]);
+  const data=labels.map((l,i)=>({displayLabel:l,trend:line[i]??null,name}));
+  const measured=along==='x'?'y':'x';
+  const position={[along]:{field:'displayLabel',type:'nominal' as const,scale:{domain:[...labels]}},[measured]:{field:'trend',type:'quantitative' as const}};
+  const last=[...data].reverse().find(d=>d.trend!==null)!;
+  return [
+    {data:{values:data},mark:{type:'line' as const,color:FIGURE_ROLE.ink,strokeWidth:2,interpolate:trend.kind==='mean-by'?'step' as const:'linear' as const},
+      encoding:{...position,tooltip:[{field:'displayLabel',type:'nominal' as const,title:'Period'},{field:'name',type:'nominal' as const,title:'Line'},{field:'trend',type:'quantitative' as const,title:'Value',format:',.4~r'}]}},
+    {data:{values:[{displayLabel:last.displayLabel,trend:last.trend,text:name}]},mark:{type:'text' as const,fontSize:FIGURE_TYPE.tick,color:FIGURE_ROLE.ink,
+      ...(along==='x'?{align:'left' as const,baseline:'middle' as const,dx:8}:{align:'center' as const,baseline:'top' as const,dy:8})},
+      encoding:{...position,text:{field:'text',type:'nominal' as const}}},
   ];
 }
 /** The rule and its label, as layers over a chart whose category axis lists the bins. */

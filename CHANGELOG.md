@@ -16,6 +16,8 @@ shown in a local build is not a claim that it has been published.
 - **Shaded periods, each with its label, on any chart over dates.** Bars, a curve, series together, stacked bars and
   panels can each shade as many periods as wanted, such as a school holiday or weeks whose reports are still coming
   in. Before, only panels could shade a period, one, with no label (Chart 0.29.0).
+- **A moving average or each month's mean over a chart.** Bars or a curve over dates can carry a moving average over
+  as many bars as you say, trailing or centred, or the mean of each week, month or year (Chart 0.29.0).
 
 ## 0.218.0 — 2026-12-07
 

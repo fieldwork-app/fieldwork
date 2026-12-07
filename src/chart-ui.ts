@@ -122,6 +122,8 @@ const levelSaid=(p:WorkflowNode<'chart_output'>['params']):string=>{const l=p.le
   const where=l.at==='value'?(l.value!==undefined&&Number.isFinite(l.value)?`at ${l.value}`:''):`at the ${l.at}`;
   if(!where)return '';
   return `, a dashed line ${where}${l.label?` labelled \u201c${l.label}\u201d`:''}${l.markPast?', the bars above it coloured':''}`;};
+const trendSaid=(p:WorkflowNode<'chart_output'>['params']):string=>{const t=p.trend;if(!t)return '';
+  return t.kind==='moving'?`, a ${t.periods}-bar ${t.centred?'centred ':''}moving average`:`, the mean of each ${t.unit}`;};
 /** A LINE ACROSS THE BARS (experiment 244, 2026-12-07): at a value the practitioner states, such as an alert threshold, or
  *  at the mean or median of the bars; labelled, and the bars above it coloured where asked. One chart only: panels carry
  *  their own lines, and series together draw a threshold that changes by period as a dashed series. */
@@ -168,6 +170,20 @@ function periodsControls(kit:ChartKit,nodeId:string,draft:WorkflowNode<'chart_ou
       +`<button type="button" class="button small danger" data-period-remove="${i}">Remove</button></div>`).join('')
     +`<button type="button" class="button small" id="chart-period-add">+ Add a period</button>`
     +`<small>Shaded behind the chart, both days included, with its label. An empty From or To runs to the chart's edge.${range==='later'?' The dates the chart covers are known after a run.':''}</small></div>`;
+}
+/** A LINE THROUGH THE VALUES (experiment 244, 2026-12-07): a moving average, or the mean of each week, month or year, over a
+ *  chart whose bars are dates. */
+function trendControls(draft:WorkflowNode<'chart_output'>['params']):string{
+  const t=draft.trend,chosen=!t?'':t.kind==='moving'?'moving':`mean-by-${t.unit}`;
+  return `<div class="config-group"><span class="inspector-section">A line through the values</span>`
+    +`<div class="field"><label class="field-label" for="chart-trend">Line</label><select id="chart-trend">`
+    +([['','None'],['moving','A moving average'],['mean-by-week','The mean of each week'],['mean-by-month','The mean of each month'],['mean-by-year','The mean of each year']] as const)
+      .map(([v,txt])=>`<option value="${v}" ${chosen===v?'selected':''}>${txt}</option>`).join('')+`</select></div>`
+    +(t?.kind==='moving'?`<div class="field"><label class="field-label" for="chart-trend-periods">Over how many bars</label>`
+      +`<input id="chart-trend-periods" type="number" min="2" step="1" value="${esc(String(t.periods))}"></div>`
+      +`<label class="check"><input type="checkbox" id="chart-trend-centred" ${t.centred?'checked':''}> Centred on each bar, not over the bars before it</label>`:'')
+    +(t?`<small>A dark line over the chart, named at its end.${t.kind==='moving'?' Not drawn where its bars run off the chart.':''}</small>`:'')
+    +`</div>`;
 }
 function chartTableControls(kit:ChartKit,n:WorkflowNode<'chart_output'>):string{
   let out='';
@@ -253,7 +269,7 @@ export function chartSentence(kit:ChartKit,n:WorkflowNode<'chart_output'>):strin
   if(p.figure==='pyramid')return p.panelsBy
     ?`Draws ${source} as a population pyramid: ${p.keyColumn||'each band'} up the middle, the two groups of ${p.panelsBy} back to back.`
     :`Draws ${source} as a population pyramid. Name the column whose two groups sit back to back in Configure\u2026`;
-  return `Draws ${source} as ${chartRenderer(p)==='vega-lite'&&p.mark==='point'?'dots':chartRenderer(p)==='vega-lite'&&p.mark==='line'?'a line':'bars'}${p.panelsBy?`, one panel per ${p.panelsBy}`:p.panelColumns?.length?`, one panel each for ${p.panelColumns.join(' and ')}`:''}${Object.entries(p.panelLines??{}).map(([c,l])=>`, a dashed line at ${l.value} on ${c}`).join('')}${levelSaid(p)}${marked}${p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:''}.`;
+  return `Draws ${source} as ${chartRenderer(p)==='vega-lite'&&p.mark==='point'?'dots':chartRenderer(p)==='vega-lite'&&p.mark==='line'?'a line':'bars'}${p.panelsBy?`, one panel per ${p.panelsBy}`:p.panelColumns?.length?`, one panel each for ${p.panelColumns.join(' and ')}`:''}${Object.entries(p.panelLines??{}).map(([c,l])=>`, a dashed line at ${l.value} on ${c}`).join('')}${levelSaid(p)}${trendSaid(p)}${marked}${p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:''}.`;
 }
 
 
@@ -368,7 +384,8 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
               +`<option value="horizontal" ${chartOrientation(draft)==='horizontal'?'selected':''}>Horizontal \u00b7 periods down the side</option></select></div>`:'')
             +markedDatesControls(kit,nodeId,draft)
             +periodsControls(kit,nodeId,draft)
-            +(levelApplies(draft,!!(kit.result()?.outputs.find(o=>o.nodeId===nodeId) as {chart?:{interval?:unknown}}|undefined)?.chart?.interval)?levelControls(draft):''))
+            +(levelApplies(draft,!!(kit.result()?.outputs.find(o=>o.nodeId===nodeId) as {chart?:{interval?:unknown}}|undefined)?.chart?.interval)
+              ?levelControls(draft)+(periodsRange(kit,nodeId)?trendControls(draft):''):''))
         // WHERE ITS FIGURE GOES IN THE WRITE-UP, set here as Map sets it (the Inspector audit, 2026-12-04, inspector-7).
         +kit.writeUpSelect(shown);
       // THE CHART ITSELF, AS IT WILL LOOK (the practitioner, 2026-11-13: "The ability to preview the Chart would be extremely
@@ -440,6 +457,10 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
       on('#chart-level-value',el=>{if(!draft.level)return;const raw=el.value.trim();
         if(raw===''||!Number.isFinite(Number(raw)))delete draft.level.value;else draft.level.value=Number(raw);});
       on('#chart-level-label',el=>{if(draft.level)draft.level.label=el.value.trim();});
+      on('#chart-trend',el=>{const v=el.value;if(!v){delete draft.trend;return;}
+        draft.trend=v==='moving'?{kind:'moving',periods:draft.trend?.kind==='moving'?draft.trend.periods:7}:{kind:'mean-by',unit:v.replace('mean-by-','') as 'week'|'month'|'year'};});
+      on('#chart-trend-periods',el=>{const n=Math.floor(Number(el.value));if(draft.trend?.kind==='moving'&&n>=2)draft.trend={...draft.trend,periods:n};});
+      on('#chart-trend-centred',el=>{if(draft.trend?.kind==='moving'){const {centred:_,...rest}=draft.trend;draft.trend=el.checked?{...rest,centred:true}:rest;}});
       on('#chart-level-past',el=>{if(draft.level){if(el.checked)draft.level.markPast=true;else delete draft.level.markPast;}});
       for(const [selector,key] of [['#chart-title','chartTitle'],['#chart-subtitle','subtitle'],['#chart-x-axis','xAxisTitle'],['#chart-y-axis','yAxisTitle'],['#chart-source-note','sourceNote']] as const)
         on(selector,el=>{draft[key]=el.value.trim();});
