@@ -568,7 +568,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      2026-12-07: *"But that is the purpose of this gallery exercise, to fill Chart output gaps"*): the 112 gaps in
      [the inventory](docs/audits/chart-gallery-inventory.md) are closed family by family, each a Chart release with its
      History, each example closed gaining its workflow in example-charts; and the gallery's maps, which Map draws, gain
-     their workflows. In this order, by surveillance use (agreed 2026-12-07): labels, annotation and
+     their workflows. **Prioritized by public-health value on existing evidence** (the practitioner, 2026-12-07: *"For those in Vega Lite
+     not in Fieldwork we can prioritize which gaps to add, those that have clearly public health value based on existing
+     evidence"*): each gap's evidence, open and cited, or none found, recorded in the inventory; the order below, agreed
+     earlier the same day by surveillance use, stands until that evidence reorders it: labels, annotation and
      layering; area; error bars and box plots; histograms and density; advanced calculations; small multiples; bar,
      scatter and line variants; circular. Interactive examples are not counted as gaps; whether any matter is open.
      **0.219, spatial statistics:** neighbours by queen contiguity, the nearest for islands; global Moran's I and local
