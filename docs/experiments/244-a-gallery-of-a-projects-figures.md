@@ -419,6 +419,17 @@ legend cut *gastrointestinal* short; both repaired from failing tests. Not built
 a single chart, which series together already draw as a dashed series; a single chart still holds at most 100 bars,
 so six months of daily counts cannot carry a moving average as one chart.
 
+**Maps in the gallery, 2026-12-07.** Six of Vega-Lite's map examples are in the charts example as figures 33 to 38,
+each a worked example's own map, drawn by Map and not changed: `geo_choropleth` (Nigeria's DTP1 coverage),
+`geo_circle` (the MERS hospitals), `geo_layer` (Oswego's church), `geo_rule` (landings across Lake Albert),
+`geo_repeat` (Bunia's streets by source) and `geo_line` (the Albert Nile). Run from the Notes tab in Chromium, all 38
+workflows ran and the gallery showed 38 figures. Found on the way: **Run workflows** skipped a network built from a
+line layer, taking it to be waiting for a download (repaired from a failing test); the census example's Rwanda map,
+first choice for `geo_repeat`, cannot be built outside a browser because its raster windows live in the browser's
+storage; and at half width a map's legend and source lines print smaller still than a chart's. Bunia's figure also
+carries two legends, swatches under its panels and a key of pale dots that do not match them, which is Map's and is
+open.
+
 ## What would close it
 
 **Validated** when three things hold. First, Draft as offers **Gallery** and lays out the charts worked example's

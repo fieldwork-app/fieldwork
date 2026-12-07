@@ -84,6 +84,7 @@ import {saveRefusalMessage} from './save-refusal.js';
 import {MAX_BUNDLE_BYTES} from './evidence.js';
 import {readMaybeGzipped} from './bounded-expand.js';
 import type {Workflow,WorkflowNode,NodeType,Boundary,Position,SpatialRelation,ColumnRepair} from './types.js';
+import {waitsFor} from './run-waits.js';
 import type {WorkflowRun,Receipt,Output,MapRow,PointRow,CoverageValue,TableValue} from './results.js';
 import type {CanvasAPI,NodeDescription} from './canvas.js';
 import {fittedNames,refitWhenFontsLoad} from './card-text.js';
@@ -357,17 +358,6 @@ const exampleKey=(w:Workflow):string=>w.projectId?'blank':w.exampleId?.startsWit
  *  is minted per workflow because the example vocabulary is closed and compiled in. */
 const storageKey=(w:Workflow):string=>w.workflowKey||exampleKey(w);
 const template=(key:string)=>(EXAMPLE_TEMPLATES[key]||EXAMPLE_TEMPLATES.hagelloch)();
-/** WHAT A WORKFLOW WAITS FOR before it can run, in words, or null when nothing. A worked example's offered image waits for
- *  the learner to choose it (Snow's Map 2 placed by hand, 2026-11-13: "Run workflows" had counted it as never run). */
-const waitsFor=(w:Workflow):string|null=>{
-  for(const n of w.nodes){
-    if(n.type==='raster_input'&&!n.params.asset)return 'its raster is read first';
-    if(n.type==='network_input'&&!n.params.data.nodes.length)return 'its street network is downloaded first';
-    if(n.type==='table_input'&&!n.params.data.rows.length)return 'its table is fetched first (select the table and choose Fetch the table)';
-    if(n.type==='map_image_input'&&n.params.offered&&!n.params.image?.width)return 'its map image is chosen and placed in Configure\u2026';
-  }
-  return null;
-};
 /** NOTHING RUNS BY ITSELF WHEN A WORKFLOW OPENS (the practitioner, 2026-12-03, on the open-access example taking 11 s to
  *  load: *"We should probably not make workflows run automatically on project loading."*). Opening, reloading or
  *  following an example's link shows the workflow's last run when one is kept on this device for exactly this workflow

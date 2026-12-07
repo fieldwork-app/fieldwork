@@ -302,6 +302,10 @@ Heat map · Two numbers against each other · An estimate with its interval (for
 | Earthquakes (`interactive_geo_earthquakes`) | Elsewhere | |
 | Species habitat, faceted (`interactive_geo_facet_species`) | Elsewhere | |
 
+Six of these are in the charts example as figures 33 to 38 (2026-12-07), each a worked example's own map drawn by Map:
+`geo_choropleth`, `geo_circle`, `geo_layer`, `geo_rule`, `geo_repeat` and `geo_line`. They stay marked Elsewhere,
+since Map, not Chart, draws them.
+
 ## Interactive
 
 Every example under *Interactive Charts* and *Interactive Multi-View Displays* (32 in all) is marked **Interaction**:
