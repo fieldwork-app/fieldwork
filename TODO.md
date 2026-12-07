@@ -552,7 +552,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      annotation and layering, with its gallery workflows (the practitioner, 2026-12-07: *"In 0.219, after fixes"*). With it,
      **maps from the worked examples in the gallery** (the practitioner, 2026-12-07: *"And let's include some of our maps
      from worked examples"*): the gallery's map examples Map draws (choropleth, dots, dots over a shape, lines, panels),
-     each from a worked example's own map.
+     each from a worked example's own map. And **Network's figures** (the practitioner, 2026-12-07: *"We should also include Network
+     outputs"*): Network draws on a canvas, interactive, and has no figure for the Notes, a draft or a gallery; it gains a
+     still figure drawn from the tables (each node where the nodes table places it, sized by degree, each link), a
+     gallery mark of its own beside chart, map and image, named *Network* over it; the open-access example's networks
+     go into the gallery.
      **0.220:** spatial statistics, MeSH beside free text and Hagelloch's transmission chains, moved from 0.219; experiment 238, street network against friction surface, the hybrid
      gallery's datasets outside the worked examples (licences checked, each download asked for), the gallery as a grid of
      snapshots, each opening its figure full size ([244](docs/experiments/244-a-gallery-of-a-projects-figures.md)), and
