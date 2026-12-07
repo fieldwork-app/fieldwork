@@ -36,7 +36,7 @@ a column's terms to a vocabulary**.
 
 A work it finds matched the words you searched for. That does not make it evidence for your question. Read each one before relying on it.
 
-**Searched by Fieldwork:** OpenAlex, Europe PMC (with medRxiv's and other preprints) and PubMed Central. **Searched by
+**Searched by Fieldwork:** OpenAlex, Europe PMC (with medRxiv's and other preprints), PubMed Central and PubMed. **Searched by
 you, from a link:** Google Scholar, Global Index Medicus, SciELO, LILACS and the Cochrane Library, which Fieldwork cannot
 search for you; a work you find there can be added by its DOI.
 
@@ -55,9 +55,9 @@ search for you; a work you find there can be added by its DOI.
    A work must match every concept, and any one term within each.
 2. Add **Find literature for each term** and connect the table to it.
 3. Open your identity: a search is recorded as yours, and is refused without one.
-4. Unlock your credentials if you have a key for OpenAlex. Without one it still answers, with a smaller daily
-   allowance shared with everyone on your network, and gives at most 10,000 works. The **Credentials** manual says
-   how to make each key.
+4. Unlock your credentials if you have a key for OpenAlex or NCBI. Without an OpenAlex key it still answers, with a
+   smaller daily allowance shared with everyone on your network, and gives at most 10,000 works. Without an NCBI key,
+   PubMed and PubMed Central answer more slowly. The **Credentials** manual says how to make each key.
 5. Press **Configure…**. Choose the concept and term columns, the years, whether to keep open-access works only, a
    language, and the sources. Each source's exact query is shown before anything is sent.
 6. Press **Search**. Every page each source holds is read, and how many works have come so far is shown as they come.
@@ -65,13 +65,14 @@ search for you; a work you find there can be added by its DOI.
    was stopped. Each source's answer is kept: how many works it said it held, how many it sent, or why it refused.
    The works found are listed below it, each title linked to its DOI where it has one, so you can read them before
    pressing **Apply**.
-7. Run the workflow. The run reads what the search kept and never searches again, so the table shows what the sources
+6. Run the workflow. The run reads what the search kept and never searches again, so the table shows what the sources
    held on the day you searched. **Search again** keeps a new search beside the earlier ones.
 
 ### What is searched
 
-The full text of each work where the source holds it; titles and abstracts if you narrow it. PubMed Central also
-searches the MeSH heading for each term, and keeps what it searched with the search.
+The full text of each work where the source holds it; titles and abstracts if you narrow it. PubMed holds no full text:
+it searches each citation, its abstract and its subject headings. PubMed and PubMed Central also search the MeSH heading
+for each term, and keep what they searched with the search.
 
 ### A work you found by hand
 
@@ -87,10 +88,16 @@ are free to read; most full reviews are not. **Leave out preprints** removes med
 ## What it will not do
 
 It does not judge the works. Some sources give only part of a large search, and it says so beside what they sent:
-OpenAlex gives 10,000 works without a key, and PubMed Central lists 10,000 of a search's works. It does not search Google Scholar or Global Index Medicus itself. Two works with no DOI found
+OpenAlex gives 10,000 works without a key, and PubMed and PubMed Central each list 10,000 of a search's works. It does not search Google Scholar or Global Index Medicus itself. Two works with no DOI found
 by two sources are kept twice, since nothing else reliably says they are the same.
 
 ## History
+
+### 2026-12-07 · PubMed, and an NCBI key (0.6.0)
+
+PubMed is a fourth source. A work it finds keeps its PMID, its DOI where PubMed gives one, its PubMed Central ID where
+there is a copy there, and PubMed's publication types as **work_type**. An NCBI key in Credentials is used for PubMed
+and PubMed Central. Searches kept before are read as they were.
 
 ### 2026-12-05 · Each work's venue type and work type, as its source states them (0.5.0)
 

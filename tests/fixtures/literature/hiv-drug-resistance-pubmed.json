@@ -1,0 +1,37 @@
+{
+ "source": "pubmed",
+ "recorded": "2026-12-07",
+ "request": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=HIV+drug+resistance+meta-analysis&retmode=json&retmax=3&tool=fieldwork",
+ "note": "Trimmed to the two works the summary described.",
+ "status": 200,
+ "body": {
+  "header": {
+   "type": "esearch",
+   "version": "0.3"
+  },
+  "esearchresult": {
+   "count": "2",
+   "retmax": "2",
+   "retstart": "0",
+   "idlist": [
+    "43087786",
+    "42796726"
+   ],
+   "translationset": [
+    {
+     "from": "hiv",
+     "to": "\"hiv\"[MeSH Terms] OR \"hiv\"[All Fields]"
+    },
+    {
+     "from": "drug resistance",
+     "to": "\"drug resistance\"[MeSH Terms] OR (\"drug\"[All Fields] AND \"resistance\"[All Fields]) OR \"drug resistance\"[All Fields]"
+    },
+    {
+     "from": "meta-analysis",
+     "to": "\"meta-analysis\"[Publication Type] OR \"meta-analysis as topic\"[MeSH Terms] OR \"meta-analysis\"[All Fields]"
+    }
+   ],
+   "querytranslation": "(\"hiv\"[MeSH Terms] OR \"hiv\"[All Fields]) AND (\"drug resistance\"[MeSH Terms] OR (\"drug\"[All Fields] AND \"resistance\"[All Fields]) OR \"drug resistance\"[All Fields]) AND (\"meta analysis\"[Publication Type] OR \"meta analysis as topic\"[MeSH Terms] OR \"meta analysis\"[All Fields])"
+  }
+ }
+}

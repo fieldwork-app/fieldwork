@@ -1095,7 +1095,7 @@ export function validateWorkflow(raw:unknown):Workflow {
       // SEMANTIC SCHOLAR LEFT ON 2026-11-30: a step saved with it opens without it, its kept searches untouched.
       if(Array.isArray(n.params.sources))n.params.sources=n.params.sources.filter(x=>(x as string)!=='semantic-scholar');
       const sources=n.params.sources;
-      if(!Array.isArray(sources)||sources.some(x=>!['openalex','europe-pmc','pmc'].includes(x)))
+      if(!Array.isArray(sources)||sources.some(x=>!['openalex','europe-pmc','pmc','pubmed'].includes(x)))
         throw new Error('The sources searched are OpenAlex, Europe PMC and PubMed Central.');
       const years=n.params.years;
       if(years!==undefined)for(const y of [years.from,years.to])

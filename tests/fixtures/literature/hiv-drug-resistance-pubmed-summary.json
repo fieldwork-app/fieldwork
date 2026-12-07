@@ -1,0 +1,310 @@
+{
+ "source": "pubmed-summary",
+ "recorded": "2026-12-07",
+ "request": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=43087786,42796726,42698251&retmode=json&tool=fieldwork",
+ "note": "Trimmed to the two works the summary described.",
+ "status": 200,
+ "body": {
+  "header": {
+   "type": "esummary",
+   "version": "0.3"
+  },
+  "result": {
+   "uids": [
+    "43087786",
+    "42796726"
+   ],
+   "43087786": {
+    "uid": "43087786",
+    "pubdate": "2026 Nov 3",
+    "epubdate": "2026 Nov 3",
+    "source": "Biomedicines",
+    "authors": [
+     {
+      "name": "Lanzafame M",
+      "authtype": "Author",
+      "clusterid": ""
+     },
+     {
+      "name": "Mori G",
+      "authtype": "Author",
+      "clusterid": ""
+     },
+     {
+      "name": "Castelli A",
+      "authtype": "Author",
+      "clusterid": ""
+     },
+     {
+      "name": "Vento S",
+      "authtype": "Author",
+      "clusterid": ""
+     }
+    ],
+    "lastauthor": "Vento S",
+    "title": "Long-Acting Antiretroviral Therapies for HIV: From Approved Strategies to the Next Generation of Treatment and Prevention.",
+    "sorttitle": "long acting antiretroviral therapies for hiv from approved strategies to the next generation of treatment and prevention",
+    "volume": "14",
+    "issue": "11",
+    "pages": "",
+    "lang": [
+     "eng"
+    ],
+    "nlmuniqueid": "101691304",
+    "issn": "2227-9059",
+    "essn": "2227-9059",
+    "pubtype": [
+     "Journal Article",
+     "Review"
+    ],
+    "recordstatus": "PubMed",
+    "pubstatus": "3",
+    "articleids": [
+     {
+      "idtype": "pubmed",
+      "idtypen": 1,
+      "value": "43087786"
+     },
+     {
+      "idtype": "pmc",
+      "idtypen": 8,
+      "value": "PMC13799621"
+     },
+     {
+      "idtype": "pmcid",
+      "idtypen": 5,
+      "value": "pmc-id: PMC13799621;"
+     },
+     {
+      "idtype": "doi",
+      "idtypen": 3,
+      "value": "10.3390/biomedicines14112530"
+     },
+     {
+      "idtype": "pii",
+      "idtypen": 4,
+      "value": "biomedicines14112530"
+     }
+    ],
+    "history": [
+     {
+      "pubstatus": "received",
+      "date": "2026/10/07 00:00"
+     },
+     {
+      "pubstatus": "revised",
+      "date": "2026/10/31 00:00"
+     },
+     {
+      "pubstatus": "accepted",
+      "date": "2026/11/02 00:00"
+     },
+     {
+      "pubstatus": "medline",
+      "date": "2026/11/26 05:39"
+     },
+     {
+      "pubstatus": "pubmed",
+      "date": "2026/11/26 05:38"
+     },
+     {
+      "pubstatus": "entrez",
+      "date": "2026/11/26 00:25"
+     },
+     {
+      "pubstatus": "pmc-release",
+      "date": "2026/11/03 00:00"
+     }
+    ],
+    "references": [],
+    "attributes": [
+     "Has Abstract"
+    ],
+    "pmcrefcount": 95,
+    "fulljournalname": "Biomedicines",
+    "elocationid": "doi: 10.3390/biomedicines14112530",
+    "doctype": "citation",
+    "srccontriblist": [],
+    "booktitle": "",
+    "medium": "",
+    "edition": "",
+    "publisherlocation": "",
+    "publishername": "",
+    "srcdate": "",
+    "reportnumber": "",
+    "availablefromurl": "",
+    "locationlabel": "",
+    "doccontriblist": [],
+    "docdate": "",
+    "bookname": "",
+    "chapter": "",
+    "sortpubdate": "2026/11/03 00:00",
+    "sortfirstauthor": "Lanzafame M",
+    "vernaculartitle": ""
+   },
+   "42796726": {
+    "uid": "42796726",
+    "pubdate": "2026 Sep 9",
+    "epubdate": "2026 Sep 9",
+    "source": "Pathogens",
+    "authors": [
+     {
+      "name": "Jouf G",
+      "authtype": "Author",
+      "clusterid": ""
+     },
+     {
+      "name": "Alami AB",
+      "authtype": "Author",
+      "clusterid": ""
+     },
+     {
+      "name": "Maazaz N",
+      "authtype": "Author",
+      "clusterid": ""
+     },
+     {
+      "name": "Benchekroun S",
+      "authtype": "Author",
+      "clusterid": ""
+     },
+     {
+      "name": "Elharti E",
+      "authtype": "Author",
+      "clusterid": ""
+     },
+     {
+      "name": "Belbacha I",
+      "authtype": "Author",
+      "clusterid": ""
+     },
+     {
+      "name": "Ihazmad H",
+      "authtype": "Author",
+      "clusterid": ""
+     },
+     {
+      "name": "Jaoudi RE",
+      "authtype": "Author",
+      "clusterid": ""
+     },
+     {
+      "name": "Benhida R",
+      "authtype": "Author",
+      "clusterid": ""
+     },
+     {
+      "name": "Rchiad Z",
+      "authtype": "Author",
+      "clusterid": ""
+     },
+     {
+      "name": "Oumzil H",
+      "authtype": "Author",
+      "clusterid": ""
+     }
+    ],
+    "lastauthor": "Oumzil H",
+    "title": "HIV-1 Drug Resistance Mutations in Children: A Systematic Review of Global Genotypic Evidence (2014-2026).",
+    "sorttitle": "hiv 1 drug resistance mutations in children a systematic review of global genotypic evidence 2014 2026",
+    "volume": "15",
+    "issue": "9",
+    "pages": "",
+    "lang": [
+     "eng"
+    ],
+    "nlmuniqueid": "101596317",
+    "issn": "",
+    "essn": "2076-0817",
+    "pubtype": [
+     "Journal Article",
+     "Systematic Review"
+    ],
+    "recordstatus": "PubMed - indexed for MEDLINE",
+    "pubstatus": "3",
+    "articleids": [
+     {
+      "idtype": "pubmed",
+      "idtypen": 1,
+      "value": "42796726"
+     },
+     {
+      "idtype": "pmc",
+      "idtypen": 8,
+      "value": "PMC13610180"
+     },
+     {
+      "idtype": "pmcid",
+      "idtypen": 5,
+      "value": "pmc-id: PMC13610180;"
+     },
+     {
+      "idtype": "doi",
+      "idtypen": 3,
+      "value": "10.3390/pathogens15090958"
+     },
+     {
+      "idtype": "pii",
+      "idtypen": 4,
+      "value": "pathogens15090958"
+     }
+    ],
+    "history": [
+     {
+      "pubstatus": "received",
+      "date": "2026/06/10 00:00"
+     },
+     {
+      "pubstatus": "revised",
+      "date": "2026/07/13 00:00"
+     },
+     {
+      "pubstatus": "accepted",
+      "date": "2026/07/16 00:00"
+     },
+     {
+      "pubstatus": "medline",
+      "date": "2026/09/26 05:36"
+     },
+     {
+      "pubstatus": "pubmed",
+      "date": "2026/09/26 05:35"
+     },
+     {
+      "pubstatus": "entrez",
+      "date": "2026/09/26 01:14"
+     },
+     {
+      "pubstatus": "pmc-release",
+      "date": "2026/09/09 00:00"
+     }
+    ],
+    "references": [],
+    "attributes": [
+     "Has Abstract"
+    ],
+    "pmcrefcount": 46,
+    "fulljournalname": "Pathogens (Basel, Switzerland)",
+    "elocationid": "doi: 10.3390/pathogens15090958",
+    "doctype": "citation",
+    "srccontriblist": [],
+    "booktitle": "",
+    "medium": "",
+    "edition": "",
+    "publisherlocation": "",
+    "publishername": "",
+    "srcdate": "",
+    "reportnumber": "",
+    "availablefromurl": "",
+    "locationlabel": "",
+    "doccontriblist": [],
+    "docdate": "",
+    "bookname": "",
+    "chapter": "",
+    "sortpubdate": "2026/09/09 00:00",
+    "sortfirstauthor": "Jouf G",
+    "vernaculartitle": ""
+   }
+  }
+ }
+}

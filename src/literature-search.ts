@@ -13,9 +13,9 @@
 import type {DataTable} from './data-table.js';
 import type {Receipt} from './results.js';
 import type {WorkflowNode} from './types.js';
-import {checkQuery,translate,pmcSummaryUrl,type ConceptBlock,type LiteratureQuery,type LiteratureSource,type RecordedSource} from './literature-query.js';
+import {checkQuery,translate,ncbiSummaryUrl,isNcbi,type ConceptBlock,type LiteratureQuery,type LiteratureSource,type RecordedSource} from './literature-query.js';
 
-export const SEARCHED_SOURCES:readonly LiteratureSource[]=['openalex','europe-pmc','pmc'];
+export const SEARCHED_SOURCES:readonly LiteratureSource[]=['openalex','europe-pmc','pmc','pubmed'];
 import {SOURCE_NAMES} from './literature-sources.js';
 import {SITE_URL} from './site.js';
 export {SOURCE_NAMES};
@@ -78,7 +78,7 @@ export interface Work {
 /** One source, in one search. A refusal or failure is kept and named, never counted as nothing found. */
 export interface SourceSearch {
   source:RecordedSource;
-  /** The request as sent, without any key: keys travel in headers. */
+  /** The request as sent, without any key: a key travels in a header, or NCBI's in the address sent and not here. */
   request:string;
   startedAt:string;
   endedAt:string;
@@ -258,6 +258,31 @@ export function readPmc(body:unknown,reported?:number):{reported?:number;works:W
   });
   return {...(reported!==undefined?{reported}:{}),works};
 }
+/** PUBMED'S SUMMARIES, read into works (esummary, db=pubmed; recorded 2026-12-07). The PMID is the record's own ID; the
+ *  DOI is in its article IDs, or only in `elocationid` ("doi: 10..."); a PubMed Central copy is its `pmc` ID. A copy
+ *  there is free to read, which is said, and is not an open-access licence. Its publication types are PubMed's words. */
+export function readPubmed(body:unknown,reported?:number):{reported?:number;works:Work[]}{
+  const result=((body as {result?:Record<string,unknown>})?.result??{}) as Record<string,unknown>&{uids?:string[]};
+  const works=(result.uids??[]).map(uid=>{
+    const r=(result[uid]??{}) as Record<string,unknown>;
+    const ids=((r.articleids??[]) as {idtype?:string;value?:string}[]);
+    const idOf=(t:string)=>text(ids.find(x=>x.idtype===t)?.value);
+    const located=text(r.elocationid).match(/doi:\s*(\S+)/i)?.[1];
+    const doi=normalDoi(idOf('doi'))??normalDoi(located),pmid=idOf('pubmed')||text(uid);
+    const pmcid=/^PMC\d+$/.test(idOf('pmc'))?idOf('pmc'):undefined;
+    const names=((r.authors??[]) as {name?:string;authtype?:string}[]).filter(a=>!a.authtype||a.authtype==='Author').map(a=>text(a.name)).filter(Boolean);
+    const year=num(text(r.pubdate).slice(0,4));
+    const types=((r.pubtype??[]) as unknown[]).map(text).filter(Boolean);
+    const issns=issnList([r.issn,r.essn]);
+    return {key:doi??`pubmed:${pmid}`,...(doi?{doi}:{}),title:text(r.title).replace(/\.$/,''),
+      ...(year!==undefined?{year}:{}),authors:authorLine(names),...(names.length?{authorships:names.map(name=>({name}))}:{}),
+      ...(text(r.fulljournalname)||text(r.source)?{venue:text(r.fulljournalname)||text(r.source)}:{}),
+      ...(issns.length?{issn:issns[0],issns}:{}),...(types.length?{workType:types.join('; '),typedBy:'pubmed' as const}:{}),
+      ...(pmcid?{openAccessDetail:'PubMed: a copy in PubMed Central, free to read'}:{}),
+      ids:{pmid,...(pmcid?{pmcid}:{})},foundIn:['pubmed' as const]} satisfies Work;
+  });
+  return {...(reported!==undefined?{reported}:{}),works};
+}
 /** WHAT EACH SOURCE'S ANSWER LOOKS LIKE (PR #12 review, 2026-11-29). A 200 carrying a page of HTML, or nothing, was read
  *  as an answer holding no works, and recorded as "answered": that is not evidence that the source found nothing. A
  *  valid answer with no works keeps its envelope, so it still counts as one. */
@@ -265,6 +290,7 @@ const ANSWERS:Record<LiteratureSource,(body:unknown)=>boolean>={
   openalex:b=>Array.isArray((b as {results?:unknown})?.results),
   'europe-pmc':b=>num((b as {hitCount?:unknown})?.hitCount)!==undefined,
   pmc:b=>num((b as {esearchresult?:{count?:unknown}})?.esearchresult?.count)!==undefined,
+  pubmed:b=>num((b as {esearchresult?:{count?:unknown}})?.esearchresult?.count)!==undefined,
 };
 const READERS:Record<'openalex'|'europe-pmc',(body:unknown)=>{reported?:number;works:Work[]}>=
   {openalex:readOpenAlex,'europe-pmc':readEuropePmc};
@@ -362,8 +388,9 @@ export interface SearchOptions {
   signal?:AbortSignal;
 }
 
-/** THE KEY, IN THE HEADER EACH SOURCE TAKES: both allowed a browser to send it (preflight read 2026-11-28), so it
- *  never travels in an address. Europe PMC takes none. */
+/** THE KEY, IN THE HEADER EACH SOURCE TAKES (preflight read 2026-11-28). Europe PMC takes none. NCBI takes its key
+ *  only in the address (`api_key`, measured 2026-12-07: a header is not allowed from a page), so it is added to the
+ *  address as the request is sent, by `ask`, and never to the request kept. */
 export function keyHeaders(source:LiteratureSource,key:string|undefined):Record<string,string>{
   if(!key)return {};
   if(source==='openalex')return {Authorization:`Bearer ${key}`};
@@ -373,7 +400,8 @@ export function keyHeaders(source:LiteratureSource,key:string|undefined):Record<
 /** ONE REQUEST, THE KEY IN ITS HEADER. OpenAlex's 429 is a day's allowance spent, which waiting does not cure, so it is
  *  named at once. (Semantic Scholar's refusals were waited out until it left, 2026-11-30.) */
 async function ask(source:LiteratureSource,url:string,opts:SearchOptions):Promise<Answer>{
-  return opts.fetchJson(url,keyHeaders(source,opts.keys?.[source]));
+  const key=opts.keys?.[source];
+  return opts.fetchJson(isNcbi(source)&&key?withParams(url,{api_key:key}):url,keyHeaders(source,key));
 }
 function refusal(source:LiteratureSource,status:number,keyed:boolean):string{
   const name=SOURCE_NAMES[source];
@@ -389,9 +417,9 @@ function refusal(source:LiteratureSource,status:number,keyed:boolean):string{
 /** OPENALEX READS 10,000 WORKS WITHOUT A KEY (measured 2026-11-30): page numbers stop there, and a cursor, which goes
  *  further, answers 401 without a key. */
 export const OPENALEX_KEYLESS_LIMIT=10_000;
-/** PUBMED CENTRAL LISTS A SEARCH'S IDS 10,000 AT A TIME, its summaries 200 at a time, at most three requests a second
- *  without a key. */
-export const PMC_ID_PAGE=10_000,PMC_SUMMARY_BATCH=200,PMC_GAP_MS=350;
+/** PUBMED CENTRAL AND PUBMED LIST A SEARCH'S IDS 10,000 AT A TIME, their summaries 200 at a time, at most three requests
+ *  a second without a key and ten with one (NCBI's X-RateLimit-Limit, read 2026-12-07). */
+export const PMC_ID_PAGE=10_000,PMC_SUMMARY_BATCH=200,PMC_GAP_MS=350,NCBI_KEYED_GAP_MS=110;
 const withParams=(url:string,set:Record<string,string>)=>{const u=new URL(url);for(const [k,v] of Object.entries(set))u.searchParams.set(k,v);return u.toString();};
 const n=(x:number)=>x.toLocaleString('en-US');
 
@@ -405,29 +433,30 @@ async function readEveryPage(source:LiteratureSource,first:string,body:unknown,n
   const tell=(received:number,reported?:number)=>opts.onProgress?.({source,received,...(reported!==undefined?{reported}:{})});
   let pages=1,stopped:string|undefined;
   const halted=(status:number,read:number)=>`${name} refused page ${pages+1} (${status}); the ${n(read)} works read before it are kept.`;
-  if(source==='pmc'){
+  if(isNcbi(source)){
+    const gap=opts.keys?.[source]?NCBI_KEYED_GAP_MS:PMC_GAP_MS;
     const found=(body as {esearchresult:{count:string;idlist?:string[];querytranslation?:string}}).esearchresult;
     const ids=[...(found.idlist??[])],reported=num(found.count);
-    if(found.querytranslation)notes=[...notes,`PubMed Central searched: ${found.querytranslation}`];
+    if(found.querytranslation)notes=[...notes,`${name} searched: ${found.querytranslation}`];
     const reachable=Math.min(reported??ids.length,PMC_ID_PAGE);
     while(ids.length<reachable&&!asked()){
-      await wait(PMC_GAP_MS);
+      await wait(gap);
       const more=await ask(source,withParams(first,{retstart:String(ids.length)}),opts);
       if(more.status<200||more.status>=300){stopped=halted(more.status,0);break;}
       const list=(more.body as {esearchresult?:{idlist?:unknown}})?.esearchresult?.idlist;pages++;
       if(!Array.isArray(list)||!list.length)break;
       ids.push(...list.map(String));
     }
-    if(reported!==undefined&&reported>PMC_ID_PAGE)notes=[...notes,`PubMed Central lists ${n(PMC_ID_PAGE)} of a search's works; `
+    if(reported!==undefined&&reported>PMC_ID_PAGE)notes=[...notes,`${name} lists ${n(PMC_ID_PAGE)} of a search's works; `
       +`${n(reported-PMC_ID_PAGE)} more are not read. Narrow the search to read them all.`];
     const works:Work[]=[];let described=0;
     for(let at=0;at<ids.length;at+=PMC_SUMMARY_BATCH){
       if(asked()){stopped=`Stopped when asked, after ${n(works.length)} of ${n(ids.length)} works.`;break;}
       const batch=ids.slice(at,at+PMC_SUMMARY_BATCH);
-      await wait(PMC_GAP_MS);
-      const summary=await opts.fetchJson(pmcSummaryUrl(batch),{});
+      await wait(gap);
+      const summary=await ask(source,ncbiSummaryUrl(source,batch),opts);
       if(summary.status<200||summary.status>=300){
-        if(!works.length)return {outcome:'refused',message:refusal(source,summary.status,false),works:[],pages,notes};
+        if(!works.length)return {outcome:'refused',message:refusal(source,summary.status,!!opts.keys?.[source]),works:[],pages,notes};
         stopped=halted(summary.status,works.length);break;}
       pages++;
       // A SUMMARY THAT IS NOT ONE IS NOT AN ANSWER (PR #14's Copilot review): a 200 carrying {error:"..."} was read as a
@@ -437,14 +466,14 @@ async function readEveryPage(source:LiteratureSource,first:string,body:unknown,n
       const missing=uids?batch.filter(id=>!uids.includes(String(id))).length:batch.length;
       if(!uids||missing===batch.length){
         const said=text((summary.body as {error?:unknown}|undefined)?.error);
-        if(!works.length)return {outcome:'failed',message:`PubMed Central found ${n(ids.length)} work${ids.length===1?'':'s'} but did not describe them`
+        if(!works.length)return {outcome:'failed',message:`${name} found ${n(ids.length)} work${ids.length===1?'':'s'} but did not describe them`
           +(said?`: ${said}`:'')+'. Nothing is known about what they are.',works:[],pages,notes};
-        stopped=`PubMed Central did not describe the works from ${n(at+1)} on${said?`: ${said}`:''}; the ${n(works.length)} before them are kept.`;break;}
+        stopped=`${name} did not describe the works from ${n(at+1)} on${said?`: ${said}`:''}; the ${n(works.length)} before them are kept.`;break;}
       described+=batch.length-missing;
-      works.push(...readPmc(summary.body).works);tell(works.length,reported);
+      works.push(...(source==='pmc'?readPmc:readPubmed)(summary.body).works);tell(works.length,reported);
     }
     if(!stopped&&described<ids.length)
-      notes=[...notes,`PubMed Central described ${n(described)} of the ${n(ids.length)} works it found; the other ${n(ids.length-described)} are not in this search.`];
+      notes=[...notes,`${name} described ${n(described)} of the ${n(ids.length)} works it found; the other ${n(ids.length-described)} are not in this search.`];
     return {outcome:'answered',works,...(reported!==undefined?{reported}:{}),pages,...(stopped?{stopped}:{}),notes};
   }
   const reader=READERS[source];
@@ -508,8 +537,13 @@ export async function searchLiterature(opts:SearchOptions):Promise<LiteratureSea
         ...(read.reported!==undefined?{reported:read.reported}:{}),received:read.works.length,pages:read.pages,
         ...(read.stopped?{stopped:read.stopped}:{}),notes:read.notes});
     }catch(error){
+      // A KEY NCBI REFUSES IS A FAILURE TO REACH IT (measured 2026-12-07): its 400 for a wrong key carries no permission for
+      // a page to read it. Where a key was sent, it is the first thing to check.
+      const keyedNcbi=isNcbi(source)&&!!opts.keys?.[source];
       sources.push({source,request:t.url,startedAt:began,endedAt:now().toISOString(),outcome:'failed',
-        message:`${SOURCE_NAMES[source]} could not be reached: ${error instanceof Error?error.message:String(error)}`,received:0,notes:t.notes});
+        message:`${SOURCE_NAMES[source]} could not be reached: ${error instanceof Error?error.message:String(error)}`
+          +(keyedNcbi?'. NCBI answers a key it refuses in a way a page cannot read, so check the NCBI key in Credentials, or search without it.':''),
+        received:0,notes:t.notes});
     }
   }
   return {id:opts.id??`search-${startedAt.replace(/[^0-9]/g,'').slice(0,14)}`,query:structuredClone(opts.query),

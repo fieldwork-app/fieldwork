@@ -1081,16 +1081,20 @@
    "migrationFrom": []
   },
   "find_literature_for_terms": {
-   "version": "0.5.0",
-   "released": "2026-12-05",
+   "version": "0.6.0",
+   "released": "2026-12-07",
    "changes": [
     {
      "kind": "added",
-     "description": "Each work carries its venue type and work type as its source stated them, and which source that was: OpenAlex's venue type (journal, repository…) and work type (article, preprint, dataset…), Europe PMC's publication types. Nothing is guessed from a DOI prefix. A preprint from Europe PMC names its server as its venue."
+     "description": "PubMed is a fourth source, searched through NCBI's E-utilities as PubMed Central is: the IDs, then their summaries. A work keeps its PMID, its DOI from its article IDs or its elocationid, its PubMed Central ID where there is a copy there, and PubMed's publication types as its work type. PubMed's open-access filter, journal field and preprint type are its own spellings, each checked against what PubMed said it searched."
     },
     {
-     "kind": "changed",
-     "description": "A journal article OpenAlex placed in a repository takes its journal and ISSN from another of its locations that is a journal; issn_from says another location."
+     "kind": "added",
+     "description": "An NCBI key in Credentials (provider ncbi, https://eutils.ncbi.nlm.nih.gov) is used for PubMed and PubMed Central, summaries included, in the address as NCBI requires, and never in the request kept. With it the pause between requests is 110 ms rather than 350 ms. A keyed request NCBI does not answer is named as a key to check. Credentials checks the key against einfo, without and then with it."
+    },
+    {
+     "kind": "fixed",
+     "description": "The configuration note named Semantic Scholar, which left on 2026-11-30, and not PubMed Central."
     }
    ],
    "breaking": false,

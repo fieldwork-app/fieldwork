@@ -5,6 +5,10 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.220.0 — In development
 
+- **PubMed, and an NCBI key.** Find literature for each term searches PubMed as well as PubMed Central: most of PubMed
+  has no copy in PubMed Central, so a review searching PubMed Central alone missed every study without a free full
+  text. An NCBI key in Credentials is used for both, and **Check** says whether NCBI accepts it. With the key a large
+  search is read about three times faster. The Credentials manual says how to make one (Find literature 0.6.0).
 - **Dependabot's first eleven updates, folded in.** Vega-Lite 6.5.0 and vega-embed 7.4.0 draw every chart (Chart
   0.29.1); terrio-js 0.11.0 reads every raster, and the 16 MB engine of the version before is deleted from the device
   once the new one is kept; @turf/buffer 7.5.1, React 19.3.1; libm 0.2.16 in the kernel, whose answers are the same to

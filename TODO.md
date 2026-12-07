@@ -568,15 +568,20 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      file** (the practitioner, 2026-12-07: *"We can work on adding Dryad to the credentials file and manual later
      0.220"*): Dryad's client ID and secret as a key the credentials file holds, the 10-hour token requested from them by
      the client-credentials grant, and [the Credentials manual page](docs/surfaces/credentials.md) saying how to get
-     them. Dryad's API refuses file downloads without a token, and its public link refuses scripts. **NCBI's E-utilities
+     them. Dryad's API refuses file downloads without a token, and its public link refuses scripts. *Measured 2026-12-07,
+     not built:* neither Dryad's token address (`/oauth/token`: no answer to a preflight, and a 401 with no
+     Access-Control-Allow-Origin) nor its API (`/api/v2`: 200 with none) lets a page read its answer, so a Dryad key in the
+     credentials file could not be used from Fieldwork. Open: ask Dryad to allow pages, or reach it another way.
+     **NCBI's E-utilities
      in the credentials file** (the practitioner, 2026-12-07: *"Can we include NCBI e-utils to credentials and manual?"*):
      an NCBI API key the credentials file holds, sent with Find literature's PubMed Central requests, which NCBI allows 3
      a second without one and 10 with; its **Check**, and the Credentials manual page saying how to make one in an NCBI
      account. The key goes in the request's address, as E-utilities asks, so the search Find literature keeps records the
-     address without it. **PubMed as a source of Find literature** (the practitioner, 2026-12-07: *"Yes in 0.220 for
+     address without it. *Built 2026-12-07 (Find literature 0.6.0).* **PubMed as a source of Find literature** (the practitioner, 2026-12-07: *"Yes in 0.220 for
      PubMed"*): PubMed's citations and abstracts, through the same E-utilities with `db=pubmed` and the same key, beside
      PubMed Central's full text; most of PubMed has no copy in PubMed Central, so a review searching PubMed Central alone
-     misses every study without a free full text ([245](docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md)). **A
+     misses every study without a free full text ([245](docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md)).
+     *Built 2026-12-07 (Find literature 0.6.0).* **A
      review that pools HIV drug resistance** ([245](docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md), asked
      2026-12-07, an HIV program scientist's four questions): the pooling step needs its admission review before any code;
      the widget gaps it found, not yet scheduled: an interval for a proportion in Rate with a denominator; a second
