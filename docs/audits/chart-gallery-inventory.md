@@ -249,7 +249,7 @@ Heat map · Two numbers against each other · An estimate with its interval (for
 | Bars beyond a threshold (`layer_bar_annotations`) | Draws | a line across the chart, the bars above it coloured (Chart 0.29.0) |
 | Mean over precipitation (`layer_precipitation_mean`) | Draws | a line across the chart at the mean (Chart 0.29.0) |
 | Histogram with a mean (`layer_histogram_global_mean`) | Gap | |
-| Highlighted rectangles (`layer_falkensee`) | Gap | periods shaded behind a line, such as an intervention |
+| Highlighted rectangles (`layer_falkensee`) | Draws | labelled periods shaded behind a line (Chart 0.29.0) |
 | Likert distributions (`layer_likert`) | Gap | |
 | Comparative Likert (`concat_layer_voyager_result`) | Gap | |
 
@@ -314,10 +314,10 @@ One row per example; an example the gallery lists in two sections is counted onc
 
 | Mark | Examples |
 | --- | --- |
-| Draws | 27 |
+| Draws | 28 |
 | After a step | 4 |
 | To check | 0 |
-| Gap | 110, one of them by choice (a second axis) |
+| Gap | 109, one of them by choice (a second axis) |
 | Elsewhere | 15 |
 | Interaction | 33 |
 | **All** | **189** |
@@ -337,8 +337,8 @@ A stacked chart's tooltip also read *cases* whatever its axis said.
 much of the Vega-lite gallery and if we can use our worked example data well and good"*).
 [example-charts](https://github.com/digital-twin-ph/example-charts) has one workflow for each gallery example, named after
 it, built from a worked example's own steps. Five rows marked After a step were found to need a step Fieldwork does not
-have, and are marked Gap above. Of the 31 left that Chart draws, or draws after a step, **29 are reproduced** (counts
-corrected 2026-12-07, when Chart 0.29.0 closed two gaps). Two are not,
+have, and are marked Gap above. Of the 32 left that Chart draws, or draws after a step, **30 are reproduced** (counts
+corrected 2026-12-07, when Chart 0.29.0 closed three gaps). Two are not,
 for want of data, not of Chart:
 
 | Example | Why not yet |
