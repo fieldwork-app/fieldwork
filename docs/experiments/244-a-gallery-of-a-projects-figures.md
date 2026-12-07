@@ -387,13 +387,19 @@ Vega-Lite gallery has no network example, so Network's figures are Fieldwork onl
 **Gaps ranked by evidence.** The practitioner: *"For those in Vega Lite not in Fieldwork we can prioritize which gaps to
 add, those that have clearly public health value based on existing evidence."* This replaces an order proposed the same
 day by surveillance use, which was a judgement, not evidence. Each Vega-Lite-only example is to carry its evidence, open
-and cited, or *none found*; examples with clear evidence are built first, and the rest stay recorded. The search was
-started 2026-12-07 and its result is not in yet.
+and cited, or *none found*; examples with clear evidence are built first, and the rest stay recorded. The evidence,
+read the same day from CDC's *Principles of Epidemiology* (Lesson 4), the CDC Field Epidemiology Manual, *The
+Epidemiologist R Handbook* and open papers, is in [the inventory](../audits/chart-gallery-inventory.md). About 45 of the
+gaps have clear evidence; the strongest is an alert threshold on an epidemic curve. Found with it: the two CDC sources
+disagree on pie, grouped and stacked bars, which the Field Epidemiology Manual advises against, and Chart already draws a
+stacked epidemic curve. WHO's and ECDC's own guidance was not read: it is in PDFs, each a download not yet asked for.
 
-**First family, in 0.219:** a line at a stated value or at the mean, with the bars past it marked; labelled shaded periods
-behind any time axis; each bar's value written on it; and Range of each joining a row's two ends. Five Vega-Lite-only
-examples, if all are built: `layer_bar_annotations`, `layer_precipitation_mean`, `layer_falkensee`, `layer_bar_fruit`,
-`layer_ranged_dot`.
+**First family, in 0.219**, as the evidence leaves it: a line at a stated value or at the mean, with the bars past it
+marked (`layer_bar_annotations`, `layer_precipitation_mean`); labelled shaded periods behind any time axis
+(`layer_falkensee`); and a moving average and a trend line under the values (`layer_line_rolling_mean_point_raw`,
+`layer_line_mean_point_raw`), named in the same Field Epidemiology Manual list as the reference lines. Proposed before
+the evidence and set aside by it: each bar's value written on it (`layer_bar_fruit`, none found) and a row's two ends
+joined (`layer_ranged_dot`, none found).
 
 ## What would close it
 

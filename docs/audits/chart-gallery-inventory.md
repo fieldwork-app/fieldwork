@@ -345,6 +345,95 @@ for want of data, not of Chart:
 | Line with a confidence band (`layer_line_errorband_ci`) | the one worked example that draws it, the dengue lag-response, needs satellite steps that do not run in the charts example's build |
 | Null values in grey (`point_invalid_color`) | no worked example's table has two columns of numbers and a third with empty cells to shade by |
 
+## Evidence for the Vega-Lite-only examples, 2026-12-07
+
+The practitioner, 2026-12-07: *"For those in Vega Lite not in Fieldwork we can prioritize which gaps to add, those that
+have clearly public health value based on existing evidence."* Each Gap row was searched for in open guidance and open
+papers; nothing was downloaded, and no closed source is relied on.
+
+**Sources** (all free to open):
+
+| Key | Source |
+| --- | --- |
+| SS-3, SS-4, SS-5, SS-S | CDC, *Principles of Epidemiology in Public Health Practice* (SS1978), Lesson 4: [§3 Graphs](https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/lesson4/section3.html), [§4 Other data displays](https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/lesson4/section4.html), [§5 Using computer technology](https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/lesson4/section5.html), [Summary: guide to selecting a graph](https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/lesson4/summary.html) (archived copy) |
+| FEM | CDC Field Epidemiology Manual, [Describing epidemiologic data](https://www.cdc.gov/field-epi-manual/php/chapters/describing-epi-data.html): guidelines for epidemic curve histograms, for graphical data presentation, for preparing charts; measurements on a continuous scale. It advises against pie, cluster and stacked bar charts |
+| ERH-n | Applied Epi, [*The Epidemiologist R Handbook*](https://epirhandbook.com) (CC BY-NC-SA 4.0), chapter n: 23 time series and outbreak detection, 24 epidemic modelling, 27 survival, 31 ggplot tips, 32 epidemic curves, 33 pyramids and Likert scales, 34 heat plots, 35 diagrams. A practitioner handbook, not an agency |
+| MEM | Vega and others, influenza epidemic thresholds by the Moving Epidemic Method, *Influenza Other Respir Viruses* 2013, [PMC5855152](https://europepmc.org/article/PMC/PMC5855152); figure captions only |
+| Schulze | Schulze and others 2023, [digital dashboards of public health data, a systematic review](https://www.frontiersin.org/journals/public-health/articles/10.3389/fpubh.2023.999958/full), §3.1.4 |
+| PROTECT | PROTECT Benefit-Risk, [pictograms, pictographs and icon arrays](https://imi-protect-eu.cc.ic.ac.uk/pictogram.html) |
+| WHO-10 | WHO, [the top 10 causes of death](https://www.who.int/news-room/fact-sheets/detail/the-top-10-causes-of-death) |
+
+**Levels.** *Clear*: agency guidance (SS1978 or FEM) uses or recommends it, or a handbook chapter on epidemiological data
+teaches it (marked *handbook*). *Some*: used in an open report, paper or general handbook page, not recommended.
+*Contested*: SS1978 teaches it and FEM advises against it. *None found*: absent from these sources, which is not proof
+that public health does not use it.
+
+| Example | Public-health use | Evidence | Where |
+| --- | --- | --- | --- |
+| `layer_bar_annotations` | an alert threshold on an epidemic curve, the bars past it marked | Clear | SS-4 deviation bar charts; FEM reference lines; ERH-23 §23.7; MEM Fig 1 |
+| `layer_precipitation_mean` | a reference line at the mean or a baseline | Clear | FEM epidemic curve histograms |
+| `layer_histogram_global_mean` | a reference line on a histogram | Clear | FEM; needs a histogram |
+| `layer_falkensee` | shaded periods: an intervention, recent data still incomplete | Clear, handbook | ERH-32 §32.3; MEM Fig 3; FEM marks with lines |
+| `layer_likert` | survey and KAP answers | Clear, handbook | ERH-33 §33.4 |
+| `concat_layer_voyager_result` | Likert answers compared across items | Some | ERH-33 §33.4 |
+| `layer_bar_fruit` | | None found | |
+| `layer_line_rolling_mean_point_raw` | a moving average over an epidemic curve | Clear | FEM graphical data presentation; ERH-32; ERH-23 §23.4 |
+| `layer_line_mean_point_raw` | a trend line under the values | Clear | FEM graphical data presentation |
+| `layer_point_line_regression` | a fitted line over a scatter | Clear | FEM; SS-4 scatter diagrams |
+| `layer_point_line_loess` | a smoothed fit | Some | FEM names no method |
+| `joinaggregate_mean_difference`, `_by_year` | difference from a baseline | Clear | SS-4 deviation bar charts; SS-S |
+| `joinaggregate_residual_graph` | checking a model | Some | ERH-23 §23.5 |
+| `window_top_k` | leading causes | Some | WHO-10 |
+| `window_top_k_others` | the rest folded into "other" | Some | SS-4 pie charts |
+| `waterfall_chart`, `parallel_coordinate`, `bar_argmax`, `layer_line_window`, `point_quantile_quantile`, `window_impute_null`, `ternary` | | None found | |
+| `histogram` | a continuous variable's distribution: age, incubation | Clear | SS-3 histograms; SS-S; FEM |
+| `circle_wilkinson_dotplot` | an epidemic curve of one square per case | Clear | SS-3 histograms, Fig 4.7b |
+| `area_cumulative_freq` | medians, percentiles, running totals | Clear | SS-3 cumulative frequency and survival curves |
+| `layer_cumulative_histogram` | an epidemic curve with its cumulative cases | Clear, handbook | ERH-32 §32.6, drawn on a second axis there |
+| `histogram_rel_freq` | a distribution as percent | Some | ERH-33; SS-3 |
+| `area_density`, `rect_binned_heatmap` | smoothed or two-way distributions | Some | ERH-31, general |
+| `isotype_bar_chart` | an icon array, risk told to the public | Some | PROTECT |
+| `histogram_log`, `histogram_nonlinear`, `area_density_stacked`, `circle_binned`, `isotype_bar_chart_emoji` | | None found | |
+| `boxplot_2D_vertical` | a distribution by group, outliers shown | Clear | FEM continuous scale; preparing charts |
+| `boxplot_minmax_2D_vertical` | whiskers to the minimum and maximum | Clear | SS-4 dot plots and box plots; SS-S |
+| `boxplot_preaggregated` | a box from summary statistics | Clear | SS-4; FEM |
+| `layer_point_errorbar_stdev`, `layer_scatter_errorband_1D_stdev_global_mean` | mean and standard deviation | None found | FEM prefers box plots |
+| `trellis_bar_histogram` | separate epidemic curves per group, one scale | Clear | FEM epidemic curve histograms; ERH-32 |
+| `facet_grid_bar` | bars in a grid of strata | Clear | FEM panels; ERH-32 |
+| `repeat_histogram` | distributions side by side | Clear | FEM panels; SS-3 |
+| `trellis_scatter` | a scatter per stratum | Clear | FEM graphical data presentation |
+| `trellis_barley` | dot plots in panels | Clear | FEM |
+| `trellis_anscombe`, `concat_marginal_histograms` | | Some | FEM panels; ERH-31 |
+| `trellis_stacked_bar` | panels of stacked bars | Some, contested | FEM: panels yes, stacking no |
+| `trellis_area`, `trellis_area_seattle`, `area_density_facet`, `concat_bar_scales_discretize` | | None found | |
+| `line_step` | a survival (Kaplan-Meier) curve | Clear | SS-3; ERH-27 |
+| `layer_line_co2_concentration` | a trend with events or a policy change labelled | Clear | FEM epidemic curve histograms |
+| `line_dashed_part` | a projection or nowcast drawn apart from what was observed | Some | ERH-24 §24.4; ERH-32 §32.3 |
+| `line_slope`, `line_monotone`, `line_conditional_axis`, `connected_scatterplot`, `line_bump`, `trail_color`, `trail_comet`, `window_rank`, `sequence_line_fold` | | None found | |
+| `point_offset_random` | each observation by category, a dot plot | Clear | SS-4 dot plots and box plots |
+| `tick_dot`, `point_color_with_shape` | | Some | SS-4; FEM scatter |
+| `point_bubble`, `circle_bubble_health_income`, `circle_natural_disasters`, `text_scatterplot_colored`, `scatter_image`, `circle_custom_tick_labels` | | None found | |
+| `stacked_bar_normalize`, `stacked_bar_h_normalized_labeled` | each part's share within groups | Clear | SS-4 100% component bar charts |
+| `bar_negative_horizontal_label` | change from a baseline, labelled | Clear | SS-4 deviation bar charts |
+| `bar_diverging_stack_transform` | survey answers around a neutral middle | Clear, handbook | ERH-33 §33.4 |
+| `bar_grouped`, `bar_grouped_repeated`, `stacked_bar_h` | subgroups within groups | Clear, contested | SS-4 grouped and stacked bar charts; FEM against |
+| `bar_layered_transparent` | cases over the population | Some | ERH-33 |
+| `layer_bar_labels`, `layer_bar_labels_grey` | a value on each bar | Some | SS-4, totals on 100% bars only |
+| `bar_gantt`, `stacked_bar_count_corner_radius_mark`, `bar_color_disabled_scale`, `bar_month_temporal_initial`, `bar_axis_space_saving`, `bar_heatlane` | | None found | |
+| `layer_text_heatmap` | completeness of reporting, values in the cells | Some | ERH-34 §34.3 |
+| `circle_github_punchcard`, `rect_mosaic_labelled_with_offset` | | None found | |
+| `arc_pie`, `arc_pie_normalize_tooltip`, `layer_arc_label` | parts of one whole | Clear, contested | SS-4 pie charts; Schulze, 16 of 65 dashboards; FEM: avoid pie charts |
+| `arc_donut`, `arc_radial`, `arc_pie_pyramid` | | None found | |
+| Area charts, all seven | | None found | FEM's advice against types it does not present covers them |
+| `layer_ranged_dot`, `layer_candlestick`, `facet_bullet`, `bar_layered_weather`, `wheat_wages` | | None found | |
+| `layer_dual_axis` (by choice) | cumulative cases or a rate on a second axis | Some | ERH-32 §32.5; nothing argues for reversing the choice |
+
+**What it does not establish.** No WHO or ECDC display guidance was read: what could be found is in PDFs (the IDSR
+technical guidelines), not fetched, because each would be a download. MEM shows thresholds drawn in European influenza
+surveillance from its captions, not how. *Clear, handbook* rests on one practitioner handbook; read as agency-only, those
+rows are *Some*. *None found* is a limit of these sources. Evidence of use is not a decision to build; the order is the
+practitioner's.
+
 ## What this does not establish
 
 - **Draws** is read from Chart's manual and forms. The 27 reproduced were seen as figures, in Chromium; the two not
