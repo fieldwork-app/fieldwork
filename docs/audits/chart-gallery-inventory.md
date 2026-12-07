@@ -211,15 +211,15 @@ Heat map · Two numbers against each other · An estimate with its interval (for
 
 | Example | Mark | Note |
 | --- | --- | --- |
-| Difference from average (`joinaggregate_mean_difference`) | After a step | Derive value, then Bars |
-| Difference from annual average (`joinaggregate_mean_difference_by_year`) | After a step | as above, within groups |
-| Residuals (`joinaggregate_residual_graph`) | After a step | |
+| Difference from average (`joinaggregate_mean_difference`) | Gap | no step puts a group's mean beside each of its rows; Relate refuses to match on the column it would compare (found 2026-12-06) |
+| Difference from annual average (`joinaggregate_mean_difference_by_year`) | Gap | as above, within groups |
+| Residuals (`joinaggregate_residual_graph`) | Gap | Regression does not give each row's residual (found 2026-12-06) |
 | Waterfall Chart (`waterfall_chart`) | Gap | |
-| Top-K items (`window_top_k`) | After a step | Select rows, then Bars |
+| Top-K items (`window_top_k`) | Gap | Select rows keeps rows by a condition, not the first *n* by a value (found 2026-12-06) |
 | Top-K with "Others" (`window_top_k_others`) | Gap | the tail folded into one bar |
 | Lookup to combine data (`lookup`) | After a step | Relate, then Bars |
 | Parallel Coordinates (`parallel_coordinate`) | Gap | |
-| Argmax bar (`bar_argmax`) | After a step | |
+| Argmax bar (`bar_argmax`) | Gap | no step names the row with the largest value in each group (found 2026-12-06) |
 | Averages over raw values (`layer_line_mean_point_raw`) | Gap | two layers on one chart |
 | Rolling averages over raw values (`layer_line_rolling_mean_point_raw`) | Gap | a moving average over the counts, as an epidemic curve often carries |
 | Benchmarking results (`layer_line_window`) | Gap | |
@@ -315,9 +315,9 @@ One row per example; an example the gallery lists in two sections is counted onc
 | Mark | Examples |
 | --- | --- |
 | Draws | 25 |
-| After a step | 9 |
+| After a step | 4 |
 | To check | 0 |
-| Gap | 107, one of them by choice (a second axis) |
+| Gap | 112, one of them by choice (a second axis) |
 | Elsewhere | 15 |
 | Interaction | 33 |
 | **All** | **189** |
@@ -333,14 +333,22 @@ tests (Chart 0.28.2):
 
 A stacked chart's tooltip also read *cases* whatever its axis said.
 
-**The charts worked example was run on 2026-12-06** (experiment 244). It draws eleven of Chart's forms from the worked examples' own
-data: ranked bars, panels, an epidemic curve, a stacked epidemic curve, a transmission tree, series together, a
-population pyramid, every value through time, the range of each, a heat map and two numbers. Bars below zero and an
-estimate with its interval are not in it.
+**The charts worked example reproduces the gallery** (the practitioner, 2026-12-06: *"We are supposed to reproduce as
+much of the Vega-lite gallery and if we can use our worked example data well and good"*).
+[example-charts](https://github.com/digital-twin-ph/example-charts) has one workflow for each gallery example, named after
+it, built from a worked example's own steps. Five rows marked After a step were found to need a step Fieldwork does not
+have, and are marked Gap above. Of the 29 left that Chart draws, or draws after a step, **27 are reproduced**. Two are not,
+for want of data, not of Chart:
+
+| Example | Why not yet |
+| --- | --- |
+| Line with a confidence band (`layer_line_errorband_ci`) | the one worked example that draws it, the dengue lag-response, needs satellite steps that do not run in the charts example's build |
+| Null values in grey (`point_invalid_color`) | no worked example's table has two columns of numbers and a third with empty cells to shade by |
 
 ## What this does not establish
 
-- **Draws** is read from Chart's manual and forms. Only the forms the charts worked example draws were seen as figures.
+- **Draws** is read from Chart's manual and forms. The 27 reproduced were seen as figures, in Chromium; the two not
+  reproduced were not.
 - **To check** rows are open until tried in the worked example.
 - No dataset's licence has been read; the worked example's data is chosen after that.
 - Which gaps matter is the practitioner's call. Several are routine in surveillance and are noted where so (a moving

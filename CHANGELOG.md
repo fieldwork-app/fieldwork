@@ -23,6 +23,12 @@ shown in a local build is not a claim that it has been published.
   and the workflow it came from named under it. A picture put in a note is in it, and so is each placed map image,
   shown once however many workflows hold it, with its source, its size and how it was placed. A figure's width in the
   gallery is the gallery's own.
+- **A project writing towards a gallery shows it on the Notes tab.** When Gallery is the only thing a project writes
+  towards, Notes opens on the gallery, with **Gallery** and **Notes** to switch between it and the notes.
+- **An imported project keeps what it writes towards**, its publication's parts and its plan. They had been dropped, so
+  a fetched gallery project opened as a publication.
+- **The charts worked example reproduces Vega-Lite's gallery.** One workflow for each of 27 gallery examples, named after
+  it and built from a worked example's own steps; it opens as a gallery.
 - **A bar below zero is drawn inside the plot.** It had been drawn below the plot, or over the labels when horizontal.
   **Series together** breaks a line where a value is missing, as its caption said it did, and a stacked chart's tooltip
   names the count as its axis does (Chart 0.28.2).

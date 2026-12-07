@@ -112,7 +112,7 @@ import {partsTable,partsTableMarkup} from './map-parts-table.js';
 import {TARGETS,hasOutline,projectOutline,outlineMarkup,slotsForNote} from './outline.js';
 import {planView,planMarkup,openPlanDialog,withPart,markedComplete,unmarked,type Plan} from './plan.js';
 import {auditTarget,auditableTargets,openAuditDialog} from './notes-audit.js';
-import {publicationParts,mapImageVisual,galleryTakes,promptFor,PRODUCT_KINDS,isProductKind,layoutKey,defaultLayout,type ProductKind,type PublicationInput,type AttachableTable} from './publication.js';
+import {publicationParts,GALLERY,mapImageVisual,galleryTakes,promptFor,PRODUCT_KINDS,isProductKind,layoutKey,defaultLayout,type ProductKind,type PublicationInput,type AttachableTable} from './publication.js';
 import {CHAIN_COLUMNS} from './transmission-chains.js';
 import {boxInside,composeInset,insetWidth,focusDiameter} from './map-inset.js';
 import {notesPanel,openNoteDialog,noteKey} from './notes-ui.js';
@@ -5334,6 +5334,8 @@ const keptHere=(project:Project|undefined):string|null=>{
 /** The open project's plan as stored now, and writing it back: kept with the project, as its notes are. */
 /** The audit the Notes board last drew, so a draft can open it for its own kind. */
 let lastAudit:{targets:{id:string;label:string}[];of:(target:string)=>import('./notes-audit.js').Audit}|null=null;
+/** Which the Notes tab shows of a project writing towards a gallery, by project, for as long as the page is open. */
+const notesShowing=new Map<string,'gallery'|'notes'>();
 function planOfProject():Plan|undefined{const project=projectNow();
   return project?(readProjects().find(p=>p.id===project.id)?.plan??project.plan):undefined;}
 function writePlan(plan:Plan):boolean{
@@ -5675,22 +5677,40 @@ function renderNotesView(){
      const unmark=document.querySelector<HTMLButtonElement>('#notes-view [data-plan-unmark]');
      if(unmark)unmark.onclick=()=>{const plan=planOfProject();if(plan&&writePlan(unmarked(plan)))renderNotesView();};
    }}
-  // EVERY "Write" that opens the draft, the outline's among them.
-  for(const opener of document.querySelectorAll<HTMLElement>('#notes-view [data-publication]'))opener.addEventListener('click',()=>openPublication({
-    // A TARGET'S DRAFT OPENS AS THAT TARGET; a plain Draft as the kind last chosen.
-    ...(isProductKind(opener.dataset.publicationOpen)?{kind:opener.dataset.publicationOpen as ProductKind}:{}),
+  // THE DRAFT'S INPUT, as stored now: for Draft, and for the gallery the Notes tab shows.
+  const draftInput=(kind:ProductKind|undefined):PublicationInput=>({
+    ...(kind?{kind}:{}),
     targets:(project&&readProjects().find(p=>p.id===project.id)?.targets)??project?.targets??[],
     title:project?.name||workflow.name,
     authors:(project?.authors||[]).map(a=>a.name||a.login),
     date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),
     notes:[...(project?.notes||[]),...derived,...machined],sourceOf,workflowOf,visualInputs:visualInputs(),figureOf,references,tableOf,
     // READ AS STORED NOW, not as when Notes was drawn: a kind or a layout set since then is kept, and must be what opens.
-    written:(project&&readProjects().find(p=>p.id===project.id)?.publication)||project?.publication,writable:!!project&&!keptHere(project)},
+    written:(project&&readProjects().find(p=>p.id===project.id)?.publication)||project?.publication,writable:!!project&&!keptHere(project)});
+  // EVERY "Write" that opens the draft, the outline's among them.
+  for(const opener of document.querySelectorAll<HTMLElement>('#notes-view [data-publication]'))opener.addEventListener('click',()=>openPublication(
+    // A TARGET'S DRAFT OPENS AS THAT TARGET; a plain Draft as the kind last chosen.
+    draftInput(isProductKind(opener.dataset.publicationOpen)?opener.dataset.publicationOpen as ProductKind:undefined),
     // KEPT WITH THE PROJECT, as its notes are; a shipped example has nowhere to keep it, and is offered no Write.
     (key,text)=>{if(!project)return null;const stored=readProjects(),at=stored.findIndex(p=>p.id===project.id);
       if(at<0)return null;const publication={...(stored[at]!.publication||{})};
       if(text.trim())publication[key]=text;else delete publication[key];
       stored[at]={...stored[at]!,publication};return writeProjects(stored)?publication:null;}));
+  // A GALLERY ON THE NOTES TAB (the practitioner, 2026-12-06, of the charts example: "I did not click draft"; asked where a
+  // project writing towards a gallery should show it: "Notes tab"). With Gallery the project's one target, its charts and
+  // maps are shown two to a row in place of the write-up's sections, which are one switch away. Read-only: a figure's
+  // width and whether it is included are set in Draft, which lays it out to print.
+  {const targets=(project&&readProjects().find(p=>p.id===project.id)?.targets)??project?.targets??[];
+   if(targets.length===1&&targets[0]===GALLERY){
+     const showing=notesShowing.get(project!.id)??'gallery';
+     const head=document.querySelector<HTMLElement>('#notes-view .notes-head');
+     const choose=(which:'gallery'|'notes',label:string)=>
+       `<button type="button" class="button small" data-notes-show="${which}" aria-pressed="${showing===which}">${label}</button>`;
+     head?.insertAdjacentHTML('afterend',`<div class="notes-show" role="group" aria-label="Show">${choose('gallery','Gallery')}${choose('notes','Notes')}</div>`
+       +`<section class="notes-gallery"${showing==='gallery'?'':' hidden'}>${withObjectUrls(publicationParts({...draftInput(GALLERY),writable:false},esc).html)}</section>`);
+     for(const part of document.querySelectorAll<HTMLElement>('#notes-view .notes-part'))part.hidden=showing==='gallery';
+     for(const b of document.querySelectorAll<HTMLButtonElement>('#notes-view [data-notes-show]'))
+       b.onclick=()=>{notesShowing.set(project!.id,b.dataset.notesShow as 'gallery'|'notes');renderNotesView();};}}
   // THE FORMULAE, ONCE THE PANEL IS IN THE DOCUMENT. `notesPanel` returns the LaTeX on the
   // element that will hold it, so a note reads correctly before the converter has loaded and on
   // any machine where it never does. See `src/prose.ts`.
@@ -7383,6 +7403,12 @@ async function importProjectDocument(raw:unknown,imported?:Workflow[]):Promise<s
   pendingShare=null;
   const members=readMembers((document.project as {members?:unknown}).members);
   if(members.length)project.members=members;
+  // WHAT IT WRITES TOWARDS AND WHAT ITS AUTHOR WROTE FOR IT COME WITH IT (2026-12-06), as read by `validateProject`: the
+  // charts example, made to open as a gallery, opened with no target and read as a publication.
+  const own=document.project as Partial<Project>;
+  if(own.targets?.length)project.targets=[...own.targets];
+  if(own.publication&&Object.keys(own.publication).length)project.publication={...own.publication};
+  if(own.plan)project.plan=own.plan;
   const keys:string[]=[];
   const workflows:Workflow[]=[];
   for(const index of document.workflows.keys()){

@@ -1364,26 +1364,24 @@
     },
     {
       "id": "urn:fieldwork:example:charts-from-the-worked-examples",
-      "title": "Charts from the worked examples",
+      "title": "Vega-Lite’s gallery, from the worked examples",
       "repository": "https://github.com/digital-twin-ph/example-charts",
-      "commit": "1ec2d20911bcd545b1d9c2356717d8bc285da19d",
+      "commit": "109076eab39afe4ee3b9b7468d73a43530d11d64",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-charts",
       "licence": {
         "data": "mixed: each workflow keeps its example's terms",
-        "source": "Fieldwork's worked examples: South London 1854, Oswego 1940, MERS in Korea 2015, syndromic surveillance 2026, measles in Sierra Leone 2019, Ebola, bats and mining 2026, and vaccination coverage in Nigeria 2024",
-        "note": "Listed example by example in NOTICE.txt. Sierra Leone's line list is read from its own repository by address, not copied. The repository's own files are CC0-1.0."
+        "source": "Fieldwork's worked examples: South London 1854, Oswego 1940, MERS in Korea 2015, Salmonella in Germany 2021, vaccination coverage in Nigeria 2024, Ebola, bats and mining 2026, and syndromic surveillance 2026",
+        "note": "Listed example by example in NOTICE.txt. The repository's own files are CC0-1.0."
       },
-      "description": "Each kind of chart Fieldwork draws, in one project: 14 workflows and 19 charts, eleven workflows taken as they are from the worked examples and three built on their tables for a population pyramid, every value through time with the range of each, and two numbers against each other. Draft as Gallery shows every chart on one page.",
+      "description": "Vega-Lite’s example gallery drawn by Chart from the worked examples’ own data: 27 workflows, one for each of 27 of the 34 gallery examples Chart draws, each named after its gallery example and built from a worked example’s own steps. The project writes towards a gallery, so the Notes tab shows every chart on one page.",
       "carries": {
         "workflow": true,
         "data": true,
         "geography": false
       },
-      "notYet": "Sierra Leone's heat map waits for Fetch the table. The smallest print of a half-width chart in the gallery is small (experiment 244).",
+      "notYet": "7 gallery examples Chart draws, or draws after a step, are not here yet; the README names each and what stands in the way. The smallest print of a half-width chart in the gallery is small (experiment 244).",
       "uses": [
         "apply_ruleset",
-        "appraise_works",
-        "appraised_works_table",
         "case_series",
         "chart_output",
         "deduplicate_records",
@@ -1391,35 +1389,36 @@
         "find_literature_for_terms",
         "group_table",
         "rate",
+        "regression",
         "relate_table",
         "select_rows",
+        "study_design",
         "table_input",
-        "table_output",
         "transmission_chains"
       ],
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "8039b34298be03fc977a370df0fcfd6656314b762c8559560cacaa97371a5e9b",
-          "bytes": 2657800
+          "sha256": "c0387225184aa68f3decc57ea93718cb2427737a4a6a3198f45dbcf8540c0aa8",
+          "bytes": 5822265
         },
         {
           "path": "sources.json",
-          "sha256": "cef679bf364b2585d0498474728c1789a48be9293e9266bddeb225683b559a3e",
-          "bytes": 5001
+          "sha256": "028828b2ae152c967a04c051a534db3bda22ef3d96dde8ec9d89b6c333cf0be0",
+          "bytes": 15481
         },
         {
           "path": "provenance.json",
-          "sha256": "f0cf48ff5fbd7a35094f07d2d3e646007c6c216afb76b9d97b75bb326f8e15da",
-          "bytes": 1547
+          "sha256": "b08eca066444c31c432dad4aa77e961d99b3a55ecd4a025b187b268bfc6f05c8",
+          "bytes": 1367
         },
         {
           "path": "NOTICE.txt",
-          "sha256": "ca931ab303c65b9ac8399fa56f9c00c15eaa3a61b2ab96fec9f65ad1484eb1a6",
-          "bytes": 2194
+          "sha256": "ea2eb80de5fac9df2b0386552ec0cb9ec40e074d668e290b72584dc7e3fe8099",
+          "bytes": 2251
         }
       ],
-      "workflowCount": 14
+      "workflowCount": 27
     }
   ]
 }

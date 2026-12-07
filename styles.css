@@ -890,6 +890,10 @@ body.playing-back #node-library{border-left:2px solid var(--accent-muted-1)}
    as prose rather than as a row in a table. */
 .project-notes{margin-top:1.25rem;border-top:1px solid var(--rule,#2a3a36);padding-top:1rem}
 .notes-head{display:flex;gap:.75rem;align-items:baseline;flex-wrap:wrap}
+/* WHICH THE NOTES TAB SHOWS of a project writing towards a gallery (2026-12-06). */
+.notes-show{display:flex;gap:8px;margin:8px 0 12px}
+.notes-show [aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green)}
+.notes-gallery[hidden],#notes-view .notes-part[hidden]{display:none}
 .notes-part{margin:1rem 0}
 .notes-part h3{margin:0 0 .4rem;font-size:1rem}
 .notes-part.is-empty{opacity:1}

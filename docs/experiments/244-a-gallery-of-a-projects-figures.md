@@ -256,6 +256,34 @@ its repository at the pinned commit.
   A rotated label's box is taller than its print, so the smallest is the measure that counts. Half width is the gallery's
   default. Whether a chart is drawn larger, or laid out full width by default, is the practitioner's decision.
 
+## The gallery reproduced, 2026-12-06
+
+The practitioner, on seeing the charts example: *"It does not look like a gallery. Looks like a publication. And the
+charts are repeating."* Then: *"We are supposed to reproduce as much of the Vega-lite gallery and if we can use our
+worked example data well and good"*, and *"I did not click draft"*. Chosen with it: all the gallery examples Chart draws
+now, the gaps after; the gallery shown on the Notes tab; in 0.218.
+
+**What was built:**
+
+- **[example-charts](https://github.com/digital-twin-ph/example-charts) rebuilt** as one workflow per gallery example,
+  named after it: 27 workflows. Each copies a worked example's steps at a pinned commit up to the table the chart needs,
+  and adds a step where that table is not yet the gallery example's shape. `sources.json` names the gallery example, the
+  worked example, the commit and the steps added. Every workflow ran in the build: 27 of 27.
+- **The gallery on the Notes tab.** A project whose one target is Gallery opens Notes on the gallery, with Gallery and
+  Notes to switch (`tests/a-gallery-on-the-notes-tab.browser.mjs`, Chromium and WebKit).
+- **Import keeps what a project writes towards.** Importing a project file dropped its targets, its publication's parts
+  and its plan, so a fetched gallery project opened as a publication. Repaired from a failing test
+  (`tests/an-imported-project-keeps-what-it-writes-towards.browser.mjs`). This is the likely cause of what the
+  practitioner saw on a fetched example; the exact steps were not reproduced.
+
+**Found:** five gallery examples the inventory marked as drawn after a step need a step Fieldwork does not have (a
+group's mean beside each row, a residual, the first *n* by a value, the largest in each group). They are now gaps in the
+[inventory](../audits/chart-gallery-inventory.md). Of the 29 left, two are not reproduced for want of data.
+
+**Seen** in Chromium, served locally: the project imported, 27 workflows ran, Notes showed Figures 1 to 27, each
+captioned with its gallery example's title. Not seen in WebKit or on the published site. Three captions (Figures 6, 8 and
+26) read *"one panel for each of its columns"* where a single chart is drawn; not repaired.
+
 ## Marked for the gallery, and picked in it, 2026-12-06
 
 The practitioner, 2026-12-06: *"we can add the gallery option, and when it's checked, marks inputs and outputs that can
@@ -294,7 +322,7 @@ There are three kinds of time in the record:
 - **The period a source represents.** `provenance.represents`, as the person stated it.
 - **When events happened.** The dates in the data.
 
-Each example’s bundle was read from its repository: 16 of 16, and the charts example, 17 of 17, when it was pinned. `tests/kinds-of-time-in-the-examples.test.mjs` holds the
+Each example’s bundle was read from its repository: 16 of 16, and the charts example, 17 of 17, when it was pinned, and again when it was rebuilt as the gallery. `tests/kinds-of-time-in-the-examples.test.mjs` holds the
 table below to the bundles, so a change in an example fails the test until this table is updated with it.
 
 | Example | Event dates in its bundle | Period represented | Works with a publication date |

@@ -52,8 +52,8 @@ const recorded={
   'urn:fieldwork:example:south-london-1854':{isoDateColumns:[],represents:['1854','1855']},
   'urn:fieldwork:example:open-access-epi-journals-2026':{literatureSearches:1},
   'urn:fieldwork:example:drc-ebola-2026':{literatureSearches:1},
-  // Pinned the same day: it carries the workflows it takes from MERS, syndromic surveillance, Oswego, South London and
-  // the DR Congo Ebola search, and with them their time.
+  // Pinned the same day, and rebuilt as Vega-Lite's gallery: it carries the steps it takes from MERS, syndromic
+  // surveillance, Oswego, South London, Salmonella, Nigeria and the DR Congo Ebola search, and with them their time.
   'urn:fieldwork:example:charts-from-the-worked-examples':{isoDateColumns:['dt_onset','date','diagnosis_received'],
     otherTimeColumns:['Date of onset'],represents:['2015'],literatureSearches:1},
 };

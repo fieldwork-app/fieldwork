@@ -524,7 +524,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      example; 14 workflows, 19 charts, all nine kinds, built from the examples at their commits by its own script and seen
      as a gallery in Chromium; Sierra Leone's heat map replaces the one built on the syndromic visits, and South London's
      comparison chart is named by its title. Open: the print in a half-width chart is 3.7 to 7 px (the practitioner's
-     decision). **Gallery marks** (the practitioner, 2026-12-06): Gallery under Writing towards marks what a gallery
+     decision). **Rebuilt as Vega-Lite's gallery** (the practitioner, 2026-12-06: *"We are supposed to reproduce as much of the
+     Vega-lite gallery"*): 27 workflows, one per gallery example, shown on the Notes tab of a project writing towards a
+     gallery; import keeps a project's targets; five inventory rows found to need a missing step are now gaps, and two
+     drawable examples wait for data (done 2026-12-06, [244](docs/experiments/244-a-gallery-of-a-projects-figures.md)). **Gallery marks** (the practitioner, 2026-12-06): Gallery under Writing towards marks what a gallery
      takes, on the canvas and in the Inspector, kept in the project; Include picks figures in the draft (done
      2026-12-06, [244](docs/experiments/244-a-gallery-of-a-projects-figures.md)). A gallery across projects reads the marks;
      laying one out still needs each project's figures kept, not measured. The audit of exercised and unexercised widget features (below); strata in
