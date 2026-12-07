@@ -548,15 +548,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      first: the 4 WebKit click timeouts (done 2026-12-07 in 0.218, review of PR #24: the Notes tab held Snow's Map 2 as
      124 MB of text; Verify run 47802209780 passed), the study-area race in `study-area-across-two-countries:247`, the
      Inspector's Draw naming a point form on a case series "Epidemic curve", and the captions of the charts example's
-     Figures 6, 8 and 26 saying "one panel for each of its columns"; then spatial statistics, MeSH beside free text, and
-     Hagelloch's transmission chains. **0.220:** experiment 238, street network against friction surface, the hybrid
+     Figures 6, 8 and 26 saying "one panel for each of its columns"; then the first of Chart's gap families, labels,
+     annotation and layering, with its gallery workflows (the practitioner, 2026-12-07: *"In 0.219, after fixes"*).
+     **0.220:** spatial statistics, MeSH beside free text and Hagelloch's transmission chains, moved from 0.219; experiment 238, street network against friction surface, the hybrid
      gallery's datasets outside the worked examples (licences checked, each download asked for), the gallery as a grid of
      snapshots, each opening its figure full size ([244](docs/experiments/244-a-gallery-of-a-projects-figures.md)), and
      the five gallery examples that need a missing step; disease models (item 8) as before. **The gallery fills Chart's gaps** (the practitioner,
      2026-12-07: *"But that is the purpose of this gallery exercise, to fill Chart output gaps"*): the 112 gaps in
      [the inventory](docs/audits/chart-gallery-inventory.md) are closed family by family, each a Chart release with its
      History, each example closed gaining its workflow in example-charts; and the gallery's maps, which Map draws, gain
-     their workflows. Proposed order, by surveillance use, awaiting the practitioner's ranking: labels, annotation and
+     their workflows. In this order, by surveillance use (agreed 2026-12-07): labels, annotation and
      layering; area; error bars and box plots; histograms and density; advanced calculations; small multiples; bar,
      scatter and line variants; circular. Interactive examples are not counted as gaps; whether any matter is open.
      **0.219, spatial statistics:** neighbours by queen contiguity, the nearest for islands; global Moran's I and local
