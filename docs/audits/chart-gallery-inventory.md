@@ -1,6 +1,6 @@
 # Chart against the Vega-Lite example gallery
 
-_Created 2026-12-06 · Updated 2026-12-06_
+_Created 2026-12-06 · Updated 2026-12-07_
 
 The practitioner, 2026-12-04: *"a worked example just for visualizations, e.g., vega-lite examples ... This will also
 help improve and expand the repertoire of our chart widget."* [Vega-Lite's example gallery](https://vega.github.io/vega-lite/examples/)
@@ -433,6 +433,38 @@ technical guidelines), not fetched, because each would be a download. MEM shows 
 surveillance from its captions, not how. *Clear, handbook* rests on one practitioner handbook; read as agency-only, those
 rows are *Some*. *None found* is a limit of these sources. Evidence of use is not a decision to build; the order is the
 practitioner's.
+
+### IDSR guidance, read 2026-12-07
+
+Superseding the first sentence above: the practitioner approved the downloads, and three IDSR documents were read.
+They are WHO AFRO's guidance for district surveillance in Africa, so they are the closest of all the sources to
+Fieldwork's users.
+
+| Key | Source |
+| --- | --- |
+| IDSR-UG | Uganda Ministry of Health, [National Technical Guidelines for IDSR, 3rd edition](https://www.afro.who.int/sites/default/files/2021-09/2_Uganda%203rd%20IDSR%20Tech%20Guideline_PrintVersion_10Sep2021.pdf), September 2021, Section 3 and Annex 3B |
+| IDSR-2010 | WHO AFRO and CDC, [IDSR Technical Guidelines](https://www.afro.who.int/sites/default/files/2017-06/IDSR-Technical-Guidelines_Final_2010_1.pdf), 2010, Section 3 |
+| IDSR-TC | WHO AFRO and CDC, [IDSR District Level Training Course, participant version](https://afro.who.int/sites/default/files/2017-06/ENG-Participant-Version-IDSR-Training.pdf), 2011, Module 3 (public domain) |
+
+What they add:
+
+| Example or need | What IDSR says | Where | Changes the row to |
+| --- | --- | --- | --- |
+| `layer_bar_annotations` | Draw the alert and epidemic thresholds as horizontal lines on the same graph as the weekly rates | IDSR-TC Module 3, exercise 4; IDSR-UG §2.2 | Clear, now from WHO AFRO's own training |
+| A threshold that changes by week | Malaria: alert at the median and epidemic at the third quartile of the past five years. In a crisis: doubling against the average of the previous two to three weeks | IDSR-UG §3.3, §10.5.4 | New need: the line follows a column or a computed value, not only one stated value |
+| `layer_line_co2_concentration` | Mark significant events on the epidemic curve with arrows: first case's onset, notification, laboratory confirmation, response | IDSR-UG §3.2.2; IDSR-2010 §3.2 | Clear, IDSR. These are dated points, not shaded periods |
+| `circle_wilkinson_dotplot` | "Use symbols to represent each case" on the epidemic curve | IDSR-2010 §3.2 | Clear, IDSR |
+| `window_top_k` | Exercise: a bar graph of the top five conditions at a health centre | IDSR-TC Module 3, exercise 3 | Clear, IDSR (was Some) |
+| `arc_pie` and its kin | Person: "a table or a bar chart or a pie chart" | IDSR-UG Table 4 | Still contested; IDSR is on the side that teaches it |
+| Years compared by week | A trend line of each year on one week axis (dysentery, 2018 and 2019) | IDSR-UG Figure 7 | To check against Chart |
+| Deaths on the epidemic curve | Deaths in a different pattern or colour on the same graph | IDSR-UG Annex 3B | To check against Chart |
+| Spot map, dot density | For place, plotting on a map is preferred to a table or bar chart | IDSR-UG Table 4 | Maps in the gallery |
+
+Not found in IDSR: moving averages and shaded periods. Their evidence stays as above.
+
+**What this does not establish.** The Uganda edition is one country's adaptation of the WHO AFRO guidelines, and the
+2010 edition is older than the third edition WHO AFRO published in 2019, which was not read. IDSR says what to draw,
+mostly on paper, and says nothing about how a tool should draw it.
 
 ## What this does not establish
 

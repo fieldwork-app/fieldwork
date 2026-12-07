@@ -1,6 +1,6 @@
 # 244 · A gallery of a project's figures
 
-_Created 2026-12-06 · Updated 2026-12-06_
+_Created 2026-12-06 · Updated 2026-12-07_
 
 **Status:** tried. A new product of the record in [202](202-one-record-several-products.md), built in 0.218. It was tried
 on South London, and then on all 16 worked examples in one tab (2026-12-06). Visual inputs were added and tested. Which
@@ -400,6 +400,13 @@ marked (`layer_bar_annotations`, `layer_precipitation_mean`); labelled shaded pe
 `layer_line_mean_point_raw`), named in the same Field Epidemiology Manual list as the reference lines. Proposed before
 the evidence and set aside by it: each bar's value written on it (`layer_bar_fruit`, none found) and a row's two ends
 joined (`layer_ranged_dot`, none found).
+
+**IDSR read, later on 2026-12-07.** The practitioner approved the three downloads; what they add is in
+[the inventory](../audits/chart-gallery-inventory.md#idsr-guidance-read-2026-12-07). WHO AFRO's training course asks
+for the alert and epidemic thresholds drawn as horizontal lines on the weekly graph, so the first family's line is
+taught directly. It also adds a need the CDC sources did not raise: a threshold can change by week (malaria: the median
+and third quartile of the past five years), so the line must be able to follow a column, not only a stated value.
+Significant events are marked with arrows on the epidemic curve, as dated points rather than periods.
 
 ## What would close it
 
