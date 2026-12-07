@@ -5,6 +5,12 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.220.0 — In development
 
+- **Dependabot's first eleven updates, folded in.** Vega-Lite 6.5.0 and vega-embed 7.4.0 draw every chart (Chart
+  0.29.1); terrio-js 0.11.0 reads every raster, and the 16 MB engine of the version before is deleted from the device
+  once the new one is kept; @turf/buffer 7.5.1, React 19.3.1; libm 0.2.16 in the kernel, whose answers are the same to
+  the bit on 340,000 inputs; five GitHub Actions to the versions that run on Node 24. A renderer update is checked
+  against the current release only: checked against every release, none could ever be made.
+
 ## 0.219.0 — 2026-12-07
 
 - **Apply waits for the country outline being read.** Pressed while a study area's outline was read again after a unit

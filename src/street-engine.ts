@@ -41,7 +41,7 @@ export const ENGINE_URL='./vendor/street-engine.wasm';
  *  outline is buffered by the margin on the ground (Turf, in metres) before the engine reads it. */
 export function clipRingOf(boundary:Boundary,marginM=0):Float64Array{
   if(!(marginM>0))return ringOf(boundary);
-  const grown=buffer({type:'Feature',properties:{},geometry:boundary} as never,marginM/1000,{units:'kilometers'});
+  const grown=buffer({type:'Feature',properties:{},geometry:boundary} as GeoJSON.Feature,marginM/1000,{units:'kilometers'});
   const geometry=grown?.geometry as Boundary|undefined;
   return geometry&&(geometry.type==='Polygon'||geometry.type==='MultiPolygon')?ringOf(geometry):ringOf(boundary);
 }

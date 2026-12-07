@@ -189,5 +189,21 @@ Dependabot's own pull request is closed in favour of the batch. Nothing merges o
 requests was chosen; GitHub's default applies.
 
 What this does not establish: Dependabot reports that a version exists, not that it works here. Whether a new Vega-Lite
-changes a figure is found by the gate and the charts example, not by this. Security alerts are a separate repository
+changes a figure is found by the gate and the charts example, not by this.
+
+**The first eleven, 2026-12-07** (pull requests 26 to 36, folded into 0.220). Each was read before it was taken:
+
+| Update | What it touches | What was checked |
+| --- | --- | --- |
+| Vega-Lite 6.4.3 to 6.5.0, vega-embed 7.3.0 to 7.4.0 (32) | every chart | the unit tests and the gate draw every chart; Chart 0.29.1 pins them |
+| terrio-js 0.9.0 to 0.11.0 (36) | every raster read | its notes' behaviour changes are in writing files and its CLI, which Fieldwork does not use; the unit tests read rasters through it; the old engine's cache is now deleted when the new one is kept |
+| @turf/buffer 7.3.5 to 7.5.1 (33) | buffers | its new types inferred nothing from an argument cast to `never`; two calls now cast to a GeoJSON feature |
+| react and react-dom 19.3.0 to 19.3.1, @types/react 19.3.3 (34, 35) | the canvas | the unit tests and the gate |
+| libm 0.2.8 to 0.2.16 in the kernel (27) | the kernel's arithmetic | seventeen functions compared with the kernel built on 0.2.8, 20,000 random inputs each: every answer the same to the bit; the kernel 3.9 KB larger |
+| actions/cache 6, configure-pages 6, deploy-pages 5, setup-node 7, upload-artifact 7 (26, 28 to 31) | CI | they run on Node 24, which GitHub's own runners have; tried only when CI next runs |
+
+**The renderer pin, checked against the current release only.** `validate-widgets` checked every Chart release that
+names its renderer against today's `package.json`. Release files are never edited, so the first Vega-Lite update failed
+all 42 of them: no renderer could ever have been updated. The rule now holds the current release to the versions drawing
+now, and each earlier release keeps the versions it was drawn with, as the ontology rule beside it already did. Security alerts are a separate repository
 setting, not part of this file. The spike under `docs/spikes/` has its own `Cargo.toml` and is not watched.

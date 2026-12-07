@@ -314,6 +314,11 @@ it.
 
 ## History
 
+### 2026-12-07 · Drawn by Vega-Lite 6.5.0 (0.29.1)
+
+Vega-Lite 6.5.0 and vega-embed 7.4.0 draw every chart, from 6.4.3 and 7.3.0; Vega stays at 6.4.0. Nothing else changed.
+The first update of the library that draws Chart since it was pinned.
+
 ### 2026-12-07 · As many bars as the series has, and weeks by their dates (0.29.0)
 
 A chart held at most 100 bars, so six months of daily counts could not be one chart. It now draws as many as it is

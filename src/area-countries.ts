@@ -36,7 +36,7 @@ const boxOf=(rings:Rings)=>{let w=180,s=90,e=-180,n=-90;
  *  are generalised to about 10 km, so the area is widened by that much before it is compared, and a candidate holding
  *  none of the area is expected and said by `shareOfArea`. */
 export function candidateCountries(geometry:{type:string;coordinates:unknown},marginKm=CANDIDATE_MARGIN_KM):{iso:string;name:string}[]{
-  const widened=turfBuffer({type:'Feature',properties:{},geometry} as never,marginKm,{units:'kilometers'});
+  const widened=turfBuffer({type:'Feature',properties:{},geometry} as GeoJSON.Feature,marginKm,{units:'kilometers'});
   if(!widened)return [];
   const area=ringsOf(widened.geometry as {type:string;coordinates:unknown});
   const [w,s,e,n]=boxOf(area);
