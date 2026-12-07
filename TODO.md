@@ -556,7 +556,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      outputs"*): Network draws on a canvas, interactive, and has no figure for the Notes, a draft or a gallery; it gains a
      still figure drawn from the tables (each node where the nodes table places it, sized by degree, each link), a
      gallery mark of its own beside chart, map and image, named *Network* over it; the open-access example's networks
-     go into the gallery.
+     go into the gallery. **Two galleries as a Venn diagram** (the practitioner, 2026-12-07: *"Think of Vega Lite and Fieldwork
+     galleries as like a Venn diagram"*): [the inventory](docs/audits/chart-gallery-inventory.md), example-charts' README
+     and the gallery's snapshot grid are organised by the three regions: in both (a Vega-Lite example Fieldwork
+     reproduces), Fieldwork only (maps, networks, transmission trees, epidemic curves and the other figures the gallery
+     has no example of), and Vega-Lite only (the gaps). The count of each is kept as the gaps close.
      **0.220:** spatial statistics, MeSH beside free text and Hagelloch's transmission chains, moved from 0.219; experiment 238, street network against friction surface, the hybrid
      gallery's datasets outside the worked examples (licences checked, each download asked for), the gallery as a grid of
      snapshots, each opening its figure full size ([244](docs/experiments/244-a-gallery-of-a-projects-figures.md)), and
