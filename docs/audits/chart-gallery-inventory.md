@@ -220,8 +220,8 @@ Heat map · Two numbers against each other · An estimate with its interval (for
 | Lookup to combine data (`lookup`) | After a step | Relate, then Bars |
 | Parallel Coordinates (`parallel_coordinate`) | Gap | |
 | Argmax bar (`bar_argmax`) | Gap | no step names the row with the largest value in each group (found 2026-12-06) |
-| Averages over raw values (`layer_line_mean_point_raw`) | Gap | two layers on one chart |
-| Rolling averages over raw values (`layer_line_rolling_mean_point_raw`) | Gap | a moving average over the counts, as an epidemic curve often carries |
+| Averages over raw values (`layer_line_mean_point_raw`) | Draws | the mean of each week, month or year through the values (Chart 0.29.0) |
+| Rolling averages over raw values (`layer_line_rolling_mean_point_raw`) | Draws | a moving average through the values (Chart 0.29.0) |
 | Benchmarking results (`layer_line_window`) | Gap | |
 | QQ Plot (`point_quantile_quantile`) | Gap | |
 | Linear Regression (`layer_point_line_regression`) | Gap | Two numbers draws a diagonal where asked, never a fitted line |
@@ -314,10 +314,10 @@ One row per example; an example the gallery lists in two sections is counted onc
 
 | Mark | Examples |
 | --- | --- |
-| Draws | 28 |
+| Draws | 30 |
 | After a step | 4 |
 | To check | 0 |
-| Gap | 109, one of them by choice (a second axis) |
+| Gap | 107, one of them by choice (a second axis) |
 | Elsewhere | 15 |
 | Interaction | 33 |
 | **All** | **189** |
@@ -337,8 +337,8 @@ A stacked chart's tooltip also read *cases* whatever its axis said.
 much of the Vega-lite gallery and if we can use our worked example data well and good"*).
 [example-charts](https://github.com/digital-twin-ph/example-charts) has one workflow for each gallery example, named after
 it, built from a worked example's own steps. Five rows marked After a step were found to need a step Fieldwork does not
-have, and are marked Gap above. Of the 32 left that Chart draws, or draws after a step, **30 are reproduced** (counts
-corrected 2026-12-07, when Chart 0.29.0 closed three gaps). Two are not,
+have, and are marked Gap above. Of the 34 left that Chart draws, or draws after a step, **32 are reproduced** (counts
+corrected 2026-12-07, when Chart 0.29.0 closed five gaps). Two are not,
 for want of data, not of Chart:
 
 | Example | Why not yet |

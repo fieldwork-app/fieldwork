@@ -1366,14 +1366,14 @@
       "id": "urn:fieldwork:example:charts-from-the-worked-examples",
       "title": "Vega-Lite’s gallery, from the worked examples",
       "repository": "https://github.com/digital-twin-ph/example-charts",
-      "commit": "8ac4289e26f0ea6c6edce925dbd2d774adea7761",
+      "commit": "2dd1a184637b1309a53245c14cbb12dcfe7c9e3a",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-charts",
       "licence": {
         "data": "mixed: each workflow keeps its example's terms",
         "source": "Fieldwork's worked examples: South London 1854, Oswego 1940, MERS in Korea 2015, Salmonella in Germany 2021, vaccination coverage in Nigeria 2024, Ebola, bats and mining 2026, and syndromic surveillance 2026",
         "note": "Listed example by example in NOTICE.txt. The repository's own files are CC0-1.0."
       },
-      "description": "Vega-Lite’s example gallery drawn by Chart from the worked examples’ own data: 30 workflows, one for each of 30 of the 37 gallery examples Chart draws, each named after its gallery example and built from a worked example’s own steps. The project writes towards a gallery, so the Notes tab shows every chart on one page.",
+      "description": "Vega-Lite’s example gallery drawn by Chart from the worked examples’ own data: 32 workflows, one for each of 32 of the 39 gallery examples Chart draws, each named after its gallery example and built from a worked example’s own steps. The project writes towards a gallery, so the Notes tab shows every chart on one page.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -1399,13 +1399,13 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "19804abedc1d8a9cbd2b9335a76f6260a0fbfde1e75c3f8a51dbacf62f7835f6",
-          "bytes": 6750333
+          "sha256": "be0ea4a043411943d005a9557239177a77e29460a3e81113f8237d99e3d39027",
+          "bytes": 6753216
         },
         {
           "path": "sources.json",
-          "sha256": "ffd24afeff52cfaf6487a2cb4c74d00a67f851bee4ceb04c8b172f594321159f",
-          "bytes": 17100
+          "sha256": "8742a5be51df7f49e452360bd40a370b276f25abd1b4fa9794494b81093cef3b",
+          "bytes": 18204
         },
         {
           "path": "provenance.json",
@@ -1418,7 +1418,7 @@
           "bytes": 2251
         }
       ],
-      "workflowCount": 30
+      "workflowCount": 32
     }
   ]
 }

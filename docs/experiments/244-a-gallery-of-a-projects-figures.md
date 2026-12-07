@@ -408,6 +408,17 @@ taught directly. It also adds a need the CDC sources did not raise: a threshold 
 and third quartile of the past five years), so the line must be able to follow a column, not only a stated value.
 Significant events are marked with arrows on the epidemic curve, as dated points rather than periods.
 
+**First family built, 2026-12-07** (Chart 0.29.0, not yet released): a line across the chart at a value, the mean or
+the median, the bars above it coloured; labelled periods shaded behind any dated chart; a moving average or the mean
+of each week, month or year through the values. Five gallery examples now draw, each a workflow in the charts example
+on a worked example's own data: `layer_bar_annotations` and `layer_line_rolling_mean_point_raw` on MERS,
+`layer_precipitation_mean` and `layer_falkensee` on the syndromic surveillance example (its seeded outbreak and measles
+cluster as the periods), `layer_line_mean_point_raw` on MERS onsets. Found on the way: a layer over a chart whose
+labels do not sort as its dates re-sorted the bars (latent; Fieldwork's own labels sort correctly), and a series
+legend cut *gastrointestinal* short; both repaired from failing tests. Not built: a threshold that changes by week on
+a single chart, which series together already draw as a dashed series; a single chart still holds at most 100 bars,
+so six months of daily counts cannot carry a moving average as one chart.
+
 ## What would close it
 
 **Validated** when three things hold. First, Draft as offers **Gallery** and lays out the charts worked example's
