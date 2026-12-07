@@ -3,7 +3,9 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.219.0 — In development
+## 0.220.0 — In development
+
+## 0.219.0 — 2026-12-07
 
 - **Apply waits for the country outline being read.** Pressed while a study area's outline was read again after a unit
   was removed, it saved the old outline, the removed country's included.

@@ -568,7 +568,19 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      file** (the practitioner, 2026-12-07: *"We can work on adding Dryad to the credentials file and manual later
      0.220"*): Dryad's client ID and secret as a key the credentials file holds, the 10-hour token requested from them by
      the client-credentials grant, and [the Credentials manual page](docs/surfaces/credentials.md) saying how to get
-     them. Dryad's API refuses file downloads without a token, and its public link refuses scripts. **The gallery fills Chart's gaps** (the practitioner,
+     them. Dryad's API refuses file downloads without a token, and its public link refuses scripts. **NCBI's E-utilities
+     in the credentials file** (the practitioner, 2026-12-07: *"Can we include NCBI e-utils to credentials and manual?"*):
+     an NCBI API key the credentials file holds, sent with Find literature's PubMed Central requests, which NCBI allows 3
+     a second without one and 10 with; its **Check**, and the Credentials manual page saying how to make one in an NCBI
+     account. The key goes in the request's address, as E-utilities asks, so the search Find literature keeps records the
+     address without it. Searching PubMed itself, not only PubMed Central, is a separate question ([245](docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md)). **A
+     review that pools HIV drug resistance** ([245](docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md), asked
+     2026-12-07, an HIV program scientist's four questions): the pooling step needs its admission review before any code;
+     the widget gaps it found, not yet scheduled: an interval for a proportion in Rate with a denominator; a second
+     reviewer and their agreement in Appraise works; the PRISMA flow diagram in Appraisal summaries; a forest plot and the
+     line at a value on an interval chart in Chart; reading a database's export in Find literature; a span matched to the
+     periods it overlaps in Relate; an interval carried through Derive a value; studies and interval width on Map; an
+     extraction form and a risk-of-bias step; a systematic-review format. **The gallery fills Chart's gaps** (the practitioner,
      2026-12-07: *"But that is the purpose of this gallery exercise, to fill Chart output gaps"*): the 112 gaps in
      [the inventory](docs/audits/chart-gallery-inventory.md) are closed family by family, each a Chart release with its
      History, each example closed gaining its workflow in example-charts; and the gallery's maps, which Map draws, gain
