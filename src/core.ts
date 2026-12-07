@@ -98,6 +98,7 @@ import type {DataTable} from './data-table.js';
 import {validateRateNode} from './rate.js';
 import {validateCaseSeriesNode} from './case-series.js';
 import {validateSeaLevelNode} from './sea-level.js';
+import {isNetworkForm} from './network-forms.js';
 import {distanceKm,nearestOf,satisfies,namedBy} from './nearest-neighbour.js';
 export const NS = 'urn:fieldwork:';
 /** A MAP'S GROUND PORTS: `ground`, then `ground_2` to `ground_4`, as its raster ports are numbered. */
@@ -1034,6 +1035,10 @@ export function validateWorkflow(raw:unknown):Workflow {
     if(n.type==='chart_output'&&n.params.markedDates!==undefined&&(!Array.isArray(n.params.markedDates)||n.params.markedDates.length>10
       ||n.params.markedDates.some(m=>typeof m?.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(m.date)||typeof m.label!=='string'||m.label.length>80)))
       throw new Error('A marked date is a day, YYYY-MM-DD, with a label of at most 80 characters; at most ten to a chart.');
+    // A SHADED PERIOD'S DAYS ARE DAYS (the review of 0.219): a malformed one in a workflow read from a file stopped panels being drawn.
+    if(n.type==='chart_output'&&n.params.periods!==undefined&&(!Array.isArray(n.params.periods)
+      ||n.params.periods.some(p=>typeof p?.label!=='string'||![p.from,p.to].every(d=>d===''||(typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(`${d}T00:00:00Z`)))))))
+      throw new Error('A shaded period runs from a day to a day, each YYYY-MM-DD or left empty, with a label.');
     if(n.type==='chart_output'&&chartRenderer(n.params)!=='vega-lite'&&(n.params.mark==='point'||n.params.mark==='line'))throw new Error('Dots and a line need the enhanced renderer; the classic bars draw bars.');
     if(n.type==='chart_output'){
       // Raised to match the map's on 2026-10-13, and for the same reason: a chart subtitle does the
@@ -1123,6 +1128,7 @@ export function validateWorkflow(raw:unknown):Workflow {
       if (!['map','table','bars'].includes(n.params.view)) throw new Error('Visual outputs must use a map, table, or bar chart.');
       if (n.params.label !== undefined && (typeof n.params.label!=='string' || n.params.label.length>60)) throw new Error('Output names must be text of at most 60 characters.');
     }
+    if (n.type==='network_output' && n.params.form!==undefined && !isNetworkForm(n.params.form)) throw new Error('A network is drawn as nodes and links, an adjacency matrix or an arc diagram.');
     if (n.type==='point_grid' && (!Number.isFinite(n.params.spacingM) || n.params.spacingM<150 || n.params.spacingM>1000)) throw new Error('spacingM must be between 150 and 1000.');
     if (n.type==='policy' && (!Number.isFinite(n.params.thresholdKm) || n.params.thresholdKm<0 || n.params.thresholdKm>1000)) throw new Error('Distance threshold must be between 0 and 1,000 km.');
     if (n.type==='alert' && (![true,false,null].includes(n.params.active) || !/^\d{4}-\d{2}-\d{2}$/.test(n.params.date) || !Number.isFinite(Date.parse(n.params.date)) || new Date(n.params.date).toISOString().slice(0,10)!==n.params.date)) throw new Error('Invalid heat alert or assessment date.');
@@ -1606,6 +1612,14 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
         nodeId:node.id,text:`**${node.params.label||'Who infected whom'}.** ${sentence}`};
         machined[node.id]=[note];withNote(receipts,runId,node.id,[note]);}
     }
+    // A NETWORK SAYS WHAT IT DREW, in Results, as a transmission tree does (experiment 244, 2026-12-07: it wrote no note, so
+    // its figure reached neither the Notes nor a gallery).
+    if(node.type==='network_output'&&isRecord(value)&&(value as {kind?:string}).kind==='network'){
+      const sentence=String((value as {sentence?:unknown}).sentence??'').trim();
+      if(sentence&&inWriteUp(node.params)){const note:MachinedNote={kind:'machined',id:`${node.id}:description`,section:figureSection(node.params,node.type),
+        nodeId:node.id,text:`**${node.params.label||'Network'}.** ${sentence}`};
+        machined[node.id]=[note];withNote(receipts,runId,node.id,[note]);}
+    }
     // LINES JOIN EVERY MAP, whichever renderer leads: a map's layers are not a mode (experiment 229).
     //
     // ATTACHED BEFORE THE LAYER LIST IS BUILT, not after (2026-11-24). It ran below the block that follows, so
@@ -1747,7 +1761,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
   const display=(id:string)=>required(values.get(id)) as DisplayValue;
   const outputs:Output[]=outputNodes.length?outputNodes.flatMap((n):Output[]=>{
     const view=n.type==='output'?n.params.view:n.type==='table_output'?'table':n.type==='chart_output'||n.type==='network_output'?'bars':'map';
-    return [{...display(n.id),nodeId:n.id,label:n.params.label||(n.type==='measure_area'?'Area · '+display(n.id).label:(view==='table'?'Table':'Map')+' · '+n.id),view}];
+    return [{...display(n.id),nodeId:n.id,label:n.params.label||(n.type==='measure_area'?'Area · '+display(n.id).label:n.type==='network_output'?'Network':(view==='table'?'Table':'Map')+' · '+n.id),view}];
   }):plan.filter(n=>n.type==='study_area').map(n=>({...display(n.id),kind:'study-area',rows:[],centers:[],nodeId:n.id,label:n.params.label||'Study area preview',view:'map'}));
   for(const node of plan.filter((n):n is WorkflowNode<'map_output'>=>n.type==='map_output')){
     const output=outputs.find(o=>o.nodeId===node.id),receipt=receipts.find(r=>r.nodeId===node.id);

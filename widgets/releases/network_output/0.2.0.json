@@ -1,0 +1,96 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:network_output",
+ "version": "0.2.0",
+ "nodeType": "network_output",
+ "title": "Network",
+ "released": "2026-12-07",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['network_output']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "A label, an optional title, the form it is drawn as (nodes and links, an adjacency matrix or an arc diagram; nodes and links unless set) and where its note goes in the write-up (Results unless set, or none). Everything drawn comes from the two tables."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "nodes",
+    "type": "table"
+   },
+   {
+    "name": "links",
+    "type": "table"
+   }
+  ],
+  "output": null,
+  "optionalInputs": [],
+  "note": "A nodes table with id, x and y, and a links table with source and target, as Shape as a network gives them; drawn in Results."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No ontology mapping yet: the figure is a prov:Activity using the two tables, and the receipt states what it drew and what it did not in terms declared in ontology/fieldwork.ttl.",
+  "emits": {
+   "classes": [
+    "NetworkFigure"
+   ],
+   "properties": [
+    "linksDrawn",
+    "linksNotDrawn",
+    "networkForm",
+    "nodeOrder",
+    "nodesDrawn",
+    "positionsMeaning",
+    "rendererSpecification"
+   ]
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/core.ts",
+   "src/network-figure.ts",
+   "src/network-forms.ts",
+   "src/network-ui.ts",
+   "src/network-vega.ts",
+   "src/notes.ts",
+   "src/project.ts",
+   "src/run-outputs.ts",
+   "src/types.ts",
+   "src/write-up-figures.ts"
+  ],
+  "definition": "src/network-figure.ts"
+ },
+ "changes": [
+  {
+   "kind": "feature",
+   "description": "In the Notes, a draft and a gallery (experiment 244): a network writes its note, saying how many nodes and links it drew, and is drawn there from a Vega specification (src/network-vega.ts) that its receipt records as fw:rendererSpecification, its data named and not copied; names at 14 px placed by Vega, most linked first, where one fits. Before, it wrote no note and its canvas could not be printed, so it reached none of them."
+  },
+  {
+   "kind": "feature",
+   "description": "Configure…: where the network's note goes in the write-up, as Chart, Table and Map choose it, previewed with the still picture the Notes and a gallery show; the Inspector says it in its Settings sentence."
+  },
+  {
+   "kind": "feature",
+   "description": "Two forms beside nodes and links, chosen in Configure…: an adjacency matrix and an arc diagram, the nodes ordered by connected group, then degree, then name, needing no x or y. Results draws them from the specification, beside the same list and downloads; nodes and links stay on Cytoscape's canvas."
+  },
+  {
+   "kind": "fixed",
+   "description": "An adjacency matrix and an arc diagram say how their nodes are ordered, in the note, the receipt's method and its facts (fw:networkForm, fw:nodeOrder); they said each node was where the nodes table places it, sized by its degree. Configure… says why nodes and links cannot be previewed from a nodes table without x and y, where it drew every node at one point; a gallery names the form drawn (found in review of 0.219)."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "0.2.0: tests/a-network-is-a-vega-specification.test.mjs, tests/a-network-writes-its-note.test.mjs (a note, a matrix without positions, the specification in the receipt, a form refused), tests/gallery-marks.test.mjs; tests/network-configure.browser.mjs on Hagelloch (the note filed under Discussion; the matrix previewed, kept and drawn in Results, 184 cells), Chromium and WebKit; the charts example's two networks, figures 39 and 40, in Chromium, 2026-12-07. Computes nothing: what it draws is what the two tables hold."
+ }
+}

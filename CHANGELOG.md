@@ -3,7 +3,39 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.218.0 — In development
+## 0.219.0 — In development
+
+- **Apply waits for the country outline being read.** Pressed while a study area's outline was read again after a unit
+  was removed, it saved the old outline, the removed country's included.
+- **Draw names a series drawn as a heat map, dots or a range.** It showed *Epidemic curve* over the charts example's
+  Lasagna Plot, and applying the dialog unchanged turned the chart back into a curve.
+- **One column left of a wide file is drawn as bars, named by that column.** It was captioned *one panel for each of
+  its columns* over a single set of bars.
+- **A line across a chart.** Chart draws a dashed line at a value you give, such as an alert threshold, or at the mean
+  or median of the bars, with your label. The bars above it can be coloured, and a legend names both colours (Chart 0.29.0).
+- **Found in review of 0.219, before release.** Stacked bars and series together past about 1,000 periods stopped; a
+  marked date followed the bars' old order when ordered by size; a line below zero over bars that are not was outside the
+  plot; a shaded period whose day is not a date stopped panels being drawn, and is now refused when a workflow is read;
+  labels of periods down horizontal bars were set a row lower when they did not meet (Chart 0.29.0). An adjacency matrix
+  and an arc diagram said their nodes were placed and sized by degree, and now say how they are ordered; a gallery names
+  the form drawn (Network 0.2.0).
+- **Shaded periods, each with its label, on any chart over dates.** Bars, a curve, series together, stacked bars and
+  panels can each shade as many periods as wanted, such as a school holiday or weeks whose reports are still coming
+  in. Before, only panels could shade a period, one, with no label (Chart 0.29.0).
+- **A moving average or each month's mean over a chart.** Bars or a curve over dates can carry a moving average over
+  as many bars as you say, trailing or centred, or the mean of each week, month or year (Chart 0.29.0).
+- **A chart draws as many bars as it is given.** It stopped at 100, so six months of daily counts could not be one
+  chart (Chart 0.29.0).
+- **A weekly curve shows each week's date.** Under each bar the label was cut to *Week beginning …*; the date is now
+  there, and *week beginning* is in the axis title (Chart 0.29.0).
+- **A network is in the Notes, a draft and a gallery.** Network wrote no note and its canvas could not be printed, so a
+  network reached none of them. It now writes its note, and is drawn there from a Vega specification that its receipt
+  records. Its new **Configure…** chooses where the note goes, and draws the network as nodes and links, an adjacency
+  matrix or an arc diagram, previewed before Apply (Network 0.2.0).
+- **Run workflows runs a network built from a line layer.** It skipped such a workflow, saying its street network was
+  to be downloaded first, as with the street networks example's Albert Nile; run alone, the workflow ran.
+
+## 0.218.0 — 2026-12-07
 
 - **A step keeps only the settings it reads.** Deduplicate records comparing a table keeps no point distances or
   thresholds; Find health facilities from a list keeps no source, kinds, country or confidence; Point data keeps no

@@ -1366,14 +1366,14 @@
       "id": "urn:fieldwork:example:charts-from-the-worked-examples",
       "title": "Vega-Lite’s gallery, from the worked examples",
       "repository": "https://github.com/digital-twin-ph/example-charts",
-      "commit": "109076eab39afe4ee3b9b7468d73a43530d11d64",
+      "commit": "c50ac0bed2f0e6d2727f6230d948771b5d1d852a",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-charts",
       "licence": {
-        "data": "mixed: each workflow keeps its example's terms",
-        "source": "Fieldwork's worked examples: South London 1854, Oswego 1940, MERS in Korea 2015, Salmonella in Germany 2021, vaccination coverage in Nigeria 2024, Ebola, bats and mining 2026, and syndromic surveillance 2026",
+        "data": "mixed: each workflow keeps its example's terms; the maps carry OpenStreetMap and data built from it (ODbL 1.0), so the project file is distributed under ODbL 1.0",
+        "source": "Fieldwork's worked examples: South London 1854, Oswego 1940, MERS in Korea 2015, Salmonella in Germany 2021, vaccination coverage in Nigeria 2024, Ebola, bats and mining 2026, syndromic surveillance 2026, street networks 2026, and open-access field epidemiology 2026",
         "note": "Listed example by example in NOTICE.txt. The repository's own files are CC0-1.0."
       },
-      "description": "Vega-Lite’s example gallery drawn by Chart from the worked examples’ own data: 27 workflows, one for each of 27 of the 34 gallery examples Chart draws, each named after its gallery example and built from a worked example’s own steps. The project writes towards a gallery, so the Notes tab shows every chart on one page.",
+      "description": "Vega-Lite’s example gallery drawn by Chart from the worked examples’ own data: 40 workflows: one for each of 32 of the 39 gallery examples Chart draws, six of the gallery’s maps drawn by Map, and two networks drawn by Network, which the gallery has none of, each built from a worked example’s own steps. The project writes towards a gallery, so the Notes tab shows every chart, map and network on one page.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -1382,16 +1382,29 @@
       "notYet": "7 gallery examples Chart draws, or draws after a step, are not here yet; the README names each and what stands in the way. The smallest print of a half-width chart in the gallery is small (experiment 244).",
       "uses": [
         "apply_ruleset",
+        "appraise_works",
+        "appraised_works_table",
         "case_series",
         "chart_output",
         "deduplicate_records",
         "detect_unusual_counts",
         "find_literature_for_terms",
         "group_table",
+        "isochrone",
+        "join_table_to_area",
+        "line_input",
+        "map_output",
+        "measure_distance",
+        "network_input",
+        "network_output",
+        "point_input",
+        "polygon_input",
         "rate",
         "regression",
         "relate_table",
         "select_rows",
+        "shape_table_as_network",
+        "study_area",
         "study_design",
         "table_input",
         "transmission_chains"
@@ -1399,26 +1412,26 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "c0387225184aa68f3decc57ea93718cb2427737a4a6a3198f45dbcf8540c0aa8",
-          "bytes": 5822265
+          "sha256": "cdec09543d21040078c5434cd6380045caefee0c505107188d48f9ce9b0fb364",
+          "bytes": 16498594
         },
         {
           "path": "sources.json",
-          "sha256": "028828b2ae152c967a04c051a534db3bda22ef3d96dde8ec9d89b6c333cf0be0",
-          "bytes": 15481
+          "sha256": "6623f02d554e2768ef84bf144fdf5c40d55b6408237e7f3cec5b6dff228f4877",
+          "bytes": 22760
         },
         {
           "path": "provenance.json",
-          "sha256": "b08eca066444c31c432dad4aa77e961d99b3a55ecd4a025b187b268bfc6f05c8",
-          "bytes": 1367
+          "sha256": "4e396f3d880622f82f00919d523ea188e98f1e7a09ec94a3fa8417a13bf60054",
+          "bytes": 1414
         },
         {
           "path": "NOTICE.txt",
-          "sha256": "ea2eb80de5fac9df2b0386552ec0cb9ec40e074d668e290b72584dc7e3fe8099",
-          "bytes": 2251
+          "sha256": "3864b008b8a0c1fe6bc65a639e6db1e1c08c7dd7a09204f2096d534a2ed914c3",
+          "bytes": 4325
         }
       ],
-      "workflowCount": 27
+      "workflowCount": 40
     }
   ]
 }

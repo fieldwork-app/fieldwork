@@ -1,0 +1,22 @@
+# Weekly notice of new versions of what Fieldwork depends on.
+# Its pull requests are notices: each update is folded into the next batch and gated there.
+# Decided 2026-12-07; see docs/audits/ci-verification-audit.md, "Dependency updates".
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      vega:
+        patterns:
+          - "vega"
+          - "vega-*"
+  - package-ecosystem: cargo
+    directory: /kernel
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

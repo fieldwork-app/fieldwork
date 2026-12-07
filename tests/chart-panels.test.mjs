@@ -62,7 +62,7 @@ test('a shaded period is behind every panel, to the end of its last day',()=>{
     {renderer:'vega-lite',panelsBy:'variable',shade:{from:'2023-06-06',to:'2023-06-07'}});
   for(const panel of spec.vconcat){
     assert.equal(panel.layer[0].mark.type,'rect');
-    assert.deepEqual(panel.layer[0].data.values,[{from:'2023-06-06',to:'2023-06-08'}]);
+    assert.deepEqual(panel.layer[0].data.values,[{from:'2023-06-06',to:'2023-06-08',text:''}]);
   }
 });
 

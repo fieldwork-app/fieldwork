@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../src/run-waits.ts"],
+  "sourcesContent": ["import type {Workflow} from './types.js';\n\n/** WHAT A WORKFLOW WAITS FOR before it can run, in words, or null when nothing. A worked example's offered image waits for\n *  the learner to choose it (Snow's Map 2 placed by hand, 2026-11-13: \"Run workflows\" had counted it as never run). */\nexport const waitsFor=(w:Workflow):string|null=>{\n  for(const n of w.nodes){\n    if(n.type==='raster_input'&&!n.params.asset)return 'its raster is read first';\n    // A network built from a line layer holds no nodes until the workflow runs, and waits for nothing (2026-12-07).\n    if(n.type==='network_input'&&n.params.inputMethod!=='lines'&&!n.params.data.nodes.length)return 'its street network is downloaded first';\n    if(n.type==='table_input'&&!n.params.data.rows.length)return 'its table is fetched first (select the table and choose Fetch the table)';\n    if(n.type==='map_image_input'&&n.params.offered&&!n.params.image?.width)return 'its map image is chosen and placed in Configure\u2026';\n  }\n  return null;\n};\n"],
+  "mappings": "AAIO,IAAMA,EAAUC,GAAyB,CAC9C,QAAUC,KAAKD,EAAE,MAAM,CACrB,GAAGC,EAAE,OAAO,gBAAgB,CAACA,EAAE,OAAO,MAAM,MAAO,2BAEnD,GAAGA,EAAE,OAAO,iBAAiBA,EAAE,OAAO,cAAc,SAAS,CAACA,EAAE,OAAO,KAAK,MAAM,OAAO,MAAO,yCAChG,GAAGA,EAAE,OAAO,eAAe,CAACA,EAAE,OAAO,KAAK,KAAK,OAAO,MAAO,2EAC7D,GAAGA,EAAE,OAAO,mBAAmBA,EAAE,OAAO,SAAS,CAACA,EAAE,OAAO,OAAO,MAAM,MAAO,uDACjF,CACA,OAAO,IACT",
+  "names": ["waitsFor", "w", "n"]
+}

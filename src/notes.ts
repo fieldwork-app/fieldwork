@@ -59,8 +59,8 @@ export const DEFAULT_FIGURE_SECTION:FigureSection='Results';
 /** EACH OUTPUT WIDGET'S DEFAULT, stated per widget so a widget whose figures belong elsewhere by default can say so.
  *  Today all three say Results. Read by scripts/widget-manual.mjs into ontology/widgets.ttl as fw:defaultFigureSection,
  *  so the ontology states the same defaults the application applies. */
-export const DEFAULT_FIGURE_SECTIONS:Record<'map_output'|'table_output'|'chart_output',FigureSection>={
-  map_output:'Results',table_output:'Results',chart_output:'Results'};
+export const DEFAULT_FIGURE_SECTIONS:Record<'map_output'|'table_output'|'chart_output'|'network_output',FigureSection>={
+  map_output:'Results',table_output:'Results',chart_output:'Results',network_output:'Results'};
 export const figureSection=(params:{section?:string}|undefined,
   nodeType?:keyof typeof DEFAULT_FIGURE_SECTIONS):FigureSection=>
   (FIGURE_SECTIONS as readonly string[]).includes(params?.section??'')?params!.section as FigureSection

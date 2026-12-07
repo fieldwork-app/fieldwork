@@ -67,6 +67,12 @@ import {presentValue,pairedValue,pairedColumns,headingMarks,noteNumbers,tableNot
 import {chartMarkup} from './chart-output.js';
 import {twoByTwoMarkup} from './two-by-two-view.js';
 import type {TwoByTwoResult} from './two-by-two.js';
+import type {NetworkFigure} from './network-figure.js';
+/** A Network step's figure, as the run holds it, and the step's own name for it. */
+const networkOf=(output:unknown):{graph:NetworkFigure;title:string}|undefined=>{
+  const o=output as {kind?:string;graph?:NetworkFigure;label?:string}|undefined;
+  return o?.kind==='network'&&o.graph?{graph:o.graph,title:o.label??''}:undefined;
+};
 
 /** Beyond this many rows, a figure in a write-up stops being a figure. The count always tells the
  *  truth about how many there are, and the caption says when fewer are drawn -- the rule
@@ -92,6 +98,9 @@ export interface RunArtifacts {
    *  The practitioner, 2026-11-12: Brazil's chart of estimates with their intervals did not show in the notes, which
    *  drew classic bars and those decline an interval. */
   chartSvg?:(nodeId:string)=>string|null;
+  /** THE NETWORK AS ITS VEGA SPECIFICATION DRAWS IT (network-vega.ts), composed by the caller from this run: the SVG, or
+   *  a line saying it is still being drawn. */
+  networkSvg?:(nodeId:string)=>string|null;
 }
 
 
@@ -225,6 +234,9 @@ export function figureFor(nodeId:string,run:RunArtifacts|undefined,esc:Escape):s
   // own declaration of what it published -- the same field the result tab switches on -- so the
   // figure in the write-up and the figure on the screen are now the same artifact by
   // construction rather than by a rule here that has to keep up.
+  // A NETWORK, still (experiment 244, 2026-12-07): the canvas cannot be printed, so its nodes and links are drawn as an SVG.
+  const network=networkOf(output);
+  if(network)return `<figure class="notes-figure" data-figure="network">${run.networkSvg?.(nodeId)??'<p class="muted">Drawing the network\u2026</p>'}</figure>`;
   if(output?.view==='bars'){
     const drawn=run.chartSvg?.(nodeId);
     if(drawn)return `<figure class="notes-figure" data-figure="chart">${drawn}</figure>`;
@@ -246,11 +258,12 @@ export function figureFor(nodeId:string,run:RunArtifacts|undefined,esc:Escape):s
  *  alone, so a gallery's marks can be kept after every run without drawing each chart and map off the page.
  *  `chartDrawn` says whether the caller draws the step's chart as on screen, as `chartSvg` would; a drawing that then
  *  fails falls back as `figureFor` does. `tests/gallery-marks.test.mjs` holds the two to the same answer. */
-export type FigureKind='two-by-two'|'chart'|'map'|'table';
+export type FigureKind='two-by-two'|'chart'|'map'|'network'|'table';
 export function figureKindFor(nodeId:string,run:RunArtifacts|undefined,esc:Escape,chartDrawn?:(nodeId:string)=>boolean):FigureKind|null{
   if(!run)return null;
   const table=run.tables?.[nodeId],output=run.outputs?.find(o=>o.nodeId===nodeId);
   if((table as unknown as {twoByTwo?:{kind?:string}}|undefined)?.twoByTwo?.kind==='two-by-two')return 'two-by-two';
+  if(networkOf(output))return 'network';
   if(output?.view==='bars'&&(chartDrawn?.(nodeId)||chartFigure(output.chart,esc)))return 'chart';
   if(output?.view==='map')return 'map';
   if(tableFigure(table,output?.label,esc,run.presentationOf?.(nodeId)))return 'table';

@@ -1,6 +1,6 @@
 # Chart against the Vega-Lite example gallery
 
-_Created 2026-12-06 · Updated 2026-12-06_
+_Created 2026-12-06 · Updated 2026-12-07_
 
 The practitioner, 2026-12-04: *"a worked example just for visualizations, e.g., vega-lite examples ... This will also
 help improve and expand the repertoire of our chart widget."* [Vega-Lite's example gallery](https://vega.github.io/vega-lite/examples/)
@@ -220,8 +220,8 @@ Heat map · Two numbers against each other · An estimate with its interval (for
 | Lookup to combine data (`lookup`) | After a step | Relate, then Bars |
 | Parallel Coordinates (`parallel_coordinate`) | Gap | |
 | Argmax bar (`bar_argmax`) | Gap | no step names the row with the largest value in each group (found 2026-12-06) |
-| Averages over raw values (`layer_line_mean_point_raw`) | Gap | two layers on one chart |
-| Rolling averages over raw values (`layer_line_rolling_mean_point_raw`) | Gap | a moving average over the counts, as an epidemic curve often carries |
+| Averages over raw values (`layer_line_mean_point_raw`) | Draws | the mean of each week, month or year through the values (Chart 0.29.0) |
+| Rolling averages over raw values (`layer_line_rolling_mean_point_raw`) | Draws | a moving average through the values (Chart 0.29.0) |
 | Benchmarking results (`layer_line_window`) | Gap | |
 | QQ Plot (`point_quantile_quantile`) | Gap | |
 | Linear Regression (`layer_point_line_regression`) | Gap | Two numbers draws a diagonal where asked, never a fitted line |
@@ -246,10 +246,10 @@ Heat map · Two numbers against each other · An estimate with its interval (for
 | Example | Mark | Note |
 | --- | --- | --- |
 | Bars with labels and emoji (`layer_bar_fruit`) | Gap | |
-| Bars beyond a threshold (`layer_bar_annotations`) | Gap | a line at a threshold, the bars past it marked; an alert threshold on a curve |
-| Mean over precipitation (`layer_precipitation_mean`) | Gap | a reference line at the mean |
+| Bars beyond a threshold (`layer_bar_annotations`) | Draws | a line across the chart, the bars above it coloured (Chart 0.29.0) |
+| Mean over precipitation (`layer_precipitation_mean`) | Draws | a line across the chart at the mean (Chart 0.29.0) |
 | Histogram with a mean (`layer_histogram_global_mean`) | Gap | |
-| Highlighted rectangles (`layer_falkensee`) | Gap | periods shaded behind a line, such as an intervention |
+| Highlighted rectangles (`layer_falkensee`) | Draws | labelled periods shaded behind a line (Chart 0.29.0) |
 | Likert distributions (`layer_likert`) | Gap | |
 | Comparative Likert (`concat_layer_voyager_result`) | Gap | |
 
@@ -302,6 +302,10 @@ Heat map · Two numbers against each other · An estimate with its interval (for
 | Earthquakes (`interactive_geo_earthquakes`) | Elsewhere | |
 | Species habitat, faceted (`interactive_geo_facet_species`) | Elsewhere | |
 
+Six of these are in the charts example as figures 33 to 38 (2026-12-07), each a worked example's own map drawn by Map:
+`geo_choropleth`, `geo_circle`, `geo_layer`, `geo_rule`, `geo_repeat` and `geo_line`. They stay marked Elsewhere,
+since Map, not Chart, draws them.
+
 ## Interactive
 
 Every example under *Interactive Charts* and *Interactive Multi-View Displays* (32 in all) is marked **Interaction**:
@@ -314,10 +318,10 @@ One row per example; an example the gallery lists in two sections is counted onc
 
 | Mark | Examples |
 | --- | --- |
-| Draws | 25 |
+| Draws | 30 |
 | After a step | 4 |
 | To check | 0 |
-| Gap | 112, one of them by choice (a second axis) |
+| Gap | 107, one of them by choice (a second axis) |
 | Elsewhere | 15 |
 | Interaction | 33 |
 | **All** | **189** |
@@ -337,13 +341,135 @@ A stacked chart's tooltip also read *cases* whatever its axis said.
 much of the Vega-lite gallery and if we can use our worked example data well and good"*).
 [example-charts](https://github.com/digital-twin-ph/example-charts) has one workflow for each gallery example, named after
 it, built from a worked example's own steps. Five rows marked After a step were found to need a step Fieldwork does not
-have, and are marked Gap above. Of the 29 left that Chart draws, or draws after a step, **27 are reproduced**. Two are not,
+have, and are marked Gap above. Of the 34 left that Chart draws, or draws after a step, **32 are reproduced** (counts
+corrected 2026-12-07, when Chart 0.29.0 closed five gaps). Two are not,
 for want of data, not of Chart:
 
 | Example | Why not yet |
 | --- | --- |
 | Line with a confidence band (`layer_line_errorband_ci`) | the one worked example that draws it, the dengue lag-response, needs satellite steps that do not run in the charts example's build |
 | Null values in grey (`point_invalid_color`) | no worked example's table has two columns of numbers and a third with empty cells to shade by |
+
+## Evidence for the Vega-Lite-only examples, 2026-12-07
+
+The practitioner, 2026-12-07: *"For those in Vega Lite not in Fieldwork we can prioritize which gaps to add, those that
+have clearly public health value based on existing evidence."* Each Gap row was searched for in open guidance and open
+papers; nothing was downloaded, and no closed source is relied on.
+
+**Sources** (all free to open):
+
+| Key | Source |
+| --- | --- |
+| SS-3, SS-4, SS-5, SS-S | CDC, *Principles of Epidemiology in Public Health Practice* (SS1978), Lesson 4: [§3 Graphs](https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/lesson4/section3.html), [§4 Other data displays](https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/lesson4/section4.html), [§5 Using computer technology](https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/lesson4/section5.html), [Summary: guide to selecting a graph](https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/lesson4/summary.html) (archived copy) |
+| FEM | CDC Field Epidemiology Manual, [Describing epidemiologic data](https://www.cdc.gov/field-epi-manual/php/chapters/describing-epi-data.html): guidelines for epidemic curve histograms, for graphical data presentation, for preparing charts; measurements on a continuous scale. It advises against pie, cluster and stacked bar charts |
+| ERH-n | Applied Epi, [*The Epidemiologist R Handbook*](https://epirhandbook.com) (CC BY-NC-SA 4.0), chapter n: 23 time series and outbreak detection, 24 epidemic modelling, 27 survival, 31 ggplot tips, 32 epidemic curves, 33 pyramids and Likert scales, 34 heat plots, 35 diagrams. A practitioner handbook, not an agency |
+| MEM | Vega and others, influenza epidemic thresholds by the Moving Epidemic Method, *Influenza Other Respir Viruses* 2013, [PMC5855152](https://europepmc.org/article/PMC/PMC5855152); figure captions only |
+| Schulze | Schulze and others 2023, [digital dashboards of public health data, a systematic review](https://www.frontiersin.org/journals/public-health/articles/10.3389/fpubh.2023.999958/full), §3.1.4 |
+| PROTECT | PROTECT Benefit-Risk, [pictograms, pictographs and icon arrays](https://imi-protect-eu.cc.ic.ac.uk/pictogram.html) |
+| WHO-10 | WHO, [the top 10 causes of death](https://www.who.int/news-room/fact-sheets/detail/the-top-10-causes-of-death) |
+
+**Levels.** *Clear*: agency guidance (SS1978 or FEM) uses or recommends it, or a handbook chapter on epidemiological data
+teaches it (marked *handbook*). *Some*: used in an open report, paper or general handbook page, not recommended.
+*Contested*: SS1978 teaches it and FEM advises against it. *None found*: absent from these sources, which is not proof
+that public health does not use it.
+
+| Example | Public-health use | Evidence | Where |
+| --- | --- | --- | --- |
+| `layer_bar_annotations` | an alert threshold on an epidemic curve, the bars past it marked | Clear | SS-4 deviation bar charts; FEM reference lines; ERH-23 §23.7; MEM Fig 1 |
+| `layer_precipitation_mean` | a reference line at the mean or a baseline | Clear | FEM epidemic curve histograms |
+| `layer_histogram_global_mean` | a reference line on a histogram | Clear | FEM; needs a histogram |
+| `layer_falkensee` | shaded periods: an intervention, recent data still incomplete | Clear, handbook | ERH-32 §32.3; MEM Fig 3; FEM marks with lines |
+| `layer_likert` | survey and KAP answers | Clear, handbook | ERH-33 §33.4 |
+| `concat_layer_voyager_result` | Likert answers compared across items | Some | ERH-33 §33.4 |
+| `layer_bar_fruit` | | None found | |
+| `layer_line_rolling_mean_point_raw` | a moving average over an epidemic curve | Clear | FEM graphical data presentation; ERH-32; ERH-23 §23.4 |
+| `layer_line_mean_point_raw` | a trend line under the values | Clear | FEM graphical data presentation |
+| `layer_point_line_regression` | a fitted line over a scatter | Clear | FEM; SS-4 scatter diagrams |
+| `layer_point_line_loess` | a smoothed fit | Some | FEM names no method |
+| `joinaggregate_mean_difference`, `_by_year` | difference from a baseline | Clear | SS-4 deviation bar charts; SS-S |
+| `joinaggregate_residual_graph` | checking a model | Some | ERH-23 §23.5 |
+| `window_top_k` | leading causes | Some | WHO-10 |
+| `window_top_k_others` | the rest folded into "other" | Some | SS-4 pie charts |
+| `waterfall_chart`, `parallel_coordinate`, `bar_argmax`, `layer_line_window`, `point_quantile_quantile`, `window_impute_null`, `ternary` | | None found | |
+| `histogram` | a continuous variable's distribution: age, incubation | Clear | SS-3 histograms; SS-S; FEM |
+| `circle_wilkinson_dotplot` | an epidemic curve of one square per case | Clear | SS-3 histograms, Fig 4.7b |
+| `area_cumulative_freq` | medians, percentiles, running totals | Clear | SS-3 cumulative frequency and survival curves |
+| `layer_cumulative_histogram` | an epidemic curve with its cumulative cases | Clear, handbook | ERH-32 §32.6, drawn on a second axis there |
+| `histogram_rel_freq` | a distribution as percent | Some | ERH-33; SS-3 |
+| `area_density`, `rect_binned_heatmap` | smoothed or two-way distributions | Some | ERH-31, general |
+| `isotype_bar_chart` | an icon array, risk told to the public | Some | PROTECT |
+| `histogram_log`, `histogram_nonlinear`, `area_density_stacked`, `circle_binned`, `isotype_bar_chart_emoji` | | None found | |
+| `boxplot_2D_vertical` | a distribution by group, outliers shown | Clear | FEM continuous scale; preparing charts |
+| `boxplot_minmax_2D_vertical` | whiskers to the minimum and maximum | Clear | SS-4 dot plots and box plots; SS-S |
+| `boxplot_preaggregated` | a box from summary statistics | Clear | SS-4; FEM |
+| `layer_point_errorbar_stdev`, `layer_scatter_errorband_1D_stdev_global_mean` | mean and standard deviation | None found | FEM prefers box plots |
+| `trellis_bar_histogram` | separate epidemic curves per group, one scale | Clear | FEM epidemic curve histograms; ERH-32 |
+| `facet_grid_bar` | bars in a grid of strata | Clear | FEM panels; ERH-32 |
+| `repeat_histogram` | distributions side by side | Clear | FEM panels; SS-3 |
+| `trellis_scatter` | a scatter per stratum | Clear | FEM graphical data presentation |
+| `trellis_barley` | dot plots in panels | Clear | FEM |
+| `trellis_anscombe`, `concat_marginal_histograms` | | Some | FEM panels; ERH-31 |
+| `trellis_stacked_bar` | panels of stacked bars | Some, contested | FEM: panels yes, stacking no |
+| `trellis_area`, `trellis_area_seattle`, `area_density_facet`, `concat_bar_scales_discretize` | | None found | |
+| `line_step` | a survival (Kaplan-Meier) curve | Clear | SS-3; ERH-27 |
+| `layer_line_co2_concentration` | a trend with events or a policy change labelled | Clear | FEM epidemic curve histograms |
+| `line_dashed_part` | a projection or nowcast drawn apart from what was observed | Some | ERH-24 §24.4; ERH-32 §32.3 |
+| `line_slope`, `line_monotone`, `line_conditional_axis`, `connected_scatterplot`, `line_bump`, `trail_color`, `trail_comet`, `window_rank`, `sequence_line_fold` | | None found | |
+| `point_offset_random` | each observation by category, a dot plot | Clear | SS-4 dot plots and box plots |
+| `tick_dot`, `point_color_with_shape` | | Some | SS-4; FEM scatter |
+| `point_bubble`, `circle_bubble_health_income`, `circle_natural_disasters`, `text_scatterplot_colored`, `scatter_image`, `circle_custom_tick_labels` | | None found | |
+| `stacked_bar_normalize`, `stacked_bar_h_normalized_labeled` | each part's share within groups | Clear | SS-4 100% component bar charts |
+| `bar_negative_horizontal_label` | change from a baseline, labelled | Clear | SS-4 deviation bar charts |
+| `bar_diverging_stack_transform` | survey answers around a neutral middle | Clear, handbook | ERH-33 §33.4 |
+| `bar_grouped`, `bar_grouped_repeated`, `stacked_bar_h` | subgroups within groups | Clear, contested | SS-4 grouped and stacked bar charts; FEM against |
+| `bar_layered_transparent` | cases over the population | Some | ERH-33 |
+| `layer_bar_labels`, `layer_bar_labels_grey` | a value on each bar | Some | SS-4, totals on 100% bars only |
+| `bar_gantt`, `stacked_bar_count_corner_radius_mark`, `bar_color_disabled_scale`, `bar_month_temporal_initial`, `bar_axis_space_saving`, `bar_heatlane` | | None found | |
+| `layer_text_heatmap` | completeness of reporting, values in the cells | Some | ERH-34 §34.3 |
+| `circle_github_punchcard`, `rect_mosaic_labelled_with_offset` | | None found | |
+| `arc_pie`, `arc_pie_normalize_tooltip`, `layer_arc_label` | parts of one whole | Clear, contested | SS-4 pie charts; Schulze, 16 of 65 dashboards; FEM: avoid pie charts |
+| `arc_donut`, `arc_radial`, `arc_pie_pyramid` | | None found | |
+| Area charts, all seven | | None found | FEM's advice against types it does not present covers them |
+| `layer_ranged_dot`, `layer_candlestick`, `facet_bullet`, `bar_layered_weather`, `wheat_wages` | | None found | |
+| `layer_dual_axis` (by choice) | cumulative cases or a rate on a second axis | Some | ERH-32 §32.5; nothing argues for reversing the choice |
+
+**What it does not establish.** No WHO or ECDC display guidance was read: what could be found is in PDFs (the IDSR
+technical guidelines), not fetched, because each would be a download. MEM shows thresholds drawn in European influenza
+surveillance from its captions, not how. *Clear, handbook* rests on one practitioner handbook; read as agency-only, those
+rows are *Some*. *None found* is a limit of these sources. Evidence of use is not a decision to build; the order is the
+practitioner's.
+
+### IDSR guidance, read 2026-12-07
+
+Superseding the first sentence above: the practitioner approved the downloads, and three IDSR documents were read.
+They are WHO AFRO's guidance for district surveillance in Africa, so they are the closest of all the sources to
+Fieldwork's users.
+
+| Key | Source |
+| --- | --- |
+| IDSR-UG | Uganda Ministry of Health, [National Technical Guidelines for IDSR, 3rd edition](https://www.afro.who.int/sites/default/files/2021-09/2_Uganda%203rd%20IDSR%20Tech%20Guideline_PrintVersion_10Sep2021.pdf), September 2021, Section 3 and Annex 3B |
+| IDSR-2010 | WHO AFRO and CDC, [IDSR Technical Guidelines](https://www.afro.who.int/sites/default/files/2017-06/IDSR-Technical-Guidelines_Final_2010_1.pdf), 2010, Section 3 |
+| IDSR-TC | WHO AFRO and CDC, [IDSR District Level Training Course, participant version](https://afro.who.int/sites/default/files/2017-06/ENG-Participant-Version-IDSR-Training.pdf), 2011, Module 3 (public domain) |
+
+What they add:
+
+| Example or need | What IDSR says | Where | Changes the row to |
+| --- | --- | --- | --- |
+| `layer_bar_annotations` | Draw the alert and epidemic thresholds as horizontal lines on the same graph as the weekly rates | IDSR-TC Module 3, exercise 4; IDSR-UG §2.2 | Clear, now from WHO AFRO's own training |
+| A threshold that changes by week | Malaria: alert at the median and epidemic at the third quartile of the past five years. In a crisis: doubling against the average of the previous two to three weeks | IDSR-UG §3.3, §10.5.4 | New need: the line follows a column or a computed value, not only one stated value |
+| `layer_line_co2_concentration` | Mark significant events on the epidemic curve with arrows: first case's onset, notification, laboratory confirmation, response | IDSR-UG §3.2.2; IDSR-2010 §3.2 | Clear, IDSR. These are dated points, not shaded periods |
+| `circle_wilkinson_dotplot` | "Use symbols to represent each case" on the epidemic curve | IDSR-2010 §3.2 | Clear, IDSR |
+| `window_top_k` | Exercise: a bar graph of the top five conditions at a health centre | IDSR-TC Module 3, exercise 3 | Clear, IDSR (was Some) |
+| `arc_pie` and its kin | Person: "a table or a bar chart or a pie chart" | IDSR-UG Table 4 | Still contested; IDSR is on the side that teaches it |
+| Years compared by week | A trend line of each year on one week axis (dysentery, 2018 and 2019) | IDSR-UG Figure 7 | To check against Chart |
+| Deaths on the epidemic curve | Deaths in a different pattern or colour on the same graph | IDSR-UG Annex 3B | To check against Chart |
+| Spot map, dot density | For place, plotting on a map is preferred to a table or bar chart | IDSR-UG Table 4 | Maps in the gallery |
+
+Not found in IDSR: moving averages and shaded periods. Their evidence stays as above.
+
+**What this does not establish.** The Uganda edition is one country's adaptation of the WHO AFRO guidelines, and the
+2010 edition is older than the third edition WHO AFRO published in 2019, which was not read. IDSR says what to draw,
+mostly on paper, and says nothing about how a tool should draw it.
 
 ## What this does not establish
 

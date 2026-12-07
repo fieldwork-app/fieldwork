@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-06_
+_Created 2026-10-10 · Updated 2026-12-07_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -544,9 +544,43 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      case, an ID whose leading zeros must survive, a duplicate, pending is not negative) and a coverage question from a
      register ([the FETP informatics reading](docs/research/fetp-informatics-training-2026-12-01.md)). Checked in the
      same pass: whether an ID's leading zeros survive every step.
-  7. **0.219, spatial statistics:** neighbours by queen contiguity, the nearest for islands; global Moran's I and local
-     clusters over Rio (item 2 below); experiment 238, the ecological niche model for urban dengue, written before
-     anything is built (item 8 below). **Street network against friction surface for immunization microplanning** (the
+  7. **0.219 and 0.220, split** (the practitioner, 2026-12-07: *"Agree with split for 0.219 and 0.220"*). **0.219:** fixes
+     first: the 4 WebKit click timeouts (done 2026-12-07 in 0.218, review of PR #24: the Notes tab held Snow's Map 2 as
+     124 MB of text; Verify run 47802209780 passed), the study-area race in `study-area-across-two-countries:247`, the
+     Inspector's Draw naming a point form on a case series "Epidemic curve", and the captions of the charts example's
+     Figures 6, 8 and 26 saying "one panel for each of its columns"; then the first of Chart's gap families, labels,
+     annotation and layering, with its gallery workflows (the practitioner, 2026-12-07: *"In 0.219, after fixes"*). With it,
+     **maps from the worked examples in the gallery** (the practitioner, 2026-12-07: *"And let's include some of our maps
+     from worked examples"*): the gallery's map examples Map draws (choropleth, dots, dots over a shape, lines, panels),
+     each from a worked example's own map. And **Network's figures** (the practitioner, 2026-12-07: *"We should also include Network
+     outputs"*): Network draws on a canvas, interactive, and has no figure for the Notes, a draft or a gallery; it gains a
+     still figure drawn from the tables (each node where the nodes table places it, sized by degree, each link), a
+     gallery mark of its own beside chart, map and image, named *Network* over it; the open-access example's networks
+     go into the gallery. **Two galleries as a Venn diagram** (the practitioner, 2026-12-07: *"Think of Vega Lite and Fieldwork
+     galleries as like a Venn diagram"*): [the inventory](docs/audits/chart-gallery-inventory.md), example-charts' README
+     and the gallery's snapshot grid are organised by the three regions: in both (a Vega-Lite example Fieldwork
+     reproduces), Fieldwork only (maps, networks, transmission trees, epidemic curves and the other figures the gallery
+     has no example of), and Vega-Lite only (the gaps). The count of each is kept as the gaps close.
+     **0.220:** spatial statistics, MeSH beside free text and Hagelloch's transmission chains, moved from 0.219; experiment 238, street network against friction surface, the hybrid
+     gallery's datasets outside the worked examples (licences checked, each download asked for), the gallery as a grid of
+     snapshots, each opening its figure full size ([244](docs/experiments/244-a-gallery-of-a-projects-figures.md)), and
+     the five gallery examples that need a missing step; disease models (item 8) as before. **Dryad in the credentials
+     file** (the practitioner, 2026-12-07: *"We can work on adding Dryad to the credentials file and manual later
+     0.220"*): Dryad's client ID and secret as a key the credentials file holds, the 10-hour token requested from them by
+     the client-credentials grant, and [the Credentials manual page](docs/surfaces/credentials.md) saying how to get
+     them. Dryad's API refuses file downloads without a token, and its public link refuses scripts. **The gallery fills Chart's gaps** (the practitioner,
+     2026-12-07: *"But that is the purpose of this gallery exercise, to fill Chart output gaps"*): the 112 gaps in
+     [the inventory](docs/audits/chart-gallery-inventory.md) are closed family by family, each a Chart release with its
+     History, each example closed gaining its workflow in example-charts; and the gallery's maps, which Map draws, gain
+     their workflows. **Prioritized by public-health value on existing evidence** (the practitioner, 2026-12-07: *"For those in Vega Lite
+     not in Fieldwork we can prioritize which gaps to add, those that have clearly public health value based on existing
+     evidence"*): each gap's evidence, open and cited, or none found, recorded in the inventory; the order below, agreed
+     earlier the same day by surveillance use, stands until that evidence reorders it: labels, annotation and
+     layering; area; error bars and box plots; histograms and density; advanced calculations; small multiples; bar,
+     scatter and line variants; circular. Interactive examples are not counted as gaps; whether any matter is open.
+     **0.219, spatial statistics:** neighbours by queen contiguity, the nearest for islands; global Moran's I and local
+     clusters over Rio (item 2 below). **0.220:** experiment 238, the ecological niche model for urban dengue, written before
+     anything is built (item 8 below). **0.220: Street network against friction surface for immunization microplanning** (the
      practitioner, 2026-12-06: *"Also potentially we can compare street networks and friction surface in immunization
      microplanning?"*, then *"Perhaps 0.219 and yes as an experiment"*): the same settlements and facilities timed both
      ways, Reachable junctions along the streets and Travel time over ground over the Malaria Atlas Project's walking
@@ -554,7 +588,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      licence, the surface's and the walking speed stated first; no download without asking. Experiment 231 set the two
      against each other as alternatives and measured neither. **MeSH beside free text in the literature search** (the
      practitioner, 2026-12-06: *"For literature workflow is it better to construct search terms using MeSH?"*, then
-     *"Batch MeSH with 0.219"*): a concept's MeSH descriptor beside its free-text terms, searched by Europe PMC and
+     *"Batch MeSH with 0.219"*), **0.219**: a concept's MeSH descriptor beside its free-text terms, searched by Europe PMC and
      PubMed Central, free text alone for OpenAlex and Crossref; each source's exact query shown before sending, as now.
      The descriptor chosen from Map terms to vocabulary's Wikidata lookup, where Wikidata records one (how often it does
      is unchecked). Indexing lags and preprints carry no headings, so free text stays. Recorded with
@@ -565,7 +599,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      its `offspring` checked against the secondary cases Hagelloch counts by hand, and its chains and generations stated.
   8. **0.220, disease models** (*"let's explore our options, go back to experiment"*): experiment 220 reopened with 236
      (item 1 below).
-  9. **0.221:** Nigeria's microplanning (item 4 below). **0.222:** London ozone's regression, Snow's deaths per house,
+  9. **0.221:** Nigeria's microplanning (item 4 below). **0.221, a malaria worked example** (the practitioner,
+     2026-12-07: *"Let's line up #1 as a worked example, perhaps 0.221"*): malaria prevalence surveys
+     ([Snow and others 2017](https://doi.org/10.7910/DVN/Z29FR0)) with the Anopheles inventory
+     ([Kyalo and others 2017](https://doi.org/10.7910/DVN/NQ6CUN)), both CC BY 4.0 by their Dataverse terms, in one
+     country, Kenya or Uganda, not yet chosen. What it would exercise: Rate on examined and positive, the survey and
+     mosquito points on a map, elevation sampled at each survey, and prevalence before and after bed nets were scaled up.
+     **Before anything is built:** read the data dictionary and readme, and handle surveys that differ in method and age
+     group. Ranked first of five malaria candidates on 2026-12-07. None of the five has five years of weekly routine
+     counts, so none carries IDSR's malaria threshold. **0.222:** London ozone's regression, Snow's deaths per house,
      trend and sample size; epi-kernel-1, Farrington and regression on one fit in `glm.rs`
      ([the kernel coverage audit](docs/audits/kernel-coverage-audit.md)), beside the regression work.
   - **The lab, by pull request, alongside:** the distance, area and scan checks moved to pyproj's Geod (beside 0.214 or

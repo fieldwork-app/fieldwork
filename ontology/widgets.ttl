@@ -145,4 +145,5 @@
 <urn:fieldwork:widget:shape_table_as_network> a fw:WidgetDefinition; fw:nodeType "shape_table_as_network"; rdfs:label "Shape as a network";
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/shape_table_as_network.md>.
 <urn:fieldwork:widget:network_output> a fw:WidgetDefinition; fw:nodeType "network_output"; rdfs:label "Network";
-  fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/network_output.md>.
+  fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/network_output.md>;
+  fw:defaultFigureSection "Results".

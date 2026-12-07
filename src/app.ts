@@ -84,6 +84,7 @@ import {saveRefusalMessage} from './save-refusal.js';
 import {MAX_BUNDLE_BYTES} from './evidence.js';
 import {readMaybeGzipped} from './bounded-expand.js';
 import type {Workflow,WorkflowNode,NodeType,Boundary,Position,SpatialRelation,ColumnRepair} from './types.js';
+import {waitsFor} from './run-waits.js';
 import type {WorkflowRun,Receipt,Output,MapRow,PointRow,CoverageValue,TableValue} from './results.js';
 import type {CanvasAPI,NodeDescription} from './canvas.js';
 import {fittedNames,refitWhenFontsLoad} from './card-text.js';
@@ -111,6 +112,7 @@ import {MAX_RASTER_LAYERS,rasterPort} from './raster-panels.js';
 import {partsTable,partsTableMarkup} from './map-parts-table.js';
 import {TARGETS,hasOutline,projectOutline,outlineMarkup,slotsForNote} from './outline.js';
 import {chartFormName} from './chart-proposals.js';
+import {networkFormName} from './network-forms.js';
 import {planView,planMarkup,openPlanDialog,withPart,markedComplete,unmarked,type Plan} from './plan.js';
 import {auditTarget,auditableTargets,openAuditDialog} from './notes-audit.js';
 import {publicationParts,GALLERY,mapImageVisual,galleryTakes,promptFor,PRODUCT_KINDS,isProductKind,layoutKey,defaultLayout,type ProductKind,type PublicationInput,type AttachableTable} from './publication.js';
@@ -357,17 +359,6 @@ const exampleKey=(w:Workflow):string=>w.projectId?'blank':w.exampleId?.startsWit
  *  is minted per workflow because the example vocabulary is closed and compiled in. */
 const storageKey=(w:Workflow):string=>w.workflowKey||exampleKey(w);
 const template=(key:string)=>(EXAMPLE_TEMPLATES[key]||EXAMPLE_TEMPLATES.hagelloch)();
-/** WHAT A WORKFLOW WAITS FOR before it can run, in words, or null when nothing. A worked example's offered image waits for
- *  the learner to choose it (Snow's Map 2 placed by hand, 2026-11-13: "Run workflows" had counted it as never run). */
-const waitsFor=(w:Workflow):string|null=>{
-  for(const n of w.nodes){
-    if(n.type==='raster_input'&&!n.params.asset)return 'its raster is read first';
-    if(n.type==='network_input'&&!n.params.data.nodes.length)return 'its street network is downloaded first';
-    if(n.type==='table_input'&&!n.params.data.rows.length)return 'its table is fetched first (select the table and choose Fetch the table)';
-    if(n.type==='map_image_input'&&n.params.offered&&!n.params.image?.width)return 'its map image is chosen and placed in Configure\u2026';
-  }
-  return null;
-};
 /** NOTHING RUNS BY ITSELF WHEN A WORKFLOW OPENS (the practitioner, 2026-12-03, on the open-access example taking 11 s to
  *  load: *"We should probably not make workflows run automatically on project loading."*). Opening, reloading or
  *  following an example's link shows the workflow's last run when one is kept on this device for exactly this workflow
@@ -672,6 +663,8 @@ function refreshNotesIfOpen(){if(currentView==='notes')renderNotesView();redrawD
 let redrawDraft:(()=>void)|null=null;
 /** Charts drawn for the notes, by run and step: the SVG, a line while it is drawn, or empty where it could not be. */
 const notesChartSvg=new Map<string,string>();
+/** Each network the Notes show, drawn from its Vega specification, by run and step, as a chart's is. */
+const notesNetworkSvg=new Map<string,string>();
 /** The write-up's maps, drawn off the page by the Results tab's renderer, by run and node. */
 const notesMapSvg=new Map<string,string>();
 /** Settled once the build is known or cannot be, so a kept run is compared with the build it ran on. */
@@ -776,7 +769,7 @@ function galleryMarksFor(key:string,ran:Workflow,run:WorkflowRun,entry:WriteUpEn
       continue;}
     if(!noted.has(node.id))continue;
     const kind=figureKindFor(node.id,run,esc,id=>chartDrawable(held,id));
-    if(galleryTakes(kind))marks.push({node:node.id,figure:kind as 'chart'|'map',...label});
+    if(galleryTakes(kind))marks.push({node:node.id,figure:kind as 'chart'|'map'|'network',...label});
   }
   return marks;
 }
@@ -1761,7 +1754,7 @@ function tableNodeColumns(p:WorkflowNode<'table_input'>['params']):string|undefi
 }
 function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=tableNodeSubtitle(n.params);const every=tableNodeColumns(n.params);if(every)d.more=`Columns: ${every}`;d.detail=n.params.data.rows.length?recordsSaid(declaredWide(n.params.data,n.params.wide)):'Choose a file in Configure\u2026';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · on the WGS84 ellipsoid`;}if(n.type==='appraised_works_table'){d.subtitle=MART_NAMES[n.params.mart]??'Choose which summary in Configure\u2026';}const mark=galleryMarkOf(n.id);if(mark)d.gallery=`In the gallery: its ${GALLERY_WORDS[mark.figure]}`;return d;}
 /** WHAT A GALLERY MARK SAYS, in a reader's words. */
-const GALLERY_WORDS:Record<GalleryMark['figure'],string>={chart:'chart',map:'map',image:'picture'};
+const GALLERY_WORDS:Record<GalleryMark['figure'],string>={chart:'chart',map:'map',network:'network',image:'picture'};
 /** THE MARK ON A STEP, while the project is writing towards a gallery (the practitioner, 2026-12-06): shown on the canvas
  *  and in the Inspector, never while the gallery is not chosen. */
 const writingTowardsGallery=()=>!!projectNow()?.targets?.includes('gallery');
@@ -2146,7 +2139,7 @@ function generationAreas(nodeId:string):{id:string;label:string;geometry:Boundar
 
 
 /** WHERE AN OUTPUT'S FIGURE GOES IN THE WRITE-UP, or that it is left out, one control for all three output widgets. */
-function writeUpSelect(n:WorkflowNode<'map_output'|'table_output'|'chart_output'>):string{
+function writeUpSelect(n:WorkflowNode<'map_output'|'table_output'|'chart_output'|'network_output'>):string{
   const at=inWriteUp(n.params)?figureSection(n.params,n.type):LEFT_OUT,fallback=DEFAULT_FIGURE_SECTIONS[n.type];
   return `<div class="field"><label class="field-label" for="output-section">In the write-up, under</label>`
     +`<select id="output-section">${FIGURE_SECTIONS.map(s=>`<option value="${s}" ${s===at?'selected':''}>${s}${s===fallback?' (default)':''}</option>`).join('')}`
@@ -2503,7 +2496,7 @@ function renderInspector(){
   }else if(n.type==='shape_table_as_network'){
     content+=shapeInspector.markup(n,stepKit());
   }else if(n.type==='network_output'){
-    content+=networkFigureInspector.markup(n,stepKit());
+    content+=networkFigureInspector.markup(n,networkFigureKit());
   }else if(n.type==='map_terms_to_vocabulary'){
     content+=vocabularyInspector.markup(n,vocabularyKit());
   }else if(n.type==='raster_input'||n.type==='clip_raster'){
@@ -2758,6 +2751,7 @@ function renderInspector(){
   if(n.type==='appraise_works')appraiseInspector.wire(n,appraiseKit(),document);
   if(n.type==='appraised_works_table')martInspector.wire(n,stepKit(),document);
   if(n.type==='shape_table_as_network')shapeInspector.wire(n,stepKit(),document);
+  if(n.type==='network_output')networkFigureInspector.wire(n,networkFigureKit(),document);
   if(n.type==='chart_output')chartInspector.wire(n,chartKit(),document);
   if(n.type==='polygon_input')polygonInspector.wire(n,polygonKit(),document);
   if(n.type==='map_image_input')mapImageStep.wire(n,mapImageKit(),document);
@@ -3156,7 +3150,7 @@ function renderResults(){
     const panel=$('#bars-panel');
     void import('./network-figure.js').then(async({networkPanelMarkup,drawNetwork})=>{
       panel.innerHTML=networkPanelMarkup(figure,esc,fillWords(node?.params.chartTitle,figureWords())||'');
-      const dispose=await drawNetwork(panel,figure,download);
+      const dispose=await drawNetwork(panel,figure,download,node?.params.form??'node-link');
       if(panel.isConnected&&activeOutputId===output!.nodeId)disposeNetwork=dispose;else dispose();
     }).catch(e=>{if(panel.isConnected)panel.textContent=`The network could not be drawn: ${errorMessage(e)}. Its tables remain available.`;});
   }else $('#bars-panel').innerHTML=output?.chart?chartMarkup(output.chart,esc,chartOrientation(chartNode?.params??{})):'';
@@ -4386,6 +4380,10 @@ function areaStepKit():AreaStepKit{
 /** How many point names one step will list. Above it the list is cut and the dialog says by how much. */
 const POINT_CHOICE_LIMIT=500;
 /** THE KIT OF A STEP MOVED OUT OF APP.TS WITH ITS LAST RUN (inspector-kit.ts). */
+/** NETWORK'S FIGURE KIT (network-ui.ts): the step kit, with the last run and the write-up control. */
+function networkFigureKit():import('./network-ui.js').NetworkKit{
+  return {...stepKit(),result:()=>result??undefined,writeUpSelect:n=>writeUpSelect(n as never)};
+}
 /** CHART'S KIT (chart-ui.ts): the step kit, with the last run, the columns read up the workflow, and the controls the
  *  application draws for every output. */
 function chartKit():ChartKit{
@@ -5541,6 +5539,19 @@ function renderNotesView(){
         error=>{notesChartSvg.set(key,'');console.error(error);refreshNotesIfOpen();});
     return notesChartSvg.get(key)!;
   };
+  // A NETWORK FROM ITS VEGA SPECIFICATION (network-vega.ts), drawn off the page and kept, as a chart's is.
+  const networkSvgOf=(held:{run:WorkflowRun; workflow:Workflow})=>(nodeId:string):string|null=>{
+    const output=held.run.outputs?.find(o=>o.nodeId===nodeId) as unknown as {kind?:string;graph?:import('./network-figure.js').NetworkFigure}|undefined;
+    const node=held.workflow.nodes.find((n):n is WorkflowNode<'network_output'>=>n.id===nodeId&&n.type==='network_output');
+    if(output?.kind!=='network'||!output.graph||!node)return null;
+    const form=node.params.form??'node-link',key=`${held.run.runId}:${nodeId}:${form}`,drawn=notesNetworkSvg.get(key);
+    if(drawn!==undefined)return drawn||null;
+    notesNetworkSvg.set(key,'<p class="muted">Drawing the network\u2026</p>');
+    void import('./network-vega.js').then(({networkVegaSvg})=>networkVegaSvg(output.graph!,{title:node.params.label||'Network',form}))
+      .then(svg=>{notesNetworkSvg.set(key,svg);refreshNotesIfOpen();},
+        error=>{notesNetworkSvg.set(key,'');console.error(error);refreshNotesIfOpen();});
+    return notesNetworkSvg.get(key)!;
+  };
   const mapSvgOf=(held:{run:WorkflowRun; workflow:Workflow}|undefined)=>(nodeId:string)=>{
     if(!held)return null;
     const output=held.run.outputs?.find(o=>o.nodeId===nodeId);
@@ -5603,7 +5614,7 @@ function renderNotesView(){
     if(note.kind!=='machined'&&note.kind!=='derived')return undefined;
     const key='workflowKey' in note&&note.workflowKey?note.workflowKey:storageKey(workflow);
     const held=heldFor(key);
-    return figureFor(id,held?{...held.run,mapSvg:mapSvgOf(held),chartSvg:chartSvgOf(held),presentationOf:presentationIn(appliedWorkflow(key,held))}:undefined,esc)||undefined;
+    return figureFor(id,held?{...held.run,mapSvg:mapSvgOf(held),chartSvg:chartSvgOf(held),networkSvg:networkSvgOf(held),presentationOf:presentationIn(appliedWorkflow(key,held))}:undefined,esc)||undefined;
   };
   // WHAT A FIGURE IS, for the gallery (the practitioner, 2026-12-06: "It lacks the name and type of chart"): a chart's
   // label and the form Draw names; a map's label and Map. As the step that drew it says, from the workflow it ran.
@@ -5613,6 +5624,7 @@ function renderNotesView(){
     const held=heldFor('workflowKey' in note&&note.workflowKey?note.workflowKey:storageKey(workflow));
     const node=held?.workflow.nodes.find(n=>n.id===id);
     if(node?.type==='map_output')return {name:node.params.label||'Map',type:'Map'};
+    if(node?.type==='network_output')return {name:node.params.label||'Network',type:networkFormName(node.params.form)};
     if(node?.type!=='chart_output')return undefined;
     const from=held!.workflow.edges.find(e=>e.to===id)?.from;
     const series=held!.workflow.nodes.find(n=>n.id===from)?.type==='case_series';

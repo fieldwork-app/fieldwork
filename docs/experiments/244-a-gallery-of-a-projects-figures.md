@@ -1,6 +1,6 @@
 # 244 · A gallery of a project's figures
 
-_Created 2026-12-06 · Updated 2026-12-06_
+_Created 2026-12-06 · Updated 2026-12-07_
 
 **Status:** tried. A new product of the record in [202](202-one-record-several-products.md), built in 0.218. It was tried
 on South London, and then on all 16 worked examples in one tab (2026-12-06). Visual inputs were added and tested. Which
@@ -282,14 +282,16 @@ group's mean beside each row, a residual, the first *n* by a value, the largest 
 
 **Seen** in Chromium, served locally: the project imported, 27 workflows ran, Notes showed Figures 1 to 27, each
 captioned with its gallery example's title. Not seen in WebKit or on the published site. Three captions (Figures 6, 8 and
-26) read *"one panel for each of its columns"* where a single chart is drawn; not repaired.
+26) read *"one panel for each of its columns"* where a single chart is drawn; repaired in 0.219 from a failing test
+(`tests/chart-wide.test.mjs`): one column left of a wide file is drawn as bars, named by that column.
 
 **Each figure named, with its type** (the practitioner, of the gallery on Notes: *"It lacks the name and type of
 chart"*). Over each figure, its step's name and the form it is drawn as, as Draw names it (Chart 0.28.4,
 `tests/chart-proposals.test.mjs`, `tests/publication.test.mjs`). Naming the 27 found that a form drawing every row drawn
 from a case series (the Lasagna Plot's heat map) was named an epidemic curve: the run draws the heat map, and the name
-now follows the run. **Open:** the Inspector's Draw for a chart on a case series lists only the curve, the stacked curve
-and series together, so for that chart it still shows *Epidemic curve* while a heat map is drawn.
+now follows the run. The Inspector's Draw for a chart on a case series listed only the curve, the stacked curve and
+series together, so it showed *Epidemic curve* while a heat map was drawn, and applying the dialog unchanged made the
+chart a curve again; repaired in 0.219 from a failing test (`tests/draw-names-the-form-drawn.browser.mjs`).
 
 ## Marked for the gallery, and picked in it, 2026-12-06
 
@@ -355,6 +357,119 @@ table below to the bundles, so a change in an example fails the test until this 
 **Not decided:** which time a timeline orders by. The table says what each would have to work with. Five examples'
 event dates are unknown until their tables are fetched. They were not fetched, because fetching them would be a
 download, and none was asked for.
+
+## Two galleries, 2026-12-07
+
+**The purpose is to fill Chart's gaps.** The practitioner, on the count of 27: *"But that is the purpose of this gallery
+exercise, to fill Chart output gaps."* The gaps had been set out as a plan beside the gallery; they are its main line.
+Closing one is widget evolution, recorded in Chart's manual page History; this experiment records what the gallery
+shows of it.
+
+**Two galleries as a Venn diagram.** The practitioner: *"Think of Vega Lite and Fieldwork galleries as like a Venn
+diagram - there will be items common to both, there will be fieldwork only and the ones from Vega Lite we do not have in
+fieldwork."* Three regions, counted from [the inventory](../audits/chart-gallery-inventory.md) as of 0.219's opening:
+
+| Region | What is in it | Count |
+| --- | --- | --- |
+| In both | a Vega-Lite example Fieldwork reproduces | 27 reproduced; 2 more Chart draws, waiting for data; the map examples Map draws, once their workflows are built |
+| Fieldwork only | Fieldwork's figures the Vega-Lite gallery has no example of | not yet counted |
+| Vega-Lite only | the gaps | 112, one by choice (a second axis); 33 interactive examples are counted apart |
+
+A gap closed moves an example from Vega-Lite only to in both, which is how progress is counted. Fieldwork only is not a
+gap: it is what public-health work draws that a general chart gallery does not show.
+
+**Maps and networks join the gallery** (the practitioner: *"And let's include some of our maps from worked examples"*;
+*"We should also include Network outputs"*). Map draws most of the gallery's map examples, which belong in both once
+built from a worked example's map. Network draws on an interactive canvas and has no still figure for the Notes, a
+draft or a gallery; it gains one drawn from its two tables, and a gallery mark beside chart, map and picture. The
+Vega-Lite gallery has no network example, so Network's figures are Fieldwork only.
+
+**Gaps ranked by evidence.** The practitioner: *"For those in Vega Lite not in Fieldwork we can prioritize which gaps to
+add, those that have clearly public health value based on existing evidence."* This replaces an order proposed the same
+day by surveillance use, which was a judgement, not evidence. Each Vega-Lite-only example is to carry its evidence, open
+and cited, or *none found*; examples with clear evidence are built first, and the rest stay recorded. The evidence,
+read the same day from CDC's *Principles of Epidemiology* (Lesson 4), the CDC Field Epidemiology Manual, *The
+Epidemiologist R Handbook* and open papers, is in [the inventory](../audits/chart-gallery-inventory.md). About 45 of the
+gaps have clear evidence; the strongest is an alert threshold on an epidemic curve. Found with it: the two CDC sources
+disagree on pie, grouped and stacked bars, which the Field Epidemiology Manual advises against, and Chart already draws a
+stacked epidemic curve. WHO's and ECDC's own guidance was not read: it is in PDFs, each a download not yet asked for.
+
+**First family, in 0.219**, as the evidence leaves it: a line at a stated value or at the mean, with the bars past it
+marked (`layer_bar_annotations`, `layer_precipitation_mean`); labelled shaded periods behind any time axis
+(`layer_falkensee`); and a moving average and a trend line under the values (`layer_line_rolling_mean_point_raw`,
+`layer_line_mean_point_raw`), named in the same Field Epidemiology Manual list as the reference lines. Proposed before
+the evidence and set aside by it: each bar's value written on it (`layer_bar_fruit`, none found) and a row's two ends
+joined (`layer_ranged_dot`, none found).
+
+**IDSR read, later on 2026-12-07.** The practitioner approved the three downloads; what they add is in
+[the inventory](../audits/chart-gallery-inventory.md#idsr-guidance-read-2026-12-07). WHO AFRO's training course asks
+for the alert and epidemic thresholds drawn as horizontal lines on the weekly graph, so the first family's line is
+taught directly. It also adds a need the CDC sources did not raise: a threshold can change by week (malaria: the median
+and third quartile of the past five years), so the line must be able to follow a column, not only a stated value.
+Significant events are marked with arrows on the epidemic curve, as dated points rather than periods.
+
+**First family built, 2026-12-07** (Chart 0.29.0, not yet released): a line across the chart at a value, the mean or
+the median, the bars above it coloured; labelled periods shaded behind any dated chart; a moving average or the mean
+of each week, month or year through the values. Five gallery examples now draw, each a workflow in the charts example
+on a worked example's own data: `layer_bar_annotations` and `layer_line_rolling_mean_point_raw` on MERS,
+`layer_precipitation_mean` and `layer_falkensee` on the syndromic surveillance example (its seeded outbreak and measles
+cluster as the periods), `layer_line_mean_point_raw` on MERS onsets. Found on the way: a layer over a chart whose
+labels do not sort as its dates re-sorted the bars (latent; Fieldwork's own labels sort correctly), and a series
+legend cut *gastrointestinal* short; both repaired from failing tests. Not built: a threshold that changes by week on
+a single chart, which series together already draw as a dashed series.
+
+**More than 100 bars, 2026-12-07.** The practitioner: *"Increase bar limit."* The cap went, and the time to draw was
+measured instead: Vega in Node, median of three, daily bars with and without a 7-day moving average. 100 bars took
+13 ms; 183 (six months) 9 ms; 365, 14 ms; 1,000, 24 ms; 2,000, 31 ms; 5,000, the most Cases by period makes, 83 ms
+(90 ms with the average). Removing the cap uncovered a second one: past about 1,000 bars Vega-Lite overflowed the
+stack, because the bars' order was passed as a sort list, which it compiles into one expression as long as the list.
+The order now comes from the scale's domain; repaired from a failing test. Not measured: the browser's own drawing
+and the page's response with several such charts; and at 5,000 bars in a 560-pixel chart each bar is a tenth of a
+pixel wide, which draws but cannot be read bar by bar. Also found on the way, and repaired: under a weekly curve
+every label was cut to *Week beginning …*, so the dates could not be read. The date now goes under the bar and
+*week beginning* into the axis title once; the tooltip and the table keep the whole label.
+
+**Maps in the gallery, 2026-12-07.** Six of Vega-Lite's map examples are in the charts example as figures 33 to 38,
+each a worked example's own map, drawn by Map and not changed: `geo_choropleth` (Nigeria's DTP1 coverage),
+`geo_circle` (the MERS hospitals), `geo_layer` (Oswego's church), `geo_rule` (landings across Lake Albert),
+`geo_repeat` (Bunia's streets by source) and `geo_line` (the Albert Nile). Run from the Notes tab in Chromium, all 38
+workflows ran and the gallery showed 38 figures. Found on the way: **Run workflows** skipped a network built from a
+line layer, taking it to be waiting for a download (repaired from a failing test); the census example's Rwanda map,
+first choice for `geo_repeat`, cannot be built outside a browser because its raster windows live in the browser's
+storage; and at half width a map's legend and source lines print smaller still than a chart's. Bunia's figure also
+carries two legends, swatches under its panels and a key of pale dots that do not match them, which is Map's and is
+open.
+
+**Networks in the gallery, 2026-12-07.** The open-access example's two networks are figures 39 and 40 of the charts
+example, Fieldwork's only, as Vega-Lite's gallery has no network: the countries whose authors publish together (195
+nodes, 5,130 links) and who writes together in Eurosurveillance (2,472 nodes, 26,007 links). Run from the Notes tab in
+Chromium, all 40 workflows ran and the gallery showed 40 figures. Two things stood in the way. Network wrote no note,
+so the Notes held nothing for it; it now writes one in Results, as a transmission tree does. And its canvas could not
+be printed; it is now also drawn as an SVG from the same two tables, nodes sized by degree as on the canvas, names at
+14 px most linked first where one fits (46 of 195 countries, 53 of 2,472 authors). Both repaired from failing tests.
+Found on the way: the charts example carried the open-access literature search, 63 MB as text, once for each network,
+because its build wrote workflows without the digests Fieldwork gives a held payload when it saves; written through
+Fieldwork's own project export with those digests, the search is kept once and the file is 16.5 MB, not 33.1 MB. Not
+established: whether a picture of 2,472 nodes at half width says anything a reader can use (its names print smaller
+than 14 px there, as a map's do), and the co-authors' picture is 1.5 MB of SVG. Network's Configure…, built the same day at
+the practitioner's word (*"Build the configure dialog for network"*), chooses where its note goes, previewed with the
+picture.
+
+**A network as a Vega specification, 2026-12-07.** The practitioner: *"Is it possible for network visualization to be
+configured like Vega lite with declarative JSON?"*, then, of the answer, *"0.219"*. Vega, not Vega-Lite: Vega-Lite has
+no link path and no label placement. Network's figure in the Notes, a draft and a gallery is now drawn from a Vega
+specification, which its receipt records with the data named and not copied; the SVG built by hand earlier the same day
+is gone, so one specification draws it. With it, two forms Cytoscape does not draw: an adjacency matrix and an arc
+diagram, both ordered by connected group, then degree, then name, and both needing no positions. Results keeps
+Cytoscape's canvas for nodes and links and draws the other two from the specification. Measured in Chromium, median of
+three: the countries (195 nodes, 5,130 links) in 51 ms as nodes and links, 52 ms as a matrix, 68 ms as arcs; the
+co-authors (2,472 nodes, 26,007 links) in 208, 171 and 295 ms; their SVGs are 0.9 and 5.0 MB as nodes and links. Vega
+places names most linked first where they fit: 47 of 195 countries and 24 of 2,472 authors. Found on the way: Vega's
+label placement measures text on a canvas, so outside a browser it places none and prints every name; Vega's own arc
+shape bent some links below the line, so each arc is drawn as a half-circle; a name map written into the matrix's
+axis expression would have grown with the nodes, so names come from a scale; and Results shrank the figure to its box,
+printing 14 px names at about 9, so it now keeps its size and scrolls. Not established: arcs carry no arrow, so a
+directed network's direction is read from the matrix or the canvas; two names in the arc diagram can touch.
 
 ## What would close it
 

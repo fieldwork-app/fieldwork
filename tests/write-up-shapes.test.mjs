@@ -161,7 +161,7 @@ test('each output widget declares its default section in the ontology, and the a
   const ttl=readFileSync(new URL('../ontology/widgets.ttl',import.meta.url),'utf8');
   for(const [type,section] of Object.entries(DEFAULT_FIGURE_SECTIONS)){
     const block=ttl.split('\n<urn:').find(b=>b.startsWith(`fieldwork:widget:${type}>`));
-    assert.match(block,new RegExp(`fw:defaultFigureSection "${section}"\\.$`));
+    assert.match(block.trimEnd(),new RegExp(`fw:defaultFigureSection "${section}"\\.$`)); // the last block ends the file
     assert.equal(figureSection({},type),section);
   }
   assert.equal(figureSection({section:'Introduction'},'map_output'),'Introduction');

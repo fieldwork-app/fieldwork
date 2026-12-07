@@ -7,6 +7,17 @@ import {fileKeyColumns} from './data-table.js';
 import {dataTableMarkup} from './data-table-ui.js';
 import {PREVIEW_ROWS} from './long-tables.js';
 import {NETWORK_DEFAULTS,shapeAsNetwork,type NetworkSettings} from './network-shape.js';
+import type {WorkflowRun} from './results.js';
+import type {NetworkFigure} from './network-figure.js';
+import {networkVegaSvg} from './network-vega.js';
+import {NETWORK_FORMS,unplacedReason,type NetworkForm} from './network-forms.js';
+import {DEFAULT_FIGURE_SECTIONS,figureSection,inWriteUp,type FigureSection} from './notes.js';
+
+/** NETWORK'S KIT: the step kit, with the last run and the write-up control the application draws for every output. */
+export interface NetworkKit extends StepKit {
+  result:()=>WorkflowRun|undefined;
+  writeUpSelect:(n:WorkflowNode)=>string;
+}
 
 const configure='<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>';
 const result=(k:StepKit,id:string,otherwise:string)=>{const why=k.unfinished(id),method=k.method(id);
@@ -117,12 +128,56 @@ export const shapeInspector:OwnInspector<'shape_table_as_network'>={
     const node=k.workflow().nodes.find(x=>x.id===n.id);if(node?.type==='shape_table_as_network')openShapeConfig(k,node as WorkflowNode<'shape_table_as_network'>);});},
 };
 
+/** NETWORK'S SETTINGS IN ONE SENTENCE: what it draws, and where its note goes in the write-up. */
+export function networkSettingsSentence(p:{section?:string;form?:NetworkForm}):string{
+  return (p.form==='matrix'?'Draws an adjacency matrix: a cell for each link, the nodes in order of connected group, then degree. '
+      :p.form==='arc'?'Draws an arc diagram: the nodes along a line in order of connected group, then degree, each link an arc. '
+      :'Draws each node where the nodes table places it, sized by its degree, and each link between the nodes it names. ')
+    +(inWriteUp(p)?`Its note goes in the write-up under ${figureSection(p,'network_output')}.`
+      :'It is left out of the write-up, and still drawn in the Results tab.');
+}
+
+/** NETWORK'S CONFIGURE… (the practitioner, 2026-12-07: "Build the configure dialog for network"): where its note goes in
+ *  the write-up, as Chart, Table and Map choose it, previewed with the still picture the Notes and a gallery show. */
+function openNetworkConfig(k:NetworkKit,node:WorkflowNode<'network_output'>){
+  const esc=k.esc,name=node.params.label||k.title('network_output');
+  const ran=k.result()?.outputs?.find(o=>o.nodeId===node.id) as unknown as {kind?:string;graph?:NetworkFigure}|undefined;
+  const graph=ran?.kind==='network'?ran.graph:undefined;
+  type Draft={section?:string;form?:NetworkForm};
+  openConfigDialog<Draft>({id:'network-config',widget:k.title('network_output'),step:name,
+    draft:{...(node.params.section?{section:node.params.section}:{}),...(node.params.form?{form:node.params.form}:{})},
+    sections:d=>({settings:`<fieldset class="field"><legend class="field-label">Drawn as</legend>`
+        +NETWORK_FORMS.map(f=>`<label class="radio-row"><input type="radio" name="network-form" value="${f.form}"${f.form===(d.form??'node-link')?' checked':''}> ${esc(f.label)}</label>`).join('')
+        +'</fieldset>'
+        +k.writeUpSelect({...node,params:{...node.params,section:d.section}} as WorkflowNode),
+      preview:graph?'<div id="network-config-preview" class="network-config-preview"><p class="muted">Drawing the network\u2026</p></div>'
+        +'<p class="muted">The last run, drawn as chosen above. Apply keeps it; nothing is run again.</p>'
+        :'<p>Run the workflow once to see the network.</p>'}),
+    wire:(root,d,redraw)=>{
+      root.querySelector<HTMLSelectElement>('#output-section')?.addEventListener('change',e=>{
+        const chosen=(e.target as HTMLSelectElement).value as FigureSection|'none';
+        if(chosen===DEFAULT_FIGURE_SECTIONS.network_output)delete d.section;else d.section=chosen;});
+      root.querySelectorAll<HTMLInputElement>('input[name="network-form"]').forEach(el=>el.addEventListener('change',()=>{
+        if(el.value==='node-link')delete d.form;else d.form=el.value as NetworkForm;redraw();}));
+      const host=root.querySelector<HTMLElement>('#network-config-preview');
+      // A placed network needs x and y; a matrix and an arc diagram do not, and a nodes table without them is drawn so.
+      const unplaced=graph?unplacedReason(graph.tables?.nodes?.keys??[],d.form):undefined;
+      if(host&&unplaced){host.textContent=unplaced;return;}
+      if(host&&graph)void networkVegaSvg(graph,{title:name,form:d.form??'node-link'})
+        .then(svg=>{if(host.isConnected)host.innerHTML=svg;},e=>{if(host.isConnected)host.textContent=`The preview could not be drawn: ${e instanceof Error?e.message:String(e)}`;});
+    },
+    apply:d=>{k.keep(w=>{const t=w.nodes.find(x=>x.id===node.id);if(t?.type!=='network_output')return;
+      if(d.section)t.params.section=d.section;else delete t.params.section;
+      if(d.form)t.params.form=d.form;else delete t.params.form;});},
+  },esc);
+}
+
 export const networkFigureInspector:OwnInspector<'network_output'>={
   markup:(n,kit)=>{const k=kit as StepKit;
     return kit.section('Name',kit.name('network-label',n.params.label||k.title('network_output')))
       +kit.section('Inputs',kit.inputs(n,{nodes:'Shape as a network, giving the nodes',links:'Shape as a network, giving the links'}))
-      +kit.section('Settings','<p class="standard-sentence">Draws each node where the nodes table places it, sized by its degree, '
-        +'and each link between the nodes it names.</p>')
+      +kit.section('Settings',`<p id="network-settings-sentence" class="standard-sentence">${kit.esc(networkSettingsSentence(n.params))}</p>`+configure)
       +kit.section('Result',result(k,n.id,'Not run yet.'));},
-  wire:()=>{},
+  wire:(n,kit,root)=>{const k=kit as NetworkKit;root.querySelector('#configure-step')?.addEventListener('click',()=>{
+    const node=k.workflow().nodes.find(x=>x.id===n.id);if(node?.type==='network_output')openNetworkConfig(k,node as WorkflowNode<'network_output'>);});},
 };

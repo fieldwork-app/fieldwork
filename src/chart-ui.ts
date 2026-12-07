@@ -16,7 +16,7 @@ import {proposeChartForms,proposalOrder,chartFormOf,type ChartForm,type ChartPro
 import {scalesOf,declaredUpstream} from './column-metadata.js';
 import {orderOf} from './select-rows.js';
 import {TYPES} from './core.js';
-import {isPointForm,formChart,suggestedSettings,SHADE_RAMPS,type PointForm,type PointSettings,type ShadeRamp} from './chart-points.js';
+import {isPointForm,pointProposals,formChart,suggestedSettings,SHADE_RAMPS,type PointForm,type PointSettings,type ShadeRamp} from './chart-points.js';
 /** THE MELT'S KEY, WHERE THE TABLE CAME FROM A WIDE FILE (2026-11-30, the pickers' group B): the step that read the file
  *  states it, or the last run's table carries it. Undefined for a table read long. */
 function meltKeyOf(kit:{result:()=>unknown},up:WorkflowNode|undefined):string|undefined{
@@ -117,6 +117,74 @@ function markedDatesControls(kit:ChartKit,nodeId:string,draft:WorkflowNode<'char
     +`<button type="button" class="button small" id="chart-mark-add">+ Add a date</button>`
     +`<small>A line at each date, with its label, over the chart and in its figure, as the enhanced renderer draws it; the classic bars do not.${range==='later'?' The dates the chart covers are known after a run.':''}</small></div>`;
 }
+/** The line across the chart, said in the step's summary. */
+const levelSaid=(p:WorkflowNode<'chart_output'>['params']):string=>{const l=p.level;if(!l)return '';
+  const where=l.at==='value'?(l.value!==undefined&&Number.isFinite(l.value)?`at ${l.value}`:''):`at the ${l.at}`;
+  if(!where)return '';
+  return `, a dashed line ${where}${l.label?` labelled \u201c${l.label}\u201d`:''}${l.markPast?', the bars above it coloured':''}`;};
+const trendSaid=(p:WorkflowNode<'chart_output'>['params']):string=>{const t=p.trend;if(!t)return '';
+  return t.kind==='moving'?`, a ${t.periods}-bar ${t.centred?'centred ':''}moving average`:`, the mean of each ${t.unit}`;};
+/** A LINE ACROSS THE BARS (experiment 244, 2026-12-07): at a value the practitioner states, such as an alert threshold, or
+ *  at the mean or median of the bars; labelled, and the bars above it coloured where asked. One chart only: panels carry
+ *  their own lines, and series together draw a threshold that changes by period as a dashed series. */
+export const levelApplies=(p:WorkflowNode<'chart_output'>['params'],interval:boolean):boolean=>
+  !interval&&(!p.figure||p.figure==='bars')&&!p.panelsBy&&!p.panelColumns?.length&&chartRenderer(p)==='vega-lite';
+function levelControls(draft:WorkflowNode<'chart_output'>['params']):string{
+  const l=draft.level,at=l?.at??'';
+  const colourNote=draft.colorByCategory?' Not while each bar has its own colour.':draft.mark==='line'?' Not on a line.':'';
+  return `<div class="config-group"><span class="inspector-section">A line across the chart</span>`
+    +`<div class="field"><label class="field-label" for="chart-level-at">Line</label><select id="chart-level-at">`
+    +([['','None'],['value','At a value I give'],['mean','At the mean of the bars'],['median','At the median of the bars']] as const)
+      .map(([v,t])=>`<option value="${v}" ${at===v?'selected':''}>${t}</option>`).join('')+`</select></div>`
+    +(at==='value'?`<div class="field"><label class="field-label" for="chart-level-value">Value</label>`
+      +`<input id="chart-level-value" type="number" step="any" value="${l?.value!==undefined&&Number.isFinite(l.value)?esc(String(l.value)):''}" placeholder="for example 8"></div>`:'')
+    +(at?`<div class="field"><label class="field-label" for="chart-level-label">Label, in your words</label>`
+      +`<input id="chart-level-label" maxlength="80" value="${esc(l?.label??'')}" placeholder="${at==='value'?'for example Alert threshold':'Left empty, it names the '+at+' and its value'}"></div>`
+      +`<label class="check"><input type="checkbox" id="chart-level-past" ${l?.markPast?'checked':''} ${colourNote?'disabled':''}> Colour the bars above the line</label>`
+      +`<small>A dashed line with its label. Coloured bars are also named in a legend.${colourNote}</small>`:'')
+    +`</div>`;
+}
+/** THE DATES A CHART'S BARS OR PANELS RUN OVER, for its periods: a bin dated by its key or, failing that, its label (a
+ *  panel's key is not a date, its label is). Else as for marked dates. */
+function periodsRange(kit:ChartKit,nodeId:string):{first:string;last:string}|null|'later'{
+  const bins=(kit.result()?.outputs.find(o=>o.nodeId===nodeId) as {chart?:{bins:{key:string;label:string}[]}}|undefined)?.chart?.bins;
+  if(bins?.length){const at=(t:string)=>/\d{4}-\d{2}(-\d{2})?/.exec(t)?.[0];
+    const dates=bins.map(b=>at(b.key)??at(b.label));if(dates.some(d=>!d))return null;
+    const pad=(k:string)=>k.length===7?`${k}-01`:k;const sorted=dates.map(d=>pad(d!)).sort();return {first:sorted[0]!,last:sorted.at(-1)!};}
+  return datedRange(kit,nodeId);
+}
+/** SHADED PERIODS (experiment 244, 2026-12-07): each a first and last day and the practitioner's own label, behind bars, a
+ *  curve, series, stacked bars or panels whose axis is dates. */
+function periodsControls(kit:ChartKit,nodeId:string,draft:WorkflowNode<'chart_output'>['params']):string{
+  const range=periodsRange(kit,nodeId);
+  if(!range)return '';
+  const bounds=range==='later'?'':` min="${esc(range.first)}" max="${esc(range.last)}"`;
+  const periods=draft.periods??[];
+  return `<div class="config-group"><span class="inspector-section">Shaded periods</span>`
+    +periods.map((p,i)=>`<div class="field"><label class="field-label" for="chart-period-from-${i}">From</label>`
+      +`<input id="chart-period-from-${i}" type="date" data-period-from="${i}" value="${esc(p.from)}"${bounds}>`
+      +`<label class="field-label" for="chart-period-to-${i}">To</label>`
+      +`<input id="chart-period-to-${i}" type="date" data-period-to="${i}" value="${esc(p.to)}"${bounds}>`
+      +`<label class="field-label" for="chart-period-label-${i}">Label, in your words</label>`
+      +`<input id="chart-period-label-${i}" data-period-label="${i}" maxlength="80" value="${esc(p.label)}" placeholder="for example School holiday">`
+      +`<button type="button" class="button small danger" data-period-remove="${i}">Remove</button></div>`).join('')
+    +`<button type="button" class="button small" id="chart-period-add">+ Add a period</button>`
+    +`<small>Shaded behind the chart, both days included, with its label. An empty From or To runs to the chart's edge.${range==='later'?' The dates the chart covers are known after a run.':''}</small></div>`;
+}
+/** A LINE THROUGH THE VALUES (experiment 244, 2026-12-07): a moving average, or the mean of each week, month or year, over a
+ *  chart whose bars are dates. */
+function trendControls(draft:WorkflowNode<'chart_output'>['params']):string{
+  const t=draft.trend,chosen=!t?'':t.kind==='moving'?'moving':`mean-by-${t.unit}`;
+  return `<div class="config-group"><span class="inspector-section">A line through the values</span>`
+    +`<div class="field"><label class="field-label" for="chart-trend">Line</label><select id="chart-trend">`
+    +([['','None'],['moving','A moving average'],['mean-by-week','The mean of each week'],['mean-by-month','The mean of each month'],['mean-by-year','The mean of each year']] as const)
+      .map(([v,txt])=>`<option value="${v}" ${chosen===v?'selected':''}>${txt}</option>`).join('')+`</select></div>`
+    +(t?.kind==='moving'?`<div class="field"><label class="field-label" for="chart-trend-periods">Over how many bars</label>`
+      +`<input id="chart-trend-periods" type="number" min="2" step="1" value="${esc(String(t.periods))}"></div>`
+      +`<label class="check"><input type="checkbox" id="chart-trend-centred" ${t.centred?'checked':''}> Centred on each bar, not over the bars before it</label>`:'')
+    +(t?`<small>A dark line over the chart, named at its end.${t.kind==='moving'?' Not drawn where its bars run off the chart.':''}</small>`:'')
+    +`</div>`;
+}
 function chartTableControls(kit:ChartKit,n:WorkflowNode<'chart_output'>):string{
   let out='';
       // WHICH COLUMN, only where there is a choice to make. A rate keys on `group` alone, so
@@ -151,12 +219,6 @@ function chartTableControls(kit:ChartKit,n:WorkflowNode<'chart_output'>):string{
               +`<select id="chart-panel-mark-${esc(panel)}" data-panel-mark="${esc(panel)}"><option value="">Automatic</option>`
               +`<option value="bar" ${p.panelMarks?.[panel]==='bar'?'selected':''}>Bars</option>`
               +`<option value="line" ${p.panelMarks?.[panel]==='line'?'selected':''}>Line</option></select></div>`).join('')
-              +(temporal
-                ?`<div class="field"><span class="inspector-section">Shade a period</span>`
-                  +`<label class="field-label" for="chart-shade-from">From</label><input id="chart-shade-from" type="date" data-chart-shade="from" min="${esc(sorted[0]??'')}" max="${esc(sorted.at(-1)??'')}" value="${esc(p.shade?.from??'')}">`
-                  +`<label class="field-label" for="chart-shade-to">To</label><input id="chart-shade-to" type="date" data-chart-shade="to" min="${esc(sorted[0]??'')}" max="${esc(sorted.at(-1)??'')}" value="${esc(p.shade?.to??'')}">`
-                  +`<small>Shaded behind every panel, both days included. Leave both empty for none.</small></div>`
-                :'')
             :'')
           // OR ONE PANEL PER COLUMN (2026-11-15): several number columns of the table, each on its own scale along the
           // same axis, and a dashed line at a stated value in any of them (p = 0.05 on a p-value).
@@ -191,10 +253,11 @@ export function chartSentence(kit:ChartKit,n:WorkflowNode<'chart_output'>):strin
   if(p.figure==='tree')return p.tree?.id&&p.tree.parent&&p.tree.date
     ?`Draws who infected whom in ${source} as chains over time: each case at its ${p.tree.date}, joined to the case named in ${p.tree.parent}.`
     :`Draws who infected whom in ${source} as chains over time. Name the case, infector and date columns in Configure\u2026`;
-  const marked=p.markedDates?.length?`, marking ${p.markedDates.map(m=>`${m.label||m.date} on ${m.date}`).join('; ')}`:'';
+  const marked=(p.markedDates?.length?`, marking ${p.markedDates.map(m=>`${m.label||m.date} on ${m.date}`).join('; ')}`:'')
+    +(p.periods?.length?`, shading ${p.periods.map(x=>`${x.label||'a period'} from ${x.from||'the start'} to ${x.to||'the end'}`).join('; ')}`:'');
   if(p.figure==='series'){const drawn=Object.entries(p.seriesMarks??{}).filter(([,m])=>m).map(([v,m])=>`${v} as ${m==='bar'?'bars':m==='dashed'?'a dashed line':'a line'}`);
     return `Draws ${source} as series together on one scale${p.panelsBy?`, one per ${p.panelsBy}`:''}${drawn.length?`: ${drawn.join(', ')}`:''}`
-      +`${p.signals?.from&&p.signals.on?`, a triangle on ${p.signals.on} where ${p.signals.from} is 1`:''}${p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:''}.`;}
+      +`${p.signals?.from&&p.signals.on?`, a triangle on ${p.signals.on} where ${p.signals.from} is 1`:''}${marked}${p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:''}.`;}
   if(isPointForm(p.figure)){const s=p.points??{},picked=s.pickBy?`; a ${s.pickBy} can be picked out`:'';
     return (p.figure==='dots'?`Draws every row of ${source} as a dot${s.along?` along ${s.along}`:''}${s.colourBy?`, one colour for each ${s.colourBy}`:''}`
       :p.figure==='strip'?`Draws the range of each ${s.rows??'row'} in ${source}, a mark for each value, ordered by its median`
@@ -206,7 +269,7 @@ export function chartSentence(kit:ChartKit,n:WorkflowNode<'chart_output'>):strin
   if(p.figure==='pyramid')return p.panelsBy
     ?`Draws ${source} as a population pyramid: ${p.keyColumn||'each band'} up the middle, the two groups of ${p.panelsBy} back to back.`
     :`Draws ${source} as a population pyramid. Name the column whose two groups sit back to back in Configure\u2026`;
-  return `Draws ${source} as ${chartRenderer(p)==='vega-lite'&&p.mark==='point'?'dots':chartRenderer(p)==='vega-lite'&&p.mark==='line'?'a line':'bars'}${p.panelsBy?`, one panel per ${p.panelsBy}`:p.panelColumns?.length?`, one panel each for ${p.panelColumns.join(' and ')}`:''}${Object.entries(p.panelLines??{}).map(([c,l])=>`, a dashed line at ${l.value} on ${c}`).join('')}${marked}${p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:''}.`;
+  return `Draws ${source} as ${chartRenderer(p)==='vega-lite'&&p.mark==='point'?'dots':chartRenderer(p)==='vega-lite'&&p.mark==='line'?'a line':'bars'}${p.panelsBy?`, one panel per ${p.panelsBy}`:p.panelColumns?.length?`, one panel each for ${p.panelColumns.join(' and ')}`:''}${Object.entries(p.panelLines??{}).map(([c,l])=>`, a dashed line at ${l.value} on ${c}`).join('')}${levelSaid(p)}${trendSaid(p)}${marked}${p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:''}.`;
 }
 
 
@@ -227,10 +290,13 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
   const declaredScales=scalesOf(declaredUpstream(kit.workflow().nodes,kit.workflow().edges,nodeId));
   const proposals=curve?proposeChartForms({kind:'series',splitBy:(upstream as WorkflowNode<'case_series'>).params.splitBy})
     :arrivedTable?proposeChartForms({kind:'table',table:arrivedTable,scales:declaredScales}):null;
-  const formValue=(f:ChartForm)=>curve?(f==='stacked'||f==='series'?f:''):f;
+  const formValue=(f:ChartForm)=>curve?(f==='stacked'||f==='series'||isPointForm(f)?f:''):f;
   const drawField=(draft:WorkflowNode<'chart_output'>['params'])=>{
     const chosen:ChartForm=chartFormOf(draft,curve);
-    const listed=proposals??proposeChartForms(curve?{kind:'series'}:{kind:'table',table:{keys:[],rows:[]}});
+    // A SERIES DRAWN AS A POINT FORM (0.219): the charts example's Lasagna Plot is a heat map of a series. The list for a
+    // series offered only the curves, so none was selected and Draw showed "Epidemic curve" over a heat map.
+    const pointChosen=curve&&isPointForm(chosen)?pointProposals(arrivedTable??{keys:[],rows:[]}).filter(p=>p.form===chosen):[];
+    const listed=[...(proposals??proposeChartForms(curve?{kind:'series'}:{kind:'table',table:{keys:[],rows:[]}})),...pointChosen];
     const option=(p:ChartProposal)=>`<option value="${formValue(p.form)}" ${p.form===chosen?'selected':''}>${esc(p.question)} ${esc(p.name)}</option>`;
     const ordered=proposalOrder(listed),fit=ordered.filter(p=>p.fits),rest=ordered.filter(p=>!p.fits);
     const said=listed.find(p=>p.form===chosen);
@@ -288,7 +354,9 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
     ...(ran?.keys??[]),
     ...Object.keys(kit.upstreamKeyValues(node,new Set(),'records')??{})])].filter(c=>c!==made):[];
   openConfigDialog<Draft>({
-    id:'chart-config',widget:'Chart',step:node.params.label||TYPES.chart_output.title,draft:structuredClone(node.params),
+    // AN OLD SHADE OPENS AS ONE PERIOD WITH NO LABEL (2026-12-07), and is written back as a period.
+    id:'chart-config',widget:'Chart',step:node.params.label||TYPES.chart_output.title,draft:(()=>{const d=structuredClone(node.params);
+      if(d.shade){if(!d.periods&&(d.shade.from||d.shade.to))d.periods=[{from:d.shade.from,to:d.shade.to,label:''}];delete d.shade;}return d;})(),
     sections:draft=>{
       const shown={...node,params:draft} as WorkflowNode<'chart_output'>;
       const tree=draft.figure==='tree';
@@ -314,7 +382,10 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
             +(curve?`<div class="field"><label class="field-label" for="series-orientation">Bars</label>`
               +`<select id="series-orientation"><option value="vertical" ${chartOrientation(draft)==='vertical'?'selected':''}>Vertical \u00b7 periods along the bottom</option>`
               +`<option value="horizontal" ${chartOrientation(draft)==='horizontal'?'selected':''}>Horizontal \u00b7 periods down the side</option></select></div>`:'')
-            +markedDatesControls(kit,nodeId,draft))
+            +markedDatesControls(kit,nodeId,draft)
+            +periodsControls(kit,nodeId,draft)
+            +(levelApplies(draft,!!(kit.result()?.outputs.find(o=>o.nodeId===nodeId) as {chart?:{interval?:unknown}}|undefined)?.chart?.interval)
+              ?levelControls(draft)+(periodsRange(kit,nodeId)?trendControls(draft):''):''))
         // WHERE ITS FIGURE GOES IN THE WRITE-UP, set here as Map sets it (the Inspector audit, 2026-12-04, inspector-7).
         +kit.writeUpSelect(shown);
       // THE CHART ITSELF, AS IT WILL LOOK (the practitioner, 2026-11-13: "The ability to preview the Chart would be extremely
@@ -329,7 +400,7 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
         if(chosen===DEFAULT_FIGURE_SECTIONS.chart_output)delete draft.section;else draft.section=chosen;});
       const on=(selector:string,fn:(el:HTMLInputElement&HTMLSelectElement&HTMLTextAreaElement)=>void)=>
         root.querySelectorAll<HTMLInputElement&HTMLSelectElement&HTMLTextAreaElement>(selector).forEach(el=>el.addEventListener('change',()=>{fn(el);redraw();}));
-      on('#chart-series-figure',el=>{if(el.value==='stacked'||el.value==='series'){draft.figure=el.value;draft.renderer='vega-lite';}else delete draft.figure;});
+      on('#chart-series-figure',el=>{if(el.value==='stacked'||el.value==='series'||isPointForm(el.value)){draft.figure=el.value;draft.renderer='vega-lite';}else delete draft.figure;});
       on('#chart-figure',el=>{if(el.value==='tree'||el.value==='pyramid'||el.value==='series'){draft.figure=el.value;if(el.value!=='tree')draft.renderer='vega-lite';}
         // EVERY ROW A MARK (experiment 235): chosen with the columns that suit each role filled in, to change here.
         // Each form's own columns: switching from one to another fills the new one's afresh, since a range needs its rows
@@ -356,7 +427,7 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
       on('#chart-orientation',el=>{draft.orientation=el.value as 'horizontal'|'vertical';});
       on('#series-orientation',el=>{draft.orientation=el.value as 'horizontal'|'vertical';});
       on('#chart-key-column',el=>{if(el.value)draft.keyColumn=el.value;else delete draft.keyColumn;});
-      on('#chart-panels-by',el=>{if(el.value)draft.panelsBy=el.value;else{delete draft.panelsBy;delete draft.panelMarks;delete draft.shade;}});
+      on('#chart-panels-by',el=>{if(el.value)draft.panelsBy=el.value;else{delete draft.panelsBy;delete draft.panelMarks;}});
       on('[data-panel-mark]',el=>{const marks={...(draft.panelMarks||{})};if(el.value)marks[el.dataset.panelMark!]=el.value as 'bar'|'line';else delete marks[el.dataset.panelMark!];
         if(Object.keys(marks).length)draft.panelMarks=marks;else delete draft.panelMarks;});
       on('[data-panel-column]',el=>{const name=el.dataset.panelColumn!,held=new Set(draft.panelColumns??[]);
@@ -368,11 +439,29 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
         if(Object.keys(lines).length)draft.panelLines=lines;else delete draft.panelLines;});
       on('[data-panel-line-label]',el=>{const name=el.dataset.panelLineLabel!,at=draft.panelLines?.[name];
         if(at)draft.panelLines={...draft.panelLines,[name]:{...at,label:el.value.trim()}};});
-      on('[data-chart-shade]',el=>{const shade={from:'',to:'',...draft.shade,[el.dataset.chartShade!]:el.value};
-        if(shade.from||shade.to)draft.shade=shade;else delete draft.shade;});
+      // SHADED PERIODS: each a first and last day and a label; added and removed here, kept on Apply.
+      on('[data-period-from]',el=>{const at=Number(el.dataset.periodFrom),list=[...(draft.periods??[])];list[at]={...list[at]!,from:el.value};draft.periods=list;});
+      on('[data-period-to]',el=>{const at=Number(el.dataset.periodTo),list=[...(draft.periods??[])];list[at]={...list[at]!,to:el.value};draft.periods=list;});
+      on('[data-period-label]',el=>{const at=Number(el.dataset.periodLabel),list=[...(draft.periods??[])];list[at]={...list[at]!,label:el.value.trim()};draft.periods=list;});
+      root.querySelectorAll<HTMLButtonElement>('[data-period-remove]').forEach(b=>b.addEventListener('click',()=>{
+        const list=(draft.periods??[]).filter((_p,i)=>i!==Number(b.dataset.periodRemove));
+        if(list.length)draft.periods=list;else delete draft.periods;redraw();}));
+      root.querySelector<HTMLButtonElement>('#chart-period-add')?.addEventListener('click',()=>{
+        draft.periods=[...(draft.periods??[]),{from:'',to:'',label:''}];redraw();});
       on('#chart-log-scale',el=>{if(el.checked)delete draft.ratioScale;else draft.ratioScale='linear';});
       on('#chart-reference-line',el=>{if(el.checked)delete draft.referenceLine;else draft.referenceLine=false;});
       on('#chart-bar-order',el=>{draft.barOrder=el.value as BarOrder;});
+      // THE LINE ACROSS THE CHART: where it sits, its value, its label, and whether the bars above it are coloured.
+      on('#chart-level-at',el=>{if(!el.value){delete draft.level;return;}
+        draft.level={label:'',...draft.level,at:el.value as 'value'|'mean'|'median'};if(el.value!=='value')delete draft.level.value;});
+      on('#chart-level-value',el=>{if(!draft.level)return;const raw=el.value.trim();
+        if(raw===''||!Number.isFinite(Number(raw)))delete draft.level.value;else draft.level.value=Number(raw);});
+      on('#chart-level-label',el=>{if(draft.level)draft.level.label=el.value.trim();});
+      on('#chart-trend',el=>{const v=el.value;if(!v){delete draft.trend;return;}
+        draft.trend=v==='moving'?{kind:'moving',periods:draft.trend?.kind==='moving'?draft.trend.periods:7}:{kind:'mean-by',unit:v.replace('mean-by-','') as 'week'|'month'|'year'};});
+      on('#chart-trend-periods',el=>{const n=Math.floor(Number(el.value));if(draft.trend?.kind==='moving'&&n>=2)draft.trend={...draft.trend,periods:n};});
+      on('#chart-trend-centred',el=>{if(draft.trend?.kind==='moving'){const {centred:_,...rest}=draft.trend;draft.trend=el.checked?{...rest,centred:true}:rest;}});
+      on('#chart-level-past',el=>{if(draft.level){if(el.checked)draft.level.markPast=true;else delete draft.level.markPast;}});
       for(const [selector,key] of [['#chart-title','chartTitle'],['#chart-subtitle','subtitle'],['#chart-x-axis','xAxisTitle'],['#chart-y-axis','yAxisTitle'],['#chart-source-note','sourceNote']] as const)
         on(selector,el=>{draft[key]=el.value.trim();});
       on('#chart-legend',el=>{draft.colorByCategory=el.checked;});
@@ -394,6 +483,8 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
         w.nodes[index]={...w.nodes[index]!,type:'output',params:{label:params.label,view}} as never;});return;}
       // A date added and left empty is not kept: a marked date is a day.
       if(params.markedDates){params.markedDates=params.markedDates.filter(m=>/^\d{4}-\d{2}-\d{2}$/.test(m.date));if(!params.markedDates.length)delete params.markedDates;}
+      // A period added and left with neither day is not kept.
+      if(params.periods){params.periods=params.periods.filter(p=>p.from||p.to);if(!params.periods.length)delete params.periods;}
       kit.change(w=>{(w.nodes.find(x=>x.id===nodeId) as WorkflowNode<'chart_output'>).params=params;});
     },
   },esc);

@@ -814,7 +814,7 @@ export interface ParamsByType {
     coordinates?:{zone:number;hemisphere:'north'|'south'}};
   /** NETWORK (experiment 241): a nodes table and a links table drawn as nodes and links, each node where the nodes table
    *  places it. */
-  network_output:{label:string;chartTitle?:string};
+  network_output:{label:string;chartTitle?:string;section?:string;form?:import('./network-forms.js').NetworkForm};
   chart_output:{label:string; section?:import('./notes.js').FigureSection|'none';
     /** WHAT IS DRAWN: bars (the default), or who infected whom as chains over time (experiment 200, step 5), with the
      *  columns naming each case, its infector and its date. */
@@ -830,12 +830,24 @@ export interface ParamsByType {
       none?:string};
     /** ONE PANEL PER VALUE of this key column, stacked on a shared x axis, each with its own y scale (experiment 174).
      *  `panelMarks` names a mark per panel; `shade` marks a period across every panel. */
-    panelsBy?:string;panelMarks?:Record<string,'bar'|'line'>;shade?:{from:string;to:string};
+    panelsBy?:string;panelMarks?:Record<string,'bar'|'line'>;
+    /** One period across every panel, unlabelled: what `periods` replaced (2026-12-07). Read as one period with no label. */
+    shade?:{from:string;to:string};
+    /** PERIODS SHADED BEHIND A DATED CHART, each with the practitioner's label (experiment 244, 2026-12-07): bars, a curve,
+     *  series together, stacked bars and panels. An empty end runs to the chart's edge. */
+    periods?:{from:string;to:string;label:string}[];
     /** COLUMNS AS PANELS (2026-11-15): several number columns of one table, each its own panel on the shared axis, as
      *  Hagelloch's daily scan draws its p-value over the cases known. Ignored where `panelsBy` is set. */
     panelColumns?:string[];
     /** A LINE AT A STATED VALUE in a panel, dashed, with the practitioner's label: p = 0.05 on a p-value. */
     panelLines?:Record<string,{value:number;label:string}>;
+    /** A LINE AT A STATED VALUE, THE MEAN OR THE MEDIAN across the bars of a single chart, labelled, with the bars past it
+     *  marked where `markPast` is set (experiment 244, the first gap family, 2026-12-07): an alert threshold on an epidemic
+     *  curve. The mean and median are of the values drawn. */
+    level?:{at:'value'|'mean'|'median';value?:number;label:string;markPast?:boolean};
+    /** A LINE THROUGH THE VALUES of a chart over dates (experiment 244, 2026-12-07): a moving average over `periods` bars,
+     *  over those before (trailing) or centred, or the mean of each week, month or year. */
+    trend?:{kind:'moving';periods:number;centred?:boolean}|{kind:'mean-by';unit:'week'|'month'|'year'};
     /** DATES MARKED ON A TIME AXIS, each with the practitioner's own label (experiment 210). */ markedDates?:{date:string;label:string}[];
     /** For an estimate that is a ratio: a log scale and a dashed line at 1, on unless turned off (experiment 181). */
     ratioScale?:'log'|'linear';referenceLine?:boolean;

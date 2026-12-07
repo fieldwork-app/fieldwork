@@ -1,6 +1,6 @@
 # Chart
 
-_Created 2026-10-28 · Updated 2026-12-06_
+_Created 2026-10-28 · Updated 2026-12-07_
 
 **An output widget.** It draws bars: a set of labelled categories with a number each. It creates a
 named tab in Results and changes nothing about the data it is given.
@@ -103,6 +103,46 @@ in the bar that holds it for a weekly or monthly curve, with its label beside it
 bars do not draw them. A day of the week or a month of the year is a cycle, not a date, and is not offered. The run's
 receipt records each date and its label. John Snow's *When did people die?* marks 8 September 1854.
 
+### A line across the chart: a threshold, the mean or the median
+
+On bars or a curve drawn as one chart, **Configure…** has **A line across the chart**. Choose where it sits:
+
+- **At a value I give**, such as an alert threshold of 8 cases a week;
+- **At the mean of the bars** or **At the median of the bars**, worked out from the values drawn.
+
+Give it a label in your own words. Left empty, the label names the mean or median and its value to three figures,
+such as *Mean, 6* or *Mean, 973*. **Colour the bars above the line** draws those bars in a second colour and names
+both colours in a legend. The option is unavailable while each bar has its own colour, and on a line. The line is
+drawn dashed, with its label just past its right-hand end, clear of the bars; on horizontal bars, above the chart.
+
+The preview shows the line before **Apply**. The run's receipt records it as part of the chart's specification.
+
+A threshold that changes from week to week, such as the median of the same week over past years, is a column. Draw it
+with **Series together** as a dashed line. Panels have their own line, set per panel.
+
+### A line through the values: a moving average, or each month's mean
+
+On bars or a curve over dates, **Configure…** has **A line through the values**:
+
+- **A moving average**, over as many bars as you say: by default over each bar and those before it, or **Centred on
+  each bar**. It is not drawn where its bars would run off the chart, so a 7-day average starts on the seventh day.
+- **The mean of each week**, **month** or **year**: one level for every bar in it, drawn as steps. Weeks start on
+  Monday. A week or month only partly on the chart is the mean of the bars shown, so a last week of one day is that
+  day.
+
+The line is dark and named at its last value, such as *7-day moving average* or *Mean of each month*. It is not
+offered on bars that are not dates.
+
+### Shaded periods
+
+Where the chart's axis is dates, **Configure…** has **Shaded periods**: a first and last day and a label in your own
+words, such as *School holiday* or *Reports still coming in*, and **+ Add a period** for more. Each is shaded behind
+the bars, curve, series or panels, both days included, with its label at its start. An empty **From** or **To** runs
+to the chart's edge. On panels the period is shaded behind every panel and labelled on the first. A period wholly
+outside the chart's dates is not drawn, and one with neither day is not kept.
+
+A workflow saved with the earlier single shaded period on panels opens with it as one period with no label.
+
 ### A curve divided by a column: stacked bars
 
 Where Cases by period counts each value of a column, as Hagelloch's school classes, **Draw** *When, and of which kind? Stacked epidemic curve* gives one
@@ -179,7 +219,6 @@ between panels.
 | --- | --- |
 | **One panel per** | The key column whose values become panels. *No panels* is one chart, as before |
 | **Mark for** each panel | Bars or a line. *Automatic* is bars up to 60 points and a line beyond |
-| **Shade a period**, From and To | Dates shaded behind every panel, both days included. Offered when the axis is dates |
 
 A value missing from a panel is a gap in its line, never a zero. Panels draw up to 250,000 points, the same as a
 table holds. They are drawn by the Vega-Lite renderer; the plain renderer and the write-up figure say so
@@ -254,7 +293,7 @@ it uses the first, and says which in the caption. Nothing is guessed from a colu
 **It will not merge two rows that share a category.** They stay as two bars. Adding them would be a
 total nobody asked for, and rates cannot be added at all.
 
-**It will not draw more than 100 bars or estimates**, and will not colour more than six categories.
+**It will not colour more than six categories.**
 
 **It will not put a count and a concentration on one scale.** Use panels.
 
@@ -274,6 +313,41 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-07 · As many bars as the series has, and weeks by their dates (0.29.0)
+
+A chart held at most 100 bars, so six months of daily counts could not be one chart. It now draws as many as it is
+given: 5,000 daily bars, the most Cases by period makes, drew in 83 milliseconds (experiment 244). Under a weekly
+curve, each label was cut to *Week beginning …*; the date now goes under the bar and *week beginning* into the axis
+title.
+
+In review before release, stacked bars and series together were found still to stop past about 1,000 periods, and are
+drawn as single bars are. A marked date followed the bars' old order when they were ordered by size; a line at a value
+below zero over bars that are not was drawn outside the plot; a shaded period whose day is not a date stopped panels
+being drawn, and is now refused when a workflow is read; labels of periods down horizontal bars were set a row lower
+when they did not meet. Each is repaired.
+
+### 2026-12-07 · A line through the values (0.29.0)
+
+A moving average, trailing or centred, or the mean of each week, month or year, drawn over bars or a curve over dates
+and named at its end: from the charts gallery's gaps (experiment 244), where Vega-Lite's *Layering Rolling Averages
+over Raw Values* and *Layering Averages over Raw Values* had no counterpart.
+
+### 2026-12-07 · Shaded periods, labelled, on any dated chart (0.29.0)
+
+Periods shaded behind bars, a curve, series together, stacked bars or panels, each with its own label, as many as
+wanted: from the charts gallery's gaps (experiment 244), where Vega-Lite's *Line Chart with Highlighted Rectangles* had
+no counterpart. Panels had one period, unlabelled. A line or period drawn over a chart whose labels do not sort as
+its dates no longer re-sorts its bars: a marked date on weeks labelled *Week of 8 Jul* had put that week last.
+Labels of periods close together are set on separate rows. The legend of series together and of stacked bars names
+each value in full; *gastrointestinal* had been cut to *gastrointesti…*.
+
+### 2026-12-07 · A line across the chart (0.29.0)
+
+A dashed line at a value given, or at the mean or median of the bars, labelled, with the bars above it coloured where
+asked: an alert threshold on an epidemic curve. From the charts gallery's gaps (experiment 244), where Vega-Lite's
+*Bar Chart with a Threshold* and *Bar Chart with a Mean Line* had no counterpart. WHO AFRO's IDSR training draws alert
+and epidemic thresholds this way.
 
 ### 2026-12-06 · Each figure named with its form (0.28.4)
 

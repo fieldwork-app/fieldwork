@@ -823,7 +823,14 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
    *  outline was read for the level last picked. Each country is read once, keeps its own licence (the first in
    *  `provenance`, the rest in `others`), and its parts join the outline. */
   const outlineRead=new Map<string,{parts:Position[][][];provenance:BoundaryProvenance}>();
-  async function readCountryOutlineIfAsked(countries?:string[]):Promise<void>{
+  /** ONE READING AT A TIME, AND APPLY WAITS FOR IT (0.219). Remove read the remaining countries' outline without
+   *  waiting, and Apply saved the outline held at that moment: pressed during the reading, the removed country's. */
+  let outlineReading:Promise<void>=Promise.resolve();
+  function readCountryOutlineIfAsked(countries?:string[]):Promise<void>{
+    const next=outlineReading.then(()=>readOutlineNow(countries),()=>readOutlineNow(countries));
+    outlineReading=next;return next;
+  }
+  async function readOutlineNow(countries?:string[]):Promise<void>{
     const {publishedRings,levelUrl,readCountryOutline,iso3Of}=await import('./boundary-source.js');
     // Named, for units about to be used: they must be below the country. Otherwise every country the area holds
     // units of below ADM0, whichever level was picked last, or none.
@@ -1072,6 +1079,7 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
     const heavy=vertices>2000;
     button.disabled=true;button.textContent='Applying\u2026';
     try{
+      await outlineReading.catch(()=>{});
       if(heavy){message(`Checking the outline \u2014 ${vertices.toLocaleString()} vertices\u2026`);await paint();}
       validateOutline(geometry);validateClip();
       if(heavy){message('Writing the facts for this area\u2026');await paint();}
