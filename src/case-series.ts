@@ -250,7 +250,8 @@ export function seriesChart(series:CaseSeries):ChartSummary{
     // The axis says WHICH date, not merely that there are dates. "Date of onset, by day" rather
     // than "Category", and the declared kind travels with it so a chart cannot quietly relabel
     // the series it was built from.
-    categoryTitle:`${kinds[series.dateKind].replace(/^a? ?date/,'Date')}, by ${PERIOD_WORDS[series.period]}`,
+    // A DATE OF UNSTATED KIND IS NAMED BY ITS COLUMN (2026-12-08): "Start, by month", not "Date of unstated kind".
+    categoryTitle:`${series.dateKind==='other'?series.dateField:kinds[series.dateKind].replace(/^a? ?date/,'Date')}, by ${PERIOD_WORDS[series.period]}`,
     caption:series.endField?`Records in each ${PERIOD_WORDS[series.period]} from ${series.dateField} to ${series.endField}`
       +(series.openUntil?`, a blank ${series.endField} running to ${series.openUntil}`:'')
       +(series.undatedRecords?` · ${series.undatedRecords} record(s) without a usable date are excluded and listed`:''):`Cases by ${PERIOD_WORDS[series.period]} of ${kinds[series.dateKind]}`+(series.weightField?`, weighted by ${series.weightField}`:'')

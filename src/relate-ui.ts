@@ -205,6 +205,8 @@ export interface RelateConfigView {
 export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
   // THE KEYS PROPOSED FROM THEIR VALUES where none is chosen yet (2026-11-22): the pair of columns that links most.
   let proposed:{on:string;rightOn?:string;text:string;warning?:boolean}|undefined;
+  // The hand match being written: kept across redraws, never part of the draft until Match.
+  let matchName='',matchValue='',matchProblem='';
   const matches=view.left&&view.right?columnMatches(view.left,view.right,view.initial.normalisation):[];
   if(!view.initial.on&&view.left&&view.right){
     const found=proposeRelateKeys(view.left,view.right,view.initial.normalisation);
@@ -376,9 +378,28 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
             +`<select id="relate-decide-${i}" data-spelling-decide="${esc(name)}"><option value="">Not decided</option>`
             +`<option value="none"${draft.spellingDecisions[name]==='none'?' selected':''}>None of these</option>`
             +match.candidates.map(c=>`<option value="${esc(c.value)}"${draft.spellingDecisions[name]===c.value?' selected':''}>`
-              +`${esc(c.value)} \u00b7 ${c.score.toFixed(2)}</option>`).join('')+'</select></div>').join('')
+              +`${esc(c.value)} \u00b7 ${c.score.toFixed(2)}</option>`).join('')
+            // A value matched by hand, which no spelling came close to.
+            +(draft.spellingDecisions[name]&&draft.spellingDecisions[name]!=='none'&&!match.candidates.some(c=>c.value===draft.spellingDecisions[name])
+              ?`<option value="${esc(draft.spellingDecisions[name]!)}" selected>${esc(draft.spellingDecisions[name]!)} \u00b7 matched by hand</option>`:'')
+            +'</select></div>').join('')
         :'';
-      const decisions=choose+(gaps.length
+      // A NAME NOT FOUND, MATCHED BY HAND (2026-12-08): a former name ("Burma") is no spelling of today's ("Myanmar"), so
+      // no threshold finds it. One row, a name and the value it means, so a join with thousands not found stays usable.
+      const notFound=names_.filter(({name,match})=>match.outcome==='none'&&!draft.spellingDecisions[name]).map(({name})=>name);
+      const rightColumn=draft.rightOn||draft.on;
+      const byHand=notFound.length&&view.right
+        ?`<h4>Names not found</h4><p>A name no spelling of ${esc(view.rightLabel)} comes close to, such as a former name, can be matched by hand.</p>`
+          +'<div class="relate-row"><label class="field-label" for="relate-match-name">Name</label><select id="relate-match-name">'
+          +notFound.map(n=>`<option value="${esc(n)}"${n===matchName?' selected':''}>${esc(n)}</option>`).join('')+'</select>'
+          +`<label class="field-label" for="relate-match-value">is, in ${esc(view.rightLabel)}</label>`
+          +`<input id="relate-match-value" list="relate-match-values" value="${esc(matchValue)}">`
+          +`<datalist id="relate-match-values">${[...new Set(view.right.rows.map(r=>String(r.key[rightColumn]??'')).filter(Boolean))]
+            .map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist>`
+          +'<button type="button" class="button" id="relate-match-add">Match</button></div>'
+          +(matchProblem?`<p class="notice notice-warning">${esc(matchProblem)}</p>`:'')
+        :'';
+      const decisions=choose+byHand+(gaps.length
         ?`<p>${count(gaps.length)} ${esc(keyNoun(on,gaps.length))} in ${esc(view.leftLabel)} ${gaps.length===1?'has':'have'} no row in `
           +`${esc(view.rightLabel)}. Dropping them and keeping them give different totals, so this step does not choose.</p>`
           +`<label class="check"><input type="radio" name="relate-decision" value="drop"${draft.decision==='drop'?' checked':''}> `
@@ -421,6 +442,15 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
       typed('relate-bring-as',v=>{draft.bringAs=v;});
       typed('relate-drop-words',v=>{draft.dropWords=v;});
       typed('relate-threshold',v=>{draft.threshold=v;});
+      const matchSelect=root.querySelector<HTMLSelectElement>('#relate-match-name'),matchInput=root.querySelector<HTMLInputElement>('#relate-match-value');
+      if(matchSelect)matchSelect.onchange=()=>{matchName=matchSelect.value;};
+      if(matchInput)matchInput.oninput=()=>{matchValue=matchInput.value;};
+      const matchAdd=root.querySelector<HTMLButtonElement>('#relate-match-add');
+      if(matchAdd&&matchSelect&&matchInput)matchAdd.onclick=()=>{
+        const name=matchSelect.value,value=matchInput.value.trim(),column=draft.rightOn||draft.on;
+        const held=new Set(view.right?.rows.map(r=>String(r.key[column]??''))??[]);
+        if(!held.has(value)){matchName=name;matchValue=value;matchProblem=`"${value}" is not a name in ${view.rightLabel}'s ${column}. Choose one it holds.`;redraw();return;}
+        draft.spellingDecisions[name]=value;matchName='';matchValue='';matchProblem='';redraw();};
       root.querySelectorAll<HTMLSelectElement>('[data-spelling-decide]').forEach(el=>el.onchange=()=>{
         const name=el.dataset.spellingDecide!;
         if(el.value)draft.spellingDecisions[name]=el.value;else delete draft.spellingDecisions[name];redraw();});

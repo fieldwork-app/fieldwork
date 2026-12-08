@@ -72,7 +72,9 @@ when it means one subject written twice.
 Each name is matched once. The preview lists every name, how it was compared, what it matched and how: **matched
 exactly**, **matched allowing for spelling** with its score, **ambiguous** where two names are as close, or **not
 found**. An ambiguous name is listed under **Decisions** with its candidates: choose one, or none. A name not found,
-or left undecided, is an unmatched row, decided as any is.
+such as a former name (*Burma* for *Myanmar*), can be matched by hand under **Names not found**: choose the name, type
+or pick the value it means, and **Match**. A name not found and not matched, or left undecided, is an unmatched row,
+decided as any is.
 
 The result gains a column saying how each row matched, such as `Residential District match`. You can bring the second
 table's own column across, such as `district`, to have its spelling on every row.
@@ -223,6 +225,10 @@ see the city's NO₂?*, which matches satellite and ground readings on `site` an
 brings the ground reading, the second table's value, across.
 
 ## History
+
+### 2026-12-08 · A name not found, matched by hand (0.17.0)
+
+Allowing for spelling, a name that no value of the second table comes close to, such as a former name, can be matched by hand under **Names not found**: choose the name, type or pick the value it means, and **Match**. A value the second table does not hold is refused.
 
 ### 2026-12-04 · Each shift planned once (0.16.1)
 

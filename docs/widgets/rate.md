@@ -64,6 +64,10 @@ municipality), and Sierra Leone (cases per 100,000 people by district, over the 
 
 ## History
 
+### 2026-12-08 · Per 1 person (0.7.1)
+
+A rate per 1 of a unit says the unit in the singular: tasks per 1 person, not per 1 people.
+
 ### 2026-12-07 · A 95% interval for a proportion (0.7.0)
 
 A proportion can carry its 95% interval, asked for in **Configure…**: exact below a denominator of 300, the Wilson

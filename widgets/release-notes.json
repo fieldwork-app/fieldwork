@@ -128,6 +128,10 @@
     {
      "kind": "fixed",
      "description": "The method line in the Inspector ended in two full stops."
+    },
+    {
+     "kind": "changed",
+     "description": "A date of unstated kind is named on the chart's axis by its column, such as Start, by month, rather than Date of unstated kind."
     }
    ],
    "breaking": false,
@@ -147,16 +151,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.30.0",
-   "released": "2026-12-07",
+   "version": "0.30.1",
+   "released": "2026-12-08",
    "changes": [
     {
-     "kind": "added",
-     "description": "A line across an estimate with its interval: at a value given, or at the mean or median of the estimates, labelled, its axis reaching it, on a ratio's log scale too where the value is above zero. Configure… offers it there in the estimates' words, without colouring bars, which an interval chart has none of."
-    },
-    {
      "kind": "fixed",
-     "description": "Its Settings sentence does not say the bars past the line are coloured when it draws estimates with their intervals, where there are no bars (found in review of 0.220)."
+     "description": "A bar chart of a table titles its number axis as the table names its number, such as rows, where it has no unit, rather than Value."
     }
    ],
    "breaking": false,
@@ -615,16 +615,12 @@
    "migrationFrom": []
   },
   "rate": {
-   "version": "0.7.0",
-   "released": "2026-12-07",
+   "version": "0.7.1",
+   "released": "2026-12-08",
    "changes": [
     {
-     "kind": "added",
-     "description": "A 95% interval for each proportion, asked for in Configure…: exact (Clopper-Pearson) where the group's denominator is below 300, the Wilson score from 300, from the kernel's interval for a frequency. With it the table is one row per group and statistic, the proportion and its two limits, with the interval declared, so Chart draws each proportion with its whiskers. Refused for a ratio. The receipt records each group's limits, level and method. Off unless asked, so a workflow reading one rate per group is unchanged."
-    },
-    {
      "kind": "fixed",
-     "description": "With an interval, a group without a reportable rate is left off the chart and counted in its caption; it was drawn as a point at zero, read as 0%, and pulled the mean and median line down (found in review of 0.220)."
+     "description": "A rate per 1 of a unit says the unit in the singular: per 1 person, not per 1 people, on the chart, the table's column and the method."
     }
    ],
    "breaking": false,
@@ -679,12 +675,12 @@
    "migrationFrom": []
   },
   "relate_table": {
-   "version": "0.16.1",
-   "released": "2026-12-04",
+   "version": "0.17.0",
+   "released": "2026-12-08",
    "changes": [
     {
-     "kind": "changed",
-     "description": "With several shifts, every change in the dialog planned every shift again, so on sixteen years of weeks each + Add a shift and each value typed took two to four seconds. A shift already planned for the same two tables and settings is now read back, and only a new one is planned: about a second each, the same table. Found by timing Brazil's from-scratch test. Run and view this table is the first thing under Result, the same place on every step that makes a table."
+     "kind": "added",
+     "description": "Allowing for spelling, a name not found, such as a former name, can be matched by hand to a value of the second table, and is recorded like any other decision."
     }
    ],
    "breaking": false,

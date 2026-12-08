@@ -53,7 +53,7 @@ differences between days are more than chance.
 season across several years of data. Over less than a year it shows only the months the outbreak lasted, and a month
 counted in more years than another holds more cases for that reason alone.
 
-**When the source does not say which date it is**, choose *other*. The chart then says *a date of unstated kind*.
+**When the source does not say which date it is**, choose *other*. The chart's axis then names the date by its column, such as *Start, by month*.
 Brazil's weekly counts are notified cases by epidemiological week, and the source does not say whether the week is of
 onset or of notification.
 
@@ -104,6 +104,8 @@ the date and time put together from the line list's two columns by Apply ruleset
 A staff list gives the staff in post each month: each row is counted in every period from its date to its end, and a
 blank end runs to a date you state. Added so a team's tasks can be divided by the staff in post as
 people leave. The method line no longer ends in two full stops.
+
+A date of unstated kind is named on the chart's axis by its column, such as *Start, by month*.
 
 ### 2026-12-04 · Run and view this table, first in Result (0.11.1)
 

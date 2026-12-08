@@ -18,6 +18,11 @@ shown in a local build is not a claim that it has been published.
 - **Country names and codes.** Tabular data's new **Countries** tab reads the world's countries as a table: each
   name a source gives a country, with its ISO 3166-1 alpha-3 and alpha-2 codes. Relate a column of country names to it,
   allowing for spelling, to bring each name's codes (Tabular data 0.28.0).
+- **A name not found, matched by hand.** Relate, allowing for spelling, lets you match a name no spelling comes
+  close to, such as Burma, to a value of the second table, such as Myanmar (Relate 0.17.0).
+- **Per 1 person.** A rate per 1 of a unit says the unit in the singular (Rate 0.7.1).
+- **Axes say what is there.** A count by a column is titled as the table names it, such as *rows*, not *Value*
+  (Chart 0.30.1); a date of unstated kind is named by its column, such as *Start, by month* (Cases by period 0.12.0).
 
 ## 0.220.0 — 2026-12-08
 

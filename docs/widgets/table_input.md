@@ -165,8 +165,8 @@ country, with four columns.
 
 To give a column of country names its codes, **Relate** it to this table on **name**, allowing for spelling, and bring
 **iso3** or **iso2**. A misspelt name such as *Domincan Republic* is matched allowing for spelling. A former name such
-as *Burma* is not in the table, so Relate counts it among the rows with no match, as it does a value that is no
-country, such as *HQ*, and you decide whether those rows are dropped or kept.
+as *Burma* is not in the table: Relate lists it as not found, and you can match it to *Myanmar* by hand there. A value
+that is no country, such as *HQ*, is not found either, and you decide whether those rows are dropped or kept.
 
 ## Keys
 

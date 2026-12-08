@@ -90,3 +90,46 @@ test('names spelled differently are matched, shown, decided, and the threshold i
   if(await page.locator('#config-discard').count())await page.locator('#config-discard').click();
   expect(errors).toEqual([]);
 });
+
+/** A NAME NOT FOUND, MATCHED BY A PERSON (2026-12-08). A former name ("Burma") is no spelling of today's ("Myanmar"),
+ *  so no threshold finds it. Relate let a person choose only between names equally close; now a name not found can be
+ *  given a value of the second table by hand, which is recorded like any other decision. Made-up names. */
+test('a name not found can be given a value of the second table by hand',async({page})=>{
+  const errors=collectPageErrors(page);
+  await page.goto('/');
+  await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');
+  await expect(page.locator('#node-library')).toBeVisible({timeout:45000});
+  await page.locator('[data-view="workflow"]').click();
+  await importTable(page,'tasks.csv','bucket,tasks\nOldland,4\nNewland,2\nHead office,7\n');
+  await importTable(page,'countries.csv','name,iso3\nNewland,NWL\nRenamedland,RNL\n');
+  await page.locator('[data-add="relate_table"]').click();
+  await page.locator('#connect-records').selectOption({index:1});
+  await page.locator('#connect-related').selectOption({index:2});
+  await page.locator('#configure-step').click();
+  const dialog=page.locator('#relate-config');
+  await dialog.locator('#relate-on').selectOption('bucket');
+  await dialog.locator('#relate-right-on').selectOption('name');
+  await dialog.locator('#relate-compare').selectOption('spelling');
+  await dialog.locator('#relate-bring').selectOption('iso3');
+  const row=name=>dialog.locator('#relate-spellings tr',{has:page.locator('th',{hasText:name})});
+  await expect(row('Oldland')).toContainText('not found');
+  const decisions=dialog.locator('[data-config-section="decisions"]');
+  await decisions.locator('#relate-match-name').selectOption('Oldland');
+  await decisions.locator('#relate-match-value').fill('Renamedland');
+  await decisions.locator('#relate-match-add').click();
+  await expect(row('Oldland')).toContainText('Renamedland');
+  await expect(row('Oldland')).toContainText('decided');
+  // A value the second table does not hold is refused, by name.
+  await decisions.locator('#relate-match-name').selectOption('Head office');
+  await decisions.locator('#relate-match-value').fill('Nowhere');
+  await decisions.locator('#relate-match-add').click();
+  await expect(decisions).toContainText('"Nowhere" is not a name in');
+  await expect(row('Head office')).toContainText('not found');
+  await decisions.locator('[name="relate-decision"][value="drop"]').check();
+  await dialog.locator('#config-apply').click();
+  await expect(dialog).toBeHidden();
+  const params=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.type==='relate_table').params);
+  expect(params.spelling.decisions).toEqual({Oldland:'Renamedland'});
+  expect(errors).toEqual([]);
+});

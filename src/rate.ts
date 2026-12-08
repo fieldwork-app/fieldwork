@@ -19,6 +19,10 @@ import {kernel} from './kernel.js';
  *  exercised by unit tests and by no worked example. */
 export const DENOMINATOR_UNITS=['people','houses','households','person-time','other'] as const;
 export type DenominatorUnit=typeof DENOMINATOR_UNITS[number];
+/** PER 1 PERSON, NOT "PER 1 PEOPLE" (the practitioner, 2026-12-08): one of a unit is said in the singular. */
+const ONE:Partial<Record<DenominatorUnit,string>>={people:'person',houses:'house',households:'household'};
+export const unitSaid=(multiplier:number,unit:DenominatorUnit)=>multiplier===1?ONE[unit]??unit:unit;
+export const perUnit=(multiplier:number,unit:DenominatorUnit)=>`per ${multiplier.toLocaleString()} ${unitSaid(multiplier,unit)}`;
 export const RATE_KINDS=['proportion','ratio'] as const;
 export type RateKind=typeof RATE_KINDS[number];
 
@@ -218,18 +222,18 @@ export function rateTable(result:RateResult):DataTable&{rate:RateResult}{
   if(result.options.interval){
     // ONE ROW PER GROUP AND STATISTIC, THE INTERVAL DECLARED, as Regression's table is (experiment 181): Chart draws the
     // estimate with its limits from the declaration, and Table output shows the three beside each group.
-    const estimate=`per ${multiplier.toLocaleString()} ${denominatorUnit}`,lower=`lower ${RATE_INTERVAL_LEVEL}%`,upper=`upper ${RATE_INTERVAL_LEVEL}%`;
+    const estimate=perUnit(multiplier,denominatorUnit),lower=`lower ${RATE_INTERVAL_LEVEL}%`,upper=`upper ${RATE_INTERVAL_LEVEL}%`;
     const rows=result.rows.flatMap(row=>[[estimate,row.rate],[lower,row.lower??null],[upper,row.upper??null]]
       .map(([statistic,value])=>({key:{group:row.label,statistic:statistic as string},value:value as number|null})));
     return {kind:'data-table',keys:[...RATE_TABLE_KEYS,'statistic'],valueField:'value',unit:estimate,rows,rowCount:rows.length,
       missingValueCount:rows.filter(r=>r.value===null).length,
       interval:{column:'statistic',estimate,lower,upper,level:RATE_INTERVAL_LEVEL,ratio:false},rate:result};
   }
-  return {kind:'data-table',keys:[...RATE_TABLE_KEYS],valueField:`per ${multiplier.toLocaleString()} ${denominatorUnit}`,
+  return {kind:'data-table',keys:[...RATE_TABLE_KEYS],valueField:perUnit(multiplier,denominatorUnit),
     // THE UNIT TRAVELS WITH THE NUMBER. It was set on `valueField` and nowhere else, so the table
     // showed a column headed "per 1,000 people" above the line "value in an unstated unit", and a
     // chart of it had nothing to title an axis with.
-    unit:`per ${multiplier.toLocaleString()} ${denominatorUnit}`,
+    unit:perUnit(multiplier,denominatorUnit),
     rows:result.rows.map(row=>({key:{group:row.label},value:row.rate})),
     rowCount:result.rows.length,missingValueCount:result.suppressed,rate:result};
 }
@@ -242,12 +246,12 @@ export function rateChart(result:RateResult):ChartSummary{
   // Christchurch 1.56, nine hundredths apart, landed on different ones. The variation between
   // sub-districts is what the chart is for, and rounding is what removed it.
   return {field:'value' as const,measure:'value' as const,
-    unit:`per ${multiplier.toLocaleString()} ${denominatorUnit}`,
+    unit:perUnit(multiplier,denominatorUnit),
     // The column the bars are labelled by, so the receipt's `fw:groupingField` names a column of
     // the table rather than the word "value".
     categoryTitle:RATE_TABLE_KEYS[0],
     total:Math.round(result.totalNumerator),
-    caption:`${numeratorField} per ${multiplier.toLocaleString()} ${denominatorUnit} (${rateKind})`
+    caption:`${numeratorField} ${perUnit(multiplier,denominatorUnit)} (${rateKind})`
       // THE SIZE OF THE DIFFERENCE, where it can be read: "different vintages" alone left a reader to work out
       // whether that meant one year or forty-one. DR Congo's census is of 1984.
       +(result.vintagesAgree?''
@@ -258,7 +262,7 @@ export function rateChart(result:RateResult):ChartSummary{
     // median down. The caption counts the groups left out, as the interval table's chart does.
     bins:result.rows.filter(row=>!result.options.interval||row.rate!==null).map(row=>({key:row.group,label:row.label,count:row.rate??0,
       ...(row.lower!==undefined&&row.upper!==undefined?{lower:row.lower,upper:row.upper}:{})})),
-    ...(result.options.interval?{interval:{estimate:`per ${multiplier.toLocaleString()} ${denominatorUnit}`,level:RATE_INTERVAL_LEVEL,ratio:false}}:{})};
+    ...(result.options.interval?{interval:{estimate:perUnit(multiplier,denominatorUnit),level:RATE_INTERVAL_LEVEL,ratio:false}}:{})};
 }
 
 export function rateReceipt(node:{id:string},result:RateResult,runId:string,source:string):Receipt{
@@ -283,7 +287,7 @@ export function rateReceipt(node:{id:string},result:RateResult,runId:string,sour
       +(row.lower===undefined||row.upper===undefined?'':`; fw:intervalLower "${row.lower}"^^xsd:decimal; fw:intervalUpper "${row.upper}"^^xsd:decimal; `
         +`fw:intervalLevel "${RATE_INTERVAL_LEVEL}"^^xsd:decimal; fw:intervalMethod ${quote(row.intervalMethod??'')}`)+'.\n';
   return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
-    method:`${o.rateKind==='proportion'?'Proportion':'Ratio'} of ${o.numeratorField} to ${o.denominatorField}, per ${o.multiplier.toLocaleString()} ${o.denominatorUnit}. Numerator covers ${o.numeratorPeriod}; denominator vintage ${o.denominatorVintage}. Groups with a denominator below ${o.minimumDenominator} report no rate.`
+    method:`${o.rateKind==='proportion'?'Proportion':'Ratio'} of ${o.numeratorField} to ${o.denominatorField}, ${perUnit(o.multiplier,o.denominatorUnit)}. Numerator covers ${o.numeratorPeriod}; denominator vintage ${o.denominatorVintage}. Groups with a denominator below ${o.minimumDenominator} report no rate.`
       +(o.interval?` Each proportion has a ${RATE_INTERVAL_LEVEL}% interval: exact (Clopper-Pearson) where its denominator is below ${RATE_EXACT_BELOW}, the Wilson score from ${RATE_EXACT_BELOW}.`:'')};
 }
 

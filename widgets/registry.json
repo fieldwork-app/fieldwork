@@ -402,7 +402,7 @@
     {
      "version": "0.12.0",
      "path": "widgets/releases/case_series/0.12.0.json",
-     "sha256": "d220a5386c2c6fb11459dff20ff9f583fca33632d7203861b1c062c97cf41653"
+     "sha256": "af5d7499b0c9bbf81a0df5a8e99885d60ac238ff5044ea964bc7e0734748ee2c"
     }
    ]
   },
@@ -431,7 +431,7 @@
   {
    "id": "urn:fieldwork:widget:chart_output",
    "nodeType": "chart_output",
-   "currentVersion": "0.30.0",
+   "currentVersion": "0.30.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -677,6 +677,11 @@
      "version": "0.30.0",
      "path": "widgets/releases/chart_output/0.30.0.json",
      "sha256": "b878b8f7cfff2b73639f326b5b18e431981dba7239139fd4ee30334c61413631"
+    },
+    {
+     "version": "0.30.1",
+     "path": "widgets/releases/chart_output/0.30.1.json",
+     "sha256": "24a80caf88b16cb7a3ad14b1c2c2d404aad754220743a8cb8cd3cc2ab0e5490f"
     }
    ]
   },
@@ -2622,7 +2627,7 @@
   {
    "id": "urn:fieldwork:widget:rate",
    "nodeType": "rate",
-   "currentVersion": "0.7.0",
+   "currentVersion": "0.7.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -2683,6 +2688,11 @@
      "version": "0.7.0",
      "path": "widgets/releases/rate/0.7.0.json",
      "sha256": "7f8e94c0e338579ad00359f1ca69b1498270b530d1201cf101b8ea96b66d3f30"
+    },
+    {
+     "version": "0.7.1",
+     "path": "widgets/releases/rate/0.7.1.json",
+     "sha256": "5e21e426eb4c4f8a29c1f40d07856e63c98746b9527ed012b4ee0b6d7328ad79"
     }
    ]
   },
@@ -2785,7 +2795,7 @@
   {
    "id": "urn:fieldwork:widget:relate_table",
    "nodeType": "relate_table",
-   "currentVersion": "0.16.1",
+   "currentVersion": "0.17.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2916,6 +2926,11 @@
      "version": "0.16.1",
      "path": "widgets/releases/relate_table/0.16.1.json",
      "sha256": "b06c12ae9da60560bb738123f44d2499e55adf8b7193b9e574095fb5f0e771b2"
+    },
+    {
+     "version": "0.17.0",
+     "path": "widgets/releases/relate_table/0.17.0.json",
+     "sha256": "9497072b181a5057c3c272831d5392a6d1cc5c86de3f31e5efe81985e109b7ba"
     }
    ]
   },

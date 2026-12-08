@@ -94,6 +94,8 @@ export interface DisplayRow {
 export type BarOrder='category'|'largest'|'smallest';
 export interface ChartSummary {field:'status'|'zone'|'tier'|'count'|'total'|'period'|'value'; caption:string; categoryTitle?:string; total:number;
   measure?:'record-count'|'numeric-total'|'value'; unit?:string;
+  /** What the table calls its number, where it has no unit: the number axis's title (2026-12-08), never "Value". */
+  valueTitle?:string;
   /** RECORDS READ, where they differ from the total: a weighted case series counts cases, and 616 deaths came from 43
    *  rows of Snow's table. Absent: the total is the number of records. Experiment 187. */
   records?:number;

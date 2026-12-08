@@ -186,7 +186,7 @@ export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
   // label on a right figure, and the unit was available the whole time.
   const quantityTitle=difference
     ?(chart.field==='total'?'Numeric total in this band alone':'Records in this band alone')
-    :chart.measure==='value'?(chart.unit?.trim()||'Value')
+    :chart.measure==='value'?(chart.unit?.trim()||chart.valueTitle?.trim()||'Value')
     :(chart.field==='total'?'Recorded numeric total':'Recorded count');
   // lag over the bands innermost-first, then subtract. The first band has no inner
   // neighbour, so its difference is its own count.

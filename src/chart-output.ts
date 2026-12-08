@@ -88,7 +88,7 @@ export function tableChart(table:DataTable,keyColumn?:string,panelsBy?:string,
   });
   const other=table.keys.filter(name=>name!==column);
   return {field:'value',measure:'value',
-    ...(table.unit?{unit:table.unit}:{}),
+    ...(table.unit?{unit:table.unit}:{}),valueTitle:measured(table),
     categoryTitle:columnTitle(table,column),
     caption:`${measured(table)} by ${columnTitle(table,column)}`
       +(other.length?` · one bar per row, keyed also by ${other.join(', ')}`:'')

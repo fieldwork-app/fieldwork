@@ -319,6 +319,10 @@ it.
 
 ## History
 
+### 2026-12-08 · The number axis says what the number is (0.30.1)
+
+A bar chart of a table titles its number axis as the table names its number, such as *rows*, where the table has no unit, rather than *Value*.
+
 ### 2026-12-07 · A line across an estimate with its interval (0.30.0)
 
 The line at a value, or at the mean or median of the estimates, is drawn across an estimate with its interval, and
