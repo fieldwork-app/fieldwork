@@ -5,6 +5,8 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.220.0 — In development
 
+- **Arrows and room for names in an arc diagram.** A directed network's arcs now end in an arrow on their target. Names
+  read downward under their dots, so two no longer touch (Network 0.2.1).
 - **A line across an estimate with its interval.** Chart draws a line at a value, or at the mean or median of the
   estimates, across points with their whiskers, such as a prevalence above which a treatment is changed (Chart 0.30.0).
 - **A 95% interval for a proportion.** Rate with a denominator gives each proportion its interval when asked:

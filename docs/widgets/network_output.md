@@ -54,6 +54,12 @@ It is an output: it **takes two tables** (`nodes` and `links`) and draws them in
 
 ## History
 
+### 2026-12-07 · Arrows and names in the arc diagram (0.2.1)
+
+An arc diagram of a directed network had no arrows, so which way a link ran could be read only from the matrix or the
+canvas. Each arc now ends in an arrow on its target. Its names ran along the line and two could touch; they now read
+downward under their dots, the most linked first, each at least 4 px from the next.
+
 ### 2026-12-07 · In the Notes and a gallery (0.2.0)
 
 A network wrote no note and had no still picture, so it reached neither the Notes nor a draft nor a gallery. It now

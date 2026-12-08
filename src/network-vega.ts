@@ -69,18 +69,33 @@ export function networkVegaSpec(figure:NetworkFigure,{title='',form='node-link'}
     const order=networkOrder(figure);
     const at=new Map(order.map((id,i)=>[id,i]));
     const height=Math.round(WIDTH/2)+40,baseline=height-40;
+    // NAMES READ DOWNWARD UNDER THEIR DOTS (0.220; experiment 244 found two arc diagram names touching). A name along the
+    // line is as wide as its words and stays where its dot is, so Vega's label transform could only hide it, and let two
+    // touch. Turned, a name is one line high: it is drawn, most linked first, where it keeps 4 px from every name drawn.
+    const step=WIDTH/Math.max(1,order.length-1),named=new Set<string>(),kept:number[]=[];
+    for(const n of [...nodes].sort((a,b)=>b.degree-a.degree||(at.get(a.id)??0)-(at.get(b.id)??0))){
+      const x=(at.get(n.id)??0)*step;
+      if(kept.every(k=>Math.abs(k-x)>=FONT+4)){kept.push(x);named.add(n.id);}
+    }
     return {...base,width:WIDTH,height,
-      data:[{name:'nodes',values:nodes.map(n=>({...n,i:at.get(n.id)}))},
+      data:[{name:'nodes',values:nodes.map(n=>({...n,i:at.get(n.id),named:named.has(n.id)}))},
         {name:'links',values:links,transform:[
           {type:'lookup',from:'nodes',key:'id',fields:['source','target'],as:['s','t']},
           {type:'formula',as:'sx',expr:"scale('x',datum.s.i)"},{type:'formula',as:'tx',expr:"scale('x',datum.t.i)"},
           // A HALF-CIRCLE ABOVE THE LINE, from the leftmost end to the other: Vega's own arc shape bends some below it.
-          {type:'formula',as:'path',expr:`'M'+min(datum.sx,datum.tx)+',${baseline}A'+abs(datum.tx-datum.sx)/2+','+abs(datum.tx-datum.sx)/2+' 0 0,1 '+max(datum.sx,datum.tx)+',${baseline}'`}]}],
+          {type:'formula',as:'path',expr:`'M'+min(datum.sx,datum.tx)+',${baseline}A'+abs(datum.tx-datum.sx)/2+','+abs(datum.tx-datum.sx)/2+' 0 0,1 '+max(datum.sx,datum.tx)+',${baseline}'`},
+          // WHERE ITS ARROW SITS (0.220; experiment 244 left arcs without one): a half-circle meets the line upright, so
+          // the arrow points straight down onto the target, stopping at the edge of its dot.
+          ...(figure.directed?[{type:'formula',as:'ay',expr:`${baseline}-sqrt(scale('size',datum.t.degree)/PI)-5`}]:[])]}],
       scales:[{name:'x',type:'linear',domain:[0,Math.max(1,order.length-1)],range:'width'},
         {name:'size',type:'sqrt',domain:{data:'nodes',field:'degree'},range:[20,200],zero:true}],
       marks:[{type:'path',from:{data:'links'},encode:{update:{path:{field:'path'},stroke:{value:LINK},strokeWidth:{value:1},strokeOpacity:{value:0.5}}}},
+        ...(figure.directed?[{type:'symbol',name:'arrows',from:{data:'links'},encode:{update:{shape:{value:'triangle-right'},size:{value:50},
+          fill:{value:LINK},x:{field:'tx'},y:{field:'ay'},angle:{value:90}}}}]:[]),
         {type:'symbol',name:'dots',from:{data:'nodes'},encode:{update:{x:{scale:'x',field:'i'},y:{value:baseline},size:{scale:'size',field:'degree'},...dot}}},
-        names(['bottom'])]};
+        {type:'text',name:'names',from:{data:'nodes'},encode:{update:{text:{signal:'datum.named?datum.label:""'},x:{scale:'x',field:'i'},
+          y:{signal:`${baseline}+sqrt(scale('size',datum.degree)/PI)+4`},angle:{value:90},align:{value:'left'},baseline:{value:'middle'},
+          fontSize:{value:FONT},fill:{value:INK}}}}]};
   }
 
   // NODE-LINK. An arrow on a directed link stops at the edge of the node it points to, so its head is seen.

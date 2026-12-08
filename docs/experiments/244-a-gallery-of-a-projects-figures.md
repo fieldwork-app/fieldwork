@@ -470,6 +470,9 @@ shape bent some links below the line, so each arc is drawn as a half-circle; a n
 axis expression would have grown with the nodes, so names come from a scale; and Results shrank the figure to its box,
 printing 14 px names at about 9, so it now keeps its size and scrolls. Not established: arcs carry no arrow, so a
 directed network's direction is read from the matrix or the canvas; two names in the arc diagram can touch.
+Both closed in 0.220 (Network 0.2.1, 2026-12-07): each arc ends in an arrow on its target, and the names read downward
+under their dots, drawn most linked first where each keeps 4 px from the next. Turning them was the fix because a name
+along the line stays at its dot and Vega's label placement only hides one; it let two sit 0.74 px apart at 12 nodes.
 
 ## What would close it
 
