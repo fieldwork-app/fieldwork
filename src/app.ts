@@ -38,7 +38,7 @@ import {rasterMapPlan} from './raster-map-plan.js';
 import {rasterPanelsSvg,rasterOneMapSvg,overlapWords,densityImage,rampFor,scaleWords,drawnWords} from './raster-image.js';
 import {mapPresentation,standaloneMapSvg} from './map-communication.js';
 import {metresPerPixel} from './presentation.js';
-import {RATE_TABLE_KEYS} from './rate.js';
+import {rateTableKeys} from './rate.js';
 import {SERIES_TABLE_KEYS} from './case-series.js';
 import {installCredentials} from './credentials-ui.js';
 import {saveToRepository} from './repository-save.js';
@@ -982,7 +982,7 @@ function tableKeyColumns(node:WorkflowNode|undefined,seen=new Set<string>()):rea
   seen.add(node.id);
   switch(node.type){
     case 'table_input':return node.params.data.keys;
-    case 'rate':return RATE_TABLE_KEYS;
+    case 'rate':return rateTableKeys(node.params);
     case 'case_series':return SERIES_TABLE_KEYS;
     case 'measure_distance':return Object.keys(distancesColumns(node));
     // PASS-THROUGHS, which keep the columns of the table they read. Found 2026-11-02 joining Nigeria's

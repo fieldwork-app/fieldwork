@@ -27,6 +27,9 @@ it first, apply, then connect.
 
 It gives back a table of groups and rates, which **Join a table to the study area** can map and **Chart** can draw.
 
+The table's first column is named after the column you grouped by: grouped by `month`, it is `month`. Banded by
+`age`, it is `age band`. With no grouping, it is `all`.
+
 ## How to use it
 
 The step's panel holds its **Label**, its input, one sentence saying what it divides by what, and **Configure…**,
@@ -63,6 +66,11 @@ South London (deaths per 1,000 people, by sub-district), Brazil (notified cases 
 municipality), and Sierra Leone (cases per 100,000 people by district, over the 2021 census).
 
 ## History
+
+### 2026-12-08 · The column is named after the grouping (0.8.0)
+
+The table's first column was `group` whatever you grouped by. It is now named after the column you grouped by, `age band`
+for bands, and `all` with no grouping. A saved workflow whose next step read `group` reads the new name when opened.
 
 ### 2026-12-08 · Per 1 person (0.7.1)
 

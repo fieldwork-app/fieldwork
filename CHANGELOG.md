@@ -30,6 +30,8 @@ shown in a local build is not a claim that it has been published.
   same matched row, so a country's iso3 and iso2 come in one step (Relate 0.18.0).
 - **An imported workflow is fitted at its own sizes.** Where it shares a step's id with the workflow it replaces, the
   canvas waits for its steps to be measured rather than fitting on the old ones.
+- **Rate's column is named after the grouping.** Grouped by month, the rate table's column is `month`, not `group`;
+  `age band` for bands and `all` with no grouping. Saved workflows read the new name (Rate 0.8.0).
 - **Numbers written as text, read from the warning.** Where Apply ruleset could not read "3" as a number, its warning
   offers **Read N values as numbers**, as Data quality does on the step the records come from (Apply ruleset 0.22.1).
 - **Include these columns.** In Tabular data, the button that opens a long list of key columns no longer says

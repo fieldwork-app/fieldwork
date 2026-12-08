@@ -95,7 +95,7 @@ import {defaultSpatialReference,validateSpatialReference} from './spatial-refere
 import {utmDefinition,projectFromCRS84} from './reproject.js';
 import {findingsSummary,MAX_TABLE_ROWS} from './data-table.js';
 import type {DataTable} from './data-table.js';
-import {validateRateNode} from './rate.js';
+import {validateRateNode,migrateRateKeyName} from './rate.js';
 import {validateCaseSeriesNode} from './case-series.js';
 import {validateSeaLevelNode} from './sea-level.js';
 import {isNetworkForm} from './network-forms.js';
@@ -842,6 +842,7 @@ export function validateWorkflow(raw:unknown):Workflow {
   migrateHealthsitesNodes(w);
   migrateOutputNodes(w);
   migrateGroupTableNulls(w);
+  migrateRateKeyName(w as never);
   migrateSurveillanceDesign(w);
   shortenMadeIds(w,given);
   // SETTINGS THE STEP'S FORM NEVER READS are not kept (features-9, 2026-12-06), after every migration has run.

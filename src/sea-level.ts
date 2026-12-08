@@ -130,7 +130,7 @@ export function readExtract(value:ProjectionTable):ProjectionExtract{
 
 /** Assignments travel as a table of distances, so the join itself can be displayed and checked. */
 export type AssignmentTable=DataTable&{assignments:Assignments};
-/** The key columns a site-assignment table carries. See RATE_TABLE_KEYS. */
+/** The key columns a site-assignment table carries. Named so an Inspector can offer them without a run. */
 export const SITE_ASSIGNMENT_TABLE_KEYS=['point_id','projection_site'] as const;
 
 export function assignmentTable(assignments:Assignments):AssignmentTable{

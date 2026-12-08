@@ -462,7 +462,7 @@
       "id": "urn:fieldwork:example:brazil-dengue-rj-2024",
       "title": "Dengue in Rio de Janeiro state, Brazil, 2024",
       "repository": "https://github.com/digital-twin-ph/example-2024-brazil-dengue",
-      "commit": "e80451d00634be718513eca9896177182edd98a7",
+      "commit": "04528c8057c1f326548ba32861f49c5466cda09c",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2024-brazil-dengue",
       "licence": {
         "data": "CC-BY-4.0",
@@ -537,8 +537,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "8ce300e0e9e4ee1b5cb53c298781ee37630df0ab5bcc85b5a64205c745587cdd",
-          "bytes": 125125
+          "sha256": "76087aeebbc279cbfe72bbdcfb85e3c2d7c5686d1200b5ecf45606cd7f936d21",
+          "bytes": 125115
         },
         {
           "path": "notes/what-aedes-mosquitoes-meet.md",
@@ -658,7 +658,7 @@
       "id": "urn:fieldwork:example:sierra-leone-measles",
       "title": "Measles in Sierra Leone, 2019 to 2023",
       "repository": "https://github.com/digital-twin-ph/example-2019-sierra-leone-measles",
-      "commit": "65618e6eba3813b78f3459521be7b004ce2ea40a",
+      "commit": "ef62913165dcbd6f3af11b637f529e3f4543890d",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2019-sierra-leone-measles",
       "licence": {
         "data": "Used with the Sierra Leone FETP’s agreement for distributable training materials; modified for a public teaching repository",
@@ -694,8 +694,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "2778a2f893550f1ec1820185b316e89a4610f2fb79683e1bf3a0767adf0422f1",
-          "bytes": 53393
+          "sha256": "1b713fdbad032b66111058e6de600333b07b4fa22fa63c3bd92f934c220eb238",
+          "bytes": 53396
         },
         {
           "path": "data/measles-sierra-leone-semisynthetic.csv",

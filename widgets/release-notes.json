@@ -66,12 +66,12 @@
    ]
   },
   "apply_ruleset": {
-   "version": "0.22.0",
+   "version": "0.22.1",
    "released": "2026-12-08",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "The findings of the audit of 2026-12-08, each with a test that failed first. Rules that look for words, with no otherwise, can be applied. A column a rule computes, and a numbered part of a date, are compared as numbers. A setting can be a value in a computed rule. Removing the last condition of a rule writing a date and time or a part of a date keeps the rule, and their columns need names of their own. A published ruleset's otherwise is shown with its rules, and a copy of it keeps the otherwise, its settings' units and values. Polygons classified by rules read directly carry their category. A part of a date waits for a date a later rule writes. A date compared for equality matches on both paths. A published ruleset's column choices are honoured. A setting in a sum is checked for its unit. A ruleset typed as JSON is checked for its computed values, parts of dates and otherwise, and a category typed plainly is the category the rules view writes."
+     "kind": "changed",
+     "description": "Where a run could not read numbers written as text, the step's warning offers to read them as numbers on the step the records come from: the same declared repair as Data quality (experiment 117). The file is not changed, and Undo takes it back."
     }
    ],
    "breaking": false,
@@ -619,12 +619,12 @@
    "migrationFrom": []
   },
   "rate": {
-   "version": "0.7.1",
+   "version": "0.8.0",
    "released": "2026-12-08",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A rate per 1 of a unit says the unit in the singular: per 1 person, not per 1 people, on the chart, the table's column and the method."
+     "kind": "changed",
+     "description": "The rate table's key column is named after the column grouped by (month, not group), 'age band' for bands and 'all' with no grouping (the practitioner, 2026-12-08). A saved workflow whose next step read group reads the new name when it is opened: Relate on the side Rate feeds, and any step whose one input is the Rate, on a setting naming group exactly."
     }
    ],
    "breaking": false,

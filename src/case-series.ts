@@ -227,7 +227,7 @@ function splitBins(bins:SeriesBin[],splitBy:string|null,byGroup:Map<string,Map<s
   return {splitBy,groups,bins:groups.flatMap(group=>bins.map(bin=>({...bin,group,count:byGroup.get(group)!.get(bin.key)??0})))};
 }
 
-/** The key column a case-series table carries. Named for the same reason as RATE_TABLE_KEYS. */
+/** The key column a case-series table carries. Named so an Inspector can offer it without a run. */
 export const SERIES_TABLE_KEYS=['period'] as const;
 
 export function seriesTable(series:CaseSeries):SeriesTable{

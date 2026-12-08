@@ -70,7 +70,8 @@ test('numerator and denominator vintages are compared, not assumed to match', ()
 test('the result is a table and a chart, and its receipt conforms', async () => {
   const result=computeRate(houses,{...base,groupBy:'distance',bandWidth:50});
   const table=rateTable(result);
-  assert.deepEqual(table.keys,['group']);
+  // Named by what it was grouped by (2026-12-08): distance in bands of 50 m.
+  assert.deepEqual(table.keys,['distance band']);
   assert.equal(table.valueField,'per 100 houses');
   assert.equal(rateChart(result).bins.length,2);
   const facts=rateReceipt({id:'rate'},result,'r1','source').facts;

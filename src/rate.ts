@@ -214,27 +214,39 @@ export function fromWideTable(table:DataTable,fields:readonly string[]):{id:stri
   return table.rows.map((row,i)=>({id:`row ${i+1}`,properties:{...row.key,[table.valueField]:row.value}}));
 }
 
-/** The key column a rate table carries. Named so an Inspector can offer it without a run. */
-export const RATE_TABLE_KEYS=['group'] as const;
+/** THE KEY COLUMN A RATE TABLE CARRIES, named by what it was grouped by (the practitioner, 2026-12-08): grouped by month,
+ *  `month`; banded by age, `age band`, since the values are bands, not ages; not grouped, `all`. It was `group` whatever
+ *  the grouping, so a table by month showed `group` where the data says `month`. From the settings alone, so an
+ *  Inspector can offer it without a run. Beside an interval's `statistic`, a column of that name is `statistic group`. */
+export function rateKeyName(o:{groupBy?:string;bandWidth?:number;interval?:boolean}):string{
+  const by=o.groupBy?.trim();
+  const name=by?(o.bandWidth?`${by} band`:by):'all';
+  return o.interval&&name==='statistic'?'statistic group':name;
+}
+/** The key columns a rate table carries, from its settings. */
+export const rateTableKeys=(o:{groupBy?:string;bandWidth?:number;interval?:boolean}):string[]=>
+  [rateKeyName(o),...(o.interval?['statistic']:[])];
+/** THE NAME A RATE TABLE'S KEY COLUMN HAD BEFORE 2026-12-08, which a saved workflow's next step may still read. */
+export const OLD_RATE_KEY='group';
 
 export function rateTable(result:RateResult):DataTable&{rate:RateResult}{
-  const {multiplier,denominatorUnit}=result.options;
+  const {multiplier,denominatorUnit}=result.options,key=rateKeyName(result.options);
   if(result.options.interval){
     // ONE ROW PER GROUP AND STATISTIC, THE INTERVAL DECLARED, as Regression's table is (experiment 181): Chart draws the
     // estimate with its limits from the declaration, and Table output shows the three beside each group.
     const estimate=perUnit(multiplier,denominatorUnit),lower=`lower ${RATE_INTERVAL_LEVEL}%`,upper=`upper ${RATE_INTERVAL_LEVEL}%`;
     const rows=result.rows.flatMap(row=>[[estimate,row.rate],[lower,row.lower??null],[upper,row.upper??null]]
-      .map(([statistic,value])=>({key:{group:row.label,statistic:statistic as string},value:value as number|null})));
-    return {kind:'data-table',keys:[...RATE_TABLE_KEYS,'statistic'],valueField:'value',unit:estimate,rows,rowCount:rows.length,
+      .map(([statistic,value])=>({key:{[key]:row.label,statistic:statistic as string},value:value as number|null})));
+    return {kind:'data-table',keys:rateTableKeys(result.options),valueField:'value',unit:estimate,rows,rowCount:rows.length,
       missingValueCount:rows.filter(r=>r.value===null).length,
       interval:{column:'statistic',estimate,lower,upper,level:RATE_INTERVAL_LEVEL,ratio:false},rate:result};
   }
-  return {kind:'data-table',keys:[...RATE_TABLE_KEYS],valueField:perUnit(multiplier,denominatorUnit),
+  return {kind:'data-table',keys:[key],valueField:perUnit(multiplier,denominatorUnit),
     // THE UNIT TRAVELS WITH THE NUMBER. It was set on `valueField` and nowhere else, so the table
     // showed a column headed "per 1,000 people" above the line "value in an unstated unit", and a
     // chart of it had nothing to title an axis with.
     unit:perUnit(multiplier,denominatorUnit),
-    rows:result.rows.map(row=>({key:{group:row.label},value:row.rate})),
+    rows:result.rows.map(row=>({key:{[key]:row.label},value:row.rate})),
     rowCount:result.rows.length,missingValueCount:result.suppressed,rate:result};
 }
 
@@ -249,7 +261,7 @@ export function rateChart(result:RateResult):ChartSummary{
     unit:perUnit(multiplier,denominatorUnit),
     // The column the bars are labelled by, so the receipt's `fw:groupingField` names a column of
     // the table rather than the word "value".
-    categoryTitle:RATE_TABLE_KEYS[0],
+    categoryTitle:rateKeyName(result.options),
     total:Math.round(result.totalNumerator),
     caption:`${numeratorField} ${perUnit(multiplier,denominatorUnit)} (${rateKind})`
       // THE SIZE OF THE DIFFERENCE, where it can be read: "different vintages" alone left a reader to work out
@@ -306,4 +318,31 @@ export function validateRateNode(node:WorkflowNode):void{
   if(o.minimumDenominator!==undefined&&!(o.minimumDenominator>=0))throw new Error('Set the smallest denominator for which a rate will be reported.');
   if(o.interval!==undefined&&typeof o.interval!=='boolean')throw new Error('An interval is asked for or not.');
   if(o.interval&&o.rateKind!=='proportion')throw new Error(INTERVAL_FOR_PROPORTION);
+}
+
+/** A SAVED WORKFLOW READS RATE'S NEW COLUMN NAME (2026-12-08). A step after a Rate that read its key column as `group`
+ *  reads it by the name Rate now gives it, `month` or `age band`, when the workflow is opened. Relate reads it on the side
+ *  Rate feeds; any other step, on any setting, nested or not, that named `group` exactly. A column the step's other input calls `group` is
+ *  left as it is. */
+export function migrateRateKeyName(workflow:{nodes:{id:string;type:string;params:unknown}[];edges:{from:string;to:string;port:string}[]}):void{
+  for(const rate of workflow.nodes){
+    if(!rate||rate.type!=='rate'||!rate.params)continue;
+    const name=rateKeyName(rate.params as {groupBy?:string;bandWidth?:number;interval?:boolean});
+    if(name===OLD_RATE_KEY)continue;
+    for(const edge of workflow.edges){
+      if(!edge||edge.from!==rate.id)continue;
+      const next=workflow.nodes.find(n=>n&&n.id===edge.to);
+      const params=next?.params as Record<string,unknown>|undefined;
+      if(!next||!params)continue;
+      if(next.type==='relate_table'){const side=edge.port==='related'?'rightOn':'leftOn';if(params[side]===OLD_RATE_KEY)params[side]=name;continue;}
+      // Only where the Rate is the step's one input: with two, `group` may be the other table's column.
+      if(workflow.edges.filter(e=>e&&e.to===next.id).length!==1)continue;
+      // Nested too: Chart keeps its columns in `points:{rows,pickBy}`.
+      const renamed=(o:Record<string,unknown>)=>{for(const [k,v] of Object.entries(o)){
+        if(v===OLD_RATE_KEY)o[k]=name;
+        else if(Array.isArray(v))o[k]=v.map(x=>x===OLD_RATE_KEY?name:x);
+        else if(v&&typeof v==='object')renamed(v as Record<string,unknown>);}};
+      renamed(params);
+    }
+  }
 }

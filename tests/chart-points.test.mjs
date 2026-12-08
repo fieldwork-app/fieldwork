@@ -85,7 +85,8 @@ test('a Rate drawn as Range of each is drawn as the range when run, its own capt
   assert.ok(chart.points,'drawn as the form chosen, not the bars Rate made');
   assert.equal(chart.points.form,'strip');
   assert.equal(chart.points.rows.length,3);
-  assert.match(chart.caption,/ordered by each group's median/);
+  // A saved workflow's `group` reads Rate's column by its name, supplier (2026-12-08).
+  assert.match(chart.caption,/ordered by each supplier's median/);
 });
 
 /** A CASE SERIES SELECTED, THEN DRAWN AS DOTS (Copilot's second review of PR #15): Select rows keeps the series it was
