@@ -57,6 +57,9 @@ export interface RelateRequest {
    *  infector's `date_of_prodrome`. Named by the person, never made up: a column renamed silently would not say what
    *  it holds. */
   bringAs?:string;
+  /** MORE COLUMNS OF THE SECOND TABLE, brought from the same matched row, each under its own name (2026-12-08: a
+   *  country's iso3 and iso2 took two Relate steps). A key whose rows disagree on one of them is refused as `bring` is. */
+  alsoBring?:string[];
   /** HOW KEY CELLS ARE COMPARED, in the vocabulary `join_table_to_area` already uses and through
    *  the same `normaliseName`: `fuzzy` folds every run of non-alphanumerics to one space, `exact`
    *  only trims and lowercases. Defaults to `fuzzy`.
@@ -301,6 +304,8 @@ interface RelatePlan {
   /** Whether the column brought is the second table's value, and its unit. */
   bringsValue:boolean; bringsUnit?:string;
   lookup:Map<string,string>;
+  /** THE MORE COLUMNS brought, and for each key the distinct rows it matched: the brought value with theirs. */
+  also:string[]; rowsOf?:Map<string,{value:string;extra:Record<string,string>}[]>;
   /** Under `several: 'each'`, every distinct value each key matched, in the second table's order. */
   lookupAll?:Map<string,string[]>;
   fold:(value:string)=>string;
@@ -377,6 +382,16 @@ function planRelate(left:DataTable,right:DataTable,request:RelateRequest):Relate
   if(measureKey&&keys.includes(measureKey))
     throw new Error(`"${measureKey}" is a column being matched on, so it does not name the table's variables.`);
 
+  const also=[...new Set((request.alsoBring??[]).map(c=>c.trim()).filter(c=>c&&c!==bring))];
+  for(const column of also){
+    if(!right.keys.includes(column))
+      throw new Error(`The second table has no "${column}" column. Its columns are ${right.keys.join(', ')}.`);
+    if(keys.includes(column)||rightKeys.includes(column))
+      throw new Error(`"${column}" is a column being matched on, so bringing it across would add nothing.`);
+    if(leftColumns.has(column)||column===as)
+      throw new Error(`The first table already has a "${column}" column. Relating would give its rows two values for one key, `
+        +'which is a table nobody can read.');
+  }
   const fold=(value:string)=>normaliseName(value,normalisation);
   // ONE KEY FROM SEVERAL COLUMNS: each folded, joined by a separator no folded cell contains. Empty where any part is,
   // because a row missing its date names no observation even if it names the monitor.
@@ -420,6 +435,24 @@ function planRelate(left:DataTable,right:DataTable,request:RelateRequest):Relate
     const held=lookup.get(key);
     if(held===undefined){lookup.set(key,value);continue;}
     if(held!==value)(ambiguous.get(key)??ambiguous.set(key,new Set([held])).get(key)!).add(value);
+  }
+  // THE MORE COLUMNS, from the same rows: each key's distinct rows, as the brought value with theirs. A key whose rows
+  // agree on the brought value but not on another column is as ambiguous, and is refused naming that column.
+  const rowsOf=also.length?new Map<string,{value:string;extra:Record<string,string>}[]>():undefined;
+  if(rowsOf)for(const row of right.rows){
+    const value=broughtOf(row),key=rightKeyOf(row);
+    if(value===undefined||!key)continue;
+    const extra=Object.fromEntries(also.map(c=>[c,row.key[c]??'']));
+    const list=rowsOf.get(key)??rowsOf.set(key,[]).get(key)!;
+    if(!list.some(t=>t.value===value&&also.every(c=>t.extra[c]===extra[c])))list.push({value,extra});
+  }
+  if(rowsOf&&request.several!=='each')for(const [key,list] of rowsOf){
+    if(list.length<2||ambiguous.has(key))continue;
+    const column=also.find(c=>new Set(list.map(t=>t.extra[c])).size>1)!;
+    const raws=[...(spellings.get(key)??new Set([key]))];
+    throw new Error(`The second table gives "${raws[0]}" more than one "${column}": `
+      +`${[...new Set(list.map(t=>t.extra[column]!))].map(v=>v===''?'an empty cell':`"${v}"`).join(' and ')}. `
+      +'Relating cannot choose between them. Or, under Configure…, keep one row per match.');
   }
   for(const key of emptyFor){const held=lookup.get(key);if(held!==undefined)(ambiguous.get(key)??ambiguous.set(key,new Set([held])).get(key)!).add('');}
   if(ambiguous.size&&request.several!=='each'){
@@ -497,7 +530,9 @@ function planRelate(left:DataTable,right:DataTable,request:RelateRequest):Relate
     gaps,
     rightOnlyKeys:rightOnly.map(key=>[...(spellings.get(key)??new Set([key]))][0]),
   };
-  return {on,keys,bring,as,normalisation,keyOf,lookup,...(request.several==='each'?{lookupAll:all}:{}),fold,gaps,overlap,shares,...(matches?{matches,matchColumn}:{}),
+  // ONE ROW PER MATCH with more columns: a row for each distinct row matched, not each distinct value.
+  const each=rowsOf?new Map([...rowsOf].map(([k,list])=>[k,list.map(t=>t.value)])):all;
+  return {on,keys,bring,as,normalisation,keyOf,lookup,also,...(rowsOf?{rowsOf}:{}),...(request.several==='each'?{lookupAll:each}:{}),fold,gaps,overlap,shares,...(matches?{matches,matchColumn}:{}),
     bringsValue,...(right.unit?{bringsUnit:right.unit}:{}),
     signature:gapSignature(gaps,normalisation),values,matched,left};
 }
@@ -512,14 +547,20 @@ export function matchWords(m:LinkMatch|undefined):string{
 /** The rows a decision produces, in the left table's own order. `label` undefined is the inner
  *  join; a label keeps the unmatched rows under it. */
 function buildRows(plan:RelatePlan,label:string|undefined):DataTable {
-  const {left,as,lookup,keyOf,matches,matchColumn,keys}=plan;
+  const {left,as,lookup,keyOf,matches,matchColumn,keys,also,rowsOf}=plan;
+  const none=Object.fromEntries(also.map(c=>[c,'']));
   const how=(row:{key:Record<string,string>}):Record<string,string>=>matchColumn?{[matchColumn]:matchWords(matches!.get(row.key[keys[0]!]??''))}:{};
   const rows:DataTable['rows']=[];
   for(const row of left.rows){
     const value=lookup.get(keyOf(row));
     if(value===undefined){
       if(label===undefined)continue;
-      rows.push({key:{...row.key,[as]:label,...how(row)},value:row.value});
+      rows.push({key:{...row.key,[as]:label,...none,...how(row)},value:row.value});
+      continue;
+    }
+    if(rowsOf){
+      const list=rowsOf.get(keyOf(row))!;
+      for(const t of plan.lookupAll?list:list.slice(0,1))rows.push({key:{...row.key,[as]:t.value,...t.extra,...how(row)},value:row.value});
       continue;
     }
     // ONE ROW PER MATCH, where asked: the row repeated, once for each value its key matched.
@@ -531,7 +572,7 @@ function buildRows(plan:RelatePlan,label:string|undefined):DataTable {
   // grouping by infector is 0 for them, not unknown. Typed and recorded as theirs, and the column stays a number.
   const numeric=plan.bringsValue&&(label===undefined||isNumberLabel(label))
     ?{numericKeys:{...left.numericKeys,[as]:plan.bringsUnit??''}}:{};
-  return {...left,...numeric,keys:[...left.keys,as,...(matchColumn?[matchColumn]:[])],rows,rowCount:rows.length,
+  return {...left,...numeric,keys:[...left.keys,as,...also,...(matchColumn?[matchColumn]:[])],rows,rowCount:rows.length,
     missingValueCount:rows.filter(row=>row.value===null).length};
 }
 

@@ -86,6 +86,8 @@ export interface RelateDraft {
   on:string; alsoOn:string[]; bring:string; normalisation:'exact'|'fuzzy';
   /** As typed: the name the brought column is written under, empty for its own name (experiment 200). */
   bringAs:string;
+  /** More columns of the second table, brought from the same matched row (2026-12-08). */
+  alsoBring:string[];
   /** The second table's key column, empty where it is named as the first's. */
   rightOn:string;
   /** One row per match where a key matches several rows (2026-11-12); otherwise the step stops and names the key. */
@@ -101,7 +103,7 @@ export interface RelateDraft {
 
 export function relateDraftOf(p:RelateParams):RelateDraft{
   const shifts=(p.shifts?.length??0)>1?p.shifts!:p.shiftDays?[p.shiftDays]:[];
-  return {on:p.on??'',alsoOn:[...(p.alsoOn??[])],bring:p.bring??'',bringAs:p.bringAs??'',normalisation:p.normalisation??'fuzzy',
+  return {on:p.on??'',alsoOn:[...(p.alsoOn??[])],bring:p.bring??'',bringAs:p.bringAs??'',alsoBring:[...(p.alsoBring??[])],normalisation:p.normalisation??'fuzzy',
     rightOn:p.rightOn??'',several:p.several==='each',spelling:!!p.spelling,dropWords:(p.spelling?.dropWords??[]).join(', '),
     threshold:String(p.spelling?.threshold??DEFAULT_SPELLING_THRESHOLD),spellingDecisions:{...(p.spelling?.decisions??{})},
     within:{date:p.within?.date??'',start:p.within?.start??'',end:p.within?.end??''},
@@ -136,7 +138,8 @@ export function requestOf(draft:RelateDraft,{measureKey}:{measureKey?:string}={}
   const within=draft.within.date&&draft.within.start&&draft.within.end?{within:{...draft.within}}:{};
   const {shifts}=draftShifts(draft);
   return {on:draft.on,...(draft.alsoOn.length?{alsoOn:draft.alsoOn}:{}),...within,
-    ...(shifts.length===1&&shifts[0]!==0?{shiftDays:shifts[0]}:{}),bring:draft.bring,...(draft.bringAs.trim()&&draft.bringAs.trim()!==draft.bring?{bringAs:draft.bringAs.trim()}:{}),normalisation:draft.normalisation,
+    ...(shifts.length===1&&shifts[0]!==0?{shiftDays:shifts[0]}:{}),bring:draft.bring,...(draft.bringAs.trim()&&draft.bringAs.trim()!==draft.bring?{bringAs:draft.bringAs.trim()}:{}),
+    ...(draft.alsoBring.length?{alsoBring:[...draft.alsoBring]}:{}),normalisation:draft.normalisation,
     ...(draft.rightOn&&draft.rightOn!==draft.on?{rightOn:draft.rightOn}:{}),
     ...(draft.several?{several:'each' as const}:{}),
     ...(()=>{const {spelling}=draftSpelling(draft);return spelling?{spelling}:{};})(),
@@ -149,6 +152,7 @@ export function requestOf(draft:RelateDraft,{measureKey}:{measureKey?:string}={}
 export function applyRelateDraft(p:RelateParams,draft:RelateDraft,plan?:{signature:string;gaps:number}):void{
   p.on=draft.on; p.bring=draft.bring; p.normalisation=draft.normalisation;
   if(draft.bringAs.trim()&&draft.bringAs.trim()!==draft.bring)p.bringAs=draft.bringAs.trim();else delete p.bringAs;
+  if(draft.alsoBring.length)p.alsoBring=[...draft.alsoBring];else delete p.alsoBring;
   if(draft.rightOn&&draft.rightOn!==draft.on)p.rightOn=draft.rightOn;else delete p.rightOn;
   if(draft.several)p.several='each';else delete p.several;
   const {spelling}=draftSpelling(draft);
@@ -172,7 +176,8 @@ export function relateSentence(p:RelateParams,right:string):string{
   if(!p.on||!p.bring)return 'Not set up yet: choose what to match on and what to bring across.';
   const keys=[p.on+(p.rightOn?` to ${p.rightOn}`:''),...(p.alsoOn??[])].join(' and ');
   const shifts=(p.shifts?.length??0)>1?p.shifts!:p.shiftDays?[p.shiftDays]:[];
-  return `Brings ${p.bring} from ${right}, matched on ${keys}`
+  const brought=[p.bring,...(p.alsoBring??[])];
+  return `Brings ${brought.length>1?`${brought.slice(0,-1).join(', ')} and ${brought.at(-1)}`:p.bring} from ${right}, matched on ${keys}`
     +(p.spelling?`, allowing for spelling to ${p.spelling.threshold}`
       +(p.spelling.dropWords.length?` with ${p.spelling.dropWords.map(w=>`\u201c${w}\u201d`).join(', ')} dropped`:''):'')
     +(p.within?`, with ${p.within.date} inside ${p.within.start} to ${p.within.end}`:'')
@@ -246,6 +251,7 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
         // A column the first table has too is offered (experiment 200): brought under the name given in Bring it in as,
         // and refused, saying so, without one. Relating a table to itself brings nothing else.
         .filter(c=>!keysOn.includes(c)&&(draft.spelling||c!==rightOn));
+      const alsoBringable=there.filter(c=>c!==made&&c!==draft.bring&&c!==rightOn&&!keysOn.includes(c));
       const {shifts,problem:shiftProblem}=draftShifts(draft);
       const {problem:spellingProblem}=draftSpelling(draft);
 
@@ -268,6 +274,13 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
         +`<div class="field"><label class="field-label" for="relate-bring-as">Bring it in as</label>`
           +`<input id="relate-bring-as" value="${esc(draft.bringAs)}" placeholder="${esc(draft.bring||'its own name')}">`
           +'<p class="muted">Needed where the first table already has a column of that name, as when a table is related to itself.</p></div>'
+        // MORE COLUMNS FROM THE SAME ROW (2026-12-08), each under its own name: the second table's columns, not its value.
+        +(draft.bring&&alsoBringable.length
+          ?`<fieldset class="field" id="relate-also-bring"><legend class="field-label">And also bring</legend>`
+            +alsoBringable.map(c=>`<label class="check"><input type="checkbox" value="${esc(c)}"`
+              +`${draft.alsoBring.includes(c)?' checked':''}> ${esc(c)}</label>`).join('')
+            +'</fieldset>'
+          :'')
         +'<div class="field"><label class="field-label" for="relate-compare">Compare keys</label><select id="relate-compare">'
         +`<option value="fuzzy"${draft.normalisation==='fuzzy'?' selected':''}>Folding punctuation and case</option>`
         +`<option value="exact"${!draft.spelling&&draft.normalisation==='exact'?' selected':''}>Exactly, after trimming</option>`
@@ -367,7 +380,7 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
         +`<p class="muted">${count(table.rowCount)} row${table.rowCount===1?'':'s'}. This is the table the next step reads.</p>`
         +(wideFrame(table)?'':`<p class="muted">This table has ${table.keys.length} key columns, so it is shown as stored, one value per row.</p>`)
         +`<div class="relate-preview">${(()=>{shown={table,options:{pageSize:PREVIEW_ROWS,
-          roles:{...Object.fromEntries(keysOn.filter(Boolean).map(k=>[k,'key'])),[draft.bringAs.trim()||draft.bring]:'brought'} as ColumnRoles}};return dataTableMarkup(table,esc,shown.options);})()}</div>`;
+          roles:{...Object.fromEntries(keysOn.filter(Boolean).map(k=>[k,'key'])),[draft.bringAs.trim()||draft.bring]:'brought',...Object.fromEntries(draft.alsoBring.map(c=>[c,'brought']))} as ColumnRoles}};return dataTableMarkup(table,esc,shown.options);})()}</div>`;
 
       // DECISIONS: what happens to the rows that did not match, which the step will not decide.
       const undecided=names_.filter(({name,match})=>match.outcome==='ambiguous'||draft.spellingDecisions[name]);
@@ -434,7 +447,7 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
         const [first,second]=b.dataset.columnMatch!.split('\u001f');if(!first||!second)return;
         draft.on=first;draft.rightOn=second===first?'':second;draft.alsoOn=draft.alsoOn.filter(c=>c!==first);redraw();});
       on('relate-right-on',el=>{draft.rightOn=el.value===draft.on?'':el.value;});
-      on('relate-bring',el=>{draft.bring=el.value;});
+      on('relate-bring',el=>{draft.bring=el.value;draft.alsoBring=draft.alsoBring.filter(c=>c!==el.value);});
       on('relate-several',el=>{draft.several=el.value==='each';});
       on('relate-compare',el=>{draft.spelling=el.value==='spelling';draft.normalisation=el.value==='exact'?'exact':'fuzzy';});
       const typed=(id:string,fn:(v:string)=>void)=>{const el=root.querySelector<HTMLInputElement>(`#${id}`);
@@ -459,6 +472,8 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
       on('relate-within-end',el=>{draft.within.end=el.value;});
       on('relate-rate-num',el=>{numerator=el.value;});
       on('relate-rate-den',el=>{denominator=el.value;});
+      root.querySelectorAll<HTMLInputElement>('#relate-also-bring input').forEach(box=>box.onchange=()=>{
+        draft.alsoBring=[...root.querySelectorAll<HTMLInputElement>('#relate-also-bring input:checked')].map(b=>b.value);redraw();});
       root.querySelectorAll<HTMLInputElement>('#relate-also input').forEach(box=>box.onchange=()=>{
         draft.alsoOn=[...root.querySelectorAll<HTMLInputElement>('#relate-also input:checked')].map(b=>b.value);redraw();});
       root.querySelectorAll<HTMLInputElement>('[data-shift]').forEach(box=>{
@@ -519,7 +534,7 @@ export const relateInspector:OwnInspector<'relate_table'>={
     if(joinLeft&&joinRight&&p.on&&p.bring&&!((p.shifts?.length??0)>1)){
       try{
         const planned=relateShape(joinLeft,joinRight,{on:p.on,...(p.alsoOn?.length?{alsoOn:p.alsoOn}:{}),
-          ...(p.within?{within:p.within}:{}),...(p.shiftDays?{shiftDays:p.shiftDays}:{}),bring:p.bring,
+          ...(p.within?{within:p.within}:{}),...(p.shiftDays?{shiftDays:p.shiftDays}:{}),bring:p.bring,...(p.alsoBring?.length?{alsoBring:p.alsoBring}:{}),
           ...(p.normalisation?{normalisation:p.normalisation}:{}),...(p.measureKey?{measureKey:p.measureKey}:{}),
           ...(p.rightOn?{rightOn:p.rightOn}:{}),...(p.spelling?{spelling:p.spelling}:{})});
         const gaps=planned.overlap.gaps.length;

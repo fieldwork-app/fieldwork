@@ -438,6 +438,8 @@ export interface ParamsByType {
     several?:'each';
     /** The name the brought column is written under, where the first table has one called `bring` (experiment 200). */
     bringAs?:string;
+    /** More columns of the second table, from the same matched row, each under its own name (2026-12-08). */
+    alsoBring?:string[];
     /** The second table's key column where it is named differently, and names matched allowing for spelling (experiment 193). */
     rightOn?:string; spelling?:import('./spelling-match.js').SpellingSettings;
     /** A date matched to the period containing it, and the days it is shifted first (2026-11-06, experiment 180). */

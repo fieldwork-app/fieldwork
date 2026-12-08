@@ -1269,7 +1269,9 @@ function upstreamKeyValues(node:WorkflowNode,seen=new Set<string>(),
     // "secondary_cases" was offered downstream, before a run, as "rows").
     const as=up.params.bringAs?.trim()||brought,label=up.params.unmatched?.decision==='keep'?up.params.unmatched.label?.trim():'';
     const values=[...(other?.[brought]??[])];if(label&&!values.includes(label))values.push(label);
-    return {...below,...period,[as]:values};
+    // MORE COLUMNS from the same row, each under its own name (2026-12-08).
+    const more=Object.fromEntries((up.params.alsoBring??[]).map(c=>[c,[...(other?.[c]??[])]]));
+    return {...below,...period,[as]:values,...more};
   }
   // A SATELLITE SAMPLE'S COLUMNS ARE KNOWN BEFORE IT RUNS: its fixed ones, with the id column named as the points'
   // source table names it, the ids read from that table and the days from the search. So a join downstream can be set

@@ -679,12 +679,12 @@
    "migrationFrom": []
   },
   "relate_table": {
-   "version": "0.17.0",
+   "version": "0.18.0",
    "released": "2026-12-08",
    "changes": [
     {
      "kind": "added",
-     "description": "Allowing for spelling, a name not found, such as a former name, can be matched by hand to a value of the second table, and is recorded like any other decision."
+     "description": "And also bring: more of the second table's columns, from the same matched row, each under its own name. A key whose rows disagree on one of them is refused naming the column, unless one row per match is kept."
     }
    ],
    "breaking": false,
