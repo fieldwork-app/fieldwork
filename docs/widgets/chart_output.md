@@ -105,7 +105,8 @@ receipt records each date and its label. John Snow's *When did people die?* mark
 
 ### A line across the chart: a threshold, the mean or the median
 
-On bars or a curve drawn as one chart, **Configure…** has **A line across the chart**. Choose where it sits:
+On bars or a curve drawn as one chart, and on an estimate with its interval, **Configure…** has **A line across the
+chart**. Choose where it sits:
 
 - **At a value I give**, such as an alert threshold of 8 cases a week;
 - **At the mean of the bars** or **At the median of the bars**, worked out from the values drawn.
@@ -237,13 +238,17 @@ measure of how much PM2.5 raises them.
 
 ### An estimate with its interval: a lag-response or forest plot
 
-A table that declares an interval, as every **Regression** table does, is drawn as a point at each estimate with a
+A table that declares an interval, as every **Regression** table does and **Rate with a denominator** does when asked, is drawn as a point at each estimate with a
 whisker from the lower to the upper limit. Choose the **Category column** the estimates are placed at. Keep one term
 upstream with **Select rows by value**; a table holding several terms gets one point per term, labelled with it.
 
 **For a ratio, a log scale and a dashed line at 1 are on by default.** On a log scale a ratio and its inverse, 0.5
 and 2, sit equally far from 1, and the line marks no association. The figure says both on its subtitle, with the
 interval's level. **Log scale** and **A dashed line at 1** in the Inspector turn them off.
+
+**A line at a value** goes across the estimates too, such as a prevalence above which a treatment is changed: **A line
+across the chart**, above, where the mean and median are of the estimates and there are no bars to colour. On a log
+scale a value at or below zero is not drawn.
 
 **A category declared a number is placed as one.** Append rows can declare its labels numbers in a unit, so lags of
 0, 1, 2, 4 and 8 weeks sit at their distances and the axis is titled with the unit. Otherwise the categories are
@@ -313,6 +318,11 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-07 · A line across an estimate with its interval (0.30.0)
+
+The line at a value, or at the mean or median of the estimates, is drawn across an estimate with its interval, and
+the axis reaches it. Asked for by a review that pools the prevalence of HIV drug resistance (experiment 245).
 
 ### 2026-12-07 · Drawn by Vega-Lite 6.5.0 (0.29.1)
 

@@ -5,6 +5,8 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.220.0 — In development
 
+- **A line across an estimate with its interval.** Chart draws a line at a value, or at the mean or median of the
+  estimates, across points with their whiskers, such as a prevalence above which a treatment is changed (Chart 0.30.0).
 - **A 95% interval for a proportion.** Rate with a denominator gives each proportion its interval when asked:
   exact below a denominator of 300, the Wilson score from 300. Chart draws each proportion with its whiskers. Asked
   for by a review that pools the prevalence of HIV drug resistance (Rate 0.7.0).

@@ -426,7 +426,7 @@
   {
    "id": "urn:fieldwork:widget:chart_output",
    "nodeType": "chart_output",
-   "currentVersion": "0.29.1",
+   "currentVersion": "0.30.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -667,6 +667,11 @@
      "version": "0.29.1",
      "path": "widgets/releases/chart_output/0.29.1.json",
      "sha256": "c568de1b02df5cf3b27757661364c18a05d401b7c9af16495363aa3c6dc16650"
+    },
+    {
+     "version": "0.30.0",
+     "path": "widgets/releases/chart_output/0.30.0.json",
+     "sha256": "efe5c0024a0a3c411c53fa6832493063a0ea6639e64a3beb24341a478a0bf1f4"
     }
    ]
   },

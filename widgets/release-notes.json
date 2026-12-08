@@ -143,12 +143,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.29.1",
+   "version": "0.30.0",
    "released": "2026-12-07",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Drawn by Vega-Lite 6.5.0 and vega-embed 7.4.0, from 6.4.3 and 7.3.0, as Dependabot reported them (its pull request 32); Vega stays at 6.4.0. Every chart the unit tests, the gate and the charts example draw is drawn by the new versions."
+     "kind": "added",
+     "description": "A line across an estimate with its interval: at a value given, or at the mean or median of the estimates, labelled, its axis reaching it, on a ratio's log scale too where the value is above zero. Configure… offers it there in the estimates' words, without colouring bars, which an interval chart has none of."
     }
    ],
    "breaking": false,
