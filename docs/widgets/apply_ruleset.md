@@ -381,6 +381,11 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 ## History
 
+### 2026-12-08 · A number written with its unit (0.19.2)
+
+A rule reads `4 hours` as 4 in a column whose unit, hours, was accepted in **Describe columns**. A value in another unit
+stays unreadable.
+
 ### 2026-12-04 · No empty Inputs heading (0.19.1)
 
 A step that takes no input shows no Inputs heading.

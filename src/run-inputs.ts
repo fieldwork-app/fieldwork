@@ -8,7 +8,7 @@ import {applyFeatureEdits,applyTableEdits,editsAt,editsFacts,editsSentence} from
 import {metadataFindings,scalesOf} from './column-metadata.js';
 import {applyRepairs,profileColumn} from './column-profile.js';
 import {issueFacts,tableIssues} from './data-issues.js';
-import {declaredWide,tableReceipt,wideDataTable} from './data-table.js';
+import {declaredWide,tableReceipt,wideDataTable,declaredUnits,unitNumber} from './data-table.js';
 import {shareAlike} from './input-provenance.js';
 import {BORDER_TOLERANCE_M,sharedBorder} from './line-layer.js';
 import {mapImage,mapImageReceipt} from './map-image.js';
@@ -240,14 +240,21 @@ export async function runTableInput(ctx:StepContext<'table_input'>):Promise<unkn
   // declarations this run used (experiment 172).
   // A WIDE IMPORT SAYS SO on the table it makes, so rules can read its subjects as the file had them (188).
   const declared=declaredWide(table,p.wide);
-  const described=p.columns&&Object.keys(p.columns).length?{...declared,columns:p.columns}:declared;
+  // A UNIT CONFIRMED FOR A COLUMN OF "4 hours" makes it numeric in that unit; a value in another unit is a finding
+  // (2026-12-08).
+  const united=declaredUnits(declared,p.columns);
+  const described=p.columns&&Object.keys(p.columns).length?{...united.table,columns:p.columns}:united.table;
   const imported=tableReceipt(node,described,runId);
   value={...imported.value,...(described.columns?{columns:described.columns}:{})} as unknown as DisplayValue;
   // WHAT THE DATA QUALITY INSPECTOR SHOWS, IN THE RECEIPT (experiment 207): its findings and each column's profile,
   // as data issues. The kinds a step downstream declares are the inspector's to show; here the table's own.
-  const rowsRead=described.rows.map(r=>({...r.key,[described.valueField]:r.value}));
+  // A cell in the declared unit is profiled as its number; one in another unit as written, so the profile shows it.
+  const units=described.numericKeys??{};
+  const rowsRead=described.rows.map(r=>{const key:Record<string,unknown>={...r.key};
+    for(const [c,u] of Object.entries(units))if(u&&typeof key[c]==='string'){const read=unitNumber(key[c] as string,u);if(read.value!==null)key[c]=read.value;}
+    return {...key,[described.valueField]:r.value};});
   const kinds=Object.fromEntries([...Object.keys(described.numericKeys??{}),described.valueField].map(c=>[c,'number' as const]));
-  const issues=tableIssues([...(described.findings??[]),...metadataFindings(described,p.columns,p.dictionaryCheck,p.wide)],
+  const issues=tableIssues([...(described.findings??[]),...united.findings,...metadataFindings(described,p.columns,p.dictionaryCheck,p.wide)],
     [...described.keys,described.valueField],rowsRead,(column,values)=>profileColumn(column,values,kinds[column],scalesOf(p.columns)[column]));
   // About the table this step brought in: its output, which every step after it names, and which is its table.
   const output=`<urn:fieldwork:run:${runId}:output:${node.id}>`;

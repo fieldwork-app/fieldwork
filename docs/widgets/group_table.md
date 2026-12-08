@@ -113,6 +113,11 @@ The South London example: *Were deaths more common with one water supply than th
 
 ## History
 
+### 2026-12-08 · A column with its unit (0.10.0)
+
+A column whose unit was accepted in **Describe columns** is totalled from cells such as `4 hours`. A value in another
+unit is not read: its group totals to nothing known, and the sentence counts those values by their unit.
+
 ### 2026-12-08 · One row per group, declared (0.10.0)
 
 A count of tasks by bucket, related to the countries table allowing for spelling, was shown in Table with its counts

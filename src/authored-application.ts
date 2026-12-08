@@ -15,7 +15,7 @@
  */
 import type {PointCollection,PointFeature,Scalar} from './types.js';
 import {closestColumn} from './ruleset-json.js';
-import {wideRecords,type DataTable} from './data-table.js';
+import {wideRecords,unitNumber,type DataTable} from './data-table.js';
 import type {ReasonerQuad} from './worker-types.js';
 
 /** One thing the rules are applied to, whatever shape it arrived in.
@@ -74,7 +74,8 @@ function numbersOf(key:Record<string,string>,numeric:Record<string,string>|undef
     const raw=key[column];
     if(raw===undefined)continue;
     if(String(raw).trim()==='')out[column]=null;
-    else if(Number.isFinite(Number(raw)))out[column]=Number(raw);
+    // "4 hours" IN A COLUMN DECLARED IN HOURS is 4 (2026-12-08); a value in another unit stays text, unreadable.
+    else{const read=unitNumber(String(raw),numeric![column]);if(read.value!==null)out[column]=read.value;}
   }
   return out;
 }

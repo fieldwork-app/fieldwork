@@ -66,12 +66,12 @@
    ]
   },
   "apply_ruleset": {
-   "version": "0.19.1",
-   "released": "2026-12-04",
+   "version": "0.19.2",
+   "released": "2026-12-08",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A step that takes no input shows no Inputs heading."
+     "kind": "changed",
+     "description": "A rule reads a number written with its unit (\"4 hours\") as the number in a column whose unit was accepted in Describe columns; a value in another unit stays unreadable."
     }
    ],
    "breaking": false,
@@ -372,6 +372,10 @@
     {
      "kind": "changed",
      "description": "A total by one column declares that column its primary key; a total by several declares none, since Chart reads a declared key with a two-valued column as a paired design. Either way the input's primary, secondary and alternate keys are dropped, so a step keeping the rows (Relate) is read as one row per group."
+    },
+    {
+     "kind": "changed",
+     "description": "A column whose unit was accepted is totalled from cells such as \"4 hours\"; a value in another unit is not read, its group totals to nothing known, and the sentence counts those values by unit."
     }
    ],
    "breaking": false,
@@ -868,6 +872,10 @@
     {
      "kind": "added",
      "description": "A Countries tab: Fieldwork's own country table, one row for each name a source gives a country (geoBoundaries, Natural Earth, UN M49), with its ISO 3166-1 alpha-3 and alpha-2 codes, read with nothing fetched. Related to a column of country names, allowing for spelling, it gives each name its codes."
+    },
+    {
+     "kind": "added",
+     "description": "A column whose cells write a number and a unit (\"4 hours\") has the unit proposed in Describe columns, unconfirmed. Accepted, the column is numeric in that unit with its cells as written; a value in another unit is a Data quality finding naming its unit, not read and not converted."
     }
    ],
    "breaking": false,

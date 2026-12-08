@@ -6,7 +6,7 @@ import {presentValue,pairedValue,pairedColumns,headingMarks,noteNumbers,anySuppr
 import {type OwnInspector,type StepKit} from './inspector-kit.js';
 import {describableColumns,isDescribed,dictionaryKeyOf} from './column-metadata.js';
 import type {DataTable,DataTableSource,TableSelection} from './data-table.js';
-import {dataTable,wideDataTable,keyDomains,findingsSummary,recordsSaid,declaredWide,MAX_TABLE_ROWS,MAX_TABLE_FILE_BYTES,type TableRows} from './data-table.js';
+import {dataTable,wideDataTable,keyDomains,findingsSummary,recordsSaid,declaredWide,declaredUnits,MAX_TABLE_ROWS,MAX_TABLE_FILE_BYTES,type TableRows} from './data-table.js';
 import {parseCSV,readTextFile,isCoordinateColumn} from './input-data.js';
 import {readStata,type StataTable} from './stata.js';
 import {readXlsx,type Sheet} from './xlsx.js';
@@ -17,7 +17,7 @@ import censusCatalogue from '../examples/census-tables/catalogue.json';
 import {countryTableCsv,COUNTRY_TABLE_PROVENANCE} from './country-table.js';
 import {GAUGES,GAUGES_RAW,gaugeChoices,wireGauges} from './tide-gauges-ui.js';
 import {dhis2Markup,wireDhis2} from './dhis2-tab.js';
-import {guessMapping,readDictionary,proposeFrom,checkDictionary,sameNames,fileRows,type TableDictionary,type DictionaryCheck,type ColumnDeclarations} from './column-metadata.js';
+import {unitProposals,guessMapping,readDictionary,proposeFrom,checkDictionary,sameNames,fileRows,type TableDictionary,type DictionaryCheck,type ColumnDeclarations} from './column-metadata.js';
 
 const FILE_BYTES=MAX_TABLE_FILE_BYTES;
 export interface WideChoice {keys:string[]; valueFields:string[]; measureKey:string}
@@ -1029,8 +1029,11 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
       // A STATA FILE'S OWN VARIABLE LABELS, proposed for what its kept columns mean and not yet accepted
       // (experiment 172). A label the file does not have is no proposal.
       const kept=result.wide?[...result.wide.keys,...result.wide.valueFields]:[...result.keys,result.valueField];
-      const proposed=stata?Object.fromEntries(kept.map(c=>[c,stata!.labels[stata!.headers.indexOf(c)]?.trim()??''])
+      const proposed:ColumnDeclarations=stata?Object.fromEntries(kept.map(c=>[c,stata!.labels[stata!.headers.indexOf(c)]?.trim()??''])
         .filter(([,label])=>label).map(([c,label])=>[c,{label,origin:'file' as const,confirmed:false,from:result!.source.filename}])):{};
+      // A UNIT THE CELLS WRITE ("4 hours"), proposed beside any label the file gives, unconfirmed (2026-12-08).
+      for(const [c,meta] of Object.entries(unitProposals(result.data,kept,result.source.filename)))
+        proposed[c]={...meta,...(proposed[c]?.label?{label:proposed[c]!.label}:{})};
       const source={...result.source,sha256,...(sheet?{sheet:sheet.name}:{})};
       // THE DICTIONARY, kept as read and checked against the kept columns. Its descriptions are proposals, over the
       // file's own labels: a dictionary is the fuller account of the two.
@@ -1648,10 +1651,12 @@ export const tableInspector:OwnInspector<'table_input'>={
     if(p.data.rows.length){
       const columns=describableColumns(p.data,p.wide),described=columns.filter(c=>isDescribed(p.columns?.[c])).length;
       const proposed=columns.filter(c=>p.columns?.[c]&&!p.columns[c]!.confirmed).length;
-      const findings=p.data.findings?.filter(f=>f.kind!=='undescribed-column'&&f.kind!=='unconfirmed-description')??[];
+      // VALUES IN ANOTHER UNIT THAN A CONFIRMED ONE, said here as soon as the unit is accepted, not only after a run.
+      const unitFindings=declaredUnits(p.data,p.columns).findings;
+      const findings=[...(p.data.findings?.filter(f=>f.kind!=='undescribed-column'&&f.kind!=='unconfirmed-description')??[]),...unitFindings];
       html+=kit.section('Result',`<p class="standard-result${findings.length?' standard-result-warning':''}">`
         +`${esc(`${recordsSaid(declaredWide(p.data,p.wide))}, ${p.data.missingValueCount.toLocaleString('en-US')} values absent and kept as unknown.`)}</p>`
-        +(findings.length?`<p class="standard-state" data-table-findings>Data quality: ${esc(findingsSummary(p.data))}. The rows are kept as they stand.</p>`:'')
+        +(findings.length?`<p class="standard-state" data-table-findings>Data quality: ${esc(findingsSummary({findings:[...(p.data.findings??[]),...unitFindings]}))}. The rows are kept as they stand.</p>`:'')
         +`<p class="standard-state" data-table-meaning>What the columns mean: ${described} of ${columns.length} described`
           +(proposed?`, ${proposed} proposed and not yet accepted`:'')+'.'
           +(described<columns.length?' A column nobody has described is a data quality finding.':'')+'</p>'

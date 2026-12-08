@@ -573,7 +573,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      Tabular data 0.28.0, Point data 0.22.0*. (b) A date cell as ISO, keeping its time of day (*"FW should keep time of
      day."*); *done 2026-12-08, same releases*. (c) Effort's "4 hours" in a column declared as hours: the unit suggested
      by the column profile and confirmed by the practitioner, the number read where the unit matches, a value in another
-     unit (Duration's days) unreadable with its unit named and never converted. (d) Parts of a date as columns in Apply
+     unit (Duration's days) unreadable with its unit named and never converted. *Done 2026-12-08 (Tabular data 0.28.0, Total within groups 0.10.0, Apply ruleset 0.19.2); the Planner project's Effort is not yet accepted as hours, which is the practitioner's step.* (d) Parts of a date as columns in Apply
      ruleset (*"week of the year, month (numeric, month name), day of the week (numeric, day name)"*, then *"How about
      epidemiology week?"*): epi week and epi year by the MMWR rule, month number and name, weekday number and name, sharing
      Cases by period's date code, checked against CDC's MMWR calendar (asked before downloading); ISO weeks only if asked.

@@ -52,7 +52,7 @@
  *  reported by name, which is the same choice `deriveValue` makes about a missing operand.
  */
 import type {DataTable} from './data-table.js';
-import {wideRecords} from './data-table.js';
+import {wideRecords,unitNumber} from './data-table.js';
 import type {Workflow} from './types.js';
 import {lowest,highest} from './extremes.js';
 
@@ -129,6 +129,9 @@ export interface GroupResult {
   excluded?:{cells:number; groups:number; of:GroupGap[]};
   /** Present when shares were asked for: what they are shares of, and how many strata had no share to give. */
   shares?:{within:string[]; name:string; unknownStrata:number; zeroStrata:number};
+  /** VALUES IN ANOTHER UNIT THAN THE ONE DECLARED for the column totalled (2026-12-08): not read, so their groups total
+   *  to nothing known; counted by the unit each is written in. */
+  otherUnits?:{column:string;unit:string;values:Record<string,number>};
   /** ROWS WITH A BLANK KEY, totalled as their own group with nothing to name it (the table stress tests, 2026-11-22). */
   blankKeys?:{rows:number; groups:number};
   /** GROUPS WHOSE NAMES DIFFER ONLY IN CAPITALS OR SPACES, totalled apart: "South" and "south " are two groups unless
@@ -172,7 +175,14 @@ export function groupTable(table:DataTable,request:GroupRequest):GroupResult {
   }
   const apart=made&&request.by.includes(made)&&!request.total?new Set(table.rows.map(r=>String(r.key[made]??''))).size:0;
   const totalled=!!request.total&&request.total!==table.valueField&&(request.aggregate??'sum')!=='count';
-  if(totalled)table=totalling(table,request.total!);
+  let otherUnits:GroupResult['otherUnits'];
+  if(totalled){
+    const unit=table.numericKeys?.[request.total!],column=request.total!;
+    if(unit){const values:Record<string,number>={};
+      for(const row of table.rows){const u=unitNumber(String(row.key[column]??''),unit).unit;if(u)values[u]=(values[u]??0)+1;}
+      if(Object.keys(values).length)otherUnits={column,unit,values};}
+    table=totalling(table,column);
+  }
   const counted=groupTotals(table,request,totalled);
   // RECORDS AND GROUPS, NOT MELTED ROWS: with each column apart, a group's rows are one per column. Counted, not divided
   // (PR #14's Copilot review): a ragged file's records do not each have every column, so two records over four cells in
@@ -188,7 +198,7 @@ export function groupTable(table:DataTable,request:GroupRequest):GroupResult {
   const asked=request.share?shareName(request.share.within):'',said=request.share?shareName(within):'';
   const result=asked!==said?{...shared,table:{...shared.table,rows:shared.table.rows.map(r=>r.key[SHARE_MEASURE]===said
     ?{...r,key:{...r.key,[SHARE_MEASURE]:asked}}:r)},...(shared.shares?{shares:{...shared.shares,within:[...request.share!.within],name:asked}}:{})}:shared;
-  return {...result,...keyFindings(table,request.by.map(n=>n.trim()).filter(Boolean))};
+  return {...result,...(otherUnits?{otherUnits}:{}),...keyFindings(table,request.by.map(n=>n.trim()).filter(Boolean))};
 }
 /** What the key columns hold that a total hides: blank keys, and names that differ only in capitals or spaces. */
 export function keyFindings(table:DataTable,by:readonly string[]):Pick<GroupResult,'blankKeys'|'nearKeys'>{
@@ -203,13 +213,18 @@ export function keyFindings(table:DataTable,by:readonly string[]):Pick<GroupResu
 
 /** The table with a key column as its value column: each cell read as a number, a blank as an empty cell. */
 export function totalling(table:DataTable,column:string):DataTable{
+  const withoutColumn=(key:Record<string,string>)=>{const {[column]:_,...rest}=key;return rest;};
   if(!table.keys.includes(column))throw new Error(`This table has no "${column}" column to total. Its columns are ${table.keys.join(', ')}.`);
   const rows=table.rows.map((row,i)=>{
     const cell=(row.key[column]??'').trim();
-    const value=cell===''?null:Number(cell);
+    // A COLUMN DECLARED IN A UNIT reads "4 hours" as 4; a value in another unit is not read, and is counted where the
+    // total is made (2026-12-08).
+    const unit=table.numericKeys?.[column];
+    const read=unit?unitNumber(cell,unit):undefined;
+    if(read?.unit)return {key:withoutColumn(row.key),value:null};
+    const value=cell===''?null:read?.value??Number(cell);
     if(value!==null&&!Number.isFinite(value))throw new Error(`"${column}" holds "${cell}" in row ${i+1}, which is not a number, so it cannot be totalled.`);
-    const {[column]:_,...key}=row.key;
-    return {key,value};
+    return {key:withoutColumn(row.key),value};
   });
   const {unit:_unit,wide:_wide,...rest}=table;
   return {...rest,keys:table.keys.filter(k=>k!==column),valueField:column,rows,missingValueCount:rows.filter(r=>r.value===null).length};

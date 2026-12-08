@@ -10,6 +10,7 @@
  *  What a dictionary or a Stata file supplies is a proposal, kept as unconfirmed until accepted, and the record says
  *  where each description came from. Nothing here infers a meaning from a column's name. */
 import type {DataTable,TableFinding} from './data-table.js';
+import {unitInCells} from './data-table.js';
 
 export type Origin='practitioner'|'dictionary'|'file';
 /** THE MEASUREMENT SCALE (experiment 211): categories in no order, categories in an order, numbers with no true zero,
@@ -290,4 +291,16 @@ export function entriesFrom(declared:ColumnDeclarations):Map<string,DictionaryEn
   return new Map(Object.entries(declared).filter(([,m])=>isDescribed(m)).map(([c,m])=>[c,
     {...(m.label?{label:m.label}:{}),...(m.unit?{unit:m.unit}:{}),...(m.description?{description:m.description}:{}),
       ...(m.scale?{scale:m.scale}:{}),...(m.codes?.length?{codes:m.codes}:{})}]));
+}
+
+/** A UNIT FOR EACH COLUMN WHOSE CELLS WRITE ONE (2026-12-08): "4 hours" proposes hours. Proposed from the file and
+ *  unconfirmed, as a file's own labels are: describing a column is the practitioner's step. */
+export function unitProposals(table:Pick<DataTable,'keys'|'rows'>,kept:readonly string[],from:string):ColumnDeclarations{
+  const out:ColumnDeclarations={};
+  for(const column of kept){
+    if(!table.keys.includes(column))continue;
+    const found=unitInCells(table.rows.map(r=>String(r.key[column]??'')));
+    if(found)out[column]={unit:found.unit,origin:'file',confirmed:false,from};
+  }
+  return out;
 }

@@ -22,6 +22,10 @@ shown in a local build is not a claim that it has been published.
   close to, such as Burma, to a value of the second table, such as Myanmar (Relate 0.17.0).
 - **An area with no value is not green.** Under areas shaded by value, the study area is drawn as an outline, so a
   country with no value reads as no data (Map 0.55.3).
+- **A number written with its unit.** A column of `4 hours` and `1 hour` has its unit proposed in Describe columns.
+  Accepted, the column is totalled and read by rules as hours; a value in another unit, such as `3 hours` in a column of
+  days, is named in Data quality and never converted (Tabular data 0.28.0, Total within groups 0.10.0, Apply ruleset
+  0.19.2).
 - **One row for each person a cell lists.** A new step, **One row per value**, copies each row once for each value a
   column lists, such as the people a task is assigned to or the authors of a paper, separated as you say. Each copy has
   a **share** of the row, so a total of shares counts each row once (One row per value 0.1.0, experiment 246).

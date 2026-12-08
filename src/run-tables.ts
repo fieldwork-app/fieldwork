@@ -180,6 +180,10 @@ export async function runGroupTable(ctx:StepContext<'group_table'>):Promise<unkn
           +`${result.excluded.groups===1?'':'s'}, as declared`
         :result.gaps.length?`; ${result.gaps.length} group`
         +`${result.gaps.length===1?'' :'s'} held an empty cell and total to nothing known`:'')
+      // VALUES IN ANOTHER UNIT (2026-12-08): not read, so their groups' totals are unknown, and never converted.
+      +(result.otherUnits?`; ${Object.values(result.otherUnits.values).reduce((x,y)=>x+y,0)} values of ${result.otherUnits.column} `
+        +`in another unit than ${result.otherUnits.unit} (${Object.entries(result.otherUnits.values).map(([u,n])=>`${n} ${u}`).join(', ')}) `
+        +'were not read and not converted':'')
       // THE SHARES, AND OF WHAT (experiment 191), in the same sentence as the totals they are shares of.
       +(result.shares?`; each group's share, ${result.shares.within.length?`of the total within ${result.shares.within.join(' and ')}`
         :'of the whole table'}, as a percentage to one decimal place`

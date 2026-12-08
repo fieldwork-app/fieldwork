@@ -259,6 +259,12 @@ It does not choose between rows that disagree. The table stays as read until a l
 
 ## History
 
+### 2026-12-08 · A number written with its unit (0.28.0)
+
+A column whose cells write a number and a unit, `4 hours` or `1 hour`, has that unit proposed in **Describe columns**,
+not yet accepted. Once you accept it, the column holds numbers in that unit, and the cells stay as written. A value in
+another unit, `3 hours` in a column of days, is not read and not converted: **Data quality** names it.
+
 ### 2026-12-08 · A workbook as Planner exports it, and its dates (0.28.0)
 
 A workbook exported from Microsoft Planner read as nothing: its tags carry a prefix, its cells no address, and its
