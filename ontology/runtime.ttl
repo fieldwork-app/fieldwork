@@ -518,12 +518,12 @@ fw:comparedUnitsAtRisk a owl:DatatypeProperty; rdfs:label "compared units at ris
 fw:referenceEventCount a owl:DatatypeProperty; rdfs:label "reference event count"; rdfs:domain fw:RateRatio.
 fw:referenceUnitsAtRisk a owl:DatatypeProperty; rdfs:label "reference units at risk"; rdfs:domain fw:RateRatio.
 fw:ratioValue a owl:DatatypeProperty; rdfs:label "ratio value"; rdfs:domain fw:RateRatio.
-fw:intervalLower a owl:DatatypeProperty; rdfs:label "interval lower bound"; rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate ) ].
-fw:intervalUpper a owl:DatatypeProperty; rdfs:label "interval upper bound"; rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate ) ].
+fw:intervalLower a owl:DatatypeProperty; rdfs:label "interval lower bound"; rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup ) ].
+fw:intervalUpper a owl:DatatypeProperty; rdfs:label "interval upper bound"; rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup ) ].
 fw:intervalLevel a owl:DatatypeProperty; rdfs:label "interval level";
-  rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate ) ]; rdfs:comment "As a percentage. A 90% interval and a 95% interval are different claims, so the level is carried rather than assumed.".
+  rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup ) ]; rdfs:comment "As a percentage. A 90% interval and a 95% interval are different claims, so the level is carried rather than assumed.".
 fw:intervalMethod a owl:DatatypeProperty; rdfs:label "interval method";
-  rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate ) ]; rdfs:comment "Named so a reader is never left guessing which interval they are looking at.".
+  rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup ) ]; rdfs:comment "Named so a reader is never left guessing which interval they are looking at.".
 fw:numeratorField a owl:DatatypeProperty; rdfs:range xsd:string.
 fw:denominatorField a owl:DatatypeProperty; rdfs:range xsd:string.
 fw:denominatorUnit a owl:DatatypeProperty; rdfs:range xsd:string;

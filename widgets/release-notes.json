@@ -615,12 +615,12 @@
    "migrationFrom": []
   },
   "rate": {
-   "version": "0.6.3",
-   "released": "2026-12-04",
+   "version": "0.7.0",
+   "released": "2026-12-07",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
+     "kind": "added",
+     "description": "A 95% interval for each proportion, asked for in Configure…: exact (Clopper-Pearson) where the group's denominator is below 300, the Wilson score from 300, from the kernel's interval for a frequency. With it the table is one row per group and statistic, the proportion and its two limits, with the interval declared, so Chart draws each proportion with its whiskers. Refused for a ratio. The receipt records each group's limits, level and method. Off unless asked, so a workflow reading one rate per group is unchanged."
     }
    ],
    "breaking": false,

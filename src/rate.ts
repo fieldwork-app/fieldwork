@@ -2,6 +2,7 @@ import type {PointCollection,Scalar,WorkflowNode} from './types.js';
 import {wideRecords,type DataTable} from './data-table.js';
 import type {ChartSummary,Receipt} from './results.js';
 import {sameYear,yearGap} from './reference-period.js';
+import {kernel} from './kernel.js';
 
 /** Rates with a declared denominator: the person axis.
  *
@@ -25,11 +26,22 @@ export interface RateOptions {
   numeratorField:string; denominatorField:string; groupBy?:string; bandWidth?:number;
   denominatorUnit:DenominatorUnit; rateKind:RateKind; multiplier:number;
   minimumDenominator:number; numeratorPeriod:string; denominatorVintage:string;
+  /** A 95% INTERVAL FOR EACH PROPORTION (0.220; experiment 245). Off unless asked: with it the table becomes one row per
+   *  group and statistic, which a step reading one rate per group would not expect. */
+  interval?:boolean;
 }
 export interface RateRow {
   group:string; label:string; numerator:number; denominator:number;
   rate:number|null; reason?:string;
+  /** The interval's limits on the rate's own scale (per its multiplier), where one was asked and can be computed. */
+  lower?:number; upper?:number; intervalMethod?:string;
+  /** Why a reported rate has no interval. */
+  intervalReason?:string;
 }
+/** THE KERNEL'S INTERVAL FOR A FREQUENCY, at 95%: exact (Clopper-Pearson) for a denominator below 300 and the Wilson score
+ *  from 300, the rule of the program its tables are checked against. Reused rather than written again for Rate. */
+export const RATE_INTERVAL_LEVEL=95,RATE_EXACT_BELOW=300;
+const intervalMethodFor=(denominator:number)=>denominator<RATE_EXACT_BELOW?'exact (Clopper-Pearson)':'Wilson score';
 export interface RateResult {
   kind:'rate'; rows:RateRow[]; options:RateOptions; totalNumerator:number; totalDenominator:number;
   overall:number|null; suppressed:number; vintagesAgree:boolean;
@@ -59,10 +71,12 @@ export function validateRateOptions(options:RateOptions):void{
     throw new Error('State whether this is a proportion, where the numerator is part of the denominator, or a ratio of events per unit.');
   if(!(options.multiplier>0))throw new Error('Choose a multiplier, such as per 100 or per 1,000.');
   if(!(options.minimumDenominator>=0))throw new Error('Set the smallest denominator for which a rate will be reported.');
+  if(options.interval&&options.rateKind!=='proportion')throw new Error(INTERVAL_FOR_PROPORTION);
   if(!text(options.numeratorPeriod))throw new Error('State the period the numerator covers; a rate joins two things measured at different times unless you say what they are.');
   if(!text(options.denominatorVintage))throw new Error('State the vintage of the denominator.');
 }
 
+const INTERVAL_FOR_PROPORTION='An interval is given for a proportion only: a ratio of events per unit is not a share of the units, and this interval assumes one.';
 const bandLabel=(lower:number,width:number)=>`${lower}–${lower+width}`;
 
 export function computeRate(records:{id:string;properties:Record<string,Scalar>}[],options:RateOptions):RateResult{
@@ -104,7 +118,12 @@ export function computeRate(records:{id:string;properties:Record<string,Scalar>}
         throw new Error(`Group ${bucket.label} has ${numerator} in the numerator and ${denominator} in the denominator. A proportion cannot exceed one: either this is a ratio of events per unit, or the two columns do not describe the same thing.`);
       if(denominator<minimumDenominator)return {group,label:bucket.label,numerator,denominator,rate:null,
         reason:`Denominator ${denominator} is below the stated minimum of ${minimumDenominator}; a rate from so few units would be unstable, so none is reported.`};
-      return {group,label:bucket.label,numerator,denominator,rate:numerator/denominator*multiplier};
+      const row:RateRow={group,label:bucket.label,numerator,denominator,rate:numerator/denominator*multiplier};
+      if(!options.interval)return row;
+      const lower=kernel.frequency_ci_lower(numerator,denominator),upper=kernel.frequency_ci_upper(numerator,denominator);
+      if(!Number.isFinite(lower)||!Number.isFinite(upper))return {...row,
+        intervalReason:'No interval: it counts whole events among whole units, and these counts are not whole numbers.'};
+      return {...row,lower:lower*multiplier,upper:upper*multiplier,intervalMethod:intervalMethodFor(denominator)};
     });
   const totalNumerator=rows.reduce((sum,row)=>sum+row.numerator,0);
   const totalDenominator=rows.reduce((sum,row)=>sum+row.denominator,0);
@@ -196,6 +215,16 @@ export const RATE_TABLE_KEYS=['group'] as const;
 
 export function rateTable(result:RateResult):DataTable&{rate:RateResult}{
   const {multiplier,denominatorUnit}=result.options;
+  if(result.options.interval){
+    // ONE ROW PER GROUP AND STATISTIC, THE INTERVAL DECLARED, as Regression's table is (experiment 181): Chart draws the
+    // estimate with its limits from the declaration, and Table output shows the three beside each group.
+    const estimate=`per ${multiplier.toLocaleString()} ${denominatorUnit}`,lower=`lower ${RATE_INTERVAL_LEVEL}%`,upper=`upper ${RATE_INTERVAL_LEVEL}%`;
+    const rows=result.rows.flatMap(row=>[[estimate,row.rate],[lower,row.lower??null],[upper,row.upper??null]]
+      .map(([statistic,value])=>({key:{group:row.label,statistic:statistic as string},value:value as number|null})));
+    return {kind:'data-table',keys:[...RATE_TABLE_KEYS,'statistic'],valueField:'value',unit:estimate,rows,rowCount:rows.length,
+      missingValueCount:rows.filter(r=>r.value===null).length,
+      interval:{column:'statistic',estimate,lower,upper,level:RATE_INTERVAL_LEVEL,ratio:false},rate:result};
+  }
   return {kind:'data-table',keys:[...RATE_TABLE_KEYS],valueField:`per ${multiplier.toLocaleString()} ${denominatorUnit}`,
     // THE UNIT TRAVELS WITH THE NUMBER. It was set on `valueField` and nowhere else, so the table
     // showed a column headed "per 1,000 people" above the line "value in an unstated unit", and a
@@ -225,7 +254,9 @@ export function rateChart(result:RateResult):ChartSummary{
         :result.vintageGap===null?' · numerator and denominator come from different vintages'
         :` · numerator and denominator come from vintages ${result.vintageGap} year${result.vintageGap===1?'':'s'} apart`)
       +(result.suppressed?` · ${result.suppressed} group(s) without a reportable rate`:''),
-    bins:result.rows.map(row=>({key:row.group,label:row.label,count:row.rate??0}))};
+    bins:result.rows.map(row=>({key:row.group,label:row.label,count:row.rate??0,
+      ...(row.lower!==undefined&&row.upper!==undefined?{lower:row.lower,upper:row.upper}:{})})),
+    ...(result.options.interval?{interval:{estimate:`per ${multiplier.toLocaleString()} ${denominatorUnit}`,level:RATE_INTERVAL_LEVEL,ratio:false}}:{})};
 }
 
 export function rateReceipt(node:{id:string},result:RateResult,runId:string,source:string):Receipt{
@@ -246,9 +277,12 @@ export function rateReceipt(node:{id:string},result:RateResult,runId:string,sour
     facts+=`${entity} fw:rateGroup <${base}output:${node.id}:group:${index}>.\n<${base}output:${node.id}:group:${index}> a fw:RateGroup; `
       +`fw:groupLabel ${quote(row.label)}; fw:numeratorCount "${row.numerator}"^^xsd:decimal; `
       +`fw:denominatorCount "${row.denominator}"^^xsd:decimal`
-      +(row.rate===null?'':`; fw:rateValue "${row.rate}"^^xsd:decimal`)+'.\n';
+      +(row.rate===null?'':`; fw:rateValue "${row.rate}"^^xsd:decimal`)
+      +(row.lower===undefined||row.upper===undefined?'':`; fw:intervalLower "${row.lower}"^^xsd:decimal; fw:intervalUpper "${row.upper}"^^xsd:decimal; `
+        +`fw:intervalLevel "${RATE_INTERVAL_LEVEL}"^^xsd:decimal; fw:intervalMethod ${quote(row.intervalMethod??'')}`)+'.\n';
   return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
-    method:`${o.rateKind==='proportion'?'Proportion':'Ratio'} of ${o.numeratorField} to ${o.denominatorField}, per ${o.multiplier.toLocaleString()} ${o.denominatorUnit}. Numerator covers ${o.numeratorPeriod}; denominator vintage ${o.denominatorVintage}. Groups with a denominator below ${o.minimumDenominator} report no rate.`};
+    method:`${o.rateKind==='proportion'?'Proportion':'Ratio'} of ${o.numeratorField} to ${o.denominatorField}, per ${o.multiplier.toLocaleString()} ${o.denominatorUnit}. Numerator covers ${o.numeratorPeriod}; denominator vintage ${o.denominatorVintage}. Groups with a denominator below ${o.minimumDenominator} report no rate.`
+      +(o.interval?` Each proportion has a ${RATE_INTERVAL_LEVEL}% interval: exact (Clopper-Pearson) where its denominator is below ${RATE_EXACT_BELOW}, the Wilson score from ${RATE_EXACT_BELOW}.`:'')};
 }
 
 /** WHAT A SAVED RATE MAY NOT HOLD: a kind, unit or number that is wrong. Not a field left empty: a node added from the
@@ -264,4 +298,6 @@ export function validateRateNode(node:WorkflowNode):void{
     throw new Error('State whether this is a proportion, where the numerator is part of the denominator, or a ratio of events per unit.');
   if(o.multiplier!==undefined&&!(o.multiplier>0))throw new Error('Choose a multiplier, such as per 100 or per 1,000.');
   if(o.minimumDenominator!==undefined&&!(o.minimumDenominator>=0))throw new Error('Set the smallest denominator for which a rate will be reported.');
+  if(o.interval!==undefined&&typeof o.interval!=='boolean')throw new Error('An interval is asked for or not.');
+  if(o.interval&&o.rateKind!=='proportion')throw new Error(INTERVAL_FOR_PROPORTION);
 }

@@ -592,7 +592,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      items to 0.220"*), each with a test that fails first: Bunia's map carries two legends that do not match, swatches
      under its panels and a key of pale dots (Map, [244](docs/experiments/244-a-gallery-of-a-projects-figures.md)); an arc
      diagram draws no arrow on a directed network, and two of its names can touch (Network); the co-authors network's
-     still picture is 5.0 MB as nodes and links (Network); an interval for a proportion in Rate with a denominator, and
+     still picture is 5.0 MB as nodes and links (Network); an interval for a proportion in Rate with a denominator
+     (*done 2026-12-07, Rate 0.7.0: exact below 300, Wilson from 300, from the kernel*), and
      the line at a value on an estimate with its interval in Chart, both from 245; and the small open items the sweep of
      the unscheduled backlog finds, once the practitioner has seen them. **The gallery fills Chart's gaps** (the practitioner,
      2026-12-07: *"But that is the purpose of this gallery exercise, to fill Chart output gaps"*): the 112 gaps in

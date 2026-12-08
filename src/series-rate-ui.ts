@@ -27,7 +27,7 @@ export interface SeriesRateKit extends StepKit {
 export function rateSentence(p:import('./types.js').ParamsByType['rate']):string{
   if(!p.numeratorField||!p.denominatorField)return 'Not set up yet: choose what is counted and the population at risk, in Configure…';
   return `Divides ${p.numeratorField} by ${p.denominatorField} (${p.denominatorUnit}), per ${p.multiplier.toLocaleString()}`
-    +`${p.groupBy?`, by ${p.groupBy}`:''}, as a ${p.rateKind}`
+    +`${p.groupBy?`, by ${p.groupBy}`:''}, as a ${p.rateKind}${p.interval&&p.rateKind==='proportion'?' with its 95% interval':''}`
     +`${p.source==='table'?`, from a table with ${p.tableForm==='wide'?'both numbers on each row':'one row per measure'}`:''}.`;
 }
 
@@ -205,6 +205,9 @@ function openRateConfig(kit:SeriesRateKit,nodeId:string){
         +['people','houses','households','person-time','other'].map(u=>`<option value="${u}" ${draft.denominatorUnit===u?'selected':''}>${u}</option>`).join('')+'</select></div>'
         +`<div class="field"><label class="field-label" for="rate-kind">Kind</label><select id="rate-kind" data-rate="rateKind">`
         +['proportion','ratio'].map(k=>`<option value="${k}" ${draft.rateKind===k?'selected':''}>${k==='proportion'?'proportion — numerator is part of the denominator':'ratio — events per unit, may exceed one'}</option>`).join('')+'</select></div>'
+        // A 95% INTERVAL, FOR A PROPORTION ONLY (0.220): offered where it applies, not shown and refused for a ratio.
+        +(draft.rateKind==='proportion'?`<div class="field"><label class="check"><input type="checkbox" id="rate-interval"${draft.interval?' checked':''}> `
+          +'Give each proportion its 95% interval (exact below a denominator of 300, Wilson from 300). The table then has one row for the proportion and one for each limit.</label></div>':'')
         +`<div class="field"><label class="field-label" for="rate-multiplier">Per</label><select id="rate-multiplier" data-rate-number="multiplier">`
         +[1,100,1000,10000,100000].map(m=>`<option value="${m}" ${draft.multiplier===m?'selected':''}>${m.toLocaleString()}</option>`).join('')+'</select></div>'
         +pick('rate-group','Group by (optional)','groupBy',draft.source==='table'?columns:[],'distance_m',true)
@@ -220,9 +223,12 @@ function openRateConfig(kit:SeriesRateKit,nodeId:string){
         const records=wide?fromWideTable(table,[draft.numeratorField,draft.denominatorField,draft.groupBy??'']):fromTable(table,draft.measureKey||'measure');
         const rates=computeRate(records,draft);
         const preview='<table class="relate-shares"><thead><tr><th>Group</th><th>Numerator</th><th>Denominator</th>'
-          +`<th>Per ${draft.multiplier.toLocaleString()}</th></tr></thead><tbody>`
+          +`<th>Per ${draft.multiplier.toLocaleString()}</th>${draft.interval?'<th>95% interval</th>':''}</tr></thead><tbody>`
           +rates.rows.map(r=>`<tr><th scope="row">${esc(r.label)}</th><td>${r.numerator.toLocaleString()}</td><td>${r.denominator.toLocaleString()}</td>`
-            +`<td${r.rate===null?' class="profile-flag"':''}>${r.rate===null?esc(r.reason??'no rate'):r.rate.toLocaleString(undefined,{maximumFractionDigits:2})}</td></tr>`).join('')
+            +`<td${r.rate===null?' class="profile-flag"':''}>${r.rate===null?esc(r.reason??'no rate'):r.rate.toLocaleString(undefined,{maximumFractionDigits:2})}</td>`
+            +(draft.interval?`<td>${r.lower!==undefined&&r.upper!==undefined
+              ?`${r.lower.toLocaleString(undefined,{maximumFractionDigits:2})} to ${r.upper.toLocaleString(undefined,{maximumFractionDigits:2})}, ${esc(r.intervalMethod??'')}`
+              :esc(r.intervalReason??'')}</td>`:'')+'</tr>').join('')
           +'</tbody></table>';
         return {settings,preview};
       }catch(error){return {settings,message:{tone:'refusal' as const,text:error instanceof Error?error.message:String(error)},blocked:true};}
@@ -232,9 +238,12 @@ function openRateConfig(kit:SeriesRateKit,nodeId:string){
         root.querySelectorAll<HTMLInputElement&HTMLSelectElement>(selector).forEach(el=>el.addEventListener('change',()=>{fn(el);redraw();}));
       on('#rate-source',el=>{draft.source=el.value==='table'?'table':'points';if(draft.source==='points')delete draft.tableForm;});
       on('#rate-form',el=>{draft.tableForm=el.value==='wide'?'wide':'long';});
+      on('#rate-interval',el=>{if(el.checked)draft.interval=true;else delete draft.interval;});
       on('[data-rate]',el=>{const key=el.dataset.rate!;const v=el.value.trim();
         if(key==='groupBy'||key==='measureKey'){if(v)(draft as unknown as Record<string,string>)[key]=v;else delete (draft as unknown as Record<string,unknown>)[key];}
-        else (draft as unknown as Record<string,string>)[key]=v;});
+        else (draft as unknown as Record<string,string>)[key]=v;
+        // A RATIO HAS NO SUCH INTERVAL: switching to one drops it rather than leaving a setting Apply would refuse.
+        if(key==='rateKind'&&v!=='proportion')delete draft.interval;});
       on('[data-rate-number]',el=>{(draft as unknown as Record<string,number|undefined>)[el.dataset.rateNumber!]=el.value===''?undefined:Number(el.value);});
     },
     apply:draft=>{
