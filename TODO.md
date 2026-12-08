@@ -581,7 +581,21 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      core is on this branch; the canvas, the dialog's statement and three example tests remain. **Gemini's note on PR #37** (2026-12-08, non-blocking, folded forward): the canvas
      carries a node's measured size to a node of the next workflow with the same id, and the fit waits on the count of
      nodes rather than their ids, so an import sharing ids with the workflow it replaces can be fitted to the old sizes
-     until they are measured again. Fix with a test that fails first. **Dryad in the credentials
+     until they are measured again. Fix with a test that fails first. **The Planner report** (the practitioner, 2026-12-08, an
+     internal report, names allowed in its output): three workflows built and saved to Downloads/Fieldwork/Planner (by
+     bucket, by kind of work, over time). Next, each from a failing test: (e) **country names and codes** (*"a country
+     name spell checker and ISO 2 and ISO 3 country code mapper"*): a Countries source in Tabular data from
+     ontology/country-names.json with former names added (Burma, Swaziland, none there today), joined by Relate's
+     spelling match, adding iso2, iso3 and the standard name; a bucket that is no country (HQ, Africa CDC) not found, never
+     guessed; then a map of tasks by country through Join areas. (f) **A cell naming several values as one row each**
+     (Assigned to holds several people): no step does it today. (g) **Staff in post as the denominator** (*"Some of the
+     staff from this team have already left so the output should reflect the decreasing denominator"*, then *"Yes that's
+     the indicator"*): tasks per staff member in post in each month, Rate with tasks over staff in post; staff in post
+     counted from a roster the practitioner gives (name, joined, left), each person counted in every month their span
+     overlaps, which needs a span matched to the periods it overlaps (also a gap of 245); each summary states its
+     denominator. The plan records no departures; last-task dates are a hint for the roster, not a record. (h) **"Choose
+     key columns…" says keep, not key** (UI friction): it chooses the columns kept, while primary and secondary keys are
+     set under What identifies a row?; wording for the practitioner. **Dryad in the credentials
      file** (the practitioner, 2026-12-07: *"We can work on adding Dryad to the credentials file and manual later
      0.220"*): Dryad's client ID and secret as a key the credentials file holds, the 10-hour token requested from them by
      the client-credentials grant, and [the Credentials manual page](docs/surfaces/credentials.md) saying how to get
