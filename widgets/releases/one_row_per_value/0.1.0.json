@@ -1,0 +1,66 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:one_row_per_value",
+ "version": "0.1.0",
+ "nodeType": "one_row_per_value",
+ "title": "One row per value",
+ "released": "2026-12-08",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['one_row_per_value']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "The column whose cells list several values, and the separator between them as the file writes it. Neither is inferred."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "records",
+    "type": "table"
+   }
+  ],
+  "output": "table",
+  "optionalInputs": [],
+  "note": "Any table in; each row copied once for each value its column lists, that column holding the one value, and a share column (1/n) added."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No ontology mapping yet. The receipt states the column, the separator, the rows in and out, the cells that listed more than one value, values named twice in a cell and empty cells.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/core.ts",
+   "src/one-row-per-value.ts",
+   "src/one-row-per-value-ui.ts",
+   "src/run-tables.ts",
+   "src/table-steps-ui.ts",
+   "src/types.ts"
+  ],
+  "definition": "src/one-row-per-value.ts"
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "Added (experiment 246). Copies each row once for each value a column lists, such as the people a task is assigned to or the authors of a work, separated as declared. Each copy holds one value and a share of the row (1/n). A value named twice in a cell is kept once; an empty cell keeps its row. A declared primary key gains the column; a table read wide keeps each record whole."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "tests/one-row-per-value.test.mjs: a made-up task list read long and wide, and a list of works separated by semicolons with a comma inside each name; the shares total the rows that came in; counts and shares by person through Total within groups. tests/one-row-per-value.browser.mjs (Chromium): Configure… previews and applies on a made-up task list."
+ }
+}

@@ -49,7 +49,7 @@
   "parity only": 9,
   "example, lab not applicable": 11,
   "example+parity": 26,
-  "neither applies": 1
+  "neither applies": 2
  },
  "compositionsUsedByNoExample": [
   "compute_walking_catchment"
@@ -478,6 +478,15 @@
    "labOwed": false,
    "fieldUse": [],
    "rung": "example, lab not applicable"
+  },
+  {
+   "nodeType": "one_row_per_value",
+   "exampleUses": [],
+   "exampleUseCount": 0,
+   "lab": "none",
+   "labOwed": false,
+   "fieldUse": [],
+   "rung": "neither applies"
   },
   {
    "nodeType": "point_grid",

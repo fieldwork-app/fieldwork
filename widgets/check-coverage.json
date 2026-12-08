@@ -8,10 +8,10 @@
  },
  "measuredAt": "2026-12-04",
  "counts": {
-  "widgets": 57,
+  "widgets": 58,
   "covered": 35,
   "awaiting": 9,
-  "none": 12,
+  "none": 13,
   "blocked": 1
  },
  "widgets": [
@@ -21,11 +21,28 @@
    "check": "21-hex"
   },
   {
+   "nodeType": "append_rows",
+   "expectation": "none",
+   "reason": "Stacks rows already present and computes nothing: every value it emits was read from one of the two tables, unchanged. What could be wrong is which columns line up, what is left empty and the source labels, which the unit tests assert directly."
+  },
+  {
    "nodeType": "apply_ruleset",
    "expectation": "parity",
    "check": "49-mers",
    "computes": "Applies a declared ruleset: projects facts from a typed carrier, binds a parameter with its unit, evaluates N3, and extracts a classification against the ruleset's declared vocabulary.",
    "reason": "Corrected 2026-11-26 (docs/audits/validation-lab-audit.md). Check 23 checked, exhaustively, the three rulesets bundled until Old Naledi was retired on 2026-11-11, and check 25 the extent rule: both record rulesets Fieldwork no longer carries. Of the rulesets bundled now, 7-1-7 timeliness is recomputed end to end by check 49 (the MERS example's verdicts), and compare-level-to-elevation by check 42, through Sample a raster. extract-contract has no check. From 0.18.0 its word comparisons, contains and has an item starting with, are checked by check 54 on NSSP's four syndrome definitions, against the published queries run directly (2026-11-26)."
+  },
+  {
+   "nodeType": "appraise_works",
+   "expectation": "none",
+   "computes": "Counts of decisions a person made, by stage and standing.",
+   "reason": "NOTHING TO RECOMPUTE. The input is a person’s judgement on each work; the arithmetic is counting the decisions in force, which the unit tests state by hand for a worked set (four works, six decisions, one changed)."
+  },
+  {
+   "nodeType": "appraised_works_table",
+   "expectation": "none",
+   "computes": "Rows reshaped from the works a search kept, and counts of works by journal and year.",
+   "reason": "NOTHING TO RECOMPUTE beyond counting. Each table re-lays what the sources said of each work; the unit tests state every row of a worked set by hand."
   },
   {
    "nodeType": "buffer_point",
@@ -69,6 +86,13 @@
    "check": "26-deduplicate"
   },
   {
+   "nodeType": "detect_unusual_counts",
+   "expectation": "parity",
+   "computes": "Each period's expected count, threshold, statistic, limit and signal by EARS C1, C2, C3, CUSUM or EWMA.",
+   "check": "53-detect-unusual-counts",
+   "reason": "A signal sends an investigator to look, and a wrong threshold sends them to look at nothing, or not at all. Each method is recomputable from its published definition, and R's surveillance package gives a third reading."
+  },
+  {
    "nodeType": "donut_geomask",
    "expectation": "parity",
    "check": null,
@@ -83,6 +107,17 @@
    "nodeType": "find_health_facilities",
    "expectation": "blocked",
    "reason": "It does compute -- a confidence threshold, a kind filter and a name requirement -- but its input comes from a live external source, so an independent recomputation cannot be pinned to a fixture without first freezing a response. The selection logic is unit-tested. Needs a frozen-response fixture before a lab check means anything."
+  },
+  {
+   "nodeType": "find_literature_for_terms",
+   "expectation": "none",
+   "computes": "Nothing numerical beyond counts. A run reads works a person's search kept and lays them out as a table; duplicates are merged by DOI.",
+   "reason": "NOTHING TO RECOMPUTE. Parity asks whether another implementation gets the same number from the same input; here the input is what each source returned on a day, and the arithmetic is counting rows and matching DOIs, which the unit tests check offline from recorded answers. What would be worth measuring is not parity but recall: how much of the literature on a question each source finds, against a reference set a person has judged, which is a finding about the sources rather than a check of this widget."
+  },
+  {
+   "nodeType": "find_satellite_products",
+   "expectation": "none",
+   "reason": "A curated choice: nothing is computed. What its cards say was read by hand in experiment 179 and is a record, not a calculation; a lab check would have nothing to recompute."
   },
   {
    "nodeType": "group_table",
@@ -103,6 +138,12 @@
    "check": "31-area-join"
   },
   {
+   "nodeType": "line_input",
+   "expectation": "parity",
+   "reason": "TWO CLAIMS AN OUTSIDE READER CAN CHECK. Read from a file, the lines handed on are the file's own, every position in order, with the lines of fewer than two positions dropped and the points and areas counted: GDAL or fiona reading the same GPX, KML or GeoJSON recomputes it. Taken from two areas, the border is the stretch of the first's outline within a stated distance of the second's: shapely (the first's boundary, kept where its distance to the second's boundary is within the distance) recomputes the stretches and their lengths. What a check could NOT establish is that two sources' outlines put the border where it is.",
+   "computes": "Lines read from GPX tracks and routes, KML LineString and gx:Track, and GeoJSON LineString and MultiLineString; their lengths on the sphere; and the stretches of one area's outline lying within a distance of another's."
+  },
+  {
    "nodeType": "map_image_input",
    "expectation": "parity",
    "computes": "From 0.2.0, a placement fitted from matched points: six affine numbers by least squares, and each point's error on the ground. GDAL's fit from ground control points recomputes them. Drawing the image where a world file says is still only reading six numbers.",
@@ -115,6 +156,12 @@
    "computes": "Lines between records (from 0.22.0): which record each record names, whether both are placed and apart, and a count for every outcome. pandas recomputes them as a self-merge on the two columns. The rest of the map draws what it is given and derives no value, so it is not checked.",
    "reason": "Until 0.22.0 a Map derived nothing. Lines derive who is joined to whom and what is left out, and a wrong one would draw a link that is not in the data, or hide one that is.",
    "check": "45-map-links"
+  },
+  {
+   "nodeType": "map_terms_to_vocabulary",
+   "expectation": "none",
+   "computes": "Nothing numerical. The run maps each term to the entity a person chose for it and counts the outcomes; the judgement is the practitioner's and the arithmetic is a lookup in a table they wrote.",
+   "reason": "NOTHING TO RECOMPUTE. A parity check asks whether another implementation gets the same number from the same input; here the input IS the answer, so recomputing it would only confirm that a dictionary lookup works, which the unit tests do offline. What WOULD be worth measuring is not parity but coverage — what share of a country's administrative units can be resolved at all, and how often the first candidate is wrong — and that is a finding about Wikidata rather than a check of this widget. Recorded here so the absence is a decision and not an omission."
   },
   {
    "nodeType": "mean_center",
@@ -136,6 +183,16 @@
    "nodeType": "network_input",
    "expectation": "none",
    "reason": "Validates a supplied graph against its stated endpoints and lengths. The validation is unit-tested; nothing is recomputed from data."
+  },
+  {
+   "nodeType": "network_output",
+   "expectation": "none",
+   "reason": "A PRESENTATION. It draws what the two tables hold and computes nothing; the measures are Shape as a network’s, which owes the check."
+  },
+  {
+   "nodeType": "one_row_per_value",
+   "expectation": "none",
+   "reason": "Copies rows already present: every value it emits was read from the table, the listed cell cut at a declared separator. Its one number, the share, is 1 over the count of distinct values in the cell. What could be wrong is the cutting, the trimming, a value named twice and an empty cell, which the unit tests assert directly. A pandas str.split and explode could recompute the rows if a check is wanted later."
   },
   {
    "nodeType": "point_grid",
@@ -177,6 +234,12 @@
    "check": "07-reachability"
   },
   {
+   "nodeType": "regression",
+   "expectation": "parity",
+   "computes": "Coefficients, standard errors and intervals of a logistic or Poisson model fitted by IRLS, with B-spline terms, absorbed strata and HAC errors. An independent implementation refits the same design and compares estimates and intervals.",
+   "check": "33-regression"
+  },
+  {
    "nodeType": "relate_table",
    "expectation": "parity",
    "computes": "A key column brought from a second table onto these rows, matched on a shared column. An independent implementation -- a pandas left merge of Snow's Table VIII onto Table XII on `sub_district` -- recomputes which rows receive which category, how many are dropped for keys the second table does not carry, and that the row count is unchanged. The arithmetic is none; what is worth recomputing is the MATCHING, and in particular that an ambiguous key is refused rather than resolved to whichever row came first, which is the failure a merge implementation would silently commit.",
@@ -189,9 +252,9 @@
    "computes": "Reads a raster value at each point's position."
   },
   {
-   "nodeType": "append_rows",
+   "nodeType": "search_satellite_catalog",
    "expectation": "none",
-   "reason": "Stacks rows already present and computes nothing: every value it emits was read from one of the two tables, unchanged. What could be wrong is which columns line up, what is left empty and the source labels, which the unit tests assert directly."
+   "reason": "Reads catalog records and reports them: nothing is computed that an independent implementation could recompute. The catalog is the authority for what it returns."
   },
   {
    "nodeType": "select_rows",
@@ -200,9 +263,22 @@
    "check": "32-select-range"
   },
   {
+   "nodeType": "shape_table_as_network",
+   "expectation": "parity",
+   "computes": "The links a table makes (pairs from shared groups, counted fully or fractionally, or named pairs with weights added), and each node’s degree, strength and connected group.",
+   "check": "60-networks"
+  },
+  {
    "nodeType": "snap_to_network",
    "expectation": "parity",
    "check": "19-snap"
+  },
+  {
+   "nodeType": "space_time_scan",
+   "expectation": "parity",
+   "computes": "Every circle over places and run over time, its observed and expected cases and likelihood ratio, the clusters reported without sharing a place, and Monte Carlo p-values from shuffled dates.",
+   "reason": "A scan derives which places and days are unusual, and a wrong one would send an investigation to the wrong houses or tell it nothing was there. An independent implementation can recompute every window's score exactly and the p-values within Monte Carlo error.",
+   "check": "46-space-time-scan"
   },
   {
    "nodeType": "study_area",
@@ -243,6 +319,18 @@
    "reason": "Draws what it is given and derives no value."
   },
   {
+   "nodeType": "transmission_chains",
+   "expectation": "parity",
+   "computes": "Each case's chain, generation, offspring and chain size, by following the recorded source to the first case. An independent implementation (networkx, or a recursive walk in R) can recompute MERS's 67 chains, SK_1's 94 cases over 4 generations, and every case's generation; worth checking because a case in a loop, or naming a source not held, must start a chain rather than be dropped. Its core, the chains and generations of transmissionTree, is already recomputed by lab check 44 (credited to Chart, which drew the tree first) and the offspring counts by check 43 (credited to Relate). What no check reads is this step's own output and receipt, which is what a check of this widget would add (2026-11-26).",
+   "check": "56-transmission-chains"
+  },
+  {
+   "nodeType": "travel_over_ground",
+   "expectation": "parity",
+   "computes": "Minutes from the nearest of several origins to each stated place, accumulated cell by cell across a friction surface: eight-neighbour least-cost accumulation where a step costs the metres between two cell centres times the mean of the two cells' friction, with metres per cell computed per row from its latitude.",
+   "reason": "THIS IS THE STANDARD OPERATION OF AN ESTABLISHED LITERATURE, so an outside reading exists and should be taken. skimage.graph.MCP_Geometric, GRASS r.cost, or the Malaria Atlas Project's own published accessibility method each recompute a least-cost accumulation over the same grid, and a parity entry is what would show whether this one agrees with them -- above all at the diagonals and at the edge of no-data, which is where implementations usually differ. What a check could NOT establish is that the minutes resemble a real walk: that depends on the surface being right about the ground, and no recomputation can tell."
+  },
+  {
    "nodeType": "travel_time_band",
    "expectation": "parity",
    "check": "20-band"
@@ -256,89 +344,6 @@
    "nodeType": "voronoi",
    "expectation": "parity",
    "check": "15-voronoi"
-  },
-  {
-   "nodeType": "regression",
-   "expectation": "parity",
-   "computes": "Coefficients, standard errors and intervals of a logistic or Poisson model fitted by IRLS, with B-spline terms, absorbed strata and HAC errors. An independent implementation refits the same design and compares estimates and intervals.",
-   "check": "33-regression"
-  },
-  {
-   "nodeType": "find_satellite_products",
-   "expectation": "none",
-   "reason": "A curated choice: nothing is computed. What its cards say was read by hand in experiment 179 and is a record, not a calculation; a lab check would have nothing to recompute."
-  },
-  {
-   "nodeType": "search_satellite_catalog",
-   "expectation": "none",
-   "reason": "Reads catalog records and reports them: nothing is computed that an independent implementation could recompute. The catalog is the authority for what it returns."
-  },
-  {
-   "nodeType": "space_time_scan",
-   "expectation": "parity",
-   "computes": "Every circle over places and run over time, its observed and expected cases and likelihood ratio, the clusters reported without sharing a place, and Monte Carlo p-values from shuffled dates.",
-   "reason": "A scan derives which places and days are unusual, and a wrong one would send an investigation to the wrong houses or tell it nothing was there. An independent implementation can recompute every window's score exactly and the p-values within Monte Carlo error.",
-   "check": "46-space-time-scan"
-  },
-  {
-   "nodeType": "transmission_chains",
-   "expectation": "parity",
-   "computes": "Each case's chain, generation, offspring and chain size, by following the recorded source to the first case. An independent implementation (networkx, or a recursive walk in R) can recompute MERS's 67 chains, SK_1's 94 cases over 4 generations, and every case's generation; worth checking because a case in a loop, or naming a source not held, must start a chain rather than be dropped. Its core, the chains and generations of transmissionTree, is already recomputed by lab check 44 (credited to Chart, which drew the tree first) and the offspring counts by check 43 (credited to Relate). What no check reads is this step's own output and receipt, which is what a check of this widget would add (2026-11-26).",
-   "check": "56-transmission-chains"
-  },
-  {
-   "nodeType": "detect_unusual_counts",
-   "expectation": "parity",
-   "computes": "Each period's expected count, threshold, statistic, limit and signal by EARS C1, C2, C3, CUSUM or EWMA.",
-   "check": "53-detect-unusual-counts",
-   "reason": "A signal sends an investigator to look, and a wrong threshold sends them to look at nothing, or not at all. Each method is recomputable from its published definition, and R's surveillance package gives a third reading."
-  },
-  {
-   "nodeType": "line_input",
-   "expectation": "parity",
-   "reason": "TWO CLAIMS AN OUTSIDE READER CAN CHECK. Read from a file, the lines handed on are the file's own, every position in order, with the lines of fewer than two positions dropped and the points and areas counted: GDAL or fiona reading the same GPX, KML or GeoJSON recomputes it. Taken from two areas, the border is the stretch of the first's outline within a stated distance of the second's: shapely (the first's boundary, kept where its distance to the second's boundary is within the distance) recomputes the stretches and their lengths. What a check could NOT establish is that two sources' outlines put the border where it is.",
-   "computes": "Lines read from GPX tracks and routes, KML LineString and gx:Track, and GeoJSON LineString and MultiLineString; their lengths on the sphere; and the stretches of one area's outline lying within a distance of another's."
-  },
-  {
-   "nodeType": "travel_over_ground",
-   "expectation": "parity",
-   "computes": "Minutes from the nearest of several origins to each stated place, accumulated cell by cell across a friction surface: eight-neighbour least-cost accumulation where a step costs the metres between two cell centres times the mean of the two cells' friction, with metres per cell computed per row from its latitude.",
-   "reason": "THIS IS THE STANDARD OPERATION OF AN ESTABLISHED LITERATURE, so an outside reading exists and should be taken. skimage.graph.MCP_Geometric, GRASS r.cost, or the Malaria Atlas Project's own published accessibility method each recompute a least-cost accumulation over the same grid, and a parity entry is what would show whether this one agrees with them -- above all at the diagonals and at the edge of no-data, which is where implementations usually differ. What a check could NOT establish is that the minutes resemble a real walk: that depends on the surface being right about the ground, and no recomputation can tell."
-  },
-  {
-   "nodeType": "map_terms_to_vocabulary",
-   "expectation": "none",
-   "computes": "Nothing numerical. The run maps each term to the entity a person chose for it and counts the outcomes; the judgement is the practitioner's and the arithmetic is a lookup in a table they wrote.",
-   "reason": "NOTHING TO RECOMPUTE. A parity check asks whether another implementation gets the same number from the same input; here the input IS the answer, so recomputing it would only confirm that a dictionary lookup works, which the unit tests do offline. What WOULD be worth measuring is not parity but coverage — what share of a country's administrative units can be resolved at all, and how often the first candidate is wrong — and that is a finding about Wikidata rather than a check of this widget. Recorded here so the absence is a decision and not an omission."
-  },
-  {
-   "nodeType": "find_literature_for_terms",
-   "expectation": "none",
-   "computes": "Nothing numerical beyond counts. A run reads works a person's search kept and lays them out as a table; duplicates are merged by DOI.",
-   "reason": "NOTHING TO RECOMPUTE. Parity asks whether another implementation gets the same number from the same input; here the input is what each source returned on a day, and the arithmetic is counting rows and matching DOIs, which the unit tests check offline from recorded answers. What would be worth measuring is not parity but recall: how much of the literature on a question each source finds, against a reference set a person has judged, which is a finding about the sources rather than a check of this widget."
-  },
-  {
-   "nodeType": "appraise_works",
-   "expectation": "none",
-   "computes": "Counts of decisions a person made, by stage and standing.",
-   "reason": "NOTHING TO RECOMPUTE. The input is a person’s judgement on each work; the arithmetic is counting the decisions in force, which the unit tests state by hand for a worked set (four works, six decisions, one changed)."
-  },
-  {
-   "nodeType": "appraised_works_table",
-   "expectation": "none",
-   "computes": "Rows reshaped from the works a search kept, and counts of works by journal and year.",
-   "reason": "NOTHING TO RECOMPUTE beyond counting. Each table re-lays what the sources said of each work; the unit tests state every row of a worked set by hand."
-  },
-  {
-   "nodeType": "network_output",
-   "expectation": "none",
-   "reason": "A PRESENTATION. It draws what the two tables hold and computes nothing; the measures are Shape as a network’s, which owes the check."
-  },
-  {
-   "nodeType": "shape_table_as_network",
-   "expectation": "parity",
-   "computes": "The links a table makes (pairs from shared groups, counted fully or fractionally, or named pairs with weights added), and each node’s degree, strength and connected group.",
-   "check": "60-networks"
   }
  ]
 }

@@ -553,6 +553,16 @@
    "reviewed": null,
    "reviewedBy": null,
    "note": "Proposed 2026-12-04 in experiment 241’s admission review: a presentation named for what it draws, as Map, Chart and Table are. Street network sits under Sources, so the two are not side by side. Awaiting the practitioner’s review."
+  },
+  {
+   "nodeType": "one_row_per_value",
+   "title": "One row per value",
+   "group": "Summaries",
+   "fingerprint": "cc2ff5dd3b24",
+   "verdict": "pending",
+   "reviewed": null,
+   "reviewedBy": null,
+   "note": "Proposed 2026-12-08 in experiment 246’s admission review, from the practitioner’s words (“the one row person split of a multi-person cell”). It says what comes out: a row for each value. Awaiting the practitioner’s review."
   }
  ],
  "rule": "After a transform verb the slot names what the verb acts ON. A second operand is stated with a preposition -- summarize_points_to_polygon, aggregate_points_to_h3_cell, snap_to_network -- never left to the reader and never put in the object slot. A method name stands in for the operation only where the method name IS the practitioner's term, which is the existing exemption that keeps `voronoi`, `isochrone` and `summarize_hull`. Recorded 2026-10-19 with the first two reviews; see docs/audits/ontology-audit.md for the convention it corrects.",

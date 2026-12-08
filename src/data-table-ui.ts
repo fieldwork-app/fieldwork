@@ -1182,6 +1182,10 @@ export function wideFrame(table:DataTable):WideFrame|null{
   // ONE ROW PER RECORD, AS DECLARED (experiment 243, 2026-12-06): a table that names one key column as the key of its rows
   // holds one record a row, so no column of it is a variable to spread. A distances table of one leg, every pin
   // "not yet checked", was headed by that value.
+  // WHAT ONE ROW IS, DECLARED by the step that made the table (2026-12-08): a work, a node, a task for one person.
+  // Such a table is one record a row, so nothing in it is spread. One row per value's output declares it; read by the
+  // heuristic below, a task list split by person came back with the people as columns.
+  if(table.record)return null;
   if(table.primaryKey?.length===1&&keys.includes(table.primaryKey[0]!)
     &&new Set(table.rows.map(r=>String(r.key[table.primaryKey![0]!]))).size===table.rows.length)return null;
   const distinct=(k:string)=>new Set(table.rows.map(r=>String(r.key[k]))).size;

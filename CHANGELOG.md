@@ -22,6 +22,9 @@ shown in a local build is not a claim that it has been published.
   close to, such as Burma, to a value of the second table, such as Myanmar (Relate 0.17.0).
 - **An area with no value is not green.** Under areas shaded by value, the study area is drawn as an outline, so a
   country with no value reads as no data (Map 0.55.3).
+- **One row for each person a cell lists.** A new step, **One row per value**, copies each row once for each value a
+  column lists, such as the people a task is assigned to or the authors of a paper, separated as you say. Each copy has
+  a **share** of the row, so a total of shares counts each row once (One row per value 0.1.0, experiment 246).
 - **Boundaries from a GeoPackage.** Polygon layer reads a GeoPackage's polygon and multipolygon layers, as it reads a
   GeoJSON file. Where the file holds several, **Which layer** chooses; a layer in a WGS84 UTM zone is converted to
   longitude and latitude (Polygon layer 0.9.0).

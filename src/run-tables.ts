@@ -213,6 +213,23 @@ export async function runAppendRows(ctx:StepContext<'append_rows'>):Promise<unkn
   return value;
 }
 
+/** ONE ROW PER VALUE (experiment 246): the copies, the sentence of what was done, and a note on what a copy carries. */
+export async function runOneRowPerValue(ctx:StepContext<'one_row_per_value'>):Promise<unknown>{
+  const {inputs,machined,node,receipts,runId,withNote}=ctx;
+  const table=inputs.records as unknown as import('./data-table.js').DataTable;
+  if(table?.kind!=='data-table')throw new Error('Connect a table: this step copies its rows, one for each value a column lists.');
+  const {oneRowPerValue}=await import('./one-row-per-value.js');
+  const result=oneRowPerValue(table,{column:node.params.column??'',separator:node.params.separator??''});
+  receipts.push({nodeId:node.id,kind:'computation',method:result.sentence,
+    rowsIn:result.rowsIn,rowsOut:result.rowsOut,listed:result.listed,repeated:result.repeated,empty:result.empty} as unknown as Receipt);
+  machined[node.id]=[{kind:'machined',id:`${node.id}:what-a-copy-carries`,section:'Methods',fn:'limitation',nodeId:node.id,
+    text:`In "${node.params.label||'One row per value'}", each copy of a row carries the whole row's other values: a total `
+      +`of them over the copies counts a row once for each value of ${node.params.column}. ${result.shareColumn} gives each `
+      +`copy's part, so a total of ${result.shareColumn} counts each row once.`}];
+  withNote(receipts,runId,node.id,machined[node.id]!);
+  return result.table as unknown as DisplayValue;
+}
+
 export async function runSelectRows(ctx:StepContext<'select_rows'>):Promise<unknown>{
   const {inputs,node,receipts}=ctx;
   let value:unknown;

@@ -1,6 +1,6 @@
 # 245 · A review that pools HIV drug resistance
 
-_Created 2026-12-07 · Updated 2026-12-07_
+_Created 2026-12-07 · Updated 2026-12-08_
 
 **Status:** asked. Nothing is built. It maps a systematic review with pooled estimates onto Fieldwork's steps, names
 what is there and what is missing, and plans the missing parts. Not a worked example (the practitioner, 2026-12-07).

@@ -4674,6 +4674,18 @@
      "sha256": "52a3e51259c5e41d8a6b6ae628764245332452bf71e1be54e29a8de90395767a"
     }
    ]
+  },
+  {
+   "id": "urn:fieldwork:widget:one_row_per_value",
+   "nodeType": "one_row_per_value",
+   "currentVersion": "0.1.0",
+   "releases": [
+    {
+     "version": "0.1.0",
+     "path": "widgets/releases/one_row_per_value/0.1.0.json",
+     "sha256": "51466aeab5db5cada81d1942edb97fd8c09e40b3623f01c2f847c79095ad8e01"
+    }
+   ]
   }
  ]
 }

@@ -149,6 +149,10 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   append_rows:{title:'Append rows',group:'Summaries',icon:'⊕',color:'teal',
     description:'Stack the rows of a second table under the first, lining columns up by name',
     inputs:[['records','table'],['records_2','table']],output:'table'},
+  // ONE ROW PER VALUE (experiment 246): a cell listing several values becomes a row for each.
+  one_row_per_value:{title:'One row per value',group:'Summaries',icon:'⋔',color:'teal',
+    description:'Copy each row once for each value a column lists, such as the people a task is assigned to, with each copy\u2019s share',
+    inputs:[['records','table']],output:'table'},
   select_rows:{title:'Select rows by value',group:'Summaries',icon:'⊂',color:'teal',
     description:'Keep only the rows whose key column holds one of the values you name, in that order',
     inputs:[['records','table']],output:'table'},

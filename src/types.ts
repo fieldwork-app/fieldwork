@@ -326,6 +326,8 @@ export interface ParamsByType {
   derive_value:{label:string;keyColumn:string;left:string;operator:'minus'|'plus'|'times'|'dividedBy';right:string;name:string};
   /** `range`, when present, keeps the rows between two values instead of the ones named, both
    *  ends included; an empty end is open. `values` is kept so switching back loses nothing. */
+  /** ONE ROW PER VALUE (experiment 246): the column whose cells list several values, and the separator between them. */
+  one_row_per_value:{label:string;column?:string;separator?:string};
   select_rows:{label:string;keyColumn:string;values:string[];range?:{from:string;to:string};
     /** Keep every row but those holding one of `values` (experiment 182). */ leaveOut?:boolean;
     /** Each cell of `keyColumn` lists several values with this between them; a row matches when any one does. */

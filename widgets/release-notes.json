@@ -1179,6 +1179,18 @@
    ],
    "breaking": false,
    "migrationFrom": []
+  },
+  "one_row_per_value": {
+   "version": "0.1.0",
+   "released": "2026-12-08",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Added (experiment 246). Copies each row once for each value a column lists, such as the people a task is assigned to or the authors of a work, separated as declared. Each copy holds one value and a share of the row (1/n). A value named twice in a cell is kept once; an empty cell keeps its row. A declared primary key gains the column; a table read wide keeps each record whole."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
   }
  }
 }
