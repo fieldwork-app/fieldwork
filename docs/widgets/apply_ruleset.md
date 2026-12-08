@@ -399,6 +399,13 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 ## History
 
+### 2026-12-08 · Fixes from the audit (0.22.0)
+
+Rules that look for words can be applied without an otherwise. A column a rule computes, or the number of a part of a
+date, offers **is more than** and the other number comparisons. A setting can be a value in a computed rule. A rule
+writing a date and time or a part of a date stays when its last condition is removed, and its column needs a name of its
+own. A published ruleset shows its otherwise with its rules, and a copy keeps it.
+
 ### 2026-12-08 · The records follow what is connected (0.21.0)
 
 A new step has its records port. Points, a table or polygons connected to it set what the records are; **Records arrive

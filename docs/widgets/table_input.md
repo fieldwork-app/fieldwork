@@ -171,7 +171,7 @@ that is no country, such as *HQ*, is not found either, and you decide whether th
 ## Keys
 
 **A file with more than 12 columns** lists them in a dialog of its own: Key columns shows how many are ticked and which,
-and **Choose key columns…** opens the list, with **Columns to keep** (paste or type names, separated by commas, then
+and **Include these columns…** opens the list, with **Columns to keep** (paste or type names, separated by commas, then
 **Keep these**), **Find a column**, **Untick all** and **Ticked only**. A name the file does not have is said. Read long,
 such a file starts with nothing ticked; a smaller one ticks every column but the value, and lists them inline. Value
 columns, for a wide read, work the same way.
@@ -258,6 +258,10 @@ records says so. The run's record states each edit (`fw:CellEdit`, `fw:RecordAdd
 It does not choose between rows that disagree. The table stays as read until a later step changes it.
 
 ## History
+
+### 2026-12-08 · Include these columns (0.28.1)
+
+The button that opens a long list of key columns reads **Include these columns…**.
 
 ### 2026-12-08 · A number written with its unit (0.28.0)
 

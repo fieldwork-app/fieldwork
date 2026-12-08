@@ -66,12 +66,12 @@
    ]
   },
   "apply_ruleset": {
-   "version": "0.21.0",
+   "version": "0.22.0",
    "released": "2026-12-08",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The records follow what is connected: a new step has its records port, and points, a table or polygons connected set what the records are, where no published ruleset declares them. Records arrive as is no longer asked; the rules dialog says what arrives and from which step."
+     "kind": "fixed",
+     "description": "The findings of the audit of 2026-12-08, each with a test that failed first. Rules that look for words, with no otherwise, can be applied. A column a rule computes, and a numbered part of a date, are compared as numbers. A setting can be a value in a computed rule. Removing the last condition of a rule writing a date and time or a part of a date keeps the rule, and their columns need names of their own. A published ruleset's otherwise is shown with its rules, and a copy of it keeps the otherwise, its settings' units and values. Polygons classified by rules read directly carry their category. A part of a date waits for a date a later rule writes. A date compared for equality matches on both paths. A published ruleset's column choices are honoured. A setting in a sum is checked for its unit. A ruleset typed as JSON is checked for its computed values, parts of dates and otherwise, and a category typed plainly is the category the rules view writes."
     }
    ],
    "breaking": false,
@@ -862,20 +862,12 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.28.0",
+   "version": "0.28.1",
    "released": "2026-12-08",
    "changes": [
     {
-     "kind": "added",
-     "description": "An Excel workbook as Microsoft Planner exports it is read: tags with a namespace prefix, cells written without an address, and a header under a block of details and an empty row, which the dialog names. A number in a date format is read as ISO with its time of day, 2025-08-20T15:00, or 2025-08-20 for a whole day, in either of Excel's date systems."
-    },
-    {
-     "kind": "added",
-     "description": "A Countries tab: Fieldwork's own country table, one row for each name a source gives a country (geoBoundaries, Natural Earth, UN M49), with its ISO 3166-1 alpha-3 and alpha-2 codes, read with nothing fetched. Related to a column of country names, allowing for spelling, it gives each name its codes."
-    },
-    {
-     "kind": "added",
-     "description": "A column whose cells write a number and a unit (\"4 hours\") has the unit proposed in Describe columns, unconfirmed. Accepted, the column is numeric in that unit with its cells as written; a value in another unit is a Data quality finding naming its unit, not read and not converted."
+     "kind": "changed",
+     "description": "The button that opens a long list of key columns reads Include these columns…, not Choose key columns…: \"key\" read as a primary or secondary key."
     }
    ],
    "breaking": false,

@@ -30,6 +30,11 @@ shown in a local build is not a claim that it has been published.
   same matched row, so a country's iso3 and iso2 come in one step (Relate 0.18.0).
 - **An imported workflow is fitted at its own sizes.** Where it shares a step's id with the workflow it replaces, the
   canvas waits for its steps to be measured rather than fitting on the old ones.
+- **Include these columns.** In Tabular data, the button that opens a long list of key columns no longer says
+  "key", which read as a primary or secondary key (Tabular data 0.28.1).
+- **Apply ruleset's audit, fixed.** The eleven findings of the audit of 2026-12-08, each with a test that failed first:
+  word rules apply without an otherwise, a computed column is compared as a number, a setting can be a value in a sum,
+  a published ruleset shows and keeps its otherwise, and the engine's date, polygon and JSON checks (Apply ruleset 0.22.0).
 - **Apply ruleset's records follow what is connected.** A new step has its records port; points, a table or polygons
   connected to it set what the records are, and the rules dialog says so rather than asking (Apply ruleset 0.21.0).
 - **Epi weeks, months and weekdays as columns.** A rule writes a part of a date as a new column: its epi week and epi

@@ -99,7 +99,7 @@ const refreshers=new WeakMap<Element,()=>void>();
  *  unticks in one go and rebuilds once: unticking 87 columns one by one rebuilt a 3,653-row preview 87 times. Pasting
  *  names is what a manual's Copy feeds, and a name the file does not have is said rather than ignored. A short list
  *  stays where it was, inline. */
-function columnTools(box:HTMLFieldSetElement,prefix:string,title:string,changed:()=>void):void{
+function columnTools(box:HTMLFieldSetElement,prefix:string,title:string,changed:()=>void,choose=`Choose ${title.toLowerCase()}…`):void{
   // HOME FIRST: a file read before may have left the list in its dialog, and this file may be a short one.
   const placeholder=document.getElementById(`${prefix}-summary-row`);
   if(placeholder){placeholder.before(box);placeholder.remove();}
@@ -115,7 +115,7 @@ function columnTools(box:HTMLFieldSetElement,prefix:string,title:string,changed:
   const summarise=()=>{const chosen=ticked();row.hidden=box.hidden;
     row.innerHTML=`<span class="field-label">${title}</span><p id="${prefix}-summary">${chosen.length} of ${boxes().length}`
       +(chosen.length?`: ${chosen.map(escapeHtml).join(', ')}`:' ticked')+`</p>`
-      +`<button type="button" class="button small" id="${prefix}-choose">Choose ${title.toLowerCase()}…</button>`;
+      +`<button type="button" class="button small" id="${prefix}-choose">${choose}</button>`;
     row.querySelector<HTMLButtonElement>(`#${prefix}-choose`)!.onclick=()=>{dialog!.showModal();};};
   let dialog=document.getElementById(`${prefix}-dialog`) as HTMLDialogElement|null;
   if(!dialog){
@@ -1003,7 +1003,8 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
       for(const box of keysBox.querySelectorAll<HTMLInputElement>('input[type=checkbox]'))
         box.onchange=()=>{syncValueBoxes();build();};
       for(const box of valuesBox.querySelectorAll<HTMLInputElement>('input[type=checkbox]'))box.onchange=build;
-      columnTools(keysBox,'table-keys','Key columns',()=>{syncValueBoxes();build();});
+      // "Include these columns" (the practitioner, 2026-12-08): "key" read as a primary or secondary key.
+      columnTools(keysBox,'table-keys','Key columns',()=>{syncValueBoxes();build();},'Include these columns…');
       columnTools(valuesBox,'table-values','Value columns',build);
       applyShape();
     }catch(e){if(request===serial){status.textContent='The file could not be read.';fail(e);}}

@@ -186,3 +186,31 @@ Settled elsewhere, and not to be acted on from this audit alone:
 - A cap or ceiling needs the practitioner's decision.
 
 The expressiveness gaps in section 2 are proposals. Which to take up is the practitioner's call.
+
+## Fixes (2026-12-08)
+
+Every finding was fixed in Apply ruleset 0.22.0, on branch next-batch-0.221. Each fix has a test that failed before it:
+
+- `tests/apply-ruleset-audit.test.mjs`: ruleset-7, 8, 9, 10 and 11.
+- `tests/apply-ruleset-audit-surfaces.test.mjs`: ruleset-3, 4 and 5.
+- `tests/apply-ruleset-audit.browser.mjs`: ruleset-1, 2 and 6, and the Inspector half of ruleset-3.
+
+| Commit | Findings |
+| --- | --- |
+| `b809e2b5` | ruleset-7, 8, 9, 10, 11 (engine) |
+| `0ab60270` | ruleset-3, 4, 5 (Inspector, copy, announced columns) |
+| `822b00a7` | ruleset-1, 2, 6 (rule editor) |
+
+What the tests do not establish:
+
+- **The table contract on the direct path (ruleset-10).** The check is now made. No shipped ruleset that is evaluated
+  directly declares a contract, so no test fails without it.
+- **Text numerals (ruleset-9, second half).** Not changed. The rules read only typed numbers, so a count written "3" is
+  unreadable. Worked example D teaches exactly that, from Snow's damaged copies (2026-10-16). The JSON check says the
+  opposite: text numerals are numbers. One of the two must change, and which one is the practitioner's call.
+
+Two tests changed what they expect:
+
+- A published ruleset's preview now shows its otherwise. compare-level-to-elevation shows five blocks, not four.
+- A category typed in JSON is spelt as the rules view writes it. "influenza-like" is read as "influenza like". The rules
+  view always wrote it that way.
