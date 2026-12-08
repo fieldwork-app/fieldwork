@@ -514,7 +514,9 @@ export interface ParamsByType {
   case_series:{label:string;source?:'points'|'table';dateField:string;dateKind:import('./case-series.js').DateKind;period:import('./case-series.js').Period;weightField?:string;
     /** Split by a record column (experiment 210). */ splitBy?:string;
     /** From a table, each row one case rather than as many as its value (2026-11-15). */ rowAsCase?:boolean;
-    /** With rowAsCase: the column naming each case, so a case in several rows counts once. */ caseId?:string};
+    /** With rowAsCase: the column naming each case, so a case in several rows counts once. */ caseId?:string;
+    /** With rowAsCase: the column each record ends at, so it counts in every period it spans, and the date a blank end
+     *  runs to (2026-12-08, staff in post). */ endField?:string; openUntil?:string};
   summarize_combined_area:{label:string;zone:number;hemisphere:'north'|'south';yields?:'area'};
   snap_to_network:{label:string;zone:number;hemisphere:'north'|'south';maxSnapM:number};
   /** `zone`, `hemisphere` and `maxSnapM` are OPTIONAL: they are needed only for origins this

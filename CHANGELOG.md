@@ -9,6 +9,9 @@ shown in a local build is not a claim that it has been published.
   as nothing; its tasks are read now, with the header found on row 9 and the plan's details above it named. A date in
   any workbook is read as `2025-08-20`, or `2025-08-20T15:00` where the cell holds a time, rather than as Excel's
   number for it (Tabular data 0.28.0, Point data 0.22.0).
+- **Staff in post each month.** Cases by period counts a record in every period it spans, from its date to an end
+  column, a blank end running to a date you state. A staff list then gives the staff in post each month, the
+  denominator for a team's work as people leave (Cases by period 0.12.0).
 
 ## 0.220.0 — 2026-12-08
 

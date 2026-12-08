@@ -118,12 +118,16 @@
    "migrationFrom": []
   },
   "case_series": {
-   "version": "0.11.1",
-   "released": "2026-12-04",
+   "version": "0.12.0",
+   "released": "2026-12-08",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
+     "kind": "added",
+     "description": "For a table whose rows are each one record, an end column: each record is counted in every period from its date to its end, a blank end running to a date the practitioner states, so a staff list gives the staff in post each month. Without that date a blank end stops the step and names the records; an end before its date stops it too. Not over day of the week or month of the year."
+    },
+    {
+     "kind": "fixed",
+     "description": "The method line in the Inspector ended in two full stops."
     }
    ],
    "breaking": false,

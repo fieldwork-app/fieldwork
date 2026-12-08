@@ -1197,6 +1197,10 @@ fw:AreaBeyondRaster a fw:DataIssueKind; skos:inScheme fw:dataIssueKinds; skos:pr
 # A CASE SERIES SPLIT BY A COLUMN (experiment 210): the column, and each bin's value of it.
 fw:seriesSplitBy a owl:DatatypeProperty; rdfs:label "series split by";
   rdfs:comment "The record column a case series is counted for each value of, such as a school class.".
+fw:spanEndField a owl:DatatypeProperty; rdfs:label "span end field";
+  rdfs:comment "The record column a case series reads each record's end from, so the record is counted in every period from its date to its end: who was in post in a month, not who began in it.".
+fw:spanOpenUntil a owl:DatatypeProperty; rdfs:label "span open until";
+  rdfs:comment "The date a blank span end runs to, as the practitioner stated it, such as the day a staff list was made.".
 fw:seriesGroup a owl:DatatypeProperty; rdfs:label "series group";
   rdfs:comment "The value of the split column a series bin counts; empty for records where it is blank.".
 # A DATE MARKED ON A CHART'S TIME AXIS (experiment 210): its day and the practitioner's own label, such as the day Snow's

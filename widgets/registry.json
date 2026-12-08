@@ -327,7 +327,7 @@
   {
    "id": "urn:fieldwork:widget:case_series",
    "nodeType": "case_series",
-   "currentVersion": "0.11.1",
+   "currentVersion": "0.12.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -398,6 +398,11 @@
      "version": "0.11.1",
      "path": "widgets/releases/case_series/0.11.1.json",
      "sha256": "6b8fe992a975844769ff480f64cb1f554d186aaa891a0bfd7485f2cdcdbd0be7"
+    },
+    {
+     "version": "0.12.0",
+     "path": "widgets/releases/case_series/0.12.0.json",
+     "sha256": "d220a5386c2c6fb11459dff20ff9f583fca33632d7203861b1c062c97cf41653"
     }
    ]
   },
