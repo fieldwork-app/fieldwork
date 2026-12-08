@@ -81,7 +81,12 @@ export function mapPresentation(node:WorkflowNode<'map_output'>,output:Output,wo
   // in a chart placed beside it. They were eight unrelated hex literals until 2026-10-13.
   const R=FIGURE_ROLE;
   let items:MapPresentation['items']=[];
-  if(output.polygons){
+  if(output.polygons&&node.params.arrangement){
+    // MAPS IN PANELS CARRY THEIR OWN KEY, drawn once under them, as raster panels do (0.220; experiment 244): Bunia's
+    // figure printed this one too, its travel times in pale see-through colours under the panels' opaque swatches, and
+    // naming observations the panels do not draw.
+    items=[];
+  }else if(output.polygons){
     items=output.polygons.kind==='hexbin'&&!polygonShading(output.polygons.features).classed?[{label:'Released H3 cell',color:R.primary},{label:'Sparse cells omitted',color:R.background}]:output.polygons.features.some(f=>f.minutes!==undefined)?[
       // ONE ENTRY PER TRAVEL TIME, in the band's own see-through colour, and the carried points in their layer's symbol
       // (2026-11-27): the key named one "travel-time region" in a hue no band was drawn in once the bands took tab10.

@@ -69,10 +69,14 @@
   {
    "kind": "fixed",
    "description": "An arc diagram's names are turned to read downward under their dots, drawn most linked first where each keeps 4 px from every other. Along the line, Vega's label placement let two names touch, less than a pixel apart at 12 nodes (experiment 244)."
+  },
+  {
+   "kind": "fixed",
+   "description": "Nodes and links draws every link in one path, each link a move and a line to 0.1 px; each was its own element, about 170 bytes. A network of the co-authors' size (2,472 nodes, 26,007 links) is 1.4 MB of SVG where it was 5.2. Links that cross no longer darken where they overlap, since one path is drawn at one opacity (experiment 244)."
   }
  ],
  "evidence": {
   "status": "not-individually-certified",
-  "note": "0.2.1: tests/network-arc-arrows-and-names.browser.mjs (one arrow per link and at least 4 px between names, at 12, 30 and 60 nodes; it failed on names before, at 0.74 px), tests/a-network-is-a-vega-specification.test.mjs, tests/a-network-writes-its-note.test.mjs, Chromium, 2026-12-07. Computes nothing: what it draws is what the two tables hold."
+  "note": "0.2.1: tests/network-arc-arrows-and-names.browser.mjs (one arrow per link and at least 4 px between names, at 12, 30 and 60 nodes; it failed on names before, at 0.74 px), tests/network-links-in-one-path.test.mjs (one path, one move and one line per link, at the co-authors' size; it failed before, one element per link), tests/a-network-is-a-vega-specification.test.mjs, tests/a-network-writes-its-note.test.mjs, Chromium, 2026-12-07. Computes nothing: what it draws is what the two tables hold."
  }
 }

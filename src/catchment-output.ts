@@ -424,7 +424,8 @@ export function polygonPanelsSvg(p:Polygons,panels:readonly MapPanel[],grid:Pane
       +`<text x="${x0}" y="${y0+15}" font-size="14" font-weight="600">${esc(panel.title?.trim()||panel.layer)}</text>${paths}${sitesIn(project)}</g>`;
   }).join('');
   // ONE KEY FOR THE FIGURE, and the limitation said in it: side by side is not a difference, and no panel is right.
-  const key=plotKey({...p,features:drawn},classed,esc,grouped,height-10)
+  // Observations are not drawn in a panel, so the key does not name them (0.220; experiment 244, Bunia's figure).
+  const key=plotKey({...p,features:drawn,observations:undefined},classed,esc,grouped,height-10)
     .replace(/(polygon shade: [^<·]*?)(\s*·|<)/i,'$1, one scale for every panel; side by side, not a difference$2');
   const bands=times.map((t,i)=>`<g data-band="${t}"><rect x="${20+i*150}" y="${height-62}" width="16" height="16" fill="${bandColour(t,everyMinute)}" stroke="${FIGURE_ROLE.quietInk}" stroke-width=".6"/>`
     +`<text x="${42+i*150}" y="${height-49}" font-size="14">Within ${t} min</text></g>`).join('');

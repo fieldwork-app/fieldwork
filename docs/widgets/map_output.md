@@ -364,6 +364,12 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-07 · One key for a map in panels (0.55.2)
+
+A map in panels printed two keys in the Notes, a draft and a gallery: the panels' own, under them, and a second one
+whose travel-time colours were paler than the panels' and which named observations. The panels draw no observations.
+The figure now has the panels' key alone, and it names only what the panels draw.
+
 ### 2026-12-06 · Hidden layers stay hidden (0.55.1)
 
 The interactive map opens as **Manage layers** says. A layer hidden there was drawn when it was in a group, and a hidden

@@ -590,10 +590,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      periods it overlaps in Relate; an interval carried through Derive a value; studies and interval width on Map; an
      extraction form and a risk-of-bias step; a systematic-review format. **Small items** (the practitioner, 2026-12-07: *"Let's add small
      items to 0.220"*), each with a test that fails first: Bunia's map carries two legends that do not match, swatches
-     under its panels and a key of pale dots (Map, [244](docs/experiments/244-a-gallery-of-a-projects-figures.md)); an arc
+     under its panels and a key of pale dots (Map, [244](docs/experiments/244-a-gallery-of-a-projects-figures.md); *done
+     2026-12-07, Map 0.55.2: the panels' key alone*); an arc
      diagram draws no arrow on a directed network, and two of its names can touch (Network; *done 2026-12-07, Network
      0.2.1: an arrow on each target, names turned downward 4 px apart*); the co-authors network's
-     still picture is 5.0 MB as nodes and links (Network); an interval for a proportion in Rate with a denominator
+     still picture is 5.0 MB as nodes and links (Network; *done 2026-12-07, Network 0.2.1: every link in one path, 1.4 MB
+     at its size*); an interval for a proportion in Rate with a denominator
      (*done 2026-12-07, Rate 0.7.0: exact below 300, Wilson from 300, from the kernel*), and
      the line at a value on an estimate with its interval in Chart (*done 2026-12-07, Chart 0.30.0*), both from 245; and the small open items the sweep of
      the unscheduled backlog finds, once the practitioner has seen them. **The gallery fills Chart's gaps** (the practitioner,

@@ -111,11 +111,15 @@ export function networkVegaSpec(figure:NetworkFigure,{title='',form='node-link'}
           {type:'formula',as:'reach',expr:"sqrt(scale('size',datum.t.degree)/PI)+4"},
           {type:'formula',as:'ax',expr:'datum.tx-cos(datum.angle*PI/180)*datum.reach'},
           {type:'formula',as:'ay',expr:'datum.ty-sin(datum.angle*PI/180)*datum.reach'}]:[]),
-        {type:'linkpath',sourceX:'sx',sourceY:'sy',targetX:'tx',targetY:'ty',shape:'line'}]}],
+        {type:'formula',as:'segment',expr:"'M'+round(datum.sx*10)/10+','+round(datum.sy*10)/10+'L'+round(datum.tx*10)/10+','+round(datum.ty*10)/10"}]},
+      // EVERY LINK IN ONE PATH (0.220; experiment 244 measured the co-authors' 26,007 links at 4.4 of the picture's 5.0 MB):
+      // one element per link wrote its stroke out each time, about 170 bytes; here a link is a move and a line, to 0.1 px.
+      {name:'linkpath',source:'links',transform:[{type:'aggregate',ops:['values'],fields:['segment'],as:['all']},
+        {type:'formula',as:'path',expr:"join(pluck(datum.all,'segment'),'')"}]}],
     scales:[{name:'x',type:'linear',domain:{data:'nodes',field:'x'},range:'width',zero:false,nice:false},
       {name:'y',type:'linear',domain:{data:'nodes',field:'y'},range:[0,{signal:'height'}],zero:false,nice:false},
       {name:'size',type:'sqrt',domain:{data:'nodes',field:'degree'},range:[30,300],zero:true}],
-    marks:[{type:'path',from:{data:'links'},encode:{update:{path:{field:'path'},stroke:{value:LINK},strokeWidth:{value:1.5},strokeOpacity:{value:0.7}}}},
+    marks:[{type:'path',from:{data:'linkpath'},encode:{update:{path:{field:'path'},stroke:{value:LINK},strokeWidth:{value:1.5},strokeOpacity:{value:0.7}}}},
       ...arrows,
       {type:'symbol',name:'dots',from:{data:'nodes'},encode:{update:{x:{scale:'x',field:'x'},y:{scale:'y',field:'y'},size:{scale:'size',field:'degree'},...dot}}},
       names(['bottom','top','right','left'])]};
