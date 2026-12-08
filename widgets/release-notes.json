@@ -591,12 +591,12 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "polygon_input": {
-   "version": "0.8.4",
-   "released": "2026-12-07",
+   "version": "0.9.0",
+   "released": "2026-12-08",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "On the standard Inspector: the panel opens with its Label section, no description line or learning links above it, and ends with Learn and record (Manual, Evidence, Version) in place of the older evidence and version blocks."
+     "kind": "added",
+     "description": "Reads boundaries from a GeoPackage: its 2D POLYGON and MULTIPOLYGON layers, in EPSG:4326 or a WGS84 UTM zone, converted to longitude and latitude; Which layer chooses where there are several, and the layer read is kept in source.layer."
     }
    ],
    "breaking": false,

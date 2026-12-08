@@ -4665,7 +4665,10 @@ Built (experiment 167): NYC's 1.061 and Salmonella's 96 and 18 reproduced on the
 - **GeoPackage boundaries** (2026-12-08, [Gemini's review](docs/audits/code-review-2026-12-08.md)). `src/wkb.ts`
   decodes every WKB geometry and nothing in the application uses it; Point data's GeoPackage reader lists point layers
   only, and no other reader opens a GeoPackage. Whether Polygon layer should read boundaries from one through it is
-  the practitioner's call. `abortMessage` likewise has no application caller and is kept for its tests.
+  the practitioner's call. `abortMessage` likewise has no application caller and is kept for its tests. **Done
+  2026-12-08** for the boundaries (the practitioner: *"Yes to Geopackage"*): Polygon layer 0.9.0 reads a GeoPackage's
+  polygon and multipolygon layers through `wkb.ts`. Not done: line layers from a GeoPackage, and a layer declared
+  `GEOMETRY` that holds polygons, which is not offered. `abortMessage` stands as it was.
 
 - **Routes and flows drawn on a map, as pushpins are placed** (2026-11-24). The practitioner: *"we should add a
   feature like pushpins to point data. Users should be able to draw flows and routes on a map as they observe events

@@ -12,8 +12,9 @@ areas rather than one frame.
 All are in **Configure…**. Choosing one shows that method's steps and hides the others', so the dialog describes the
 path you are on. Nothing is read until **Apply**, which is the read.
 
-**A published GeoJSON layer.** A `FeatureCollection` of polygons and multipolygons you already
-have. It is read exactly as published.
+**A published GeoJSON layer or GeoPackage.** A GeoJSON `FeatureCollection`, or a GeoPackage (`.gpkg`), of polygons and
+multipolygons you already have. It is read as published; a GeoPackage in a WGS84 UTM zone is converted to longitude and
+latitude.
 
 **Areas from a published `.osm.pbf` extract.** An OpenStreetMap extract — Geofabrik's country and
 region files, or any other — chosen with the file picker. You say which kinds of area you want and
@@ -66,8 +67,10 @@ layer rather than remembered separately.
 The step's panel holds its **Label**, its **Study area**, one sentence saying what it holds, and **Configure…**. Under
 **Result**, the layer it read.
 
-**From a file.** Add the widget and press **Configure…**. Leave the method on *A GeoJSON file*, choose your file, and if
-your features carry a name, type that property's name into *Which property names each feature*. The features appear
+**From a file.** Add the widget and press **Configure…**. Leave the method on *A GeoJSON file or a GeoPackage*, choose
+your file, and if your features carry a name, type that property's name into *Which property names each feature*. A
+GeoPackage with more than one polygon layer offers *Which layer*; its first is read until you choose another. Each
+column of the layer is a property. The features appear
 under **Preview** as soon as the file is chosen, so you can choose among them before **Apply**. The panel then shows how
 many features and vertices it read.
 
@@ -104,7 +107,8 @@ again — the panel records its name and digest so you know which file to look f
 feature that crosses the edge of your study area arrives whole. Clipping is a separate step you
 choose and a receipt records.
 
-**It will not reproject.** A layer in metres, a national grid or any projected system is refused.
+**It will not reproject, beyond one case.** A GeoPackage that states a WGS84 UTM zone is converted to longitude and
+latitude, as Point data converts one. A GeoJSON in metres, a national grid or any other projected system is refused.
 Convert it before you bring it in, so the conversion is yours and is recorded.
 
 **It will not find features by name.** Searching an extract for "Thames" is not available, and is
@@ -163,6 +167,11 @@ reaches of the Thames as layers inside one study area, which is what lets the ti
 reaches be drawn as separate exposures.
 
 ## History
+
+### 2026-12-08 · Boundaries from a GeoPackage (0.9.0)
+
+A GeoPackage's polygon and multipolygon layers are read, in EPSG:4326 or a WGS84 UTM zone. Where it holds more than one,
+**Which layer** chooses; the layer read is named beside the file when Configure… is opened again.
 
 ### 2026-12-07 · On the standard Inspector (0.8.4)
 

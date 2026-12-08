@@ -26,7 +26,9 @@ said, what checking it found, and what was done.
   `build/area-buffer.js` went from 523 to 488 bytes.
 - **`wkb.ts` decodes every WKB geometry, and the application uses none of it.** Point data's GeoPackage reader lists
   point layers only (`src/input-data.ts`), and no other reader opens a GeoPackage. Whether boundaries from a GeoPackage
-  should come through it is not decided here.
+  should come through it is not decided here. **Decided the same day** (the practitioner: *"Yes to Geopackage"*):
+  Polygon layer 0.9.0 reads a GeoPackage's polygon layers through it, so `wkb` is no longer `TEST_ONLY` and is
+  precached with the application.
 
 ## Measured
 

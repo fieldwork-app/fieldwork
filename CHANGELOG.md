@@ -22,6 +22,9 @@ shown in a local build is not a claim that it has been published.
   close to, such as Burma, to a value of the second table, such as Myanmar (Relate 0.17.0).
 - **An area with no value is not green.** Under areas shaded by value, the study area is drawn as an outline, so a
   country with no value reads as no data (Map 0.55.3).
+- **Boundaries from a GeoPackage.** Polygon layer reads a GeoPackage's polygon and multipolygon layers, as it reads a
+  GeoJSON file. Where the file holds several, **Which layer** chooses; a layer in a WGS84 UTM zone is converted to
+  longitude and latitude (Polygon layer 0.9.0).
 - **The thickness of boundaries.** A Map sets the thickness of the study area's outline and the borders between
   polygons, from very thin, so small countries on a world map show their colour, to thick (Map 0.56.0).
 - **The review is in the dialog.** Deduplicate records says its result in one line; the run's tables and **Review

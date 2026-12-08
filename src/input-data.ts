@@ -127,8 +127,8 @@ export function syntheticPoints(boundary:Boundary,{inside=20,outside=2,seed=42}=
   for(const [count,isInside] of ([[inside,true],[outside,false]] as const)){let made=0,attempts=0;while(made<count&&attempts++<100000){const a=isInside?[w,s,e,n]:[Math.max(-180,w-dx),Math.max(-85,s-dy),Math.min(180,e+dx),Math.min(85,n+dy)];const p=[a[0]+random()*(a[2]-a[0]),a[1]+random()*(a[3]-a[1])];if((pointRelation(p,boundary)==='Inside')!==isInside||(!isInside&&pointRelation(p,boundary)!=='Outside'))continue;made++;features.push(feature(`synthetic-${features.length+1}`,`Synthetic ${isInside?'inside':'outside'} ${made}`,p));}if(made<count)throw new Error('Could not sample this shape within the attempt limit. Try a less narrow boundary.');}
   return {type:'FeatureCollection',features};
 }
-const quote=(id:string)=>'"'+String(id).replaceAll('"','""')+'"';
-const records=(db:Database,sql:string):Record<string,SqlValue>[]=>{const r=db.exec(sql)[0];return r?r.values.map(values=>Object.fromEntries(r.columns.map((c,i)=>[c,values[i]]))):[];};
+export const quote=(id:string)=>'"'+String(id).replaceAll('"','""')+'"';
+export const records=(db:Database,sql:string):Record<string,SqlValue>[]=>{const r=db.exec(sql)[0];return r?r.values.map(values=>Object.fromEntries(r.columns.map((c,i)=>[c,values[i]]))):[];};
 /** RFC 7946 fixes GeoJSON at CRS84 and removed the `crs` member the superseded 2008 draft allowed.
  *  Files written to that draft are still in circulation, and a `crs` member naming something else
  *  is the one case where a GeoJSON says plainly that it is not what this importer assumes. Reading
@@ -142,8 +142,10 @@ export function geoJSONDeclaredCRS(raw:unknown):string{
   if(/(CRS84|(EPSG(::?|:)|^)4326$)/i.test(name))return 'CRS84';
   throw new Error(`This GeoJSON declares its coordinates as ${name}. This importer reads CRS84 longitude and latitude, which is what RFC 7946 fixes GeoJSON at; convert the file before importing.`);
 }
-export function geoPackageLayers(db:Database):GeoPackageLayer[]{
-  const layers=records(db,"SELECT g.table_name, g.column_name, g.srs_id, s.organization_coordsys_id AS epsg FROM gpkg_geometry_columns g JOIN gpkg_contents c ON c.table_name=g.table_name JOIN gpkg_spatial_ref_sys s ON s.srs_id=g.srs_id JOIN sqlite_master m ON m.name=g.table_name WHERE c.data_type='features' AND m.type='table' AND upper(g.geometry_type_name)='POINT' AND g.z=0 AND g.m=0 AND upper(s.organization)='EPSG'");
+/** The 2D layers of the named geometry types a GeoPackage holds, in a CRS a source can read. Point data reads POINT
+ *  layers; Polygon layer reads POLYGON and MULTIPOLYGON ones (2026-12-08). `noun` names them in a refusal. */
+export function geoPackageLayersOf(db:Database,types:readonly string[],noun:string):GeoPackageLayer[]{
+  const layers=records(db,`SELECT g.table_name, g.column_name, g.srs_id, s.organization_coordsys_id AS epsg FROM gpkg_geometry_columns g JOIN gpkg_contents c ON c.table_name=g.table_name JOIN gpkg_spatial_ref_sys s ON s.srs_id=g.srs_id JOIN sqlite_master m ON m.name=g.table_name WHERE c.data_type='features' AND m.type='table' AND upper(g.geometry_type_name) IN (${types.map(t=>`'${t}'`).join(',')}) AND g.z=0 AND g.m=0 AND upper(s.organization)='EPSG'`);
   // A GeoPackage states its own CRS in `gpkg_spatial_ref_sys`. Until 2026-10-13 that declaration
   // was read only in order to REFUSE anything but EPSG:4326, which told the practitioner to go and
   // reproject a file that had already told us what it was. The declaration is now honoured: 4326 is
@@ -154,11 +156,12 @@ export function geoPackageLayers(db:Database):GeoPackageLayer[]{
   if(!readable.length){
     const found=[...new Set(described.map(l=>`EPSG:${l.epsg}`))];
     throw new Error(described.length
-      ?`This GeoPackage's point layers are in ${found.join(', ')}. This importer reads EPSG:4326 and WGS84 UTM zones; another projection or datum needs a conversion this prototype does not implement, so convert the layer before importing.`
-      :'No supported 2D POINT layers. The importer reads 2D POINT layers in EPSG:4326 or a WGS84 UTM zone.');
+      ?`This GeoPackage's ${noun} layers are in ${found.join(', ')}. This importer reads EPSG:4326 and WGS84 UTM zones; another projection or datum needs a conversion this prototype does not implement, so convert the layer before importing.`
+      :`No supported 2D ${types.join(' or ')} layers. The importer reads 2D ${types.join(' and ')} layers in EPSG:4326 or a WGS84 UTM zone.`);
   }
   return readable;
 }
+export function geoPackageLayers(db:Database):GeoPackageLayer[]{return geoPackageLayersOf(db,['POINT'],'point');}
 export function decodeGeoPackagePoint(bytes:unknown,srsId:number):Position|null{
   if(bytes===null)return null;
   if(!(bytes instanceof Uint8Array)||bytes.length<8)throw new Error('Invalid GeoPackage geometry.');

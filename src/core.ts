@@ -157,7 +157,7 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   // the same port. Absent, the widget still reads a file, which is why `required` stays empty
   // in the contract and this stays an input-stage widget.
   line_input:{title:'Line layer',group:'Sources',icon:'〰',color:'blue',description:'Read routes, tracks or roads from a GPX, KML or GeoJSON file, or take the border two study areas share',inputs:[['area','area'],['area_2','area']],output:'lines'},
-  polygon_input:{title:'Polygon layer',group:'Sources',icon:'⬟',color:'blue',description:'Read a polygon layer from a GeoJSON file as published, or from a published OSM extract within the study area',inputs:[['area','area']],output:'polygons'},
+  polygon_input:{title:'Polygon layer',group:'Sources',icon:'⬟',color:'blue',description:'Read a polygon layer from a GeoJSON file or a GeoPackage as published, or from a published OSM extract within the study area',inputs:[['area','area']],output:'polygons'},
   relate_table:{title:'Relate a column from another table',group:'Summaries',icon:'⋈',color:'teal',
     description:'Bring a category from a second table onto these rows, matched on a column both carry',
     inputs:[['records','table'],['related','table']],output:'table'},

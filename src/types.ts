@@ -410,7 +410,9 @@ export interface ParamsByType {
     /** Where the file came from and on what terms, so a published boundary is not redistributed
      *  through a workflow without saying whose line it is. */
     provenance?:import('./input-provenance.js').InputProvenance;
-    source?:{filename:string;bytes:number;sha256:string;features:number};
+    source?:{filename:string;bytes:number;sha256:string;features:number;
+      /** The GeoPackage layer read, where the file was one (2026-12-08). */
+      layer?:string};
     /** Where the features came from. `file` reads a GeoJSON layer as published; `extract` reads
      *  areas of the chosen kinds out of a published .osm.pbf the practitioner already holds,
      *  within the connected study area's bounds. Absent means `file`, which is every layer that
