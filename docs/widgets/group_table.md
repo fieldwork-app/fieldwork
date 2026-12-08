@@ -91,7 +91,9 @@ refused, because nothing would change.
 ## Reading what you get
 
 One row per group, and a receipt stating which columns were kept, which were dropped, how many
-rows collapsed into how many groups, and every group that held an empty cell.
+rows collapsed into how many groups, and every group that held an empty cell. The columns you grouped by are the key of
+the rows, so a step that keeps the rows, such as **Relate a column from another table**,
+gives one row per group too, and **Table** shows each group on one row.
 
 ## What it will not do
 
@@ -110,6 +112,13 @@ rows collapsed into how many groups, and every group that held an empty cell.
 The South London example: *Were deaths more common with one water supply than the other?* The MERS-CoV example: *How long from exposure to onset, and from onset to death?*.
 
 ## History
+
+### 2026-12-08 · One row per group, declared (0.10.0)
+
+A count of tasks by bucket, related to the countries table allowing for spelling, was shown in Table with its counts
+spread across columns headed *matched exactly*, *matched allowing for spelling (0.99)* and *decided*. The result now
+names the columns you grouped by as the key of its rows, and Table shows one row per bucket with its code and how its
+name matched. A key the input's rows had, such as a task number, is no longer carried onto the groups.
 
 ### 2026-12-04 · Run and view this table, first in Result (0.9.1)
 

@@ -27,6 +27,8 @@ shown in a local build is not a claim that it has been published.
 - **The review is in the dialog.** Deduplicate records says its result in one line; the run's tables and **Review
   pairs** are in **Configure…**, as every step's decisions are (Deduplicate records 0.8.0).
 - **One label per mark.** A point given a label column is named once, not twice a few pixels apart (Map 0.56.1).
+- **One row per group.** A total by group declares its groups the key of its rows, so a total related to another
+  table is shown one row per group, not spread by how each name matched (Total within groups 0.10.0).
 - **Per 1 person.** A rate per 1 of a unit says the unit in the singular (Rate 0.7.1).
 - **Axes say what is there.** A count by a column is titled as the table names it, such as *rows*, not *Value*
   (Chart 0.30.1); a date of unstated kind is named by its column, such as *Start, by month* (Cases by period 0.12.0).

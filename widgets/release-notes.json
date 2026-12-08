@@ -366,12 +366,12 @@
    "migrationFrom": []
   },
   "group_table": {
-   "version": "0.9.1",
-   "released": "2026-12-04",
+   "version": "0.10.0",
+   "released": "2026-12-08",
    "changes": [
     {
      "kind": "changed",
-     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
+     "description": "The result declares the grouped columns its primary key, and drops the input's primary, secondary and alternate keys, so a step keeping its rows (Relate) is read as one row per group."
     }
    ],
    "breaking": false,

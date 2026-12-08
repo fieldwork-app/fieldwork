@@ -142,6 +142,15 @@ const decimalsOf=(v:number):number=>{
   const [mant,exp]=String(Math.abs(v)).split('e'),frac=(mant!.split('.')[1]??'').length;
   return Math.max(0,frac-(exp?Number(exp):0));
 };
+/** ONE ROW PER GROUP, DECLARED (2026-12-08). The groups are the key of a total's rows by construction, so the table says
+ *  so, and what identified the input's rows -- a task number, a source and its old key -- is dropped: it identifies
+ *  nothing here. A step that keeps the rows carries the claim on (Relate does), and Table reads such a table as one
+ *  record a row (experiment 243). Found where a count by bucket, related to a countries table allowing for spelling,
+ *  was spread across columns headed by how each name matched. */
+function ownRows<T extends {primaryKey?:string[];secondaryKeys?:string[];alternateKeys?:string[][]}>(table:T,by:readonly string[]){
+  const {primaryKey:_p,secondaryKeys:_s,alternateKeys:_a,...rest}=table;
+  return {...rest,...(by.length?{primaryKey:[...by]}:{})};
+}
 export function groupTable(table:DataTable,request:GroupRequest):GroupResult {
   // A WIDE FILE'S COLUMNS ARE TOTALLED EACH ON ITS OWN (the practitioner, 2026-11-29, group C of the pickers): grouped
   // by its subject alone, a melted table added total, male and female into one number. The melt's key joins the
@@ -288,7 +297,7 @@ function groupTotals(table:DataTable,request:GroupRequest,totalled=false):GroupR
     // A COUNT OF WORKS IS SAID AS WORKS (2026-11-30): where the table says what a row is, the count is named and
     // measured in it; otherwise it counts rows, in no unit.
     const {unit:_unit,record,...rest}=table;
-    return {aggregate,table:{...rest,keys:by,valueField:record?.many??'rows',...(record?{unit:record.many}:{}),rows,rowCount:rows.length,
+    return {aggregate,table:{...ownRows(rest,by),keys:by,valueField:record?.many??'rows',...(record?{unit:record.many}:{}),rows,rowCount:rows.length,
       missingValueCount:0},groups:rows.length,collapsedFrom:table.rows.length,dropped,gaps:[]};
   }
   /** AN EXTREMUM OF NOTHING IS NOT ZERO, which is where this differs from a sum. A group whose
@@ -319,7 +328,7 @@ function groupTotals(table:DataTable,request:GroupRequest,totalled=false):GroupR
     // STILL WIDE when the measure is among the groups (experiment 188): totals by company and measure are one record per
     // company, each measure a number. Otherwise the subjects are gone, and so is the claim.
     // A GROUP IS NOT A WORK: what a row of the input was is not what a row of the totals is.
-    table:{...(({wide:_,record:_record,...rest})=>rest)(table),keys:by,rows,rowCount:rows.length,
+    table:{...ownRows((({wide:_,record:_record,...rest})=>rest)(table),by),keys:by,rows,rowCount:rows.length,
     ...(table.wide&&by.includes(table.wide.measureKey)&&by.length>1
       ?{wide:{measureKey:table.wide.measureKey,subjectKeys:by.filter(k=>k!==table.wide!.measureKey)}}:{}),
     missingValueCount:rows.filter(row=>row.value===null).length},
