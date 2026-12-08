@@ -336,10 +336,13 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
     if(!hiddenPort('country-outline')){country.addTo(map);all.addLayer(country);}
     place('country-outline','Country outline',country);
   }
+  const shading=polygonShading(options.classifyOver??p.features);
   if(layers.boundary){
     // Canvas for the same reason the streets use it: a published boundary can be tens of
     // thousands of vertices, and an SVG path that long is seconds of paint on every redraw.
-    const area=L.geoJSON(layers.boundary as never,{renderer:canvasRenderer(),interactive:false,style:{color:'#176b59',weight:2,fillColor:'#dbe8d6',fillOpacity:.25}} as L.GeoJSONOptions);
+    // UNDER PARTS THAT CARRY VALUES OR CLASSES, AN OUTLINE (2026-12-08), as `polygonSvg` draws it: a no-value part is the
+    // neutral at a low opacity, and over the area's wash it read as light green.
+    const area=L.geoJSON(layers.boundary as never,{renderer:canvasRenderer(),interactive:false,style:{color:'#176b59',weight:2,fillColor:'#dbe8d6',fillOpacity:shading.classed||shading.grouped?0:.25}} as L.GeoJSONOptions);
     if(!hiddenPort('area')){area.addTo(map);all.addLayer(area);}
     place('area','Study area',area);
   }
@@ -350,7 +353,6 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
   // the practitioner, 2026-10-26: "when I shift to Interactive, the choropleth loses its shades."
   // Both renderers now read the same `classifyValues`, because a figure whose meaning depends on
   // which renderer drew it is two different figures.
-  const shading=polygonShading(options.classifyOver??p.features);
   const {grouped}=shading;
   // FRAMES SHARE ONE KEY. Classes come from every value in every frame, so a part darker in one frame
   // than another really is higher; classes recomputed per frame would hide the trend. Experiment 168.

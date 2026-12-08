@@ -414,12 +414,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.55.2",
-   "released": "2026-12-07",
+   "version": "0.55.3",
+   "released": "2026-12-08",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A map in panels carries one key, the panels' own. Its still picture printed a second key under them, its travel times in pale see-through colours where the panels drew them opaque, and naming observations; the panels' key named observations too, which panels do not draw (experiment 244, Bunia's streets by source)."
+     "kind": "fix",
+     "description": "Under areas shaded by value or class, the study area is drawn as an outline with no fill, on the figure and the interactive map, so an area with no value reads as no data rather than light green."
     }
    ],
    "breaking": false,

@@ -364,6 +364,12 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-08 · An area with no value is not green (0.55.3)
+
+On a world map of tasks by country, with the world as the study area, every country with no tasks was drawn light
+green: the study area's green fill showed through the grey of an area with no value. Under areas shaded by value or
+class, the study area is now an outline with no fill, on the figure and on the interactive map.
+
 ### 2026-12-07 · One key for a map in panels (0.55.2)
 
 A map in panels printed two keys in the Notes, a draft and a gallery: the panels' own, under them, and a second one

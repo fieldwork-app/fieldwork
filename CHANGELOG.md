@@ -20,6 +20,8 @@ shown in a local build is not a claim that it has been published.
   allowing for spelling, to bring each name's codes (Tabular data 0.28.0).
 - **A name not found, matched by hand.** Relate, allowing for spelling, lets you match a name no spelling comes
   close to, such as Burma, to a value of the second table, such as Myanmar (Relate 0.17.0).
+- **An area with no value is not green.** Under areas shaded by value, the study area is drawn as an outline, so a
+  country with no value reads as no data (Map 0.55.3).
 - **Per 1 person.** A rate per 1 of a unit says the unit in the singular (Rate 0.7.1).
 - **Axes say what is there.** A count by a column is titled as the table names it, such as *rows*, not *Value*
   (Chart 0.30.1); a date of unstated kind is named by its column, such as *Start, by month* (Cases by period 0.12.0).

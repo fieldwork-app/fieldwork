@@ -217,8 +217,12 @@ export function polygonSvg(p:Polygons,esc:Escape,area?:Boundary|null,
     :grouped?grouped.colours
     :categorical??(wash?[FIGURE_ROLE.unknown]:orderedSteps(p.features.length));
   const context=contextRings(area);
+  // UNDER PARTS THAT CARRY VALUES OR CLASSES, THE AREA IS AN OUTLINE (2026-12-08). A part with no value is the neutral at
+  // a low opacity, and over the area's wash it read as light green: a world map of tasks by country drew every country
+  // with no tasks green. The wash separates figure from ground where the parts encode nothing; here they encode it.
+  const areaFill=classed||grouped?'none':'#dbe8d6';
   return `<rect width="850" height="${height}" fill="#f7faf8"/>`
-    +(context.length?`<path data-fill-role="context" data-study-area d="${context.map(ring=>'M'+ring.map(c=>project(c as Position).join(',')).join('L')+'Z').join(' ')}" fill="#dbe8d6" stroke="#668870" stroke-width="1.5"/>`:'')
+    +(context.length?`<path data-fill-role="context" data-study-area d="${context.map(ring=>'M'+ring.map(c=>project(c as Position).join(',')).join('L')+'Z').join(' ')}" fill="${areaFill}" stroke="#668870" stroke-width="1.5"/>`:'')
     +p.features.map((f,i)=>{const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;const at=classed?classed.classOf(f.value):grouped?grouped.classOf(f.category):null;
     // A part with no value is drawn in a neutral, never in the lowest class: an unmatched
     // boundary would otherwise read as a finding of low incidence rather than as no data.
