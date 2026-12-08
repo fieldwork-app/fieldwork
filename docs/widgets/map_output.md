@@ -1,6 +1,6 @@
 # Map
 
-_Created 2026-10-14 · Updated 2026-12-07_
+_Created 2026-10-14 · Updated 2026-12-08_
 
 **An output widget.** It draws what your workflow produced. It computes nothing, changes
 nothing and decides nothing — if a number looks wrong on the map, the step that produced it is
@@ -216,6 +216,12 @@ Where a Study area carries its country outline, **Configure…** has a **Country
 line can disappear on a light basemap and a dark one on satellite imagery, so pick what reads over the ground you use,
 on the static and the interactive map. The change is drawn at once; nothing is run again.
 
+## Borders between polygons
+
+**Configure… → Polygons → Borders between polygons** draws the borders *Thin*, as they always were, or *Very thin*.
+Very thin also thins the study area's outline under the polygons. On a world map, choose Very thin so small
+countries and islands show their colour.
+
 ## The table under the map
 
 Where the polygons carry attributes, Results shows a table under the map: one row per place, and a column for every
@@ -363,6 +369,12 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-08 · Very thin borders between polygons (0.56.0)
+
+On a world map of tasks by country, the borders and coastlines covered the colour of small countries. **Configure… →
+Polygons → Borders between polygons** can now draw them very thin, a third of their width, on the figure and the
+interactive map. Left alone, they are as before.
 
 ### 2026-12-08 · An area with no value is not green (0.55.3)
 

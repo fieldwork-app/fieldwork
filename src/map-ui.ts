@@ -3,7 +3,7 @@ import {wordsHint} from './figure-words.js';
 /** MAP: ITS INSPECTOR AND ITS CONFIGURE DIALOG, out of app.ts (2026-11-19; the practitioner: "We can be opportunistic
  *  again with app.ts like we did with widgets"). The standard sections (experiment 186) are drawn here from the kit;
  *  the workflow is read through it and changed only through its `change`. The last run is read through `result`. */
-import {outlineDrawing} from './outline-style.js';
+import {outlineDrawing,AREA_BORDER_CHOICES} from './outline-style.js';
 import type {Workflow,WorkflowNode,BasemapChoice} from './types.js';
 import type {WorkflowRun,Output} from './results.js';
 import type {InspectorKit} from './inspector-kit.js';
@@ -158,7 +158,7 @@ export function openMapConfig(nodeId:string){
         // The symbols re-resolved from the DRAFT, as renderMap re-resolves them from the live node.
         const layerSymbols=Object.fromEntries((drawn.pointLayers||[]).map((layer,index)=>
           [layer.sourceNodeId,resolveLayerSymbol(index,draft.layerSymbols?.[layer.sourceNodeId])]));
-        const shown=withoutLeftOutAreas({...drawn,layerSymbols,markHalo:draft.markHalo!==false,outlineStyle:draft.outlineStyle} as typeof drawn,draft.leftOutAreas);
+        const shown=withoutLeftOutAreas({...drawn,layerSymbols,markHalo:draft.markHalo!==false,outlineStyle:draft.outlineStyle,areaBorders:draft.areaBorders} as typeof drawn,draft.leftOutAreas);
         // THE RASTERS, as Results draws them on one map (2026-11-22, the practitioner: "On the Map configure dialog, the other
         // layers and raster do not show up"): the polygon map below drew the first area's outline and none of the cells.
         const panels=(shown as {rasterPanels?:DrawnDensity[]}).rasterPanels;
@@ -217,6 +217,7 @@ export function openMapConfig(nodeId:string){
       const shade=(key:'show'|'ramp'|'classes',value:string)=>{const next={...(draft.rasterShading??{})} as Record<string,string>;
         if(value)next[key]=value;else delete next[key];
         if(Object.keys(next).length)draft.rasterShading=next as NonNullable<Draft['rasterShading']>;else delete draft.rasterShading;};
+      on('#polygon-borders',el=>{if(el.value==='very-thin')draft.areaBorders='very-thin';else delete draft.areaBorders;});
       on('#polygon-shading',el=>{const v=el.value;if(v==='each'||v==='plain')draft.shadeFeatures=v;else delete draft.shadeFeatures;});
       on('#line-arrows',el=>{const v=el.value;if(v==='all'||v==='none')draft.lineArrows=v;else delete draft.lineArrows;});
       on('#raster-show',el=>shade('show',el.value));on('#raster-ramp',el=>shade('ramp',el.value));on('#raster-classes',el=>shade('classes',el.value));
@@ -353,7 +354,11 @@ function mapPolygonSection(n:WorkflowNode<'map_output'>):string{
     +'</select><small>A colour each says these are different things, which is what a reader needs where the polygons '
     +'are the subject. Where points or lines are drawn over them the polygons are the ground those stand on or cross, '
     +'and they are '
-    +'drawn in one wash, named in the layer list and in their popups. A layer carrying a value keeps its classes either way.</small></div>';
+    +'drawn in one wash, named in the layer list and in their popups. A layer carrying a value keeps its classes either way.</small></div>'
+    +'<div class="field"><label class="field-label" for="polygon-borders">Borders between polygons</label>'
+    +'<select id="polygon-borders">'
+    +AREA_BORDER_CHOICES.map(([v,t])=>`<option value="${v}" ${(n.params.areaBorders??'thin')===v?'selected':''}>${t}</option>`).join('')
+    +'</select><small>Very thin lets a small polygon, such as a small country on a world map, show its colour.</small></div>';
 }
 /** WHETHER THE LINES SHOW WHICH WAY THEY RUN (2026-11-24; the practitioner: *"include an option to mark the
  *  direction by placing an arrow head on the line"*). Offered only where a line layer is wired, as the polygon and

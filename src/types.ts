@@ -809,6 +809,8 @@ export interface ParamsByType {
     markHalo?:boolean;
     /** How the country outline a study area carries is drawn here (0.216): line, thickness, colour, shade. */
     outlineStyle?:import('./outline-style.js').OutlineStyle;
+    /** The borders between areas: thin, as always, or very thin, so a small area shows its colour (2026-12-08). */
+    areaBorders?:import('./outline-style.js').AreaBorders;
     /** Where a `tile-extract` basemap came from. The spec travels; the tiles stay on the device. */
     tileExtract?:import('./tile-extract.js').TileExtractSpec;
     /** Which attribute names a polygon part where a reader clicks it. The key stays what joins it. */

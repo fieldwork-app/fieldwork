@@ -414,12 +414,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.55.3",
+   "version": "0.56.0",
    "released": "2026-12-08",
    "changes": [
     {
-     "kind": "fix",
-     "description": "Under areas shaded by value or class, the study area is drawn as an outline with no fill, on the figure and the interactive map, so an area with no value reads as no data rather than light green."
+     "kind": "feature",
+     "description": "Configure… → Polygons → Borders between polygons: Thin, as before, or Very thin, a third of the width, for the borders and the study area's outline under them, on the figure and the interactive map."
     }
    ],
    "breaking": false,

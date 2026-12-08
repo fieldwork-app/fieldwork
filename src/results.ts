@@ -126,6 +126,7 @@ export interface DisplayValue {
   contextOutline?:Boundary;
   /** How the map draws that outline, from the live Map step (0.216). */
   outlineStyle?:import('./outline-style.js').OutlineStyle;
+  areaBorders?:import('./outline-style.js').AreaBorders;
   polygonPresentation?:'plot'|'interactive';
   contextPoints?:PointCollection;
   polygons?:import('./catchments.js').Polygons;

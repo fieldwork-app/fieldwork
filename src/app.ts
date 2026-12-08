@@ -3652,15 +3652,15 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
         const drawing=(content:string,f:{height:number;scale:number;project:(c:Position)=>[number,number]})=>
           ({content,height:f.height,project:f.project as (c:[number,number])=>[number,number],scale:f.scale});
         const composed=composeInset(
-          drawing(polygonSvg(result.polygons,esc,wiredArea,{markScale:locator?shrink:1,withKey:!locator,lines:drawnLines,lineArrows}),whole),
-          drawing(polygonSvg(result.polygons,esc,wiredArea,{box:insetOn.box,markScale:locator?1:shrink,withKey:locator,lines:drawnLines,lineArrows}),part),
+          drawing(polygonSvg(result.polygons,esc,wiredArea,{markScale:locator?shrink:1,withKey:!locator,lines:drawnLines,lineArrows,borders:mapNode?.params.areaBorders}),whole),
+          drawing(polygonSvg(result.polygons,esc,wiredArea,{box:insetOn.box,markScale:locator?1:shrink,withKey:locator,lines:drawnLines,lineArrows,borders:mapNode?.params.areaBorders}),part),
           insetOn,
           rows.filter(r=>r.coordinates).map(r=>r.coordinates as [number,number]),{},
           insetFeatures(result.boundary as Boundary|undefined,rows,(locator?part:whole).project as (c:[number,number])=>[number,number]));
         svg.innerHTML=composed.content;
         composedMain=locator?part:whole;
       }
-      else svg.innerHTML=polygonSvg(result.polygons,esc,wiredArea,{lines:drawnLines,lineArrows});
+      else svg.innerHTML=polygonSvg(result.polygons,esc,wiredArea,{lines:drawnLines,lineArrows,borders:mapNode?.params.areaBorders});
       applyFrame(svg,svg.innerHTML);
     }
     // A LOCATOR'S MARKS AND GROUND BELONG TO THE PART, NOT THE WHOLE (2026-11-24). This read the whole frame
@@ -3806,7 +3806,7 @@ function renderMap(){
     ??runWorkflow?.nodes.find((n):n is WorkflowNode<'map_output'>=>n.id===result?.nodeId&&n.type==='map_output');
   const arranged=mapNode?.params.arrangement;
   const rasterPanels=(result as {rasterPanels?:import('./raster-panels.js').DrawnDensity[]}|undefined)?.rasterPanels;
-  const polygonFigure=(p:import('./catchments.js').Polygons)=>arranged?polygonPanelsSvg(p,arranged.panels,arranged.grid,esc):polygonSvg(p,esc,workflow.edges.some(e=>e.to===mapNode?.id&&e.port==='area')?result?.boundary:undefined,{lines:result?lineLayersOf(result):[],lineArrows:mapNode?.params.lineArrows});
+  const polygonFigure=(p:import('./catchments.js').Polygons)=>arranged?polygonPanelsSvg(p,arranged.panels,arranged.grid,esc):polygonSvg(p,esc,workflow.edges.some(e=>e.to===mapNode?.id&&e.port==='area')?result?.boundary:undefined,{lines:result?lineLayersOf(result):[],lineArrows:mapNode?.params.lineArrows,borders:mapNode?.params.areaBorders});
   // The symbols the run resolved are the run's, so they carry the sizes that were current then.
   // Re-resolved here against the live node, in the layer order the run recorded, so the marks and
   // the key cannot disagree about what a layer looks like.
@@ -3817,6 +3817,7 @@ function renderMap(){
   }
   // The country outline's drawing is presentation too, read from the live node (0.216).
   if(result&&mapNode)(result as {outlineStyle?:unknown}).outlineStyle=mapNode.params.outlineStyle;
+  if(result&&mapNode)(result as {areaBorders?:unknown}).areaBorders=mapNode.params.areaBorders;
   // AND THE LAYERS IN THE ORDER SET NOW (2026-11-12, the practitioner: the pumps would not come to the top). Moving a layer
   // in Manage layers is presentation too, so it is drawn from the live node, not from the order the last run recorded.
   if(result&&mapNode&&(result as {mapLayers?:unknown}).mapLayers){
