@@ -15,8 +15,9 @@ test('Configure… groups its settings, defaults to OpenStreetMap, and the previ
   const dialog=page.locator('#map-config');
   // One bordered group per heading, Basemap second.
   const titles=await dialog.locator('.config-group-title').allTextContents();
-  // Inset after Arrange (Map's manual, History: the inset, 2026-11-14).
-  expect(titles.slice(0,5)).toEqual(['Presentation','Basemap','Arrange','Inset','Layers']);
+  // Inset after Arrange (Map's manual, History: the inset, 2026-11-14). Boundaries after Basemap (0.56.0, 2026-12-08): the
+  // line that reads over the ground depends on the ground, as the country outline's does.
+  expect(titles.slice(0,6)).toEqual(['Presentation','Basemap','Boundaries','Arrange','Inset','Layers']);
   expect(titles).toContain('Title, key and note');
   // A map that stated no basemap draws OpenStreetMap.
   const basemap=dialog.locator('.config-group',{has:page.locator('.config-group-title',{hasText:'Basemap'})}).locator('#map-basemap');
