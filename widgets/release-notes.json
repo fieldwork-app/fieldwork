@@ -414,12 +414,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.56.0",
+   "version": "0.56.1",
    "released": "2026-12-08",
    "changes": [
     {
-     "kind": "feature",
-     "description": "Configure… → Boundaries → Line thickness: Very thin, Thin (as before), Medium or Thick, for the study area's outline and the borders between polygons, on every map that draws them, including maps in panels, on the figure and the interactive map."
+     "kind": "fixed",
+     "description": "A layer given a label column is named by that column alone: the few marks a map names after their records no longer name it a second time, a few pixels off."
     }
    ],
    "breaking": false,

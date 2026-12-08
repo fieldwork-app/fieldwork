@@ -1,6 +1,6 @@
 # Inspector panels against 186's standard
 
-_Created 2026-12-04 · Updated 2026-12-04_
+_Created 2026-12-04 · Updated 2026-12-08_
 
 The practitioner, 2026-12-03: *"The Inspector Panel standardization we conducted earlier did not seem to apply standards
 on all widgets. It put a Configure button but did not change the surface economy of the panel consistently across

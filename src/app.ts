@@ -200,7 +200,7 @@ import {type GalleryMark,withDictionary,BUILT_IN_PROJECTS,WORKFLOW_LABELS,projec
 import {mountPanelLayout} from './panel-layout.js';
 import {newMapOutput,mapEvidence,withoutLeftOutAreas} from './map-output.js';
 import {newTableOutput,pointTableMarkup,pointTableEvidence,pointTableColumns} from './table-output.js';
-import {pointPort,markedPoints,layerOrigins} from './point-layers.js';
+import {pointPort,markedPoints,layerOrigins,fewMarkNames} from './point-layers.js';
 import {twoByTwoMarkup} from './two-by-two-view.js';
 import {exposureColumnsOffered} from './two-by-two-mapping.js';
 import {repositoryFiles} from './project-repository.js';
@@ -3592,7 +3592,7 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
   const ground=async(frame:{bounds:[number,number,number,number];project:(c:Position)=>[number,number]})=>{
     const grounded=await drawStaticBasemap(result,svg,frame,o.offPage?{workflow:o.offPage.workflow,hidden}:undefined);
     const project=frame.project as (c:[number,number])=>[number,number];
-    svg.insertAdjacentHTML('beforeend',markNames(result,project)+(grounded?'':bareMapCues(project,frame.bounds)));
+    svg.insertAdjacentHTML('beforeend',fewMarkNames(result.rows??[],project,esc,mapNode?.params.labelField)+(grounded?'':bareMapCues(project,frame.bounds)));
   };
   // GRID CELLS IN PANELS (Map's manual, History: panels): the static figure, every panel on one scale. FIRST, because the panels carry
   // the areas they are drawn within as polygons too, and the polygon branch drew those alone: Botswana's districts and
@@ -5360,15 +5360,6 @@ function writePlan(plan:Plan):boolean{
 }
 /** CUES FOR A MAP WITH NO GROUND: up to five marks named from their records, a scale bar, and a line saying the basemap
  *  is not shown. Drawn on the page's scale, 14 units and up. */
-/** Up to five marks named beside themselves, from their records' names, outlined so they read over a basemap. */
-function markNames(result:Output,project:(c:[number,number])=>[number,number]):string{
-  const marks=(result.rows??[]).filter(r=>Array.isArray(r.coordinates));
-  return marks.length<=5?marks.map(r=>{const [x,y]=project(r.coordinates as [number,number]);
-    const name=String((r as {name?:unknown}).name??'').trim();
-    if(!name||x<0||x>850)return '';
-    const anchor=x>640?'end':'start',dx=x>640?-10:10;
-    return `<text data-mark-name="" x="${x+dx}" y="${y+5}" text-anchor="${anchor}" font-size="14" font-weight="600" fill="#1f2a24" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${esc(name)}</text>`;}).join(''):'';
-}
 function bareMapCues(project:(c:[number,number])=>[number,number],bounds:[number,number,number,number]):string{
   const lat=(bounds[1]+bounds[3])/2,lon=(bounds[0]+bounds[2])/2;
   // At the foot of the map as drawn, which is not always 295 tall.

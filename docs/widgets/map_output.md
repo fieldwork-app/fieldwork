@@ -371,6 +371,12 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-08 · One label per mark (0.56.1)
+
+A map names up to five marks after their records. Where a layer also had a label column, chosen in **Configure…**,
+each mark was named twice a few pixels apart and read smudged. A layer with a label column is now named by that column
+alone.
+
 ### 2026-12-08 · The thickness of boundaries (0.56.0)
 
 On a world map of tasks by country, the borders and coastlines covered the colour of small countries. **Configure… →
