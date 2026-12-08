@@ -615,7 +615,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      *Built 2026-12-07 (Find literature 0.6.0).* **A
      review that pools HIV drug resistance** ([245](docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md), asked
      2026-12-07, an HIV program scientist's four questions): the pooling step needs its admission review before any code
-     (*review written 2026-12-08, in 245. The practitioner, 2026-12-08: "Pooling start with logit then binomial-normal". The logit model built 2026-12-08 as Pool estimates across studies 0.1.0; still to do: lab check 62 against statsmodels, by pull request; the binomial-normal model, against a reference implementation by other authors; flagging left-out and repeated studies on the Data quality tab, which the review promised*);
+     (*review written 2026-12-08, in 245. The practitioner, 2026-12-08: "Pooling start with logit then binomial-normal". The logit model built 2026-12-08 as Pool estimates across studies 0.1.0; lab check 62 agrees with statsmodels and scipy, 295 of 295 figures (validation-lab PR #9; its parity entry and the lab pin follow the merge); still to do: the binomial-normal model, against a reference implementation by other authors; flagging left-out and repeated studies on the Data quality tab, which the review promised*);
      the widget gaps it found, not yet scheduled: an interval for a proportion in Rate with a denominator; a second
      reviewer and their agreement in Appraise works; the PRISMA flow diagram in Appraisal summaries; a forest plot and the
      line at a value on an interval chart in Chart; reading a database's export in Find literature; a span matched to the
