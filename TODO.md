@@ -672,7 +672,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      group. Ranked first of five malaria candidates on 2026-12-07. None of the five has five years of weekly routine
      counts, so none carries IDSR's malaria threshold. **0.222:** London ozone's regression, Snow's deaths per house,
      trend and sample size; epi-kernel-1, Farrington and regression on one fit in `glm.rs`
-     ([the kernel coverage audit](docs/audits/kernel-coverage-audit.md)), beside the regression work.
+     ([the kernel coverage audit](docs/audits/kernel-coverage-audit.md)), beside the regression work. **The table widgets audit**
+     ([table-widgets-audit-2026-12-08](docs/audits/table-widgets-audit-2026-12-08.md), at `03bcaf80`; the practitioner,
+     2026-12-08: *"The table related widgets audit goes to next batch."*): its findings validated against the code first,
+     as the Apply ruleset audit's were, then fixed, each with a test that fails first.
   - **The lab, by pull request, alongside:** the distance, area and scan checks moved to pyproj's Geod (beside 0.214 or
     0.215); the eight fixes of [the hardening audit](docs/audits/lab-checks-hardening.md); a check for Farrington, with
     the practitioner's decision on the surveillance dispersion quirk.
