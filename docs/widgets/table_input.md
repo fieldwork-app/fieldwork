@@ -1,6 +1,6 @@
 # Tabular data
 
-_Created 2026-11-02 · Updated 2026-12-06_
+_Created 2026-11-02 · Updated 2026-12-08_
 
 **A source.** It reads a CSV, Excel or Stata file into a table.
 

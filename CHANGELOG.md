@@ -10,7 +10,7 @@ shown in a local build is not a claim that it has been published.
   any workbook is read as `2025-08-20`, or `2025-08-20T15:00` where the cell holds a time, rather than as Excel's
   number for it (Tabular data 0.28.0, Point data 0.22.0).
 
-## 0.220.0 — In development
+## 0.220.0 — 2026-12-08
 
 - **Found in review of 0.220, before release.** A proportion without a reportable rate was drawn at zero on an interval
   chart and pulled its mean line down; it is now left off and counted (Rate 0.7.0). PubMed is asked for no more than
