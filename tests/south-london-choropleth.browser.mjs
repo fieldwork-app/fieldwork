@@ -38,8 +38,8 @@ test('a table of rates joins to named parts and draws a classed figure',async({p
   // a table_input's keys left this control saying "Connect a table first" with a table connected.
   await page.locator('.react-flow__node[data-id="shaded"]').click();
   await page.locator('#configure-step').click();
-  await expect(page.locator('#join-config #join-key')).toHaveValue('group');
-  await expect(page.locator('#join-config #join-key option')).toHaveCount(2); // the prompt, and `group`
+  await expect(page.locator('#join-config #join-key')).toHaveValue('sub_district');
+  await expect(page.locator('#join-config #join-key option')).toHaveCount(2); // the prompt, and `sub_district`, Rate's key named after its grouping (Rate 0.8.0)
   await page.locator('#join-config #config-cancel').click();
 
   await page.locator('#run-button').click();
