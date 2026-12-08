@@ -850,11 +850,6 @@
   skosxl:altLabel [ a skosxl:Label; skosxl:literalForm "Republic of Korea"@en; dcterms:source <urn:fieldwork:source:geoboundaries> ],
     [ a skosxl:Label; skosxl:literalForm "South Korea"@en; dcterms:source <urn:fieldwork:source:natural-earth> ],
     [ a skosxl:Label; skosxl:literalForm "Republic of Korea"@en; dcterms:source <urn:fieldwork:source:un-m49> ].
-<urn:fieldwork:country:KOS> a fw:Jurisdiction;
-  dcterms:identifier "KOS";
-  fw:identifierScheme <urn:fieldwork:scheme:iso-3166-1-alpha-3>;
-  skos:notation "KOS"^^<urn:fieldwork:scheme:iso-3166-1-alpha-3>;
-  skosxl:altLabel [ a skosxl:Label; skosxl:literalForm "Kosovo"@en; dcterms:source <urn:fieldwork:source:natural-earth> ].
 <urn:fieldwork:country:KWT> a fw:Jurisdiction;
   dcterms:identifier "KWT";
   fw:identifierScheme <urn:fieldwork:scheme:iso-3166-1-alpha-3>;
@@ -1669,7 +1664,8 @@
   dcterms:identifier "XKX";
   fw:identifierScheme <urn:fieldwork:scheme:iso-3166-1-alpha-3>;
   skos:notation "XKX"^^<urn:fieldwork:scheme:iso-3166-1-alpha-3>, "XK"^^<urn:fieldwork:scheme:user-assigned-alpha-2>;
-  skosxl:altLabel [ a skosxl:Label; skosxl:literalForm "Kosovo"@en; dcterms:source <urn:fieldwork:source:geoboundaries> ].
+  skosxl:altLabel [ a skosxl:Label; skosxl:literalForm "Kosovo"@en; dcterms:source <urn:fieldwork:source:geoboundaries> ],
+    [ a skosxl:Label; skosxl:literalForm "Kosovo"@en; dcterms:source <urn:fieldwork:source:natural-earth> ].
 <urn:fieldwork:country:YEM> a fw:Jurisdiction;
   dcterms:identifier "YEM";
   fw:identifierScheme <urn:fieldwork:scheme:iso-3166-1-alpha-3>;

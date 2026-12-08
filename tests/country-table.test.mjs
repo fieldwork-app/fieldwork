@@ -16,3 +16,10 @@ test('the CSV quotes a name holding a comma',()=>{
   assert.match(csv,/^name,iso3,iso2,named_by\n/);
   assert.ok(csv.split('\n').every(line=>!line||line.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).length===4));
 });
+
+test('no name is given to two countries, so relating a name finds one code (Kosovo was KOS and XKX)',()=>{
+  const by=new Map();
+  for(const r of countryTableRows()){const k=r.name.normalize('NFKC').toLowerCase();by.set(k,[...(by.get(k)??[]),r.iso3]);}
+  assert.deepEqual([...by].filter(([,codes])=>codes.length>1),[]);
+  assert.deepEqual(countryTableRows().filter(r=>r.name==='Kosovo'),[{name:'Kosovo',iso3:'XKX',iso2:'XK',named_by:'geoBoundaries, Natural Earth'}]);
+});

@@ -31,12 +31,15 @@ const SOURCES={
 // CODES NO SOURCE ABOVE PAIRS (2026-12-04): Kosovo has no ISO 3166-1 code; geoBoundaries names it XKX and OpenAlex XK,
 // both from the range ISO 3166-1 leaves for users to assign. Declared here, with where each came from.
 const ASSIGNED={XKX:{iso2:'XK',from:'XKX is geoBoundaries\' shapeISO for Kosovo; XK is the country code OpenAlex gives an institution in Kosovo. Both are codes ISO 3166-1 leaves for users to assign, not ISO codes.'}};
+// ONE COUNTRY UNDER ONE CODE (2026-12-08): Natural Earth writes Kosovo KOS, its own code, so the table held Kosovo twice, as
+// KOS and XKX, and a name relating to it found two codes. Its world map already files KOS under XKX; so does this.
+const SAME_AS={KOS:'XKX'};
 SOURCES['user-assigned']={title:'Codes ISO 3166-1 leaves for users to assign, as Fieldwork\'s sources use them',
   codes:Object.fromEntries(Object.entries(ASSIGNED).map(([iso3,{iso2,from}])=>[iso3,{iso2,from}])),
   usedFor:'a two-letter code for a country no ISO code names, so a table that uses one joins'};
 const byIso=new Map(),iso2=new Map([...unM49.countries.map(c=>[c.iso3,c.iso2]),...Object.entries(ASSIGNED).map(([k,v])=>[k,v.iso2])]);
 for(const c of geoboundaries.countries)byIso.set(c.iso,{geoboundaries:c.name});
-for(const c of naturalEarth.countries)if(/^[A-Z]{3}$/.test(c.iso))byIso.set(c.iso,{...byIso.get(c.iso),'natural-earth':c.name});
+for(const c of naturalEarth.countries)if(/^[A-Z]{3}$/.test(c.iso)){const iso=SAME_AS[c.iso]??c.iso;byIso.set(iso,{...byIso.get(iso),'natural-earth':c.name});}
 for(const c of unM49.countries)if(c.name)byIso.set(c.iso3,{...byIso.get(c.iso3),'un-m49':c.name});
 // EVERY COUNTRY, with both codes and each source's name (the practitioner, the same day: "We can then also map their ISO2
 // and ISO3 names as well"). `differ` marks the ones whose sources disagree, which is where an alias is needed.
