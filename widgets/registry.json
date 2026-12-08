@@ -2256,7 +2256,7 @@
   {
    "id": "urn:fieldwork:widget:point_input",
    "nodeType": "point_input",
-   "currentVersion": "0.21.0",
+   "currentVersion": "0.22.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2377,6 +2377,11 @@
      "version": "0.21.0",
      "path": "widgets/releases/point_input/0.21.0.json",
      "sha256": "e75c616b6a2ca252fad965cb9482c60abbf345ca29a6473491154e2b444c1b8b"
+    },
+    {
+     "version": "0.22.0",
+     "path": "widgets/releases/point_input/0.22.0.json",
+     "sha256": "f40aa08d0d1164508ad229cf5081a43030f88e4d6c8e3211d29aec5578071e31"
     }
    ],
    "previousNodeTypes": [
@@ -3499,7 +3504,7 @@
   {
    "id": "urn:fieldwork:widget:table_input",
    "nodeType": "table_input",
-   "currentVersion": "0.27.1",
+   "currentVersion": "0.28.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3690,6 +3695,11 @@
      "version": "0.27.1",
      "path": "widgets/releases/table_input/0.27.1.json",
      "sha256": "b6d4a0542fd83508c7dcd0c11872507de041b6aa9b89b2914684d9e183469258"
+    },
+    {
+     "version": "0.28.0",
+     "path": "widgets/releases/table_input/0.28.0.json",
+     "sha256": "ef9b920c039ec9b49a9264d3c5864456e103218a346448227f7a6edac4db4ec5"
     }
    ]
   },

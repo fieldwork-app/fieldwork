@@ -954,8 +954,11 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
         sheetRow.hidden=read.length<2;
         if(sheet.rows.length>MAX_TABLE_ROWS)throw new Error(`Sheet "${sheet.name}" has ${sheet.rows.length.toLocaleString()} rows; at most ${MAX_TABLE_ROWS.toLocaleString()} can be imported.`);
         // SAID WHERE IT STAYS, not in the status line the table's own count replaces.
-        workbookSays.textContent=`Excel workbook, sheet "${sheet.name}": ${sheet.rows.length.toLocaleString()} rows of ${sheet.headers.length} columns. `
-          +'Cells are read as written; a formula gives its saved result; a date Excel stores as a number stays that number.';
+        // THE ROWS ABOVE A HEADER THAT IS NOT ON ROW 1 are named, not dropped without a word (2026-12-08, Planner's export).
+        const above=sheet.above??[],headerRow=sheet.headerRow??1;
+        workbookSays.textContent=`Excel workbook, sheet "${sheet.name}": ${sheet.rows.length.toLocaleString()} rows of ${sheet.headers.length} columns`
+          +(headerRow>1?`, the header on row ${headerRow}${above.length?`, under ${above.length} ${above.length===1?'row':'rows'} not read as data: ${above.map(r=>r[0]||r.find(Boolean)).join(', ')}`:''}`:'')+'. '
+          +'Cells are read as written; a formula gives its saved result; a date is read as year-month-day, with its time of day where the cell holds one.';
         workbookSays.hidden=false;
       }else{sheets=undefined;sheet=undefined;sheetRow.hidden=true;workbookSays.hidden=true;}
       if(request!==serial)return;

@@ -3,6 +3,13 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.221.0 — In development
+
+- **A Planner export is read, and Excel dates keep their time of day.** A workbook exported from Microsoft Planner read
+  as nothing; its tasks are read now, with the header found on row 9 and the plan's details above it named. A date in
+  any workbook is read as `2025-08-20`, or `2025-08-20T15:00` where the cell holds a time, rather than as Excel's
+  number for it (Tabular data 0.28.0, Point data 0.22.0).
+
 ## 0.220.0 — In development
 
 - **Found in review of 0.220, before release.** A proportion without a reportable rate was drawn at zero on an interval

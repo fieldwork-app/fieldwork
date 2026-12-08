@@ -32,8 +32,10 @@ runs, so the run's receipt names the columns it took. It can be changed without 
 
 A workbook of several sheets offers **Sheet**: choose the one holding the table, and it is set up as a CSV is. The
 dialog says which sheet it read, and the step keeps it, so a table fetched again reads the same sheet. Cells are read
-as written: a formula gives its saved result, and formatting is ignored, so a date Excel stores as a number stays that
-number. An older `.xls` file needs saving as `.xlsx` or CSV first.
+as written: a formula gives its saved result. A date is read as year-month-day, `2025-08-20`, with its time of day
+where the cell holds one, `2025-08-20T15:00`. When a sheet's header is below a block of details and an empty row, as in
+a Planner export, the dialog says which row the header is on and names the rows above it. An older `.xls` file needs
+saving as `.xlsx` or CSV first.
 
 ## Stata files
 
@@ -239,6 +241,13 @@ records says so. The run's record states each edit (`fw:CellEdit`, `fw:RecordAdd
 It does not choose between rows that disagree. The table stays as read until a later step changes it.
 
 ## History
+
+### 2026-12-08 · A workbook as Planner exports it, and its dates (0.28.0)
+
+A workbook exported from Microsoft Planner read as nothing: its tags carry a prefix, its cells no address, and its
+header is on row 9 under the plan's details and an empty row. It is read now, and the dialog names the rows above the
+header. A number in a date format is read as a date, `2025-08-20`, with its time of day where the cell holds one,
+`2025-08-20T15:00`, even where Excel shows the date only.
 
 ### 2026-12-06 · One kind of edit at a time (0.27.1)
 

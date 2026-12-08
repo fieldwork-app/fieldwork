@@ -551,16 +551,12 @@
    "migrationFrom": []
   },
   "point_input": {
-   "version": "0.21.0",
-   "released": "2026-12-06",
+   "version": "0.22.0",
+   "released": "2026-12-08",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Values are edited by hand in Edit records…, opened from the Inspector's records or from Data quality, which no longer has its Records and Edits tabs. A point is not added or removed there: it needs a place."
-    },
-    {
-     "kind": "changed",
-     "description": "Sequential pin IDs are what no setting means, so they are no longer stored as if chosen; UUIDs, when chosen, are kept."
+     "kind": "added",
+     "description": "An Excel workbook as Microsoft Planner exports it is read: tags with a namespace prefix, cells written without an address, and a header under a block of details and an empty row, which the dialog names. A number in a date format is read as ISO with its time of day, 2025-08-20T15:00, or 2025-08-20 for a whole day, in either of Excel's date systems."
     }
    ],
    "breaking": false,
@@ -862,12 +858,12 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.27.1",
-   "released": "2026-12-06",
+   "version": "0.28.0",
+   "released": "2026-12-08",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "An edit in a step's edit log is one kind: a value changed, a record added or a record removed. An entry holding both a change and an addition was accepted, and applied as an addition."
+     "kind": "added",
+     "description": "An Excel workbook as Microsoft Planner exports it is read: tags with a namespace prefix, cells written without an address, and a header under a block of details and an empty row, which the dialog names. A number in a date format is read as ISO with its time of day, 2025-08-20T15:00, or 2025-08-20 for a whole day, in either of Excel's date systems."
     }
    ],
    "breaking": false,
