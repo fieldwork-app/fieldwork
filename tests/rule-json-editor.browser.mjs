@@ -93,7 +93,9 @@ test('the rules as JSON, checked as typed, brackets closed, uploaded and downloa
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:30000});
   await page.locator('[data-view="results"]').click();
   const table=page.locator('#table-panel, .results-table, [data-result-table]').first();
-  for(const word of ['gastrointestinal','influenza-like','other'])await expect(page.locator('body')).toContainText(word);
+  // A category typed in JSON is the category the rules view writes (audit ruleset-11, 2026-12-08): influenza-like is
+  // fwa:influenza_like, read "influenza like", as the rules view has always written it.
+  for(const word of ['gastrointestinal','influenza like','other'])await expect(page.locator('body')).toContainText(word);
   void table;
   expect(errors).toEqual([]);
 });

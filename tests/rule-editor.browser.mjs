@@ -144,7 +144,8 @@ test('a published ruleset is read in the editor, and is not editable there',asyn
   // Configure… opens the published ruleset's own dialog, whose preview is its rules; the editor reads them too.
   await page.locator('#configure-step').click();
   const chooser=page.locator('#ruleset-config');
-  await expect(chooser.locator('[data-config-section="preview"] .authored-rule')).toHaveCount(4);
+  // Its four rules and its otherwise, Unknown, shown with them since the audit of 2026-12-08 (ruleset-3).
+  await expect(chooser.locator('[data-config-section="preview"] .authored-rule')).toHaveCount(5);
   await chooser.locator('#review-rules').click();
   const dialog=page.locator('#rule-editor');
   await expect(dialog).toBeVisible();
