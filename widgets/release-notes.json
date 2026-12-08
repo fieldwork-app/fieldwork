@@ -66,12 +66,12 @@
    ]
   },
   "apply_ruleset": {
-   "version": "0.19.2",
+   "version": "0.20.0",
    "released": "2026-12-08",
    "changes": [
     {
-     "kind": "changed",
-     "description": "A rule reads a number written with its unit (\"4 hours\") as the number in a column whose unit was accepted in Describe columns; a value in another unit stays unreadable."
+     "kind": "added",
+     "description": "A rule writes a part of a date as a column: its epi week and epi year by the MMWR rule, its month or weekday as a number or a name. The numbers are declared numeric with their unit; the names are categories a later rule can read."
     }
    ],
    "breaking": false,

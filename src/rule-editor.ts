@@ -18,7 +18,8 @@
  */
 import type {ParamsByType} from './types.js';
 import type {Escape} from './types.js';
-import {compileAuthoredRuleset,compiledRuleCount,RULE_CEILING,authoredUnitProblems,settingNamed,isComputed,isWrittenDateTime,DIFFERENCE_UNITS,computesValues,
+import {DATE_PARTS,DATE_PART_WORDS,isNamePart} from './date-parts.js';
+import {compileAuthoredRuleset,compiledRuleCount,RULE_CEILING,authoredUnitProblems,settingNamed,isComputed,isWrittenDateTime,isDatePart,DIFFERENCE_UNITS,computesValues,
   COMPUTE_OPERATORS,readsPrevious,readsPreviousRows,evaluatedDirectly,otherwiseProblems,type Operand,type AuthoredOrder,
   type AuthoredOtherwise,bandRules,targetRules,isWordComparator} from './authored-rules.js';
 import {checkRulesetJson,rulesetText,autoBracket,highlightJson,rulesetTemplate,RULESET_TEMPLATES,arrivingProblems,parseJson,type JsonProblem,type RulesetFile,type TemplateId,type ArrivingColumns} from './ruleset-json.js';
@@ -175,7 +176,7 @@ export interface EditorOptions extends Partial<ReviewOptions> {
 export const PREVIEW_ROWS=50;
 
 /** THE COLUMNS RULES WRITE BY COMPUTING, named as After heads them. */
-export const computedColumnsOf=(rules:Authored['rules'])=>rules.flatMap(rule=>rule.then.filter(c=>isComputed(c)||isWrittenDateTime(c))
+export const computedColumnsOf=(rules:Authored['rules'])=>rules.flatMap(rule=>rule.then.filter(c=>isComputed(c)||isWrittenDateTime(c)||isDatePart(c))
   .map(c=>({predicate:c.predicate,label:c.column?.trim()||localName(c.predicate)})));
 /** BEFORE, SORTED AND AFTER (experiment 188): the records as they arrive and as the rules leave them, with the columns
  *  they conclude. Shared since 2026-11-28 by the rule editor and the published ruleset's dialog, so both show what a
@@ -278,7 +279,8 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
     // A CATEGORY ANOTHER RULE CONCLUDED is a column a condition can read (experiment 192): rules in stages, a laboratory
     // result first, then the class read from it. Offered after the records' own columns, by the name the rule gave it.
     const concludedChoices=()=>{const own=new Set(fields.map(f=>f.predicate));
-      return [...new Set(rules.flatMap(r=>r.then.filter(c=>!isComputed(c)).map(c=>c.predicate)))].filter(p=>!own.has(p))
+      // A part of a date that is a name (Saturday, March) is a category too; its number is not.
+      return [...new Set(rules.flatMap(r=>r.then.filter(c=>!isComputed(c)&&(!c.datePart||isNamePart(c.datePart.part))).map(c=>c.predicate)))].filter(p=>!own.has(p))
         .map(p=>({predicate:p,label:localName(p),kind:'term' as Field['kind']}));};
     const isConcluded=(predicate:string)=>!fields.some(f=>f.predicate===predicate);
     const withConcluded=()=>[...readable(fields),...concludedChoices()];
@@ -520,13 +522,28 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
         +(d.time?`<select ${where} data-part="dt-clock" aria-label="Clock">`
           +CLOCKS.map(c=>`<option value="${c}" ${c===d.clock?'selected':''}>${c==='12-hour'?'12-hour, as 8:00 PM':'24-hour, as 20:00'}</option>`).join('')+`</select>`:'');
     };
+    // A PART OF A DATE (2026-12-08): the new column, the part, and the date it is taken from: a date or date-time column,
+    // or a date a rule writes.
+    const datePartRow=(r:number,t:number,conclusion:Authored['rules'][number]['then'][number]&{datePart:NonNullable<Authored['rules'][number]['then'][number]['datePart']>})=>{
+      const where=`data-rule="${r}" data-then="${t}"`,d=conclusion.datePart;
+      const dates=[...fields.filter(f=>f.kind==='date'||f.kind==='datetime').map(f=>({predicate:f.predicate,label:f.attribute})),
+        ...computedColumns().filter(c=>writtenDates().has(c.predicate))];
+      return `<input ${where} data-part="column" aria-label="New column" value="${esc(conclusion.column??localName(conclusion.predicate))}" placeholder="new column">`
+        +`<span class="rule-is">is the</span><select ${where} data-part="dp-part" aria-label="Part of the date">`
+        +DATE_PARTS.map(p=>`<option value="${p}" ${p===d.part?'selected':''}>${DATE_PART_WORDS[p]}</option>`).join('')+`</select>`
+        +`<span class="rule-is">of</span><select ${where} data-part="dp-date" aria-label="Date column">`
+        +(dates.some(x=>x.predicate===d.date)?'':`<option value="" selected>Choose a date</option>`)
+        +dates.map(x=>`<option value="${esc(x.predicate)}" ${x.predicate===d.date?'selected':''}>${esc(x.label)}</option>`).join('')+`</select>`;
+    };
     const conclusionRow=(r:number,t:number,conclusion:Authored['rules'][number]['then'][number],rule:Authored['rules'][number])=>
       `<div class="rule-condition">`
       +`<select data-rule="${r}" data-then="${t}" data-part="then-kind" aria-label="Kind of conclusion">`
-        +`<option value="category" ${isComputed(conclusion)||isWrittenDateTime(conclusion)?'':'selected'}>a category</option>`
+        +`<option value="category" ${isComputed(conclusion)||isWrittenDateTime(conclusion)||isDatePart(conclusion)?'':'selected'}>a category</option>`
         +`<option value="computed" ${isComputed(conclusion)?'selected':''}>a computed value</option>`
-        +`<option value="datetime" ${isWrittenDateTime(conclusion)?'selected':''}>a date and time</option></select>`
+        +`<option value="datetime" ${isWrittenDateTime(conclusion)?'selected':''}>a date and time</option>`
+        +`<option value="date-part" ${isDatePart(conclusion)?'selected':''}>a part of a date</option></select>`
       +(isWrittenDateTime(conclusion)?dateTimeRow(r,t,conclusion)
+      :isDatePart(conclusion)?datePartRow(r,t,conclusion)
       :isComputed(conclusion)
         ?`<input data-rule="${r}" data-then="${t}" data-part="column" aria-label="New column" value="${esc(conclusion.column??localName(conclusion.predicate))}" placeholder="new column">`
           +`<span class="rule-is">is</span>`
@@ -564,7 +581,7 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
       +`</section>`;
 
     // OTHERWISE, one per column (experiment 192): the value a record takes where no rule gave the column one.
-    const concludedColumns=()=>[...new Set(rules.flatMap(r=>r.then.filter(c=>!isComputed(c)).map(c=>c.predicate)))];
+    const concludedColumns=()=>[...new Set(rules.flatMap(r=>r.then.filter(c=>!isComputed(c)&&!isDatePart(c)).map(c=>c.predicate)))];
     const otherwiseMarkup=()=>`<section class="rule-otherwise-list">`
       +otherwise.map((o,i)=>`<div class="rule-block rule-block-otherwise" data-otherwise-block="${i}">`
         +`<span class="rule-word rule-word-otherwise">otherwise</span>`
@@ -929,6 +946,10 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
               const first=fields[0]?.predicate??'';
               rules[r].then[t]={predicate:conclusion.predicate.startsWith('fwa:c_')?conclusion.predicate:`fwa:c_${localName(conclusion.predicate)}`,
                 column:localName(conclusion.predicate),datetime:{date:first,form:'month/day'}} as never;
+            }else if(value==='date-part'){
+              const first=fields.find(f=>f.kind==='date'||f.kind==='datetime')?.predicate??'';
+              rules[r].then[t]={predicate:conclusion.predicate.startsWith('fwa:c_')?conclusion.predicate:`fwa:c_${localName(conclusion.predicate)}`,
+                column:localName(conclusion.predicate),datePart:{date:first,part:'epi-week'}} as never;
             }else rules[r].then[t]={predicate:conclusion.predicate,value:'fwa:Stated'};
           }
           if(conclusion&&isWrittenDateTime(conclusion)){
@@ -944,6 +965,11 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
             if(part==='dt-year'){const y=Number(value);if(value.trim()&&Number.isInteger(y))d.year=y;else delete d.year;}
             if(part==='dt-time'){if(value){d.time=value;d.clock??='12-hour';}else{delete d.time;delete d.clock;}}
             if(part==='dt-clock')d.clock=value as never;
+          }
+          if(conclusion&&isDatePart(conclusion)){
+            if(part==='column'){conclusion.column=value.trim();conclusion.predicate=`fwa:c_${value.trim().replace(/[^A-Za-z0-9]+/g,'_')||'value'}`;}
+            if(part==='dp-part')conclusion.datePart.part=value as never;
+            if(part==='dp-date')conclusion.datePart.date=value;
           }
           if(conclusion&&isComputed(conclusion)){
             if(part==='column'){

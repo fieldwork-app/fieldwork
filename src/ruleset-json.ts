@@ -142,7 +142,7 @@ export function checkRulesetJson(text:string,arriving?:ArrivingColumns):{ruleset
     if(!Array.isArray(rule.any)||!rule.any.length)say(`${p}.any`,`Rule ${r+1}: "any" lists one group of conditions or more.`);
     (Array.isArray(rule.any)?rule.any:[]).forEach((group,g)=>{const q=`${p}.any.${g}`;
       // A VALUE FOR EVERY RECORD is a rule whose one group has no condition: it computes, and holds for each record.
-      const computes=Array.isArray(rule.then)&&rule.then.some(t=>isObj(t)&&(isObj(t.compute)||isObj(t.datetime)));
+      const computes=Array.isArray(rule.then)&&rule.then.some(t=>isObj(t)&&(isObj(t.compute)||isObj(t.datetime)||isObj(t.datePart)));
       if(!isObj(group)||!Array.isArray(group.all)||(!group.all.length&&!computes)){say(q,`Rule ${r+1}, group ${g+1}: "all" lists one condition or more.`);return;}
       group.all.forEach((c,k)=>{const s=`${q}.all.${k}`;
         if(!isObj(c)){say(s,`Rule ${r+1}, condition ${k+1} is an object: { "field", "comparator", "value" }.`);return;}

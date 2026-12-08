@@ -576,7 +576,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      unit (Duration's days) unreadable with its unit named and never converted. *Done 2026-12-08 (Tabular data 0.28.0, Total within groups 0.10.0, Apply ruleset 0.19.2); the Planner project's Effort is not yet accepted as hours, which is the practitioner's step.* (d) Parts of a date as columns in Apply
      ruleset (*"week of the year, month (numeric, month name), day of the week (numeric, day name)"*, then *"How about
      epidemiology week?"*): epi week and epi year by the MMWR rule, month number and name, weekday number and name, sharing
-     Cases by period's date code, checked against CDC's MMWR calendar (asked before downloading); ISO weeks only if asked.
+     Cases by period's date code, checked against CDC's MMWR calendar (asked before downloading); ISO weeks only if asked. *Done 2026-12-08 (Apply ruleset 0.20.0): shares Cases by period's weekday and month names and its Monday-first numbering; checked against the MMWR rule at four turns of the year, not yet against CDC's calendar file, which was not downloaded.*
      **Apply ruleset's records follow the connection** (2026-12-07, *"Apply ruleset starts with no input port"*): the
      core is on this branch; the canvas, the dialog's statement and three example tests remain. **Gemini's note on PR #37** (2026-12-08, non-blocking, folded forward): the canvas
      carries a node's measured size to a node of the next workflow with the same id, and the fit waits on the count of

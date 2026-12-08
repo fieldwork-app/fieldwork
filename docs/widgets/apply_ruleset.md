@@ -1,6 +1,6 @@
 # Apply ruleset
 
-_Created 2026-11-08 · Updated 2026-12-05_
+_Created 2026-11-08 · Updated 2026-12-08_
 
 **Rules over records.** Each rule says *if* some conditions hold *then* a record gets a category, such as a band, or a
 new value computed from its columns. The rules are written in the step's dialog, or read from a published ruleset.
@@ -89,6 +89,24 @@ record gets no date and time, and the step says which record and what it saw, su
 time`. Times have no time zone: they are the record's local times, as written. One date and time minus another names
 its unit, **days, hours or minutes**. A date is not taken from a
 date and time, which would read the date as midnight.
+
+**A part of a date.** Choose **a part of a date** as the conclusion, name the new column, then choose the part and the
+date column it comes from:
+
+| Part | `2021-01-02` gives |
+| --- | --- |
+| epi week | 53 |
+| epi year | 2020 |
+| month number | 1 |
+| month name | January |
+| weekday number | 6 |
+| weekday name | Saturday |
+
+Epi weeks follow the MMWR calendar. A week runs Sunday to Saturday, and it belongs to the year its Wednesday falls in.
+So 2 January 2021 is in week 53 of 2020. Weekdays are numbered 1 for Monday to 7 for Sunday, as in **Cases by
+period**. A number comes out as a number, with its unit: week, year, month or weekday. A name is a category, so a later
+rule can ask whether the weekday is Saturday. A record with no date gets no part, and the step names the date it
+lacked.
 
 **Units.** Each column the rules read states its unit, under *Records and columns*. A setting compared with a
 column must be in the column's unit, and a sum or difference must be of two columns in the same unit; either is refused
@@ -380,6 +398,10 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 
 ## History
+
+### 2026-12-08 · Parts of a date (0.20.0)
+
+A rule writes a date's epi week, epi year, month or weekday as a new column. Epi weeks follow the MMWR calendar.
 
 ### 2026-12-08 · A number written with its unit (0.19.2)
 

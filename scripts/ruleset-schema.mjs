@@ -5,6 +5,7 @@
 //   node scripts/ruleset-schema.mjs          writes schemas/authored-ruleset.schema.json
 //   node scripts/ruleset-schema.mjs --check  fails if the file differs from what the lists give
 import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
+import {DATE_PARTS} from '../build/date-parts.js';
 import {RULESET_SCHEMA,RULESET_SCHEMA_URL,COMPARATORS,KINDS,REQUIRED_PARTS} from '../build/ruleset-json.js';
 
 const file=new URL('../schemas/authored-ruleset.schema.json',import.meta.url);
@@ -49,6 +50,8 @@ const schema={
       predicate:name,value:{type:'string',description:'The value given, such as "gastrointestinal".'},
       compute:{type:'object',description:'A number computed from two values: minus, plus, times or dividedBy.'},
       datetime:{type:'object',description:'A date, or a date and time, written from columns.'},
+      datePart:{type:'object',required:['date','part'],description:'A part of a date column or of a date a rule writes: its epi week or epi year (MMWR), its month or weekday, as a number or a name.',
+        properties:{date:{type:'string'},part:{enum:[...DATE_PARTS]}}},
       column:{type:'string'},meaning:{type:'string'},unit:{type:'string'}}},
     rule:{type:'object',required:['any','then'],properties:{
       any:{type:'array',minItems:1,description:'Alternatives: the rule holds when any one group holds.',

@@ -227,6 +227,29 @@
           "type": "object",
           "description": "A date, or a date and time, written from columns."
         },
+        "datePart": {
+          "type": "object",
+          "required": [
+            "date",
+            "part"
+          ],
+          "description": "A part of a date column or of a date a rule writes: its epi week or epi year (MMWR), its month or weekday, as a number or a name.",
+          "properties": {
+            "date": {
+              "type": "string"
+            },
+            "part": {
+              "enum": [
+                "epi-week",
+                "epi-year",
+                "month",
+                "month-name",
+                "weekday",
+                "weekday-name"
+              ]
+            }
+          }
+        },
         "column": {
           "type": "string"
         },

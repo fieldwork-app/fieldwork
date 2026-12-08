@@ -15,9 +15,10 @@
  *  it none, and the conflict is reported, never settled by whichever rule came first.
  */
 import {dayNumber,minuteNumber,assembleDateTime,knownPredicate,readValue,termFor,type FieldBinding,type SubjectRecord} from './authored-application.js';
-import {isComputed,isWrittenDateTime,isSettingReference,settingNamed,readsPrevious,readsPreviousRows,columnReads,otherwiseProblems,containedWords,textItems,
+import {isComputed,isWrittenDateTime,isDatePart,isSettingReference,settingNamed,readsPrevious,readsPreviousRows,columnReads,otherwiseProblems,containedWords,textItems,
   type AuthoredRule,type ComputeOperator,type Operand,type AuthoredOrder,type AuthoredOtherwise} from './authored-rules.js';
 import {orderOf} from './select-rows.js';
+import {datePartOf,isNamePart,DATE_PART_UNITS} from './date-parts.js';
 import type {Scalar} from './types.js';
 import type {DataTable} from './data-table.js';
 import {isWide,wideSubjects} from './authored-application.js';
@@ -219,7 +220,9 @@ export function evaluateAuthored(records:SubjectRecord[],bindings:FieldBinding[]
   const finalFacts:(Map<string,Fact>|undefined)[]=[];
   const labelOf=(predicate:string)=>{const b=bindings.find(x=>x.predicate===predicate);return b?.attribute??localName(predicate);};
   const matchedByRule=rules.map(()=>0);
-  const computedColumns=[...new Set(rules.flatMap(r=>r.then.filter(isComputed).map(c=>c.column?.trim()||localName(c.predicate))))];
+  // A PART OF A DATE that is a number (its epi week, its month) is a computed column too, declared numeric with its unit.
+  const computedColumns=[...new Set(rules.flatMap(r=>r.then.filter(c=>isComputed(c)||(isDatePart(c)&&!isNamePart(c.datePart.part)))
+    .map(c=>c.column?.trim()||localName(c.predicate))))];
   // DATES AND TIMES WRITTEN by a rule: text, ISO 8601, not numbers (2026-11-15).
   const writtenColumns=[...new Set(rules.flatMap(r=>r.then.filter(isWrittenDateTime).map(c=>c.column?.trim()||localName(c.predicate))))];
   let unmatched=0;
@@ -267,6 +270,13 @@ export function evaluateAuthored(records:SubjectRecord[],bindings:FieldBinding[]
             value=made.iso;
             const minute=d.time?minuteNumber(made.iso):dayNumber(made.iso)!*1440;
             facts.set(conclusion.predicate,{text:JSON.stringify(made.iso),...(minute!==undefined?{minute,day:Math.floor(minute/1440)}:{})});
+          }else if(isDatePart(conclusion)){
+            // A PART OF A DATE, from a date column or a date a rule wrote; a record with no date says which it lacked.
+            const day=facts.get(conclusion.datePart.date)?.day;
+            if(day===undefined){outcome.missing.push({column,operands:[labelOf(conclusion.datePart.date)]});continue;}
+            value=datePartOf(day,conclusion.datePart.part);
+            // A NAME IS A CATEGORY, as a record's own is, so a later rule can ask whether the weekday is Saturday.
+            facts.set(conclusion.predicate,typeof value==='number'?{text:String(value),number:value}:{text:termFor(value),raw:value});
           }else if(isComputed(conclusion)){
             const {left,operator,right}=conclusion.compute;
             // NO SINGLE PREVIOUS ROW: no value, and why, rather than a value from whichever row happened to come first.
@@ -326,9 +336,12 @@ export function evaluateAuthored(records:SubjectRecord[],bindings:FieldBinding[]
   }
   // ONE DATE TAKEN FROM ANOTHER IS IN DAYS: not a guess, what the difference is. Stated where its author stated none.
   const isDate=(o:Operand)=>typeof o==='object'&&'field' in o&&bindings.some(b=>b.predicate===o.field&&b.kind==='date');
-  const computedMeta=Object.fromEntries(rules.flatMap(r=>r.then.filter(isComputed)).map(c=>[c.column?.trim()||localName(c.predicate),
+  const computedMeta=Object.fromEntries(rules.flatMap(r=>r.then.filter(c=>isComputed(c)||isDatePart(c))).map(c=>[c.column?.trim()||localName(c.predicate),
     {...(c.meaning?.trim()?{meaning:c.meaning.trim()}:{}),
-      ...(c.unit?.trim()?{unit:c.unit.trim()}:c.compute.per?{unit:c.compute.per}:isDate(c.compute.left)&&isDate(c.compute.right)?{unit:'days'}:{})}]));
+      ...(c.unit?.trim()?{unit:c.unit.trim()}
+        // A NUMBERED PART OF A DATE is in weeks, years, months or weekdays; a name has no unit.
+        :c.datePart?(DATE_PART_UNITS[c.datePart.part]?{unit:DATE_PART_UNITS[c.datePart.part]!}:{})
+        :c.compute!.per?{unit:c.compute!.per}:isDate(c.compute!.left)&&isDate(c.compute!.right)?{unit:'days'}:{})}]));
   return {records:outcomes,matchedByRule,unmatched,computedColumns,writtenColumns,computedMeta,sequence,...(order?.by?{order}:{}),
     ...(otherwise.length?{defaultedByColumn}:{})};
 }

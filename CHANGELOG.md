@@ -26,6 +26,9 @@ shown in a local build is not a claim that it has been published.
   Accepted, the column is totalled and read by rules as hours; a value in another unit, such as `3 hours` in a column of
   days, is named in Data quality and never converted (Tabular data 0.28.0, Total within groups 0.10.0, Apply ruleset
   0.19.2).
+- **Epi weeks, months and weekdays as columns.** A rule writes a part of a date as a new column: its epi week and epi
+  year by the MMWR calendar, so 2 January 2021 is in week 53 of 2020, or its month or weekday as a number or a name
+  (Apply ruleset 0.20.0).
 - **One row for each person a cell lists.** A new step, **One row per value**, copies each row once for each value a
   column lists, such as the people a task is assigned to or the authors of a paper, separated as you say. Each copy has
   a **share** of the row, so a total of shares counts each row once (One row per value 0.1.0, experiment 246).
