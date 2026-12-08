@@ -104,6 +104,13 @@ History:
 - **Appraise works**: a second reviewer's independent decisions, their agreement, and how a disagreement was resolved.
 - **Appraisal summaries**: the PRISMA 2020 flow diagram, drawn from "Every decision".
 - **Chart**: a forest plot, with each study's weight, the pooled estimate as a diamond and the prediction interval.
+  The practitioner, 2026-12-08, pointed to Dettori, Norvell and Chapman, [How to Interpret a Meta-Analysis Forest
+  Plot](https://pmc.ncbi.nlm.nih.gov/articles/PMC8119923/) (Global Spine J 2021;11(4):614–616, CC BY-NC-ND 4.0) as a
+  guide to what the plot must show: one row per study with its counts, its weight and its estimate; a square sized by
+  weight on its interval; the pooled diamond; the line of no effect (1 for a ratio, 0 for a difference); the test of the
+  overall effect; heterogeneity as Q's P value and I², read against the Cochrane Handbook's bands. It reads ratios and
+  differences only. It does not cover a pooled proportion, the logit scale, τ², the prediction interval or ordering,
+  which this review needs, so those still need an open source.
 - **Find literature for each term**: reading a database's own export (RIS, BibTeX, PubMed's format), with the
   database, the query and the export date.
 - **Chart**: the line at a value on an estimate with its interval.
