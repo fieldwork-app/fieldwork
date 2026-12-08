@@ -322,6 +322,29 @@ const point = (id:string,name:string,coordinates:Position|null|undefined):PointF
  *  registry widgets, never compositions, so nothing nests. */
 /** WHETHER A PORT TAKES A RESULT. The same type, or a distances result on a table port (experiment 197): one row per point,
  *  its nearest candidate and the distance, which is a table, and which Relate and Select rows can then read. */
+/** THE RECORDS SAY WHAT THEY ARE (0.221; the practitioner, 2026-12-07, of "Records arrive as": "it still needs a manual
+ *  identification of its input"). Apply ruleset's records port takes points, a table or polygons, and the connection
+ *  sets which, as a Map's, Chart's and Table's ports follow what is connected, where no ruleset is chosen yet or the
+ *  rules are written in the workflow. A published ruleset keeps the input it declares. */
+type RecordsKind='points'|'table'|'polygons';
+const recordsKind=(given:PortType|null):RecordsKind|null=>given==='points'||given==='table'||given==='polygons'?given:null;
+export function rulesetTakesRecords(node:WorkflowNode,port:string|null|undefined,given:PortType|null):boolean{
+  if(node.type!=='apply_ruleset'||port!=='subjects'||!recordsKind(given))return false;
+  const held=(node as WorkflowNode<'apply_ruleset'>).params.ruleset;
+  return !held||(held.id===WRITTEN_IN_WORKFLOW&&held.inputs.length===1&&held.inputs[0]![0]==='subjects');
+}
+/** Sets the step's records to what is connected; what took its old output and cannot take the new one is disconnected. */
+export function followConnectedRecords(w:Workflow,nodeId:string,given:PortType|null):void{
+  const node=w.nodes.find(n=>n.id===nodeId),kind=recordsKind(given);
+  if(!node||node.type!=='apply_ruleset'||!kind)return;
+  const step=node as WorkflowNode<'apply_ruleset'>;
+  step.params.records=kind;
+  const held=step.params.ruleset;
+  if(!held||held.output===kind&&held.inputs[0]?.[1]===kind)return;
+  step.params.ruleset={...held,inputs:[['subjects',kind]],output:kind};
+  w.edges=w.edges.filter(e=>{if(e.from!==nodeId)return true;
+    const to=w.nodes.find(n=>n.id===e.to);return !!to&&portAccepts(nodeInputs(to).find(([p])=>p===e.port)?.[1],kind);});
+}
 export function portAccepts(wanted:PortType|undefined,given:PortType|null):boolean{
   return !!wanted&&!!given&&(wanted===given||(wanted==='table'&&(given==='distances'||given==='points'||given==='polygons'))||(wanted==='points'&&given==='mean-center')
     ||(wanted==='lines'&&given==='distances'));
@@ -571,8 +594,9 @@ export function shownMode(node:WorkflowNode<'table_output'>,edges:{to:string;por
 
 export function nodeInputs(node:WorkflowNode):[string,PortType][]{
   // A ruleset's ports are pinned in the node rather than looked up: a saved workflow validates without the file
-  // present. An unconfigured one has no ports, which is the honest answer for a step whose ruleset is not chosen.
-  if(node.type==='apply_ruleset')return structuredClone(node.params.ruleset?.inputs??[]);
+  // present. A STEP WITH NO RULESET YET HAS ITS RECORDS PORT (0.221; the practitioner, 2026-12-07: "Apply ruleset starts
+  // with no input port. I needed to go into configuration dialog to pick an input"): what is connected sets its kind.
+  if(node.type==='apply_ruleset')return structuredClone(node.params.ruleset?.inputs??[['subjects',node.params.records??'table']]);
   // FROM A LIST, the list is the input and there is no area (experiment 190).
   if(node.type==='find_health_facilities'&&node.params.mode==='list')return [['list','table']];
   if(node.type==='compare_point_sets'&&node.params.centers)return [...TYPES.compare_point_sets.inputs,['originalCenter','mean-center'],['movedCenter','mean-center']];

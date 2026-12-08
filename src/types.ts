@@ -541,6 +541,8 @@ export interface ParamsByType {
   apply_ruleset:{label:string;
     ruleset?:{id:string;version:string;title:string;
       inputs:[string,PortType][];output:PortType};
+    /** WHAT THE CONNECTED RECORDS ARE, before a ruleset is chosen (0.221): set by the connection, never asked. */
+    records?:'points'|'table'|'polygons';
     parameters:Record<string,number>;
     /** WHICH COLUMN FILLS EACH INPUT a published ruleset declares (experiment 200, 2026-11-12), keyed by the ruleset's
      *  predicate. Absent, the ruleset's own column name is read. Chosen in Configure…, and stated in the run's record. */
