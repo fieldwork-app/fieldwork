@@ -29,7 +29,7 @@ export function dedupSentence(p:import('./types.js').ParamsByType['deduplicate_r
 
 /** DEDUPLICATE RECORDS' SETTINGS, for its dialog: the way in, and what that way compares. Built from a draft. */
 function dedupSettings(kit:DedupKit,n:WorkflowNode<'deduplicate_records'>,p:import('./types.js').ParamsByType['deduplicate_records']):string{
-  const esc=kit.esc,workflow=kit.workflow();
+  const esc=kit.esc;
   const tabular=p.format==='table';
   let html=`<div class="field"><label class="field-label" for="dedup-format">The records are</label>`
     +`<select id="dedup-format"><option value="points" ${!tabular?'selected':''}>Points, in two or more sources</option>`

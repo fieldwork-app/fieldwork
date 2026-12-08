@@ -1,6 +1,6 @@
 import {geodesicCircle} from './earth.js';
 import {metresEast,metresNorth} from './earth.js';
-import {buffer} from '@turf/buffer';
+
 import type {Polygon,Position} from './types.js';
 import {bboxPolygon} from './study-area.js';
 /** The buffer distance is a knob, and its range was a second number with no reason behind it.

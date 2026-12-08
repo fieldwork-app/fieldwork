@@ -4,7 +4,7 @@ import type {Network} from './catchments.js';
 import {validateNetwork,graphLimits,downloadLimits,BYTES_PER_NODE,BYTES_PER_FEATURE,NETWORK_NODE_LIMIT_MAX} from './catchments.js';
 import {extentBoxes,geometryExtent} from './study-area.js';
 import {isRecord} from './guards.js';
-import {pacedNetworkDownload,deferNetworkDownload,chargeNetworkDownload} from './network-throttle.js';
+import {deferNetworkDownload,chargeNetworkDownload} from './network-throttle.js';
 import {NETWORK_TRAVEL_MODES,type NetworkTravelMode} from './catchments.js';
 export {NETWORK_TRAVEL_MODES,type NetworkTravelMode};
 /** The Overpass instances this client will ask, in order.
@@ -200,7 +200,6 @@ export const STALL_MS=90000;
 export const RATE_WINDOW_MS=5000;
 
 /** The reference instance. Kept as a name because receipts and tests cite it. */
-export const OVERPASS=OVERPASS_ENDPOINTS[0].url;
 /** THE HIGHWAY VALUES WALKING LEAVES OUT: OSMnx's `walk` filter, which is also what the extract's reader applies
  *  (Graphways at bf2184f, src/filters.rs), so a walking network is one thing whichever way it comes in (2026-12-04).
  *  Every other value is walked, and any value beginning `motor`, as OSMnx's `highway!~"motor"` reads; an area
@@ -459,19 +458,6 @@ export function networkFromOSM(raw:unknown,maxNodes?:number,mode:NetworkTravelMo
   }
   const network:Network={nodes:[...used].map(id=>({id:'osm-'+id,coordinates:positions.get(id)!})),edges,source:filter.source,limits:graphLimits(maxNodes)};validateNetwork(network,maxNodes);return network;
 }
-/** `refresh` is what the button means when the node already holds a network: fetch it again. The
- *  cache exists to spare a request nobody needs -- a node with nothing in it, a workflow reopened,
- *  the same area asked for twice -- and not to answer a practitioner who pressed Download BECAUSE
- *  what they have is wrong or stale. Serving that from cache would make the button look broken in
- *  the one case where it has to work. */
-export function downloadOSM(boundary:Boundary,marginM:number,maxNodes?:number,pauseMs?:number,refresh=false,onPhase?:(message:string,fraction?:number)=>void,mode:NetworkTravelMode='walking',stopSignal?:AbortSignal):Promise<Network>{
-  osmQuery(boundary,marginM,mode); // Invalid local input must not consume the public-service pause.
-  // The abort is translated HERE, at the edge a widget calls, so every caller gets this client's
-  // sentence rather than the browser's.
-  return pacedNetworkDownload(()=>requestOSM(boundary,marginM,fetch,maxNodes,pauseMs,undefined,undefined,undefined,refresh,onPhase,mode,stopSignal)
-    .catch(error=>{throw new Error(abortMessage(error));}));
-}
-/** Request/normalization boundary exposed for fixture tests; UI must use paced downloadOSM. */
 /** `exclude` carries the instances this request has already learned cannot serve this area, so a
  *  regional mirror that answers with nothing hands the attempt on to the next instance instead of
  *  ending it. Internal: callers pass nothing. */
@@ -774,7 +760,7 @@ export async function requestOSM(boundary:Boundary,marginM:number,fetcher:typeof
       chargeNetworkDownload(bytes,pauseMs);
       throw tooLarge(bytes,declared>0);}chunks.push(value);declaredBytes=declared;say();}}
     // A STREAM THAT WENT QUIET, said as that and not as "did not answer". The byte count only
-    // exists here, so the sentence is built here rather than at downloadOSM's generic edge.
+    // exists here, so the sentence is built here rather than at the generic edge.
     catch(error){
       if(receiving&&/abort/i.test(error instanceof Error?error.message:String(error))){
         chargeNetworkDownload(bytes,pauseMs);

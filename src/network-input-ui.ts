@@ -8,7 +8,7 @@ import {openConfigDialog} from './config-dialog.js';
 import {downloadLimits,NETWORK_NODE_LIMIT_MAX,NETWORK_MEASURED_NODES,JSON_EDITOR_ELEMENT_LIMIT,offersJsonEditor,
   defaultTravelMode,validateCatchmentNode,type Network,type NetworkTravelMode} from './catchments.js';
 import {networkDownloadStatus} from './network-throttle.js';
-import {payloadStoreKind,payloadBytes,dropPayload} from './payload-store.js';
+import {payloadStoreKind,payloadBytes} from './payload-store.js';
 import {extractsFor,extractPage,EXTRACT_CATALOGUE_TAKEN} from './extract-catalogue.js';
 import {networkMeasures,measuresSentence} from './network-measures.js';
 import {networkPreviewSvg,networkPreviewCaption,networkCoverage,PREVIEW_SCALE_NOTE} from './network-preview.js';

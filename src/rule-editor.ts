@@ -438,7 +438,6 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
       }
       return '';
     };
-    const cell=(v:unknown)=>v===null||v===undefined?'':typeof v==='number'?String(v):String(v);
     // THE COLUMNS THAT CAN ORDER THE RECORDS, dates first, because a cumulative count accumulates over time.
     const sortColumns=()=>{
       const columns=options?.preview?.columns??fields.map(f=>f.attribute);

@@ -58,7 +58,7 @@ import facilityRegistersJson from '../widgets/facility-registers.json';
 const FACILITY_REGISTERS=facilityRegistersJson.registers as RegisterEntry[];
 import {shiftColumnName} from './relate-table.js';
 import {wideDataTable,declaredWide,recordsSaid,fileKeyColumns,type DataTable} from './data-table.js';
-import {columnFor} from './input-data.js';
+
 import {authoredSubjects} from './authored-application.js';
 import {searchCatalogInspector} from './satellite-catalog-ui.js';
 import {mapInspector,type MapKit} from './map-ui.js';
@@ -70,7 +70,7 @@ import {GRID_KEYS,gridReaderFor} from './satellite-grid-sample.js';
 import {treeSvg} from './transmission-tree.js';
 import {findProductsInspector} from './satellite-products-ui.js';
 import {fetchRemoteTable,useDeviceCopies,archiveOnDevice,progressText} from './remote-table.js';
-import {describableColumns,fileRows,isDescribed,metadataFindings,entriesFrom,dictionaryKeyOf,scalesOf,type TableDictionary} from './column-metadata.js';
+import {describableColumns,fileRows,metadataFindings,entriesFrom,dictionaryKeyOf,scalesOf,type TableDictionary} from './column-metadata.js';
 import {openColumnsDialog} from './columns-dialog.js';
 import {castColumn,applyRepairs} from './column-profile.js';
 import {openDataQuality} from './data-quality-ui.js';
@@ -99,7 +99,7 @@ function updateParam(w:Workflow,id:string,key:string,value:unknown){Object.assig
 function replaceWorkflow(w:Workflow,next:Workflow){for(const key of Object.keys(w))Reflect.deleteProperty(w,key);Object.assign(w,next);}
 import {PORT_NAMES,PORT_GROUPS,PORT_ROLES,groupFor,shownPort,portBase} from './port-names.js';
 import {symbolOf,SYMBOL_WORDS,iconMarkup} from './port-symbols.js';
-import {TYPES,validateWorkflow,validateGeoJSON,executionPlan,executeWorkflow,nodeInputs,outputOf,portAccepts,pointsAsTable,portSourceName,nearestPlaces,IncompleteWorkflow,MAX_AREA_INPUTS} from './core.js';
+import {TYPES,validateWorkflow,validateGeoJSON,executionPlan,executeWorkflow,nodeInputs,outputOf,portAccepts,pointsAsTable,portSourceName,IncompleteWorkflow,MAX_AREA_INPUTS} from './core.js';
 import {suggestUTM,utmScaleFactor,workflowPositions} from './utm.js';
 import {mountCanvas} from './canvas.js';
 import {staticBoundaryMap,staticMapFrame} from './static-map.js';
@@ -144,7 +144,7 @@ import {WRITE_UP_STORE,readWriteUp,entryForRun,recordEntry,writeUpOf,sourceOfNot
   type WriteUp,type WriteUpEntry} from './write-up.js';
 import {typeset} from './prose.js';
 import {readNotes,WRITE_UP_PARTS,type Note,type WriteUpPart,moveNote,forkMachinedNote,
-  UNWRITTEN,objectivesOf,type MachinedNote,FIGURE_SECTIONS,DEFAULT_FIGURE_SECTIONS,figureSection,type FigureSection,LEFT_OUT,inWriteUp} from './notes.js';
+  UNWRITTEN,objectivesOf,type MachinedNote,FIGURE_SECTIONS,DEFAULT_FIGURE_SECTIONS,figureSection,LEFT_OUT,inWriteUp} from './notes.js';
 import {readAuthors,currentIdentity,attestIdentity,setCurrentIdentity,authorLabel,DEVICE_REPOSITORY_FIELDS,readRepository} from './identity.js';
 import {installIdentity,openIdentity,identityUntilLock,signingIdentity,identityKeepOpen} from './identity-ui.js';
 import {openSealDialog,openSealedFile,type SealMember} from './seal-ui.js';
@@ -196,7 +196,7 @@ import {contentHash} from './project-files.js';
 import {projectDocument,readProjectDocument,workflowOfProject,galleryMarksUnder,unbundledReferences,PROJECT_DOCUMENT_SCHEMA} from './project-document.js';
 import {openPackageDialog} from './package-ui.js';
 import {syncProjectManifest} from './project-manifest.js';
-import {type GalleryMark,withDictionary,BUILT_IN_PROJECTS,WORKFLOW_LABELS,projectOfWorkflow,projectById,siblingAreas,newProject,validateProject,siblingInputs,payloadDigest,tableDataKey,dataPayloadKey,INLINE_DATA_LIMIT,areaPayloadKey,searchPayloadKey,appraisalPayloadKey,payloadsOf,heldPayloadsOf,reconcilePayloadRefs,assignPayloadRefs,dehydrateWorkflow,hydrateWorkflow,projectSafety,unexportedWork,exportPredatesWork,type Project,type ProjectWork} from './project.js';
+import {type GalleryMark,withDictionary,BUILT_IN_PROJECTS,WORKFLOW_LABELS,projectOfWorkflow,projectById,siblingAreas,newProject,validateProject,siblingInputs,payloadDigest,tableDataKey,dataPayloadKey,INLINE_DATA_LIMIT,payloadsOf,heldPayloadsOf,reconcilePayloadRefs,assignPayloadRefs,dehydrateWorkflow,hydrateWorkflow,projectSafety,unexportedWork,exportPredatesWork,type Project,type ProjectWork} from './project.js';
 import {mountPanelLayout} from './panel-layout.js';
 import {newMapOutput,mapEvidence,withoutLeftOutAreas} from './map-output.js';
 import {newTableOutput,pointTableMarkup,pointTableEvidence,pointTableColumns} from './table-output.js';
@@ -1408,7 +1408,7 @@ function connectOnCanvas(c:Connection){
   else if(bound.port){const chosen=bound.port;change(w=>setConnection(w,c.source,c.target,chosen));}
 }
 function setConnection(w:Workflow,from:string|null,to:string,port:string){
-  const target=w.nodes.find(n=>n.id===to),map=['map_output','table_output'].includes(target?.type||'');
+  const target=w.nodes.find(n=>n.id===to);
   // A GROUPED PORT (PORT_GROUPS) binds to the one of its ports the source fits, and replaces whatever else in the group was
   // connected: one raster or set of files, at one kind of place.
   if(target&&from&&PORT_GROUPS[target.type]){const source=w.nodes.find(n=>n.id===from);
@@ -2118,7 +2118,6 @@ function editWideCell(nodeId:string,edit:CellEdit,frame:ReturnType<typeof wideFr
 
 
 
-
 /** THE POLYGON LAYER, CONFIGURED (experiment 186, 2026-11-11). Where the features come from, the study area to read
  *  inside, what to read, the file, and how to name them -- a draft until Apply, and Apply is the read. The file is held
  *  here, outside the controls, because a redraw would empty a file input; a read that fails leaves the dialog open
@@ -2140,7 +2139,6 @@ function generationAreas(nodeId:string):{id:string;label:string;geometry:Boundar
 
 
 
-
 /** WHERE AN OUTPUT'S FIGURE GOES IN THE WRITE-UP, or that it is left out, one control for all three output widgets. */
 function writeUpSelect(n:WorkflowNode<'map_output'|'table_output'|'chart_output'|'network_output'>):string{
   const at=inWriteUp(n.params)?figureSection(n.params,n.type):LEFT_OUT,fallback=DEFAULT_FIGURE_SECTIONS[n.type];
@@ -2148,7 +2146,6 @@ function writeUpSelect(n:WorkflowNode<'map_output'|'table_output'|'chart_output'
     +`<select id="output-section">${FIGURE_SECTIONS.map(s=>`<option value="${s}" ${s===at?'selected':''}>${s}${s===fallback?' (default)':''}</option>`).join('')}`
     +`<option value="${LEFT_OUT}" ${at===LEFT_OUT?'selected':''}>Not in the write-up</option></select></div>`;
 }
-
 
 function renderLibrary(search=''){
   const allowed=addableTypes({workflowTypes:workflow.nodes.map(n=>n.type)});
@@ -7187,7 +7184,6 @@ function renderStorageStatus(){
  *  disclosure, and no one place that answers "what is on this device, how big is it, and how do I
  *  get it off". */
 
-
 /** THE REPOSITORY'S FILES FOR ONE PROJECT: what Export as repository zips and Save to the repository commits. */
 /** WHO IS ON THIS DEVICE, for the shared project: the identity file's login if one is open, else the login GitHub
  *  confirmed for the unlocked token. Null when neither is known. */
@@ -8644,7 +8640,6 @@ renderManualFloat(true);
 renderManualPage();
 
 setInterval(()=>networkDownloadTick(busy),1000);
-
 
 /** STARTUP IS OVER: every top-level handler above is bound, the stored payloads among the awaits before them. A file
  *  given to #workflow-file before this is dropped without a word, because nothing is listening yet; WebKit on CI hit

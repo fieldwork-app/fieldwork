@@ -9,7 +9,7 @@ import {openConfigDialog} from './config-dialog.js';
 import {checkQuery,translate,toGoogleScholar,toGlobalIndexMedicus,toHandSearch,COCHRANE,type LiteratureQuery,type LiteratureSource} from './literature-query.js';
 /** The searches a person runs, by name. */
 const HAND_NAMES={'google-scholar':'Google Scholar','global-index-medicus':'Global Index Medicus',scielo:'SciELO',lilacs:'LILACS','cochrane-library':'Cochrane Library'} as const;
-import {searchLiterature,worksJsonl,termsQuery,readCrossref,normalDoi,SEARCHED_SOURCES,SOURCE_NAMES,HAND_SOURCES,CROSSREF_WORKS,type Answer,type LiteratureSearchRun,type Work} from './literature-search.js';
+import {searchLiterature,worksJsonl,termsQuery,readCrossref,normalDoi,SEARCHED_SOURCES,SOURCE_NAMES,HAND_SOURCES,CROSSREF_WORKS,type LiteratureSearchRun,type Work} from './literature-search.js';
 import type {LiteratureKit} from './literature-ui.js';
 
 type Params=WorkflowNode<'find_literature_for_terms'>['params'];

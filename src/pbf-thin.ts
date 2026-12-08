@@ -17,6 +17,7 @@
  *  The node blocks come before the way blocks in a published extract, and a file that says so
  *  (`Sort.Type_then_ID`) is read once. A file that does not is read twice: the nodes first, then the ways.
  */
+import {CUT_OFF,FORMAT_MAX_BLOCK,inflate} from './pbf-blocks.js';
 
 export type Bounds=readonly [west:number,south:number,east:number,north:number];
 export interface ThinRequest {
@@ -38,7 +39,6 @@ export interface Thinned {
 
 /* ---------- reading ---------- */
 
-const CUT_OFF='This .osm.pbf is damaged: a number in it ends inside the field that holds it, so it is not read on.';
 /** A protobuf cursor over one decoded block. A class with two numeric fields, so the hot loops stay monomorphic. */
 class Pb {
   i:number;end:number;
@@ -69,23 +69,7 @@ const unzig=(v:number)=>v%2?-(v+1)/2:v/2;
 
 /** The format's own limits (wiki.openstreetmap.org/wiki/PBF_Format): a block header under 64 KiB, a block under
  *  32 MiB. Checked before anything is set aside, so a file that is not an .osm.pbf costs nothing to refuse. */
-const FORMAT_MAX_BLOCK=32*1024*1024,FORMAT_MAX_HEADER=64*1024;
-async function inflate(bytes:Uint8Array,declared:number|null):Promise<Uint8Array>{
-  if(declared!==null&&declared>FORMAT_MAX_BLOCK)throw new Error(`A data block of this .osm.pbf declares `
-    +`${declared.toLocaleString('en')} bytes uncompressed, more than the format's 32 MiB. The file is damaged, or not what `
-    +'it says it is, so it is not read.');
-  const most=declared??FORMAT_MAX_BLOCK;
-  const reader=new Blob([bytes as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
-  const out=new Uint8Array(most);let total=0;
-  for(;;){
-    const {done,value}=await reader.read();if(done)break;
-    if(total+value.length>most){await reader.cancel();
-      throw new Error(`A data block of this .osm.pbf declares ${most.toLocaleString('en')} bytes uncompressed and inflates to more. `
-        +'The file is damaged, or not what it says it is, so it is not read.');}
-    out.set(value,total);total+=value.length;
-  }
-  return out.subarray(0,total);
-}
+const FORMAT_MAX_HEADER=64*1024;
 
 interface BlobAt {offset:number;size:number}
 

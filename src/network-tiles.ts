@@ -5,7 +5,7 @@ import type {Network} from './catchments.js';
 import {geometryExtent} from './study-area.js';
 import {BYTES_PER_FEATURE,FEATURES_PER_NODE,downloadLimits} from './catchments.js';
 import type {NetworkTravelMode} from './catchments.js';
-import {countQuery,countWays,requestOSM,OVERPASS_ENDPOINTS} from './street-network.js';
+import {countQuery,countWays,requestOSM,OVERPASS_ENDPOINTS,osmQuery} from './street-network.js';
 import {chargeNetworkDownload,pacedNetworkDownload} from './network-throttle.js';
 
 /** ONE REQUEST'S WORTH AT A TIME, BECAUSE A PROVINCE IS NOT ONE REQUEST'S WORTH.
@@ -370,6 +370,10 @@ const IS_TOO_LARGE=/street data for this area is|which is what this download acc
 export function downloadOSMInTiles(boundary:Boundary,marginM:number,maxNodes?:number,
   pauseMs?:number,refresh=false,onPhase?:(message:string,fraction?:number)=>void,
   mode:NetworkTravelMode='walking',stopSignal?:AbortSignal):Promise<Network>{
+  // CHECKED BEFORE THE PAUSE, as `downloadOSM` checked it (2026-12-08, Gemini's duplicate-code review,
+  // docs/audits/code-review-2026-12-08.md, duplication-2): an area or margin that cannot be asked for is refused before
+  // the public service's pause starts, so a typo does not cost a minute.
+  try{osmQuery(boundary,marginM,mode);}catch(error){return Promise.reject(error);}
   return pacedNetworkDownload(async()=>{
     try{
       const whole=await requestOSM(boundary,marginM,fetch,maxNodes,pauseMs,undefined,undefined,
