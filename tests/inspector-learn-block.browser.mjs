@@ -7,8 +7,10 @@ test('every panel opens with the same block, and its links are controls rather t
   await page.goto('/?example=blank');
   await page.locator('[data-view="workflow"]').click();
   // A PANEL NOT YET ON THE STANDARD (experiment 186). Study area stood here until it moved to the standard on 2026-11-09,
-  // where the block is in Learn and record, after the settings; Polygon layer still has the older layout and a page.
-  await page.locator('#node-library [data-add="polygon_input"]').click();
+  // where the block is in Learn and record, after the settings; Polygon layer until it moved on 2026-12-07 (0.220).
+  // Combined area still has the older layout and a page.
+  await page.locator('#node-library [data-add="point_input"]').click();
+  await page.locator('#node-library [data-add="summarize_combined_area"]').click();
   const block=page.locator('#inspector-content .learn-block');
   await expect(block).toBeVisible();
   // Directly under the title and its one line, before any control.
