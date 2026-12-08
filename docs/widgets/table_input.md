@@ -151,6 +151,23 @@ demonstration server does not. Without it, export a table from DHIS2's Data Visu
 
 The step reopens on the tab its table came through. A new step opens on the tab last used on this device.
 
+## Countries
+
+**Countries** reads Fieldwork's own country table, with nothing fetched: one row for each name a source gives a
+country, with four columns.
+
+| Column | What it holds |
+| --- | --- |
+| **name** | The country's name as a source writes it. Côte d'Ivoire has two rows, *Côte d'Ivoire* and *Ivory Coast*. |
+| **iso3** | Its ISO 3166-1 alpha-3 code, such as `CIV`. |
+| **iso2** | Its ISO 3166-1 alpha-2 code, such as `CI`. |
+| **named_by** | The sources that write the name so: geoBoundaries, Natural Earth, UN M49. |
+
+To give a column of country names its codes, **Relate** it to this table on **name**, allowing for spelling, and bring
+**iso3** or **iso2**. A misspelt name such as *Domincan Republic* is matched allowing for spelling. A former name such
+as *Burma* is not in the table, so Relate counts it among the rows with no match, as it does a value that is no
+country, such as *HQ*, and you decide whether those rows are dropped or kept.
+
 ## Keys
 
 **A file with more than 12 columns** lists them in a dialog of its own: Key columns shows how many are ticked and which,
@@ -248,6 +265,8 @@ A workbook exported from Microsoft Planner read as nothing: its tags carry a pre
 header is on row 9 under the plan's details and an empty row. It is read now, and the dialog names the rows above the
 header. A number in a date format is read as a date, `2025-08-20`, with its time of day where the cell holds one,
 `2025-08-20T15:00`, even where Excel shows the date only.
+
+**Countries**, a new tab, reads the world's countries as a table: each name a source gives a country, with both ISO codes.
 
 ### 2026-12-06 · One kind of edit at a time (0.27.1)
 

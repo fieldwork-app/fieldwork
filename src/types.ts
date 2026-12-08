@@ -327,7 +327,9 @@ export interface ParamsByType {
   /** `range`, when present, keeps the rows between two values instead of the ones named, both
    *  ends included; an empty end is open. `values` is kept so switching back loses nothing. */
   select_rows:{label:string;keyColumn:string;values:string[];range?:{from:string;to:string};
-    /** Keep every row but those holding one of `values` (experiment 182). */ leaveOut?:boolean};
+    /** Keep every row but those holding one of `values` (experiment 182). */ leaveOut?:boolean;
+    /** Each cell of `keyColumn` lists several values with this between them; a row matches when any one does. */
+    separator?:string};
   /** Logistic or Poisson regression over a table's rows (experiment 167). Terms name columns of the table: the row's
    *  key columns and its value field alike. `order` is the column rows are sorted by for HAC errors. */
   regression:{label:string;family:'logistic'|'poisson';outcome:string;cases?:string[];controls?:string[];

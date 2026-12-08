@@ -220,12 +220,13 @@ export async function runSelectRows(ctx:StepContext<'select_rows'>):Promise<unkn
   if(table?.kind!=='data-table')throw new Error('Connect a table: this step keeps rows of one.');
   const range=node.params.range;
   const result=range?selectRange(table,node.params.keyColumn,range.from,range.to)
-    :selectRows(table,node.params.keyColumn,node.params.values,!!node.params.leaveOut);
+    :selectRows(table,node.params.keyColumn,node.params.values,!!node.params.leaveOut,node.params.separator);
   value=result.table as unknown as DisplayValue;
   receipts.push({nodeId:node.id,kind:'computation',
     method:range?`kept ${rangeSentence(node.params.keyColumn,range.from.trim(),range.to.trim())}, both ends included`
       :node.params.leaveOut?`left out ${node.params.values.join(', ')} of ${node.params.keyColumn}, ${result.dropped} rows`
-      :`kept ${node.params.values.join(', ')} of ${node.params.keyColumn}`,
+      :`kept ${node.params.values.join(', ')} of ${node.params.keyColumn}`
+        +(node.params.separator&&!range?`, each cell read as a list separated by "${node.params.separator}"`:''),
     kept:result.kept,dropped:result.dropped,absent:result.absent} as unknown as Receipt);
   return value;
 }

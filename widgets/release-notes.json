@@ -728,12 +728,12 @@
    "migrationFrom": []
   },
   "select_rows": {
-   "version": "0.6.1",
-   "released": "2026-12-04",
+   "version": "0.7.0",
+   "released": "2026-12-08",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
+     "kind": "added",
+     "description": "A column whose cells each list several values, with a separator between them: given the separator, each value in a cell is offered and matched on its own, so ticking one person keeps every task assigned to them, alone or with others."
     }
    ],
    "breaking": false,
@@ -868,6 +868,10 @@
     {
      "kind": "added",
      "description": "An Excel workbook as Microsoft Planner exports it is read: tags with a namespace prefix, cells written without an address, and a header under a block of details and an empty row, which the dialog names. A number in a date format is read as ISO with its time of day, 2025-08-20T15:00, or 2025-08-20 for a whole day, in either of Excel's date systems."
+    },
+    {
+     "kind": "added",
+     "description": "A Countries tab: Fieldwork's own country table, one row for each name a source gives a country (geoBoundaries, Natural Earth, UN M49), with its ISO 3166-1 alpha-3 and alpha-2 codes, read with nothing fetched. Related to a column of country names, allowing for spelling, it gives each name its codes."
     }
    ],
    "breaking": false,

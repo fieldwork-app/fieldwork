@@ -93,7 +93,7 @@ import {reasoner} from './reasoner-client.js';
 import {element as $,optionalElement,control} from './dom.js';
 import {errorMessage,isRecord,required} from './guards.js';
 import {supersession} from './rulesets.js';
-import {orderOf,inRange} from './select-rows.js';
+import {orderOf,inRange,cellValues} from './select-rows.js';
 function getNode<K extends NodeType>(w:Workflow,id:string,type:K):WorkflowNode<K>{const node=required(w.nodes.find(n=>n.id===id));if(node.type!==type)throw new Error('Node type changed while editing');return node as WorkflowNode<K>;}
 function updateParam(w:Workflow,id:string,key:string,value:unknown){Object.assign(required(w.nodes.find(n=>n.id===id)).params,{[key]:value});}
 function replaceWorkflow(w:Workflow,next:Workflow){for(const key of Object.keys(w))Reflect.deleteProperty(w,key);Object.assign(w,next);}
@@ -1192,6 +1192,9 @@ function upstreamKeyValues(node:WorkflowNode,seen=new Set<string>(),
       return order?{...below,[up.params.keyColumn]:held.filter(value=>inRange(value,order,range.from.trim(),range.to.trim()))}:below;
     }
     const kept=up.params.values.filter(value=>value.trim());
+    // A cell listing several values stays whole: the cells that list a kept value, or none left out.
+    if(up.params.separator){const sep=up.params.separator,want=new Set(kept),held=below[up.params.keyColumn];
+      return held?{...below,[up.params.keyColumn]:held.filter(cell=>cellValues(cell,sep).some(v=>want.has(v))!==!!up.params.leaveOut)}:below;}
     if(up.params.leaveOut){const out=new Set(kept),held=below[up.params.keyColumn];
       return held?{...below,[up.params.keyColumn]:held.filter(value=>!out.has(value))}:below;}
     return kept.length?{...below,[up.params.keyColumn]:kept}:below;
@@ -2715,7 +2718,7 @@ function renderInspector(){
         const text=(v:unknown)=>v==null?'':String(v);
         const numeric=p.range&&[p.range.from,p.range.to].every(x=>x===''||Number.isFinite(Number(x)));
         const kept=(v:unknown)=>{
-          if(!p.range)return p.leaveOut?!p.values.includes(text(v)):p.values.includes(text(v));
+          if(!p.range){const listed=cellValues(text(v),p.separator).some(x=>p.values.includes(x));return p.leaveOut?!listed:listed;}
           const x=text(v),{from,to}=p.range;
           if(numeric){const n=Number(x);return Number.isFinite(n)&&(from===''||n>=Number(from))&&(to===''||n<=Number(to));}
           return (from===''||x>=from)&&(to===''||x<=to);

@@ -587,8 +587,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      name spell checker and ISO 2 and ISO 3 country code mapper"*): a Countries source in Tabular data from
      ontology/country-names.json with former names added (Burma, Swaziland, none there today), joined by Relate's
      spelling match, adding iso2, iso3 and the standard name; a bucket that is no country (HQ, Africa CDC) not found, never
-     guessed; then a map of tasks by country through Join areas. (f) **A cell naming several values as one row each**
-     (Assigned to holds several people): no step does it today. (g) **Staff in post as the denominator** (*"Some of the
+     guessed; then a map of tasks by country through Join areas. *Countries tab done 2026-12-08 (Tabular data 0.28.0); workflow 7 built (Relate allowing for spelling: Domincan Republic and Cote d'Ivoire matched; map waits on Study area's world's countries, chosen by the practitioner).* Open: a former name (Burma) has no source, and Relate offers a choice only for an ambiguous name, never for one not found, so Burma cannot be given Myanmar in the step; Relate brings one column, so iso2 and iso3 need two Relate steps. (f) **A cell naming several values as one row each**
+     (Assigned to holds several people): no step does it today. *Select rows by one value in such a cell done 2026-12-08 (Select rows 0.7.0), for one person's summaries; one row each, for counts across every person, still open.* (g) **Staff in post as the denominator** (*"Some of the
      staff from this team have already left so the output should reflect the decreasing denominator"*, then *"Yes that's
      the indicator"*): tasks per staff member in post in each month, Rate with tasks over staff in post; staff in post
      counted from a roster the practitioner gives (name, joined, left), each person counted in every month their span

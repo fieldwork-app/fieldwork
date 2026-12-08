@@ -14,6 +14,7 @@ import {fetchOrDeviceCopy,tablesInArchive,archiveEntry,asFile,type RemoteTableSo
 import {contentHash} from './project-files.js';
 import {dictionarySheets} from './columns-dialog.js';
 import censusCatalogue from '../examples/census-tables/catalogue.json';
+import {countryTableCsv,COUNTRY_TABLE_PROVENANCE} from './country-table.js';
 import {GAUGES,GAUGES_RAW,gaugeChoices,wireGauges} from './tide-gauges-ui.js';
 import {dhis2Markup,wireDhis2} from './dhis2-tab.js';
 import {guessMapping,readDictionary,proposeFrom,checkDictionary,sameNames,fileRows,type TableDictionary,type DictionaryCheck,type ColumnDeclarations} from './column-metadata.js';
@@ -220,6 +221,7 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
     +'<button type="button" role="tab" id="table-tab-census" data-table-tab="census" aria-controls="table-census-part">Census tables</button>'
     +'<button type="button" role="tab" id="table-tab-gauges" data-table-tab="gauges" aria-controls="table-gauges-part">Tide gauges</button>'
     +'<button type="button" role="tab" id="table-tab-dhis2" data-table-tab="dhis2" aria-controls="table-dhis2-part">DHIS2</button>'
+    +'<button type="button" role="tab" id="table-tab-countries" data-table-tab="countries" aria-controls="table-countries-part">Countries</button>'
     // A SHORT TABLE NOBODY PUBLISHED (2026-11-23). The practitioner, composing a species list to join against a larger
     // table: *"What if we make the CSV editor a free text so I can type columns and rows?"* and *"The free text CSV is
     // for creating short tables anyway so it need not be complicated."* Every other tab fetches from somewhere, so a
@@ -264,6 +266,13 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
     +'<section id="table-gauges-part" role="tabpanel" aria-labelledby="table-tab-gauges" hidden>'+gaugeChoices(esc)+'<p id="table-gauges-says" class="muted" role="status"></p></section>'
     // A DHIS2 SERVER'S ANALYTICS, with a token from Credentials.
     +'<section id="table-dhis2-part" role="tabpanel" aria-labelledby="table-tab-dhis2" hidden>'+dhis2Markup(esc)+'</section>'
+    // THE WORLD'S COUNTRIES (2026-12-08): Fieldwork's own country table, read here so a column of country names can be
+    // related to it, allowing for spelling, and given each country's ISO codes. Nothing is fetched.
+    +'<section id="table-countries-part" role="tabpanel" aria-labelledby="table-tab-countries" hidden>'
+    +'<p>Every country, one row for each name a source gives it: <strong>name</strong>, <strong>iso3</strong>, '
+    +'<strong>iso2</strong>, and <strong>named_by</strong>, the sources that write it so (geoBoundaries, Natural Earth, UN M49). '
+    +'Relate a column of country names to it, allowing for spelling, to bring each country\u2019s codes.</p>'
+    +'<p><button type="button" class="button" id="table-countries-use">Use the countries table</button></p></section>'
     +'<label class="field-label" for="table-shape">Shape of the file</label><select id="table-shape">'
     +'<option value="wide">Wide \u00b7 one row per subject, a column per variable</option>'
     +'<option value="long">Long \u00b7 one row per observation, one value column</option></select>'
@@ -922,6 +931,9 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
       // LONG, AS DHIS2 GIVES IT: one row per data, period and unit, its value in "value". A year read as a period is not a
       // variable, which the wide default would have made it.
       shapeSelect.value='long';applyShape();}},fail);
+  q<HTMLButtonElement>('#table-countries-use').onclick=async()=>{remote=undefined;sheet=undefined;dropCensusDictionary();
+    serviceProvenance={...COUNTRY_TABLE_PROVENANCE};
+    await load(new File([countryTableCsv()],'countries.csv',{type:'text/csv'}),false);};
   // ANOTHER SHEET of the same workbook is read as a fresh file would be, keys and all.
   sheetSelect.onchange=()=>{sheet=sheets?.find(s=>s.name===sheetSelect.value);if(file)void load(file,!!remote);};
   const load=async(chosen:File|undefined,fetched:boolean)=>{

@@ -12,6 +12,12 @@ shown in a local build is not a claim that it has been published.
 - **Staff in post each month.** Cases by period counts a record in every period it spans, from its date to an end
   column, a blank end running to a date you state. A staff list then gives the staff in post each month, the
   denominator for a team's work as people leave (Cases by period 0.12.0).
+- **One person's rows, where a cell lists several people.** Select rows reads a cell such as `Ana, Ben` as two values
+  when told the separator, so ticking one person keeps every task assigned to them, alone or with others (Select rows
+  by value 0.7.0).
+- **Country names and codes.** Tabular data's new **Countries** tab reads the world's countries as a table: each
+  name a source gives a country, with its ISO 3166-1 alpha-3 and alpha-2 codes. Relate a column of country names to it,
+  allowing for spelling, to bring each name's codes (Tabular data 0.28.0).
 
 ## 0.220.0 — 2026-12-08
 
