@@ -10,6 +10,8 @@ shown in a local build is not a claim that it has been published.
   the 9,999 works it lists, and a DOI from PubMed keeps no trailing full stop (Find literature 0.6.0). An interval chart
   no longer says bars past its line are coloured (Chart 0.30.0). The network's recorded specification names only the
   data sets that held tables (Network 0.2.1).
+- **An imported workflow is fitted whole.** A workflow imported while the opening one was still being fitted could be
+  framed on its first step alone, at the largest zoom, with the rest under the Inspector. Found by Verify on WebKit.
 - **One key for a map in panels.** A map in panels printed a second key under the panels' own, with paler colours and
   naming observations the panels do not draw. The figure has one key now (Map 0.55.2).
 - **Arrows and room for names in an arc diagram, and a smaller network picture.** A directed network's arcs now end in an arrow on their target. Names
