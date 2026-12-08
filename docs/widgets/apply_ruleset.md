@@ -12,8 +12,8 @@ rule matched keeps no conclusion, and the run says how many.
 
 ## What you connect
 
-**Records**: a table, points or polygons. Choose which under *Records arrive as*, in **Configure…**, then the step that
-feeds it under *Inputs*. A table imported **wide**, one row per subject and a column per variable,
+**Records**: a table, points or polygons. Connect them to the step's records port on the canvas; what you connect sets
+which. Where a published ruleset is chosen, it takes the records it declares. A table imported **wide**, one row per subject and a column per variable,
 is read that way: one record per subject, its columns as the file named them. It gives back the same records with the
 new columns.
 
@@ -398,6 +398,12 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 
 ## History
+
+### 2026-12-08 · The records follow what is connected (0.21.0)
+
+A new step has its records port. Points, a table or polygons connected to it set what the records are; **Records arrive
+as** is no longer asked in the rules dialog, which says what arrives and from which step. Where the kind changes, a
+step after it that cannot take the new output is disconnected.
 
 ### 2026-12-08 · Parts of a date (0.20.0)
 

@@ -173,7 +173,8 @@ function authorRulesOn(kit:RulesetKit,nodeId:string,label:string){
     const target=getNode(w,nodeId,'apply_ruleset');
     const held=target.params.ruleset;
     target.params.ruleset={id:WRITTEN_IN_WORKFLOW,version:'1.0.0',title:'Rules written in this workflow',
-      inputs:held?.inputs??[['subjects','points']],output:held?.output??'points'};
+      // WHAT IS CONNECTED, or what was, decides (0.221): a table where nothing has been.
+      inputs:held?.inputs??[['subjects',target.params.records??'table']],output:held?.output??target.params.records??'table'};
     target.params.parameters={};
     // A RULESET THAT READS COLUMNS CARRIES OVER; one that works its facts out for itself does
     // not. The refusal to copy was right for the four bespoke fact generators -- the rules would
@@ -312,7 +313,8 @@ async function openAuthoredRules(kit:RulesetKit,nodeId:string){
       samples:[...new Set((preview?.records??[]).map(r=>r.properties[c.attribute]).filter(v=>v!==null&&v!==undefined&&v!=='').map(String))].slice(0,3)}))}:undefined;
   const edited=await openRuleEditor(authored.fields.length?authored:{...authored,fields:candidates as never},esc,{settingValues:node.params.parameters,preview,
     unitIri:unitIriFor,candidates:candidates as never,...(arriving?{arriving}:{}),step:node.params.label||kit.title('apply_ruleset'),
-    ...(was==='points'||was==='table'||was==='polygons'?{recordsKind:was}:{})});
+    ...(was==='points'||was==='table'||was==='polygons'?{recordsKind:was}:{}),
+    ...(from?{recordsFrom:String(from.params.label||kit.title(from.type))}:{})});
   if(!edited)return;
   kit.change(w=>{
     const step=getNode(w,nodeId,'apply_ruleset'),held=step.params.authored!;
@@ -320,11 +322,6 @@ async function openAuthoredRules(kit:RulesetKit,nodeId:string){
     if(edited.order)held.order=edited.order;else delete held.order;
     if(edited.otherwise.length)held.otherwise=edited.otherwise;else delete held.otherwise;
     held.parameters=edited.parameters as never;step.params.parameters=edited.values;
-    // HOW THE RECORDS ARRIVE decides the ports, so a change disconnects what was wired to the old ones; Undo restores it.
-    if(edited.recordsKind&&step.params.ruleset&&edited.recordsKind!==was){
-      step.params.ruleset={...step.params.ruleset,inputs:[['subjects',edited.recordsKind]],output:edited.recordsKind};
-      w.edges=w.edges.filter(e=>e.to!==nodeId&&e.from!==nodeId);
-    }
   });
 }
 

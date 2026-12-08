@@ -164,6 +164,8 @@ export interface EditorOptions extends Partial<ReviewOptions> {
   /** THE STEP'S OWN SETTINGS, moved here from the Inspector (experiment 186): how the records arrive, and the columns
    *  the connected records carry, offered where none is declared yet. */
   recordsKind?:'points'|'table'|'polygons';
+  /** The step the records come from, where one is connected: what they are is said, not asked (0.221). */
+  recordsFrom?:string;
   candidates?:Field[];
   /** THE COLUMNS ARRIVING ON THE INPUT, with samples, and the step they come from (2026-11-21): checked against the fields. */
   arriving?:ArrivingColumns;
@@ -174,6 +176,7 @@ export interface EditorOptions extends Partial<ReviewOptions> {
 /** Rows a preview draws. The counts are of every record; this is how many are drawn, a display choice, not a cap on
  *  the data. Not measured: the number of rows a person can read in a dialog, or draw on every keystroke, is open. */
 export const PREVIEW_ROWS=50;
+const RECORDS_WORDS={points:'points',table:'a table',polygons:'polygons'} as const;
 
 /** THE COLUMNS RULES WRITE BY COMPUTING, named as After heads them. */
 export const computedColumnsOf=(rules:Authored['rules'])=>rules.flatMap(rule=>rule.then.filter(c=>isComputed(c)||isWrittenDateTime(c)||isDatePart(c))
@@ -480,9 +483,11 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
 
     // THE COLUMNS THE RULES READ, their kind and unit, as the Inspector listed them before (experiment 186).
     const fieldsMarkup=()=>`<section class="rule-order"><h3>Records and columns</h3>`
-      +`<div class="rule-condition"><label class="field-label" for="ruleset-records">Records arrive as</label>`
-      +`<select id="ruleset-records">`+([['points','Points'],['table','A table'],['polygons','Polygons']] as const)
-        .map(([v,w])=>`<option value="${v}" ${recordsKind===v?'selected':''}>${w}</option>`).join('')+`</select></div>`
+      // WHAT THE RECORDS ARE IS SAID, NOT ASKED (0.221; the practitioner, 2026-12-07: "it still needs a manual
+      // identification of its input"): the connection sets it on the canvas.
+      +`<p class="description" id="ruleset-records">`+(options?.recordsFrom
+        ?`Records arrive as ${esc(RECORDS_WORDS[recordsKind??'table'])}, from ${esc(options.recordsFrom)}.`
+        :'Records arrive as what is connected: points, a table or polygons. Connect them on the canvas.')+`</p>`
       +(fields.length
         ?`<table class="inspector-table"><thead><tr><th>Column</th><th>Kind</th><th>Unit</th></tr></thead><tbody>`
           +fields.map((f,i)=>`<tr><td>${esc(f.attribute)}</td><td><select data-field-kind="${i}" aria-label="Kind of ${esc(f.attribute)}">`
@@ -750,8 +755,6 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
       if(view==='json')return;
       // A PUBLISHED RULESET is read, not written: the frame disables every control (readOnly).
       if(review)return;
-      root.querySelector<HTMLSelectElement>('#ruleset-records')?.addEventListener('change',e=>{
-        recordsKind=(e.target as HTMLSelectElement).value as typeof recordsKind;render();});
       root.querySelector<HTMLButtonElement>('#use-columns')?.addEventListener('click',()=>{
         fields=structuredClone(options?.candidates??[]);render();});
       root.querySelectorAll<HTMLSelectElement>('[data-field-kind]').forEach(el=>el.addEventListener('change',()=>{

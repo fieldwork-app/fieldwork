@@ -94,7 +94,6 @@ const syndromes=async(page,table)=>{
   await page.locator('#configure-step').click();
   await page.locator('#ruleset-config #ruleset-choice').selectOption('authored');
   await page.locator('#ruleset-config #config-apply').click();
-  await page.locator('#rule-editor #ruleset-records').selectOption('table');
   await page.locator('#rule-editor #config-apply').click();await expect(page.locator('#rule-editor')).toBeHidden();
   await tidy(page);await wire(page,table,rules,'subjects');
   await open(page,rules);await page.locator('#configure-step').click();

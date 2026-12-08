@@ -2,7 +2,7 @@
 import {withObjectUrls,releaseObjectUrls,objectUrlsIn} from './object-urls.js';
 import './kernel.js';
 import {metresEast} from './earth.js';
-import {MAX_GROUND_LAYERS,groundPort,isGroundPort,linesPort} from './core.js';
+import {MAX_GROUND_LAYERS,groundPort,isGroundPort,linesPort,rulesetTakesRecords,followConnectedRecords} from './core.js';
 import {escapeHtml as esc} from './html-escape.js';
 import {noteImageDigest,noteImageFigure,noteImageKey,readNoteImagePayload,type NoteImage} from './note-image.js';
 import {openChangelog} from './changelog-ui.js';
@@ -1388,6 +1388,8 @@ function layerPortFor(w:Workflow,source:WorkflowNode,target:WorkflowNode<'map_ou
  *  of one kind with one job (points and points_2, area and area2) are one choice, filled in order. */
 function inputFor(w:Workflow,source:WorkflowNode,target:WorkflowNode):{port?:string;choices?:string[]}{
   const kind=outputOf(source);
+  // APPLY RULESET'S RECORDS take points, a table or polygons, whichever its port now says (0.221).
+  if(rulesetTakesRecords(target,'subjects',kind))return w.edges.some(e=>e.to===target.id&&e.port==='subjects')?{}:{port:'subjects'};
   const fits=[...new Set(nodeInputs(target).filter(([,type])=>portAccepts(type,kind)).map(([port])=>shownPort(target.type,port)))];
   if(!fits.length)return {};
   const taken=new Set(w.edges.filter(e=>e.to===target.id).map(e=>shownPort(target.type,e.port)));
@@ -1488,6 +1490,10 @@ function setConnection(w:Workflow,from:string|null,to:string,port:string){
     if(has('files'))node.params.source='satellite-files';else if(has('raster'))node.params.source='raster';
     if(has('areas')||has('area'))node.params.over='areas';else if(has('points'))node.params.over='points';
   }
+  // APPLY RULESET'S RECORDS follow what is connected (0.221): points, a table or polygons, where no published ruleset
+  // declares its input. What took the step's old output and cannot take the new one is disconnected.
+  if(from&&target){const source=w.nodes.find(n=>n.id===from);
+    if(source&&rulesetTakesRecords(target,port,outputOf(source)))followConnectedRecords(w,to,outputOf(source));}
   if(from)w.edges.push({id:`e-${Date.now()}`,from,to,port});
   if(from&&port==='area'&&target?.type==='clip_raster'&&!target.params.cutline){
     try{const {boundary,node}=previewArea(w,to),geometry=boundary.type==='MultiPolygon'&&boundary.coordinates.length===1?{type:'Polygon' as const,coordinates:boundary.coordinates[0]}:boundary;target.params.cutline={geometry:structuredClone(validateDrawnGeometry(geometry)),selectionMode:node.params.source==='drawn'?node.params.selectionMode:'polygon'};}catch{/* An unfinished or complex boundary remains linked until a supported cutline is applied. */}
@@ -4821,6 +4827,7 @@ function validConnection(c:Connection|Edge){const a=workflow.nodes.find(n=>n.id=
     return nodeInputs(b).some(([,type])=>portAccepts(type,outputOf(a)))||(b.type==='table_output'&&portAccepts('table',outputOf(a)));
   // EVERY OTHER WIDGET'S BLANK PORT takes whatever one of its inputs takes (0.204.0).
   if(c.targetHandle==='layer'){const bound=inputFor(workflow,a,b);return !!bound.port||!!bound.choices;}
+  if(rulesetTakesRecords(b,c.targetHandle,outputOf(a)))return true;
   return portAccepts(nodeInputs(b).find(([p])=>p===c.targetHandle)?.[1],outputOf(a));}
 // DELETE REMOVES THE SELECTED CONNECTION, by the application (0.155.0 CI, Chromium; one run in five by hand at four
 // workers): the connection was selected and said so in the Inspector, and the canvas library, whose own selection did not

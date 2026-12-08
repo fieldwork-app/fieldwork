@@ -578,7 +578,6 @@ test('MERS-CoV, South Korea, 2015: each case’s detection and notification agai
   await page.locator(`.react-flow__node[data-id="${rules}"]`).click();await page.locator('#configure-step').click();
   await page.locator('#ruleset-config #ruleset-choice').selectOption('authored');
   await page.locator('#ruleset-config #config-apply').click();
-  await page.locator('#rule-editor #ruleset-records').selectOption('table');
   await page.locator('#rule-editor #config-apply').click();await expect(page.locator('#rule-editor')).toBeHidden();
   await tidy(page);await wire(page,timed,rules,'subjects');
   await page.locator(`.react-flow__node[data-id="${rules}"]`).click();await page.locator('#configure-step').click();
