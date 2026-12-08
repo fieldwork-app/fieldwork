@@ -614,7 +614,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      misses every study without a free full text ([245](docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md)).
      *Built 2026-12-07 (Find literature 0.6.0).* **A
      review that pools HIV drug resistance** ([245](docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md), asked
-     2026-12-07, an HIV program scientist's four questions): the pooling step needs its admission review before any code;
+     2026-12-07, an HIV program scientist's four questions): the pooling step needs its admission review before any code
+     (*review written 2026-12-08, in 245: which model comes first is the practitioner's decision*);
      the widget gaps it found, not yet scheduled: an interval for a proportion in Rate with a denominator; a second
      reviewer and their agreement in Appraise works; the PRISMA flow diagram in Appraisal summaries; a forest plot and the
      line at a value on an interval chart in Chart; reading a database's export in Find literature; a span matched to the
