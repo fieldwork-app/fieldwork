@@ -77,7 +77,8 @@ threshold can be changed without rewriting a rule.
 under *Records and columns*. **A date** is written year-month-day; one date minus another gives **days**, said as the new
 column's unit: a serial interval, or the days from onset to report. A date is not added to, multiplied, or compared with
 a number, and a day that does not exist, such as 1861-02-30, is reported unreadable rather than moved into March. A file that stores counts as text, "34", offers them as a category: say they are a number, and
-the text is reported unreadable at the run, where **Data quality** can read it as numbers.
+the text is reported unreadable at the run. The step's warning, and **Data quality** on the step the records come
+from, offer **Read N values as numbers**. The file is not changed, and Undo takes it back.
 
 **A date and time.** A column can be read as a date and time, written `1940-04-19T00:30`. Where a line list writes the
 date and the time apart, and not in that form, a rule puts them together: choose **a date and time** as the
@@ -398,6 +399,11 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 
 ## History
+
+### 2026-12-08 · Read numbers written as text, from the warning (0.22.1)
+
+Where a run could not read numbers written as text, its warning offers **Read N values as numbers**, as **Data
+quality** does on the step the records come from.
 
 ### 2026-12-08 · Fixes from the audit (0.22.0)
 

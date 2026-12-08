@@ -205,9 +205,10 @@ What the tests do not establish:
 
 - **The table contract on the direct path (ruleset-10).** The check is now made. No shipped ruleset that is evaluated
   directly declares a contract, so no test fails without it.
-- **Text numerals (ruleset-9, second half).** Not changed. The rules read only typed numbers, so a count written "3" is
-  unreadable. Worked example D teaches exactly that, from Snow's damaged copies (2026-10-16). The JSON check says the
-  opposite: text numerals are numbers. One of the two must change, and which one is the practitioner's call.
+- **Text numerals (ruleset-9, second half).** Decided by the practitioner, 2026-12-08: alert, and offer to read them
+  as numbers. The rules still read only typed numbers, so worked example D's lesson stands. The offer already existed
+  on Point data's Data quality tab (experiment 117); the step's warning now offers it too (Apply ruleset 0.22.1), and
+  the JSON check's comment no longer says text numerals are numbers to the run.
 
 Two tests changed what they expect:
 

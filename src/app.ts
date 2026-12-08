@@ -1567,7 +1567,8 @@ function alertText(alert:NonNullable<ReturnType<typeof nodeAlert>>){
   if(alert.unconnected.length||alert.offNetwork.length)
     said.push('Raise the snap limit or the travel time on this widget, extend the street network where it stops short, or accept what is listed and say so in what you publish.');
   if(alert.dataIssues?.length)
-    said.push('Correct the column at its source, bind it to a kind the values actually are, or accept the count below and say in what you publish how many records it covers.');
+    said.push('Correct the column at its source, bind it to a kind the values actually are, or accept the count below and say in what you publish how many records it covers.'
+      +(offersFor(alert)?' Where the values are numbers written as text, they can be read as numbers below.':''));
   return said.join(' ');
 }
 /** Site, what happened to it, and the distance that decided it. One table, because a practitioner
@@ -1586,15 +1587,42 @@ function alertRows(alert:NonNullable<ReturnType<typeof nodeAlert>>){
 }
 /** WHAT A RUN FOUND ON A STEP, IN FULL: the advice and every row, in the standard frame with one Close, wide enough that no
  *  column is cut off. Headed by what the rows are: columns the rules read, fields not declared, or sites. */
+/** THE REPAIRS A RUN'S FINDING CAN BE OFFERED (2026-12-08): for each column it could not read, the step its records come
+ *  from, if that step holds them (Point data), and how many of the values would read as the kind the rules declare. The
+ *  same declared repair as the Data quality tab (experiment 117), offered where the finding is said. */
+function repairsOffered(n:WorkflowNode,alert:NonNullable<ReturnType<typeof nodeAlert>>):{source:string;column:string;to:'number'|'boolean'|'term';count:number}[]{
+  const out:{source:string;column:string;to:'number'|'boolean'|'term';count:number}[]=[];
+  for(const issue of alert.dataIssues??[]){
+    if(issue.why!=='unreadable')continue;
+    for(const edge of workflow.edges.filter(e=>e.to===n.id)){
+      const source=workflow.nodes.find(x=>x.id===edge.from);
+      const held=source?.params as {data?:{features?:{properties?:Record<string,unknown>}[]};repairs?:ColumnRepair[]}|undefined;
+      if(!source||!held?.data?.features?.length)continue;
+      const to=declaredKinds(workflow,source.id)[issue.field];
+      if(to!=='number'&&to!=='boolean'&&to!=='term')continue;
+      const {outcome}=castColumn(applyRepairs(held.data.features,held.repairs??[]).map(f=>f.properties?.[issue.field]),to);
+      if(outcome.cast)out.push({source:source.id,column:issue.field,to,count:outcome.cast});
+    }
+  }
+  return out;
+}
+const offersFor=(alert:NonNullable<ReturnType<typeof nodeAlert>>)=>{const n=workflow.nodes.find(x=>x.id===alert.nodeId);return !!n&&repairsOffered(n,alert).length>0;};
 function openAlertDialog(n:WorkflowNode,alert:NonNullable<ReturnType<typeof nodeAlert>>,issuesOnly:boolean,gapsOnly:boolean){
   const sitesOnly=!alert.dataIssues?.length&&!alert.gaps?.length;
+  const offers=repairsOffered(n,alert);
   const [first,third]=issuesOnly?['Column','What it means']:gapsOnly?['Field','What is missing']:sitesOnly?['Site','Distance']:['Column, field or site','Detail'];
   const heading=issuesOnly?'Read as not recorded':gapsOnly?'Not declared':'Out of bounds';
   openConfigDialog<Record<string,never>>({id:'alert-dialog',widget:heading,step:n.params.label||TYPES[n.type].title,draft:{},readOnly:true,wide:true,report:true,
     sections:()=>({settings:`<p><strong>${esc(alertHeadline(alert))}</strong></p><p>${esc(alertText(alert))}</p>`
       +`<table class="alert-table"><thead><tr><th>${first}</th><th>What happened</th><th>${third}</th></tr></thead><tbody>`
-      +alertRows(alert).map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.outcome)}</td><td>${esc(r.detail)}</td></tr>`).join('')+`</tbody></table>`}),
-    wire:()=>{},apply:()=>{}},esc);
+      +alertRows(alert).map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.outcome)}</td><td>${esc(r.detail)}</td></tr>`).join('')+`</tbody></table>`
+      +(offers.length?`<div class="inspector-actions">`+offers.map(o=>`<button class="button" data-repair="${esc(o.column)}" data-source="${esc(o.source)}" data-to="${o.to}">`
+        +`Read ${o.count} value${o.count===1?'':'s'} as ${o.to}s</button>`).join('')+`</div>`
+        +`<p class="description">Read on ${esc(offers.map(o=>workflow.nodes.find(x=>x.id===o.source)?.params.label||'the step they come from').filter((v,i,a)=>a.indexOf(v)===i).join(', '))}. The file is not changed, and Undo takes it back.</p>`:'')}),
+    wire:root=>{root.querySelectorAll<HTMLButtonElement>('[data-repair]').forEach(button=>{button.onclick=()=>{
+      const {repair,source,to}=button.dataset;
+      root.closest('dialog')?.querySelector<HTMLButtonElement>('#config-cancel')?.click();
+      repairColumn(source!,repair!,to as 'number'|'boolean'|'term');};});},apply:()=>{}},esc);
 }
 function alertHeadline(alert:NonNullable<ReturnType<typeof nodeAlert>>){
   const parts=[];

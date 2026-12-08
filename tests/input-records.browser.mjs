@@ -123,7 +123,23 @@ test('records the rules cannot read are surfaced, and the notice can be read and
   // Advice that fits what was found: the catchment advice used to be appended to every alert.
   await expect(alert).toContainText('Correct the column at its source');
   await expect(alert).not.toContainText('street network');
-  await alert.locator('#config-cancel').click();
+  // THE OFFER, where the finding is (the practitioner, 2026-12-08: "For numbers written as text, don't we alert and offer
+  // to transform?"). It was on Point data's Data quality tab only. The same declared repair, on the step the values
+  // come from: the file is untouched, and Undo or Remove takes it back.
+  const offer=alert.locator('[data-repair="DEATHS"]');
+  await expect(offer).toHaveText('Read 63 values as numbers');
+  await offer.click();
+  await expect(alert).toHaveCount(0);
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="text-building"]').click();
+  await expect(page.locator('#alert-details')).toHaveCount(0);
+  await page.keyboard.press('ControlOrMeta+z');
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="text-building"]').click();
 
   // The other step reports the other problem, in its own terms.
   await page.locator('[data-view="workflow"]').click();
