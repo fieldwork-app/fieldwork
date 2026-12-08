@@ -19,7 +19,7 @@ test('Total within groups: six sections, the settings in Configure…, and each 
   await expect(page.locator('#node-library')).toBeVisible({timeout:45000});
   await page.locator('#workflow-file').setInputFiles({name:'w.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(workflow))});
   await page.locator('.react-flow__node[data-id="g"]').click();
-  for(const section of ['name','inputs','settings','result'])
+  for(const section of ['label','inputs','settings','result'])
     await expect(page.locator(`[data-standard-section="${section}"]`)).toBeVisible();
   await expect(page.locator('.inspector .standard-sentence')).toContainText('Choose the key columns to keep');
   await page.locator('#configure-step').click();

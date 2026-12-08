@@ -1,6 +1,6 @@
 # Deduplicate records
 
-_Created 2026-10-21 · Updated 2026-12-06_
+_Created 2026-10-21 · Updated 2026-12-07_
 
 **A comparison.** It finds records that are the same thing entered more than once: rows of one table, such as the
 works a literature search returns, or points from two or more sources that are the same place. It merges the pairs
@@ -51,7 +51,7 @@ nothing to compare with, so two is the floor rather than the shape; use **Add po
 
 ## How to use it
 
-The step's panel holds its **Name**, its **Inputs**, one sentence saying what it compares, and **Configure…**. After a
+The step's panel holds its **Label**, its **Inputs**, one sentence saying what it compares, and **Configure…**. After a
 run, **Result** says what it found: the pairs counted, the records merged away, and **Review pairs** where some wait
 for you. Under that, **Manual**, **Evidence** and **Version**, then **Duplicate** and **Remove**.
 

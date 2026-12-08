@@ -136,18 +136,18 @@ that does not can be rebuilt only by copying this file.
 | Example | Nodes | Carry data | Declare a source | Data with no source | Drawn extents | Attached widgets |
 | --- | ---: | ---: | ---: | --- | ---: | --- |
 | `snow-deaths` | 5 | 3 | 2 | — | 1 | — |
-| `snow-curve` | 3 | 1 | 0 | **1** — dates (table_input) | — | — |
+| `snow-curve` | 3 | 1 | 1 | — | — | — |
 | `snow-voronoi` | 9 | 3 | 2 | — | 1 | — |
-| `snow-isochrone` | 12 | 5 | 3 | **1** — context-pumps (point_input) | 1 | — |
+| `snow-isochrone` | 12 | 5 | 4 | — | 1 | — |
 | `snow-geoprivacy` | 19 | 3 | 2 | — | 1 | — |
 | `snow-extent` | 4 | 2 | 2 | — | — | — |
 | `hagelloch` | 8 | 2 | 1 | — | 1 | — |
 | `hagelloch-chains` | 13 | 2 | 1 | — | 1 | — |
-| `hagelloch-cluster` | 10 | 3 | 1 | **1** — sheet (map_image_input) | 1 | — |
-| `hagelloch-sheet` | 4 | 3 | 1 | **1** — sheet (map_image_input) | 1 | — |
+| `hagelloch-cluster` | 10 | 3 | 2 | — | 1 | — |
+| `hagelloch-sheet` | 4 | 3 | 2 | — | 1 | — |
 | `hagelloch-people` | 8 | 1 | 1 | — | — | — |
 
-Across the shipped examples, **4 nodes carry data and declare no source**. That is the list a from-scratch rebuild would have to copy rather than fetch. A further 8 study areas carry a drawn geometry with no declared source; those are redrawn rather than fetched, which the sized-box control makes an entry rather than a tracing.
+Across the shipped examples, **0 nodes carry data and declare no source**. That is the list a from-scratch rebuild would have to copy rather than fetch. A further 8 study areas carry a drawn geometry with no declared source; those are redrawn rather than fetched, which the sized-box control makes an entry rather than a tracing.
 
 ### What this cannot establish
 
@@ -176,15 +176,15 @@ different things: an example can be four nodes and complete, or eighteen and not
 | --- | ---: | ---: | --- |
 | `snow-geoprivacy` | 19 | 2 / 4 | published files, rebuilt from scratch |
 | `hagelloch-chains` | 13 | 2 / 4 | published files, rebuilt from scratch |
+| `snow-isochrone` | 12 | 2 / 4 | published files, rebuilt from scratch |
+| `hagelloch-cluster` | 10 | 2 / 4 | published files, rebuilt from scratch |
 | `snow-voronoi` | 9 | 2 / 4 | published files, rebuilt from scratch |
 | `hagelloch` | 8 | 2 / 4 | published files, rebuilt from scratch |
 | `hagelloch-people` | 8 | 2 / 4 | published files, rebuilt from scratch |
 | `snow-deaths` | 5 | 2 / 4 | published files, rebuilt from scratch |
 | `snow-extent` | 4 | 2 / 4 | published files, rebuilt from scratch |
-| `snow-isochrone` | 12 | 1 / 4 | sources, published files, rebuilt from scratch |
-| `hagelloch-cluster` | 10 | 1 / 4 | sources, published files, rebuilt from scratch |
-| `hagelloch-sheet` | 4 | 1 / 4 | sources, published files, rebuilt from scratch |
-| `snow-curve` | 3 | 1 / 4 | sources, published files, rebuilt from scratch |
+| `hagelloch-sheet` | 4 | 2 / 4 | published files, rebuilt from scratch |
+| `snow-curve` | 3 | 2 / 4 | published files, rebuilt from scratch |
 | `south-london-1854` (pinned) | — | **3 / 4** | rebuilt from scratch: 1 of its 6 workflows |
 
 No shipped example meets more than two, and every one of them fails on published inputs for the
@@ -285,7 +285,7 @@ Generated from the numbers above, so a recommendation cannot outlive the gap tha
 Each says what was measured and what closing it would mean. None says whether it is worth
 doing: that is a decision with a cost, and this file measures.
 
-**R1. Give the 4 data-carrying nodes a declared source.** 4 shipped examples hold 4 nodes that carry data and name no origin: `snow-curve` (1), `snow-isochrone` (1), `hagelloch-cluster` (1), `hagelloch-sheet` (1). Closing it means either a `sourceInfo`/`provenance` block naming where the data came from, or a published file beside the example the way `geo/water-intakes.geojson` was written on 2026-10-29. Until then each is a payload a rebuild must copy rather than fetch.
+**R1. Every data-carrying node names its source.** Closed 2026-12-07 (0.220): no shipped example holds a node that carries data and names no origin. tests/examples-name-their-sources.test.mjs fails if one does.
 
 **R2. Ask D11 of the 9 widgets no workflow reaches.** `buffer_point`, `clip_points_to_area`, `clip_raster`, `fill_interior_gaps`, `map_terms_to_vocabulary`, `measure_area`, `point_grid`, `summarize_combined_area`, `travel_over_ground`. Not a retirement list: D11 asks whether a residual function remains that nothing else performs, and a widget may be unreached because no example poses its problem. The answer is per widget and this audit does not have it.
 

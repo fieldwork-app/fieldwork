@@ -438,7 +438,9 @@ line layer, taking it to be waiting for a download (repaired from a failing test
 first choice for `geo_repeat`, cannot be built outside a browser because its raster windows live in the browser's
 storage; and at half width a map's legend and source lines print smaller still than a chart's. Bunia's figure also
 carries two legends, swatches under its panels and a key of pale dots that do not match them, which is Map's and is
-open.
+open. Closed in 0.220 (Map 0.55.2, 2026-12-07): the second key was the one every map's figure is given, drawn for a map
+of travel times on one frame, with see-through bands, observations and sites; with panels it now gives none, and the
+panels' own key no longer names observations, which no panel draws.
 
 **Networks in the gallery, 2026-12-07.** The open-access example's two networks are figures 39 and 40 of the charts
 example, Fieldwork's only, as Vega-Lite's gallery has no network: the countries whose authors publish together (195
@@ -470,6 +472,11 @@ shape bent some links below the line, so each arc is drawn as a half-circle; a n
 axis expression would have grown with the nodes, so names come from a scale; and Results shrank the figure to its box,
 printing 14 px names at about 9, so it now keeps its size and scrolls. Not established: arcs carry no arrow, so a
 directed network's direction is read from the matrix or the canvas; two names in the arc diagram can touch.
+Both closed in 0.220 (Network 0.2.1, 2026-12-07): each arc ends in an arrow on its target, and the names read downward
+under their dots, drawn most linked first where each keeps 4 px from the next. Turning them was the fix because a name
+along the line stays at its dot and Vega's label placement only hides one; it let two sit 0.74 px apart at 12 nodes. The co-authors' 5.0 MB was its links, each its own element; drawn as one
+path, a network of their size is 1.4 MB, measured on a synthetic network of 2,472 nodes and 26,007 links. The cost:
+links that cross no longer darken where they overlap.
 
 ## What would close it
 

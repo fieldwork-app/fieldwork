@@ -1615,7 +1615,7 @@ export const tableInspector:OwnInspector<'table_input'>={
     // SETTINGS AS EVERY STANDARD WIDGET'S (2026-11-12, the practitioner: "The Table input inspector configure button is not
     // standardized"): the sentence, where the table comes from, and Configure… last, primary. Fetching the rows is about
     // what the step holds, so Fetch the table is under Result, beside "Not fetched yet."
-    let html=kit.section('Name',kit.name('table-label',p.label||'Tabular data'))
+    let html=kit.section('Label',kit.name('table-label',p.label||'Tabular data'))
       +kit.section('Settings',`<p class="standard-sentence">${esc(tableSentence(p))}</p>`
       +(p.remote?`<p class="description" data-table-remote>From <a href="${esc(p.remote.url)}" rel="noopener" target="_blank">${esc(host)}</a>`
         +`${p.remote.entry?`, ${esc(p.remote.entry.split('/').at(-1)??'')}`:''}. The project keeps where it came from, not the rows.`

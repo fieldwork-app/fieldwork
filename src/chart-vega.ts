@@ -297,9 +297,10 @@ export function levelOf(given:ChartParams['level'],drawn:readonly number[]):{val
   return {value,name,text};
 }
 /** The line and its label, dashed, across the measured axis, its label at the far end. */
-function levelLayers(level:{value:number;text:string},axis:'x'|'y'){
+function levelLayers(level:{value:number;text:string},axis:'x'|'y',scale?:object){
   const values=[{level:level.value,text:level.text}];
-  const at={[axis]:{field:'level',type:'quantitative' as const}};
+  // ON THE CHART'S OWN SCALE where it has one set, a log scale and its domain on an interval chart.
+  const at={[axis]:{field:'level',type:'quantitative' as const,...(scale?{scale}:{})}};
   return [
     {data:{values},mark:{type:'rule' as const,color:FIGURE_ROLE.ink,strokeWidth:1.5,strokeDash:[6,3]},encoding:{...at,
       tooltip:[{field:'text',type:'nominal' as const,title:'Line'},{field:'level',type:'quantitative' as const,title:'At',format:',.4~r'}]}},
@@ -447,8 +448,12 @@ function intervalVegaSpec(chart:ChartSummary,params:ChartParams,context:{sourceI
       scale:{zero:false,nice:false,padding:24},axis:{values:values.map(v=>v.at as number),grid:false}}
     :{field:'at',type:'nominal' as const,sort:values.map(v=>v.label),title:params.xAxisTitle?.trim()||chart.categoryTitle||'Category',
       axis:{labelOverlap:'parity' as const,labelSeparation:2}};
-  // THE DOMAIN HOLDS EVERY LIMIT AND, FOR A RATIO, 1, so the line is never off the plot.
-  const all=values.flatMap(v=>[v.estimate,v.lower,v.upper]).filter((v):v is number=>typeof v==='number'&&Number.isFinite(v));
+  // A LINE AT A VALUE, OR AT THE MEAN OR MEDIAN OF THE ESTIMATES (0.220; experiment 245): a threshold across estimates
+  // drawn with their intervals. Not on a log scale at or below zero, where no such value has a place.
+  const given=levelOf(params.level,values.map(v=>v.estimate));
+  const level=given&&(!log||given.value>0)?given:undefined;
+  // THE DOMAIN HOLDS EVERY LIMIT, THE LINE AND, FOR A RATIO, 1, so no line is ever off the plot.
+  const all=[...values.flatMap(v=>[v.estimate,v.lower,v.upper]),...(level?[level.value]:[])].filter((v):v is number=>typeof v==='number'&&Number.isFinite(v));
   const lowestValue=lowest([...all,...(line?[1]:[])]),highestValue=highest([...all,...(line?[1]:[])]);
   const pad=log?Math.pow(highestValue/lowestValue,0.06):(highestValue-lowestValue)*0.06||Math.abs(highestValue)*0.06||1;
   const domain=log?[lowestValue/pad,highestValue*pad]:[lowestValue-pad,highestValue+pad];
@@ -477,6 +482,7 @@ function intervalVegaSpec(chart:ChartSummary,params:ChartParams,context:{sourceI
         encoding:{x,y:{...y,field:'lower'},y2:{field:'upper'},tooltip}},
       {data:{values},mark:{type:'point' as const,filled:true,size:90,color:FIGURE_ROLE.primary,opacity:1},
         encoding:{x,y:{...y,field:'estimate'},tooltip}},
+      ...(level?levelLayers(level,'y',y.scale):[]),
     ],
     config:{view:{stroke:null},font:FIGURE_TYPE.family,
       axis:{...TUFTE_AXIS,labelFontSize:FIGURE_TYPE.tick,titleFontSize:FIGURE_TYPE.axisTitle,

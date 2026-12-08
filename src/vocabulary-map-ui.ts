@@ -142,7 +142,7 @@ function openVocabularyConfig(kit:VocabularyKit,nodeId:string){
 export const vocabularyInspector:OwnInspector<'map_terms_to_vocabulary'>={
   markup:(n,kit)=>{
     const k=kit as VocabularyKit,esc=kit.esc,why=k.unfinished(n.id),method=k.method(n.id);
-    return kit.section('Name',kit.name('wd-label',n.params.label||k.title('map_terms_to_vocabulary')))
+    return kit.section('Label',kit.name('wd-label',n.params.label||k.title('map_terms_to_vocabulary')))
       +kit.section('Inputs',kit.inputs(n,{records:'Table'}))
       +kit.section('Settings',`<p class="standard-sentence">${esc(vocabularySentence(n))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')

@@ -56,8 +56,8 @@ await copyFile('node_modules/h5wasm/LICENSE.txt','vendor/h5wasm-0.10.3-LICENSE.t
 // TERRIO DECODES EVERY GEOTIFF (experiment 221): its core build, 16 MB (6.1 MB gzip), published and not precached. It is
 // fetched the first time a raster is read and kept in its own cache (src/terrio.ts), so a project without a raster never
 // downloads it and one with a raster works offline after its first read. Built here from the pinned package, not committed.
-await copyFile('node_modules/terrio-js/core/terrio_bg.wasm','vendor/terrio-core-0.9.0.wasm');
-for(const [name,as] of [['LICENSE','LICENSE.txt'],['NOTICE','NOTICE.txt'],['LICENSE-THIRD-PARTY.md','LICENSE-THIRD-PARTY.txt']])await copyFile(`node_modules/terrio-js/${name}`,`vendor/terrio-js-0.9.0-${as}`);
+await copyFile('node_modules/terrio-js/core/terrio_bg.wasm','vendor/terrio-core-0.11.0.wasm');
+for(const [name,as] of [['LICENSE','LICENSE.txt'],['NOTICE','NOTICE.txt'],['LICENSE-THIRD-PARTY.md','LICENSE-THIRD-PARTY.txt']])await copyFile(`node_modules/terrio-js/${name}`,`vendor/terrio-js-0.11.0-${as}`);
 
 await copyFile('examples/john-snow/NOTICE.txt','build/john-snow-NOTICE.txt');
 for(const [source,name] of [['vendor/licenses/jsts-LICENSE_EDLv1.txt','jsts-EDL-LICENSE.txt'],['vendor/licenses/jsts-LICENSE_EPLv1.txt','jsts-EPL-LICENSE.txt'],['vendor/licenses/jsts-license.txt','jsts-NOTICE.txt'],['node_modules/d3-geo/LICENSE','d3-geo-LICENSE.txt'],['node_modules/d3-array/LICENSE','d3-array-LICENSE.txt'],['node_modules/wkt-parser/LICENSE.md','wkt-parser-LICENSE.txt'],['node_modules/bignumber.js/LICENCE.md','bignumber-LICENSE.txt'],['node_modules/splaytree-ts/LICENSE','splaytree-ts-LICENSE.txt'],['node_modules/temml/LICENSE','temml-LICENSE.txt']])await copyFile(source,'build/'+name);
@@ -100,7 +100,7 @@ const assets=[...new Set([...staticAssets,...generated])].filter(a=>!ONLINE_ONLY
 // precached.
 // A WORKED EXAMPLE'S OWN FILES, offered in a dialog and fetched only when the person asks: published, not precached.
 // Found 2026-11-10 when Hagelloch's 1824 sheet answered 404 on Pages, for the reason above.
-const OFFERED=['./examples/hagelloch-1861/flurkarte-nw-iii-3-1824.jpg','./vendor/terrio-core-0.9.0.wasm'];
+const OFFERED=['./examples/hagelloch-1861/flurkarte-nw-iii-3-1824.jpg','./vendor/terrio-core-0.11.0.wasm'];
 const online=[...new Set([...generated.filter(a=>ONLINE_ONLY.test(a)),'./build/maplibre-gl-worker.mjs',...OFFERED])].sort();
 const hash=createHash('sha256');
 for(const asset of assets){hash.update(asset);hash.update(await readFile(asset==='./'?'index.html':asset));}

@@ -34,7 +34,7 @@ export function literatureSentence(n:WorkflowNode<'find_literature_for_terms'>):
 export const literatureInspector:OwnInspector<'find_literature_for_terms'>={
   markup:(n,kit)=>{
     const k=kit as LiteratureKit,esc=kit.esc,why=k.unfinished(n.id),method=k.method(n.id);
-    return kit.section('Name',kit.name('lit-label',n.params.label||k.title('find_literature_for_terms')))
+    return kit.section('Label',kit.name('lit-label',n.params.label||k.title('find_literature_for_terms')))
       +kit.section('Inputs',kit.inputs(n,{terms:'Table of search terms'}))
       +kit.section('Settings',`<p class="standard-sentence">${esc(literatureSentence(n))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')

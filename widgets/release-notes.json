@@ -143,36 +143,16 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.29.0",
+   "version": "0.30.0",
    "released": "2026-12-07",
    "changes": [
     {
-     "kind": "feature",
-     "description": "A line across the chart: at a value given, such as an alert threshold, or at the mean or median of the bars, dashed, with its label; the bars above it can be coloured, and a legend names both colours (experiment 244, the first gap family; Vega-Lite's layer_bar_annotations)."
-    },
-    {
-     "kind": "feature",
-     "description": "Shaded periods, each with its label, behind any chart over dates: bars, a curve, series together, stacked bars and panels, as many as wanted. Before, only panels could shade a period, one, with no label."
-    },
-    {
-     "kind": "feature",
-     "description": "A line through the values: a moving average over as many bars as given, trailing or centred, or the mean of each week, month or year, drawn over bars or a curve over dates and named at its end."
-    },
-    {
-     "kind": "changed",
-     "description": "No cap on the bars: a chart held at most 100, so six months of daily counts could not be one chart. 5,000 daily bars drew in 83 ms in Node (experiment 244). The bars' order now comes from the scale's domain: as a sort list, Vega-Lite overflowed the stack past about 1,000 bars."
+     "kind": "added",
+     "description": "A line across an estimate with its interval: at a value given, or at the mean or median of the estimates, labelled, its axis reaching it, on a ratio's log scale too where the value is above zero. Configure… offers it there in the estimates' words, without colouring bars, which an interval chart has none of."
     },
     {
      "kind": "fixed",
-     "description": "A weekly curve shows each week's date: under each bar the label was cut to \"Week beginning …\". The date goes under the bar and \"week beginning\" into the axis title; the tooltip and the table keep the whole label."
-    },
-    {
-     "kind": "fixed",
-     "description": "Draw names a series drawn as a heat map, dots or a range, and applying the dialog unchanged keeps it; one column left of a wide file is drawn as bars named by that column; a layer over a chart no longer re-sorts its bars; a series legend names each value in full."
-    },
-    {
-     "kind": "fixed",
-     "description": "Found in review of 0.219: stacked bars and series together over 2,000 periods are drawn, ordered by the scale's domain as single bars are; a marked date is drawn at its own bar when the bars are ordered by size; a line at a value below zero over bars that are not is inside the plot; a shaded period whose day is not a date is refused when a workflow is read, and not drawn, where it stopped panels being drawn; labels of periods down horizontal bars are set apart by where they sit, not by their length."
+     "description": "Its Settings sentence does not say the bars past the line are coloured when it draws estimates with their intervals, where there are no bars (found in review of 0.220)."
     }
    ],
    "breaking": false,
@@ -430,16 +410,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.55.1",
-   "released": "2026-12-06",
+   "version": "0.55.2",
+   "released": "2026-12-07",
    "changes": [
     {
      "kind": "fixed",
-     "description": "The interactive map opens as Manage layers says. A layer hidden there was drawn when it was in a group, and a hidden line layer was always drawn. A group starts switched on when any of its members is shown, and switching it on draws every member."
-    },
-    {
-     "kind": "fixed",
-     "description": "A layer's name is listed in the layer list as written. A name holding markup was read as markup."
+     "description": "A map in panels carries one key, the panels' own. Its still picture printed a second key under them, its travel times in pale see-through colours where the panels drew them opaque, and naming observations; the panels' key named observations too, which panels do not draw (experiment 244, Bunia's streets by source)."
     }
    ],
    "breaking": false,
@@ -615,12 +591,12 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "polygon_input": {
-   "version": "0.8.3",
-   "released": "2026-12-04",
+   "version": "0.8.4",
+   "released": "2026-12-07",
    "changes": [
     {
      "kind": "fixed",
-     "description": "Reading areas from an extract copied it before handing it to the worker, so it was held twice while it was read. It is handed over as it is. Each data block of an extract says how large it is uncompressed, and the format allows at most 32 MiB. A block that inflated past that was inflated whole, however far it went; the read now stops there and says the file is damaged."
+     "description": "On the standard Inspector: the panel opens with its Label section, no description line or learning links above it, and ends with Learn and record (Manual, Evidence, Version) in place of the older evidence and version blocks."
     }
    ],
    "breaking": false,
@@ -639,12 +615,16 @@
    "migrationFrom": []
   },
   "rate": {
-   "version": "0.6.3",
-   "released": "2026-12-04",
+   "version": "0.7.0",
+   "released": "2026-12-07",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
+     "kind": "added",
+     "description": "A 95% interval for each proportion, asked for in Configure…: exact (Clopper-Pearson) where the group's denominator is below 300, the Wilson score from 300, from the kernel's interval for a frequency. With it the table is one row per group and statistic, the proportion and its two limits, with the interval declared, so Chart draws each proportion with its whiskers. Refused for a ratio. The receipt records each group's limits, level and method. Off unless asked, so a workflow reading one rate per group is unchanged."
+    },
+    {
+     "kind": "fixed",
+     "description": "With an interval, a group without a reportable rate is left off the chart and counted in its caption; it was drawn as a point at zero, read as 0%, and pulled the mean and median line down (found in review of 0.220)."
     }
    ],
    "breaking": false,
@@ -948,12 +928,12 @@
    "migrationFrom": []
   },
   "study_design": {
-   "version": "0.8.1",
-   "released": "2026-12-04",
+   "version": "0.8.2",
+   "released": "2026-12-07",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A step that takes no input shows no Inputs heading."
+     "description": "On the standard Inspector, as 186 had recorded since 0.165.0 while the code did not: the panel opens with its Label section, no description line or learning links above it, and ends with Learn and record (Manual, Evidence, Version) in place of the older evidence and version blocks."
     }
    ],
    "breaking": false,
@@ -1105,16 +1085,24 @@
    "migrationFrom": []
   },
   "find_literature_for_terms": {
-   "version": "0.5.0",
-   "released": "2026-12-05",
+   "version": "0.6.0",
+   "released": "2026-12-07",
    "changes": [
     {
      "kind": "added",
-     "description": "Each work carries its venue type and work type as its source stated them, and which source that was: OpenAlex's venue type (journal, repository…) and work type (article, preprint, dataset…), Europe PMC's publication types. Nothing is guessed from a DOI prefix. A preprint from Europe PMC names its server as its venue."
+     "description": "PubMed is a fourth source, searched through NCBI's E-utilities as PubMed Central is: the IDs, then their summaries. A work keeps its PMID, its DOI from its article IDs or its elocationid, its PubMed Central ID where there is a copy there, and PubMed's publication types as its work type. PubMed's open-access filter, journal field and preprint type are its own spellings, each checked against what PubMed said it searched."
     },
     {
-     "kind": "changed",
-     "description": "A journal article OpenAlex placed in a repository takes its journal and ISSN from another of its locations that is a journal; issn_from says another location."
+     "kind": "added",
+     "description": "An NCBI key in Credentials (provider ncbi, https://eutils.ncbi.nlm.nih.gov) is used for PubMed and PubMed Central, summaries included, in the address as NCBI requires, and never in the request kept. With it the pause between requests is 110 ms rather than 350 ms. A keyed request NCBI does not answer is named as a key to check. Credentials checks the key against einfo, without and then with it."
+    },
+    {
+     "kind": "fixed",
+     "description": "The configuration note named Semantic Scholar, which left on 2026-11-30, and not PubMed Central."
+    },
+    {
+     "kind": "fixed",
+     "description": "PubMed lists 9,999 works of a search and is not asked for more; a DOI read from PubMed's elocationid leaves the sentence's full stop; a refused page of a list says how many works were listed before it; a workflow naming another source is told PubMed is searched too (found in review of 0.220)."
     }
    ],
    "breaking": false,
@@ -1169,24 +1157,24 @@
    "migrationFrom": []
   },
   "network_output": {
-   "version": "0.2.0",
+   "version": "0.2.1",
    "released": "2026-12-07",
    "changes": [
     {
-     "kind": "feature",
-     "description": "In the Notes, a draft and a gallery (experiment 244): a network writes its note, saying how many nodes and links it drew, and is drawn there from a Vega specification (src/network-vega.ts) that its receipt records as fw:rendererSpecification, its data named and not copied; names at 14 px placed by Vega, most linked first, where one fits. Before, it wrote no note and its canvas could not be printed, so it reached none of them."
-    },
-    {
-     "kind": "feature",
-     "description": "Configure…: where the network's note goes in the write-up, as Chart, Table and Map choose it, previewed with the still picture the Notes and a gallery show; the Inspector says it in its Settings sentence."
-    },
-    {
-     "kind": "feature",
-     "description": "Two forms beside nodes and links, chosen in Configure…: an adjacency matrix and an arc diagram, the nodes ordered by connected group, then degree, then name, needing no x or y. Results draws them from the specification, beside the same list and downloads; nodes and links stay on Cytoscape's canvas."
+     "kind": "fixed",
+     "description": "An arc diagram of a directed network draws an arrow at each link's target, pointing down onto its dot; its direction could be read only from the matrix or the canvas (experiment 244)."
     },
     {
      "kind": "fixed",
-     "description": "An adjacency matrix and an arc diagram say how their nodes are ordered, in the note, the receipt's method and its facts (fw:networkForm, fw:nodeOrder); they said each node was where the nodes table places it, sized by its degree. Configure… says why nodes and links cannot be previewed from a nodes table without x and y, where it drew every node at one point; a gallery names the form drawn (found in review of 0.219)."
+     "description": "An arc diagram's names are turned to read downward under their dots, drawn most linked first where each keeps 4 px from every other. Along the line, Vega's label placement let two names touch, less than a pixel apart at 12 nodes (experiment 244)."
+    },
+    {
+     "kind": "fixed",
+     "description": "Nodes and links draws every link in one path, each link a move and a line to 0.1 px; each was its own element, about 170 bytes. A network of the co-authors' size (2,472 nodes, 26,007 links) is 1.4 MB of SVG where it was 5.2. Links that cross no longer darken where they overlap, since one path is drawn at one opacity (experiment 244)."
+    },
+    {
+     "kind": "fixed",
+     "description": "The receipt's specification names only the data sets that held the step's tables; the links' one path, made from them, kept its source and was given values as well, which Vega does not read (found in review of 0.220)."
     }
    ],
    "breaking": false,

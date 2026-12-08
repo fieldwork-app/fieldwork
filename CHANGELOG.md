@@ -3,7 +3,47 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.219.0 — In development
+## 0.220.0 — In development
+
+- **Found in review of 0.220, before release.** A proportion without a reportable rate was drawn at zero on an interval
+  chart and pulled its mean line down; it is now left off and counted (Rate 0.7.0). PubMed is asked for no more than
+  the 9,999 works it lists, and a DOI from PubMed keeps no trailing full stop (Find literature 0.6.0). An interval chart
+  no longer says bars past its line are coloured (Chart 0.30.0). The network's recorded specification names only the
+  data sets that held tables (Network 0.2.1).
+- **An imported workflow is fitted whole.** A workflow imported while the opening one was still being fitted could be
+  framed on its first step alone, at the largest zoom, with the rest under the Inspector. Found by Verify on WebKit.
+- **One key for a map in panels.** A map in panels printed a second key under the panels' own, with paler colours and
+  naming observations the panels do not draw. The figure has one key now (Map 0.55.2).
+- **Arrows and room for names in an arc diagram, and a smaller network picture.** A directed network's arcs now end in an arrow on their target. Names
+  read downward under their dots, so two no longer touch. A large network's picture is a quarter of its size: one
+  with 26,007 links is 1.4 MB, where it was 5.2 (Network 0.2.1).
+- **A line across an estimate with its interval.** Chart draws a line at a value, or at the mean or median of the
+  estimates, across points with their whiskers, such as a prevalence above which a treatment is changed (Chart 0.30.0).
+- **A 95% interval for a proportion.** Rate with a denominator gives each proportion its interval when asked:
+  exact below a denominator of 300, the Wilson score from 300. Chart draws each proportion with its whiskers. Asked
+  for by a review that pools the prevalence of HIV drug resistance (Rate 0.7.0).
+- **Study design and Polygon layer on the standard Inspector.** Both drew its sections, but a description line opened
+  their panels and the older evidence and version blocks closed them (Study design 0.8.2, Polygon layer 0.8.4).
+- **Small things found in the Inspector and palette audits.** The palette keeps its search box below 530 px wide. A
+  node's panel says Delete or Backspace removes it, in readable text. The palette marks the selected node's widget as
+  *Selected widget*, where it said *Selected primitive*.
+- **Every example node that ships data names its source.** Snow's dates table and its eight context pumps did not.
+- **One word for a step's label.** Every panel's first section is **Label**, its field **Label** and its button
+  **Apply label**. Chart, Map and Table called it *Results tab name*, Study area *Study area label*, and the rest
+  *Name*.
+- **The palette is alphabetical within each group.** It was in the order the widgets were written, so Study area was
+  ninth of ten in Sources. The Widgets view follows the same order.
+- **PubMed, and an NCBI key.** Find literature for each term searches PubMed as well as PubMed Central: most of PubMed
+  has no copy in PubMed Central, so a review searching PubMed Central alone missed every study without a free full
+  text. An NCBI key in Credentials is used for both, and **Check** says whether NCBI accepts it. With the key a large
+  search is read about three times faster. The Credentials manual says how to make one (Find literature 0.6.0).
+- **Dependabot's first eleven updates, folded in.** Vega-Lite 6.5.0 and vega-embed 7.4.0 draw every chart (Chart
+  0.29.1); terrio-js 0.11.0 reads every raster, and the 16 MB engine of the version before is deleted from the device
+  once the new one is kept; @turf/buffer 7.5.1, React 19.3.1; libm 0.2.16 in the kernel, whose answers are the same to
+  the bit on 340,000 inputs; five GitHub Actions to the versions that run on Node 24. A renderer update is checked
+  against the current release only: checked against every release, none could ever be made.
+
+## 0.219.0 — 2026-12-07
 
 - **Apply waits for the country outline being read.** Pressed while a study area's outline was read again after a unit
   was removed, it saved the old outline, the removed country's included.

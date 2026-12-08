@@ -1,6 +1,6 @@
 # Measure distance
 
-_Created 2026-11-09 · Updated 2026-12-05_
+_Created 2026-11-09 · Updated 2026-12-07_
 
 **For each point, the nearest of a set of candidates, and how far it is**: in a straight line, or along the streets of
 a connected street network. Each facility's nearest tide gauge; each sampled location's nearest clinic; the route from a
@@ -49,7 +49,7 @@ So **Relate** can bring a value that belongs to the candidate onto each point: t
 
 ## How to use it
 
-The step's panel holds its **Name**, its two inputs, one sentence saying what it measures, and **Configure…**:
+The step's panel holds its **Label**, its two inputs, one sentence saying what it measures, and **Configure…**:
 
 | Setting | What it decides |
 | --- | --- |

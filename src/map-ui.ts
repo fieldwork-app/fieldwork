@@ -644,7 +644,7 @@ export const mapInspector={
           +`</select><small>Any result this map can draw. The layer is connected to the port its type belongs to; a second point layer gets a slot of its own.</small></div>`;
       })();
     inputs+=`<div class="inspector-actions"><button id="add-point-input" class="button small" ${(n.params.pointInputCount??1)>=MAX_POINT_LAYERS?'disabled':''}>＋ Add point input</button><button id="remove-point-input" class="button small" ${(n.params.pointInputCount??1)<=1?'disabled':''}>Remove last input</button></div><p class="muted">One study boundary, and up to ${MAX_POINT_LAYERS} point layers. Each added port needs a source.</p>`;
-    content+=ctx.section('Name',`<div class="field"><label class="field-label" for="map-label">Results tab name</label><input id="map-label" maxlength="60" value="${esc(n.params.label)}"></div>`);
+    content+=ctx.section('Label',`<div class="field"><label class="field-label" for="map-label">Label</label><input id="map-label" maxlength="60" value="${esc(n.params.label)}"></div>`);
     content+=ctx.section('Inputs','<div data-own-inputs></div>'+inputs
       +`<div class="inspector-actions"><button class="button" data-manage-layers="${esc(n.id)}">Manage layers\u2026</button></div>`);
     content+=ctx.section('Settings',`<p class="standard-sentence">${esc(mapSentence(n))}</p>`

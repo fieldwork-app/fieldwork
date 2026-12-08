@@ -1,11 +1,11 @@
-/** TERRIO, FIELDWORK'S RASTER ENGINE (experiment 221): terrio-js 0.9.0's core build decodes every GeoTIFF's cells.
+/** TERRIO, FIELDWORK'S RASTER ENGINE (experiment 221): terrio-js 0.11.0's core build decodes every GeoTIFF's cells.
  *
  *  Loaded the first time a raster is read, not with the application. Its 16 MB of WebAssembly (6.1 MB as Pages sends it)
- *  is kept in a cache of its own, `terrio-0.9.0`, which the service worker serves offline and does not clear when
- *  Fieldwork updates. In Node.js (the unit tests) it is read from the installed package. */
+ *  is kept in a cache of its own, `terrio-0.11.0`, which the service worker serves offline and does not clear when
+ *  Fieldwork updates; storing a new version deletes the caches of the versions before it. In Node.js (the unit tests) it is read from the installed package. */
 import type {ByteSource} from './tiff-header.js';
 
-export const TERRIO_VERSION='0.9.0';
+export const TERRIO_VERSION='0.11.0';
 const WASM=`vendor/terrio-core-${TERRIO_VERSION}.wasm`,CACHE=`terrio-${TERRIO_VERSION}`;
 type Terrio=typeof import('terrio-js/core');
 export type TerrioDataset=Awaited<ReturnType<Terrio['openUrl']>>;
@@ -32,12 +32,17 @@ async function wasmBytes():Promise<Response|BufferSource>{
     const response=await fetch(url);
     if(!response.ok)throw new Error(`The raster engine could not be fetched: ${response.status}.`);
     await cache.put(url,response.clone());
+    // THE ENGINE BEFORE IT LET GO OF (0.220): its cache was named by its version and nothing else cleared it.
+    void g.caches.keys().then(keys=>Promise.all(staleEngineCaches(keys,CACHE).map(key=>g.caches!.delete(key)))).catch(()=>{});
     return response;
   }catch(error){
     if(error instanceof Error&&error.message.startsWith('The raster engine'))throw error;
     return fetch(url);
   }
 }
+/** The caches of engines other than this one, to delete once this one is kept. */
+export const staleEngineCaches=(keys:readonly string[],current:string):string[]=>
+  keys.filter(key=>key.startsWith('terrio-')&&key!==current);
 /** Whether the engine is already in this page, so a first read can say it is being fetched. */
 export const terrioLoaded=():boolean=>loaded;
 let loaded=false;

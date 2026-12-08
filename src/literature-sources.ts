@@ -1,6 +1,6 @@
 /** The literature sources' names, apart from the search so the Inspector can name them without loading it. */
 import type {RecordedSource} from './literature-query.js';
-export const SOURCE_NAMES:Record<RecordedSource,string>={openalex:'OpenAlex','europe-pmc':'Europe PMC',pmc:'PubMed Central',
+export const SOURCE_NAMES:Record<RecordedSource,string>={openalex:'OpenAlex','europe-pmc':'Europe PMC',pmc:'PubMed Central',pubmed:'PubMed',
   'semantic-scholar':'Semantic Scholar'};
 
 /** WHAT A KEPT SEARCH MUST BE, READ AS DATA (an outside review of 0.203 to 0.210, 2026-12-02): a saved file's counts went

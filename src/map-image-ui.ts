@@ -40,7 +40,7 @@ export const mapImageStep:OwnInspector<'map_image_input'>={
   markup:(n,k)=>{const kit=k as MapImageKit;
     const esc=kit.esc;let content='';
     const p=n.params,placed=typeof p.data==='string'&&p.data.startsWith('data:');
-    content+=kit.section('Name',kit.name('map-image-label',p.label||'Georeferenced map image'));
+    content+=kit.section('Label',kit.name('map-image-label',p.label||'Georeferenced map image'));
     content+=kit.section('Inputs',kit.inputs(n));
     content+=kit.section('Settings',`<p class="standard-sentence">${esc(placed
       ?`Draws ${p.image.filename||'the image'} as ground, ${p.placement==='points'?`placed by ${p.controlPoints?.length??0} matched points`:'placed by its world file'}, ${Math.round((p.opacity??0.85)*100)}% opaque.`

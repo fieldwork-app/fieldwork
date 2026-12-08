@@ -106,7 +106,8 @@ export function openLiteratureConfig(kit:LiteratureKit,nodeId:string){
         +`<label class="check"><input type="radio" name="lit-scope" value="title-abstract"${d.scope==='title-abstract'?' checked':''}> Titles and abstracts only</label></fieldset>`
         +`<fieldset class="field"><legend class="field-label">Searched by Fieldwork</legend>`
         +SEARCHED_SOURCES.map(s=>`<label class="check"><input type="checkbox" data-lit-source="${s}"${d.sources.includes(s)?' checked':''}> ${esc(SOURCE_NAMES[s])}`
-          +(s!=='openalex'?' <span class="muted">(no key needed)</span>':keys[s]?' <span class="muted">(your key)</span>':' <span class="muted">(no key: a smaller allowance)</span>')+'</label>').join('')
+          +(s==='europe-pmc'?' <span class="muted">(no key needed)</span>':keys[s]?` <span class="muted">(your ${s==='openalex'?'OpenAlex':'NCBI'} key)</span>`
+            :s==='openalex'?' <span class="muted">(no key: a smaller allowance)</span>':' <span class="muted">(no key: slower)</span>')+'</label>').join('')
         +'</fieldset>';
       const preview=!q||why?`<p class="notice">${esc(why??'')}</p>`
         :'<p class="description">Each source is sent exactly this. A filter a source lacks is said to apply to the others only.</p>'

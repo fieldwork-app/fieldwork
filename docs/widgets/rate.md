@@ -1,6 +1,6 @@
 # Rate with a denominator
 
-_Created 2026-11-08 · Updated 2026-12-05_
+_Created 2026-11-08 · Updated 2026-12-07_
 
 **Counts divided by a population at risk, with what the population counts said.** Cases per 100,000 people,
 deaths per 1,000 houses.
@@ -29,7 +29,7 @@ It gives back a table of groups and rates, which **Join a table to the study are
 
 ## How to use it
 
-The step's panel holds its **Name**, its input, one sentence saying what it divides by what, and **Configure…**,
+The step's panel holds its **Label**, its input, one sentence saying what it divides by what, and **Configure…**,
 where every setting is. The dialog's preview shows each group's numerator, denominator and rate before you apply,
 once the table can be read.
 
@@ -44,12 +44,14 @@ once the table can be read.
 | **Band width** | For a numeric grouping, the width of each band |
 | **Smallest denominator that gets a rate** | Groups below it report their counts and no rate |
 | **Period the numerator covers**, **Vintage of the denominator** | Recorded and compared |
+| **Give each proportion its 95% interval** | For a proportion only. Exact (Clopper-Pearson) where a group's denominator is below 300, the Wilson score from 300. The table then has three rows per group: the proportion and its lower and upper limits, which **Chart** draws as a point with whiskers |
 
 ## What it will not do
 
 - **It will not compute a rate from a value it cannot read.** A row without a number for the numerator or the
   denominator stops the run and names the row.
 - **It will not let a proportion exceed one.** That is a ratio, or a numerator that is not part of its denominator.
+- **It will not give an interval for a ratio.** The interval is for a share of the units; events per unit are not one.
 - **It will not give a rate for a small denominator.** Below the stated minimum, a rate is unstable rather than
   precise, so the counts are reported and the rate is not.
 - **It will not decide whether the numerator's period and the denominator's vintage match.** It records both; a
@@ -61,6 +63,13 @@ South London (deaths per 1,000 people, by sub-district), Brazil (notified cases 
 municipality), and Sierra Leone (cases per 100,000 people by district, over the 2021 census).
 
 ## History
+
+### 2026-12-07 · A 95% interval for a proportion (0.7.0)
+
+A proportion can carry its 95% interval, asked for in **Configure…**: exact below a denominator of 300, the Wilson
+score from 300. Asked for by a review that pools the prevalence of HIV drug resistance (experiment 245). In review
+before release, a group without a reportable rate was found drawn at zero on the chart; it is now left off and counted
+in the caption.
 
 ### 2026-12-04 · Run and view this table, first in Result (0.6.3)
 

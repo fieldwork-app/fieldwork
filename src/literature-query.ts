@@ -14,8 +14,12 @@
  *  says which it applied; a filter one source lacks is said not to apply there. */
 
 /** THE SOURCES SEARCHED. Semantic Scholar left on 2026-11-30 (the practitioner: "It's not very reliable, let's remove it
- *  from our list of resources"; measured that day, 4 of 12 keyed requests answered). PubMed Central came the same day. */
-export type LiteratureSource='openalex'|'europe-pmc'|'pmc';
+ *  from our list of resources"; measured that day, 4 of 12 keyed requests answered). PubMed Central came the same day,
+ *  PubMed on 2026-12-07 (0.220). */
+export type LiteratureSource='openalex'|'europe-pmc'|'pmc'|'pubmed';
+/** NCBI'S TWO, searched through E-utilities alike: the IDs, then their summaries, one key for both. */
+export const NCBI_SOURCES=['pmc','pubmed'] as const;
+export const isNcbi=(s:string):s is 'pmc'|'pubmed'=>(NCBI_SOURCES as readonly string[]).includes(s);
 /** A SOURCE A SEARCH ONCE ASKED: kept searches still name the works Semantic Scholar found, so their record stays true. */
 export type RecordedSource=LiteratureSource|'semantic-scholar';
 /** GOOGLE SCHOLAR IS SEARCHED BY A PERSON, NOT BY FIELDWORK (2026-11-28): it has no API and its terms forbid automated
@@ -186,29 +190,39 @@ export function toGlobalIndexMedicus(q:LiteratureQuery):Translation{
  *  of the query is what it searched, and the search keeps it. Two requests: the IDs, then their summaries. */
 const LANGUAGE_NAME:Record<string,string>={en:'english',fr:'french',es:'spanish',pt:'portuguese',de:'german',ar:'arabic',
   zh:'chinese',ru:'russian',it:'italian',ja:'japanese',nl:'dutch',sw:'swahili',id:'indonesian',vi:'vietnamese',th:'thai',ko:'korean'};
-export function toPmc(q:LiteratureQuery):Translation{
+export function toPmc(q:LiteratureQuery):Translation{return toNcbi(q,'pmc');}
+/** PUBMED, THROUGH THE SAME E-UTILITIES (measured 2026-12-07): citations and abstracts, no full text, so "everything" is
+ *  PubMed's own fields. Three of PubMed Central's filters are spelled differently there, each checked against what
+ *  PubMed said it searched: the open-access subset is "pubmed pmc open access"[filter], a journal by ISSN is [is]
+ *  ([issn] searched all fields), a preprint is a publication type. */
+export function toPubmed(q:LiteratureQuery):Translation{return toNcbi(q,'pubmed');}
+function toNcbi(q:LiteratureQuery,db:'pmc'|'pubmed'):Translation{
   refuse(q);
+  const name=db==='pmc'?'PubMed Central':'PubMed';
   const word=/^(AND|OR|NOT)$/i;
   const tiab=q.scope==='title-abstract';
   const term=(t:string)=>`${literal(t,word)}${tiab?'[tiab]':''}`;
   const blocks=q.blocks.map(b=>termsOf(b.terms).map(term)).filter(t=>t.length);
   const exclude=termsOf(q.exclude??[]).map(term);
   const clauses=[blocks.map(b=>group(b,' OR ')).join(' AND ')+(exclude.length?` NOT ${group(exclude,' OR ')}`:'')];
-  const notes=[tiab?'Searched: titles and abstracts.':'Searched: the full text of every article PubMed Central holds.',
-    'PubMed Central maps a term to its MeSH heading as well; what it searched is kept with the search.'];
+  const notes=[tiab?'Searched: titles and abstracts.':db==='pmc'?'Searched: the full text of every article PubMed Central holds.'
+    :'Searched: every field of the citation, its abstract and subject headings; PubMed holds no full text.',
+    `${name} maps a term to its MeSH heading as well; what it searched is kept with the search.`];
   const {from,to}=q.years??{};
   if(from!==undefined||to!==undefined)clauses.push(`${from??1000}:${to??3000}[pdat]`);
-  if(q.openAccessOnly){clauses.push('"open access"[filter]');notes.push('Open access: PubMed Central\'s open-access subset.');}
-  if(q.language){const name=LANGUAGE_NAME[q.language];
-    if(name)clauses.push(`${name}[la]`);else notes.push(`Language ${q.language} not applied in PubMed Central.`);}
-  if(q.journal){clauses.push(`"${q.journal.issn}"[issn]`);notes.push(`Only ${q.journal.name}.`);}
+  if(q.openAccessOnly){clauses.push(db==='pmc'?'"open access"[filter]':'"pubmed pmc open access"[filter]');
+    notes.push(db==='pmc'?'Open access: PubMed Central\'s open-access subset.':'Open access: works in PubMed Central\'s open-access subset.');}
+  if(q.language){const lang=LANGUAGE_NAME[q.language];
+    if(lang)clauses.push(`${lang}[la]`);else notes.push(`Language ${q.language} not applied in ${name}.`);}
+  if(q.journal){clauses.push(`"${q.journal.issn}"[${db==='pmc'?'issn':'is'}]`);notes.push(`Only ${q.journal.name}.`);}
   let query=clauses.map((c,i)=>i===0&&clauses.length>1&&/ OR | NOT /.test(c)?`(${c})`:c).join(' AND ');
-  if(q.preprints==='exclude'){query+=' NOT preprint[filter]';notes.push('Preprints left out.');}
-  const params=new URLSearchParams({db:'pmc',term:query,retmode:'json',retmax:'10000',tool:'fieldwork'});
-  return {source:'pmc',query,url:`${PMC_SEARCH}?${params}`,notes};
+  if(q.preprints==='exclude'){query+=db==='pmc'?' NOT preprint[filter]':' NOT preprint[pt]';notes.push('Preprints left out.');}
+  const params=new URLSearchParams({db,term:query,retmode:'json',retmax:'10000',tool:'fieldwork'});
+  return {source:db,query,url:`${PMC_SEARCH}?${params}`,notes};
 }
-/** The summaries of the IDs a PubMed Central search found: the second of its two requests. */
-export const pmcSummaryUrl=(ids:string[])=>`${PMC_SUMMARY}?${new URLSearchParams({db:'pmc',id:ids.join(','),retmode:'json',tool:'fieldwork'})}`;
+/** The summaries of the IDs an E-utilities search found: the second of its two requests. */
+export const ncbiSummaryUrl=(db:'pmc'|'pubmed',ids:string[])=>`${PMC_SUMMARY}?${new URLSearchParams({db,id:ids.join(','),retmode:'json',tool:'fieldwork'})}`;
+export const pmcSummaryUrl=(ids:string[])=>ncbiSummaryUrl('pmc',ids);
 
 /** SCIELO, LILACS AND THE COCHRANE LIBRARY, BY HAND (measured 2026-11-30): SciELO's and the Virtual Health Library's
  *  searches answer an automated request with a security check, and the Cochrane Library refused one (419); none can be
@@ -231,5 +245,5 @@ export function toHandSearch(q:LiteratureQuery,source:'scielo'|'lilacs'|'cochran
 }
 
 export function translate(q:LiteratureQuery,source:LiteratureSource):Translation{
-  return source==='openalex'?toOpenAlex(q):source==='europe-pmc'?toEuropePmc(q):toPmc(q);
+  return source==='openalex'?toOpenAlex(q):source==='europe-pmc'?toEuropePmc(q):source==='pubmed'?toPubmed(q):toPmc(q);
 }

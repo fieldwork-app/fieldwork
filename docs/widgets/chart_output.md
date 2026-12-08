@@ -35,7 +35,7 @@ than the table beside it.
 
 ## How to use it
 
-1. Add **Chart** and select it. Name the Results tab under **Name**, and choose where it goes in the write-up.
+1. Add **Chart** and select it. Name the Results tab under **Label**, and choose where it goes in the write-up.
 2. Under **Inputs**, pick what it should draw: *Table* or *Polygon summaries*.
 3. Press **Configure…**. Everything else is set there, and **Apply** writes it:
    - **Draw**: what to draw, listed by the question each form answers. Once the workflow has run, the forms that suit
@@ -105,7 +105,8 @@ receipt records each date and its label. John Snow's *When did people die?* mark
 
 ### A line across the chart: a threshold, the mean or the median
 
-On bars or a curve drawn as one chart, **Configure…** has **A line across the chart**. Choose where it sits:
+On bars or a curve drawn as one chart, and on an estimate with its interval, **Configure…** has **A line across the
+chart**. Choose where it sits:
 
 - **At a value I give**, such as an alert threshold of 8 cases a week;
 - **At the mean of the bars** or **At the median of the bars**, worked out from the values drawn.
@@ -237,13 +238,17 @@ measure of how much PM2.5 raises them.
 
 ### An estimate with its interval: a lag-response or forest plot
 
-A table that declares an interval, as every **Regression** table does, is drawn as a point at each estimate with a
+A table that declares an interval, as every **Regression** table does and **Rate with a denominator** does when asked, is drawn as a point at each estimate with a
 whisker from the lower to the upper limit. Choose the **Category column** the estimates are placed at. Keep one term
 upstream with **Select rows by value**; a table holding several terms gets one point per term, labelled with it.
 
 **For a ratio, a log scale and a dashed line at 1 are on by default.** On a log scale a ratio and its inverse, 0.5
 and 2, sit equally far from 1, and the line marks no association. The figure says both on its subtitle, with the
 interval's level. **Log scale** and **A dashed line at 1** in the Inspector turn them off.
+
+**A line at a value** goes across the estimates too, such as a prevalence above which a treatment is changed: **A line
+across the chart**, above, where the mean and median are of the estimates and there are no bars to colour. On a log
+scale a value at or below zero is not drawn.
 
 **A category declared a number is placed as one.** Append rows can declare its labels numbers in a unit, so lags of
 0, 1, 2, 4 and 8 weeks sit at their distances and the axis is titled with the unit. Otherwise the categories are
@@ -273,7 +278,7 @@ being rewritten by every run.
 
 ### Where it goes in the write-up
 
-**In the write-up, under**, just below **Results tab name** in the Inspector, chooses the part of the Notes write-up this output's figure and its note go in:
+**In the write-up, under**, just below **Label** in the Inspector, chooses the part of the Notes write-up this output's figure and its note go in:
 Introduction, Methods, Results or Discussion. **Results** is the default. A map of the study area belongs in the
 Introduction; a figure that shows how the analysis was done can go in Methods. References is not offered, because it
 holds works and not figures. The run's receipt states the section and whether you chose it, and a validation rule
@@ -313,6 +318,17 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-07 · A line across an estimate with its interval (0.30.0)
+
+The line at a value, or at the mean or median of the estimates, is drawn across an estimate with its interval, and
+the axis reaches it. Asked for by a review that pools the prevalence of HIV drug resistance (experiment 245). In review
+before release, its Settings sentence was found saying bars past the line are coloured, where there are no bars.
+
+### 2026-12-07 · Drawn by Vega-Lite 6.5.0 (0.29.1)
+
+Vega-Lite 6.5.0 and vega-embed 7.4.0 draw every chart, from 6.4.3 and 7.3.0; Vega stays at 6.4.0. Nothing else changed.
+The first update of the library that draws Chart since it was pinned.
 
 ### 2026-12-07 · As many bars as the series has, and weeks by their dates (0.29.0)
 

@@ -39,7 +39,7 @@ test('a pair that agrees twice merges, and a pair that agrees once waits for a p
   const inspector=page.locator('#inspector-content');
   // THE STANDARD INSPECTOR (experiment 186): the sections in order, one sentence, every setting in Configure….
   expect(await inspector.locator('[data-standard-section]').evaluateAll(els=>els.map(e=>e.dataset.standardSection)))
-    .toEqual(['name','inputs','settings','result','learn and record']);
+    .toEqual(['label','inputs','settings','result','learn and record']);
   await expect(inspector.locator('.standard-sentence')).toContainText('Finds records in two or more point layers that are the same place');
   await inspector.locator('#configure-step').click();
   const settings=page.locator('#dedup-config');

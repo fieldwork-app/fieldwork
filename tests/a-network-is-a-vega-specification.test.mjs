@@ -58,7 +58,8 @@ test('the arc diagram: the nodes along a line in that order, each link a half-ci
 
 test('the receipt\'s specification names its data and leaves the values out',()=>{
   const recorded=recordedNetworkSpec(networkVegaSpec(star));
-  assert.ok(recorded.data.every(d=>typeof d.values==='string'));
+  // A set made from another names its source and holds no values (review of 0.220).
+  assert.ok(recorded.data.every(d=>d.source?!('values' in d):typeof d.values==='string'));
   assert.doesNotMatch(JSON.stringify(recorded.data),/"hub"/);
 });
 

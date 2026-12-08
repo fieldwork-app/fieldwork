@@ -523,8 +523,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      public repo"*): [example-charts](https://github.com/digital-twin-ph/example-charts), pinned as the seventeenth
      example; 14 workflows, 19 charts, all nine kinds, built from the examples at their commits by its own script and seen
      as a gallery in Chromium; Sierra Leone's heat map replaces the one built on the syndromic visits, and South London's
-     comparison chart is named by its title. Open: the print in a half-width chart is 3.7 to 7 px (the practitioner's
-     decision). **Rebuilt as Vega-Lite's gallery** (the practitioner, 2026-12-06: *"We are supposed to reproduce as much of the
+     comparison chart is named by its title. The print in a half-width chart is 3.7 to 7 px: an
+     accepted exception to the 14 px floor (the practitioner, 2026-12-07: *"Gallery print - OK to have exception"*). **Rebuilt as Vega-Lite's gallery** (the practitioner, 2026-12-06: *"We are supposed to reproduce as much of the
      Vega-lite gallery"*): 27 workflows, one per gallery example, shown on the Notes tab of a project writing towards a
      gallery; import keeps a project's targets; five inventory rows found to need a missing step are now gaps, and two
      drawable examples wait for data (done 2026-12-06, [244](docs/experiments/244-a-gallery-of-a-projects-figures.md)). **Gallery marks** (the practitioner, 2026-12-06): Gallery under Writing towards marks what a gallery
@@ -561,14 +561,45 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      and the gallery's snapshot grid are organised by the three regions: in both (a Vega-Lite example Fieldwork
      reproduces), Fieldwork only (maps, networks, transmission trees, epidemic curves and the other figures the gallery
      has no example of), and Vega-Lite only (the gaps). The count of each is kept as the gaps close.
-     **0.220:** spatial statistics, MeSH beside free text and Hagelloch's transmission chains, moved from 0.219; experiment 238, street network against friction surface, the hybrid
+     **0.220 released as it stands** (the practitioner, 2026-12-07, asked to finish it: *"Release as it stands"*): what
+     was built below goes out; what was not moves to 0.221. **Moved to 0.221:** spatial statistics, MeSH beside free text and Hagelloch's transmission chains, moved from 0.219; the hybrid
      gallery's datasets outside the worked examples (licences checked, each download asked for), the gallery as a grid of
      snapshots, each opening its figure full size ([244](docs/experiments/244-a-gallery-of-a-projects-figures.md)), and
      the five gallery examples that need a missing step; disease models (item 8) as before. **Dryad in the credentials
      file** (the practitioner, 2026-12-07: *"We can work on adding Dryad to the credentials file and manual later
      0.220"*): Dryad's client ID and secret as a key the credentials file holds, the 10-hour token requested from them by
      the client-credentials grant, and [the Credentials manual page](docs/surfaces/credentials.md) saying how to get
-     them. Dryad's API refuses file downloads without a token, and its public link refuses scripts. **The gallery fills Chart's gaps** (the practitioner,
+     them. Dryad's API refuses file downloads without a token, and its public link refuses scripts. *Measured 2026-12-07,
+     not built:* neither Dryad's token address (`/oauth/token`: no answer to a preflight, and a 401 with no
+     Access-Control-Allow-Origin) nor its API (`/api/v2`: 200 with none) lets a page read its answer, so a Dryad key in the
+     credentials file could not be used from Fieldwork. Open: ask Dryad to allow pages, or reach it another way.
+     **NCBI's E-utilities
+     in the credentials file** (the practitioner, 2026-12-07: *"Can we include NCBI e-utils to credentials and manual?"*):
+     an NCBI API key the credentials file holds, sent with Find literature's PubMed Central requests, which NCBI allows 3
+     a second without one and 10 with; its **Check**, and the Credentials manual page saying how to make one in an NCBI
+     account. The key goes in the request's address, as E-utilities asks, so the search Find literature keeps records the
+     address without it. *Built 2026-12-07 (Find literature 0.6.0).* **PubMed as a source of Find literature** (the practitioner, 2026-12-07: *"Yes in 0.220 for
+     PubMed"*): PubMed's citations and abstracts, through the same E-utilities with `db=pubmed` and the same key, beside
+     PubMed Central's full text; most of PubMed has no copy in PubMed Central, so a review searching PubMed Central alone
+     misses every study without a free full text ([245](docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md)).
+     *Built 2026-12-07 (Find literature 0.6.0).* **A
+     review that pools HIV drug resistance** ([245](docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md), asked
+     2026-12-07, an HIV program scientist's four questions): the pooling step needs its admission review before any code;
+     the widget gaps it found, not yet scheduled: an interval for a proportion in Rate with a denominator; a second
+     reviewer and their agreement in Appraise works; the PRISMA flow diagram in Appraisal summaries; a forest plot and the
+     line at a value on an interval chart in Chart; reading a database's export in Find literature; a span matched to the
+     periods it overlaps in Relate; an interval carried through Derive a value; studies and interval width on Map; an
+     extraction form and a risk-of-bias step; a systematic-review format. **Small items** (the practitioner, 2026-12-07: *"Let's add small
+     items to 0.220"*), each with a test that fails first: Bunia's map carries two legends that do not match, swatches
+     under its panels and a key of pale dots (Map, [244](docs/experiments/244-a-gallery-of-a-projects-figures.md); *done
+     2026-12-07, Map 0.55.2: the panels' key alone*); an arc
+     diagram draws no arrow on a directed network, and two of its names can touch (Network; *done 2026-12-07, Network
+     0.2.1: an arrow on each target, names turned downward 4 px apart*); the co-authors network's
+     still picture is 5.0 MB as nodes and links (Network; *done 2026-12-07, Network 0.2.1: every link in one path, 1.4 MB
+     at its size*); an interval for a proportion in Rate with a denominator
+     (*done 2026-12-07, Rate 0.7.0: exact below 300, Wilson from 300, from the kernel*), and
+     the line at a value on an estimate with its interval in Chart (*done 2026-12-07, Chart 0.30.0*), both from 245; and the small open items the sweep of
+     the unscheduled backlog finds, once the practitioner has seen them. **The gallery fills Chart's gaps** (the practitioner,
      2026-12-07: *"But that is the purpose of this gallery exercise, to fill Chart output gaps"*): the 112 gaps in
      [the inventory](docs/audits/chart-gallery-inventory.md) are closed family by family, each a Chart release with its
      History, each example closed gaining its workflow in example-charts; and the gallery's maps, which Map draws, gain
@@ -579,12 +610,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      layering; area; error bars and box plots; histograms and density; advanced calculations; small multiples; bar,
      scatter and line variants; circular. Interactive examples are not counted as gaps; whether any matter is open.
      **0.219, spatial statistics:** neighbours by queen contiguity, the nearest for islands; global Moran's I and local
-     clusters over Rio (item 2 below). **0.220:** experiment 238, the ecological niche model for urban dengue, written before
-     anything is built (item 8 below). **0.220: Street network against friction surface for immunization microplanning** (the
+     clusters over Rio (item 2 below). **0.221** (moved from 0.220 by the practitioner, 2026-12-07: *"We can move dengue model to next batch also"*): experiment 238, the ecological niche model for urban dengue, written before
+     anything is built (item 8 below). **0.221 (moved from 0.220 by the practitioner, 2026-12-07: *"We can move 238 to next batch"*): Street network against friction surface for immunization microplanning** (the
      practitioner, 2026-12-06: *"Also potentially we can compare street networks and friction surface in immunization
      microplanning?"*, then *"Perhaps 0.219 and yes as an experiment"*): the same settlements and facilities timed both
      ways, Reachable junctions along the streets and Travel time over ground over the Malaria Atlas Project's walking
-     surface, and where the two disagree. Written as an experiment before anything is built; the network source's
+     surface, and where the two disagree. Called experiment 238 in error when 0.219 opened: 238 is the ecological niche
+     model above, and this takes the next free number when it is written. Written as an experiment before anything is built; the network source's
      licence, the surface's and the walking speed stated first; no download without asking. Experiment 231 set the two
      against each other as alternatives and measured neither. **MeSH beside free text in the literature search** (the
      practitioner, 2026-12-06: *"For literature workflow is it better to construct search terms using MeSH?"*, then
@@ -597,7 +629,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      workflow (`src/hagelloch-example.ts`, 2026-11-09) predates the widget (2026-11-14, built for MERS) and draws its
      chains without it. A Transmission chains step on its cases, every existing step kept as lab check 43 holds it;
      its `offspring` checked against the secondary cases Hagelloch counts by hand, and its chains and generations stated.
-  8. **0.220, disease models** (*"let's explore our options, go back to experiment"*): experiment 220 reopened with 236
+  8. **0.221 (moved from 0.220 when it was released as it stands, 2026-12-07), disease models** (*"let's explore our options, go back to experiment"*): experiment 220 reopened with 236
      (item 1 below).
   9. **0.221:** Nigeria's microplanning (item 4 below). **0.221, a malaria worked example** (the practitioner,
      2026-12-07: *"Let's line up #1 as a worked example, perhaps 0.221"*): malaria prevalence surveys
@@ -2668,7 +2700,8 @@ not observed:** whether any of them gets in a practitioner's way is not known. B
    lines.
 2. **Order within a group is the order the code was written in.** `renderLibrary` sorts by group only, so `TYPES`'
    order decides the rest. Study area is 9th of 10 in Sources and Point data last; Spatial operations opens with Mean
-   center and Compare point sets; Epidemiology opens with Regression and ends with Cases by period.
+   center and Compare point sets; Epidemiology opens with Regression and ends with Cases by period. *Done 2026-12-07
+   (0.220), the practitioner: "alphabetical". By group, then by title; the Widgets view in the same order.*
 3. **Uneven groups.** Spatial operations holds 20 of 51; Comparisons and checks and Semantic reasoning one each;
    Micro-workflows none, so it never shows. The planned retirements (51 to about 41, under [Urgent](#urgent)) change
    these counts.
@@ -2680,9 +2713,11 @@ not observed:** whether any of them gets in a practitioner's way is not known. B
 6. **Three words for one item.** "Node library" and "Find a node…" (`index.html`), "Selected primitive"
    (`study-area.css`), "Widget catalog". AGENTS.md: a widget is the contract, a node one instance of it; the palette
    lists widgets. A naming finding, so it waits on the naming review ([rule audit](docs/audits/rule-audit.md): nine
-   findings, no renames, on purpose).
+   findings, no renames, on purpose). *"Node library" and "Find a node" were renamed in 0.204.1; "Selected primitive"
+   is "Selected widget" since 2026-12-07 (0.220), the word AGENTS.md gives the palette's entries.*
 7. **No search and no groups at phone width.** Below 530 px the search box and group headings are hidden and all 51
-   entries sit in one sideways-scrolling row.
+   entries sit in one sideways-scrolling row. *The search box shows since 2026-12-07 (0.220); the groups are still
+   hidden.*
 8. **Search matches text that is not shown.** The filter reads title and description; only the title is displayed, so
    a match on the description lists a widget with no visible reason.
 
@@ -2702,12 +2737,18 @@ the code, not checked in the running app or with a practitioner.**
    catchments and Point grid. The [Inspector move](#urgent)'s batches C to E reduce the 18.
 3. **Standard panels leave out the line saying what the step does.** `renderInspector`'s comment says every panel opens
    with the title, one line on what the step does, then the way in for a learner; for a standard step the description
-   and learn block are skipped there, and the Manual link moves to Learn and record at the bottom.
+   and learn block are skipped there, and the Manual link moves to Learn and record at the bottom. *Done 2026-12-07
+   (0.220), the practitioner: "make sure the code meets required functionality, and that the comment agrees". 186 asks
+   for six sections and nothing else, what the step does being the Settings sentence: the code met it, and the comment
+   now says so.*
 4. **Study design is not in `STANDARD_INSPECTOR`.** The Inspector move (under [Urgent](#urgent)) says it moved to the
    standard Inspector in 0.165.0. Read from the code, it therefore also gets the older description and learning links
    at the top and the older evidence and version blocks at the bottom. Not seen in the app; check there first.
+   *Done 2026-12-07 (0.220): Study design and Polygon layer are both in it, each in a release (0.8.2, 0.8.4).*
 5. **One field, three names.** Section "Name", field "Name", button "Apply label" (`labelForm`); on Chart, Map and Table
-   the same field is "Results tab name".
+   the same field is "Results tab name". *Done 2026-12-07 (0.220), the practitioner: "use Apply label". Section
+   **Label**, field **Label**, button **Apply label**, on every panel, Study area's "Study area label" too; 186's table
+   says Label.*
 6. **Narrow, and below 850 px it leaves the canvas.** 292 px, 253 px below 1,150 px of window, 320 px above 1,600 px
    (`styles.css`, `.studio`); below 850 px it moves under the canvas at full width, away from the node being edited.
 
@@ -2738,7 +2779,8 @@ tabs and header wrap.
    input. On the rest a port is a dot whose `.handle-name` is at opacity 0 until hover (`build/canvas.css`), and shows
    the raw id, such as "records".
 6. **A node's actions are not on the node.** Duplicate and Remove node are at the foot of the Inspector. On the canvas
-   a selected node is removed by Backspace or Delete (`deleteKeyCode`), and nothing on screen says so.
+   a selected node is removed by Backspace or Delete (`deleteKeyCode`), and nothing on screen says so. *Said under
+   the two buttons since 2026-12-07 (0.220), in the text colour, as a connection's panel said it; that one was grey.*
 
 #### Maps, charts and tables on screen (2026-11-26), not yet ordered
 
@@ -4664,7 +4706,8 @@ The numbers, as measured on 2026-10-29:
   `snow-voronoi` (1), `snow-isochrone` (2), `sea-level` (2), `snow-extent` (1), `rulesets` (2).
   Each needs a `sourceInfo`/`provenance` block or a published file beside the example, the way
   `geo/water-intakes.geojson` was written that day. Until then it is a payload a rebuild must
-  copy rather than fetch.
+  copy rather than fetch. *Closed 2026-12-07 (0.220): Snow's dates table and context pumps name their sources, and
+  the audit reads the 1824 sheet's offered file and credit as one. tests/examples-name-their-sources.test.mjs.*
 - **R2 · 7 widgets no workflow reaches**: `buffer_point`, `deduplicate_points`,
   `fill_interior_gaps`, `measure_area`, `sample_raster`, `slr_threshold_comparison`,
   `summarize_combined_area`. Not a retirement list; D11 is the question and this audit does not
@@ -4852,7 +4895,9 @@ scope** entry says *"geoBoundaries is used instead"*. Testing the service
 eleven country-levels**, including **ODbL, which is share-alike** — and the three ODbL levels
 are the DRC and Uganda ones. The glossary sentence also reads as a capability: nothing in
 `src/` references geoBoundaries, and there is no polygon ingestion path for it to use. Both
-statements are mine to flag and the practitioner's to correct.
+statements are mine to flag and the practitioner's to correct. *The capability sentence corrected 2026-12-07 (0.220),
+for the practitioner's review: geoBoundaries is read by Study area and Values on the study area. The licence part was
+already corrected.*
 
 **The two buffers, and what the edge decides.** `buffer_point` imports `validateBuffer`
 from `area-buffer.ts`, so the distance knob and its 0–50,000 m range are already one thing.
@@ -5269,7 +5314,8 @@ its measured cost and a button that applies the suggestion
 `metric()` allows ±6° from the central meridian where a zone spans ±3°, so an off-by-one zone
 still passes, costing +0.17% at London's latitude and **+0.47% at 15°N**, which is where the
 Philippines is. Tightening it to ±3° is one character and would start refusing workflows that
-run today, so it needs checking against the shipped examples first.
+run today, so it needs checking against the shipped examples first. *Decided 2026-12-07, the practitioner: "keep
+current zone guard". Closed; not to be re-raised.*
 
 **Metres and angles are related through a constant, in nine places, with the same error.**
 Audited 2026-10-12 by `npm run audit:metres`, which measures every site against a Vincenty

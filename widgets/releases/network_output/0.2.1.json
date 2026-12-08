@@ -1,0 +1,86 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:network_output",
+ "version": "0.2.1",
+ "nodeType": "network_output",
+ "title": "Network",
+ "released": "2026-12-07",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['network_output']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "A label, an optional title, the form it is drawn as (nodes and links, an adjacency matrix or an arc diagram; nodes and links unless set) and where its note goes in the write-up (Results unless set, or none). Everything drawn comes from the two tables."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "nodes",
+    "type": "table"
+   },
+   {
+    "name": "links",
+    "type": "table"
+   }
+  ],
+  "output": null,
+  "optionalInputs": [],
+  "note": "A nodes table with id, x and y, and a links table with source and target, as Shape as a network gives them; drawn in Results."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No ontology mapping yet: the figure is a prov:Activity using the two tables, and the receipt states what it drew and what it did not in terms declared in ontology/fieldwork.ttl.",
+  "emits": {
+   "classes": [
+    "NetworkFigure"
+   ],
+   "properties": [
+    "linksDrawn",
+    "linksNotDrawn",
+    "networkForm",
+    "nodeOrder",
+    "nodesDrawn",
+    "positionsMeaning",
+    "rendererSpecification"
+   ]
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "src/network-vega.ts"
+  ],
+  "definition": "src/network-figure.ts"
+ },
+ "changes": [
+  {
+   "kind": "fixed",
+   "description": "An arc diagram of a directed network draws an arrow at each link's target, pointing down onto its dot; its direction could be read only from the matrix or the canvas (experiment 244)."
+  },
+  {
+   "kind": "fixed",
+   "description": "An arc diagram's names are turned to read downward under their dots, drawn most linked first where each keeps 4 px from every other. Along the line, Vega's label placement let two names touch, less than a pixel apart at 12 nodes (experiment 244)."
+  },
+  {
+   "kind": "fixed",
+   "description": "Nodes and links draws every link in one path, each link a move and a line to 0.1 px; each was its own element, about 170 bytes. A network of the co-authors' size (2,472 nodes, 26,007 links) is 1.4 MB of SVG where it was 5.2. Links that cross no longer darken where they overlap, since one path is drawn at one opacity (experiment 244)."
+  },
+  {
+   "kind": "fixed",
+   "description": "The receipt's specification names only the data sets that held the step's tables; the links' one path, made from them, kept its source and was given values as well, which Vega does not read (found in review of 0.220)."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "0.2.1: tests/network-arc-arrows-and-names.browser.mjs (one arrow per link and at least 4 px between names, at 12, 30 and 60 nodes; it failed on names before, at 0.74 px), tests/network-links-in-one-path.test.mjs (one path, one move and one line per link, at the co-authors' size; it failed before, one element per link), tests/a-network-is-a-vega-specification.test.mjs, tests/a-network-writes-its-note.test.mjs, Chromium, 2026-12-07. Computes nothing: what it draws is what the two tables hold. Review of 0.220: tests/review-of-0220.test.mjs (the receipt's sets), 2026-12-07."
+ }
+}

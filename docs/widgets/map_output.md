@@ -1,6 +1,6 @@
 # Map
 
-_Created 2026-10-14 · Updated 2026-12-06_
+_Created 2026-10-14 · Updated 2026-12-07_
 
 **An output widget.** It draws what your workflow produced. It computes nothing, changes
 nothing and decides nothing — if a number looks wrong on the map, the step that produced it is
@@ -363,6 +363,12 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-07 · One key for a map in panels (0.55.2)
+
+A map in panels printed two keys in the Notes, a draft and a gallery: the panels' own, under them, and a second one
+whose travel-time colours were paler than the panels' and which named observations. The panels draw no observations.
+The figure now has the panels' key alone, and it names only what the panels draw.
 
 ### 2026-12-06 · Hidden layers stay hidden (0.55.1)
 

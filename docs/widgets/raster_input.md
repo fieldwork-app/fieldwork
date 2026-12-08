@@ -1,6 +1,6 @@
 # Raster input
 
-_Created 2026-11-09 · Updated 2026-12-05_
+_Created 2026-11-09 · Updated 2026-12-07_
 
 **A window of a GeoTIFF or NetCDF grid around the study area, kept in the project.** A population surface, a terrain model, a geoid.
 
@@ -64,7 +64,7 @@ over your study area is read, from JRC's copy on Amazon Web Services, so nothing
 is sent to that server. It counts residential population, spread over the volume of residential buildings, so it is
 weaker where buildings are hard to see, and should not be set against GHS-BUILT in the same analysis.
 
-The step's panel holds its **Name**, its study area, one sentence saying what it keeps, and **Configure…**, the standard
+The step's panel holds its **Label**, its study area, one sentence saying what it keeps, and **Configure…**, the standard
 dialog: **Settings**, then **Preview** (the file's size in cells and the window kept), then **Decisions**. **Apply**
 reads the window and keeps it, with a bar showing how much of the window has been read, then how much of a chosen file
 has been checked; **Cancel** or × leaves the step as it was. A NetCDF file shows the words without the bar.

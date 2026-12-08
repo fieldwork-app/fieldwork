@@ -122,7 +122,7 @@ const field=(kit:InspectorKit,id:string,label:string,value:string,min:number,max
 interface DonutDraft {innerM:string;outerM:string;seed:string}
 export const donutInspector:OwnInspector<'donut_geomask'>={
   markup:(n,kit)=>{const p=n.params,out=kept(kit,n);
-    return kit.section('Name',kit.name('donut-label',p.label||'Move points in a donut'))
+    return kit.section('Label',kit.name('donut-label',p.label||'Move points in a donut'))
       +kit.section('Inputs',kit.inputs(n,{points:'The points to move'}))
       +kit.section('Settings',sentence(kit,`Moves each point in a random direction, between ${p.innerM.toLocaleString('en')} and ${p.outerM.toLocaleString('en')} m from where it was, `
         +'and gives it a new name and id; nothing else of the record is carried. A teaching transformation, not a privacy guarantee.')+configure)
@@ -151,7 +151,7 @@ export const donutInspector:OwnInspector<'donut_geomask'>={
 interface HexDraft {resolution:string;minOccupancy:string}
 export const h3Inspector:OwnInspector<'aggregate_points_to_h3_cell'>={
   markup:(n,kit)=>{const p=n.params,out=kept(kit,n);
-    return kit.section('Name',kit.name('h3-label',p.label||'Aggregate points to H3 cells'))
+    return kit.section('Label',kit.name('h3-label',p.label||'Aggregate points to H3 cells'))
       +kit.section('Inputs',kit.inputs(n,{points:'The points to count'}))
       +kit.section('Settings',sentence(kit,`Counts the points in each H3 cell at resolution ${p.resolution}, and leaves out any cell holding fewer than ${p.minOccupancy}. `
         +'It counts locations, not what they carry. A teaching transformation, not a privacy guarantee.')+configure)

@@ -1,6 +1,6 @@
 # Point data
 
-_Created 2026-10-19 · Updated 2026-12-06_
+_Created 2026-10-19 · Updated 2026-12-07_
 
 **An input widget.** It brings located records into a workflow — one row per thing, each with a
 position and whatever attributes came with it.
@@ -43,7 +43,7 @@ attributes, without its location.
 
 ## How to use it
 
-The step's panel holds its **Name**, its input, one sentence saying what it holds, **Configure…**, and the records.
+The step's panel holds its **Label**, its input, one sentence saying what it holds, **Configure…**, and the records.
 
 | In Configure… | What it does |
 | --- | --- |

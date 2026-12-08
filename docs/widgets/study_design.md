@@ -1,6 +1,6 @@
 # Study design
 
-_Created 2026-10-31 · Updated 2026-12-05_
+_Created 2026-10-31 · Updated 2026-12-07_
 
 **A workflow declares HOW as well as WHERE.** `study_area` says where a study is; nothing said what
 kind of study it is. This declares the design and the study period, and states which measures that
@@ -153,6 +153,10 @@ were compared, and does not compare each with the declared groups.
 comparable, and whether a denominator's period covers its numerator's, are untouched.
 
 ## History
+
+### 2026-12-07 · On the standard Inspector (0.8.2)
+
+On the standard Inspector, as recorded since 0.165.0 while the code did not do it: the panel opens with its **Label**, and ends with **Learn and record**.
 
 ### 2026-12-04 · No empty Inputs heading (0.8.1)
 

@@ -32,6 +32,9 @@ export interface Kernel {
   stratified_breslow_day_odds_ratio(count:number):number; stratified_breslow_day_tarone_odds_ratio(count:number):number;
   chi_square_p_value_df(value:number,df:number):number;
   /** Matched pairs (experiment 237, step 3), from the two discordant counts: case only exposed, control only exposed. */
+  /** A frequency's 95% interval as a proportion: exact below a total of 300, Wilson from 300. NaN for counts that are not
+   *  whole. Rate's interval (0.220). */
+  frequency_ci_lower(frequency:number,total:number):number; frequency_ci_upper(frequency:number,total:number):number;
   matched_odds_ratio_exact_lower(b:number,c:number,level:number):number; matched_odds_ratio_exact_upper(b:number,c:number,level:number):number;
   matched_mcnemar_uncorrected(b:number,c:number):number; matched_mcnemar_corrected(b:number,c:number):number;
   matched_exact_two_sided(b:number,c:number):number; matched_exact_mid_p_two_sided(b:number,c:number):number;

@@ -89,7 +89,7 @@ export const pointInspector:OwnInspector<'point_input'>={
     return (n.sourceMigration?`<p class="notice">${n.sourceMigration.fromType==='output'
         ?`Replaced the retired <strong>Visual output</strong> widget; name and connections retained.`
         :`Now uses the shared Input data editor; label, records and connections retained.`}</p>`:'')
-      +kit.section('Name',kit.name('source-label',n.params.label||'Point data'))
+      +kit.section('Label',kit.name('source-label',n.params.label||'Point data'))
       +kit.section('Inputs',kit.inputs(n,{records:'A table with longitude and latitude columns, optional',area:'The area to generate points in, optional'}))
       +kit.section('Settings',`<p class="standard-sentence">${esc(pointSentence(kit.workflow(),n))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')

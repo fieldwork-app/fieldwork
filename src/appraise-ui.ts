@@ -36,7 +36,7 @@ const loadFailed=(button:HTMLButtonElement)=>()=>{
 export const appraiseInspector:OwnInspector<'appraise_works'>={
   markup:(n,kit)=>{
     const k=kit as AppraiseKit,esc=kit.esc,why=k.unfinished(n.id),method=k.method(n.id);
-    return kit.section('Name',kit.name('appraise-label',n.params.label||k.title('appraise_works')))
+    return kit.section('Label',kit.name('appraise-label',n.params.label||k.title('appraise_works')))
       +kit.section('Inputs',kit.inputs(n,{works:'Table of works',classes:'A table of classes: class_id, class_name, class_description (optional)'}))
       +kit.section('Settings',`<p class="standard-sentence">${esc(appraiseSentence(n))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')
@@ -54,7 +54,7 @@ export const appraiseInspector:OwnInspector<'appraise_works'>={
 export const martInspector:OwnInspector<'appraised_works_table'>={
   markup:(n,kit)=>{
     const k=kit as StepKit,esc=kit.esc,why=k.unfinished(n.id),method=k.method(n.id);
-    return kit.section('Name',kit.name('mart-label',n.params.label||k.title('appraised_works_table')))
+    return kit.section('Label',kit.name('mart-label',n.params.label||k.title('appraised_works_table')))
       +kit.section('Inputs',kit.inputs(n,{works:'Appraise works'}))
       +kit.section('Settings',`<p class="standard-sentence">${esc(MART_NAMES[n.params.mart]??'No table chosen.')}.</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')

@@ -333,7 +333,7 @@ export interface RasterKit extends StepKit {
 export const rasterInspector:OwnInspector<'raster_input'|'clip_raster'>={
   markup:(n,kit)=>{const k=kit as RasterKit,esc=kit.esc,why=k.unfinished(n.id);
     if(n.type==='raster_input'){const node=n as WorkflowNode<'raster_input'>,asset=node.params.asset;
-      return kit.section('Name',kit.name('raster-label',node.params.label||'Raster input'))
+      return kit.section('Label',kit.name('raster-label',node.params.label||'Raster input'))
         +kit.section('Inputs',kit.inputs(n,{area:'Study area, around which a window is kept'}))
         +kit.section('Settings',`<p class="standard-sentence">${esc(rasterSentence(node))}</p>`
           +'<div class="inspector-actions"><button id="prepare-raster" class="button primary">Configure…</button></div>')
@@ -344,7 +344,7 @@ export const rasterInspector:OwnInspector<'raster_input'|'clip_raster'>={
     const node=n as WorkflowNode<'clip_raster'>,facts=k.facts(n.id)??'';
     const count=(name:string)=>{const m=new RegExp(`fw:${name} (\\d+)`).exec(facts);return m?Number(m[1]):undefined;};
     const inside=count('insideCellCount'),valid=count('validCellCount');
-    return kit.section('Name',kit.name('clip-raster-label',node.params.label||'Clip raster'))
+    return kit.section('Label',kit.name('clip-raster-label',node.params.label||'Clip raster'))
       +kit.section('Inputs',kit.inputs(n,{raster:'Raster to clip',area:'Study area, whose boundary is copied as the cutline'}))
       +kit.section('Settings',`<p class="standard-sentence">${esc(clipSentence(node))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button>'

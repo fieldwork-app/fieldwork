@@ -118,30 +118,32 @@ function markedDatesControls(kit:ChartKit,nodeId:string,draft:WorkflowNode<'char
     +`<small>A line at each date, with its label, over the chart and in its figure, as the enhanced renderer draws it; the classic bars do not.${range==='later'?' The dates the chart covers are known after a run.':''}</small></div>`;
 }
 /** The line across the chart, said in the step's summary. */
-const levelSaid=(p:WorkflowNode<'chart_output'>['params']):string=>{const l=p.level;if(!l)return '';
+const levelSaid=(p:WorkflowNode<'chart_output'>['params'],interval=false):string=>{const l=p.level;if(!l)return '';
   const where=l.at==='value'?(l.value!==undefined&&Number.isFinite(l.value)?`at ${l.value}`:''):`at the ${l.at}`;
   if(!where)return '';
-  return `, a dashed line ${where}${l.label?` labelled \u201c${l.label}\u201d`:''}${l.markPast?', the bars above it coloured':''}`;};
+  return `, a dashed line ${where}${l.label?` labelled \u201c${l.label}\u201d`:''}${l.markPast&&!interval?', the bars above it coloured':''}`;};
 const trendSaid=(p:WorkflowNode<'chart_output'>['params']):string=>{const t=p.trend;if(!t)return '';
   return t.kind==='moving'?`, a ${t.periods}-bar ${t.centred?'centred ':''}moving average`:`, the mean of each ${t.unit}`;};
 /** A LINE ACROSS THE BARS (experiment 244, 2026-12-07): at a value the practitioner states, such as an alert threshold, or
  *  at the mean or median of the bars; labelled, and the bars above it coloured where asked. One chart only: panels carry
  *  their own lines, and series together draw a threshold that changes by period as a dashed series. */
 export const levelApplies=(p:WorkflowNode<'chart_output'>['params'],interval:boolean):boolean=>
-  !interval&&(!p.figure||p.figure==='bars')&&!p.panelsBy&&!p.panelColumns?.length&&chartRenderer(p)==='vega-lite';
-function levelControls(draft:WorkflowNode<'chart_output'>['params']):string{
-  const l=draft.level,at=l?.at??'';
+  (interval||(!p.figure||p.figure==='bars'))&&!p.panelsBy&&!p.panelColumns?.length&&chartRenderer(p)==='vega-lite';
+/** ON AN ESTIMATE WITH ITS INTERVAL TOO (0.220; experiment 245): there the mean and median are of the estimates, and
+ *  there are no bars to colour. */
+function levelControls(draft:WorkflowNode<'chart_output'>['params'],interval=false):string{
+  const l=draft.level,at=l?.at??'',of=interval?'estimates':'bars';
   const colourNote=draft.colorByCategory?' Not while each bar has its own colour.':draft.mark==='line'?' Not on a line.':'';
   return `<div class="config-group"><span class="inspector-section">A line across the chart</span>`
     +`<div class="field"><label class="field-label" for="chart-level-at">Line</label><select id="chart-level-at">`
-    +([['','None'],['value','At a value I give'],['mean','At the mean of the bars'],['median','At the median of the bars']] as const)
+    +([['','None'],['value','At a value I give'],['mean',`At the mean of the ${of}`],['median',`At the median of the ${of}`]] as const)
       .map(([v,t])=>`<option value="${v}" ${at===v?'selected':''}>${t}</option>`).join('')+`</select></div>`
     +(at==='value'?`<div class="field"><label class="field-label" for="chart-level-value">Value</label>`
       +`<input id="chart-level-value" type="number" step="any" value="${l?.value!==undefined&&Number.isFinite(l.value)?esc(String(l.value)):''}" placeholder="for example 8"></div>`:'')
     +(at?`<div class="field"><label class="field-label" for="chart-level-label">Label, in your words</label>`
       +`<input id="chart-level-label" maxlength="80" value="${esc(l?.label??'')}" placeholder="${at==='value'?'for example Alert threshold':'Left empty, it names the '+at+' and its value'}"></div>`
-      +`<label class="check"><input type="checkbox" id="chart-level-past" ${l?.markPast?'checked':''} ${colourNote?'disabled':''}> Colour the bars above the line</label>`
-      +`<small>A dashed line with its label. Coloured bars are also named in a legend.${colourNote}</small>`:'')
+      +(interval?'':`<label class="check"><input type="checkbox" id="chart-level-past" ${l?.markPast?'checked':''} ${colourNote?'disabled':''}> Colour the bars above the line</label>`)
+      +`<small>A dashed line with its label.${interval?'':` Coloured bars are also named in a legend.${colourNote}`}</small>`:'')
     +`</div>`;
 }
 /** THE DATES A CHART'S BARS OR PANELS RUN OVER, for its periods: a bin dated by its key or, failing that, its label (a
@@ -269,7 +271,7 @@ export function chartSentence(kit:ChartKit,n:WorkflowNode<'chart_output'>):strin
   if(p.figure==='pyramid')return p.panelsBy
     ?`Draws ${source} as a population pyramid: ${p.keyColumn||'each band'} up the middle, the two groups of ${p.panelsBy} back to back.`
     :`Draws ${source} as a population pyramid. Name the column whose two groups sit back to back in Configure\u2026`;
-  return `Draws ${source} as ${chartRenderer(p)==='vega-lite'&&p.mark==='point'?'dots':chartRenderer(p)==='vega-lite'&&p.mark==='line'?'a line':'bars'}${p.panelsBy?`, one panel per ${p.panelsBy}`:p.panelColumns?.length?`, one panel each for ${p.panelColumns.join(' and ')}`:''}${Object.entries(p.panelLines??{}).map(([c,l])=>`, a dashed line at ${l.value} on ${c}`).join('')}${levelSaid(p)}${trendSaid(p)}${marked}${p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:''}.`;
+  return `Draws ${source} as ${chartRenderer(p)==='vega-lite'&&p.mark==='point'?'dots':chartRenderer(p)==='vega-lite'&&p.mark==='line'?'a line':'bars'}${p.panelsBy?`, one panel per ${p.panelsBy}`:p.panelColumns?.length?`, one panel each for ${p.panelColumns.join(' and ')}`:''}${Object.entries(p.panelLines??{}).map(([c,l])=>`, a dashed line at ${l.value} on ${c}`).join('')}${levelSaid(p,!!(kit.result()?.outputs.find(o=>o.nodeId===n.id) as {chart?:{interval?:unknown}}|undefined)?.chart?.interval)}${trendSaid(p)}${marked}${p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:''}.`;
 }
 
 
@@ -384,8 +386,8 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
               +`<option value="horizontal" ${chartOrientation(draft)==='horizontal'?'selected':''}>Horizontal \u00b7 periods down the side</option></select></div>`:'')
             +markedDatesControls(kit,nodeId,draft)
             +periodsControls(kit,nodeId,draft)
-            +(levelApplies(draft,!!(kit.result()?.outputs.find(o=>o.nodeId===nodeId) as {chart?:{interval?:unknown}}|undefined)?.chart?.interval)
-              ?levelControls(draft)+(periodsRange(kit,nodeId)?trendControls(draft):''):''))
+            +((interval=>levelApplies(draft,interval)?levelControls(draft,interval)+(!interval&&periodsRange(kit,nodeId)?trendControls(draft):''):'')(
+              !!(kit.result()?.outputs.find(o=>o.nodeId===nodeId) as {chart?:{interval?:unknown}}|undefined)?.chart?.interval)))
         // WHERE ITS FIGURE GOES IN THE WRITE-UP, set here as Map sets it (the Inspector audit, 2026-12-04, inspector-7).
         +kit.writeUpSelect(shown);
       // THE CHART ITSELF, AS IT WILL LOOK (the practitioner, 2026-11-13: "The ability to preview the Chart would be extremely
@@ -532,7 +534,7 @@ export const chartInspector:OwnInspector<'chart_output'>={
   markup:(n,kitIn)=>{
     const kit=kitIn as ChartKit,label=n.params.label||'Chart';
     const drawn=kit.result()?.outputs.find(o=>o.nodeId===n.id),why=kit.unfinished(n.id);
-    return kit.section('Name',kit.labelForm('chart-label','Results tab name',label))
+    return kit.section('Label',kit.labelForm('chart-label','Label',label))
       +kit.section('Inputs',kit.standardInputs(n,{decisions:'Reasoning result'}))
       +kit.section('Settings',`<p class="standard-sentence">${esc(chartSentence(kit,n))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure\u2026</button></div>')

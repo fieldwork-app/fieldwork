@@ -142,7 +142,10 @@ export async function validateRegistry({catalog,read=path=>readFile(localPath(pa
       // A widget that renders through a library pins which one. Without this the release digest can
     // stay identical while the engine that draws every figure changes underneath it, which is the
     // same defect as a composition pinning no version.
-    if(release.renderers){
+    // THE CURRENT RELEASE ONLY (0.220, the first renderer update): a release file is immutable, so checked against today's
+    // package.json every earlier release failed, and no renderer could ever be updated. Each earlier release keeps the
+    // versions it was drawn with; the current one must name the versions drawing now.
+    if(release.renderers&&ref.version===entry.currentVersion){
       const pinned=release.renderers['vega-lite']?.libraries??{};
       check(Object.keys(pinned).length>0,`${ref.path} declares renderers with no pinned libraries`);
       for(const [library,version] of Object.entries(pinned))

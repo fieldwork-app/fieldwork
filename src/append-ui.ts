@@ -197,7 +197,7 @@ export function openAppendConfig(view:AppendConfigView,esc:Escape):void{
  *  Configure…, and what the last run did. */
 export const appendInspector:OwnInspector<'append_rows'>={
   markup:(n,kit)=>{const k=kit as StepKit,p=n.params,why=k.unfinished(n.id);
-    return kit.section('Name',kit.name('append-label',p.label||k.title('append_rows')))
+    return kit.section('Label',kit.name('append-label',p.label||k.title('append_rows')))
       +kit.section('Inputs',kit.inputs(n))
       +kit.section('Settings',`<p class="standard-sentence">${kit.esc(appendSettingsSentence(p))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')

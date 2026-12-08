@@ -54,7 +54,7 @@ jobs:
         with: {repository: digital-twin-ph/example-2021-salmonella-germany, ref: '${{ steps.pins.outputs.salmonella }}', fetch-depth: 0, path: example-salmonella-checkout}
       - uses: actions/checkout@v6
         with: {repository: digital-twin-ph/example-2002-london-ozone, ref: 356884ab7796e50508b4ef3ca23e38a005963db4, fetch-depth: 0, path: example-london-checkout}
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -85,7 +85,7 @@ jobs:
           npx playwright test --project=chromium --reporter=list 2>&1 | tee "$RUNNER_TEMP/live.log"
       - name: Keep the failed tests' screenshots and traces
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: live-check-results
           path: test-results/artifacts

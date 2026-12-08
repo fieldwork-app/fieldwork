@@ -1,6 +1,6 @@
 # Regression
 
-_Created 2026-11-04 · Updated 2026-12-05_
+_Created 2026-11-04 · Updated 2026-12-07_
 
 **A model.** Logistic regression for a case-control or cross-sectional study, reporting odds ratios; Poisson
 regression for counts over time or area, reporting rate ratios. Each estimate is adjusted for the variables you add.
@@ -24,7 +24,7 @@ from the names.
 
 ## How to use it
 
-The step's panel holds its **Name**, its input, one sentence saying what model it will fit, and **Configure…**, where
+The step's panel holds its **Label**, its input, one sentence saying what model it will fit, and **Configure…**, where
 these are set and applied with **Apply**. After a run, the panel says the main estimate and how many rows were used and
 left out.
 

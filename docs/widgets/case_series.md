@@ -1,6 +1,6 @@
 # Cases by period
 
-_Created 2026-11-07 · Updated 2026-12-05_
+_Created 2026-11-07 · Updated 2026-12-07_
 
 **An epidemic curve's counts.** Cases per day, week or month, or by day of the week or month of the year, by a date whose kind you state: onset, report, death,
 specimen collection, or a date of unstated kind.
@@ -29,7 +29,7 @@ It gives back a table of periods and counts. **＋ Add epidemic curve** draws it
 
 ## How to use it
 
-The step's panel holds its **Name**, its input, one sentence saying what it counts, and **Configure…**, where these are
+The step's panel holds its **Label**, its input, one sentence saying what it counts, and **Configure…**, where these are
 set and applied with **Apply**:
 
 | Setting | What it decides |

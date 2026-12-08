@@ -13,7 +13,7 @@ export interface CredentialCheck {ok:boolean; said:string; unknown?:boolean}
 type Fetch=typeof fetch;
 
 /** The providers with a check. A provider not listed has no Check button: nothing is sent for it. */
-export const CHECKED_PROVIDERS=[SUPABASE_PROVIDER,'github','openalex','dhis2','esri','carto'] as const;
+export const CHECKED_PROVIDERS=[SUPABASE_PROVIDER,'github','openalex','ncbi','dhis2','esri','carto'] as const;
 export const hasCheck=(provider:string)=>(CHECKED_PROVIDERS as readonly string[]).includes(provider);
 
 const ask=async(fetchFn:Fetch,url:string,headers:Record<string,string>):Promise<Response|undefined>=>{
@@ -22,8 +22,8 @@ const ask=async(fetchFn:Fetch,url:string,headers:Record<string,string>):Promise<
 const json=async(r:Response):Promise<Record<string,unknown>>=>{try{const v=await r.json() as unknown;return v&&typeof v==='object'?v as Record<string,unknown>:{};}catch{return {};}};
 
 /** Where each service's keys are used: a key is checked there only. */
-const SERVICE_ORIGINS:Record<string,string>={github:'https://api.github.com',openalex:'https://api.openalex.org',...KEY_ORIGINS};
-const SERVICE_NAMES:Record<string,string>={github:'GitHub',openalex:'OpenAlex',esri:'Esri',carto:'CARTO'};
+const SERVICE_ORIGINS:Record<string,string>={github:'https://api.github.com',openalex:'https://api.openalex.org',ncbi:'https://eutils.ncbi.nlm.nih.gov',...KEY_ORIGINS};
+const SERVICE_NAMES:Record<string,string>={github:'GitHub',openalex:'OpenAlex',ncbi:'NCBI',esri:'Esri',carto:'CARTO'};
 export async function checkCredential(entry:{provider:string;origin:string;repository?:string},key:string,
   fetchFn:Fetch=fetch,wait:(ms:number)=>Promise<void>=ms=>new Promise(r=>setTimeout(r,ms))):Promise<CredentialCheck|undefined>{
   const {provider,origin}=entry;
@@ -52,6 +52,20 @@ export async function checkCredential(entry:{provider:string;origin:string;repos
     if(r.status===429)return {ok:false,said:'OpenAlex answered 429: this key’s budget for today is spent. It renews each day.'};
     if(!r.ok)return {ok:false,said:`OpenAlex answered ${r.status}.`};
     return {ok:true,said:'OpenAlex accepted this key.'};
+  }
+  if(provider==='ncbi'){
+    // NCBI'S REFUSAL OF A KEY CANNOT BE READ FROM A PAGE (measured 2026-12-07): a wrong key is answered 400 with no
+    // permission for a page to read it, which a page sees as no answer at all. So NCBI is asked first without the key;
+    // reached then and not with it, the key is what it refused. With a key it allows ten requests a second, and says so.
+    const einfo='https://eutils.ncbi.nlm.nih.gov/entrez/eutils/einfo.fcgi?retmode=json&tool=fieldwork';
+    const bare=await ask(fetchFn,einfo,{});
+    if(!bare)return {ok:false,said:'Could not reach NCBI. Check that this computer is online.'};
+    const r=await ask(fetchFn,`${einfo}&api_key=${encodeURIComponent(key)}`,{});
+    if(!r)return {ok:false,said:'NCBI refused this key: it answered without the key and not with it. Copy it again from your NCBI account, Account settings, API Key Management.'};
+    if(r.status===429)return {ok:false,said:'NCBI answered 429: too many requests. Wait a minute and check again.'};
+    if(!r.ok)return {ok:false,said:`NCBI answered ${r.status}.`};
+    const limit=Number(r.headers.get('X-RateLimit-Limit'));
+    return {ok:true,said:`NCBI accepted this key${limit>3?`: ${limit} requests a second`:''}.`};
   }
   if(provider==='dhis2'){
     const base=origin.replace(/\/+$/,'');

@@ -471,7 +471,7 @@ export const rulesetInspector:OwnInspector<'apply_ruleset'>={
     // and what the last run did. The rules, their columns and settings are in the dialog; here they are shown as blocks,
     // folded, because a worked example teaches the step it is built around (2026-10-26).
     const p=n.params,authored=p.authored;
-    html+=kit.section('Name',kit.name('ruleset-label',p.label||'Apply ruleset'));
+    html+=kit.section('Label',kit.name('ruleset-label',p.label||'Apply ruleset'));
     html+=kit.section('Inputs',kit.inputs(n));
     const pinned=!authored&&p.ruleset?resolveRuleset(p.ruleset.id,p.ruleset.version):undefined;
     const shown=authored?{rules:authored.rules as ShownRule[],fields:authored.fields as {attribute?:string;predicate:string}[],otherwise:authored.otherwise??[]}

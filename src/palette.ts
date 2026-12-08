@@ -25,6 +25,13 @@ import classification from '../widgets/classification.json' with {type:'json'};
 // here."). Detect, notify and respond are milestones of an outbreak response, not kinds of tool; the scan was filed under
 // "Detect" when it was built and is now with the other epidemiological methods.
 export const PALETTE_GROUPS=['Sources','Spatial operations','Comparisons and checks','Semantic reasoning','Epidemiology','Summaries','Micro-workflows','Outputs'] as const;
+/** THE PALETTE'S ORDER: by group, then alphabetically by title within each (the practitioner, 2026-12-07: "alphabetical").
+ *  Until then the order the widgets were written in decided it, and Study area was ninth of ten in Sources. */
+export function paletteOrder<T extends {group:string;title:string}>(entries:readonly (readonly [string,T])[]):[string,T][]{
+  const rank=(g:string)=>{const i=(PALETTE_GROUPS as readonly string[]).indexOf(g);return i<0?PALETTE_GROUPS.length:i;};
+  return [...entries].map(([k,t])=>[k,t] as [string,T])
+    .sort((a,b)=>rank(a[1].group)-rank(b[1].group)||a[1].title.localeCompare(b[1].title,'en',{sensitivity:'base'}));
+}
 
 import portContracts from '../widgets/port-contracts.json';
 

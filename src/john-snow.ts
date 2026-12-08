@@ -3,6 +3,7 @@ import dates from '../examples/john-snow/dates.json';
 import graph from '../examples/john-snow/network.json';
 import type {Workflow,WorkflowNode,PointFeature} from './types.js';
 import type {EvidenceReference} from './evidence.js';
+import {UNSTATED} from './input-provenance.js';
 const voronoiSource='https://github.com/PHI-Case-Studies/1854-Cholera-Outbreak-London-Advanced-2/blob/d1b56c135b0fab2f470b837a51e6777dfc20b286/';
 const isoSource='https://github.com/PHI-Case-Studies/Jupyterlite-1854-Cholera-Outbreak-London-Advanced-1/blob/8bde848d13d71602b2b32c62e5d4b4957e4a45a1/content/';
 function reference(id:string,title:string,url:string,role:EvidenceReference['role'],notes:string):EvidenceReference{return {id,kind:'url',title,url,role,authors:'PHI Case Studies; source attribution in repository',published:'',locator:'Pinned source revision',notes,addedAt:'2026-10-07T00:00:00.000Z',modifiedAt:'2026-10-07T00:00:00.000Z'};}
@@ -58,7 +59,8 @@ export function johnSnowExample(kind:'snow-voronoi'|'snow-isochrone'):Workflow{
         note:'Date of OSM extraction unknown; this is a present-day graph and not an 1854 street reconstruction.'},inputMethod:'file',marginM:iso?750:250,data:structuredClone(graph)},references:[reference('network-source','Soho saved GraphML',isoSource+'outputs/soho.graphml','data','OpenStreetMap contributors, ODbL. Extraction date unknown. 738 nodes / 1619 directed edges; not a reconstructed 1854 network.')]});
   if(iso){
     const study=nodes.find(n=>n.id==='study')!;if(study.type==='study_area')study.params={source:'drawn',label:'Soho isochrone reporting extent (illustrative)',selectionMode:'bbox',geometry:{type:'Polygon',coordinates:[[[-.155,51.502],[-.119,51.502],[-.119,51.525],[-.155,51.525],[-.155,51.502]]]}};
-    nodes.push({id:'context-pumps',type:'point_input',x:910,y:450,params:{label:'All eight pumps (map context)',data:{type:'FeatureCollection',features:pumps}},references:structuredClone(nodes.find(n=>n.id==='pumps')!.references)});
+    nodes.push({id:'context-pumps',type:'point_input',x:910,y:450,params:{label:'All eight pumps (map context)',data:{type:'FeatureCollection',features:pumps},
+      sourceInfo:structuredClone((nodes.find(n=>n.id==='pumps')!.params as {sourceInfo?:import('./types.js').SourceInfo}).sourceInfo)},references:structuredClone(nodes.find(n=>n.id==='pumps')!.references)});
     nodes.push({id:'interactive',type:'map_output',x:1210,y:870,params:{label:'Interactive isochrone map',inputMode:'polygons',presentation:'interactive',contextPoints:true,layerSymbols:{locations:{sizeBy:'DEATHS'}}}});
     nodes.find(n=>n.id==='catchments')!.references!.push(reference('nb04-visual','NB04 Cell 15 plot and Folium map','https://github.com/PHI-Case-Studies/1854-Cholera-Outbreak-London-Advanced-1/blob/97a1d13dfb23032387ed23804e3d6f4dbc99aec7/NB04-Cholera-Case-Study-Isochrone-Map.ipynb','method','Visual target: executed Cell 15 and Cell 18. Fieldwork retains its independent computational method; cumulative counts are not notebook band counts.'));
   }
@@ -114,7 +116,13 @@ const DATES_TABLE=()=>({id:'dates',type:'table_input' as const,x:20,y:20,params:
   keys:['date'],valueField:'deaths',data:{kind:'data-table' as const,keys:['date'],valueField:'deaths',
     rows:dates.rows.map(row=>({key:{date:row.date},value:row.deaths})),
     rowCount:dates.rows.length,missingValueCount:0},
-  source:{filename:'snow_dates.csv',bytes:828,sha256:'',rows:dates.rows.length}},
+  source:{filename:'snow_dates.csv',bytes:828,sha256:'8510a5a9af820d8c6e4565562f87ed3f423a3a7826a2e363976590ff4323bb75',rows:dates.rows.length},
+  // WHERE THE TABLE CAME FROM, as examples/john-snow/provenance.json records it (the worked-example audit's R1, 2026-12-07).
+  provenance:{what:'Attacks and deaths by date, Broad Street outbreak, 1854: Table 1 of Snow (1855)',
+    source:'John Snow, On the Mode of Communication of Cholera, 2nd ed., 1855, Table 1; digitised in the HistData R package (Friendly) as Snow.dates',
+    url:'https://vincentarelbundock.github.io/Rdatasets/csv/HistData/Snow.dates.csv',
+    // The provenance file records the retrieval route and claims no licence over an 1855 table; nor does this.
+    licence:UNSTATED}},
   references:[reference('snow-dates','Snow 1855, Table 1','https://geodacenter.github.io/data-and-lab//snow/','data',
     `Daily attacks and deaths for the Broad Street outbreak. ${dates.excludedUndated.attacks} attacks of unknown date are excluded, because a keyed table cannot hold an empty key. These records carry a date and no place.`)]});
 

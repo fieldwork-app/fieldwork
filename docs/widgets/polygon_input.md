@@ -1,6 +1,6 @@
 # Polygon layer
 
-_Created 2026-10-28 · Updated 2026-12-05_
+_Created 2026-10-28 · Updated 2026-12-07_
 
 **An input widget.** It supplies a layer of polygons — many areas, each with its own name and
 attributes — as distinct from a study area, which is the single boundary your work sits inside.
@@ -63,7 +63,7 @@ layer rather than remembered separately.
 
 ## How to use it
 
-The step's panel holds its **Name**, its **Study area**, one sentence saying what it holds, and **Configure…**. Under
+The step's panel holds its **Label**, its **Study area**, one sentence saying what it holds, and **Configure…**. Under
 **Result**, the layer it read.
 
 **From a file.** Add the widget and press **Configure…**. Leave the method on *A GeoJSON file*, choose your file, and if
@@ -163,6 +163,10 @@ reaches of the Thames as layers inside one study area, which is what lets the ti
 reaches be drawn as separate exposures.
 
 ## History
+
+### 2026-12-07 · On the standard Inspector (0.8.4)
+
+On the standard Inspector: the panel opens with its **Label**, and ends with **Learn and record**.
 
 ### 2026-12-04 · An extract is read without a second copy, each block no further than it says (0.8.3)
 

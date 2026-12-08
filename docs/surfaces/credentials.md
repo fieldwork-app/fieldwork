@@ -1,6 +1,6 @@
 # Credentials
 
-_Created 2026-11-17 · Updated 2026-12-02_
+_Created 2026-11-17 · Updated 2026-12-07_
 
 ## What it does
 
@@ -275,8 +275,7 @@ Then:
 
 ## Make an OpenAlex API key
 
-OpenAlex is an open catalogue of research papers. Fieldwork's literature search will read it (experiment 232; not yet
-built). It answers without a key, but a free key gives you ten times the daily allowance, about 1,000 searches a day
+OpenAlex is an open catalogue of research papers. **Find literature for each term** searches it. It answers without a key, but a free key gives you ten times the daily allowance, about 1,000 searches a day
 instead of 100, and is needed to see more than the first page of results.
 
 1. Go to [openalex.org/signup](https://openalex.org/signup). Either press **Sign up with ORCID**, or type **Your name**
@@ -303,6 +302,34 @@ at once or after the delay you choose.
 Then press **Add and activate**, and **Download encrypted credentials** to keep it.
 
 Everyone makes their own key: what it is used for is counted against your account.
+
+## Make an NCBI API key
+
+NCBI runs PubMed and PubMed Central. **Find literature for each term** searches both. It answers without a key, three
+requests a second. A free key allows ten, so a large search is read about three times faster. One key serves both.
+
+1. Sign in at [ncbi.nlm.nih.gov](https://www.ncbi.nlm.nih.gov/) with **Log in**. NCBI signs you in through
+   another account, such as ORCID, Google or Login.gov.
+2. Open **Account settings** ([account.ncbi.nlm.nih.gov/settings](https://account.ncbi.nlm.nih.gov/settings/)).
+3. Under **API Key Management**, press **Create an API Key**, then copy the key shown.
+
+NCBI keeps one key per account. Making a new one there replaces the old one.
+
+## Fill in the form for an NCBI key
+
+| Field | What to type | Example |
+| --- | --- | --- |
+| **Reference** | A short name of your own, unique in this file. | `ncbi` |
+| **Provider identifier** | Exactly `ncbi`, lower case. | `ncbi` |
+| **Label** | Optional: what you will recognise in a list. | `NCBI E-utilities` |
+| **Allowed HTTPS origin** | Exactly `https://eutils.ncbi.nlm.nih.gov`, with no slash at the end. | `https://eutils.ncbi.nlm.nih.gov` |
+| **Repository it is for** | Leave empty. | |
+| **API key** | Paste the key you copied. | |
+
+Then press **Add and activate**, press **Check** beside it, and **Download encrypted credentials** to keep it.
+
+NCBI takes the key in the address of each request, not in a header. The search sends it there, and keeps each request
+without it.
 
 ## When something does not work
 
@@ -339,5 +366,9 @@ Everyone makes their own key: what it is used for is counted against your accoun
   same **Reference**.
 - **OpenAlex says the day's allowance is used up (429)**: it starts again at midnight UTC, which is 8 in the morning in
   Manila and 7 in the evening the day before in Washington.
+- **NCBI refused this key**, or a search says PubMed or PubMed Central **could not be reached** while other sources
+  answered: NCBI answers a wrong key in a way a page cannot read. Copy the key again from **Account settings**, **API
+  Key Management**. If a new key was made there, the old one no longer works. To search now, lock your credentials and
+  search without a key.
 - **A lost laptop**: on GitHub, **Fine-grained tokens**, delete that laptop's token. The file on the laptop is then
   useless even to someone who learns its passphrase.

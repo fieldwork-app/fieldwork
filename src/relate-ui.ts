@@ -480,7 +480,7 @@ const errorText=(error:unknown)=>error instanceof Error?error.message:String(err
 export const relateInspector:OwnInspector<'relate_table'>={
   markup:(n,kit)=>{const k=kit as RelateKit,p=n.params,esc=kit.esc;
     const left=k.sourceName(n.id,'records','the first table'),right=k.sourceName(n.id,'related','the second table');
-    let html=kit.section('Name',kit.name('relate-label',p.label||'Relate a column from another table'))
+    let html=kit.section('Label',kit.name('relate-label',p.label||'Relate a column from another table'))
       +kit.section('Inputs',kit.inputs(n,{records:'Table being added to',related:'Table read from'}));
     // WHETHER A DECISION IS OUTSTANDING, which the sentence alone cannot say. Planned from the tables where they can
     // be resolved without a run, as the dialog's preview is.

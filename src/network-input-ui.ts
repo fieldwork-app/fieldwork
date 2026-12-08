@@ -157,7 +157,7 @@ function linesResult(built:Network|undefined,boundary:Boundary|undefined,esc:(s:
 export const networkInspector:OwnInspector<'network_input'>={
   markup:(n,kit)=>{const k=kit as NetworkKit,p=n.params,esc=kit.esc,area=k.area(n.id),why=k.unfinished(n.id);
     const held=p.data.provenance as Record<string,unknown>|undefined;
-    return kit.section('Name',kit.name('network-label',p.label||k.title('network_input')))
+    return kit.section('Label',kit.name('network-label',p.label||k.title('network_input')))
       +kit.section('Inputs',kit.inputs(n,{area:'Study area',lines:'Line layer'}))
       +kit.section('Settings',`<p class="standard-sentence">${esc(networkSentence(p,area?.boundaryID))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')

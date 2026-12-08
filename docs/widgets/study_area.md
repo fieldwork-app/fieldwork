@@ -1,6 +1,6 @@
 # Study area
 
-_Created 2026-10-19 · Updated 2026-12-05_
+_Created 2026-10-19 · Updated 2026-12-07_
 
 **An input widget.** It defines where your work takes place: one shape, kept on this device, that
 every later step can be scoped to.
@@ -37,7 +37,7 @@ facility search, the point grid, the coverage check and the area measurement all
 
 ## How to use it
 
-The step's panel holds its **Name**, one sentence saying what shape it holds and its countries, and **Configure…**, which
+The step's panel holds its **Label**, one sentence saying what shape it holds and its countries, and **Configure…**, which
 opens the map where the area is chosen, with its countries and what its units are called beside it. **Result** says what it
 holds, what the boundary repair removed, and every extent it has had. Under that, **Manual**, **Evidence** and
 **Version**.

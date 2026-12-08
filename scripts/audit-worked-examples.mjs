@@ -48,7 +48,10 @@ const payloadOf=node=>PAYLOAD.filter(key=>{
   if(typeof held==='object')return Object.keys(held).length>0;
   return typeof held==='string'&&held.length>64;   // a data: URI, not a label
 });
-const declares=node=>!!(node.params?.sourceInfo||node.params?.provenance);
+// A MAP IMAGE OFFERED FROM A PUBLISHED FILE BESIDE THE EXAMPLE, WITH ITS ARCHIVE'S CREDIT, names its source (2026-12-07):
+// R1's own words close it "a published file beside the example", and the 1824 sheet is one, counted as undeclared
+// because only sourceInfo and provenance were read.
+const declares=node=>!!(node.params?.sourceInfo||node.params?.provenance||(node.params?.offered?.url&&node.params?.offered?.credit));
 
 const perExample=shipped.map(([key,workflow])=>{
   const types=[...new Set(workflow.nodes.map(n=>n.type))];
@@ -281,6 +284,9 @@ const soleHeavy=[...byExample].sort((a,b)=>b[1].length-a[1].length)[0];
 const decomposition=['snap_to_network','reachable_nodes','reachable_corridor','travel_time_band'];
 const residue=unused.filter(t=>!decomposition.includes(t)&&t!=='micro_workflow');
 const recommendations=[
+  totalUndeclared===0?['Every data-carrying node names its source',
+   'Closed 2026-12-07 (0.220): no shipped example holds a node that carries data and names no origin. '
+   +'tests/examples-name-their-sources.test.mjs fails if one does.']:
   [`Give the ${totalUndeclared} data-carrying nodes a declared source`,
    `${carrying.length} shipped examples hold ${totalUndeclared} nodes that carry data and name no `
    +`origin: ${carrying.map(e=>`\`${e.key}\` (${e.undeclared.length})`).join(', ')}. Closing it `

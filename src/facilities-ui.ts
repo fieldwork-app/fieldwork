@@ -189,7 +189,7 @@ export const facilitiesInspector:OwnInspector<'find_health_facilities'>={
         +((d=>d.kind+d.coordinates+d.name?`Dropped ${d.kind} of an unrequested kind, ${d.coordinates} outside the area or without coordinates, ${d.name} without a name.`:'No records dropped.')(p.retrieved.dropped))
         +(p.retrieved.belowConfidence!==undefined?` ${p.retrieved.belowConfidence} below the confidence threshold; ${p.retrieved.unmappedCategory??0} of a health category not mapped to a facility kind.`:'')
         :'No facilities retrieved yet. Connect a study area: it is the scope of the query.');
-    return kit.section('Name',kit.name('hf-label',p.label||k.title('find_health_facilities')))
+    return kit.section('Label',kit.name('hf-label',p.label||k.title('find_health_facilities')))
       +kit.section('Inputs',kit.inputs(n,{list:'The list',area:'Study area'}))
       // SETTINGS HOLDS CONFIGURE..., AND NOTHING ELSE (2026-11-24). The practitioner: *"The Inspector for Find
       // health facilities seem to be non-standard, looking at the Configure button and the Retrieve facilities
