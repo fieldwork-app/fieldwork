@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-07_
+_Created 2026-10-10 · Updated 2026-12-08_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -578,7 +578,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      epidemiology week?"*): epi week and epi year by the MMWR rule, month number and name, weekday number and name, sharing
      Cases by period's date code, checked against CDC's MMWR calendar (asked before downloading); ISO weeks only if asked.
      **Apply ruleset's records follow the connection** (2026-12-07, *"Apply ruleset starts with no input port"*): the
-     core is on this branch; the canvas, the dialog's statement and three example tests remain. **Dryad in the credentials
+     core is on this branch; the canvas, the dialog's statement and three example tests remain. **Gemini's note on PR #37** (2026-12-08, non-blocking, folded forward): the canvas
+     carries a node's measured size to a node of the next workflow with the same id, and the fit waits on the count of
+     nodes rather than their ids, so an import sharing ids with the workflow it replaces can be fitted to the old sizes
+     until they are measured again. Fix with a test that fails first. **Dryad in the credentials
      file** (the practitioner, 2026-12-07: *"We can work on adding Dryad to the credentials file and manual later
      0.220"*): Dryad's client ID and secret as a key the credentials file holds, the 10-hour token requested from them by
      the client-credentials grant, and [the Credentials manual page](docs/surfaces/credentials.md) saying how to get
