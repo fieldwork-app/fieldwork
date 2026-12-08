@@ -1,0 +1,2 @@
+var d="#8a9a8f",r={thin:1.2,medium:2,thick:3.5};function h(t={}){let e=r[t.width??"thin"]??r.thin,o=e/r.thin,i=/^#[0-9a-f]{6}$/i.test(t.colour??"")?t.colour.toLowerCase():d,n=t.line??"dashed";return{colour:i,width:e,dash:n==="solid"?null:n==="dotted"?[0,e*2.5]:[6*o,4*o],cap:n==="dotted"?"round":"butt",shade:t.shade?.12:0}}var u=[["thin","Thin"],["very-thin","Very thin"]];function a(t,e){return t==="very-thin"?+(e/3).toFixed(2):e}export{d as a,h as b,u as c,a as d};
+//# sourceMappingURL=chunk-42L676NY.js.map
