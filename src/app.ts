@@ -2,6 +2,7 @@
 import {withObjectUrls,releaseObjectUrls,objectUrlsIn} from './object-urls.js';
 import './kernel.js';
 import {metresEast} from './earth.js';
+import {rulesAddColumns,candidateColumns} from './rule-columns.js';
 import {MAX_GROUND_LAYERS,groundPort,isGroundPort,linesPort,rulesetTakesRecords,followConnectedRecords} from './core.js';
 import {escapeHtml as esc} from './html-escape.js';
 import {noteImageDigest,noteImageFigure,noteImageKey,readNoteImagePayload,type NoteImage} from './note-image.js';
@@ -954,10 +955,8 @@ const tablePortOf=(node:WorkflowNode)=>node.type==='apply_ruleset'
 /** WHAT RULES ADD TO A TABLE, knowable without a run (experiment 188): each computed column's name, and each
  *  category's column. On a wide table a computed value is one more value of its measure column; on a long one, a column. */
 function rulesAdd(node:WorkflowNode):{computed:string[]; categories:string[]; wideMeasure?:string}{
-  if(node.type!=='apply_ruleset'||!node.params.authored)return {computed:[],categories:[]};
-  const then=node.params.authored.rules.flatMap(r=>r.then);
-  const computed=[...new Set(then.filter(c=>c.compute).map(c=>c.column?.trim()||c.predicate.slice(c.predicate.indexOf(':')+1)))];
-  const categories=[...new Set(then.filter(c=>!c.compute).map(c=>c.predicate.slice(c.predicate.indexOf(':')+1)))];
+  const {computed,categories}=rulesAddColumns(node);
+  if(node.type!=='apply_ruleset')return {computed,categories};
   const input=tableOnPort(workflow,node.id,tablePortOf(node));
   return {computed,categories,...(input?.wide?{wideMeasure:input.wide.measureKey}:{})};
 }
@@ -1878,17 +1877,7 @@ function candidateFields(workflow:Workflow,nodeId:string){
   const records=rowsFrom
     ?authoredSubjects({...rowsFrom,rows:(rowsFrom.rows??[]).slice(0,200)} as never).map(s=>s.properties)
     :(data?.features??[]).slice(0,200).map(feature=>feature.properties??{});
-  const seen=new Map<string,Set<string>>();
-  for(const properties of records)
-    for(const [key,value] of Object.entries(properties)){
-      if(key==='name'||value===null||value===undefined||value==='')continue;
-      (seen.get(key)??seen.set(key,new Set()).get(key)!).add(typeof value);
-    }
-  return [...seen].map(([attribute,types])=>({attribute,
-    predicate:`fwa:${attribute.replace(/[^A-Za-z0-9]+(.)/g,(_,c:string)=>c.toUpperCase()).replace(/[^A-Za-z0-9]/g,'')}`,
-    kind:types.has('number')&&types.size===1?'number' as const
-      :types.has('boolean')&&types.size===1?'boolean' as const:'term' as const,
-    label:attribute}));
+  return candidateColumns(records);
 }
 
 /** What every ruleset downstream of this input has declared its columns to be.

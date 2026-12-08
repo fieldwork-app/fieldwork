@@ -18,6 +18,7 @@ import {publishedAsAuthored} from './run-ruleset.js';
 import {evaluateAuthored} from './rule-evaluation.js';
 import {authoredUnitProblems} from './authored-rules.js';
 import {openConfigDialog} from './config-dialog.js';
+import {DATE_PART_WORDS} from './date-parts.js';
 import {authoredSubjects} from './authored-application.js';
 
 /** RULESET'S KIT: the step kit, with the columns the records arriving carry, as candidate bindings. */
@@ -102,6 +103,12 @@ export function rulesList(rules:ShownRule[],
               :`${named(conclusion.datetime.date)}, ${conclusion.datetime.form}`+(conclusion.datetime.year!==undefined
                 ?`, ${typeof conclusion.datetime.year==='number'?conclusion.datetime.year:conclusion.datetime.year.setting}`:''))
               +(conclusion.datetime.time?` at ${named(conclusion.datetime.time)}, ${conclusion.datetime.clock??''}`:''))}</span>`
+        // A PART OF A DATE reads as its part and its date (audit ruleset-3): "Epi week is the epi week of onset".
+        :conclusion.datePart
+          ?`<span class="rule-field">${esc(conclusion.column?.trim()||conclusion.predicate.slice(conclusion.predicate.indexOf(':')+1))}</span>`
+            +`<span class="rule-op">is</span>`
+            +`<span class="rule-value">${esc(`the ${DATE_PART_WORDS[conclusion.datePart.part]} of `
+              +(rules.flatMap(r=>r.then).find(t=>t.predicate===conclusion.datePart!.date)?.column?.trim()||named(conclusion.datePart.date)))}</span>`
         // A COMPUTED VALUE reads as its sum (experiment 188): "change 2005 to 2024 is dtp1_2024 minus dtp1_2005".
         :conclusion.compute
           ?`<span class="rule-field">${esc(conclusion.column?.trim()||conclusion.predicate.slice(conclusion.predicate.indexOf(':')+1))}</span>`
@@ -166,16 +173,13 @@ const unitIriFor=(label?:string)=>{
   return code?`http://qudt.org/vocab/unit/${code}`:undefined;
 };
 
-function authorRulesOn(kit:RulesetKit,nodeId:string,label:string){
-  // The columns arriving, read before the change: inside it the workflow is the draft being edited.
-  const candidateAtStart=kit.candidateFields(nodeId);
-  kit.change(w=>{
-    const target=getNode(w,nodeId,'apply_ruleset');
-    const held=target.params.ruleset;
-    target.params.ruleset={id:WRITTEN_IN_WORKFLOW,version:'1.0.0',title:'Rules written in this workflow',
-      // WHAT IS CONNECTED, or what was, decides (0.221): a table where nothing has been.
-      inputs:held?.inputs??[['subjects',target.params.records??'table']],output:held?.output??target.params.records??'table'};
-    target.params.parameters={};
+/** RULES WRITTEN ON A STEP, from the ruleset it held: a published ruleset's rules, fields and settings as a copy to edit,
+ *  or an empty set over the columns arriving. Pure, so it is tested without a page. */
+/** A published ruleset's otherwise, where it has one. */
+const otherwiseOf=(r:Ruleset):import('./authored-rules.js').AuthoredOtherwise[]=>
+  ((r.authored as {otherwise?:import('./authored-rules.js').AuthoredOtherwise[]}|undefined)?.otherwise)??[];
+export function forkedRules(held:{id:string;version:string}|undefined,label:string,candidates:unknown[],
+  _values:Record<string,number>,_bindings:Record<string,string>|undefined){
     // A RULESET THAT READS COLUMNS CARRIES OVER; one that works its facts out for itself does
     // not. The refusal to copy was right for the four bespoke fact generators -- the rules would
     // read the same and be fed something different -- but `extract-contract` declares
@@ -190,7 +194,7 @@ function authorRulesOn(kit:RulesetKit,nodeId:string,label:string){
     const source=publishedRuleset(held);
     const bindings=source?.inputContract.fieldFrom;
     const seeded=bindings?.length?source:undefined;
-    target.params.authored={title:label||'Rules for this step',
+    const authored={title:label||'Rules for this step',
       mustNotBeReadAs:seeded?.mustNotBeReadAs??'',
       // The columns the connected records carry, declared for them. Nothing is guessed from a
       // name -- the kinds come from the values -- and an empty list is the honest result when
@@ -199,11 +203,31 @@ function authorRulesOn(kit:RulesetKit,nodeId:string,label:string){
       // unit check compares; a label nothing recognises stays a label and the run says so.
       fields:(seeded&&bindings
         ?bindings.map(b=>({...b,unit:unitIriFor(b.unitLabel)}))
-        :candidateAtStart) as never,
+        :candidates) as never,
+      // EACH SETTING WITH ITS UNIT, and the copy's otherwise, values and columns as the step held them (audit ruleset-4):
+      // without the unit the copy was refused at once, and without the otherwise 7-1-7 lost its No verdict.
       parameters:(seeded?.parameters??[]).map(parameter=>({name:parameter.name,
-        meaning:parameter.meaning,min:parameter.min,max:parameter.max,
+        meaning:parameter.meaning,min:parameter.min,max:parameter.max,unit:parameter.unit,
         unitLabel:parameter.unitLabel})) as never,
-      rules:(seeded?.authored?structuredClone(seeded.authored.rules):[]) as never};
+      rules:(seeded?.authored?structuredClone(seeded.authored.rules):[]) as never,
+      ...(seeded&&otherwiseOf(seeded).length?{otherwise:structuredClone(otherwiseOf(seeded))}:{})};
+  if(seeded&&bindings)authored.fields=bindings.map(b=>({...b,attribute:_bindings?.[b.predicate]||b.attribute,unit:unitIriFor(b.unitLabel)})) as never;
+  const parameters=Object.fromEntries((seeded?.parameters??[]).flatMap(p=>{const v=_values[p.name]??p.default;return typeof v==='number'?[[p.name,v]]:[];}));
+  return {authored,parameters:parameters as Record<string,number>};
+}
+
+function authorRulesOn(kit:RulesetKit,nodeId:string,label:string){
+  // The columns arriving, read before the change: inside it the workflow is the draft being edited.
+  const candidateAtStart=kit.candidateFields(nodeId);
+  kit.change(w=>{
+    const target=getNode(w,nodeId,'apply_ruleset');
+    const held=target.params.ruleset;
+    target.params.ruleset={id:WRITTEN_IN_WORKFLOW,version:'1.0.0',title:'Rules written in this workflow',
+      // WHAT IS CONNECTED, or what was, decides (0.221): a table where nothing has been.
+      inputs:held?.inputs??[['subjects',target.params.records??'table']],output:held?.output??target.params.records??'table'};
+    const fork=forkedRules(held,label,candidateAtStart,{...(target.params.parameters??{})},target.params.bindings);
+    target.params.parameters=fork.parameters;
+    target.params.authored=fork.authored as never;
   });
 }
 
@@ -386,7 +410,8 @@ function openRulesetConfig(kit:RulesetKit,nodeId:string){
       const preview=concluded+`<p class="description">${esc(chosen.description)}</p>`
         +(chosen.authored?`<div class="inspector-actions"><button class="button" id="review-rules">Read them in the rule editor</button></div>`
           +rulesList(chosen.authored.rules as ShownRule[],chosen.inputContract.fieldFrom??[],
-          v=>{const s=settingNamed(v);return s?`${s} · ${draft.parameters[s]??'not set'}`:typeof v==='string'&&v.includes(':')?v.slice(v.indexOf(':')+1):String(v);},esc)
+          v=>{const s=settingNamed(v);return s?`${s} · ${draft.parameters[s]??'not set'}`:typeof v==='string'&&v.includes(':')?v.slice(v.indexOf(':')+1):String(v);},esc,
+          otherwiseOf(chosen))
           :'<p class="muted">This build carries no structured form of these rules.</p>')
         +`<div class="notice">${esc(chosen.mustNotBeReadAs)}</div>`
         +`<p class="description"><strong>${esc(basis)}</strong>, ${chosen.basis.evidence.length} reference${chosen.basis.evidence.length===1?'':'s'}.</p>`
@@ -472,7 +497,8 @@ export const rulesetInspector:OwnInspector<'apply_ruleset'>={
     html+=kit.section('Inputs',kit.inputs(n));
     const pinned=!authored&&p.ruleset?resolveRuleset(p.ruleset.id,p.ruleset.version):undefined;
     const shown=authored?{rules:authored.rules as ShownRule[],fields:authored.fields as {attribute?:string;predicate:string}[],otherwise:authored.otherwise??[]}
-      :pinned?.authored?{rules:pinned.authored.rules as ShownRule[],fields:pinned.inputContract.fieldFrom??[],otherwise:[]}:undefined;
+      // A PUBLISHED RULESET'S OTHERWISE is shown with its rules (audit ruleset-3): 7-1-7's No verdict was hidden.
+      :pinned?.authored?{rules:pinned.authored.rules as ShownRule[],fields:pinned.inputContract.fieldFrom??[],otherwise:otherwiseOf(pinned)}:undefined;
     const readableValue=(value:import('./authored-rules.js').AuthoredValue)=>{
       const setting=settingNamed(value);
       if(!setting)return typeof value==='string'&&value.includes(':')?value.slice(value.indexOf(':')+1).replace(/_/g,' '):String(value);
