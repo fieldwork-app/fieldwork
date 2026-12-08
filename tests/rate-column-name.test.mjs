@@ -42,3 +42,19 @@ test('a saved workflow whose next step reads group reads month when it is opened
   assert.equal(opened.nodes.find(n=>n.id==='j').params.rightOn,'month');
   assert.equal(opened.nodes.find(n=>n.id==='j').params.leftOn,'month');
 });
+
+test('a saved join onto the study area, and a step beside a design, read month too',()=>{
+  // Found 2026-12-08 by the lab's fixture builders: Snow's and Rio's choropleths join Rate's table to the study area,
+  // a step with two inputs, and their key stayed `group`, so the join stopped on "The table has no column".
+  const workflow={schema:'fieldwork/workflow/1',name:'Rates by month',nodes:[
+    {id:'t',type:'table_input',x:0,y:0,params:{label:'Cases',keys:['month'],valueField:'cases',
+      data:{kind:'data-table',keys:['month'],valueField:'cases',rows:[],rowCount:0,missingValueCount:0}}},
+    {id:'r',type:'rate',x:0,y:0,params:{label:'Rate',source:'table',numeratorField:'cases',denominatorField:'people',
+      groupBy:'month',denominatorUnit:'people',rateKind:'proportion',multiplier:100,minimumDenominator:1,
+      numeratorPeriod:'January to February 2026',denominatorVintage:'2026'}},
+    {id:'a',type:'study_area',x:0,y:0,params:{source:'drawn',label:'Area',selectionMode:'polygon',geometry:{type:'Polygon',coordinates:[[[0,0],[1,0],[1,1],[0,1],[0,0]]]}}},
+    {id:'j',type:'join_table_to_area',x:0,y:0,params:{label:'Join',keyField:'group',normalisation:'exact'}}],
+    edges:[{id:'e1',from:'t',to:'r',port:'records'},{id:'e2',from:'r',to:'j',port:'records'},{id:'e3',from:'a',to:'j',port:'area'}]};
+  const opened=validateWorkflow(JSON.parse(JSON.stringify(workflow)));
+  assert.equal(opened.nodes.find(n=>n.id==='j').params.keyField,'month');
+});

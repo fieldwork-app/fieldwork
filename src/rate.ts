@@ -322,8 +322,10 @@ export function validateRateNode(node:WorkflowNode):void{
 
 /** A SAVED WORKFLOW READS RATE'S NEW COLUMN NAME (2026-12-08). A step after a Rate that read its key column as `group`
  *  reads it by the name Rate now gives it, `month` or `age band`, when the workflow is opened. Relate reads it on the side
- *  Rate feeds; any other step, on any setting, nested or not, that named `group` exactly. A column the step's other input calls `group` is
+ *  Rate feeds, Join a table to the study area in its key; any other step whose other inputs are only a design or a study
+ *  area, on any setting, nested or not, that named `group` exactly. A column the step's other input calls `group` is
  *  left as it is. */
+const COLUMNLESS_PORTS=new Set(['design','area']);
 export function migrateRateKeyName(workflow:{nodes:{id:string;type:string;params:unknown}[];edges:{from:string;to:string;port:string}[]}):void{
   for(const rate of workflow.nodes){
     if(!rate||rate.type!=='rate'||!rate.params)continue;
@@ -335,8 +337,11 @@ export function migrateRateKeyName(workflow:{nodes:{id:string;type:string;params
       const params=next?.params as Record<string,unknown>|undefined;
       if(!next||!params)continue;
       if(next.type==='relate_table'){const side=edge.port==='related'?'rightOn':'leftOn';if(params[side]===OLD_RATE_KEY)params[side]=name;continue;}
-      // Only where the Rate is the step's one input: with two, `group` may be the other table's column.
-      if(workflow.edges.filter(e=>e&&e.to===next.id).length!==1)continue;
+      // Join a table to the study area reads the table's column in keyField; its other inputs are places.
+      if(next.type==='join_table_to_area'){if(edge.port==='records'&&params.keyField===OLD_RATE_KEY)params.keyField=name;continue;}
+      // Only where no other input carries columns: a second table, points or polygons may call a column `group`. A design
+      // or a study area beside the Rate does not.
+      if(workflow.edges.some(e=>e&&e.to===next.id&&e!==edge&&!COLUMNLESS_PORTS.has(e.port)))continue;
       // Nested too: Chart keeps its columns in `points:{rows,pickBy}`.
       const renamed=(o:Record<string,unknown>)=>{for(const [k,v] of Object.entries(o)){
         if(v===OLD_RATE_KEY)o[k]=name;

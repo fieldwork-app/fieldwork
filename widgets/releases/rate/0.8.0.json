@@ -68,7 +68,7 @@
  "changes": [
   {
    "kind": "changed",
-   "description": "The rate table's key column is named after the column grouped by (month, not group), 'age band' for bands and 'all' with no grouping (the practitioner, 2026-12-08). A saved workflow whose next step read group reads the new name when it is opened: Relate on the side Rate feeds, and any step whose one input is the Rate, on a setting naming group exactly."
+   "description": "The rate table's key column is named after the column grouped by (month, not group), 'age band' for bands and 'all' with no grouping (the practitioner, 2026-12-08). A saved workflow whose next step read group reads the new name when it is opened: Relate on the side Rate feeds, Join a table to the study area in its key, and any step whose other inputs are only a design or a study area, on a setting naming group exactly."
   }
  ],
  "evidence": {
