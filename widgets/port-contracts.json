@@ -366,6 +366,21 @@
         }
       ]
     },
+    "pool_estimates": {
+      "output": "table",
+      "contracts": [
+        {
+          "when": "default",
+          "required": [
+            [
+              "studies",
+              "table"
+            ]
+          ],
+          "optional": []
+        }
+      ]
+    },
     "one_row_per_value": {
       "output": "table",
       "contracts": [

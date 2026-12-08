@@ -4726,6 +4726,18 @@
      "sha256": "51466aeab5db5cada81d1942edb97fd8c09e40b3623f01c2f847c79095ad8e01"
     }
    ]
+  },
+  {
+   "id": "urn:fieldwork:widget:pool_estimates",
+   "nodeType": "pool_estimates",
+   "currentVersion": "0.1.0",
+   "releases": [
+    {
+     "version": "0.1.0",
+     "path": "widgets/releases/pool_estimates/0.1.0.json",
+     "sha256": "4d215af286453c2a57c717815a558349c2a88f3ce3095a7a153e4bd95b7dcacd"
+    }
+   ]
   }
  ]
 }

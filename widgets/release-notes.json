@@ -1191,6 +1191,18 @@
    ],
    "breaking": false,
    "migrationFrom": []
+  },
+  "pool_estimates": {
+   "version": "0.1.0",
+   "released": "2026-12-08",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Added (experiment 245). Pools proportions across studies on the logit scale with random effects: the between-study variance by Paule-Mandel or DerSimonian-Laird, the interval by Hartung-Knapp or the normal distribution, and a prediction interval from three studies. A study with no events or all events has 0.5 added to its events and non-events. Gives each study's proportion, interval and weight, I² and Cochran's Q, and, when a column groups the studies, a pool for each group and Q between them."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
   }
  }
 }

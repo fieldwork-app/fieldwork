@@ -2,8 +2,11 @@
 
 _Created 2026-12-07 · Updated 2026-12-08_
 
-**Status:** asked. Nothing is built. It maps a systematic review with pooled estimates onto Fieldwork's steps, names
-what is there and what is missing, and plans the missing parts. Not a worked example (the practitioner, 2026-12-07).
+**Status:** tried 2026-12-08: the pooling step was admitted by the review below and built the same day on the 0.221
+branch as **Pool estimates across studies** 0.1.0, the logit model first (the practitioner, 2026-12-08: *"Pooling start
+with logit then binomial-normal"*). The binomial-normal model, the lab check and the reproduced review are still to
+come. It maps a systematic review with pooled estimates onto Fieldwork's steps, names what is there and what is missing,
+and plans the missing parts. Not a worked example (the practitioner, 2026-12-07).
 Closes when the pooling step below passes its admission review, a lab check agrees with it, and a published open review's
 pooled estimates are reproduced from its own study table.
 

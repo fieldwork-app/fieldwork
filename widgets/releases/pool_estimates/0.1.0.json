@@ -1,0 +1,103 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:pool_estimates",
+ "version": "0.1.0",
+ "nodeType": "pool_estimates",
+ "title": "Pool estimates across studies",
+ "released": "2026-12-08",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['pool_estimates']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "The study column, the events column and the total column, an optional column grouping the studies, the between-study variance estimator (Paule-Mandel or DerSimonian-Laird) and whether the interval is Hartung-Knapp. None is inferred."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "studies",
+    "type": "table"
+   }
+  ],
+  "output": "table",
+  "optionalInputs": [],
+  "note": "A table with one row per study holding its events and total; out comes a table of each study's proportion, interval and weight, and the pooled proportion with its interval and prediction interval, for each group when one is named."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "GAP, meaning no mapping to an external vocabulary, not that the terms are undeclared: fw:PoolingComputation, fw:PoolingResult, fw:PooledGroup and fw:PooledStudy are declared in ontology/runtime.ttl with their properties. The receipt states the scale (logit), the estimator, the interval method, the between-study variance, I², Cochran’s Q and its p, each study’s share of the weight and whether 0.5 was added to it.",
+  "emits": {
+   "classes": [
+    "PooledGroup",
+    "PooledStudy",
+    "PoolingComputation",
+    "PoolingResult"
+   ],
+   "properties": [
+    "betweenGroupP",
+    "betweenGroupQ",
+    "betweenStudyVariance",
+    "cochranQ",
+    "cochranQp",
+    "continuityCorrected",
+    "eventsCount",
+    "eventsField",
+    "excludedStudyCount",
+    "groupLabel",
+    "iSquared",
+    "intervalLevel",
+    "intervalLower",
+    "intervalMethod",
+    "intervalUpper",
+    "pooledGroup",
+    "pooledProportion",
+    "pooledStudy",
+    "poolingScale",
+    "predictionLower",
+    "predictionUpper",
+    "studyCount",
+    "studyField",
+    "studyLabel",
+    "studyWeight",
+    "tau2Estimator",
+    "totalCount",
+    "totalField"
+   ]
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "kernel/src/pool.rs",
+   "src/app.ts",
+   "src/core.ts",
+   "src/kernel.ts",
+   "src/pool-estimates.ts",
+   "src/pool-estimates-ui.ts",
+   "src/run-epidemiology.ts",
+   "src/step-runners.ts",
+   "src/table-steps-ui.ts",
+   "src/types.ts"
+  ],
+  "definition": "src/pool-estimates.ts"
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "Added (experiment 245). Pools proportions across studies on the logit scale with random effects: the between-study variance by Paule-Mandel or DerSimonian-Laird, the interval by Hartung-Knapp or the normal distribution, and a prediction interval from three studies. A study with no events or all events has 0.5 added to its events and non-events. Gives each study's proportion, interval and weight, I² and Cochran's Q, and, when a column groups the studies, a pool for each group and Q between them."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "kernel/src/pool.rs tests and tests/pool-estimates.test.mjs: five made-up studies, one with no events, checked against statsmodels 0.15.0 combine_effects (DerSimonian-Laird, Hartung-Knapp) and against the exact Paule-Mandel root from scipy brentq. tests/pool-estimates.browser.mjs (Chromium): Configure… previews and applies."
+ }
+}

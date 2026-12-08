@@ -2,7 +2,7 @@
  "schema": "fieldwork/admission-state/1",
  "note": "Admission is a claim made at a point in time against a stated standard, not a permanent property. This is a developmental evaluation: the criteria change as lessons are learned, so what passed D1 at widget 20 may fail the D1 of widget 51. Treating admission as permanent is what left three implementations of one operation, nine example-bound widgets and four port names encoding a use in a registry whose every member had passed its own review honestly. The widget audit's own Method section is where the permanence came from: D3 and D4 were sampled because 'doing it retroactively for all of them is a separate task', and D5, D6, D8 and D9 were declared 'not applicable retroactively'. That separate task was never scheduled. So each criterion now records when it last CHANGED and when the set was last SWEPT against it. A criterion changed after its last sweep is a re-admission debt: validate:admission fails, and the only ways to clear it are to sweep or to record why the change does not reach the existing set.",
  "measuredAt": "2026-11-22",
- "widgets": 82,
+ "widgets": 83,
  "criteria": [
   {
    "id": "D1",
@@ -124,9 +124,9 @@
  ],
  "setChanged": {
   "at": "2026-12-08",
-  "registry": 82,
-  "live": 58,
+  "registry": 83,
+  "live": 59,
   "retired": 24,
-  "note": "one_row_per_value added, reviewed in docs/experiments/246-one-row-per-value.md (the admission review of 2026-12-08). D1: the residual function is making several rows of one, each holding one value of a listed cell, with the share each carries; nothing in the tree makes more rows than came in from one table. D2: Select rows reads the same cell but keeps rows whole; Appraisal summaries' authors come from a search's works, not a file's cell. D3: a copy carries the whole row's numbers (limitation, in a note, and a share column); the separator is declared (validation rule); a value named twice is kept once and an empty cell keeps its row (run-time checks, counted); a declared key gains the column (validation rule). Previous change, 2026-12-04: shape_table_as_network and network_output added (experiment 241)."
+  "note": "pool_estimates added, reviewed in docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md (the admission review of the pooling step, 2026-12-08). D1: a computation over studies, each study's proportion weighted by its precision and by how far the studies differ; a primitive, on the palette. D2: Total within groups then Rate gives a crude proportion with no between-study variance; Two-by-two table pools the strata of one study with fixed weights; Regression fits records and knows no study's own variance. The other criteria are answered in the review."
  }
 }

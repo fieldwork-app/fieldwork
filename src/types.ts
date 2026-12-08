@@ -328,6 +328,10 @@ export interface ParamsByType {
    *  ends included; an empty end is open. `values` is kept so switching back loses nothing. */
   /** ONE ROW PER VALUE (experiment 246): the column whose cells list several values, and the separator between them. */
   one_row_per_value:{label:string;column?:string;separator?:string};
+  /** POOL ESTIMATES ACROSS STUDIES (experiment 245): the columns naming each study and holding its events and total, an
+   *  optional column to pool within, and the between-study variance estimator and interval, each stated in the receipt. */
+  pool_estimates:{label:string;studyField?:string;eventsField?:string;totalField?:string;groupBy?:string;
+    estimator?:import('./pool-estimates.js').PoolEstimator;hartungKnapp?:boolean};
   select_rows:{label:string;keyColumn:string;values:string[];range?:{from:string;to:string};
     /** Keep every row but those holding one of `values` (experiment 182). */ leaveOut?:boolean;
     /** Each cell of `keyColumn` lists several values with this between them; a row matches when any one does. */

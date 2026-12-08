@@ -6,11 +6,11 @@
   "none": "Nothing to recompute: an input, a presentation, or a rule node whose conclusions are the reasoner's. `reason` says which.",
   "blocked": "Would owe a check, and cannot have a meaningful one yet. `reason` names the obstacle."
  },
- "measuredAt": "2026-12-04",
+ "measuredAt": "2026-12-08",
  "counts": {
-  "widgets": 58,
+  "widgets": 59,
   "covered": 35,
-  "awaiting": 9,
+  "awaiting": 10,
   "none": 13,
   "blocked": 1
  },
@@ -211,6 +211,12 @@
    "expectation": "parity",
    "reason": "READ AS PUBLISHED IS A CHECKABLE CLAIM, which is why this owes a check rather than declaring none. The widget computes no value, so the instinct is to file it beside `map_image_input` as nothing-to-recompute -- but its whole assertion is that the geometry handed on is the author's, unclipped, unsimplified and unreprojected, and an independent reader is exactly how that is verified. A check would read `geo/map2-water-supply-zones.geojson` with geopandas or shapely and compare, feature by feature: the ring structure (2 parts of one ring, then one part of three, then one part of one), the vertex count of every ring (97 and 56; 107, 9 and 12; 107), the coordinates themselves, and the attributes. Lambeth's two interior rings are the case worth an outside eye: a hole is the first thing a simplifier takes and the last thing a feature count reveals. What such a check could NOT establish is whether the traced lines are where Snow's printed wash was -- two readers of the same file agreeing says nothing about the plate. AND NOW A SECOND CLAIM, which is a computation rather than the absence of one: the widget reads areas of a stated kind out of a published .osm.pbf, stitching each multipolygon's rings from its member ways in either direction, and selecting by a bounding box without cutting anything. That is exactly what osmium or pyosmium plus shapely recompute from the same extract, and the figures to compare are published: Greater London at 129,796,300 bytes, sha256 05f9c8d6d4d568e8..., South London's bounds widened by 5,000 m to -0.3316, 51.3667, 0.0409, 51.5536, water only, minimum 45 vertices -- 186 features kept, 844 below the threshold, 2,396 outside the box, 0 unclosed, 0 without geometry. A reader who gets a different count has found either a ring this stitches wrongly or a feature this includes that the box excludes. What such a check could NOT establish is that OpenStreetMap's water is where the water is, nor which build of the extract a practitioner actually held: `-latest` redirects to a dated file, so only the filename and digest the widget records say which one was read.",
    "computes": "Reads a GeoJSON FeatureCollection into polygon features and hands them on unchanged: the ring structure, every vertex of every ring, each feature's attributes, and the name taken from the property the practitioner chose. The computation is the ABSENCE of one -- it refuses rather than converts a file that is not in CRS84 degrees, and clips nothing -- so what an independent reader recomputes is that the geometry out equals the geometry in. From an extract it additionally computes the ring structure of each multipolygon relation -- member ways stitched head to tail, reversed where the file lists them that way, and a ring that will not close COUNTED rather than closed on the author's behalf -- the per-axis widening of the study area's bounds into the read box, and which features that box selects. The margin is converted per axis because a degree of longitude is shorter than a degree of latitude everywhere but the equator, which is itself a figure an independent reader can check."
+  },
+  {
+   "nodeType": "pool_estimates",
+   "expectation": "parity",
+   "check": null,
+   "computes": "Pools each study's events out of its total on the logit scale with random effects: the between-study variance (Paule-Mandel or DerSimonian-Laird), the pooled proportion with a Hartung-Knapp or normal interval, the prediction interval, I² and Cochran's Q. statsmodels combine_effects recomputes all of it; lab check 62 is to compare them."
   },
   {
    "nodeType": "raster_input",

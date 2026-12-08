@@ -518,12 +518,12 @@ fw:comparedUnitsAtRisk a owl:DatatypeProperty; rdfs:label "compared units at ris
 fw:referenceEventCount a owl:DatatypeProperty; rdfs:label "reference event count"; rdfs:domain fw:RateRatio.
 fw:referenceUnitsAtRisk a owl:DatatypeProperty; rdfs:label "reference units at risk"; rdfs:domain fw:RateRatio.
 fw:ratioValue a owl:DatatypeProperty; rdfs:label "ratio value"; rdfs:domain fw:RateRatio.
-fw:intervalLower a owl:DatatypeProperty; rdfs:label "interval lower bound"; rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup ) ].
-fw:intervalUpper a owl:DatatypeProperty; rdfs:label "interval upper bound"; rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup ) ].
+fw:intervalLower a owl:DatatypeProperty; rdfs:label "interval lower bound"; rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup fw:PooledGroup ) ].
+fw:intervalUpper a owl:DatatypeProperty; rdfs:label "interval upper bound"; rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup fw:PooledGroup ) ].
 fw:intervalLevel a owl:DatatypeProperty; rdfs:label "interval level";
-  rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup ) ]; rdfs:comment "As a percentage. A 90% interval and a 95% interval are different claims, so the level is carried rather than assumed.".
+  rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup fw:PoolingComputation ) ]; rdfs:comment "As a percentage. A 90% interval and a 95% interval are different claims, so the level is carried rather than assumed.".
 fw:intervalMethod a owl:DatatypeProperty; rdfs:label "interval method";
-  rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup ) ]; rdfs:comment "Named so a reader is never left guessing which interval they are looking at.".
+  rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup fw:PoolingComputation ) ]; rdfs:comment "Named so a reader is never left guessing which interval they are looking at.".
 fw:numeratorField a owl:DatatypeProperty; rdfs:range xsd:string.
 fw:denominatorField a owl:DatatypeProperty; rdfs:range xsd:string.
 fw:denominatorUnit a owl:DatatypeProperty; rdfs:range xsd:string;
@@ -784,3 +784,75 @@ fw:daysTooEarly a owl:DatatypeProperty; rdfs:domain fw:SpaceTimeReplay; rdfs:lab
 fw:firstDayAtOrUnder05 a owl:DatatypeProperty; rdfs:domain fw:SpaceTimeReplay; rdfs:label "first day at or under 0.05"; rdfs:comment "The first day the most likely cluster's p-value was at or under 0.05: a conventional level, stated, not a rule applied." .
 fw:firstDayAtOrUnder01 a owl:DatatypeProperty; rdfs:domain fw:SpaceTimeReplay; rdfs:label "first day at or under 0.01" .
 fw:analysisDay a owl:DatatypeProperty; rdfs:domain fw:ScanCluster; rdfs:label "analysis day"; rdfs:comment "The day a prospective scan was run, on the cases known by then." .
+# Pooling proportions across studies (experiment 245): the receipt of Pool estimates across studies.
+fw:PoolingComputation a owl:Class;
+  rdfs:subClassOf prov:Activity;
+  rdfs:label "Pooling of proportions across studies";
+  rdfs:comment "Pools each study's events out of its total on the logit scale with random effects, the between-study variance by the estimator named and the interval by the method named.";
+  fw:implementationStatus "implemented".
+fw:PoolingResult a owl:Class;
+  rdfs:subClassOf prov:Entity;
+  rdfs:label "Pooled proportions";
+  rdfs:comment "What a pooling gave: one pooled group for all the studies, or one for each group when a column groups them, and the studies left out.";
+  fw:implementationStatus "implemented".
+fw:PooledGroup a owl:Class;
+  rdfs:label "Pooled group of studies";
+  rdfs:comment "The studies pooled together, the pooled proportion with its interval, and the measures of how far the studies differ.";
+  fw:implementationStatus "implemented".
+fw:PooledStudy a owl:Class;
+  rdfs:label "Study in a pool";
+  rdfs:comment "One study as it entered the pool: its events, its total, its weight and whether 0.5 was added to its events and non-events.";
+  fw:implementationStatus "implemented".
+fw:studyField a owl:DatatypeProperty; rdfs:domain fw:PoolingComputation; rdfs:range xsd:string;
+  rdfs:label "Column naming the study"; fw:implementationStatus "implemented".
+fw:eventsField a owl:DatatypeProperty; rdfs:domain fw:PoolingComputation; rdfs:range xsd:string;
+  rdfs:label "Column holding the events"; fw:implementationStatus "implemented".
+fw:totalField a owl:DatatypeProperty; rdfs:domain fw:PoolingComputation; rdfs:range xsd:string;
+  rdfs:label "Column holding the total"; fw:implementationStatus "implemented".
+fw:poolingScale a owl:DatatypeProperty; rdfs:domain fw:PoolingComputation; rdfs:range xsd:string;
+  rdfs:label "Scale the proportions were pooled on";
+  rdfs:comment "logit: each proportion is pooled as log(p/(1-p)) and the pool is turned back into a proportion.";
+  fw:implementationStatus "implemented".
+fw:tau2Estimator a owl:DatatypeProperty; rdfs:domain fw:PoolingComputation; rdfs:range xsd:string;
+  rdfs:label "Estimator of the between-study variance";
+  rdfs:comment "Paule-Mandel or DerSimonian-Laird.";
+  fw:implementationStatus "implemented".
+fw:excludedStudyCount a owl:DatatypeProperty; rdfs:domain fw:PoolingResult; rdfs:range xsd:integer;
+  rdfs:label "Studies left out"; fw:implementationStatus "implemented".
+fw:betweenGroupQ a owl:DatatypeProperty; rdfs:domain fw:PoolingResult; rdfs:range xsd:double;
+  rdfs:label "Cochran's Q between groups"; fw:implementationStatus "implemented".
+fw:betweenGroupP a owl:DatatypeProperty; rdfs:domain fw:PoolingResult; rdfs:range xsd:double;
+  rdfs:label "p value of Cochran's Q between groups"; fw:implementationStatus "implemented".
+fw:pooledGroup a owl:ObjectProperty; rdfs:domain fw:PoolingResult; rdfs:range fw:PooledGroup;
+  rdfs:label "Pooled group"; fw:implementationStatus "implemented".
+fw:pooledStudy a owl:ObjectProperty; rdfs:domain fw:PooledGroup; rdfs:range fw:PooledStudy;
+  rdfs:label "Study in this pool"; fw:implementationStatus "implemented".
+fw:studyCount a owl:DatatypeProperty; rdfs:domain fw:PooledGroup; rdfs:range xsd:integer;
+  rdfs:label "Studies pooled"; fw:implementationStatus "implemented".
+fw:pooledProportion a owl:DatatypeProperty; rdfs:domain fw:PooledGroup; rdfs:range xsd:double;
+  rdfs:label "Pooled proportion"; fw:implementationStatus "implemented".
+fw:predictionLower a owl:DatatypeProperty; rdfs:domain fw:PooledGroup; rdfs:range xsd:double;
+  rdfs:label "Lower limit of the prediction interval";
+  rdfs:comment "Where a new study's proportion is expected to fall. Given from three studies.";
+  fw:implementationStatus "implemented".
+fw:predictionUpper a owl:DatatypeProperty; rdfs:domain fw:PooledGroup; rdfs:range xsd:double;
+  rdfs:label "Upper limit of the prediction interval"; fw:implementationStatus "implemented".
+fw:betweenStudyVariance a owl:DatatypeProperty; rdfs:domain fw:PooledGroup; rdfs:range xsd:double;
+  rdfs:label "Between-study variance (tau squared), on the logit scale"; fw:implementationStatus "implemented".
+fw:iSquared a owl:DatatypeProperty; rdfs:domain fw:PooledGroup; rdfs:range xsd:double;
+  rdfs:label "I squared"; rdfs:comment "The share of the spread between studies beyond what chance gives: max(0, (Q - df) / Q).";
+  fw:implementationStatus "implemented".
+fw:cochranQ a owl:DatatypeProperty; rdfs:domain fw:PooledGroup; rdfs:range xsd:double;
+  rdfs:label "Cochran's Q"; fw:implementationStatus "implemented".
+fw:cochranQp a owl:DatatypeProperty; rdfs:domain fw:PooledGroup; rdfs:range xsd:double;
+  rdfs:label "p value of Cochran's Q"; fw:implementationStatus "implemented".
+fw:studyLabel a owl:DatatypeProperty; rdfs:domain fw:PooledStudy; rdfs:range xsd:string;
+  rdfs:label "Study"; fw:implementationStatus "implemented".
+fw:eventsCount a owl:DatatypeProperty; rdfs:domain fw:PooledStudy; rdfs:range xsd:integer;
+  rdfs:label "Events"; fw:implementationStatus "implemented".
+fw:totalCount a owl:DatatypeProperty; rdfs:domain fw:PooledStudy; rdfs:range xsd:integer;
+  rdfs:label "Total"; fw:implementationStatus "implemented".
+fw:studyWeight a owl:DatatypeProperty; rdfs:domain fw:PooledStudy; rdfs:range xsd:double;
+  rdfs:label "Share of the weight in the pool, 0 to 1"; fw:implementationStatus "implemented".
+fw:continuityCorrected a owl:DatatypeProperty; rdfs:domain fw:PooledStudy; rdfs:range xsd:boolean;
+  rdfs:label "Whether 0.5 was added to events and non-events"; fw:implementationStatus "implemented".

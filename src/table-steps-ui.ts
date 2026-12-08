@@ -14,6 +14,7 @@ import {required} from './guards.js';
 import {openSelectConfig,selectDraftOf,applySelectDraft,selectSentence} from './select-ui.js';
 import {openGroupConfig,groupDraftOf,applyGroupDraft,groupSentence} from './group-ui.js';
 import {oneRowInspector} from './one-row-per-value-ui.js';
+import {poolInspector} from './pool-estimates-ui.js';
 import {openTwoByTwoConfig,twoByTwoDraftOf,applyTwoByTwoDraft,twoByTwoSettingsSentence} from './two-by-two-ui.js';
 
 export interface TableStepKit extends StepKit {
@@ -352,5 +353,5 @@ export const twoByTwoInspector:OwnInspector<'two_by_two'>={
         apply:d=>{k.keep(w=>{const t=w.nodes.find(x=>x.id===n.id);if(t?.type==='two_by_two')applyTwoByTwoDraft(t.params,d);});},
       },kit.esc);});},
 };
-export const TABLE_STEP_INSPECTORS={regression:regressionInspector,select_rows:selectRowsInspector,one_row_per_value:oneRowInspector,
+export const TABLE_STEP_INSPECTORS={regression:regressionInspector,select_rows:selectRowsInspector,one_row_per_value:oneRowInspector,pool_estimates:poolInspector,
   group_table:groupTableInspector,two_by_two:twoByTwoInspector} as const;

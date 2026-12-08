@@ -115,6 +115,10 @@ export interface Kernel {
   detect_farrington(periodsPerYear:number,years:number,window:number,alpha:number,seasonalPeriods:number,recentLeftOut:number,
     nbPlugin:number,fewestCases:number,fewestPeriods:number,reweightAbove:number,trendP:number):number;
   density_prepare(points:number,width:number,height:number):number; density_ptr(which:number):number; density_run(bandwidth:number):number;
+  // Pooling proportions across studies (kernel/src/pool.rs, experiment 245): events then totals at pool_ptr(0); four numbers a
+  // study, then twelve of the pooled result, at pool_ptr(1). pool_run returns the studies pooled or a negative code.
+  pool_prepare(studies:number):number; pool_ptr(which:number):number;
+  pool_run(estimator:number,hartungKnapp:number,alpha:number,z:number):number;
 }
 const bytes=Uint8Array.from(atob(KERNEL_BASE64),character=>character.charCodeAt(0));
 export const kernel=(await WebAssembly.instantiate(bytes,{})).instance.exports as unknown as Kernel;

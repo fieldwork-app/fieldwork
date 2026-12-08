@@ -5,6 +5,10 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.221.0 — In development
 
+- **Proportions pooled across studies.** A new step, **Pool estimates across studies**, pools each study's events out
+  of its total into one proportion, with random effects on the logit scale. It gives each study's weight, the pooled
+  interval, a prediction interval from three studies, I² and Cochran's Q, and pools each group on its own when a column
+  is chosen (Pool estimates across studies 0.1.0).
 - **A Planner export is read, and Excel dates keep their time of day.** A workbook exported from Microsoft Planner read
   as nothing; its tasks are read now, with the header found on row 9 and the plan's details above it named. A date in
   any workbook is read as `2025-08-20`, or `2025-08-20T15:00` where the cell holds a time, rather than as Excel's
