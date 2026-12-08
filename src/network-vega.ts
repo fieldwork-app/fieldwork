@@ -128,7 +128,9 @@ export function networkVegaSpec(figure:NetworkFigure,{title='',form='node-link'}
 /** THE SPECIFICATION AS THE RECEIPT RECORDS IT: every data set named and its values left out, since they are the two
  *  tables the step used, which the receipt names. A network's links can run to megabytes. */
 export function recordedNetworkSpec(spec:Record<string,unknown>):Record<string,unknown>{
-  const data=(spec.data as {name:string;values?:unknown}[]|undefined)?.map(({values:_v,...rest})=>({...rest,values:`the ${rest.name} of the step's tables`}));
+  // ONLY A SET THAT HELD VALUES (review of 0.220): one made from another, as the links' one path is, names its source.
+  const data=(spec.data as {name:string;values?:unknown}[]|undefined)?.map(d=>{if(!('values' in d))return d;
+    const {values:_v,...rest}=d;return {...rest,values:`the ${rest.name} of the step's tables`};});
   return {...spec,...(data?{data}:{})};
 }
 

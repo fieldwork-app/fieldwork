@@ -67,7 +67,9 @@ municipality), and Sierra Leone (cases per 100,000 people by district, over the 
 ### 2026-12-07 · A 95% interval for a proportion (0.7.0)
 
 A proportion can carry its 95% interval, asked for in **Configure…**: exact below a denominator of 300, the Wilson
-score from 300. Asked for by a review that pools the prevalence of HIV drug resistance (experiment 245).
+score from 300. Asked for by a review that pools the prevalence of HIV drug resistance (experiment 245). In review
+before release, a group without a reportable rate was found drawn at zero on the chart; it is now left off and counted
+in the caption.
 
 ### 2026-12-04 · Run and view this table, first in Result (0.6.3)
 

@@ -23,7 +23,7 @@ export interface CanvasAPI {update:(graph:Workflow,selection:string|null|undefin
   /** Scrolls the canvas, at its zoom, to bring a node into the middle of the view. */
   reveal:(id:string)=>void}
 export interface CanvasCallbacks {selectEdge:(id:string)=>void;ready:(api:CanvasAPI)=>void;describe:(node:WorkflowNode,status?:string)=>NodeDescription;select:(id:string)=>void;clear:()=>void;move:(id:string,position:{x:number;y:number})=>void;connect:(connection:Connection)=>void;valid:(connection:Connection|Edge)=>boolean;remove:(ids:string[])=>void;removeEdges:(ids:string[])=>void;zoom:(zoom:number)=>void}
-import {useState, useEffect} from 'react';
+import {useState, useEffect, useRef} from 'react';
 import {createRoot} from 'react-dom/client';
 import {ReactFlow, ReactFlowProvider, Background, Handle, Position, useNodesState, useEdgesState, useReactFlow, useUpdateNodeInternals, useNodesInitialized} from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
@@ -102,14 +102,22 @@ export function mountCanvas(container:HTMLElement,callbacks:CanvasCallbacks):Can
   function Flow(){
     const [nodes,setNodes,onNodesChange]=useNodesState<OperationFlowNode>([]),[edges,setEdges,onEdgesChange]=useEdgesState<Edge>([]),[busy,setBusy]=useState(false);
     const flow=useReactFlow<OperationFlowNode,Edge>();
-    const initialized=useNodesInitialized(),[fitRequested,setFitRequested]=useState(false);
+    const initialized=useNodesInitialized(),[fitRequest,setFitRequest]=useState(0),fitted=useRef(0);
     useEffect(()=>{
-      if(!fitRequested||!initialized||!nodes.length||nodes.some(n=>!n.measured?.width||!n.measured?.height))return;
+      if(fitRequest===fitted.current||!initialized||!nodes.length||nodes.some(n=>!n.measured?.width||!n.measured?.height))return;
       // Imported nodes enter React state before React Flow measures them.
       // Fit the committed, measured graph rather than the previous empty canvas.
-      const frame=requestAnimationFrame(()=>{void flow.fitView({padding:.16,duration:220});setFitRequested(false);});
+      // A FIT IS FOR THE REQUEST IT WAS SCHEDULED FOR (2026-12-08, Verify on WebKit): an opening workflow's fit still
+      // waiting for its frame when an import asked for another cleared the import's request, and React Flow settled the
+      // old fit on the first imported node it measured, framing that node alone. Requests are numbered, the frame
+      // answers only its own, and it fits only when React Flow's own nodes are the ones drawn and all measured.
+      const asked=fitRequest,frame=requestAnimationFrame(()=>{
+        const drawn=flow.getNodes();
+        if(drawn.length!==nodes.length||drawn.some(n=>!n.measured?.width||!n.measured?.height))return;
+        fitted.current=asked;void flow.fitView({padding:.16,duration:220});
+      });
       return ()=>cancelAnimationFrame(frame);
-    },[fitRequested,initialized,nodes,flow]);
+    },[fitRequest,initialized,nodes,flow]);
     useEffect(()=>{
       api.update=(graph,selection,statuses={})=>{
         // Keep React Flow's measured dimensions across status and selection updates.
@@ -122,7 +130,7 @@ export function mountCanvas(container:HTMLElement,callbacks:CanvasCallbacks):Can
         setEdges(graph.edges.map(e=>({id:e.id,source:e.from,sourceHandle:'out',target:e.to,targetHandle:shownPort((graph.nodes.find(n=>n.id===e.to)?.type??'') as NodeType,e.port),type:'default',
           selected:e.id===chosenEdge,style:e.id===chosenEdge?{stroke:'#0f4a3d',strokeWidth:4}:{stroke:'#9fb5a5',strokeWidth:1.7},interactionWidth:8})));
       };
-      api.fit=()=>setFitRequested(true);api.zoomIn=()=>flow.zoomIn();api.zoomOut=()=>flow.zoomOut();api.setBusy=setBusy;
+      api.fit=()=>setFitRequest(r=>r+1);api.zoomIn=()=>flow.zoomIn();api.zoomOut=()=>flow.zoomOut();api.setBusy=setBusy;
       // A NEW NODE IS PLACED WHERE IT CAN BE SEEN (2026-11-28): the visible area, so a free place is looked for there first,
       // and a reveal for when there was none.
       api.visibleArea=()=>{const r=container.getBoundingClientRect();if(!r.width||!r.height)return null;

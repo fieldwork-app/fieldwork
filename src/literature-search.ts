@@ -267,7 +267,8 @@ export function readPubmed(body:unknown,reported?:number):{reported?:number;work
     const r=(result[uid]??{}) as Record<string,unknown>;
     const ids=((r.articleids??[]) as {idtype?:string;value?:string}[]);
     const idOf=(t:string)=>text(ids.find(x=>x.idtype===t)?.value);
-    const located=text(r.elocationid).match(/doi:\s*(\S+)/i)?.[1];
+    // Without the full stop or comma that ends PubMed's sentence (review of 0.220): "doi: 10.1234/abc.2025." is not a DOI.
+    const located=text(r.elocationid).match(/doi:\s*(\S+)/i)?.[1]?.replace(/[.,;]+$/,'');
     const doi=normalDoi(idOf('doi'))??normalDoi(located),pmid=idOf('pubmed')||text(uid);
     const pmcid=/^PMC\d+$/.test(idOf('pmc'))?idOf('pmc'):undefined;
     const names=((r.authors??[]) as {name?:string;authtype?:string}[]).filter(a=>!a.authtype||a.authtype==='Author').map(a=>text(a.name)).filter(Boolean);
@@ -419,7 +420,7 @@ function refusal(source:LiteratureSource,status:number,keyed:boolean):string{
 export const OPENALEX_KEYLESS_LIMIT=10_000;
 /** PUBMED CENTRAL AND PUBMED LIST A SEARCH'S IDS 10,000 AT A TIME, their summaries 200 at a time, at most three requests
  *  a second without a key and ten with one (NCBI's X-RateLimit-Limit, read 2026-12-07). */
-export const PMC_ID_PAGE=10_000,PMC_SUMMARY_BATCH=200,PMC_GAP_MS=350,NCBI_KEYED_GAP_MS=110;
+export const PUBMED_ID_CEILING=9_999,PMC_ID_PAGE=10_000,PMC_SUMMARY_BATCH=200,PMC_GAP_MS=350,NCBI_KEYED_GAP_MS=110;
 const withParams=(url:string,set:Record<string,string>)=>{const u=new URL(url);for(const [k,v] of Object.entries(set))u.searchParams.set(k,v);return u.toString();};
 const n=(x:number)=>x.toLocaleString('en-US');
 
@@ -438,17 +439,19 @@ async function readEveryPage(source:LiteratureSource,first:string,body:unknown,n
     const found=(body as {esearchresult:{count:string;idlist?:string[];querytranslation?:string}}).esearchresult;
     const ids=[...(found.idlist??[])],reported=num(found.count);
     if(found.querytranslation)notes=[...notes,`${name} searched: ${found.querytranslation}`];
-    const reachable=Math.min(reported??ids.length,PMC_ID_PAGE);
+    // PUBMED LISTS 9,999 (review of 0.220; measured 2026-12-07: "'retstart' cannot be larger than 9998").
+    const ceiling=source==='pubmed'?PUBMED_ID_CEILING:PMC_ID_PAGE;
+    const reachable=Math.min(reported??ids.length,ceiling);
     while(ids.length<reachable&&!asked()){
       await wait(gap);
       const more=await ask(source,withParams(first,{retstart:String(ids.length)}),opts);
-      if(more.status<200||more.status>=300){stopped=halted(more.status,0);break;}
+      if(more.status<200||more.status>=300){stopped=`${name} refused page ${pages+1} of its list (${more.status}); the ${n(ids.length)} works listed before it are read.`;break;}
       const list=(more.body as {esearchresult?:{idlist?:unknown}})?.esearchresult?.idlist;pages++;
       if(!Array.isArray(list)||!list.length)break;
       ids.push(...list.map(String));
     }
-    if(reported!==undefined&&reported>PMC_ID_PAGE)notes=[...notes,`${name} lists ${n(PMC_ID_PAGE)} of a search's works; `
-      +`${n(reported-PMC_ID_PAGE)} more are not read. Narrow the search to read them all.`];
+    if(reported!==undefined&&reported>ceiling)notes=[...notes,`${name} lists ${n(ceiling)} of a search's works; `
+      +`${n(reported-ceiling)} more are not read. Narrow the search to read them all.`];
     const works:Work[]=[];let described=0;
     for(let at=0;at<ids.length;at+=PMC_SUMMARY_BATCH){
       if(asked()){stopped=`Stopped when asked, after ${n(works.length)} of ${n(ids.length)} works.`;break;}
