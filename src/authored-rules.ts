@@ -467,10 +467,17 @@ export function authoredUnitProblems(authored:{
   for(const [r,rule] of authored.rules.entries())
     for(const c of rule.then??[]){
       if(!c.compute||(c.compute.operator!=='minus'&&c.compute.operator!=='plus'))continue;
-      const [a,b]=[c.compute.left,c.compute.right].map(o=>typeof o==='object'&&'field' in o?named(o.field):undefined);
+      // A SETTING TOO is in a unit (audit ruleset-11): minutes minus a setting in hours passed unchecked.
+      const sideOf=(o:unknown)=>{
+        if(typeof o==='object'&&o!==null&&'field' in o){const f=named((o as {field:string}).field);
+          return f?{unit:f.unit,unitLabel:f.unitLabel,name:f.attribute||f.label||f.predicate}:undefined;}
+        if(isSettingReference(o as never)){const p=(authored.parameters??[]).find(x=>x.name===(o as {setting:string}).setting);
+          return p?{unit:p.unit,unitLabel:p.unitLabel,name:`the setting ${p.name}`}:undefined;}
+        return undefined;};
+      const [a,b]=[sideOf(c.compute.left),sideOf(c.compute.right)];
       if(a?.unit&&b?.unit&&a.unit!==b.unit)
-        problems.push({field:c.predicate,says:`Rule ${r+1}: ${a.attribute||a.label||a.predicate} is in ${shown(a.unit,a.unitLabel)} and `
-          +`${b.attribute||b.label||b.predicate} is in ${shown(b.unit,b.unitLabel)}. A ${c.compute.operator==='minus'?'difference':'sum'} of two `
+        problems.push({field:c.predicate,says:`Rule ${r+1}: ${a.name} is in ${shown(a.unit,a.unitLabel)} and `
+          +`${b.name} is in ${shown(b.unit,b.unitLabel)}. A ${c.compute.operator==='minus'?'difference':'sum'} of two `
           +`different units is not a number of anything. Compute from two columns in the same unit.`});
     }
   return problems;

@@ -15,7 +15,7 @@
  *  it none, and the conflict is reported, never settled by whichever rule came first.
  */
 import {dayNumber,minuteNumber,assembleDateTime,knownPredicate,readValue,termFor,type FieldBinding,type SubjectRecord} from './authored-application.js';
-import {isComputed,isWrittenDateTime,isDatePart,isSettingReference,settingNamed,readsPrevious,readsPreviousRows,columnReads,otherwiseProblems,containedWords,textItems,
+import {isComputed,isWrittenDateTime,isDatePart,isWordComparator,isSettingReference,settingNamed,readsPrevious,readsPreviousRows,columnReads,otherwiseProblems,containedWords,textItems,
   type AuthoredRule,type ComputeOperator,type Operand,type AuthoredOrder,type AuthoredOtherwise} from './authored-rules.js';
 import {orderOf} from './select-rows.js';
 import {datePartOf,isNamePart,DATE_PART_UNITS} from './date-parts.js';
@@ -62,6 +62,10 @@ export interface Evaluation {
   computedColumns:string[];
   /** Dates and times a rule writes from their parts, as ISO text (2026-11-15). */
   writtenColumns?:string[];
+  /** Parts of a date a rule writes, numbers and names (2026-12-08). */
+  partColumns?:string[];
+  /** Whether a rule looks for words, which the reasoner cannot do (audit ruleset-9). */
+  looksForWords?:boolean;
   /** What each computed column measures and its unit, where stated. */
   computedMeta?:Record<string,{meaning?:string; unit?:string}>;
   /** The records in the order the rules read them: the step's sort, or as they arrived. Indices into `records`. */
@@ -253,7 +257,9 @@ export function evaluateAuthored(records:SubjectRecord[],bindings:FieldBinding[]
         // A computed value whose operands are not known yet waits for a later pass, as a rule waits for its premises.
         const pending=rule.then.filter(isComputed).some(c=>[c.compute.left,c.compute.right]
           .some(o=>typeof o==='object'&&!isSettingReference(o)&&!readsPrevious(o)&&rules.some(r=>r.then.some(t=>t.predicate===o.field))
-            &&!facts.has(o.field)));
+            &&!facts.has(o.field)))
+          // A PART OF A DATE A LATER RULE WRITES waits for it too (audit ruleset-8).
+          ||rule.then.filter(isDatePart).some(c=>rules.some(r=>r.then.some(t=>t.predicate===c.datePart.date))&&!facts.has(c.datePart.date));
         if(pending&&!last){waiting=true;return;}
         fired.add(index);changed=true;
         for(const conclusion of rule.then){
@@ -342,7 +348,10 @@ export function evaluateAuthored(records:SubjectRecord[],bindings:FieldBinding[]
         // A NUMBERED PART OF A DATE is in weeks, years, months or weekdays; a name has no unit.
         :c.datePart?(DATE_PART_UNITS[c.datePart.part]?{unit:DATE_PART_UNITS[c.datePart.part]!}:{})
         :c.compute!.per?{unit:c.compute!.per}:isDate(c.compute!.left)&&isDate(c.compute!.right)?{unit:'days'}:{})}]));
-  return {records:outcomes,matchedByRule,unmatched,computedColumns,writtenColumns,computedMeta,sequence,...(order?.by?{order}:{}),
+  const partColumns=[...new Set(rules.flatMap(r=>r.then.filter(isDatePart).map(c=>c.column?.trim()||localName(c.predicate))))];
+  const looksForWords=rules.some(r=>r.any.some(g=>g.all.some(c=>isWordComparator(c.comparator))));
+  return {records:outcomes,matchedByRule,unmatched,computedColumns,writtenColumns,computedMeta,
+    ...(partColumns.length?{partColumns}:{}),...(looksForWords?{looksForWords}:{}),sequence,...(order?.by?{order}:{}),
     ...(otherwise.length?{defaultedByColumn}:{})};
 }
 
@@ -382,7 +391,8 @@ export function evaluationSentence(evaluation:Evaluation,labels:string[]):string
   const unmatched=where(r=>!r.rules.length);
   const records=(k:number)=>`${k.toLocaleString('en')} record${k===1?'':'s'}`,has=(k:number)=>k===1?'has':'have';
   const unread=where(r=>r.unreadable.length>0);
-  return `Rules evaluated directly over ${n.toLocaleString('en')} record${n===1?'':'s'}, because ${evaluation.computedColumns.length||evaluation.writtenColumns?.length?'a rule computes a value':'a column has an otherwise'}. `
+  return `Rules evaluated directly over ${n.toLocaleString('en')} record${n===1?'':'s'}, because ${evaluation.computedColumns.length||evaluation.writtenColumns?.length||evaluation.partColumns?.length?'a rule computes a value'
+    :evaluation.looksForWords?'a rule looks for words':'a column has an otherwise'}. `
     +(evaluation.order?orderSentence(evaluation.order)+' '+previousSentence(evaluation,labels)+' ':'')
     +evaluation.matchedByRule.map((c,i)=>`Rule ${i+1}: ${c.toLocaleString('en')}`).join('; ')+'. '
     +(unmatched.length?`${records(unmatched.length)} matched no rule: ${named(unmatched)}. `:'Every record matched a rule. ')
