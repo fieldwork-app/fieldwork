@@ -371,7 +371,7 @@
    "changes": [
     {
      "kind": "changed",
-     "description": "The result declares the grouped columns its primary key, and drops the input's primary, secondary and alternate keys, so a step keeping its rows (Relate) is read as one row per group."
+     "description": "A total by one column declares that column its primary key; a total by several declares none, since Chart reads a declared key with a two-valued column as a paired design. Either way the input's primary, secondary and alternate keys are dropped, so a step keeping the rows (Relate) is read as one row per group."
     }
    ],
    "breaking": false,

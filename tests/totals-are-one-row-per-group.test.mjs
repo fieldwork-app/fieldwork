@@ -28,12 +28,14 @@ test('related allowing for spelling, the counts are one row per bucket, not spre
   assert.equal(wideFrame(related),null);
 });
 
-test('a sum by two columns declares both, and is still a cross-tab',()=>{
+// NOT FOR SEVERAL COLUMNS: Chart reads a declared key with a column of two values as a paired design (before and after),
+// and a total by age band and sex is not one (tests/chart-preview.browser.mjs failed when both were declared).
+test('a sum by two columns declares no key, drops the input\'s, and is still a cross-tab',()=>{
   const keys=['District','Year','Clinic'];
   const rows=[['A','2024','x',1],['A','2024','y',1],['A','2025','x',2],['B','2024','x',3],['B','2025','x',4]];
   const input={kind:'data-table',keys,valueField:'cases',rows:rows.map(r=>({key:{District:r[0],Year:r[1],Clinic:r[2]},value:r[3]})),
-    rowCount:rows.length,missingValueCount:0};
+    rowCount:rows.length,missingValueCount:0,primaryKey:['Clinic']};
   const summed=groupTable(input,{by:['District','Year'],aggregate:'sum'}).table;
-  assert.deepEqual(summed.primaryKey,['District','Year']);
+  assert.equal(summed.primaryKey,undefined);
   assert.ok(wideFrame(summed),'two keys still read across');
 });

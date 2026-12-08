@@ -142,14 +142,16 @@ const decimalsOf=(v:number):number=>{
   const [mant,exp]=String(Math.abs(v)).split('e'),frac=(mant!.split('.')[1]??'').length;
   return Math.max(0,frac-(exp?Number(exp):0));
 };
-/** ONE ROW PER GROUP, DECLARED (2026-12-08). The groups are the key of a total's rows by construction, so the table says
- *  so, and what identified the input's rows -- a task number, a source and its old key -- is dropped: it identifies
+/** ONE ROW PER GROUP, DECLARED (2026-12-08). The groups are the key of a total's rows by construction, so a total by one
+ *  column says so, and what identified the input's rows -- a task number, a source and its old key -- is dropped: it identifies
  *  nothing here. A step that keeps the rows carries the claim on (Relate does), and Table reads such a table as one
  *  record a row (experiment 243). Found where a count by bucket, related to a countries table allowing for spelling,
  *  was spread across columns headed by how each name matched. */
 function ownRows<T extends {primaryKey?:string[];secondaryKeys?:string[];alternateKeys?:string[][]}>(table:T,by:readonly string[]){
   const {primaryKey:_p,secondaryKeys:_s,alternateKeys:_a,...rest}=table;
-  return {...rest,...(by.length?{primaryKey:[...by]}:{})};
+  // ONE COLUMN ONLY: a key of several columns with one of two values is read by Chart as a paired design (before and
+  // after), which a total by age band and sex is not. Found the same day by tests/chart-preview.browser.mjs.
+  return {...rest,...(by.length===1?{primaryKey:[...by]}:{})};
 }
 export function groupTable(table:DataTable,request:GroupRequest):GroupResult {
   // A WIDE FILE'S COLUMNS ARE TOTALLED EACH ON ITS OWN (the practitioner, 2026-11-29, group C of the pickers): grouped
