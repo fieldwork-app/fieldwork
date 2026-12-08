@@ -895,7 +895,7 @@
   {
    "id": "urn:fieldwork:widget:deduplicate_records",
    "nodeType": "deduplicate_records",
-   "currentVersion": "0.7.0",
+   "currentVersion": "0.8.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -941,6 +941,11 @@
      "version": "0.7.0",
      "path": "widgets/releases/deduplicate_records/0.7.0.json",
      "sha256": "23b4faa1f8fc78312ca716d17d2d8275ddfd78029fc405950d1ef118fd3744be"
+    },
+    {
+     "version": "0.8.0",
+     "path": "widgets/releases/deduplicate_records/0.8.0.json",
+     "sha256": "343cedbb6ddec6ba6f5ed55f5ccd7c58f0ed6810a47a4fe2b717899f60e390b4"
     }
    ],
    "previousNodeTypes": [

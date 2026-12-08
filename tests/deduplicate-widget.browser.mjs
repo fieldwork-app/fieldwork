@@ -48,11 +48,20 @@ test('a pair that agrees twice merges, and a pair that agrees once waits for a p
   await expect(settings.locator('#dedup-near')).toBeVisible();
   await settings.locator('#config-cancel').click();
   await expect(settings).toBeHidden();
+  // RESULT IS ONE LINE (experiment 186, 2026-12-08: the practitioner, *"I noticed that the review entries is on the
+  // inspector panel itself. Is that our standard?"*). The run's tables are in the dialog's Preview and the pairs that
+  // wait in its Decisions.
+  await expect(inspector.locator('.standard-result')).toHaveText('4 records came in, 1 merged away, 3 came out. 1 pair awaits your review in Configure….');
+  await expect(inspector.locator('.dedup-summary')).toHaveCount(0);
+  await expect(inspector.locator('#dedup-review-open')).toHaveCount(0);
+  await inspector.locator('#configure-step').click();
+  await expect(settings).toBeVisible();
   // EVERY OUTCOME IN THE SUMMARY, including the pairs waiting: they were reported outside it, and
   // a run summary that leaves out the thing asking for your attention is not a summary of the run.
   // Each count against two denominators, because 1 matched reads differently as half of what was
   // compared than as a quarter of what was considered, and both are true.
-  const summary=inspector.locator('.dedup-summary').first();
+  const preview=settings.locator('[data-config-section="preview"]'),pending=settings.locator('[data-config-section="decisions"]');
+  const summary=preview.locator('.dedup-summary').first();
   await expect(summary).toContainText('Considered');
   await expect(summary).toContainText('Never compared');
   await expect(summary).toContainText('Awaiting you');
@@ -62,12 +71,13 @@ test('a pair that agrees twice merges, and a pair that agrees once waits for a p
   // A zero reads as a zero, not as 0.00%.
   await expect(summary.locator('tr',{hasText:'Not a match'}).locator('td')).toHaveText(['0','0%','0%']);
   // And what happened to the records, which is the number a count of facilities depends on.
-  const records=inspector.locator('.dedup-summary').last();
+  const records=preview.locator('.dedup-summary').last();
   await expect(records.locator('tr',{hasText:'Merged away'}).locator('td').first()).toHaveText('1');
 
   // THE DECISION IS MADE IN A DIALOG, with both records and every attribute each carries: the
   // Inspector is 292px wide and two names and a distance are not what the judgement rests on.
-  await inspector.locator('#dedup-review-open').click();
+  await expect(pending).toContainText('1 pair awaits your review');
+  await pending.locator('#dedup-review-open').click();
   const dialog=page.locator('#dedup-review');
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('1 of 1 waiting');
@@ -86,6 +96,10 @@ test('a pair that agrees twice merges, and a pair that agrees once waits for a p
   await dialog.locator('#dedup-review-reason').fill('Same compound, two surveys');
   await dialog.locator('#dedup-same').click();
   await dialog.locator('#dedup-review-close').click();
+  // A DECISION IS KEPT AS IT IS MADE, as Appraise works keeps one (186's exception): Cancel does not take it back.
+  await expect(pending).toContainText('1 decision recorded');
+  await settings.locator('#config-cancel').click();
+  await expect(settings).toBeHidden();
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:45000});
   await page.locator('[data-view="results"]').click();

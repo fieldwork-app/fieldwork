@@ -245,12 +245,12 @@
    "replacementCandidate": "urn:fieldwork:widget:clip_points_to_area"
   },
   "deduplicate_records": {
-   "version": "0.7.0",
-   "released": "2026-12-06",
+   "version": "0.8.0",
+   "released": "2026-12-08",
    "changes": [
     {
      "kind": "changed",
-     "description": "A step keeps only the settings its form reads: a table keeps no name field, distances or match thresholds, points keep no blocking or compared columns, and exact names keep no fuzzy threshold. They are removed when a workflow is opened and when the dialog applies, and filled from their defaults where the other form needs them. The receipt states the fuzzy threshold only for fuzzy names."
+     "description": "Result is one line (records in, merged away, out; pairs awaiting review). The run's two tables move to the dialog's Preview and Review pairs to its Decisions; a decision is kept as it is made, through Cancel and Apply."
     }
    ],
    "breaking": false,

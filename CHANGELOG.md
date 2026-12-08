@@ -24,6 +24,8 @@ shown in a local build is not a claim that it has been published.
   country with no value reads as no data (Map 0.55.3).
 - **The thickness of boundaries.** A Map sets the thickness of the study area's outline and the borders between
   polygons, from very thin, so small countries on a world map show their colour, to thick (Map 0.56.0).
+- **The review is in the dialog.** Deduplicate records says its result in one line; the run's tables and **Review
+  pairs** are in **Configure…**, as every step's decisions are (Deduplicate records 0.8.0).
 - **Per 1 person.** A rate per 1 of a unit says the unit in the singular (Rate 0.7.1).
 - **Axes say what is there.** A count by a column is titled as the table names it, such as *rows*, not *Value*
   (Chart 0.30.1); a date of unstated kind is named by its column, such as *Start, by month* (Cases by period 0.12.0).
