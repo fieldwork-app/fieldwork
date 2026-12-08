@@ -406,16 +406,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.55.1",
-   "released": "2026-12-06",
+   "version": "0.55.2",
+   "released": "2026-12-07",
    "changes": [
     {
      "kind": "fixed",
-     "description": "The interactive map opens as Manage layers says. A layer hidden there was drawn when it was in a group, and a hidden line layer was always drawn. A group starts switched on when any of its members is shown, and switching it on draws every member."
-    },
-    {
-     "kind": "fixed",
-     "description": "A layer's name is listed in the layer list as written. A name holding markup was read as markup."
+     "description": "A map in panels carries one key, the panels' own. Its still picture printed a second key under them, its travel times in pale see-through colours where the panels drew them opaque, and naming observations; the panels' key named observations too, which panels do not draw (experiment 244, Bunia's streets by source)."
     }
    ],
    "breaking": false,
@@ -1149,24 +1145,20 @@
    "migrationFrom": []
   },
   "network_output": {
-   "version": "0.2.0",
+   "version": "0.2.1",
    "released": "2026-12-07",
    "changes": [
     {
-     "kind": "feature",
-     "description": "In the Notes, a draft and a gallery (experiment 244): a network writes its note, saying how many nodes and links it drew, and is drawn there from a Vega specification (src/network-vega.ts) that its receipt records as fw:rendererSpecification, its data named and not copied; names at 14 px placed by Vega, most linked first, where one fits. Before, it wrote no note and its canvas could not be printed, so it reached none of them."
-    },
-    {
-     "kind": "feature",
-     "description": "Configure…: where the network's note goes in the write-up, as Chart, Table and Map choose it, previewed with the still picture the Notes and a gallery show; the Inspector says it in its Settings sentence."
-    },
-    {
-     "kind": "feature",
-     "description": "Two forms beside nodes and links, chosen in Configure…: an adjacency matrix and an arc diagram, the nodes ordered by connected group, then degree, then name, needing no x or y. Results draws them from the specification, beside the same list and downloads; nodes and links stay on Cytoscape's canvas."
+     "kind": "fixed",
+     "description": "An arc diagram of a directed network draws an arrow at each link's target, pointing down onto its dot; its direction could be read only from the matrix or the canvas (experiment 244)."
     },
     {
      "kind": "fixed",
-     "description": "An adjacency matrix and an arc diagram say how their nodes are ordered, in the note, the receipt's method and its facts (fw:networkForm, fw:nodeOrder); they said each node was where the nodes table places it, sized by its degree. Configure… says why nodes and links cannot be previewed from a nodes table without x and y, where it drew every node at one point; a gallery names the form drawn (found in review of 0.219)."
+     "description": "An arc diagram's names are turned to read downward under their dots, drawn most linked first where each keeps 4 px from every other. Along the line, Vega's label placement let two names touch, less than a pixel apart at 12 nodes (experiment 244)."
+    },
+    {
+     "kind": "fixed",
+     "description": "Nodes and links draws every link in one path, each link a move and a line to 0.1 px; each was its own element, about 170 bytes. A network of the co-authors' size (2,472 nodes, 26,007 links) is 1.4 MB of SVG where it was 5.2. Links that cross no longer darken where they overlap, since one path is drawn at one opacity (experiment 244)."
     }
    ],
    "breaking": false,

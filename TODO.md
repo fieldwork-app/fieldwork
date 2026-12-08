@@ -561,7 +561,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      and the gallery's snapshot grid are organised by the three regions: in both (a Vega-Lite example Fieldwork
      reproduces), Fieldwork only (maps, networks, transmission trees, epidemic curves and the other figures the gallery
      has no example of), and Vega-Lite only (the gaps). The count of each is kept as the gaps close.
-     **0.220:** spatial statistics, MeSH beside free text and Hagelloch's transmission chains, moved from 0.219; the hybrid
+     **0.220 released as it stands** (the practitioner, 2026-12-07, asked to finish it: *"Release as it stands"*): what
+     was built below goes out; what was not moves to 0.221. **Moved to 0.221:** spatial statistics, MeSH beside free text and Hagelloch's transmission chains, moved from 0.219; the hybrid
      gallery's datasets outside the worked examples (licences checked, each download asked for), the gallery as a grid of
      snapshots, each opening its figure full size ([244](docs/experiments/244-a-gallery-of-a-projects-figures.md)), and
      the five gallery examples that need a missing step; disease models (item 8) as before. **Dryad in the credentials
@@ -628,7 +629,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      workflow (`src/hagelloch-example.ts`, 2026-11-09) predates the widget (2026-11-14, built for MERS) and draws its
      chains without it. A Transmission chains step on its cases, every existing step kept as lab check 43 holds it;
      its `offspring` checked against the secondary cases Hagelloch counts by hand, and its chains and generations stated.
-  8. **0.220, disease models** (*"let's explore our options, go back to experiment"*): experiment 220 reopened with 236
+  8. **0.221 (moved from 0.220 when it was released as it stands, 2026-12-07), disease models** (*"let's explore our options, go back to experiment"*): experiment 220 reopened with 236
      (item 1 below).
   9. **0.221:** Nigeria's microplanning (item 4 below). **0.221, a malaria worked example** (the practitioner,
      2026-12-07: *"Let's line up #1 as a worked example, perhaps 0.221"*): malaria prevalence surveys

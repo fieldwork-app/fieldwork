@@ -1467,7 +1467,7 @@
   {
    "id": "urn:fieldwork:widget:map_output",
    "nodeType": "map_output",
-   "currentVersion": "0.55.1",
+   "currentVersion": "0.55.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -1903,6 +1903,11 @@
      "version": "0.55.1",
      "path": "widgets/releases/map_output/0.55.1.json",
      "sha256": "b29488cb9b5e5032e2a36b469979583fc1cfcd812d09b4b9dc758fa8082173ef"
+    },
+    {
+     "version": "0.55.2",
+     "path": "widgets/releases/map_output/0.55.2.json",
+     "sha256": "d07ba640ec52a55bd675411ff3fd08a3535b13554fabe71f16aca47d6cc05b40"
     }
    ]
   },
@@ -4586,7 +4591,7 @@
   {
    "id": "urn:fieldwork:widget:network_output",
    "nodeType": "network_output",
-   "currentVersion": "0.2.0",
+   "currentVersion": "0.2.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -4597,6 +4602,11 @@
      "version": "0.2.0",
      "path": "widgets/releases/network_output/0.2.0.json",
      "sha256": "a7c3cfa59c8f57ced80aa36056f047aa4c787c21052d365c0380842f5718016b"
+    },
+    {
+     "version": "0.2.1",
+     "path": "widgets/releases/network_output/0.2.1.json",
+     "sha256": "ebf8b9eb1dc42b2be6910ec18f9c77e26d6e04e5b633b00b164715183be99e90"
     }
    ]
   }
