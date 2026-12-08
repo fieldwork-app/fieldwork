@@ -5,6 +5,11 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.220.0 — In development
 
+- **Found in review of 0.220, before release.** A proportion without a reportable rate was drawn at zero on an interval
+  chart and pulled its mean line down; it is now left off and counted (Rate 0.7.0). PubMed is asked for no more than
+  the 9,999 works it lists, and a DOI from PubMed keeps no trailing full stop (Find literature 0.6.0). An interval chart
+  no longer says bars past its line are coloured (Chart 0.30.0). The network's recorded specification names only the
+  data sets that held tables (Network 0.2.1).
 - **One key for a map in panels.** A map in panels printed a second key under the panels' own, with paler colours and
   naming observations the panels do not draw. The figure has one key now (Map 0.55.2).
 - **Arrows and room for names in an arc diagram, and a smaller network picture.** A directed network's arcs now end in an arrow on their target. Names

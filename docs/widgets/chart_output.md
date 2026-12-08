@@ -322,7 +322,8 @@ it.
 ### 2026-12-07 · A line across an estimate with its interval (0.30.0)
 
 The line at a value, or at the mean or median of the estimates, is drawn across an estimate with its interval, and
-the axis reaches it. Asked for by a review that pools the prevalence of HIV drug resistance (experiment 245).
+the axis reaches it. Asked for by a review that pools the prevalence of HIV drug resistance (experiment 245). In review
+before release, its Settings sentence was found saying bars past the line are coloured, where there are no bars.
 
 ### 2026-12-07 · Drawn by Vega-Lite 6.5.0 (0.29.1)
 

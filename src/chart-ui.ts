@@ -118,10 +118,10 @@ function markedDatesControls(kit:ChartKit,nodeId:string,draft:WorkflowNode<'char
     +`<small>A line at each date, with its label, over the chart and in its figure, as the enhanced renderer draws it; the classic bars do not.${range==='later'?' The dates the chart covers are known after a run.':''}</small></div>`;
 }
 /** The line across the chart, said in the step's summary. */
-const levelSaid=(p:WorkflowNode<'chart_output'>['params']):string=>{const l=p.level;if(!l)return '';
+const levelSaid=(p:WorkflowNode<'chart_output'>['params'],interval=false):string=>{const l=p.level;if(!l)return '';
   const where=l.at==='value'?(l.value!==undefined&&Number.isFinite(l.value)?`at ${l.value}`:''):`at the ${l.at}`;
   if(!where)return '';
-  return `, a dashed line ${where}${l.label?` labelled \u201c${l.label}\u201d`:''}${l.markPast?', the bars above it coloured':''}`;};
+  return `, a dashed line ${where}${l.label?` labelled \u201c${l.label}\u201d`:''}${l.markPast&&!interval?', the bars above it coloured':''}`;};
 const trendSaid=(p:WorkflowNode<'chart_output'>['params']):string=>{const t=p.trend;if(!t)return '';
   return t.kind==='moving'?`, a ${t.periods}-bar ${t.centred?'centred ':''}moving average`:`, the mean of each ${t.unit}`;};
 /** A LINE ACROSS THE BARS (experiment 244, 2026-12-07): at a value the practitioner states, such as an alert threshold, or
@@ -271,7 +271,7 @@ export function chartSentence(kit:ChartKit,n:WorkflowNode<'chart_output'>):strin
   if(p.figure==='pyramid')return p.panelsBy
     ?`Draws ${source} as a population pyramid: ${p.keyColumn||'each band'} up the middle, the two groups of ${p.panelsBy} back to back.`
     :`Draws ${source} as a population pyramid. Name the column whose two groups sit back to back in Configure\u2026`;
-  return `Draws ${source} as ${chartRenderer(p)==='vega-lite'&&p.mark==='point'?'dots':chartRenderer(p)==='vega-lite'&&p.mark==='line'?'a line':'bars'}${p.panelsBy?`, one panel per ${p.panelsBy}`:p.panelColumns?.length?`, one panel each for ${p.panelColumns.join(' and ')}`:''}${Object.entries(p.panelLines??{}).map(([c,l])=>`, a dashed line at ${l.value} on ${c}`).join('')}${levelSaid(p)}${trendSaid(p)}${marked}${p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:''}.`;
+  return `Draws ${source} as ${chartRenderer(p)==='vega-lite'&&p.mark==='point'?'dots':chartRenderer(p)==='vega-lite'&&p.mark==='line'?'a line':'bars'}${p.panelsBy?`, one panel per ${p.panelsBy}`:p.panelColumns?.length?`, one panel each for ${p.panelColumns.join(' and ')}`:''}${Object.entries(p.panelLines??{}).map(([c,l])=>`, a dashed line at ${l.value} on ${c}`).join('')}${levelSaid(p,!!(kit.result()?.outputs.find(o=>o.nodeId===n.id) as {chart?:{interval?:unknown}}|undefined)?.chart?.interval)}${trendSaid(p)}${marked}${p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:''}.`;
 }
 
 

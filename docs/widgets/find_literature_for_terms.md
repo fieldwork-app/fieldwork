@@ -97,7 +97,8 @@ by two sources are kept twice, since nothing else reliably says they are the sam
 
 PubMed is a fourth source. A work it finds keeps its PMID, its DOI where PubMed gives one, its PubMed Central ID where
 there is a copy there, and PubMed's publication types as **work_type**. An NCBI key in Credentials is used for PubMed
-and PubMed Central. Searches kept before are read as they were.
+and PubMed Central. Searches kept before are read as they were. In review before release: PubMed lists at most 9,999
+works of a search, so it is asked for no more, and a DOI it gives after "doi:" keeps no trailing full stop.
 
 ### 2026-12-05 · Each work's venue type and work type, as its source states them (0.5.0)
 

@@ -254,7 +254,9 @@ export function rateChart(result:RateResult):ChartSummary{
         :result.vintageGap===null?' · numerator and denominator come from different vintages'
         :` · numerator and denominator come from vintages ${result.vintageGap} year${result.vintageGap===1?'':'s'} apart`)
       +(result.suppressed?` · ${result.suppressed} group(s) without a reportable rate`:''),
-    bins:result.rows.map(row=>({key:row.group,label:row.label,count:row.rate??0,
+    // NO ESTIMATE, NO POINT on an interval chart (review of 0.220): drawn at zero it read as 0% and pulled the mean and the
+    // median down. The caption counts the groups left out, as the interval table's chart does.
+    bins:result.rows.filter(row=>!result.options.interval||row.rate!==null).map(row=>({key:row.group,label:row.label,count:row.rate??0,
       ...(row.lower!==undefined&&row.upper!==undefined?{lower:row.lower,upper:row.upper}:{})})),
     ...(result.options.interval?{interval:{estimate:`per ${multiplier.toLocaleString()} ${denominatorUnit}`,level:RATE_INTERVAL_LEVEL,ratio:false}}:{})};
 }

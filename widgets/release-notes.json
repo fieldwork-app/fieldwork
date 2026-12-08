@@ -149,6 +149,10 @@
     {
      "kind": "added",
      "description": "A line across an estimate with its interval: at a value given, or at the mean or median of the estimates, labelled, its axis reaching it, on a ratio's log scale too where the value is above zero. Configure… offers it there in the estimates' words, without colouring bars, which an interval chart has none of."
+    },
+    {
+     "kind": "fixed",
+     "description": "Its Settings sentence does not say the bars past the line are coloured when it draws estimates with their intervals, where there are no bars (found in review of 0.220)."
     }
    ],
    "breaking": false,
@@ -617,6 +621,10 @@
     {
      "kind": "added",
      "description": "A 95% interval for each proportion, asked for in Configure…: exact (Clopper-Pearson) where the group's denominator is below 300, the Wilson score from 300, from the kernel's interval for a frequency. With it the table is one row per group and statistic, the proportion and its two limits, with the interval declared, so Chart draws each proportion with its whiskers. Refused for a ratio. The receipt records each group's limits, level and method. Off unless asked, so a workflow reading one rate per group is unchanged."
+    },
+    {
+     "kind": "fixed",
+     "description": "With an interval, a group without a reportable rate is left off the chart and counted in its caption; it was drawn as a point at zero, read as 0%, and pulled the mean and median line down (found in review of 0.220)."
     }
    ],
    "breaking": false,
@@ -1091,6 +1099,10 @@
     {
      "kind": "fixed",
      "description": "The configuration note named Semantic Scholar, which left on 2026-11-30, and not PubMed Central."
+    },
+    {
+     "kind": "fixed",
+     "description": "PubMed lists 9,999 works of a search and is not asked for more; a DOI read from PubMed's elocationid leaves the sentence's full stop; a refused page of a list says how many works were listed before it; a workflow naming another source is told PubMed is searched too (found in review of 0.220)."
     }
    ],
    "breaking": false,
@@ -1159,6 +1171,10 @@
     {
      "kind": "fixed",
      "description": "Nodes and links draws every link in one path, each link a move and a line to 0.1 px; each was its own element, about 170 bytes. A network of the co-authors' size (2,472 nodes, 26,007 links) is 1.4 MB of SVG where it was 5.2. Links that cross no longer darken where they overlap, since one path is drawn at one opacity (experiment 244)."
+    },
+    {
+     "kind": "fixed",
+     "description": "The receipt's specification names only the data sets that held the step's tables; the links' one path, made from them, kept its source and was given values as well, which Vega does not read (found in review of 0.220)."
     }
    ],
    "breaking": false,
