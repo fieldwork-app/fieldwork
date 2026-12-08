@@ -581,7 +581,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      core is on this branch; the canvas, the dialog's statement and three example tests remain. **Gemini's note on PR #37** (2026-12-08, non-blocking, folded forward): the canvas
      carries a node's measured size to a node of the next workflow with the same id, and the fit waits on the count of
      nodes rather than their ids, so an import sharing ids with the workflow it replaces can be fitted to the old sizes
-     until they are measured again. Fix with a test that fails first. **The Planner report** (the practitioner, 2026-12-08, an
+     until they are measured again. Fix with a test that fails first. *Done 2026-12-08: the fit waits for the workflow's own node ids, each measured at the size it is drawn (src/canvas-fit.ts, tests/canvas-fit.test.mjs, which failed on the count-only rule). A browser test could not stage the order: the resize observer measured the imported node before the held frame ran, so it passed before the fix and was not kept.* **The Planner report** (the practitioner, 2026-12-08, an
      internal report, names allowed in its output): three workflows built and saved to Downloads/Fieldwork/Planner (by
      bucket, by kind of work, over time). Next, each from a failing test: (e) **country names and codes** (*"a country
      name spell checker and ISO 2 and ISO 3 country code mapper"*): a Countries source in Tabular data from

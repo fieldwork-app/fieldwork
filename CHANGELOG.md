@@ -28,6 +28,8 @@ shown in a local build is not a claim that it has been published.
   0.19.2).
 - **Several columns from one match.** Relate's **And also bring** brings more of the second table's columns from the
   same matched row, so a country's iso3 and iso2 come in one step (Relate 0.18.0).
+- **An imported workflow is fitted at its own sizes.** Where it shares a step's id with the workflow it replaces, the
+  canvas waits for its steps to be measured rather than fitting on the old ones.
 - **Epi weeks, months and weekdays as columns.** A rule writes a part of a date as a new column: its epi week and epi
   year by the MMWR calendar, so 2 January 2021 is in week 53 of 2020, or its month or weekday as a number or a name
   (Apply ruleset 0.20.0).

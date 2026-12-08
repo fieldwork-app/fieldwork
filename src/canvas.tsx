@@ -1,6 +1,7 @@
 import type {Node,NodeProps,Edge,Connection} from '@xyflow/react';
 import type {Workflow,WorkflowNode,NodeDefinition,NodeType} from './types.js';
 import {PORT_ROLES,portBase,shownPort} from './port-names.js';
+import {readyToFit} from './canvas-fit.js';
 import {symbolOf,symbolShapes,sourceSymbol,SYMBOL_WORDS,type PortSymbol} from './port-symbols.js';
 export interface NodeDescription extends Record<string,unknown> {definition:NodeDefinition;
   /** The node found something at the run. Separate from `alert`, which is the text on the badge:
@@ -112,8 +113,10 @@ export function mountCanvas(container:HTMLElement,callbacks:CanvasCallbacks):Can
       // old fit on the first imported node it measured, framing that node alone. Requests are numbered, the frame
       // answers only its own, and it fits only when React Flow's own nodes are the ones drawn and all measured.
       const asked=fitRequest,frame=requestAnimationFrame(()=>{
-        const drawn=flow.getNodes();
-        if(drawn.length!==nodes.length||drawn.some(n=>!n.measured?.width||!n.measured?.height))return;
+        // THE WORKFLOW'S OWN NODES, by id, each measured at the size it is drawn (src/canvas-fit.ts).
+        const drawnSize=(id:string)=>{const el=container.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(id)}"]`);
+          return el?{width:el.offsetWidth,height:el.offsetHeight}:null;};
+        if(!readyToFit(flow.getNodes(),nodes,drawnSize))return;
         fitted.current=asked;void flow.fitView({padding:.16,duration:220});
       });
       return ()=>cancelAnimationFrame(frame);
