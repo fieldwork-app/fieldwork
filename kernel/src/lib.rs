@@ -59,6 +59,9 @@ pub mod density;
 /// Detect unusual counts: EARS, CUSUM, EWMA, Farrington flexible and historical limits (moved from TypeScript 2026-12-02).
 pub mod surveillance;
 
+/// Pooling proportions across studies, on the logit scale. Experiment 245.
+pub mod pool;
+
 /// Travel time over a friction surface to the nearest of a set of places: travel time to care (2026-11-22).
 pub mod travel_time;
 

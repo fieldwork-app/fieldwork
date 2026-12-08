@@ -19,6 +19,11 @@
 
 const PAGE: usize = 65_536;
 static mut BASE: usize = 0;
+
+/// ONE TEST AT A TIME over this module's memory, as glm's and cells' tests run (found 2026-12-08: in parallel, two tests
+/// shared the population and one read past it).
+#[cfg(test)]
+pub static ABM_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 static mut CAPACITY: usize = 0;
 static mut OFF: [usize; 8] = [0; 8];
 static mut N: usize = 0;
@@ -290,6 +295,7 @@ mod tests {
 
     #[test]
     fn the_same_seed_gives_the_same_table() {
+        let _guard = ABM_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let households: std::vec::Vec<i32> = (0..60).map(|i| i / 3).collect();
         let classes: std::vec::Vec<i32> = (0..60).map(|i| i % 3).collect();
         setup(&households, &classes, 90);
@@ -304,6 +310,7 @@ mod tests {
 
     #[test]
     fn every_day_counts_every_child_once() {
+        let _guard = ABM_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let households: std::vec::Vec<i32> = (0..40).map(|i| i / 4).collect();
         let classes = std::vec![1; 40];
         setup(&households, &classes, 60);
@@ -316,6 +323,7 @@ mod tests {
 
     #[test]
     fn with_no_transmission_only_the_index_is_infected_and_it_follows_its_periods() {
+        let _guard = ABM_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         setup(&[0, 1, 2], &[0, 0, 0], 30);
         assert_eq!(abm_run(1, 1, 0.0, 0.0, 0.0, 10, 10, 8, 8), 1);
         let t = table(30);
@@ -328,6 +336,7 @@ mod tests {
 
     #[test]
     fn certain_household_transmission_reaches_the_household_on_the_first_infectious_day() {
+        let _guard = ABM_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         setup(&[0, 0, 1], &[0, 0, 0], 20);
         abm_run(1, 0, 1.0, 0.0, 0.0, 5, 5, 3, 3);
         assert_eq!(at::<i32>(INFECTED_ON, 1), 5);
@@ -338,6 +347,7 @@ mod tests {
     /// WebAssembly build: the two must agree exactly (experiment 199, the first of its three checks).
     #[test]
     fn a_recorded_seed_gives_the_recorded_table() {
+        let _guard = ABM_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let households: std::vec::Vec<i32> = (0..60).map(|i| i / 3).collect();
         let classes: std::vec::Vec<i32> = (0..60).map(|i| i % 3).collect();
         setup(&households, &classes, 90);
@@ -348,6 +358,7 @@ mod tests {
 
     #[test]
     fn out_of_range_parameters_are_refused() {
+        let _guard = ABM_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         setup(&[0, 1], &[0, 0], 10);
         assert_eq!(abm_run(1, 2, 0.1, 0.1, 0.1, 5, 5, 3, 3), u32::MAX);
         assert_eq!(abm_run(1, 0, 1.5, 0.1, 0.1, 5, 5, 3, 3), u32::MAX);
