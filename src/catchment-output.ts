@@ -390,7 +390,9 @@ export interface MapPanel {layer:string; title?:string}
 export function panelColumns(grid:PanelGrid,count:number):number{
   return grid==='column'?1:grid==='row'?Math.max(1,count):Math.min(2,Math.max(1,count));
 }
-export function polygonPanelsSvg(p:Polygons,panels:readonly MapPanel[],grid:PanelGrid,esc:Escape):string{
+export function polygonPanelsSvg(p:Polygons,panels:readonly MapPanel[],grid:PanelGrid,esc:Escape,
+  /** The boundaries' thickness, as the Map chooses (2026-12-08). */
+  borders?:AreaBorders):string{
   const shown=panels.filter(panel=>p.features.some(f=>f.layerName===panel.layer));
   if(!shown.length)return '<text x="30" y="40">No polygon layer to put in a panel</text>';
   const drawn=p.features.filter(f=>shown.some(panel=>panel.layer===f.layerName));
@@ -425,7 +427,7 @@ export function polygonPanelsSvg(p:Polygons,panels:readonly MapPanel[],grid:Pane
       const band=times.length&&f.minutes!==undefined;
       const fill=band?bandColour(f.minutes!,everyMinute):classed||grouped?(at===null?FIGURE_ROLE.unknown:(classed??grouped)!.colours[at]):FIGURE_ROLE.unknown;
       return `<path data-catchment="${esc(f.id)}"${f.value!==undefined?` data-value="${f.value}"`:''} d="${polys.flat().map(r=>'M'+r.map(c=>project(c).join(',')).join('L')+'Z').join('')}" `
-        +`fill="${fill}" fill-opacity="${band?1:at===null&&(classed||grouped)?'.18':'.78'}" fill-rule="evenodd" stroke="${FIGURE_ROLE.quietInk}" stroke-width=".6">`
+        +`fill="${fill}" fill-opacity="${band?1:at===null&&(classed||grouped)?'.18':'.78'}" fill-rule="evenodd" stroke="${FIGURE_ROLE.quietInk}" stroke-width="${areaBorderWidth(borders,.6)}">`
         +`<title>${esc(f.name)}${f.value===undefined?'':` · ${f.value}`}</title></path>`;}).join('');
     return `<g data-map-panel="${esc(panel.layer)}"><rect x="${x0}" y="${y0+title}" width="${cellWidth}" height="${cellHeight-title}" fill="#f7faf8" stroke="${FIGURE_ROLE.quietInk}" stroke-width=".4"/>`
       +`<text x="${x0}" y="${y0+15}" font-size="14" font-weight="600">${esc(panel.title?.trim()||panel.layer)}</text>${paths}${sitesIn(project)}</g>`;

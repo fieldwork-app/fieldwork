@@ -419,7 +419,7 @@
    "changes": [
     {
      "kind": "feature",
-     "description": "Configure… → Polygons → Borders between polygons: Thin, as before, or Very thin, a third of the width, for the borders and the study area's outline under them, on the figure and the interactive map."
+     "description": "Configure… → Boundaries → Line thickness: Very thin, Thin (as before), Medium or Thick, for the study area's outline and the borders between polygons, on every map that draws them, including maps in panels, on the figure and the interactive map."
     }
    ],
    "breaking": false,

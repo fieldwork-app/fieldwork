@@ -3633,7 +3633,7 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
     if(banded){svg.setAttribute('viewBox','0 0 850 650');svg.innerHTML=catchmentPlot(result.polygons,esc,result.contextPoints);}
     // PANELS SIDE BY SIDE, on one scale (Map's manual, History: panels): each panel its own frame, so no single basemap or point overlay
     // projects onto the figure; those are drawn on one map only.
-    else if(arranged){svg.innerHTML=polygonPanelsSvg(result.polygons,arranged.panels,arranged.grid,esc);applyFrame(svg,svg.innerHTML);}
+    else if(arranged){svg.innerHTML=polygonPanelsSvg(result.polygons,arranged.panels,arranged.grid,esc,mapNode?.params.areaBorders);applyFrame(svg,svg.innerHTML);}
     else{
       // AN INSET ON A MAP THAT CARRIES POLYGONS (2026-11-23). It was composed for every other kind of map and not
       // this one: a polygon figure is drawn here and returned before the composition further down ever runs, so an
@@ -3806,7 +3806,7 @@ function renderMap(){
     ??runWorkflow?.nodes.find((n):n is WorkflowNode<'map_output'>=>n.id===result?.nodeId&&n.type==='map_output');
   const arranged=mapNode?.params.arrangement;
   const rasterPanels=(result as {rasterPanels?:import('./raster-panels.js').DrawnDensity[]}|undefined)?.rasterPanels;
-  const polygonFigure=(p:import('./catchments.js').Polygons)=>arranged?polygonPanelsSvg(p,arranged.panels,arranged.grid,esc):polygonSvg(p,esc,workflow.edges.some(e=>e.to===mapNode?.id&&e.port==='area')?result?.boundary:undefined,{lines:result?lineLayersOf(result):[],lineArrows:mapNode?.params.lineArrows,borders:mapNode?.params.areaBorders});
+  const polygonFigure=(p:import('./catchments.js').Polygons)=>arranged?polygonPanelsSvg(p,arranged.panels,arranged.grid,esc,mapNode?.params.areaBorders):polygonSvg(p,esc,workflow.edges.some(e=>e.to===mapNode?.id&&e.port==='area')?result?.boundary:undefined,{lines:result?lineLayersOf(result):[],lineArrows:mapNode?.params.lineArrows,borders:mapNode?.params.areaBorders});
   // The symbols the run resolved are the run's, so they carry the sizes that were current then.
   // Re-resolved here against the live node, in the layer order the run recorded, so the marks and
   // the key cannot disagree about what a layer looks like.

@@ -217,7 +217,7 @@ export function openMapConfig(nodeId:string){
       const shade=(key:'show'|'ramp'|'classes',value:string)=>{const next={...(draft.rasterShading??{})} as Record<string,string>;
         if(value)next[key]=value;else delete next[key];
         if(Object.keys(next).length)draft.rasterShading=next as NonNullable<Draft['rasterShading']>;else delete draft.rasterShading;};
-      on('#polygon-borders',el=>{if(el.value==='very-thin')draft.areaBorders='very-thin';else delete draft.areaBorders;});
+      on('#map-borders',el=>{const v=el.value;if(v==='very-thin'||v==='medium'||v==='thick')draft.areaBorders=v;else delete draft.areaBorders;});
       on('#polygon-shading',el=>{const v=el.value;if(v==='each'||v==='plain')draft.shadeFeatures=v;else delete draft.shadeFeatures;});
       on('#line-arrows',el=>{const v=el.value;if(v==='all'||v==='none')draft.lineArrows=v;else delete draft.lineArrows;});
       on('#raster-show',el=>shade('show',el.value));on('#raster-ramp',el=>shade('ramp',el.value));on('#raster-classes',el=>shade('classes',el.value));
@@ -354,11 +354,18 @@ function mapPolygonSection(n:WorkflowNode<'map_output'>):string{
     +'</select><small>A colour each says these are different things, which is what a reader needs where the polygons '
     +'are the subject. Where points or lines are drawn over them the polygons are the ground those stand on or cross, '
     +'and they are '
-    +'drawn in one wash, named in the layer list and in their popups. A layer carrying a value keeps its classes either way.</small></div>'
-    +'<div class="field"><label class="field-label" for="polygon-borders">Borders between polygons</label>'
-    +'<select id="polygon-borders">'
+    +'drawn in one wash, named in the layer list and in their popups. A layer carrying a value keeps its classes either way.</small></div>';
+}
+/** THE BOUNDARIES (2026-12-08): the study area's outline and the borders between polygons, one thickness for both, on
+ *  every map that draws either. The practitioner: *"Yes do that"*, to the choice reaching maps with no polygon layer. */
+function mapBoundariesSection(n:WorkflowNode<'map_output'>):string{
+  if(!ctx.workflow().edges.some(e=>e.to===n.id&&(e.port==='area'||isPolygonPort(e.port))))return '';
+  return '<span class="inspector-section">Boundaries</span>'
+    +'<div class="field"><label class="field-label" for="map-borders">Line thickness</label>'
+    +'<select id="map-borders">'
     +AREA_BORDER_CHOICES.map(([v,t])=>`<option value="${v}" ${(n.params.areaBorders??'thin')===v?'selected':''}>${t}</option>`).join('')
-    +'</select><small>Very thin lets a small polygon, such as a small country on a world map, show its colour.</small></div>';
+    +'</select><small>For the study area and the borders between polygons. Very thin lets a small area, such as a small '
+    +'country on a world map, show its colour.</small></div>';
 }
 /** WHETHER THE LINES SHOW WHICH WAY THEY RUN (2026-11-24; the practitioner: *"include an option to mark the
  *  direction by placing an arrow head on the line"*). Offered only where a line layer is wired, as the polygon and
@@ -429,7 +436,7 @@ function mapSettingsFlat(n:WorkflowNode<'map_output'>):string{
       // potential point layer in the map gets a configurable/selectable symbol." Only the point
       // layers actually wired are offered, because a control for a layer that does not exist is
       // a setting nobody can check against the picture.
-      +mapBasemapControls(n)+mapOutlineSection(n)+mapStudyAreasSection(n)+mapArrangeSection(n)+mapPolygonSection(n)+mapLinesSection(n)+mapRasterSection(n)+(n.params.arrangement?'':mapInsetSection(n))+`<span class="inspector-section">Layers</span>`
+      +mapBasemapControls(n)+mapOutlineSection(n)+mapBoundariesSection(n)+mapStudyAreasSection(n)+mapArrangeSection(n)+mapPolygonSection(n)+mapLinesSection(n)+mapRasterSection(n)+(n.params.arrangement?'':mapInsetSection(n))+`<span class="inspector-section">Layers</span>`
       +`<p class="muted">Order, name and group the layers.</p>`
       +`<button class="button" data-manage-layers="${esc(n.id)}">Manage layers</button>`
       +(()=>{

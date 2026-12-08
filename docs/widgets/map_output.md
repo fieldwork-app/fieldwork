@@ -216,11 +216,12 @@ Where a Study area carries its country outline, **Configure…** has a **Country
 line can disappear on a light basemap and a dark one on satellite imagery, so pick what reads over the ground you use,
 on the static and the interactive map. The change is drawn at once; nothing is run again.
 
-## Borders between polygons
+## Boundaries
 
-**Configure… → Polygons → Borders between polygons** draws the borders *Thin*, as they always were, or *Very thin*.
-Very thin also thins the study area's outline under the polygons. On a world map, choose Very thin so small
-countries and islands show their colour.
+Where the Map draws a study area or polygons, **Configure…** has a **Boundaries** group. **Line thickness** sets the
+study area's outline and the borders between polygons: *Very thin*, *Thin* (as they always were), *Medium* or *Thick*,
+on the static and the interactive map. On a world map, choose Very thin so small countries and islands show their
+colour; on a busy basemap, a thicker line keeps the area visible.
 
 ## The table under the map
 
@@ -370,11 +371,12 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
-### 2026-12-08 · Very thin borders between polygons (0.56.0)
+### 2026-12-08 · The thickness of boundaries (0.56.0)
 
 On a world map of tasks by country, the borders and coastlines covered the colour of small countries. **Configure… →
-Polygons → Borders between polygons** can now draw them very thin, a third of their width, on the figure and the
-interactive map. Left alone, they are as before.
+Boundaries → Line thickness** now sets the study area's outline and the borders between polygons, from very thin to
+thick, on every map that draws them, including maps in panels, on the figure and the interactive map. Left alone,
+they are as before.
 
 ### 2026-12-08 · An area with no value is not green (0.55.3)
 

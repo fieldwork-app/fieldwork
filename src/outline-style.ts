@@ -15,13 +15,15 @@ export function outlineDrawing(style:OutlineStyle={}):{colour:string;width:numbe
     cap:line==='dotted'?'round':'butt',shade:style.shade?0.12:0};
 }
 
-/** THE BORDERS BETWEEN AREAS (2026-12-08). The practitioner, on a world map of tasks by country: *"For whole world map
- *  we can keep the country outlines very thin so we can see the colors on small countries."* A border is one width on
- *  every part, so on a small part it covers the fill; the study area's outline under them, on a world map the
- *  coast, is thinned with them. Chosen on the Map; thin is the width each renderer always drew,
- *  and very thin a third of it, on the figure and the interactive map alike. */
-export type AreaBorders='thin'|'very-thin';
-export const AREA_BORDER_CHOICES:[AreaBorders,string][]=[['thin','Thin'],['very-thin','Very thin']];
+/** THE BOUNDARIES THE MAP DRAWS (2026-12-08). The practitioner, on a world map of tasks by country: *"For whole world
+ *  map we can keep the country outlines very thin so we can see the colors on small countries."* A border is one width
+ *  on every part, so on a small part it covers the fill. Then, asked whether a map without a polygon layer had the
+ *  choice: *"Yes do that"*. One choice for the borders between polygons and the study area's outline, on every map that
+ *  draws them, the figure and the interactive map alike. Thin is the width each renderer always drew; the others are
+ *  in the country outline's proportions (thin 1.2, medium 2, thick 3.5), with very thin a third of thin. */
+export type AreaBorders='very-thin'|'thin'|'medium'|'thick';
+export const AREA_BORDER_CHOICES:[AreaBorders,string][]=[['very-thin','Very thin'],['thin','Thin'],['medium','Medium'],['thick','Thick']];
+const BORDER_FACTOR:Record<AreaBorders,number>={'very-thin':1/3,thin:1,medium:2/1.2,thick:3.5/1.2};
 export function areaBorderWidth(choice:AreaBorders|undefined,width:number):number{
-  return choice==='very-thin'?+(width/3).toFixed(2):width;
+  return +(width*(BORDER_FACTOR[choice??'thin']??1)).toFixed(2);
 }
