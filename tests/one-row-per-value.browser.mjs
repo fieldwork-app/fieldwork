@@ -28,7 +28,7 @@ test('Configure… previews the rows, and the run gives one row for each person 
 
   const step=page.locator('.react-flow__node[data-id="split"]');
   await expect(async()=>{await step.click();await expect(page.locator('#configure-step')).toBeVisible({timeout:3000});}).toPass({timeout:30000});
-  await expect(page.locator('#inspector-content')).toContainText('Not set up yet');
+  await expect(page.locator('#inspector-content').getByText('Not set up yet')).toBeVisible();
   await page.locator('#configure-step').click();
   await page.locator('#one-row-column').selectOption('Assigned to');
   await page.locator('#one-row-separator').fill(',');
@@ -40,12 +40,12 @@ test('Configure… previews the rows, and the run gives one row for each person 
   await expect(page.locator('#one-row-dialog th',{hasText:/^Ana$/})).toHaveCount(0);
   await page.locator('#config-apply').click();
   await expect(page.locator('#one-row-dialog')).toHaveCount(0);
-  await expect(page.locator('#inspector-content')).toContainText('One row for each value of Assigned to');
+  await expect(page.locator('#inspector-content').getByText('One row for each value of Assigned to')).toBeVisible();
 
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
   await step.click();
-  await expect(page.locator('#inspector-content')).toContainText('3 rows became 5');
+  await expect(page.locator('#inspector-content').getByText('3 rows became 5')).toBeVisible();
 
   // Opened again, the settings are kept.
   await page.locator('#configure-step').click();

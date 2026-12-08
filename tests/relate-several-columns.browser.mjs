@@ -31,7 +31,7 @@ test('Relate brings iso3 and iso2 from the same matched row',async({page})=>{
   await expect(dialog.getByRole('columnheader',{name:'iso2 brought across'})).toHaveCount(1);
   await expect(dialog.locator('td',{hasText:/^KE$/})).toHaveCount(1);
   await page.locator('#config-apply').click();
-  await expect(page.locator('#inspector-content')).toContainText('Brings iso3 and iso2 from');
+  await expect(page.locator('#inspector-content').getByText('Brings iso3 and iso2 from')).toBeVisible();
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
   const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id==='relate').params.alsoBring);

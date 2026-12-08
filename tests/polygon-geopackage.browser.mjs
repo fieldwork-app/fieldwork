@@ -38,8 +38,10 @@ test('a GeoPackage is read through the layer chosen, and the layer is kept with 
 
   await page.locator('#config-apply').click();
   await expect(page.locator('#polygon-config')).toHaveCount(0);
-  await expect(page.locator('#inspector-content')).toContainText('boundaries.gpkg');
-  await expect(page.locator('#inspector-content')).toContainText('2 features');
+  // The Inspector's sentence names the file and its features.
+  const sentence=page.locator('#inspector-content .standard-sentence',{hasText:'boundaries.gpkg'});
+  await expect(sentence).toBeVisible();
+  await expect(sentence).toContainText('2 polygon features');
   const source=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1'))
     .nodes.find(n=>n.type==='polygon_input').params.source);
   expect(source.layer).toBe('parishes');

@@ -2,7 +2,7 @@
 
 _Created 2026-12-08 · Updated 2026-12-08_
 
-**Status:** admitted 2026-12-08 (the review below), built the same day on the 0.221 branch.
+**Status:** tried 2026-12-08: admitted by the review below, and built the same day on the 0.221 branch.
 
 ## The question
 
