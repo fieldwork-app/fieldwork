@@ -1,2 +1,2 @@
-import{a}from"./chunks/chunk-R6FNCJSN.js";import"./chunks/chunk-ADSVGNHE.js";import"./chunks/chunk-5YQI3WLW.js";import"./chunks/chunk-KVMUXFPB.js";export{a as canvasN3};
+import{a}from"./chunks/chunk-5BI7ZH6S.js";import"./chunks/chunk-VESPGAKZ.js";import"./chunks/chunk-5YQI3WLW.js";import"./chunks/chunk-KVMUXFPB.js";export{a as canvasN3};
 //# sourceMappingURL=canvas-semantics.js.map
