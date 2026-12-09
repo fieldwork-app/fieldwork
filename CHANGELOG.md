@@ -31,7 +31,8 @@ shown in a local build is not a claim that it has been published.
 - **Fixes from Gemini's review of this batch.** Spatial autocorrelation joins two islands near each other each to its
   nearest, leaves out an area with no outline, leaves z blank where every shuffle gives the same value, and reuses its
   room in the kernel run after run (0.1.1). Total within groups keeps a wide file's records whole when it puts each
-  group's value beside them (0.11.0). Find literature no longer says an empty concept has a MeSH heading (0.7.0).
+  group's value beside them, also for a count, a key column, all rows, or two
+  records with the same keys (0.11.0). Find literature no longer says an empty concept has a MeSH heading (0.7.0).
   Regression rounds a negative difference by its size in one model per exposure (0.11.0).
 - **Wide files read as wide in the table steps.** From the table widgets audit: Total within groups, Relate a column and
   Append rows no longer offer the column Fieldwork makes to hold a wide file's column names, and Total within groups and

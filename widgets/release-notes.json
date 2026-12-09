@@ -384,6 +384,10 @@
     {
      "kind": "fixed",
      "description": "Each row beside its group's value, on a wide file: the value was added as a key to every melted row, each of a record's columns given a different one, so each record split into as many records as it had columns. On a wide file each column totalled now gets its group's value as a new column of the record, such as 'mean of cases within region'."
+    },
+    {
+     "kind": "fixed",
+     "description": "Each row beside its group's value, on a wide file (Gemini's follow-up review of PR #39): totalled over all rows, or grouped by the file's column names, each record got an empty cell; a count added one column per column of the file, so each record gained extra records; a key column totalled added nothing; two records with the same keys gave the value to the first only. A count or a key column totalled is now one column per record, counted over the records, and every record gets its group's value."
     }
    ],
    "breaking": false,

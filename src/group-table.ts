@@ -51,7 +51,7 @@
  *  smaller rather than coming out unknown. So a group holding any null totals to NULL and is
  *  reported by name, which is the same choice `deriveValue` makes about a missing operand.
  */
-import type {DataTable} from './data-table.js';
+import type {DataTable,WideRecord} from './data-table.js';
 import {wideRecords,unitNumber} from './data-table.js';
 import type {Workflow} from './types.js';
 import {lowest,highest} from './extremes.js';
@@ -236,22 +236,33 @@ function besideRows(table:DataTable,request:GroupRequest):GroupResult{
   // melted row, with each of a record's columns given a different group value, split each record in as many as it has
   // columns. Each column totalled gets its group's value as a new column of the record, "mean of cases within region".
   if(made&&table.wide){
-    const measures=request.total?[request.total]
-      :[...new Set(table.rows.map(r=>r.key[made]??''))].filter(m=>m!=='');
-    const subject=table.wide.subjectKeys??table.keys.filter(k=>k!==made);
+    // THE RECORDS, put back together, are what gain the columns (Gemini's follow-up review of PR #39): a row added for
+    // the n-th record of a subject goes back to its n-th record, so two records with the same keys each get theirs.
+    const {subject,records}=wideRecords(table)!;
+    const text=(v:unknown)=>v===null||v===undefined?'':String(v);
+    const added:typeof table.rows=[];
+    const add=(record:WideRecord,column:string,v:number|null|undefined)=>added.push({
+      key:{...Object.fromEntries(subject.map(k=>[k,text(record.key[k])])),[made]:column},value:v===null||v===undefined?null:v});
     const taken=new Set(table.rows.map(r=>r.key[made]??''));
-    const added:typeof table.rows=[],seen=new Set<string>();
-    for(const row of table.rows){
-      const m=row.key[made]??'';
-      if(!measures.includes(m))continue;
-      const record=subject.map(k=>row.key[k]??'').join('\u0000')+'\u0000'+m;
-      if(seen.has(record))continue;
-      seen.add(record);
-      const column=besideName(aggregate,m,by);
-      if(taken.has(column))throw new Error(`The table already has a column "${column}".`);
-      const groupKey=[...(by.length?by:[ALL]).map(k=>k===ALL?'':row.key[k]??''),...(join.includes(made)?[m]:[])].join('\u0000');
-      const v=valueOf.get(groupKey);
-      added.push({...row,key:{...row.key,[made]:column},value:v===null||v===undefined?null:v});
+    const free=(column:string)=>{if(taken.has(column))throw new Error(`The table already has a column "${column}".`);return column;};
+    // ONE VALUE PER RECORD: a count of records, or a key column totalled. Totalled over the records, one row each, as
+    // the file has them; a melted row per column would count each record once for every column.
+    if(aggregate==='count'||(request.total&&request.total!==made&&table.keys.includes(request.total))){
+      const ofRecords:DataTable={kind:'data-table',keys:by.length?[...subject]:[...subject,ALL],valueField:table.valueField,
+        rows:records.map(r=>({key:{...Object.fromEntries(subject.map(k=>[k,text(r.key[k])])),...(by.length?{}:{[ALL]:''})},value:null})),
+        rowCount:records.length,missingValueCount:records.length,...(table.numericKeys?{numericKeys:table.numericKeys}:{})};
+      const per=groupTable(ofRecords,{...request,by:by.length?by:[ALL],total:aggregate==='count'?undefined:request.total,beside:false});
+      const at=new Map(per.table.rows.map(r=>[(by.length?by:[ALL]).map(k=>r.key[k]??'').join('\u0000'),r.value]));
+      const column=free(name);
+      for(const record of records)add(record,column,at.get((by.length?by:[ALL]).map(k=>k===ALL?'':text(record.key[k])).join('\u0000')));
+    }else{
+      // ONE VALUE PER COLUMN TOTALLED: each of the record's columns gets its group's, "mean of cases within region".
+      const measures=request.total?[request.total]:[...new Set(table.rows.map(r=>r.key[made]??''))].filter(m=>m!=='');
+      const columns=new Map(measures.map(m=>[m,free(besideName(aggregate,m,by))]));
+      for(const record of records)for(const m of measures){
+        if(!(m in record.values))continue;
+        add(record,columns.get(m)!,valueOf.get(join.map(k=>k===ALL?'':k===made?m:text(record.key[k])).join('\u0000')));
+      }
     }
     return {...grouped,table:{...table,rows:[...table.rows,...added],rowCount:table.rows.length+added.length,
       missingValueCount:(table.missingValueCount??0)+added.filter(r=>r.value===null).length},

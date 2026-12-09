@@ -28,6 +28,59 @@ test('a group\'s value beside each record of a wide file keeps the records whole
   assert.equal(one[0].values['mean of deaths within region'],undefined);
 });
 
+/** GEMINI'S FOLLOW-UP REVIEW OF PR #39, 2026-12-09: four wide files the first fix still broke. */
+const wideOf=(rows,keys=['region','id','measure'])=>({kind:'data-table',keys,valueField:'value',rowCount:rows.length,
+  missingValueCount:0,wide:{measureKey:'measure',subjectKeys:keys.filter(k=>k!=='measure')},
+  rows:rows.map(([key,value])=>({key,value}))});
+const twoRecords=()=>wideOf([[{region:'North',id:'1',measure:'cases'},10],[{region:'North',id:'1',measure:'deaths'},2],
+  [{region:'North',id:'2',measure:'cases'},20],[{region:'North',id:'2',measure:'deaths'},4]]);
+
+test('beside each record, over all rows or by the column names themselves, gives the value, not an empty cell',async()=>{
+  const {groupTable}=await import('../build/group-table.js');
+  const {wideRecords}=await import('../build/data-table.js');
+  const all=wideRecords(groupTable(twoRecords(),{by:[],aggregate:'mean',beside:true}).table).records;
+  assert.equal(all.length,2);
+  assert.equal(all[0].values['mean of cases over all rows'],15);
+  assert.equal(all[1].values['mean of deaths over all rows'],3);
+  const byName=wideRecords(groupTable(twoRecords(),{by:['region','measure'],aggregate:'mean',beside:true}).table).records;
+  assert.equal(byName.length,2);
+  const added=Object.keys(byName[0].values).filter(k=>k!=='cases'&&k!=='deaths');
+  assert.equal(added.length,2);
+  assert.ok(added.every(k=>byName[0].values[k]!==null),JSON.stringify(byName[0].values));
+});
+
+test('a count beside each record is one column, and adds no records',async()=>{
+  const {groupTable}=await import('../build/group-table.js');
+  const {wideRecords}=await import('../build/data-table.js');
+  const records=wideRecords(groupTable(twoRecords(),{by:['region'],aggregate:'count',beside:true}).table).records;
+  assert.equal(records.length,2);
+  assert.equal(records[0].values['rows within region'],2);
+  assert.equal(records[1].values['rows within region'],2);
+});
+
+test('two records with the same keys each get their group\'s value',async()=>{
+  const {groupTable}=await import('../build/group-table.js');
+  const {wideRecords}=await import('../build/data-table.js');
+  const same=wideOf([[{region:'North',measure:'cases'},10],[{region:'North',measure:'deaths'},2],
+    [{region:'North',measure:'cases'},20],[{region:'North',measure:'deaths'},4]],['region','measure']);
+  const records=wideRecords(groupTable(same,{by:['region'],aggregate:'mean',beside:true}).table).records;
+  assert.equal(records.length,2);
+  assert.equal(records[0].values['mean of cases within region'],15);
+  assert.equal(records[1].values['mean of cases within region'],15);
+  assert.equal(records[1].values['mean of deaths within region'],3);
+});
+
+test('a key column totalled beside each record of a wide file adds its column',async()=>{
+  const {groupTable}=await import('../build/group-table.js');
+  const {wideRecords}=await import('../build/data-table.js');
+  const aged=wideOf([[{region:'North',age:'30',measure:'cases'},10],[{region:'North',age:'30',measure:'deaths'},2],
+    [{region:'North',age:'50',measure:'cases'},20],[{region:'North',age:'50',measure:'deaths'},4]],['region','age','measure']);
+  const records=wideRecords(groupTable(aged,{by:['region'],aggregate:'mean',total:'age',beside:true}).table).records;
+  assert.equal(records.length,2);
+  assert.equal(records[0].values['mean of age within region'],40);
+  assert.equal(records[1].values['mean of age within region'],40);
+});
+
 test('an area with no outline is left out, never given a neighbour half the Earth away',async()=>{
   const {spatialAutocorrelation}=await import('../build/spatial-autocorrelation.js');
   const square=(x,y)=>({type:'Polygon',coordinates:[[[x,y],[x+1,y],[x+1,y+1],[x,y+1],[x,y]]]});

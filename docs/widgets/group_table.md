@@ -124,6 +124,8 @@ The South London example: *Were deaths more common with one water supply than th
 
 **Fixed:** on a wide file, putting each group's value beside every row split each record into one per column. Each
 column totalled now gets its group's value as a new column of the record, such as **mean of cases within region**.
+A count, or a key column totalled, is one column per record, counted over the records. Totalled over all rows, or
+by the file's column names, each record gets its value; two records with the same keys each get theirs.
 
 ### 2026-12-09 · A wide file's own columns (0.11.0)
 
