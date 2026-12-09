@@ -6,7 +6,7 @@ shown in a local build is not a claim that it has been published.
 ## 0.221.0 — In development
 
 - **Fixes from the review of 0.221.** An Excel time of day or duration is read as a time, not a date in 1899, and a
-  formatted empty cell far below a table no longer stops the read. A range ending on a day keeps that day's dates and
+  formatted empty cell far below a table no longer stops the read, nor one far to its right adds empty columns. A range ending on a day keeps that day's dates and
   times. A long span in Cases by period stops at its record, and by the hour a blank end needs a time. `5 ms` is not read
   as metres. Rate's new column name reaches settings in a list and leaves labels alone.
 - **Proportions pooled across studies.** A new step, **Pool estimates across studies**, pools each study's events out

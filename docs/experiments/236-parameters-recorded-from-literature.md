@@ -1,6 +1,6 @@
 # 236 · Parameters recorded from literature
 
-_Created 2026-12-09 · Updated 2026-12-09_
+_Created 2026-12-08 · Updated 2026-12-08_
 
 **Status:** asked. Written before anything is built.
 

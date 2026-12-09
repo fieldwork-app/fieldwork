@@ -2441,7 +2441,7 @@
     {
      "version": "0.22.0",
      "path": "widgets/releases/point_input/0.22.0.json",
-     "sha256": "1e850a00727088a8b758ad7b2e618ab2129bf1e0e6ae5c9e494f6a7a19507a83"
+     "sha256": "79bc5a3f4f95881fa2dd30a469440f105d73374d49aeba6d5ce3def716a2a17b"
     }
    ],
    "previousNodeTypes": [
@@ -3794,7 +3794,7 @@
     {
      "version": "0.28.1",
      "path": "widgets/releases/table_input/0.28.1.json",
-     "sha256": "4d7f757294bfa2922b9368d903925872f0e9e343153c36d2caf7eb603bde4196"
+     "sha256": "7a67bbae1f7857edc383266a9f0c02eb6dbdeb89e58c16b22d51eb3cda1390f3"
     }
    ]
   },

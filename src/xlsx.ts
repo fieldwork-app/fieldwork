@@ -109,9 +109,11 @@ export function readXlsx(bytes:Uint8Array):Sheet[]{
         cells[at]=date??(type==='s'?shared[Number(value)]??'':type==='inlineStr'?textOf(body):value===undefined?'':decode(value));
       }
       const n=Math.max(Number(/\br="(\d+)"/.exec(row[1]!)?.[1]??last+1),last+1);last=n;
-      if(cells.length>width)width=cells.length;
+      // The sheet is as wide as its last cell that holds something (Gemini, PR #38, 2026-12-08): a formatted empty
+      // cell at ZZ, on a dropped row or a kept one, would otherwise pad every row with empty columns.
       const trimmed=Array.from(cells,c=>(c??'').trim());
-      if(trimmed.some(Boolean))kept.push({n,cells:trimmed});
+      let end=0;trimmed.forEach((c,i)=>{if(c)end=i+1;});
+      if(end){kept.push({n,cells:trimmed.slice(0,end)});if(end>width)width=end;}
     }
     const filled=kept.map(r=>({n:r.n,cells:Array.from({length:width},(_,i)=>r.cells[i]??'')}));
     // THE HEADER UNDER A BLOCK OF DETAILS (2026-12-08): Planner writes the plan's name, owner and dates above its table,

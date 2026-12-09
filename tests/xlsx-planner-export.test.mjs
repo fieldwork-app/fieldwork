@@ -87,6 +87,14 @@ test('a formatted empty cell on row 200,000 does not overflow the reader, and ad
   assert.deepEqual(sheet.rows,[['A','3']]);
 });
 
+test('a formatted empty cell far to the right adds no columns, on its own row or on a row that holds something',()=>{
+  const [sheet]=readXlsx(workbook([row(1,[cell('Name'),cell('Count')]),
+    '<x:row r="2"><x:c r="A2" s="1" t="str"><x:v>A</x:v></x:c><x:c r="B2" s="1" t="n"><x:v>3</x:v></x:c><x:c r="ZZ2" s="0"/></x:row>',
+    '<x:row r="200000"><x:c r="ZZ200000" s="0"/></x:row>']));
+  assert.deepEqual(sheet.headers,['Name','Count']);
+  assert.deepEqual(sheet.rows,[['A','3']]);
+});
+
 test('seventy thousand rows are read, past the arguments a spread can pass',()=>{
   const rows=[row(1,[cell('Name'),cell('Count')])];
   for(let r=2;r<=70_001;r++)rows.push(row(r,[cell(`P${r}`),cell(r)]));

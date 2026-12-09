@@ -102,7 +102,7 @@
   },
   {
    "kind": "fixed",
-   "description": "An Excel cell showing a time of day or a duration is read as a time, 04:30 or 26:30, not as a date in 1899; a formatted empty cell far below a table no longer stops the read (found by the review of 0.221)."
+   "description": "An Excel cell showing a time of day or a duration is read as a time, 04:30 or 26:30, not as a date in 1899; a formatted empty cell far below a table no longer stops the read, and one far to its right adds no empty columns (found by the review of 0.221)."
   }
  ],
  "evidence": {

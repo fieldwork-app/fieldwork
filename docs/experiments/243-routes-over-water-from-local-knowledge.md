@@ -1,6 +1,6 @@
 # 243 · Routes over water, from local knowledge
 
-_Created 2026-12-05 · Updated 2026-12-06_
+_Created 2026-12-05 · Updated 2026-12-08_
 
 **Status:** tried. Every trial run, as workflows in the street networks worked example (2026-12-06): the letter's two journeys, Bunia to Ntoroko across the lake, the landings no dataset holds, the Wanseko ferry and the Albert Nile. Each pin checked on imagery on 2026-12-06: four are not where their names say, and none was moved. The reports' citations and the facts the example takes from each are in its DATA-NOTES (2026-12-06); the authored notes themselves are for a person to write. The questions at the end are found by trying.
 
