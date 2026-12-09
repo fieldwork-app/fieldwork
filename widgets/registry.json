@@ -2890,7 +2890,7 @@
   {
    "id": "urn:fieldwork:widget:relate_table",
    "nodeType": "relate_table",
-   "currentVersion": "0.18.1",
+   "currentVersion": "0.18.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -3036,6 +3036,11 @@
      "version": "0.18.1",
      "path": "widgets/releases/relate_table/0.18.1.json",
      "sha256": "49cfef926acbe7925ffdd366d2cce5d4c8d28e7eac311c02d0766e49edcea775"
+    },
+    {
+     "version": "0.18.2",
+     "path": "widgets/releases/relate_table/0.18.2.json",
+     "sha256": "868d9a13062430d7583ba0e0b3aaffaf77f4bc1df92d3f0cf9423bf31bd18d44"
     }
    ]
   },

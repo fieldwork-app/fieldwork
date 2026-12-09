@@ -746,7 +746,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         questions wait on the practitioner.
      - **Map 0.57.0, from the practitioner on the Brazil example, 2026-12-09:** colours for a value (YlGnBu, YlOrRd,
        viridis) chosen in Configure… for a polygon layer. Built.
-     4. **Relate's dialog** lists a column a step before it makes (Brazil's `pop`) before the workflow has run.
+     4. **Relate's dialog** lists a column a step before it makes (Brazil's `pop`) before the workflow has run. **Built
+        2026-12-09** (Relate 0.18.2): a wide file's columns read from its settings through the steps between.
      5. **[250](docs/experiments/250-contour-lines-from-a-dem.md), contour lines from a DEM**, added 2026-12-09 (the
         practitioner: *"As an experiment and batch in TODO for this batch"*). A step, raster in, lines out, each line
         with its height; Map draws them on the figure and the interactive map; a lab check against GDAL's

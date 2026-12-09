@@ -193,6 +193,8 @@ export interface RelateConfigView {
   hereColumns:string[]; thereColumns:string[];
   /** The second table's value column, which can be brought too. */
   relatedValue?:string;
+  /** The second table read from a wide file, before a run: its melt key and the file's columns that reach it. */
+  thereWide?:{key:string;columns:string[]};
   measureKey?:string;
   /** The two tables, where they can be resolved without a run; absent means the preview waits for one. */
   left?:DataTable; right?:DataTable;
@@ -246,15 +248,17 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
     sections:draft=>{
       // THE FILES' OWN COLUMNS TO MATCH ON (the table widgets audit, 2026-12-08): a wide table's melt key holds its column
       // names, not values of a column, so it is not offered to match on, here or there.
-      const here=matchable(view.hereColumns,view.left),there=matchable(view.thereColumns,view.right);
+      const here=matchable(view.hereColumns,view.left),there=matchable(view.thereColumns,view.right??(view.thereWide?{keys:[view.thereWide.key],wide:{measureKey:view.thereWide.key,subjectKeys:[]}}:undefined));
       const shared=here.filter(c=>there.includes(c));
       const keysOn=[draft.on,...draft.alsoOn];
       // THE SECOND TABLE'S KEY: the one chosen, or the column named as the first's where there is one.
       const rightOn=draft.rightOn||(there.includes(draft.on)?draft.on:'');
       // A WIDE SECOND TABLE'S OWN COLUMNS (2026-11-30, group C): brought each by its name; the melt's key and the bare
       // value, a mix of every column, are not offered.
-      const made=view.right?.wide&&view.right.keys.includes(view.right.wide.measureKey)?view.right.wide.measureKey:undefined;
-      const fileColumns=made?[...new Set(view.right!.rows.map(r=>String(r.key[made]??'')))]:[];
+      // BEFORE A RUN, FROM THE FILE'S OWN SETTINGS (2026-12-09): the run's table is not there yet, and the melt's key
+      // and the bare value were offered in place of the file's columns.
+      const made=view.right?.wide&&view.right.keys.includes(view.right.wide.measureKey)?view.right.wide.measureKey:view.right?undefined:view.thereWide?.key;
+      const fileColumns=!made?[]:view.right?[...new Set(view.right.rows.map(r=>String(r.key[made]??'')))]:view.thereWide!.columns;
       const bringable=(made?[...there.filter(c=>c!==made),...fileColumns]
         :[...there,...(view.relatedValue&&!there.includes(view.relatedValue)?[view.relatedValue]:[])])
         // A column the first table has too is offered (experiment 200): brought under the name given in Bring it in as,
@@ -526,6 +530,8 @@ export interface RelateKit extends StepKit {
   keyColumns:(nodeId:string,port:string)=>string[];
   /** The value column the step feeding a port declares, without a run. */
   valueOn:(nodeId:string,port:string)=>string|undefined;
+  /** A wide file reaching a port, without a run: its melt key and the file's columns that get this far. */
+  wideOn:(nodeId:string,port:string)=>{key:string;columns:string[]}|undefined;
 }
 const errorText=(error:unknown)=>error instanceof Error?error.message:String(error);
 /** RELATE'S INSPECTOR, out of app.ts (experiment 186's standard): what the step is called, what feeds it, one sentence
@@ -585,6 +591,7 @@ export const relateInspector:OwnInspector<'relate_table'>={
         rightLabel:k.sourceName(n.id,'related','the second table'),
         hereColumns:k.keyColumns(n.id,'records'),thereColumns:k.keyColumns(n.id,'related'),
         ...(relatedValue?{relatedValue}:{}),...(p.measureKey?{measureKey:p.measureKey}:{}),
+        ...(!right&&k.wideOn(n.id,'related')?{thereWide:k.wideOn(n.id,'related')!}:{}),
         ...(left?{left}:{}),...(right?{right}:{}),
         plan:request=>{try{return relateShape(left!,right!,request);}catch(error){return {refusal:errorText(error)};}},
         planShifts:(request,shifts)=>{try{return relateAtShifts(left!,right!,request,shifts);}catch(error){return {refusal:errorText(error)};}},

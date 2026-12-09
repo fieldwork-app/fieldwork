@@ -683,12 +683,12 @@
    "migrationFrom": []
   },
   "relate_table": {
-   "version": "0.18.1",
+   "version": "0.18.2",
    "released": "2026-12-09",
    "changes": [
     {
      "kind": "fixed",
-     "description": "Matched on, The same in the second table, And also matched on and the date columns no longer offer a wide file's melt column, which names the file's columns and holds no values to match (the table widgets audit, 2026-12-08)."
+     "description": "Before a run, Bring across offers the columns of a wide file that reach the second port, read from the file's settings through the steps between, not the names given to its columns once read (variable, value)."
     }
    ],
    "breaking": false,

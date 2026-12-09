@@ -20,6 +20,9 @@ shown in a local build is not a claim that it has been published.
   high red, low among low blue, the two outliers paler, and "not distinguishable from chance" pale grey, so most of a
   map is no longer a strong colour that means no finding. A key of five classes no longer prints its last class over
   the line under it (Spatial autocorrelation 0.2.0, Map 0.57.1).
+- **A wide file's columns, before a run.** Relate offers the columns of a wide file that reach it, such as `pop`, before
+  the workflow has run, read from the file's settings, and not the names given to its columns once read (`variable`,
+  `value`). Brazil's file, whose rows are fetched on a run, is read the same way (Relate a column 0.18.2).
 
 ## 0.222.0 — 2026-12-09
 

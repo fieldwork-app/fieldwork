@@ -1194,9 +1194,11 @@ function upstreamKeyValues(node:WorkflowNode,seen=new Set<string>(),
   if(outputOf(up)==='polygons'){const ran=result?.tables?.[up.id];
     return ran?Object.fromEntries(ran.keys.map(key=>[key,[...new Set(ran.rows.map(row=>String(row.key[key]??'')))].slice(0,200)])):undefined;}
   if(up.type==='table_input'){
-    const table=up.params.data;
+    const table=up.params.data,wide=up.params.wide;
+    // A WIDE FILE'S MEASURE KEY HOLDS THE COLUMNS ITS SETTINGS NAME (2026-12-09), whether or not its rows are kept in the
+    // project: Brazil's are fetched on a run, and before one the key held nothing to select or bring.
     return Object.fromEntries(table.keys.map(key=>
-      [key,[...new Set(table.rows.map(row=>String(row.key[key])))]]));
+      [key,[...new Set([...table.rows.map(row=>String(row.key[key])),...(wide&&key===wide.measureKey?wide.valueFields:[])])]]));
   }
   // EACH CASE'S CHAIN (experiment 216): the columns it was given, and four more whose values the last run knows.
   if(up.type==='transmission_chains'){
@@ -4613,7 +4615,25 @@ function relateKit():RelateKit{
   return {...stepKit(),sourceName:(id,port,fallback)=>portSourceName(workflow,id,port,fallback),
     relation:id=>result?.relations?.[id],shifted:id=>result?.relateShifts?.[id],
     keyColumns:(id,port)=>{const node=workflow.nodes.find(x=>x.id===id);return node?Object.keys(upstreamKeyValues(node,new Set(),port)??{}):[];},
-    valueOn:(id,port)=>{const e=workflow.edges.find(x=>x.to===id&&x.port===port);return valueFieldOf(e&&workflow.nodes.find(m=>m.id===e.from));}};
+    valueOn:(id,port)=>{const e=workflow.edges.find(x=>x.to===id&&x.port===port);return valueFieldOf(e&&workflow.nodes.find(m=>m.id===e.from));},
+    wideOn:(id,port)=>wideReaching(id,port)};
+}
+/** A WIDE FILE REACHING A PORT, WITHOUT A RUN (2026-12-09): its melt key and the file's columns that get this far, read
+ *  up through the steps that pass its rows on, to the Tabular data step that declared it wide. Relate offered "variable"
+ *  and not Brazil's "pop" before a run, because it read the file's columns from the run's table only. */
+function wideReaching(nodeId:string,port:string):{key:string;columns:string[]}|undefined{
+  const node=workflow.nodes.find(x=>x.id===nodeId);if(!node)return undefined;
+  const seen=new Set<string>();let at:WorkflowNode|undefined=node,on=port;
+  while(at&&!seen.has(at.id)){seen.add(at.id);
+    const edge=workflow.edges.find(e=>e.to===at!.id&&e.port===on);
+    const from=edge&&workflow.nodes.find(m=>m.id===edge.from);
+    if(!from)return undefined;
+    if(from.type==='table_input'){const wide=from.params.wide;if(!wide)return undefined;
+      const columns=(upstreamKeyValues(node,new Set(),port)??{})[wide.measureKey]?.filter(Boolean)??[];
+      return columns.length?{key:wide.measureKey,columns}:undefined;}
+    if(!['select_rows','group_table','deduplicate_records'].includes(from.type))return undefined;
+    at=from;on='records';}
+  return undefined;
 }
 /** JOIN'S KIT (area-join-ui.ts): the step kit, with what feeds each port, the table's columns, the parts joined to, and
  *  what the last run joined. */
