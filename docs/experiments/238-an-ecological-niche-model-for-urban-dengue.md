@@ -75,10 +75,20 @@ Stated before any result:
   of them from 1939. Background points must carry the same bias, or the model learns where collectors went.
 - **Not this year's.** The compendium ends in 2014; the example's cases are 2024.
 
+## The compendium's files, downloaded 2026-12-09
+
+The practitioner, 2026-12-09: *"Yes to download for exp 238."* Dryad's six files (6,966,759 bytes, version 4), each
+matching the checksum Dryad lists, kept outside the repository with a record of how they were read. Brazil holds 5,057
+*Ae. aegypti* and 3,444 *Ae. albopictus* records. In a rough box around Rio de Janeiro state, which takes in edges of
+three neighbouring states: 343 *Ae. aegypti*, 136 of them points and 207 the centroids of administrative areas, and 291
+*Ae. albopictus*, 27 points and 264 centroids, from 1986. Not yet counted inside the state's outline. Some records
+carry the year "NA", not yet explained. A polygon's centroid is not where a mosquito was found, which a
+presence-background model would have to handle.
+
 ## What would close it
 
-1. The practitioner's yes to download the compendium's Dryad files (CC0, 7.0 MB), or to read GBIF's occurrences for
-   the state through its API, the NC records kept apart.
+1. ~~The practitioner's yes to download the compendium's Dryad files (CC0, 7.0 MB), or to read GBIF's occurrences for
+   the state through its API, the NC records kept apart.~~ Downloaded 2026-12-09 (above).
 2. A choice of what is built: presence against background in Regression, with the weighting stated, or the thermal
    limits alone as a rule over the example's ground temperature, which needs no presence records.
 3. Then the admission review of what is added, in this record, before it is built.
