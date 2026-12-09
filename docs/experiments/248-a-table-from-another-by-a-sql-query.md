@@ -2,7 +2,7 @@
 
 _Created 2026-12-09 · Updated 2026-12-09_
 
-**Status:** asked. Written before anything is built. The practitioner, 2026-12-09: *"Is it possible to actually produce
+**Status:** answered 2026-12-09; the smaller step first (question 6) is being built. Written before anything is built. The practitioner, 2026-12-09: *"Is it possible to actually produce
 a table from another by SQL query?"*, then, told what it would meet: *"Yes as an experiment"*.
 
 ## The question
@@ -159,6 +159,59 @@ Each of these holds for every table step today. A SQL step that broke one would 
 6. **The smaller step first?** Before any of this: each existing table step could show, read only, the SQL it amounts to
    (the third column above). That teaches SQL and changes no result, and where there are several ways to the same
    table, it shows they are the same.
+
+## The practitioner's answers, 2026-12-09
+
+Asked with a recommendation for each; each recommendation was chosen.
+
+| Question | Answer |
+| --- | --- |
+| 1. Who it is for | Everyone: beside the other table steps, as one more way to make a table for analysis |
+| 2. The engine | SQLite, already shipped |
+| 3. Names of the inputs | Each input named by its step's label (taken as the default; the practitioner did not object) |
+| 4. Reading only | A single `SELECT` or `WITH … SELECT`; nothing that writes, attaches or loads (taken as the default) |
+| 5. A computed column's unit | Asked in the dialog, as Apply ruleset asks it |
+| 6. The smaller step first | Yes: each table step shows, read only, the SQL it amounts to, before a SQL step is built |
+
+The visual builder comes after the smaller step and the SQL step.
+
+## The SQL each table step amounts to, read only (question 6)
+
+**Where.** In the Inspector of Select rows by value, Total within groups, Relate a column from another table and Append
+rows, a section *As SQL*: the query that would make the same table, with the input named by its step's label. Nothing
+runs it; it changes no result.
+
+**What it must be.** The query a practitioner could run in SQLite on the step's input and get the step's table, not an
+illustration. Where the step and plain SQL differ, the query is written to match the step and the difference is said in
+a comment line in the query:
+
+- A wide file is a table with one row per record and the file's own columns.
+- *Leave out* keeps rows whose cell is empty: `c IS NULL OR c NOT IN (…)`, since `NOT IN` alone drops them.
+- A total over a group with an empty cell is unknown unless empty cells are excluded: SQL's `SUM` skips them silently.
+- SQLite has no median and no way to split a cell listing several values; the query says so rather than pretend.
+
+**How it is checked.** For each step, a test runs the shown query in SQLite (sql.js, the build Fieldwork ships) on the
+step's input and compares the rows with the step's own result. A query that runs and gives other rows is a defect in
+the query shown. This checks that the SQL is the same as the step; it does not check either against a third
+implementation.
+
+**Built 2026-12-09 for two of the four (Select rows 0.9.0, Total within groups 0.12.0).** `src/sql-equivalent.ts`;
+`tests/sql-equivalent.test.mjs`, 12 checks on a long table with empty cells, blank keys and numbers held as text, and a
+wide file with an empty cell: values kept in the order named, left out, a range of numbers and of dates, the first rows
+by a number with ties, a wide file's columns chosen; a sum with and without empty cells excluded, a count, mean,
+minimum and maximum, groups in their numbers' order, a key column totalled, and a wide file's columns totalled and its
+records counted. All 12 passed at once, so the test was itself checked: with the empty-cell rules taken out of the SQL
+it first caught one of the two; after a group holding both a value and an empty cell, and a number column with an
+empty cell, were added to its data, it caught both. `tests/inspector-shows-the-sql.browser.mjs` shows the queries in
+the Inspector, Chromium.
+
+**Not shown yet, each said in the Inspector:** a cell listing several values (SQLite cannot split a cell); shares; each
+row beside its group; a wide file totalled by its own columns; a column read in its unit; the median (SQLite has none).
+The SQL does not round a sum to the decimals of what it adds, as the step does; a comment says so.
+
+**Relate a column and Append rows are next.** Relate compares keys with punctuation and spacing folded by default,
+which SQLite does only with an extension, so for most Relate steps the query would be marked as not shown. Its exact
+comparison is `LOWER(TRIM(…))`. Append rows is `UNION ALL` with the columns lined up and the source named.
 
 ## How it would be checked
 

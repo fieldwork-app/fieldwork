@@ -370,24 +370,12 @@
    "migrationFrom": []
   },
   "group_table": {
-   "version": "0.11.0",
+   "version": "0.12.0",
    "released": "2026-12-09",
    "changes": [
     {
      "kind": "added",
-     "description": "Every row kept, with its group's value beside it (experiment 244): a column named for the aggregate, such as 'mean of cases within region', read as a number in the table's unit. A group whose value is unknown gives its rows an empty cell. Not with shares."
-    },
-    {
-     "kind": "fixed",
-     "description": "On a wide file, Configure offered the column the melt makes, which names the file's columns, as a key column to keep and as the column to total, and did not offer the file's own columns of numbers (the table widgets audit, 2026-12-08). It now offers the file's columns: each column of numbers can be totalled alone, and the default totals every one apart, as the run does. The column picker is named for the aggregate chosen, such as 'Column to take the mean of'."
-    },
-    {
-     "kind": "fixed",
-     "description": "Each row beside its group's value, on a wide file: the value was added as a key to every melted row, each of a record's columns given a different one, so each record split into as many records as it had columns. On a wide file each column totalled now gets its group's value as a new column of the record, such as 'mean of cases within region'."
-    },
-    {
-     "kind": "fixed",
-     "description": "Each row beside its group's value, on a wide file (Gemini's follow-up review of PR #39): totalled over all rows, or grouped by the file's column names, each record got an empty cell; a count added one column per column of the file, so each record gained extra records; a key column totalled added nothing; two records with the same keys gave the value to the first only. A count or a key column totalled is now one column per record, counted over the records, and every record gets its group's value."
+     "description": "The Inspector shows, read only, the SQL query that makes the step's table in SQLite from its input, for a sum, count, mean, minimum or maximum by groups. Shares, each row beside its group, a wide file totalled by its columns, a column read in its unit and the median are said as not shown yet."
     }
    ],
    "breaking": false,
@@ -752,12 +740,12 @@
    "migrationFrom": []
   },
   "select_rows": {
-   "version": "0.8.0",
+   "version": "0.9.0",
    "released": "2026-12-09",
    "changes": [
     {
      "kind": "added",
-     "description": "The first rows by a number in a column (experiment 244): the n largest or smallest, in the whole table or in each value of a chosen column, rows tied for the last place all kept, a row with no number left out and counted. With 1 and a column, the largest in each group."
+     "description": "The Inspector shows, read only, the SQL query that makes the step's table in SQLite from its input: values kept or left out, a range, and the first rows by a number. A cell listing several values is said to have no plain SQL."
     }
    ],
    "breaking": false,

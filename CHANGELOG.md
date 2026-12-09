@@ -9,6 +9,10 @@ shown in a local build is not a claim that it has been published.
   one per census, side by side on the same age bands and scale. A pyramid's scale can be a percent of its own people,
   both sides together, so a small population's pyramid compares with a large one's. The two sides can be two columns of
   a wide file, such as `male` and `female` (Chart 0.31.0).
+- **The SQL a step amounts to.** After a run, Select rows by value and Total within groups show in their Inspector, read
+  only, the SQL query that makes the same table in SQLite from their input. Where plain SQL would give another answer,
+  such as an empty cell, the query is written to match the step and says why (Select rows 0.9.0, Total within groups
+  0.12.0).
 
 ## 0.222.0 — 2026-12-09
 

@@ -734,6 +734,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         sex, into census-tables with provenance; Chart draws one pyramid per value of a further column, on a percent
         scale; the gallery workflow that draws the four.
      2. **[248](docs/experiments/248-a-table-from-another-by-a-sql-query.md)**, a table from another by a SQL query.
+        Answered 2026-12-09: everyone, SQLite, a computed column's unit asked, each step's SQL shown first. Built for
+        Select rows and Total within groups; Relate a column and Append rows next, then the SQL step, then the builder.
      3. **Drug resistance, HIV and TB**, from Gemini's research note
         (docs/research/drug-resistance-mutations-resources-2026-12-09.md), and the genomic epidemiology worked example
         (item 10) on the same ground: HIV and TB chosen by the practitioner.
