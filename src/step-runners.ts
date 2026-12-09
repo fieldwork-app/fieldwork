@@ -4,7 +4,7 @@ import type {NodeType} from './types.js';
 import type {StepRunner} from './core.js';
 import {runLineInput,runMapImageInput,runPointInput,runPolygonInput,runStudyArea,runTableInput} from './run-inputs.js';
 import {runBufferPoint,runCatchmentSteps,runClipPointsToArea,runFillInteriorGaps,runFindHealthFacilities,runGeomask,runJoinTableToArea,runMeanCenter,runMeasureArea,runMeasureDistance,runPointGrid,runReachableCorridor,runReachableNodes,runSnapToNetwork,runSummarizeCombinedArea,runSummarizeHull,runTravelOverGround,runTravelTimeBand} from './run-spatial.js';
-import {runClipRaster,runFindSatelliteProducts,runRasterInput,runSampleRaster,runSearchSatelliteCatalog} from './run-raster.js';
+import {runClipRaster,runContourLines,runFindSatelliteProducts,runRasterInput,runSampleRaster,runSearchSatelliteCatalog} from './run-raster.js';
 import {runAppendRows,runDeduplicatePoints,runFindLiteratureForTerms,runAppraiseWorks,runAppraisedWorksTable,runShapeTableAsNetwork,runGroupTable,runMapTermsToVocabulary,runRelateTable,runSelectRows,runOneRowPerValue} from './run-tables.js';
 import {runApplyRuleset} from './run-ruleset.js';
 import {runPoolEstimates,runSpatialAutocorrelation,runCaseSeries,runDetectUnusualCounts,runRate,runRegression,runSpaceTimeScan,runStudyDesign,runTransmissionChains,runTwoByTwo} from './run-epidemiology.js';
@@ -43,6 +43,7 @@ export const STEP_RUNNERS:{[T in NodeType]?:StepRunner<T>}={
   sample_raster:runSampleRaster,
   raster_input:runRasterInput,
   clip_raster:runClipRaster,
+  contour_lines:runContourLines,
   find_satellite_products:runFindSatelliteProducts,
   search_satellite_catalog:runSearchSatelliteCatalog,
   map_terms_to_vocabulary:runMapTermsToVocabulary,

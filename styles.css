@@ -2002,3 +2002,9 @@ details.two-by-two-tests-fold{margin-top:12px}details.two-by-two-tests-fold>summ
 .node-gallery{margin-left:auto;align-self:flex-start;font-size:14px;font-weight:600;line-height:20px;padding:0 6px;color:var(--green);background:var(--surface-raised-1);border:1px solid var(--green);border-radius:4px;white-space:nowrap}
 .pub-figure-name{margin:0 0 6px;font-size:15px;line-height:1.35;color:var(--ink)}
 .inspector-hint{font-size:14px;color:var(--ink);margin:8px 0 0}
+
+/* CONTOUR LABELS on the interactive map (experiment 250): the height at the middle of a major line, turned along it,
+   14 px on a white halo so it reads over any basemap. */
+.contour-label{pointer-events:none}
+.contour-label span{position:absolute;left:0;top:0;white-space:nowrap;font-size:14px;font-weight:600;color:#7b4a1e;
+  text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}

@@ -910,3 +910,35 @@ fw:moranExpected a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationResult; r
 fw:permutationP a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationResult; rdfs:range xsd:double;
   rdfs:label "p-value from shuffles";
   rdfs:comment "The nearer tail's count of shuffles at least as extreme, plus one, over the shuffles plus one, as esda's directed pseudo p-value."; fw:implementationStatus "implemented".
+# Contour lines (experiment 250): the receipt of Contour lines, and Raster input read from satellite files.
+fw:ContourTracing a owl:Class;
+  rdfs:subClassOf prov:Activity;
+  rdfs:label "Tracing of contour lines";
+  rdfs:comment "Marching squares over a raster's cell centres: each level's crossings placed by linear interpolation along cell edges, a cell at the level counted as above it, a saddle settled by the mean of its four cells, a line stopped where a cell has no value. Nothing is filled in.";
+  fw:implementationStatus "implemented".
+fw:ContourLines a owl:Class;
+  rdfs:subClassOf prov:Entity;
+  rdfs:label "Contour lines";
+  rdfs:comment "Lines joining places of equal value on a raster, each carrying its level. A line is where the level falls between cell centres, interpolated: not a measurement at that place.";
+  fw:implementationStatus "implemented".
+fw:contourMethod a owl:DatatypeProperty; rdfs:domain fw:ContourTracing; rdfs:range xsd:string;
+  rdfs:label "Contour method"; fw:implementationStatus "implemented".
+fw:contourInterval a owl:DatatypeProperty; rdfs:domain fw:ContourTracing; rdfs:range xsd:decimal;
+  rdfs:label "Contour interval"; rdfs:comment "In the raster's own unit."; fw:implementationStatus "implemented".
+fw:contourBase a owl:DatatypeProperty; rdfs:domain fw:ContourTracing; rdfs:range xsd:decimal;
+  rdfs:label "Level the interval counts from"; fw:implementationStatus "implemented".
+fw:contourLevels a owl:DatatypeProperty; rdfs:domain fw:ContourTracing; rdfs:range xsd:string;
+  rdfs:label "Levels typed one by one"; fw:implementationStatus "implemented".
+fw:lineShape a owl:DatatypeProperty; rdfs:domain fw:ContourTracing; rdfs:range xsd:string;
+  rdfs:label "How each line is drawn";
+  rdfs:comment "traced: every crossing kept; simplified: Douglas-Peucker at the tolerance; smoothed: one round of Chaikin's corner cutting, then Douglas-Peucker."; fw:implementationStatus "implemented".
+fw:simplificationToleranceM a owl:DatatypeProperty; rdfs:domain fw:ContourTracing; rdfs:range xsd:decimal;
+  rdfs:label "Simplification tolerance, metres"; fw:implementationStatus "implemented".
+fw:lineCount a owl:DatatypeProperty; rdfs:domain fw:ContourLines; rdfs:range xsd:integer; rdfs:label "lines"; fw:implementationStatus "implemented".
+fw:levelCount a owl:DatatypeProperty; rdfs:domain fw:ContourLines; rdfs:range xsd:integer; rdfs:label "levels"; fw:implementationStatus "implemented".
+fw:lengthKm a owl:DatatypeProperty; rdfs:domain fw:ContourLines; rdfs:range xsd:decimal; rdfs:label "length, km";
+  rdfs:comment "Of the lines as traced, on a spherical Earth."; fw:implementationStatus "implemented".
+fw:contourUnit a owl:DatatypeProperty; rdfs:domain fw:ContourLines; rdfs:range xsd:string; rdfs:label "unit of the levels"; fw:implementationStatus "implemented".
+fw:filesFound a owl:DatatypeProperty; rdfs:range xsd:integer; rdfs:label "files found"; fw:implementationStatus "implemented".
+fw:cellsWithoutValue a owl:DatatypeProperty; rdfs:range xsd:integer; rdfs:label "cells with no value";
+  rdfs:comment "Of a raster read from satellite files: cells of the window no file reaches, or that a file states as no data."; fw:implementationStatus "implemented".

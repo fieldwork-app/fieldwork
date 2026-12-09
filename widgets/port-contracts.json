@@ -762,7 +762,12 @@
               "area"
             ]
           ],
-          "optional": []
+          "optional": [
+            [
+              "files",
+              "satellite-files"
+            ]
+          ]
         }
       ]
     },
@@ -1073,6 +1078,21 @@
             ]
           ],
           "output": "table"
+        }
+      ]
+    },
+    "contour_lines": {
+      "output": "lines",
+      "contracts": [
+        {
+          "when": "default",
+          "required": [
+            [
+              "raster",
+              "raster"
+            ]
+          ],
+          "optional": []
         }
       ]
     },

@@ -90,6 +90,16 @@
    "note": "Accepted 2026-10-26. A transform verb and what it acts on, which is the rule this ledger states."
   },
   {
+   "nodeType": "contour_lines",
+   "title": "Contour lines",
+   "group": "Spatial operations",
+   "fingerprint": "2296e298b62e",
+   "verdict": "pending",
+   "reviewed": null,
+   "reviewedBy": null,
+   "note": "Proposed 2026-12-09 in experiment 250: the name printed maps use, and the practitioner's own words (\"elevation contour lines\"). Awaiting the practitioner's review."
+  },
+  {
    "nodeType": "deduplicate_records",
    "title": "Deduplicate records",
    "group": "Comparisons and checks",

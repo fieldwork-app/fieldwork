@@ -737,10 +737,17 @@ export interface ParamsByType {
     categoryField?:string};
   /** `populationYear` is which published WorldPop year the download button offers; it chooses a
    *  link, never the data, which arrives only when a file is prepared. */
+  /** `source` 'satellite-files' (experiment 250): the files a catalog search found, read at the run over the study
+   *  area's bounding window into one raster, at their own cells; `layer` is which of the product's layers. */
   raster_input:{provenance?:import('./input-provenance.js').InputProvenance;label:string;asset?:import('./raster.js').RasterAsset;populationYear?:string;
+    source?:'file'|'satellite-files';layer?:string;
     /** Which country's population surface the download button offers, when the study area does
      *  not state one. It chooses a link, never the data. */
     populationCountry?:string};
+  /** CONTOUR LINES (experiment 250): levels from `base` every `interval`, or typed in `levels`; every `majorEvery`-th
+   *  a major line; `shape` how each line is drawn, `toleranceM` the simplification's tolerance in metres. */
+  contour_lines:{label:string;interval:number;base:number;levels?:number[];majorEvery:number;
+    shape:import('./contour-lines.js').ContourShape;toleranceM:number};
   clip_raster:{label:string;method:'cell-center'|'all-touched';marginPixels?:number;cutline?:{geometry:Boundary;selectionMode:'bbox'|'polygon'|'circle'}};
   places:PointParams; centers:PointParams; point_input:ObservationParams; study_area:AreaParams;
   alert:{active:boolean|null; date:string};
@@ -981,7 +988,10 @@ export interface LineLayer {kind:'lines';features:LineFeature[];source:string;
   /** Routes along the streets, from Measure distance: a Map draws them thick, over a faint network (0.215). */
   routes?:true;
   /** What a file held besides lines: counted, not imported. */
-  notLines?:{points:number;areas:number}}
+  notLines?:{points:number;areas:number};
+  /** CONTOUR LINES (experiment 250): each feature's `height` and `major` say its level; a Map draws them thin, the
+   *  major lines thicker, and labels the major lines with their height. `interval` is null where levels were typed. */
+  contours?:{interval:number|null;base:number;unit:string;majorEvery:number;levels:number}}
 export type PortType = 'lines'|'points'|'table'|'alert'|'distances'|'decisions'|'area'|'facilities'|'gradedFacilities'|'access'|'coverage-check'|'raster'|'ground'|'polygons'|'network'|'mean-center'|'point-comparison'|'design'|'satellite-product'|'satellite-files';
 export interface NodeDefinition {title:string; group:string; icon:string; color:string; description:string; inputs:[string,PortType][]; output:PortType|null}
 export type Escape = (value:unknown)=>string;

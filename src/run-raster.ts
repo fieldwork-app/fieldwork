@@ -122,7 +122,49 @@ export async function runSampleRaster(ctx:StepContext<'sample_raster'>):Promise<
 export async function runRasterInput(ctx:StepContext<'raster_input'>):Promise<unknown>{
   const {inputs,node,receipts,runId}=ctx;
   let value:unknown;
+  // SATELLITE FILES READ INTO ONE RASTER (experiment 250), over the study area's bounding window.
+  if(node.params.source==='satellite-files'){
+    const files=(inputs as unknown as {files?:{kind?:string;product?:SatelliteProduct;search?:import('./satellite-catalog.js').CatalogSearch}}).files;
+    if(files?.kind!=='satellite-files'||!files.product||!files.search)throw new Error('Connect Search a satellite catalog to files: there are no files to read yet.');
+    if(!inputs.area?.boundary)throw new Error('Connect a study area to area: the files are read over its bounding window.');
+    const grids=await import('./satellite-grid-sample.js');
+    const reader=grids.gridReaderFor(files.product);
+    if(!reader)throw new Error(`No reader is built yet for ${files.product.route.label}, so its files cannot be read into a raster.`);
+    const layerKey=grids.layerKeyOf(reader,node.params.layer);
+    const {openImage}=await import('./terrio.js');
+    const {readSatelliteRaster}=await import('./satellite-raster.js');
+    const {satelliteGrid,satelliteRasterReceipt}=await import('./satellite-raster-grid.js');
+    const {runDetail}=await import('./run-progress.js');
+    const token=await grids.tokenFor(reader.token,fetch);
+    const read=await readSatelliteRaster(files.search.items,reader,layerKey,inputs.area.boundary,openImage as never,token,
+      (done,of)=>runDetail({nodeId:node.id,label:node.params.label||'Raster input',done,of,what:'satellite files'})).finally(()=>runDetail(null));
+    const grid=await satelliteGrid(read,reader,layerKey,files.product,inputs.area.boundary);
+    receipts.push(satelliteRasterReceipt(node,grid,read.counts,reader,layerKey,files.product,inputs.area,runId));
+    return grid;
+  }
   if(!node.params.asset)throw new Error('Prepare the raster window before running.');const grid=await loadRaster(node.params.asset,inputs.area);value=grid;receipts.push(rasterReceipt(node,grid,inputs.area,runId));return value;
+}
+
+/** CONTOUR LINES (experiment 250): a raster's levels as lines, each carrying its height. */
+export async function runContourLines(ctx:StepContext<'contour_lines'>):Promise<unknown>{
+  const {inputs,node,receipts,runId,workflow}=ctx;
+  const grid=inputs.raster;
+  if(!grid?.values)throw new Error('Connect a raster to Contour lines: Raster input, or Clip raster.');
+  if(grid.asset?.streamed)throw new Error('This raster is too large to keep whole, so it is streamed, and its kept copy is reduced. '
+    +'Contours traced on it would be coarser than the raster. Choose a smaller study area.');
+  const {contourLines}=await import('./contour-lines.js');
+  const {contourReceipt}=await import('./contour-receipt.js');
+  const {rasterUnitsOf}=await import('./raster-units.js');
+  const unit=grid.asset?rasterUnitsOf(grid.asset)?.units??'':'';
+  const p=node.params;
+  if(!p.levels?.length&&!(p.interval>0))throw new Error('Choose an interval for Contour lines, greater than 0, or type the levels.');
+  const {layer,counts}=contourLines({width:grid.metadata.width,height:grid.metadata.height,origin:grid.metadata.origin,
+    resolution:grid.metadata.resolution,values:grid.values},{interval:p.interval,base:p.base,...(p.levels?.length?{levels:p.levels}:{}),
+    majorEvery:p.majorEvery,shape:p.shape,toleranceM:p.toleranceM,unit});
+  const source=workflow.edges.find(e=>e.to===node.id&&e.port==='raster')!.from;
+  const receipt=contourReceipt(node,grid,counts,unit,runId,source);
+  receipts.push(receipt);
+  return {...layer,sentence:receipt.method};
 }
 
 export async function runClipRaster(ctx:StepContext<'clip_raster'>):Promise<unknown>{

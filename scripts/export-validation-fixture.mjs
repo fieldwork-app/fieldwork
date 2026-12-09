@@ -15,6 +15,7 @@
 //                   | population-districts-001 (needs POP_FILES)
 //                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | network-hagelloch-001 | network-literature-001
 //                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | regression-linear-001
+//                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {reprojectToCRS84,projectFromCRS84} from '../build/reproject.js';
@@ -2304,6 +2305,50 @@ const builders={
         semantics:'Parts with one id are one area; an area with no value is left out. Neighbours share a vertex, coordinates compared exactly (libpysal Queen); an area sharing none is joined to its nearest by centroid, both ways (libpysal KNN k=1 and attach_islands). Weights rows standardised. Global I = n/S0 sum z Wz / sum z^2, E[I] = -1/(n-1). Local I_i = (n-1) z_i lag_i / sum z^2 with z standardised by the population sd; quadrant 1 HH, 2 LH, 3 LL, 4 HL. By rate, each area\'s rate standardised first as Assuncao and Reis (esda assuncao_rate). p-values: the smaller tail count plus 1 over shuffles plus 1, a shuffle tied with the observed value counted in either tail; global by permuting all values, local by conditional randomisation, drawn from mulberry32 with the seed, so a different stream from any reference.'},
       source:'Layers made up for this check, written in this builder.',
       input:{cases},output:{cases:out}},files:{}};
+  },
+  async 'contours-001'(){
+    // CONTOUR LINES (2026-12-09, lab check 66, experiment 250): made-up grids, one for each rule the step states, and a
+    // window of Copernicus DEM GLO-90 over the Serra dos Órgãos, read from Planetary Computer as Raster input reads it.
+    const {traceLevel,contourLevels,valueRange}=await import('../build/contour-lines.js');
+    const {readSatelliteRaster}=await import('../build/satellite-raster.js');
+    const {fromUrl}=await import('geotiff');
+    const made=(name,w,h,f,levels)=>({name,width:w,height:h,origin:[0,h],resolution:[1,-1],
+      values:Array.from({length:w*h},(_,i)=>f(i%w,Math.floor(i/w))),levels});
+    const grids=[
+      made('A hill: closed lines around its top',9,9,(c,r)=>40-3*Math.hypot(c-4,r-4),[25,30,35]),
+      made('A ramp crossed between centres',6,4,c=>c*10+0.5,[5,15,25.25,40]),
+      made('Values exactly at the level',5,3,c=>c*10,[10,20]),
+      made('A hole: a cell with no value stops the line',6,5,(c,r)=>c===3&&r===2?null:c*10,[25]),
+      made('Two saddles: the centre above, then below',4,2,(c,r)=>c<2?((c===r)?10:1):((c-2===r)?6:0),[5]),
+      made('Two peaks and a pass between them',11,7,(c,r)=>Math.max(50-6*Math.hypot(c-3,r-3),50-6*Math.hypot(c-7,r-3)),[20,26.5,30,40]),
+    ];
+    // THE REAL WINDOW, read live: the anonymous token, the catalog search, and the files by range.
+    const routes=JSON.parse(await readFile(new URL('../examples/eo/routes-fieldwork.json',import.meta.url),'utf8'));
+    const reader=routes.readers['pc-cop-dem-glo-90'];
+    const token=(await (await fetch(reader.token)).json()).token;
+    const box=[-43.25,-22.55,-43.05,-22.40];
+    const found=await (await fetch('https://planetarycomputer.microsoft.com/api/stac/v1/search',{method:'POST',
+      headers:{'content-type':'application/json'},body:JSON.stringify({collections:['cop-dem-glo-90'],bbox:box,limit:20})})).json();
+    const items=found.features.map(f=>({id:f.id,datetime:null,bbox:f.bbox,platform:null,files:Object.entries(f.assets).map(([key,a])=>({key,href:a.href}))}));
+    const open=async url=>{const t=await fromUrl(url),im=await t.getImage(),point=im.getGeoKeys().GTRasterTypeGeoKey===2,[rx,ry]=im.getResolution(),o=im.getOrigin();
+      const origin=point?[o[0]-rx/2,o[1]-ry/2]:o;
+      return {getOrigin:()=>origin,getResolution:()=>[rx,ry],getWidth:()=>im.getWidth(),getHeight:()=>im.getHeight(),
+        readRasters:async({window})=>[(await im.readRasters({window,interleave:false}))[0]]};};
+    const area={type:'Polygon',coordinates:[[[box[0],box[1]],[box[2],box[1]],[box[2],box[3]],[box[0],box[3]],[box[0],box[1]]]]};
+    const dem=await readSatelliteRaster(items,reader,'surface',area,open,token);
+    const range=valueRange(dem.values);
+    grids.push({name:'Copernicus DEM GLO-90 over the Serra dos Órgãos, every 100 m',width:dem.width,height:dem.height,
+      origin:dem.origin,resolution:dem.resolution,values:[...dem.values].map(v=>Number.isNaN(v)?null:v),
+      levels:contourLevels(range.min,range.max,100,0),files:items.map(i=>i.id)});
+    const out=grids.map(g=>{
+      const grid={...g,values:Float64Array.from(g.values,v=>v===null?NaN:v)};
+      return {name:g.name,levels:g.levels.map(level=>({level,lines:traceLevel(grid,level).map(line=>({closed:line[0]===line[line.length-1],coordinates:line}))}))};});
+    return {fixture:{
+      ...base('contours-001','contour_lines','Contour lines: marching squares over cell centres','src/contour-lines.ts#traceLevel'),
+      declaredParameters:{semantics:'Marching squares over the cell centres, a cell at (x0 + (column + 0.5) * rx, y0 + (row + 0.5) * ry). A square of four neighbouring centres is crossed by a level where its corners lie on both sides; a corner at or above the level is above it. Each crossing is placed on the square\'s edge by linear interpolation between the two centres. A saddle (two opposite corners above) is settled by the mean of the four: at or above the level, the two corners above are joined through the middle. A square with a corner of no value (null) is not crossed. Pieces sharing an edge are joined into lines; a line that returns to its start is closed, its last position its first.',
+        valuesNull:'no value'},
+      source:'Six grids made up for this check, written in this builder; and a window of Copernicus DEM GLO-90 (doi:10.5270/ESA-c5d3d65), read from Planetary Computer on the day of export. Produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.',
+      input:{grids},output:{grids:out}},files:{}};
   },
   async 'regression-linear-001'(){
     // LINEAR REGRESSION (2026-12-08, Regression 0.11.0, owed to lab check 33): made-up rows, written here. A line, a

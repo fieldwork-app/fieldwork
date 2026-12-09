@@ -2,7 +2,7 @@ import {areaBorderWidth,type AreaBorders} from './outline-style.js';
 import {RING_RED,RING_BLUE,bandColour,MATPLOTLIB_TAB10,BAND_OPACITY,orderedSteps,categoricalSteps,polygonShading,shadedValues,classRanges,type classifyValues,classifyCategories,FIGURE_ROLE,markPath,CARRIED_POINT_COLOUR} from './presentation.js';
 import type {Polygons} from './catchments.js';
 import type {DisplayValue,Receipt} from './results.js';
-import {lineLayersSvg,lineVerticesOf,type LineLayerOnMap} from './map-lines.js';
+import {lineKeyLabel,lineLayersSvg,lineVerticesOf,type LineLayerOnMap} from './map-lines.js';
 import type {Boundary,Escape,Position,PointCollection,WorkflowNode} from './types.js';
 import {observationRadius} from './point-layers.js';
 import {lowest} from './extremes.js';
@@ -284,7 +284,7 @@ function plotKey(p:Polygons,classed:ReturnType<typeof classifyValues>,esc:Escape
   // THE LINES, NAMED BY THEIR OWN STEP (2026-11-24). `EveryMarkIsInTheKey` asks exactly this of a figure, and a
   // route drawn in purple over four provinces has no other place a reader can learn what it is. After the polygons,
   // because the first entry is the one the sentence capitalises and the subject belongs there.
-  for(const layer of lines??[])if(layer.features.length)marks.push(`lines: ${layer.label}`);
+  for(const layer of lines??[])if(layer.features.length)marks.push(`lines: ${lineKeyLabel(layer)}`);
   // The method belongs on the key line, not beside the ramp: set beside it, the sentence ran
   // across the polygons it was explaining.
   const method=classed?` · ${classed.classes} ${classed.method==='quantile'

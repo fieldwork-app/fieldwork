@@ -224,7 +224,7 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   // how the mask is chosen -- the reasoning chart_output and sample_raster already use: no type appears in two
   // modes, so asking before the shape arrives is a question with no content.
   clip_points_to_area:{title:'Keep points inside the area',group:'Spatial operations',icon:'⊂',color:'teal',description:'Keep the points that fall inside a study area or a polygon layer, and count what fell outside',inputs:[['area','area'],['polygons','polygons'],['points','points']],output:'points'},
-  raster_input:{title:'Raster input',group:'Sources',icon:'▦',color:'blue',description:'Import a window from a local GeoTIFF around the study area',inputs:[['area','area']],output:'raster'},
+  raster_input:{title:'Raster input',group:'Sources',icon:'▦',color:'blue',description:'Import a window around the study area from a GeoTIFF, or from the satellite files a catalog search found',inputs:[['area','area'],['files','satellite-files']],output:'raster'},
   // Extracted from `access`, which derived proxy minutes inside a nearest-neighbour search. A
   // widget and not a knob: a minutes column changes every row for every consumer of `distances`,
   // so the contract moves, which is what the knob test refuses. And not a third value of the unit
@@ -259,6 +259,8 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   sample_raster:{title:'Sample a raster at points or over areas',group:'Spatial operations',icon:'◴',color:'teal',
     description:'Read a raster, or satellite files, at each point or over each area: the cell\'s value at a point, the total of the cells in an area, and say where there is no value and why',
     inputs:[['points','points'],['areas','polygons'],['area','area'],['raster','raster'],['files','satellite-files']],output:'points'},
+  // A RASTER'S LEVELS AS LINES (experiment 250): marching squares over the cell centres, each line carrying its height.
+  contour_lines:{title:'Contour lines',group:'Spatial operations',icon:'≋',color:'teal',description:'Lines joining cells of equal value in a raster, such as heights on an elevation model, at a stated interval',inputs:[['raster','raster']],output:'lines'},
   clip_raster:{title:'Clip raster',group:'Spatial operations',icon:'✂',color:'teal',description:'Mask raster cells with a clipping boundary',inputs:[['area','area'],['raster','raster']],output:'raster'},
   // TRAVEL TIME OVER GROUND (experiment 231), for where the streets are not the way people move: a friction surface
   // states what crossing a metre of each cell costs, and the walk accumulates that cost cell to cell.
@@ -506,6 +508,9 @@ export function requiredInputs(node:WorkflowNode):[string,PortType][]{
   // A SEARCH'S AREA MAY BE TYPED IN ITS DIALOG, as in JLT's STAC Browser, so a Study area fills it but is not required.
   // Requiring it left Search grey with no way forward inside the dialog (the practitioner, 2026-11-05).
   if(node.type==='search_satellite_catalog')return all.filter(([port])=>port!=='area');
+  // A RASTER FROM SATELLITE FILES needs the files and the area they are read over; one from a GeoTIFF, the area only
+  // (experiment 250).
+  if(node.type==='raster_input')return node.params.source==='satellite-files'?all:all.filter(([port])=>port!=='files');
   // THE STREETS ARE OPTIONAL (0.215): without them the distance is a straight line, with them it follows the streets.
   if(node.type==='measure_distance')return all.filter(([port])=>port!=='network');
   // THE CLASS TABLE IS OPTIONAL (2026-12-04): works are appraised with or without classes.

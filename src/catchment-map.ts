@@ -1,6 +1,6 @@
 import {escapeHtml} from './html-escape.js';
 import {outlineDrawing,areaBorderWidth} from './outline-style.js';
-import {LINE_COLOURS,arrowIconSvg,endBearing,marksDirection} from './map-lines.js';
+import {CONTOUR_COLOUR,LINE_COLOURS,arrowIconSvg,endBearing,labelPlace,labelSpace,labelsContour,marksDirection} from './map-lines.js';
 import {proportionalRadius,layerRanks,colouredClasses,MERGED_MARKS_FROM,recordAttributesHtml,observationRadius} from './point-layers.js';
 import {RASTER_POINT_COLOURS} from './raster-panels.js';
 import {GlMarks,type GlMark} from './gl-marks.js';
@@ -506,8 +506,45 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
   }
   // THE LINES, one layer each, over the area and under the points; each line named on hover (experiment 229).
   (layers.lines??[]).forEach((layer,i)=>{
-    const group=L.featureGroup(),colour=LINE_COLOURS[i%LINE_COLOURS.length];
-    for(const f of layer.features){
+    const group=L.featureGroup(),colour=layer.contours?CONTOUR_COLOUR:LINE_COLOURS[i%LINE_COLOURS.length];
+    // CONTOURS (experiment 250): thin, the major lines thicker, drawn on the canvas since a state's run to thousands; the
+    // labels follow the map as it moves, placed where each line's middle is on screen.
+    if(layer.contours){
+      const renderer=canvasRenderer();
+      for(const f of layer.features){
+        const parts=(f.geometry.type==='LineString'?[f.geometry.coordinates]:f.geometry.coordinates).map(part=>part.map(([lon,lat])=>[lat,lon] as [number,number]));
+        L.polyline(parts,{color:colour,weight:f.properties.major==='yes'?2.2:1,opacity:.85,renderer}).bindTooltip(esc(f.properties.name)).addTo(group);
+      }
+      // THE LABELS BESIDE THE LINES, not inside their group: a group's bounds ask each member for its position, which a
+      // group of labels has not got ("getLatLng is not a function", 2026-12-09). They are shown and hidden with the lines.
+      const labels=L.layerGroup();
+      group.on('add',()=>labels.addTo(map));group.on('remove',()=>labels.remove());
+      const relabel=()=>{
+        labels.clearLayers();
+        const view=map.getBounds(),space=labelSpace(60);
+        for(const f of layer.features){
+          if(!labelsContour(layer,f))continue;
+          const coords=(f.geometry.type==='LineString'?[f.geometry.coordinates]:f.geometry.coordinates) as [number,number][][];
+          for(const part of coords){
+            const inView=part.filter(([lon,lat])=>view.contains([lat,lon]));
+            if(inView.length<2)continue;
+            const xy=inView.map(([lon,lat])=>{const q=map.latLngToContainerPoint([lat,lon]);return [q.x,q.y] as [number,number];});
+            const text=String(f.properties.height??f.properties.name);
+            const at=labelPlace(xy,text.length*9+40);if(!at)continue;
+            const r=text.length*4.5+9;
+            if(!space.fits(at.x,at.y,r))continue;
+            space.add(at.x,at.y,r);
+            L.marker(map.containerPointToLatLng([at.x,at.y]),{interactive:false,keyboard:false,icon:L.divIcon({className:'contour-label',iconSize:[0,0],
+              html:`<span style="transform:translate(-50%,-50%) rotate(${at.angle.toFixed(1)}deg)">${esc(text)}</span>`})}).addTo(labels);
+          }
+        }
+      };
+      // ONCE THE MAP HAS A VIEW: the layers are drawn before the map is fitted to them, and asking an unplaced map for its
+      // bounds throws ("Set map center and zoom first."), which left the whole map empty (found by
+      // tests/contour-lines.browser.mjs, 2026-12-09).
+      map.whenReady(()=>{relabel();map.on('moveend zoomend',relabel);});
+    }
+    else for(const f of layer.features){
       const parts=(f.geometry.type==='LineString'?[f.geometry.coordinates]:f.geometry.coordinates).map(part=>part.map(([lon,lat])=>[lat,lon] as [number,number]));
       L.polyline(parts,{color:colour,weight:layer.routes?6:3,opacity:.95}).bindTooltip(esc(f.properties.name)).addTo(group);
       // AN ARROWHEAD WHERE DIRECTION IS MARKED, in screen pixels, so it is the size a reader sees at every zoom

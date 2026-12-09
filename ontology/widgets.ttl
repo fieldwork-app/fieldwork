@@ -153,3 +153,5 @@
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/pool_estimates.md>.
 <urn:fieldwork:widget:spatial_autocorrelation> a fw:WidgetDefinition; fw:nodeType "spatial_autocorrelation"; rdfs:label "Spatial autocorrelation";
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/spatial_autocorrelation.md>.
+<urn:fieldwork:widget:contour_lines> a fw:WidgetDefinition; fw:nodeType "contour_lines"; rdfs:label "Contour lines";
+  fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/contour_lines.md>.

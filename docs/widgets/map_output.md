@@ -375,6 +375,14 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-09 · Contour lines, labelled with their heights (0.58.0)
+
+Draws the lines from Contour lines in brown: thin, and thicker every fifth level, as a printed map does. Each thicker
+line is labelled with its height at its middle, on the figure and the interactive map. The key says the interval.
+
+Every line layer now has its line in the key, whatever else the map draws; before, only a map over a street network
+keyed its lines. A key line has an arrowhead only where the lines mark their direction.
+
 ### 2026-12-09 · A key of five classes (0.57.1)
 
 On the Brazil example's cluster map, the fifth of five classes in the key was printed over the line under it. The key

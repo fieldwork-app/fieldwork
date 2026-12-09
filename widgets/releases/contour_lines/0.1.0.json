@@ -1,0 +1,84 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:contour_lines",
+ "version": "0.1.0",
+ "nodeType": "contour_lines",
+ "title": "Contour lines",
+ "released": "2026-12-09",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['contour_lines']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "The interval and the level it counts from, or levels typed one by one; which levels are major (every fifth by default); how each line is drawn (as traced, simplified by Douglas-Peucker, or smoothed by one round of Chaikin and then simplified, the default, at 45 m) and the tolerance in metres."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "raster",
+    "type": "raster"
+   }
+  ],
+  "output": "lines",
+  "optionalInputs": [],
+  "note": "A raster in, such as an elevation model from Raster input; out, a line layer, one feature per line, each carrying its height, whether it is major, and its name (the height and unit)."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "GAP, meaning no mapping to an external vocabulary: fw:ContourTracing and fw:ContourLines are declared in ontology/runtime.ttl with their properties. The receipt states the method, the levels, how the lines were drawn and at what tolerance, and the count, positions and length of the lines.",
+  "emits": {
+   "classes": [
+    "ContourLines",
+    "ContourTracing"
+   ],
+   "properties": [
+    "contourBase",
+    "contourInterval",
+    "contourLevels",
+    "contourMethod",
+    "contourUnit",
+    "lengthKm",
+    "levelCount",
+    "lineCount",
+    "lineShape",
+    "simplificationToleranceM",
+    "vertexCount"
+   ]
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/contour-lines.ts",
+   "src/contour-lines-ui.ts",
+   "src/contour-receipt.ts",
+   "src/core.ts",
+   "src/map-lines.ts",
+   "src/catchment-map.ts",
+   "src/run-raster.ts",
+   "src/step-runners.ts",
+   "src/types.ts"
+  ],
+  "definition": "src/contour-receipt.ts"
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "Added (experiment 250). Traces a raster's levels as lines by marching squares over the cell centres, the crossings placed by linear interpolation, a cell at a level counted as above it, a saddle settled by the mean of its four cells, a line stopped where a cell has no value. Levels every interval from a base, or typed. Every fifth level a major line, drawn thicker and labelled with its height on the figure and the interactive map."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "tests/contour-lines.test.mjs: a hill gives one closed line half way to its neighbours; a ramp crossed by linear interpolation; a value at the level counted above it; a hole breaks a line; a saddle settled by the mean, both ways; the levels and major lines; Douglas-Peucker and Chaikin; a line of a million positions joined whole (found on Rio de Janeiro's coast, which overflowed the call stack); the figure's lines and 14 px labels. Lab check 66 (validation-lab) compares the traced lines with scikit-image's marching squares."
+ }
+}

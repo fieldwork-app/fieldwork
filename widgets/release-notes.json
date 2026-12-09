@@ -418,12 +418,16 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.57.1",
+   "version": "0.58.0",
    "released": "2026-12-09",
    "changes": [
     {
+     "kind": "added",
+     "description": "Draws contour lines (experiment 250): brown, thin, the major lines thicker, each major line labelled with its height at its middle, turned along it, 14 px on a white halo; a label that would overlap another is left out. On the interactive map the labels are placed again as the map moves. The key names the interval: \"Contour lines every 20 m, thicker every 100 m\"."
+    },
+    {
      "kind": "fixed",
-     "description": "A key of more than four classes is a row taller for each row past the second, and its rows stand a full line apart from the line under them, so the fifth class is no longer printed over that line, on one map and in panels."
+     "description": "Every line layer is in the key, as a line in its colour, with an arrowhead only where the lines mark their direction. Before, a map's line layers were keyed only over a street network: contours or a route over a study area, polygons or a raster had no entry, and a key line always carried an arrowhead."
     }
    ],
    "breaking": false,
@@ -611,12 +615,12 @@
    "migrationFrom": []
   },
   "raster_input": {
-   "version": "0.17.1",
-   "released": "2026-12-04",
+   "version": "0.18.0",
+   "released": "2026-12-09",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A window read from a NetCDF file came back as a plain list of numbers, copied to the page and then copied again. It now comes back as the grid itself: at 20 million cells, about 160 MB in 0.03 s against about 1,090 MB in 1.07 s, measured outside the browser."
+     "kind": "added",
+     "description": "Reads the satellite files a catalog search found into one raster (experiment 250): connected to files, the step reads them by range over the study area's bounding window and lays them side by side at their own cells, nothing resampled. For products on a longitude-latitude grid: Copernicus DEM GLO-90, and NASADEM, added as a second elevation model. Files whose cells differ in size stop the run, naming both; a product on a projected grid (MODIS) is not read into a raster and the step says Sample a raster reads it."
     }
    ],
    "breaking": false,
@@ -1251,6 +1255,18 @@
     {
      "kind": "changed",
      "description": "Each label is drawn in its own colour, in the order the key lists them: high among high red, low among low blue, high among low light orange, low among high light blue, not distinguishable from chance pale grey, an area left out white."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "contour_lines": {
+   "version": "0.1.0",
+   "released": "2026-12-09",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Added (experiment 250). Traces a raster's levels as lines by marching squares over the cell centres, the crossings placed by linear interpolation, a cell at a level counted as above it, a saddle settled by the mean of its four cells, a line stopped where a cell has no value. Levels every interval from a base, or typed. Every fifth level a major line, drawn thicker and labelled with its height on the figure and the interactive map."
     }
    ],
    "breaking": false,

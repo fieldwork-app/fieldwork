@@ -3,7 +3,7 @@
   "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question.",
   "lab": {
     "repository": "https://github.com/digital-twin-ph/validation-lab",
-    "commit": "abbf7dbbbd7984e404ec2ccfd691db2387271dbe",
+    "commit": "9c5d127b18ceddd0c32ee360192189fc0f62e957",
     "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:dive-deeper` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
   },
   "outcomes": {
@@ -1178,6 +1178,75 @@
       "ranAt": "2026-12-09T01:05:30.491377+00:00",
       "note": "Agreement with statsmodels and scipy on these cases, not a proof the method is right: statsmodels shares the unfloored Hartung-Knapp scale, and the first version of this check agreed on an interval of no width for identical studies until Gemini's review found it; Fieldwork now floors the scale at 1, applied in the lab to statsmodels' own scale and standard error. DerSimonian-Laird is held to statsmodels combine_effects; Paule-Mandel to the exact root of Q(tau²)=k-1 by scipy brentq, since statsmodels' iterated estimate stops about 1e-6 short. Coverage is not established: it needs simulation, and the logit model is known to be biased with few or sparse studies. Planted faults each diverge: a dropped case or study, a renamed study, the unpooled groups, the between-group df, tau² nudged by 1e-7, a weight, a dropped 0.5 correction, the left-out studies and the between-group p.",
       "notebook": "62-pool-estimates-vs-statsmodels.ipynb"
+    },
+    {
+      "widget": "urn:fieldwork:widget:rate",
+      "coversRelease": "0.8.1",
+      "check": "57-rate",
+      "result": "content/results/check-57-rate.json",
+      "sha256": "991751fa629e46a3d081d6b0c12a8138784f405512e9d5ccd8b1f3ce2c6959b3",
+      "external": [
+        "pandas 2.3.3"
+      ],
+      "criterion": "each group's numerator and denominator equal; each rate and the overall rate within 1e-12 relative of pandas; the same groups without a rate",
+      "outcome": "agrees",
+      "measured": "Rio de Janeiro's 92 municipalities, 2024: every count and rate equal; none withheld; overall 2,550.6 per 100,000",
+      "ranAt": "2026-12-09T15:22:52.414071+00:00",
+      "note": "Run again on 2026-12-09 against Rate 0.8.1, with the fixture rate-rio-001 made again from Fieldwork 0.222.0, its population brought by Relate. No municipality has a zero or below-minimum denominator, so the rules for withholding are not exercised here.",
+      "notebook": "57-rate-vs-pandas.ipynb"
+    },
+    {
+      "widget": "urn:fieldwork:widget:spatial_autocorrelation",
+      "coversRelease": "0.1.1",
+      "check": "63-spatial-autocorrelation",
+      "result": "content/results/check-63-spatial-autocorrelation.json",
+      "sha256": "b19a8f6a05948061b1eeadfe968e789ce7348790e0d9a7896f80be3be795f478",
+      "external": [
+        "esda 2.10.0",
+        "libpysal 4.15.1",
+        "geopandas 1.2.0"
+      ],
+      "criterion": "the same areas left out, islands and neighbour lists, exactly; I, E[I] and each local I within 1e-12 relative; each quadrant exactly; each p within 4 sqrt(p(1-p)/999) + 0.002 of the exact p, a tie counted in either tail, where at most 200,000 draws or orderings, else esda with 99,999 permutations",
+      "outcome": "agrees",
+      "measured": "five made-up layers, 388 figures: a 4 by 4 grid and an island by value; the same grid by rate; an area in two parts, one with no value; a 6 by 6 grid in a fixed shuffled order; two islands",
+      "ranAt": "2026-12-09T12:42:27.141228+00:00",
+      "note": "Agreement with PySAL on made-up squares, not a proof the method is right. p-values agree within what 999 shuffles allow, not exactly, since the random streams differ. A real boundary file, whose areas may not share vertices, is not tested. Two Fieldwork defects were found and fixed while the check was written (ties on either tail; every area tested).",
+      "notebook": "63-spatial-autocorrelation-vs-pysal.ipynb"
+    },
+    {
+      "widget": "urn:fieldwork:widget:regression",
+      "coversRelease": "0.11.0",
+      "check": "64-regression-linear",
+      "result": "content/results/check-64-regression-linear.json",
+      "sha256": "57419b5512b7da319c551761a8f9210e1d6d69ad36ef250924ad122c6bf6a171",
+      "external": [
+        "statsmodels 0.15.0",
+        "patsy 1.0.3"
+      ],
+      "criterion": "within 1e-9 relative (1e-12 absolute near 0) of statsmodels OLS; the same rows used and left out; no fitted value where a row was left out",
+      "outcome": "agrees",
+      "measured": "four made-up models, 67 figures: y on x; adjusted for a categorical g; adjusted for a spline of z with 4 df; y on g alone",
+      "ranAt": "2026-12-09T11:48:35.634547+00:00",
+      "note": "Agreement with statsmodels on made-up rows. That a straight line suits the data, and that the residuals are independent and equally spread, is not established. Linear regression with strata or an offset is refused by Fieldwork and not here.",
+      "notebook": "64-regression-linear-vs-statsmodels.ipynb"
+    },
+    {
+      "widget": "urn:fieldwork:widget:pool_estimates",
+      "coversRelease": "0.2.0",
+      "check": "65-pool-binomial-normal",
+      "result": "content/results/check-65-pool-binomial-normal.json",
+      "sha256": "19dc8280b76817cac03e641e2eae41bd1fbb42d2002b051828ec3af65c41a83d",
+      "external": [
+        "scipy 1.18.1",
+        "metafor 4.8.0 (held figures)",
+        "lme4 2.0.1 (held figures)"
+      ],
+      "criterion": "within 1e-4 relative (1e-6 absolute near 0) of scipy; within 1e-4 relative of metafor, or, where a figure rests on a fit that agrees with scipy, Fieldwork's log likelihood at or above metafor's; the likelihood ratio test never excused; the same studies left out and groups pooled",
+      "outcome": "agrees",
+      "measured": "six made-up cases, 170 figures: five studies, one with no events, normal and t intervals; three regions with studies left out; four studies, two with no events, tau² 0; four identical; two studies",
+      "ranAt": "2026-12-09T11:44:18.625067+00:00",
+      "note": "The binomial-normal model by maximum likelihood. metafor's figures are held, made by check_65_metafor.R from the fixture whose integrity they record; the lab runs Python. Coverage of the interval is not established.",
+      "notebook": "65-pool-binomial-normal-vs-scipy-and-metafor.ipynb"
     }
   ],
   "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-dive-deeper.mjs refuses a heading the notebook does not actually carry."

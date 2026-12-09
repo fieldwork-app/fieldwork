@@ -23,6 +23,12 @@ shown in a local build is not a claim that it has been published.
 - **A wide file's columns, before a run.** Relate offers the columns of a wide file that reach it, such as `pop`, before
   the workflow has run, read from the file's settings, and not the names given to its columns once read (`variable`,
   `value`). Brazil's file, whose rows are fetched on a run, is read the same way (Relate a column 0.18.2).
+- **Contour lines.** A new step, **Contour lines**, draws lines of equal height from an elevation model, or of equal
+  value from any raster, at a stated interval. Every fifth line is thicker and labelled with its height on the figure
+  and the interactive map, and the key says the interval (Contour lines 0.1.0, Map 0.58.0).
+- **An elevation model read from satellite files.** Raster input can read the files a satellite catalog search found
+  into one raster over the study area, at their own cells: Copernicus DEM at 90 m, and NASADEM at 30 m, added as a
+  second elevation model (Raster input 0.18.0).
 
 ## 0.222.0 — 2026-12-09
 

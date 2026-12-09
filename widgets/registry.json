@@ -1532,7 +1532,7 @@
   {
    "id": "urn:fieldwork:widget:map_output",
    "nodeType": "map_output",
-   "currentVersion": "0.57.1",
+   "currentVersion": "0.58.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1998,6 +1998,11 @@
      "version": "0.57.1",
      "path": "widgets/releases/map_output/0.57.1.json",
      "sha256": "a83c4191d58474ee06b3696f4824b1f132b5ccb8c8f510c0be7619b36ee14779"
+    },
+    {
+     "version": "0.58.0",
+     "path": "widgets/releases/map_output/0.58.0.json",
+     "sha256": "fcb2bfc951eb4c8e8490b44e9479cce40b071e1eea2e9201667e0f2948a99bc9"
     }
    ]
   },
@@ -2570,7 +2575,7 @@
   {
    "id": "urn:fieldwork:widget:raster_input",
    "nodeType": "raster_input",
-   "currentVersion": "0.17.1",
+   "currentVersion": "0.18.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2706,6 +2711,11 @@
      "version": "0.17.1",
      "path": "widgets/releases/raster_input/0.17.1.json",
      "sha256": "48cd15043707b77e890a463555f0a40af3dc8999107ac4f55165e7996538f47f"
+    },
+    {
+     "version": "0.18.0",
+     "path": "widgets/releases/raster_input/0.18.0.json",
+     "sha256": "77b5e78554310edf4be3fc2897e82c3d4ee319f7e70754633eeda3ddcf9e9161"
     }
    ]
   },
@@ -4848,6 +4858,18 @@
      "version": "0.2.0",
      "path": "widgets/releases/spatial_autocorrelation/0.2.0.json",
      "sha256": "0530d49dae57c9dc80fe19cf16f5548bd5b970e91f4dbbb27832b3209fa6beea"
+    }
+   ]
+  },
+  {
+   "id": "urn:fieldwork:widget:contour_lines",
+   "nodeType": "contour_lines",
+   "currentVersion": "0.1.0",
+   "releases": [
+    {
+     "version": "0.1.0",
+     "path": "widgets/releases/contour_lines/0.1.0.json",
+     "sha256": "960aa6c8aec0b842dc9ba19c8fbc856ad7cf138bbf0030bfc7b808aac6b8c072"
     }
    ]
   }
