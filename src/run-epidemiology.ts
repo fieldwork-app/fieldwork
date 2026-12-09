@@ -287,11 +287,12 @@ export async function runPoolEstimates(ctx:StepContext<'pool_estimates'>):Promis
   const {poolEstimates,poolTable,poolSentence,poolReceipt}=await import('./pool-estimates.js');
   const p=node.params;
   const result=poolEstimates(rowsOf(table as never) as Record<string,unknown>[],{studyField:p.studyField??'',eventsField:p.eventsField??'',
-    totalField:p.totalField??'',...(p.groupBy?{groupBy:p.groupBy}:{}),estimator:p.estimator??'paule-mandel',hartungKnapp:p.hartungKnapp??true});
+    totalField:p.totalField??'',...(p.groupBy?{groupBy:p.groupBy}:{}),estimator:p.estimator??'paule-mandel',hartungKnapp:p.hartungKnapp??true,
+    ...(p.model==='binomial-normal'?{model:p.model}:{})});
   const receipt=poolReceipt(node,result,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='studies')?.from??'');
   receipts.push({...receipt,method:`${poolSentence(result)} ${receipt.method}`} as Receipt);
   machined[node.id]=[{kind:'machined',id:`${node.id}:what-pooling-is-not`,section:'Methods',fn:'limitation',nodeId:node.id,
-    text:`In "${p.label||'Pool estimates across studies'}", the studies were pooled with a random effect on the logit scale. `
+    text:`In "${p.label||'Pool estimates across studies'}", the studies were pooled with a random effect on the logit scale${p.model==='binomial-normal'?', by the binomial-normal model':''}. `
       +`A total of ${p.eventsField} over ${p.totalField} across the studies would be a crude proportion, with no variance `
       +`between studies, and is not the same estimate.`} as never];
   withNote(receipts,runId,node.id,machined[node.id]!);

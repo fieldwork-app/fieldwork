@@ -13,6 +13,7 @@ import type {SatelliteProduct} from './satellite-products.js';
 import type {CatalogItem} from './satellite-catalog.js';
 import {repeatedKeys,type DataTable} from './data-table.js';
 import {FILL} from './satellite-pixels.js';
+import {gridReaderFor,layerKeyOf} from './satellite-grid-sample.js';
 
 export interface SatelliteReader {
   format:'s5p-l2-netcdf'; readOn:string; variable:string; column:string;
@@ -31,6 +32,13 @@ export type GapKind='no overpass'|'no retrieval'|'below quality threshold';
 const READERS=(fieldwork as unknown as {readers:Record<string,SatelliteReader|string>}).readers;
 export const readerFor=(product:SatelliteProduct):SatelliteReader|null=>{
   const found=READERS[product.route.id];return typeof found==='object'&&found.format==='s5p-l2-netcdf'?found:null;};
+
+/** THE COLUMN A SAMPLE OF THIS PRODUCT FILLS, known before a run: the layer's for a gridded product, the reader's for a
+ *  swath. It names the table's value, so a step after a median or a Relate can offer it (found 2026-12-09). */
+export const sampledColumnOf=(product:SatelliteProduct|null|undefined,layer:string|undefined):string|undefined=>{
+  if(!product)return undefined;
+  const grid=gridReaderFor(product);
+  return grid?grid.layers[layerKeyOf(grid,layer)]?.column:readerFor(product)?.column;};
 
 /** One point as the reader needs it. */
 export interface SamplePoint {id:string; name:string; lon:number; lat:number}

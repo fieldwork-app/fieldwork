@@ -80,6 +80,10 @@
   {
    "kind": "fixed",
    "description": "A shuffle equal to the observed statistic counts as at or above it, whatever the rounding. On whole-number values a tie could come out a rounding error below and be lost: one area's p was 0.008 where the exact value is 0.039."
+  },
+  {
+   "kind": "fixed",
+   "description": "Below a step that makes a polygon layer, such as Join a table to the study area, Configure… offers the layer's columns after a run. Before, the last run kept a made layer as a table only where it fed a table port, so the picker stayed empty and the step could not be set up."
   }
  ],
  "evidence": {

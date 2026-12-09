@@ -41,8 +41,11 @@ export function regressionPlan(p:import('./types.js').ParamsByType['regression']
   const model=p.family==='logistic'?'Logistic regression':p.family==='poisson'?'Poisson regression':'Linear regression',strata=strataOf(p.strata);
   const several=(p.exposureColumns?.length??0)>1?`, once for each of ${p.exposureColumns!.length} exposure columns`:'';
   const intervals={profile:'likelihood-ratio',wald:'Wald',overdispersed:'Wald, scaled for overdispersion',hac:`HAC with ${p.hacLag??0} lags`}[p.errors];
-  return `${model} of ${p.outcome} on ${p.exposure.column} (${p.exposure.as})${several}`
-    +(p.adjust.length?`, adjusted for ${p.adjust.map(t=>t.column).join(', ')}`:', unadjusted')
+  // EACH TERM AS IT ENTERS THE MODEL (2026-12-09): a spline with its degrees of freedom, groups with how many.
+  const as=(t:{as:string;df?:number;groups?:number})=>t.as==='spline'?`spline, ${t.df??4} df`:t.as==='quantiles'?`${t.groups??10} groups of equal size`:t.as;
+  const per=p.exposure.as==='numeric'&&p.exposure.per&&p.exposure.per!==1?`, per ${p.exposure.per}`:'';
+  return `${model} of ${p.outcome} on ${p.exposure.column} (${as(p.exposure)}${per})${several}`
+    +(p.adjust.length?`, adjusted for ${p.adjust.map(t=>t.as==='spline'||t.as==='quantiles'?`${t.column} (${as(t)})`:t.column).join(', ')}`:', unadjusted')
     +(strata.length?`, within strata of ${strata.join(', ')}`:'')+(p.offset?`, offset by ${p.offset}`:'')
     +(p.family==='linear'?', with intervals on Student\u2019s t':`, with ${intervals} intervals`)
     +(p.gives==='rows'?', giving each row its fitted value and residual.':'.');
@@ -167,7 +170,15 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
       const columnSelect=(id:string,label:string,current:string|undefined,none?:string)=>`<div class="field"><label class="field-label" for="${id}">${label}</label>`
         +`<select id="${id}"${columns.length?'':' disabled'}>${none!==undefined?option('',none,!current):option('','Choose a column…',!current)}`
         +columns.map(c=>option(c,c,current===c)).join('')+`</select></div>`;
-      const kinds=(current:string)=>[['numeric','Numeric'],['categorical','Categorical'],['spline','Spline, 4 df']].map(([v,l])=>option(v!,l!,current===v)).join('');
+      const kinds=(current:string,df=4)=>[['numeric','Numeric'],['categorical','Categorical'],['spline',`Spline, ${df} df`],['quantiles','Groups of equal size']].map(([v,l])=>option(v!,l!,current===v)).join('');
+      // A TERM'S OWN NUMBER (2026-12-09, London's ozone): a spline's degrees of freedom, how many groups, and a numeric
+      // exposure's unit of comparison. Each beside the choice it belongs to.
+      const number=(id:string,label:string,value:number,min:number,data='')=>`<div class="field"><label class="field-label" for="${id}">${label}</label>`
+        +`<input id="${id}" type="number" min="${min}" step="1" value="${esc(String(value))}"${data}></div>`;
+      const termNumbers=(term:{column:string;as:string;df?:number;groups?:number},where:'exposure'|'adjust')=>{
+        const id=(k:string)=>where==='exposure'?`reg-exposure-${k}`:`reg-${k}-${term.column}`,data=(k:string)=>where==='exposure'?'':` data-reg-adjust-${k}="${esc(term.column)}"`;
+        return term.as==='spline'?number(id('df'),'Degrees of freedom',term.df??4,3,data('df'))
+          :term.as==='quantiles'?number(id('groups'),'How many groups',term.groups??10,2,data('groups')):'';};
       const values=(column:string)=>held[column]??[];
       const settings=''
         +`<div class="field"><label class="field-label" for="reg-family">Model</label><select id="reg-family">`
@@ -182,7 +193,9 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
           :'')
         +columnSelect('reg-exposure','Exposure',p.exposure.column)
         +(p.exposure.column
-          ?`<div class="field"><label class="field-label" for="reg-exposure-as">Exposure is</label><select id="reg-exposure-as">${kinds(p.exposure.as)}</select></div>`
+          ?`<div class="field"><label class="field-label" for="reg-exposure-as">Exposure is</label><select id="reg-exposure-as">${kinds(p.exposure.as,p.exposure.df)}</select></div>`
+            +termNumbers(p.exposure,'exposure')
+            +(p.exposure.as==='numeric'?number('reg-exposure-per',`Per how many units of ${esc(p.exposure.column)}`,p.exposure.per??1,1):'')
             +(p.exposure.as==='categorical'&&values(p.exposure.column).length
               ?`<div class="field"><label class="field-label" for="reg-exposure-reference">Reference value</label><select id="reg-exposure-reference">`
                 +values(p.exposure.column).map(v=>option(v,v,(p.exposure.reference??[...values(p.exposure.column)].sort()[0])===v)).join('')+`</select></div>`:'')
@@ -199,7 +212,8 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
           :'')
         +`<span class="inspector-section">Adjusted for</span>`
         +(p.adjust.length?p.adjust.map(term=>`<div class="reg-term"><label class="field-label" for="reg-kind-${esc(term.column)}">${esc(term.column)} as</label>`
-            +`<select id="reg-kind-${esc(term.column)}" data-reg-adjust-kind="${esc(term.column)}">${kinds(term.as)}</select>`
+            +`<select id="reg-kind-${esc(term.column)}" data-reg-adjust-kind="${esc(term.column)}">${kinds(term.as,term.df)}</select>`
+            +termNumbers(term,'adjust')
             +`<button type="button" class="button small danger" data-reg-adjust-remove="${esc(term.column)}">Remove</button></div>`
             // AN ADJUSTMENT THAT FOLLOWS THE SHIFT (experiment 185): with several models, model k may be adjusted for its
             // own column, the rain at its own lag beside the temperature at that lag. One choice per model, in view.
@@ -264,6 +278,14 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
         const family=held.filter(c=>shiftless(c)===shiftless(t.column)&&/_[+-]?\d+d$/.test(c));
         return {...rest,perModel:p.exposureColumns.map((_c,k)=>perModel[k]??family[k]??t.column)};});})));
     root.querySelector<HTMLElement>('#reg-exposure-as')?.addEventListener('change',e=>reg(p=>{p.exposure={column:p.exposure.column,as:control(e).value as 'numeric'};}));
+    const whole=(e:Event,min:number)=>Math.max(min,Math.round(Number(control(e).value)||min));
+    root.querySelector<HTMLElement>('#reg-exposure-df')?.addEventListener('change',e=>reg(p=>{p.exposure={...p.exposure,df:whole(e,3)};}));
+    root.querySelector<HTMLElement>('#reg-exposure-groups')?.addEventListener('change',e=>reg(p=>{p.exposure={...p.exposure,groups:whole(e,2)};}));
+    root.querySelector<HTMLElement>('#reg-exposure-per')?.addEventListener('change',e=>reg(p=>{const per=Number(control(e).value);
+      const {per:_old,...rest}=p.exposure;p.exposure=per>0&&per!==1?{...rest,per}:rest;}));
+    root.querySelectorAll<HTMLInputElement>('[data-reg-adjust-df],[data-reg-adjust-groups]').forEach(el=>el.addEventListener('change',e=>reg(p=>{
+      const column=el.dataset.regAdjustDf??el.dataset.regAdjustGroups,key=el.dataset.regAdjustDf!==undefined?'df':'groups';
+      p.adjust=p.adjust.map(t=>t.column===column?{...t,[key]:whole(e,key==='df'?3:2)}:t);})));
     root.querySelector<HTMLElement>('#reg-exposure-reference')?.addEventListener('change',e=>reg(p=>{p.exposure={...p.exposure,reference:control(e).value};}));
     // A COLUMN OF NUMBERS IS ADDED AS NUMERIC, as R treats a numeric column; anything else as categorical. Changed by a
     // click either way.

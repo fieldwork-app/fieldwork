@@ -67,6 +67,10 @@ municipality), and Sierra Leone (cases per 100,000 people by district, over the 
 
 ## History
 
+### 2026-12-09 · A wide file said as wide (0.8.1)
+
+**Fixed:** the Inspector said a wide file was a table with one row per measure. It now says both numbers are on each row.
+
 ### 2026-12-08 · The column is named after the grouping (0.8.0)
 
 The table's first column was `group` whatever you grouped by. It is now named after the column you grouped by, `age band`

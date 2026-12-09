@@ -25,6 +25,10 @@ The step also says I², the share of the spread between studies beyond what chan
 A study with no events, or with all events, has 0.5 added to its events and non-events, and the step says how many. A
 study whose events exceed its total, or whose total is 0, is left out, and the step names it.
 
+There are two models. The **logit** model, the one a new step starts with, is described above. The **binomial-normal**
+model fits each study's own events, so it needs no 0.5 at zero. It gives no weights, and it tests heterogeneity with a
+likelihood ratio test in place of Cochran's Q.
+
 It is a step that **takes a table** (`studies`) and **gives a table**. It sits under **Epidemiology**.
 
 ## How to use it
@@ -36,19 +40,29 @@ It is a step that **takes a table** (`studies`) and **gives a table**. It sits u
    - **Total**, the column holding those tested.
 3. To pool each outcome, region or drug class on its own, choose it in **Pool within each value of**. The step then
    also compares the groups with Cochran's Q between them.
-4. Choose the **Between-study variance**: **Paule-Mandel** or **DerSimonian-Laird**. Leave **Modified Hartung-Knapp interval**
-   ticked unless you need the normal interval.
+4. Choose the **Model**: **Logit, inverse-variance weights** or **Binomial-normal, maximum likelihood**.
+   - With the logit, choose the **Between-study variance**: **Paule-Mandel** or **DerSimonian-Laird**. Leave **Modified
+     Hartung-Knapp interval** ticked unless you need the normal interval.
+   - With the binomial-normal model, tick **Interval on t, k − 1 degrees of freedom** for a wider interval with few
+     studies, or leave it for the normal interval.
 5. The preview shows the pooled estimate from the last run's table. Press **Apply**.
 6. Connect the result to **Table**, or to **Chart** to draw each study and the pool with their intervals.
+7. A study left out, or named twice in one pool, is listed under **Findings** in the result's **Data quality**.
 
 ## What it will not do
 
 - It does not pool across outcomes. If the table holds several outcomes, choose that column in **Pool within each
   value of**. A study named twice in one pool is reported: its estimates are not independent.
 - It does not give a prediction interval from fewer than three studies, and does not pool a group of one study.
-- It does not use the binomial-normal model. That comes next.
+- It does not refuse studies whose figures cannot be pooled. It leaves them out and lists them.
+- With the binomial-normal model, it stops if every study in a pool has no events, or every one has all events.
 
 ## History
+
+### 2026-12-09 · The binomial-normal model (0.2.0)
+
+Adds the binomial-normal model, fitted by maximum likelihood, beside the logit. A study left out of a pool, or named
+twice in one, is now listed in the result's Data quality.
 
 ### 2026-12-08 · Added (0.1.0)
 

@@ -64,6 +64,8 @@
     "termAttribute",
     "termDegreesOfFreedom",
     "termEntry",
+    "termGroupCount",
+    "termPerUnits",
     "termReference",
     "usedRecordCount",
     "usedStratumCount"
@@ -98,6 +100,18 @@
   {
    "kind": "added",
    "description": "Gives: the estimates table, or each row of the input with its fitted value and residual, for testing what the model leaves unexplained (for example with Spatial autocorrelation)."
+  },
+  {
+   "kind": "fixed",
+   "description": "The rows with their fitted values and residuals were marked wide without the subject keys every wide table carries, so Join a table to the study area's Configure… failed to open on them (found 2026-12-09 replaying the dengue example's seventh workflow)."
+  },
+  {
+   "kind": "added",
+   "description": "A numeric exposure's ratio per so many units (per 10 µg/m³); a spline's degrees of freedom chosen in Configure, and a column of dates read as days for it; a column entered as groups of equal size, cut at its quantiles as R's cut(x, quantile(x)) cuts it. A model can have 64 columns over at most 8,000,000 values, where it had 32 columns. With these, London's ozone (Bhaskaran and others 2013) is fitted as the paper fitted it."
+  },
+  {
+   "kind": "fixed",
+   "description": "A linear model's outcome below zero was refused by the kernel row by row, unseen, and the row fitted as zero. It is now held; a count below zero is refused when a Poisson model is fitted, and any value the kernel refuses is said."
   }
  ],
  "evidence": {

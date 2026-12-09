@@ -98,6 +98,14 @@ An estimate's interval, declared by Regression, survives the stacking when every
 
 ## History
 
+### 2026-12-09 · Wide files stack as wide (0.8.0)
+
+**Fixed:** two wide files stacked gave a long table, and every step after read it as one. The stack is now wide, one
+record per row of each file.
+
+**Changed:** **Columns** lists each file's own columns, its columns of numbers among them, so a column named `n_cases` in
+one file can be stacked under `cases` from another. **Create a new primary key** numbers each record once.
+
 ### 2026-12-04 · Run and view this table, first in Result (0.7.2)
 
 **Run and view this table** is the first thing under Result, the same place on every step that makes a table.

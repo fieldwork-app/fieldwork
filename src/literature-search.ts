@@ -149,20 +149,23 @@ const authorLine=(names:string[])=>names.length<=3?names.join(', '):`${names.sli
 
 /** THE QUERY FROM THE TERMS TABLE: one concept block per distinct value of the concept column, in the order the table
  *  first names it, holding that concept's terms. A blank concept or term is left out. */
-export function termsQuery(table:DataTable,conceptColumn:string,termColumn:string):ConceptBlock[]{
+export function termsQuery(table:DataTable,conceptColumn:string,termColumn:string,meshColumn?:string):ConceptBlock[]{
   const columns=[...table.keys,table.valueField];
-  for(const c of [conceptColumn,termColumn])
+  for(const c of [conceptColumn,termColumn,...(meshColumn?[meshColumn]:[])])
     if(!columns.includes(c))throw new Error(`The terms table has no "${c}" column. Its columns are ${columns.join(', ')}.`);
   const read=(row:DataTable['rows'][number],c:string)=>c===table.valueField&&!table.keys.includes(c)?String(row.value??''):String(row.key[c]??'');
-  const blocks=new Map<string,string[]>();
+  // A CONCEPT'S MESH HEADINGS (2026-12-08): from the column a person names, typically Map terms to vocabulary's; each
+  // row's heading belongs to its concept, the same heading once.
+  const blocks=new Map<string,{terms:string[];mesh:string[]}>();
   for(const row of table.rows){
-    const concept=read(row,conceptColumn).trim(),term=read(row,termColumn).trim();
-    if(!concept||!term)continue;
-    const terms=blocks.get(concept)??[];
-    if(!terms.includes(term))terms.push(term);
-    blocks.set(concept,terms);
+    const concept=read(row,conceptColumn).trim(),term=read(row,termColumn).trim(),heading=meshColumn?read(row,meshColumn).trim():'';
+    if(!concept||(!term&&!heading))continue;
+    const block=blocks.get(concept)??{terms:[],mesh:[]};
+    if(term&&!block.terms.includes(term))block.terms.push(term);
+    if(heading&&!block.mesh.includes(heading))block.mesh.push(heading);
+    blocks.set(concept,block);
   }
-  return [...blocks].map(([concept,terms])=>({concept,terms}));
+  return [...blocks].map(([concept,b])=>({concept,terms:b.terms,...(b.mesh.length?{mesh:b.mesh}:{})}));
 }
 
 function invertedAbstract(index:unknown):string|undefined{
@@ -571,7 +574,7 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
   // THE TABLE CREDITED IS THE ONE SEARCHED (PR #12 review, 2026-11-29). The run reads the saved search whatever is
   // connected now, so the connected table is cited only where its terms are the ones the search sent.
   const searchedHere=(()=>{if(!terms)return false;
-    try{return JSON.stringify(termsQuery(terms,node.params.conceptColumn,node.params.termColumn))
+    try{return JSON.stringify(termsQuery(terms,node.params.conceptColumn,node.params.termColumn,node.params.meshColumn))
       ===JSON.stringify(search.query.blocks);}catch{return false;}})();
   // THE JOURNAL BY ITS ISSN, linked across the searched works and those added by hand.
   const searched=new Set(search.works.map(w=>w.key));

@@ -58,6 +58,9 @@ It is a step that **takes a polygon layer** (`polygons`) and **gives a polygon l
 A shuffle that matches the observed value exactly now always counts as at least as extreme. Before, rounding could
 count it either way, and on whole-number values an area's p-value could come out too small.
 
+Below a step that makes a polygon layer, such as Join a table to the study area, Configure… now offers the layer's
+columns after a run. Before, the list stayed empty and the step could not be set up.
+
 ### 2026-12-08 · Added (0.1.0)
 
 Tests a polygon layer for areas more alike their neighbours than chance: Moran's I over the layer and local Moran for

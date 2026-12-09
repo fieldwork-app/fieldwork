@@ -1,0 +1,67 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:select_rows",
+ "nodeType": "select_rows",
+ "version": "0.8.0",
+ "title": "Select rows by value",
+ "released": "2026-12-09",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['select_rows']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": []
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "records",
+    "type": "table"
+   }
+  ],
+  "output": "table",
+  "optionalInputs": [],
+  "note": "Takes a table and gives back the same table with fewer rows. Key columns, value field and unit are unchanged, because selecting rows does not change what the table measures."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No ontology mapping yet. The receipt names the column, the values kept, how many rows were kept and dropped, and any named value the table did not hold.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/select-rows.ts",
+   "src/core.ts",
+   "src/app.ts",
+   "src/select-ui.ts",
+   "src/config-dialog.ts",
+   "src/table-walkthrough.ts",
+   "src/table-walkthroughs.ts",
+   "src/table-steps-ui.ts",
+   "src/run-tables.ts"
+  ],
+  "definition": "src/select-rows.ts"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "The first rows by a number in a column (experiment 244): the n largest or smallest, in the whole table or in each value of a chosen column, rows tied for the last place all kept, a row with no number left out and counted. With 1 and a column, the largest in each group."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Unit tested on the same Table IX fixture, including the ordering the named values impose and a value absent from the table. Nothing here establishes that a selection is an honest one: keeping a subset of categories is exactly how a figure can mislead, and the widget cannot tell a partition from a cherry-pick. The range is unit tested (tests/select-a-range.test.mjs) and built from an empty canvas through the dialog in tests/select-range.browser.mjs, Chromium. 0.5.0: tests/table-walkthroughs.test.mjs holds the walkthrough to this step's own function under every choice it follows; tests/table-walkthroughs.browser.mjs opens it from Configure…, Chromium and WebKit. 0.6.1: tests/run-and-view-in-result.browser.mjs failed before the change (inspector-5); Chromium, 2026-12-04. 0.7.0: tests/select-rows-list-cells.test.mjs failed before the change; tests/select-rows-list-cells.browser.mjs drives the separator in Configure…, Chromium, 2026-12-08."
+ }
+}

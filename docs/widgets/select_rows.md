@@ -40,10 +40,11 @@ and ask first if you changed something.
 | Setting | What it decides |
 | --- | --- |
 | **Key column to choose by** | Which column the values belong to. |
-| **Keep** | **The values I tick**, **Every value except those I tick**, or **A range of dates** (or numbers). The range is offered only when every value in the column is a date, or every one a number. |
+| **Keep** | **The values I tick**, **Every value except those I tick**, **A range of dates** (or numbers), or **The first rows by a number in this column**. The range is offered only when every value in the column is a date, or every one a number. |
 | **Each cell lists several values, separated by** | Optional. For a column whose cells hold a list, such as `Ana, Ben` for a task with two people, type the character between the values. Each value is then offered on its own, and a row is kept when any value in its cell is one you tick. Leave it empty when each cell holds one value. |
 | **Values to keep** | Ticked from the values on offer, or typed one per line. A list of more than 12 can be searched, and **Ticked only** shows what you have kept. |
 | **From** and **To** | The range. Both ends are kept; leave one empty to run from the start or to the end. |
+| **How many rows**, **With the** and **In each value of** | For the first rows by a number: how many to keep, the **Largest values** or the **Smallest values**, and optionally a column to do it within. With **1** and a column chosen, it keeps the largest, or smallest, in each group. |
 
 **Leaving values out keeps the table's order**, and every row whose value is not one of those ticked. A value
 ticked that the table does not hold is reported, as when keeping.
@@ -51,6 +52,10 @@ ticked that the table does not hold is reported, as when keeping.
 **A range keeps the table's order**, and a row with no value in the column is outside every range. Dates compare as dates written
 year-month-day; numbers as numbers, so 9 comes before 10. A column of names gets no range, because any order for it
 would be one the application made up.
+
+**The first rows by a number** keep rows tied for the last place, all of them, so asking for 5 can give 6. A row with no
+number in the column is left out and counted. The rows come out largest first (or smallest first), each group's
+together.
 
 **Order matters.** The rows come out in the order you name the values, so a 2×2 reads the way you
 asked for rather than the way the file happened to be written. Unticking a value and ticking it
@@ -77,6 +82,11 @@ It will not change what the rows mean. The unit, the value field and the key col
 table's, and they come back as they went in.
 
 ## History
+
+### 2026-12-09 · The first rows by a number (0.8.0)
+
+Keeps the first rows by a number in a column, the largest or the smallest, in the whole table or in each group, with
+ties kept. Found as a gap when reproducing the chart gallery's top five and the largest in each group.
 
 ### 2026-12-08 · Cells that list several values (0.7.0)
 

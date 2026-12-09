@@ -13,6 +13,31 @@ shown in a local build is not a claim that it has been published.
 - **Linear regression, and each row's residual.** Regression fits a measured outcome by linear regression, reporting
   differences with intervals on Student's t. It can give back each row with its fitted value and residual, to test what
   the model leaves unexplained, for example with Spatial autocorrelation.
+- **MeSH headings beside the free text.** Map a column's terms to a vocabulary can add each chosen entity's MeSH
+  heading, as Wikidata records it. Find literature for each term can search those headings beside the terms in PubMed,
+  PubMed Central and Europe PMC, and says the other sources get the free text only.
+- **Pooling by the binomial-normal model.** Pool estimates across studies can pool by the binomial-normal model,
+  fitted by maximum likelihood, which needs no 0.5 at zero. It is checked against metafor and scipy. A study left out
+  of a pool, or named twice in one, is listed in the result's Data quality (Pool estimates across studies 0.2.0).
+- **The first rows by a number, and each row beside its group.** Select rows can keep the first rows by a number,
+  largest or smallest, in the whole table or in each group, ties kept (Select rows 0.8.0). Total within groups can keep
+  every row with its group's value beside it (Total within groups 0.11.0). Both were gaps found reproducing the chart
+  gallery.
+- **Fixes.** A table result's Data quality profiles its columns; it had said every table had no attributes. A
+  satellite sample's column, such as `LST_Day_1km`, is offered by the steps after it before the first run (Sample a
+  raster 0.11.2). A join after a regression's rows with their residuals opens its Configure… again (Regression 0.11.0).
+  Spatial autocorrelation below a join, or any step that makes a polygon layer, offers the layer's columns after a run
+  (Spatial autocorrelation 0.1.1).
+- **Wide files read as wide in the table steps.** From the table widgets audit: Total within groups, Relate a column and
+  Append rows no longer offer the column Fieldwork makes to hold a wide file's column names, and Total within groups and
+  Append rows offer the file's own columns of numbers. Two wide files stacked stay wide. Rate's sentence, and the counts
+  above Detect unusual counts' and Join's tables, say records, not values (Total within groups 0.11.0, Relate a column
+  0.18.1, Append rows 0.8.0, Rate 0.8.1, Detect unusual counts 0.4.3, Join a table to the study area 0.9.2).
+- **Regression's exposures, as a time-series study reads them.** An exposure can be a number per so many units (per
+  10 µg/m³), a spline of a date, or groups of equal size with the first as reference; a model can hold 64 columns.
+  A new worked example, ozone and deaths in London 2002–2006, uses them (Regression 0.11.0).
+- **Hagelloch's chains of transmission.** The Hagelloch example gains a Transmission chains step on each child's
+  infector: four chains, the largest of 173, five generations deep.
 
 ## 0.221.0 — 2026-12-08
 

@@ -19,10 +19,16 @@ use libm::{exp, fabs, log, sqrt};
 
 /// The table's limit, measured 2026-11-04 (experiment 175): a 250,000-row Poisson fit with strata and HAC ran in 2 s.
 pub const MAX_ROWS: usize = 250_000;
-pub const MAX_COLS: usize = 32;
+/// THE DESIGN'S CELLS, rows times columns, as many as 250,000 rows of 32 columns held (64 MB). A model is limited by
+/// its cells, not by a column count (2026-12-09, London's ozone: 46 columns over 1,826 days, a spline of time with 35
+/// degrees of freedom and temperature in tenths, refused at 32 though it needs 84,000 cells). Read with the model's own
+/// width as the stride.
+pub const MAX_CELLS: usize = MAX_ROWS * 32;
+/// The widest model: the information matrix and the solver's working arrays are this square, on the stack.
+pub const MAX_COLS: usize = 64;
 const NO_STRATUM: u32 = u32::MAX;
 
-static mut X: [f64; MAX_ROWS * MAX_COLS] = [0.0; MAX_ROWS * MAX_COLS];
+static mut X: [f64; MAX_CELLS] = [0.0; MAX_CELLS];
 static mut Y: [f64; MAX_ROWS] = [0.0; MAX_ROWS];
 static mut OFFSET: [f64; MAX_ROWS] = [0.0; MAX_ROWS];
 // Zero, not NO_STRATUM: `glm_reset` marks every row it uses, and a non-zero start is written into the binary --
@@ -69,7 +75,7 @@ pub const ERR_FAMILY: i32 = -5;
 pub const ERR_NO_INFORMATION: i32 = -6;
 
 fn x_ptr() -> *mut f64 { core::ptr::addr_of_mut!(X) as *mut f64 }
-fn at(row: usize, col: usize) -> f64 { unsafe { *x_ptr().add(row * MAX_COLS + col) } }
+fn at(row: usize, col: usize) -> f64 { unsafe { *x_ptr().add(row * shape().1 + col) } }
 fn y(row: usize) -> f64 { unsafe { *(core::ptr::addr_of!(Y) as *const f64).add(row) } }
 fn offset(row: usize) -> f64 { unsafe { *(core::ptr::addr_of!(OFFSET) as *const f64).add(row) } }
 fn stratum(row: usize) -> u32 { unsafe { *(core::ptr::addr_of!(STRATUM) as *const u32).add(row) } }
@@ -82,7 +88,7 @@ fn shape() -> (usize, usize) { unsafe { SHAPE } }
 #[unsafe(no_mangle)]
 pub extern "C" fn glm_reset(rows: u32, cols: u32) -> u32 {
     let (rows, cols) = (rows as usize, cols as usize);
-    if rows == 0 || rows > MAX_ROWS || cols == 0 || cols > MAX_COLS {
+    if rows == 0 || rows > MAX_ROWS || cols == 0 || cols > MAX_COLS || rows * cols > MAX_CELLS {
         unsafe { SHAPE = (0, 0) };
         return 0;
     }
@@ -90,7 +96,7 @@ pub extern "C" fn glm_reset(rows: u32, cols: u32) -> u32 {
         SHAPE = (rows, cols);
         STATS = Stats::empty();
         for r in 0..rows {
-            for c in 0..cols { *x_ptr().add(r * MAX_COLS + c) = 0.0; }
+            for c in 0..cols { *x_ptr().add(r * cols + c) = 0.0; }
             *(core::ptr::addr_of_mut!(Y) as *mut f64).add(r) = 0.0;
             *(core::ptr::addr_of_mut!(OFFSET) as *mut f64).add(r) = 0.0;
             *(core::ptr::addr_of_mut!(STRATUM) as *mut u32).add(r) = NO_STRATUM;
@@ -105,16 +111,18 @@ pub extern "C" fn glm_set_x(row: u32, col: u32, value: f64) -> u32 {
     let (rows, cols) = shape();
     let (row, col) = (row as usize, col as usize);
     if row >= rows || col >= cols || !value.is_finite() { return 0; }
-    unsafe { *x_ptr().add(row * MAX_COLS + col) = value };
+    unsafe { *x_ptr().add(row * cols + col) = value };
     1
 }
 
-/// One row's outcome, offset (zero for none) and stratum (`u32::MAX` for none).
+/// One row's outcome, offset (zero for none) and stratum (`u32::MAX` for none). An outcome below zero is held: a
+/// linear model's outcome can be one (a temperature below 0 °C), and a count model refuses it when fitted. Refused
+/// here, it was left at zero while the caller fitted on (2026-12-09).
 #[unsafe(no_mangle)]
 pub extern "C" fn glm_set_row(row: u32, outcome: f64, row_offset: f64, row_stratum: u32) -> u32 {
     let (rows, _) = shape();
     let row = row as usize;
-    if row >= rows || !outcome.is_finite() || outcome < 0.0 || !row_offset.is_finite() { return 0; }
+    if row >= rows || !outcome.is_finite() || !row_offset.is_finite() { return 0; }
     unsafe {
         *(core::ptr::addr_of_mut!(Y) as *mut f64).add(row) = outcome;
         *(core::ptr::addr_of_mut!(OFFSET) as *mut f64).add(row) = row_offset;
@@ -414,7 +422,10 @@ pub extern "C" fn glm_fit(family: u32, stratified: u32, max_iter: u32, tol: f64)
     unsafe { STATS = Stats::empty() };
     if n == 0 || p == 0 { return ERR_SHAPE; }
     if family != BINOMIAL && family != POISSON && family != GAUSSIAN { return ERR_FAMILY; }
-    for i in 0..n { if family == BINOMIAL && y(i) != 0.0 && y(i) != 1.0 { return ERR_DATA; } }
+    for i in 0..n {
+        if family == BINOMIAL && y(i) != 0.0 && y(i) != 1.0 { return ERR_DATA; }
+        if family == POISSON && y(i) < 0.0 { return ERR_DATA; }
+    }
     let tol = if tol > 0.0 && tol.is_finite() { tol } else { 1e-10 };
     let max_iter = if max_iter == 0 { 100 } else { max_iter };
     if stratified != 0 {
@@ -522,6 +533,43 @@ mod tests {
             for (j, v) in xs.iter().enumerate() { assert_eq!(glm_set_x(i as u32, j as u32, *v), 1); }
             assert_eq!(glm_set_row(i as u32, *yv, *off, *s), 1);
         }
+    }
+
+    /// A LINEAR OUTCOME BELOW ZERO (2026-12-09): held, not refused. The six rows above, ten lower: the slope is the same and
+    /// the intercept ten less. Refused, each such row was left at zero and fitted on.
+    #[test]
+    fn a_linear_outcome_below_zero_is_fitted() {
+        let _lock = GLM_TEST_LOCK.lock().unwrap();
+        let ys = [-9.0, -7.0, -8.0, -5.0, -6.0, -4.0];
+        let xs: Vec<[f64; 2]> = (1..=6).map(|x| [1.0, x as f64]).collect();
+        let rows: Vec<(f64, &[f64], f64, u32)> = ys.iter().zip(&xs).map(|(y, x)| (*y, &x[..], 0.0, NO_STRATUM)).collect();
+        load(&rows);
+        assert_eq!(glm_fit(GAUSSIAN, 0, 0, 0.0), 0);
+        assert!((glm_coefficient(0) - (0.3999999999999988 - 10.0)).abs() < 1e-9);
+        assert!((glm_coefficient(1) - 0.8857142857142862).abs() < 1e-12);
+        // A count below zero is still refused, when the model is fitted.
+        load(&rows);
+        assert_eq!(glm_fit(POISSON, 0, 0, 0.0), ERR_DATA);
+    }
+
+    /// A MODEL LIMITED BY ITS CELLS, NOT ITS COLUMNS (2026-12-09, London's ozone): 46 columns over 1,826 rows is
+    /// held; 65 columns, or more cells than the buffer, is not.
+    #[test]
+    fn a_model_of_forty_six_columns_is_fitted() {
+        let _lock = GLM_TEST_LOCK.lock().unwrap();
+        let (n, p) = (1826usize, 46usize);
+        assert_eq!(glm_reset(n as u32, p as u32), 1);
+        for i in 0..n {
+            for j in 0..p {
+                let v = if j == 0 { 1.0 } else if (i + j) % p == 0 { 1.0 } else { 0.0 } + if j == 1 { i as f64 / n as f64 } else { 0.0 };
+                assert_eq!(glm_set_x(i as u32, j as u32, v), 1);
+            }
+            assert_eq!(glm_set_row(i as u32, (3 + (i * 7) % 11) as f64, 0.0, NO_STRATUM), 1);
+        }
+        assert_eq!(glm_fit(POISSON, 0, 0, 0.0), 0);
+        assert!(glm_coefficient(45).is_finite());
+        assert_eq!(glm_reset(100, 65), 0);
+        assert_eq!(glm_reset(MAX_ROWS as u32, 33), 0);
     }
 
     /// Linear regression is ordinary least squares: statsmodels 0.15.0's OLS on the same six rows gives these.

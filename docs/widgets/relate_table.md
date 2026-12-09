@@ -227,6 +227,11 @@ brings the ground reading, the second table's value, across.
 
 ## History
 
+### 2026-12-09 · No made-up column to match on (0.18.1)
+
+**Fixed:** on a wide file, the match lists offered the column Fieldwork makes to hold the file's column names. They now
+list the file's own columns.
+
 ### 2026-12-08 · Several columns from the same row (0.18.0)
 
 **And also bring** brings more of the second table's columns from the same matched row, each under its own name, so a country's iso3 and iso2 take one step, not two.

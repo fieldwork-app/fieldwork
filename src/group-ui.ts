@@ -12,10 +12,10 @@ import {dataTableMarkup,wireTablePages} from './data-table-ui.js';
 import {AGGREGATES,groupTable,type Aggregate} from './group-table.js';
 
 type GroupParams=ParamsByType['group_table'];
-export interface GroupDraft {by:string[]; aggregate:Aggregate; excludeMissing:boolean; share:boolean; within:string[]; total:string}
+export interface GroupDraft {by:string[]; aggregate:Aggregate; excludeMissing:boolean; share:boolean; within:string[]; total:string; beside:boolean}
 
 export function groupDraftOf(p:GroupParams):GroupDraft{
-  return {by:[...p.by],aggregate:p.aggregate??'sum',excludeMissing:!!p.excludeMissing,share:!!p.share,within:[...(p.share?.within??[])],total:p.total??''};
+  return {by:[...p.by],aggregate:p.aggregate??'sum',excludeMissing:!!p.excludeMissing,share:!!p.share,within:[...(p.share?.within??[])],total:p.total??'',beside:!!p.beside};
 }
 export function applyGroupDraft(p:GroupParams,draft:GroupDraft):void{
   p.by=[...draft.by];
@@ -24,6 +24,8 @@ export function applyGroupDraft(p:GroupParams,draft:GroupDraft):void{
   if(draft.share&&(draft.aggregate==='sum'||draft.aggregate==='count'))p.share={within:draft.within.filter(w=>draft.by.includes(w))};
   else delete p.share;
   if(draft.total&&draft.aggregate!=='count'&&!draft.by.includes(draft.total))p.total=draft.total;else delete p.total;
+  // EACH ROW KEPT, its group's value beside it (experiment 244). Not with shares, which are one per group.
+  if(draft.beside&&!p.share)p.beside=true;else delete p.beside;
 }
 
 const AGGREGATE_WORDS:Record<Aggregate,string>={sum:'Sum',minimum:'Minimum',maximum:'Maximum',count:'Count rows',mean:'Mean',median:'Median'};
@@ -36,7 +38,8 @@ export function groupSentence(p:GroupParams):string{
   const agg=p.aggregate??'sum';
   const how=agg==='count'?'Counts the rows':p.total?`${verb[agg]} ${p.total} over the rows`:`${verb[agg]} the rows`;
   return `${how} that agree on ${p.by.join(' and ')}${p.excludeMissing&&p.aggregate!=='count'?', excluding empty cells':''}`
-    +(p.share?`, with each group's share ${p.share.within.length?`within ${p.share.within.join(' and ')}`:'of the whole table'}, %`:'')+'.';
+    +(p.share?`, with each group's share ${p.share.within.length?`within ${p.share.within.join(' and ')}`:'of the whole table'}, %`:'')
+    +(p.beside?', and keeps every row with its group\'s value beside it':'')+'.';
 }
 
 export interface GroupConfigView {
@@ -51,8 +54,23 @@ export interface GroupConfigView {
   apply:(draft:GroupDraft)=>void;
 }
 
+/** WHAT THE PICKERS OFFER (the table widgets audit, 2026-12-08): the file's own columns. A wide file's melt key is not a
+ *  column of the file and is not offered to keep; its columns of numbers are offered to total, each by its name, and
+ *  the default totals every one of them apart, as the run does. A table read long offers its value column. */
+export function groupPickers(columns:readonly string[],table?:Pick<DataTable,'keys'|'wide'|'rows'|'valueField'>,valueField?:string):
+  {keep:string[];everyLabel:string;totals:string[]}{
+  const made=table?.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+  const keep=columns.filter(c=>c!==made);
+  if(!made||!table)return {keep,everyLabel:valueField||'The value column',totals:keep};
+  const wide=[...new Set(table.rows.map(r=>String(r.key[made]??'')))].filter(Boolean);
+  return {keep,everyLabel:`Every column of numbers, each apart: ${wide.join(', ')}`,totals:[...wide,...keep]};
+}
+const TOTAL_LABEL:Record<Aggregate,string>={sum:'Column to total',minimum:'Column to take the minimum of',
+  maximum:'Column to take the maximum of',count:'Column to total',mean:'Column to take the mean of',median:'Column to take the median of'};
+
 export function openGroupConfig(view:GroupConfigView,esc:Escape):void{
   let shown:DataTable|undefined;
+  const pickers=groupPickers(view.columns,view.table,view.valueField);
   openConfigDialog<GroupDraft>({
     id:'group-config',widget:'Total within groups',step:view.step,draft:view.initial,
     sections:draft=>{
@@ -61,9 +79,9 @@ export function openGroupConfig(view:GroupConfigView,esc:Escape):void{
         +'columns you keep into one row each. The columns you do not keep are gone from the result.</p>'
         // SHOWN ON A MADE-UP EXAMPLE (experiment 223), with the summary and empty-cell choice made below.
         +'<p><button class="button" id="group-show-me" data-show-me>Show me how it works</button></p>'
-        +(view.columns.length
+        +(pickers.keep.length
           ?`<fieldset id="group-keep" class="field"><legend class="field-label">Key columns to keep</legend>`
-            +view.columns.map(c=>`<label class="check"><input type="checkbox" value="${esc(c)}" data-group-by="${esc(c)}"${draft.by.includes(c)?' checked':''}> ${esc(c)}</label>`).join('')
+            +pickers.keep.map(c=>`<label class="check"><input type="checkbox" value="${esc(c)}" data-group-by="${esc(c)}"${draft.by.includes(c)?' checked':''}> ${esc(c)}</label>`).join('')
             +'</fieldset>'
           :`<div class="field"><label class="field-label" for="group-by">Key columns to keep, one per line</label>`
             +`<textarea id="group-by" rows="3">${esc(draft.by.join('\n'))}</textarea></div>`)
@@ -72,9 +90,9 @@ export function openGroupConfig(view:GroupConfigView,esc:Escape):void{
         +AGGREGATES.map(a=>`<option value="${a}"${draft.aggregate===a?' selected':''}>${AGGREGATE_WORDS[a]}</option>`).join('')+'</select>'
         +`${draft.aggregate==='count'?'<p class="muted">Counts rows, not people.</p>':''}</div>`
         +(draft.aggregate==='count'?''
-          :`<div class="field"><label class="field-label" for="group-total">Column to total</label><select id="group-total">`
-            +`<option value=""${draft.total?'':' selected'}>${esc(view.valueField||'The value column')}</option>`
-            +view.columns.filter(c=>!draft.by.includes(c)).map(c=>`<option value="${esc(c)}"${draft.total===c?' selected':''}>${esc(c)}</option>`).join('')
+          :`<div class="field"><label class="field-label" for="group-total">${TOTAL_LABEL[draft.aggregate]}</label><select id="group-total">`
+            +`<option value=""${draft.total?'':' selected'}>${esc(pickers.everyLabel)}</option>`
+            +pickers.totals.filter(c=>!draft.by.includes(c)).map(c=>`<option value="${esc(c)}"${draft.total===c?' selected':''}>${esc(c)}</option>`).join('')
             +'</select></div>')
         +(draft.aggregate==='count'?''
           :`<label class="check"><input type="checkbox" id="group-exclude-missing"${draft.excludeMissing?' checked':''}> Total what is present, excluding empty cells</label>`)
@@ -84,7 +102,9 @@ export function openGroupConfig(view:GroupConfigView,esc:Escape):void{
               ?`<fieldset id="group-within" class="field"><legend class="field-label">Share within (none ticked: of the whole table)</legend>`
                 +draft.by.map(c=>`<label class="check"><input type="checkbox" value="${esc(c)}" data-group-within="${esc(c)}"${draft.within.includes(c)?' checked':''}> ${esc(c)}</label>`).join('')
                 +'<p class="muted">The groups within each value of a ticked column total 100%. Held to one decimal place.</p></fieldset>':'')
-          :'<p class="muted">A share is offered with Sum and Count rows: a minimum, maximum, mean or median does not add up to a total.</p>');
+          :'<p class="muted">A share is offered with Sum and Count rows: a minimum, maximum, mean or median does not add up to a total.</p>')
+        +(draft.share&&adds?''
+          :`<label class="check"><input type="checkbox" id="group-beside"${draft.beside?' checked':''}> Keep every row, with its group's value beside it</label>`);
       shown=undefined;
       if(!draft.by.length)return {settings,preview:'<p class="muted">Choose the key columns to keep.</p>'};
       if(!view.table)return {settings,preview:'<p class="muted">Run the workflow once the table is connected, and the table these '
@@ -92,13 +112,15 @@ export function openGroupConfig(view:GroupConfigView,esc:Escape):void{
       try{
         const result=groupTable(view.table,{by:draft.by,aggregate:draft.aggregate,
           ...(draft.total&&!draft.by.includes(draft.total)?{total:draft.total}:{}),...(draft.excludeMissing&&draft.aggregate!=='count'?{excludeMissing:true}:{}),
-          ...(draft.share&&adds?{share:{within:draft.within.filter(w=>draft.by.includes(w))}}:{})});
+          ...(draft.share&&adds?{share:{within:draft.within.filter(w=>draft.by.includes(w))}}:{}),
+          ...(draft.beside&&!(draft.share&&adds)?{beside:true}:{})});
         shown=result.table;
         // BEFORE AND AFTER, as Apply ruleset's and Select rows' dialogs show them (2026-11-14: "the two total within
         // groups have no before and after preview"): the rows coming in, then the table these settings make.
         const preview=`<h4>Before: ${esc(view.sourceLabel)}, ${esc(recordsSaid(view.table))}</h4>`
           +`<div class="group-before">${dataTableMarkup(view.table,esc,{pageSize:PREVIEW_ROWS})}</div>`
-          +`<h4>After</h4><p class="select-preview-count">${result.collapsedFrom.toLocaleString()} rows into <strong>${result.groups.toLocaleString()}</strong> groups`
+          +`<h4>After</h4><p class="select-preview-count">${draft.beside&&!(draft.share&&adds)?`Every row kept, ${result.table.rows.length.toLocaleString()}, with the value of its group of <strong>${result.groups.toLocaleString()}</strong> beside it`
+            :`${result.collapsedFrom.toLocaleString()} rows into <strong>${result.groups.toLocaleString()}</strong> groups`}`
           +`${result.shares?`, each with its ${esc(result.shares.name)}`:''}.</p>`
           +`<div class="group-preview">${dataTableMarkup(result.table,esc,{pageSize:PREVIEW_ROWS})}</div>`;
         const decisions=result.gaps.length&&!result.excluded
@@ -128,6 +150,8 @@ export function openGroupConfig(view:GroupConfigView,esc:Escape):void{
         draft.total=(e.target as HTMLSelectElement).value;redraw();});
       root.querySelector<HTMLInputElement>('#group-exclude-missing')?.addEventListener('change',e=>{
         draft.excludeMissing=(e.target as HTMLInputElement).checked;redraw();});
+      root.querySelector<HTMLInputElement>('#group-beside')?.addEventListener('change',e=>{
+        draft.beside=(e.target as HTMLInputElement).checked;redraw();});
       root.querySelector<HTMLInputElement>('#group-share')?.addEventListener('change',e=>{
         draft.share=(e.target as HTMLInputElement).checked;redraw();});
       root.querySelectorAll<HTMLInputElement>('[data-group-within]').forEach(el=>el.addEventListener('change',()=>{

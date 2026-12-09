@@ -675,7 +675,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      ([the kernel coverage audit](docs/audits/kernel-coverage-audit.md)), beside the regression work. **The table widgets audit**
      ([table-widgets-audit-2026-12-08](docs/audits/table-widgets-audit-2026-12-08.md), at `03bcaf80`; the practitioner,
      2026-12-08: *"The table related widgets audit goes to next batch."*): its findings validated against the code first,
-     as the Apply ruleset audit's were, then fixed, each with a test that fails first.
+     as the Apply ruleset audit's were, then fixed, each with a test that fails first. **Where 0.222 stands, 2026-12-09:**
+     the carryover built (spatial statistics, MeSH, Hagelloch's chains, five gallery examples with our own data, the
+     binomial-normal model checked against metafor); the table widgets audit validated, table-1 to table-13, and its fixes
+     made; London ozone done as a worked example (Regression's per, date spline, groups of equal size, 64 columns);
+     the Brazil dengue example's seventh workflow replays, after two defects it found were fixed. **Open, waiting on the
+     practitioner:** Snow's deaths per house by distance and the trend and sample size steps have no design yet;
+     epi-kernel-1 deferred (it removes no wrong result and risks parity with R); 236's record format and mockup to review;
+     238 asks to download Kraemer's Dryad files (CC0, 7.0 MB) and what to build.
   10. **0.223, proposed 2026-12-08, not yet ordered by the practitioner: a genomic epidemiology worked example with
      existing widgets** ([the research note](docs/research/genomic_epidemiology_worked_example.md); the practitioner,
      2026-12-08: *"Are there open data sets to create genomic epidemiology worked examples?"*, *"Are there genomic epi

@@ -370,16 +370,16 @@
    "migrationFrom": []
   },
   "group_table": {
-   "version": "0.10.0",
-   "released": "2026-12-08",
+   "version": "0.11.0",
+   "released": "2026-12-09",
    "changes": [
     {
-     "kind": "changed",
-     "description": "A total by one column declares that column its primary key; a total by several declares none, since Chart reads a declared key with a two-valued column as a paired design. Either way the input's primary, secondary and alternate keys are dropped, so a step keeping the rows (Relate) is read as one row per group."
+     "kind": "added",
+     "description": "Every row kept, with its group's value beside it (experiment 244): a column named for the aggregate, such as 'mean of cases within region', read as a number in the table's unit. A group whose value is unknown gives its rows an empty cell. Not with shares."
     },
     {
-     "kind": "changed",
-     "description": "A column whose unit was accepted is totalled from cells such as \"4 hours\"; a value in another unit is not read, its group totals to nothing known, and the sentence counts those values by unit."
+     "kind": "fixed",
+     "description": "On a wide file, Configure offered the column the melt makes, which names the file's columns, as a key column to keep and as the column to total, and did not offer the file's own columns of numbers (the table widgets audit, 2026-12-08). It now offers the file's columns: each column of numbers can be totalled alone, and the default totals every one apart, as the run does. The column picker is named for the aggregate chosen, such as 'Column to take the mean of'."
     }
    ],
    "breaking": false,
@@ -398,12 +398,12 @@
    "migrationFrom": []
   },
   "join_table_to_area": {
-   "version": "0.9.1",
-   "released": "2026-12-02",
+   "version": "0.9.2",
+   "released": "2026-12-09",
    "changes": [
     {
      "kind": "fixed",
-     "description": "An outside review of 0.203 to 0.210 (2026-12-02): with no key column named, the column is found on one column of a wide file, the one the join maps or the file's first, as Configure finds it; the run had read every column of the melted file and refused it as finer than the study area."
+     "description": "Before said 'The first 1,000 of N rows' from a wide file's melted rows, so a file of 400 records read as 1,200 rows, of which 1,000 shown. It now counts records, and says so only where records are left out of the view (the table widgets audit, 2026-12-08)."
     }
    ],
    "breaking": false,
@@ -627,12 +627,12 @@
    "migrationFrom": []
   },
   "rate": {
-   "version": "0.8.0",
-   "released": "2026-12-08",
+   "version": "0.8.1",
+   "released": "2026-12-09",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The rate table's key column is named after the column grouped by (month, not group), 'age band' for bands and 'all' with no grouping (the practitioner, 2026-12-08). A saved workflow whose next step read group reads the new name when it is opened: Relate on the side Rate feeds, Join a table to the study area in its key, and any step whose other inputs are only a design or a study area, on a setting naming group exactly, in a list or not; a label, a note or a value reading group is left as written."
+     "kind": "fixed",
+     "description": "The Inspector's sentence said a wide file was 'a table with one row per measure'. It now says the table has both numbers on each row, as the file does (the table widgets audit, 2026-12-08)."
     }
    ],
    "breaking": false,
@@ -687,12 +687,12 @@
    "migrationFrom": []
   },
   "relate_table": {
-   "version": "0.18.0",
-   "released": "2026-12-08",
+   "version": "0.18.1",
+   "released": "2026-12-09",
    "changes": [
     {
-     "kind": "added",
-     "description": "And also bring: more of the second table's columns, from the same matched row, each under its own name. A key whose rows disagree on one of them is refused naming the column, unless one row per match is kept."
+     "kind": "fixed",
+     "description": "Matched on, The same in the second table, And also matched on and the date columns no longer offer a wide file's melt column, which names the file's columns and holds no values to match (the table widgets audit, 2026-12-08)."
     }
    ],
    "breaking": false,
@@ -712,40 +712,40 @@
    "migrationFrom": []
   },
   "sample_raster": {
-   "version": "0.11.1",
-   "released": "2026-12-04",
+   "version": "0.11.2",
+   "released": "2026-12-09",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Under \"all cells\" every cell with a value counts, so a file's quality layer is no longer opened. Over 48 files that is 96 files opened rather than 144, and the table is the same."
+     "kind": "fixed",
+     "description": "A satellite sample's value column, its product layer's column (LST_Day_1km, elevation_m), is known before a run, so a step after a median or a Relate offers it. Found 2026-12-09 replaying Brazil's seventh workflow: Regression offered every column but LST_Day_1km."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "append_rows": {
-   "version": "0.7.2",
-   "released": "2026-12-04",
+   "version": "0.8.0",
+   "released": "2026-12-09",
    "changes": [
     {
+     "kind": "fixed",
+     "description": "Two wide files stacked gave a long table, and every step after read it as one: the stack now stays wide, one record per row of each file (the table widgets audit, 2026-12-08)."
+    },
+    {
      "kind": "changed",
-     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
+     "description": "The Columns grid lists each file's own columns, its columns of numbers among them, and never the column the melt makes; a column of numbers can be stacked under another table's name for it. A new key numbers each record once, not each of its values."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "select_rows": {
-   "version": "0.7.0",
-   "released": "2026-12-08",
+   "version": "0.8.0",
+   "released": "2026-12-09",
    "changes": [
     {
      "kind": "added",
-     "description": "A column whose cells each list several values, with a separator between them: given the separator, each value in a cell is offered and matched on its own, so ticking one person keeps every task assigned to them, alone or with others."
-    },
-    {
-     "kind": "fixed",
-     "description": "A range ending on a day includes a date and time on that day, such as 2025-08-20T15:00 in a range to 2025-08-20 (found by the review of 0.221)."
+     "description": "The first rows by a number in a column (experiment 244): the n largest or smallest, in the whole table or in each value of a chosen column, rows tied for the last place all kept, a row with no number left out and counted. With 1 and a column, the largest in each group."
     }
    ],
    "breaking": false,
@@ -1003,6 +1003,18 @@
     {
      "kind": "added",
      "description": "Gives: the estimates table, or each row of the input with its fitted value and residual, for testing what the model leaves unexplained (for example with Spatial autocorrelation)."
+    },
+    {
+     "kind": "fixed",
+     "description": "The rows with their fitted values and residuals were marked wide without the subject keys every wide table carries, so Join a table to the study area's Configure… failed to open on them (found 2026-12-09 replaying the dengue example's seventh workflow)."
+    },
+    {
+     "kind": "added",
+     "description": "A numeric exposure's ratio per so many units (per 10 µg/m³); a spline's degrees of freedom chosen in Configure, and a column of dates read as days for it; a column entered as groups of equal size, cut at its quantiles as R's cut(x, quantile(x)) cuts it. A model can have 64 columns over at most 8,000,000 values, where it had 32 columns. With these, London's ozone (Bhaskaran and others 2013) is fitted as the paper fitted it."
+    },
+    {
+     "kind": "fixed",
+     "description": "A linear model's outcome below zero was refused by the kernel row by row, unseen, and the row fitted as zero. It is now held; a count below zero is refused when a Poisson model is fitted, and any value the kernel refuses is said."
     }
    ],
    "breaking": false,
@@ -1069,12 +1081,12 @@
    "migrationFrom": []
   },
   "detect_unusual_counts": {
-   "version": "0.4.2",
-   "released": "2026-12-04",
+   "version": "0.4.3",
+   "released": "2026-12-09",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
+     "kind": "fixed",
+     "description": "Before counted a wide file's melted rows, one per record per column, above a table drawn one row per record. It now counts the records (the table widgets audit, 2026-12-08)."
     }
    ],
    "breaking": false,
@@ -1105,36 +1117,24 @@
    "migrationFrom": []
   },
   "find_literature_for_terms": {
-   "version": "0.6.0",
-   "released": "2026-12-07",
+   "version": "0.7.0",
+   "released": "2026-12-08",
    "changes": [
     {
      "kind": "added",
-     "description": "PubMed is a fourth source, searched through NCBI's E-utilities as PubMed Central is: the IDs, then their summaries. A work keeps its PMID, its DOI from its article IDs or its elocationid, its PubMed Central ID where there is a copy there, and PubMed's publication types as its work type. PubMed's open-access filter, journal field and preprint type are its own spellings, each checked against what PubMed said it searched."
-    },
-    {
-     "kind": "added",
-     "description": "An NCBI key in Credentials (provider ncbi, https://eutils.ncbi.nlm.nih.gov) is used for PubMed and PubMed Central, summaries included, in the address as NCBI requires, and never in the request kept. With it the pause between requests is 110 ms rather than 350 ms. A keyed request NCBI does not answer is named as a key to check. Credentials checks the key against einfo, without and then with it."
-    },
-    {
-     "kind": "fixed",
-     "description": "The configuration note named Semantic Scholar, which left on 2026-11-30, and not PubMed Central."
-    },
-    {
-     "kind": "fixed",
-     "description": "PubMed lists 9,999 works of a search and is not asked for more; a DOI read from PubMed's elocationid leaves the sentence's full stop; a refused page of a list says how many works were listed before it; a workflow naming another source is told PubMed is searched too (found in review of 0.220)."
+     "description": "Column holding the MeSH heading: each concept's MeSH headings searched beside its free-text terms, as [mh] in PubMed and PubMed Central and as KW: in Europe PMC; OpenAlex, Google Scholar and the hand-searched sources are told they get the free text only. A concept with a heading and no free-text term is refused, since OpenAlex and works not yet indexed would lose it."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "map_terms_to_vocabulary": {
-   "version": "0.1.2",
-   "released": "2026-12-04",
+   "version": "0.2.0",
+   "released": "2026-12-08",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
+     "kind": "added",
+     "description": "Also add the MeSH heading: each chosen entity's MeSH descriptor, from Wikidata's P486, named as NLM's record names it, read in Configure… when the entity is chosen and never by a run; an empty heading is said to mean Wikidata records none."
     }
    ],
    "breaking": false,
@@ -1213,12 +1213,16 @@
    "migrationFrom": []
   },
   "pool_estimates": {
-   "version": "0.1.0",
-   "released": "2026-12-08",
+   "version": "0.2.0",
+   "released": "2026-12-09",
    "changes": [
     {
      "kind": "added",
-     "description": "Added (experiment 245). Pools proportions across studies on the logit scale with random effects: the between-study variance by Paule-Mandel or DerSimonian-Laird, the interval by the modified Hartung-Knapp, never narrower than the normal one, or the normal distribution, and a prediction interval from three studies. A study with no events or all events has 0.5 added to its events and non-events. Gives each study's proportion, interval and weight, I² and Cochran's Q, and, when a column groups the studies, a pool for each group and Q between them."
+     "description": "The binomial-normal model (experiment 245): each study's events binomial on its own logit, the logits normal about the pooled one, by maximum likelihood with adaptive Gauss-Hermite quadrature; no correction at zero; the standard error from the full Hessian in the pooled logit and tau²; the interval and prediction interval on the normal or on t with k - 1; I² from the typical within-study variance; heterogeneity by the likelihood ratio test. Checked against metafor 4.8.0's rma.glmm and scipy (lab check 65)."
+    },
+    {
+     "kind": "added",
+     "description": "A study left out of a pool, and a study named twice in one, are findings on the result's Data quality."
     }
    ],
    "breaking": false,
@@ -1231,6 +1235,10 @@
     {
      "kind": "fixed",
      "description": "A shuffle equal to the observed statistic counts as at or above it, whatever the rounding. On whole-number values a tie could come out a rounding error below and be lost: one area's p was 0.008 where the exact value is 0.039."
+    },
+    {
+     "kind": "fixed",
+     "description": "Below a step that makes a polygon layer, such as Join a table to the study area, Configure… offers the layer's columns after a run. Before, the last run kept a made layer as a table only where it fed a table port, so the picker stayed empty and the step could not be set up."
     }
    ],
    "breaking": false,

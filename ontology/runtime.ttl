@@ -602,11 +602,15 @@ fw:adjustmentTerm a owl:ObjectProperty; rdfs:label "adjustment term"; rdfs:domai
   rdfs:comment "One column the estimate is adjusted for, and how it entered the model.".
 fw:termAttribute a owl:DatatypeProperty; rdfs:label "term attribute"; rdfs:range xsd:string.
 fw:termEntry a owl:DatatypeProperty; rdfs:label "term entry"; rdfs:range xsd:string;
-  rdfs:comment "numeric, categorical or spline. The same column entered two ways is two different models.".
+  rdfs:comment "numeric, categorical, spline or quantiles. The same column entered two ways is two different models.".
 fw:termReference a owl:DatatypeProperty; rdfs:label "term reference"; rdfs:range xsd:string;
   rdfs:comment "For a categorical term, the category every other is compared with.".
 fw:termDegreesOfFreedom a owl:DatatypeProperty; rdfs:label "term degrees of freedom"; rdfs:range xsd:integer;
   rdfs:comment "For a spline term, how many columns it was given.".
+fw:termGroupCount a owl:DatatypeProperty; rdfs:label "term group count"; rdfs:range xsd:integer;
+  rdfs:comment "For a quantiles term, how many groups of about equal size the column was cut into, at its quantiles over the rows used; the first group is the reference.".
+fw:termPerUnits a owl:DatatypeProperty; rdfs:label "term per units"; rdfs:range xsd:double;
+  rdfs:comment "For a numeric exposure, how many of the column's units its estimate is given per: 10 for a rate ratio per 10 µg/m³.".
 # ONE DOMAIN, A UNION (Copilot's review of PR #16): declared once for regressions and again for two-by-twos, the two
 # domains made an RDFS reasoner type each as both.
 fw:stratumAttribute a owl:DatatypeProperty; rdfs:label "stratum attribute";
@@ -815,7 +819,11 @@ fw:poolingScale a owl:DatatypeProperty; rdfs:domain fw:PoolingComputation; rdfs:
   fw:implementationStatus "implemented".
 fw:tau2Estimator a owl:DatatypeProperty; rdfs:domain fw:PoolingComputation; rdfs:range xsd:string;
   rdfs:label "Estimator of the between-study variance";
-  rdfs:comment "Paule-Mandel or DerSimonian-Laird.";
+  rdfs:comment "Paule-Mandel or DerSimonian-Laird, or maximum likelihood under the binomial-normal model.";
+  fw:implementationStatus "implemented".
+fw:poolingModel a owl:DatatypeProperty; rdfs:domain fw:PoolingComputation; rdfs:range xsd:string;
+  rdfs:label "Model the proportions were pooled by";
+  rdfs:comment "binomial-normal: each study's events binomial on its own logit, the logits normal about the pooled one, by maximum likelihood. Absent: the logit with inverse-variance weights.";
   fw:implementationStatus "implemented".
 fw:excludedStudyCount a owl:DatatypeProperty; rdfs:domain fw:PoolingResult; rdfs:range xsd:integer;
   rdfs:label "Studies left out"; fw:implementationStatus "implemented".
@@ -840,12 +848,18 @@ fw:predictionUpper a owl:DatatypeProperty; rdfs:domain fw:PooledGroup; rdfs:rang
 fw:betweenStudyVariance a owl:DatatypeProperty; rdfs:domain fw:PooledGroup; rdfs:range xsd:double;
   rdfs:label "Between-study variance (tau squared), on the logit scale"; fw:implementationStatus "implemented".
 fw:iSquared a owl:DatatypeProperty; rdfs:domain fw:PooledGroup; rdfs:range xsd:double;
-  rdfs:label "I squared"; rdfs:comment "The share of the spread between studies beyond what chance gives: max(0, (Q - df) / Q).";
+  rdfs:label "I squared"; rdfs:comment "The share of the spread between studies beyond what chance gives: max(0, (Q - df) / Q); under the binomial-normal model, tau squared over tau squared and the typical within-study variance.";
   fw:implementationStatus "implemented".
 fw:cochranQ a owl:DatatypeProperty; rdfs:domain fw:PooledGroup; rdfs:range xsd:double;
   rdfs:label "Cochran's Q"; fw:implementationStatus "implemented".
 fw:cochranQp a owl:DatatypeProperty; rdfs:domain fw:PooledGroup; rdfs:range xsd:double;
   rdfs:label "p value of Cochran's Q"; fw:implementationStatus "implemented".
+fw:likelihoodRatioHeterogeneity a owl:DatatypeProperty; rdfs:domain fw:PooledGroup; rdfs:range xsd:double;
+  rdfs:label "Likelihood ratio test of heterogeneity";
+  rdfs:comment "Each study its own proportion against one proportion for all, on k - 1 degrees of freedom (binomial-normal model).";
+  fw:implementationStatus "implemented".
+fw:likelihoodRatioHeterogeneityP a owl:DatatypeProperty; rdfs:domain fw:PooledGroup; rdfs:range xsd:double;
+  rdfs:label "p value of the likelihood ratio test of heterogeneity"; fw:implementationStatus "implemented".
 fw:studyLabel a owl:DatatypeProperty; rdfs:domain fw:PooledStudy; rdfs:range xsd:string;
   rdfs:label "Study"; fw:implementationStatus "implemented".
 fw:eventsCount a owl:DatatypeProperty; rdfs:domain fw:PooledStudy; rdfs:range xsd:integer;

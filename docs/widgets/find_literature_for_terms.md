@@ -74,6 +74,14 @@ The full text of each work where the source holds it; titles and abstracts if yo
 it searches each citation, its abstract and its subject headings. PubMed and PubMed Central also search the MeSH heading
 for each term, and keep what they searched with the search.
 
+### MeSH headings beside the free text
+
+Give the terms table a column holding each term's MeSH heading, and choose it as **Column holding the MeSH heading**.
+**Map a column's terms to a vocabulary** can add one. PubMed and PubMed Central search each heading, and the headings
+under it; Europe PMC searches it as a keyword. OpenAlex, Google Scholar and the hand-searched sources do not index by
+MeSH, so they get the free text only, and the query shown says so. Works not yet indexed, and preprints, have no
+headings, so the free-text terms stay. A concept needs at least one free-text term.
+
 ### A work you found by hand
 
 Under the works found, type its DOI, choose where you found it, and press **Look up**. Crossref's record of it is shown:
@@ -92,6 +100,11 @@ OpenAlex gives 10,000 works without a key, and PubMed and PubMed Central each li
 by two sources are kept twice, since nothing else reliably says they are the same.
 
 ## History
+
+### 2026-12-08 · MeSH headings beside the free text (0.7.0)
+
+A column of MeSH headings can be chosen. PubMed and PubMed Central search each heading and those under it, Europe PMC
+searches it as a keyword, and the other sources are told they get the free text only.
 
 ### 2026-12-07 · PubMed, and an NCBI key (0.6.0)
 

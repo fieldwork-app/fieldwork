@@ -218,6 +218,11 @@ dengue and New York ozone read satellite files with it.
 
 ## History
 
+### 2026-12-09 · The column it fills is known before a run (0.11.2)
+
+A satellite sample names the column it fills, such as `LST_Day_1km`, before the workflow runs, so a step after it
+offers that column straight away. Regression after a median and a Relate had offered every column but this one.
+
 ### 2026-12-04 · The quality file is opened only when a rule reads it (0.11.1)
 
 Under "all cells" every cell with a value counts, so a file's quality layer is no longer opened, and the table is the same.

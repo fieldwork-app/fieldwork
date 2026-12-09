@@ -109,7 +109,14 @@ export interface GroupRequest {
    *  cell that is not a number is refused, because a median of words is not a number. The result's values are named
    *  after it, and carry no unit: the unit the table declares is its value column's. */
   total?:string;
+  /** EVERY ROW KEPT, WITH ITS GROUP'S VALUE BESIDE IT (the chart gallery's joinaggregate, experiment 244; the
+   *  practitioner, 2026-12-09). The rows are the input's, and a key column named by `besideName` holds the aggregate
+   *  of the row's group, read as a number in the table's unit. Not with shares, which are already one per group. */
+  beside?:boolean;
 }
+/** The column that holds a group's value beside each row: "mean of cases within region", "rows within region". */
+export const besideName=(aggregate:Aggregate,value:string,by:readonly string[])=>
+  `${aggregate==='count'?'rows':`${aggregate} of ${value}`} ${by.length?`within ${by.join(' and ')}`:'over all rows'}`;
 /** THE KEY THAT TELLS A COUNT FROM ITS SHARE, in a table that carries both (experiment 191). */
 export const SHARE_MEASURE='statistic';
 /** The share's name in that key, which says what it is a share of. */
@@ -157,11 +164,22 @@ function ownRows<T extends {primaryKey?:string[];secondaryKeys?:string[];alterna
   return {...rest,...(by.length===1?{primaryKey:[...by]}:{})};
 }
 export function groupTable(table:DataTable,request:GroupRequest):GroupResult {
+  if(request.beside)return besideRows(table,request);
   // A WIDE FILE'S COLUMNS ARE TOTALLED EACH ON ITS OWN (the practitioner, 2026-11-29, group C of the pickers): grouped
   // by its subject alone, a melted table added total, male and female into one number. The melt's key joins the
   // groups, so the result stays wide, a column per measure. A count counts records: one column's rows, never one row
   // per record per column.
-  const made=table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+  let made=table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+  // ONE OF A WIDE FILE'S COLUMNS, CHOSEN TO TOTAL (the table widgets audit, 2026-12-08): its rows alone, read as a
+  // table of that column. The other columns are not totalled, as a column not chosen is not on a long table.
+  if(made&&request.total&&!table.keys.includes(request.total)&&(request.aggregate??'sum')!=='count'){
+    const column=request.total,measureKey=made,kept=table.rows.filter(r=>String(r.key[measureKey]??'')===column);
+    if(!kept.length)throw new Error(`This table has no "${column}" column to total.`);
+    const {wide:_wide,...rest}=table,{total:_total,...asked}=request;
+    table={...rest,keys:table.keys.filter(k=>k!==measureKey),valueField:column,rowCount:kept.length,
+      rows:kept.map(r=>{const {[measureKey]:_m,...key}=r.key;return {...r,key};})};
+    request=asked;made=undefined;
+  }
   const records=made?wideRecords(table)?.records.length:undefined;
   if(made&&!request.total&&!request.by.map(n=>n.trim()).includes(made)){
     if((request.aggregate??'sum')==='count'){
@@ -200,6 +218,28 @@ export function groupTable(table:DataTable,request:GroupRequest):GroupResult {
     ?{...r,key:{...r.key,[SHARE_MEASURE]:asked}}:r)},...(shared.shares?{shares:{...shared.shares,within:[...request.share!.within],name:asked}}:{})}:shared;
   return {...result,...(otherUnits?{otherUnits}:{}),...keyFindings(table,request.by.map(n=>n.trim()).filter(Boolean))};
 }
+/** EACH ROW WITH ITS GROUP'S VALUE: the groups totalled as usual, then each input row given its group's. A group whose
+ *  value is unknown, because it held an empty cell, gives its rows an empty cell, never a number made up. */
+function besideRows(table:DataTable,request:GroupRequest):GroupResult{
+  if(request.share)throw new Error('Shares are one per group, so they are not put beside each row. Untick shares, or keep one row per group.');
+  const by=request.by.map(n=>n.trim()).filter(Boolean);
+  // NO COLUMN CHOSEN: one group, the whole table (the gallery's difference from the mean). Grouped by a column holding
+  // one value for every row, then that column dropped.
+  const ALL='\u0000all';
+  const grouped=by.length?groupTable(table,{...request,beside:false})
+    :groupTable({...table,keys:[...table.keys,ALL],rows:table.rows.map(r=>({...r,key:{...r.key,[ALL]:''}}))},{...request,by:[ALL],beside:false});
+  const made=table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+  const join=made&&grouped.table.keys.includes(made)&&!by.includes(made)?[...by,made]:by.length?by:[ALL];
+  const valueOf=new Map(grouped.table.rows.map(r=>[join.map(k=>r.key[k]??'').join('\u0000'),r.value]));
+  const aggregate=request.aggregate??'sum',name=besideName(aggregate,request.total||table.valueField||'value',by);
+  if(table.keys.includes(name))throw new Error(`The table already has a column "${name}".`);
+  const rows=table.rows.map(row=>{const v=valueOf.get(join.map(k=>k===ALL?'':row.key[k]??'').join('\u0000'));
+    return {...row,key:{...row.key,[name]:v===null||v===undefined?'':String(v)}};});
+  const unit=aggregate==='count'?'rows':request.total?'':table.unit??'';
+  return {...grouped,table:{...table,keys:[...table.keys,name],rows,numericKeys:{...(table.numericKeys??{}),[name]:unit}},
+    groups:grouped.groups,collapsedFrom:table.rows.length};
+}
+
 /** What the key columns hold that a total hides: blank keys, and names that differ only in capitals or spaces. */
 export function keyFindings(table:DataTable,by:readonly string[]):Pick<GroupResult,'blankKeys'|'nearKeys'>{
   const blank=table.rows.filter(r=>by.some(k=>(r.key[k]??'').trim()===''));

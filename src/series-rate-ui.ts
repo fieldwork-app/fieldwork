@@ -24,11 +24,13 @@ export interface SeriesRateKit extends StepKit {
 }
 
 /** RATE'S ONE SENTENCE (experiment 186). */
-export function rateSentence(p:import('./types.js').ParamsByType['rate']):string{
+/** `wideFile`: the table arriving was read from a wide file, which is held melted (one row per measure) but has both numbers
+ *  on each of its rows as the practitioner sees it (the table widgets audit, 2026-12-08). */
+export function rateSentence(p:import('./types.js').ParamsByType['rate'],wideFile=false):string{
   if(!p.numeratorField||!p.denominatorField)return 'Not set up yet: choose what is counted and the population at risk, in Configure…';
   return `Divides ${p.numeratorField} by ${p.denominatorField} (${p.denominatorUnit}), per ${p.multiplier.toLocaleString()}`
     +`${p.groupBy?`, by ${p.groupBy}`:''}, as a ${p.rateKind}${p.interval&&p.rateKind==='proportion'?' with its 95% interval':''}`
-    +`${p.source==='table'?`, from a table with ${p.tableForm==='wide'?'both numbers on each row':'one row per measure'}`:''}.`;
+    +`${p.source==='table'?`, from a table with ${p.tableForm==='wide'||wideFile?'both numbers on each row':'one row per measure'}`:''}.`;
 }
 
 /** WHAT CASES BY PERIOD COUNTS, in one sentence (experiment 186). */
@@ -271,7 +273,7 @@ const result=(kit:SeriesRateKit,id:string,ran:string)=>{const why=kit.unfinished
 export const rateInspector:OwnInspector<'rate'>={
   markup:(n,kit)=>{const k=kit as SeriesRateKit,p=n.params;
     return kit.section('Label',kit.name('rate-label',p.label||k.title('rate')))+kit.section('Inputs',kit.inputs(n))
-      +kit.section('Settings',`<p class="standard-sentence">${kit.esc(rateSentence(p))}</p>`+configure)
+      +kit.section('Settings',`<p class="standard-sentence">${kit.esc(rateSentence(p,p.source==='table'&&!!k.rateColumns(n.id).table?.wide))}</p>`+configure)
       +kit.section('Result',result(k,n.id,k.method(n.id)!==undefined?'Computed in the last run: the rates are in its table.':'Not run yet.'));},
   wire:(n,kit,root)=>{root.querySelector('#configure-step')?.addEventListener('click',()=>openRateConfig(kit as SeriesRateKit,n.id));},
 };

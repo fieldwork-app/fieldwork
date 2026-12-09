@@ -335,15 +335,18 @@ export interface ParamsByType {
   spatial_autocorrelation:{label:string;measure?:'value'|'rate';valueField?:string;eventsField?:string;populationField?:string;
     shuffles?:number;seed?:number};
   pool_estimates:{label:string;studyField?:string;eventsField?:string;totalField?:string;groupBy?:string;
-    estimator?:import('./pool-estimates.js').PoolEstimator;hartungKnapp?:boolean};
+    estimator?:import('./pool-estimates.js').PoolEstimator;hartungKnapp?:boolean;model?:import('./pool-estimates.js').PoolModel};
   select_rows:{label:string;keyColumn:string;values:string[];range?:{from:string;to:string};
     /** Keep every row but those holding one of `values` (experiment 182). */ leaveOut?:boolean;
     /** Each cell of `keyColumn` lists several values with this between them; a row matches when any one does. */
-    separator?:string};
+    separator?:string;
+    /** THE FIRST n BY A VALUE (experiment 244, 2026-12-09): set, it is what the step keeps, and the values and range are
+     *  not read. See `FirstRequest`. */
+    first?:import('./select-rows.js').FirstRequest};
   /** Logistic or Poisson regression over a table's rows (experiment 167). Terms name columns of the table: the row's
    *  key columns and its value field alike. `order` is the column rows are sorted by for HAC errors. */
   regression:{label:string;family:'logistic'|'poisson'|'linear';outcome:string;cases?:string[];controls?:string[];
-    exposure:{column:string;as:'numeric'|'categorical'|'spline';reference?:string;df?:number};
+    exposure:{column:string;as:'numeric'|'categorical'|'spline'|'quantiles';reference?:string;df?:number;groups?:number;per?:number};
     /** ONE MODEL PER COLUMN (experiment 185): two or more exposure columns, the first being `exposure.column`, each
      *  entered as `exposure` says and fitted on its own rows. Absent or one column: the single model. */
     exposureColumns?:string[];
@@ -351,7 +354,7 @@ export interface ParamsByType {
     gives?:'estimates'|'rows';
     /** `perModel` (experiment 185): with several exposure columns, this variable FOLLOWS THE SHIFT, and model k is
      *  adjusted for `perModel[k]` in its place; `column` is then `perModel[0]`. */
-    adjust:{column:string;as:'numeric'|'categorical'|'spline';reference?:string;df?:number;perModel?:string[]}[];
+    adjust:{column:string;as:'numeric'|'categorical'|'spline'|'quantiles';reference?:string;df?:number;groups?:number;perModel?:string[]}[];
     /** One strata column, or several taken together (experiment 182). */
     strata?:string|string[];offset?:string;errors:'wald'|'profile'|'overdispersed'|'hac';hacLag?:number;order?:string;level?:number};
   /** DETECT UNUSUAL COUNTS (2026-11-21): a table of counts per period, one series or one per `groupField`, and a method
@@ -488,7 +491,9 @@ export interface ParamsByType {
     /** Each group's share of a total, %, within the kept columns named (experiment 191). */
     share?:{within:string[]};
     /** The column summarised, when not the table's value column: a key column of numbers. */
-    total?:string};
+    total?:string;
+    /** Every row kept, with its group's value beside it (experiment 244, 2026-12-09). See `GroupRequest`. */
+    beside?:boolean};
   two_by_two:{label:string;exposureColumn:string;exposed:string;unexposed:string;outcomeColumn:string;caseValue:string;nonCaseValue:string;level:90|95|99;
     /** Each row is one subject, so a cell is how many rows agree. See `TwoByTwoRequest`. */
     rowsAreSubjects?:boolean;
@@ -634,6 +639,7 @@ export interface ParamsByType {
   /** LITERATURE FOR EACH TERM (experiment 232). The query is the settings; `search` keeps every search a person ran,
    *  with who and when, by digest under `searchRef`. A run reads the last and never searches. */
   find_literature_for_terms:{label:string;conceptColumn:string;termColumn:string;
+    /** Each concept's MeSH headings, searched beside its terms where a source indexes by them (2026-12-08). */ meshColumn?:string;
     exclude?:string[];years?:{from?:number;to?:number};openAccessOnly?:boolean;language?:string;
     scope?:'title-abstract'|'everything';sources:import('./literature-query.js').LiteratureSource[];
     /** Cochrane systematic reviews only (2026-11-30). */ cochraneOnly?:boolean;
@@ -654,7 +660,8 @@ export interface ParamsByType {
     vocabulary?:'wikidata';
     language?:string;linkColumn?:string;
     alsoQid?:boolean;alsoLabel?:boolean;kindFilter?:string;
-    decisions:Record<string,{qid:string;label:string;description?:string;decidedAt:string;ofCandidates:number}|null>};
+    /** Also the MeSH heading Wikidata records for each chosen entity (2026-12-08). */ alsoMesh?:boolean;
+    decisions:Record<string,import('./vocabulary-map.js').WikidataDecision>};
   /** TRAVEL TIME OVER GROUND (experiment 231): minutes to the nearest origin across a friction surface. `attribute`
    *  names the column the minutes are written into; `maxMinutes` stops the walk, where a microplan only cares up to
    *  an hour. There is no speed to set — the surface states what crossing the ground costs, which is why one is used. */

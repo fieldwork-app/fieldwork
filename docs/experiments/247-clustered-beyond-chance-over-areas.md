@@ -170,6 +170,28 @@ reference for local p is now the exact enumeration, written in the lab.
 Agreement shows the arithmetic matches PySAL's and the exact count on these layers. It does not show the method suits a
 real layer, and a published boundary file has not been tried: simplified, its areas may not share vertices.
 
+## The Rio de Janeiro case, 2026-12-08
+
+The question as the practitioner asked it, built as the example's seventh workflow, *Is the ground hotter than its
+height explains, in clusters?*: the sixth workflow's median Terra ground temperature for 2024 and mean Copernicus DEM
+height per municipality, the temperature fitted on height by linear regression (Regression 0.11.0, Gives each row),
+both columns joined to the 92 municipalities from geoBoundaries, and Spatial autocorrelation over each. Run headless
+by `scripts/add_autocorrelation.mjs` in the example, with the satellite files read live.
+
+| Tested | Moran's I | p (999 shuffles) | Labelled at p < 0.05 |
+| --- | --- | --- | --- |
+| Ground temperature | 0.610 (expected −0.011) | ≤ 0.001 | 10 high among high, 17 low among low, 1 low among high |
+| What height leaves (the residual) | 0.348 | ≤ 0.001 | 7 high among high, 4 low among low, 3 high among low, 1 low among high |
+
+The fit: −0.006 °C per metre (95% −0.007 to −0.005), 92 municipalities. About 5 of 92 would be labelled by chance alone
+in each test. **No municipality was an island**: geoBoundaries' outlines for the state share vertices where
+municipalities meet, so the worry that a simplified boundary file would find false islands did not arise here. It may
+elsewhere.
+
+What this shows: height accounts for some of the likeness between neighbours, and not all of it. What it does not
+show: why. The coast, built-up land and vegetation are candidates and are not tested; the ground's temperature is not
+the air's; and a residual of one linear model is only what that model leaves.
+
 ## Decisions
 
 The practitioner, 2026-12-08, offered the choices above:
@@ -185,7 +207,8 @@ The practitioner, 2026-12-08, offered the choices above:
 ## What would close it
 
 The widget passing its admission review, a lab check agreeing with PySAL on the cases above, and the Rio de Janeiro
-example gaining the workflow with its result recorded here.
+example gaining the workflow with its result recorded here. All three met on 2026-12-08: the admission review above,
+check 63 (pending merge as validation-lab PR #10), and the Rio case.
 
 ## What this does not establish
 

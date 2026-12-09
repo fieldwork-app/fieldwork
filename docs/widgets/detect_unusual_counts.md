@@ -66,6 +66,10 @@ years: the weeks read, what the method expects and its upper limit.
 
 ## History
 
+### 2026-12-09 · Before counts records (0.4.3)
+
+**Fixed:** Before counted a wide file's values, one per record per column. It now counts the records shown.
+
 ### 2026-12-04 · Run and view this table, first in Result (0.4.2)
 
 **Run and view this table** is the first thing under Result, the same place on every step that makes a table.

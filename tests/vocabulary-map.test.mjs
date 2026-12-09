@@ -98,3 +98,35 @@ test('narrowing by what the reader is looking for reorders, and hides nothing',(
   assert.deepEqual(narrowCandidates(asRanked,'   ').map(c=>c.qid),asRanked.map(c=>c.qid),
     'no filter leaves Wikidata’s own order alone');
 });
+
+test('the MeSH heading Wikidata records for a chosen entity, named as NLM names it, and said where none is recorded (2026-12-08)',async()=>{
+  const {meshFor}=await import('../build/vocabulary-map.js');
+  const asked=[];
+  const answers={'Q51993':{entities:{Q51993:{claims:{P486:[{mainsnak:{datavalue:{value:'D019142'}}}]}}}},
+    'Q7953':{entities:{Q7953:{claims:{}}}},'D019142':{label:{'@language':'en','@value':'Hemorrhagic Fever, Ebola'}}};
+  const fetchJson=async url=>{asked.push(url);const k=Object.keys(answers).find(k=>url.includes(`ids=${k}`)||url.endsWith(`/${k}.json`));return answers[k];};
+  assert.deepEqual(await meshFor('Q51993',fetchJson),{id:'D019142',label:'Hemorrhagic Fever, Ebola'});
+  assert.equal(await meshFor('Q7953',fetchJson),null);
+  assert.ok(asked.some(u=>u.startsWith('https://id.nlm.nih.gov/mesh/D019142.json')));
+  const t=table(['Ebola','Kano','Lagos']);
+  const r=linkTerms(t,node({column:'lga',alsoMesh:true,decisions:{
+    Ebola:{qid:'Q51993',label:'Ebola',decidedAt:'2026-12-08',ofCandidates:10,mesh:{id:'D019142',label:'Hemorrhagic Fever, Ebola'}},
+    Kano:{qid:'Q7953',label:'Kano',decidedAt:'2026-12-08',ofCandidates:10,mesh:null},
+    Lagos:{qid:'Q8673',label:'Lagos',decidedAt:'2026-12-08',ofCandidates:10}}}),'run','src');
+  assert.deepEqual(r.value.rows.map(x=>x.key.lga_mesh),['Hemorrhagic Fever, Ebola','','']);
+  assert.ok(r.value.keys.includes('lga_mesh'));
+  assert.match(r.receipt.method,/1 of 3 linked terms carry a MeSH heading in lga_mesh/);
+  assert.match(r.receipt.method,/1 was chosen before MeSH headings were asked for/);
+  assert.ok(!linkTerms(t,node({column:'lga',decisions:{}}),'run','src').value.keys.includes('lga_mesh'));
+});
+
+test('a concept\'s MeSH headings come from the column a person names, beside its terms',async()=>{
+  const {termsQuery}=await import('../build/literature-search.js');
+  const t={kind:'data-table',keys:['concept','term','term_mesh'],valueField:'n',rows:[
+    {key:{concept:'disease',term:'Ebola',term_mesh:'Hemorrhagic Fever, Ebola'},value:1},
+    {key:{concept:'disease',term:'Ebola virus disease',term_mesh:'Hemorrhagic Fever, Ebola'},value:1},
+    {key:{concept:'reservoir',term:'bats',term_mesh:''},value:1}],rowCount:3,missingValueCount:0};
+  assert.deepEqual(termsQuery(t,'concept','term','term_mesh'),[
+    {concept:'disease',terms:['Ebola','Ebola virus disease'],mesh:['Hemorrhagic Fever, Ebola']},{concept:'reservoir',terms:['bats']}]);
+  assert.deepEqual(termsQuery(t,'concept','term'),[{concept:'disease',terms:['Ebola','Ebola virus disease']},{concept:'reservoir',terms:['bats']}]);
+});

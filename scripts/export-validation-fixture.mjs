@@ -14,7 +14,7 @@
 //                   | lag-models-brazil-001 | sea-level-heights-manila-001 | chains-hagelloch-001 | tree-hagelloch-001 | links-hagelloch-001 | scan-hagelloch-001 | detect-unusual-counts-001 | qr-links-001 | qr-mark-001 | georef-001 | mers-korea-001 | mers-epi-001
 //                   | population-districts-001 (needs POP_FILES)
 //                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | network-hagelloch-001 | network-literature-001
-//                   | pool-estimates-001 | spatial-autocorrelation-001 | regression-linear-001
+//                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | regression-linear-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {reprojectToCRS84,projectFromCRS84} from '../build/reproject.js';
@@ -2221,6 +2221,39 @@ const builders={
       ...base('pool-estimates-001','pool_estimates','Pool estimates across studies: proportions on the logit scale','src/pool-estimates.ts#poolEstimates; kernel/src/pool.rs'),
       declaredParameters:{level:POOL_LEVEL,scale:'logit',continuity:0.5,
         semantics:'Each study log(e/(n-e)) with variance 1/e+1/(n-e), 0.5 added to events and non-events where e is 0 or n. A study whose events exceed its total, or whose total is 0, left out; a group of one not pooled. Random effects: tau² by Paule-Mandel (the root of Q(tau²)=k-1) or DerSimonian-Laird; the interval by the modified Hartung-Knapp (variance times Q*/(k-1) floored at 1, t on k-1) or normal; the prediction interval t on k-2 times sqrt(tau²+se²), from three studies; I² max(0,(Q-df)/Q). Between groups: the pooled logits weighted by 1/se², Q on G-1. Each study\'s interval is its logit plus or minus z times its standard error.'},
+      source:'Studies made up for this check, written in this builder.',
+      input:{cases},output:{cases:out}},files:{}};
+  },
+  async 'pool-binomial-normal-001'(){
+    // THE BINOMIAL-NORMAL MODEL (2026-12-09, lab check 65, experiment 245): the same made-up studies as check 62, and a
+    // boundary where tau² is 0, pooled by maximum likelihood. The lab holds metafor's figures for each case.
+    const {poolEstimates,POOL_LEVEL}=await import('../build/pool-estimates.js');
+    const rows=list=>list.map(([study,events,total])=>({study,events,total}));
+    const five=rows([['S1',12,100],['S2',3,40],['S3',0,30],['S4',25,150],['S5',8,60]]);
+    const regions=[['A1','east',30,200],['A2','east',41,180],['A3','east',22,240],['A4','east',9,35],
+      ['B1','west',5,120],['B2','west',14,90],['B3','west',60,60],['B4','west',2,75],['B5','west',11,130],
+      ['C1','north',7,50],['X1','east',12,10],['X2','west',4,0]].map(([study,region,events,total])=>({study,region,events,total}));
+    const boundary=rows([['Z1',0,20],['Z2',5,50],['Z3',10,80],['Z4',0,15]]);
+    const same=rows([['I1',20,200],['I2',20,200],['I3',20,200],['I4',20,200]]);
+    const two=rows([['T1',9,80],['T2',30,120]]);
+    const fields={studyField:'study',eventsField:'events',totalField:'total',model:'binomial-normal',estimator:'paule-mandel'};
+    const cases=[
+      ['Five studies, one with no events: normal interval',five,{hartungKnapp:false}],
+      ['Five studies, one with no events: interval on t',five,{hartungKnapp:true}],
+      ['Three regions, one study with all events, two left out, one alone: normal interval',regions,{groupBy:'region',hartungKnapp:false}],
+      ['Four studies, two with no events, no between-study variance: normal interval',boundary,{hartungKnapp:false}],
+      ['Four identical studies: normal interval',same,{hartungKnapp:false}],
+      ['Two studies: interval on t',two,{hartungKnapp:true}],
+    ].map(([name,records,o])=>({name,records,options:{...fields,...o}}));
+    const out=cases.map(c=>{const r=poolEstimates(c.records,c.options);
+      return {name:c.name,excluded:r.excluded,unpooled:r.unpooled,
+        groups:r.groups.map(g=>({label:g.label,logit:g.logit,se:g.seRandom,proportion:g.proportion,lower:g.lower,upper:g.upper,
+          predictionLower:g.predictionLower??null,predictionUpper:g.predictionUpper??null,tau2:g.tau2,i2:g.i2,
+          heterogeneity:g.heterogeneity,lrt:g.q,df:g.df,lrtP:g.qp}))};});
+    return {fixture:{
+      ...base('pool-binomial-normal-001','pool_estimates','Pool estimates across studies: the binomial-normal model','src/pool-estimates.ts#poolEstimates; kernel/src/pool.rs#binomial_normal'),
+      declaredParameters:{level:POOL_LEVEL,scale:'logit',model:'binomial-normal',
+        semantics:'Each study\'s events binomial with probability expit(mu + u), u normal with mean 0 and variance tau², fitted by maximum likelihood over mu and tau ≥ 0; no correction at zero. The standard error of mu from the inverse of the observed information in (mu, tau²), or in mu alone where tau² is 0. The interval mu ± c·se and the prediction interval mu ± c·sqrt(tau² + se²), c the normal quantile or, with hartungKnapp, t on k-1. I² = tau²/(tau² + s²), s² = (k-1)Σw/((Σw)²-Σw²), w = 1/v, v = 1/e+1/(n-e) with 0.5 added to events and non-events where e is 0 or n. Heterogeneity: twice the binomial log likelihood of each study its own proportion less that of one pooled proportion Σe/Σn, on k-1. Studies left out and groups of one as in pool-estimates-001.'},
       source:'Studies made up for this check, written in this builder.',
       input:{cases},output:{cases:out}},files:{}};
   },

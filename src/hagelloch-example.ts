@@ -131,7 +131,8 @@ export function hagellochExample():Workflow{
  *    under "no infector recorded", decided;
  *  - the serial interval, one prodrome date taken from the other, in days;
  *  - the cases counted by `infector` and related back on `case_ID`, the 126 nobody names kept as 0, typed;
- *  - the transmission tree, drawn by Chart.
+ *  - the transmission tree, drawn by Chart;
+ *  - since 0.222, Transmission chains: each child's chain, generation, offspring and chain size.
  *
  *  The unmatched decisions carry the signature of the gap they were made about, computed here from the same file, so
  *  they hold exactly as the practitioner's would. */
@@ -160,6 +161,12 @@ export function hagellochChainsExample():Workflow{
       unmatched:{decision:'keep',label:'0',reason:'A child nobody names as infector infected no one recorded.',
         signature:relateShape(table,counts,countRequest).signature}}},
     {id:'secondary-table',type:'table_output',x:1120,y:300,params:{label:'Secondary cases per child',inputMode:'table'}},
+    // THE CHAINS, BY THE STEP BUILT FOR THEM (the practitioner, 2026-12-06: "Hagelloch also has transmission chains", then
+    // "Add it in next batch"). The steps above predate Transmission chains (2026-11-14, built for MERS) and stay as lab
+    // check 43 holds them; this gives each child its chain, generation, offspring and the size of its chain, and its
+    // offspring is the count the two steps above make by hand.
+    {id:'chains',type:'transmission_chains',x:400,y:1300,params:{label:'Transmission chains',id:'case_ID',parent:'infector',date:'date_of_prodrome'}},
+    {id:'chains-table',type:'table_output',x:760,y:1300,params:{label:'Each child’s chain and generation',inputMode:'table'}},
     {id:'tree',type:'chart_output',x:400,y:560,params:{label:'Who infected whom',figure:'tree',
       tree:{id:'case_ID',parent:'infector',date:'date_of_prodrome'},chartTitle:'Who infected whom, Hagelloch, 1861'}},
     // THE SAME LINKS ON THE MAP (step 4): a line from each infector's house to the case's. 90 of the 184 join two
@@ -186,6 +193,7 @@ export function hagellochChainsExample():Workflow{
     {id:'c-links-map',from:'cases',to:'links-map',port:'points'},{id:'village-links-map',from:'village',to:'links-map',port:'area'},
     {id:'c-net-nodes',from:'cases',to:'network-nodes',port:'records'},{id:'c-net-links',from:'cases',to:'network-links',port:'records'},
     {id:'net-nodes',from:'network-nodes',to:'network',port:'nodes'},{id:'net-links',from:'network-links',to:'network',port:'links'},
+    {id:'c-chains',from:'cases',to:'chains',port:'records'},{id:'chains-out',from:'chains',to:'chains-table',port:'table'},
   ];
   return {schema:'fieldwork/workflow/1',name:'Who infected whom, Hagelloch, 1861',
     exampleId:'hagelloch-chains',nodes,edges} as unknown as Workflow;

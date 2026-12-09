@@ -11,12 +11,16 @@
  *  complete-case default does, and the count is part of the result. */
 import {kernel} from './kernel.js';
 import {wideRecords} from './data-table.js';
-import {exclusionReason,exposureColumnsOf,modelParams} from './regression-sample.js';
+import {exclusionReason,exposureColumnsOf,modelParams,termNumber} from './regression-sample.js';
 export {exposureColumnsOf,modelParams};
 
 export type Family='logistic'|'poisson'|'linear';
-export type TermKind='numeric'|'categorical'|'spline';
+export type TermKind='numeric'|'categorical'|'spline'|'quantiles';
 export interface Term {column:string; as:TermKind; reference?:string; df?:number;
+  /** Quantiles: how many groups (10, tenths). */
+  groups?:number;
+  /** A numeric exposure's ratio per this many units (10: per 10 µg/m³). */
+  per?:number;
   /** One column per model when this adjustment follows the shift (experiment 185); see `modelParams`. */
   perModel?:string[]}
 export interface RegressionSpec {
@@ -144,8 +148,23 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
   for(const [index,term] of terms.entries()){
     const report=index===0||term.as!=='spline';
     if(term.as==='numeric'){
-      columns.push(term.column);owner.push({column:term.column,report});
-      makers.push(row=>[asNumber(row[term.column])]);
+      // PER SO MANY UNITS: the column divided, so its coefficient is the change over that many (Bhaskaran's ozone10).
+      const per=term.per&&term.per>0?term.per:1;
+      columns.push(per===1?term.column:`${term.column} per ${per}`);owner.push({column:term.column,report});
+      makers.push(row=>[termNumber(row[term.column])/per]);
+    }else if(term.as==='quantiles'){
+      // GROUPS OF ABOUT EQUAL SIZE, cut at the quantiles of the rows used, as R's cut(x, quantile(x, 0:g/g),
+      // include.lowest = TRUE) cuts them: each group up to and including its upper break, the lowest including its lower.
+      // The first group is the reference.
+      const groups=Math.max(2,Math.round(term.groups??10));
+      const sorted=used.map(row=>termNumber(row[term.column])).sort((a,b)=>a-b);
+      const breaks=Array.from({length:groups+1},(_,k)=>quantile7(sorted,k/groups));
+      if(new Set(breaks).size!==breaks.length)
+        throw new Error(`${term.column} cannot be cut into ${groups} groups: too many rows share a value, so two cuts fall at the same place. Choose fewer groups.`);
+      const label=(k:number)=>`${k===0?'[':'('}${+breaks[k]!.toPrecision(4)},${+breaks[k+1]!.toPrecision(4)}]`;
+      const groupOf=(x:number)=>{let k=0;while(k<groups-1&&x>breaks[k+1]!)k++;return k;};
+      for(let k=1;k<groups;k++){columns.push(`${term.column}${label(k)}`);owner.push({column:term.column,level:label(k),report});}
+      makers.push(row=>{const g=groupOf(termNumber(row[term.column]));return Array.from({length:groups-1},(_,k)=>g===k+1?1:0);});
     }else if(term.as==='categorical'){
       const levels=[...new Set(used.map(row=>asText(row[term.column])))].sort(collate);
       const reference=term.reference??levels[0]!;
@@ -156,12 +175,14 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
       makers.push(row=>others.map(l=>asText(row[term.column])===l?1:0));
     }else{
       const df=term.df??4;
-      const {basis}=bsBasis(used.map(row=>asNumber(row[term.column])),df);
+      const {basis}=bsBasis(used.map(row=>termNumber(row[term.column])),df);
       for(let k=1;k<=df;k++){columns.push(`bs(${term.column}, df = ${df})${k}`);owner.push({column:term.column,level:`spline ${k}`,report:false});}
-      makers.push(row=>basis(asNumber(row[term.column])));
+      makers.push(row=>basis(termNumber(row[term.column])));
     }
   }
-  if(columns.length>32)throw new Error(`The model has ${columns.length} columns; the kernel fits at most 32.`);
+  // THE KERNEL'S LIMITS (2026-12-09): 64 columns, and 8,000,000 cells, rows times columns.
+  if(columns.length>64)throw new Error(`The model has ${columns.length} columns; the kernel fits at most 64.`);
+  if(used.length*columns.length>8_000_000)throw new Error(`The model has ${columns.length} columns over ${used.length.toLocaleString('en')} rows; the kernel holds at most 8,000,000 values.`);
   // THE DESIGN, built once: a refit for a profile interval reloads it without one column.
   const strataIndex=new Map<string,number>();
   const design=used.map(row=>[...(strataColumns.length?[]:[1]),...makers.flatMap(make=>make(row))]);
@@ -174,8 +195,10 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
     if(!kernel.glm_reset(used.length,width))throw new Error(`The kernel fits at most 250,000 rows; this has ${used.length.toLocaleString('en')}.`);
     design.forEach((values,i)=>{
       let c=0;
-      values.forEach((v,j)=>{if(j!==held)kernel.glm_set_x(i,c++,v);});
-      kernel.glm_set_row(i,outcome[i]!,offsets[i]!+(held===undefined?0:at*values[held]!),strata[i]!);
+      // EVERY VALUE THE KERNEL REFUSES IS SAID (2026-12-09): a refused row was left at zero and fitted on.
+      values.forEach((v,j)=>{if(j!==held&&!kernel.glm_set_x(i,c++,v))throw new Error(`Row ${usedAt[i]!+1}: the kernel refused the value ${v} of ${columns[j]}.`);});
+      if(!kernel.glm_set_row(i,outcome[i]!,offsets[i]!+(held===undefined?0:at*values[held]!),strata[i]!))
+        throw new Error(`Row ${usedAt[i]!+1}: the kernel refused the outcome ${outcome[i]} or its offset.`);
     });
     return kernel.glm_fit(spec.family==='logistic'?0:spec.family==='poisson'?1:2,strataColumns.length?1:0,100,1e-10);
   };
@@ -237,7 +260,7 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
     ...(strataColumns.length?{strata:{used:fitted.strataUsed,dropped:fitted.strataDropped}}:{}),
     iterations:fitted.iterations,loglik:fitted.loglik,dispersion,residualDf,
     ...(fittedValues?{fitted:fittedValues}:{}),
-    errors:linear?`model-based, on Student's t with ${residualDf} degrees of freedom`:errors.kind==='hac'?`HAC (Newey-West, Bartlett, ${errors.lag} lags)`:errors.kind==='overdispersed'
+    errors:linear?`Student's t (${residualDf} degrees of freedom)`:errors.kind==='hac'?`HAC (Newey-West, Bartlett, ${errors.lag} lags)`:errors.kind==='overdispersed'
       ?`model-based, scaled by the Pearson dispersion (${dispersion.toFixed(3)})`
       :errors.kind==='profile'?'likelihood-ratio (profile)':'model-based (Wald)',
     level,columns};
@@ -331,7 +354,9 @@ function modelFacts(entity:string,result:RegressionResult,params:RegressionParam
   const num=(v:number)=>`"${v===Infinity?'INF':v===-Infinity?'-INF':Number.isNaN(v)?'NaN':v}"^^xsd:double`;
   const int=(v:number)=>`"${v}"^^xsd:integer`;
   const term=(t:Term)=>`[ fw:termAttribute ${quote(t.column)}; fw:termEntry ${quote(t.as)}`
-    +(t.reference?`; fw:termReference ${quote(t.reference)}`:'')+(t.df?`; fw:termDegreesOfFreedom ${int(t.df)}`:'')+' ]';
+    +(t.reference?`; fw:termReference ${quote(t.reference)}`:'')+(t.df?`; fw:termDegreesOfFreedom ${int(t.df)}`:'')
+    +(t.as==='quantiles'?`; fw:termGroupCount ${int(Math.max(2,Math.round(t.groups??10)))}`:'')
+    +(t.as==='numeric'&&t.per&&t.per!==1?`; fw:termPerUnits ${num(t.per)}`:'')+' ]';
   const lines=[
     `${entity} a fw:RegressionModel`,
     `prov:wasDerivedFrom <urn:fieldwork:run:${runId}:output:${sourceNodeId}>`,
@@ -523,6 +548,6 @@ export function rowsWithResiduals(table:{keys:string[];valueField:string;rows:{k
     out.push({key:{...key,[measureKey]:'residual'},value:fitted!==null&&y!==null?y-fitted:null});
   });
   return {kind:'data-table' as const,keys:[...subject,measureKey],valueField:'value',rows:out,rowCount:out.length,
-    missingValueCount:out.filter(r=>r.value===null).length,wide:{keys:subject,measureKey}};
+    missingValueCount:out.filter(r=>r.value===null).length,wide:{keys:subject,measureKey,subjectKeys:subject}};
 }
 

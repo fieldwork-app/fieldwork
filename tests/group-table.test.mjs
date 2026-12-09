@@ -19,3 +19,31 @@ test('a word grouping keeps its order, and numbered groups are ordered within it
   assert.deepEqual(groupTable(t,{by:['region','age'],aggregate:'count'}).table.rows.map(r=>`${r.key.region}/${r.key.age}`),
     ['north/1-4','north/18-35','south/1-4','south/18-35']);
 });
+
+/** EACH ROW WITH ITS GROUP'S VALUE BESIDE IT (the chart gallery's joinaggregate, experiment 244; the practitioner,
+ *  2026-12-09: Total within groups gains it). Every row kept; a column named for the aggregate added. */
+test('every row kept, with its group\'s mean beside it',async()=>{
+  const {groupTable,besideName}=await import('../build/group-table.js');
+  const rows=[['north','A',12],['north','B',30],['south','E',7],['south','F',null]].map(([region,district,value])=>({key:{region,district},value}));
+  const t={kind:'data-table',keys:['region','district'],valueField:'cases',unit:'cases',rowCount:4,missingValueCount:1,rows};
+  const r=groupTable(t,{by:['region'],aggregate:'mean',beside:true,excludeMissing:true});
+  const name=besideName('mean','cases',['region']);
+  assert.equal(name,'mean of cases within region');
+  assert.deepEqual(r.table.keys,['region','district',name]);
+  assert.deepEqual(r.table.rows.map(x=>[x.key.district,x.key[name],x.value]),[['A','21',12],['B','21',30],['E','7',7],['F','7',null]]);
+  assert.equal(r.table.numericKeys[name],'cases');
+  assert.equal(r.table.valueField,'cases');
+  // Without excluding the empty cell, south's mean is unknown, and its rows say so with an empty cell.
+  const strict=groupTable(t,{by:['region'],aggregate:'mean',beside:true});
+  assert.deepEqual(strict.table.rows.map(x=>x.key[name]),['21','21','','']);
+});
+
+/** NO COLUMN GROUPED BY: one group, the whole table, as the gallery's difference from the mean takes it. */
+test('beside each row with no column chosen, the whole table\'s value',async()=>{
+  const {groupTable,besideName}=await import('../build/group-table.js');
+  const rows=[['A',10],['B',20],['C',60]].map(([district,value])=>({key:{district},value}));
+  const t={kind:'data-table',keys:['district'],valueField:'cases',rowCount:3,missingValueCount:0,rows};
+  const name=besideName('mean','cases',[]);
+  assert.equal(name,'mean of cases over all rows');
+  assert.deepEqual(groupTable(t,{by:[],aggregate:'mean',beside:true}).table.rows.map(x=>x.key[name]),['30','30','30']);
+});

@@ -106,6 +106,11 @@ the last frame's. A key repeated across frames is expected; a key repeated withi
 
 ## History
 
+### 2026-12-09 · Before counts records (0.9.2)
+
+**Fixed:** Before counted a wide file's values, one per record per column, so a file of 400 records read as 1,200 rows.
+It now counts records.
+
 ### 2026-12-01 · Columns from the last run (0.9.0)
 
 **Fixed:** where the table's columns cannot be read up the workflow, as with a table from satellite files, Configure… lists

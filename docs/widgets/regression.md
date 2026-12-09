@@ -33,8 +33,8 @@ left out.
 | --- | --- |
 | **Model** | Logistic (odds ratios), Poisson (rate ratios) or linear (differences) |
 | **Outcome** | The column modelled. For logistic, tick which of its values are **cases** and which **controls**; rows with other values are left out |
-| **Exposure** | The column whose ratio you want, as **numeric** (a ratio per unit), **categorical** (a ratio per value against a **reference value**) or a **spline** |
-| **Add a variable** | Each adjustment variable, one at a time, as numeric, categorical or **Spline, 4 df** (R's `bs(x, df = 4)`, for a curved relation such as temperature) |
+| **Exposure** | The column whose ratio you want, as **numeric** (a ratio per unit, or **per how many units**: 10 gives a ratio per 10 µg/m³), **categorical** (a ratio per value against a **reference value**), a **spline** with its **degrees of freedom**, or **groups of equal size** with **how many groups** |
+| **Add a variable** | Each adjustment variable, one at a time, as numeric, categorical, **Spline, 4 df** (R's `bs(x, df)`, for a curved relation such as season and trend; its **degrees of freedom** can be changed, and the choice then names them) or **Groups of equal size** (the column cut at its quantiles, as R's `cut(x, quantile(x, 0:10/10))` for tenths; the lowest group is the reference). A column of dates is read as days, so a spline of the date is a spline of time |
 | **Strata** (Poisson) | Fixed effects for each value of a column, or for each combination of several: choose a column, then **Together with** for each further one. Municipality, year and month together compare each week only with weeks of the same municipality, month and year. Absorbed, so thousands of strata cost little |
 | **Offset** (Poisson) | A column holding the log of person-time or population |
 | **Intervals** | **Likelihood-ratio** (the default; R's `confint()`), **Wald**, Wald **scaled for overdispersion**, or Wald with **HAC** standard errors for counts that are correlated from day to day, with the number of lags and the column giving the rows' order. Linear regression's intervals are from the model, on Student's t |
@@ -97,6 +97,19 @@ says so.
 matched studies, or exact methods.
 
 ## History
+
+### 2026-12-09 · Per ten units, a spline of time, groups of equal size (0.11.0)
+
+A numeric exposure's ratio can be given **per** so many units. A **spline** takes its **degrees of freedom**, and a
+column of dates as days. A column can enter as **groups of equal size**, cut at its quantiles. A model can have 64
+columns, where it had 32. These fit London's ozone and deaths as Bhaskaran and others did in 2013, crude, then
+adjusted for season and trend, then for temperature in tenths. A linear model's outcome can be below zero; such a row
+had been fitted as zero.
+
+### 2026-12-09 · Rows with residuals open in the next step (0.11.0)
+
+**Fixed:** a join after **Gives: Each row with its fitted value and residual** could not open Configure…: the rows were
+marked as a wide file's without the columns that name each record.
 
 ### 2026-12-08 · Linear regression, and each row's residual (0.11.0)
 

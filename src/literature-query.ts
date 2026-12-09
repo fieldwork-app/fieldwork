@@ -25,7 +25,8 @@ export type RecordedSource=LiteratureSource|'semantic-scholar';
 /** GOOGLE SCHOLAR IS SEARCHED BY A PERSON, NOT BY FIELDWORK (2026-11-28): it has no API and its terms forbid automated
  *  querying, so its translation is a link opened in the browser, and what was found there comes in by DOI. */
 export type HandSearchSource='google-scholar'|'global-index-medicus'|'scielo'|'lilacs'|'cochrane-library';
-export interface ConceptBlock {concept:string; terms:string[]}
+/** A CONCEPT: its free-text terms, and the MeSH headings it is indexed under where a person gave them (2026-12-08). */
+export interface ConceptBlock {concept:string; terms:string[]; mesh?:string[]}
 export interface LiteratureQuery {
   blocks:ConceptBlock[];
   exclude?:string[];
@@ -75,6 +76,8 @@ const termsOf=(terms:string[])=>[...new Set(terms.map(clean).filter(Boolean))];
 export function checkQuery(q:LiteratureQuery):string|undefined{
   const blocks=q.blocks.filter(b=>termsOf(b.terms).length);
   if(!blocks.length)return 'Add at least one concept with a term.';
+  const headless=q.blocks.find(b=>!termsOf(b.terms).length);
+  if(headless)return `${headless.concept} has a MeSH heading and no free-text term. Give it a term: OpenAlex searches no headings, and works not yet indexed carry none.`;
   const {from,to}=q.years??{};
   for(const y of [from,to])if(y!==undefined&&!(Number.isInteger(y)&&y>=1000&&y<=9999))return `${y} is not a year.`;
   if(from!==undefined&&to!==undefined&&from>to)return `The years run backwards: ${from} to ${to}.`;
@@ -82,6 +85,13 @@ export function checkQuery(q:LiteratureQuery):string|undefined{
   return undefined;
 }
 const refuse=(q:LiteratureQuery)=>{const why=checkQuery(q);if(why)throw new Error(why);};
+/** MESH HEADINGS BESIDE THE FREE TEXT, measured 2026-12-08 on Ebola. PubMed's [mh] found 7,312 works under "Hemorrhagic
+ *  Fever, Ebola" (its subheadings included); Europe PMC's MESH: field found 187 and missed a record indexed under it,
+ *  while KW: found 7,318, so Europe PMC is asked through KW:, which also holds authors' keywords. */
+const meshOf=(b:ConceptBlock)=>[...new Set((b.mesh??[]).map(clean).filter(Boolean))];
+const hasMesh=(q:LiteratureQuery)=>q.blocks.some(b=>meshOf(b).length);
+const MESH_UNINDEXED='A work not yet indexed, and a preprint, carries no headings: the free-text terms still find it.';
+const meshNotApplied=(q:LiteratureQuery,name:string)=>hasMesh(q)?[`MeSH headings not applied: ${name} does not index by them; the free-text terms are searched.`]:[];
 const group=(terms:string[],join:string)=>terms.length===1?terms[0]:`(${terms.join(join)})`;
 
 export function toOpenAlex(q:LiteratureQuery):Translation{
@@ -106,6 +116,7 @@ export function toOpenAlex(q:LiteratureQuery):Translation{
   params.set('per_page','200');
   // WHAT A SAVED RESULT NEEDS, AND NO MORE: a full OpenAlex work carries some sixty fields.
   params.set('select',OPENALEX_SELECT);
+  notes.push(...meshNotApplied(q,'OpenAlex'));
   return {source:'openalex',query,url:`${OPENALEX_WORKS}?${params}`,notes};
 }
 
@@ -127,6 +138,7 @@ export function toGoogleScholar(q:LiteratureQuery):Translation{
     'Searched: whatever Google Scholar holds of each work, often the full text; it cannot be held to titles and abstracts.'];
   if(q.openAccessOnly)notes.push('Open access not applied: Google Scholar has no such filter.');
   if(q.language)notes.push(`Language ${q.language} not applied in Google Scholar.`);
+  notes.push(...meshNotApplied(q,'Google Scholar'));
   return {source:'google-scholar',query,url:`${GOOGLE_SCHOLAR}?${params}`,notes};
 }
 
@@ -141,13 +153,17 @@ const LANGUAGE_3:Record<string,string[]>={en:['eng'],fr:['fre','fra'],es:['spa']
 export function toEuropePmc(q:LiteratureQuery):Translation{
   refuse(q);
   const word=/^(AND|OR|NOT|TO)$/i;
-  const blocks=q.blocks.map(b=>termsOf(b.terms).map(t=>literal(t,word))).filter(t=>t.length);
+  const blocks=q.blocks.map(b=>[...termsOf(b.terms).map(t=>literal(t,word)),...meshOf(b).map(h=>`KW:"${h}"`)]).filter(t=>t.length);
   const exclude=termsOf(q.exclude??[]).map(t=>literal(t,word));
   const core=blocks.map(b=>group(b,' OR ')).join(' AND ')+(exclude.length?` NOT ${group(exclude,' OR ')}`:'');
   const everything=q.scope!=='title-abstract';
-  const clauses=[everything?`(${core})`:`TITLE_ABS:(${core})`];
+  // HELD TO TITLES AND ABSTRACTS, a heading stays a heading: each term is put in TITLE_ABS, each KW: clause beside it.
+  const tiabCore=q.blocks.map(b=>[...termsOf(b.terms).map(t=>`TITLE_ABS:${literal(t,word)}`),...meshOf(b).map(h=>`KW:"${h}"`)]).filter(t=>t.length)
+    .map(b=>group(b,' OR ')).join(' AND ')+(exclude.length?` NOT ${group(exclude.map(t=>`TITLE_ABS:${t}`),' OR ')}`:'');
+  const clauses=[everything?`(${core})`:hasMesh(q)?`(${tiabCore})`:`TITLE_ABS:(${core})`];
   const notes=[everything?'Searched: titles, abstracts and the full text of the open-access papers Europe PMC holds.'
     :'Searched: titles and abstracts.'];
+  if(hasMesh(q))notes.push('MeSH headings searched as keywords (KW:), beside the free text; KW: also holds authors\' keywords.',MESH_UNINDEXED);
   const {from,to}=q.years??{};
   if(from!==undefined||to!==undefined)clauses.push(`PUB_YEAR:[${from??'*'} TO ${to??'*'}]`);
   if(q.openAccessOnly){clauses.push('OPEN_ACCESS:y');notes.push('Open access: Europe PMC\'s open-access subset.');}
@@ -181,6 +197,7 @@ export function toGlobalIndexMedicus(q:LiteratureQuery):Translation{
   if(from!==undefined||to!==undefined)notes.push('Years not set in the link: choose them with its Year range filter.');
   if(q.openAccessOnly)notes.push('Open access not set in the link: its Full text filter is the nearest.');
   if(q.language)notes.push(`Language ${q.language} not set in the link: choose it with its Language filter.`);
+  notes.push(...meshNotApplied(q,'this link'));
   return {source:'global-index-medicus',query,url:`${GLOBAL_INDEX_MEDICUS}?${new URLSearchParams({lang:'en',q:query})}`,notes};
 }
 
@@ -202,12 +219,13 @@ function toNcbi(q:LiteratureQuery,db:'pmc'|'pubmed'):Translation{
   const word=/^(AND|OR|NOT)$/i;
   const tiab=q.scope==='title-abstract';
   const term=(t:string)=>`${literal(t,word)}${tiab?'[tiab]':''}`;
-  const blocks=q.blocks.map(b=>termsOf(b.terms).map(term)).filter(t=>t.length);
+  const blocks=q.blocks.map(b=>[...termsOf(b.terms).map(term),...meshOf(b).map(h=>`"${h}"[mh]`)]).filter(t=>t.length);
   const exclude=termsOf(q.exclude??[]).map(term);
   const clauses=[blocks.map(b=>group(b,' OR ')).join(' AND ')+(exclude.length?` NOT ${group(exclude,' OR ')}`:'')];
   const notes=[tiab?'Searched: titles and abstracts.':db==='pmc'?'Searched: the full text of every article PubMed Central holds.'
     :'Searched: every field of the citation, its abstract and subject headings; PubMed holds no full text.',
     `${name} maps a term to its MeSH heading as well; what it searched is kept with the search.`];
+  if(hasMesh(q))notes.push(`MeSH headings searched as [mh], beside the free text: each heading with the headings under it.`,MESH_UNINDEXED);
   const {from,to}=q.years??{};
   if(from!==undefined||to!==undefined)clauses.push(`${from??1000}:${to??3000}[pdat]`);
   if(q.openAccessOnly){clauses.push(db==='pmc'?'"open access"[filter]':'"pubmed pmc open access"[filter]');
@@ -241,6 +259,7 @@ export function toHandSearch(q:LiteratureQuery,source:'scielo'|'lilacs'|'cochran
     :source==='lilacs'?`${LILACS_SEARCH}?${new URLSearchParams({lang:'en',q:query,'filter[db][]':'LILACS'})}`
     :COCHRANE_LIBRARY;
   if(source==='cochrane-library')notes.push('The link opens its advanced search; paste the query there.');
+  notes.push(...meshNotApplied(q,name));
   return {source,query,url,notes};
 }
 

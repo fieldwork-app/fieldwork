@@ -29,7 +29,9 @@ export interface DataTableSource {filename:string; bytes:number; sha256:string; 
 export interface TableFinding {
   /** The last three are about the columns' declared meaning, not the rows (experiment 172). */
   kind:'repeated-key'|'missing-key'|'unreadable-value'|'undescribed-column'|'unconfirmed-description'|'dictionary-mismatch'|'trimmed-value'
-    |'named-column'|'not-utf8';
+    |'named-column'|'not-utf8'
+    /** Pool estimates across studies (experiment 245): a study left out of a pool, and one appearing twice in one. */
+    |'excluded-study'|'repeated-study';
   rows:number[];
   column?:string;
   /** What the file holds there, as it was written. */

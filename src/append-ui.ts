@@ -12,7 +12,7 @@ import {openWalkthrough} from './table-walkthrough.js';
 import {appendWalkthrough} from './table-walkthroughs.js';
 import {dataTableMarkup,wireTablePages} from './data-table-ui.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
-import {appendTables,appendSentence,appendTableCount,appendLabel,appendPort,valueMismatch,columnGrid,placeColumn,renameStacked,lineUpOf,type StackUnder} from './append-rows.js';
+import {appendTables,appendSentence,appendTableCount,appendLabel,appendPort,valueMismatch,columnGrid,placeColumn,renameStacked,lineUpOf,fileColumnsOf,type StackUnder} from './append-rows.js';
 
 type Params=ParamsByType['append_rows'];
 export interface AppendDraft {count:number; nameSource:boolean; sourceColumn:string; labels:string[];
@@ -145,14 +145,14 @@ export function openAppendConfig(view:AppendConfigView,esc:Escape):void{
           +row.cells.map((cell,i)=>{
             const native=cell.column===row.as&&placedAs(i,row.as)===row.as;
             if(native)return `<td>${esc(row.as)}</td>`;
-            const options=['<option value="">none</option>',...ts[i]!.keys.map(k=>`<option value="${esc(k)}"${k===cell.column?' selected':''}>${esc(k)}</option>`)].join('');
+            const options=['<option value="">none</option>',...fileColumnsOf(ts[i]!).map(k=>`<option value="${esc(k)}"${k===cell.column?' selected':''}>${esc(k)}</option>`)].join('');
             return `<td><select data-grid-row="${r}" data-grid-table="${i}" aria-label="${esc(names[i]||name(i))}: column stacked as ${esc(row.as)}">${options}</select>`
               +(cell.suggested?`<p class="notice">Its "${esc(cell.suggested.column)}" may be this: ${cell.suggested.matched} of ${cell.suggested.of} of its names are here in another table.</p>`:'')+'</td>';}).join('')+'</tr>').join('')
         +'</tbody></table></div></fieldset>'
         +'<fieldset class="append-before"><legend>Before: each table as read</legend>'
         // EACH TABLE AS IT IS READ, WIDE WHERE ITS FILE WAS (2026-11-29): this grid drew every table's stored long rows,
         // its keys and one value column, and counted those rows. The renamings are said above each table.
-        +ts.map((t,i)=>{const renamed=t.keys.filter(k=>placedAs(i,k)!==k);
+        +ts.map((t,i)=>{const renamed=fileColumnsOf(t).filter(k=>placedAs(i,k)!==k);
           return `<details${i===0?' open':''}><summary>${esc(names[i]||name(i))} \u00b7 ${esc(recordsSaid(t as DataTable))}</summary>`
             +(renamed.length?`<p class="muted">${renamed.map(k=>`${esc(k)} stacked as ${esc(placedAs(i,k))}`).join('; ')}</p>`:'')
             +dataTableMarkup(t as DataTable,esc,{limit:PREVIEW_ROWS})+'</details>';}).join('')+'</fieldset>';

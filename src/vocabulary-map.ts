@@ -35,7 +35,12 @@ export interface WikidataCandidate {
 
 /** WHAT A PERSON DECIDED ABOUT ONE TERM. `null` is a decision too: they looked and chose none, which is not the
  *  same as not having looked, and the two must not be reported alike. */
-export type WikidataDecision={qid:string;label:string;description?:string;decidedAt:string;ofCandidates:number}|null;
+export type WikidataDecision={qid:string;label:string;description?:string;decidedAt:string;ofCandidates:number;
+  /** THE MESH HEADING WIKIDATA RECORDS FOR IT (P486), with the name NLM gives that heading, looked up when the entity was
+   *  chosen with "Also add the MeSH heading" on. `null`: looked up, and Wikidata records none. */
+  mesh?:MeshHeading|null}|null;
+export interface MeshHeading {id:string;label:string}
+export const MESH_RECORD='https://id.nlm.nih.gov/mesh/';
 
 export type LinkOutcome='linked'|'none chosen'|'not looked up'|'no term';
 
@@ -78,6 +83,22 @@ export async function searchWikidata(
       ...(r.description?{description:String(r.description)}:{})}));
 }
 
+/** AN ENTITY'S MESH HEADING (experiment 232; the practitioner, 2026-12-06: "For literature workflow is it better to
+ *  construct search terms using MeSH?"). Wikidata's P486 gives the descriptor's identifier; NLM's own record gives the
+ *  heading's name, which is what PubMed and Europe PMC search. Two reads, both made in Configure… when a person chooses
+ *  the entity, never by a run. Measured 2026-12-08: Ebola (Q51993) and diabetes (Q12206) carry one; Q7953 none. */
+export async function meshFor(qid:string,fetchJson:(url:string)=>Promise<unknown>):Promise<MeshHeading|null>{
+  if(!/^Q\d+$/.test(qid))return null;
+  const body=await fetchJson(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=claims&ids=${qid}`) as
+    {entities?:Record<string,{claims?:{P486?:{mainsnak?:{datavalue?:{value?:unknown}}}[]}}>};
+  const id=body?.entities?.[qid]?.claims?.P486?.map(c=>c.mainsnak?.datavalue?.value).find((v):v is string=>typeof v==='string'&&/^D\d+$/.test(v));
+  if(!id)return null;
+  const record=await fetchJson(`${MESH_RECORD}${id}.json`) as {label?:{'@value'?:unknown}};
+  const label=record?.label?.['@value'];
+  if(typeof label!=='string'||!label.trim())throw new Error(`NLM gave no name for the MeSH heading ${id}.`);
+  return {id,label:label.trim()};
+}
+
 /** CANDIDATES NARROWED BY WHAT THE READER IS LOOKING FOR, which is a filter and never a chooser. The words are
  *  matched against the description Wikidata gives, because that is where it says what kind of thing an entity is
  *  ("local government area in Kano State", "viral disease affecting humans"). Nothing is removed: the ones that do
@@ -108,7 +129,8 @@ export function linkTerms(
   const decisions=p.decisions??{};
   const read=(row:DataTable['rows'][number]):string=>
     column===table.valueField&&!table.keys.includes(column)?String(row.value??''):String(row.key[column]??'');
-  const added=[linkColumn,...(p.alsoQid?[`${column}_qid`]:[]),...(p.alsoLabel?[`${column}_wikidata_label`]:[])];
+  const meshColumn=`${column}_mesh`;
+  const added=[linkColumn,...(p.alsoQid?[`${column}_qid`]:[]),...(p.alsoLabel?[`${column}_wikidata_label`]:[]),...(p.alsoMesh?[meshColumn]:[])];
   const counts:Record<LinkOutcome,number>={linked:0,'none chosen':0,'not looked up':0,'no term':0};
   const rows=table.rows.map(row=>{
     const term=read(row).trim();
@@ -118,7 +140,8 @@ export function linkTerms(
     return {...row,key:{...row.key,
       [linkColumn]:chosen?`${WIKIDATA_ENTITY}${chosen.qid}`:'',
       ...(p.alsoQid?{[`${column}_qid`]:chosen?chosen.qid:''}:{}),
-      ...(p.alsoLabel?{[`${column}_wikidata_label`]:chosen?chosen.label:''}:{})}};
+      ...(p.alsoLabel?{[`${column}_wikidata_label`]:chosen?chosen.label:''}:{}),
+      ...(p.alsoMesh?{[meshColumn]:chosen?.mesh?.label??''}:{})}};
   });
   const terms=termsOf(table,column);
   const decided=terms.filter(t=>t in decisions).length;
@@ -138,6 +161,11 @@ export function linkTerms(
   if(counts['none chosen'])notes.unshift(`${counts['none chosen'].toLocaleString('en')} row${counts['none chosen']===1?'' :'s'} `
     +`hold${counts['none chosen']===1?'s':''} a term somebody looked up and deliberately left unlinked, which is a finding about the term `
     +'and not a gap in the work.');
+  if(p.alsoMesh){const linkedTerms=terms.filter(t=>decisions[t]);
+    const withMesh=linkedTerms.filter(t=>decisions[t]!.mesh).length,unread=linkedTerms.filter(t=>decisions[t]!.mesh===undefined).length;
+    notes.push(`${withMesh} of ${linkedTerms.length} linked term${linkedTerms.length===1?'':'s'} carry a MeSH heading in ${meshColumn}, as Wikidata records it.`
+      +(unread?` ${unread} ${unread===1?'was':'were'} chosen before MeSH headings were asked for: choose ${unread===1?'it':'them'} again to read ${unread===1?'its':'theirs'}.`:'')
+      +' An empty heading is not a statement that MeSH has none: Wikidata may not record it.');}
   if(counts['no term'])notes.push(`${counts['no term'].toLocaleString('en')} row${counts['no term']===1?' has':'s have'} nothing in ${column}.`);
   const activity=`urn:fieldwork:run:${runId}:${node.id}:wikidata`;
   const chosen=terms.filter(t=>decisions[t]).map(t=>({term:t,qid:decisions[t]!.qid,
@@ -157,7 +185,9 @@ export function linkTerms(
     +chosen.map(c=>`<${WIKIDATA_ENTITY}${c.qid}> fw:namedByTerm ${JSON.stringify(c.term)}.\n`).join('');
   return {value:{...table,keys:[...table.keys,...added],rows,
     columns:{...(table.columns??{}),[linkColumn]:{label:`${column} in Wikidata`,origin:'practitioner' as const,
-      confirmed:false,description:'A Wikidata entity a person judged this term to name. Not a claim that the row is that entity.'}}},
+      confirmed:false,description:'A Wikidata entity a person judged this term to name. Not a claim that the row is that entity.'},
+      ...(p.alsoMesh?{[meshColumn]:{label:`${column} as a MeSH heading`,origin:'practitioner' as const,confirmed:false,
+        description:'The MeSH heading Wikidata records for the chosen entity (P486), named as NLM names it.'}}:{})}},
     receipt:{nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
       method:`Each term in ${column} linked to the Wikidata entity a person chose for it. ${notes.join(' ')}`}};
 }

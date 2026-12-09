@@ -4,7 +4,7 @@
  *  stops. `expected` is what the sentences said would land, which a unit test holds to that table. */
 import type {DataTable} from './data-table.js';
 import {appendTables} from './append-rows.js';
-import {selectRows,selectRange} from './select-rows.js';
+import {selectRows,selectRange,selectFirst} from './select-rows.js';
 import {groupTable,type Aggregate} from './group-table.js';
 import type {Walkthrough,WalkStep} from './table-walkthrough.js';
 
@@ -62,21 +62,25 @@ export function appendWalkthrough(s:AppendWalkSettings):Walk{
 export const SELECT_TABLE=made(['district','region','week'],'cases',[
   [{district:'Alpha',region:'North',week:'1'},4],[{district:'Beta',region:'South',week:'2'},2],
   [{district:'Gamma',region:'',week:'3'},1],[{district:'Delta',region:'East',week:''},5],[{district:'Epsilon',region:'North',week:'5'},3]]);
-export type SelectWalkMode='values'|'leave-out'|'range';
+export type SelectWalkMode='values'|'leave-out'|'range'|'first';
 const SELECT_COLUMNS=['district','region','week','cases'];
 export function selectOutcome(mode:SelectWalkMode){
-  return outcomeOf(()=>(mode==='range'?selectRange(SELECT_TABLE,'week','2','4')
+  return outcomeOf(()=>(mode==='first'?selectFirst(SELECT_TABLE,{n:2,by:'cases',order:'largest'})
+    :mode==='range'?selectRange(SELECT_TABLE,'week','2','4')
     :selectRows(SELECT_TABLE,'region',mode==='values'?['North','East']:['North'],mode==='leave-out')).table,SELECT_COLUMNS);
 }
 export function selectWalkthrough(mode:SelectWalkMode):Walk{
-  const rule=mode==='values'?'Say you keep the regions North and East.':mode==='leave-out'?'Say you leave out the region North.'
+  const rule=mode==='first'?'Say you keep the 2 districts with the most cases.':mode==='values'?'Say you keep the regions North and East.':mode==='leave-out'?'Say you leave out the region North.'
     :'Say you keep weeks 2 to 4, both ends included.';
   const steps:WalkStep[]=[{text:`A made-up example, with the way of choosing you have picked. ${rule} Each row is checked in turn.`,marks:[]}];
   const kept:{row:string[];rank:number}[]=[];
   SELECT_TABLE.rows.forEach((r,i)=>{
     const region=r.key.region!,week=r.key.week!,row=SELECT_COLUMNS.map(c=>c==='cases'?cell(r.value):r.key[c]!);
     let keep:boolean,why:string;
-    if(mode==='range'){
+    if(mode==='first'){
+      keep=(r.value??0)>=4;
+      why=`${r.key.district} has ${cell(r.value)} cases: ${keep?'among the 2 largest, kept':'fewer than the 2 largest, set aside'}.`;
+    }else if(mode==='range'){
       keep=week!==''&&Number(week)>=2&&Number(week)<=4;
       why=week===''?`${r.key.district} has no week written, so it is in no range: set aside.`
         :`${r.key.district} is week ${week}, ${keep?'inside 2 to 4: kept':'outside 2 to 4: set aside'}.`;
@@ -89,13 +93,14 @@ export function selectWalkthrough(mode:SelectWalkMode):Walk{
       why=region===''?`${r.key.district} has no region written. It is not North, so leaving out North keeps it.`
         :`${r.key.district} is ${region}: ${keep?'kept':'left out'}.`;
     }
-    if(keep)kept.push({row,rank:mode==='values'?(region==='North'?0:1):i});
+    if(keep)kept.push({row,rank:mode==='values'?(region==='North'?0:1):mode==='first'?-(r.value??0):i});
     steps.push({text:why,marks:[{table:0,row:i,state:keep?'kept':'unmatched',word:keep?'kept':mode==='leave-out'?'left out':'set aside'}],
-      ...(keep&&mode!=='values'?{result:[row]}:{})});
+      ...(keep&&mode!=='values'&&mode!=='first'?{result:[row]}:{})});
   });
   // KEPT VALUES COME IN THE ORDER THEY WERE NAMED, North's rows before East's, so the result is laid out once the rows are checked.
   const ordered=[...kept].sort((a,b)=>a.rank-b.rank).map(k=>k.row);
   if(mode==='values')steps.push({text:'The kept rows are put in the order the values were named: North’s rows, then East’s.',marks:[],result:ordered});
+  if(mode==='first')steps.push({text:'The kept rows are put largest first: Delta, then Alpha.',marks:[],result:ordered});
   steps.push(finalStep(selectOutcome(mode),''));
   return {title:'Select rows by value, on a made-up example',resultColumns:SELECT_COLUMNS,steps,expected:ordered,
     tables:[{label:'Cases by district',columns:SELECT_COLUMNS,rows:SELECT_TABLE.rows.map(r=>SELECT_COLUMNS.map(c=>c==='cases'?cell(r.value):r.key[c]!))}]};

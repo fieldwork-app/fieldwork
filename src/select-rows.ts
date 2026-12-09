@@ -139,3 +139,47 @@ function selectRangeOf(table:DataTable,keyColumn:string,from:string,to:string):S
 /** What a range says in a receipt and on a node: the ends as given, an open end said as open. */
 export const rangeSentence=(keyColumn:string,from:string,to:string)=>
   from&&to?`${keyColumn} from ${from} to ${to}`:from?`${keyColumn} from ${from} on`:`${keyColumn} up to ${to}`;
+
+/** THE FIRST n BY A VALUE (the chart gallery's top-k and argmax, experiment 244; the practitioner, 2026-12-09: Select
+ *  rows gains it, within each group if chosen). n = 1 within groups keeps the largest, or smallest, in each.
+ *
+ *  TIES ARE KEPT: two rows tied for the last place are both kept, since choosing one would be choosing by the file's
+ *  order, which says nothing. A row with no value cannot be ranked: it is left out and counted. */
+export interface FirstRequest {n:number; by:string; order:'largest'|'smallest'; within?:string[]}
+export interface FirstResult extends SelectResult {noValue:number}
+export function selectFirst(table:DataTable,request:FirstRequest):FirstResult{
+  const {n,by,order}=request,within=(request.within??[]).filter(Boolean);
+  if(!Number.isInteger(n)||n<1)throw new Error(`Keep a whole number of rows, 1 or more; "${n}" is not.`);
+  const read=by===table.valueField&&!table.keys.includes(by)
+    ?(row:DataTable['rows'][number])=>row.value===null||row.value===undefined?'':String(row.value):columnReader(table,by);
+  // WHAT IS RANKED: a row, or on a wide file a record, all its rows kept or left out together (2026-11-30's rule).
+  const made=table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+  const units:number[][]=made&&by!==made?wideRecords(table)!.records.map(r=>r.rows):table.rows.map((_,i)=>[i]);
+  const numbers=units.map(unit=>{const v=read(table.rows[unit[0]!]!).trim();return v===''?null:Number(v);});
+  if(numbers.some(v=>v!==null&&!Number.isFinite(v)))
+    throw new Error(`"${by}" holds values that are not numbers, so its rows cannot be ranked by it.`);
+  const groupOf=within.map(column=>columnReader(table,column));
+  const groupKey=(unit:number[])=>groupOf.map(f=>f(table.rows[unit[0]!]!)).join('\u0000');
+  const groups=new Map<string,number[]>();
+  units.forEach((unit,u)=>{if(numbers[u]===null)return;const g=groupKey(unit);if(!groups.has(g))groups.set(g,[]);groups.get(g)!.push(u);});
+  const sign=order==='largest'?-1:1;
+  const chosen:number[]=[];
+  // The groups in the order they first came; within each, by the value, ties in the table's order.
+  for(const members of groups.values()){
+    const sorted=[...members].sort((a,b)=>sign*(numbers[a]!-numbers[b]!)||a-b);
+    const last=sorted[Math.min(n,sorted.length)-1]!;
+    for(const u of sorted)if(sign*(numbers[u]!-numbers[last]!)<=0)chosen.push(u);
+  }
+  const rows=chosen.flatMap(u=>units[u]!.map(i=>table.rows[i]!));
+  const noValue=numbers.filter(v=>v===null).length;
+  if(!rows.length)throw new Error(`No row of "${by}" holds a number, so none can be ranked.`);
+  return {table:{...table,rows,rowCount:rows.length,missingValueCount:rows.filter(row=>row.value===null).length},
+    kept:chosen.length,dropped:units.length-chosen.length,absent:[],noValue};
+}
+/** What the step keeps, in a sentence. */
+export const firstSentence=(r:FirstRequest)=>{
+  const within=(r.within??[]).filter(Boolean),each=within.length?` in each ${within.join(' and ')}`:'';
+  return r.n===1&&within.length
+    ?`Keeps the row with the ${r.order} ${r.by}${each}; rows tied for it are all kept.`
+    :`Keeps the ${r.n} row${r.n===1?'':'s'} with the ${r.order} ${r.by}${each}; rows tied for the last place are all kept.`;
+};

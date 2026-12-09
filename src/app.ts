@@ -63,8 +63,10 @@ import {wideDataTable,declaredWide,recordsSaid,fileKeyColumns,type DataTable} fr
 import {authoredSubjects} from './authored-application.js';
 import {searchCatalogInspector} from './satellite-catalog-ui.js';
 import {mapInspector,type MapKit} from './map-ui.js';
-import {SAMPLE_KEYS,days as sampleDays} from './satellite-sample.js';
+import {SAMPLE_KEYS,days as sampleDays,sampledColumnOf} from './satellite-sample.js';
 import {productFor} from './satellite-products.js';
+import {rowsOf} from './regression.js';
+import {besideName} from './group-table.js';
 import {onRunDetail} from './run-progress.js';
 import {appendLabel,appendPort,appendTableCount} from './append-rows.js';
 import {GRID_KEYS,gridReaderFor} from './satellite-grid-sample.js';
@@ -970,11 +972,14 @@ function valueFieldOf(up:WorkflowNode|undefined,seen=new Set<string>()):string|u
   seen.add(up.id);
   if(up.type==='table_input')return up.params.data.valueField||up.params.valueField||undefined;
   if(up.type==='measure_distance')return 'distance';
+  // A SATELLITE SAMPLE'S VALUE is named by its product's layer, which the run writes as the table's value (2026-12-09).
+  if(up.type==='sample_raster'&&up.params.source==='satellite-files')return sampledColumnOf(samplerProduct(up),up.params.layer);
   if(up.type==='detect_unusual_counts')return 'value';
   if(['select_rows','one_row_per_value','relate_table','append_rows','apply_ruleset','transmission_chains'].includes(up.type))return upstreamValueField(up,seen);
   // A COUNT IS NAMED "rows"; a sum, a mean or an extremum keeps the name of what it summarised (group-table.ts). Found
   // 2026-11-09: a Rate after Relate after a count was offered every column but the count.
-  if(up.type==='group_table')return up.params.aggregate==='count'?'rows':up.params.total||upstreamValueField(up,seen);
+  if(up.type==='group_table')return up.params.beside?upstreamValueField(up,seen)
+    :up.params.aggregate==='count'?'rows':up.params.total||upstreamValueField(up,seen);
   return undefined;
 }
 function tableKeyColumns(node:WorkflowNode|undefined,seen=new Set<string>()):readonly string[]{
@@ -1017,10 +1022,18 @@ function tableKeyColumns(node:WorkflowNode|undefined,seen=new Set<string>()):rea
     // EACH CASE'S CHAIN, added to every column it had (experiment 216).
     case 'transmission_chains':{const up=workflow.edges.find(e=>e.to===node.id&&e.port==='records');
       return [...tableKeyColumns(up?workflow.nodes.find(m=>m.id===up.from):undefined,new Set(seen)),...CHAIN_COLUMNS];}
-    case 'group_table':return node.params.by;
+    // EVERY ROW KEPT, its group's value beside it (experiment 244): the columns it had, and the one added.
+    case 'group_table':{if(!node.params.beside)return node.params.by;
+      const up=workflow.edges.find(e=>e.to===node.id&&e.port==='records');
+      return [...tableKeyColumns(up?workflow.nodes.find(m=>m.id===up.from):undefined,new Set(seen)),
+        besideName(node.params.aggregate??'sum',node.params.total||upstreamValueField(node)||'value',node.params.by)];}
     // A REGRESSION'S TABLE is always its terms by its statistics (experiment 181).
     // With several exposure columns (experiment 185), one table of every model: the keys `regressionsTable` writes.
-    case 'regression':return severalModelKeys(node.params)??['term','statistic'];
+    // GIVING ROWS (experiment 247), the table it read, each row with its fitted value and residual: its columns are that
+    // table's (2026-12-09, found replaying the dengue example's seventh workflow: Join offered term and statistic).
+    case 'regression':{if(node.params.gives==='rows'){const up=workflow.edges.find(e=>e.to===node.id&&e.port==='records');
+        return tableKeyColumns(up?workflow.nodes.find(m=>m.id===up.from):undefined,seen);}
+      return severalModelKeys(node.params)??['term','statistic'];}
     // A LAYER ON A TABLE PORT is its attributes, known from the last run (2026-11-15).
     default:return outputOf(node)==='polygons'||outputOf(node)==='points'?result?.tables?.[node.id]?.keys??[]:[];
   }
@@ -1237,6 +1250,8 @@ function upstreamKeyValues(node:WorkflowNode,seen=new Set<string>(),
   }
   // A REGRESSION'S COLUMNS ARE KNOWN BEFORE IT RUNS: its terms by its statistics. A numeric variable's term is its
   // column; a categorical one's levels are known only from the data, so they are not offered here (experiment 181).
+  // GIVING ROWS (experiment 247): the columns of the table it read, as Select rows passes them on.
+  if(up.type==='regression'&&up.params.gives==='rows')return upstreamKeyValues(up,seen);
   if(up.type==='regression'){
     const p=up.params,level=p.level??95;
     const several=(p.exposureColumns?.length??0)>1?p.exposureColumns!:null;
@@ -1302,6 +1317,7 @@ function upstreamKeyValues(node:WorkflowNode,seen=new Set<string>(),
     const below=upstreamKeyValues(up,seen);
     if(!below)return undefined;
     const kept=up.params.by.filter(name=>name.trim());
+    if(up.params.beside)return {...below,[besideName(up.params.aggregate??'sum',up.params.total||upstreamValueField(up)||'value',up.params.by)]:[]};
     return kept.length?Object.fromEntries(kept.filter(name=>name in below)
       .map(name=>[name,below[name]])):below;
   }
@@ -3284,10 +3300,16 @@ function renderResults(){
   const tabular=!!shown?.pointTable&&(shown.rows?.length||0)>0;
   quality.hidden=!tabular;
   quality.onclick=()=>{
-    const rows=(shown?.rows||[]).map(row=>({...row.attributes}));
+    // A DATA TABLE'S ROWS have a key and a value, not attributes: read them one row per record, as the model reads them
+    // (found 2026-12-09: every table output's Data quality said it had no attributes).
+    const asTable=shown as unknown as {kind?:string;keys?:string[];valueField?:string;rows:{key:Record<string,string>;value:number|null}[]}|undefined;
+    const rows=asTable?.kind==='data-table'&&asTable.keys?rowsOf(asTable as never) as Record<string,unknown>[]
+      :(shown?.rows||[]).map(row=>({...row.attributes}));
     const columns=[...new Set(rows.flatMap(row=>Object.keys(row)))];
     if(!columns.length){toast('This table has no attributes to profile.');return;}
-    openDataQuality({title:`${shown?.label||'Results'} · data quality`,columns,rows,
+    // WHAT THE STEP FOUND, said first (experiment 245: a study left out of a pool, or twice in one).
+    const found=(shown as {findings?:{text:string;kind?:string}[]}|undefined)?.findings;
+    openDataQuality({title:`${shown?.label||'Results'} · data quality`,columns,rows,...(found?.length?{findings:found}:{}),
       declared:runWorkflow&&shown?declaredKinds(runWorkflow,shown.sourceNodeId||shown.nodeId):{}},esc);
   };
   $('#result-rows').querySelectorAll<HTMLElement & SVGElement>('[data-place]').forEach(el=>{el.onclick=()=>selectResult(el.dataset.place!);el.onkeydown=e=>{if(e.key==='Enter')selectResult(el.dataset.place!);};});
@@ -3350,10 +3372,16 @@ function renderPointTable(){
   const tabular=!!shown?.pointTable&&(shown.rows?.length||0)>0;
   quality.hidden=!tabular;
   quality.onclick=()=>{
-    const rows=(shown?.rows||[]).map(row=>({...row.attributes}));
+    // A DATA TABLE'S ROWS have a key and a value, not attributes: read them one row per record, as the model reads them
+    // (found 2026-12-09: every table output's Data quality said it had no attributes).
+    const asTable=shown as unknown as {kind?:string;keys?:string[];valueField?:string;rows:{key:Record<string,string>;value:number|null}[]}|undefined;
+    const rows=asTable?.kind==='data-table'&&asTable.keys?rowsOf(asTable as never) as Record<string,unknown>[]
+      :(shown?.rows||[]).map(row=>({...row.attributes}));
     const columns=[...new Set(rows.flatMap(row=>Object.keys(row)))];
     if(!columns.length){toast('This table has no attributes to profile.');return;}
-    openDataQuality({title:`${shown?.label||'Results'} · data quality`,columns,rows,
+    // WHAT THE STEP FOUND, said first (experiment 245: a study left out of a pool, or twice in one).
+    const found=(shown as {findings?:{text:string;kind?:string}[]}|undefined)?.findings;
+    openDataQuality({title:`${shown?.label||'Results'} · data quality`,columns,rows,...(found?.length?{findings:found}:{}),
       declared:runWorkflow&&shown?declaredKinds(runWorkflow,shown.sourceNodeId||shown.nodeId):{}},esc);
   };
   $('#result-rows').querySelectorAll<HTMLElement & SVGElement>('[data-place]').forEach(row=>{row.onclick=()=>selectResult(row.dataset.place!);row.onkeydown=e=>{if(e.key==='Enter')selectResult(row.dataset.place!);};});
