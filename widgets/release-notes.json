@@ -1239,6 +1239,10 @@
     {
      "kind": "fixed",
      "description": "Below a step that makes a polygon layer, such as Join a table to the study area, Configure… offers the layer's columns after a run. Before, the last run kept a made layer as a table only where it fed a table port, so the picker stayed empty and the step could not be set up."
+    },
+    {
+     "kind": "fixed",
+     "description": "A p-value counts a shuffle equal to the observed value as at least as extreme on either tail. The smaller tail was taken as the shuffles at or above, or all the rest, so on the lower tail a tie was not counted and p came out too small: on lab check 63's layers, one area was labelled at 0.026 where the exact count gives 0.076, and an area at the layer's mean, where every shuffle ties, had the smallest p there is. With no ties, p is as before."
     }
    ],
    "breaking": false,

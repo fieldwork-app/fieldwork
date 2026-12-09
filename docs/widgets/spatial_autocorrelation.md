@@ -1,6 +1,6 @@
 # Spatial autocorrelation
 
-_Created 2026-12-08 · Updated 2026-12-08_
+_Created 2026-12-08 · Updated 2026-12-09_
 
 ## What it does
 
@@ -57,6 +57,9 @@ It is a step that **takes a polygon layer** (`polygons`) and **gives a polygon l
 
 A shuffle that matches the observed value exactly now always counts as at least as extreme. Before, rounding could
 count it either way, and on whole-number values an area's p-value could come out too small.
+
+On 2026-12-09 this was extended to both tails. A shuffle that matches counts whether the value is high or low. Before,
+a low value's p-value could come out too small, and an area at the layer's average could be labelled.
 
 Below a step that makes a polygon layer, such as Join a table to the study area, Configure… now offers the layer's
 columns after a run. Before, the list stayed empty and the step could not be set up.

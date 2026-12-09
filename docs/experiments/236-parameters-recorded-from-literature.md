@@ -1,6 +1,6 @@
 # 236 · Parameters recorded from literature
 
-_Created 2026-12-08 · Updated 2026-12-08_
+_Created 2026-12-08 · Updated 2026-12-09_
 
 **Status:** asked. Written before anything is built. The record format is checked against the nine Hagelloch sets
 and a mockup is drawn (2026-12-09); the step waits for the practitioner's reading of both.

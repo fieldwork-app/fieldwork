@@ -1,6 +1,6 @@
 # 247 · Clustered beyond chance, over areas
 
-_Created 2026-12-08 · Updated 2026-12-08_
+_Created 2026-12-08 · Updated 2026-12-09_
 
 **Status:** asked. Written before anything is built.
 
@@ -166,6 +166,15 @@ Repaired in 0.1.1: a draw within 1e-9 of the observed counts as at or above it, 
 esda splits the same ties by rounding: on 16 areas its own p is further from the exact p than its permutations allow
 (an area with one neighbour, 0.50 against an exact 5/12). That is recorded in the check as a finding about esda; the
 reference for local p is now the exact enumeration, written in the lab.
+
+**The review of the lab's check, 2026-12-09, found a second defect.** esda's rule, which 0.1.1 had followed, takes
+the smaller tail as the draws at or above the observed value or all the rest, so a tie counts on the upper tail and
+never on the lower. An area at the layer's mean, where every draw ties, got p = 1/1000. Against an exact count with a tie
+on either tail, nine local p-values on three layers fell outside the criterion, all too small; the "corner" square was
+labelled at 0.026 where the count gives 0.076. Repaired in 0.1.1 before it was published: both tails are counted and the
+smaller taken, the same p as esda's where there are no ties, with a failing kernel test first. The check, run again on a
+fixture exported after the repair, agrees on 364 of 364 figures; esda's own p is off the exact count on 21 areas. The
+Rio de Janeiro figures did not change: satellite temperatures have no ties.
 
 Agreement shows the arithmetic matches PySAL's and the exact count on these layers. It does not show the method suits a
 real layer, and a published boundary file has not been tried: simplified, its areas may not share vertices.

@@ -15,8 +15,8 @@ test('Hagelloch: who infected whom opens, runs, and shows the intervals, the sec
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:90_000});
   await page.locator('[data-view="results"]').click();
   const tabs=page.locator('#result-tabs [data-output]');
-  // Five with the network (experiment 241).
-  await expect(tabs).toHaveCount(5);
+  // Five with the network (experiment 241), and since 0.222 a sixth: Transmission chains' table.
+  await expect(tabs).toHaveCount(6);
   await page.getByRole('tab',{name:'▥ Who infected whom',exact:true}).click();
   // Drawn by Vega-Lite (the practitioner, 2026-11-09): a symbol per case, and two rules per link, down then across.
   await expect(page.locator('#vega-chart g.mark-symbol.role-mark path')).toHaveCount(188,{timeout:30_000});
@@ -27,6 +27,10 @@ test('Hagelloch: who infected whom opens, runs, and shows the intervals, the sec
   await expect(page.locator('main').first()).toContainText('secondary_cases');
   await page.getByRole('tab',{name:'Serial intervals'}).click();
   await expect(page.locator('main').first()).toContainText('serial_interval_days');
+  // EACH CHILD'S CHAIN, by the step built for chains (0.222): the columns it adds beside the child's own.
+  await page.getByRole('tab',{name:'Each child’s chain and generation'}).click();
+  for(const column of ['chain','generation','offspring','chain_size'])
+    await expect(page.locator('main').first()).toContainText(column);
   // And on the map (step 4): a line from each infector's house to the case's, where they are two houses.
   await page.getByRole('tab',{name:'Who infected whom, on the map'}).click();
   await expect(page.locator('#map line.map-link')).toHaveCount(94);

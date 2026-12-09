@@ -1,6 +1,6 @@
 # Efficiency and effectiveness gains
 
-_Created 2026-12-03 · Updated 2026-12-08_
+_Created 2026-12-03 · Updated 2026-12-09_
 
 A running record of what each change made faster, lighter on the network or on memory, or more right. The
 practitioner, 2026-12-03, re-batching the TODO: *"Let's prioritize foundational updates, e.g. kernel, etc."*, then
@@ -86,6 +86,7 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-09 | Regression: an outcome below zero (0.222) | effectiveness | a linear model's outcome below zero refused by the kernel row by row, unseen, and fitted as zero | held; a count below zero refused, and said, when a Poisson model is fitted | the kernel's tests, red on the old `glm.rs` | [CHANGELOG 0.222.0](../../CHANGELOG.md) |
 | 2026-12-09 | Join after a regression's rows (0.222) | effectiveness | Configure… failed to open, then offered no key column | opens, and offers the municipality | the Brazil dengue manual's seventh workflow; `tests/join-after-residual-rows.browser.mjs`, red before | [CHANGELOG 0.222.0](../../CHANGELOG.md) |
 | 2026-12-09 | Spatial autocorrelation below a join (0.222) | effectiveness | the column picker empty however often the workflow ran: the step could not be set up | the layer's columns offered after a run | the same workflow; `tests/autocorrelation-after-join.test.mjs`, red before | [CHANGELOG 0.222.0](../../CHANGELOG.md) |
+| 2026-12-09 | Spatial autocorrelation: a tie on either tail (0.222) | effectiveness | on a low value's tail a tie was not counted: nine local p-values too small on three layers, one area labelled at 0.026 for an exact 0.076; an area at the mean given p = 0.001 | the exact count's p within the criterion on every area; an area at the mean given 1 | lab check 63, 364 of 364 figures; the kernel test, red before | [247](../experiments/247-clustered-beyond-chance-over-areas.md) |
 | 2026-12-09 | Table widgets audit, wide files (0.222) | effectiveness | the column holding a wide file's column names offered as a column, and its numbers counted as values | the file's own columns, and records counted | `tests/table-widgets-audit.test.mjs` and `.browser.mjs` | [table widgets audit](table-widgets-audit-2026-12-08.md) |
 
 ## Baselines

@@ -1,6 +1,6 @@
 # 244 · A gallery of a project's figures
 
-_Created 2026-12-06 · Updated 2026-12-07_
+_Created 2026-12-06 · Updated 2026-12-09_
 
 **Status:** tried. A new product of the record in [202](202-one-record-several-products.md), built in 0.218. It was tried
 on South London, and then on all 16 worked examples in one tab (2026-12-06). Visual inputs were added and tested. Which

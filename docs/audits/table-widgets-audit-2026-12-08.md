@@ -1,6 +1,6 @@
 # Audit — Table-Related Widgets: Wide-Format Leakage, Configure Clarity & Walkthrough Alignment
 
-_Created 2026-12-08 · Updated 2026-12-08_
+_Created 2026-12-08 · Updated 2026-12-09_
 
 **Audited state:** `next-batch-0.221` @ `03bcaf80`.
 **Follows:** [`wide-format-audit.md`](wide-format-audit.md) (2026-11-25).

@@ -1,6 +1,6 @@
 # 245 · A review that pools HIV drug resistance
 
-_Created 2026-12-07 · Updated 2026-12-08_
+_Created 2026-12-07 · Updated 2026-12-09_
 
 **Status:** tried 2026-12-08: the pooling step was admitted by the review below and built the same day on the 0.221
 branch as **Pool estimates across studies** 0.1.0, the logit model first (the practitioner, 2026-12-08: *"Pooling start

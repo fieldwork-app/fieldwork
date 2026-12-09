@@ -6,8 +6,8 @@
 //!   (an island is given its nearest before this is called), so with rows standardised S0 = n.
 //! - local: z = (y - mean) / sd, the sd of the population (numpy's default); I_i = (n-1) * z_i * (Wz)_i / sum(z^2).
 //!   Quadrant 1 high among high, 2 low among high, 3 low among low, 4 high among low (esda's, not GeoDa's).
-//! - significance: esda's "directed" pseudo p-value, (the smaller of the two tails' counts + 1) / (shuffles + 1). The
-//!   global value shuffles every z; each area's keeps its own value and draws its neighbours' from the other n-1
+//! - significance: esda's "directed" pseudo p-value, (the smaller of the two tails' counts + 1) / (shuffles + 1), a tie
+//!   counted in either tail. The global value shuffles every z; each area's keeps its own value and draws its neighbours' from the other n-1
 //!   without replacement (conditional randomisation).
 //! - rates (the practitioner, 2026-12-08: "Rate-adjusted Moran's I"): Assunção and Reis's standardised rates, esda's
 //!   `assuncao_rate`: each rate less the overall rate, over the square root of its empirical Bayes variance.
@@ -128,9 +128,12 @@ fn reaches(s: f64, observed: f64) -> bool {
     s >= observed - 1e-9 * observed.abs().max(s.abs())
 }
 
-fn directed(at_or_above: usize, shuffles: usize) -> f64 {
-    let smaller = if shuffles - at_or_above < at_or_above { shuffles - at_or_above } else { at_or_above };
-    (smaller as f64 + 1.0) / (shuffles as f64 + 1.0)
+/// THE SMALLER TAIL, A TIE IN EITHER (2026-12-09). esda folds to the smaller of at-or-above and all-less-at-or-above,
+/// which counts a tie on the upper tail only: on the lower tail ties were left out, and the p came out too small. Lab
+/// check 63's exact p found it on nine areas of three layers (0.026 for 0.076 on one, labelled); and where an area's
+/// value is the mean every draw ties, and its p was the smallest there is. With no ties this is esda's p.
+fn directed(at_or_above: usize, at_or_below: usize, shuffles: usize) -> f64 {
+    (at_or_above.min(at_or_below) as f64 + 1.0) / (shuffles as f64 + 1.0)
 }
 
 /// Assunção and Reis's standardised rates, as esda's `assuncao_rate`: events over populations, less the overall rate,
@@ -231,7 +234,7 @@ pub extern "C" fn moran_run(rate: u32, shuffles: u32, seed: u32) -> i32 {
     out[1] = -1.0 / (n as f64 - 1.0);
     let shuffle = slice(6, n);
     shuffle.copy_from_slice(z);
-    let (mut above, mut sum, mut sum2) = (0usize, 0.0, 0.0);
+    let (mut above, mut under, mut sum, mut sum2) = (0usize, 0usize, 0.0, 0.0);
     for _ in 0..shuffles {
         for i in (1..n).rev() {
             let j = below(i + 1);
@@ -241,6 +244,9 @@ pub extern "C" fn moran_run(rate: u32, shuffles: u32, seed: u32) -> i32 {
         if reaches(s, observed) {
             above += 1;
         }
+        if reaches(observed, s) {
+            under += 1;
+        }
         sum += s;
         sum2 += s * s;
     }
@@ -248,7 +254,7 @@ pub extern "C" fn moran_run(rate: u32, shuffles: u32, seed: u32) -> i32 {
         let k = shuffles as f64;
         let mean_s = sum / k;
         let sd = sqrt((sum2 / k - mean_s * mean_s).max(0.0));
-        out[2] = directed(above, shuffles);
+        out[2] = directed(above, under, shuffles);
         out[3] = mean_s;
         out[4] = sd;
         out[5] = (observed - mean_s) / sd;
@@ -294,7 +300,7 @@ pub extern "C" fn moran_run(rate: u32, shuffles: u32, seed: u32) -> i32 {
                 c += 1;
             }
         }
-        let mut at_or_above = 0usize;
+        let (mut at_or_above, mut at_or_below) = (0usize, 0usize);
         for _ in 0..shuffles {
             let mut drawn = 0.0;
             for t in 0..k {
@@ -302,11 +308,15 @@ pub extern "C" fn moran_run(rate: u32, shuffles: u32, seed: u32) -> i32 {
                 others.swap(t, pick);
                 drawn += z[others[t] as usize];
             }
-            if reaches(scaling * z[i] * w * drawn, local) {
+            let s = scaling * z[i] * w * drawn;
+            if reaches(s, local) {
                 at_or_above += 1;
             }
+            if reaches(local, s) {
+                at_or_below += 1;
+            }
         }
-        row[2] = directed(at_or_above, shuffles);
+        row[2] = directed(at_or_above, at_or_below, shuffles);
     }
     n as i32
 }
@@ -400,6 +410,17 @@ mod tests {
         let b = [100.0, 100.0, 110.0, 90.0, 100.0, 90.0, 110.0];
         let (_, rated) = run(&e, Some(&b), 0, 1);
         assert!((rated[0] - -0.3756498664757932).abs() < 1e-14, "{}", rated[0]);
+    }
+
+    #[test]
+    fn an_area_at_the_mean_is_evidence_of_nothing() {
+        let _g = MORAN_TEST_LOCK.lock().unwrap();
+        // The middle of 1 to 5 is the mean: its local I is 0 in every draw, each draw a tie, and a tie counts as at
+        // least as extreme on either tail. Folded as esda folds, every tie counted above and none below, its p was
+        // 1 / (shuffles + 1), the smallest there is (the review of lab PR #10, 2026-12-09).
+        let (_, out) = run(&[1.0, 2.0, 3.0, 4.0, 5.0], None, 999, 3);
+        assert_eq!(out[GLOBAL + PER_AREA * 2], 0.0);
+        assert_eq!(out[GLOBAL + PER_AREA * 2 + 2], 1.0, "p {}", out[GLOBAL + PER_AREA * 2 + 2]);
     }
 
     #[test]

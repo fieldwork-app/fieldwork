@@ -1,6 +1,6 @@
 # Chart against the Vega-Lite example gallery
 
-_Created 2026-12-06 · Updated 2026-12-07_
+_Created 2026-12-06 · Updated 2026-12-09_
 
 The practitioner, 2026-12-04: *"a worked example just for visualizations, e.g., vega-lite examples ... This will also
 help improve and expand the repertoire of our chart widget."* [Vega-Lite's example gallery](https://vega.github.io/vega-lite/examples/)
