@@ -1,6 +1,6 @@
 import {escapeHtml} from './html-escape.js';
 import {outlineDrawing,areaBorderWidth} from './outline-style.js';
-import {CONTOUR_COLOUR,LINE_COLOURS,arrowIconSvg,endBearing,labelPlace,labelSpace,labelsContour,marksDirection} from './map-lines.js';
+import {CONTOUR_COLOUR,LINE_COLOURS,arrowIconSvg,endBearing,labelPlace,labelSpace,contourLabeller,inViewRuns,marksDirection} from './map-lines.js';
 import {proportionalRadius,layerRanks,colouredClasses,MERGED_MARKS_FROM,recordAttributesHtml,observationRadius} from './point-layers.js';
 import {RASTER_POINT_COLOURS} from './raster-panels.js';
 import {GlMarks,type GlMark} from './gl-marks.js';
@@ -521,12 +521,11 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
       group.on('add',()=>labels.addTo(map));group.on('remove',()=>labels.remove());
       const relabel=()=>{
         labels.clearLayers();
-        const view=map.getBounds(),space=labelSpace(60);
+        const view=map.getBounds(),space=labelSpace(60),labelled=contourLabeller(layer);
         for(const f of layer.features){
-          if(!labelsContour(layer,f))continue;
+          if(!labelled(f))continue;
           const coords=(f.geometry.type==='LineString'?[f.geometry.coordinates]:f.geometry.coordinates) as [number,number][][];
-          for(const part of coords){
-            const inView=part.filter(([lon,lat])=>view.contains([lat,lon]));
+          for(const inView of coords.flatMap(part=>inViewRuns(part,([lon,lat])=>view.contains([lat,lon])))){
             if(inView.length<2)continue;
             const xy=inView.map(([lon,lat])=>{const q=map.latLngToContainerPoint([lat,lon]);return [q.x,q.y] as [number,number];});
             const text=String(f.properties.height??f.properties.name);

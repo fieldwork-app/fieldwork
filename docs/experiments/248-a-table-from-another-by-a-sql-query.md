@@ -205,6 +205,13 @@ it first caught one of the two; after a group holding both a value and an empty 
 empty cell, were added to its data, it caught both. `tests/inspector-shows-the-sql.browser.mjs` shows the queries in
 the Inspector, Chromium.
 
+**Gemini's review of Fieldwork PR #40 (2026-12-09)** found three queries that gave other rows than the step, each
+reproduced by a test that failed first: the first rows by a value, on a table already holding a column named `rank`,
+were chosen by that column; groups were ordered wrongly when the step before was named `first`, the inner table's
+name; and a range of numbers over a column with no values was written as dates. The rank now takes a name the table
+has not got and the file's own columns are selected by name; the inner table takes a name the input has not got; and
+an empty column is read by the range's own ends.
+
 **Not shown yet, each said in the Inspector:** a cell listing several values (SQLite cannot split a cell); shares; each
 row beside its group; a wide file totalled by its own columns; a column read in its unit; the median (SQLite has none).
 The SQL does not round a sum to the decimals of what it adds, as the step does; a comment says so.

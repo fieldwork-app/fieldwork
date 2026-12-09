@@ -73,7 +73,9 @@ export async function readSatelliteRaster(items:readonly CatalogItem[],reader:Gr
       const w=a1-a0;
       for(let r=b0;r<b1;r++)for(let c=a0;c<a1;c++){
         const v=cells![(r-b0)*w+(c-a0)]!;
-        values[r*width+c]=Number.isFinite(v)&&(fill===null||v!==fill)?v*(reader.scale??1):Number.NaN;
+        // ONLY A VALUE IS WRITTEN: files overlap at their edges, and a later file's fill there erased an earlier file's
+        // value (PR #40's review, 2026-12-09). The window starts as no value everywhere.
+        if(Number.isFinite(v)&&(fill===null||v!==fill))values[r*width+c]=v*(reader.scale??1);
       }
     }
     onFile(++done,images.length);

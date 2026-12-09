@@ -192,6 +192,13 @@ the default 45 m is half a Copernicus cell and one and a half NASADEM cells, and
   `tests/contour-lines.browser.mjs` failing, and fixed.
 - A map of a study area and lines had an empty key: line layers were keyed only over a street network. Every line
   layer is now keyed, with an arrowhead only where the lines mark their direction (Map 0.58.0).
+- Gemini's review of Fieldwork PR #40 (2026-12-09) found four more, each reproduced by a test that failed first:
+  where satellite files overlap, a later file's no-data cells erased an earlier file's values; a closed line narrower
+  than the tolerance was simplified to a hairpin of three positions, still counted as closed (now a ring keeps a
+  position on each side); whether a layer has a major line was asked once per line, scanning every line each time;
+  and on the interactive map, a line leaving the view and coming back was joined across the gap, where a label could
+  sit. A label's text is also now escaped in the figure. The measurements above were taken before the ring fix: a
+  small ring now keeps two more positions, so the positions kept rise slightly; not re-measured.
 
 ## Not established
 

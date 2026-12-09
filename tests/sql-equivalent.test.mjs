@@ -142,3 +142,23 @@ test('Total within groups: shares, each row beside its group, and the median are
   assert.ok(groupTableSql({label:'T',by:['region'],beside:true},cases,'Input').notShown);
   assert.ok(groupTableSql({label:'T',by:['region'],aggregate:'median'},cases,'Input').notShown);
 });
+
+// PR #40'S REVIEW (Gemini, 2026-12-09): each test below failed before its fix.
+test('Select rows: the first by a value, on a table that already has a column named rank',()=>{
+  const t=long(['id','rank'],'score',[[{id:'a',rank:'100'},10],[{id:'b',rank:'1'},50],[{id:'c',rank:'2'},30]]);
+  const first={n:1,by:'score',order:'smallest'};
+  const got=run(t,'Input',selectRowsSql({label:'S',keyColumn:'score',values:[],first},t,'Input').sql);
+  const want=sqlRowsOf(selectFirst(t,first).table);
+  assert.deepEqual(Object.keys(got[0]??{}).sort(),[...want.columns].sort(),'the same columns, no more');
+  same(want.rows,got,want.columns);
+});
+test('Total within groups: the groups in order when the step before is named "first"',()=>{
+  const p={label:'T',by:['region','age'],excludeMissing:false};
+  const shown=groupTableSql(p,cases,'first'),got=run(cases,'first',shown.sql);
+  same(sqlRowsOf(groupTable(cases,p).table).rows,got,['region','age','cases']);
+});
+test('Select rows: a range of numbers on a column with no values is read as numbers, not dates',()=>{
+  const t=long(['id','age'],'cases',[[{id:'a',age:''},1],[{id:'b',age:''},2]]);
+  const shown=selectRowsSql({label:'S',keyColumn:'age',values:[],range:{from:'0',to:'30'}},t,'Input');
+  assert.ok(!/substr|whole day/.test(shown.sql),shown.sql);
+});

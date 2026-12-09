@@ -5,7 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {traceLevel,contourLevels,contourLines,douglasPeucker,chaikin,valueRange} from '../build/contour-lines.js';
 import {readSatelliteRaster} from '../build/satellite-raster.js';
-import {lineLayersSvg,lineKeyLabel,labelPlace} from '../build/map-lines.js';
+import * as mapLines from '../build/map-lines.js';
+const {lineLayersSvg,lineKeyLabel,labelPlace}=mapLines,inViewRuns=(...a)=>mapLines.inViewRuns(...a);
 import {requiredInputs} from '../build/core.js';
 
 /** A grid of `w` by `h` cells of 1°, its corner at (0, h), values from f(column, row). */
@@ -177,4 +178,47 @@ test('smoothed is corners cut once, then simplified: the order measured to keep 
   const smoothed=shapeLine(stairs,'smoothed',45,0),expected=douglasPeucker(chaikin(stairs,1),45,...[111_320,110_574]);
   assert.deepEqual(smoothed,expected);
   assert.ok(smoothed.length<stairs.length);
+});
+
+// PR #40'S REVIEW (Gemini, 2026-12-09): each test below failed before its fix.
+test('where files overlap, a later file\'s fill does not erase an earlier file\'s value',async()=>{
+  // B starts one column inside A, and that column of B is fill.
+  const files={a:file(0,4,(c,r)=>100+c+10*r),b:file(3,4,c=>c===0?-9999:200+c)};
+  const read=await readSatelliteRaster([item('A','a'),item('B','b')],{...READER,fill:-9999},'surface',box(0,0,7,4),async u=>files[u.split('?')[0]],null);
+  assert.equal(read.values[3],103,'column 3 keeps A\'s value');
+  assert.equal(read.counts.noData,0);
+});
+
+test('a small closed line simplified or smoothed stays a ring of four positions or more, not a hairpin',()=>{
+  const d=90/111320,g={width:3,height:3,origin:[0,3*d],resolution:[d,-d],values:Float64Array.from({length:9},(_,i)=>i===4?100:0)};
+  for(const shape of ['simplified','smoothed']){
+    const {layer}=contourLines(g,{interval:0,levels:[60],shape,toleranceM:45});
+    assert.equal(layer.features.length,1);
+    const c=layer.features[0].geometry.coordinates;
+    assert.ok(c.length>=4,`${shape}: ${c.length} positions`);
+    assert.deepEqual(c[0],c[c.length-1]);
+    assert.equal(new Set(c.slice(0,-1).map(p=>p.join())).size,c.length-1,`${shape}: no position repeated within the ring`);
+  }
+});
+
+test('whether a layer has a major line is asked once per drawing, not once per line',()=>{
+  const g=grid(40,40,(c,r)=>Math.hypot(c-20,r-20));
+  const {layer}=contourLines(g,{interval:0,levels:[2,4,6,8,10,12,14,16],shape:'traced'});
+  let asked=0;const some=layer.features.some.bind(layer.features);
+  layer.features.some=(...a)=>{asked++;return some(...a);};
+  lineLayersSvg([{...layer,label:'Contour lines',sourceNodeId:'c'}],([x,y])=>[x*10,y*10],1);
+  assert.ok(asked<=2,`asked ${asked} times over ${layer.features.length} lines`);
+});
+
+test('a line leaving the view and coming back is two runs, so no label sits on the gap between them',()=>{
+  const inside=([x])=>x<3||x>6;
+  assert.deepEqual(inViewRuns([[0,0],[1,0],[2,0],[4,0],[5,0],[7,0],[8,0]],inside),[[[0,0],[1,0],[2,0]],[[7,0],[8,0]]]);
+});
+
+test('a label\'s text is escaped in the figure',()=>{
+  const layer={kind:'lines',source:'contours',label:'C',sourceNodeId:'c',contours:{interval:null,base:0,unit:'m',majorEvery:0,levels:1},
+    features:[{type:'Feature',id:'1',properties:{name:'a & <b>',major:'no'},geometry:{type:'LineString',coordinates:Array.from({length:50},(_,i)=>[i,0])}}]};
+  const svg=lineLayersSvg([layer],([x,y])=>[x*20,y*20+100],1);
+  assert.ok(!svg.includes('a & <b>'),'unescaped');
+  assert.ok(svg.includes('a &amp; &lt;b&gt;'));
 });

@@ -7,6 +7,7 @@
  *  on no static figure. `map-layer-list.ts` records the general version of this -- *"a layer is carried where
  *  somebody remembered to carry it"* -- and the remedy is the same: put the layer somewhere every renderer can see. */
 import type {LineLayer} from './types.js';
+import {escapeHtml} from './html-escape.js';
 import type {DisplayValue} from './results.js';
 
 /** A line layer as a map carries it: the layer, plus the step it came from and that step's label, which is what
@@ -120,9 +121,24 @@ export const arrowIconSvg=(angleDeg:number,colour:string,size=20):string=>
 /** CONTOUR LINES' COLOUR (experiment 250): brown, as printed maps draw height, and dark enough to read on white. */
 export const CONTOUR_COLOUR='#7b4a1e';
 
-/** Whether a contour line is labelled: the major lines, or every line where none is major. */
-export const labelsContour=(layer:LineLayer,f:{properties:Record<string,string|number>}):boolean=>
-  !!layer.contours&&(f.properties.major==='yes'||!layer.features.some(x=>x.properties.major==='yes'));
+/** WHICH CONTOUR LINES ARE LABELLED: the major lines, or every line where none is major. Returned as a test made once per
+ *  drawing: asking of every line whether its layer has a major line scanned the layer once a line, 316 ms over 10,000
+ *  lines on every pan (PR #40's review, 2026-12-09). */
+export function contourLabeller(layer:LineLayer):(f:{properties:Record<string,string|number>})=>boolean{
+  if(!layer.contours)return ()=>false;
+  const anyMajor=layer.features.some(x=>x.properties.major==='yes');
+  return f=>!anyMajor||f.properties.major==='yes';
+}
+
+/** THE PARTS OF A LINE INSIDE A VIEW, each run of consecutive positions on its own. Filtering the positions joined a line
+ *  that leaves the view and comes back across the gap, and a label could sit on that jump (PR #40's review). */
+export function inViewRuns<P>(part:readonly P[],inside:(p:P)=>boolean):P[][]{
+  const runs:P[][]=[];let run:P[]=[];
+  for(const p of part){if(inside(p))run.push(p);else if(run.length){runs.push(run);run=[];}}
+  if(run.length)runs.push(run);
+  return runs;
+}
+
 
 /** A LINE LAYER'S NAME IN THE KEY: its step's label, and for contours the interval they are drawn at. */
 export function lineKeyLabel(layer:LineLayerOnMap):string{
@@ -162,20 +178,20 @@ export function labelSpace(cell:number):{fits:(x:number,y:number,r:number)=>bool
  *  14 px at least, on a white halo. A label that would overlap one already placed is left out, so none is unreadable. */
 function contourSvg(layer:LineLayerOnMap,project:(p:[number,number])=>[number,number],markScale:number):string{
   const minor:string[]=[],major:string[]=[],labels:string[]=[];
-  const size=14*Math.max(1,markScale),space=labelSpace(size*4);
+  const size=14*Math.max(1,markScale),space=labelSpace(size*4),labelled=contourLabeller(layer);
   for(const f of layer.features){
     const parts=(f.geometry.type==='LineString'?[f.geometry.coordinates]:f.geometry.coordinates) as [number,number][][];
     for(const part of parts){
       const xy=part.map(p=>project(p));
       (f.properties.major==='yes'?major:minor).push('M'+xy.map(p=>p.map(v=>+v.toFixed(1)).join(',')).join('L'));
-      if(!labelsContour(layer,f))continue;
+      if(!labelled(f))continue;
       const text=String(f.properties.height??f.properties.name);
       const at=labelPlace(xy,text.length*size*0.6+size*2);if(!at)continue;
       const r=text.length*size*0.3+size*0.6;
       if(!space.fits(at.x,at.y,r))continue;
       space.add(at.x,at.y,r);
       labels.push(`<text data-contour-label="" x="${+at.x.toFixed(1)}" y="${+at.y.toFixed(1)}" transform="rotate(${+at.angle.toFixed(1)} ${+at.x.toFixed(1)} ${+at.y.toFixed(1)})" `
-        +`text-anchor="middle" dominant-baseline="central" font-size="${+size.toFixed(1)}" fill="${CONTOUR_COLOUR}" stroke="#ffffff" stroke-width="${+(3*Math.max(1,markScale)).toFixed(1)}" paint-order="stroke">${text}</text>`);
+        +`text-anchor="middle" dominant-baseline="central" font-size="${+size.toFixed(1)}" fill="${CONTOUR_COLOUR}" stroke="#ffffff" stroke-width="${+(3*Math.max(1,markScale)).toFixed(1)}" paint-order="stroke">${escapeHtml(text)}</text>`);
     }
   }
   const path=(d:string[],w:number)=>d.length?`<path data-line-layer="${layer.sourceNodeId}" data-contour="${w>1.5*markScale?'major':'minor'}" d="${d.join('')}" fill="none" stroke="${CONTOUR_COLOUR}" stroke-width="${+w.toFixed(2)}" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>`:'';

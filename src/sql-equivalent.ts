@@ -44,15 +44,18 @@ export function selectRowsSql(p:ParamsByType['select_rows'],table:DataTable,inpu
     const {n,by,order}=p.first,within=(p.first.within??[]).filter(Boolean);
     // A key column holds text: ranked as a number, so 9 comes before 10.
     const v=file.numbers.includes(by)?ident(by):`CAST(${ident(by)} AS REAL)`;
+    // THE RANK'S NAME IS ONE THE TABLE DOES NOT HAVE, and the file's own columns are selected by name: a column already
+    // called rank was read in its place (PR #40's review, 2026-12-09).
+    let rank='rank';for(let k=2;file.columns.includes(rank);k++)rank=`rank_${k}`;
     return {sql:[
       `-- Ties for the last place are all kept, so RANK and not ROW_NUMBER; a row with no ${by} is not ranked.`,
       `-- Fieldwork lists the groups as they first come, each by its value; this query sets no order.`,
-      `SELECT * FROM (`,
-      `  SELECT *, RANK() OVER (${within.length?`PARTITION BY ${within.map(ident).join(', ')} `:''}ORDER BY ${v} ${order==='largest'?'DESC':'ASC'}) AS ${ident('rank')}`,
+      `SELECT ${file.columns.map(ident).join(', ')} FROM (`,
+      `  SELECT *, RANK() OVER (${within.length?`PARTITION BY ${within.map(ident).join(', ')} `:''}ORDER BY ${v} ${order==='largest'?'DESC':'ASC'}) AS ${ident(rank)}`,
       `  FROM ${from}`,
       `  WHERE ${ident(by)} IS NOT NULL AND ${ident(by)} <> ''`,
       `)`,
-      `WHERE ${ident('rank')} <= ${n};`].join('\n')};
+      `WHERE ${ident(rank)} <= ${n};`].join('\n')};
   }
   if(p.separator)return {notShown:'A cell listing several values is matched by any one of them; SQLite has no plain way to split a cell, so no query is shown.'};
   const column=p.keyColumn;
@@ -63,7 +66,9 @@ export function selectRowsSql(p:ParamsByType['select_rows'],table:DataTable,inpu
   }
   if(p.range&&(p.range.from||p.range.to)){
     const values=file.rows.map(r=>String(r[column]??'')).filter(v=>v!=='');
-    const dates=values.every(v=>/^\d{4}-\d{2}-\d{2}/.test(v)),c=ident(column);
+    // DATES ONLY WHERE THE CELLS ARE DATES; a column with no values is read by the range's own ends (PR #40's review).
+    const isDate=(v:string)=>/^\d{4}-\d{2}-\d{2}/.test(v);
+    const dates=values.length?values.every(isDate):[p.range.from,p.range.to].filter(Boolean).every(v=>isDate(v!)),c=ident(column);
     const ends=dates
       ?[p.range.from&&`${c} >= ${literal(p.range.from)}`,p.range.to&&`substr(${c}, 1, 10) <= ${literal(p.range.to)}`]
       :[p.range.from&&`CAST(${c} AS REAL) >= ${Number(p.range.from)}`,p.range.to&&`CAST(${c} AS REAL) <= ${Number(p.range.to)}`];
@@ -110,8 +115,10 @@ export function groupTableSql(p:ParamsByType['group_table'],table:DataTable,inpu
   const leading=(v:string)=>/^\s*-?\d/.test(v);
   const groupsHeld=new Set(file.rows.map(r=>by.map(b=>String(r[b]??'')).join('\u0000')));
   const numbered=by.filter(b=>[...groupsHeld].every(g=>leading(g.split('\u0000')[by.indexOf(b)]??'')));
+  // THE INNER TABLE'S NAME IS NOT THE INPUT'S: a step before named "first" compared each row with itself (PR #40's review).
+  let alias='first';for(let k=2;alias===input;k++)alias=`first_${k}`;
   const order=numbered.length
-    ?by.map(b=>numbered.includes(b)?`CAST(${ident(b)} AS REAL)`:`(SELECT MIN(rowid) FROM ${from} AS ${ident('first')} WHERE ${ident('first')}.${ident(b)} = ${from}.${ident(b)})`)
+    ?by.map(b=>numbered.includes(b)?`CAST(${ident(b)} AS REAL)`:`(SELECT MIN(rowid) FROM ${from} AS ${ident(alias)} WHERE ${ident(alias)}.${ident(b)} = ${from}.${ident(b)})`)
     :['MIN(rowid)'];
   return {sql:[
     ...(p.excludeMissing?[`-- Empty cells excluded: each group totals what was recorded.`]

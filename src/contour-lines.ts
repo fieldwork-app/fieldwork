@@ -120,6 +120,19 @@ export function douglasPeucker(line:readonly [number,number][],tolerance:number,
     }
     if(far>=0){keep[far]=1;stack.push([i,far],[far,j]);}
   }
+  // A CLOSED LINE KEEPS A POSITION ON EACH SIDE: a ring narrower than the tolerance came back as first, farthest, first,
+  // a hairpin of no area still counted as closed (PR #40's review, 2026-12-09). Each half keeps the position farthest
+  // from its chord, so the ring stays a ring.
+  if(closed){
+    const far=keep.findIndex((k,i)=>k>0&&i>0);
+    for(const [i,j] of [[0,far],[far,line.length-1]] as [number,number][]){
+      if(j-i<2||keep.subarray(i+1,j).some(k=>k>0))continue;
+      const ax=line[i]![0]*sx,ay=line[i]![1]*sy,bx=line[j]![0]*sx,by=line[j]![1]*sy;
+      let pick=i+1,best=-1;
+      for(let k=i+1;k<j;k++){const d=Math.abs((bx-ax)*(line[k]![1]*sy-ay)-(by-ay)*(line[k]![0]*sx-ax));if(d>best){best=d;pick=k;}}
+      keep[pick]=1;
+    }
+  }
   return line.filter((_,k)=>keep[k]);
 }
 
