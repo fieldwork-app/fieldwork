@@ -738,7 +738,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         Select rows and Total within groups; Relate a column and Append rows next, then the SQL step, then the builder.
      3. **Drug resistance, HIV and TB**, from Gemini's research note
         (docs/research/drug-resistance-mutations-resources-2026-12-09.md), and the genomic epidemiology worked example
-        (item 10) on the same ground: HIV and TB chosen by the practitioner.
+        (item 10) on the same ground: HIV and TB chosen by the practitioner. **Sources checked 2026-12-09**
+        (docs/research/drug-resistance-sources-checked-2026-12-09.md): none gives a mutation, a place below the country
+        and a denominator together. **[249](docs/experiments/249-hiv-and-tb-drug-resistance-by-place.md)** proposes
+        South Africa: HIV pretreatment resistance by province (Steegen 2016, Table 1) and Western Cape rifampicin
+        resistance by clinic (McIntosh 2018, Dryad, CC0, downloaded 2026-12-09 on the practitioner's yes). Its five
+        questions wait on the practitioner.
+     - **Map 0.57.0, from the practitioner on the Brazil example, 2026-12-09:** colours for a value (YlGnBu, YlOrRd,
+       viridis) chosen in Configure… for a polygon layer. Built.
      4. **Relate's dialog** lists a column a step before it makes (Brazil's `pop`) before the workflow has run.
      - **Closed:** Brazil's satellite workflow, refused live with HTTP 429 on 2026-12-09; the practitioner ran it by hand
        without the refusal (*"no problem with running it manually"*).
