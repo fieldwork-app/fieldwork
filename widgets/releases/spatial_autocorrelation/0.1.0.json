@@ -63,12 +63,13 @@
  "implementation": {
   "files": [
    "kernel/src/moran.rs",
+   "kernel/src/neighbours.rs",
    "src/app.ts",
    "src/core.ts",
    "src/kernel.ts",
    "src/run-epidemiology.ts",
-   "src/spatial-autocorrelation.ts",
    "src/spatial-autocorrelation-ui.ts",
+   "src/spatial-autocorrelation.ts",
    "src/step-runners.ts",
    "src/table-steps-ui.ts",
    "src/types.ts"
@@ -78,11 +79,11 @@
  "changes": [
   {
    "kind": "added",
-   "description": "Added (experiment 247). Tests whether neighbouring areas are more alike than chance would make them: Moran's I over the layer and Anselin's local Moran for each area, neighbours by queen contiguity with rows standardised, an area with none given its nearest by centroid. p-values from shuffles, 999 by default, with the seed shown. A rate, from events and a population, is standardised by Assunção and Reis first. Each area is labelled high among high, low among low, high among low, low among high, or not distinguishable from chance at p < 0.05, and the result says how many would be labelled by chance alone. An area with no value is left out and named."
+   "description": "Added (experiment 247). Tests whether neighbouring areas are more alike than chance would make them: Moran's I over the layer and Anselin's local Moran for each area, neighbours by queen contiguity, found in the kernel, with rows standardised, an area with none given its nearest by centroid. p-values from shuffles, 999 by default, with the seed shown. A rate, from events and a population, is standardised by Assunção and Reis first. Each area is labelled high among high, low among low, high among low, low among high, or not distinguishable from chance at p < 0.05, and the result says how many would be labelled by chance alone. An area with no value is left out and named."
   }
  ],
  "evidence": {
   "status": "not-individually-certified",
-  "note": "kernel/src/moran.rs tests: a chain of seven areas against esda 2.10.0 (Moran, Moran_Local, Moran_Rate) to 1e-14, and esda's own assuncao_rate example. tests/spatial-autocorrelation.test.mjs: a 4 by 4 grid and an island against libpysal 4.15.1's Queen and attach_islands and esda 2.10.0, to 1e-12; the same seed repeating its p-values; parts of one unit as one area; an area with no value left out."
+  "note": "kernel/src/neighbours.rs tests: the grid and its island against libpysal 4.15.1 list for list, and a corner shared against a gap of a millionth. kernel/src/moran.rs tests: a chain of seven areas against esda 2.10.0 (Moran, Moran_Local, Moran_Rate) to 1e-14, and esda's own assuncao_rate example. tests/spatial-autocorrelation.test.mjs: a 4 by 4 grid and an island against libpysal 4.15.1's Queen and attach_islands and esda 2.10.0, to 1e-12; the same seed repeating its p-values; parts of one unit as one area; an area with no value left out."
  }
 }

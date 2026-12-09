@@ -1,7 +1,8 @@
 /** CLUSTERED BEYOND CHANCE, OVER AREAS (experiment 247). Whether neighbouring areas are more alike than chance would make
  *  them, over the whole layer (Moran's I), and which areas sit among neighbours like themselves (Anselin's local Moran).
- *  The arithmetic is the kernel's (kernel/src/moran.rs), as PySAL's esda defines it; this finds the neighbours, says
- *  what it left out and why, and writes the layer, the sentence and the receipt.
+ *  The neighbours and the arithmetic are the kernel's (kernel/src/neighbours.rs and kernel/src/moran.rs), as libpysal and
+ *  PySAL's esda define them; this gathers the areas, says what it left out and why, and writes the layer, the sentence and
+ *  the receipt.
  *
  *  NEIGHBOURS BY QUEEN CONTIGUITY, as set for 0.219: two areas are neighbours when their outlines share a vertex, as
  *  libpysal's Queen reads shared coordinates. An area with none, an island, is given its nearest by centroid, and the
@@ -46,43 +47,26 @@ type Ring=number[][];
 type Geometry={type:'Polygon';coordinates:Ring[]}|{type:'MultiPolygon';coordinates:Ring[][]};
 const polygonsOf=(g:Geometry|undefined):Ring[][]=>!g?[]:g.type==='MultiPolygon'?g.coordinates:[g.coordinates];
 
-/** The area-weighted centroid of an area's outlines, holes taken away, in the layer's coordinates (shapely's). */
-export function centroidOf(polygons:Ring[][]):[number,number]{
-  let a=0,cx=0,cy=0;
-  for(const rings of polygons)for(const ring of rings){
-    for(let i=0;i<ring.length-1;i++){
-      const [x0,y0]=ring[i]!,[x1,y1]=ring[i+1]!,cross=x0!*y1!-x1!*y0!;
-      a+=cross;cx+=(x0!+x1!)*cross;cy+=(y0!+y1!)*cross;
-    }
-  }
-  if(a===0){const all=polygons.flat(2);return [all.reduce((s,p)=>s+p[0]!,0)/all.length,all.reduce((s,p)=>s+p[1]!,0)/all.length];}
-  return [cx/(3*a),cy/(3*a)];
-}
-const haversineKm=([x0,y0]:[number,number],[x1,y1]:[number,number])=>{
-  const r=Math.PI/180,dl=(y1-y0)*r,dg=(x1-x0)*r,h=Math.sin(dl/2)**2+Math.cos(y0*r)*Math.cos(y1*r)*Math.sin(dg/2)**2;
-  return 2*6371.0088*Math.asin(Math.min(1,Math.sqrt(h)));
-};
-
-/** EACH AREA'S NEIGHBOURS, by queen contiguity: a shared vertex, coordinates compared exactly as libpysal compares them.
- *  An area sharing none is given its nearest by centroid, great-circle distance, and the nearest gains it in return.
- *  Sorted, so a list is the same each run. */
+/** EACH AREA'S NEIGHBOURS, by queen contiguity, found in the kernel (kernel/src/neighbours.rs; the practitioner,
+ *  2026-12-08: "Yes to Rust kernel"): a shared vertex, coordinates compared exactly as libpysal compares them, and an area
+ *  sharing none joined to its nearest by centroid, both ways. Each list sorted, so a list is the same each run. */
 export function queenNeighbours(areas:Ring[][][]):{lists:number[][];islands:number[]}{
-  const byVertex=new Map<string,Set<number>>();
-  areas.forEach((polygons,index)=>{for(const rings of polygons)for(const ring of rings)for(const [x,y] of ring){
-    const key=`${x},${y}`;let set=byVertex.get(key);if(!set)byVertex.set(key,set=new Set());set.add(index);}});
-  const lists=areas.map(()=>new Set<number>());
-  for(const set of byVertex.values())if(set.size>1)for(const a of set)for(const b of set)if(a!==b)lists[a]!.add(b);
-  const islands=lists.flatMap((s,i)=>s.size?[]:[i]);
-  if(islands.length&&areas.length>1){
-    const centres=areas.map(centroidOf);
-    for(const i of islands){
-      let best=-1,bestKm=Infinity;
-      centres.forEach((c,j)=>{if(j===i)return;const km=haversineKm(centres[i]!,c);if(km<bestKm){bestKm=km;best=j;}});
-      // Both ways, as libpysal's attach_islands joins them: the nearest gains the island as well.
-      lists[i]!.add(best);lists[best]!.add(i);
-    }
-  }
-  return {lists:lists.map(s=>[...s].sort((a,b)=>a-b)),islands};
+  const rings=areas.flatMap((polygons,area)=>polygons.flatMap(rs=>rs.map(ring=>({ring,area}))));
+  const vertices=rings.reduce((s,r)=>s+r.ring.length,0);
+  if(!rings.length||!vertices)return {lists:areas.map(()=>[]),islands:areas.map((_,i)=>i)};
+  if(!kernel.neighbours_prepare(vertices,rings.length,areas.length))
+    throw new Error(`The kernel could not take ${vertices} vertices in ${areas.length} areas in memory.`);
+  let f=new Float64Array(kernel.memory.buffer);
+  const coords=kernel.neighbours_ptr(0)/8,starts=kernel.neighbours_ptr(1)/8,owner=kernel.neighbours_ptr(2)/8;
+  let at=0;
+  rings.forEach(({ring,area},i)=>{f[starts+i]=at;f[owner+i]=area;for(const [x,y] of ring){f[coords+2*at]=x!;f[coords+2*at+1]=y!;at++;}});
+  f[starts+rings.length]=at;
+  const links=kernel.neighbours_run();
+  if(links<0)throw new Error(`The kernel could not find the neighbours (code ${links}).`);
+  f=new Float64Array(kernel.memory.buffer);
+  const n=areas.length,s0=kernel.neighbours_ptr(3)/8,l0=kernel.neighbours_ptr(4)/8,i0=kernel.neighbours_ptr(5)/8;
+  const lists=Array.from({length:n},(_,a)=>Array.from(f.subarray(l0+f[s0+a]!,l0+f[s0+a+1]!)));
+  return {lists,islands:Array.from({length:n},(_,a)=>a).filter(a=>f[i0+a]===1)};
 }
 
 const numberOf=(raw:unknown):number|undefined=>{

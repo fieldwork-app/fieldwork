@@ -128,12 +128,16 @@ does either.
 
 ## Built, 2026-12-08 (0.1.0)
 
-The arithmetic in `kernel/src/moran.rs`, the neighbours and the layer in `src/spatial-autocorrelation.ts`. Agreement
+The neighbours in `kernel/src/neighbours.rs` and the arithmetic in `kernel/src/moran.rs`, both in the Rust kernel (the
+practitioner, 2026-12-08: *"Yes to Rust kernel"*, asked whether neighbour-finding should move there from TypeScript); the
+areas, the layer and the receipt in `src/spatial-autocorrelation.ts`. The kernel has no allocator, so the neighbours are
+found by sorting every vertex by its coordinates: a run of equal coordinates is one shared point. Agreement
 with esda 2.10.0 and libpysal 4.15.1, run in the lab's environment, on two made-up layers:
 
 | Case | What agreed | To |
 | --- | --- | --- |
 | A chain of 7 areas (kernel test) | global I, each local I and quadrant, the rate-adjusted I | 1e-14 |
+| The same grid, and two squares meeting at one corner beside one a hair apart (kernel tests) | the neighbour lists and islands | exactly |
 | A 4 × 4 grid and an island (unit test) | the neighbour lists, the island joined both ways, global I, each local I and quadrant, the rate-adjusted I | 1e-12 |
 
 Not yet compared: the p-values against esda's (different random streams, so within what 999 shuffles allow), and a real
