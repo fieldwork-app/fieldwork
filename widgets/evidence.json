@@ -70,12 +70,13 @@
   {
    "nodeType": "append_rows",
    "exampleUses": [
+    "charts-from-the-worked-examples",
     "drc-street-networks",
     "population-models-census",
     "salmonella-germany-2021",
     "snow-geoprivacy"
    ],
-   "exampleUseCount": 4,
+   "exampleUseCount": 5,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
