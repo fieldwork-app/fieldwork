@@ -2,7 +2,7 @@
  *  run found. Every setting is in the dialog, with the counts Before and each period's threshold and signal After, drawn
  *  as well as listed, and Show me how on a made-up series. Nothing reaches the workflow until Apply. */
 import type {DataTable} from './data-table.js';
-import {fileKeyColumns} from './data-table.js';
+import {fileKeyColumns,recordsSaid} from './data-table.js';
 import {wideCells} from './data-table-ui.js';
 import type {Escape,ParamsByType} from './types.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
@@ -214,7 +214,7 @@ export function openDetectConfig(view:DetectView,esc:Escape):void{
               :field('detect-lambda','Weight on the newest period λ',d.lambda,DETECT_DEFAULTS.lambda)+field('detect-L','Limit, in standard deviations L',d.L,DETECT_DEFAULTS.L)));
       const t=view.table;
       if(!t)return {settings,message:{tone:'warning' as const,text:'Run the workflow once: the table of counts is known after a run.'},blocked:!d.timeField};
-      const before=`<fieldset class="detect-before"><legend>Before</legend><p>${esc(view.source)} · ${n(t.rows.length)} rows</p>`
+      const before=`<fieldset class="detect-before"><legend>Before</legend><p>${esc(view.source)} · ${esc(recordsSaid(t))}</p>`
         // WIDE, as every user-facing table is (2026-11-24).
         +((cells=>'<div class="table-scroll"><table><thead><tr>'
           +cells.columns.map(c=>`<th scope="col">${esc(c)}</th>`).join('')+'</tr></thead><tbody>'

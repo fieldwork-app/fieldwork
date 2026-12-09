@@ -1,6 +1,6 @@
 # Relate a column from another table
 
-_Created 2026-10-26 · Updated 2026-12-08_
+_Created 2026-10-26 · Updated 2026-12-09_
 
 **A join, narrowly.** It takes two tables that name the same subjects, and brings a *category* from the
 second one onto the rows of the first.
@@ -226,6 +226,11 @@ see the city's NO₂?*, which matches satellite and ground readings on `site` an
 brings the ground reading, the second table's value, across.
 
 ## History
+
+### 2026-12-09 · No made-up column to match on (0.18.1)
+
+**Fixed:** on a wide file, the match lists offered the column Fieldwork makes to hold the file's column names. They now
+list the file's own columns.
 
 ### 2026-12-08 · Several columns from the same row (0.18.0)
 

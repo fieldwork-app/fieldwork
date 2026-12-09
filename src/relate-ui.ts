@@ -207,6 +207,13 @@ export interface RelateConfigView {
  *  What used to be split between the Inspector (which columns, the period, the shift) and the join dialog (how keys
  *  compare, what happens to unmatched rows) is one dialog, because they multiply: a different key or shift changes
  *  which rows match, and so what there is to decide. The preview is the join this draft would make. */
+
+/** THE COLUMNS A TABLE CAN BE MATCHED ON: its columns less a wide file's melt key, which names the file's columns. */
+export function matchable(columns:readonly string[],table?:Pick<DataTable,'keys'|'wide'>):string[]{
+  const made=table?.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+  return columns.filter(c=>c!==made);
+}
+
 export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
   // THE KEYS PROPOSED FROM THEIR VALUES where none is chosen yet (2026-11-22): the pair of columns that links most.
   let proposed:{on:string;rightOn?:string;text:string;warning?:boolean}|undefined;
@@ -237,7 +244,9 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
   openConfigDialog<RelateDraft>({
     id:'relate-config',widget:'Relate a column from another table',step:view.step,draft:view.initial,
     sections:draft=>{
-      const here=view.hereColumns,there=view.thereColumns;
+      // THE FILES' OWN COLUMNS TO MATCH ON (the table widgets audit, 2026-12-08): a wide table's melt key holds its column
+      // names, not values of a column, so it is not offered to match on, here or there.
+      const here=matchable(view.hereColumns,view.left),there=matchable(view.thereColumns,view.right);
       const shared=here.filter(c=>there.includes(c));
       const keysOn=[draft.on,...draft.alsoOn];
       // THE SECOND TABLE'S KEY: the one chosen, or the column named as the first's where there is one.

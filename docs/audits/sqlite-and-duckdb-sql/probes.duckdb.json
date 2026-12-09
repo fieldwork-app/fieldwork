@@ -1,0 +1,755 @@
+[
+ {
+  "name": "setup",
+  "ok": false,
+  "error": "Catalog Error: Table with name \"cases\" already exists!"
+ },
+ {
+  "name": "group by, having",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      "North",
+      2
+     ],
+     [
+      "South",
+      2
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "left join",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      "North",
+      2
+     ],
+     [
+      "South",
+      2
+     ],
+     [
+      "West",
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "right join",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      "North",
+      1
+     ],
+     [
+      "North",
+      2
+     ],
+     [
+      "South",
+      3
+     ],
+     [
+      "South",
+      4
+     ],
+     [
+      "West",
+      null
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "full outer join",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      "East",
+      1,
+      null
+     ],
+     [
+      "North",
+      2,
+      1000
+     ],
+     [
+      "South",
+      2,
+      2500
+     ],
+     [
+      "West",
+      0,
+      800
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "self join",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "union all, except, intersect",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      "East"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "CTE",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      "East",
+      1
+     ],
+     [
+      "North",
+      2
+     ],
+     [
+      "South",
+      2
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "recursive CTE (a calendar of weeks)",
+  "ok": false,
+  "error": "Parser Error: Wrong number of arguments provided to DATE function"
+ },
+ {
+  "name": "window: row_number per group",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      1,
+      "North",
+      1
+     ],
+     [
+      2,
+      "North",
+      2
+     ],
+     [
+      3,
+      "South",
+      1
+     ],
+     [
+      4,
+      "South",
+      2
+     ],
+     [
+      5,
+      "East",
+      1
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "window: lag",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      1,
+      "2024-01-03",
+      null
+     ],
+     [
+      2,
+      "2024-01-10",
+      "2024-01-03"
+     ],
+     [
+      3,
+      "2024-01-11",
+      "2024-01-10"
+     ],
+     [
+      4,
+      "2024-02-01",
+      "2024-01-11"
+     ],
+     [
+      5,
+      "2024-02-07",
+      "2024-02-01"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "window: running total",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      "2024-01-03",
+      1
+     ],
+     [
+      "2024-01-10",
+      2
+     ],
+     [
+      "2024-01-11",
+      3
+     ],
+     [
+      "2024-02-01",
+      4
+     ],
+     [
+      "2024-02-07",
+      5
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "window: mean beside each row",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      1,
+      34,
+      35.666666666666664
+     ],
+     [
+      2,
+      5,
+      5.0
+     ],
+     [
+      3,
+      61,
+      35.666666666666664
+     ],
+     [
+      4,
+      null,
+      5.0
+     ],
+     [
+      5,
+      12,
+      35.666666666666664
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "aggregate FILTER",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      "East",
+      1
+     ],
+     [
+      "North",
+      1
+     ],
+     [
+      "South",
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "CASE recode",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      1,
+      "15-64"
+     ],
+     [
+      2,
+      "0-14"
+     ],
+     [
+      3,
+      "15-64"
+     ],
+     [
+      4,
+      "unknown"
+     ],
+     [
+      5,
+      "0-14"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "integer division (a rate)",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      2.5,
+      2.5,
+      0.4
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "comparing text with a number",
+  "ok": false,
+  "error": "Binder Error: Cannot compare values of type VARCHAR and type INTEGER_LITERAL - an explicit cast is required"
+ },
+ {
+  "name": "ordering NULLs",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      2,
+      5
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      1,
+      34
+     ],
+     [
+      3,
+      61
+     ],
+     [
+      4,
+      null
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "NULLS LAST",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      2,
+      5
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      1,
+      34
+     ],
+     [
+      3,
+      61
+     ],
+     [
+      4,
+      null
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "LIKE and case",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "median",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      23.0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "percentile",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      23.0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "standard deviation",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      25.232254490367417
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "natural log, exp, sqrt",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      2.302585092994046,
+      2.718281828459045,
+      1.4142135623730951
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "power",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      1024.0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "date arithmetic",
+  "ok": false,
+  "error": "Parser Error: syntax error at or near \"days\""
+ },
+ {
+  "name": "week of year",
+  "ok": false,
+  "error": "Binder Error: Could not choose a best candidate function for the function call \"strftime(STRING_LITERAL, STRING_LITERAL)\". In order to select one, please add explicit type casts."
+ },
+ {
+  "name": "regular expression",
+  "ok": false,
+  "error": "Parser Error: syntax error at or near \"REGEXP\""
+ },
+ {
+  "name": "split a cell into rows",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      "\"fever\""
+     ],
+     [
+      "\"rash\""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "list values in a group",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      "East",
+      "5"
+     ],
+     [
+      "North",
+      "1;2"
+     ],
+     [
+      "South",
+      "3;4"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "string_agg",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      "North;South;West"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "PIVOT",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      5,
+      "East",
+      12,
+      "2024-02-07",
+      1,
+      "12",
+      1,
+      0
+     ],
+     [
+      2,
+      "North",
+      5,
+      "2024-01-10",
+      1,
+      "5",
+      0,
+      1
+     ],
+     [
+      1,
+      "North",
+      34,
+      "2024-01-03",
+      0,
+      "34",
+      1,
+      0
+     ],
+     [
+      3,
+      "South",
+      61,
+      "2024-01-11",
+      0,
+      "61",
+      1,
+      0
+     ],
+     [
+      4,
+      "South",
+      null,
+      "2024-02-01",
+      0,
+      null,
+      0,
+      1
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "UNPIVOT",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      "North",
+      "population",
+      1000
+     ],
+     [
+      "South",
+      "population",
+      2500
+     ],
+     [
+      "West",
+      "population",
+      800
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "QUALIFY",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      1
+     ],
+     [
+      5
+     ],
+     [
+      3
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "GROUP BY ALL",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      "East",
+      1
+     ],
+     [
+      "South",
+      2
+     ],
+     [
+      "North",
+      2
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "generate_series",
+  "ok": false,
+  "error": "Binder Error: Referenced column \"value\" not found in FROM clause!"
+ },
+ {
+  "name": "IIF",
+  "ok": false,
+  "error": "Catalog Error: Scalar Function with name iif does not exist!"
+ },
+ {
+  "name": "boolean literals",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      true,
+      false
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "writes to the table",
+  "ok": true,
+  "result": [
+   {
+    "values": [
+     [
+      1
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ATTACH a file",
+  "ok": true,
+  "result": [
+   {
+    "values": []
+   }
+  ]
+ },
+ {
+  "name": "load an extension",
+  "ok": false,
+  "error": "Catalog Error: Scalar Function with name load_extension does not exist!"
+ }
+]

@@ -1,10 +1,14 @@
 # Audit — Table-Related Widgets: Wide-Format Leakage, Configure Clarity & Walkthrough Alignment
 
-_Created 2026-12-08 · Updated 2026-12-08_
+_Created 2026-12-08 · Updated 2026-12-09_
 
 **Audited state:** `next-batch-0.221` @ `03bcaf80`.
 **Follows:** [`wide-format-audit.md`](wide-format-audit.md) (2026-11-25).
 **Widgets audited (all 20 active table-producing / table-consuming widgets):** `table_input`, `table_output`, `select_rows`, `group_table`, `relate_table`, `append_rows`, `one_row_per_value`, `deduplicate_records`, `map_terms_to_vocabulary`, `join_table_to_area`, `case_series`, `rate`, `two_by_two`, `regression`, `detect_unusual_counts`, `transmission_chains`, `shape_table_as_network`, and the literature table widgets (`find_literature_for_terms`, `appraise_works`, `appraised_works_table`).
+
+**Validated 2026-12-09** against `next-batch-0.222`: each finding of section 1 read in the code, then fixed from a failing
+test or found not to be a defect. Sections 2 to 4 are proposals for how the dialogs and walkthroughs should be laid out;
+they are not acted on, and wait for the practitioner. See [Validation, 2026-12-09](#validation-2026-12-09).
 
 ---
 
@@ -129,3 +133,36 @@ Reading [`src/table-walkthrough.ts`](../../src/table-walkthrough.ts), [`src/tabl
 2. **Use realistic wide 4–5 column example tables** (not 2-column long stubs) so users see how real spreadsheets behave.
 3. **Make "Show me how" interactive or side-by-side** (a quick control-pill switcher inside the walkthrough using the exact same labels as Configure), instead of a static animation that hides the controls it is supposed to explain.
 4. **Close walkthrough coverage gaps:** Add concise shape-guide walkthroughs for `one_row_per_value`, `two_by_two`, and `rate` first.
+
+---
+
+## Validation, 2026-12-09
+
+Each row of section 1, read in the code of `next-batch-0.222`. Tests: `tests/table-widgets-audit.test.mjs` (5) and
+`tests/table-widgets-audit.browser.mjs` (2), Chromium.
+
+| Finding | Read in the code | Done |
+| --- | --- | --- |
+| table-1, Total within groups offers the melt column and hides the file's columns | Confirmed: `table-steps-ui.ts` passed `table.keys` and `valueField` | Fixed: `groupPickers` offers the file's columns; one column of numbers can be totalled alone (`groupTable`); the picker is named for the aggregate |
+| table-2, Append rows' grid reads the melt column | Confirmed, and worse: two wide files stacked gave a long table with no wide mark, and a new key numbered each value | Fixed: the grid lists `fileColumnsOf`; a column of numbers can be stacked under another name; a stack of wide files stays wide; a new key numbers records |
+| table-3, Relate a column offers the melt column to match on | Confirmed for Matched on, The same, And also matched on and the date lists | Fixed: `matchable` |
+| table-4, Relate's And also bring omits a wide file's columns | Confirmed; the run itself reads only key columns for it | Open: needs the run to bring a column of numbers by name, not only the picker |
+| table-5, Relate's preview counts melted rows | Not checked one by one | Open |
+| table-6, Select rows offers "which of its columns" | Deliberate (2026-11-30, the pickers' group C): choosing it keeps or drops whole columns | Not a defect; whether to split it from row choice is a design question |
+| table-7, Rate's sentence says "one row per measure" for a wide file | Confirmed | Fixed |
+| table-8, Two-by-two on aggregated wide tables | Not reproduced; `fileKeyColumns` is used on purpose | Open, needs a worked case |
+| table-9, Detect unusual counts' Before counts melted rows | Confirmed | Fixed: records counted |
+| table-10, Join's Frames from offers "each of its columns" | Deliberate (2026-11-30, Nigeria's years) | Not a defect |
+| table-11, Join's Before counts melted rows | Confirmed in the "first N of M rows" line | Fixed |
+| table-12, Two-by-two's Exposed and Unexposed above Exposures to compare | The order is by design: the values are chosen first, then the columns holding them are offered | Not a defect; whether it reads well is the practitioner's to judge |
+| table-13, Tabular data's intro and Key and Value columns | Confirmed as text | Open: product text, the practitioner's to write |
+
+Found while validating, outside the audit: Regression's rows with their residuals (new in 0.222) were marked wide
+without their subject keys, so Join's Configure… threw before its dialog showed. Fixed from a failing test
+(`tests/regression-linear.test.mjs`, `tests/join-after-residual-rows.browser.mjs`); it was what stopped the dengue
+example's seventh workflow at step 115.
+
+**Not established:** that the fixed pickers read clearly to a practitioner. The dialogs were not tried by one. Three of
+the new tests (group pickers, Rate's sentence, Detect's count) were first run against a build that lacked the modules
+they import, so their red was read from the old code, not seen.
+

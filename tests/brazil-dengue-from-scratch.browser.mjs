@@ -46,7 +46,11 @@ test('dengue in Rio de Janeiro state, 2024, built by following the manual',async
       if(fixed[key])return serveRange(route,fixed[key]);
       const index=Number(/\.p(\d+)\./.exec(url)[1]);
       // The temperature differs from period to period, and within a month, so the models have something to estimate.
-      if(!lst.has(index))lst.set(index,tif(14500+(index*37)%400,16));
+      // AND FROM PLACE TO PLACE (2026-12-08): warmer to the east and south by a few tenths of a degree a cell, so each
+      // municipality's median differs and the seventh workflow's Moran's I has a layer that is not one value throughout.
+      if(!lst.has(index))lst.set(index,Buffer.from(writeArrayBuffer(Uint16Array.from({length:W*H},(_,i)=>14500+(index*37)%400+(i%W)*3+Math.floor(i/W)*2),
+        {width:W,height:H,BitsPerSample:[16],SampleFormat:[1],SamplesPerPixel:[1],PhotometricInterpretation:1,
+          ModelPixelScale:[1000,1000,0],ModelTiepoint:[0,0,0,X0,Y0,0],GTModelTypeGeoKey:1,GTRasterTypeGeoKey:1,ProjectedCSTypeGeoKey:32767})));
       return serveRange(route,lst.get(index));});
     await page.route(/planetarycomputer\.microsoft\.com\/api\/sas\/v1\/token\/modiseuwest/,route=>route.fulfill({status:200,
       contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({token:'st=fixture&sig=none','msft:expiry':'2099-01-01T00:00:00Z'})}));

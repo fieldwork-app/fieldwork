@@ -1,6 +1,6 @@
 # 244 · A gallery of a project's figures
 
-_Created 2026-12-06 · Updated 2026-12-07_
+_Created 2026-12-06 · Updated 2026-12-09_
 
 **Status:** tried. A new product of the record in [202](202-one-record-several-products.md), built in 0.218. It was tried
 on South London, and then on all 16 worked examples in one tab (2026-12-06). Visual inputs were added and tested. Which
@@ -279,6 +279,9 @@ now, the gaps after; the gallery shown on the Notes tab; in 0.218.
 **Found:** five gallery examples the inventory marked as drawn after a step need a step Fieldwork does not have (a
 group's mean beside each row, a residual, the first *n* by a value, the largest in each group). They are now gaps in the
 [inventory](../audits/chart-gallery-inventory.md). Of the 29 left, two are not reproduced for want of data.
+Closed in 0.222 (2026-12-09) by Total within groups, which can keep every row with its group's value beside it, and
+Select rows, which can keep the first rows by a value: the five are numbers 33 to 37 of example-charts, 45 workflows in
+all, every one run in the build. The steps' own records are their manual pages' History.
 
 **Seen** in Chromium, served locally: the project imported, 27 workflows ran, Notes showed Figures 1 to 27, each
 captioned with its gallery example's title. Not seen in WebKit or on the published site. Three captions (Figures 6, 8 and

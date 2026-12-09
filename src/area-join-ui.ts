@@ -101,7 +101,7 @@ export function openJoinConfig(view:JoinConfigView,esc:Escape):void{
         +(t?`<details open><summary>${esc(view.tableName)} · ${esc(recordsSaid(t))}</summary>`
           // WIDE, as every user-facing table is (2026-11-24): the file's shape where one can be rebuilt.
           +((cells=>scroll(cells.columns,cells.rows.slice(0,ROWS_SHOWN),esc))(wideCells(t)))
-          +(t.rows.length>ROWS_SHOWN?`<p class="muted">The first ${n(ROWS_SHOWN)} of ${n(t.rows.length)} rows.</p>`:'')+'</details>'
+          +((shown=>shown.rows.length>ROWS_SHOWN?`<p class="muted">The first ${n(ROWS_SHOWN)} of ${esc(recordsSaid(t))}.</p>`:'')(wideCells(t)))+'</details>'
           :'<p class="muted">The table is known once it is read or the workflow has run.</p>')
         +(parts?`<details open><summary>${esc(view.areaName)} · ${n(parts.length)} parts</summary>`
           +scroll(['name','id'],parts.map(p=>[p.name,p.id]),esc)+'</details>'

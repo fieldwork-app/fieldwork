@@ -1,6 +1,6 @@
 # Append rows
 
-_Created 2026-11-03 · Updated 2026-12-05_
+_Created 2026-11-03 · Updated 2026-12-09_
 
 **A summary step.** It stacks the rows of two or more tables, one after another, as pandas `concat` does.
 
@@ -97,6 +97,18 @@ An estimate's interval, declared by Regression, survives the stacking when every
 - Read a label as a number unless you say the labels are numbers.
 
 ## History
+
+### 2026-12-09 · Wide files stack as wide (0.8.0)
+
+**Fixed:** two wide files stacked gave a long table, and every step after read it as one. The stack is now wide, one
+record per row of each file.
+
+**Changed:** **Columns** lists each file's own columns, its columns of numbers among them, so a column named `n_cases` in
+one file can be stacked under `cases` from another. **Create a new primary key** numbers each record once.
+
+**Fixed:** two wide files with the same keys and different columns, such as cases and deaths in one and population
+in the other, were read back as one record. Each record now has every column of the stack, a blank where its file
+had none, so the records stay apart.
 
 ### 2026-12-04 · Run and view this table, first in Result (0.7.2)
 

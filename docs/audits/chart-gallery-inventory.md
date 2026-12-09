@@ -1,6 +1,6 @@
 # Chart against the Vega-Lite example gallery
 
-_Created 2026-12-06 · Updated 2026-12-07_
+_Created 2026-12-06 · Updated 2026-12-09_
 
 The practitioner, 2026-12-04: *"a worked example just for visualizations, e.g., vega-lite examples ... This will also
 help improve and expand the repertoire of our chart widget."* [Vega-Lite's example gallery](https://vega.github.io/vega-lite/examples/)
@@ -211,15 +211,15 @@ Heat map · Two numbers against each other · An estimate with its interval (for
 
 | Example | Mark | Note |
 | --- | --- | --- |
-| Difference from average (`joinaggregate_mean_difference`) | Gap | no step puts a group's mean beside each of its rows; Relate refuses to match on the column it would compare (found 2026-12-06) |
-| Difference from annual average (`joinaggregate_mean_difference_by_year`) | Gap | as above, within groups |
-| Residuals (`joinaggregate_residual_graph`) | Gap | Regression does not give each row's residual (found 2026-12-06) |
+| Difference from average (`joinaggregate_mean_difference`) | After a step | Total within groups with *every row kept, the total beside it*, a computed difference, then Bars (Total within groups 0.11.0, 2026-12-09; was a gap found 2026-12-06) |
+| Difference from annual average (`joinaggregate_mean_difference_by_year`) | After a step | as above, within groups (2026-12-09) |
+| Residuals (`joinaggregate_residual_graph`) | After a step | the gallery's residual is each row less the mean: as above, over all rows (2026-12-09). Regression still does not give each row's residual from a fitted model |
 | Waterfall Chart (`waterfall_chart`) | Gap | |
-| Top-K items (`window_top_k`) | Gap | Select rows keeps rows by a condition, not the first *n* by a value (found 2026-12-06) |
+| Top-K items (`window_top_k`) | After a step | Select rows, *the first rows by a value*, then Bars (Select rows 0.8.0, 2026-12-09; was a gap found 2026-12-06) |
 | Top-K with "Others" (`window_top_k_others`) | Gap | the tail folded into one bar |
 | Lookup to combine data (`lookup`) | After a step | Relate, then Bars |
 | Parallel Coordinates (`parallel_coordinate`) | Gap | |
-| Argmax bar (`bar_argmax`) | Gap | no step names the row with the largest value in each group (found 2026-12-06) |
+| Argmax bar (`bar_argmax`) | After a step | Select rows, the first 1 by a value within each group, then Bars; ties are all kept (2026-12-09) |
 | Averages over raw values (`layer_line_mean_point_raw`) | Draws | the mean of each week, month or year through the values (Chart 0.29.0) |
 | Rolling averages over raw values (`layer_line_rolling_mean_point_raw`) | Draws | a moving average through the values (Chart 0.29.0) |
 | Benchmarking results (`layer_line_window`) | Gap | |
@@ -319,9 +319,9 @@ One row per example; an example the gallery lists in two sections is counted onc
 | Mark | Examples |
 | --- | --- |
 | Draws | 30 |
-| After a step | 4 |
+| After a step | 9 |
 | To check | 0 |
-| Gap | 107, one of them by choice (a second axis) |
+| Gap | 102, one of them by choice (a second axis) |
 | Elsewhere | 15 |
 | Interaction | 33 |
 | **All** | **189** |
@@ -341,8 +341,9 @@ A stacked chart's tooltip also read *cases* whatever its axis said.
 much of the Vega-lite gallery and if we can use our worked example data well and good"*).
 [example-charts](https://github.com/digital-twin-ph/example-charts) has one workflow for each gallery example, named after
 it, built from a worked example's own steps. Five rows marked After a step were found to need a step Fieldwork does not
-have, and are marked Gap above. Of the 34 left that Chart draws, or draws after a step, **32 are reproduced** (counts
-corrected 2026-12-07, when Chart 0.29.0 closed five gaps). Two are not,
+have, and were marked Gap; Total within groups 0.11.0 and Select rows 0.8.0 closed them on 2026-12-09, and they are
+reproduced as numbers 33 to 37. Of the 39 that Chart draws, or draws after a step, **37 are reproduced** (counts
+corrected 2026-12-07, when Chart 0.29.0 closed five gaps, and 2026-12-09). Two are not,
 for want of data, not of Chart:
 
 | Example | Why not yet |

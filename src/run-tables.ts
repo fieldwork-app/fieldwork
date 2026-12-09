@@ -6,10 +6,10 @@ import {dedupPointSettings} from './unread-settings.js';
 import {appendPort,appendSentence,appendTableCount,appendTables} from './append-rows.js';
 import {deduplicatePoints,deduplicateReceipt,type DeduplicateResult,deduplicateTableReceipt} from './deduplicate-points.js';
 import {deduplicateTable} from './deduplicate-table.js';
-import {groupTable} from './group-table.js';
+import {groupTable,besideName} from './group-table.js';
 import {machinedNotes,relateAtShifts,relateOutcome,relateReceiptFacts,relateShiftsReceiptFacts,relateTable} from './relate-table.js';
 import type {DisplayValue,Receipt} from './results.js';
-import {rangeSentence,selectRange,selectRows} from './select-rows.js';
+import {rangeSentence,selectRange,selectRows,selectFirst,firstSentence} from './select-rows.js';
 import type {StepContext} from './core.js';
 import {TYPES,portSourceName} from './core.js';
 
@@ -168,6 +168,7 @@ export async function runGroupTable(ctx:StepContext<'group_table'>):Promise<unkn
       :result.aggregate==='mean'?'reduced to their mean'
       :result.aggregate==='median'?'reduced to their median'
       :'counted'} into ${result.groups} group${result.groups===1?'':'s'} within `
+
       +`${node.params.by.join(' and ')}`+(result.eachColumn?`, each of its ${result.eachColumn} columns on its own`:'')
       +(result.dropped.length?`, dropping ${result.dropped.join(' and ')}`
         :`, each row its own group, ${node.params.total} as the value`)
@@ -191,7 +192,9 @@ export async function runGroupTable(ctx:StepContext<'group_table'>):Promise<unkn
         +(result.shares.zeroStrata?`, none in ${result.shares.zeroStrata} stratum${result.shares.zeroStrata===1?'':'s'} totalling zero`:''):'')
       // WHAT THE KEYS HOLD THAT A TOTAL HIDES (the table stress tests, 2026-11-22): said, never merged or dropped.
       +(result.blankKeys?`; ${result.blankKeys.rows} row${result.blankKeys.rows===1?'':'s'} with a blank ${node.params.by.join(' or ')}, totalled as a group of ${result.blankKeys.rows===1?'its':'their'} own`:'')
-      +(result.nearKeys?`; ${result.nearKeys.map(n=>n.map(x=>`“${x}”`).join(' and ')).join(', ')} differ only in capitals or spaces and were totalled apart`:''),
+      +(result.nearKeys?`; ${result.nearKeys.map(n=>n.map(x=>`“${x}”`).join(' and ')).join(', ')} differ only in capitals or spaces and were totalled apart`:'')
+      // EACH ROW KEPT (experiment 244): the groups' values put beside the rows they came from.
+      +(node.params.beside?`; every row kept, its group's value beside it in “${besideName(result.aggregate,node.params.total||table.valueField||'value',node.params.by)}”`:''),
     groups:result.groups,collapsedFrom:result.collapsedFrom,
     dropped:result.dropped,gaps:result.gaps,
     ...(result.blankKeys?{blankKeys:result.blankKeys}:{}),...(result.nearKeys?{nearKeys:result.nearKeys}:{})} as unknown as Receipt);
@@ -239,6 +242,16 @@ export async function runSelectRows(ctx:StepContext<'select_rows'>):Promise<unkn
   let value:unknown;
   const table=inputs.records as unknown as import('./data-table.js').DataTable;
   if(table?.kind!=='data-table')throw new Error('Connect a table: this step keeps rows of one.');
+  // THE FIRST n BY A VALUE (experiment 244), overall or in each group.
+  const first=node.params.first;
+  if(first){
+    const kept=selectFirst(table,first);
+    receipts.push({nodeId:node.id,kind:'computation',
+      method:`${firstSentence(first)} ${kept.kept} kept, ${kept.dropped} left out`
+        +(kept.noValue?`, of which ${kept.noValue} had no ${first.by} to rank by`:''),
+      kept:kept.kept,dropped:kept.dropped,absent:[]} as unknown as Receipt);
+    return kept.table as unknown as DisplayValue;
+  }
   const range=node.params.range;
   const result=range?selectRange(table,node.params.keyColumn,range.from,range.to)
     :selectRows(table,node.params.keyColumn,node.params.values,!!node.params.leaveOut,node.params.separator);

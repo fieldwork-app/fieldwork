@@ -1,6 +1,6 @@
 # Detect unusual counts
 
-_Created 2026-11-21 · Updated 2026-12-05_
+_Created 2026-11-21 · Updated 2026-12-09_
 
 **An epidemiology widget.** It reads a table of counts per period, such as Cases by period gives, and flags each period
 whose count passes a threshold set from the series' own past. A signal says a count passed a threshold set for few
@@ -65,6 +65,10 @@ years: the weeks read, what the method expects and its upper limit.
   splits the series, or select one measure first.
 
 ## History
+
+### 2026-12-09 · Before counts records (0.4.3)
+
+**Fixed:** Before counted a wide file's values, one per record per column. It now counts the records shown.
 
 ### 2026-12-04 · Run and view this table, first in Result (0.4.2)
 

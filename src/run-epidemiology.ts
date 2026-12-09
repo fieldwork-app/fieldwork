@@ -7,7 +7,7 @@ import {caseSeries,caseSeriesFromTable,seriesChart,seriesReceipt,seriesTable} fr
 import {rateEquationNote,rateTwoByTwoEquationNote,replayEquationNote,scanEquationNote,twoByTwoEquationNote} from './equations.js';
 import {computeExposures} from './exposure-table.js';
 import {computeRate,fromPoints,fromTable,fromWideTable,rateChart,rateReceipt,rateTable} from './rate.js';
-import {exposureColumnsOf,fitEachExposureStepwise,fitRegression,regressionReceipt,regressionSentence,regressionsReceipt,regressionsSentence,regressionsTable,regressionTable,rowsOf,specFrom} from './regression.js';
+import {exposureColumnsOf,fitEachExposureStepwise,fitRegression,rowsWithResiduals,regressionReceipt,regressionSentence,regressionsReceipt,regressionsSentence,regressionsTable,regressionTable,rowsOf,specFrom} from './regression.js';
 import type {DisplayValue,Receipt} from './results.js';
 import {runDetail} from './run-progress.js';
 import {computeSpaceTimeReplay,computeSpaceTimeScan,replayValue,scanValue} from './space-time-scan.js';
@@ -191,6 +191,8 @@ export async function runRegression(ctx:StepContext<'regression'>):Promise<unkno
   const source=workflow.edges.find(e=>e.to===node.id&&e.port==='records')!.from;
   const designed=!!declared&&!declared.stopped;
   // ONE MODEL PER EXPOSURE COLUMN (experiment 185), each on its own rows, in one table.
+  if(exposureColumnsOf(node.params).length>1&&node.params.gives==='rows')
+    throw new Error('Rows with their residuals are given for one model: choose one exposure column, or give the estimates.');
   if(exposureColumnsOf(node.params).length>1){
     const label=node.params.label||TYPES.regression.title;
     const models=await fitEachExposureStepwise(rowsOf(table,node.params.order),node.params,table.columnShifts,licensed,async(k,of)=>{
@@ -201,8 +203,18 @@ export async function runRegression(ctx:StepContext<'regression'>):Promise<unkno
     receipts.push(regressionsReceipt(node,models,node.params,runId,source,designed,sentence) as unknown as Receipt);
     return value;
   }
-  const fitted=fitRegression(rowsOf(table,node.params.order),specFrom(node.params));
+  const rows=rowsOf(table,node.params.order);
+  const fitted=fitRegression(rows,specFrom(node.params));
   const result=licensed?{...fitted,measure:licensed}:fitted;
+  // EACH ROW WITH ITS FITTED VALUE AND RESIDUAL (experiment 247), in place of the estimates; the sentence still says what
+  // was fitted.
+  if(node.params.gives==='rows'){
+    const sentence=regressionSentence(result,node.params)+' Each row is given its fitted value and residual.'
+      +(declared&&!declared.stopped?` ${declared.sentence}`:'');
+    value={...rowsWithResiduals(table,rows,result,node.params.outcome,node.params.family,specFrom(node.params)),sentence} as unknown as DisplayValue;
+    receipts.push({...regressionReceipt(node,result,node.params,runId,source,designed),method:sentence} as unknown as Receipt);
+    return value;
+  }
   const sentence=regressionSentence(result,node.params)
     +(declared&&!declared.stopped?` ${declared.sentence}`:'');
   value={...regressionTable(result,table.columns),sentence} as unknown as DisplayValue;
@@ -244,6 +256,28 @@ export async function runCaseSeries(ctx:StepContext<'case_series'>):Promise<unkn
   const series=node.params.source==='table'?caseSeriesFromTable(inputs.cases,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,splitBy:node.params.splitBy??null,rowAsCase:!!node.params.rowAsCase,caseId:node.params.caseId??null,endField:node.params.rowAsCase?node.params.endField??null:null,openUntil:node.params.openUntil??null}):caseSeries(inputs.points,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,weightField:node.params.weightField,splitBy:node.params.splitBy});value={...seriesTable(series),chart:seriesChart(series)} as unknown as DisplayValue;receipts.push(seriesReceipt(node,series,runId,workflow.edges.find(e=>e.to===node.id&&(e.port==='points'||e.port==='cases'))!.from));return value;
 }
 
+/** CLUSTERED BEYOND CHANCE, OVER AREAS (experiment 247): the polygon layer tested in the kernel; the layer handed on with
+ *  each area's figures and label, the receipt, and a note on what a cluster is not. */
+export async function runSpatialAutocorrelation(ctx:StepContext<'spatial_autocorrelation'>):Promise<unknown>{
+  const {inputs,machined,node,receipts,runId,withNote,workflow}=ctx;
+  const layer=inputs.polygons as unknown as import('./catchments.js').Polygons|undefined;
+  if(!layer?.features?.length)throw new Error('Connect a polygon layer whose areas carry the value to test, such as Join a table to the study area.');
+  const {spatialAutocorrelation,autocorrelationLayer,autocorrelationReceipt,SHUFFLES}=await import('./spatial-autocorrelation.js');
+  const p=node.params;
+  const result=spatialAutocorrelation(layer,{measure:p.measure??'value',...(p.valueField?{valueField:p.valueField}:{}),
+    ...(p.eventsField?{eventsField:p.eventsField}:{}),...(p.populationField?{populationField:p.populationField}:{}),
+    shuffles:p.shuffles??SHUFFLES,seed:p.seed??1});
+  const receipt=autocorrelationReceipt(node,result,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='polygons')?.from??'');
+  const {autocorrelationSentence}=await import('./spatial-autocorrelation.js');
+  receipts.push({...receipt,method:`${autocorrelationSentence(result)} ${receipt.method}`} as Receipt);
+  machined[node.id]=[{kind:'machined',id:`${node.id}:what-a-cluster-is-not`,section:'Methods',fn:'limitation',nodeId:node.id,
+    text:`In "${p.label||'Spatial autocorrelation'}", areas were tested for being alike their neighbours. Alike is not caused: `
+      +`neighbouring areas share weather, height, coast and services. Each area's label is one of ${result.areas} tests, and the `
+      +`answer depends on the areas used: other boundaries over the same ground can give another pattern.`} as never];
+  withNote(receipts,runId,node.id,machined[node.id]!);
+  return autocorrelationLayer(layer,result,p.label||'Spatial autocorrelation') as unknown as DisplayValue;
+}
+
 /** POOL ESTIMATES ACROSS STUDIES (experiment 245): one record per study from the table, pooled in the kernel; the table of
  *  studies and pools with its interval declared, the receipt, and a note on what a pooled estimate is not. */
 export async function runPoolEstimates(ctx:StepContext<'pool_estimates'>):Promise<unknown>{
@@ -253,11 +287,12 @@ export async function runPoolEstimates(ctx:StepContext<'pool_estimates'>):Promis
   const {poolEstimates,poolTable,poolSentence,poolReceipt}=await import('./pool-estimates.js');
   const p=node.params;
   const result=poolEstimates(rowsOf(table as never) as Record<string,unknown>[],{studyField:p.studyField??'',eventsField:p.eventsField??'',
-    totalField:p.totalField??'',...(p.groupBy?{groupBy:p.groupBy}:{}),estimator:p.estimator??'paule-mandel',hartungKnapp:p.hartungKnapp??true});
+    totalField:p.totalField??'',...(p.groupBy?{groupBy:p.groupBy}:{}),estimator:p.estimator??'paule-mandel',hartungKnapp:p.hartungKnapp??true,
+    ...(p.model==='binomial-normal'?{model:p.model}:{})});
   const receipt=poolReceipt(node,result,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='studies')?.from??'');
   receipts.push({...receipt,method:`${poolSentence(result)} ${receipt.method}`} as Receipt);
   machined[node.id]=[{kind:'machined',id:`${node.id}:what-pooling-is-not`,section:'Methods',fn:'limitation',nodeId:node.id,
-    text:`In "${p.label||'Pool estimates across studies'}", the studies were pooled with a random effect on the logit scale. `
+    text:`In "${p.label||'Pool estimates across studies'}", the studies were pooled with a random effect on the logit scale${p.model==='binomial-normal'?', by the binomial-normal model':''}. `
       +`A total of ${p.eventsField} over ${p.totalField} across the studies would be a crude proportion, with no variance `
       +`between studies, and is not the same estimate.`} as never];
   withNote(receipts,runId,node.id,machined[node.id]!);

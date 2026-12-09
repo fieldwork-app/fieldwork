@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-08_
+_Created 2026-10-10 · Updated 2026-12-09_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -565,7 +565,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      was built below goes out; what was not moves to 0.221. **Moved to 0.221:** spatial statistics, MeSH beside free text and Hagelloch's transmission chains, moved from 0.219; the hybrid
      gallery's datasets outside the worked examples (licences checked, each download asked for), the gallery as a grid of
      snapshots, each opening its figure full size ([244](docs/experiments/244-a-gallery-of-a-projects-figures.md)), and
-     the five gallery examples that need a missing step; disease models (item 8) as before. **0.221 released as it stands** (the practitioner, 2026-12-08: *"Release as it stands"*, after the Planner workbook and the pooling step were built): what was built below goes out; what was not moves to 0.222. **Moved to 0.222:** spatial statistics, MeSH beside free text, Hagelloch's transmission chains, the gallery's datasets and five examples, the disease models (item 8), the dengue niche model, street network against friction surface, Nigeria's microplanning, the malaria worked example, and the pooling step's binomial-normal model and its Data quality flag. **0.221 order** (the practitioner, 2026-12-08: *"I would
+     the five gallery examples that need a missing step; disease models (item 8) as before. **0.221 released as it stands** (the practitioner, 2026-12-08: *"Release as it stands"*, after the Planner workbook and the pooling step were built): what was built below goes out; what was not moves to 0.222. **Moved to 0.222:** spatial statistics, MeSH beside free text, Hagelloch's transmission chains, the gallery's datasets and five examples, the disease models (item 8), the dengue niche model, street network against friction surface, Nigeria's microplanning, the malaria worked example, and the pooling step's binomial-normal model and its Data quality flag. **0.222 order** (the practitioner, 2026-12-08: *"Let's do carryover and foundational stuff first so -- 8, 7, 6. Then the modeling work 1 and 2"*): first what 0.221 carried over (spatial statistics, MeSH beside free text, Hagelloch's transmission chains, the gallery's datasets and five examples, the pooling step's binomial-normal model and Data quality flag); then the table widgets audit; then the regression work (London ozone, Snow's deaths per house, epi-kernel-1); then the disease models (220 with 236) and the dengue niche model (238). Nigeria, malaria and street network against friction surface after them, not yet ordered. **0.221 order** (the practitioner, 2026-12-08: *"I would
      prioritize the Planner Excel stuff and HIV pooling"*): first the Planner workbook, then the pooling step of
      [245](docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md), its admission review before any code; the
      rest of 0.221 after them. **The Planner workbook** ("HI Team Planner.xlsx", 2026-12-07): (a) read as Planner writes
@@ -675,7 +675,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      ([the kernel coverage audit](docs/audits/kernel-coverage-audit.md)), beside the regression work. **The table widgets audit**
      ([table-widgets-audit-2026-12-08](docs/audits/table-widgets-audit-2026-12-08.md), at `03bcaf80`; the practitioner,
      2026-12-08: *"The table related widgets audit goes to next batch."*): its findings validated against the code first,
-     as the Apply ruleset audit's were, then fixed, each with a test that fails first.
+     as the Apply ruleset audit's were, then fixed, each with a test that fails first. **Where 0.222 stands, 2026-12-09:**
+     the carryover built (spatial statistics, MeSH, Hagelloch's chains, five gallery examples with our own data, the
+     binomial-normal model checked against metafor); the table widgets audit validated, table-1 to table-13, and its fixes
+     made; London ozone done as a worked example (Regression's per, date spline, groups of equal size, 64 columns);
+     the Brazil dengue example's seventh workflow replays, after two defects it found were fixed. **Open, waiting on the
+     practitioner:** Snow's deaths per house by distance and the trend and sample size steps have no design yet;
+     epi-kernel-1 deferred (it removes no wrong result and risks parity with R); 236's record format and mockup to review;
+     238 asks to download Kraemer's Dryad files (CC0, 7.0 MB) and what to build.
   10. **0.223, proposed 2026-12-08, not yet ordered by the practitioner: a genomic epidemiology worked example with
      existing widgets** ([the research note](docs/research/genomic_epidemiology_worked_example.md); the practitioner,
      2026-12-08: *"Are there open data sets to create genomic epidemiology worked examples?"*, *"Are there genomic epi
@@ -716,6 +723,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   and `cest`, which the package does not describe, from Breslow and Day's monograph (IARC Scientific Publications 32,
   1980, free from IARC); the original study, Mack and others 1976, cited as closed. `bdendo`, the 1:4 data, waits for
   conditional logistic regression. Written as an experiment first; two downloads to ask for, the package and the book.
+  11. **A table from another by a SQL query, asked 2026-12-09, not yet ordered** ([248](docs/experiments/248-a-table-from-another-by-a-sql-query.md);
+     the practitioner: *"Is it possible to actually produce a table from another by SQL query?"*, then *"Yes as an
+     experiment"*, then that it is one of *"multiple options to produce tables for analysis"*). Six questions for the
+     practitioner before an admission review; nothing built.
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
 Recorded as said, not yet ordered among themselves; each to be written as an experiment before it is built.

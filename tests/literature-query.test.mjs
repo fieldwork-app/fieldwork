@@ -122,3 +122,19 @@ test('Global Index Medicus: a link a person opens, saying what to set there and 
   assert.ok(t.notes.some(n=>/Year range/.test(n)));
   assert.ok(t.notes.some(n=>/Created by AI/.test(n)));
 });
+
+test('MeSH headings beside the free text (2026-12-08): [mh] in PubMed and PubMed Central, KW: in Europe PMC, said absent elsewhere',()=>{
+  const withMesh={blocks:[{...ebola.blocks[0],mesh:['Hemorrhagic Fever, Ebola']},ebola.blocks[1],ebola.blocks[2]]};
+  assert.equal(toPmc(withMesh).query,'(Ebola OR "Ebola virus disease" OR "Hemorrhagic Fever, Ebola"[mh]) AND (bats OR "fruit bats") AND mining');
+  assert.ok(toPmc(withMesh).notes.some(n=>/MeSH headings searched as \[mh\]/.test(n)));
+  assert.equal(toEuropePmc(withMesh).query,'((Ebola OR "Ebola virus disease" OR KW:"Hemorrhagic Fever, Ebola") AND (bats OR "fruit bats") AND mining)');
+  // Held to titles and abstracts, the heading stays a keyword, outside TITLE_ABS.
+  assert.equal(toEuropePmc({...withMesh,scope:'title-abstract'}).query,
+    '((TITLE_ABS:Ebola OR TITLE_ABS:"Ebola virus disease" OR KW:"Hemorrhagic Fever, Ebola") AND (TITLE_ABS:bats OR TITLE_ABS:"fruit bats") AND TITLE_ABS:mining)');
+  assert.equal(toOpenAlex(withMesh).query,toOpenAlex(ebola).query);
+  assert.ok(toOpenAlex(withMesh).notes.some(n=>/MeSH headings not applied: OpenAlex/.test(n)));
+  assert.ok(!toOpenAlex(ebola).notes.some(n=>/MeSH/.test(n)),'no MeSH note where none was given');
+  assert.ok(toGoogleScholar(withMesh).notes.some(n=>/MeSH headings not applied/.test(n)));
+  // A concept with a heading and no free-text term is refused: OpenAlex would lose it, and unindexed works too.
+  assert.match(checkQuery({blocks:[...withMesh.blocks,{concept:'place',terms:[],mesh:['Congo']}]}),/place has a MeSH heading and no free-text term/);
+});

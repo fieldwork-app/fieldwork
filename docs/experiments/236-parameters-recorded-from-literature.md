@@ -1,8 +1,9 @@
 # 236 · Parameters recorded from literature
 
-_Created 2026-12-08 · Updated 2026-12-08_
+_Created 2026-12-08 · Updated 2026-12-09_
 
-**Status:** asked. Written before anything is built.
+**Status:** asked. Written before anything is built. The record format is checked against the nine Hagelloch sets
+and a mockup is drawn (2026-12-09); the step waits for the practitioner's reading of both.
 
 ## The question
 
@@ -60,6 +61,109 @@ person, by hand"*. Recorded as said, in TODO's queue for the batch after 0.210.
 - **The vocabulary for a parameter's class.** Whether one exists (IDO, the Infectious Disease Ontology; MIRA's
   epidemiology terms; others) was left open in 232 and is not yet checked. Until then, the model's own parameter names.
 - **The passage.** A quote under copyright is kept short; open-access works allow more. How much a record may hold.
+
+### Decided, 2026-12-09
+
+The practitioner chose, from the options put to them:
+
+- **Where recording lives:** its own step, after Appraise works. It reads the included works and holds the parameter
+  records. Appraise works stays about appraisal.
+- **The vocabulary:** the model's own parameter names for now. IDO and MIRA's epidemiology terms are checked in this
+  batch, and what each covers is recorded without choosing one.
+- **The passage:** from a closed work, one sentence of at most about 25 words. From a work under an open licence (CC BY
+  or CC0), the whole passage, with the licence recorded.
+
+## The record format, checked against the nine sets, 2026-12-09
+
+The first of the two things that close this record. One record per value a work states, one JSON object per line, its
+`@id` the digest of the rest:
+
+```json
+{"@id": "urn:fieldwork:parameter-record:sha256:…",
+ "parameter": "latent period",
+ "work": {"@id": "https://www.cdc.gov/pinkbook/hcp/table-of-contents/chapter-13-measles.html",
+          "citation": "CDC. The Pink Book, chapter 13: Measles. 2024.", "licence": "public domain (US government)",
+          "open": true, "read": "full text, 2026-11-17"},
+ "states": {"what": "time from exposure to rash onset", "statistic": "average", "value": 14, "unit": "d"},
+ "passage": "The time from exposure to rash onset averages 14 days",
+ "setting": {"place": "global", "time": "2024"},
+ "grading": {"directness": "indirect", "credibility": "unverified"},
+ "recorded": {"by": "a person, by hand", "on": "2026-11-17"}}
+```
+
+- `states` is the work's own measure, in its terms and units; `parameter` is the model's name it is recorded for (the
+  model's own names, as decided). A record never converts.
+- `passage` follows the decision: one sentence of about 25 words from a closed work; the whole passage from a CC BY or
+  CC0 work, with `work.licence` saying which.
+- A value not reached is a record too: `states` empty and `notReached` saying why, as the MMWR Ebola supplement needs.
+- A value computed from a dataset, not stated in a text, has `work` the dataset, no `passage`, and `computed` saying
+  how (the Hagelloch record's own intervals).
+- A parameter set keeps what it has now, `value` or `min`/`max` and `basis`, and gains `records`, the `@id`s it drew
+  on, beside its `working`.
+
+**Measured on the nine Hagelloch sets** (`models/parameter-sets/measles-hagelloch-*`, 96 values):
+
+| Values | Basis | As records |
+| --- | --- | --- |
+| 33 | derived, with a source and a quote | a record each, the set's working unchanged |
+| 25 | derived, with a source and no quote: the Hagelloch record itself | a record each, of the computed kind; needs the `computed` field |
+| 25 | assumed | none: the set says assumed, as now |
+| 13 | fitted | none: the set cites the fit, as now |
+
+Every value can be written. 58 would become records, from three works: the Hagelloch record as published (48 uses
+across two citations of it) and the Pink Book (10). The 25 of the computed kind were not foreseen by 232's format,
+which had a passage on every record.
+
+**A mockup of the recording step**, for the practitioner before anything is built:
+
+```
+┌ Record parameters ───────────────────────────────────────────────┐
+│ Included works: 12 · records: 3                                  │
+│                                                                  │
+│ Work   [ CDC. The Pink Book, chapter 13: Measles      ▾ ]        │
+│        full text · public domain · read 2026-11-17               │
+│                                                                  │
+│ For the model's  [ latent period                       ▾ ]       │
+│ The work states  [ time from exposure to rash onset     ]        │
+│                  [ average ▾ ]  [ 14 ]  [ days ▾ ]               │
+│ Passage          [ The time from exposure to rash onset averages │
+│                    14 days                                   ]   │
+│                  one sentence: this work is not under CC BY      │
+│ Place [ global ▾ ]  Time [ 2024 ]                                │
+│ Directness [ indirect ▾ ]  Credibility [ unverified ▾ ]          │
+│ ☐ Not reached: say why                                           │
+│                                                  [ Add record ]  │
+│                                                                  │
+│ Records                                                          │
+│ latent period · Pink Book · average 14 d · indirect     [Edit]   │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+## IDO and MIRA, checked 2026-12-09
+
+As decided, what each covers is recorded and none is chosen. Read by keyword on [OLS](https://www.ebi.ac.uk/ols4) and
+through MIRA's epidemiology knowledge graph service (the address its README gives), not by reading whole ontologies.
+
+| Model's parameter | IDO | MIRA (askemo, or a term its graph reuses) |
+| --- | --- | --- |
+| latent period | none | APOLLO_SV:00000017, latent period duration |
+| incubation period | IDO:0000519, an interval, not a duration | askemo:0000010, incubation time |
+| prodromal period | none | APOLLO_SV:00000482, prodromal period duration |
+| infectious period | IDO:0000520, communicability period, an interval | askemo:0000004, infectious time; APOLLO_SV:00000016, infectious period duration |
+| serial interval | none | cemo:serial_interval, a label without a definition |
+| generation interval | none | cemo:generation_interval, the same |
+| household secondary attack rate | none | cemo:secondary_attack_rate, not household-specific |
+| per-contact transmission probability | IDO:0000463, transmissibility, a quality of the agent | APOLLO_SV:00000211, transmission probability |
+| basic reproduction number | none | askemo:0000006 |
+| case fatality ratio | none | cemo:case_fatality_rate, mapped to NCIT:C173779 |
+| vaccine efficacy | none | VO:0000247 |
+| contact rate | none | none; askemo:0000005 is the effective contact rate, β |
+
+**Found:** IDO names 2 of the 12, both as intervals rather than measured quantities, and its last release is 2017
+(CC BY 3.0 by the OBO registry). MIRA's own terms, askemo, are 19 entries in a file inside its repository (BSD-2), not a
+published ontology; its graph fills most gaps with APOLLO_SV (CC BY 4.0), the one vocabulary that keeps a period apart
+from its duration. A plain contact rate has no term in either. askemo's exact matches join an interval to a duration,
+so they are loose.
 
 ## A case from 2026-12-08: parameters behind an unreachable supplement
 

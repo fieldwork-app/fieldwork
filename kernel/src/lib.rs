@@ -61,6 +61,8 @@ pub mod surveillance;
 
 /// Pooling proportions across studies, on the logit scale. Experiment 245.
 pub mod pool;
+pub mod moran;
+pub mod neighbours;
 
 /// Travel time over a friction surface to the nearest of a set of places: travel time to care (2026-11-22).
 pub mod travel_time;

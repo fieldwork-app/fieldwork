@@ -12,7 +12,7 @@ import type {WorkflowNode} from './types.js';
 import {fileKeyColumns,type DataTable} from './data-table.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {openConfigDialog} from './config-dialog.js';
-import {termsOf,outcomeFor,searchWikidata,narrowCandidates,WIKIDATA_ENTITY,WIKIDATA_CANDIDATES,
+import {termsOf,outcomeFor,searchWikidata,narrowCandidates,meshFor,WIKIDATA_ENTITY,WIKIDATA_CANDIDATES,MESH_RECORD,
   type WikidataCandidate,type WikidataDecision} from './vocabulary-map.js';
 
 export interface VocabularyKit extends StepKit {
@@ -46,7 +46,7 @@ function openVocabularyConfig(kit:VocabularyKit,nodeId:string){
   // What the dialog holds while it is open, and never writes until Apply.
   let openTerm='';
   let candidates:WikidataCandidate[]|null=null;
-  let looking=false,failed='';
+  let looking=false,failed='',meshFailed='';
   // THE FILE'S OWN TEXT COLUMNS (2026-11-30): never the melt's measure key, and never the value, which is a number.
   const columns=table?fileKeyColumns(table):[];
   if(!draft.column&&columns.length)draft.column=columns[0]!;
@@ -56,6 +56,8 @@ function openVocabularyConfig(kit:VocabularyKit,nodeId:string){
     const o=outcomeFor(t,draft.decisions);
     const d=draft.decisions[t];
     return o==='linked'?`${esc(d!.label)} <span class="muted">${esc(d!.qid)}</span>`
+      +(draft.alsoMesh?d!.mesh?`<br>MeSH: <a href="${MESH_RECORD}${esc(d!.mesh.id)}" target="_blank" rel="noopener noreferrer">${esc(d!.mesh.label)}</a>`
+        :d!.mesh===null?'<br><span class="muted">MeSH: none recorded in Wikidata</span>':'<br><span class="muted">MeSH: not read; choose it again</span>':'')
       :o==='none chosen'?'<span class="muted">no entity, decided</span>'
       :'<span class="muted">not looked up</span>';
   };
@@ -81,7 +83,9 @@ function openVocabularyConfig(kit:VocabularyKit,nodeId:string){
           +`<div class="field"><label class="field-label" for="wd-link-column">Column the links go into</label>`
           +`<input id="wd-link-column" maxlength="60" value="${esc(d.linkColumn??'')}" placeholder="${esc(`${d.column||'term'}_wikidata`)}"></div>`
           +`<div class="field"><label class="check"><input type="checkbox" id="wd-also-qid"${d.alsoQid?' checked':''}> Also add the entity identifier</label>`
-          +`<label class="check"><input type="checkbox" id="wd-also-label"${d.alsoLabel?' checked':''}> Also add the name Wikidata gives it</label></div>`,
+          +`<label class="check"><input type="checkbox" id="wd-also-label"${d.alsoLabel?' checked':''}> Also add the name Wikidata gives it</label>`
+          +`<label class="check"><input type="checkbox" id="wd-also-mesh"${d.alsoMesh?' checked':''}> Also add the MeSH heading, where Wikidata records one</label></div>`
+          +(meshFailed?`<p class="notice notice-warning" role="alert">${esc(meshFailed)}</p>`:''),
         // THE DECIDING. One term at a time, because that is what a judgement is.
         preview:`<div class="field"><label class="field-label" for="wd-filter">What kind of thing these terms name</label>`
           +`<input id="wd-filter" value="${esc(d.kindFilter??'')}" placeholder="state, district, disease…">`
@@ -115,6 +119,7 @@ function openVocabularyConfig(kit:VocabularyKit,nodeId:string){
         d.linkColumn=(e.target as HTMLInputElement).value.trim();redraw();});
       root.querySelector<HTMLInputElement>('#wd-also-qid')?.addEventListener('change',e=>{d.alsoQid=(e.target as HTMLInputElement).checked;redraw();});
       root.querySelector<HTMLInputElement>('#wd-also-label')?.addEventListener('change',e=>{d.alsoLabel=(e.target as HTMLInputElement).checked;redraw();});
+      root.querySelector<HTMLInputElement>('#wd-also-mesh')?.addEventListener('change',e=>{d.alsoMesh=(e.target as HTMLInputElement).checked;redraw();});
       root.querySelector<HTMLInputElement>('#wd-filter')?.addEventListener('input',e=>{
         d.kindFilter=(e.target as HTMLInputElement).value;redraw();});
       on('[data-wd-look]',el=>void look(el.dataset.wdLook!,redraw));
@@ -123,9 +128,12 @@ function openVocabularyConfig(kit:VocabularyKit,nodeId:string){
       on('[data-wd-pick]',el=>{
         const c=candidates?.find(x=>x.qid===el.dataset.wdPick);
         if(!c||!openTerm)return;
-        d.decisions[openTerm]={qid:c.qid,label:c.label,...(c.description?{description:c.description}:{}),
+        const term=openTerm;
+        d.decisions[term]={qid:c.qid,label:c.label,...(c.description?{description:c.description}:{}),
           decidedAt:kit.now(),ofCandidates:candidates!.length} as WikidataDecision;
-        redraw();
+        meshFailed='';redraw();
+        if(d.alsoMesh)void meshFor(c.qid,kit.fetchJson).then(mesh=>{const now=d.decisions[term];if(now&&now.qid===c.qid)now.mesh=mesh;redraw();},
+          e=>{meshFailed=`The MeSH heading for ${c.label} could not be read: ${e instanceof Error?e.message:String(e)} The link is kept; choose it again to retry.`;redraw();});
       });
     },
     apply:d=>kit.change(w=>{
@@ -134,7 +142,7 @@ function openVocabularyConfig(kit:VocabularyKit,nodeId:string){
       params.decisions=d.decisions;
       if(d.linkColumn?.trim())params.linkColumn=d.linkColumn.trim();else delete params.linkColumn;
       if(d.kindFilter?.trim())params.kindFilter=d.kindFilter.trim();else delete params.kindFilter;
-      params.alsoQid=!!d.alsoQid;params.alsoLabel=!!d.alsoLabel;
+      params.alsoQid=!!d.alsoQid;params.alsoLabel=!!d.alsoLabel;params.alsoMesh=!!d.alsoMesh;
     }),
   },esc);
 }

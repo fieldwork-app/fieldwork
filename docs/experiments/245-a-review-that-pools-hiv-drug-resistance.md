@@ -1,11 +1,11 @@
 # 245 · A review that pools HIV drug resistance
 
-_Created 2026-12-07 · Updated 2026-12-08_
+_Created 2026-12-07 · Updated 2026-12-09_
 
 **Status:** tried 2026-12-08: the pooling step was admitted by the review below and built the same day on the 0.221
 branch as **Pool estimates across studies** 0.1.0, the logit model first (the practitioner, 2026-12-08: *"Pooling start
-with logit then binomial-normal"*). The binomial-normal model, the lab check and the reproduced review are still to
-come. It maps a systematic review with pooled estimates onto Fieldwork's steps, names what is there and what is missing,
+with logit then binomial-normal"*). The binomial-normal model was built on 2026-12-09 (0.2.0, below), with lab check 65.
+Lab check 62 covers the logit. The reproduced review is still to come. It maps a systematic review with pooled estimates onto Fieldwork's steps, names what is there and what is missing,
 and plans the missing parts. Not a worked example (the practitioner, 2026-12-07).
 Closes when the pooling step below passes its admission review, a lab check agrees with it, and a published open review's
 pooled estimates are reproduced from its own study table.
@@ -280,6 +280,43 @@ arcsine, which is not offered, so theirs is not a reproduction target.
   **Regression**, which does not weight studies by their variance. Its own review, after this step is checked.
 - **The extraction form and risk of bias**: whether they go in **Appraise works** or a new step. Their own review.
 - **Ratios** (an estimate and its standard error) as a second input form.
+
+## The binomial-normal model, built 2026-12-09
+
+**What was built.** A second model in Pool estimates across studies (0.2.0):
+- each study's events are binomial on its own logit;
+- the logits are normal about the pooled one;
+- the fit is by maximum likelihood, with no correction at zero.
+
+Each study's integral uses 25-node Gauss-Hermite quadrature, centred and scaled at that study's mode. The pooled logit
+comes from Newton's method at each tau; tau comes from a golden-section search on that profile. The standard error
+comes from the Hessian in the pooled logit and tau², by central differences at steps of 1e-3.
+
+The other figures follow metafor's `rma.glmm`:
+- I² uses the typical within-study variance.
+- Heterogeneity is the likelihood ratio test of each study's own proportion against one for all.
+- The intervals are on the normal, or on t with k − 1 degrees of freedom.
+
+The step now also lists a study it left out, or one named twice in a pool, in the result's Data quality (D3 above).
+That report had said every table result had no attributes, which is fixed in the same release.
+
+**The references.** Both are by other authors.
+- metafor 4.8.0 with lme4 2.0.1 (R 4.4.1), installed from CRAN with the practitioner's approval. Its figures are
+  recorded by `check_65_metafor.R`, because the lab runs Python.
+- scipy's `quad` at 1e-13 relative, with `optimize`, which needs no choice of quadrature nodes.
+
+**What was found.**
+
+| Case | Finding |
+| --- | --- |
+| Five studies, one with no events | All three agree. The pooled logit is −2.0214005 here and in scipy; metafor's is −2.0213968, at a log likelihood 1.1e-10 lower. metafor's standard error is 4e-5 below scipy's; this step's is within 1e-5 of scipy's |
+| West, five studies, one with 60 of 60, tau² ≈ 12 | metafor's 7-node quadrature stops 4e-5 short of the maximum in log likelihood (tau² 12.078 against 12.167). Before the fix, this step's standard error was 0.1% off, because it was taken from the quadrature's moments rather than from the likelihood's own curvature |
+| Four studies, two with no events | tau² is 0, and the pool is the common proportion, here and in metafor |
+| Four identical studies | metafor cannot fit (*"Cannot fit ML model"*). This step and scipy give tau² = 0 |
+
+**What this does not establish.** Agreement shows the three give the same numbers. It does not show the interval
+covers at its stated rate, which needs a simulation. It does not show the model suits a review: that is the
+reviewer's judgement.
 
 ## Validation it would commit to
 

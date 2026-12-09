@@ -81,3 +81,37 @@ test('the Hartung-Knapp interval is never narrower than the normal one: its scal
   const g=poolEstimates(same,options({hartungKnapp:true})).groups[0],y=Math.log(20/180),se=Math.sqrt((1/20+1/180)/4);
   near(g.lower,expit(y-3.182446305284263*se),1e-12);near(g.upper,expit(y+3.182446305284263*se),1e-12);
 });
+
+/** THE BINOMIAL-NORMAL MODEL (2026-12-09), against metafor 4.8.0's rma.glmm(measure = "PLO", method = "ML") on the same
+ *  five studies: no correction at zero, no inverse-variance weights, the likelihood ratio test for heterogeneity. */
+test('the binomial-normal model agrees with metafor and says what it is',async()=>{
+  const result=poolEstimates(studies,options({model:'binomial-normal'}));
+  const [g]=result.groups;
+  near(g.proportion,expit(-2.0213968417344),1e-5);near(g.tau2,0.0564461121512665,1e-5);
+  near(g.lower,expit(-2.54204861464096),1e-5);near(g.upper,expit(-1.50074506882784),1e-5);
+  near(g.i2,0.27686032653628,1e-5);
+  assert.equal(g.heterogeneity,'likelihood-ratio');near(g.q,11.3001816163814,1e-9);
+  assert.ok(g.studies.every(s=>s.weight===undefined));
+  const said=poolSentence(result);
+  assert.match(said,/binomial-normal model, maximum likelihood, normal interval/);
+  assert.doesNotMatch(said,/0\.5 was added/);
+  const table=poolTable(result);
+  assert.equal(table.rows.filter(r=>r.key.statistic==='weight (%)').length,0);
+  const facts=poolReceipt({id:'pool'},result,'r1','studies').facts;
+  assert.match(facts,/fw:poolingModel "binomial-normal"; fw:tau2Estimator "maximum likelihood"/);
+  const report=await validateGraph(new Store(new Parser().parse(facts)));
+  assert.equal(report.conforms,true,report.results.map(r=>`${r.path?.value} ${r.message}`).join('\n'));
+  const [t]=poolEstimates(studies,options({model:'binomial-normal',hartungKnapp:true})).groups;
+  near(t.lower,expit(-2.75894155061751),1e-5);near(t.upper,expit(-1.28385213285129),1e-5);
+});
+
+/** ON THE DATA QUALITY TAB (experiment 245, D3): a study left out, and a study twice in one pool, are findings on the
+ *  pool's table, so the result's Data quality says them. Never refused. */
+test('a study left out and a study twice in one pool are findings on the table',()=>{
+  const rows=[...studies,{study:'S6',events:9,total:5},{study:'S1',events:4,total:40}];
+  const table=poolTable(poolEstimates(rows,options()));
+  assert.deepEqual(table.findings.map(f=>[f.kind,f.text]),[
+    ['excluded-study','S6 is left out: its events is more than its total.'],
+    ['repeated-study','S1 appears more than once in one pool: its estimates are not independent.']]);
+  assert.equal(poolTable(poolEstimates(studies,options())).findings,undefined);
+});

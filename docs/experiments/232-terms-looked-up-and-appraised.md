@@ -1,6 +1,6 @@
 # 232 · Terms looked up in a published source, and appraised
 
-_Created 2026-11-24 · Updated 2026-12-04_
+_Created 2026-11-24 · Updated 2026-12-09_
 
 **Status:** asked. The three questions are settled (2026-11-27, below); the literature search is designed, and its
 query translators are built and unit-tested (2026-11-28, below); `find_literature_for_terms` is built (0.1.0,
@@ -1007,6 +1007,24 @@ CC BY **[NV]**), current to December 2019. Its picks:
   ask CASP before reproducing anything.
 - **Which tools field epidemiology training programmes teach** is not established. It would decide the order the guide
   offers them in.
+
+## MeSH headings beside the free text, 2026-12-08
+
+Built: *Map a column's terms to a vocabulary* 0.2.0 can add each chosen entity's MeSH heading, read from Wikidata's
+P486 and labelled from NLM's MeSH record (id.nlm.nih.gov, which allows a browser to read it). *Find literature for
+each term* 0.7.0 searches a chosen heading column beside the terms.
+
+| Source | Query form | Works for *Hemorrhagic Fever, Ebola*, measured 2026-12-08 |
+| --- | --- | --- |
+| PubMed | `"Hemorrhagic Fever, Ebola"[mh]` | 7,312 |
+| Europe PMC | `KW:"Hemorrhagic Fever, Ebola"` | 7,318 |
+| Europe PMC | `MESH:"Hemorrhagic Fever, Ebola"` | 187 |
+
+Europe PMC's `MESH:` field misses records that are indexed, so `KW:` is used. OpenAlex, Google Scholar, Global Index
+Medicus and a hand-search get the free text only, and the receipt says so.
+
+**What this does not establish.** That a heading finds the right works: the counts show the query is accepted and
+broad, not that it is precise. An entity with no P486 gets no heading, and that gap is listed, not filled.
 
 ## A finding along the way
 

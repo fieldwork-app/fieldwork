@@ -7,7 +7,7 @@ import {runBufferPoint,runCatchmentSteps,runClipPointsToArea,runFillInteriorGaps
 import {runClipRaster,runFindSatelliteProducts,runRasterInput,runSampleRaster,runSearchSatelliteCatalog} from './run-raster.js';
 import {runAppendRows,runDeduplicatePoints,runFindLiteratureForTerms,runAppraiseWorks,runAppraisedWorksTable,runShapeTableAsNetwork,runGroupTable,runMapTermsToVocabulary,runRelateTable,runSelectRows,runOneRowPerValue} from './run-tables.js';
 import {runApplyRuleset} from './run-ruleset.js';
-import {runPoolEstimates,runCaseSeries,runDetectUnusualCounts,runRate,runRegression,runSpaceTimeScan,runStudyDesign,runTransmissionChains,runTwoByTwo} from './run-epidemiology.js';
+import {runPoolEstimates,runSpatialAutocorrelation,runCaseSeries,runDetectUnusualCounts,runRate,runRegression,runSpaceTimeScan,runStudyDesign,runTransmissionChains,runTwoByTwo} from './run-epidemiology.js';
 import {runChartOutput,runMapOutput,runNetworkOutput,runTableOutput} from './run-outputs.js';
 
 export const STEP_RUNNERS:{[T in NodeType]?:StepRunner<T>}={
@@ -56,6 +56,7 @@ export const STEP_RUNNERS:{[T in NodeType]?:StepRunner<T>}={
   select_rows:runSelectRows,
   one_row_per_value:runOneRowPerValue,
   pool_estimates:runPoolEstimates,
+  spatial_autocorrelation:runSpatialAutocorrelation,
   deduplicate_records:runDeduplicatePoints,
   apply_ruleset:runApplyRuleset,
   space_time_scan:runSpaceTimeScan,

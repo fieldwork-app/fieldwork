@@ -45,3 +45,33 @@ test('studies are pooled through Configure…, previewed, applied and run',async
   await expect(page.getByText('Pooled, random effects').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+/** THE BINOMIAL-NORMAL MODEL CHOSEN IN CONFIGURE…, and a study left out said on the result's Data quality (2026-12-09). */
+test('the binomial-normal model is chosen, and a study left out is on the result\'s Data quality',async({page})=>{
+  const errors=collectPageErrors(page);
+  const more=[...rows,{key:{study:'S6',measure:'events'},value:9},{key:{study:'S6',measure:'total'},value:5}];
+  const flow=structuredClone(workflow);
+  flow.nodes[0].params.data={...data,rows:more,rowCount:more.length};
+  flow.nodes[1].params={label:'Pooled',studyField:'study',eventsField:'events',totalField:'total',estimator:'paule-mandel',hartungKnapp:false};
+  await page.goto('/?example=blank');
+  await expect(page.locator('#node-library')).toBeVisible({timeout:45000});
+  await page.locator('#workflow-file').setInputFiles({name:'p.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(flow))});
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="p"]').click();
+  await page.locator('#configure-step').click();
+  const dialog=page.locator('#pool-dialog');
+  await dialog.locator('#pool-model').selectOption('binomial-normal');
+  await expect(dialog.locator('#pool-estimator')).toHaveCount(0);
+  await expect(dialog.locator('.select-preview-count')).toContainText('binomial-normal model, maximum likelihood, normal interval');
+  await dialog.locator('#config-apply').click();
+  await expect(page.locator('#inspector-content .standard-sentence')).toHaveText(
+    'Pools events in total across each study, by the binomial-normal model, maximum likelihood, normal interval.');
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await page.locator('[data-view="results"]').click();
+  await page.locator('#result-quality').click();
+  await expect(page.locator('#data-quality [data-quality-findings]')).toContainText('S6 is left out: its events is more than its total.');
+  expect(errors).toEqual([]);
+});

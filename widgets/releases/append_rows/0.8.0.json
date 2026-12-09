@@ -1,0 +1,80 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:append_rows",
+ "nodeType": "append_rows",
+ "version": "0.8.0",
+ "title": "Append rows",
+ "released": "2026-12-09",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['append_rows']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": []
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "records",
+    "type": "table"
+   },
+   {
+    "name": "records_2",
+    "type": "table"
+   }
+  ],
+  "output": "table",
+  "optionalInputs": [],
+  "note": "Two tables in, one out: the rows of the second under the first, columns lined up by name. Both must have the same value column and unit; a key column only one has is empty on the other's rows."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No ontology mapping yet. The receipt names how many rows came from each table and every column only one of them has.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/append-rows.ts",
+   "src/append-ui.ts",
+   "src/column-matches.ts",
+   "src/core.ts",
+   "src/figure-words.ts",
+   "src/inspector-kit.ts",
+   "src/reference-period.ts",
+   "src/table-walkthrough.ts",
+   "src/table-walkthroughs.ts"
+  ],
+  "definition": "src/append-rows.ts"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "fixed",
+   "description": "Two wide files stacked gave a long table, and every step after read it as one: the stack now stays wide, one record per row of each file (the table widgets audit, 2026-12-08)."
+  },
+  {
+   "kind": "changed",
+   "description": "The Columns grid lists each file's own columns, its columns of numbers among them, and never the column the melt makes; a column of numbers can be stacked under another table's name for it. A new key numbers each record once, not each of its values."
+  },
+  {
+   "kind": "fixed",
+   "description": "Two wide files with the same keys and different columns were read back as one record: a record of one file lacking a column took the next file's as its own. Each record now has every column of the stack, a blank where its file had none (a second review of PR #39)."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Unit tested on columns both, one and neither table hold, different value columns and units, and a source column that clashes. The Salmonella example uses it to stack 32 cases on 81 matched panel controls. Nothing here establishes that two tables are fit to be stacked. 0.2.1: tests/append-rows.test.mjs; tests/population-example-opens.browser.mjs; Chromium. 0.2.2: tests/salmonella-from-scratch.browser.mjs (the matched panel controls appended through the dialog, the sentence naming both labels); Chromium. 0.3.0: tests/table-walkthroughs.test.mjs holds the walkthrough to this step's own function under every choice it follows; tests/table-walkthroughs.browser.mjs opens it from Configure…, Chromium and WebKit. 0.5.1: tests/append-rows.test.mjs, one column under two names; the population example run end to end for Botswana in Chromium, 2026-11-23.\n\nTHE YEARS (experiment 230, 2026-11-24). Unit tested: all-silent says nothing; one year counted one way says nothing; a 2025 model under a 2022 census says three years apart and names both; three tables report 41 and not 3; the same year counted two ways is two periods; a silent table among stated ones is named; and the stacked table carries one period per source, labelled as the source column labels each row. 0.7.0: tests/append-rows.test.mjs (stacked under a chosen name; refused while the names differ; refused on a unit difference and on a name already a column). 0.7.2: tests/run-and-view-in-result.browser.mjs failed before the change (inspector-5); Chromium, 2026-12-04."
+ }
+}

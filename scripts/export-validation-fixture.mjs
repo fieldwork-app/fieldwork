@@ -14,7 +14,7 @@
 //                   | lag-models-brazil-001 | sea-level-heights-manila-001 | chains-hagelloch-001 | tree-hagelloch-001 | links-hagelloch-001 | scan-hagelloch-001 | detect-unusual-counts-001 | qr-links-001 | qr-mark-001 | georef-001 | mers-korea-001 | mers-epi-001
 //                   | population-districts-001 (needs POP_FILES)
 //                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | network-hagelloch-001 | network-literature-001
-//                   | pool-estimates-001
+//                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | regression-linear-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {reprojectToCRS84,projectFromCRS84} from '../build/reproject.js';
@@ -2223,6 +2223,118 @@ const builders={
         semantics:'Each study log(e/(n-e)) with variance 1/e+1/(n-e), 0.5 added to events and non-events where e is 0 or n. A study whose events exceed its total, or whose total is 0, left out; a group of one not pooled. Random effects: tau² by Paule-Mandel (the root of Q(tau²)=k-1) or DerSimonian-Laird; the interval by the modified Hartung-Knapp (variance times Q*/(k-1) floored at 1, t on k-1) or normal; the prediction interval t on k-2 times sqrt(tau²+se²), from three studies; I² max(0,(Q-df)/Q). Between groups: the pooled logits weighted by 1/se², Q on G-1. Each study\'s interval is its logit plus or minus z times its standard error.'},
       source:'Studies made up for this check, written in this builder.',
       input:{cases},output:{cases:out}},files:{}};
+  },
+  async 'pool-binomial-normal-001'(){
+    // THE BINOMIAL-NORMAL MODEL (2026-12-09, lab check 65, experiment 245): the same made-up studies as check 62, and a
+    // boundary where tau² is 0, pooled by maximum likelihood. The lab holds metafor's figures for each case.
+    const {poolEstimates,POOL_LEVEL}=await import('../build/pool-estimates.js');
+    const rows=list=>list.map(([study,events,total])=>({study,events,total}));
+    const five=rows([['S1',12,100],['S2',3,40],['S3',0,30],['S4',25,150],['S5',8,60]]);
+    const regions=[['A1','east',30,200],['A2','east',41,180],['A3','east',22,240],['A4','east',9,35],
+      ['B1','west',5,120],['B2','west',14,90],['B3','west',60,60],['B4','west',2,75],['B5','west',11,130],
+      ['C1','north',7,50],['X1','east',12,10],['X2','west',4,0]].map(([study,region,events,total])=>({study,region,events,total}));
+    const boundary=rows([['Z1',0,20],['Z2',5,50],['Z3',10,80],['Z4',0,15]]);
+    const same=rows([['I1',20,200],['I2',20,200],['I3',20,200],['I4',20,200]]);
+    const two=rows([['T1',9,80],['T2',30,120]]);
+    const fields={studyField:'study',eventsField:'events',totalField:'total',model:'binomial-normal',estimator:'paule-mandel'};
+    const cases=[
+      ['Five studies, one with no events: normal interval',five,{hartungKnapp:false}],
+      ['Five studies, one with no events: interval on t',five,{hartungKnapp:true}],
+      ['Three regions, one study with all events, two left out, one alone: normal interval',regions,{groupBy:'region',hartungKnapp:false}],
+      ['Four studies, two with no events, no between-study variance: normal interval',boundary,{hartungKnapp:false}],
+      ['Four identical studies: normal interval',same,{hartungKnapp:false}],
+      ['Two studies: interval on t',two,{hartungKnapp:true}],
+    ].map(([name,records,o])=>({name,records,options:{...fields,...o}}));
+    const out=cases.map(c=>{const r=poolEstimates(c.records,c.options);
+      return {name:c.name,excluded:r.excluded,unpooled:r.unpooled,
+        groups:r.groups.map(g=>({label:g.label,logit:g.logit,se:g.seRandom,proportion:g.proportion,lower:g.lower,upper:g.upper,
+          predictionLower:g.predictionLower??null,predictionUpper:g.predictionUpper??null,tau2:g.tau2,i2:g.i2,
+          heterogeneity:g.heterogeneity,lrt:g.q,df:g.df,lrtP:g.qp}))};});
+    return {fixture:{
+      ...base('pool-binomial-normal-001','pool_estimates','Pool estimates across studies: the binomial-normal model','src/pool-estimates.ts#poolEstimates; kernel/src/pool.rs#binomial_normal'),
+      declaredParameters:{level:POOL_LEVEL,scale:'logit',model:'binomial-normal',
+        semantics:'Each study\'s events binomial with probability expit(mu + u), u normal with mean 0 and variance tau², fitted by maximum likelihood over mu and tau ≥ 0; no correction at zero. The standard error of mu from the inverse of the observed information in (mu, tau²), or in mu alone where tau² is 0. The interval mu ± c·se and the prediction interval mu ± c·sqrt(tau² + se²), c the normal quantile or, with hartungKnapp, t on k-1. I² = tau²/(tau² + s²), s² = (k-1)Σw/((Σw)²-Σw²), w = 1/v, v = 1/e+1/(n-e) with 0.5 added to events and non-events where e is 0 or n. Heterogeneity: twice the binomial log likelihood of each study its own proportion less that of one pooled proportion Σe/Σn, on k-1. Studies left out and groups of one as in pool-estimates-001.'},
+      source:'Studies made up for this check, written in this builder.',
+      input:{cases},output:{cases:out}},files:{}};
+  },
+  async 'spatial-autocorrelation-001'(){
+    // SPATIAL AUTOCORRELATION (2026-12-08, lab check 63, experiment 247): made-up layers, written here. A 4 by 4 grid and an
+    // island, by value and by rate; a layer with an area in two parts, an area with no value, a square meeting the grid
+    // at one corner and one a hair away; a 6 by 6 grid of 1 to 36 in a fixed shuffled order; and two islands, the first nearest the second.
+    const {spatialAutocorrelation,queenNeighbours}=await import('../build/spatial-autocorrelation.js');
+    const square=(x,y,size=1)=>({type:'Polygon',coordinates:[[[x,y],[x+size,y],[x+size,y+size],[x,y+size],[x,y]]]});
+    const feature=(id,geometry,properties)=>({id,name:id,geometry,properties});
+    const Y=[1,2,2,3, 2,3,4,5, 3,5,6,7, 4,6,8,9, 2];
+    const E=[3,5,4,6, 5,8,9,12, 7,10,14,15, 9,13,18,20, 4],B=[100,120,90,110, 100,130,95,105, 120,100,110,90, 100,105,115,100, 80];
+    const grid=[...Array.from({length:16},(_,i)=>square(i%4,Math.floor(i/4))),square(10,1)]
+      .map((g,i)=>feature(`a${i}`,g,{y:Y[i],events:E[i],people:B[i]}));
+    // An area in two parts (p, either side of the grid), one with no value, one meeting the grid at a corner only, and
+    // one a millionth of a unit away from the grid, which shares no vertex and so is an island.
+    const V=[5,1,4,2,8,3,7,6,9];
+    const shapes=[...Array.from({length:9},(_,i)=>feature(`g${i}`,square(i%3,Math.floor(i/3)),{y:V[i]})),
+      feature('p',square(-1,0),{y:6}),feature('p',square(3,2),{y:6}),
+      feature('blank',square(1,3),{y:null}),feature('corner',square(3,3),{y:2}),feature('gap',square(-1.000001,2-1,1-0.000001),{y:4}),
+      feature('far',square(0,-1.5,0.5),{y:3})];
+    // A fixed permutation of 1..36 over a 6 by 6 grid, chosen without regard to its pattern (it comes out negative).
+    const P=[17,4,29,11,33,8,22,1,36,14,26,5,31,19,9,24,2,35,12,28,6,20,15,34,3,25,13,30,7,23,10,32,18,27,16,21];
+    const loose=P.map((y,i)=>feature(`c${i}`,square(i%6,Math.floor(i/6)),{y}));
+    // TWO ISLANDS, the first nearest the second (the review of PR #39, 2026-12-09): the second's own nearest is the
+    // mainland of two. Found while the islands were still being joined, the second was taken for joined and never given
+    // its own nearest, and the two islands were cut off from the mainland.
+    const islands=[[0,4],[10,1],[15,7],[16,3]].map(([x,y],i)=>feature(`i${i}`,square(x,0),{y}));
+    const shuffles=999,seed=20261208;
+    const cases=[
+      ['A 4 by 4 grid and an island, by value',grid,{measure:'value',valueField:'y'}],
+      ['The same grid by rate, adjusted for each area\'s size',grid,{measure:'rate',eventsField:'events',populationField:'people'}],
+      ['An area in two parts, one with no value, a corner, a gap and a far square',shapes,{measure:'value',valueField:'y'}],
+      ['A 6 by 6 grid of 1 to 36 in a fixed shuffled order',loose,{measure:'value',valueField:'y'}],
+      ['Two islands, the first nearest the second, and a mainland of two',islands,{measure:'value',valueField:'y'}],
+    ].map(([name,features,o])=>({name,features,options:{...o,shuffles,seed}}));
+    const out=cases.map(c=>{
+      const r=spatialAutocorrelation({features:c.features,sites:[]},c.options);
+      // The neighbours, area by area, of the areas tested: the same grouping by id the step makes.
+      const left=new Set(r.excluded.map(e=>e.name)),ids=[...new Set(c.features.map(f=>f.id))].filter(id=>!left.has(id));
+      const {lists}=queenNeighbours(ids.map(id=>c.features.filter(f=>f.id===id).map(f=>f.geometry.coordinates)));
+      return {name:c.name,areas:r.areas,links:r.links,islands:r.islands,excluded:r.excluded,
+        neighbours:Object.fromEntries(ids.map((id,i)=>[id,lists[i].map(j=>ids[j]).sort()])),
+        global:r.global,local:r.local.map(({id,localI,p,quadrant})=>({id,localI,p,quadrant}))};});
+    return {fixture:{
+      ...base('spatial-autocorrelation-001','spatial_autocorrelation','Spatial autocorrelation: Moran\'s I and local Moran over areas','src/spatial-autocorrelation.ts#spatialAutocorrelation; kernel/src/neighbours.rs; kernel/src/moran.rs'),
+      declaredParameters:{shuffles,seed,significance:0.05,neighbours:'queen',weights:'row-standardised',
+        semantics:'Parts with one id are one area; an area with no value is left out. Neighbours share a vertex, coordinates compared exactly (libpysal Queen); an area sharing none is joined to its nearest by centroid, both ways (libpysal KNN k=1 and attach_islands). Weights rows standardised. Global I = n/S0 sum z Wz / sum z^2, E[I] = -1/(n-1). Local I_i = (n-1) z_i lag_i / sum z^2 with z standardised by the population sd; quadrant 1 HH, 2 LH, 3 LL, 4 HL. By rate, each area\'s rate standardised first as Assuncao and Reis (esda assuncao_rate). p-values: the smaller tail count plus 1 over shuffles plus 1, a shuffle tied with the observed value counted in either tail; global by permuting all values, local by conditional randomisation, drawn from mulberry32 with the seed, so a different stream from any reference.'},
+      source:'Layers made up for this check, written in this builder.',
+      input:{cases},output:{cases:out}},files:{}};
+  },
+  async 'regression-linear-001'(){
+    // LINEAR REGRESSION (2026-12-08, Regression 0.11.0, owed to lab check 33): made-up rows, written here. A line, a
+    // numeric and a categorical term together, and a spline, each with its rows' fitted values and residuals.
+    const {fitRegression,specFrom}=await import('../build/regression.js');
+    // Forty rows from a fixed formula and a fixed, patternless noise; the last row has no outcome, so it is left out.
+    const noise=[0.3,-1.1,0.8,-0.2,1.5,-0.7,0.1,-1.6,0.9,0.4,-0.5,1.2,-0.9,0.0,0.6,-1.3,1.1,-0.4,0.2,-0.8,
+      1.4,-0.1,0.7,-1.5,0.5,-0.6,1.0,-1.0,0.3,-0.3,1.3,-1.2,0.6,-0.9,0.8,-0.2,0.1,-0.7,1.6,-0.5];
+    const groups=['north','south','east'];
+    const rows=noise.map((e,i)=>{const x=1+(i*7)%23,z=Math.round(10*Math.sin(i/3)*10)/10+i/4,g=groups[(i*5)%3];
+      const y=2+0.6*x+(g==='south'?1.5:g==='east'?-0.8:0)+0.05*(z-5)**2+e;
+      return {x:String(x),z:String(z),g,y:i===39?'':String(Math.round(y*1000)/1000)};});
+    const COLUMNS=['y','x','g','z'];
+    const fitted=(note,exposure,adjust)=>{const params={family:'linear',outcome:'y',exposure,adjust,errors:'wald'};
+      const r=fitRegression(rows,specFrom(params));
+      return {note,params,columns:r.columns,rows:r.rows,loglik:r.loglik,residualDf:r.residualDf,level:r.level,
+        estimates:r.estimates.map(e=>({term:e.term,column:e.column,coefficient:e.coefficient,se:e.se,lower:e.lower,upper:e.upper,p:e.p})),
+        fitted:r.fitted};};
+    const cases=[
+      fitted('y on x',{column:'x',as:'numeric'},[]),
+      fitted('y on x, adjusted for g as categories',{column:'x',as:'numeric'},[{column:'g',as:'categorical'}]),
+      fitted('y on x, adjusted for a spline of z with 4 df',{column:'x',as:'numeric'},[{column:'z',as:'spline'}]),
+      fitted('y on g as categories, reference its first value',{column:'g',as:'categorical'},[])];
+    return {fixture:{
+      ...base('regression-linear-001','regression','Regression: linear','src/regression.ts#fitRegression; kernel/src/glm.rs'),
+      source:'Rows made up for this check, written in this builder.',
+      declaredParameters:{level:95,semantics:'Linear regression (Gaussian, identity link) by IRLS, which is ordinary least squares. The residual variance is RSS/(n-p); each coefficient plus or minus t on n-p degrees of freedom times its standard error; p two-sided on the same t. Log-likelihood -n/2 (log(2 pi RSS/n) + 1). A categorical term against its first value in sorted order; a spline as R\'s bs(z, df = 4). A row missing any column the model reads is left out and has no fitted value.',
+        equivalentTo:"statsmodels: smf.ols('y ~ x + C(g) + bs(z, df=4)', data).fit()"},
+      input:{columns:COLUMNS,rows},output:{cases},
+      note:'Recompute each case from the rows and its params. Only reported terms are listed; the intercept is not. fitted is one entry per input row, null where the row was left out.'
+    },files:{}};
   },
   async 'rate-rio-001'(){
     // RATE ON RIO DE JANEIRO'S 2024 DENGUE (2026-12-01, lab check 57): the example's "Where was incidence highest?", its

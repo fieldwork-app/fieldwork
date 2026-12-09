@@ -2,7 +2,7 @@
  "schema": "fieldwork/admission-state/1",
  "note": "Admission is a claim made at a point in time against a stated standard, not a permanent property. This is a developmental evaluation: the criteria change as lessons are learned, so what passed D1 at widget 20 may fail the D1 of widget 51. Treating admission as permanent is what left three implementations of one operation, nine example-bound widgets and four port names encoding a use in a registry whose every member had passed its own review honestly. The widget audit's own Method section is where the permanence came from: D3 and D4 were sampled because 'doing it retroactively for all of them is a separate task', and D5, D6, D8 and D9 were declared 'not applicable retroactively'. That separate task was never scheduled. So each criterion now records when it last CHANGED and when the set was last SWEPT against it. A criterion changed after its last sweep is a re-admission debt: validate:admission fails, and the only ways to clear it are to sweep or to record why the change does not reach the existing set.",
  "measuredAt": "2026-11-22",
- "widgets": 83,
+ "widgets": 84,
  "criteria": [
   {
    "id": "D1",
@@ -124,9 +124,9 @@
  ],
  "setChanged": {
   "at": "2026-12-08",
-  "registry": 83,
-  "live": 59,
+  "registry": 84,
+  "live": 60,
   "retired": 24,
-  "note": "pool_estimates added, reviewed in docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md (the admission review of the pooling step, 2026-12-08). D1: a computation over studies, each study's proportion weighted by its precision and by how far the studies differ; a primitive, on the palette. D2: Total within groups then Rate gives a crude proportion with no between-study variance; Two-by-two table pools the strata of one study with fixed weights; Regression fits records and knows no study's own variance. The other criteria are answered in the review."
+  "note": "spatial_autocorrelation added, reviewed in docs/experiments/247-clustered-beyond-chance-over-areas.md (its admission review, 2026-12-08). D1: a computation over areas and their neighbours, whether a layer's values are more alike next door than chance, and where; a primitive, on the palette. D2: Space-time scan tests a line list of points in time and place with circles, not neighbours; Join a table to the study area and Map show values without testing them; Mean centre is points, not values over areas. The other criteria are answered in the review."
  }
 }

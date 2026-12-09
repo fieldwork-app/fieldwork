@@ -9,7 +9,11 @@
  *  Two readers of one rule, rather than two rules that agree today: this file holds the rule, `fitRegression` calls
  *  it, and so does the Preview. The kernel stays where it was. */
 export type Row=Record<string,string|number|null|undefined>;
-export type Term={column:string;as:'numeric'|'categorical'|'spline';reference?:string;df?:number;
+export type Term={column:string;as:'numeric'|'categorical'|'spline'|'quantiles';reference?:string;df?:number;
+  /** QUANTILES: how many groups of about equal size, cut at the quantiles of the rows used (10, tenths). */
+  groups?:number;
+  /** A NUMERIC EXPOSURE'S UNIT: the ratio is given per this many of the column's units (per 10 µg/m³). */
+  per?:number;
   /** ONE MODEL PER EXPOSURE COLUMN (experiment 185): this variable follows the shift, and model k is adjusted for
    *  `perModel[k]` in its place. */
   perModel?:string[]};
@@ -17,13 +21,23 @@ export type Term={column:string;as:'numeric'|'categorical'|'spline';reference?:s
 export const asNumber=(v:Row[string]):number=>
   v===null||v===undefined||v===''?NaN:typeof v==='number'?v:Number(String(v).trim());
 export const asText=(v:Row[string]):string=>v===null||v===undefined?'':String(v).trim();
+/** A NUMBER, OR A DATE AS DAYS (2026-12-09, London's ozone: a spline of time over the days of the series). A date written
+ *  as ISO 8601, with or without its time of day, is days since 1970-01-01 UTC; a spline of it is the same as of the day's
+ *  number in the series, since a B-spline basis follows its knots when the axis is moved or stretched. */
+const ISO_DATE=/^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)?(?:Z|[+-]\d{2}:?\d{2})?$/;
+export const termNumber=(v:Row[string]):number=>{
+  const n=asNumber(v);if(Number.isFinite(n))return n;
+  const s=asText(v);if(!ISO_DATE.test(s))return NaN;
+  const zoned=/(?:Z|[+-]\d{2}:?\d{2})$/.test(s),t=Date.parse(s.length===10?`${s}T00:00:00Z`:zoned?s.replace(' ','T'):`${s.replace(' ','T')}Z`);
+  return Number.isFinite(t)?t/86400000:NaN;
+};
 
 /** Regression's strata as a list: one column, several, or none. */
 export const strataOf=(strata:string|string[]|undefined):string[]=>
   (Array.isArray(strata)?strata:strata?[strata]:[]).map(c=>c.trim()).filter(Boolean);
 
 export interface SampleRule {
-  family:'logistic'|'poisson';
+  family:'logistic'|'poisson'|'linear';
   outcome:string;
   cases?:string[];
   controls?:string[];
@@ -39,13 +53,15 @@ export function exclusionReason(row:Row,rule:SampleRule):string|null{
     const v=asText(row[rule.outcome]);
     if(!(rule.cases??[]).includes(v)&&!(rule.controls??[]).includes(v))
       return `${rule.outcome} neither case nor control`;
+  }else if(rule.family==='linear'){
+    if(!Number.isFinite(asNumber(row[rule.outcome])))return `${rule.outcome} missing or not a number`;
   }else{
     const y=asNumber(row[rule.outcome]);
     if(!Number.isFinite(y)||y<0)return `${rule.outcome} missing or not a count`;
   }
   const missing=rule.terms.find(term=>term.as==='categorical'
     ?asText(row[term.column])===''||asText(row[term.column]).toUpperCase()==='NA'
-    :!Number.isFinite(asNumber(row[term.column])));
+    :!Number.isFinite(termNumber(row[term.column])));
   if(missing)return `${missing.column} missing`;
   const noStratum=strataOf(rule.strata).find(c=>asText(row[c])==='');
   if(noStratum)return `${noStratum} missing`;

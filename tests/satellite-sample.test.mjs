@@ -4,7 +4,7 @@ import {Parser,Store} from 'n3';
 import {validateGraph} from '../scripts/validate-ontology.mjs';
 import {nearestInTile,inTileExtent,tileRowOrder,FILL} from '../build/satellite-pixels.js';
 import {readAtPoints} from '../build/satellite-read.js';
-import {classify,rawThreshold,days,sampleTable,sampleSentence,sampleFacts,readerFor} from '../build/satellite-sample.js';
+import {classify,rawThreshold,days,sampleTable,sampleSentence,sampleFacts,readerFor,sampledColumnOf} from '../build/satellite-sample.js';
 import {defaultKept,overpassCount} from '../build/satellite-catalog.js';
 import {productFor} from '../build/satellite-products.js';
 
@@ -176,4 +176,15 @@ test('a file whose reading worker never answers is stopped and named',async()=>{
     assert.match(said,/S5P\.stalled: .*did not answer within/);
     assert.equal(workers.length,1);assert.equal(workers[0].terminated,true);
   }finally{delete globalThis.Worker;}
+});
+
+/** THE COLUMN A SATELLITE SAMPLE FILLS, known before a run (found 2026-12-09 replaying Brazil's seventh workflow: Regression
+ *  after Relate after a median of daytime temperature offered every column but LST_Day_1km). */
+test('the column a satellite sample fills is named by its product and layer before any run', ()=>{
+  assert.equal(sampledColumnOf(productFor('heat','pc-modis-lst-8day'),'day'),'LST_Day_1km');
+  assert.equal(sampledColumnOf(productFor('heat','pc-modis-lst-8day'),'night'),'LST_Night_1km');
+  assert.equal(sampledColumnOf(productFor('heat','pc-modis-lst-8day'),undefined),'LST_Day_1km','no layer named: the first');
+  assert.equal(sampledColumnOf(productFor('elevation','pc-cop-dem-glo-90'),'surface'),'elevation_m');
+  assert.equal(sampledColumnOf(productFor('no2','pc-s5p-no2'),undefined),'nitrogendioxide_tropospheric_column');
+  assert.equal(sampledColumnOf(null,'day'),undefined);
 });

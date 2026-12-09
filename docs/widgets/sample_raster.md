@@ -1,6 +1,6 @@
 # Sample a raster at points or over areas
 
-_Created 2026-11-09 · Updated 2026-12-05_
+_Created 2026-11-09 · Updated 2026-12-09_
 
 **A grid's value at each point, or its total over each area.** The ground's height at each clinic; the people a
 population grid places in each district; the satellite's NO₂ over each monitor, day by day.
@@ -217,6 +217,11 @@ The sea-level example: the ground's height at each facility, and the geoid and t
 dengue and New York ozone read satellite files with it.
 
 ## History
+
+### 2026-12-09 · The column it fills is known before a run (0.11.2)
+
+A satellite sample names the column it fills, such as `LST_Day_1km`, before the workflow runs, so a step after it
+offers that column straight away. Regression after a median and a Relate had offered every column but this one.
 
 ### 2026-12-04 · The quality file is opened only when a rule reads it (0.11.1)
 

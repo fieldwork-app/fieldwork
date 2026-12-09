@@ -151,3 +151,5 @@
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/one_row_per_value.md>.
 <urn:fieldwork:widget:pool_estimates> a fw:WidgetDefinition; fw:nodeType "pool_estimates"; rdfs:label "Pool estimates across studies";
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/pool_estimates.md>.
+<urn:fieldwork:widget:spatial_autocorrelation> a fw:WidgetDefinition; fw:nodeType "spatial_autocorrelation"; rdfs:label "Spatial autocorrelation";
+  fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/spatial_autocorrelation.md>.

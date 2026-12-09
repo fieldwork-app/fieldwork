@@ -1,5 +1,5 @@
 import {fillWords,figureWords} from './figure-words.js';
-import {repeatedKeys,type DataTable} from './data-table.js';
+import {repeatedKeys,fileKeyColumns,wideRecords,type DataTable} from './data-table.js';
 import {yearsOf,yearGap,periodWords,type ReferencePeriod} from './reference-period.js';
 
 /** ROWS OF ONE TABLE AFTER ROWS OF ANOTHER, as pandas `concat` stacks them. Experiment 166.
@@ -192,14 +192,30 @@ function unitDifference(tables:readonly DataTable[],names?:readonly string[]):st
       :`state the same unit on every table, or none on any.`);
 }
 /** Each table's columns as the step stacks them: a column named under `stackUnder` takes the name given there. */
+/** A TABLE'S COLUMNS AS ITS FILE HAD THEM (the table widgets audit, 2026-12-08): a wide file's key columns and its columns
+ *  of numbers, never the melt's key, which names those columns. A table read long: its key columns. */
+const meltKeyOf=(t:Pick<DataTable,'keys'|'wide'>)=>t.wide&&t.keys.includes(t.wide.measureKey)?t.wide.measureKey:undefined;
+export function fileColumnsOf(t:Pick<DataTable,'keys'|'wide'|'rows'>):string[]{
+  const made=meltKeyOf(t);
+  return made?[...fileKeyColumns(t),...new Set(t.rows.map(r=>String(r.key[made]??'')))]:[...t.keys];
+}
 export function stackedUnder(tables:DataTable[],params:AppendParams,names?:readonly string[]):DataTable[]{
   const called=(i:number)=>names?.[i]?`"${names[i]}"`:`table ${i+1}`;
   return tables.map((table,i)=>{
     const moves=(params.stackUnder??[]).filter(m=>m.table===i&&m.column!==m.as);
     if(!moves.length)return table;
+    // A WIDE FILE'S COLUMN OF NUMBERS, stacked under another name: the melt key's value renamed on its rows.
+    const made=meltKeyOf(table),own=fileColumnsOf(table);
     for(const m of moves){
-      if(!table.keys.includes(m.column))throw new Error(`${called(i)} has no "${m.column}" column to stack under "${m.as}". Its columns are ${table.keys.join(', ')}.`);
-      if(table.keys.includes(m.as))throw new Error(`${called(i)} already has a "${m.as}" column, so its "${m.column}" cannot be stacked under it.`);
+      if(!own.includes(m.column))throw new Error(`${called(i)} has no "${m.column}" column to stack under "${m.as}". Its columns are ${own.join(', ')}.`);
+      if(own.includes(m.as))throw new Error(`${called(i)} already has a "${m.as}" column, so its "${m.column}" cannot be stacked under it.`);
+    }
+    const valueMoves=made?new Map(moves.filter(m=>!table.keys.includes(m.column)).map(m=>[m.column,m.as])):new Map<string,string>();
+    if(valueMoves.size){
+      const keyMoves=moves.filter(m=>table.keys.includes(m.column));
+      const renamed={...table,rows:table.rows.map(r=>{const v=String(r.key[made!]??'');
+        return valueMoves.has(v)?{...r,key:{...r.key,[made!]:valueMoves.get(v)!}}:r;})};
+      return keyMoves.length?stackedUnder([renamed],{stackUnder:keyMoves.map(m=>({...m,table:0}))},[names?.[i]??''])[0]!:renamed;
     }
     // ONE COLUMN UNDER TWO NAMES (2026-11-23): where the other tables hold the same names in two columns, as Botswana's
     // districts do in "id" and "name", the census's one column of names fills both. Renamed under the first and copied
@@ -286,10 +302,29 @@ export function appendTables(given:DataTable[],params:AppendParams={},names?:rea
     if(column===source||column===newKey)continue;
     tables.forEach((table,i)=>{if(!table.keys.includes(column))missing.push({column,rows:table.rows.length,table:i+1});});
   }
+  // EVERY TABLE A WIDE FILE, MELTED ALIKE: the stack is wide too, one record per row of each file, so a step after it
+  // reads records and columns as the files had them (the table widgets audit, 2026-12-08). A new key numbers records.
+  const melt=meltKeyOf(first),wide=melt&&tables.every(t=>meltKeyOf(t)===melt)?melt:undefined;
   let n=0;
-  const lay=(table:DataTable,label:string)=>table.rows.map(row=>({
-    key:Object.fromEntries(keys.map(column=>[column,column===newKey?String(++n)
-      :column===source?label:row.key[column]??''])),value:row.value}));
+  const recordOf=(table:DataTable)=>{const at=new Map<number,number>();
+    if(wide&&newKey)for(const r of wideRecords(table)?.records??[]){const id=++n;for(const i of r.rows)at.set(i,id);}
+    return at;};
+  // EVERY RECORD GETS EVERY COLUMN OF THE STACK, a blank where its file had none (a second review of PR #39): records
+  // are put back together by their keys, so a record of one file lacking a column took the next file's, with the same
+  // keys, as its own: cases from one file beside a population from another.
+  const stackColumns=wide?[...new Set(tables.flatMap(t=>wideRecords(t)?.columns??[]))]:[];
+  const lay=(table:DataTable,label:string)=>{const record=recordOf(table);
+    const keyOf=(row:DataTable['rows'][number],i:number)=>Object.fromEntries(keys.map(column=>[column,column===newKey?String(record.get(i)??++n)
+      :column===source?label:row.key[column]??'']));
+    const laid=table.rows.map((row,i)=>({key:keyOf(row,i),value:row.value as number|null}));
+    if(!wide)return laid;
+    for(const r of wideRecords(table)?.records??[]){
+      const lacking=stackColumns.filter(c=>!(c in r.values));
+      if(!lacking.length)continue;
+      const at=r.rows[0]!,like=laid[at]!;
+      for(const c of lacking)laid.push({key:{...like.key,[wide]:c},value:null});
+    }
+    return laid;};
   const rows=tables.flatMap((table,i)=>lay(table,labels[i]!));
   // WHAT IDENTIFIES A ROW NOW. A primary key every table declares repeats once they are stacked, so it is qualified
   // by the source, or replaced by the new key with source and old key kept beside it.
@@ -319,6 +354,7 @@ export function appendTables(given:DataTable[],params:AppendParams={},names?:rea
   // who sees "2022 census" in that column can find its period in the receipt by the same name.
   const years=periodsAcross(tables,labels);
   return {table:{kind:'data-table',keys,valueField:first.valueField,...(first.unit?{unit:first.unit}:{}),
+      ...(wide?{wide:{...first.wide!,measureKey:wide,subjectKeys:keys.filter(k=>k!==wide)}}:{}),
       ...(years.periods.length?{periods:years.periods}:{}),
       ...(primaryKey?{primaryKey}:{}),...(alternateKeys?{alternateKeys}:{}),...(findings.length?{findings}:{}),
       ...interval,...(Object.keys(numericKeys).length?{numericKeys}:{}),
@@ -357,7 +393,7 @@ export function appendSentence(result:AppendResult,params:AppendParams):string{
  *  or none; the step's `stackUnder` is the only state, and the grid is read from it and written back to it. */
 export interface GridCell {column:string|null;suggested?:{column:string;matched:number;of:number}}
 export interface GridRow {as:string;cells:GridCell[]}
-const placedOf=(tables:DataTable[],under:StackUnder[])=>tables.map((t,i)=>new Map(t.keys.map(k=>{
+const placedOf=(tables:DataTable[],under:StackUnder[])=>tables.map((t,i)=>new Map(fileColumnsOf(t).map(k=>{
   const m=under.find(x=>x.table===i&&x.column===k);return [k,m?m.as:k] as const;})));
 export function columnGrid(tables:DataTable[],under:StackUnder[]=[]):GridRow[]{
   const placed=placedOf(tables,under);

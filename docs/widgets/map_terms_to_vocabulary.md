@@ -1,6 +1,6 @@
 # Map a column’s terms to a vocabulary
 
-_Created 2026-11-24 · Updated 2026-12-05_
+_Created 2026-11-24 · Updated 2026-12-09_
 
 **A semantic operation.** It takes a table, and gives each term in a column you choose the Wikidata entity **you**
 judged that term to name. The rows come out with a link that means something outside your workflow.
@@ -37,6 +37,11 @@ recorded so a reader knows how old it is.
 
 You can also add the bare identifier and the name Wikidata gives it as columns of their own.
 
+**Also add the MeSH heading, where Wikidata records one** adds `<column>_mesh`: the MeSH heading Wikidata records for
+each entity you choose, named as the National Library of Medicine names it. It is read when you choose the entity, so
+choose a term again to read its heading if you turned this on afterwards. An empty heading means Wikidata records none,
+not that MeSH has none. **Find literature for each term** can search the headings beside your terms.
+
 ## What it will not do
 
 - **It will not choose for you.**
@@ -50,6 +55,11 @@ You can also add the bare identifier and the name Wikidata gives it as columns o
 - **It will not look anything up during a run.**
 
 ## History
+
+### 2026-12-08 · The MeSH heading (0.2.0)
+
+**Also add the MeSH heading** adds each chosen entity's MeSH heading, as Wikidata records it, for searching the
+literature by heading.
 
 ### 2026-12-04 · Run and view this table, first in Result (0.1.2)
 

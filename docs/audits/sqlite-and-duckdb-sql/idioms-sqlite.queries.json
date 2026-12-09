@@ -1,0 +1,7 @@
+[["setup","CREATE TABLE cases(id INTEGER, district TEXT, age INTEGER); INSERT INTO cases VALUES (1,'North',34),(2,'North',5),(3,'South',61),(4,'South',NULL),(5,'East',12);"],
+["log, exp, sqrt (other names)","SELECT log(10), exp(1), sqrt(2)"],
+["stdev, variance","SELECT stdev(age), variance(age) FROM cases"],
+["lower_quartile, upper_quartile","SELECT lower_quartile(age), upper_quartile(age) FROM cases"],
+["mode","SELECT mode(age) FROM cases"],
+["glob, a pattern with case","SELECT COUNT(*) FROM cases WHERE district GLOB 'N*'"],
+["case-sensitive LIKE by pragma","PRAGMA case_sensitive_like=ON; SELECT COUNT(*) FROM cases WHERE district LIKE 'north'"]]

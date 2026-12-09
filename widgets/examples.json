@@ -1,7 +1,7 @@
 {
   "schema": "fieldwork/example-catalog/1",
   "catalogVersion": "0.1.0",
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "description": "Curated worked-example repositories. This file is the trust root, on the same terms as widgets/packs.json: an example is admitted only at a full commit SHA, only from a curated owner, and every file it may fetch is pinned by digest here. A branch is never fetched, because a digest pinned against a moving ref verifies nothing.\n\nAn example is a RESOURCE -- a workflow document, data and a provenance record -- and declares no node type, so runtimeFetching: \"none\" in widgets/packs.json does not reach it. That rule governs widget definitions. See docs/experiments/127-examples-as-repositories.md.",
   "governance": {
     "curatedOwners": [
@@ -459,10 +459,66 @@
       "workflowCount": 6
     },
     {
+      "id": "urn:fieldwork:example:london-ozone-2002-2006",
+      "title": "Ozone and deaths in London, 2002–2006",
+      "repository": "https://github.com/digital-twin-ph/example-2002-london-ozone",
+      "commit": "00eeb8528383baca2e35cee641f9d1527950e354",
+      "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2002-london-ozone",
+      "licence": {
+        "data": "No licence stated; shared non-commercially with citation",
+        "source": "Bhaskaran and others 2013, Int J Epidemiol, doi:10.1093/ije/dyt092; the authors' code and data repository",
+        "note": "The paper states no data terms and publishes the file so readers can reproduce its analyses; NOTICE.txt gives the basis, which is our reading, not a stated licence."
+      },
+      "description": "A daily time series of deaths, ozone and temperature in London, 2002 to 2006, from a tutorial paper on time-series regression. Three quasi-Poisson models of deaths on ozone per 10 µg/m³: unadjusted, then with a spline of time for season and trend, then with temperature in tenths, each checked against the paper.",
+      "carries": {
+        "workflow": true,
+        "data": true,
+        "geography": false
+      },
+      "uses": [
+        "regression",
+        "table_input",
+        "table_output"
+      ],
+      "files": [
+        {
+          "path": "fieldwork-project.json.gz",
+          "sha256": "77a081e348a03af798caca8458a7c8c3e913cbe1d56ae80b617f94efee8a1ef5",
+          "bytes": 1435
+        },
+        {
+          "path": "provenance.json",
+          "sha256": "d94b9ef768a53cd2f261759ad98b859490131c3cfef3c80060114912adb7debb",
+          "bytes": 2120
+        },
+        {
+          "path": "README.md",
+          "sha256": "b9e6afd28928f4335833096ee80d5fd4459199e1c8132c98f41cbc1f19339274",
+          "bytes": 2660
+        },
+        {
+          "path": "NOTICE.txt",
+          "sha256": "aaf5ad4c34fb9de4d7fe78d4e198db630bf882d31855ca0b2acd542cffce5064",
+          "bytes": 1202
+        },
+        {
+          "path": "manual.json",
+          "sha256": "6ef3fb0dc757761327aa67020f57a1ae4f2a03c08b00c4e0beca59d5d96c7912",
+          "bytes": 14291
+        },
+        {
+          "path": "data/londondataset2002_2006.dta",
+          "sha256": "bbfee9d1891b669089c740241aacb1218345c05efe195b3c9a54dfaedba405ce",
+          "bytes": 34540
+        }
+      ],
+      "workflowCount": 3
+    },
+    {
       "id": "urn:fieldwork:example:brazil-dengue-rj-2024",
       "title": "Dengue in Rio de Janeiro state, Brazil, 2024",
       "repository": "https://github.com/digital-twin-ph/example-2024-brazil-dengue",
-      "commit": "04528c8057c1f326548ba32861f49c5466cda09c",
+      "commit": "81012718472ada581e669090577cd4d574592d00",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2024-brazil-dengue",
       "licence": {
         "data": "CC-BY-4.0",
@@ -477,7 +533,6 @@
       },
       "notYet": "Vegetation (NDVI, EVI), rainfall and humidity in the models, and errors allowing for week-to-week correlation.",
       "uses": [
-        "append_rows",
         "case_series",
         "chart_output",
         "find_satellite_products",
@@ -490,6 +545,7 @@
         "sample_raster",
         "search_satellite_catalog",
         "select_rows",
+        "spatial_autocorrelation",
         "study_area",
         "table_input",
         "table_output"
@@ -497,8 +553,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "b46124f9623a8cf5f54bbe0987b93f8c8a2b8b8353f26dac86224b9c0b02328d",
-          "bytes": 2210789
+          "sha256": "d5aa26db296ce895eef988f620558b989889ff51e4c6085026ba7ba1e4efa057",
+          "bytes": 2627387
         },
         {
           "path": "data/dengue-rj-2010-2025.csv",
@@ -522,8 +578,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "9ba16d9ee9b15842eda23f296c82e44c523c50b9203f00b285e83e5c8027b205",
-          "bytes": 8394
+          "sha256": "4158ed577a950cdb322e60cea998406dc303c26c94417bc820db748e1903b72e",
+          "bytes": 9060
         },
         {
           "path": "NOTICE.txt",
@@ -537,8 +593,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "76087aeebbc279cbfe72bbdcfb85e3c2d7c5686d1200b5ecf45606cd7f936d21",
-          "bytes": 125115
+          "sha256": "a1c919fc2328013c812caa4be90dbea71b8c2464949b66245fae87cc32a56e2f",
+          "bytes": 147950
         },
         {
           "path": "notes/what-aedes-mosquitoes-meet.md",
@@ -556,7 +612,7 @@
           "bytes": 11201
         }
       ],
-      "workflowCount": 6
+      "workflowCount": 7
     },
     {
       "id": "urn:fieldwork:example:workflows-rulesets",
@@ -1366,7 +1422,7 @@
       "id": "urn:fieldwork:example:charts-from-the-worked-examples",
       "title": "Vega-Lite’s gallery, from the worked examples",
       "repository": "https://github.com/digital-twin-ph/example-charts",
-      "commit": "c50ac0bed2f0e6d2727f6230d948771b5d1d852a",
+      "commit": "99d7d20466121b648e30f1ad5be80d8ad25f2a49",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-charts",
       "licence": {
         "data": "mixed: each workflow keeps its example's terms; the maps carry OpenStreetMap and data built from it (ODbL 1.0), so the project file is distributed under ODbL 1.0",
@@ -1412,18 +1468,18 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "cdec09543d21040078c5434cd6380045caefee0c505107188d48f9ce9b0fb364",
-          "bytes": 16498594
+          "sha256": "15d4b20f324a3e139049680a433c40e1d620bf26e81c568faf8e68f37219ca27",
+          "bytes": 16504518
         },
         {
           "path": "sources.json",
-          "sha256": "6623f02d554e2768ef84bf144fdf5c40d55b6408237e7f3cec5b6dff228f4877",
-          "bytes": 22760
+          "sha256": "0e0b6322c3b4409d4eea335354a17e54243651bdc54e79140d515bd61609aadb",
+          "bytes": 25816
         },
         {
           "path": "provenance.json",
-          "sha256": "4e396f3d880622f82f00919d523ea188e98f1e7a09ec94a3fa8417a13bf60054",
-          "bytes": 1414
+          "sha256": "594852b6d1e0ce3f675bbb286b27168f8fe4246d3c3866730d1023628a50466b",
+          "bytes": 1516
         },
         {
           "path": "NOTICE.txt",
@@ -1431,7 +1487,7 @@
           "bytes": 4325
         }
       ],
-      "workflowCount": 40
+      "workflowCount": 45
     }
   ]
 }

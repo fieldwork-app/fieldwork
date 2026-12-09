@@ -19,6 +19,7 @@
   "charts-from-the-worked-examples",
   "drc-ebola-2026",
   "drc-street-networks",
+  "london-ozone-2002-2006",
   "los-angeles-endometrial-1976",
   "mers-korea-2015",
   "nigeria-immunization-2024",
@@ -45,7 +46,7 @@
  "note": "Derived by scripts/widget-evidence.mjs from the shipped example workflows, the node types declared for each pinned worked example in widgets/examples.json, and widgets/check-coverage.json. Never hand-edited. Use counts through a composition, because a micro_workflow node is its members. A pinned example in its own repository counts as one example use like any other, and is read from the catalogue declaration rather than from a clone, so this file does not depend on what any machine happens to have checked out. Field use is declared and empty: an empty top rung is a measurement, a missing one is a flattering omission.",
  "counts": {
   "declared only": 3,
-  "example only": 7,
+  "example only": 8,
   "parity only": 10,
   "example, lab not applicable": 11,
   "example+parity": 26,
@@ -69,13 +70,12 @@
   {
    "nodeType": "append_rows",
    "exampleUses": [
-    "brazil-dengue-rj-2024",
     "drc-street-networks",
     "population-models-census",
     "salmonella-germany-2021",
     "snow-geoprivacy"
    ],
-   "exampleUseCount": 5,
+   "exampleUseCount": 4,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -597,10 +597,11 @@
    "exampleUses": [
     "brazil-dengue-rj-2024",
     "charts-from-the-worked-examples",
+    "london-ozone-2002-2006",
     "nyc-asthma-ozone-2016-2025",
     "salmonella-germany-2021"
    ],
-   "exampleUseCount": 4,
+   "exampleUseCount": 5,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -709,6 +710,17 @@
    "rung": "example+parity"
   },
   {
+   "nodeType": "spatial_autocorrelation",
+   "exampleUses": [
+    "brazil-dengue-rj-2024"
+   ],
+   "exampleUseCount": 1,
+   "lab": "awaiting",
+   "labOwed": true,
+   "fieldUse": [],
+   "rung": "example only"
+  },
+  {
    "nodeType": "study_area",
    "exampleUses": [
     "brazil-dengue-rj-2024",
@@ -790,6 +802,7 @@
     "brazil-dengue-rj-2024",
     "charts-from-the-worked-examples",
     "drc-ebola-2026",
+    "london-ozone-2002-2006",
     "los-angeles-endometrial-1976",
     "mers-korea-2015",
     "nigeria-immunization-2024",
@@ -805,7 +818,7 @@
     "syndromic-surveillance-2026",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 17,
+   "exampleUseCount": 18,
    "lab": "awaiting",
    "labOwed": true,
    "fieldUse": [],
@@ -821,6 +834,7 @@
     "hagelloch-chains",
     "hagelloch-cluster",
     "hagelloch-people",
+    "london-ozone-2002-2006",
     "los-angeles-endometrial-1976",
     "mers-korea-2015",
     "nyc-asthma-ozone-2016-2025",
@@ -838,7 +852,7 @@
     "syndromic-surveillance-2026",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 23,
+   "exampleUseCount": 24,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -848,9 +862,10 @@
    "nodeType": "transmission_chains",
    "exampleUses": [
     "charts-from-the-worked-examples",
+    "hagelloch-chains",
     "mers-korea-2015"
    ],
-   "exampleUseCount": 2,
+   "exampleUseCount": 3,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],

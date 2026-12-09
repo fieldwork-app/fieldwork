@@ -187,8 +187,9 @@ export function rateRatioMeasure(declared:DeclaredDesign|undefined):string|null{
 /** The measure a regression reports under a declared design: its licensed name, or null when no design is declared and
  *  the measure keeps its neutral name. A measure the design does not license stops the step, saying why: a run-time
  *  check, read from the same declaration the two-by-two reads. */
-export function regressionMeasure(declared:DeclaredDesign|undefined,family:'logistic'|'poisson'):string|null{
-  if(!declared||declared.stopped)return null;
+export function regressionMeasure(declared:DeclaredDesign|undefined,family:'logistic'|'poisson'|'linear'):string|null{
+  // A linear model's difference is not a ratio any design names: it keeps its neutral name under every design.
+  if(!declared||declared.stopped||family==='linear')return null;
   const licence=REGRESSION_LICENCES[declared.design][family];
   if('stops' in licence)throw new Error(licence.stops);
   return licence.name;

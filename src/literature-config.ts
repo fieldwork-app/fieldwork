@@ -16,7 +16,7 @@ type Params=WorkflowNode<'find_literature_for_terms'>['params'];
 
 export function literatureQueryOf(p:Params,table:DataTable|undefined):LiteratureQuery|undefined{
   if(!table||!p.conceptColumn||!p.termColumn)return undefined;
-  let blocks;try{blocks=termsQuery(table,p.conceptColumn,p.termColumn);}catch{return undefined;}
+  let blocks;try{blocks=termsQuery(table,p.conceptColumn,p.termColumn,p.meshColumn||undefined);}catch{return undefined;}
   return {blocks,...(p.exclude?.length?{exclude:p.exclude}:{}),...(p.years?{years:p.years}:{}),
     ...(p.openAccessOnly?{openAccessOnly:true}:{}),...(p.language?{language:p.language}:{}),...(p.scope?{scope:p.scope}:{}),
     ...(p.cochraneOnly?{journal:{...COCHRANE}}:{}),...(p.preprints==='exclude'?{preprints:'exclude' as const}:{})};
@@ -91,6 +91,9 @@ export function openLiteratureConfig(kit:LiteratureKit,nodeId:string){
       const settings=`<div class="field"><label class="field-label" for="lit-concept">Column naming the concept</label>${select('lit-concept',d.conceptColumn)}</div>`
         +`<div class="field"><label class="field-label" for="lit-term">Column holding the term</label>${select('lit-term',d.termColumn)}`
         +'<p class="description">A work must match every concept, and any one of its terms.</p></div>'
+        +`<div class="field"><label class="field-label" for="lit-mesh">Column holding the MeSH heading</label>`
+        +`<select id="lit-mesh"><option value=""${!d.meshColumn?' selected':''}>None: free text only</option>${columns.map(c=>`<option value="${esc(c)}"${c===d.meshColumn?' selected':''}>${esc(c)}</option>`).join('')}</select>`
+        +'<p class="description">Searched beside the free text in PubMed, PubMed Central and Europe PMC. Map terms to vocabulary can add it.</p></div>'
         +`<div class="field"><label class="field-label" for="lit-exclude">Leave out works with these words</label>`
         +`<input id="lit-exclude" value="${esc((d.exclude??[]).join(', '))}" placeholder="separated by commas"></div>`
         +'<div class="field-row">'
@@ -155,6 +158,7 @@ export function openLiteratureConfig(kit:LiteratureKit,nodeId:string){
     wire:(root,d,redraw)=>{
       const input=(id:string)=>root.querySelector<HTMLInputElement>(`#${id}`);
       root.querySelector<HTMLSelectElement>('#lit-concept')?.addEventListener('change',e=>{d.conceptColumn=(e.target as HTMLSelectElement).value;redraw();});
+      root.querySelector<HTMLSelectElement>('#lit-mesh')?.addEventListener('change',e=>{const v=(e.target as HTMLSelectElement).value;if(v)d.meshColumn=v;else delete d.meshColumn;redraw();});
       root.querySelector<HTMLSelectElement>('#lit-term')?.addEventListener('change',e=>{d.termColumn=(e.target as HTMLSelectElement).value;redraw();});
       input('lit-exclude')?.addEventListener('change',e=>{const words=(e.target as HTMLInputElement).value.split(',').map(w=>w.trim()).filter(Boolean);
         if(words.length)d.exclude=words;else delete d.exclude;redraw();});
@@ -217,7 +221,7 @@ export function openLiteratureConfig(kit:LiteratureKit,nodeId:string){
     },
     apply:d=>kit.change(w=>{
       const params=(w.nodes.find(x=>x.id===nodeId) as WorkflowNode<'find_literature_for_terms'>).params;
-      params.conceptColumn=d.conceptColumn;params.termColumn=d.termColumn;params.sources=d.sources;
+      params.conceptColumn=d.conceptColumn;params.termColumn=d.termColumn;if(d.meshColumn)params.meshColumn=d.meshColumn;else delete params.meshColumn;params.sources=d.sources;
       for(const key of ['exclude','years','openAccessOnly','language','scope','cochraneOnly','preprints'] as const){
         if(d[key]===undefined)delete params[key];else (params as Record<string,unknown>)[key]=d[key];}
       if(d.search)params.search=d.search;

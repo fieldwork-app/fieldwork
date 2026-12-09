@@ -1,6 +1,6 @@
 # Join a table to the study area
 
-_Created 2026-10-25 · Updated 2026-12-05_
+_Created 2026-10-25 · Updated 2026-12-09_
 
 **A join.** It takes a table of values and a study area whose parts are named, matches each row to
 the part it names, and hands on polygons that carry the value. A map downstream can then shade
@@ -105,6 +105,11 @@ Each part then carries one value per frame, and an interactive map can play thro
 the last frame's. A key repeated across frames is expected; a key repeated within a frame is reported.
 
 ## History
+
+### 2026-12-09 · Before counts records (0.9.2)
+
+**Fixed:** Before counted a wide file's values, one per record per column, so a file of 400 records read as 1,200 rows.
+It now counts records.
 
 ### 2026-12-01 · Columns from the last run (0.9.0)
 

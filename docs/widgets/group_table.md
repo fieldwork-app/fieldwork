@@ -1,6 +1,6 @@
 # Total within groups
 
-_Created 2026-10-26 · Updated 2026-12-08_
+_Created 2026-10-26 · Updated 2026-12-09_
 
 **Addition, or a count.** It takes a table, keeps the key columns you name, and adds up the values
 of every row that agrees on them, or counts those rows.
@@ -26,6 +26,13 @@ shows them side by side. A share is held to one decimal place, so a classificati
 minimum or a maximum. A share of a total that is unknown, because a group summed over an empty cell,
 is unknown too.
 
+## Every row, with its group's value beside it
+
+Tick **Keep every row, with its group's value beside it** and the rows are not collapsed. Each keeps its own columns
+and gains one more, named for what it holds, such as `mean of cases within region`. A chart can then show each row
+against its group's mean. A group whose value is unknown, because it held an empty cell, gives its rows an empty cell.
+It is not offered with shares, which are one per group.
+
 ## Seeing what this step did
 
 After a run, **View this table** at the top of the Inspector opens the output. **Before** and
@@ -45,7 +52,7 @@ nothing changes until **Apply**.
 | --- | --- |
 | **Key columns to keep** | The key columns that survive. Rows agreeing on all of them become one row. |
 | **Aggregate** | Sum, Minimum, Maximum, Count rows, Mean or Median |
-| **Column to total** | The table's value column, or a key column that holds numbers, such as one a rule computed |
+| **Column to total** | The table's value column, or a key column that holds numbers, such as one a rule computed. On a wide file, every column of numbers apart, or one of them. Named for the aggregate: **Column to take the mean of** with Mean |
 | **Total what is present, excluding empty cells** | Off: a group holding an empty cell totals to nothing known. On: what was recorded is totalled, and the receipt and the write-up say so |
 | **Add each group's share, %** | A share beside each count or total |
 | **Share within** | The columns whose groups each make 100%. None ticked: the whole table |
@@ -112,6 +119,25 @@ gives one row per group too, and **Table** shows each group on one row.
 The South London example: *Were deaths more common with one water supply than the other?* The MERS-CoV example: *How long from exposure to onset, and from onset to death?*.
 
 ## History
+
+### 2026-12-09 · A group's value beside each record of a wide file (0.11.0)
+
+**Fixed:** on a wide file, putting each group's value beside every row split each record into one per column. Each
+column totalled now gets its group's value as a new column of the record, such as **mean of cases within region**.
+A count, or a key column totalled, is one column per record, counted over the records. Totalled over all rows, or
+by the file's column names, each record gets its value; two records with the same keys each get theirs.
+
+### 2026-12-09 · A wide file's own columns (0.11.0)
+
+**Fixed:** on a wide file, Configure… offered the column Fieldwork makes to hold the file's column names, as a key column
+to keep and as the column to total, and not the file's own columns of numbers. It now offers the file's columns. Each
+column of numbers can be totalled alone; the first choice totals every one apart, as before. The column picker is named
+for the aggregate, such as **Column to take the mean of**.
+
+### 2026-12-09 · Every row, with its group's value beside it (0.11.0)
+
+Can keep every row with its group's sum, count, mean, median, minimum or maximum beside it. Found as a gap when
+reproducing the chart gallery's difference from the mean.
 
 ### 2026-12-08 · A column with its unit (0.10.0)
 

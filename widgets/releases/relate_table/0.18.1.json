@@ -1,0 +1,106 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "released": "2026-12-09",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "typescriptType": "ParamsByType['relate_table']"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "id": "urn:fieldwork:widget:relate_table",
+ "nodeType": "relate_table",
+ "version": "0.18.1",
+ "title": "Relate a column from another table",
+ "ports": {
+  "inputs": [
+   {
+    "name": "records",
+    "type": "table"
+   },
+   {
+    "name": "related",
+    "type": "table"
+   }
+  ],
+  "output": "table",
+  "optionalInputs": [],
+  "note": "Takes the table being added to on `records` and the table being read from on `related`, and gives back the first with one more key column. The row count does not change: a category brought across lands on every row that matched."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No mapping to an external vocabulary yet, which is what `status` records. The fw: terms themselves ARE declared from 2026-10-28 and are listed under `emits`: fw:TableRelate with fw:keyComparison, the four row counts, fw:unmatchedKey, fw:unmatchedDecision with fw:declaredCategory and fw:decisionReason, fw:retainedShare over fw:VariableShare, and fw:machinedNote over fw:MachinedNote. fw:decisionReason is reused from the declaration `deduplicate_points` already made, rather than declared twice for one meaning. Until this release the receipt carried only a `method` string, and `receiptText` prints a computation receipt's `input` -- so the counts this widget had computed since 0.1.0 reached the panel and never reached the evidence at all.",
+  "emits": {
+   "classes": [
+    "MachinedNote",
+    "ShiftedColumn",
+    "TableRelate",
+    "VariableShare"
+   ],
+   "properties": [
+    "broughtAs",
+    "broughtColumn",
+    "columnName",
+    "dateShiftDays",
+    "decisionReason",
+    "declaredCategory",
+    "droppedRowCount",
+    "emptyRowCount",
+    "keptRowCount",
+    "keyComparison",
+    "machinedNote",
+    "matchedOn",
+    "matchedWithinPeriod",
+    "noteSection",
+    "noteText",
+    "ofVariable",
+    "offeredRowCount",
+    "offeredTotal",
+    "relatedRowCount",
+    "relatedTotal",
+    "retainedFraction",
+    "retainedShare",
+    "shiftedColumn",
+    "unmatchedDecision",
+    "unmatchedKey"
+   ]
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/column-matches.ts",
+   "src/config-dialog.ts",
+   "src/core.ts",
+   "src/inspector-kit.ts",
+   "src/relate-table.ts",
+   "src/relate-ui.ts",
+   "src/relate-walkthrough.ts",
+   "src/results.ts",
+   "src/spelling-match.ts",
+   "src/table-viewer.ts",
+   "src/table-walkthrough.ts",
+   "styles.css"
+  ],
+  "definition": "src/relate-table.ts"
+ },
+ "changes": [
+  {
+   "kind": "fixed",
+   "description": "Matched on, The same in the second table, And also matched on and the date columns no longer offer a wide file's melt column, which names the file's columns and holds no values to match (the table widgets audit, 2026-12-08)."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Unit tested against the two tables the South London repository already ships, plus the published sub-district boundaries as a second source -- which is the case the panel exists for: 23 of 32 keys match exactly, 32 of 32 folded, and the retained shares of population and deaths differ (68.2% against 61.2%), so the mortality rate moves 3.109 to 2.787 per 1000 while the result still looks like a complete table of 23 sub-districts. The multiplier identity is asserted exactly, against the published figures rather than against this application's output: 0.8963, and 3.109 x 0.8963 = 2.787 to within 1e-9. Also covered: the refusal when no decision exists, the decision lapsing when the data changes and when the key comparison changes the gap, a stale decision being ignored where nothing is unmatched, a label that is required and a label that collides with a measured category, and the machined note's section, its quoting of keys that contain commas, and its statement of both rate directions. Five browser checks cover the panel's six sections, the dialog's shape (× at the top, Settings, Preview and Decisions in that order, Cancel left of Apply, focus on the first setting, Escape asking before a change is discarded), the decision, and the receipt; the NYC and Brazil manuals play back through the dialog. What none of this establishes: that the shares read as intended to an epidemiologist, and that two tables keyed on the same column describe the same subjects -- the match is on the string, and lab check 28 compares the relate itself against pandas. 0.10.1: tests/sea-level-from-scratch.browser.mjs relates the assignment to the projections on projection_site and site_id (Chromium). 0.12.0: tests/relate-several.test.mjs (one row per match on MERS: 165 rows for 162 cases; the stop still names the key). 0.12.1: Validation Lab check 49 recomputes the several-match counts of MERS's Relate from the contacts file: 2 keys, 3 rows added. 0.12.2: tests/mers-from-scratch.browser.mjs (the offspring distribution, grouped by the brought column before a run); Chromium. 0.13.0: tests/relate-walkthrough.test.mjs holds the walkthrough's narration to relateTable under all twelve combinations of comparison, a key matching twice and unmatched rows; tests/relate-walkthrough.browser.mjs opens it from Configure…, Chromium and WebKit. 0.14.0: tests/table-stress.test.mjs (six made-up tables, each around one trap); Node with the reasoner, 2026-11-22. Keys proposed: tests/table-stress.test.mjs (LGA beside lga_name, fuzzy and exact; codes facing names) and tests/relate-proposed-keys.browser.mjs.\n\nTHE RESULT MID-WALK (2026-11-24). Unit tested on the markup: at the step that will stop, the rows matched so far are present and the pane says none will be passed on and carries `walk-result-doomed`; at the last step there are no rows and it says the step stopped. This REPLACES the opposite assertion, \"the rows before the stop are not shown as a result\", which pinned the behaviour the practitioner reported: that was a decision, not an oversight. 0.16.1: tests/relate-shifts-kept.test.mjs failed first; tests/run-and-view-in-result.browser.mjs failed before the change (inspector-5); Chromium, 2026-12-04. 0.17.0: the second test of tests/relate-spelling.browser.mjs failed before the change; Chromium, 2026-12-08. 0.18.0: tests/relate-several-columns.test.mjs (columns from the same row; unmatched rows kept with the label in the first column only; disagreement refused naming the column, and kept as one row per match; a column missing, matched on, or already in the first table refused); tests/relate-several-columns.browser.mjs, the dialog's preview, the Inspector's sentence and the run; Chromium, 2026-12-08."
+ }
+}

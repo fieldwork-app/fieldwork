@@ -10,21 +10,28 @@ import {openWalkthrough} from './table-walkthrough.js';
 import {selectWalkthrough} from './table-walkthroughs.js';
 import {openConfigDialog} from './config-dialog.js';
 import {dataTableMarkup,wireTablePages} from './data-table-ui.js';
-import {selectRows,selectRange,orderOf,rangeSentence,cellValues,type SelectResult} from './select-rows.js';
+import {selectRows,selectRange,selectFirst,firstSentence,orderOf,rangeSentence,cellValues,type SelectResult} from './select-rows.js';
 
 type SelectParams=ParamsByType['select_rows'];
-export interface SelectDraft {keyColumn:string; values:string[]; mode:'values'|'leave-out'|'range'; range:{from:string;to:string}; separator:string}
+export interface SelectDraft {keyColumn:string; values:string[]; mode:'values'|'leave-out'|'range'|'first'; range:{from:string;to:string}; separator:string;
+  /** THE FIRST n BY THE KEY COLUMN (experiment 244): how many, which end, and the column to do it within, if any. */
+  first:{n:number;order:'largest'|'smallest';within:string}}
 
 export function selectDraftOf(p:SelectParams):SelectDraft{
-  return {keyColumn:p.keyColumn,values:[...p.values],mode:p.range?'range':p.leaveOut?'leave-out':'values',
-    range:{from:p.range?.from??'',to:p.range?.to??''},separator:p.separator??''};
+  return {keyColumn:p.first?.by??p.keyColumn,values:[...p.values],mode:p.first?'first':p.range?'range':p.leaveOut?'leave-out':'values',
+    range:{from:p.range?.from??'',to:p.range?.to??''},separator:p.separator??'',
+    first:{n:p.first?.n??5,order:p.first?.order??'largest',within:p.first?.within?.[0]??''}};
 }
 
 /** What Apply writes. The ticked values are kept when a range is chosen, so going back to the list loses nothing. */
 export function applySelectDraft(p:SelectParams,draft:SelectDraft):void{
   p.keyColumn=draft.keyColumn;
   p.values=draft.values.map(v=>v.trim()).filter(Boolean);
-  if(draft.mode==='range'){p.range={from:draft.range.from.trim(),to:draft.range.to.trim()};delete p.leaveOut;}
+  if(draft.mode==='first'){p.first={n:draft.first.n,by:draft.keyColumn,order:draft.first.order,...(draft.first.within?{within:[draft.first.within]}:{})};
+    delete p.range;delete p.leaveOut;}
+  else delete p.first;
+  if(draft.mode==='first'){/* set above */}
+  else if(draft.mode==='range'){p.range={from:draft.range.from.trim(),to:draft.range.to.trim()};delete p.leaveOut;}
   else{delete p.range;if(draft.mode==='leave-out')p.leaveOut=true;else delete p.leaveOut;}
   // The separator is kept with a range too, like the ticked values, so going back to the list loses nothing.
   if(draft.separator.trim())p.separator=draft.separator.trim();else delete p.separator;
@@ -32,6 +39,7 @@ export function applySelectDraft(p:SelectParams,draft:SelectDraft):void{
 
 /** THE INSPECTOR'S ONE SENTENCE: what the step will keep, with its settings as they are. */
 export function selectSentence(p:SelectParams):string{
+  if(p.first)return firstSentence(p.first);
   if(!p.keyColumn)return 'Choose a column, and the values to keep, in Configure…';
   if(p.range){const from=p.range.from.trim(),to=p.range.to.trim();
     return from||to?`Keeps the rows with ${rangeSentence(p.keyColumn,from,to)}, both ends included.`
@@ -47,7 +55,9 @@ export function selectSentence(p:SelectParams):string{
 
 /** What the draft would keep of the table, or why it cannot. */
 function selection(table:DataTable,draft:SelectDraft):SelectResult|{refusal:string}{
-  try{return draft.mode==='range'?selectRange(table,draft.keyColumn,draft.range.from,draft.range.to)
+  try{return draft.mode==='first'?selectFirst(table,{n:draft.first.n,by:draft.keyColumn,order:draft.first.order,
+      ...(draft.first.within?{within:[draft.first.within]}:{})})
+    :draft.mode==='range'?selectRange(table,draft.keyColumn,draft.range.from,draft.range.to)
     :selectRows(table,draft.keyColumn,draft.values,draft.mode==='leave-out',draft.separator.trim());}
   catch(error){return {refusal:error instanceof Error?error.message:String(error)};}
 }
@@ -76,7 +86,9 @@ export function openSelectConfig(view:SelectConfigView,esc:Escape):void{
   const shape:Record<string,string[]>={...view.shape};
   if(made&&t)for(const m of new Set(t.rows.map(r=>String(r.key[made]??''))))
     shape[m]=[...new Set(t.rows.filter(r=>String(r.key[made]??'')===m).map(r=>r.value===null?'':String(r.value)))];
-  const columns=Object.keys(shape);
+  // THE TABLE'S VALUE COLUMN can be ranked by (experiment 244), though not chosen by value: it is offered for the first n.
+  const valueColumn=t&&!made&&t.valueField&&!(t.valueField in shape)?t.valueField:undefined;
+  const columnsFor=(mode:SelectDraft['mode'])=>[...Object.keys(shape),...(mode==='first'&&valueColumn?[valueColumn]:[])];
   const nameOf=(c:string)=>c===made?`which of its columns: ${[...new Set(t!.rows.map(r=>String(r.key[made]??'')))].join(', ')}`:c;
 
   openConfigDialog<SelectDraft>({
@@ -90,6 +102,7 @@ export function openSelectConfig(view:SelectConfigView,esc:Escape):void{
       const rangeOffered=!!order||unseen||draft.mode==='range';
       const keep=draft.mode==='leave-out'?'Values to leave out':'Values to keep';
 
+      const columns=columnsFor(draft.mode);
       let settings=`<p class="description">Keeps only the rows of <strong>${esc(view.sourceLabel)}</strong> whose chosen `
         +'column holds the values you name, in the order you name them.</p>'
         // SHOWN ON A MADE-UP EXAMPLE (experiment 223), with the way of choosing picked below.
@@ -106,12 +119,23 @@ export function openSelectConfig(view:SelectConfigView,esc:Escape):void{
           +`<option value="leave-out"${draft.mode==='leave-out'?' selected':''}>Every value except those I tick</option>`
           +(rangeOffered?`<option value="range"${draft.mode==='range'?' selected':''}>A range of `
             +`${order==='date'?'dates':order==='number'?'numbers':'dates or numbers'}</option>`:'')
+          +`<option value="first"${draft.mode==='first'?' selected':''}>The first rows by a number in this column</option>`
           +'</select></div>';
-        if(draft.mode!=='range')settings+=`<div class="field"><label class="field-label" for="select-separator">`
+        if(draft.mode==='first')settings+=`<div class="field"><label class="field-label" for="select-first-n">How many rows</label>`
+          +`<input id="select-first-n" type="number" min="1" step="1" value="${draft.first.n}"></div>`
+          +`<div class="field"><label class="field-label" for="select-first-order">With the</label><select id="select-first-order">`
+          +`<option value="largest"${draft.first.order==='largest'?' selected':''}>Largest values</option>`
+          +`<option value="smallest"${draft.first.order==='smallest'?' selected':''}>Smallest values</option></select></div>`
+          +`<div class="field"><label class="field-label" for="select-first-within">In each value of (optional)</label><select id="select-first-within">`
+          +`<option value=""${draft.first.within?'':' selected'}>None: the whole table</option>`
+          +Object.keys(shape).filter(c=>c!==draft.keyColumn).map(c=>`<option value="${esc(c)}"${c===draft.first.within?' selected':''}>${esc(nameOf(c))}</option>`).join('')
+          +'</select><p class="description">Rows tied for the last place are all kept. A row with no number is left out.</p></div>';
+        if(draft.mode!=='range'&&draft.mode!=='first')settings+=`<div class="field"><label class="field-label" for="select-separator">`
           +'Each cell lists several values, separated by (optional)</label>'
           +`<input id="select-separator" type="text" size="4" value="${esc(draft.separator)}" placeholder="for example ,">`
           +'<p class="description">A row is kept when any value in its cell is one you tick. Leave it empty when each cell holds one value.</p></div>';
-        if(draft.mode==='range'){
+        if(draft.mode==='first'){/* the fields above */}
+        else if(draft.mode==='range'){
           const sorted=held.filter(Boolean).sort(order==='number'?(a,b)=>Number(a)-Number(b):undefined);
           const kind=!order?'text':order==='number'?'number':sorted.every(v=>v.length===10)?'date':'text';
           const end=(id:string,key:'from'|'to',label:string)=>`<label class="field-label" for="${id}">${label}</label>`
@@ -172,6 +196,12 @@ export function openSelectConfig(view:SelectConfigView,esc:Escape):void{
         draft.separator=(e.target as HTMLInputElement).value;filterText='';tickedOnly=false;redraw();});
       root.querySelector<HTMLSelectElement>('#select-mode')?.addEventListener('change',e=>{
         draft.mode=(e.target as HTMLSelectElement).value as SelectDraft['mode'];redraw();});
+      root.querySelector<HTMLInputElement>('#select-first-n')?.addEventListener('change',e=>{
+        draft.first.n=Number((e.target as HTMLInputElement).value);redraw();});
+      root.querySelector<HTMLSelectElement>('#select-first-order')?.addEventListener('change',e=>{
+        draft.first.order=(e.target as HTMLSelectElement).value as 'largest'|'smallest';redraw();});
+      root.querySelector<HTMLSelectElement>('#select-first-within')?.addEventListener('change',e=>{
+        draft.first.within=(e.target as HTMLSelectElement).value;redraw();});
       root.querySelectorAll<HTMLInputElement>('[data-select-range]').forEach(el=>el.addEventListener('change',()=>{
         draft.range[el.dataset.selectRange as 'from'|'to']=el.value.trim();redraw();}));
       // The kept values are a LIST and their ORDER is the order a figure reads in, so a tick appends: unticking and

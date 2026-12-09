@@ -150,6 +150,10 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
     description:'Stack the rows of a second table under the first, lining columns up by name',
     inputs:[['records','table'],['records_2','table']],output:'table'},
   // ONE ROW PER VALUE (experiment 246): a cell listing several values becomes a row for each.
+  // CLUSTERED BEYOND CHANCE, OVER AREAS (experiment 247): Moran's I over a polygon layer, and local Moran for each area.
+  spatial_autocorrelation:{title:'Spatial autocorrelation',group:'Epidemiology',icon:'⁘',color:'amber',
+    description:'Test whether neighbouring areas are more alike than chance would make them, and label the areas among neighbours like themselves',
+    inputs:[['polygons','polygons']],output:'polygons'},
   // POOL ESTIMATES ACROSS STUDIES (experiment 245): a proportion from each study, pooled with a random effect.
   pool_estimates:{title:'Pool estimates across studies',group:'Epidemiology',icon:'◆',color:'teal',
     description:'Pool each study\u2019s proportion into one estimate, weighting studies by their precision and by how much they differ',
@@ -1411,6 +1415,8 @@ export function inMetres(node:WorkflowNode<'table_output'>,points:{layers:import
     ...projectFromCRS84(layer,c.zone,c.hemisphere).collection,
     spatialReference:{datum:'WGS84',geodeticCRS:'EPSG:4326',geometryCRS:crs,axisOrder:'easting-northing',units:'metre'}})};
 }
+/** Steps whose dialog offers the columns of the polygon layer they are given. */
+const READS_LAYER_COLUMNS=new Set<NodeType>(['spatial_autocorrelation']);
 export function tablesOfRun(workflow:Workflow,values:Map<string,unknown>):Record<string,DataTable>{
   const tables:Record<string,DataTable>={};
   for(const [nodeId,value] of values)
@@ -1420,7 +1426,9 @@ export function tablesOfRun(workflow:Workflow,values:Map<string,unknown>):Record
       // A POINT LAYER WIRED TO A TABLE PORT is a table too (experiment 200): only where it is wired so, since every
       // point layer as a table would hold a second copy of each.
       else if(n&&(outputOf(n)==='points'||outputOf(n)==='polygons')&&workflow.edges.some(e=>{if(e.from!==n.id)return false;const to=workflow.nodes.find(x=>x.id===e.to);
-        return !!to&&nodeInputs(to).find(([p])=>p===e.port)?.[1]==='table';}))
+        // OR TO A STEP THAT READS THE LAYER'S COLUMNS (2026-12-09): Spatial autocorrelation offers them in its dialog,
+        // and below a join its picker stayed empty however often the workflow ran (the Brazil dengue manual's replay).
+        return !!to&&(nodeInputs(to).find(([p])=>p===e.port)?.[1]==='table'||READS_LAYER_COLUMNS.has(to.type));}))
         // A POLYGON LAYER TOO (2026-11-15): a chart of a replay's p-values is offered its columns from the last run.
         tables[nodeId]=outputOf(n)==='points'?pointsAsTable(value as never):polygonsAsTable(value as never);}
   return tables;

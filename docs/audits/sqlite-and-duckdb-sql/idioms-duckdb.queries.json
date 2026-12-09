@@ -1,0 +1,12 @@
+[["setup","CREATE TABLE cases(id INTEGER, district TEXT, age INTEGER, onset DATE); INSERT INTO cases VALUES (1,'North',34,'2024-01-03'),(2,'North',5,'2024-01-10'),(3,'South',61,'2024-01-11'),(4,'South',NULL,'2024-02-01'),(5,'East',12,'2024-02-07');"],
+["recursive CTE with dates","WITH RECURSIVE w(d) AS (SELECT DATE '2024-01-01' UNION ALL SELECT d + INTERVAL 7 DAY FROM w WHERE d < DATE '2024-01-29') SELECT d FROM w"],
+["date arithmetic","SELECT DATE '2024-02-01' - DATE '2024-01-03' AS days, DATE '2024-01-31' + INTERVAL 1 MONTH AS next"],
+["week of year","SELECT strftime(DATE '2024-01-10', '%W') w, week(DATE '2024-01-10') iso, yearweek(DATE '2024-01-10') yw"],
+["regular expression","SELECT COUNT(*) FROM cases WHERE regexp_matches(district, '^N')"],
+["split a cell into rows","SELECT unnest(string_split('fever;rash', ';')) AS value"],
+["generate_series","SELECT * FROM generate_series(1,3)"],
+["if()","SELECT if(age>=18,'adult','child') FROM cases WHERE id=1"],
+["ILIKE","SELECT COUNT(*) FROM cases WHERE district ILIKE 'north'"],
+["mode, quantiles","SELECT mode(age), quantile_cont(age, [0.25,0.5,0.75]) FROM cases"],
+["read a CSV file directly","SELECT COUNT(*) FROM read_csv('cases.csv')"],
+["a date column, typed","SELECT typeof(onset), onset + 7 FROM cases WHERE id=1"]]

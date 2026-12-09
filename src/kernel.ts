@@ -119,6 +119,17 @@ export interface Kernel {
   // study, then twelve of the pooled result, at pool_ptr(1). pool_run returns the studies pooled or a negative code.
   pool_prepare(studies:number):number; pool_ptr(which:number):number;
   pool_run(estimator:number,hartungKnapp:number,alpha:number,z:number):number;
+  // Moran's I and local Moran over areas (kernel/src/moran.rs, experiment 247): values (0), populations (1), where each
+  // area's neighbours start (2) and the neighbours (3), as f64; six figures of the layer then four an area at (4).
+  // moran_run returns the areas or a negative code.
+  moran_prepare(areas:number,links:number):number; moran_ptr(which:number):number;
+  moran_run(rate:number,shuffles:number,seed:number):number;
+  // Neighbours by queen contiguity (kernel/src/neighbours.rs, experiment 247): coordinates (0), where each ring starts (1)
+  // and each ring's area (2) in; after neighbours_run, each area's list start (3), the lists (4) and island marks (5).
+  neighbours_prepare(vertices:number,rings:number,areas:number):number; neighbours_ptr(which:number):number;
+  neighbours_run():number;
+  /** Student's t (experiment 247, linear regression): the two-sided p of t on df, and the t whose two-sided tail is alpha. */
+  t_two_sided_p(t:number,df:number):number; t_quantile_two_sided(alpha:number,df:number):number;
 }
 const bytes=Uint8Array.from(atob(KERNEL_BASE64),character=>character.charCodeAt(0));
 export const kernel=(await WebAssembly.instantiate(bytes,{})).instance.exports as unknown as Kernel;

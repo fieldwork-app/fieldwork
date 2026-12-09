@@ -1,6 +1,6 @@
 # Rate with a denominator
 
-_Created 2026-11-08 · Updated 2026-12-08_
+_Created 2026-11-08 · Updated 2026-12-09_
 
 **Counts divided by a population at risk, with what the population counts said.** Cases per 100,000 people,
 deaths per 1,000 houses.
@@ -66,6 +66,10 @@ South London (deaths per 1,000 people, by sub-district), Brazil (notified cases 
 municipality), and Sierra Leone (cases per 100,000 people by district, over the 2021 census).
 
 ## History
+
+### 2026-12-09 · A wide file said as wide (0.8.1)
+
+**Fixed:** the Inspector said a wide file was a table with one row per measure. It now says both numbers are on each row.
 
 ### 2026-12-08 · The column is named after the grouping (0.8.0)
 

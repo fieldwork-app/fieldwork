@@ -1,6 +1,6 @@
 # 167 · Regression in the kernel
 
-_Created 2026-11-03 · Updated 2026-11-11_
+_Created 2026-11-03 · Updated 2026-12-08_
 
 **Status:** tried — built as the Regression widget and used by the NYC and Salmonella examples, Chromium.
 
@@ -91,6 +91,15 @@ seven-group variable; the file's other three groupings give 90 to 92 and 20 to 2
 | 2026-11-05 | Validation lab check 33, statsmodels 0.15.0 on CPython (lab commit `12bc09f`) | Agrees: coefficients and standard errors to 1.3e-10 (Salmonella) and 1.1e-12 (NYC, HAC and model-based), likelihood-ratio limits to about 1e-9. statsmodels' default tolerance had to be tightened to 1e-12: at its default it stopped one iteration short of Fieldwork's converged standard error. **Finding:** the panel case's 80+ age group is separated, and Fieldwork reports it as an odds ratio of 1.27e8 with no warning |
 
 The independent laboratory refit is not done: the widget awaits a lab check. WebKit was not run locally.
+
+## Linear regression, 2026-12-08 (0.11.0)
+
+The kernel's IRLS gained the Gaussian family with identity link, which converges in one step to ordinary least squares.
+The residual variance is RSS/(n − p), and intervals and p use Student's t on n − p degrees of freedom, as statsmodels'
+OLS does. On x = 1..6, y = 1, 3, 2, 5, 4, 6 the coefficients, standard error, log-likelihood, a fitted value, an interval
+limit and p agree with statsmodels 0.15.0 to 1e-12 (`kernel/src/glm.rs`, `tests/regression-linear.test.mjs`). Linear
+regression is refused with strata, an offset or non-model errors. Asked for by experiment 247, so that each row's
+residual can be tested for clustering. One six-row case agreeing does not establish parity; check 33 does not cover it.
 
 ## What this does not establish
 
