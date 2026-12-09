@@ -53,6 +53,11 @@ It is a step that **takes a polygon layer** (`polygons`) and **gives a polygon l
 
 ## History
 
+### 2026-12-08 · Ties counted the same way every time (0.1.1)
+
+A shuffle that matches the observed value exactly now always counts as at least as extreme. Before, rounding could
+count it either way, and on whole-number values an area's p-value could come out too small.
+
 ### 2026-12-08 · Added (0.1.0)
 
 Tests a polygon layer for areas more alike their neighbours than chance: Moran's I over the layer and local Moran for

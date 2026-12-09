@@ -1,6 +1,6 @@
 # 167 · Regression in the kernel
 
-_Created 2026-11-03 · Updated 2026-11-11_
+_Created 2026-11-03 · Updated 2026-12-08_
 
 **Status:** tried — built as the Regression widget and used by the NYC and Salmonella examples, Chromium.
 

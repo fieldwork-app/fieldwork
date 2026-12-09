@@ -1,0 +1,89 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:spatial_autocorrelation",
+ "version": "0.1.1",
+ "nodeType": "spatial_autocorrelation",
+ "title": "Spatial autocorrelation",
+ "released": "2026-12-08",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['spatial_autocorrelation']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "What is tested, a value or a rate; the value column, or the events and population columns; the number of shuffles and their seed. None is inferred."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "polygons",
+    "type": "polygons"
+   }
+  ],
+  "output": "polygons",
+  "optionalInputs": [],
+  "note": "A polygon layer whose areas carry the value, or the events and population, to test; out comes the same layer, each area carrying its local Moran's I, its p-value and its label, the label as the category a map shades by. The layer's Moran's I and its p-value are in the result sentence and the receipt."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "GAP, meaning no mapping to an external vocabulary, not that the terms are undeclared: fw:AutocorrelationComputation and fw:AutocorrelationResult are declared in ontology/runtime.ttl with their properties. The receipt states the column or columns tested, the rate standardisation, the neighbour rule, the weights, the shuffles and seed, the areas tested, linked, joined as islands and left out, Moran's I, its expected value and its p-value.",
+  "emits": {
+   "classes": [
+    "AutocorrelationComputation",
+    "AutocorrelationResult"
+   ],
+   "properties": [
+    "eventsField",
+    "excludedAreaCount",
+    "islandCount",
+    "moranExpected",
+    "moranI",
+    "neighbourLinkCount",
+    "neighbourRule",
+    "permutationP",
+    "populationField",
+    "randomSeed",
+    "rateStandardisation",
+    "replications",
+    "testedAreaCount",
+    "testedValueField",
+    "weightsStandardisation"
+   ]
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "kernel/src/moran.rs",
+   "kernel/src/neighbours.rs",
+   "src/app.ts",
+   "src/core.ts",
+   "src/kernel.ts",
+   "src/run-epidemiology.ts",
+   "src/spatial-autocorrelation-ui.ts",
+   "src/spatial-autocorrelation.ts",
+   "src/step-runners.ts",
+   "src/table-steps-ui.ts",
+   "src/types.ts"
+  ],
+  "definition": "src/spatial-autocorrelation.ts"
+ },
+ "changes": [
+  {
+   "kind": "fixed",
+   "description": "A shuffle equal to the observed statistic counts as at or above it, whatever the rounding. On whole-number values a tie could come out a rounding error below and be lost: one area's p was 0.008 where the exact value is 0.039."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "kernel/src/neighbours.rs tests: the grid and its island against libpysal 4.15.1 list for list, and a corner shared against a gap of a millionth. kernel/src/moran.rs tests: a chain of seven areas against esda 2.10.0 (Moran, Moran_Local, Moran_Rate) to 1e-14, and esda's own assuncao_rate example. tests/spatial-autocorrelation.test.mjs: a 4 by 4 grid and an island against libpysal 4.15.1's Queen and attach_islands and esda 2.10.0, to 1e-12; the same seed repeating its p-values; parts of one unit as one area; an area with no value left out. 0.1.1: Validation Lab check 63 found six local p-values outside its criterion on whole-number layers, all from ties split by rounding; tests/spatial-autocorrelation.test.mjs failed before the repair (p 0.0078 for an exact 22/560) and passes after. Against exact enumeration of every draw, all local p-values within the criterion on four made-up layers; esda 2.10.0 splits the same ties by rounding, recorded in the check."
+ }
+}

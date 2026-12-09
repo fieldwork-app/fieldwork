@@ -68,3 +68,13 @@ test('a layer of one value throughout, or too few areas, is refused with the rea
   const two={features:cells.slice(0,2).map((geometry,i)=>({id:String(i),name:String(i),geometry,properties:{y:i}})),sites:[]};
   assert.throws(()=>spatialAutocorrelation(two,{measure:'value',valueField:'y',shuffles:0,seed:1}),/three areas/);
 });
+
+test('a shuffle equal to the observed lag counts as at least as extreme, whatever the rounding (lab check 63)',()=>{
+  // Area 0 (value 1) has neighbours 2, 2 and 3: a lag sum of 7. Of the 560 ways to draw 3 of the other 16 values, 22
+  // sum to 7 or less, 18 of them exactly 7; area 15 (value 9, neighbours 6, 7, 8) is matched by 2 draws, both ties. Summed
+  // in another order, a tie came out a rounding error above or below and was counted on either side.
+  const r=spatialAutocorrelation(layer(),{measure:'value',valueField:'y',shuffles:19999,seed:7});
+  const p=id=>r.local.find(a=>a.id===id).p;
+  assert.ok(Math.abs(p('a0')-22/560)<0.006,`a0 ${p('a0')}, exactly ${22/560}`);
+  assert.ok(Math.abs(p('a15')-2/560)<0.002,`a15 ${p('a15')}, exactly ${2/560}`);
+});

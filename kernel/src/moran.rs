@@ -120,6 +120,14 @@ fn below(k: usize) -> usize {
 }
 
 /// esda's directed pseudo p-value from how many shuffles came out at or above the observed value.
+/// AT LEAST AS LARGE, A TIE INCLUDED. A shuffle equal to the observed statistic in exact arithmetic can come out a rounding
+/// error either side, because the two are summed in different orders; so a difference within 1e-9 of their size is a tie,
+/// and a tie counts as at or above, as esda counts it. Found by lab check 63 (2026-12-08): on whole-number values, area
+/// 0's 18 ties in 560 draws were counted below, giving p 0.008 for 0.039.
+fn reaches(s: f64, observed: f64) -> bool {
+    s >= observed - 1e-9 * observed.abs().max(s.abs())
+}
+
 fn directed(at_or_above: usize, shuffles: usize) -> f64 {
     let smaller = if shuffles - at_or_above < at_or_above { shuffles - at_or_above } else { at_or_above };
     (smaller as f64 + 1.0) / (shuffles as f64 + 1.0)
@@ -230,7 +238,7 @@ pub extern "C" fn moran_run(rate: u32, shuffles: u32, seed: u32) -> i32 {
             shuffle.swap(i, j);
         }
         let s = global_i(shuffle, starts, lists, ss);
-        if s >= observed {
+        if reaches(s, observed) {
             above += 1;
         }
         sum += s;
@@ -294,7 +302,7 @@ pub extern "C" fn moran_run(rate: u32, shuffles: u32, seed: u32) -> i32 {
                 others.swap(t, pick);
                 drawn += z[others[t] as usize];
             }
-            if scaling * z[i] * w * drawn >= local {
+            if reaches(scaling * z[i] * w * drawn, local) {
                 at_or_above += 1;
             }
         }

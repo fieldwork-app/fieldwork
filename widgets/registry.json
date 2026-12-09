@@ -4747,12 +4747,17 @@
   {
    "id": "urn:fieldwork:widget:spatial_autocorrelation",
    "nodeType": "spatial_autocorrelation",
-   "currentVersion": "0.1.0",
+   "currentVersion": "0.1.1",
    "releases": [
     {
      "version": "0.1.0",
      "path": "widgets/releases/spatial_autocorrelation/0.1.0.json",
      "sha256": "eb70c0dc27ca51f187b27da48a21105031ae7f0ceb5be09c218660acf907a907"
+    },
+    {
+     "version": "0.1.1",
+     "path": "widgets/releases/spatial_autocorrelation/0.1.1.json",
+     "sha256": "1ada581c8a13a3c2b42a5e288196057aa73379420e6762319a89b48f5bc7e1b1"
     }
    ]
   }

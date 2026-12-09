@@ -144,17 +144,31 @@ Not yet compared: the p-values against esda's (different random streams, so with
 layer. Both are for the lab check. The agreement is with esda's definitions on these cases; it does not show the
 definitions suit a layer of 92 municipalities, or that the labels mean anything.
 
-## Checked in the lab
+## Checked in the lab, 2026-12-08 (check 63)
 
-Against PySAL (`libpysal` for the neighbours, `esda` for Moran and local Moran), on made-up layers and on Rio's 92
-municipalities:
+Against PySAL (`libpysal` 4.15.1 for the neighbours, `esda` 2.10.0 for Moran and local Moran) on four made-up layers: a
+4 × 4 grid and an island, by value and by rate; a layer with an area in two parts, one with no value, a square meeting
+the grid at a corner, one a millionth of a unit away and a far square; and a 6 × 6 grid of 1 to 36 in a fixed order.
 
-- the neighbour lists, area by area;
-- global I and its expected value exactly; the shuffles' p-value within what the shuffles allow, or exactly with a
-  shared random sequence;
-- local I exactly, and each area's label.
+| What | Criterion | Result |
+| --- | --- | --- |
+| Areas left out, islands, neighbours area by area | exactly | agree on all four |
+| Global I, E[I], each local I | 1e-12 relative | agree |
+| Each quadrant | exactly | agree |
+| Global p (999 shuffles) | 4 standard errors + 0.002 of esda's, 99,999 permutations | agree |
+| Each local p (999 shuffles) | the same, of the exact p from listing every draw | agree, 83 of 83 |
 
-Agreement would show the arithmetic matches PySAL's on those cases. It would not show the method suits the data.
+The first run used esda's local p as the reference and six of 83 fell outside, all on whole-number values. The cause
+was ties: a draw whose lag equals the observed one in exact arithmetic, which every area meets at least when it draws
+its own neighbours. Summed in a different order, a tie came out a rounding error above or below, and was counted on
+either side. Area a0 of the grid has 22 of 560 draws at or above its observed lag, 18 of them ties; Fieldwork gave 0.008.
+Repaired in 0.1.1: a draw within 1e-9 of the observed counts as at or above it, esda's rule, with a failing test first.
+esda splits the same ties by rounding: on 16 areas its own p is further from the exact p than its permutations allow
+(an area with one neighbour, 0.50 against an exact 5/12). That is recorded in the check as a finding about esda; the
+reference for local p is now the exact enumeration, written in the lab.
+
+Agreement shows the arithmetic matches PySAL's and the exact count on these layers. It does not show the method suits a
+real layer, and a published boundary file has not been tried: simplified, its areas may not share vertices.
 
 ## Decisions
 
