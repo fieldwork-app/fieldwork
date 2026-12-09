@@ -9,8 +9,8 @@
  "measuredAt": "2026-12-09",
  "counts": {
   "widgets": 61,
-  "covered": 37,
-  "awaiting": 10,
+  "covered": 38,
+  "awaiting": 9,
   "none": 13,
   "blocked": 1
  },
@@ -81,8 +81,8 @@
   {
    "nodeType": "contour_lines",
    "expectation": "parity",
-   "check": null,
-   "computes": "Traces lines of equal value through a raster by marching squares between cell centres: each crossing by linear interpolation along the edge, a cell at the level counted above it, a saddle settled by the mean of its four cells, a cell without a value breaking the line; then smooths and simplifies each line. scikit-image's find_contours recomputes the tracing; lab check 66 compares them (validation-lab PR #13, open)."
+   "check": "66-contour-lines",
+   "computes": "Traces lines of equal value through a raster by marching squares between cell centres: each crossing by linear interpolation along the edge, a cell at the level counted above it, a saddle settled by the mean of its four cells, a cell without a value breaking the line; then smooths and simplifies each line. scikit-image's find_contours recomputes the tracing; lab check 66 compares them."
   },
   {
    "nodeType": "deduplicate_records",

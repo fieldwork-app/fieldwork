@@ -758,12 +758,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         the smaller, smoother line, measured; height labels now; the count measured over first-level units of
         different sizes. **Built 2026-12-09:** Raster input 0.18.0 reads satellite files (NASADEM added as a second DEM), Contour
         lines 0.1.0, Map 0.58.0 draws them with labels; smoothed then simplified at 45 m chosen by measurement over
-        five Brazilian states; lab check 66 agrees with scikit-image at 37 of 37 levels (GDAL not installed: the
-        practitioner to decide). **Left:** the Brazil workflow and its manual steps, a browser test, the gate.
+        five Brazilian states; lab check 66 agrees with scikit-image at the 34 of 37 levels held, after Gemini's review (GDAL not
+        installed: the practitioner to decide). The Brazil example draws Rio de Janeiro state's contours (pinned at
+        12ce495); tests/contour-lines.browser.mjs on Chromium. In PR #40. Other contours (isotherms, travel time,
+        density) wait for a use case (the practitioner, 2026-12-09).
      - **Brazil, 2026-12-09:** dengue per person against its neighbours added to the seventh workflow (the practitioner,
        on Gemini's suggestion), Spatial autocorrelation's rate mode in a worked example for the first time: Moran's I
        0.376, p ≤ 0.001. Its map's key overlaps its caption, and "not distinguishable from chance" is drawn in a strong
-       blue: the overlap to fix with a failing test; the colours wait on the practitioner.
+       blue: the overlap to fix with a failing test; the colours wait on the practitioner. Both changed since (Spatial
+       autocorrelation 0.2.0, Map 0.57.1, in CHANGELOG): the practitioner to confirm the colours.
      - **Closed:** Brazil's satellite workflow, refused live with HTTP 429 on 2026-12-09; the practitioner ran it by hand
        without the refusal (*"no problem with running it manually"*).
      - **Experiment 238:** the practitioner said yes to downloading Kraemer's Dryad files (CC0, 7.0 MB), 2026-12-09.

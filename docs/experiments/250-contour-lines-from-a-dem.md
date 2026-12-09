@@ -2,7 +2,7 @@
 
 _Created 2026-12-09 · Updated 2026-12-09_
 
-**Status:** tried. Built 2026-12-09 for the 0.223 batch (Raster input 0.18.0, Contour lines 0.1.0, Map 0.58.0); lab check 66 in [validation-lab PR #13](https://github.com/digital-twin-ph/validation-lab/pull/13); run in Chromium on a made-up DEM, and live in Node over five states. The sections up to *Closes when* were written before anything was built. The practitioner, 2026-12-09:
+**Status:** tried. Built 2026-12-09 for the 0.223 batch (Raster input 0.18.0, Contour lines 0.1.0, Map 0.58.0); lab check 66 agrees with scikit-image (validation-lab, merged 2026-12-09 after review); run in Chromium on a made-up DEM, and live in Node over five states. The sections up to *Closes when* were written before anything was built. The practitioner, 2026-12-09:
 *"Can we add elevation contour lines using MapLibre-contour and our DEM tiles?"*, then, told what that library needs and
 what it would draw, *"As an experiment and batch in TODO for this batch"*.
 
@@ -122,7 +122,12 @@ traces the same way, not with `gdal_contour` as proposed. It compares, at each l
 and the count of lines and closed lines. scikit-image settles saddles by one rule for the whole grid, so each saddle
 square is traced alone with the rule its mean picks. Fixture `contours-001`: six made-up grids around one trap each
 (a hill, a ramp, a value at the level, a hole, both saddles) and a live Copernicus window over Rio de Janeiro city.
-**Agrees at 37 of 37 levels**; the DEM window has 21,758 pieces and 85 saddles. Neither whole-grid rule alone matches
+**Agrees at the 34 of 37 levels held**, the other 3 being levels a cell's value equals; the DEM window has 21,758
+pieces and 85 saddles. Gemini's review of the lab PR (2026-12-09) found five gaps, each shown by a corrupted fixture
+the check let through: positions rounded to seven places, not held to the stated 1e-9; repeated pieces, empty lines
+and wrong closed flags unchecked; a whole grid set aside where one level touched a cell's value; level labels
+unchecked; and no level at all passing. All five fixed; the eight corruptions now diverge. Matched within 1e-9, the
+ends lie at most 8.3e-12 of a cell apart. Recorded in parity at Contour lines 0.1.0. Neither whole-grid rule alone matches
 the saddle grid, so the check can fail.
 
 **What it does not establish:** that the lines match `gdal_contour`, which was what was proposed; whether to install
@@ -235,6 +240,10 @@ interpolated from them, a step Fieldwork does not have. Polygons with a value ar
 any raster, so as a step it serves every raster a workflow makes, Clip raster's today and a travel-time or density
 surface if one is built, where a setting inside Raster input would serve only what was read. The cost is one more
 step to wire.
+
+**Not scheduled (2026-12-09).** Isotherms from MODIS, travel time as a raster, and density or risk contours each
+need a step Fieldwork does not have. The practitioner: *"I have not scheduled the other contours because we have no
+potential use cases yet."* They wait for a use case.
 
 ### Not established
 

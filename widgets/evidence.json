@@ -46,10 +46,10 @@
  "note": "Derived by scripts/widget-evidence.mjs from the shipped example workflows, the node types declared for each pinned worked example in widgets/examples.json, and widgets/check-coverage.json. Never hand-edited. Use counts through a composition, because a micro_workflow node is its members. A pinned example in its own repository counts as one example use like any other, and is read from the catalogue declaration rather than from a clone, so this file does not depend on what any machine happens to have checked out. Field use is declared and empty: an empty top rung is a measurement, a missing one is a flattering omission.",
  "counts": {
   "declared only": 3,
-  "example only": 8,
+  "example only": 7,
   "parity only": 10,
   "example, lab not applicable": 11,
-  "example+parity": 27,
+  "example+parity": 28,
   "neither applies": 2
  },
  "compositionsUsedByNoExample": [
@@ -221,10 +221,10 @@
     "brazil-dengue-rj-2024"
    ],
    "exampleUseCount": 1,
-   "lab": "awaiting",
-   "labOwed": true,
+   "lab": "parity",
+   "labOwed": false,
    "fieldUse": [],
-   "rung": "example only"
+   "rung": "example+parity"
   },
   {
    "nodeType": "deduplicate_records",

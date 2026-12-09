@@ -3,7 +3,7 @@
   "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question.",
   "lab": {
     "repository": "https://github.com/digital-twin-ph/validation-lab",
-    "commit": "9c5d127b18ceddd0c32ee360192189fc0f62e957",
+    "commit": "6f586b1524dd692827949a4a9ad8db7bd72d88e6",
     "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:dive-deeper` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
   },
   "outcomes": {
@@ -1231,6 +1231,23 @@
       "ranAt": "2026-12-09T11:44:18.625067+00:00",
       "note": "The binomial-normal model by maximum likelihood. metafor's figures are held, made by check_65_metafor.R from the fixture whose integrity they record; the lab runs Python. Coverage of the interval is not established.",
       "notebook": "65-pool-binomial-normal-vs-scipy-and-metafor.ipynb"
+    },
+    {
+      "widget": "urn:fieldwork:widget:contour_lines",
+      "coversRelease": "0.1.0",
+      "check": "66-contour-lines",
+      "result": "content/results/check-66-contour-lines.json",
+      "sha256": "88bd35d9de25a82ddd7a340deba98ad7fa39db92ed90e913e5a0523ba1458a1d",
+      "external": [
+        "scikit-image 0.26.0",
+        "numpy 2.5.3"
+      ],
+      "criterion": "the same pieces in every square, each matched once, both ends within 1e-09 of a cell; the same number of lines and of closed lines at each level; each line two positions or more, no piece of no length, and closed exactly where it returns to its start; each level labelled as asked, each grid named as its input",
+      "outcome": "agrees",
+      "measured": "seven grids, 34 of 37 levels held: six made up, one rule each (a hill, a ramp, values at a level, a hole, two saddles, two peaks and a pass), and a Copernicus DEM GLO-90 window over the Serra dos Órgãos every 100 m, 21,758 pieces and 85 saddles",
+      "ranAt": "2026-12-09T21:43:16.356668+00:00",
+      "note": "The tracing only, before lines are smoothed or simplified. scikit-image fixes its saddle rule for a whole grid, so each saddle square is traced alone with the rule its mean asks for. A level a cell's value equals is reported, not held: scikit-image counts a corner above only when greater. Not checked against GDAL's gdal_contour.",
+      "notebook": "66-contour-lines-vs-scikit-image.ipynb"
     }
   ],
   "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-dive-deeper.mjs refuses a heading the notebook does not actually carry."
