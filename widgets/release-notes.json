@@ -418,12 +418,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.57.0",
+   "version": "0.57.1",
    "released": "2026-12-09",
    "changes": [
     {
-     "kind": "added",
-     "description": "Configure… → Polygons → Colours for a value: a polygon layer carrying a value is shaded in yellow to blue (YlGnBu, the default), yellow to red (YlOrRd) or viridis, on the figure, its key and the interactive map."
+     "kind": "fixed",
+     "description": "A key of more than four classes is a row taller for each row past the second, and its rows stand a full line apart from the line under them, so the fifth class is no longer printed over that line, on one map and in panels."
     }
    ],
    "breaking": false,
@@ -1245,36 +1245,12 @@
    "migrationFrom": []
   },
   "spatial_autocorrelation": {
-   "version": "0.1.1",
-   "released": "2026-12-08",
+   "version": "0.2.0",
+   "released": "2026-12-09",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A shuffle equal to the observed statistic counts as at or above it, whatever the rounding. On whole-number values a tie could come out a rounding error below and be lost: one area's p was 0.008 where the exact value is 0.039."
-    },
-    {
-     "kind": "fixed",
-     "description": "Below a step that makes a polygon layer, such as Join a table to the study area, Configure… offers the layer's columns after a run. Before, the last run kept a made layer as a table only where it fed a table port, so the picker stayed empty and the step could not be set up."
-    },
-    {
-     "kind": "fixed",
-     "description": "A p-value counts a shuffle equal to the observed value as at least as extreme on either tail. The smaller tail was taken as the shuffles at or above, or all the rest, so on the lower tail a tie was not counted and p came out too small: on lab check 63's layers, one area was labelled at 0.026 where the exact count gives 0.076, and an area at the layer's mean, where every shuffle ties, had the smallest p there is. With no ties, p is as before."
-    },
-    {
-     "kind": "fixed",
-     "description": "Two islands, the first nearest the second: the second was taken for joined once the first was joined to it, never given its own nearest, and both were cut off from the rest. An island is now found by shared vertices alone, and each is joined to its nearest both ways."
-    },
-    {
-     "kind": "fixed",
-     "description": "An area with no outline is left out, named, as an area with no value is. It had been placed half the Earth away, joined to one area as an island, and given a local Moran of its own."
-    },
-    {
-     "kind": "fixed",
-     "description": "Where every shuffle gives the same I, as on three areas each the other's neighbour, z is not a number; it was minus infinity. The shuffles' mean and spread are now kept by Welford's update, which keeps their digits."
-    },
-    {
-     "kind": "fixed",
-     "description": "Each run took fresh room in the kernel for its neighbour lists, and the kernel's memory only grows. The room is kept and reused."
+     "kind": "changed",
+     "description": "Each label is drawn in its own colour, in the order the key lists them: high among high red, low among low blue, high among low light orange, low among high light blue, not distinguishable from chance pale grey, an area left out white."
     }
    ],
    "breaking": false,

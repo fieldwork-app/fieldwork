@@ -16,6 +16,10 @@ shown in a local build is not a claim that it has been published.
 - **Colours for a value on a map.** A polygon layer shaded by a value, such as ground temperature by municipality, can be
   drawn in yellow to blue, yellow to red or viridis, chosen in the Map's dialog, on the figure, its key and the
   interactive map (Map 0.57.0).
+- **A cluster map that reads at a glance.** Spatial autocorrelation's labels each have their own colour: high among
+  high red, low among low blue, the two outliers paler, and "not distinguishable from chance" pale grey, so most of a
+  map is no longer a strong colour that means no finding. A key of five classes no longer prints its last class over
+  the line under it (Spatial autocorrelation 0.2.0, Map 0.57.1).
 
 ## 0.222.0 — 2026-12-09
 

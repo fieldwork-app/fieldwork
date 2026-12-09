@@ -375,6 +375,12 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-09 · A key of five classes (0.57.1)
+
+On the Brazil example's cluster map, the fifth of five classes in the key was printed over the line under it. The key
+is now a row taller for each row of classes past the second, and the rows stand a full line apart from the line under
+them, on one map and on maps in panels.
+
 ### 2026-12-09 · Colours for a value (0.57.0)
 
 On the Brazil dengue example's map of ground temperature, the polygons could be shaded only in yellow to blue; the

@@ -39,7 +39,8 @@ It is a step that **takes a polygon layer** (`polygons`) and **gives a polygon l
    - **A rate**, then the **Events** column and the **Population at risk** column.
 4. Leave **Shuffles of the values** at 999, or change it. Press **Apply**, then **Run**.
 5. The result says Moran's I, its p-value, and how many areas carry each label.
-6. Connect the result to **Map** to shade each area by its label, or to **Table** to list each area's local Moran's I
+6. Connect the result to **Map** to shade each area by its label: high among high red, low among low blue, high among
+   low light orange, low among high light blue, not distinguishable from chance pale grey, and an area left out white, or to **Table** to list each area's local Moran's I
    (`local_moran_i`), its p-value (`local_p`) and its label (`cluster`).
 
 ## What it will not do
@@ -52,6 +53,13 @@ It is a step that **takes a polygon layer** (`polygons`) and **gives a polygon l
 - It needs at least three areas with a value, and values that differ.
 
 ## History
+
+### 2026-12-09 · No finding drawn pale grey (0.2.0)
+
+On the Brazil example's map of dengue per person, most of the state was "not distinguishable from chance", and it was
+drawn in a strong blue, the most noticeable colour on the map. Each label now has its own colour, in the order the key
+lists them: high among high red, low among low blue, high among low light orange, low among high light blue, not
+distinguishable from chance pale grey, and an area left out white.
 
 ### 2026-12-08 · Ties counted the same way every time (0.1.1)
 

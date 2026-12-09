@@ -338,7 +338,7 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
     if(!hiddenPort('country-outline')){country.addTo(map);all.addLayer(country);}
     place('country-outline','Country outline',country);
   }
-  const shading=polygonShading(options.classifyOver??p.features,p.ramp);
+  const shading=polygonShading(options.classifyOver??p.features,p);
   if(layers.boundary){
     // Canvas for the same reason the streets use it: a published boundary can be tens of
     // thousands of vertices, and an SVG path that long is seconds of paint on every redraw.
@@ -912,7 +912,7 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
     legend.onAdd=()=>{
       const box=L.DomUtil.create('div','map-class-legend');
       // THE FIGURE'S KEY, entry for entry: a ring keyed as a ring, never a filled square over an outline (2026-11-19).
-      box.innerHTML=(groupedKey(p.features)??[]).map(item=>`<p><i data-key-hollow="${item.hollow?'true':'false'}" style="display:inline-block;width:12px;height:12px;box-sizing:border-box;`
+      box.innerHTML=(groupedKey(p.features,p)??[]).map(item=>`<p><i data-key-hollow="${item.hollow?'true':'false'}" style="display:inline-block;width:12px;height:12px;box-sizing:border-box;`
         +(item.hollow?`border:3px solid ${item.color};border-radius:50%;background:transparent`:`background:${item.color}`)+`"></i> ${esc(item.label)}</p>`).join('');
       L.DomEvent.disableClickPropagation(box);
       return box;

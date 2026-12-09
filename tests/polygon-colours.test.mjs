@@ -21,7 +21,7 @@ test('left alone, a value is shaded in YlGnBu as before',()=>{
 test('chosen, a value is shaded yellow to red, lowest lightest',()=>{
   const red=SEQUENTIAL_RAMPS.YlOrRd;
   assert.equal(red.length,5);
-  assert.deepEqual(polygonShading(features,'YlOrRd').classed.colours,[...red]);
+  assert.deepEqual(polygonShading(features,{ramp:'YlOrRd'}).classed.colours,[...red]);
   const svg=polygonSvg({...P,ramp:'YlOrRd'},esc);
   assert.deepEqual(fills(svg),[...red]);
   // THE KEY SAYS THE SAME COLOURS: every class's swatch is one of the chosen ones, and none of YlGnBu's.
@@ -35,7 +35,7 @@ test('viridis is offered too, as the rasters offer it',()=>{
 
 test('a category is not a value: a chosen ramp leaves categories in their own hues',()=>{
   const cat=features.map((f,i)=>({...f,value:null,category:i%2?'served':'not served'}));
-  const chosen=polygonShading(cat,'YlOrRd').grouped,plain=polygonShading(cat).grouped;
+  const chosen=polygonShading(cat,{ramp:'YlOrRd'}).grouped,plain=polygonShading(cat).grouped;
   assert.ok(chosen);
   assert.deepEqual([chosen.labels,chosen.colours],[plain.labels,plain.colours]);
   for(const c of SEQUENTIAL_RAMPS.YlOrRd)assert.ok(!chosen.colours.map(x=>x.toLowerCase()).includes(c));
