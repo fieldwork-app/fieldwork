@@ -7,7 +7,7 @@ import {caseSeries,caseSeriesFromTable,seriesChart,seriesReceipt,seriesTable} fr
 import {rateEquationNote,rateTwoByTwoEquationNote,replayEquationNote,scanEquationNote,twoByTwoEquationNote} from './equations.js';
 import {computeExposures} from './exposure-table.js';
 import {computeRate,fromPoints,fromTable,fromWideTable,rateChart,rateReceipt,rateTable} from './rate.js';
-import {exposureColumnsOf,fitEachExposureStepwise,fitRegression,regressionReceipt,regressionSentence,regressionsReceipt,regressionsSentence,regressionsTable,regressionTable,rowsOf,specFrom} from './regression.js';
+import {exposureColumnsOf,fitEachExposureStepwise,fitRegression,rowsWithResiduals,regressionReceipt,regressionSentence,regressionsReceipt,regressionsSentence,regressionsTable,regressionTable,rowsOf,specFrom} from './regression.js';
 import type {DisplayValue,Receipt} from './results.js';
 import {runDetail} from './run-progress.js';
 import {computeSpaceTimeReplay,computeSpaceTimeScan,replayValue,scanValue} from './space-time-scan.js';
@@ -191,6 +191,8 @@ export async function runRegression(ctx:StepContext<'regression'>):Promise<unkno
   const source=workflow.edges.find(e=>e.to===node.id&&e.port==='records')!.from;
   const designed=!!declared&&!declared.stopped;
   // ONE MODEL PER EXPOSURE COLUMN (experiment 185), each on its own rows, in one table.
+  if(exposureColumnsOf(node.params).length>1&&node.params.gives==='rows')
+    throw new Error('Rows with their residuals are given for one model: choose one exposure column, or give the estimates.');
   if(exposureColumnsOf(node.params).length>1){
     const label=node.params.label||TYPES.regression.title;
     const models=await fitEachExposureStepwise(rowsOf(table,node.params.order),node.params,table.columnShifts,licensed,async(k,of)=>{
@@ -201,8 +203,18 @@ export async function runRegression(ctx:StepContext<'regression'>):Promise<unkno
     receipts.push(regressionsReceipt(node,models,node.params,runId,source,designed,sentence) as unknown as Receipt);
     return value;
   }
-  const fitted=fitRegression(rowsOf(table,node.params.order),specFrom(node.params));
+  const rows=rowsOf(table,node.params.order);
+  const fitted=fitRegression(rows,specFrom(node.params));
   const result=licensed?{...fitted,measure:licensed}:fitted;
+  // EACH ROW WITH ITS FITTED VALUE AND RESIDUAL (experiment 247), in place of the estimates; the sentence still says what
+  // was fitted.
+  if(node.params.gives==='rows'){
+    const sentence=regressionSentence(result,node.params)+' Each row is given its fitted value and residual.'
+      +(declared&&!declared.stopped?` ${declared.sentence}`:'');
+    value={...rowsWithResiduals(table,rows,result,node.params.outcome,node.params.family),sentence} as unknown as DisplayValue;
+    receipts.push({...regressionReceipt(node,result,node.params,runId,source,designed),method:sentence} as unknown as Receipt);
+    return value;
+  }
   const sentence=regressionSentence(result,node.params)
     +(declared&&!declared.stopped?` ${declared.sentence}`:'');
   value={...regressionTable(result,table.columns),sentence} as unknown as DisplayValue;

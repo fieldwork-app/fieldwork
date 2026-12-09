@@ -14,7 +14,7 @@ import {wideRecords} from './data-table.js';
 import {exclusionReason,exposureColumnsOf,modelParams} from './regression-sample.js';
 export {exposureColumnsOf,modelParams};
 
-export type Family='logistic'|'poisson';
+export type Family='logistic'|'poisson'|'linear';
 export type TermKind='numeric'|'categorical'|'spline';
 export interface Term {column:string; as:TermKind; reference?:string; df?:number;
   /** One column per model when this adjustment follows the shift (experiment 185); see `modelParams`. */
@@ -40,6 +40,7 @@ export type Row=Record<string,string|number|null|undefined>;
 export const strataOf=(strata:string|string[]|undefined):string[]=>
   (Array.isArray(strata)?strata:strata?[strata]:[]).map(c=>c.trim()).filter(Boolean);
 
+/** `ratio` is the estimate as reported: a ratio for logistic and Poisson, a difference for linear regression. */
 export interface Estimate {term:string; column:string; level?:string; ratio:number; lower:number; upper:number;
   coefficient:number; se:number; p:number}
 export interface RegressionResult {
@@ -55,6 +56,10 @@ export interface RegressionResult {
   errors:string; level:number;
   /** The columns of the design matrix, in R's naming, so the model can be compared with R's. */
   columns:string[];
+  /** EACH INPUT ROW'S FITTED VALUE, in the order the rows were given, null for a row left out (experiment 247: the
+   *  practitioner, 2026-12-08, "Yes, in 0.222" to residuals). Undefined with strata, whose fitted values are within
+   *  strata and not the model's. */
+  fitted?:(number|null)[];
 }
 
 const Z:Record<number,number>={90:1.6448536269514722,95:1.959963984540054,99:2.5758293035489004};
@@ -107,7 +112,9 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
   for(const term of terms){if(seen.has(term.column))throw new Error(`"${term.column}" is in the model twice.`);seen.add(term.column);}
   if(seen.has(spec.outcome))throw new Error(`"${spec.outcome}" cannot be both the outcome and a variable.`);
   const strataColumns=strataOf(spec.strata);
-  if(spec.family==='logistic'&&(strataColumns.length||spec.offset))throw new Error('Strata and an offset are for Poisson models.');
+  if(spec.family!=='poisson'&&(strataColumns.length||spec.offset))throw new Error('Strata and an offset are for Poisson models.');
+  if(spec.family==='linear'&&spec.errors&&spec.errors.kind!=='model')
+    throw new Error('A linear regression\u2019s intervals are from the model, on Student\u2019s t.');
   for(const c of strataColumns){if(seen.has(c))throw new Error(`"${c}" is both a variable and a strata column.`);
     if(c===spec.outcome)throw new Error(`"${c}" cannot be both the outcome and a strata column.`);}
   if(new Set(strataColumns).size!==strataColumns.length)throw new Error('A strata column is named twice.');
@@ -117,13 +124,14 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
   // COMPLETE CASES, counted by reason.
   const reasons:Record<string,number>={};
   const leave=(why:string)=>{reasons[why]=(reasons[why]??0)+1;};
-  const used:Row[]=[];const outcome:number[]=[];
+  const used:Row[]=[];const outcome:number[]=[];const usedAt:number[]=[];
   // THE RULE IS IN regression-sample.ts, so the dialog can apply it without this kernel. Same rule, same words.
   const rule={family:spec.family,outcome:spec.outcome,cases:spec.cases,controls:spec.controls,
     terms,strata:spec.strata,offset:spec.offset};
-  for(const row of input){
+  for(const [at,row] of input.entries()){
     const why=exclusionReason(row,rule);
     if(why){leave(why);continue;}
+    usedAt.push(at);
     const y=spec.family==='logistic'?(spec.cases!.includes(asText(row[spec.outcome]))?1:0):asNumber(row[spec.outcome]);
     used.push(row);outcome.push(y);
   }
@@ -169,24 +177,33 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
       values.forEach((v,j)=>{if(j!==held)kernel.glm_set_x(i,c++,v);});
       kernel.glm_set_row(i,outcome[i]!,offsets[i]!+(held===undefined?0:at*values[held]!),strata[i]!);
     });
-    return kernel.glm_fit(spec.family==='logistic'?0:1,strataColumns.length?1:0,100,1e-10);
+    return kernel.glm_fit(spec.family==='logistic'?0:spec.family==='poisson'?1:2,strataColumns.length?1:0,100,1e-10);
   };
   const status=fit();
   if(status!==0)throw new Error(KERNEL_ERRORS[status]??`The kernel refused the model (${status}).`);
+  // Read before any refit for a profile interval moves them.
+  const fittedValues:(number|null)[]|undefined=strataColumns.length?undefined:input.map(()=>null);
+  if(fittedValues)usedAt.forEach((at,i)=>{fittedValues[at]=kernel.glm_fitted_value(i);});
 
   const parameters=columns.length+(strataColumns.length?kernel.glm_used_strata():0);
   const residualDf=kernel.glm_used_rows()-parameters;
   const dispersion=residualDf>0?kernel.glm_pearson()/residualDf:NaN;
   const errors=spec.errors??{kind:'model'};
-  const variance=(j:number)=>errors.kind==='hac'?kernel.glm_hac_covariance(j,j,errors.lag,strataColumns.length?1:0)
+  const linear=spec.family==='linear';
+  if(linear&&!(residualDf>0))throw new Error('A linear regression needs more rows than columns, to estimate the spread of the residuals.');
+  // LINEAR: the inverse information times the residual variance, the residual sum of squares over its degrees of
+  // freedom; intervals and p on Student's t, as statsmodels' OLS gives them.
+  const t=linear?kernel.t_quantile_two_sided(1-level/100,residualDf):z;
+  const variance=(j:number)=>linear?kernel.glm_covariance(j,j)*dispersion:errors.kind==='hac'?kernel.glm_hac_covariance(j,j,errors.lag,strataColumns.length?1:0)
     :errors.kind==='overdispersed'?kernel.glm_covariance(j,j)*Math.max(1,dispersion):kernel.glm_covariance(j,j);
   const estimates:Estimate[]=[];
   owner.forEach((o,j)=>{
     if(!o.report)return;
     const coefficient=kernel.glm_coefficient(j),se=Math.sqrt(variance(j));
     estimates.push({term:columns[j]!,column:o.column,...(o.level?{level:o.level}:{}),
-      ratio:Math.exp(coefficient),lower:Math.exp(coefficient-z*se),upper:Math.exp(coefficient+z*se),
-      coefficient,se,p:2*normalUpper(Math.abs(coefficient/se))});
+      ...(linear?{ratio:coefficient,lower:coefficient-t*se,upper:coefficient+t*se}
+        :{ratio:Math.exp(coefficient),lower:Math.exp(coefficient-z*se),upper:Math.exp(coefficient+z*se)}),
+      coefficient,se,p:linear?kernel.t_two_sided_p(coefficient/se,residualDf):2*normalUpper(Math.abs(coefficient/se))});
   });
   const fitted={used:kernel.glm_used_rows(),strataUsed:kernel.glm_used_strata(),strataDropped:kernel.glm_dropped_strata(),
     iterations:kernel.glm_iterations(),loglik:kernel.glm_loglik()};
@@ -214,12 +231,13 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
       e.lower=Math.exp(limit(-1));e.upper=Math.exp(limit(1));
     }
   }
-  return {family:spec.family,measure:spec.family==='logistic'?'odds ratio':'rate ratio',estimates,
+  return {family:spec.family,measure:spec.family==='logistic'?'odds ratio':spec.family==='poisson'?'rate ratio':'difference',estimates,
     adjustedFor:(spec.adjust??[]).map(t=>t.column).concat(strataColumns.length?[`${strataColumns.join(' × ')} (strata)`]:[]),
     rows:{used:used.length,leftOut:input.length-used.length,reasons},
     ...(strataColumns.length?{strata:{used:fitted.strataUsed,dropped:fitted.strataDropped}}:{}),
     iterations:fitted.iterations,loglik:fitted.loglik,dispersion,residualDf,
-    errors:errors.kind==='hac'?`HAC (Newey-West, Bartlett, ${errors.lag} lags)`:errors.kind==='overdispersed'
+    ...(fittedValues?{fitted:fittedValues}:{}),
+    errors:linear?`model-based, on Student's t with ${residualDf} degrees of freedom`:errors.kind==='hac'?`HAC (Newey-West, Bartlett, ${errors.lag} lags)`:errors.kind==='overdispersed'
       ?`model-based, scaled by the Pearson dispersion (${dispersion.toFixed(3)})`
       :errors.kind==='profile'?'likelihood-ratio (profile)':'model-based (Wald)',
     level,columns};
@@ -240,13 +258,15 @@ function normalUpper(x:number):number{
 /** The widget's parameters as a fit specification. */
 export interface RegressionParams {family:Family;outcome:string;cases?:string[];controls?:string[];exposure:Term;
   exposureColumns?:string[];adjust:Term[];
-  strata?:string|string[];offset?:string;errors:'wald'|'profile'|'overdispersed'|'hac';hacLag?:number;order?:string;level?:number}
+  strata?:string|string[];offset?:string;errors:'wald'|'profile'|'overdispersed'|'hac';hacLag?:number;order?:string;level?:number;
+  /** 'rows': the table's rows, each with its fitted value and residual, in place of the estimates (experiment 247). */
+  gives?:'estimates'|'rows'}
 export function specFrom(params:RegressionParams):RegressionSpec{
   if(!params.outcome?.trim())throw new Error('Choose the outcome column.');
   if(!params.exposure?.column?.trim())throw new Error('Choose the exposure column.');
   return {family:params.family,outcome:params.outcome,...(params.cases?{cases:params.cases}:{}),...(params.controls?{controls:params.controls}:{}),
     exposure:params.exposure,adjust:params.adjust??[],...(strataOf(params.strata).length?{strata:strataOf(params.strata)}:{}),...(params.offset?{offset:params.offset}:{}),
-    errors:params.errors==='hac'?{kind:'hac',lag:params.hacLag??0}:params.errors==='profile'?{kind:'profile'}
+    errors:params.family==='linear'?{kind:'model'}:params.errors==='hac'?{kind:'hac',lag:params.hacLag??0}:params.errors==='profile'?{kind:'profile'}
       :params.errors==='overdispersed'?{kind:'overdispersed'}:{kind:'model'},
     level:params.level??95};
 }
@@ -281,15 +301,15 @@ export function regressionTable(result:RegressionResult,columns?:Record<string,{
   return {kind:'data-table' as const,keys:['term','statistic'],valueField:'value',rows,rowCount:rows.length,missingValueCount:0,
     // THE INTERVAL, DECLARED: which statistic is the estimate and which are its limits (experiment 181).
     interval:{column:'statistic',estimate:name,lower:`lower ${result.level}%`,upper:`upper ${result.level}%`,
-      level:result.level,ratio:true},
+      level:result.level,ratio:result.family!=='linear'},
     ...(Object.keys(meanings).length?{meanings}:{})};
 }
 
 /** What was fitted, in a sentence a reader can check against the paper they are reproducing. */
 export function regressionSentence(result:RegressionResult,params:RegressionParams):string{
   const e=result.estimates[0]!;
-  const round=(v:number)=>v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(3);
-  const model=params.family==='logistic'?'Logistic regression':'Poisson regression';
+  const round=(v:number)=>Math.abs(v)>=100?v.toFixed(0):Math.abs(v)>=10?v.toFixed(1):v.toFixed(3);
+  const model=params.family==='logistic'?'Logistic regression':params.family==='poisson'?'Poisson regression':'Linear regression';
   const adjusted=result.adjustedFor.length?`, adjusted for ${result.adjustedFor.join(', ')}`:', unadjusted';
   // WHY EACH ROW WAS LEFT OUT, as counted: a control group not chosen is not a missing value.
   const reasons=Object.entries(result.rows.reasons).map(([why,n])=>`${n.toLocaleString('en')} ${why}`).join('; ');
@@ -442,7 +462,7 @@ type DataTableRow={key:Record<string,string>;value:number|null};
 export function regressionsSentence(models:ModelRow[],params:RegressionParams):string{
   const round=(v:number)=>v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(3);
   const first=models.find(m=>m.result)!.result!;
-  const model=params.family==='logistic'?'logistic regressions':'Poisson regressions';
+  const model=params.family==='logistic'?'logistic regressions':params.family==='poisson'?'Poisson regressions':'linear regressions';
   // AN ADJUSTMENT THAT FOLLOWS THE SHIFT is named once, as the column without its shift, "at its own shift".
   const firstFitted=models.findIndex(m=>m.result);
   const followed=new Map((params.adjust??[]).filter(t=>t.perModel).map(t=>[t.perModel![firstFitted]!,t]));
@@ -478,3 +498,31 @@ export function regressionsReceipt(node:{id:string},models:ModelRow[],params:Reg
       ...(m.result?{estimates:m.result.estimates,rows:m.result.rows,errors:m.result.errors,iterations:m.result.iterations,
         dispersion:m.result.dispersion,...(m.result.strata?{strata:m.result.strata}:{})}:{reason:m.reason})}))};
 }
+
+/** THE ROWS WITH THEIR FITTED VALUES AND RESIDUALS (experiment 247; the practitioner, 2026-12-08: "Yes, in 0.222"):
+ *  each row as it came, read one record a row as the fit read it, with two columns more: `fitted`, the model's value
+ *  for the row, and `residual`, the outcome less it, on the outcome's own scale. A row left out of the fit keeps its
+ *  place with both empty. Handed on wide, as the file's records, so Join a table to the study area can key on it. */
+export function rowsWithResiduals(table:{keys:string[];valueField:string;rows:{key:Record<string,string>;value:number|null}[];wide?:{measureKey:string;keys?:string[]}},
+  rows:Row[],result:RegressionResult,outcome:string,family:Family){
+  if(!result.fitted)throw new Error('With strata, each fitted value is within its stratum, so no row is given a residual. Remove the strata to give rows.');
+  const whole=wideRecords(table);
+  const measureKey=whole?table.wide!.measureKey:'column';
+  const subject=whole?whole.subject:table.keys;
+  const columns=whole?whole.columns:[table.valueField];
+  const observed=(row:Row)=>{
+    if(family==='logistic')return null;
+    const v=typeof row[outcome]==='number'?row[outcome] as number:Number(row[outcome]);
+    return Number.isFinite(v)?v:null;};
+  const out:{key:Record<string,string>;value:number|null}[]=[];
+  rows.forEach((row,i)=>{
+    const key=Object.fromEntries(subject.map(k=>[k,row[k]===null||row[k]===undefined?'':String(row[k])]));
+    for(const c of columns){const v=row[c];out.push({key:{...key,[measureKey]:c},value:typeof v==='number'?v:v===null||v===undefined||v===''?null:Number(v)});}
+    const fitted=result.fitted![i]??null,y=observed(row);
+    out.push({key:{...key,[measureKey]:'fitted'},value:fitted});
+    out.push({key:{...key,[measureKey]:'residual'},value:fitted!==null&&y!==null?y-fitted:null});
+  });
+  return {kind:'data-table' as const,keys:[...subject,measureKey],valueField:'value',rows:out,rowCount:out.length,
+    missingValueCount:out.filter(r=>r.value===null).length,wide:{keys:subject,measureKey}};
+}
+

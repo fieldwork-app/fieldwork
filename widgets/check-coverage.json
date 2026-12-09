@@ -242,7 +242,7 @@
   {
    "nodeType": "regression",
    "expectation": "parity",
-   "computes": "Coefficients, standard errors and intervals of a logistic or Poisson model fitted by IRLS, with B-spline terms, absorbed strata and HAC errors. An independent implementation refits the same design and compares estimates and intervals.",
+   "computes": "Coefficients, standard errors and intervals of a logistic, Poisson or linear model fitted by IRLS, with B-spline terms, absorbed strata and HAC errors, and each row's fitted value and residual. An independent implementation refits the same design and compares estimates and intervals. Check 33 covers logistic and Poisson; the linear family and residuals are owed.",
    "check": "33-regression"
   },
   {

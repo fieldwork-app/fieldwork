@@ -23,7 +23,7 @@ export const strataOf=(strata:string|string[]|undefined):string[]=>
   (Array.isArray(strata)?strata:strata?[strata]:[]).map(c=>c.trim()).filter(Boolean);
 
 export interface SampleRule {
-  family:'logistic'|'poisson';
+  family:'logistic'|'poisson'|'linear';
   outcome:string;
   cases?:string[];
   controls?:string[];
@@ -39,6 +39,8 @@ export function exclusionReason(row:Row,rule:SampleRule):string|null{
     const v=asText(row[rule.outcome]);
     if(!(rule.cases??[]).includes(v)&&!(rule.controls??[]).includes(v))
       return `${rule.outcome} neither case nor control`;
+  }else if(rule.family==='linear'){
+    if(!Number.isFinite(asNumber(row[rule.outcome])))return `${rule.outcome} missing or not a number`;
   }else{
     const y=asNumber(row[rule.outcome]);
     if(!Number.isFinite(y)||y<0)return `${rule.outcome} missing or not a count`;

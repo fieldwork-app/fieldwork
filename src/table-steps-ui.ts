@@ -38,13 +38,14 @@ const strataOf=(strata:string|string[]|undefined):string[]=>(Array.isArray(strat
 /** WHAT REGRESSION WILL FIT, in one sentence (experiment 186). */
 export function regressionPlan(p:import('./types.js').ParamsByType['regression']):string{
   if(!p.outcome||!p.exposure.column)return 'Not set up yet: choose the outcome and the exposure in Configure\u2026';
-  const model=p.family==='logistic'?'Logistic regression':'Poisson regression',strata=strataOf(p.strata);
+  const model=p.family==='logistic'?'Logistic regression':p.family==='poisson'?'Poisson regression':'Linear regression',strata=strataOf(p.strata);
   const several=(p.exposureColumns?.length??0)>1?`, once for each of ${p.exposureColumns!.length} exposure columns`:'';
   const intervals={profile:'likelihood-ratio',wald:'Wald',overdispersed:'Wald, scaled for overdispersion',hac:`HAC with ${p.hacLag??0} lags`}[p.errors];
   return `${model} of ${p.outcome} on ${p.exposure.column} (${p.exposure.as})${several}`
     +(p.adjust.length?`, adjusted for ${p.adjust.map(t=>t.column).join(', ')}`:', unadjusted')
     +(strata.length?`, within strata of ${strata.join(', ')}`:'')+(p.offset?`, offset by ${p.offset}`:'')
-    +`, with ${intervals} intervals.`;
+    +(p.family==='linear'?', with intervals on Student\u2019s t':`, with ${intervals} intervals`)
+    +(p.gives==='rows'?', giving each row its fitted value and residual.':'.');
 }
 /** THE ROWS THE MODEL WOULD BE FITTED ON (2026-11-25).
  *
@@ -170,7 +171,8 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
       const values=(column:string)=>held[column]??[];
       const settings=''
         +`<div class="field"><label class="field-label" for="reg-family">Model</label><select id="reg-family">`
-          +option('logistic','Logistic regression · odds ratios',p.family==='logistic')+option('poisson','Poisson regression · rate ratios',p.family==='poisson')+`</select></div>`
+          +option('logistic','Logistic regression · odds ratios',p.family==='logistic')+option('poisson','Poisson regression · rate ratios',p.family==='poisson')
+          +option('linear','Linear regression · differences',p.family==='linear')+`</select></div>`
         +columnSelect('reg-outcome','Outcome',p.outcome)
         +(p.family==='logistic'&&p.outcome&&values(p.outcome).length
           ?`<div class="field"><span class="inspector-section">Cases and controls</span><p class="description">Values of ${esc(p.outcome)} that are cases and that are controls. Rows with any other value are left out.</p>`
@@ -218,10 +220,15 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
               i===0?'Strata, as fixed effects':'Together with',c||undefined,i===0?'None':'Nothing more')).join('')
               +(chosen.length>1?`<p class="description">One stratum for each combination of ${chosen.map(esc).join(', ')}: rows are compared only within it.</p>`:'');})()
             +columnSelect('reg-offset','Offset (log of person-time or population)',p.offset,'None'):'')
-        +`<div class="field"><label class="field-label" for="reg-errors">Intervals</label><select id="reg-errors">`
+        +(p.family==='linear'
+          ?`<p class="description">Intervals are from the model, on Student\u2019s t.</p>`
+          :`<div class="field"><label class="field-label" for="reg-errors">Intervals</label><select id="reg-errors">`
           +option('profile','Likelihood-ratio (profile)',p.errors==='profile')+option('wald','Wald, from the model',p.errors==='wald')
           +(p.family==='poisson'?option('overdispersed','Wald, scaled for overdispersion',p.errors==='overdispersed')+option('hac','Wald, HAC (Newey-West) for serial correlation',p.errors==='hac'):'')
-          +`</select></div>`
+          +`</select></div>`)
+        +`<div class="field"><label class="field-label" for="reg-gives">Gives</label><select id="reg-gives">`
+          +option('estimates','The estimates, one row per term',(p.gives??'estimates')==='estimates')
+          +option('rows','Each row with its fitted value and residual',p.gives==='rows')+`</select></div>`
         +(p.errors==='hac'
           ?`<div class="field"><label class="field-label" for="reg-hac-lag">Lags</label><input id="reg-hac-lag" type="number" min="0" max="60" value="${esc(String(p.hacLag??0))}"></div>`
             +columnSelect('reg-order','Rows in the order of',p.order,'The table\'s order'):'')
@@ -231,8 +238,10 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
     },
     wire:(root,d,redraw)=>{
       const reg=(edit:(params:Draft)=>void)=>{edit(d);redraw();};
-    root.querySelector<HTMLElement>('#reg-family')?.addEventListener('change',e=>reg(p=>{p.family=control(e).value as 'logistic'|'poisson';
-      if(p.family==='logistic'){delete p.strata;delete p.offset;if(p.errors==='hac'||p.errors==='overdispersed')p.errors='profile';}}));
+    root.querySelector<HTMLElement>('#reg-family')?.addEventListener('change',e=>reg(p=>{p.family=control(e).value as 'logistic'|'poisson'|'linear';
+      if(p.family!=='poisson'){delete p.strata;delete p.offset;if(p.errors==='hac'||p.errors==='overdispersed')p.errors='profile';}
+      if(p.family==='linear')p.errors='wald';}));
+    root.querySelector<HTMLElement>('#reg-gives')?.addEventListener('change',e=>reg(p=>{if(control(e).value==='rows')p.gives='rows';else delete p.gives;}));
     root.querySelector<HTMLElement>('#reg-outcome')?.addEventListener('change',e=>reg(p=>{p.outcome=control(e).value;delete p.cases;delete p.controls;}));
     root.querySelectorAll<HTMLInputElement>('[data-reg-case],[data-reg-control]').forEach(el=>el.addEventListener('change',()=>reg(p=>{
       const key=el.dataset.regCase!==undefined?'cases':'controls',value=required(el.dataset.regCase??el.dataset.regControl);

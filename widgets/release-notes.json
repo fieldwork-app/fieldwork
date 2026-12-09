@@ -993,12 +993,16 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "regression": {
-   "version": "0.10.1",
-   "released": "2026-12-04",
+   "version": "0.11.0",
+   "released": "2026-12-08",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
+     "kind": "added",
+     "description": "Linear regression: a Gaussian model with identity link, giving differences per unit with intervals and p from Student's t on the residual degrees of freedom."
+    },
+    {
+     "kind": "added",
+     "description": "Gives: the estimates table, or each row of the input with its fitted value and residual, for testing what the model leaves unexplained (for example with Spatial autocorrelation)."
     }
    ],
    "breaking": false,

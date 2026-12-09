@@ -9,6 +9,9 @@ shown in a local build is not a claim that it has been published.
   more alike than chance would make them (Moran's I), and labels each area that sits among neighbours like itself
   (local Moran). Neighbours share an outline; an island takes its nearest. A rate is adjusted for each area's size
   first. p-values come from 999 shuffles, with the seed shown.
+- **Linear regression, and each row's residual.** Regression fits a measured outcome by linear regression, reporting
+  differences with intervals on Student's t. It can give back each row with its fitted value and residual, to test what
+  the model leaves unexplained, for example with Spatial autocorrelation.
 
 ## 0.221.0 — 2026-12-08
 

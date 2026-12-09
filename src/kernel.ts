@@ -128,6 +128,8 @@ export interface Kernel {
   // and each ring's area (2) in; after neighbours_run, each area's list start (3), the lists (4) and island marks (5).
   neighbours_prepare(vertices:number,rings:number,areas:number):number; neighbours_ptr(which:number):number;
   neighbours_run():number;
+  /** Student's t (experiment 247, linear regression): the two-sided p of t on df, and the t whose two-sided tail is alpha. */
+  t_two_sided_p(t:number,df:number):number; t_quantile_two_sided(alpha:number,df:number):number;
 }
 const bytes=Uint8Array.from(atob(KERNEL_BASE64),character=>character.charCodeAt(0));
 export const kernel=(await WebAssembly.instantiate(bytes,{})).instance.exports as unknown as Kernel;

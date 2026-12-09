@@ -3,7 +3,8 @@
 _Created 2026-11-04 · Updated 2026-12-07_
 
 **A model.** Logistic regression for a case-control or cross-sectional study, reporting odds ratios; Poisson
-regression for counts over time or area, reporting rate ratios. Each estimate is adjusted for the variables you add.
+regression for counts over time or area, reporting rate ratios; linear regression for a measured outcome, reporting
+differences. Each estimate is adjusted for the variables you add.
 
 ## What it does
 
@@ -30,13 +31,14 @@ left out.
 
 | Setting | What it decides |
 | --- | --- |
-| **Model** | Logistic (odds ratios) or Poisson (rate ratios) |
+| **Model** | Logistic (odds ratios), Poisson (rate ratios) or linear (differences) |
 | **Outcome** | The column modelled. For logistic, tick which of its values are **cases** and which **controls**; rows with other values are left out |
 | **Exposure** | The column whose ratio you want, as **numeric** (a ratio per unit), **categorical** (a ratio per value against a **reference value**) or a **spline** |
 | **Add a variable** | Each adjustment variable, one at a time, as numeric, categorical or **Spline, 4 df** (R's `bs(x, df = 4)`, for a curved relation such as temperature) |
 | **Strata** (Poisson) | Fixed effects for each value of a column, or for each combination of several: choose a column, then **Together with** for each further one. Municipality, year and month together compare each week only with weeks of the same municipality, month and year. Absorbed, so thousands of strata cost little |
 | **Offset** (Poisson) | A column holding the log of person-time or population |
-| **Intervals** | **Likelihood-ratio** (the default; R's `confint()`), **Wald**, Wald **scaled for overdispersion**, or Wald with **HAC** standard errors for counts that are correlated from day to day, with the number of lags and the column giving the rows' order |
+| **Intervals** | **Likelihood-ratio** (the default; R's `confint()`), **Wald**, Wald **scaled for overdispersion**, or Wald with **HAC** standard errors for counts that are correlated from day to day, with the number of lags and the column giving the rows' order. Linear regression's intervals are from the model, on Student's t |
+| **Gives** | The **estimates**, one row per term, or **each row** of the input with its **fitted** value and **residual**. A residual is what the model leaves unexplained; connect the rows to **Spatial autocorrelation**, through a join to the areas, to see whether it clusters |
 
 **A row missing any variable the model uses is left out**, as R does by default, and the result says how many and why.
 
@@ -81,6 +83,8 @@ Untick every column to go back to one model.
 | ecological | odds ratio, of groups | rate ratio, of groups |
 | case series | stops: no comparison group | stops |
 
+Linear regression reports a difference, whatever the design.
+
 With no design connected the measure keeps its plain name, odds ratio or rate ratio, and the receipt says no design was
 declared.
 
@@ -93,6 +97,11 @@ says so.
 matched studies, or exact methods.
 
 ## History
+
+### 2026-12-08 · Linear regression, and each row's residual (0.11.0)
+
+**Linear regression** fits a measured outcome and reports differences, with intervals and p on Student's t. **Gives**
+can return each row of the input with its fitted value and residual instead of the estimates.
 
 ### 2026-12-04 · Run and view this table, first in Result (0.10.1)
 

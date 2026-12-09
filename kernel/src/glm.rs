@@ -55,6 +55,10 @@ pub static GLM_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 pub const BINOMIAL: u32 = 0;
 pub const POISSON: u32 = 1;
+/// Linear regression (the practitioner, 2026-12-08: "Add linear regression"): Gaussian, identity link, so IRLS is
+/// ordinary least squares in one step. The inverse information is (X'X)^-1; the caller scales it by the residual
+/// variance, the Pearson statistic (the residual sum of squares) over the residual degrees of freedom.
+pub const GAUSSIAN: u32 = 2;
 
 // What a fit can answer, as numbers a caller reads without strings crossing the boundary.
 pub const ERR_SHAPE: i32 = -1;
@@ -176,7 +180,7 @@ fn fit_unstratified(family: u32, max_iter: u32, tol: f64) -> i32 {
     // Starting fitted values, as glm's mustart.
     for i in 0..n {
         let yi = y(i);
-        let start = if family == POISSON { yi + 0.1 } else { (yi + 0.5) / 2.0 };
+        let start = if family == POISSON { yi + 0.1 } else if family == GAUSSIAN { yi } else { (yi + 0.5) / 2.0 };
         unsafe { *mu_ptr().add(i) = start };
     }
     for iteration in 1..=max_iter {
@@ -184,8 +188,8 @@ fn fit_unstratified(family: u32, max_iter: u32, tol: f64) -> i32 {
         let mut b = [0.0f64; MAX_COLS];
         for i in 0..n {
             let mu = unsafe { *mu_ptr().add(i) };
-            let e = if family == POISSON { log(mu) } else { log(mu / (1.0 - mu)) };
-            let w = if family == POISSON { mu } else { mu * (1.0 - mu) };
+            let e = if family == POISSON { log(mu) } else if family == GAUSSIAN { mu } else { log(mu / (1.0 - mu)) };
+            let w = if family == POISSON { mu } else if family == GAUSSIAN { 1.0 } else { mu * (1.0 - mu) };
             if !(w > 0.0) || !w.is_finite() { continue; }
             let z = e - offset(i) + (y(i) - mu) / w;
             for r in 0..p {
@@ -209,12 +213,13 @@ fn fit_unstratified(family: u32, max_iter: u32, tol: f64) -> i32 {
             for i in 0..n {
                 let mut e = offset(i);
                 for j in 0..p { e += at(i, j) * trial[j]; }
-                let mu = if family == POISSON { exp(e) } else { 1.0 / (1.0 + exp(-e)) };
+                let mu = if family == POISSON { exp(e) } else if family == GAUSSIAN { e } else { 1.0 / (1.0 + exp(-e)) };
                 if !mu.is_finite() { ok = false; break; }
-                unsafe { *mu_ptr().add(i) = mu.clamp(1e-300, if family == POISSON { f64::MAX } else { 1.0 - 1e-15 }) };
+                unsafe { *mu_ptr().add(i) = if family == GAUSSIAN { mu } else { mu.clamp(1e-300, if family == POISSON { f64::MAX } else { 1.0 - 1e-15 }) } };
                 let yi = y(i);
                 // Poisson deviance 2[y log(y/mu) - (y - mu)]; binomial -2 log-likelihood.
                 dev += if family == POISSON { 2.0 * ((if yi > 0.0 { yi * log(yi / mu) } else { 0.0 }) - (yi - mu)) }
+                       else if family == GAUSSIAN { (yi - mu) * (yi - mu) }
                        else { -2.0 * binomial_loglik(yi, e) };
             }
             if ok && dev.is_finite() { beta = trial; break; }
@@ -236,12 +241,14 @@ fn finish_unstratified(family: u32, beta: &[f64; MAX_COLS]) -> i32 {
     let (mut loglik, mut pearson) = (0.0, 0.0);
     for i in 0..n {
         let mu = unsafe { *mu_ptr().add(i) };
-        let w = if family == POISSON { mu } else { mu * (1.0 - mu) };
+        let w = if family == POISSON { mu } else if family == GAUSSIAN { 1.0 } else { mu * (1.0 - mu) };
         for r in 0..p { for c in 0..=r { a[r * MAX_COLS + c] += w * at(i, r) * at(i, c); } }
         let yi = y(i);
-        loglik += if family == POISSON { yi * log(mu) - mu - lgamma1p(yi) } else { yi * log(mu) + (1.0 - yi) * log(1.0 - mu) };
+        loglik += if family == POISSON { yi * log(mu) - mu - lgamma1p(yi) } else if family == GAUSSIAN { 0.0 } else { yi * log(mu) + (1.0 - yi) * log(1.0 - mu) };
         pearson += (yi - mu) * (yi - mu) / w;
     }
+    // The Gaussian log-likelihood at the maximum-likelihood variance, the residual sum of squares over n, as statsmodels' OLS.
+    if family == GAUSSIAN { loglik = -(n as f64) / 2.0 * (log(2.0 * core::f64::consts::PI * pearson / n as f64) + 1.0); }
     for r in 0..p { for c in 0..r { a[c * MAX_COLS + r] = a[r * MAX_COLS + c]; } }
     let mut dummy = [0.0f64; MAX_COLS];
     let inv = unsafe { &mut *(inv_ptr() as *mut [f64; MAX_COLS * MAX_COLS]) };
@@ -406,7 +413,7 @@ pub extern "C" fn glm_fit(family: u32, stratified: u32, max_iter: u32, tol: f64)
     let (n, p) = shape();
     unsafe { STATS = Stats::empty() };
     if n == 0 || p == 0 { return ERR_SHAPE; }
-    if family != BINOMIAL && family != POISSON { return ERR_FAMILY; }
+    if family != BINOMIAL && family != POISSON && family != GAUSSIAN { return ERR_FAMILY; }
     for i in 0..n { if family == BINOMIAL && y(i) != 0.0 && y(i) != 1.0 { return ERR_DATA; } }
     let tol = if tol > 0.0 && tol.is_finite() { tol } else { 1e-10 };
     let max_iter = if max_iter == 0 { 100 } else { max_iter };
@@ -434,6 +441,10 @@ pub extern "C" fn glm_covariance(row: u32, col: u32) -> f64 {
     unsafe { *inv_ptr().add(row as usize * MAX_COLS + col as usize) }
 }
 
+/// Student's t: the two-sided p of `t` on `df` degrees of freedom, and the value whose two-sided tail is `alpha`. For
+/// linear regression's intervals and p-values, as statsmodels' OLS gives them.
+#[unsafe(no_mangle)] pub extern "C" fn t_two_sided_p(t: f64, df: f64) -> f64 { crate::surveillance::t_two_sided(t, df) }
+#[unsafe(no_mangle)] pub extern "C" fn t_quantile_two_sided(alpha: f64, df: f64) -> f64 { crate::pool::t_quantile_two_sided(alpha, df) }
 #[unsafe(no_mangle)] pub extern "C" fn glm_iterations() -> u32 { unsafe { STATS.iterations } }
 #[unsafe(no_mangle)] pub extern "C" fn glm_loglik() -> f64 { unsafe { STATS.loglik } }
 #[unsafe(no_mangle)] pub extern "C" fn glm_pearson() -> f64 { unsafe { STATS.pearson } }
@@ -511,6 +522,27 @@ mod tests {
             for (j, v) in xs.iter().enumerate() { assert_eq!(glm_set_x(i as u32, j as u32, *v), 1); }
             assert_eq!(glm_set_row(i as u32, *yv, *off, *s), 1);
         }
+    }
+
+    /// Linear regression is ordinary least squares: statsmodels 0.15.0's OLS on the same six rows gives these.
+    #[test]
+    fn a_linear_model_agrees_with_statsmodels_ols() {
+        let _lock = GLM_TEST_LOCK.lock().unwrap();
+        let ys = [1.0, 3.0, 2.0, 5.0, 4.0, 6.0];
+        let xs: Vec<[f64; 2]> = (1..=6).map(|x| [1.0, x as f64]).collect();
+        let rows: Vec<(f64, &[f64], f64, u32)> = ys.iter().zip(&xs).map(|(y, x)| (*y, &x[..], 0.0, NO_STRATUM)).collect();
+        load(&rows);
+        assert_eq!(glm_fit(GAUSSIAN, 0, 0, 0.0), 0);
+        assert!((glm_coefficient(0) - 0.3999999999999988).abs() < 1e-12);
+        assert!((glm_coefficient(1) - 0.8857142857142862).abs() < 1e-12);
+        assert!((glm_pearson() - 3.771428571428572).abs() < 1e-12);
+        let sigma2 = glm_pearson() / 4.0;
+        assert!((sqrt(glm_covariance(1, 1) * sigma2) - 0.23211538298959905).abs() < 1e-12);
+        assert!((glm_loglik() - -7.120714374834743).abs() < 1e-12);
+        assert!((glm_fitted_value(0) - 1.2857142857142851).abs() < 1e-12);
+        let t = t_quantile_two_sided(0.05, 4.0);
+        assert!((glm_coefficient(1) - t * 0.23211538298959905 - 0.24125866677170282).abs() < 1e-9);
+        assert!((t_two_sided_p(glm_coefficient(1) / 0.23211538298959905, 4.0) - 0.01884548104956269).abs() < 1e-9);
     }
 
     /// A two-by-two as logistic regression: the exposure's odds ratio is ad/bc, and its standard error

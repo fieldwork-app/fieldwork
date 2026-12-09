@@ -342,11 +342,13 @@ export interface ParamsByType {
     separator?:string};
   /** Logistic or Poisson regression over a table's rows (experiment 167). Terms name columns of the table: the row's
    *  key columns and its value field alike. `order` is the column rows are sorted by for HAC errors. */
-  regression:{label:string;family:'logistic'|'poisson';outcome:string;cases?:string[];controls?:string[];
+  regression:{label:string;family:'logistic'|'poisson'|'linear';outcome:string;cases?:string[];controls?:string[];
     exposure:{column:string;as:'numeric'|'categorical'|'spline';reference?:string;df?:number};
     /** ONE MODEL PER COLUMN (experiment 185): two or more exposure columns, the first being `exposure.column`, each
      *  entered as `exposure` says and fitted on its own rows. Absent or one column: the single model. */
     exposureColumns?:string[];
+    /** WHAT THE STEP GIVES (experiment 247): the estimates, or each row with its fitted value and residual. */
+    gives?:'estimates'|'rows';
     /** `perModel` (experiment 185): with several exposure columns, this variable FOLLOWS THE SHIFT, and model k is
      *  adjusted for `perModel[k]` in its place; `column` is then `perModel[0]`. */
     adjust:{column:string;as:'numeric'|'categorical'|'spline';reference?:string;df?:number;perModel?:string[]}[];

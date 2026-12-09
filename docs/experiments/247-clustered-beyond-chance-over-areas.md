@@ -163,7 +163,9 @@ The practitioner, 2026-12-08, offered the choices above:
 1. **Rates:** *"Rate-adjusted Moran's I"*. The widget takes counts and populations directly (Assunção and Reis 1999,
    PySAL's `Moran_Rate`); Rate is unchanged.
 2. **Residuals:** *"Yes, in 0.222"*. Regression gives each row its fitted value and residual, so the Rio case is asked
-   as it was.
+   as it was. Built 2026-12-08 as Regression 0.11.0: residuals needed a measured outcome, so linear regression came
+   with it (the practitioner: *"Add linear regression"*). Gives, set to each row, returns the input with `fitted` and
+   `residual`. Linear regression agrees with statsmodels 0.15.0 OLS on one six-row case; lab parity is owed.
 3. **The name:** open, for the practitioner.
 
 ## What would close it

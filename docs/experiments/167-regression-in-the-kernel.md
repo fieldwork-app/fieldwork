@@ -92,6 +92,15 @@ seven-group variable; the file's other three groupings give 90 to 92 and 20 to 2
 
 The independent laboratory refit is not done: the widget awaits a lab check. WebKit was not run locally.
 
+## Linear regression, 2026-12-08 (0.11.0)
+
+The kernel's IRLS gained the Gaussian family with identity link, which converges in one step to ordinary least squares.
+The residual variance is RSS/(n − p), and intervals and p use Student's t on n − p degrees of freedom, as statsmodels'
+OLS does. On x = 1..6, y = 1, 3, 2, 5, 4, 6 the coefficients, standard error, log-likelihood, a fitted value, an interval
+limit and p agree with statsmodels 0.15.0 to 1e-12 (`kernel/src/glm.rs`, `tests/regression-linear.test.mjs`). Linear
+regression is refused with strata, an offset or non-model errors. Asked for by experiment 247, so that each row's
+residual can be tested for clustering. One six-row case agreeing does not establish parity; check 33 does not cover it.
+
 ## What this does not establish
 
 - That any published adjusted figure will be reproduced. Salmonella's final models came from stepwise selection, which
