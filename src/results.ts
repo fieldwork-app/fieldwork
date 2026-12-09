@@ -109,6 +109,8 @@ export interface ChartSummary {field:'status'|'zone'|'tier'|'count'|'total'|'per
   /** Panels, in the order first met, when the chart is drawn one panel per value of a key column. `temporal` says the
    *  category axis is dates, so it is drawn as time. Experiment 174. */
   panels?:string[]; temporal?:boolean;
+  /** ONE POPULATION PYRAMID PER VALUE of a further column, in the table's order, each bin carrying its `facet` (0.223). */
+  facets?:string[]; facetedBy?:string;
   /** The column a split series was counted by, which its panels or stack are the values of (experiment 210). */ groupedBy?:string;
   /** A panel's meaning, from the table's declared columns, shown beside its name (experiment 172). */
   meanings?:Record<string,string>;
@@ -120,7 +122,7 @@ export interface ChartSummary {field:'status'|'zone'|'tier'|'count'|'total'|'per
   /** EVERY ROW A MARK (experiment 235): dots through time, each subject's range, a heat map, or two numbers against
    *  each other. `bins` is empty where these are drawn. */
   points?:import('./chart-points.js').PointChart&{picks?:string[];pickTitle?:string};
-  bins:{key:string; label:string; count:number; order?:number; panel?:string; missing?:true; lower?:number; upper?:number}[]}
+  bins:{key:string; label:string; count:number; order?:number; panel?:string; facet?:string; missing?:true; lower?:number; upper?:number}[]}
 export interface DisplayValue {
   /** The country outline the study area carries, for context: drawn under everything, never measured against (2026-11-23). */
   contextOutline?:Boundary;

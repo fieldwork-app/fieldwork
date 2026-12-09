@@ -168,6 +168,14 @@ bottom; one group's counts run left and the other's right, and the axis reads as
 column is blank are not drawn, and the subtitle says how many. A column with other than two values is refused, naming
 them. Hagelloch's *Who fell ill?* draws its cases by age and gender this way.
 
+The two sides can also be two columns of a wide file, such as `male` and `female`: choose them together in **Back to
+back, the two groups of**.
+
+**One pyramid per** draws a pyramid for each value of a further column, such as one per census, side by side on the
+same bands and the same scale. **Scale** is **Count**, or **Percent of each pyramid's people**: each bar is a share of
+its own pyramid, both sides together, so a country of 7 million and one of 47 million can be compared by shape. The
+hover shows each bar's count and percent.
+
 ### Several series in one panel: series together
 
 **Draw → Series together** draws the values of one column as series in a single panel, on one scale: one line for each
@@ -318,6 +326,11 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-09 · Pyramids side by side, and a percent scale (0.31.0)
+
+A population pyramid can be drawn once per value of a further column, side by side on the same bands and scale, and on
+a percent scale, each bar a share of its own pyramid's people. A wide file's two columns can be its two sides.
 
 ### 2026-12-08 · The number axis says what the number is (0.30.1)
 

@@ -3,7 +3,14 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.222.0 — In development
+## 0.223.0 — In development
+
+- **Population pyramids side by side.** Chart can draw one population pyramid per value of a further column, such as
+  one per census, side by side on the same age bands and scale. A pyramid's scale can be a percent of its own people,
+  both sides together, so a small population's pyramid compares with a large one's. The two sides can be two columns of
+  a wide file, such as `male` and `female` (Chart 0.31.0).
+
+## 0.222.0 — 2026-12-09
 
 - **Areas tested against their neighbours.** A new step, **Spatial autocorrelation**, asks whether neighbouring areas are
   more alike than chance would make them (Moran's I), and labels each area that sits among neighbours like itself

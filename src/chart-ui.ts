@@ -210,9 +210,18 @@ function chartTableControls(kit:ChartKit,n:WorkflowNode<'chart_output'>):string{
         out+=`<div class="field"><label class="field-label" for="chart-panels-by">${pyramid?'Back to back, the two groups of':'One panel per'}</label>`
           +`<select id="chart-panels-by"><option value="">${pyramid?'Choose a column with two values\u2026':'No panels \u00b7 one chart'}</option>`
           +columns.filter(name=>name!==axis).map(name=>`<option value="${esc(name)}" ${p.panelsBy===name?'selected':''}>${esc(name)}</option>`).join('')
-          +(melt&&!pyramid?`<option value="${esc(melt)}" ${p.panelsBy===melt?'selected':''}>${esc(asColumns(held[melt]??[]))}</option>`:'')
+          +(melt?`<option value="${esc(melt)}" ${p.panelsBy===melt?'selected':''}>${esc(asColumns(held[melt]??[]))}</option>`:'')
           +`</select><small>${pyramid?`Its two values sit left and right of the ${esc(axis)} bands; rows where it is blank are counted and said, not drawn.`
             :`Each value of the column gets its own panel and scale, on one shared ${esc(axis)} axis, so a count and a concentration are never drawn on one scale.`}</small></div>`
+          // ONE PYRAMID PER VALUE OF A FURTHER COLUMN, AND ITS SCALE (0.223): censuses side by side, on counts or percents.
+          +(pyramid?`<div class="field"><label class="field-label" for="chart-pyramids-by">One pyramid per</label>`
+            +`<select id="chart-pyramids-by"><option value="">One pyramid</option>`
+            +columns.filter(name=>name!==axis&&name!==p.panelsBy).map(name=>`<option value="${esc(name)}" ${p.pyramidsBy===name?'selected':''}>${esc(name)}</option>`).join('')
+            +`</select><small>Each value of the column its own pyramid, side by side on the same ${esc(axis)} bands and the same scale.</small></div>`
+            +`<div class="field"><label class="field-label" for="chart-pyramid-scale">Scale</label>`
+            +`<select id="chart-pyramid-scale"><option value="">Count</option>`
+            +`<option value="percent" ${p.pyramidScale==='percent'?'selected':''}>Percent of each pyramid's people</option></select>`
+            +`<small>Percent makes pyramids of different sizes comparable: each bar is a share of its own pyramid, both sides together.</small></div>`:'')
           +(panels.length&&!pyramid
             ?panels.map(panel=>`<div class="field"><label class="field-label" for="chart-panel-mark-${esc(panel)}">Mark for ${esc(panel)}</label>`
               +`<select id="chart-panel-mark-${esc(panel)}" data-panel-mark="${esc(panel)}"><option value="">Automatic</option>`
@@ -266,7 +275,7 @@ export function chartSentence(kit:ChartKit,n:WorkflowNode<'chart_output'>):strin
       +picked+(p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:'')+'.';}
   if(p.figure==='stacked')return `Draws ${source} as stacked bars, one per period, divided by the values the series is split by${marked}${p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:''}.`;
   if(p.figure==='pyramid')return p.panelsBy
-    ?`Draws ${source} as a population pyramid: ${p.keyColumn||'each band'} up the middle, the two groups of ${p.panelsBy} back to back.`
+    ?`Draws ${source} as a population pyramid${p.pyramidsBy?`, one per ${p.pyramidsBy}`:''}: ${p.keyColumn||'each band'} up the middle, the two groups of ${p.panelsBy} back to back${p.pyramidScale==='percent'?`, each bar a percent of its pyramid's people`:''}.`
     :`Draws ${source} as a population pyramid. Name the column whose two groups sit back to back in Configure\u2026`;
   return `Draws ${source} as ${chartRenderer(p)==='vega-lite'&&p.mark==='point'?'dots':chartRenderer(p)==='vega-lite'&&p.mark==='line'?'a line':'bars'}${p.panelsBy?`, one panel per ${p.panelsBy}`:p.panelColumns?.length?`, one panel each for ${p.panelColumns.join(' and ')}`:''}${Object.entries(p.panelLines??{}).map(([c,l])=>`, a dashed line at ${l.value} on ${c}`).join('')}${levelSaid(p,!!(kit.result()?.outputs.find(o=>o.nodeId===n.id) as {chart?:{interval?:unknown}}|undefined)?.chart?.interval)}${trendSaid(p)}${marked}${p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:''}.`;
 }
@@ -326,15 +335,15 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
       // table; everything else is drawn from the chart the run made.
       let chart=drawn?.chart;
       const recount=!curve&&arrivedTable&&!(arrivedTable as {chart?:unknown}).chart
-        &&(draft.keyColumn!==node.params.keyColumn||draft.panelsBy!==node.params.panelsBy
+        &&(draft.keyColumn!==node.params.keyColumn||draft.panelsBy!==node.params.panelsBy||draft.pyramidsBy!==node.params.pyramidsBy
           ||(draft.panelColumns??[]).join('\u0000')!==(node.params.panelColumns??[]).join('\u0000')||!chart);
       if(isPointForm(draft.figure)&&arrivedTable)chart=formChart(arrivedTable,draft.figure,draft.points);
       // LEAVING A ROW FORM: the run's chart is that form's, so the preview is rebuilt from what arrived, a chart made upstream
       // first, as the run will (Copilot's second review of PR #15: Bars previewed the last row form).
       else if(chart?.points&&arrivedTable){const up=arrivedTable as import('./data-table.js').DataTable&{chart?:import('./results.js').ChartSummary;series?:unknown};
         chart=up.series?(await import('./case-series.js')).seriesChart(up.series as Parameters<typeof import('./case-series.js').seriesChart>[0])
-          :up.chart??tableChart(arrivedTable,draft.keyColumn,draft.panelsBy,declaredScales,draft.panelColumns);}
-      else if(recount)chart=tableChart(arrivedTable!,draft.keyColumn,draft.panelsBy,declaredScales,draft.panelColumns);
+          :up.chart??tableChart(arrivedTable,draft.keyColumn,draft.panelsBy,declaredScales,draft.panelColumns,draft.figure==='pyramid'?draft.pyramidsBy:undefined);}
+      else if(recount)chart=tableChart(arrivedTable!,draft.keyColumn,draft.panelsBy,declaredScales,draft.panelColumns,draft.figure==='pyramid'?draft.pyramidsBy:undefined);
       if(!chart){host.innerHTML='<p class="muted">Run the workflow to preview this chart here.</p>';return;}
       if(draft.barOrder&&draft.barOrder!=='category')chart={...chart,barOrder:draft.barOrder};
       if(chartRenderer(draft)==='html'){host.innerHTML=chartMarkup(chart,esc,chartOrientation(draft));return;}
@@ -426,7 +435,10 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
       on('#chart-orientation',el=>{draft.orientation=el.value as 'horizontal'|'vertical';});
       on('#series-orientation',el=>{draft.orientation=el.value as 'horizontal'|'vertical';});
       on('#chart-key-column',el=>{if(el.value)draft.keyColumn=el.value;else delete draft.keyColumn;});
-      on('#chart-panels-by',el=>{if(el.value)draft.panelsBy=el.value;else{delete draft.panelsBy;delete draft.panelMarks;}});
+      on('#chart-panels-by',el=>{if(el.value)draft.panelsBy=el.value;else{delete draft.panelsBy;delete draft.panelMarks;}
+        if(draft.pyramidsBy===draft.panelsBy)delete draft.pyramidsBy;});
+      on('#chart-pyramids-by',el=>{if(el.value)draft.pyramidsBy=el.value;else delete draft.pyramidsBy;});
+      on('#chart-pyramid-scale',el=>{if(el.value==='percent')draft.pyramidScale='percent';else delete draft.pyramidScale;});
       on('[data-panel-mark]',el=>{const marks={...(draft.panelMarks||{})};if(el.value)marks[el.dataset.panelMark!]=el.value as 'bar'|'line';else delete marks[el.dataset.panelMark!];
         if(Object.keys(marks).length)draft.panelMarks=marks;else delete draft.panelMarks;});
       on('[data-panel-column]',el=>{const name=el.dataset.panelColumn!,held=new Set(draft.panelColumns??[]);

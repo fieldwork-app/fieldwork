@@ -727,6 +727,21 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      the practitioner: *"Is it possible to actually produce a table from another by SQL query?"*, then *"Yes as an
      experiment"*, then that it is one of *"multiple options to produce tables for analysis"*). Six questions for the
      practitioner before an admission review; nothing built.
+  12. **0.223, opened 2026-12-09 from main after PR #39 merged, in the practitioner's order** (*"Population pyramids
+     first. Then SQL, exp 248. Then drug resistance focusing on HIV and TB, also for genomic epi worked example, then
+     relate dialog."*):
+     1. **Comparative population pyramids** in the charts example: Kenya 1999 and 2019, Rwanda 1991 and 2022, by age and
+        sex, into census-tables with provenance; Chart draws one pyramid per value of a further column, on a percent
+        scale; the gallery workflow that draws the four.
+     2. **[248](docs/experiments/248-a-table-from-another-by-a-sql-query.md)**, a table from another by a SQL query.
+     3. **Drug resistance, HIV and TB**, from Gemini's research note
+        (docs/research/drug-resistance-mutations-resources-2026-12-09.md), and the genomic epidemiology worked example
+        (item 10) on the same ground: HIV and TB chosen by the practitioner.
+     4. **Relate's dialog** lists a column a step before it makes (Brazil's `pop`) before the workflow has run.
+     - **Closed:** Brazil's satellite workflow, refused live with HTTP 429 on 2026-12-09; the practitioner ran it by hand
+       without the refusal (*"no problem with running it manually"*).
+     - **Experiment 238:** the practitioner said yes to downloading Kraemer's Dryad files (CC0, 7.0 MB), 2026-12-09.
+     - **Experiment 236:** its mockup waits for the practitioner's review on their Mac.
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
 Recorded as said, not yet ordered among themselves; each to be written as an experiment before it is built.

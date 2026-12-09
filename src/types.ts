@@ -864,6 +864,12 @@ export interface ParamsByType {
     /** ONE PANEL PER VALUE of this key column, stacked on a shared x axis, each with its own y scale (experiment 174).
      *  `panelMarks` names a mark per panel; `shade` marks a period across every panel. */
     panelsBy?:string;panelMarks?:Record<string,'bar'|'line'>;
+    /** ONE PYRAMID PER VALUE of this further column, side by side on shared age bands (0.223, the practitioner, 2026-12-09:
+     *  Kenya and Rwanda at two censuses each). Read only with figure 'pyramid'. */
+    pyramidsBy?:string;
+    /** A PYRAMID'S SCALE: counts (the default), or each bar a percent of its own pyramid's people, both sides together, so
+     *  pyramids of different sizes compare (0.223). */
+    pyramidScale?:'count'|'percent';
     /** One period across every panel, unlabelled: what `periods` replaced (2026-12-07). Read as one period with no label. */
     shade?:{from:string;to:string};
     /** PERIODS SHADED BEHIND A DATED CHART, each with the practitioner's label (experiment 244, 2026-12-07): bars, a curve,

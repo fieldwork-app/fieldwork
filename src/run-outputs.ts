@@ -80,7 +80,8 @@ export async function runChartOutput(ctx:StepContext<'chart_output'>):Promise<un
         :isPointForm(node.params.figure)
           ?formChart(arrived as unknown as import('./data-table.js').DataTable,node.params.figure,node.params.points)
         :arrived.chart??tableChart(arrived as unknown as import('./data-table.js').DataTable,
-            node.params.keyColumn,node.params.panelsBy,said,node.params.panelColumns);
+            node.params.keyColumn,node.params.panelsBy,said,node.params.panelColumns,
+            node.params.figure==='pyramid'?node.params.pyramidsBy:undefined);
       // THE ORDER THE PRACTITIONER CHOSE, attached where the node's parameters are known so
       // every renderer downstream reads it off the summary rather than being told separately.
       // `orderBins` ignores it where the categories are a sequence, so an epidemic curve

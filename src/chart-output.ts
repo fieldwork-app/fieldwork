@@ -54,8 +54,8 @@ function onlyColumnLeft(table:DataTable):string|undefined{
   return values.size===1?String([...values][0]):undefined;
 }
 export function tableChart(table:DataTable,keyColumn?:string,panelsBy?:string,
-    said:Record<string,{scale?:Scale;codes?:readonly Code[]}>={},panelColumns?:readonly string[]):ChartSummary{
-  if(panelsBy?.trim())return panelChart(table,keyColumn,panelsBy.trim(),said);
+    said:Record<string,{scale?:Scale;codes?:readonly Code[]}>={},panelColumns?:readonly string[],facetBy?:string):ChartSummary{
+  if(panelsBy?.trim())return panelChart(table,keyColumn,panelsBy.trim(),said,facetBy?.trim()||undefined);
   if(panelColumns?.length)return columnPanelChart(table,keyColumn,panelColumns);
   // A WIDE FILE IS DRAWN A PANEL PER COLUMN (2026-11-30, group C of the pickers): with no panels chosen it drew a bar per
   // melted row, each subject once per column on one scale. Each column its own panel and scale, a bar per subject.
@@ -158,13 +158,17 @@ function intervalChart(table:DataTable,keyColumn?:string):ChartSummary{
 /** The table's own limit, measured (experiment 175): 250,000 points drew in 32 s in Chromium, 100,000 in 10 s. */
 export const PANEL_POINT_LIMIT=250_000;
 function panelChart(table:DataTable,keyColumn:string|undefined,panelsBy:string,
-    said:Record<string,{scale?:Scale;codes?:readonly Code[]}>={}):ChartSummary{
+    said:Record<string,{scale?:Scale;codes?:readonly Code[]}>={},facetBy?:string):ChartSummary{
   if(table.kind!=='data-table')throw new Error('A chart of a table needs a table.');
   const column=keyColumn?.trim()||table.keys.find(key=>key!==panelsBy);
   if(!column)throw new Error('Panels need a key column to run along, besides the one the panels are made from.');
-  for(const name of [column,panelsBy])if(!table.keys.includes(name))
+  for(const name of [column,panelsBy,...(facetBy?[facetBy]:[])])if(!table.keys.includes(name))
     throw new Error(`This table has no "${name}" column. Its columns are ${table.keys.join(', ')}.`);
   if(column===panelsBy)throw new Error(`"${column}" cannot be both the axis and the panels.`);
+  if(facetBy===column||facetBy===panelsBy)throw new Error(`"${facetBy}" cannot be both the pyramids and the ${facetBy===column?'bands':'two sides'}.`);
+  // ONE PYRAMID PER VALUE OF A FURTHER COLUMN (0.223): its value keeps each row apart, in the table's order.
+  const facetOf=(row:DataTable['rows'][number])=>facetBy?row.key[facetBy]??'':'';
+  const facets=facetBy?[...new Set(table.rows.map(facetOf))]:undefined;
   if(!table.rows.length)throw new Error('This table holds no rows, so there is nothing to chart.');
   if(table.rows.length>PANEL_POINT_LIMIT)throw new Error(`Panels draw at most ${PANEL_POINT_LIMIT.toLocaleString('en')} `
     +`points, and this table has ${table.rows.length.toLocaleString('en')}. Select a period first.`);
@@ -174,8 +178,8 @@ function panelChart(table:DataTable,keyColumn:string|undefined,panelsBy:string,
   // county each panel holds a point per year. The other subject keys tell those points apart instead of refusing them,
   // and only where the axis repeats within a panel: a date axis whose dates are each once stays a date axis.
   const repeats=(()=>{const met=new Set<string>();return table.rows.some(row=>{
-    const k=`${row.key[panelsBy]??''}\u0000${row.key[column]??''}`;if(met.has(k))return true;met.add(k);return false;});})();
-  const others=repeats&&panelsBy===table.wide?.measureKey?fileKeyColumns(table).filter(k=>k!==column):[];
+    const k=`${facetOf(row)}\u0000${row.key[panelsBy]??''}\u0000${row.key[column]??''}`;if(met.has(k))return true;met.add(k);return false;});})();
+  const others=repeats&&panelsBy===table.wide?.measureKey?fileKeyColumns(table).filter(k=>k!==column&&k!==facetBy):[];
   // WHAT THE AXIS COLUMN WAS DECLARED TO BE (experiment 211), as for a chart without panels: its declared order, and a
   // code's meaning beside the code.
   const declared=said[column];
@@ -185,11 +189,11 @@ function panelChart(table:DataTable,keyColumn:string|undefined,panelsBy:string,
       label=[meaning(value)?`${value} ${meaning(value)}`:value,...others.map(k=>row.key[k]??'')].filter((v,i)=>i===0||v!=='').join(' · ');
     // Unique within its panel, which is what the renderer needs; two rows on one date in one panel is a repeated key,
     // already a finding of the table, and is refused here rather than drawn as two points on one day.
-    const key=`${panel}\u0000${label}`;
-    if(seen.has(key))throw new Error(`"${label}" appears twice in the ${panel} panel. Each panel needs one row per `
+    const facet=facetOf(row),key=facetBy?`${facet}\u0000${panel}\u0000${label}`:`${panel}\u0000${label}`;
+    if(seen.has(key))throw new Error(`"${label}" appears twice in the ${panel} panel${facetBy?` of ${facet||`${facetBy} blank`}`:''}. Each panel needs one row per `
       +`${column}; the table's findings name the repeat.`);
     seen.add(key);
-    return {key,label,count:row.value??0,panel,...(row.value===null?{missing:true as const}:{})};
+    return {key,label,count:row.value??0,panel,...(facetBy?{facet}:{}),...(row.value===null?{missing:true as const}:{})};
   });
   const labels=bins.map(bin=>bin.label);
   const temporal=orderOf(labels)==='date'&&labels.every(label=>label.length===10);
@@ -204,7 +208,7 @@ function panelChart(table:DataTable,keyColumn:string|undefined,panelsBy:string,
     caption:(panelsBy===table.wide?.measureKey?`${columnTitle(table,column)}, one panel for each of its columns`
       :`${measured(table)} by ${columnTitle(table,column)}, one panel per ${columnTitle(table,panelsBy)}`)
       +(absent?` · ${absent} point${absent===1?'':'s'} with no value, left as gaps`:''),
-    total:table.rows.length,panels,temporal,bins};
+    total:table.rows.length,panels,temporal,bins,...(facets?{facets,facetedBy:facetBy}:{})};
 }
 
 /** COLUMNS AS PANELS (2026-11-15): each named column of numbers its own panel along the key column, one point per row,

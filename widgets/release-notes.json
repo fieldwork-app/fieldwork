@@ -155,12 +155,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.30.1",
-   "released": "2026-12-08",
+   "version": "0.31.0",
+   "released": "2026-12-09",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A bar chart of a table titles its number axis as the table names its number, such as rows, where it has no unit, rather than Value."
+     "kind": "added",
+     "description": "A population pyramid can be drawn once per value of a further column, side by side on the same bands and scale, and on a percent scale: each bar a percent of its own pyramid's people, both sides together. A wide file's two columns, such as male and female, can be the two sides."
     }
    ],
    "breaking": false,
