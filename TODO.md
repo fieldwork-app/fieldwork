@@ -565,7 +565,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      was built below goes out; what was not moves to 0.221. **Moved to 0.221:** spatial statistics, MeSH beside free text and Hagelloch's transmission chains, moved from 0.219; the hybrid
      gallery's datasets outside the worked examples (licences checked, each download asked for), the gallery as a grid of
      snapshots, each opening its figure full size ([244](docs/experiments/244-a-gallery-of-a-projects-figures.md)), and
-     the five gallery examples that need a missing step; disease models (item 8) as before. **0.221 order** (the practitioner, 2026-12-08: *"I would
+     the five gallery examples that need a missing step; disease models (item 8) as before. **0.221 released as it stands** (the practitioner, 2026-12-08: *"Release as it stands"*, after the Planner workbook and the pooling step were built): what was built below goes out; what was not moves to 0.222. **Moved to 0.222:** spatial statistics, MeSH beside free text, Hagelloch's transmission chains, the gallery's datasets and five examples, the disease models (item 8), the dengue niche model, street network against friction surface, Nigeria's microplanning, the malaria worked example, and the pooling step's binomial-normal model and its Data quality flag. **0.221 order** (the practitioner, 2026-12-08: *"I would
      prioritize the Planner Excel stuff and HIV pooling"*): first the Planner workbook, then the pooling step of
      [245](docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md), its admission review before any code; the
      rest of 0.221 after them. **The Planner workbook** ("HI Team Planner.xlsx", 2026-12-07): (a) read as Planner writes
@@ -641,8 +641,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      layering; area; error bars and box plots; histograms and density; advanced calculations; small multiples; bar,
      scatter and line variants; circular. Interactive examples are not counted as gaps; whether any matter is open.
      **0.219, spatial statistics:** neighbours by queen contiguity, the nearest for islands; global Moran's I and local
-     clusters over Rio (item 2 below). **0.221** (moved from 0.220 by the practitioner, 2026-12-07: *"We can move dengue model to next batch also"*): experiment 238, the ecological niche model for urban dengue, written before
-     anything is built (item 8 below). **0.221 (moved from 0.220 by the practitioner, 2026-12-07: *"We can move 238 to next batch"*): Street network against friction surface for immunization microplanning** (the
+     clusters over Rio (item 2 below). **0.222** (moved from 0.220 by the practitioner, 2026-12-07: *"We can move dengue model to next batch also"*; from 0.221 when it was released as it stands, 2026-12-08): experiment 238, the ecological niche model for urban dengue, written before
+     anything is built (item 8 below). **0.222 (moved from 0.220 by the practitioner, 2026-12-07: *"We can move 238 to next batch"*; from 0.221, 2026-12-08): Street network against friction surface for immunization microplanning** (the
      practitioner, 2026-12-06: *"Also potentially we can compare street networks and friction surface in immunization
      microplanning?"*, then *"Perhaps 0.219 and yes as an experiment"*): the same settlements and facilities timed both
      ways, Reachable junctions along the streets and Travel time over ground over the Malaria Atlas Project's walking
@@ -660,9 +660,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      workflow (`src/hagelloch-example.ts`, 2026-11-09) predates the widget (2026-11-14, built for MERS) and draws its
      chains without it. A Transmission chains step on its cases, every existing step kept as lab check 43 holds it;
      its `offspring` checked against the secondary cases Hagelloch counts by hand, and its chains and generations stated.
-  8. **0.221 (moved from 0.220 when it was released as it stands, 2026-12-07), disease models** (*"let's explore our options, go back to experiment"*): experiment 220 reopened with 236
+  8. **0.222 (moved from 0.220 and 0.221 when each was released as it stands, 2026-12-07 and 2026-12-08), disease models** (*"let's explore our options, go back to experiment"*): experiment 220 reopened with 236
      (item 1 below).
-  9. **0.221:** Nigeria's microplanning (item 4 below). **0.221, a malaria worked example** (the practitioner,
+  9. **0.222 (moved from 0.221, 2026-12-08):** Nigeria's microplanning (item 4 below). **0.222, a malaria worked example** (the practitioner,
      2026-12-07: *"Let's line up #1 as a worked example, perhaps 0.221"*): malaria prevalence surveys
      ([Snow and others 2017](https://doi.org/10.7910/DVN/Z29FR0)) with the Anopheles inventory
      ([Kyalo and others 2017](https://doi.org/10.7910/DVN/NQ6CUN)), both CC BY 4.0 by their Dataverse terms, in one
