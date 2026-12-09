@@ -80,8 +80,13 @@ better. For 4 no pooling as it's not a study, unless it is. For 5 yes let's try 
 1. **Two examples:** HIV by province, and TB in the Western Cape.
 2. **The S3 Text, downloaded:** rifampicin resistance is from MTBDRplus or culture DST, not Xpert; an episode with a
    resistant result at any time is a resistant episode. It does not name the file's columns, so 1 as resistant is
-   still a reading of the column, said as one; and what a row is (222,748 rows against 222,735 people and 231,844
-   episodes) is reported, not reconciled.
+   still a reading of the column, said as one.
+   *The three counts, read in the article 2026-12-09:* 10,255 is people with resistant TB out of 222,735 people
+   (abstract); 10,762 is resistant episodes out of 231,844 episodes (results, Table 1), more because 8,947 people
+   had two episodes; 10,318 is the file's rows with `RIF.test` = 1. The file has one row per ID, so it counts people,
+   but 13 more people and 63 more resistant rows than the paper. Its years do not match Table 1 (2008: 58,744 rows
+   against 49,798 episodes), and it keeps 48 locations with fewer than 20 rows, which the paper removed. The gap is
+   reported in the example, not reconciled. Details in the download notes.
 3. **Subdistricts where there are any.** geoBoundaries' third level for South Africa is its 213 local municipalities
    (2020, CC BY 3.0 IGO, OCHA ROSEA and the Municipal Demarcation Board). The Western Cape's City of Cape Town and 24
    local municipalities would be the paper's 25 subdistricts: a reading, to be checked against the layer when the
