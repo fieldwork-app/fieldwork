@@ -147,3 +147,7 @@
 <urn:fieldwork:widget:network_output> a fw:WidgetDefinition; fw:nodeType "network_output"; rdfs:label "Network";
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/network_output.md>;
   fw:defaultFigureSection "Results".
+<urn:fieldwork:widget:one_row_per_value> a fw:WidgetDefinition; fw:nodeType "one_row_per_value"; rdfs:label "One row per value";
+  fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/one_row_per_value.md>.
+<urn:fieldwork:widget:pool_estimates> a fw:WidgetDefinition; fw:nodeType "pool_estimates"; rdfs:label "Pool estimates across studies";
+  fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/pool_estimates.md>.

@@ -1,6 +1,6 @@
 # Rate with a denominator
 
-_Created 2026-11-08 · Updated 2026-12-07_
+_Created 2026-11-08 · Updated 2026-12-08_
 
 **Counts divided by a population at risk, with what the population counts said.** Cases per 100,000 people,
 deaths per 1,000 houses.
@@ -26,6 +26,9 @@ Changing **Records arrive as** disconnects the input, because points and a table
 it first, apply, then connect.
 
 It gives back a table of groups and rates, which **Join a table to the study area** can map and **Chart** can draw.
+
+The table's first column is named after the column you grouped by: grouped by `month`, it is `month`. Banded by
+`age`, it is `age band`. With no grouping, it is `all`.
 
 ## How to use it
 
@@ -63,6 +66,17 @@ South London (deaths per 1,000 people, by sub-district), Brazil (notified cases 
 municipality), and Sierra Leone (cases per 100,000 people by district, over the 2021 census).
 
 ## History
+
+### 2026-12-08 · The column is named after the grouping (0.8.0)
+
+The table's first column was `group` whatever you grouped by. It is now named after the column you grouped by, `age band`
+for bands, and `all` with no grouping. A saved workflow whose next step read `group` reads the new name when opened.
+
+A column named inside a list of settings is renamed too; a label, a note or a value reading group is left as written.
+
+### 2026-12-08 · Per 1 person (0.7.1)
+
+A rate per 1 of a unit says the unit in the singular: tasks per 1 person, not per 1 people.
 
 ### 2026-12-07 · A 95% interval for a proportion (0.7.0)
 

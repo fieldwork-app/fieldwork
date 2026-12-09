@@ -1,6 +1,6 @@
 # Inspector panels against 186's standard
 
-_Created 2026-12-04 · Updated 2026-12-04_
+_Created 2026-12-04 · Updated 2026-12-08_
 
 The practitioner, 2026-12-03: *"The Inspector Panel standardization we conducted earlier did not seem to apply standards
 on all widgets. It put a Configure button but did not change the surface economy of the panel consistently across
@@ -197,6 +197,13 @@ Ordered by use in example repositories, then by type. Panel and Settings are vis
 | Travel time over ground (`travel_over_ground`) | 0 | 768 | 339 | inspector-10 |
 | Travel time band (`travel_time_band`) | 0 | 557 | — | inspector-1 |
 | Nearest pump catchments (`voronoi`) | 0 | 519 | 184 | inspector-9, inspector-10 |
+
+**Correction, 2026-12-08.** The row named Deduplicated records is `deduplicate_records`, not `deduplicate_points`, and
+it met the standard only before a run. After one, Result held two tables of counts and the Review pairs button. The
+practitioner found it on the HI Team Planner's double-entry workflow: *"I noticed that the review entries is on the
+inspector panel itself. Is that our standard?"* It was not. Fixed in Deduplicate records 0.8.0: Result is one line,
+the tables are in the dialog's Preview, and Review pairs is in its Decisions. Other widgets may differ after a run in
+the same way; that is the first limit below, and it was not rechecked.
 
 ## What this does not establish
 

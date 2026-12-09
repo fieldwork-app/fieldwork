@@ -50,3 +50,35 @@ test('a workbook sheet is chosen, read as a table, and named on the step',async(
   expect(source.sheet).toBe('Cases');
   expect(errors).toEqual([]);
 });
+
+/** A WORKBOOK AS MICROSOFT PLANNER EXPORTS IT (2026-12-08): `x:`-prefixed tags, cells with no address, the plan's details
+ *  above an empty row and the header on row 9, dates as numbers in a date format. The dialog says where the header is
+ *  and what is above it, and a date is read as ISO with its time of day. */
+const planner=()=>{
+  const NS='xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+  const c=(v,s=0)=>typeof v==='number'?`<x:c s="${s}" t="n"><x:v>${v}</x:v></x:c>`:`<x:c s="${s}" t="str"><x:v>${v}</x:v></x:c>`;
+  const row=(r,cells)=>`<x:row r="${r}">${cells.join('')}</x:row>`;
+  const sheet=[row(1,[c('Project name'),c('A plan')]),row(2,[c('Exported on'),c(46106.5884,1)]),row(8,[c('')]),
+    row(9,[c('Task number'),c('Name'),c('Start'),c('Effort')]),row(10,[c(1),c('Help desk'),c(45889.625,1),c('1 hour')]),
+    row(11,[c(2),c('Mission'),c(45890,1),c('24 hours')])].join('');
+  return Buffer.from(zipSync({
+    'xl/workbook.xml':strToU8(`<?xml version="1.0"?><x:workbook ${NS}><x:sheets><x:sheet name="Project tasks" sheetId="1" r:id="R1" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" /></x:sheets></x:workbook>`),
+    'xl/_rels/workbook.xml.rels':strToU8('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="R1" Target="/xl/worksheets/sheet1.xml" /></Relationships>'),
+    'xl/styles.xml':strToU8(`<?xml version="1.0"?><x:styleSheet ${NS}><x:numFmts><x:numFmt numFmtId="165" formatCode="[$-en]M/d/yyyy;@" /></x:numFmts><x:cellXfs><x:xf numFmtId="0" /><x:xf numFmtId="165" /></x:cellXfs></x:styleSheet>`),
+    'xl/worksheets/sheet1.xml':strToU8(`<?xml version="1.0"?><x:worksheet ${NS}><x:sheetData>${sheet}</x:sheetData></x:worksheet>`)}));
+};
+
+test('a Planner export: the header on row 9 is found, the rows above it named, and its dates read with their time of day',async({page})=>{
+  const errors=collectPageErrors(page);
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');
+  await page.locator('#node-library [data-add="table_input"]').click();
+  await page.locator('#configure-step').click();
+  await page.locator('#table-file').setInputFiles({name:'planner.xlsx',
+    mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:planner()});
+  await expect(page.locator('#table-workbook')).toContainText('Excel workbook, sheet "Project tasks": 2 rows of 4 columns, the header on row 9, under 2 rows not read as data: Project name, Exported on.');
+  await expect(page.locator('#table-keys')).toContainText('Task number');
+  await expect(page.locator('#table-after')).toContainText('2025-08-20T15:00');
+  await expect(page.locator('#table-after')).toContainText('2025-08-21');
+  expect(errors).toEqual([]);
+});

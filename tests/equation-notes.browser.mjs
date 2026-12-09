@@ -145,8 +145,8 @@ test('a table and a chart describe themselves into Results',async({page})=>{test
   await expect(described(page)).toHaveCount(2);
   const table=described(page).filter({hasText:'Mortality by sub-district'});
   // THE COLUMNS AS THE TABLE SPELLS THEM, in code spans, rather than forced into prose. On this
-  // example that is `group` and a value field that is itself a unit phrase.
-  await expect(table.locator('code')).toContainText(['group','per 1,000 people']);
+  // example that is `sub_district` (Rate 0.8.0 names its key after the grouping) and a value field that is itself a unit phrase.
+  await expect(table.locator('code')).toContainText(['sub_district','per 1,000 people']);
   await expect(table).toContainText('32 rows');
   const chart=described(page).filter({hasText:'ranked'});
   await expect(chart).toContainText('32 bars');

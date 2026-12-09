@@ -118,6 +118,22 @@ export const markLabel=(row:MarkRow,field:string|undefined,x:number,y:number,rad
   return `<text ${at} class="mark-label" font-size="14" stroke="#ffffff" stroke-width="3" `
     +`stroke-linejoin="round" paint-order="stroke" fill="#2b2b2b">${esc(text)}</text>`;
 };
+/** UP TO FIVE MARKS NAMED BESIDE THEMSELVES, from their records' names, outlined so they read over a basemap (the
+ *  practitioner, 2026-11-18, of Oswego: *"Why doesn't the point have a label - church where supper was held?"*). Moved
+ *  out of app.ts 2026-12-08. ONE LABEL PER MARK: a layer given a label column on the Map is named by that column, in
+ *  `markLabel`, and not here too; both drew, a few pixels apart, so each name read smudged. */
+export function fewMarkNames(rows:readonly MarkRow[],project:(c:[number,number])=>[number,number],
+  esc:(v:unknown)=>string,labelField:Record<string,string>={}):string{
+  const marks=rows.filter(r=>Array.isArray(r.coordinates));
+  if(marks.length>5)return '';
+  return marks.map(r=>{
+    if(labelField[r.sourceNodeId||''])return '';
+    const [x,y]=project(r.coordinates as [number,number]);
+    const name=String(r.name??'').trim();
+    if(!name||x<0||x>850)return '';
+    const anchor=x>640?'end':'start',dx=x>640?-10:10;
+    return `<text data-mark-name="" x="${x+dx}" y="${y+5}" text-anchor="${anchor}" font-size="14" font-weight="600" fill="#1f2a24" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${esc(name)}</text>`;}).join('');
+}
 export interface MarkStyle {colour:string; shape:LayerShape; size?:number; sizeBy?:string; colourBy?:string}
 /** COLOUR BY CLASS (2026-11-13). The practitioner, of MERS's hospitals sized by their cases: *"Note some hospitals under
  *  the big circle Samsung Medical Center. This is probably not the best way to display this map. Maybe color keyed to

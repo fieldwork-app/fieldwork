@@ -34,6 +34,10 @@ export function rateSentence(p:import('./types.js').ParamsByType['rate']):string
 /** WHAT CASES BY PERIOD COUNTS, in one sentence (experiment 186). */
 export function seriesSentence(p:import('./types.js').ParamsByType['case_series']):string{
   if(!p.dateField)return 'Name the column holding each case\u2019s date in Configure\u2026';
+  // A SPAN (2026-12-08): each record in every period from its date to its end, said as such.
+  if(p.source==='table'&&p.rowAsCase&&p.endField)return `Counts each record in every ${PERIOD_WORDS[p.period]} from ${p.dateField} to ${p.endField}`
+    +(p.openUntil?`, a blank ${p.endField} running to ${p.openUntil}`:`; a blank ${p.endField} needs the date it runs to`)
+    +(p.caseId?`, each ${p.caseId} once.`:'.');
   return `Counts cases by ${PERIOD_WORDS[p.period]} of ${p.dateField}, a date of ${p.dateKind}`
     +(p.splitBy?`, for each value of ${p.splitBy}`:'')
     +(p.source==='table'?(p.rowAsCase?(p.caseId?`, each ${p.caseId} once.`:', one case per row.'):', each row as many cases as its value.'):p.weightField?`, each record as many cases as its ${p.weightField}.`:', one case per record.');
@@ -84,7 +88,7 @@ function seriesPreview(kit:SeriesRateKit,nodeId:string,d:import('./types.js').Pa
   try{
     series=table
       ?caseSeriesFromTable(table,{dateField:d.dateField,dateKind:d.dateKind,period:d.period,
-        splitBy:d.splitBy??null,rowAsCase:!!d.rowAsCase,caseId:d.caseId??null})
+        splitBy:d.splitBy??null,rowAsCase:!!d.rowAsCase,caseId:d.caseId??null,endField:d.rowAsCase?d.endField??null:null,openUntil:d.openUntil??null})
       :caseSeries(points!,{dateField:d.dateField,dateKind:d.dateKind,period:d.period,
         weightField:d.weightField,splitBy:d.splitBy});
   }catch(error){
@@ -95,7 +99,7 @@ function seriesPreview(kit:SeriesRateKit,nodeId:string,d:import('./types.js').Pa
   const word=PERIOD_WORDS[series.period];
   const n=(v:number)=>v.toLocaleString('en-US');
   return seriesCurve(series,esc)+`<p class="standard-result"><strong>${n(series.total)}</strong> `
-    +`${esc(series.unit??'cases')} in <strong>${n(periods)}</strong> ${esc(word)}${periods===1?'':'s'}`
+    +`${esc(series.endField?`records, each counted in every ${word} from ${series.dateField} to ${series.endField},`:series.unit??'cases')} in <strong>${n(periods)}</strong> ${esc(word)}${periods===1?'':'s'}`
     +(series.firstPeriod&&series.lastPeriod
       ?`, ${esc(series.firstPeriod)} to ${esc(series.lastPeriod)}`:'')
     +'.'+(peak?` The most in one ${esc(word)} is <strong>${n(peak.count)}</strong>, ${esc(peak.label)}.`:'')
@@ -121,16 +125,20 @@ function openSeriesConfig(kit:SeriesRateKit,nodeId:string){
   openConfigDialog<Draft>({
     id:'series-config',widget:'Cases by period',step:node.params.label||kit.title('case_series'),draft:structuredClone(node.params),
     sections:d=>{
-      const pick=(id:string,label:string,key:'dateField'|'weightField'|'splitBy'|'caseId',placeholder:string,optional=false)=>{
+      const pick=(id:string,label:string,key:'dateField'|'weightField'|'splitBy'|'caseId'|'endField',placeholder:string,optional=false)=>{
         const held=String(d[key]??'');
         return `<div class="field"><label class="field-label" for="${id}">${label}</label>`+(columns.length
-          ?`<select id="${id}" data-series="${key}"><option value="">${optional?(key==='splitBy'?'Not split: one count per period':key==='caseId'?'Not named: every row a case':'Not used: one case per record'):'Choose…'}</option>`
+          ?`<select id="${id}" data-series="${key}"><option value="">${optional?(key==='splitBy'?'Not split: one count per period':key==='caseId'?'Not named: every row a case':key==='endField'?'Not used: each record counts on its date only':'Not used: one case per record'):'Choose…'}</option>`
             +columns.map(c=>`<option value="${esc(c)}" ${c===held?'selected':''}>${esc(c)}</option>`).join('')+'</select>'
           :`<input id="${id}" data-series="${key}" maxlength="60" value="${esc(held)}" placeholder="${esc(placeholder)}">`)+'</div>';};
       const settings=`<div class="field"><label class="field-label" for="series-input">Records arrive as</label><select id="series-input">`
         +[['points','points, one per record'],['table','a table, each row a count'],['table-case','a table, each row one case']]
           .map(([v,t])=>`<option value="${v}" ${(d.source==='table'?(d.rowAsCase?'table-case':'table'):'points')===v?'selected':''}>${t}</option>`).join('')+'</select></div>'
         +pick('series-date','Date column','dateField','onset_date')
+        // A RECORD THAT RUNS FOR A WHILE (2026-12-08, staff in post): counted in every period from its date to its end.
+        +(d.rowAsCase?pick('series-end','Each record runs until (optional)','endField','',true):'')
+        +(d.rowAsCase&&d.endField?`<div class="field"><label class="field-label" for="series-open">A blank ${esc(d.endField)} runs to</label>`
+          +`<input id="series-open" type="date" data-series="openUntil" value="${esc(d.openUntil??'')}"></div>`:'')
         +`<div class="field"><label class="field-label" for="series-kind">Which date is it?</label><select id="series-kind" data-series="dateKind">`
         +DATE_KINDS.map(k=>`<option value="${k}" ${d.dateKind===k?'selected':''}>${k}</option>`).join('')+'</select></div>'
         +`<div class="field"><label class="field-label" for="series-period">Period</label><select id="series-period" data-series="period">`
@@ -150,10 +158,12 @@ function openSeriesConfig(kit:SeriesRateKit,nodeId:string){
       root.querySelector<HTMLSelectElement>('#series-input')?.addEventListener('change',e=>{
         const v=(e.target as HTMLSelectElement).value;
         if(v==='table'||v==='table-case'){d.source='table';delete d.weightField;if(v==='table-case')d.rowAsCase=true;else{delete d.rowAsCase;delete d.splitBy;delete d.caseId;}}
-        else{delete d.source;delete d.rowAsCase;delete d.caseId;}redraw();});
+        else{delete d.source;delete d.rowAsCase;delete d.caseId;}
+        if(v!=='table-case'){delete d.endField;delete d.openUntil;}redraw();});
       root.querySelectorAll<HTMLInputElement&HTMLSelectElement>('[data-series]').forEach(el=>el.addEventListener('change',()=>{
-        const key=el.dataset.series as 'dateField'|'weightField'|'dateKind'|'period'|'splitBy'|'caseId',value=el.value.trim();
-        if(key==='weightField'||key==='splitBy'||key==='caseId'){if(value)d[key]=value;else delete d[key];}
+        const key=el.dataset.series as 'dateField'|'weightField'|'dateKind'|'period'|'splitBy'|'caseId'|'endField'|'openUntil',value=el.value.trim();
+        if(key==='weightField'||key==='splitBy'||key==='caseId'||key==='endField'||key==='openUntil'){if(value)d[key]=value;else delete d[key];
+          if(key==='endField'&&!value)delete d.openUntil;}
         else (d as unknown as Record<string,string>)[key]=value;redraw();}));
     },
     apply:d=>{kit.change(w=>{const target=w.nodes.find(x=>x.id===nodeId);if(target?.type!=='case_series')return;const was=target.params.source;target.params=d;

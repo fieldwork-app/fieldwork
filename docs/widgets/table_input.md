@@ -1,6 +1,6 @@
 # Tabular data
 
-_Created 2026-11-02 · Updated 2026-12-06_
+_Created 2026-11-02 · Updated 2026-12-08_
 
 **A source.** It reads a CSV, Excel or Stata file into a table.
 
@@ -32,8 +32,10 @@ runs, so the run's receipt names the columns it took. It can be changed without 
 
 A workbook of several sheets offers **Sheet**: choose the one holding the table, and it is set up as a CSV is. The
 dialog says which sheet it read, and the step keeps it, so a table fetched again reads the same sheet. Cells are read
-as written: a formula gives its saved result, and formatting is ignored, so a date Excel stores as a number stays that
-number. An older `.xls` file needs saving as `.xlsx` or CSV first.
+as written: a formula gives its saved result. A date is read as year-month-day, `2025-08-20`, with its time of day
+where the cell holds one, `2025-08-20T15:00`. When a sheet's header is below a block of details and an empty row, as in
+a Planner export, the dialog says which row the header is on and names the rows above it. An older `.xls` file needs
+saving as `.xlsx` or CSV first.
 
 ## Stata files
 
@@ -149,10 +151,27 @@ demonstration server does not. Without it, export a table from DHIS2's Data Visu
 
 The step reopens on the tab its table came through. A new step opens on the tab last used on this device.
 
+## Countries
+
+**Countries** reads Fieldwork's own country table, with nothing fetched: one row for each name a source gives a
+country, with four columns.
+
+| Column | What it holds |
+| --- | --- |
+| **name** | The country's name as a source writes it. Côte d'Ivoire has two rows, *Côte d'Ivoire* and *Ivory Coast*. |
+| **iso3** | Its ISO 3166-1 alpha-3 code, such as `CIV`. |
+| **iso2** | Its ISO 3166-1 alpha-2 code, such as `CI`. |
+| **named_by** | The sources that write the name so: geoBoundaries, Natural Earth, UN M49. |
+
+To give a column of country names its codes, **Relate** it to this table on **name**, allowing for spelling, and bring
+**iso3** or **iso2**. A misspelt name such as *Domincan Republic* is matched allowing for spelling. A former name such
+as *Burma* is not in the table: Relate lists it as not found, and you can match it to *Myanmar* by hand there. A value
+that is no country, such as *HQ*, is not found either, and you decide whether those rows are dropped or kept.
+
 ## Keys
 
 **A file with more than 12 columns** lists them in a dialog of its own: Key columns shows how many are ticked and which,
-and **Choose key columns…** opens the list, with **Columns to keep** (paste or type names, separated by commas, then
+and **Include these columns…** opens the list, with **Columns to keep** (paste or type names, separated by commas, then
 **Keep these**), **Find a column**, **Untick all** and **Ticked only**. A name the file does not have is said. Read long,
 such a file starts with nothing ticked; a smaller one ticks every column but the value, and lists them inline. Value
 columns, for a wide read, work the same way.
@@ -239,6 +258,27 @@ records says so. The run's record states each edit (`fw:CellEdit`, `fw:RecordAdd
 It does not choose between rows that disagree. The table stays as read until a later step changes it.
 
 ## History
+
+### 2026-12-08 · Include these columns (0.28.1)
+
+The button that opens a long list of key columns reads **Include these columns…**.
+
+Before release, a cell showing a time of day or a duration was found read as a date in 1899, and a formatted empty cell far below a table stopped the read, and one far to its right added empty columns; all are fixed. A short unit ending in s, such as ms, is no longer read as m.
+
+### 2026-12-08 · A number written with its unit (0.28.0)
+
+A column whose cells write a number and a unit, `4 hours` or `1 hour`, has that unit proposed in **Describe columns**,
+not yet accepted. Once you accept it, the column holds numbers in that unit, and the cells stay as written. A value in
+another unit, `3 hours` in a column of days, is not read and not converted: **Data quality** names it.
+
+### 2026-12-08 · A workbook as Planner exports it, and its dates (0.28.0)
+
+A workbook exported from Microsoft Planner read as nothing: its tags carry a prefix, its cells no address, and its
+header is on row 9 under the plan's details and an empty row. It is read now, and the dialog names the rows above the
+header. A number in a date format is read as a date, `2025-08-20`, with its time of day where the cell holds one,
+`2025-08-20T15:00`, even where Excel shows the date only.
+
+**Countries**, a new tab, reads the world's countries as a table: each name a source gives a country, with both ISO codes.
 
 ### 2026-12-06 · One kind of edit at a time (0.27.1)
 

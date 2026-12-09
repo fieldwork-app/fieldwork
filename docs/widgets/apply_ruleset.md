@@ -1,6 +1,6 @@
 # Apply ruleset
 
-_Created 2026-11-08 · Updated 2026-12-05_
+_Created 2026-11-08 · Updated 2026-12-08_
 
 **Rules over records.** Each rule says *if* some conditions hold *then* a record gets a category, such as a band, or a
 new value computed from its columns. The rules are written in the step's dialog, or read from a published ruleset.
@@ -12,8 +12,8 @@ rule matched keeps no conclusion, and the run says how many.
 
 ## What you connect
 
-**Records**: a table, points or polygons. Choose which under *Records arrive as*, in **Configure…**, then the step that
-feeds it under *Inputs*. A table imported **wide**, one row per subject and a column per variable,
+**Records**: a table, points or polygons. Connect them to the step's records port on the canvas; what you connect sets
+which. Where a published ruleset is chosen, it takes the records it declares. A table imported **wide**, one row per subject and a column per variable,
 is read that way: one record per subject, its columns as the file named them. It gives back the same records with the
 new columns.
 
@@ -77,7 +77,8 @@ threshold can be changed without rewriting a rule.
 under *Records and columns*. **A date** is written year-month-day; one date minus another gives **days**, said as the new
 column's unit: a serial interval, or the days from onset to report. A date is not added to, multiplied, or compared with
 a number, and a day that does not exist, such as 1861-02-30, is reported unreadable rather than moved into March. A file that stores counts as text, "34", offers them as a category: say they are a number, and
-the text is reported unreadable at the run, where **Data quality** can read it as numbers.
+the text is reported unreadable at the run. The step's warning, and **Data quality** on the step the records come
+from, offer **Read N values as numbers**. The file is not changed, and Undo takes it back.
 
 **A date and time.** A column can be read as a date and time, written `1940-04-19T00:30`. Where a line list writes the
 date and the time apart, and not in that form, a rule puts them together: choose **a date and time** as the
@@ -89,6 +90,24 @@ record gets no date and time, and the step says which record and what it saw, su
 time`. Times have no time zone: they are the record's local times, as written. One date and time minus another names
 its unit, **days, hours or minutes**. A date is not taken from a
 date and time, which would read the date as midnight.
+
+**A part of a date.** Choose **a part of a date** as the conclusion, name the new column, then choose the part and the
+date column it comes from:
+
+| Part | `2021-01-02` gives |
+| --- | --- |
+| epi week | 53 |
+| epi year | 2020 |
+| month number | 1 |
+| month name | January |
+| weekday number | 6 |
+| weekday name | Saturday |
+
+Epi weeks follow the MMWR calendar. A week runs Sunday to Saturday, and it belongs to the year its Wednesday falls in.
+So 2 January 2021 is in week 53 of 2020. Weekdays are numbered 1 for Monday to 7 for Sunday, as in **Cases by
+period**. A number comes out as a number, with its unit: week, year, month or weekday. A name is a category, so a later
+rule can ask whether the weekday is Saturday. A record with no date gets no part, and the step names the date it
+lacked.
 
 **Units.** Each column the rules read states its unit, under *Records and columns*. A setting compared with a
 column must be in the column's unit, and a sum or difference must be of two columns in the same unit; either is refused
@@ -380,6 +399,33 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 
 ## History
+
+### 2026-12-08 · Read numbers written as text, from the warning (0.22.1)
+
+Where a run could not read numbers written as text, its warning offers **Read N values as numbers**, as **Data
+quality** does on the step the records come from.
+
+### 2026-12-08 · Fixes from the audit (0.22.0)
+
+Rules that look for words can be applied without an otherwise. A column a rule computes, or the number of a part of a
+date, offers **is more than** and the other number comparisons. A setting can be a value in a computed rule. A rule
+writing a date and time or a part of a date stays when its last condition is removed, and its column needs a name of its
+own. A published ruleset shows its otherwise with its rules, and a copy keeps it.
+
+### 2026-12-08 · The records follow what is connected (0.21.0)
+
+A new step has its records port. Points, a table or polygons connected to it set what the records are; **Records arrive
+as** is no longer asked in the rules dialog, which says what arrives and from which step. Where the kind changes, a
+step after it that cannot take the new output is disconnected.
+
+### 2026-12-08 · Parts of a date (0.20.0)
+
+A rule writes a date's epi week, epi year, month or weekday as a new column. Epi weeks follow the MMWR calendar.
+
+### 2026-12-08 · A number written with its unit (0.19.2)
+
+A rule reads `4 hours` as 4 in a column whose unit, hours, was accepted in **Describe columns**. A value in another unit
+stays unreadable.
 
 ### 2026-12-04 · No empty Inputs heading (0.19.1)
 

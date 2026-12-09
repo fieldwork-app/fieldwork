@@ -36,11 +36,11 @@ test('an interval is for a proportion: asked of a ratio, it is refused',()=>{
 
 test('with an interval the table is one row per group and statistic, its interval declared; without, as it was',()=>{
   const t=rateTable(computeRate(records,options()));
-  assert.deepEqual(t.keys,['group','statistic']);
+  assert.deepEqual(t.keys,['study','statistic']);
   assert.deepEqual(t.interval,{column:'statistic',estimate:'per 100 people',lower:'lower 95%',upper:'upper 95%',level:95,ratio:false});
-  assert.deepEqual(t.rows.filter(r=>r.key.group==='A').map(r=>r.key.statistic),['per 100 people','lower 95%','upper 95%']);
+  assert.deepEqual(t.rows.filter(r=>r.key.study==='A').map(r=>r.key.statistic),['per 100 people','lower 95%','upper 95%']);
   const plain=rateTable(computeRate(records,options({interval:undefined})));
-  assert.deepEqual(plain.keys,['group']);assert.equal(plain.interval,undefined);
+  assert.deepEqual(plain.keys,['study']);assert.equal(plain.interval,undefined);
 });
 
 test('its chart draws each estimate with its interval, and its receipt records the limits and the method',()=>{

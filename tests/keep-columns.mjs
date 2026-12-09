@@ -20,5 +20,5 @@ export async function keepColumns(page,prefix,names){
     await box.setChecked(names.includes(name));
   }
 }
-/** The key columns are offered, inline or behind Choose key columns. */
+/** The key columns are offered, inline or behind Include these columns. */
 export const columnsOffered=page=>expect(page.locator('#table-keys-choose:visible, #table-keys:visible').first()).toBeVisible();

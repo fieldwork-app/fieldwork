@@ -192,8 +192,8 @@ test('Rate: a denominator of zero gives no rate and says so, rather than a refus
   const t=T(['district,measure,value','North,cases,4','North,population,0','South,cases,5','South,population,200'],['district','measure'],'value');
   const {rows}=await one(t,'value','rate',{label:'Rate',source:'table',tableForm:'long',measureKey:'measure',numeratorField:'cases',denominatorField:'population',
     groupBy:'district',denominatorUnit:'people',rateKind:'proportion',multiplier:100,minimumDenominator:20,numeratorPeriod:'2026',denominatorVintage:'2026'},'records');
-  assert.equal(rows.find(r=>r.key.group==='North').value,null);
-  assert.equal(rows.find(r=>r.key.group==='South').value,2.5);
+  assert.equal(rows.find(r=>r.key.district==='North').value,null);
+  assert.equal(rows.find(r=>r.key.district==='South').value,2.5);
 });
 
 test('Deduplicate records: two rows blank in a compared column wait for a person rather than being merged',async()=>{

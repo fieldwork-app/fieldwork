@@ -1,5 +1,5 @@
 import {escapeHtml} from './html-escape.js';
-import {outlineDrawing} from './outline-style.js';
+import {outlineDrawing,areaBorderWidth} from './outline-style.js';
 import {LINE_COLOURS,arrowIconSvg,endBearing,marksDirection} from './map-lines.js';
 import {proportionalRadius,layerRanks,colouredClasses,MERGED_MARKS_FROM,recordAttributesHtml,observationRadius} from './point-layers.js';
 import {RASTER_POINT_COLOURS} from './raster-panels.js';
@@ -161,6 +161,8 @@ export interface MapLayers {
   contextOutline?:{type:string;coordinates:unknown};
   /** How that outline is drawn (0.216). */
   outlineStyle?:import('./outline-style.js').OutlineStyle;
+  /** The borders between areas (2026-12-08), as `polygonSvg` draws them. */
+  areaBorders?:import('./outline-style.js').AreaBorders;
   /** A raster, drawn UNDER the study area: it is the most ground-like thing a map carries.
    *  Arrives as a layer rather than as a mode, so a map showing streets and facilities can
    *  show the population they are to be read against. */
@@ -336,10 +338,13 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
     if(!hiddenPort('country-outline')){country.addTo(map);all.addLayer(country);}
     place('country-outline','Country outline',country);
   }
+  const shading=polygonShading(options.classifyOver??p.features);
   if(layers.boundary){
     // Canvas for the same reason the streets use it: a published boundary can be tens of
     // thousands of vertices, and an SVG path that long is seconds of paint on every redraw.
-    const area=L.geoJSON(layers.boundary as never,{renderer:canvasRenderer(),interactive:false,style:{color:'#176b59',weight:2,fillColor:'#dbe8d6',fillOpacity:.25}} as L.GeoJSONOptions);
+    // UNDER PARTS THAT CARRY VALUES OR CLASSES, AN OUTLINE (2026-12-08), as `polygonSvg` draws it: a no-value part is the
+    // neutral at a low opacity, and over the area's wash it read as light green.
+    const area=L.geoJSON(layers.boundary as never,{renderer:canvasRenderer(),interactive:false,style:{color:'#176b59',weight:areaBorderWidth(layers.areaBorders,2),fillColor:'#dbe8d6',fillOpacity:shading.classed||shading.grouped?0:.25}} as L.GeoJSONOptions);
     if(!hiddenPort('area')){area.addTo(map);all.addLayer(area);}
     place('area','Study area',area);
   }
@@ -350,7 +355,6 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
   // the practitioner, 2026-10-26: "when I shift to Interactive, the choropleth loses its shades."
   // Both renderers now read the same `classifyValues`, because a figure whose meaning depends on
   // which renderer drew it is two different figures.
-  const shading=polygonShading(options.classifyOver??p.features);
   const {grouped}=shading;
   // FRAMES SHARE ONE KEY. Classes come from every value in every frame, so a part darker in one frame
   // than another really is higher; classes recomputed per frame would hide the trend. Experiment 168.
@@ -390,7 +394,7 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
     const fillOpacity=shaded?(at===null?.18:.78):hue?.55:band?BAND_OPACITY:.2;
     // A RING, outline only, where the polygon stands for one place: a cluster at one house (2026-11-15).
     const layer=L.geoJSON(f.geometry,{style:f.ring?{color:f.ring==='secondary'?RING_BLUE:RING_RED,weight:3.5,fillColor,fillOpacity:0}
-      :{color:shaded?FIGURE_ROLE.quietInk:hue??'#39779e',weight:1,fillColor,fillOpacity}});
+      :{color:shaded?FIGURE_ROLE.quietInk:hue??'#39779e',weight:areaBorderWidth(layers.areaBorders,1),fillColor,fillOpacity}});
     // THE VALUE THE SHADE ENCODES, in the popup. A choropleth whose popup names only the polygon
     // leaves a reader with a colour and no number, and reading a value off a five-class ramp is
     // exactly what a legend cannot do. The practitioner, 2026-10-26.

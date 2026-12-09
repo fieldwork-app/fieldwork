@@ -1,6 +1,6 @@
 # Deduplicate records
 
-_Created 2026-10-21 · Updated 2026-12-07_
+_Created 2026-10-21 · Updated 2026-12-08_
 
 **A comparison.** It finds records that are the same thing entered more than once: rows of one table, such as the
 works a literature search returns, or points from two or more sources that are the same place. It merges the pairs
@@ -52,11 +52,15 @@ nothing to compare with, so two is the floor rather than the shape; use **Add po
 ## How to use it
 
 The step's panel holds its **Label**, its **Inputs**, one sentence saying what it compares, and **Configure…**. After a
-run, **Result** says what it found: the pairs counted, the records merged away, and **Review pairs** where some wait
-for you. Under that, **Manual**, **Evidence** and **Version**, then **Duplicate** and **Remove**.
+run, **Result** says in one line how many records came in, were merged away and came out, and how many pairs wait for
+your review. Under that, **Manual**, **Evidence** and **Version**, then **Duplicate** and **Remove**.
 
 **Configure…** opens the step's dialog, where every setting is. **The records are** chooses *Points, in two or more
-sources* or *Rows of one table*; the settings below follow it. Nothing changes the workflow until **Apply**.
+sources* or *Rows of one table*; the settings below follow it. After a run, **Preview** shows the last run in two
+tables: the pairs considered, compared, matched, in review, awaiting you and not a match, each as a share of all pairs
+and of the pairs compared; and the records that came in, were merged away and came out. **Decisions** holds
+**Review pairs**. Settings change only when you choose **Apply**; a decision about a pair is kept as you make it, so
+**Cancel** does not undo it.
 
 To match the names of one table to another's, such as a line list's districts to the boundaries', use **Relate a
 column from another table** and allow for spelling there.
@@ -81,7 +85,8 @@ with a generous *compare pairs within*, read the distances on the pairs it offer
 
 ### Deciding a pair
 
-Select the widget and choose **Review pairs**. The dialog shows one pair at a time, with:
+Select the widget, choose **Configure…**, then **Review pairs** under **Decisions**. The dialog shows one pair at a
+time, with:
 
 - **Both records side by side**, each under the name of the source it came from.
 - **Every attribute either record carries**, lined up in one table, with the fields that agree
@@ -124,6 +129,13 @@ similarity. A figure that reports a deduplicated count can therefore say what pr
   only way to know is to look at the pairs it offers.
 
 ## History
+
+### 2026-12-08 · The run's tables and the review in the dialog (0.8.0)
+
+The Inspector's **Result** held two tables of counts and the **Review pairs** button, where every other step shows one
+line. Result is now one line: the records that came in, were merged away and came out, and the pairs that wait for
+you. The tables are in the dialog's **Preview** and **Review pairs** in its **Decisions**. A decision is kept as it
+is made, so **Cancel** does not undo it and **Apply** keeps it, and the count of pairs waiting falls as you decide.
 
 ### 2026-12-06 · Only the settings its form reads (0.7.0)
 

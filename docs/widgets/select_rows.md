@@ -1,6 +1,6 @@
 # Select rows by value
 
-_Created 2026-10-26 · Updated 2026-12-05_
+_Created 2026-10-26 · Updated 2026-12-08_
 
 **A selection.** It keeps the rows whose chosen column holds one of the values you name, in the
 order you name them, and drops the rest.
@@ -41,6 +41,7 @@ and ask first if you changed something.
 | --- | --- |
 | **Key column to choose by** | Which column the values belong to. |
 | **Keep** | **The values I tick**, **Every value except those I tick**, or **A range of dates** (or numbers). The range is offered only when every value in the column is a date, or every one a number. |
+| **Each cell lists several values, separated by** | Optional. For a column whose cells hold a list, such as `Ana, Ben` for a task with two people, type the character between the values. Each value is then offered on its own, and a row is kept when any value in its cell is one you tick. Leave it empty when each cell holds one value. |
 | **Values to keep** | Ticked from the values on offer, or typed one per line. A list of more than 12 can be searched, and **Ticked only** shows what you have kept. |
 | **From** and **To** | The range. Both ends are kept; leave one empty to run from the start or to the end. |
 
@@ -76,6 +77,12 @@ It will not change what the rows mean. The unit, the value field and the key col
 table's, and they come back as they went in.
 
 ## History
+
+### 2026-12-08 · Cells that list several values (0.7.0)
+
+A column whose cells each list several values, with a separator between them, can be chosen by one of those values: give the separator, and ticking one person keeps every row that names them, alone or with others.
+
+A range ending on a day now includes a date and time on that day.
 
 ### 2026-12-04 · Run and view this table, first in Result (0.6.1)
 

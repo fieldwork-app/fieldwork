@@ -10,14 +10,14 @@ import {openWalkthrough} from './table-walkthrough.js';
 import {selectWalkthrough} from './table-walkthroughs.js';
 import {openConfigDialog} from './config-dialog.js';
 import {dataTableMarkup,wireTablePages} from './data-table-ui.js';
-import {selectRows,selectRange,orderOf,rangeSentence,type SelectResult} from './select-rows.js';
+import {selectRows,selectRange,orderOf,rangeSentence,cellValues,type SelectResult} from './select-rows.js';
 
 type SelectParams=ParamsByType['select_rows'];
-export interface SelectDraft {keyColumn:string; values:string[]; mode:'values'|'leave-out'|'range'; range:{from:string;to:string}}
+export interface SelectDraft {keyColumn:string; values:string[]; mode:'values'|'leave-out'|'range'; range:{from:string;to:string}; separator:string}
 
 export function selectDraftOf(p:SelectParams):SelectDraft{
   return {keyColumn:p.keyColumn,values:[...p.values],mode:p.range?'range':p.leaveOut?'leave-out':'values',
-    range:{from:p.range?.from??'',to:p.range?.to??''}};
+    range:{from:p.range?.from??'',to:p.range?.to??''},separator:p.separator??''};
 }
 
 /** What Apply writes. The ticked values are kept when a range is chosen, so going back to the list loses nothing. */
@@ -26,6 +26,8 @@ export function applySelectDraft(p:SelectParams,draft:SelectDraft):void{
   p.values=draft.values.map(v=>v.trim()).filter(Boolean);
   if(draft.mode==='range'){p.range={from:draft.range.from.trim(),to:draft.range.to.trim()};delete p.leaveOut;}
   else{delete p.range;if(draft.mode==='leave-out')p.leaveOut=true;else delete p.leaveOut;}
+  // The separator is kept with a range too, like the ticked values, so going back to the list loses nothing.
+  if(draft.separator.trim())p.separator=draft.separator.trim();else delete p.separator;
 }
 
 /** THE INSPECTOR'S ONE SENTENCE: what the step will keep, with its settings as they are. */
@@ -37,6 +39,8 @@ export function selectSentence(p:SelectParams):string{
   const named=p.values.filter(Boolean);
   if(!named.length)return `Choose the values of ${p.keyColumn} to ${p.leaveOut?'leave out':'keep'}, in Configure…`;
   const list=named.length>6?`${named.slice(0,6).join(', ')} and ${named.length-6} more`:named.join(', ');
+  if(p.separator)return p.leaveOut?`Keeps every row except those whose ${p.keyColumn} lists ${list}.`
+    :`Keeps the rows whose ${p.keyColumn} lists ${list}${named.length>1?', in that order':''}.`;
   return p.leaveOut?`Keeps every row except those whose ${p.keyColumn} is ${list}.`
     :`Keeps the rows whose ${p.keyColumn} is ${list}${named.length>1?', in that order':''}.`;
 }
@@ -44,7 +48,7 @@ export function selectSentence(p:SelectParams):string{
 /** What the draft would keep of the table, or why it cannot. */
 function selection(table:DataTable,draft:SelectDraft):SelectResult|{refusal:string}{
   try{return draft.mode==='range'?selectRange(table,draft.keyColumn,draft.range.from,draft.range.to)
-    :selectRows(table,draft.keyColumn,draft.values,draft.mode==='leave-out');}
+    :selectRows(table,draft.keyColumn,draft.values,draft.mode==='leave-out',draft.separator.trim());}
   catch(error){return {refusal:error instanceof Error?error.message:String(error)};}
 }
 
@@ -78,7 +82,9 @@ export function openSelectConfig(view:SelectConfigView,esc:Escape):void{
   openConfigDialog<SelectDraft>({
     id:'select-config',widget:'Select rows by value',step:view.step,draft:view.initial,
     sections:draft=>{
-      const held=shape[draft.keyColumn]??[],order=orderOf(held);
+      // A cell listing several values offers each one on its own.
+      const cells=shape[draft.keyColumn]??[],order=orderOf(cells);
+      const held=draft.separator.trim()&&draft.mode!=='range'?[...new Set(cells.flatMap(c=>cellValues(c,draft.separator.trim())))]:cells;
       // The column is known but its values are not: a table whose rows are not on this device yet.
       const unseen=!held.length&&!!draft.keyColumn&&draft.keyColumn in shape;
       const rangeOffered=!!order||unseen||draft.mode==='range';
@@ -101,6 +107,10 @@ export function openSelectConfig(view:SelectConfigView,esc:Escape):void{
           +(rangeOffered?`<option value="range"${draft.mode==='range'?' selected':''}>A range of `
             +`${order==='date'?'dates':order==='number'?'numbers':'dates or numbers'}</option>`:'')
           +'</select></div>';
+        if(draft.mode!=='range')settings+=`<div class="field"><label class="field-label" for="select-separator">`
+          +'Each cell lists several values, separated by (optional)</label>'
+          +`<input id="select-separator" type="text" size="4" value="${esc(draft.separator)}" placeholder="for example ,">`
+          +'<p class="description">A row is kept when any value in its cell is one you tick. Leave it empty when each cell holds one value.</p></div>';
         if(draft.mode==='range'){
           const sorted=held.filter(Boolean).sort(order==='number'?(a,b)=>Number(a)-Number(b):undefined);
           const kind=!order?'text':order==='number'?'number':sorted.every(v=>v.length===10)?'date':'text';
@@ -158,6 +168,8 @@ export function openSelectConfig(view:SelectConfigView,esc:Escape):void{
         if(column!==draft.keyColumn){draft.keyColumn=column;draft.values=[];draft.range={from:'',to:''};
           if(draft.mode==='range'&&!orderOf(shape[column]??[])&&(shape[column]??[]).length)draft.mode='values';}
         filterText='';tickedOnly=false;redraw();});
+      root.querySelector<HTMLInputElement>('#select-separator')?.addEventListener('change',e=>{
+        draft.separator=(e.target as HTMLInputElement).value;filterText='';tickedOnly=false;redraw();});
       root.querySelector<HTMLSelectElement>('#select-mode')?.addEventListener('change',e=>{
         draft.mode=(e.target as HTMLSelectElement).value as SelectDraft['mode'];redraw();});
       root.querySelectorAll<HTMLInputElement>('[data-select-range]').forEach(el=>el.addEventListener('change',()=>{

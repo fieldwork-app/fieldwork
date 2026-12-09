@@ -3,7 +3,73 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.220.0 — In development
+## 0.221.0 — In development
+
+- **Fixes from the review of 0.221.** An Excel time of day or duration is read as a time, not a date in 1899, and a
+  formatted empty cell far below a table no longer stops the read, nor one far to its right adds empty columns. A range ending on a day keeps that day's dates and
+  times. A long span in Cases by period stops at its record, and by the hour a blank end needs a time. `5 ms` is not read
+  as metres. Rate's new column name reaches settings in a list and leaves labels alone.
+- **Proportions pooled across studies.** A new step, **Pool estimates across studies**, pools each study's events out
+  of its total into one proportion, with random effects on the logit scale. It gives each study's weight, the pooled
+  interval, a prediction interval from three studies, I² and Cochran's Q, and pools each group on its own when a column
+  is chosen (Pool estimates across studies 0.1.0).
+- **A Planner export is read, and Excel dates keep their time of day.** A workbook exported from Microsoft Planner read
+  as nothing; its tasks are read now, with the header found on row 9 and the plan's details above it named. A date in
+  any workbook is read as `2025-08-20`, or `2025-08-20T15:00` where the cell holds a time, rather than as Excel's
+  number for it (Tabular data 0.28.0, Point data 0.22.0).
+- **Staff in post each month.** Cases by period counts a record in every period it spans, from its date to an end
+  column, a blank end running to a date you state. A staff list then gives the staff in post each month, the
+  denominator for a team's work as people leave (Cases by period 0.12.0).
+- **One person's rows, where a cell lists several people.** Select rows reads a cell such as `Ana, Ben` as two values
+  when told the separator, so ticking one person keeps every task assigned to them, alone or with others (Select rows
+  by value 0.7.0).
+- **Country names and codes.** Tabular data's new **Countries** tab reads the world's countries as a table: each
+  name a source gives a country, with its ISO 3166-1 alpha-3 and alpha-2 codes. Relate a column of country names to it,
+  allowing for spelling, to bring each name's codes (Tabular data 0.28.0).
+- **A name not found, matched by hand.** Relate, allowing for spelling, lets you match a name no spelling comes
+  close to, such as Burma, to a value of the second table, such as Myanmar (Relate 0.17.0).
+- **An area with no value is not green.** Under areas shaded by value, the study area is drawn as an outline, so a
+  country with no value reads as no data (Map 0.55.3).
+- **A number written with its unit.** A column of `4 hours` and `1 hour` has its unit proposed in Describe columns.
+  Accepted, the column is totalled and read by rules as hours; a value in another unit, such as `3 hours` in a column of
+  days, is named in Data quality and never converted (Tabular data 0.28.0, Total within groups 0.10.0, Apply ruleset
+  0.19.2).
+- **Several columns from one match.** Relate's **And also bring** brings more of the second table's columns from the
+  same matched row, so a country's iso3 and iso2 come in one step (Relate 0.18.0).
+- **An imported workflow is fitted at its own sizes.** Where it shares a step's id with the workflow it replaces, the
+  canvas waits for its steps to be measured rather than fitting on the old ones.
+- **Rate's column is named after the grouping.** Grouped by month, the rate table's column is `month`, not `group`;
+  `age band` for bands and `all` with no grouping. Saved workflows read the new name (Rate 0.8.0).
+- **Numbers written as text, read from the warning.** Where Apply ruleset could not read "3" as a number, its warning
+  offers **Read N values as numbers**, as Data quality does on the step the records come from (Apply ruleset 0.22.1).
+- **Include these columns.** In Tabular data, the button that opens a long list of key columns no longer says
+  "key", which read as a primary or secondary key (Tabular data 0.28.1).
+- **Apply ruleset's audit, fixed.** The eleven findings of the audit of 2026-12-08, each with a test that failed first:
+  word rules apply without an otherwise, a computed column is compared as a number, a setting can be a value in a sum,
+  a published ruleset shows and keeps its otherwise, and the engine's date, polygon and JSON checks (Apply ruleset 0.22.0).
+- **Apply ruleset's records follow what is connected.** A new step has its records port; points, a table or polygons
+  connected to it set what the records are, and the rules dialog says so rather than asking (Apply ruleset 0.21.0).
+- **Epi weeks, months and weekdays as columns.** A rule writes a part of a date as a new column: its epi week and epi
+  year by the MMWR calendar, so 2 January 2021 is in week 53 of 2020, or its month or weekday as a number or a name
+  (Apply ruleset 0.20.0).
+- **One row for each person a cell lists.** A new step, **One row per value**, copies each row once for each value a
+  column lists, such as the people a task is assigned to or the authors of a paper, separated as you say. Each copy has
+  a **share** of the row, so a total of shares counts each row once (One row per value 0.1.0, experiment 246).
+- **Boundaries from a GeoPackage.** Polygon layer reads a GeoPackage's polygon and multipolygon layers, as it reads a
+  GeoJSON file. Where the file holds several, **Which layer** chooses; a layer in a WGS84 UTM zone is converted to
+  longitude and latitude (Polygon layer 0.9.0).
+- **The thickness of boundaries.** A Map sets the thickness of the study area's outline and the borders between
+  polygons, from very thin, so small countries on a world map show their colour, to thick (Map 0.56.0).
+- **The review is in the dialog.** Deduplicate records says its result in one line; the run's tables and **Review
+  pairs** are in **Configure…**, as every step's decisions are (Deduplicate records 0.8.0).
+- **One label per mark.** A point given a label column is named once, not twice a few pixels apart (Map 0.56.1).
+- **One row per group.** A total by one column declares that column the key of its rows, so a total related to
+  another table is shown one row per group, not spread by how each name matched (Total within groups 0.10.0).
+- **Per 1 person.** A rate per 1 of a unit says the unit in the singular (Rate 0.7.1).
+- **Axes say what is there.** A count by a column is titled as the table names it, such as *rows*, not *Value*
+  (Chart 0.30.1); a date of unstated kind is named by its column, such as *Start, by month* (Cases by period 0.12.0).
+
+## 0.220.0 — 2026-12-08
 
 - **Found in review of 0.220, before release.** A proportion without a reportable rate was drawn at zero on an interval
   chart and pulled its mean line down; it is now left off and counted (Rate 0.7.0). PubMed is asked for no more than

@@ -34,6 +34,9 @@ export interface TableFinding {
   column?:string;
   /** What the file holds there, as it was written. */
   value?:string;
+  /** THE UNIT A VALUE IS WRITTEN IN, where it is not the column's declared unit (2026-12-08): read as unreadable, and
+   *  said as a value in another unit rather than as one that is not a number. */
+  unit?:string;
   text:string;
 }
 export interface DataTable {
@@ -109,6 +112,64 @@ export interface TableSelection {keys:string[]; valueField:string; unit?:string;
   valueAs?:string;
   primaryKey?:string[]; secondaryKeys?:string[]}
 
+/** A NUMBER WRITTEN WITH ITS UNIT, "4 hours" (2026-12-08, a team planner's Effort and Duration).
+ *
+ *  A plain number is read as it stands. A number followed by a word is read where the word is the declared unit, in the
+ *  singular or the plural and in any capitals ("1 hour", "4 Hours" in hours); in another unit it is not read, and its
+ *  unit is said. Nothing is converted: "3 hours" in a column of days is not an eighth of a day here, because what a day
+ *  of work is (8 hours? 24?) is not something the cell says. */
+const UNIT_CELL=/^\s*(-?\d+(?:\.\d+)?)\s*([A-Za-z][A-Za-z]*)\.?\s*$/;
+/** Singular and plural taken together: a trailing s is dropped from a word of three letters or more, so "hours" is "hour"
+ *  but "ms" stays ms, not m (Gemini's review of PR #38, 2026-12-08). */
+const foldUnit=(word:string)=>{const w=word.toLowerCase();return w.length>2?w.replace(/s$/,''):w;};
+export function unitNumber(cell:string,unit?:string):{value:number|null;unit?:string}{
+  const text=String(cell??'').trim();
+  if(text==='')return {value:null};
+  if(Number.isFinite(Number(text)))return {value:Number(text)};
+  const m=UNIT_CELL.exec(text);
+  if(!m)return {value:null};
+  if(unit&&foldUnit(m[2]!)===foldUnit(unit))return {value:Number(m[1])};
+  return {value:null,unit:m[2]!};
+}
+/** THE UNIT A COLUMN'S CELLS WRITE, where every cell that is not empty is a number followed by a word: the commonest
+ *  word, singular and plural taken together, written as the file writes it most. Undefined where any cell is otherwise,
+ *  or where no cell carries a word, so a column of names or of plain numbers proposes nothing. */
+export function unitInCells(values:readonly string[]):{unit:string;read:number;others:Record<string,number>}|undefined{
+  const words:string[]=[];
+  for(const value of values){
+    const text=String(value??'').trim();
+    if(text==='')continue;
+    const m=UNIT_CELL.exec(text);
+    if(!m)return undefined;
+    words.push(m[2]!);
+  }
+  if(!words.length)return undefined;
+  const byFold=new Map<string,Map<string,number>>();
+  for(const w of words){const f=foldUnit(w),forms=byFold.get(f)??new Map<string,number>();forms.set(w,(forms.get(w)??0)+1);byFold.set(f,forms);}
+  const size=(forms:Map<string,number>)=>[...forms.values()].reduce((a,b)=>a+b,0);
+  const [fold,forms]=[...byFold].sort((a,b)=>size(b[1])-size(a[1]))[0]!;
+  const unit=[...forms].sort((a,b)=>b[1]-a[1])[0]![0];
+  const others:Record<string,number>={};
+  for(const w of words)if(foldUnit(w)!==fold)others[w]=(others[w]??0)+1;
+  return {unit,read:size(forms),others};
+}
+/** A UNIT THE PRACTITIONER CONFIRMED, CARRIED TO THE TABLE: each kept text column whose declared unit is confirmed is
+ *  numeric in that unit, and its cells stay as written. A cell in another unit is a finding, naming the units and the
+ *  rows; it is not read and not converted. An unconfirmed unit, proposed from the cells, does nothing until accepted. */
+export function declaredUnits(table:DataTable,columns?:Record<string,{unit?:string;confirmed:boolean}>):{table:DataTable;findings:TableFinding[]}{
+  const numericKeys:Record<string,string>={...(table.numericKeys??{})},findings:TableFinding[]=[];
+  for(const [column,meta] of Object.entries(columns??{})){
+    const unit=meta.unit?.trim();
+    if(!unit||!meta.confirmed||!table.keys.includes(column)||column===table.wide?.measureKey)continue;
+    numericKeys[column]=unit;
+    // ONE FINDING A VALUE, as every unreadable value is one, each naming its unit.
+    table.rows.forEach((row,i)=>{const raw=String(row.key[column]??''),read=unitNumber(raw,unit);
+      if(read.unit)findings.push({kind:'unreadable-value',column,rows:[i+1],value:raw,unit:read.unit,
+        text:`${JSON.stringify(raw)} in ${column} is in ${read.unit}, not ${unit}: not read, and not converted.`});});
+  }
+  return {table:Object.keys(numericKeys).length?{...table,numericKeys}:table,findings};
+}
+
 /** Rows sharing the columns that should identify one, gathered into one finding per value. */
 export function repeatedKeys(rows:readonly Record<string,string>[],columns:readonly string[]):TableFinding[]{
   const groups=new Map<string,number[]>();
@@ -133,7 +194,8 @@ export function findingsSummary(table:Pick<DataTable,'findings'>):string{
   // EACH PHRASE WITH ITS OWN PLURAL: "4 column whose values were read…" was the string replacements' miss (2026-11-23).
   const parts:[number,string,string][]=[[count('repeated-key'),'repeated key value','repeated key values'],
     [count('missing-key'),'row with no key value','rows with no key value'],
-    [count('unreadable-value'),'value that is not a number','values that are not a number'],
+    [held.filter(f=>f.kind==='unreadable-value'&&!f.unit).length,'value that is not a number','values that are not a number'],
+    [held.filter(f=>f.kind==='unreadable-value'&&f.unit).length,'value in another unit than its column\u2019s','values in another unit than their column\u2019s'],
     [count('trimmed-value'),'column whose values were read without spaces around them','columns whose values were read without spaces around them'],
     [count('named-column'),'column named here','columns named here'],[count('not-utf8'),'file read as Windows-1252','files read as Windows-1252']];
   return parts.filter(([n])=>n).map(([n,one,many])=>`${n} ${n===1?one:many}`).join(', ');

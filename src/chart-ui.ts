@@ -14,7 +14,6 @@ import {chartRenderer,chartOrientation,chartVegaSpec} from './chart-vega.js';
 import {tableChart,chartMarkup,orderableBins} from './chart-output.js';
 import {proposeChartForms,proposalOrder,chartFormOf,type ChartForm,type ChartProposal} from './chart-proposals.js';
 import {scalesOf,declaredUpstream} from './column-metadata.js';
-import {orderOf} from './select-rows.js';
 import {TYPES} from './core.js';
 import {isPointForm,pointProposals,formChart,suggestedSettings,SHADE_RAMPS,type PointForm,type PointSettings,type ShadeRamp} from './chart-points.js';
 /** THE MELT'S KEY, WHERE THE TABLE CAME FROM A WIDE FILE (2026-11-30, the pickers' group B): the step that read the file
@@ -207,8 +206,6 @@ function chartTableControls(kit:ChartKit,n:WorkflowNode<'chart_output'>):string{
         const p=n.params,held=kit.upstreamKeyValues(n)??{};
         const axis=p.keyColumn||columns[0]!;
         const panels=p.panelsBy?held[p.panelsBy]??[]:[];
-        const dates=held[axis]??[],temporal=orderOf(dates)==='date'&&dates.every(d=>d.length===10);
-        const sorted=[...dates].sort();
         const pyramid=p.figure==='pyramid';
         out+=`<div class="field"><label class="field-label" for="chart-panels-by">${pyramid?'Back to back, the two groups of':'One panel per'}</label>`
           +`<select id="chart-panels-by"><option value="">${pyramid?'Choose a column with two values\u2026':'No panels \u00b7 one chart'}</option>`

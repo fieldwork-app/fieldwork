@@ -14,6 +14,7 @@
 //                   | lag-models-brazil-001 | sea-level-heights-manila-001 | chains-hagelloch-001 | tree-hagelloch-001 | links-hagelloch-001 | scan-hagelloch-001 | detect-unusual-counts-001 | qr-links-001 | qr-mark-001 | georef-001 | mers-korea-001 | mers-epi-001
 //                   | population-districts-001 (needs POP_FILES)
 //                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | network-hagelloch-001 | network-literature-001
+//                   | pool-estimates-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {reprojectToCRS84,projectFromCRS84} from '../build/reproject.js';
@@ -45,7 +46,7 @@ import {computeRateTwoByTwo} from '../build/two-by-two-rates.js';
 import {tablePoints} from '../build/table-points.js';
 import {groupTable as totalWithin} from '../build/group-table.js';
 import {rateTwoByTwoSentence,computeTwoByTwo} from '../build/two-by-two.js';
-import {executeWorkflow} from '../build/core.js';
+import {executeWorkflow,validateWorkflow} from '../build/core.js';
 import {inspectRaster,readRasterWindow,rasterWindow} from '../build/raster.js';
 import {sampleRaster} from '../build/sample-raster.js';
 import {nearestPlaces,distancesAsTable,pointsAsTable} from '../build/core.js';
@@ -206,7 +207,9 @@ const southLondonTables=()=>{
   // the wrong workflow.
   const byName=name=>{
     const found=bundle.workflows.filter(w=>w.document?.name===name);
-    if(found.length===1)return found[0];
+    // Read as the application reads it: validateWorkflow migrates what a release renamed, such as Rate's
+    // `group` (Rate 0.8.0, 2026-12-08), which a pinned bundle still carries.
+    if(found.length===1)return {...found[0],document:validateWorkflow(found[0].document)};
     throw new Error(`That checkout carries ${found.length===0?'no':found.length} workflow`
       +`${found.length===1?'':'s'} named "${name}". It holds: `
       +bundle.workflows.map(w=>`"${w.document?.name}"`).join(', ')
@@ -2183,6 +2186,44 @@ const builders={
       input:{coauthors:{columns:['work','orcid','author'],strings,rows:compact.map(r=>r.join(' ')).join('\n')},literature:small,collision:collisionRows},
       output:{large:largeCases,small:smallCases,collision}},files:{}};
   },
+  async 'pool-estimates-001'(){
+    // POOL ESTIMATES ACROSS STUDIES (2026-12-08, lab check 62, experiment 245): made-up studies, written here, through
+    // each estimator and interval, a group of one, a study left out, a study with all events and studies that agree.
+    const {poolEstimates,POOL_LEVEL}=await import('../build/pool-estimates.js');
+    const five=[['S1',12,100],['S2',3,40],['S3',0,30],['S4',25,150],['S5',8,60]].map(([study,events,total])=>({study,events,total}));
+    const regions=[['A1','east',30,200],['A2','east',41,180],['A3','east',22,240],['A4','east',9,35],
+      ['B1','west',5,120],['B2','west',14,90],['B3','west',60,60],['B4','west',2,75],['B5','west',11,130],
+      ['C1','north',7,50],['X1','east',12,10],['X2','west',4,0]].map(([study,region,events,total])=>({study,region,events,total}));
+    const agree=[['H1',20,200],['H2',21,200],['H3',19,200],['H4',20,200]].map(([study,events,total])=>({study,events,total}));
+    // Added after Gemini's review of check 62 (2026-12-08): identical studies, where the unfloored Hartung-Knapp interval
+    // had no width, and two studies, where t has one degree of freedom and there is no prediction interval.
+    const same=[['I1',20,200],['I2',20,200],['I3',20,200],['I4',20,200]].map(([study,events,total])=>({study,events,total}));
+    const two=[['T1',9,80],['T2',30,120]].map(([study,events,total])=>({study,events,total}));
+    const fields={studyField:'study',eventsField:'events',totalField:'total'};
+    const cases=[
+      ['Five studies, one with no events: Paule-Mandel, Hartung-Knapp',five,{estimator:'paule-mandel',hartungKnapp:true}],
+      ['Five studies, one with no events: Paule-Mandel, normal interval',five,{estimator:'paule-mandel',hartungKnapp:false}],
+      ['Five studies, one with no events: DerSimonian-Laird, Hartung-Knapp',five,{estimator:'dersimonian-laird',hartungKnapp:true}],
+      ['Five studies, one with no events: DerSimonian-Laird, normal interval',five,{estimator:'dersimonian-laird',hartungKnapp:false}],
+      ['Three regions, one study each with all events, left out, and alone: Paule-Mandel, Hartung-Knapp',regions,{groupBy:'region',estimator:'paule-mandel',hartungKnapp:true}],
+      ['Three regions as above: DerSimonian-Laird, normal interval',regions,{groupBy:'region',estimator:'dersimonian-laird',hartungKnapp:false}],
+      ['Four studies that agree, no between-study variance: Paule-Mandel, Hartung-Knapp',agree,{estimator:'paule-mandel',hartungKnapp:true}],
+      ['Four identical studies: Paule-Mandel, Hartung-Knapp',same,{estimator:'paule-mandel',hartungKnapp:true}],
+      ['Two studies: Paule-Mandel, Hartung-Knapp',two,{estimator:'paule-mandel',hartungKnapp:true}],
+      ['Two studies: DerSimonian-Laird, normal interval',two,{estimator:'dersimonian-laird',hartungKnapp:false}],
+    ].map(([name,records,o])=>({name,records,options:{...fields,...o}}));
+    const out=cases.map(c=>{const r=poolEstimates(c.records,c.options);
+      return {name:c.name,excluded:r.excluded,unpooled:r.unpooled,between:r.between??null,
+        groups:r.groups.map(g=>({label:g.label,proportion:g.proportion,lower:g.lower,upper:g.upper,
+          predictionLower:g.predictionLower??null,predictionUpper:g.predictionUpper??null,tau2:g.tau2,q:g.q,i2:g.i2,qp:g.qp,
+          studies:g.studies.map(s=>({study:s.study,proportion:s.proportion,lower:s.lower,upper:s.upper,weight:s.weight,corrected:s.corrected}))}))};});
+    return {fixture:{
+      ...base('pool-estimates-001','pool_estimates','Pool estimates across studies: proportions on the logit scale','src/pool-estimates.ts#poolEstimates; kernel/src/pool.rs'),
+      declaredParameters:{level:POOL_LEVEL,scale:'logit',continuity:0.5,
+        semantics:'Each study log(e/(n-e)) with variance 1/e+1/(n-e), 0.5 added to events and non-events where e is 0 or n. A study whose events exceed its total, or whose total is 0, left out; a group of one not pooled. Random effects: tau² by Paule-Mandel (the root of Q(tau²)=k-1) or DerSimonian-Laird; the interval by the modified Hartung-Knapp (variance times Q*/(k-1) floored at 1, t on k-1) or normal; the prediction interval t on k-2 times sqrt(tau²+se²), from three studies; I² max(0,(Q-df)/Q). Between groups: the pooled logits weighted by 1/se², Q on G-1. Each study\'s interval is its logit plus or minus z times its standard error.'},
+      source:'Studies made up for this check, written in this builder.',
+      input:{cases},output:{cases:out}},files:{}};
+  },
   async 'rate-rio-001'(){
     // RATE ON RIO DE JANEIRO'S 2024 DENGUE (2026-12-01, lab check 57): the example's "Where was incidence highest?", its
     // table fetched as the example's build fetches it, and the step's records and result.
@@ -2191,7 +2232,7 @@ const builders={
     if(!existsSync(repo))throw new Error('example-2024-brazil-dengue is not on this machine beside this repository.');
     const {execFileSync}=await import('node:child_process');
     const doc=JSON.parse(gunzipSync(execFileSync('git',['-C',repo,'show',`${pin.commit}:fieldwork-project.json.gz`],{maxBuffer:1<<30,env:OWN_REPO_ENV})));
-    const w=structuredClone(doc.workflows.find(x=>x.document.name==='Where was incidence highest?').document);
+    const w=validateWorkflow(doc.workflows.find(x=>x.document.name==='Where was incidence highest?').document);
     const {fetchRemoteTable}=await import('../build/remote-table.js');const {tableFromFetched}=await import('../build/data-table-ui.js');
     for(const n of w.nodes){if(n.type!=='table_input'||!n.params.remote||n.params.data?.rows?.length)continue;const q=n.params;
       const read=await tableFromFetched(await fetchRemoteTable(q.remote),{keys:q.keys,valueField:q.valueField,unit:q.unit,...(q.wide?{wide:q.wide}:{}),

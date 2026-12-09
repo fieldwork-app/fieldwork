@@ -46,6 +46,7 @@ import type {Citation,CitationStyle} from './input-provenance.js';
 import {renderCitation} from './input-provenance.js';
 import type {MachinedNote} from './notes.js';
 import type {RateResult} from './rate.js';
+import {unitSaid} from './rate.js';
 import type {RateTwoByTwoResult} from './two-by-two-rates.js';
 import type {TwoByTwoResult} from './two-by-two.js';
 import type {EpiEstimate} from './epi-estimate.js';
@@ -284,7 +285,7 @@ export function rateEquationNote(result:RateResult,nodeId:string):MachinedNote|n
     text:`Each group has its own ${rateKind==='proportion'?'proportion':'rate'}, ${numeratorField} divided by ${denominatorField}, `
       +`times ${multiplier.toLocaleString()}, in the table this step produces. ${result.overallWithheld}`};
   if(result.overall===null)return null;
-  const per=`per ${said(multiplier)} ${denominatorUnit}`;
+  const per=`per ${said(multiplier)} ${unitSaid(multiplier,denominatorUnit)}`;
   const text=`The ${rateKind==='proportion'?'proportion':'rate'} is `
     +`${numeratorField} divided by ${denominatorField}, times ${multiplier.toLocaleString()}:`
     +`\n\n$$\\text{rate} = \\frac{${name(numeratorField)}}{${name(denominatorField)}} `

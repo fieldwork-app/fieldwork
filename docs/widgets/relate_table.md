@@ -1,6 +1,6 @@
 # Relate a column from another table
 
-_Created 2026-10-26 · Updated 2026-12-07_
+_Created 2026-10-26 · Updated 2026-12-08_
 
 **A join, narrowly.** It takes two tables that name the same subjects, and brings a *category* from the
 second one onto the rows of the first.
@@ -48,6 +48,7 @@ have changed something, the dialog asks before discarding it.
 | **And also matched on** | more shared columns, where one column does not identify a subject: a monitor's reading is one row per `site` **and** `date`. A row relates only where every chosen column agrees |
 | **Bring across** | the second table's column to add, such as `water_supply`, or its **value column**, such as a monitor's reading in ppb or a district's census population, which arrives as written and **as a number**, with its unit, so **Rate with a denominator** can divide by it |
 | **Bring it in as** | the name the brought column is written under. Needed where the first table already has a column of that name, as when a table is related to itself: `date_of_prodrome` brought in as `infector_prodrome`. Left empty, the column keeps its own name |
+| **And also bring** | more of the second table's columns, from the same matched row, each under its own name: a country's `iso3` and `iso2` in one step. A key whose rows disagree on one of them stops the step, naming the column, unless **Keep one row per match** is chosen. A row kept unmatched carries the category you name in the first column brought and nothing in the others |
 | **Where a key matches several rows** | *Stop, and say which key*, as before; or *keep one row per match*: the row is repeated once for each, and the step says how many keys matched several rows and how many rows that added. MERS's cases related to their recorded sources: SK_39 becomes three rows |
 | **Compare keys** | folding punctuation and case; exactly after trimming; or allowing for spelling, and dropping words |
 | **A date within a period** | optional; see below |
@@ -72,7 +73,9 @@ when it means one subject written twice.
 Each name is matched once. The preview lists every name, how it was compared, what it matched and how: **matched
 exactly**, **matched allowing for spelling** with its score, **ambiguous** where two names are as close, or **not
 found**. An ambiguous name is listed under **Decisions** with its candidates: choose one, or none. A name not found,
-or left undecided, is an unmatched row, decided as any is.
+such as a former name (*Burma* for *Myanmar*), can be matched by hand under **Names not found**: choose the name, type
+or pick the value it means, and **Match**. A name not found and not matched, or left undecided, is an unmatched row,
+decided as any is.
 
 The result gains a column saying how each row matched, such as `Residential District match`. You can bring the second
 table's own column across, such as `district`, to have its spelling on every row.
@@ -223,6 +226,14 @@ see the city's NO₂?*, which matches satellite and ground readings on `site` an
 brings the ground reading, the second table's value, across.
 
 ## History
+
+### 2026-12-08 · Several columns from the same row (0.18.0)
+
+**And also bring** brings more of the second table's columns from the same matched row, each under its own name, so a country's iso3 and iso2 take one step, not two.
+
+### 2026-12-08 · A name not found, matched by hand (0.17.0)
+
+Allowing for spelling, a name that no value of the second table comes close to, such as a former name, can be matched by hand under **Names not found**: choose the name, type or pick the value it means, and **Match**. A value the second table does not hold is refused.
 
 ### 2026-12-04 · Each shift planned once (0.16.1)
 

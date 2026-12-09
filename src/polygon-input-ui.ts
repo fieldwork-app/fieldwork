@@ -10,7 +10,9 @@ import {openConfigDialog} from './config-dialog.js';
 import {payloadDigest} from './project.js';
 import {previewArea} from './raster-preview.js';
 import {AREA_KINDS,readBox,areasInWorker,retrievalProvenance,type AreaKind} from './osm-areas.js';
-import {readPolygonFeatures} from './polygon-layer.js';
+import {readPolygonFeatures,type ParsedFeature} from './polygon-layer.js';
+import {geoPackagePolygonLayers,geoPackagePolygonCollection,isSQLite} from './geopackage-polygons.js';
+import {loadSQLite} from './input-data.js';
 import {extractsFor,extractPage} from './extract-catalogue.js';
 import {geometryBounds} from './study-area.js';
 import {shareAlike} from './input-provenance.js';
@@ -103,6 +105,8 @@ export interface PolygonDraft {
   /** The study areas whose parts make the layer, one per input, in order (2026-11-21). */
   areas:string[]; marginM:number; minVertices?:number;
   nameField?:string; layerName?:string; area?:string; label:string;
+  /** The layer of a GeoPackage to read, where it holds more than one (2026-12-08). */
+  gpkgLayer?:string;
   /** Choose features' decisions, made in the same dialog (2026-11-13). */
   decisions:FeatureDecisions;
 }
@@ -111,6 +115,7 @@ export function polygonDraftOf(n:WorkflowNode<'polygon_input'>,connectedArea?:st
   return {inputMethod:p.inputMethod==='extract'||p.inputMethod==='areas'?p.inputMethod:'file',areas:[...connectedAreas],kinds:[...(p.kinds??[])],marginM:p.marginM??0,
     ...(p.minVertices!==undefined?{minVertices:p.minVertices}:{}),...(p.nameField?{nameField:p.nameField}:{}),
     ...(p.layerName?{layerName:p.layerName}:{}),...(connectedArea?{area:connectedArea}:{}),label:p.label||'',
+    ...(p.source?.layer?{gpkgLayer:p.source.layer}:{}),
     decisions:{hidden:[...(p.hidden??[])],clipped:p.clipToBox===true,names:{...(p.names??{})},merges:(p.merges??[]).map(g=>[...g])}};
 }
 /** What is still missing before Apply, one thing at a time. A layer already held needs no file: Apply then writes the
@@ -121,7 +126,7 @@ export function polygonMissing(d:PolygonDraft,file?:File,held=false):string{
   return d.inputMethod==='extract'
     ?(!d.area?'Choose the study area to read inside.':!d.kinds.length?'Choose at least one kind of area to read.'
       :!file?'Choose an extract file.':'')
-    :(!file?'Choose a GeoJSON file.':'');
+    :(!file?'Choose a GeoJSON file or a GeoPackage.':'');
 }
 /** THE FILE THE LAYER HOLDS, said where the file is chosen: "No file chosen" beside a layer of 32 features read from one
  *  (the practitioner's screenshot, 2026-11-13) said the opposite of what was there. */
@@ -129,12 +134,26 @@ export function heldFileLine(source:WorkflowNode<'polygon_input'>['params']['sou
   if(!count)return '';
   return `<p class="polygon-held" data-polygon-held>Holding ${count.toLocaleString('en')} feature${count===1?'':'s'}`
     +(source?.filename?` read from <strong>${esc(source.filename)}</strong>`:'')
+    +(source?.layer?`, layer <strong>${esc(source.layer)}</strong>`:'')
     +(source?.sha256?` \u00b7 sha256 ${esc(source.sha256.slice(0,12))}\u2026`:'')
     +`. Choose a file only to replace them.</p>`;
 }
+/** A chosen file's features: a GeoPackage is known by its bytes and read through its polygon layer, the one the draft
+ *  names or else its first; anything else is read as GeoJSON. Both pass through `readPolygonFeatures`'s checks. */
+export async function readFileFeatures(bytes:Uint8Array,d:PolygonDraft,found?:(layers:string[])=>void):Promise<ParsedFeature[]>{
+  const request={...(d.nameField?{nameField:d.nameField}:{}),...(d.layerName?{layerName:d.layerName}:{})};
+  if(!isSQLite(bytes))return readPolygonFeatures(JSON.parse(new TextDecoder().decode(bytes)),request);
+  const SQL=await loadSQLite(),db=new SQL.Database(bytes);
+  try{
+    const names=geoPackagePolygonLayers(db).map(l=>l.table_name);
+    found?.(names);
+    if(!d.gpkgLayer||!names.includes(d.gpkgLayer))d.gpkgLayer=names[0];
+    return readPolygonFeatures(geoPackagePolygonCollection(db,d.gpkgLayer!),request);
+  }finally{db.close();}
+}
 /** The settings, as the panel had them, numbered in the order a person decides them. */
 export function polygonConfigSettings(d:PolygonDraft,esc:Escape,boundary:Boundary|undefined,
-  areaSources:{id:string;label:string}[],chosen?:string,held=''):string{
+  areaSources:{id:string;label:string}[],chosen?:string,held='',layers:readonly string[]=[]):string{
   const step=(index:number,title:string,inner:string)=>
     `<div class="field-step"><span class="inspector-section">${index} · ${esc(title)}</span>${inner}</div>`;
   const names=`<label class="field-label" for="polygon-name-field">Which property names each feature</label>`
@@ -146,10 +165,10 @@ export function polygonConfigSettings(d:PolygonDraft,esc:Escape,boundary:Boundar
   const pending=(chosen?'':held)+`<p id="polygon-pending" class="muted">${chosen?`Chosen: ${esc(chosen)}`:''}</p>`;
   let html=step(1,'Where the features come from',
     `<select id="polygon-input-method" aria-label="Where the features come from">`
-    +`<option value="file" ${d.inputMethod==='file'?'selected':''}>A GeoJSON file</option>`
+    +`<option value="file" ${d.inputMethod==='file'?'selected':''}>A GeoJSON file or a GeoPackage</option>`
     +`<option value="extract" ${d.inputMethod==='extract'?'selected':''}>An OpenStreetMap extract (.osm.pbf)</option>`
     +`<option value="areas" ${d.inputMethod==='areas'?'selected':''}>The parts of connected study areas</option></select>`
-    +`<small>${d.inputMethod==='file'?'A layer somebody published. Read as published — nothing is clipped or reprojected.'
+    +`<small>${d.inputMethod==='file'?'A layer somebody published. Read as published — nothing is clipped; a GeoPackage in a UTM zone is converted to longitude and latitude.'
       :d.inputMethod==='areas'?'Each part of each study area is a feature, with its country and level: one layer across a border.'
       :'Areas read out of a published extract on your computer, inside your study area.'}</small>`);
   if(d.inputMethod==='areas'){
@@ -166,8 +185,11 @@ export function polygonConfigSettings(d:PolygonDraft,esc:Escape,boundary:Boundar
       +`<small>What a reader sees beside it on a map.</small>`);
   }
   if(d.inputMethod==='file'){
-    html+=step(2,'Choose the file',`<input id="polygon-file" type="file" accept=".geojson,.json,application/geo+json,application/json">`
-      +`<small>Polygons and multipolygons, longitude then latitude.</small>`+pending);
+    html+=step(2,'Choose the file',`<input id="polygon-file" type="file" accept=".geojson,.json,.gpkg,application/geo+json,application/json,application/geopackage+sqlite3">`
+      +`<small>Polygons and multipolygons. GeoJSON in longitude and latitude; a GeoPackage in EPSG:4326 or a WGS84 UTM zone.</small>`+pending
+      +(layers.length>1?`<label class="field-label" for="polygon-gpkg-layer">Which layer</label><select id="polygon-gpkg-layer">`
+        +layers.map(name=>`<option value="${esc(name)}" ${d.gpkgLayer===name?'selected':''}>${esc(name)}</option>`).join('')+'</select>'
+        +`<small>This GeoPackage holds ${layers.length} polygon layers.</small>`:''));
     return html+step(3,'Name the features',names);
   }
   const bounds=boundary?geometryBounds(boundary):undefined;
@@ -250,10 +272,12 @@ export function openPolygonConfig(kit:PolygonKit,nodeId:string){
     }
     return held;
   };
+  // THE POLYGON LAYERS OF A GEOPACKAGE CHOSEN, so the dialog can offer a choice where there are several.
+  let layers:string[]=[];
   const readChosen=async(d:PolygonDraft)=>{
-    fresh=undefined;readError='';
+    fresh=undefined;readError='';layers=[];
     if(!file||d.inputMethod!=='file')return;
-    try{fresh=readPolygonFeatures(JSON.parse(await file.text()),{nameField:d.nameField,layerName:d.layerName}) as Feature[];}
+    try{fresh=await readFileFeatures(new Uint8Array(await file.arrayBuffer()),d,found=>{layers=found;}) as Feature[];}
     catch(error){readError=errorMessage(error);}
   };
   const boundaryOf=(area?:string)=>{if(!area)return undefined;try{return previewArea(workflow,area).boundary;}catch{return undefined;}};
@@ -284,7 +308,7 @@ export function openPolygonConfig(kit:PolygonKit,nodeId:string){
       const preview=shown?`<div id="polygon-chooser-host"></div>`
         :file&&d.inputMethod==='extract'?`<p class="muted">The areas are read from ${esc(file.name)} on Apply; open Configure… again to choose among them.</p>`
         :'';
-      return {settings:polygonConfigSettings(d,esc,boundaryOf(d.area),areaSources,file?.name,heldFileLine(node.params.source,held.length,esc)),
+      return {settings:polygonConfigSettings(d,esc,boundaryOf(d.area),areaSources,file?.name,heldFileLine(node.params.source,held.length,esc),layers),
         ...(preview?{preview}:{}),blocked:!!missing,
         ...(missing?{message:{tone:readError?'refusal' as const:'warning' as const,text:missing}}:{})};},
     beforeRedraw:()=>{unmount?.();unmount=undefined;},
@@ -302,6 +326,8 @@ export function openPolygonConfig(kit:PolygonKit,nodeId:string){
       // UNSET IS A VALUE HERE, not zero: unset reads every area of the chosen kinds.
       on('#polygon-min-vertices',el=>{const raw=el.value.trim();if(raw==='')delete d.minVertices;else d.minVertices=Number(raw);});
       on('#polygon-margin',el=>{const raw=el.value.trim();d.marginM=raw===''?0:Number(raw);});
+      root.querySelector<HTMLSelectElement>('#polygon-gpkg-layer')?.addEventListener('change',el=>{
+        d.gpkgLayer=(el.target as HTMLSelectElement).value;fresh0();void readChosen(d).then(redraw);});
       on('#polygon-layer-name',el=>{const raw=el.value.trim();if(raw)d.layerName=raw;else delete d.layerName;});
       // A FILE OR A NAMING PROPERTY CHANGED: the features are read again, and choices made among the others start over,
       // since a feature's id may not name the same feature.
@@ -373,12 +399,13 @@ export function openPolygonConfig(kit:PolygonKit,nodeId:string){
         say('Keeping the areas on this device…');
       }else{
         say(`Reading ${file.name}…`);
-        features=fresh??readPolygonFeatures(JSON.parse(new TextDecoder().decode(bytes)),{nameField:d.nameField,layerName:d.layerName}) as Feature[];
+        features=fresh??await readFileFeatures(bytes,d) as Feature[];
       }
       // The size taken before the read: areasInWorker hands the bytes to its worker and leaves them empty here.
       const read=retrieval?{...retrieval,filename:file.name,sha256,bytes:size}:undefined;
       await keepFeatures(features,t=>{
-        t.params.source={filename:file!.name,bytes:size,sha256,features:features.length};
+        t.params.source={filename:file!.name,bytes:size,sha256,features:features.length,
+          ...(d.inputMethod==='file'&&d.gpkgLayer&&isSQLite(bytes)?{layer:d.gpkgLayer}:{})};
         if(read){t.params.retrieval=read;t.params.provenance=retrievalProvenance(read,{filename:file!.name,sha256});}
         // A FILE LAYER HAS NO RETRIEVAL, and leaving the previous one would compare this file against a box it was never read for.
         else delete t.params.retrieval;});

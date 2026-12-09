@@ -1,9 +1,12 @@
 # 245 · A review that pools HIV drug resistance
 
-_Created 2026-12-07 · Updated 2026-12-07_
+_Created 2026-12-07 · Updated 2026-12-08_
 
-**Status:** asked. Nothing is built. It maps a systematic review with pooled estimates onto Fieldwork's steps, names
-what is there and what is missing, and plans the missing parts. Not a worked example (the practitioner, 2026-12-07).
+**Status:** tried 2026-12-08: the pooling step was admitted by the review below and built the same day on the 0.221
+branch as **Pool estimates across studies** 0.1.0, the logit model first (the practitioner, 2026-12-08: *"Pooling start
+with logit then binomial-normal"*). The binomial-normal model, the lab check and the reproduced review are still to
+come. It maps a systematic review with pooled estimates onto Fieldwork's steps, names what is there and what is missing,
+and plans the missing parts. Not a worked example (the practitioner, 2026-12-07).
 Closes when the pooling step below passes its admission review, a lab check agrees with it, and a published open review's
 pooled estimates are reproduced from its own study table.
 
@@ -104,6 +107,13 @@ History:
 - **Appraise works**: a second reviewer's independent decisions, their agreement, and how a disagreement was resolved.
 - **Appraisal summaries**: the PRISMA 2020 flow diagram, drawn from "Every decision".
 - **Chart**: a forest plot, with each study's weight, the pooled estimate as a diamond and the prediction interval.
+  The practitioner, 2026-12-08, pointed to Dettori, Norvell and Chapman, [How to Interpret a Meta-Analysis Forest
+  Plot](https://pmc.ncbi.nlm.nih.gov/articles/PMC8119923/) (Global Spine J 2021;11(4):614–616, CC BY-NC-ND 4.0) as a
+  guide to what the plot must show: one row per study with its counts, its weight and its estimate; a square sized by
+  weight on its interval; the pooled diamond; the line of no effect (1 for a ratio, 0 for a difference); the test of the
+  overall effect; heterogeneity as Q's P value and I², read against the Cochrane Handbook's bands. It reads ratios and
+  differences only. It does not cover a pooled proportion, the logit scale, τ², the prediction interval or ordering,
+  which this review needs, so those still need an open source.
 - **Find literature for each term**: reading a database's own export (RIS, BibTeX, PubMed's format), with the
   database, the query and the export date.
 - **Chart**: the line at a value on an estimate with its interval.
@@ -175,6 +185,101 @@ against pooling unlike quantities, and the trial corpus. Three of its readings w
 Relate already matches a date within a period (the gap is a span, not a range join); Chart already draws a line at a
 value (0.219), but not on an interval chart; and the lab cannot check against R's meta or metafor, since it runs
 Python. Its funnel plot with Egger's test is held back for the reason given above.
+
+## Admission review of the pooling step, 2026-12-08
+
+Written before any code. One widget is proposed. The sources were read on their open pages on 2026-12-08, through
+Europe PMC, and nothing was downloaded.
+
+| | |
+| --- | --- |
+| Type, title | `pool_estimates`, **Pool estimates across studies** (name pending the practitioner's review) |
+| Group | Epidemiology |
+| Inputs | `studies:table`: one row per study, with the events and total of a proportion |
+| Output | `table`: one row per study with its estimate, interval and weight, and a pooled row for each group, with its interval, its prediction interval, tau², I² and Q. The interval is declared, as Rate's is, so Chart can draw it |
+
+**D1, what it is.** A computation over studies: each study's proportion, weighted by its precision and by how far the
+studies differ, gives one estimate. So it is a **primitive**. It is asked for by name in the question above, so it is
+**on the palette**.
+
+**D2, does it exist under another name?**
+
+| Near match | Why it differs in meaning |
+| --- | --- |
+| **Total within groups**, then **Rate with a denominator** with its interval | totals events over totals: a crude proportion, as if every study were one sample. No between-study variance, so its interval is too narrow whenever the studies differ |
+| **Two-by-two table**, Mantel-Haenszel across strata | the strata of one study, for an odds or risk ratio, with fixed weights. Not studies, not a proportion, no between-study variance |
+| **Regression** | fits records, one row per person or count. It knows no study's own variance, so it cannot weight studies by their precision |
+
+**D3, the distinctions.**
+
+| Distinction | How it is held |
+| --- | --- |
+| A pooled estimate and a crude total are different numbers | **output naming**: the result says "pooled, random effects" and names its scale, its estimator and its interval method, as **Two-by-two table** names its measure |
+| Pretreatment, acquired and transmitted resistance, and each drug class, are different quantities | **validation rule**: an outcome column is declared, and the step pools one outcome at a time or one per group. It never pools across the outcome column |
+| One study reporting twice in one outcome is not two studies | **run-time check**: the study column is declared, and a study appearing twice in one pool is named in the result and on the Data quality tab. It is not dropped |
+| A study with no events, or all events, cannot be put on the logit scale as it stands | **run-time check**: 0.5 is added to its events and non-events, and the result counts the studies corrected. Lin and Chu (below) is the reason to prefer a model that needs no correction |
+| A study whose events exceed its total, or whose total is 0, has no proportion | **run-time check**: flagged on the step and on the Data quality tab, left out of the pool, and counted. The upload is never refused |
+| With five or fewer studies of very unequal size, even the better interval is unreliable | **limitation**, stated in the result when it applies (IntHout and colleagues, below) |
+| A prediction interval needs at least three studies | **run-time check**: not given below three, and the result says why |
+
+**D4, conditions in their place.** The wrong kind of input is a hard stop (port type `table`). The events, total,
+study and outcome columns must be columns of the arriving table, and events and total must be numbers: validation
+rules at the run request.
+
+**D5, qualifiers on the input.** The scale, the between-study variance estimator, the interval method and the zero-event
+correction are declared settings, said in the step's sentence and its receipt. Nothing is chosen silently.
+
+**D6, the workflow end to end.** Find literature (present) → Appraise works (present) → an extraction table, read by
+Tabular data (present; the extraction form is missing) → Select rows to one outcome (present) → **Pool estimates
+across studies** (missing) → Table output (present), Chart as a forest plot (missing), Map by country (present; the
+number of studies and the interval's width are missing). For question 3, Apply ruleset reads the pooled NNRTI
+prevalence against WHO's 10% (present, once the threshold is read in the document).
+
+**D11, the residual function.** Weighting studies by their own variance and by the variance between them, and saying
+how much they disagree. No existing step does it.
+
+### What the sources say, and the choices they lead to
+
+- **The double arcsine is not offered.** Schwarzer, Chemaitelly, Abu-Raddad and Rücker,
+  [Res Synth Methods 2019;10(3):476–483](https://pmc.ncbi.nlm.nih.gov/articles/PMC6767151/) (CC BY), show that its
+  back-transformation can be seriously misleading, and name generalised linear mixed models as the alternative.
+- **The binomial-normal model is the better model.** Lin and Chu,
+  [Epidemiology 2020;31(5):713–717](https://pmc.ncbi.nlm.nih.gov/articles/PMC7398826/) (NIH author manuscript, no
+  licence stated), found smaller bias and better coverage than transforming first, and no need for a correction at zero.
+- **Paule-Mandel for tau², DerSimonian-Laird as an option.** Veroniki and colleagues,
+  [Res Synth Methods 2016;7(1):55–79](https://pmc.ncbi.nlm.nih.gov/articles/PMC4950030/) (CC BY), recommend
+  Paule-Mandel for dichotomous data over DerSimonian-Laird. DerSimonian-Laird stays an option, because published
+  reviews used it and reproducing one needs it.
+- **The Hartung-Knapp interval by default.** IntHout, Ioannidis and Borm,
+  [BMC Med Res Methodol 2014;14:25](https://pmc.ncbi.nlm.nih.gov/articles/PMC4015721/) (CC BY), found its error rates
+  more adequate than DerSimonian-Laird's, most of all with few studies.
+- **No funnel plot.** Hunter and colleagues, J Clin Epidemiol 2014;67(8):897–903, report that funnel plots are
+  inaccurate for proportions. No open copy was found: the reason stands on a closed paper, a gap stated here.
+- **The prediction interval** is reported with the pooled estimate. The usual citation, Riley, Higgins and Deeks, BMJ
+  2011;342:d549, has no open copy that was found. An open source for it is still to be found.
+
+### A decision for the practitioner: which model first
+
+Two ways to start, and the open reviews above pool in neither the same way:
+
+1. **Logit, inverse variance, Paule-Mandel, Hartung-Knapp** first. The lab can check it now: statsmodels 0.15.0's
+   `combine_effects` gives Paule-Mandel (`iterated`) and DerSimonian-Laird (`chi2`), I², and a weighted least squares
+   random-effects row, which should be its Hartung-Knapp form (to be confirmed in check 62). It needs the 0.5
+   correction at zero, which matters for integrase.
+2. **The binomial-normal model** first, as the sources prefer. Neither Fieldwork nor the lab has a reference for it:
+   statsmodels fits no frequentist mixed binomial model, and the lab does not run R, where metafor is the usual
+   reference. Admitting it means finding a reference by other authors first.
+
+The recommendation is 1 now and 2 next, with the result naming its model. Gupta and colleagues pooled with a logistic
+random-effects model, which is 2, so reproducing their review waits for 2. Macdonald and colleagues used the double
+arcsine, which is not offered, so theirs is not a reproduction target.
+
+### Left to later reviews
+
+- **Meta-regression** (questions 2 and 4): an option of this step, using the same weights and tau², not of
+  **Regression**, which does not weight studies by their variance. Its own review, after this step is checked.
+- **The extraction form and risk of bias**: whether they go in **Appraise works** or a new step. Their own review.
+- **Ratios** (an estimate and its standard error) as a second input form.
 
 ## Validation it would commit to
 

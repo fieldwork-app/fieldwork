@@ -2,7 +2,8 @@
 import {withObjectUrls,releaseObjectUrls,objectUrlsIn} from './object-urls.js';
 import './kernel.js';
 import {metresEast} from './earth.js';
-import {MAX_GROUND_LAYERS,groundPort,isGroundPort,linesPort} from './core.js';
+import {rulesAddColumns,candidateColumns} from './rule-columns.js';
+import {MAX_GROUND_LAYERS,groundPort,isGroundPort,linesPort,rulesetTakesRecords,followConnectedRecords} from './core.js';
 import {escapeHtml as esc} from './html-escape.js';
 import {noteImageDigest,noteImageFigure,noteImageKey,readNoteImagePayload,type NoteImage} from './note-image.js';
 import {openChangelog} from './changelog-ui.js';
@@ -37,7 +38,7 @@ import {rasterMapPlan} from './raster-map-plan.js';
 import {rasterPanelsSvg,rasterOneMapSvg,overlapWords,densityImage,rampFor,scaleWords,drawnWords} from './raster-image.js';
 import {mapPresentation,standaloneMapSvg} from './map-communication.js';
 import {metresPerPixel} from './presentation.js';
-import {RATE_TABLE_KEYS} from './rate.js';
+import {rateTableKeys} from './rate.js';
 import {SERIES_TABLE_KEYS} from './case-series.js';
 import {installCredentials} from './credentials-ui.js';
 import {saveToRepository} from './repository-save.js';
@@ -58,7 +59,7 @@ import facilityRegistersJson from '../widgets/facility-registers.json';
 const FACILITY_REGISTERS=facilityRegistersJson.registers as RegisterEntry[];
 import {shiftColumnName} from './relate-table.js';
 import {wideDataTable,declaredWide,recordsSaid,fileKeyColumns,type DataTable} from './data-table.js';
-import {columnFor} from './input-data.js';
+
 import {authoredSubjects} from './authored-application.js';
 import {searchCatalogInspector} from './satellite-catalog-ui.js';
 import {mapInspector,type MapKit} from './map-ui.js';
@@ -70,7 +71,7 @@ import {GRID_KEYS,gridReaderFor} from './satellite-grid-sample.js';
 import {treeSvg} from './transmission-tree.js';
 import {findProductsInspector} from './satellite-products-ui.js';
 import {fetchRemoteTable,useDeviceCopies,archiveOnDevice,progressText} from './remote-table.js';
-import {describableColumns,fileRows,isDescribed,metadataFindings,entriesFrom,dictionaryKeyOf,scalesOf,type TableDictionary} from './column-metadata.js';
+import {describableColumns,fileRows,metadataFindings,entriesFrom,dictionaryKeyOf,scalesOf,type TableDictionary} from './column-metadata.js';
 import {openColumnsDialog} from './columns-dialog.js';
 import {castColumn,applyRepairs} from './column-profile.js';
 import {openDataQuality} from './data-quality-ui.js';
@@ -93,13 +94,13 @@ import {reasoner} from './reasoner-client.js';
 import {element as $,optionalElement,control} from './dom.js';
 import {errorMessage,isRecord,required} from './guards.js';
 import {supersession} from './rulesets.js';
-import {orderOf,inRange} from './select-rows.js';
+import {orderOf,inRange,cellValues} from './select-rows.js';
 function getNode<K extends NodeType>(w:Workflow,id:string,type:K):WorkflowNode<K>{const node=required(w.nodes.find(n=>n.id===id));if(node.type!==type)throw new Error('Node type changed while editing');return node as WorkflowNode<K>;}
 function updateParam(w:Workflow,id:string,key:string,value:unknown){Object.assign(required(w.nodes.find(n=>n.id===id)).params,{[key]:value});}
 function replaceWorkflow(w:Workflow,next:Workflow){for(const key of Object.keys(w))Reflect.deleteProperty(w,key);Object.assign(w,next);}
 import {PORT_NAMES,PORT_GROUPS,PORT_ROLES,groupFor,shownPort,portBase} from './port-names.js';
 import {symbolOf,SYMBOL_WORDS,iconMarkup} from './port-symbols.js';
-import {TYPES,validateWorkflow,validateGeoJSON,executionPlan,executeWorkflow,nodeInputs,outputOf,portAccepts,pointsAsTable,portSourceName,nearestPlaces,IncompleteWorkflow,MAX_AREA_INPUTS} from './core.js';
+import {TYPES,validateWorkflow,validateGeoJSON,executionPlan,executeWorkflow,nodeInputs,outputOf,portAccepts,pointsAsTable,portSourceName,IncompleteWorkflow,MAX_AREA_INPUTS} from './core.js';
 import {suggestUTM,utmScaleFactor,workflowPositions} from './utm.js';
 import {mountCanvas} from './canvas.js';
 import {staticBoundaryMap,staticMapFrame} from './static-map.js';
@@ -144,7 +145,7 @@ import {WRITE_UP_STORE,readWriteUp,entryForRun,recordEntry,writeUpOf,sourceOfNot
   type WriteUp,type WriteUpEntry} from './write-up.js';
 import {typeset} from './prose.js';
 import {readNotes,WRITE_UP_PARTS,type Note,type WriteUpPart,moveNote,forkMachinedNote,
-  UNWRITTEN,objectivesOf,type MachinedNote,FIGURE_SECTIONS,DEFAULT_FIGURE_SECTIONS,figureSection,type FigureSection,LEFT_OUT,inWriteUp} from './notes.js';
+  UNWRITTEN,objectivesOf,type MachinedNote,FIGURE_SECTIONS,DEFAULT_FIGURE_SECTIONS,figureSection,LEFT_OUT,inWriteUp} from './notes.js';
 import {readAuthors,currentIdentity,attestIdentity,setCurrentIdentity,authorLabel,DEVICE_REPOSITORY_FIELDS,readRepository} from './identity.js';
 import {installIdentity,openIdentity,identityUntilLock,signingIdentity,identityKeepOpen} from './identity-ui.js';
 import {openSealDialog,openSealedFile,type SealMember} from './seal-ui.js';
@@ -196,11 +197,11 @@ import {contentHash} from './project-files.js';
 import {projectDocument,readProjectDocument,workflowOfProject,galleryMarksUnder,unbundledReferences,PROJECT_DOCUMENT_SCHEMA} from './project-document.js';
 import {openPackageDialog} from './package-ui.js';
 import {syncProjectManifest} from './project-manifest.js';
-import {type GalleryMark,withDictionary,BUILT_IN_PROJECTS,WORKFLOW_LABELS,projectOfWorkflow,projectById,siblingAreas,newProject,validateProject,siblingInputs,payloadDigest,tableDataKey,dataPayloadKey,INLINE_DATA_LIMIT,areaPayloadKey,searchPayloadKey,appraisalPayloadKey,payloadsOf,heldPayloadsOf,reconcilePayloadRefs,assignPayloadRefs,dehydrateWorkflow,hydrateWorkflow,projectSafety,unexportedWork,exportPredatesWork,type Project,type ProjectWork} from './project.js';
+import {type GalleryMark,withDictionary,BUILT_IN_PROJECTS,WORKFLOW_LABELS,projectOfWorkflow,projectById,siblingAreas,newProject,validateProject,siblingInputs,payloadDigest,tableDataKey,dataPayloadKey,INLINE_DATA_LIMIT,payloadsOf,heldPayloadsOf,reconcilePayloadRefs,assignPayloadRefs,dehydrateWorkflow,hydrateWorkflow,projectSafety,unexportedWork,exportPredatesWork,type Project,type ProjectWork} from './project.js';
 import {mountPanelLayout} from './panel-layout.js';
 import {newMapOutput,mapEvidence,withoutLeftOutAreas} from './map-output.js';
 import {newTableOutput,pointTableMarkup,pointTableEvidence,pointTableColumns} from './table-output.js';
-import {pointPort,markedPoints,layerOrigins} from './point-layers.js';
+import {pointPort,markedPoints,layerOrigins,fewMarkNames} from './point-layers.js';
 import {twoByTwoMarkup} from './two-by-two-view.js';
 import {exposureColumnsOffered} from './two-by-two-mapping.js';
 import {repositoryFiles} from './project-repository.js';
@@ -954,10 +955,8 @@ const tablePortOf=(node:WorkflowNode)=>node.type==='apply_ruleset'
 /** WHAT RULES ADD TO A TABLE, knowable without a run (experiment 188): each computed column's name, and each
  *  category's column. On a wide table a computed value is one more value of its measure column; on a long one, a column. */
 function rulesAdd(node:WorkflowNode):{computed:string[]; categories:string[]; wideMeasure?:string}{
-  if(node.type!=='apply_ruleset'||!node.params.authored)return {computed:[],categories:[]};
-  const then=node.params.authored.rules.flatMap(r=>r.then);
-  const computed=[...new Set(then.filter(c=>c.compute).map(c=>c.column?.trim()||c.predicate.slice(c.predicate.indexOf(':')+1)))];
-  const categories=[...new Set(then.filter(c=>!c.compute).map(c=>c.predicate.slice(c.predicate.indexOf(':')+1)))];
+  const {computed,categories}=rulesAddColumns(node);
+  if(node.type!=='apply_ruleset')return {computed,categories};
   const input=tableOnPort(workflow,node.id,tablePortOf(node));
   return {computed,categories,...(input?.wide?{wideMeasure:input.wide.measureKey}:{})};
 }
@@ -972,7 +971,7 @@ function valueFieldOf(up:WorkflowNode|undefined,seen=new Set<string>()):string|u
   if(up.type==='table_input')return up.params.data.valueField||up.params.valueField||undefined;
   if(up.type==='measure_distance')return 'distance';
   if(up.type==='detect_unusual_counts')return 'value';
-  if(['select_rows','relate_table','append_rows','apply_ruleset','transmission_chains'].includes(up.type))return upstreamValueField(up,seen);
+  if(['select_rows','one_row_per_value','relate_table','append_rows','apply_ruleset','transmission_chains'].includes(up.type))return upstreamValueField(up,seen);
   // A COUNT IS NAMED "rows"; a sum, a mean or an extremum keeps the name of what it summarised (group-table.ts). Found
   // 2026-11-09: a Rate after Relate after a count was offered every column but the count.
   if(up.type==='group_table')return up.params.aggregate==='count'?'rows':up.params.total||upstreamValueField(up,seen);
@@ -983,7 +982,9 @@ function tableKeyColumns(node:WorkflowNode|undefined,seen=new Set<string>()):rea
   seen.add(node.id);
   switch(node.type){
     case 'table_input':return node.params.data.keys;
-    case 'rate':return RATE_TABLE_KEYS;
+    case 'rate':return rateTableKeys(node.params);
+    // A POOL'S TABLE (experiment 245): the group it pooled within, the study, and the statistic.
+    case 'pool_estimates':{const p=node.params;return [...(p.groupBy?[p.groupBy]:[]),p.studyField||'study','statistic'];}
     case 'case_series':return SERIES_TABLE_KEYS;
     case 'measure_distance':return Object.keys(distancesColumns(node));
     // PASS-THROUGHS, which keep the columns of the table they read. Found 2026-11-02 joining Nigeria's
@@ -991,6 +992,13 @@ function tableKeyColumns(node:WorkflowNode|undefined,seen=new Set<string>()):rea
     case 'select_rows':{
       const up=workflow.edges.find(e=>e.to===node.id&&e.port==='records');
       return tableKeyColumns(up?workflow.nodes.find(m=>m.id===up.from):undefined,seen);}
+    // EACH VALUE ITS ROW (experiment 246): the columns it read, and the share each copy carries.
+    case 'one_row_per_value':{
+      const up=workflow.edges.find(e=>e.to===node.id&&e.port==='records');
+      const below=tableKeyColumns(up?workflow.nodes.find(m=>m.id===up.from):undefined,seen);
+      if(!below.length)return below;
+      let share='share';for(let n=2;below.includes(share);n++)share=`share ${n}`;
+      return [...below,share];}
     // RULES ADD COLUMNS: each category, and on a long table each computed value (experiment 188).
     case 'apply_ruleset':{
       const up=workflow.edges.find(e=>e.to===node.id);
@@ -1054,7 +1062,7 @@ function tableUnitFor(output:WorkflowNode):string|undefined{
     // totalling adds up values already in the unit, so neither changes what the numbers count.
     // A total of a key column carries no unit: the unit declared is the value column's.
     if(up.type==='group_table'&&up.params.total)return undefined;
-    if(up.type==='select_rows'||up.type==='relate_table'||up.type==='append_rows'
+    if(up.type==='select_rows'||up.type==='one_row_per_value'||up.type==='relate_table'||up.type==='append_rows'
       ||up.type==='group_table'||up.type==='two_by_two'||up.type==='transmission_chains')return walk(up,'records',seen);
     if(up.type==='apply_ruleset')return walk(up,tablePortOf(up),seen);
     return undefined;
@@ -1111,7 +1119,7 @@ function drawRunProgress(){
 /** THE WIDGETS WHOSE INSPECTOR FOLLOWS THE STANDARD (experiment 186): Name, Inputs, Settings, Result, the links,
  *  Actions, in that order and nothing else, with every setting in the widget's configuration dialog. One at a time,
  *  Relate first; the set grows as each widget is moved, and a check holds them to it. */
-export const STANDARD_INSPECTOR=new Set<NodeType>(['study_design','polygon_input','find_literature_for_terms','appraise_works','appraised_works_table','shape_table_as_network','network_output','line_input','search_satellite_catalog','find_satellite_products','transmission_chains','detect_unusual_counts','case_series','regression','point_input','chart_output','raster_input','sample_raster','measure_distance','table_output','relate_table','select_rows','table_input','find_health_facilities','group_table','apply_ruleset','map_output','deduplicate_records','rate','study_area','space_time_scan','map_image_input','two_by_two','append_rows','clip_raster','buffer_point','measure_area','clip_polygons','join_table_to_area','clip_points_to_area','summarize_points_to_polygon','summarize_hull','voronoi','isochrone','mean_center','donut_geomask','aggregate_points_to_h3_cell','reachable_nodes','snap_to_network','network_input','travel_over_ground','map_terms_to_vocabulary']);
+export const STANDARD_INSPECTOR=new Set<NodeType>(['study_design','one_row_per_value','pool_estimates','polygon_input','find_literature_for_terms','appraise_works','appraised_works_table','shape_table_as_network','network_output','line_input','search_satellite_catalog','find_satellite_products','transmission_chains','detect_unusual_counts','case_series','regression','point_input','chart_output','raster_input','sample_raster','measure_distance','table_output','relate_table','select_rows','table_input','find_health_facilities','group_table','apply_ruleset','map_output','deduplicate_records','rate','study_area','space_time_scan','map_image_input','two_by_two','append_rows','clip_raster','buffer_point','measure_area','clip_polygons','join_table_to_area','clip_points_to_area','summarize_points_to_polygon','summarize_hull','voronoi','isochrone','mean_center','donut_geomask','aggregate_points_to_h3_cell','reachable_nodes','snap_to_network','network_input','travel_over_ground','map_terms_to_vocabulary']);
 function samplerProduct(node:WorkflowNode){
   const up=(id:string,port:string)=>{const e=workflow.edges.find(x=>x.to===id&&x.port===port);return e?workflow.nodes.find(m=>m.id===e.from):undefined;};
   const search=up(node.id,'files'),find=search?up(search.id,'product'):undefined;
@@ -1183,6 +1191,13 @@ function upstreamKeyValues(node:WorkflowNode,seen=new Set<string>(),
     const ran=result?.tables?.[up.id];
     return {...below,...Object.fromEntries(CHAIN_COLUMNS.map(c=>[c,ran?[...new Set(ran.rows.map(r=>String(r.key[c]??'')))].slice(0,200):[]]))};
   }
+  // EACH VALUE ITS ROW (experiment 246): the listed column's values one by one; the shares are known once it runs.
+  if(up.type==='one_row_per_value'){
+    const below=upstreamKeyValues(up,seen);
+    const column=up.params.column,sep=up.params.separator;
+    if(!below||!column||!sep||!below[column])return below;
+    return {...below,[column]:[...new Set(below[column]!.flatMap(cell=>cellValues(cell,sep)))]};
+  }
   if(up.type==='select_rows'){
     const below=upstreamKeyValues(up,seen);
     if(!below)return undefined;
@@ -1192,6 +1207,9 @@ function upstreamKeyValues(node:WorkflowNode,seen=new Set<string>(),
       return order?{...below,[up.params.keyColumn]:held.filter(value=>inRange(value,order,range.from.trim(),range.to.trim()))}:below;
     }
     const kept=up.params.values.filter(value=>value.trim());
+    // A cell listing several values stays whole: the cells that list a kept value, or none left out.
+    if(up.params.separator){const sep=up.params.separator,want=new Set(kept),held=below[up.params.keyColumn];
+      return held?{...below,[up.params.keyColumn]:held.filter(cell=>cellValues(cell,sep).some(v=>want.has(v))!==!!up.params.leaveOut)}:below;}
     if(up.params.leaveOut){const out=new Set(kept),held=below[up.params.keyColumn];
       return held?{...below,[up.params.keyColumn]:held.filter(value=>!out.has(value))}:below;}
     return kept.length?{...below,[up.params.keyColumn]:kept}:below;
@@ -1252,7 +1270,9 @@ function upstreamKeyValues(node:WorkflowNode,seen=new Set<string>(),
     // "secondary_cases" was offered downstream, before a run, as "rows").
     const as=up.params.bringAs?.trim()||brought,label=up.params.unmatched?.decision==='keep'?up.params.unmatched.label?.trim():'';
     const values=[...(other?.[brought]??[])];if(label&&!values.includes(label))values.push(label);
-    return {...below,...period,[as]:values};
+    // MORE COLUMNS from the same row, each under its own name (2026-12-08).
+    const more=Object.fromEntries((up.params.alsoBring??[]).map(c=>[c,[...(other?.[c]??[])]]));
+    return {...below,...period,[as]:values,...more};
   }
   // A SATELLITE SAMPLE'S COLUMNS ARE KNOWN BEFORE IT RUNS: its fixed ones, with the id column named as the points'
   // source table names it, the ids read from that table and the days from the search. So a join downstream can be set
@@ -1369,6 +1389,8 @@ function layerPortFor(w:Workflow,source:WorkflowNode,target:WorkflowNode<'map_ou
  *  of one kind with one job (points and points_2, area and area2) are one choice, filled in order. */
 function inputFor(w:Workflow,source:WorkflowNode,target:WorkflowNode):{port?:string;choices?:string[]}{
   const kind=outputOf(source);
+  // APPLY RULESET'S RECORDS take points, a table or polygons, whichever its port now says (0.221).
+  if(rulesetTakesRecords(target,'subjects',kind))return w.edges.some(e=>e.to===target.id&&e.port==='subjects')?{}:{port:'subjects'};
   const fits=[...new Set(nodeInputs(target).filter(([,type])=>portAccepts(type,kind)).map(([port])=>shownPort(target.type,port)))];
   if(!fits.length)return {};
   const taken=new Set(w.edges.filter(e=>e.to===target.id).map(e=>shownPort(target.type,e.port)));
@@ -1405,7 +1427,7 @@ function connectOnCanvas(c:Connection){
   else if(bound.port){const chosen=bound.port;change(w=>setConnection(w,c.source,c.target,chosen));}
 }
 function setConnection(w:Workflow,from:string|null,to:string,port:string){
-  const target=w.nodes.find(n=>n.id===to),map=['map_output','table_output'].includes(target?.type||'');
+  const target=w.nodes.find(n=>n.id===to);
   // A GROUPED PORT (PORT_GROUPS) binds to the one of its ports the source fits, and replaces whatever else in the group was
   // connected: one raster or set of files, at one kind of place.
   if(target&&from&&PORT_GROUPS[target.type]){const source=w.nodes.find(n=>n.id===from);
@@ -1469,6 +1491,10 @@ function setConnection(w:Workflow,from:string|null,to:string,port:string){
     if(has('files'))node.params.source='satellite-files';else if(has('raster'))node.params.source='raster';
     if(has('areas')||has('area'))node.params.over='areas';else if(has('points'))node.params.over='points';
   }
+  // APPLY RULESET'S RECORDS follow what is connected (0.221): points, a table or polygons, where no published ruleset
+  // declares its input. What took the step's old output and cannot take the new one is disconnected.
+  if(from&&target){const source=w.nodes.find(n=>n.id===from);
+    if(source&&rulesetTakesRecords(target,port,outputOf(source)))followConnectedRecords(w,to,outputOf(source));}
   if(from)w.edges.push({id:`e-${Date.now()}`,from,to,port});
   if(from&&port==='area'&&target?.type==='clip_raster'&&!target.params.cutline){
     try{const {boundary,node}=previewArea(w,to),geometry=boundary.type==='MultiPolygon'&&boundary.coordinates.length===1?{type:'Polygon' as const,coordinates:boundary.coordinates[0]}:boundary;target.params.cutline={geometry:structuredClone(validateDrawnGeometry(geometry)),selectionMode:node.params.source==='drawn'?node.params.selectionMode:'polygon'};}catch{/* An unfinished or complex boundary remains linked until a supported cutline is applied. */}
@@ -1543,7 +1569,8 @@ function alertText(alert:NonNullable<ReturnType<typeof nodeAlert>>){
   if(alert.unconnected.length||alert.offNetwork.length)
     said.push('Raise the snap limit or the travel time on this widget, extend the street network where it stops short, or accept what is listed and say so in what you publish.');
   if(alert.dataIssues?.length)
-    said.push('Correct the column at its source, bind it to a kind the values actually are, or accept the count below and say in what you publish how many records it covers.');
+    said.push('Correct the column at its source, bind it to a kind the values actually are, or accept the count below and say in what you publish how many records it covers.'
+      +(offersFor(alert)?' Where the values are numbers written as text, they can be read as numbers below.':''));
   return said.join(' ');
 }
 /** Site, what happened to it, and the distance that decided it. One table, because a practitioner
@@ -1562,15 +1589,42 @@ function alertRows(alert:NonNullable<ReturnType<typeof nodeAlert>>){
 }
 /** WHAT A RUN FOUND ON A STEP, IN FULL: the advice and every row, in the standard frame with one Close, wide enough that no
  *  column is cut off. Headed by what the rows are: columns the rules read, fields not declared, or sites. */
+/** THE REPAIRS A RUN'S FINDING CAN BE OFFERED (2026-12-08): for each column it could not read, the step its records come
+ *  from, if that step holds them (Point data), and how many of the values would read as the kind the rules declare. The
+ *  same declared repair as the Data quality tab (experiment 117), offered where the finding is said. */
+function repairsOffered(n:WorkflowNode,alert:NonNullable<ReturnType<typeof nodeAlert>>):{source:string;column:string;to:'number'|'boolean'|'term';count:number}[]{
+  const out:{source:string;column:string;to:'number'|'boolean'|'term';count:number}[]=[];
+  for(const issue of alert.dataIssues??[]){
+    if(issue.why!=='unreadable')continue;
+    for(const edge of workflow.edges.filter(e=>e.to===n.id)){
+      const source=workflow.nodes.find(x=>x.id===edge.from);
+      const held=source?.params as {data?:{features?:{properties?:Record<string,unknown>}[]};repairs?:ColumnRepair[]}|undefined;
+      if(!source||!held?.data?.features?.length)continue;
+      const to=declaredKinds(workflow,source.id)[issue.field];
+      if(to!=='number'&&to!=='boolean'&&to!=='term')continue;
+      const {outcome}=castColumn(applyRepairs(held.data.features,held.repairs??[]).map(f=>f.properties?.[issue.field]),to);
+      if(outcome.cast)out.push({source:source.id,column:issue.field,to,count:outcome.cast});
+    }
+  }
+  return out;
+}
+const offersFor=(alert:NonNullable<ReturnType<typeof nodeAlert>>)=>{const n=workflow.nodes.find(x=>x.id===alert.nodeId);return !!n&&repairsOffered(n,alert).length>0;};
 function openAlertDialog(n:WorkflowNode,alert:NonNullable<ReturnType<typeof nodeAlert>>,issuesOnly:boolean,gapsOnly:boolean){
   const sitesOnly=!alert.dataIssues?.length&&!alert.gaps?.length;
+  const offers=repairsOffered(n,alert);
   const [first,third]=issuesOnly?['Column','What it means']:gapsOnly?['Field','What is missing']:sitesOnly?['Site','Distance']:['Column, field or site','Detail'];
   const heading=issuesOnly?'Read as not recorded':gapsOnly?'Not declared':'Out of bounds';
   openConfigDialog<Record<string,never>>({id:'alert-dialog',widget:heading,step:n.params.label||TYPES[n.type].title,draft:{},readOnly:true,wide:true,report:true,
     sections:()=>({settings:`<p><strong>${esc(alertHeadline(alert))}</strong></p><p>${esc(alertText(alert))}</p>`
       +`<table class="alert-table"><thead><tr><th>${first}</th><th>What happened</th><th>${third}</th></tr></thead><tbody>`
-      +alertRows(alert).map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.outcome)}</td><td>${esc(r.detail)}</td></tr>`).join('')+`</tbody></table>`}),
-    wire:()=>{},apply:()=>{}},esc);
+      +alertRows(alert).map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.outcome)}</td><td>${esc(r.detail)}</td></tr>`).join('')+`</tbody></table>`
+      +(offers.length?`<div class="inspector-actions">`+offers.map(o=>`<button class="button" data-repair="${esc(o.column)}" data-source="${esc(o.source)}" data-to="${o.to}">`
+        +`Read ${o.count} value${o.count===1?'':'s'} as ${o.to}s</button>`).join('')+`</div>`
+        +`<p class="description">Read on ${esc(offers.map(o=>workflow.nodes.find(x=>x.id===o.source)?.params.label||'the step they come from').filter((v,i,a)=>a.indexOf(v)===i).join(', '))}. The file is not changed, and Undo takes it back.</p>`:'')}),
+    wire:root=>{root.querySelectorAll<HTMLButtonElement>('[data-repair]').forEach(button=>{button.onclick=()=>{
+      const {repair,source,to}=button.dataset;
+      root.closest('dialog')?.querySelector<HTMLButtonElement>('#config-cancel')?.click();
+      repairColumn(source!,repair!,to as 'number'|'boolean'|'term');};});},apply:()=>{}},esc);
 }
 function alertHeadline(alert:NonNullable<ReturnType<typeof nodeAlert>>){
   const parts=[];
@@ -1853,17 +1907,7 @@ function candidateFields(workflow:Workflow,nodeId:string){
   const records=rowsFrom
     ?authoredSubjects({...rowsFrom,rows:(rowsFrom.rows??[]).slice(0,200)} as never).map(s=>s.properties)
     :(data?.features??[]).slice(0,200).map(feature=>feature.properties??{});
-  const seen=new Map<string,Set<string>>();
-  for(const properties of records)
-    for(const [key,value] of Object.entries(properties)){
-      if(key==='name'||value===null||value===undefined||value==='')continue;
-      (seen.get(key)??seen.set(key,new Set()).get(key)!).add(typeof value);
-    }
-  return [...seen].map(([attribute,types])=>({attribute,
-    predicate:`fwa:${attribute.replace(/[^A-Za-z0-9]+(.)/g,(_,c:string)=>c.toUpperCase()).replace(/[^A-Za-z0-9]/g,'')}`,
-    kind:types.has('number')&&types.size===1?'number' as const
-      :types.has('boolean')&&types.size===1?'boolean' as const:'term' as const,
-    label:attribute}));
+  return candidateColumns(records);
 }
 
 /** What every ruleset downstream of this input has declared its columns to be.
@@ -2115,7 +2159,6 @@ function editWideCell(nodeId:string,edit:CellEdit,frame:ReturnType<typeof wideFr
 
 
 
-
 /** THE POLYGON LAYER, CONFIGURED (experiment 186, 2026-11-11). Where the features come from, the study area to read
  *  inside, what to read, the file, and how to name them -- a draft until Apply, and Apply is the read. The file is held
  *  here, outside the controls, because a redraw would empty a file input; a read that fails leaves the dialog open
@@ -2137,7 +2180,6 @@ function generationAreas(nodeId:string):{id:string;label:string;geometry:Boundar
 
 
 
-
 /** WHERE AN OUTPUT'S FIGURE GOES IN THE WRITE-UP, or that it is left out, one control for all three output widgets. */
 function writeUpSelect(n:WorkflowNode<'map_output'|'table_output'|'chart_output'|'network_output'>):string{
   const at=inWriteUp(n.params)?figureSection(n.params,n.type):LEFT_OUT,fallback=DEFAULT_FIGURE_SECTIONS[n.type];
@@ -2145,7 +2187,6 @@ function writeUpSelect(n:WorkflowNode<'map_output'|'table_output'|'chart_output'
     +`<select id="output-section">${FIGURE_SECTIONS.map(s=>`<option value="${s}" ${s===at?'selected':''}>${s}${s===fallback?' (default)':''}</option>`).join('')}`
     +`<option value="${LEFT_OUT}" ${at===LEFT_OUT?'selected':''}>Not in the write-up</option></select></div>`;
 }
-
 
 function renderLibrary(search=''){
   const allowed=addableTypes({workflowTypes:workflow.nodes.map(n=>n.type)});
@@ -2232,7 +2273,7 @@ function renderLibrary(search=''){
     const type=b.dataset.add as NodeType,sample=structuredClone(type==='measure_distance'?{type:'measure_distance' as const,params:{unit:'kilometres' as const}}
       :type==='facility_audit'?{type:'facility_audit' as const,params:{} as Record<string,never>}
       :type==='apply_ruleset'?{type:'apply_ruleset' as const,params:{label:'Apply ruleset',parameters:{}}}
-      :type==='point_grid'?{type:'point_grid' as const,params:{spacingM:250}}:type==='mean_center'?{type:'mean_center' as const,params:{label:'Mean center',zone:30,hemisphere:'north' as const}}:type==='comparison_map'?{type:'comparison_map' as const,params:{label:'Point comparison map'}}:type==='donut_geomask'?{type:'donut_geomask' as const,params:{label:'Donut geomasking',innerM:50,outerM:125,seed:42}}:type==='aggregate_points_to_h3_cell'?{type:'aggregate_points_to_h3_cell' as const,params:{label:'H3 cell aggregation',resolution:9,minOccupancy:2}}:type==='network_input'?{type:'network_input' as const,params:{label:'Street network',data:{nodes:[],edges:[],source:'Not prepared'},inputMethod:'file' as const,marginM:250}}:Object.hasOwn(CATCHMENT_TYPES,type)?[...johnSnowExample('snow-voronoi').nodes,...johnSnowExample('snow-isochrone').nodes].find(n=>n.type===type):type==='join_table_to_area'?{type:'join_table_to_area' as const,params:{label:'Values on the study area',keyField:'',normalisation:'fuzzy' as const}}:type==='regression'?{type:'regression' as const,params:{label:'Regression',family:'logistic' as const,outcome:'',exposure:{column:'',as:'categorical' as const},adjust:[],errors:'profile' as const}}:type==='append_rows'?{type:'append_rows' as const,params:{label:'Append rows'}}:type==='select_rows'?{type:'select_rows' as const,params:{label:'Select rows by value',keyColumn:'measure',values:[]}}:type==='relate_table'?{type:'relate_table' as const,params:{label:'Relate a column from another table',on:'',bring:''}}:type==='transmission_chains'?{type:'transmission_chains' as const,params:{label:'Transmission chains'}}:type==='detect_unusual_counts'?{type:'detect_unusual_counts' as const,params:{label:'Detect unusual counts',timeField:'',method:'ears-c1' as const}}
+      :type==='point_grid'?{type:'point_grid' as const,params:{spacingM:250}}:type==='mean_center'?{type:'mean_center' as const,params:{label:'Mean center',zone:30,hemisphere:'north' as const}}:type==='comparison_map'?{type:'comparison_map' as const,params:{label:'Point comparison map'}}:type==='donut_geomask'?{type:'donut_geomask' as const,params:{label:'Donut geomasking',innerM:50,outerM:125,seed:42}}:type==='aggregate_points_to_h3_cell'?{type:'aggregate_points_to_h3_cell' as const,params:{label:'H3 cell aggregation',resolution:9,minOccupancy:2}}:type==='network_input'?{type:'network_input' as const,params:{label:'Street network',data:{nodes:[],edges:[],source:'Not prepared'},inputMethod:'file' as const,marginM:250}}:Object.hasOwn(CATCHMENT_TYPES,type)?[...johnSnowExample('snow-voronoi').nodes,...johnSnowExample('snow-isochrone').nodes].find(n=>n.type===type):type==='join_table_to_area'?{type:'join_table_to_area' as const,params:{label:'Values on the study area',keyField:'',normalisation:'fuzzy' as const}}:type==='regression'?{type:'regression' as const,params:{label:'Regression',family:'logistic' as const,outcome:'',exposure:{column:'',as:'categorical' as const},adjust:[],errors:'profile' as const}}:type==='append_rows'?{type:'append_rows' as const,params:{label:'Append rows'}}:type==='select_rows'?{type:'select_rows' as const,params:{label:'Select rows by value',keyColumn:'measure',values:[]}}:type==='one_row_per_value'?{type:'one_row_per_value' as const,params:{label:'One row per value'}}:type==='pool_estimates'?{type:'pool_estimates' as const,params:{label:'Pool estimates across studies',estimator:'paule-mandel' as const,hartungKnapp:true}}:type==='relate_table'?{type:'relate_table' as const,params:{label:'Relate a column from another table',on:'',bring:''}}:type==='transmission_chains'?{type:'transmission_chains' as const,params:{label:'Transmission chains'}}:type==='detect_unusual_counts'?{type:'detect_unusual_counts' as const,params:{label:'Detect unusual counts',timeField:'',method:'ears-c1' as const}}
       :type==='line_input'?{type:'line_input' as const,params:{label:'Line layer',inputMethod:'file' as const}}:type==='group_table'?{type:'group_table' as const,params:{label:'Total within groups',by:[]}}:type==='space_time_scan'?{type:'space_time_scan' as const,params:{label:'Space-time scan',dateField:'',...SCAN_DEFAULTS,seed:newScanSeed()}}:type==='find_satellite_products'?{type:'find_satellite_products' as const,params:{label:'Find satellite products'}}:type==='search_satellite_catalog'?{type:'search_satellite_catalog' as const,params:{label:'Search a satellite catalog',from:'',until:''}}:type==='study_design'?{type:'study_design' as const,params:{label:'Study design',design:'cohort' as const,period:'',unitOfAnalysis:'',note:''}}:type==='two_by_two'?{type:'two_by_two' as const,params:{label:'Two-by-two table',exposureColumn:'',exposed:'',unexposed:'',outcomeColumn:'',caseValue:'',nonCaseValue:'',level:95 as const}}:type==='rate'?{type:'rate' as const,params:{label:'Rate with a denominator',numeratorField:'',denominatorField:'',denominatorUnit:'people' as const,rateKind:'proportion' as const,multiplier:100,minimumDenominator:20,numeratorPeriod:'',denominatorVintage:''}}:type==='case_series'?{type:'case_series' as const,params:{label:'Cases by period',dateField:'',dateKind:'onset' as const,period:'week' as const}}:type==='polygon_input'?{type:'polygon_input' as const,params:{label:'Polygon layer',data:{features:[]}}}:type==='map_image_input'?{type:'map_image_input' as const,params:{label:'Georeferenced map image',image:{width:0,height:0,bytes:0,sha256:''},bounds:[0,0,0,0] as [number,number,number,number],opacity:0.85}}:type==='table_input'?{type:'table_input' as const,params:{label:'Tabular data',keys:[],valueField:'',data:{kind:'data-table' as const,keys:[],valueField:'',rows:[],rowCount:0,missingValueCount:0}}}:type==='deduplicate_records'?{type:'deduplicate_records' as const,params:{label:'Deduplicated records',pointInputCount:2,nameField:'name',nameMatch:'fuzzy' as const,fuzzyThreshold:0.88,blockDistanceM:500,nearDistanceM:50,matchThreshold:2,reviewThreshold:1,decisions:[]}}:type==='clip_points_to_area'?{type:'clip_points_to_area' as const,params:{label:'Points inside the area',keepBoundary:true,showExcluded:true}}:type==='raster_input'?{type:'raster_input' as const,params:{label:'Raster input'}}:type==='fill_interior_gaps'?{type:'fill_interior_gaps' as const,params:{label:'Filled gaps'}}:type==='stack_polygons'?{type:'stack_polygons' as const,params:{label:'Collected polygon layers'}}:type==='travel_time_band'?{type:'travel_time_band' as const,params:{label:'Travel time band',minutes:5}}:type==='reachable_corridor'?{type:'reachable_corridor' as const,params:{label:'Reachable corridor',bufferM:25,zone:30,hemisphere:'north' as const}}:type==='reachable_nodes'?{type:'reachable_nodes' as const,params:{label:'Reachable junctions',minutes:10,speedMPerMin:80,direction:'outbound' as const,travelMode:'walking' as const}}:type==='snap_to_network'?{type:'snap_to_network' as const,params:{label:'Snap sites to the network',zone:30,hemisphere:'north' as const,maxSnapM:150}}:type==='summarize_combined_area'?{type:'summarize_combined_area' as const,params:{label:'Combined area',zone:30,hemisphere:'north' as const}}:type==='summarize_hull'?{type:'summarize_hull' as const,params:{label:'Convex hull',zone:30,hemisphere:'north' as const}}:type==='find_health_facilities'?{type:'find_health_facilities' as const,params:{label:'Find health facilities',source:'openstreetmap-live' as const,kinds:['hospital','clinic'],requireName:true,data:null,retrieved:null}}:type==='buffer_point'?{type:'buffer_point' as const,params:{label:'Geometry buffer',pointId:'',distanceM:5000}}:type==='sample_raster'?{type:'sample_raster' as const,params:{label:'Sample a raster',attribute:'',valueUnit:''}}:type==='travel_over_ground'?{type:'travel_over_ground' as const,params:{label:'Travel time over ground',attribute:'minutes'}}:type==='appraise_works'?{type:'appraise_works' as const,params:{label:'Appraise works'}}:type==='appraised_works_table'?{type:'appraised_works_table' as const,params:{label:'Appraisal summaries',mart:'authors' as const}}:type==='shape_table_as_network'?{type:'shape_table_as_network' as const,params:{label:'Shape as a network',shape:'links' as const,gives:'nodes' as const}}:type==='network_output'?{type:'network_output' as const,params:{label:'Network'}}:type==='find_literature_for_terms'?{type:'find_literature_for_terms' as const,params:{label:'Find literature for each term',conceptColumn:'',termColumn:'',sources:['openalex','europe-pmc','pmc','pubmed'] as ('openalex'|'europe-pmc'|'pmc'|'pubmed')[]}}
       :type==='map_terms_to_vocabulary'?{type:'map_terms_to_vocabulary' as const,params:{label:'Map to a vocabulary',column:'',decisions:{}}}:type==='clip_raster'?{type:'clip_raster' as const,params:{label:'Clipped raster',method:'all-touched' as const,marginPixels:0}}:type==='chart_output'?{type:'chart_output' as const,params:{label:'Chart'}}:type==='table_output'?newTableOutput():type==='map_output'?newMapOutput():type==='point_input'?newObservations():type==='measure_area'?newAreaMeasurement():['blank','coverage'].includes(exampleKey(workflow))&&type==='study_area'?newStudyArea():template(exampleKey(workflow)).nodes.find(n=>n.type===type));
     // Every zone-taking widget was defaulted to Soho's 30/north in the branches above, which is
@@ -2472,7 +2513,7 @@ function renderInspector(){
     content+=detectInspector.markup(n,stepKit());
   }else if(n.type==='line_input'){
     content+=lineInspector.markup(n,lineKit());
-  }else if(n.type==='regression'||n.type==='select_rows'||n.type==='group_table'||n.type==='two_by_two'){
+  }else if(n.type==='regression'||n.type==='select_rows'||n.type==='one_row_per_value'||n.type==='pool_estimates'||n.type==='group_table'||n.type==='two_by_two'){
     // MOVED OUT OF APP.TS (table-steps-ui.ts, 2026-11-22).
     content+=(TABLE_STEP_INSPECTORS[n.type as keyof typeof TABLE_STEP_INSPECTORS] as OwnInspector<NodeType>).markup(n as never,tableStepKit());
   }else if(n.type==='relate_table'){
@@ -2715,7 +2756,7 @@ function renderInspector(){
         const text=(v:unknown)=>v==null?'':String(v);
         const numeric=p.range&&[p.range.from,p.range.to].every(x=>x===''||Number.isFinite(Number(x)));
         const kept=(v:unknown)=>{
-          if(!p.range)return p.leaveOut?!p.values.includes(text(v)):p.values.includes(text(v));
+          if(!p.range){const listed=cellValues(text(v),p.separator).some(x=>p.values.includes(x));return p.leaveOut?!listed:listed;}
           const x=text(v),{from,to}=p.range;
           if(numeric){const n=Number(x);return Number.isFinite(n)&&(from===''||n>=Number(from))&&(to===''||n<=Number(to));}
           return (from===''||x>=from)&&(to===''||x<=to);
@@ -3589,7 +3630,7 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
   const ground=async(frame:{bounds:[number,number,number,number];project:(c:Position)=>[number,number]})=>{
     const grounded=await drawStaticBasemap(result,svg,frame,o.offPage?{workflow:o.offPage.workflow,hidden}:undefined);
     const project=frame.project as (c:[number,number])=>[number,number];
-    svg.insertAdjacentHTML('beforeend',markNames(result,project)+(grounded?'':bareMapCues(project,frame.bounds)));
+    svg.insertAdjacentHTML('beforeend',fewMarkNames(result.rows??[],project,esc,mapNode?.params.labelField)+(grounded?'':bareMapCues(project,frame.bounds)));
   };
   // GRID CELLS IN PANELS (Map's manual, History: panels): the static figure, every panel on one scale. FIRST, because the panels carry
   // the areas they are drawn within as polygons too, and the polygon branch drew those alone: Botswana's districts and
@@ -3630,7 +3671,7 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
     if(banded){svg.setAttribute('viewBox','0 0 850 650');svg.innerHTML=catchmentPlot(result.polygons,esc,result.contextPoints);}
     // PANELS SIDE BY SIDE, on one scale (Map's manual, History: panels): each panel its own frame, so no single basemap or point overlay
     // projects onto the figure; those are drawn on one map only.
-    else if(arranged){svg.innerHTML=polygonPanelsSvg(result.polygons,arranged.panels,arranged.grid,esc);applyFrame(svg,svg.innerHTML);}
+    else if(arranged){svg.innerHTML=polygonPanelsSvg(result.polygons,arranged.panels,arranged.grid,esc,mapNode?.params.areaBorders);applyFrame(svg,svg.innerHTML);}
     else{
       // AN INSET ON A MAP THAT CARRIES POLYGONS (2026-11-23). It was composed for every other kind of map and not
       // this one: a polygon figure is drawn here and returned before the composition further down ever runs, so an
@@ -3649,15 +3690,15 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
         const drawing=(content:string,f:{height:number;scale:number;project:(c:Position)=>[number,number]})=>
           ({content,height:f.height,project:f.project as (c:[number,number])=>[number,number],scale:f.scale});
         const composed=composeInset(
-          drawing(polygonSvg(result.polygons,esc,wiredArea,{markScale:locator?shrink:1,withKey:!locator,lines:drawnLines,lineArrows}),whole),
-          drawing(polygonSvg(result.polygons,esc,wiredArea,{box:insetOn.box,markScale:locator?1:shrink,withKey:locator,lines:drawnLines,lineArrows}),part),
+          drawing(polygonSvg(result.polygons,esc,wiredArea,{markScale:locator?shrink:1,withKey:!locator,lines:drawnLines,lineArrows,borders:mapNode?.params.areaBorders}),whole),
+          drawing(polygonSvg(result.polygons,esc,wiredArea,{box:insetOn.box,markScale:locator?1:shrink,withKey:locator,lines:drawnLines,lineArrows,borders:mapNode?.params.areaBorders}),part),
           insetOn,
           rows.filter(r=>r.coordinates).map(r=>r.coordinates as [number,number]),{},
           insetFeatures(result.boundary as Boundary|undefined,rows,(locator?part:whole).project as (c:[number,number])=>[number,number]));
         svg.innerHTML=composed.content;
         composedMain=locator?part:whole;
       }
-      else svg.innerHTML=polygonSvg(result.polygons,esc,wiredArea,{lines:drawnLines,lineArrows});
+      else svg.innerHTML=polygonSvg(result.polygons,esc,wiredArea,{lines:drawnLines,lineArrows,borders:mapNode?.params.areaBorders});
       applyFrame(svg,svg.innerHTML);
     }
     // A LOCATOR'S MARKS AND GROUND BELONG TO THE PART, NOT THE WHOLE (2026-11-24). This read the whole frame
@@ -3803,7 +3844,7 @@ function renderMap(){
     ??runWorkflow?.nodes.find((n):n is WorkflowNode<'map_output'>=>n.id===result?.nodeId&&n.type==='map_output');
   const arranged=mapNode?.params.arrangement;
   const rasterPanels=(result as {rasterPanels?:import('./raster-panels.js').DrawnDensity[]}|undefined)?.rasterPanels;
-  const polygonFigure=(p:import('./catchments.js').Polygons)=>arranged?polygonPanelsSvg(p,arranged.panels,arranged.grid,esc):polygonSvg(p,esc,workflow.edges.some(e=>e.to===mapNode?.id&&e.port==='area')?result?.boundary:undefined,{lines:result?lineLayersOf(result):[],lineArrows:mapNode?.params.lineArrows});
+  const polygonFigure=(p:import('./catchments.js').Polygons)=>arranged?polygonPanelsSvg(p,arranged.panels,arranged.grid,esc,mapNode?.params.areaBorders):polygonSvg(p,esc,workflow.edges.some(e=>e.to===mapNode?.id&&e.port==='area')?result?.boundary:undefined,{lines:result?lineLayersOf(result):[],lineArrows:mapNode?.params.lineArrows,borders:mapNode?.params.areaBorders});
   // The symbols the run resolved are the run's, so they carry the sizes that were current then.
   // Re-resolved here against the live node, in the layer order the run recorded, so the marks and
   // the key cannot disagree about what a layer looks like.
@@ -3814,6 +3855,7 @@ function renderMap(){
   }
   // The country outline's drawing is presentation too, read from the live node (0.216).
   if(result&&mapNode)(result as {outlineStyle?:unknown}).outlineStyle=mapNode.params.outlineStyle;
+  if(result&&mapNode)(result as {areaBorders?:unknown}).areaBorders=mapNode.params.areaBorders;
   // AND THE LAYERS IN THE ORDER SET NOW (2026-11-12, the practitioner: the pumps would not come to the top). Moving a layer
   // in Manage layers is presentation too, so it is drawn from the live node, not from the order the last run recorded.
   if(result&&mapNode&&(result as {mapLayers?:unknown}).mapLayers){
@@ -4804,6 +4846,7 @@ function validConnection(c:Connection|Edge){const a=workflow.nodes.find(n=>n.id=
     return nodeInputs(b).some(([,type])=>portAccepts(type,outputOf(a)))||(b.type==='table_output'&&portAccepts('table',outputOf(a)));
   // EVERY OTHER WIDGET'S BLANK PORT takes whatever one of its inputs takes (0.204.0).
   if(c.targetHandle==='layer'){const bound=inputFor(workflow,a,b);return !!bound.port||!!bound.choices;}
+  if(rulesetTakesRecords(b,c.targetHandle,outputOf(a)))return true;
   return portAccepts(nodeInputs(b).find(([p])=>p===c.targetHandle)?.[1],outputOf(a));}
 // DELETE REMOVES THE SELECTED CONNECTION, by the application (0.155.0 CI, Chromium; one run in five by hand at four
 // workers): the connection was selected and said so in the Inspector, and the canvas library, whose own selection did not
@@ -5356,15 +5399,6 @@ function writePlan(plan:Plan):boolean{
 }
 /** CUES FOR A MAP WITH NO GROUND: up to five marks named from their records, a scale bar, and a line saying the basemap
  *  is not shown. Drawn on the page's scale, 14 units and up. */
-/** Up to five marks named beside themselves, from their records' names, outlined so they read over a basemap. */
-function markNames(result:Output,project:(c:[number,number])=>[number,number]):string{
-  const marks=(result.rows??[]).filter(r=>Array.isArray(r.coordinates));
-  return marks.length<=5?marks.map(r=>{const [x,y]=project(r.coordinates as [number,number]);
-    const name=String((r as {name?:unknown}).name??'').trim();
-    if(!name||x<0||x>850)return '';
-    const anchor=x>640?'end':'start',dx=x>640?-10:10;
-    return `<text data-mark-name="" x="${x+dx}" y="${y+5}" text-anchor="${anchor}" font-size="14" font-weight="600" fill="#1f2a24" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${esc(name)}</text>`;}).join(''):'';
-}
 function bareMapCues(project:(c:[number,number])=>[number,number],bounds:[number,number,number,number]):string{
   const lat=(bounds[1]+bounds[3])/2,lon=(bounds[0]+bounds[2])/2;
   // At the foot of the map as drawn, which is not always 295 tall.
@@ -7192,7 +7226,6 @@ function renderStorageStatus(){
  *  disclosure, and no one place that answers "what is on this device, how big is it, and how do I
  *  get it off". */
 
-
 /** THE REPOSITORY'S FILES FOR ONE PROJECT: what Export as repository zips and Save to the repository commits. */
 /** WHO IS ON THIS DEVICE, for the shared project: the identity file's login if one is open, else the login GitHub
  *  confirmed for the unlocked token. Null when neither is known. */
@@ -8649,7 +8682,6 @@ renderManualFloat(true);
 renderManualPage();
 
 setInterval(()=>networkDownloadTick(busy),1000);
-
 
 /** STARTUP IS OVER: every top-level handler above is bound, the stored payloads among the awaits before them. A file
  *  given to #workflow-file before this is dropped without a word, because nothing is listening yet; WebKit on CI hit

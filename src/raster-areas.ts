@@ -15,11 +15,6 @@ import {heldSums,heldReader,streamedTotals,type StreamedTotal} from './raster-st
 export interface AreaTotalCounts {areas:number; cells:number; noData:number; outside:number; empty:number}
 interface AreaFeature {id:string|number; name?:string; geometry?:Boundary|null}
 
-const boxOf=(b:Boundary)=>{let W=Infinity,S=Infinity,E=-Infinity,N=-Infinity;
-  for(const poly of b.type==='Polygon'?[b.coordinates]:b.coordinates)for(const ring of poly)for(const [x,y] of ring as [number,number][]){
-    if(x<W)W=x;if(x>E)E=x;if(y<S)S=y;if(y>N)N=y;}
-  return {W,S,E,N};};
-
 /** EACH ROW'S RUNS OF CELLS WHOSE CENTRE IS INSIDE OR ON THE AREA, from the kernel (kernel/src/cells.rs, the rule's one
  *  statement since 2026-12-02; gis-kernel-2). Computed once per row from where the outline crosses the row's centre
  *  line, rather than by testing each cell (2026-11-13: that took Botswana's ten districts over WorldPop past ten

@@ -155,7 +155,9 @@ test('the shipped ledger passes and covers every live widget', ()=>{
   // 55 on 2026-11-30: appraise_works, a person's dated decision per work, and appraised_works_table, its marts.
   // 57 on 2026-12-04: shape_table_as_network, a table as a network's nodes or links, and network_output, which draws
   // them (experiment 241); both names pending the practitioner's review.
-  assert.equal(review.reviews.length,57);
+  // 58 on 2026-12-08: one_row_per_value, a row for each value a cell lists (experiment 246); name pending review.
+  // 59 on 2026-12-08: pool_estimates, estimates pooled across studies (experiment 245); name pending review.
+  assert.equal(review.reviews.length,59);
 });
 
 test('the generated table shows the palette words beside the identifier', ()=>{

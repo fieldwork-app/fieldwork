@@ -1,3 +1,4 @@
+import {areaBorderWidth,type AreaBorders} from './outline-style.js';
 import {RING_RED,RING_BLUE,bandColour,MATPLOTLIB_TAB10,BAND_OPACITY,orderedSteps,categoricalSteps,polygonShading,shadedValues,classRanges,type classifyValues,type classifyCategories,FIGURE_ROLE,markPath,CARRIED_POINT_COLOUR} from './presentation.js';
 import type {Polygons} from './catchments.js';
 import type {DisplayValue,Receipt} from './results.js';
@@ -150,7 +151,9 @@ export function keyBand(features:Polygons['features']):number{
  *  them. Absent until 2026-11-24, which is why a map carrying both polygons and hand-drawn lines drew the lines on
  *  the interactive preview and on no static figure. */
 export function polygonSvg(p:Polygons,esc:Escape,area?:Boundary|null,
-  over?:{box?:readonly [number,number,number,number];markScale?:number;withKey?:boolean;lines?:readonly LineLayerOnMap[];lineArrows?:import('./map-lines.js').ArrowChoice}):string{
+  over?:{box?:readonly [number,number,number,number];markScale?:number;withKey?:boolean;lines?:readonly LineLayerOnMap[];lineArrows?:import('./map-lines.js').ArrowChoice;
+    /** The borders between areas, as the Map chooses (2026-12-08). */
+    borders?:AreaBorders}):string{
   if(p.kind==='hexbin'){
     const coords=p.features.flatMap(f=>f.geometry.type==='Polygon'?f.geometry.coordinates.flat():f.geometry.coordinates.flat(2));
     if(!coords.length)return '<text x="30" y="40">No cells meet the minimum occupancy</text>';
@@ -217,8 +220,12 @@ export function polygonSvg(p:Polygons,esc:Escape,area?:Boundary|null,
     :grouped?grouped.colours
     :categorical??(wash?[FIGURE_ROLE.unknown]:orderedSteps(p.features.length));
   const context=contextRings(area);
+  // UNDER PARTS THAT CARRY VALUES OR CLASSES, THE AREA IS AN OUTLINE (2026-12-08). A part with no value is the neutral at
+  // a low opacity, and over the area's wash it read as light green: a world map of tasks by country drew every country
+  // with no tasks green. The wash separates figure from ground where the parts encode nothing; here they encode it.
+  const areaFill=classed||grouped?'none':'#dbe8d6';
   return `<rect width="850" height="${height}" fill="#f7faf8"/>`
-    +(context.length?`<path data-fill-role="context" data-study-area d="${context.map(ring=>'M'+ring.map(c=>project(c as Position).join(',')).join('L')+'Z').join(' ')}" fill="#dbe8d6" stroke="#668870" stroke-width="1.5"/>`:'')
+    +(context.length?`<path data-fill-role="context" data-study-area d="${context.map(ring=>'M'+ring.map(c=>project(c as Position).join(',')).join('L')+'Z').join(' ')}" fill="${areaFill}" stroke="#668870" stroke-width="${areaBorderWidth(over?.borders,1.5)}"/>`:'')
     +p.features.map((f,i)=>{const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;const at=classed?classed.classOf(f.value):grouped?grouped.classOf(f.category):null;
     // A part with no value is drawn in a neutral, never in the lowest class: an unmatched
     // boundary would otherwise read as a finding of low incidence rather than as no data.
@@ -229,7 +236,7 @@ export function polygonSvg(p:Polygons,esc:Escape,area?:Boundary|null,
     // the same thing and keeps the lighter tint it has always had.
     // A RING, outline only, where the polygon stands for one place (a cluster at one house): what is under it shows.
     const opacity=f.ring?'0':classed||grouped?(at===null?'.18':'.78'):categorical?'.55':wash?'.16':'.22';
-    return `<path data-catchment="${esc(f.id)}"${f.ring?' data-ring=""':''}${classed&&f.value!==undefined?` data-value="${f.value}"`:''}${grouped&&f.category?` data-category="${esc(f.category)}"`:''} d="${polys.flat().map(r=>'M'+r.map(c=>project(c).join(',')).join('L')+'Z').join('')}" fill="${fill}" fill-opacity="${opacity}" fill-rule="evenodd" stroke="${f.ring?(f.ring==='secondary'?RING_BLUE:RING_RED):classed?FIGURE_ROLE.quietInk:fill}" stroke-width="${f.ring?'3.5':classed?'.6':'1'}"><title>${esc(f.name)}${f.category?` · ${esc(f.category)}`:''}${f.value===undefined?'':` · ${f.value}`}${f.count===undefined?'':` · ${f.count} locations`}</title></path>`;}).join('')
+    return `<path data-catchment="${esc(f.id)}"${f.ring?' data-ring=""':''}${classed&&f.value!==undefined?` data-value="${f.value}"`:''}${grouped&&f.category?` data-category="${esc(f.category)}"`:''} d="${polys.flat().map(r=>'M'+r.map(c=>project(c).join(',')).join('L')+'Z').join('')}" fill="${fill}" fill-opacity="${opacity}" fill-rule="evenodd" stroke="${f.ring?(f.ring==='secondary'?RING_BLUE:RING_RED):classed?FIGURE_ROLE.quietInk:fill}" stroke-width="${f.ring?'3.5':areaBorderWidth(over?.borders,classed?.6:1)}"><title>${esc(f.name)}${f.category?` · ${esc(f.category)}`:''}${f.value===undefined?'':` · ${f.value}`}${f.count===undefined?'':` · ${f.count} locations`}</title></path>`;}).join('')
     // OVER THE AREAS AND UNDER THE POINTS, which is where `staticBoundaryMap` draws them: a route is read against
     // the ground it crosses, and a mark it passes through must stay visible.
     +lineLayersSvg(over?.lines??[],project,over?.markScale??1,over?.lineArrows)+(p.observations?.features||[]).filter(f=>f.geometry).map(f=>{const [x,y]=project(f.geometry!.coordinates);return `<circle cx="${x}" cy="${y}" r="${(observationRadius(p,f.properties)*(over?.markScale??1)).toFixed(2)}" fill="${p.observationSymbol?.colour??CARRIED_POINT_COLOUR}" fill-opacity=".85" stroke="#222" stroke-width=".6"><title>${esc(f.properties.name)}</title></circle>`;}).join('')+p.sites.filter(f=>f.geometry).map(f=>{const [x,y]=project(f.geometry!.coordinates);return `<rect x="${x-4*(over?.markScale??1)}" y="${y-4*(over?.markScale??1)}" width="${8*(over?.markScale??1)}" height="${8*(over?.markScale??1)}" fill="#174d47"><title>${esc(f.properties.name)}</title></rect>`;}).join('')
@@ -383,7 +390,9 @@ export interface MapPanel {layer:string; title?:string}
 export function panelColumns(grid:PanelGrid,count:number):number{
   return grid==='column'?1:grid==='row'?Math.max(1,count):Math.min(2,Math.max(1,count));
 }
-export function polygonPanelsSvg(p:Polygons,panels:readonly MapPanel[],grid:PanelGrid,esc:Escape):string{
+export function polygonPanelsSvg(p:Polygons,panels:readonly MapPanel[],grid:PanelGrid,esc:Escape,
+  /** The boundaries' thickness, as the Map chooses (2026-12-08). */
+  borders?:AreaBorders):string{
   const shown=panels.filter(panel=>p.features.some(f=>f.layerName===panel.layer));
   if(!shown.length)return '<text x="30" y="40">No polygon layer to put in a panel</text>';
   const drawn=p.features.filter(f=>shown.some(panel=>panel.layer===f.layerName));
@@ -418,7 +427,7 @@ export function polygonPanelsSvg(p:Polygons,panels:readonly MapPanel[],grid:Pane
       const band=times.length&&f.minutes!==undefined;
       const fill=band?bandColour(f.minutes!,everyMinute):classed||grouped?(at===null?FIGURE_ROLE.unknown:(classed??grouped)!.colours[at]):FIGURE_ROLE.unknown;
       return `<path data-catchment="${esc(f.id)}"${f.value!==undefined?` data-value="${f.value}"`:''} d="${polys.flat().map(r=>'M'+r.map(c=>project(c).join(',')).join('L')+'Z').join('')}" `
-        +`fill="${fill}" fill-opacity="${band?1:at===null&&(classed||grouped)?'.18':'.78'}" fill-rule="evenodd" stroke="${FIGURE_ROLE.quietInk}" stroke-width=".6">`
+        +`fill="${fill}" fill-opacity="${band?1:at===null&&(classed||grouped)?'.18':'.78'}" fill-rule="evenodd" stroke="${FIGURE_ROLE.quietInk}" stroke-width="${areaBorderWidth(borders,.6)}">`
         +`<title>${esc(f.name)}${f.value===undefined?'':` · ${f.value}`}</title></path>`;}).join('');
     return `<g data-map-panel="${esc(panel.layer)}"><rect x="${x0}" y="${y0+title}" width="${cellWidth}" height="${cellHeight-title}" fill="#f7faf8" stroke="${FIGURE_ROLE.quietInk}" stroke-width=".4"/>`
       +`<text x="${x0}" y="${y0+15}" font-size="14" font-weight="600">${esc(panel.title?.trim()||panel.layer)}</text>${paths}${sitesIn(project)}</g>`;

@@ -180,6 +180,10 @@ export async function runGroupTable(ctx:StepContext<'group_table'>):Promise<unkn
           +`${result.excluded.groups===1?'':'s'}, as declared`
         :result.gaps.length?`; ${result.gaps.length} group`
         +`${result.gaps.length===1?'' :'s'} held an empty cell and total to nothing known`:'')
+      // VALUES IN ANOTHER UNIT (2026-12-08): not read, so their groups' totals are unknown, and never converted.
+      +(result.otherUnits?`; ${Object.values(result.otherUnits.values).reduce((x,y)=>x+y,0)} values of ${result.otherUnits.column} `
+        +`in another unit than ${result.otherUnits.unit} (${Object.entries(result.otherUnits.values).map(([u,n])=>`${n} ${u}`).join(', ')}) `
+        +'were not read and not converted':'')
       // THE SHARES, AND OF WHAT (experiment 191), in the same sentence as the totals they are shares of.
       +(result.shares?`; each group's share, ${result.shares.within.length?`of the total within ${result.shares.within.join(' and ')}`
         :'of the whole table'}, as a percentage to one decimal place`
@@ -213,6 +217,23 @@ export async function runAppendRows(ctx:StepContext<'append_rows'>):Promise<unkn
   return value;
 }
 
+/** ONE ROW PER VALUE (experiment 246): the copies, the sentence of what was done, and a note on what a copy carries. */
+export async function runOneRowPerValue(ctx:StepContext<'one_row_per_value'>):Promise<unknown>{
+  const {inputs,machined,node,receipts,runId,withNote}=ctx;
+  const table=inputs.records as unknown as import('./data-table.js').DataTable;
+  if(table?.kind!=='data-table')throw new Error('Connect a table: this step copies its rows, one for each value a column lists.');
+  const {oneRowPerValue}=await import('./one-row-per-value.js');
+  const result=oneRowPerValue(table,{column:node.params.column??'',separator:node.params.separator??''});
+  receipts.push({nodeId:node.id,kind:'computation',method:result.sentence,
+    rowsIn:result.rowsIn,rowsOut:result.rowsOut,listed:result.listed,repeated:result.repeated,empty:result.empty} as unknown as Receipt);
+  machined[node.id]=[{kind:'machined',id:`${node.id}:what-a-copy-carries`,section:'Methods',fn:'limitation',nodeId:node.id,
+    text:`In "${node.params.label||'One row per value'}", each copy of a row carries the whole row's other values: a total `
+      +`of them over the copies counts a row once for each value of ${node.params.column}. ${result.shareColumn} gives each `
+      +`copy's part, so a total of ${result.shareColumn} counts each row once.`}];
+  withNote(receipts,runId,node.id,machined[node.id]!);
+  return result.table as unknown as DisplayValue;
+}
+
 export async function runSelectRows(ctx:StepContext<'select_rows'>):Promise<unknown>{
   const {inputs,node,receipts}=ctx;
   let value:unknown;
@@ -220,12 +241,13 @@ export async function runSelectRows(ctx:StepContext<'select_rows'>):Promise<unkn
   if(table?.kind!=='data-table')throw new Error('Connect a table: this step keeps rows of one.');
   const range=node.params.range;
   const result=range?selectRange(table,node.params.keyColumn,range.from,range.to)
-    :selectRows(table,node.params.keyColumn,node.params.values,!!node.params.leaveOut);
+    :selectRows(table,node.params.keyColumn,node.params.values,!!node.params.leaveOut,node.params.separator);
   value=result.table as unknown as DisplayValue;
   receipts.push({nodeId:node.id,kind:'computation',
     method:range?`kept ${rangeSentence(node.params.keyColumn,range.from.trim(),range.to.trim())}, both ends included`
       :node.params.leaveOut?`left out ${node.params.values.join(', ')} of ${node.params.keyColumn}, ${result.dropped} rows`
-      :`kept ${node.params.values.join(', ')} of ${node.params.keyColumn}`,
+      :`kept ${node.params.values.join(', ')} of ${node.params.keyColumn}`
+        +(node.params.separator&&!range?`, each cell read as a list separated by "${node.params.separator}"`:''),
     kept:result.kept,dropped:result.dropped,absent:result.absent} as unknown as Receipt);
   return value;
 }

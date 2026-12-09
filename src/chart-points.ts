@@ -310,7 +310,7 @@ export function pointVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
 
 /** WHICH OF THE FOUR SUIT A TABLE, question first, as Chart's other proposals (experiment 210). */
 export function pointProposals(table:Pick<DataTable,'keys'|'rows'|'primaryKey'>){
-  const {dates,few,subjects,numbers}=pointColumns(table);
+  const {dates,subjects,numbers}=pointColumns(table);
   const date=dates[0],subject=subjects[0],pair=pairable(table,subject);
   return [
     {form:'dots' as const,question:'How spread out are the values at each date?',name:'Every value through time',

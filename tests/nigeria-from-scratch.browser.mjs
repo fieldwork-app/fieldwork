@@ -6,14 +6,14 @@ import {serveArchive,smallArchive} from './small-pmtiles.mjs';
 import {existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 
-/** RULES WRITTEN ON A STEP (experiment 192): Configure… offers them beside the published rulesets; the rules dialog
- *  then sets how the records arrive, and Apply keeps it. */
-async function writeRules(page,records){
+/** RULES WRITTEN ON A STEP (experiment 192): Configure… offers them beside the published rulesets. What the records are
+ *  is not asked (0.221): the rules dialog says it is what is connected, and the connection sets it. */
+async function writeRules(page){
   await page.locator('#configure-step').click();
   await page.locator('#ruleset-choice').selectOption('authored');
   await page.locator('#ruleset-config #config-apply').click();
   const editor=page.locator('#rule-editor');
-  await editor.locator('#ruleset-records').selectOption(records);
+  await expect(editor.locator('#ruleset-records')).toHaveText('Records arrive as what is connected: points, a table or polygons. Connect them on the canvas.');
   await editor.locator('#config-apply').click();
   await expect(editor).toBeHidden();
 }
@@ -153,7 +153,7 @@ test('five questions about 774 LGAs, each its own short workflow',async({page})=
     await add(page,'apply_ruleset');
     const derive=await idOf(page,'apply_ruleset');
     await page.locator(`.react-flow__node[data-id="${derive}"]`).click();
-    await writeRules(page,'table');
+    await writeRules(page);
     await tidy(page);await wire(page,table,derive,'subjects');
     await page.locator(`.react-flow__node[data-id="${derive}"]`).click();
     // Each column read states its unit: the coverage is a proportion, as the source gives it. Set in the rules dialog.
@@ -258,8 +258,10 @@ test('five questions about 774 LGAs, each its own short workflow',async({page})=
     await add(page,'apply_ruleset');
     const rules=await idOf(page,'apply_ruleset');
     await page.locator(`.react-flow__node[data-id="${rules}"]`).click();
-    await writeRules(page,'polygons');
+    await writeRules(page);
     await tidy(page);await wire(page,second,rules,'subjects');
+    // The polygons connected set what the records are.
+    expect((await saved(page)).nodes.find(n=>n.id===rules).params.ruleset.output).toBe('polygons');
     await page.locator(`.react-flow__node[data-id="${rules}"]`).click();
     await page.locator('#configure-step').click();
     const dialog=page.locator('#rule-editor');

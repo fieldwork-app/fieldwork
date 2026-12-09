@@ -5,7 +5,7 @@ import {authoredConclusions,authoredDataIssues,authoredFacts,authoredProjection,
 import {authoredUnitProblems,compileAuthoredRuleset,evaluatedDirectly,fieldsRead} from './authored-rules.js';
 import {issueFacts} from './data-issues.js';
 import type {DisplayValue,Receipt} from './results.js';
-import {evaluateAuthored,evaluatedTable,evaluationSentence} from './rule-evaluation.js';
+import {evaluateAuthored,evaluatedTable,evaluationSentence,localName} from './rule-evaluation.js';
 import {bindParameters,publishedRuleset,resolveRuleset,rulesetCitation,tableContractFailures,type Ruleset} from './rulesets.js';
 import type {PointCollection} from './types.js';
 import type {StepContext} from './core.js';
@@ -20,7 +20,10 @@ export function publishedAsAuthored(published:Ruleset,bindings:Record<string,str
   return {title:published.title,mustNotBeReadAs:published.mustNotBeReadAs,
     fields:published.inputContract.fieldFrom.map(b=>({...b,attribute:bindings?.[b.predicate]||b.attribute,
       unit:(published.inputContract.expects as {predicate:string;unit?:string}[]|undefined)?.find(e=>e.predicate===b.predicate)?.unit})),
-    parameters:[],rules:published.authored.rules,
+    // ITS SETTINGS, WITH THEIR UNITS (audit ruleset-10, 2026-12-08): the unit check compares a setting with the column
+    // it is compared with, and found nothing to compare while these were left out.
+    parameters:published.parameters.map(p=>({name:p.name,meaning:p.meaning,min:p.min,max:p.max,unit:p.unit,unitLabel:p.unitLabel,
+      ...(p.decimals!==undefined?{decimals:p.decimals}:{})})),rules:published.authored.rules,
     ...((published.authored as {otherwise?:unknown}).otherwise?{otherwise:(published.authored as {otherwise?:unknown}).otherwise}:{})};
 }
 
@@ -80,6 +83,12 @@ export async function runApplyRuleset(ctx:StepContext<'apply_ruleset'>):Promise<
     // A RULE THAT COMPUTES A VALUE (experiment 188) is evaluated directly, over the same records the reasoner
     // would read: the authored tree is what runs, and N3 is the back end only where every rule fits it.
     if(evaluatedDirectly(authored as never)){
+      // A PUBLISHED RULESET'S TABLE CONTRACT holds however its rules run (audit ruleset-10): it was checked only on the
+      // reasoner's path.
+      if(published&&(subjects as unknown as {kind?:string})?.kind==='data-table'){
+        const failures=tableContractFailures(published.inputContract.tableContract,subjects as never);
+        if(failures.length)throw new Error(`${published.title} cannot read this table.\n\n`+failures.join('\n\n'));
+      }
       const records=authoredSubjects(subjects);
       if(!records.length)throw new Error('Connect records to apply rules to. There is nothing to apply them to.');
       const evaluation=evaluateAuthored(records,authored.fields,authored.rules as never,bound,authored.order,authored.otherwise??[]);
@@ -87,8 +96,16 @@ export async function runApplyRuleset(ctx:StepContext<'apply_ruleset'>):Promise<
       const method=evaluationSentence(evaluation,records.map(r=>r.label));
       const table=(subjects as unknown as import('./data-table.js').DataTable).kind==='data-table'
         ?evaluatedTable(subjects as unknown as import('./data-table.js').DataTable,evaluation):null;
-      value=(table??{...subjects,features:(subjects as PointCollection).features.map((f,i)=>
-        ({...f,properties:{...f.properties,...evaluation.records[i]!.values}}))}) as unknown as DisplayValue;
+      // POLYGONS CARRY THEIR CLASS, the method and the layer's name (audit ruleset-7), as on the reasoner's path: the first
+      // category the rules conclude is the class the map draws.
+      const polygons=!table&&pinned.output==='polygons';
+      const first=[...authored.rules.flatMap(r=>r.then),...(authored.otherwise??[])]
+        .find(c=>!(c as {compute?:unknown}).compute&&!(c as {datetime?:unknown}).datetime&&!(c as {datePart?:unknown}).datePart);
+      const classColumn=polygons&&first?localName(first.predicate):undefined;
+      value=(table??{...subjects,...(polygons?{method:authored.title,layerName:node.params.label||authored.title}:{}),
+        features:(subjects as PointCollection).features.map((f,i)=>{
+          const values=evaluation.records[i]!.values,category=classColumn?values[classColumn]:undefined;
+          return {...f,properties:{...f.properties,...values},...(category!==undefined&&category!==null&&category!==''?{category:String(category)}:{})};})}) as unknown as DisplayValue;
       if(dataIssues.length)value={...(value as object),dataIssues,issuedBy:node.id} as unknown as DisplayValue;
       // WHAT IT READ, COMPUTED AND FOUND, in the receipt (experiment 207): the bindings and reading problems as the
       // reasoner path states them, each record's values, and a division by zero or a disagreement as a data issue.
@@ -155,7 +172,9 @@ export async function runApplyRuleset(ctx:StepContext<'apply_ruleset'>):Promise<
   // A RULESET DECLARES ITS COLUMNS. The widget is an interpreter and the ruleset is the program (experiment 65):
   // conclusions become key columns on a table or properties on a point layer, by `authoredProjection`, the path
   // rules written in a workflow have always taken.
-  const bindings=resolveRuleset(pinned.id,pinned.version).inputContract.fieldFrom;
+  // EACH READ FROM THE COLUMN CHOSEN FOR IT (audit ruleset-10), as the direct path reads it.
+  const bindings=resolveRuleset(pinned.id,pinned.version).inputContract.fieldFrom
+    ?.map(b=>({...b,attribute:node.params.bindings?.[b.predicate]||b.attribute}));
   if(bindings?.length){
     const port=node.params.ruleset?.inputs[0]?.[0];
     const subjects=port?(inputs as unknown as Record<string,unknown>)[port]:undefined;

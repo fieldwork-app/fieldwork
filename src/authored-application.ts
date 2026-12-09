@@ -15,7 +15,7 @@
  */
 import type {PointCollection,PointFeature,Scalar} from './types.js';
 import {closestColumn} from './ruleset-json.js';
-import {wideRecords,type DataTable} from './data-table.js';
+import {wideRecords,unitNumber,type DataTable} from './data-table.js';
 import type {ReasonerQuad} from './worker-types.js';
 
 /** One thing the rules are applied to, whatever shape it arrived in.
@@ -74,7 +74,8 @@ function numbersOf(key:Record<string,string>,numeric:Record<string,string>|undef
     const raw=key[column];
     if(raw===undefined)continue;
     if(String(raw).trim()==='')out[column]=null;
-    else if(Number.isFinite(Number(raw)))out[column]=Number(raw);
+    // "4 hours" IN A COLUMN DECLARED IN HOURS is 4 (2026-12-08); a value in another unit stays text, unreadable.
+    else{const read=unitNumber(String(raw),numeric![column]);if(read.value!==null)out[column]=read.value;}
   }
   return out;
 }
@@ -257,7 +258,7 @@ export function authoredDataIssues(input:PointCollection|DataTable,bindings:Fiel
     if(unreadable.length){
       const examples=[...new Set(unreadable.map(r=>(r as {saw:string}).saw))].slice(0,3);
       issues.push({field:binding.attribute,why:'unreadable',count:unreadable.length,of:subjects.length,records:unreadableAt,
-        says:`${unreadable.length} of ${subjects.length} records carry a value for ${named} that is not a number `
+        says:`${unreadable.length} of ${subjects.length} records carry a value for ${named} that is not ${({number:'a number',date:'a date',datetime:'a date and time',boolean:'true or false',term:'text'} as Record<string,string>)[binding.kind]??'readable'} `
           +`(${examples.map(e=>`"${e}"`).join(', ')}${examples.length<unreadable.length?', and others':''}). `
           +`They were read as not recorded, which is the same answer this step gives for a value nobody `
           +`collected -- and this is not that. Correct the column, or bind it as text.`});
@@ -279,8 +280,10 @@ export function authoredFacts(input:PointCollection|DataTable,bindings:FieldBind
       const known=readValue(raw,binding.kind).known;
       parts.push(`${knownPredicate(binding.predicate)} ${known}`);
       if(!known)continue;
+      // A DATE IS WRITTEN AS THE COMPILER WRITES A DATE, quoted (audit ruleset-9): as a term, "date equals" never matched.
       parts.push(`${binding.predicate} ${binding.kind==='number'?Number(raw)
         :binding.kind==='boolean'?raw===true||raw==='true'
+        :binding.kind==='date'||binding.kind==='datetime'?JSON.stringify(String(raw).trim())
         :termFor(raw)}`);
     }
     return `${subject} ${parts.join('; ')}.`;

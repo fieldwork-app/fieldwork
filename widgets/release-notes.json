@@ -66,12 +66,12 @@
    ]
   },
   "apply_ruleset": {
-   "version": "0.19.1",
-   "released": "2026-12-04",
+   "version": "0.22.1",
+   "released": "2026-12-08",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A step that takes no input shows no Inputs heading."
+     "kind": "changed",
+     "description": "Where a run could not read numbers written as text, the step's warning offers to read them as numbers on the step the records come from: the same declared repair as Data quality (experiment 117). The file is not changed, and Undo takes it back."
     }
    ],
    "breaking": false,
@@ -118,12 +118,24 @@
    "migrationFrom": []
   },
   "case_series": {
-   "version": "0.11.1",
-   "released": "2026-12-04",
+   "version": "0.12.0",
+   "released": "2026-12-08",
    "changes": [
     {
+     "kind": "added",
+     "description": "For a table whose rows are each one record, an end column: each record is counted in every period from its date to its end, a blank end running to a date the practitioner states, so a staff list gives the staff in post each month. Without that date a blank end stops the step and names the records; an end before its date stops it too. Not over day of the week or month of the year."
+    },
+    {
+     "kind": "fixed",
+     "description": "The method line in the Inspector ended in two full stops."
+    },
+    {
      "kind": "changed",
-     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
+     "description": "A date of unstated kind is named on the chart's axis by its column, such as Start, by month, rather than Date of unstated kind."
+    },
+    {
+     "kind": "fixed",
+     "description": "A span of more than 5,000 periods stops at its record before it is counted, and by the hour a blank end needs a time as well as a date, rather than sending every open record to the undated (found by the review of 0.221)."
     }
    ],
    "breaking": false,
@@ -143,16 +155,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.30.0",
-   "released": "2026-12-07",
+   "version": "0.30.1",
+   "released": "2026-12-08",
    "changes": [
     {
-     "kind": "added",
-     "description": "A line across an estimate with its interval: at a value given, or at the mean or median of the estimates, labelled, its axis reaching it, on a ratio's log scale too where the value is above zero. Configure… offers it there in the estimates' words, without colouring bars, which an interval chart has none of."
-    },
-    {
      "kind": "fixed",
-     "description": "Its Settings sentence does not say the bars past the line are coloured when it draws estimates with their intervals, where there are no bars (found in review of 0.220)."
+     "description": "A bar chart of a table titles its number axis as the table names its number, such as rows, where it has no unit, rather than Value."
     }
    ],
    "breaking": false,
@@ -241,12 +249,12 @@
    "replacementCandidate": "urn:fieldwork:widget:clip_points_to_area"
   },
   "deduplicate_records": {
-   "version": "0.7.0",
-   "released": "2026-12-06",
+   "version": "0.8.0",
+   "released": "2026-12-08",
    "changes": [
     {
      "kind": "changed",
-     "description": "A step keeps only the settings its form reads: a table keeps no name field, distances or match thresholds, points keep no blocking or compared columns, and exact names keep no fuzzy threshold. They are removed when a workflow is opened and when the dialog applies, and filled from their defaults where the other form needs them. The receipt states the fuzzy threshold only for fuzzy names."
+     "description": "Result is one line (records in, merged away, out; pairs awaiting review). The run's two tables move to the dialog's Preview and Review pairs to its Decisions; a decision is kept as it is made, through Cancel and Apply."
     }
    ],
    "breaking": false,
@@ -362,12 +370,16 @@
    "migrationFrom": []
   },
   "group_table": {
-   "version": "0.9.1",
-   "released": "2026-12-04",
+   "version": "0.10.0",
+   "released": "2026-12-08",
    "changes": [
     {
      "kind": "changed",
-     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
+     "description": "A total by one column declares that column its primary key; a total by several declares none, since Chart reads a declared key with a two-valued column as a paired design. Either way the input's primary, secondary and alternate keys are dropped, so a step keeping the rows (Relate) is read as one row per group."
+    },
+    {
+     "kind": "changed",
+     "description": "A column whose unit was accepted is totalled from cells such as \"4 hours\"; a value in another unit is not read, its group totals to nothing known, and the sentence counts those values by unit."
     }
    ],
    "breaking": false,
@@ -410,12 +422,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.55.2",
-   "released": "2026-12-07",
+   "version": "0.56.1",
+   "released": "2026-12-08",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A map in panels carries one key, the panels' own. Its still picture printed a second key under them, its travel times in pale see-through colours where the panels drew them opaque, and naming observations; the panels' key named observations too, which panels do not draw (experiment 244, Bunia's streets by source)."
+     "description": "A layer given a label column is named by that column alone: the few marks a map names after their records no longer name it a second time, a few pixels off."
     }
    ],
    "breaking": false,
@@ -551,16 +563,16 @@
    "migrationFrom": []
   },
   "point_input": {
-   "version": "0.21.0",
-   "released": "2026-12-06",
+   "version": "0.22.0",
+   "released": "2026-12-08",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Values are edited by hand in Edit records…, opened from the Inspector's records or from Data quality, which no longer has its Records and Edits tabs. A point is not added or removed there: it needs a place."
+     "kind": "added",
+     "description": "An Excel workbook as Microsoft Planner exports it is read: tags with a namespace prefix, cells written without an address, and a header under a block of details and an empty row, which the dialog names. A number in a date format is read as ISO with its time of day, 2025-08-20T15:00, or 2025-08-20 for a whole day, in either of Excel's date systems."
     },
     {
-     "kind": "changed",
-     "description": "Sequential pin IDs are what no setting means, so they are no longer stored as if chosen; UUIDs, when chosen, are kept."
+     "kind": "fixed",
+     "description": "An Excel cell showing a time of day or a duration is read as a time, 04:30 or 26:30, not as a date in 1899; a formatted empty cell far below a table no longer stops the read, and one far to its right adds no empty columns (found by the review of 0.221)."
     }
    ],
    "breaking": false,
@@ -591,12 +603,12 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "polygon_input": {
-   "version": "0.8.4",
-   "released": "2026-12-07",
+   "version": "0.9.0",
+   "released": "2026-12-08",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "On the standard Inspector: the panel opens with its Label section, no description line or learning links above it, and ends with Learn and record (Manual, Evidence, Version) in place of the older evidence and version blocks."
+     "kind": "added",
+     "description": "Reads boundaries from a GeoPackage: its 2D POLYGON and MULTIPOLYGON layers, in EPSG:4326 or a WGS84 UTM zone, converted to longitude and latitude; Which layer chooses where there are several, and the layer read is kept in source.layer."
     }
    ],
    "breaking": false,
@@ -615,16 +627,12 @@
    "migrationFrom": []
   },
   "rate": {
-   "version": "0.7.0",
-   "released": "2026-12-07",
+   "version": "0.8.0",
+   "released": "2026-12-08",
    "changes": [
     {
-     "kind": "added",
-     "description": "A 95% interval for each proportion, asked for in Configure…: exact (Clopper-Pearson) where the group's denominator is below 300, the Wilson score from 300, from the kernel's interval for a frequency. With it the table is one row per group and statistic, the proportion and its two limits, with the interval declared, so Chart draws each proportion with its whiskers. Refused for a ratio. The receipt records each group's limits, level and method. Off unless asked, so a workflow reading one rate per group is unchanged."
-    },
-    {
-     "kind": "fixed",
-     "description": "With an interval, a group without a reportable rate is left off the chart and counted in its caption; it was drawn as a point at zero, read as 0%, and pulled the mean and median line down (found in review of 0.220)."
+     "kind": "changed",
+     "description": "The rate table's key column is named after the column grouped by (month, not group), 'age band' for bands and 'all' with no grouping (the practitioner, 2026-12-08). A saved workflow whose next step read group reads the new name when it is opened: Relate on the side Rate feeds, Join a table to the study area in its key, and any step whose other inputs are only a design or a study area, on a setting naming group exactly, in a list or not; a label, a note or a value reading group is left as written."
     }
    ],
    "breaking": false,
@@ -679,12 +687,12 @@
    "migrationFrom": []
   },
   "relate_table": {
-   "version": "0.16.1",
-   "released": "2026-12-04",
+   "version": "0.18.0",
+   "released": "2026-12-08",
    "changes": [
     {
-     "kind": "changed",
-     "description": "With several shifts, every change in the dialog planned every shift again, so on sixteen years of weeks each + Add a shift and each value typed took two to four seconds. A shift already planned for the same two tables and settings is now read back, and only a new one is planned: about a second each, the same table. Found by timing Brazil's from-scratch test. Run and view this table is the first thing under Result, the same place on every step that makes a table."
+     "kind": "added",
+     "description": "And also bring: more of the second table's columns, from the same matched row, each under its own name. A key whose rows disagree on one of them is refused naming the column, unless one row per match is kept."
     }
    ],
    "breaking": false,
@@ -728,12 +736,16 @@
    "migrationFrom": []
   },
   "select_rows": {
-   "version": "0.6.1",
-   "released": "2026-12-04",
+   "version": "0.7.0",
+   "released": "2026-12-08",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
+     "kind": "added",
+     "description": "A column whose cells each list several values, with a separator between them: given the separator, each value in a cell is offered and matched on its own, so ticking one person keeps every task assigned to them, alone or with others."
+    },
+    {
+     "kind": "fixed",
+     "description": "A range ending on a day includes a date and time on that day, such as 2025-08-20T15:00 in a range to 2025-08-20 (found by the review of 0.221)."
     }
    ],
    "breaking": false,
@@ -862,12 +874,16 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.27.1",
-   "released": "2026-12-06",
+   "version": "0.28.1",
+   "released": "2026-12-08",
    "changes": [
     {
+     "kind": "changed",
+     "description": "The button that opens a long list of key columns reads Include these columns…, not Choose key columns…: \"key\" read as a primary or secondary key."
+    },
+    {
      "kind": "fixed",
-     "description": "An edit in a step's edit log is one kind: a value changed, a record added or a record removed. An entry holding both a change and an addition was accepted, and applied as an addition."
+     "description": "An Excel cell showing a time of day or a duration is read as a time, 04:30 or 26:30, not as a date in 1899; a formatted empty cell far below a table no longer stops the read, and one far to its right adds no empty columns (found by the review of 0.221). A short unit ending in s, such as ms, is no longer read as m."
     }
    ],
    "breaking": false,
@@ -1175,6 +1191,30 @@
     {
      "kind": "fixed",
      "description": "The receipt's specification names only the data sets that held the step's tables; the links' one path, made from them, kept its source and was given values as well, which Vega does not read (found in review of 0.220)."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "one_row_per_value": {
+   "version": "0.1.0",
+   "released": "2026-12-08",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Added (experiment 246). Copies each row once for each value a column lists, such as the people a task is assigned to or the authors of a work, separated as declared. Each copy holds one value and a share of the row (1/n). A value named twice in a cell is kept once; an empty cell keeps its row. A declared primary key gains the column; a table read wide keeps each record whole."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "pool_estimates": {
+   "version": "0.1.0",
+   "released": "2026-12-08",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Added (experiment 245). Pools proportions across studies on the logit scale with random effects: the between-study variance by Paule-Mandel or DerSimonian-Laird, the interval by the modified Hartung-Knapp, never narrower than the normal one, or the normal distribution, and a prediction interval from three studies. A study with no events or all events has 0.5 added to its events and non-events. Gives each study's proportion, interval and weight, I² and Cochran's Q, and, when a column groups the studies, a pool for each group and Q between them."
     }
    ],
    "breaking": false,

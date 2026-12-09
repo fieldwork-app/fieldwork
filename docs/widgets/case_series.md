@@ -1,6 +1,6 @@
 # Cases by period
 
-_Created 2026-11-07 · Updated 2026-12-07_
+_Created 2026-11-07 · Updated 2026-12-08_
 
 **An epidemic curve's counts.** Cases per day, week or month, or by day of the week or month of the year, by a date whose kind you state: onset, report, death,
 specimen collection, or a date of unstated kind.
@@ -53,7 +53,7 @@ differences between days are more than chance.
 season across several years of data. Over less than a year it shows only the months the outbreak lasted, and a month
 counted in more years than another holds more cases for that reason alone.
 
-**When the source does not say which date it is**, choose *other*. The chart then says *a date of unstated kind*.
+**When the source does not say which date it is**, choose *other*. The chart's axis then names the date by its column, such as *Start, by month*.
 Brazil's weekly counts are notified cases by epidemiological week, and the source does not say whether the week is of
 onset or of notification.
 
@@ -68,6 +68,15 @@ and Chart draws it in panels or, with **Draw** *Stacked bars*, as one bar per pe
 *Who fell ill?* counts its cases by week for each school class. For points, and for a table whose rows are each one
 case: MERS's curve by generation splits its cases by the `generation` column **Transmission chains** adds. Not for a
 table of counts.
+
+### Counted in every period a record spans
+
+For a table whose rows are each one record, **Each record runs until** names a column holding where each record ends,
+such as the date a person left a team. Each record is then counted in every period from its date's to its end's, so a
+staff list gives the staff in post each month: someone from August to October 2025 counts in August, September and
+October. **A blank … runs to** states the date a blank end is taken as, such as the day the list was made; without it
+the step stops and names the records with no end. An end before its date stops the step and names the record. Day of
+the week and month of the year are cycles, not periods in order, so a span is not counted over them.
 
 ## What it will not do
 
@@ -89,6 +98,16 @@ never put at midnight. Oswego's *When did they fall ill?* counts 44 cases from 3
 the date and time put together from the line list's two columns by Apply ruleset.
 
 ## History
+
+### 2026-12-08 · Counted in every period a record spans (0.12.0)
+
+A staff list gives the staff in post each month: each row is counted in every period from its date to its end, and a
+blank end runs to a date you state. Added so a team's tasks can be divided by the staff in post as
+people leave. The method line no longer ends in two full stops.
+
+A date of unstated kind is named on the chart's axis by its column, such as *Start, by month*.
+
+Before release, a span of more than 5,000 periods was found counted before it was stopped, and by the hour a blank end given a date alone sent open records to the undated. A long span now stops at its record, and by the hour a blank end needs a time.
 
 ### 2026-12-04 · Run and view this table, first in Result (0.11.1)
 

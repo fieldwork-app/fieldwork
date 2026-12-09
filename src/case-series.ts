@@ -19,6 +19,7 @@ export type DateKind=typeof DATE_KINDS[number];
 export const PERIODS=['hour','day','week','week-sunday','month','weekday','month-of-year'] as const;
 export type Period=typeof PERIODS[number];
 /** Each period in words, for the axis, the caption and the method. */
+const SPAN_PLURAL:Partial<Record<Period,string>>={hour:'hours',day:'days',week:'weeks','week-sunday':'weeks starting Sunday',month:'months'};
 export const PERIOD_WORDS:Record<Period,string>={hour:'hour',day:'day',week:'week','week-sunday':'week starting Sunday',month:'month',weekday:'day of the week','month-of-year':'month of the year'};
 export const WEEKDAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] as const;
 export const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'] as const;
@@ -37,6 +38,9 @@ export interface CaseSeries {
   undated:{id:string; name:string; value:string}[]; firstPeriod:string|null; lastPeriod:string|null;
   /** The unit of each count, where the table read declares one: Brazil's "notified cases/week". */
   unit?:string;
+  /** A SPAN (2026-12-08): the column each record ends at, so it counts in every period from its date's to its end's,
+   *  and the date a blank end runs to. A count of who was in post in a period, never of who began in it. */
+  endField?:string; openUntil?:string;
 }
 export type SeriesTable=DataTable&{series:CaseSeries};
 
@@ -81,7 +85,8 @@ const label=(key:string,period:Period)=>period==='hour'?`${key.slice(0,10)} ${ke
   :period==='week'||period==='week-sunday'?`Week beginning ${key}`
   :CYCLES[period]?CYCLES[period]![Number(key)-1]!:key;
 
-export interface SeriesOptions {dateField:string; dateKind:DateKind; period:Period; weightField?:string|null; splitBy?:string|null}
+export interface SeriesOptions {dateField:string; dateKind:DateKind; period:Period; weightField?:string|null; splitBy?:string|null;
+  /** A span's end column, and the date a blank end runs to (2026-12-08). */ endField?:string|null; openUntil?:string|null}
 
 /** The same series from a keyed table, because a time series often arrives without geometry: Snow's
  *  daily table of attacks and deaths has dates and no places, while his map has places and no dates.
@@ -91,7 +96,9 @@ export interface SeriesOptions {dateField:string; dateKind:DateKind; period:Peri
 export function caseSeriesFromTable(table:DataTable,options:Omit<SeriesOptions,'weightField'>&{rowAsCase?:boolean;
   /** With `rowAsCase`: the column naming each case, so a case in several rows (one per recorded source) counts once. */
   caseId?:string|null}):CaseSeries{
-  const {dateField,dateKind,period}=options,splitBy=options.splitBy?.trim()||null;
+  const {dateField,dateKind,period}=options,splitBy=options.splitBy?.trim()||null,endField=options.endField?.trim()||null;
+  if(endField&&!table?.keys?.includes(endField))
+    throw new Error(`The table has no key column "${endField}" for where each record ends. Its key columns are: ${table?.keys?.join(', ')}.`);
   if(table?.kind!=='data-table')throw new Error(options.rowAsCase?'Connect a table of cases, one row each.':'Connect a table of counts by date.');
   if(!table.keys.includes(dateField))
     throw new Error(`The table has no key column "${dateField}". Its key columns are: ${table.keys.join(', ')}.`);
@@ -113,10 +120,11 @@ export function caseSeriesFromTable(table:DataTable,options:Omit<SeriesOptions,'
   }).concat([]):table.rows;
   const counted=caseId?[...seen.values(),...rows]:rows;
   const features=counted.map((row,index)=>({type:'Feature' as const,id:`row-${index+1}`,
-    properties:{name:`Row ${index+1}`,[dateField]:row.key[dateField],...(splitBy?{[splitBy]:row.key[splitBy]??''}:{}),
+    properties:{name:endField?String(row.key[caseId??table.keys.find(k=>k!==dateField&&k!==endField)??dateField]??`Row ${index+1}`):`Row ${index+1}`,
+      [dateField]:row.key[dateField],...(endField?{[endField]:row.key[endField]??''}:{}),...(splitBy?{[splitBy]:row.key[splitBy]??''}:{}),
       ...(options.rowAsCase?{}:{[table.valueField]:row.value===null?'':row.value})} as Record<string,unknown>,geometry:null}));
   const series=caseSeries({type:'FeatureCollection',features} as unknown as PointCollection,
-    {dateField,dateKind,period,weightField:options.rowAsCase?null:table.valueField,splitBy});
+    {dateField,dateKind,period,weightField:options.rowAsCase?null:table.valueField,splitBy,endField,openUntil:options.openUntil??null});
   // THE COUNTS KEEP THEIR UNIT: each row's value is summed as it is, so the table's unit is the series'. Rows counted as
   // cases are cases.
   const named=caseId?{...series,caseId,rowsRead:table.rows.length}:series;
@@ -131,6 +139,22 @@ export function caseSeries(points:PointCollection,options:SeriesOptions):CaseSer
   if(!points?.features?.length)throw new Error('Cases by period needs at least one record.');
 
   const counts=new Map<string,number>(),undated:CaseSeries['undated']=[];
+  // A SPAN COUNTS IN EVERY PERIOD IT OVERLAPS (2026-12-08): from its date's period to its end's. A blank end runs to the
+  // date stated, and with none the step stops and names the records: an open end is not guessed.
+  const endField=options.endField?.trim()||null,openText=options.openUntil?.trim()||'';
+  const openUntil=endField&&openText?parseDate(openText):null;
+  if(endField){
+    if(CYCLES[period])throw new Error(`A span is counted over periods in order: choose ${PERIODS.filter(p=>!CYCLES[p]).map(p=>PERIOD_WORDS[p]).join(', ')}, not ${PERIOD_WORDS[period]}.`);
+    if(openText&&!openUntil)throw new Error(`"${openText}" is not a date written year-month-day: state the date a blank ${endField} runs to as 2026-03-27.`);
+    // BY THE HOUR, A BLANK END NEEDS A TIME (Gemini's review of PR #38, 2026-12-08): a date alone sent every open record
+    // to the undated, as a date with no time is by the hour, without a word.
+    if(period==='hour'&&openUntil&&openUntil.hour===undefined)
+      throw new Error(`By the hour, state the time a blank ${endField} runs to as well, such as ${openText}T17:00.`);
+    const open=points.features.filter(f=>{const p=f.properties as Record<string,unknown>;return parseDate(p[dateField])&&!String(p[endField]??'').trim();});
+    if(open.length&&!openUntil)throw new Error(`${open.length} ${open.length===1?'row has':'rows have'} no ${endField}: `
+      +`${open.slice(0,5).map(f=>String((f.properties as Record<string,unknown>).name??f.id)).join(', ')}${open.length>5?', …':''}. `
+      +`State the date a blank ${endField} runs to, such as the day the list was made.`);
+  }
   // SPLIT BY A COLUMN (experiment 210): each period counted for each of its values, blank its own value, as a case
   // without a class is still a case.
   const splitBy=options.splitBy?.trim()||null,byGroup=new Map<string,Map<string,number>>();
@@ -159,9 +183,28 @@ export function caseSeries(points:PointCollection,options:SeriesOptions):CaseSer
         throw new Error(`Record ${feature.id} has a case weight of "${String(raw)}" in "${weightField}". A weight must be a number of at least zero; it is not guessed.`);
     }
     const key=periodKey(parts,period);
-    counts.set(key,(counts.get(key)??0)+weight);
-    if(splitBy){const group=String(properties[splitBy]??'').trim(),held=byGroup.get(group)??new Map<string,number>();
-      held.set(key,(held.get(key)??0)+weight);byGroup.set(group,held);}
+    let last=key;
+    if(endField){
+      const written=String(properties[endField]??'').trim(),end=written?parseDate(written):openUntil;
+      const endParts=period==='hour'&&end&&end.hour===undefined?null:end;
+      if(!endParts){undated.push({id:String(feature.id),name:String(properties.name??feature.id),value:`${endField}: ${written}`});continue;}
+      if(utc(endParts)+(endParts.hour??0)*3_600_000<utc(parts)+(parts.hour??0)*3_600_000)
+        throw new Error(`${String(properties.name??feature.id)}: ${endField} ${written||openText} is before ${dateField} ${String(properties[dateField])}. A span ends after it begins.`);
+      last=periodKey(endParts,period);
+    }
+    const group=splitBy?String(properties[splitBy]??'').trim():'',held=splitBy?byGroup.get(group)??new Map<string,number>():null;
+    // One period for a date; every period from the date's to the end's for a span. A span past 5,000 periods is stopped
+    // at its record, before it is walked (Gemini's review of PR #38, 2026-12-08): the 5,000 below were reached only after
+    // a century by the hour had been counted.
+    let walked=0;
+    for(let at=key;;at=nextKey(at,period)){
+      if(++walked>5000)throw new Error(`${String(properties.name??feature.id)}: ${dateField} ${String(properties[dateField])} to ${endField} `
+        +`${String(properties[endField!]??'').trim()||openText} is more than 5,000 ${SPAN_PLURAL[period]??PERIOD_WORDS[period]}. Choose a longer period, or check the two dates: one may be a typing error.`);
+      counts.set(at,(counts.get(at)??0)+weight);
+      if(held)held.set(at,(held.get(at)??0)+weight);
+      if(at>=last)break;
+    }
+    if(held)byGroup.set(group,held);
     total+=weight;datedRecords++;
   }
   const keys=[...counts.keys()].sort();
@@ -171,7 +214,7 @@ export function caseSeries(points:PointCollection,options:SeriesOptions):CaseSer
   if(cycle){
     for(const [i,name] of cycle.entries())bins.push({key:String(i+1),label:name,count:counts.get(String(i+1))??0});
     return {kind:'case-series',...splitBins(bins,splitBy,byGroup),total,period,dateKind,dateField,weightField,
-      datedRecords,undatedRecords:undated.length,undated:undated.slice(0,50),firstPeriod:bins[0]!.key,lastPeriod:bins.at(-1)!.key};
+      datedRecords,undatedRecords:undated.length,undated:undated.slice(0,50),firstPeriod:bins[0]!.key,lastPeriod:bins.at(-1)!.key,...spanOf(endField,openText)};
   }
   // Zero-count periods are retained: a gap in a curve is a fact about the outbreak, and omitting
   // empty periods would compress the time axis and misstate the shape.
@@ -181,8 +224,12 @@ export function caseSeries(points:PointCollection,options:SeriesOptions):CaseSer
   }
   return {kind:'case-series',...splitBins(bins,splitBy,byGroup),total,period,dateKind,dateField,weightField,
     datedRecords,undatedRecords:undated.length,undated:undated.slice(0,50),
-    firstPeriod:keys[0]??null,lastPeriod:keys[keys.length-1]??null};
+    firstPeriod:keys[0]??null,lastPeriod:keys[keys.length-1]??null,...spanOf(endField,openText)};
 }
+const spanOf=(endField:string|null,openUntil:string)=>endField?{endField,...(openUntil?{openUntil}:{})}:{};
+/** What a span count says it is: each record in every period from its date to its end. */
+const spanWords=(series:CaseSeries)=>series.endField?`each record counted in every ${PERIOD_WORDS[series.period]} from ${series.dateField} to ${series.endField}`
+  +(series.openUntil?`, a blank ${series.endField} running to ${series.openUntil}`:''):'';
 /** Every period for every group, zeros kept; groups in their own order, numbers as numbers, blank last. */
 function splitBins(bins:SeriesBin[],splitBy:string|null,byGroup:Map<string,Map<string,number>>):{bins:SeriesBin[];splitBy?:string;groups?:string[]}{
   if(!splitBy)return {bins};
@@ -190,7 +237,7 @@ function splitBins(bins:SeriesBin[],splitBy:string|null,byGroup:Map<string,Map<s
   return {splitBy,groups,bins:groups.flatMap(group=>bins.map(bin=>({...bin,group,count:byGroup.get(group)!.get(bin.key)??0})))};
 }
 
-/** The key column a case-series table carries. Named for the same reason as RATE_TABLE_KEYS. */
+/** The key column a case-series table carries. Named so an Inspector can offer it without a run. */
 export const SERIES_TABLE_KEYS=['period'] as const;
 
 export function seriesTable(series:CaseSeries):SeriesTable{
@@ -213,8 +260,11 @@ export function seriesChart(series:CaseSeries):ChartSummary{
     // The axis says WHICH date, not merely that there are dates. "Date of onset, by day" rather
     // than "Category", and the declared kind travels with it so a chart cannot quietly relabel
     // the series it was built from.
-    categoryTitle:`${kinds[series.dateKind].replace(/^a? ?date/,'Date')}, by ${PERIOD_WORDS[series.period]}`,
-    caption:`Cases by ${PERIOD_WORDS[series.period]} of ${kinds[series.dateKind]}`+(series.weightField?`, weighted by ${series.weightField}`:'')
+    // A DATE OF UNSTATED KIND IS NAMED BY ITS COLUMN (2026-12-08): "Start, by month", not "Date of unstated kind".
+    categoryTitle:`${series.dateKind==='other'?series.dateField:kinds[series.dateKind].replace(/^a? ?date/,'Date')}, by ${PERIOD_WORDS[series.period]}`,
+    caption:series.endField?`Records in each ${PERIOD_WORDS[series.period]} from ${series.dateField} to ${series.endField}`
+      +(series.openUntil?`, a blank ${series.endField} running to ${series.openUntil}`:'')
+      +(series.undatedRecords?` · ${series.undatedRecords} record(s) without a usable date are excluded and listed`:''):`Cases by ${PERIOD_WORDS[series.period]} of ${kinds[series.dateKind]}`+(series.weightField?`, weighted by ${series.weightField}`:'')
       +(series.undatedRecords?` · ${series.undatedRecords} record(s) without a usable date are excluded and listed`:'')};
 }
 
@@ -225,7 +275,8 @@ export function seriesReceipt(node:{id:string},series:CaseSeries,runId:string,so
     +`${activity} a fw:CaseSeriesComputation, prov:Activity; prov:used <${base}output:${source}>; `
     +`fw:eventDateField ${quote(series.dateField)}; fw:eventDateKind ${quote(series.dateKind)}; fw:seriesPeriod ${quote(series.period)}`
     +(series.weightField?`; fw:caseWeightField ${quote(series.weightField)}`:'')
-    +(series.splitBy?`; fw:seriesSplitBy ${quote(series.splitBy)}`:'')+'.\n'
+    +(series.splitBy?`; fw:seriesSplitBy ${quote(series.splitBy)}`:'')
+    +(series.endField?`; fw:spanEndField ${quote(series.endField)}`+(series.openUntil?`; fw:spanOpenUntil ${quote(series.openUntil)}`:''):'')+'.\n'
     +`${entity} a fw:CaseSeries, prov:Entity; prov:wasGeneratedBy ${activity}; fw:eventDateKind ${quote(series.dateKind)}; `
     +`fw:seriesPeriod ${quote(series.period)}; fw:seriesTotal "${series.total}"^^xsd:decimal; `
     +`fw:datedRecordCount "${series.datedRecords}"^^xsd:integer; fw:undatedRecordCount "${series.undatedRecords}"^^xsd:integer.\n`;
@@ -233,9 +284,11 @@ export function seriesReceipt(node:{id:string},series:CaseSeries,runId:string,so
     facts+=`${entity} fw:seriesBin <${base}output:${node.id}:period:${index}>.\n<${base}output:${node.id}:period:${index}> a fw:SeriesBin; fw:periodKey ${quote(bin.key)}; fw:caseCount "${bin.count}"^^xsd:decimal`
       +(bin.group!==undefined?`; fw:seriesGroup ${quote(bin.group)}`:'')+'.\n';
   return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
-    method:`Cases per ${PERIOD_WORDS[series.period]} by ${series.dateKind} date${series.weightField?`, weighted by ${series.weightField}`:series.caseId?`, each ${series.caseId} once (${series.rowsRead} rows read)`:', one case per record'}${series.splitBy?`, for each value of ${series.splitBy} (${(series.groups??[]).map(g=>g||'blank').join(', ')})`:''}. Zero-count periods are retained; records without an ISO 8601 date are excluded and counted, never redistributed`
+    method:series.endField?`Records per ${PERIOD_WORDS[series.period]}: ${spanWords(series)}`
+      +(series.undatedRecords?`: ${series.undatedRecords} of ${series.datedRecords+series.undatedRecords} without a usable date`:'')
+      :`Cases per ${PERIOD_WORDS[series.period]} by ${series.dateKind} date${series.weightField?`, weighted by ${series.weightField}`:series.caseId?`, each ${series.caseId} once (${series.rowsRead} rows read)`:', one case per record'}${series.splitBy?`, for each value of ${series.splitBy} (${(series.groups??[]).map(g=>g||'blank').join(', ')})`:''}. Zero-count periods are retained; records without an ISO 8601 date are excluded and counted, never redistributed`
       // HOW MANY, AND WHAT THEY HELD (the table stress tests, 2026-11-22): "excluded and counted" gave no count.
-      +(series.undatedRecords?`: ${series.undatedRecords} of ${series.datedRecords+series.undatedRecords} here, such as ${[...new Set(series.undated.map(u=>u.value))].slice(0,3).map(v=>`“${v||'empty'}”`).join(', ')}`:'')+'.'};
+      +(series.undatedRecords?`: ${series.undatedRecords} of ${series.datedRecords+series.undatedRecords} here, such as ${[...new Set(series.undated.map(u=>u.value))].slice(0,3).map(v=>`“${v||'empty'}”`).join(', ')}`:'')};
 }
 
 export function validateCaseSeriesNode(node:WorkflowNode):void{

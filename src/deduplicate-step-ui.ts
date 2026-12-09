@@ -29,7 +29,7 @@ export function dedupSentence(p:import('./types.js').ParamsByType['deduplicate_r
 
 /** DEDUPLICATE RECORDS' SETTINGS, for its dialog: the way in, and what that way compares. Built from a draft. */
 function dedupSettings(kit:DedupKit,n:WorkflowNode<'deduplicate_records'>,p:import('./types.js').ParamsByType['deduplicate_records']):string{
-  const esc=kit.esc,workflow=kit.workflow();
+  const esc=kit.esc;
   const tabular=p.format==='table';
   let html=`<div class="field"><label class="field-label" for="dedup-format">The records are</label>`
     +`<select id="dedup-format"><option value="points" ${!tabular?'selected':''}>Points, in two or more sources</option>`
@@ -97,9 +97,10 @@ function openDedupConfig(kit:DedupKit,nodeId:string){
     id:'dedup-config',widget:'Deduplicate records',step:node.params.label||kit.title('deduplicate_records'),draft:{...structuredClone(node.params),...dedupPointSettings(node.params),nameMatch:node.params.nameMatch},
     sections:draft=>{
       const settings=dedupSettings(kit,node,draft);
-      return {settings,preview:'<p class="muted">The pairs are compared when the workflow runs; what it found, and the pairs that wait for you, are in the Inspector\u2019s Result.</p>'};
+      return {settings,preview:runTables(kit,nodeId),decisions:reviewSection(kit,nodeId)};
     },
     wire:(root,draft,redraw)=>{
+      root.querySelector('#dedup-review-open')?.addEventListener('click',()=>openReview(kit,nodeId,redraw));
       const on=(selector:string,fn:(el:HTMLInputElement&HTMLSelectElement)=>void)=>
         root.querySelectorAll<HTMLInputElement&HTMLSelectElement>(selector).forEach(el=>el.addEventListener('change',()=>{fn(el);redraw();}));
       on('#dedup-format',el=>{const f=el.value as Draft['format'];draft.format=f;
@@ -112,12 +113,83 @@ function openDedupConfig(kit:DedupKit,nodeId:string){
     apply:draft=>{
       kit.change(w=>{const target=w.nodes.find(x=>x.id===nodeId) as WorkflowNode<'deduplicate_records'>|undefined;if(!target)return;const was=target.params.format??'points';
         // WHAT THE FORM CHOSEN DOES NOT READ IS NOT KEPT (src/unread-settings.ts).
-        target.params=draft;dropUnreadSettings(target);
+        // THE DECISIONS ARE THE STEP'S ALREADY, kept as each was made in the review: Apply sets the settings around them.
+        target.params={...draft,decisions:target.params.decisions};dropUnreadSettings(target);
         // WHAT THE RECORDS ARE decides the ports, so the edges that no longer fit are removed with it.
         if((draft.format??'points')!==was){const ports=new Set(nodeInputs(target).map(([port])=>port));
           w.edges=w.edges.filter(edge=>edge.to!==nodeId||ports.has(edge.port));}});
     },
   },esc);
+}
+
+/** THE PAIRS NOT YET DECIDED, counted against the step's decisions as they are now: a decision is kept as it is made,
+ *  so the count falls as the review goes, not at the next run. */
+function awaiting(kit:DedupKit,nodeId:string){
+  const linkage=kit.linkage(nodeId),node=kit.workflow().nodes.find(x=>x.id===nodeId) as WorkflowNode<'deduplicate_records'>|undefined;
+  if(!linkage||!node)return {review:[],waiting:[],decisions:node?.params.decisions??[]};
+  const decided=new Set(node.params.decisions.map(d=>d.key));
+  const review=linkage.candidates.filter(c=>c.classification==='review');
+  return {review,waiting:review.filter(c=>!decided.has(c.key)),decisions:node.params.decisions};
+}
+const pairs=(n:number)=>`${n.toLocaleString()} ${n===1?'pair':'pairs'}`;
+/** THE LAST RUN'S TABLES, for the dialog's Preview. EVERY OUTCOME IN ONE TABLE, each against the two denominators that
+ *  mean something: how much of the whole comparison it was, and how much of what was actually compared. The
+ *  practitioner, 2026-10-21, with 48 pairs waiting outside the summary that reported the run: *"the 48 review pairs
+ *  should be included in the THIS RUN summary ... as a table with percentage over total and percentage over pairs
+ *  compared."* 379 matched reads differently at 69% of what was compared than at 0.3% of what was considered, and both
+ *  are true. Two decimals only where one would read as zero: 0.29% of 132,317 pairs is a real quantity and "0.3%"
+ *  hides how small it is, while a plain zero is a zero. In the Inspector until 2026-12-08, when the practitioner asked
+ *  whether that was the standard (experiment 186: Result is one line; what the widget does is in its dialog). */
+function runTables(kit:DedupKit,nodeId:string):string{
+  const linkage=kit.linkage(nodeId);
+  if(!linkage)return '<p class="muted">The pairs are compared when the workflow runs; run it to see what was found.</p>';
+  const {review,waiting}=awaiting(kit,nodeId);
+  const considered=linkage.compared+linkage.blocked;
+  const share=(n:number,of:number)=>!of?'—':!n?'0%':`${(n/of*100).toFixed(n/of<0.01?2:1)}%`;
+  const row=(label:string,count:number,{compared=true,emphasis=false}={})=>
+    `<tr${emphasis?' class="emphasis"':''}><th scope="row">${label}</th><td>${count.toLocaleString()}</td>`
+    +`<td>${share(count,considered)}</td><td>${compared?share(count,linkage.compared):'—'}</td></tr>`;
+  return '<p>From the last run.</p>'
+    +`<table class="dedup-summary"><thead><tr><th>Pairs</th><th>Count</th><th title="Of every pair considered">% all</th><th title="Of the pairs actually compared">% compared</th></tr></thead><tbody>`
+    +row('Considered',considered,{compared:false})
+    +row('Never compared',linkage.blocked,{compared:false})
+    +row('Compared',linkage.compared)
+    +row('Matched',linkage.matched,{emphasis:true})
+    +row('In review',review.length)
+    +row('Awaiting you',waiting.length,{emphasis:!!waiting.length})
+    +row('Not a match',linkage.compared-linkage.matched-review.length)
+    +`</tbody></table>`
+    +`<table class="dedup-summary"><thead><tr><th>Records</th><th>Count</th><th title="Of the records that came in">% all</th><th></th></tr></thead><tbody>`
+    +`<tr><th scope="row">Came in</th><td>${linkage.inputCount.toLocaleString()}</td><td>100%</td><td></td></tr>`
+    +`<tr class="emphasis"><th scope="row">Merged away</th><td>${linkage.merged.toLocaleString()}</td><td>${share(linkage.merged,linkage.inputCount)}</td><td></td></tr>`
+    +`<tr><th scope="row">Came out</th><td>${(linkage.inputCount-linkage.merged).toLocaleString()}</td><td>${share(linkage.inputCount-linkage.merged,linkage.inputCount)}</td><td></td></tr>`
+    +`</tbody></table>`;
+}
+/** THE PAIRS THAT WAIT FOR A PERSON, the dialog's Decisions. */
+function reviewSection(kit:DedupKit,nodeId:string):string{
+  const {review,waiting,decisions}=awaiting(kit,nodeId);
+  if(!review.length&&!decisions.length)return '';
+  return (waiting.length?`<p>${pairs(waiting.length)} ${waiting.length===1?'awaits':'await'} your review.</p>`
+      +`<button type="button" id="dedup-review-open" class="button primary">Review ${pairs(waiting.length)}</button>`
+    :review.length?`<p>Every pair in review is decided.</p><button type="button" id="dedup-review-open" class="button">Review the decided pairs</button>`:'')
+    +(decisions.length?`<p class="muted">${decisions.length} ${decisions.length===1?'decision':'decisions'} recorded, each kept as it is made. Editing either record lapses the one made about it.</p>`:'');
+}
+/** The review, opened from the dialog; `after` redraws what counts the pairs. */
+function openReview(kit:DedupKit,nodeId:string,after:()=>void){
+  const node=kit.workflow().nodes.find(x=>x.id===nodeId);if(node?.type!=='deduplicate_records')return;
+  const {review}=awaiting(kit,nodeId);if(!review.length)return;
+  const decided=new Map(node.params.decisions.map(d=>[d.key,{decision:d.decision,reason:d.reason}]));
+  const target=(w:import('./types.js').Workflow)=>w.nodes.find(x=>x.id===nodeId) as WorkflowNode<'deduplicate_records'>|undefined;
+  openDeduplicateReview({
+    title:node.params.label,candidates:review,decided,
+    onDecide:(key,decision,reason,keep)=>{
+      const candidate=review.find(c=>c.key===key);if(!candidate)return;
+      kit.change(w=>{const t=target(w);if(!t)return;
+        t.params.decisions=[...t.params.decisions.filter(d=>d.key!==key),{key,decision,reason,signature:pairSignature(candidate),...(keep?{keep}:{})}];});
+      after();
+    },
+    onClear:key=>{kit.change(w=>{const t=target(w);if(t)t.params.decisions=t.params.decisions.filter(d=>d.key!==key);});after();},
+  },kit.esc);
 }
 
 export const dedupInspector:OwnInspector<'deduplicate_records'>={
@@ -128,63 +200,16 @@ export const dedupInspector:OwnInspector<'deduplicate_records'>={
     content+=kit.section('Settings',`<p class="standard-sentence">${esc(dedupSentence(p))}</p>`
       +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure\u2026</button></div>');
     const why=kit.unfinished(n.id);
-    let summary='';
-    if(linkage){
-      const waiting=linkage.candidates.filter(c=>c.classification==='review'&&!c.decided);
-      const review=linkage.candidates.filter(c=>c.classification==='review').length;
-      const considered=linkage.compared+linkage.blocked;
-      // EVERY OUTCOME IN ONE TABLE, each against the two denominators that mean something: how
-      // much of the whole comparison it was, and how much of what was actually compared. The
-      // practitioner, 2026-10-21, with 48 pairs waiting outside the summary that reported the run:
-      // *"the 48 review pairs should be included in the THIS RUN summary ... as a table with
-      // percentage over total and percentage over pairs compared."* 379 matched reads differently
-      // at 69% of what was compared than at 0.3% of what was considered, and both are true.
-      // Two decimals only where one would read as zero: 0.29% of 132,317 pairs is a real
-      // quantity and "0.3%" hides how small it is, while a plain zero is a zero.
-      const share=(n:number,of:number)=>!of?'—':!n?'0%':`${(n/of*100).toFixed(n/of<0.01?2:1)}%`;
-      const row=(label:string,count:number,{compared=true,emphasis=false}={})=>
-        `<tr${emphasis?' class="emphasis"':''}><th scope="row">${label}</th><td>${count.toLocaleString()}</td>`
-        +`<td>${share(count,considered)}</td><td>${compared?share(count,linkage.compared):'—'}</td></tr>`;
-      summary+=`<span class="inspector-section">This run</span>`
-        +`<table class="dedup-summary"><thead><tr><th>Pairs</th><th>Count</th><th title="Of every pair considered">% all</th><th title="Of the pairs actually compared">% compared</th></tr></thead><tbody>`
-        +row('Considered',considered,{compared:false})
-        +row('Never compared',linkage.blocked,{compared:false})
-        +row('Compared',linkage.compared)
-        +row('Matched',linkage.matched,{emphasis:true})
-        +row('In review',review)
-        +row('Awaiting you',waiting.length,{emphasis:!!waiting.length})
-        +row('Not a match',linkage.compared-linkage.matched-review)
-        +`</tbody></table>`
-        +`<table class="dedup-summary"><thead><tr><th>Records</th><th>Count</th><th title="Of the records that came in">% all</th><th></th></tr></thead><tbody>`
-        +`<tr><th scope="row">Came in</th><td>${linkage.inputCount.toLocaleString()}</td><td>100%</td><td></td></tr>`
-        +`<tr class="emphasis"><th scope="row">Merged away</th><td>${linkage.merged.toLocaleString()}</td><td>${share(linkage.merged,linkage.inputCount)}</td><td></td></tr>`
-        +`<tr><th scope="row">Came out</th><td>${(linkage.inputCount-linkage.merged).toLocaleString()}</td><td>${share(linkage.inputCount-linkage.merged,linkage.inputCount)}</td><td></td></tr>`
-        +`</tbody></table>`;
-      if(waiting.length)summary+=`<button id="dedup-review-open" class="button primary">Review ${waiting.length} ${waiting.length===1?'pair':'pairs'}</button>`
-        +``;
-      if(p.decisions.length)summary+=`<p class="muted">${p.decisions.length} ${p.decisions.length===1?'decision':'decisions'} recorded. Editing either record lapses the one made about it.</p>`;
-    }
-    content+=kit.section('Result',(why||!linkage?`<p class="standard-result${why?' standard-result-warning':''}">`
-      +`${esc(why?`The last run could not compute this step: ${why}`:'Not run yet.')}</p>`:'')+summary);
+    // RESULT IS ONE LINE (experiment 186): what came in, what was merged away, what came out, and the pairs that wait.
+    let line='Not run yet.';
+    if(why)line=`The last run could not compute this step: ${why}`;
+    else if(linkage){const {waiting}=awaiting(kit,n.id),out=linkage.inputCount-linkage.merged;
+      line=`${linkage.inputCount.toLocaleString()} records came in, ${linkage.merged.toLocaleString()} merged away, ${out.toLocaleString()} came out.`
+        +(waiting.length?` ${pairs(waiting.length)} ${waiting.length===1?'awaits':'await'} your review in Configure\u2026.`:'');}
+    content+=kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">${esc(line)}</p>`);
     return content;
   },
   wire:(n,k,root)=>{const kit=k as DedupKit;
     root.querySelector('#configure-step')?.addEventListener('click',()=>openDedupConfig(kit,n.id));
-    root.querySelector('#dedup-review-open')?.addEventListener('click',()=>{
-      const linkage=kit.linkage(n.id);if(!linkage)return;
-      const node=kit.workflow().nodes.find(x=>x.id===n.id);if(node?.type!=='deduplicate_records')return;
-      const waiting=linkage.candidates.filter(c=>c.classification==='review');
-      const decided=new Map(node.params.decisions.map(d=>[d.key,{decision:d.decision,reason:d.reason}]));
-      const target=(w:import('./types.js').Workflow)=>w.nodes.find(x=>x.id===n.id) as WorkflowNode<'deduplicate_records'>|undefined;
-      openDeduplicateReview({
-        title:node.params.label,candidates:waiting,decided,
-        onDecide:(key,decision,reason,keep)=>{
-          const candidate=waiting.find(c=>c.key===key);if(!candidate)return;
-          kit.change(w=>{const t=target(w);if(!t)return;
-            t.params.decisions=[...t.params.decisions.filter(d=>d.key!==key),{key,decision,reason,signature:pairSignature(candidate),...(keep?{keep}:{})}];});
-        },
-        onClear:key=>kit.change(w=>{const t=target(w);if(t)t.params.decisions=t.params.decisions.filter(d=>d.key!==key);}),
-      },kit.esc);
-    });
   },
 };

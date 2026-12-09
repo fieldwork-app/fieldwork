@@ -1,6 +1,6 @@
 # Point data
 
-_Created 2026-10-19 · Updated 2026-12-07_
+_Created 2026-10-19 · Updated 2026-12-08_
 
 **An input widget.** It brings located records into a workflow — one row per thing, each with a
 position and whatever attributes came with it.
@@ -152,6 +152,15 @@ events is something your labels and your weights have to say.
 **Street networks: three sources, and routes across a border** loads one hospital per layer, each with its source.
 
 ## History
+
+### 2026-12-08 · A workbook as Planner exports it, and its dates (0.22.0)
+
+A workbook exported from Microsoft Planner read as nothing: its tags carry a prefix, its cells no address, and its
+header is on row 9 under the plan's details and an empty row. It is read now, and the dialog names the rows above the
+header. A number in a date format is read as a date, `2025-08-20`, with its time of day where the cell holds one,
+`2025-08-20T15:00`, even where Excel shows the date only.
+
+Before release, a cell showing a time of day or a duration was found read as a date in 1899, and a formatted empty cell far below a table stopped the read, and one far to its right added empty columns; all are fixed.
 
 ### 2026-12-06 · Edit records… (0.21.0)
 

@@ -51,7 +51,7 @@ import type {Reasoner} from './worker-types.js';
 import type {AreaValue,CoverageValue,DisplayValue,WorkflowRun,Output,Receipt,NearestRow,StepSummary} from './results.js';
 import {declarationGaps,dataIssuesOf} from './results.js';
 import {isRecord,required} from './guards.js';
-export interface ExecutionInputs {samples:PointCollection&{sourceNodeId?:string;sourceKind?:string};area:import('./results.js').AreaValue;area2:AreaValue;polygons:Polygons;subjects:PointCollection;network:Network;sites:PointCollection;reached:PointCollection;points:PointCollection&{spatialReference?:import('./types.js').AnySpatialReference};original:PointCollection;moved:PointCollection;pumps:PointCollection;originalCenter:MeanCenter;movedCenter:MeanCenter;comparison:unknown;raster:RasterGrid;friction:RasterGrid;origins:PointCollection;places:PointCollection;table:import('./data-table.js').DataTable;projections:import('./sea-level.js').ProjectionTable;series:import('./case-series.js').SeriesTable;records:PointCollection;cases:import('./data-table.js').DataTable;terms:import('./data-table.js').DataTable;works:import('./data-table.js').DataTable;classes?:import('./data-table.js').DataTable;related:import('./data-table.js').DataTable;nodes:import('./data-table.js').DataTable;links:import('./data-table.js').DataTable;list:import('./data-table.js').DataTable;rates:import('./data-table.js').DataTable&{rate?:import('./rate.js').RateResult};assignments:import('./sea-level.js').AssignmentTable;coverage?:CoverageValue;candidates:PointCollection;distances:{rows:NearestRow[];centers:PointFeature[];method:string};alert:ParamsByType['alert'];decisions:DisplayValue;design:import('./study-design.js').DeclaredDesign}
+export interface ExecutionInputs {samples:PointCollection&{sourceNodeId?:string;sourceKind?:string};area:import('./results.js').AreaValue;area2:AreaValue;polygons:Polygons;subjects:PointCollection;network:Network;sites:PointCollection;reached:PointCollection;points:PointCollection&{spatialReference?:import('./types.js').AnySpatialReference};original:PointCollection;moved:PointCollection;pumps:PointCollection;originalCenter:MeanCenter;movedCenter:MeanCenter;comparison:unknown;raster:RasterGrid;friction:RasterGrid;origins:PointCollection;places:PointCollection;table:import('./data-table.js').DataTable;projections:import('./sea-level.js').ProjectionTable;series:import('./case-series.js').SeriesTable;records:PointCollection;cases:import('./data-table.js').DataTable;terms:import('./data-table.js').DataTable;works:import('./data-table.js').DataTable;studies:import('./data-table.js').DataTable;classes?:import('./data-table.js').DataTable;related:import('./data-table.js').DataTable;nodes:import('./data-table.js').DataTable;links:import('./data-table.js').DataTable;list:import('./data-table.js').DataTable;rates:import('./data-table.js').DataTable&{rate?:import('./rate.js').RateResult};assignments:import('./sea-level.js').AssignmentTable;coverage?:CoverageValue;candidates:PointCollection;distances:{rows:NearestRow[];centers:PointFeature[];method:string};alert:ParamsByType['alert'];decisions:DisplayValue;design:import('./study-design.js').DeclaredDesign}
 /** WHAT A STEP IS GIVEN TO RUN (code review, 2026-11-25): its node, the values on its inputs, and the run's shared
  *  records. Each step type's function in a run-*.ts module takes this rather than closing over the executor, so what a
  *  step can reach is written down. `markDrawn` tells the executor a step has just let the page draw. */
@@ -95,7 +95,7 @@ import {defaultSpatialReference,validateSpatialReference} from './spatial-refere
 import {utmDefinition,projectFromCRS84} from './reproject.js';
 import {findingsSummary,MAX_TABLE_ROWS} from './data-table.js';
 import type {DataTable} from './data-table.js';
-import {validateRateNode} from './rate.js';
+import {validateRateNode,migrateRateKeyName} from './rate.js';
 import {validateCaseSeriesNode} from './case-series.js';
 import {validateSeaLevelNode} from './sea-level.js';
 import {isNetworkForm} from './network-forms.js';
@@ -149,6 +149,14 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   append_rows:{title:'Append rows',group:'Summaries',icon:'⊕',color:'teal',
     description:'Stack the rows of a second table under the first, lining columns up by name',
     inputs:[['records','table'],['records_2','table']],output:'table'},
+  // ONE ROW PER VALUE (experiment 246): a cell listing several values becomes a row for each.
+  // POOL ESTIMATES ACROSS STUDIES (experiment 245): a proportion from each study, pooled with a random effect.
+  pool_estimates:{title:'Pool estimates across studies',group:'Epidemiology',icon:'◆',color:'teal',
+    description:'Pool each study\u2019s proportion into one estimate, weighting studies by their precision and by how much they differ',
+    inputs:[['studies','table']],output:'table'},
+  one_row_per_value:{title:'One row per value',group:'Summaries',icon:'⋔',color:'teal',
+    description:'Copy each row once for each value a column lists, such as the people a task is assigned to, with each copy\u2019s share',
+    inputs:[['records','table']],output:'table'},
   select_rows:{title:'Select rows by value',group:'Summaries',icon:'⊂',color:'teal',
     description:'Keep only the rows whose key column holds one of the values you name, in that order',
     inputs:[['records','table']],output:'table'},
@@ -157,7 +165,7 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   // the same port. Absent, the widget still reads a file, which is why `required` stays empty
   // in the contract and this stays an input-stage widget.
   line_input:{title:'Line layer',group:'Sources',icon:'〰',color:'blue',description:'Read routes, tracks or roads from a GPX, KML or GeoJSON file, or take the border two study areas share',inputs:[['area','area'],['area_2','area']],output:'lines'},
-  polygon_input:{title:'Polygon layer',group:'Sources',icon:'⬟',color:'blue',description:'Read a polygon layer from a GeoJSON file as published, or from a published OSM extract within the study area',inputs:[['area','area']],output:'polygons'},
+  polygon_input:{title:'Polygon layer',group:'Sources',icon:'⬟',color:'blue',description:'Read a polygon layer from a GeoJSON file or a GeoPackage as published, or from a published OSM extract within the study area',inputs:[['area','area']],output:'polygons'},
   relate_table:{title:'Relate a column from another table',group:'Summaries',icon:'⋈',color:'teal',
     description:'Bring a category from a second table onto these rows, matched on a column both carry',
     inputs:[['records','table'],['related','table']],output:'table'},
@@ -322,6 +330,29 @@ const point = (id:string,name:string,coordinates:Position|null|undefined):PointF
  *  registry widgets, never compositions, so nothing nests. */
 /** WHETHER A PORT TAKES A RESULT. The same type, or a distances result on a table port (experiment 197): one row per point,
  *  its nearest candidate and the distance, which is a table, and which Relate and Select rows can then read. */
+/** THE RECORDS SAY WHAT THEY ARE (0.221; the practitioner, 2026-12-07, of "Records arrive as": "it still needs a manual
+ *  identification of its input"). Apply ruleset's records port takes points, a table or polygons, and the connection
+ *  sets which, as a Map's, Chart's and Table's ports follow what is connected, where no ruleset is chosen yet or the
+ *  rules are written in the workflow. A published ruleset keeps the input it declares. */
+type RecordsKind='points'|'table'|'polygons';
+const recordsKind=(given:PortType|null):RecordsKind|null=>given==='points'||given==='table'||given==='polygons'?given:null;
+export function rulesetTakesRecords(node:WorkflowNode,port:string|null|undefined,given:PortType|null):boolean{
+  if(node.type!=='apply_ruleset'||port!=='subjects'||!recordsKind(given))return false;
+  const held=(node as WorkflowNode<'apply_ruleset'>).params.ruleset;
+  return !held||(held.id===WRITTEN_IN_WORKFLOW&&held.inputs.length===1&&held.inputs[0]![0]==='subjects');
+}
+/** Sets the step's records to what is connected; what took its old output and cannot take the new one is disconnected. */
+export function followConnectedRecords(w:Workflow,nodeId:string,given:PortType|null):void{
+  const node=w.nodes.find(n=>n.id===nodeId),kind=recordsKind(given);
+  if(!node||node.type!=='apply_ruleset'||!kind)return;
+  const step=node as WorkflowNode<'apply_ruleset'>;
+  step.params.records=kind;
+  const held=step.params.ruleset;
+  if(!held||held.output===kind&&held.inputs[0]?.[1]===kind)return;
+  step.params.ruleset={...held,inputs:[['subjects',kind]],output:kind};
+  w.edges=w.edges.filter(e=>{if(e.from!==nodeId)return true;
+    const to=w.nodes.find(n=>n.id===e.to);return !!to&&portAccepts(nodeInputs(to).find(([p])=>p===e.port)?.[1],kind);});
+}
 export function portAccepts(wanted:PortType|undefined,given:PortType|null):boolean{
   return !!wanted&&!!given&&(wanted===given||(wanted==='table'&&(given==='distances'||given==='points'||given==='polygons'))||(wanted==='points'&&given==='mean-center')
     ||(wanted==='lines'&&given==='distances'));
@@ -571,8 +602,9 @@ export function shownMode(node:WorkflowNode<'table_output'>,edges:{to:string;por
 
 export function nodeInputs(node:WorkflowNode):[string,PortType][]{
   // A ruleset's ports are pinned in the node rather than looked up: a saved workflow validates without the file
-  // present. An unconfigured one has no ports, which is the honest answer for a step whose ruleset is not chosen.
-  if(node.type==='apply_ruleset')return structuredClone(node.params.ruleset?.inputs??[]);
+  // present. A STEP WITH NO RULESET YET HAS ITS RECORDS PORT (0.221; the practitioner, 2026-12-07: "Apply ruleset starts
+  // with no input port. I needed to go into configuration dialog to pick an input"): what is connected sets its kind.
+  if(node.type==='apply_ruleset')return structuredClone(node.params.ruleset?.inputs??[['subjects',node.params.records??'table']]);
   // FROM A LIST, the list is the input and there is no area (experiment 190).
   if(node.type==='find_health_facilities'&&node.params.mode==='list')return [['list','table']];
   if(node.type==='compare_point_sets'&&node.params.centers)return [...TYPES.compare_point_sets.inputs,['originalCenter','mean-center'],['movedCenter','mean-center']];
@@ -814,6 +846,7 @@ export function validateWorkflow(raw:unknown):Workflow {
   migrateHealthsitesNodes(w);
   migrateOutputNodes(w);
   migrateGroupTableNulls(w);
+  migrateRateKeyName(w as never);
   migrateSurveillanceDesign(w);
   shortenMadeIds(w,given);
   // SETTINGS THE STEP'S FORM NEVER READS are not kept (features-9, 2026-12-06), after every migration has run.

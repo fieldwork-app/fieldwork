@@ -5,7 +5,9 @@
  *  must pass before it runs, each placed on the line it is about. */
 import {escapeHtml} from './html-escape.js';
 import {authoredUnitProblems,otherwiseProblems,computesValues,evaluatedDirectly,compileAuthoredRuleset,isWordComparator,
-  containedWords,bandRules,targetRules,type Comparator} from './authored-rules.js';
+  containedWords,bandRules,targetRules,COMPUTE_OPERATORS,type Comparator} from './authored-rules.js';
+import {DATE_PARTS} from './date-parts.js';
+import {termFor} from './authored-application.js';
 import {rawFile} from './site.js';
 
 export const RULESET_SCHEMA='fieldwork/authored-ruleset/1';
@@ -105,7 +107,8 @@ export function arrivingProblems(fields:readonly {attribute?:unknown;kind?:unkno
     const column=arriving.columns.find(c=>c.attribute===attribute);
     if(!column){const near=closestColumn(attribute,names);
       out.push({index,says:`"${attribute}" is not a column of ${arriving.source}.${near?` Did you mean "${near}"?`:''} Its columns are ${listed}.`});return;}
-    // TEXT OF NUMERALS IS A NUMBER to the run (Point data keeps a count as "12"): only values that are not numbers say so.
+    // NUMERALS WRITTEN AS TEXT ARE NOT REFUSED HERE. The run reads them as unreadable, says how many, and offers to read
+    // them as numbers on the step they come from (2026-12-08). Only values that are not numerals at all are said here.
     const words=(column.samples??[]).filter(v=>!Number.isFinite(Number(String(v).trim()))||String(v).trim()==='');
     if(f.kind==='number'&&column.kind==='term'&&words.length)
       out.push({index,says:`"${attribute}" arrives as text, not a number (${words.slice(0,2).map(v=>`"${v}"`).join(', ')}), so a rule comparing it with a number finds nothing. Declare it a term, or change the column.`});
@@ -142,7 +145,7 @@ export function checkRulesetJson(text:string,arriving?:ArrivingColumns):{ruleset
     if(!Array.isArray(rule.any)||!rule.any.length)say(`${p}.any`,`Rule ${r+1}: "any" lists one group of conditions or more.`);
     (Array.isArray(rule.any)?rule.any:[]).forEach((group,g)=>{const q=`${p}.any.${g}`;
       // A VALUE FOR EVERY RECORD is a rule whose one group has no condition: it computes, and holds for each record.
-      const computes=Array.isArray(rule.then)&&rule.then.some(t=>isObj(t)&&(isObj(t.compute)||isObj(t.datetime)));
+      const computes=Array.isArray(rule.then)&&rule.then.some(t=>isObj(t)&&(isObj(t.compute)||isObj(t.datetime)||isObj(t.datePart)));
       if(!isObj(group)||!Array.isArray(group.all)||(!group.all.length&&!computes)){say(q,`Rule ${r+1}, group ${g+1}: "all" lists one condition or more.`);return;}
       group.all.forEach((c,k)=>{const s=`${q}.all.${k}`;
         if(!isObj(c)){say(s,`Rule ${r+1}, condition ${k+1} is an object: { "field", "comparator", "value" }.`);return;}
@@ -155,14 +158,47 @@ export function checkRulesetJson(text:string,arriving?:ArrivingColumns):{ruleset
         if(!('value' in c))say(s,`Rule ${r+1}, condition ${k+1}: "value" is missing.`);
       });});
     if(!Array.isArray(rule.then)||!rule.then.length)say(`${p}.then`,`Rule ${r+1}: "then" lists what the rule concludes.`);
-    else rule.then.forEach((t,k)=>{if(!isObj(t)||typeof t.predicate!=='string'||!CURIE.test(t.predicate))
-      say(`${p}.then.${k}.predicate`,`Rule ${r+1}, conclusion ${k+1}: "predicate" names the column it gives a value, such as fwa:syndrome.`);});
+    else rule.then.forEach((t,k)=>{const q=`${p}.then.${k}`,where=`Rule ${r+1}, conclusion ${k+1}`;
+      if(!isObj(t)||typeof t.predicate!=='string'||!CURIE.test(t.predicate)){
+        say(`${q}.predicate`,`${where}: "predicate" names the column it gives a value, such as fwa:syndrome.`);return;}
+      // WHAT A CONCLUSION COMPUTES is checked here too (audit ruleset-11), not left to fail at the run.
+      if(t.compute!==undefined){const c=t.compute;
+        if(!isObj(c)){say(`${q}.compute`,`${where}: "compute" is an object: { "left", "operator", "right" }.`);return;}
+        if(!(COMPUTE_OPERATORS as readonly string[]).includes(String(c.operator)))
+          say(`${q}.compute.operator`,`${where}: "operator" is one of minus, plus, times or dividedBy.`);
+        for(const side of ['left','right'] as const){const o=c[side];
+          const ok=typeof o==='number'||(isObj(o)&&(typeof o.field==='string'&&!!o.field||typeof o.setting==='string'&&!!o.setting));
+          if(!ok)say(`${q}.compute.${side}`,`${where}: "${side}" is a number, { "field": "fwa:…" } or { "setting": "…" }.`);}
+      }
+      if(t.datePart!==undefined){const d=t.datePart;
+        if(!isObj(d)||typeof d.date!=='string'||!d.date)say(`${q}.datePart`,`${where}: "datePart" names its "date", such as fwa:onset.`);
+        if(!isObj(d)||!(DATE_PARTS as readonly string[]).includes(String(d.part)))
+          say(`${q}.datePart.part`,`${where}: "part" is one of ${DATE_PARTS.join(', ')}.`);
+      }});
+  });
+  // EACH OTHERWISE names its column and the value it gives (audit ruleset-11).
+  if(v.otherwise!==undefined&&!Array.isArray(v.otherwise))say('otherwise','"otherwise" is a list: { "predicate", "value" } for each column.');
+  (Array.isArray(v.otherwise)?v.otherwise:[]).forEach((o,i)=>{
+    if(!isObj(o)||typeof o.predicate!=='string'||!CURIE.test(o.predicate))
+      say(`otherwise.${i}.predicate`,`Otherwise ${i+1}: "predicate" names the column it gives a value, such as fwa:syndrome.`);
+    else if(typeof o.value!=='string'||!o.value.trim())say(`otherwise.${i}.value`,`Otherwise ${i+1}: "value" is the category it gives.`);
   });
   // WHAT ARRIVES: each declared column against the step's input, where the input is known.
   if(arriving)for(const p of arrivingProblems(fields as never,arriving))say(`fields.${p.index}.attribute`,p.says);
   if(problems.length)return {problems};
   // WHAT IT MEANS: the checks the editor and the run make, each placed on the first line naming what it is about.
-  const ruleset={...v} as unknown as RulesetFile;
+  // A CATEGORY TYPED PLAINLY is the category the editor writes (audit ruleset-11): "female" compared with a category is
+  // fwa:female, and a conclusion "women" is fwa:women, so a later rule reading it finds it. Words looked for stay text.
+  const ruleset=structuredClone(v) as unknown as RulesetFile;
+  const kindOf=new Map(fields.filter(isObj).map(f=>[String(f.predicate),String(f.kind)]));
+  const category=(x:unknown)=>typeof x==='string'&&x.trim()&&!CURIE.test(x)&&!x.includes('{{')?termFor(x):x;
+  for(const rule of ruleset.rules as {any:{all:{field:string;comparator:string;value:unknown}[]}[];then:{value?:unknown}[]}[]){
+    for(const group of rule.any)for(const c of group.all)
+      // A text column, or a column a rule concludes, which is a category.
+      if((c.comparator==='equals'||c.comparator==='notEquals')&&(kindOf.get(c.field)??'term')==='term')c.value=category(c.value);
+    for(const t of rule.then)if(t.value!==undefined)t.value=category(t.value);
+  }
+  for(const o of (ruleset.otherwise??[]) as {value:unknown}[])o.value=category(o.value);
   const firstLine=(predicate:string)=>{const k=text.indexOf(`"${predicate}"`);return k<0?1:text.slice(0,k).split('\n').length;};
   const authored={title:ruleset.title,mustNotBeReadAs:ruleset.mustNotBeReadAs,fields:ruleset.fields,parameters:ruleset.parameters??[],
     rules:ruleset.rules,...(ruleset.order?{order:ruleset.order}:{}),otherwise:ruleset.otherwise??[]} as never;
@@ -241,10 +277,10 @@ export function rulesetTemplate(id:TemplateId,fields:readonly TemplateField[]):R
   const name=(f:TemplateField)=>f.attribute||f.predicate.replace(/^[^:]*:/,'');
   if(id==='words'){const text=of('term',0,'complaint');
     return {title:'Categories from words',mustNotBeReadAs:'a diagnosis: a category is what the words say',fields:[text],parameters:[],
-      rules:[{any:[{all:[{field:text.predicate,comparator:'contains',value:'vomit, diarrh, n/v'}]}],then:[{predicate:'fwa:category',value:'gastrointestinal'}]},
+      rules:[{any:[{all:[{field:text.predicate,comparator:'contains',value:'vomit, diarrh, n/v'}]}],then:[{predicate:'fwa:category',value:'fwa:gastrointestinal'}]},
         {any:[{all:[{field:text.predicate,comparator:'contains',value:'fever, flu'},{field:text.predicate,comparator:'notContains',value:'vomit, diarrh'}]}],
-          then:[{predicate:'fwa:category',value:'influenza-like'}]}],
-      otherwise:[{predicate:'fwa:category',value:'other'}]};}
+          then:[{predicate:'fwa:category',value:'fwa:influenza_like'}]}],
+      otherwise:[{predicate:'fwa:category',value:'fwa:other'}]};}
   if(id==='bands'){const n=of('number',0,'age','YR');const {rules}=bandRules(n.predicate,0,[5,15,45,65],'band');
     return {title:`Bands of ${name(n)}`,mustNotBeReadAs:'a finding: the cut points are a choice',fields:[n],parameters:[],rules};}
   if(id==='target'){const earlier=of('date',0,'date_onset'),later=of('date',1,'date_notified');

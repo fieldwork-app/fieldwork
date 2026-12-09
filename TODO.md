@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-07_
+_Created 2026-10-10 · Updated 2026-12-08_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -565,7 +565,37 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      was built below goes out; what was not moves to 0.221. **Moved to 0.221:** spatial statistics, MeSH beside free text and Hagelloch's transmission chains, moved from 0.219; the hybrid
      gallery's datasets outside the worked examples (licences checked, each download asked for), the gallery as a grid of
      snapshots, each opening its figure full size ([244](docs/experiments/244-a-gallery-of-a-projects-figures.md)), and
-     the five gallery examples that need a missing step; disease models (item 8) as before. **Dryad in the credentials
+     the five gallery examples that need a missing step; disease models (item 8) as before. **0.221 released as it stands** (the practitioner, 2026-12-08: *"Release as it stands"*, after the Planner workbook and the pooling step were built): what was built below goes out; what was not moves to 0.222. **Moved to 0.222:** spatial statistics, MeSH beside free text, Hagelloch's transmission chains, the gallery's datasets and five examples, the disease models (item 8), the dengue niche model, street network against friction surface, Nigeria's microplanning, the malaria worked example, and the pooling step's binomial-normal model and its Data quality flag. **0.221 order** (the practitioner, 2026-12-08: *"I would
+     prioritize the Planner Excel stuff and HIV pooling"*): first the Planner workbook, then the pooling step of
+     [245](docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md), its admission review before any code; the
+     rest of 0.221 after them. **The Planner workbook** ("HI Team Planner.xlsx", 2026-12-07): (a) read as Planner writes
+     it, `x:`-prefixed tags, cells without an address, the header on row 9 under the plan's details; *done 2026-12-08,
+     Tabular data 0.28.0, Point data 0.22.0*. (b) A date cell as ISO, keeping its time of day (*"FW should keep time of
+     day."*); *done 2026-12-08, same releases*. (c) Effort's "4 hours" in a column declared as hours: the unit suggested
+     by the column profile and confirmed by the practitioner, the number read where the unit matches, a value in another
+     unit (Duration's days) unreadable with its unit named and never converted. *Done 2026-12-08 (Tabular data 0.28.0, Total within groups 0.10.0, Apply ruleset 0.19.2); the Planner project's Effort is not yet accepted as hours, which is the practitioner's step.* (d) Parts of a date as columns in Apply
+     ruleset (*"week of the year, month (numeric, month name), day of the week (numeric, day name)"*, then *"How about
+     epidemiology week?"*): epi week and epi year by the MMWR rule, month number and name, weekday number and name, sharing
+     Cases by period's date code, checked against CDC's MMWR calendar (asked before downloading); ISO weeks only if asked. *Done 2026-12-08 (Apply ruleset 0.20.0): shares Cases by period's weekday and month names and its Monday-first numbering; checked against the MMWR rule at four turns of the year, not yet against CDC's calendar file, which was not downloaded.*
+     **Apply ruleset's records follow the connection** (2026-12-07, *"Apply ruleset starts with no input port"*): the
+     core is on this branch; the canvas, the dialog's statement and three example tests remain. *Done 2026-12-08 (Apply ruleset 0.21.0): the canvas accepts and follows the records; the dialog states them; the syndromic, Nigeria and MERS tests and three example manuals no longer choose them.* **Gemini's note on PR #37** (2026-12-08, non-blocking, folded forward): the canvas
+     carries a node's measured size to a node of the next workflow with the same id, and the fit waits on the count of
+     nodes rather than their ids, so an import sharing ids with the workflow it replaces can be fitted to the old sizes
+     until they are measured again. Fix with a test that fails first. *Done 2026-12-08: the fit waits for the workflow's own node ids, each measured at the size it is drawn (src/canvas-fit.ts, tests/canvas-fit.test.mjs, which failed on the count-only rule). A browser test could not stage the order: the resize observer measured the imported node before the held frame ran, so it passed before the fix and was not kept.* **The Planner report** (the practitioner, 2026-12-08, an
+     internal report, names allowed in its output): three workflows built and saved to Downloads/Fieldwork/Planner (by
+     bucket, by kind of work, over time). Next, each from a failing test: (e) **country names and codes** (*"a country
+     name spell checker and ISO 2 and ISO 3 country code mapper"*): a Countries source in Tabular data from
+     ontology/country-names.json with former names added (Burma, Swaziland, none there today), joined by Relate's
+     spelling match, adding iso2, iso3 and the standard name; a bucket that is no country (HQ, Africa CDC) not found, never
+     guessed; then a map of tasks by country through Join areas. *Countries tab done 2026-12-08 (Tabular data 0.28.0); workflow 7 built (Relate allowing for spelling: Domincan Republic and Cote d'Ivoire matched; map waits on Study area's world's countries, chosen by the practitioner).* A name not found (Burma) is matched by hand in Relate, *done 2026-12-08, Relate 0.17.0*. Workflow 7 draws Africa CDC (Addis Ababa) and HQ, labelled US CDC (Atlanta), as circles sized by tasks, from a typed table of places related to the bucket counts (2026-12-08). Open, found there: **Map fills the countries with no value in the light green it uses behind points once a point layer is wired**, where alone they are grey, so the shading reads weaker. *Done 2026-12-08 (Map 0.55.3): the green was the study area's fill under the countries; under areas shaded by value or class the study area is an outline.* Boundaries (the study area's outline and the borders between polygons) take a thickness from very thin to thick on every map, so small countries can show their colour (the practitioner, 2026-12-08: *"For whole world map we can keep the country outlines very thin so we can see the colors on small countries."*); *done 2026-12-08, Map 0.56.0*, and set on workflow 7. Relate's output spreads its match column into headings in Table. *Done 2026-12-08 (Total within groups 0.10.0): a total declares its groups the key of its rows, and Relate carries that on.* **Double entries** (the practitioner, 2026-12-08: *"Deduplication is for potential double entries, which could happen if someone thought an entry is new but in fact has already been entered"*): workflow 8 pairs tasks on Name, Bucket, Start and Assigned to; 16 pairs await review, and one pair identical but for its task number went to review rather than being left out: as designed, since a column empty in both rows is not agreement (2026-11-22), and Planner leaves Notes, Labels, Sprint and Goal empty. **Shared tasks, later** (*"a different matter but we do not need to address this right now"*): meetings the whole team attends (HIT meeting, Branch meeting, DGHT, GHC and CDC All Hands) are logged once per attendee, so a count of tasks is a count of attendances, not of meetings. **A point layer given a label column draws its points' names as well**, two labels a few pixels apart, so each reads smudged; workflow 7 names its points by the label column and sets none. *Done 2026-12-08 (Map 0.56.1): the few marks a map names after their records skip a layer with a label column.* Open: Relate brings one column, so iso2 and iso3 need two Relate steps. *Done 2026-12-08 (Relate 0.18.0): And also bring.* (f) **A cell naming several values as one row each**
+     (Assigned to holds several people): no step does it today. *Select rows by one value in such a cell done 2026-12-08 (Select rows 0.7.0), for one person's summaries; one row each, for counts across every person, done 2026-12-08: One row per value 0.1.0 (experiment 246), a new step, with a share column, as the practitioner chose; the Planner project's workflows do not use it yet.* (g) **Staff in post as the denominator** (*"Some of the
+     staff from this team have already left so the output should reflect the decreasing denominator"*, then *"Yes that's
+     the indicator"*): tasks per staff member in post in each month, Rate with tasks over staff in post; staff in post
+     counted from a roster the practitioner gives (name, joined, left), each person counted in every month their span
+     overlaps, which needs a span matched to the periods it overlaps (also a gap of 245); each summary states its
+     denominator. The plan records no departures; last-task dates are a hint for the roster, not a record. (h) **"Choose
+     key columns…" says keep, not key** (UI friction): it chooses the columns kept, while primary and secondary keys are
+     set under What identifies a row?; wording for the practitioner. **Dryad in the credentials
      file** (the practitioner, 2026-12-07: *"We can work on adding Dryad to the credentials file and manual later
      0.220"*): Dryad's client ID and secret as a key the credentials file holds, the 10-hour token requested from them by
      the client-credentials grant, and [the Credentials manual page](docs/surfaces/credentials.md) saying how to get
@@ -584,7 +614,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      misses every study without a free full text ([245](docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md)).
      *Built 2026-12-07 (Find literature 0.6.0).* **A
      review that pools HIV drug resistance** ([245](docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md), asked
-     2026-12-07, an HIV program scientist's four questions): the pooling step needs its admission review before any code;
+     2026-12-07, an HIV program scientist's four questions): the pooling step needs its admission review before any code
+     (*review written 2026-12-08, in 245. The practitioner, 2026-12-08: "Pooling start with logit then binomial-normal". The logit model built 2026-12-08 as Pool estimates across studies 0.1.0; lab check 62 agrees with statsmodels and scipy on ten made-up cases, 386 of 386 figures (validation-lab PR #9, merged; parity recorded, lab pinned at abbf7db). Agreement is not correctness: Gemini's review of #9 found the unfloored Hartung-Knapp gave identical studies an interval of no width, which statsmodels shares; the scale is now floored at 1 (the practitioner: "Floor the scale at 1"). Coverage is not established; still to do: the binomial-normal model, against a reference implementation by other authors; flagging left-out and repeated studies on the Data quality tab, which the review promised*);
      the widget gaps it found, not yet scheduled: an interval for a proportion in Rate with a denominator; a second
      reviewer and their agreement in Appraise works; the PRISMA flow diagram in Appraisal summaries; a forest plot and the
      line at a value on an interval chart in Chart; reading a database's export in Find literature; a span matched to the
@@ -610,8 +641,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      layering; area; error bars and box plots; histograms and density; advanced calculations; small multiples; bar,
      scatter and line variants; circular. Interactive examples are not counted as gaps; whether any matter is open.
      **0.219, spatial statistics:** neighbours by queen contiguity, the nearest for islands; global Moran's I and local
-     clusters over Rio (item 2 below). **0.221** (moved from 0.220 by the practitioner, 2026-12-07: *"We can move dengue model to next batch also"*): experiment 238, the ecological niche model for urban dengue, written before
-     anything is built (item 8 below). **0.221 (moved from 0.220 by the practitioner, 2026-12-07: *"We can move 238 to next batch"*): Street network against friction surface for immunization microplanning** (the
+     clusters over Rio (item 2 below). **0.222** (moved from 0.220 by the practitioner, 2026-12-07: *"We can move dengue model to next batch also"*; from 0.221 when it was released as it stands, 2026-12-08): experiment 238, the ecological niche model for urban dengue, written before
+     anything is built (item 8 below). **0.222 (moved from 0.220 by the practitioner, 2026-12-07: *"We can move 238 to next batch"*; from 0.221, 2026-12-08): Street network against friction surface for immunization microplanning** (the
      practitioner, 2026-12-06: *"Also potentially we can compare street networks and friction surface in immunization
      microplanning?"*, then *"Perhaps 0.219 and yes as an experiment"*): the same settlements and facilities timed both
      ways, Reachable junctions along the streets and Travel time over ground over the Malaria Atlas Project's walking
@@ -629,9 +660,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      workflow (`src/hagelloch-example.ts`, 2026-11-09) predates the widget (2026-11-14, built for MERS) and draws its
      chains without it. A Transmission chains step on its cases, every existing step kept as lab check 43 holds it;
      its `offspring` checked against the secondary cases Hagelloch counts by hand, and its chains and generations stated.
-  8. **0.221 (moved from 0.220 when it was released as it stands, 2026-12-07), disease models** (*"let's explore our options, go back to experiment"*): experiment 220 reopened with 236
+  8. **0.222 (moved from 0.220 and 0.221 when each was released as it stands, 2026-12-07 and 2026-12-08), disease models** (*"let's explore our options, go back to experiment"*): experiment 220 reopened with 236
      (item 1 below).
-  9. **0.221:** Nigeria's microplanning (item 4 below). **0.221, a malaria worked example** (the practitioner,
+  9. **0.222 (moved from 0.221, 2026-12-08):** Nigeria's microplanning (item 4 below). **0.222, a malaria worked example** (the practitioner,
      2026-12-07: *"Let's line up #1 as a worked example, perhaps 0.221"*): malaria prevalence surveys
      ([Snow and others 2017](https://doi.org/10.7910/DVN/Z29FR0)) with the Anopheles inventory
      ([Kyalo and others 2017](https://doi.org/10.7910/DVN/NQ6CUN)), both CC BY 4.0 by their Dataverse terms, in one
@@ -641,7 +672,22 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      group. Ranked first of five malaria candidates on 2026-12-07. None of the five has five years of weekly routine
      counts, so none carries IDSR's malaria threshold. **0.222:** London ozone's regression, Snow's deaths per house,
      trend and sample size; epi-kernel-1, Farrington and regression on one fit in `glm.rs`
-     ([the kernel coverage audit](docs/audits/kernel-coverage-audit.md)), beside the regression work.
+     ([the kernel coverage audit](docs/audits/kernel-coverage-audit.md)), beside the regression work. **The table widgets audit**
+     ([table-widgets-audit-2026-12-08](docs/audits/table-widgets-audit-2026-12-08.md), at `03bcaf80`; the practitioner,
+     2026-12-08: *"The table related widgets audit goes to next batch."*): its findings validated against the code first,
+     as the Apply ruleset audit's were, then fixed, each with a test that fails first.
+  10. **0.223, proposed 2026-12-08, not yet ordered by the practitioner: a genomic epidemiology worked example with
+     existing widgets** ([the research note](docs/research/genomic_epidemiology_worked_example.md); the practitioner,
+     2026-12-08: *"Are there open data sets to create genomic epidemiology worked examples?"*, *"Are there genomic epi
+     for HIV drug resistance"*, then *"That's for our TODO and batching."*). The note's Phase A: no sequence reader, only
+     tables already scored upstream. **The practitioner's choice first**, among the note's four: HIV drug resistance
+     (Stanford HIVdb, or the Dryad archive it names), beside [245](docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md)
+     and Pool estimates across studies; NCBI Pathogen Detection, one foodborne SNP cluster; TyphiNET or EuSCAPE resistance
+     by country; West African Ebola genomes (`ebov/space-time`). Then the chosen files read at their source (columns,
+     missing values, rows, licence file) and an admission review, as an experiment, before anything is built; no download
+     without asking. The note's licences, sizes and DOIs are not yet checked at their sources. Phase B, the sequence
+     readers, distances and trees, stays with [215](docs/experiments/215-domain-packs-of-widgets-and-examples.md)'s domain
+     packs and is not in this batch.
   - **The lab, by pull request, alongside:** the distance, area and scan checks moved to pyproj's Geod (beside 0.214 or
     0.215); the eight fixes of [the hardening audit](docs/audits/lab-checks-hardening.md); a check for Farrington, with
     the practitioner's decision on the surveillance dispersion quirk.
@@ -678,7 +724,8 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
    measles at Hagelloch, each parameter recorded by a person from an included work (*"A person, by hand"*), then the
    declared measles model of [220](docs/experiments/220-a-disease-model-configured-from-its-evidence.md) configured from
    those records. The record's fields as proposed in [232](docs/experiments/232-terms-looked-up-and-appraised.md)'s
-   "Concepts, NLP and parameters from literature". Experiment 236.
+   "Concepts, NLP and parameters from literature". [Experiment 236](docs/experiments/236-parameters-recorded-from-literature.md),
+   written 2026-12-08, asked; the Bundibugyo projections' supplement (220, 2026-12-08) is a parameter source once found.
 2. **Spatial autocorrelation** (*"can spatial autocorrelation be applied to these types of data?"*, then *"Yes to
    autocorrelation queueing"*): global Moran's I and local clusters over polygons, with the neighbours' rule stated. The
    worked case is Rio de Janeiro's: whether ground temperature, once height is accounted for, is still clustered along
@@ -1892,6 +1939,9 @@ between sequences, and lineage import and export between places. No order set; a
    and **sequences arrive days to weeks after the case** (collection, extraction, sequencing, assembly), so a sequence
    date is not an onset date and a recent week holds fewer sequences than cases. A further lead: a video, *Precision
    pathogen tracking: the power of genomic epidemiology* (YouTube, Computational Genome Biology).
+   **Researched 2026-12-08:** open sources compared, with HIV drug resistance beside 245, in
+   [genomic_epidemiology_worked_example.md](docs/research/genomic_epidemiology_worked_example.md); a worked example with
+   existing widgets proposed for 0.223 (the batches above, item 10).
 
 ### Found 2026-11-14, from the practitioner's questions
 
@@ -4631,6 +4681,14 @@ Built (experiment 167): NYC's 1.061 and Salmonella's 96 and 18 reproduced on the
 - Later, as the design said: conditional logistic regression for individually matched studies, interactions.
 
 ## Known and recorded, not yet scheduled
+
+- **GeoPackage boundaries** (2026-12-08, [Gemini's review](docs/audits/code-review-2026-12-08.md)). `src/wkb.ts`
+  decodes every WKB geometry and nothing in the application uses it; Point data's GeoPackage reader lists point layers
+  only, and no other reader opens a GeoPackage. Whether Polygon layer should read boundaries from one through it is
+  the practitioner's call. `abortMessage` likewise has no application caller and is kept for its tests. **Done
+  2026-12-08** for the boundaries (the practitioner: *"Yes to Geopackage"*): Polygon layer 0.9.0 reads a GeoPackage's
+  polygon and multipolygon layers through `wkb.ts`. Not done: line layers from a GeoPackage, and a layer declared
+  `GEOMETRY` that holds polygons, which is not offered. `abortMessage` stands as it was.
 
 - **Routes and flows drawn on a map, as pushpins are placed** (2026-11-24). The practitioner: *"we should add a
   feature like pushpins to point data. Users should be able to draw flows and routes on a map as they observe events

@@ -21,6 +21,11 @@
 
 const PAGE: usize = 65_536;
 static mut BASE: usize = 0;
+
+/// ONE TEST AT A TIME over this module's memory, as glm's and cells' tests run (found 2026-12-08: in parallel, two tests
+/// shared the population and one read past it).
+#[cfg(test)]
+pub static DECLARED_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 static mut CAPACITY: usize = 0;
 static mut OFF: [usize; 20] = [0; 20];
 static mut N: usize = 0;
@@ -487,6 +492,7 @@ mod tests {
 
     #[test]
     fn the_recorded_seed_gives_the_table_recorded_for_measles_written_by_hand() {
+        let _guard = DECLARED_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let (h, c) = hagelloch_like();
         declare_measles(&h, &c, 90, [0.08, 0.02, 0.002], (10, 12), (8, 9));
         assert_eq!(decl_run(42, 0, 0, 1, 1 << 2), 16);
@@ -496,6 +502,7 @@ mod tests {
 
     #[test]
     fn every_seed_gives_the_same_table_and_the_same_infections_as_measles_written_by_hand() {
+        let _guard = DECLARED_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let (h, c) = hagelloch_like();
         for seed in 0..300u64 {
             crate::abm::tests_support::setup(&h, &c, 90);
@@ -513,6 +520,7 @@ mod tests {
 
     #[test]
     fn a_course_that_comes_round_again_or_branches_that_do_not_make_a_whole_are_refused() {
+        let _guard = DECLARED_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let (h, c) = hagelloch_like();
         declare_measles(&h, &c, 30, [0.08, 0.02, 0.002], (10, 12), (8, 9));
         // R back to E: a course that never ends.
@@ -562,6 +570,7 @@ mod tests {
 
     #[test]
     fn a_branch_is_taken_in_its_share() {
+        let _guard = DECLARED_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         // Many infections, each choosing recover or die: the share who die is 0.67 within binomial spread.
         let (h, c) = hagelloch_like();
         let (mut died, mut ended) = (0u64, 0u64);
@@ -581,6 +590,7 @@ mod tests {
 
     #[test]
     fn the_dead_transmit_until_burial_and_every_day_counts_everyone() {
+        let _guard = DECLARED_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let (h, c) = hagelloch_like();
         ebola_like(&h, &c, 120, 0.12, [0.33, 0.67]);
         let ever = decl_run(5, 0, 0, 1, (1 << 2) | (1 << 4));
@@ -602,6 +612,7 @@ mod tests {
 
     #[test]
     fn a_susceptible_state_that_transmits_or_a_probability_out_of_range_is_refused() {
+        let _guard = DECLARED_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let (h, c) = hagelloch_like();
         declare_measles(&h, &c, 30, [0.08, 0.02, 0.002], (10, 12), (8, 9));
         assert_eq!(decl_run(1, 0, 0, 1, 1 << 0), u32::MAX);
@@ -611,6 +622,7 @@ mod tests {
 
     #[test]
     fn a_longer_chain_runs_every_period_in_order() {
+        let _guard = DECLARED_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         // S E I1 I2 R: two infectious stages, as a declaration with three periods. With no transmission the index alone
         // passes through them, on the days its course says.
         let (h, c) = hagelloch_like();
@@ -638,6 +650,7 @@ mod tests {
 
     #[test]
     fn a_network_that_never_meets_draws_as_one_with_no_chance_of_infection() {
+        let _guard = DECLARED_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let (h, c) = hagelloch_like();
         for seed in 0..50u64 {
             declare_measles(&h, &c, 90, [0.08, 0.0, 0.002], (10, 12), (8, 9));
@@ -655,6 +668,7 @@ mod tests {
 
     #[test]
     fn a_state_left_off_a_network_does_not_transmit_there() {
+        let _guard = DECLARED_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         // Class only from no state at all: the same as a class with no chance.
         let (h, c) = hagelloch_like();
         for seed in 0..50u64 {
@@ -668,6 +682,7 @@ mod tests {
 
     #[test]
     fn a_sure_notice_dates_detection_notification_and_each_action() {
+        let _guard = DECLARED_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let (h, c) = hagelloch_like();
         declare_measles(&h, &c, 90, [0.08, 0.02, 0.002], (10, 10), (8, 9));
         put::<f64>(NOTICE_STATE, 2, 1.0);
@@ -683,6 +698,7 @@ mod tests {
 
     #[test]
     fn closing_the_class_from_the_start_never_infects_more_than_leaving_it_open_on_average() {
+        let _guard = DECLARED_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let (h, c) = hagelloch_like();
         let (mut open, mut closed) = (0u64, 0u64);
         for seed in 0..200u64 {
@@ -702,6 +718,7 @@ mod tests {
 
     #[test]
     fn an_action_starting_past_two_to_the_thirty_one_days_never_starts() {
+        let _guard = DECLARED_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         // kernel-4 (the independent review of 2026-12-02): notified plus a start of 3e9 days overflowed an i32 and
         // wrapped negative, so the action started at notification.
         let (h, c) = hagelloch_like();
@@ -725,6 +742,7 @@ mod tests {
 
     #[test]
     fn a_response_out_of_range_is_refused() {
+        let _guard = DECLARED_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let (h, c) = hagelloch_like();
         declare_measles(&h, &c, 30, [0.08, 0.02, 0.002], (10, 12), (8, 9));
         put::<f64>(NOTICE_NET, 0, 1.5);

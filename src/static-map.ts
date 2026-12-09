@@ -8,7 +8,7 @@ import {linkLinesSvg} from './map-links.js';
 import type {Escape,Position} from './types.js';
 import type {DisplayValue} from './results.js';
 import {markPath} from './presentation.js';
-import {outlineDrawing} from './outline-style.js';
+import {outlineDrawing,areaBorderWidth} from './outline-style.js';
 import {markLabel,LABEL_CEILING,MERGED_MARKS_FROM,MarkBatch} from './point-layers.js';
 import {lineLayersOf,lineLayersSvg,lineVerticesOf} from './map-lines.js';
 
@@ -67,7 +67,7 @@ export function staticBoundaryMap(output:DisplayValue,selected:string|null|undef
       +(o.dash?` stroke-dasharray="${o.dash.map(d=>+(d*markScale).toFixed(2)).join(' ')}"`:'')
       +(o.cap==='round'?' stroke-linecap="round"':'')+'/>';
   }
-  svg+=polygons.map(rings=>`<path data-fill-role="context" d="${rings.map(ring=>'M'+ring.map(p=>project(p).join(',')).join('L')+'Z').join(' ')}" fill="#dbe8d6" stroke="#668870" stroke-width="${1.5*markScale}" fill-rule="evenodd"/>`).join('');
+  svg+=polygons.map(rings=>`<path data-fill-role="context" d="${rings.map(ring=>'M'+ring.map(p=>project(p).join(',')).join('L')+'Z').join(' ')}" fill="#dbe8d6" stroke="#668870" stroke-width="${areaBorderWidth(output.areaBorders,1.5)*markScale}" fill-rule="evenodd"/>`).join('');
   svg+=lineLayersSvg(lineLayersOf(output),project as never,markScale,lineArrows);
   const focus=output.rows.find(r=>'result:'+r.id===selected);
   if(focus?.center){svg+=`<path d="M${project(focus.coordinates!).join(',')}L${project(focus.center.coordinates!).join(',')}" stroke="#587d6c" stroke-dasharray="4 4"/>`;}

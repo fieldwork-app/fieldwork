@@ -28,6 +28,9 @@ test('twenty columns: a summary in the import dialog, the list in its own, chose
   await expect(page.locator('#table-values-summary-row')).toBeHidden();
   await expect(page.locator('dialog[open] #table-title').locator('xpath=..').locator('#table-keys input[type=checkbox]')).toHaveCount(0);
 
+  // "Include these columns", not "Choose key columns": the practitioner, 2026-12-08, *"I think "key" in "Choose key
+  // columns" is confusing" because it may be interpreted as a primary key or secondary key."*
+  await expect(page.locator('#table-keys-choose')).toHaveText('Include these columns…');
   await page.locator('#table-keys-choose').click();
   const columns=page.locator('#table-keys-dialog');
   await expect(columns).toBeVisible();

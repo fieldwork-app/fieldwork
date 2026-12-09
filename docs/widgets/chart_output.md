@@ -1,6 +1,6 @@
 # Chart
 
-_Created 2026-10-28 · Updated 2026-12-07_
+_Created 2026-10-28 · Updated 2026-12-08_
 
 **An output widget.** It draws bars: a set of labelled categories with a number each. It creates a
 named tab in Results and changes nothing about the data it is given.
@@ -318,6 +318,10 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-08 · The number axis says what the number is (0.30.1)
+
+A bar chart of a table titles its number axis as the table names its number, such as *rows*, where the table has no unit, rather than *Value*.
 
 ### 2026-12-07 · A line across an estimate with its interval (0.30.0)
 

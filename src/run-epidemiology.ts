@@ -241,6 +241,25 @@ export async function runRate(ctx:StepContext<'rate'>):Promise<unknown>{
 export async function runCaseSeries(ctx:StepContext<'case_series'>):Promise<unknown>{
   const {inputs,node,receipts,runId,workflow}=ctx;
   let value:unknown;
-  const series=node.params.source==='table'?caseSeriesFromTable(inputs.cases,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,splitBy:node.params.splitBy??null,rowAsCase:!!node.params.rowAsCase,caseId:node.params.caseId??null}):caseSeries(inputs.points,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,weightField:node.params.weightField,splitBy:node.params.splitBy});value={...seriesTable(series),chart:seriesChart(series)} as unknown as DisplayValue;receipts.push(seriesReceipt(node,series,runId,workflow.edges.find(e=>e.to===node.id&&(e.port==='points'||e.port==='cases'))!.from));return value;
+  const series=node.params.source==='table'?caseSeriesFromTable(inputs.cases,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,splitBy:node.params.splitBy??null,rowAsCase:!!node.params.rowAsCase,caseId:node.params.caseId??null,endField:node.params.rowAsCase?node.params.endField??null:null,openUntil:node.params.openUntil??null}):caseSeries(inputs.points,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,weightField:node.params.weightField,splitBy:node.params.splitBy});value={...seriesTable(series),chart:seriesChart(series)} as unknown as DisplayValue;receipts.push(seriesReceipt(node,series,runId,workflow.edges.find(e=>e.to===node.id&&(e.port==='points'||e.port==='cases'))!.from));return value;
 }
 
+/** POOL ESTIMATES ACROSS STUDIES (experiment 245): one record per study from the table, pooled in the kernel; the table of
+ *  studies and pools with its interval declared, the receipt, and a note on what a pooled estimate is not. */
+export async function runPoolEstimates(ctx:StepContext<'pool_estimates'>):Promise<unknown>{
+  const {inputs,machined,node,receipts,runId,withNote,workflow}=ctx;
+  const table=inputs.studies as unknown as import('./data-table.js').DataTable;
+  if(table?.kind!=='data-table')throw new Error('Connect a table of studies: one row per study, with its events and its total.');
+  const {poolEstimates,poolTable,poolSentence,poolReceipt}=await import('./pool-estimates.js');
+  const p=node.params;
+  const result=poolEstimates(rowsOf(table as never) as Record<string,unknown>[],{studyField:p.studyField??'',eventsField:p.eventsField??'',
+    totalField:p.totalField??'',...(p.groupBy?{groupBy:p.groupBy}:{}),estimator:p.estimator??'paule-mandel',hartungKnapp:p.hartungKnapp??true});
+  const receipt=poolReceipt(node,result,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='studies')?.from??'');
+  receipts.push({...receipt,method:`${poolSentence(result)} ${receipt.method}`} as Receipt);
+  machined[node.id]=[{kind:'machined',id:`${node.id}:what-pooling-is-not`,section:'Methods',fn:'limitation',nodeId:node.id,
+    text:`In "${p.label||'Pool estimates across studies'}", the studies were pooled with a random effect on the logit scale. `
+      +`A total of ${p.eventsField} over ${p.totalField} across the studies would be a crude proportion, with no variance `
+      +`between studies, and is not the same estimate.`} as never];
+  withNote(receipts,runId,node.id,machined[node.id]!);
+  return poolTable(result) as unknown as DisplayValue;
+}

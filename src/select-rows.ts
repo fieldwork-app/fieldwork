@@ -38,33 +38,40 @@ function inRecords(table:DataTable,keyColumn:string,result:SelectResult):SelectR
   const all=wideRecords(table)!.records.length,kept=wideRecords(result.table)?.records.length??0;
   return {...result,kept,dropped:all-kept};
 }
-export function selectRows(table:DataTable,keyColumn:string,values:string[],leaveOut=false):SelectResult {
-  return inRecords(table,keyColumn,selectRowsOf(table,keyColumn,values,leaveOut));
+/** A CELL THAT LISTS SEVERAL VALUES (2026-12-08): a task assigned to two people is one row whose cell names both, with a
+ *  separator between them. Given the separator, each value in a cell is read on its own, trimmed; without one, the cell
+ *  is one value. */
+export function cellValues(cell:string,separator?:string):string[]{
+  return separator?cell.split(separator).map(v=>v.trim()).filter(Boolean):[cell];
 }
-function selectRowsOf(table:DataTable,keyColumn:string,values:string[],leaveOut=false):SelectResult {
-  const read=columnReader(table,keyColumn);
+export function selectRows(table:DataTable,keyColumn:string,values:string[],leaveOut=false,separator?:string):SelectResult {
+  return inRecords(table,keyColumn,selectRowsOf(table,keyColumn,values,leaveOut,separator||undefined));
+}
+function selectRowsOf(table:DataTable,keyColumn:string,values:string[],leaveOut=false,separator?:string):SelectResult {
+  const cell=columnReader(table,keyColumn),read=(row:DataTable['rows'][number])=>cellValues(cell(row),separator);
   const wanted=values.map(value=>value.trim()).filter(Boolean);
   if(!wanted.length)throw new Error(`Name at least one value of "${keyColumn}" to ${leaveOut?'leave out':'keep'}.`);
   // EVERY VALUE BUT THESE (experiment 182): twelve doubled weeks out of 833, which a list of values to keep would need
   // 821 ticks to say. Rows keep the table's order; a value named and not present is reported, as for keeping.
   if(leaveOut){
-    const present=new Set(table.rows.map(row=>read(row)));
+    const present=new Set(table.rows.flatMap(read));
     const absent=wanted.filter(value=>!present.has(value)),out=new Set(wanted);
-    const rows=table.rows.filter(row=>!out.has(read(row)));
+    const rows=table.rows.filter(row=>!read(row).some(v=>out.has(v)));
     if(!rows.length)throw new Error(`Leaving out ${wanted.length===1?`"${wanted[0]}"`:`those ${wanted.length} values`} of "${keyColumn}" leaves no rows.`);
     return {table:{...table,rows,rowCount:rows.length,missingValueCount:rows.filter(row=>row.value===null).length},
       kept:rows.length,dropped:table.rows.length-rows.length,absent};
   }
-  const present=new Set(table.rows.map(row=>read(row)));
+  const present=new Set(table.rows.flatMap(read));
   const absent=wanted.filter(value=>!present.has(value));
   if(absent.length===wanted.length)
     throw new Error(`None of ${wanted.map(v=>`"${v}"`).join(', ')} is a value of "${keyColumn}" in this `
       +`table, which holds ${[...present].map(v=>`"${v}"`).join(', ')}. Nothing would be left to show.`);
   // Ordered by the values as named, so a 2x2 reads in the order the practitioner asked for
   // rather than the order the file happened to be written in.
+  // A cell listing several values ranks by the first of them named.
   const rank=new Map(wanted.map((value,index)=>[value,index]));
-  const rows=table.rows.filter(row=>rank.has(read(row)))
-    .sort((x,y)=>(rank.get(read(x))??0)-(rank.get(read(y))??0));
+  const rankOf=(row:DataTable['rows'][number])=>Math.min(...read(row).map(v=>rank.get(v)??Infinity));
+  const rows=table.rows.filter(row=>rankOf(row)<Infinity).sort((x,y)=>rankOf(x)-rankOf(y));
   return {table:{...table,rows,rowCount:rows.length,
     missingValueCount:rows.filter(row=>row.value===null).length},
     kept:rows.length,dropped:table.rows.length-rows.length,absent};
@@ -93,7 +100,10 @@ export function inRange(value:string,order:ValueOrder,from:string,to:string):boo
     const n=Number(value);
     return (from===''||n>=Number(from))&&(to===''||n<=Number(to));
   }
-  return (from===''||value>=from)&&(to===''||value<=to);
+  // AN END THAT IS A DAY TAKES THE WHOLE DAY (Gemini's review of PR #38, 2026-12-08): a date and time on that day,
+  // 2025-08-20T15:00, sorts after 2025-08-20 as text and was dropped from a range ending on the 20th.
+  const upTo=to.length===10&&value.length>10?value.slice(0,10):value;
+  return (from===''||value>=from)&&(to===''||upTo<=to);
 }
 
 /** Keeps the rows whose `keyColumn` lies from `from` to `to`, both included, in the table's own

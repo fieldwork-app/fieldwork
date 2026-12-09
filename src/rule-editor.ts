@@ -18,9 +18,10 @@
  */
 import type {ParamsByType} from './types.js';
 import type {Escape} from './types.js';
-import {compileAuthoredRuleset,compiledRuleCount,RULE_CEILING,authoredUnitProblems,settingNamed,isComputed,isWrittenDateTime,DIFFERENCE_UNITS,computesValues,
+import {DATE_PARTS,DATE_PART_WORDS,isNamePart} from './date-parts.js';
+import {compileAuthoredRuleset,compiledRuleCount,RULE_CEILING,authoredUnitProblems,settingNamed,isComputed,isWrittenDateTime,isDatePart,DIFFERENCE_UNITS,computesValues,
   COMPUTE_OPERATORS,readsPrevious,readsPreviousRows,evaluatedDirectly,otherwiseProblems,type Operand,type AuthoredOrder,
-  type AuthoredOtherwise,bandRules,targetRules,isWordComparator} from './authored-rules.js';
+  type AuthoredOtherwise,bandRules,targetRules,isWordComparator,isSettingReference} from './authored-rules.js';
 import {checkRulesetJson,rulesetText,autoBracket,highlightJson,rulesetTemplate,RULESET_TEMPLATES,arrivingProblems,parseJson,type JsonProblem,type RulesetFile,type TemplateId,type ArrivingColumns} from './ruleset-json.js';
 import {evaluateAuthored,OPERATOR_WORDS,localName,undescribedSentence,type Evaluation,type NoPrevious} from './rule-evaluation.js';
 import {openConfigDialog,type ConfigSections} from './config-dialog.js';
@@ -163,6 +164,8 @@ export interface EditorOptions extends Partial<ReviewOptions> {
   /** THE STEP'S OWN SETTINGS, moved here from the Inspector (experiment 186): how the records arrive, and the columns
    *  the connected records carry, offered where none is declared yet. */
   recordsKind?:'points'|'table'|'polygons';
+  /** The step the records come from, where one is connected: what they are is said, not asked (0.221). */
+  recordsFrom?:string;
   candidates?:Field[];
   /** THE COLUMNS ARRIVING ON THE INPUT, with samples, and the step they come from (2026-11-21): checked against the fields. */
   arriving?:ArrivingColumns;
@@ -173,9 +176,10 @@ export interface EditorOptions extends Partial<ReviewOptions> {
 /** Rows a preview draws. The counts are of every record; this is how many are drawn, a display choice, not a cap on
  *  the data. Not measured: the number of rows a person can read in a dialog, or draw on every keystroke, is open. */
 export const PREVIEW_ROWS=50;
+const RECORDS_WORDS={points:'points',table:'a table',polygons:'polygons'} as const;
 
 /** THE COLUMNS RULES WRITE BY COMPUTING, named as After heads them. */
-export const computedColumnsOf=(rules:Authored['rules'])=>rules.flatMap(rule=>rule.then.filter(c=>isComputed(c)||isWrittenDateTime(c))
+export const computedColumnsOf=(rules:Authored['rules'])=>rules.flatMap(rule=>rule.then.filter(c=>isComputed(c)||isWrittenDateTime(c)||isDatePart(c))
   .map(c=>({predicate:c.predicate,label:c.column?.trim()||localName(c.predicate)})));
 /** BEFORE, SORTED AND AFTER (experiment 188): the records as they arrive and as the rules leave them, with the columns
  *  they conclude. Shared since 2026-11-28 by the rule editor and the published ruleset's dialog, so both show what a
@@ -278,9 +282,16 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
     // A CATEGORY ANOTHER RULE CONCLUDED is a column a condition can read (experiment 192): rules in stages, a laboratory
     // result first, then the class read from it. Offered after the records' own columns, by the name the rule gave it.
     const concludedChoices=()=>{const own=new Set(fields.map(f=>f.predicate));
-      return [...new Set(rules.flatMap(r=>r.then.filter(c=>!isComputed(c)).map(c=>c.predicate)))].filter(p=>!own.has(p))
-        .map(p=>({predicate:p,label:localName(p),kind:'term' as Field['kind']}));};
+      // A COLUMN A RULE COMPUTES IS A NUMBER (audit ruleset-2): compared by "is more than", as a target's days are. A part
+      // of a date that is a name (Saturday, March) is a category; its number, a number; a date and time a rule writes, one.
+      const kindOfConclusion=(c:Authored['rules'][number]['then'][number]):Field['kind']=>isComputed(c)?'number'
+        :isWrittenDateTime(c)?'datetime':isDatePart(c)?(isNamePart(c.datePart.part)?'term':'number'):'term';
+      const seen=new Map<string,{predicate:string;label:string;kind:Field['kind']}>();
+      for(const r of rules)for(const c of r.then)if(!own.has(c.predicate)&&!seen.has(c.predicate))
+        seen.set(c.predicate,{predicate:c.predicate,label:(c as {column?:string}).column?.trim()||localName(c.predicate),kind:kindOfConclusion(c)});
+      return [...seen.values()];};
     const isConcluded=(predicate:string)=>!fields.some(f=>f.predicate===predicate);
+    const writesColumn=(c:Authored['rules'][number]['then'][number])=>isComputed(c)||isWrittenDateTime(c)||isDatePart(c);
     const withConcluded=()=>[...readable(fields),...concludedChoices()];
     let recordsKind=options?.recordsKind;
     // THE JSON VIEW (2026-11-21): the same ruleset as text, checked as it is typed. `jsonText` is the text being edited,
@@ -397,16 +408,22 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
     const dateLike=(o:Operand)=>typeof o==='object'&&'field' in o&&(writtenDates().has(o.field)||['date','datetime'].includes(kindOf(o.field)));
     const operandControl=(r:number,t:number,side:'left'|'right',operand:Operand)=>{
       // A DATE is offered too: one date minus another gives days (experiment 200); anything else with one is refused.
-      const numbers=choices.filter(c=>c.kind==='number'||c.kind==='date'||c.kind==='datetime');
       const own=rules[r]!.then[t]!.predicate;
-      const others=computedColumns().filter(c=>c.predicate!==own);
-      const chosen=typeof operand==='object'&&'field' in operand?(readsPrevious(operand)?`previous:${operand.field}`:operand.field):'';
+      const numbers=choices.filter(c=>(c.kind==='number'||c.kind==='date'||c.kind==='datetime')&&c.predicate!==own);
+      const offered=new Set(numbers.map(c=>c.predicate));
+      const others=computedColumns().filter(c=>c.predicate!==own&&!offered.has(c.predicate));
+      // The previous row is the records' own: a column a rule writes has no value there until that row's rules ran.
+      const previous=numbers.filter(c=>!isConcluded(c.predicate));
+      const chosen=typeof operand==='object'&&'field' in operand?(readsPrevious(operand)?`previous:${operand.field}`:operand.field)
+        :isSettingReference(operand)?`setting:${operand.setting}`:'';
       return `<select data-rule="${r}" data-then="${t}" data-part="${side}-source" aria-label="${side==='left'?'First':'Second'} value">`
         +`<option value="" ${chosen?'':'selected'}>a number</option>`
         +numbers.map(c=>`<option value="${esc(c.predicate)}" ${c.predicate===chosen?'selected':''}>${esc(c.label)}</option>`).join('')
         +others.map(c=>`<option value="${esc(c.predicate)}" ${c.predicate===chosen?'selected':''}>${esc(c.label)}</option>`).join('')
         // A COLUMN IN THE PREVIOUS ROW, for a value between rows: new cases from a cumulative count.
-        +numbers.map(c=>`<option value="previous:${esc(c.predicate)}" ${`previous:${c.predicate}`===chosen?'selected':''}>${esc(c.label)} in the previous row</option>`).join('')
+        +previous.map(c=>`<option value="previous:${esc(c.predicate)}" ${`previous:${c.predicate}`===chosen?'selected':''}>${esc(c.label)} in the previous row</option>`).join('')
+        // A SETTING (audit ruleset-6): the target in days, subtracted from the days taken, changed in one place.
+        +settings.map(x=>`<option value="setting:${esc(x.name)}" ${`setting:${x.name}`===chosen?'selected':''}>the setting ${esc(x.name)}</option>`).join('')
         +`</select>`
         +(chosen?'':`<input data-rule="${r}" data-then="${t}" data-part="${side}-number" aria-label="${side==='left'?'First':'Second'} number" value="${esc(typeof operand==='number'?String(operand):'')}" placeholder="a number">`);
     };
@@ -426,19 +443,18 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
       const attributes=new Set(fields.map(f=>f.attribute));
       const names=new Set<string>();
       for(const [r,rule] of rules.entries())for(const c of rule.then){
-        if(!isComputed(c))continue;
-        const name=c.column?.trim()||'';
+        if(!writesColumn(c))continue;
+        const name=(c as {column?:string}).column?.trim()||'';
         if(!name)return `Rule ${r+1}: name the new column.`;
         if(attributes.has(name))return `Rule ${r+1}: "${name}" is already a column of these records. A new column needs a name of its own.`;
         if(names.has(name)&&!rules.some((other,o)=>o!==r&&other.then.some(x=>x.predicate===c.predicate)))
           return `Rule ${r+1}: "${name}" is already the name of another new column.`;
         names.add(name);
-        for(const side of [c.compute.left,c.compute.right])
+        if(isComputed(c))for(const side of [c.compute.left,c.compute.right])
           if(typeof side==='number'&&!Number.isFinite(side))return `Rule ${r+1}: type a number, or choose a column.`;
       }
       return '';
     };
-    const cell=(v:unknown)=>v===null||v===undefined?'':typeof v==='number'?String(v):String(v);
     // THE COLUMNS THAT CAN ORDER THE RECORDS, dates first, because a cumulative count accumulates over time.
     const sortColumns=()=>{
       const columns=options?.preview?.columns??fields.map(f=>f.attribute);
@@ -479,9 +495,11 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
 
     // THE COLUMNS THE RULES READ, their kind and unit, as the Inspector listed them before (experiment 186).
     const fieldsMarkup=()=>`<section class="rule-order"><h3>Records and columns</h3>`
-      +`<div class="rule-condition"><label class="field-label" for="ruleset-records">Records arrive as</label>`
-      +`<select id="ruleset-records">`+([['points','Points'],['table','A table'],['polygons','Polygons']] as const)
-        .map(([v,w])=>`<option value="${v}" ${recordsKind===v?'selected':''}>${w}</option>`).join('')+`</select></div>`
+      // WHAT THE RECORDS ARE IS SAID, NOT ASKED (0.221; the practitioner, 2026-12-07: "it still needs a manual
+      // identification of its input"): the connection sets it on the canvas.
+      +`<p class="description" id="ruleset-records">`+(options?.recordsFrom
+        ?`Records arrive as ${esc(RECORDS_WORDS[recordsKind??'table'])}, from ${esc(options.recordsFrom)}.`
+        :'Records arrive as what is connected: points, a table or polygons. Connect them on the canvas.')+`</p>`
       +(fields.length
         ?`<table class="inspector-table"><thead><tr><th>Column</th><th>Kind</th><th>Unit</th></tr></thead><tbody>`
           +fields.map((f,i)=>`<tr><td>${esc(f.attribute)}</td><td><select data-field-kind="${i}" aria-label="Kind of ${esc(f.attribute)}">`
@@ -521,13 +539,28 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
         +(d.time?`<select ${where} data-part="dt-clock" aria-label="Clock">`
           +CLOCKS.map(c=>`<option value="${c}" ${c===d.clock?'selected':''}>${c==='12-hour'?'12-hour, as 8:00 PM':'24-hour, as 20:00'}</option>`).join('')+`</select>`:'');
     };
+    // A PART OF A DATE (2026-12-08): the new column, the part, and the date it is taken from: a date or date-time column,
+    // or a date a rule writes.
+    const datePartRow=(r:number,t:number,conclusion:Authored['rules'][number]['then'][number]&{datePart:NonNullable<Authored['rules'][number]['then'][number]['datePart']>})=>{
+      const where=`data-rule="${r}" data-then="${t}"`,d=conclusion.datePart;
+      const dates=[...fields.filter(f=>f.kind==='date'||f.kind==='datetime').map(f=>({predicate:f.predicate,label:f.attribute})),
+        ...computedColumns().filter(c=>writtenDates().has(c.predicate))];
+      return `<input ${where} data-part="column" aria-label="New column" value="${esc(conclusion.column??localName(conclusion.predicate))}" placeholder="new column">`
+        +`<span class="rule-is">is the</span><select ${where} data-part="dp-part" aria-label="Part of the date">`
+        +DATE_PARTS.map(p=>`<option value="${p}" ${p===d.part?'selected':''}>${DATE_PART_WORDS[p]}</option>`).join('')+`</select>`
+        +`<span class="rule-is">of</span><select ${where} data-part="dp-date" aria-label="Date column">`
+        +(dates.some(x=>x.predicate===d.date)?'':`<option value="" selected>Choose a date</option>`)
+        +dates.map(x=>`<option value="${esc(x.predicate)}" ${x.predicate===d.date?'selected':''}>${esc(x.label)}</option>`).join('')+`</select>`;
+    };
     const conclusionRow=(r:number,t:number,conclusion:Authored['rules'][number]['then'][number],rule:Authored['rules'][number])=>
       `<div class="rule-condition">`
       +`<select data-rule="${r}" data-then="${t}" data-part="then-kind" aria-label="Kind of conclusion">`
-        +`<option value="category" ${isComputed(conclusion)||isWrittenDateTime(conclusion)?'':'selected'}>a category</option>`
+        +`<option value="category" ${isComputed(conclusion)||isWrittenDateTime(conclusion)||isDatePart(conclusion)?'':'selected'}>a category</option>`
         +`<option value="computed" ${isComputed(conclusion)?'selected':''}>a computed value</option>`
-        +`<option value="datetime" ${isWrittenDateTime(conclusion)?'selected':''}>a date and time</option></select>`
+        +`<option value="datetime" ${isWrittenDateTime(conclusion)?'selected':''}>a date and time</option>`
+        +`<option value="date-part" ${isDatePart(conclusion)?'selected':''}>a part of a date</option></select>`
       +(isWrittenDateTime(conclusion)?dateTimeRow(r,t,conclusion)
+      :isDatePart(conclusion)?datePartRow(r,t,conclusion)
       :isComputed(conclusion)
         ?`<input data-rule="${r}" data-then="${t}" data-part="column" aria-label="New column" value="${esc(conclusion.column??localName(conclusion.predicate))}" placeholder="new column">`
           +`<span class="rule-is">is</span>`
@@ -565,7 +598,7 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
       +`</section>`;
 
     // OTHERWISE, one per column (experiment 192): the value a record takes where no rule gave the column one.
-    const concludedColumns=()=>[...new Set(rules.flatMap(r=>r.then.filter(c=>!isComputed(c)).map(c=>c.predicate)))];
+    const concludedColumns=()=>[...new Set(rules.flatMap(r=>r.then.filter(c=>!isComputed(c)&&!isDatePart(c)).map(c=>c.predicate)))];
     const otherwiseMarkup=()=>`<section class="rule-otherwise-list">`
       +otherwise.map((o,i)=>`<div class="rule-block rule-block-otherwise" data-otherwise-block="${i}">`
         +`<span class="rule-word rule-word-otherwise">otherwise</span>`
@@ -591,7 +624,8 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
       if(problem){/* said first: a rule cannot be checked against a setting with no value */}
       else if(defaults.length)problem=defaults[0]!;
       else if(computesValues({rules:rules as never}))problem=computedProblem();
-      else if(!otherwise.length){
+      // Words, like an otherwise, are read directly, not compiled (audit ruleset-1).
+      else if(!evaluatedDirectly({rules:rules as never,otherwise})){
         try{compileAuthoredRuleset({subject:'?s',rules:rules as never});}
         catch(error){problem=error instanceof Error?error.message:String(error);}
       }
@@ -734,8 +768,6 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
       if(view==='json')return;
       // A PUBLISHED RULESET is read, not written: the frame disables every control (readOnly).
       if(review)return;
-      root.querySelector<HTMLSelectElement>('#ruleset-records')?.addEventListener('change',e=>{
-        recordsKind=(e.target as HTMLSelectElement).value as typeof recordsKind;render();});
       root.querySelector<HTMLButtonElement>('#use-columns')?.addEventListener('click',()=>{
         fields=structuredClone(options?.candidates??[]);render();});
       root.querySelectorAll<HTMLSelectElement>('[data-field-kind]').forEach(el=>el.addEventListener('change',()=>{
@@ -856,8 +888,9 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
               rules[r].any[g].all=rules[r].any[g].all.filter((_,i)=>i!==c);
               // A group with no conditions would match everything, which is never what the person
               // deleting the last one meant. The alternative goes with it.
-              // A rule that computes a value can apply to every record, so its last condition leaves it doing that.
-              if(!rules[r].any[g].all.length&&!rules[r].then.some(isComputed))rules[r].any=rules[r].any.filter((_,i)=>i!==g);
+              // A rule that writes a column (a computed value, a date and time, a part of a date) can apply to every record,
+              // so its last condition leaves it doing that (audit ruleset-6).
+              if(!rules[r].any[g].all.length&&!rules[r].then.some(writesColumn))rules[r].any=rules[r].any.filter((_,i)=>i!==g);
               if(!rules[r].any.length)rules=rules.filter((_,i)=>i!==r);
             }
             if(part==='add-then')rules[r].then=[...rules[r].then,{predicate:'fwa:reason',value:'fwa:Stated'}];
@@ -930,6 +963,10 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
               const first=fields[0]?.predicate??'';
               rules[r].then[t]={predicate:conclusion.predicate.startsWith('fwa:c_')?conclusion.predicate:`fwa:c_${localName(conclusion.predicate)}`,
                 column:localName(conclusion.predicate),datetime:{date:first,form:'month/day'}} as never;
+            }else if(value==='date-part'){
+              const first=fields.find(f=>f.kind==='date'||f.kind==='datetime')?.predicate??'';
+              rules[r].then[t]={predicate:conclusion.predicate.startsWith('fwa:c_')?conclusion.predicate:`fwa:c_${localName(conclusion.predicate)}`,
+                column:localName(conclusion.predicate),datePart:{date:first,part:'epi-week'}} as never;
             }else rules[r].then[t]={predicate:conclusion.predicate,value:'fwa:Stated'};
           }
           if(conclusion&&isWrittenDateTime(conclusion)){
@@ -946,6 +983,11 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
             if(part==='dt-time'){if(value){d.time=value;d.clock??='12-hour';}else{delete d.time;delete d.clock;}}
             if(part==='dt-clock')d.clock=value as never;
           }
+          if(conclusion&&isDatePart(conclusion)){
+            if(part==='column'){conclusion.column=value.trim();conclusion.predicate=`fwa:c_${value.trim().replace(/[^A-Za-z0-9]+/g,'_')||'value'}`;}
+            if(part==='dp-part')conclusion.datePart.part=value as never;
+            if(part==='dp-date')conclusion.datePart.date=value;
+          }
           if(conclusion&&isComputed(conclusion)){
             if(part==='column'){
               // The predicate follows the name, and every rule reading the old one reads the new.
@@ -960,7 +1002,8 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
             if(part==='meaning'){if(value.trim())conclusion.meaning=value.trim();else delete conclusion.meaning;}
             for(const side of ['left','right'] as const){
               if(part===`${side}-source`)conclusion.compute[side]=!value?0
-                :value.startsWith('previous:')?{field:value.slice('previous:'.length),previous:true}:{field:value};
+                :value.startsWith('previous:')?{field:value.slice('previous:'.length),previous:true}
+                :value.startsWith('setting:')?{setting:value.slice('setting:'.length)}:{field:value};
               if(part===`${side}-number`)conclusion.compute[side]=value.trim()===''?0:Number(value);
             }
           }

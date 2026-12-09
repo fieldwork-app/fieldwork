@@ -1,6 +1,6 @@
 # 243 · Routes over water, from local knowledge
 
-_Created 2026-12-05 · Updated 2026-12-06_
+_Created 2026-12-05 · Updated 2026-12-08_
 
 **Status:** tried. Every trial run, as workflows in the street networks worked example (2026-12-06): the letter's two journeys, Bunia to Ntoroko across the lake, the landings no dataset holds, the Wanseko ferry and the Albert Nile. Each pin checked on imagery on 2026-12-06: four are not where their names say, and none was moved. The reports' citations and the facts the example takes from each are in its DATA-NOTES (2026-12-06); the authored notes themselves are for a person to write. The questions at the end are found by trying.
 
@@ -226,6 +226,7 @@ and fares move with fuel prices and outbreaks.
 - [IOM, January 2019, Displacement Tracking Matrix: DTM Uganda- Flow monitoring (22 Dec 2018 - 05 Jan 2019)](https://dtm.iom.int/datasets/uganda-flow-monitoring-22-dec-2018-05-jan-2019) (read from the practitioner's download; [terms](https://dtm.iom.int/terms-and-conditions): non-commercial, no redistribution without IOM's written permission)
 - [King et al., PLOS Global Public Health 4: e0002983, 2024](https://doi.org/10.1371/journal.pgph.0002983) (open, CC BY; read: participatory mapping of official and unofficial crossings with border communities, the CDC's Population Connectivity Across Borders method, on the Kenya and Rwanda borders in 2022; unofficial crossings preferred to avoid screening; health care among the reasons to cross)
 - [Fanelli, Parino et al., Nature Health 1: 1556–1566, 2026: risk of Ebola Bundibugyo importation and readiness gaps across African countries](https://doi.org/10.1038/s44360-026-00217-8) (closed; read from the practitioner's copy; [code and estimates open](https://github.com/EPIcx-lab/2026-Bundibugyo-Ebola-importation-risk-and-readiness). Land carries 89% of the DR Congo's cross-border movement with its neighbours; travel times from each affected health district over the Malaria Atlas Project's friction surface, adjusted for conflict, 8 hours' driving a day; Uganda left out as a destination once its outbreak was over; no movement over water modelled, "comparable data on maritime mobility are not available")
+- [Mooring, Koval, Routledge et al., MMWR 75(22): 285–289, 2026: modeled scenario projections for the Bundibugyo outbreak](https://doi.org/10.15585/mmwr.mm7522e1) (open, public domain; a branching process, not spatial; recorded in [220](220-a-disease-model-configured-from-its-evidence.md), 2026-12-08)
 - [Walekhwa et al., medRxiv preprint, not peer reviewed, 2026: network-based modelling of Bundibugyo importation and spread in Uganda using Displacement Tracking Matrix flow data](https://doi.org/10.64898/2026.06.22.26356210) (cited by Fanelli et al.; not yet read)
 - [IOM: flow monitoring dashboards, Uganda–DRC border](https://dtm.iom.int/report-product-series/flow-monitoring-dashboard-ugandadrc-border) (cited by the letter; the published summaries of the counts)
 

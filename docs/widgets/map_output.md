@@ -1,6 +1,6 @@
 # Map
 
-_Created 2026-10-14 · Updated 2026-12-07_
+_Created 2026-10-14 · Updated 2026-12-08_
 
 **An output widget.** It draws what your workflow produced. It computes nothing, changes
 nothing and decides nothing — if a number looks wrong on the map, the step that produced it is
@@ -216,6 +216,13 @@ Where a Study area carries its country outline, **Configure…** has a **Country
 line can disappear on a light basemap and a dark one on satellite imagery, so pick what reads over the ground you use,
 on the static and the interactive map. The change is drawn at once; nothing is run again.
 
+## Boundaries
+
+Where the Map draws a study area or polygons, **Configure…** has a **Boundaries** group. **Line thickness** sets the
+study area's outline and the borders between polygons: *Very thin*, *Thin* (as they always were), *Medium* or *Thick*,
+on the static and the interactive map. On a world map, choose Very thin so small countries and islands show their
+colour; on a busy basemap, a thicker line keeps the area visible.
+
 ## The table under the map
 
 Where the polygons carry attributes, Results shows a table under the map: one row per place, and a column for every
@@ -363,6 +370,25 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-08 · One label per mark (0.56.1)
+
+A map names up to five marks after their records. Where a layer also had a label column, chosen in **Configure…**,
+each mark was named twice a few pixels apart and read smudged. A layer with a label column is now named by that column
+alone.
+
+### 2026-12-08 · The thickness of boundaries (0.56.0)
+
+On a world map of tasks by country, the borders and coastlines covered the colour of small countries. **Configure… →
+Boundaries → Line thickness** now sets the study area's outline and the borders between polygons, from very thin to
+thick, on every map that draws them, including maps in panels, on the figure and the interactive map. Left alone,
+they are as before.
+
+### 2026-12-08 · An area with no value is not green (0.55.3)
+
+On a world map of tasks by country, with the world as the study area, every country with no tasks was drawn light
+green: the study area's green fill showed through the grey of an area with no value. Under areas shaded by value or
+class, the study area is now an outline with no fill, on the figure and on the interactive map.
 
 ### 2026-12-07 · One key for a map in panels (0.55.2)
 

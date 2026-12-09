@@ -1,7 +1,7 @@
 {
   "schema": "fieldwork/example-catalog/1",
   "catalogVersion": "0.1.0",
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "description": "Curated worked-example repositories. This file is the trust root, on the same terms as widgets/packs.json: an example is admitted only at a full commit SHA, only from a curated owner, and every file it may fetch is pinned by digest here. A branch is never fetched, because a digest pinned against a moving ref verifies nothing.\n\nAn example is a RESOURCE -- a workflow document, data and a provenance record -- and declares no node type, so runtimeFetching: \"none\" in widgets/packs.json does not reach it. That rule governs widget definitions. See docs/experiments/127-examples-as-repositories.md.",
   "governance": {
     "curatedOwners": [
@@ -401,7 +401,7 @@
       "id": "urn:fieldwork:example:nyc-asthma-ozone-2016-2025",
       "title": "Ozone and child asthma emergency visits, New York City, 2016–2025",
       "repository": "https://github.com/digital-twin-ph/example-2025-nyc-ozone",
-      "commit": "2b36007db210b08eb95fde7c0d8411645f121102",
+      "commit": "862661f8d34e006d4e43709e570a93cc221e0d9e",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2025-nyc-ozone",
       "licence": {
         "data": "Not redistributed",
@@ -452,8 +452,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "a15c6b2cb460af9690a9f24909aa31e20549bc0e05e417d09df02468ef668f5a",
-          "bytes": 46515
+          "sha256": "53e20977df517abb27130a8c969d0e40d5b6bec636bf8fb4e5aca56c4ee060e4",
+          "bytes": 46524
         }
       ],
       "workflowCount": 6
@@ -462,7 +462,7 @@
       "id": "urn:fieldwork:example:brazil-dengue-rj-2024",
       "title": "Dengue in Rio de Janeiro state, Brazil, 2024",
       "repository": "https://github.com/digital-twin-ph/example-2024-brazil-dengue",
-      "commit": "dccab7b5fadff026d9cd2ca7f70f195e90e3f7cf",
+      "commit": "04528c8057c1f326548ba32861f49c5466cda09c",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2024-brazil-dengue",
       "licence": {
         "data": "CC-BY-4.0",
@@ -537,8 +537,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "f78a7c9a67208e3efc89df4ea126732c8c9ab0009225129a14b00a0233ce3347",
-          "bytes": 125107
+          "sha256": "76087aeebbc279cbfe72bbdcfb85e3c2d7c5686d1200b5ecf45606cd7f936d21",
+          "bytes": 125115
         },
         {
           "path": "notes/what-aedes-mosquitoes-meet.md",
@@ -562,7 +562,7 @@
       "id": "urn:fieldwork:example:workflows-rulesets",
       "title": "Rules on synthetic data",
       "repository": "https://github.com/digital-twin-ph/example-workflows-rulesets",
-      "commit": "221a046cbbccafa696c9253e8d2ab5d8922dd0d5",
+      "commit": "078b833c4b2c2f4b0893bd4f74c0ab7174e5c978",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-workflows-rulesets",
       "licence": {
         "data": "CC0-1.0",
@@ -592,8 +592,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "6fc434bd8b8146144e9d2731ab6a911d5bcc8d93fe08915027ffb39a69148b5d",
-          "bytes": 80600
+          "sha256": "911d9627deb75edfcf2977355524479130e21c7cad3c40f913e11a0436b41c49",
+          "bytes": 79473
         },
         {
           "path": "data/clinic-visits.csv",
@@ -658,7 +658,7 @@
       "id": "urn:fieldwork:example:sierra-leone-measles",
       "title": "Measles in Sierra Leone, 2019 to 2023",
       "repository": "https://github.com/digital-twin-ph/example-2019-sierra-leone-measles",
-      "commit": "e1577ae8ec435eb2ac30323ce0486e67e510a6a7",
+      "commit": "ef62913165dcbd6f3af11b637f529e3f4543890d",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2019-sierra-leone-measles",
       "licence": {
         "data": "Used with the Sierra Leone FETP’s agreement for distributable training materials; modified for a public teaching repository",
@@ -694,8 +694,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "f49cf62abefdc43af3abe176e6271a63a3e2e836148d37d72b1582e1f28bb56d",
-          "bytes": 53703
+          "sha256": "1b713fdbad032b66111058e6de600333b07b4fa22fa63c3bd92f934c220eb238",
+          "bytes": 53396
         },
         {
           "path": "data/measles-sierra-leone-semisynthetic.csv",
@@ -740,7 +740,7 @@
       "id": "urn:fieldwork:example:sea-level-rise-philippines",
       "title": "Sea-level rise at Manila’s health facilities",
       "repository": "https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
-      "commit": "4e1c1c36cd774d8ee27310e23a9222a97058f36b",
+      "commit": "eb1956648b2893324ebcf9993435b9c43f9d59c3",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
       "licence": {
         "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; facilities retrieved from OpenStreetMap (ODbL 1.0) by the workflows; the study area, diagram, manual and scripts CC0 1.0",
@@ -775,8 +775,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "b24d8418cab187de9ea7ed31e21c44d972d2dd1673ed6abb08e75f93b5df19e7",
-          "bytes": 59235
+          "sha256": "f2a2561098bc014a89d3a081535668dd2bfd8e1d99263ee85eb25f09593a690f",
+          "bytes": 59074
         },
         {
           "path": "README.md",
@@ -825,8 +825,8 @@
         },
         {
           "path": "scripts/make-manual.mjs",
-          "sha256": "74be81bb8077878c420f2c98526efd9f075556c4e57ae6cb5fdd7aceb30d2f75",
-          "bytes": 32425
+          "sha256": "9e5b982c269001b39c06902c479204b00d7ef4fbc0ee814dd6d0a65e9080e8b6",
+          "bytes": 32326
         },
         {
           "path": "scripts/make_grid_subsets.py",

@@ -112,6 +112,9 @@ export interface WrittenDateTime {
 export interface AuthoredConclusion {predicate:string; value?:string;
   compute?:{left:Operand; operator:ComputeOperator; right:Operand; per?:DifferenceUnit};
   datetime?:WrittenDateTime;
+  /** A PART OF A DATE (2026-12-08): its epi week or epi year, its month or weekday, from a date column or a date a rule
+   *  writes. */
+  datePart?:{date:string; part:import('./date-parts.js').DatePart};
   /** THE NEW COLUMN AS ITS AUTHOR NAMED IT, for a computed value: "1854 deaths per 1849 death". The predicate is the
    *  rules' own word for it; this is the table's. Absent: the predicate's local name. */
   column?:string;
@@ -122,8 +125,9 @@ export const isComputed=(c:AuthoredConclusion):c is AuthoredConclusion&{compute:
   !!c.compute;
 /** Whether any rule computes a value. Such a ruleset is evaluated directly, not by the reasoner (experiment 188). */
 export const isWrittenDateTime=(c:AuthoredConclusion):c is AuthoredConclusion&{datetime:WrittenDateTime}=>!!c.datetime;
+export const isDatePart=(c:AuthoredConclusion):c is AuthoredConclusion&{datePart:NonNullable<AuthoredConclusion['datePart']>}=>!!c.datePart;
 export const computesValues=(ruleset:{rules:{then:AuthoredConclusion[]}[]}):boolean=>
-  ruleset.rules.some(rule=>rule.then.some(c=>isComputed(c)||isWrittenDateTime(c)));
+  ruleset.rules.some(rule=>rule.then.some(c=>isComputed(c)||isWrittenDateTime(c)||isDatePart(c)));
 export interface AuthoredRule {
   any:AuthoredGroup[];
   /** A LIST, because the rulesets that exist refute a single conclusion: access-review concludes a
@@ -151,6 +155,7 @@ export function fieldsRead(rules:AuthoredRule[]):Set<string>{
     for(const t of rule.then)if(t.compute)for(const o of [t.compute.left,t.compute.right])
       if(typeof o==='object'&&o&&'field' in o)read.add(o.field);
     for(const t of rule.then)if(t.datetime){if(t.datetime.on===undefined)read.add(t.datetime.date);if(t.datetime.time)read.add(t.datetime.time);}
+    for(const t of rule.then)if(t.datePart?.date)read.add(t.datePart.date);
   }
   return read;
 }
@@ -308,7 +313,7 @@ export function compileAuthoredRuleset(ruleset:AuthoredRuleset):string{
       }
       const premise=[`${subject} ${subjectParts.join('; ')}.`,
         ...[...builtins].map(([variable,tests])=>`${variable} ${tests.join('; ')}.`)].join(' ');
-      if(rule.then.some(c=>isComputed(c)||isWrittenDateTime(c)))throw new AuthoredRulesetError('A rule that computes a value is evaluated directly, '
+      if(rule.then.some(c=>isComputed(c)||isWrittenDateTime(c)||isDatePart(c)))throw new AuthoredRulesetError('A rule that computes a value is evaluated directly, '
         +'not compiled to N3: compile it with evaluateAuthored instead.');
       const conclusion=rule.then.map(c=>`${c.predicate} ${term(c.value!)}`).join('; ');
       lines.push(`{ ${premise} } => { ${subject} ${conclusion}. }.`);
@@ -416,6 +421,14 @@ export function authoredUnitProblems(authored:{
         if(d.time&&!d.clock)problems.push({field:c.predicate,says:`Rule ${r+1}: say whether ${label(d.time)} is on a 12-hour or a 24-hour clock.`});
         continue;
       }
+      // A PART IS TAKEN FROM A DATE: a date column, or a date a rule writes.
+      if(c.datePart){
+        const from=c.datePart.date;
+        if(!from)problems.push({field:c.predicate,says:`Rule ${r+1}: choose the column holding the date.`});
+        else if(!kindOf({field:from}))problems.push({field:c.predicate,says:`Rule ${r+1}: ${named(from)?.attribute||from} is not a date, `
+          +'so it has no week, month or weekday. Choose a date column.'});
+        continue;
+      }
       if(!c.compute)continue;
       const [a,b]=[kindOf(c.compute.left),kindOf(c.compute.right)];
       if((a||b)&&!(a&&b&&c.compute.operator==='minus'))
@@ -454,10 +467,17 @@ export function authoredUnitProblems(authored:{
   for(const [r,rule] of authored.rules.entries())
     for(const c of rule.then??[]){
       if(!c.compute||(c.compute.operator!=='minus'&&c.compute.operator!=='plus'))continue;
-      const [a,b]=[c.compute.left,c.compute.right].map(o=>typeof o==='object'&&'field' in o?named(o.field):undefined);
+      // A SETTING TOO is in a unit (audit ruleset-11): minutes minus a setting in hours passed unchecked.
+      const sideOf=(o:unknown)=>{
+        if(typeof o==='object'&&o!==null&&'field' in o){const f=named((o as {field:string}).field);
+          return f?{unit:f.unit,unitLabel:f.unitLabel,name:f.attribute||f.label||f.predicate}:undefined;}
+        if(isSettingReference(o as never)){const p=(authored.parameters??[]).find(x=>x.name===(o as {setting:string}).setting);
+          return p?{unit:p.unit,unitLabel:p.unitLabel,name:`the setting ${p.name}`}:undefined;}
+        return undefined;};
+      const [a,b]=[sideOf(c.compute.left),sideOf(c.compute.right)];
       if(a?.unit&&b?.unit&&a.unit!==b.unit)
-        problems.push({field:c.predicate,says:`Rule ${r+1}: ${a.attribute||a.label||a.predicate} is in ${shown(a.unit,a.unitLabel)} and `
-          +`${b.attribute||b.label||b.predicate} is in ${shown(b.unit,b.unitLabel)}. A ${c.compute.operator==='minus'?'difference':'sum'} of two `
+        problems.push({field:c.predicate,says:`Rule ${r+1}: ${a.name} is in ${shown(a.unit,a.unitLabel)} and `
+          +`${b.name} is in ${shown(b.unit,b.unitLabel)}. A ${c.compute.operator==='minus'?'difference':'sum'} of two `
           +`different units is not a number of anything. Compute from two columns in the same unit.`});
     }
   return problems;

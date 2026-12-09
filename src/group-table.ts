@@ -52,7 +52,7 @@
  *  reported by name, which is the same choice `deriveValue` makes about a missing operand.
  */
 import type {DataTable} from './data-table.js';
-import {wideRecords} from './data-table.js';
+import {wideRecords,unitNumber} from './data-table.js';
 import type {Workflow} from './types.js';
 import {lowest,highest} from './extremes.js';
 
@@ -129,6 +129,9 @@ export interface GroupResult {
   excluded?:{cells:number; groups:number; of:GroupGap[]};
   /** Present when shares were asked for: what they are shares of, and how many strata had no share to give. */
   shares?:{within:string[]; name:string; unknownStrata:number; zeroStrata:number};
+  /** VALUES IN ANOTHER UNIT THAN THE ONE DECLARED for the column totalled (2026-12-08): not read, so their groups total
+   *  to nothing known; counted by the unit each is written in. */
+  otherUnits?:{column:string;unit:string;values:Record<string,number>};
   /** ROWS WITH A BLANK KEY, totalled as their own group with nothing to name it (the table stress tests, 2026-11-22). */
   blankKeys?:{rows:number; groups:number};
   /** GROUPS WHOSE NAMES DIFFER ONLY IN CAPITALS OR SPACES, totalled apart: "South" and "south " are two groups unless
@@ -142,6 +145,17 @@ const decimalsOf=(v:number):number=>{
   const [mant,exp]=String(Math.abs(v)).split('e'),frac=(mant!.split('.')[1]??'').length;
   return Math.max(0,frac-(exp?Number(exp):0));
 };
+/** ONE ROW PER GROUP, DECLARED (2026-12-08). The groups are the key of a total's rows by construction, so a total by one
+ *  column says so, and what identified the input's rows -- a task number, a source and its old key -- is dropped: it identifies
+ *  nothing here. A step that keeps the rows carries the claim on (Relate does), and Table reads such a table as one
+ *  record a row (experiment 243). Found where a count by bucket, related to a countries table allowing for spelling,
+ *  was spread across columns headed by how each name matched. */
+function ownRows<T extends {primaryKey?:string[];secondaryKeys?:string[];alternateKeys?:string[][]}>(table:T,by:readonly string[]){
+  const {primaryKey:_p,secondaryKeys:_s,alternateKeys:_a,...rest}=table;
+  // ONE COLUMN ONLY: a key of several columns with one of two values is read by Chart as a paired design (before and
+  // after), which a total by age band and sex is not. Found the same day by tests/chart-preview.browser.mjs.
+  return {...rest,...(by.length===1?{primaryKey:[...by]}:{})};
+}
 export function groupTable(table:DataTable,request:GroupRequest):GroupResult {
   // A WIDE FILE'S COLUMNS ARE TOTALLED EACH ON ITS OWN (the practitioner, 2026-11-29, group C of the pickers): grouped
   // by its subject alone, a melted table added total, male and female into one number. The melt's key joins the
@@ -161,7 +175,14 @@ export function groupTable(table:DataTable,request:GroupRequest):GroupResult {
   }
   const apart=made&&request.by.includes(made)&&!request.total?new Set(table.rows.map(r=>String(r.key[made]??''))).size:0;
   const totalled=!!request.total&&request.total!==table.valueField&&(request.aggregate??'sum')!=='count';
-  if(totalled)table=totalling(table,request.total!);
+  let otherUnits:GroupResult['otherUnits'];
+  if(totalled){
+    const unit=table.numericKeys?.[request.total!],column=request.total!;
+    if(unit){const values:Record<string,number>={};
+      for(const row of table.rows){const u=unitNumber(String(row.key[column]??''),unit).unit;if(u)values[u]=(values[u]??0)+1;}
+      if(Object.keys(values).length)otherUnits={column,unit,values};}
+    table=totalling(table,column);
+  }
   const counted=groupTotals(table,request,totalled);
   // RECORDS AND GROUPS, NOT MELTED ROWS: with each column apart, a group's rows are one per column. Counted, not divided
   // (PR #14's Copilot review): a ragged file's records do not each have every column, so two records over four cells in
@@ -177,7 +198,7 @@ export function groupTable(table:DataTable,request:GroupRequest):GroupResult {
   const asked=request.share?shareName(request.share.within):'',said=request.share?shareName(within):'';
   const result=asked!==said?{...shared,table:{...shared.table,rows:shared.table.rows.map(r=>r.key[SHARE_MEASURE]===said
     ?{...r,key:{...r.key,[SHARE_MEASURE]:asked}}:r)},...(shared.shares?{shares:{...shared.shares,within:[...request.share!.within],name:asked}}:{})}:shared;
-  return {...result,...keyFindings(table,request.by.map(n=>n.trim()).filter(Boolean))};
+  return {...result,...(otherUnits?{otherUnits}:{}),...keyFindings(table,request.by.map(n=>n.trim()).filter(Boolean))};
 }
 /** What the key columns hold that a total hides: blank keys, and names that differ only in capitals or spaces. */
 export function keyFindings(table:DataTable,by:readonly string[]):Pick<GroupResult,'blankKeys'|'nearKeys'>{
@@ -192,13 +213,18 @@ export function keyFindings(table:DataTable,by:readonly string[]):Pick<GroupResu
 
 /** The table with a key column as its value column: each cell read as a number, a blank as an empty cell. */
 export function totalling(table:DataTable,column:string):DataTable{
+  const withoutColumn=(key:Record<string,string>)=>{const {[column]:_,...rest}=key;return rest;};
   if(!table.keys.includes(column))throw new Error(`This table has no "${column}" column to total. Its columns are ${table.keys.join(', ')}.`);
   const rows=table.rows.map((row,i)=>{
     const cell=(row.key[column]??'').trim();
-    const value=cell===''?null:Number(cell);
+    // A COLUMN DECLARED IN A UNIT reads "4 hours" as 4; a value in another unit is not read, and is counted where the
+    // total is made (2026-12-08).
+    const unit=table.numericKeys?.[column];
+    const read=unit?unitNumber(cell,unit):undefined;
+    if(read?.unit)return {key:withoutColumn(row.key),value:null};
+    const value=cell===''?null:read?.value??Number(cell);
     if(value!==null&&!Number.isFinite(value))throw new Error(`"${column}" holds "${cell}" in row ${i+1}, which is not a number, so it cannot be totalled.`);
-    const {[column]:_,...key}=row.key;
-    return {key,value};
+    return {key:withoutColumn(row.key),value};
   });
   const {unit:_unit,wide:_wide,...rest}=table;
   return {...rest,keys:table.keys.filter(k=>k!==column),valueField:column,rows,missingValueCount:rows.filter(r=>r.value===null).length};
@@ -288,7 +314,7 @@ function groupTotals(table:DataTable,request:GroupRequest,totalled=false):GroupR
     // A COUNT OF WORKS IS SAID AS WORKS (2026-11-30): where the table says what a row is, the count is named and
     // measured in it; otherwise it counts rows, in no unit.
     const {unit:_unit,record,...rest}=table;
-    return {aggregate,table:{...rest,keys:by,valueField:record?.many??'rows',...(record?{unit:record.many}:{}),rows,rowCount:rows.length,
+    return {aggregate,table:{...ownRows(rest,by),keys:by,valueField:record?.many??'rows',...(record?{unit:record.many}:{}),rows,rowCount:rows.length,
       missingValueCount:0},groups:rows.length,collapsedFrom:table.rows.length,dropped,gaps:[]};
   }
   /** AN EXTREMUM OF NOTHING IS NOT ZERO, which is where this differs from a sum. A group whose
@@ -319,7 +345,7 @@ function groupTotals(table:DataTable,request:GroupRequest,totalled=false):GroupR
     // STILL WIDE when the measure is among the groups (experiment 188): totals by company and measure are one record per
     // company, each measure a number. Otherwise the subjects are gone, and so is the claim.
     // A GROUP IS NOT A WORK: what a row of the input was is not what a row of the totals is.
-    table:{...(({wide:_,record:_record,...rest})=>rest)(table),keys:by,rows,rowCount:rows.length,
+    table:{...ownRows((({wide:_,record:_record,...rest})=>rest)(table),by),keys:by,rows,rowCount:rows.length,
     ...(table.wide&&by.includes(table.wide.measureKey)&&by.length>1
       ?{wide:{measureKey:table.wide.measureKey,subjectKeys:by.filter(k=>k!==table.wide!.measureKey)}}:{}),
     missingValueCount:rows.filter(row=>row.value===null).length},

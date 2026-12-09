@@ -326,8 +326,16 @@ export interface ParamsByType {
   derive_value:{label:string;keyColumn:string;left:string;operator:'minus'|'plus'|'times'|'dividedBy';right:string;name:string};
   /** `range`, when present, keeps the rows between two values instead of the ones named, both
    *  ends included; an empty end is open. `values` is kept so switching back loses nothing. */
+  /** ONE ROW PER VALUE (experiment 246): the column whose cells list several values, and the separator between them. */
+  one_row_per_value:{label:string;column?:string;separator?:string};
+  /** POOL ESTIMATES ACROSS STUDIES (experiment 245): the columns naming each study and holding its events and total, an
+   *  optional column to pool within, and the between-study variance estimator and interval, each stated in the receipt. */
+  pool_estimates:{label:string;studyField?:string;eventsField?:string;totalField?:string;groupBy?:string;
+    estimator?:import('./pool-estimates.js').PoolEstimator;hartungKnapp?:boolean};
   select_rows:{label:string;keyColumn:string;values:string[];range?:{from:string;to:string};
-    /** Keep every row but those holding one of `values` (experiment 182). */ leaveOut?:boolean};
+    /** Keep every row but those holding one of `values` (experiment 182). */ leaveOut?:boolean;
+    /** Each cell of `keyColumn` lists several values with this between them; a row matches when any one does. */
+    separator?:string};
   /** Logistic or Poisson regression over a table's rows (experiment 167). Terms name columns of the table: the row's
    *  key columns and its value field alike. `order` is the column rows are sorted by for HAC errors. */
   regression:{label:string;family:'logistic'|'poisson';outcome:string;cases?:string[];controls?:string[];
@@ -408,7 +416,9 @@ export interface ParamsByType {
     /** Where the file came from and on what terms, so a published boundary is not redistributed
      *  through a workflow without saying whose line it is. */
     provenance?:import('./input-provenance.js').InputProvenance;
-    source?:{filename:string;bytes:number;sha256:string;features:number};
+    source?:{filename:string;bytes:number;sha256:string;features:number;
+      /** The GeoPackage layer read, where the file was one (2026-12-08). */
+      layer?:string};
     /** Where the features came from. `file` reads a GeoJSON layer as published; `extract` reads
      *  areas of the chosen kinds out of a published .osm.pbf the practitioner already holds,
      *  within the connected study area's bounds. Absent means `file`, which is every layer that
@@ -432,6 +442,8 @@ export interface ParamsByType {
     several?:'each';
     /** The name the brought column is written under, where the first table has one called `bring` (experiment 200). */
     bringAs?:string;
+    /** More columns of the second table, from the same matched row, each under its own name (2026-12-08). */
+    alsoBring?:string[];
     /** The second table's key column where it is named differently, and names matched allowing for spelling (experiment 193). */
     rightOn?:string; spelling?:import('./spelling-match.js').SpellingSettings;
     /** A date matched to the period containing it, and the days it is shifted first (2026-11-06, experiment 180). */
@@ -514,7 +526,9 @@ export interface ParamsByType {
   case_series:{label:string;source?:'points'|'table';dateField:string;dateKind:import('./case-series.js').DateKind;period:import('./case-series.js').Period;weightField?:string;
     /** Split by a record column (experiment 210). */ splitBy?:string;
     /** From a table, each row one case rather than as many as its value (2026-11-15). */ rowAsCase?:boolean;
-    /** With rowAsCase: the column naming each case, so a case in several rows counts once. */ caseId?:string};
+    /** With rowAsCase: the column naming each case, so a case in several rows counts once. */ caseId?:string;
+    /** With rowAsCase: the column each record ends at, so it counts in every period it spans, and the date a blank end
+     *  runs to (2026-12-08, staff in post). */ endField?:string; openUntil?:string};
   summarize_combined_area:{label:string;zone:number;hemisphere:'north'|'south';yields?:'area'};
   snap_to_network:{label:string;zone:number;hemisphere:'north'|'south';maxSnapM:number};
   /** `zone`, `hemisphere` and `maxSnapM` are OPTIONAL: they are needed only for origins this
@@ -541,6 +555,8 @@ export interface ParamsByType {
   apply_ruleset:{label:string;
     ruleset?:{id:string;version:string;title:string;
       inputs:[string,PortType][];output:PortType};
+    /** WHAT THE CONNECTED RECORDS ARE, before a ruleset is chosen (0.221): set by the connection, never asked. */
+    records?:'points'|'table'|'polygons';
     parameters:Record<string,number>;
     /** WHICH COLUMN FILLS EACH INPUT a published ruleset declares (experiment 200, 2026-11-12), keyed by the ruleset's
      *  predicate. Absent, the ruleset's own column name is read. Chosen in Configure…, and stated in the run's record. */
@@ -803,6 +819,8 @@ export interface ParamsByType {
     markHalo?:boolean;
     /** How the country outline a study area carries is drawn here (0.216): line, thickness, colour, shade. */
     outlineStyle?:import('./outline-style.js').OutlineStyle;
+    /** The borders between areas: thin, as always, or very thin, so a small area shows its colour (2026-12-08). */
+    areaBorders?:import('./outline-style.js').AreaBorders;
     /** Where a `tile-extract` basemap came from. The spec travels; the tiles stay on the device. */
     tileExtract?:import('./tile-extract.js').TileExtractSpec;
     /** Which attribute names a polygon part where a reader clicks it. The key stays what joins it. */

@@ -83,7 +83,7 @@ test('a table_input wired to a rate node runs and carries the rates into its out
   assert.equal(out.nodeId,'shown');
   assert.equal(out.valueField,'per 10,000 houses','the output states what its numbers are per');
   assert.equal(out.rowCount,3);
-  const by=Object.fromEntries(out.rows.map(r=>[r.key.group,r.value]));
+  const by=Object.fromEntries(out.rows.map(r=>[r.key.supplier,r.value]));
   assert.equal(by['Southwark and Vauxhall'].toFixed(2),'315.39');
   assert.equal(by['Lambeth'].toFixed(2),'37.54');
   assert.equal(by['Rest of London'].toFixed(2),'55.46');
