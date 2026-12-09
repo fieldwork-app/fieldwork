@@ -61,8 +61,23 @@ test('grouped, each group is pooled and the groups are compared by Cochran\'s Q'
 test('the receipt names the scale, estimator and interval, and conforms',async()=>{
   const facts=poolReceipt({id:'pool'},poolEstimates(studies,options({hartungKnapp:true})),'r1','studies').facts;
   assert.match(facts,/fw:poolingScale "logit"; fw:tau2Estimator "Paule-Mandel"/);
-  assert.match(facts,/fw:intervalMethod "Hartung-Knapp"/);
+  assert.match(facts,/fw:intervalMethod "modified Hartung-Knapp"/);
   assert.match(facts,/fw:continuityCorrected true/);
   const report=await validateGraph(new Store(new Parser().parse(facts)));
   assert.equal(report.conforms,true,report.results.map(r=>`${r.path?.value} ${r.message}`).join('\n'));
+});
+
+test('the Hartung-Knapp interval is never narrower than the normal one: its scale is floored at 1',()=>{
+  // Found 2026-12-08 by Gemini's review of lab check 62: four identical studies gave 10.00% to 10.00%, an interval of no
+  // width, and four that agree one 3.2 times narrower than the normal interval. The modified Hartung-Knapp of Knapp and
+  // Hartung (2003) floors Q*/(k-1) at 1 (the practitioner, 2026-12-08: "Floor the scale at 1").
+  const same=[['H1',20,200],['H2',20,200],['H3',20,200],['H4',20,200]].map(([study,events,total])=>({study,events,total}));
+  const agree=[['H1',20,200],['H2',21,200],['H3',19,200],['H4',20,200]].map(([study,events,total])=>({study,events,total}));
+  for(const set of [same,agree]){
+    const hk=poolEstimates(set,options({hartungKnapp:true})).groups[0],normal=poolEstimates(set,options()).groups[0];
+    assert.ok(hk.upper-hk.lower>=normal.upper-normal.lower,`${hk.lower} to ${hk.upper} is narrower than ${normal.lower} to ${normal.upper}`);
+  }
+  // Floored at 1, the interval is the normal one's standard error with t on k - 1: for identical studies, t(0.975, 3) = 3.182446305284263.
+  const g=poolEstimates(same,options({hartungKnapp:true})).groups[0],y=Math.log(20/180),se=Math.sqrt((1/20+1/180)/4);
+  near(g.lower,expit(y-3.182446305284263*se),1e-12);near(g.upper,expit(y+3.182446305284263*se),1e-12);
 });

@@ -2195,6 +2195,10 @@ const builders={
       ['B1','west',5,120],['B2','west',14,90],['B3','west',60,60],['B4','west',2,75],['B5','west',11,130],
       ['C1','north',7,50],['X1','east',12,10],['X2','west',4,0]].map(([study,region,events,total])=>({study,region,events,total}));
     const agree=[['H1',20,200],['H2',21,200],['H3',19,200],['H4',20,200]].map(([study,events,total])=>({study,events,total}));
+    // Added after Gemini's review of check 62 (2026-12-08): identical studies, where the unfloored Hartung-Knapp interval
+    // had no width, and two studies, where t has one degree of freedom and there is no prediction interval.
+    const same=[['I1',20,200],['I2',20,200],['I3',20,200],['I4',20,200]].map(([study,events,total])=>({study,events,total}));
+    const two=[['T1',9,80],['T2',30,120]].map(([study,events,total])=>({study,events,total}));
     const fields={studyField:'study',eventsField:'events',totalField:'total'};
     const cases=[
       ['Five studies, one with no events: Paule-Mandel, Hartung-Knapp',five,{estimator:'paule-mandel',hartungKnapp:true}],
@@ -2204,6 +2208,9 @@ const builders={
       ['Three regions, one study each with all events, left out, and alone: Paule-Mandel, Hartung-Knapp',regions,{groupBy:'region',estimator:'paule-mandel',hartungKnapp:true}],
       ['Three regions as above: DerSimonian-Laird, normal interval',regions,{groupBy:'region',estimator:'dersimonian-laird',hartungKnapp:false}],
       ['Four studies that agree, no between-study variance: Paule-Mandel, Hartung-Knapp',agree,{estimator:'paule-mandel',hartungKnapp:true}],
+      ['Four identical studies: Paule-Mandel, Hartung-Knapp',same,{estimator:'paule-mandel',hartungKnapp:true}],
+      ['Two studies: Paule-Mandel, Hartung-Knapp',two,{estimator:'paule-mandel',hartungKnapp:true}],
+      ['Two studies: DerSimonian-Laird, normal interval',two,{estimator:'dersimonian-laird',hartungKnapp:false}],
     ].map(([name,records,o])=>({name,records,options:{...fields,...o}}));
     const out=cases.map(c=>{const r=poolEstimates(c.records,c.options);
       return {name:c.name,excluded:r.excluded,unpooled:r.unpooled,between:r.between??null,
@@ -2213,7 +2220,7 @@ const builders={
     return {fixture:{
       ...base('pool-estimates-001','pool_estimates','Pool estimates across studies: proportions on the logit scale','src/pool-estimates.ts#poolEstimates; kernel/src/pool.rs'),
       declaredParameters:{level:POOL_LEVEL,scale:'logit',continuity:0.5,
-        semantics:'Each study log(e/(n-e)) with variance 1/e+1/(n-e), 0.5 added to events and non-events where e is 0 or n. A study whose events exceed its total, or whose total is 0, left out; a group of one not pooled. Random effects: tau² by Paule-Mandel (the root of Q(tau²)=k-1) or DerSimonian-Laird; the interval by Hartung-Knapp (variance times Q*/(k-1), t on k-1) or normal; the prediction interval t on k-2 times sqrt(tau²+se²), from three studies; I² max(0,(Q-df)/Q). Between groups: the pooled logits weighted by 1/se², Q on G-1. Each study\'s interval is its logit plus or minus z times its standard error.'},
+        semantics:'Each study log(e/(n-e)) with variance 1/e+1/(n-e), 0.5 added to events and non-events where e is 0 or n. A study whose events exceed its total, or whose total is 0, left out; a group of one not pooled. Random effects: tau² by Paule-Mandel (the root of Q(tau²)=k-1) or DerSimonian-Laird; the interval by the modified Hartung-Knapp (variance times Q*/(k-1) floored at 1, t on k-1) or normal; the prediction interval t on k-2 times sqrt(tau²+se²), from three studies; I² max(0,(Q-df)/Q). Between groups: the pooled logits weighted by 1/se², Q on G-1. Each study\'s interval is its logit plus or minus z times its standard error.'},
       source:'Studies made up for this check, written in this builder.',
       input:{cases},output:{cases:out}},files:{}};
   },

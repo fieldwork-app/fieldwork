@@ -13,7 +13,7 @@
   "planClass": "http://www.w3.org/ns/prov#Plan",
   "validationStatus": "application-only",
   "shaclShapes": [],
-  "note": "The study column, the events column and the total column, an optional column grouping the studies, the between-study variance estimator (Paule-Mandel or DerSimonian-Laird) and whether the interval is Hartung-Knapp. None is inferred."
+  "note": "The study column, the events column and the total column, an optional column grouping the studies, the between-study variance estimator (Paule-Mandel or DerSimonian-Laird) and whether the interval is the modified Hartung-Knapp (its scale floored at 1). None is inferred."
  },
  "ports": {
   "inputs": [
@@ -93,11 +93,11 @@
  "changes": [
   {
    "kind": "added",
-   "description": "Added (experiment 245). Pools proportions across studies on the logit scale with random effects: the between-study variance by Paule-Mandel or DerSimonian-Laird, the interval by Hartung-Knapp or the normal distribution, and a prediction interval from three studies. A study with no events or all events has 0.5 added to its events and non-events. Gives each study's proportion, interval and weight, I² and Cochran's Q, and, when a column groups the studies, a pool for each group and Q between them."
+   "description": "Added (experiment 245). Pools proportions across studies on the logit scale with random effects: the between-study variance by Paule-Mandel or DerSimonian-Laird, the interval by the modified Hartung-Knapp, never narrower than the normal one, or the normal distribution, and a prediction interval from three studies. A study with no events or all events has 0.5 added to its events and non-events. Gives each study's proportion, interval and weight, I² and Cochran's Q, and, when a column groups the studies, a pool for each group and Q between them."
   }
  ],
  "evidence": {
   "status": "not-individually-certified",
-  "note": "kernel/src/pool.rs tests and tests/pool-estimates.test.mjs: five made-up studies, one with no events, checked against statsmodels 0.15.0 combine_effects (DerSimonian-Laird, Hartung-Knapp) and against the exact Paule-Mandel root from scipy brentq. tests/pool-estimates.browser.mjs (Chromium): Configure… previews and applies."
+  "note": "kernel/src/pool.rs tests and tests/pool-estimates.test.mjs: five made-up studies, one with no events, checked against statsmodels 0.15.0 combine_effects (DerSimonian-Laird, Hartung-Knapp) and against the exact Paule-Mandel root from scipy brentq. tests/pool-estimates.browser.mjs (Chromium): Configure… previews and applies. A test holds the modified Hartung-Knapp interval no narrower than the normal one for four identical studies and four that agree (found by Gemini's review of lab check 62)."
  }
 }

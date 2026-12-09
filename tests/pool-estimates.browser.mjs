@@ -33,12 +33,12 @@ test('studies are pooled through Configure…, previewed, applied and run',async
   await dialog.locator('#pool-events').selectOption('events');
   await dialog.locator('#pool-total').selectOption('total');
   await expect(dialog.locator('.select-preview-count')).toContainText('from 5 studies');
-  await expect(dialog.locator('.select-preview-count')).toContainText('Pooled on the logit scale, random effects, Paule-Mandel, Hartung-Knapp interval.');
+  await expect(dialog.locator('.select-preview-count')).toContainText('Pooled on the logit scale, random effects, Paule-Mandel, modified Hartung-Knapp interval.');
   await expect(dialog.locator('.select-preview-count')).toContainText('1 study has no events or all events');
   await dialog.locator('#config-apply').click();
   await expect(dialog).toHaveCount(0);
   await expect(page.locator('#inspector-content .standard-sentence')).toHaveText(
-    'Pools events in total across each study, on the logit scale with a random effect: Paule-Mandel, Hartung-Knapp interval.');
+    'Pools events in total across each study, on the logit scale with a random effect: Paule-Mandel, modified Hartung-Knapp interval.');
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
   await page.locator('[data-view="results"]').click();

@@ -1,7 +1,7 @@
 //! POOLING PROPORTIONS ACROSS STUDIES (experiment 245, admitted 2026-12-08; the practitioner: "start with logit then
 //! binomial-normal"). Each study's events and total, on the logit scale, weighted by the inverse of its variance plus the
 //! variance between studies. The between-study variance by Paule-Mandel or DerSimonian-Laird, the interval by
-//! Hartung-Knapp or the normal, the prediction interval by Higgins, Thompson and Spiegelhalter's t on k - 2.
+//! the modified Hartung-Knapp (its scale floored at 1) or the normal, the prediction interval by Higgins, Thompson and Spiegelhalter's t on k - 2.
 //!
 //! WHY THESE. Veroniki and colleagues (Res Synth Methods 2016;7:55-79, PMC4950030) recommend Paule-Mandel for
 //! dichotomous data; DerSimonian-Laird stays an option because published reviews used it. IntHout, Ioannidis and Borm
@@ -13,7 +13,7 @@
 //!
 //! The values in the tests are statsmodels 0.15.0's `combine_effects` on the same studies (the lab's reference, check
 //! 62): Paule-Mandel as `iterated`, DerSimonian-Laird as `chi2`, Hartung-Knapp as its `random effect wls` row with
-//! `use_t`.
+//! `use_t`, where its scale `scale_hksj_re` is 1 or more; statsmodels does not floor it.
 
 use crate::surveillance::t_two_sided;
 use libm::{floor, log, sqrt};
@@ -212,7 +212,11 @@ pub extern "C" fn pool_run(estimator: u32, hartung_knapp: u32, alpha: f64, z: f6
     let (mu, sw) = weighted(y, v, tau2);
     let se_random = sqrt(1.0 / sw);
     let (se, crit) = if hartung_knapp == 1 {
-        let scale = q_at(y, v, tau2) / df;
+        // MODIFIED, floored at 1 (Knapp and Hartung 2003; Röver, Knapp and Friede, BMC Med Res Methodol 2015;15:99):
+        // unfloored, studies that agree more than chance predicts give an interval narrower than the normal one, and
+        // identical studies one of no width. Found 2026-12-08 by the review of lab check 62; the practitioner: "Floor
+        // the scale at 1".
+        let scale = (q_at(y, v, tau2) / df).max(1.0);
         (sqrt(scale / sw), t_quantile_two_sided(alpha, df))
     } else {
         (se_random, z)

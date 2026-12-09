@@ -18,7 +18,7 @@ export function poolSettingsSentence(p:Params):string{
   if(!p.studyField||!p.eventsField||!p.totalField)return 'Not set up yet: choose the study, events and total columns in Configure…';
   return `Pools ${p.eventsField} in ${p.totalField} across each ${p.studyField}${p.groupBy?`, within each ${p.groupBy}`:''}, `
     +`on the logit scale with a random effect: ${ESTIMATOR_WORDS[p.estimator??'paule-mandel']}, `
-    +`${p.hartungKnapp??true?'Hartung-Knapp':'normal'} interval.`;
+    +`${p.hartungKnapp??true?'modified Hartung-Knapp':'normal'} interval.`;
 }
 
 function openPoolConfig(kit:TableStepKit,node:WorkflowNode<'pool_estimates'>){
@@ -41,7 +41,7 @@ function openPoolConfig(kit:TableStepKit,node:WorkflowNode<'pool_estimates'>){
         +pick('pool-group','Pool within each value of',draft.groupBy,true)
         +`<div class="field"><label class="field-label" for="pool-estimator">Between-study variance</label><select id="pool-estimator">`
         +POOL_ESTIMATORS.map(e=>`<option value="${e}" ${e===draft.estimator?'selected':''}>${ESTIMATOR_WORDS[e]}</option>`).join('')+'</select></div>'
-        +`<label class="check"><input type="checkbox" id="pool-hk" ${draft.hartungKnapp?'checked':''}> Hartung-Knapp interval</label>`;
+        +`<label class="check"><input type="checkbox" id="pool-hk" ${draft.hartungKnapp?'checked':''}> Modified Hartung-Knapp interval</label>`;
       if(!draft.studyField||!draft.eventsField||!draft.totalField)
         return {settings,message:{tone:'warning',text:'Choose the study, events and total columns.'},blocked:true};
       if(!table)return {settings,preview:'<p>Run the workflow once to see the pooled estimate.</p>'};

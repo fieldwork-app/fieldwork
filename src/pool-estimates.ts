@@ -136,7 +136,7 @@ export function poolSentence(result:PoolResult):string{
     +` from ${g.studies.length} studies, I² ${Math.round(100*g.i2)}%`
     +(g.predictionLower===undefined?'':`, prediction interval ${pct(g.predictionLower)} to ${pct(g.predictionUpper!)}`));
   const method=`Pooled on the logit scale, random effects, ${ESTIMATOR_WORDS[o.estimator]}, `
-    +(o.hartungKnapp?'Hartung-Knapp interval':'normal interval');
+    +(o.hartungKnapp?'modified Hartung-Knapp interval':'normal interval');
   const corrected=result.groups.reduce((n,g)=>n+g.studies.filter(s=>s.corrected).length,0);
   const few=result.groups.some(g=>g.studies.length<=5);
   return [said.join('. ')+'.',method+'.',
@@ -155,7 +155,7 @@ export function poolReceipt(node:{id:string},result:PoolResult,runId:string,sour
     +`${activity} a fw:PoolingComputation, prov:Activity; prov:used <${base}output:${source}>; `
     +`fw:studyField ${quote(o.studyField)}; fw:eventsField ${quote(o.eventsField)}; fw:totalField ${quote(o.totalField)}; `
     +`fw:poolingScale "logit"; fw:tau2Estimator ${quote(ESTIMATOR_WORDS[o.estimator])}; `
-    +`fw:intervalMethod ${quote(o.hartungKnapp?'Hartung-Knapp':'normal')}; fw:intervalLevel ${num(POOL_LEVEL)}.\n`
+    +`fw:intervalMethod ${quote(o.hartungKnapp?'modified Hartung-Knapp':'normal')}; fw:intervalLevel ${num(POOL_LEVEL)}.\n`
     +`${entity} a fw:PoolingResult, prov:Entity; prov:wasGeneratedBy ${activity}; `
     +`fw:excludedStudyCount "${result.excluded.length}"^^xsd:integer`
     +(result.between?`; fw:betweenGroupQ ${num(result.between.q)}; fw:betweenGroupP ${num(result.between.p)}`:'')+'.\n';
@@ -173,7 +173,7 @@ export function poolReceipt(node:{id:string},result:PoolResult,runId:string,sour
   }
   return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
     method:`Proportions of ${o.eventsField} in ${o.totalField}, pooled across studies on the logit scale with a random effect: `
-      +`between-study variance by ${ESTIMATOR_WORDS[o.estimator]}, ${POOL_LEVEL}% interval by ${o.hartungKnapp?'Hartung-Knapp':'the normal'}, `
+      +`between-study variance by ${ESTIMATOR_WORDS[o.estimator]}, ${POOL_LEVEL}% interval by ${o.hartungKnapp?'the modified Hartung-Knapp':'the normal'}, `
       +`prediction interval on k - 2 degrees of freedom where there are three studies or more. A study with no events or all `
       +`events has 0.5 added to its events and non-events. Each study's own interval is on the logit scale.`} as Receipt;
 }

@@ -36,7 +36,7 @@ It is a step that **takes a table** (`studies`) and **gives a table**. It sits u
    - **Total**, the column holding those tested.
 3. To pool each outcome, region or drug class on its own, choose it in **Pool within each value of**. The step then
    also compares the groups with Cochran's Q between them.
-4. Choose the **Between-study variance**: **Paule-Mandel** or **DerSimonian-Laird**. Leave **Hartung-Knapp interval**
+4. Choose the **Between-study variance**: **Paule-Mandel** or **DerSimonian-Laird**. Leave **Modified Hartung-Knapp interval**
    ticked unless you need the normal interval.
 5. The preview shows the pooled estimate from the last run's table. Press **Apply**.
 6. Connect the result to **Table**, or to **Chart** to draw each study and the pool with their intervals.
@@ -53,4 +53,5 @@ It is a step that **takes a table** (`studies`) and **gives a table**. It sits u
 ### 2026-12-08 · Added (0.1.0)
 
 Pools proportions across studies on the logit scale with random effects, with each study's weight, a prediction
-interval, I² and Cochran's Q.
+interval, I² and Cochran's Q. Before release, the Hartung-Knapp interval of studies that agree closely was found
+narrower than the normal one; it is now the modified Hartung-Knapp, never narrower.
