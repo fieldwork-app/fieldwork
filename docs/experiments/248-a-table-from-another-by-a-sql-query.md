@@ -16,12 +16,20 @@ Skin a cat - producing analytic tables Instead of skin a cat just use multiple o
 analysis."* Recorded as said. SQL would be one of several ways to produce a table for analysis, beside the table steps
 below, not in place of them. This bears on questions 1 and 6 under *To settle before building*; it does not answer them.
 
+**A builder, the practitioner, 2026-12-09:** *"Can we develop a visual query constructor for configure dialog with a
+preview of the table result?"* Recorded as asked. A dialog where choosing tables, columns, conditions, joins and
+summaries writes the query, each choice shown as its line of SQL, and the Preview runs that query on the step's rows.
+Because it knows each column's type, a builder could avoid the quiet wrong answers measured in
+[SQLite and DuckDB: the SQL each one runs](../audits/sqlite-and-duckdb-sql.md): whole-number division, text compared
+with a number, missing values sorted first. It overlaps Select rows by value, Total within groups, Relate a column from another
+table and Apply ruleset, each already a builder for one part of a query. Open: whether it comes before or after question 6.
+
 ## What exists, examined 2026-12-09
 
 **An engine is already shipped.** sql.js 1.14.1, SQLite compiled to WebAssembly (660 KB), reads GeoPackage files in
 Point data and Polygon layer. It is loaded only when a GeoPackage is opened (`loadSQLite` in `src/input-data.ts`), so a
 SQL step would add no download for anyone who does not use it. DuckDB-WASM is not in Fieldwork. It is faster on large
-tables and has more of SQL's analytic functions, and it is several megabytes more.
+tables and has more of SQL's analytic functions; the size of the build a page would load has not been measured.
 
 **The table steps, each with a stated meaning:**
 
@@ -73,7 +81,8 @@ Each of these holds for every table step today. A SQL step that broke one would 
 
 1. **Who it is for.** As one of several ways to produce a table for analysis (above): offered beside the table steps
    to anyone, or kept for an analyst, outside the steps a trainee is taught first?
-2. **The engine.** SQLite, which is shipped, or DuckDB, which has more of SQL?
+2. **The engine.** SQLite, which is shipped, or DuckDB, which has more of SQL? Measured side by side in
+   [SQLite and DuckDB: the SQL each one runs](../audits/sqlite-and-duckdb-sql.md) (2026-12-09).
 3. **One input or several.** A join needs two tables, each named in the query. How each input gets its name: from
    its step's label, or a name the practitioner gives it.
 4. **Reading only.** Only a single `SELECT` (or `WITH … SELECT`). Nothing that writes, attaches a file or loads an

@@ -1,0 +1,111 @@
+[
+ {
+  "name": "setup",
+  "ok": false,
+  "error": "table cases already exists"
+ },
+ {
+  "name": "log, exp, sqrt (other names)",
+  "ok": true,
+  "result": [
+   {
+    "columns": [
+     "log(10)",
+     "exp(1)",
+     "sqrt(2)"
+    ],
+    "values": [
+     [
+      2.302585092994046,
+      2.718281828459045,
+      1.4142135623730951
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "stdev, variance",
+  "ok": true,
+  "result": [
+   {
+    "columns": [
+     "stdev(age)",
+     "variance(age)"
+    ],
+    "values": [
+     [
+      25.232254490367417,
+      636.6666666666666
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "lower_quartile, upper_quartile",
+  "ok": true,
+  "result": [
+   {
+    "columns": [
+     "lower_quartile(age)",
+     "upper_quartile(age)"
+    ],
+    "values": [
+     [
+      8.5,
+      47.5
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "mode",
+  "ok": true,
+  "result": [
+   {
+    "columns": [
+     "mode(age)"
+    ],
+    "values": [
+     [
+      null
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "glob, a pattern with case",
+  "ok": true,
+  "result": [
+   {
+    "columns": [
+     "COUNT(*)"
+    ],
+    "values": [
+     [
+      2
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "case-sensitive LIKE by pragma",
+  "ok": true,
+  "result": [
+   {
+    "columns": [
+     "COUNT(*)"
+    ],
+    "values": [
+     [
+      0
+     ]
+    ]
+   }
+  ]
+ }
+]
