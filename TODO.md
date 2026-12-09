@@ -747,6 +747,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      - **Map 0.57.0, from the practitioner on the Brazil example, 2026-12-09:** colours for a value (YlGnBu, YlOrRd,
        viridis) chosen in Configure… for a polygon layer. Built.
      4. **Relate's dialog** lists a column a step before it makes (Brazil's `pop`) before the workflow has run.
+     5. **[250](docs/experiments/250-contour-lines-from-a-dem.md), contour lines from a DEM**, added 2026-12-09 (the
+        practitioner: *"As an experiment and batch in TODO for this batch"*). A step, raster in, lines out, each line
+        with its height; Map draws them on the figure and the interactive map; a lab check against GDAL's
+        `gdal_contour`. maplibre-contour's tiles and MapLibre-only drawing do not fit; its method is used. Four
+        questions first, the DEM's route in among them.
+     - **Brazil, 2026-12-09:** dengue per person against its neighbours added to the seventh workflow (the practitioner,
+       on Gemini's suggestion), Spatial autocorrelation's rate mode in a worked example for the first time: Moran's I
+       0.376, p ≤ 0.001. Its map's key overlaps its caption, and "not distinguishable from chance" is drawn in a strong
+       blue: the overlap to fix with a failing test; the colours wait on the practitioner.
      - **Closed:** Brazil's satellite workflow, refused live with HTTP 429 on 2026-12-09; the practitioner ran it by hand
        without the refusal (*"no problem with running it manually"*).
      - **Experiment 238:** the practitioner said yes to downloading Kraemer's Dryad files (CC0, 7.0 MB), 2026-12-09.
