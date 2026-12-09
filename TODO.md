@@ -725,7 +725,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   conditional logistic regression. Written as an experiment first; two downloads to ask for, the package and the book.
   11. **A table from another by a SQL query, asked 2026-12-09, not yet ordered** ([248](docs/experiments/248-a-table-from-another-by-a-sql-query.md);
      the practitioner: *"Is it possible to actually produce a table from another by SQL query?"*, then *"Yes as an
-     experiment"*). Six questions for the practitioner before an admission review; nothing built.
+     experiment"*, then that it is one of *"multiple options to produce tables for analysis"*). Six questions for the
+     practitioner before an admission review; nothing built.
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
 Recorded as said, not yet ordered among themselves; each to be written as an experiment before it is built.

@@ -11,6 +11,11 @@ Can a practitioner write a `SELECT` over a table a workflow holds, and have its 
 step? This document asks what that step would be, what it would add to the table steps Fieldwork has, and what it
 would have to keep that those steps keep.
 
+**Where it sits, the practitioner, 2026-12-09:** *"The SQL approach will become one of the ways to "skin a cat"
+Skin a cat - producing analytic tables Instead of skin a cat just use multiple options to produce tables for
+analysis."* Recorded as said. SQL would be one of several ways to produce a table for analysis, beside the table steps
+below, not in place of them. This bears on questions 1 and 6 under *To settle before building*; it does not answer them.
+
 ## What exists, examined 2026-12-09
 
 **An engine is already shipped.** sql.js 1.14.1, SQLite compiled to WebAssembly (660 KB), reads GeoPackage files in
@@ -66,8 +71,8 @@ Each of these holds for every table step today. A SQL step that broke one would 
 
 ## To settle before building
 
-1. **Who it is for.** A step every practitioner meets, or one for an analyst, outside the steps a trainee is taught
-   first?
+1. **Who it is for.** As one of several ways to produce a table for analysis (above): offered beside the table steps
+   to anyone, or kept for an analyst, outside the steps a trainee is taught first?
 2. **The engine.** SQLite, which is shipped, or DuckDB, which has more of SQL?
 3. **One input or several.** A join needs two tables, each named in the query. How each input gets its name: from
    its step's label, or a name the practitioner gives it.
@@ -75,7 +80,8 @@ Each of these holds for every table step today. A SQL step that broke one would 
    extension.
 5. **A unit for a computed column.** Asked in the dialog, as Apply ruleset asks it, or left undeclared and said so.
 6. **The smaller step first?** Before any of this: each existing table step could show, read only, the SQL it amounts to
-   (the third column above). That teaches SQL and changes no result.
+   (the third column above). That teaches SQL and changes no result, and where there are several ways to the same
+   table, it shows they are the same.
 
 ## How it would be checked
 
