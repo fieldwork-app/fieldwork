@@ -1,2 +1,2 @@
-import{a,b,c,d,e,f}from"./chunks/chunk-3Y5V4KWK.js";import"./chunks/chunk-J3OFCH6D.js";import"./chunks/chunk-KVMUXFPB.js";export{a as cellValues,d as inRange,c as orderOf,f as rangeSentence,e as selectRange,b as selectRows};
+import{a,b,c,d,e,f,g,h}from"./chunks/chunk-ZC25IQFN.js";import"./chunks/chunk-2NEBI4WQ.js";import"./chunks/chunk-KVMUXFPB.js";export{a as cellValues,h as firstSentence,d as inRange,c as orderOf,f as rangeSentence,g as selectFirst,e as selectRange,b as selectRows};
 //# sourceMappingURL=select-rows.js.map
