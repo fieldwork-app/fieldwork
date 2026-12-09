@@ -72,6 +72,10 @@
   {
    "kind": "changed",
    "description": "A date of unstated kind is named on the chart's axis by its column, such as Start, by month, rather than Date of unstated kind."
+  },
+  {
+   "kind": "fixed",
+   "description": "A span of more than 5,000 periods stops at its record before it is counted, and by the hour a blank end needs a time as well as a date, rather than sending every open record to the undated (found by the review of 0.221)."
   }
  ],
  "evidence": {

@@ -38,3 +38,20 @@ test('an end before its start, or a span by weekday, stops the step',()=>{
   assert.throws(()=>caseSeriesFromTable(roster([['D','2025-05-01','2025-04-01']]),options),/D: left 2025-04-01 is before joined 2025-05-01/);
   assert.throws(()=>caseSeriesFromTable(ROSTER,{...options,period:'weekday',openUntil:'2026-03-27'}),/A span is counted over periods in order/);
 });
+
+/** FOUND BY GEMINI'S REVIEW OF PR #38 (2026-12-08). */
+test('a span of more than 5,000 periods stops at its own record, before it is walked',()=>{
+  const typo=roster([['A','2025-01-01T09:00','2125-01-01T09:00']]);
+  const started=Date.now();
+  assert.throws(()=>caseSeriesFromTable(typo,{...options,period:'hour'}),/A: joined 2025-01-01T09:00 to left 2125-01-01T09:00 is more than 5,000 hours/);
+  assert.ok(Date.now()-started<1000,'the span was walked before it was refused');
+});
+
+test('by the hour, a blank end runs to a date and time: a date alone is asked again, not dropped',()=>{
+  const open=roster([['A','2025-08-20T09:00','2025-08-20T17:00'],['B','2025-08-20T10:00','']]);
+  assert.throws(()=>caseSeriesFromTable(open,{...options,period:'hour',openUntil:'2025-08-20'}),
+    /By the hour, state the time a blank left runs to as well, such as 2025-08-20T17:00/);
+  const series=caseSeriesFromTable(open,{...options,period:'hour',openUntil:'2025-08-20T12:00'});
+  assert.equal(series.datedRecords,2);
+  assert.equal(series.undatedRecords,0);
+});

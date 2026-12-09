@@ -71,3 +71,12 @@ test('a value in another unit leaves its group\'s total unknown, and the total s
   assert.equal(by.Kenya,null);
   assert.deepEqual(totals.otherUnits,{column:'Duration',unit:'days',values:{hours:1,minutes:1}});
 });
+
+test('a short unit ending in s is its own unit: ms is not m (Gemini, PR #38, 2026-12-08)',async()=>{
+  const {unitNumber}=await import('../build/data-table.js');
+  assert.deepEqual(unitNumber('5 ms','m'),{value:null,unit:'ms'});
+  assert.deepEqual(unitNumber('5 m','ms'),{value:null,unit:'m'});
+  assert.deepEqual(unitNumber('5 ms','ms'),{value:5});
+  assert.deepEqual(unitNumber('4 hours','hour'),{value:4});
+  assert.deepEqual(unitNumber('2 days','days'),{value:2});
+});

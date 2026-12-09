@@ -77,3 +77,13 @@ test('leaving out values keeps every other row in order, counts what went, and n
   assert.throws(()=>selectRows(table,'place',['a','b'],true),/leaves no rows/);
   assert.throws(()=>selectRows(table,'week',[],true),/to leave out/);
 });
+
+test('a date and time on the last day of a range is inside it (Gemini, PR #38, 2026-12-08)',async()=>{
+  // Excel's dates keep their time of day since 0.221, so 2025-08-20T15:00 is on 20 August, which a range to 2025-08-20
+  // includes; compared as text it sorted after the end and was dropped.
+  const {inRange}=await import('../build/select-rows.js');
+  assert.equal(inRange('2025-08-20T15:00','date','2025-08-19','2025-08-20'),true);
+  assert.equal(inRange('2025-08-21T00:00','date','2025-08-19','2025-08-20'),false);
+  assert.equal(inRange('2025-08-20T15:00','date','2025-08-20T16:00',''),false);
+  assert.equal(inRange('2025-08-20T15:00','date','2025-08-19','2025-08-20T14:00'),false);
+});

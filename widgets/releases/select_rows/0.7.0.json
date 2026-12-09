@@ -58,6 +58,10 @@
   {
    "kind": "added",
    "description": "A column whose cells each list several values, with a separator between them: given the separator, each value in a cell is offered and matched on its own, so ticking one person keeps every task assigned to them, alone or with others."
+  },
+  {
+   "kind": "fixed",
+   "description": "A range ending on a day includes a date and time on that day, such as 2025-08-20T15:00 in a range to 2025-08-20 (found by the review of 0.221)."
   }
  ],
  "evidence": {

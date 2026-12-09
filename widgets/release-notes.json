@@ -132,6 +132,10 @@
     {
      "kind": "changed",
      "description": "A date of unstated kind is named on the chart's axis by its column, such as Start, by month, rather than Date of unstated kind."
+    },
+    {
+     "kind": "fixed",
+     "description": "A span of more than 5,000 periods stops at its record before it is counted, and by the hour a blank end needs a time as well as a date, rather than sending every open record to the undated (found by the review of 0.221)."
     }
    ],
    "breaking": false,
@@ -565,6 +569,10 @@
     {
      "kind": "added",
      "description": "An Excel workbook as Microsoft Planner exports it is read: tags with a namespace prefix, cells written without an address, and a header under a block of details and an empty row, which the dialog names. A number in a date format is read as ISO with its time of day, 2025-08-20T15:00, or 2025-08-20 for a whole day, in either of Excel's date systems."
+    },
+    {
+     "kind": "fixed",
+     "description": "An Excel cell showing a time of day or a duration is read as a time, 04:30 or 26:30, not as a date in 1899; a formatted empty cell far below a table no longer stops the read (found by the review of 0.221)."
     }
    ],
    "breaking": false,
@@ -624,7 +632,7 @@
    "changes": [
     {
      "kind": "changed",
-     "description": "The rate table's key column is named after the column grouped by (month, not group), 'age band' for bands and 'all' with no grouping (the practitioner, 2026-12-08). A saved workflow whose next step read group reads the new name when it is opened: Relate on the side Rate feeds, Join a table to the study area in its key, and any step whose other inputs are only a design or a study area, on a setting naming group exactly."
+     "description": "The rate table's key column is named after the column grouped by (month, not group), 'age band' for bands and 'all' with no grouping (the practitioner, 2026-12-08). A saved workflow whose next step read group reads the new name when it is opened: Relate on the side Rate feeds, Join a table to the study area in its key, and any step whose other inputs are only a design or a study area, on a setting naming group exactly, in a list or not; a label, a note or a value reading group is left as written."
     }
    ],
    "breaking": false,
@@ -734,6 +742,10 @@
     {
      "kind": "added",
      "description": "A column whose cells each list several values, with a separator between them: given the separator, each value in a cell is offered and matched on its own, so ticking one person keeps every task assigned to them, alone or with others."
+    },
+    {
+     "kind": "fixed",
+     "description": "A range ending on a day includes a date and time on that day, such as 2025-08-20T15:00 in a range to 2025-08-20 (found by the review of 0.221)."
     }
    ],
    "breaking": false,
@@ -868,6 +880,10 @@
     {
      "kind": "changed",
      "description": "The button that opens a long list of key columns reads Include these columns…, not Choose key columns…: \"key\" read as a primary or secondary key."
+    },
+    {
+     "kind": "fixed",
+     "description": "An Excel cell showing a time of day or a duration is read as a time, 04:30 or 26:30, not as a date in 1899; a formatted empty cell far below a table no longer stops the read (found by the review of 0.221). A short unit ending in s, such as ms, is no longer read as m."
     }
    ],
    "breaking": false,

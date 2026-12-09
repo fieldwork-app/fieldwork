@@ -107,6 +107,8 @@ people leave. The method line no longer ends in two full stops.
 
 A date of unstated kind is named on the chart's axis by its column, such as *Start, by month*.
 
+Before release, a span of more than 5,000 periods was found counted before it was stopped, and by the hour a blank end given a date alone sent open records to the undated. A long span now stops at its record, and by the hour a blank end needs a time.
+
 ### 2026-12-04 · Run and view this table, first in Result (0.11.1)
 
 **Run and view this table** is the first thing under Result, the same place on every step that makes a table.

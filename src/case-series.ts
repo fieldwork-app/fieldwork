@@ -19,6 +19,7 @@ export type DateKind=typeof DATE_KINDS[number];
 export const PERIODS=['hour','day','week','week-sunday','month','weekday','month-of-year'] as const;
 export type Period=typeof PERIODS[number];
 /** Each period in words, for the axis, the caption and the method. */
+const SPAN_PLURAL:Partial<Record<Period,string>>={hour:'hours',day:'days',week:'weeks','week-sunday':'weeks starting Sunday',month:'months'};
 export const PERIOD_WORDS:Record<Period,string>={hour:'hour',day:'day',week:'week','week-sunday':'week starting Sunday',month:'month',weekday:'day of the week','month-of-year':'month of the year'};
 export const WEEKDAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] as const;
 export const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'] as const;
@@ -145,6 +146,10 @@ export function caseSeries(points:PointCollection,options:SeriesOptions):CaseSer
   if(endField){
     if(CYCLES[period])throw new Error(`A span is counted over periods in order: choose ${PERIODS.filter(p=>!CYCLES[p]).map(p=>PERIOD_WORDS[p]).join(', ')}, not ${PERIOD_WORDS[period]}.`);
     if(openText&&!openUntil)throw new Error(`"${openText}" is not a date written year-month-day: state the date a blank ${endField} runs to as 2026-03-27.`);
+    // BY THE HOUR, A BLANK END NEEDS A TIME (Gemini's review of PR #38, 2026-12-08): a date alone sent every open record
+    // to the undated, as a date with no time is by the hour, without a word.
+    if(period==='hour'&&openUntil&&openUntil.hour===undefined)
+      throw new Error(`By the hour, state the time a blank ${endField} runs to as well, such as ${openText}T17:00.`);
     const open=points.features.filter(f=>{const p=f.properties as Record<string,unknown>;return parseDate(p[dateField])&&!String(p[endField]??'').trim();});
     if(open.length&&!openUntil)throw new Error(`${open.length} ${open.length===1?'row has':'rows have'} no ${endField}: `
       +`${open.slice(0,5).map(f=>String((f.properties as Record<string,unknown>).name??f.id)).join(', ')}${open.length>5?', …':''}. `
@@ -188,8 +193,13 @@ export function caseSeries(points:PointCollection,options:SeriesOptions):CaseSer
       last=periodKey(endParts,period);
     }
     const group=splitBy?String(properties[splitBy]??'').trim():'',held=splitBy?byGroup.get(group)??new Map<string,number>():null;
-    // One period for a date; every period from the date's to the end's for a span.
+    // One period for a date; every period from the date's to the end's for a span. A span past 5,000 periods is stopped
+    // at its record, before it is walked (Gemini's review of PR #38, 2026-12-08): the 5,000 below were reached only after
+    // a century by the hour had been counted.
+    let walked=0;
     for(let at=key;;at=nextKey(at,period)){
+      if(++walked>5000)throw new Error(`${String(properties.name??feature.id)}: ${dateField} ${String(properties[dateField])} to ${endField} `
+        +`${String(properties[endField!]??'').trim()||openText} is more than 5,000 ${SPAN_PLURAL[period]??PERIOD_WORDS[period]}. Choose a longer period, or check the two dates: one may be a typing error.`);
       counts.set(at,(counts.get(at)??0)+weight);
       if(held)held.set(at,(held.get(at)??0)+weight);
       if(at>=last)break;

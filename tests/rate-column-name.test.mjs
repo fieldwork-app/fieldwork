@@ -58,3 +58,19 @@ test('a saved join onto the study area, and a step beside a design, read month t
   const opened=validateWorkflow(JSON.parse(JSON.stringify(workflow)));
   assert.equal(opened.nodes.find(n=>n.id==='j').params.keyField,'month');
 });
+
+test('a column named in a list of objects is renamed; a label or a value that reads group is not (Gemini, PR #38)',async()=>{
+  const {migrateRateKeyName}=await import('../build/rate.js');
+  const workflow={nodes:[
+    {id:'r',type:'rate',params:{groupBy:'month'}},
+    {id:'k',type:'apply_ruleset',params:{label:'group',authored:{title:'By group',fields:[{attribute:'group',predicate:'urn:x',kind:'term',label:'group'}]}}},
+    {id:'s',type:'select_rows',params:{label:'Rows',keyColumn:'group',values:['group']}}],
+    edges:[{from:'r',to:'k',port:'records'},{from:'r',to:'s',port:'records'}]};
+  migrateRateKeyName(workflow);
+  const k=workflow.nodes[1].params,s=workflow.nodes[2].params;
+  assert.equal(k.authored.fields[0].attribute,'month');
+  assert.equal(k.authored.fields[0].label,'group');
+  assert.equal(k.label,'group');
+  assert.equal(s.keyColumn,'month');
+  assert.deepEqual(s.values,['group']);
+});

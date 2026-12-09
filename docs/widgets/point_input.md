@@ -160,6 +160,8 @@ header is on row 9 under the plan's details and an empty row. It is read now, an
 header. A number in a date format is read as a date, `2025-08-20`, with its time of day where the cell holds one,
 `2025-08-20T15:00`, even where Excel shows the date only.
 
+Before release, a cell showing a time of day or a duration was found read as a date in 1899, and a formatted empty cell far below a table stopped the read; both are fixed.
+
 ### 2026-12-06 · Edit records… (0.21.0)
 
 Editing a value moved out of Data quality into **Edit records…**, under the records in the Inspector.

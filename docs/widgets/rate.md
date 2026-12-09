@@ -72,6 +72,8 @@ municipality), and Sierra Leone (cases per 100,000 people by district, over the 
 The table's first column was `group` whatever you grouped by. It is now named after the column you grouped by, `age band`
 for bands, and `all` with no grouping. A saved workflow whose next step read `group` reads the new name when opened.
 
+A column named inside a list of settings is renamed too; a label, a note or a value reading group is left as written.
+
 ### 2026-12-08 · Per 1 person (0.7.1)
 
 A rate per 1 of a unit says the unit in the singular: tasks per 1 person, not per 1 people.

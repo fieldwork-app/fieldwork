@@ -82,6 +82,8 @@ table's, and they come back as they went in.
 
 A column whose cells each list several values, with a separator between them, can be chosen by one of those values: give the separator, and ticking one person keeps every row that names them, alone or with others.
 
+A range ending on a day now includes a date and time on that day.
+
 ### 2026-12-04 · Run and view this table, first in Result (0.6.1)
 
 **Run and view this table** is the first thing under Result, the same place on every step that makes a table.

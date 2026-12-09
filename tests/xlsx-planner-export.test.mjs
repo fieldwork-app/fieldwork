@@ -14,7 +14,7 @@ const cell=(v,s=1)=>typeof v==='number'?`<x:c s="${s}" t="n"><x:v>${v}</x:v></x:
 const row=(r,cells)=>`<x:row r="${r}">${cells.join('')}</x:row>`;
 function workbook(rows,{date1904=false,prefixed=true}={}){
   const styles=`<?xml version="1.0"?><x:styleSheet ${NS}><x:numFmts count="1"><x:numFmt numFmtId="165" formatCode="[$-en]M/d/yyyy;@" /></x:numFmts>`
-    +`<x:cellXfs><x:xf numFmtId="0"/><x:xf numFmtId="0"/><x:xf numFmtId="14"/><x:xf numFmtId="9"/><x:xf numFmtId="49"/><x:xf numFmtId="165"/><x:xf numFmtId="2"/></x:cellXfs></x:styleSheet>`;
+    +`<x:cellXfs><x:xf numFmtId="0"/><x:xf numFmtId="0"/><x:xf numFmtId="14"/><x:xf numFmtId="9"/><x:xf numFmtId="49"/><x:xf numFmtId="165"/><x:xf numFmtId="2"/><x:xf numFmtId="20"/><x:xf numFmtId="46"/><x:xf numFmtId="22"/></x:cellXfs></x:styleSheet>`;
   let files={
     'xl/workbook.xml':`<?xml version="1.0"?><x:workbook ${NS}>${date1904?'<x:workbookPr date1904="1"/>':''}<x:sheets><x:sheet name="Project tasks" sheetId="1" r:id="R1" ${R} /></x:sheets></x:workbook>`,
     'xl/_rels/workbook.xml.rels':'<?xml version="1.0"?><Relationships><Relationship Id="R1" Target="/xl/worksheets/sheet1.xml" /></Relationships>',
@@ -77,4 +77,27 @@ test('Built-in date formats, seconds, the 1904 date system and unprefixed workbo
     'serial 60 is the 29 February 1900 Excel counts and the calendar does not, so it is read as written');
   const [mac]=readXlsx(workbook([row(1,[cell('when')]),row(2,[cell(44427,2)])],{date1904:true}));
   assert.deepEqual(mac.rows[0],['2025-08-20']);
+});
+
+/** FOUND BY GEMINI'S REVIEW OF PR #38 (2026-12-08). Excel often writes an empty, formatted cell far below a table; the
+ *  reader made an array to that row and spread it into Math.max, which overflowed the stack. */
+test('a formatted empty cell on row 200,000 does not overflow the reader, and adds no row',()=>{
+  const [sheet]=readXlsx(workbook([row(1,[cell('Name'),cell('Count')]),row(2,[cell('A'),cell(3)]),'<x:row r="200000"><x:c s="0"/></x:row>']));
+  assert.deepEqual(sheet.headers,['Name','Count']);
+  assert.deepEqual(sheet.rows,[['A','3']]);
+});
+
+test('seventy thousand rows are read, past the arguments a spread can pass',()=>{
+  const rows=[row(1,[cell('Name'),cell('Count')])];
+  for(let r=2;r<=70_001;r++)rows.push(row(r,[cell(`P${r}`),cell(r)]));
+  const [sheet]=readXlsx(workbook(rows));
+  assert.equal(sheet.rows.length,70_000);
+  assert.deepEqual(sheet.rows.at(-1),['P70001','70001']);
+});
+
+test('a time of day or a duration is read as a time, not as a date in 1899',()=>{
+  const [sheet]=readXlsx(workbook([row(1,[cell('Clock'),cell('Took'),cell('When')]),
+    row(2,[cell(0.1875,7),cell(1.1041666666666667,8),cell(45889.625,9)])]));
+  // h:mm on 0.1875 is 4:30; [h]:mm:ss on 1.104… is 26:30:00, a duration over a day; a date and time stays ISO.
+  assert.deepEqual(sheet.rows[0],['04:30','26:30','2025-08-20T15:00']);
 });

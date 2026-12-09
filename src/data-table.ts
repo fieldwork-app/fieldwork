@@ -119,7 +119,9 @@ export interface TableSelection {keys:string[]; valueField:string; unit?:string;
  *  unit is said. Nothing is converted: "3 hours" in a column of days is not an eighth of a day here, because what a day
  *  of work is (8 hours? 24?) is not something the cell says. */
 const UNIT_CELL=/^\s*(-?\d+(?:\.\d+)?)\s*([A-Za-z][A-Za-z]*)\.?\s*$/;
-const foldUnit=(word:string)=>word.toLowerCase().replace(/s$/,'');
+/** Singular and plural taken together: a trailing s is dropped from a word of three letters or more, so "hours" is "hour"
+ *  but "ms" stays ms, not m (Gemini's review of PR #38, 2026-12-08). */
+const foldUnit=(word:string)=>{const w=word.toLowerCase();return w.length>2?w.replace(/s$/,''):w;};
 export function unitNumber(cell:string,unit?:string):{value:number|null;unit?:string}{
   const text=String(cell??'').trim();
   if(text==='')return {value:null};

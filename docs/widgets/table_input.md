@@ -263,6 +263,8 @@ It does not choose between rows that disagree. The table stays as read until a l
 
 The button that opens a long list of key columns reads **Include these columns…**.
 
+Before release, a cell showing a time of day or a duration was found read as a date in 1899, and a formatted empty cell far below a table stopped the read; both are fixed. A short unit ending in s, such as ms, is no longer read as m.
+
 ### 2026-12-08 · A number written with its unit (0.28.0)
 
 A column whose cells write a number and a unit, `4 hours` or `1 hour`, has that unit proposed in **Describe columns**,

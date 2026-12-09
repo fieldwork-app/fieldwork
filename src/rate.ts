@@ -326,6 +326,8 @@ export function validateRateNode(node:WorkflowNode):void{
  *  area, on any setting, nested or not, that named `group` exactly. A column the step's other input calls `group` is
  *  left as it is. */
 const COLUMNLESS_PORTS=new Set(['design','area']);
+/** Settings that hold words or values, never a column's name. */
+const NOT_A_COLUMN=new Set(['label','title','caption','note','notes','description','text','meaning','mustNotBeReadAs','unit','unitLabel','value','values']);
 export function migrateRateKeyName(workflow:{nodes:{id:string;type:string;params:unknown}[];edges:{from:string;to:string;port:string}[]}):void{
   for(const rate of workflow.nodes){
     if(!rate||rate.type!=='rate'||!rate.params)continue;
@@ -342,10 +344,13 @@ export function migrateRateKeyName(workflow:{nodes:{id:string;type:string;params
       // Only where no other input carries columns: a second table, points or polygons may call a column `group`. A design
       // or a study area beside the Rate does not.
       if(workflow.edges.some(e=>e&&e.to===next.id&&e!==edge&&!COLUMNLESS_PORTS.has(e.port)))continue;
-      // Nested too: Chart keeps its columns in `points:{rows,pickBy}`.
+      // Nested too: Chart keeps its columns in `points:{rows,pickBy}`, Apply ruleset in `authored.fields[].attribute`.
+      // Words a person wrote and values a column holds are not column names, so they are left (Gemini's review of PR
+      // #38, 2026-12-08: a label or a value reading `group` would have been renamed, and objects in a list were not).
       const renamed=(o:Record<string,unknown>)=>{for(const [k,v] of Object.entries(o)){
+        if(NOT_A_COLUMN.has(k))continue;
         if(v===OLD_RATE_KEY)o[k]=name;
-        else if(Array.isArray(v))o[k]=v.map(x=>x===OLD_RATE_KEY?name:x);
+        else if(Array.isArray(v))o[k]=v.map(x=>x===OLD_RATE_KEY?name:x&&typeof x==='object'?(renamed(x as Record<string,unknown>),x):x);
         else if(v&&typeof v==='object')renamed(v as Record<string,unknown>);}};
       renamed(params);
     }

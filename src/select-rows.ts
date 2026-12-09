@@ -100,7 +100,10 @@ export function inRange(value:string,order:ValueOrder,from:string,to:string):boo
     const n=Number(value);
     return (from===''||n>=Number(from))&&(to===''||n<=Number(to));
   }
-  return (from===''||value>=from)&&(to===''||value<=to);
+  // AN END THAT IS A DAY TAKES THE WHOLE DAY (Gemini's review of PR #38, 2026-12-08): a date and time on that day,
+  // 2025-08-20T15:00, sorts after 2025-08-20 as text and was dropped from a range ending on the 20th.
+  const upTo=to.length===10&&value.length>10?value.slice(0,10):value;
+  return (from===''||value>=from)&&(to===''||upTo<=to);
 }
 
 /** Keeps the rows whose `keyColumn` lies from `from` to `to`, both included, in the table's own
