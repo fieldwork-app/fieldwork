@@ -676,6 +676,18 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      ([table-widgets-audit-2026-12-08](docs/audits/table-widgets-audit-2026-12-08.md), at `03bcaf80`; the practitioner,
      2026-12-08: *"The table related widgets audit goes to next batch."*): its findings validated against the code first,
      as the Apply ruleset audit's were, then fixed, each with a test that fails first.
+  10. **0.223, proposed 2026-12-08, not yet ordered by the practitioner: a genomic epidemiology worked example with
+     existing widgets** ([the research note](docs/research/genomic_epidemiology_worked_example.md); the practitioner,
+     2026-12-08: *"Are there open data sets to create genomic epidemiology worked examples?"*, *"Are there genomic epi
+     for HIV drug resistance"*, then *"That's for our TODO and batching."*). The note's Phase A: no sequence reader, only
+     tables already scored upstream. **The practitioner's choice first**, among the note's four: HIV drug resistance
+     (Stanford HIVdb, or the Dryad archive it names), beside [245](docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md)
+     and Pool estimates across studies; NCBI Pathogen Detection, one foodborne SNP cluster; TyphiNET or EuSCAPE resistance
+     by country; West African Ebola genomes (`ebov/space-time`). Then the chosen files read at their source (columns,
+     missing values, rows, licence file) and an admission review, as an experiment, before anything is built; no download
+     without asking. The note's licences, sizes and DOIs are not yet checked at their sources. Phase B, the sequence
+     readers, distances and trees, stays with [215](docs/experiments/215-domain-packs-of-widgets-and-examples.md)'s domain
+     packs and is not in this batch.
   - **The lab, by pull request, alongside:** the distance, area and scan checks moved to pyproj's Geod (beside 0.214 or
     0.215); the eight fixes of [the hardening audit](docs/audits/lab-checks-hardening.md); a check for Farrington, with
     the practitioner's decision on the surveillance dispersion quirk.
@@ -1927,6 +1939,9 @@ between sequences, and lineage import and export between places. No order set; a
    and **sequences arrive days to weeks after the case** (collection, extraction, sequencing, assembly), so a sequence
    date is not an onset date and a recent week holds fewer sequences than cases. A further lead: a video, *Precision
    pathogen tracking: the power of genomic epidemiology* (YouTube, Computational Genome Biology).
+   **Researched 2026-12-08:** open sources compared, with HIV drug resistance beside 245, in
+   [genomic_epidemiology_worked_example.md](docs/research/genomic_epidemiology_worked_example.md); a worked example with
+   existing widgets proposed for 0.223 (the batches above, item 10).
 
 ### Found 2026-11-14, from the practitioner's questions
 
