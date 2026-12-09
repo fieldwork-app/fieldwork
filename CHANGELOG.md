@@ -37,6 +37,8 @@ shown in a local build is not a claim that it has been published.
 - **Fixes from a second review of this batch.** Append rows keeps two wide files' records apart when they share keys
   and differ in columns (0.8.0). Regression gives a logistic model's rows their residuals, the case 1 or control 0 less
   the fitted probability, and stops where the file already has a `fitted` or `residual` column (0.11.0).
+  The Brazil dengue example brings each municipality's population beside its cases with Relate a column from
+  another table, where it stacked them with Append rows; its rates are unchanged.
 - **Wide files read as wide in the table steps.** From the table widgets audit: Total within groups, Relate a column and
   Append rows no longer offer the column Fieldwork makes to hold a wide file's column names, and Total within groups and
   Append rows offer the file's own columns of numbers. Two wide files stacked stay wide. Rate's sentence, and the counts
