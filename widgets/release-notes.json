@@ -418,12 +418,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.56.1",
-   "released": "2026-12-08",
+   "version": "0.57.0",
+   "released": "2026-12-09",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A layer given a label column is named by that column alone: the few marks a map names after their records no longer name it a second time, a few pixels off."
+     "kind": "added",
+     "description": "Configure… → Polygons → Colours for a value: a polygon layer carrying a value is shaded in yellow to blue (YlGnBu, the default), yellow to red (YlOrRd) or viridis, on the figure, its key and the interactive map."
     }
    ],
    "breaking": false,

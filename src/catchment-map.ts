@@ -338,7 +338,7 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
     if(!hiddenPort('country-outline')){country.addTo(map);all.addLayer(country);}
     place('country-outline','Country outline',country);
   }
-  const shading=polygonShading(options.classifyOver??p.features);
+  const shading=polygonShading(options.classifyOver??p.features,p.ramp);
   if(layers.boundary){
     // Canvas for the same reason the streets use it: a published boundary can be tens of
     // thousands of vertices, and an SVG path that long is seconds of paint on every redraw.

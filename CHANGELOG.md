@@ -13,6 +13,9 @@ shown in a local build is not a claim that it has been published.
   only, the SQL query that makes the same table in SQLite from their input. Where plain SQL would give another answer,
   such as an empty cell, the query is written to match the step and says why (Select rows 0.9.0, Total within groups
   0.12.0).
+- **Colours for a value on a map.** A polygon layer shaded by a value, such as ground temperature by municipality, can be
+  drawn in yellow to blue, yellow to red or viridis, chosen in the Map's dialog, on the figure, its key and the
+  interactive map (Map 0.57.0).
 
 ## 0.222.0 — 2026-12-09
 

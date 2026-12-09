@@ -110,7 +110,14 @@ export async function runChartOutput(ctx:StepContext<'chart_output'>):Promise<un
       +'summarised polygon layer \u2014 and nothing is connected to it.');
 }
 
+/** THE COLOURS A VALUE IS SHADED IN (2026-12-09): the Map's choice put on the polygon layer it draws, a copy, since the
+ *  run's polygons may feed other outputs. Every renderer and the key read it from there. */
 export async function runMapOutput(ctx:StepContext<'map_output'>):Promise<unknown>{
+  const value=await drawMap(ctx),ramp=ctx.node.params.polygonRamp;
+  const v=value as {polygons?:import('./catchments.js').Polygons}|undefined;
+  return ramp&&v?.polygons?{...v,polygons:{...v.polygons,ramp}}:value;
+}
+async function drawMap(ctx:StepContext<'map_output'>):Promise<unknown>{
   const {inputs,node,pointInputs,receipts,runId,values,workflow}=ctx;
   let value:unknown;
   const mode=drawnMode(node,workflow.edges);

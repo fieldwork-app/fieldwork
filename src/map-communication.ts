@@ -26,11 +26,11 @@ export interface MapPresentation {title:string; subtitle:string; sourceNote:stri
 /** The key a value-classed polygon layer deserves: one entry per class, labelled by the values
  *  that bound it, drawn from the same classification the figure colours with. Null when nothing
  *  carries a value, which is every catchment figure. */
-function classedItems(polygons:{valueName?:string;features:{value?:number;category?:string;frames?:Record<string,number|null>;ring?:boolean|'secondary'}[]}):{label:string;color:string;hollow?:boolean}[]|null{
+function classedItems(polygons:{valueName?:string;ramp?:import('./presentation.js').SequentialRamp;features:{value?:number;category?:string;frames?:Record<string,number|null>;ring?:boolean|'secondary'}[]}):{label:string;color:string;hollow?:boolean}[]|null{
   // A CATEGORY OUTRANKS A VALUE, as it does in the figure. A joined layer that a ruleset then
   // classified carries both, and until 2026-11-02 this keyed Nigeria's priority map by zero-dose
   // ranges over polygons shaded by rule class.
-  const {grouped,classed}=polygonShading(polygons.features);
+  const {grouped,classed}=polygonShading(polygons.features,polygons.ramp);
   // A CLASS DRAWN ONLY AS RINGS is keyed as a ring, and a ring among filled ones beside them: the rule both maps share.
   if(grouped)return groupedKey(polygons.features);
   if(!classed)return null;

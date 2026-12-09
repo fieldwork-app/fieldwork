@@ -78,7 +78,17 @@ export const FIGURE_PALETTE=[
 export const ORDERED_PALETTE=['#ffffcc','#a1dab4','#41b6c4','#2c7fb8','#253494'] as const;
 /** `n` steps of the ordered palette, darkest last. Beyond its length the tail repeats the darkest
  *  class, which the legend states: a sequence a reader cannot rank is worse than a shared step. */
-export function orderedSteps(n:number):string[]{
+/** THE COLOURS A VALUE MAY BE SHADED IN (2026-12-09), chosen on the Map: the practitioner, on the Brazil example, *"does
+ *  not offer options for color hue for example YlOrRd for ground temperature"*. Five classes each, lowest first.
+ *  YlGnBu and YlOrRd are ColorBrewer's 5-class sequential schemes; viridis is matplotlib's at five even steps, from
+ *  dark to yellow, as the rasters draw it. YlGnBu stays the default, so a map nobody configured is unchanged. */
+export const SEQUENTIAL_RAMPS={YlGnBu:ORDERED_PALETTE,
+  YlOrRd:['#ffffb2','#fecc5c','#fd8d3c','#f03b20','#bd0026'],
+  viridis:['#440154','#3b528b','#21918c','#5ec962','#fde725']} as const;
+export type SequentialRamp=keyof typeof SEQUENTIAL_RAMPS;
+export const isSequentialRamp=(v:unknown):v is SequentialRamp=>typeof v==='string'&&Object.hasOwn(SEQUENTIAL_RAMPS,v);
+export function orderedSteps(n:number,ramp:SequentialRamp='YlGnBu'):string[]{
+  const ORDERED_PALETTE=SEQUENTIAL_RAMPS[ramp];
   if(n<=0)return [];
   if(n<=ORDERED_PALETTE.length){
     // Spread across the scheme rather than taking the first n, so three bands use light, middle
@@ -418,7 +428,7 @@ export interface ValueClasses {
   classOf:(value:number|null|undefined)=>number|null;
 }
 export function classifyValues(values:(number|null|undefined)[],
-  options:{method?:ClassMethod; classes?:number}={}):ValueClasses|null{
+  options:{method?:ClassMethod; classes?:number; ramp?:SequentialRamp}={}):ValueClasses|null{
   const method=options.method??'quantile';
   const present=values.filter((v):v is number=>typeof v==='number'&&Number.isFinite(v)).sort((a,b)=>a-b);
   if(!present.length)return null;
@@ -433,7 +443,7 @@ export function classifyValues(values:(number|null|undefined)[],
   // A BREAK REPEATED IS ONE BREAK. Nine of Germany's 16 Länder have no case in Salmonella's study, so two quantile
   // positions fell on 0 and the key printed "0.00 to 0.00" over an empty class (2026-11-15). Fewer classes, none empty.
   const breaks=cut.filter((b,i)=>i===0||b!==cut[i-1]);
-  const colours=orderedSteps(breaks.length);
+  const colours=orderedSteps(breaks.length,options.ramp);
   const classOf=(value:number|null|undefined)=>{
     if(typeof value!=='number'||!Number.isFinite(value))return null;
     for(let i=0;i<breaks.length;i++)if(value<=breaks[i])return i;
@@ -523,11 +533,11 @@ export const shadedValues=(features:readonly {id?:string;value?:number|null;fram
 };
 
 export function polygonShading(features:readonly {id?:string;value?:number|null;category?:string|null;
-  frames?:Record<string,number|null>}[]){
+  frames?:Record<string,number|null>}[],ramp?:SequentialRamp){
   const grouped=classifyCategories(features.map(f=>f.category));
   // A LAYER WITH FRAMES IS CLASSED OVER EVERY FRAME, so the figure, its key and every frame of the
   // interactive map share one set of breaks (experiment 168), and over each unit once, not each part.
-  return {grouped,classed:grouped?null:classifyValues(shadedValues(features))};
+  return {grouped,classed:grouped?null:classifyValues(shadedValues(features),{ramp})};
 }
 
 /** THE RINGS' COLOURS (2026-11-15, the practitioner: "Make the rings red border so it contrasts against black and white

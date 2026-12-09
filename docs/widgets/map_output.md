@@ -196,6 +196,10 @@ merged, so no class is empty: Salmonella's 16 Länder, nine of them with no case
 classes, 0, 1, 2 to 5 and 6 to 11, and the key says the tied values were kept in one class. Those classes do not hold
 about equal numbers of places.
 
+**The colours are chosen in Configure… → Polygons → Colours for a value**: yellow to blue (YlGnBu), yellow to red
+(YlOrRd) or viridis. The lowest class is the lightest, except in viridis, which runs from dark to yellow. The figure,
+its key and the interactive map use the colours chosen.
+
 **The key has its own band under the map**, as tall as it needs, so a basemap never runs under the class labels.
 
 **Whole numbers are keyed as whole numbers.** Where every value is a whole number, such as a count of cases, each
@@ -370,6 +374,12 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-09 · Colours for a value (0.57.0)
+
+On the Brazil dengue example's map of ground temperature, the polygons could be shaded only in yellow to blue; the
+rasters already offered yellow to red and viridis. **Configure… → Polygons → Colours for a value** now offers yellow
+to blue, yellow to red and viridis, on the figure, its key and the interactive map. Left alone, yellow to blue.
 
 ### 2026-12-08 · One label per mark (0.56.1)
 

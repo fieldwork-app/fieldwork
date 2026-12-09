@@ -171,7 +171,7 @@ export function polygonSvg(p:Polygons,esc:Escape,area?:Boundary|null,
     const project=framed.project,height=framed.height+(over?.withKey===false?0:keyBand(p.features));
     // SHADED BY COUNT (2026-11-26, PR 6's review): one blue for every cell said only that a cell was released. A cell
     // carries its count as its value, classed as every classed layer is; a layer saved before then keeps the one blue.
-    const {classed}=polygonShading(p.features);
+    const {classed}=polygonShading(p.features,p.ramp);
     const fill=(f:Polygons['features'][number])=>classed&&typeof f.value==='number'?classed.colours[classed.classOf(f.value)??0]!:'#3686a8';
     return `<rect width="850" height="${height}" fill="#f7faf8"/>`+lineLayersSvg(over?.lines??[],project,over?.markScale??1,over?.lineArrows)+p.features.map(f=>`<path data-hex-cell="${esc(f.id)}" d="M${(f.geometry.type==='Polygon'?f.geometry.coordinates[0]:f.geometry.coordinates[0][0]).map(c=>project(c).join(',')).join('L')}Z" fill="${fill(f)}" fill-opacity="${classed?'.78':'.25'}" stroke="#19617c" stroke-width="1"><title>${esc(f.id)} · ${f.count} locations</title></path>`).join('')
       +(over?.withKey===false?'':classed?plotKey({...p,sites:[],layerName:'H3 cells, sparse cells omitted'},classed,esc,null,height)
@@ -195,7 +195,7 @@ export function polygonSvg(p:Polygons,esc:Escape,area?:Boundary|null,
   // AS WELL as the supplying company, so that rule drew the wrong figure for the one case the
   // feature was built for. The protection is real and belongs upstream: a category exists only
   // when it was asked for, so nothing can become categorical by accident.
-  const {grouped,classed}=polygonShading(p.features);
+  const {grouped,classed}=polygonShading(p.features,p.ramp);
   // ORDERED WHERE THERE IS AN ORDER. Bands carry `minutes` and rank; named regions do not, and
   // YlGnBu's whole design is a lightness ramp a reader is meant to rank. Tidal and non-tidal
   // drawn in two steps of it assert a sequence the categories do not have.
@@ -400,7 +400,7 @@ export function polygonPanelsSvg(p:Polygons,panels:readonly MapPanel[],grid:Pane
   for(const f of drawn)for(const ring of f.geometry.type==='Polygon'?f.geometry.coordinates:f.geometry.coordinates.flat())
     for(const c of ring){if(c[0]<west)west=c[0];if(c[0]>east)east=c[0];if(c[1]<south)south=c[1];if(c[1]>north)north=c[1];}
   // ONE CLASSIFICATION OVER EVERY PANEL'S VALUES: the hard stop of the panels' design.
-  const {grouped,classed}=polygonShading(drawn);
+  const {grouped,classed}=polygonShading(drawn,p.ramp);
   // AN ISOCHRONE'S BANDS, where a layer carries minutes and no value (0.215): in the isochrone plot's colours, the longest
   // drawn first so the shorter cover it, and opaque, so each band shows the colour the key gives it rather than a blend
   // of the bands under it. Its sites are drawn in every panel, once each, as the plot draws them.
