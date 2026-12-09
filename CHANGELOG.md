@@ -3,7 +3,7 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.221.0 — In development
+## 0.221.0 — 2026-12-08
 
 - **Fixes from the review of 0.221.** An Excel time of day or duration is read as a time, not a date in 1899, and a
   formatted empty cell far below a table no longer stops the read, nor one far to its right adds empty columns. A range ending on a day keeps that day's dates and
