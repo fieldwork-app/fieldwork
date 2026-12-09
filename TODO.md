@@ -712,7 +712,8 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
    measles at Hagelloch, each parameter recorded by a person from an included work (*"A person, by hand"*), then the
    declared measles model of [220](docs/experiments/220-a-disease-model-configured-from-its-evidence.md) configured from
    those records. The record's fields as proposed in [232](docs/experiments/232-terms-looked-up-and-appraised.md)'s
-   "Concepts, NLP and parameters from literature". Experiment 236.
+   "Concepts, NLP and parameters from literature". [Experiment 236](docs/experiments/236-parameters-recorded-from-literature.md),
+   written 2026-12-08, asked; the Bundibugyo projections' supplement (220, 2026-12-08) is a parameter source once found.
 2. **Spatial autocorrelation** (*"can spatial autocorrelation be applied to these types of data?"*, then *"Yes to
    autocorrelation queueing"*): global Moran's I and local clusters over polygons, with the neighbours' rule stated. The
    worked case is Rio de Janeiro's: whether ground temperature, once height is accounted for, is still clustered along

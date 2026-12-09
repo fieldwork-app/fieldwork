@@ -434,6 +434,34 @@ What it would ask of the declaration: agents that are teams, not people; a cost 
 hold children and are visited or not; and the outcome a coverage map by day, which a disease model then takes as its
 susceptibles. A district is tens of thousands of houses and a few dozen teams, which fits a browser tab.
 
+## A branching process for Bundibugyo Ebola, read 2026-12-08
+
+Brought by the practitioner, 2026-12-08: *"This might be helpful for our disease models examples"*. Read from the
+article page only: Mooring EQ, Koval WT, Routledge I, et al. Modeled Scenario Projections for the Ebola Disease Outbreak
+Caused by Bundibugyo Virus, 2026. MMWR 2026;75(22):285–289,
+[doi:10.15585/mmwr.mm7522e1](https://doi.org/10.15585/mmwr.mm7522e1) ([open copy](https://pmc.ncbi.nlm.nih.gov/articles/PMC13257927/)).
+MMWR material is public domain.
+
+| | As the article states it |
+| --- | --- |
+| Question | Plausible outbreak sizes over three months, to 22 August 2026, at different levels of isolation, given that the deaths by 24 May 2026 and the date of spillover are uncertain |
+| Model | A stochastic branching process from one spillover case, in Rust, with calibration in Python; adapted from the model used for the 2025 Marburg outbreak in Ethiopia. Not spatial |
+| Calibration | Rejection: 500 runs kept for each assumed death count, 50, 100 or 200 by 24 May, with a first death by 24 April. Median R0 2.51 (interquartile 2.27–2.82) with 50 deaths |
+| Scenarios | 20, 50, 70 or 95% of symptomatic cases isolated from 24 May, after 2 days on average; isolated cases transmit no further |
+| A result | With 50 deaths: at 20% isolation, 85% of runs reach 10,000 cases; at 70%, 94% stay below 10,000 |
+| Limitations, theirs | The true death count is unknown; Ebola's R0 varies widely; behaviour change, immunity after infection and relapse are not modelled |
+| Code and data | No repository named. Deaths from the DR Congo's situation reports |
+
+**The parameters were not reached.** The intervals from infection to onset, onset to death and onset to recovery, and
+the range R0 was drawn from, are in a supplement. Both the article and CDC's MMWR page link it to CDC Stacks record
+256552, which the practitioner found to be a Legionnaires' disease paper. The link is wrong; the supplement was not
+found. CDC Stacks refused scripted requests, and I did not try to get around that.
+
+What it offers here: a published model, calibrated by keeping the runs that match an observed count, that a trainee
+could set beside a model declared with its evidence, as above. It is a different model from the agent-based one declared
+above: no people, households or networks, only generations of cases. Recording its parameters, once the supplement is
+found, is a case for [236](236-parameters-recorded-from-literature.md).
+
 ## Open questions
 
 - Reading the Gaborone model and its notebooks, under digitaltwin-aas. The practitioner, 2026-11-17: *"Yes you can
@@ -448,6 +476,9 @@ susceptibles. A district is tens of thousands of houses and a few dozen teams, w
   in the browser), or the notebooks calling Fieldwork's own kernel in WebAssembly, one engine behind two interfaces with
   Starsim as the outside reference for both. Either way calibration and the heavy data preparation would ship done.
   That experiment would begin with a spike: does Starsim load in JupyterLite, and can Pyodide call the kernel.
+- **A branching process beside the agent-based model** (2026-12-08, from the Bundibugyo projections above): whether
+  Fieldwork declares one as a second kind of model, or a trainee compares the agent-based model with a published one.
+  Not decided; the parameters it would need are not yet read.
 
 ## What it commits to, written before the result
 
