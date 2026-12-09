@@ -70,13 +70,12 @@
   {
    "nodeType": "append_rows",
    "exampleUses": [
-    "brazil-dengue-rj-2024",
     "drc-street-networks",
     "population-models-census",
     "salmonella-germany-2021",
     "snow-geoprivacy"
    ],
-   "exampleUseCount": 5,
+   "exampleUseCount": 4,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],

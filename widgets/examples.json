@@ -533,7 +533,6 @@
       },
       "notYet": "Vegetation (NDVI, EVI), rainfall and humidity in the models, and errors allowing for week-to-week correlation.",
       "uses": [
-        "append_rows",
         "case_series",
         "chart_output",
         "find_satellite_products",

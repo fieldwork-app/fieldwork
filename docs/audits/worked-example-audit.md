@@ -79,9 +79,9 @@ evidence about that example.
 | `relate_table` | 11 | brazil-dengue-rj-2024, charts-from-the-worked-examples, hagelloch-chains, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, south-london-1854 |
 | `case_series` | 9 | brazil-dengue-rj-2024, charts-from-the-worked-examples, hagelloch, hagelloch-people, mers-korea-2015, oswego-1940, sierra-leone-measles, snow-curve, syndromic-surveillance-2026 |
 | `join_table_to_area` | 8 | brazil-dengue-rj-2024, charts-from-the-worked-examples, nigeria-immunization-2024, open-access-epi-journals-2026, population-models-census, salmonella-germany-2021, sierra-leone-measles, south-london-1854 |
-| `append_rows` | 5 | brazil-dengue-rj-2024, drc-street-networks, population-models-census, salmonella-germany-2021, snow-geoprivacy |
 | `regression` | 5 | brazil-dengue-rj-2024, charts-from-the-worked-examples, london-ozone-2002-2006, nyc-asthma-ozone-2016-2025, salmonella-germany-2021 |
 | `two_by_two` | 5 | los-angeles-endometrial-1976, mers-korea-2015, oswego-1940, salmonella-germany-2021, south-london-1854 |
+| `append_rows` | 4 | drc-street-networks, population-models-census, salmonella-germany-2021, snow-geoprivacy |
 | `measure_distance` | 4 | charts-from-the-worked-examples, drc-street-networks, sea-level-rise-philippines, snow-geoprivacy |
 | `polygon_input` | 4 | charts-from-the-worked-examples, nigeria-immunization-2024, salmonella-germany-2021, south-london-1854 |
 | `rate` | 4 | brazil-dengue-rj-2024, charts-from-the-worked-examples, sierra-leone-measles, south-london-1854 |
@@ -271,7 +271,7 @@ be read, selected and named inside the application, and claim B would hold for t
 - `urn:fieldwork:example:salmonella-germany-2021` declares 12 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:nyc-asthma-ozone-2016-2025` declares 13 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:london-ozone-2002-2006` declares 3 node types. Its inputs are files in its own repository.
-- `urn:fieldwork:example:brazil-dengue-rj-2024` declares 17 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:brazil-dengue-rj-2024` declares 16 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:workflows-rulesets` declares 7 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:sierra-leone-measles` declares 13 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:sea-level-rise-philippines` declares 12 node types. Its inputs are files in its own repository.
