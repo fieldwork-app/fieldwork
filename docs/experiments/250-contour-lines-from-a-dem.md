@@ -2,7 +2,7 @@
 
 _Created 2026-12-09 · Updated 2026-12-09_
 
-**Status:** built 2026-12-09 for the 0.223 batch (Raster input 0.18.0, Contour lines 0.1.0, Map 0.58.0); lab check 66 in [validation-lab PR #13](https://github.com/digital-twin-ph/validation-lab/pull/13); run in Chromium on a made-up DEM, and live in Node over five states. The sections up to *Closes when* were written before anything was built. The practitioner, 2026-12-09:
+**Status:** tried. Built 2026-12-09 for the 0.223 batch (Raster input 0.18.0, Contour lines 0.1.0, Map 0.58.0); lab check 66 in [validation-lab PR #13](https://github.com/digital-twin-ph/validation-lab/pull/13); run in Chromium on a made-up DEM, and live in Node over five states. The sections up to *Closes when* were written before anything was built. The practitioner, 2026-12-09:
 *"Can we add elevation contour lines using MapLibre-contour and our DEM tiles?"*, then, told what that library needs and
 what it would draw, *"As an experiment and batch in TODO for this batch"*.
 
@@ -194,3 +194,49 @@ the default 45 m is half a Copernicus cell and one and a half NASADEM cells, and
 - Contours drawn over the DEM raster itself on Map (both layers together) were not tried.
 - The vertical datum of each DEM (the geoid its heights are measured from) was not read from the products' own
   documentation, and the step does not state it. Two DEMs on different geoids give lines a few metres apart.
+
+## Beyond elevation (2026-12-09)
+
+The practitioner asked whether inputs other than a DEM give contour lines (*"I can imagine GeoJSON, GeoPackage"*),
+and why Raster input cannot give them itself, and passed on Gemini's list of uses, recorded here as given, in short:
+any continuous surface z(x, y) can be drawn as contour lines, and contours over a choropleth add a second continuous
+variable without a second colour ramp.
+
+- **Environment and climate:** temperature (isotherms, including MODIS ground temperature), rainfall (isohyets),
+  humidity and soil moisture, modelled air pollution (ozone, PM2.5, NO₂, smoke), bathymetry (isobaths), groundwater
+  and flood depth, salinity, pressure, wind speed, slope, solar radiation.
+- **Epidemiology, access and population:** travel time to a facility (isochrones over a friction surface); kernel
+  density around case locations (50% and 90% contours); geostatistical prevalence or incidence surfaces; exceedance
+  probability (where P(prevalence > 10%) ≥ 0.8); vector suitability from a species distribution model; smoothed
+  population density; distance to water or roads; exposure plumes.
+- **Its caution:** contour only a continuous or explicitly smoothed surface. Contouring a rate per municipality from
+  its centroids draws a smooth gradient across borders that the aggregated data never observed.
+
+### What Fieldwork can contour today
+
+Contour lines takes a raster, and only two steps give one: Raster input and Clip raster.
+
+| Surface | Reaches Contour lines? | Why |
+| --- | --- | --- |
+| Copernicus DEM, NASADEM | Yes | satellite files on a geographic grid |
+| Any GeoTIFF the practitioner holds (a rainfall grid, WorldPop, a prevalence surface made elsewhere) | Yes | Raster input reads the file |
+| MODIS ground temperature and vegetation | **No** | Raster input reads satellite files on a geographic grid only; MODIS is on its sinusoidal grid. Sample a raster reads them, but only into values per place |
+| Sentinel-5P NO₂ | **No** | swath files, not a grid |
+| Travel time over ground | **No** | it writes minutes onto points, not a raster |
+| Kernel density, or a surface interpolated from points | **No** | no step makes either |
+| GeoJSON or GeoPackage | Not by tracing | they hold features, not a surface (below) |
+
+**GeoJSON and GeoPackage.** A vector file can hold contour lines already drawn, as published topographic layers
+do: Line layer reads them from GeoJSON, GPX or KML, not yet from a GeoPackage, and draws them as plain lines, without
+heights in the key. Points with a measured value (rain gauges, air monitors) give contours only after a surface is
+interpolated from them, a step Fieldwork does not have. Polygons with a value are the case the caution above is about.
+
+**Why a step of its own, not part of Raster input.** Raster input is a source: it reads. Tracing is an operation on
+any raster, so as a step it serves every raster a workflow makes, Clip raster's today and a travel-time or density
+surface if one is built, where a setting inside Raster input would serve only what was read. The cost is one more
+step to wire.
+
+### Not established
+
+None of the surfaces above other than the two DEMs has been contoured in Fieldwork; whether the 45 m default suits a
+1 km temperature grid was not measured.

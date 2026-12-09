@@ -6,10 +6,10 @@
   "none": "Nothing to recompute: an input, a presentation, or a rule node whose conclusions are the reasoner's. `reason` says which.",
   "blocked": "Would owe a check, and cannot have a meaningful one yet. `reason` names the obstacle."
  },
- "measuredAt": "2026-12-08",
+ "measuredAt": "2026-12-09",
  "counts": {
-  "widgets": 60,
-  "covered": 36,
+  "widgets": 61,
+  "covered": 37,
   "awaiting": 10,
   "none": 13,
   "blocked": 1
@@ -77,6 +77,12 @@
    "nodeType": "clip_raster",
    "expectation": "parity",
    "check": "02-clip"
+  },
+  {
+   "nodeType": "contour_lines",
+   "expectation": "parity",
+   "check": null,
+   "computes": "Traces lines of equal value through a raster by marching squares between cell centres: each crossing by linear interpolation along the edge, a cell at the level counted above it, a saddle settled by the mean of its four cells, a cell without a value breaking the line; then smooths and simplifies each line. scikit-image's find_contours recomputes the tracing; lab check 66 compares them (validation-lab PR #13, open)."
   },
   {
    "nodeType": "deduplicate_records",
@@ -354,7 +360,7 @@
   {
    "nodeType": "spatial_autocorrelation",
    "expectation": "parity",
-   "check": null,
+   "check": "63-spatial-autocorrelation",
    "computes": "Finds each area's neighbours by queen contiguity, an island given its nearest; Moran's I over the layer and Anselin's local Moran for each area with rows standardised, a rate standardised by Assunção and Reis first, p-values from shuffles. libpysal's Queen and attach_islands and esda's Moran, Moran_Local and Moran_Rate recompute all of it; a lab check is to compare them."
   }
  ]

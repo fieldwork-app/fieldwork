@@ -2,7 +2,7 @@
 
 _Created 2026-12-09 · Updated 2026-12-09_
 
-**Status:** answered 2026-12-09; the smaller step first (question 6) is being built. Written before anything is built. The practitioner, 2026-12-09: *"Is it possible to actually produce
+**Status:** asked; answered 2026-12-09; the smaller step first (question 6) is being built. Written before anything is built. The practitioner, 2026-12-09: *"Is it possible to actually produce
 a table from another by SQL query?"*, then, told what it would meet: *"Yes as an experiment"*.
 
 ## The question

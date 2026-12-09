@@ -49,7 +49,7 @@
   "example only": 8,
   "parity only": 10,
   "example, lab not applicable": 11,
-  "example+parity": 26,
+  "example+parity": 27,
   "neither applies": 2
  },
  "compositionsUsedByNoExample": [
@@ -214,6 +214,17 @@
    "labOwed": false,
    "fieldUse": [],
    "rung": "parity only"
+  },
+  {
+   "nodeType": "contour_lines",
+   "exampleUses": [
+    "brazil-dengue-rj-2024"
+   ],
+   "exampleUseCount": 1,
+   "lab": "awaiting",
+   "labOwed": true,
+   "fieldUse": [],
+   "rung": "example only"
   },
   {
    "nodeType": "deduplicate_records",
@@ -552,10 +563,11 @@
   {
    "nodeType": "raster_input",
    "exampleUses": [
+    "brazil-dengue-rj-2024",
     "population-models-census",
     "sea-level-rise-philippines"
    ],
-   "exampleUseCount": 2,
+   "exampleUseCount": 3,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -716,10 +728,10 @@
     "brazil-dengue-rj-2024"
    ],
    "exampleUseCount": 1,
-   "lab": "awaiting",
-   "labOwed": true,
+   "lab": "parity",
+   "labOwed": false,
    "fieldUse": [],
-   "rung": "example only"
+   "rung": "example+parity"
   },
   {
    "nodeType": "study_area",
