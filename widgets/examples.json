@@ -518,14 +518,14 @@
       "id": "urn:fieldwork:example:brazil-dengue-rj-2024",
       "title": "Dengue in Rio de Janeiro state, Brazil, 2024",
       "repository": "https://github.com/digital-twin-ph/example-2024-brazil-dengue",
-      "commit": "81012718472ada581e669090577cd4d574592d00",
+      "commit": "b627c9dcdb8ba1cc880d3f92ec638e6abdbaa035",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2024-brazil-dengue",
       "licence": {
         "data": "CC-BY-4.0",
         "source": "Sánchez-Marqués and Sánchez, DATASET_MULTIMODAL_V8, Zenodo, doi:10.5281/zenodo.22029053; counts from InfoDengue; boundaries from geoBoundaries (IBGE), CC BY 3.0 IGO",
         "note": "Stated on the Zenodo record and by geoBoundaries. Attribution is in NOTICE.txt."
       },
-      "description": "Weekly notified dengue cases in the 92 municipalities of Rio de Janeiro state during Brazil's largest epidemic on record: the state's epidemic curve, notified cases per 100,000 residents by municipality on a map, and MODIS land surface temperature over each municipality for every 8-day period of 2024. A fourth workflow sets weekly cases beside the temperature 0 to 8 weeks earlier, in Poisson models drawn as a lag-response plot, with two leads as a falsification test. A fifth workflow widens it to 2010–2025, comparing weeks within a municipality, month and year and adjusting for rainfall. The temperature workflow maps the ground through 2024, period by period, and each municipality's median, and draws every row four ways; a sixth sets each municipality's height, from Copernicus DEM, beside its median ground temperature.",
+      "description": "Weekly notified dengue cases in the 92 municipalities of Rio de Janeiro state during Brazil's largest epidemic on record: the state's epidemic curve, notified cases per 100,000 residents by municipality on a map, and MODIS land surface temperature over each municipality for every 8-day period of 2024. A fourth workflow sets weekly cases beside the temperature 0 to 8 weeks earlier, in Poisson models drawn as a lag-response plot, with two leads as a falsification test. A fifth workflow widens it to 2010–2025, comparing weeks within a municipality, month and year and adjusting for rainfall. The temperature workflow maps the ground through 2024, period by period, and each municipality's median, and draws every row four ways; a sixth sets each municipality's height, from Copernicus DEM, beside its median ground temperature. A seventh asks whether neighbouring municipalities are alike: in ground temperature, in what height leaves of it, and in dengue per person, each rate standardised first.",
       "carries": {
         "workflow": true,
         "data": true,
