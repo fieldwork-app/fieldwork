@@ -2,7 +2,7 @@
 
 _Created 2026-12-09 · Updated 2026-12-09_
 
-**Status:** proposed 2026-12-09, for the 0.223 batch. Written before anything is built. The practitioner, 2026-12-09:
+**Status:** answered 2026-12-09, for the 0.223 batch; to be built after Relate's dialog. Written before anything is built. The practitioner, 2026-12-09:
 *"Can we add elevation contour lines using MapLibre-contour and our DEM tiles?"*, then, told what that library needs and
 what it would draw, *"As an experiment and batch in TODO for this batch"*.
 
@@ -67,6 +67,23 @@ in the raster's unit. Map draws them as any line layer.
    Height in the popup and the key first, labels later, or both now.
 4. **How many lines.** No cap is set (a rule: no limit without a decision). Measure the count and the drawing time for
    Rio de Janeiro state at 50 m and 100 m, and record them.
+
+## Answered 2026-12-09
+
+The practitioner, recorded as said: *"For questions: 1 - let's so b assuming this works for DEM tiles in general. For 2 -
+whichever results in smaller smoother line. For 3 - labels now. For 4 - let's compare different sized ADM1 units,
+number might differ by different variables."*
+
+1. **A step that reads satellite files into a raster**, then Contour lines over that raster. It is to work for DEM
+   tiles in general, not Copernicus alone: to be checked on a second DEM product in the catalog, and what it does not
+   read said.
+2. **Whichever gives the smaller, smoother line.** Measured, not chosen: the traced lines, Douglas-Peucker at a stated
+   tolerance, and a smoothing (such as Chaikin's) after it, compared by vertex count and by how far each strays from
+   the traced line, and the choice recorded with its numbers.
+3. **Height labels on the lines now**, on the figure and the interactive map.
+4. **The count measured over first-level units of different sizes**, not one state: the number of lines, vertices and
+   the drawing time, against the unit's area, its relief, the DEM's cell size and the interval, since the count
+   differs by each. Recorded as found; no cap.
 
 ## Closes when
 

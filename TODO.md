@@ -750,8 +750,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      5. **[250](docs/experiments/250-contour-lines-from-a-dem.md), contour lines from a DEM**, added 2026-12-09 (the
         practitioner: *"As an experiment and batch in TODO for this batch"*). A step, raster in, lines out, each line
         with its height; Map draws them on the figure and the interactive map; a lab check against GDAL's
-        `gdal_contour`. maplibre-contour's tiles and MapLibre-only drawing do not fit; its method is used. Four
-        questions first, the DEM's route in among them.
+        `gdal_contour`. maplibre-contour's tiles and MapLibre-only drawing do not fit; its method is used. **Answered
+        2026-12-09:** a step that reads satellite files into a raster first, for DEM tiles in general; whichever gives
+        the smaller, smoother line, measured; height labels now; the count measured over first-level units of
+        different sizes.
      - **Brazil, 2026-12-09:** dengue per person against its neighbours added to the seventh workflow (the practitioner,
        on Gemini's suggestion), Spatial autocorrelation's rate mode in a worked example for the first time: Moran's I
        0.376, p ≤ 0.001. Its map's key overlaps its caption, and "not distinguishable from chance" is drawn in a strong
