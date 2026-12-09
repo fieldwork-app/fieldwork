@@ -742,8 +742,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         (docs/research/drug-resistance-sources-checked-2026-12-09.md): none gives a mutation, a place below the country
         and a denominator together. **[249](docs/experiments/249-hiv-and-tb-drug-resistance-by-place.md)** proposes
         South Africa: HIV pretreatment resistance by province (Steegen 2016, Table 1) and Western Cape rifampicin
-        resistance by clinic (McIntosh 2018, Dryad, CC0, downloaded 2026-12-09 on the practitioner's yes). Its five
-        questions wait on the practitioner.
+        resistance by clinic (McIntosh 2018, Dryad, CC0, downloaded 2026-12-09 on the practitioner's yes). **Answered
+        2026-12-09:** two examples; the paper's S3 Text downloaded (resistance by line probe assay or culture DST);
+        subdistricts where there are any (geoBoundaries' local municipalities, to be checked); no pooling across
+        provinces; small provinces drawn with their intervals.
      - **Map 0.57.0, from the practitioner on the Brazil example, 2026-12-09:** colours for a value (YlGnBu, YlOrRd,
        viridis) chosen in Configure… for a polygon layer. Built.
      4. **Relate's dialog** lists a column a step before it makes (Brazil's `pop`) before the workflow has run. **Built

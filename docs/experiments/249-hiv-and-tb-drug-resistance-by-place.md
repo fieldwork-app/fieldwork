@@ -2,8 +2,7 @@
 
 _Created 2026-12-09 · Updated 2026-12-09_
 
-**Status:** proposed 2026-12-09. Written before anything is built. The data are chosen and one file is downloaded; the
-worked example's questions and its repository wait on the practitioner. The practitioner, 2026-12-09: *"drug resistance
+**Status:** answered 2026-12-09. Written before anything is built. Two examples, the data chosen and downloaded. The practitioner, 2026-12-09: *"drug resistance
 focusing on HIV and TB, also for genomic epi worked example"*, then *"Yes to downloads"*.
 
 ## The question
@@ -72,6 +71,23 @@ Neither source places a mutation-level call below the country. Two routes, both 
 4. **Pooling provinces:** whether Pool estimates across studies is fit for provinces of one survey, or the example
    stops at the intervals.
 5. **Small provinces:** Northern Cape's 1 sequence is drawn as what it is, with its interval, never left off.
+
+## Answered 2026-12-09
+
+The practitioner, recorded as said: *"For 1 - 2 examples. For 2 - yes to download. For 3- if we have subdistrict data
+better. For 4 no pooling as it's not a study, unless it is. For 5 yes let's try that."*
+
+1. **Two examples:** HIV by province, and TB in the Western Cape.
+2. **The S3 Text, downloaded:** rifampicin resistance is from MTBDRplus or culture DST, not Xpert; an episode with a
+   resistant result at any time is a resistant episode. It does not name the file's columns, so 1 as resistant is
+   still a reading of the column, said as one; and what a row is (222,748 rows against 222,735 people and 231,844
+   episodes) is reported, not reconciled.
+3. **Subdistricts where there are any.** geoBoundaries' third level for South Africa is its 213 local municipalities
+   (2020, CC BY 3.0 IGO, OCHA ROSEA and the Municipal Demarcation Board). The Western Cape's City of Cape Town and 24
+   local municipalities would be the paper's 25 subdistricts: a reading, to be checked against the layer when the
+   example is built, and the boundaries' year (2020) against the data's (2008–2013).
+4. **No pooling across provinces**: a province of one survey is not a study. Pooling only where the rows are studies.
+5. **Small provinces drawn as they are**, each with its interval, none left off.
 
 ## Closes when
 
