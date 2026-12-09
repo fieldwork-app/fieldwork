@@ -59,6 +59,74 @@ to compute, stated before they choose. A SQL step leaves that to whoever writes 
 - **Teaching:** SQL is a skill an epidemiologist uses outside Fieldwork too, and a trainee can learn it here, on their
   own data.
 
+## Visual query constructor options (Gemini suggestions, 2026-12-09)
+
+Examined against Fieldwork's constraints (React 19 + TypeScript, browser-only/offline, Apache-2.0 license, custom
+accessible dialogs checked by `@axe-core/playwright`, wide tables exposed as one row per record, and guardrails against
+the silent SQLite/DuckDB differences in [SQLite and DuckDB: the SQL each one runs](../audits/sqlite-and-duckdb-sql.md)):
+
+**What exists open-source today.** There is no drop-in, maintained open-source React library for full visual SQL
+(`SELECT`, `JOIN`, `GROUP BY`, `HAVING`, window functions) that fits Fieldwork cleanly:
+
+- **`react-querybuilder` (MIT):** Mature, accessible, unstyled, with SQL export/parse, but limited to `WHERE`/`HAVING`
+  condition trees — overlapping *Select rows* and *Apply ruleset* without covering projections, joins, or summaries.
+- **`@react-awesome-query-builder/ui` (MIT):** Same `WHERE`-only scope and coupled to heavy UI kits (AntD/MUI).
+- **Standalone canvas demos** (`nodesql`, `visual-query-builder`, `SQLJoiner`): Not embeddable, accessible libraries;
+  commercial visual SQL builders are license-incompatible with Apache-2.0 offline distribution.
+- **Supporting pieces that do fit:** **CodeMirror 6 (`@codemirror/lang-sql`, MIT)** for a lightweight, accessible,
+  schema-aware SQL editor with autocomplete over wired tables and columns; and **`node-sql-parser` (Apache-2.0)** for
+  in-browser AST parsing (enforcing read-only `SELECT`, tracking column lineage/units, and validating queries).
+
+**Three Fieldwork-compatible paths:**
+
+1. **Option 1 — Metabase-style clause-by-clause constructor in a Fieldwork dialog.** A vertical, structured builder
+   using Fieldwork's own dialog controls rather than a diagramming canvas inside a modal:
+   - *Tables & joins:* wired input ports as named tables, with plain-language wording for unmatched rows (Experiment 146).
+   - *Keep rows (`WHERE`):* reusing *Select rows*' condition pattern (or headless condition rules).
+   - *Columns, compute & summarise (`SELECT`, `GROUP BY`, `HAVING`, window lag/running total):* automatically emitting
+     safe SQLite idioms (e.g., `1.0 * a / b` for ratios, explicit `ORDER BY … NULLS LAST`) so the builder prevents the
+     silent wrong answers measured in the engine audit.
+   - *Live SQL & Preview:* shows each clause's generated SQL alongside a live table preview on the step's rows, with a
+     one-click **"Edit as SQL"** escape hatch into CodeMirror 6.
+2. **Option 2 — Existing table steps as the visual constructor** *(directly advances Question 6 below)*. *Select rows*,
+   *Total within groups*, *Relate a column*, *Append rows*, and *Apply ruleset* already construct most of SQL visually
+   with stated statistical meaning. Showing each step's read-only SQL equivalent — plus a **"Copy into SQL step"** action
+   that opens a schema-aware CodeMirror 6 editor with clickable table/column chips — gives practitioners a direct visual
+   on-ramp without inventing a second full-SQL DSL first.
+3. **Option 3 — Embedded `@xyflow/react` mini-canvas for multi-table joins.** Technically possible with zero new UI
+   dependency since Fieldwork already ships `@xyflow/react` 12, but nesting a node graph inside a dialog on an already
+   node-graph workspace creates awkward UX compared to wiring table inputs on the main canvas and configuring clauses
+   inside the dialog.
+
+**Recommendation: Options 1 and 2 together.**
+Start with **Option 2** (read-only SQL equivalent on existing table steps + "Copy into SQL step" into CodeMirror 6) to
+deliver immediate teaching value and validate demand before adding a new builder surface. Then build **Option 1**
+(the Metabase-style clause-by-clause constructor with live table preview, SQLite pitfall guardrails, and AST validation
+via `node-sql-parser`) as the SQL step's configure dialog, compiling cleanly to editable verbatim SQL. Avoid **Option 3**
+(a nested join canvas) so the main workflow canvas remains the single spatial graph.
+
+**Checked against the code, 2026-12-09.** Most of the above holds: React 19, Apache-2.0 and `@xyflow/react` 12 are in
+`package.json`; the accessibility scan covers every Inspector and the dialogs it opens (`tests/a11y-scan.browser.mjs`);
+Relate a column from another table and Append rows already take two tables on named ports; `NULLS LAST` and
+`1.0 * a / b` were measured to work in the shipped SQLite; the licences named for react-querybuilder (which has
+`formatQuery` and `parseSQL`), `@codemirror/lang-sql` and `node-sql-parser` are as said. Corrections:
+
+1. **Not offline.** Fieldwork does not promise to work offline. Work is planned, cached and downloaded while connected.
+2. **No "headless condition rules".** Nothing in the code has that name.
+3. **The previous row exists already.** Apply ruleset reads a column's value in the previous row, within groups, in a
+   declared order, by row, day, week or month (`src/authored-rules.ts`). That is `LAG() OVER (PARTITION BY … ORDER BY …)`.
+4. **react-awesome-query-builder** does not need AntD or MUI; those are separate packages. Its `/ui` package brings
+   redux, react-redux, lodash and chroma-js, and its latest version is an alpha.
+5. **`node-sql-parser` is 92 MB unpacked**, with builds for many SQL dialects. The size of the one build a page would
+   load is not measured.
+6. **Units are not the parser's.** It lists tables and columns. Carrying units forward would be Fieldwork's code, as
+   Apply ruleset does now.
+7. **"Copy into SQL step" needs a SQL step**, which waits on questions 1 to 5. Showing each step's SQL, read only, does not.
+
+Not checked: whether the two query-builder libraries build only conditions, whether the canvas demos can be
+embedded, and the licence claim about commercial builders. CodeMirror 6 and `node-sql-parser` are not in Fieldwork;
+adding either is a download to ask for.
+
 ## What it would have to keep
 
 Each of these holds for every table step today. A SQL step that broke one would be the first that did.
