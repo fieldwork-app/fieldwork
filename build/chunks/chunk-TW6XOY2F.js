@@ -3,4 +3,4 @@ import{d as b}from"./chunk-UMQBL422.js";import{a as g,b as y,c as S}from"./chunk
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#>.
 ${`<${o}output:${t.id}:activity>`} a fw:RasterAreaTotal, prov:Activity; prov:used <${o}output:${r}>; fw:cellRule "cell centre inside or on the area; counted whole, not area-weighted"; `+(t.params.cellStatistics?`fw:cellStatisticsGiven "mean, median, population standard deviation, minimum, maximum, cells above zero and their share, of the cells with a value; and the total over the area's size on the sphere"; `:"")+`fw:areaCount "${e.areas}"^^xsd:nonNegativeInteger; fw:totalledCellCount "${e.cells}"^^xsd:nonNegativeInteger; fw:noDataCellCount "${e.noData}"^^xsd:nonNegativeInteger; fw:outsideRasterCellCount "${e.outside}"^^xsd:nonNegativeInteger; fw:areasWithoutValueCount "${e.empty}"^^xsd:nonNegativeInteger.
 `;return{nodeId:t.id,kind:"computation",facts:n,input:n,rules:"",conclusions:[],method:$(e,t.params.attribute?.trim()||"total",t.params.valueUnit,t.params.cellStatistics)}}export{C as a,N as b,U as c,E as d,$ as e,G as f};
-//# sourceMappingURL=chunk-7JTML6QT.js.map
+//# sourceMappingURL=chunk-TW6XOY2F.js.map
