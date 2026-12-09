@@ -104,7 +104,8 @@ by two sources are kept twice, since nothing else reliably says they are the sam
 ### 2026-12-08 · MeSH headings beside the free text (0.7.0)
 
 A column of MeSH headings can be chosen. PubMed and PubMed Central search each heading and those under it, Europe PMC
-searches it as a keyword, and the other sources are told they get the free text only.
+searches it as a keyword, and the other sources are told they get the free text only. Fixed before release, 2026-12-09:
+a concept with no term and no heading was said to have a MeSH heading.
 
 ### 2026-12-07 · PubMed, and an NCBI key (0.6.0)
 

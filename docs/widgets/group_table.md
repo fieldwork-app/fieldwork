@@ -120,6 +120,11 @@ The South London example: *Were deaths more common with one water supply than th
 
 ## History
 
+### 2026-12-09 · A group's value beside each record of a wide file (0.11.0)
+
+**Fixed:** on a wide file, putting each group's value beside every row split each record into one per column. Each
+column totalled now gets its group's value as a new column of the record, such as **mean of cases within region**.
+
 ### 2026-12-09 · A wide file's own columns (0.11.0)
 
 **Fixed:** on a wide file, Configure… offered the column Fieldwork makes to hold the file's column names, as a key column

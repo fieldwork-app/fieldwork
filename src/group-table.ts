@@ -232,6 +232,31 @@ function besideRows(table:DataTable,request:GroupRequest):GroupResult{
   const join=made&&grouped.table.keys.includes(made)&&!by.includes(made)?[...by,made]:by.length?by:[ALL];
   const valueOf=new Map(grouped.table.rows.map(r=>[join.map(k=>r.key[k]??'').join('\u0000'),r.value]));
   const aggregate=request.aggregate??'sum',name=besideName(aggregate,request.total||table.valueField||'value',by);
+  // A WIDE FILE GAINS COLUMNS, NOT KEYS (the review of PR #39). Its records are its subject keys; a key added to every
+  // melted row, with each of a record's columns given a different group value, split each record in as many as it has
+  // columns. Each column totalled gets its group's value as a new column of the record, "mean of cases within region".
+  if(made&&table.wide){
+    const measures=request.total?[request.total]
+      :[...new Set(table.rows.map(r=>r.key[made]??''))].filter(m=>m!=='');
+    const subject=table.wide.subjectKeys??table.keys.filter(k=>k!==made);
+    const taken=new Set(table.rows.map(r=>r.key[made]??''));
+    const added:typeof table.rows=[],seen=new Set<string>();
+    for(const row of table.rows){
+      const m=row.key[made]??'';
+      if(!measures.includes(m))continue;
+      const record=subject.map(k=>row.key[k]??'').join('\u0000')+'\u0000'+m;
+      if(seen.has(record))continue;
+      seen.add(record);
+      const column=besideName(aggregate,m,by);
+      if(taken.has(column))throw new Error(`The table already has a column "${column}".`);
+      const groupKey=[...(by.length?by:[ALL]).map(k=>k===ALL?'':row.key[k]??''),...(join.includes(made)?[m]:[])].join('\u0000');
+      const v=valueOf.get(groupKey);
+      added.push({...row,key:{...row.key,[made]:column},value:v===null||v===undefined?null:v});
+    }
+    return {...grouped,table:{...table,rows:[...table.rows,...added],rowCount:table.rows.length+added.length,
+      missingValueCount:(table.missingValueCount??0)+added.filter(r=>r.value===null).length},
+      groups:grouped.groups,collapsedFrom:table.rows.length};
+  }
   if(table.keys.includes(name))throw new Error(`The table already has a column "${name}".`);
   const rows=table.rows.map(row=>{const v=valueOf.get(join.map(k=>k===ALL?'':row.key[k]??'').join('\u0000'));
     return {...row,key:{...row.key,[name]:v===null||v===undefined?'':String(v)}};});

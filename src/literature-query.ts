@@ -76,7 +76,8 @@ const termsOf=(terms:string[])=>[...new Set(terms.map(clean).filter(Boolean))];
 export function checkQuery(q:LiteratureQuery):string|undefined{
   const blocks=q.blocks.filter(b=>termsOf(b.terms).length);
   if(!blocks.length)return 'Add at least one concept with a term.';
-  const headless=q.blocks.find(b=>!termsOf(b.terms).length);
+  // A HEADING WITHOUT A TERM, not any empty block (the review of PR #39): an empty concept has no heading to speak of.
+  const headless=q.blocks.find(b=>!termsOf(b.terms).length&&meshOf(b).length);
   if(headless)return `${headless.concept} has a MeSH heading and no free-text term. Give it a term: OpenAlex searches no headings, and works not yet indexed carry none.`;
   const {from,to}=q.years??{};
   for(const y of [from,to])if(y!==undefined&&!(Number.isInteger(y)&&y>=1000&&y<=9999))return `${y} is not a year.`;

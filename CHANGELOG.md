@@ -28,6 +28,11 @@ shown in a local build is not a claim that it has been published.
   raster 0.11.2). A join after a regression's rows with their residuals opens its Configure… again (Regression 0.11.0).
   Spatial autocorrelation below a join, or any step that makes a polygon layer, offers the layer's columns after a run
   (Spatial autocorrelation 0.1.1).
+- **Fixes from Gemini's review of this batch.** Spatial autocorrelation joins two islands near each other each to its
+  nearest, leaves out an area with no outline, leaves z blank where every shuffle gives the same value, and reuses its
+  room in the kernel run after run (0.1.1). Total within groups keeps a wide file's records whole when it puts each
+  group's value beside them (0.11.0). Find literature no longer says an empty concept has a MeSH heading (0.7.0).
+  Regression rounds a negative difference by its size in one model per exposure (0.11.0).
 - **Wide files read as wide in the table steps.** From the table widgets audit: Total within groups, Relate a column and
   Append rows no longer offer the column Fieldwork makes to hold a wide file's column names, and Total within groups and
   Append rows offer the file's own columns of numbers. Two wide files stacked stay wide. Rate's sentence, and the counts

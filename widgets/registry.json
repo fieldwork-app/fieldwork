@@ -1314,7 +1314,7 @@
     {
      "version": "0.11.0",
      "path": "widgets/releases/group_table/0.11.0.json",
-     "sha256": "d87eb4b618343f3cc9c4861d8b334c6dc3b385bcff2248d89473694931ac3c38"
+     "sha256": "185ee821567c4cce592f5bcc566ca1174880baa60cad5968f5de850c423d4a8e"
     }
    ]
   },
@@ -4290,7 +4290,7 @@
     {
      "version": "0.11.0",
      "path": "widgets/releases/regression/0.11.0.json",
-     "sha256": "f28e9feaa0df4258d971e25dfd93ee1751a51dd368aab5fbabf97bf1d8d6c89d"
+     "sha256": "de4c4e55ca292906e18cde7cebba747a710168d829124bb6d20ff753c619ac65"
     }
    ]
   },
@@ -4616,7 +4616,7 @@
     {
      "version": "0.7.0",
      "path": "widgets/releases/find_literature_for_terms/0.7.0.json",
-     "sha256": "f8b1315500feb94704a67be40ce7060467ae57284ecc9559ee38fbb9b0bcb611"
+     "sha256": "7fc5421a2884287d62f5302aaa0aadf14f55bdb822b2e5a1fc9e07fdb3fde9f4"
     }
    ]
   },
@@ -4812,7 +4812,7 @@
     {
      "version": "0.1.1",
      "path": "widgets/releases/spatial_autocorrelation/0.1.1.json",
-     "sha256": "26359d735835e5ab93f0405759fa4e1b519dd76f8cee1c49e8230605a97a4307"
+     "sha256": "5a2d4f4f3edf53baee526bc78135a36b852482d5076c825bff337baf6922793c"
     }
    ]
   }

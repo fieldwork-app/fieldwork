@@ -88,6 +88,22 @@
   {
    "kind": "fixed",
    "description": "A p-value counts a shuffle equal to the observed value as at least as extreme on either tail. The smaller tail was taken as the shuffles at or above, or all the rest, so on the lower tail a tie was not counted and p came out too small: on lab check 63's layers, one area was labelled at 0.026 where the exact count gives 0.076, and an area at the layer's mean, where every shuffle ties, had the smallest p there is. With no ties, p is as before."
+  },
+  {
+   "kind": "fixed",
+   "description": "Two islands, the first nearest the second: the second was taken for joined once the first was joined to it, never given its own nearest, and both were cut off from the rest. An island is now found by shared vertices alone, and each is joined to its nearest both ways."
+  },
+  {
+   "kind": "fixed",
+   "description": "An area with no outline is left out, named, as an area with no value is. It had been placed half the Earth away, joined to one area as an island, and given a local Moran of its own."
+  },
+  {
+   "kind": "fixed",
+   "description": "Where every shuffle gives the same I, as on three areas each the other's neighbour, z is not a number; it was minus infinity. The shuffles' mean and spread are now kept by Welford's update, which keeps their digits."
+  },
+  {
+   "kind": "fixed",
+   "description": "Each run took fresh room in the kernel for its neighbour lists, and the kernel's memory only grows. The room is kept and reused."
   }
  ],
  "evidence": {

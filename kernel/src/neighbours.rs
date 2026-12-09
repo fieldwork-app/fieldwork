@@ -20,6 +20,7 @@ pub const ERR_MEMORY: i32 = -3;
 static mut BASE: usize = 0;
 static mut CAPACITY: usize = 0;
 static mut OUT: usize = 0;
+static mut OUT_CAPACITY: usize = 0;
 static mut VERTICES: usize = 0;
 static mut RINGS: usize = 0;
 static mut AREAS: usize = 0;
@@ -97,12 +98,22 @@ fn km(a: (f64, f64), b: (f64, f64)) -> f64 {
     let r = core::f64::consts::PI / 180.0;
     let (dl, dg) = ((b.1 - a.1) * r, (b.0 - a.0) * r);
     let h = sin(dl / 2.0) * sin(dl / 2.0) + cos(a.1 * r) * cos(b.1 * r) * sin(dg / 2.0) * sin(dg / 2.0);
+    // NO OUTLINE, NO DISTANCE (the review of PR #39): an area without rings has no centroid, and `NaN.min(1.0)` is
+    // 1.0, which made it half the Earth away and so somebody's nearest.
+    if !h.is_finite() {
+        return f64::NAN;
+    }
     2.0 * 6371.0088 * asin(sqrt(h).min(1.0))
 }
 
 /// For area `a`, each neighbour once, through `emit`: the areas sharing a vertex with it, its nearest if it is an
 /// island, and the islands whose nearest it is. `mark` holds `a` + 1 for an area already given.
-fn each_neighbour(a: usize, n: usize, mut emit: impl FnMut(usize)) {
+fn each_neighbour(a: usize, n: usize, emit: impl FnMut(usize)) {
+    each_neighbour_by(a, n, true, emit)
+}
+
+/// As `each_neighbour`; with `joined` false, the areas sharing a vertex only, which is what says an area is an island.
+fn each_neighbour_by(a: usize, n: usize, joined: bool, mut emit: impl FnMut(usize)) {
     let sorted = region(3, 3 * unsafe { VERTICES });
     let runs = region(4, unsafe { VERTICES });
     let run_start = region(5, unsafe { VERTICES } + 1);
@@ -123,6 +134,9 @@ fn each_neighbour(a: usize, n: usize, mut emit: impl FnMut(usize)) {
         for f in run_start[run] as usize..run_start[run + 1] as usize {
             give(sorted[3 * f + 2] as usize, mark);
         }
+    }
+    if !joined {
+        return;
     }
     if nearest[a] >= 0.0 {
         give(nearest[a] as usize, mark);
@@ -237,9 +251,11 @@ pub extern "C" fn neighbours_run() -> i32 {
     let nearest = region(10, n);
     nearest.fill(-1.0);
     mark.fill(0.0);
+    // BY SHARED VERTICES ALONE: an island's link to its nearest, made earlier in this loop, must not make the nearest
+    // look joined (the review of PR #39: of two islands, the second was never given its own nearest).
     for a in 0..n {
         let mut any = false;
-        each_neighbour(a, n, |_| any = true);
+        each_neighbour_by(a, n, false, |_| any = true);
         if !any && n > 1 {
             let (mut best, mut best_km) = (usize::MAX, f64::INFINITY);
             let at = (centroid[2 * a], centroid[2 * a + 1]);
@@ -265,11 +281,18 @@ pub extern "C" fn neighbours_run() -> i32 {
     for a in 0..n {
         each_neighbour(a, n, |_| links += 1);
     }
-    let Some(out) = take((n + 1 + links + n) * 8) else { return ERR_MEMORY };
+    // THE LISTS' ROOM, KEPT: taken again only when a run needs more (the review of PR #39: every run took fresh
+    // room, and the kernel's memory, which only grows, grew by a page a run).
+    let needed = (n + 1 + links + n) * 8;
     unsafe {
-        OUT = out;
+        if needed > OUT_CAPACITY {
+            let Some(out) = take(needed) else { return ERR_MEMORY };
+            OUT = out;
+            OUT_CAPACITY = needed;
+        }
         LINKS = links;
     }
+    let out = unsafe { OUT };
     let starts = unsafe { core::slice::from_raw_parts_mut(out as *mut f64, n + 1) };
     let lists = unsafe { core::slice::from_raw_parts_mut((out + (n + 1) * 8) as *mut f64, links) };
     let island = unsafe { core::slice::from_raw_parts_mut((out + (n + 1 + links) * 8) as *mut f64, n) };
@@ -333,6 +356,30 @@ mod tests {
         assert_eq!(lists[5], vec![0, 1, 2, 4, 6, 8, 9, 10]);
         assert_eq!(islands.iter().filter(|x| **x).count(), 1);
         assert!(islands[16]);
+    }
+
+    #[test]
+    fn two_islands_are_each_joined_to_their_nearest() {
+        let _g = NEIGHBOURS_TEST_LOCK.lock().unwrap();
+        // Two islands and a mainland of two (the review of PR #39, 2026-12-09). Island 0's nearest is island 1; island
+        // 1's is area 2. Joined while the islands were still being found, island 0's link made island 1 look joined,
+        // so it was never given its own nearest, and the two were cut off from the mainland.
+        let (lists, islands) = run(&[square(0.0, 0.0), square(10.0, 0.0), square(15.0, 0.0), square(16.0, 0.0)]);
+        // As libpysal's attach_islands joins them: each island to its nearest by KNN k = 1, both ways.
+        assert_eq!(lists, vec![vec![1], vec![0, 2], vec![1, 3], vec![2]]);
+        assert_eq!(islands, vec![true, true, false, false]);
+    }
+
+    #[test]
+    fn a_run_again_reuses_its_room() {
+        let _g = NEIGHBOURS_TEST_LOCK.lock().unwrap();
+        // Each run took fresh room for its lists, and memory only grows: 100 runs on three squares grew the kernel's
+        // memory by 100 pages (the review of PR #39). The same layer run twice uses the same room.
+        let areas = [square(0.0, 0.0), square(1.0, 0.0), square(5.0, 0.0)];
+        run(&areas);
+        let first = neighbours_ptr(3);
+        run(&areas);
+        assert_eq!(neighbours_ptr(3), first);
     }
 
     #[test]

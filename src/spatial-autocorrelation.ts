@@ -46,6 +46,9 @@ export interface AutocorrelationResult {options:AutocorrelationOptions;
 type Ring=number[][];
 type Geometry={type:'Polygon';coordinates:Ring[]}|{type:'MultiPolygon';coordinates:Ring[][]};
 const polygonsOf=(g:Geometry|undefined):Ring[][]=>!g?[]:g.type==='MultiPolygon'?g.coordinates:[g.coordinates];
+/** A polygon or multipolygon with at least one ring that closes on itself: four positions or more. */
+const hasOutline=(g:Geometry|undefined)=>!!g&&(g.type==='Polygon'||g.type==='MultiPolygon')
+  &&polygonsOf(g).some(p=>Array.isArray(p)&&p.length>0&&Array.isArray(p[0])&&p[0].length>=4);
 
 /** EACH AREA'S NEIGHBOURS, by queen contiguity, found in the kernel (kernel/src/neighbours.rs; the practitioner,
  *  2026-12-08: "Yes to Rust kernel"): a shared vertex, coordinates compared exactly as libpysal compares them, and an area
@@ -95,6 +98,9 @@ export function spatialAutocorrelation(layer:Polygons,options:AutocorrelationOpt
   const excluded:{name:string;why:string}[]=[],kept:{id:string;name:string;parts:number[];y:number;pop:number}[]=[];
   for(const [id,parts] of byId){
     const first=features[parts[0]!]!,name=String(first.name??id);
+    // NO OUTLINE, NO NEIGHBOURS (the review of PR #39): an area without a polygon was made an island half the Earth
+    // from everything, joined to one area, and given a local Moran of its own.
+    if(!parts.some(i=>hasOutline(features[i]!.geometry))){excluded.push({name,why:'no outline'});continue;}
     if(options.measure==='rate'){
       const e=valueOf(first,options.eventsField!),b=valueOf(first,options.populationField!);
       if(e===undefined||b===undefined){excluded.push({name,why:`no ${e===undefined?options.eventsField:options.populationField}`});continue;}

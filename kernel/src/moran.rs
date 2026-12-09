@@ -234,7 +234,8 @@ pub extern "C" fn moran_run(rate: u32, shuffles: u32, seed: u32) -> i32 {
     out[1] = -1.0 / (n as f64 - 1.0);
     let shuffle = slice(6, n);
     shuffle.copy_from_slice(z);
-    let (mut above, mut under, mut sum, mut sum2) = (0usize, 0usize, 0.0, 0.0);
+    let (mut above, mut under, mut mean_s, mut m2) = (0usize, 0usize, 0.0, 0.0);
+    let mut taken = 0usize;
     for _ in 0..shuffles {
         for i in (1..n).rev() {
             let j = below(i + 1);
@@ -247,17 +248,21 @@ pub extern "C" fn moran_run(rate: u32, shuffles: u32, seed: u32) -> i32 {
         if reaches(observed, s) {
             under += 1;
         }
-        sum += s;
-        sum2 += s * s;
+        // THE SHUFFLES' MEAN AND SPREAD BY WELFORD'S UPDATE: the mean of squares less the squared mean lost half the
+        // digits, and left a spread of 5e-9 where every shuffle gave the same I (the review of PR #39).
+        let delta = s - mean_s;
+        mean_s += delta / (taken + 1) as f64;
+        m2 += delta * (s - mean_s);
+        taken += 1;
     }
     if shuffles > 0 {
-        let k = shuffles as f64;
-        let mean_s = sum / k;
-        let sd = sqrt((sum2 / k - mean_s * mean_s).max(0.0));
+        let sd = sqrt((m2 / shuffles as f64).max(0.0));
         out[2] = directed(above, under, shuffles);
         out[3] = mean_s;
         out[4] = sd;
-        out[5] = (observed - mean_s) / sd;
+        // NO SPREAD, NO z: where every shuffle gives the same I (three areas each the other's neighbour), the spread
+        // is 0 or a rounding error of it, and z was -inf (the review of PR #39).
+        out[5] = if sd > 1e-12 * (observed.abs() + mean_s.abs()) { (observed - mean_s) / sd } else { f64::NAN };
     } else {
         out[2..6].fill(f64::NAN);
     }
@@ -410,6 +415,23 @@ mod tests {
         let b = [100.0, 100.0, 110.0, 90.0, 100.0, 90.0, 110.0];
         let (_, rated) = run(&e, Some(&b), 0, 1);
         assert!((rated[0] - -0.3756498664757932).abs() < 1e-14, "{}", rated[0]);
+    }
+
+    #[test]
+    fn a_layer_whose_every_shuffle_gives_the_same_i_has_no_z() {
+        let _g = MORAN_TEST_LOCK.lock().unwrap();
+        // Three areas each the neighbour of both others: every shuffle gives I = -0.5, so the shuffles' spread is 0 and
+        // z is not a number, never a division by a rounding error (the review of PR #39).
+        for values in [[1.0, 2.0, 4.0], [0.1, 0.7, 0.3], [3.0, 1e6, -7.5]] {
+            assert_eq!(moran_prepare(3, 6), 1);
+            slice(0, 3).copy_from_slice(&values);
+            slice(2, 4).copy_from_slice(&[0.0, 2.0, 4.0, 6.0]);
+            slice(3, 6).copy_from_slice(&[1.0, 2.0, 0.0, 2.0, 0.0, 1.0]);
+            assert_eq!(moran_run(0, 999, 5), 3);
+            let out = slice(4, GLOBAL).to_vec();
+            assert!((out[0] + 0.5).abs() < 1e-12, "{}", out[0]);
+            assert!(out[5].is_nan(), "z {} from sd {} for {values:?}", out[5], out[4]);
+        }
     }
 
     #[test]

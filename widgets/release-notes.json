@@ -380,6 +380,10 @@
     {
      "kind": "fixed",
      "description": "On a wide file, Configure offered the column the melt makes, which names the file's columns, as a key column to keep and as the column to total, and did not offer the file's own columns of numbers (the table widgets audit, 2026-12-08). It now offers the file's columns: each column of numbers can be totalled alone, and the default totals every one apart, as the run does. The column picker is named for the aggregate chosen, such as 'Column to take the mean of'."
+    },
+    {
+     "kind": "fixed",
+     "description": "Each row beside its group's value, on a wide file: the value was added as a key to every melted row, each of a record's columns given a different one, so each record split into as many records as it had columns. On a wide file each column totalled now gets its group's value as a new column of the record, such as 'mean of cases within region'."
     }
    ],
    "breaking": false,
@@ -1015,6 +1019,10 @@
     {
      "kind": "fixed",
      "description": "A linear model's outcome below zero was refused by the kernel row by row, unseen, and the row fitted as zero. It is now held; a count below zero is refused when a Poisson model is fitted, and any value the kernel refuses is said."
+    },
+    {
+     "kind": "fixed",
+     "description": "In the sentence for one model per exposure, a negative difference was rounded as a small one: -15.2345 as -15.235. It is rounded by its size, -15.2, as the single model's sentence rounds it."
     }
    ],
    "breaking": false,
@@ -1123,6 +1131,10 @@
     {
      "kind": "added",
      "description": "Column holding the MeSH heading: each concept's MeSH headings searched beside its free-text terms, as [mh] in PubMed and PubMed Central and as KW: in Europe PMC; OpenAlex, Google Scholar and the hand-searched sources are told they get the free text only. A concept with a heading and no free-text term is refused, since OpenAlex and works not yet indexed would lose it."
+    },
+    {
+     "kind": "fixed",
+     "description": "A concept with no term and no MeSH heading is no longer said to have a MeSH heading."
     }
    ],
    "breaking": false,
@@ -1243,6 +1255,22 @@
     {
      "kind": "fixed",
      "description": "A p-value counts a shuffle equal to the observed value as at least as extreme on either tail. The smaller tail was taken as the shuffles at or above, or all the rest, so on the lower tail a tie was not counted and p came out too small: on lab check 63's layers, one area was labelled at 0.026 where the exact count gives 0.076, and an area at the layer's mean, where every shuffle ties, had the smallest p there is. With no ties, p is as before."
+    },
+    {
+     "kind": "fixed",
+     "description": "Two islands, the first nearest the second: the second was taken for joined once the first was joined to it, never given its own nearest, and both were cut off from the rest. An island is now found by shared vertices alone, and each is joined to its nearest both ways."
+    },
+    {
+     "kind": "fixed",
+     "description": "An area with no outline is left out, named, as an area with no value is. It had been placed half the Earth away, joined to one area as an island, and given a local Moran of its own."
+    },
+    {
+     "kind": "fixed",
+     "description": "Where every shuffle gives the same I, as on three areas each the other's neighbour, z is not a number; it was minus infinity. The shuffles' mean and spread are now kept by Welford's update, which keeps their digits."
+    },
+    {
+     "kind": "fixed",
+     "description": "Each run took fresh room in the kernel for its neighbour lists, and the kernel's memory only grows. The room is kept and reused."
     }
    ],
    "breaking": false,

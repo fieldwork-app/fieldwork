@@ -50,10 +50,10 @@ areas that only touch as not overlapping, which is the opposite question. The TO
   would be labelled by chance alone. The result says so, and states how many were tested.
 - *Different neighbours give a different answer.* The rule is stated on the result (below).
 
-**3. The carrier.** The local result gives every area its own value and label, so it rides on the polygon layer it
+**3. The output and its port type.** The local result gives every area its own value and label, so it rides on the polygon layer it
 read, one row per area, as Join a table to the study area does. The global result, I with its expected value under no
 pattern and its p-value, is said in the step's result sentence and kept in its receipt; a step has one output, and a
-one-row table beside the layer would need a second. No new carrier.
+one-row table beside the layer would need a second. No new port type.
 
 **4. The zone problem.** The answer changes with the zoning: municipalities and districts over the same ground can give
 different patterns. The result names the layer and its number of areas, and the manual page says this once.
@@ -175,6 +175,14 @@ labelled at 0.026 where the count gives 0.076. Repaired in 0.1.1 before it was p
 smaller taken, the same p as esda's where there are no ties, with a failing kernel test first. The check, run again on a
 fixture exported after the repair, agrees on 364 of 364 figures; esda's own p is off the exact count on 21 areas. The
 Rio de Janeiro figures did not change: satellite temperatures have no ties.
+
+**Gemini's review of PR #39, the same day, found the neighbours wrong with two islands.** Where the first island's
+nearest was the second, the second was taken for joined and never given its own nearest, and both were cut off from the
+rest. Repaired, with a kernel test first: an island is found by shared vertices alone. A fifth layer in check 63 tests it,
+and found libpysal's `attach_islands` joining the same layer one way only. The lab now joins islands both ways from
+libpysal's nearest-neighbour search and lists `attach_islands`' result as a finding about libpysal. Check 63 agrees on
+388 of 388 figures. The same review found an area with no outline made an island, z minus infinity where every shuffle
+gives the same I, and the kernel taking fresh room on every run; each repaired with a failing test first.
 
 Agreement shows the arithmetic matches PySAL's and the exact count on these layers. It does not show the method suits a
 real layer, and a published boundary file has not been tried: simplified, its areas may not share vertices.

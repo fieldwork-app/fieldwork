@@ -112,6 +112,10 @@
   {
    "kind": "fixed",
    "description": "A linear model's outcome below zero was refused by the kernel row by row, unseen, and the row fitted as zero. It is now held; a count below zero is refused when a Poisson model is fitted, and any value the kernel refuses is said."
+  },
+  {
+   "kind": "fixed",
+   "description": "In the sentence for one model per exposure, a negative difference was rounded as a small one: -15.2345 as -15.235. It is rounded by its size, -15.2, as the single model's sentence rounds it."
   }
  ],
  "evidence": {

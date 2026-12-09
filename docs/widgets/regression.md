@@ -104,7 +104,7 @@ A numeric exposure's ratio can be given **per** so many units. A **spline** take
 column of dates as days. A column can enter as **groups of equal size**, cut at its quantiles. A model can have 64
 columns, where it had 32. These fit London's ozone and deaths as Bhaskaran and others did in 2013, crude, then
 adjusted for season and trend, then for temperature in tenths. A linear model's outcome can be below zero; such a row
-had been fitted as zero.
+had been fitted as zero. One model per exposure now rounds a negative difference by its size, as one model does.
 
 ### 2026-12-09 · Rows with residuals open in the next step (0.11.0)
 

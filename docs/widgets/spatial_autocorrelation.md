@@ -58,6 +58,10 @@ It is a step that **takes a polygon layer** (`polygons`) and **gives a polygon l
 A shuffle that matches the observed value exactly now always counts as at least as extreme. Before, rounding could
 count it either way, and on whole-number values an area's p-value could come out too small.
 
+Also on 2026-12-09: two islands near each other are each joined to their nearest, where the second had been left
+out. An area with no outline is left out and named, as an area with no value is. z is left blank where every shuffle
+gives the same value.
+
 On 2026-12-09 this was extended to both tails. A shuffle that matches counts whether the value is high or low. Before,
 a low value's p-value could come out too small, and an area at the layer's average could be labelled.
 

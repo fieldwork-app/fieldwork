@@ -86,6 +86,10 @@
   {
    "kind": "added",
    "description": "Column holding the MeSH heading: each concept's MeSH headings searched beside its free-text terms, as [mh] in PubMed and PubMed Central and as KW: in Europe PMC; OpenAlex, Google Scholar and the hand-searched sources are told they get the free text only. A concept with a heading and no free-text term is refused, since OpenAlex and works not yet indexed would lose it."
+  },
+  {
+   "kind": "fixed",
+   "description": "A concept with no term and no MeSH heading is no longer said to have a MeSH heading."
   }
  ],
  "evidence": {

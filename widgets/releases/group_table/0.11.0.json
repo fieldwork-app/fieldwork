@@ -62,6 +62,10 @@
   {
    "kind": "fixed",
    "description": "On a wide file, Configure offered the column the melt makes, which names the file's columns, as a key column to keep and as the column to total, and did not offer the file's own columns of numbers (the table widgets audit, 2026-12-08). It now offers the file's columns: each column of numbers can be totalled alone, and the default totals every one apart, as the run does. The column picker is named for the aggregate chosen, such as 'Column to take the mean of'."
+  },
+  {
+   "kind": "fixed",
+   "description": "Each row beside its group's value, on a wide file: the value was added as a key to every melted row, each of a record's columns given a different one, so each record split into as many records as it had columns. On a wide file each column totalled now gets its group's value as a new column of the record, such as 'mean of cases within region'."
   }
  ],
  "evidence": {

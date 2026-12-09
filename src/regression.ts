@@ -485,7 +485,8 @@ type DataTableRow={key:Record<string,string>;value:number|null};
 
 /** What was fitted, model by model, with the number of intervals said and that none is adjusted for it. */
 export function regressionsSentence(models:ModelRow[],params:RegressionParams):string{
-  const round=(v:number)=>v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(3);
+  // BY SIZE, WHATEVER THE SIGN, as regressionSentence rounds (the review of PR #39: -15.2345 was given three places).
+  const round=(v:number)=>Math.abs(v)>=100?v.toFixed(0):Math.abs(v)>=10?v.toFixed(1):v.toFixed(3);
   const first=models.find(m=>m.result)!.result!;
   const model=params.family==='logistic'?'logistic regressions':params.family==='poisson'?'Poisson regressions':'linear regressions';
   // AN ADJUSTMENT THAT FOLLOWS THE SHIFT is named once, as the column without its shift, "at its own shift".

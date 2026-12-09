@@ -2260,7 +2260,7 @@ const builders={
   async 'spatial-autocorrelation-001'(){
     // SPATIAL AUTOCORRELATION (2026-12-08, lab check 63, experiment 247): made-up layers, written here. A 4 by 4 grid and an
     // island, by value and by rate; a layer with an area in two parts, an area with no value, a square meeting the grid
-    // at one corner and one a hair away; and a 6 by 6 grid of 1 to 36 in a fixed shuffled order.
+    // at one corner and one a hair away; a 6 by 6 grid of 1 to 36 in a fixed shuffled order; and two islands, the first nearest the second.
     const {spatialAutocorrelation,queenNeighbours}=await import('../build/spatial-autocorrelation.js');
     const square=(x,y,size=1)=>({type:'Polygon',coordinates:[[[x,y],[x+size,y],[x+size,y+size],[x,y+size],[x,y]]]});
     const feature=(id,geometry,properties)=>({id,name:id,geometry,properties});
@@ -2278,12 +2278,17 @@ const builders={
     // A fixed permutation of 1..36 over a 6 by 6 grid, chosen without regard to its pattern (it comes out negative).
     const P=[17,4,29,11,33,8,22,1,36,14,26,5,31,19,9,24,2,35,12,28,6,20,15,34,3,25,13,30,7,23,10,32,18,27,16,21];
     const loose=P.map((y,i)=>feature(`c${i}`,square(i%6,Math.floor(i/6)),{y}));
+    // TWO ISLANDS, the first nearest the second (the review of PR #39, 2026-12-09): the second's own nearest is the
+    // mainland of two. Found while the islands were still being joined, the second was taken for joined and never given
+    // its own nearest, and the two islands were cut off from the mainland.
+    const islands=[[0,4],[10,1],[15,7],[16,3]].map(([x,y],i)=>feature(`i${i}`,square(x,0),{y}));
     const shuffles=999,seed=20261208;
     const cases=[
       ['A 4 by 4 grid and an island, by value',grid,{measure:'value',valueField:'y'}],
       ['The same grid by rate, adjusted for each area\'s size',grid,{measure:'rate',eventsField:'events',populationField:'people'}],
       ['An area in two parts, one with no value, a corner, a gap and a far square',shapes,{measure:'value',valueField:'y'}],
       ['A 6 by 6 grid of 1 to 36 in a fixed shuffled order',loose,{measure:'value',valueField:'y'}],
+      ['Two islands, the first nearest the second, and a mainland of two',islands,{measure:'value',valueField:'y'}],
     ].map(([name,features,o])=>({name,features,options:{...o,shuffles,seed}}));
     const out=cases.map(c=>{
       const r=spatialAutocorrelation({features:c.features,sites:[]},c.options);
@@ -2296,7 +2301,7 @@ const builders={
     return {fixture:{
       ...base('spatial-autocorrelation-001','spatial_autocorrelation','Spatial autocorrelation: Moran\'s I and local Moran over areas','src/spatial-autocorrelation.ts#spatialAutocorrelation; kernel/src/neighbours.rs; kernel/src/moran.rs'),
       declaredParameters:{shuffles,seed,significance:0.05,neighbours:'queen',weights:'row-standardised',
-        semantics:'Parts with one id are one area; an area with no value is left out. Neighbours share a vertex, coordinates compared exactly (libpysal Queen); an area sharing none is joined to its nearest by centroid, both ways (libpysal KNN k=1 and attach_islands). Weights rows standardised. Global I = n/S0 sum z Wz / sum z^2, E[I] = -1/(n-1). Local I_i = (n-1) z_i lag_i / sum z^2 with z standardised by the population sd; quadrant 1 HH, 2 LH, 3 LL, 4 HL. By rate, each area\'s rate standardised first as Assuncao and Reis (esda assuncao_rate). p-values: the smaller tail count plus 1 over shuffles plus 1; global by permuting all values, local by conditional randomisation, drawn from mulberry32 with the seed, so a different stream from any reference.'},
+        semantics:'Parts with one id are one area; an area with no value is left out. Neighbours share a vertex, coordinates compared exactly (libpysal Queen); an area sharing none is joined to its nearest by centroid, both ways (libpysal KNN k=1 and attach_islands). Weights rows standardised. Global I = n/S0 sum z Wz / sum z^2, E[I] = -1/(n-1). Local I_i = (n-1) z_i lag_i / sum z^2 with z standardised by the population sd; quadrant 1 HH, 2 LH, 3 LL, 4 HL. By rate, each area\'s rate standardised first as Assuncao and Reis (esda assuncao_rate). p-values: the smaller tail count plus 1 over shuffles plus 1, a shuffle tied with the observed value counted in either tail; global by permuting all values, local by conditional randomisation, drawn from mulberry32 with the seed, so a different stream from any reference.'},
       source:'Layers made up for this check, written in this builder.',
       input:{cases},output:{cases:out}},files:{}};
   },
