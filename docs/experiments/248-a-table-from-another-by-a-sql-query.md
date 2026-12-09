@@ -35,11 +35,11 @@ tables and has more of SQL's analytic functions; the size of the build a page wo
 
 | Widget | What it does | The SQL it amounts to |
 | --- | --- | --- |
-| Select rows | Keeps rows by conditions, or the first rows by a number, in each group (0.8.0) | `WHERE`; `ROW_NUMBER() OVER (PARTITION BY … ORDER BY …)` |
+| Select rows by value | Keeps rows by conditions, or the first rows by a number, in each group (0.8.0) | `WHERE`; `ROW_NUMBER() OVER (PARTITION BY … ORDER BY …)` |
 | Total within groups | A count, sum, mean, median, minimum or maximum for each group, or each row beside its group's (0.11.0) | `GROUP BY`; `AVG(x) OVER (PARTITION BY …)` |
-| Relate a column | Brings a column from another table by a key, saying what did not match | `LEFT JOIN … ON` |
+| Relate a column from another table | Brings a column from another table by a key, saying what did not match | `LEFT JOIN … ON` |
 | Append rows | Stacks tables with the same columns | `UNION ALL` |
-| Apply ruleset | A category or a computed value for each record from declared rules: *if*, *and*, *or*, *then*, *otherwise* | `CASE WHEN … THEN … ELSE … END`; `a - b` |
+| Apply ruleset | A category or a computed value for each record from declared rules: *if*, *and*, *or*, *then*, *otherwise*; a value from the previous row, in a declared order within groups | `CASE WHEN … THEN … ELSE … END`; `a - b`; `LAG(x) OVER (PARTITION BY … ORDER BY …)` |
 | One row per value | One row for each value a cell lists, with its share | a table function; SQLite has none built in |
 | Deduplicate records | Finds records that are the same person | no plain SQL |
 
