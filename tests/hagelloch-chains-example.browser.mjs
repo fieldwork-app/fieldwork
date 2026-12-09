@@ -30,7 +30,7 @@ test('Hagelloch: who infected whom opens, runs, and shows the intervals, the sec
   // EACH CHILD'S CHAIN, by the step built for chains (0.222): the columns it adds beside the child's own.
   await page.getByRole('tab',{name:'Each child’s chain and generation'}).click();
   for(const column of ['chain','generation','offspring','chain_size'])
-    await expect(page.locator('main').first()).toContainText(column);
+    await expect(page.getByRole('columnheader',{name:column,exact:true}).first()).toBeVisible();
   // And on the map (step 4): a line from each infector's house to the case's, where they are two houses.
   await page.getByRole('tab',{name:'Who infected whom, on the map'}).click();
   await expect(page.locator('#map line.map-link')).toHaveCount(94);
