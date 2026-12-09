@@ -51,22 +51,22 @@ areas that only touch as not overlapping, which is the opposite question. The TO
 - *Different neighbours give a different answer.* The rule is stated on the result (below).
 
 **3. The carrier.** The local result gives every area its own value and label, so it rides on the polygon layer it
-read, one row per area, as Join a table to the study area does. The global result is one row: I, its expected value
-under no pattern, the shuffles' p-value, and the neighbour rule. It is given as a table beside the layer, the way
-Space-time scan gives its clusters as a table beside its circles. No new carrier.
+read, one row per area, as Join a table to the study area does. The global result, I with its expected value under no
+pattern and its p-value, is said in the step's result sentence and kept in its receipt; a step has one output, and a
+one-row table beside the layer would need a second. No new carrier.
 
 **4. The zone problem.** The answer changes with the zoning: municipalities and districts over the same ground can give
 different patterns. The result names the layer and its number of areas, and the manual page says this once.
 
 ## What is proposed
 
-One widget, its name for the practitioner to settle: **Clustering over areas**, a working label only.
+One widget, its name for the practitioner to settle: **Spatial autocorrelation**, the practitioner's own term (2026-12-01).
 
 - **Reads:** a polygon layer and one numeric column.
 - **Neighbours:** queen contiguity, areas sharing a border or a corner. An area with none, an island, takes its nearest
   area by centroid, as set for 0.219, and the result counts how many did. Weights row-standardised, PySAL's default.
 - **Shuffles:** 999 by default, as Space-time scan, with the seed shown so a run repeats.
-- **Gives:** the layer with each area's local I, its p-value and its label; and the one-row global table.
+- **Gives:** the layer with each area's local I, its p-value and its label as columns; the global figures in the sentence.
 - **Arithmetic:** in the kernel, as the scan's and pooling's are.
 - **Missing values:** an area with no value is left out and counted, and its neighbours are found without it.
 
@@ -78,6 +78,67 @@ its population is small), or this widget offers the rate-adjusted Moran's I (Ass
 **Height accounted for.** Ground temperature once height is accounted for is a regression's residual per area.
 Regression gives no residuals today. Without them, the Rio worked case can test temperature itself, not temperature
 beyond height.
+
+## Admission review, 2026-12-08
+
+Written after the decisions above and before the step's code. One widget is proposed.
+
+| | |
+| --- | --- |
+| Type, title | `spatial_autocorrelation`, **Spatial autocorrelation** (name pending the practitioner's review) |
+| Group | Epidemiology, beside Space-time scan |
+| Inputs | `polygons:polygons`: a polygon layer whose areas carry a value, or events and a population |
+| Output | `polygons`: the same layer, each area carrying `local_moran_i`, `local_p` and `cluster`, the label as the category a map shades by |
+
+**D1, what it is.** A computation over areas and their neighbours: whether the layer's values are more alike next door
+than chance, and where. So it is a **primitive**. It is asked for by name (the question above), so it is **on the
+palette**.
+
+**D2, does it exist under another name?**
+
+| Near match | Why it differs in meaning |
+| --- | --- |
+| **Space-time scan** | a line list of points with dates; circles, not neighbours; whether cases came close in time *and* place |
+| **Join a table to the study area**, then **Map** | shows the values; says nothing of whether the pattern is beyond chance |
+| **Mean centre** | where points sit on average; not values over areas |
+
+**D3, the distinctions.**
+
+| Distinction | How it is held |
+| --- | --- |
+| Alike is not caused, and a cluster is not an outbreak | **limitation**, a machined note in Methods on every run |
+| Ninety-two local tests are not one | **output naming**: the sentence says how many areas were tested and how many would be labelled by chance alone |
+| A small area's rate is noise | **declared setting**: a rate is standardised by Assunção and Reis first; the sentence and receipt say so |
+| Different neighbours, different answer | **receipt**: the neighbour rule, the row standardisation and the islands joined are stated |
+| An area with no value | **run-time check**: left out, named with why, its outline kept and labelled; never refused |
+| The zoning changes the answer | **limitation** in the machined note and the manual |
+
+**D4, conditions in their place.** The wrong kind of input is a hard stop (port type `polygons`). Fewer than three areas
+with a value, or one value throughout, stop the step with the reason.
+
+**D5, qualifiers on the input.** Value or rate, the columns, the shuffles and their seed are declared settings, said in
+the step's sentence and its receipt.
+
+**D6, the workflow end to end.** Study area (present) → Sample a raster over its municipalities (present) → Join a table
+to the study area (present) → **Spatial autocorrelation** (missing) → Map, shaded by label (present); for height
+accounted for, Regression's residual per row (missing, decided for 0.222).
+
+**D11, the residual function.** Finding neighbours from outlines and testing a value against them. No existing step
+does either.
+
+## Built, 2026-12-08 (0.1.0)
+
+The arithmetic in `kernel/src/moran.rs`, the neighbours and the layer in `src/spatial-autocorrelation.ts`. Agreement
+with esda 2.10.0 and libpysal 4.15.1, run in the lab's environment, on two made-up layers:
+
+| Case | What agreed | To |
+| --- | --- | --- |
+| A chain of 7 areas (kernel test) | global I, each local I and quadrant, the rate-adjusted I | 1e-14 |
+| A 4 × 4 grid and an island (unit test) | the neighbour lists, the island joined both ways, global I, each local I and quadrant, the rate-adjusted I | 1e-12 |
+
+Not yet compared: the p-values against esda's (different random streams, so within what 999 shuffles allow), and a real
+layer. Both are for the lab check. The agreement is with esda's definitions on these cases; it does not show the
+definitions suit a layer of 92 municipalities, or that the labels mean anything.
 
 ## Checked in the lab
 
@@ -91,11 +152,15 @@ municipalities:
 
 Agreement would show the arithmetic matches PySAL's on those cases. It would not show the method suits the data.
 
-## Decisions for the practitioner
+## Decisions
 
-1. **Rates:** smoothing in Rate (empirical Bayes), or the rate-adjusted Moran's I in this widget.
-2. **Residuals:** whether Regression gives a residual per row in this batch, so the Rio question can be asked as it was.
-3. **The name.**
+The practitioner, 2026-12-08, offered the choices above:
+
+1. **Rates:** *"Rate-adjusted Moran's I"*. The widget takes counts and populations directly (Assunção and Reis 1999,
+   PySAL's `Moran_Rate`); Rate is unchanged.
+2. **Residuals:** *"Yes, in 0.222"*. Regression gives each row its fitted value and residual, so the Rio case is asked
+   as it was.
+3. **The name:** open, for the practitioner.
 
 ## What would close it
 

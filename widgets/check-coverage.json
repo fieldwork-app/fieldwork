@@ -8,9 +8,9 @@
  },
  "measuredAt": "2026-12-08",
  "counts": {
-  "widgets": 59,
+  "widgets": 60,
   "covered": 36,
-  "awaiting": 9,
+  "awaiting": 10,
   "none": 13,
   "blocked": 1
  },
@@ -350,6 +350,12 @@
    "nodeType": "voronoi",
    "expectation": "parity",
    "check": "15-voronoi"
+  },
+  {
+   "nodeType": "spatial_autocorrelation",
+   "expectation": "parity",
+   "check": null,
+   "computes": "Finds each area's neighbours by queen contiguity, an island given its nearest; Moran's I over the layer and Anselin's local Moran for each area with rows standardised, a rate standardised by Assunção and Reis first, p-values from shuffles. libpysal's Queen and attach_islands and esda's Moran, Moran_Local and Moran_Rate recompute all of it; a lab check is to compare them."
   }
  ]
 }

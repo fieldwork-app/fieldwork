@@ -1,0 +1,60 @@
+# Spatial autocorrelation
+
+_Created 2026-12-09 · Updated 2026-12-09_
+
+## What it does
+
+It asks two questions of a value measured over areas, such as ground temperature or dengue per 100,000 in each
+municipality:
+
+- **Across the whole map, are neighbouring areas more alike than chance?** It gives Moran's I for the layer, the value
+  expected if there were no pattern, and a p-value.
+- **Which areas sit among neighbours like themselves?** It gives each area one label:
+
+| Label | The area | Its neighbours |
+| --- | --- | --- |
+| High among high | above the average | above the average |
+| Low among low | below | below |
+| High among low | above | below |
+| Low among high | below | above |
+| Not distinguishable from chance | either | either, or p ≥ 0.05 |
+
+Two areas are **neighbours** when their outlines touch, even at one corner. An area that touches none, such as an
+island, is given the nearest area as its neighbour. The result names these areas.
+
+The p-values come from **shuffling**: the values are moved between areas at random, 999 times by default, and the step
+counts how often a shuffle looks as clustered as the map. The **seed** is shown, so the same run gives the same p-values.
+
+For a **rate**, give the events and the population instead of a value. Each area's rate is then adjusted for its size
+first (Assunção and Reis), so a small area's high rate from a few cases does not show as a cluster.
+
+It is a step that **takes a polygon layer** (`polygons`) and **gives a polygon layer**. It sits under **Epidemiology**.
+
+## How to use it
+
+1. Connect a polygon layer whose areas carry the value, such as the output of **Join a table to the study area**.
+2. Run the workflow once, so the step can offer the layer's columns.
+3. Press **Configure…** and choose **What to test**:
+   - **A value in each area**, then the column;
+   - **A rate**, then the **Events** column and the **Population at risk** column.
+4. Leave **Shuffles of the values** at 999, or change it. Press **Apply**, then **Run**.
+5. The result says Moran's I, its p-value, and how many areas carry each label.
+6. Connect the result to **Map** to shade each area by its label, or to **Table** to list each area's local Moran's I
+   (`local_moran_i`), its p-value (`local_p`) and its label (`cluster`).
+
+## What it will not do
+
+- It does not say why areas are alike. Neighbouring areas share weather, height, the coast and services.
+- A label is not an outbreak. With 92 areas tested at p < 0.05, about 5 are labelled by chance alone; the result says
+  how many to expect.
+- Other boundaries over the same ground can give another answer. The result names the layer and its number of areas.
+- An area with no value is left out, named in the result, and drawn as **Left out: no value**.
+- It needs at least three areas with a value, and values that differ.
+
+## History
+
+### 2026-12-08 · Added (0.1.0)
+
+Tests a polygon layer for areas more alike their neighbours than chance: Moran's I over the layer and local Moran for
+each area, neighbours by shared outline, an island given its nearest, p-values from 999 shuffles with the seed shown. A
+rate is adjusted for each area's size first.

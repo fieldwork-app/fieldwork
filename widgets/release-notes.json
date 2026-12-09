@@ -1219,6 +1219,18 @@
    ],
    "breaking": false,
    "migrationFrom": []
+  },
+  "spatial_autocorrelation": {
+   "version": "0.1.0",
+   "released": "2026-12-08",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Added (experiment 247). Tests whether neighbouring areas are more alike than chance would make them: Moran's I over the layer and Anselin's local Moran for each area, neighbours by queen contiguity with rows standardised, an area with none given its nearest by centroid. p-values from shuffles, 999 by default, with the seed shown. A rate, from events and a population, is standardised by Assunção and Reis first. Each area is labelled high among high, low among low, high among low, low among high, or not distinguishable from chance at p < 0.05, and the result says how many would be labelled by chance alone. An area with no value is left out and named."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
   }
  }
 }

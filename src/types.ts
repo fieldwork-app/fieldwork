@@ -330,6 +330,10 @@ export interface ParamsByType {
   one_row_per_value:{label:string;column?:string;separator?:string};
   /** POOL ESTIMATES ACROSS STUDIES (experiment 245): the columns naming each study and holding its events and total, an
    *  optional column to pool within, and the between-study variance estimator and interval, each stated in the receipt. */
+  /** CLUSTERED BEYOND CHANCE, OVER AREAS (experiment 247): one numeric column, or events and a population standardised
+   *  first, tested for Moran's I over the layer and local Moran per area; shuffles and their seed, stated in the receipt. */
+  spatial_autocorrelation:{label:string;measure?:'value'|'rate';valueField?:string;eventsField?:string;populationField?:string;
+    shuffles?:number;seed?:number};
   pool_estimates:{label:string;studyField?:string;eventsField?:string;totalField?:string;groupBy?:string;
     estimator?:import('./pool-estimates.js').PoolEstimator;hartungKnapp?:boolean};
   select_rows:{label:string;keyColumn:string;values:string[];range?:{from:string;to:string};

@@ -757,7 +757,7 @@ fw:casesScanned a owl:DatatypeProperty; rdfs:domain fw:SpaceTimeScan; rdfs:label
 fw:placesScanned a owl:DatatypeProperty; rdfs:domain fw:SpaceTimeScan; rdfs:label "places scanned" .
 fw:windowsScanned a owl:DatatypeProperty; rdfs:domain fw:SpaceTimeScan; rdfs:label "windows scanned"; rdfs:comment "Circles times runs of time." .
 fw:longestRunUnits a owl:DatatypeProperty; rdfs:domain fw:SpaceTimeScan; rdfs:label "longest run, in units" .
-fw:replications a owl:DatatypeProperty; rdfs:domain fw:SpaceTimeScan; rdfs:label "replications" .
+fw:replications a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:SpaceTimeScan fw:AutocorrelationComputation ) ]; rdfs:label "replications" .
 fw:replicationsRun a owl:DatatypeProperty; rdfs:domain fw:SpaceTimeScan; rdfs:label "replications run";
   rdfs:comment "The shuffles a test ran, where it stopped once fw:stopAfter of them scored at least as high as the most likely cluster (Besag and Clifford 1991). Absent: every one of fw:replications ran." .
 fw:stopAfter a owl:DatatypeProperty; rdfs:label "stop after";
@@ -805,7 +805,7 @@ fw:PooledStudy a owl:Class;
   fw:implementationStatus "implemented".
 fw:studyField a owl:DatatypeProperty; rdfs:domain fw:PoolingComputation; rdfs:range xsd:string;
   rdfs:label "Column naming the study"; fw:implementationStatus "implemented".
-fw:eventsField a owl:DatatypeProperty; rdfs:domain fw:PoolingComputation; rdfs:range xsd:string;
+fw:eventsField a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:PoolingComputation fw:AutocorrelationComputation ) ]; rdfs:range xsd:string;
   rdfs:label "Column holding the events"; fw:implementationStatus "implemented".
 fw:totalField a owl:DatatypeProperty; rdfs:domain fw:PoolingComputation; rdfs:range xsd:string;
   rdfs:label "Column holding the total"; fw:implementationStatus "implemented".
@@ -856,3 +856,43 @@ fw:studyWeight a owl:DatatypeProperty; rdfs:domain fw:PooledStudy; rdfs:range xs
   rdfs:label "Share of the weight in the pool, 0 to 1"; fw:implementationStatus "implemented".
 fw:continuityCorrected a owl:DatatypeProperty; rdfs:domain fw:PooledStudy; rdfs:range xsd:boolean;
   rdfs:label "Whether 0.5 was added to events and non-events"; fw:implementationStatus "implemented".
+
+# CLUSTERED BEYOND CHANCE, OVER AREAS (experiment 247, 2026-12-08). Moran's I over a polygon layer and Anselin's local
+# Moran for each area, as PySAL's esda defines them. No external vocabulary maps them yet: the widget's ontology is a gap.
+fw:AutocorrelationComputation a owl:Class;
+  rdfs:subClassOf prov:Activity;
+  rdfs:label "Test of areas against their neighbours";
+  rdfs:comment "Moran's I over a polygon layer and local Moran for each area, neighbours by the rule named, p-values from the shuffles named.";
+  fw:implementationStatus "implemented".
+fw:AutocorrelationResult a owl:Class;
+  rdfs:subClassOf prov:Entity;
+  rdfs:label "Result of testing areas against their neighbours";
+  rdfs:comment "The layer's Moran's I with its expected value under no pattern and its p-value, and the areas tested, linked, joined as islands and left out.";
+  fw:implementationStatus "implemented".
+fw:testedValueField a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationComputation; rdfs:range xsd:string;
+  rdfs:label "Column holding the value tested"; fw:implementationStatus "implemented".
+fw:populationField a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationComputation; rdfs:range xsd:string;
+  rdfs:label "Column holding the population at risk"; fw:implementationStatus "implemented".
+fw:rateStandardisation a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationComputation; rdfs:range xsd:string;
+  rdfs:label "How each area's rate was standardised before testing";
+  rdfs:comment "Assunção and Reis: the rate less the overall rate, over the square root of its empirical Bayes variance."; fw:implementationStatus "implemented".
+fw:neighbourRule a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationComputation; rdfs:range xsd:string;
+  rdfs:label "Rule by which two areas are neighbours"; fw:implementationStatus "implemented".
+fw:weightsStandardisation a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationComputation; rdfs:range xsd:string;
+  rdfs:label "How each area's neighbour weights were scaled";
+  rdfs:comment "row: each area's neighbours share a weight of 1."; fw:implementationStatus "implemented".
+fw:testedAreaCount a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationResult; rdfs:range xsd:nonNegativeInteger;
+  rdfs:label "Areas tested"; fw:implementationStatus "implemented".
+fw:neighbourLinkCount a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationResult; rdfs:range xsd:nonNegativeInteger;
+  rdfs:label "Neighbour links, each counted from both ends"; fw:implementationStatus "implemented".
+fw:islandCount a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationResult; rdfs:range xsd:nonNegativeInteger;
+  rdfs:label "Areas sharing no border, given their nearest"; fw:implementationStatus "implemented".
+fw:excludedAreaCount a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationResult; rdfs:range xsd:nonNegativeInteger;
+  rdfs:label "Areas left out for want of a value"; fw:implementationStatus "implemented".
+fw:moranI a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationResult; rdfs:range xsd:double;
+  rdfs:label "Moran's I"; fw:implementationStatus "implemented".
+fw:moranExpected a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationResult; rdfs:range xsd:double;
+  rdfs:label "Moran's I expected with no pattern"; rdfs:comment "-1/(n-1) for n areas."; fw:implementationStatus "implemented".
+fw:permutationP a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationResult; rdfs:range xsd:double;
+  rdfs:label "p-value from shuffles";
+  rdfs:comment "The nearer tail's count of shuffles at least as extreme, plus one, over the shuffles plus one, as esda's directed pseudo p-value."; fw:implementationStatus "implemented".

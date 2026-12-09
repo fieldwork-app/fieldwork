@@ -244,6 +244,28 @@ export async function runCaseSeries(ctx:StepContext<'case_series'>):Promise<unkn
   const series=node.params.source==='table'?caseSeriesFromTable(inputs.cases,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,splitBy:node.params.splitBy??null,rowAsCase:!!node.params.rowAsCase,caseId:node.params.caseId??null,endField:node.params.rowAsCase?node.params.endField??null:null,openUntil:node.params.openUntil??null}):caseSeries(inputs.points,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,weightField:node.params.weightField,splitBy:node.params.splitBy});value={...seriesTable(series),chart:seriesChart(series)} as unknown as DisplayValue;receipts.push(seriesReceipt(node,series,runId,workflow.edges.find(e=>e.to===node.id&&(e.port==='points'||e.port==='cases'))!.from));return value;
 }
 
+/** CLUSTERED BEYOND CHANCE, OVER AREAS (experiment 247): the polygon layer tested in the kernel; the layer handed on with
+ *  each area's figures and label, the receipt, and a note on what a cluster is not. */
+export async function runSpatialAutocorrelation(ctx:StepContext<'spatial_autocorrelation'>):Promise<unknown>{
+  const {inputs,machined,node,receipts,runId,withNote,workflow}=ctx;
+  const layer=inputs.polygons as unknown as import('./catchments.js').Polygons|undefined;
+  if(!layer?.features?.length)throw new Error('Connect a polygon layer whose areas carry the value to test, such as Join a table to the study area.');
+  const {spatialAutocorrelation,autocorrelationLayer,autocorrelationReceipt,SHUFFLES}=await import('./spatial-autocorrelation.js');
+  const p=node.params;
+  const result=spatialAutocorrelation(layer,{measure:p.measure??'value',...(p.valueField?{valueField:p.valueField}:{}),
+    ...(p.eventsField?{eventsField:p.eventsField}:{}),...(p.populationField?{populationField:p.populationField}:{}),
+    shuffles:p.shuffles??SHUFFLES,seed:p.seed??1});
+  const receipt=autocorrelationReceipt(node,result,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='polygons')?.from??'');
+  const {autocorrelationSentence}=await import('./spatial-autocorrelation.js');
+  receipts.push({...receipt,method:`${autocorrelationSentence(result)} ${receipt.method}`} as Receipt);
+  machined[node.id]=[{kind:'machined',id:`${node.id}:what-a-cluster-is-not`,section:'Methods',fn:'limitation',nodeId:node.id,
+    text:`In "${p.label||'Spatial autocorrelation'}", areas were tested for being alike their neighbours. Alike is not caused: `
+      +`neighbouring areas share weather, height, coast and services. Each area's label is one of ${result.areas} tests, and the `
+      +`answer depends on the areas used: other boundaries over the same ground can give another pattern.`} as never];
+  withNote(receipts,runId,node.id,machined[node.id]!);
+  return autocorrelationLayer(layer,result,p.label||'Spatial autocorrelation') as unknown as DisplayValue;
+}
+
 /** POOL ESTIMATES ACROSS STUDIES (experiment 245): one record per study from the table, pooled in the kernel; the table of
  *  studies and pools with its interval declared, the receipt, and a note on what a pooled estimate is not. */
 export async function runPoolEstimates(ctx:StepContext<'pool_estimates'>):Promise<unknown>{

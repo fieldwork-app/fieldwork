@@ -157,7 +157,8 @@ test('the shipped ledger passes and covers every live widget', ()=>{
   // them (experiment 241); both names pending the practitioner's review.
   // 58 on 2026-12-08: one_row_per_value, a row for each value a cell lists (experiment 246); name pending review.
   // 59 on 2026-12-08: pool_estimates, estimates pooled across studies (experiment 245); name pending review.
-  assert.equal(review.reviews.length,59);
+  // 60 the same day: spatial_autocorrelation, areas tested against their neighbours (experiment 247); name pending review.
+  assert.equal(review.reviews.length,60);
 });
 
 test('the generated table shows the palette words beside the identifier', ()=>{

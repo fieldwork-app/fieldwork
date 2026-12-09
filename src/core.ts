@@ -150,6 +150,10 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
     description:'Stack the rows of a second table under the first, lining columns up by name',
     inputs:[['records','table'],['records_2','table']],output:'table'},
   // ONE ROW PER VALUE (experiment 246): a cell listing several values becomes a row for each.
+  // CLUSTERED BEYOND CHANCE, OVER AREAS (experiment 247): Moran's I over a polygon layer, and local Moran for each area.
+  spatial_autocorrelation:{title:'Spatial autocorrelation',group:'Epidemiology',icon:'⁘',color:'amber',
+    description:'Test whether neighbouring areas are more alike than chance would make them, and label the areas among neighbours like themselves',
+    inputs:[['polygons','polygons']],output:'polygons'},
   // POOL ESTIMATES ACROSS STUDIES (experiment 245): a proportion from each study, pooled with a random effect.
   pool_estimates:{title:'Pool estimates across studies',group:'Epidemiology',icon:'◆',color:'teal',
     description:'Pool each study\u2019s proportion into one estimate, weighting studies by their precision and by how much they differ',

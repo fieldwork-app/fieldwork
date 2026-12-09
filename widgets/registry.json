@@ -4738,6 +4738,18 @@
      "sha256": "73de1c938e94d718f77fd2c91ddba3ac9ba943db36b6cbac22ecc81838451d95"
     }
    ]
+  },
+  {
+   "id": "urn:fieldwork:widget:spatial_autocorrelation",
+   "nodeType": "spatial_autocorrelation",
+   "currentVersion": "0.1.0",
+   "releases": [
+    {
+     "version": "0.1.0",
+     "path": "widgets/releases/spatial_autocorrelation/0.1.0.json",
+     "sha256": "f02aa2d6f3ceb04ad0389ef62ec14efa29db18d1e806e488685f471f821d2129"
+    }
+   ]
   }
  ]
 }

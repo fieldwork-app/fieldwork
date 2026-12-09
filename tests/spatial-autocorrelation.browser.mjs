@@ -1,0 +1,44 @@
+/** SPATIAL AUTOCORRELATION THROUGH CONFIGURE… (experiment 247). A 4 by 4 grid of made-up areas whose values rise to one
+ *  corner: the column chosen, applied, run, and Moran's I with the areas' labels in the result. */
+import {test,expect} from './fixtures.mjs';
+import {collectPageErrors} from './page-errors.mjs';
+
+const Y=[1,2,2,3, 2,3,4,5, 3,5,6,7, 4,6,8,9];
+const square=(x,y)=>({type:'Polygon',coordinates:[[[x,y],[x+0.1,y],[x+0.1,y+0.1],[x,y+0.1],[x,y]].map(([a,b])=>[30+a,-1+b])]});
+const features=Y.map((y,i)=>({id:`a${i}`,name:`Area ${i}`,geometry:square((i%4)*0.1,Math.floor(i/4)*0.1),properties:{name:`Area ${i}`,heat:y}}));
+const workflow={schema:'fieldwork/workflow/1',name:'Heat by area',exampleId:'blank',outputId:'shown',
+  nodes:[
+    {id:'areas',type:'polygon_input',x:40,y:40,params:{label:'Areas',data:{features}}},
+    {id:'s',type:'spatial_autocorrelation',x:320,y:40,params:{label:'Spatial autocorrelation',measure:'value',shuffles:999,seed:7}},
+    {id:'shown',type:'table_output',x:600,y:40,params:{label:'Areas and their labels',inputMode:'polygons'}}],
+  edges:[{id:'e1',from:'areas',to:'s',port:'polygons'},{id:'e2',from:'s',to:'shown',port:'polygons'}]};
+
+test('a layer is tested through Configure…, applied and run, and the result says Moran\'s I and the labels',async({page})=>{
+  const errors=collectPageErrors(page);
+  await page.goto('/?example=blank');
+  await page.waitForSelector('html[data-ready]');
+  await page.locator('#workflow-file').setInputFiles({name:'s.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(workflow))});
+  // A FIRST RUN hands the step its layer, so the dialog can offer its columns.
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toBeVisible();
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="s"]').click();
+  await expect(page.locator('#inspector-content .standard-sentence')).toHaveText('Not set up yet: choose the column to test in Configure…');
+  await page.locator('#configure-step').click();
+  const dialog=page.locator('#autocorrelation-dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.locator('#ac-value').selectOption('heat');
+  await dialog.locator('#config-apply').click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator('#inspector-content .standard-sentence')).toHaveText(
+    'Tests heat for areas more alike their neighbours than chance: Moran\'s I over the layer and local Moran for each area, 999 shuffles, seed 7.');
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="s"]').click();
+  await expect(page.locator('#inspector-content .standard-result')).toContainText('Moran\'s I of heat over 16 areas is 0.614');
+  await expect(page.locator('#inspector-content .standard-result')).toContainText('high among high');
+  await page.locator('[data-view="results"]').click();
+  await expect(page.getByText('High among high').first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
