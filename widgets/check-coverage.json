@@ -9,8 +9,8 @@
  "measuredAt": "2026-12-08",
  "counts": {
   "widgets": 59,
-  "covered": 35,
-  "awaiting": 10,
+  "covered": 36,
+  "awaiting": 9,
   "none": 13,
   "blocked": 1
  },
@@ -215,8 +215,8 @@
   {
    "nodeType": "pool_estimates",
    "expectation": "parity",
-   "check": null,
-   "computes": "Pools each study's events out of its total on the logit scale with random effects: the between-study variance (Paule-Mandel or DerSimonian-Laird), the pooled proportion with a Hartung-Knapp or normal interval, the prediction interval, I² and Cochran's Q. statsmodels combine_effects recomputes all of it; lab check 62 is to compare them."
+   "check": "62-pool-estimates",
+   "computes": "Pools each study's events out of its total on the logit scale with random effects: the between-study variance (Paule-Mandel or DerSimonian-Laird), the pooled proportion with a modified Hartung-Knapp or normal interval, the prediction interval, I² and Cochran's Q. statsmodels combine_effects recomputes all of it (lab check 62)."
   },
   {
    "nodeType": "raster_input",

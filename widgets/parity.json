@@ -3,7 +3,7 @@
   "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question.",
   "lab": {
     "repository": "https://github.com/digital-twin-ph/validation-lab",
-    "commit": "c4b7a81b9c5ca2c4e6c20b690bc4cc9f246a2b83",
+    "commit": "abbf7dbbbd7984e404ec2ccfd691db2387271dbe",
     "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:dive-deeper` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
   },
   "outcomes": {
@@ -1161,6 +1161,23 @@
       "ranAt": "2026-12-05T19:26:31.265561+00:00",
       "note": "Reaches what Hagelloch could not: 102,134 pairs sharing more than one work, an author listed twice in a work 361 times, and a member compared by a second identifier. Planted faults are each caught: an ORCID removed from the input, a node's way of comparing changed, a weight off by 1e-6, the second identifier ignored. A digest says whether every line agrees, not which does not. Every institution in the recording has a ROR, so none is compared by OpenAlex's ID. Ran in CPython (74 s, 1.7 GB) and the browser kernel (102 s). After the review of validation-lab PR #5 (2026-12-05): full counting projects once, 33 to 41 s in CPython, peak memory unchanged at about 1.6 GB, set by the fractional case; nodes are keyed by the id Fieldwork writes, a name or second identifier spelled as an identifier written with its column after it, checked on three rows made in the check and not against Fieldwork, since the fixture holds no such case; a missing field is a divergence, not an error. The connected groups of the two small networks were compared by size only until validation-lab PR #7 (2026-12-05): the fixture now gives each node's group, so they are compared as a partition (moving one author to another group diverges), and the collision rule is checked against Fieldwork's own network for eight rows made for it, not on rows made in the check.",
       "notebook": "61-literature-networks-vs-networkx.ipynb"
+    },
+    {
+      "widget": "urn:fieldwork:widget:pool_estimates",
+      "coversRelease": "0.1.0",
+      "check": "62-pool-estimates",
+      "result": "content/results/check-62-pool-estimates.json",
+      "sha256": "3a0c2142e2e06aa263c4973d9d2006a6384140ed1a25d3d478bdb68a687de5df",
+      "external": [
+        "statsmodels 0.15.0",
+        "scipy 1.18.1"
+      ],
+      "criterion": "every figure within 1e-9 relative (1e-12 absolute near 0): each group's pooled proportion, interval, prediction interval, tau², Q, I² and Q's p; each study's proportion, interval and weight; Q between groups, its degrees of freedom and p; the same cases, the same studies in each pool, the same studies left out and corrected, the same groups pooled and not pooled",
+      "outcome": "agrees",
+      "measured": "ten made-up cases, 386 figures: five studies, one with no events, through Paule-Mandel and DerSimonian-Laird with the modified Hartung-Knapp and normal intervals; three regions with a study with all events, two studies left out and a region of one study, both ways; four studies that agree and four identical, tau² 0; two studies, both ways",
+      "ranAt": "2026-12-09T01:05:30.491377+00:00",
+      "note": "Agreement with statsmodels and scipy on these cases, not a proof the method is right: statsmodels shares the unfloored Hartung-Knapp scale, and the first version of this check agreed on an interval of no width for identical studies until Gemini's review found it; Fieldwork now floors the scale at 1, applied in the lab to statsmodels' own scale and standard error. DerSimonian-Laird is held to statsmodels combine_effects; Paule-Mandel to the exact root of Q(tau²)=k-1 by scipy brentq, since statsmodels' iterated estimate stops about 1e-6 short. Coverage is not established: it needs simulation, and the logit model is known to be biased with few or sparse studies. Planted faults each diverge: a dropped case or study, a renamed study, the unpooled groups, the between-group df, tau² nudged by 1e-7, a weight, a dropped 0.5 correction, the left-out studies and the between-group p.",
+      "notebook": "62-pool-estimates-vs-statsmodels.ipynb"
     }
   ],
   "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-dive-deeper.mjs refuses a heading the notebook does not actually carry."
