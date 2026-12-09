@@ -530,14 +530,20 @@ export function regressionsReceipt(node:{id:string},models:ModelRow[],params:Reg
  *  for the row, and `residual`, the outcome less it, on the outcome's own scale. A row left out of the fit keeps its
  *  place with both empty. Handed on wide, as the file's records, so Join a table to the study area can key on it. */
 export function rowsWithResiduals(table:{keys:string[];valueField:string;rows:{key:Record<string,string>;value:number|null}[];wide?:{measureKey:string;keys?:string[]}},
-  rows:Row[],result:RegressionResult,outcome:string,family:Family){
+  rows:Row[],result:RegressionResult,outcome:string,family:Family,coded?:{cases?:readonly string[];controls?:readonly string[]}){
   if(!result.fitted)throw new Error('With strata, each fitted value is within its stratum, so no row is given a residual. Remove the strata to give rows.');
   const whole=wideRecords(table);
   const measureKey=whole?table.wide!.measureKey:'column';
   const subject=whole?whole.subject:table.keys;
   const columns=whole?whole.columns:[table.valueField];
+  // TWO COLUMNS MORE, NEVER A SECOND OF THE SAME NAME (a second review of PR #39): a file with its own "residual" gave
+  // each record two, and read back as twice the records.
+  for(const made of ['fitted','residual'])if(columns.includes(made)||subject.includes(made))
+    throw new Error(`The table already has a column "${made}". Rename it before this step, or give the estimates.`);
+  // A LOGISTIC OUTCOME AS THE FIT READ IT: a case 1, a control 0. Its residual is that less the fitted probability.
   const observed=(row:Row)=>{
-    if(family==='logistic')return null;
+    if(family==='logistic'){const v=asText(row[outcome]);
+      return coded?.cases?.includes(v)?1:coded?.controls?.includes(v)?0:null;}
     const v=typeof row[outcome]==='number'?row[outcome] as number:Number(row[outcome]);
     return Number.isFinite(v)?v:null;};
   const out:{key:Record<string,string>;value:number|null}[]=[];

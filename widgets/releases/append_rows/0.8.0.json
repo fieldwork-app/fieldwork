@@ -67,6 +67,10 @@
   {
    "kind": "changed",
    "description": "The Columns grid lists each file's own columns, its columns of numbers among them, and never the column the melt makes; a column of numbers can be stacked under another table's name for it. A new key numbers each record once, not each of its values."
+  },
+  {
+   "kind": "fixed",
+   "description": "Two wide files with the same keys and different columns were read back as one record: a record of one file lacking a column took the next file's as its own. Each record now has every column of the stack, a blank where its file had none (a second review of PR #39)."
   }
  ],
  "evidence": {

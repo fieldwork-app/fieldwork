@@ -106,6 +106,10 @@ record per row of each file.
 **Changed:** **Columns** lists each file's own columns, its columns of numbers among them, so a column named `n_cases` in
 one file can be stacked under `cases` from another. **Create a new primary key** numbers each record once.
 
+**Fixed:** two wide files with the same keys and different columns, such as cases and deaths in one and population
+in the other, were read back as one record. Each record now has every column of the stack, a blank where its file
+had none, so the records stay apart.
+
 ### 2026-12-04 · Run and view this table, first in Result (0.7.2)
 
 **Run and view this table** is the first thing under Result, the same place on every step that makes a table.

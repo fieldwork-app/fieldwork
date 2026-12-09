@@ -3211,7 +3211,7 @@
     {
      "version": "0.8.0",
      "path": "widgets/releases/append_rows/0.8.0.json",
-     "sha256": "4714b29fc16faa8cdb4017d6c555948ceefb4ca0c61491403b089703f9f6a471"
+     "sha256": "711b3172a49985cec7914529f7912b2144af39f76af30ac292d2714acee86bb3"
     }
    ]
   },
@@ -4290,7 +4290,7 @@
     {
      "version": "0.11.0",
      "path": "widgets/releases/regression/0.11.0.json",
-     "sha256": "de4c4e55ca292906e18cde7cebba747a710168d829124bb6d20ff753c619ac65"
+     "sha256": "dba3fe45f0a9dbed57b148df55e5523417f7fa1bd819d845afd9f592bfc4bead"
     }
    ]
   },

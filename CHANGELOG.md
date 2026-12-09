@@ -34,6 +34,9 @@ shown in a local build is not a claim that it has been published.
   group's value beside them, also for a count, a key column, all rows, or two
   records with the same keys (0.11.0). Find literature no longer says an empty concept has a MeSH heading (0.7.0).
   Regression rounds a negative difference by its size in one model per exposure (0.11.0).
+- **Fixes from a second review of this batch.** Append rows keeps two wide files' records apart when they share keys
+  and differ in columns (0.8.0). Regression gives a logistic model's rows their residuals, the case 1 or control 0 less
+  the fitted probability, and stops where the file already has a `fitted` or `residual` column (0.11.0).
 - **Wide files read as wide in the table steps.** From the table widgets audit: Total within groups, Relate a column and
   Append rows no longer offer the column Fieldwork makes to hold a wide file's column names, and Total within groups and
   Append rows offer the file's own columns of numbers. Two wide files stacked stay wide. Rate's sentence, and the counts

@@ -106,6 +106,14 @@ columns, where it had 32. These fit London's ozone and deaths as Bhaskaran and o
 adjusted for season and trend, then for temperature in tenths. A linear model's outcome can be below zero; such a row
 had been fitted as zero. One model per exposure now rounds a negative difference by its size, as one model does.
 
+### 2026-12-09 · Residuals of a logistic regression, and a column already named residual (0.11.0)
+
+**Fixed:** a logistic regression's rows had fitted probabilities and every residual blank. The residual is now the
+outcome coded as the fit reads it, a case 1 and a control 0, less the fitted probability.
+
+**Fixed:** a file with its own `fitted` or `residual` column was given a second of the same name, and read back as
+twice the records. The step now stops and says to rename the column, or give the estimates.
+
 ### 2026-12-09 · Rows with residuals open in the next step (0.11.0)
 
 **Fixed:** a join after **Gives: Each row with its fitted value and residual** could not open Configure…: the rows were

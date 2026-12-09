@@ -309,9 +309,22 @@ export function appendTables(given:DataTable[],params:AppendParams={},names?:rea
   const recordOf=(table:DataTable)=>{const at=new Map<number,number>();
     if(wide&&newKey)for(const r of wideRecords(table)?.records??[]){const id=++n;for(const i of r.rows)at.set(i,id);}
     return at;};
-  const lay=(table:DataTable,label:string)=>{const record=recordOf(table);return table.rows.map((row,i)=>({
-    key:Object.fromEntries(keys.map(column=>[column,column===newKey?String(record.get(i)??++n)
-      :column===source?label:row.key[column]??''])),value:row.value}));};
+  // EVERY RECORD GETS EVERY COLUMN OF THE STACK, a blank where its file had none (a second review of PR #39): records
+  // are put back together by their keys, so a record of one file lacking a column took the next file's, with the same
+  // keys, as its own: cases from one file beside a population from another.
+  const stackColumns=wide?[...new Set(tables.flatMap(t=>wideRecords(t)?.columns??[]))]:[];
+  const lay=(table:DataTable,label:string)=>{const record=recordOf(table);
+    const keyOf=(row:DataTable['rows'][number],i:number)=>Object.fromEntries(keys.map(column=>[column,column===newKey?String(record.get(i)??++n)
+      :column===source?label:row.key[column]??'']));
+    const laid=table.rows.map((row,i)=>({key:keyOf(row,i),value:row.value as number|null}));
+    if(!wide)return laid;
+    for(const r of wideRecords(table)?.records??[]){
+      const lacking=stackColumns.filter(c=>!(c in r.values));
+      if(!lacking.length)continue;
+      const at=r.rows[0]!,like=laid[at]!;
+      for(const c of lacking)laid.push({key:{...like.key,[wide]:c},value:null});
+    }
+    return laid;};
   const rows=tables.flatMap((table,i)=>lay(table,labels[i]!));
   // WHAT IDENTIFIES A ROW NOW. A primary key every table declares repeats once they are stacked, so it is qualified
   // by the source, or replaced by the new key with source and old key kept beside it.

@@ -211,7 +211,7 @@ export async function runRegression(ctx:StepContext<'regression'>):Promise<unkno
   if(node.params.gives==='rows'){
     const sentence=regressionSentence(result,node.params)+' Each row is given its fitted value and residual.'
       +(declared&&!declared.stopped?` ${declared.sentence}`:'');
-    value={...rowsWithResiduals(table,rows,result,node.params.outcome,node.params.family),sentence} as unknown as DisplayValue;
+    value={...rowsWithResiduals(table,rows,result,node.params.outcome,node.params.family,specFrom(node.params)),sentence} as unknown as DisplayValue;
     receipts.push({...regressionReceipt(node,result,node.params,runId,source,designed),method:sentence} as unknown as Receipt);
     return value;
   }

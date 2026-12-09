@@ -742,6 +742,10 @@
     {
      "kind": "changed",
      "description": "The Columns grid lists each file's own columns, its columns of numbers among them, and never the column the melt makes; a column of numbers can be stacked under another table's name for it. A new key numbers each record once, not each of its values."
+    },
+    {
+     "kind": "fixed",
+     "description": "Two wide files with the same keys and different columns were read back as one record: a record of one file lacking a column took the next file's as its own. Each record now has every column of the stack, a blank where its file had none (a second review of PR #39)."
     }
    ],
    "breaking": false,
@@ -1027,6 +1031,14 @@
     {
      "kind": "fixed",
      "description": "In the sentence for one model per exposure, a negative difference was rounded as a small one: -15.2345 as -15.235. It is rounded by its size, -15.2, as the single model's sentence rounds it."
+    },
+    {
+     "kind": "fixed",
+     "description": "A logistic regression's rows had fitted probabilities and every residual blank. The residual is now the outcome coded as the fit reads it, a case 1 and a control 0, less the fitted probability (a second review of PR #39)."
+    },
+    {
+     "kind": "fixed",
+     "description": "A file with its own 'fitted' or 'residual' column was given a second of the same name, and read back as twice the records. The step now stops and says to rename the column, or give the estimates."
     }
    ],
    "breaking": false,
