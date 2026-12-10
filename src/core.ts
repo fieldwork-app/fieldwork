@@ -366,9 +366,18 @@ export function portAccepts(wanted:PortType|undefined,given:PortType|null):boole
 /** A DISTANCES RESULT AS A LINE LAYER (0.215): its routes along the streets where it has them, and otherwise a straight
  *  line from each point to its nearest candidate, which is what was measured. A point with no candidate has no line. */
 export function distancesAsLines(value:{rows?:NearestRow[];routes?:import('./types.js').LineLayer}|undefined):import('./types.js').LineLayer{
-  if(value?.routes)return structuredClone(value.routes);
+  // EACH LINE CARRIES ITS POINT'S ATTRIBUTES as `point_<attribute>`, the names the table gives them (experiment 251,
+  // 2026-12-10): a story map orders a journey's legs and says how each was travelled from the lines alone. What the
+  // line says of itself (its name, point_id, nearest_id, distance) is never overwritten.
+  const carried=(r:NearestRow|undefined,own:Record<string,string|number>)=>{const out={...own};
+    for(const [k,v] of Object.entries((r?.attributes??{}) as Record<string,unknown>)){const key=`point_${k}`;
+      if(k!=='id'&&!(key in out)&&(typeof v==='string'||(typeof v==='number'&&Number.isFinite(v))))out[key]=v;}
+    return out;};
+  if(value?.routes){const routes=structuredClone(value.routes),byId=new Map((value.rows??[]).map(r=>[r.id,r]));
+    for(const f of routes.features)f.properties=carried(byId.get(String(f.properties.point_id)),f.properties) as typeof f.properties;
+    return routes;}
   const features=(value?.rows??[]).filter(r=>r.coordinates&&r.center?.coordinates).map(r=>({type:'Feature' as const,id:`${r.id}-line`,
-    properties:{name:`${r.name} to ${r.center!.name}`,point_id:r.id,nearest_id:r.center!.id,...(typeof r.distance==='number'?{distance:r.distance,unit:r.unit}:{})},
+    properties:carried(r,{name:`${r.name} to ${r.center!.name}`,point_id:r.id,nearest_id:r.center!.id,...(typeof r.distance==='number'?{distance:r.distance,unit:r.unit}:{})}) as {name:string;[key:string]:string|number},
     geometry:{type:'LineString' as const,coordinates:[r.coordinates,r.center!.coordinates] as [number,number][]}}));
   return {kind:'lines',features,source:'straight lines'};
 }

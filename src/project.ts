@@ -4,6 +4,7 @@ import {isRecord} from './guards.js';
 import {readNotes} from './notes.js';
 import {readAuthors,readRepository} from './identity.js';
 import {readPlan} from './plan.js';
+import {readStory} from './story-map.js';
 import hagellochNotes from '../examples/hagelloch-1861/notes.json';
 
 /** A project is one investigation. One subject, several questions, one workflow per question.
@@ -108,6 +109,9 @@ export interface Project {
    *  whose figure is a chart or a map in the write-up, and each placed image an input brings in. Worked out from each
    *  run and kept here, so a gallery within the project and one across projects find them without running anything. */
   gallery?:Record<string,GalleryMark[]>;
+  /** A STORY MAP'S SECTIONS (experiment 251; the practitioner, 2026-12-10): the steps marked In the story map, in the
+   *  order the story tells them, and the journey its legs play. See `src/story-map.ts`. */
+  story?:import('./story-map.js').Story;
   /** THE PLAN (experiment 202, 2026-11-18): what each part of the outline will hold, kept beside the notes and never
    *  rendered. See `src/plan.ts`. */
   plan?:import('./plan.js').Plan;
@@ -280,7 +284,7 @@ export const PUBLICATION_PARTS=['title','affiliations','background','methods','r
  *  its setting the moment a second one was set. */
 /** THE KINDS A PROJECT KEEPS: the publication, the gallery (experiment 244) and each declared format. The same kinds as
  *  Draft as offers (`PRODUCT_KINDS` in src/publication.ts), which tests/project-conversion.test.mjs holds them to. */
-const keptKinds=()=>['publication','gallery',...REPORT_FORMATS.formats.map(f=>f.id)];
+const keptKinds=()=>['publication','gallery','story-map',...REPORT_FORMATS.formats.map(f=>f.id)];
 export function isPublicationEntry(key:string,value:string):boolean{
   if(PUBLICATION_PARTS.includes(key))return true;
   const formats=keptKinds();
@@ -328,6 +332,7 @@ export function validateProject(raw:unknown):Project{
   // The plan, read as notes are: a part that cannot be read is dropped, never coerced.
   const plan=readPlan(raw.plan);
   const gallery=readGalleryMarks(raw.gallery,Array.isArray(raw.workflows)?(raw.workflows as unknown[]).filter((k):k is string=>typeof k==='string'):[]);
+  const story=readStory(raw.story,Array.isArray(raw.workflows)?(raw.workflows as unknown[]).filter((k):k is string=>typeof k==='string'):[]);
   const targets=Array.isArray(raw.targets)?[...new Set((raw.targets as unknown[]).filter((t):t is string=>typeof t==='string'&&known.includes(t)))]:[];
   const publication:Record<string,string>=isRecord(raw.publication)?Object.fromEntries(Object.entries(raw.publication as Record<string,unknown>)
     .filter(([key,value])=>typeof value==='string'&&isPublicationEntry(key,value)&&value.trim()) as [string,string][]):{};
@@ -337,7 +342,7 @@ export function validateProject(raw:unknown):Project{
     ...(notes.length?{notes}:{}),...(authors.length?{authors}:{}),
     ...(createdAt?{createdAt}:{}),...(repository?{repository}:{}),...(dictionaries.length?{dictionaries}:{}),
     ...(Object.keys(publication).length?{publication}:{}),
-    ...(targets.length?{targets}:{}),...(Object.keys(gallery).length?{gallery}:{}),...(members.length?{members}:{}),...(plan?{plan}:{})};
+    ...(targets.length?{targets}:{}),...(Object.keys(gallery).length?{gallery}:{}),...(story?{story}:{}),...(members.length?{members}:{}),...(plan?{plan}:{})};
 }
 
 /** The input widgets whose payload two workflows can genuinely share.

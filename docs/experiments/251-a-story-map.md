@@ -2,7 +2,8 @@
 
 _Created 2026-12-10 · Updated 2026-12-10_
 
-**Status:** asked. Written before anything is built. The practitioner, 2026-12-10: *"The story map, which was asked
+**Status:** tried 2026-12-10: built and tested in Chromium; the practitioner observation is not yet made. Written before anything was built; the
+result is under **What was built** below. The practitioner, 2026-12-10: *"The story map, which was asked
 some time ago as one of those rendered in the Notes UI together with publication, sit rep, gallery, etc. We have a
 worked example that can be transformed into a story map - the two Ebola cases from DRC who crossed into Uganda."*
 
@@ -128,9 +129,42 @@ The notes are drafted for the practitioner's review (the practitioner, 2026-12-1
 from the story map alone, how each person travelled and which leg was longest. It can come out badly: an animation can
 be watched rather than read.
 
+## What was built, 2026-12-10
+
+- **Draft as → Story map**, `src/story-map-view.ts`: the narrative and a Leaflet map, the section at the middle of the
+  narrative shown, its view flown to and its legs played. **Configure…**, **Move up**, **Move down** and **Use this
+  view** for a project this device can write to; none for a shipped example.
+- **In the story map** in every step's Inspector, `src/story-map-inspector.ts`: Title, Story note, Date, To, Legs it
+  plays, Remove this section, Mark again. A step marked is marked **Story** on the canvas. A story note is an authored
+  note whose `about` is the step, in Methods for an input or a process and in Results for an output.
+- **What is kept**, `src/story-map.ts`: `project.story`, its marks and its journey, read as the gallery's marks are and
+  carried across an import under the workflows' new keys.
+- **Measure distance 0.12.0.** Its lines carried only their own name and ends, so the legs could not be ordered or
+  told apart from the lines. Each line now carries its point's attributes as `point_<attribute>`, the names its table
+  uses. In the example the order column is `point_pair`; the mode column is `point_leg`, not `point_by`, because `by`
+  says *road* for both case one's car and case two's bus.
+- **The worked example**, `example-2026-drc-street-networks` at cf4df78: seven marks, as sketched above, the overview
+  marked on the study area so that nothing plays under it. Its seven notes were drafted from the letter for the
+  practitioner's review. The overview is dated 15–16 May and the last section 17–18 May; the legs are not dated, the
+  letter giving no day for each.
+
+**Validation.** `tests/a-story-map.browser.mjs`, Chromium, passed: seven sections in order; the date strip; each leg's
+icon of the chosen kind ending within 10⁻⁵ degrees of the pin it is measured to, for all five legs, one under reduced
+motion; the last section's five icons; every narrative line 16 px or more at WCAG AA; Configure… listing the lines'
+columns; a section moved and still moved after a reload; a step marked in its Inspector becoming section 8 with its
+story note and its table, and unmarked. `tests/story-map.test.mjs`: reading, build order, moving, leg order, the
+point along a path, icons, dates, re-keying on import. `tests/a-route-follows-the-streets.test.mjs`: the point's
+attributes on both kinds of line, failing before the change.
+
+**Print** prints each section's text, with the map's static figure where the map changes; the static figure is the
+whole map, so it does not show which leg a section tells.
+
 ## What this does not establish
 
 - That the legs are where the two people went. Each pin is the place the letter names, checked on imagery; where case
   two left the DR Congo is not in the letter, and Port de Kasenyi is a supposition.
 - How long each journey took. Only the distances are measured.
 - That a story map suits other kinds of story. A journey is the one kind tried here.
+- WebKit, which CI runs; and a reader using a screen reader, which no test drives. The map's status line names the
+  section's legs for one, untested.
+- That the notes say what the letter says. They are the practitioner's to review.

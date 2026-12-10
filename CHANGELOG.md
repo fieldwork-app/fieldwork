@@ -5,6 +5,14 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.225.0 — In development
 
+- **A story map.** **Draft as → Story map** shows the project's story full screen: its sections on the left, a map on
+  the right that moves to each section and plays its journey, an icon travelling along each leg. A step becomes a
+  section with **In the story map** in its Inspector, where its title, story note, date and legs are written.
+  **Configure…** chooses which column orders the legs and which says how each was travelled, and the icon for each.
+  Under reduced motion each leg is drawn whole. The DRC street-networks example tells the two journeys that carried
+  Ebola into Uganda this way.
+- **A line carries its point's attributes.** Measure distance's lines carry the attributes of the point each starts
+  from, named as its table names them, `point_pair` and the like (Measure distance 0.12.0).
 - **The PRISMA 2020 flow diagram.** Appraisal summaries makes **The PRISMA 2020 flow**, one row per box, from the
   records each source sent to the reports included; works added by their DOI are counted under other methods. Chart
   draws it as the diagram, offered in Draw for a table with route, stage, box and reason (Appraisal summaries 0.4.0,

@@ -802,6 +802,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        the story map**, before 236 (the practitioner, 2026-12-10: *"Let's work on something low hanging before #1"*): Draft
        as → Story map, the narrative beside a live map, steps marked as story map items, the two Ebola journeys into
        Uganda played leg by leg; a date strip when sections carry dates. A Timeline after TimelineJS stays a later kind.
+       *Built 2026-12-10* (Chromium); the example pinned at cf4df78, its seven notes awaiting the practitioner's review;
+       Measure distance 0.12.0 carries each point's attributes on its lines.
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
 Recorded as said, not yet ordered among themselves; each to be written as an experiment before it is built.

@@ -1388,14 +1388,14 @@
       "id": "urn:fieldwork:example:drc-street-networks",
       "title": "Street networks: three sources, and routes across a border",
       "repository": "https://github.com/digital-twin-ph/example-2026-drc-street-networks",
-      "commit": "d56025bae15a8c66ee50d5ec069d1aed6ae34b58",
+      "commit": "cf4df78d9f628a4b8ae5207b80cdc3a6a6a80258",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-drc-street-networks",
       "licence": {
         "data": "Street networks from OpenStreetMap (Geofabrik), Overture Maps transportation and Microsoft RoadDetections, all ODbL 1.0, so the project file is distributed under ODbL 1.0; hospitals from OpenStreetMap (ODbL 1.0) and Overture Maps Places (CDLA Permissive 2.0); boundaries from geoBoundaries (ODbL 1.0 and CC BY 3.0 IGO).; Lake Albert’s two ports from the African Transport Systems Database (CC BY 4.0), their country corrected. The repository’s own files are CC0-1.0.",
         "source": "Geofabrik extracts of the DRC and South Sudan dated 2026-12-04 and of Uganda dated 2026-12-05; Overture Maps 2026-11-18.0; Microsoft RoadDetections, Middle Africa; geoBoundaries.",
         "note": "Each input’s size and digest is in provenance.json."
       },
-      "description": "Which streets reach Bunia’s and Goma’s general hospitals on foot, from Geofabrik, Overture and Microsoft side by side; and how far, and how long at 40 km an hour, from Bunia to Goma and from Juba across the border to Bunia, by road. Across Lake Albert: Bunia by road to Port de Kasenyi and by boat to Ntoroko, and the two journeys that carried Ebola into Uganda in 2026, each leg along the roads or in a straight line. Over water: the Wanseko–Panyimur ferry and the Albert Nile from Pakwach to Nimule, along their mapped lines; and the landings across the lake that no dataset holds.",
+      "description": "Which streets reach Bunia’s and Goma’s general hospitals on foot, from Geofabrik, Overture and Microsoft side by side; and how far, and how long at 40 km an hour, from Bunia to Goma and from Juba across the border to Bunia, by road. Across Lake Albert: Bunia by road to Port de Kasenyi and by boat to Ntoroko, and the two journeys that carried Ebola into Uganda in 2026, each leg along the roads or in a straight line, told as a story map. Over water: the Wanseko–Panyimur ferry and the Albert Nile from Pakwach to Nimule, along their mapped lines; and the landings across the lake that no dataset holds.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -1416,8 +1416,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "9746667ec667551e6a4be45cde0847a16a19790cfd1f85accb88dd291ae89b5c",
-          "bytes": 46278483
+          "sha256": "435a462562e48d671281fec3cbd9437fb6a4a2a36b43d1c25afec22f45290de1",
+          "bytes": 44911464
         },
         {
           "path": "provenance.json",
@@ -1426,8 +1426,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "f57835a076f28a15ce2c07092c7e38f0738cbfc181f9ad41441c539592f4a5f3",
-          "bytes": 10492
+          "sha256": "538c0cffee7ba993bd38fe84845253c17bc2751e4830cfd5ca559f3491378c7b",
+          "bytes": 11467
         },
         {
           "path": "NOTICE.txt",

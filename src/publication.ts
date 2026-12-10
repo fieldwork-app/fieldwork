@@ -40,7 +40,7 @@ export const GALLERY='gallery';
  *  projects alike). */
 export const galleryTakes=(kind:string|undefined|null):boolean=>!!kind&&kind!=='table'&&kind!=='two-by-two';
 export const PRODUCT_KINDS:readonly {kind:ProductKind;label:string}[]=[{kind:'publication',label:'Publication'},
-  {kind:GALLERY,label:'Gallery'},...FORMATS.map(f=>({kind:f.id,label:f.label}))];
+  {kind:GALLERY,label:'Gallery'},{kind:'story-map',label:'Story map'},...FORMATS.map(f=>({kind:f.id,label:f.label}))];
 export const isProductKind=(v:unknown):v is ProductKind=>PRODUCT_KINDS.some(k=>k.kind===v);
 /** WHAT IS WRITTEN IS KEPT BY ROLE, so it follows the person from one format to another. */
 export const roleKey=(role:string)=>`role:${role}`;
@@ -58,6 +58,9 @@ export function readLayout(value:string|undefined,kind:ProductKind='publication'
 export interface PublicationInput {
   /** Publication when absent. */
   kind?:ProductKind;
+  /** A STORY MAP'S SECTIONS AND JOURNEY (experiment 251), built when it is shown; `redraw` is called when one is moved or
+   *  its view or journey is kept. */
+  storyOf?:(redraw:()=>void)=>import('./story-map-view.js').StoryInput;
   /** The project's targets, which the draft offers first. */
   targets?:readonly string[];
   title:string;

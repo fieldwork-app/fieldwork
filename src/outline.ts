@@ -22,7 +22,10 @@ export const TARGETS:readonly {id:string;label:string}[]=[{id:'publication',labe
   ...(reportFormats.formats as {id:string;label:string}[]).map(f=>({id:f.id,label:f.label})),
   // A GALLERY (experiment 244; the practitioner, 2026-12-06): checked, the steps whose figures it takes are marked. It has
   // no outline of parts to fill, so it adds none.
-  {id:'gallery',label:'Gallery'}];
+  {id:'gallery',label:'Gallery'},
+  // A STORY MAP (experiment 251; the practitioner, 2026-12-10): checked, every step's Inspector offers In the story map.
+  // Its sections are the steps marked, so it adds no outline either.
+  {id:'story-map',label:'Story map'}];
 export const isTarget=(id:unknown):id is string=>TARGETS.some(t=>t.id===id);
 /** Whether a target has parts to fill: a gallery has none. */
 export const hasOutline=(target:string)=>(OUTLINES[target]??[]).length>0;

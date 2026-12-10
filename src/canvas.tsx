@@ -15,7 +15,9 @@ export interface NodeDescription extends Record<string,unknown> {definition:Node
   /** What the subtitle could not hold, for the hover box: every column of a table of many (2026-12-04). */
   more?:string;detail:string;status?:string;glow?:boolean;alert?:string;
   /** What a gallery takes from this step, while the project is writing towards one (experiment 244). */
-  gallery?:string}
+  gallery?:string;
+  /** How many sections of the story map this step is, while the project is writing towards one (experiment 251). */
+  story?:string}
 export interface InputIn {port:string;kind:string;from:string}
 type OperationFlowNode=Node<NodeDescription,'operation'>;
 export interface CanvasAPI {update:(graph:Workflow,selection:string|null|undefined,statuses?:Record<string,string>)=>void;fit:()=>void;zoomIn:()=>void;zoomOut:()=>void;setBusy:(busy:boolean)=>void;
@@ -55,7 +57,7 @@ function OperationNode({id,data,selected}:NodeProps<OperationFlowNode>) {
   // A PORT IS A POINTER'S DROP TARGET, hidden from assistive technology (aria-hidden on each Handle): connecting by
   // keyboard or screen reader is the Inspector's list for each input (the Section 508 audit, 2026-11-16).
   return <div data-node-role={role} className={`node ${t.color} ${selected?'selected':''} ${data.status==='running'?'running':''} ${data.status==='failed'?'failed':''} ${data.glow?'just-finished':''} ${data.flagged??data.alert?'alerting':''}`}>
-    <div className="node-heading">{sourceSymbol(type)?<span className="node-icon"><Symbol symbol={sourceSymbol(type)!}/></span>:<span className="node-icon">{t.icon}</span>}<div><strong>{data.label}</strong><span className="node-id">{t.group}</span></div>{data.gallery&&<span className="node-gallery" data-gallery-mark title={data.gallery} aria-label={data.gallery}>Gallery</span>}</div>
+    <div className="node-heading">{sourceSymbol(type)?<span className="node-icon"><Symbol symbol={sourceSymbol(type)!}/></span>:<span className="node-icon">{t.icon}</span>}<div><strong>{data.label}</strong><span className="node-id">{t.group}</span></div>{data.gallery&&<span className="node-gallery" data-gallery-mark title={data.gallery} aria-label={data.gallery}>Gallery</span>}{data.story&&<span className="node-gallery" data-story-mark title={data.story} aria-label={data.story}>Story</span>}</div>
     {/* THE WIDGET'S OWN DESCRIPTION, THE SAME ON EVERY NODE OF ITS KIND, IS NOT ON THE CANVAS. From 2026-11-27 it showed
         on the selected node only; selected, a node grew by it over the node beneath (Hagelloch's Point data node, 145 to
         236 px on Chromium), and a click meant for that node landed on the selected one. The practitioner, 2026-11-28:

@@ -480,16 +480,12 @@
    "migrationFrom": []
   },
   "measure_distance": {
-   "version": "0.11.0",
-   "released": "2026-12-05",
+   "version": "0.12.0",
+   "released": "2026-12-10",
    "changes": [
     {
      "kind": "added",
-     "description": "Which candidate: the nearest, or the one each point names, a column of the points matched to a column of the candidates, in a straight line and along the streets. A point naming none, or a name no candidate carries, has no distance and says why; a point naming several is measured to the nearer of them, and the method counts it."
-    },
-    {
-     "kind": "fixed",
-     "description": "The table of distances is keyed by point_id, one row for each point, so Table shows its columns as they are. Its header had read the table as a wide one and named a column after a value."
+     "description": "Each line carries its point’s attributes as point_<attribute>, the names its table gives them, so a Map or a story map can order the lines and say what each is from the lines alone. What a line says of itself, its name, point_id, nearest_id and distance, is never overwritten."
     }
    ],
    "breaking": false,

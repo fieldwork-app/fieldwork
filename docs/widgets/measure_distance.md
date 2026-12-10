@@ -83,6 +83,12 @@ hospital across the border to Bunia's.
 
 ## History
 
+### 2026-12-10 · Each line carries its point's attributes (0.12.0)
+
+**Added:** each line, along the streets or straight, carries the attributes of the point it starts from, named as its
+table names them: `point_pair`, `point_by`. A Map's line layer and a story map can then order the lines and say what
+each one is. The line's own name, `point_id`, `nearest_id` and distance are kept as they were.
+
 ### 2026-12-05 · Each point to the candidate it names (0.11.0)
 
 **Which candidate** in **Configure…**: the nearest, or the one each point names, a column of the points matched to a

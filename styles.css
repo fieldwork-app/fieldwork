@@ -1415,6 +1415,49 @@ th .column-label{display:block;font-weight:400;color:var(--muted);font-size:14px
 #publication-view{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--surface-tint);padding:0 16px 48px}
 #publication-view[hidden]{display:none}
 .publication-bar{position:sticky;top:0;display:flex;gap:10px;justify-content:center;padding:12px 0;background:var(--surface-tint)}
+/* A STORY MAP (experiment 251): the narrative on the left, the map on the right, the page itself not scrolling. On a
+   narrow screen the map sits above the narrative, as ArcGIS's docked sidecar does on a phone. */
+#publication-view.showing-story{display:flex;flex-direction:column;overflow:hidden;padding:0}
+#publication-view.showing-story[hidden]{display:none}
+#publication-view.showing-story .publication-bar{position:static;flex:none}
+.story-host{flex:1;min-height:0}
+.story-map{display:grid;grid-template-columns:minmax(320px,38%) 1fr;height:100%;background:#fff;color:#1a1a1a}
+.story-skip{position:absolute;left:-9999px}.story-skip:focus{left:16px;top:8px;z-index:2;background:#fff;padding:6px 10px;border:2px solid #1a1a1a}
+.story-narrative{overflow-y:auto;padding:24px 28px 0;font:17px/1.6 Georgia,'Times New Roman',serif;border-right:1px solid #8a8a8a}
+.story-head h1{font-size:28px;line-height:1.25;margin:4px 0 8px}
+.story-kicker,.story-date{font:600 16px/1.4 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#4a4a4a;margin:0}
+.story-byline{font-size:16px;color:#3a3a3a}
+.story-section{margin:0 0 40vh;padding:16px 18px;border-left:4px solid transparent;border-radius:4px}
+.story-section:first-of-type{margin-top:24px}
+.story-section.active{border-left-color:#1a1a1a;background:#f4f4f1}
+.story-section:focus-visible{outline:3px solid #1a5fb4;outline-offset:2px}
+.story-section h2{font-size:22px;line-height:1.3;margin:4px 0 10px}
+.story-unwritten,.story-empty{font-style:italic;color:#4a4a4a}
+.story-figure{margin:16px 0}.story-figure svg,.story-figure img{max-width:100%;height:auto}
+.story-print{display:none}
+.story-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;font:15px system-ui,sans-serif}
+.story-end{height:30vh}
+.story-stage{display:flex;flex-direction:column;min-height:0}
+.story-map-host{flex:1;min-height:0;display:flex}.story-map-inner{flex:1;display:flex;flex-direction:column;min-height:0}
+.story-map-inner .catchment-leaflet{flex:1;min-height:320px}
+.story-strip{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;border-top:1px solid #8a8a8a;background:#fff}
+.story-day{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font:600 15px/1.3 system-ui,sans-serif;color:#1a1a1a;background:#fff;border:1px solid #6a6a6a;border-radius:4px;padding:6px 10px;cursor:pointer;min-width:8rem;text-align:left}
+.story-day span{font-weight:400;font-size:14px;color:#3a3a3a}
+.story-day[aria-current="true"]{background:#1a1a1a;color:#fff}.story-day[aria-current="true"] span{color:#fff}
+.story-status{position:absolute;left:-9999px}
+.story-icon{background:none;border:0}
+.story-configure .story-field,.story-mark .story-field{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-size:15px}
+.story-icon-choice{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0;font-size:15px}
+.story-take{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:600}
+.story-mark{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:10px 0}
+.story-mark legend{font-weight:600;font-size:15px}
+.story-mark textarea,.story-mark input[type=text]{width:100%;font:15px/1.5 inherit;box-sizing:border-box}
+.story-dates{display:flex;gap:10px;flex-wrap:wrap}
+.story-legs{border:0;padding:0;margin:6px 0}.story-legs label{display:inline-flex;gap:4px;margin-right:12px;font-size:15px}
+@media (max-width:760px){
+  .story-map{grid-template-columns:1fr;grid-template-rows:45vh 1fr}
+  .story-stage{grid-row:1}.story-narrative{grid-row:2;border-right:0;border-top:1px solid #8a8a8a}
+}
 .publication-page{background:#fff;color:#111;max-width:46rem;margin:0 auto;padding:40px 48px;font:16px/1.6 Georgia,'Times New Roman',serif;box-shadow:0 1px 4px var(--shadow-10)}
 .publication-page h1{font-size:28px;line-height:1.25;margin:0 0 8px}
 .publication-page h2{font-size:21px;margin:32px 0 10px;border-bottom:1px solid #8a8a8a;padding-bottom:4px}
@@ -1551,6 +1594,11 @@ th .column-label{display:block;font-weight:400;color:var(--muted);font-size:14px
 @media print{
   body.showing-publication>*:not(#publication-view){display:none!important}
   #publication-view{position:static;overflow:visible;padding:0;background:#fff}
+  /* A STORY MAP PRINTS AS ITS SECTIONS, each section's text with its map as a figure (experiment 251). */
+  #publication-view.showing-story{display:block;overflow:visible}
+  .story-map{display:block;height:auto}.story-stage,.story-tools,.story-skip,.story-end,[data-story-configure]{display:none!important}
+  .story-narrative{overflow:visible;border:0;padding:0}.story-section,.story-section.active{margin:0 0 24px;break-inside:avoid;background:none;border:0}
+  .story-print{display:block;margin:12px 0}.story-print svg,.story-print img{max-width:100%;height:auto}
   .publication-bar,.publication-page .pub-write,.publication-page .pub-prompt .pub-write,.publication-page .pub-layout,
   .publication-page .pub-prompt,.publication-page .pub-left-out,.publication-page .pub-leftover{display:none}
   .publication-page{box-shadow:none;max-width:none;padding:0}

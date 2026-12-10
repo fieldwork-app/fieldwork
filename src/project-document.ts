@@ -1,6 +1,7 @@
 import type {Workflow} from './types.js';
 import type {Project} from './project.js';
 import {payloadsOf,dehydrateWorkflow,hydrateWorkflow,readGalleryMarks,type GalleryMark} from './project.js';
+import {readStory,type Story} from './story-map.js';
 
 /** A PROJECT AS ONE DOCUMENT: the investigation and every workflow in it.
  *
@@ -110,6 +111,16 @@ export function galleryMarksUnder(document:ProjectDocument,keys:readonly string[
   const out:Record<string,GalleryMark[]>={};
   document.workflows.forEach((w,i)=>{const marks=was[w.key];if(marks&&keys[i])out[keys[i]!]=marks;});
   return out;
+}
+
+/** A STORY MAP'S MARKS UNDER THE KEYS GIVEN ON IMPORT (experiment 251), as the gallery's are: each mark follows its
+ *  workflow to its new key, and one naming a workflow the document does not hold is dropped. */
+export function storyUnder(document:Pick<ProjectDocument,'project'|'workflows'>,keys:readonly string[]):Story|undefined{
+  const was=readStory((document.project as {story?:unknown}).story,document.workflows.map(w=>w.key));
+  if(!was)return undefined;
+  const to=new Map(document.workflows.map((w,i)=>[w.key,keys[i]]));
+  const marks=was.marks.flatMap(m=>{const key=to.get(m.workflow);return key?[{...m,workflow:key}]:[];});
+  return marks.length||was.journey?{marks,...(was.journey?{journey:was.journey}:{})}:undefined;
 }
 
 /** The payload references a document leaves behind, so the export can say what will not travel. */
