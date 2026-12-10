@@ -197,12 +197,16 @@
    "migrationFrom": []
   },
   "clip_raster": {
-   "version": "1.3.0",
-   "released": "2026-11-20",
+   "version": "1.4.0",
+   "released": "2026-12-10",
    "changes": [
     {
-     "kind": "minor",
-     "description": "The receipt names the boundary by its GeoJSON's SHA-256 instead of writing it out. The Inspector, the dialog and its sentence move out of app.ts."
+     "kind": "added",
+     "description": "Only the cells below a level: a level typed in Configure…, or the column of a table connected to the new levels port, which must hold one row (choose it with Select rows). A cell at the level is not below it. The receipt states the level, the column and how many cells were kept (the practitioner, 2026-12-10: of the ground below the 2100 sea level, as cells of the elevation model, beside Contour lines' line)."
+    },
+    {
+     "kind": "changed",
+     "description": "A declared key is not offered as a column of levels, here or in Contour lines: a tide gauge's PSMSL number identifies it."
     }
    ],
    "breaking": false,
