@@ -882,16 +882,12 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.28.1",
-   "released": "2026-12-08",
+   "version": "0.29.0",
+   "released": "2026-12-10",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The button that opens a long list of key columns reads Include these columns…, not Choose key columns…: \"key\" read as a primary or secondary key."
-    },
-    {
-     "kind": "fixed",
-     "description": "An Excel cell showing a time of day or a duration is read as a time, 04:30 or 26:30, not as a date in 1899; a formatted empty cell far below a table no longer stops the read, and one far to its right adds no empty columns (found by the review of 0.221). A short unit ending in s, such as ms, is no longer read as m."
+     "kind": "added",
+     "description": "A tide gauge's record from PSMSL, read under Your file: one station's annual or monthly .rlrdata, or the whole set (rlr_annual.zip, rlr_monthly.zip), as a table of one row per station and year or month, the file's flags kept as written and a year with no value kept as an empty row (the practitioner, 2026-12-10: \"let's build the tide gauge data reader so we can download them as tables\", and \"No years in a tide gauge is itself a finding\"). PSMSL lets no web page read its files, and states no terms for copies, so the file is the practitioner's download. The Tide gauges tab says where the records are."
     }
    ],
    "breaking": false,

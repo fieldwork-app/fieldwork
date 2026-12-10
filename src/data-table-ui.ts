@@ -18,6 +18,7 @@ import {countryTableCsv,COUNTRY_TABLE_PROVENANCE} from './country-table.js';
 import {GAUGES,GAUGES_RAW,gaugeChoices,wireGauges} from './tide-gauges-ui.js';
 import {dhis2Markup,wireDhis2} from './dhis2-tab.js';
 import {unitProposals,guessMapping,readDictionary,proposeFrom,checkDictionary,sameNames,fileRows,type TableDictionary,type DictionaryCheck,type ColumnDeclarations} from './column-metadata.js';
+import {readPsmslFile,psmslSays} from './psmsl-records.js';
 
 const FILE_BYTES=MAX_TABLE_FILE_BYTES;
 export interface WideChoice {keys:string[]; valueFields:string[]; measureKey:string}
@@ -230,7 +231,7 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
     // paste from a spreadsheet works the same way as typing.
     +'<button type="button" role="tab" id="table-tab-typed" data-table-tab="typed" aria-controls="table-typed-part">Type or paste</button></div>'
     +'<section id="table-file-part" role="tabpanel" aria-labelledby="table-tab-file">'
-    +'<label class="field-label" for="table-file">CSV, Excel or Stata file (up to '+FILE_BYTES/1e6+' MB, '+MAX_TABLE_ROWS.toLocaleString()+' rows)</label><input id="table-file" type="file" accept=".csv,text/csv,.xlsx,.dta">'
+    +'<label class="field-label" for="table-file">CSV, Excel, Stata or PSMSL file (up to '+FILE_BYTES/1e6+' MB, '+MAX_TABLE_ROWS.toLocaleString()+' rows)</label><input id="table-file" type="file" accept=".csv,text/csv,.xlsx,.dta,.rlrdata,.zip">'
     // ONLY FOR A FILE OF YOUR OWN (2026-11-20): a census table brings its dictionary, and a table from an address can be
     // given one in Describe columns. The practitioner: "we do not need the file picker section" there.
     // ITS DATA DICTIONARY, imported with it (the practitioner, 2026-11-13: "importable and viewable with the table input
@@ -974,10 +975,15 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
         workbookSays.hidden=false;
       }else{sheets=undefined;sheet=undefined;sheetRow.hidden=true;workbookSays.hidden=true;}
       if(request!==serial)return;
-      const read=stata||workbook?undefined:await readTextFile(file);text=read?.text??'';if(request!==serial)return;
-      parsed=stata??(sheet?{headers:sheet.headers,rows:sheet.rows}:undefined)??{...parseCSV(text,MAX_TABLE_ROWS,FILE_BYTES),...(read?.encoding?{encoding:read.encoding}:{})};
+      // A TIDE GAUGE'S RECORD FROM PSMSL (2026-12-10): its .rlrdata, or the bundle, read as a table of years or months.
+      const psmsl=stata||workbook?undefined:await readPsmslFile(file);if(request!==serial)return;
+      if(psmsl&&psmsl.rows.rows.length>MAX_TABLE_ROWS)throw new Error(`${psmsl.rows.rows.length.toLocaleString()} rows; at most ${MAX_TABLE_ROWS.toLocaleString()} can be imported.`);
+      const read=stata||workbook||psmsl?undefined:await readTextFile(file);text=read?.text??'';if(request!==serial)return;
+      parsed=stata??psmsl?.rows??(sheet?{headers:sheet.headers,rows:sheet.rows}:undefined)??{...parseCSV(text,MAX_TABLE_ROWS,FILE_BYTES),...(read?.encoding?{encoding:read.encoding}:{})};
       status.textContent=stata?`Stata format ${stata.format}: ${stata.rows.length.toLocaleString()} rows of ${stata.headers.length} variables.`
         +(stata.notes.length?` ${stata.notes.join(' ')}`:''):'';
+      // SAID WHERE IT STAYS, as a workbook's sheet is: the status line is the table's count.
+      if(psmsl){workbookSays.textContent=psmslSays(psmsl);workbookSays.hidden=false;}
       const guessValue=guessValueColumn(parsed.headers,parsed.rows);
       keysBox.innerHTML+=parsed.headers.map((header,i)=>{
         const escaped=escapeHtml(header);
@@ -1562,7 +1568,8 @@ export async function tableFromFetched(file:File,settings:{keys:string[];valueFi
   const sheet=workbook?(workbook.find(s=>s.name===settings.sheet)??workbook[0]):undefined;
   if(workbook&&!sheet)throw new Error('This workbook has no sheet with a header row.');
   if(workbook&&settings.sheet&&sheet!.name!==settings.sheet)throw new Error(`This workbook has no sheet "${settings.sheet}".`);
-  const parsed:TableRows=/\.dta$/i.test(file.name)?readStata(new Uint8Array(await file.arrayBuffer()))
+  const psmsl=await readPsmslFile(file);
+  const parsed:TableRows=psmsl?psmsl.rows:/\.dta$/i.test(file.name)?readStata(new Uint8Array(await file.arrayBuffer()))
     :sheet?{headers:sheet.headers,rows:sheet.rows}:await readTextFile(file).then(r=>({...parseCSV(r.text,MAX_TABLE_ROWS,FILE_BYTES),...(r.encoding?{encoding:r.encoding}:{})}));
   const roles={...(settings.primaryKey?.length?{primaryKey:settings.primaryKey}:{}),...(settings.secondaryKeys?.length?{secondaryKeys:settings.secondaryKeys}:{})};
   if(settings.wide){

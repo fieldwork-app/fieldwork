@@ -121,6 +121,23 @@ computes one, its numbers at UHSLC, and how fast the land moves at the nearest G
 **An index, not the records.** The monthly and annual means are at PSMSL, and the hourly and daily values at UHSLC;
 neither states terms that allow copying them, so each row links to the station's page, where its record is.
 
+**Reading a gauge's record.** Download it from [PSMSL](https://psmsl.org/data/obtaining/): one station's annual or
+monthly means (a `.rlrdata` file), or every station's (`rlr_annual.zip` or `rlr_monthly.zip`). Choose the file under
+**Your file**. It is read as a table, one row per station and year, or month:
+
+| Column | Holds |
+| --- | --- |
+| `psmsl_id` | The station's number at PSMSL |
+| `name` | Its name, from the whole set's station list; not in a single station's file |
+| `year`, and `month` in monthly means | When |
+| `msl_mm` | The mean sea level, in millimetres on the station's own datum |
+| `missing_days_flag` | Annual means: `Y` where a month is missing from the average or the year lacks 30 days or more |
+| `missing_days` | Monthly means: the days missing; 99 where the month was filled in |
+| `attention_flag` | As PSMSL writes it: `001` to treat with caution, `010` a mean tide level in a mean sea level record |
+
+A year with no value is kept as a row with an empty `msl_mm`, so a gap in the record shows in **Data quality**. Take
+`psmsl_id` and `year` as keys and `msl_mm` as the value. Cite PSMSL with the date of the download.
+
 **What a gauge measures.** A tide gauge measures the sea against the land it stands on. Where the land sinks, the gauge
 shows more rise than the sea's own; where it rises, less. PSMSL's trends carry no correction for it, and PSMSL says they
 are not for planning or policy. A GNSS station near a gauge is not the gauge: the ground can move at different rates a
@@ -264,6 +281,11 @@ records says so. The run's record states each edit (`fw:CellEdit`, `fw:RecordAdd
 It does not choose between rows that disagree. The table stays as read until a later step changes it.
 
 ## History
+
+### 2026-12-10 · A tide gauge's record from PSMSL (0.29.0)
+
+Reads PSMSL's annual and monthly means, one station's file or the whole set, as a table under Your file; a year with
+no value is kept as an empty row.
 
 ### 2026-12-09 · Every row in Quick look
 

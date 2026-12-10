@@ -16,6 +16,8 @@ shown in a local build is not a claim that it has been published.
   1.4.0). A declared key is no longer offered as a column of levels, here or in Contour lines.
 - **The area below each level, as polygons.** Contour lines gives, in place of lines, the polygons where a raster is
   below each level: the ground below a sea level, with its area (Contour lines 0.3.0).
+- **A tide gauge's record from PSMSL.** Tabular data reads PSMSL's annual and monthly means, one station's file or
+  the whole set, as a table; a year with no value is kept as an empty row (Tabular data 0.29.0).
 - **Every worked example checked out on the nightly WebKit check**, each at its pinned commit. Eight had no checkout
   there, and London was checked out at an old commit.
 
