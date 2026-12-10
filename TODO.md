@@ -727,6 +727,60 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      the practitioner: *"Is it possible to actually produce a table from another by SQL query?"*, then *"Yes as an
      experiment"*, then that it is one of *"multiple options to produce tables for analysis"*). Six questions for the
      practitioner before an admission review; nothing built.
+  12. **0.223, opened 2026-12-09 from main after PR #39 merged, in the practitioner's order** (*"Population pyramids
+     first. Then SQL, exp 248. Then drug resistance focusing on HIV and TB, also for genomic epi worked example, then
+     relate dialog."*):
+     1. **Comparative population pyramids** in the charts example: Kenya 1999 and 2019, Rwanda 1991 and 2022, by age and
+        sex, into census-tables with provenance; Chart draws one pyramid per value of a further column, on a percent
+        scale; the gallery workflow that draws the four.
+     2. **[248](docs/experiments/248-a-table-from-another-by-a-sql-query.md)**, a table from another by a SQL query.
+        Answered 2026-12-09: everyone, SQLite, a computed column's unit asked, each step's SQL shown first. Built for
+        Select rows and Total within groups; Relate a column and Append rows next, then the SQL step, then the builder.
+     3. **Drug resistance, HIV and TB**, from Gemini's research note
+        (docs/research/drug-resistance-mutations-resources-2026-12-09.md), and the genomic epidemiology worked example
+        (item 10) on the same ground: HIV and TB chosen by the practitioner. **Sources checked 2026-12-09**
+        (docs/research/drug-resistance-sources-checked-2026-12-09.md): none gives a mutation, a place below the country
+        and a denominator together. **[249](docs/experiments/249-hiv-and-tb-drug-resistance-by-place.md)** proposes
+        South Africa: HIV pretreatment resistance by province (Steegen 2016, Table 1) and Western Cape rifampicin
+        resistance by clinic (McIntosh 2018, Dryad, CC0, downloaded 2026-12-09 on the practitioner's yes). **Answered
+        2026-12-09:** two examples; the paper's S3 Text downloaded (resistance by line probe assay or culture DST);
+        subdistricts where there are any (geoBoundaries' local municipalities, to be checked); no pooling across
+        provinces; small provinces drawn with their intervals.
+     - **Map 0.57.0, from the practitioner on the Brazil example, 2026-12-09:** colours for a value (YlGnBu, YlOrRd,
+       viridis) chosen in Configure… for a polygon layer. Built.
+     4. **Relate's dialog** lists a column a step before it makes (Brazil's `pop`) before the workflow has run. **Built
+        2026-12-09** (Relate 0.18.2): a wide file's columns read from its settings through the steps between.
+     5. **[250](docs/experiments/250-contour-lines-from-a-dem.md), contour lines from a DEM**, added 2026-12-09 (the
+        practitioner: *"As an experiment and batch in TODO for this batch"*). A step, raster in, lines out, each line
+        with its height; Map draws them on the figure and the interactive map; a lab check against GDAL's
+        `gdal_contour`. maplibre-contour's tiles and MapLibre-only drawing do not fit; its method is used. **Answered
+        2026-12-09:** a step that reads satellite files into a raster first, for DEM tiles in general; whichever gives
+        the smaller, smoother line, measured; height labels now; the count measured over first-level units of
+        different sizes. **Built 2026-12-09:** Raster input 0.18.0 reads satellite files (NASADEM added as a second DEM), Contour
+        lines 0.1.0, Map 0.58.0 draws them with labels; smoothed then simplified at 45 m chosen by measurement over
+        five Brazilian states; lab check 66 agrees with scikit-image at the 34 of 37 levels held, after Gemini's review (GDAL not
+        installed: the practitioner to decide). The Brazil example draws Rio de Janeiro state's contours (pinned at
+        12ce495); tests/contour-lines.browser.mjs on Chromium. In PR #40. Other contours (isotherms, travel time,
+        density) wait for a use case (the practitioner, 2026-12-09).
+     - **Brazil, 2026-12-09:** dengue per person against its neighbours added to the seventh workflow (the practitioner,
+       on Gemini's suggestion), Spatial autocorrelation's rate mode in a worked example for the first time: Moran's I
+       0.376, p ≤ 0.001. Its map's key overlaps its caption, and "not distinguishable from chance" is drawn in a strong
+       blue: the overlap to fix with a failing test; the colours wait on the practitioner. Both changed since (Spatial
+       autocorrelation 0.2.0, Map 0.57.1, in CHANGELOG): the practitioner to confirm the colours.
+     - **Closed:** Brazil's satellite workflow, refused live with HTTP 429 on 2026-12-09; the practitioner ran it by hand
+       without the refusal (*"no problem with running it manually"*).
+     - **Experiment 238:** the practitioner said yes to downloading Kraemer's Dryad files (CC0, 7.0 MB), 2026-12-09,
+       downloaded the same day; then both models as options (*"can it be both as options?"*): presence against
+       background in Regression, and the thermal limits as a rule over ground temperature, side by side. The admission
+       review next.
+     - **Manila's contours and the sea-level example completed** (the practitioner, 2026-12-09: *"Contour lines - Manila
+       - and we might as well complete the sea level rise example."*): the contour of the 2100 projection over DeltaDTM;
+       then [the three elevation items](#elevation-in-the-sea-level-rise-example-asked-2026-11-18-all-three), the DEM
+       shown, hillshade and slope, ground below the projection as cells; and the example's rasters given their
+       provenance (the exercised-features audit: *"sea level's 3 carry an empty provenance {}"*).
+     - **GDAL installed for lab check 66** (the practitioner, 2026-12-09: *"Install GDAL."*): `gdal_contour` beside
+       scikit-image.
+     - **Experiment 236:** its mockup waits for the practitioner's review on their Mac.
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
 Recorded as said, not yet ordered among themselves; each to be written as an experiment before it is built.

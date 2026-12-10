@@ -294,6 +294,11 @@ export function passedOverSites(value:unknown):PassedOverSite[]{
   return Array.isArray(list)?list as PassedOverSite[]:[];
 }
 export interface Polygons {kind?:'hexbin';siteSourceNodeId?:string;
+  /** THE COLOURS A VALUE IS SHADED IN, as the Map chose (2026-12-09); absent is YlGnBu. Carried on the layer so the
+   *  figure, its key and the interactive map read one choice. */
+  ramp?:import('./presentation.js').SequentialRamp;
+  /** THE COLOURS A STEP STATES FOR ITS OWN CLASSES (2026-12-09), by label, in the order its key lists them. */
+  categoryColours?:Readonly<Record<string,string>>;
   /** What to call this layer where a reader toggles it. A value-classed layer's parts are
    *  ONE layer -- 33 sub-districts shaded by a rate are not 33 things to switch on and off
    *  -- so the control needs a name for the whole rather than one per part. */

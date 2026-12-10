@@ -218,6 +218,7 @@ export function openMapConfig(nodeId:string){
         if(value)next[key]=value;else delete next[key];
         if(Object.keys(next).length)draft.rasterShading=next as NonNullable<Draft['rasterShading']>;else delete draft.rasterShading;};
       on('#map-borders',el=>{const v=el.value;if(v==='very-thin'||v==='medium'||v==='thick')draft.areaBorders=v;else delete draft.areaBorders;});
+      on('#polygon-ramp',el=>{const v=el.value;if(v==='YlOrRd'||v==='viridis')draft.polygonRamp=v;else delete draft.polygonRamp;});
       on('#polygon-shading',el=>{const v=el.value;if(v==='each'||v==='plain')draft.shadeFeatures=v;else delete draft.shadeFeatures;});
       on('#line-arrows',el=>{const v=el.value;if(v==='all'||v==='none')draft.lineArrows=v;else delete draft.lineArrows;});
       on('#raster-show',el=>shade('show',el.value));on('#raster-ramp',el=>shade('ramp',el.value));on('#raster-classes',el=>shade('classes',el.value));
@@ -354,7 +355,13 @@ function mapPolygonSection(n:WorkflowNode<'map_output'>):string{
     +'</select><small>A colour each says these are different things, which is what a reader needs where the polygons '
     +'are the subject. Where points or lines are drawn over them the polygons are the ground those stand on or cross, '
     +'and they are '
-    +'drawn in one wash, named in the layer list and in their popups. A layer carrying a value keeps its classes either way.</small></div>';
+    +'drawn in one wash, named in the layer list and in their popups. A layer carrying a value keeps its classes either way.</small></div>'
+    // THE COLOURS A VALUE IS SHADED IN (2026-12-09): the practitioner, on the Brazil example's ground temperature, *"does
+    // not offer options for color hue for example YlOrRd"*. The rasters' two, with YlGnBu kept as the default.
+    +'<div class="field"><label class="field-label" for="polygon-ramp">Colours for a value</label><select id="polygon-ramp">'
+    +([['','Yellow to blue (YlGnBu)'],['YlOrRd','Yellow to red (YlOrRd)'],['viridis','Viridis']] as [string,string][])
+      .map(([v,t])=>`<option value="${v}" ${(n.params.polygonRamp??'')===v?'selected':''}>${t}</option>`).join('')
+    +'</select></div>';
 }
 /** THE BOUNDARIES (2026-12-08): the study area's outline and the borders between polygons, one thickness for both, on
  *  every map that draws either. The practitioner: *"Yes do that"*, to the choice reaching maps with no polygon layer. */

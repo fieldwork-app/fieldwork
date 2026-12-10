@@ -1,8 +1,8 @@
 import {areaBorderWidth,type AreaBorders} from './outline-style.js';
-import {RING_RED,RING_BLUE,bandColour,MATPLOTLIB_TAB10,BAND_OPACITY,orderedSteps,categoricalSteps,polygonShading,shadedValues,classRanges,type classifyValues,type classifyCategories,FIGURE_ROLE,markPath,CARRIED_POINT_COLOUR} from './presentation.js';
+import {RING_RED,RING_BLUE,bandColour,MATPLOTLIB_TAB10,BAND_OPACITY,orderedSteps,categoricalSteps,polygonShading,shadedValues,classRanges,type classifyValues,classifyCategories,FIGURE_ROLE,markPath,CARRIED_POINT_COLOUR} from './presentation.js';
 import type {Polygons} from './catchments.js';
 import type {DisplayValue,Receipt} from './results.js';
-import {lineLayersSvg,lineVerticesOf,type LineLayerOnMap} from './map-lines.js';
+import {lineKeyLabel,lineLayersSvg,lineVerticesOf,type LineLayerOnMap} from './map-lines.js';
 import type {Boundary,Escape,Position,PointCollection,WorkflowNode} from './types.js';
 import {observationRadius} from './point-layers.js';
 import {lowest} from './extremes.js';
@@ -142,7 +142,15 @@ export function rampLayout(features:Polygons['features']):{width:number;lines:st
 }
 /** The key's band for these features: one line taller where the ranges are said on two. */
 export function keyBand(features:Polygons['features']):number{
-  return KEY_BAND+(rampLayout(features)?.lines.some(l=>l.length>1)?KEY_LINE:0);
+  return KEY_BAND+(rampLayout(features)?.lines.some(l=>l.length>1)?KEY_LINE:0)+classRowsExtra(features);
+}
+/** CLASSES PAST TWO ROWS (2026-12-09): the band held two rows of two, and a fifth class, a cluster map's "not
+ *  distinguishable from chance", was printed over the key's line. Each row past the second makes the band a row taller,
+ *  and the rows start that much higher, so the key's line keeps its place at the foot. */
+const CLASS_ROW=18;
+export function classRowsExtra(features:Polygons['features']):number{
+  const labels=classifyCategories(features.map(f=>(f as {category?:string|null}).category))?.labels.length??0;
+  return Math.max(0,Math.ceil(labels/2)-2)*CLASS_ROW;
 }
 /** `over`: the extent to draw across, for an inset's enlarged view; `markScale`, because a drawing shown smaller
  *  keeps its marks the size they are on the page; `withKey: false` for the enlarged part, because a key belongs to
@@ -171,7 +179,7 @@ export function polygonSvg(p:Polygons,esc:Escape,area?:Boundary|null,
     const project=framed.project,height=framed.height+(over?.withKey===false?0:keyBand(p.features));
     // SHADED BY COUNT (2026-11-26, PR 6's review): one blue for every cell said only that a cell was released. A cell
     // carries its count as its value, classed as every classed layer is; a layer saved before then keeps the one blue.
-    const {classed}=polygonShading(p.features);
+    const {classed}=polygonShading(p.features,p);
     const fill=(f:Polygons['features'][number])=>classed&&typeof f.value==='number'?classed.colours[classed.classOf(f.value)??0]!:'#3686a8';
     return `<rect width="850" height="${height}" fill="#f7faf8"/>`+lineLayersSvg(over?.lines??[],project,over?.markScale??1,over?.lineArrows)+p.features.map(f=>`<path data-hex-cell="${esc(f.id)}" d="M${(f.geometry.type==='Polygon'?f.geometry.coordinates[0]:f.geometry.coordinates[0][0]).map(c=>project(c).join(',')).join('L')}Z" fill="${fill(f)}" fill-opacity="${classed?'.78':'.25'}" stroke="#19617c" stroke-width="1"><title>${esc(f.id)} · ${f.count} locations</title></path>`).join('')
       +(over?.withKey===false?'':classed?plotKey({...p,sites:[],layerName:'H3 cells, sparse cells omitted'},classed,esc,null,height)
@@ -195,7 +203,7 @@ export function polygonSvg(p:Polygons,esc:Escape,area?:Boundary|null,
   // AS WELL as the supplying company, so that rule drew the wrong figure for the one case the
   // feature was built for. The protection is real and belongs upstream: a category exists only
   // when it was asked for, so nothing can become categorical by accident.
-  const {grouped,classed}=polygonShading(p.features);
+  const {grouped,classed}=polygonShading(p.features,p);
   // ORDERED WHERE THERE IS AN ORDER. Bands carry `minutes` and rank; named regions do not, and
   // YlGnBu's whole design is a lightness ramp a reader is meant to rank. Tidal and non-tidal
   // drawn in two steps of it assert a sequence the categories do not have.
@@ -276,7 +284,7 @@ function plotKey(p:Polygons,classed:ReturnType<typeof classifyValues>,esc:Escape
   // THE LINES, NAMED BY THEIR OWN STEP (2026-11-24). `EveryMarkIsInTheKey` asks exactly this of a figure, and a
   // route drawn in purple over four provinces has no other place a reader can learn what it is. After the polygons,
   // because the first entry is the one the sentence capitalises and the subject belongs there.
-  for(const layer of lines??[])if(layer.features.length)marks.push(`lines: ${layer.label}`);
+  for(const layer of lines??[])if(layer.features.length)marks.push(`lines: ${lineKeyLabel(layer)}`);
   // The method belongs on the key line, not beside the ramp: set beside it, the sentence ran
   // across the polygons it was explaining.
   const method=classed?` · ${classed.classes} ${classed.method==='quantile'
@@ -294,9 +302,11 @@ function plotKey(p:Polygons,classed:ReturnType<typeof classifyValues>,esc:Escape
   // and Vauxhall Company only") and not a number, and a strip of 56-pixel swatches has nowhere
   // to put one.
   if(grouped){
-    const perRow=2,swatch=11;
+    // LAID OUT UP FROM THE KEY'S LINE, a row of 18 px between each, so the last row is never on the line: two rows sat
+    // 12 px above it, less than a line of 14 px text, and a third was printed over it (2026-12-09).
+    const perRow=2,swatch=11,rows=Math.ceil(grouped.labels.length/perRow),lastRow=foot+290-CLASS_ROW-(swatch-1);
     return grouped.labels.map((label,i)=>{
-      const x=22+(i%perRow)*402,y=foot+250+Math.floor(i/perRow)*18;
+      const x=22+(i%perRow)*402,y=lastRow-(rows-1-Math.floor(i/perRow))*CLASS_ROW;
       return `<rect data-plot-key="class" x="${x}" y="${y}" width="${swatch}" height="${swatch}" `
         +`fill="${grouped.colours[i]}" fill-opacity=".78" `
         +`stroke="${FIGURE_ROLE.quietInk}" stroke-width=".4"/>`
@@ -400,7 +410,7 @@ export function polygonPanelsSvg(p:Polygons,panels:readonly MapPanel[],grid:Pane
   for(const f of drawn)for(const ring of f.geometry.type==='Polygon'?f.geometry.coordinates:f.geometry.coordinates.flat())
     for(const c of ring){if(c[0]<west)west=c[0];if(c[0]>east)east=c[0];if(c[1]<south)south=c[1];if(c[1]>north)north=c[1];}
   // ONE CLASSIFICATION OVER EVERY PANEL'S VALUES: the hard stop of the panels' design.
-  const {grouped,classed}=polygonShading(drawn);
+  const {grouped,classed}=polygonShading(drawn,p);
   // AN ISOCHRONE'S BANDS, where a layer carries minutes and no value (0.215): in the isochrone plot's colours, the longest
   // drawn first so the shorter cover it, and opaque, so each band shows the colour the key gives it rather than a blend
   // of the bands under it. Its sites are drawn in every panel, once each, as the plot draws them.
@@ -414,7 +424,7 @@ export function polygonPanelsSvg(p:Polygons,panels:readonly MapPanel[],grid:Pane
   const cos=Math.cos((south+north)/2*Math.PI/180),w=Math.max((east-west)*cos,1e-5),h=Math.max(north-south,1e-5);
   const cellHeight=Math.round(Math.min(cellWidth*h/w,rows===1?520:300))+title;
   const scale=Math.min(cellWidth/w,(cellHeight-title)/h);
-  const keyRoom=classed||grouped||times.length?70:40,height=Math.max(295,rows*cellHeight+(rows-1)*gap+keyRoom+10);
+  const keyRoom=(classed||grouped||times.length?70:40)+classRowsExtra(drawn),height=Math.max(295,rows*cellHeight+(rows-1)*gap+keyRoom+10);
   const cells=shown.map((panel,i)=>{
     const x0=left+(i%columns)*(cellWidth+gap),y0=10+Math.floor(i/columns)*(cellHeight+gap);
     const cx=x0+cellWidth/2,cy=y0+title+(cellHeight-title)/2;

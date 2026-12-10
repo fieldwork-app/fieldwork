@@ -627,41 +627,69 @@ export function pyramidVegaSpec(chart:ChartSummary,given:ChartParams,context:{so
   if(sides.length!==2)throw new Error(`A pyramid sets two groups back to back; ${by} holds ${sides.length}: ${sides.join(', ')||'none'}.`);
   const [left,right]=sides as [string,string];
   const blank=chart.bins.filter(b=>b.panel===''&&!b.missing).reduce((sum,b)=>sum+b.count,0);
-  const values=chart.bins.filter(b=>b.panel===left||b.panel===right)
-    .map(b=>({group:b.panel,band:b.label,count:b.missing?0:b.count,signed:(b.missing?0:b.count)*(b.panel===left?-1:1)}));
+  // ONE PYRAMID PER VALUE OF A FURTHER COLUMN, AND A PERCENT SCALE (0.223): each bar a percent of its own pyramid's people
+  // drawn, both sides together, so a census of 7 million beside one of 47 million is read by its shape.
+  const facets=chart.facets?.length?chart.facets:undefined,percent=params.pyramidScale==='percent';
+  const drawn=chart.bins.filter(b=>b.panel===left||b.panel===right);
+  const people=new Map<string,number>();
+  for(const b of drawn)people.set(b.facet??'',(people.get(b.facet??'')??0)+(b.missing?0:b.count));
+  const values=drawn.map(b=>{const count=b.missing?0:b.count,of=people.get(b.facet??'')||0;
+    const share=of?count/of*100:0,shown=percent?share:count;
+    return {group:b.panel,band:b.label,count,...(percent?{percent:share}:{}),...(facets?{facet:b.facet??''}:{}),signed:shown*(b.panel===left?-1:1)};});
   const labels=[...new Set(chart.bins.map(b=>b.label))].filter(l=>l!=='');
   const lead=(label:string)=>{const m=/^\s*(\d+(?:\.\d+)?)/.exec(label);return m?Number(m[1]):NaN;};
   const ordered=labels.every(l=>Number.isFinite(lead(l)))?[...labels].sort((a,b)=>lead(a)-lead(b)||a.localeCompare(b)):labels;
-  const width=560,height=Math.max(160,Math.min(520,ordered.length*18));
+  // TWO TO A ROW, so four censuses read as a grid: a country per row, its years across (the axes of four in a row ran
+  // into each other, 2026-12-09).
+  const across=facets?Math.min(facets.length,2):1;
+  const width=facets?300:560,height=Math.max(160,Math.min(520,ordered.length*18));
   const sourceNote=chartSourceNote(params,context.sourceId,context.sourceLabel);
   const left_note=blank?`${blank.toLocaleString('en')} with ${by} blank are not drawn.`:'';
-  return {
-    $schema:'https://vega.github.io/schema/vega-lite/v6.json',
-    background:FIGURE_ROLE.background,
-    description:chart.caption,
-    data:{values},
-    title:{text:params.chartTitle?.trim()||chart.caption,
-      subtitle:[params.subtitle?.trim(),left_note,sourceNote].filter((part):part is string=>!!part).flatMap(part=>wrapToWidth(part,width)),
-      anchor:'start' as const},
-    width,height,
-    mark:{type:'bar' as const},
-    encoding:{
+  const scaleNote=percent?(facets?`Each bar is a percent of its own pyramid's people, ${left} and ${right} together.`
+    :`Each bar is a percent of the people drawn, ${left} and ${right} together.`):'';
+  const encoding={
       // Youngest at the bottom: Vega-Lite lists a sorted nominal axis from the top, so the order is reversed.
       y:{field:'band',type:'ordinal' as const,sort:[...ordered].reverse(),title:params.yAxisTitle?.trim()||chart.categoryTitle||null},
-      x:{field:'signed',type:'quantitative' as const,title:params.xAxisTitle?.trim()||`${left} ← count → ${right}`,
-        axis:{labelExpr:'abs(datum.value)',format:'d'}},
+      x:{field:'signed',type:'quantitative' as const,title:params.xAxisTitle?.trim()||`${left} \u2190 ${percent?'percent':'count'} \u2192 ${right}`,
+        axis:{labelExpr:'abs(datum.value)',format:percent?'.1f':'d'}},
       color:{field:'group',type:'nominal' as const,scale:{domain:[left,right],range:[FIGURE_PALETTE[0],FIGURE_PALETTE[1]]},
         legend:{title:by,orient:'top' as const}},
-      tooltip:[{field:'band',type:'ordinal' as const,title:chart.categoryTitle??'band'},{field:'group',type:'nominal' as const,title:by},
-        {field:'count',type:'quantitative' as const,title:'count'}]},
-    config:{view:{stroke:null},font:FIGURE_TYPE.family,
+      tooltip:[...(facets?[{field:'facet',type:'nominal' as const,title:chart.facetedBy??'pyramid'}]:[]),
+        {field:'band',type:'ordinal' as const,title:chart.categoryTitle??'band'},{field:'group',type:'nominal' as const,title:by},
+        {field:'count',type:'quantitative' as const,title:'count',format:','},
+        ...(percent?[{field:'percent',type:'quantitative' as const,title:'percent',format:'.2f'}]:[])]};
+  const title={text:params.chartTitle?.trim()||chart.caption+(facets?`, one pyramid per ${chart.facetedBy}`:''),
+      subtitle:[params.subtitle?.trim(),scaleNote,left_note,sourceNote].filter((part):part is string=>!!part).flatMap(part=>wrapToWidth(part,width*across)),
+      anchor:'start' as const};
+  const config={view:{stroke:null},font:FIGURE_TYPE.family,
       axis:{...TUFTE_AXIS,labelFontSize:FIGURE_TYPE.tick,titleFontSize:FIGURE_TYPE.axisTitle,
         labelColor:FIGURE_ROLE.quietInk,titleColor:FIGURE_ROLE.ink},
       axisQuantitative:{grid:true,gridColor:FIGURE_GRID,gridWidth:1},
       legend:{labelFontSize:FIGURE_TYPE.tick,titleFontSize:FIGURE_TYPE.axisTitle,labelColor:FIGURE_ROLE.ink,titleColor:FIGURE_ROLE.ink},
+      header:{labelFontSize:FIGURE_TYPE.axisTitle,labelColor:FIGURE_ROLE.ink,title:null},
       title:{fontSize:FIGURE_TYPE.title,subtitleFontSize:FIGURE_TYPE.subtitle,color:FIGURE_ROLE.ink,subtitleColor:FIGURE_ROLE.quietInk,
         subtitlePadding:8,offset:12},
-      bar:{binSpacing:1}},
+      bar:{binSpacing:1}};
+  // Side by side, two to a row, on one shared scale so the pyramids are compared by their bars' lengths.
+  if(facets)return {
+    $schema:'https://vega.github.io/schema/vega-lite/v6.json',
+    background:FIGURE_ROLE.background,
+    description:chart.caption,
+    data:{values},title,
+    facet:{field:'facet',type:'nominal' as const,sort:facets,title:null},columns:across,spacing:{column:40,row:24},
+    spec:{width,height,mark:{type:'bar' as const},encoding},
+    resolve:{scale:{x:'shared' as const,y:'shared' as const}},
+    config,
+  };
+  return {
+    $schema:'https://vega.github.io/schema/vega-lite/v6.json',
+    background:FIGURE_ROLE.background,
+    description:chart.caption,
+    data:{values},title,
+    width,height,
+    mark:{type:'bar' as const},
+    encoding,
+    config,
   };
 }
 

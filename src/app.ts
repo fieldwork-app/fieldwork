@@ -135,6 +135,8 @@ import {literatureInspector,type LiteratureKit} from './literature-ui.js';
 import {appraiseInspector,martInspector,type AppraiseKit} from './appraise-ui.js';
 import {caseSeriesInspector,rateInspector,type SeriesRateKit} from './series-rate-ui.js';
 import {TABLE_STEP_INSPECTORS,type TableStepKit} from './table-steps-ui.js';
+import {contourInspector} from './contour-lines-ui.js';
+import {CONTOUR_SHAPE,CONTOUR_TOLERANCE_M} from './contour-lines.js';
 import {rulesetInspector,type RulesetKit} from './ruleset-ui.js';
 import {OUTBREAK_STEP_INSPECTORS,type OutbreakKit} from './outbreak-steps-ui.js';
 import {dedupInspector,type DedupKit} from './deduplicate-step-ui.js';
@@ -1132,7 +1134,7 @@ function drawRunProgress(){
 /** THE WIDGETS WHOSE INSPECTOR FOLLOWS THE STANDARD (experiment 186): Name, Inputs, Settings, Result, the links,
  *  Actions, in that order and nothing else, with every setting in the widget's configuration dialog. One at a time,
  *  Relate first; the set grows as each widget is moved, and a check holds them to it. */
-export const STANDARD_INSPECTOR=new Set<NodeType>(['study_design','one_row_per_value','pool_estimates','spatial_autocorrelation','polygon_input','find_literature_for_terms','appraise_works','appraised_works_table','shape_table_as_network','network_output','line_input','search_satellite_catalog','find_satellite_products','transmission_chains','detect_unusual_counts','case_series','regression','point_input','chart_output','raster_input','sample_raster','measure_distance','table_output','relate_table','select_rows','table_input','find_health_facilities','group_table','apply_ruleset','map_output','deduplicate_records','rate','study_area','space_time_scan','map_image_input','two_by_two','append_rows','clip_raster','buffer_point','measure_area','clip_polygons','join_table_to_area','clip_points_to_area','summarize_points_to_polygon','summarize_hull','voronoi','isochrone','mean_center','donut_geomask','aggregate_points_to_h3_cell','reachable_nodes','snap_to_network','network_input','travel_over_ground','map_terms_to_vocabulary']);
+export const STANDARD_INSPECTOR=new Set<NodeType>(['contour_lines','study_design','one_row_per_value','pool_estimates','spatial_autocorrelation','polygon_input','find_literature_for_terms','appraise_works','appraised_works_table','shape_table_as_network','network_output','line_input','search_satellite_catalog','find_satellite_products','transmission_chains','detect_unusual_counts','case_series','regression','point_input','chart_output','raster_input','sample_raster','measure_distance','table_output','relate_table','select_rows','table_input','find_health_facilities','group_table','apply_ruleset','map_output','deduplicate_records','rate','study_area','space_time_scan','map_image_input','two_by_two','append_rows','clip_raster','buffer_point','measure_area','clip_polygons','join_table_to_area','clip_points_to_area','summarize_points_to_polygon','summarize_hull','voronoi','isochrone','mean_center','donut_geomask','aggregate_points_to_h3_cell','reachable_nodes','snap_to_network','network_input','travel_over_ground','map_terms_to_vocabulary']);
 function samplerProduct(node:WorkflowNode){
   const up=(id:string,port:string)=>{const e=workflow.edges.find(x=>x.to===id&&x.port===port);return e?workflow.nodes.find(m=>m.id===e.from):undefined;};
   const search=up(node.id,'files'),find=search?up(search.id,'product'):undefined;
@@ -1194,9 +1196,11 @@ function upstreamKeyValues(node:WorkflowNode,seen=new Set<string>(),
   if(outputOf(up)==='polygons'){const ran=result?.tables?.[up.id];
     return ran?Object.fromEntries(ran.keys.map(key=>[key,[...new Set(ran.rows.map(row=>String(row.key[key]??'')))].slice(0,200)])):undefined;}
   if(up.type==='table_input'){
-    const table=up.params.data;
+    const table=up.params.data,wide=up.params.wide;
+    // A WIDE FILE'S MEASURE KEY HOLDS THE COLUMNS ITS SETTINGS NAME (2026-12-09), whether or not its rows are kept in the
+    // project: Brazil's are fetched on a run, and before one the key held nothing to select or bring.
     return Object.fromEntries(table.keys.map(key=>
-      [key,[...new Set(table.rows.map(row=>String(row.key[key])))]]));
+      [key,[...new Set([...table.rows.map(row=>String(row.key[key])),...(wide&&key===wide.measureKey?wide.valueFields:[])])]]));
   }
   // EACH CASE'S CHAIN (experiment 216): the columns it was given, and four more whose values the last run knows.
   if(up.type==='transmission_chains'){
@@ -1506,6 +1510,12 @@ function setConnection(w:Workflow,from:string|null,to:string,port:string){
     const has=(p:string)=>w.edges.some(e=>e.to===to&&e.port===p)||(!!from&&port===p);
     if(has('files'))node.params.source='satellite-files';else if(has('raster'))node.params.source='raster';
     if(has('areas')||has('area'))node.params.over='areas';else if(has('points'))node.params.over='points';
+  }
+  // RASTER INPUT'S SOURCE follows what is connected (experiment 250): satellite files, or a GeoTIFF chosen in Configure….
+  if(target?.type==='raster_input'){
+    const node=target as WorkflowNode<'raster_input'>;
+    const has=(p:string)=>w.edges.some(e=>e.to===to&&e.port===p)||(!!from&&port===p);
+    if(has('files'))node.params.source='satellite-files';else delete node.params.source;
   }
   // APPLY RULESET'S RECORDS follow what is connected (0.221): points, a table or polygons, where no published ruleset
   // declares its input. What took the step's old output and cannot take the new one is disconnected.
@@ -2289,7 +2299,7 @@ function renderLibrary(search=''){
     const type=b.dataset.add as NodeType,sample=structuredClone(type==='measure_distance'?{type:'measure_distance' as const,params:{unit:'kilometres' as const}}
       :type==='facility_audit'?{type:'facility_audit' as const,params:{} as Record<string,never>}
       :type==='apply_ruleset'?{type:'apply_ruleset' as const,params:{label:'Apply ruleset',parameters:{}}}
-      :type==='point_grid'?{type:'point_grid' as const,params:{spacingM:250}}:type==='mean_center'?{type:'mean_center' as const,params:{label:'Mean center',zone:30,hemisphere:'north' as const}}:type==='comparison_map'?{type:'comparison_map' as const,params:{label:'Point comparison map'}}:type==='donut_geomask'?{type:'donut_geomask' as const,params:{label:'Donut geomasking',innerM:50,outerM:125,seed:42}}:type==='aggregate_points_to_h3_cell'?{type:'aggregate_points_to_h3_cell' as const,params:{label:'H3 cell aggregation',resolution:9,minOccupancy:2}}:type==='network_input'?{type:'network_input' as const,params:{label:'Street network',data:{nodes:[],edges:[],source:'Not prepared'},inputMethod:'file' as const,marginM:250}}:Object.hasOwn(CATCHMENT_TYPES,type)?[...johnSnowExample('snow-voronoi').nodes,...johnSnowExample('snow-isochrone').nodes].find(n=>n.type===type):type==='join_table_to_area'?{type:'join_table_to_area' as const,params:{label:'Values on the study area',keyField:'',normalisation:'fuzzy' as const}}:type==='regression'?{type:'regression' as const,params:{label:'Regression',family:'logistic' as const,outcome:'',exposure:{column:'',as:'categorical' as const},adjust:[],errors:'profile' as const}}:type==='append_rows'?{type:'append_rows' as const,params:{label:'Append rows'}}:type==='select_rows'?{type:'select_rows' as const,params:{label:'Select rows by value',keyColumn:'measure',values:[]}}:type==='one_row_per_value'?{type:'one_row_per_value' as const,params:{label:'One row per value'}}:type==='pool_estimates'?{type:'pool_estimates' as const,params:{label:'Pool estimates across studies',estimator:'paule-mandel' as const,hartungKnapp:true}}:type==='spatial_autocorrelation'?{type:'spatial_autocorrelation' as const,params:{label:'Spatial autocorrelation',measure:'value' as const,shuffles:999,seed:newScanSeed()}}:type==='relate_table'?{type:'relate_table' as const,params:{label:'Relate a column from another table',on:'',bring:''}}:type==='transmission_chains'?{type:'transmission_chains' as const,params:{label:'Transmission chains'}}:type==='detect_unusual_counts'?{type:'detect_unusual_counts' as const,params:{label:'Detect unusual counts',timeField:'',method:'ears-c1' as const}}
+      :type==='point_grid'?{type:'point_grid' as const,params:{spacingM:250}}:type==='mean_center'?{type:'mean_center' as const,params:{label:'Mean center',zone:30,hemisphere:'north' as const}}:type==='comparison_map'?{type:'comparison_map' as const,params:{label:'Point comparison map'}}:type==='donut_geomask'?{type:'donut_geomask' as const,params:{label:'Donut geomasking',innerM:50,outerM:125,seed:42}}:type==='aggregate_points_to_h3_cell'?{type:'aggregate_points_to_h3_cell' as const,params:{label:'H3 cell aggregation',resolution:9,minOccupancy:2}}:type==='network_input'?{type:'network_input' as const,params:{label:'Street network',data:{nodes:[],edges:[],source:'Not prepared'},inputMethod:'file' as const,marginM:250}}:Object.hasOwn(CATCHMENT_TYPES,type)?[...johnSnowExample('snow-voronoi').nodes,...johnSnowExample('snow-isochrone').nodes].find(n=>n.type===type):type==='join_table_to_area'?{type:'join_table_to_area' as const,params:{label:'Values on the study area',keyField:'',normalisation:'fuzzy' as const}}:type==='regression'?{type:'regression' as const,params:{label:'Regression',family:'logistic' as const,outcome:'',exposure:{column:'',as:'categorical' as const},adjust:[],errors:'profile' as const}}:type==='append_rows'?{type:'append_rows' as const,params:{label:'Append rows'}}:type==='select_rows'?{type:'select_rows' as const,params:{label:'Select rows by value',keyColumn:'measure',values:[]}}:type==='one_row_per_value'?{type:'one_row_per_value' as const,params:{label:'One row per value'}}:type==='pool_estimates'?{type:'pool_estimates' as const,params:{label:'Pool estimates across studies',estimator:'paule-mandel' as const,hartungKnapp:true}}:type==='spatial_autocorrelation'?{type:'spatial_autocorrelation' as const,params:{label:'Spatial autocorrelation',measure:'value' as const,shuffles:999,seed:newScanSeed()}}:type==='contour_lines'?{type:'contour_lines' as const,params:{label:'Contour lines',interval:100,base:0,majorEvery:5,shape:CONTOUR_SHAPE,toleranceM:CONTOUR_TOLERANCE_M}}:type==='relate_table'?{type:'relate_table' as const,params:{label:'Relate a column from another table',on:'',bring:''}}:type==='transmission_chains'?{type:'transmission_chains' as const,params:{label:'Transmission chains'}}:type==='detect_unusual_counts'?{type:'detect_unusual_counts' as const,params:{label:'Detect unusual counts',timeField:'',method:'ears-c1' as const}}
       :type==='line_input'?{type:'line_input' as const,params:{label:'Line layer',inputMethod:'file' as const}}:type==='group_table'?{type:'group_table' as const,params:{label:'Total within groups',by:[]}}:type==='space_time_scan'?{type:'space_time_scan' as const,params:{label:'Space-time scan',dateField:'',...SCAN_DEFAULTS,seed:newScanSeed()}}:type==='find_satellite_products'?{type:'find_satellite_products' as const,params:{label:'Find satellite products'}}:type==='search_satellite_catalog'?{type:'search_satellite_catalog' as const,params:{label:'Search a satellite catalog',from:'',until:''}}:type==='study_design'?{type:'study_design' as const,params:{label:'Study design',design:'cohort' as const,period:'',unitOfAnalysis:'',note:''}}:type==='two_by_two'?{type:'two_by_two' as const,params:{label:'Two-by-two table',exposureColumn:'',exposed:'',unexposed:'',outcomeColumn:'',caseValue:'',nonCaseValue:'',level:95 as const}}:type==='rate'?{type:'rate' as const,params:{label:'Rate with a denominator',numeratorField:'',denominatorField:'',denominatorUnit:'people' as const,rateKind:'proportion' as const,multiplier:100,minimumDenominator:20,numeratorPeriod:'',denominatorVintage:''}}:type==='case_series'?{type:'case_series' as const,params:{label:'Cases by period',dateField:'',dateKind:'onset' as const,period:'week' as const}}:type==='polygon_input'?{type:'polygon_input' as const,params:{label:'Polygon layer',data:{features:[]}}}:type==='map_image_input'?{type:'map_image_input' as const,params:{label:'Georeferenced map image',image:{width:0,height:0,bytes:0,sha256:''},bounds:[0,0,0,0] as [number,number,number,number],opacity:0.85}}:type==='table_input'?{type:'table_input' as const,params:{label:'Tabular data',keys:[],valueField:'',data:{kind:'data-table' as const,keys:[],valueField:'',rows:[],rowCount:0,missingValueCount:0}}}:type==='deduplicate_records'?{type:'deduplicate_records' as const,params:{label:'Deduplicated records',pointInputCount:2,nameField:'name',nameMatch:'fuzzy' as const,fuzzyThreshold:0.88,blockDistanceM:500,nearDistanceM:50,matchThreshold:2,reviewThreshold:1,decisions:[]}}:type==='clip_points_to_area'?{type:'clip_points_to_area' as const,params:{label:'Points inside the area',keepBoundary:true,showExcluded:true}}:type==='raster_input'?{type:'raster_input' as const,params:{label:'Raster input'}}:type==='fill_interior_gaps'?{type:'fill_interior_gaps' as const,params:{label:'Filled gaps'}}:type==='stack_polygons'?{type:'stack_polygons' as const,params:{label:'Collected polygon layers'}}:type==='travel_time_band'?{type:'travel_time_band' as const,params:{label:'Travel time band',minutes:5}}:type==='reachable_corridor'?{type:'reachable_corridor' as const,params:{label:'Reachable corridor',bufferM:25,zone:30,hemisphere:'north' as const}}:type==='reachable_nodes'?{type:'reachable_nodes' as const,params:{label:'Reachable junctions',minutes:10,speedMPerMin:80,direction:'outbound' as const,travelMode:'walking' as const}}:type==='snap_to_network'?{type:'snap_to_network' as const,params:{label:'Snap sites to the network',zone:30,hemisphere:'north' as const,maxSnapM:150}}:type==='summarize_combined_area'?{type:'summarize_combined_area' as const,params:{label:'Combined area',zone:30,hemisphere:'north' as const}}:type==='summarize_hull'?{type:'summarize_hull' as const,params:{label:'Convex hull',zone:30,hemisphere:'north' as const}}:type==='find_health_facilities'?{type:'find_health_facilities' as const,params:{label:'Find health facilities',source:'openstreetmap-live' as const,kinds:['hospital','clinic'],requireName:true,data:null,retrieved:null}}:type==='buffer_point'?{type:'buffer_point' as const,params:{label:'Geometry buffer',pointId:'',distanceM:5000}}:type==='sample_raster'?{type:'sample_raster' as const,params:{label:'Sample a raster',attribute:'',valueUnit:''}}:type==='travel_over_ground'?{type:'travel_over_ground' as const,params:{label:'Travel time over ground',attribute:'minutes'}}:type==='appraise_works'?{type:'appraise_works' as const,params:{label:'Appraise works'}}:type==='appraised_works_table'?{type:'appraised_works_table' as const,params:{label:'Appraisal summaries',mart:'authors' as const}}:type==='shape_table_as_network'?{type:'shape_table_as_network' as const,params:{label:'Shape as a network',shape:'links' as const,gives:'nodes' as const}}:type==='network_output'?{type:'network_output' as const,params:{label:'Network'}}:type==='find_literature_for_terms'?{type:'find_literature_for_terms' as const,params:{label:'Find literature for each term',conceptColumn:'',termColumn:'',sources:['openalex','europe-pmc','pmc','pubmed'] as ('openalex'|'europe-pmc'|'pmc'|'pubmed')[]}}
       :type==='map_terms_to_vocabulary'?{type:'map_terms_to_vocabulary' as const,params:{label:'Map to a vocabulary',column:'',decisions:{}}}:type==='clip_raster'?{type:'clip_raster' as const,params:{label:'Clipped raster',method:'all-touched' as const,marginPixels:0}}:type==='chart_output'?{type:'chart_output' as const,params:{label:'Chart'}}:type==='table_output'?newTableOutput():type==='map_output'?newMapOutput():type==='point_input'?newObservations():type==='measure_area'?newAreaMeasurement():['blank','coverage'].includes(exampleKey(workflow))&&type==='study_area'?newStudyArea():template(exampleKey(workflow)).nodes.find(n=>n.type===type));
     // Every zone-taking widget was defaulted to Soho's 30/north in the branches above, which is
@@ -2534,6 +2544,8 @@ function renderInspector(){
   }else if(n.type==='regression'||n.type==='select_rows'||n.type==='one_row_per_value'||n.type==='pool_estimates'||n.type==='spatial_autocorrelation'||n.type==='group_table'||n.type==='two_by_two'){
     // MOVED OUT OF APP.TS (table-steps-ui.ts, 2026-11-22).
     content+=(TABLE_STEP_INSPECTORS[n.type as keyof typeof TABLE_STEP_INSPECTORS] as OwnInspector<NodeType>).markup(n as never,tableStepKit());
+  }else if(n.type==='contour_lines'){
+    content+=contourInspector.markup(n,stepKit());
   }else if(n.type==='relate_table'){
     content+=relateInspector.markup(n,relateKit());
   }else if(n.type==='transmission_chains'||n.type==='space_time_scan'||n.type==='study_design'){
@@ -2988,6 +3000,7 @@ function renderInspector(){
   // Clip raster's own download, of the masked grid; Raster input's is in its dialog (186, 2026-11-17).
   // A WINDOW THAT TRAVELLED WITHOUT ITS BYTES (experiment 209): said on the Result line; read again in Configure… (186).
   if(n.type==='raster_input'||n.type==='clip_raster')rasterInspector.wire(n as never,rasterKit(),document);
+  if(n.type==='contour_lines')contourInspector.wire(n,stepKit(),document);
   if(n.type==='study_area')studyAreaInspector.wire(n,studyAreaKit(),document);
   if(n.type==='network_input')networkInspector.wire(n,networkKit(),document);
   if(n.type==='point_input')pointInspector.wire(n,pointKit(),document);
@@ -3905,7 +3918,7 @@ function renderMap(){
     // The key draws the same mark the map draws. A coloured <i> could only ever be a circle or a
     // square, so a triangle or a star on the map had no legend entry that matched it.
     const key=spec.legend?spec.items.map(item=>`<span><svg class="map-key-mark" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">`
-      +(item.line?`<path d="M1 7H9" stroke="${item.color}" stroke-width="1.6"/><path d="M8 3L14 7L8 11z" fill="${item.color}"/>`
+      +(item.line?(item.arrow?`<path d="M1 7H9" stroke="${item.color}" stroke-width="1.6"/><path d="M8 3L14 7L8 11z" fill="${item.color}"/>`:`<path d="M1 7H13" stroke="${item.color}" stroke-width="2.2"/>`)
         :`<path d="${markPath(item.shape||'circle',7,7,5)}" fill="${item.hollow?'none':item.color}"${item.opacity===undefined?'':` fill-opacity="${item.opacity}"`} stroke="${item.hollow?item.color:FIGURE_ROLE.quietInk}" stroke-width="1.5"/>`)+`</svg>${esc(item.label)}</span>`).join(''):'';
     $('#map-communication-key').innerHTML=key;$('#map-communication-header-key').innerHTML=key;
     $('#map-download-svg').onclick=()=>{const content=result?.polygons&&result.polygonPresentation==='interactive'?(!arranged&&result.polygons.features.some(f=>f.minutes!==undefined)?catchmentPlot(result.polygons,esc,result.contextPoints):polygonFigure(result.polygons)):svg.innerHTML;
@@ -4613,7 +4626,25 @@ function relateKit():RelateKit{
   return {...stepKit(),sourceName:(id,port,fallback)=>portSourceName(workflow,id,port,fallback),
     relation:id=>result?.relations?.[id],shifted:id=>result?.relateShifts?.[id],
     keyColumns:(id,port)=>{const node=workflow.nodes.find(x=>x.id===id);return node?Object.keys(upstreamKeyValues(node,new Set(),port)??{}):[];},
-    valueOn:(id,port)=>{const e=workflow.edges.find(x=>x.to===id&&x.port===port);return valueFieldOf(e&&workflow.nodes.find(m=>m.id===e.from));}};
+    valueOn:(id,port)=>{const e=workflow.edges.find(x=>x.to===id&&x.port===port);return valueFieldOf(e&&workflow.nodes.find(m=>m.id===e.from));},
+    wideOn:(id,port)=>wideReaching(id,port)};
+}
+/** A WIDE FILE REACHING A PORT, WITHOUT A RUN (2026-12-09): its melt key and the file's columns that get this far, read
+ *  up through the steps that pass its rows on, to the Tabular data step that declared it wide. Relate offered "variable"
+ *  and not Brazil's "pop" before a run, because it read the file's columns from the run's table only. */
+function wideReaching(nodeId:string,port:string):{key:string;columns:string[]}|undefined{
+  const node=workflow.nodes.find(x=>x.id===nodeId);if(!node)return undefined;
+  const seen=new Set<string>();let at:WorkflowNode|undefined=node,on=port;
+  while(at&&!seen.has(at.id)){seen.add(at.id);
+    const edge=workflow.edges.find(e=>e.to===at!.id&&e.port===on);
+    const from=edge&&workflow.nodes.find(m=>m.id===edge.from);
+    if(!from)return undefined;
+    if(from.type==='table_input'){const wide=from.params.wide;if(!wide)return undefined;
+      const columns=(upstreamKeyValues(node,new Set(),port)??{})[wide.measureKey]?.filter(Boolean)??[];
+      return columns.length?{key:wide.measureKey,columns}:undefined;}
+    if(!['select_rows','group_table','deduplicate_records'].includes(from.type))return undefined;
+    at=from;on='records';}
+  return undefined;
 }
 /** JOIN'S KIT (area-join-ui.ts): the step kit, with what feeds each port, the table's columns, the parts joined to, and
  *  what the last run joined. */

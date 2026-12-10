@@ -80,7 +80,7 @@ export interface TagCheck {files:number; stated:number; saved?:number; pointRegi
 type Open=(url:string)=>Promise<Image>;
 
 const tokens=new Map<string,{token:string;expires:number}>();
-async function tokenFor(endpoint:string,fetcher:typeof fetch):Promise<string>{
+export async function tokenFor(endpoint:string,fetcher:typeof fetch):Promise<string>{
   const held=tokens.get(endpoint);
   if(held&&held.expires-Date.now()>5*60_000)return held.token;
   let response:Response;

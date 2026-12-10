@@ -60,7 +60,7 @@
     {
       "id": "elevation", "label": "Elevation",
       "aliases": ["elevation", "height", "altitude", "terrain", "dem", "digital elevation model", "surface model"],
-      "property": "height of the surface above the geoid", "platforms": ["tandem-x"], "routes": ["pc-cop-dem-glo-90"],
+      "property": "height of the surface above the geoid", "platforms": ["tandem-x", "srtm"], "routes": ["pc-cop-dem-glo-90", "pc-nasadem"],
       "chain": "Elevation question → surface height → TanDEM-X radar → Copernicus DEM GLO-90 → provider collection",
       "caution": "A surface model: roofs and treetops, not the ground under them. Over forest or a city it can stand tens of metres above the ground. Its producer says it will be maintained until 2026.",
       "sources": ["https://planetarycomputer.microsoft.com/api/stac/v1/collections/cop-dem-glo-90"]
@@ -71,7 +71,7 @@
     "aerosol": ["pc-s5p-aer-ai"],
     "heat": ["pc-modis-lst-8day"],
     "vegetation": ["pc-modis-vi-16day"],
-    "elevation": ["pc-cop-dem-glo-90"]
+    "elevation": ["pc-cop-dem-glo-90", "pc-nasadem"]
   },
   "routes": [
     {
@@ -149,6 +149,19 @@
       "note": "One surface, not a series: every file carries the catalogue date 2021-04-22, which is not when the ground was observed. Its licence, read 2026-12-01, is full, free and open for GLO-90. Its producer's page says the datasets will be maintained until 2026 (experiment 235).",
       "platforms": ["tandem-x"],
       "verified": "2026-12-01"
+    },
+    {
+      "id": "pc-nasadem",
+      "label": "NASADEM · surface height, 30 m (Planetary Computer)",
+      "endpoint": "https://planetarycomputer.microsoft.com/api/stac/v1",
+      "collection": "nasadem",
+      "collection_url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/nasadem",
+      "measurement": "Height of the surface from the Shuttle Radar Topography Mission of February 2000, reprocessed, voids filled, referred to a geoid",
+      "format": "Cloud-Optimized GeoTIFF",
+      "access_note": "No account: anonymous token for the storage container",
+      "note": "One surface, not a series: every file carries 2000-02-20, the mission's date. 1° tiles of 3601 by 3601 cells, each sharing its edge row and column with its neighbours. Between 60° N and 56° S only. Added as the second elevation model for Raster input over satellite files (experiment 250).",
+      "platforms": ["srtm"],
+      "verified": "2026-12-09"
     }
   ],
   "facts": {
@@ -225,6 +238,14 @@
       "browserReadable": "measured: range reads answered 206 with Access-Control-Allow-Origin * (experiment 235)",
       "qualityRule": null, "stream": null, "coverageStart": null,
       "citation": {"text": "Copernicus DEM (GLO-90). © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.", "doi": "10.5270/ESA-c5d3d65", "appliesTo": "GLO-30 and GLO-90. The producer asks for the DOI and gives no citation beyond it; the notice is the one it gives for data adapted or modified, which a mean over an area is", "readAt": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM", "readOn": "2026-12-01"}
+    },
+    "pc-nasadem": {
+      "kind": "observation", "quantity": "surface", "unit": "m",
+      "unitReadFrom": "not stated by the files; metres from NASA's collection record (CMR, NASADEM_HGT v001, read 2026-12-09), whose abstract says the heights were converted to a geoid reference. Which geoid is in the User's Guide, not read",
+      "signIn": "anonymous-token", "licence": "nasa-eosdis",
+      "browserReadable": "measured in Node: range reads with the anonymous token over Rio de Janeiro (experiment 250); not yet in a browser",
+      "qualityRule": null, "stream": null, "coverageStart": null,
+      "citation": {"text": "Buckley S (2020). NASADEM Merged DEM Global 1 arc second V001. NASA Land Processes Distributed Active Archive Center.", "doi": "10.5067/MEaSUREs/NASADEM/NASADEM_HGT.001", "appliesTo": "NASADEM_HGT v001", "readAt": "https://cmr.earthdata.nasa.gov/search/collections.umm_json?short_name=NASADEM_HGT&version=001", "readOn": "2026-12-09"}
     }
   },
   "readers": {
@@ -283,6 +304,19 @@
         "note": "No quality layer: every cell with a value counts. The files declare no no-data value; the sea is 0 (experiment 235)."
       },
       "token": "https://planetarycomputer.microsoft.com/api/sas/v1/token/elevationeuwest/copernicus-dem"
+    },
+    "pc-nasadem": {
+      "format": "cog-geographic", "readOn": "2026-12-09",
+      "layers": {
+        "surface": {"label": "Surface height", "variable": "elevation", "column": "elevation_m", "unit": "m",
+          "measures": "Height of the surface seen by radar in February 2000, in metres above a geoid: radar reaches partly into trees and roofs. Voids filled by interpolation and from other elevation models."}
+      },
+      "scale": 1, "fill": -32768, "unit": "m", "projection": "geographic", "timeless": true,
+      "quality": {
+        "default": "all-cells", "rules": ["all-cells"],
+        "note": "No quality layer is read: every cell with a value counts. No data is -32768, as the files state it (experiment 250)."
+      },
+      "token": "https://planetarycomputer.microsoft.com/api/sas/v1/token/nasademeuwest/nasadem-cog"
     }
   }
 }

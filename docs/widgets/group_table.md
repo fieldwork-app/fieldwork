@@ -33,6 +33,14 @@ and gains one more, named for what it holds, such as `mean of cases within regio
 against its group's mean. A group whose value is unknown, because it held an empty cell, gives its rows an empty cell.
 It is not offered with shares, which are one per group.
 
+## The SQL it amounts to
+
+After a run, the Inspector's **As SQL** shows the query that makes this step's table in SQLite from its input, which is
+named by its step. It is there to read and copy; nothing runs it. SQL's `SUM` skips an empty cell without saying, so
+where empty cells are not excluded the query makes a group's total unknown when it holds one, as this step does. Not
+shown yet: shares, each row beside its group, a wide file totalled by its columns, a column read in its unit, and the
+median, which SQLite does not have.
+
 ## Seeing what this step did
 
 After a run, **View this table** at the top of the Inspector opens the output. **Before** and
@@ -119,6 +127,11 @@ gives one row per group too, and **Table** shows each group on one row.
 The South London example: *Were deaths more common with one water supply than the other?* The MERS-CoV example: *How long from exposure to onset, and from onset to death?*.
 
 ## History
+
+### 2026-12-09 · The SQL it amounts to (0.12.0)
+
+The Inspector shows, read only, the SQL query that makes the step's table from its input, for a total, count, mean,
+minimum or maximum by groups (experiment 248).
 
 ### 2026-12-09 · A group's value beside each record of a wide file (0.11.0)
 

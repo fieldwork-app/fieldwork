@@ -227,6 +227,13 @@ brings the ground reading, the second table's value, across.
 
 ## History
 
+### 2026-12-09 · A wide file's columns offered before a run (0.18.2)
+
+In the Brazil example, the population was selected and totalled from a file read wide, then brought beside the cases.
+Before the workflow had run, **Bring across** offered `variable` and `value`, the names Fieldwork gives a wide file's
+columns once it is read, and not the file's own `pop`. The columns are now read from the file's settings, through the
+steps between it and Relate, so `pop` is offered before a run, whether or not the file's rows are kept in the project.
+
 ### 2026-12-09 · No made-up column to match on (0.18.1)
 
 **Fixed:** on a wide file, the match lists offered the column Fieldwork makes to hold the file's column names. They now

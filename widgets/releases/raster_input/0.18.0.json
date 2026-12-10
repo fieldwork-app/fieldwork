@@ -1,0 +1,99 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:raster_input",
+ "version": "0.18.0",
+ "nodeType": "raster_input",
+ "title": "Raster input",
+ "released": "2026-12-09",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['raster_input']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "shaclShapes": [],
+  "validationStatus": "application-only"
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "area",
+    "type": "area"
+   },
+   {
+    "name": "files",
+    "type": "satellite-files"
+   }
+  ],
+  "output": "raster",
+  "optionalInputs": [
+   "files"
+  ],
+  "note": "A study area, and either a GeoTIFF chosen in Configure… or the satellite files a catalog search found, connected to files. With files connected, both ports are required."
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "entity",
+    "iri": "urn:fieldwork:RasterDataset",
+    "file": "ontology/fieldwork.ttl"
+   },
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:RasterInputReading",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Existing ontology alignment; full configuration and port shape contracts remain to be defined. Emits is empty because the terms this widget's provenance asserts are written by src/raster-provenance.ts, while implementation.definition names src/core.ts#TYPES; the release declares what the defining module asserts, which is nothing of its own.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/config-dialog.ts",
+   "src/evidence-storage.ts",
+   "src/file-handles.ts",
+   "src/ghs-pop.ts",
+   "src/grid3-catalogue.ts",
+   "src/inspector-kit.ts",
+   "src/netcdf-raster.ts",
+   "src/netcdf-worker.ts",
+   "src/population-picker.ts",
+   "src/project-files.ts",
+   "src/raster-limits.ts",
+   "src/raster-provenance.ts",
+   "src/raster-ui.ts",
+   "src/raster-workflow.ts",
+   "src/raster.ts",
+   "src/run-raster.ts",
+   "src/satellite-grid-sample.ts",
+   "src/satellite-raster-grid.ts",
+   "src/satellite-raster.ts",
+   "src/sha256-stream.ts",
+   "src/sha256-worker.ts",
+   "src/terrio.ts",
+   "src/worldpop-catalogue.ts"
+  ],
+  "definition": "src/core.ts#TYPES"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "Reads the satellite files a catalog search found into one raster (experiment 250): connected to files, the step reads them by range over the study area's bounding window and lays them side by side at their own cells, nothing resampled. For products on a longitude-latitude grid: Copernicus DEM GLO-90, and NASADEM, added as a second elevation model. Files whose cells differ in size stop the run, naming both; a product on a projected grid (MODIS) is not read into a raster and the step says Sample a raster reads it."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "tests/contour-lines.test.mjs: two files laid side by side into one window, the window's origin and cells; files of different cell sizes refused; a projected product refused; a part of the area no file reaches counted as no value. Measured in Node, not yet in a browser: Copernicus DEM over five Brazilian states (experiment 250) and NASADEM over Rio de Janeiro, read by range with the anonymous token."
+ }
+}

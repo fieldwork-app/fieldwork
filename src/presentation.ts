@@ -78,7 +78,19 @@ export const FIGURE_PALETTE=[
 export const ORDERED_PALETTE=['#ffffcc','#a1dab4','#41b6c4','#2c7fb8','#253494'] as const;
 /** `n` steps of the ordered palette, darkest last. Beyond its length the tail repeats the darkest
  *  class, which the legend states: a sequence a reader cannot rank is worse than a shared step. */
-export function orderedSteps(n:number):string[]{
+/** THE COLOURS A VALUE MAY BE SHADED IN (2026-12-09), chosen on the Map: the practitioner, on the Brazil example, *"does
+ *  not offer options for color hue for example YlOrRd for ground temperature"*. Five classes each, lowest first.
+ *  YlGnBu and YlOrRd are ColorBrewer's 5-class sequential schemes; viridis is matplotlib's at five even steps, from
+ *  dark to yellow, as the rasters draw it. YlGnBu stays the default, so a map nobody configured is unchanged. */
+export const SEQUENTIAL_RAMPS={YlGnBu:ORDERED_PALETTE,
+  YlOrRd:['#ffffb2','#fecc5c','#fd8d3c','#f03b20','#bd0026'],
+  viridis:['#440154','#3b528b','#21918c','#5ec962','#fde725']} as const;
+export type SequentialRamp=keyof typeof SEQUENTIAL_RAMPS;
+/** HOW A LAYER ASKS TO BE SHADED: the Map's ramp for a value, and the colours a step states for its classes. */
+export interface ShadingStyle {ramp?:SequentialRamp; categoryColours?:Readonly<Record<string,string>>}
+export const isSequentialRamp=(v:unknown):v is SequentialRamp=>typeof v==='string'&&Object.hasOwn(SEQUENTIAL_RAMPS,v);
+export function orderedSteps(n:number,ramp:SequentialRamp='YlGnBu'):string[]{
+  const ORDERED_PALETTE=SEQUENTIAL_RAMPS[ramp];
   if(n<=0)return [];
   if(n<=ORDERED_PALETTE.length){
     // Spread across the scheme rather than taking the first n, so three bands use light, middle
@@ -418,7 +430,7 @@ export interface ValueClasses {
   classOf:(value:number|null|undefined)=>number|null;
 }
 export function classifyValues(values:(number|null|undefined)[],
-  options:{method?:ClassMethod; classes?:number}={}):ValueClasses|null{
+  options:{method?:ClassMethod; classes?:number; ramp?:SequentialRamp}={}):ValueClasses|null{
   const method=options.method??'quantile';
   const present=values.filter((v):v is number=>typeof v==='number'&&Number.isFinite(v)).sort((a,b)=>a-b);
   if(!present.length)return null;
@@ -433,7 +445,7 @@ export function classifyValues(values:(number|null|undefined)[],
   // A BREAK REPEATED IS ONE BREAK. Nine of Germany's 16 Länder have no case in Salmonella's study, so two quantile
   // positions fell on 0 and the key printed "0.00 to 0.00" over an empty class (2026-11-15). Fewer classes, none empty.
   const breaks=cut.filter((b,i)=>i===0||b!==cut[i-1]);
-  const colours=orderedSteps(breaks.length);
+  const colours=orderedSteps(breaks.length,options.ramp);
   const classOf=(value:number|null|undefined)=>{
     if(typeof value!=='number'||!Number.isFinite(value))return null;
     for(let i=0;i<breaks.length;i++)if(value<=breaks[i])return i;
@@ -485,15 +497,20 @@ export interface CategoryClasses {
    *  and a part with no data must not be drawn as though it belonged to the first one. */
   classOf:(category:string|null|undefined)=>number|null;
 }
-export function classifyCategories(values:(string|null|undefined)[]):CategoryClasses|null{
-  const labels:string[]=[];
+export function classifyCategories(values:(string|null|undefined)[],stated?:Readonly<Record<string,string>>):CategoryClasses|null{
+  const seen:string[]=[];
   for(const value of values){
     const said=typeof value==='string'?value.trim():'';
-    if(said&&!labels.includes(said))labels.push(said);
+    if(said&&!seen.includes(said))seen.push(said);
   }
-  if(!labels.length)return null;
-  const colours=categoricalSteps(labels.length);
-  if(!colours)return null;
+  if(!seen.length)return null;
+  // COLOURS A STEP STATES FOR ITS OWN CLASSES (2026-12-09), such as Spatial autocorrelation's five labels: each class it
+  // names keeps its colour and the order it names them in; a class it does not name takes the next of the palette.
+  const named=stated?Object.keys(stated).filter(l=>seen.includes(l)):[];
+  const labels=[...named,...seen.filter(l=>!named.includes(l))];
+  const rest=categoricalSteps(labels.length-named.length)??[];
+  if(labels.length>named.length&&!rest.length)return null;
+  const colours=[...named.map(l=>stated![l]!),...rest];
   return {labels,colours,
     classOf:category=>{
       const said=typeof category==='string'?category.trim():'';
@@ -523,11 +540,12 @@ export const shadedValues=(features:readonly {id?:string;value?:number|null;fram
 };
 
 export function polygonShading(features:readonly {id?:string;value?:number|null;category?:string|null;
-  frames?:Record<string,number|null>}[]){
-  const grouped=classifyCategories(features.map(f=>f.category));
+  frames?:Record<string,number|null>}[],style?:ShadingStyle){
+  const ramp=style?.ramp;
+  const grouped=classifyCategories(features.map(f=>f.category),style?.categoryColours);
   // A LAYER WITH FRAMES IS CLASSED OVER EVERY FRAME, so the figure, its key and every frame of the
   // interactive map share one set of breaks (experiment 168), and over each unit once, not each part.
-  return {grouped,classed:grouped?null:classifyValues(shadedValues(features))};
+  return {grouped,classed:grouped?null:classifyValues(shadedValues(features),{ramp})};
 }
 
 /** THE RINGS' COLOURS (2026-11-15, the practitioner: "Make the rings red border so it contrasts against black and white
@@ -538,9 +556,9 @@ export const RING_RED='#d7191c',RING_BLUE='#2166ac';
  *  among filled ones keyed beside them, and no class named last (2026-11-15). The figure's key and the interactive map's
  *  both read it (2026-11-19: the interactive map keyed Hagelloch's clusters as two filled squares over a red ring, blue
  *  rings and orange discs). Null where the layer is not shaded by class. */
-export function groupedKey(features:readonly {category?:string;value?:number;frames?:Record<string,number|null>;ring?:boolean|'secondary'}[]):
-  {label:string;color:string;hollow?:boolean}[]|null{
-  const {grouped}=polygonShading(features as Parameters<typeof polygonShading>[0]);
+export function groupedKey(features:readonly {category?:string;value?:number;frames?:Record<string,number|null>;ring?:boolean|'secondary'}[],
+  style?:ShadingStyle):{label:string;color:string;hollow?:boolean}[]|null{
+  const {grouped}=polygonShading(features as Parameters<typeof polygonShading>[0],style);
   if(!grouped)return null;
   const of=(label:string)=>features.filter(f=>f.category?.trim()===label);
   return [...grouped.labels.map((label,i)=>{const these=of(label);

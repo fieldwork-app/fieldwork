@@ -46,10 +46,10 @@
  "note": "Derived by scripts/widget-evidence.mjs from the shipped example workflows, the node types declared for each pinned worked example in widgets/examples.json, and widgets/check-coverage.json. Never hand-edited. Use counts through a composition, because a micro_workflow node is its members. A pinned example in its own repository counts as one example use like any other, and is read from the catalogue declaration rather than from a clone, so this file does not depend on what any machine happens to have checked out. Field use is declared and empty: an empty top rung is a measurement, a missing one is a flattering omission.",
  "counts": {
   "declared only": 3,
-  "example only": 8,
+  "example only": 7,
   "parity only": 10,
   "example, lab not applicable": 11,
-  "example+parity": 26,
+  "example+parity": 28,
   "neither applies": 2
  },
  "compositionsUsedByNoExample": [
@@ -70,12 +70,13 @@
   {
    "nodeType": "append_rows",
    "exampleUses": [
+    "charts-from-the-worked-examples",
     "drc-street-networks",
     "population-models-census",
     "salmonella-germany-2021",
     "snow-geoprivacy"
    ],
-   "exampleUseCount": 4,
+   "exampleUseCount": 5,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -213,6 +214,17 @@
    "labOwed": false,
    "fieldUse": [],
    "rung": "parity only"
+  },
+  {
+   "nodeType": "contour_lines",
+   "exampleUses": [
+    "brazil-dengue-rj-2024"
+   ],
+   "exampleUseCount": 1,
+   "lab": "parity",
+   "labOwed": false,
+   "fieldUse": [],
+   "rung": "example+parity"
   },
   {
    "nodeType": "deduplicate_records",
@@ -551,10 +563,11 @@
   {
    "nodeType": "raster_input",
    "exampleUses": [
+    "brazil-dengue-rj-2024",
     "population-models-census",
     "sea-level-rise-philippines"
    ],
-   "exampleUseCount": 2,
+   "exampleUseCount": 3,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -715,10 +728,10 @@
     "brazil-dengue-rj-2024"
    ],
    "exampleUseCount": 1,
-   "lab": "awaiting",
-   "labOwed": true,
+   "lab": "parity",
+   "labOwed": false,
    "fieldUse": [],
-   "rung": "example only"
+   "rung": "example+parity"
   },
   {
    "nodeType": "study_area",

@@ -1,6 +1,6 @@
 import {escapeHtml} from './html-escape.js';
 import {fillWords,figureWords} from './figure-words.js';
-import {lineLayersOf,LINE_COLOURS} from './map-lines.js';
+import {CONTOUR_COLOUR,lineKeyLabel,lineLayersOf,LINE_COLOURS,marksDirection} from './map-lines.js';
 import {rampFor} from './raster-image.js';
 import type {Output,Receipt} from './results.js';
 import {generationColours,bandColour,bandTimes,BAND_OPACITY,CARRIED_POINT_COLOUR} from './presentation.js';
@@ -12,7 +12,7 @@ import {groupedKey,polygonShading,shadedValues,classRanges,markPath,resolveLayer
 import {applyDesignRules,figureDesign,designRuleFacts,designRuleDeclarations,designChoiceFacts} from './map-conformance.js';
 import {lowest,highest} from './extremes.js';
 
-export interface MapPresentation {title:string; subtitle:string; sourceNote:string; legend:boolean; items:{label:string;color:string;shape?:LayerShape;hollow?:boolean;line?:boolean;opacity?:number}[]; presentation:'plot'|'interactive'; basemap:import('./types.js').BasemapChoice;
+export interface MapPresentation {title:string; subtitle:string; sourceNote:string; legend:boolean; items:{label:string;color:string;shape?:LayerShape;hollow?:boolean;line?:boolean;arrow?:boolean;opacity?:number}[]; presentation:'plot'|'interactive'; basemap:import('./types.js').BasemapChoice;
   /** Licence and attribution for the data shown. Separate from the source note because a note is
    *  editorial and this is an obligation: an OSM-derived layer must say ODbL and credit
    *  contributors wherever the figure ends up, and a figure that travels without it is not
@@ -26,13 +26,13 @@ export interface MapPresentation {title:string; subtitle:string; sourceNote:stri
 /** The key a value-classed polygon layer deserves: one entry per class, labelled by the values
  *  that bound it, drawn from the same classification the figure colours with. Null when nothing
  *  carries a value, which is every catchment figure. */
-function classedItems(polygons:{valueName?:string;features:{value?:number;category?:string;frames?:Record<string,number|null>;ring?:boolean|'secondary'}[]}):{label:string;color:string;hollow?:boolean}[]|null{
+function classedItems(polygons:{valueName?:string;ramp?:import('./presentation.js').SequentialRamp;categoryColours?:Readonly<Record<string,string>>;features:{value?:number;category?:string;frames?:Record<string,number|null>;ring?:boolean|'secondary'}[]}):{label:string;color:string;hollow?:boolean}[]|null{
   // A CATEGORY OUTRANKS A VALUE, as it does in the figure. A joined layer that a ruleset then
   // classified carries both, and until 2026-11-02 this keyed Nigeria's priority map by zero-dose
   // ranges over polygons shaded by rule class.
-  const {grouped,classed}=polygonShading(polygons.features);
+  const {grouped,classed}=polygonShading(polygons.features,polygons);
   // A CLASS DRAWN ONLY AS RINGS is keyed as a ring, and a ring among filled ones beside them: the rule both maps share.
-  if(grouped)return groupedKey(polygons.features);
+  if(grouped)return groupedKey(polygons.features,polygons);
   if(!classed)return null;
   const ranges=classRanges(shadedValues(polygons.features),classed.breaks);
   // WHAT THE NUMBERS ARE, on the first class, where the layer says (2026-11-13: Botswana's districts read "31005 to 61001").
@@ -191,8 +191,7 @@ export function mapPresentation(node:WorkflowNode<'map_output'>,output:Output,wo
   // A STREET NETWORK WITH NO POINTS (2026-12-04) is keyed by what it draws: the streets and each line layer over them.
   // It fell to the statuses below, which keyed Review, No flag and Facility over Juba to Bunia, where there were none.
   else if((output as {network?:unknown}).network&&!(output.rows||[]).length)
-    items=[{label:'Street network',color:R.quietInk,line:true},
-      ...lineLayersOf(output).map((layer,i)=>({label:`${layer.label} (${layer.features.length})`,color:LINE_COLOURS[i%LINE_COLOURS.length]!,line:true}))];
+    items=[{label:'Street network',color:R.quietInk,line:true}];
   else items=[{label:'Review',color:R.attention},{label:'No flag',color:R.agreement},{label:'Unknown',color:R.unknown},{label:'Facility',color:R.site,shape:'square'}];
   // THE LINES ARE KEYED like any mark: what they join and how many were drawn (experiment 200, step 4).
   // AND COLOURED BY GENERATION (2026-11-10), from the ramp Chart's tree uses: one entry per generation a line runs into.
@@ -200,9 +199,16 @@ export function mapPresentation(node:WorkflowNode<'map_output'>,output:Output,wo
   for(const c of Object.values((output as {linkCounts?:Record<string,import('./map-links.js').LinkCounts>}).linkCounts||{})){
     const deepest=Math.max(1,...drawnLinks.map(l=>l.generation??1)),hues=generationColours(deepest);
     const present=[...new Set(drawnLinks.map(l=>l.generation).filter((g):g is number=>!!g))].sort((a,b)=>a-b);
-    if(!present.length){items.push({label:`Line: from the record named in ${c.column} (${c.drawn})`,color:'#3d4a45',line:true});continue;}
-    for(const g of present)items.push({label:`Line into generation ${g} (${drawnLinks.filter(l=>l.generation===g).length})`,color:hues[g-1]!,line:true});
+    if(!present.length){items.push({label:`Line: from the record named in ${c.column} (${c.drawn})`,color:'#3d4a45',line:true,arrow:true});continue;}
+    for(const g of present)items.push({label:`Line into generation ${g} (${drawnLinks.filter(l=>l.generation===g).length})`,color:hues[g-1]!,line:true,arrow:true});
   }
+  // EVERY LINE LAYER IN THE KEY (2026-12-09, experiment 250). Only a map with a street network keyed its line layers, so
+  // contours over a study area, the Brazil example's map, had an empty key, and a route over polygons or a raster had
+  // none either. Maps in panels and raster panels draw their own key. An arrowhead only where the lines mark direction.
+  if(!(output.polygons&&node.params.arrangement)&&!(output as {rasterPanels?:unknown[]}).rasterPanels?.length)
+    for(const [i,layer] of lineLayersOf(output).entries())if(layer.features.length)
+      items.push({label:`${lineKeyLabel(layer)} (${layer.features.length.toLocaleString('en')})`,color:layer.contours?CONTOUR_COLOUR:LINE_COLOURS[i%LINE_COLOURS.length]!,
+        line:true,arrow:!layer.contours&&marksDirection(layer,node.params.lineArrows)});
   const interactive=node.params.presentation==='interactive'&&!!output.polygons;
   // THE BASEMAP A STATIC FIGURE ACTUALLY BAKES, which this reported as `none` until 2026-10-27.
   //
@@ -314,7 +320,7 @@ export function standaloneMapSvg(content:string,viewBox:string,spec:MapPresentat
     ...(others?lines(others,94).map(text=>({text,basemap:false})):[])];
   const footer=38+legendRows*22+(noteLines.length+creditLines.length)*19,total=base+height+footer;
   const legend=spec.legend?spec.items.map((item,i)=>{const x=placed[i]!.x,y=base+height+24+placed[i]!.row*22;
-    return (item.line?`<path d="M${x-2} ${y-4}H${x+8}" stroke="${item.color}" stroke-width="1.6"/><path d="M${x+7} ${y-8}L${x+13} ${y-4}L${x+7} ${y}z" fill="${item.color}"/>`
+    return (item.line?`<path d="M${x-2} ${y-4}H${item.arrow?x+8:x+13}" stroke="${item.color}" stroke-width="${item.arrow?1.6:2.2}"/>`+(item.arrow?`<path d="M${x+7} ${y-8}L${x+13} ${y-4}L${x+7} ${y}z" fill="${item.color}"/>`:'')
       :`<path d="${markPath(item.shape||'circle',x+5,y-4,5)}" fill="${item.hollow?'none':item.color}"${item.opacity===undefined?'':` fill-opacity="${item.opacity}"`} stroke="${item.hollow?item.color:FIGURE_ROLE.quietInk}" stroke-width="1.4"/>`)
       +`<text x="${x+17}" y="${y}" font-size="${t.legend}" fill="${FIGURE_ROLE.ink}">${escape(item.label)}</text>`;}).join(''):'';
   const noteY=base+height+30+legendRows*22;

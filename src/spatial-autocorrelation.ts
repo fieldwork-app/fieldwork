@@ -23,6 +23,12 @@ export const SIGNIFICANCE=0.05;
 export const CLUSTER_WORDS={1:'High among high',2:'Low among high',3:'Low among low',4:'High among low'} as const;
 export const NOT_DISTINGUISHABLE='Not distinguishable from chance';
 export const LEFT_OUT='Left out: no value';
+/** EACH LABEL'S COLOUR (2026-12-09). The practitioner, of the Brazil map where "not distinguishable from chance" was a
+ *  strong blue across most of the state: *"Yes to dengue's map key"*, to grey for no finding and four clearly different
+ *  colours. The cluster map's convention (GeoDa's, from ColorBrewer's RdYlBu): high among high red, low among low blue,
+ *  the two outliers their paler kin, no finding pale grey, and an area left out white. In this order in the key. */
+export const CLUSTER_COLOURS:Readonly<Record<string,string>>={[CLUSTER_WORDS[1]]:'#d7191c',[CLUSTER_WORDS[3]]:'#2c7bb6',
+  [CLUSTER_WORDS[4]]:'#fdae61',[CLUSTER_WORDS[2]]:'#abd9e9',[NOT_DISTINGUISHABLE]:'#e6e6e6',[LEFT_OUT]:'#ffffff'};
 export const COLUMNS={localI:'local_moran_i',p:'local_p',cluster:'cluster'} as const;
 
 export interface AutocorrelationOptions {
@@ -149,7 +155,7 @@ export function autocorrelationLayer(layer:Polygons,result:AutocorrelationResult
       properties:{...(f.properties??{}),[COLUMNS.localI]:a?a.localI:null,[COLUMNS.p]:a?a.p:null,[COLUMNS.cluster]:a?a.cluster:LEFT_OUT}};
   });
   const {valueColumn:_vc,valueName:_vn,valueUnit:_vu,frames:_fr,...kept}=layer as Polygons&Record<string,unknown>;
-  return {...kept,features:features as unknown as Polygons['features'],layerName:label,
+  return {...kept,features:features as unknown as Polygons['features'],layerName:label,categoryColours:CLUSTER_COLOURS,
     method:autocorrelationSentence(result),notes:[...(layer.notes??[]),autocorrelationSentence(result)]} as Polygons;
 }
 

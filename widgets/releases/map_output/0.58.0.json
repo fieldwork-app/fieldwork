@@ -1,0 +1,143 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:map_output",
+ "version": "0.58.0",
+ "nodeType": "map_output",
+ "title": "Map",
+ "released": "2026-12-09",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['map_output']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "shaclShapes": [],
+  "validationStatus": "application-only"
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "area",
+    "type": "area"
+   },
+   {
+    "name": "points",
+    "type": "points"
+   },
+   {
+    "name": "polygons",
+    "type": "polygons"
+   },
+   {
+    "name": "context",
+    "type": "points"
+   },
+   {
+    "name": "raster",
+    "type": "raster"
+   },
+   {
+    "name": "ground",
+    "type": "ground"
+   },
+   {
+    "name": "network",
+    "type": "network"
+   },
+   {
+    "name": "lines",
+    "type": "lines"
+   }
+  ],
+  "output": null,
+  "dynamicInputs": {
+   "kind": "point-layers",
+   "minimum": 1,
+   "maximum": 8,
+   "implementation": "src/core.ts#nodeInputs"
+  },
+  "note": "Every layer port, on every map, whatever its parameters say. The ports used to vary with an inputMode parameter -- reasoningInput, rasterInput, polygonInput, networkInput were four separate declarations of that -- so the port a connection needed might not exist on the node. Which renderer draws is now read from what is wired: src/core.ts#drawnMode."
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:MapView",
+    "file": "ontology/fieldwork.ttl"
+   },
+   {
+    "role": "configuration",
+    "iri": "urn:fieldwork:MapSpecification",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Map presentation plan and MapView activity are implemented; broader map artifact and cartographic contracts remain open. 0.11.0 declared fw:MapSpecification and the fifteen encoding properties here. That was wrong: emits records what the module named in implementation.definition asserts, and this widget is defined in src/core.ts#TYPES, which asserts nothing. The encoding terms are asserted by src/map-communication.ts and are gated by validate:ontology-coupling, which holds at zero undeclared. A release file is immutable, so 0.11.0 keeps the over-declaration and this one corrects it.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/areas-behind.ts",
+   "src/artifact-notes.ts",
+   "src/basemaps.ts",
+   "src/catchment-map.ts",
+   "src/catchment-output.ts",
+   "src/core.ts",
+   "src/figure-words.ts",
+   "src/line-layer.ts",
+   "src/map-communication.ts",
+   "src/map-inset.ts",
+   "src/map-layer-list.ts",
+   "src/map-lines.ts",
+   "src/map-links.ts",
+   "src/map-output.ts",
+   "src/map-parts-table.ts",
+   "src/map-ui.ts",
+   "src/mean-center.ts",
+   "src/notes.ts",
+   "src/outline-style.ts",
+   "src/point-layers.ts",
+   "src/polygon-layers.ts",
+   "src/presentation.ts",
+   "src/publication.ts",
+   "src/raster-image.ts",
+   "src/raster-map-plan.ts",
+   "src/raster-panels.ts",
+   "src/run-outputs.ts",
+   "src/static-map.ts",
+   "src/workflow-template.ts",
+   "styles.css"
+  ],
+  "definition": "src/core.ts#TYPES"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [
+   {
+    "nodeType": "output",
+    "adapterVersion": "1",
+    "implementation": "src/output-contract.ts#migrateOutputNodes"
+   }
+  ],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "Draws contour lines (experiment 250): brown, thin, the major lines thicker, each major line labelled with its height at its middle, turned along it, 14 px on a white halo; a label that would overlap another is left out. On the interactive map the labels are placed again as the map moves. The key names the interval: \"Contour lines every 20 m, thicker every 100 m\"."
+  },
+  {
+   "kind": "fixed",
+   "description": "Every line layer is in the key, as a line in its colour, with an arrowhead only where the lines mark their direction. Before, a map's line layers were keyed only over a street network: contours or a route over a study area, polygons or a raster had no entry, and a key line always carried an arrowhead."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "tests/contour-lines.test.mjs checks the figure's minor and major lines, labels of 14 px or more on the major lines only, and the key's words. tests/contour-lines.browser.mjs (Chromium) reads a DEM from satellite files and checks the figure's lines, label and key, the interactive map's labels placed again after a zoom, and Configure…. Writing it found two defects, fixed before release: the labels were placed before the interactive map had a view, which threw and left the map empty, and a group of labels inside the lines' group broke the map's fit to its layers."
+ }
+}

@@ -80,7 +80,8 @@ export async function runChartOutput(ctx:StepContext<'chart_output'>):Promise<un
         :isPointForm(node.params.figure)
           ?formChart(arrived as unknown as import('./data-table.js').DataTable,node.params.figure,node.params.points)
         :arrived.chart??tableChart(arrived as unknown as import('./data-table.js').DataTable,
-            node.params.keyColumn,node.params.panelsBy,said,node.params.panelColumns);
+            node.params.keyColumn,node.params.panelsBy,said,node.params.panelColumns,
+            node.params.figure==='pyramid'?node.params.pyramidsBy:undefined);
       // THE ORDER THE PRACTITIONER CHOSE, attached where the node's parameters are known so
       // every renderer downstream reads it off the summary rather than being told separately.
       // `orderBins` ignores it where the categories are a sequence, so an epidemic curve
@@ -109,7 +110,14 @@ export async function runChartOutput(ctx:StepContext<'chart_output'>):Promise<un
       +'summarised polygon layer \u2014 and nothing is connected to it.');
 }
 
+/** THE COLOURS A VALUE IS SHADED IN (2026-12-09): the Map's choice put on the polygon layer it draws, a copy, since the
+ *  run's polygons may feed other outputs. Every renderer and the key read it from there. */
 export async function runMapOutput(ctx:StepContext<'map_output'>):Promise<unknown>{
+  const value=await drawMap(ctx),ramp=ctx.node.params.polygonRamp;
+  const v=value as {polygons?:import('./catchments.js').Polygons}|undefined;
+  return ramp&&v?.polygons?{...v,polygons:{...v.polygons,ramp}}:value;
+}
+async function drawMap(ctx:StepContext<'map_output'>):Promise<unknown>{
   const {inputs,node,pointInputs,receipts,runId,values,workflow}=ctx;
   let value:unknown;
   const mode=drawnMode(node,workflow.edges);

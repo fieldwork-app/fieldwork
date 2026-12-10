@@ -13,6 +13,7 @@ import {control} from './dom.js';
 import {required} from './guards.js';
 import {openSelectConfig,selectDraftOf,applySelectDraft,selectSentence} from './select-ui.js';
 import {openGroupConfig,groupDraftOf,applyGroupDraft,groupSentence} from './group-ui.js';
+import {selectRowsSql,groupTableSql,type SqlShown} from './sql-equivalent.js';
 import {oneRowInspector} from './one-row-per-value-ui.js';
 import {autocorrelationInspector} from './spatial-autocorrelation-ui.js';
 import {poolInspector} from './pool-estimates-ui.js';
@@ -328,6 +329,17 @@ const sentence=(kit:StepKit,text:string)=>`<p class="standard-sentence">${kit.es
 const said=(kit:TableStepKit,id:string,ran:string|undefined,warn=false)=>{const why=kit.unfinished(id);
   return `<p class="standard-result${why||warn?' standard-result-warning':''}">${kit.esc(why?`The last run could not compute this step: ${why}`:ran??'Not run yet.')}</p>`;};
 const nodeIn=<T extends NodeType>(kit:StepKit,n:WorkflowNode<T>)=>kit.workflow().nodes.find(x=>x.id===n.id) as WorkflowNode<T>|undefined;
+/** THE SQL THE STEP AMOUNTS TO, read only (experiment 248, question 6): the query that makes the same table in SQLite
+ *  from the step's input, named by the input's step. Shown to read and copy; nothing runs it. */
+function asSql(k:TableStepKit,nodeId:string,make:(table:import('./data-table.js').DataTable,input:string)=>SqlShown):string{
+  const table=k.tableOn(nodeId,'records')??k.recordsTable(nodeId);
+  const body=!table||table.kind!=='data-table'?'<p class="muted">Shown once the table arrives: run the workflow.</p>'
+    :(()=>{let shown:SqlShown;try{shown=make(table,k.sourceName(nodeId,'records','input'));}catch(e){shown={notShown:(e as Error).message};}
+      return shown.sql?`<pre class="sql-equivalent" aria-label="The SQL this step amounts to">${k.esc(shown.sql)}</pre>`
+        +'<small class="muted">The query that makes this table in SQLite from the input, named by its step. Nothing runs it.</small>'
+        :`<p class="muted">${k.esc(shown.notShown??'')}</p>`;})();
+  return k.section('As SQL',body);
+}
 export const regressionInspector:OwnInspector<'regression'>={
   markup:(n,kit)=>{const k=kit as TableStepKit,p=n.params;
     return kit.section('Label',kit.name('regression-label',p.label||k.title('regression')))+kit.section('Inputs',kit.inputs(n))
@@ -345,7 +357,8 @@ export const selectRowsInspector:OwnInspector<'select_rows'>={
     return kit.section('Label',kit.name('select-label',p.label||'Select rows by value'))
       +kit.section('Inputs',kit.inputs(n,{records:'Table to choose rows from'}))
       +kit.section('Settings',sentence(k,selectSentence(p)))
-      +kit.section('Result',said(k,n.id,line,absent.length>0)+'<div data-standard-result></div>');},
+      +kit.section('Result',said(k,n.id,line,absent.length>0)+'<div data-standard-result></div>')
+      +asSql(k,n.id,(table,input)=>selectRowsSql(p,table,input));},
   wire:(n,kit,root)=>{const k=kit as TableStepKit;
     root.querySelector('#configure-step')?.addEventListener('click',()=>{const node=nodeIn(k,n);if(!node)return;
       const table=k.tableOn(n.id,'records');
@@ -361,7 +374,8 @@ export const groupTableInspector:OwnInspector<'group_table'>={
     return kit.section('Label',kit.name('group-label',p.label||'Total within groups'))
       +kit.section('Inputs',kit.inputs(n,{records:'Table to total'}))
       +kit.section('Settings',sentence(k,groupSentence(p)))
-      +kit.section('Result',said(k,n.id,receipt?.method?`${receipt.method}.`:undefined,!!receipt?.gaps?.length)+'<div data-standard-result></div>');},
+      +kit.section('Result',said(k,n.id,receipt?.method?`${receipt.method}.`:undefined,!!receipt?.gaps?.length)+'<div data-standard-result></div>')
+      +asSql(k,n.id,(table,input)=>groupTableSql(p,table,input));},
   wire:(n,kit,root)=>{const k=kit as TableStepKit;
     root.querySelector('#configure-step')?.addEventListener('click',()=>{const node=nodeIn(k,n);if(!node)return;
       const table=k.tableOn(n.id,'records');

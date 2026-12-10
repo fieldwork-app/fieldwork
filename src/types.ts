@@ -737,10 +737,17 @@ export interface ParamsByType {
     categoryField?:string};
   /** `populationYear` is which published WorldPop year the download button offers; it chooses a
    *  link, never the data, which arrives only when a file is prepared. */
+  /** `source` 'satellite-files' (experiment 250): the files a catalog search found, read at the run over the study
+   *  area's bounding window into one raster, at their own cells; `layer` is which of the product's layers. */
   raster_input:{provenance?:import('./input-provenance.js').InputProvenance;label:string;asset?:import('./raster.js').RasterAsset;populationYear?:string;
+    source?:'file'|'satellite-files';layer?:string;
     /** Which country's population surface the download button offers, when the study area does
      *  not state one. It chooses a link, never the data. */
     populationCountry?:string};
+  /** CONTOUR LINES (experiment 250): levels from `base` every `interval`, or typed in `levels`; every `majorEvery`-th
+   *  a major line; `shape` how each line is drawn, `toleranceM` the simplification's tolerance in metres. */
+  contour_lines:{label:string;interval:number;base:number;levels?:number[];majorEvery:number;
+    shape:import('./contour-lines.js').ContourShape;toleranceM:number};
   clip_raster:{label:string;method:'cell-center'|'all-touched';marginPixels?:number;cutline?:{geometry:Boundary;selectionMode:'bbox'|'polygon'|'circle'}};
   places:PointParams; centers:PointParams; point_input:ObservationParams; study_area:AreaParams;
   alert:{active:boolean|null; date:string};
@@ -780,7 +787,7 @@ export interface ParamsByType {
      *  there are any."* Absent is that rule: a hue per feature where the polygons are the subject, a neutral wash where
      *  points are drawn over them. `each` and `plain` say it outright. Shading by a VALUE is not this setting's
      *  business and is never suppressed: a table joined to the study area is data whatever else the map draws. */
-    shadeFeatures?:'each'|'plain'; /** MARK EACH LINE'S DIRECTION with an arrowhead at its end (2026-11-24). A LineString is ordered, so this only shows what the data already states. Absent means lines DRAWN BY HAND are marked and lines read from a file are not; 'all' and 'none' override that. See `marksDirection`. */ lineArrows?:'all'|'none'; /** Study areas left out of this map, by name (2026-11-22): a Polygon layer of study areas keeps them all. */ leftOutAreas?:string[]; section?:import('./notes.js').FigureSection|'none';
+    shadeFeatures?:'each'|'plain'; /** THE COLOURS A VALUE IS SHADED IN on a polygon layer (2026-12-09): absent is YlGnBu. */ polygonRamp?:'YlOrRd'|'viridis'; /** MARK EACH LINE'S DIRECTION with an arrowhead at its end (2026-11-24). A LineString is ordered, so this only shows what the data already states. Absent means lines DRAWN BY HAND are marked and lines read from a file are not; 'all' and 'none' override that. See `marksDirection`. */ lineArrows?:'all'|'none'; /** Study areas left out of this map, by name (2026-11-22): a Polygon layer of study areas keeps them all. */ leftOutAreas?:string[]; section?:import('./notes.js').FigureSection|'none';
     /** An enlarged part, or a locator, on the static figure (Map's manual, History: the inset), its box picked on the interactive map. */
     inset?:import('./map-inset.js').InsetSettings; pointInputCount?:number;
     /** How many polygon layers it takes, as `polygons`, `polygons_2` … (2026-11-13: Collect polygon layers retired). */
@@ -864,6 +871,12 @@ export interface ParamsByType {
     /** ONE PANEL PER VALUE of this key column, stacked on a shared x axis, each with its own y scale (experiment 174).
      *  `panelMarks` names a mark per panel; `shade` marks a period across every panel. */
     panelsBy?:string;panelMarks?:Record<string,'bar'|'line'>;
+    /** ONE PYRAMID PER VALUE of this further column, side by side on shared age bands (0.223, the practitioner, 2026-12-09:
+     *  Kenya and Rwanda at two censuses each). Read only with figure 'pyramid'. */
+    pyramidsBy?:string;
+    /** A PYRAMID'S SCALE: counts (the default), or each bar a percent of its own pyramid's people, both sides together, so
+     *  pyramids of different sizes compare (0.223). */
+    pyramidScale?:'count'|'percent';
     /** One period across every panel, unlabelled: what `periods` replaced (2026-12-07). Read as one period with no label. */
     shade?:{from:string;to:string};
     /** PERIODS SHADED BEHIND A DATED CHART, each with the practitioner's label (experiment 244, 2026-12-07): bars, a curve,
@@ -975,7 +988,10 @@ export interface LineLayer {kind:'lines';features:LineFeature[];source:string;
   /** Routes along the streets, from Measure distance: a Map draws them thick, over a faint network (0.215). */
   routes?:true;
   /** What a file held besides lines: counted, not imported. */
-  notLines?:{points:number;areas:number}}
+  notLines?:{points:number;areas:number};
+  /** CONTOUR LINES (experiment 250): each feature's `height` and `major` say its level; a Map draws them thin, the
+   *  major lines thicker, and labels the major lines with their height. `interval` is null where levels were typed. */
+  contours?:{interval:number|null;base:number;unit:string;majorEvery:number;levels:number}}
 export type PortType = 'lines'|'points'|'table'|'alert'|'distances'|'decisions'|'area'|'facilities'|'gradedFacilities'|'access'|'coverage-check'|'raster'|'ground'|'polygons'|'network'|'mean-center'|'point-comparison'|'design'|'satellite-product'|'satellite-files';
 export interface NodeDefinition {title:string; group:string; icon:string; color:string; description:string; inputs:[string,PortType][]; output:PortType|null}
 export type Escape = (value:unknown)=>string;

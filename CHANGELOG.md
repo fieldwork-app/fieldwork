@@ -3,7 +3,34 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.222.0 — In development
+## 0.223.0 — In development
+
+- **Population pyramids side by side.** Chart can draw one population pyramid per value of a further column, such as
+  one per census, side by side on the same age bands and scale. A pyramid's scale can be a percent of its own people,
+  both sides together, so a small population's pyramid compares with a large one's. The two sides can be two columns of
+  a wide file, such as `male` and `female` (Chart 0.31.0).
+- **The SQL a step amounts to.** After a run, Select rows by value and Total within groups show in their Inspector, read
+  only, the SQL query that makes the same table in SQLite from their input. Where plain SQL would give another answer,
+  such as an empty cell, the query is written to match the step and says why (Select rows 0.9.0, Total within groups
+  0.12.0).
+- **Colours for a value on a map.** A polygon layer shaded by a value, such as ground temperature by municipality, can be
+  drawn in yellow to blue, yellow to red or viridis, chosen in the Map's dialog, on the figure, its key and the
+  interactive map (Map 0.57.0).
+- **A cluster map that reads at a glance.** Spatial autocorrelation's labels each have their own colour: high among
+  high red, low among low blue, the two outliers paler, and "not distinguishable from chance" pale grey, so most of a
+  map is no longer a strong colour that means no finding. A key of five classes no longer prints its last class over
+  the line under it (Spatial autocorrelation 0.2.0, Map 0.57.1).
+- **A wide file's columns, before a run.** Relate offers the columns of a wide file that reach it, such as `pop`, before
+  the workflow has run, read from the file's settings, and not the names given to its columns once read (`variable`,
+  `value`). Brazil's file, whose rows are fetched on a run, is read the same way (Relate a column 0.18.2).
+- **Contour lines.** A new step, **Contour lines**, draws lines of equal height from an elevation model, or of equal
+  value from any raster, at a stated interval. Every fifth line is thicker and labelled with its height on the figure
+  and the interactive map, and the key says the interval (Contour lines 0.1.0, Map 0.58.0).
+- **An elevation model read from satellite files.** Raster input can read the files a satellite catalog search found
+  into one raster over the study area, at their own cells: Copernicus DEM at 90 m, and NASADEM at 30 m, added as a
+  second elevation model (Raster input 0.18.0).
+
+## 0.222.0 — 2026-12-09
 
 - **Areas tested against their neighbours.** A new step, **Spatial autocorrelation**, asks whether neighbouring areas are
   more alike than chance would make them (Moran's I), and labels each area that sits among neighbours like itself

@@ -1,0 +1,44 @@
+# Contour lines
+
+_Created 2026-12-09 · Updated 2026-12-09_
+
+## What it does
+
+It draws lines joining places of equal value on a raster: on an elevation model, lines of equal height, as a printed
+map shows the hills. Every 100 m from 0, for example: a line at 100 m, at 200 m, and so on, over the range the raster
+holds.
+
+Each line carries its height. Every fifth level is a **major line**: Map draws it thicker and writes its height on it.
+
+A line is placed between cell centres, where the level falls between their values. It is read from the raster, not
+measured there. Where a cell has no value, the line stops: nothing is filled in.
+
+It is a step that **takes a raster** (`raster`) and **gives lines**. It sits under **Spatial operations**.
+
+## How to use it
+
+1. Connect a raster to **Contour lines**: **Raster input**, reading a GeoTIFF or the files of an elevation model, or
+   **Clip raster**.
+2. Press **Configure…**. Choose:
+   - the **Interval**, in the raster's unit, such as 100 for every 100 m;
+   - **Starting from**, the level the interval counts from, usually 0;
+   - or type **these levels only**, such as 100, 250, 500;
+   - which levels are **Major lines**: every fifth, by default;
+   - **How each line is drawn**: as traced, simplified, or smoothed and then simplified, the one a new step starts
+     with, and the tolerance in metres: 45 m to start, about half a cell of a 90 m elevation model.
+3. Press **Apply**, then connect the lines to **Map**, with the study area or a polygon layer.
+4. Run. The step says how many lines it drew, at how many levels, and how long they are in all.
+
+## What it will not do
+
+- It will not trace a streamed raster, one too large to keep whole. Its kept copy is coarser than the raster, so its
+  lines would be too. Choose a smaller study area.
+- It does not label every line. Only the major lines carry their height, and a label that would cover another is left
+  out. Hover over any line on the interactive map to read its height.
+- It does not draw contours over a raster on Map yet. They are drawn over a study area or a polygon layer.
+
+## History
+
+### 2026-12-09 · Added (0.1.0)
+
+Traces a raster's levels as lines, each with its height, the major ones labelled on the map (experiment 250).

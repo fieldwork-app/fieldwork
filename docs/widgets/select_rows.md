@@ -26,6 +26,13 @@ that the table does not hold.
 **View this table** at the top of the Inspector opens the output. **Before** and **After** switch between the table
 that came in and the one that went out, and After says how many rows and columns there were before.
 
+## The SQL it amounts to
+
+After a run, the Inspector's **As SQL** shows the query that makes this step's table in SQLite from its input, which is
+named by its step. It is there to read and copy; nothing runs it. Where plain SQL would give another answer, the query is
+written to match the step and a comment line in it says why: leaving out a value keeps the rows whose cell is empty, and
+the first rows by a number keep ties. A cell listing several values has no plain SQL, and the Inspector says so.
+
 ## What you connect
 
 **records** — a table. It gives back the same table with fewer rows. Key columns, value field and
@@ -82,6 +89,10 @@ It will not change what the rows mean. The unit, the value field and the key col
 table's, and they come back as they went in.
 
 ## History
+
+### 2026-12-09 · The SQL it amounts to (0.9.0)
+
+The Inspector shows, read only, the SQL query that makes the step's table from its input (experiment 248).
 
 ### 2026-12-09 · The first rows by a number (0.8.0)
 

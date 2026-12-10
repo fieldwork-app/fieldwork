@@ -518,14 +518,14 @@
       "id": "urn:fieldwork:example:brazil-dengue-rj-2024",
       "title": "Dengue in Rio de Janeiro state, Brazil, 2024",
       "repository": "https://github.com/digital-twin-ph/example-2024-brazil-dengue",
-      "commit": "81012718472ada581e669090577cd4d574592d00",
+      "commit": "12ce4951379b0c0a97fee56d3e3399375aa29e38",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2024-brazil-dengue",
       "licence": {
         "data": "CC-BY-4.0",
         "source": "Sánchez-Marqués and Sánchez, DATASET_MULTIMODAL_V8, Zenodo, doi:10.5281/zenodo.22029053; counts from InfoDengue; boundaries from geoBoundaries (IBGE), CC BY 3.0 IGO",
         "note": "Stated on the Zenodo record and by geoBoundaries. Attribution is in NOTICE.txt."
       },
-      "description": "Weekly notified dengue cases in the 92 municipalities of Rio de Janeiro state during Brazil's largest epidemic on record: the state's epidemic curve, notified cases per 100,000 residents by municipality on a map, and MODIS land surface temperature over each municipality for every 8-day period of 2024. A fourth workflow sets weekly cases beside the temperature 0 to 8 weeks earlier, in Poisson models drawn as a lag-response plot, with two leads as a falsification test. A fifth workflow widens it to 2010–2025, comparing weeks within a municipality, month and year and adjusting for rainfall. The temperature workflow maps the ground through 2024, period by period, and each municipality's median, and draws every row four ways; a sixth sets each municipality's height, from Copernicus DEM, beside its median ground temperature.",
+      "description": "Weekly notified dengue cases in the 92 municipalities of Rio de Janeiro state during Brazil's largest epidemic on record: the state's epidemic curve, notified cases per 100,000 residents by municipality on a map, and MODIS land surface temperature over each municipality for every 8-day period of 2024. A fourth workflow sets weekly cases beside the temperature 0 to 8 weeks earlier, in Poisson models drawn as a lag-response plot, with two leads as a falsification test. A fifth workflow widens it to 2010–2025, comparing weeks within a municipality, month and year and adjusting for rainfall. The temperature workflow maps the ground through 2024, period by period, and each municipality's median, and draws every row four ways; a sixth sets each municipality's height, from Copernicus DEM, beside its median ground temperature, and traces the DEM into contour lines over the state. A seventh asks whether neighbouring municipalities are alike: in ground temperature, in what height leaves of it, and in dengue per person, each rate standardised first.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -535,10 +535,12 @@
       "uses": [
         "case_series",
         "chart_output",
+        "contour_lines",
         "find_satellite_products",
         "group_table",
         "join_table_to_area",
         "map_output",
+        "raster_input",
         "rate",
         "regression",
         "relate_table",
@@ -553,8 +555,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "d5aa26db296ce895eef988f620558b989889ff51e4c6085026ba7ba1e4efa057",
-          "bytes": 2627387
+          "sha256": "91957ff11dab827520a4160c9898afa6ed1a150f67b2bc4efdb8d62da90c9b0e",
+          "bytes": 2628446
         },
         {
           "path": "data/dengue-rj-2010-2025.csv",
@@ -578,8 +580,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "4158ed577a950cdb322e60cea998406dc303c26c94417bc820db748e1903b72e",
-          "bytes": 9060
+          "sha256": "297e090524c6d5bd1671443d3af45a9df61419f80cbd25363de2e71f3867d500",
+          "bytes": 9530
         },
         {
           "path": "NOTICE.txt",
@@ -593,8 +595,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "a1c919fc2328013c812caa4be90dbea71b8c2464949b66245fae87cc32a56e2f",
-          "bytes": 147950
+          "sha256": "bdde387da0c7dfa2859ab8c0d7c502df435b005b5ce8077d497a3f54cacddf2e",
+          "bytes": 162564
         },
         {
           "path": "notes/what-aedes-mosquitoes-meet.md",
@@ -1422,21 +1424,22 @@
       "id": "urn:fieldwork:example:charts-from-the-worked-examples",
       "title": "Vega-Lite’s gallery, from the worked examples",
       "repository": "https://github.com/digital-twin-ph/example-charts",
-      "commit": "99d7d20466121b648e30f1ad5be80d8ad25f2a49",
+      "commit": "80b006669f6989b22324a24bdfc9ae60aa0a7322",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-charts",
       "licence": {
         "data": "mixed: each workflow keeps its example's terms; the maps carry OpenStreetMap and data built from it (ODbL 1.0), so the project file is distributed under ODbL 1.0",
-        "source": "Fieldwork's worked examples: South London 1854, Oswego 1940, MERS in Korea 2015, Salmonella in Germany 2021, vaccination coverage in Nigeria 2024, Ebola, bats and mining 2026, syndromic surveillance 2026, street networks 2026, and open-access field epidemiology 2026",
+        "source": "Fieldwork's worked examples: South London 1854, Oswego 1940, MERS in Korea 2015, Salmonella in Germany 2021, vaccination coverage in Nigeria 2024, Ebola, bats and mining 2026, syndromic surveillance 2026, street networks 2026, and open-access field epidemiology 2026; Kenya's and Rwanda's census counts by age and sex from census-tables (UNdata's terms; NISR, CC BY 4.0)",
         "note": "Listed example by example in NOTICE.txt. The repository's own files are CC0-1.0."
       },
-      "description": "Vega-Lite’s example gallery drawn by Chart from the worked examples’ own data: 40 workflows: one for each of 32 of the 39 gallery examples Chart draws, six of the gallery’s maps drawn by Map, and two networks drawn by Network, which the gallery has none of, each built from a worked example’s own steps. The project writes towards a gallery, so the Notes tab shows every chart, map and network on one page.",
+      "description": "Vega-Lite’s example gallery drawn by Chart from the worked examples’ own data: 46 workflows: one for each of 37 of the 39 gallery examples Chart draws, six of the gallery’s maps drawn by Map, and two networks drawn by Network, which the gallery has none of, each built from a worked example’s own steps; and Kenya’s and Rwanda’s census pyramids side by side, from census-tables. The project writes towards a gallery, so the Notes tab shows every chart, map and network on one page.",
       "carries": {
         "workflow": true,
         "data": true,
         "geography": false
       },
-      "notYet": "7 gallery examples Chart draws, or draws after a step, are not here yet; the README names each and what stands in the way. The smallest print of a half-width chart in the gallery is small (experiment 244).",
+      "notYet": "2 gallery examples Chart draws, or draws after a step, are not here yet; the README names each and what stands in the way. The smallest print of a half-width chart in the gallery is small (experiment 244).",
       "uses": [
+        "append_rows",
         "apply_ruleset",
         "appraise_works",
         "appraised_works_table",
@@ -1468,26 +1471,26 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "15d4b20f324a3e139049680a433c40e1d620bf26e81c568faf8e68f37219ca27",
-          "bytes": 16504518
+          "sha256": "36e49ba3214fae3543280a1dc26f96682a37d0c9101510c98d3c648bb7fcafee",
+          "bytes": 16507141
         },
         {
           "path": "sources.json",
-          "sha256": "0e0b6322c3b4409d4eea335354a17e54243651bdc54e79140d515bd61609aadb",
-          "bytes": 25816
+          "sha256": "1f613f022a2e63f27123a9f4e2552dc286fa2deb0215cd3af531cbd25a2738f0",
+          "bytes": 26602
         },
         {
           "path": "provenance.json",
-          "sha256": "594852b6d1e0ce3f675bbb286b27168f8fe4246d3c3866730d1023628a50466b",
-          "bytes": 1516
+          "sha256": "9d7d8ef2a2365e2eb9b94e66ed78116d99510205e02966473a599f2e7157fe3e",
+          "bytes": 1735
         },
         {
           "path": "NOTICE.txt",
-          "sha256": "3864b008b8a0c1fe6bc65a639e6db1e1c08c7dd7a09204f2096d534a2ed914c3",
-          "bytes": 4325
+          "sha256": "3ee9b3430b00d947d43a0e65bad0e7a576cc3d5c435e7dd90313fe37ff3c7ddd",
+          "bytes": 4835
         }
       ],
-      "workflowCount": 45
+      "workflowCount": 46
     }
   ]
 }

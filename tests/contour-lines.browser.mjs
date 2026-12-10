@@ -1,0 +1,102 @@
+import {test,expect} from './fixtures.mjs';
+import {collectPageErrors} from './page-errors.mjs';
+import {writeArrayBuffer} from 'geotiff';
+import {serveRange} from './fixtures/s5p-fixture.mjs';
+
+/** CONTOUR LINES (experiment 250). A Copernicus-shaped DEM file made here, a cone 1,000 m high in a 1° square, read by
+ *  Raster input from a catalog search's files, traced every 100 m, and drawn by Map: on the figure with its key and
+ *  labels, and on the interactive map, where the labels are placed again as the map moves. Configure… states the
+ *  settings as they are changed. */
+test.use({serviceWorkers:'block'});
+const N=200,CELL=1/N,NAME='Copernicus_DSM_COG_30_N00_00_E030_00_DEM';
+const cone=()=>Buffer.from(writeArrayBuffer(Float32Array.from({length:N*N},(_,i)=>Math.max(0,1000-10*Math.hypot(i%N-N/2,Math.floor(i/N)-N/2))),
+  {width:N,height:N,BitsPerSample:[32],SampleFormat:[3],SamplesPerPixel:[1],PhotometricInterpretation:1,
+    ModelPixelScale:[CELL,CELL,0],ModelTiepoint:[0,0,0,30,1,0],GTModelTypeGeoKey:2,GTRasterTypeGeoKey:2,GeographicTypeGeoKey:4326}));
+const HREF=`https://elevationeuwest.blob.core.windows.net/copernicus-dem/COP90_hh/${NAME}.tif`;
+const square=[[[30.1,0.1],[30.9,0.1],[30.9,0.9],[30.1,0.9],[30.1,0.1]]];
+const flow=presentation=>({schema:'fieldwork/workflow/1',exampleId:'blank',name:'A hill',nodes:[
+  {id:'area',type:'study_area',x:20,y:20,params:{label:'Hill',source:'drawn',selectionMode:'polygon',geometry:{type:'MultiPolygon',coordinates:[square]}}},
+  {id:'product',type:'find_satellite_products',x:20,y:220,params:{label:'Elevation',topic:'elevation',route:'pc-cop-dem-glo-90'}},
+  {id:'search',type:'search_satellite_catalog',x:320,y:220,params:{label:'DEM',from:'',until:'',search:{catalog:'https://planetarycomputer.microsoft.com/api/stac/v1',
+    collection:'cop-dem-glo-90',productType:null,bbox:[30.1,0.1,30.9,0.9],from:'',until:'',returned:1,truncated:false,requests:1,
+    searchedAt:'2026-12-09T00:00:00Z',timeless:true,items:[{id:NAME,datetime:'2021-04-22T00:00:00Z',bbox:[30,0,31,1],platform:'TanDEM-X',
+      stream:null,orbit:null,files:[{key:'data',host:'elevationeuwest.blob.core.windows.net',href:HREF,
+        type:'image/tiff; application=geotiff; profile=cloud-optimized',roles:['data']}]}]}}},
+  {id:'surface',type:'raster_input',x:620,y:220,params:{label:'DEM as a raster',source:'satellite-files',layer:'surface'}},
+  {id:'contours',type:'contour_lines',x:920,y:220,params:{label:'Contour lines',interval:100,base:0,majorEvery:5,shape:'smoothed',toleranceM:45}},
+  {id:'map',type:'map_output',x:1220,y:220,params:{label:'Map',basemap:'none',...(presentation?{presentation}:{})}}],
+  edges:[{id:'e1',from:'product',to:'search',port:'product'},{id:'e2',from:'area',to:'search',port:'area'},
+    {id:'e3',from:'area',to:'surface',port:'area'},{id:'e4',from:'search',to:'surface',port:'files'},
+    {id:'e5',from:'surface',to:'contours',port:'raster'},{id:'e6',from:'area',to:'map',port:'area'},{id:'e7',from:'contours',to:'map',port:'lines'}]});
+const seed=async(page,workflow)=>{
+  const bytes=cone();
+  await page.route(/elevationeuwest\.blob\.core\.windows\.net/,route=>serveRange(route,bytes));
+  await page.route(/planetarycomputer\.microsoft\.com\/api\/sas\/v1\/token/,route=>route.fulfill({status:200,
+    contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({token:'st=fixture&sig=none','msft:expiry':'2099-01-01T00:00:00Z'})}));
+  await page.route(/tile\.openstreetmap\.org|basemaps|tiles/,route=>route.abort('failed'));
+  await page.goto('/');await page.waitForSelector('html[data-ready]');
+  await page.evaluate(f=>{localStorage.clear();localStorage.setItem('fieldwork-workflow-v1',JSON.stringify(f));},workflow);
+  await page.goto('/');await page.waitForSelector('html[data-ready]');
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+};
+
+test('a DEM read from satellite files is traced and drawn on the figure, with its key and labels of 14 px or more',async({page})=>{
+  test.setTimeout(120000);
+  const errors=collectPageErrors(page);
+  await seed(page,flow());
+  await page.locator('[data-view="results"]').click();
+  const map=page.locator('#map');
+  // The cone crossed every 100 m; the study area's window cuts the outer rings at its edges, so some lines are open.
+  await expect(map.locator('path[data-contour]')).not.toHaveCount(0);
+  await expect(page.locator('#map-communication-key')).toContainText('Contour lines every 100 m, thicker every 500 m');
+  const label=map.locator('[data-contour-label]').first();
+  await expect(label).toHaveText('500');
+  expect(Number(await label.evaluate(t=>parseFloat(getComputedStyle(t).fontSize)))).toBeGreaterThanOrEqual(14);
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="contours"]').click();
+  await expect(page.locator('#inspector')).toContainText('16 lines at 11 levels, 8 of them closed');
+  await map.screenshot({path:'test-results/contour-lines-figure.png'}).catch(()=>{});
+  expect(errors).toEqual([]);
+});
+
+test('on the interactive map the labels are placed again when the map is zoomed',async({page})=>{
+  test.setTimeout(120000);
+  const errors=collectPageErrors(page);
+  await seed(page,flow('interactive'));
+  await page.locator('[data-view="results"]').click();
+  const labels=page.locator('.catchment-leaflet .contour-label');
+  await expect(labels).not.toHaveCount(0,{timeout:30000});
+  await expect(labels.first()).toHaveText('500');
+  const where=()=>labels.first().evaluate(e=>e.getBoundingClientRect().left);
+  const before=await where();
+  await page.locator('.catchment-leaflet .leaflet-control-zoom-in').click();
+  await expect.poll(where,{timeout:10000}).not.toBe(before);
+  await expect(labels.first()).toHaveText('500');
+  expect(Number(await labels.first().locator('span').evaluate(s=>parseFloat(getComputedStyle(s).fontSize)))).toBeGreaterThanOrEqual(14);
+  expect(errors).toEqual([]);
+});
+
+test('Configure… states the settings as they change, and Apply keeps them',async({page})=>{
+  test.setTimeout(120000);
+  const errors=collectPageErrors(page);
+  await seed(page,flow());
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="contours"]').click();
+  await page.locator('#configure-step').click();
+  const dialog=page.locator('#contour-dialog');
+  await expect(dialog).toContainText('Every 100 from 0');
+  await expect(dialog).toContainText('The last run:');
+  await dialog.locator('#contour-interval').fill('250');await dialog.locator('#contour-interval').dispatchEvent('change');
+  await expect(dialog).toContainText('Every 250 from 0');
+  await dialog.locator('#contour-shape').selectOption('traced');
+  await expect(dialog.locator('#contour-tolerance')).toHaveCount(0);
+  await dialog.locator('#contour-levels').fill('100, x');await dialog.locator('#contour-levels').dispatchEvent('change');
+  await expect(dialog).toContainText('The levels must be numbers, separated by commas.');
+  await dialog.locator('#contour-levels').fill('');await dialog.locator('#contour-levels').dispatchEvent('change');
+  await dialog.locator('#config-apply').click();
+  await expect(dialog).toHaveCount(0,{timeout:30000});
+  await expect.poll(()=>page.evaluate(()=>{const p=JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id==='contours').params;
+    return `${p.interval} ${p.shape} ${p.levels?.length??0}`;})).toBe('250 traced 0');
+  expect(errors).toEqual([]);
+});

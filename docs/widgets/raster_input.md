@@ -1,6 +1,6 @@
 # Raster input
 
-_Created 2026-11-09 · Updated 2026-12-07_
+_Created 2026-11-09 · Updated 2026-12-09_
 
 **A window of a GeoTIFF or NetCDF grid around the study area, kept in the project.** A population surface, a terrain model, a geoid.
 
@@ -14,7 +14,19 @@ project, so a run does not read the file or its address again.
 
 **Study area**: the window kept is the area's bounding box, with an optional margin of one cell.
 
+**Satellite files**, optional: the files **Search a satellite catalog** found. Connected, the step reads them instead
+of a GeoTIFF.
+
 ## How to use it
+
+**From satellite files, such as an elevation model.**
+
+1. Add **Find satellite products** and choose **Elevation**: Copernicus DEM (90 m) or NASADEM (30 m).
+2. Add **Search a satellite catalog**, connect the product and the study area, and search.
+3. Connect the search to this step's **files**, and the study area to **area**.
+4. Run. The step reads each file's part of the area's bounding box and lays the parts side by side into one raster,
+   at the files' own cells. It is read again at each run, not kept in the project.
+
 
 **Population from WorldPop, for the study area's country.** Configure… offers WorldPop's population raster for the
 country the study area states, in either release, under *Population source*:
@@ -114,11 +126,22 @@ does not overlap the raster at all is refused.
   the file first chosen; Chrome and Edge remember it, and ask only to allow reading it again. A NetCDF file is not
   streamed yet.
 
+- **It will not read satellite files on a projected grid**, such as MODIS. Sample a raster reads those over areas or
+  at points. It reads files in longitude and latitude only, such as the elevation models.
+- **It will not mix cell sizes.** Files whose cells differ in size stop the run, naming both sizes. Copernicus DEM's
+  cells widen above 50° of latitude, so an area there that crosses 50° stops.
+
 ## Where it is used
 
 The sea-level example (EGM2008, the mean sea surface and DeltaDTM around Manila).
 
 ## History
+
+### 2026-12-09 · Satellite files read into one raster (0.18.0)
+
+Connected to the files a catalog search found, the step reads them over the study area's bounding box into one
+raster, at their own cells. For elevation models: Copernicus DEM, and NASADEM, added as a second one. Contour lines
+draws their heights as lines (experiment 250).
 
 ### 2026-12-04 · A NetCDF window is handed over, not copied twice (0.17.1)
 
