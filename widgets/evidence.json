@@ -47,9 +47,9 @@
  "counts": {
   "declared only": 3,
   "example only": 7,
-  "parity only": 10,
+  "parity only": 9,
   "example, lab not applicable": 11,
-  "example+parity": 28,
+  "example+parity": 29,
   "neither applies": 2
  },
  "compositionsUsedByNoExample": [
@@ -208,19 +208,22 @@
   },
   {
    "nodeType": "clip_raster",
-   "exampleUses": [],
-   "exampleUseCount": 0,
+   "exampleUses": [
+    "sea-level-rise-philippines"
+   ],
+   "exampleUseCount": 1,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
-   "rung": "parity only"
+   "rung": "example+parity"
   },
   {
    "nodeType": "contour_lines",
    "exampleUses": [
-    "brazil-dengue-rj-2024"
+    "brazil-dengue-rj-2024",
+    "sea-level-rise-philippines"
    ],
-   "exampleUseCount": 1,
+   "exampleUseCount": 2,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
