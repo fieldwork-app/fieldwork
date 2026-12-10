@@ -156,6 +156,7 @@ export function autocorrelationLayer(layer:Polygons,result:AutocorrelationResult
   });
   const {valueColumn:_vc,valueName:_vn,valueUnit:_vu,frames:_fr,...kept}=layer as Polygons&Record<string,unknown>;
   return {...kept,features:features as unknown as Polygons['features'],layerName:label,categoryColours:CLUSTER_COLOURS,
+    moran:{i:result.global.i,expected:result.global.expected,z:result.global.z,p:result.global.p,shuffles:result.options.shuffles},
     method:autocorrelationSentence(result),notes:[...(layer.notes??[]),autocorrelationSentence(result)]} as Polygons;
 }
 

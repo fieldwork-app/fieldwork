@@ -1552,7 +1552,7 @@
   {
    "id": "urn:fieldwork:widget:map_output",
    "nodeType": "map_output",
-   "currentVersion": "0.58.0",
+   "currentVersion": "0.59.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2023,6 +2023,11 @@
      "version": "0.58.0",
      "path": "widgets/releases/map_output/0.58.0.json",
      "sha256": "fcb2bfc951eb4c8e8490b44e9479cce40b071e1eea2e9201667e0f2948a99bc9"
+    },
+    {
+     "version": "0.59.0",
+     "path": "widgets/releases/map_output/0.59.0.json",
+     "sha256": "714ea9aa634a7693eecdd9075ca5be39cac9c6791cb821ea1fd77eeafe00985d"
     }
    ]
   },
@@ -4902,7 +4907,7 @@
   {
    "id": "urn:fieldwork:widget:spatial_autocorrelation",
    "nodeType": "spatial_autocorrelation",
-   "currentVersion": "0.2.0",
+   "currentVersion": "0.3.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4918,6 +4923,11 @@
      "version": "0.2.0",
      "path": "widgets/releases/spatial_autocorrelation/0.2.0.json",
      "sha256": "0530d49dae57c9dc80fe19cf16f5548bd5b970e91f4dbbb27832b3209fa6beea"
+    },
+    {
+     "version": "0.3.0",
+     "path": "widgets/releases/spatial_autocorrelation/0.3.0.json",
+     "sha256": "1a77a72e300f66972b548172972251ae7966738fcfd63c6856602c0dc2dc9f8e"
     }
    ]
   },

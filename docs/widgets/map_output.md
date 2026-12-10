@@ -375,6 +375,11 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-10 · Moran's I against chance (0.59.0)
+
+Under a map of a layer Spatial autocorrelation tested, a bell curve of Moran's I against chance, with its caption and
+key: in Results, and under the map's figure in Notes and every draft.
+
 ### 2026-12-09 · Contour lines, labelled with their heights (0.58.0)
 
 Draws the lines from Contour lines in brown: thin, and thicker every fifth level, as a printed map does. Each thicker

@@ -299,6 +299,8 @@ export interface Polygons {kind?:'hexbin';siteSourceNodeId?:string;
   ramp?:import('./presentation.js').SequentialRamp;
   /** THE COLOURS A STEP STATES FOR ITS OWN CLASSES (2026-12-09), by label, in the order its key lists them. */
   categoryColours?:Readonly<Record<string,string>>;
+  /** MORAN'S I AGAINST CHANCE (2026-12-10), from Spatial autocorrelation: drawn as a bell curve under the map. */
+  moran?:import('./moran-curve.js').MoranCurveInput;
   /** What to call this layer where a reader toggles it. A value-classed layer's parts are
    *  ONE layer -- 33 sub-districts shaded by a rate are not 33 things to switch on and off
    *  -- so the control needs a name for the whole rather than one per part. */

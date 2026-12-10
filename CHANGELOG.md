@@ -5,6 +5,10 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.225.0 — In development
 
+- **Moran's I against chance, under its map.** A map of a layer Spatial autocorrelation tested shows a bell curve of
+  z with the bands at ±1.65, ±1.96 and ±2.58 and the run's z marked, in Results, Notes and drafts. The curve is a
+  normal approximation; p is still counted from the shuffles and said beside it (Spatial autocorrelation 0.3.0, Map
+  0.59.0).
 - **A story map.** **Draft as → Story map** shows the project's story full screen: its sections on the left, a map on
   the right that moves to each section and plays its journey, an icon travelling along each leg. A step becomes a
   section with **In the story map** in its Inspector, where its title, story note, date and legs are written.

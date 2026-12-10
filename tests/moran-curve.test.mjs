@@ -1,0 +1,56 @@
+/** MORAN'S I AGAINST CHANCE, DRAWN (the practitioner, 2026-12-10, of an ArcGIS report: "We should add this type of
+ *  diagram for Moran's I in the Brazil dengue example"). Asked, a bell curve with the shuffles named, beside its map:
+ *  the bands at ±1.65, ±1.96 and ±2.58, the run's z marked, and p said as the shuffles count it. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {moranCurveSvg,moranBand,MORAN_BANDS} from '../build/moran-curve.js';
+import {autocorrelationLayer,CLUSTER_COLOURS,NOT_DISTINGUISHABLE} from '../build/spatial-autocorrelation.js';
+import {figureFor} from '../build/write-up-figures.js';
+
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+test('a z falls in the band its critical values say, from dispersed to clustered', () => {
+  assert.equal(moranBand(-3).said,'Dispersed, p < 0.01');
+  assert.equal(moranBand(-2).said,'Dispersed, p < 0.05');
+  assert.equal(moranBand(-1.7).said,'Dispersed, p < 0.10');
+  assert.equal(moranBand(0).said,'Not distinguishable from chance');
+  assert.equal(moranBand(1.65).said,'Clustered, p < 0.10');
+  assert.equal(moranBand(2.1).said,'Clustered, p < 0.05');
+  assert.equal(moranBand(10.86).said,'Clustered, p < 0.01');
+  // The middle the cluster map's own pale grey, the ends its red and blue.
+  assert.equal(MORAN_BANDS[3].colour,CLUSTER_COLOURS[NOT_DISTINGUISHABLE]);
+  assert.equal(MORAN_BANDS[0].colour,'#2c7bb6');assert.equal(MORAN_BANDS[6].colour,'#d7191c');
+});
+
+test('the curve marks z, says a z beyond its scale, and says p as the shuffles count it', () => {
+  const far=moranCurveSvg({i:.376,expected:-.011,z:10.86,p:.001,shuffles:999},esc);
+  assert.match(far,/z = 10\.86, beyond the scale/);
+  assert.match(far,/p ≤ 0\.001 from 999 shuffles/);
+  assert.match(far,/normal approximation of the shuffles/);
+  assert.match(far,/role="img" aria-label="Moran's I 0\.376/);
+  for(const b of MORAN_BANDS)assert.ok(far.includes(esc(b.said)),`the key names ${b.said}`);
+  const near=moranCurveSvg({i:.08,expected:-.011,z:2.1,p:.031,shuffles:999},esc);
+  assert.match(near,/z = 2\.10</);
+  assert.doesNotMatch(near,/beyond the scale/);
+  assert.match(near,/p = 0\.031 from 999 shuffles/);
+  // Text in the figure at 14 px or more.
+  for(const m of far.matchAll(/font-size="(\d+)"/g))assert.ok(Number(m[1])>=14);
+});
+
+test('the layer Spatial autocorrelation hands on carries its I, z and p, and its map’s figure draws the curve', () => {
+  const square=(id,x)=>({id,name:id,geometry:{type:'Polygon',coordinates:[[[x,0],[x+1,0],[x+1,1],[x,1],[x,0]]]},properties:{}});
+  const layer={kind:'regions',features:[square('A',0),square('B',1)],sites:[]};
+  const result={options:{measure:'value',valueField:'v',shuffles:999,seed:1},areas:2,links:1,islands:[],excluded:[],
+    global:{i:.3,expected:-1,p:.002,meanShuffled:-1,sdShuffled:.5,z:2.6},
+    local:[{id:'A',name:'A',localI:.1,p:.5,quadrant:1,cluster:NOT_DISTINGUISHABLE},{id:'B',name:'B',localI:.1,p:.5,quadrant:1,cluster:NOT_DISTINGUISHABLE}],counts:{}};
+  const drawn=autocorrelationLayer(layer,result,'Tested');
+  assert.deepEqual(drawn.moran,{i:.3,expected:-1,z:2.6,p:.002,shuffles:999});
+  const run={outputs:[{nodeId:'map',label:'Map',view:'map',polygons:drawn}],mapSvg:()=>'<svg data-drawn></svg>'};
+  const figure=figureFor('map',run,esc);
+  assert.match(figure,/<svg data-drawn><\/svg>/);
+  assert.match(figure,/class="moran-curve"/);
+  assert.match(figure,/z = 2\.60/);
+  // A map of a layer no test made has no curve.
+  const plain=figureFor('map',{outputs:[{nodeId:'map',label:'Map',view:'map',polygons:layer}],mapSvg:()=>'<svg></svg>'},esc);
+  assert.doesNotMatch(plain,/moran-curve/);
+});

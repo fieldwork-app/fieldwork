@@ -804,6 +804,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        Uganda played leg by leg; a date strip when sections carry dates. A Timeline after TimelineJS stays a later kind.
        *Built 2026-12-10* (Chromium); the example pinned at cf4df78, its seven notes awaiting the practitioner's review;
        Measure distance 0.12.0 carries each point's attributes on its lines.
+       **Moran's I against chance** (the practitioner, 2026-12-10, of an ArcGIS report: *"We should add this type of
+       diagram for Moran's I in the Brazil dengue example"*; asked, a bell curve with the shuffles named, beside its map):
+       built under every map of a tested layer (Spatial autocorrelation 0.3.0, Map 0.59.0); Brazil's dengue at z 5.58.
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
 Recorded as said, not yet ordered among themselves; each to be written as an experiment before it is built.

@@ -42,3 +42,29 @@ test('a layer is tested through Configure…, applied and run, and the result sa
   await expect(page.getByText('High among high').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+/* MORAN'S I AGAINST CHANCE, UNDER ITS MAP (the practitioner, 2026-12-10: "We should add this type of diagram for Moran's
+ * I"; asked, a bell curve with the shuffles named, beside its map). */
+test('a Map of the tested layer shows Moran’s I on a bell curve under it, the shuffles named',async({page})=>{
+  const errors=collectPageErrors(page);
+  const mapped={...workflow,outputId:'map',nodes:[...workflow.nodes.map(n=>n.id==='s'?{...n,params:{...n.params,valueField:'heat'}}:n),
+    {id:'map',type:'map_output',x:600,y:200,params:{label:'Heat and its clusters',inputMode:'polygons'}}],
+    edges:[...workflow.edges,{id:'e3',from:'s',to:'map',port:'polygons'}]};
+  await page.goto('/?example=blank');
+  await page.waitForSelector('html[data-ready]');
+  await page.locator('#workflow-file').setInputFiles({name:'m.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(mapped))});
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await page.locator('[data-view="results"]').click();
+  await page.locator('#result-tabs').getByText('Heat and its clusters').click();
+  const curve=page.locator('#map-panel .moran-curve');
+  await expect(curve).toHaveCount(1);
+  await expect(curve.locator('svg[role="img"]')).toHaveAttribute('aria-label',/^Moran's I 0\.614 .*clustered, p < 0\.01 on the curve; p ≤ 0\.001 from 999 shuffles\.$/);
+  await expect(curve.locator('figcaption')).toContainText('normal approximation of the shuffles');
+  await expect(curve.locator('.moran-key li')).toHaveCount(7);
+  // Drawn once, however often the panel is drawn again.
+  await page.locator('#result-tabs').getByText('Areas and their labels').click();
+  await page.locator('#result-tabs').getByText('Heat and its clusters').click();
+  await expect(page.locator('#map-panel .moran-curve')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});

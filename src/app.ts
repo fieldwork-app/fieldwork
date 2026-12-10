@@ -149,6 +149,7 @@ import {referenceList} from './references.js';
 import {WRITE_UP_STORE,readWriteUp,entryForRun,recordEntry,writeUpOf,sourceOfNote,
   type WriteUp,type WriteUpEntry} from './write-up.js';
 import {typeset,toHTML} from './prose.js';
+import {moranCurveSvg} from './moran-curve.js';
 import {STORY_MAP,insertInBuildOrder,moveMark,columnValues,type Story,type StoryMark} from './story-map.js';
 import {mountStoryMap,type StorySection,type StoryInput} from './story-map-view.js';
 import {storyInspectorMarkup,wireStoryInspector} from './story-map-inspector.js';
@@ -4162,6 +4163,9 @@ function renderMap(){
       method.id='polygon-method';method.className='muted';
       method.textContent=result.polygons.notes.join(' ');
       $('#map-panel').insertBefore(method,$('#map-communication-key'));
+      // MORAN'S I AGAINST CHANCE, under the map of a layer Spatial autocorrelation tested (2026-12-10).
+      document.querySelector('#map-panel > .moran-curve')?.remove();
+      if(result.polygons.moran)method.insertAdjacentHTML('afterend',moranCurveSvg(result.polygons.moran,esc));
     }
     return;
   }
@@ -4173,6 +4177,7 @@ function renderMap(){
     const method=document.createElement('p');method.className='muted';
     method.id='polygon-method';method.textContent=result.polygons.notes.join(' ');
     note.append(method);
+    if(result.polygons.moran)note.insertAdjacentHTML('beforeend',moranCurveSvg(result.polygons.moran,esc));
   }
   void drawStaticFigure(svg,result,mapNode,{selected,hidden:hiddenMapLayers.get(result.nodeId)??new Set<string>()}).then(()=>{
     if(!parts)return;

@@ -1415,6 +1415,11 @@ th .column-label{display:block;font-weight:400;color:var(--muted);font-size:14px
 #publication-view{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--surface-tint);padding:0 16px 48px}
 #publication-view[hidden]{display:none}
 .publication-bar{position:sticky;top:0;display:flex;gap:10px;justify-content:center;padding:12px 0;background:var(--surface-tint)}
+/* MORAN'S I AGAINST CHANCE (2026-12-10): the bell curve under a cluster map, its caption and key at 15 px. */
+.moran-curve{margin:12px 0;max-width:660px}.moran-curve svg{max-width:100%;height:auto}
+.moran-curve figcaption{font-size:15px;line-height:1.5;color:#1a1a1a}
+.moran-key{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;color:#1a1a1a}
+.moran-key span{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border:1px solid #6a6a6a}
 /* A STORY MAP (experiment 251): the narrative on the left, the map on the right, the page itself not scrolling. On a
    narrow screen the map sits above the narrative, as ArcGIS's docked sidecar does on a phone. */
 #publication-view.showing-story{display:flex;flex-direction:column;overflow:hidden;padding:0}

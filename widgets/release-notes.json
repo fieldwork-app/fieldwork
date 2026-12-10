@@ -422,16 +422,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.58.0",
-   "released": "2026-12-09",
+   "version": "0.59.0",
+   "released": "2026-12-10",
    "changes": [
     {
      "kind": "added",
-     "description": "Draws contour lines (experiment 250): brown, thin, the major lines thicker, each major line labelled with its height at its middle, turned along it, 14 px on a white halo; a label that would overlap another is left out. On the interactive map the labels are placed again as the map moves. The key names the interval: \"Contour lines every 20 m, thicker every 100 m\"."
-    },
-    {
-     "kind": "fixed",
-     "description": "Every line layer is in the key, as a line in its colour, with an arrowhead only where the lines mark their direction. Before, a map's line layers were keyed only over a street network: contours or a route over a study area, polygons or a raster had no entry, and a key line always carried an arrowhead."
+     "description": "Under a map of a layer Spatial autocorrelation tested, Moran’s I against chance: a bell curve of z, the run’s z marked, in Results and in the map’s figure in Notes and drafts."
     }
    ],
    "breaking": false,
@@ -1249,12 +1245,12 @@
    "migrationFrom": []
   },
   "spatial_autocorrelation": {
-   "version": "0.2.0",
-   "released": "2026-12-09",
+   "version": "0.3.0",
+   "released": "2026-12-10",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Each label is drawn in its own colour, in the order the key lists them: high among high red, low among low blue, high among low light orange, low among high light blue, not distinguishable from chance pale grey, an area left out white."
+     "kind": "added",
+     "description": "The layer it hands on carries Moran’s I, its z, its p and the number of shuffles, so a Map draws Moran’s I against chance under it: a bell curve of z with the bands at ±1.65, ±1.96 and ±2.58 and the run’s z marked. The curve is a normal approximation of the shuffles; p is counted from the shuffles and said beside it."
     }
    ],
    "breaking": false,
