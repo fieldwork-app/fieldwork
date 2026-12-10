@@ -48,6 +48,11 @@ they carried.
 | **What those values measure** | Its unit and surface, in your words: "metres above EGM2008" |
 | **Read each value as** | **the cell containing the point**, or **between the four nearest cells (bilinear)** |
 
+**Several rasters at points.** Drop a second raster on the step and it is added as **Raster 2**, then **Raster 3**, and
+so on; nothing is replaced. Each point takes its value from the first raster, in that order, that holds a value there:
+eight cities' elevation grids, for example, each read where it covers. The result says how many points took their value
+from each raster. Over areas, one raster is read at a time.
+
 Bilinear suits a smooth field, such as a geoid or a mean sea surface, and is how PROJ reads EGM2008. Keep a margin of
 one cell in the Raster input's window so points near its edge have four cells around them.
 
@@ -217,6 +222,10 @@ The sea-level example: the ground's height at each facility, and the geoid and t
 dengue and New York ozone read satellite files with it.
 
 ## History
+
+### 2026-12-09 · Several rasters at points (0.12.0)
+
+Reads points from several rasters in order, each point taking its value from the first that holds one there.
 
 ### 2026-12-09 · The column it fills is known before a run (0.11.2)
 

@@ -928,7 +928,11 @@ fw:contourInterval a owl:DatatypeProperty; rdfs:domain fw:ContourTracing; rdfs:r
 fw:contourBase a owl:DatatypeProperty; rdfs:domain fw:ContourTracing; rdfs:range xsd:decimal;
   rdfs:label "Level the interval counts from"; fw:implementationStatus "implemented".
 fw:contourLevels a owl:DatatypeProperty; rdfs:domain fw:ContourTracing; rdfs:range xsd:string;
-  rdfs:label "Levels typed one by one"; fw:implementationStatus "implemented".
+  rdfs:label "The levels traced, where they are listed rather than taken every interval";
+  rdfs:comment "Typed one by one, or each distinct number in a table's column (fw:contourLevelColumn)."; fw:implementationStatus "implemented".
+fw:contourLevelColumn a owl:DatatypeProperty; rdfs:domain fw:ContourTracing; rdfs:range xsd:string;
+  rdfs:label "The column of a table whose numbers are the levels";
+  rdfs:comment "Added 2026-12-09: a level a step before computes, such as a projected sea level in the ground's heights, moves the line."; fw:implementationStatus "implemented".
 fw:lineShape a owl:DatatypeProperty; rdfs:domain fw:ContourTracing; rdfs:range xsd:string;
   rdfs:label "How each line is drawn";
   rdfs:comment "traced: every crossing kept; simplified: Douglas-Peucker at the tolerance; smoothed: one round of Chaikin's corner cutting, then Douglas-Peucker."; fw:implementationStatus "implemented".

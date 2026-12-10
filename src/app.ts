@@ -111,7 +111,7 @@ import {mapLayerList,membersOfPolygons,LAYER_LABEL_LIMIT,type MapLayer} from './
 import {applyFeatureEdits,applyTableEdits,editsAt,valueText,type CellEdit,type EditEntry} from './cell-edits.js';
 import {openEditRecords,type RecordsView} from './edit-records-ui.js';
 import {MAX_POLYGON_LAYERS,polygonPort} from './polygon-layers.js';
-import {MAX_RASTER_LAYERS,rasterPort} from './raster-panels.js';
+import {MAX_RASTER_LAYERS,rasterPort,rasterPortsOf} from './raster-panels.js';
 import {partsTable,partsTableMarkup} from './map-parts-table.js';
 import {TARGETS,hasOutline,projectOutline,outlineMarkup,slotsForNote} from './outline.js';
 import {chartFormName} from './chart-proposals.js';
@@ -1404,6 +1404,11 @@ function layerPortFor(w:Workflow,source:WorkflowNode,target:WorkflowNode<'map_ou
   return declared[0];
 }
 
+/** THE STEPS THAT READ SEVERAL RASTERS, one port each (2026-12-09). Sample a raster reads rasters, not satellite files,
+ *  when it does. */
+function readsSeveralRasters(n:WorkflowNode):boolean{
+  return n.type==='contour_lines'||(n.type==='sample_raster'&&n.params.source!=='satellite-files');
+}
 /** WHICH INPUT A DROP ON THE BLANK PORT GOES TO, for every widget but Map and Table (whose `layerPortFor` grows their
  *  layers). Experiment 116's rule, 2026-10-15: bind when one input fits what arrives, ask when more than one does. Inputs
  *  of one kind with one job (points and points_2, area and area2) are one choice, filled in order. */
@@ -1418,7 +1423,9 @@ function inputFor(w:Workflow,source:WorkflowNode,target:WorkflowNode):{port?:str
   // EVERY INPUT THAT FITS IS TAKEN: the blank port refuses rather than replacing one (PR 10's review: a second point layer
   // dropped on Sample a raster's blank port replaced the first, though it said "Add an input: Raster"). Replacing is
   // done on the connected row itself. A polygon layer of study areas grows another input instead, as it always has.
-  if(!free.length)return kind==='area'&&target.type==='polygon_input'&&polygonLayerGrows(target)?{port:fits[0]}:{};
+  if(!free.length)return kind==='area'&&target.type==='polygon_input'&&polygonLayerGrows(target)?{port:fits[0]}
+    // ANOTHER RASTER on a step that reads several (2026-12-09) takes a new port; setConnection makes it.
+    :kind==='raster'&&readsSeveralRasters(target)?{port:'raster'}:{};
   const oneEach=free.filter((port,i)=>free.findIndex(other=>portBase(other)===portBase(port))===i);
   return oneEach.length>1?{choices:oneEach}:{port:free[0]};
 }
@@ -1441,6 +1448,21 @@ function connectOnCanvas(c:Connection){
   const source=workflow.nodes.find(n=>n.id===c.source),target=workflow.nodes.find(n=>n.id===c.target);
   if(!source||!target)return;
   const port=required(c.targetHandle);
+  // ANOTHER RASTER ADDED, NOT SWAPPED IN (2026-12-09: eight cities' ground grids read by one step). On Sample a raster and
+  // Contour lines a raster dropped on the canvas where one is held goes to the next free raster port, a new one made
+  // when all are held, as a Map's layers grow. A raster is replaced on its own list in the Inspector.
+  if(readsSeveralRasters(target)&&outputOf(source)==='raster'&&(port==='layer'||port==='read'||/^raster(_\d+)?$/.test(port))){
+    const held=(p:string)=>workflow.edges.find(e=>e.to===target.id&&e.port===p);
+    const ports=rasterPortsOf(target.params as {rasterCount?:number});
+    if(ports.some(p=>held(p)?.from===source.id))return;
+    if(held('raster')){
+      const free=ports.find(p=>!held(p));
+      change(w=>{const t=required(w.nodes.find(n=>n.id===target.id));
+        if(!free)(t.params as {rasterCount?:number}).rasterCount=ports.length+1;
+        w.edges.push({id:`e-${Date.now()}`,from:source.id,to:target.id,port:free??rasterPort(ports.length)});});
+      return;
+    }
+  }
   if(port!=='layer'||target.type==='map_output'||target.type==='table_output'){change(w=>setConnection(w,c.source,c.target,port));return;}
   const bound=inputFor(workflow,source,target);
   if(bound.choices)chooseInput(source,target,bound.choices,chosen=>change(w=>setConnection(w,c.source,c.target,chosen)));
@@ -4874,6 +4896,7 @@ function standardInputs(n:WorkflowNode,labels:Record<string,string>={}):string{
   const groups=PORT_GROUPS[n.type];
   if(groups){
     const nameOf=(id:string)=>{const x=workflow.nodes.find(y=>y.id===id);return x?(x.params.label||TYPES[x.type].title):id;};
+    const grouped=new Set(Object.values(groups).flat());
     return Object.entries(groups).map(([group,ports])=>{
       const on=incoming.find(e=>ports.includes(e.port)),now=on?.from||'';
       const offers=workflow.nodes.filter(x=>x.id===now||validConnection({source:x.id,target:n.id,sourceHandle:'out',targetHandle:group} as Connection));
@@ -4881,7 +4904,15 @@ function standardInputs(n:WorkflowNode,labels:Record<string,string>={}):string{
       return `<label class="field-label" for="connect-${esc(group)}">${esc(label)}</label>`
         +`<select id="connect-${esc(group)}" class="connect-port" data-connect-port="${esc(group)}"><option value="">${offers.length?'Not connected':'Nothing in this workflow can feed this yet'}</option>`
         +offers.map(x=>`<option value="${esc(x.id)}"${x.id===now?' selected':''}>${esc(nameOf(x.id))}</option>`).join('')+`</select>`;
-    }).join('');
+    }).join('')
+      // A PORT IN NO GROUP, such as a second raster (2026-12-09), has its own list.
+      +nodeInputs(n).filter(([port])=>!grouped.has(port)).map(([port])=>{
+        const now=incoming.find(e=>e.port===port)?.from||'';
+        const offers=workflow.nodes.filter(x=>x.id===now||validConnection({source:x.id,target:n.id,sourceHandle:'out',targetHandle:port} as Connection));
+        return `<label class="field-label" for="connect-${esc(port)}">${esc(labels[port]??PORT_NAMES[n.type]?.[port]??portLabel(port))}</label>`
+          +`<select id="connect-${esc(port)}" class="connect-port" data-connect-port="${esc(port)}"><option value="">${offers.length?'Not connected':'Nothing in this workflow can feed this yet'}</option>`
+          +offers.map(x=>`<option value="${esc(x.id)}"${x.id===now?' selected':''}>${esc(nameOf(x.id))}</option>`).join('')+`</select>`;
+      }).join('');
   }
   const nameOf=(id:string)=>{const x=workflow.nodes.find(y=>y.id===id);return x?(x.params.label||TYPES[x.type].title):id;};
   return nodeInputs(n).map(([port])=>{

@@ -222,3 +222,48 @@ test('a label\'s text is escaped in the figure',()=>{
   assert.ok(!svg.includes('a & <b>'),'unescaped');
   assert.ok(svg.includes('a &amp; &lt;b&gt;'));
 });
+
+// SEVERAL RASTERS AND LEVELS FROM A TABLE (2026-12-09: eight cities' ground grids; the sea level's contour "from the workflow").
+import {nodeInputs} from '../build/core.js';
+import {levelsFromColumn,levelColumnsOf} from '../build/contour-levels.js';
+import {contourSentence} from '../build/contour-receipt.js';
+
+test('Contour lines takes one raster port per raster, and a table of levels that is not required',()=>{
+  const node={id:'c',type:'contour_lines',x:0,y:0,params:{label:'C',interval:10,base:0,majorEvery:5,shape:'traced',toleranceM:0,rasterCount:3}};
+  assert.deepEqual(nodeInputs(node),[['raster','raster'],['raster_2','raster'],['raster_3','raster'],['levels','table']]);
+  assert.deepEqual(requiredInputs(node).map(([p])=>p),['raster']);
+  const sampler={id:'s',type:'sample_raster',x:0,y:0,params:{label:'S',attribute:'a',valueUnit:'',rasterCount:2}};
+  assert.deepEqual(nodeInputs(sampler).map(([p])=>p).filter(p=>p.startsWith('raster')),['raster','raster_2']);
+});
+
+test('two rasters with different ranges are traced at the same levels, from the range they hold together',()=>{
+  const low=grid(4,3,c=>c*10),high=grid(4,3,c=>100+c*10);   // 0 to 30, and 100 to 130
+  const range={min:0,max:130};
+  const a=contourLines(low,{interval:25,base:0,range,idPrefix:'r1-'}),b=contourLines(high,{interval:25,base:0,range,idPrefix:'r2-'});
+  assert.equal(a.counts.levels,b.counts.levels,'one set of levels');
+  assert.deepEqual(a.layer.features.map(f=>f.properties.height),[25]);
+  assert.deepEqual(b.layer.features.map(f=>f.properties.height),[125]);
+  assert.ok([...a.layer.features,...b.layer.features].every(f=>/^r[12]-/.test(f.id)),'ids do not collide across rasters');
+  // Its own range, as before, when none is given: 0 to 30 holds the levels 0 and 25.
+  assert.equal(contourLines(low,{interval:25,base:0}).counts.levels,2);
+  assert.equal(a.counts.levels,6,'0 to 130 every 25: 0, 25, 50, 75, 100, 125');
+});
+
+const table=rows=>({kind:'data-table',keys:['site'],valueField:'level_m',rows:rows.map(([site,level_m])=>({key:{site},value:level_m})),
+  rowCount:rows.length,missingValueCount:0});
+
+test('levels from a column: each distinct number once, in order; a cell that is not a number is no level',()=>{
+  const t=table([['a',2.06],['b',2.06],['c',1.5],['d','']]);
+  assert.deepEqual(levelsFromColumn(t,'level_m'),[1.5,2.06]);
+  assert.throws(()=>levelsFromColumn(t,'height'),/no column “height”/);
+  assert.deepEqual(levelColumnsOf(t),['level_m'],'a text column is not offered');
+});
+
+test('the sentence says where the levels came from and that several rasters were traced at the same levels',()=>{
+  const p={label:'C',interval:100,base:0,majorEvery:5,shape:'traced',toleranceM:0,levelColumn:'level_m'};
+  const c={levels:1,lines:3,closed:1,vertices:9,tracedVertices:9,lengthKm:2,min:-1,max:30};
+  const said=contourSentence(p,c,'m',[1/3600,1/3600],{fromColumn:{column:'level_m',table:'“Heights”',levels:[2.06]},rasters:8});
+  assert.match(said,/^Contour lines at the level in "level_m" of “Heights”, 2\.06 m: 3 lines/);
+  assert.match(said,/The rasters, 8 traced at the same levels, run from -1 to 30 m\./);
+  assert.doesNotMatch(said,/major line/,'no major lines when the levels come from a table');
+});

@@ -7,26 +7,34 @@ import type {ContourCounts} from './contour-lines.js';
 
 const SHAPES={traced:'drawn as traced',simplified:'simplified by Douglas-Peucker',smoothed:'smoothed by one round of Chaikin\'s corner cutting, then simplified by Douglas-Peucker'} as const;
 
-export function contourSentence(p:WorkflowNode<'contour_lines'>['params'],c:ContourCounts,unit:string,cell:[number,number]):string{
-  const u=unit?` ${unit}`:'';
-  const levels=p.levels?.length?`at the levels ${p.levels.join(', ')}${u}`:`every ${p.interval}${u} from ${p.base}${u}`;
-  const range=c.min===null?'The raster holds no value, so no line was drawn.':`The raster runs from ${+c.min.toFixed(2)} to ${+c.max!.toFixed(2)}${u}.`;
+/** Where the levels came from when not from the settings, and how many rasters were traced (2026-12-09). */
+export interface ContourSource {fromColumn?:{column:string;table:string;levels:number[]}; rasters?:number}
+
+export function contourSentence(p:WorkflowNode<'contour_lines'>['params'],c:ContourCounts,unit:string,cell:[number,number],from:ContourSource={}):string{
+  const u=unit?` ${unit}`:'',several=(from.rasters??1)>1;
+  const levels=from.fromColumn?`at the ${from.fromColumn.levels.length===1?'level':'levels'} in "${from.fromColumn.column}" of ${from.fromColumn.table}, ${from.fromColumn.levels.join(', ')}${u}`
+    :p.levels?.length?`at the levels ${p.levels.join(', ')}${u}`:`every ${p.interval}${u} from ${p.base}${u}`;
+  const range=c.min===null?`The raster${several?'s hold':' holds'} no value, so no line was drawn.`
+    :`The raster${several?`s, ${from.rasters} traced at the same levels, run`:' runs'} from ${+c.min.toFixed(2)} to ${+c.max!.toFixed(2)}${u}.`;
   const shape=p.shape==='traced'?SHAPES.traced:`${SHAPES[p.shape]} at ${p.toleranceM} m`;
   return `Contour lines ${levels}: ${c.lines.toLocaleString('en')} line${c.lines===1?'':'s'} at ${c.levels} level${c.levels===1?'':'s'}, `
     +`${c.closed.toLocaleString('en')} of them closed, ${Math.round(c.lengthKm).toLocaleString('en')} km in all. ${range} `
     +`Traced by marching squares between the centres of cells ${+(Math.abs(cell[0])*3600).toFixed(2)}″ by ${+(Math.abs(cell[1])*3600).toFixed(2)}″ apart, `
     +`each crossing placed by linear interpolation; a cell at a level counts as above it; a saddle is settled by the mean of its four cells; `
     +`a line stops where a cell has no value. Lines ${shape}: ${c.tracedVertices.toLocaleString('en')} positions traced, ${c.vertices.toLocaleString('en')} drawn.`
-    +(p.majorEvery>0&&!p.levels?.length?` Every ${p.majorEvery}${p.majorEvery===2?'nd':p.majorEvery===3?'rd':'th'} level a major line, labelled with its height.`:'');
+    +(p.majorEvery>0&&!p.levels?.length&&!from.fromColumn?` Every ${p.majorEvery}${p.majorEvery===2?'nd':p.majorEvery===3?'rd':'th'} level a major line, labelled with its height.`:'');
 }
 
-export function contourReceipt(node:WorkflowNode<'contour_lines'>,grid:RasterGrid,c:ContourCounts,unit:string,runId:string,sourceId:string):Receipt{
+export function contourReceipt(node:WorkflowNode<'contour_lines'>,grid:RasterGrid,c:ContourCounts,unit:string,runId:string,sourceId:string|readonly string[],
+  from:ContourSource&{tableId?:string}={}):Receipt{
   const activity=`<urn:fieldwork:run:${runId}:contours:${node.id}>`,result=`<urn:fieldwork:run:${runId}:output:${node.id}>`,
-    source=`<urn:fieldwork:run:${runId}:output:${sourceId}>`;
-  const method=contourSentence(node.params,c,unit,grid.metadata.resolution);
+    source=(typeof sourceId==='string'?[sourceId]:sourceId).map(id=>`<urn:fieldwork:run:${runId}:output:${id}>`).join(', ')
+      +(from.tableId?`, <urn:fieldwork:run:${runId}:output:${from.tableId}>`:'');
+  const method=contourSentence(node.params,c,unit,grid.metadata.resolution,from);
   const facts='@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.\n'
     +`${activity} a fw:ContourTracing, prov:Activity; prov:used ${source}; fw:contourMethod "marching-squares/linear/saddle-mean"; `
-    +(node.params.levels?.length?`fw:contourLevels ${JSON.stringify(node.params.levels.join(','))}`:`fw:contourInterval "${node.params.interval}"^^xsd:decimal; fw:contourBase "${node.params.base}"^^xsd:decimal`)
+    +(from.fromColumn?`fw:contourLevels ${JSON.stringify(from.fromColumn.levels.join(','))}; fw:contourLevelColumn ${JSON.stringify(from.fromColumn.column)}`
+      :node.params.levels?.length?`fw:contourLevels ${JSON.stringify(node.params.levels.join(','))}`:`fw:contourInterval "${node.params.interval}"^^xsd:decimal; fw:contourBase "${node.params.base}"^^xsd:decimal`)
     +`; fw:lineShape "${node.params.shape}"${node.params.shape==='traced'?'':`; fw:simplificationToleranceM "${node.params.toleranceM}"^^xsd:decimal`}.\n`
     +`${result} a fw:ContourLines, prov:Entity; prov:wasGeneratedBy ${activity}; prov:wasDerivedFrom ${source}; fw:lineCount ${c.lines}; fw:levelCount ${c.levels}; `
     +`fw:vertexCount ${c.vertices}; fw:lengthKm "${c.lengthKm.toFixed(3)}"^^xsd:decimal${unit?`; fw:contourUnit ${JSON.stringify(unit)}`:''}.\n`;

@@ -673,6 +673,9 @@ export interface ParamsByType {
     method?:'cell'|'bilinear';
     /** What is read: a Raster input (the default) or satellite files. Set by what is connected; the output follows. */
     source?:'raster'|'satellite-files';
+    /** SEVERAL RASTERS, each its own port (raster, raster_2, ...), read in that order at points: a point takes its value
+     *  from the first raster that holds one there (2026-12-09: eight cities' ground grids). Absent is one. */
+    rasterCount?:number;
     /** Where a raster is read: at points (the default), or over areas, each area's cells totalled. */
     over?:'points'|'areas';
     /** Over areas, also each area's mean, smallest and largest cell value (2026-11-11). Off by default. */
@@ -747,7 +750,13 @@ export interface ParamsByType {
   /** CONTOUR LINES (experiment 250): levels from `base` every `interval`, or typed in `levels`; every `majorEvery`-th
    *  a major line; `shape` how each line is drawn, `toleranceM` the simplification's tolerance in metres. */
   contour_lines:{label:string;interval:number;base:number;levels?:number[];majorEvery:number;
-    shape:import('./contour-lines.js').ContourShape;toleranceM:number};
+    shape:import('./contour-lines.js').ContourShape;toleranceM:number;
+    /** SEVERAL RASTERS, each its own port (raster, raster_2, ...), traced at the same levels (2026-12-09: eight tide
+     *  gauges' cities, eight ground grids). Absent is one. */
+    rasterCount?:number;
+    /** LEVELS FROM A TABLE (2026-12-09, the practitioner: the level "from the workflow"): each distinct number in this
+     *  column of the table connected to `levels` is a level, so a level a step before computes moves the line. */
+    levelColumn?:string};
   clip_raster:{label:string;method:'cell-center'|'all-touched';marginPixels?:number;cutline?:{geometry:Boundary;selectionMode:'bbox'|'polygon'|'circle'}};
   places:PointParams; centers:PointParams; point_input:ObservationParams; study_area:AreaParams;
   alert:{active:boolean|null; date:string};

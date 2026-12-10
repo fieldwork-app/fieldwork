@@ -1,0 +1,97 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:contour_lines",
+ "version": "0.2.0",
+ "nodeType": "contour_lines",
+ "title": "Contour lines",
+ "released": "2026-12-09",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['contour_lines']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "The interval and the level it counts from, or levels typed one by one; which levels are major (every fifth by default); how each line is drawn (as traced, simplified by Douglas-Peucker, or smoothed by one round of Chaikin and then simplified, the default, at 45 m) and the tolerance in metres. 0.2.0: or the column of a table connected to levels, each distinct number in it a level; the interval, typed levels and major lines are then not used."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "raster",
+    "type": "raster"
+   },
+   {
+    "name": "levels",
+    "type": "table"
+   }
+  ],
+  "output": "lines",
+  "optionalInputs": [
+   "levels"
+  ],
+  "note": "A raster in, such as an elevation model from Raster input; out, a line layer, one feature per line, each carrying its height, whether it is major, and its name (the height and unit). 0.2.0: more rasters, each its own port (raster_2, raster_3, ...), made as rasters are connected, all traced at the same levels; and an optional table on levels."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "GAP, meaning no mapping to an external vocabulary: fw:ContourTracing and fw:ContourLines are declared in ontology/runtime.ttl with their properties. The receipt states the method, the levels, how the lines were drawn and at what tolerance, and the count, positions and length of the lines. 0.2.0: fw:contourLevelColumn, where the levels come from a table; prov:used names every raster traced and the table.",
+  "emits": {
+   "classes": [
+    "ContourLines",
+    "ContourTracing"
+   ],
+   "properties": [
+    "contourBase",
+    "contourInterval",
+    "contourLevelColumn",
+    "contourLevels",
+    "contourMethod",
+    "contourUnit",
+    "lengthKm",
+    "levelCount",
+    "lineCount",
+    "lineShape",
+    "simplificationToleranceM",
+    "vertexCount"
+   ]
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/catchment-map.ts",
+   "src/contour-levels.ts",
+   "src/contour-lines-ui.ts",
+   "src/contour-lines.ts",
+   "src/contour-receipt.ts",
+   "src/core.ts",
+   "src/map-lines.ts",
+   "src/raster-panels.ts",
+   "src/run-raster.ts",
+   "src/step-runners.ts",
+   "src/types.ts"
+  ],
+  "definition": "src/contour-receipt.ts"
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "Several rasters, each its own port, traced at the same levels: the interval's levels taken over the range all of them hold (2026-12-09: the sea-level example's eight tide gauges' cities, eight ground grids). A raster dropped on the canvas where one is held is added, not swapped in."
+  },
+  {
+   "kind": "added",
+   "description": "Levels from a table: a table connected to levels and one of its columns chosen in Configure…, each distinct number in it a level, so a level a step before computes moves the line (the practitioner, 2026-12-09: the sea level's contour from the workflow, not typed)."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "tests/contour-lines.test.mjs, as 0.1.0, and: one raster port per raster with only the first required; two rasters of different ranges traced at one set of levels, their ids apart; levels from a column, each distinct number once, a text cell not a level, a missing column named; the sentence says where the levels came from and how many rasters were traced. Lab check 66 covers the tracing of one raster; several rasters and a table's levels are not in it."
+ }
+}

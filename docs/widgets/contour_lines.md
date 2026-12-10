@@ -15,6 +15,13 @@ measured there. Where a cell has no value, the line stops: nothing is filled in.
 
 It is a step that **takes a raster** (`raster`) and **gives lines**. It sits under **Spatial operations**.
 
+**Several rasters.** Drop a second raster on the step and it is added as **Raster 2**, then **Raster 3**, and so on;
+nothing is replaced. Every raster is traced at the same levels, taken over the range all of them hold together, so a
+line at 2 m means 2 m on each. The result says how many rasters were traced.
+
+**Levels from a table.** Connect a table to **Levels** and each distinct number in one of its columns is a level, such
+as a height worked out by an earlier step. The table's levels are used in place of the interval.
+
 ## How to use it
 
 1. Connect a raster to **Contour lines**: **Raster input**, reading a GeoTIFF or the files of an elevation model, or
@@ -23,6 +30,7 @@ It is a step that **takes a raster** (`raster`) and **gives lines**. It sits und
    - the **Interval**, in the raster's unit, such as 100 for every 100 m;
    - **Starting from**, the level the interval counts from, usually 0;
    - or type **these levels only**, such as 100, 250, 500;
+   - or, where a table is connected to **Levels**, the column its levels are in;
    - which levels are **Major lines**: every fifth, by default;
    - **How each line is drawn**: as traced, simplified, or smoothed and then simplified, the one a new step starts
      with, and the tolerance in metres: 45 m to start, about half a cell of a 90 m elevation model.
@@ -38,6 +46,10 @@ It is a step that **takes a raster** (`raster`) and **gives lines**. It sits und
 - It does not draw contours over a raster on Map yet. They are drawn over a study area or a polygon layer.
 
 ## History
+
+### 2026-12-09 · Several rasters, and levels from a table (0.2.0)
+
+Reads several rasters, each traced at the same levels, and takes its levels from a column of a connected table.
 
 ### 2026-12-09 · Added (0.1.0)
 

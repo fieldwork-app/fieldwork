@@ -73,3 +73,40 @@ test('sampling leaves the layer usable as ordinary point input',()=>{
   assert.equal(out.value.features[0].geometry.type,'Point');
   assert.equal(out.value.features[0].properties.name,'a','existing attributes survive');
 });
+
+// SEVERAL RASTERS, READ IN ORDER (2026-12-09: eight tide gauges' cities, eight ground grids, one step).
+import {sampleRasters,sampleReceipt} from '../build/sample-raster.js';
+// A second grid east of the first, overlapping its last column: column 0 covers x 12 to 13.
+const east={metadata:{...metadata,origin:[12,20],bounds:[12,18,15,20]},values:[70,80,90,10,20,30],asset:{}};
+
+test('several rasters: a point takes its value from the first raster that holds one there',()=>{
+  const out=sampleRasters(layer([
+    at(10.5,19.5,'first'),    // only the first covers it: 5
+    at(12.5,19.5,'both'),     // both cover it; the first holds 7, so 7
+    at(12.5,18.5,'masked'),   // the first's cell is masked; the second holds 10
+    at(14.5,18.5,'second'),   // only the second: 30
+    at(11.5,19.5,'nodata'),   // only the first covers it, and says no data
+    at(99,99,'outside'),
+  ]),[grid,east],params);
+  const v=Object.fromEntries(out.value.features.map(f=>[f.id,f.properties.elevation_m]));
+  assert.deepEqual(v,{first:5,both:7,masked:10,second:30,nodata:undefined,outside:undefined});
+  assert.deepEqual(out.counts,{sampled:4,noData:1,outside:1,unlocated:0,byRaster:[2,2]});
+});
+
+test('one raster through sampleRasters reads, counts and says exactly what sampleRaster did',()=>{
+  const points=layer([at(10.5,19.5,'a'),at(11.5,19.5,'b'),at(99,99,'c')]);
+  const one=sampleRaster(points,grid,params),many=sampleRasters(points,[grid],params);
+  assert.deepEqual(many,one);
+  assert.ok(!('byRaster' in one.counts));
+  const node={id:'s',type:'sample_raster',x:0,y:0,params};
+  assert.equal(sampleReceipt(node,[grid],one.counts,'r',{points:'p',raster:['g']}).method,
+    sampleReceipt(node,grid,one.counts,'r',{points:'p',raster:'g'}).method);
+});
+
+test('several rasters: the receipt names each raster used and how many points each gave a value',()=>{
+  const out=sampleRasters(layer([at(10.5,19.5,'a'),at(14.5,18.5,'b')]),[grid,east],params);
+  const r=sampleReceipt({id:'s',type:'sample_raster',x:0,y:0,params},[grid,east],out.counts,'r',{points:'p',raster:['g1','g2']});
+  assert.match(r.facts,/prov:used <urn:fieldwork:run:r:output:p>, <urn:fieldwork:run:r:output:g1>, <urn:fieldwork:run:r:output:g2>/);
+  assert.match(r.facts,/fw:rasterCount "2"/);
+  assert.match(r.method,/2 rasters were read in order, each point taking its value from the first that holds one there: 1 from raster 1, 1 from raster 2\./);
+});

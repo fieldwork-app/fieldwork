@@ -87,9 +87,10 @@ export function openStepViewer(views:readonly TableView[],labels:readonly string
     go:index=>openStepViewer(views,labels,esc,index)}}:{})},esc);
 }
 
-/** Beyond this, rendering every row costs more than a quick look is worth. The count always
- *  tells the truth about how many there are, and the heading says when it is showing fewer. */
-const RENDER_CEILING=2000;
+/** ROWS DRAWN AT ONCE: beyond this, rendering every row costs more than a quick look is worth. A PAGE, not a ceiling
+ *  (2026-12-09): it was the most ever shown, with no way to the rest, and a Planner export of 2,670 tasks running to
+ *  December read as one ending on row 2,000's date in July. Previous and Next reach every row. */
+const PAGE_ROWS=2000;
 
 export function openTableViewer(view:TableView,esc:Escape):void{
   const dialog=document.createElement('dialog');
@@ -97,7 +98,7 @@ export function openTableViewer(view:TableView,esc:Escape):void{
   dialog.setAttribute('aria-labelledby','table-viewer-title');
   const close=()=>{dialog.close();dialog.remove();};
 
-  let filter='';
+  let filter='',pageAt=0;
   const matching=()=>{
     const needle=filter.trim().toLowerCase();
     if(!needle)return view.rows;
@@ -143,7 +144,10 @@ export function openTableViewer(view:TableView,esc:Escape):void{
   };
 
   const render=()=>{
-    const rows=matching(),shown=rows.slice(0,RENDER_CEILING);
+    const rows=matching(),pages=Math.max(1,Math.ceil(rows.length/PAGE_ROWS));
+    pageAt=Math.min(pageAt,pages-1);
+    const first=pageAt*PAGE_ROWS,shown=rows.slice(first,first+PAGE_ROWS);
+    const n=(x:number)=>x.toLocaleString('en-US');
     dialog.innerHTML=`<div class="manual-head"><h2 id="table-viewer-title">${esc(view.title)}</h2>`
       +`<div><button class="button" id="table-viewer-close">Close</button></div></div>`
       +`<div class="table-viewer-body">`
@@ -175,7 +179,10 @@ export function openTableViewer(view:TableView,esc:Escape):void{
       +`<div class="record-controls">`
       +`<input id="table-viewer-filter" type="search" placeholder="Filter rows…" value="${esc(filter)}" aria-label="Filter rows">`
       +`<span class="records-rows">${rows.length} of ${view.rows.length} rows`
-      +`${shown.length<rows.length?`, showing the first ${shown.length}`:''}</span></div>`
+      +`${pages>1?`, rows ${n(first+1)} to ${n(first+shown.length)}`:''}</span>`
+      +(pages>1?`<button type="button" class="button small" data-rows-page="previous"${pageAt===0?' disabled':''}>Previous ${n(PAGE_ROWS)}</button>`
+        +`<button type="button" class="button small" data-rows-page="next"${pageAt===pages-1?' disabled':''}>${`Next ${rows.length>first+shown.length?n(Math.min(PAGE_ROWS,rows.length-first-shown.length)):''}`.trim()}</button>`:'')
+      +`</div>`
       +(shown.length
         ?`<div class="table-viewer-table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>#</th>`
           +view.columns.map(c=>{
@@ -194,7 +201,7 @@ export function openTableViewer(view:TableView,esc:Escape):void{
                 :'')
               +`</th>`;
           }).join('')+`</tr></thead><tbody>`
-          +shown.map((row,i)=>`<tr${view.excluded?.rows.has(row)?' class="row-excluded" data-row-excluded':''}><td>${i+1}</td>`
+          +shown.map((row,i)=>`<tr${view.excluded?.rows.has(row)?' class="row-excluded" data-row-excluded':''}><td>${first+i+1}</td>`
             +view.columns.map(c=>{const was=view.edited?.get(row)?.[c];
               const classes=[mismatches(c,row[c])?'cell-mismatch':'',view.roles?.[c]?`column-role-${view.roles[c]}`:'',was?'cell-edited':''].filter(Boolean);
               return `<td${classes.length?` class="${classes.join(' ')}"`:''}${was?` data-cell-edited title="${esc(editedTitle(was))}"`:''}>${cell(row[c])}</td>`;}).join('')+`</tr>`).join('')
@@ -221,9 +228,14 @@ export function openTableViewer(view:TableView,esc:Escape):void{
       view.onDeclareWide(view.proposedWide);
       close();
     });
+    dialog.querySelectorAll<HTMLButtonElement>('[data-rows-page]').forEach(button=>{
+      button.onclick=()=>{const next=button.dataset.rowsPage==='next';pageAt+=next?1:-1;render();
+        dialog.querySelector<HTMLButtonElement>(`[data-rows-page="${next?'next':'previous'}"]:not([disabled])`)?.focus();
+        dialog.querySelector('.table-viewer-table')?.scrollTo({top:0});};
+    });
     const search=dialog.querySelector<HTMLInputElement>('#table-viewer-filter')!;
     search.oninput=()=>{
-      filter=search.value;
+      filter=search.value;pageAt=0;
       const at=search.selectionStart;
       render();
       // Re-rendering replaces the input, so the caret is put back where the typist left it.
@@ -275,10 +287,13 @@ export function tableViewOf(
         +`, and ${frame.columns.length} variable${frame.columns.length===1?'':'s'} in ${unit}. `
         +`${data.rowCount} values in all.`};
   const edited=new Map<Record<string,unknown>,import('./cell-edits.js').EditedCells>();
-  return {title,columns:[...data.keys,data.valueField],
-    rows:data.rows.map(row=>{const r={...row.key,[data.valueField]:row.value} as Record<string,unknown>;
+  // A LIST HAS NO VALUE COLUMN (2026-12-09): its quick look said "One value column, , in an unstated unit".
+  const list=!data.valueField;
+  return {title,columns:list?[...data.keys]:[...data.keys,data.valueField],
+    rows:data.rows.map(row=>{const r=(list?{...row.key}:{...row.key,[data.valueField]:row.value}) as Record<string,unknown>;
       const e=(row as {edited?:import('./cell-edits.js').EditedCells}).edited;if(e)edited.set(r,e);return r;}),
     ...(edited.size?{edited}:{}),
-    note:`Keyed by ${data.keys.join(', ')}. One value column, ${data.valueField}, `
+    note:list?`A list of ${data.keys.length} columns, with no value column. ${data.rowCount} rows in all.`
+      :`Keyed by ${data.keys.join(', ')}. One value column, ${data.valueField}, `
       +`in ${unit}. ${data.rowCount} rows in all.`};
 }

@@ -85,7 +85,8 @@ each, where no reference prints a line list; seven pages are left half empty by 
 
 **Text.** The five sources print twice, under Data notes and under References. The body points to "the Appendix"
 under a heading that says "Annex". Each equation is captioned with its workflow's question and "ran 2026-11-19". "184
-rows with no key value" in a line list of 162 rows (not traced). A node's default label, "Tabular data", is the
+rows with no key value" in a line list of 162 rows (not traced; traced 2026-12-09: one finding per empty key cell,
+each counted as a row, fixed in 0.224.0). A node's default label, "Tabular data", is the
 subject of a sentence. No contacts role, which the templates end on.
 
 **Maps.** Double punctuation in a caption ("in hospital?."); classes for 13 points with the palest nearly invisible

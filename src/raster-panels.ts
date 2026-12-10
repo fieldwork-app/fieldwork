@@ -14,6 +14,12 @@ export const MAX_RASTER_LAYERS=4;
 export const MAX_DRAWN_SIDE=1000;
 export const rasterPort=(index:number)=>index===0?'raster':`raster_${index+1}`;
 export const isRasterPort=(port:string)=>port==='raster'||/^raster_[2-4]$/.test(port);
+/** HOW MANY RASTERS A STEP READS (Sample a raster, Contour lines; 2026-12-09): absent or malformed is one. No ceiling: the
+ *  ports are made one at a time, as rasters are connected. */
+export const rasterCountOf=(params:{rasterCount?:number}):number=>
+  Number.isInteger(params.rasterCount)&&params.rasterCount!>1?params.rasterCount!:1;
+/** The raster ports of such a step, in order. */
+export const rasterPortsOf=(params:{rasterCount?:number}):string[]=>Array.from({length:rasterCountOf(params)},(_,i)=>rasterPort(i));
 /** ColorBrewer YlOrRd, six classes: the reddish orange of the viewer the practitioner showed. */
 export const DENSITY_RAMP=['#ffffb2','#fed976','#feb24c','#fd8d3c','#f03b20','#bd0026'] as const;
 /** THE COLOURS A MAP'S RASTER PANELS MAY TAKE (2026-11-17). YlOrRd for densities, as before; viridis, ordered and

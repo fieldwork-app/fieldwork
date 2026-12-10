@@ -65,3 +65,39 @@ test('a point input opens its records in the same dialog',async({page})=>{
   await expect(dialog).toBeHidden();
   expect(errors).toEqual([]);
 });
+
+/** EVERY ROW CAN BE REACHED (2026-12-09). The practitioner, loading a Planner export of 2,670 tasks: *"When I load it in
+ *  the current project it only shows up to July 2026."* Quick Look drew the first 2,000 rows and offered no way to the
+ *  rest, so a file running to December read as one ending on row 2,000's date. The rows come in pages, and the last page
+ *  holds the last row. */
+test('a table longer than one page can be paged to its last row',async({page})=>{
+  const errors=collectPageErrors(page);
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');
+  await page.locator('#node-library [data-add="table_input"]').click();
+  await page.locator('#configure-step').click();
+  const csv='task,start\n'+Array.from({length:2500},(_,i)=>`t${i+1},2026-01-01`).join('\n')+'\n';
+  await page.locator('#table-file').setInputFiles({name:'tasks.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
+  await page.locator('#table-save').click();
+  await expect(page.locator('#table-dialog')).toBeHidden();
+  await page.locator('#quick-look').click();
+  const dialog=page.locator('#table-viewer');
+  await expect(dialog.locator('.records-rows')).toContainText('2500 of 2500 rows');
+  await expect(dialog.locator('.records-rows')).toContainText('rows 1 to 2,000');
+  await expect(dialog.locator('tbody tr')).toHaveCount(2000);
+  await dialog.locator('[data-rows-page="next"]').click();
+  await expect(dialog.locator('.records-rows')).toContainText('rows 2,001 to 2,500');
+  await expect(dialog.locator('tbody tr')).toHaveCount(500);
+  // The last row is the file's last row, numbered as it stands in the table, not as it stands on the page.
+  await expect(dialog.locator('tbody tr').last()).toContainText('2500');
+  await expect(dialog.locator('tbody tr').last()).toContainText('t2500');
+  await expect(dialog.locator('[data-rows-page="next"]')).toBeDisabled();
+  await dialog.locator('[data-rows-page="previous"]').click();
+  await expect(dialog.locator('tbody tr').first()).toContainText('t1');
+  // A filter starts again from its first page.
+  await dialog.locator('[data-rows-page="next"]').click();
+  await page.locator('#table-viewer-filter').fill('t25');
+  await expect(dialog.locator('.records-rows')).toContainText('12 of 2500 rows');
+  await expect(dialog.locator('tbody tr').first()).toContainText('t25');
+  expect(errors).toEqual([]);
+});

@@ -3084,7 +3084,7 @@
   {
    "id": "urn:fieldwork:widget:sample_raster",
    "nodeType": "sample_raster",
-   "currentVersion": "0.11.2",
+   "currentVersion": "0.12.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3170,6 +3170,11 @@
      "version": "0.11.2",
      "path": "widgets/releases/sample_raster/0.11.2.json",
      "sha256": "c8104be3dcf9a980f77034f51f9445f35cd647b32dafff463bf42fe1c461ac5a"
+    },
+    {
+     "version": "0.12.0",
+     "path": "widgets/releases/sample_raster/0.12.0.json",
+     "sha256": "8e624fa004e931e415be8327b7f7338f96a5bab2b588b059e9838a41ca0f970a"
     }
    ]
   },
@@ -4864,12 +4869,17 @@
   {
    "id": "urn:fieldwork:widget:contour_lines",
    "nodeType": "contour_lines",
-   "currentVersion": "0.1.0",
+   "currentVersion": "0.2.0",
    "releases": [
     {
      "version": "0.1.0",
      "path": "widgets/releases/contour_lines/0.1.0.json",
      "sha256": "960aa6c8aec0b842dc9ba19c8fbc856ad7cf138bbf0030bfc7b808aac6b8c072"
+    },
+    {
+     "version": "0.2.0",
+     "path": "widgets/releases/contour_lines/0.2.0.json",
+     "sha256": "64ac60982db63c8fd34d339aa574bd950db516d99a9d32ea8c59613831ad9f76"
     }
    ]
   }
