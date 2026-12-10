@@ -2,10 +2,11 @@
 
 _Created 2026-12-09 · Updated 2026-12-09_
 
-**Status:** asked. Written before anything is built (TODO, the batches from 0.211, item 8; moved to 0.222 by the
+**Status:** asked; answered 2026-12-09. Written before anything is built (TODO, the batches from 0.211, item 8; moved to 0.222 by the
 practitioner, 2026-12-07 and 2026-12-08). Its first steps are done: the sources found and read at open copies, the
-vector's open presence records counted, and the widgets that could carry a model inventoried. Nothing is downloaded and
-nothing is built.
+vector's open presence records counted, and the widgets that could carry a model inventoried. The compendium's files
+are downloaded; nothing is built. Both models are to be offered (the practitioner, 2026-12-09: *"can it be both as
+options?"*); the admission review comes next.
 
 ## The question
 
@@ -89,8 +90,11 @@ presence-background model would have to handle.
 
 1. ~~The practitioner's yes to download the compendium's Dryad files (CC0, 7.0 MB), or to read GBIF's occurrences for
    the state through its API, the NC records kept apart.~~ Downloaded 2026-12-09 (above).
-2. A choice of what is built: presence against background in Regression, with the weighting stated, or the thermal
-   limits alone as a rule over the example's ground temperature, which needs no presence records.
+2. ~~A choice of what is built: presence against background in Regression, with the weighting stated, or the thermal
+   limits alone as a rule over the example's ground temperature, which needs no presence records.~~ Both, as options
+   (the practitioner, 2026-12-09: *"For Experiment 238 can it be both as options?"*). They answer different questions
+   (where the vector can live; where temperature lets the virus pass), so the example shows them side by side and
+   never as one surface.
 3. Then the admission review of what is added, in this record, before it is built.
 
 ## What this does not establish

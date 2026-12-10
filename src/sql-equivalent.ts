@@ -45,8 +45,10 @@ export function selectRowsSql(p:ParamsByType['select_rows'],table:DataTable,inpu
     // A key column holds text: ranked as a number, so 9 comes before 10.
     const v=file.numbers.includes(by)?ident(by):`CAST(${ident(by)} AS REAL)`;
     // THE RANK'S NAME IS ONE THE TABLE DOES NOT HAVE, and the file's own columns are selected by name: a column already
-    // called rank was read in its place (PR #40's review, 2026-12-09).
-    let rank='rank';for(let k=2;file.columns.includes(rank);k++)rank=`rank_${k}`;
+    // called rank was read in its place (PR #40's review, 2026-12-09); SQLite matches names whatever their case, so
+    // Rank is the same name (the final review).
+    const held=new Set(file.columns.map(c=>c.toLowerCase()));
+    let rank='rank';for(let k=2;held.has(rank);k++)rank=`rank_${k}`;
     return {sql:[
       `-- Ties for the last place are all kept, so RANK and not ROW_NUMBER; a row with no ${by} is not ranked.`,
       `-- Fieldwork lists the groups as they first come, each by its value; this query sets no order.`,
@@ -115,8 +117,9 @@ export function groupTableSql(p:ParamsByType['group_table'],table:DataTable,inpu
   const leading=(v:string)=>/^\s*-?\d/.test(v);
   const groupsHeld=new Set(file.rows.map(r=>by.map(b=>String(r[b]??'')).join('\u0000')));
   const numbered=by.filter(b=>[...groupsHeld].every(g=>leading(g.split('\u0000')[by.indexOf(b)]??'')));
-  // THE INNER TABLE'S NAME IS NOT THE INPUT'S: a step before named "first" compared each row with itself (PR #40's review).
-  let alias='first';for(let k=2;alias===input;k++)alias=`first_${k}`;
+  // THE INNER TABLE'S NAME IS NOT THE INPUT'S: a step before named "first" compared each row with itself (PR #40's review),
+  // and "First" too, since SQLite matches names whatever their case (the final review).
+  let alias='first';for(let k=2;alias===input.toLowerCase();k++)alias=`first_${k}`;
   const order=numbered.length
     ?by.map(b=>numbered.includes(b)?`CAST(${ident(b)} AS REAL)`:`(SELECT MIN(rowid) FROM ${from} AS ${ident(alias)} WHERE ${ident(alias)}.${ident(b)} = ${from}.${ident(b)})`)
     :['MIN(rowid)'];

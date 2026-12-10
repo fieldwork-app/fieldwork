@@ -210,7 +210,9 @@ reproduced by a test that failed first: the first rows by a value, on a table al
 were chosen by that column; groups were ordered wrongly when the step before was named `first`, the inner table's
 name; and a range of numbers over a column with no values was written as dates. The rank now takes a name the table
 has not got and the file's own columns are selected by name; the inner table takes a name the input has not got; and
-an empty column is read by the range's own ends.
+an empty column is read by the range's own ends. Its final review found the first two still open where only the case differs (`Rank`,
+`First`), because SQLite matches names whatever their case; the names are now compared in lower case, again with a
+test that failed first.
 
 **Not shown yet, each said in the Inspector:** a cell listing several values (SQLite cannot split a cell); shares; each
 row beside its group; a wide file totalled by its own columns; a column read in its unit; the median (SQLite has none).

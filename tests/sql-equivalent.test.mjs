@@ -157,6 +157,19 @@ test('Total within groups: the groups in order when the step before is named "fi
   const shown=groupTableSql(p,cases,'first'),got=run(cases,'first',shown.sql);
   same(sqlRowsOf(groupTable(cases,p).table).rows,got,['region','age','cases']);
 });
+// PR #40'S FINAL REVIEW (Gemini, 2026-12-09): SQLite matches names whatever their case, so Rank and First collide too.
+test('Select rows: the first by a value, on a table that has a column named Rank',()=>{
+  const t=long(['id','Rank'],'score',[[{id:'a',Rank:'100'},10],[{id:'b',Rank:'1'},50],[{id:'c',Rank:'2'},30]]);
+  const first={n:1,by:'score',order:'smallest'};
+  const got=run(t,'Input',selectRowsSql({label:'S',keyColumn:'score',values:[],first},t,'Input').sql);
+  const want=sqlRowsOf(selectFirst(t,first).table);
+  same(want.rows,got,want.columns);
+});
+test('Total within groups: the groups in order when the step before is named "First"',()=>{
+  const p={label:'T',by:['region','age'],excludeMissing:false};
+  const shown=groupTableSql(p,cases,'First'),got=run(cases,'First',shown.sql);
+  same(sqlRowsOf(groupTable(cases,p).table).rows,got,['region','age','cases']);
+});
 test('Select rows: a range of numbers on a column with no values is read as numbers, not dates',()=>{
   const t=long(['id','age'],'cases',[[{id:'a',age:''},1],[{id:'b',age:''},2]]);
   const shown=selectRowsSql({label:'S',keyColumn:'age',values:[],range:{from:'0',to:'30'}},t,'Input');

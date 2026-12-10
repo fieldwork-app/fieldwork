@@ -769,7 +769,17 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        autocorrelation 0.2.0, Map 0.57.1, in CHANGELOG): the practitioner to confirm the colours.
      - **Closed:** Brazil's satellite workflow, refused live with HTTP 429 on 2026-12-09; the practitioner ran it by hand
        without the refusal (*"no problem with running it manually"*).
-     - **Experiment 238:** the practitioner said yes to downloading Kraemer's Dryad files (CC0, 7.0 MB), 2026-12-09.
+     - **Experiment 238:** the practitioner said yes to downloading Kraemer's Dryad files (CC0, 7.0 MB), 2026-12-09,
+       downloaded the same day; then both models as options (*"can it be both as options?"*): presence against
+       background in Regression, and the thermal limits as a rule over ground temperature, side by side. The admission
+       review next.
+     - **Manila's contours and the sea-level example completed** (the practitioner, 2026-12-09: *"Contour lines - Manila
+       - and we might as well complete the sea level rise example."*): the contour of the 2100 projection over DeltaDTM;
+       then [the three elevation items](#elevation-in-the-sea-level-rise-example-asked-2026-11-18-all-three), the DEM
+       shown, hillshade and slope, ground below the projection as cells; and the example's rasters given their
+       provenance (the exercised-features audit: *"sea level's 3 carry an empty provenance {}"*).
+     - **GDAL installed for lab check 66** (the practitioner, 2026-12-09: *"Install GDAL."*): `gdal_contour` beside
+       scikit-image.
      - **Experiment 236:** its mockup waits for the practitioner's review on their Mac.
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
