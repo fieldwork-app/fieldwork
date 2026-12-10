@@ -94,3 +94,10 @@ test('a run meant to stop says so, with the words of its notice',()=>{
   assert.equal(stepSentence({run:true,stops:'have no row in the second'},{},title,esc),
     'Press <strong>Run workflow</strong>. It stops and asks a decision of you: “have no row in the second”.');
 });
+
+/** A SECOND RASTER IS ADDED UNDER ADD ANOTHER RASTER (2026-12-10): "the raster_2 input" names nothing on screen. */
+test('a connection to a second raster says to choose it under Add another raster',()=>{
+  const types={egm:'raster_input',geoid:'sample_raster'};
+  assert.equal(stepSentence({connect:{from:'egm',to:'geoid',port:'raster_2'}},types,t=>({raster_input:'Raster input',sample_raster:'Sample a raster'})[t]??t,s=>s),
+    'Select <strong>Sample a raster</strong>, and under <strong>Add another raster</strong> in the Inspector, choose <strong>Raster input</strong>: it is read beside the raster already held.');
+});

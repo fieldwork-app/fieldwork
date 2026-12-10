@@ -101,6 +101,10 @@
   {
    "kind": "added",
    "description": "A third decision for unmatched rows: keep them with the value left empty. Every row stays, the brought cell empty, and a numeric column stays numeric for the steps after it."
+  },
+  {
+   "kind": "fixed",
+   "description": "A column the second table declares numeric, other than its value, is brought as a number with its unit: a shift the rules computed in millimetres stays a number."
   }
  ],
  "evidence": {

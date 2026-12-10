@@ -236,6 +236,9 @@ about a key the second table holds. It is now matched, and brings an empty cell.
 **Added:** a third choice under Decisions, **Keep them with the value left empty**. Every row stays and the brought
 cell is empty. A column of numbers stays a column of numbers, so a rule after the join can still use it.
 
+**Fixed:** a column the second table declares a number, other than its value, is brought as a number with its unit.
+A shift the rules worked out in millimetres arrived as text.
+
 ### 2026-12-09 · A wide file's columns offered before a run (0.18.2)
 
 In the Brazil example, the population was selected and totalled from a file read wide, then brought beside the cases.

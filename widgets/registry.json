@@ -802,7 +802,7 @@
   {
    "id": "urn:fieldwork:widget:clip_raster",
    "nodeType": "clip_raster",
-   "currentVersion": "1.4.0",
+   "currentVersion": "1.4.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -863,6 +863,11 @@
      "version": "1.4.0",
      "path": "widgets/releases/clip_raster/1.4.0.json",
      "sha256": "84e24cf8d767b5a54896979d3a42ecc9dcd4fa9acca710e0f1b5677ce39e7792"
+    },
+    {
+     "version": "1.4.1",
+     "path": "widgets/releases/clip_raster/1.4.1.json",
+     "sha256": "f2ca3cc42dd158f2e476b8506208d05068d07548940b3acef73b64ed08fde182"
     }
    ]
   },
@@ -3070,7 +3075,7 @@
     {
      "version": "0.19.0",
      "path": "widgets/releases/relate_table/0.19.0.json",
-     "sha256": "8e3df4a41088e85a62e2b446565b145524548033f94189264a1a083dfd09b2e0"
+     "sha256": "aecb78543d6a79a1c5299a39b94f671788ca758e1536fcad5277e8639d8c3886"
     }
    ]
   },
@@ -3104,7 +3109,7 @@
   {
    "id": "urn:fieldwork:widget:sample_raster",
    "nodeType": "sample_raster",
-   "currentVersion": "0.12.0",
+   "currentVersion": "0.12.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -3195,6 +3200,11 @@
      "version": "0.12.0",
      "path": "widgets/releases/sample_raster/0.12.0.json",
      "sha256": "8e624fa004e931e415be8327b7f7338f96a5bab2b588b059e9838a41ca0f970a"
+    },
+    {
+     "version": "0.12.1",
+     "path": "widgets/releases/sample_raster/0.12.1.json",
+     "sha256": "2231a541857aeb039d4ce078a08f67e017bbacc8c5c3222694dbbac6b85c3864"
     }
    ]
   },
@@ -4909,7 +4919,7 @@
   {
    "id": "urn:fieldwork:widget:contour_lines",
    "nodeType": "contour_lines",
-   "currentVersion": "0.3.0",
+   "currentVersion": "0.3.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -4925,6 +4935,11 @@
      "version": "0.3.0",
      "path": "widgets/releases/contour_lines/0.3.0.json",
      "sha256": "4227df5e0c0e182d775af0c0e93c25cd496a77f42003a3a7d9b6d909381f58ec"
+    },
+    {
+     "version": "0.3.1",
+     "path": "widgets/releases/contour_lines/0.3.1.json",
+     "sha256": "81d8ffd1f57915dca79d8e814b8c7e94bd0db3a03558a31f5e51b8c567961629"
     }
    ]
   }

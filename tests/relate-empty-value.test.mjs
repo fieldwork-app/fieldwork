@@ -44,3 +44,15 @@ test('the refusal names all three decisions, the value left empty among them',()
   assert.throws(()=>relateTable(y1993,y2013,{on:'psmsl_id',bring:'msl_mm',bringAs:'msl_2013'}),
     e=>/drop those rows/.test(e.message)&&/category you name/.test(e.message)&&/value left empty/.test(e.message));
 });
+
+/** A NUMBER BROUGHT FROM ANOTHER COLUMN STAYS A NUMBER (2026-12-10). The sea-level example's fifth workflow brings each
+ *  gauge's shift_mm, a column the rules computed and declared numeric in millimetres, beside the gauges. It arrived as
+ *  text: Relate declared a brought column numeric only when it was the second table's value column. */
+test('a column the second table declares numeric is brought as a number, with its unit',()=>{
+  const gauges=table([['145','2100',1124],['260','2100',1000]],'rise');
+  const shifts={kind:'data-table',keys:['psmsl_id','shift_mm'],valueField:'msl_mm',unit:'millimetre',rowCount:2,missingValueCount:0,
+    numericKeys:{shift_mm:'millimetres'},rows:[{key:{psmsl_id:'145',shift_mm:'29.35'},value:7228},{key:{psmsl_id:'260',shift_mm:''},value:7017}]};
+  const r=relateTable(gauges,shifts,{on:'psmsl_id',bring:'shift_mm'});
+  assert.equal(r.table.numericKeys?.shift_mm,'millimetres');
+  assert.equal(r.table.rows.find(x=>x.key.psmsl_id==='145').key.shift_mm,'29.35');
+});

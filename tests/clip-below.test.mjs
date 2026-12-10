@@ -50,3 +50,15 @@ test('without a level, the clip is as before; the levels port is never required'
   const w=blankWorkflow();w.nodes.push({id:'clip',type:'clip_raster',x:0,y:0,params:{label:'C',method:'cell-center',below:{level:'high'}}});
   assert.throws(()=>validateWorkflow(w),/level/);
 });
+
+/** A NUMBER THE RULES COMPUTED IS A COLUMN OF LEVELS (2026-12-10). Rules write a computed value as a key column declared
+ *  numeric, with its unit. Leaving out every key, so that an identifier such as psmsl_id is not offered, left out
+ *  level_m too: the sea-level example's fifth workflow could not choose it. A key the table declares numeric is offered. */
+test('a key declared numeric is a column of levels; an identifier key is not',async()=>{
+  const {levelColumnsOf}=await import('../build/contour-levels.js');
+  const table={kind:'data-table',keys:['site_id','level_m'],numericKeys:{level_m:'metres'},valueField:'value_mm',unit:'millimetre',rowCount:1,missingValueCount:0,
+    rows:[{key:{site_id:'145',level_m:'2.05'},value:1124}]};
+  const columns=levelColumnsOf(table);
+  assert.ok(columns.includes('level_m'),`level_m offered: ${columns}`);
+  assert.ok(!columns.includes('site_id'),'the gauge’s identifier is not');
+});

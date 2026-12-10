@@ -223,6 +223,12 @@ dengue and New York ozone read satellite files with it.
 
 ## History
 
+### 2026-12-10 · Another raster from the Inspector (0.12.1)
+
+**Added:** **Add another raster** in the Inspector reads a raster beside those held, as a drop on the canvas does.
+Choosing on the raster's own list still replaces it. In the sea-level example one step reads the geoid at Manila's and
+Surigao's gauges, each from its own grid.
+
 ### 2026-12-09 · Several rasters at points (0.12.0)
 
 Reads points from several rasters in order, each point taking its value from the first that holds one there.

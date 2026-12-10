@@ -52,6 +52,12 @@ No worked example uses it today. The Old Naledi example did, until it was retire
 
 ## History
 
+### 2026-12-10 · The boundary of the study area connected (1.4.1)
+
+**Fixed:** connecting a different study area copies that area's boundary. The first one connected was kept: in the
+sea-level example, Surigao's ground was clipped with Manila's box, and the run stopped because they did not overlap. A
+level worked out by rules is now offered as the column holding the level.
+
 ### 2026-11-18 · The standard Inspector (1.2.0)
 
 Moved to the Inspector every touched widget takes (experiment 186): Name, Inputs, Settings with Configure…, Result.

@@ -23,6 +23,11 @@ shown in a local build is not a claim that it has been published.
   a match, not as a missing row (Relate 0.19.0).
 - **A column's unit carried to the rules.** Apply ruleset fills in the unit a table states for a number column, in
   place of asking for it again (Apply ruleset 0.22.2).
+- **Another raster from the Inspector.** Sample a raster and Contour lines have **Add another raster**, so a second
+  raster is read beside the first without a drop on the canvas (Sample a raster 0.12.1, Contour lines 0.3.1).
+- **Fixes found building the sea-level example's fifth workflow.** Clip raster takes the boundary of the study area
+  connected, not the first one (1.4.1). A level worked out by rules is offered as a column of levels (Contour lines
+  0.3.1, Clip raster 1.4.1). Relate brings a column the second table declares a number as a number (0.19.0).
 - **Every worked example checked out on the nightly WebKit check**, each at its pinned commit. Eight had no checkout
   there, and London was checked out at an old commit.
 

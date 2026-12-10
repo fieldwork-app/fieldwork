@@ -15,7 +15,9 @@ export function levelsFromColumn(table:DataTable,column:string):number[]{
  *  not one (2026-12-10): a tide gauge's PSMSL number identifies it, and counting it left two columns and no choice. */
 export function levelColumnsOf(table:DataTable):string[]{
   const file=sqlRowsOf(table);
-  const keys=new Set(table.keys||[]);
+  // A KEY IS NOT A LEVEL, such as a gauge's identifier, unless the table declares it numeric (2026-12-10): rules write a
+  // computed value as a key declared numeric with its unit, and a sea level worked out by rules is a level.
+  const keys=new Set((table.keys||[]).filter(k=>!(table.numericKeys&&k in table.numericKeys)));
   return file.columns.filter(c=>!keys.has(c)).filter(c=>{const filled=file.rows.map(r=>r[c]).filter(v=>v!==null&&v!==undefined&&String(v).trim()!=='');
     return filled.length>0&&filled.every(v=>Number.isFinite(Number(v)));});
 }

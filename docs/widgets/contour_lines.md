@@ -56,6 +56,14 @@ interval.
 
 ## History
 
+### 2026-12-10 · A computed level offered; another raster from the Inspector (0.3.1)
+
+**Fixed:** a level worked out by rules, such as the sea level at a tide gauge, is offered as the column of levels. Rules
+write it as a key column declared a number, and every key was left out. An identifier, such as a gauge's number, is
+still not offered.
+
+**Added:** **Add another raster** in the Inspector reads a raster beside those held, as a drop on the canvas does.
+
 ### 2026-12-10 · The area below each level (0.3.0)
 
 Gives the area below each level as polygons, in place of lines, chosen in Configure…. A declared key, such as a tide

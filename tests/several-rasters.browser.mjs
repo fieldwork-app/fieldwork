@@ -105,3 +105,21 @@ test('a second raster dropped on Contour lines is added; both are traced at a ta
   await expect(page.locator('#inspector')).toContainText('2 rasters were read in order, each point taking its value from the first that holds one there: 1 from raster 1, 1 from raster 2.');
   expect(errors).toEqual([]);
 });
+
+/** ANOTHER RASTER FROM THE INSPECTOR (2026-12-10). Only a drop on the canvas added a second raster; the raster's own list
+ *  replaces what it holds. The sea-level example's fifth workflow reads Manila's and Surigao's grids in one step, and is
+ *  built from the Inspector, as a person who cannot hit a small port builds it. */
+test('a second raster chosen under Add another raster in the Inspector is added beside the first, not swapped in',async({page})=>{
+  await page.goto('/');await page.waitForSelector('html[data-ready]');
+  await page.evaluate(f=>{localStorage.clear();localStorage.setItem('fieldwork-workflow-v1',JSON.stringify(f));},flow());
+  await page.goto('/');await page.waitForSelector('html[data-ready]');
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="contours"]').click();
+  const another=page.locator('#inspector #connect-another-raster');
+  await expect(another).toBeVisible();
+  await expect(page.locator('#inspector label[for="connect-another-raster"]')).toHaveText('Add another raster');
+  await another.selectOption('r31');
+  await expect.poll(async()=>(await stored(page)).edges.filter(e=>e.to==='contours'&&/^raster/.test(e.port)).map(e=>`${e.from}>${e.port}`).sort())
+    .toEqual(['r30>raster','r31>raster_2']);
+  expect((await stored(page)).nodes.find(n=>n.id==='contours').params.rasterCount).toBe(2);
+});

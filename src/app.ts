@@ -1473,6 +1473,7 @@ function connectOnCanvas(c:Connection){
 }
 function setConnection(w:Workflow,from:string|null,to:string,port:string){
   const target=w.nodes.find(n=>n.id===to);
+  const before=w.edges.find(e=>e.to===to&&e.port===port)?.from;
   // A GROUPED PORT (PORT_GROUPS) binds to the one of its ports the source fits, and replaces whatever else in the group was
   // connected: one raster or set of files, at one kind of place.
   if(target&&from&&PORT_GROUPS[target.type]){const source=w.nodes.find(n=>n.id===from);
@@ -1547,7 +1548,9 @@ function setConnection(w:Workflow,from:string|null,to:string,port:string){
   if(from&&target){const source=w.nodes.find(n=>n.id===from);
     if(source&&rulesetTakesRecords(target,port,outputOf(source)))followConnectedRecords(w,to,outputOf(source));}
   if(from)w.edges.push({id:`e-${Date.now()}`,from,to,port});
-  if(from&&port==='area'&&target?.type==='clip_raster'&&!target.params.cutline){
+  // A DIFFERENT STUDY AREA'S BOUNDARY IS COPIED (2026-12-10): a clip connected first to Manila's area and then to Surigao's
+  // kept Manila's, and its run stopped, "do not overlap".
+  if(from&&port==='area'&&target?.type==='clip_raster'&&(!target.params.cutline||(before!==undefined&&before!==from))){
     try{const {boundary,node}=previewArea(w,to),geometry=boundary.type==='MultiPolygon'&&boundary.coordinates.length===1?{type:'Polygon' as const,coordinates:boundary.coordinates[0]}:boundary;target.params.cutline={geometry:structuredClone(validateDrawnGeometry(geometry)),selectionMode:node.params.source==='drawn'?node.params.selectionMode:'polygon'};}catch{/* An unfinished or complex boundary remains linked until a supported cutline is applied. */}
   }
 }
@@ -2655,6 +2658,17 @@ function renderInspector(){
         +`<select id="connect-${esc(port)}" class="connect-port" data-connect-port="${esc(port)}"><option value="">${offers.length?'Not connected':'Nothing in this workflow can feed this yet'}</option>`
         +offers.map(x=>`<option value="${esc(x.id)}"${x.id===now?' selected':''}>${esc(nameOf(x.id))}</option>`).join('')+`</select>`;
     }).join('');
+  // ANOTHER RASTER FROM THE INSPECTOR (2026-12-10). Sample a raster and Contour lines read several rasters, but only a
+  // drop on the canvas added one: choosing on the raster's list replaces it. The sea-level example's fifth workflow reads
+  // Manila's and Surigao's grids in one step, and a person who cannot hit a small port could not. Chosen here, a raster
+  // is added beside those held, as a drop adds it.
+  if(readsSeveralRasters(n)&&incoming.some(e=>e.port==='raster')){
+    const held=new Set(incoming.map(e=>e.from));
+    const offers=workflow.nodes.filter(x=>x.id!==n.id&&!held.has(x.id)&&outputOf(x)==='raster');
+    if(offers.length)content+=`<label class="field-label" for="connect-another-raster">Add another raster</label>`
+      +`<select id="connect-another-raster" data-another-raster><option value="">Choose a raster to read as well</option>`
+      +offers.map(x=>`<option value="${esc(x.id)}">${esc(nameOf(x.id))}</option>`).join('')+`</select>`;
+  }
   content+=``+`<div class="inspector-actions"><button id="duplicate-node" class="button small">Duplicate</button><button id="delete-node" class="button small danger">Remove node</button></div>`
     // SAID WHERE THE BUTTON IS (the Inspector audit, 2026-12-04): Delete and Backspace removed a selected node, and only
     // a connection's panel said so. In the ordinary text colour: a hint in grey goes unread.
@@ -3030,6 +3044,8 @@ function renderInspector(){
   if(n.type==='network_input')networkInspector.wire(n,networkKit(),document);
   if(n.type==='point_input')pointInspector.wire(n,pointKit(),document);
   document.querySelectorAll<HTMLSelectElement>('[data-connect-port]').forEach(el=>el.onchange=()=>{const port=el.dataset.connectPort!;change(w=>setConnection(w,el.value||null,n.id,port));});
+  document.querySelector<HTMLSelectElement>('[data-another-raster]')?.addEventListener('change',e=>{const from=(e.currentTarget as HTMLSelectElement).value;
+    if(from)connectOnCanvas({source:from,target:n.id,sourceHandle:'out',targetHandle:'raster'} as Connection);});
   // Reading, not editing: these redraw the Inspector and touch nothing that is saved, so they
   // go through renderInspector rather than change().
   $('#inspector-content').querySelectorAll<HTMLButtonElement>('[data-records-view]').forEach(el=>

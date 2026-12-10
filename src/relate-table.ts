@@ -303,6 +303,9 @@ interface RelatePlan {
   matches?:Map<string,LinkMatch>; matchColumn?:string;
   /** Whether the column brought is the second table's value, and its unit. */
   bringsValue:boolean; bringsUnit?:string;
+  /** THE BROUGHT COLUMNS THE SECOND TABLE DECLARES NUMERIC, other than its value, each with its unit (2026-12-10): a
+   *  column the rules computed stays a number when brought. */
+  numericBrought?:Record<string,string>;
   lookup:Map<string,string>;
   /** THE MORE COLUMNS brought, and for each key the distinct rows it matched: the brought value with theirs. */
   also:string[]; rowsOf?:Map<string,{value:string;extra:Record<string,string>}[]>;
@@ -540,6 +543,8 @@ function planRelate(left:DataTable,right:DataTable,request:RelateRequest):Relate
   const each=rowsOf?new Map([...rowsOf].map(([k,list])=>[k,list.map(t=>t.value)])):all;
   return {on,keys,bring,as,normalisation,keyOf,lookup,also,...(rowsOf?{rowsOf}:{}),...(request.several==='each'?{lookupAll:each}:{}),fold,gaps,overlap,shares,...(matches?{matches,matchColumn}:{}),
     bringsValue,...(right.unit?{bringsUnit:right.unit}:{}),
+    ...(()=>{const n=Object.fromEntries([bring,...also].filter(c=>c!==right.valueField&&right.numericKeys&&c in right.numericKeys)
+      .map(c=>[c,right.numericKeys![c]!]));return Object.keys(n).length?{numericBrought:n}:{};})(),
     signature:gapSignature(gaps,normalisation),values,matched,left};
 }
 
@@ -577,8 +582,13 @@ function buildRows(plan:RelatePlan,label:string|undefined):DataTable {
   // (Hagelloch, experiment 200): a child nobody names as infector infected no one recorded, so a count brought from a
   // grouping by infector is 0 for them, not unknown. Typed and recorded as theirs, and the column stays a number.
   // KEPT WITH THE VALUE EMPTY (2026-12-10): the cell is empty, as a left join leaves it, and the column stays a number.
-  const numeric=plan.bringsValue&&(label===undefined||label===''||isNumberLabel(label))
-    ?{numericKeys:{...left.numericKeys,[as]:plan.bringsUnit??''}}:{};
+  // A COLUMN THE SECOND TABLE DECLARES NUMERIC, other than its value (2026-12-10), is brought as a number with its unit,
+  // on the same terms: the first column brought carries a kept row's category, the others nothing.
+  const numberLabel=label===undefined||label===''||isNumberLabel(label);
+  const brought=Object.entries(plan.numericBrought??{}).filter(([c])=>c!==plan.bring||numberLabel)
+    .map(([c,unit])=>[c===plan.bring?as:c,unit] as const);
+  const declared={...(plan.bringsValue&&numberLabel?{[as]:plan.bringsUnit??''}:{}),...Object.fromEntries(brought)};
+  const numeric=Object.keys(declared).length?{numericKeys:{...left.numericKeys,...declared}}:{};
   return {...left,...numeric,keys:[...left.keys,as,...also,...(matchColumn?[matchColumn]:[])],rows,rowCount:rows.length,
     missingValueCount:rows.filter(row=>row.value===null).length};
 }

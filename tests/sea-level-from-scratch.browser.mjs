@@ -24,10 +24,11 @@ test('sea-level rise at Manila’s health facilities, built by following the man
   const hot=readFileSync(new URL('fixtures/hotosm_phl_health_facilities_points_geojson.zip',import.meta.url));
   await page.route(/production-raw-data-api\/ISO3\/PHL\/health_facilities\/points\/hotosm_phl_health_facilities_points_geojson\.zip/,route=>
     route.fulfill({status:200,body:hot,headers:{'access-control-allow-origin':'*','content-type':'application/zip'}}));
-  // EGM2008 AT cdn.proj.org, answered from a cut of the real grid around Manila, by byte range as the CDN answers, so
-  // the test runs offline. The bundle the example publishes is exported with SEA_LEVEL_EXPORT against the real file.
+  // EGM2008 AT cdn.proj.org, answered from a cut of the real grid around Manila and Surigao (134 x 136 nodes, from PROJ's
+  // us_nga_egm08_25.tif; Manila's 24 x 24 nodes are those of tests/fixtures/egm08-manila-cut.tif), by byte range as the
+  // CDN answers, so the test runs offline. The bundle the example publishes is exported with SEA_LEVEL_EXPORT against the real file.
   if(!process.env.SEA_LEVEL_EXPORT){
-    const egm=readFileSync(new URL('fixtures/egm08-manila-cut.tif',import.meta.url));
+    const egm=readFileSync(new URL('fixtures/egm08-manila-surigao-cut.tif',import.meta.url));
     await page.route('https://cdn.proj.org/us_nga_egm08_25.tif',route=>{
       const cors={'access-control-allow-origin':'*','access-control-expose-headers':'content-range, content-length','accept-ranges':'bytes'};
       if(route.request().method()==='HEAD')return route.fulfill({status:200,headers:{...cors,'content-length':String(egm.length)}});
@@ -43,14 +44,17 @@ test('sea-level rise at Manila’s health facilities, built by following the man
   for(const [index,workflow] of manual.workflows.entries()){
     await performManual(page,workflow,{repo:REPO});
     await page.screenshot({path:`test-results/sea-level-${index+1}.png`});
+    // THE COUNT THE PYTHON CHECK MADE (research note, 2026-11-09; the shift corrected 2026-12-10): 16 facilities on
+    // ground below the projected sea level. Read straight after the third workflow, whose table it is: the workflows
+    // after it show their own results (2026-12-10, when the fourth and fifth were added).
+    if(index!==2)continue;
+    const filter=page.locator('#result-search');
+    await filter.fill('Reaches');
+    await page.waitForTimeout(500);
+    console.log('Reaches filter:',(await page.locator('main').first().innerText()).match(/\d+ of 194 rows/)?.[0]);
+    await expect(page.locator('main').first()).toContainText(/16 of 194 rows/,{timeout:15000});
+    await filter.fill('');
   }
-  // THE COUNT THE PYTHON CHECK MADE (research note, 2026-11-09): 16 facilities on ground below the projected sea level.
-  const filter=page.locator('#result-search');
-  await filter.fill('Reaches');
-  await page.waitForTimeout(500);
-  console.log('Reaches filter:',(await page.locator('main').first().innerText()).match(/\d+ of 194 rows/)?.[0]);
-  await expect(page.locator('main').first()).toContainText(/16 of 194 rows/,{timeout:15000});
-  await filter.fill('');
   await page.locator('[data-view="project"]').click();
   await page.locator('#storage-status').click();
   const block=page.locator('.project-view-block').filter({hasText:'Sea-level rise at Manila'}).first();

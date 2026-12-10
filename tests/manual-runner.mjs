@@ -100,7 +100,9 @@ export async function performManual(page,workflow,{timeout=120000,runTimeout=tim
       // Map and Point table keep their own lists: one per connected input, and one to add another, which binds to the
       // port the source's type belongs to (the Inspector audit, 2026-12-04, inspector-6).
       const adder=type==='map_output'?'#map-add-layer':type==='table_output'?'#table-add-input':undefined;
-      const list=await own.count()?own.first():page.locator(adder??`#connect-${group??step.connect.port}`);
+      // A RASTER BESIDE THOSE HELD (2026-12-10): raster_2 and on have no list until one is added, under Add another raster.
+      const another=/^raster_\d+$/.test(step.connect.port)&&!await page.locator(`#connect-${step.connect.port}`).count()?'#connect-another-raster':undefined;
+      const list=await own.count()?own.first():page.locator(another??adder??`#connect-${group??step.connect.port}`);
       await expect(list,{message:where}).toBeVisible();
       await list.selectOption(from);
       await expect.poll(async()=>(await saved(page)).edges.some(e=>e.from===from&&e.to===to&&e.port===step.connect.port),

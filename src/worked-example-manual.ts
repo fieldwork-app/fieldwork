@@ -100,6 +100,9 @@ export function stepSentence(step:ManualStep,types:Record<string,string>,title:(
   if('reuse' in step)return `Under ${bold('From this project',esc)} in the library, add the ${bold(title(step.reuse),esc)} `
     +`of “${esc(step.from)}”. It keeps that workflow's table and settings, so nothing is fetched or set up again.`;
   if('select' in step)return `Select ${node(step.select)} on the canvas.`;
+  // A SECOND RASTER (2026-12-10) has no input of its own until it is added, under Add another raster in the Inspector.
+  if('connect' in step&&/^raster_\d+$/.test(step.connect.port))return `Select ${node(step.connect.to)}, and under `
+    +`${bold('Add another raster',esc)} in the Inspector, choose ${node(step.connect.from)}: it is read beside the raster already held.`;
   if('connect' in step)return `Connect the output of ${node(step.connect.from)} to the <em>${esc(step.connect.port)}</em> `
     +`input of ${node(step.connect.to)}.`;
   if('click' in step)return sentence(`Press ${bold(step.label,esc)}.${step.opens?` The ${esc(step.opens)} ${surfaceKind(step.opens)} opens.`:''}`);
