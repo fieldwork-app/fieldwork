@@ -32,6 +32,55 @@ export function boxInside(box:Box,bounds:Box):boolean{
   return w<e&&s<n&&w>=W-1e-9&&e<=E+1e-9&&s>=S-1e-9&&n<=N+1e-9;
 }
 
+/** Whether a box meets the whole map's extent at all: an inset of a view reaching past the map's edge still shows the
+ *  map's part inside it (2026-12-10). */
+export function boxMeets(box:Box,bounds:Box):boolean{
+  const [w,s,e,n]=box,[W,S,E,N]=bounds;
+  return w<e&&s<n&&w<E&&e>W&&s<N&&n>S;
+}
+/** THE VIEW ON A MAP AS AN INSET'S BOX, kept as viewed, or a sentence saying why not (2026-12-10). It was clipped to the
+ *  map's extent, which moved its centre wherever the view reached past the map's edge: the practitioner's view centred
+ *  on Manila, the northern edge of what that map drew, became a box centred south of it. */
+export function insetBoxOf(view:Box,whole:Box):Box|string{
+  if(!boxMeets(view,whole))return 'This view is outside the map. Zoom to a part of it.';
+  if((view[2]-view[0])>=(whole[2]-whole[0])*0.9&&(view[3]-view[1])>=(whole[3]-whole[1])*0.9)
+    return 'This view shows nearly the whole map. Zoom in to the part to enlarge.';
+  return [...view] as Box;
+}
+/** WHAT A FOCUS INSET DRAWS: a square on the ground round the circle that holds the whole box, so the circular frame,
+ *  which shows the middle of its drawing, shows every corner of the view picked (2026-12-10). */
+export function focusBox(box:Box):Box{
+  const [w,s,e,n]=box,cx=(w+e)/2,cy=(s+n)/2,cos=Math.cos(cy*Math.PI/180);
+  const half=Math.hypot((e-w)*cos,n-s)/2;
+  return [cx-half/cos,cy-half,cx+half/cos,cy+half];
+}
+/** The ground an 850-wide drawing covers, centred on its box, for the tiles under it (2026-12-10). */
+export function drawnBounds(box:Box,height:number,scale:number):Box{
+  const cx=(box[0]+box[2])/2,cy=(box[1]+box[3])/2,cos=Math.cos(cy*Math.PI/180);
+  const dx=425/(scale*cos),dy=height/2/scale;
+  return [cx-dx,cy-dy,cx+dx,cy+dy];
+}
+
+type Area={type:'Polygon';coordinates:number[][][]}|{type:'MultiPolygon';coordinates:number[][][][]};
+/** THE CENTROID OF A STUDY AREA, weighted by area, holes taken out, in longitude and latitude (2026-12-10). */
+export function areaCentroid(area:Area):[number,number]{
+  const polygons=area.type==='Polygon'?[area.coordinates]:area.coordinates;
+  let a=0,x=0,y=0;
+  for(const rings of polygons)for(const ring of rings)for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+    const [x1,y1]=ring[j]!,[x2,y2]=ring[i]!,c=x1!*y2!-x2!*y1!;
+    a+=c;x+=(x1!+x2!)*c;y+=(y1!+y2!)*c;
+  }
+  if(Math.abs(a)<1e-15){const pts=polygons.flat(2);return [pts.reduce((t,p)=>t+p[0]!,0)/pts.length,pts.reduce((t,p)=>t+p[1]!,0)/pts.length];}
+  return [x/(3*a),y/(3*a)];
+}
+/** AN INSET CENTRED ON THE STUDY AREA (the practitioner, 2026-12-10: "The center of the inset can be the centroid of the
+ *  study area"): the box round its centroid that holds the whole area. */
+export function boxAroundArea(area:Area):Box{
+  const [cx,cy]=areaCentroid(area),pts=(area.type==='Polygon'?[area.coordinates]:area.coordinates).flat(2);
+  let dx=0,dy=0;for(const p of pts){dx=Math.max(dx,Math.abs(p[0]!-cx));dy=Math.max(dy,Math.abs(p[1]!-cy));}
+  return [cx-dx,cy-dy,cx+dx,cy+dy];
+}
+
 /** A length a reader can say: 1, 2 or 5 times a power of ten metres, the largest not over the target. */
 export function niceMetres(target:number):number{
   const power=10**Math.floor(Math.log10(Math.max(target,1)));
@@ -187,7 +236,9 @@ function composeFocus(whole:Drawing,part:Drawing,settings:InsetSettings,points:r
   features?:Features):{content:string;height:number;corner:Corner;moved:boolean}{
   const w=focusDiameter(settings,whole.height).diameter;
   const r=rectOf(settings.box,whole.project);
-  const ring={x:r.x+r.w/2,y:r.y+r.h/2,r:Math.max(Math.hypot(r.w,r.h)/2,9)};
+  // THE RING COVERS THE GROUND THE FRAME SHOWS (2026-12-10): the frame shows a circle as wide as the shorter side of
+  // the part's drawing; the ring was the box's own circle, larger or smaller by however the box was shaped.
+  const ring={x:r.x+r.w/2,y:r.y+r.h/2,r:Math.max(Math.min(850,part.height)/2*whole.scale/part.scale,9)};
   const avoid={x:ring.x-ring.r,y:ring.y-ring.r,w:2*ring.r,h:2*ring.r};
   let frame:Rect,corner:Corner,band=0,moved=false;
   if(features){

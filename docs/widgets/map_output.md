@@ -290,10 +290,12 @@ streets, not which building the marks are.
 
 ## An inset
 
-Where marks crowd each other at the scale of the whole map, enlarge a part of it beside the whole. On the interactive
-map in Results, zoom to the part and choose **Use this view as the inset**, on the map at its top left; or, for a map shown as a static figure,
-zoom the preview in **Configure…** and choose **Use the preview's view as the inset**. The view is kept as the inset's
-box. **Clear the inset** removes it.
+Where marks crowd each other at the scale of the whole map, enlarge a part of it beside the whole. In **Configure…**,
+**Centre the inset on the study area** centres it on the study area's centroid and holds the whole area. To enlarge
+another part, zoom the interactive map in Results and choose **Use this view as the inset**, on the map at its top left;
+or, for a map shown as a static figure, zoom the preview in **Configure…** and choose **Use the preview's view as the
+inset**. The view is kept as the inset's box, as it was on screen. **Clear the inset** removes it. The inset is drawn
+over the map's basemap.
 
 There are two kinds, each with its own shape, so a reader can tell them apart:
 
@@ -378,6 +380,12 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-10 · The inset where it was picked (0.61.0)
+
+An inset picked from a view reaching past the map's edge is now centred where the view was, not moved toward the map.
+A focus inset's two circles cover the same ground, and the inset carries the basemap. **Centre the inset on the study
+area** is new in **Configure…**.
 
 ### 2026-12-10 · Relief (0.60.0)
 

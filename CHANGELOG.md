@@ -5,6 +5,10 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.225.0 — In development
 
+- **The inset is where you picked it, over the basemap.** A view taken as the inset was cut to the map's extent, which
+  moved it off the part you had zoomed to; it is now kept as it was. A focus inset's circle on the map and its enlarged
+  circle now show the same ground, and the inset carries the map's basemap, which it never had. **Centre the inset on
+  the study area**, in **Configure…**, centres it on the study area's centroid (Map 0.61.0).
 - **Run answers at once on a large workflow.** Run copied and checked the whole workflow three times before its first
   step, and opening a saved workflow did it twice; each is now done once, and the page shows **Running…** before the
   first step. A run kept on the device no longer stores the workflow's data again. On the DRC street-networks example

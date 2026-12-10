@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-const {composeInset,boxInside,chooseCorner,niceMetres,outerTangents,focusDiameter,occupancy,placeFrame}=await import('../build/map-inset.js');
+const inset=await import('../build/map-inset.js');
+const {composeInset,boxInside,chooseCorner,niceMetres,outerTangents,focusDiameter,occupancy,placeFrame}=inset;
 const {staticBoundaryMap,staticMapFrame}=await import('../build/static-map.js');
 
 // Experiment 213: an enlarged part in a corner of the whole, or the whole small in a corner of the part.
@@ -146,4 +147,47 @@ test('a corner asked for is kept only if it is free; where nothing is free, a ba
   const crowded=occupancy({rings:[rectRing(20,20,810,560)],points:[]},600);
   const r=placeFrame(200,150,600,crowded,false,'ne',[425,300]);
   assert.ok(r.band>0);assert.equal(r.moved,true);assert.ok(r.frame.y>=600);
+});
+
+/** THE INSET WAS ALWAYS OFF (the practitioner, 2026-12-10, of the sea-level map: *"Regardless of how I preview the map,
+ *  the inset is always off"*). Three ways, each measured on the Manila facilities and the eight AR6 gauges. */
+test('the view taken as the inset keeps its centre where it reaches past the map\'s edge',()=>{
+  // Manila is the northern edge of what that map draws: a view centred on it reaches north of the map, and was cut
+  // there, so the box's centre moved south of where the practitioner had zoomed.
+  const whole=[117.2,5.0,126.5,14.68],view=[120.85,14.45,121.15,14.75];
+  const got=inset.insetBoxOf(view,whole);
+  assert.deepEqual(got,view);
+  assert.equal(typeof inset.insetBoxOf([100,0,101,1],whole),'string','a view outside the map is not an inset');
+  assert.equal(typeof inset.insetBoxOf([117,4.9,126.6,14.7],whole),'string','a view of nearly the whole map is not an inset');
+});
+test('the circle on the map covers the ground the focus circle shows',()=>{
+  for(const b of [box,[126.9,37.5,127.0,37.7],[126.5,37.5,127.5,37.6]]){
+    const part=drawing(inset.focusBox(b)),whole=drawing();
+    const r=composeInset(whole,part,{box:b},hospitals);
+    const ring=Number(/<circle data-inset-box [^>]*r="([\d.]+)"/.exec(r.content)[1]);
+    // In degrees of latitude: the ring's radius on the whole, and the radius the circular frame shows of the part.
+    const onMap=ring/whole.scale,shown=Math.min(850,part.height)/2/part.scale;
+    assert.ok(Math.abs(onMap-shown)/shown<0.01,`ring ${onMap.toFixed(4)}° against the inset's ${shown.toFixed(4)}°, box ${b}`);
+  }
+});
+test('the focus circle shows the whole of the view picked, corners included',()=>{
+  for(const b of [box,[126.9,37.5,127.0,37.7],[126.5,37.5,127.5,37.6]]){
+    const part=drawing(inset.focusBox(b)),radius=Math.min(850,part.height)/2;
+    for(const corner of [[b[0],b[1]],[b[0],b[3]],[b[2],b[1]],[b[2],b[3]]]){
+      const [x,y]=part.project(corner);
+      assert.ok(Math.hypot(x-425,y-part.height/2)<=radius+0.5,`corner ${corner} is ${Math.hypot(x-425,y-part.height/2).toFixed(1)} from the centre, the circle ${radius}`);
+    }
+  }
+});
+test('an inset centred on the study area: its centroid at the middle, the whole area inside',()=>{
+  // An L-shaped area: its centroid is not the middle of its extent, and an inset centred there would be off its mass.
+  const L={type:'Polygon',coordinates:[[[0,0],[4,0],[4,1],[1,1],[1,4],[0,4],[0,0]]]};
+  const [cx,cy]=inset.areaCentroid(L);
+  assert.ok(Math.abs(cx-9.5/7)<1e-9&&Math.abs(cy-9.5/7)<1e-9,`centroid ${cx},${cy}`);
+  const b=inset.boxAroundArea(L);
+  assert.ok(Math.abs((b[0]+b[2])/2-cx)<1e-9&&Math.abs((b[1]+b[3])/2-cy)<1e-9,'centred on the centroid');
+  assert.ok(b[0]<=0&&b[1]<=0&&b[2]>=4&&b[3]>=4,`holds the whole area: ${b}`);
+  // Several parts: weighted by their areas.
+  const two={type:'MultiPolygon',coordinates:[[[[0,0],[1,0],[1,1],[0,1],[0,0]]],[[[10,0],[13,0],[13,1],[10,1],[10,0]]]]};
+  assert.ok(Math.abs(inset.areaCentroid(two)[0]-(0.5*1+11.5*3)/4)<1e-9);
 });

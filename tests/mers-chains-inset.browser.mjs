@@ -228,4 +228,6 @@ test('Oswego over its basemap: the church still named, and no bare-map cues',asy
   await expect(svg.locator('image').first()).toBeAttached();
   await expect(svg.locator('[data-bare-note]')).toHaveCount(0);
   await expect(svg.locator('[data-basemap-credit]').first()).toContainText('OpenStreetMap');
+  // The locator's small frame over the same ground (2026-12-10, the practitioner: the inset had no basemap here too).
+  await expect(svg.locator('[data-inset-frame] [data-basemap] image').first()).toBeAttached({timeout:20000});
 });

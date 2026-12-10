@@ -121,7 +121,7 @@ import {planView,planMarkup,openPlanDialog,withPart,markedComplete,unmarked,type
 import {auditTarget,auditableTargets,openAuditDialog} from './notes-audit.js';
 import {publicationParts,GALLERY,mapImageVisual,galleryTakes,promptFor,PRODUCT_KINDS,isProductKind,layoutKey,defaultLayout,type ProductKind,type PublicationInput,type AttachableTable} from './publication.js';
 import {CHAIN_COLUMNS} from './transmission-chains.js';
-import {boxInside,composeInset,insetWidth,focusDiameter} from './map-inset.js';
+import {boxMeets,composeInset,insetWidth,focusDiameter,insetBoxOf,focusBox,drawnBounds} from './map-inset.js';
 import {notesPanel,openNoteDialog,noteKey} from './notes-ui.js';
 // THE WRITE-UP IS THE PROJECT'S. A run contributes its notes to a store the Notes tab reads
 // across every workflow of the project, rather than the tab reading the open run alone.
@@ -3801,6 +3801,14 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
     const project=frame.project as (c:[number,number])=>[number,number];
     svg.insertAdjacentHTML('beforeend',fewMarkNames(result.rows??[],project,esc,mapNode?.params.labelField)+(grounded?'':bareMapCues(project,frame.bounds)));
   };
+  // THE INSET'S OWN GROUND (2026-12-10, the practitioner: "the inset does not have a basemap"): the tiles were fetched for
+  // the large frame only, so the small one, drawn over its own ground colour, stood blank beside a map with streets. The
+  // same basemap, fetched for the ground the small drawing covers and drawn inside its frame, under its layers.
+  const groundInset=async(box:[number,number,number,number],frame:{height:number;scale:number;project:(c:Position)=>[number,number]})=>{
+    const nested=svg.querySelector<SVGSVGElement>('svg[data-inset-frame]');
+    if(nested)await drawStaticBasemap(result,nested,{bounds:drawnBounds(box,frame.height,frame.scale),project:frame.project},
+      {workflow:o.offPage?.workflow??workflow,hidden});
+  };
   // GRID CELLS IN PANELS (Map's manual, History: panels): the static figure, every panel on one scale. FIRST, because the panels carry
   // the areas they are drawn within as polygons too, and the polygon branch drew those alone: Botswana's districts and
   // no cells in Notes (2026-11-14).
@@ -3837,6 +3845,7 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
     // whole, and the marks, the link lines and the ground all have to be placed in that same frame or they describe
     // a different map from the one drawn. Set by the composition below and read where those three are drawn.
     let composedMain:ReturnType<typeof polygonFrame>|null=null;
+    let insetGround:{box:[number,number,number,number];frame:{height:number;scale:number;project:(c:Position)=>[number,number]}}|undefined;
     if(banded){svg.setAttribute('viewBox','0 0 850 650');svg.innerHTML=catchmentPlot(result.polygons,esc,result.contextPoints);}
     // PANELS SIDE BY SIDE, on one scale (Map's manual, History: panels): each panel its own frame, so no single basemap or point overlay
     // projects onto the figure; those are drawn on one map only.
@@ -3852,20 +3861,23 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
       // polygon layers -- which is the same trap the too-small-layer note fell into earlier the same day.
       const insetOn=mapNode?.params.inset;
       const whole=polygonFrame(result.polygons,wiredArea,undefined,drawnLines);
-      if(insetOn&&whole&&boxInside(insetOn.box,whole.bounds)){
-        const part=polygonFrame(result.polygons,wiredArea,insetOn.box,drawnLines)!;
+      if(insetOn&&whole&&boxMeets(insetOn.box,whole.bounds)){
         const locator=insetOn.arrange==='locator';
+        // A FOCUS draws the square round the view's circle, so the circular frame holds the whole view (2026-12-10).
+        const partBox=locator?insetOn.box:focusBox(insetOn.box);
+        const part=polygonFrame(result.polygons,wiredArea,partBox,drawnLines)!;
         const shrink=850/(locator?insetWidth(insetOn):focusDiameter(insetOn,whole.height).diameter);
         const drawing=(content:string,f:{height:number;scale:number;project:(c:Position)=>[number,number]})=>
           ({content,height:f.height,project:f.project as (c:[number,number])=>[number,number],scale:f.scale});
         const composed=composeInset(
           drawing(polygonSvg(result.polygons,esc,wiredArea,{markScale:locator?shrink:1,withKey:!locator,lines:drawnLines,lineArrows,borders:mapNode?.params.areaBorders}),whole),
-          drawing(polygonSvg(result.polygons,esc,wiredArea,{box:insetOn.box,markScale:locator?1:shrink,withKey:locator,lines:drawnLines,lineArrows,borders:mapNode?.params.areaBorders}),part),
+          drawing(polygonSvg(result.polygons,esc,wiredArea,{box:partBox,markScale:locator?1:shrink,withKey:locator,lines:drawnLines,lineArrows,borders:mapNode?.params.areaBorders}),part),
           insetOn,
           rows.filter(r=>r.coordinates).map(r=>r.coordinates as [number,number]),{},
           insetFeatures(result.boundary as Boundary|undefined,rows,(locator?part:whole).project as (c:[number,number])=>[number,number]));
         svg.innerHTML=composed.content;
         composedMain=locator?part:whole;
+        insetGround={box:locator?whole.bounds:partBox,frame:locator?whole:part};
       }
       else svg.innerHTML=polygonSvg(result.polygons,esc,wiredArea,{lines:drawnLines,lineArrows,borders:mapNode?.params.areaBorders});
       applyFrame(svg,svg.innerHTML);
@@ -3893,6 +3905,7 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
          ...(o.selected?{focusId:rows.find(r=>`result:${r.id}`===o.selected)?.id}:{}),
          label:row=>[row.excluded?'Excluded':row.relation,row.layerLabel].filter(Boolean).join(' \u00b7 ')}));
     svg.querySelectorAll<SVGElement>('[data-line-layer]').forEach(el=>{el.style.display=hidden.has(el.dataset.lineLayer!)?'none':'';});
+    if(insetGround)await groundInset(insetGround.box,insetGround.frame);
     if(polygonGround)await ground({bounds:polygonGround.bounds,project:c=>polygonGround.project(c) as [number,number]});
     return true;
   }
@@ -3927,15 +3940,17 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
     const inset=mapNode?.params.inset,labels=mapNode?.params.labelField||{};
     const wholeFrame=staticMapFrame(result);
     // AN INSET OR A LOCATOR (Map's manual, History: the inset), where its box lies inside the map: the same layers drawn twice, composed.
-    if(inset&&boxInside(inset.box,wholeFrame.bounds)){
-      const partFrame=staticMapFrame(result,inset.box);
+    if(inset&&boxMeets(inset.box,wholeFrame.bounds)){
+      // A FOCUS draws the square round the view's circle, so the circular frame holds the whole view (2026-12-10).
+      const partBox=inset.arrange==='locator'?inset.box:focusBox(inset.box);
+      const partFrame=staticMapFrame(result,partBox);
       const drawing=(content:string,f:typeof wholeFrame)=>({content,height:f.height,project:f.project as (c:[number,number])=>[number,number],scale:f.scale});
       // THE SMALL FRAME'S MARKS KEEP THEIR SIZE ON THE PAGE: drawn larger by as much as the frame is shrunk.
       const locator=inset.arrange==='locator';
       // As wide as it is drawn: a focus circle may be held under the width chosen by the limit.
       const shrink=850/(locator?insetWidth(inset):focusDiameter(inset,wholeFrame.height).diameter);
       const composed=composeInset(drawing(staticBoundaryMap(result,o.selected??null,esc,statusLabel,labels,undefined,locator?shrink:1,mapNode?.params.lineArrows),wholeFrame),
-        drawing(staticBoundaryMap(result,o.selected??null,esc,statusLabel,labels,inset.box,locator?1:shrink,mapNode?.params.lineArrows),partFrame),inset,
+        drawing(staticBoundaryMap(result,o.selected??null,esc,statusLabel,labels,partBox,locator?1:shrink,mapNode?.params.lineArrows),partFrame),inset,
         result.rows.filter(r=>r.coordinates).map(r=>r.coordinates as [number,number]),
         insetNames(own.nodes.find(x=>x.id===own.edges.find(e=>e.to===mapNode?.id&&e.port==='area')?.from)?.params as AreaParams|undefined,inset.box,
           result.boundary as Boundary|undefined),
@@ -3944,6 +3959,7 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
       svg.innerHTML=composed.content;
       applyFrame(svg,svg.innerHTML);
       svg.querySelectorAll<SVGElement>('[data-place]').forEach(el=>{el.style.display=hidden.has(el.dataset.layer!)?'none':'';});
+      await groundInset(locator?wholeFrame.bounds:partBox,locator?wholeFrame:partFrame);
       await ground(inset.arrange==='locator'?partFrame:wholeFrame);
       return true;
     }
@@ -3965,12 +3981,8 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
  *  figure can draw one, a map over its study area. */
 /** The view on a Leaflet map as an inset's box: clipped to the whole map's extent, or a sentence saying why not. */
 function insetBoxFrom(map:import('leaflet').Map,shown:Output):[number,number,number,number]|string{
-  const b=map.getBounds(),whole=staticMapFrame(shown).bounds;
-  const clipped:[number,number,number,number]=[Math.max(b.getWest(),whole[0]),Math.max(b.getSouth(),whole[1]),Math.min(b.getEast(),whole[2]),Math.min(b.getNorth(),whole[3])];
-  if(!boxInside(clipped,whole))return 'This view is outside the map. Zoom to a part of it.';
-  if((clipped[2]-clipped[0])>=(whole[2]-whole[0])*0.9&&(clipped[3]-clipped[1])>=(whole[3]-whole[1])*0.9)
-    return 'This view shows nearly the whole map. Zoom in to the part to enlarge.';
-  return clipped;
+  const b=map.getBounds();
+  return insetBoxOf([b.getWest(),b.getSouth(),b.getEast(),b.getNorth()],staticMapFrame(shown).bounds);
 }
 function insetPicker(mapNode:WorkflowNode<'map_output'>|undefined,shown:Output,map:import('leaflet').Map){
   // WHERE THE STATIC FIGURE CAN DRAW ONE. Polygons left this list on 2026-11-23: the polygon renderer composes an

@@ -16,7 +16,8 @@ import {densityImage} from './raster-image.js';
 import {rasterMapPlan} from './raster-map-plan.js';
 import type {DrawnDensity,PanelScale} from './raster-panels.js';
 import {basemapAvailable,basemapOf} from './basemaps.js';
-import {FOCUS_LIMIT,type Corner} from './map-inset.js';
+import {FOCUS_LIMIT,boxAroundArea,insetBoxOf,type Box,type Corner} from './map-inset.js';
+import {staticMapFrame} from './static-map.js';
 import {isRasterPort} from './raster-panels.js';
 import {isPolygonPort} from './polygon-layers.js';
 import {isPointPort,MAX_POINT_LAYERS,LABEL_CEILING} from './point-layers.js';
@@ -192,6 +193,16 @@ export function openMapConfig(nodeId:string){
         const picked=ctx.insetBoxFrom(previewMap,drawnNow);
         if(typeof picked==='string')note=picked;else{note='';draft.inset={...(draft.inset??{}),box:picked};}
         redraw();});
+      // THE INSET CENTRED ON THE STUDY AREA (the practitioner, 2026-12-10: "The center of the inset can be the centroid of the
+      // study area"): its centroid at the middle, the whole area inside. Any map with a study area, nothing to zoom.
+      root.querySelector('[data-inset-from-area]')?.addEventListener('click',()=>{
+        const drawnNow=ctx.result()?.outputs.find(o=>o.nodeId===nodeId),area=drawnNow?.boundary;
+        if(!area||(area.type!=='Polygon'&&area.type!=='MultiPolygon')){note='Run the workflow with a study area connected to centre the inset on it.';redraw();return;}
+        const picked=insetBoxOf(boxAroundArea(area as Parameters<typeof boxAroundArea>[0]),staticMapFrame(drawnNow).bounds as Box);
+        if(typeof picked==='string')note=picked==='This view shows nearly the whole map. Zoom in to the part to enlarge.'
+          ?'The study area is nearly the whole map, so an inset of it would repeat the map.':picked;
+        else{note='';draft.inset={...(draft.inset??{}),box:picked};}
+        redraw();});
       // THE INSET (Map's manual, History: the inset): its box is kept; which frame is large, the corner and the width are chosen here.
       on('[data-map-area]',el=>{const area=el.dataset.mapArea!,out=new Set(draft.leftOutAreas??[]);
         if(el.checked)out.delete(area);else out.add(area);
@@ -318,8 +329,9 @@ const drawnPolygonLayers=(nodeId:string):string[]=>{
 /** AN INSET (Map's manual, History: the inset): picked on the interactive map in Results; here, which frame is large, where it goes, how big. */
 function mapInsetSection(n:WorkflowNode<'map_output'>):string{
   const i=n.params.inset;
-  const pick=`<button class="button small" type="button" data-inset-from-preview>Use the preview\u2019s view as the inset</button>`;
-  if(!i)return `<span class="inspector-section">Inset</span><p class="muted">No inset. Zoom the preview below, or the interactive `
+  const pick=`<div class="inspector-actions"><button class="button small" type="button" data-inset-from-area>Centre the inset on the study area</button>`
+    +`<button class="button small" type="button" data-inset-from-preview>Use the preview\u2019s view as the inset</button></div>`;
+  if(!i)return `<span class="inspector-section">Inset</span><p class="muted">No inset. Centre one on the study area, or zoom the preview below, or the interactive `
     +`map in Results, to the part to enlarge, and use that view as the inset.</p>`+pick;
   const opt=(v:string,label:string,at:string)=>`<option value="${v}" ${v===at?'selected':''}>${label}</option>`;
   return `<span class="inspector-section">Inset</span>`
