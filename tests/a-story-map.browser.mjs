@@ -109,7 +109,9 @@ test('the two journeys as a story map: seven sections, each leg played to its en
   await expect(page.locator('html[data-ready="true"]')).toHaveCount(1,{timeout:30000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('#workflow-select').selectOption(await legs.getAttribute('value'));
-  await page.locator('#run-button').click();
+  // THE CLICK RETURNS WHEN THE RUN HAS STARTED, and starting it after a reload prepares Uganda's 43,107-vertex outline
+  // first. Under a full gate that took more than the default 15 s twice (2026-12-10), the button already "Running…".
+  await page.locator('#run-button').click({timeout:60000});
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:300000});
   await openStory();
   await expect(view.locator('.story-section h2').nth(1)).toHaveText('Case one: chartered flight, Arua to Entebbe');
