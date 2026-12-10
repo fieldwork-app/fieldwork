@@ -210,7 +210,35 @@ export async function runClipRaster(ctx:StepContext<'clip_raster'>):Promise<unkn
   let value:unknown;
   if(inputs.raster?.asset?.streamed)throw new Error('This raster is too large to keep whole, so it is streamed, and a clip of it '
     +'would be as large. Connect it to Sample a raster instead, which reads it over areas or at points.');
-  const grid=clipRaster(inputs.raster,node.params.cutline?.geometry||inputs.area.boundary,node.params);value=grid;receipts.push(rasterReceipt(node,grid,inputs.area,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='raster')!.from));return value;
+  const below=node.params.below;
+  // THE LEVEL, FIRST (2026-12-10): read before any cell is touched, so a table that gives none stops the step at once.
+  let level:{value:number;column?:string;table?:string}|undefined;
+  if(below){
+    const levelEdge=workflow.edges.find(e=>e.to===node.id&&e.port==='levels');
+    const held=(inputs as unknown as {levels?:import('./data-table.js').DataTable}).levels;
+    if(levelEdge&&held){
+      const {levelsFromColumn,levelColumnFor}=await import('./contour-levels.js');
+      const column=levelColumnFor(held,below.levelColumn);
+      const name=`“${workflow.nodes.find(n=>n.id===levelEdge.from)?.params.label||levelEdge.from}”`;
+      if(!column)throw new Error(`Choose the column of ${name} that holds the level, in Clip raster’s Configure…`);
+      const found=levelsFromColumn(held,column);
+      if(!found.length)throw new Error(`“${column}” of ${name} holds no number, so there is no level to keep the cells below.`);
+      if(held.rows.length>1)throw new Error(`Clip raster keeps the cells below one level, and ${name} has ${held.rows.length} rows. Choose one with Select rows first.`);
+      level={value:found[0]!,column,table:name};
+    }else if(typeof below.level==='number'&&Number.isFinite(below.level))level={value:below.level};
+    else throw new Error('Give the level to keep the cells below: type it in Configure…, or connect a table of levels.');
+  }
+  const clipped=clipRaster(inputs.raster,node.params.cutline?.geometry||inputs.area.boundary,node.params);
+  let grid=clipped;
+  if(level){
+    // A CELL AT THE LEVEL IS NOT BELOW IT, as Contour lines counts a cell at the level as above.
+    const values=clipped.values instanceof Float64Array?new Float64Array(clipped.values.length):new Float32Array(clipped.values.length);
+    let kept=0,valid=0;
+    for(let i=0;i<values.length;i++){const v=clipped.values[i]!;if(!Number.isFinite(v)){values[i]=NaN;continue;}valid++;
+      if(v<level.value){values[i]=v;kept++;}else values[i]=NaN;}
+    grid={...clipped,values,below:{level:level.value,kept,valid,...(level.column?{column:level.column}:{})}} as typeof clipped;
+  }
+  value=grid;receipts.push(rasterReceipt(node,grid,inputs.area,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='raster')!.from,level));return value;
 }
 
 // A DECLARATION RUNS BY BEING TRUE. There is nothing to compute, so the step emits the

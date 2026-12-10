@@ -11,10 +11,12 @@ export function levelsFromColumn(table:DataTable,column:string):number[]{
   return [...new Set(numbers)].sort((a,b)=>a-b);
 }
 
-/** The columns of a table that hold a number in every filled cell, offered as the column of levels. */
+/** The columns of a table that hold a number in every filled cell, offered as the column of levels. A declared key is
+ *  not one (2026-12-10): a tide gauge's PSMSL number identifies it, and counting it left two columns and no choice. */
 export function levelColumnsOf(table:DataTable):string[]{
   const file=sqlRowsOf(table);
-  return file.columns.filter(c=>{const filled=file.rows.map(r=>r[c]).filter(v=>v!==null&&v!==undefined&&String(v).trim()!=='');
+  const keys=new Set(table.keys||[]);
+  return file.columns.filter(c=>!keys.has(c)).filter(c=>{const filled=file.rows.map(r=>r[c]).filter(v=>v!==null&&v!==undefined&&String(v).trim()!=='');
     return filled.length>0&&filled.every(v=>Number.isFinite(Number(v)));});
 }
 

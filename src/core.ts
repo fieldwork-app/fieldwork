@@ -261,7 +261,7 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
     inputs:[['points','points'],['areas','polygons'],['area','area'],['raster','raster'],['files','satellite-files']],output:'points'},
   // A RASTER'S LEVELS AS LINES (experiment 250): marching squares over the cell centres, each line carrying its height.
   contour_lines:{title:'Contour lines',group:'Spatial operations',icon:'≋',color:'teal',description:'Lines joining cells of equal value in a raster, such as heights on an elevation model, at a stated interval or at the levels a table gives',inputs:[['raster','raster'],['levels','table']],output:'lines'},
-  clip_raster:{title:'Clip raster',group:'Spatial operations',icon:'✂',color:'teal',description:'Mask raster cells with a clipping boundary',inputs:[['area','area'],['raster','raster']],output:'raster'},
+  clip_raster:{title:'Clip raster',group:'Spatial operations',icon:'✂',color:'teal',description:'Mask raster cells with a clipping boundary, and keep only those below a level where one is given',inputs:[['area','area'],['raster','raster'],['levels','table']],output:'raster'},
   // TRAVEL TIME OVER GROUND (experiment 231), for where the streets are not the way people move: a friction surface
   // states what crossing a metre of each cell costs, and the walk accumulates that cost cell to cell.
   // A COLUMN'S TERMS LINKED TO WIKIDATA (experiment 232). Semantic reasoning, beside Apply ruleset: attaching an
@@ -525,6 +525,8 @@ export function requiredInputs(node:WorkflowNode):[string,PortType][]{
   if(node.type==='sample_raster')return all.filter(([port])=>port===(node.params.source==='satellite-files'?'files':'raster'));
   // THE FIRST RASTER: a table of levels is a choice, and the rasters after the first are added as they are connected.
   if(node.type==='contour_lines')return all.filter(([port])=>port==='raster');
+  // A TABLE OF LEVELS IS A CHOICE on Clip raster too (2026-12-10): connected, the cells below its level are kept.
+  if(node.type==='clip_raster')return all.filter(([port])=>port!=='levels');
   // POINTS, LINES OR POLYGONS: the step buffers whichever is connected, so none is required on its own and the run
   // says so when nothing is. The same shape as the sampler above.
   if(node.type==='buffer_point')return [];
@@ -1097,6 +1099,9 @@ export function validateWorkflow(raw:unknown):Workflow {
       if(n.params.colorByCategory!==undefined&&typeof n.params.colorByCategory!=='boolean')throw new Error('Chart legend setting must be true or false.');
     }
     if(n.type==='clip_raster'&&n.params.cutline!==undefined){if(!n.params.cutline||!['bbox','polygon'].includes(n.params.cutline.selectionMode))throw new Error('Invalid clip boundary settings.');validateDrawnGeometry(n.params.cutline.geometry);}
+    if(n.type==='clip_raster'&&n.params.below!==undefined){const b=n.params.below as {level?:unknown;levelColumn?:unknown};
+      if(typeof b!=='object'||b===null||(b.level!==undefined&&!(typeof b.level==='number'&&Number.isFinite(b.level)))||(b.levelColumn!==undefined&&typeof b.levelColumn!=='string'))
+        throw new Error('Clip raster keeps the cells below a level: a number, or a column of the table of levels.');}
     if(n.type==='raster_input'||n.type==='clip_raster'){if(typeof n.params.label!=='string'||!n.params.label.trim()||n.params.label.length>60)throw new Error('Raster node names require 1-60 characters.');if(n.type==='raster_input'&&n.params.asset)validateRasterAsset(n.params.asset);if(n.type==='clip_raster'){if(!n.params.method)throw new Error('Choose a raster mask method.');validateClipOptions(n.params);}}
     if(n.type==='appraise_works'){
       if(n.params.includedOnly!==undefined&&typeof n.params.includedOnly!=='boolean')throw new Error('Included only is yes or no.');

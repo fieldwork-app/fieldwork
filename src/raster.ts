@@ -74,7 +74,9 @@ function fillValues(out:RasterValues,raw:ArrayLike<number>,at:number,metadata:Pi
 export function rasterValues(raw:ArrayLike<number>,metadata:Pick<RasterMetadata,'noData'|'bytesPerPixel'|'sampleFormat'|'bits'>):RasterValues{
   const out=emptyValues(raw.length,metadata);fillValues(out,raw,0,metadata);return out;
 }
-export interface RasterGrid {metadata:RasterMetadata;values:RasterValues;asset:RasterAsset;boundary?:Boundary;mask?:{method:RasterMaskMethod;marginPixels?:number;inside:number;valid:number;outside:number}}
+export interface RasterGrid {metadata:RasterMetadata;values:RasterValues;asset:RasterAsset;boundary?:Boundary;mask?:{method:RasterMaskMethod;marginPixels?:number;inside:number;valid:number;outside:number};
+  /** Clip raster's cells below a level (2026-12-10): the level, the cells kept, of those with a value inside the boundary. */
+  below?:{level:number;kept:number;valid:number;column?:string}}
 function check(value:unknown,message:string):asserts value{if(!value)throw new Error(message);}
 export async function inspectRaster(blob:RasterSource):Promise<RasterMetadata>{
   // FIELDWORK'S OWN CHECKS, ON THE HEADER, before terrio reads a cell (experiment 221).

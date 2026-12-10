@@ -5,6 +5,7 @@ import type {Boundary,Position,Workflow,WorkflowNode} from './types.js';
 import {escapeHtml} from './html-escape.js';
 import {type OwnInspector,type StepKit} from './inspector-kit.js';
 import {geometryBounds} from './study-area.js';
+import {levelColumnFor,levelColumnsOf} from './contour-levels.js';
 import type {RasterAsset,RasterGrid,RasterMetadata} from './raster.js';
 import {rasterImage,rasterImageFactor,scaleKeySvg,scaleWords} from './raster-image.js';
 export {rasterImage} from './raster-image.js';
@@ -262,11 +263,22 @@ export function rasterSvg(grid:RasterGrid,overlay='',shade?:import('./raster-pan
 }
 export function downloadRaster(grid:RasterGrid):void{const url=URL.createObjectURL(new Blob([encodeRaster(grid)],{type:'image/tiff'})),link=document.createElement('a');link.href=url;link.download=grid.mask?'fieldwork-clipped.tif':'fieldwork-raster-window.tif';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 
-export function clipSentence(n:WorkflowNode<'clip_raster'>):string{
+export function clipSentence(n:WorkflowNode<'clip_raster'>,table?:string,column?:string):string{
   const p=n.params,margin=p.marginPixels||0;
+  // ONLY THE CELLS BELOW A LEVEL (2026-12-10): a typed level, or the one row of a connected table's column.
+  const reads=p.below?.levelColumn?.trim()||column?.trim();
+  const below=table?(reads?` Of those, only the cells below the level in “${reads}” of ${table} keep their value.`
+      :` Of those, only the cells below a level of ${table} keep their value; choose its column in Configure…`)
+    :typeof p.below?.level==='number'?` Of those, only the cells below ${p.below.level}, in the raster’s own unit, keep their value.`:'';
   return `Keeps the cells ${p.method==='all-touched'?'the boundary touches':'whose centre is inside the boundary'}`
     +(margin?`, and ${margin} cell${margin===1?'':'s'} beyond it`:'')+', at the raster\u2019s own resolution; cells outside become no data. '
-    +(p.cutline?'The boundary is its own, saved here: changing the study area does not change it.':'The boundary is the connected study area\u2019s.');
+    +(p.cutline?'The boundary is its own, saved here: changing the study area does not change it.':'The boundary is the connected study area\u2019s.')+below;
+}
+
+/** The step feeding Clip raster's levels port, by name, where one is connected. */
+function clipLevelTable(kit:RasterKit,nodeId:string):string|undefined{
+  const w=kit.workflow(),e=w.edges.find(x=>x.to===nodeId&&x.port==='levels'),from=e&&w.nodes.find(x=>x.id===e.from);
+  return from?`“${from.params.label||kit.title(from.type)}”`:undefined;
 }
 
 /** CLIP RASTER'S CONFIGURATION DIALOG (experiment 186): which cells are kept, the margin, and whose boundary. */
@@ -274,12 +286,17 @@ function openClipConfig(kit:RasterKit,nodeId:string){
   const esc=kit.esc,found=kit.workflow().nodes.find(x=>x.id===nodeId);
   if(found?.type!=='clip_raster')return;
   const node=found;
-  type Draft={method:'all-touched'|'cell-center';marginPixels:number;studyArea:boolean};
+  type Draft={method:'all-touched'|'cell-center';marginPixels:number;studyArea:boolean;belowOn:boolean;level:string;levelColumn:string};
   const valid=(m:number)=>Number.isFinite(m)&&m>=0&&m<=1;
+  const table=clipLevelTable(kit,nodeId),held=kit.tableOn(nodeId,'levels'),columns=held?levelColumnsOf(held):[];
+  const belowOf=(d:Draft):{level?:number;levelColumn?:string}|undefined=>table?{...(d.levelColumn.trim()?{levelColumn:d.levelColumn.trim()}:{})}
+    :d.belowOn?{level:Number(d.level)}:undefined;
   openConfigDialog<Draft>({
     id:'clip-config',widget:'Clip raster',step:node.params.label||kit.title('clip_raster'),
-    draft:{method:node.params.method,marginPixels:node.params.marginPixels||0,studyArea:!node.params.cutline},
+    draft:{method:node.params.method,marginPixels:node.params.marginPixels||0,studyArea:!node.params.cutline,
+      belowOn:typeof node.params.below?.level==='number',level:typeof node.params.below?.level==='number'?String(node.params.below.level):'',levelColumn:node.params.below?.levelColumn??''},
     sections:draft=>({...(valid(draft.marginPixels)?{}:{blocked:true,message:{tone:'refusal' as const,text:'The margin is a number of cells from 0 to 1.'}}),
+      ...(!table&&draft.belowOn&&!(draft.level.trim()!==''&&Number.isFinite(Number(draft.level)))?{blocked:true,message:{tone:'refusal' as const,text:'The level is a number, in the raster\u2019s own unit.'}}:{}),
       settings:`<div class="field"><label class="field-label" for="clip-method">Keep a cell when</label><select id="clip-method">`
         +`<option value="all-touched"${draft.method==='all-touched'?' selected':''}>the boundary covers any part of it (all touched)</option>`
         +`<option value="cell-center"${draft.method==='cell-center'?' selected':''}>its centre is inside the boundary</option></select>`
@@ -290,15 +307,28 @@ function openClipConfig(kit:RasterKit,nodeId:string){
         +(node.params.cutline?`<div class="field"><span class="field-label">Boundary</span><p class="description">Its own, drawn on the map: `
           +geometryBounds(node.params.cutline.geometry).map((v,i)=>`${['west','south','east','north'][i]} ${v.toFixed(4)}\u00b0`).join(', ')+'.</p>'
           +`<label class="check"><input type="checkbox" id="reset-clip-boundary"${draft.studyArea?' checked':''}> Use the study area\u2019s boundary instead</label></div>`
-          :'<div class="field"><span class="field-label">Boundary</span><p class="description">The connected study area\u2019s. Draw the boundary on the map to give this step its own.</p></div>'),
-      preview:`<p class="muted">${esc(clipSentence({...node,params:{...node.params,method:draft.method,marginPixels:draft.marginPixels,...(draft.studyArea?{cutline:undefined}:{})}}))}</p>`}),
+          :'<div class="field"><span class="field-label">Boundary</span><p class="description">The connected study area\u2019s. Draw the boundary on the map to give this step its own.</p></div>')
+        +(table?`<div class="field"><label class="field-label" for="clip-level-column">Keep only the cells below the level in ${esc(table)}: its column</label>`
+          +(columns.length?`<select id="clip-level-column"><option value="">Choose a column</option>`
+            +columns.map(c=>`<option value="${esc(c)}" ${c===draft.levelColumn?'selected':''}>${esc(c)}</option>`).join('')+'</select>'
+            :`<input id="clip-level-column" value="${esc(draft.levelColumn)}" placeholder="The column\u2019s name, as the table spells it">`
+              +'<small>Run the workflow to choose from the table\u2019s columns of numbers.</small>')
+          +'<small>The table gives one level: choose its row with Select rows before this step.</small></div>'
+          :`<div class="field"><label class="check"><input type="checkbox" id="clip-below-on"${draft.belowOn?' checked':''}> Keep only the cells below a level</label>`
+          +(draft.belowOn?`<label class="field-label" for="clip-level">The level, in the raster\u2019s own unit</label><input id="clip-level" type="number" step="any" value="${esc(draft.level)}">`:'')
+          +'<small>Or connect a table of levels to the levels port.</small></div>'),
+      preview:`<p class="muted">${esc(clipSentence({...node,params:{...node.params,method:draft.method,marginPixels:draft.marginPixels,below:belowOf(draft),...(draft.studyArea?{cutline:undefined}:{})}},table,held?levelColumnFor(held,draft.levelColumn):undefined))}</p>`}),
     wire:(root,draft,redraw)=>{
       root.querySelector<HTMLSelectElement>('#clip-method')?.addEventListener('change',e=>{draft.method=(e.target as HTMLSelectElement).value as Draft['method'];redraw();});
       root.querySelector<HTMLInputElement>('#clip-margin')?.addEventListener('change',e=>{const v=(e.target as HTMLInputElement).value;draft.marginPixels=v===''?NaN:Number(v);redraw();});
+      root.querySelector<HTMLInputElement>('#clip-below-on')?.addEventListener('change',e=>{draft.belowOn=(e.target as HTMLInputElement).checked;redraw();});
+      root.querySelector<HTMLInputElement>('#clip-level')?.addEventListener('change',e=>{draft.level=(e.target as HTMLInputElement).value;redraw();});
+      root.querySelector<HTMLInputElement|HTMLSelectElement>('#clip-level-column')?.addEventListener('change',e=>{draft.levelColumn=(e.target as HTMLInputElement).value;redraw();});
       root.querySelector<HTMLInputElement>('#reset-clip-boundary')?.addEventListener('change',e=>{draft.studyArea=(e.target as HTMLInputElement).checked;redraw();});
     },
     apply:draft=>kit.keepChange(w=>{const t=w.nodes.find(x=>x.id===nodeId);if(t?.type!=='clip_raster')return;t.params.method=draft.method;t.params.marginPixels=draft.marginPixels;
-      if(draft.studyArea)delete t.params.cutline;}),
+      if(draft.studyArea)delete t.params.cutline;
+      const below=belowOf(draft);if(below)t.params.below=below;else delete t.params.below;}),
   },esc);
 }
 
@@ -343,13 +373,16 @@ export const rasterInspector:OwnInspector<'raster_input'|'clip_raster'>={
     }
     const node=n as WorkflowNode<'clip_raster'>,facts=k.facts(n.id)??'';
     const count=(name:string)=>{const m=new RegExp(`fw:${name} (\\d+)`).exec(facts);return m?Number(m[1]):undefined;};
-    const inside=count('insideCellCount'),valid=count('validCellCount');
+    const inside=count('insideCellCount'),valid=count('validCellCount'),below=count('belowLevelCellCount');
+    const level=/fw:belowLevel (-?[\d.e+-]+)/.exec(facts)?.[1];
+    const table=clipLevelTable(k,n.id),held=k.tableOn(n.id,'levels');
     return kit.section('Label',kit.name('clip-raster-label',node.params.label||'Clip raster'))
-      +kit.section('Inputs',kit.inputs(n,{raster:'Raster to clip',area:'Study area, whose boundary is copied as the cutline'}))
-      +kit.section('Settings',`<p class="standard-sentence">${esc(clipSentence(node))}</p>`
+      +kit.section('Inputs',kit.inputs(n,{raster:'Raster to clip',area:'Study area, whose boundary is copied as the cutline',levels:'A table of one level, to keep the cells below it (optional)'}))
+      +kit.section('Settings',`<p class="standard-sentence">${esc(clipSentence(node,table,held?levelColumnFor(held,node.params.below?.levelColumn):undefined))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button>'
         +'<button id="preview-raster-clip" class="button">Draw the boundary on the map…</button></div>')
       +kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">${esc(why?`The last run could not compute this step: ${why}`
+        :inside!==undefined&&below!==undefined?`${below.toLocaleString('en')} cell${below===1?'':'s'} below ${level} kept, of ${(valid??0).toLocaleString('en')} with a value inside the boundary. The others are no data.`
         :inside!==undefined?`${inside.toLocaleString('en')} cell${inside===1?'':'s'} kept inside the boundary, ${(valid??0).toLocaleString('en')} of them with a value. Cells outside are no data.`
         :k.ran()?'Run to clip the raster.':'Not run yet.')}</p>`
         +'<div class="inspector-actions"><button id="download-node-raster" class="button">Download GeoTIFF</button><button id="add-raster-map" class="button">Add raster map</button></div>');},

@@ -49,6 +49,10 @@ interval.
 
 ## History
 
+### 2026-12-10 · A key is not a column of levels
+
+A declared key, such as a tide gauge's number, is no longer offered as the column of levels.
+
 ### 2026-12-09 · Several rasters, and levels from a table (0.2.0)
 
 Reads several rasters, each traced at the same levels, and takes its levels from a column of a connected table.

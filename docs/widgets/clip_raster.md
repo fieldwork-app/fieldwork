@@ -16,22 +16,25 @@ the grid keeps its shape and its place on the ground.
 | --- | --- |
 | **Raster to clip** | a Raster input, or another Clip raster |
 | **Study area** | the area whose boundary is copied as the cutline |
+| **Levels** (optional) | a table of one row, whose column gives the level to keep the cells below |
 
 ## How to use it
 
-**Configure…** sets three things, and none of them is written until **Apply**:
+**Configure…** sets four things, and none of them is written until **Apply**:
 
 | Setting | Choices |
 | --- | --- |
 | **Keep a cell when** | *the boundary covers any part of it* (all touched), or *its centre is inside the boundary* |
 | **Margin beyond the boundary** | 0 to 1 cell. A margin needs the raster to reach that far past the boundary; Raster input's one-cell margin gives it that. |
 | **Boundary** | the study area's, or this step's own once one has been drawn |
+| **Keep only the cells below a level** | a level, in the raster's own unit; or, with a table on **Levels**, the column that holds it. A cell at the level is not below it. |
 
 **Draw the boundary on the map…** opens the study area's shape over the raster, to adjust it for this step alone. The
 study area is not changed. The map previews how many cells would be kept as the boundary moves. It edits a single
 polygon; a boundary with holes or several parts is kept but cannot be edited there.
 
-**Result** says how many cells the last run kept inside the boundary, and how many of them hold a value.
+**Result** says how many cells the last run kept inside the boundary, and how many of them hold a value. With a
+level, it says how many cells are below it.
 **Download GeoTIFF** gives the clipped grid without a run; **Add raster map** puts a Map after it.
 
 ## What it will not do
@@ -40,6 +43,7 @@ polygon; a boundary with holes or several parts is kept but cannot be edited the
 - **It will not weight a cell by how much of it is inside.** A cell is kept whole or not at all.
 - **It will not resample or reproject.** The raster must be in latitude and longitude, as Raster input keeps it.
 - **It will not change the study area** when its own boundary is drawn.
+- **It will not take several levels.** A table on **Levels** must hold one row: choose it with **Select rows** first.
 
 ## Where it is used
 
@@ -64,3 +68,8 @@ so and points to Sample a raster, which reads a streamed raster over areas or at
 
 The receipt names the boundary by the SHA-256 of its GeoJSON, which anyone holding the project can recompute, instead of
 writing out its coordinates.
+
+### 2026-12-10 · Only the cells below a level (1.4.0)
+
+Keeps only the cells below a level, typed in Configure… or read from a column of a table connected to the new
+**Levels** input. The receipt states the level, the column and how many cells were kept.

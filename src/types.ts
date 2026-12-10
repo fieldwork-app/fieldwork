@@ -757,7 +757,10 @@ export interface ParamsByType {
     /** LEVELS FROM A TABLE (2026-12-09, the practitioner: the level "from the workflow"): each distinct number in this
      *  column of the table connected to `levels` is a level, so a level a step before computes moves the line. */
     levelColumn?:string};
-  clip_raster:{label:string;method:'cell-center'|'all-touched';marginPixels?:number;cutline?:{geometry:Boundary;selectionMode:'bbox'|'polygon'|'circle'}};
+  clip_raster:{label:string;method:'cell-center'|'all-touched';marginPixels?:number;cutline?:{geometry:Boundary;selectionMode:'bbox'|'polygon'|'circle'};
+    /** ONLY THE CELLS BELOW A LEVEL (2026-12-10), as well as inside the boundary: the level typed, or read from a column of
+     *  the table on `levels`, chosen or found as Contour lines finds its own. A cell at the level is not below it. */
+    below?:{level?:number;levelColumn?:string}};
   places:PointParams; centers:PointParams; point_input:ObservationParams; study_area:AreaParams;
   alert:{active:boolean|null; date:string};
   // The unit is a knob because baking one in is how three widgets came to implement one

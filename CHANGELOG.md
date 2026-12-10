@@ -11,6 +11,9 @@ shown in a local build is not a claim that it has been published.
   Chart 0.32.0, Find literature for each term 0.8.0). Studies are not counted: the last box counts reports.
 - **The flow so far in Appraise works.** The dialog shows each stage and how many left it, in PRISMA 2020's words,
   where one sentence stood (Appraise works 0.7.0).
+- **Only the cells below a level.** Clip raster keeps the cells below a level typed in Configure…, or the one level
+  of a table connected to its new **Levels** input, such as the 2100 sea level in the ground's heights (Clip raster
+  1.4.0). A declared key is no longer offered as a column of levels, here or in Contour lines.
 - **Every worked example checked out on the nightly WebKit check**, each at its pinned commit. Eight had no checkout
   there, and London was checked out at an old commit.
 
