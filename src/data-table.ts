@@ -188,6 +188,13 @@ const declaredKeys=(selection:TableSelection,keys:readonly string[])=>{
   const primaryKey=inKeys(selection.primaryKey),secondaryKeys=inKeys(selection.secondaryKeys);
   return {...(primaryKey.length?{primaryKey}:{}),...(secondaryKeys.length?{secondaryKeys}:{})};
 };
+/** THE COLUMNS THAT MUST HOLD A VALUE (2026-12-09): a declared primary key and any secondary keys, or, with none
+ *  declared, every key column. The practitioner, of a Planner export read as a list: *"Yes for Planner the Task number
+ *  is the primary key."* Read as a list, its 25 columns were all keys, and every empty Notes cell was a finding. */
+const identifying=(selection:TableSelection|WideSelection,keys:readonly string[])=>{
+  const d=declaredKeys(selection,keys);
+  return d.primaryKey?[...d.primaryKey,...(d.secondaryKeys??[])]:[...keys];
+};
 const summed=(findings:TableFinding[])=>findings.length?{findings}:{};
 /** One sentence for the Inspector and the write-up, or nothing. */
 export function findingsSummary(table:Pick<DataTable,'findings'>):string{
@@ -195,12 +202,17 @@ export function findingsSummary(table:Pick<DataTable,'findings'>):string{
   const count=(kind:TableFinding['kind'])=>held.filter(f=>f.kind===kind).length;
   // EACH PHRASE WITH ITS OWN PLURAL: "4 column whose values were read…" was the string replacements' miss (2026-11-23).
   const parts:[number,string,string][]=[[count('repeated-key'),'repeated key value','repeated key values'],
-    [count('missing-key'),'row with no key value','rows with no key value'],
     [held.filter(f=>f.kind==='unreadable-value'&&!f.unit).length,'value that is not a number','values that are not a number'],
     [held.filter(f=>f.kind==='unreadable-value'&&f.unit).length,'value in another unit than its column\u2019s','values in another unit than their column\u2019s'],
     [count('trimmed-value'),'column whose values were read without spaces around them','columns whose values were read without spaces around them'],
     [count('named-column'),'column named here','columns named here'],[count('not-utf8'),'file read as Windows-1252','files read as Windows-1252']];
-  return parts.filter(([n])=>n).map(([n,one,many])=>`${n} ${n===1?one:many}`).join(', ');
+  // ROWS COUNTED AS ROWS (2026-12-09): one finding is written per empty key CELL, and the phrase said rows. A list's 25
+  // columns, all keys, gave "21930 rows with no key value" for 2,670 rows. The rows are counted, and the cells beside.
+  const missing=held.filter(f=>f.kind==='missing-key'),rows=new Set(missing.flatMap(f=>f.rows)).size;
+  const said=parts.filter(([n])=>n).map(([n,one,many])=>`${n} ${n===1?one:many}`);
+  if(rows)said.splice(parts[0]![0]?1:0,0,`${rows} ${rows===1?'row':'rows'} with an empty key column`
+    +(missing.length>rows?` (${missing.length} empty cells)`:''));
+  return said.join(', ');
 }
 
 const trimmed=(value:string)=>value.trim();
@@ -244,12 +256,12 @@ export function dataTable(table:TableRows,selection:TableSelection):DataTable {
   }
   if(!table.rows.length)throw new Error('The selected file contains no rows.');
   if(table.rows.length>MAX_TABLE_ROWS)throw new Error(`Tabular input supports at most ${MAX_TABLE_ROWS.toLocaleString()} rows.`);
-  const index=(name:string)=>headers.indexOf(name);
+  const index=(name:string)=>headers.indexOf(name),held=identifying(selection,keys);
   const findings:TableFinding[]=[];
   let missingValueCount=0;
   const rows=table.rows.map((row,position)=>{
     const key=Object.fromEntries(keys.map(name=>[name,trimmed(row[index(name)]??'')]));
-    for(const name of keys)if(!key[name])findings.push({kind:'missing-key',rows:[position+1],column:name,
+    for(const name of held)if(!key[name])findings.push({kind:'missing-key',rows:[position+1],column:name,
       text:`Row ${position+1} has no value in key column ${JSON.stringify(name)}.`});
     const raw=trimmed(row[index(valueField)]??'');
     if(!raw){missingValueCount++;return {key,value:null};}
@@ -354,8 +366,8 @@ export function wideDataTable(table:TableRows,selection:WideSelection):DataTable
   if(!valueFields.length){
     const at=(name:string)=>headers.indexOf(name);
     const subjects=table.rows.map(row=>Object.fromEntries(keys.map(name=>[name,trimmed(row[at(name)]??'')])));
-    const listFindings:TableFinding[]=[];
-    subjects.forEach((key,position)=>{for(const name of keys)if(!key[name])listFindings.push({kind:'missing-key',
+    const listFindings:TableFinding[]=[],held=identifying(selection,keys);
+    subjects.forEach((key,position)=>{for(const name of held)if(!key[name])listFindings.push({kind:'missing-key',
       rows:[position+1],column:name,text:`Row ${position+1} has no value in key column ${JSON.stringify(name)}.`});});
     listFindings.push(...fileFindings(table),...trimFindings(table.rows,keys,at));
     const declared=declaredKeys(selection,keys);
@@ -370,13 +382,13 @@ export function wideDataTable(table:TableRows,selection:WideSelection):DataTable
     +`supports at most ${MAX_TABLE_ROWS.toLocaleString()}. Choose fewer value columns.`);
 
   const index=(name:string)=>headers.indexOf(name);
-  const findings:TableFinding[]=[],subjects:Record<string,string>[]=[];
+  const findings:TableFinding[]=[],subjects:Record<string,string>[]=[],held=identifying(selection,keys);
   const rows:DataTable['rows']=[];
   let missingValueCount=0;
   table.rows.forEach((row,position)=>{
     const key=Object.fromEntries(keys.map(name=>[name,trimmed(row[index(name)]??'')]));
     subjects.push(key);
-    for(const name of keys)if(!key[name])findings.push({kind:'missing-key',rows:[position+1],column:name,
+    for(const name of held)if(!key[name])findings.push({kind:'missing-key',rows:[position+1],column:name,
       text:`Row ${position+1} has no value in key column ${JSON.stringify(name)}.`});
     for(const name of valueFields){
       const raw=trimmed(row[index(name)]??'');

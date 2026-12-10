@@ -798,7 +798,7 @@
       "id": "urn:fieldwork:example:sea-level-rise-philippines",
       "title": "Sea-level rise at Manila’s health facilities",
       "repository": "https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
-      "commit": "eb1956648b2893324ebcf9993435b9c43f9d59c3",
+      "commit": "8acc3d78efb4fc1f726fead023bb5a2b91446b41",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
       "licence": {
         "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; facilities retrieved from OpenStreetMap (ODbL 1.0) by the workflows; the study area, diagram, manual and scripts CC0 1.0",
@@ -888,8 +888,8 @@
         },
         {
           "path": "scripts/make_grid_subsets.py",
-          "sha256": "e48c59ffaca98210e64bca3559b9eaf1b6afeb8f3365eb5a1955ed2b3e858662",
-          "bytes": 6238
+          "sha256": "c6b1ecd5f2c4e62e249160bc40d3277604c1ece137ebfbf71b979c49380b8b3c",
+          "bytes": 7743
         }
       ],
       "workflowCount": 3,

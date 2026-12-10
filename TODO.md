@@ -766,7 +766,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        on Gemini's suggestion), Spatial autocorrelation's rate mode in a worked example for the first time: Moran's I
        0.376, p ≤ 0.001. Its map's key overlaps its caption, and "not distinguishable from chance" is drawn in a strong
        blue: the overlap to fix with a failing test; the colours wait on the practitioner. Both changed since (Spatial
-       autocorrelation 0.2.0, Map 0.57.1, in CHANGELOG): the practitioner to confirm the colours.
+       autocorrelation 0.2.0, Map 0.57.1, in CHANGELOG). **Colours confirmed by the practitioner, 2026-12-09** (*"Yes to
+       cluster colors I have seen it"*).
      - **Closed:** Brazil's satellite workflow, refused live with HTTP 429 on 2026-12-09; the practitioner ran it by hand
        without the refusal (*"no problem with running it manually"*).
      - **Experiment 238:** the practitioner said yes to downloading Kraemer's Dryad files (CC0, 7.0 MB), 2026-12-09,
@@ -780,7 +781,17 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        provenance (the exercised-features audit: *"sea level's 3 carry an empty provenance {}"*).
      - **GDAL installed for lab check 66** (the practitioner, 2026-12-09: *"Install GDAL."*): `gdal_contour` beside
        scikit-image.
-     - **Experiment 236:** its mockup waits for the practitioner's review on their Mac.
+     - **Experiment 236:** the mockup read by the practitioner 2026-12-09 (*"Mockup looks good"*); a derived or computed
+       value shows its working as an equation in the parameter set; standards for model parameters researched
+       (docs/research/model-parameter-standards-2026-12-09.md), five files downloaded on their yes and not yet read.
+       Open: whether the record gains an interval, a sample size and a distribution.
+     - **0.224, opened 2026-12-09 from main after PR #40 merged** ([PR #41](https://github.com/fieldwork-app/fieldwork/pull/41)):
+       several rasters in Sample a raster and Contour lines, contour levels from a table, Quick look in pages, and
+       Tabular data's empty key cells counted as rows (the practitioner's Planner export; Task number as its primary
+       key). The review of PR #41: six findings fixed, each with a test that failed first. The rest of item 12 moves on
+       with it: Manila and the sea-level example (hospitals from PhilFacilities' copy of the DOH registry and from
+       OpenStreetMap, downloaded 2026-12-09, kept as two files by licence), 251, 248's rest, 249, 238, the genomic
+       example, and GDAL in check 66.
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
 Recorded as said, not yet ordered among themselves; each to be written as an experiment before it is built.

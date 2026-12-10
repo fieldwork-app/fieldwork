@@ -3,7 +3,22 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.223.0 — In development
+## 0.224.0 — In development
+
+- **Several rasters in one step.** Sample a raster and Contour lines each read more than one raster: drop another on
+  the step and it is added beside the first, not in its place. At points, each takes its value from the first raster
+  that holds one there; Contour lines traces each at the same levels (Sample a raster 0.12.0, Contour lines 0.2.0).
+- **Contour levels from a table.** Contour lines can take its levels from a column of a connected table, such as a
+  height an earlier step works out, in place of an interval. With no column chosen, it reads the table's value column,
+  or its only column of numbers (Contour lines 0.2.0).
+- **Every row in Quick look.** Quick look showed the first 2,000 rows of a table and no more, so a file of 2,670 tasks
+  running to December read as one ending in July. Its rows now come in pages of 2,000, with Previous and Next.
+- **Empty key cells counted as rows.** Tabular data's data quality line counted each empty cell in a key column as a
+  row: a list of 2,670 tasks, its 25 columns all keys, read "21930 rows with no key value". It now counts the rows, with
+  the empty cells beside them. Where a primary key is marked, such as a Planner export's Task number, only it and any
+  secondary keys must hold a value. Quick look describes a list as a list, without an empty value column.
+
+## 0.223.0
 
 - **Population pyramids side by side.** Chart can draw one population pyramid per value of a further column, such as
   one per census, side by side on the same age bands and scale. A pyramid's scale can be a percent of its own people,

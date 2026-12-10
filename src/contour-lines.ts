@@ -172,7 +172,12 @@ export function shapeLine(line:readonly [number,number][],shape:ContourShape,tol
 }
 
 export interface ContourOptions {interval:number; base?:number; levels?:number[]; majorEvery?:number; shape?:ContourShape;
-  toleranceM?:number; unit?:string}
+  toleranceM?:number; unit?:string;
+  /** The range the interval's levels are taken over, where several rasters are traced at the same levels (2026-12-09).
+   *  Absent, the raster's own. */
+  range?:{min:number;max:number}|null;
+  /** Prefixed to each line's id, so the lines of several rasters do not share one. */
+  idPrefix?:string}
 export interface ContourCounts {levels:number; lines:number; closed:number; vertices:number; tracedVertices:number;
   lengthKm:number; min:number|null; max:number|null}
 
@@ -181,13 +186,13 @@ const kmBetween=(a:[number,number],b:[number,number])=>{
 
 /** Every level's lines as one line layer, each line a feature carrying its height. */
 export function contourLines(grid:ContourGrid,options:ContourOptions):{layer:LineLayer;counts:ContourCounts}{
-  const range=valueRange(grid.values);
+  const own=valueRange(grid.values),range=options.range===undefined?own:options.range;
   const base=options.base??0,majorEvery=Math.max(0,Math.floor(options.majorEvery??5));
   const levels=options.levels?.length?[...options.levels].sort((a,b)=>a-b):range?contourLevels(range.min,range.max,options.interval,base):[];
   const shape=options.shape??'traced',tolerance=options.toleranceM??0,unit=options.unit??'';
   const lat=grid.origin[1]+grid.resolution[1]*grid.height/2;
   const features:LineFeature[]=[];
-  const counts:ContourCounts={levels:levels.length,lines:0,closed:0,vertices:0,tracedVertices:0,lengthKm:0,min:range?.min??null,max:range?.max??null};
+  const counts:ContourCounts={levels:levels.length,lines:0,closed:0,vertices:0,tracedVertices:0,lengthKm:0,min:own?.min??null,max:own?.max??null};
   for(const level of levels){
     // MAJOR: every `majorEvery`-th interval from the base, as a printed map draws its index contours.
     const step=options.levels?.length?null:Math.round((level-base)/options.interval);
@@ -197,7 +202,7 @@ export function contourLines(grid:ContourGrid,options:ContourOptions):{layer:Lin
       counts.lines++;counts.tracedVertices+=traced.length;counts.vertices+=line.length;
       const closed=traced.length>2&&traced[0]===traced[traced.length-1];if(closed)counts.closed++;
       for(let k=1;k<traced.length;k++)counts.lengthKm+=kmBetween(traced[k-1]!,traced[k]!);
-      features.push({type:'Feature',id:`${level}-${i+1}`,properties:{name:`${level}${unit?` ${unit}`:''}`,height:level,major:major?'yes':'no'},
+      features.push({type:'Feature',id:`${options.idPrefix??''}${level}-${i+1}`,properties:{name:`${level}${unit?` ${unit}`:''}`,height:level,major:major?'yes':'no'},
         geometry:{type:'LineString',coordinates:line}});
     });
   }

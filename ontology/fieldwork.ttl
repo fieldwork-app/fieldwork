@@ -46,6 +46,12 @@ fw:cellSizeX a owl:DatatypeProperty; rdfs:domain fw:RasterPointSample; rdfs:rang
 fw:cellSizeY a owl:DatatypeProperty; rdfs:domain fw:RasterPointSample; rdfs:range xsd:decimal;
   rdfs:label "Raster cell height in the raster's own coordinate system";
   rdfs:comment "Emitted beside the width because a sampled value stands for the whole cell, so the cell's size is the resolution of the answer.".
+fw:rasterCount a owl:DatatypeProperty; rdfs:domain fw:RasterPointSample; rdfs:range xsd:integer;
+  rdfs:label "How many rasters were read, in order";
+  rdfs:comment "Stated only where more than one is read (2026-12-09). The cell sizes stated are the first raster's; the method names each.".
+fw:rasterOrder a owl:DatatypeProperty; rdfs:domain fw:RasterPointSample; rdfs:range xsd:string;
+  rdfs:label "Which of several rasters gives a point its value";
+  rdfs:comment "first raster holding a value: the rasters are read in port order and the first with a value at the point gives it.".
 fw:sampleConvention a owl:DatatypeProperty; rdfs:domain fw:RasterPointSample; rdfs:range xsd:string;
   rdfs:label "Rule by which a point takes a cell's value";
   rdfs:comment "Containing cell under PixelIsArea, with no interpolation: the point takes the value of the cell it falls in and neighbouring cells do not contribute.".

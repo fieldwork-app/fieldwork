@@ -3,7 +3,8 @@
 _Created 2026-12-08 · Updated 2026-12-09_
 
 **Status:** asked. Written before anything is built. The record format is checked against the nine Hagelloch sets
-and a mockup is drawn (2026-12-09); the step waits for the practitioner's reading of both.
+and a mockup is drawn (2026-12-09); the practitioner read the mockup the same day and decided equations for derived
+values. Standards for model parameters are being researched.
 
 ## The question
 
@@ -72,6 +73,28 @@ The practitioner chose, from the options put to them:
   batch, and what each covers is recorded without choosing one.
 - **The passage:** from a closed work, one sentence of at most about 25 words. From a work under an open licence (CC BY
   or CC0), the whole passage, with the licence recorded.
+
+### Decided, 2026-12-09, after the mockup
+
+The practitioner read the mockup (*"Mockup looks good"*) and asked whether the dialog varies by disease model. It does
+not: the fields are the same for every model. What varies is the list under **For the model's**, the model's own
+parameter names, and the grading of place, time and directness against the model's setting.
+
+Asked whether a derived or computed parameter should show its equation: *"Yes add but we should also research modeling
+parameters standards and ontology."*
+
+- **A derived value shows its working as an equation, in the parameter set**, each input linked to the record it came
+  from: latent period = time to rash − prodromal period = 14 − 4 = 10 days, the 14 from the Pink Book, the 4 from the
+  Hagelloch record. A record itself never converts, so it carries none.
+- **A computed value** (from a dataset, with no passage) shows its method as an equation too: a median over the
+  children of the Hagelloch record.
+- **Drawn with the equations Fieldwork already shows** in notes and the report's annex, and kept as text in the
+  parameter set file, so the working travels with an exported set.
+- **Working that is not a formula** (one record chosen of three, an urban study judged to apply to a village) is said
+  in words, not written as an equation.
+- **Standards and ontologies for model parameters are researched** beside IDO and MIRA (below): how a parameter, its
+  distribution, uncertainty, unit, source and derivation are described elsewhere. Recorded, as IDO and MIRA were, without
+  choosing one.
 
 ## The record format, checked against the nine sets, 2026-12-09
 

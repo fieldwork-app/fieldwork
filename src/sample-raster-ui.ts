@@ -149,6 +149,7 @@ export const sampleInspector:OwnInspector<'sample_raster'>={
     const count=(name:string)=>{const m=new RegExp(`fw:${name} "(\\d+)"`).exec(facts);return m?Number(m[1]):undefined;};
     const counts=count('sampledCount')===undefined?undefined
       :{sampled:count('sampledCount')!,noData:count('noDataCount')!,outside:count('outsideRasterCount')!,unlocated:count('unlocatedCount')!};
+    const several=/fw:rasterCount/.test(facts)?/\d+ rasters were read in order[^.]*\./.exec(k.method(n.id)??'')?.[0]:undefined;
     // Over areas (experiment 205) the receipt's method is the sentence: the areas, the cells, and what was left out.
     const areaSentence=/fw:RasterAreaTotal/.test(facts)?k.method(n.id):undefined;
     return kit.section('Label',`<div class="field"><label class="field-label" for="sample-label">Label</label><input id="sample-label" data-sample="label" maxlength="60" value="${esc(p.label||k.title('sample_raster'))}"></div>`)
@@ -157,7 +158,9 @@ export const sampleInspector:OwnInspector<'sample_raster'>={
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')
       +kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">${esc(why?`The last run could not compute this step: ${why}`
         :areaSentence?areaSentence
-        :counts?`${counts.sampled} point${counts.sampled===1?'':'s'} given a value; ${counts.noData} on no data, ${counts.outside} outside the raster, ${counts.unlocated} without a location. None is set to zero.`
+        :counts?`${counts.sampled} point${counts.sampled===1?'':'s'} given a value; ${counts.noData} on no data, ${counts.outside} outside the raster${several?'s':''}, ${counts.unlocated} without a location. None is set to zero.`
+          // SEVERAL RASTERS (2026-12-09): which gave how many, in port order, as the receipt's method says.
+          +(several?` ${several}`:'')
         :k.ran()?(p.over==='areas'?'Run to total the raster over the areas.':'Run to read the raster at the points.'):'Not run yet.')}</p>`);},
   wire:(n,kit,root)=>{const k=kit as SampleKit;
     root.querySelector('#configure-step')?.addEventListener('click',()=>n.params.source==='satellite-files'?openSatelliteSampleConfig(k,n.id):openSampleConfig(k,n.id));

@@ -75,3 +75,14 @@ test('one input is Before, two inputs are named, and no input offers no toggle',
   assert.deepEqual(stepLabels([]),['After']);
   assert.equal(shapeChange({rows:[{},{}],columns:['a','b','c']}),'Before this step: 2 rows, 3 columns.');
 });
+
+/** A LIST HAS NO VALUE COLUMN (2026-12-09), and its quick look said "One value column, , in an unstated unit": the
+ *  Planner export, read as a list, showed an empty name where its value column would have been. */
+test('a list is described as a list, with no empty value column',()=>{
+  const list={kind:'data-table',keys:['Task number','Name'],valueField:'',rowCount:2,missingValueCount:0,
+    rows:[{key:{'Task number':'1',Name:'Help desk'},value:null},{key:{'Task number':'2',Name:'Mission'},value:null}]};
+  const view=tableViewOf(list,'Tasks');
+  assert.deepEqual(view.columns,['Task number','Name']);
+  assert.doesNotMatch(view.note,/One value column/);
+  assert.match(view.note,/2 rows/);
+});

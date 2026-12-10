@@ -16,7 +16,9 @@ import type {Receipt} from './results.js';
 import type {RasterGrid} from './raster.js';
 import {validAttributeKey} from './attribute-schema.js';
 
-export interface SampleCounts {sampled:number; noData:number; outside:number; unlocated:number}
+export interface SampleCounts {sampled:number; noData:number; outside:number; unlocated:number;
+  /** With several rasters: how many points each gave a value, in port order. */
+  byRaster?:number[]}
 export interface SampleResult {value:PointCollection & {sampleCounts:SampleCounts}; counts:SampleCounts}
 
 const text=(value:unknown)=>typeof value==='string'?value.trim():'';
@@ -60,50 +62,78 @@ export function bilinearAt(grid:Pick<RasterGrid,'metadata'|'values'>,coordinates
 }
 
 export function sampleRaster(points:PointCollection,grid:RasterGrid,params:WorkflowNode<'sample_raster'>['params']):SampleResult{
+  return sampleRasters(points,[grid],params);
+}
+
+/** One raster's reading at a coordinate: its value, null where it says it has none, or 'outside'. */
+function readingAt(grid:RasterGrid,coordinates:[number,number],params:WorkflowNode<'sample_raster'>['params']):number|null|'outside'{
+  const noData=grid.metadata.noData;
+  // null already marks a masked or absent cell; a declared no-data value and a non-finite
+  // sample are the same answer. None of them is zero.
+  const isNoData=(v:number|null)=>v===null||!Number.isFinite(v)||(typeof noData==='number'&&v===noData);
+  let raw:number|null;
+  if(params.method==='bilinear'){
+    const read=bilinearAt(grid,coordinates,isNoData);
+    if(read==='outside')return 'outside';
+    raw=read;
+  }else{
+    const cell=cellAt(grid.metadata,coordinates);
+    if(!cell)return 'outside';
+    const v=grid.values[cell[1]*grid.metadata.width+cell[0]];raw=v!==undefined&&Number.isFinite(v)?v:null;
+  }
+  return isNoData(raw)?null:raw;
+}
+
+/** SEVERAL RASTERS, READ IN ORDER (2026-12-09: eight cities' ground grids, one step). A point takes its value from the
+ *  first raster that holds one there; where none does, it is a no-data point if one of them covers it, and outside if
+ *  none does. `byRaster` counts the points each raster gave a value. One raster reads exactly as before. */
+export function sampleRasters(points:PointCollection,grids:readonly RasterGrid[],params:WorkflowNode<'sample_raster'>['params']):SampleResult{
   requireRunnableSample({id:'check',type:'sample_raster',x:0,y:0,params});
   const name=text(params.attribute);
-  if(grid.metadata.crs!=='EPSG:4326')throw new Error('Sample raster needs an EPSG:4326 raster; this prototype implements no datum shift.');
+  if(grids.some(grid=>grid.metadata.crs!=='EPSG:4326'))throw new Error('Sample raster needs an EPSG:4326 raster; this prototype implements no datum shift.');
   // An existing attribute is never overwritten: a sample must not silently replace survey data.
   const existing=points.features.find(f=>f.properties&&Object.hasOwn(f.properties,name));
   if(existing)throw new Error(`The layer already has an attribute called "${name}". Choose another name; Sample raster does not overwrite an existing attribute.`);
-  const noData=grid.metadata.noData;
-  const counts:SampleCounts={sampled:0,noData:0,outside:0,unlocated:0};
+  const counts:SampleCounts={sampled:0,noData:0,outside:0,unlocated:0,...(grids.length>1?{byRaster:grids.map(()=>0)}:{})};
   const features=points.features.map((f):PointFeature=>{
     const coordinates=f.geometry?.coordinates as [number,number]|undefined;
     if(!coordinates){counts.unlocated++;return structuredClone(f);}
-    // null already marks a masked or absent cell; a declared no-data value and a non-finite
-    // sample are the same answer. None of them is zero.
-    const isNoData=(v:number|null)=>v===null||!Number.isFinite(v)||(typeof noData==='number'&&v===noData);
-    let raw:number|null;
-    if(params.method==='bilinear'){
-      const read=bilinearAt(grid,coordinates,isNoData);
-      if(read==='outside'){counts.outside++;return structuredClone(f);}
-      raw=read;
-    }else{
-      const cell=cellAt(grid.metadata,coordinates);
-      if(!cell){counts.outside++;return structuredClone(f);}
-      {const v=grid.values[cell[1]*grid.metadata.width+cell[0]];raw=v!==undefined&&Number.isFinite(v)?v:null;}
+    let covered=false;
+    for(const [i,grid] of grids.entries()){
+      const read=readingAt(grid,coordinates,params);
+      if(read==='outside')continue;
+      covered=true;
+      if(read===null)continue;
+      counts.sampled++;if(counts.byRaster)counts.byRaster[i]!++;
+      return {...structuredClone(f),properties:{...f.properties,[name]:read}};
     }
-    if(isNoData(raw)){counts.noData++;return structuredClone(f);}
-    counts.sampled++;
-    return {...structuredClone(f),properties:{...f.properties,[name]:raw}};
+    if(covered)counts.noData++;else counts.outside++;
+    return structuredClone(f);
   });
   return {value:{type:'FeatureCollection',features,sampleCounts:counts},counts};
 }
 
-export function sampleReceipt(node:WorkflowNode<'sample_raster'>,grid:RasterGrid,counts:SampleCounts,runId:string,sources:{points:string;raster:string}):Receipt{
+export function sampleReceipt(node:WorkflowNode<'sample_raster'>,given:RasterGrid|readonly RasterGrid[],counts:SampleCounts,runId:string,sources:{points:string;raster:string|readonly string[]}):Receipt{
+  const grids=Array.isArray(given)?given as readonly RasterGrid[]:[given as RasterGrid];
+  const rasters=typeof sources.raster==='string'?[sources.raster]:sources.raster;
   const base=`urn:fieldwork:run:${runId}:`,activity=`<${base}output:${node.id}:activity>`;
-  const [rx,ry]=grid.metadata.resolution,unit=text(node.params.valueUnit);
+  const unit=text(node.params.valueUnit);
+  const [rx,ry]=grids[0]!.metadata.resolution;
+  const size=(g:RasterGrid)=>`${Math.abs(g.metadata.resolution[0])} x ${Math.abs(g.metadata.resolution[1])} degrees`;
+  const sizes=[...new Set(grids.map(size))];
   const facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.\n`
     +`${activity} a fw:RasterPointSample, prov:Activity; `
-    +`prov:used <${base}output:${sources.points}>, <${base}output:${sources.raster}>; `
+    +`prov:used <${base}output:${sources.points}>, ${rasters.map(r=>`<${base}output:${r}>`).join(', ')}; `
     +`fw:sampledAttribute ${JSON.stringify(node.params.attribute.trim())}; `
     +`fw:valueUnitStatus ${JSON.stringify(unit?'stated':'unstated')}; `
     +(unit?`fw:sampledValueUnit ${JSON.stringify(unit)}; `:'')
     +`fw:cellSizeX "${Math.abs(rx)}"^^xsd:decimal; fw:cellSizeY "${Math.abs(ry)}"^^xsd:decimal; `
+    +(grids.length>1?`fw:rasterCount "${grids.length}"^^xsd:integer; fw:rasterOrder ${JSON.stringify('first raster holding a value')}; `:'')
     +`fw:sampleConvention ${JSON.stringify(node.params.method==='bilinear'?'bilinear between the four nearest cell centres':'containing cell, PixelIsArea; no interpolation')}; `
     +`fw:sampledCount "${counts.sampled}"^^xsd:integer; fw:noDataCount "${counts.noData}"^^xsd:integer; `
     +`fw:outsideRasterCount "${counts.outside}"^^xsd:integer; fw:unlocatedCount "${counts.unlocated}"^^xsd:integer.\n`;
+  const at=sizes.length===1?sizes[0]:`${sizes.join(', ')}, by raster`;
+  const several=grids.length>1?` ${grids.length} rasters were read in order, each point taking its value from the first that holds one there: ${counts.byRaster!.map((n,i)=>`${n.toLocaleString('en')} from raster ${i+1}`).join(', ')}.`:'';
   return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
-    method:`${node.params.method==='bilinear'?`Value interpolated bilinearly between the four cell centres nearest each point, at ${Math.abs(rx)} x ${Math.abs(ry)} degrees; a missing value among the four gives none. An interpolated value`:`Value of the raster cell containing each point, at ${Math.abs(rx)} x ${Math.abs(ry)} degrees, under PixelIsArea. No interpolation is performed. A cell value`} is not a measurement at the point, and sampling creates no data missing from the source. No-data cells (${counts.noData}), points outside the raster (${counts.outside}) and points without coordinates (${counts.unlocated}) carry no value and are never zero-filled.`};
+    method:`${node.params.method==='bilinear'?`Value interpolated bilinearly between the four cell centres nearest each point, at ${at}; a missing value among the four gives none. An interpolated value`:`Value of the raster cell containing each point, at ${at}, under PixelIsArea. No interpolation is performed. A cell value`} is not a measurement at the point, and sampling creates no data missing from the source. No-data cells (${counts.noData}), points outside the raster${grids.length>1?'s':''} (${counts.outside}) and points without coordinates (${counts.unlocated}) carry no value and are never zero-filled.${several}`};
 }

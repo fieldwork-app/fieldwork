@@ -146,3 +146,30 @@ test('a melted table counts the records its reader counts, and a long one counts
   assert.deepEqual(recordsOf(long),{count:2,noun:'row'});
   assert.equal(recordsSaid(long),'2 rows');
 });
+
+/** THE SUMMARY COUNTS ROWS WHERE IT SAYS ROWS (2026-12-09). A Planner export read as a list, its 25 columns all keys,
+ *  said "21930 rows with no key value" of 2,670 rows: one finding is written per empty key cell, and each was counted
+ *  as a row. The target-outputs audit had met the same miscount, "184 rows with no key value" in a line list of 162. */
+test('rows with an empty key column are counted as rows, not as empty cells',()=>{
+  const missing=(row,column)=>({kind:'missing-key',rows:[row],column,text:''});
+  const table={findings:[missing(1,'Notes'),missing(1,'Labels'),missing(2,'Notes'),missing(3,'Labels'),missing(3,'Goal')]};
+  assert.equal(findingsSummary(table),'3 rows with an empty key column (5 empty cells)');
+  assert.equal(findingsSummary({findings:[missing(4,'Notes')]}),'1 row with an empty key column');
+});
+
+/** A DECLARED PRIMARY KEY DECIDES WHICH EMPTY KEY CELLS ARE FINDINGS (2026-12-09). The practitioner, of the Planner
+ *  export read as a list: *"Yes for Planner the Task number is the primary key."* Read as a list, every column is a key,
+ *  and an empty Notes cell was a data quality finding. Where a primary key is declared, only it and any secondary keys
+ *  must hold a value; with none declared, every key column still must. */
+test('with a primary key declared, only the identifying columns must hold a value',()=>{
+  const file={headers:['Task number','Name','Notes'],rows:[['1','Help desk',''],['2','Mission',''],['','Report','late']]};
+  const all=wideDataTable(file,{keys:['Task number','Name','Notes'],valueFields:[],measureKey:'measure',valueField:''});
+  assert.equal(all.findings.filter(f=>f.kind==='missing-key').length,3,'none declared: every key column counts');
+  const keyed=wideDataTable(file,{keys:['Task number','Name','Notes'],valueFields:[],measureKey:'measure',valueField:'',primaryKey:['Task number']});
+  const missing=keyed.findings.filter(f=>f.kind==='missing-key');
+  assert.deepEqual(missing.map(f=>[f.rows[0],f.column]),[[3,'Task number']]);
+  assert.equal(findingsSummary(keyed).split(', ')[0],'1 row with an empty key column');
+  const long=dataTable({headers:['district','note','cases'],rows:[['North','','3'],['','x','4']]},
+    {keys:['district','note'],valueField:'cases',primaryKey:['district']});
+  assert.deepEqual(long.findings.filter(f=>f.kind==='missing-key').map(f=>f.column),['district']);
+});

@@ -19,7 +19,7 @@ import {validateBandNode} from './travel-time-band.js';
 import {collectPolygonLayers,isPolygonPort,polygonPort,MAX_POLYGON_LAYERS} from './polygon-layers.js';
 import {lengthKm as lineLengthKm} from './line-layer.js';
 import {validEdits} from './cell-edits.js';
-import {isRasterPort,rasterPort,validRasterShading,MAX_RASTER_LAYERS} from './raster-panels.js';
+import {isRasterPort,rasterPort,rasterPortsOf,validRasterShading,MAX_RASTER_LAYERS} from './raster-panels.js';
 import {validateFillNode} from './fill-interior-gaps.js';
 import {validatePrivacyNode} from './geoprivacy.js';
 import {validateMeanCenterNode} from './mean-center.js';
@@ -260,7 +260,7 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
     description:'Read a raster, or satellite files, at each point or over each area: the cell\'s value at a point, the total of the cells in an area, and say where there is no value and why',
     inputs:[['points','points'],['areas','polygons'],['area','area'],['raster','raster'],['files','satellite-files']],output:'points'},
   // A RASTER'S LEVELS AS LINES (experiment 250): marching squares over the cell centres, each line carrying its height.
-  contour_lines:{title:'Contour lines',group:'Spatial operations',icon:'≋',color:'teal',description:'Lines joining cells of equal value in a raster, such as heights on an elevation model, at a stated interval',inputs:[['raster','raster']],output:'lines'},
+  contour_lines:{title:'Contour lines',group:'Spatial operations',icon:'≋',color:'teal',description:'Lines joining cells of equal value in a raster, such as heights on an elevation model, at a stated interval or at the levels a table gives',inputs:[['raster','raster'],['levels','table']],output:'lines'},
   clip_raster:{title:'Clip raster',group:'Spatial operations',icon:'✂',color:'teal',description:'Mask raster cells with a clipping boundary',inputs:[['area','area'],['raster','raster']],output:'raster'},
   // TRAVEL TIME OVER GROUND (experiment 231), for where the streets are not the way people move: a friction surface
   // states what crossing a metre of each cell costs, and the walk accumulates that cost cell to cell.
@@ -523,6 +523,8 @@ export function requiredInputs(node:WorkflowNode):[string,PortType][]{
   // POINTS OR AREAS: the sampler reads at one or the other, so neither is required on its own; the run says which is
   // missing when neither is connected (experiment 180).
   if(node.type==='sample_raster')return all.filter(([port])=>port===(node.params.source==='satellite-files'?'files':'raster'));
+  // THE FIRST RASTER: a table of levels is a choice, and the rasters after the first are added as they are connected.
+  if(node.type==='contour_lines')return all.filter(([port])=>port==='raster');
   // POINTS, LINES OR POLYGONS: the step buffers whichever is connected, so none is required on its own and the run
   // says so when nothing is. The same shape as the sampler above.
   if(node.type==='buffer_point')return [];
@@ -634,7 +636,11 @@ export function nodeInputs(node:WorkflowNode):[string,PortType][]{
   if(node.type==='case_series')return node.params.source==='table'?[['cases','table']]:[['points','points']];
   // ONE SAMPLER, two sources (experiment 205): every port, always, as Chart's are; what is connected sets the source and
   // whether it reads at points or over areas, so nothing has to be chosen before the shape arrives.
-  if(node.type==='sample_raster')return [...TYPES.sample_raster.inputs];
+  // SEVERAL RASTERS (2026-12-09), each its own port after the first, read in order.
+  if(node.type==='sample_raster')return [...TYPES.sample_raster.inputs,
+    ...rasterPortsOf(node.params).slice(1).map(port=>[port,'raster'] as [string,PortType])];
+  // CONTOUR LINES: its rasters, and a table whose column gives the levels (2026-12-09).
+  if(node.type==='contour_lines')return [...rasterPortsOf(node.params).map(port=>[port,'raster'] as [string,PortType]),['levels','table']];
   // The same shape, for the same reason: a rate's denominator usually arrives as a table.
   // The port keeps its name either way, because what it carries is the records to divide.
   if(node.type==='rate')return node.params.source==='table'?[['records','table']]:[['records','points']];

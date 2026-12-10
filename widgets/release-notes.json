@@ -712,12 +712,12 @@
    "migrationFrom": []
   },
   "sample_raster": {
-   "version": "0.11.2",
+   "version": "0.12.0",
    "released": "2026-12-09",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A satellite sample's value column, its product layer's column (LST_Day_1km, elevation_m), is known before a run, so a step after a median or a Relate offers it. Found 2026-12-09 replaying Brazil's seventh workflow: Regression offered every column but LST_Day_1km."
+     "kind": "added",
+     "description": "Several rasters read at points, each its own port, in order: a point takes its value from the first raster that holds one there; where none does, it is a no-data point if one covers it and outside if none does (2026-12-09: the sea-level example's eight tide gauges' cities, each with its own ground grid). The method says how many points each raster gave. Over areas, one raster is totalled as before; with several connected the step says so and stops."
     }
    ],
    "breaking": false,
@@ -1261,12 +1261,16 @@
    "migrationFrom": []
   },
   "contour_lines": {
-   "version": "0.1.0",
+   "version": "0.2.0",
    "released": "2026-12-09",
    "changes": [
     {
      "kind": "added",
-     "description": "Added (experiment 250). Traces a raster's levels as lines by marching squares over the cell centres, the crossings placed by linear interpolation, a cell at a level counted as above it, a saddle settled by the mean of its four cells, a line stopped where a cell has no value. Levels every interval from a base, or typed. Every fifth level a major line, drawn thicker and labelled with its height on the figure and the interactive map."
+     "description": "Several rasters, each its own port, traced at the same levels: the interval's levels taken over the range all of them hold (2026-12-09: the sea-level example's eight tide gauges' cities, eight ground grids). A raster dropped on the canvas where one is held is added, not swapped in."
+    },
+    {
+     "kind": "added",
+     "description": "Levels from a table: a table connected to levels and one of its columns chosen in Configure…, each distinct number in it a level, so a level a step before computes moves the line (the practitioner, 2026-12-09: the sea level's contour from the workflow, not typed)."
     }
    ],
    "breaking": false,

@@ -222,3 +222,99 @@ test('a label\'s text is escaped in the figure',()=>{
   assert.ok(!svg.includes('a & <b>'),'unescaped');
   assert.ok(svg.includes('a &amp; &lt;b&gt;'));
 });
+
+// SEVERAL RASTERS AND LEVELS FROM A TABLE (2026-12-09: eight cities' ground grids; the sea level's contour "from the workflow").
+import {nodeInputs} from '../build/core.js';
+import {levelsFromColumn,levelColumnsOf} from '../build/contour-levels.js';
+import {contourSentence} from '../build/contour-receipt.js';
+
+test('Contour lines takes one raster port per raster, and a table of levels that is not required',()=>{
+  const node={id:'c',type:'contour_lines',x:0,y:0,params:{label:'C',interval:10,base:0,majorEvery:5,shape:'traced',toleranceM:0,rasterCount:3}};
+  assert.deepEqual(nodeInputs(node),[['raster','raster'],['raster_2','raster'],['raster_3','raster'],['levels','table']]);
+  assert.deepEqual(requiredInputs(node).map(([p])=>p),['raster']);
+  const sampler={id:'s',type:'sample_raster',x:0,y:0,params:{label:'S',attribute:'a',valueUnit:'',rasterCount:2}};
+  assert.deepEqual(nodeInputs(sampler).map(([p])=>p).filter(p=>p.startsWith('raster')),['raster','raster_2']);
+});
+
+test('two rasters with different ranges are traced at the same levels, from the range they hold together',()=>{
+  const low=grid(4,3,c=>c*10),high=grid(4,3,c=>100+c*10);   // 0 to 30, and 100 to 130
+  const range={min:0,max:130};
+  const a=contourLines(low,{interval:25,base:0,range,idPrefix:'r1-'}),b=contourLines(high,{interval:25,base:0,range,idPrefix:'r2-'});
+  assert.equal(a.counts.levels,b.counts.levels,'one set of levels');
+  assert.deepEqual(a.layer.features.map(f=>f.properties.height),[25]);
+  assert.deepEqual(b.layer.features.map(f=>f.properties.height),[125]);
+  assert.ok([...a.layer.features,...b.layer.features].every(f=>/^r[12]-/.test(f.id)),'ids do not collide across rasters');
+  // Its own range, as before, when none is given: 0 to 30 holds the levels 0 and 25.
+  assert.equal(contourLines(low,{interval:25,base:0}).counts.levels,2);
+  assert.equal(a.counts.levels,6,'0 to 130 every 25: 0, 25, 50, 75, 100, 125');
+});
+
+const table=rows=>({kind:'data-table',keys:['site'],valueField:'level_m',rows:rows.map(([site,level_m])=>({key:{site},value:level_m})),
+  rowCount:rows.length,missingValueCount:0});
+
+test('levels from a column: each distinct number once, in order; a cell that is not a number is no level',()=>{
+  const t=table([['a',2.06],['b',2.06],['c',1.5],['d','']]);
+  assert.deepEqual(levelsFromColumn(t,'level_m'),[1.5,2.06]);
+  assert.throws(()=>levelsFromColumn(t,'height'),/no column “height”/);
+  assert.deepEqual(levelColumnsOf(t),['level_m'],'a text column is not offered');
+});
+
+test('the sentence says where the levels came from and that several rasters were traced at the same levels',()=>{
+  const p={label:'C',interval:100,base:0,majorEvery:5,shape:'traced',toleranceM:0,levelColumn:'level_m'};
+  const c={levels:1,lines:3,closed:1,vertices:9,tracedVertices:9,lengthKm:2,min:-1,max:30};
+  const said=contourSentence(p,c,'m',[1/3600,1/3600],{fromColumn:{column:'level_m',table:'“Heights”',levels:[2.06]},rasters:8});
+  assert.match(said,/^Contour lines at the level in "level_m" of “Heights”, 2\.06 m: 3 lines/);
+  assert.match(said,/The rasters, 8 traced at the same levels, run from -1 to 30 m\./);
+  assert.doesNotMatch(said,/major line/,'no major lines when the levels come from a table');
+});
+
+/** PR #41's REVIEW, findings 1 and 2. */
+import {levelColumnFor} from '../build/contour-levels.js';
+import {wideDataTable,declaredWide} from '../build/data-table.js';
+import {runContourLines} from '../build/run-raster.js';
+const wideLevels=()=>declaredWide(wideDataTable({headers:['city','level_2100'],rows:[['Manila','2.06'],['Cebu','1.9']]},
+  {keys:['city'],valueFields:['level_2100'],measureKey:'measure',valueField:'value'}),{keys:['city'],measureKey:'measure'});
+test('with no column chosen, the column of levels is the table’s own value column, or its only column of numbers',()=>{
+  // A wide table's value field is the melted name "value", which is no column of the table as it reads.
+  assert.equal(levelColumnFor(wideLevels()),'level_2100');
+  assert.equal(levelColumnFor(table([['a',2.06]])),'level_m','a long table: its value column');
+  assert.equal(levelColumnFor(wideLevels(),'other'),'other','a column chosen is kept');
+  const two=declaredWide(wideDataTable({headers:['city','low','high'],rows:[['Manila','1','3']]},
+    {keys:['city'],valueFields:['low','high'],measureKey:'measure',valueField:'value'}),{keys:['city'],measureKey:'measure'});
+  assert.equal(levelColumnFor(two),undefined,'two columns of numbers: one must be chosen');
+});
+const contourNode=(params={})=>({id:'c',type:'contour_lines',x:0,y:0,params:{label:'C',interval:10,base:0,majorEvery:5,shape:'traced',toleranceM:0,...params}});
+const rasterOf=(w,h,f)=>{const g=grid(w,h,f);return {metadata:{width:w,height:h,origin:g.origin,resolution:g.resolution,crs:'EPSG:4326'},values:g.values};};
+const contourCtx=(node,levels)=>({node,receipts:[],runId:'r',inputs:{raster:rasterOf(4,3,c=>c*10),...(levels?{levels}:{})},
+  workflow:{nodes:[node,{id:'t',type:'table_input',params:{label:'Heights'}}],edges:[{id:'e1',from:'g',to:'c',port:'raster'},...(levels?[{id:'e2',from:'t',to:'c',port:'levels'}]:[])]}});
+test('a wide table on levels with no column chosen draws at its only column of numbers',async()=>{
+  const out=await runContourLines(contourCtx(contourNode(),declaredWide(wideDataTable({headers:['city','level_2100'],rows:[['Manila','15']]},
+    {keys:['city'],valueFields:['level_2100'],measureKey:'measure',valueField:'value'}),{keys:['city'],measureKey:'measure'})));
+  assert.deepEqual([...new Set(out.features.map(f=>f.properties.height))],[15]);
+});
+test('a column holding no number stops the step before anything is traced',{timeout:5000},async()=>{
+  const empty=table([['a','']]);
+  const started=Date.now();
+  // An interval this fine would trace three million levels before the check, as it stood.
+  await assert.rejects(runContourLines(contourCtx(contourNode({interval:0.00001}),empty)),/holds no number/);
+  assert.ok(Date.now()-started<1000,`stopped in ${Date.now()-started} ms`);
+});
+
+/** PR #41's REVIEW, finding 4: several rasters of different cells, or different units, were described by the first's. */
+test('several rasters: the sentence gives each raster’s cell size, and says where their units differ',async()=>{
+  const p={label:'C',interval:10,base:0,majorEvery:0,shape:'traced',toleranceM:0};
+  const c={levels:1,lines:2,closed:0,vertices:4,tracedVertices:4,lengthKm:1,min:0,max:30};
+  const said=contourSentence(p,c,'m',[[3/3600,3/3600],[1/3600,1/3600]],{rasters:2});
+  assert.match(said,/cells 3″ by 3″ or 1″ by 1″ apart, by raster/);
+  assert.match(contourSentence(p,c,'m',[[1/3600,1/3600],[1/3600,1/3600]],{rasters:2}),/cells 1″ by 1″ apart/,'one size said once');
+  const mixed=contourSentence(p,c,'m',[[1/3600,1/3600]],{rasters:2,units:['m','ft']});
+  assert.match(mixed,/The rasters state different units, m and ft: each is traced at the same numbers in its own unit\./);
+  // Through the run: two rasters of different cells.
+  const node=contourNode({interval:10});
+  const fine=rasterOf(4,3,c=>c*10),coarse={...rasterOf(4,3,c=>c*10),metadata:{...rasterOf(4,3,c=>c*10).metadata,resolution:[2,-2]}};
+  const ctx={node,receipts:[],runId:'r',inputs:{raster:fine,raster_2:coarse},
+    workflow:{nodes:[node],edges:[{id:'e1',from:'g1',to:'c',port:'raster'},{id:'e2',from:'g2',to:'c',port:'raster_2'}]}};
+  node.params.rasterCount=2;
+  await runContourLines(ctx);
+  assert.match(ctx.receipts[0].method,/by raster/);
+});

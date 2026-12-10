@@ -1,6 +1,6 @@
 # Tabular data
 
-_Created 2026-11-02 · Updated 2026-12-08_
+_Created 2026-11-02 · Updated 2026-12-09_
 
 **A source.** It reads a CSV, Excel or Stata file into a table.
 
@@ -24,6 +24,8 @@ opens the import.
 After it, the Inspector's **Result** says how many rows were read and how many values are absent, what Data quality
 found, and how many columns are described, with **Quick look at the table**, **Data quality** and **Describe
 columns…**. If it names a Data quality finding, open it before relying on the table.
+
+**Quick look** shows 2,000 rows at a time. Beside the row count, **Previous** and **Next** move through the rest.
 
 **Convert the source table on each run**, in the dialog, keeps the file as published and melts it when the workflow
 runs, so the run's receipt names the columns it took. It can be changed without reading the file again.
@@ -186,6 +188,10 @@ Key columns are read as labels. Among them you decide what identifies a row:
 
 With no primary key declared, the check is on all the key columns together.
 
+An empty cell is a data quality finding only in a column that identifies a row: the primary and secondary keys, or,
+with none declared, every key column. A Planner export read as a list, with **Task number** as its primary key, is
+not flagged for an empty Notes cell.
+
 **List the distinct values of** ticks key columns whose values the table lists, for a step that needs them as a list.
 **Assign projection site** reads the sites it assigns against from `site_id` here, so tick it on the projections
 table. Nothing else changes: the rows are the same.
@@ -258,6 +264,14 @@ records says so. The run's record states each edit (`fw:CellEdit`, `fw:RecordAdd
 It does not choose between rows that disagree. The table stays as read until a later step changes it.
 
 ## History
+
+### 2026-12-09 · Every row in Quick look
+
+Quick look showed the first 2,000 rows and no more. Its rows now come in pages of 2,000, with Previous and Next.
+
+The data quality line counted each empty cell in a key column as a row; it now counts the rows, with the empty cells
+beside them. Where a primary key is marked, only it and any secondary keys must hold a value. Quick look describes a
+list as a list, without an empty value column.
 
 ### 2026-12-08 · Include these columns (0.28.1)
 
