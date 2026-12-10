@@ -94,8 +94,6 @@ export function proposeChartForms(arrived:ChartArrival):ChartProposal[]{
   // summaries gives it. Read by its columns, so a flow written by hand is offered it too.
   const flow=['route','stage','box','reason'].every(k=>table.keys.includes(k));
   return [
-    {form:'flow',question:'How did the works pass through the review?',name:'PRISMA 2020 flow diagram',
-      because:flow?'route, stage, box and reason name each box of the flow':'needs the columns route, stage, box and reason, as Appraisal summaries gives for The PRISMA 2020 flow',fits:flow},
     {form:'tree',question:'Who infected whom?',name:'Transmission tree',
       because:tree&&date?`${tree.parent} holds values of ${tree.id}, in the same table, and ${date} dates each row`
         :'needs a column naming each case, one naming its source, and a date',fits:!!(tree&&date)},
@@ -106,6 +104,8 @@ export function proposeChartForms(arrived:ChartArrival):ChartProposal[]{
       because:date&&table.keys.length>1?`${date} along the bottom, one series for each value of another column, on one scale`
         :'needs a date column and another column whose values are the series',fits:!!date&&table.keys.length>1},
     ...pointProposals(table),
+    {form:'flow',question:'How did the works pass through the review?',name:'PRISMA 2020 flow diagram',
+      because:flow?'route, stage, box and reason name each box of the flow':'needs the columns route, stage, box and reason, as Appraisal summaries gives for The PRISMA 2020 flow',fits:flow},
     {form:'bars',question:'How do groups differ?',name:'Bars',because:'one bar for each category, as tall as its number',fits:true}];
 }
 
