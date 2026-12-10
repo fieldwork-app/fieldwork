@@ -197,16 +197,16 @@
    "migrationFrom": []
   },
   "clip_raster": {
-   "version": "1.4.0",
+   "version": "1.4.1",
    "released": "2026-12-10",
    "changes": [
     {
-     "kind": "added",
-     "description": "Only the cells below a level: a level typed in Configure…, or the column of a table connected to the new levels port, which must hold one row (choose it with Select rows). A cell at the level is not below it. The receipt states the level, the column and how many cells were kept (the practitioner, 2026-12-10: of the ground below the 2100 sea level, as cells of the elevation model, beside Contour lines' line)."
+     "kind": "fixed",
+     "description": "Connecting a different study area copies that area's boundary as the cutline. The first one connected was kept, and a clip of Surigao's ground with Manila's box stopped: the study area and the raster do not overlap."
     },
     {
-     "kind": "changed",
-     "description": "A declared key is not offered as a column of levels, here or in Contour lines: a tide gauge's PSMSL number identifies it."
+     "kind": "fixed",
+     "description": "A key column the table declares numeric, such as a level the rules computed, is offered as the column holding the level."
     }
    ],
    "breaking": false,
@@ -701,6 +701,10 @@
     {
      "kind": "added",
      "description": "A third decision for unmatched rows: keep them with the value left empty. Every row stays, the brought cell empty, and a numeric column stays numeric for the steps after it."
+    },
+    {
+     "kind": "fixed",
+     "description": "A column the second table declares numeric, other than its value, is brought as a number with its unit: a shift the rules computed in millimetres stays a number."
     }
    ],
    "breaking": false,
@@ -720,12 +724,12 @@
    "migrationFrom": []
   },
   "sample_raster": {
-   "version": "0.12.0",
-   "released": "2026-12-09",
+   "version": "0.12.1",
+   "released": "2026-12-10",
    "changes": [
     {
      "kind": "added",
-     "description": "Several rasters read at points, each its own port, in order: a point takes its value from the first raster that holds one there; where none does, it is a no-data point if one covers it and outside if none does (2026-12-09: the sea-level example's eight tide gauges' cities, each with its own ground grid). The method says how many points each raster gave. Over areas, one raster is totalled as before; with several connected the step says so and stops."
+     "description": "Add another raster, in the Inspector: a raster chosen there is read beside those held, as a drop on the canvas adds one. Choosing on the raster's own list still replaces it."
     }
    ],
    "breaking": false,
@@ -1261,20 +1265,16 @@
    "migrationFrom": []
   },
   "contour_lines": {
-   "version": "0.3.0",
+   "version": "0.3.1",
    "released": "2026-12-10",
    "changes": [
     {
+     "kind": "fixed",
+     "description": "A key column the table declares numeric, such as a level the rules computed, is offered as the column of levels; an identifier key is still not."
+    },
+    {
      "kind": "added",
-     "description": "The area below each level, as polygons: chosen in Configure… in place of lines. The grid is padded by a cell counted above, and a cell with no value counts as above, so every ring closes, along the outer cells' centres or around a hole; rings nested an even number of times bound the area below, odd ones are its holes (the practitioner, 2026-12-10: \"Why not both extend contour lines and clip raster?\", of the ground below the 2100 sea level)."
-    },
-    {
-     "kind": "changed",
-     "description": "A connection onward that the other output would not fit is named in Configure… and removed on Apply, where the change had been refused as \"Incompatible node connection\"."
-    },
-    {
-     "kind": "changed",
-     "description": "A declared key is not offered as the column of levels."
+     "description": "Add another raster, in the Inspector: a raster chosen there is read beside those held, as a drop on the canvas adds one."
     }
    ],
    "breaking": false,
