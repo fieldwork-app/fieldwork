@@ -13,8 +13,9 @@ import {control} from './dom.js';
 import {required} from './guards.js';
 import {openSelectConfig,selectDraftOf,applySelectDraft,selectSentence} from './select-ui.js';
 import {openGroupConfig,groupDraftOf,applyGroupDraft,groupSentence} from './group-ui.js';
-import {selectRowsSql,groupTableSql,type SqlShown} from './sql-equivalent.js';
+import {selectRowsSql,groupTableSql,sqlSectionBody,type SqlShown} from './sql-equivalent.js';
 import {oneRowInspector} from './one-row-per-value-ui.js';
+import {queryInspector} from './query-tables-ui.js';
 import {autocorrelationInspector} from './spatial-autocorrelation-ui.js';
 import {poolInspector} from './pool-estimates-ui.js';
 import {openTwoByTwoConfig,twoByTwoDraftOf,applyTwoByTwoDraft,twoByTwoSettingsSentence} from './two-by-two-ui.js';
@@ -333,11 +334,7 @@ const nodeIn=<T extends NodeType>(kit:StepKit,n:WorkflowNode<T>)=>kit.workflow()
  *  from the step's input, named by the input's step. Shown to read and copy; nothing runs it. */
 function asSql(k:TableStepKit,nodeId:string,make:(table:import('./data-table.js').DataTable,input:string)=>SqlShown):string{
   const table=k.tableOn(nodeId,'records')??k.recordsTable(nodeId);
-  const body=!table||table.kind!=='data-table'?'<p class="muted">Shown once the table arrives: run the workflow.</p>'
-    :(()=>{let shown:SqlShown;try{shown=make(table,k.sourceName(nodeId,'records','input'));}catch(e){shown={notShown:(e as Error).message};}
-      return shown.sql?`<pre class="sql-equivalent" aria-label="The SQL this step amounts to">${k.esc(shown.sql)}</pre>`
-        +'<small class="muted">The query that makes this table in SQLite from the input, named by its step. Nothing runs it.</small>'
-        :`<p class="muted">${k.esc(shown.notShown??'')}</p>`;})();
+  const body=sqlSectionBody(table?.kind==='data-table',()=>make(table!,k.sourceName(nodeId,'records','input')),k.esc);
   return k.section('As SQL',body);
 }
 export const regressionInspector:OwnInspector<'regression'>={
@@ -399,5 +396,5 @@ export const twoByTwoInspector:OwnInspector<'two_by_two'>={
         apply:d=>{k.keep(w=>{const t=w.nodes.find(x=>x.id===n.id);if(t?.type==='two_by_two')applyTwoByTwoDraft(t.params,d);});},
       },kit.esc);});},
 };
-export const TABLE_STEP_INSPECTORS={regression:regressionInspector,select_rows:selectRowsInspector,one_row_per_value:oneRowInspector,pool_estimates:poolInspector,spatial_autocorrelation:autocorrelationInspector,
+export const TABLE_STEP_INSPECTORS={query_tables:queryInspector,regression:regressionInspector,select_rows:selectRowsInspector,one_row_per_value:oneRowInspector,pool_estimates:poolInspector,spatial_autocorrelation:autocorrelationInspector,
   group_table:groupTableInspector,two_by_two:twoByTwoInspector} as const;

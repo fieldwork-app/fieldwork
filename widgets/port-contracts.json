@@ -347,6 +347,21 @@
         }
       ]
     },
+    "query_tables": {
+      "output": "table",
+      "contracts": [
+        {
+          "when": "default",
+          "required": [
+            [
+              "records",
+              "table"
+            ]
+          ],
+          "optional": []
+        }
+      ]
+    },
     "append_rows": {
       "output": "table",
       "contracts": [

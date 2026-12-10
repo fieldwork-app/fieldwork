@@ -1249,7 +1249,7 @@
   {
    "id": "urn:fieldwork:widget:group_table",
    "nodeType": "group_table",
-   "currentVersion": "0.12.0",
+   "currentVersion": "0.12.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -1345,6 +1345,11 @@
      "version": "0.12.0",
      "path": "widgets/releases/group_table/0.12.0.json",
      "sha256": "b865c84bbb8376c389ddb31aaca2407887b616f2e84b0785a963fde768a9429d"
+    },
+    {
+     "version": "0.12.1",
+     "path": "widgets/releases/group_table/0.12.1.json",
+     "sha256": "774a1f7b43b6cda6cb608783bcea9c729aba1122bd04dbe888d56ad912d8ef3e"
     }
    ]
   },
@@ -2935,7 +2940,7 @@
   {
    "id": "urn:fieldwork:widget:relate_table",
    "nodeType": "relate_table",
-   "currentVersion": "0.19.0",
+   "currentVersion": "0.20.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3091,6 +3096,11 @@
      "version": "0.19.0",
      "path": "widgets/releases/relate_table/0.19.0.json",
      "sha256": "aecb78543d6a79a1c5299a39b94f671788ca758e1536fcad5277e8639d8c3886"
+    },
+    {
+     "version": "0.20.0",
+     "path": "widgets/releases/relate_table/0.20.0.json",
+     "sha256": "126684302c4b078241e0ec76ebf95b8b82514e5c14678925aba1740bdf53949b"
     }
    ]
   },
@@ -3226,7 +3236,7 @@
   {
    "id": "urn:fieldwork:widget:append_rows",
    "nodeType": "append_rows",
-   "currentVersion": "0.8.0",
+   "currentVersion": "0.9.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3297,6 +3307,11 @@
      "version": "0.8.0",
      "path": "widgets/releases/append_rows/0.8.0.json",
      "sha256": "711b3172a49985cec7914529f7912b2144af39f76af30ac292d2714acee86bb3"
+    },
+    {
+     "version": "0.9.0",
+     "path": "widgets/releases/append_rows/0.9.0.json",
+     "sha256": "52d2a19eaa1a76a5265bee36b4757ca8f755d4bf4f5ae98669769675e09031d3"
     }
    ]
   },
@@ -4960,6 +4975,18 @@
      "version": "0.3.1",
      "path": "widgets/releases/contour_lines/0.3.1.json",
      "sha256": "81d8ffd1f57915dca79d8e814b8c7e94bd0db3a03558a31f5e51b8c567961629"
+    }
+   ]
+  },
+  {
+   "id": "urn:fieldwork:widget:query_tables",
+   "nodeType": "query_tables",
+   "currentVersion": "0.1.0",
+   "releases": [
+    {
+     "version": "0.1.0",
+     "path": "widgets/releases/query_tables/0.1.0.json",
+     "sha256": "4d14832b8c849b6cc801ec1be6f06c21033660f128ae1fe486f2dce2b94b343c"
     }
    ]
   }

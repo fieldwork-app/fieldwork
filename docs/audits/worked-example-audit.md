@@ -14,11 +14,11 @@ asset shows up.
 
 ## 1 · Widget utilization
 
-61 live widgets across 11 shipped examples and 18 pinned in its own repository.
+62 live widgets across 11 shipped examples and 18 pinned in its own repository.
 
 | Reach | Widgets |
 | --- | --- |
-| Used by no workflow | **14** |
+| Used by no workflow | **15** |
 | Used by exactly one | 8 |
 | Used by two or more | **39** |
 
@@ -37,6 +37,7 @@ fixed — see experiment 64.
 - `one_row_per_value`
 - `point_grid`
 - `pool_estimates`
+- `query_tables`
 - `reachable_corridor`
 - `reachable_nodes`
 - `snap_to_network`
@@ -294,7 +295,7 @@ doing: that is a decision with a cost, and this file measures.
 
 **R1. Every data-carrying node names its source.** Closed 2026-12-07 (0.220): no shipped example holds a node that carries data and names no origin. tests/examples-name-their-sources.test.mjs fails if one does.
 
-**R2. Ask D11 of the 10 widgets no workflow reaches.** `buffer_point`, `clip_points_to_area`, `fill_interior_gaps`, `map_terms_to_vocabulary`, `measure_area`, `one_row_per_value`, `point_grid`, `pool_estimates`, `summarize_combined_area`, `travel_over_ground`. Not a retirement list: D11 asks whether a residual function remains that nothing else performs, and a widget may be unreached because no example poses its problem. The answer is per widget and this audit does not have it.
+**R2. Ask D11 of the 11 widgets no workflow reaches.** `buffer_point`, `clip_points_to_area`, `fill_interior_gaps`, `map_terms_to_vocabulary`, `measure_area`, `one_row_per_value`, `point_grid`, `pool_estimates`, `query_tables`, `summarize_combined_area`, `travel_over_ground`. Not a retirement list: D11 asks whether a residual function remains that nothing else performs, and a widget may be unreached because no example poses its problem. The answer is per widget and this audit does not have it.
 
 **R3. Settle what a monolith and its decomposition owe each other.** Use propagates from a composition to its members and not from an equivalent monolith, so 4 widgets read as unreached while a workflow performs their work. It is a question about the admission criteria rather than about those widgets, and the count is deliberately left as it is until it is answered.
 

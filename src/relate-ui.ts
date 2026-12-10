@@ -1,10 +1,12 @@
 import type {RelateShape,MeasureShare,RelateRequest,ShiftColumn,RelateOutcome} from './relate-table.js';
-import {rateMultiplier,machinedNotes,matchWords,isNumberLabel,relateShape,decisionMatches,relateAtShifts,proposeRelateKeys} from './relate-table.js';
+import {relateTable,rateMultiplier,machinedNotes,matchWords,isNumberLabel,relateShape,decisionMatches,relateAtShifts,proposeRelateKeys} from './relate-table.js';
 import {columnMatches,columnMatchesMarkup} from './column-matches.js';
 import {PREVIEW_ROWS} from './long-tables.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {DEFAULT_SPELLING_THRESHOLD,type SpellingSettings} from './spelling-match.js';
 import type {DataTable} from './data-table.js';
+import {relateTableSql,sqlSectionBody} from './sql-equivalent.js';
+import {normaliseName} from './deduplicate-points.js';
 import type {ParamsByType} from './types.js';
 import {openConfigDialog} from './config-dialog.js';
 import {dataTableMarkup,wideFrame,wireTablePages,type ColumnRoles} from './data-table-ui.js';
@@ -580,7 +582,10 @@ export const relateInspector:OwnInspector<'relate_table'>={
         :why?`The last run could not compute this step: ${why}`
         :'Not run yet.';
     return html+kit.section('Result',`<p class="standard-result${relation?.dropped||why?' standard-result-warning':''}">${esc(line)}</p>`
-      +'<div data-standard-result></div>');},
+      +'<div data-standard-result></div>')
+      // THE SQL THE STEP AMOUNTS TO, read only (experiment 248): a JOIN, each table named by its step.
+      +kit.section('As SQL',sqlSectionBody(joinLeft?.kind==='data-table'&&joinRight?.kind==='data-table',
+        ()=>relateTableSql(p,joinLeft!,joinRight!,left,right,relateTable,normaliseName),esc,'the inputs'));},
   wire:(n,kit,root)=>{const k=kit as RelateKit;
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
       const node=kit.workflow().nodes.find(x=>x.id===n.id);

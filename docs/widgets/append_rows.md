@@ -83,6 +83,12 @@ numeric axis.
 An estimate's interval, declared by Regression, survives the stacking when every table declares it the same way, so
 **Chart** can draw each estimate with its interval.
 
+## As SQL
+
+After a run, the Inspector's **As SQL** shows the query that makes this step's table in SQLite from its inputs, each
+named by its step: their rows one after another, `UNION ALL`, each table's columns lined up as this step lines them up.
+A column a table has not got is empty on its rows. Nothing runs it.
+
 ## What it will not do
 
 - Stack tables whose units differ. Counts of people under counts of houses measure different things, and one column
@@ -97,6 +103,10 @@ An estimate's interval, declared by Regression, survives the stacking when every
 - Read a label as a number unless you say the labels are numbers.
 
 ## History
+
+### 2026-12-10 · The SQL it amounts to (0.9.0)
+
+The Inspector shows, read only, the SQL query that makes the step's table from its inputs (experiment 248).
 
 ### 2026-12-09 · Wide files stack as wide (0.8.0)
 

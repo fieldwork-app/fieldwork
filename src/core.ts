@@ -68,6 +68,7 @@ export type StepRunner<T extends NodeType=NodeType>=(ctx:StepContext<T>)=>Promis
 import classification from '../widgets/classification.json' with {type:'json'};
 import {resolveRuleset,RETIRED_RULESETS,WRITTEN_IN_WORKFLOW} from './rulesets.js';
 import {appendPort,appendTableCount} from './append-rows.js';
+import {queryPort,queryTableCount,queryRefusal} from './query-tables.js';
 import {runDetail} from './run-progress.js';
 import {metadataFindings} from './column-metadata.js';
 import widgetRegistry from '../widgets/registry.json';
@@ -146,6 +147,10 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   regression:{title:'Regression',group:'Epidemiology',icon:'∿',color:'teal',
     description:'Logistic or Poisson regression of an outcome on an exposure, adjusted for other columns, from a table',
     inputs:[['records','table'],['design','design']],output:'table'},
+  // A TABLE BY A SQL QUERY (experiment 248): one or more tables in, a single SELECT over them, its rows out.
+  query_tables:{title:'Query tables with SQL',group:'Summaries',icon:'⌕',color:'teal',
+    description:'Make a table from one or more tables with a single SQL SELECT, the tables named by their steps',
+    inputs:[['records','table']],output:'table'},
   append_rows:{title:'Append rows',group:'Summaries',icon:'⊕',color:'teal',
     description:'Stack the rows of a second table under the first, lining columns up by name',
     inputs:[['records','table'],['records_2','table']],output:'table'},
@@ -644,6 +649,8 @@ export function nodeInputs(node:WorkflowNode):[string,PortType][]{
   if(node.type==='chart_output')return [...TYPES.chart_output.inputs];
   // AS MANY TABLES AS THE PRACTITIONER ADDS, one port each, in order (experiment 181). Two is the floor and the
   // ports of a workflow saved before keep their names.
+  if(node.type==='query_tables')return Array.from({length:queryTableCount(node.params)},
+    (_,i)=>[queryPort(i),'table'] as [string,PortType]);
   if(node.type==='append_rows')return Array.from({length:appendTableCount(node.params)},
     (_,i)=>[appendPort(i),'table'] as [string,PortType]);
   if(node.type==='case_series')return node.params.source==='table'?[['cases','table']]:[['points','points']];
@@ -1205,6 +1212,10 @@ export function validateWorkflow(raw:unknown):Workflow {
     if(n.type==='detect_unusual_counts'){if(typeof n.params.label!=='string'||!n.params.label.trim()||n.params.label.length>100)throw new Error('Name the detection using 1–100 characters.');detectSettings(n.params);}
     if(n.type==='append_rows'&&n.params.valuesAs!==undefined&&(typeof n.params.valuesAs!=='string'||!n.params.valuesAs.trim()))throw new Error('Name the value column the tables are stacked under, or leave each its own.');
     if(n.type==='append_rows'&&n.params.tableCount!==undefined&&(!Number.isInteger(n.params.tableCount)||n.params.tableCount<2))throw new Error('Append rows stacks two tables or more.');
+    if(n.type==='query_tables'&&n.params.tableCount!==undefined&&(!Number.isInteger(n.params.tableCount)||n.params.tableCount<1))throw new Error('Query tables with SQL reads one table or more.');
+    if(n.type==='query_tables'&&n.params.query!==undefined&&typeof n.params.query!=='string')throw new Error('A query is text.');
+    if(n.type==='query_tables'&&n.params.units!==undefined&&(typeof n.params.units!=='object'||n.params.units===null||Array.isArray(n.params.units)
+      ||Object.values(n.params.units).some(u=>typeof u!=='string')))throw new Error('Each declared unit is text, by its column.');
     if((n.type==='map_output'||n.type==='table_output'||n.type==='deduplicate_records')&&n.params.pointInputCount!==undefined&&(!Number.isInteger(n.params.pointInputCount)||n.params.pointInputCount<1||n.params.pointInputCount>MAX_POINT_LAYERS))throw new Error(`Use 1–${MAX_POINT_LAYERS} point input ports.`);
     if(n.type==='space_time_scan')validateScanParams(n.params as never);
     // THE ARRANGEMENT AND THE POLYGON INPUTS, checked as they arrive (Map's manual, History: panels; Collect polygon layers retired).
@@ -1298,6 +1309,7 @@ export class IncompleteWorkflow extends Error {constructor(message:string,readon
 /** A port in words: Append rows' tables by their order, as its dialog names them; any other by its name. */
 function portWords(node:WorkflowNode,port:string):string{
   const nth=port==='records'?1:Number(/^records_(\d+)$/.exec(port)?.[1]??0);
+  if(node.type==='query_tables'&&nth)return `${['first','second','third','fourth','fifth','sixth','seventh','eighth'][nth-1]??`table ${nth}`} table`;
   if(node.type==='append_rows'&&nth)return `${['first','second','third','fourth','fifth','sixth','seventh','eighth'][nth-1]??`table ${nth}`} table`;
   return `${port.replace(/_/g,' ')} input`;
 }
@@ -1331,6 +1343,9 @@ function planOf(w:Workflow) {
   // and the refusal names the node rather than the type, because a workflow can hold several.
   for(const n of w.nodes)if(n.type==='apply_ruleset'&&!n.params.ruleset)
     throw new IncompleteWorkflow(`Choose a ruleset for "${n.params.label||n.id}" before running. It decides what the step classifies and which inputs it takes.`);
+  // A QUERY NOT YET WRITTEN (experiment 248): the node stays a valid draft, and the run is refused naming it.
+  for(const n of w.nodes)if(n.type==='query_tables'&&queryRefusal(n.params.query))
+    throw new IncompleteWorkflow(`"${n.params.label||n.id}": ${queryRefusal(n.params.query)}`,n.id);
   const result:WorkflowNode[]=[], done=new Set<string>();
   function visit(node:WorkflowNode) {if(done.has(node.id))return;const inputs=requiredInputs(node);for(const [port] of inputs){if(node.type==='network_input'&&port==='area'&&!w.edges.some(e=>e.to===node.id&&e.port==='area'))continue;
       // The area is optional here: a country names the scope instead. Required only when the

@@ -2066,3 +2066,7 @@ details.two-by-two-tests-fold{margin-top:12px}details.two-by-two-tests-fold>summ
 .contour-label{pointer-events:none}
 .contour-label span{position:absolute;left:0;top:0;white-space:nowrap;font-size:14px;font-weight:600;color:#7b4a1e;
   text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
+/* QUERY TABLES WITH SQL (experiment 248): the query is typed in a fixed-width face at 15 px, so columns line up. */
+.config-dialog .config-body textarea.query-text{font-family:Consolas,Menlo,monospace;font-size:15px;line-height:1.5;width:100%;resize:vertical}
+.query-tables{margin:6px 0 12px;padding-left:20px;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.query-units{border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:12px 0}

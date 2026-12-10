@@ -146,6 +146,14 @@ column — and a key column lands on every row, which is why **the row count doe
 Bringing *numbers* across would mean adding rows instead, and that is a different operation with a
 different way of going wrong: two tables can disagree about the same measure. It is not built.
 
+## As SQL
+
+After a run, the Inspector's **As SQL** shows the query that makes this step's table in SQLite from its two inputs, each
+named by its step: a `JOIN` on the keys, compared as this step compares them. Rows with no match are dropped by a `JOIN`,
+or kept by a `LEFT JOIN` under the name you gave or with the column empty. Nothing runs it. SQLite's `LOWER` changes A
+to Z only, so where a key holds another capital letter, such as É, or a tab, the Inspector says no query is shown. A
+date within a period and names allowing for spelling have no query yet.
+
 ## A date within a period, and a lag
 
 Some tables do not share a date. Weekly cases have a week; a satellite product has an 8-day period with a start and
@@ -227,6 +235,10 @@ see the city's NO₂?*, which matches satellite and ground readings on `site` an
 brings the ground reading, the second table's value, across.
 
 ## History
+
+### 2026-12-10 · The SQL it amounts to (0.20.0)
+
+The Inspector shows, read only, the SQL query that makes the step's table from its two inputs (experiment 248).
 
 ### 2026-12-10 · An empty value is a row; keep unmatched rows with the value left empty (0.19.0)
 

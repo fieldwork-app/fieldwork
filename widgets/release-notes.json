@@ -374,12 +374,12 @@
    "migrationFrom": []
   },
   "group_table": {
-   "version": "0.12.0",
-   "released": "2026-12-09",
+   "version": "0.12.1",
+   "released": "2026-12-10",
    "changes": [
     {
-     "kind": "added",
-     "description": "The Inspector shows, read only, the SQL query that makes the step's table in SQLite from its input, for a sum, count, mean, minimum or maximum by groups. Shares, each row beside its group, a wide file totalled by its columns, a column read in its unit and the median are said as not shown yet."
+     "kind": "fixed",
+     "description": "As SQL shows a median as MEDIAN, which the SQLite build Fieldwork ships has, where it had said SQLite has none."
     }
    ],
    "breaking": false,
@@ -683,20 +683,12 @@
    "migrationFrom": []
   },
   "relate_table": {
-   "version": "0.19.0",
+   "version": "0.20.0",
    "released": "2026-12-10",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A row of the second table whose value is empty is a row: its key is matched and brings an empty cell. It was counted as no row, and asked for a decision about a key the second table holds."
-    },
-    {
      "kind": "added",
-     "description": "A third decision for unmatched rows: keep them with the value left empty. Every row stays, the brought cell empty, and a numeric column stays numeric for the steps after it."
-    },
-    {
-     "kind": "fixed",
-     "description": "A column the second table declares numeric, other than its value, is brought as a number with its unit: a shift the rules computed in millimetres stays a number."
+     "description": "The Inspector shows, read only, the SQL query that makes the step's table in SQLite from its two inputs: a JOIN on the keys folded as the step folds them, with the unmatched rows dropped, kept under a name or kept empty, and one row per match where asked. Shown only where SQLite folds every key as the step does; a date within a period and names allowing for spelling are said to have no query yet."
     }
    ],
    "breaking": false,
@@ -728,20 +720,12 @@
    "migrationFrom": []
   },
   "append_rows": {
-   "version": "0.8.0",
-   "released": "2026-12-09",
+   "version": "0.9.0",
+   "released": "2026-12-10",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Two wide files stacked gave a long table, and every step after read it as one: the stack now stays wide, one record per row of each file (the table widgets audit, 2026-12-08)."
-    },
-    {
-     "kind": "changed",
-     "description": "The Columns grid lists each file's own columns, its columns of numbers among them, and never the column the melt makes; a column of numbers can be stacked under another table's name for it. A new key numbers each record once, not each of its values."
-    },
-    {
-     "kind": "fixed",
-     "description": "Two wide files with the same keys and different columns were read back as one record: a record of one file lacking a column took the next file's as its own. Each record now has every column of the stack, a blank where its file had none (a second review of PR #39)."
+     "kind": "added",
+     "description": "The Inspector shows, read only, the SQL query that makes the step's table in SQLite from its inputs: UNION ALL, each table's columns lined up as the step lines them up, empty where a table has not got one, with the source column and the new key."
     }
    ],
    "breaking": false,
@@ -1267,6 +1251,18 @@
     {
      "kind": "added",
      "description": "Add another raster, in the Inspector: a raster chosen there is read beside those held, as a drop on the canvas adds one."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "query_tables": {
+   "version": "0.1.0",
+   "released": "2026-12-10",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Added (experiment 248). Runs one SQL query over the tables connected to it, in the SQLite the app already ships, and gives the result as a table. Each table is loaded as a file view, one row per record with the file's columns. A query that would change anything is refused before it runs. The result's number columns keep the units the inputs agree on, or take one the practitioner types."
     }
    ],
    "breaking": false,

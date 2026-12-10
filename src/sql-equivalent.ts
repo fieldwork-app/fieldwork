@@ -14,6 +14,15 @@ import {wideRecords,type DataTable} from './data-table.js';
 import type {ParamsByType} from './types.js';
 
 export interface SqlShown {sql?:string; notShown?:string}
+/** THE AS SQL SECTION'S BODY, the same in every table step's Inspector: the query, or why none is shown, or that the
+ *  tables have not arrived. `make` runs only when they have; a step's refusal is said as its run says it. */
+export function sqlSectionBody(ready:boolean,make:()=>SqlShown,esc:(v:unknown)=>string,inputs='the input'):string{
+  if(!ready)return '<p class="muted">Shown once the table arrives: run the workflow.</p>';
+  let shown:SqlShown;try{shown=make();}catch(e){shown={notShown:(e as Error).message};}
+  return shown.sql?`<pre class="sql-equivalent" aria-label="The SQL this step amounts to">${esc(shown.sql)}</pre>`
+    +`<small class="muted">The query that makes this table in SQLite from ${inputs}, named by ${inputs==='the input'?'its step':'their steps'}. Nothing runs it.</small>`
+    :`<p class="muted">${esc(shown.notShown??'')}</p>`;
+}
 
 /** A name in a query: double quotes, a double quote doubled. */
 export const ident=(name:string)=>`"${name.replace(/"/g,'""')}"`;
@@ -90,12 +99,12 @@ export function selectRowsSql(p:ParamsByType['select_rows'],table:DataTable,inpu
     `ORDER BY CASE ${c} ${named.map((v,i)=>`WHEN ${file.numbers.includes(column)&&numberish(v)?String(Number(v)):literal(v)} THEN ${i}`).join(' ')} END, rowid;`].join('\n')};
 }
 
-/** TOTAL WITHIN GROUPS (0.11.0): one row per group. A share and each row beside its group are not shown yet. */
+/** TOTAL WITHIN GROUPS (0.11.0): one row per group. A share and each row beside its group are not shown yet. The median since
+ *  2026-12-10. */
 export function groupTableSql(p:ParamsByType['group_table'],table:DataTable,input:string):SqlShown{
   if(p.share)return {notShown:'Shares are not shown as SQL yet.'};
   if(p.beside)return {notShown:'Each row beside its group is not shown as SQL yet.'};
   const aggregate=p.aggregate??'sum';
-  if(aggregate==='median')return {notShown:'SQLite has no MEDIAN, so no query is shown.'};
   const from=ident(input),made=measureOf(table),file=sqlRowsOf(table);
   const by=p.by.map(b=>b.trim()).filter(Boolean);
   if(!by.length)return {notShown:'Not set up yet: choose the columns to total within in Configure\u2026'};
@@ -107,7 +116,9 @@ export function groupTableSql(p:ParamsByType['group_table'],table:DataTable,inpu
   const keyColumn=(m:string)=>!file.numbers.includes(m);
   const read=(m:string)=>keyColumn(m)?`CAST(NULLIF(TRIM(${ident(m)}), '') AS REAL)`:ident(m);
   const sql=(m:string)=>{const v=read(m);
-    const fn=aggregate==='sum'?'SUM':aggregate==='minimum'?'MIN':aggregate==='maximum'?'MAX':'AVG';
+    // MEDIAN IS IN THE SQLITE FIELDWORK SHIPS (2026-12-10): sql.js builds in SQLite's extension functions, and its median
+    // is this step's, the middle value or the mean of the middle two, empty cells skipped. It is not in SQLite itself.
+    const fn=aggregate==='sum'?'SUM':aggregate==='minimum'?'MIN':aggregate==='maximum'?'MAX':aggregate==='median'?'MEDIAN':'AVG';
     // AN EMPTY CELL MAKES ITS GROUP'S TOTAL UNKNOWN, unless empty cells are excluded: SQL's aggregates skip it silently.
     const body=aggregate==='sum'&&p.excludeMissing?`COALESCE(SUM(${v}), 0)`:`${fn}(${v})`;
     return p.excludeMissing?body:`CASE WHEN COUNT(${v}) = COUNT(*) THEN ${body} END`;};
@@ -127,5 +138,106 @@ export function groupTableSql(p:ParamsByType['group_table'],table:DataTable,inpu
     ...(p.excludeMissing?[`-- Empty cells excluded: each group totals what was recorded.`]
       :aggregate==='count'?[]:[`-- A group holding an empty cell totals to nothing known, so the total is NULL there.`]),
     ...(aggregate==='sum'?[`-- Fieldwork rounds a sum to the most decimals among the values it adds.`]:[]),
+    ...(aggregate==='median'?[`-- MEDIAN comes with the SQLite build Fieldwork uses (sql.js); SQLite on its own has none.`]:[]),
     `SELECT ${selected.join(',\n       ')}`,`FROM ${from}`,`GROUP BY ${by.map(ident).join(', ')}`,`ORDER BY ${order.join(', ')};`].join('\n')};
+}
+
+/** A NAME THE TABLE HAS NOT GOT, from `base`, compared in lower case since SQLite matches names whatever their case
+ *  (PR #40's review). */
+const freeName=(base:string,held:Iterable<string>)=>{const taken=new Set([...held].map(c=>c.toLowerCase()));
+  let name=base;for(let k=2;taken.has(name.toLowerCase());k++)name=`${base}_${k}`;return name;};
+
+/** APPEND ROWS (experiment 248, after Select rows and Total within groups): each table's rows, one after another, as
+ *  `UNION ALL`, every table's columns lined up as the step lines them up. The step's own result decides the columns,
+ *  so a refusal of the step is said here as it is said on a run. */
+export function appendRowsSql(p:ParamsByType['append_rows'],tables:DataTable[],names:string[],
+    append:typeof import('./append-rows.js').appendTables,lineUp:typeof import('./append-rows.js').lineUpOf,
+    label:typeof import('./append-rows.js').appendLabel):SqlShown{
+  if(tables.length<2)return {notShown:'Shown once every input has a table: run the workflow.'};
+  const result=append(tables,p,names),out=sqlRowsOf(result.table);
+  const source=p.nameSource?p.sourceColumn?.trim():undefined,newKey=p.newKey?.trim();
+  const under=lineUp(tables,p);
+  const part=freeName('part',out.columns),at=freeName('row_at',out.columns);
+  const selects=tables.map((table,i)=>{const own=sqlRowsOf(table);
+    // A WIDE FILE'S VALUE IS NOT ONE OF ITS COLUMNS: only a table read long has a value column to stack under another name.
+    const valueAs=!table.wide&&p.valuesAs?.trim()&&table.valueField!==p.valuesAs.trim()?{[p.valuesAs.trim()]:table.valueField}:{};
+    const columns=out.columns.filter(c=>c!==newKey).map(c=>{
+      if(c===source)return `${literal(label(p,i))} AS ${ident(c)}`;
+      const from=under.find(m=>m.table===i&&m.as===c)?.column??(valueAs as Record<string,string>)[c]??(own.columns.includes(c)?c:undefined);
+      if(from===undefined)return `${out.numbers.includes(c)?'NULL':"''"} AS ${ident(c)}`;
+      return from===c?ident(c):`${ident(from)} AS ${ident(c)}`;});
+    return `  SELECT ${i+1} AS ${ident(part)}, rowid AS ${ident(at)}, ${columns.join(', ')}\n  FROM ${ident(names[i]||`table ${i+1}`)}`;});
+  const lacking=result.missing.length?[`-- A column a table has not got is empty on its rows: '' for a key, NULL for a number.`]:[];
+  return {sql:[
+    ...lacking,
+    ...(newKey?[`-- "${newKey}" numbers the rows 1 to ${out.rows.length}, in the order they are stacked.`]:[]),
+    `SELECT ${[...(newKey?[`ROW_NUMBER() OVER (ORDER BY ${ident(part)}, ${ident(at)}) AS ${ident(newKey)}`]:[]),...out.columns.filter(c=>c!==newKey).map(ident)].join(', ')}`,
+    `FROM (`,selects.join('\n  UNION ALL\n'),`)`,
+    `ORDER BY ${ident(part)}, ${ident(at)};`].join('\n')};
+}
+
+/** HOW SQLITE WOULD FOLD A KEY, by the query this writes, mirrored here to check it against the step's own folding on
+ *  the step's own keys: SQLite's LOWER changes A to Z only and its TRIM removes spaces only, so the query is shown only
+ *  where, on these keys, it folds every one as the step does. `chars` are the characters read as a space. */
+const sqliteFold=(value:string,fuzzy:boolean,chars:readonly string[],passes:number)=>{
+  let v=value;
+  if(fuzzy){for(const c of chars)v=v.split(c).join(' ');for(let k=0;k<passes;k++)v=v.split('  ').join(' ');}
+  return v.replace(/^ +| +$/g,'').replace(/[A-Z]/g,c=>c.toLowerCase());
+};
+const foldSql=(column:string,fuzzy:boolean,chars:readonly string[],passes:number)=>{
+  let v=column;
+  if(fuzzy){for(const c of chars)v=`REPLACE(${v}, ${literal(c)}, ' ')`;for(let k=0;k<passes;k++)v=`REPLACE(${v}, '  ', ' ')`;}
+  return `LOWER(TRIM(${v}))`;
+};
+
+/** RELATE A COLUMN FROM ANOTHER TABLE (experiment 248): the first table's rows, each with the column brought from the
+ *  second table's row whose key is the same once folded, as a `JOIN`. The step's own run decides whether it can be
+ *  shown: a key the second table gives two values, or unmatched rows nobody has decided about, is said as on a run. */
+export function relateTableSql(p:ParamsByType['relate_table'],left:DataTable,right:DataTable,leftName:string,rightName:string,
+    relate:typeof import('./relate-table.js').relateTable,fold:(value:string,mode:'exact'|'fuzzy')=>string):SqlShown{
+  if(p.within)return {notShown:'A date matched to the period that holds it is not shown as SQL yet.'};
+  if(p.spelling)return {notShown:'Names matched allowing for spelling are not shown as SQL: SQLite has no such comparison.'};
+  const result=relate(left,right,p);
+  const fuzzy=(p.normalisation??'fuzzy')==='fuzzy';
+  const keys=[p.on.trim(),...(p.alsoOn??[]).map(k=>k.trim()).filter(Boolean)].filter((k,i,all)=>all.indexOf(k)===i);
+  const rightKeys=[p.rightOn?.trim()||keys[0]!,...keys.slice(1)];
+  const first=sqlRowsOf(left),second=sqlRowsOf(right),out=sqlRowsOf(result.table);
+  const cells=[...keys.flatMap(k=>first.rows.map(r=>String(r[k]??''))),...rightKeys.flatMap(k=>second.rows.map(r=>String(r[k]??'')))];
+  // THE CHARACTERS READ AS A SPACE, those the keys hold; and enough passes to make any run of spaces one.
+  const chars=fuzzy?[...new Set([...cells.join('')].filter(c=>c!==' '&&!/[\p{L}\p{N}]/u.test(c)))]:[];
+  let longest=1;for(const c of cells){const spaced=chars.reduce((v,ch)=>v.split(ch).join(' '),c);for(const m of spaced.match(/ +/g)??[])longest=Math.max(longest,m.length);}
+  const passes=fuzzy?Math.ceil(Math.log2(longest)):0;
+  const differs=cells.find(c=>sqliteFold(c,fuzzy,chars,passes)!==fold(c,fuzzy?'fuzzy':'exact'));
+  if(differs!==undefined)return {notShown:`SQLite cannot fold the key "${differs}" as this step does (its LOWER changes A to Z only, and its TRIM removes spaces only), so no query is shown.`};
+  const as=p.bringAs?.trim()||p.bring.trim(),also=[...new Set((p.alsoBring??[]).map(c=>c.trim()).filter(c=>c&&c!==p.bring.trim()))];
+  const bringsNumber=second.numbers.includes(p.bring.trim());
+  const held=[...first.columns,...second.columns,...out.columns];
+  const a=freeName('first',[...held,leftName,rightName]),b=freeName('second',[...held,leftName,rightName,a]);
+  const at=freeName('row_at',held),seen=freeName('seen',held),k=keys.map((_,i)=>freeName(`key_${i+1}`,held));
+  const declared=result.declared?.decision,label=declared==='keep'?result.declared!.label??'':declared==='empty'?'':undefined;
+  const brought=ident(p.bring.trim());
+  const pick=(c:string)=>{
+    if(c===as)return label===undefined?`${b}.${ident(as)}`:`COALESCE(${b}.${ident(as)}, ${isFinite(Number(label))&&label!==''?label:literal(label)}) AS ${ident(as)}`;
+    if(also.includes(c))return label===undefined?`${b}.${ident(c)}`:`COALESCE(${b}.${ident(c)}, '') AS ${ident(c)}`;
+    return `${a}.${ident(c)}`;};
+  return {sql:[
+    ...(fuzzy?[`-- Keys compared as this step compares them: in lower case, ${chars.length?`each of ${chars.map(c=>JSON.stringify(c)).join(' ')} read as a space, a run of spaces as one, `:''}spaces at either end removed.`]
+      :[`-- Keys compared as this step compares them: in lower case, spaces at either end removed.`]),
+    `-- A key the second table gives once is brought once; a row whose key is empty matches nothing.`,
+    ...(p.several==='each'?[`-- One row per match: a key the second table gives several values repeats the row, once for each.`]:[]),
+    ...(label===undefined?[]:label===''?[`-- Rows with no match are kept, the brought column empty.`]:[`-- Rows with no match are kept, under ${JSON.stringify(label)}.`]),
+    ...(bringsNumber?[`-- A key whose rows in the second table all have no "${p.bring.trim()}" brings an empty cell.`]:[]),
+    `WITH ${a} AS (`,
+    `  SELECT *, rowid AS ${ident(at)}, ${keys.map((c,i)=>`${foldSql(ident(c),fuzzy,chars,passes)} AS ${ident(k[i]!)}`).join(', ')}`,
+    `  FROM ${ident(leftName)}`,
+    `), ${b} AS (`,
+    `  SELECT ${[...k.map(ident),bringsNumber?`COALESCE(${brought}, '') AS ${ident(as)}`:as===p.bring.trim()?brought:`${brought} AS ${ident(as)}`,...also.map(ident)].join(', ')}, MIN(${ident(at)}) AS ${ident(seen)}`,
+    `  FROM (SELECT *, rowid AS ${ident(at)}, ${rightKeys.map((c,i)=>`${foldSql(ident(c),fuzzy,chars,passes)} AS ${ident(k[i]!)}`).join(', ')} FROM ${ident(rightName)})`,
+    `  WHERE ${k.map(c=>`${ident(c)} <> ''`).join(' AND ')}`,
+    ...(bringsNumber?[`    AND (${ident(p.bring.trim())} IS NOT NULL OR NOT EXISTS (SELECT 1 FROM ${ident(rightName)} AS ${ident('other')} WHERE ${rightKeys.map((c,i)=>`${foldSql(`${ident('other')}.${ident(c)}`,fuzzy,chars,passes)} = ${ident(k[i]!)}`).join(' AND ')} AND ${ident('other')}.${ident(p.bring.trim())} IS NOT NULL))`]:[]),
+    `  GROUP BY ${[...k.map(ident),ident(as),...also.map(ident)].join(', ')}`,
+    `)`,
+    `SELECT ${out.columns.map(pick).join(', ')}`,
+    `FROM ${a} ${label===undefined?'':'LEFT '}JOIN ${b} ON ${k.map(c=>`${a}.${ident(c)} = ${b}.${ident(c)}`).join(' AND ')}`,
+    `ORDER BY ${a}.${ident(at)}, ${b}.${ident(seen)};`].join('\n')};
 }

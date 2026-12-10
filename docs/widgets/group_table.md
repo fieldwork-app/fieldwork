@@ -38,8 +38,8 @@ It is not offered with shares, which are one per group.
 After a run, the Inspector's **As SQL** shows the query that makes this step's table in SQLite from its input, which is
 named by its step. It is there to read and copy; nothing runs it. SQL's `SUM` skips an empty cell without saying, so
 where empty cells are not excluded the query makes a group's total unknown when it holds one, as this step does. Not
-shown yet: shares, each row beside its group, a wide file totalled by its columns, a column read in its unit, and the
-median, which SQLite does not have.
+shown yet: shares, each row beside its group, a wide file totalled by its columns, and a column read in its unit. A
+median is `MEDIAN`, which the SQLite build Fieldwork uses has and SQLite on its own does not.
 
 ## Seeing what this step did
 
@@ -127,6 +127,10 @@ gives one row per group too, and **Table** shows each group on one row.
 The South London example: *Were deaths more common with one water supply than the other?* The MERS-CoV example: *How long from exposure to onset, and from onset to death?*.
 
 ## History
+
+### 2026-12-10 · A median as SQL (0.12.1)
+
+**As SQL** shows a median as `MEDIAN`; it had said SQLite has none, which is not true of the build Fieldwork uses.
 
 ### 2026-12-09 · The SQL it amounts to (0.12.0)
 

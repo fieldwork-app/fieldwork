@@ -6,11 +6,11 @@
   "none": "Nothing to recompute: an input, a presentation, or a rule node whose conclusions are the reasoner's. `reason` says which.",
   "blocked": "Would owe a check, and cannot have a meaningful one yet. `reason` names the obstacle."
  },
- "measuredAt": "2026-12-09",
+ "measuredAt": "2026-12-10",
  "counts": {
-  "widgets": 61,
+  "widgets": 62,
   "covered": 38,
-  "awaiting": 9,
+  "awaiting": 10,
   "none": 13,
   "blocked": 1
  },
@@ -223,6 +223,12 @@
    "expectation": "parity",
    "check": "62-pool-estimates",
    "computes": "Pools each study's events out of its total on the logit scale with random effects: the between-study variance (Paule-Mandel or DerSimonian-Laird), the pooled proportion with a modified Hartung-Knapp or normal interval, the prediction interval, I² and Cochran's Q. statsmodels combine_effects recomputes all of it (lab check 62)."
+  },
+  {
+   "nodeType": "query_tables",
+   "expectation": "parity",
+   "check": null,
+   "computes": "Loads each table as its file view (keys as text, '' for empty; numbers as numbers, NULL for empty), runs one SELECT in SQLite and reads the result's columns back as keys or numbers with units. DuckDB, given the same rows and the same query, recomputes the result; the check compares them, and the four table steps' As SQL are its first queries."
   },
   {
    "nodeType": "raster_input",

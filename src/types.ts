@@ -362,6 +362,10 @@ export interface ParamsByType {
   detect_unusual_counts:{label:string;timeField:string;groupField?:string;method:import('./aberration.js').DetectMethod;
     baseline?:number;alpha?:number;minSigma?:number;baselinePeriods?:number;k?:number;h?:number;reset?:boolean;lambda?:number;L?:number;
     periodsPerYear?:number;years?:number;window?:number};
+  /** QUERY TABLES WITH SQL (experiment 248): a single SELECT over the tables connected, named by their steps' labels. */
+  query_tables:{label:string;query?:string;
+    /** How many tables it reads, 1 and up; absent is 1. */ tableCount?:number;
+    /** The unit of a column the query makes, declared on the step. */ units?:Record<string,string>};
   append_rows:{label:string;nameSource?:boolean;sourceColumn?:string;firstLabel?:string;secondLabel?:string;newKey?:string;
     /** How many tables it stacks, 2 and up; absent is 2 (experiment 181). */ tableCount?:number;
     labels?:string[];labelsAreNumbers?:{unit:string};

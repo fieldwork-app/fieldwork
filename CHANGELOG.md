@@ -5,6 +5,15 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.225.0 — In development
 
+- **Query tables with SQL.** A new step under Summaries runs one SQL query you write over the tables connected to it,
+  each named by its step, and gives the rows as a table. The query runs in the SQLite Fieldwork already uses; one
+  that would change anything is refused before it runs. A new column of numbers asks for its unit in
+  **Configure…** (Query tables with SQL 0.1.0).
+- **Relate a column and Append rows show their SQL.** After a run, **As SQL** in each Inspector shows the query that
+  makes the step's table in SQLite: a `JOIN` for Relate, `UNION ALL` for Append rows, each input named by its step.
+  Relate shows it only where SQLite compares every key as the step does (Relate a column from another table 0.20.0,
+  Append rows 0.9.0). A median in Total within groups is shown as `MEDIAN`, which the SQLite Fieldwork uses has
+  (Total within groups 0.12.1).
 - **Hillshade on a map.** A Map of one raster draws its heights as hillshade, under its colours or alone in grey,
   chosen under **Relief** in **Configure…**. The light is from the north-west; the shading is GDAL's. The static
   figure of a raster now shows its key in full (Map 0.60.0).
