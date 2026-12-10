@@ -105,7 +105,9 @@ History:
 
 - **Rate with a denominator**: an exact (Clopper-Pearson) or Wilson interval for a proportion.
 - **Appraise works**: a second reviewer's independent decisions, their agreement, and how a disagreement was resolved.
-- **Appraisal summaries**: the PRISMA 2020 flow diagram, drawn from "Every decision".
+- **Appraisal summaries**: the PRISMA 2020 flow diagram, drawn from "Every decision". *Built 2026-12-10 (0.225): Appraisal
+  summaries gives **The PRISMA 2020 flow**, one row per box, and Chart draws it; the identification boxes come from the
+  search, so it is drawn from more than "Every decision". Recorded in the widgets' manual pages.*
 - **Chart**: a forest plot, with each study's weight, the pooled estimate as a diamond and the prediction interval.
   The practitioner, 2026-12-08, pointed to Dettori, Norvell and Chapman, [How to Interpret a Meta-Analysis Forest
   Plot](https://pmc.ncbi.nlm.nih.gov/articles/PMC8119923/) (Global Spine J 2021;11(4):614–616, CC BY-NC-ND 4.0) as a

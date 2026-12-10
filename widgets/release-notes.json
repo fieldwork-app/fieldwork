@@ -155,12 +155,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.31.0",
-   "released": "2026-12-09",
+   "version": "0.32.0",
+   "released": "2026-12-10",
    "changes": [
     {
      "kind": "added",
-     "description": "A population pyramid can be drawn once per value of a further column, side by side on the same bands and scale, and on a percent scale: each bar a percent of its own pyramid's people, both sides together. A wide file's two columns, such as male and female, can be the two sides."
+     "description": "A PRISMA 2020 flow diagram, drawn from a table naming each box by its route, stage, box and reason, as Appraisal summaries gives it. Draw offers it where the table has those columns."
     }
    ],
    "breaking": false,
@@ -1133,16 +1133,12 @@
    "migrationFrom": []
   },
   "find_literature_for_terms": {
-   "version": "0.7.0",
-   "released": "2026-12-08",
+   "version": "0.8.0",
+   "released": "2026-12-10",
    "changes": [
     {
-     "kind": "added",
-     "description": "Column holding the MeSH heading: each concept's MeSH headings searched beside its free-text terms, as [mh] in PubMed and PubMed Central and as KW: in Europe PMC; OpenAlex, Google Scholar and the hand-searched sources are told they get the free text only. A concept with a heading and no free-text term is refused, since OpenAlex and works not yet indexed would lose it."
-    },
-    {
-     "kind": "fixed",
-     "description": "A concept with no term and no MeSH heading is no longer said to have a MeSH heading."
+     "kind": "changed",
+     "description": "Its table carries what PRISMA 2020's first boxes count: what each source sent, the works left once duplicates by DOI were counted once, and the works added by hand, so Appraisal summaries can draw the flow from the search."
     }
    ],
    "breaking": false,
@@ -1161,24 +1157,24 @@
    "migrationFrom": []
   },
   "appraise_works": {
-   "version": "0.6.0",
-   "released": "2026-12-05",
+   "version": "0.7.0",
+   "released": "2026-12-10",
    "changes": [
     {
-     "kind": "added",
-     "description": "A paper's full text shows its tables and figures, each a part of its own after the section that holds it: its label and caption title, its caption and notes as paragraphs a passage can be kept from, and a table's cells as rows. A figure's image is not fetched; a link opens the article at Europe PMC. A paragraph holding a table no longer takes the table's cells into its words."
+     "kind": "changed",
+     "description": "The dialog shows the flow so far in PRISMA 2020's words: each stage and what left it, with reports sought and not retrieved, which the one sentence before left out."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "appraised_works_table": {
-   "version": "0.3.0",
-   "released": "2026-12-05",
+   "version": "0.4.0",
+   "released": "2026-12-10",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Works by venue and year: one table with the venue type and work type as its first keys, so journals, preprint servers, repositories and works naming no venue add up to the works."
+     "kind": "added",
+     "description": "The PRISMA 2020 flow: one row per box of the flow diagram, from the records each source sent to the reports included, with works added by hand counted under other methods. It counts every work appraised, even where Appraise works gives the included only."
     }
    ],
    "breaking": false,

@@ -62,6 +62,14 @@ study area, or its boundary's own name for them), and the year of a census read 
 workflow over another country reads that country. A word the workflow does not state is written as such, for example
 *[country not stated]*, never guessed. The dialog says what each reads here.
 
+### The PRISMA 2020 flow diagram
+
+Connect **Appraisal summaries** set to **The PRISMA 2020 flow**, or any table with the columns route, stage, box and
+reason. In **Configure…**, set **Draw** to *How did the works pass through the review? PRISMA 2020 flow diagram*.
+
+Each box is drawn with its count, in the stages Identification, Screening and Included. Works found by other methods,
+such as works added by hand, get a column of their own, which joins the first at the reports included.
+
 ### Who infected whom: a transmission tree
 
 Connect a table, or a point layer, with one row per case: a column naming the case, one naming its infector, and a
@@ -326,6 +334,11 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-10 · The PRISMA 2020 flow diagram (0.32.0)
+
+**Draw** offers *PRISMA 2020 flow diagram* for a table with the columns route, stage, box and reason, as
+**Appraisal summaries** gives for **The PRISMA 2020 flow**.
 
 ### 2026-12-09 · Pyramids side by side, and a percent scale (0.31.0)
 

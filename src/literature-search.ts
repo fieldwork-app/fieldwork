@@ -639,7 +639,10 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
       +(s.pages!==undefined?`; fw:pagesRead ${Number(s.pages)}`:'')+(s.stopped?`; fw:readStoppedBecause ${lit(s.stopped)}`:'')
       +`; prov:startedAtTime ${lit(s.startedAt)}^^xsd:dateTime; prov:endedAtTime ${lit(s.endedAt)}^^xsd:dateTime ].\n`).join('');
   const table:DataTable={kind:'data-table',keys:[...WORK_COLUMNS],valueField:'cited_by',record:{one:'work',many:'works'},
-    literature:{works:linked},
+    // WHAT THE FLOW DIAGRAM'S FIRST BOXES COUNT (0.225): what each source sent, the works once duplicates by DOI were
+    // counted once, and the works added by hand, which PRISMA 2020 counts as found by other methods.
+    literature:{works:linked,identification:{sources:search.sources.map(s=>({name:SOURCE_NAMES[s.source],received:Number(s.received)||0})),
+      afterDuplicates:search.works.length,added:added.map(a=>({work:a.work.key,via:a.via}))}},
     rows,rowCount:rows.length,missingValueCount:rows.filter(r=>r.value===null).length,primaryKey:['work'],numericKeys:{year:'year'},
     columns:{work:{label:'Work',origin:'practitioner',confirmed:false,description:'Its DOI, or a source’s own identifier where it has none.'},
       cited_by:{label:'Cited by',origin:'practitioner',confirmed:false,description:'Citations counted by the first source that found it, on the day of the search.'},

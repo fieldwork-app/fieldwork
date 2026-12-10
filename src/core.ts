@@ -1135,8 +1135,8 @@ export function validateWorkflow(raw:unknown):Workflow {
       if(p.seed!==undefined&&!(Number.isInteger(p.seed)&&p.seed>=0&&p.seed<=4294967295))throw new Error('A layout seed is a whole number from 0 to 4,294,967,295.');}
     if(n.type==='appraise_works'&&n.params.classMode!==undefined&&!['single','multiple'].includes(n.params.classMode))
       throw new Error('Appraise works gives each work one class, or any number.');
-    if(n.type==='appraised_works_table'&&!['authors','countries','journal-year','decisions','classes'].includes(n.params.mart))
-      throw new Error('Choose which table Table of appraised works makes.');
+    if(n.type==='appraised_works_table'&&!['authors','countries','journal-year','decisions','classes','flow'].includes(n.params.mart))
+      throw new Error('Choose which summary Appraisal summaries makes.');
     if(n.type==='find_literature_for_terms'){
       if(typeof n.params.conceptColumn!=='string'||typeof n.params.termColumn!=='string')
         throw new Error('Choose which column of the terms table names the concept and which holds the term.');
@@ -1662,6 +1662,13 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
       const sentence=String((value as {sentence?:unknown}).sentence??'').trim();
       if(sentence&&inWriteUp(node.params)){const note:MachinedNote={kind:'machined',id:`${node.id}:description`,section:figureSection(node.params,node.type),
         nodeId:node.id,text:`**${node.params.label||'Who infected whom'}.** ${sentence}`};
+        machined[node.id]=[note];withNote(receipts,runId,node.id,[note]);}
+    }
+    // A FLOW DIAGRAM SAYS WHAT IT DREW, as a transmission tree does (0.225).
+    if(node.type==='chart_output'&&isRecord(value)&&(value as {kind?:string}).kind==='prisma-flow'){
+      const sentence=String((value as {sentence?:unknown}).sentence??'').trim();
+      if(sentence&&inWriteUp(node.params)){const note:MachinedNote={kind:'machined',id:`${node.id}:description`,section:figureSection(node.params,node.type),
+        nodeId:node.id,text:`**${node.params.label||'PRISMA flow'}.** ${sentence}`};
         machined[node.id]=[note];withNote(receipts,runId,node.id,[note]);}
     }
     // A NETWORK SAYS WHAT IT DREW, in Results, as a transmission tree does (experiment 244, 2026-12-07: it wrote no note, so

@@ -258,6 +258,7 @@ export function chartSentence(kit:ChartKit,n:WorkflowNode<'chart_output'>):strin
     return up?(up.params.label||TYPES[up.type].title):'';};
   const source=from('records')||from('series')||from('polygons');
   if(!source)return 'Nothing is connected yet, so this chart has nothing to draw.';
+  if(p.figure==='flow')return `Draws ${source} as a PRISMA 2020 flow diagram: one box for each row, in its stage${p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:''}.`;
   if(p.figure==='tree')return p.tree?.id&&p.tree.parent&&p.tree.date
     ?`Draws who infected whom in ${source} as chains over time: each case at its ${p.tree.date}, joined to the case named in ${p.tree.parent}.`
     :`Draws who infected whom in ${source} as chains over time. Name the case, infector and date columns in Configure\u2026`;
@@ -324,6 +325,14 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
     const sourceId=kit.workflow().edges.find(e=>e.to===nodeId)?.from;
     const context={sourceId,runId:kit.result()?.runId,sourceLabel:kit.workflow().nodes.find(n=>n.id===sourceId)?.params.label};
     let spec:object;
+    // THE FLOW DIAGRAM, drawn as the run draws it, from the table that arrived.
+    if(draft.figure==='flow'){
+      if(!arrivedTable){host.innerHTML='<p class="muted">Run the workflow once to see the flow.</p>';return;}
+      const {flowOf,flowSvg}=await import('./prisma-flow.js');
+      try{host.innerHTML=flowSvg(flowOf(arrivedTable),esc,draft.chartTitle||'');}
+      catch(e){host.innerHTML=`<p class="notice">${esc(errorMessage(e))}</p>`;}
+      return;
+    }
     if(draft.figure==='tree'){
       const t=draft.tree;
       if(!t?.id||!t.parent||!t.date||!arrivedTable){host.innerHTML='<p class="muted">Choose the case id, infected-by and date columns to see the tree.</p>';return;}
@@ -374,7 +383,11 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
         +columns.map(c=>`<option value="${esc(c)}" ${draft.tree?.[key]===c?'selected':''}>${esc(c)}</option>`).join('')
         +`</select><small>${hint}</small></div>`;
       const settings=(records?drawField(draft):'')
-        +(tree
+        +(draft.figure==='flow'
+          // THE FLOW TAKES ITS BOXES FROM THE TABLE: only its title and note are set here.
+          ?`<div class="field"><label class="field-label" for="chart-title">Chart title</label><input id="chart-title" maxlength="120" value="${esc(draft.chartTitle||'')}"></div>`+wordsHint(esc)
+            +`<div class="field"><label class="field-label" for="chart-source-note">Source / method note</label><input id="chart-source-note" maxlength="300" value="${esc(draft.sourceNote||'')}"></div>`
+          :tree
           ?(columns.length?'':'<p class="notice">Run the workflow once to list the table\u2019s columns.</p>')
             +pick('chart-tree-id','id','Case id','One row per case.')
             +pick('chart-tree-parent','parent','Infected by','The case id of the infector; empty where none is recorded.')
@@ -409,7 +422,7 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
       const on=(selector:string,fn:(el:HTMLInputElement&HTMLSelectElement&HTMLTextAreaElement)=>void)=>
         root.querySelectorAll<HTMLInputElement&HTMLSelectElement&HTMLTextAreaElement>(selector).forEach(el=>el.addEventListener('change',()=>{fn(el);redraw();}));
       on('#chart-series-figure',el=>{if(el.value==='stacked'||el.value==='series'||isPointForm(el.value)){draft.figure=el.value;draft.renderer='vega-lite';}else delete draft.figure;});
-      on('#chart-figure',el=>{if(el.value==='tree'||el.value==='pyramid'||el.value==='series'){draft.figure=el.value;if(el.value!=='tree')draft.renderer='vega-lite';}
+      on('#chart-figure',el=>{if(el.value==='tree'||el.value==='flow'||el.value==='pyramid'||el.value==='series'){draft.figure=el.value;if(el.value!=='tree'&&el.value!=='flow')draft.renderer='vega-lite';}
         // EVERY ROW A MARK (experiment 235): chosen with the columns that suit each role filled in, to change here.
         // Each form's own columns: switching from one to another fills the new one's afresh, since a range needs its rows
         // and a heat map its column along the top, which the dots never set (found by tests/chart-points.browser.mjs).

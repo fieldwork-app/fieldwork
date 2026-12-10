@@ -1,0 +1,96 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:find_literature_for_terms",
+ "version": "0.8.0",
+ "nodeType": "find_literature_for_terms",
+ "title": "Find literature for each term",
+ "released": "2026-12-10",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['find_literature_for_terms']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "Which column of the terms table names the concept and which holds the term are required; the sources are OpenAlex, Europe PMC, PubMed Central and PubMed; years must be four-digit. Every search a person runs is kept, with who and when, and a run reads the last. A search is refused with no identity open."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "terms",
+    "type": "table"
+   }
+  ],
+  "output": "table",
+  "optionalInputs": [],
+  "note": "A table of search terms in, one concept per distinct value of its concept column; a table of works out, one row each, its citation count the value."
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:LiteratureSearch",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Partial: every term the receipt asserts is declared in ontology/fieldwork.ttl, and no widget-specific SHACL shape checks the result. The activity carries its start and end, who searched, the query as asked, and one fw:SourceSearch per source with its request (no key), outcome and counts.",
+  "emits": {
+   "classes": [
+    "LiteratureSearch",
+    "SourceSearch"
+   ],
+   "properties": [
+    "addedWorkCount",
+    "foundInSeveralSourcesCount",
+    "foundWorkCount",
+    "pagesRead",
+    "readStoppedBecause",
+    "receivedWorkCount",
+    "recordCount",
+    "reportedWorkCount",
+    "searchStrategy",
+    "searchedBy",
+    "searchedSource",
+    "searcherIdentifier",
+    "sourceName",
+    "sourceOutcome",
+    "sourceRequest",
+    "withoutDoiCount"
+   ]
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/core.ts",
+   "src/credential-checks.ts",
+   "src/literature-config.ts",
+   "src/literature-query.ts",
+   "src/literature-search.ts",
+   "src/literature-sources.ts",
+   "src/literature-ui.ts",
+   "src/prisma-flow.ts",
+   "src/run-tables.ts",
+   "src/types.ts"
+  ],
+  "definition": "src/literature-search.ts"
+ },
+ "changes": [
+  {
+   "kind": "changed",
+   "description": "Its table carries what PRISMA 2020's first boxes count: what each source sent, the works left once duplicates by DOI were counted once, and the works added by hand, so Appraisal summaries can draw the flow from the search."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Unit tested offline from answers the three sources gave on 2026-11-28 to one search (Ebola, bats and mining, 2014 to 2024): each source's answer read into works, duplicates by DOI, keys in headers and never in an address, Semantic Scholar's refusals waited out and named, OpenAlex's spent day named, a source that cannot be reached kept as a failure, and a run reading the last search; in the application (Chromium and WebKit, answered from the same recordings), each source's query shown before anything is sent, no search with no identity open, the search kept through a reload, and Google Scholar and Global Index Medicus never fetched. Each source's query syntax read from its own documentation or, for Europe PMC, tried against its API. NOT established: that what a source returns is the literature on the question (the same search found 13 to 953 works depending on source and scope), coverage of low- and middle-income settings, or anything about appraisal, which is not built. No worked example instantiates it yet.\n\nEVERY PAGE (2026-11-30). tests/literature-search.test.mjs: OpenAlex by cursor and by page number to 10,000, Europe PMC by cursor, PubMed Central in batches with its pause, a stop asked for and a page refused part way, each failing on the reader before; tests/literature-search.browser.mjs: progress and Stop in the dialog. Chromium. Measured live, the same day, with a key: 20,669 OpenAlex works in 104 requests, 6,763 Europe PMC in 7, 9,999 of PubMed Central's 12,616 in 52. NOT established: WebKit, which CI runs; a search of more than 25,000 works. BY NAME (2026-12-01). tests/literature-search.test.mjs: linked by a name one journal has, not by one two share. Measured on the 25,634-work search: works with no ISSN 5,156 before, 2,593 after, the rest preprint servers, repositories and books; the Pan African Medical Journal one journal of 3,425 works. Node. 0.4.2: tests/run-and-view-in-result.browser.mjs failed before the change (inspector-5); Chromium, 2026-12-04. 0.4.3: tests/literature-search.test.mjs, failing first (OpenAlex's null title; a kept search's placeholder) and passing; Chromium, 2026-12-05.\n\nTYPED AS THEIR SOURCES TYPE THEM (0.5.0, 2026-12-05). tests/works-typed-as-their-sources-type-them.test.mjs: both readers, the location rule, the merge, and the table columns; failing before the code. NOT established: the open-access example's search re-run with the new fields.\n\nPUBMED AND AN NCBI KEY (0.220, 2026-12-07). tests/ncbi-key-and-pubmed.test.mjs, answered from E-utilities' answers recorded that day, each failing before: PubMed's query and filters, its summaries read into works, a record with no DOI or PubMed Central copy, the key in every E-utilities address and in no kept request, the shorter pause with a key, a refused key named, the Credentials check, and a workflow naming PubMed. Measured live the same day: a wrong key answered 400 with no Access-Control-Allow-Origin; a right one X-RateLimit-Limit 10. NOT established: a live keyed search from the application, or WebKit. Review of 0.220: tests/review-of-0220.test.mjs (9,999 listed, measured against PubMed 2026-12-07; the DOI; the sources named), 2026-12-07. 0.7.0: tests/literature-query.test.mjs pins each source's query with a MeSH heading (2026-12-08); the field choice measured that day on Ebola: PubMed [mh] 7,312 works, Europe PMC MESH: 187 and missing an indexed record, KW: 7,318.\n\nIDENTIFICATION CARRIED (0.8.0, 2026-12-10). tests/appraise-works.test.mjs: the records identified by source and the duplicates removed reach the flow; failing before the code. Node."
+ }
+}

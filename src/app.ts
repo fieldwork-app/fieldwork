@@ -71,6 +71,7 @@ import {onRunDetail} from './run-progress.js';
 import {appendLabel,appendPort,appendTableCount} from './append-rows.js';
 import {GRID_KEYS,gridReaderFor} from './satellite-grid-sample.js';
 import {treeSvg} from './transmission-tree.js';
+import {flowSvg} from './prisma-flow.js';
 import {findProductsInspector} from './satellite-products-ui.js';
 import {fetchRemoteTable,useDeviceCopies,archiveOnDevice,progressText} from './remote-table.js';
 import {describableColumns,fileRows,metadataFindings,entriesFrom,dictionaryKeyOf,scalesOf,type TableDictionary} from './column-metadata.js';
@@ -755,6 +756,7 @@ function chartDrawable(held:{run:WorkflowRun; workflow:Workflow},nodeId:string):
   const node=held.workflow.nodes.find((n):n is WorkflowNode<'chart_output'>=>n.id===nodeId&&n.type==='chart_output');
   if(!output||!node)return false;
   if(output.kind==='transmission-tree'&&output.tree)return true;
+  if(output.kind==='prisma-flow')return true;
   if(!(output.chart?.bins?.length||output.chart?.points))return false;
   return chartRenderer(node.params)==='vega-lite'||!!output.chart.interval||!!output.chart.panels?.length||!!output.chart.points;
 }
@@ -3228,6 +3230,12 @@ function renderResults(){
     const spec=chartVegaSpec(output.chart,chartNode.params,chartContext);
     $('#bars-panel').innerHTML=`<p class="muted">${esc(output.chart.caption)} · ${output.chart.records!==undefined?`${output.chart.total.toLocaleString('en')} cases from ${output.chart.records.toLocaleString('en')} records`:`${output.chart.total.toLocaleString('en')} records`} · grouping: ${esc(output.chart.field)}</p>${output.chart.field==='total'?'<p class="notice">The chart source does not declare a physical unit for this numeric total. Check the source and method before interpreting it.</p>':''}<div id="vega-chart" role="figure" aria-label="${esc(output.chart.caption)}"></div><details><summary>Underlying chart values</summary><table><thead><tr><th>Category</th><th>Value</th></tr></thead><tbody>${output.chart.bins.map(b=>`<tr><td>${esc(b.label)}</td><td>${b.count}</td></tr>`).join('')}</tbody></table></details><details><summary>Vega-Lite specification</summary><pre>${esc(JSON.stringify(spec,null,2))}</pre></details>`;
     const host=$('#vega-chart');void renderVegaChart(host,output.chart,chartNode.params,chartContext).catch(e=>{if(host.isConnected)host.textContent=`Chart could not render: ${errorMessage(e)}. Underlying values remain available below.`;});
+  }else if((output as {kind?:string}|undefined)?.kind==='prisma-flow'){
+    // THE PRISMA 2020 FLOW DIAGRAM (0.225): its sentence above, in the result statement; the diagram here.
+    const carried=output as unknown as {flow:import('./prisma-flow.js').Flow};
+    const k=carried.flow.included;
+    $('#result-metrics').innerHTML=`<span class="metric"><b>${k.toLocaleString('en')}</b> ${k===1?'report':'reports'} of included studies</span>`;
+    $('#bars-panel').innerHTML=flowSvg(carried.flow,esc,fillWords(chartNode?.params.chartTitle,figureWords())||'');
   }else if((output as {tree?:unknown}|undefined)?.tree){
     // WHO INFECTED WHOM (experiment 200): the tree, its sentence above it.
     const carried=output as unknown as {tree:import('./transmission-tree.js').TransmissionTree;sentence:string};
@@ -5662,6 +5670,8 @@ function renderNotesView(){
     // WHO INFECTED WHOM, as Results draws it (2026-11-15: MERS's tree reached Notes as its sentence and no figure).
     const tree=(output as {kind?:string;tree?:import('./transmission-tree.js').TransmissionTree}|undefined);
     if(tree?.kind==='transmission-tree'&&tree.tree&&node)return treeSvg(tree.tree,esc,fillWords(node.params.chartTitle,figureWords())||'');
+    const flow=(output as {kind?:string;flow?:import('./prisma-flow.js').Flow}|undefined);
+    if(flow?.kind==='prisma-flow'&&flow.flow&&node)return flowSvg(flow.flow,esc,fillWords(node.params.chartTitle,figureWords())||'');
     // EVERY ROW A MARK is drawn too (experiment 244, 2026-12-06): a form that draws its rows has points, not bins, and
     // reached the write-up as the table behind it.
     if(!chartDrawable(held,nodeId)||!output?.chart||!node)return null;

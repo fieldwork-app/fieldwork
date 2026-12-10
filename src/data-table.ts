@@ -57,7 +57,9 @@ export interface DataTable {
    *  which a row of columns cannot hold. A step between may keep fewer rows; a reader takes the works its rows name.
    *  `decisions` are Appraise works', where it has run. */
   literature?:{works:import('./literature-search.js').Work[];decisions?:import('./appraise-works.js').Decision[];
-    classifications?:import('./appraise-works.js').Classification[];classes?:import('./appraise-works.js').ClassDef[]};
+    classifications?:import('./appraise-works.js').Classification[];classes?:import('./appraise-works.js').ClassDef[];
+    /** What the search found, for PRISMA 2020's identification boxes (0.225). */
+    identification?:import('./prisma-flow.js').Identification};
   /** The columns a person declared identify a row. Checked for uniqueness. Absent: all of `keys`. */
   primaryKey?:string[];
   /** Columns that group or link rows and may repeat. */

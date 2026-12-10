@@ -3,7 +3,18 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.224.0 — In development
+## 0.225.0 — In development
+
+- **The PRISMA 2020 flow diagram.** Appraisal summaries makes **The PRISMA 2020 flow**, one row per box, from the
+  records each source sent to the reports included; works added by their DOI are counted under other methods. Chart
+  draws it as the diagram, offered in Draw for a table with route, stage, box and reason (Appraisal summaries 0.4.0,
+  Chart 0.32.0, Find literature for each term 0.8.0). Studies are not counted: the last box counts reports.
+- **The flow so far in Appraise works.** The dialog shows each stage and how many left it, in PRISMA 2020's words,
+  where one sentence stood (Appraise works 0.7.0).
+- **Every worked example checked out on the nightly WebKit check**, each at its pinned commit. Eight had no checkout
+  there, and London was checked out at an old commit.
+
+## 0.224.0
 
 - **Several rasters in one step.** Sample a raster and Contour lines each read more than one raster: drop another on
   the step and it is added beside the first, not in its place. At points, each takes its value from the first raster

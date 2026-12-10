@@ -37,6 +37,20 @@ export async function runChartOutput(ctx:StepContext<'chart_output'>):Promise<un
       const arrived=inputs.records as unknown as (DisplayValue&{series?:unknown;
         kind?:string;keys?:string[];valueField?:string;chart?:ChartSummary})|undefined;
       if(!arrived)throw new Error('Connect a table to this Chart.');
+      // THE PRISMA 2020 FLOW DIAGRAM (0.225), drawn from a flow table's own rows, box by box.
+      if(node.params.figure==='flow'){
+        const {flowOf,flowSentence}=await import('./prisma-flow.js');
+        const flow=flowOf(arrived as unknown as import('./data-table.js').DataTable);
+        const sentence=flowSentence(flow);
+        const q=(v:string)=>JSON.stringify(v),n=(v:number)=>`"${v}"^^xsd:integer`;
+        const facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.\n`
+          +`<urn:fieldwork:run:${runId}:view:${node.id}> a fw:FlowDiagram, prov:Activity; `
+          +`prov:used <urn:fieldwork:run:${runId}:output:${recordsEdge.from}>; fw:flowStandard ${q('PRISMA 2020')}; `
+          +`fw:routesDrawn ${n(flow.routes.length)}; fw:includedReportCount ${n(flow.included)}.\n`;
+        value={kind:'prisma-flow',flow,sentence,rows:[],centers:[]} as unknown as DisplayValue;
+        receipts.push({nodeId:node.id,kind:'presentation',facts,rules:'',input:facts,conclusions:[],method:sentence});
+        return value;
+      }
       // WHO INFECTED WHOM, as chains over time (experiment 200, step 5): drawn from the table's own rows.
       if(node.params.figure==='tree'){
         const t=node.params.tree;

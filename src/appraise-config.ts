@@ -3,6 +3,7 @@
  *  open, its abstract where one was kept, and a decision at each stage with the criteria it meets or fails. A decision is
  *  kept with the open identity's name and the time; a changed one is added after the earlier, which stays. */
 import type {WorkflowNode} from './types.js';
+import {flowSteps} from './prisma-flow.js';
 import {openConfigDialog} from './config-dialog.js';
 import {CLASS_DEFAULT_MODE,CRITERIA,CRITERION_NAMES,STAGE_NAMES,classesInForce,classify,decide,inForce,readClasses,keepMark,noteInForce,noteOnMark,prismaCounts,standing,worksOf,type Appraisal,type Criterion,type Stage,type Standing} from './appraise-works.js';
 import {fetchFullText,findQuote,licenceName,quoteSelector,type FullText} from './full-text.js';
@@ -196,9 +197,8 @@ export function openAppraiseConfig(kit:AppraiseKit,nodeId:string){
       const settings=(who?`<p class="standard-sentence">Deciding as <strong>${esc(who.name)}</strong>. Each decision is kept as you make it, with your name and the time; <strong>Apply</strong> gives the decisions made so far to the steps after this one.</p>`
           :'<p class="standard-sentence" data-appraise-identity><strong>Open your identity first:</strong> a decision is a person’s, and is kept with their name. '
             +'<button class="button" id="appraise-open-identity">Open identity</button></p>')
-        +`<p class="standard-sentence" data-appraise-counts>${c.works.toLocaleString('en')} works: ${c.screened.toLocaleString('en')} screened, `
-          +`${c.excludedTitleAbstract.toLocaleString('en')} excluded on title and abstract, ${c.assessedFullText.toLocaleString('en')} read in full, `
-          +`${c.excludedFullText.toLocaleString('en')} excluded there, ${c.included.toLocaleString('en')} included; ${c.notScreened.toLocaleString('en')} not yet screened.</p>`
+        // THE FLOW SO FAR (0.225), in PRISMA 2020's words: each stage and what left it.
+        +flowSteps(c)
         +`<label class="checkbox-row"><input type="checkbox" id="appraise-included-only"${d.includedOnly?' checked':''}> Give the included works only</label>`
         +(classTable?`<fieldset class="field"><legend class="field-label">Each work is given</legend>`
           +([['multiple','Any number of classes'],['single','One class']] as const).map(([v,said])=>`<label class="radio-row"><input type="radio" name="appraise-class-mode" value="${v}"`

@@ -11,18 +11,18 @@ import type {Scale} from './column-metadata.js';
 type Scales=Record<string,{scale?:Scale}>;
 
 import {pointProposals,isPointForm} from './chart-points.js';
-export type ChartForm='bars'|'pyramid'|'tree'|'curve'|'stacked'|'series'|import('./chart-points.js').PointForm;
+export type ChartForm='bars'|'pyramid'|'tree'|'flow'|'curve'|'stacked'|'series'|import('./chart-points.js').PointForm;
 export interface ChartProposal {form:ChartForm; question:string; name:string; because:string; fits:boolean}
 
 /** EACH FORM'S NAME, as Draw lists it. The proposals below use these names, and a test holds them to it. */
 export const CHART_FORM_NAMES:Record<ChartForm,string>={bars:'Bars',curve:'Epidemic curve',stacked:'Stacked epidemic curve',
-  series:'Series together',tree:'Transmission tree',pyramid:'Population pyramid',dots:'Every value through time',
+  series:'Series together',tree:'Transmission tree',flow:'PRISMA 2020 flow diagram',pyramid:'Population pyramid',dots:'Every value through time',
   strip:'Range of each',heatmap:'Heat map',xy:'Two numbers against each other'};
 /** THE FORM A CHART IS DRAWN AS, from its settings, as the run draws it: a form drawing every row whatever arrived; a
  *  case series otherwise a curve unless stacked or drawn together; any other table bars unless another form is chosen. */
 export const chartFormOf=(params:{figure?:string},fromCaseSeries:boolean):ChartForm=>isPointForm(params.figure)?params.figure
   :fromCaseSeries?(params.figure==='stacked'||params.figure==='series'?params.figure:'curve')
-  :(params.figure==='tree'||params.figure==='pyramid'||params.figure==='series'?params.figure:'bars');
+  :(params.figure==='tree'||params.figure==='flow'||params.figure==='pyramid'||params.figure==='series'?params.figure:'bars');
 /** THE NAME OF WHAT IS DRAWN, for a reader who sees the figure without its Inspector (the practitioner, 2026-12-06, of the
  *  gallery: "It lacks the name and type of chart"). Bars drawn as dots or a line say so; bars carrying an interval are an
  *  estimate with its interval, which is what Chart draws for them. */
@@ -90,7 +90,12 @@ export function proposeChartForms(arrived:ChartArrival):ChartProposal[]{
     {form:'bars',question:'How do the areas differ?',name:'Bars',because:'one bar for each area, as tall as its count or total',fits:true}];
   const table=arrived.table as Pick<DataTable,'keys'|'rows'|'primaryKey'>;
   const tree=caseAndSource(table),date=dateColumn(table),pyramid=bandsByTwo(table,arrived.scales);
+  // THE PRISMA 2020 FLOW (0.225): a table naming each box of the flow by its route, stage, box and reason, as Appraisal
+  // summaries gives it. Read by its columns, so a flow written by hand is offered it too.
+  const flow=['route','stage','box','reason'].every(k=>table.keys.includes(k));
   return [
+    {form:'flow',question:'How did the works pass through the review?',name:'PRISMA 2020 flow diagram',
+      because:flow?'route, stage, box and reason name each box of the flow':'needs the columns route, stage, box and reason, as Appraisal summaries gives for The PRISMA 2020 flow',fits:flow},
     {form:'tree',question:'Who infected whom?',name:'Transmission tree',
       because:tree&&date?`${tree.parent} holds values of ${tree.id}, in the same table, and ${date} dates each row`
         :'needs a column naming each case, one naming its source, and a date',fits:!!(tree&&date)},

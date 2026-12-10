@@ -101,6 +101,11 @@ by two sources are kept twice, since nothing else reliably says they are the sam
 
 ## History
 
+### 2026-12-10 · What the flow's first boxes count (0.8.0)
+
+The table carries what each source sent, the works left once duplicates by DOI are counted once, and the works added
+by hand, so **Appraisal summaries** can make the PRISMA 2020 flow.
+
 ### 2026-12-08 · MeSH headings beside the free text (0.7.0)
 
 A column of MeSH headings can be chosen. PubMed and PubMed Central search each heading and those under it, Europe PMC

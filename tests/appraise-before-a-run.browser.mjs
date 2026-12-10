@@ -29,7 +29,7 @@ test('Appraise works reads the kept search when the workflow has not run, and ca
   await page.locator('#inspector-content #configure-step').click();
   const dialog=page.locator('#appraise-config');
   await expect(dialog).toBeVisible();
-  await expect(dialog.locator('[data-appraise-counts]')).toContainText('2 works: 0 screened');
+  await expect(dialog.locator('[data-appraise-counts]')).toContainText('2 works, 2 not yet screened');
   await expect(dialog.locator('[data-appraise-work]')).toHaveCount(2);
   await expect(dialog.locator('.appraise-work h4')).toHaveText('Bats near gold mines');
   expect(errors).toEqual([]);

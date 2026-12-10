@@ -617,7 +617,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      2026-12-07, an HIV program scientist's four questions): the pooling step needs its admission review before any code
      (*review written 2026-12-08, in 245. The practitioner, 2026-12-08: "Pooling start with logit then binomial-normal". The logit model built 2026-12-08 as Pool estimates across studies 0.1.0; lab check 62 agrees with statsmodels and scipy on ten made-up cases, 386 of 386 figures (validation-lab PR #9, merged; parity recorded, lab pinned at abbf7db). Agreement is not correctness: Gemini's review of #9 found the unfloored Hartung-Knapp gave identical studies an interval of no width, which statsmodels shares; the scale is now floored at 1 (the practitioner: "Floor the scale at 1"). Coverage is not established; still to do: the binomial-normal model, against a reference implementation by other authors; flagging left-out and repeated studies on the Data quality tab, which the review promised*);
      the widget gaps it found, not yet scheduled: an interval for a proportion in Rate with a denominator; a second
-     reviewer and their agreement in Appraise works; the PRISMA flow diagram in Appraisal summaries; a forest plot and the
+     reviewer and their agreement in Appraise works; the PRISMA flow diagram in Appraisal summaries (*built 2026-12-10, 0.225: Appraisal summaries gives the flow, Chart draws it*); a forest plot and the
      line at a value on an interval chart in Chart; reading a database's export in Find literature; a span matched to the
      periods it overlaps in Relate; an interval carried through Derive a value; studies and interval width on Map; an
      extraction form and a risk-of-bias step; a systematic-review format. **Small items** (the practitioner, 2026-12-07: *"Let's add small
@@ -784,14 +784,19 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      - **Experiment 236:** the mockup read by the practitioner 2026-12-09 (*"Mockup looks good"*); a derived or computed
        value shows its working as an equation in the parameter set; standards for model parameters researched
        (docs/research/model-parameter-standards-2026-12-09.md), five files downloaded on their yes and not yet read.
-       Open: whether the record gains an interval, a sample size and a distribution.
+       Decided 2026-12-10: the record gains an interval, a sample size and a distribution, optional, under `states`.
      - **0.224, opened 2026-12-09 from main after PR #40 merged** ([PR #41](https://github.com/fieldwork-app/fieldwork/pull/41)):
        several rasters in Sample a raster and Contour lines, contour levels from a table, Quick look in pages, and
        Tabular data's empty key cells counted as rows (the practitioner's Planner export; Task number as its primary
        key). The review of PR #41: six findings fixed, each with a test that failed first. The rest of item 12 moves on
        with it: Manila and the sea-level example (hospitals from PhilFacilities' copy of the DOH registry and from
        OpenStreetMap, downloaded 2026-12-09, kept as two files by licence), 251, 248's rest, 249, 238, the genomic
-       example, and GDAL in check 66.
+       example, and GDAL in check 66. Merged 2026-12-10.
+     - **0.225, opened 2026-12-10 from main after PR #41 merged:** the nightly WebKit check fetches every catalogue
+       example at its pin (the practitioner: *"Yes to verify workflow change"*); the PRISMA 2020 flow diagram, 245's gap,
+       in Appraisal summaries and Chart, with the flow so far in Appraise works' dialog (the practitioner, 2026-12-10:
+       *"Yes in this batch"*); 236's record gains an interval, a sample size and a distribution (the practitioner,
+       2026-12-10: *"yes to additional interval, sample size and distribution"*), shape proposed, not yet written in.
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
 Recorded as said, not yet ordered among themselves; each to be written as an experiment before it is built.

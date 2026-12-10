@@ -267,3 +267,61 @@ test('the classes mart: one row per class of a work, to count by',async()=>{
   assert.match(m.receipts.find(x=>x.nodeId==='byclass').method,/2 works not classified are in none/);
   void r;
 });
+
+/** THE PRISMA 2020 FLOW (the practitioner, 2026-12-10: "Yes in this batch", of the diagram 245's review found missing). One
+ *  row per box of the flow diagram, in PRISMA 2020's own words, the identification counts carried from the search. */
+const flowRows=t=>t.rows.map(r=>[r.key.route,r.key.stage,r.key.box,r.key.reason,r.value]);
+test('the flow: one row per box, from the search through screening to the reports included',async()=>{
+  const r=await run(appraised(),[mart('flow','flow')]);
+  const t=r.tables.flow;
+  assert.deepEqual(t.keys,['route','stage','box','reason']);
+  assert.equal(t.valueField,'n');
+  const D='Databases and registers';
+  assert.deepEqual(flowRows(t),[
+    [D,'Identification','Records identified','OpenAlex',4],
+    [D,'Identification','Duplicate records removed','',0],
+    [D,'Screening','Records screened','',3],
+    [D,'Screening','Records not yet screened','',1],
+    [D,'Screening','Records excluded','',1],
+    [D,'Screening','Reports sought for retrieval','',2],
+    [D,'Screening','Reports not retrieved','',0],
+    [D,'Screening','Reports assessed for eligibility','',2],
+    [D,'Screening','Reports excluded','',1],
+    [D,'Screening','Reports excluded','Outcome',1],
+    [D,'Screening','Reports excluded','Setting',1],
+    ['','Included','Reports of included studies','',1]]);
+  const receipt=r.receipts.find(x=>x.nodeId==='flow');
+  assert.match(receipt.method,/PRISMA 2020/);
+  assert.match(receipt.method,/a report excluded for two reasons is counted under each/i);
+});
+
+test('the flow counts every work, even where Appraise works gives the included only',async()=>{
+  const all=await run(appraised(),[mart('flow','flow')]);
+  const only=await run(appraised(),[mart('flow','flow')],{includedOnly:true});
+  assert.deepEqual(flowRows(only.tables.flow),flowRows(all.tables.flow));
+});
+
+test('a work added by hand is identified by other methods, in its own route, and joins the included',async()=>{
+  const added={work:{key:'10.9/z',doi:'10.9/z',title:'Found in a reference list',authors:'Z',ids:{},foundIn:[]},by:ME,at:at(9),via:'Google Scholar'};
+  const w=blankWorkflow();
+  w.nodes=[{id:'terms',type:'table_input',x:0,y:0,params:{label:'Terms',keys:['concept','term'],valueField:'n',data:terms}},
+    {id:'lit',type:'find_literature_for_terms',x:0,y:0,params:{label:'Find',conceptColumn:'concept',termColumn:'term',sources:['openalex'],
+      search:{items:[{...search,sources:[{...search.sources[0],received:6}]}],added:[added]}}},
+    {id:'appraise',type:'appraise_works',x:300,y:0,params:{label:'Appraise works',appraisal:{decisions:[...appraised().decisions,
+      ...decide(undefined,{work:'10.9/z',stage:'title-abstract',decision:'include',reasons:[]},ME,at(10)).decisions,
+      {work:'10.9/z',stage:'full-text',decision:'include',reasons:['population'],by:ME,at:at(11)}]}}},
+    ...mart('flow','flow').nodes];
+  w.edges=[{id:'a',from:'terms',to:'lit',port:'terms'},{id:'b',from:'lit',to:'appraise',port:'works'},...mart('flow','flow').edges];
+  const r=await executeWorkflow(validateWorkflow(w),async()=>[]);
+  const rows=flowRows(r.tables.flow);
+  const O='Other methods';
+  assert.deepEqual(rows.filter(x=>x[0]==='Databases and registers').slice(0,2),
+    [['Databases and registers','Identification','Records identified','OpenAlex',6],['Databases and registers','Identification','Duplicate records removed','',2]]);
+  assert.deepEqual(rows.filter(x=>x[0]===O),[
+    [O,'Identification','Records identified','Google Scholar',1],
+    [O,'Screening','Reports sought for retrieval','',1],
+    [O,'Screening','Reports not retrieved','',0],
+    [O,'Screening','Reports assessed for eligibility','',1],
+    [O,'Screening','Reports excluded','',0]]);
+  assert.deepEqual(rows.at(-1),['','Included','Reports of included studies','',2]);
+});
