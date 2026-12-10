@@ -49,3 +49,13 @@ test('PSMSL’s bundle: every station named from its list; a zip of anything els
   expect(data.rows.length).toBe(6);
   expect(data.rows.find(r=>r.key.psmsl_id==='1708').key.name).toBe('SURIGAO');
 });
+
+test('several stations’ files chosen together are one table; another kind of file among them is refused',async({page})=>{
+  const id=await openImport(page);
+  await page.locator('#table-file').setInputFiles([{name:'145.rlrdata',mimeType:'text/plain',buffer:Buffer.from(ANNUAL)},{name:'cases.csv',mimeType:'text/csv',buffer:Buffer.from('a,b\n1,2\n')}]);
+  await expect(page.locator('dialog[open]')).toContainText('Not PSMSL’s: cases.csv');
+  await page.locator('#table-file').setInputFiles([{name:'145.rlrdata',mimeType:'text/plain',buffer:Buffer.from(ANNUAL)},{name:'1708.rlrdata',mimeType:'text/plain',buffer:Buffer.from(' 1993;  7014;N;000\n')}]);
+  await expect(page.locator('#table-workbook')).toContainText('PSMSL annual means: 2 stations, 6 years');
+  const data=await keep(page,id,'psmsl_id, year');
+  expect(data.rows.length).toBe(6);
+});

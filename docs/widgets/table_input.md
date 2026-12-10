@@ -123,7 +123,7 @@ neither states terms that allow copying them, so each row links to the station's
 
 **Reading a gauge's record.** Download it from [PSMSL](https://psmsl.org/data/obtaining/): one station's annual or
 monthly means (a `.rlrdata` file), or every station's (`rlr_annual.zip` or `rlr_monthly.zip`). Choose the file under
-**Your file**. It is read as a table, one row per station and year, or month:
+**Your file**, or several stations' `.rlrdata` files together. It is read as a table, one row per station and year, or month:
 
 | Column | Holds |
 | --- | --- |

@@ -124,6 +124,21 @@ export async function performManual(page,workflow,{timeout=120000,runTimeout=tim
       continue;
     }
     // A FILE OF THE REPOSITORY, as a person would choose it after downloading it: from the checkout beside this one.
+    // FILES FROM THEIR PUBLISHER (2026-12-10), downloaded once into an ignored cache, as a person downloads them.
+    if('file' in step&&step.download){
+      const {mkdir,writeFile,readFile:read}=await import('node:fs/promises');
+      const cache=new URL('../test-results/downloads/',import.meta.url);await mkdir(cache,{recursive:true});
+      const paths=[];
+      for(const name of step.download.names){
+        const at=new URL(name,cache);
+        try{await read(at);}catch{const r=await fetch(step.download.from+name);if(!r.ok)throw new Error(`${where}: ${step.download.from+name} answered ${r.status}.`);
+          await writeFile(at,Buffer.from(await r.arrayBuffer()));}
+        paths.push(at.pathname);
+      }
+      await sameLabel(page,step.file,step.label,where);
+      await page.locator(selectorOf(step.file)).first().setInputFiles(paths);
+      continue;
+    }
     if('file' in step){
       if(!repo)throw new Error(`${where} chooses a file of the repository; give performManual the checkout.`);
       const field=page.locator(selectorOf(step.file)).first();

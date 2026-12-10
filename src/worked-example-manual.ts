@@ -27,6 +27,9 @@ export type ManualStep=
   /** A FILE OF THE EXAMPLE'S REPOSITORY, downloaded and chosen where a widget takes a file and not a URL (2026-11-08):
    *  the path is the repository's, at the commit the example is pinned to. */
   | {file:string; label:string; path:string; dialog?:string}
+  /** FILES DOWNLOADED FROM THEIR PUBLISHER, where its terms allow no copy in the example's repository (2026-12-10: PSMSL's
+   *  tide-gauge records): each name under `from`, downloaded and chosen together. */
+  | {file:string; label:string; download:{site:string; from:string; names:string[]}; dialog?:string}
   /** Several options of one list, named as the reader sees them: the boroughs among a level's units. */
   | {pick:string; label:string; values:string[]; dialog?:string}
   | {keyRole:string; value:'primary'|'secondary'|''; shown:string; dialog?:string}
@@ -65,6 +68,8 @@ export function validateManual(value:unknown):WorkedExampleManual{
       if('connect' in step){named(step.connect.from);named(step.connect.to);}
       if(('fill' in step||'choose' in step)&&step.in)named(step.in);
       if('edit' in step)named(step.edit);
+      if('file' in step&&'download' in step&&(!/^https:\/\//.test(step.download.from)||!step.download.names.length||step.download.names.some(n=>!/^[\w.-]+$/.test(n))))
+        throw new Error(`${where} downloads files: give an https address and the files' names.`);
     });
   }
   return manual;
@@ -100,6 +105,9 @@ export function stepSentence(step:ManualStep,types:Record<string,string>,title:(
   // instead of typing we should offer it for labels, titles, subjects, URLs like the Zenodo one."*
   if('fill' in step)return sentence(`Set ${bold(step.label,esc)}${where(step.in)} to <code>${esc(step.value)}</code>`
     +`<button type="button" class="manual-copy" data-copy="${esc(step.value)}" aria-label="Copy ${esc(step.label)}">Copy</button>.`);
+  if('file' in step&&'download' in step){const d=step.download,many=d.names.length>1;
+    return sentence(`Download ${d.names.map(n=>`<code>${esc(n)}</code>`).join(', ')} from <a href="${esc(d.from)}" target="_blank" rel="noopener">${esc(d.site)}</a>, `
+      +`then choose ${many?'them together':'it'} under ${bold(step.label,esc)}.`);}
   if('file' in step)return sentence(`Download <code>${esc(step.path)}</code> from this example\u2019s repository, then choose it `
     +`under ${bold(step.label,esc)}.`);
   if('choose' in step)return sentence(`For ${bold(step.label,esc)}${where(step.in)}, choose ${bold(step.shown??step.value,esc)}.`);

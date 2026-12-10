@@ -18,7 +18,7 @@ import {countryTableCsv,COUNTRY_TABLE_PROVENANCE} from './country-table.js';
 import {GAUGES,GAUGES_RAW,gaugeChoices,wireGauges} from './tide-gauges-ui.js';
 import {dhis2Markup,wireDhis2} from './dhis2-tab.js';
 import {unitProposals,guessMapping,readDictionary,proposeFrom,checkDictionary,sameNames,fileRows,type TableDictionary,type DictionaryCheck,type ColumnDeclarations} from './column-metadata.js';
-import {readPsmslFile,psmslSays} from './psmsl-records.js';
+import {readPsmslFile,psmslSays,bundleRecords} from './psmsl-records.js';
 
 const FILE_BYTES=MAX_TABLE_FILE_BYTES;
 export interface WideChoice {keys:string[]; valueFields:string[]; measureKey:string}
@@ -231,7 +231,7 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
     // paste from a spreadsheet works the same way as typing.
     +'<button type="button" role="tab" id="table-tab-typed" data-table-tab="typed" aria-controls="table-typed-part">Type or paste</button></div>'
     +'<section id="table-file-part" role="tabpanel" aria-labelledby="table-tab-file">'
-    +'<label class="field-label" for="table-file">CSV, Excel, Stata or PSMSL file (up to '+FILE_BYTES/1e6+' MB, '+MAX_TABLE_ROWS.toLocaleString()+' rows)</label><input id="table-file" type="file" accept=".csv,text/csv,.xlsx,.dta,.rlrdata,.zip">'
+    +'<label class="field-label" for="table-file">CSV, Excel, Stata or PSMSL file (up to '+FILE_BYTES/1e6+' MB, '+MAX_TABLE_ROWS.toLocaleString()+' rows)</label><input id="table-file" type="file" accept=".csv,text/csv,.xlsx,.dta,.rlrdata,.zip" multiple>'
     // ONLY FOR A FILE OF YOUR OWN (2026-11-20): a census table brings its dictionary, and a table from an address can be
     // given one in Describe columns. The practitioner: "we do not need the file picker section" there.
     // ITS DATA DICTIONARY, imported with it (the practitioner, 2026-11-13: "importable and viewable with the table input
@@ -920,7 +920,11 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
     try{await readFetched(archiveEntry(archive,entrySelect.value),entrySelect.value);}
     catch(e){fail(e);}
   };
-  fileInput.onchange=()=>{remote=undefined;sheet=undefined;serviceProvenance=undefined;dropCensusDictionary();void load(fileInput.files?.[0],false);};
+  fileInput.onchange=()=>{remote=undefined;sheet=undefined;serviceProvenance=undefined;dropCensusDictionary();
+    // SEVERAL STATIONS' PSMSL FILES AT ONCE (2026-12-10) are read as one table, bundled here as PSMSL bundles them.
+    const chosen=[...(fileInput.files??[])];
+    if(chosen.length>1){void (async()=>{try{load(await bundleRecords(chosen),false);}catch(e){fail(e);}})();return;}
+    void load(chosen[0],false);};
   // THE DHIS2 TAB: its table goes through this dialog's own reading, as a file does, with where it came from kept.
   wireDhis2(dialog,{esc,tokens:()=>frame.dhis2?.tokens()??[],
     resolve:(ref,origin)=>{if(!frame.dhis2)throw new Error('Credentials are not available here.');return frame.dhis2.resolve(ref,origin);},

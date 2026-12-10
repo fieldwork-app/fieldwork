@@ -101,3 +101,14 @@ export function psmslSays(r:PsmslRead):string{
   return `PSMSL ${r.kind} means: ${n(r.stations,'station','stations')}, ${n(r.periods,r.kind==='annual'?'year':'month',r.kind==='annual'?'years':'months')}, `
     +`${n(r.empty,r.kind==='annual'?'year':'month',r.kind==='annual'?'years':'months')} with no value, kept as empty cells.`;
 }
+
+/** SEVERAL STATIONS' FILES, CHOSEN TOGETHER (2026-12-10), zipped here as one file, so they are read, kept and read again as
+ *  the bundle is. Only PSMSL's .rlrdata files are taken several at a time. */
+export async function bundleRecords(files:readonly File[]):Promise<File>{
+  const other=files.filter(f=>!/\.rlrdata$/i.test(f.name));
+  if(other.length)throw new Error(`Choose one file, or several of PSMSL’s .rlrdata files. Not PSMSL’s: ${other.map(f=>f.name).join(', ')}.`);
+  const {zipSync}=await import('fflate');
+  const entries=Object.fromEntries(await Promise.all(files.map(async f=>[`data/${f.name}`,new Uint8Array(await f.arrayBuffer())] as const)));
+  const ids=files.map(f=>stationOfName(f.name)).sort((a,b)=>Number(a)-Number(b));
+  return new File([zipSync(entries)],`psmsl-${ids.join('-')}.zip`,{type:'application/zip'});
+}

@@ -79,3 +79,13 @@ test('a step inside a dialog says so where the dialog begins, not on every step 
   assert.equal((html.match(/On the <strong>New project<\/strong> tab/g)??[]).length,1);
   assert.match(html,/Press <strong>Create project<\/strong>\./);
 });
+
+test('a file downloaded from its publisher: named with the site, its files chosen together; a bad address refused',()=>{
+  const step={file:'table-file',label:'Your file',download:{site:'PSMSL',from:'https://psmsl.org/data/obtaining/rlr.annual.data/',names:['145.rlrdata','1708.rlrdata']}};
+  const manual={schema:'fieldwork/worked-example-manual/1',example:'urn:x',workflows:[{name:'Records',steps:[step]}]};
+  assert.doesNotThrow(()=>validateManual(manual));
+  const said=stepSentence(step,{},title,esc);
+  assert.match(said,/<code>145\.rlrdata<\/code>, <code>1708\.rlrdata<\/code> from <a href="https:\/\/psmsl\.org\/data\/obtaining\/rlr\.annual\.data\/"[^>]*>PSMSL<\/a>/);
+  assert.match(said,/choose them together under/);
+  assert.throws(()=>validateManual({...manual,workflows:[{name:'Records',steps:[{...step,download:{...step.download,from:'http://psmsl.org/'}}]}]}),/https address/);
+});
