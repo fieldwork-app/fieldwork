@@ -790,13 +790,18 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        Tabular data's empty key cells counted as rows (the practitioner's Planner export; Task number as its primary
        key). The review of PR #41: six findings fixed, each with a test that failed first. The rest of item 12 moves on
        with it: Manila and the sea-level example (hospitals from PhilFacilities' copy of the DOH registry and from
-       OpenStreetMap, downloaded 2026-12-09, kept as two files by licence), 251, 248's rest, 249, 238, the genomic
+       OpenStreetMap, downloaded 2026-12-09, kept as two files by licence), 251 (*2026-12-10: nobody recalls what this was; the number went to the story map*), 248's rest, 249, 238, the genomic
        example, and GDAL in check 66. Merged 2026-12-10.
      - **0.225, opened 2026-12-10 from main after PR #41 merged:** the nightly WebKit check fetches every catalogue
        example at its pin (the practitioner: *"Yes to verify workflow change"*); the PRISMA 2020 flow diagram, 245's gap,
        in Appraisal summaries and Chart, with the flow so far in Appraise works' dialog (the practitioner, 2026-12-10:
        *"Yes in this batch"*); 236's record gains an interval, a sample size and a distribution (the practitioner,
-       2026-12-10: *"yes to additional interval, sample size and distribution"*), shape proposed, not yet written in.
+       2026-12-10: *"yes to additional interval, sample size and distribution"*), shape proposed, not yet written in. The sea-level example completed:
+       five workflows at PSMSL's gauge positions, the shift at 29.35 mm, Manila and Surigao, twenty notes (pinned at
+       f9d3f77); lab check 42 re-run after Gemini's review (validation-lab PR #14). **[251](docs/experiments/251-a-story-map.md),
+       the story map**, before 236 (the practitioner, 2026-12-10: *"Let's work on something low hanging before #1"*): Draft
+       as → Story map, the narrative beside a live map, steps marked as story map items, the two Ebola journeys into
+       Uganda played leg by leg; a date strip when sections carry dates. A Timeline after TimelineJS stays a later kind.
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
 Recorded as said, not yet ordered among themselves; each to be written as an experiment before it is built.
