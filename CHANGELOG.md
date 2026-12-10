@@ -5,6 +5,10 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.225.0 — In development
 
+- **Run answers at once on a large workflow.** Run copied and checked the whole workflow three times before its first
+  step, and opening a saved workflow did it twice; each is now done once, and the page shows **Running…** before the
+  first step. A run kept on the device no longer stores the workflow's data again. On the DRC street-networks example
+  (a 119 MB street network) Run is answered in 1.2 s, not 3.0 s, and in 4.2 s after a reload, not about 9 s.
 - **Query tables with SQL.** A new step under Summaries runs one SQL query you write over the tables connected to it,
   each named by its step, and gives the rows as a table. The query runs in the SQLite Fieldwork already uses; one
   that would change anything is refused before it runs. **Build the query** in **Configure…** writes the query part by

@@ -727,10 +727,17 @@ export function validateGeoJSON(data:unknown,{attributes=false}={}):PointCollect
     return normalized;
   })};
 }
+/** HOW MANY TIMES A WORKFLOW HAS BEEN COPIED TO BE VALIDATED, in this page (2026-12-10). Each copy is the whole workflow,
+ *  a 119 MB street network with it in the DRC example; the tests count them, and the page shows the count to its own
+ *  tests as `globalThis.__fieldworkWorkflowCopies`. */
+let copies=0;
+export const workflowCopies=()=>copies;
 export function validateWorkflow(raw:unknown):Workflow {
   if (!isRecord(raw) || raw.schema !== 'fieldwork/workflow/1' || !Array.isArray(raw.nodes) || !Array.isArray(raw.edges) || raw.nodes.length > 50 || raw.edges.length > 100) throw new Error('Invalid Fieldwork workflow. Maximum 50 nodes and 100 connections.');
-  // Individual node/edge fields are checked below before this value leaves the boundary.
+  // Individual node/edge fields are checked below before this value leaves the boundary. THE ONLY COPY: a caller need
+  // not copy first, since nothing here touches `raw` after this line.
   const w = structuredClone(raw) as unknown as Workflow, ids = new Set<string>();
+  copies++;(globalThis as {__fieldworkWorkflowCopies?:number}).__fieldworkWorkflowCopies=copies;
   referencedPDFs(w);
   assertProjectManifest(w);
   // Normalize historical heat sources before validation to preserve scalar attributes.
@@ -1318,6 +1325,8 @@ function portWords(node:WorkflowNode,port:string):string{
 }
 
 export function executionPlan(workflow:Workflow) {return planOf(validateWorkflow(workflow));}
+/** The plan of a workflow `validateWorkflow` has already returned, without another copy. */
+export const executionPlanOf=(validated:Workflow)=>planOf(validated);
 /** The plan of a workflow already validated: a run validates once and plans from that (0.213, the warm-load audit; each
  *  validation copies the whole workflow, the open-access example's world boundary with it). */
 function planOf(w:Workflow) {
@@ -1494,8 +1503,9 @@ export function cartographicAbove(w:Workflow,nodeId:string,seen=new Set<string>(
   return undefined;
 }
 export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProgress:(id:string,status:'running'|'done'|'failed')=>void=()=>{},
-  onValidated?:(validated:Workflow)=>void):Promise<WorkflowRun> {
-  workflow=validateWorkflow(workflow);
+  onValidated?:(validated:Workflow)=>void,options:{validated?:boolean}={}):Promise<WorkflowRun> {
+  // `validated`: the caller hands in what `validateWorkflow` returned and has not changed it since, so no second copy.
+  if(!options.validated)workflow=validateWorkflow(workflow);
   // The validated form, as a reload reads it back, for the caller to fingerprint before anything runs (kept-runs.ts).
   onValidated?.(workflow);
   const runId=crypto.randomUUID(), receipts:Receipt[]=[];

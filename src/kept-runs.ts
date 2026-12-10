@@ -15,7 +15,7 @@
  *  tables and rasters, and the device database holds what the browser allows (storage-is-settled). Writing is best
  *  effort -- a refusal costs a re-run on the next reload, never the run that just finished. */
 import {openLocalDatabase} from './local-database.js';
-import {dehydrateWorkflow} from './project.js';
+import {dehydrateWorkflow,hydrateWorkflow,payloadsOf} from './project.js';
 import type {Workflow} from './types.js';
 import type {WorkflowRun} from './results.js';
 
@@ -24,6 +24,14 @@ const DB='fieldwork-runs',STORE='runs';
 export interface KeptRun {fingerprint:string; build:string|undefined; at:string; run:WorkflowRun; workflow:Workflow}
 /** What is stored under the workflow's key: the run with its large parts replaced by markers, each part a record of its own. */
 interface Manifest {fingerprint:string; build:string|undefined; at:string; workflow:Workflow; skeleton:unknown; parts:number}
+
+/** THE WORKFLOW A RUN IS KEPT WITH IS ITS REFERENCES, NOT ITS DATA (2026-12-10). It was the whole workflow, so whether a
+ *  kept run still applied was decided by reading it all back: the DRC street-networks example's 119 MB network, 1.6 s,
+ *  and a run kept wrote it again. A run is shown only when the fingerprint matches, and then the data under each
+ *  reference is the open workflow's own, so it is filled from there: the settings, labels and connections are the
+ *  run's own copy, and the large data is shared with the open workflow, by the same digests. */
+const withDataOf=(stored:Workflow,open:Workflow):Workflow=>
+  hydrateWorkflow(stored,Object.fromEntries(open.nodes.flatMap(n=>payloadsOf(n.params as unknown as Record<string,unknown>)))) as Workflow;
 
 /** A workflow as it is compared: data by reference, so the comparison never reads a payload, and where a step sits on
  *  the canvas left out, since moving one changes no result. */
@@ -86,7 +94,7 @@ export async function keepRun(key:string,ran:Workflow,run:WorkflowRun,build:stri
     const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE);
     store.delete(key);store.delete(partsOf(key));
     parts.forEach((part,i)=>store.put(part,partKey(key,i)));
-    store.put({fingerprint,build,at,workflow:ran,skeleton,parts:parts.length} satisfies Manifest,key);
+    store.put({fingerprint,build,at,workflow:dehydrateWorkflow(ran,()=>true),skeleton,parts:parts.length} satisfies Manifest,key);
     await committed(tx);
     return true;
   }catch{
@@ -110,7 +118,7 @@ export async function keptRun(key:string,w:Workflow,build:string|undefined):Prom
     const byIndex:unknown[]=[];
     keys.forEach((k,i)=>{byIndex[Number(String(k).split('\u0000')[1])]=parts[i];});
     const {fingerprint,at}=manifest;
-    return {fingerprint,build,at,workflow:manifest.workflow,run:joinRun(manifest.skeleton,byIndex)};
+    return {fingerprint,build,at,workflow:withDataOf(manifest.workflow,w),run:joinRun(manifest.skeleton,byIndex)};
   }catch{return undefined;}
 }
 

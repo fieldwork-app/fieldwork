@@ -103,7 +103,7 @@ function updateParam(w:Workflow,id:string,key:string,value:unknown){Object.assig
 function replaceWorkflow(w:Workflow,next:Workflow){for(const key of Object.keys(w))Reflect.deleteProperty(w,key);Object.assign(w,next);}
 import {PORT_NAMES,PORT_GROUPS,PORT_ROLES,groupFor,shownPort,portBase} from './port-names.js';
 import {symbolOf,SYMBOL_WORDS,iconMarkup} from './port-symbols.js';
-import {TYPES,validateWorkflow,validateGeoJSON,executionPlan,executeWorkflow,nodeInputs,outputOf,portAccepts,pointsAsTable,polygonsAsTable,portSourceName,IncompleteWorkflow,MAX_AREA_INPUTS} from './core.js';
+import {TYPES,validateWorkflow,validateGeoJSON,executionPlan,executionPlanOf,executeWorkflow,nodeInputs,outputOf,portAccepts,pointsAsTable,polygonsAsTable,portSourceName,IncompleteWorkflow,MAX_AREA_INPUTS} from './core.js';
 import {suggestUTM,utmScaleFactor,workflowPositions} from './utm.js';
 import {mountCanvas} from './canvas.js';
 import {staticBoundaryMap,staticMapFrame} from './static-map.js';
@@ -848,7 +848,7 @@ function divergedFromExample(key:string):boolean{
   return publishedShape.get(key)!==exampleRevision(workflow);
 }
 /** The example as it ships, as a saved copy holds it: through the same reading a saved copy goes through. */
-const publishedRevision=(key:string)=>exampleRevision(validateWorkflow(structuredClone(template(key))));
+const publishedRevision=(key:string)=>exampleRevision(validateWorkflow(template(key)));
 function recordRevision(key:string){
   try{const now=publishedRevision(key);
     localStorage.setItem(REVISIONS,JSON.stringify({...readRevisions(),[key]:now}));
@@ -930,8 +930,11 @@ function loadExample(key:string):Promise<void>{if(busy)return Promise.resolve();
   // A SAVED WORKFLOW THE APPLICATION REFUSES TO OPEN is a row that did nothing when chosen, which
   // is how one became unreachable AND undeletable. It now says what is wrong with it and offers
   // the one action left.
+  // VALIDATED ONCE: the check that it opens is the workflow that opens (2026-12-10; it was validated, and copied twice
+  // each time, here and again below).
+  let opened:Workflow|undefined;
   if(!isExampleKey(key)){
-    try{validateWorkflow(structuredClone(readSavedWorkflows()[key]));}
+    try{opened=validateWorkflow(readSavedWorkflows()[key]);}
     catch(error){
       const why=errorMessage(error);
       renderProjectOptions();render();
@@ -940,7 +943,7 @@ function loadExample(key:string):Promise<void>{if(busy)return Promise.resolve();
       return Promise.resolve();
     }
   }
-  save();let fromTemplate=true;try{const saved=readSavedWorkflows()[key];fromTemplate=!saved;workflow=saved?validateWorkflow(structuredClone(saved)):isExampleKey(key)?template(key):workflow;}catch(error){if(errorMessage(error).startsWith('Shared input data is missing')){toast(errorMessage(error),{tone:'failure'});return Promise.resolve();}if(isExampleKey(key))workflow=template(key);}if(!isExampleKey(key)){/* nothing published to compare against */}else if(fromTemplate)recordRevision(key);else setTimeout(()=>noticeIfRepublished(key),400);selected=key==='snow-geoprivacy'?'move':key.startsWith('snow-')?'catchments':key==='raster'?'raster-input':key==='old-naledi'?'access':'criteria';result=null;runWorkflow=null;activeOutputId=null;history=[];future=[];statuses={};dirty=true;save();renderLibrary();renderResults();render();switchView('workflow');setTimeout(()=>flow?.fit(),80);return fillFetchedTables().then(()=>key!=='blank'?showLastRun():undefined);}
+  save();let fromTemplate=true;try{const saved=readSavedWorkflows()[key];fromTemplate=!saved;workflow=opened??(saved?validateWorkflow(saved):isExampleKey(key)?template(key):workflow);}catch(error){if(errorMessage(error).startsWith('Shared input data is missing')){toast(errorMessage(error),{tone:'failure'});return Promise.resolve();}if(isExampleKey(key))workflow=template(key);}if(!isExampleKey(key)){/* nothing published to compare against */}else if(fromTemplate)recordRevision(key);else setTimeout(()=>noticeIfRepublished(key),400);selected=key==='snow-geoprivacy'?'move':key.startsWith('snow-')?'catchments':key==='raster'?'raster-input':key==='old-naledi'?'access':'criteria';result=null;runWorkflow=null;activeOutputId=null;history=[];future=[];statuses={};dirty=true;save();renderLibrary();renderResults();render();switchView('workflow');setTimeout(()=>flow?.fit(),80);return fillFetchedTables().then(()=>key!=='blank'?showLastRun():undefined);}
 /** Drop focus before the panel holding the focused control is rewritten.
  *
  *  Removing a focused input fires blur, and the blur handler re-renders underneath the removal
@@ -4229,7 +4232,8 @@ function partsTableUnderMap(polygons:NonNullable<Output['polygons']>):{choose:(i
  *  checked against that digest, and kept on the device. A sheet the learner places is not touched: it has no image yet.
  *  Or from the example's repository at its pinned commit (2026-11-28): Snow's Map 2 at full resolution is 46 MB, too
  *  large to carry inside the project file, and `verifiedFile` refuses it unless its size and digest are the pinned ones. */
-async function fillPlacedImages():Promise<void>{
+/** Fills each placed map image's file into the workflow; true when one was filled, so the run's copy is taken again. */
+async function fillPlacedImages():Promise<boolean>{let filled=false;
   for(const n of workflow.nodes){
     if(n.type!=='map_image_input')continue;
     const p=(n as WorkflowNode<'map_image_input'>).params;
@@ -4253,8 +4257,9 @@ async function fillPlacedImages():Promise<void>{
       r.readAsDataURL(new Blob([bytes],{type:path.endsWith('.png')?'image/png':'image/jpeg'}));});
     const digest=await payloadDigest(data);
     if(!await keepDataset(digest,data))throw new Error(`${offered.filename} could not be kept on this device.`);
-    p.data=data;p.dataRef=digest;
+    p.data=data;p.dataRef=digest;filled=true;
   }
+  return filled;
 }
 const reason=reasoner(()=>new Worker('./build/reasoning-worker.js'));
 /** Named after a run: every ruleset this workflow pinned that a newer version supersedes.
@@ -4355,7 +4360,11 @@ async function run(){if(busy)return;
   // An unfinished workflow is told apart from a broken one. A canvas with no output yet is the
   // ordinary middle of building something, so it gets the plain notice tone, no console trace and
   // a state line that says what is true -- not "Run failed", which claims something went wrong.
-  try{executionPlan(workflow);}catch(e){
+  // VALIDATED ONCE, and that copy is the run's (2026-12-10): the plan was checked on one copy, the run took a second and
+  // validated it into a third, each the whole workflow; on the DRC example's 119 MB street network the page took 13.9 s
+  // to take the click.
+  let checked:Workflow;
+  try{checked=validateWorkflow(workflow);executionPlanOf(checked);}catch(e){
     if(e instanceof IncompleteWorkflow){runIncomplete=true;showIncomplete(e);render();return;}
     toast(errorMessage(e),{tone:'failure'});runFailed=true;render();console.error(e);return;}
   // AN EXAMPLE'S MAP IMAGE NOT YET PLACED IS NOT A FAILED RUN (the practitioner, 2026-11-28: "The run failed in the workflow
@@ -4363,12 +4372,17 @@ async function run(){if(busy)return;
   // the image; Run said "Run failed". It now says what it waits for, as Run workflows does, and points at the step.
   {const waiting=workflow.nodes.find(n=>n.type==='map_image_input'&&(n as WorkflowNode<'map_image_input'>).params.offered&&!(n as WorkflowNode<'map_image_input'>).params.image?.width);
    if(waiting){runIncomplete=true;showIncomplete(new IncompleteWorkflow(`${waiting.params.label||'The map image'} is not placed yet. Choose the image and place it in Configure\u2026, then run.`,waiting.id));render();return;}}
-  busy=true;runStartedAt=performance.now();statuses={};stoppedWhy=null;justFinished.clear();lastRunMs=null;keptRunAt=null;/* THE LAST RUN'S RASTER IS LET GO AS THIS ONE STARTS (2026-11-17): held while the next run loaded its own, two windows were in memory at once, measured on Nigeria at 100 m. */if(result?.outputs.some(o=>o.raster)){result=null;renderResults();}{const key=storageKey(workflow);if(key&&runsByWorkflow.get(key)?.run.outputs.some(o=>o.raster))runsByWorkflow.delete(key);}render();try{await fillPlacedImages();}catch(e){busy=false;queueMicrotask(runSettled);toast(errorMessage(e),{tone:'failure'});runFailed=true;render();return;}const snapshot=structuredClone(workflow);const started=performance.now();
+  busy=true;runStartedAt=performance.now();statuses={};stoppedWhy=null;justFinished.clear();lastRunMs=null;keptRunAt=null;/* THE LAST RUN'S RASTER IS LET GO AS THIS ONE STARTS (2026-11-17): held while the next run loaded its own, two windows were in memory at once, measured on Nigeria at 100 m. */if(result?.outputs.some(o=>o.raster)){result=null;renderResults();}{const key=storageKey(workflow);if(key&&runsByWorkflow.get(key)?.run.outputs.some(o=>o.raster))runsByWorkflow.delete(key);}render();let filled=false;try{filled=await fillPlacedImages();}catch(e){busy=false;queueMicrotask(runSettled);toast(errorMessage(e),{tone:'failure'});runFailed=true;render();return;}const snapshot=filled?validateWorkflow(workflow):checked;
+  // THE PAGE DRAWS "RUNNING…" AND TAKES THE CLICK BEFORE THE FIRST STEP: without this the steps began inside the click,
+  // and nothing on the page answered until one of them waited on something. A frame, so the button is drawn; and at most
+  // 100 ms, since a hidden tab draws no frames and its run must still start.
+  await new Promise<void>(resolve=>{let gone=false;const go=()=>{if(!gone){gone=true;resolve();}};
+    requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,100);});const started=performance.now();
   // COMPARED AS IT WILL BE READ BACK: a reload validates the saved workflow, which fills in defaults a template leaves out
   // (a layer's spatial reference, a map's basemap), so the kept run is matched on the run's own validated copy, taken
   // before it runs. Validating a second copy for this cost about 4 s after a run of 250,000 points (0.213).
   let fingerprint:string|undefined;
-  try{const next=await executeWorkflow(snapshot,reason,(id,state)=>{statuses[id]=state;if(state==='done'){justFinished.add(id);setTimeout(()=>{justFinished.delete(id);if(!busy||statuses[id]==='done')flow?.update(playbackView(),selected,statuses);},FINISH_GLOW_MS);}flow?.update(playbackView(),selected,statuses);},validated=>{fingerprint=runFingerprint(validated);});lastRunMs=performance.now()-started;
+  try{const next=await executeWorkflow(snapshot,reason,(id,state)=>{statuses[id]=state;if(state==='done'){justFinished.add(id);setTimeout(()=>{justFinished.delete(id);if(!busy||statuses[id]==='done')flow?.update(playbackView(),selected,statuses);},FINISH_GLOW_MS);}flow?.update(playbackView(),selected,statuses);},validated=>{fingerprint=runFingerprint(validated);},{validated:true});lastRunMs=performance.now()-started;
     // THE CANVAS CAN MOVE WHILE A RUN IS IN FLIGHT, and this run is then nobody's results.
     //
     // `renderResults` discards a result whose workflow is no longer the open one -- the rule
@@ -5721,7 +5735,7 @@ function renderNotesView(){
   // four tables read as waiting), so here it is a learner's choice, an offered map image nobody has chosen.
   const waitingFor=(key:string):string|null=>{
     const saved=readSavedWorkflows()[key];
-    try{const w=saved?validateWorkflow(structuredClone(saved)):null;
+    try{const w=saved?validateWorkflow(saved):null;
       return w&&w.nodes.some(n=>n.type==='map_image_input'&&n.params.offered&&!n.params.image?.width)?waitsFor(w):null;}catch{return null;}
   };
   const nameOfKey=(key:string)=>{const saved=readSavedWorkflows()[key] as {name?:unknown}|undefined;
@@ -6473,7 +6487,7 @@ function addWorkflowFromTemplate(sourceKey:string){
   // clearing left a workflow the application refuses to open was saved all the same, and the row
   // it created could not be loaded -- or, because deleting needed loading, removed.
   try{
-    report=templateFrom(validateWorkflow(structuredClone(saved)),{name,projectId:project.id,workflowKey:key});
+    report=templateFrom(validateWorkflow(saved),{name,projectId:project.id,workflowKey:key});
     report={...report,workflow:validateWorkflow(report.workflow)};
   }
   catch(error){toast(`A template of "${sourceName}" could not be made: ${errorMessage(error)}`,{tone:'failure'});return;}
@@ -7500,7 +7514,7 @@ async function projectRepositoryFileMap(project:Project):Promise<Map<string,stri
     for(const key of held){
       // The OPEN canvas as it stands, the same rule `exportProject` keeps: a practitioner looking
       // at their work would not expect an older copy in the file.
-      const source=key===storageKey(workflow)?workflow:validateWorkflow(structuredClone(saved[key]));
+      const source=key===storageKey(workflow)?workflow:validateWorkflow(saved[key]);
       workflows.push({key,document:await workflowDocument(source)});
     }
     // THE AUTHORED NOTES, AND DELIBERATELY NOT THE MACHINED ONES.
@@ -7586,7 +7600,7 @@ async function projectBackupFile(project:Project,options:{photos?:boolean}={}):P
     for(const key of held){
       // The OPEN canvas is exported as it stands, not as it was last written: the practitioner
       // sees it in front of them and would not expect an older copy in the file.
-      const source=key===storageKey(workflow)?workflow:validateWorkflow(structuredClone(saved[key]));
+      const source=key===storageKey(workflow)?workflow:validateWorkflow(saved[key]);
       validated.push(source);
       workflows.push({key,document:await workflowDocument(source)});
     }
@@ -7873,7 +7887,7 @@ const projectListAction=async(event:Event)=>{
     try{
       const saved=readSavedWorkflows()[exportWorkflow];
       if(!saved)throw new Error('There is nothing saved under that workflow.');
-      const exported=await workflowDocument(validateWorkflow(structuredClone(saved)));
+      const exported=await workflowDocument(validateWorkflow(saved));
       const name=((saved as {name?:string}).name||exportWorkflow).replace(/[^a-z0-9]+/gi,'-').toLowerCase();
       download(`${name}.json`,JSON.stringify(exported,null,2));
       toast(`"${(saved as {name?:string}).name||exportWorkflow}" exported to a file. A workflow in a file is not at risk from a full store.`);
