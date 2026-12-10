@@ -2,7 +2,7 @@
 import {withObjectUrls,releaseObjectUrls,objectUrlsIn} from './object-urls.js';
 import './kernel.js';
 import {metresEast} from './earth.js';
-import {rulesAddColumns,candidateColumns} from './rule-columns.js';
+import {rulesAddColumns,candidateColumns,columnUnits} from './rule-columns.js';
 import {MAX_GROUND_LAYERS,groundPort,isGroundPort,linesPort,rulesetTakesRecords,followConnectedRecords} from './core.js';
 import {escapeHtml as esc} from './html-escape.js';
 import {noteImageDigest,noteImageFigure,noteImageKey,readNoteImagePayload,type NoteImage} from './note-image.js';
@@ -1958,7 +1958,7 @@ function candidateFields(workflow:Workflow,nodeId:string){
   const records=rowsFrom
     ?authoredSubjects({...rowsFrom,rows:(rowsFrom.rows??[]).slice(0,200)} as never).map(s=>s.properties)
     :(data?.features??[]).slice(0,200).map(feature=>feature.properties??{});
-  return candidateColumns(records);
+  return columnUnits(candidateColumns(records),rowsFrom as never);
 }
 
 /** What every ruleset downstream of this input has declared its columns to be.

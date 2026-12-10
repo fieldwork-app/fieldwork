@@ -36,7 +36,9 @@ export type ManualStep=
   /** A VALUE EDITED BY HAND in a step's Data quality, under Records (experiment 214): the record as Records names it
    *  (a point's id, or `row N`), the column, and the value to type. */
   | {edit:string; record:string; column:string; value:string}
-  | {run:true}
+  /** A RUN; `stops` where it is meant to stop and ask for a decision, with words its notice says (2026-12-10: Relate asks
+   *  what to do with rows that have no match only once a run has found them). */
+  | {run:true; stops?:string}
   | {see:string; check?:string; appears?:string; timeout?:number}
   | {note:string};
 
@@ -117,7 +119,8 @@ export function stepSentence(step:ManualStep,types:Record<string,string>,title:(
   if('keyRole' in step)return sentence(`Make <code>${esc(step.keyRole)}</code> a ${bold(step.shown,esc)}.`);
   if('edit' in step)return `Open ${bold('Edit records…',esc)} of ${node(step.edit)}, and under ${bold('Records',esc)} set `
     +`<code>${esc(step.column)}</code> of ${bold(step.record,esc)} to <code>${esc(step.value)}</code>. It is kept as an edit on the step, with the value it replaced; the file is not changed.`;
-  if('run' in step)return `Press ${bold('Run workflow',esc)}.`;
+  if('run' in step)return step.stops?`Press ${bold('Run workflow',esc)}. It stops and asks a decision of you: \u201c${esc(step.stops)}\u201d.`
+    :`Press ${bold('Run workflow',esc)}.`;
   if('see' in step)return `You should see ${esc(step.see)}.`;
   return esc(step.note);
 }

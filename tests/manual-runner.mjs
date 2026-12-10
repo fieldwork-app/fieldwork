@@ -205,6 +205,10 @@ export async function performManual(page,workflow,{timeout=120000,runTimeout=tim
       await expect(page.locator('#workflow-state')).toContainText(/Run complete|failed|stopped|not ready/i,{timeout:runTimeout});
       // A FAILED RUN SAYS WHY in the test's message: the notice it raised, which the page snapshot does not keep.
       const said=(await page.locator('#toast').textContent().catch(()=>''))?.replace(/\s+/g,' ').trim();
+      // A RUN MEANT TO STOP (2026-12-10): it stops, and its notice says what the manual says it will.
+      if(step.stops){await expect(page.locator('#workflow-state'),`${where}: the run is meant to stop`).not.toContainText('Run complete');
+        expect(said,`${where}: what the stop says`).toContain(step.stops);
+        await page.locator('#toast .toast-close, #toast button').first().click().catch(()=>{});continue;}
       await expect(page.locator('#workflow-state'),`${where}: the run${said?` -- the notice said: ${said}`:''}`).toContainText('Run complete');
       await view(page,'results');
       continue;

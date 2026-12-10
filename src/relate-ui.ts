@@ -98,7 +98,7 @@ export interface RelateDraft {
   /** As typed, so a half-written number is not lost on a redraw. */
   shifts:string[];
   /** Empty until the person chooses: a join with unmatched rows does not run on a default nobody picked. */
-  decision:'drop'|'keep'|''; label:string; reason:string;
+  decision:'drop'|'keep'|'empty'|''; label:string; reason:string;
 }
 
 export function relateDraftOf(p:RelateParams):RelateDraft{
@@ -144,7 +144,8 @@ export function requestOf(draft:RelateDraft,{measureKey}:{measureKey?:string}={}
     ...(draft.several?{several:'each' as const}:{}),
     ...(()=>{const {spelling}=draftSpelling(draft);return spelling?{spelling}:{};})(),
     ...(measureKey?{measureKey}:{}),
-    ...(draft.decision==='keep'?{unmatched:{decision:'keep' as const,label:draft.label,signature:''}}:{})};
+    ...(draft.decision==='keep'?{unmatched:{decision:'keep' as const,label:draft.label,signature:''}}
+      :draft.decision==='empty'?{unmatched:{decision:'empty' as const,signature:''}}:{})};
 }
 
 /** WHAT APPLY WRITES. `signature` is the gap's, where the join could be planned and left rows unmatched; without one
@@ -165,7 +166,7 @@ export function applyRelateDraft(p:RelateParams,draft:RelateDraft,plan?:{signatu
   else if(shifts.length===1&&shifts[0]!==0)p.shiftDays=shifts[0];
   if(shifts.length>1||(plan&&!plan.gaps)){delete p.unmatched;return;}
   if(plan&&!draft.decision){delete p.unmatched;return;}
-  if(plan)p.unmatched={decision:draft.decision as 'drop'|'keep',signature:plan.signature,
+  if(plan)p.unmatched={decision:draft.decision as 'drop'|'keep'|'empty',signature:plan.signature,
     ...(draft.decision==='keep'?{label:draft.label.trim()}:{}),...(draft.reason.trim()?{reason:draft.reason.trim()}:{})};
 }
 
@@ -355,7 +356,7 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
       if(!names.includes(numerator))numerator=names[0]??'';
       if(!names.includes(denominator))denominator=names[1]??names[0]??'';
       const multiplier=names.length>1?rateMultiplier(shape.shares,numerator,denominator):null;
-      const keeping=draft.decision==='keep'&&gaps.length>0;
+      const keeping=(draft.decision==='keep'||draft.decision==='empty')&&gaps.length>0;
       const table=keeping&&shape.previews.keep?shape.previews.keep:shape.previews.drop;
 
       // PREVIEW: the shape, its effect on the numbers, the Methods note it would machine, and the table.
@@ -438,6 +439,8 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
               +(isNumberLabel(draft.label)?'<p>A number is written as that number, and counted. Use one only where no match '
                 +'means none, as for a child nobody names as infector.</p>':'')
             :'')
+          +`<label class="check"><input type="radio" name="relate-decision" value="empty"${draft.decision==='empty'?' checked':''}> `
+          +'Keep them with the value left empty: every row stays</label>'
           +(draft.decision?'':'<p class="standard-state"><strong>Not decided yet.</strong> The run refuses this join until you choose.</p>')
           +'<div class="field"><label class="field-label" for="relate-join-reason">Why (recorded in the evidence)</label>'
           +`<input id="relate-join-reason" maxlength="200" value="${esc(draft.reason)}"></div>`
@@ -500,7 +503,7 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
       if(add)add.onclick=()=>{draft.shifts.push('');redraw();
         root.ownerDocument.getElementById(`relate-shift-${draft.shifts.length-1}`)?.focus();};
       root.querySelectorAll<HTMLInputElement>('[name="relate-decision"]').forEach(r=>r.onchange=()=>{
-        if(r.checked){draft.decision=r.value==='keep'?'keep':'drop';redraw();}});
+        if(r.checked){draft.decision=r.value==='keep'?'keep':r.value==='empty'?'empty':'drop';redraw();}});
       const label=root.querySelector<HTMLInputElement>('#relate-join-label');
       // Redrawn on change, not on every keystroke, so the preview does not rebuild under the typist.
       if(label){label.oninput=()=>{draft.label=label.value;};label.onchange=()=>{draft.label=label.value;redraw();};}
@@ -556,6 +559,7 @@ export const relateInspector:OwnInspector<'relate_table'>={
         const decided=p.unmatched&&decisionMatches(p.unmatched.signature,planned)?p.unmatched:undefined;
         state=!gaps?''
           :decided?`<p class="standard-state">Decided: ${decided.decision==='drop'?'drop the unmatched rows'
+              :decided.decision==='empty'?'keep them with the value left empty'
               :`keep them as “${esc(decided.label??'')}”`}${decided.reason?` — ${esc(decided.reason)}`:''}.</p>`
           :`<div class="notice notice-warning">This join needs a decision before it can run: ${gaps} `
             +`${esc(keyNoun([p.on,...(p.alsoOn??[])].join(' and '),gaps))} in ${esc(left)} ${gaps===1?'has':'have'} `

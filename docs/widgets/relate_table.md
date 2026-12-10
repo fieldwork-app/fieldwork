@@ -115,7 +115,7 @@ alone.
 ### The rows that did not match
 
 Where any key of the first table has no row in the second, **the step will not run until you say
-what to do**, under **Decisions** in the dialog. Neither choice is ticked to begin with: the two
+what to do**, under **Decisions** in the dialog. No choice is ticked to begin with: the
 answers give different totals and the result cannot be read for which one you got, so nothing here
 chooses for you.
 
@@ -123,6 +123,7 @@ chooses for you.
 | --- | --- |
 | **Drop them** | only the matched rows, and the totals the shares describe |
 | **Keep them under a category I name** | every row, and the totals of the whole first table |
+| **Keep them with the value left empty** | every row, the brought cell empty; a column of numbers stays numbers |
 
 Keeping needs a name, and it has to be yours — nothing here will invent a stratum the data never
 measured, and a name already used by the second table is refused so that unmeasured rows cannot
@@ -226,6 +227,14 @@ see the city's NO₂?*, which matches satellite and ground readings on `site` an
 brings the ground reading, the second table's value, across.
 
 ## History
+
+### 2026-12-10 · An empty value is a row; keep unmatched rows with the value left empty (0.19.0)
+
+**Fixed:** a row of the second table whose value is empty was counted as no row, and the join asked for a decision
+about a key the second table holds. It is now matched, and brings an empty cell.
+
+**Added:** a third choice under Decisions, **Keep them with the value left empty**. Every row stays and the brought
+cell is empty. A column of numbers stays a column of numbers, so a rule after the join can still use it.
 
 ### 2026-12-09 · A wide file's columns offered before a run (0.18.2)
 

@@ -4763,6 +4763,26 @@ Built (experiment 167): NYC's 1.061 and Salmonella's 96 and 18 reproduced on the
 
 ## Known and recorded, not yet scheduled
 
+- **Several CSVs from a folder, or a hierarchy of folders** (2026-12-10). The practitioner: *"what if we have a
+  scenario where we need to read several CSVs in a folder or a hierarchy of folders."* Today Tabular data reads one
+  file; several are accepted only when all are PSMSL's `.rlrdata` (0.29.0, bundled into one zip and read as one
+  table). Anything else is refused with "Choose one file".
+
+  **What the browser allows.** A file input with `webkitdirectory` picks a whole folder, subfolders included, in
+  Chromium, WebKit and Firefox; each file carries its path in the folder (`webkitRelativePath`). A zip of the folder
+  works the same way through `fflate`, already used for PSMSL. Neither needs a server.
+
+  **To settle with the practitioner before building:**
+  - Stacked into one table, with a column naming the file each row came from, or one table per file.
+  - Whether the folder names become columns, as in `country/2024/week-12.csv` giving country and year. The path
+    states them, so carrying them forward is the default: what the data states is carried, not typed again.
+  - Files whose columns differ: diagnosed on the widget and the data quality tab, never refused. Which file lacks
+    which column is the finding.
+  - No cap on the number of files or their total size unless one is decided.
+
+  Check the closest widgets first: Tabular data's reader and the PSMSL bundling are the base; this is widget
+  evolution, not a new widget and not an experiment.
+
 - **GeoPackage boundaries** (2026-12-08, [Gemini's review](docs/audits/code-review-2026-12-08.md)). `src/wkb.ts`
   decodes every WKB geometry and nothing in the application uses it; Point data's GeoPackage reader lists point layers
   only, and no other reader opens a GeoPackage. Whether Polygon layer should read boundaries from one through it is

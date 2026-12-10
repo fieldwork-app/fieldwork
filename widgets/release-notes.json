@@ -66,12 +66,12 @@
    ]
   },
   "apply_ruleset": {
-   "version": "0.22.1",
-   "released": "2026-12-08",
+   "version": "0.22.2",
+   "released": "2026-12-10",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Where a run could not read numbers written as text, the step's warning offers to read them as numbers on the step the records come from: the same declared repair as Data quality (experiment 117). The file is not changed, and Undo takes it back."
+     "kind": "fixed",
+     "description": "A number column whose table states its unit is offered to the rules with that unit, so it is not typed again. A column brought by Relate in millimetres was refused as a number that states no unit."
     }
    ],
    "breaking": false,
@@ -691,12 +691,16 @@
    "migrationFrom": []
   },
   "relate_table": {
-   "version": "0.18.2",
-   "released": "2026-12-09",
+   "version": "0.19.0",
+   "released": "2026-12-10",
    "changes": [
     {
      "kind": "fixed",
-     "description": "Before a run, Bring across offers the columns of a wide file that reach the second port, read from the file's settings through the steps between, not the names given to its columns once read (variable, value)."
+     "description": "A row of the second table whose value is empty is a row: its key is matched and brings an empty cell. It was counted as no row, and asked for a decision about a key the second table holds."
+    },
+    {
+     "kind": "added",
+     "description": "A third decision for unmatched rows: keep them with the value left empty. Every row stays, the brought cell empty, and a numeric column stays numeric for the steps after it."
     }
    ],
    "breaking": false,

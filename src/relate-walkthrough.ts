@@ -28,7 +28,7 @@ export const EXAMPLE_KEEP_LABEL='Not known';
 
 /** What the dialog has chosen that changes what this example does. */
 export interface RelateWalkSettings {normalisation:'exact'|'fuzzy'; spelling:boolean; several:boolean;
-  decision:'drop'|'keep'|''; label:string}
+  decision:'drop'|'keep'|'empty'|''; label:string}
 
 /** A row the walkthrough expects in the result: its district and the supplier brought across. */
 export interface ExpectedRow {district:string; supplier:string}
@@ -84,6 +84,10 @@ export function relateWalkthrough(settings:RelateWalkSettings):Walkthrough&{expe
           +`"${EXAMPLE_KEEP_LABEL}", so ${name} stays, its supplier written as "${EXAMPLE_KEEP_LABEL}".`,
           marks:[{...lookup,state:'kept',word:'kept'}],result:[[name,String(row.value),EXAMPLE_KEEP_LABEL]]});
         expected.push({district:name,supplier:EXAMPLE_KEEP_LABEL});
+      }else if(settings.decision==='empty'){
+        steps.push({text:`${why}. You chose to keep unmatched rows with the value left empty, so ${name} stays, its supplier empty.`,
+          marks:[{...lookup,state:'kept',word:'kept'}],result:[[name,String(row.value),'']]});
+        expected.push({district:name,supplier:''});
       }else{
         stops=true;
         steps.push({text:`${why}. You have not yet said what happens to unmatched rows, so the step will stop once every row is `

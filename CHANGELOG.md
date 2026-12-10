@@ -18,6 +18,11 @@ shown in a local build is not a claim that it has been published.
   below each level: the ground below a sea level, with its area (Contour lines 0.3.0).
 - **A tide gauge's record from PSMSL.** Tabular data reads PSMSL's annual and monthly means, one station's file or
   the whole set, as a table; a year with no value is kept as an empty row (Tabular data 0.29.0).
+- **Unmatched rows kept with the value left empty.** Relate offers a third decision for rows with no match: keep
+  them with the brought cell empty, so a column of numbers stays numeric. A row whose value is empty now counts as
+  a match, not as a missing row (Relate 0.19.0).
+- **A column's unit carried to the rules.** Apply ruleset fills in the unit a table states for a number column, in
+  place of asking for it again (Apply ruleset 0.22.2).
 - **Every worked example checked out on the nightly WebKit check**, each at its pinned commit. Eight had no checkout
   there, and London was checked out at an old commit.
 

@@ -131,7 +131,7 @@
   {
    "id": "urn:fieldwork:widget:apply_ruleset",
    "nodeType": "apply_ruleset",
-   "currentVersion": "0.22.1",
+   "currentVersion": "0.22.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -277,6 +277,11 @@
      "version": "0.22.1",
      "path": "widgets/releases/apply_ruleset/0.22.1.json",
      "sha256": "faf9a523530d6870b4346eb8e397bf0da5bdafbefe09d0d1a67c74d28a43c4d6"
+    },
+    {
+     "version": "0.22.2",
+     "path": "widgets/releases/apply_ruleset/0.22.2.json",
+     "sha256": "4f9bb2bc2055ec3d61501563f2975e8ddcf0bede7f5ebf20429f4f70cb8738fb"
     }
    ]
   },
@@ -2910,7 +2915,7 @@
   {
    "id": "urn:fieldwork:widget:relate_table",
    "nodeType": "relate_table",
-   "currentVersion": "0.18.2",
+   "currentVersion": "0.19.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3061,6 +3066,11 @@
      "version": "0.18.2",
      "path": "widgets/releases/relate_table/0.18.2.json",
      "sha256": "868d9a13062430d7583ba0e0b3aaffaf77f4bc1df92d3f0cf9423bf31bd18d44"
+    },
+    {
+     "version": "0.19.0",
+     "path": "widgets/releases/relate_table/0.19.0.json",
+     "sha256": "8e3df4a41088e85a62e2b446565b145524548033f94189264a1a083dfd09b2e0"
     }
    ]
   },

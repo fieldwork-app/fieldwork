@@ -89,3 +89,8 @@ test('a file downloaded from its publisher: named with the site, its files chose
   assert.match(said,/choose them together under/);
   assert.throws(()=>validateManual({...manual,workflows:[{name:'Records',steps:[{...step,download:{...step.download,from:'http://psmsl.org/'}}]}]}),/https address/);
 });
+
+test('a run meant to stop says so, with the words of its notice',()=>{
+  assert.equal(stepSentence({run:true,stops:'have no row in the second'},{},title,esc),
+    'Press <strong>Run workflow</strong>. It stops and asks a decision of you: “have no row in the second”.');
+});

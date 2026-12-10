@@ -23,7 +23,7 @@ import {authoredSubjects} from './authored-application.js';
 
 /** RULESET'S KIT: the step kit, with the columns the records arriving carry, as candidate bindings. */
 export interface RulesetKit extends StepKit {
-  candidateFields:(nodeId:string)=>{attribute:string;predicate:string;kind:'number'|'boolean'|'term';label?:string}[];
+  candidateFields:(nodeId:string)=>{attribute:string;predicate:string;kind:'number'|'boolean'|'term';label?:string;unitLabel?:string}[];
 }
 
 function getNode<K extends NodeType>(w:Workflow,id:string,type:K):WorkflowNode<K>{
@@ -329,7 +329,9 @@ async function openAuthoredRules(kit:RulesetKit,nodeId:string){
   const was=node.params.ruleset?.output;
   // THE COLUMNS OF WHAT IS CONNECTED NOW, where the rules declare none: rules started before the records were wired had
   // no column to choose. Rules that have columns keep exactly those: an added number with no unit would stop them.
-  const candidates=kit.candidateFields(nodeId),preview=rulePreview(kit,nodeId);
+  // THE UNIT THE TABLE STATES (2026-12-10): carried as the unit the rules check, not typed again.
+  const candidates=kit.candidateFields(nodeId).map(c=>{const unit=unitIriFor(c.unitLabel);return unit?{...c,unit}:c;}),
+    preview=rulePreview(kit,nodeId);
   // THE COLUMNS ARRIVING, with three of each one's values, and the step they come from (2026-11-21).
   const from=kit.workflow().nodes.find(n=>n.id===kit.workflow().edges.find(e=>e.to===nodeId)?.from);
   const arriving=from&&candidates.length?{source:String(from.params.label||kit.title(from.type)),

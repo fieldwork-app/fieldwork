@@ -400,6 +400,12 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 ## History
 
+### 2026-12-10 · A column's unit carried from its table (0.22.2)
+
+**Fixed:** a number column whose table states its unit now arrives in **Column, Kind, Unit** with that unit filled
+in. In the sea-level example, the years brought beside each other by Relate are in millimetres; the rules refused
+them as numbers stating no unit, and the unit had to be typed once per column.
+
 ### 2026-12-08 · Read numbers written as text, from the warning (0.22.1)
 
 Where a run could not read numbers written as text, its warning offers **Read N values as numbers**, as **Data
