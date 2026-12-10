@@ -1,2 +1,2 @@
-import{a,b,c,d,e,f,g,h,i,j}from"./chunks/chunk-I2LAKU5C.js";import"./chunks/chunk-KVMUXFPB.js";export{g as CONTOUR_SHAPE,h as CONTOUR_TOLERANCE_M,e as chaikin,a as contourLevels,j as contourLines,d as douglasPeucker,f as metresPerDegree,i as shapeLine,c as traceLevel,b as valueRange};
+import{a,b,c,d,e,f,g,h,i,j,k}from"./chunks/chunk-DLVKAD7Y.js";import"./chunks/chunk-KVMUXFPB.js";export{h as CONTOUR_SHAPE,i as CONTOUR_TOLERANCE_M,d as areaBelow,f as chaikin,a as contourLevels,k as contourLines,e as douglasPeucker,g as metresPerDegree,j as shapeLine,c as traceLevel,b as valueRange};
 //# sourceMappingURL=contour-lines.js.map
