@@ -10,6 +10,8 @@ import {dataTableMarkup} from './data-table-ui.js';
 import {PREVIEW_ROWS} from './long-tables.js';
 import {sqlRowsOf} from './sql-equivalent.js';
 import {queryTables,queryRefusal,queryTableCount,queryPort,sameNames,SQLITE_ENGINE} from './query-tables.js';
+import {emptyPlan,planSql,type PlanTable,type QueryPlan} from './query-builder.js';
+import {builderMarkup,wireBuilder} from './query-builder-ui.js';
 
 type Params=WorkflowNode<'query_tables'>['params'];
 
@@ -26,12 +28,21 @@ async function openQueryConfig(kit:TableStepKit,node:WorkflowNode<'query_tables'
   // THE ENGINE FIRST, so the preview can run as the dialog draws; it is loaded once and kept.
   const {loadSQLite}=await import('./input-data.js');
   const SQL=await loadSQLite();
-  type Draft={count:number;query:string;units:Record<string,string>};
+  type Draft={count:number;query:string;units:Record<string,string>;plan:QueryPlan;byHand:boolean};
   const most=Math.max(queryTableCount(node.params),8);
   const tables:(DataTable|undefined)[]=Array.from({length:most},(_,i)=>kit.tableOn(node.id,queryPort(i)));
   const names=namesOf(kit,node,most);
+  // WHAT THE FORM KNOWS OF THE TABLES: their names and columns, once the steps before have handed them on.
+  const shapesOf=(count:number):PlanTable[]|undefined=>{const ready=tables.slice(0,count);
+    return ready.every(t=>t?.kind==='data-table')?ready.map((t,i)=>({name:names[i]!,...sqlRowsOf(t!)})):undefined;};
+  const plan=structuredClone(node.params.plan)??emptyPlan();
+  const firstShapes=shapesOf(queryTableCount(node.params));
+  let query=node.params.query??'';
+  const byHand=!!query.trim()&&(!node.params.plan||!firstShapes||planSql(plan,firstShapes).sql!==query);
+  // AN EMPTY STEP STARTS FROM THE FORM: every column of the first table, previewed at once.
+  if(!query.trim()&&firstShapes)query=planSql(plan,firstShapes).sql??'';
   openConfigDialog<Draft>({id:'query-dialog',widget:kit.title('query_tables'),step:node.params.label||kit.title('query_tables'),wide:true,
-    draft:{count:queryTableCount(node.params),query:node.params.query??'',units:{...(node.params.units??{})}},
+    draft:{count:queryTableCount(node.params),query,units:{...(node.params.units??{})},plan,byHand},
     sections:draft=>{
       const listed=Array.from({length:draft.count},(_,i)=>{const t=tables[i];
         const file=t?.kind==='data-table'?sqlRowsOf(t):undefined;
@@ -39,11 +50,16 @@ async function openQueryConfig(kit:TableStepKit,node:WorkflowNode<'query_tables'
           :'its columns are shown once the workflow has run')+'</li>';}).join('');
       let settings=`<div class="field"><label class="field-label" for="query-count">How many tables it reads</label>`
         +`<input id="query-count" type="number" min="1" step="1" value="${draft.count}"></div>`
-        +`<p>Each table is named by its step, in double quotes in the query:</p><ul class="query-tables">${listed}</ul>`
-        +`<div class="field"><label class="field-label" for="query-text">The query</label>`
+        +`<p>Each table is named by its step, in double quotes in the query:</p><ul class="query-tables">${listed}</ul>`;
+      const shapes=shapesOf(draft.count);
+      settings+=shapes?builderMarkup(draft.plan,shapes,esc,draft.byHand)
+        :'<p>Run the workflow once to build the query from the tables\' columns; it can be written by hand before then.</p>';
+      const formProblem=shapes&&!draft.byHand?planSql(draft.plan,shapes).problem:undefined;
+      settings+=`<div class="field"><label class="field-label" for="query-text">The query</label>`
         +`<textarea id="query-text" class="query-text" rows="10" spellcheck="false">${esc(draft.query)}</textarea>`
         +`<small>One SELECT, or WITH … SELECT. A key column is text and an empty cell in it is ''; a column of numbers holds `
         +`numbers, and an empty cell is NULL. Divide as 1.0 * a / b: SQLite divides whole numbers as whole numbers.</small></div>`;
+      if(formProblem)return {settings,message:{tone:'warning',text:formProblem},blocked:true};
       const refusal=queryRefusal(draft.query)??sameNames(names.slice(0,draft.count));
       if(refusal)return {settings,message:{tone:'warning',text:refusal},blocked:true};
       const ready=tables.slice(0,draft.count);
@@ -62,9 +78,16 @@ async function openQueryConfig(kit:TableStepKit,node:WorkflowNode<'query_tables'
     },
     wire:(root,draft,redraw)=>{
       root.querySelector<HTMLInputElement>('#query-count')?.addEventListener('change',e=>{
-        const n=Math.max(1,Math.round(Number((e.target as HTMLInputElement).value)||1));draft.count=n;redraw();});
+        const n=Math.max(1,Math.round(Number((e.target as HTMLInputElement).value)||1));draft.count=n;
+        // A FORM ON A TABLE NO LONGER READ starts again.
+        if(draft.plan.from>=n||(draft.plan.join?.table??0)>=n)draft.plan=emptyPlan();redraw();});
+      const shapes=shapesOf(draft.count);
+      const written=()=>shapes?planSql(draft.plan,shapes).sql:undefined;
+      if(shapes)wireBuilder(root,draft.plan,shapes,()=>{if(!draft.byHand){const sql=written();if(sql)draft.query=sql;}redraw();},
+        ()=>{const sql=written();if(sql){draft.query=sql;draft.byHand=false;}redraw();});
       // THE QUERY AS TYPED, read when the box is left: redrawing as each key is pressed would take the cursor away.
-      root.querySelector<HTMLTextAreaElement>('#query-text')?.addEventListener('change',e=>{draft.query=(e.target as HTMLTextAreaElement).value;redraw();});
+      root.querySelector<HTMLTextAreaElement>('#query-text')?.addEventListener('change',e=>{draft.query=(e.target as HTMLTextAreaElement).value;
+        draft.byHand=!shapes||written()!==draft.query;redraw();});
       root.querySelectorAll<HTMLInputElement>('[data-query-unit]').forEach(input=>input.addEventListener('change',()=>{
         const c=input.dataset.queryUnit!,u=input.value.trim();if(u)draft.units[c]=u;else delete draft.units[c];redraw();}));
     },
@@ -74,6 +97,9 @@ async function openQueryConfig(kit:TableStepKit,node:WorkflowNode<'query_tables'
       w.edges=w.edges.filter(e=>!(e.to===node.id&&gone.includes(e.port)));
       if(draft.count>1)t.params.tableCount=draft.count;else delete t.params.tableCount;
       t.params.query=draft.query;
+      // THE FORM IS KEPT unless it was never used: a query written by hand from an empty form.
+      if(draft.byHand&&!draft.plan.columns.length&&!draft.plan.where.length&&!draft.plan.group.length&&!draft.plan.join)delete t.params.plan;
+      else t.params.plan=draft.plan;
       const units=Object.fromEntries(Object.entries(draft.units).filter(([,u])=>u.trim()));
       if(Object.keys(units).length)t.params.units=units;else delete t.params.units;});},
   },esc);

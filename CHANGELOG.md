@@ -7,8 +7,9 @@ shown in a local build is not a claim that it has been published.
 
 - **Query tables with SQL.** A new step under Summaries runs one SQL query you write over the tables connected to it,
   each named by its step, and gives the rows as a table. The query runs in the SQLite Fieldwork already uses; one
-  that would change anything is refused before it runs. A new column of numbers asks for its unit in
-  **Configure…** (Query tables with SQL 0.1.0).
+  that would change anything is refused before it runs. **Build the query** in **Configure…** writes the query part by
+  part: a join, conditions, groups, counts, sums and rates, and an order. A new column of numbers asks for its unit
+  (Query tables with SQL 0.1.0).
 - **Relate a column and Append rows show their SQL.** After a run, **As SQL** in each Inspector shows the query that
   makes the step's table in SQLite: a `JOIN` for Relate, `UNION ALL` for Append rows, each input named by its step.
   Relate shows it only where SQLite compares every key as the step does (Relate a column from another table 0.20.0,

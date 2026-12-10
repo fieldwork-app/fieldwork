@@ -1216,6 +1216,9 @@ export function validateWorkflow(raw:unknown):Workflow {
     if(n.type==='query_tables'&&n.params.query!==undefined&&typeof n.params.query!=='string')throw new Error('A query is text.');
     if(n.type==='query_tables'&&n.params.units!==undefined&&(typeof n.params.units!=='object'||n.params.units===null||Array.isArray(n.params.units)
       ||Object.values(n.params.units).some(u=>typeof u!=='string')))throw new Error('Each declared unit is text, by its column.');
+    if(n.type==='query_tables'&&n.params.plan!==undefined&&(typeof n.params.plan!=='object'||n.params.plan===null
+      ||!Number.isInteger(n.params.plan.from)||!['where','group','columns','having','order'].every(k=>Array.isArray((n.params.plan as unknown as Record<string,unknown>)[k]))))
+      throw new Error('The query builder\'s form is a table to read from and its lists of parts.');
     if((n.type==='map_output'||n.type==='table_output'||n.type==='deduplicate_records')&&n.params.pointInputCount!==undefined&&(!Number.isInteger(n.params.pointInputCount)||n.params.pointInputCount<1||n.params.pointInputCount>MAX_POINT_LAYERS))throw new Error(`Use 1–${MAX_POINT_LAYERS} point input ports.`);
     if(n.type==='space_time_scan')validateScanParams(n.params as never);
     // THE ARRANGEMENT AND THE POLYGON INPUTS, checked as they arrive (Map's manual, History: panels; Collect polygon layers retired).

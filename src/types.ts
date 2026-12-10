@@ -25,6 +25,7 @@ export {BASEMAP_CHOICES,VECTOR_BASEMAP_CHOICES,isVectorBasemapChoice,basemapsFor
 // Imported as well as re-exported: a re-exported type is not in scope for the parameter types
 // further down this file.
 import type {BasemapChoice} from './basemaps.js';
+import type {QueryPlan} from './query-builder.js';
 
 export type AttributeType = 'text' | 'number' | 'integer' | 'boolean' | 'date' | 'datetime';
 export interface AttributeDefinition {key:string; type:AttributeType; allowedValues?:Scalar[]; defaultValue?:Scalar; label?:string}
@@ -365,7 +366,8 @@ export interface ParamsByType {
   /** QUERY TABLES WITH SQL (experiment 248): a single SELECT over the tables connected, named by their steps' labels. */
   query_tables:{label:string;query?:string;
     /** How many tables it reads, 1 and up; absent is 1. */ tableCount?:number;
-    /** The unit of a column the query makes, declared on the step. */ units?:Record<string,string>};
+    /** The unit of a column the query makes, declared on the step. */ units?:Record<string,string>;
+    /** The builder's form, kept so the dialog opens where it was left; the query alone runs. */ plan?:QueryPlan};
   append_rows:{label:string;nameSource?:boolean;sourceColumn?:string;firstLabel?:string;secondLabel?:string;newKey?:string;
     /** How many tables it stacks, 2 and up; absent is 2 (experiment 181). */ tableCount?:number;
     labels?:string[];labelsAreNumbers?:{unit:string};

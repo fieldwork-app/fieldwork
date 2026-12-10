@@ -1262,7 +1262,7 @@
    "changes": [
     {
      "kind": "added",
-     "description": "Added (experiment 248). Runs one SQL query over the tables connected to it, in the SQLite the app already ships, and gives the result as a table. Each table is loaded as a file view, one row per record with the file's columns. A query that would change anything is refused before it runs. The result's number columns keep the units the inputs agree on, or take one the practitioner types."
+     "description": "Added (experiment 248). Runs one SQL query over the tables connected to it, in the SQLite the app already ships, and gives the result as a table. Each table is loaded as a file view, one row per record with the file's columns. A query that would change anything is refused before it runs. The result's number columns keep the units the inputs agree on, or take one the practitioner types. A form in Configure… writes the query clause by clause (from, join, keep rows, group, columns, keep groups, order), closing SQLite's silent pitfalls; a query changed by hand is kept until the form's is asked for."
     }
    ],
    "breaking": false,

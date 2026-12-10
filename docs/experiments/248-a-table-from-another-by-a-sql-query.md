@@ -1,8 +1,8 @@
 # 248 · A table from another by a SQL query
 
-_Created 2026-12-09 · Updated 2026-12-09_
+_Created 2026-12-09 · Updated 2026-12-10_
 
-**Status:** asked; answered 2026-12-09; the smaller step first (question 6) built for all four table steps, 2026-12-10; the SQL step's admission review written 2026-12-10, and the step built the same day as Query tables with SQL 0.1.0; the visual builder not yet built. Written before anything is built. The practitioner, 2026-12-09: *"Is it possible to actually produce
+**Status:** asked; answered 2026-12-09; the smaller step first (question 6) built for all four table steps, 2026-12-10; the SQL step's admission review written 2026-12-10, and the step built the same day as Query tables with SQL 0.1.0, with the visual builder in its dialog; the DuckDB check and a worked example remain. Written before anything is built. The practitioner, 2026-12-09: *"Is it possible to actually produce
 a table from another by SQL query?"*, then, told what it would meet: *"Yes as an experiment"*.
 
 ## The question
@@ -315,6 +315,50 @@ column and Append rows, each run through this step on the step's own input, give
 table joined with itself; the three shapes and their units; the refusals; an empty result. In
 `tests/query-tables.browser.mjs` (Chromium): two tables listed in the dialog, a join previewed, a unit asked and kept,
 the run, and a `DELETE` refused before Apply. The DuckDB check is not written.
+
+## The visual builder, designed 2026-12-10
+
+Option 1 above, in Query tables with SQL's own dialog, written before it is built. No new package: CodeMirror and
+`node-sql-parser` would each be a download to ask for, and the builder does not need them, because it writes the
+query rather than reading one.
+
+**What it is.** A form above the query, in plain words, one part for each clause. Each change writes the whole query
+into the box below it, where it can be read, copied, or changed by hand. The query is still the step's plan and the
+only thing that runs; the form is kept beside it so the dialog can open where it was left.
+
+| Part of the form | What it writes |
+| --- | --- |
+| **From**: one of the tables | `FROM "Table"` |
+| **Join with**: another table, a column of each that must match, and whether rows of the first without a match are kept, their new cells empty, or left out | `LEFT JOIN … ON …` or `JOIN … ON …` |
+| **Keep rows where**: a column, a comparison (is, is not, less than, at most, more than, at least, is empty, is not empty) and a value | `WHERE …`, joined by `AND` |
+| **Group by**: columns | `GROUP BY …`, and those columns first in the result |
+| **Columns**: a column as it is, or count of rows, sum, mean, smallest, largest or median of a column, or one column divided by another, times a number, each named | the `SELECT` list |
+| **Keep groups where**: a result column, a comparison and a number | `HAVING …` |
+| **Order by**: result columns, each ascending or descending | `ORDER BY … NULLS LAST` |
+
+**The SQLite pitfalls it closes**, from [the engine audit](../audits/sqlite-and-duckdb-sql.md): a division is written
+`1.0 * a / b`, so whole numbers are not divided as whole numbers; a ratio within groups is the sum over the sum, not a
+mean of ratios; an order puts empty cells last, as DuckDB does; a value compared with a column of numbers is written as
+a number, and one that is not a number is said, not compared as text; a column that is neither grouped nor summarised
+cannot be added while the rows are grouped, since SQLite would take it from one row of each group without saying which;
+an empty cell is `IS NULL OR = ''`, which holds for a key and a number column alike.
+
+**Changed by hand.** Once the query in the box is not the one the form writes, the form says so and stops writing.
+A button puts the form's query back. Nothing the practitioner typed is replaced without that press.
+
+**Not in it.** A table joined with itself, more than one join, `OR`, window functions (the previous row, a running
+total) and `WITH`: written by hand. The previous row within groups is Apply ruleset's already.
+
+**Built 2026-12-10**, as designed, in `src/query-builder.ts` (the plan and the SQL it writes) and
+`src/query-builder-ui.ts` (the form). An empty step opens with the form's query, every column of the first table, so
+the preview shows at once. A column's name follows what it holds until one is typed. Checked in
+`tests/query-builder.test.mjs`: each part writes its clause, and each query runs in the step to the rows meant. Six
+of the closed pitfalls were each broken in the built file and caught: `1.0 *` removed, `NULLS LAST` removed, a number
+compared as text, a ratio within groups not summed, a join always inner, an empty cell as `NULL` only. In
+`tests/query-tables.browser.mjs` (Chromium): a join, a group, a count and a rate built by the form, the query it
+writes, the rows previewed, a query changed by hand kept until the form's is asked for, and the form as it was left
+when the dialog opens again; and an axe scan of the dialog with the form filled, WCAG 2 A and AA in the light theme,
+with no violations. The scan of every dialog opens this one before any run, when the form is not shown.
 
 ## How it would be checked
 

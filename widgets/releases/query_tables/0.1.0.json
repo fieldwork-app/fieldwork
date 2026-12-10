@@ -13,7 +13,7 @@
   "planClass": "http://www.w3.org/ns/prov#Plan",
   "validationStatus": "application-only",
   "shaclShapes": [],
-  "note": "The query as typed, how many tables it reads, and a unit for any number column the query makes. The query must be one SELECT (or WITH … SELECT); nothing else runs."
+  "note": "The query as typed, how many tables it reads, a unit for any number column the query makes, and the builder's form if it was used. The query must be one SELECT (or WITH … SELECT); nothing else runs, and the form only writes it."
  },
  "ports": {
   "inputs": [
@@ -45,8 +45,10 @@
   "files": [
    "src/app.ts",
    "src/core.ts",
-   "src/query-tables.ts",
+   "src/query-builder-ui.ts",
+   "src/query-builder.ts",
    "src/query-tables-ui.ts",
+   "src/query-tables.ts",
    "src/run-tables.ts",
    "src/step-runners.ts",
    "src/table-steps-ui.ts",
@@ -57,11 +59,11 @@
  "changes": [
   {
    "kind": "added",
-   "description": "Added (experiment 248). Runs one SQL query over the tables connected to it, in the SQLite the app already ships, and gives the result as a table. Each table is loaded as a file view, one row per record with the file's columns. A query that would change anything is refused before it runs. The result's number columns keep the units the inputs agree on, or take one the practitioner types."
+   "description": "Added (experiment 248). Runs one SQL query over the tables connected to it, in the SQLite the app already ships, and gives the result as a table. Each table is loaded as a file view, one row per record with the file's columns. A query that would change anything is refused before it runs. The result's number columns keep the units the inputs agree on, or take one the practitioner types. A form in Configure… writes the query clause by clause (from, join, keep rows, group, columns, keep groups, order), closing SQLite's silent pitfalls; a query changed by hand is kept until the form's is asked for."
   }
  ],
  "evidence": {
   "status": "not-individually-certified",
-  "note": "tests/query-tables.test.mjs: the As SQL text of Total within groups, Select rows, Relate a column and Append rows, run through this step, gives each step's own table; HAVING and a self-join; the result's shapes and units; refusals; an empty result. tests/query-tables.browser.mjs (Chromium): Configure… previews, applies and runs."
+  "note": "tests/query-tables.test.mjs: the As SQL text of Total within groups, Select rows, Relate a column and Append rows, run through this step, gives each step's own table; HAVING and a self-join; the result's shapes and units; refusals; an empty result. tests/query-builder.test.mjs: each part of the form writes its clause and the query runs to the rows meant; dividing, ordering, comparing numbers, summing a ratio, joining and empty cells each checked by breaking it. tests/query-tables.browser.mjs (Chromium): the form builds a join, a group, a count and a rate; a query changed by hand is kept; Configure… previews, asks a unit, applies and runs."
  }
 }
