@@ -28,6 +28,8 @@ shown in a local build is not a claim that it has been published.
 - **Fixes found building the sea-level example's fifth workflow.** Clip raster takes the boundary of the study area
   connected, not the first one (1.4.1). A level worked out by rules is offered as a column of levels (Contour lines
   0.3.1, Clip raster 1.4.1). Relate brings a column the second table declares a number as a number (0.19.0).
+- **An imported workflow stays fitted when a step is added at once.** A step added while the canvas was still fitting
+  an import stopped the fit part-way, zoomed in, with some steps out of view. The new step now waits for the fit.
 - **Every worked example checked out on the nightly WebKit check**, each at its pinned commit. Eight had no checkout
   there, and London was checked out at an old commit.
 
