@@ -214,14 +214,14 @@ export function openMapConfig(nodeId:string){
         if(panels.length)draft.arrangement={...draft.arrangement,panels};else delete draft.arrangement;});
       on('[data-panel-title]',el=>{const panel=draft.arrangement?.panels.find(p=>p.layer===el.dataset.panelTitle);
         if(panel){const t=el.value.trim();if(t)panel.title=t;else delete panel.title;}});
-      const shade=(key:'show'|'ramp'|'classes',value:string)=>{const next={...(draft.rasterShading??{})} as Record<string,string>;
+      const shade=(key:'show'|'ramp'|'classes'|'relief',value:string)=>{const next={...(draft.rasterShading??{})} as Record<string,string>;
         if(value)next[key]=value;else delete next[key];
         if(Object.keys(next).length)draft.rasterShading=next as NonNullable<Draft['rasterShading']>;else delete draft.rasterShading;};
       on('#map-borders',el=>{const v=el.value;if(v==='very-thin'||v==='medium'||v==='thick')draft.areaBorders=v;else delete draft.areaBorders;});
       on('#polygon-ramp',el=>{const v=el.value;if(v==='YlOrRd'||v==='viridis')draft.polygonRamp=v;else delete draft.polygonRamp;});
       on('#polygon-shading',el=>{const v=el.value;if(v==='each'||v==='plain')draft.shadeFeatures=v;else delete draft.shadeFeatures;});
       on('#line-arrows',el=>{const v=el.value;if(v==='all'||v==='none')draft.lineArrows=v;else delete draft.lineArrows;});
-      on('#raster-show',el=>shade('show',el.value));on('#raster-ramp',el=>shade('ramp',el.value));on('#raster-classes',el=>shade('classes',el.value));
+      on('#raster-show',el=>shade('show',el.value));on('#raster-ramp',el=>shade('ramp',el.value));on('#raster-classes',el=>shade('classes',el.value));on('#raster-relief',el=>shade('relief',el.value));
       on('#polygon-presentation',el=>{
         draft.presentation=el.value==='interactive'?'interactive':'plot';
         // A BASEMAP THE NEW PRESENTATION CANNOT DRAW is set to none, and the person told, as the Inspector did.
@@ -400,6 +400,10 @@ function mapRasterSection(n:WorkflowNode<'map_output'>):string{
     +select('raster-show','Each cell shows',[['','From the raster\u2019s unit: a count per km², or the value'],['per-km2','A count, per km²'],['cell-value','The cell\u2019s value']],r.show)
     +select('raster-ramp','Colours',[['','From what is shown: yellow to red for a count, viridis for a value'],['YlOrRd','Yellow to red (YlOrRd)'],['viridis','Viridis']],r.ramp)
     +select('raster-classes','Classes',[['','Quantiles: about as many cells in each'],['equal','Equal steps from lowest to highest']],r.classes==='equal'?'equal':'')
+    // RELIEF FOR ONE RASTER (2026-12-10): heights drawn as hillshade. Panels and rasters on one map are not shaded.
+    +(ctx.workflow().edges.filter(e=>e.to===n.id&&isRasterPort(e.port)).length===1
+      ?select('raster-relief','Relief',[['','None: colours alone'],['under','Hillshade under the colours'],['hillshade','Hillshade alone, in grey']],r.relief)
+        +`<p class="muted">Hillshade reads the cells as heights in metres, lit from the north-west.</p>`:'')
     +`<p class="muted">Rasters in the same unit share one scale and one key, on one map or in panels.</p>`;
 }
 /** EACH STUDY AREA, a checkbox: unchecked, it is left out of the map (2026-11-22). */

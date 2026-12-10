@@ -122,7 +122,11 @@ export function mapPresentation(node:WorkflowNode<'map_output'>,output:Output,wo
     // in its key is exactly what MapMarkContrast cannot save a reader from.
     // THE CELLS' OWN CLASSES (2026-11-17): each colour with its range and unit, where "Relative cell value" said neither.
     const scale=(output as {rasterScale?:import('./raster-panels.js').PanelScale}).rasterScale;
-    if(scale){const colours=rampFor(scale.breaks,scale.ramp),b=scale.breaks,round=(v:number|undefined)=>v===undefined?'':Number(Math.abs(v)>=100?v.toFixed(0):Math.abs(v)>=10?v.toFixed(1):v.toFixed(2)).toLocaleString('en');
+    const relief=(output as {rasterRelief?:{relief:string}}).rasterRelief?.relief;
+    // HILLSHADE ALONE draws no classes, so none is keyed (2026-12-10): grey from shadow to light, clear where there is no height.
+    if(relief==='hillshade')items=[{label:`${scale?.layers[0]??'Raster'}: hillshade, darker facing away from the north-west light`,color:'#808080'},
+      {label:'Clear: no height, NoData or outside the mask',color:R.unknown}];
+    else if(scale){const colours=rampFor(scale.breaks,scale.ramp),b=scale.breaks,round=(v:number|undefined)=>v===undefined?'':Number(Math.abs(v)>=100?v.toFixed(0):Math.abs(v)>=10?v.toFixed(1):v.toFixed(2)).toLocaleString('en');
       items=colours.map((color,i)=>({label:`${scale.label}: ${i===0?`up to ${round(b[0])}`:i===colours.length-1?`over ${round(b[i-1])}`:`${round(b[i-1])} to ${round(b[i])}`}`,color}));
       items.push({label:scale.mode==='density'?'Clear: none counted, NoData or outside the mask':'Clear: no value, NoData or outside the mask',color:R.unknown});}
     else items=[{label:'Relative cell value (see scale)',color:R.primary},{label:'NoData / outside mask',color:R.unknown}];

@@ -422,12 +422,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.59.0",
+   "version": "0.60.0",
    "released": "2026-12-10",
    "changes": [
     {
      "kind": "added",
-     "description": "Under a map of a layer Spatial autocorrelation tested, Moran’s I against chance: a bell curve of z, the run’s z marked, in Results and in the map’s figure in Notes and drafts."
+     "description": "Relief, for a Map with one raster: its cells drawn as hillshade, under its colours or alone in grey, lit from the north-west at 45° by GDAL's gdaldem. The static figure is now framed to hold the raster's key, which fell below it."
     }
    ],
    "breaking": false,

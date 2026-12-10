@@ -5,6 +5,9 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.225.0 — In development
 
+- **Hillshade on a map.** A Map of one raster draws its heights as hillshade, under its colours or alone in grey,
+  chosen under **Relief** in **Configure…**. The light is from the north-west; the shading is GDAL's. The static
+  figure of a raster now shows its key in full (Map 0.60.0).
 - **Moran's I against chance, under its map.** A map of a layer Spatial autocorrelation tested shows a bell curve of
   z with the bands at ±1.65, ±1.96 and ±2.58 and the run's z marked, in Results, Notes and drafts. The curve is a
   normal approximation; p is still counted from the shuffles and said beside it (Spatial autocorrelation 0.3.0, Map

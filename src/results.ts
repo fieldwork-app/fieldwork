@@ -135,6 +135,8 @@ export interface DisplayValue {
   raster?:import('./raster.js').RasterGrid;
   /** How a single raster is shaded and keyed (2026-11-17); absent on a result from before, drawn the old way. */
   rasterScale?:import('./raster-panels.js').PanelScale;
+  /** The hillshade drawn with it, when the Map asks for relief (2026-12-10). */
+  rasterRelief?:import('./relief.js').DrawnRelief&{relief:import('./relief.js').Relief};
   /** A street network shown as itself. Carried here rather than converted to polygons, because
    *  the thing a practitioner is checking is the graph that was downloaded. */
   network?:import('./catchments.js').Network;

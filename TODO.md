@@ -807,6 +807,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        **Moran's I against chance** (the practitioner, 2026-12-10, of an ArcGIS report: *"We should add this type of
        diagram for Moran's I in the Brazil dengue example"*; asked, a bell curve with the shuffles named, beside its map):
        built under every map of a tested layer (Spatial autocorrelation 0.3.0, Map 0.59.0); Brazil's dengue at z 5.58.
+       **Order from here** (the practitioner, 2026-12-10: *"Let's put 238 and GDAL for later. Let's do 6, 1, 2 and 4"*): the
+       sea-level elevation items (the DEM shown, hillshade and slope, the rasters' provenance; the ground below the
+       level as cells done in Clip raster 1.4.0), then 248's rest, then 249, then the genomic example. 238 and GDAL in
+       check 66 later. 236's record not placed in this order: after these unless the practitioner says otherwise.
+       **Hillshade in Map, slope later** (asked 2026-12-10, *"Hillshade in Map, slope later"*): Map's **Relief** draws one
+       raster's heights as hillshade, under its colours or alone, by GDAL's gdaldem (Map 0.60.0); the sea-level example's
+       fifth workflow maps each city's ground with it, and its six rasters carry their sources from the README. Slope
+       waits until a question needs it as a number.
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
 Recorded as said, not yet ordered among themselves; each to be written as an experiment before it is built.

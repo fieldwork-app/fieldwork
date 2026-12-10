@@ -1,6 +1,6 @@
 # Map
 
-_Created 2026-10-14 · Updated 2026-12-09_
+_Created 2026-10-14 · Updated 2026-12-10_
 
 **An output widget.** It draws what your workflow produced. It computes nothing, changes
 nothing and decides nothing — if a number looks wrong on the map, the step that produced it is
@@ -272,6 +272,10 @@ and named in the layer list by its source and what it shows.
 value; **Colours**, yellow to red or viridis; **Classes**, quantiles (about as many cells in each) or equal steps from the
 lowest value to the highest.
 
+**Relief**, for a map of one raster, draws its cells as heights: **Hillshade under the colours** darkens each colour by
+the shade, and **Hillshade alone, in grey** draws the shade only. The light comes from the north-west, 45° above the
+horizon. The cells are read as metres.
+
 Side by side shows where layers differ. It does not say which is right, and the key says so. The population example
 shows four sources' shares of each district's people this way.
 
@@ -374,6 +378,11 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-10 · Relief (0.60.0)
+
+**Relief**, in **Configure…** for a map of one raster, draws its cells as hillshade, under its colours or alone, with
+GDAL's own shading. The static figure now shows the raster's key in full; its lower part had been cut off.
 
 ### 2026-12-10 · Moran's I against chance (0.59.0)
 

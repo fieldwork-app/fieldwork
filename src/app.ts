@@ -3906,9 +3906,11 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
         +`<path d="${markPath(symbol.shape||'circle',x,y,radius)}" fill="${symbol.colour}" stroke="white" stroke-width="1.2"/></g>`;
     }).join('');
     const rasterLinks=(result as {links?:import('./map-links.js').MapLink[]}).links;
+    const rasterScale=(result as {rasterScale?:import('./raster-panels.js').PanelScale}).rasterScale,rasterRelief=(result as import("./results.js").DisplayValue).rasterRelief;
     svg.innerHTML=rasterSvg(result.raster,(rasterLinks?.length?linkLinesSvg(rasterLinks,rows,c=>frame.project(c) as [number,number],hidden):'')+marks,
-      (result as {rasterScale?:import('./raster-panels.js').PanelScale}).rasterScale);
-    applyFrame(svg,svg.innerHTML);
+      rasterScale,rasterRelief);
+    // FRAMED TO HOLD THE KEY rasterSvg draws below the cells (300 to 362), and the line on relief under it.
+    applyFrame(svg,rasterScale||rasterRelief?`<rect width="850" height="${rasterRelief&&rasterRelief.relief!=='hillshade'?395:375}"/>`:svg.innerHTML);
     return true;
   }
   if(result.pointTable){svg.innerHTML='';return false;}
