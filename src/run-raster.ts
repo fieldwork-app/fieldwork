@@ -190,6 +190,28 @@ export async function runContourLines(ctx:StepContext<'contour_lines'>):Promise<
   // ONE SET OF LEVELS FOR EVERY RASTER: the interval's levels over the range all of them hold.
   const ranges=grids.map(grid=>valueRange(grid.values)).filter((r):r is {min:number;max:number}=>!!r);
   const range=ranges.length?{min:Math.min(...ranges.map(r=>r.min)),max:Math.max(...ranges.map(r=>r.max))}:null;
+  const sources=wired.map(port=>workflow.edges.find(e=>e.to===node.id&&e.port===port)!.from);
+  // THE AREA BELOW EACH LEVEL, AS POLYGONS (2026-12-10): one feature per level and raster, named by its level.
+  if(p.yields==='below'){
+    const {areaBelow,contourLevels}=await import('./contour-lines.js');
+    const {polygonAreaM2}=await import('./earth.js');
+    const {contourBelowReceipt}=await import('./contour-receipt.js');
+    const levels=fromColumn?fromColumn.levels:p.levels?.length?[...p.levels].sort((a,b)=>a-b):range?contourLevels(range.min,range.max,p.interval,p.base):[];
+    const features:import('./catchments.js').Catchment[]=[],empty:number[]=[];
+    for(const level of levels){let any=false;
+      grids.forEach((grid,i)=>{
+        const shape=areaBelow({width:grid.metadata.width,height:grid.metadata.height,origin:grid.metadata.origin,resolution:grid.metadata.resolution,values:grid.values},level);
+        if(!shape.coordinates.length)return;any=true;
+        const raster=grids.length>1?nameOf(sources[i]!):undefined;
+        features.push({id:`${grids.length>1?`r${i+1}-`:''}below-${level}`,name:`Below ${level}${unit?` ${unit}`:''}${raster?`, ${raster}`:''}`,
+          geometry:shape,properties:{level,...(raster?{raster}:{})},areaSquareMetres:Number(polygonAreaM2(shape).toFixed(2))});
+      });
+      if(!any)empty.push(level);}
+    const receipt=contourBelowReceipt(node,grids,{levels,empty,features:features.length,parts:features.reduce((a,f)=>a+(f.geometry.type==='MultiPolygon'?f.geometry.coordinates.length:1),0),
+      areaM2:features.reduce((a,f)=>a+(f.areaSquareMetres??0),0)},unit,runId,sources,{rasters:grids.length,...(fromColumn?{fromColumn,tableId:levelEdge!.from}:{})});
+    receipts.push(receipt);
+    return {features,sites:[],method:receipt.method,crs:'CRS84',notes:[receipt.method],layerName:p.label||'Below each level',valueName:'level',...(unit?{valueUnit:unit}:{})};
+  }
   const traced=grids.map((grid,i)=>contourLines({width:grid.metadata.width,height:grid.metadata.height,origin:grid.metadata.origin,
     resolution:grid.metadata.resolution,values:grid.values},{interval:p.interval,base:p.base,
     ...(fromColumn?{levels:fromColumn.levels}:p.levels?.length?{levels:p.levels}:{}),
@@ -198,7 +220,6 @@ export async function runContourLines(ctx:StepContext<'contour_lines'>):Promise<
   const sum=(k:'lines'|'closed'|'vertices'|'tracedVertices'|'lengthKm')=>traced.reduce((a,t)=>a+t.counts[k],0);
   const counts={levels:traced[0]!.counts.levels,lines:sum('lines'),closed:sum('closed'),vertices:sum('vertices'),
     tracedVertices:sum('tracedVertices'),lengthKm:sum('lengthKm'),min:range?.min??null,max:range?.max??null};
-  const sources=wired.map(port=>workflow.edges.find(e=>e.to===node.id&&e.port===port)!.from);
   const receipt=contourReceipt(node,grids,counts,unit,runId,sources,{rasters:grids.length,...(stated.length>1?{units:stated}:{}),
     ...(fromColumn?{fromColumn,tableId:levelEdge!.from}:{})});
   receipts.push(receipt);

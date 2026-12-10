@@ -260,7 +260,7 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
     description:'Read a raster, or satellite files, at each point or over each area: the cell\'s value at a point, the total of the cells in an area, and say where there is no value and why',
     inputs:[['points','points'],['areas','polygons'],['area','area'],['raster','raster'],['files','satellite-files']],output:'points'},
   // A RASTER'S LEVELS AS LINES (experiment 250): marching squares over the cell centres, each line carrying its height.
-  contour_lines:{title:'Contour lines',group:'Spatial operations',icon:'≋',color:'teal',description:'Lines joining cells of equal value in a raster, such as heights on an elevation model, at a stated interval or at the levels a table gives',inputs:[['raster','raster'],['levels','table']],output:'lines'},
+  contour_lines:{title:'Contour lines',group:'Spatial operations',icon:'≋',color:'teal',description:'Lines joining cells of equal value in a raster, such as heights on an elevation model, at a stated interval or at the levels a table gives; or the area below each level, as polygons',inputs:[['raster','raster'],['levels','table']],output:'lines'},
   clip_raster:{title:'Clip raster',group:'Spatial operations',icon:'✂',color:'teal',description:'Mask raster cells with a clipping boundary, and keep only those below a level where one is given',inputs:[['area','area'],['raster','raster'],['levels','table']],output:'raster'},
   // TRAVEL TIME OVER GROUND (experiment 231), for where the streets are not the way people move: a friction surface
   // states what crossing a metre of each cell costs, and the walk accumulates that cost cell to cell.
@@ -472,6 +472,8 @@ export function outputOf(node:WorkflowNode):PortType|null{
   // THE UNION OFFER IS THE OUTPUT TYPE. Dissolved, the buffers are one scope, which is the only form the clip, the
   // street network and the facility search will take; kept apart, they are a layer you can see the overlaps in.
   if(node.type==='buffer_point')return node.params.yields==='polygons'?'polygons':'area';
+  // THE AREA BELOW EACH LEVEL (2026-12-10): Contour lines' polygons where it yields them.
+  if(node.type==='contour_lines'&&node.params.yields==='below')return 'polygons';
   if(node.type==='apply_ruleset')return node.params.ruleset?.output??null;
   if(node.type==='deduplicate_records'&&node.params.format==='table')return 'table';
   // THE OUTPUT FOLLOWS THE INPUT (experiment 205): satellite files give a table of places by period; a raster over areas
@@ -1099,6 +1101,8 @@ export function validateWorkflow(raw:unknown):Workflow {
       if(n.params.colorByCategory!==undefined&&typeof n.params.colorByCategory!=='boolean')throw new Error('Chart legend setting must be true or false.');
     }
     if(n.type==='clip_raster'&&n.params.cutline!==undefined){if(!n.params.cutline||!['bbox','polygon'].includes(n.params.cutline.selectionMode))throw new Error('Invalid clip boundary settings.');validateDrawnGeometry(n.params.cutline.geometry);}
+    if(n.type==='contour_lines'&&n.params.yields!==undefined&&n.params.yields!=='below')
+      throw new Error('Contour lines gives lines, or the area below each level as polygons.');
     if(n.type==='clip_raster'&&n.params.below!==undefined){const b=n.params.below as {level?:unknown;levelColumn?:unknown};
       if(typeof b!=='object'||b===null||(b.level!==undefined&&!(typeof b.level==='number'&&Number.isFinite(b.level)))||(b.levelColumn!==undefined&&typeof b.levelColumn!=='string'))
         throw new Error('Clip raster keeps the cells below a level: a number, or a column of the table of levels.');}

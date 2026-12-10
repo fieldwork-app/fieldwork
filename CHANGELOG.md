@@ -14,6 +14,8 @@ shown in a local build is not a claim that it has been published.
 - **Only the cells below a level.** Clip raster keeps the cells below a level typed in Configure…, or the one level
   of a table connected to its new **Levels** input, such as the 2100 sea level in the ground's heights (Clip raster
   1.4.0). A declared key is no longer offered as a column of levels, here or in Contour lines.
+- **The area below each level, as polygons.** Contour lines gives, in place of lines, the polygons where a raster is
+  below each level: the ground below a sea level, with its area (Contour lines 0.3.0).
 - **Every worked example checked out on the nightly WebKit check**, each at its pinned commit. Eight had no checkout
   there, and London was checked out at an old commit.
 

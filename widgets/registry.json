@@ -4894,7 +4894,7 @@
   {
    "id": "urn:fieldwork:widget:contour_lines",
    "nodeType": "contour_lines",
-   "currentVersion": "0.2.0",
+   "currentVersion": "0.3.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4905,6 +4905,11 @@
      "version": "0.2.0",
      "path": "widgets/releases/contour_lines/0.2.0.json",
      "sha256": "64ac60982db63c8fd34d339aa574bd950db516d99a9d32ea8c59613831ad9f76"
+    },
+    {
+     "version": "0.3.0",
+     "path": "widgets/releases/contour_lines/0.3.0.json",
+     "sha256": "4227df5e0c0e182d775af0c0e93c25cd496a77f42003a3a7d9b6d909381f58ec"
     }
    ]
   }

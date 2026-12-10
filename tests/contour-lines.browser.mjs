@@ -100,3 +100,36 @@ test('Configure… states the settings as they change, and Apply keeps them',asy
     return `${p.interval} ${p.shape} ${p.levels?.length??0}`;})).toBe('250 traced 0');
   expect(errors).toEqual([]);
 });
+
+/** THE AREA BELOW EACH LEVEL, AS POLYGONS (2026-12-10): chosen in Configure…, drawn on the map as a polygon layer. The
+ *  cone stands above 500 m in its middle only, so below 500 is the window with a hole. */
+test('Contour lines gives the area below a level as polygons, drawn on the map, and Configure… offers it',async({page})=>{
+  test.setTimeout(120000);
+  const errors=collectPageErrors(page);
+  const below=flow();
+  Object.assign(below.nodes.find(n=>n.id==='contours').params,{yields:'below',levels:[500],majorEvery:0,shape:'traced',toleranceM:0});
+  below.edges.find(e=>e.id==='e7').port='polygons';
+  await seed(page,below);
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="contours"]').click();
+  await expect(page.locator('#inspector .standard-sentence')).toContainText('The area below each level, as polygons');
+  await expect(page.locator('#inspector .standard-result')).toContainText('The area below 500');
+  await expect(page.locator('#inspector .standard-result')).toContainText('1 polygon');
+  await page.locator('[data-view="results"]').click();
+  await expect(page.locator('#map path').first()).toBeVisible();
+  await expect(page.locator('#map')).toContainText('Below 500');
+  // Back to lines in Configure…: the line's own fields return.
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="contours"]').click();
+  await page.locator('#configure-step').click();
+  const dialog=page.locator('#contour-dialog');
+  await expect(dialog.locator('#contour-shape')).toHaveCount(0);await expect(dialog.locator('#contour-major')).toHaveCount(0);
+  await dialog.locator('#contour-yields').selectOption('lines');
+  await expect(dialog.locator('#contour-shape')).toHaveCount(1);
+  // The Map takes these as polygons: the dialog says the connection goes, and Apply removes it.
+  await expect(dialog).toContainText('The connection to “Map” takes polygons: Apply removes it.');
+  await dialog.locator('#config-apply').click();await expect(dialog).toHaveCount(0,{timeout:30000});
+  await expect.poll(()=>page.evaluate(()=>{const w=JSON.parse(localStorage.getItem('fieldwork-workflow-v1'));
+    return `${w.nodes.find(n=>n.id==='contours').params.yields??'lines'} ${w.edges.some(e=>e.id==='e7')}`;})).toBe('lines false');
+  expect(errors).toEqual([]);
+});

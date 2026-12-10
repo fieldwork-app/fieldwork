@@ -33,8 +33,18 @@ export function valueRange(values:ArrayLike<number>):{min:number;max:number}|nul
 /** ONE LEVEL'S LINES, each a list of [longitude, latitude] at cell centres' scale. A line that comes back to where it
  *  started is closed: its last position is its first. */
 export function traceLevel(grid:ContourGrid,level:number):[number,number][][]{
+  const {lines,at}=traceKeys(grid,level,false);
+  return lines.map(line=>line.map(at));
+}
+
+/** THE TRACING ITSELF, as edge numbers, with the position of each. With `noValueAbove`, a cell with no value counts as
+ *  above the level, and a crossing between it and a cell with a value is put at that cell's centre: so every line
+ *  closes, around a hole or along the raster's edge once the grid is padded (`areaBelow`). */
+function traceKeys(grid:ContourGrid,level:number,noValueAbove:boolean):{lines:number[][];at:(key:number)=>[number,number];snapped:(key:number)=>boolean}{
   const {width:W,height:H,values:V}=grid,[ox,oy]=grid.origin,[rx,ry]=grid.resolution;
-  if(W<2||H<2)return [];
+  const ends=(key:number)=>{const cell=key>>1,r=Math.floor(cell/W),c=cell-r*W,down=key&1;return [r,c,down?r+1:r,down?c:c+1] as const;};
+  const snapped=(key:number)=>{const [r,c,r1,c1]=ends(key);return !Number.isFinite(V[r*W+c]!)||!Number.isFinite(V[r1*W+c1]!);};
+  if(W<2||H<2)return {lines:[],at:()=>[0,0],snapped};
   // EDGES are numbered: (r*W+c)*2 for the edge from centre (r,c) to (r,c+1), +1 for (r,c) to (r+1,c). Two squares
   // that share an edge share its number, which is what joins their pieces exactly.
   const point=new Map<number,[number,number]>();
@@ -42,18 +52,21 @@ export function traceLevel(grid:ContourGrid,level:number):[number,number][][]{
     let p=point.get(key);if(p)return p;
     const cell=key>>1,r=Math.floor(cell/W),c=cell-r*W,down=key&1;
     const r1=down?r+1:r,c1=down?c:c+1;
-    const v0=V[r*W+c]!,v1=V[r1*W+c1]!,t=(level-v0)/(v1-v0);
+    const v0=V[r*W+c]!,v1=V[r1*W+c1]!,t=!Number.isFinite(v0)?1:!Number.isFinite(v1)?0:(level-v0)/(v1-v0);
     const x0=ox+(c+0.5)*rx,y0=oy+(r+0.5)*ry,x1=ox+(c1+0.5)*rx,y1=oy+(r1+0.5)*ry;
     p=[x0+(x1-x0)*t,y0+(y1-y0)*t];point.set(key,p);return p;
   };
   const segments:number[]=[];   // pairs of edge numbers
   for(let r=0;r<H-1;r++)for(let c=0;c<W-1;c++){
     const tl=V[r*W+c]!,tr=V[r*W+c+1]!,br=V[(r+1)*W+c+1]!,bl=V[(r+1)*W+c]!;
-    if(!(Number.isFinite(tl)&&Number.isFinite(tr)&&Number.isFinite(br)&&Number.isFinite(bl)))continue;
-    const index=(tl>=level?8:0)|(tr>=level?4:0)|(br>=level?2:0)|(bl>=level?1:0);
+    const finite=Number.isFinite(tl)&&Number.isFinite(tr)&&Number.isFinite(br)&&Number.isFinite(bl);
+    if(!finite&&!noValueAbove)continue;
+    const above=(v:number)=>!Number.isFinite(v)||v>=level;
+    const index=(above(tl)?8:0)|(above(tr)?4:0)|(above(br)?2:0)|(above(bl)?1:0);
     if(index===0||index===15)continue;
     const top=(r*W+c)*2,left=top+1,right=(r*W+c+1)*2+1,bottom=((r+1)*W+c)*2;
-    const centreAbove=(tl+tr+br+bl)/4>=level;
+    // A saddle beside a cell with no value: its centre counted above, as the cell is.
+    const centreAbove=!finite||(tl+tr+br+bl)/4>=level;
     switch(index){
       case 1:case 14:segments.push(left,bottom);break;
       case 2:case 13:segments.push(bottom,right);break;
@@ -70,7 +83,7 @@ export function traceLevel(grid:ContourGrid,level:number):[number,number][][]{
   // JOINED INTO LINES: each edge is met by at most two pieces.
   const n=segments.length/2,byEdge=new Map<number,number[]>();
   for(let s=0;s<n;s++)for(const e of [segments[2*s]!,segments[2*s+1]!]){const l=byEdge.get(e);if(l)l.push(s);else byEdge.set(e,[s]);}
-  const used=new Uint8Array(n),lines:[number,number][][]=[];
+  const used=new Uint8Array(n),lines:number[][]=[];
   const walk=(from:number,edge:number,out:number[])=>{
     let s=from,e=edge;
     for(;;){
@@ -86,9 +99,52 @@ export function traceLevel(grid:ContourGrid,level:number):[number,number][][]{
     // CLOSED where the walk came back to the start; otherwise extended backwards from it. Joined by concat, not by
     // spreading into unshift: a coast of a million positions overflowed the call stack (Rio de Janeiro, 2026-12-09).
     if(line[line.length-1]!==a){const back:number[]=[];walk(s,a,back);line=back.reverse().concat(line);}
-    lines.push(line.map(at));
+    lines.push(line);
   }
-  return lines;
+  return {lines,at,snapped};
+}
+
+/** THE AREA BELOW A LEVEL, AS POLYGONS (2026-12-10): of ground below a projected sea level, beside its line. The grid
+ *  is padded by one cell counted above the level, and a cell with no value is counted above it, so every line closes:
+ *  along the raster's edge at its outer cells' centres, and around a hole. A ring inside an even number of others
+ *  bounds ground below; inside an odd number, ground above within it, its hole. A cell at the level is not below it,
+ *  as a line counts it above. */
+export function areaBelow(grid:ContourGrid,level:number):{type:'MultiPolygon';coordinates:[number,number][][][]}{
+  const W=grid.width+2,H=grid.height+2,values=new Float64Array(W*H).fill(Infinity);
+  for(let r=0;r<grid.height;r++)for(let c=0;c<grid.width;c++){const v=grid.values[r*grid.width+c]!;values[(r+1)*W+c+1]=Number.isFinite(v)?v:Infinity;}
+  const padded={width:W,height:H,origin:[grid.origin[0]-grid.resolution[0],grid.origin[1]-grid.resolution[1]] as const,resolution:grid.resolution,values};
+  const {lines,at,snapped}=traceKeys(padded,level,true);
+  type Ring={points:[number,number][];probe:[number,number];box:[number,number,number,number];area:number};
+  const rings:Ring[]=[];
+  for(const keys of lines){
+    // Snapped crossings repeat a centre: kept once.
+    const points:[number,number][]=[];
+    for(const k of keys){const p=at(k),q=points[points.length-1];if(!q||q[0]!==p[0]||q[1]!==p[1])points.push(p);}
+    if(points.length<4)continue;
+    let area=0,box:[number,number,number,number]=[Infinity,Infinity,-Infinity,-Infinity];
+    for(let i=0;i<points.length;i++){const [x,y]=points[i]!;if(i)area+=points[i-1]![0]*y-x*points[i-1]![1];
+      box=[Math.min(box[0],x),Math.min(box[1],y),Math.max(box[2],x),Math.max(box[3],y)];}
+    if(area===0)continue;
+    // THE PROBE is a crossing on an edge between two values, which no other ring of this level passes through.
+    const own=keys.find(k=>!snapped(k));
+    rings.push({points,probe:own!==undefined?at(own):points[0]!,box,area:Math.abs(area)/2});
+  }
+  const inside=(p:[number,number],ring:Ring)=>{
+    if(p[0]<ring.box[0]||p[0]>ring.box[2]||p[1]<ring.box[1]||p[1]>ring.box[3])return false;
+    let hit=false;const q=ring.points;
+    for(let i=0,j=q.length-1;i<q.length;j=i++){const [xi,yi]=q[i]!,[xj,yj]=q[j]!;
+      if((yi>p[1])!==(yj>p[1])&&p[0]<(xj-xi)*(p[1]-yi)/(yj-yi)+xi)hit=!hit;}
+    return hit;
+  };
+  // NESTED: each ring's depth, and the smallest ring around it.
+  const depth=rings.map(()=>0),parent=rings.map(()=>-1);
+  rings.forEach((ring,i)=>rings.forEach((other,j)=>{
+    if(i===j||other.area<=ring.area||!inside(ring.probe,other))return;
+    depth[i]!++;if(parent[i]===-1||other.area<rings[parent[i]!]!.area)parent[i]=j;}));
+  const polygons=new Map<number,[number,number][][]>();
+  rings.forEach((ring,i)=>{if(depth[i]!%2===0)polygons.set(i,[ring.points]);});
+  rings.forEach((ring,i)=>{if(depth[i]!%2===1)polygons.get(parent[i]!)?.push(ring.points);});
+  return {type:'MultiPolygon',coordinates:[...polygons.values()]};
 }
 
 /** HOW A LINE IS DRAWN, measured before it was chosen (experiment 250, question 2): as traced; simplified by

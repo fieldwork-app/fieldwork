@@ -1261,16 +1261,20 @@
    "migrationFrom": []
   },
   "contour_lines": {
-   "version": "0.2.0",
-   "released": "2026-12-09",
+   "version": "0.3.0",
+   "released": "2026-12-10",
    "changes": [
     {
      "kind": "added",
-     "description": "Several rasters, each its own port, traced at the same levels: the interval's levels taken over the range all of them hold (2026-12-09: the sea-level example's eight tide gauges' cities, eight ground grids). A raster dropped on the canvas where one is held is added, not swapped in."
+     "description": "The area below each level, as polygons: chosen in Configure… in place of lines. The grid is padded by a cell counted above, and a cell with no value counts as above, so every ring closes, along the outer cells' centres or around a hole; rings nested an even number of times bound the area below, odd ones are its holes (the practitioner, 2026-12-10: \"Why not both extend contour lines and clip raster?\", of the ground below the 2100 sea level)."
     },
     {
-     "kind": "added",
-     "description": "Levels from a table: a table connected to levels and one of its columns chosen in Configure…, each distinct number in it a level, so a level a step before computes moves the line (the practitioner, 2026-12-09: the sea level's contour from the workflow, not typed)."
+     "kind": "changed",
+     "description": "A connection onward that the other output would not fit is named in Configure… and removed on Apply, where the change had been refused as \"Incompatible node connection\"."
+    },
+    {
+     "kind": "changed",
+     "description": "A declared key is not offered as the column of levels."
     }
    ],
    "breaking": false,

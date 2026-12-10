@@ -756,7 +756,10 @@ export interface ParamsByType {
     rasterCount?:number;
     /** LEVELS FROM A TABLE (2026-12-09, the practitioner: the level "from the workflow"): each distinct number in this
      *  column of the table connected to `levels` is a level, so a level a step before computes moves the line. */
-    levelColumn?:string};
+    levelColumn?:string;
+    /** THE AREA BELOW EACH LEVEL, AS POLYGONS (2026-12-10, the practitioner: "Why not both extend contour lines and clip
+     *  raster?"): the ground below a projected sea level, beside its line. Absent, lines. */
+    yields?:'below'};
   clip_raster:{label:string;method:'cell-center'|'all-touched';marginPixels?:number;cutline?:{geometry:Boundary;selectionMode:'bbox'|'polygon'|'circle'};
     /** ONLY THE CELLS BELOW A LEVEL (2026-12-10), as well as inside the boundary: the level typed, or read from a column of
      *  the table on `levels`, chosen or found as Contour lines finds its own. A cell at the level is not below it. */

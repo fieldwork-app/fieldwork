@@ -925,6 +925,14 @@ fw:ContourLines a owl:Class;
   rdfs:label "Contour lines";
   rdfs:comment "Lines joining places of equal value on a raster, each carrying its level. A line is where the level falls between cell centres, interpolated: not a measurement at that place.";
   fw:implementationStatus "implemented".
+fw:ContourAreaBelow a owl:Class;
+  rdfs:subClassOf prov:Entity;
+  rdfs:label "The area below each level";
+  rdfs:comment "Added 2026-12-10: polygons bounding where a raster is below a level, traced as contour lines are; a cell at the level counts as above it, a cell with no value counts as above and is a hole, and the area stops at the outer cells' centres. Interpolated between cell centres: not a measurement at that place.";
+  fw:implementationStatus "implemented".
+fw:contourYields a owl:DatatypeProperty; rdfs:domain fw:ContourTracing; rdfs:range xsd:string;
+  rdfs:label "What the tracing gave"; rdfs:comment "\"below\" for the area below each level as polygons (2026-12-10); absent, lines.";
+  fw:implementationStatus "implemented".
 fw:contourMethod a owl:DatatypeProperty; rdfs:domain fw:ContourTracing; rdfs:range xsd:string;
   rdfs:label "Contour method"; fw:implementationStatus "implemented".
 fw:contourInterval a owl:DatatypeProperty; rdfs:domain fw:ContourTracing; rdfs:range xsd:decimal;
