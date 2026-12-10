@@ -1293,7 +1293,11 @@ const builders={
     let project;
     try{project=JSON.parse(gunzipSync(readFileSync(at('fieldwork-project.json.gz'))).toString());}
     catch{throw new Error('example-2026-sea-level-rise-philippines is not on this machine beside this repository.');}
-    const flow=project.workflows[2].document.workflow;
+    // READ AS IMPORT READS IT (2026-12-10): the workflow is the document itself since the payload store, its tables and
+    // areas under payloads by reference; an older bundle held it under document.workflow.
+    const {hydrateWorkflow}=await import('../build/project.js');
+    const document=project.workflows[2].document;
+    const flow=hydrateWorkflow(document.workflow??document,project.payloads??{},true);
     const node=type=>flow.nodes.find(n=>n.type===type);
     const area=node('study_area').params.geometry;
     // FACILITIES, as Find health facilities retrieves them, from the export the browser test answers with (ODbL).
@@ -1316,6 +1320,10 @@ const builders={
     // THE WORKFLOW'S OWN RULES: the sea above the geoid at the site, the ground above that sea, less the 1993-2012 to
     // 1995-2014 shift.
     const mine=flow.nodes.find(n=>n.type==='apply_ruleset'&&n.params.authored);
+    // THE SHIFT as the workflow's own rule states it, the constant taken from above_1993_2012_m to give elevation_m
+    // (29.35 mm since 2026-12-10, from the gauge's own record), so the declared arithmetic is the canvas's.
+    const shift=JSON.stringify(mine.params.authored.rules).match(/elevation_m[^]*?minus[^0-9]*([0-9.]+)/)?.[1];
+    if(!shift)throw new Error('The workflow states no shift to the AR6 baseline.');
     const heights=evaluatedTable(table,evaluateAuthored(authoredSubjects(table),mine.params.authored.fields,mine.params.authored.rules,{},mine.params.authored.order,mine.params.authored.otherwise??[]));
     // THE PROJECTION SELECTED by the four Select rows steps, from the published CSV: one row per site.
     const [header,...lines]=readFileSync(at('data/ar6-projections-philippine-gauges.csv'),'utf8').trim().split(/\r?\n/).map(l=>l.split(','));
@@ -1351,7 +1359,7 @@ const builders={
         sampling:{egm2008_m:'bilinear between the four nearest node values, at the AR6 sites',mss_m:'bilinear between the four nearest node values, at the AR6 sites',
           ground_m:'the value of the DeltaDTM cell containing the facility; 30 is DeltaDTM\'s ceiling, kept as a value'},
         nearest:'Each facility\'s nearest AR6 site by great-circle distance.',
-        heights:{sea_above_geoid_m:'mss_m - egm2008_m at the nearest site',above_1993_2012_m:'ground_m - sea_above_geoid_m',elevation_m:'above_1993_2012_m - 0.037'},
+        heights:{sea_above_geoid_m:'mss_m - egm2008_m at the nearest site',above_1993_2012_m:'ground_m - sea_above_geoid_m',elevation_m:`above_1993_2012_m - ${shift}`},
         projection:{select:chosen,column:'value_mm'},
         comparison:{elevation_mm:'elevation_m * 1000',margin_mm:'elevation_mm - value_mm',level:'Reaches where margin_mm <= 0, StaysBelow where margin_mm > 0, Unknown otherwise'}},
       input:{facilityCount:facilities.features.length,sites:siteRows},
