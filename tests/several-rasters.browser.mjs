@@ -80,6 +80,15 @@ test('a second raster dropped on Contour lines is added; both are traced at a ta
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:90000});
   await page.locator('.react-flow__node[data-id="contours"]').click();
   await page.locator('#configure-step').click();
+  // PR #41's REVIEW, finding 1: with no column chosen, the dialog names the column the run will read, the table's own.
+  await expect(page.locator('#contour-dialog')).toContainText('At each level in "level_m" of “Levels”');
+  // Finding 3: a negative tolerance is refused with a table on levels, as without one.
+  await page.locator('#contour-shape').selectOption('simplified');
+  await page.locator('#contour-tolerance').fill('-5');
+  await page.locator('#contour-tolerance').dispatchEvent('change');
+  await expect(page.locator('#contour-dialog #config-apply')).toBeDisabled();
+  await expect(page.locator('#contour-dialog')).toContainText('The tolerance must be 0 or more metres.');
+  await page.locator('#contour-shape').selectOption('traced');
   await page.locator('#contour-level-column').selectOption('level_m');
   await expect(page.locator('#contour-dialog')).toContainText('At each level in "level_m" of “Levels”');
   await page.locator('#contour-dialog #config-apply').click();

@@ -91,10 +91,11 @@ export async function runSampleRaster(ctx:StepContext<'sample_raster'>):Promise<
   const facts=sampling.sampleFacts(`<urn:fieldwork:run:${runId}:output:${node.id}>`,counts,reader,operator,files.product,units,stats.saved);
   receipts.push({nodeId:node.id,kind:'computation',facts,rules:'',input:facts,conclusions:[],method:sentence} as unknown as Receipt);
   return value;}
-  if(!inputs.raster)throw new Error('Connect a prepared Raster input or Clip raster to Sample a raster.');
-  // THE RASTERS CONNECTED, in port order (2026-12-09). An empty port after the first is skipped.
+  // THE RASTERS CONNECTED, in port order (2026-12-09). An empty port is skipped, the first as any other (PR #41's
+  // review: Raster 2 alone was refused here and read by Contour lines).
   const wired=rasterPortsOf(node.params).filter(port=>(inputs as unknown as Record<string,unknown>)[port]);
   const grids=wired.map(port=>(inputs as unknown as Record<string,RasterGrid>)[port]!);
+  if(!grids.length)throw new Error('Connect a prepared Raster input or Clip raster to Sample a raster.');
   if(node.params.over==='areas'&&grids.length>1)
     throw new Error(`${grids.length} rasters are connected. Over areas, Sample a raster totals one raster; several are read at points. Disconnect all but one, or read at points.`);
   // OVER AREAS (experiment 205): each area's cells totalled, no data counted apart, the share outside the raster said.
@@ -109,14 +110,15 @@ export async function runSampleRaster(ctx:StepContext<'sample_raster'>):Promise<
     if(!features?.length)throw new Error('Connect a polygon layer or a study area to areas: the raster is totalled over each.');
     // A STREAMED RASTER (2026-11-19) is read from its source in strips, its kept copy being reduced.
     let totals;
-    if(inputs.raster.asset?.streamed){
+    const raster=grids[0]!;
+    if(raster.asset?.streamed){
       const {runDetail}=await import('./run-progress.js');
-      try{totals=await streamedAreaTotals(features,inputs.raster,node.params,(pass,rows,of)=>runDetail({nodeId:node.id,
+      try{totals=await streamedAreaTotals(features,raster,node.params,(pass,rows,of)=>runDetail({nodeId:node.id,
         label:node.params.label||'Sample a raster',done:rows,of,what:pass===1?'rows read':`rows read again (pass ${pass}, for the median)`}));}
       finally{runDetail(null);}
-    }else totals=await areaTotals(features,inputs.raster,node.params);
+    }else totals=await areaTotals(features,raster,node.params);
     value=totals.value as unknown as DisplayValue;
-    receipts.push(areaTotalsReceipt(node,totals.counts,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='raster')!.from));
+    receipts.push(areaTotalsReceipt(node,totals.counts,runId,workflow.edges.find(e=>e.to===node.id&&e.port===wired[0])!.from));
     return value;
   }
   if(!inputs.points)throw new Error('Connect points or areas to Sample a raster: the raster is read at the points or totalled over the areas.');
@@ -166,7 +168,9 @@ export async function runContourLines(ctx:StepContext<'contour_lines'>):Promise<
   const {contourLines,valueRange}=await import('./contour-lines.js');
   const {contourReceipt}=await import('./contour-receipt.js');
   const {rasterUnitsOf}=await import('./raster-units.js');
-  const unit=grids[0]!.asset?rasterUnitsOf(grids[0]!.asset)?.units??'':'';
+  // EACH RASTER'S UNIT, stated where they differ (PR #41's review); the first's names the levels.
+  const units=grids.map(grid=>grid.asset?rasterUnitsOf(grid.asset)?.units??'':'');
+  const unit=units[0]!,stated=[...new Set(units.filter(Boolean))];
   const p=node.params;
   const nameOf=(id:string)=>{const n=workflow.nodes.find(x=>x.id===id);return n?(n.params.label||n.type):id;};
   // LEVELS FROM A TABLE: each distinct number in the column, so a level a step before computes moves the line.
@@ -175,10 +179,13 @@ export async function runContourLines(ctx:StepContext<'contour_lines'>):Promise<
   if(all.levels){
     // THE COLUMN CHOSEN, or else the table's own value column, as the table states it (2026-12-09).
     const held=all.levels as import('./data-table.js').DataTable;
-    const column=p.levelColumn?.trim()||held.valueField?.trim();
+    const {levelsFromColumn,levelColumnFor}=await import('./contour-levels.js');
+    const column=levelColumnFor(held,p.levelColumn);
     if(!column)throw new Error('A table is connected to levels: choose its column of levels in Contour lines’ Configure…');
-    const {levelsFromColumn}=await import('./contour-levels.js');
     fromColumn={column,table:`“${nameOf(levelEdge!.from)}”`,levels:levelsFromColumn(held,column)};
+    // CHECKED BEFORE ANYTHING IS TRACED (PR #41's review): an empty list of levels fell back to the interval, so every
+    // raster was traced at it and the work thrown away.
+    if(!fromColumn.levels.length)throw new Error(`“${fromColumn.column}” of ${fromColumn.table} holds no number, so there is no level to draw.`);
   }else if(!p.levels?.length&&!(p.interval>0))throw new Error('Choose an interval for Contour lines, greater than 0, or type the levels.');
   // ONE SET OF LEVELS FOR EVERY RASTER: the interval's levels over the range all of them hold.
   const ranges=grids.map(grid=>valueRange(grid.values)).filter((r):r is {min:number;max:number}=>!!r);
@@ -187,13 +194,12 @@ export async function runContourLines(ctx:StepContext<'contour_lines'>):Promise<
     resolution:grid.metadata.resolution,values:grid.values},{interval:p.interval,base:p.base,
     ...(fromColumn?{levels:fromColumn.levels}:p.levels?.length?{levels:p.levels}:{}),
     majorEvery:fromColumn?0:p.majorEvery,shape:p.shape,toleranceM:p.toleranceM,unit,range,...(grids.length>1?{idPrefix:`r${i+1}-`}:{})}));
-  if(fromColumn&&!fromColumn.levels.length)throw new Error(`“${fromColumn.column}” of ${fromColumn.table} holds no number, so there is no level to draw.`);
   const layer={...traced[0]!.layer,features:traced.flatMap(t=>t.layer.features)};
   const sum=(k:'lines'|'closed'|'vertices'|'tracedVertices'|'lengthKm')=>traced.reduce((a,t)=>a+t.counts[k],0);
   const counts={levels:traced[0]!.counts.levels,lines:sum('lines'),closed:sum('closed'),vertices:sum('vertices'),
     tracedVertices:sum('tracedVertices'),lengthKm:sum('lengthKm'),min:range?.min??null,max:range?.max??null};
   const sources=wired.map(port=>workflow.edges.find(e=>e.to===node.id&&e.port===port)!.from);
-  const receipt=contourReceipt(node,grids[0]!,counts,unit,runId,sources,{rasters:grids.length,
+  const receipt=contourReceipt(node,grids,counts,unit,runId,sources,{rasters:grids.length,...(stated.length>1?{units:stated}:{}),
     ...(fromColumn?{fromColumn,tableId:levelEdge!.from}:{})});
   receipts.push(receipt);
   return {...layer,sentence:receipt.method};

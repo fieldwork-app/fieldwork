@@ -1424,7 +1424,8 @@ function inputFor(w:Workflow,source:WorkflowNode,target:WorkflowNode):{port?:str
   // dropped on Sample a raster's blank port replaced the first, though it said "Add an input: Raster"). Replacing is
   // done on the connected row itself. A polygon layer of study areas grows another input instead, as it always has.
   if(!free.length)return kind==='area'&&target.type==='polygon_input'&&polygonLayerGrows(target)?{port:fits[0]}
-    // ANOTHER RASTER on a step that reads several (2026-12-09) takes a new port; setConnection makes it.
+    // ANOTHER RASTER on a step that reads several (2026-12-09) takes a new port. `connectOnCanvas` makes it; setConnection,
+    // called from the Inspector, replaces what a port holds, so a drop there does not grow one (PR #41's review).
     :kind==='raster'&&readsSeveralRasters(target)?{port:'raster'}:{};
   const oneEach=free.filter((port,i)=>free.findIndex(other=>portBase(other)===portBase(port))===i);
   return oneEach.length>1?{choices:oneEach}:{port:free[0]};

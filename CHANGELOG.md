@@ -9,7 +9,8 @@ shown in a local build is not a claim that it has been published.
   the step and it is added beside the first, not in its place. At points, each takes its value from the first raster
   that holds one there; Contour lines traces each at the same levels (Sample a raster 0.12.0, Contour lines 0.2.0).
 - **Contour levels from a table.** Contour lines can take its levels from a column of a connected table, such as a
-  height an earlier step works out, in place of an interval (Contour lines 0.2.0).
+  height an earlier step works out, in place of an interval. With no column chosen, it reads the table's value column,
+  or its only column of numbers (Contour lines 0.2.0).
 - **Every row in Quick look.** Quick look showed the first 2,000 rows of a table and no more, so a file of 2,670 tasks
   running to December read as one ending in July. Its rows now come in pages of 2,000, with Previous and Next.
 - **Empty key cells counted as rows.** Tabular data's data quality line counted each empty cell in a key column as a

@@ -110,3 +110,14 @@ test('several rasters: the receipt names each raster used and how many points ea
   assert.match(r.facts,/fw:rasterCount "2"/);
   assert.match(r.method,/2 rasters were read in order, each point taking its value from the first that holds one there: 1 from raster 1, 1 from raster 2\./);
 });
+
+/** PR #41's REVIEW, finding 5: with Raster 1 disconnected and Raster 2 connected, Sample a raster refused ("Connect a
+ *  prepared Raster input…") where Contour lines reads what is connected. It reads the rasters that are connected. */
+import {runSampleRaster} from '../build/run-raster.js';
+test('a raster on port 2 alone is read, as Contour lines reads it',async()=>{
+  const node={id:'s',type:'sample_raster',x:0,y:0,params:{...params,rasterCount:2}};
+  const workflow={nodes:[node],edges:[{id:'e1',from:'p',to:'s',port:'points'},{id:'e2',from:'g2',to:'s',port:'raster_2'}]};
+  const receipts=[];
+  const out=await runSampleRaster({inputs:{points:layer([at(10.5,19.5,'a')]),raster_2:grid},node,receipts,runId:'r',workflow});
+  assert.equal(out.features[0].properties.elevation_m,5);
+});

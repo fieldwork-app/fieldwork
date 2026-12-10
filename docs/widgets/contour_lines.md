@@ -20,7 +20,9 @@ nothing is replaced. Every raster is traced at the same levels, taken over the r
 line at 2 m means 2 m on each. The result says how many rasters were traced.
 
 **Levels from a table.** Connect a table to **Levels** and each distinct number in one of its columns is a level, such
-as a height worked out by an earlier step. The table's levels are used in place of the interval.
+as a height worked out by an earlier step. With no column chosen, it reads the table's value column, or its only
+column of numbers; where there are several, choose one in **Configure…**. The table's levels are used in place of the
+interval.
 
 ## How to use it
 

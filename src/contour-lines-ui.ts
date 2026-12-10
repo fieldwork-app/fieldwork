@@ -5,7 +5,7 @@ import type {WorkflowNode} from './types.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {openConfigDialog} from './config-dialog.js';
 import type {ContourShape} from './contour-lines.js';
-import {levelColumnsOf} from './contour-levels.js';
+import {levelColumnFor,levelColumnsOf} from './contour-levels.js';
 
 type Params=WorkflowNode<'contour_lines'>['params'];
 
@@ -25,9 +25,11 @@ export function parseLevels(text:string):number[]|null{
 }
 
 /** What the step will do, in one sentence. */
-export function contourSettingsSentence(p:Params,table?:string):string{
-  const fromTable=!!table&&!!p.levelColumn?.trim();
-  const levels=table&&!fromTable?`At each level in the value column of ${table}`:fromTable?`At each level in "${p.levelColumn!.trim()}" of ${table}`:p.levels?.length?`At the levels ${p.levels.join(', ')}`:`Every ${p.interval} from ${p.base}`;
+export function contourSettingsSentence(p:Params,table?:string,column?:string):string{
+  // THE COLUMN THE RUN WILL READ (PR #41's review): the one chosen, or the one `levelColumnFor` finds, passed as `column`;
+  // "the value column" was said of a wide table, whose value field is no column of it.
+  const reads=p.levelColumn?.trim()||column?.trim();
+  const levels=table&&!reads?`At each level in a column of ${table}, to be chosen in Configure…`:table?`At each level in "${reads}" of ${table}`:p.levels?.length?`At the levels ${p.levels.join(', ')}`:`Every ${p.interval} from ${p.base}`;
   const major=!table&&!p.levels?.length&&p.majorEvery>0?`, every ${p.majorEvery}${p.majorEvery===2?'nd':p.majorEvery===3?'rd':'th'} a major line labelled with its height`:'';
   const shape=p.shape==='traced'?'drawn as traced':p.shape==='simplified'?`simplified to within ${p.toleranceM} m`:`smoothed, then simplified to within ${p.toleranceM} m`;
   return `${levels}, in the raster's own unit${major}; lines ${shape}.`;
@@ -54,9 +56,12 @@ function openContourConfig(kit:StepKit,node:WorkflowNode<'contour_lines'>){
           +columns.map(c=>`<option value="${esc(c)}" ${c===draft.levelColumn?'selected':''}>${esc(c)}</option>`).join('')+'</select>'
           :`<input id="contour-level-column" value="${esc(draft.levelColumn)}" placeholder="The column's name, as the table spells it">`
             +`<small>Run the workflow to choose from the table's columns of numbers.</small>`)+'</div>':'';
-      if(table)return {settings:fromTable+shapeFields(esc,draft),
-        preview:`<p>${esc(draft.levelColumn.trim()?contourSettingsSentence(applied(p,draft),table)
-          :`At each level in the value column of ${table}, until a column is chosen here.`)}</p>`};
+      if(table){
+        const settings=fromTable+shapeFields(esc,draft),column=held?levelColumnFor(held,draft.levelColumn):draft.levelColumn.trim()||undefined;
+        // THE TOLERANCE CHECKED HERE TOO (PR #41's review): this branch returned before it, so a negative one was applied.
+        if(draft.shape!=='traced'&&!(Number(draft.toleranceM)>=0))return {settings,message:{tone:'warning',text:'The tolerance must be 0 or more metres.'},blocked:true};
+        return {settings,preview:`<p>${esc(contourSettingsSentence(applied(p,draft),table,column))}</p>`};
+      }
       const settings=`<div class="field"><label class="field-label" for="contour-interval">Interval, in the raster's unit</label>`
         +`<input id="contour-interval" type="number" min="0" step="any" value="${esc(draft.interval)}"></div>`
         +`<div class="field"><label class="field-label" for="contour-base">Starting from</label>`
@@ -106,7 +111,7 @@ export const contourInspector:OwnInspector<'contour_lines'>={
   markup:(n,kit)=>{const k=kit as StepKit,p=n.params,why=k.unfinished(n.id),ran=k.method(n.id);
     return kit.section('Label',kit.name('contour-label',p.label||'Contour lines'))
       +kit.section('Inputs',kit.inputs(n,{raster:'A raster, such as an elevation model',levels:'A table whose column gives the levels (optional)'}))
-      +kit.section('Settings',`<p class="standard-sentence">${kit.esc(contourSettingsSentence(p,levelTableName(k,n.id)))}</p>`+configure)
+      +kit.section('Settings',`<p class="standard-sentence">${kit.esc(contourSettingsSentence(p,levelTableName(k,n.id),((t)=>t?levelColumnFor(t,p.levelColumn):undefined)(k.tableOn(n.id,'levels'))))}</p>`+configure)
       +kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">`
         +`${kit.esc(why?`The last run could not compute this step: ${why}`:ran??'Not run yet.')}</p>`);},
   wire:(n,kit,root)=>{root.querySelector('#configure-step')?.addEventListener('click',()=>{
