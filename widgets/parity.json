@@ -713,10 +713,10 @@
     },
     {
       "widget": "urn:fieldwork:widget:sample_raster",
-      "coversRelease": "0.10.1",
+      "coversRelease": "0.12.1",
       "check": "42-sea-level-heights",
       "result": "content/results/check-42-sea-level-heights.json",
-      "sha256": "99c615cf2163ed781c3c29aae83d52fb1a18750291d80f84df5a43236e176cde",
+      "sha256": "21f09db0fefe68efe0bb21fa974b1350b99850df99b67490a05d602973b689ab",
       "external": [
         "rasterio 1.5.2 (GDAL 3.12.2)",
         "scipy 1.18.1",
@@ -724,8 +724,8 @@
       ],
       "criterion": "EGM2008 and DTU25MSS at each AR6 site within 1e-9 m of SciPy's bilinear value over the nodes; each facility's ground exactly rasterio's cell, its nearest site the haversine minimum; every height within 1e-9 m of the declared arithmetic; every level equal, and the count of Reaches",
       "outcome": "agrees",
-      "measured": "Manila, the sea-level example's third workflow: EGM2008 and DTU25MSS at the AR6 site (bilinear, 43.0423 and 43.9426 m) within 1e-9 m of SciPy, 7 sites outside the window with no value on either side; 194 facilities, each ground height exactly rasterio's DeltaDTM cell, each nearest site the same, every height within 1e-9 m; 16 of 194 Reaches on both sides, none within 1 mm of the line. Agrees in CPython and in the browser kernel.",
-      "ranAt": "2026-11-26T13:42:18+00:00",
+      "measured": "Manila, the sea-level example's third workflow: EGM2008 and DTU25MSS at the AR6 site (bilinear, at PSMSL's position, 43.0092 and 43.9368 m) within 1e-9 m of SciPy, 7 sites outside the window with no value on either side; 194 facilities, each ground height exactly rasterio's DeltaDTM cell, each nearest site the same, every height within 1e-9 m with the shift the fixture declares, 0.02935 m; 16 of 194 Reaches on both sides, none within 1 mm of the line. Agrees in CPython; the browser kernel was not rerun at this release.",
+      "ranAt": "2026-12-10T14:48:50+00:00",
       "notEstablished": [
         "That a facility below the projected level will flood: no tide, surge, defence or drainage, and DeltaDTM is least certain at the coast.",
         "That the EGM2008 cut is PROJ's whole grid; its value at the gauge is checked against pyproj in Fieldwork's tests.",
