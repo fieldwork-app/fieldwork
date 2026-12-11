@@ -2,7 +2,7 @@
 
 _Created 2026-12-09 · Updated 2026-12-10_
 
-**Status:** asked; answered 2026-12-09; the smaller step first (question 6) built for all four table steps, 2026-12-10; the SQL step's admission review written 2026-12-10, and the step built the same day as Query tables with SQL 0.1.0, with the visual builder in its dialog; the DuckDB check and a worked example remain. Written before anything is built. The practitioner, 2026-12-09: *"Is it possible to actually produce
+**Status:** asked; answered 2026-12-09; the smaller step first (question 6) built for all four table steps, 2026-12-10; the SQL step's admission review written 2026-12-10, and the step built the same day as Query tables with SQL 0.1.0, with the visual builder in its dialog; the worked example added 2026-12-11 (the sea-level example's sixth workflow); the DuckDB check remains. Written before anything is built. The practitioner, 2026-12-09: *"Is it possible to actually produce
 a table from another by SQL query?"*, then, told what it would meet: *"Yes as an experiment"*.
 
 ## The question
@@ -359,6 +359,34 @@ compared as text, a ratio within groups not summed, a join always inner, an empt
 writes, the rows previewed, a query changed by hand kept until the form's is asked for, and the form as it was left
 when the dialog opens again; and an axe scan of the dialog with the form filled, WCAG 2 A and AA in the light theme,
 with no violations. The scan of every dialog opens this one before any run, when the form is not shown.
+
+## The worked example, 2026-12-11 (D10)
+
+The practitioner: *"For SQL, we can just add a workflow to an existing worked example"*, then *"It would be good to demo
+two table inputs to SQL widget"*. Chosen from three proposed (sea level, syndromic surveillance, Brazil dengue): the
+sea-level example's sixth workflow, [example-2026-sea-level-rise-philippines](https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines)
+at 1ddd9f9, *How much faster does the sea rise at Manila than at Surigao, and does AR6 say the same?*
+
+| Step | Reads | What no other step does |
+| --- | --- | --- |
+| Manila against Surigao | the PSMSL annual means, one table | joins the table with itself: each year's Manila and Surigao rows side by side, each gauge less its own mean over the 15 years both recorded |
+| The gauges against AR6 | the annual means and the AR6 projections, two tables | a straight-line rate from the records (10.86 mm a year, 1988–2014) beside AR6's land motion from the projections (5.79 mm a year), in one query |
+
+**Validation, 2026-12-11.** Both queries run through `queryTables` on the example's rows give 15 years and 10.86 and
+5.79; a Python calculation on the source files gives the same numbers. The example's manual, performed from an empty
+canvas (tests/sea-level-from-scratch.browser.mjs), passes on Chromium with all six workflows. **D9, effort:** the
+fourth workflow takes nine steps (four Select rows, three Relate, a ruleset, a table) for one subtraction across
+years; the first query here does a comparable join in one step. Not a before-and-after on the same question, so not
+the measurement D9 asks for.
+
+**Found while building it.** The project file held PSMSL's 556 rows, though its README said PSMSL's terms allow no
+copy. PSMSL states no licence and asks only to be cited (read 2026-12-11), so with nothing that allows a copy the rows
+were taken out and the README corrected: opened from the project, workflows 4 to 6 name the eight files to download
+and choose. Two defects came with it, both fixed with tests that failed first (Tabular data 0.29.1): several PSMSL
+files chosen together were recorded under a zip's name no file has and the digest of nothing; and a table whose rows
+are not kept said only "Import a table before running."
+
+**Not established:** the DuckDB check; that trainees can read a query of this length; why the gauges and AR6 differ.
 
 ## How it would be checked
 

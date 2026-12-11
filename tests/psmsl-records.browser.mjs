@@ -35,6 +35,9 @@ test('one gauge’s annual means: a row per year, the year with no value kept an
   const data=await keep(page,id,'psmsl_id, year');
   expect(data.rows.length).toBe(5);expect(data.missingValueCount).toBe(1);
   expect(data.rows.find(r=>r.key.year==='2013').value).toBe(7600);
+  // THE FILE'S DIGEST is of its bytes (2026-12-11): it was of the empty text a PSMSL file leaves unread as CSV.
+  const {createHash}=await import('node:crypto');
+  expect(data.source.sha256).toBe(createHash('sha256').update(Buffer.from(ANNUAL)).digest('hex'));
 });
 
 test('PSMSL’s bundle: every station named from its list; a zip of anything else is refused by name',async({page})=>{
@@ -58,4 +61,12 @@ test('several stations’ files chosen together are one table; another kind of f
   await expect(page.locator('#table-workbook')).toContainText('PSMSL annual means: 2 stations, 6 years');
   const data=await keep(page,id,'psmsl_id, year');
   expect(data.rows.length).toBe(6);
+  // WHERE THEY WERE READ FROM (2026-12-11): the files as chosen, and a digest of what they hold. It was a zip's name no
+  // file has, psmsl-145-1708.zip, and the digest of nothing, e3b0c442…, so a project could not say which files to choose
+  // again once its rows were not kept.
+  const EMPTY='e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+  expect(data.source.filename).toBe('145.rlrdata, 1708.rlrdata');
+  expect(data.source.bytes).toBe(Buffer.byteLength(ANNUAL)+Buffer.byteLength(' 1993;  7014;N;000\n'));
+  expect(data.source.sha256).toMatch(/^[0-9a-f]{64}$/);
+  expect(data.source.sha256).not.toBe(EMPTY);
 });

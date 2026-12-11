@@ -890,16 +890,16 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.29.0",
-   "released": "2026-12-10",
+   "version": "0.29.1",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "added",
-     "description": "A tide gauge's record from PSMSL, read under Your file: one station's annual or monthly .rlrdata, several stations' files chosen together, or the whole set (rlr_annual.zip, rlr_monthly.zip), as a table of one row per station and year or month, the file's flags kept as written and a year with no value kept as an empty row (the practitioner, 2026-12-10: \"let's build the tide gauge data reader so we can download them as tables\", and \"No years in a tide gauge is itself a finding\"). PSMSL lets no web page read its files, and states no terms for copies, so the file is the practitioner's download. The Tide gauges tab says where the records are."
+     "kind": "fixed",
+     "description": "Several PSMSL files chosen together are recorded as the files chosen, such as 145.rlrdata, 1708.rlrdata, with their bytes and a digest of what they hold. They were recorded under the name of a zip no file has, and the digest of nothing; a single PSMSL file's digest was of nothing too."
     },
     {
      "kind": "fixed",
-     "description": "A PSMSL monthly line with its days-missing field blank reads that cell as empty, not 0. Several stations' files chosen together are refused, naming the file, where one is not named by its station's number, such as a second download's 145 (1).rlrdata, which was taken and then skipped, unsaid (PR #42 review)."
+     "description": "A table whose rows are not kept in the project, only where they were read from, says so when run and names the file or files to choose again in Configure…. It said only \"Import a table before running.\""
     }
    ],
    "breaking": false,

@@ -738,7 +738,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         Select rows and Total within groups; for Relate a column and Append rows 2026-12-10 (0.20.0, 0.9.0); the SQL
         step, Query tables with SQL 0.1.0, built 2026-12-10 after its admission review, its name awaiting review, with
         the visual builder in its dialog. Left: the DuckDB lab check and a worked example that uses it. **The example
-        (the practitioner, 2026-12-11):** *"For SQL, we can just add a workflow to an existing worked example."*
+        (the practitioner, 2026-12-11):** *"For SQL, we can just add a workflow to an existing worked example."* **Done
+        2026-12-11** in 0.226: the sea-level example's sixth workflow, two SQL steps, one reading two tables (pinned at
+        1ddd9f9). The example's PSMSL rows taken out, PSMSL stating no licence. Left: the DuckDB lab check.
      3. **Drug resistance, HIV and TB**, from Gemini's research note
         (docs/research/drug-resistance-mutations-resources-2026-12-09.md), and the genomic epidemiology worked example
         (item 10) on the same ground: HIV and TB chosen by the practitioner. **Sources checked 2026-12-09**

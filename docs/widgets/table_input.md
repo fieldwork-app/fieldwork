@@ -282,6 +282,11 @@ It does not choose between rows that disagree. The table stays as read until a l
 
 ## History
 
+### 2026-12-11 · Where PSMSL's files were read from, and rows not kept (0.29.1)
+
+Several PSMSL files chosen together are recorded by their own names, with a digest of what they hold. A table whose
+rows are not kept in the project, only where they were read from, names the files to choose again when it is run.
+
 ### 2026-12-10 · A tide gauge's record from PSMSL (0.29.0)
 
 Reads PSMSL's annual and monthly means, one station's file or the whole set, as a table under Your file; a year with

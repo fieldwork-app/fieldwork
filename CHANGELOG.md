@@ -8,6 +8,13 @@ shown in a local build is not a claim that it has been published.
 - **A street network's largest part is the one with the most junctions.** The share of the street length in the
   largest connected part, in Street network's Inspector, is now the share of the part with the most junctions, as
   OSMnx keeps it; it was the part with the longest streets, which could be another part (Street network 0.18.1).
+- **Query tables with SQL in a worked example.** The sea-level example's sixth workflow asks how much faster the sea
+  rises at Manila than at Surigao: one query joins the tide-gauge records with themselves, year by year; another reads
+  the records and the AR6 projections together, 10.86 mm a year from the gauges against 5.79 from AR6's land motion.
+- **A table whose rows are not kept says which files to choose.** The sea-level example no longer keeps PSMSL's
+  records, which PSMSL gives no licence to copy; opened from its project, a workflow that reads them names the eight
+  files to download and choose. Several PSMSL files chosen together are now recorded by their own names, with a digest
+  of what they hold, not a zip's name and the digest of nothing (Tabular data 0.29.1).
 
 ## 0.225.0
 

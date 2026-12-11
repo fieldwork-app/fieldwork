@@ -18,8 +18,8 @@ asset shows up.
 
 | Reach | Widgets |
 | --- | --- |
-| Used by no workflow | **15** |
-| Used by exactly one | 8 |
+| Used by no workflow | **14** |
+| Used by exactly one | 9 |
 | Used by two or more | **39** |
 
 `isochrone` and `compute_walking_catchment` are a special case the practitioner ruled on
@@ -37,7 +37,6 @@ fixed — see experiment 64.
 - `one_row_per_value`
 - `point_grid`
 - `pool_estimates`
-- `query_tables`
 - `reachable_corridor`
 - `reachable_nodes`
 - `snap_to_network`
@@ -54,6 +53,7 @@ Each of these has one workflow's worth of evidence. If that example changes, it 
 | `spatial_autocorrelation` | brazil-dengue-rj-2024 |
 | `space_time_scan` | hagelloch-cluster |
 | `clip_raster` | sea-level-rise-philippines |
+| `query_tables` | sea-level-rise-philippines |
 | `summarize_hull` | snow-extent |
 | `aggregate_points_to_h3_cell` | snow-geoprivacy |
 | `donut_geomask` | snow-geoprivacy |
@@ -119,7 +119,7 @@ rows above `case_series` are the ones that have genuinely done both.
 | Example | Widgets it is the sole user of |
 | --- | --- |
 | snow-geoprivacy | **3** — `aggregate_points_to_h3_cell`, `donut_geomask`, `mean_center` |
-| sea-level-rise-philippines | **1** — `clip_raster` |
+| sea-level-rise-philippines | **2** — `clip_raster`, `query_tables` |
 | hagelloch-cluster | **1** — `space_time_scan` |
 | brazil-dengue-rj-2024 | **1** — `spatial_autocorrelation` |
 | snow-extent | **1** — `summarize_hull` |
@@ -277,7 +277,7 @@ be read, selected and named inside the application, and claim B would hold for t
 - `urn:fieldwork:example:brazil-dengue-rj-2024` declares 18 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:workflows-rulesets` declares 7 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:sierra-leone-measles` declares 13 node types. Its inputs are files in its own repository.
-- `urn:fieldwork:example:sea-level-rise-philippines` declares 14 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:sea-level-rise-philippines` declares 15 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:mers-korea-2015` declares 12 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:population-models-census` declares 13 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:syndromic-surveillance-2026` declares 7 node types. Its inputs are files in its own repository.
@@ -295,7 +295,7 @@ doing: that is a decision with a cost, and this file measures.
 
 **R1. Every data-carrying node names its source.** Closed 2026-12-07 (0.220): no shipped example holds a node that carries data and names no origin. tests/examples-name-their-sources.test.mjs fails if one does.
 
-**R2. Ask D11 of the 11 widgets no workflow reaches.** `buffer_point`, `clip_points_to_area`, `fill_interior_gaps`, `map_terms_to_vocabulary`, `measure_area`, `one_row_per_value`, `point_grid`, `pool_estimates`, `query_tables`, `summarize_combined_area`, `travel_over_ground`. Not a retirement list: D11 asks whether a residual function remains that nothing else performs, and a widget may be unreached because no example poses its problem. The answer is per widget and this audit does not have it.
+**R2. Ask D11 of the 10 widgets no workflow reaches.** `buffer_point`, `clip_points_to_area`, `fill_interior_gaps`, `map_terms_to_vocabulary`, `measure_area`, `one_row_per_value`, `point_grid`, `pool_estimates`, `summarize_combined_area`, `travel_over_ground`. Not a retirement list: D11 asks whether a residual function remains that nothing else performs, and a widget may be unreached because no example poses its problem. The answer is per widget and this audit does not have it.
 
 **R3. Settle what a monolith and its decomposition owe each other.** Use propagates from a composition to its members and not from an equivalent monolith, so 4 widgets read as unreached while a workflow performs their work. It is a question about the admission criteria rather than about those widgets, and the count is deliberately left as it is until it is answered.
 
