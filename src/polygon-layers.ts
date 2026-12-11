@@ -41,7 +41,10 @@ export function collectPolygonLayers(layers:Polygons[],names:string[]=[]):Polygo
     ...present.flatMap(l=>l.notes??[]).filter((n,i,a)=>a.indexOf(n)===i)];
   // WHAT THE SHADE IS, where every layer says the same: four sources' "% within source" are one quantity.
   const valueNames=[...new Set(present.map(l=>l.valueName?.trim()).filter(Boolean))];
+  // THE COLOURS, where every layer asks for the same ones (2026-12-10): bands below a sea level ask for blues.
+  const ramps=[...new Set(present.map(l=>l.ramp))];
   return {features,sites:present.flatMap(l=>l.sites??[]),method:[...new Set(present.map(l=>l.method).filter(Boolean))].join('; '),
     ...(valueNames.length===1&&present.every(l=>l.valueName?.trim())?{valueName:valueNames[0]}:{}),
+    ...(ramps.length===1&&ramps[0]?{ramp:ramps[0]}:{}),
     crs:[...crs][0],notes,...(present[0]!.siteSourceNodeId?{siteSourceNodeId:present[0]!.siteSourceNodeId}:{})};
 }

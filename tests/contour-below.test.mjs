@@ -81,3 +81,36 @@ test('a level with nothing below it is said, not dropped silently; yields is che
   const w=blankWorkflow();w.nodes.push(contourNode({yields:'above'}));
   assert.throws(()=>validateWorkflow(w),/below/);
 });
+
+/** DEPTH IN BANDS (2026-12-10, the practitioner: "When we do contour lines at 2100 level can we shade what's below the 2100
+ *  level in shades of blue?", and "Depth, in bands"): with a band step, each level also gives the area at least one
+ *  step below it, two, and so on while any ground is that low. Each band's value is its depth below the level, so a Map
+ *  shades it like any value; the layer asks for blues, which a ramp chosen in the Map replaces. */
+test('bands below a level: nested areas, each with its depth below the level, deepest last, in blues',async()=>{
+  // A bowl: 10 at the rim, 6, 3 and 0 inward.
+  const bowl=[[10,10,10,10,10,10,10],[10,6,6,6,6,6,10],[10,6,3,3,3,6,10],[10,6,3,0,3,6,10],[10,6,3,3,3,6,10],[10,6,6,6,6,6,10],[10,10,10,10,10,10,10]];
+  const n=contourNode({levels:[8],bandStep:2});
+  const c={...runCtx(n),inputs:{raster:rasterOf(bowl)}};
+  const out=await runContourLines(c);
+  // 8, 6, 4 and 2 have ground below them; 0 does not (a cell at the level is not below it).
+  assert.deepEqual(out.features.map(f=>f.value),[0,2,4,6]);
+  assert.deepEqual(out.features.map(f=>f.properties.depth),[0,2,4,6]);
+  assert.deepEqual(out.features.map(f=>f.properties.level),[8,8,8,8]);
+  assert.deepEqual(out.features.map(f=>f.properties.below),[8,6,4,2]);
+  assert.match(out.features[0].name,/^Below 8/);assert.match(out.features[3].name,/^At least 6 below 8/);
+  // Each band inside the one before it.
+  for(let i=1;i<4;i++)assert.ok(out.features[i].areaSquareMetres<out.features[i-1].areaSquareMetres);
+  assert.equal(out.ramp,'Blues');assert.match(out.valueName,/below the level/i);
+  assert.match(c.receipts[0].method,/bands? every 2/i);
+});
+test('without a band step, one area per level and no value, as before; a band step is checked',async()=>{
+  const out=await runContourLines(runCtx(contourNode()));
+  assert.equal(out.features.length,1);assert.equal(out.features[0].value,undefined);assert.equal(out.ramp,undefined);
+  for(const bad of [0,-1,Number.NaN,'2']){const w=blankWorkflow();w.nodes.push(contourNode({bandStep:bad}));
+    assert.throws(()=>validateWorkflow(w),/band/i,String(bad));}
+});
+test('blues are among the colours a value may be shaded in',async()=>{
+  const {SEQUENTIAL_RAMPS,isSequentialRamp}=await import('../build/presentation.js');
+  assert.deepEqual(SEQUENTIAL_RAMPS.Blues,['#eff3ff','#bdd7e7','#6baed6','#3182bd','#08519c']);
+  assert.ok(isSequentialRamp('Blues'));
+});

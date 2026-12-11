@@ -229,7 +229,7 @@ export function openMapConfig(nodeId:string){
         if(value)next[key]=value;else delete next[key];
         if(Object.keys(next).length)draft.rasterShading=next as NonNullable<Draft['rasterShading']>;else delete draft.rasterShading;};
       on('#map-borders',el=>{const v=el.value;if(v==='very-thin'||v==='medium'||v==='thick')draft.areaBorders=v;else delete draft.areaBorders;});
-      on('#polygon-ramp',el=>{const v=el.value;if(v==='YlOrRd'||v==='viridis')draft.polygonRamp=v;else delete draft.polygonRamp;});
+      on('#polygon-ramp',el=>{const v=el.value;if(v==='YlOrRd'||v==='viridis'||v==='Blues')draft.polygonRamp=v;else delete draft.polygonRamp;});
       on('#polygon-shading',el=>{const v=el.value;if(v==='each'||v==='plain')draft.shadeFeatures=v;else delete draft.shadeFeatures;});
       on('#line-arrows',el=>{const v=el.value;if(v==='all'||v==='none')draft.lineArrows=v;else delete draft.lineArrows;});
       on('#raster-show',el=>shade('show',el.value));on('#raster-ramp',el=>shade('ramp',el.value));on('#raster-classes',el=>shade('classes',el.value));on('#raster-relief',el=>shade('relief',el.value));
@@ -371,7 +371,8 @@ function mapPolygonSection(n:WorkflowNode<'map_output'>):string{
     // THE COLOURS A VALUE IS SHADED IN (2026-12-09): the practitioner, on the Brazil example's ground temperature, *"does
     // not offer options for color hue for example YlOrRd"*. The rasters' two, with YlGnBu kept as the default.
     +'<div class="field"><label class="field-label" for="polygon-ramp">Colours for a value</label><select id="polygon-ramp">'
-    +([['','Yellow to blue (YlGnBu)'],['YlOrRd','Yellow to red (YlOrRd)'],['viridis','Viridis']] as [string,string][])
+    // BLUES (2026-12-10), for water and depth. Left at the first, a layer that asks for its own colours keeps them.
+    +([['','Yellow to blue (YlGnBu), or the layer\u2019s own'],['YlOrRd','Yellow to red (YlOrRd)'],['viridis','Viridis'],['Blues','Blues']] as [string,string][])
       .map(([v,t])=>`<option value="${v}" ${(n.params.polygonRamp??'')===v?'selected':''}>${t}</option>`).join('')
     +'</select></div>';
 }

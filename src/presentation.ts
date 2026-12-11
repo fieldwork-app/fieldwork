@@ -84,7 +84,10 @@ export const ORDERED_PALETTE=['#ffffcc','#a1dab4','#41b6c4','#2c7fb8','#253494']
  *  dark to yellow, as the rasters draw it. YlGnBu stays the default, so a map nobody configured is unchanged. */
 export const SEQUENTIAL_RAMPS={YlGnBu:ORDERED_PALETTE,
   YlOrRd:['#ffffb2','#fecc5c','#fd8d3c','#f03b20','#bd0026'],
-  viridis:['#440154','#3b528b','#21918c','#5ec962','#fde725']} as const;
+  viridis:['#440154','#3b528b','#21918c','#5ec962','#fde725'],
+  /** ColorBrewer's 5-class Blues (2026-12-10), for water and depth: the practitioner, of the ground below the 2100 sea
+   *  level, *"can we shade what's below the 2100 level in shades of blue?"* */
+  Blues:['#eff3ff','#bdd7e7','#6baed6','#3182bd','#08519c']} as const;
 export type SequentialRamp=keyof typeof SEQUENTIAL_RAMPS;
 /** HOW A LAYER ASKS TO BE SHADED: the Map's ramp for a value, and the colours a step states for its classes. */
 export interface ShadingStyle {ramp?:SequentialRamp; categoryColours?:Readonly<Record<string,string>>}

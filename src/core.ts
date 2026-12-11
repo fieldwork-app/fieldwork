@@ -1126,6 +1126,8 @@ export function validateWorkflow(raw:unknown):Workflow {
     if(n.type==='clip_raster'&&n.params.cutline!==undefined){if(!n.params.cutline||!['bbox','polygon'].includes(n.params.cutline.selectionMode))throw new Error('Invalid clip boundary settings.');validateDrawnGeometry(n.params.cutline.geometry);}
     if(n.type==='contour_lines'&&n.params.yields!==undefined&&n.params.yields!=='below')
       throw new Error('Contour lines gives lines, or the area below each level as polygons.');
+    if(n.type==='contour_lines'&&n.params.bandStep!==undefined&&!(typeof n.params.bandStep==='number'&&Number.isFinite(n.params.bandStep)&&n.params.bandStep>0))
+      throw new Error('Contour lines’ bands below each level are a step of more than 0, in the raster’s unit.');
     if(n.type==='clip_raster'&&n.params.below!==undefined){const b=n.params.below as {level?:unknown;levelColumn?:unknown};
       if(typeof b!=='object'||b===null||(b.level!==undefined&&!(typeof b.level==='number'&&Number.isFinite(b.level)))||(b.levelColumn!==undefined&&typeof b.levelColumn!=='string'))
         throw new Error('Clip raster keeps the cells below a level: a number, or a column of the table of levels.');}

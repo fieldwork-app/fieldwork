@@ -1,6 +1,6 @@
 # 252 · Street network work in the kernel, held by what the network is
 
-_Created 2026-12-11 · Updated 2026-12-11_
+_Created 2026-12-10 · Updated 2026-12-10_
 
 **Status:** tried 2026-12-10: built and tested in Chromium. Written before anything was built; the result is under
 **What was built** below. The practitioner, 2026-12-10: *"Can't we run the

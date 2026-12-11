@@ -5,6 +5,10 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.225.0 — In development
 
+- **The ground below a sea level, in bands of depth.** Contour lines' area below each level can now be given again
+  for every step deeper, set in **Configure…** as **Bands below each level, every**: at 0.5 m, the ground at least
+  0.5 m below, at least 1 m below, and so on. Map shades the bands in blues, darker for deeper, and keys them by depth
+  below the level; blues can also be chosen for any polygon layer's value (Contour lines 0.4.0, Map 0.62.0).
 - **Street networks run faster, and faster again the second time.** Finding a network's connected parts and counting
   its junctions and dead ends now happen in Fieldwork's compiled kernel, and a network is checked and prepared once
   for what it holds, not again on every run. On the DRC street-networks example's Uganda journeys a first run takes

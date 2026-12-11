@@ -35,11 +35,15 @@ export function contourSettingsSentence(p:Params,table?:string,column?:string):s
   const major=!table&&!p.levels?.length&&p.majorEvery>0?`, every ${p.majorEvery}${p.majorEvery===2?'nd':p.majorEvery===3?'rd':'th'} a major line labelled with its height`:'';
   const shape=p.shape==='traced'?'drawn as traced':p.shape==='simplified'?`simplified to within ${p.toleranceM} m`:`smoothed, then simplified to within ${p.toleranceM} m`;
   // THE AREA BELOW EACH LEVEL (2026-12-10): polygons, drawn as traced.
-  if(p.yields==='below')return `The area below each level, as polygons: ${levels.charAt(0).toLowerCase()+levels.slice(1)}, in the raster's own unit; drawn as traced.`;
+  if(p.yields==='below')return `The area below each level, as polygons: ${levels.charAt(0).toLowerCase()+levels.slice(1)}, in the raster's own unit; drawn as traced`
+    // DEPTH IN BANDS (2026-12-10).
+    +(p.bandStep?`, with bands every ${p.bandStep} below each level, shaded by depth.`:'.');
   return `${levels}, in the raster's own unit${major}; lines ${shape}.`;
 }
 
-type Draft={interval:string;base:string;levels:string;majorEvery:number;shape:ContourShape;toleranceM:string;levelColumn:string;yields:'lines'|'below'};
+const BAND_WARNING='Bands below each level are a step greater than 0, or empty for one area per level.';
+const badBand=(d:Draft)=>d.yields==='below'&&d.bandStep.trim()!==''&&!(Number(d.bandStep)>0);
+type Draft={interval:string;base:string;levels:string;majorEvery:number;shape:ContourShape;toleranceM:string;levelColumn:string;yields:'lines'|'below';bandStep:string};
 
 /** The step feeding the levels port, by name, where one is connected. */
 function levelTableName(kit:StepKit,nodeId:string):string|undefined{
@@ -61,7 +65,7 @@ function openContourConfig(kit:StepKit,node:WorkflowNode<'contour_lines'>){
   const dropped=(d:Draft)=>{const w=kit.workflow();return unfitting(w,node,d.yields).map(e=>{const to=w.nodes.find(x=>x.id===e.to);
     return `\u201c${to?.params.label||(to?kit.title(to.type):e.to)}\u201d`;});};
   openConfigDialog<Draft>({id:'contour-dialog',widget:kit.title('contour_lines'),step:p.label||kit.title('contour_lines'),
-    draft:{interval:String(p.interval),base:String(p.base),levels:(p.levels??[]).join(', '),majorEvery:p.majorEvery,shape:p.shape,toleranceM:String(p.toleranceM),levelColumn:p.levelColumn??'',yields:p.yields==='below'?'below':'lines'},
+    draft:{interval:String(p.interval),base:String(p.base),levels:(p.levels??[]).join(', '),majorEvery:p.majorEvery,shape:p.shape,toleranceM:String(p.toleranceM),levelColumn:p.levelColumn??'',yields:p.yields==='below'?'below':'lines',bandStep:p.bandStep?String(p.bandStep):''},
     sections:draft=>{
       const typed=parseLevels(draft.levels);
       // A TABLE ON LEVELS gives them: its column is chosen here, and the interval and typed levels are not used.
@@ -74,6 +78,7 @@ function openContourConfig(kit:StepKit,node:WorkflowNode<'contour_lines'>){
         const settings=yieldsField(esc,draft,dropped(draft))+fromTable+shapeFields(esc,draft),column=held?levelColumnFor(held,draft.levelColumn):draft.levelColumn.trim()||undefined;
         // THE TOLERANCE CHECKED HERE TOO (PR #41's review): this branch returned before it, so a negative one was applied.
         if(draft.yields!=='below'&&draft.shape!=='traced'&&!(Number(draft.toleranceM)>=0))return {settings,message:{tone:'warning',text:'The tolerance must be 0 or more metres.'},blocked:true};
+        if(badBand(draft))return {settings,message:{tone:'warning',text:BAND_WARNING},blocked:true};
         return {settings,preview:`<p>${esc(contourSettingsSentence(applied(p,draft),table,column))}</p>`};
       }
       const settings=yieldsField(esc,draft,dropped(draft))+`<div class="field"><label class="field-label" for="contour-interval">Interval, in the raster's unit</label>`
@@ -89,12 +94,14 @@ function openContourConfig(kit:StepKit,node:WorkflowNode<'contour_lines'>){
       if(!typed.length&&!(Number(draft.interval)>0))return {settings,message:{tone:'warning',text:'Choose an interval greater than 0, or type the levels.'},blocked:true};
       if(!Number.isFinite(Number(draft.base)))return {settings,message:{tone:'warning',text:'Starting from must be a number.'},blocked:true};
       if(draft.yields!=='below'&&draft.shape!=='traced'&&!(Number(draft.toleranceM)>=0))return {settings,message:{tone:'warning',text:'The tolerance must be 0 or more metres.'},blocked:true};
+      if(badBand(draft))return {settings,message:{tone:'warning',text:BAND_WARNING},blocked:true};
       const ran=kit.method(node.id);
       return {settings,preview:`<p>${esc(contourSettingsSentence(applied(p,draft)))}</p>${ran?`<p>The last run: ${esc(ran)}</p>`:'<p>Run the workflow to count the lines.</p>'}`};
     },
     wire:(root,draft,redraw)=>{
       const text=(id:string,key:'interval'|'base'|'levels'|'toleranceM')=>root.querySelector<HTMLInputElement>(`#${id}`)
         ?.addEventListener('change',e=>{draft[key]=(e.target as HTMLInputElement).value;redraw();});
+      root.querySelector<HTMLInputElement>('#contour-band-step')?.addEventListener('change',e=>{draft.bandStep=(e.target as HTMLInputElement).value;redraw();});
       text('contour-interval','interval');text('contour-base','base');text('contour-levels','levels');text('contour-tolerance','toleranceM');
       root.querySelector<HTMLSelectElement>('#contour-major')?.addEventListener('change',e=>{draft.majorEvery=Number((e.target as HTMLSelectElement).value);redraw();});
       root.querySelector<HTMLSelectElement>('#contour-yields')?.addEventListener('change',e=>{draft.yields=(e.target as HTMLSelectElement).value==='below'?'below':'lines';redraw();});
@@ -106,7 +113,8 @@ function openContourConfig(kit:StepKit,node:WorkflowNode<'contour_lines'>){
       Object.assign(t.params,applied(t.params as Params,draft));
       if(!(t.params as Params).levels?.length)delete (t.params as Params).levels;
       if(!(t.params as Params).levelColumn)delete (t.params as Params).levelColumn;
-      if((t.params as Params).yields!=='below')delete (t.params as Params).yields;});},
+      if((t.params as Params).yields!=='below')delete (t.params as Params).yields;
+      if(!(t.params as Params).bandStep)delete (t.params as Params).bandStep;});},
   },esc);
 }
 
@@ -114,7 +122,8 @@ function applied(p:Params,d:Draft):Params{
   const levels=parseLevels(d.levels)??[];
   return {...p,interval:Number(d.interval)||p.interval,base:Number(d.base)||0,...(levels.length?{levels}:{levels:[]}),majorEvery:d.majorEvery,
     shape:d.shape,toleranceM:Number(d.toleranceM)||0,...(d.levelColumn.trim()?{levelColumn:d.levelColumn.trim()}:{levelColumn:''}),
-    ...(d.yields==='below'?{yields:'below' as const}:{yields:undefined})};
+    ...(d.yields==='below'?{yields:'below' as const}:{yields:undefined}),
+    ...(d.yields==='below'&&Number(d.bandStep)>0?{bandStep:Number(d.bandStep)}:{bandStep:undefined})};
 }
 
 /** WHAT IT GIVES (2026-12-10): lines, or the area below each level as polygons. */
@@ -129,7 +138,10 @@ function yieldsField(esc:(s:string)=>string,draft:Draft,dropped:string[]=[]):str
 /** How each line is drawn, and its tolerance: the same whether the levels are set here or come from a table. Polygons
  *  are drawn as traced, so the fields are not shown for them. */
 function shapeFields(esc:(s:string)=>string,draft:Draft):string{
-  if(draft.yields==='below')return '';
+  // DEPTH IN BANDS (2026-12-10, the practitioner: "Depth, in bands"), where it gives the area below.
+  if(draft.yields==='below')return `<div class="field"><label class="field-label" for="contour-band-step">Bands below each level, every</label>`
+    +`<input id="contour-band-step" type="number" min="0" step="any" value="${esc(draft.bandStep)}" placeholder="Empty: one area per level">`
+    +`<small>In the raster's unit, such as 0.5 for every half metre. Each band is the area at least that far below the level, shaded by its depth, in blues unless the Map chooses other colours.</small></div>`;
   return `<div class="field"><label class="field-label" for="contour-shape">How each line is drawn</label><select id="contour-shape">`
     +(Object.keys(SHAPE_WORDS) as ContourShape[]).map(s=>`<option value="${s}" ${s===draft.shape?'selected':''}>${esc(SHAPE_WORDS[s])}</option>`).join('')+'</select></div>'
     +(draft.shape==='traced'?'':`<div class="field"><label class="field-label" for="contour-tolerance">Tolerance, in metres</label>`

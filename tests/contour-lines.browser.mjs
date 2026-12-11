@@ -133,3 +133,34 @@ test('Contour lines gives the area below a level as polygons, drawn on the map, 
     return `${w.nodes.find(n=>n.id==='contours').params.yields??'lines'} ${w.edges.some(e=>e.id==='e7')}`;})).toBe('lines false');
   expect(errors).toEqual([]);
 });
+
+/** DEPTH IN BANDS, IN BLUES (2026-12-10, the practitioner: "can we shade what's below the 2100 level in shades of blue?",
+ *  "Depth, in bands"): a band step set in Configure…, and the map shades each band by its depth in ColorBrewer's Blues,
+ *  darker for deeper, its key naming the depth below the level. The cone's slopes give bands every 100 m below 500. */
+test('bands below a level are drawn in blues, darker for deeper, and keyed by depth',async({page})=>{
+  test.setTimeout(120000);
+  const errors=collectPageErrors(page);
+  const below=flow();
+  Object.assign(below.nodes.find(n=>n.id==='contours').params,{yields:'below',levels:[500],majorEvery:0,shape:'traced',toleranceM:0});
+  below.edges.find(e=>e.id==='e7').port='polygons';
+  await seed(page,below);
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="contours"]').click();
+  await page.locator('#configure-step').click();
+  const dialog=page.locator('#contour-dialog');
+  await dialog.locator('#contour-band-step').fill('-1');await dialog.locator('#contour-band-step').dispatchEvent('change');
+  await expect(dialog).toContainText('Bands below each level are a step greater than 0');
+  await dialog.locator('#contour-band-step').fill('100');await dialog.locator('#contour-band-step').dispatchEvent('change');
+  await expect(dialog).toContainText('with bands every 100 below each level, shaded by depth');
+  await dialog.locator('#config-apply').click();await expect(dialog).toHaveCount(0,{timeout:30000});
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+  await page.locator('[data-view="results"]').click();
+  const fills=await page.locator('#map [data-catchment]').evaluateAll(ps=>ps.map(p=>p.getAttribute('fill')));
+  const blues=['#eff3ff','#bdd7e7','#6baed6','#3182bd','#08519c'];
+  expect(fills.length).toBeGreaterThan(1);
+  for(const f of fills)expect(blues).toContain(f);
+  await expect(page.locator('#map')).toContainText(/Depth below the level/);
+  await expect(page.locator('#map')).toContainText(/At least 100/);
+  expect(errors).toEqual([]);
+});

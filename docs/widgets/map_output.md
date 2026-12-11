@@ -197,8 +197,9 @@ classes, 0, 1, 2 to 5 and 6 to 11, and the key says the tied values were kept in
 about equal numbers of places.
 
 **The colours are chosen in Configure… → Polygons → Colours for a value**: yellow to blue (YlGnBu), yellow to red
-(YlOrRd) or viridis. The lowest class is the lightest, except in viridis, which runs from dark to yellow. The figure,
-its key and the interactive map use the colours chosen.
+(YlOrRd), viridis or blues. The lowest class is the lightest, except in viridis, which runs from dark to yellow. The
+figure, its key and the interactive map use the colours chosen. Left at the first, a layer that asks for its own
+colours keeps them: Contour lines' bands below a level ask for blues.
 
 **The key has its own band under the map**, as tall as it needs, so a basemap never runs under the class labels.
 
@@ -380,6 +381,11 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-10 · Blues for a polygon layer's value (0.62.0)
+
+**Added:** blues in **Configure… → Polygons → Colours for a value**, for water and depth. Left at the first choice, a
+layer that asks for its own colours, such as Contour lines' bands below a level, is shaded in them.
 
 ### 2026-12-10 · The inset where it was picked (0.61.0)
 

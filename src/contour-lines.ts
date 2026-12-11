@@ -147,6 +147,18 @@ export function areaBelow(grid:ContourGrid,level:number):{type:'MultiPolygon';co
   return {type:'MultiPolygon',coordinates:[...polygons.values()]};
 }
 
+/** THE BANDS BELOW A LEVEL (2026-12-10): the level, a step below it, two steps, and so on while any ground is lower,
+ *  the lowest value held. Each is the level less a whole number of steps, rounded to a millionth so 0.1 steps add up. */
+export function bandsBelow(level:number,step:number,lowest:number):{below:number;depth:number}[]{
+  const out:{below:number;depth:number}[]=[];
+  for(let k=0;;k++){
+    const depth=Number((k*step).toFixed(6)),below=Number((level-k*step).toFixed(6));
+    if(k>0&&!(below>lowest))break;
+    out.push({below,depth});
+  }
+  return out;
+}
+
 /** HOW A LINE IS DRAWN, measured before it was chosen (experiment 250, question 2): as traced; simplified by
  *  Douglas-Peucker at a tolerance; or smoothed by one round of Chaikin's corner cutting and then simplified. */
 export type ContourShape='traced'|'simplified'|'smoothed';

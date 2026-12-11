@@ -39,7 +39,7 @@ export function contourSentence(p:WorkflowNode<'contour_lines'>['params'],c:Cont
 /** WHAT THE AREA BELOW EACH LEVEL SAYS IT DID (2026-12-10). */
 export interface BelowCounts {levels:number[]; empty:number[]; features:number; parts:number; areaM2:number}
 export function contourBelowReceipt(node:WorkflowNode<'contour_lines'>,grids:readonly RasterGrid[],c:BelowCounts,unit:string,runId:string,sourceIds:readonly string[],
-  from:ContourSource&{tableId?:string}={}):Receipt{
+  from:ContourSource&{tableId?:string;bandStep?:number}={}):Receipt{
   const activity=`<urn:fieldwork:run:${runId}:contours:${node.id}>`,result=`<urn:fieldwork:run:${runId}:output:${node.id}>`,
     source=sourceIds.map(id=>`<urn:fieldwork:run:${runId}:output:${id}>`).join(', ')+(from.tableId?`, <urn:fieldwork:run:${runId}:output:${from.tableId}>`:'');
   const u=unit?` ${unit}`:'',several=(from.rasters??1)>1,p=node.params;
@@ -47,7 +47,9 @@ export function contourBelowReceipt(node:WorkflowNode<'contour_lines'>,grids:rea
     :p.levels?.length?`${c.levels.join(', ')}${u}`:`every ${p.interval}${u} from ${p.base}${u}`;
   const km2=c.areaM2/1e6;
   const method=`The area below ${levels}: ${c.features.toLocaleString('en')} polygon${c.features===1?'':'s'}${several?` over ${from.rasters} rasters`:''}, `
-    +`${c.parts.toLocaleString('en')} part${c.parts===1?'':'s'}, ${km2<10?+km2.toFixed(3):Math.round(km2).toLocaleString('en')} km² in all.`
+    +`${c.parts.toLocaleString('en')} part${c.parts===1?'':'s'}, ${km2<10?+km2.toFixed(3):Math.round(km2).toLocaleString('en')} km² ${from.bandStep?'below the level':'in all'}.`
+    // DEPTH IN BANDS (2026-12-10): each band lies inside the one above it, so its area is not added to the total.
+    +(from.bandStep?` With it, bands every ${from.bandStep}${u} below each level, each the area at least that far below, drawn inside the one above it and shaded by its depth.`:'')
     +(c.empty.length?` Nothing below ${c.empty.join(', ')}${u}.`:'')
     +` Traced as the lines are, by marching squares between the centres of cells ${cellsSaid(grids.map(g=>g.metadata.resolution))}, each crossing placed by linear interpolation; `
     +`a cell at a level counts as above it. A cell with no value counts as above, so it is a hole and is not filled; the area stops at the raster's outer cells' centres.`;

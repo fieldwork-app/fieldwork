@@ -1557,7 +1557,7 @@
   {
    "id": "urn:fieldwork:widget:map_output",
    "nodeType": "map_output",
-   "currentVersion": "0.61.0",
+   "currentVersion": "0.62.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2043,6 +2043,11 @@
      "version": "0.61.0",
      "path": "widgets/releases/map_output/0.61.0.json",
      "sha256": "3fa970df953f466527b82a155d156199cfedf68b1c3b8a704eefd3b1e3518e82"
+    },
+    {
+     "version": "0.62.0",
+     "path": "widgets/releases/map_output/0.62.0.json",
+     "sha256": "8756e17d7d65da80b80e935c7add1fc9f2a5a6bcdf4ac7aba962d244e69a3c14"
     }
    ]
   },
@@ -4959,7 +4964,7 @@
   {
    "id": "urn:fieldwork:widget:contour_lines",
    "nodeType": "contour_lines",
-   "currentVersion": "0.3.1",
+   "currentVersion": "0.4.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4980,6 +4985,11 @@
      "version": "0.3.1",
      "path": "widgets/releases/contour_lines/0.3.1.json",
      "sha256": "81d8ffd1f57915dca79d8e814b8c7e94bd0db3a03558a31f5e51b8c567961629"
+    },
+    {
+     "version": "0.4.0",
+     "path": "widgets/releases/contour_lines/0.4.0.json",
+     "sha256": "1a39a608f64b7584f4aabbb474ae00e895cb1f04b438ad5e9392bd43bb62a433"
     }
    ]
   },

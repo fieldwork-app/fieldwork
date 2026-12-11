@@ -765,7 +765,10 @@ export interface ParamsByType {
     levelColumn?:string;
     /** THE AREA BELOW EACH LEVEL, AS POLYGONS (2026-12-10, the practitioner: "Why not both extend contour lines and clip
      *  raster?"): the ground below a projected sea level, beside its line. Absent, lines. */
-    yields?:'below'};
+    yields?:'below';
+    /** DEPTH IN BANDS (2026-12-10, the practitioner: "Depth, in bands"): with the area below each level, the area at least
+     *  this many of the raster's units below it, twice as many, and so on while any ground is that low. Absent, one area. */
+    bandStep?:number};
   clip_raster:{label:string;method:'cell-center'|'all-touched';marginPixels?:number;cutline?:{geometry:Boundary;selectionMode:'bbox'|'polygon'|'circle'};
     /** ONLY THE CELLS BELOW A LEVEL (2026-12-10), as well as inside the boundary: the level typed, or read from a column of
      *  the table on `levels`, chosen or found as Contour lines finds its own. A cell at the level is not below it. */
@@ -808,7 +811,7 @@ export interface ParamsByType {
      *  there are any."* Absent is that rule: a hue per feature where the polygons are the subject, a neutral wash where
      *  points are drawn over them. `each` and `plain` say it outright. Shading by a VALUE is not this setting's
      *  business and is never suppressed: a table joined to the study area is data whatever else the map draws. */
-    shadeFeatures?:'each'|'plain'; /** THE COLOURS A VALUE IS SHADED IN on a polygon layer (2026-12-09): absent is YlGnBu. */ polygonRamp?:'YlOrRd'|'viridis'; /** MARK EACH LINE'S DIRECTION with an arrowhead at its end (2026-11-24). A LineString is ordered, so this only shows what the data already states. Absent means lines DRAWN BY HAND are marked and lines read from a file are not; 'all' and 'none' override that. See `marksDirection`. */ lineArrows?:'all'|'none'; /** Study areas left out of this map, by name (2026-11-22): a Polygon layer of study areas keeps them all. */ leftOutAreas?:string[]; section?:import('./notes.js').FigureSection|'none';
+    shadeFeatures?:'each'|'plain'; /** THE COLOURS A VALUE IS SHADED IN on a polygon layer (2026-12-09): absent is YlGnBu. */ polygonRamp?:'YlOrRd'|'viridis'|'Blues'; /** MARK EACH LINE'S DIRECTION with an arrowhead at its end (2026-11-24). A LineString is ordered, so this only shows what the data already states. Absent means lines DRAWN BY HAND are marked and lines read from a file are not; 'all' and 'none' override that. See `marksDirection`. */ lineArrows?:'all'|'none'; /** Study areas left out of this map, by name (2026-11-22): a Polygon layer of study areas keeps them all. */ leftOutAreas?:string[]; section?:import('./notes.js').FigureSection|'none';
     /** An enlarged part, or a locator, on the static figure (Map's manual, History: the inset), its box picked on the interactive map. */
     inset?:import('./map-inset.js').InsetSettings; pointInputCount?:number;
     /** How many polygon layers it takes, as `polygons`, `polygons_2` … (2026-11-13: Collect polygon layers retired). */

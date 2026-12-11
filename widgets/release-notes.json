@@ -422,24 +422,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.61.0",
+   "version": "0.62.0",
    "released": "2026-12-10",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "An inset taken from a view that reached past the map's edge was cut to the map, which moved its centre: a view centred on Manila, the northern edge of what the sea-level map draws, became an inset centred south of it. The view is now kept as it was."
-    },
-    {
-     "kind": "fixed",
-     "description": "A focus inset's circle on the map and its enlarged circle now cover the same ground, and the enlarged circle holds the whole view picked, corners included. The two had been sized by different rules."
-    },
-    {
-     "kind": "fixed",
-     "description": "The inset is drawn over the map's basemap, focus or overview. The tiles had been fetched for the large frame only, so the inset stood on a blank ground."
-    },
-    {
      "kind": "added",
-     "description": "Centre the inset on the study area, in Configure…: an inset centred on the study area's centroid, weighted by area, holding the whole area."
+     "description": "Blues for a polygon layer's value, in Configure… → Polygons → Colours for a value. Left at the first choice, a layer that asks for its own colours, such as Contour lines' bands below a level, is shaded in them."
     }
    ],
    "breaking": false,
@@ -1253,16 +1241,12 @@
    "migrationFrom": []
   },
   "contour_lines": {
-   "version": "0.3.1",
+   "version": "0.4.0",
    "released": "2026-12-10",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A key column the table declares numeric, such as a level the rules computed, is offered as the column of levels; an identifier key is still not."
-    },
-    {
      "kind": "added",
-     "description": "Add another raster, in the Inspector: a raster chosen there is read beside those held, as a drop on the canvas adds one."
+     "description": "Bands below each level, in Configure…: with a step set, the area below each level is given again for every step deeper, each band carrying its depth below the level and named for it. Map shades the bands in blues, darker for deeper, keyed by depth. The step's area counts the ground below each level once."
     }
    ],
    "breaking": false,

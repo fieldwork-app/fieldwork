@@ -193,24 +193,33 @@ export async function runContourLines(ctx:StepContext<'contour_lines'>):Promise<
   const sources=wired.map(port=>workflow.edges.find(e=>e.to===node.id&&e.port===port)!.from);
   // THE AREA BELOW EACH LEVEL, AS POLYGONS (2026-12-10): one feature per level and raster, named by its level.
   if(p.yields==='below'){
-    const {areaBelow,contourLevels}=await import('./contour-lines.js');
+    const {areaBelow,contourLevels,bandsBelow}=await import('./contour-lines.js');
+    const step=p.bandStep;
     const {polygonAreaM2}=await import('./earth.js');
     const {contourBelowReceipt}=await import('./contour-receipt.js');
     const levels=fromColumn?fromColumn.levels:p.levels?.length?[...p.levels].sort((a,b)=>a-b):range?contourLevels(range.min,range.max,p.interval,p.base):[];
     const features:import('./catchments.js').Catchment[]=[],empty:number[]=[];
+    const u=unit?` ${unit}`:'';
     for(const level of levels){let any=false;
       grids.forEach((grid,i)=>{
-        const shape=areaBelow({width:grid.metadata.width,height:grid.metadata.height,origin:grid.metadata.origin,resolution:grid.metadata.resolution,values:grid.values},level);
-        if(!shape.coordinates.length)return;any=true;
         const raster=grids.length>1?nameOf(sources[i]!):undefined;
-        features.push({id:`${grids.length>1?`r${i+1}-`:''}below-${level}`,name:`Below ${level}${unit?` ${unit}`:''}${raster?`, ${raster}`:''}`,
-          geometry:shape,properties:{level,...(raster?{raster}:{})},areaSquareMetres:Number(polygonAreaM2(shape).toFixed(2))});
+        // DEPTH IN BANDS (2026-12-10): the level, then a step below it, and on while any ground of this raster is lower.
+        for(const {below,depth} of step?bandsBelow(level,step,range?.min??level):[{below:level,depth:0}]){
+          const shape=areaBelow({width:grid.metadata.width,height:grid.metadata.height,origin:grid.metadata.origin,resolution:grid.metadata.resolution,values:grid.values},below);
+          if(!shape.coordinates.length)continue;any=true;
+          features.push({id:`${grids.length>1?`r${i+1}-`:''}below-${level}${step?`-d${depth}`:''}`,
+            name:`${depth?`At least ${depth}${u} below ${level}`:`Below ${level}`}${depth?'':u}${raster?`, ${raster}`:''}`,
+            geometry:shape,properties:{level,...(step?{depth,below}:{}),...(raster?{raster}:{})},
+            ...(step?{value:depth}:{}),areaSquareMetres:Number(polygonAreaM2(shape).toFixed(2))});
+        }
       });
       if(!any)empty.push(level);}
     const receipt=contourBelowReceipt(node,grids,{levels,empty,features:features.length,parts:features.reduce((a,f)=>a+(f.geometry.type==='MultiPolygon'?f.geometry.coordinates.length:1),0),
-      areaM2:features.reduce((a,f)=>a+(f.areaSquareMetres??0),0)},unit,runId,sources,{rasters:grids.length,...(fromColumn?{fromColumn,tableId:levelEdge!.from}:{})});
+      areaM2:features.filter(f=>!(f.value as number|undefined)).reduce((a,f)=>a+(f.areaSquareMetres??0),0)},unit,runId,sources,{rasters:grids.length,...(step?{bandStep:step}:{}),...(fromColumn?{fromColumn,tableId:levelEdge!.from}:{})});
     receipts.push(receipt);
-    return {features,sites:[],method:receipt.method,crs:'CRS84',notes:[receipt.method],layerName:p.label||'Below each level',valueName:'level',...(unit?{valueUnit:unit}:{})};
+    // BANDED, the shade is the depth below the level, in blues unless the Map chooses other colours.
+    return {features,sites:[],method:receipt.method,crs:'CRS84',notes:[receipt.method],layerName:p.label||'Below each level',
+      ...(step?{valueName:`Depth below the level${unit?`, ${unit}`:''}`,ramp:'Blues' as const}:{valueName:'level'}),...(unit?{valueUnit:unit}:{})};
   }
   const traced=grids.map((grid,i)=>contourLines({width:grid.metadata.width,height:grid.metadata.height,origin:grid.metadata.origin,
     resolution:grid.metadata.resolution,values:grid.values},{interval:p.interval,base:p.base,
