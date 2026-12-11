@@ -276,15 +276,6 @@
    "note": "Group changed from Summaries to Epidemiology on 2026-10-25, on the practitioner's call after they looked at the palette and said \"I do not see any epi widget\". The name is unchanged and was not re-argued; what changed is where a practitioner looks for it. Still pending on the name itself."
   },
   {
-   "nodeType": "reachable_corridor",
-   "title": "Reachable corridor",
-   "group": "Spatial operations",
-   "fingerprint": "e3f6a1f3e66b",
-   "verdict": "pending",
-   "reviewed": null,
-   "reviewedBy": null
-  },
-  {
    "nodeType": "reachable_nodes",
    "title": "Reachable junctions",
    "group": "Spatial operations",
@@ -392,15 +383,6 @@
    "title": "Table",
    "group": "Outputs",
    "fingerprint": "61fab00f2451",
-   "verdict": "pending",
-   "reviewed": null,
-   "reviewedBy": null
-  },
-  {
-   "nodeType": "travel_time_band",
-   "title": "Travel time band",
-   "group": "Spatial operations",
-   "fingerprint": "cf220573a25a",
    "verdict": "pending",
    "reviewed": null,
    "reviewedBy": null

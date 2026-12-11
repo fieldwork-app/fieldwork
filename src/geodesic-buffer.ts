@@ -8,7 +8,7 @@
  *  sideways as any azimuthal one does, the same for both. What changes is the Earth: the sphere's distances were up to
  *  about 0.5% off the ellipsoid's.
  *
- *  Used for every buffer of a line or area: Geometry buffer, the catchment corridor, country candidates and the street
+ *  Used for every buffer of a line or area: Geometry buffer, the isochrone's corridor, country candidates and the street
  *  engine's margin. A point's buffer is a geodesic circle (earth.ts), not this. */
 // JSTS AS @turf/buffer CARRIES IT (2.7.2 in package-lock.json, pinned by @turf/buffer 7.5.1): the same widening Turf
 // did, not a second copy. Declared in src/vendor-modules.d.ts, since it ships no types.

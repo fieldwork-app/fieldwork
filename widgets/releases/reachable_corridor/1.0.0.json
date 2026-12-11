@@ -1,0 +1,68 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:reachable_corridor",
+ "version": "1.0.0",
+ "nodeType": "reachable_corridor",
+ "title": "Reachable corridor",
+ "released": "2026-12-11",
+ "implementationStatus": "retired",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['reachable_corridor']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "shaclShapes": [],
+  "validationStatus": "application-only"
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "reached",
+    "type": "points"
+   },
+   {
+    "name": "network",
+    "type": "network"
+   }
+  ],
+  "output": "polygons"
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:ReachableCorridor",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Retired into Network isochrone; no activity of this kind is made.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/core.ts",
+   "src/types.ts"
+  ],
+  "definition": "src/core.ts#TYPES"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "retired",
+   "description": "Retired into Network isochrone, which draws the same corridor along the streets reached, with the same code (catchments.ts taperedCorridor), in one step. It was the fifth of six steps that rebuilt the isochrone, run only through the micro-workflow composition, retired with micro-workflows; no workflow or worked example placed it. A saved workflow holding it is refused by name. Retired outright, with no deprecation period, because nobody outside this project uses it (AGENTS.md). docs/audits/reachable-corridor-retired.md."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Retired 2026-12-11. tests/retired-widgets.test.mjs: a saved workflow holding it is refused by name. docs/audits/reachable-corridor-retired.md."
+ }
+}

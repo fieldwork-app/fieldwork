@@ -195,7 +195,8 @@ a value never recorded them. The South London and Nigeria examples give the same
 could be exploded into them; no worked example used one. A saved workflow holding one **refuses to open**, naming it;
 rebuild the steps it held from the palette. Its two groups were *Walking catchment* (Snap sites to the network,
 Reachable junctions, Travel time band, Reachable corridor) and *Extent review* (Convex hull, then Apply ruleset with
-*Extent review*); every one of those steps is still on the palette.
+*Extent review*). Reachable corridor and Travel time band have since retired too, below; the others are still on
+the palette.
 
 **On 2026-11-11 Old Naledi and the heat example retired as worked examples**, with what only they used
 (`docs/audits/old-naledi-audit.md`). A saved workflow holding any of these **refuses to open**, naming it:
@@ -211,6 +212,11 @@ The rulesets *Outreach criteria*, *Diagnostic evidence*, *Access review* and *Ex
 through code written for it alone. A workflow pinning one refuses to run, naming it; write its rules in Apply ruleset.
 Rules written in a workflow keep working. Map, Table and Chart no longer take a *decisions* input, because nothing
 produces one now; Snow's outbreak extent keeps its outline, map and curve without its rule step.
+
+**Reachable corridor** (`reachable_corridor`) and **Travel time band** (`travel_time_band`) were retired on
+2026-12-11 (`docs/audits/reachable-corridor-retired.md`). **Network isochrone** draws the same strip along the streets
+reached, and several time bands at once. A saved workflow holding either **refuses to open**, naming it; replace the
+steps from Snap sites to the network onward with one Network isochrone.
 
 ## References and provenance
 

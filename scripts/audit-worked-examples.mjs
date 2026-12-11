@@ -281,7 +281,7 @@ lines.push(`Across the shipped examples, **${totalUndeclared} nodes carry data a
 const carrying=perExample.filter(e=>e.undeclared.length);
 const attachedExamples=perExample.filter(e=>e.attachedTypes.length);
 const soleHeavy=[...byExample].sort((a,b)=>b[1].length-a[1].length)[0];
-const decomposition=['snap_to_network','reachable_nodes','reachable_corridor','travel_time_band'];
+const decomposition=['snap_to_network','reachable_nodes']; // reachable_corridor and travel_time_band retired 2026-12-11
 const residue=unused.filter(t=>!decomposition.includes(t)&&t!=='micro_workflow');
 const recommendations=[
   totalUndeclared===0?['Every data-carrying node names its source',

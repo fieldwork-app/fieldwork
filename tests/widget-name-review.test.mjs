@@ -160,7 +160,9 @@ test('the shipped ledger passes and covers every live widget', ()=>{
   // 60 the same day: spatial_autocorrelation, areas tested against their neighbours (experiment 247); name pending review.
   // 61 on 2026-12-09: contour_lines, lines of equal height traced from a raster (experiment 250); name pending review.
   // 62 on 2026-12-10: query_tables, one SQL query over the tables connected to it (experiment 248); name pending review.
-  assert.equal(review.reviews.length,62);
+  // 60 on 2026-12-11: reachable_corridor and travel_time_band retired into Network isochrone
+  // (docs/audits/reachable-corridor-retired.md).
+  assert.equal(review.reviews.length,60);
 });
 
 test('the generated table shows the palette words beside the identifier', ()=>{

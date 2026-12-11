@@ -37,7 +37,7 @@ test('every term the isochrone primitives assert is declared',async()=>{
   const [declared,emitted,debt]=await Promise.all([declaredTerms(),emittedTerms(),debtFile()]);
   const owed=new Set(debt.terms.map(t=>t.term));
   const modules=['convex-hull.ts','combined-area.ts','network-snap.ts','reachable-nodes.ts',
-    'reachable-corridor.ts','travel-time-band.ts','fill-interior-gaps.ts'];
+    'fill-interior-gaps.ts'];
   for(const [term,sources] of emitted)
     for(const source of sources)
       if(modules.includes(source)){
@@ -51,7 +51,7 @@ test('a declared property is typed, not merely mentioned',async()=>{
   const declared=await declaredTerms();
   // Terms this project added today, each of which should be a real declaration rather than
   // an incidental mention in a domain or a comment.
-  for(const term of ['gapsFilled','areaAddedSquareMetres','bandMinutes','corridorHalfWidthMetres',
+  for(const term of ['gapsFilled','areaAddedSquareMetres',
     'snappedNodeCount','travelMode','edgeLengthSource','bandedPolygonCount','sampleConvention',
     'circleAreaFraction'])
     assert.ok(declared.typed.has(term),`fw:${term} is mentioned but never typed`);
@@ -63,22 +63,22 @@ test('a release may not declare terms its module does not assert',async()=>{
   const source=await sourceDefinitions();
   const original=JSON.parse(await readFile('widgets/registry.json','utf8'));
   const catalog=structuredClone(original);
-  const entry=catalog.widgets.find(w=>w.nodeType==='travel_time_band');
+  const entry=catalog.widgets.find(w=>w.nodeType==='summarize_hull');
   const ref=entry.releases.find(r=>r.version===entry.currentVersion);
   const release=JSON.parse(await readFile(ref.path,'utf8'));
-  release.ontology.emits.properties.push('bandSmoothness');
+  release.ontology.emits.properties.push('hullSmoothness');
   const changed=JSON.stringify(release);
   ref.sha256=createHash('sha256').update(changed).digest('hex');
   await assert.rejects(
     validateRegistry({...source,catalog,editedSinceMain:()=>false,read:path=>path===ref.path?changed:readFile(path,'utf8')}),
-    /Declared properties do not match what travel-time-band\.ts asserts/);
+    /Declared properties do not match what convex-hull\.ts asserts/);
 });
 
 test('the terms a widget declares are the terms its module asserts',async()=>{
   const {emitsFor}=await import('../scripts/ontology-coupling.mjs');
   const emitted=await emittedTerms();
-  const release=JSON.parse(await readFile('widgets/releases/travel_time_band/0.3.0.json','utf8'));
-  assert.deepEqual(release.ontology.emits,emitsFor(emitted,'travel-time-band.ts'));
-  assert.deepEqual(release.ontology.emits.classes,['TravelTimeBand']);
-  assert.ok(release.ontology.emits.properties.includes('bandBudgetMetres'));
+  const release=JSON.parse(await readFile('widgets/releases/summarize_hull/0.5.1.json','utf8'));
+  assert.deepEqual(release.ontology.emits,emitsFor(emitted,'convex-hull.ts'));
+  assert.deepEqual(release.ontology.emits.classes,['ConvexHull']);
+  assert.ok(release.ontology.emits.properties.includes('hullSpanMetres'));
 });

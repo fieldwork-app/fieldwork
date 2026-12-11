@@ -2936,7 +2936,7 @@
   {
    "id": "urn:fieldwork:widget:reachable_corridor",
    "nodeType": "reachable_corridor",
-   "currentVersion": "0.3.1",
+   "currentVersion": "1.0.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2954,9 +2954,9 @@
      "sha256": "5187254c2a302b79f0e3bd886d0d5a482e65c3ae81cafa07ad5351bec3cf75b8"
     },
     {
-     "version": "0.3.1",
-     "path": "widgets/releases/reachable_corridor/0.3.1.json",
-     "sha256": "bfa8700fa6d41a8ceaa139b48ebabda892cb5dcd49232931934a2032e55411e2"
+     "version": "1.0.0",
+     "path": "widgets/releases/reachable_corridor/1.0.0.json",
+     "sha256": "381f15129a2e62bed6a536c921ad96b0e32180f1974a69615cce3d46d3f92e72"
     }
    ]
   },
@@ -4170,7 +4170,7 @@
   {
    "id": "urn:fieldwork:widget:travel_time_band",
    "nodeType": "travel_time_band",
-   "currentVersion": "0.3.0",
+   "currentVersion": "1.0.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4186,6 +4186,11 @@
      "version": "0.3.0",
      "path": "widgets/releases/travel_time_band/0.3.0.json",
      "sha256": "ec29b5c4bb40c3cad259fb98840b8efa64a8131b7a2e909f189c16f25521877b"
+    },
+    {
+     "version": "1.0.0",
+     "path": "widgets/releases/travel_time_band/1.0.0.json",
+     "sha256": "a088a634a5150d9181a8d90b1343a1efff79b0ba223111b2579a52932c8cbe88"
     }
    ]
   },

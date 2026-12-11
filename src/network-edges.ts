@@ -5,7 +5,7 @@ import type {Network} from './catchments.js';
  *  extracted from it, so the orientation check and the direction reversal cannot
  *  drift apart between them.
  *
- *  Extracted 2026-10-10 while building `reachable_corridor`, which needs exactly the
+ *  Extracted 2026-10-10 while building `reachable_corridor` (retired 2026-12-11), which needed exactly the
  *  edges `isochrone` builds. Copying five lines would have been quicker and would have
  *  left two tolerances to keep in step. */
 

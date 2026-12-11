@@ -30,17 +30,21 @@ shown in a local build is not a claim that it has been published.
 - **Farrington's model and Regression share one fit.** Detect unusual counts fitted Farrington's model with a copy of
   its own; it now uses Regression's. Its figures move by at most 1e-12 relative and its alarms are the same. Over twenty
   years, Noufaily's settings run in 158 ms, from 197; the defaults in 16.6 ms, from 13.5 (Detect unusual counts 0.4.4).
-- **Buffers of lines and areas are drawn on the ellipsoid.** Geometry buffer, the isochrone's and Reachable
-  corridor's network buffer, the margin a street extract is read with and the margin for candidate countries widened
+- **Buffers of lines and areas are drawn on the ellipsoid.** Geometry buffer, Network isochrone's network
+  buffer, the margin a street extract is read with and the margin for candidate countries widened
   a line or area on a sphere; they now use the WGS84 ellipsoid, as a point's circle already did. At 60° north a line's
   buffer was up to 0.36% off the distance asked; it is now within 0.05%. It is not faster: a river buffered by 1 km
   takes 176 ms as before, a street network by 50 m 169 ms against 147 (Geometry buffer 0.8.1, Network isochrone 0.10.1,
-  Reachable corridor 0.3.1, Street network 0.18.2, Study area 0.17.2).
+  Street network 0.18.2, Study area 0.17.2).
 - **Convex hull and Move points in a donut run in the kernel.** A hull of a million points takes 80 ms, from 602; a
   hundred thousand points are moved in 58.5 ms, from 65.0. Both give the same answers to the bit (Convex hull 0.5.1,
   Move points in a donut 0.6.1). Bilinear sampling was ported too and left out: copying the grid into the kernel made
   it slower for the few thousand points Sample raster reads. Move points in a donut's receipt no longer says the
   points were moved on a sphere: they have been moved on the WGS84 ellipsoid since 2026-12-02.
+- **Reachable corridor and Travel time band retired.** Network isochrone draws the same strip along the streets, with
+  the same code, and several time bands at once; the two steps were parts of it, run only through micro-workflows,
+  which retired in November. No workflow used either. A saved workflow holding one refuses to open, naming it
+  (Reachable corridor 1.0.0, Travel time band 1.0.0; docs/audits/reachable-corridor-retired.md).
 
 ## 0.226.0
 
