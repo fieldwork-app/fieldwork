@@ -781,7 +781,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        separation by a combination of terms.
     3. **Ledger hygiene:** the audit queue's five retired widgets move to audited by their retirement audits and the
        check refuses a retired entry; live-check reads its examples from the catalogue; `audit:metres` (earth-9)
-       fixed or retired (both).
+       fixed or retired (both). *Built 2026-12-11* ([record](docs/audits/audit-queue-retired-entries-2026-12-11.md)): five entries
+       moved to audited, ceiling 7 to 2, and the check refuses a retired widget left pending; live-check places every
+       catalogue example by verify's loop; `audit:metres` measures Point grid and runs (earth-9 fixed). Each test failed
+       first.
     4. **Kernel, each timed before and after:** gis-kernel-5, area overlap in Rust (6.9 s over 233 countries);
        epi-kernel-1, unusual counts' IRLS shares `glm.rs`; earth-8, buffers of lines and areas on the geodesic; bilinear
        sampling, convex hull and donut displacement (all both). Then the kernel-coverage audit re-run.
