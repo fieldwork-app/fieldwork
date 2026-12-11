@@ -756,6 +756,40 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        waits until a question needs it as a number.
 
 *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): The shape is written into experiment 236 (bc260e1d); only the code is missing.*
+- **0.226, opened 2026-12-11** ([PR #43](https://github.com/fieldwork-app/fieldwork/pull/43)): Query tables with SQL in
+  the sea-level example and checked against DuckDB (lab check 67); Moran's I by ArcGIS's convention (Spatial
+  autocorrelation 0.4.0); step, not node, for a placed widget; sixteen early release files reworded; the TODO checked
+  item by item ([sweep](docs/audits/todo-sweep-2026-12-11.md)); Gemini's [audit of audits](docs/audits/audit_of_audits-2026-12-11.md).
+- **0.227 and 0.228, batched 2026-12-11** (the practitioner: *"let's batch the items from TODO cleanup, leveraging also
+  the audit of audit results as relevant so we can address issues that appear in both at once. Prioritize foundational
+  items, kernel work left overs, efficiency and effectiveness gains, WCAG compliance."*). "Both" marks an item in the
+  sweep and the audit of audits alike.
+  - **0.227, foundations and the kernel's leftovers.**
+    1. **Parity records whether the computation changed, and a release's change has a defined kind** (both): parity
+       is keyed to the version alone, so 51 of 67 entries read as behind whether or not the computation moved; the
+       release files use 15 change kinds with no definition. One declared field answers both, and the lab re-runs wait
+       on it.
+    2. **Correctness, each with a test seen failing first:** Apply ruleset's direct path writes an empty receipt
+       (`src/run-ruleset.ts:114`); Snap to network labels moved points `input-points` (or its retirement finished);
+       Total within groups' missing-value note never reaches its receipt; Regression reports a separated term as an
+       odds ratio.
+    3. **Ledger hygiene:** the audit queue's five retired widgets move to audited by their retirement audits and the
+       check refuses a retired entry; live-check reads its examples from the catalogue; `audit:metres` (earth-9)
+       fixed or retired (both).
+    4. **Kernel, each timed before and after:** gis-kernel-5, area overlap in Rust (6.9 s over 233 countries);
+       epi-kernel-1, unusual counts' IRLS shares `glm.rs`; earth-8, buffers of lines and areas on the geodesic; bilinear
+       sampling, convex hull and donut displacement (all both). Then the kernel-coverage audit re-run.
+  - **0.228, efficiency, effectiveness and WCAG.**
+    5. **Example load time split** among network, parse, kernel, runs and drawing; the DRC example's double hash
+       (0.7 s) first; the remaining caps pushed to the brink and the limits ledger re-scanned (both). The drawn-line
+       (200) and facility-record (20,000) caps are the practitioner's to decide when reached.
+    6. **Polygon layer reads an OpenStreetMap extract in slices; Relate's And also bring takes wide columns of
+       numbers** (table-4, both).
+    7. **WCAG:** the automated scan over every dialog and widget added in 0.214 to 0.226, and on WebKit in CI (both);
+       reflow at 320 px and 200% zoom, and focus order in dialogs, by test; the palette and Inspector at narrow widths;
+       fine print and unrounded cells in figures. VoiceOver and the conformance report stay with a person. The
+       Section 508 audit re-run at the end.
+
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
 Recorded as said, not yet ordered among themselves; each to be written as an experiment before it is built.
