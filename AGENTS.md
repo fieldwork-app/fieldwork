@@ -1,6 +1,6 @@
 # Fieldwork semantic development checkpoints
 
-_Created 2026-10-07 · Updated 2026-11-27_
+_Created 2026-10-07 · Updated 2026-12-11_
 
 ## Developmental evaluation
 

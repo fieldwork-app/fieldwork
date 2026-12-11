@@ -17,8 +17,9 @@
 
 use libm::sqrt;
 
-/// The layer's figures at `moran_ptr(4)`: I, E[I], the shuffles' p-value, their mean, their standard deviation, z.
-pub const GLOBAL: usize = 6;
+/// The layer's figures at `moran_ptr(4)`: I, E[I], the shuffles' p-value, their mean, their standard deviation, the
+/// shuffles' z, then V[I] under randomization and the z from it, as ArcGIS states them.
+pub const GLOBAL: usize = 8;
 /// Each area's figures after them: local I, its quadrant (1 to 4), its p-value, the lag of its standardised value.
 pub const PER_AREA: usize = 4;
 
@@ -232,6 +233,38 @@ pub extern "C" fn moran_run(rate: u32, shuffles: u32, seed: u32) -> i32 {
     let observed = global_i(z, starts, lists, ss);
     out[0] = observed;
     out[1] = -1.0 / (n as f64 - 1.0);
+    // THE LAYER'S z BY FORMULA, AS ARCGIS STATES IT (the practitioner, 2026-12-11: "Follow ArcGIS convention"):
+    // z = (I - E[I]) / sqrt(V[I]), V[I] under randomization (Cliff and Ord; esda's VI_rand), on the values the shuffles
+    // use. The rows are standardised, so S0 = n. Read before z is rescaled for the local statistic below.
+    {
+        let colsum = slice(7, n);
+        colsum.fill(0.0);
+        let mut s1 = 0.0;
+        for i in 0..n {
+            let (from, to) = (starts[i] as usize, starts[i + 1] as usize);
+            let a = 1.0 / (to - from) as f64;
+            for j in &lists[from..to] {
+                let j = *j as usize;
+                colsum[j] += a;
+                let (jf, jt) = (starts[j] as usize, starts[j + 1] as usize);
+                if lists[jf..jt].iter().any(|k| *k as usize == i) {
+                    let b = 1.0 / (jt - jf) as f64;
+                    s1 += 0.5 * (a + b) * (a + b);
+                } else {
+                    s1 += a * a;
+                }
+            }
+        }
+        let s2: f64 = colsum.iter().map(|c| (1.0 + c) * (1.0 + c)).sum();
+        let nf = n as f64;
+        let s0 = nf;
+        let k = nf * z.iter().map(|v| v * v * v * v).sum::<f64>() / (ss * ss);
+        let a = nf * ((nf * nf - 3.0 * nf + 3.0) * s1 - nf * s2 + 3.0 * s0 * s0);
+        let b = k * ((nf * nf - nf) * s1 - 2.0 * nf * s2 + 6.0 * s0 * s0);
+        let v = if n > 3 { (a - b) / ((nf - 1.0) * (nf - 2.0) * (nf - 3.0) * s0 * s0) - out[1] * out[1] } else { f64::NAN };
+        out[6] = if v > 0.0 { v } else { f64::NAN };
+        out[7] = (observed - out[1]) / sqrt(out[6]);
+    }
     let shuffle = slice(6, n);
     shuffle.copy_from_slice(z);
     let (mut above, mut under, mut mean_s, mut m2) = (0usize, 0usize, 0.0, 0.0);
@@ -415,6 +448,25 @@ mod tests {
         let b = [100.0, 100.0, 110.0, 90.0, 100.0, 90.0, 110.0];
         let (_, rated) = run(&e, Some(&b), 0, 1);
         assert!((rated[0] - -0.3756498664757932).abs() < 1e-14, "{}", rated[0]);
+    }
+
+    #[test]
+    fn the_layers_z_is_arcgis_by_formula_under_randomization_and_agrees_with_esda() {
+        let _g = MORAN_TEST_LOCK.lock().unwrap();
+        // esda 2.10.0, rows standardised, no shuffles: VI_rand and z_rand. The chain's z, -1.82, is in the band ArcGIS
+        // pairs with p < 0.10, and its two-tailed p is 0.069 (the practitioner, 2026-12-11: "Follow ArcGIS convention").
+        let (_, out) = run(&[3.0, 7.0, 1.0, 8.0, 2.0, 9.0, 4.0], None, 0, 1);
+        assert!((out[6] - 0.15916045189244832).abs() < 1e-14, "V[I] {}", out[6]);
+        assert!((out[7] - -1.8180852414173285).abs() < 1e-13, "z {}", out[7]);
+        let e = [30.0, 25.0, 25.0, 15.0, 33.0, 21.0, 30.0];
+        let b = [100.0, 100.0, 110.0, 90.0, 100.0, 90.0, 110.0];
+        let (_, rated) = run(&e, Some(&b), 0, 1);
+        assert!((rated[6] - 0.12520125017977524).abs() < 1e-14, "rate V[I] {}", rated[6]);
+        assert!((rated[7] - -0.590618493858336).abs() < 1e-13, "rate z {}", rated[7]);
+        // Three areas: the variance divides by n - 3, so there is none, as esda gives nan.
+        let (code, three) = run(&[1.0, 5.0, 2.0], None, 0, 1);
+        assert_eq!(code, 3);
+        assert!(three[6].is_nan() && three[7].is_nan(), "{} {}", three[6], three[7]);
     }
 
     #[test]

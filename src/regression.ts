@@ -9,6 +9,7 @@
  *  WHAT IS NOT DONE FOR THE PRACTITIONER. Variables are not chosen, interactions are not added, and a model that did
  *  not converge reports no estimate. A row missing any variable the model uses is left out and counted, as R's
  *  complete-case default does, and the count is part of the result. */
+import {normalUpper} from './normal-tail.js';
 import {kernel} from './kernel.js';
 import {wideRecords} from './data-table.js';
 import {exclusionReason,exposureColumnsOf,modelParams,termNumber} from './regression-sample.js';
@@ -269,14 +270,6 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
 /** Categories in R's order for a character variable: sorted, numbers as text. */
 const collate=(a:string,b:string)=>a<b?-1:a>b?1:0;
 
-/** Upper tail of the standard normal, through the complementary error function. */
-function normalUpper(x:number):number{
-  // erfc by Numerical Recipes' Chebyshev fit, relative error below 1.2e-7.
-  const t=1/(1+0.5*x/Math.SQRT2);
-  const y=t*Math.exp(-(x*x/2)-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807
-    +t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));
-  return y/2;
-}
 
 /** The widget's parameters as a fit specification. */
 export interface RegressionParams {family:Family;outcome:string;cases?:string[];controls?:string[];exposure:Term;

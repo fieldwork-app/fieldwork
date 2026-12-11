@@ -35,6 +35,33 @@ test('Moran\'s I and each area\'s local Moran agree with esda on the grid',()=>{
   assert.ok(r.local.every(a=>a.cluster===NOT_DISTINGUISHABLE));
 });
 
+test('the layer\'s z and two-tailed p are by formula under randomization, as ArcGIS states them, and agree with esda',()=>{
+  // esda 2.10.0 on the same grid: VI_rand, z_rand and p_rand (two-tailed by default). The practitioner, 2026-12-11:
+  // "Follow ArcGIS convention"; and "State layer's shuffle p beside formula p".
+  const r=spatialAutocorrelation(layer(),{measure:'value',valueField:'y',shuffles:0,seed:1});
+  assert.ok(Math.abs(r.global.variance-0.01918393220284218)<1e-14,String(r.global.variance));
+  assert.ok(Math.abs(r.global.z-4.480850459822753)<1e-12,String(r.global.z));
+  assert.ok(Math.abs(r.global.p-7.434619078828186e-06)<1e-11,String(r.global.p));
+  const rated=spatialAutocorrelation(layer(),{measure:'rate',eventsField:'events',populationField:'people',shuffles:0,seed:1});
+  assert.ok(Math.abs(rated.global.z-4.443788160853826)<1e-12,String(rated.global.z));
+  assert.ok(Math.abs(rated.global.p-8.838863640156596e-06)<1e-11,String(rated.global.p));
+});
+
+test('a z in the band of p < 0.10 is stated with its two-tailed p, and the shuffles\' p beside it',()=>{
+  // Seven squares in a row, alternating: esda's z_rand -1.818, p_rand 0.069. Before, z and p were the shuffles', and
+  // the band and the p beside it could disagree (PR #42's review).
+  const row={features:[3,7,1,8,2,9,4].map((y,i)=>({id:`r${i}`,name:`Row ${i}`,geometry:square(i,0),properties:{y}})),sites:[]};
+  const r=spatialAutocorrelation(row,{measure:'value',valueField:'y',shuffles:999,seed:3});
+  assert.ok(Math.abs(r.global.z- -1.8180852414173285)<1e-12,String(r.global.z));
+  assert.ok(Math.abs(r.global.p-0.06905110535618361)<1e-7,String(r.global.p));
+  const said=autocorrelationLayer(row,r,'Spatial autocorrelation').method;
+  assert.match(said,/z = -1\.82, p = 0\.069 \(two-tailed, by formula under randomization, as ArcGIS states it\); p = 0\.\d{3} from 999 shuffles \(one-sided, as esda counts it\)/);
+  const three=spatialAutocorrelation({features:[1,5,2].map((y,i)=>({id:`t${i}`,name:`T ${i}`,geometry:square(i,0),properties:{y}})),sites:[]},
+    {measure:'value',valueField:'y',shuffles:0,seed:1});
+  assert.ok(Number.isNaN(three.global.z)&&Number.isNaN(three.global.p));
+  assert.match(autocorrelationLayer({features:[],sites:[]},three,'x').method,/z not computed by formula: it needs four areas or more; no shuffles/);
+});
+
 test('a rate is standardised by Assunção and Reis first, as esda\'s Moran_Rate does',()=>{
   const r=spatialAutocorrelation(layer(),{measure:'rate',eventsField:'events',populationField:'people',shuffles:0,seed:1});
   assert.ok(Math.abs(r.global.i-0.5505514907564426)<1e-12,String(r.global.i));
@@ -44,8 +71,8 @@ test('the same seed repeats the p-values, and a gradient this strong is rarely m
   const a=spatialAutocorrelation(layer(),{measure:'value',valueField:'y',shuffles:999,seed:42});
   const b=spatialAutocorrelation(layer(),{measure:'value',valueField:'y',shuffles:999,seed:42});
   assert.deepEqual(a.local.map(x=>x.p),b.local.map(x=>x.p));
-  assert.equal(a.global.p,b.global.p);
-  assert.ok(a.global.p<0.01,String(a.global.p));
+  assert.equal(a.global.pShuffled,b.global.pShuffled);
+  assert.ok(a.global.pShuffled<0.01,String(a.global.pShuffled));
   assert.ok(a.local.some(x=>x.cluster==='High among high'));
 });
 

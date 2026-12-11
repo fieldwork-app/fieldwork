@@ -19,6 +19,10 @@ shown in a local build is not a claim that it has been published.
   said "node": **Remove step**, "Choose a step to inspect its settings", "Incompatible step connection" and the like.
   "Node" stays where a network's nodes are meant, and in the code. The glossary defines widget, step, node and run of a
   step, and withdraws "workflow step" for an execution; a check fails if "node" comes back for a placed widget.
+- **Moran's I's z and p follow ArcGIS.** The layer's z is now worked out by formula under randomization, and its p from
+  both tails of the normal curve, so a z on the curve under the map has the p its band names; before, the p beside the
+  curve was the shuffles' one-sided count and could disagree with the band. The shuffles' p is still stated beside it,
+  and each area's p is unchanged. Agrees with esda's `z_rand` and `p_rand` (Spatial autocorrelation 0.4.0).
 
 ## 0.225.0
 

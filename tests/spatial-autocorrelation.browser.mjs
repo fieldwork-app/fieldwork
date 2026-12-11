@@ -59,8 +59,8 @@ test('a Map of the tested layer shows Moran’s I on a bell curve under it, the 
   await page.locator('#result-tabs').getByText('Heat and its clusters').click();
   const curve=page.locator('#map-panel .moran-curve');
   await expect(curve).toHaveCount(1);
-  await expect(curve.locator('svg[role="img"]')).toHaveAttribute('aria-label',/^Moran's I 0\.614 .*clustered, p < 0\.01 on the curve; p ≤ 0\.001 from 999 shuffles\.$/);
-  await expect(curve.locator('figcaption')).toContainText('normal approximation of the shuffles');
+  await expect(curve.locator('svg[role="img"]')).toHaveAttribute('aria-label',/^Moran's I 0\.614 .*clustered, p < 0\.01 on the curve; p = 0\.\d{3}, two-tailed by formula; p ≤ 0\.001 from 999 shuffles, one-sided\.$/);
+  await expect(curve.locator('figcaption')).toContainText('as ArcGIS states them');
   await expect(curve.locator('.moran-key li')).toHaveCount(7);
   // Drawn once, however often the panel is drawn again.
   await page.locator('#result-tabs').getByText('Areas and their labels').click();

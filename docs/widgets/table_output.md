@@ -1,6 +1,6 @@
 # Table
 
-_Created 2026-10-27 · Updated 2026-12-07_
+_Created 2026-10-27 · Updated 2026-12-11_
 
 ## What it does
 

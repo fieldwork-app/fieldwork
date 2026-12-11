@@ -912,6 +912,12 @@ fw:moranI a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationResult; rdfs:ran
   rdfs:label "Moran's I"; fw:implementationStatus "implemented".
 fw:moranExpected a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationResult; rdfs:range xsd:double;
   rdfs:label "Moran's I expected with no pattern"; rdfs:comment "-1/(n-1) for n areas."; fw:implementationStatus "implemented".
+fw:moranVariance a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationResult; rdfs:range xsd:double;
+  rdfs:label "Variance of Moran's I under randomization"; rdfs:comment "Cliff and Ord's, as ArcGIS and esda's VI_rand give it. Not a number below four areas."; fw:implementationStatus "implemented".
+fw:moranZ a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationResult; rdfs:range xsd:double;
+  rdfs:label "z of Moran's I by formula"; rdfs:comment "(I - E[I]) / sqrt(V[I]) under randomization, as ArcGIS states it."; fw:implementationStatus "implemented".
+fw:normalP a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationResult; rdfs:range xsd:double;
+  rdfs:label "Two-tailed p-value of the z by formula"; rdfs:comment "Both tails of the standard normal, as ArcGIS's table reads."; fw:implementationStatus "implemented".
 fw:permutationP a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationResult; rdfs:range xsd:double;
   rdfs:label "p-value from shuffles";
   rdfs:comment "The nearer tail's count of shuffles at least as extreme, plus one, over the shuffles plus one, as esda's directed pseudo p-value."; fw:implementationStatus "implemented".

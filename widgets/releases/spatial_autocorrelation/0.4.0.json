@@ -1,0 +1,94 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:spatial_autocorrelation",
+ "version": "0.4.0",
+ "nodeType": "spatial_autocorrelation",
+ "title": "Spatial autocorrelation",
+ "released": "2026-12-11",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['spatial_autocorrelation']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "What is tested, a value or a rate; the value column, or the events and population columns; the number of shuffles and their seed. None is inferred."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "polygons",
+    "type": "polygons"
+   }
+  ],
+  "output": "polygons",
+  "optionalInputs": [],
+  "note": "A polygon layer whose areas carry the value, or the events and population, to test; out comes the same layer, each area carrying its local Moran's I, its p-value and its label, the label as the category a map shades by. The layer's Moran's I, its z and two-tailed p by formula, and the shuffles' p are in the result sentence, the receipt and the layer a Map draws its curve from."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "GAP, meaning no mapping to an external vocabulary, not that the terms are undeclared: fw:AutocorrelationComputation and fw:AutocorrelationResult are declared in ontology/runtime.ttl with their properties. The receipt states the column or columns tested, the rate standardisation, the neighbour rule, the weights, the shuffles and seed, the areas tested, linked, joined as islands and left out, Moran's I, its expected value, its variance under randomization, its z and two-tailed p by formula, and the shuffles' p-value.",
+  "emits": {
+   "classes": [
+    "AutocorrelationComputation",
+    "AutocorrelationResult"
+   ],
+   "properties": [
+    "eventsField",
+    "excludedAreaCount",
+    "islandCount",
+    "moranExpected",
+    "moranI",
+    "moranVariance",
+    "moranZ",
+    "neighbourLinkCount",
+    "neighbourRule",
+    "normalP",
+    "permutationP",
+    "populationField",
+    "randomSeed",
+    "rateStandardisation",
+    "replications",
+    "testedAreaCount",
+    "testedValueField",
+    "weightsStandardisation"
+   ]
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "kernel/src/moran.rs",
+   "kernel/src/neighbours.rs",
+   "src/app.ts",
+   "src/core.ts",
+   "src/kernel.ts",
+   "src/run-epidemiology.ts",
+   "src/spatial-autocorrelation-ui.ts",
+   "src/spatial-autocorrelation.ts",
+   "src/step-runners.ts",
+   "src/table-steps-ui.ts",
+   "src/types.ts",
+   "src/moran-curve.ts",
+   "src/normal-tail.ts"
+  ],
+  "definition": "src/spatial-autocorrelation.ts"
+ },
+ "changes": [
+  {
+   "kind": "changed",
+   "description": "The layer's z and p follow ArcGIS: z by formula, (I − E[I]) / √V[I] with V[I] under randomization, and p from both tails of the normal curve, so a z in a band of the curve has the p the band names. The shuffles' one-sided p is stated beside it. Each area's p-value is unchanged. A run with no shuffles now gives the layer a z and p; fewer than four areas give none."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "ARCGIS'S CONVENTION (2026-12-11; the practitioner: \"Follow ArcGIS convention\", \"State layer's shuffle p beside formula p\"). kernel/src/moran.rs: V[I] and z against esda 2.10.0's VI_rand and z_rand on a row of seven areas, by values and by rates, to 1e-13, and none for three areas, as esda gives nan (seen failing: the slots held the first area's figures). tests/spatial-autocorrelation.test.mjs: z and p against esda's z_rand and p_rand (two-tailed) on the 4 by 4 grid and its island, by values and rates, to 1e-12 and 1e-11; the row's z -1.82, in the band of p < 0.10, said with p = 0.069 and the shuffles' p beside it (both seen failing against the build before). tests/moran-curve.test.mjs: the curve's words for the formula's p and the shuffles' p, and a run kept from before said as it was computed. tests/spatial-autocorrelation.browser.mjs: the curve under a Map (Chromium). NOT established: WebKit, which CI runs; the lab's check 63 for z and p by formula (owed); that the normal curve suits a layer of few areas (ArcGIS asks for 30 or more); that a reader tells the two p-values apart.\n\nEarlier releases' evidence stands in 0.3.0.json."
+ }
+}

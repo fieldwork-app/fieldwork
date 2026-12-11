@@ -1265,16 +1265,12 @@
    "migrationFrom": []
   },
   "spatial_autocorrelation": {
-   "version": "0.3.0",
-   "released": "2026-12-10",
+   "version": "0.4.0",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "added",
-     "description": "The layer it hands on carries Moran’s I, its z, its p and the number of shuffles, so a Map draws Moran’s I against chance under it: a bell curve of z with the bands at ±1.65, ±1.96 and ±2.58 and the run’s z marked. The curve is a normal approximation of the shuffles; p is counted from the shuffles and said beside it."
-    },
-    {
-     "kind": "fixed",
-     "description": "Under the map, a z not computed, or a run with no shuffles, is said as not computed, not as \"not distinguishable from chance\". A z of -1.96 and of 1.96 now fall in bands of the same strength, as do ±1.65 and ±2.58."
+     "kind": "changed",
+     "description": "The layer's z and p follow ArcGIS: z by formula, (I − E[I]) / √V[I] with V[I] under randomization, and p from both tails of the normal curve, so a z in a band of the curve has the p the band names. The shuffles' one-sided p is stated beside it. Each area's p-value is unchanged. A run with no shuffles now gives the layer a z and p; fewer than four areas give none."
     }
    ],
    "breaking": false,
