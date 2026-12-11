@@ -98,6 +98,8 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-11 | gis-kernel-5: the area overlap check in the kernel | speed | 5.13 s; Canada 1,261 ms | 2.52 s; Canada 754 ms | geoBoundaries' 233 countries, median of five runs each, Node, the same Mac, copying each outline into the kernel included | [kernel audit](kernel-coverage-audit.md), `scripts/time-area-overlap.mjs` |
 | 2026-12-11 | gis-kernel-5 | effectiveness | – | the same answer for all 233 countries and 9,000 random outlines | the TypeScript as it ran, kept as the reference | `tests/area-overlap-kernel.test.mjs` |
 | 2026-12-11 | gis-kernel-5 | memory | 172,041 bytes of kernel | 217,255 bytes | the compiled kernel | the cost: allocation, sorting and vectors, which no module had used |
+| 2026-12-11 | epi-kernel-1: Farrington fitted by Regression's IRLS | effectiveness | two IRLS, Gauss-Jordan and Cholesky | one, `glm.rs`'s `irls`; figures within 1.04e-12, alarms the same, R within 1e-7 | a seeded twenty-year weekly series; R's surveillance 1.25.0 fixture | [kernel audit](kernel-coverage-audit.md), `scripts/time-farrington.mjs` |
+| 2026-12-11 | epi-kernel-1 | speed | 197 ms (Noufaily); 13.5 ms (defaults) | 158 ms; 16.6 ms, slower | 777 weeks judged, median of 15 runs, Node, the same Mac | `scripts/time-farrington.mjs` |
 
 ## Baselines
 
@@ -180,7 +182,6 @@ refused, and that workflow runs again on reload as before. Writing the run takes
 | --- | --- | --- | --- |
 | 0.213 | each kind of input pushed to the brink | capacity | table rows, layer vertices, raster cells, network junctions, satellite files, works in a search, caps lifted for the trial: the size at which the tab slows past use, runs out of memory, hangs or crashes, and what gave |
 | 0.213 | bilinear sampling, convex hull, donut displacement | speed | time per point or per cell |
-| 0.213 | epi-kernel-1: one model fit | effectiveness | Farrington and regression agree with R on the same fit |
 | 0.214 | satellite files per period | calls, speed | files opened and time, a 48-file run (experiment 182) |
 | 0.214 | CARTO vector tiles | calls | requests for one scripted pan and zoom, raster against vector |
 | 0.214 | worker-1: NetCDF window | memory | 343 MB and 2.4 s at 20 million cells |

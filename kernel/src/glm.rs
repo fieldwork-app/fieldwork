@@ -134,40 +134,42 @@ pub extern "C" fn glm_set_row(row: u32, outcome: f64, row_offset: f64, row_strat
 /// Solves `a x = b` for symmetric positive definite `a` (p x p, row-major, stride MAX_COLS) by
 /// Cholesky, writing the inverse of `a` into `inverse` when asked. False when `a` is not positive
 /// definite: the columns are collinear, or a level never occurs.
-fn cholesky_solve(a: &[f64], p: usize, b: &mut [f64], inverse: Option<&mut [f64]>) -> bool {
-    let mut l = [0.0f64; MAX_COLS * MAX_COLS];
+/// Solves with the Cholesky factor of `a`, a matrix `N` values a row, and writes its inverse at the same stride if asked.
+fn cholesky_solve<const N: usize, const NN: usize>(a: &[f64], p: usize, b: &mut [f64], inverse: Option<&mut [f64]>) -> bool {
+    const { assert!(NN == N * N) };
+    let mut l = [0.0f64; NN];
     for i in 0..p {
         for j in 0..=i {
-            let mut sum = a[i * MAX_COLS + j];
-            for k in 0..j { sum -= l[i * MAX_COLS + k] * l[j * MAX_COLS + k]; }
+            let mut sum = a[i * N + j];
+            for k in 0..j { sum -= l[i * N + k] * l[j * N + k]; }
             if i == j {
                 // Relative to the diagonal, so a column measured in thousands is not mistaken for singular.
-                if !(sum > 1e-12 * fabs(a[i * MAX_COLS + i]).max(1e-300)) { return false; }
-                l[i * MAX_COLS + i] = sqrt(sum);
+                if !(sum > 1e-12 * fabs(a[i * N + i]).max(1e-300)) { return false; }
+                l[i * N + i] = sqrt(sum);
             } else {
-                l[i * MAX_COLS + j] = sum / l[j * MAX_COLS + j];
+                l[i * N + j] = sum / l[j * N + j];
             }
         }
     }
     let solve = |v: &mut [f64]| {
         for i in 0..p {
             let mut sum = v[i];
-            for k in 0..i { sum -= l[i * MAX_COLS + k] * v[k]; }
-            v[i] = sum / l[i * MAX_COLS + i];
+            for k in 0..i { sum -= l[i * N + k] * v[k]; }
+            v[i] = sum / l[i * N + i];
         }
         for i in (0..p).rev() {
             let mut sum = v[i];
-            for k in i + 1..p { sum -= l[k * MAX_COLS + i] * v[k]; }
-            v[i] = sum / l[i * MAX_COLS + i];
+            for k in i + 1..p { sum -= l[k * N + i] * v[k]; }
+            v[i] = sum / l[i * N + i];
         }
     };
     solve(b);
     if let Some(inv) = inverse {
         for c in 0..p {
-            let mut e = [0.0f64; MAX_COLS];
+            let mut e = [0.0f64; N];
             e[c] = 1.0;
             solve(&mut e);
-            for r in 0..p { inv[r * MAX_COLS + c] = e[r]; }
+            for r in 0..p { inv[r * N + c] = e[r]; }
         }
     }
     true
@@ -179,68 +181,108 @@ fn binomial_loglik(y: f64, eta: f64) -> f64 {
     y * eta - softplus
 }
 
-/// Unstratified IRLS, as R's glm.fit: start from the data, solve weighted least squares on the working
-/// response, and stop when the deviance changes by less than `tol` relatively.
-fn fit_unstratified(family: u32, max_iter: u32, tol: f64) -> i32 {
-    let (n, p) = shape();
+/// A design the shared IRLS reads: `x` row-major with `stride` values a row, of which the first `p` are the columns.
+pub(crate) struct Design<'a> {
+    pub x: &'a [f64], pub stride: usize, pub rows: usize, pub p: usize, pub y: &'a [f64],
+    pub offset: Option<&'a [f64]>,
+    /// Prior weights, as glm's `weights`: each row's contribution to the information and the deviance.
+    pub prior: Option<&'a [f64]>,
+}
+/// How a shared IRLS ended. The fitted values and coefficients are written however it ended.
+#[derive(PartialEq, Eq, Clone, Copy, Debug)]
+pub(crate) enum Ended { Converged(u32), NotConverged, Singular }
+
+/// THE ONE IRLS (epi-kernel-1, 2026-12-11), as R's glm.fit: start from the data, solve weighted least squares on the
+/// working response, and stop when the deviance changes by less than `tol` relatively. `N` is the width of its working
+/// matrices, `NN` its square: 64 for regression, 12 for Farrington's model, whose few columns would otherwise pay to clear 64-wide ones.
+/// Regression fits through it with
+/// no prior weights; Farrington's model in surveillance.rs with its reweighting, asking for the last iteration's working
+/// weights and the inverse of its information, which R's glm keeps and summary.glm and predict.glm read. Until this date
+/// surveillance.rs had its own copy, with Gauss-Jordan in place of Cholesky and no step halving.
+pub(crate) fn irls<const N: usize, const NN: usize>(family: u32, d: &Design, max_iter: u32, tol: f64, mu: &mut [f64], beta: &mut [f64; N],
+    mut last_weights: Option<&mut [f64]>, mut last_inverse: Option<&mut [f64]>, mut eta: Option<&mut [f64]>) -> Ended {
+    let (n, p) = (d.rows, d.p);
+    let at = |i: usize, c: usize| d.x[i * d.stride + c];
+    let off = |i: usize| d.offset.map_or(0.0, |o| o[i]);
+    let prior = |i: usize| d.prior.map_or(1.0, |w| w[i]);
     let mut last_dev = f64::INFINITY;
-    let mut beta = [0.0f64; MAX_COLS];
+    *beta = [0.0f64; N];
     // Starting fitted values, as glm's mustart.
     for i in 0..n {
-        let yi = y(i);
-        let start = if family == POISSON { yi + 0.1 } else if family == GAUSSIAN { yi } else { (yi + 0.5) / 2.0 };
-        unsafe { *mu_ptr().add(i) = start };
+        let yi = d.y[i];
+        mu[i] = if family == POISSON { yi + 0.1 } else if family == GAUSSIAN { yi } else { (yi + 0.5) / 2.0 };
+        if let Some(e) = eta.as_deref_mut() { let m = mu[i]; e[i] = if family == POISSON { log(m) } else if family == GAUSSIAN { m } else { log(m / (1.0 - m)) }; }
     }
     for iteration in 1..=max_iter {
-        let mut a = [0.0f64; MAX_COLS * MAX_COLS];
-        let mut b = [0.0f64; MAX_COLS];
+        let mut a = [0.0f64; NN];
+        let mut b = [0.0f64; N];
         for i in 0..n {
-            let mu = unsafe { *mu_ptr().add(i) };
-            let e = if family == POISSON { log(mu) } else if family == GAUSSIAN { mu } else { log(mu / (1.0 - mu)) };
-            let w = if family == POISSON { mu } else if family == GAUSSIAN { 1.0 } else { mu * (1.0 - mu) };
+            let m = mu[i];
+            // THE LINEAR PREDICTOR, kept from the last update where the caller holds it (Farrington's model, as its own
+            // IRLS did), or read back from the fitted value, as the regression always has.
+            let e = match eta.as_deref() { Some(held) => held[i],
+                None => if family == POISSON { log(m) } else if family == GAUSSIAN { m } else { log(m / (1.0 - m)) } };
+            // The variance function, and the working weight with the row's prior weight.
+            let v = if family == POISSON { m } else if family == GAUSSIAN { 1.0 } else { m * (1.0 - m) };
+            let w = prior(i) * v;
+            if let Some(lw) = last_weights.as_deref_mut() { lw[i] = w; }
             if !(w > 0.0) || !w.is_finite() { continue; }
-            let z = e - offset(i) + (y(i) - mu) / w;
+            let z = e - off(i) + (d.y[i] - m) / v;
             for r in 0..p {
                 let xr = at(i, r);
                 if xr == 0.0 { continue; }
                 b[r] += w * xr * z;
-                for c in 0..=r { a[r * MAX_COLS + c] += w * xr * at(i, c); }
+                for c in 0..=r { a[r * N + c] += w * xr * at(i, c); }
             }
         }
-        for r in 0..p { for c in 0..r { a[c * MAX_COLS + r] = a[r * MAX_COLS + c]; } }
+        for r in 0..p { for c in 0..r { a[c * N + r] = a[r * N + c]; } }
         let mut next = b;
-        if !cholesky_solve(&a, p, &mut next, None) { return ERR_SINGULAR; }
+        if !cholesky_solve::<N, NN>(&a, p, &mut next, last_inverse.as_deref_mut()) { return Ended::Singular; }
         // Step halving while the deviance is not finite, as glm.fit does.
         let mut step = 1.0;
         let mut dev;
         loop {
-            let mut trial = [0.0f64; MAX_COLS];
+            let mut trial = [0.0f64; N];
             for j in 0..p { trial[j] = beta[j] + step * (next[j] - beta[j]); }
             dev = 0.0;
             let mut ok = true;
             for i in 0..n {
-                let mut e = offset(i);
+                let mut e = off(i);
                 for j in 0..p { e += at(i, j) * trial[j]; }
-                let mu = if family == POISSON { exp(e) } else if family == GAUSSIAN { e } else { 1.0 / (1.0 + exp(-e)) };
-                if !mu.is_finite() { ok = false; break; }
-                unsafe { *mu_ptr().add(i) = if family == GAUSSIAN { mu } else { mu.clamp(1e-300, if family == POISSON { f64::MAX } else { 1.0 - 1e-15 }) } };
-                let yi = y(i);
-                // Poisson deviance 2[y log(y/mu) - (y - mu)]; binomial -2 log-likelihood.
-                dev += if family == POISSON { 2.0 * ((if yi > 0.0 { yi * log(yi / mu) } else { 0.0 }) - (yi - mu)) }
-                       else if family == GAUSSIAN { (yi - mu) * (yi - mu) }
-                       else { -2.0 * binomial_loglik(yi, e) };
+                let m = if family == POISSON { exp(e) } else if family == GAUSSIAN { e } else { 1.0 / (1.0 + exp(-e)) };
+                if !m.is_finite() { ok = false; break; }
+                if let Some(held) = eta.as_deref_mut() { held[i] = e; }
+                mu[i] = if family == GAUSSIAN { m } else { m.clamp(1e-300, if family == POISSON { f64::MAX } else { 1.0 - 1e-15 }) };
+                let yi = d.y[i];
+                // Poisson deviance 2[y log(y/mu) - (y - mu)]; binomial -2 log-likelihood; each times its prior weight.
+                dev += prior(i) * (if family == POISSON { 2.0 * ((if yi > 0.0 { yi * log(yi / mu[i]) } else { 0.0 }) - (yi - mu[i])) }
+                       else if family == GAUSSIAN { (yi - mu[i]) * (yi - mu[i]) }
+                       else { -2.0 * binomial_loglik(yi, e) });
             }
-            if ok && dev.is_finite() { beta = trial; break; }
+            if ok && dev.is_finite() { *beta = trial; break; }
             step /= 2.0;
-            if step < 1e-10 { return ERR_NOT_CONVERGED; }
+            if step < 1e-10 { return Ended::NotConverged; }
         }
-        unsafe { STATS.iterations = iteration };
-        if fabs(dev - last_dev) / (fabs(dev) + 0.1) < tol {
-            return finish_unstratified(family, &beta);
-        }
+        if fabs(dev - last_dev) / (fabs(dev) + 0.1) < tol { return Ended::Converged(iteration); }
         last_dev = dev;
     }
-    ERR_NOT_CONVERGED
+    Ended::NotConverged
+}
+
+/// Unstratified IRLS for the regression widget, through the shared one.
+fn fit_unstratified(family: u32, max_iter: u32, tol: f64) -> i32 {
+    let (n, p) = shape();
+    let x = unsafe { core::slice::from_raw_parts(x_ptr() as *const f64, n * p) };
+    let ys = unsafe { core::slice::from_raw_parts(core::ptr::addr_of!(Y) as *const f64, n) };
+    let offsets = unsafe { core::slice::from_raw_parts(core::ptr::addr_of!(OFFSET) as *const f64, n) };
+    let mu = unsafe { core::slice::from_raw_parts_mut(mu_ptr(), n) };
+    let mut beta = [0.0f64; MAX_COLS];
+    let design = Design { x, stride: p, rows: n, p, y: ys, offset: Some(offsets), prior: None };
+    match irls::<MAX_COLS, { MAX_COLS * MAX_COLS }>(family, &design, max_iter, tol, mu, &mut beta, None, None, None) {
+        Ended::Converged(iteration) => { unsafe { STATS.iterations = iteration }; finish_unstratified(family, &beta) }
+        Ended::NotConverged => ERR_NOT_CONVERGED,
+        Ended::Singular => ERR_SINGULAR,
+    }
 }
 
 fn finish_unstratified(family: u32, beta: &[f64; MAX_COLS]) -> i32 {
@@ -260,7 +302,7 @@ fn finish_unstratified(family: u32, beta: &[f64; MAX_COLS]) -> i32 {
     for r in 0..p { for c in 0..r { a[c * MAX_COLS + r] = a[r * MAX_COLS + c]; } }
     let mut dummy = [0.0f64; MAX_COLS];
     let inv = unsafe { &mut *(inv_ptr() as *mut [f64; MAX_COLS * MAX_COLS]) };
-    if !cholesky_solve(&a, p, &mut dummy, Some(inv)) { return ERR_SINGULAR; }
+    if !cholesky_solve::<MAX_COLS, { MAX_COLS * MAX_COLS }>(&a, p, &mut dummy, Some(inv)) { return ERR_SINGULAR; }
     for j in 0..p { unsafe { *beta_ptr().add(j) = beta[j] }; }
     unsafe {
         STATS.loglik = loglik; STATS.pearson = pearson;
@@ -290,7 +332,7 @@ fn fit_stratified(max_iter: u32, tol: f64) -> i32 {
         let mut step_dir = score;
         let mut a = info;
         for r in 0..p { for c in 0..r { a[c * MAX_COLS + r] = a[r * MAX_COLS + c]; } }
-        if !cholesky_solve(&a, p, &mut step_dir, None) { return ERR_SINGULAR; }
+        if !cholesky_solve::<MAX_COLS, { MAX_COLS * MAX_COLS }>(&a, p, &mut step_dir, None) { return ERR_SINGULAR; }
         let mut step = 1.0;
         let mut trial = [0.0f64; MAX_COLS];
         loop {
@@ -386,7 +428,7 @@ fn finish_stratified(beta: &[f64; MAX_COLS], strata: usize) -> i32 {
     for r in 0..p { for c in 0..r { a[c * MAX_COLS + r] = a[r * MAX_COLS + c]; } }
     let mut dummy = [0.0f64; MAX_COLS];
     let inv = unsafe { &mut *(inv_ptr() as *mut [f64; MAX_COLS * MAX_COLS]) };
-    if !cholesky_solve(&a, p, &mut dummy, Some(inv)) { return ERR_SINGULAR; }
+    if !cholesky_solve::<MAX_COLS, { MAX_COLS * MAX_COLS }>(&a, p, &mut dummy, Some(inv)) { return ERR_SINGULAR; }
     // Strata that inform the fit, those that do not, and the Pearson statistic over informative rows.
     stratum_order(strata);
     let (mut used_rows, mut used_strata, mut dropped, mut pearson) = (0u32, 0u32, 0u32, 0.0);

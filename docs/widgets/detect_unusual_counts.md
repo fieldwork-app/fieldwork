@@ -66,6 +66,10 @@ years: the weeks read, what the method expects and its upper limit.
 
 ## History
 
+### 2026-12-11 · Farrington fitted by Regression's routine (0.4.4)
+
+Farrington's model is fitted by the same routine as Regression's. Its figures and alarms are the same.
+
 ### 2026-12-09 · Before counts records (0.4.3)
 
 **Fixed:** Before counted a wide file's values, one per record per column. It now counts the records shown.

@@ -27,6 +27,9 @@ shown in a local build is not a claim that it has been published.
 - **Measure area checks an outline twice as fast.** Whether an outline can be measured by adding its parts is checked
   in the kernel: the world's 233 countries in 2.52 s, from 5.13 s; Canada in 754 ms, from 1,261 ms. The answers are
   the same (Measure area 0.4.2).
+- **Farrington's model and Regression share one fit.** Detect unusual counts fitted Farrington's model with a copy of
+  its own; it now uses Regression's. Its figures move by at most 1e-12 relative and its alarms are the same. Over twenty
+  years, Noufaily's settings run in 158 ms, from 197; the defaults in 16.6 ms, from 13.5 (Detect unusual counts 0.4.4).
 
 ## 0.226.0
 

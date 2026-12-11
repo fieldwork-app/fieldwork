@@ -342,7 +342,6 @@ struct Work<'a> {
     mu: &'a mut [f64],
     eta: &'a mut [f64],
     w: &'a mut [f64],
-    z: &'a mut [f64],
     hat: &'a mut [f64],
     omega: &'a mut [f64],
     x: &'a mut [f64],
@@ -357,11 +356,10 @@ fn carve(scratch: &mut [f64], n: usize) -> Work<'_> {
     let (mu, rest) = rest.split_at_mut(n);
     let (eta, rest) = rest.split_at_mut(n);
     let (w, rest) = rest.split_at_mut(n);
-    let (z, rest) = rest.split_at_mut(n);
     let (hat, rest) = rest.split_at_mut(n);
     let (omega, rest) = rest.split_at_mut(n);
     let (x, _) = rest.split_at_mut(n * P_MAX);
-    Work { block_of, index, block, y, prior, mu, eta, w, z, hat, omega, x }
+    Work { block_of, index, block, y, prior, mu, eta, w, hat, omega, x }
 }
 
 /// A fitted model's figures: β, the unscaled covariance, the dispersion and residual degrees of freedom.
@@ -372,101 +370,25 @@ struct Fit {
     df: f64,
 }
 
-/// A small symmetric positive-definite inverse, by Gauss-Jordan with partial pivoting; None where it is singular.
-fn invert(a: &[f64; P_MAX * P_MAX], p: usize, out: &mut [f64; P_MAX * P_MAX]) -> Option<()> {
-    let width = 2 * p;
-    let mut m = [0.0f64; P_MAX * 2 * P_MAX];
-    for r in 0..p {
-        for c in 0..p {
-            m[r * width + c] = a[r * P_MAX + c];
-        }
-        m[r * width + p + r] = 1.0;
-    }
-    for c in 0..p {
-        let mut pivot = c;
-        for r in c + 1..p {
-            if fabs(m[r * width + c]) > fabs(m[pivot * width + c]) {
-                pivot = r;
-            }
-        }
-        if pivot != c {
-            for j in 0..width {
-                m.swap(c * width + j, pivot * width + j);
-            }
-        }
-        let piv = m[c * width + c];
-        if fabs(piv) < 1e-300 {
-            return None;
-        }
-        for j in 0..width {
-            m[c * width + j] /= piv;
-        }
-        for r in 0..p {
-            if r != c {
-                let factor = m[r * width + c];
-                if factor != 0.0 {
-                    for j in 0..width {
-                        m[r * width + j] -= factor * m[c * width + j];
-                    }
-                }
-            }
-        }
-    }
-    for r in 0..p {
-        for c in 0..p {
-            out[r * P_MAX + c] = m[r * width + p + c];
-        }
-    }
-    Some(())
-}
-
 /// A quasi-Poisson GLM with a log link, as R's glm.fit computes it: start at y + 0.1, iterate IRLS until the deviance
 /// changes by under 1e-8 relative, at most 25 times. The working weights and the unscaled covariance are those of the
 /// last iteration, as R keeps them; the dispersion is summary.glm's, Σ w (y - μ)²/μ over the residual degrees of
 /// freedom, with those weights. Some(converged), or None where the information is singular.
+///
+/// FITTED BY THE REGRESSION'S IRLS (epi-kernel-1, 2026-12-11): crate::glm::irls, with this model's prior weights, R's
+/// iteration limit and tolerance, and the last iteration's weights and inverse. Until this date it was a copy of its own,
+/// with a Gauss-Jordan inverse in place of the Cholesky factor.
 fn quasi_poisson(work: &mut Work, rows: usize, p: usize, fit: &mut Fit) -> Option<bool> {
-    let (y, prior) = (&work.y[..rows], &work.prior[..rows]);
-    for i in 0..rows {
-        work.mu[i] = y[i] + 0.1;
-        work.eta[i] = log(work.mu[i]);
-    }
-    let deviance = |mu: &[f64]| -> f64 {
-        2.0 * (0..rows).fold(0.0, |t, i| {
-            t + prior[i] * ((if y[i] > 0.0 { y[i] * log(y[i] / mu[i]) } else { 0.0 }) - (y[i] - mu[i]))
-        })
+    let design = crate::glm::Design { x: &work.x[..rows * P_MAX], stride: P_MAX, rows, p, y: &work.y[..rows],
+        offset: None, prior: Some(&work.prior[..rows]) };
+    let ended = crate::glm::irls::<P_MAX, { P_MAX * P_MAX }>(crate::glm::POISSON, &design, 25, 1e-8, &mut work.mu[..rows], &mut fit.beta,
+        Some(&mut work.w[..rows]), Some(&mut fit.unscaled), Some(&mut work.eta[..rows]));
+    let converged = match ended {
+        crate::glm::Ended::Singular => return None,
+        crate::glm::Ended::Converged(_) => true,
+        crate::glm::Ended::NotConverged => false,
     };
-    let mut dev = f64::INFINITY;
-    let mut converged = false;
-    for _ in 0..25 {
-        let mut a = [0.0f64; P_MAX * P_MAX];
-        let mut bv = [0.0f64; P_MAX];
-        for i in 0..rows {
-            work.z[i] = work.eta[i] + (y[i] - work.mu[i]) / work.mu[i];
-            work.w[i] = prior[i] * work.mu[i];
-            let row = &work.x[i * P_MAX..i * P_MAX + p];
-            for r in 0..p {
-                bv[r] += work.w[i] * row[r] * work.z[i];
-                for c in 0..p {
-                    a[r * P_MAX + c] += work.w[i] * row[r] * row[c];
-                }
-            }
-        }
-        invert(&a, p, &mut fit.unscaled)?;
-        for r in 0..p {
-            fit.beta[r] = (0..p).fold(0.0, |t, j| t + fit.unscaled[r * P_MAX + j] * bv[j]);
-        }
-        for i in 0..rows {
-            let row = &work.x[i * P_MAX..i * P_MAX + p];
-            work.eta[i] = (0..p).fold(0.0, |t, j| t + row[j] * fit.beta[j]);
-            work.mu[i] = exp(work.eta[i]);
-        }
-        let d = deviance(&work.mu[..rows]);
-        if fabs(d - dev) / (fabs(d) + 0.1) < 1e-8 {
-            converged = true;
-            break;
-        }
-        dev = d;
-    }
+    let y = &work.y[..rows];
     fit.df = (rows - p) as f64;
     fit.dispersion = (0..rows).fold(0.0, |t, i| {
         let r = (y[i] - work.mu[i]) / work.mu[i];
