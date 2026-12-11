@@ -97,7 +97,24 @@ test('the story map: axe-core finds nothing at WCAG 2.0 and 2.1 A and AA; keyboa
       &&e.getBoundingClientRect().width>w+1).map(e=>`${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`),width);
     expect(over,`nothing wider than ${width} px`).toEqual([]);
     expect(cut,`no heading cut off at ${width} px`).toBe(0);
+    // AND NOTHING OVER THE NARRATIVE (PR #42's review, missed by this audit at first): the map within its own row.
+    const [shown,narrative]=await Promise.all([view.locator('.story-stage .catchment-leaflet').boundingBox(),view.locator('.story-narrative').boundingBox()]);
+    expect(shown.y+shown.height,`the map above the narrative at ${width} px`).toBeLessThanOrEqual(narrative.y+1);
   }
+
+  // 7b. CONTRAST IN THE DARK THEME (1.4.3; PR #42's review, missed by this audit at first): the story map is white paper
+  // in every theme. Measured, not left to axe-core, which passed the dark theme while its buttons were 1.07:1.
+  await page.setViewportSize({width:1400,height:900});
+  await page.evaluate(()=>document.documentElement.setAttribute('data-theme','dark'));
+  const lum=c=>{const [r,g,b]=c.match(/\d+(\.\d+)?/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;});
+    return .2126*r+.7152*g+.0722*b;};
+  const ratio=(fg,bg)=>{const [a,b]=[lum(fg),lum(bg)].sort((p,q)=>q-p);return (a+.05)/(b+.05);};
+  const inks=await view.locator('[data-story-map]').evaluate(root=>[...root.querySelectorAll('button,p,h1,h2,td,th,li')]
+    .filter(e=>e.textContent.trim()&&e.getClientRects().length&&!e.closest('.leaflet-container,.story-status')).map(e=>{let bg='rgba(0, 0, 0, 0)',at=e;
+      while(at&&/rgba\(0, 0, 0, 0\)|transparent/.test(bg)){bg=getComputedStyle(at).backgroundColor;at=at.parentElement;}
+      return {text:e.textContent.trim().slice(0,30),colour:getComputedStyle(e).color,bg};}));
+  for(const s of inks)expect.soft(ratio(s.colour,s.bg),`${s.text}, dark theme: AA`).toBeGreaterThanOrEqual(4.5);
+  await page.evaluate(()=>document.documentElement.removeAttribute('data-theme'));
 
   // 8. WHERE A STORY MAP IS SET UP: a chapter's Inspector and the Map's Configure…, by the same automated floor.
   await page.setViewportSize({width:1400,height:900});

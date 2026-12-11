@@ -18,6 +18,7 @@ import type {DrawnDensity,PanelScale} from './raster-panels.js';
 import {basemapAvailable,basemapOf} from './basemaps.js';
 import {FOCUS_LIMIT,boxAroundArea,insetBoxOf,type Box,type Corner} from './map-inset.js';
 import {staticMapFrame} from './static-map.js';
+import {polygonMapBounds} from './catchment-output.js';
 import {isRasterPort} from './raster-panels.js';
 import {isPolygonPort} from './polygon-layers.js';
 import {isPointPort,MAX_POINT_LAYERS,LABEL_CEILING} from './point-layers.js';
@@ -151,9 +152,12 @@ export function openMapConfig(nodeId:string){
   const story=ctx.story();
   let journey:StoryJourney|undefined=story?.journey?structuredClone(story.journey):undefined;
   const journeyBefore=JSON.stringify(journey??null);
+  // THE WAY OF TRAVELLING CHOSEN BEFORE THE ORDER IS KEPT TOO (PR #42's review): a journey needs both, and the one chosen
+  // first was lost when the dialog drew again.
+  let modeHeld=journey?.mode??'';
   openConfigDialog<Draft>({
     id:'map-config',spatialReference:true,widget:'Map',step:node.params.label||TYPES.map_output.title,draft:structuredClone(node.params),
-    sections:draft=>({settings:mapSettings({...node,params:draft})+(story?groupSections('Story map',mapStorySection(story,journey)):''),
+    sections:draft=>({settings:mapSettings({...node,params:draft})+(story?groupSections('Story map',mapStorySection(story,journey,modeHeld)):''),
       // THE MAP ITSELF, AS IT WILL LOOK (the practitioner, 2026-11-10: "the Preview is empty. I think it's helpful to be
       // able to preview the map esp if updating mark size and viewing PM Tiles"). The last run, drawn with the draft.
       preview:ctx.result()?.outputs.some(o=>o.nodeId===nodeId)
@@ -209,7 +213,7 @@ export function openMapConfig(nodeId:string){
       root.querySelector('[data-inset-from-area]')?.addEventListener('click',()=>{
         const drawnNow=ctx.result()?.outputs.find(o=>o.nodeId===nodeId),area=drawnNow?.boundary;
         if(!area||(area.type!=='Polygon'&&area.type!=='MultiPolygon')){note='Run the workflow with a study area connected to centre the inset on it.';redraw();return;}
-        const picked=insetBoxOf(boxAroundArea(area as Parameters<typeof boxAroundArea>[0]),staticMapFrame(drawnNow).bounds as Box);
+        const picked=insetBoxOf(boxAroundArea(area as Parameters<typeof boxAroundArea>[0]),(polygonMapBounds(drawnNow)??staticMapFrame(drawnNow).bounds) as Box);
         if(typeof picked==='string')note=picked==='This view shows nearly the whole map. Zoom in to the part to enlarge.'
           ?'The study area is nearly the whole map, so an inset of it would repeat the map.':picked;
         else{note='';draft.inset={...(draft.inset??{}),box:picked};}
@@ -218,6 +222,7 @@ export function openMapConfig(nodeId:string){
       // THE STORY MAP'S JOURNEY: the two columns, an icon for each way of travelling, a leg reversed.
       const journeyOf=():StoryJourney|undefined=>{
         const order=root.querySelector<HTMLSelectElement>('#story-order')?.value??'',mode=root.querySelector<HTMLSelectElement>('#story-mode')?.value??'';
+        modeHeld=mode;
         if(!order)return undefined;
         return {order,mode,icons:journey?.mode===mode?journey.icons:{},...(journey?.order===order&&journey.reversed?.length?{reversed:journey.reversed}:{})};};
       on('#story-order',()=>{journey=journeyOf();});
@@ -344,7 +349,7 @@ let disposePreview:(()=>void)|undefined;let previewMap:import('leaflet').Map|und
 /** THE STORY MAP, IN THE MAP'S CONFIGURE… (experiment 253; the practitioner, 2026-12-10: "The configuration for the story
  *  map is not in the map configuration dialog", and "what is c1, c2, etc?"). Each leg by its own name, with its order,
  *  how it was travelled, its icon and the way it plays. */
-function mapStorySection(story:NonNullable<ReturnType<MapKit['story']>>,journey:StoryJourney|undefined):string{
+function mapStorySection(story:NonNullable<ReturnType<MapKit['story']>>,journey:StoryJourney|undefined,modeHeld=''):string{
   const {lines}=story,columns=lineColumns(lines),dis=story.writable?'':' disabled';
   if(!columns.length)return `<p class="muted">The chapters in this workflow draw no lines, so the story map plays no journey. `
     +`A step that measures distances, marked as a chapter, draws them.</p>`;
@@ -355,7 +360,7 @@ function mapStorySection(story:NonNullable<ReturnType<MapKit['story']>>,journey:
   return `<p>The chapters in this workflow draw ${lines.length} line${lines.length===1?'':'s'}. Each is a leg of the journey: `
     +`choose the column that puts the legs in order and the one that says how each was travelled.</p>`
     +`<div class="field"><label class="field-label" for="story-order">Order of the legs</label><select id="story-order"${dis}>${options(journey?.order)}</select></div>`
-    +`<div class="field"><label class="field-label" for="story-mode">How each leg was travelled</label><select id="story-mode"${dis}>${options(journey?.mode)}</select></div>`
+    +`<div class="field"><label class="field-label" for="story-mode">How each leg was travelled</label><select id="story-mode"${dis}>${options(journey?.mode??modeHeld)}</select></div>`
     +(journey?.mode?`<p class="muted">An icon for each way of travelling, guessed from its word until you choose.</p>`
       +columnValues(lines,journey.mode).map(v=>`<label class="story-icon-choice"><span>${esc(v)}</span><select data-story-icon-for="${esc(v)}"${dis}>`
         +STORY_ICONS.map(i=>`<option value="${i}"${i===iconOf(v)?' selected':''}>${esc(STORY_ICON_WORDS[i])}</option>`).join('')+`</select></label>`).join(''):'')

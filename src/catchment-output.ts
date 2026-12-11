@@ -2,10 +2,11 @@ import {areaBorderWidth,type AreaBorders} from './outline-style.js';
 import {RING_RED,RING_BLUE,bandColour,MATPLOTLIB_TAB10,BAND_OPACITY,orderedSteps,categoricalSteps,polygonShading,shadedValues,classRanges,type classifyValues,classifyCategories,FIGURE_ROLE,markPath,CARRIED_POINT_COLOUR} from './presentation.js';
 import type {Polygons} from './catchments.js';
 import type {DisplayValue,Receipt} from './results.js';
-import {lineKeyLabel,lineLayersSvg,lineVerticesOf,type LineLayerOnMap} from './map-lines.js';
+import {lineKeyLabel,lineLayersOf,lineLayersSvg,lineVerticesOf,type LineLayerOnMap} from './map-lines.js';
 import type {Boundary,Escape,Position,PointCollection,WorkflowNode} from './types.js';
 import {observationRadius} from './point-layers.js';
 import {lowest} from './extremes.js';
+import {drawnBounds} from './map-inset.js';
 /** POLYGONS ARE DATA, OR THEY ARE THE GROUND A POINT STANDS ON (the practitioner, 2026-11-23: *"polygons can be data
  *  bearing but the polygon can be just context for the points. If there are no points then we must be using the polygon
  *  data if there are any, particularly if we merge a table and a polygon (study area)."*). A hue per feature says "these
@@ -102,7 +103,9 @@ const contextRings=(area?:Boundary|null):Position[][]=>!area?[]:area.type==='Pol
  *  route drawn across a border lies partly outside the polygons' own extent, and a frame that spans only the
  *  polygons clips it away. */
 export function polygonFrame(p:Polygons,area?:Boundary|null,box?:readonly [number,number,number,number],
-  lines?:readonly LineLayerOnMap[]):{project:(c:Position)=>[number,number];bounds:[number,number,number,number];height:number;scale:number}|null{
+  lines?:readonly LineLayerOnMap[],
+  /** As `polygonSvg`'s `withKey`: a drawing without its key band is that much shorter (PR #42's review). */
+  withKey=true):{project:(c:Position)=>[number,number];bounds:[number,number,number,number];height:number;scale:number}|null{
   const coords=p.kind==='hexbin'
     ?[...p.features.flatMap(f=>f.geometry.type==='Polygon'?f.geometry.coordinates.flat():f.geometry.coordinates.flat(2)),
       ...lineVerticesOf(lines??[])]
@@ -117,8 +120,19 @@ export function polygonFrame(p:Polygons,area?:Boundary|null,box?:readonly [numbe
   }
   const over:[number,number,number,number]=box?[box[0],box[1],box[2],box[3]]:[west,south,east,north];
   const frame=plotFrame(over,{width:790,margin:60});
-  return {bounds:[west,south,east,north],scale:frame.scale,
-    height:frame.height+keyBand(p.features),project:frame.project};
+  // AN ENLARGED PART'S GROUND IS WHAT ITS DRAWING COVERS (PR #42's review): the whole layer's extent fetched the whole
+  // layer's tiles, at the whole layer's zoom, for a drawing of one part of it.
+  return {bounds:box?drawnBounds(over,frame.height,frame.scale):[west,south,east,north],scale:frame.scale,
+    height:frame.height+(withKey?keyBand(p.features):0),project:frame.project};
+}
+/** THE WHOLE OF A POLYGON MAP, its areas, its study area and its lines, which an inset picked on it is a part of (PR
+ *  #42's review: picked against `staticMapFrame`, which leaves polygon layers out, an inset centred on a study area inside
+ *  wider areas was refused as nearly the whole map). Null for a map with no polygons. */
+export function polygonMapBounds(shown:DisplayValue&{polygons?:Polygons;boundary?:unknown}):[number,number,number,number]|null{
+  if(!shown.polygons)return null;
+  const area=shown.boundary&&typeof shown.boundary==='object'&&['Polygon','MultiPolygon'].includes((shown.boundary as {type?:string}).type??'')
+    ?shown.boundary as Boundary:undefined;
+  return polygonFrame(shown.polygons,area,undefined,lineLayersOf(shown))?.bounds??null;
 }
 /** THE KEY'S OWN BAND, under the map rather than over it (2026-11-15): drawn in the frame's last 45 px, Salmonella's
  *  ramp and its labels lay on Switzerland's tiles and place names and could not be read. The figure is this much

@@ -3,7 +3,8 @@
 _Created 2026-12-11 · Updated 2026-12-11_
 
 **Status:** checks a browser can make done, 2026-12-11, Chromium: two failures found and fixed, and the movement given a
-Pause. VoiceOver, WebKit and the PDF not done. An audit, not an experiment: it checks the
+Pause. The audit then missed four failures, found by PR #42's review and fixed: see
+[What this audit missed](#what-this-audit-missed-found-by-pr-42s-review-2026-12-11). VoiceOver, WebKit and the PDF not done. An audit, not an experiment: it checks the
 story map ([251](../experiments/251-a-story-map.md), [253](../experiments/253-a-story-maps-parts-and-chapters.md))
 against the standard the [Section 508 audit](section-508-audit.md) holds Fieldwork to, by the same method.
 
@@ -55,6 +56,21 @@ one's own; and the Pause in `tests/a-story-map.browser.mjs`. Pass or fail per ch
 | 1.4.4 Resize text (AA) | A 700 by 450 window, the story map at 200% of 1400 by 900 | Pass |
 | 1.4.10 Reflow (2.1 AA) | A 320-pixel window: nothing outside the map's tiles wider than the window | **Failed, fixed**: the one-column layout could not shrink below its widest content, the Draft as select and the map's basemap picker, so the narrative was 434 px and 13 headings ran off the edge. The column, the bar and the map's toolbar now shrink and wrap |
 | 1.4.3 Contrast (AA) | The narrative's text, measured in `tests/a-story-map.browser.mjs`; the rest by axe-core | Pass |
+
+## What this audit missed, found by PR #42's review, 2026-12-11
+
+The review of the release found four failures the checks above passed. Each is now checked, in
+`tests/story-map-wcag.browser.mjs` and `tests/story-map-review.browser.mjs` (Chromium), and was seen failing first.
+
+| Criterion | What was missed | Why the audit missed it | Now |
+| --- | --- | --- | --- |
+| 1.4.3 Contrast (AA) | In the dark theme the story map stayed white paper while its buttons took the dark theme's colours: Move up, Move down and every Write were 1.07:1 to 2.2:1, and the part editor lost its styling | Every check ran in the light theme; axe-core, run in the dark theme, did not flag these either | **Fixed**: the light tokens are declared on the story map and the publication page, so they read as paper in every theme; the editor is styled there as in a publication. Measured in both tests |
+| 1.4.4 Resize text, 1.4.10 Reflow | At 700 by 450 and at 320 px the map ran out of its row and lay over the narrative | Only sideways overflow was measured | **Fixed**: the map keeps to its row. The map's own bottom is measured against the narrative's top |
+| 1.4.10 Reflow, on WebKit | The status line, moved off the left edge to be heard and not seen, was wider than a 700 px window | Found by CI on WebKit, run 48784198111; Chromium passed. Not run locally | **Fixed**: hidden as Fieldwork's other screen-reader text is, one pixel wide. Not yet seen passing on WebKit |
+| 2.4.3 Focus order (A) | Cancel or Escape in a part's editor, and Move up, Move down and Use this view, drew the story map again: focus went to the page and the map back to the introduction | Focus was checked through the Save dialog only | **Fixed**: drawn again where it was, the chapter shown, the narrative's scroll and the control in focus kept; Cancel and Escape return focus to the part's Write |
+
+Also found by the review and fixed, outside WCAG: printing showed the Write and Save buttons and "Not written yet", and
+left 40% of a screen blank after each part; a paused leg asked for a frame sixty times a second.
 
 **Predicted and not borne out:** the Inspector's and Configure…'s help text at AA (it passes); focus order around the
 Write buttons (it is reading order); the map by keyboard (Leaflet's own keys work inside the story map).

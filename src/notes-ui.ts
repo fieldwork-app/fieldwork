@@ -422,7 +422,9 @@ export function notesPanel(notes:readonly Note[],
         +`<p class="muted">Mark a step with In the story map in its Inspector: each marked step is a chapter.</p></section>`)
       +`<section class="notes-part" data-story-others><h3>Other notes <span class="muted">${others.length} note${others.length===1?'':'s'}</span>${add}</h3>`
       +`<p class="muted">Notes that are not a chapter’s story note. The story map does not show them.</p>`
-      +others.map(n=>card(n,n.section,false)).join('')+`</section>`;
+      +others.map(n=>card(n,n.section,false)).join('')+`</section>`
+      // WORKS CITED, as References lists them where IMRaD is shown (PR #42's review: a chapter's [1] pointed at nothing).
+      +(references.length?`<section class="notes-part" data-story-references><h3>Works cited</h3>${referenceBlock(references,esc)}${online}</section>`:'');
   }
   return head+body;
 }
@@ -568,7 +570,8 @@ export function openNoteDialog(note:Note,context:NoteContext,esc:Escape){
   if(examples)examples.onclick=()=>openManual('surface:notes','Notes',esc);
   if(manual&&widget)manual.onclick=()=>openManual(widget.type,widget.title,esc);
   const gloss=$('#note-gloss');
-  const sayGloss=(which:string)=>{gloss.textContent=which&&FUNCTION_GLOSS[which]
+  // NO IMRaD, NO GLOSS OF ITS FUNCTION (PR #42's review): a story map's note said what an IMRaD function does for a reader.
+  const sayGloss=(which:string)=>{gloss.textContent=!imrad?'':which&&FUNCTION_GLOSS[which]
     ?`${which} — ${FUNCTION_GLOSS[which]}`
     :which&&!KNOWN_NOTE_FUNCTIONS.includes(which)
     ?`${which} — a function this application does not name, kept as its author wrote it`
@@ -599,7 +602,9 @@ export function openNoteDialog(note:Note,context:NoteContext,esc:Escape){
   const tell=(of:string)=>{count.textContent=`${words(of)} words · ${of.length} chars`;};
   // IN EACH TARGET: the heading and length this note's role takes in each product the project writes towards.
   const targetsPanel=$('#note-targets');
-  const drawTargets=(sec:string,f:string)=>{const rows=context.targetsFor?.(sec as WriteUpPart,f)??[];
+  // AND NO "NO TARGET HAS A PLACE" (PR #42's review): a story map places a note by the chapter it is written for, not by
+  // its section and function, so what this panel says of those does not apply.
+  const drawTargets=(sec:string,f:string)=>{if(!imrad){targetsPanel.innerHTML='';return;}const rows=context.targetsFor?.(sec as WriteUpPart,f)??[];
     targetsPanel.innerHTML=rows.length?`<h4>In each target</h4><ul>${rows.map(r=>`<li><strong>${esc(r.label)}</strong>: ${esc(r.heading)}, ${esc(r.length)}</li>`).join('')}</ul>`
       :context.targetsFor?'<p class="muted">No target the project writes towards has a place for a note of this section and function.</p>':'';};
   drawTargets(note.section,fn);

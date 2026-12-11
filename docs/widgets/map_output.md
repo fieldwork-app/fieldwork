@@ -400,6 +400,12 @@ It was a separate Configure… in the story map itself.
 source wound opposite ways, or whose hole is wound as its outer ring. A raster drawn as hillshade alone is no longer
 said, in the step's facts, to be drawn in classes.
 
+**Fixed,** from the pull request's review before release: the way of travelling chosen before the order column is
+kept; choosing another order column lets each chapter play every leg again, since the legs it chose were the old
+column's. On a map of polygons, an inset picked on the map or centred on the study area is measured against the
+polygons drawn, and was refused as nearly the whole map where they reach past the study area; an inset's frames are as
+tall as their drawings, and a locator's enlarged part is grounded on the tiles it covers.
+
 ### 2026-12-10 · Blues for a polygon layer's value (0.62.0)
 
 **Added:** blues in **Configure… → Polygons → Colours for a value**, for water and depth. Left at the first choice, a

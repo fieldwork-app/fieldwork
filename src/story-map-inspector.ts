@@ -26,6 +26,7 @@ export interface StoryInspectorActions {
   mark():void;
   unmark():void;
   remove(id:string):void;
+  /** `legs: undefined` is every leg; an empty list, none. */
   set(id:string,patch:Partial<Pick<StoryMark,'title'|'date'|'dateEnd'|'legs'>>):void;
   note(id:string,text:string):void;
 }
@@ -45,7 +46,7 @@ export function storyInspectorMarkup(kit:StoryInspectorKit):string{
       +`<label class="story-field">To <input type="date" data-story-date-end value="${esc(m.dateEnd??'')}"></label></div>`
       +(kit.legs.length?`<fieldset class="story-legs"><legend>Legs it plays</legend>`
         +`<p class="muted">The legs this chapter plays on the map, in order. Their icons and direction are set in the Map’s Configure….</p>`
-        +kit.legs.map(l=>`<label><input type="checkbox" data-story-leg value="${esc(l.order)}"${!m.legs?.length||m.legs.includes(l.order)?' checked':''}> `
+        +kit.legs.map(l=>`<label><input type="checkbox" data-story-leg value="${esc(l.order)}"${!m.legs||m.legs.includes(l.order)?' checked':''}> `
           +`${esc(l.name||l.order)}${l.name&&l.name!==l.order?` <span class="muted">(${esc(l.order)})</span>`:''}</label>`).join('')
         +`</fieldset>`:'')
       +`<button type="button" class="button small" data-story-remove>Remove this chapter</button></fieldset>`;
@@ -70,6 +71,7 @@ export function wireStoryInspector(host:HTMLElement,act:StoryInspectorActions):v
     for(const leg of box.querySelectorAll<HTMLInputElement>('[data-story-leg]'))leg.addEventListener('change',()=>{
       const all=[...box.querySelectorAll<HTMLInputElement>('[data-story-leg]')];
       const on=all.filter(b=>b.checked).map(b=>b.value);
-      act.set(id,{legs:on.length===all.length?[]:on});});
+      // EVERY LEG TICKED IS NO LIST (ALL LEGS); NONE TICKED IS AN EMPTY LIST (NO LEGS) (PR #42's review: unticking the last leg ticked them all again).
+      act.set(id,{legs:on.length===all.length?undefined:on});});
   }
 }

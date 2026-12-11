@@ -21,7 +21,8 @@ export interface StoryMark {
   title?:string;
   /** The authored note that is this section's text, by id. */
   note?:string;
-  /** The values of the order column this section plays; absent, every leg the step draws. */
+  /** The values of the order column this section plays; absent, every leg the step draws; empty, none (PR #42's review:
+   *  unticking the last leg was kept as every leg). */
   legs?:string[];
   /** A date or the first of a range, as ISO yyyy-mm-dd. */
   date?:string;
@@ -36,7 +37,12 @@ export interface StoryJourney {order:string; mode:string; icons:Record<string,St
 export interface Story {marks:StoryMark[]; journey?:StoryJourney}
 
 const ISO_DAY=/^\d{4}-\d{2}-\d{2}$/;
-const isDay=(v:unknown):v is string=>typeof v==='string'&&ISO_DAY.test(v)&&!Number.isNaN(Date.parse(v));
+/** A DAY THE CALENDAR HAS: 2026-02-30 parses, as 2 March, and is not one (PR #42's review). */
+export const isDay=(v:unknown):v is string=>{
+  if(typeof v!=='string'||!ISO_DAY.test(v))return false;
+  const [y,m,d]=v.split('-').map(Number) as [number,number,number],t=new Date(Date.UTC(y,m-1,d));
+  return t.getUTCFullYear()===y&&t.getUTCMonth()===m-1&&t.getUTCDate()===d;
+};
 const finite=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v);
 
 /** Read as the gallery's marks are: a mark that cannot be read, or one in a workflow the project does not list, is
@@ -48,13 +54,13 @@ export function readStory(raw:unknown,workflows:readonly string[]):Story|undefin
     if(!isRecord(m)||typeof m.id!=='string'||!m.id||seen.has(m.id)||typeof m.workflow!=='string'||!workflows.includes(m.workflow)
       ||typeof m.node!=='string'||!m.node)return [];
     seen.add(m.id);
-    const legs=Array.isArray(m.legs)?[...new Set((m.legs as unknown[]).filter((l):l is string=>typeof l==='string'&&!!l))]:[];
+    const legs=Array.isArray(m.legs)?[...new Set((m.legs as unknown[]).filter((l):l is string=>typeof l==='string'&&!!l))]:undefined;
     const v=isRecord(m.view)&&finite(m.view.lat)&&finite(m.view.lng)&&finite(m.view.zoom)
       ?{lat:m.view.lat,lng:m.view.lng,zoom:m.view.zoom}:undefined;
     const date=isDay(m.date)?m.date:undefined;
     const dateEnd=date&&isDay(m.dateEnd)&&m.dateEnd>date?m.dateEnd:undefined;
     return [{id:m.id,workflow:m.workflow,node:m.node,...(typeof m.title==='string'&&m.title.trim()?{title:m.title.trim()}:{}),...(typeof m.note==='string'&&m.note?{note:m.note}:{}),
-      ...(legs.length?{legs}:{}),...(date?{date}:{}),...(dateEnd?{dateEnd}:{}),...(v?{view:v}:{})}];
+      ...(legs?{legs}:{}),...(date?{date}:{}),...(dateEnd?{dateEnd}:{}),...(v?{view:v}:{})}];
   });
   const j=raw.journey;
   const journey:StoryJourney|undefined=isRecord(j)&&typeof j.order==='string'&&j.order&&typeof j.mode==='string'
@@ -96,12 +102,12 @@ function pathOf(g:LineLike['geometry']):[number,number][]{
 }
 /** THE LEGS, IN THE ORDER COLUMN'S ORDER: numbers as numbers and words in reading order (c1-2 before c1-10). A line
  *  with no value in the order column is not a leg of the journey and is left out; with `only`, the values a section
- *  plays. */
+ *  plays, none where it is empty. */
 export function legsInOrder(features:readonly LineLike[],journey:Pick<StoryJourney,'order'|'mode'|'reversed'>,only?:readonly string[]):StoryLeg[]{
   const collator=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
   return features.flatMap(f=>{
     const order=said(f.properties?.[journey.order]).trim(),path=pathOf(f.geometry);
-    if(!order||path.length<2||(only&&only.length&&!only.includes(order)))return [];
+    if(!order||path.length<2||(only&&!only.includes(order)))return [];
     return [{order,mode:said(f.properties?.[journey.mode]).trim(),name:said(f.properties?.name),
       path:journey.reversed?.includes(order)?[...path].reverse():path}];
   }).sort((a,b)=>collator.compare(a.order,b.order));
@@ -178,5 +184,40 @@ export function storyDateSaid(date?:string,dateEnd?:string):string{
   const b=day(dateEnd);
   if(a.getUTCFullYear()===b.getUTCFullYear()&&a.getUTCMonth()===b.getUTCMonth())
     return `${a.getUTCDate()}–${fmt(b,{day:'numeric',month:'long',year:'numeric'})}`;
-  return `${fmt(a,{day:'numeric',month:'long'})} – ${fmt(b,{day:'numeric',month:'long',year:'numeric'})}`;
+  // ACROSS A NEW YEAR, BOTH YEARS (PR #42's review): "28 December – 3 January 2026" put the first day in the wrong year.
+  const first=a.getUTCFullYear()===b.getUTCFullYear()?fmt(a,{day:'numeric',month:'long'}):fmt(a,{day:'numeric',month:'long',year:'numeric'});
+  return `${first} – ${fmt(b,{day:'numeric',month:'long',year:'numeric'})}`;
+}
+/** THE MIDDLE OF A CHAPTER'S GROUND, and the zoom that holds it on a map about 800 px wide. Folded, not spread: a
+ *  chapter drawing a province's boundary or a long road holds more points than `Math.max(...)` takes as arguments
+ *  (PR #42's review, 2026-12-11). */
+export function placeOf(focus:readonly (readonly [number,number])[]):{center:[number,number];zoom:number}|undefined{
+  if(!focus.length)return undefined;
+  let west=Infinity,east=-Infinity,south=Infinity,north=-Infinity;
+  for(const [x,y] of focus){if(x<west)west=x;if(x>east)east=x;if(y<south)south=y;if(y>north)north=y;}
+  const span=Math.max(east-west,north-south,1e-4);
+  return {center:[+((east+west)/2).toFixed(6),+((north+south)/2).toFixed(6)],
+    zoom:Math.max(1,Math.min(16,Math.floor(Math.log2(360*800/256/span))-1))};
+}
+type Shape={type:string;coordinates:unknown}|null|undefined;
+type Ground={boundary?:Shape;polygons?:{features:readonly {geometry?:Shape}[]}|null;raster?:{boundary?:Shape}|null;
+  network?:{nodes:readonly {coordinates:readonly number[]}[]}|null};
+/** Every position in a geometry's coordinates, however deeply nested. */
+function positionsIn(coordinates:unknown,out:[number,number][]):void{
+  if(!Array.isArray(coordinates))return;
+  if(typeof coordinates[0]==='number'&&typeof coordinates[1]==='number'){
+    if(Number.isFinite(coordinates[0])&&Number.isFinite(coordinates[1]))out.push([coordinates[0],coordinates[1]]);return;}
+  for(const c of coordinates)positionsIn(c,out);
+}
+/** THE GROUND A CHAPTER'S MAP DRAWS, for a chapter whose step draws no line or point of its own (PR #42's review): the
+ *  study area, else its areas, else the raster's boundary, else the street network. Before, such a chapter was fitted
+ *  only where the marked step was the Map itself, and elsewhere had no view and no place in StoryMapJS. */
+export function groundOf(layers:Ground|undefined):[number,number][]{
+  const out:[number,number][]=[];
+  if(!layers)return out;
+  positionsIn(layers.boundary?.coordinates,out);
+  if(!out.length)for(const f of layers.polygons?.features??[])positionsIn(f.geometry?.coordinates,out);
+  if(!out.length)positionsIn(layers.raster?.boundary?.coordinates,out);
+  if(!out.length)for(const n of layers.network?.nodes??[])positionsIn(n.coordinates,out);
+  return out;
 }

@@ -173,6 +173,10 @@ export function publicationMarkup(input:PublicationInput,esc:Escape):string{retu
 const slug=(text:string)=>text.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40).replace(/-+$/,'')||'table';
 /** A part that holds only prompts: its heading does not print, since the prompt does not. */
 const onlyPrompts=(html:string)=>!html.replace(/<div class="pub-prompt[^"]*"[^>]*>(?:(?!<div)[\s\S])*?<\/div>/g,'').trim();
+/** THE WORKS CITED, numbered in the order the notes' markers count them: the publication's list, and the story map's
+ *  (PR #42's review). */
+export const citedList=(cited:readonly Pick<ReferenceEntry,'text'>[],esc:Escape)=>
+  `<ol class="pub-references">${cited.map(e=>`<li>${esc(e.text)}</li>`).join('')}</ol>`;
 export function publicationParts(input:PublicationInput,esc:Escape):PublicationParts{
   const written=input.written??{};
   const kind:ProductKind=input.kind??'publication';
@@ -358,7 +362,7 @@ export function publicationParts(input:PublicationInput,esc:Escape):PublicationP
       interpretation:()=>rendered(discussion),limitations:()=>rendered(limitations),
       // THE SOURCES ONCE: a format that prints its data notes has said them there.
       references:()=>(sources.length&&!format.sections.some(x=>x.roles.includes('methods'))?`<ul class="pub-sources">${sources.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'')
-        +(cited.length?`<ol class="pub-references">${cited.map(e=>`<li>${esc(e.text)}</li>`).join('')}</ol>`:'')};
+        +(cited.length?citedList(cited,esc):'')};
     const hasRecord:Record<string,boolean>={background:introduction.length>0,situation:results.length>0,methods:methods.length+quality.length>0,
       interpretation:discussion.length>0,limitations:limitations.length>0,references:sources.length+cited.length>0};
     const roleBody=(role:string,section?:FormatSection)=>ROLES[role]?.source==='written'
@@ -427,7 +431,7 @@ export function publicationParts(input:PublicationInput,esc:Escape):PublicationP
     +heading('h3','Conclusions',closing)+closing;
   const dataBody=prompt('data')+(sources.length?`<ul class="pub-sources">${sources.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:'');
   const data=heading('h2','Data availability',dataBody)+dataBody;
-  const refs=`<h2>References</h2>`+(cited.length?`<ol class="pub-references">${cited.map(e=>`<li>${esc(e.text)}</li>`).join('')}</ol>`
+  const refs=`<h2>References</h2>`+(cited.length?citedList(cited,esc)
     :'<p>No works are cited yet.</p>');
   const appendix=equations.length?`<h2>Appendix: equations</h2>`+equations.map((e,at)=>
     `<div class="pub-equation"><p><strong>Equation A${at+1}.</strong>${e.from?` ${esc(e.from)}`:''}</p>`

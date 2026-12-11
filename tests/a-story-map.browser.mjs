@@ -88,10 +88,11 @@ test('the two journeys as a story map: seven sections, each leg played to its en
   const pause=view.locator('[data-story-pause]');
   await expect(pause).toHaveText('Pause the journey');
   await expect(pause).toHaveAttribute('aria-pressed','false');
+  // PAUSED FIRST, so a one-second leg cannot finish before the click lands (PR #42's review: a race).
+  await pause.click();
   await sections.nth(1).focus();
   const moving=host.locator('.story-icon');
   await expect(moving).toHaveCount(1,{timeout:10000});
-  await pause.click();
   await expect(pause).toHaveAttribute('aria-pressed','true');
   await expect(pause).toHaveText('Play the journey');
   const held=await moving.getAttribute('data-at');

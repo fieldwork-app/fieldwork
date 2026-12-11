@@ -2,9 +2,10 @@ import L from 'leaflet';
 import {mountCatchmentMap,type MapLayers} from './catchment-map.js';
 import type {BasemapChoice} from './basemaps.js';
 import type {Escape,PointCollection} from './types.js';
-import {iconForWord,iconSvg,legsInOrder,playMilliseconds,pointAlong,
+import {iconForWord,iconSvg,legsInOrder,placeOf,playMilliseconds,pointAlong,
   storyDateSaid,type StoryIcon,type StoryJourney,type StoryLeg,type StoryMark} from './story-map.js';
 import {toStoryMapJS,toTimelineJS,type StoryDoc} from './story-interchange.js';
+import type {TileExtractSpec} from './tile-extract.js';
 
 /** A STORY MAP, DRAWN (experiment 251): the narrative scrolls on the left, one chapter per marked step, and the map on
  *  the right moves to each chapter's view and plays the legs that chapter tells, an icon moving along each leg's own
@@ -18,9 +19,17 @@ import {toStoryMapJS,toTimelineJS,type StoryDoc} from './story-interchange.js';
 /** The story map's written parts, by the key each is kept under. */
 export const STORY_PARTS=[['role:storyIntroduction','Introduction'],['role:conclusion','Conclusion'],
   ['role:storyAbout','About the data and methods'],['role:storyCredits','Sources and credits']] as const;
+/** THE KEYS A PART WAS KEPT UNDER BEFORE, read where the part's own key holds nothing: a publication's title and
+ *  closing. Shown in the story map, and so also what its editor opens on (PR #42's review: it opened empty). */
+export const STORY_PART_FALLBACKS:Readonly<Record<string,readonly string[]>>={'role:title':['title'],'role:conclusion':['closing']};
 
-/** THE MAP A SECTION SHOWS: a Map step's layers from the run kept for the write-up, by the Map's id. */
-export interface StoryMapOf {key:string; layers:MapLayers; context?:PointCollection; basemap:BasemapChoice}
+/** THE MAP A SECTION SHOWS: a Map step's layers from the run kept for the write-up, by the Map's id. Its offline tile
+ *  extract with it, so a story map draws the same basemap the Map does where there is no connection. */
+export interface StoryMapOf {key:string; layers:MapLayers; context?:PointCollection; basemap:BasemapChoice; tileExtract?:TileExtractSpec}
+/** WHERE A STORY MAP WAS, to be drawn again there: the chapter or part shown, how far the narrative had scrolled and the
+ *  control that had focus (PR #42's review: Move up, Use this view and Cancel drew it again at the introduction, with
+ *  focus lost to the page). */
+export interface StoryPlace {stop?:string; scroll?:number; focus?:string}
 export interface StorySection {
   mark:StoryMark;
   heading:string;
@@ -50,6 +59,33 @@ export interface StoryInput {
   write?:{move:(id:string,by:-1|1)=>void; useView:(id:string,view:{lat:number;lng:number;zoom:number})=>void};
   /** Saves a file the person names; absent, nothing is offered to save. */
   save?:(name:string,json:unknown)=>void;
+  /** The works cited, as the publication lists them; absent or empty, no Works cited part. */
+  references?:string;
+  /** Where to draw it: the place it was before it was drawn again. */
+  at?:StoryPlace;
+}
+/** A focused control, said so the same control can be found once the story map is drawn again. */
+function focusSaid(el:Element|null,host:HTMLElement):string|undefined{
+  if(!el||!host.contains(el))return undefined;
+  const q=(v:string)=>JSON.stringify(v);
+  const section=el.closest<HTMLElement>('[data-story-section]')?.dataset.storySection;
+  const h=el as HTMLElement;
+  if(h.dataset.pubWrite!==undefined)return `[data-pub-write=${q(h.dataset.pubWrite)}]`;
+  if(section&&h.dataset.storyMove!==undefined)return `[data-story-section=${q(section)}] [data-story-move=${q(h.dataset.storyMove)}]`;
+  if(section&&h.dataset.storyView!==undefined)return `[data-story-section=${q(section)}] [data-story-view]`;
+  if(h.dataset.storySave!==undefined)return `[data-story-save=${q(h.dataset.storySave)}]`;
+  if(h.dataset.storyGo!==undefined)return `[data-story-go=${q(h.dataset.storyGo)}]`;
+  if(h.dataset.storyPause!==undefined)return '[data-story-pause]';
+  if(h.dataset.storyStop!==undefined)return `[data-story-stop=${q(h.dataset.storyStop)}]`;
+  return undefined;
+}
+/** Where a story map drawn in `host` stands now. */
+export function storyPlaceOf(host:HTMLElement|null|undefined):StoryPlace|undefined{
+  const map=host?.querySelector<HTMLElement>('[data-story-map]');
+  if(!host||!map)return undefined;
+  const focus=focusSaid(document.activeElement,host);
+  return {...(map.dataset.storyActive?{stop:map.dataset.storyActive}:{}),
+    scroll:host.querySelector<HTMLElement>('[data-story-narrative]')?.scrollTop??0,...(focus?{focus}:{})};
 }
 
 const still=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -99,8 +135,12 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
     +(sections.length?`<section class="story-part" data-story-stop="explore" data-story-part="explore" tabindex="0" aria-labelledby="story-p-explore">`
       +`<h2 id="story-p-explore">Explore</h2><p class="story-text">Every chapter’s journey is on the map. Zoom and move it to look round.</p></section>`:'')
     +part(about[0],about[1],'about')+part(credits[0],credits[1],'credits')
+    // WORKS CITED, as the publication lists them (PR #42's review: the outline declared it and nothing drew it, so a
+    // chapter's [1] pointed at nothing). Assembled from what is cited, so never written here.
+    +(input.references?`<section class="story-part" data-story-stop="references" data-story-part="references" tabindex="0" aria-labelledby="story-p-references">`
+      +`<h2 id="story-p-references">Works cited</h2><div class="story-text story-references">${input.references}</div></section>`:'')
     +`<div class="story-end" aria-hidden="true"></div></div>`
-    +`<div class="story-stage" id="story-stage" tabindex="-1" aria-label="Map">`
+    +`<div class="story-stage" id="story-stage" tabindex="-1" role="region" aria-label="Map">`
     // PAUSE (WCAG 2.2.2; the practitioner, 2026-12-11): a chapter's legs can move for longer than five seconds, so the
     // movement can be held where it is and played on.
     +(input.journey?`<div class="story-controls"><button type="button" class="button small" data-story-pause aria-pressed="false">Pause the journey</button></div>`:'')
@@ -114,12 +154,16 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
   const status=host.querySelector<HTMLElement>('[data-story-status]')!;
   let map:L.Map|undefined,shownKey:string|undefined,dispose:(()=>void)|undefined,played:L.LayerGroup|undefined;
   let active='',playing=0,paused=false;
+  /** The legs held while paused, each waiting to ask for its next frame; woken when played on, and when another chapter
+   *  is shown, so a held leg finishes and its chapter lets go. */
+  const held=new Set<()=>void>();
+  const wake=()=>{const all=[...held];held.clear();for(const go of all)go();};
   const mount=(of:StoryMapOf)=>{
     if(shownKey===of.key&&map)return;
     dispose?.();mapHost.innerHTML='';map=undefined;
     const inner=document.createElement('div');inner.className='story-map-inner';mapHost.append(inner);
     dispose=mountCatchmentMap(inner,of.layers.polygons?{...of.layers,polygons:of.layers.polygons}:of.layers,of.context,esc,of.basemap,
-      undefined,`story:${of.key}`,undefined,undefined,undefined,{onMap:m=>{map=m;}});
+      undefined,`story:${of.key}`,of.tileExtract,undefined,undefined,{onMap:m=>{map=m;}});
     shownKey=of.key;
     played=map?L.layerGroup().addTo(map):undefined;
   };
@@ -162,12 +206,12 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
     const zoom=m.getZoom(),px=latlngs.map(ll=>{const p=m.project(ll,zoom);return [p.x,p.y] as [number,number];});
     const length=px.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p[0]-px[i]![0],p[1]-px[i]![1]),0);
     const ms=playMilliseconds(length);
-    let start=performance.now(),last=start;
+    let start=performance.now();
     const frame=(now:number)=>{
       if(ticket!==playing){finish();return;}
-      // HELD WHILE PAUSED: the time paused is added to the start, so the leg goes on from where it stood.
-      if(paused){start+=now-last;last=now;requestAnimationFrame(frame);return;}
-      last=now;
+      // HELD WHILE PAUSED: no frame is asked for until it is played on (PR #42's review: a paused leg asked for one
+      // sixty times a second), and the time paused is added to the start, so the leg goes on from where it stood.
+      if(paused){const at=now;held.add(()=>requestAnimationFrame(t=>{start+=t-at;frame(t);}));return;}
       const t=Math.min(1,(now-start)/ms);
       if(t>=1){finish();return;}
       const {at:p,behind}=pointAlong(px,t);
@@ -188,7 +232,7 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
   };
   /** A CHAPTER: its map, its view, its legs played in order. */
   const chapter=(s:StorySection)=>{
-    const ticket=++playing;mark(s.mark.id);
+    const ticket=++playing;wake();mark(s.mark.id);
     if(s.map)mount(s.map);
     played?.clearLayers();
     const legs=legsOf(s);
@@ -201,8 +245,9 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
   /** A PART: the introduction and the conclusion over every chapter's ground; Explore with every leg drawn whole, the
    *  map left to the reader; the data and the sources leave the map as it is. */
   const partShown=(id:string)=>{
-    const ticket=++playing;mark(id);
-    if(id==='about'||id==='credits'){status.textContent=id==='about'?'About the data and methods':'Sources and credits';return;}
+    const ticket=++playing;wake();mark(id);
+    if(id==='about'||id==='credits'||id==='references'){
+      status.textContent=id==='about'?'About the data and methods':id==='credits'?'Sources and credits':'Works cited';return;}
     const of=id==='introduction'?firstMap:lastMap;if(of)mount(of);
     played?.clearLayers();
     // EACH LEG ONCE: a leg told in its own chapter and again in one of both journeys is one leg.
@@ -235,7 +280,8 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
       el?.scrollIntoView({behavior:still()?'auto':'smooth',block:'center'});if(el){el.focus({preventScroll:true});activate(go);}return;}
     const pause=target.closest<HTMLButtonElement>('[data-story-pause]');
     if(pause){paused=!paused;pause.setAttribute('aria-pressed',String(paused));
-      pause.textContent=paused?'Play the journey':'Pause the journey';mapHost.dataset.storyPaused=String(paused);return;}
+      pause.textContent=paused?'Play the journey':'Pause the journey';mapHost.dataset.storyPaused=String(paused);
+      if(!paused)wake();return;}
     const saving=target.closest<HTMLElement>('[data-story-save]')?.dataset.storySave;
     if(saving==='storymapjs'||saving==='timelinejs'){offerSave(saving);return;}
     const id=target.closest<HTMLElement>('[data-story-section]')?.dataset.storySection;
@@ -250,9 +296,10 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
     ...(subtitle?{subtitle:textOf(subtitle)}:{}),...(input.byline?{byline:input.byline}:{}),
     ...(written(intro[0])?{introduction:written(intro[0])}:{}),...(written(conclusion[0])?{conclusion:written(conclusion[0])}:{}),
     ...(written(about[0])?{about:written(about[0])}:{}),...(written(credits[0])?{credits:written(credits[0])}:{}),
+    ...(input.references?{references:input.references}:{}),
     chapters:sections.map(s=>{const place=s.mark.view?{center:[s.mark.view.lng,s.mark.view.lat] as [number,number],zoom:s.mark.view.zoom}:placeOf(s.focus);
       return {heading:s.heading,text:s.html,...(s.mark.date?{date:s.mark.date}:{}),...(s.mark.dateEnd?{dateEnd:s.mark.dateEnd}:{}),
-        ...(s.map&&place?place:{}),legs:legsOf(s).map(l=>({name:l.name||l.order,mode:l.mode,icon:iconOf(l)})),layers:!!s.map};})});
+        ...(s.map&&place?place:{}),legs:legsOf(s).map(l=>({name:l.name||l.order,mode:l.mode,icon:iconOf(l)})),layers:!!s.map,...(s.figure?{figure:true}:{})};})});
   const offerSave=(format:'storymapjs'|'timelinejs')=>{
     if(!input.save)return;
     const name=format==='storymapjs'?'StoryMapJS':'TimelineJS';
@@ -276,18 +323,19 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
   };
   // THE FIRST CHAPTER OR PART SHOWN AT ONCE, before anything is scrolled: a frame later, once the view holding the map is
   // shown and the map has its size.
+  // DRAWN AGAIN WHERE IT WAS (PR #42's review): the chapter shown, the narrative's scroll and the control in focus.
+  const at=input.at,again=at?.stop&&stopEls.some(e=>e.dataset.storyStop===at.stop)?at.stop:undefined;
+  if(at?.scroll)narrative.scrollTop=at.scroll;
   let gone=false;
-  const first=requestAnimationFrame(()=>{if(!gone&&stopEls.length&&!active)activate(stopEls[0]!.dataset.storyStop!);});
-  return ()=>{gone=true;cancelAnimationFrame(first);playing++;observer?.disconnect();dispose?.();host.innerHTML='';};
+  const first=requestAnimationFrame(()=>{
+    if(gone)return;
+    if(stopEls.length&&(!active||again))activate(again??stopEls[0]!.dataset.storyStop!);
+    if(at?.focus){const el=host.querySelector<HTMLElement>(at.focus);
+      // A control disabled now (Move up, at the top) hands focus to its chapter.
+      const to=el&&!(el as HTMLButtonElement).disabled?el:el?.closest<HTMLElement>('[data-story-stop]');
+      to?.focus();}});
+  return ()=>{gone=true;cancelAnimationFrame(first);playing++;wake();observer?.disconnect();dispose?.();host.innerHTML='';};
 }
 /** Written HTML as plain words, for a format's plain fields. */
 const textOf=(html:string)=>{const d=document.createElement('div');d.innerHTML=html;return (d.textContent??'').trim();};
 const slug=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'story';
-/** THE MIDDLE OF A CHAPTER'S GROUND, and the zoom that holds it on a map about 800 px wide. */
-function placeOf(focus:readonly [number,number][]):{center:[number,number];zoom:number}|undefined{
-  if(!focus.length)return undefined;
-  const xs=focus.map(p=>p[0]),ys=focus.map(p=>p[1]);
-  const w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys),span=Math.max(w,h,1e-4);
-  return {center:[+((Math.max(...xs)+Math.min(...xs))/2).toFixed(6),+((Math.max(...ys)+Math.min(...ys))/2).toFixed(6)],
-    zoom:Math.max(1,Math.min(16,Math.floor(Math.log2(360*800/256/span))-1))};
-}
