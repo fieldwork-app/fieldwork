@@ -174,6 +174,10 @@ the border.
 
 ## History
 
+### 2026-12-11 · The extract's margin is measured on the ellipsoid (0.18.2)
+
+The margin a study area is widened by before streets are read from an extract is measured on the WGS84 ellipsoid rather than a sphere.
+
 ### 2026-12-11 · The largest part has the most junctions (0.18.1)
 
 The share of the street length in the largest connected part is now the share of the part with the most junctions.

@@ -1,0 +1,80 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:reachable_corridor",
+ "version": "0.3.1",
+ "nodeType": "reachable_corridor",
+ "title": "Reachable corridor",
+ "released": "2026-12-11",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['reachable_corridor']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "shaclShapes": [],
+  "validationStatus": "application-only"
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "reached",
+    "type": "points"
+   },
+   {
+    "name": "network",
+    "type": "network"
+   }
+  ],
+  "output": "polygons"
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:ReachableCorridor",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Emits an fw:ReachableCorridor activity carrying fw:originCount, fw:corridorCount, fw:enteredSegmentCount, fw:partialSegmentCount, fw:corridorHalfWidthMetres, fw:travelDirection and fw:metricCRS, and prov:used the junction source. The partial-segment count is emitted because entering streets part-way is what places the edge of the travel time between junctions rather than at them. Publishing this moved the domains off fw:originCount and fw:travelDirection, which now describe two activity classes; keeping the reachability domain would have made every corridor an inferred traversal.",
+  "emits": {
+   "classes": [
+    "ReachableCorridor"
+   ],
+   "properties": [
+    "corridorCount",
+    "corridorHalfWidthMetres",
+    "enteredSegmentCount",
+    "originCount",
+    "partialSegmentCount",
+    "travelDirection"
+   ]
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/reachable-corridor.ts",
+   "src/network-edges.ts",
+   "src/core.ts",
+   "src/palette.ts",
+   "src/geodesic-buffer.ts"
+  ],
+  "definition": "src/reachable-corridor.ts"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "changed",
+   "description": "The streets reached are widened on the WGS84 ellipsoid (the WGS84 azimuthal equidistant projection about the shape's centre), where Turf used a sphere; a site that reaches no street is drawn as a geodesic circle."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Eight unit checks cover a street entered part-way stopping where the budget ran out, measured against the area of a 40 m strip plus its two end caps; a junction with nothing left entering no street; one corridor per origin; refusal of points that are not reachable junctions and of an empty input, each naming the step to add; refusal of junctions carrying two different travel directions; the width being reported as a claim with holes kept; and refusal of an impossible width or zone. The eighth is an internal consistency check, not parity: it runs the whole chain -- snap, reachable junctions, corridor -- against isochrone itself on the 738-node Soho network at the John Snow example's own parameters, and the areas agree to 3.8 parts per million: 198,432 against 198,433 square metres. The residual is remainingM being rounded to two decimals on the way between widgets. Agreement with isochrone is agreement with another widget in this repository, not with an external implementation: no parity entry is claimed, and OSMnx remains unchecked. Not established: that a 25 m half-width is right for anywhere, or that the corridor is a service area. 0.3.1 (earth-8, 2026-12-11): the widening is geodesic-buffer.ts, held by tests/buffer-point.test.mjs's 60° north line. Not browser tested for this change."
+ }
+}

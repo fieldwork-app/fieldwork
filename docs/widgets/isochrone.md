@@ -102,6 +102,10 @@ network, and check how far each site had to go to reach a street.
 
 ## History
 
+### 2026-12-11 · A network buffer is widened on the ellipsoid (0.10.1)
+
+With a network buffer, the streets reached are widened on the WGS84 ellipsoid rather than a sphere. A site that reaches no street is drawn as a circle on the ellipsoid.
+
 ### 2026-12-05 · A site starts on the largest part of the street network (0.10.0)
 
 Each site starts at the nearest junction on the street network's largest connected part, the one with the most junctions, as OSMnx does. A site whose nearest junction is on a part cut off from the rest is no longer started there and marked On a detached part: it joins the largest part, and the notes say how far each junction was.

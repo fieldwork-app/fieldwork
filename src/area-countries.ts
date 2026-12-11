@@ -6,7 +6,7 @@
  *  Detected: PROPOSED here and never applied -- Natural Earth's 1:110m outlines suggest candidates, the national
  *  outline each country publishes through geoBoundaries measures the share, and the person confirms. */
 import {polygonAreaM2} from './earth.js';
-import {buffer as turfBuffer} from '@turf/buffer';
+import {bufferGeometry} from './geodesic-buffer.js';
 import * as polygonClipping from 'polyclip-ts';
 import asset from '../assets/natural-earth-110m-countries.json';
 import {browserFetchableUrl} from './boundary-source.js';
@@ -36,9 +36,9 @@ const boxOf=(rings:Rings)=>{let w=180,s=90,e=-180,n=-90;
  *  are generalised to about 10 km, so the area is widened by that much before it is compared, and a candidate holding
  *  none of the area is expected and said by `shareOfArea`. */
 export function candidateCountries(geometry:{type:string;coordinates:unknown},marginKm=CANDIDATE_MARGIN_KM):{iso:string;name:string}[]{
-  const widened=turfBuffer({type:'Feature',properties:{},geometry} as GeoJSON.Feature,marginKm,{units:'kilometers'});
+  const widened=bufferGeometry(geometry,marginKm*1000);
   if(!widened)return [];
-  const area=ringsOf(widened.geometry as {type:string;coordinates:unknown});
+  const area=ringsOf(widened);
   const [w,s,e,n]=boxOf(area);
   return NATURAL_EARTH_COUNTRIES.countries.filter(c=>{
     const [cw,cs,ce,cn]=boxOf(c.polygons);

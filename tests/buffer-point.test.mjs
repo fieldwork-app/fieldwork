@@ -175,12 +175,37 @@ test('a scope under a degree is unaffected by either',()=>{
 
 /** earth-4 (docs/audits/earth-measure-standards.md, 2026-12-04): since 2026-12-02 a point's circle is 128 points along
  *  the WGS84 geodesic, but the receipt still said Turf's buffer, which works on a sphere. A line or area still is. */
-test('earth-4: the receipt names the method that drew the circle: geodesic on WGS84 for a point, Turf on a sphere for a line',()=>{
+test('earth-4: the receipt names the method that drew the circle: geodesic on WGS84 for a point, the WGS84 azimuthal equidistant projection for a line (earth-8)',()=>{
   const point=bufferPoint(gauges,node(),'r1');
   assert.match(point.receipt.facts,/fw:method "[^"]*geodesic[^"]*WGS84/);
   assert.doesNotMatch(point.receipt.facts,/Turf/);
   const roads={type:'FeatureCollection',features:[{type:'Feature',id:'r',properties:{name:'Road'},
     geometry:{type:'LineString',coordinates:[[120.97,14.58],[120.99,14.6]]}}]};
   const line=bufferFeatures({lines:roads},{id:'scope',type:'buffer_point',x:0,y:0,params:{label:'Buffer',distanceM:500}},'r1',{rasterSteps:[]});
-  assert.match(line.receipt.facts,/fw:method "[^"]*Turf[^"]*sphere/);
+  assert.match(line.receipt.facts,/fw:method "[^"]*WGS84 azimuthal equidistant/);
+  assert.doesNotMatch(line.receipt.facts,/sphere/);
+});
+
+/** EARTH-8 (2026-12-11): A LINE'S BUFFER IS THE DISTANCE ON THE ELLIPSOID. Turf widened a line on a sphere of
+ *  6,371,008.8 m; at 60° north that sphere's metre east is about 0.2% short of the ellipsoid's and its metre north about
+ *  0.4% long, so the boundary sat that far off the distance asked for. Every boundary vertex is measured back to the line
+ *  by Karney's geodesic (earth.js), the line walked along its geodesic in 2 m steps, and must be within 0.05% of the 1,000 m asked. */
+import {geodesicMetres,destination} from '../build/earth.js';
+import {kernelHere} from '../build/kernel-handle.js';
+test('a line buffered at 60° north lies the requested distance from the line on the ellipsoid',()=>{
+  const a=[10,60],b=[10.12,60.04];
+  const line={kind:'lines',source:'track',features:[{type:'Feature',id:'t',properties:{name:'Track'},
+    geometry:{type:'LineString',coordinates:[a,b]}}]};
+  const {value}=bufferFeatures({lines:line},scope({distanceM:1000}),'r',{rasterSteps:[]});
+  const length=geodesicMetres(a,b);
+  kernelHere().geodesic_inverse(a[1],a[0],b[1],b[0]);const bearing=kernelHere().geodesic_last(0);
+  const walked=Array.from({length:Math.ceil(length/2)+1},(_,i)=>destination(a,bearing,Math.min(length,i*2)));
+  walked.push(b);
+  const ring=value.boundary.type==='Polygon'?value.boundary.coordinates[0]:value.boundary.coordinates[0][0];
+  let worst=0;
+  for(const p of ring){
+    let d=Infinity;for(const q of walked){const m=geodesicMetres(p,q);if(m<d)d=m;}
+    worst=Math.max(worst,Math.abs(d-1000)/1000);
+  }
+  assert.ok(worst<0.0005,`the boundary is up to ${(worst*100).toFixed(3)}% off 1,000 m`);
 });

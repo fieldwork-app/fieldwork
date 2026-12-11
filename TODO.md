@@ -4420,7 +4420,7 @@ distance that is 0.5% out is a reporting error, while `facilities` uses a radius
 corrected, because correcting it changes every one of those outputs and means re-pinning the
 Lab's parity for the buffer widgets and everything downstream. Record: [101](experiments/101-metres-into-angles.md).
 
-*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): gis-kernel-6 moved distances to the WGS84 geodesic (2026-12-02). Left: earth-8 and earth-9.*
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): gis-kernel-6 moved distances to the WGS84 geodesic (2026-12-02). Left: earth-8 and earth-9.* *Both fixed 2026-12-11 (0.227): earth-9 in `audit:metres`, earth-8 in `src/geodesic-buffer.ts`.*
 
 **Numeric Inspector fields revert visually after a change.**
 The model updates and the field does not. Affects every numeric parameter, not

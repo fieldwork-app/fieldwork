@@ -43,6 +43,10 @@ No worked example uses it today.
 
 ## History
 
+### 2026-12-11 · A line's or an area's buffer is on the ellipsoid (0.8.1)
+
+A line or an area is now widened on the WGS84 ellipsoid, as a point's circle already was. At 60° north the boundary was up to 0.36% off the distance asked; it is now within 0.05%.
+
 ### 2026-11-27 · Several points said as several (0.8.0)
 
 The manual and **Show me how** say what the step has done since 2026-11-23: with several points the list opens on

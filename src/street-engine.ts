@@ -1,5 +1,5 @@
 import {geodesicMetres} from './earth.js';
-import {buffer} from '@turf/buffer';
+import {bufferGeometry} from './geodesic-buffer.js';
 import {metresEast,metresNorth} from './earth.js';
 import type {Boundary} from './types.js';
 import {partsTogether} from './spatial-predicates.js';
@@ -38,11 +38,10 @@ export const ENGINE_URL='./vendor/street-engine.wasm';
  *  250 m around it", and a network downloaded from OpenStreetMap does; one read from an extract was clipped to the outline
  *  itself, the margin widening only the box. Uganda's outline leaves the Albert Nile out up to Pakwach, the bridge's
  *  middle node stands on the water's edge, and the bridge was dropped: West Nile's roads were cut off from the rest. The
- *  outline is buffered by the margin on the ground (Turf, in metres) before the engine reads it. */
+ *  outline is buffered by the margin on the ground (on the ellipsoid since earth-8, 2026-12-11; Turf's sphere before) before the engine reads it. */
 export function clipRingOf(boundary:Boundary,marginM=0):Float64Array{
   if(!(marginM>0))return ringOf(boundary);
-  const grown=buffer({type:'Feature',properties:{},geometry:boundary} as GeoJSON.Feature,marginM/1000,{units:'kilometers'});
-  const geometry=grown?.geometry as Boundary|undefined;
+  const geometry=bufferGeometry(boundary,marginM) as Boundary|undefined;
   return geometry&&(geometry.type==='Polygon'||geometry.type==='MultiPolygon')?ringOf(geometry):ringOf(boundary);
 }
 /** THE BOX AN EXTRACT IS THINNED TO, before the ring is read: the grown ring's own least and greatest positions, so

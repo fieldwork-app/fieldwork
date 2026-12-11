@@ -3,7 +3,8 @@ import {costsWithin} from './network-search.js';
 import {largestPart} from './network-measures.js';
 import {capFacts,networkCaps} from './caps.js';
 import {catchmentSemantics} from './catchment-semantics.js';
-import {buffer as turfBuffer} from '@turf/buffer';
+import {bufferGeometry} from './geodesic-buffer.js';
+import {geodesicCircle} from './earth.js';
 import proj4 from 'proj4';
 import * as polygonClipping from 'polyclip-ts';
 type ClipPolygon=[number,number][][];
@@ -670,18 +671,15 @@ export function taperedCorridor(chunks:ReachChunk[],maxRadiusM:number,
   const parts:ClipPolygon[]=[];
   for(const [radius,lines] of buckets)
     for(let i=0;i<lines.length;i+=BUFFER_BATCH){
-      const batch=turfBuffer({type:'MultiLineString',coordinates:lines.slice(i,i+BUFFER_BATCH)},
-        radius,{units:'meters',steps:8});
-      if(!batch||batch.type!=='Feature')throw new Error('Network buffer did not produce a polygon.');
-      parts.push(...(multi(batch.geometry) as ClipPolygon[]));
+      // ON THE ELLIPSOID (earth-8, 2026-12-11): geodesic-buffer.ts, where Turf widened the streets on a sphere.
+      const batch=bufferGeometry({type:'MultiLineString',coordinates:lines.slice(i,i+BUFFER_BATCH)},radius,8);
+      if(!batch)throw new Error('Network buffer did not produce a polygon.');
+      parts.push(...(multi(batch as Boundary) as ClipPolygon[]));
     }
   if(!parts.length){
     // Nothing had any budget left to step off a street with. The site itself is what is reached,
     // and the leg it can still walk from its own door is what is drawn.
-    const point=turfBuffer({type:'Point',coordinates:fallback.point},Math.max(fallback.radiusM,1),
-      {units:'meters',steps:8});
-    if(!point||point.type!=='Feature')throw new Error('Network buffer did not produce a polygon.');
-    return point.geometry as Boundary;
+    return {type:'Polygon',coordinates:[geodesicCircle(fallback.point,Math.max(fallback.radiusM,1),32)]};
   }
   let level:ClipMultiPolygon[]=parts.map(p=>[p]);
   while(level.length>1){

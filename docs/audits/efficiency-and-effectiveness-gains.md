@@ -100,6 +100,8 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-11 | gis-kernel-5 | memory | 172,041 bytes of kernel | 217,255 bytes | the compiled kernel | the cost: allocation, sorting and vectors, which no module had used |
 | 2026-12-11 | epi-kernel-1: Farrington fitted by Regression's IRLS | effectiveness | two IRLS, Gauss-Jordan and Cholesky | one, `glm.rs`'s `irls`; figures within 1.04e-12, alarms the same, R within 1e-7 | a seeded twenty-year weekly series; R's surveillance 1.25.0 fixture | [kernel audit](kernel-coverage-audit.md), `scripts/time-farrington.mjs` |
 | 2026-12-11 | epi-kernel-1 | speed | 197 ms (Noufaily); 13.5 ms (defaults) | 158 ms; 16.6 ms, slower | 777 weeks judged, median of 15 runs, Node, the same Mac | `scripts/time-farrington.mjs` |
+| 2026-12-11 | earth-8: buffers of lines and areas on the ellipsoid | effectiveness | a line's boundary up to 0.364% off 1,000 m at 60° N (Turf's sphere) | within 0.05% | every boundary vertex measured back to the line along Karney's geodesic | [earth audit](earth-measure-standards.md), `tests/buffer-point.test.mjs` |
+| 2026-12-11 | earth-8 | speed | river by 1 km 176.3 ms; streets by 50 m 146.5 ms; an area by 10 km 1.5 ms | 176.2 ms; 168.8 ms; 2.9 ms, the last two slower | the same Mac, Node, `scripts/time-buffers.mjs` | the cost: two geodesic solutions per vertex in place of the sphere's trigonometry |
 
 ## Baselines
 

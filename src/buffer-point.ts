@@ -22,7 +22,7 @@
  *  so it is reported in the notes when the buffers are far apart, and the practitioner decides. See
  *  docs/experiments/68-area-around-a-point.md. */
 import {geodesicCircle} from './earth.js';
-import {buffer} from '@turf/buffer';
+import {bufferGeometry} from './geodesic-buffer.js';
 import {polygonAreaM2} from './earth.js';
 import * as polygonClipping from 'polyclip-ts';
 import type {AreaValue,Receipt} from './results.js';
@@ -79,22 +79,23 @@ export function requireRunnableBufferPoint(node:WorkflowNode<'buffer_point'>):vo
 
 const bufferOne=(source:BufferSource,distanceM:number):Buffered=>{
   // A POINT'S BUFFER IS A CIRCLE ON THE GROUND: 128 points each the distance along the WGS84 geodesic (earth.ts, since
-  // 2026-12-02; Turf's buffer on a sphere before). A line or area is still buffered by Turf, on its sphere.
+  // 2026-12-02; Turf's buffer on a sphere before). A line or area is widened in the ellipsoid's azimuthal equidistant
+  // projection about its centre (geodesic-buffer.ts, earth-8, 2026-12-11; Turf's sphere before).
   if((source.geometry as {type:string}).type==='Point'&&distanceM>0)
     return {id:source.id,name:source.name,geometry:{type:'Polygon',coordinates:[geodesicCircle((source.geometry as {coordinates:Position}).coordinates,distanceM,BUFFER_POINT_STEPS*4)]}};
-  const result=buffer({type:'Feature',properties:{},geometry:source.geometry as never},distanceM,
-    {units:'meters',steps:BUFFER_POINT_STEPS});
-  if(!result||result.type!=='Feature'||!result.geometry)
+  const result=bufferGeometry(source.geometry as {type:string;coordinates:unknown},distanceM,BUFFER_POINT_STEPS);
+  if(!result||(result.type!=='Polygon'&&result.type!=='MultiPolygon'))
     throw new Error(`"${source.name}" could not be given an area at ${distanceM} m.`);
-  return {id:source.id,name:source.name,geometry:result.geometry as Boundary};
+  return {id:source.id,name:source.name,geometry:result as Boundary};
 };
 
 /** HOW EACH WAS DRAWN, as the receipt says it (earth-4, 2026-12-04): a point's circle on the WGS84 geodesic, a line's or
- *  an area's buffer by Turf, on its sphere. */
+ *  an area's buffer in the WGS84 azimuthal equidistant projection about its centre (earth-8, 2026-12-11; Turf's sphere
+ *  before). */
 const methodOf=(sources:readonly {geometry:unknown}[]):string=>{
   const points=sources.some(f=>(f.geometry as {type:string}).type==='Point'),others=sources.some(f=>(f.geometry as {type:string}).type!=='Point');
   return [points?`a point's circle as ${BUFFER_POINT_STEPS*4} points along the geodesic on the WGS84 ellipsoid`:'',
-    others?`a line or area buffered by Turf, ${BUFFER_POINT_STEPS} steps per quadrant, on a sphere of 6,371,008.8 m`:''].filter(Boolean).join('; ');
+    others?`a line or area widened by JSTS, ${BUFFER_POINT_STEPS} steps per quadrant, in the WGS84 azimuthal equidistant projection about its centre`:''].filter(Boolean).join('; ');
 };
 
 /** The span of everything drawn, in degrees, for the scattered-buffers note. */

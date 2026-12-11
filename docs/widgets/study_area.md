@@ -162,6 +162,10 @@ London** workflows each use their own Soho extent, which is why three of them di
 
 ## History
 
+### 2026-12-11 · The candidate countries' margin is measured on the ellipsoid (0.17.2)
+
+The 10 km an area is widened by before countries are named as candidates is measured on the WGS84 ellipsoid rather than a sphere.
+
 ### 2026-12-05 · The country outline of every country (0.17.1)
 
 With **Include the country outline, for context** ticked, an area across a border is outlined for each of its

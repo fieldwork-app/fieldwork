@@ -30,6 +30,12 @@ shown in a local build is not a claim that it has been published.
 - **Farrington's model and Regression share one fit.** Detect unusual counts fitted Farrington's model with a copy of
   its own; it now uses Regression's. Its figures move by at most 1e-12 relative and its alarms are the same. Over twenty
   years, Noufaily's settings run in 158 ms, from 197; the defaults in 16.6 ms, from 13.5 (Detect unusual counts 0.4.4).
+- **Buffers of lines and areas are drawn on the ellipsoid.** Geometry buffer, the isochrone's and Reachable
+  corridor's network buffer, the margin a street extract is read with and the margin for candidate countries widened
+  a line or area on a sphere; they now use the WGS84 ellipsoid, as a point's circle already did. At 60° north a line's
+  buffer was up to 0.36% off the distance asked; it is now within 0.05%. It is not faster: a river buffered by 1 km
+  takes 176 ms as before, a street network by 50 m 169 ms against 147 (Geometry buffer 0.8.1, Network isochrone 0.10.1,
+  Reachable corridor 0.3.1, Street network 0.18.2, Study area 0.17.2).
 
 ## 0.226.0
 
