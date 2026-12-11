@@ -2371,7 +2371,7 @@ function renderLibrary(search=''){
   if(siblings.length){
     $('#node-library').insertAdjacentHTML('beforeend',`<div class="library-group">From this project</div>`
       +siblings.map((input,index)=>`<button class="palette-node" data-sibling="${index}" `
-        +`title="${esc(`From "${input.workflowName}". One copy of the data is kept for the project; this node gets its own label and position.`)}">`
+        +`title="${esc(`From "${input.workflowName}". One copy of the data is kept for the project; this step gets its own label and position.`)}">`
         +`<span class="palette-icon">⇥</span><span class="palette-label">${esc(input.label)}</span>`
         +`<span class="palette-note">${esc(input.workflowName+(input.records===null?'':` · ${input.records} records`))}</span></button>`).join(''));
   }

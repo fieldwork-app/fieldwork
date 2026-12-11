@@ -72,17 +72,20 @@ export function psmslTableRows(files:readonly {name:string;text:string}[]):Psmsl
   if(kinds.size!==1)throw new Error(kinds.size?'These files mix annual and monthly means: read one kind at a time.':'These files are named as PSMSL’s, but their lines are not.');
   const kind=[...kinds][0] as 'annual'|'monthly';
   const named=names.size>0;
-  let empty=0;const rows:string[][]=[];
+  let empty=0,stations=0;const rows:string[][]=[];
   for(const {f,id} of records.sort((a,b)=>Number(a.id)-Number(b.id))){
     const name=names.get(id)??'';
+    // A station is counted where its file holds a line: an empty one is no station (Gemini's review of PR #43, 2026-12-11).
+    const before=rows.length;
     if(kind==='annual')for(const y of readAnnual(f.text,id)){if(y.msl_mm===null)empty++;
       rows.push([id,...(named?[name]:[]),String(y.year),y.msl_mm===null?'':String(y.msl_mm),y.missing_days_flag,y.attention_flag]);}
     else for(const m of readMonthly(f.text,id)){if(m.msl_mm===null)empty++;
       rows.push([id,...(named?[name]:[]),String(m.year),String(m.month),m.msl_mm===null?'':String(m.msl_mm),m.missing_days===null?'':String(m.missing_days),m.attention_flag]);}
+    if(rows.length>before)stations++;
   }
   const headers=kind==='annual'?['psmsl_id',...(named?['name']:[]),'year','msl_mm','missing_days_flag','attention_flag']
     :['psmsl_id',...(named?['name']:[]),'year','month','msl_mm','missing_days','attention_flag'];
-  return {rows:{headers,rows},kind,stations:records.length,periods:rows.length,empty};
+  return {rows:{headers,rows},kind,stations,periods:rows.length,empty};
 }
 
 /** A CHOSEN FILE, READ AS PSMSL'S where it is: a `.rlrdata`, or a zip holding them (PSMSL's bundle, rlr_annual.zip or

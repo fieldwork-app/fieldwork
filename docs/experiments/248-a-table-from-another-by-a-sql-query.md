@@ -418,6 +418,6 @@ code. Then a lab check against DuckDB, and one worked example using it for somet
 
 ## What this does not establish
 
-- That the step's result agrees with another engine: the DuckDB check is not written.
+- That the step agrees with DuckDB beyond the eight queries Check 67 runs (corrected 2026-12-11: this line had said the check was not written).
 - That practitioners want to write SQL, or that trainees learn it better here than elsewhere.
 - That SQLite in a browser tab is fast enough on a large table: not measured.

@@ -863,16 +863,20 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.29.1",
+   "version": "0.29.2",
    "released": "2026-12-11",
    "changes": [
     {
      "kind": "fixed",
-     "description": "Several PSMSL files chosen together are recorded as the files chosen, such as 145.rlrdata, 1708.rlrdata, with their bytes and a digest of what they hold. They were recorded under the name of a zip no file has, and the digest of nothing; a single PSMSL file's digest was of nothing too."
+     "description": "A choice of several PSMSL files that fails leaves the table already read, and where it came from, as they were. Before, the failed files’ names, size and digest were saved over the earlier table."
     },
     {
      "kind": "fixed",
-     "description": "A table whose rows are not kept in the project, only where they were read from, says so when run and names the file or files to choose again in Configure…. It said only \"Import a table before running.\""
+     "description": "A table whose rows are not kept says so in the Inspector’s Result, naming the file to choose again, where it said \"No table imported yet\" beside a Settings line naming the file."
+    },
+    {
+     "kind": "fixed",
+     "description": "An empty PSMSL station file is not counted as a station."
     }
    ],
    "breaking": false,
@@ -974,12 +978,12 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "regression": {
-   "version": "0.11.1",
+   "version": "0.11.2",
    "released": "2026-12-11",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A term whose category has no cases, no controls or no events is said to be separated, and has no number. It was reported as an ordinary ratio: Salmonella's 80+ age group against the panel controls read 1.27e8 (0.016 to 2.8e10). The exposure's estimate is unchanged."
+     "description": "A Wald p-value is never above one: at a coefficient of zero it was 1.00000003."
     }
    ],
    "breaking": false,
@@ -1202,12 +1206,20 @@
    "migrationFrom": []
   },
   "spatial_autocorrelation": {
-   "version": "0.4.0",
+   "version": "0.4.1",
    "released": "2026-12-11",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The layer's z and p follow ArcGIS: z by formula, (I − E[I]) / √V[I] with V[I] under randomization, and p from both tails of the normal curve, so a z in a band of the curve has the p the band names. The shuffles' one-sided p is stated beside it. Each area's p-value is unchanged. A run with no shuffles now gives the layer a z and p; fewer than four areas give none."
+     "kind": "fixed",
+     "description": "A variance under randomization that is zero in exact arithmetic is held to be zero, so z and p by formula are not computed from a rounding residual: on a 2 by 2 grid of values 1 to 4 they had been stated, with p = 1.000."
+    },
+    {
+     "kind": "fixed",
+     "description": "Where z by formula is not computed over four areas or more, the reason given is a variance of zero, not \"it needs four areas or more\"."
+    },
+    {
+     "kind": "fixed",
+     "description": "A two-sided p by formula is never above one: at z = 0 it was 1.00000003."
     }
    ],
    "breaking": false,

@@ -142,7 +142,7 @@ export interface Kernel {
   pool_prepare(studies:number):number; pool_ptr(which:number):number;
   pool_run(estimator:number,hartungKnapp:number,alpha:number,z:number):number;
   // Moran's I and local Moran over areas (kernel/src/moran.rs, experiment 247): values (0), populations (1), where each
-  // area's neighbours start (2) and the neighbours (3), as f64; six figures of the layer then four an area at (4).
+  // area's neighbours start (2) and the neighbours (3), as f64; eight figures of the layer then four an area at (4).
   // moran_run returns the areas or a negative code.
   moran_prepare(areas:number,links:number):number; moran_ptr(which:number):number;
   moran_run(rate:number,shuffles:number,seed:number):number;

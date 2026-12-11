@@ -63,6 +63,15 @@ It is a step that **takes a polygon layer** (`polygons`) and **gives a polygon l
 
 ## History
 
+### 2026-12-11 · No z from a variance of zero (0.4.1)
+
+**Fixed:** where the variance under randomization is zero, as on a 2 by 2 grid where every area borders every other,
+z and p by formula are not computed. Before, a rounding residual gave a z and a p of 1.000.
+
+**Fixed:** where z by formula is not computed over four areas or more, the reason given is that the variance is zero.
+
+**Fixed:** a two-sided p by formula is never above one; at z = 0 it was 1.00000003.
+
 ### 2026-12-11 · The layer's z and p as ArcGIS states them (0.4.0)
 
 **Changed:** the layer's z-score is now worked out by formula, (I − E[I]) / √V[I] with V[I] under randomization, and its

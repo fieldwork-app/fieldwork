@@ -404,7 +404,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      0.6.0. The DRC Ebola example's Find literature workflow: **done 2026-12-06**, pinned at 33ef8a3.
      **0.217, the manual sweep** (the practitioner, 2026-12-05: *"Manual sweep can go in 0.217"*): every page in
      `docs/widgets/` keeps only what a control does and how to use it, findings moved to their audits and experiments,
-     and "works offline" stated as what to download while connected. See "The manual is for using the interface" below.
+     and "works offline" stated as what to download while connected. See "The manual is for using the interface" in docs/todo-history.md.
      **0.217, routes from local knowledge** (the practitioner, 2026-12-05: *"The use of pushpins is for quick
      prototyping and exploration, and will be useful when local knowledge is available but no dataset exists."* As with
      the Kibali mine: a report, the place found on imagery, a pin). **Pin pairs as routes**: pins with `pair` and `role`
@@ -1644,6 +1644,47 @@ a unit per measure rather than per table, which is a change to `DataTable` and r
 consumer; or letting the output state its own margins where a reader has asserted the cells are
 commensurable. The first is smallest and the second is the one that is actually true of long
 tables, where each measure may count something different.
+
+### Reminders to keep large assets locally, and a storage view (2026-12-05)
+
+_Returned from the history 2026-12-11: the sweep of that day judged it open, and it went with the finished manual sweep it sat under (Gemini's review of PR #43)._
+
+The practitioner, 2026-12-05, recorded as said: *"I am usually conscientious about emptying storage of stale assets. For
+browser based applications, we can remind users to think ahead instead and download and store assets in their local
+computer filesystem so they would not need that heavy download for a project, if they have big files. This reminder
+could be during startup or first load, and could be a bunch of reminders - regular saves, encrypt stored data if with
+PII, etc."* Found that day: a 165.9 MB walking network over four border provinces could not be kept in a browser profile
+with a small storage quota. Thoughts offered, none decided:
+- At the moment it applies as well as at first load: on reading a large file, on a project not backed up for a while
+  (the header already says "Not backed up"), on a layer whose columns are described as personal data. A reminder only
+  at startup is dismissed by habit.
+- Files kept on the computer can be remembered rather than stored again: `src/file-handles.ts` already keeps a handle to
+  a chosen file in Chrome and Edge, and a large derived network could point back to its extract and recipe.
+- A storage view: what is held, its size, which workflows use it, when it was last used, and a way to remove what is
+  stale, for the habit the practitioner already has.
+- The wording is the practitioner's to write (humans-write-the-notes); at 14 px or more, plain and short.
+
+### There is no user manual (partly open)
+
+_Returned from the history 2026-12-11, judged partly open by that day's sweep: per-widget manual pages exist; micro-workflows are not pursued; the wording below is from before both (Gemini's review of PR #43)._
+
+**4 · There is no user manual.**
+[docs/usage.md](usage.md) is a reference for what the application does, written
+when the practitioner detail moved out of the README. It is not a manual that
+teaches a method, and two things have now been found to need one:
+
+- **Composing micro-workflows as problem decomposition.** The skill is in
+  building one, not reading one ([94](experiments/94-where-explanation-belongs.md)),
+  so it needs instruction and an exercise rather than a feature description. The
+  exercise should start away from the canvas: understanding the problem is where
+  the time pays, and a manual that opens by placing nodes teaches the opposite
+  ([93](experiments/93-gamification-spike.md)).
+- **What a widget actually does**, at the level a practitioner needs before
+  choosing it. The Dive Deeper notebooks carry the depth; a manual has to carry
+  the route to them.
+
+Not urgent against the items above, and recorded now because it has been
+implied twice in two days and never written down.
 
 ### A Polygon layer from an OpenStreetMap extract is read whole (found 2026-11-13)
 
@@ -3924,7 +3965,7 @@ The numbers, as measured on 2026-10-29:
   until it is settled.
 - **R4 · `south-london-1854` is the sole evidence for 11 widgets.** Restructuring it could take
   that evidence with it and nothing would report the loss.
-  *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): The sole carrier is now `snow-geoprivacy`, for 3 widgets.*
+  *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): The only such example now is `snow-geoprivacy`, for 3 widgets.*
 - **R5 · One workflow of six has a from-scratch rebuild.**
   `tests/recreate-from-scratch.browser.mjs` proves `south-london/ground` can be built from an
   empty canvas and published files; the other five and all 11 shipped examples are unproven. It

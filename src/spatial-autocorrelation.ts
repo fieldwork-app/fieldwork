@@ -14,6 +14,7 @@
  *
  *  WHAT IT IS NOT. Clustered is not caused; a high-among-high area is not an outbreak; each area's label is one of many
  *  tests, and at 0.05 about one area in twenty is labelled by chance alone. The sentence says how many were tested. */
+import {notByFormula} from './moran-curve.js';
 import {normalUpper} from './normal-tail.js';
 import {kernel} from './kernel.js';
 import type {Receipt} from './results.js';
@@ -160,7 +161,7 @@ export function autocorrelationLayer(layer:Polygons,result:AutocorrelationResult
   });
   const {valueColumn:_vc,valueName:_vn,valueUnit:_vu,frames:_fr,...kept}=layer as Polygons&Record<string,unknown>;
   return {...kept,features:features as unknown as Polygons['features'],layerName:label,categoryColours:CLUSTER_COLOURS,
-    moran:{i:result.global.i,expected:result.global.expected,z:result.global.z,p:result.global.p,pShuffled:result.global.pShuffled,shuffles:result.options.shuffles},
+    moran:{areas:result.areas,i:result.global.i,expected:result.global.expected,z:result.global.z,p:result.global.p,pShuffled:result.global.pShuffled,shuffles:result.options.shuffles},
     method:autocorrelationSentence(result),notes:[...(layer.notes??[]),autocorrelationSentence(result)]} as Polygons;
 }
 
@@ -169,9 +170,9 @@ const fixed=(x:number,d=3)=>Number.isFinite(x)?x.toFixed(d):'not computed';
 export const shuffledPWords=(p:number,shuffles:number)=>!(shuffles>0)||!Number.isFinite(p)?'no shuffles'
   :p<=1/(shuffles+1)+1e-12?`p ≤ ${fixed(1/(shuffles+1),3)} from ${shuffles} shuffles, none as extreme`:`p = ${fixed(p,3)} from ${shuffles} shuffles`;
 /** The layer's z and p, as ArcGIS states them, then the shuffles' p beside them (the practitioner, 2026-12-11). */
-export const layerPWords=(g:AutocorrelationResult['global'],shuffles:number)=>
+export const layerPWords=(g:AutocorrelationResult['global'],shuffles:number,areas?:number)=>
   (Number.isFinite(g.z)?`z = ${fixed(g.z,2)}, p = ${fixed(g.p,3)} (two-tailed, by formula under randomization, as ArcGIS states it)`
-    :'z not computed by formula: it needs four areas or more')
+    :`z not computed by formula: ${notByFormula(areas)}`)
   +`; ${shuffledPWords(g.pShuffled,shuffles)}${shuffles>0&&Number.isFinite(g.pShuffled)?' (one-sided, as esda counts it)':''}`;
 
 /** WHAT THE RUN FOUND, in one sentence the result section shows. */
@@ -179,7 +180,7 @@ export function autocorrelationSentence(r:AutocorrelationResult):string{
   const o=r.options,what=o.measure==='rate'?`${o.eventsField} per ${o.populationField}, standardised (Assunção and Reis)`:o.valueField;
   const labelled=Object.entries(r.counts).filter(([k])=>k!==NOT_DISTINGUISHABLE).map(([k,v])=>`${v} ${k.toLowerCase()}`);
   return `Moran's I of ${what} over ${r.areas} areas is ${fixed(r.global.i)} (${fixed(r.global.expected)} expected with no pattern), `
-    +`${layerPWords(r.global,o.shuffles)}. `
+    +`${layerPWords(r.global,o.shuffles,r.areas)}. `
     +`${labelled.length?`Locally, ${labelled.join(', ')} at p < ${SIGNIFICANCE}, of ${r.areas} areas tested one by one; about ${Math.round(r.areas*SIGNIFICANCE)} would be labelled by chance alone.`:`No area is labelled at p < ${SIGNIFICANCE}, of ${r.areas} tested.`}`
     +(r.islands.length?` ${r.islands.length} ${r.islands.length===1?'area shares':'areas share'} no border and ${r.islands.length===1?'was':'were'} given the nearest by centroid: ${r.islands.join(', ')}.`:'')
     +(r.excluded.length?` Left out: ${r.excluded.map(e=>`${e.name} (${e.why})`).join(', ')}.`:'');

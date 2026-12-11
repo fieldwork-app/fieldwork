@@ -98,6 +98,10 @@ matched studies, or exact methods.
 
 ## History
 
+### 2026-12-11 · A p-value never above one (0.11.2)
+
+**Fixed:** a Wald p-value is never above one; at a coefficient of exactly zero it was 1.00000003.
+
 ### 2026-12-11 · A separated term has no number (0.11.1)
 
 **Fixed:** a term whose category has no cases, no controls or no events is said to be *separated* and has no

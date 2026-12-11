@@ -52,8 +52,17 @@ const BROWSER_OWN=[
   'ResizeObserver loop limit exceeded',
 ];
 
+/** Where the blob is set aside: in WebKit, within two seconds of the page starting to leave for another, which is when it
+ *  was seen. Elsewhere the same wording is what an early `revokeObjectURL` gives, and is reported (Gemini's review of
+ *  PR #43, 2026-12-11). */
+const LEAVING_MS=2000;
+const engineOf=page=>{try{return page.context().browser()?.browserType().name();}catch{return undefined;}};
+
 export function collectPageErrors(page){
   const errors=[];
-  page.on('pageerror',e=>{if(!BROWSER_OWN.includes(e.message)&&!CANCELLED_BY_NAVIGATION.test(e.message)&&!BLOB_CANCELLED.test(e.message)&&!WORKER_LOAD_CANCELLED(e))errors.push(e.message);});
+  const webkit=engineOf(page)==='webkit';let leftAt=-Infinity;
+  page.on('request',r=>{if(r.isNavigationRequest()&&r.frame()===page.mainFrame())leftAt=Date.now();});
+  const blobSetAside=message=>webkit&&Date.now()-leftAt<=LEAVING_MS&&BLOB_CANCELLED.test(message);
+  page.on('pageerror',e=>{if(!BROWSER_OWN.includes(e.message)&&!CANCELLED_BY_NAVIGATION.test(e.message)&&!blobSetAside(e.message)&&!WORKER_LOAD_CANCELLED(e))errors.push(e.message);});
   return errors;
 }

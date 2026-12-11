@@ -64,7 +64,7 @@ function boundedText(value:unknown,label:string,limit:number,required=false):ass
 }
 export function validateReferences(value:unknown):asserts value is EvidenceReference[]|undefined {
   if(value===undefined)return;
-  if(!Array.isArray(value)||value.length>20)throw new Error('Use at most 20 evidence references per node.');
+  if(!Array.isArray(value)||value.length>20)throw new Error('Use at most 20 evidence references per step.');
   const ids=new Set<string>();
   for(const ref of value){
     if(!isRecord(ref)||typeof ref.id!=='string'||!/^[-a-zA-Z0-9_]{1,80}$/.test(ref.id)||ids.has(ref.id))throw new Error('Invalid or duplicate evidence reference ID.');

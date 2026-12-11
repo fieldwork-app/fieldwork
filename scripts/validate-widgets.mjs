@@ -63,7 +63,9 @@ export function changeKindProblems(release,onMain){
 export function releasedOnMain(path,bytes,amendments=releaseAmendments()){
   const blobs=mainReleaseBlobs(),before=blobs?.get(path);
   if(before===undefined||before===blobId(bytes))return false;
-  return amendments.get(path)?.sha256!==createHash('sha256').update(bytes).digest('hex');
+  // An amendment covers the file only while main holds the blob it was made against (Gemini's review of PR #43).
+  const amendment=amendments.get(path);
+  return amendment?.mainBlob!==before||amendment?.sha256!==createHash('sha256').update(bytes).digest('hex');
 }
 function localPath(path){
   check(typeof path==='string' && path.length>0,'Missing local path');

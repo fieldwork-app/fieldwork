@@ -3829,7 +3829,7 @@
   {
    "id": "urn:fieldwork:widget:table_input",
    "nodeType": "table_input",
-   "currentVersion": "0.29.1",
+   "currentVersion": "0.29.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -4040,6 +4040,11 @@
      "version": "0.29.1",
      "path": "widgets/releases/table_input/0.29.1.json",
      "sha256": "9e8a9f6c2737e72bf8510610b864da09f20d0a6e102c56fa0e8c113d988bd8b6"
+    },
+    {
+     "version": "0.29.2",
+     "path": "widgets/releases/table_input/0.29.2.json",
+     "sha256": "dad7c40157f1d4845291ad832bacd732fe5ef0569a8a24face8b1dca3717f2c1"
     }
    ]
   },
@@ -4430,7 +4435,7 @@
   {
    "id": "urn:fieldwork:widget:regression",
    "nodeType": "regression",
-   "currentVersion": "0.11.1",
+   "currentVersion": "0.11.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -4511,6 +4516,11 @@
      "version": "0.11.1",
      "path": "widgets/releases/regression/0.11.1.json",
      "sha256": "47347a6b9db037840267991ce8c73177d0d918a072bd9606a5c9e12ba2f539e2"
+    },
+    {
+     "version": "0.11.2",
+     "path": "widgets/releases/regression/0.11.2.json",
+     "sha256": "a9f928384e05ac993b8b7efd3145172c45822d5a04628063a058ab58b9cc555a"
     }
    ]
   },
@@ -5047,7 +5057,7 @@
   {
    "id": "urn:fieldwork:widget:spatial_autocorrelation",
    "nodeType": "spatial_autocorrelation",
-   "currentVersion": "0.4.0",
+   "currentVersion": "0.4.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -5073,6 +5083,11 @@
      "version": "0.4.0",
      "path": "widgets/releases/spatial_autocorrelation/0.4.0.json",
      "sha256": "69016b5e7dca5133a770c4a9d3d8d1b9271c58a0fc06975116ee95ce74ee3017"
+    },
+    {
+     "version": "0.4.1",
+     "path": "widgets/releases/spatial_autocorrelation/0.4.1.json",
+     "sha256": "78e7df4b6e0cbc194b79d15fc24fc5887b7d7709a57c230c9ce741b174fb023a"
     }
    ]
   },

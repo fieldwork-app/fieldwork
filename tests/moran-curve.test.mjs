@@ -44,7 +44,7 @@ test('the layer Spatial autocorrelation hands on carries its I, z and p, and its
     global:{i:.3,expected:-1,variance:.25,z:2.6,p:.0093,pShuffled:.002,meanShuffled:-1,sdShuffled:.5,zShuffled:2.6},
     local:[{id:'A',name:'A',localI:.1,p:.5,quadrant:1,cluster:NOT_DISTINGUISHABLE},{id:'B',name:'B',localI:.1,p:.5,quadrant:1,cluster:NOT_DISTINGUISHABLE}],counts:{}};
   const drawn=autocorrelationLayer(layer,result,'Tested');
-  assert.deepEqual(drawn.moran,{i:.3,expected:-1,z:2.6,p:.0093,pShuffled:.002,shuffles:999});
+  assert.deepEqual(drawn.moran,{areas:2,i:.3,expected:-1,z:2.6,p:.0093,pShuffled:.002,shuffles:999});
   const run={outputs:[{nodeId:'map',label:'Map',view:'map',polygons:drawn}],mapSvg:()=>'<svg data-drawn></svg>'};
   const figure=figureFor('map',run,esc);
   assert.match(figure,/<svg data-drawn><\/svg>/);
@@ -75,4 +75,12 @@ test('the curve says the formula\'s two-tailed p for its z, and the shuffles\' o
   assert.match(svg,/in standard deviations under randomization/);
   // A run kept from before, which carries no pShuffled, is said as it was computed.
   assert.match(moranCurveSvg({i:.08,expected:-.011,z:2.1,p:.031,shuffles:999},esc),/p = 0\.031 from 999 shuffles\./);
+});
+
+test('the curve says why p by formula was not computed, by how many areas there were', () => {
+  // Gemini's review of PR #43 (2026-12-11): "it needs four areas or more" was said beside "over 5 areas".
+  const base={i:.1,expected:-.25,z:NaN,p:NaN,pShuffled:.2,shuffles:99};
+  assert.match(moranCurveSvg({...base,areas:3},esc),/p not computed by formula: it needs four areas or more/);
+  assert.match(moranCurveSvg({...base,areas:5},esc),/p not computed by formula: its variance under randomization is zero/);
+  assert.doesNotMatch(moranCurveSvg({...base,areas:5},esc),/four areas/);
 });

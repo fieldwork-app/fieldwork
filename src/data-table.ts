@@ -570,3 +570,13 @@ export function declaredWide(table:DataTable,wide?:{keys:string[];measureKey?:st
   return wide&&table.keys.includes(measureKey)
     ?{...table,wide:{measureKey,subjectKeys:wide.keys.filter(k=>table.keys.includes(k))}}:table;
 }
+
+/** A TABLE WHOSE ROWS ARE NOT KEPT, only where it was read from (2026-12-11): the file's name, whichever of the two
+ *  places it was saved in, and what to do. One sentence for the run's refusal and the Inspector's Result, which had
+ *  said "No table imported yet" beside a Settings line naming the file (Gemini's review of PR #43, 2026-12-11). */
+export function rowsNotKeptFrom(p:{convertOnRun?:boolean;remote?:unknown;source?:{filename?:string};data?:{source?:{filename?:string}}}):string|undefined{
+  if(p.convertOnRun||p.remote)return undefined;
+  return p.data?.source?.filename||p.source?.filename||undefined;
+}
+export const rowsNotKeptSaid=(from:string)=>`This table's rows are not kept in the project, only where they were read `
+  +`from: ${from}. Choose ${from.includes(', ')?'those files':'that file'} again in Configure…`;

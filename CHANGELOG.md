@@ -49,6 +49,15 @@ shown in a local build is not a claim that it has been published.
   candidates for 5,000 points in 660 ms, from 8,542; Deduplicate records finds the pairs within its blocking distance
   among 4,000 records in 469 ms, from 3,445. A pair is given a lower bound first and its geodesic solved only where the
   bound cannot rule it out. The answers are the same (Measure distance 0.12.2, Deduplicate records 0.8.1).
+- **Fixes from the review of 0.226.**
+  - Tabular data: choosing several PSMSL files that cannot be read together leaves the table already read as it was;
+    a table whose rows are not kept names the file to choose again in the Inspector, not only when run; an empty
+    station file is not a station (0.29.2).
+  - Spatial autocorrelation: no z or p by formula from a variance that is zero, and the reason said is the variance,
+    not the number of areas (0.4.1). Its p by formula, and Regression's Wald p, are never above one (Regression 0.11.2).
+  - The interface says "step" in the six places it still said "node" for a placed widget, among them the canvas's two
+    hints; the check that finds them now reads strings as JavaScript does, where a backtick inside a regular expression
+    had hidden thousands of lines from it.
 
 ## 0.226.0
 
@@ -72,7 +81,7 @@ shown in a local build is not a claim that it has been published.
   and each area's p is unchanged. Agrees with esda's `z_rand` and `p_rand` (Spatial autocorrelation 0.4.0).
 - **Lab checks recorded.** Query tables with SQL is checked against DuckDB (lab check 67): eight queries agree, 32 of 32
   figures, and four where the two engines are known to differ are recorded as findings. Spatial autocorrelation's check
-  against PySAL is run again for 0.4.0. Its name, Query tables with SQL, is accepted.
+  against PySAL is run again for 0.4.0. The name Query tables with SQL is accepted.
 - **Sixteen early release files no longer name another product.** Two-by-two 0.1.0 to 0.7.0, Deduplicate records
   0.1.0 to 0.3.0, Rate ratio 0.2.0 and 0.3.0, and the first releases of Relate, Total within groups and Derive value
   are reworded and their digests re-stamped; nothing about the widgets changed. A release on main is still never edited

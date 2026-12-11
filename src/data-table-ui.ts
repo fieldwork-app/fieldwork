@@ -6,7 +6,7 @@ import {presentValue,pairedValue,pairedColumns,headingMarks,noteNumbers,anySuppr
 import {type OwnInspector,type StepKit} from './inspector-kit.js';
 import {describableColumns,isDescribed,dictionaryKeyOf} from './column-metadata.js';
 import type {DataTable,DataTableSource,TableSelection} from './data-table.js';
-import {dataTable,wideDataTable,keyDomains,findingsSummary,recordsSaid,declaredWide,declaredUnits,MAX_TABLE_ROWS,MAX_TABLE_FILE_BYTES,type TableRows} from './data-table.js';
+import {dataTable,wideDataTable,keyDomains,findingsSummary,recordsSaid,declaredWide,declaredUnits,rowsNotKeptFrom,rowsNotKeptSaid,MAX_TABLE_ROWS,MAX_TABLE_FILE_BYTES,type TableRows} from './data-table.js';
 import {parseCSV,readTextFile,isCoordinateColumn} from './input-data.js';
 import {readStata,type StataTable} from './stata.js';
 import {readXlsx,type Sheet} from './xlsx.js';
@@ -396,6 +396,10 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
   /** PSMSL'S FILES AS CHOSEN (2026-12-11): read through a bundle no file is named after, so the source names them, and
    *  its digest is of their bytes, in station order. `psmslRead` marks a file read as PSMSL's, which has no CSV text. */
   let several:File[]|undefined,psmslRead=false;
+  // The chosen files' bytes end to end, copied once: spreading each into a list of numbers boxed every byte (Gemini's
+  // review of PR #43, 2026-12-11).
+  const joinBytes=(parts:Uint8Array[])=>{const out=new Uint8Array(parts.reduce((n,b)=>n+b.length,0));let at=0;
+    for(const b of parts){out.set(b,at);at+=b.length;}return out as Uint8Array<ArrayBuffer>;};
   let dictionaryFile:{name:string;bytes:Uint8Array;sheets:Sheet[]}|undefined;
   const dictionaryInput=q<HTMLInputElement>('#table-dictionary-file'),dictionarySays=q<HTMLElement>('#table-dictionary-says');
   let dictionaryFromCensus=false;
@@ -926,9 +930,11 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
   fileInput.onchange=()=>{remote=undefined;sheet=undefined;serviceProvenance=undefined;dropCensusDictionary();
     // SEVERAL STATIONS' PSMSL FILES AT ONCE (2026-12-10) are read as one table, bundled here as PSMSL bundles them.
     const chosen=[...(fileInput.files??[])];
-    several=chosen.length>1?[...chosen].sort((a,b)=>Number(a.name.replace(/\D/g,''))-Number(b.name.replace(/\D/g,''))):undefined;
-    if(chosen.length>1){void (async()=>{try{load(await bundleRecords(chosen),false);}catch(e){fail(e);}})();return;}
-    void load(chosen[0],false);};
+    // The files are noted only once they are read: a choice that fails leaves the table already read, and where it came
+    // from, as they were (Gemini's review of PR #43, 2026-12-11).
+    const sorted=[...chosen].sort((a,b)=>Number(a.name.replace(/\D/g,''))-Number(b.name.replace(/\D/g,'')));
+    if(chosen.length>1){void (async()=>{try{const bundle=await bundleRecords(chosen);several=sorted;load(bundle,false);}catch(e){fail(e);}})();return;}
+    several=undefined;void load(chosen[0],false);};
   // THE DHIS2 TAB: its table goes through this dialog's own reading, as a file does, with where it came from kept.
   wireDhis2(dialog,{esc,tokens:()=>frame.dhis2?.tokens()??[],
     resolve:(ref,origin)=>{if(!frame.dhis2)throw new Error('Credentials are not available here.');return frame.dhis2.resolve(ref,origin);},
@@ -1043,7 +1049,7 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
     try{
       const bytesOf=async(f:Blob)=>new Uint8Array(await f.arrayBuffer());
       const sha256=await contentHash(several&&psmslRead
-        ?new Uint8Array((await Promise.all(several.map(bytesOf))).flatMap(b=>[...b])) as Uint8Array<ArrayBuffer>
+        ?joinBytes(await Promise.all(several.map(bytesOf)))
         :stata||sheet||psmslRead?await bytesOf(file!) as Uint8Array<ArrayBuffer>:new TextEncoder().encode(text) as Uint8Array<ArrayBuffer>);
       // A STATA FILE'S OWN VARIABLE LABELS, proposed for what its kept columns mean and not yet accepted
       // (experiment 172). A label the file does not have is no proposal.
@@ -1688,7 +1694,9 @@ export const tableInspector:OwnInspector<'table_input'>={
         +(p.dictionary?'<button id="view-dictionary" class="button">View the data dictionary</button>':'')+'</div>'
         +(!k.feeds(n.id)?'<div class="inspector-actions"><button id="add-table-view" class="button small">＋ Display as table</button></div>':'')
         +'<div data-standard-result></div>');
-    }else html+=kit.section('Result',`<p class="standard-result">${waiting?'Not fetched yet.':'No table imported yet. This step cannot run until a table is imported.'}</p>`
+    }else html+=kit.section('Result',`<p class="standard-result">${waiting?'Not fetched yet.'
+      :rowsNotKeptFrom(p)?esc(rowsNotKeptSaid(rowsNotKeptFrom(p)!))
+      :'No table imported yet. This step cannot run until a table is imported.'}</p>`
       // THE ONE THING TO DO NEXT, so it looks like it (2026-11-14: "the Fetch the table is there, just not conspicuous").
       +(waiting?'<div class="inspector-actions"><button id="table-fetch-remote" class="button primary">Fetch the table</button></div>'
         +'<p class="description">A file already on this device is read from there, without downloading it.</p>':'')

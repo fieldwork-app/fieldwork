@@ -22,3 +22,16 @@ test('a table whose rows are not kept names the file to choose again',async({pag
   await expect(toast).toContainText('145.rlrdata');
   await expect(toast).not.toContainText('Import a table before running');
 });
+
+test('before any run, the Inspector says the rows are not kept and which file to choose, not that none was imported',async({page})=>{
+  // Gemini's review of PR #43 (2026-12-11): Settings said "Reads 145.rlrdata" while Result said "No table imported yet".
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');
+  await page.waitForSelector('html[data-ready]');
+  await page.locator('#workflow-file').setInputFiles({name:'w.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(workflow))});
+  await page.locator('.react-flow__node[data-id="records"]').click();
+  const result=page.locator('.standard-result');
+  await expect(result).toContainText('rows are not kept in the project');
+  await expect(result).toContainText('145.rlrdata');
+  await expect(result).not.toContainText('No table imported yet');
+});

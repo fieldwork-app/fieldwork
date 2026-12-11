@@ -1170,24 +1170,6 @@ Those four constants are what make it sea-level-specific, and they are data. The
 moving exactly this kind of thing out of code is `rulesets/outreach-criteria/1.0.0.json`, which
 is what the `ruleset-as-declared-data` blocker was lifted for.
 
-**4 · There is no user manual.**
-[docs/usage.md](usage.md) is a reference for what the application does, written
-when the practitioner detail moved out of the README. It is not a manual that
-teaches a method, and two things have now been found to need one:
-
-- **Composing micro-workflows as problem decomposition.** The skill is in
-  building one, not reading one ([94](experiments/94-where-explanation-belongs.md)),
-  so it needs instruction and an exercise rather than a feature description. The
-  exercise should start away from the canvas: understanding the problem is where
-  the time pays, and a manual that opens by placing nodes teaches the opposite
-  ([93](experiments/93-gamification-spike.md)).
-- **What a widget actually does**, at the level a practitioner needs before
-  choosing it. The Dive Deeper notebooks carry the depth; a manual has to carry
-  the route to them.
-
-Not urgent against the items above, and recorded now because it has been
-implied twice in two days and never written down.
-
 **The input-stage palette looks like a palette that failed to load.** _Found 2026-10-26, by the
 practitioner misreading it twice in ten minutes on the live build — first as missing widgets,
 then as "the Pages palette is truncated to only around 6 widgets"._ An empty canvas offers four
@@ -1232,21 +1214,6 @@ to download or cache while connected. Seen: Map's PMTiles line and its basemap n
 literature for terms. The README already states it as a flow.
 
 
-
-The practitioner, 2026-12-05, recorded as said: *"I am usually conscientious about emptying storage of stale assets. For
-browser based applications, we can remind users to think ahead instead and download and store assets in their local
-computer filesystem so they would not need that heavy download for a project, if they have big files. This reminder
-could be during startup or first load, and could be a bunch of reminders - regular saves, encrypt stored data if with
-PII, etc."* Found that day: a 165.9 MB walking network over four border provinces could not be kept in a browser profile
-with a small storage quota. Thoughts offered, none decided:
-- At the moment it applies as well as at first load: on reading a large file, on a project not backed up for a while
-  (the header already says "Not backed up"), on a layer whose columns are described as personal data. A reminder only
-  at startup is dismissed by habit.
-- Files kept on the computer can be remembered rather than stored again: `src/file-handles.ts` already keeps a handle to
-  a chosen file in Chrome and Edge, and a large derived network could point back to its extract and recipe.
-- A storage view: what is held, its size, which workflows use it, when it was last used, and a way to remove what is
-  stale, for the habit the practitioner already has.
-- The wording is the practitioner's to write (humans-write-the-notes); at 14 px or more, plain and short.
 
 ### From: 3. Sierra Leone
 
@@ -1294,11 +1261,11 @@ The high-contrast theme comes after Sierra Leone, as set on 2026-11-07; where it
    that password. The gate never depends on Docker: it answers from recorded copies of the server's replies, as for
    geoBoundaries.
 
-### From: From Nigeria, 2026-11-02 ([162](docs/experiments/162-polygons-are-records.md))
+### From: From Nigeria, 2026-11-02 ([162](experiments/162-polygons-are-records.md))
 
 - **Declare `MAX_TABLE_ROWS` and `MAX_LAYER_VERTICES` in `widgets/caps.json`**, with measured evidence.
 
-### From: Found building Oswego, 2026-11-02 ([160](docs/experiments/160-a-line-list-reaches-a-two-by-two.md))
+### From: Found building Oswego, 2026-11-02 ([160](experiments/160-a-line-list-reaches-a-two-by-two.md))
 
 - **Built 2026-11-03** as `example-2021-salmonella-germany`, three workflows. Relate as a merge (suffixes, indicator) is designed in experiment 166 and not built.
 
@@ -1412,7 +1379,7 @@ vs node. We have to disambiguate."* Then, on where the words come from: *"Widget
 palette. Node comes from nodes and edges, which a workflow is. And steps because nodes in a workflow constitute
 steps."* And: *"I think we can stop at this stage and release after the conformance audit and Pause."*
 
-Found that day: the glossary's counting section defines a **the withdrawn term** as one *execution* of a node, "not
+Found that day: the glossary's counting section defines **the withdrawn term** as one *execution* of a node, "not
 interchangeable with a node"; the manual pages say "step" about 390 times for the placed node, as the practitioner
 does, and "node" 61 times; experiment 253 and its glossary row for **Chapter** say "step" for the placed node. To
 settle after the release: the glossary's three rows (perhaps "a run of a step" for an execution), the withdrawn

@@ -70,3 +70,17 @@ test('several stations’ files chosen together are one table; another kind of f
   expect(data.source.sha256).toMatch(/^[0-9a-f]{64}$/);
   expect(data.source.sha256).not.toBe(EMPTY);
 });
+
+test('a second choice of several files that fails leaves the first table’s source as it was',async({page})=>{
+  // Gemini's review of PR #43 (2026-12-11): the files were noted before they were read, so a refused second choice
+  // left its names, size and digest to be saved over the table already read.
+  const id=await openImport(page);
+  await page.locator('#table-file').setInputFiles({name:'145.rlrdata',mimeType:'text/plain',buffer:Buffer.from(ANNUAL)});
+  await expect(page.locator('#table-workbook')).toContainText('PSMSL annual means: 1 station, 5 years');
+  await page.locator('#table-file').setInputFiles([{name:'145.rlrdata',mimeType:'text/plain',buffer:Buffer.from(ANNUAL)},{name:'notes.csv',mimeType:'text/csv',buffer:Buffer.from('a,b\n1,2\n')}]);
+  await expect(page.locator('dialog[open]')).toContainText('Not PSMSL’s: notes.csv');
+  const data=await keep(page,id,'psmsl_id, year');
+  const {createHash}=await import('node:crypto');
+  expect(data.source.filename).toBe('145.rlrdata');
+  expect(data.source.sha256).toBe(createHash('sha256').update(Buffer.from(ANNUAL)).digest('hex'));
+});

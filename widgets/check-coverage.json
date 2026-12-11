@@ -6,7 +6,7 @@
   "none": "Nothing to recompute: an input, a presentation, or a rule node whose conclusions are the reasoner's. `reason` says which.",
   "blocked": "Would owe a check, and cannot have a meaningful one yet. `reason` names the obstacle."
  },
- "measuredAt": "2026-12-10",
+ "measuredAt": "2026-12-11",
  "counts": {
   "widgets": 60,
   "covered": 37,
@@ -357,7 +357,7 @@
    "nodeType": "spatial_autocorrelation",
    "expectation": "parity",
    "check": "63-spatial-autocorrelation",
-   "computes": "Finds each area's neighbours by queen contiguity, an island given its nearest; Moran's I over the layer and Anselin's local Moran for each area with rows standardised, a rate standardised by Assunção and Reis first, p-values from shuffles. libpysal's Queen and attach_islands and esda's Moran, Moran_Local and Moran_Rate recompute all of it; a lab check is to compare them."
+   "computes": "Finds each area's neighbours by queen contiguity, an island given its nearest; Moran's I over the layer with its z and p by formula under randomization, and Anselin's local Moran for each area, with rows standardised; a rate standardised by Assunção and Reis first, p-values from shuffles. libpysal's Queen and attach_islands and esda's Moran, Moran_Local and Moran_Rate recompute all of it; a lab check is to compare them."
   }
  ]
 }
