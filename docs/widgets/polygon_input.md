@@ -168,6 +168,10 @@ reaches be drawn as separate exposures.
 
 ## History
 
+### 2026-12-11 · Merges and cuts in the kernel (0.9.1)
+
+**Changed:** merged features are unioned, and features cut to a box, in the kernel, where polyclip-ts did it.
+
 ### 2026-12-08 · Boundaries from a GeoPackage (0.9.0)
 
 A GeoPackage's polygon and multipolygon layers are read, in EPSG:4326 or a WGS84 UTM zone. Where it holds more than one,

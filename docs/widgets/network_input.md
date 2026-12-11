@@ -174,6 +174,11 @@ the border.
 
 ## History
 
+### 2026-12-11 · An area's parts unioned in the kernel (0.18.3)
+
+**Changed:** an area's overlapping parts are unioned in the kernel, where polyclip-ts did it, before the streets inside
+it are kept.
+
 ### 2026-12-11 · The extract's margin is measured on the ellipsoid (0.18.2)
 
 The margin a study area is widened by before streets are read from an extract is measured on the WGS84 ellipsoid rather than a sphere.

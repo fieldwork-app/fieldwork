@@ -1,5 +1,5 @@
-import * as polygonClipping from 'polyclip-ts';
-import type {Boundary,Scalar} from './types.js';
+import {unionPolygons,intersectPolygons} from './polygon-union.js';
+import type {Boundary,Position,Scalar} from './types.js';
 import type {Polygons} from './catchments.js';
 
 /** A PUBLISHED POLYGON LAYER, read as published.
@@ -120,8 +120,7 @@ export function applyMerges<T extends {id:string;name:string;geometry:Boundary}>
     for(const member of members)taken.add(String(member.id));
     const parts=members.map(m=>m.geometry.type==='Polygon'
       ?[m.geometry.coordinates]:m.geometry.coordinates);
-    const union=parts.reduce((all,next)=>polygonClipping.union(all as never,next as never),
-      parts[0] as never) as unknown as number[][][][];
+    const union=unionPolygons(parts.flat() as Position[][][]) as unknown as number[][][][];
     made.push({...members[0],geometry:{type:'MultiPolygon' as const,coordinates:union}});
   }
   // In the order they were read, with each merged feature standing where its first member stood.
@@ -140,7 +139,7 @@ export function clipToBox<T extends {geometry:Boundary}>(features:readonly T[],
   return features.flatMap(feature=>{
     const parts=feature.geometry.type==='Polygon'
       ?[feature.geometry.coordinates]:feature.geometry.coordinates;
-    const cut=polygonClipping.intersection(parts as never,frame as never);
+    const cut=intersectPolygons(parts as Position[][][],frame as Position[][][]);
     return cut.length
       ?[{...feature,geometry:{type:'MultiPolygon' as const,coordinates:cut}} as T]:[];
   });

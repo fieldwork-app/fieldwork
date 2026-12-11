@@ -49,6 +49,14 @@ shown in a local build is not a claim that it has been published.
   candidates for 5,000 points in 660 ms, from 8,542; Deduplicate records finds the pairs within its blocking distance
   among 4,000 records in 469 ms, from 3,445. A pair is given a lower bound first and its geodesic solved only where the
   bound cannot rule it out. The answers are the same (Measure distance 0.12.2, Deduplicate records 0.8.1).
+- **Polygons are combined and clipped in the kernel.** Union and intersection had been polyclip-ts, joining parts two
+  at a time; they are now one call to the kernel, which takes every part at once (i_overlay 9.3.0).
+  - The Snow example's isochrone, four bands, takes 454 ms, from 3,400 (Isochrone 0.10.2), with the same areas.
+  - Buffer point combines 100 overlapping circles, where polyclip-ts failed with "Unable to complete output ring"
+    (0.8.2).
+  - Combined area, Clip polygons, Polygon layer's merges and cuts, Study area's countries and Street network's area
+    use the same two operations (0.2.1, 0.7.1, 0.9.1, 0.17.3, 0.18.3).
+  - The kernel grows from 231 KB to 407 KB.
 - **Fixes from the review of 0.226.**
   - Tabular data: choosing several PSMSL files that cannot be read together leaves the table already read as it was;
     a table whose rows are not kept names the file to choose again in the Inspector, not only when run; an empty

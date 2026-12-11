@@ -790,6 +790,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        sampling, convex hull and donut displacement (all both). Then the kernel-coverage audit re-run.
        **Built 2026-12-11:** all four, and the audit re-run (gis-kernel-7, nearest neighbour, and gis-kernel-8 found).
        Bilinear sampling was ported, measured slower below about 2,000 points, and left out.
+       **gis-kernel-7 and gis-kernel-8 built 2026-12-11:** nearest neighbour bounded in the kernel; union and intersection
+       in the kernel (i_overlay 9.3.0). The widening is still JSTS.
        **Also 2026-12-11:** Reachable corridor and Travel time band retired into Network isochrone, on the
        practitioner's word ([audit](docs/audits/reachable-corridor-retired.md)). **gis-kernel-7 built 2026-12-11**:
        the nearest candidate and deduplication's pairs, bounded, in the kernel; check 42's nearest site moved to the

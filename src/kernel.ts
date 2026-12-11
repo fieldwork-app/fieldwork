@@ -128,6 +128,13 @@ export interface Kernel {
   // The convex hull (kernel/src/hull.rs): points (x, y) at hull_ptr(0), sorted in place; the closed ring at hull_ptr(1);
   // hull_run returns its positions, 0 for none.
   hull_prepare(points:number):number; hull_ptr(which:number):number; hull_run():number;
+  // The union of many polygons (kernel/src/union.rs, i_overlay 9.3.0): rings' point counts at union_ptr(0), their kinds
+  // (0 a polygon's outer ring, 1 a hole in the last; 2 and 3 the same in a second set) at union_ptr(1), the points (x, y) at union_ptr(2). union_run
+  // returns the rings out, 0xffffffff where memory could not be had; union_result() is where they are, in that layout
+  // after two counts (rings, points).
+  union_prepare(rings:number,points:number):number; union_ptr(which:number):number; union_run():number; union_result():number;
+  // Where kinds 0 and 1 and kinds 2 and 3 both cover; the result where union_run's is.
+  intersect_run():number;
   // The donut geomask's move (kernel/src/donut.rs): longitude and latitude at donut_ptr(), overwritten where each is moved.
   donut_prepare(points:number):number; donut_ptr():number; donut_run(innerM:number,outerM:number,seed:number):void;
   // The nearest candidate (kernel/src/nearest.rs, gis-kernel-7): the point at nearest_ptr(0), candidates (lon, lat) at (1);

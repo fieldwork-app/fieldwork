@@ -4,7 +4,6 @@
  "kindVocabulary": [
   "added",
   "changed",
-  "feature",
   "fix",
   "fixed",
   "initial",
@@ -107,12 +106,12 @@
    "migrationFrom": []
   },
   "buffer_point": {
-   "version": "0.8.1",
+   "version": "0.8.2",
    "released": "2026-12-11",
    "changes": [
     {
-     "kind": "changed",
-     "description": "A line's or an area's buffer is drawn on the WGS84 ellipsoid: widened in the WGS84 azimuthal equidistant projection about the shape's centre, where Turf used a sphere of 6,371,008.8 m. At 60° north a line's boundary was up to 0.36% off the distance asked; it is now within 0.05%. The receipt's method says so. A point's circle is unchanged."
+     "kind": "fixed",
+     "description": "Overlapping areas are combined in the kernel, all parts at once (i_overlay 9.3.0), where polyclip-ts joined them two at a time. polyclip-ts failed with \"Unable to complete output ring\" on 100 overlapping circles of 150 m in central London; the kernel combines them to the area a 5 m grid counts, within 0.2%. 50 circles in 35 ms, from 90."
     }
    ],
    "breaking": false,
@@ -186,12 +185,12 @@
    "migrationFrom": []
   },
   "clip_polygons": {
-   "version": "0.7.0",
-   "released": "2026-11-27",
+   "version": "0.7.1",
+   "released": "2026-12-11",
    "changes": [
     {
      "kind": "changed",
-     "description": "The Preview shades walking-time bands apart, each its matplotlib tab10 colour, see-through, keyed, longest first; nested bands had been one fill."
+     "description": "Each polygon is met with the boundary in the kernel (i_overlay 9.3.0), where polyclip-ts did it."
     }
    ],
    "breaking": false,
@@ -395,12 +394,12 @@
    "migrationFrom": []
   },
   "isochrone": {
-   "version": "0.10.1",
+   "version": "0.10.2",
    "released": "2026-12-11",
    "changes": [
     {
      "kind": "changed",
-     "description": "With a network buffer, the streets reached are widened on the WGS84 ellipsoid (the WGS84 azimuthal equidistant projection about the shape's centre), where Turf used a sphere; a site that reaches no street is drawn as a geodesic circle. Polygons move by up to about 0.5% of the buffer width."
+     "description": "The buffered streets are unioned in the kernel, all parts at once (i_overlay 9.3.0), where polyclip-ts joined them two at a time: the Snow example’s four bands in 454 ms, from 3,400, the same four areas to 0.1 m². Fill interior gaps unions the same way."
     }
    ],
    "breaking": false,
@@ -502,12 +501,12 @@
    "migrationFrom": []
   },
   "network_input": {
-   "version": "0.18.2",
+   "version": "0.18.3",
    "released": "2026-12-11",
    "changes": [
     {
      "kind": "changed",
-     "description": "The margin a study area is widened by before streets are read from an extract is measured on the WGS84 ellipsoid (the WGS84 azimuthal equidistant projection about the shape's centre), where Turf used a sphere."
+     "description": "An area’s overlapping parts are unioned in the kernel (i_overlay 9.3.0), where polyclip-ts did it, before the streets inside it are kept."
     }
    ],
    "breaking": false,
@@ -596,12 +595,12 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "polygon_input": {
-   "version": "0.9.0",
-   "released": "2026-12-08",
+   "version": "0.9.1",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "added",
-     "description": "Reads boundaries from a GeoPackage: its 2D POLYGON and MULTIPOLYGON layers, in EPSG:4326 or a WGS84 UTM zone, converted to longitude and latitude; Which layer chooses where there are several, and the layer read is kept in source.layer."
+     "kind": "changed",
+     "description": "Merged features are unioned, and features cut to a box, in the kernel (i_overlay 9.3.0), where polyclip-ts did it."
     }
    ],
    "breaking": false,
@@ -811,28 +810,24 @@
    ]
   },
   "study_area": {
-   "version": "0.17.2",
+   "version": "0.17.3",
    "released": "2026-12-11",
    "changes": [
     {
      "kind": "changed",
-     "description": "The 10 km an area is widened by before Natural Earth's countries are named as candidates is measured on the WGS84 ellipsoid (the WGS84 azimuthal equidistant projection about the shape's centre), where Turf used a sphere."
+     "description": "Which countries the area reaches, and its share in each, are found by intersection in the kernel (i_overlay 9.3.0), where polyclip-ts did it."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "summarize_combined_area": {
-   "version": "0.2.0",
-   "released": "2026-10-22",
+   "version": "0.2.1",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "feature",
-     "description": "The widget takes STUDY AREAS as well as polygons, and yields whichever kind it was given. Two adjacent provinces combine into one study area that can be handed to the street network, the facility sources, the clip and the buffer -- which was impossible before, because the only output was a polygons result and nothing that wants an area will take one. The practitioner, 2026-10-22: 'But a study area is a polygon', and 'two study area polygons combined should still be a study area'. No new widget was added: the one whose description already said overlapping and touching areas become one simply recognises areas now."
-    },
-    {
      "kind": "changed",
-     "description": "Combining AREAS does not dissolve a touching border, where combining polygons does. A published outline is an authority's record of where a boundary lies and two authorities describe a shared border differently; welding them would assert a third line that neither drew while citing both. The parts answer every question this application asks of a study area identically. A catchment, by contrast, is this application's own construction, so two that touch are one reachable region and are merged as before."
+     "description": "The parts are combined in the kernel, all parts at once (i_overlay 9.3.0), where polyclip-ts joined them two at a time, the union Buffer point uses."
     }
    ],
    "breaking": false,

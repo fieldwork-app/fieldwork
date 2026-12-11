@@ -43,6 +43,12 @@ No worked example uses it today.
 
 ## History
 
+### 2026-12-11 · Many overlapping areas combine (0.8.2)
+
+**Fixed:** overlapping areas are combined in the kernel. polyclip-ts failed with "Unable to complete output ring" on
+100 overlapping circles of 150 m in central London. The kernel combines them to within 0.2% of the area a 5 m grid of
+points counts. 50 circles take 35 ms, from 90.
+
 ### 2026-12-11 · A line's or an area's buffer is on the ellipsoid (0.8.1)
 
 A line or an area is now widened on the WGS84 ellipsoid, as a point's circle already was. At 60° north the boundary was up to 0.36% off the distance asked; it is now within 0.05%.

@@ -110,6 +110,9 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-11 | gis-kernel-7: nearest candidate in the kernel, bounded | speed | 200 × 200 34 ms; 1,000 × 1,000 858 ms; 5,000 × 2,000 8,542 ms | 4 ms; 67 ms; 660 ms | points and candidates scattered over a 10° square in eastern DRC, median of three runs, Node, the same Mac | [kernel audit](kernel-coverage-audit.md), `scripts/time-nearest.mjs` |
 | 2026-12-11 | gis-kernel-7: deduplication's pairs in the kernel | speed and fewer calls | 1,000 records 218 ms; 4,000 3,445 ms; one geodesic every pair | 31 ms; 469 ms; a geodesic only where the bound cannot settle the pair | two layers, blocked at 500 m | `scripts/time-nearest.mjs` |
 | 2026-12-11 | gis-kernel-7 | effectiveness | – | the loop's answers, ties and metres included | the loop kept as the reference | `tests/nearest-kernel.test.mjs` |
+| 2026-12-11 | gis-kernel-8: union in the kernel, all parts at once | speed | the Snow isochrone, four bands, 3,400 ms; Buffer point's dissolve of 50 circles 90 ms | 454 ms; 35 ms | one pump at 1, 5, 10 and 15 minutes as the example draws it; circles of 150 m in central London; median of three, Node, the same Mac, after `npm run build` | [kernel audit](kernel-coverage-audit.md), `scripts/time-union.mjs` |
+| 2026-12-11 | gis-kernel-8 | effectiveness | 100, 200 and 400 overlapping circles: polyclip-ts fails, "Unable to complete output ring" | combined, within 0.2% of a 5 m grid's count at 100 | the grid counts the circles' cover with neither library | `tests/buffer-point.test.mjs` |
+| 2026-12-11 | gis-kernel-8 | memory | – | the kernel 231 KB to 407 KB; about 325 bytes of kernel memory per point unioned, held after the call, on top of the 75 MiB the kernel starts with | the largest Snow band, 20,595 points | `kernel/fieldwork-kernel.wasm` |
 | 2026-12-11 | Kernel size after gis-kernel-7 | memory | 229,164 bytes | 231,482 bytes | the compiled kernel | – |
 
 ## Baselines

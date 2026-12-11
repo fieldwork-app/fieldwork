@@ -24,7 +24,7 @@
 import {geodesicCircle} from './earth.js';
 import {bufferGeometry} from './geodesic-buffer.js';
 import {polygonAreaM2} from './earth.js';
-import * as polygonClipping from 'polyclip-ts';
+import {unionPolygons} from './polygon-union.js';
 import type {AreaValue,Receipt} from './results.js';
 import type {Boundary,LineLayer,PointCollection,Position,WorkflowNode} from './types.js';
 import type {Catchment,Polygons} from './catchments.js';
@@ -114,8 +114,8 @@ export function dissolve(buffered:readonly Buffered[],zone:number,hemisphere:'no
   const projection=metric(zone,hemisphere);
   const project=(rings:Position[][]):ClipPolygon=>rings.map(r=>r.map(p=>projection.forward(p) as [number,number]));
   const projected=buffered.flatMap(b=>ringsOf(b.geometry).map(project));
-  const combined=(projected.length===1?[projected[0]!]
-    :polygonClipping.union(projected[0]!,...projected.slice(1))) as ClipPolygon[];
+  // In the kernel since gis-kernel-8 (2026-12-11), all at once: see polygon-union.ts.
+  const combined=(projected.length===1?[projected[0]!]:unionPolygons(projected as Position[][][])) as ClipPolygon[];
   const netArea=(rings:Position[][]):number=>
     rings.reduce((net,ring,i)=>net+(i===0?ringAreaM2(ring):-ringAreaM2(ring)),0);
   const partsArea=projected.reduce((total,rings)=>total+netArea(rings),0);

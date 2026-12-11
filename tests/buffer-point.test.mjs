@@ -209,3 +209,27 @@ test('a line buffered at 60° north lies the requested distance from the line on
   }
   assert.ok(worst<0.0005,`the boundary is up to ${(worst*100).toFixed(3)}% off 1,000 m`);
 });
+
+test('a hundred overlapping circles dissolve, to the area a grid of points counts', async () => {
+  // gis-kernel-8 (2026-12-11): polyclip-ts's union threw "Unable to complete output ring" on 100 overlapping circles of
+  // 150 m around central London, and on 200 and 400; 50 went through. The kernel's union is checked here against an
+  // expectation that uses neither: the circles' cover counted on a 5 m grid in the same projection.
+  const {dissolve}=await import('../build/buffer-point.js');
+  const {metric}=await import('../build/catchments.js');
+  let seed=5;const random=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+  const centres=Array.from({length:100},()=>[-0.14+random()*0.02,51.51+random()*0.02]);
+  const circle=([lon,lat],m)=>{const ring=Array.from({length:64},(_,i)=>{const a=2*Math.PI*i/64;
+    return [lon+m/111320/Math.cos(lat*Math.PI/180)*Math.cos(a),lat+m/110540*Math.sin(a)];});ring.push(ring[0]);return ring;};
+  const rings=centres.map(c=>circle(c,150));
+  const d=dissolve(rings.map(r=>({geometry:{type:'Polygon',coordinates:[r]}})),30,'north');
+  const projection=metric(30,'north'),projected=rings.map(r=>r.map(p=>projection.forward(p)));
+  const inside=(x,y,ring)=>{let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,yi]=ring[i],[xj,yj]=ring[j];
+    if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c;}return c;};
+  const xs=projected.flat().map(p=>p[0]),ys=projected.flat().map(p=>p[1]),step=5;
+  let hits=0;
+  for(let x=Math.min(...xs);x<Math.max(...xs);x+=step)for(let y=Math.min(...ys);y<Math.max(...ys);y+=step)
+    if(projected.some(r=>inside(x+step/2,y+step/2,r)))hits++;
+  const counted=hits*step*step;
+  assert.ok(Math.abs(d.combinedM2-counted)/counted<0.002,`${d.combinedM2} m² against ${counted} counted`);
+  assert.ok(d.combinedM2<=d.partsArea);
+});

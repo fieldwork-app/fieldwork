@@ -76,6 +76,9 @@ pub mod travel_time;
 /// One growable region of memory for a module (2026-12-11).
 pub(crate) mod region;
 
+/// The union of many polygons, by i_overlay 9.3.0 (gis-kernel-8, 2026-12-11).
+pub mod union;
+
 /// The convex hull and the donut geomask's move, ported (TODO item 4, 2026-12-11). Bilinear sampling was ported too and
 /// left out: slower than the TypeScript below about 2,000 points (docs/audits/kernel-coverage-audit.md).
 pub mod hull;

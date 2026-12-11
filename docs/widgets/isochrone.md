@@ -102,6 +102,12 @@ network, and check how far each site had to go to reach a street.
 
 ## History
 
+### 2026-12-11 · The corridor unioned in the kernel (0.10.2)
+
+**Changed:** the buffered streets are unioned in the kernel, all at once, where polyclip-ts joined them two at a time.
+The Snow example's four bands take 454 ms, from 3,400, and give the same four areas to 0.1 m². Fill interior gaps
+unions the same way.
+
 ### 2026-12-11 · A network buffer is widened on the ellipsoid (0.10.1)
 
 With a network buffer, the streets reached are widened on the WGS84 ellipsoid rather than a sphere. A site that reaches no street is drawn as a circle on the ellipsoid.

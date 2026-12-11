@@ -6,9 +6,8 @@ import {catchmentSemantics} from './catchment-semantics.js';
 import {bufferGeometry} from './geodesic-buffer.js';
 import {geodesicCircle} from './earth.js';
 import proj4 from 'proj4';
-import * as polygonClipping from 'polyclip-ts';
+import {unionPolygons,intersectPolygons} from './polygon-union.js';
 type ClipPolygon=[number,number][][];
-type ClipMultiPolygon=ClipPolygon[];
 import type {Boundary,PointCollection,PointFeature,Position,WorkflowNode,NodeDefinition} from './types.js';
 import type {Receipt} from './results.js';
 import {geometryExtent} from './study-area.js';
@@ -539,7 +538,7 @@ export function voronoi(input:PointCollection,area:Boundary,zone:number,hemisphe
 }
 const multi=(b:Boundary)=>b.type==='Polygon'?[b.coordinates]:b.coordinates;
 export function clipPolygons(input:Polygons,boundary:Boundary):Polygons{
-  return {...structuredClone(input),boundary:structuredClone(boundary),features:input.features.flatMap(f=>{const coordinates=polygonClipping.intersection(multi(f.geometry) as ClipMultiPolygon,multi(boundary) as ClipMultiPolygon);return coordinates.length?[{...f,geometry:{type:'MultiPolygon' as const,coordinates}}]:[];}),notes:[...input.notes,'Clipped in CRS84 coordinate space; empty intersections omitted.']};
+  return {...structuredClone(input),boundary:structuredClone(boundary),features:input.features.flatMap(f=>{const coordinates=intersectPolygons(multi(f.geometry) as Position[][][],multi(boundary) as Position[][][]);return coordinates.length?[{...f,geometry:{type:'MultiPolygon' as const,coordinates}}]:[];}),notes:[...input.notes,'Clipped in CRS84 coordinate space; empty intersections omitted.']};
 }
 /** `onProgress` is called once per site, before that site's search. It exists so a worker can
  *  prove it is still alive: the work is synchronous, so a timer inside the worker cannot fire
@@ -681,14 +680,9 @@ export function taperedCorridor(chunks:ReachChunk[],maxRadiusM:number,
     // and the leg it can still walk from its own door is what is drawn.
     return {type:'Polygon',coordinates:[geodesicCircle(fallback.point,Math.max(fallback.radiusM,1),32)]};
   }
-  let level:ClipMultiPolygon[]=parts.map(p=>[p]);
-  while(level.length>1){
-    const next:ClipMultiPolygon[]=[];
-    for(let i=0;i<level.length;i+=2)
-      next.push(i+1<level.length?polygonClipping.union(level[i],level[i+1]):level[i]);
-    level=next;
-  }
-  const polygons=level[0];
+  // ALL PARTS AT ONCE, IN THE KERNEL (gis-kernel-8, 2026-12-11): polyclip-ts's balanced pairwise union was 76% of a
+  // four-band isochrone; the kernel's gives the same polygons and holes in a thirtieth of the time. See polygon-union.ts.
+  const polygons=unionPolygons(parts as Position[][][]);
   return polygons.length===1
     ?{type:'Polygon',coordinates:polygons[0] as Position[][]}
     :{type:'MultiPolygon',coordinates:polygons as Position[][][]};
@@ -765,14 +759,7 @@ export function isochrone(input:PointCollection,network:Network,params:WorkflowN
     // reduction does the same work without that.
     let geometry:Boundary=corridor;
     if(params.fillHoles){
-      let level:ClipMultiPolygon[]=(multi(corridor) as ClipPolygon[]).map(p=>[[p[0]]] as unknown as ClipMultiPolygon);
-      while(level.length>1){
-        const next:ClipMultiPolygon[]=[];
-        for(let i=0;i<level.length;i+=2)
-          next.push(i+1<level.length?polygonClipping.union(level[i],level[i+1]):level[i]);
-        level=next;
-      }
-      geometry={type:'MultiPolygon',coordinates:level[0] as Position[][][]};
+      geometry={type:'MultiPolygon',coordinates:unionPolygons((multi(corridor) as ClipPolygon[]).map(p=>[p[0]] as Position[][]))};
     }
     return {id:f.id,siteId:f.id,minutes:params.minutes,name:`${f.properties.name} - ${params.minutes} min`,geometry,...(offNetworkMetres!==undefined?{offNetworkMetres}:{})};
   }).filter(c=>c!==null);notes.push(params.fillHoles?'Infill enabled: interior holes are filled for illustrative regions; this can include unreachable off-network locations.':'Infill disabled: corridor holes are retained.');  if(offNetwork.length)notes.unshift(

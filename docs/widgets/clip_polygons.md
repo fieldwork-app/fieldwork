@@ -40,6 +40,10 @@ The John Snow examples clip their pump catchments to the illustrative Soho repor
 
 ## History
 
+### 2026-12-11 · Clipped in the kernel (0.7.1)
+
+**Changed:** each polygon is met with the boundary in the kernel, where polyclip-ts did it.
+
 ### 2026-11-27 · The Preview tells bands apart (0.7.0)
 
 Where the polygons are walking-time bands, the Preview shades each in its own colour, matplotlib's tab10 as NB04 draws them, see-through and keyed, the longest drawn first so the shorter show. The cut keeps each band's minutes. On Snow's isochrone the four bands had been one fill.

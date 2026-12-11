@@ -447,7 +447,7 @@ pub extern "C" fn overlap_run() -> i32 {
 /// THE BUMP ALLOCATOR. Memory is taken from the end of the module's memory in chunks; `reset` starts again at the
 /// largest chunk held, so a repeated check of the same outline grows memory once and then reuses it.
 #[cfg(not(test))]
-mod bump {
+pub(crate) mod bump {
     use core::alloc::{GlobalAlloc, Layout};
     const PAGE: usize = 65_536;
     // The largest chunk held, which `reset` starts from; and the chunk in use, from CUR to LIMIT, NEXT its first free byte.
@@ -510,7 +510,7 @@ mod bump {
     static ALLOCATOR: Bump = Bump;
 }
 #[cfg(test)]
-mod bump { pub fn reset() {} pub fn mark() {} pub fn release(_: ()) {} }
+pub(crate) mod bump { pub fn reset() {} pub fn mark() {} pub fn release(_: ()) {} }
 
 #[cfg(test)]
 mod tests {

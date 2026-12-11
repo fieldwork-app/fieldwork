@@ -57,3 +57,10 @@ somebody's record of where a line is, so two that overlap are one reachable regi
 
 On the area path: `fw:AreaCombination` as the activity, `prov:used` for each part, `fw:partCount`,
 and `fw:ringCount` on the geometry — so a reader can see the parts were kept rather than merged.
+
+## History
+
+### 2026-12-11 · Parts combined in the kernel (0.2.1)
+
+**Changed:** the parts are combined in the kernel, all at once, by the union Buffer point uses.
+

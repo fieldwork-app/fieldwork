@@ -1,6 +1,6 @@
 import type {Position,Boundary,SpatialRelation} from './types.js';
 import {kernelHere} from './kernel-handle.js';
-import * as polygonClipping from 'polyclip-ts';
+import {unionPolygons} from './polygon-union.js';
 
 /** THE AREA AS THE KERNEL READS IT, flattened once per outline: its coordinates, each part's first ring and each ring's
  *  first vertex. Kept by the coordinates array, so an outline is flattened once however many points are asked of it. */
@@ -76,5 +76,5 @@ export const GEOSPARQL_PREDICATE:Readonly<Record<Exclude<SpatialRelation,'Missin
 export function partsTogether(boundary:Boundary):Position[][][]{
   if(boundary.type!=='MultiPolygon')return [boundary.coordinates as Position[][]];
   if(boundary.coordinates.length<2)return boundary.coordinates as Position[][][];
-  return polygonClipping.union(...(boundary.coordinates.map(p=>[p]) as unknown as [polygonClipping.Geom,...polygonClipping.Geom[]])) as unknown as Position[][][];
+  return unionPolygons(boundary.coordinates as Position[][][]);
 }

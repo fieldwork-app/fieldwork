@@ -7,7 +7,8 @@
  *  outline each country publishes through geoBoundaries measures the share, and the person confirms. */
 import {polygonAreaM2} from './earth.js';
 import {bufferGeometry} from './geodesic-buffer.js';
-import * as polygonClipping from 'polyclip-ts';
+import {intersectPolygons} from './polygon-union.js';
+import type {Position} from './types.js';
 import asset from '../assets/natural-earth-110m-countries.json';
 import {browserFetchableUrl} from './boundary-source.js';
 
@@ -21,7 +22,7 @@ export const CANDIDATE_MARGIN_KM=10;
 
 export {countriesOfArea} from './boundary-source.js';
 
-/** A Polygon or MultiPolygon as polyclip's rings. */
+/** A Polygon or MultiPolygon as rings. */
 function ringsOf(geometry:{type:string;coordinates:unknown}):Rings{
   if(geometry.type==='Polygon')return [geometry.coordinates as Ring[]];
   if(geometry.type==='MultiPolygon')return geometry.coordinates as Rings;
@@ -43,7 +44,7 @@ export function candidateCountries(geometry:{type:string;coordinates:unknown},ma
   return NATURAL_EARTH_COUNTRIES.countries.filter(c=>{
     const [cw,cs,ce,cn]=boxOf(c.polygons);
     if(ce<w||cw>e||cn<s||cs>n)return false;
-    return polygonClipping.intersection(area as never,c.polygons as never).length>0;
+    return intersectPolygons(area as Position[][][],c.polygons as Position[][][]).length>0;
   }).map(c=>({iso:c.iso,name:c.name}));
 }
 
@@ -51,7 +52,7 @@ export function candidateCountries(geometry:{type:string;coordinates:unknown},ma
 export function shareOfArea(geometry:{type:string;coordinates:unknown},outline:{type:string;coordinates:unknown}):number{
   const area=ringsOf(geometry),whole=square(area);
   if(!(whole>0))return 0;
-  const inside=polygonClipping.intersection(area as never,ringsOf(outline) as never) as unknown as Rings;
+  const inside=intersectPolygons(area as Position[][][],ringsOf(outline) as Position[][][]) as unknown as Rings;
   return inside.length?Math.min(1,square(inside)/whole):0;
 }
 

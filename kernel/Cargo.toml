@@ -8,6 +8,8 @@ crate-type = ["cdylib"]
 
 [dependencies]
 libm = "=0.2.16"
+# Polygon union (gis-kernel-8, 2026-12-11): MIT OR Apache-2.0, no_std with alloc; without its rayon feature.
+i_overlay = { version = "=9.3.0", default-features = false }
 
 [profile.release]
 opt-level = "s"
