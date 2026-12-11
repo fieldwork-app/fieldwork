@@ -4040,7 +4040,10 @@ function leftOutApplied<T extends Output|undefined>(out:T):T{
 }
 function renderMap(){
   if(!resultsOnScreen())return;
-  disposeCatchmentMap?.();disposeCatchmentMap=undefined;document.querySelector('#catchment-map-host')?.remove();document.querySelector('#polygon-method')?.remove();document.querySelector('#map-parts')?.remove();  const result=leftOutApplied(activeOutput()),svg=$('#map');
+  disposeCatchmentMap?.();disposeCatchmentMap=undefined;document.querySelector('#catchment-map-host')?.remove();document.querySelector('#polygon-method')?.remove();document.querySelector('#map-parts')?.remove();
+  // AN INTERACTIVE MORAN MAP'S CURVE SITS IN #map-panel ITSELF, so it goes with the map (PR #42's second review, 2026-12-11).
+  document.querySelector('#map-panel > .moran-curve')?.remove();
+  const result=leftOutApplied(activeOutput()),svg=$('#map');
   // PRESENTATION IS LIVE, NOT BAKED INTO THE RUN. The node is read from the current workflow and
   // not from the snapshot as run, because a title, a key, a basemap and a mark's size change
   // nothing the run computed -- so they must show the moment they are chosen, and demanding a

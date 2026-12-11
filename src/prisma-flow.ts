@@ -169,8 +169,10 @@ export function flowSvg(f:Flow,esc:(s:string)=>string,title='',note=''):string{
   // THE INCLUDED BAND holds its word upright, so it is at least as tall as the word is long.
   const incBand=Math.max(inc.h,upright('Included'));
   // THE SOURCE OR METHOD NOTE, under the diagram, wrapped to its width (PR #42 review: the dialog offered it, and it
-  // was never drawn).
-  const noteLines=note.trim()?wrap(note.trim(),left+f.routes.length*routeW-gap-16):[];
+  // was never drawn). At least as wide as the included box, which a flow with no route still draws (PR #42 review), and
+  // the width set before the note is wrapped to it, less its margins (second review: with no route it wrapped to 10 px).
+  const width=Math.max(left+boxW+16,left+f.routes.length*routeW-gap+16);
+  const noteLines=note.trim()?wrap(note.trim(),width-32):[];
   const noteY=inc.y+incBand+16;
   noteLines.forEach((l,i)=>parts.push(`<text x="16" y="${noteY+font+i*line}" font-size="${font}" fill="#3a3a3a" font-family="system-ui, sans-serif">${esc(l)}</text>`));
   const height=noteY+(noteLines.length?noteLines.length*line+8:0);
@@ -182,8 +184,6 @@ export function flowSvg(f:Flow,esc:(s:string)=>string,title='',note=''):string{
   const lastScreen=heights.reduce((at,h,i)=>h?i:at,1);
   stageBand('Screening',rowY[1],rowY[lastScreen]+heights[lastScreen]);
   stageBand('Included',inc.y,inc.y+incBand);
-  // At least as wide as the included box, which a flow with no route still draws (PR #42 review).
-  const width=Math.max(left+boxW+16,left+f.routes.length*routeW-gap+16);
   const said=`PRISMA 2020 flow diagram: ${f.routes.map(r=>`${r.name}, ${r.identified.reduce((s,[,v])=>s+v,0).toLocaleString('en')} records identified`).join('; ')}; `
     +`${f.included.toLocaleString('en')} ${f.included===1?'report':'reports'} of included studies.`;
   return `<svg class="prisma-flow" viewBox="0 0 ${width} ${height}" width="${width}" role="img" aria-label="${esc(said)}" xmlns="http://www.w3.org/2000/svg">`

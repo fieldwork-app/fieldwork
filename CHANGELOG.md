@@ -23,7 +23,8 @@ shown in a local build is not a claim that it has been published.
   - Bands below each level: a step of 0 or less no longer freezes the tab, and fine steps keep their bands apart.
     Clip raster reads a connected table of levels without **Configure…** being applied.
   - The PRISMA 2020 flow counts the decisions on works from any table, draws its source note, and draws whole with no
-    route or with four sources. Moran's I says when z or p was not computed.
+    route or with four sources, its note wrapped to the diagram's width. Moran's I says when z or p was not computed, and
+    its curve no longer stays under the next map shown.
   - Tabular data (PSMSL): a blank days-missing field is empty, not 0, and a file not named by its station is refused
     by name. Apply ruleset fills in units declared on a table's columns. A street network is worked once per run
     across several networks. A check that fails no longer leaves Run busy.

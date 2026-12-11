@@ -1,6 +1,7 @@
 /** MORAN'S CURVE GOES WITH ITS MAP (PR #42's review, 2026-12-11, read from the code: the curve drawn under an interactive
- *  Moran map would stay when another map was shown, or be drawn twice once the map is a static figure). Not met here, on
- *  either path: this passed before any change, and holds the behaviour. */
+ *  Moran map would stay when another map was shown, or be drawn twice once the map is a static figure). The first
+ *  version of this test drew the Moran map as a static figure and so passed before the fix; the second review found
+ *  that, and with the map interactive it failed until renderMap removed the curve. */
 import {test,expect} from './fixtures.mjs';
 import {collectPageErrors} from './page-errors.mjs';
 
@@ -11,7 +12,7 @@ const workflow={schema:'fieldwork/workflow/1',name:'Heat by area',exampleId:'bla
   nodes:[
     {id:'areas',type:'polygon_input',x:40,y:40,params:{label:'Areas',data:{features}}},
     {id:'s',type:'spatial_autocorrelation',x:320,y:40,params:{label:'Spatial autocorrelation',measure:'value',shuffles:99,seed:7,valueField:'heat'}},
-    {id:'map',type:'map_output',x:600,y:40,params:{label:'Heat and its clusters',inputMode:'polygons'}},
+    {id:'map',type:'map_output',x:600,y:40,params:{label:'Heat and its clusters',inputMode:'polygons',presentation:'interactive'}},
     {id:'area',type:'study_area',x:40,y:240,params:{label:'Province',source:'drawn',selectionMode:'polygon',geometry:square(0,0)}},
     {id:'pin',type:'point_input',x:40,y:400,params:{label:'Clinics',data:{type:'FeatureCollection',features:[
       {type:'Feature',id:'c',properties:{name:'Clinic'},geometry:{type:'Point',coordinates:[30.05,-0.95]}}]}}},

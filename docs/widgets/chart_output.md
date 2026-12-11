@@ -342,7 +342,8 @@ it.
 
 **Fixed (PR #42 review, 2026-12-11):** The PRISMA 2020 flow diagram draws its source or method note under it, where
 Configure… had offered it and it was never drawn; a flow table with no route draws a whole diagram; with four sources
-searched, the arrow to the duplicates box meets it.
+searched, the arrow to the duplicates box meets it. A flow with no route wraps its note to the diagram's width, not
+one word a line.
 
 ### 2026-12-09 · Pyramids side by side, and a percent scale (0.31.0)
 

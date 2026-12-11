@@ -398,7 +398,8 @@ It was a separate Configure… in the story map itself.
 
 **Fixed (PR #42 review, 2026-12-11):** Centre the inset on the study area finds the centre of an area whose parts a
 source wound opposite ways, or whose hole is wound as its outer ring. A raster drawn as hillshade alone is no longer
-said, in the step's facts, to be drawn in classes.
+said, in the step's facts, to be drawn in classes. An interactive Moran map's curve no longer stays under the next
+map shown.
 
 **Fixed,** from the pull request's review before release: the way of travelling chosen before the order column is
 kept; choosing another order column lets each chapter play every leg again, since the legs it chose were the old

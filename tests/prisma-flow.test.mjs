@@ -120,6 +120,14 @@ test('a flow table holding only its included box draws a whole diagram, every nu
   assert.ok(w>=360,'wide enough for the included box');
 });
 
+// PR #42's second review: with no route the note was wrapped to 10 px, one word a line, before the width was set.
+test('a flow with no route wraps its note to the diagram’s width, not one word a line',()=>{
+  const svg=flowSvg(flowOf(table([row('','Included','Reports of included studies','',0)])),s=>s,'Flow',
+    'Searched 1 March 2026; screened by two readers.');
+  const lines=[...svg.matchAll(/<text x="16"[^>]*fill="#3a3a3a"[^>]*>([^<]*)</g)].map(m=>m[1]);
+  assert.ok(lines.length>0&&lines.length<=2,`the note in ${lines.length} lines: ${JSON.stringify(lines)}`);
+});
+
 // PR #42 review: with four sources the Identification box is taller than its side box, and the arrow to the side box
 // pointed below it.
 test('the arrow to a side box meets the side box, however many sources were searched',()=>{
