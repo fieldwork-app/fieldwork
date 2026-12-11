@@ -768,7 +768,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     1. **Parity records whether the computation changed, and a release's change has a defined kind** (both): parity
        is keyed to the version alone, so 51 of 67 entries read as behind whether or not the computation moved; the
        release files use 15 change kinds with no definition. One declared field answers both, and the lab re-runs wait
-       on it.
+       on it. *Built 2026-12-11:* a check records the digest of the files its fixture's implementation names
+       (scripts/computation-digest.mjs) and stands while they are unchanged; widgets/release-change-kinds.json defines six
+       kinds, enforced on releases not yet on main. Left: each lab check re-run records its digest.
     2. **Correctness, each with a test seen failing first:** Apply ruleset's direct path writes an empty receipt
        (`src/run-ruleset.ts:114`); Snap to network labels moved points `input-points` (or its retirement finished);
        Total within groups' missing-value note never reaches its receipt; Regression reports a separated term as an
@@ -2826,6 +2828,8 @@ modified copy would be a modified work and would have to carry the GPL and be ma
 modified"**. So a workflow reads these columns; it does not ship a transformed copy of them.
 
 ### Parity is keyed to a version, so a cosmetic release invalidates real evidence
+
+*Built 2026-12-11 in 0.227 (item 1): a check records the digest of its computing files and stands while they are unchanged. Left: the notice in a lesson (below), and each lab check re-run to record its digest.*
 
 Found 2026-10-23 by the gate, not by reading. `clip_raster` was bumped 1.0.0 -> 1.1.0 for a node
 label field, and the widget catalog immediately began reading **`partial · earlier release`**: its

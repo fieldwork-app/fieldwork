@@ -18,6 +18,7 @@
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
+import {computationOf} from './computation-digest.mjs';
 import {reprojectToCRS84,projectFromCRS84} from '../build/reproject.js';
 import {clipRaster,encodeRaster} from '../build/raster.js';
 import {calculateArea,AREA_METHOD} from '../build/area-computation.js';
@@ -2804,6 +2805,18 @@ const builders={
  *  and stop there, so a builder returning a typed array or an integer-keyed object -- which the canonical form refuses --
  *  passed the gate and failed only when someone exported the fixture. */
 function seal(fixture,files){
+  // WHAT THE CHECK MEASURES, BY ITS SOURCE (0.227, item 1): every operation naming its implementation carries the digest
+  // of the files it names, so a parity entry can say whether the code it measured has changed since.
+  const stamp=value=>{
+    if(!value||typeof value!=='object')return;
+    if(Array.isArray(value)){if(value.length&&typeof value[0]!=='object')return;value.forEach(stamp);return;}
+    if(typeof value.implementation==='string'&&(value.widget||value.component)&&!value.computation){
+      const computation=computationOf(value.implementation);
+      if(computation?.sha256)value.computation=computation;
+    }
+    for(const inner of Object.values(value))stamp(inner);
+  };
+  stamp(fixture.operation);stamp(fixture.operations);stamp(fixture.cases);
   // Binary assets travel with their digest declared inside the fixture. A sidecar cannot be
   // read from the lab's browser kernel at all, which is the other half of the 2026-10-11
   // finding, so nothing beside the file is written any more.

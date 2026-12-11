@@ -31,6 +31,7 @@
  * Usage: node scripts/widget-evidence.mjs [--write]
  */
 import {readFileSync,writeFileSync} from 'node:fs';
+import {parityCurrency} from './computation-digest.mjs';
 import {WORKED_EXAMPLE_KEYS,EXAMPLE_TEMPLATES} from '../build/example-templates.js';
 
 const root=new URL('..',import.meta.url).pathname.replace(/\/$/,'');
@@ -126,8 +127,17 @@ export function widgetEvidence(){
 }
 
 const evidence=widgetEvidence();
+// WHETHER EACH CHECK STILL DESCRIBES ITS WIDGET (0.227, item 1): derived here with the rest of the evidence, for the
+// catalogue to read, since the application cannot read its own source to hash it.
+const currency={schema:'fieldwork/parity-currency/1',
+  note:'Derived by scripts/widget-evidence.mjs, never hand-edited. For each parity entry, keyed by its widget and check: current, where the computing files it names are unchanged since the lab ran it; computation-changed, where they changed; not-recorded, where the entry predates the digest and is read by version.',
+  entries:Object.fromEntries(read('widgets/parity.json').entries.map(e=>[`${e.widget} ${e.check}`,parityCurrency(e)]))};
+const currencyText=JSON.stringify(currency,null,1)+'\n';
 // Derived, never hand-edited, in the pattern classification.json already uses: a stale copy is a
 // claim about evidence nobody re-measured, which is the failure this whole file is a response to.
+if(process.argv.includes('--check')&&readFileSync(`${root}/widgets/parity-currency.json`,'utf8')!==currencyText){
+  console.error('\nwidgets/parity-currency.json is stale. Run: node scripts/widget-evidence.mjs --write\n');process.exit(1);
+}
 if(process.argv.includes('--check')){
   const committed=JSON.stringify(read('widgets/evidence.json'),null,1)+'\n';
   const recomputed=JSON.stringify(evidence,null,1)+'\n';
@@ -148,6 +158,7 @@ if(process.argv.includes('--check')){
   }
 }
 if(process.argv.includes('--write')){
+  writeFileSync(`${root}/widgets/parity-currency.json`,currencyText);
   writeFileSync(`${root}/widgets/evidence.json`,JSON.stringify(evidence,null,1)+'\n');
   console.log('Wrote widgets/evidence.json');
 }

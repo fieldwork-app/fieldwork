@@ -46,6 +46,18 @@ function releaseAmendments(){
   }
   return amendmentsRead;
 }
+/** A CHANGE HAS A DEFINED KIND (0.227, item 1): widgets/release-change-kinds.json. A release on main keeps the word it
+ *  was written with, so long as the legacy list names it; a release not yet on main uses a defined kind. */
+const changeKinds=JSON.parse(readFileSync(localPath('widgets/release-change-kinds.json'),'utf8'));
+export function changeKindProblems(release,onMain){
+  return (release.changes??[]).flatMap(change=>{
+    const kind=typeof change==='object'?change.kind:undefined;
+    if(Object.hasOwn(changeKinds.kinds,kind))return [];
+    // A release on main written before kinds were asked for (a bare string, or no kind) keeps its word too.
+    if(onMain&&(kind===undefined||Object.hasOwn(changeKinds.legacy,kind)))return [];
+    return [`change kind "${kind}" is not one of ${Object.keys(changeKinds.kinds).join(', ')}`+(onMain?' or the legacy list':'')];
+  });
+}
 /** Whether a release file differs from the one main holds at its path; false where main has none, or where it is an
  *  amendment with the digest recorded. */
 export function releasedOnMain(path,bytes,amendments=releaseAmendments()){
@@ -194,6 +206,8 @@ export async function validateRegistry({catalog,read=path=>readFile(localPath(pa
           +`via ${migration.implementation}`);
       }
       check(Array.isArray(release.changes)&&release.changes.length>0&&release.changes.every(c=>typeof c.description==='string'&&c.description.length>0),'Missing change history');
+      const kindProblems=changeKindProblems(release,mainReleaseBlobs()?.has(ref.path)??true);
+      check(!kindProblems.length,`${ref.path}: ${kindProblems.join('; ')}`);
       check(release.evidence?.status==='not-individually-certified','Unsupported certification claim');
       // Historical releases may reference removed source paths. Check current paths only.
       if(ref.version===entry.currentVersion)current=release;

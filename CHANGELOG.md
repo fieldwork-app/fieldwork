@@ -3,7 +3,19 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.226.0 — In development
+## 0.227.0 — In development
+
+- **An independent check stands until the code it measured changes.** A widget's check in the Validation Lab was
+  marked as covering an earlier release whenever any later release came out, even one that only reworded the
+  Inspector; 44 checks read as behind. A check now records a digest of the files that compute what it compared, and
+  it stays current while those files are unchanged, at any version; when they change, the Inspector says "earlier
+  release" as before. Checks run before this keep reading by version until each is run again.
+- **A release says what kind of change it made,** from a defined list: initial, added, changed, fixed, removed,
+  retired. The release files had used fifteen words with no definition; semantic version levels (patch, minor,
+  major) are no longer used as kinds. Releases already published keep their words, read through a list of what each
+  meant.
+
+## 0.226.0
 
 - **A street network's largest part is the one with the most junctions.** The share of the street length in the
   largest connected part, in Street network's Inspector, is now the share of the part with the most junctions, as

@@ -18,6 +18,7 @@ import {existsSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {parityCurrency} from './computation-digest.mjs';
 
 const args=process.argv.slice(2);
 const lab=resolve(args.includes('--lab')?args[args.indexOf('--lab')+1]:'../validation-lab');
@@ -35,7 +36,7 @@ const later=(a,b)=>{const x=key(a),y=key(b);for(let i=0;i<3;i++)if(x[i]!==y[i])r
 const currentOf=new Map(registry.widgets.map(w=>[w.id,w]));
 const retiredNow=id=>{const w=currentOf.get(id);if(!w)return true;
   return JSON.parse(readFileSync(new URL(`../widgets/releases/${w.nodeType}/${w.currentVersion}.json`,import.meta.url),'utf8')).implementationStatus==='retired';};
-const behind=[];
+const behind=[],standing=[];
 
 let failed=false;
 const quiet=process.argv.includes('--quiet');
@@ -64,14 +65,21 @@ for(const entry of parity.entries){
       if(operation?.widget!==through)problems.push(`the Lab checked ${operation?.widget}`);
       if(operation?.release!==(entry.checkedThrough?operation?.release:entry.coversRelease))
         problems.push(`the Lab checked release ${operation?.release}, not ${entry.coversRelease}`);
+      // THE CODE MEASURED (0.227, item 1): an entry that records what it computed must record what the lab was handed.
+      if(entry.computation&&operation?.computation?.sha256!==entry.computation.sha256)
+        problems.push(`the Lab's fixture records computation ${String(operation?.computation?.sha256).slice(0,12)}, not ${entry.computation.sha256.slice(0,12)}`);
     }
     // The one substantive cross-check: a recorded "agrees" must not sit on a failing result.
     if(result.agrees===true&&entry.outcome!=='agrees')problems.push(`the Lab reports agreement; the registry records "${entry.outcome}"`);
     if(result.agrees===false&&entry.outcome==='agrees')problems.push('the registry records agreement; the Lab does not');
   }
   const widget=currentOf.get(entry.widget);
-  if(widget&&!retiredNow(entry.widget)&&!entry.checkedThrough&&entry.checks!=='rulesets'&&later(widget.currentVersion,entry.coversRelease))
-    behind.push({label,current:widget.currentVersion,releases:widget.releases.filter(r=>later(r.version,entry.coversRelease)).length});
+  // BEHIND BY WHAT IT COMPUTES WHERE THAT IS RECORDED, BY VERSION WHERE IT IS NOT (0.227, item 1).
+  const currency=parityCurrency(entry);
+  if(widget&&!retiredNow(entry.widget)&&!entry.checkedThrough&&entry.checks!=='rulesets'
+    &&(currency==='computation-changed'||(currency==='not-recorded'&&later(widget.currentVersion,entry.coversRelease))))
+    behind.push({label,current:widget.currentVersion,currency,releases:widget.releases.filter(r=>later(r.version,entry.coversRelease)).length});
+  if(currency==='current'&&widget&&later(widget.currentVersion,entry.coversRelease))standing.push(label);
   if(!quiet||problems.length)console.log(`${label} — ${entry.outcome}`);
   if(!problems.length&&!quiet)console.log(`  verified against ${entry.result} at ${entry.ranAt}`);
   for(const problem of problems)console.log(`  PROBLEM: ${problem}`);
@@ -79,9 +87,13 @@ for(const entry of parity.entries){
 }
 
 // How old the evidence is, for the lab to act on. Never a failure: see the head of this file.
+if(standing.length)console.log(`\nChecked at an older release whose computing files are unchanged, so the evidence stands: ${standing.length} entries.`);
 if(behind.length){
-  console.log(`\nChecked at an older release than the current one: ${behind.length} entries.`);
-  for(const b of behind)console.log(`  ${b.label}: now ${b.current}, ${b.releases} release${b.releases===1?'':'s'} since`);
+  const changed=behind.filter(b=>b.currency==='computation-changed'),unrecorded=behind.filter(b=>b.currency==='not-recorded');
+  if(changed.length)console.log(`\nComputing files changed since the lab ran the check: ${changed.length} entries.`);
+  for(const b of changed)console.log(`  ${b.label}: now ${b.current}`);
+  if(unrecorded.length)console.log(`\nChecked at an older release, with no record of what it computed, so read by version: ${unrecorded.length} entries.`);
+  for(const b of unrecorded)console.log(`  ${b.label}: now ${b.current}, ${b.releases} release${b.releases===1?'':'s'} since`);
 }else console.log('\nEvery live widget\'s parity entry covers its current release.');
 console.log(`Verified ${parity.entries.length} entries against the lab${failed?', WITH PROBLEMS above':''}.`);
 const covered=new Set(parity.entries.map(e=>e.widget));

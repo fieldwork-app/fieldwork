@@ -1,0 +1,23 @@
+{
+ "schema": "fieldwork/release-change-kinds/1",
+ "note": "What a release's change says it is, for a reader of the release notes (0.227, item 1). The kind says what a practitioner meets; it does not say whether the computation changed, which is measured instead (scripts/computation-digest.mjs). Semantic version levels (patch, minor, major) are the version's business, not a change's kind. A release not yet on main uses a defined kind; one on main keeps its word, read through `legacy`. scripts/validate-widgets.mjs reads this file.",
+ "kinds": {
+  "initial": "The first release of a widget.",
+  "added": "Something the widget did not do before: a setting, a port, a form of output, a mode.",
+  "changed": "Something it did before, done differently: a default, a result's shape, a wording a reader relies on.",
+  "fixed": "Something it did wrongly, now done as it was meant to be.",
+  "removed": "Something it did, no longer offered.",
+  "retired": "The widget itself, withdrawn from the palette; a saved workflow still opens and says so."
+ },
+ "legacy": {
+  "baseline": "initial",
+  "feature": "added",
+  "enhancement": "added",
+  "port": "added",
+  "fix": "fixed",
+  "unchanged": "changed",
+  "patch": "a semantic version level, not a kind",
+  "minor": "a semantic version level, not a kind",
+  "major": "a semantic version level, not a kind"
+ }
+}
