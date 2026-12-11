@@ -42,7 +42,7 @@ test('a value shaded yellow to red, as chosen in Configure, on the figure, its k
   const map=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.type==='map_output').id);
   await page.locator(`.react-flow__node[data-id="${map}"]`).click();
   await inMapSettings(page,async d=>{
-    await expect(d.locator('#polygon-ramp option')).toHaveText(['Yellow to blue (YlGnBu)','Yellow to red (YlOrRd)','Viridis']);
+    await expect(d.locator('#polygon-ramp option')).toHaveText(['Yellow to blue (YlGnBu), or the layer\u2019s own','Yellow to red (YlOrRd)','Viridis','Blues']);
     await d.locator('#polygon-ramp').selectOption('YlOrRd');});
   const params=await page.evaluate(id=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id===id).params,map);
   expect(params.polygonRamp).toBe('YlOrRd');
