@@ -5,6 +5,10 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.225.0 — In development
 
+- **Street networks run faster, and faster again the second time.** Finding a network's connected parts and counting
+  its junctions and dead ends now happen in Fieldwork's compiled kernel, and a network is checked and prepared once
+  for what it holds, not again on every run. On the DRC street-networks example's Uganda journeys a first run takes
+  3.0 s, not 4.1 s, and a second 1.8 s, not 3.7 s.
 - **The inset is where you picked it, over the basemap.** A view taken as the inset was cut to the map's extent, which
   moved it off the part you had zoomed to; it is now kept as it was. A focus inset's circle on the map and its enlarged
   circle now show the same ground, and the inset carries the map's basemap, which it never had. **Centre the inset on

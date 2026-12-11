@@ -41,6 +41,9 @@ pub mod relation;
 /// The cheapest way over a street network, Dijkstra with a heap (gis-kernel-4, 2026-12-02).
 pub mod network;
 
+/// A street network's connected parts and OSMnx's counts (experiment 252, 2026-12-10).
+pub mod street_parts;
+
 /// A network of records measured and laid out: degree, strength, connected groups, a seeded layout (experiment 241).
 pub mod graph;
 

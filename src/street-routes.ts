@@ -20,13 +20,12 @@ import {joinStreets} from './catchments.js';
 import {satisfies,namedBy} from './nearest-neighbour.js';
 import {geodesicMetres} from './earth.js';
 import {nearestTargetRoute} from './network-search.js';
+import {keptByNetwork,networkWork} from './network-measures.js';
 
 type Adjacency=Map<string,{to:string;lengthM:number}[]>;
-const prepared=new WeakMap<Network,{adjacency:Adjacency;projected:Map<string,Position>;project:(c:Position)=>Position}>();
-
-/** The network as the search and the snap read it, kept while the network is the same object. */
+/** The network as the search and the snap read it, kept for what the network is (experiment 252). */
 function onStreets(network:Network){
-  const kept=prepared.get(network);if(kept)return kept;
+  return keptByNetwork('routing',network,()=>{networkWork.prepared++;
   const adjacency:Adjacency=new Map();
   for(const e of network.edges){const list=adjacency.get(e.from);const arc={to:e.to,lengthM:e.lengthM};if(list)list.push(arc);else adjacency.set(e.from,[arc]);}
   // The middle meridian as the mean direction of the junctions' longitudes, and each longitude taken within 180° of it,
@@ -36,7 +35,7 @@ function onStreets(network:Network){
   const middle=Math.atan2(sy,sx)/rad,offset=(lon:number)=>((lon-middle)%360+540)%360-180;
   const project=(c:Position):Position=>[r*offset(c[0])*rad*Math.cos(c[1]*rad),r*c[1]*rad];
   const projected=new Map(network.nodes.map(n=>[n.id,project(n.coordinates)]));
-  const done={adjacency,projected,project};prepared.set(network,done);return done;
+  return {adjacency,projected,project};});
 }
 
 export interface RouteSettings {unit:DistanceUnit;candidateFilter?:CandidateCondition[];speedMPerMin?:number;named?:NamedCandidate}

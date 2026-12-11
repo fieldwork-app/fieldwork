@@ -80,6 +80,11 @@ export interface Kernel {
   network_prepare(nodes:number,edges:number):number; network_ptr(which:number):number;
   network_within(origin:number,spent:number,budget:number):number; network_nearest(origin:number,spent:number,budget:number):number;
   network_nearest_cost(which:number):number;
+  // A street network's parts and OSMnx's counts (kernel/src/street_parts.rs, experiment 252): lengths f64 at
+  // street_parts_ptr(0), segments' from and to u32 at 4 and 5 in; measures f64[8] at 3, each junction's street count and
+  // part size u32 at 6 and 7, in the largest part u8 at 9 out. street_parts_measure returns 1, or 0 where a segment names
+  // a junction not there.
+  street_parts_prepare(nodes:number,edges:number):number; street_parts_ptr(which:number):number; street_parts_measure():number;
   // A network of records (kernel/src/graph.rs, experiment 241): weights f64 at graph_ptr(0), source and target u32 at 6
   // and 7 in; strength f64 at 1, x and y f64 at 2 and 3, degree, arriving, leaving and connected group u32 at 8 to 11
   // out. graph_measure returns the groups, read with >>>0, 4294967295 where a link names a node not there; graph_layout

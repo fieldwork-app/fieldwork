@@ -94,6 +94,7 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-10 | Run validates a workflow once (0.225) | speed, memory | three whole copies of the workflow and two validations before the first step, which began inside the click; Run accepted after 3.0 s, and 8.5 to 9.0 s after a reload | one copy, one validation, a frame drawn before the first step; 1.24 s, and 4.2 s after a reload | the DRC street-networks example, 22 steps, a 119 MB street network of 433,802 junctions; Chromium on this Mac, Playwright's trace off, two runs each, back to back | `tests/a-run-copies-the-workflow-once`, `.test.mjs` and `.browser.mjs`, red before (2 validations) |
 | 2026-12-10 | Opening a saved workflow validates it once (0.225) | speed, memory | validated twice, each after an extra copy: four copies | one | as above | the same count, read through `__fieldworkWorkflowCopies` |
 | 2026-12-10 | A kept run holds its workflow's references, not its data (0.225) | speed, memory | the whole workflow stored with each kept run, read back in full to decide whether it applies: 1.6 s on the DRC example | references only; the data filled from the open workflow once the fingerprint matches. Reload to run complete 20.3 to 21.1 s, now 15.6 to 15.7 s, with the two rows above | as above | `tests/a-run-copies-the-workflow-once.browser.mjs`, red before |
+| 2026-12-10 | Street network work in the kernel, kept by what the network is (0.225) | speed | first Run 4.07 s, a second Run 3.70 s: the network input copied the 119 MB network (586 ms), the largest part keyed every street by text (431 ms), and the check (220 ms) and the routing preparation (154 ms) were done again on every run | first Run 3.03 s, a second Run 1.78 s: no copy; the parts and OSMnx's counts in the kernel (169 ms with numbering the junctions); the check, parts and preparation kept by the network's content key | the DRC example's workflow 7, 433,802 junctions, 1,049,403 segments; Chromium, tracing off, the CPU profiler sampling every 0.5 ms on both; click to *Run complete* | [252](../experiments/252-street-network-work-in-the-kernel.md) |
 
 ## Baselines
 
@@ -185,7 +186,7 @@ refused, and that workflow runs again on reload as before. Writing the run takes
 | 0.214 | parser-5: OSM blocks | memory | held while an extract block inflates |
 | 0.214 | payloads shared by digest in project files | memory | a project file holding one 60 MB search read by three workflows |
 | 0.215 | the review's remaining findings | effectiveness | each as the review states it |
-| 0.225 | the DRC example after the fixes of 2026-12-10 | speed | still on the page's thread: `save` keys the 119 MB network twice on opening (0.7 s), the run's street steps (about 1 s each), drawing the map; time from a click to its answer |
+| 0.225 | the DRC example after experiment 252 | speed | still on the page's thread: `save` keys the 119 MB network twice on opening (0.7 s), the network checked on a first run (226 ms), drawing the map (610 ms); time from a click to its answer |
 
 ## What this does not establish
 
