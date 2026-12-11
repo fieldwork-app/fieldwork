@@ -83,6 +83,11 @@ hospital across the border to Bunia's.
 
 ## History
 
+### 2026-12-11 · Snapped locations named as such (0.12.1)
+
+**Fixed:** locations that Snap to network moved are called *locations moved to the network* in the result's count
+and the map's note, not *input locations*.
+
 ### 2026-12-10 · Each line carries its point's attributes (0.12.0)
 
 **Added:** each line, along the streets or straight, carries the attributes of the point it starts from, named as its

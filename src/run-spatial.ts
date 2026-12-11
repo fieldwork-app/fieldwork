@@ -262,7 +262,7 @@ export async function runMeasureDistance(ctx:StepContext<'measure_distance'>):Pr
   value={rows:searched.rows,centers:inputs.candidates.features,
     method:`Geodesic distance on the WGS84 ellipsoid (Karney, GeographicLib 2.2.0); CRS84 longitude/latitude; distances in ${node.params.unit}.${narrowed}${namedSaid(node.params.named,searched.namedSeveral)}`,
     candidateCount:searched.candidateCount,eligibleCount:searched.eligibleCount,
-    locationSource:{nodeId:from.sourceNodeId,kind:from.sourceKind==='generated-grid'?'generated-grid':'input-points'}} as unknown as DisplayValue;
+    locationSource:{nodeId:from.sourceNodeId,kind:from.sourceKind==='generated-grid'||from.sourceKind==='network-snapped'?from.sourceKind:'input-points'}} as unknown as DisplayValue;
   return value;
 }
 
@@ -297,7 +297,7 @@ function measureAlongStreets(ctx:StepContext<'measure_distance'>):unknown{
       +(searched.unreached?` ${searched.unreached} point${searched.unreached===1?'':'s'} reached no candidate along the streets.`:'')
       +narrowed+namedSaid(p.named,searched.namedSeveral)+` Network: ${inputs.network.source}`,
     candidateCount:searched.candidateCount,eligibleCount:searched.eligibleCount,
-    locationSource:{nodeId:from.sourceNodeId,kind:from.sourceKind==='generated-grid'?'generated-grid':'input-points'}};
+    locationSource:{nodeId:from.sourceNodeId,kind:from.sourceKind==='generated-grid'||from.sourceKind==='network-snapped'?from.sourceKind:'input-points'}};
 }
 
 export async function runMeasureArea(ctx:StepContext<'measure_area'>):Promise<unknown>{

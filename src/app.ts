@@ -3305,7 +3305,7 @@ function renderResults(){
   if(output&&(output as {network?:{nodes:unknown[]}}).network&&!rows.length)$('#result-metrics').innerHTML=
     `<span class="metric"><b>${(output as unknown as {network:{nodes:unknown[]}}).network.nodes.length.toLocaleString('en')}</b> junctions</span>`
     +lineLayersOf(output).map(l=>`<span class="metric"><b>${l.features.length.toLocaleString('en')}</b> ${esc(l.label)}</span>`).join('');
-  if(output?.kind==='access')$('#result-metrics').innerHTML+=`<span class="metric">${output.eligibleCount} eligible facilities · ${rows.length} ${output.locationSource?.kind==='input-points'?'input locations':'grid samples'}</span>`;
+  if(output?.kind==='access')$('#result-metrics').innerHTML+=`<span class="metric">${output.eligibleCount} eligible facilities · ${rows.length} ${output.locationSource?.kind==='input-points'?'input locations':output.locationSource?.kind==='network-snapped'?'locations moved to the network':'grid samples'}</span>`;
   if(output?.kind==='study-area')$('#result-metrics').innerHTML=`<span class="metric"><b>1</b> stored geometry</span><span class="metric">CRS84 · longitude, latitude</span><span class="metric">${output.ready?'N3: ready for spatial analysis':'Source preview'}</span>`;
   if(output?.kind==='study-area'&&output.measurement)$('#result-metrics').innerHTML=`<span class="metric"><b>${esc(formatArea(output.measurement))}</b> enclosed area</span><span class="metric">Approximate · spherical calculation</span>`;
   if(output?.kind==='spatial-coverage')$('#result-metrics').innerHTML=`<span class="metric"><b>${rows.filter(r=>r.decision==='Accept').length}</b> included</span><span class="metric review"><b>${output.reviewCount}</b> need review</span><span class="metric"><b>${output.excludedCount}</b> explicitly excluded</span>`;
@@ -3396,7 +3396,7 @@ function renderResults(){
     }catch(error){toast(errorMessage(error),{tone:'failure'});}
     finally{button.disabled=false;}
   };
-  $('#facility-legend').textContent=output?.kind?'Qualifying facility':'Location';$('#map-note').textContent=output?.kind==='facility-evidence'?'Historical facilities · evidence tiers':output?.kind==='access'?`${output.locationSource?.kind==='input-points'?'Input locations':'Generated samples'} \u00b7 source boundary`:'Local locations · no external map tiles';
+  $('#facility-legend').textContent=output?.kind?'Qualifying facility':'Location';$('#map-note').textContent=output?.kind==='facility-evidence'?'Historical facilities · evidence tiers':output?.kind==='access'?`${output.locationSource?.kind==='input-points'?'Input locations':output.locationSource?.kind==='network-snapped'?'Locations moved to the network':'Generated samples'} \u00b7 source boundary`:'Local locations · no external map tiles';
   $('#review-legend').textContent=output?.kind==='facility-evidence'?'Contextual / inferential':'Review';$('#clear-legend').textContent=output?.kind==='facility-evidence'?'Direct':'No flag';$('#unknown-legend').textContent=output?.kind==='facility-evidence'?'No evidence':'Unknown';$('#facility-legend').parentElement!.hidden=output?.kind==='facility-evidence';
   $('.map-legend').hidden=output?.kind==='study-area';
   if(output?.kind==='spatial-coverage'){$('#review-legend').textContent='Needs review';$('#clear-legend').textContent='Inside / boundary';$('#unknown-legend').textContent='Excluded';$('#facility-legend').parentElement!.hidden=true;$('#map-note').textContent='Missing coordinates appear in the review table';}

@@ -128,6 +128,11 @@ The South London example: *Were deaths more common with one water supply than th
 
 ## History
 
+### 2026-12-11 · The note on empty cells reaches the evidence (0.12.2)
+
+**Fixed:** when empty cells are left out of a total, the note saying so is now in the step's evidence as well as
+in the write-up.
+
 ### 2026-12-10 · A median as SQL (0.12.1)
 
 **As SQL** shows a median as `MEDIAN`; it had said SQLite has none, which is not true of the build Fieldwork uses.

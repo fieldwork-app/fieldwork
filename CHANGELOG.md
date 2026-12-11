@@ -14,6 +14,16 @@ shown in a local build is not a claim that it has been published.
   retired. The release files had used fifteen words with no definition; semantic version levels (patch, minor,
   major) are no longer used as kinds. Releases already published keep their words, read through a list of what each
   meant.
+- **Evidence that was missing or misnamed, from the audit of audits.**
+  - Apply ruleset: rules evaluated directly are written into the evidence, as written, with their settings
+    (Apply ruleset 0.22.3).
+  - Total within groups: the note that empty cells were left out of a total reaches the evidence, not only the
+    write-up (0.12.2). That evidence, and One row per value's (0.1.1), no longer begins with the word "undefined".
+  - Snap to network: points moved to junctions are marked as moved, not as the input points (0.3.1); Measure distance
+    (0.12.1) and Chart (0.32.1) name them *locations moved to the network*.
+- **Regression gives no number for a separated term.** A category with no cases, no controls or no events is said to
+  be separated. It had been given the ratio wherever the fit stopped: Salmonella's 80+ age group against the panel
+  controls read 1.27e8. The exposure's estimate is unchanged (Regression 0.11.1).
 
 ## 0.226.0
 

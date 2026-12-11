@@ -435,6 +435,16 @@ export function authoredReceipt(
  *  The reasoner path writes the facts it reasoned over; a step evaluated directly wrote none, so its receipt said nothing
  *  about a value it read or computed. Each record is one subject; each bound column its predicate, a date as an
  *  xsd:date, a number as a number; each computed or concluded column under the predicate its rule names. */
+/** THE RULES AS WRITTEN, for a receipt whose rules were evaluated directly (audit of audits, 2026-12-11): a computed
+ *  value or an otherwise has no N3 form, so the receipt said nothing of the rules that made its values. They are kept
+ *  as N3 comments, the authored tree and the settings it ran with, so the receipt's input stays N3 a reasoner reads. */
+export function writtenRules(authored:{rules:unknown; otherwise?:unknown; order?:unknown},settings:Record<string,unknown>|undefined):string{
+  const written={rules:authored.rules,...(authored.otherwise?{otherwise:authored.otherwise}:{}),
+    ...(authored.order?{order:authored.order}:{}),...(settings&&Object.keys(settings).length?{settings}:{})};
+  return ['# RULES EVALUATED DIRECTLY, AS WRITTEN. A computed value or an otherwise has no N3 form, so they are stated, not compiled.',
+    ...JSON.stringify(written,null,2).split('\n').map(line=>`# ${line}`)].join('\n')+'\n';
+}
+
 export function evaluatedRecordFacts(
   records:{id:string; properties?:Record<string,unknown>}[],bindings:FieldBinding[],
   outcomes:{values:Record<string,string|number|null>}[],

@@ -774,7 +774,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     2. **Correctness, each with a test seen failing first:** Apply ruleset's direct path writes an empty receipt
        (`src/run-ruleset.ts:114`); Snap to network labels moved points `input-points` (or its retirement finished);
        Total within groups' missing-value note never reaches its receipt; Regression reports a separated term as an
-       odds ratio.
+       odds ratio. *Built 2026-12-11,* each test failing first: the direct path's receipt states its rules as N3
+       comments; snapped points are `network-snapped` (the retirement's step 3 is still open); the note is attached after
+       the receipt, and a note on a receipt with no facts no longer starts it with "undefined" (One row per value had
+       the same flaw); a category with no cases, no controls or no events gives `fw:estimateUnavailable`. Not detected:
+       separation by a combination of terms.
     3. **Ledger hygiene:** the audit queue's five retired widgets move to audited by their retirement audits and the
        check refuses a retired entry; live-check reads its examples from the catalogue; `audit:metres` (earth-9)
        fixed or retired (both).

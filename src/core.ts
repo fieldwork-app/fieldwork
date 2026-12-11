@@ -1552,16 +1552,19 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
     const receipt=into[into.length-1];
     if(receipt?.nodeId!==nodeId)return;
     const facts=machinedNoteFacts(`<urn:fieldwork:run:${run}:output:${nodeId}>`,notes);
-    receipt.facts+=facts;
+    receipt.facts=factsOpening(receipt.facts)+facts;
     if(receipt.input)receipt.input+=facts;
   };
+  // A RECEIPT WITH NO FACTS OF ITS OWN (group_table, one_row_per_value) took a note as "undefined" and then the note,
+  // which no reasoner reads (audit of audits, 2026-12-11): it starts from nothing, and declares the one prefix notes use.
+  const factsOpening=(facts:string|undefined)=>facts?facts:'@prefix fw: <urn:fieldwork:>.\n';
   // WHAT THE STEP PUBLISHED, beside the note about it. Both land on the same output entity, so
   // `fw:PublishedArtifactIsDescribedShape` can hold one against the other on a real receipt.
   const withArtifact=(into:Receipt[],run:string,nodeId:string,artifact:PublishedArtifact)=>{
     const receipt=into[into.length-1];
     if(receipt?.nodeId!==nodeId)return;
     const facts=publishedArtifactFacts(`<urn:fieldwork:run:${run}:output:${nodeId}>`,artifact);
-    receipt.facts+=facts;
+    receipt.facts=factsOpening(receipt.facts)+facts;
     if(receipt.input)receipt.input+=facts;
   };
   // THE WORKFLOW'S OWN WORDS for its figures' text, {country} and the rest (figure-words.ts), before anything is written.

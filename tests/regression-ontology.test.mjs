@@ -80,3 +80,15 @@ test('the two-by-two\'s estimates, already written this way, conform to the esti
   const report=await conforms(twoByTwoReceipt({id:'n'},result,'run','src').facts);
   assert.equal(report.conforms,true,report.results.map(r=>`${r.path?.value} ${r.message}`).join('\n'));
 });
+
+test('audit-of-audits: a separated term\'s estimate says why it has none, and conforms to the estimate shape',async()=>{
+  const sep=[...Array(30).fill({ill:'Y',ate:'Y',age:'young'}),...Array(50).fill({ill:'N',ate:'Y',age:'young'}),
+    ...Array(15).fill({ill:'Y',ate:'N',age:'young'}),...Array(60).fill({ill:'N',ate:'N',age:'young'}),
+    ...Array(20).fill({ill:'N',ate:'Y',age:'old'}),...Array(20).fill({ill:'N',ate:'N',age:'old'})];
+  const p={family:'logistic',outcome:'ill',cases:['Y'],controls:['N'],exposure:{column:'ate',as:'categorical',reference:'N'},
+    adjust:[{column:'age',as:'categorical',reference:'young'}],errors:'wald'};
+  const {facts}=regressionReceipt({id:'reg'},fitRegression(sep,specFrom(p)),p,'r1','table',false);
+  assert.match(facts,/fw:estimateUnavailable/);
+  const report=await conforms(facts);
+  assert.equal(report.conforms,true,report.results.map(r=>`${r.path?.value} ${r.message}`).join('\n'));
+});

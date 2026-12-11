@@ -98,6 +98,11 @@ matched studies, or exact methods.
 
 ## History
 
+### 2026-12-11 · A separated term has no number (0.11.1)
+
+**Fixed:** a term whose category has no cases, no controls or no events is said to be *separated* and has no
+number in the table, the sentence or the evidence. It had been given a ratio from wherever the fit stopped.
+
 ### 2026-12-09 · Per ten units, a spline of time, groups of equal size (0.11.0)
 
 A numeric exposure's ratio can be given **per** so many units. A **spline** takes its **degrees of freedom**, and a

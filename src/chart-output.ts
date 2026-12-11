@@ -255,7 +255,7 @@ export function summarizeChart(input:DisplayValue):ChartSummary{
   for(const row of input.rows){const bin=bins.find(b=>b.key===row[field]);if(bin)bin.count++;else unclassified++;}
   if(unclassified)bins.push({key:'Unclassified',label:'Unclassified / missing category',count:unclassified});
   const caption=audit?'Facilities by evidence tier':access?
-    `${input.locationSource?.kind==='input-points'?'Input locations':'Generated sample locations'} by proxy access zone · not population counts`:'Locations by decision';
+    `${input.locationSource?.kind==='input-points'?'Input locations':input.locationSource?.kind==='network-snapped'?'Locations moved to the network':'Generated sample locations'} by proxy access zone · not population counts`:'Locations by decision';
   return {field,caption,total:input.rows.length,bins};
 }
 

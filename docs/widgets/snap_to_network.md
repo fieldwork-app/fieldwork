@@ -63,6 +63,10 @@ walking budget.
 
 ## History
 
+### 2026-12-11 · Moved points are marked as moved (0.3.1)
+
+**Fixed:** points moved to junctions are marked as moved to the network. They were marked as the input points.
+
 ### 2026-12-05 · Sites join the largest part, on the standard Inspector (0.3.0)
 
 Each site moves to the nearest junction on the street network's largest connected part, as OSMnx does. The notes name

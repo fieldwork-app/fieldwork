@@ -46,6 +46,10 @@ one row.
 
 ## History
 
+### 2026-12-11 · The note reads as evidence (0.1.1)
+
+**Fixed:** the note on what each copy of a row carries is now evidence a reasoner can read.
+
 ### 2026-12-08 · Added (0.1.0)
 
 Copies each row once for each value a column lists, with each copy's share of the row.

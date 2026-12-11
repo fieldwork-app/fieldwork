@@ -104,7 +104,8 @@ export function snapToNetwork(
     +metricCRSAssertion(projection.crs)
     +`prov:used <urn:fieldwork:run:${runId}:${sourceNodeId}>.\n`;
   return {value:{type:'FeatureCollection',features,sourceNodeId:node.id,offNetwork,...(passedOver.length?{passedOver}:{}),
-    sourceKind:'input-points',spatialReference:defaultSpatialReference(),
+    // MOVED, AND SAID SO (audit of audits, 2026-12-11): every point now sits on a junction, not where the input put it.
+    sourceKind:'network-snapped',spatialReference:defaultSpatialReference(),
     sourceInfo:{format:'network-snapped-points',network:network.source,notes}} as PointCollection&{sourceNodeId:string},
     receipt:{nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
       method:`Nearest junction on the network's largest connected part, as OSMnx keeps it, by straight-line distance in ${projection.crs}; limit ${node.params.maxSnapM} m. ${notes.slice(1).join(' ')}`}};

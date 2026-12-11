@@ -131,7 +131,7 @@
   {
    "id": "urn:fieldwork:widget:apply_ruleset",
    "nodeType": "apply_ruleset",
-   "currentVersion": "0.22.2",
+   "currentVersion": "0.22.3",
    "releases": [
     {
      "version": "0.1.0",
@@ -282,6 +282,11 @@
      "version": "0.22.2",
      "path": "widgets/releases/apply_ruleset/0.22.2.json",
      "sha256": "6f25fba9c726f5df4e981ac13aee7a4a6be48e652c92de4286959377d4f65ffc"
+    },
+    {
+     "version": "0.22.3",
+     "path": "widgets/releases/apply_ruleset/0.22.3.json",
+     "sha256": "1fbd247c80b9efb79186333817e5874a8ad3785a5cae68136f1d6647d65b15a0"
     }
    ]
   },
@@ -461,7 +466,7 @@
   {
    "id": "urn:fieldwork:widget:chart_output",
    "nodeType": "chart_output",
-   "currentVersion": "0.32.0",
+   "currentVersion": "0.32.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -722,6 +727,11 @@
      "version": "0.32.0",
      "path": "widgets/releases/chart_output/0.32.0.json",
      "sha256": "bed0e6521c156219324ef733cb48e241d01e286b03f70650f8aa2e1935398533"
+    },
+    {
+     "version": "0.32.1",
+     "path": "widgets/releases/chart_output/0.32.1.json",
+     "sha256": "f355d7e72b230bc54a132e5b097a988c4c406a8838d1776d659fb0d6f59b942e"
     }
    ]
   },
@@ -1249,7 +1259,7 @@
   {
    "id": "urn:fieldwork:widget:group_table",
    "nodeType": "group_table",
-   "currentVersion": "0.12.1",
+   "currentVersion": "0.12.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -1350,6 +1360,11 @@
      "version": "0.12.1",
      "path": "widgets/releases/group_table/0.12.1.json",
      "sha256": "774a1f7b43b6cda6cb608783bcea9c729aba1122bd04dbe888d56ad912d8ef3e"
+    },
+    {
+     "version": "0.12.2",
+     "path": "widgets/releases/group_table/0.12.2.json",
+     "sha256": "f02bfc2be148990f23460b813278ef22d18b6e44d4a36c7fe8c618f838bbd3fd"
     }
    ]
   },
@@ -2128,7 +2143,7 @@
   {
    "id": "urn:fieldwork:widget:measure_distance",
    "nodeType": "measure_distance",
-   "currentVersion": "0.12.0",
+   "currentVersion": "0.12.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -2189,6 +2204,11 @@
      "version": "0.12.0",
      "path": "widgets/releases/measure_distance/0.12.0.json",
      "sha256": "265e75fbdaa66745d00b8f8bd25704cb05500459b1841f8db547dbe2e6c5f1e4"
+    },
+    {
+     "version": "0.12.1",
+     "path": "widgets/releases/measure_distance/0.12.1.json",
+     "sha256": "16f881caad49d9e07965e833397dd5d25ed64ff1b81cba6774674be7588a6c7c"
     }
    ],
    "previousNodeTypes": [
@@ -3461,7 +3481,7 @@
   {
    "id": "urn:fieldwork:widget:snap_to_network",
    "nodeType": "snap_to_network",
-   "currentVersion": "0.3.0",
+   "currentVersion": "0.3.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -3477,6 +3497,11 @@
      "version": "0.3.0",
      "path": "widgets/releases/snap_to_network/0.3.0.json",
      "sha256": "2cef0d19facc174ddc07483b7a92c4b0ee994f28d9892b79ff96bdd85b9cba4c"
+    },
+    {
+     "version": "0.3.1",
+     "path": "widgets/releases/snap_to_network/0.3.1.json",
+     "sha256": "e4f4c3e84a2dacd7d4d6f1bb7def4017c75a9f17c7b7d702fd30efcd97e206b9"
     }
    ]
   },
@@ -4350,7 +4375,7 @@
   {
    "id": "urn:fieldwork:widget:regression",
    "nodeType": "regression",
-   "currentVersion": "0.11.0",
+   "currentVersion": "0.11.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -4426,6 +4451,11 @@
      "version": "0.11.0",
      "path": "widgets/releases/regression/0.11.0.json",
      "sha256": "dba3fe45f0a9dbed57b148df55e5523417f7fa1bd819d845afd9f592bfc4bead"
+    },
+    {
+     "version": "0.11.1",
+     "path": "widgets/releases/regression/0.11.1.json",
+     "sha256": "47347a6b9db037840267991ce8c73177d0d918a072bd9606a5c9e12ba2f539e2"
     }
    ]
   },
@@ -4923,12 +4953,17 @@
   {
    "id": "urn:fieldwork:widget:one_row_per_value",
    "nodeType": "one_row_per_value",
-   "currentVersion": "0.1.0",
+   "currentVersion": "0.1.1",
    "releases": [
     {
      "version": "0.1.0",
      "path": "widgets/releases/one_row_per_value/0.1.0.json",
      "sha256": "51466aeab5db5cada81d1942edb97fd8c09e40b3623f01c2f847c79095ad8e01"
+    },
+    {
+     "version": "0.1.1",
+     "path": "widgets/releases/one_row_per_value/0.1.1.json",
+     "sha256": "95a2086c4e9adc5c98256f7b86301832937d20d5b07bcf904e7e8ec911f5f5cd"
     }
    ]
   },
