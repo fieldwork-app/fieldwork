@@ -5,6 +5,12 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.225.0 — In development
 
+- **A story map has parts and chapters.** Each marked step is a **chapter**, and the story map has an introduction,
+  a conclusion, **Explore** (every leg on the map, for the reader to look round), about the data and methods, and
+  sources and credits, each written in place. Where the story map is all a project writes towards, its notes are listed
+  by chapter, with no IMRaD part. The journey is set in the Map's **Configure…**: each leg by its name, with its icon
+  and **Reverse** to play it from its end (Map 0.63.0). **Save as StoryMapJS…** and **Save as TimelineJS…** write the
+  story for Knight Lab's tools, saying first what each cannot hold.
 - **The ground below a sea level, in bands of depth.** Contour lines' area below each level can now be given again
   for every step deeper, set in **Configure…** as **Bands below each level, every**: at 0.5 m, the ground at least
   0.5 m below, at least 1 m below, and so on. Map shades the bands in blues, darker for deeper, and keys them by depth

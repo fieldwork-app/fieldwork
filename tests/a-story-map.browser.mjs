@@ -43,7 +43,7 @@ test('the two journeys as a story map: seven sections, each leg played to its en
 
   const openStory=async()=>{
     await page.locator('[data-view="notes"]').click();
-    await page.locator('[data-publication]').first().click();
+    await page.locator('[data-publication-open="story-map"]').click();
     await expect(page.locator('#publication-view [data-publication-kind]')).toHaveValue('story-map');
     await expect(page.locator('#publication-view .catchment-leaflet')).toBeVisible();
   };
@@ -93,14 +93,33 @@ test('the two journeys as a story map: seven sections, each leg played to its en
     expect(s.size,`${s.text}: 16 px or more`).toBeGreaterThanOrEqual(16);
     expect(contrast(s.colour,s.bg),`${s.text}: AA`).toBeGreaterThanOrEqual(4.5);}
 
-  // CONFIGURE… lists the lines' columns, the order and how each was travelled chosen.
-  await view.locator('[data-story-configure]').click();
-  const dialog=page.locator('dialog.story-configure');
-  await expect(dialog.locator('[data-story-order]')).toHaveValue('point_pair');
-  await expect(dialog.locator('[data-story-mode]')).toHaveValue('point_leg');
-  expect(await dialog.locator('[data-story-order] option').allTextContents()).toEqual(expect.arrayContaining(['point_pair','point_by','point_leg']));
-  await expect(dialog.locator('[data-story-icon-for]')).toHaveCount(5);
-  await dialog.locator('[data-story-cancel]').click();
+  // ITS PARTS (experiment 253): a project's own story map offers each to write; Explore draws every leg at once.
+  for(const part of ['introduction','conclusion','about','credits'])
+    await expect(view.locator(`[data-story-part="${part}"] [data-pub-write]`)).toHaveCount(1);
+  await expect(view.locator('.story-section .story-chapter').first()).toHaveText('Chapter 1 of 7');
+  await view.locator('[data-story-part="introduction"] [data-pub-write]').click();
+  await view.locator('#pub-text').fill('Ituri and western Uganda, May 2026.');
+  await view.locator('[data-pub-save]').click();
+  await expect(view.locator('[data-story-part="introduction"] .story-text')).toHaveText('Ituri and western Uganda, May 2026.');
+  await view.locator('[data-story-part="explore"]').focus();
+  await expect(host).toHaveAttribute('data-story-played','explore',{timeout:10000});
+  await expect(host.locator('.story-icon[data-story-done="true"]')).toHaveCount(5);
+
+  // SAVED AS STORYMAPJS AND TIMELINEJS: what each cannot hold is said before the file is saved.
+  await view.locator('[data-story-save="storymapjs"]').click();
+  const lost=page.locator('dialog.story-save-dialog [data-story-lost] li');
+  await expect(lost.filter({hasText:/layers/})).toHaveCount(1);
+  await expect(lost.filter({hasText:/straight line/})).toHaveCount(1);
+  const download=page.waitForEvent('download');
+  await page.locator('dialog.story-save-dialog [data-story-save-file]').click();
+  const file=await download;
+  expect(file.suggestedFilename()).toMatch(/-storymapjs\.json$/);
+  const saved=JSON.parse(readFileSync(await file.path(),'utf8'));
+  expect(saved.storymap.slides[0].type).toBe('overview');
+  expect(saved.storymap.slides.filter(s=>s.fieldwork?.part==='chapter')).toHaveLength(7);
+  await view.locator('[data-story-save="timelinejs"]').click();
+  await expect(page.locator('dialog.story-save-dialog [data-story-lost] li').filter({hasText:/no date/})).toHaveCount(1);
+  await page.locator('dialog.story-save-dialog [data-story-save-cancel]').click();
 
   // MOVED, AND KEPT: case one's flight before its first road leg, across a reload.
   await sections.nth(1).locator('[data-story-move="1"]').click();
@@ -126,7 +145,7 @@ test('the two journeys as a story map: seven sections, each leg played to its en
   await expect(take).not.toBeChecked();
   await take.check();
   await expect(page.locator('.react-flow__node[data-id="journeyTable"] [data-story-mark]')).toBeVisible();
-  await expect(page.locator('#inspector-content [data-story-mark] legend')).toHaveText('Section 8 of 8');
+  await expect(page.locator('#inspector-content [data-story-mark] legend')).toHaveText('Chapter 8 of 8');
   await page.locator('#inspector-content [data-story-note]').fill('Each journey added up, leg by leg.');
   await page.locator('#inspector-content [data-story-note]').blur();
   await openStory();
@@ -142,6 +161,39 @@ test('the two journeys as a story map: seven sections, each leg played to its en
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="journeyTable"]').click();
   await page.locator('#inspector-content [data-story-take]').uncheck();
+
+  // THE LEGS BY NAME IN A CHAPTER'S INSPECTOR, and the journey in the Map's Configure… (experiment 253).
+  await page.locator('.react-flow__node[data-id="road1"]').click();
+  await expect(page.locator('#inspector-content .story-legs label').first()).not.toHaveText(/^\s*c1-1\s*$/);
+  await expect(page.locator('#inspector-content .story-legs label').first()).toContainText('(c1-1)');
+  await page.locator('.react-flow__node[data-id="map"]').click();
+  await page.locator('#inspector-content #configure-step').click();
+  const dialog=page.locator('#map-config');
+  await expect(dialog.locator('#story-order')).toHaveValue('point_pair');
+  await expect(dialog.locator('#story-mode')).toHaveValue('point_leg');
+  expect(await dialog.locator('#story-order option').allTextContents()).toEqual(expect.arrayContaining(['point_pair','point_by','point_leg']));
+  await expect(dialog.locator('[data-story-icon-for]')).toHaveCount(5);
+  const rows=dialog.locator('[data-story-legs] tbody tr');
+  await expect(rows).toHaveCount(5);
+  await expect(rows.first().locator('td').first()).toHaveText('c1-1');
+  // A LEG REVERSED plays from its other end: the icon ends where the leg began.
+  await dialog.locator('[data-story-reverse="c1-1"]').check();
+  await dialog.locator('#config-apply').click();
+  await openStory();
+  await view.locator('[data-story-section="c1-road"]').focus();
+  await expect(host).toHaveAttribute('data-story-played','c1-road',{timeout:20000});
+  const back=host.locator('.story-icon[data-story-done="true"]');
+  expect(near(await back.getAttribute('data-at'),endOf('c1-1')),'a reversed leg does not end at its pin').toBe(false);
+  await view.locator('[data-publication-back]').click();
+
+  // NOTES BY CHAPTER, NOT BY IMRaD, where the story map is the only target.
+  await expect(page.locator('#notes-view [data-story-chapter]')).toHaveCount(7);
+  await expect(page.locator('#notes-view [data-section="Introduction"] h3')).toHaveCount(0);
+  await page.locator('#notes-view [data-story-others] [data-add-note]').click();
+  await expect(page.locator('#note-dialog')).toBeVisible();
+  await expect(page.locator('#note-dialog select#note-section')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
   await openStory();
   await expect(sections).toHaveCount(7);
   expect(errors).toEqual([]);

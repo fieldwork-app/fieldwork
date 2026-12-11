@@ -25,6 +25,7 @@ import {LAYER_SHAPES,resolveLayerSymbol,type LayerShape,FIGURE_PALETTE,MARK_RADI
 import {TILE_DEFAULT_MAX_ZOOM,TILE_MAX_ZOOMS,TILE_SOURCE,drawnBounds,importTiles} from './tile-extract.js';
 import {DEFAULT_FIGURE_SECTIONS,figureSection,type FigureSection} from './notes.js';
 import {partsTable} from './map-parts-table.js';
+import {STORY_ICONS,STORY_ICON_WORDS,columnValues,iconForWord,legsInOrder,lineColumns,type StoryIcon,type StoryJourney} from './story-map.js';
 
 /** What Map is given beyond the kit every widget has. */
 export interface MapKit extends InspectorKit {
@@ -44,7 +45,13 @@ export interface MapKit extends InspectorKit {
   spanKm:()=>number|undefined;
   /** Where an output's figure goes in the write-up. */
   writeUpSelect:(n:WorkflowNode<'map_output'>)=>string;
+  /** THE STORY MAP'S JOURNEY (experiment 253), while the project writes towards a story map: the lines this workflow's
+   *  chapters draw in the last run, and the journey kept. Null otherwise. */
+  story:()=>{lines:StoryLine[];journey?:StoryJourney;writable:boolean}|null;
+  /** Keeps the journey with the project's story, and says so where it could not be kept. */
+  writeJourney:(journey:StoryJourney|undefined)=>boolean;
 }
+type StoryLine={properties?:Record<string,unknown>|null;geometry?:{type:string;coordinates:unknown}|null};
 
 let ctx:MapKit;
 const esc=(value:unknown)=>ctx.esc(value);
@@ -140,9 +147,13 @@ export function openMapConfig(nodeId:string){
   const node=getNode(ctx.workflow(),nodeId,'map_output');
   type Draft=WorkflowNode<'map_output'>['params']&{view?:'map'|'table'|'bars'};
   let note='';
+  // THE JOURNEY, drafted beside the Map's own settings and kept with the project's story on Apply (experiment 253).
+  const story=ctx.story();
+  let journey:StoryJourney|undefined=story?.journey?structuredClone(story.journey):undefined;
+  const journeyBefore=JSON.stringify(journey??null);
   openConfigDialog<Draft>({
     id:'map-config',spatialReference:true,widget:'Map',step:node.params.label||TYPES.map_output.title,draft:structuredClone(node.params),
-    sections:draft=>({settings:mapSettings({...node,params:draft}),
+    sections:draft=>({settings:mapSettings({...node,params:draft})+(story?groupSections('Story map',mapStorySection(story,journey)):''),
       // THE MAP ITSELF, AS IT WILL LOOK (the practitioner, 2026-11-10: "the Preview is empty. I think it's helpful to be
       // able to preview the map esp if updating mark size and viewing PM Tiles"). The last run, drawn with the draft.
       preview:ctx.result()?.outputs.some(o=>o.nodeId===nodeId)
@@ -204,6 +215,17 @@ export function openMapConfig(nodeId:string){
         else{note='';draft.inset={...(draft.inset??{}),box:picked};}
         redraw();});
       // THE INSET (Map's manual, History: the inset): its box is kept; which frame is large, the corner and the width are chosen here.
+      // THE STORY MAP'S JOURNEY: the two columns, an icon for each way of travelling, a leg reversed.
+      const journeyOf=():StoryJourney|undefined=>{
+        const order=root.querySelector<HTMLSelectElement>('#story-order')?.value??'',mode=root.querySelector<HTMLSelectElement>('#story-mode')?.value??'';
+        if(!order)return undefined;
+        return {order,mode,icons:journey?.mode===mode?journey.icons:{},...(journey?.order===order&&journey.reversed?.length?{reversed:journey.reversed}:{})};};
+      on('#story-order',()=>{journey=journeyOf();});
+      on('#story-mode',()=>{journey=journeyOf();});
+      on('[data-story-icon-for]',el=>{if(!journey)return;journey={...journey,icons:{...journey.icons,[el.dataset.storyIconFor!]:el.value as StoryIcon}};});
+      on('[data-story-reverse]',el=>{if(!journey)return;const leg=el.dataset.storyReverse!,now=new Set(journey.reversed??[]);
+        if(el.checked)now.add(leg);else now.delete(leg);
+        const {reversed:_,...rest}=journey;void _;journey=now.size?{...rest,reversed:[...now]}:rest;});
       on('[data-map-area]',el=>{const area=el.dataset.mapArea!,out=new Set(draft.leftOutAreas??[]);
         if(el.checked)out.delete(area);else out.add(area);
         const all=mapStudyAreas(ctx.workflow(),nodeId);
@@ -309,6 +331,7 @@ export function openMapConfig(nodeId:string){
     },
     beforeRedraw:()=>{disposePreview?.();disposePreview=undefined;},
     apply:draft=>{
+      if(story?.writable&&JSON.stringify(journey??null)!==journeyBefore)ctx.writeJourney(journey);
       const {view,...params}=draft;
       if(view&&view!=='map'){ctx.change(w=>{const index=w.nodes.findIndex(x=>x.id===nodeId);
         w.nodes[index]={...w.nodes[index]!,type:'output',params:{label:params.label,view}} as never;});return;}
@@ -318,6 +341,33 @@ export function openMapConfig(nodeId:string){
   },esc);
 }
 let disposePreview:(()=>void)|undefined;let previewMap:import('leaflet').Map|undefined;
+/** THE STORY MAP, IN THE MAP'S CONFIGURE… (experiment 253; the practitioner, 2026-12-10: "The configuration for the story
+ *  map is not in the map configuration dialog", and "what is c1, c2, etc?"). Each leg by its own name, with its order,
+ *  how it was travelled, its icon and the way it plays. */
+function mapStorySection(story:NonNullable<ReturnType<MapKit['story']>>,journey:StoryJourney|undefined):string{
+  const {lines}=story,columns=lineColumns(lines),dis=story.writable?'':' disabled';
+  if(!columns.length)return `<p class="muted">The chapters in this workflow draw no lines, so the story map plays no journey. `
+    +`A step that measures distances, marked as a chapter, draws them.</p>`;
+  const options=(chosen:string|undefined)=>`<option value="">Choose a column</option>`
+    +columns.map(c=>`<option value="${esc(c)}"${c===chosen?' selected':''}>${esc(c)}</option>`).join('');
+  const iconOf=(mode:string):StoryIcon=>journey?.icons[mode]??iconForWord(mode);
+  const legs=journey?legsInOrder(lines,journey):[];
+  return `<p>The chapters in this workflow draw ${lines.length} line${lines.length===1?'':'s'}. Each is a leg of the journey: `
+    +`choose the column that puts the legs in order and the one that says how each was travelled.</p>`
+    +`<div class="field"><label class="field-label" for="story-order">Order of the legs</label><select id="story-order"${dis}>${options(journey?.order)}</select></div>`
+    +`<div class="field"><label class="field-label" for="story-mode">How each leg was travelled</label><select id="story-mode"${dis}>${options(journey?.mode)}</select></div>`
+    +(journey?.mode?`<p class="muted">An icon for each way of travelling, guessed from its word until you choose.</p>`
+      +columnValues(lines,journey.mode).map(v=>`<label class="story-icon-choice"><span>${esc(v)}</span><select data-story-icon-for="${esc(v)}"${dis}>`
+        +STORY_ICONS.map(i=>`<option value="${i}"${i===iconOf(v)?' selected':''}>${esc(STORY_ICON_WORDS[i])}</option>`).join('')+`</select></label>`).join(''):'')
+    +(legs.length?`<table class="story-legs-table" data-story-legs><caption class="muted">The legs, in the order they play. Reverse plays a leg from its end.</caption>`
+      +`<thead><tr><th scope="col">Leg</th><th scope="col">Order</th><th scope="col">Travelled by</th><th scope="col">Icon</th><th scope="col">Plays</th></tr></thead><tbody>`
+      +legs.map(l=>{const back=!!journey?.reversed?.includes(l.order);
+        return `<tr data-story-leg-row="${esc(l.order)}"><th scope="row">${esc(l.name||l.order)}</th><td>${esc(l.order)}</td><td>${esc(l.mode||'—')}</td>`
+          +`<td>${esc(STORY_ICON_WORDS[iconOf(l.mode)])}</td><td><label><input type="checkbox" data-story-reverse="${esc(l.order)}"${back?' checked':''}${dis}> `
+          +`Reverse</label> <span class="muted">${back?'end to start':'start to end'}</span></td></tr>`;}).join('')+`</tbody></table>`
+      :journey?'<p class="muted">No line has a value in the order column, so no leg plays.</p>':'')
+    +(story.writable?'':'<p class="muted">This project is shown, not changed, on this device.</p>');
+}
 /** ARRANGE: ONE MAP, OR PANELS SIDE BY SIDE (Map's manual, History: panels). The practitioner, 2026-11-13: "We should have the capability
  *  to arrange the maps in the Configure dialog." The panels are the polygon layers the last run drew, by name. */
 const drawnPolygonLayers=(nodeId:string):string[]=>{

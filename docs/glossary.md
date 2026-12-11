@@ -462,6 +462,12 @@ is **Classify** — where a criterion is applied and an answer follows.
 
 **Two senses, and the built one wins.** `story map` is not the name either: it implies one map where this is a played sequence that may hold several maps, charts and tables, and it is a vendor's product name. `computational narrative` is taken by literate-computing notebooks and describes the wrong thing anyway -- a notebook interleaves code with prose, this interleaves evidence already produced with prose, and the computation is in the workflows. So the thing is the **Fieldwork story** and `story map` is one way of presenting one, not the thing itself. The name enters the glossary before anything is built under it, which is this project's own rule, and [133](experiments/133-the-planning-stage-and-historical-notes.md) is where it would be revised if a better one arrives.
 
+**Chapter** (2026-12-10, [253](experiments/253-a-story-maps-parts-and-chapters.md)): one step marked for a story map, with
+its heading, its story note, its map view and, where known, its date. The practitioner: *"Yes chapter is the word."* It
+was a **section** in [251](experiments/251-a-story-map.md). Not a **step**, which is a workflow's; not a slide, frame or
+page, which each name one view replacing another, where a story map's text scrolls beside a map that stays. A story map's
+other parts (introduction, conclusion, Explore, about the data and methods, sources and credits) are not chapters.
+
 Output ends at the export. **Releasing — publishing, sharing, redistributing — is
 outside Fieldwork**, and the application should not claim a stage it does not
 perform. What is Fieldwork's responsibility is that the export carries what the

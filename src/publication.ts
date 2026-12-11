@@ -136,9 +136,19 @@ export const PROMPTS={
   data:['Data availability','one or two sentences','Where a reader can obtain the data named here, and under what terms.'],
 } as const;
 /** The prompt for a stored key: a publication part's own, or the prompt the format gives the role. */
+const STORY_PROMPTS:Record<string,readonly [string,string,string]>={
+  title:['Title','up to 15 words','The problem the story answers.'],
+  storySubtitle:['Subtitle','one line','Where and when, in a few words.'],
+  storyIntroduction:['Introduction','one paragraph','Where and when this happens, and the question the chapters answer.'],
+  conclusion:['Conclusion','one paragraph','The problem again, and what the chapters showed about it.'],
+  storyAbout:['About the data and methods','one or two paragraphs','Where the data came from, and what was done with it.'],
+  storyCredits:['Sources and credits','as needed','The works the story draws on, and who to thank.']};
 export function promptFor(stored:string,kind:ProductKind='publication'):readonly [string,string,string]|undefined{
   if(!stored.startsWith('role:'))return PROMPTS[stored as keyof typeof PROMPTS];
   const role=stored.slice(5),format=FORMATS.find(f=>f.id===kind);
+  // A STORY MAP'S PARTS (experiment 253): what each is for, from what readers were found to remember (Song, Roth and
+  // others 2022: the problem far more than the place or the time).
+  if(kind==='story-map'&&STORY_PROMPTS[role])return STORY_PROMPTS[role];
   if(role==='title')return ['Title','up to 20 words','What happened, where and when.'];
   const section=format?.sections.find(x=>x.roles.includes(role));
   return format?.masthead.find(m=>m.role===role)?.prompt??section?.prompts?.[role]??section?.prompt

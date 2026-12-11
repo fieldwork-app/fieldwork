@@ -422,12 +422,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.62.0",
-   "released": "2026-12-10",
+   "version": "0.63.0",
+   "released": "2026-12-11",
    "changes": [
     {
      "kind": "added",
-     "description": "Blues for a polygon layer's value, in Configure… → Polygons → Colours for a value. Left at the first choice, a layer that asks for its own colours, such as Contour lines' bands below a level, is shaded in them."
+     "description": "A Story map part in Configure…, while the project writes towards a story map: the column that orders the legs, the one that says how each was travelled, an icon for each way of travelling, and a table of the legs by name, each with Reverse to play it from its end. It replaces the separate Configure… in the story map (experiment 253)."
     }
    ],
    "breaking": false,

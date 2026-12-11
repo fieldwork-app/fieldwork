@@ -29,8 +29,10 @@ export interface StoryMark {
   /** The view kept with Use this view, else fitted to the section's layers. */
   view?:{lat:number;lng:number;zoom:number};
 }
-/** THE JOURNEY: which column orders the legs, which says how each was travelled, and the icon for each of its values. */
-export interface StoryJourney {order:string; mode:string; icons:Record<string,StoryIcon>}
+/** THE JOURNEY: which column orders the legs, which says how each was travelled, and the icon for each of its values.
+ *  `reversed` names the legs, by their order value, played from their last point to their first (experiment 253: the
+ *  practitioner found the direction fixed and unseen). */
+export interface StoryJourney {order:string; mode:string; icons:Record<string,StoryIcon>; reversed?:string[]}
 export interface Story {marks:StoryMark[]; journey?:StoryJourney}
 
 const ISO_DAY=/^\d{4}-\d{2}-\d{2}$/;
@@ -57,7 +59,9 @@ export function readStory(raw:unknown,workflows:readonly string[]):Story|undefin
   const j=raw.journey;
   const journey:StoryJourney|undefined=isRecord(j)&&typeof j.order==='string'&&j.order&&typeof j.mode==='string'
     ?{order:j.order,mode:j.mode,icons:Object.fromEntries(Object.entries(isRecord(j.icons)?j.icons:{})
-      .filter((e):e is [string,StoryIcon]=>(STORY_ICONS as readonly unknown[]).includes(e[1])))}:undefined;
+      .filter((e):e is [string,StoryIcon]=>(STORY_ICONS as readonly unknown[]).includes(e[1]))),
+      ...(()=>{const r=Array.isArray(j.reversed)?[...new Set((j.reversed as unknown[]).filter((v):v is string=>typeof v==='string'&&!!v))]:[];
+        return r.length?{reversed:r}:{};})()}:undefined;
   if(!marks.length&&!journey)return undefined;
   return {marks,...(journey?{journey}:{})};
 }
@@ -93,12 +97,13 @@ function pathOf(g:LineLike['geometry']):[number,number][]{
 /** THE LEGS, IN THE ORDER COLUMN'S ORDER: numbers as numbers and words in reading order (c1-2 before c1-10). A line
  *  with no value in the order column is not a leg of the journey and is left out; with `only`, the values a section
  *  plays. */
-export function legsInOrder(features:readonly LineLike[],journey:Pick<StoryJourney,'order'|'mode'>,only?:readonly string[]):StoryLeg[]{
+export function legsInOrder(features:readonly LineLike[],journey:Pick<StoryJourney,'order'|'mode'|'reversed'>,only?:readonly string[]):StoryLeg[]{
   const collator=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
   return features.flatMap(f=>{
     const order=said(f.properties?.[journey.order]).trim(),path=pathOf(f.geometry);
     if(!order||path.length<2||(only&&only.length&&!only.includes(order)))return [];
-    return [{order,mode:said(f.properties?.[journey.mode]).trim(),name:said(f.properties?.name),path}];
+    return [{order,mode:said(f.properties?.[journey.mode]).trim(),name:said(f.properties?.name),
+      path:journey.reversed?.includes(order)?[...path].reverse():path}];
   }).sort((a,b)=>collator.compare(a.order,b.order));
 }
 /** The columns a set of lines carries, for Configure… to offer, in the order first met. */

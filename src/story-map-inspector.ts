@@ -4,19 +4,21 @@ import type {StoryMark} from './story-map.js';
 /** IN THE STORY MAP, IN A STEP'S INSPECTOR (experiment 251; the practitioner, 2026-12-10: *"We have to be able to mark
  *  workflow assets as story map items. They could be inputs, process or outputs. For process we can author the notes
  *  within the workflow step itself."*). Shown on every step while the project writes towards a story map. Each mark
- *  is one section: its title, its story note, its date, and the legs it plays. */
+ *  is one chapter (experiment 253): its title, its story note, its date, and the legs it plays. */
 export interface StoryInspectorKit {
   esc:Escape;
   /** This step's marks, in the story's order. */
   marks:readonly StoryMark[];
   /** A mark's place in the whole story, from 1. */
   placeOf:(id:string)=>number;
+  /** How many chapters the story has. */
   sections:number;
   noteText:(id:string|undefined)=>string;
   /** Null where the project can be written to; otherwise why not. */
   readOnly:string|null;
-  /** The values of the journey's order column among the lines this step draws, from its last run. */
-  legs:readonly string[];
+  /** The legs this step draws, from its last run: each by its order value and its own name (experiment 253: the
+   *  practitioner, *"what is c1, c2, etc?"*). */
+  legs:readonly {order:string;name:string}[];
   /** The step's own name, said where no title is written. */
   stepName:string;
 }
@@ -31,20 +33,22 @@ export interface StoryInspectorActions {
 export function storyInspectorMarkup(kit:StoryInspectorKit):string{
   const {esc,marks}=kit;
   if(kit.readOnly)return marks.length
-    ?`<p class="standard-result" data-story-taken>The story map takes this step as ${marks.length===1?'one section':`${marks.length} sections`}: `
-      +marks.map(m=>`section ${kit.placeOf(m.id)} of ${kit.sections}`).join(', ')+`.</p><p class="standard-result">${esc(kit.readOnly)}</p>`
-    :`<p class="standard-result">The story map does not take this step.</p>`;
+    ?`<p class="standard-result" data-story-taken>The story map takes this step as ${marks.length===1?'one chapter':`${marks.length} chapters`}: `
+      +marks.map(m=>`chapter ${kit.placeOf(m.id)} of ${kit.sections}`).join(', ')+`.</p><p class="standard-result">${esc(kit.readOnly)}</p>`
+    :`<p class="standard-result">The story map does not take this step as a chapter.</p>`;
   const one=(m:StoryMark)=>{
     const id=esc(m.id);
-    return `<fieldset class="story-mark" data-story-mark="${id}"><legend>Section ${kit.placeOf(m.id)} of ${kit.sections}</legend>`
+    return `<fieldset class="story-mark" data-story-mark="${id}"><legend>Chapter ${kit.placeOf(m.id)} of ${kit.sections}</legend>`
       +`<label class="story-field">Title <input type="text" data-story-title value="${esc(m.title??'')}" placeholder="${esc(kit.stepName)}"></label>`
       +`<label class="story-field">Story note <textarea data-story-note rows="5" spellcheck="true">${esc(kit.noteText(m.note))}</textarea></label>`
       +`<div class="story-dates"><label class="story-field">Date <input type="date" data-story-date value="${esc(m.date??'')}"></label>`
       +`<label class="story-field">To <input type="date" data-story-date-end value="${esc(m.dateEnd??'')}"></label></div>`
       +(kit.legs.length?`<fieldset class="story-legs"><legend>Legs it plays</legend>`
-        +kit.legs.map(l=>`<label><input type="checkbox" data-story-leg value="${esc(l)}"${!m.legs?.length||m.legs.includes(l)?' checked':''}> ${esc(l)}</label>`).join('')
+        +`<p class="muted">The legs this chapter plays on the map, in order. Their icons and direction are set in the Map’s Configure….</p>`
+        +kit.legs.map(l=>`<label><input type="checkbox" data-story-leg value="${esc(l.order)}"${!m.legs?.length||m.legs.includes(l.order)?' checked':''}> `
+          +`${esc(l.name||l.order)}${l.name&&l.name!==l.order?` <span class="muted">(${esc(l.order)})</span>`:''}</label>`).join('')
         +`</fieldset>`:'')
-      +`<button type="button" class="button small" data-story-remove>Remove this section</button></fieldset>`;
+      +`<button type="button" class="button small" data-story-remove>Remove this chapter</button></fieldset>`;
   };
   return `<label class="story-take"><input type="checkbox" data-story-take${marks.length?' checked':''}> In the story map</label>`
     +marks.map(one).join('')

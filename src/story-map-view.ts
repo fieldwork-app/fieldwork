@@ -2,12 +2,22 @@ import L from 'leaflet';
 import {mountCatchmentMap,type MapLayers} from './catchment-map.js';
 import type {BasemapChoice} from './basemaps.js';
 import type {Escape,PointCollection} from './types.js';
-import {STORY_ICONS,STORY_ICON_WORDS,columnValues,iconForWord,iconSvg,legsInOrder,lineColumns,playMilliseconds,pointAlong,
+import {iconForWord,iconSvg,legsInOrder,playMilliseconds,pointAlong,
   storyDateSaid,type StoryIcon,type StoryJourney,type StoryLeg,type StoryMark} from './story-map.js';
+import {toStoryMapJS,toTimelineJS,type StoryDoc} from './story-interchange.js';
 
-/** A STORY MAP, DRAWN (experiment 251): the narrative scrolls on the left, one section per marked step, and the map on
- *  the right moves to each section's view and plays the legs that section tells, an icon moving along each leg's own
- *  line. Under reduced motion each leg is drawn whole with its icon at its end, and nothing moves. */
+/** A STORY MAP, DRAWN (experiment 251): the narrative scrolls on the left, one chapter per marked step, and the map on
+ *  the right moves to each chapter's view and plays the legs that chapter tells, an icon moving along each leg's own
+ *  line. Under reduced motion each leg is drawn whole with its icon at its end, and nothing moves.
+ *
+ *  ITS PARTS (experiment 253; the practitioner, 2026-12-10: "I like your suggested parts", and yes to Explore): a cover
+ *  (title, subtitle, byline), the introduction over the whole map, the chapters, the conclusion, Explore with every leg
+ *  drawn and the map left to the reader, about the data and methods, and the sources and credits. A part is written in
+ *  place, as a publication's are; one with nothing written is shown only where it can be written. A chapter is what 251
+ *  called a section (the practitioner, 2026-12-10: "Yes chapter is the word"). */
+/** The story map's written parts, by the key each is kept under. */
+export const STORY_PARTS=[['role:storyIntroduction','Introduction'],['role:conclusion','Conclusion'],
+  ['role:storyAbout','About the data and methods'],['role:storyCredits','Sources and credits']] as const;
 
 /** THE MAP A SECTION SHOWS: a Map step's layers from the run kept for the write-up, by the Map's id. */
 export interface StoryMapOf {key:string; layers:MapLayers; context?:PointCollection; basemap:BasemapChoice}
@@ -29,12 +39,17 @@ export interface StorySection {
 export interface StoryInput {
   title:string;
   byline:string;
+  /** What is written for the story map's parts, by key (`role:title`, `role:storyIntroduction`...), as HTML. */
+  parts:Readonly<Record<string,string>>;
+  /** True where the parts can be written here: each has a Write button the draft's own editor answers. */
+  writable:boolean;
   sections:StorySection[];
   journey?:StoryJourney;
   esc:Escape;
   /** Absent for a project this device cannot write to: a shipped example is shown, not changed. */
-  write?:{move:(id:string,by:-1|1)=>void; useView:(id:string,view:{lat:number;lng:number;zoom:number})=>void;
-    journey:(journey:StoryJourney|undefined)=>void};
+  write?:{move:(id:string,by:-1|1)=>void; useView:(id:string,view:{lat:number;lng:number;zoom:number})=>void};
+  /** Saves a file the person names; absent, nothing is offered to save. */
+  save?:(name:string,json:unknown)=>void;
 }
 
 const still=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,28 +57,51 @@ const still=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-mot
 export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
   const {esc,sections}=input;
   const dated=sections.filter(s=>s.mark.date).sort((a,b)=>a.mark.date!.localeCompare(b.mark.date!));
-  const tools=(s:StorySection,i:number)=>input.write?`<div class="story-tools" role="group" aria-label="Arrange this section">`
+  const tools=(s:StorySection,i:number)=>input.write?`<div class="story-tools" role="group" aria-label="Arrange this chapter">`
     +`<button type="button" class="text-button" data-story-move="-1"${i===0?' disabled':''}>Move up</button>`
     +`<button type="button" class="text-button" data-story-move="1"${i===sections.length-1?' disabled':''}>Move down</button>`
     +`<button type="button" class="button small" data-story-view aria-pressed="${!!s.mark.view}">Use this view</button></div>`:'';
+  /** A WRITTEN PART: its text, or, where it can be written, an invitation to; elsewhere nothing. The draft's own editor
+   *  answers Write, so a part is written here as a publication's is. */
+  const written=(key:string)=>input.parts[key]?.trim()??'';
+  const write=(key:string,label:string)=>input.writable
+    ?`<button type="button" class="text-button story-write" data-pub-write="${esc(key)}">${written(key)?'Edit':'Write'} ${esc(label.toLowerCase())}</button>`:'';
+  const part=(key:string,label:string,id:string,extra='')=>written(key)||input.writable
+    ?`<section class="story-part" data-story-stop="${id}" data-story-part="${id}" tabindex="0" aria-labelledby="story-p-${id}">`
+      +`<h2 id="story-p-${id}">${esc(label)}</h2>`
+      +(written(key)?`<div class="story-text" data-pub-part="${esc(key)}">${written(key)}</div>`
+        :`<p class="story-unwritten" data-pub-part="${esc(key)}">Not written yet.</p>`)+extra+write(key,label)+`</section>`:'';
+  const title=written('role:title')||esc(input.title),subtitle=written('role:storySubtitle');
+  const [intro,conclusion,about,credits]=STORY_PARTS;
   host.innerHTML=`<div class="story-map" data-story-map>`
     +`<a class="story-skip" href="#story-stage">Skip to the map</a>`
     +`<div class="story-narrative" data-story-narrative><header class="story-head"><p class="story-kicker">Story map</p>`
-    +`<h1>${esc(input.title)}</h1>${input.byline?`<p class="story-byline">${esc(input.byline)}</p>`:''}`
-    +(input.write?`<p><button type="button" class="button primary small" data-story-configure>Configure…</button></p>`:'')
-    +(sections.length?'':`<p class="story-empty">No step is marked for the story map yet. Mark a step with <strong>In the story map</strong> in its Inspector.</p>`)
+    +`<h1 data-pub-part="role:title">${title}</h1>`+write('role:title','Title')
+    +(subtitle?`<p class="story-subtitle" data-pub-part="role:storySubtitle">${subtitle}</p>`
+      :input.writable?`<p class="story-unwritten" data-pub-part="role:storySubtitle">No subtitle yet.</p>`:'')+write('role:storySubtitle','Subtitle')
+    +(input.byline?`<p class="story-byline">${esc(input.byline)}</p>`:'')
+    +(input.save&&sections.length?`<p class="story-save"><button type="button" class="button small" data-story-save="storymapjs">Save as StoryMapJS…</button>`
+      +`<button type="button" class="button small" data-story-save="timelinejs">Save as TimelineJS…</button></p>`:'')
+    +(sections.length?'':`<p class="story-empty">No step is a chapter yet. Mark a step with <strong>In the story map</strong> in its Inspector.</p>`)
     +`</header>`
-    +sections.map((s,i)=>`<section class="story-section" data-story-section="${esc(s.mark.id)}" tabindex="0" aria-labelledby="story-h-${i}">`
+    +part(intro[0],intro[1],'introduction')
+    +sections.map((s,i)=>`<section class="story-section" data-story-stop="${esc(s.mark.id)}" data-story-section="${esc(s.mark.id)}" tabindex="0" aria-labelledby="story-h-${i}">`
+      +`<p class="story-chapter">Chapter ${i+1} of ${sections.length}</p>`
       +(s.mark.date?`<p class="story-date">${esc(storyDateSaid(s.mark.date,s.mark.dateEnd))}</p>`:'')
       +`<h2 id="story-h-${i}">${esc(s.heading)}</h2>`
-      +(s.html?`<div class="story-text">${s.html}</div>`:`<p class="story-unwritten">No story note is written for this section yet.</p>`)
+      +(s.html?`<div class="story-text">${s.html}</div>`:`<p class="story-unwritten">No story note is written for this chapter yet.</p>`)
       +(s.figure?`<figure class="story-figure">${s.figure}</figure>`:'')
-      // PRINTED WHERE THE MAP CHANGES: a static figure is the whole map, so the sections after it that show the same map
+      // PRINTED WHERE THE MAP CHANGES: a static figure is the whole map, so the chapters after it that show the same map
       // would print it again, unchanged.
       +(s.print&&s.map&&sections.slice(0,i).reverse().find(p=>p.map)?.map?.key!==s.map.key?`<figure class="story-print" aria-hidden="true">${s.print}</figure>`:'')+tools(s,i)+`</section>`).join('')
+    +part(conclusion[0],conclusion[1],'conclusion')
+    // EXPLORE, the martini glass's open end (Segel and Heer 2010): every leg drawn, the map left to the reader.
+    +(sections.length?`<section class="story-part" data-story-stop="explore" data-story-part="explore" tabindex="0" aria-labelledby="story-p-explore">`
+      +`<h2 id="story-p-explore">Explore</h2><p class="story-text">Every chapter’s journey is on the map. Zoom and move it to look round.</p></section>`:'')
+    +part(about[0],about[1],'about')+part(credits[0],credits[1],'credits')
     +`<div class="story-end" aria-hidden="true"></div></div>`
     +`<div class="story-stage" id="story-stage" tabindex="-1" aria-label="Map"><div class="story-map-host" data-story-map-host></div>`
-    +(dated.length?`<div class="story-strip" role="group" aria-label="Sections by date">${dated.map(s=>
+    +(dated.length?`<div class="story-strip" role="group" aria-label="Chapters by date">${dated.map(s=>
       `<button type="button" class="story-day" data-story-go="${esc(s.mark.id)}">${esc(storyDateSaid(s.mark.date,s.mark.dateEnd))}`
         +`<span>${esc(s.heading)}</span></button>`).join('')}</div>`:'')
     +`<p class="story-status" role="status" data-story-status></p></div></div>`;
@@ -71,7 +109,7 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
   const mapHost=host.querySelector<HTMLElement>('[data-story-map-host]')!;
   const status=host.querySelector<HTMLElement>('[data-story-status]')!;
   let map:L.Map|undefined,shownKey:string|undefined,dispose:(()=>void)|undefined,played:L.LayerGroup|undefined;
-  let active=-1,playing=0;
+  let active='',playing=0;
   const mount=(of:StoryMapOf)=>{
     if(shownKey===of.key&&map)return;
     dispose?.();mapHost.innerHTML='';map=undefined;
@@ -81,21 +119,29 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
     shownKey=of.key;
     played=map?L.layerGroup().addTo(map):undefined;
   };
-  /** The view: kept with Use this view, else fitted to the section's layers. */
-  const view=(s:StorySection,then:()=>void)=>{
+  const fit=(focus:readonly [number,number][],then:()=>void)=>{
     if(!map){then();return;}
     const m=map,quiet=still();
     let done=false;const go=()=>{if(done)return;done=true;then();};
     m.once('moveend',()=>setTimeout(go,quiet?0:120));setTimeout(go,quiet?60:1600);
-    if(s.mark.view){const at=L.latLng(s.mark.view.lat,s.mark.view.lng);
-      if(quiet)m.setView(at,s.mark.view.zoom,{animate:false});else m.flyTo(at,s.mark.view.zoom,{duration:.9});return;}
-    if(s.focus.length){const b=L.latLngBounds(s.focus.map(([x,y])=>L.latLng(y,x)));
-      if(quiet)m.fitBounds(b,{padding:[32,32],animate:false});else m.flyToBounds(b,{padding:[32,32],duration:.9});return;}
+    if(focus.length){const b=L.latLngBounds(focus.map(([x,y])=>L.latLng(y,x)));
+      // A MAP WITH NO SIZE YET (drawn before its view is shown) cannot be flown: Leaflet's flight divides by its size.
+      const sized=m.getSize().x>0&&m.getSize().y>0;
+      if(quiet||!sized)m.fitBounds(b,{padding:[32,32],animate:false});else m.flyToBounds(b,{padding:[32,32],duration:.9});return;}
     go();
   };
+  /** The view: kept with Use this view, else fitted to the chapter's layers. */
+  const view=(s:StorySection,then:()=>void)=>{
+    if(map&&s.mark.view){const m=map,quiet=still();
+      let done=false;const go=()=>{if(done)return;done=true;then();};
+      m.once('moveend',()=>setTimeout(go,quiet?0:120));setTimeout(go,quiet?60:1600);
+      const at=L.latLng(s.mark.view.lat,s.mark.view.lng);
+      if(quiet||!(m.getSize().x>0&&m.getSize().y>0))m.setView(at,s.mark.view.zoom,{animate:false});else m.flyTo(at,s.mark.view.zoom,{duration:.9});return;}
+    fit(s.focus,then);
+  };
   const iconOf=(leg:StoryLeg):StoryIcon=>input.journey?.icons[leg.mode]??iconForWord(leg.mode);
-  /** ONE LEG: the line drawn behind the icon as it moves, or whole at once under reduced motion. */
-  const playLeg=(leg:StoryLeg,ticket:number):Promise<void>=>new Promise(resolve=>{
+  /** ONE LEG: the line drawn behind the icon as it moves, or whole at once under reduced motion or `whole`. */
+  const playLeg=(leg:StoryLeg,ticket:number,whole=false):Promise<void>=>new Promise(resolve=>{
     if(!map||!played){resolve();return;}
     const m=map,group=played,icon=iconOf(leg);
     const latlngs=leg.path.map(([x,y])=>L.latLng(y,x));
@@ -108,7 +154,7 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
     const finish=()=>{line.setLatLngs(latlngs);at(latlngs[latlngs.length-1]!);
       const e=el();if(e)e.dataset.storyDone='true';resolve();};
     at(latlngs[0]!);
-    if(still()){finish();return;}
+    if(whole||still()){finish();return;}
     const zoom=m.getZoom(),px=latlngs.map(ll=>{const p=m.project(ll,zoom);return [p.x,p.y] as [number,number];});
     const length=px.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p[0]-px[i]![0],p[1]-px[i]![1]),0);
     const ms=playMilliseconds(length),start=performance.now();
@@ -124,12 +170,17 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
     requestAnimationFrame(frame);
   });
   const legsOf=(s:StorySection)=>input.journey?legsInOrder(s.lines,input.journey,s.mark.legs):[];
-  const activate=(i:number)=>{
-    if(i===active||i<0||i>=sections.length)return;
-    active=i;const s=sections[i]!;const ticket=++playing;
-    for(const [j,el] of host.querySelectorAll<HTMLElement>('[data-story-section]').entries())el.classList.toggle('active',j===i);
-    for(const b of host.querySelectorAll<HTMLElement>('[data-story-go]'))b.setAttribute('aria-current',String(b.dataset.storyGo===s.mark.id));
-    host.querySelector<HTMLElement>('[data-story-map]')!.dataset.storyActive=s.mark.id;
+  const everywhere=sections.flatMap(s=>s.mark.view?[[s.mark.view.lng,s.mark.view.lat] as [number,number]]:s.focus);
+  const firstMap=sections.find(s=>s.map)?.map,lastMap=[...sections].reverse().find(s=>s.map)?.map;
+  const mark=(id:string)=>{
+    active=id;
+    for(const el of host.querySelectorAll<HTMLElement>('[data-story-stop]'))el.classList.toggle('active',el.dataset.storyStop===id);
+    for(const b of host.querySelectorAll<HTMLElement>('[data-story-go]'))b.setAttribute('aria-current',String(b.dataset.storyGo===id));
+    host.querySelector<HTMLElement>('[data-story-map]')!.dataset.storyActive=id;
+  };
+  /** A CHAPTER: its map, its view, its legs played in order. */
+  const chapter=(s:StorySection)=>{
+    const ticket=++playing;mark(s.mark.id);
     if(s.map)mount(s.map);
     played?.clearLayers();
     const legs=legsOf(s);
@@ -139,63 +190,89 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
       if(ticket===playing)mapHost.dataset.storyPlayed=s.mark.id;
     });
   };
-  // THE SECTION AT THE MIDDLE OF THE NARRATIVE IS THE ONE SHOWN, as it scrolls and as Tab reaches it.
-  const sectionEls=[...host.querySelectorAll<HTMLElement>('[data-story-section]')];
+  /** A PART: the introduction and the conclusion over every chapter's ground; Explore with every leg drawn whole, the
+   *  map left to the reader; the data and the sources leave the map as it is. */
+  const partShown=(id:string)=>{
+    const ticket=++playing;mark(id);
+    if(id==='about'||id==='credits'){status.textContent=id==='about'?'About the data and methods':'Sources and credits';return;}
+    const of=id==='introduction'?firstMap:lastMap;if(of)mount(of);
+    played?.clearLayers();
+    // EACH LEG ONCE: a leg told in its own chapter and again in one of both journeys is one leg.
+    const legs=id==='explore'?sections.flatMap(legsOf).filter((l,i,all)=>all.findIndex(x=>x.order===l.order)===i):[];
+    status.textContent=id==='explore'?`Explore: every chapter’s journey, ${legs.length} leg${legs.length===1?'':'s'}.`
+      :id==='introduction'?'Introduction':'Conclusion';
+    fit(everywhere,async()=>{
+      for(const leg of legs){if(ticket!==playing)return;await playLeg(leg,ticket,true);}
+      if(ticket===playing)mapHost.dataset.storyPlayed=id;
+    });
+  };
+  const activate=(id:string)=>{
+    if(!id||id===active)return;
+    const s=sections.find(x=>x.mark.id===id);
+    if(s)chapter(s);else partShown(id);
+  };
+  // THE CHAPTER OR PART AT THE MIDDLE OF THE NARRATIVE IS THE ONE SHOWN, as it scrolls and as Tab reaches it.
+  const stopEls=[...host.querySelectorAll<HTMLElement>('[data-story-stop]')];
   const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
-    const seen=entries.filter(e=>e.isIntersecting).map(e=>sectionEls.indexOf(e.target as HTMLElement)).filter(i=>i>=0);
-    if(seen.length)activate(Math.min(...seen));
+    const seen=entries.filter(e=>e.isIntersecting).map(e=>stopEls.indexOf(e.target as HTMLElement)).filter(i=>i>=0);
+    if(seen.length)activate(stopEls[Math.min(...seen)]!.dataset.storyStop!);
   },{root:narrative,rootMargin:'-45% 0px -45% 0px'}):undefined;
-  for(const el of sectionEls)observer?.observe(el);
-  host.addEventListener('focusin',event=>{const el=(event.target as HTMLElement).closest<HTMLElement>('[data-story-section]');
-    if(el)activate(sectionEls.indexOf(el));});
+  for(const el of stopEls)observer?.observe(el);
+  host.addEventListener('focusin',event=>{const el=(event.target as HTMLElement).closest<HTMLElement>('[data-story-stop]');
+    if(el)activate(el.dataset.storyStop!);});
   host.addEventListener('click',event=>{
     const target=event.target as HTMLElement;
     const go=target.closest<HTMLElement>('[data-story-go]')?.dataset.storyGo;
-    if(go){const el=sectionEls.find(e=>e.dataset.storySection===go);
-      el?.scrollIntoView({behavior:still()?'auto':'smooth',block:'center'});if(el){el.focus({preventScroll:true});activate(sectionEls.indexOf(el));}return;}
+    if(go){const el=stopEls.find(e=>e.dataset.storyStop===go);
+      el?.scrollIntoView({behavior:still()?'auto':'smooth',block:'center'});if(el){el.focus({preventScroll:true});activate(go);}return;}
+    const saving=target.closest<HTMLElement>('[data-story-save]')?.dataset.storySave;
+    if(saving==='storymapjs'||saving==='timelinejs'){offerSave(saving);return;}
     const id=target.closest<HTMLElement>('[data-story-section]')?.dataset.storySection;
     const move=target.closest<HTMLElement>('[data-story-move]')?.dataset.storyMove;
     if(id&&move&&input.write){input.write.move(id,Number(move) as -1|1);return;}
     if(id&&target.closest('[data-story-view]')&&input.write&&map){const c=map.getCenter();
-      input.write.useView(id,{lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6),zoom:map.getZoom()});return;}
-    if(target.closest('[data-story-configure]')&&input.write)configure();
+      input.write.useView(id,{lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6),zoom:map.getZoom()});}
   });
-  /** CONFIGURE…: the column that orders the legs, the one that says how each was travelled, and an icon for each value. */
-  const configure=()=>{
-    const all=sections.flatMap(s=>s.lines),columns=lineColumns(all);
-    const j=input.journey;
-    const dialog=document.createElement('dialog');dialog.className='story-configure';dialog.setAttribute('aria-labelledby','story-configure-title');
-    const options=(chosen:string|undefined)=>`<option value="">Choose a column</option>`
-      +columns.map(c=>`<option value="${esc(c)}"${c===chosen?' selected':''}>${esc(c)}</option>`).join('');
-    const icons=(mode:string)=>mode?columnValues(all,mode).map(v=>{const now=j?.mode===mode?j.icons[v]??iconForWord(v):iconForWord(v);
-      return `<label class="story-icon-choice"><span>${esc(v)}</span><select data-story-icon-for="${esc(v)}">`
-        +STORY_ICONS.map(i=>`<option value="${i}"${i===now?' selected':''}>${esc(STORY_ICON_WORDS[i])}</option>`).join('')+`</select></label>`;}).join(''):'';
-    dialog.innerHTML=`<div class="dlg"><div class="dlg-head"><h3 id="story-configure-title">The journey</h3></div><div class="dlg-body">`
-      +(columns.length?`<p>The marked steps draw ${all.length} line${all.length===1?'':'s'}. Choose which column puts the legs in order and which says how each was travelled.</p>`
-        +`<label class="story-field">Order of the legs <select data-story-order>${options(j?.order)}</select></label>`
-        +`<label class="story-field">How each leg was travelled <select data-story-mode>${options(j?.mode)}</select></label>`
-        +`<div data-story-icons>${icons(j?.mode??'')}</div>`
-        :`<p>The marked steps draw no lines, so there is no journey to play. Mark a step that measures distances, or a Map that draws them.</p>`)
-      +`</div><div class="dlg-actions"><button type="button" class="button primary" data-story-save${columns.length?'':' disabled'}>Save</button>`
-      +(j?`<button type="button" class="button" data-story-clear>Play nothing</button>`:'')
-      +`<button type="button" class="button" data-story-cancel>Cancel</button></div></div>`;
+  /** THE STORY AS THE TWO FORMATS READ IT (experiment 253): each chapter at its kept view, or the middle of its ground
+   *  at a zoom that holds it. */
+  const doc=():StoryDoc=>({title:written('role:title')?textOf(written('role:title')):input.title,
+    ...(subtitle?{subtitle:textOf(subtitle)}:{}),...(input.byline?{byline:input.byline}:{}),
+    ...(written(intro[0])?{introduction:written(intro[0])}:{}),...(written(conclusion[0])?{conclusion:written(conclusion[0])}:{}),
+    ...(written(about[0])?{about:written(about[0])}:{}),...(written(credits[0])?{credits:written(credits[0])}:{}),
+    chapters:sections.map(s=>{const place=s.mark.view?{center:[s.mark.view.lng,s.mark.view.lat] as [number,number],zoom:s.mark.view.zoom}:placeOf(s.focus);
+      return {heading:s.heading,text:s.html,...(s.mark.date?{date:s.mark.date}:{}),...(s.mark.dateEnd?{dateEnd:s.mark.dateEnd}:{}),
+        ...(s.map&&place?place:{}),legs:legsOf(s).map(l=>({name:l.name||l.order,mode:l.mode,icon:iconOf(l)})),layers:!!s.map};})});
+  const offerSave=(format:'storymapjs'|'timelinejs')=>{
+    if(!input.save)return;
+    const name=format==='storymapjs'?'StoryMapJS':'TimelineJS';
+    const {json,lost}=format==='storymapjs'?toStoryMapJS(doc()):toTimelineJS(doc());
+    const dialog=document.createElement('dialog');dialog.className='story-save-dialog';dialog.setAttribute('aria-labelledby','story-save-title');
+    dialog.innerHTML=`<div class="dlg"><div class="dlg-head"><h3 id="story-save-title">Save as ${name}</h3></div><div class="dlg-body">`
+      +`<p>A file ${name} opens. It holds less than this story map:</p>`
+      +(lost.length?`<ul data-story-lost>${lost.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:'<p>Nothing is left out.</p>')
+      +`</div><div class="dlg-actions"><button type="button" class="button primary" data-story-save-file>Save the file</button>`
+      +`<button type="button" class="button" data-story-save-cancel>Cancel</button></div></div>`;
     host.append(dialog);
-    const modeSel=dialog.querySelector<HTMLSelectElement>('[data-story-mode]');
-    modeSel?.addEventListener('change',()=>{dialog.querySelector('[data-story-icons]')!.innerHTML=icons(modeSel.value);});
     const close=()=>{dialog.close();dialog.remove();};
     dialog.addEventListener('close',()=>dialog.remove());
-    dialog.querySelector('[data-story-cancel]')!.addEventListener('click',close);
-    dialog.querySelector('[data-story-clear]')?.addEventListener('click',()=>{close();input.write!.journey(undefined);});
-    dialog.querySelector('[data-story-save]')!.addEventListener('click',()=>{
-      const order=dialog.querySelector<HTMLSelectElement>('[data-story-order]')!.value,mode=modeSel!.value;
-      if(!order){dialog.querySelector<HTMLSelectElement>('[data-story-order]')!.focus();return;}
-      const chosen:Record<string,StoryIcon>={};
-      for(const s of dialog.querySelectorAll<HTMLSelectElement>('[data-story-icon-for]'))chosen[s.dataset.storyIconFor!]=s.value as StoryIcon;
-      close();input.write!.journey({order,mode,icons:chosen});
-    });
+    dialog.querySelector('[data-story-save-cancel]')!.addEventListener('click',close);
+    dialog.querySelector('[data-story-save-file]')!.addEventListener('click',()=>{close();input.save!(`${slug(input.title)}-${format}.json`,json);});
     dialog.showModal();
   };
-  // THE FIRST SECTION SHOWN AT ONCE, before anything is scrolled.
-  if(sections.length)activate(0);
-  return ()=>{playing++;observer?.disconnect();dispose?.();host.innerHTML='';};
+  // THE FIRST CHAPTER OR PART SHOWN AT ONCE, before anything is scrolled: a frame later, once the view holding the map is
+  // shown and the map has its size.
+  let gone=false;
+  const first=requestAnimationFrame(()=>{if(!gone&&stopEls.length&&!active)activate(stopEls[0]!.dataset.storyStop!);});
+  return ()=>{gone=true;cancelAnimationFrame(first);playing++;observer?.disconnect();dispose?.();host.innerHTML='';};
+}
+/** Written HTML as plain words, for a format's plain fields. */
+const textOf=(html:string)=>{const d=document.createElement('div');d.innerHTML=html;return (d.textContent??'').trim();};
+const slug=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'story';
+/** THE MIDDLE OF A CHAPTER'S GROUND, and the zoom that holds it on a map about 800 px wide. */
+function placeOf(focus:readonly [number,number][]):{center:[number,number];zoom:number}|undefined{
+  if(!focus.length)return undefined;
+  const xs=focus.map(p=>p[0]),ys=focus.map(p=>p[1]);
+  const w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys),span=Math.max(w,h,1e-4);
+  return {center:[+((Math.max(...xs)+Math.min(...xs))/2).toFixed(6),+((Math.max(...ys)+Math.min(...ys))/2).toFixed(6)],
+    zoom:Math.max(1,Math.min(16,Math.floor(Math.log2(360*800/256/span))-1))};
 }

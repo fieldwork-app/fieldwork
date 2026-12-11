@@ -337,6 +337,14 @@ moves out. The static figure draws the last frame.
 On an interactive map, **Label parts with** chooses which attribute names a polygon part when it is clicked.
 The key it was joined on is shown beneath, so a layer keyed by `ID` can still be read by name.
 
+## A story map's journey
+
+While the project writes towards a story map, **Configure…** has a **Story map** part. It lists the lines this
+workflow's chapters draw, each a leg of the journey. Choose the column that puts the legs in order and the one that says
+how each was travelled; an icon is offered for each way of travelling, guessed from its word until you choose one. The
+table names each leg, with its order, how it was travelled, its icon and the way it plays. **Reverse** plays a leg from
+its end. A chapter's Inspector, under **In the story map**, chooses which of these legs it plays.
+
 ## Lines between records
 
 A map can draw a line from each point to another point it names. Use it for who infected whom, or who was traced
@@ -381,6 +389,12 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-11 · A story map's journey in Configure… (0.63.0)
+
+**Added:** a **Story map** part in **Configure…**, while the project writes towards a story map: the column that orders
+the legs, the one that says how each was travelled, an icon for each, and a table of the legs by name with **Reverse**.
+It was a separate Configure… in the story map itself.
 
 ### 2026-12-10 · Blues for a polygon layer's value (0.62.0)
 

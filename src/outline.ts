@@ -24,7 +24,7 @@ export const TARGETS:readonly {id:string;label:string}[]=[{id:'publication',labe
   // no outline of parts to fill, so it adds none.
   {id:'gallery',label:'Gallery'},
   // A STORY MAP (experiment 251; the practitioner, 2026-12-10): checked, every step's Inspector offers In the story map.
-  // Its sections are the steps marked, so it adds no outline either.
+  // Its parts are declared in report-formats.json (experiment 253); its chapters are the steps marked, not slots.
   {id:'story-map',label:'Story map'}];
 export const isTarget=(id:unknown):id is string=>TARGETS.some(t=>t.id===id);
 /** Whether a target has parts to fill: a gallery has none. */

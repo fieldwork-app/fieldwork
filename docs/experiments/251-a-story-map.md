@@ -159,6 +159,10 @@ attributes on both kinds of line, failing before the change.
 **Print** prints each section's text, with the map's static figure where the map changes; the static figure is the
 whole map, so it does not show which leg a section tells.
 
+**2026-12-11, superseded in part by [253](253-a-story-maps-parts-and-chapters.md).** A section is now a **chapter**;
+the journey's Configure… moved into the Map's **Configure…**, where each leg is named and can be reversed; and a story
+map has parts of its own. What is above is kept as it was built.
+
 ## What this does not establish
 
 - That the legs are where the two people went. Each pin is the place the letter names, checked on imagery; where case

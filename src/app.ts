@@ -150,7 +150,7 @@ import {WRITE_UP_STORE,readWriteUp,entryForRun,recordEntry,writeUpOf,sourceOfNot
   type WriteUp,type WriteUpEntry} from './write-up.js';
 import {typeset,toHTML} from './prose.js';
 import {moranCurveSvg} from './moran-curve.js';
-import {STORY_MAP,insertInBuildOrder,moveMark,columnValues,type Story,type StoryMark} from './story-map.js';
+import {STORY_MAP,insertInBuildOrder,moveMark,legsInOrder,type Story,type StoryMark} from './story-map.js';
 import {mountStoryMap,type StorySection,type StoryInput} from './story-map-view.js';
 import {storyInspectorMarkup,wireStoryInspector} from './story-map-inspector.js';
 import {readNotes,WRITE_UP_PARTS,type Note,type WriteUpPart,moveNote,forkMachinedNote,
@@ -1894,6 +1894,14 @@ function galleryInspectorLine(n:WorkflowNode):string{
 /** THE STORY MAP (experiment 251; the practitioner, 2026-12-10): the steps marked In the story map, while the project
  *  writes towards one. Kept with the project, as its notes are; a shipped example's comes with it and is shown only. */
 const writingTowardsStory=()=>!!projectNow()?.targets?.includes(STORY_MAP);
+/** WHERE THE STORY MAP IS ALL THE PROJECT WRITES TOWARDS (experiment 253), its notes are kept by chapter and IMRaD is
+ *  not offered; with a publication or a report beside it, IMRaD stays. */
+const storyOnly=(project:Project|null|undefined)=>{const t=(project&&readProjects().find(p=>p.id===project.id)?.targets)??project?.targets??[];
+  return t.length===1&&t[0]===STORY_MAP;};
+/** A chapter's step by its own name, from its workflow as saved, where no title is written. */
+function chapterStepName(m:StoryMark):string{
+  const nodes=m.workflow===storageKey(workflow)?workflow.nodes:((readSavedWorkflows()[m.workflow] as {nodes?:WorkflowNode[]}|undefined)?.nodes??[]);
+  const n=nodes.find(x=>x.id===m.node);return n?(n.params as {label?:string}).label||TYPES[n.type].title:'A step';}
 function storyOfProject():Story|undefined{
   const p=projectNow();return p?(readProjects().find(x=>x.id===p.id)??p).story:undefined;
 }
@@ -1922,7 +1930,8 @@ function storyInspectorSection(n:WorkflowNode):string{
   const lines=story?.journey?storyLinesIn(result,n.id,n.type==='map_output'):[];
   return `<div data-story-inspector>${storyInspectorMarkup({esc,marks:storyMarksOf(n.id),placeOf:id=>all.findIndex(m=>m.id===id)+1,
     sections:all.length,noteText:id=>{const note=notes.find(x=>x.id===id);return note?.kind==='authored'?note.text:'';},
-    readOnly:keptHere(project),legs:story?.journey?columnValues(lines,story.journey.order):[],
+    readOnly:keptHere(project),legs:story?.journey?legsInOrder(lines,story.journey).filter((l,i,all)=>all.findIndex(x=>x.order===l.order)===i)
+      .map(l=>({order:l.order,name:l.name})):[],
     stepName:(n.params as {label?:string}).label||n.type})}</div>`;
 }
 /** What marking, unmarking and writing in the Inspector do: each kept at once, the canvas mark redrawn with it. */
@@ -5012,7 +5021,17 @@ function inspectorKit():InspectorKit{
 /** MAP'S KIT (map-ui.ts): the standard one, with the last run and what its figure and dialog need of the application. */
 function mapKit():MapKit{
   return {...inspectorKit(),result:()=>result,change:(edit,options)=>change(edit,options),renderResults,connect:setConnection,
-    ruleCategories:node=>rulesAdd(node).categories,insetBoxFrom,spanKm:workflowSpanKm,writeUpSelect};
+    ruleCategories:node=>rulesAdd(node).categories,insetBoxFrom,spanKm:workflowSpanKm,writeUpSelect,
+    // THE STORY MAP'S JOURNEY IN THE MAP'S CONFIGURE… (experiment 253): the lines this workflow's chapters draw.
+    story:()=>{if(!writingTowardsStory())return null;
+      const s=storyOfProject(),key=storageKey(workflow);
+      const lines=(s?.marks??[]).filter(m=>m.workflow===key).flatMap(m=>storyLinesIn(result,m.node,workflow.nodes.find(x=>x.id===m.node)?.type==='map_output'));
+      // A line drawn by a Map and by the step it draws from is one leg, not two.
+      const once=[...new Set(lines)];
+      return {lines:once,...(s?.journey?{journey:s.journey}:{}),writable:!keptHere(projectNow())};},
+    writeJourney:journey=>{const s=storyOfProject()??{marks:[]};const {journey:_,...rest}=s;void _;
+      const ok=writeStory(journey?{...rest,journey}:rest);
+      if(!ok)toast('The story map\u2019s journey could not be kept on this device.',{tone:'failure'});return ok;}};
 }
 function standardSection(name:string,body:string):string{
   // ABSENT WHERE IT HOLDS NOTHING (186: no Inputs for a step that takes none). Five steps showed an empty "Inputs"
@@ -5929,7 +5948,9 @@ function renderNotesView(){
     figureOf,references,exampleLinksBlock(onlineLinks(project),esc),
     // THE DRAFTS OFFERED ARE THE TARGETS CHOSEN, as stored now.
     ((project&&readProjects().find(p=>p.id===project.id)?.targets)??project?.targets??[])
-      .map(id=>({kind:id,label:TARGETS.find(t=>t.id===id)?.label??id}))),'notes');
+      .map(id=>({kind:id,label:TARGETS.find(t=>t.id===id)?.label??id})),
+    // A STORY MAP AS THE ONLY TARGET (experiment 253): the notes by chapter, not by IMRaD part.
+    storyOnly(project)?{chapters:(storyOfProject()?.marks??[]).map(m=>({heading:m.title||chapterStepName(m),...(m.note?{note:m.note}:{})}))}:undefined),'notes');
   // THE OUTLINE OF WHAT THE PROJECT IS WRITING TOWARDS (experiment 202, Stage A), above the notes it is filled from.
   {const stored=project&&readProjects().find(p=>p.id===project.id);
    const targets=stored?.targets??project?.targets??[];
@@ -6007,12 +6028,20 @@ function renderNotesView(){
           ...(out.contextPoints?{context:out.contextPoints}:{}),basemap:basemapOf(mapNode.params.basemap)}}:{})};
     });
     const change=(next:Story)=>{if(!writeStory(next))toast('That could not be kept on this device.',{tone:'failure'});redraw();};
-    return {title:project?.name||workflow.name,byline:(project?.authors||[]).map(a=>a.name||a.login).join(', '),sections,
+    // ITS WRITTEN PARTS (experiment 253), kept with the draft's other written parts: the title and subtitle as words, the
+    // rest as a note is shown.
+    const kept=stored?.publication??{},text=(...keys:string[])=>keys.map(k=>kept[k]?.trim()).find(Boolean)??'';
+    const parts:Record<string,string>={};
+    for(const [key,...also] of [['role:title','title'],['role:storySubtitle']] as string[][]){const t=text(key!,...also);if(t)parts[key!]=esc(t);}
+    for(const [key,...also] of [['role:storyIntroduction'],['role:conclusion','closing'],['role:storyAbout'],['role:storyCredits']] as string[][]){
+      const t=text(key!,...also);if(t)parts[key!]=toHTML(t);}
+    const writable=!!project&&!keptHere(project);
+    return {title:project?.name||workflow.name,byline:(project?.authors||[]).map(a=>a.name||a.login).join(', '),sections,parts,writable,
       ...(story?.journey?{journey:story.journey}:{}),esc,
-      ...(project&&!keptHere(project)?{write:{
+      save:(name,json)=>downloadBlob(name,new Blob([JSON.stringify(json,null,2)+'\n'],{type:'application/json'})),
+      ...(writable?{write:{
         move:(id,by)=>change({...story!,marks:moveMark(story!.marks,id,by)}),
-        useView:(id,view)=>change({...story!,marks:story!.marks.map(m=>m.id===id?{...m,view}:m)}),
-        journey:journey=>{const {journey:_,...rest}=story??{marks:[]};void _;change(journey?{...rest,journey}:rest);}}}:{})};
+        useView:(id,view)=>change({...story!,marks:story!.marks.map(m=>m.id===id?{...m,view}:m)})}}:{})};
   };
   // THE DRAFT'S INPUT, as stored now: for Draft, and for the gallery the Notes tab shows.
   const draftInput=(kind:ProductKind|undefined):PublicationInput=>({
@@ -6264,6 +6293,7 @@ function writeInNoteDialog(note:Note){
   openNoteDialog(note,{
     imageOf:sha=>readNoteImagePayload(cachedPayload(noteImageKey(sha))),
     keepImage:(sha,payload)=>keepDataset(noteImageKey(sha),payload),
+    imrad:!storyOnly(projectNow()),
     targetsFor:(section,fn)=>{const p=projectNow();const t=(p&&readProjects().find(x=>x.id===p.id)?.targets)??p?.targets??[];
       return slotsForNote(t,section,fn);},
     objectives:()=>objectivesOf((projectNow()?.notes||[]) as Note[]),
