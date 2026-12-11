@@ -1,6 +1,6 @@
 # Deduplicate records
 
-_Created 2026-10-21 · Updated 2026-12-08_
+_Created 2026-10-21 · Updated 2026-12-11_
 
 **A comparison.** It finds records that are the same thing entered more than once: rows of one table, such as the
 works a literature search returns, or points from two or more sources that are the same place. It merges the pairs

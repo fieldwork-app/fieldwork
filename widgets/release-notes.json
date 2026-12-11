@@ -258,12 +258,12 @@
    "replacementCandidate": "urn:fieldwork:widget:clip_points_to_area"
   },
   "deduplicate_records": {
-   "version": "0.8.0",
-   "released": "2026-12-08",
+   "version": "0.8.1",
+   "released": "2026-12-11",
    "changes": [
     {
      "kind": "changed",
-     "description": "Result is one line (records in, merged away, out; pairs awaiting review). The run's two tables move to the dialog's Preview and Review pairs to its Decisions; a decision is kept as it is made, through Cancel and Apply."
+     "description": "Pairs within the blocking distance are found in the kernel, the geodesic solved only where a lower bound cannot rule a pair out: 4,000 records in 469 ms, from 3,445. The same pairs, at the same metres."
     }
    ],
    "breaking": false,
@@ -477,12 +477,12 @@
    "migrationFrom": []
   },
   "measure_distance": {
-   "version": "0.12.1",
+   "version": "0.12.2",
    "released": "2026-12-11",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Locations that Snap to network moved are called locations moved to the network, not input locations, in the result's count and the map's note."
+     "kind": "changed",
+     "description": "The nearest candidate is found in the kernel, the geodesic solved only where a lower bound cannot rule a candidate out: 5,000 points against 2,000 candidates in 660 ms, from 8,542. The same candidate and distance, ties to the first."
     }
    ],
    "breaking": false,
