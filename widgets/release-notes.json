@@ -66,16 +66,12 @@
    ]
   },
   "apply_ruleset": {
-   "version": "0.22.2",
-   "released": "2026-12-10",
+   "version": "0.22.3",
+   "released": "2026-12-11",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A number column whose table states its unit is offered to the rules with that unit, so it is not typed again. A column brought by Relate in millimetres was refused as a number that states no unit."
-    },
-    {
-     "kind": "fixed",
-     "description": "A unit declared on a column of the table, as Query tables with SQL's result with several columns of numbers declares them, is carried to the rules too; and a column named constructor or toString no longer stops the dialog (PR #42 review)."
+     "description": "Rules evaluated directly (a computed value, a date, an otherwise) are now written into the step's evidence, as written, with the settings they ran with. The evidence had held the records and their values but no rules."
     }
    ],
    "breaking": false,
@@ -110,12 +106,12 @@
    "migrationFrom": []
   },
   "buffer_point": {
-   "version": "0.8.0",
-   "released": "2026-11-27",
+   "version": "0.8.1",
+   "released": "2026-12-11",
    "changes": [
     {
      "kind": "changed",
-     "description": "The manual and Show me how say the step draws around several points; both still said one only."
+     "description": "A line's or an area's buffer is drawn on the WGS84 ellipsoid: widened in the WGS84 azimuthal equidistant projection about the shape's centre, where Turf used a sphere of 6,371,008.8 m. At 60° north a line's boundary was up to 0.36% off the distance asked; it is now within 0.05%. The receipt's method says so. A point's circle is unchanged."
     }
    ],
    "breaking": false,
@@ -159,16 +155,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.32.0",
-   "released": "2026-12-10",
+   "version": "0.32.1",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "added",
-     "description": "A PRISMA 2020 flow diagram, drawn from a table naming each box by its route, stage, box and reason, as Appraisal summaries gives it. Draw offers it where the table has those columns."
-    },
-    {
      "kind": "fixed",
-     "description": "The PRISMA 2020 flow diagram draws its source or method note under it, where Configure… had offered it and it was never drawn; a flow table with no route draws a whole diagram; with four sources searched, the arrow to the duplicates box meets it. A flow with no route wraps its note to the diagram's width (second review)."
+     "description": "A chart of access zones over locations Snap to network moved says 'Locations moved to the network' in its caption, not 'Generated sample locations'."
     }
    ],
    "breaking": false,
@@ -293,12 +285,16 @@
    ]
   },
   "donut_geomask": {
-   "version": "0.6.0",
-   "released": "2026-11-30",
+   "version": "0.6.1",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "added",
-     "description": "States how far its points moved, least, median and most, in its receipt (fw:displacementMinimum, fw:displacementMedian, fw:displacementMaximum) and its method, measured on the sphere it draws on, so the band lies inside the radii asked for. Moved here from Compare point sets, retired 2026-11-30: only this step can pair each moved point with its own original, and the nearest moved point understates the move about sevenfold on Snow's deaths. No point's own distance is stated."
+     "kind": "changed",
+     "description": "Points are moved in the kernel, one call for all of them: a hundred thousand in 58.5 ms, from 65.0. Each point lands where it did, to the bit, for the same seed."
+    },
+    {
+     "kind": "fixed",
+     "description": "The receipt says each point's distance is measured along the geodesic on the WGS84 ellipsoid; it still said \"on the sphere\", which it has not been since 2026-12-02."
     }
    ],
    "breaking": false,
@@ -386,24 +382,24 @@
    "migrationFrom": []
   },
   "group_table": {
-   "version": "0.12.1",
-   "released": "2026-12-10",
+   "version": "0.12.2",
+   "released": "2026-12-11",
    "changes": [
     {
      "kind": "fixed",
-     "description": "As SQL shows a median as MEDIAN, which the SQLite build Fieldwork ships has, where it had said SQLite has none."
+     "description": "When empty cells are left out of a total, the note saying so now reaches the step's evidence. It reached the write-up only: it was attached before the step's own evidence existed. Its evidence also no longer begins with the word undefined."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "isochrone": {
-   "version": "0.10.0",
-   "released": "2026-12-05",
+   "version": "0.10.1",
+   "released": "2026-12-11",
    "changes": [
     {
      "kind": "changed",
-     "description": "Each site starts at the nearest junction on the street network's largest connected part, the one with the most junctions, as OSMnx keeps it (retain_all=False) and its nearest_nodes searches. Until now a site started at the nearest junction wherever it was, and from 0.9.0 one on a part cut off from the rest was named On a detached part: Goma's general hospital, on foot over Microsoft's road detections, reached a stub of two junctions. That alert is removed. A site that joins past a nearer junction on another part is said in the step's notes and facts, with both distances, and the walk to the junction joined is charged as the first leg."
+     "description": "With a network buffer, the streets reached are widened on the WGS84 ellipsoid (the WGS84 azimuthal equidistant projection about the shape's centre), where Turf used a sphere; a site that reaches no street is drawn as a geodesic circle. Polygons move by up to about 0.5% of the buffer width."
     }
    ],
    "breaking": false,
@@ -468,40 +464,24 @@
    "migrationFrom": []
   },
   "measure_area": {
-   "version": "0.4.1",
-   "released": "2026-12-01",
+   "version": "0.4.2",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "An outline kept as published is not measured where one of its rings crosses itself, or where a hole crosses its part's edge between the points checked, as across a notch in a concave part: a ring crossing itself encloses neither side's area, and such a hole takes away ground outside the part. A ring touching itself at a point, and a hole touching its part's edge, are measured. Papua New Guinea's outline, which crosses itself, is now the sixteenth of geoBoundaries' 233 countries not measured; all 233 are checked in 2.0 s (Copilot's sixth review of PR #15)."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's second review of PR #16: a ring crossing itself through one of its own vertices, the crossing written as a vertex on one crossing edge or on both, is refused as well; a ring touching itself at a vertex or a point of an edge, without crossing, is still measured. The same 16 countries are refused; all 233 are checked in 6.5 s, Canada the slowest at 1.6 s."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's third review of PR #16: a point written twice in a row no longer hides a crossing, and a hole crossing its shell where the crossings are the shell's own vertices is refused. Each shell's vertices are indexed once, so a hole is compared with only the stretch of shell in its box: all 233 countries in 5.3 s, Greenland 0.5 s where the first version took 14 s."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's eighth review of PR #16: a ring running back along itself, as one tracing the same square twice, is refused as counting that ground twice, where it was measured at twice the square's area; a ring touching itself at a point is still measured. The same 16 of 233 geoBoundaries countries are refused, in 5.8 s."
+     "kind": "changed",
+     "description": "The check that an outline can be measured by adding its parts runs in the kernel, twice as fast over the world's countries (2.52 s against 5.13 s; Canada 754 ms against 1,261 ms). Its answers are the same."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "measure_distance": {
-   "version": "0.12.0",
-   "released": "2026-12-10",
+   "version": "0.12.1",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "added",
-     "description": "Each line carries its point’s attributes as point_<attribute>, the names its table gives them, so a Map or a story map can order the lines and say what each is from the lines alone. What a line says of itself, its name, point_id, nearest_id and distance, is never overwritten."
-    },
-    {
      "kind": "fixed",
-     "description": "Within one run, work on a street network is kept while the run turns to another network and back, as the DRC example's three street sources do; it was done again each time."
+     "description": "Locations that Snap to network moved are called locations moved to the network, not input locations, in the result's count and the map's note."
     }
    ],
    "breaking": false,
@@ -521,12 +501,12 @@
    "migrationFrom": []
   },
   "network_input": {
-   "version": "0.18.1",
+   "version": "0.18.2",
    "released": "2026-12-11",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "The share of the street length in the largest connected part is the share of the part with the most junctions, as OSMnx keeps it. It was the longest part's share, which could be another part's."
+     "kind": "changed",
+     "description": "The margin a study area is widened by before streets are read from an extract is measured on the WGS84 ellipsoid (the WGS84 azimuthal equidistant projection about the shape's centre), where Turf used a sphere."
     }
    ],
    "breaking": false,
@@ -667,20 +647,12 @@
    ]
   },
   "reachable_corridor": {
-   "version": "0.3.0",
-   "released": "2026-10-14",
+   "version": "0.3.1",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "initial",
-     "description": "The second half of isochrone: walks each street leaving a reached junction as far as the budget left there allows, and buffers the result. Fifth of six primitives an isochrone composition needs, and the one that makes the chain produce a polygon. Restates nothing -- remainingM and travelDirection arrive on the junctions, so the corridor cannot disagree with the traversal that produced them, and junctions from two traversals are refused rather than mixed. Extracting it moved the edge-orientation check and the part-way truncation into src/network-edges.ts, which isochrone now imports too, so the 2 metre endpoint tolerance exists once rather than twice. Takes a UTM zone because buffering in degrees is wrong, which makes nine widgets that each ask for one. See docs/experiments/84-reachable-corridor.md."
-    },
-    {
-     "kind": "added",
-     "description": "A corridor drawn from banded junctions now carries that band's minutes on the polygon, names the feature by it, and says in its notes that a band's corridor contains every shorter band's. Junctions from more than one band in a single corridor are refused, since one polygon cannot stand for two travel times. The minutes attribute already travels into receipts as fw:travelTimeMinutes, which isochrone has always set. Additive: unbanded input behaves as before."
-    },
-    {
      "kind": "changed",
-     "description": "The corridor is the whole route buffered, and the buffer is charged. The walk off the street at the end of a route is now min(bufferM, the budget left at that point), so the corridor is full width while there is time to spare and tapers to nothing where the time runs out, instead of claiming bufferM of ground beyond the budget all the way round its boundary. When the junctions carry the origin’s location, the straight first leg from the site is part of the corridor too. bufferM therefore means the furthest anyone is assumed to walk off a street, not a drawing width. Measured on the John Snow five-minute band: 186,035 m² to 160,415 m². Experiment 114."
+     "description": "The streets reached are widened on the WGS84 ellipsoid (the WGS84 azimuthal equidistant projection about the shape's centre), where Turf used a sphere; a site that reaches no street is drawn as a geodesic circle."
     }
    ],
    "breaking": false,
@@ -810,12 +782,12 @@
    "migrationFrom": []
   },
   "snap_to_network": {
-   "version": "0.3.0",
-   "released": "2026-12-05",
+   "version": "0.3.1",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Each site moves to the nearest junction on the street network's largest connected part, as OSMnx keeps it, and one that joins past a nearer junction on another part is said in the notes and facts. On the standard Inspector: one sentence, Configure… with the snap limit and the UTM zone, a Preview from the step's own function, and the run's counts in Result."
+     "kind": "fixed",
+     "description": "Points moved to junctions are marked as moved to the network. They were marked as the input points, so a later step said 'input locations' of points that are no longer where the input put them."
     }
    ],
    "breaking": false,
@@ -838,12 +810,12 @@
    ]
   },
   "study_area": {
-   "version": "0.17.1",
-   "released": "2026-12-05",
+   "version": "0.17.2",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "The country outline covers every country of the area. An area across a border was outlined only for the country last added, and checking a second country's level cleared the tick. Each country keeps its own licence, and a country whose units are all removed loses its outline."
+     "kind": "changed",
+     "description": "The 10 km an area is widened by before Natural Earth's countries are named as candidates is measured on the WGS84 ellipsoid (the WGS84 azimuthal equidistant projection about the shape's centre), where Turf used a sphere."
     }
    ],
    "breaking": false,
@@ -866,12 +838,12 @@
    "migrationFrom": []
   },
   "summarize_hull": {
-   "version": "0.5.0",
-   "released": "2026-11-28",
+   "version": "0.5.1",
+   "released": "2026-12-11",
    "changes": [
     {
      "kind": "changed",
-     "description": "The Preview draws the outline it measures, filled, with the points over it, as Show me how ends. It had given only the area and the corners."
+     "description": "The hull is found in the kernel: a million points in 80 ms, from 602; a hundred thousand in 7.2 ms, from 32.9. The ring is the same to the bit."
     }
    ],
    "breaking": false,
@@ -1009,40 +981,12 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "regression": {
-   "version": "0.11.0",
-   "released": "2026-12-08",
+   "version": "0.11.1",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "added",
-     "description": "Linear regression: a Gaussian model with identity link, giving differences per unit with intervals and p from Student's t on the residual degrees of freedom."
-    },
-    {
-     "kind": "added",
-     "description": "Gives: the estimates table, or each row of the input with its fitted value and residual, for testing what the model leaves unexplained (for example with Spatial autocorrelation)."
-    },
-    {
      "kind": "fixed",
-     "description": "The rows with their fitted values and residuals were marked wide without the subject keys every wide table carries, so Join a table to the study area's Configure… failed to open on them (found 2026-12-09 replaying the dengue example's seventh workflow)."
-    },
-    {
-     "kind": "added",
-     "description": "A numeric exposure's ratio per so many units (per 10 µg/m³); a spline's degrees of freedom chosen in Configure, and a column of dates read as days for it; a column entered as groups of equal size, cut at its quantiles as R's cut(x, quantile(x)) cuts it. A model can have 64 columns over at most 8,000,000 values, where it had 32 columns. With these, London's ozone (Bhaskaran and others 2013) is fitted as the paper fitted it."
-    },
-    {
-     "kind": "fixed",
-     "description": "A linear model's outcome below zero was refused by the kernel row by row, unseen, and the row fitted as zero. It is now held; a count below zero is refused when a Poisson model is fitted, and any value the kernel refuses is said."
-    },
-    {
-     "kind": "fixed",
-     "description": "In the sentence for one model per exposure, a negative difference was rounded as a small one: -15.2345 as -15.235. It is rounded by its size, -15.2, as the single model's sentence rounds it."
-    },
-    {
-     "kind": "fixed",
-     "description": "A logistic regression's rows had fitted probabilities and every residual blank. The residual is now the outcome coded as the fit reads it, a case 1 and a control 0, less the fitted probability (a second review of PR #39)."
-    },
-    {
-     "kind": "fixed",
-     "description": "A file with its own 'fitted' or 'residual' column was given a second of the same name, and read back as twice the records. The step now stops and says to rename the column, or give the estimates."
+     "description": "A term whose category has no cases, no controls or no events is said to be separated, and has no number. It was reported as an ordinary ratio: Salmonella's 80+ age group against the panel controls read 1.27e8 (0.016 to 2.8e10). The exposure's estimate is unchanged."
     }
    ],
    "breaking": false,
@@ -1109,12 +1053,12 @@
    "migrationFrom": []
   },
   "detect_unusual_counts": {
-   "version": "0.4.3",
-   "released": "2026-12-09",
+   "version": "0.4.4",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Before counted a wide file's melted rows, one per record per column, above a table drawn one row per record. It now counts the records (the table widgets audit, 2026-12-08)."
+     "kind": "changed",
+     "description": "Farrington's model is fitted by the same routine as Regression's. Its figures move by at most 1e-12 relative, and its alarms are the same. With Noufaily's settings a long series is judged faster (158 ms against 197 over twenty years); with the defaults, slower (16.6 ms against 13.5)."
     }
    ],
    "breaking": false,
@@ -1237,12 +1181,12 @@
    "migrationFrom": []
   },
   "one_row_per_value": {
-   "version": "0.1.0",
-   "released": "2026-12-08",
+   "version": "0.1.1",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "added",
-     "description": "Added (experiment 246). Copies each row once for each value a column lists, such as the people a task is assigned to or the authors of a work, separated as declared. Each copy holds one value and a share of the row (1/n). A value named twice in a cell is kept once; an empty cell keeps its row. A declared primary key gains the column; a table read wide keeps each record whole."
+     "kind": "fixed",
+     "description": "The note on what each copy of a row carries is now evidence a reasoner can read. It was appended to evidence with no facts of its own, and began with the word undefined."
     }
    ],
    "breaking": false,

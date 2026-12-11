@@ -1,6 +1,6 @@
 # Audit — which computations the Rust kernel owns
 
-_Created 2026-12-02 · Updated 2026-12-11 (re-run)_
+_Created 2026-12-02 · Updated 2026-12-11_
 
 The design recorded in [the directions](../directions.json) is that Rust owns the deterministic primitives and the host
 (TypeScript) owns the surfaces: dialogs, words, tables, drawing. The practitioner asked on 2026-12-02 whether most
