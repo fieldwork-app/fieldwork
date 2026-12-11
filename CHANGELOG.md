@@ -5,6 +5,28 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.225.0 — In development
 
+- **Fixed before release, from the release's review.**
+  - Story map: buttons and the part editor read clearly in the dark theme; on a small or zoomed screen the map no
+    longer covers the narrative; moving a chapter, **Use this view**, **Cancel** and Escape keep your place and focus;
+    works cited in a note are listed under **Works cited**; unticking every leg plays none; a story crossing a year
+    gives both years; printing leaves out **Write**, **Save** and "Not written yet". A StoryMapJS or TimelineJS file
+    read in leaves out places and dates it cannot use, and each saved file lists what it cannot carry.
+  - Map: a way of travelling chosen before the order column is kept, and a new order column plays every leg again;
+    a polygon map's inset frames the part shown, and **Centre the inset on the study area** finds the right centre
+    whichever way the boundary's rings are wound.
+  - Relate a column: more columns from a key whose only rows have an empty value no longer stop the run, and the
+    receipt no longer says "undefined". **As SQL** for Relate and Append rows matches the step when a name is shared,
+    a category looks like a number, or a column is stacked under another name.
+  - Query tables with SQL: a query that would write is refused even when it touches no row; a table of keys gains no
+    column named ""; in **Build the query**, ordering by a column two joined tables share works, empty cells come last,
+    a condition that blocks **Apply** is never hidden, and a ninth table is named.
+  - Bands below each level: a step of 0 or less no longer freezes the tab, and fine steps keep their bands apart.
+    Clip raster reads a connected table of levels without **Configure…** being applied.
+  - The PRISMA 2020 flow counts the decisions on works from any table, draws its source note, and draws whole with no
+    route or with four sources. Moran's I says when z or p was not computed.
+  - Tabular data (PSMSL): a blank days-missing field is empty, not 0, and a file not named by its station is refused
+    by name. Apply ruleset fills in units declared on a table's columns. A street network is worked once per run
+    across several networks. A check that fails no longer leaves Run busy.
 - **Pause the journey.** A story map's moving legs can be paused where they are and played on, from a button above
   the map. Found by the story map's WCAG audit, with two more fixed: Escape in the Save dialog closed the whole story
   map, and in a narrow window the story map ran past the edge of the screen. See

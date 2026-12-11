@@ -1,6 +1,6 @@
 # Query tables with SQL
 
-_Created 2026-12-10 · Updated 2026-12-10_
+_Created 2026-12-10 · Updated 2026-12-11_
 
 ## What it does
 

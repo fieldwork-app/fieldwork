@@ -281,7 +281,7 @@
     {
      "version": "0.22.2",
      "path": "widgets/releases/apply_ruleset/0.22.2.json",
-     "sha256": "4f9bb2bc2055ec3d61501563f2975e8ddcf0bede7f5ebf20429f4f70cb8738fb"
+     "sha256": "6f25fba9c726f5df4e981ac13aee7a4a6be48e652c92de4286959377d4f65ffc"
     }
    ]
   },
@@ -721,7 +721,7 @@
     {
      "version": "0.32.0",
      "path": "widgets/releases/chart_output/0.32.0.json",
-     "sha256": "72f5af068ba06cb17c1aedabd94ee1c4e18e174a3c4b29a203e536e8c0c0fd48"
+     "sha256": "1d1446443e90a61885878145868b6a7c896f1f814b09422d25e20c8cf12e0b88"
     }
    ]
   },
@@ -867,7 +867,7 @@
     {
      "version": "1.4.1",
      "path": "widgets/releases/clip_raster/1.4.1.json",
-     "sha256": "f2ca3cc42dd158f2e476b8506208d05068d07548940b3acef73b64ed08fde182"
+     "sha256": "2ca3671df6a6bdf41548f305669f7c3746a1063d2047f45f402b41cfa5dad4bf"
     }
    ]
   },
@@ -2052,7 +2052,7 @@
     {
      "version": "0.63.0",
      "path": "widgets/releases/map_output/0.63.0.json",
-     "sha256": "f24052665056b57c3b40f5d0b875f34eb2dc127ecfa7e97658e78497dc8a909c"
+     "sha256": "4f9b028146a746d2f5c5ab64676a28bf12b45220833e1623c8f7cd0f9f73748b"
     }
    ]
   },
@@ -2188,7 +2188,7 @@
     {
      "version": "0.12.0",
      "path": "widgets/releases/measure_distance/0.12.0.json",
-     "sha256": "552d089f04f170ea73c0784538c3eaf476e768892fb916ccaf0284354c6ca1e2"
+     "sha256": "265e75fbdaa66745d00b8f8bd25704cb05500459b1841f8db547dbe2e6c5f1e4"
     }
    ],
    "previousNodeTypes": [
@@ -3115,7 +3115,7 @@
     {
      "version": "0.20.0",
      "path": "widgets/releases/relate_table/0.20.0.json",
-     "sha256": "126684302c4b078241e0ec76ebf95b8b82514e5c14678925aba1740bdf53949b"
+     "sha256": "16520646838e1b8fe1678fae9df7c75d3f0237faf4c730336c7344e7491b66bc"
     }
    ]
   },
@@ -3326,7 +3326,7 @@
     {
      "version": "0.9.0",
      "path": "widgets/releases/append_rows/0.9.0.json",
-     "sha256": "52d2a19eaa1a76a5265bee36b4757ca8f755d4bf4f5ae98669769675e09031d3"
+     "sha256": "4729b4ab92aaa4421d40dbd8412ecd65a4f7227be69262e2befd019ed372e9c0"
     }
    ]
   },
@@ -3954,7 +3954,7 @@
     {
      "version": "0.29.0",
      "path": "widgets/releases/table_input/0.29.0.json",
-     "sha256": "86f6034dab49309f6b46194c85a7f7491e8007c4d2d8d9b1f94d73830d984b13"
+     "sha256": "9fd929bc7137b95f7128cc67ff50c5b1d139b1c51c716292d23ff664e400f8d6"
     }
    ]
   },
@@ -4830,7 +4830,7 @@
     {
      "version": "0.7.0",
      "path": "widgets/releases/appraise_works/0.7.0.json",
-     "sha256": "9e4426cc695ce672178bec6aeeee8358f7b64f39c56c51c455ecb06a7009b236"
+     "sha256": "5a8e6e77472e381b70ce8332f14467b5b098c7fa21e082a818b3906fd0be3e65"
     }
    ]
   },
@@ -4867,7 +4867,7 @@
     {
      "version": "0.4.0",
      "path": "widgets/releases/appraised_works_table/0.4.0.json",
-     "sha256": "d8cdd8b465e135ba6b94ddd5c63b14a48c92f923ee3b8e8251768955a371c64b"
+     "sha256": "e2266badcaff2c5010bd7b9234678d6d63e5828335973303965661f6279ac157"
     }
    ]
   },
@@ -4962,7 +4962,7 @@
     {
      "version": "0.3.0",
      "path": "widgets/releases/spatial_autocorrelation/0.3.0.json",
-     "sha256": "1a77a72e300f66972b548172972251ae7966738fcfd63c6856602c0dc2dc9f8e"
+     "sha256": "367abb33f68c6eb7b77a990eb8d6db1fff37373b176c0e27d9a8cbb558dec1c0"
     }
    ]
   },
@@ -4994,7 +4994,7 @@
     {
      "version": "0.4.0",
      "path": "widgets/releases/contour_lines/0.4.0.json",
-     "sha256": "1a39a608f64b7584f4aabbb474ae00e895cb1f04b438ad5e9392bd43bb62a433"
+     "sha256": "33f0b574eef882aacf7a5263bcf1ad717aef35fcc308222ea84b3c39fd716461"
     }
    ]
   },
@@ -5006,7 +5006,7 @@
     {
      "version": "0.1.0",
      "path": "widgets/releases/query_tables/0.1.0.json",
-     "sha256": "023851b296f390562f448e1298c5f27b1f3c2629696bfc2add2f0c545710e3ee"
+     "sha256": "74f80cdc4d85a32c4ddd3c724d9fbfeee61a4dec4d8be9c81908382578fe803b"
     }
    ]
   }

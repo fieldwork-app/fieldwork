@@ -1,6 +1,6 @@
 # Clip raster
 
-_Created 2026-11-18 · Updated 2026-12-10_
+_Created 2026-11-18 · Updated 2026-12-11_
 
 **A raster cut to a boundary, cell by cell.** The population living inside a district rather than in its bounding box.
 
