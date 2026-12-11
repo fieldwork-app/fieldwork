@@ -737,7 +737,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         Answered 2026-12-09: everyone, SQLite, a computed column's unit asked, each step's SQL shown first. Built for
         Select rows and Total within groups; for Relate a column and Append rows 2026-12-10 (0.20.0, 0.9.0); the SQL
         step, Query tables with SQL 0.1.0, built 2026-12-10 after its admission review, its name awaiting review, with
-        the visual builder in its dialog. Left: the DuckDB lab check and a worked example that uses it.
+        the visual builder in its dialog. Left: the DuckDB lab check and a worked example that uses it. **The example
+        (the practitioner, 2026-12-11):** *"For SQL, we can just add a workflow to an existing worked example."*
      3. **Drug resistance, HIV and TB**, from Gemini's research note
         (docs/research/drug-resistance-mutations-resources-2026-12-09.md), and the genomic epidemiology worked example
         (item 10) on the same ground: HIV and TB chosen by the practitioner. **Sources checked 2026-12-09**
@@ -3049,6 +3050,16 @@ interchangeable with a node"; the manual pages say "step" about 390 times for th
 does, and "node" 61 times; experiment 253 and its glossary row for **Chapter** say "step" for the placed node. To
 settle after the release: the glossary's three rows (perhaps "a run of a step" for an execution), the withdrawn
 vocabulary, a sweep of the interface and manual, and a check that keeps the outcome. Nothing is renamed before then.
+
+### A street network's largest part is the one with the most junctions (decided 2026-12-11, for the batch after 0.225)
+
+PR #42's review found the kernel's largest part (`kernel/src/street_parts.rs`, `m[5]`, its street length) taken as the
+part with the longest streets, as the earlier TypeScript did, while `largestPart` takes the part with the most
+junctions, as OSMnx does. The practitioner, 2026-12-11: *"For streets I think it's number of junctions."* To do: the
+kernel's largest part chosen by junctions, so its street length and share follow it; a test with two parts where the
+one with more junctions has the shorter streets, seen failing first; the lab's OSMnx check re-run; Street network's
+release, manual History and CHANGELOG. **Built 2026-12-11** in 0.226 (Street network 0.18.1; the kernel's test failed
+first). No lab check covers a street network's measures, so there was no OSMnx check to re-run: one is open work.
 
 ### Conflict events as a layer or a country repository (asked 2026-11-19, shelved the same day)
 

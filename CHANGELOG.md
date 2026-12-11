@@ -3,7 +3,13 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.225.0 — In development
+## 0.226.0 — In development
+
+- **A street network's largest part is the one with the most junctions.** The share of the street length in the
+  largest connected part, in Street network's Inspector, is now the share of the part with the most junctions, as
+  OSMnx keeps it; it was the part with the longest streets, which could be another part (Street network 0.18.1).
+
+## 0.225.0
 
 - **Fixed before release, from the release's review.**
   - Story map: buttons and the part editor read clearly in the dark theme; on a small or zoomed screen the map no

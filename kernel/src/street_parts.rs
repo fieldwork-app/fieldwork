@@ -175,12 +175,10 @@ pub extern "C" fn street_parts_measure() -> u32 {
         let (u, _, _, at) = streets[k];
         part_length[root(parent, u) as usize] += lengths[at as usize];
     }
-    let mut largest_length = 0.0f64;
-    for i in 0..n {
-        if part_length[i] > largest_length {
-            largest_length = part_length[i];
-        }
-    }
+    // THE LARGEST PART IS THE ONE WITH THE MOST JUNCTIONS, as OSMnx keeps it, and its length is that part's (the
+    // practitioner, 2026-12-11: "For streets I think it's number of junctions"). It was the longest part's length, as
+    // the TypeScript before the kernel took it, which could be another part's.
+    let largest_length = if largest_root == u32::MAX { 0.0 } else { part_length[largest_root as usize] };
     let largest = unsafe { core::slice::from_raw_parts_mut((BASE + lgo) as *mut u8, n) };
     let (mut junctions3, mut dead_ends, mut parts) = (0u32, 0u32, 0u32);
     for i in 0..n {
@@ -258,6 +256,17 @@ mod tests {
         assert_eq!(m[7], 0.0);
         let (_, _, _, largest) = run(5, &[(3, 4, 1.0), (1, 2, 1.0)]);
         assert_eq!(largest, [0, 1, 1, 0, 0], "junction 0 alone is a part of one, smaller than two");
+    }
+
+    #[test]
+    fn the_largest_part_is_the_one_with_most_junctions_and_its_length_is_that_parts() {
+        // The practitioner, 2026-12-11: the largest part is the one with the most junctions, as OSMnx keeps it.
+        // 0-1-2-3, three short streets (3 m); 4-5, one long street (100 m).
+        let _lock = STREET_PARTS_TEST_LOCK.lock().unwrap();
+        let (m, _, _, largest) = run(6, &[(0, 1, 1.0), (1, 2, 1.0), (2, 3, 1.0), (4, 5, 100.0)]);
+        assert_eq!(largest, [1, 1, 1, 1, 0, 0]);
+        assert_eq!(m[6], 4.0, "junctions in the largest part");
+        assert!((m[5] - 3.0).abs() < 1e-9, "the largest part's street length {}", m[5]);
     }
 
     #[test]
