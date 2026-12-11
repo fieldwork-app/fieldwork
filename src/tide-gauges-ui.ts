@@ -49,6 +49,9 @@ export function gaugeChoices(esc:(s:string)=>string):string{
     +esc(GAUGES.commit.slice(0,7))+'. <strong>An index of each country’s tide gauges, not their records:</strong> one row per station, '
     +'with its span, how complete it is, the trend PSMSL computes where it computes one, and the land’s movement nearby where it is measured. '
     +'Each comes with its data dictionary.</p>'
+    // THE RECORDS, READ FROM A DOWNLOAD (2026-12-10): PSMSL lets no web page read its files, so they are chosen under Your file.
+    +'<p class="muted" data-gauge-records>The records are at <a href="https://psmsl.org/data/obtaining/" target="_blank" rel="noopener">PSMSL</a>: '
+    +'download a station’s annual or monthly means, or the whole set, then choose the file under <strong>Your file</strong>.</p>'
     +'<div class="field gauge-pick"><label class="field-label" for="gauge-country">Country</label><select id="gauge-country">'
     +'<option value="">Choose a country…</option>'
     +[...GAUGES.countries].sort((a,b)=>a.country.localeCompare(b.country,'en')).map(c=>`<option value="${esc(c.iso3)}">${esc(`${c.country} · ${count(c)}`)}</option>`).join('')

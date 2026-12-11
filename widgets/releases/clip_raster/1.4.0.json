@@ -1,0 +1,97 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:clip_raster",
+ "version": "1.4.0",
+ "nodeType": "clip_raster",
+ "title": "Clip raster",
+ "released": "2026-12-10",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['clip_raster']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "shaclShapes": [],
+  "validationStatus": "application-only",
+  "note": "The inclusion rule (cell centre or all touched), the outer margin in cells, and the boundary (the study area's or its own). 1.4.0: below, a level typed, or the column of the table on levels; only the cells below it keep their value."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "area",
+    "type": "area"
+   },
+   {
+    "name": "raster",
+    "type": "raster"
+   },
+   {
+    "name": "levels",
+    "type": "table"
+   }
+  ],
+  "output": "raster",
+  "optionalInputs": [
+   "levels"
+  ],
+  "note": "1.4.0: an optional table on levels, whose column gives the one level the cells kept are below."
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "entity",
+    "iri": "urn:fieldwork:RasterDataset",
+    "file": "ontology/fieldwork.ttl"
+   },
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:RasterClipping",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Existing ontology alignment, plus the inclusion rule and outer margin now recorded as typed provenance so receipts produced under different rules cannot be mistaken for each other. fw:rasterMaskConvention is constrained by SHACL to a known identifier. EMITS IS EMPTY AND THE MODULE IS NOT. validate:widgets compares this against what it can read from core.ts#TYPES, which for this widget is nothing: the fw: terms the clip actually asserts -- RasterClipping, clipGeometry, rasterMaskMethod, rasterMaskMarginPixels, validCellCount and the rest -- are built in raster-workflow.ts, where the extraction does not look. Declared empty on 2026-10-23 to match what the check can see, with the discrepancy written here rather than papered over: the sibling raster_input carries the same empty declaration for the same reason, so this is the convention and not an oversight of this release. 1.4.0: fw:belowLevel, fw:belowLevelColumn and fw:belowLevelCellCount, declared in ontology/fieldwork.ttl beside the other clip terms, built in raster-workflow.ts as the rest are.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/contour-levels.ts",
+   "src/core.ts",
+   "src/inspector-kit.ts",
+   "src/raster-mask.ts",
+   "src/raster-preview.ts",
+   "src/raster-provenance.ts",
+   "src/raster-ui.ts",
+   "src/raster-workflow.ts",
+   "src/raster.ts",
+   "src/run-raster.ts",
+   "src/study-area-map.ts",
+   "src/types.ts"
+  ],
+  "definition": "src/core.ts#TYPES"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "Only the cells below a level: a level typed in Configure…, or the column of a table connected to the new levels port, which must hold one row (choose it with Select rows). A cell at the level is not below it. The receipt states the level, the column and how many cells were kept (the practitioner, 2026-12-10: of the ground below the 2100 sea level, as cells of the elevation model, beside Contour lines' line)."
+  },
+  {
+   "kind": "changed",
+   "description": "A declared key is not offered as a column of levels, here or in Contour lines: a tide gauge's PSMSL number identifies it."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Independently compared against rasterio 1.5.2 with GDAL 3.12.2 over a synthetic CRS84 grid and a concave, pixel-aligned cutline: cell centre inside agrees exactly; all touched differs by 2 of 146 cells, both GDAL-only and attributable to its line rasterizer. A unit test pins the convention at an exactly aligned border. The margin has no GDAL equivalent and is compared only against a dilation model, so it remains unvalidated. No claim is made about cartographic or scientific suitability. 1.1.1: tests/raster.test.mjs. 1.2.0: tests/raster.browser.mjs, Chromium. 1.2.1: by reading; the refusal's words. 1.4.0: tests/clip-below.test.mjs (a typed level, a cell at the level not kept, a table's column, the refusals for several rows, no number and no level, the port never required) and tests/raster.browser.mjs, Chromium (the dialog, the sentence, a table's column). Not compared with GDAL: a threshold on stored values, which gdal_calc would give, has not been run against it."
+ }
+}

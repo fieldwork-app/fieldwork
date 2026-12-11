@@ -798,14 +798,14 @@
       "id": "urn:fieldwork:example:sea-level-rise-philippines",
       "title": "Sea-level rise at Manila’s health facilities",
       "repository": "https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
-      "commit": "8acc3d78efb4fc1f726fead023bb5a2b91446b41",
+      "commit": "9720dbcfe251a911a2b24cf0589ad9401192eff3",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
       "licence": {
-        "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; facilities retrieved from OpenStreetMap (ODbL 1.0) by the workflows; the study area, diagram, manual and scripts CC0 1.0",
+        "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; facilities retrieved from OpenStreetMap (ODbL 1.0) by the workflows; the Department of Health registry's hospitals kept apart in data/non-commercial/, the licence of their positions not established; the study areas, diagram, manual and scripts CC0 1.0",
         "source": "IPCC AR6 Sea Level Projections v20210809 (doi:10.5281/zenodo.5914709); DeltaDTM v1.1 (doi:10.4121/21997565); DTU25MSS (doi:10.11583/DTU.29412275); EGM2008 read from cdn.proj.org; OpenStreetMap via the Humanitarian OpenStreetMap Team export",
         "note": "Stated in the repository’s README and CITATION.cff. The facilities file is a database derived from OpenStreetMap and offered under the ODbL."
       },
-      "description": "Published IPCC AR6 projections for eight Philippine tide gauges and 194 health facilities in coastal Manila: which gauge’s projection applies to each facility and how far it is, the rise there by 2100 under SSP2-4.5 with vertical land motion, 1,124 mm, and which facilities stand on ground below that projected level: 16 of 194, from DeltaDTM, EGM2008 and DTU25MSS, with no national datum. Not a flood model: its fourteen-note write-up opens with the vertical-datum diagram and says what the comparison leaves out.",
+      "description": "Published IPCC AR6 projections for eight Philippine tide gauges and 194 health facilities in coastal Manila: which gauge’s projection applies to each facility and how far it is, the rise there by 2100 under SSP2-4.5 with vertical land motion, 1,124 mm, and which facilities stand on ground below that projected level: 16 of 194, from DeltaDTM, EGM2008 and DTU25MSS, with no national datum. Then what each gauge’s record says about the AR6 baseline, and the ground below the 2100 level at Manila and Surigao, the two gauges whose records allow it. Not a flood model: its twenty-note write-up opens with the vertical-datum diagram and says what the comparison leaves out.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -813,6 +813,8 @@
       },
       "uses": [
         "apply_ruleset",
+        "clip_raster",
+        "contour_lines",
         "find_health_facilities",
         "map_output",
         "measure_distance",
@@ -828,18 +830,18 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "6a5c5ab96afeffc955e86376962c4d6e4f0730d5e4968f857c77501897b67131",
-          "bytes": 794034
+          "sha256": "373a143019774d120c99df9ea09d1dfc373dfcf3cee3d5093b6c551683ac8984",
+          "bytes": 46067
         },
         {
           "path": "manual.json",
-          "sha256": "f2a2561098bc014a89d3a081535668dd2bfd8e1d99263ee85eb25f09593a690f",
-          "bytes": 59074
+          "sha256": "1835426dcf240df8b6190f333b7a18e75aae887adb6ab3a2242dbf8f2379ecd0",
+          "bytes": 151158
         },
         {
           "path": "README.md",
-          "sha256": "0af04bf17c9bdfb86c3cae1ea8e87336cd9427aaea87f7db2551bc891dd36856",
-          "bytes": 12025
+          "sha256": "29f176c954b74f957b7c157e0e2481b7ec401d813a7be93c66d30cd3b596a5f2",
+          "bytes": 14535
         },
         {
           "path": "CITATION.cff",
@@ -853,8 +855,8 @@
         },
         {
           "path": "data/ar6-projection-sites.geojson",
-          "sha256": "4bd216a97030804b880877247d81316e1433570e2ba82945f9d1595f3cc0cd3a",
-          "bytes": 1760
+          "sha256": "4c091036e724f6a2eb3cd800fbb6f8125bf35efd226e9db5776bedafd4420475",
+          "bytes": 1796
         },
         {
           "path": "data/manila-study-area.geojson",
@@ -872,9 +874,29 @@
           "bytes": 2388
         },
         {
+          "path": "data/deltadtm-surigao.tif",
+          "sha256": "5e8ed8c9390ee1cb2b5d34d743e3328a24e085b8b217344577aec5759d1ee354",
+          "bytes": 812241
+        },
+        {
+          "path": "data/dtu25mss-surigao.tif",
+          "sha256": "0773482a12792a0888e110d00ad8b5b6dbc9f5176f2fe18586cd57f779e665b5",
+          "bytes": 5147
+        },
+        {
+          "path": "data/surigao-study-area.geojson",
+          "sha256": "93f9ff82c36b5ec6f456fc65d26e35dc60af87aa764821d3f41d62c37eaf58a1",
+          "bytes": 453
+        },
+        {
+          "path": "data/non-commercial/hospitals-doh-registry.csv",
+          "sha256": "402d500dfc74cc6154a4f57d125a3c70bf051b26d113e8a63a6f26b30ed59059",
+          "bytes": 17665
+        },
+        {
           "path": "docs/vertical-datums.svg",
-          "sha256": "155855dcbe128ffdba05c67e340135334e573205af6563002924f99e08fb4497",
-          "bytes": 7503
+          "sha256": "c29067cc155a9523d0a6322b2ad174632b509718752da34662ff4d31b632362e",
+          "bytes": 8378
         },
         {
           "path": "docs/41597_2024_Article_3091.pdf",
@@ -883,8 +905,8 @@
         },
         {
           "path": "scripts/make-manual.mjs",
-          "sha256": "9e5b982c269001b39c06902c479204b00d7ef4fbc0ee814dd6d0a65e9080e8b6",
-          "bytes": 32326
+          "sha256": "93ab09e4574aacc602d72735f9152b878fa8a702e13735112f895ad5e245a494",
+          "bytes": 55694
         },
         {
           "path": "scripts/make_grid_subsets.py",
@@ -892,7 +914,7 @@
           "bytes": 7743
         }
       ],
-      "workflowCount": 3,
+      "workflowCount": 5,
       "notYet": "Not a flood model: no tide, surge, defences or drainage, and the open terrain model is least certain at the coast (about 0.45 m). NAMRIA’s mean sea level period remains unstated; the third workflow does without it."
     },
     {
@@ -1366,14 +1388,14 @@
       "id": "urn:fieldwork:example:drc-street-networks",
       "title": "Street networks: three sources, and routes across a border",
       "repository": "https://github.com/digital-twin-ph/example-2026-drc-street-networks",
-      "commit": "d56025bae15a8c66ee50d5ec069d1aed6ae34b58",
+      "commit": "cf4df78d9f628a4b8ae5207b80cdc3a6a6a80258",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-drc-street-networks",
       "licence": {
         "data": "Street networks from OpenStreetMap (Geofabrik), Overture Maps transportation and Microsoft RoadDetections, all ODbL 1.0, so the project file is distributed under ODbL 1.0; hospitals from OpenStreetMap (ODbL 1.0) and Overture Maps Places (CDLA Permissive 2.0); boundaries from geoBoundaries (ODbL 1.0 and CC BY 3.0 IGO).; Lake Albert’s two ports from the African Transport Systems Database (CC BY 4.0), their country corrected. The repository’s own files are CC0-1.0.",
         "source": "Geofabrik extracts of the DRC and South Sudan dated 2026-12-04 and of Uganda dated 2026-12-05; Overture Maps 2026-11-18.0; Microsoft RoadDetections, Middle Africa; geoBoundaries.",
         "note": "Each input’s size and digest is in provenance.json."
       },
-      "description": "Which streets reach Bunia’s and Goma’s general hospitals on foot, from Geofabrik, Overture and Microsoft side by side; and how far, and how long at 40 km an hour, from Bunia to Goma and from Juba across the border to Bunia, by road. Across Lake Albert: Bunia by road to Port de Kasenyi and by boat to Ntoroko, and the two journeys that carried Ebola into Uganda in 2026, each leg along the roads or in a straight line. Over water: the Wanseko–Panyimur ferry and the Albert Nile from Pakwach to Nimule, along their mapped lines; and the landings across the lake that no dataset holds.",
+      "description": "Which streets reach Bunia’s and Goma’s general hospitals on foot, from Geofabrik, Overture and Microsoft side by side; and how far, and how long at 40 km an hour, from Bunia to Goma and from Juba across the border to Bunia, by road. Across Lake Albert: Bunia by road to Port de Kasenyi and by boat to Ntoroko, and the two journeys that carried Ebola into Uganda in 2026, each leg along the roads or in a straight line, told as a story map. Over water: the Wanseko–Panyimur ferry and the Albert Nile from Pakwach to Nimule, along their mapped lines; and the landings across the lake that no dataset holds.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -1394,8 +1416,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "9746667ec667551e6a4be45cde0847a16a19790cfd1f85accb88dd291ae89b5c",
-          "bytes": 46278483
+          "sha256": "435a462562e48d671281fec3cbd9437fb6a4a2a36b43d1c25afec22f45290de1",
+          "bytes": 44911464
         },
         {
           "path": "provenance.json",
@@ -1404,8 +1426,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "f57835a076f28a15ce2c07092c7e38f0738cbfc181f9ad41441c539592f4a5f3",
-          "bytes": 10492
+          "sha256": "538c0cffee7ba993bd38fe84845253c17bc2751e4830cfd5ca559f3491378c7b",
+          "bytes": 11467
         },
         {
           "path": "NOTICE.txt",

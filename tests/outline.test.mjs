@@ -18,7 +18,7 @@ const notes=[
 ];
 
 test('every target can be named, and a project keeps only targets that exist, each once',()=>{
-  assert.deepEqual(TARGETS.map(t=>t.id),['publication','sitrep-who','sitrep-ocha','surveillance-ecdc','surveillance-mmwr','mmwr-report','gallery']);
+  assert.deepEqual(TARGETS.map(t=>t.id),['publication','sitrep-who','sitrep-ocha','surveillance-ecdc','surveillance-mmwr','mmwr-report','gallery','story-map']);
   const raw={schema:'fieldwork/project/2',id:'p',name:'P',subject:'S',workflows:[],targets:['publication','poster','sitrep-who','publication',7]};
   assert.deepEqual(validateProject(raw).targets,['publication','sitrep-who']);
   assert.equal(validateProject({...raw,targets:['poster']}).targets,undefined,'none known: not chosen yet');

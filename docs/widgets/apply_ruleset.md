@@ -1,6 +1,6 @@
 # Apply ruleset
 
-_Created 2026-11-08 · Updated 2026-12-08_
+_Created 2026-11-08 · Updated 2026-12-11_
 
 **Rules over records.** Each rule says *if* some conditions hold *then* a record gets a category, such as a band, or a
 new value computed from its columns. The rules are written in the step's dialog, or read from a published ruleset.
@@ -399,6 +399,15 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 
 ## History
+
+### 2026-12-10 · A column's unit carried from its table (0.22.2)
+
+**Fixed:** a number column whose table states its unit now arrives in **Column, Kind, Unit** with that unit filled
+in. In the sea-level example, the years brought beside each other by Relate are in millimetres; the rules refused
+them as numbers stating no unit, and the unit had to be typed once per column.
+
+**Fixed, 2026-12-11 (PR #42's review):** a unit declared on one of the table's columns, as Query tables with SQL gives
+its columns of numbers, is filled in too; and a column named `constructor` no longer stops the dialog.
 
 ### 2026-12-08 · Read numbers written as text, from the warning (0.22.1)
 

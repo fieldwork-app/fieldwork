@@ -5,14 +5,15 @@ import type {Receipt} from './results.js';
 import type {WorkflowNode} from './types.js';
 import type {Work} from './literature-search.js';
 import {CRITERION_NAMES,STAGE_NAMES,classesInForce,inForce,worksOf} from './appraise-works.js';
+import {flowTable} from './prisma-flow.js';
 
 const n=(x:number)=>x.toLocaleString('en');
 
 /** THE MARTS: one fixed shape each, read by the table steps that exist (experiment 232, 2026-11-30). */
-export type Mart='authors'|'countries'|'journal-year'|'decisions'|'classes';
+export type Mart='authors'|'countries'|'journal-year'|'decisions'|'classes'|'flow';
 export const MART_NAMES:Record<Mart,string>={authors:'One row per author of a work',countries:'One row per country of a work',
   'journal-year':'Works by venue and year',decisions:'Every decision, with who and when',
-  classes:'One row per class of a work'};
+  classes:'One row per class of a work',flow:'The PRISMA 2020 flow'};
 
 export function martTable(node:WorkflowNode<'appraised_works_table'>,input:DataTable,runId:string,sourceNodeId:string):{value:DataTable;receipt:Receipt}{
   const mart=node.params.mart;
@@ -78,6 +79,15 @@ export function martTable(node:WorkflowNode<'appraised_works_table'>,input:DataT
         venue_type:{label:'Venue type',origin:'practitioner',confirmed:false,description:'The type of the venue as its source stated it: journal, repository…. Empty where it stated none.'},
         work_type:{label:'Work type',origin:'practitioner',confirmed:false,description:'The type of the work as its source stated it: article, preprint…. Empty where it stated none.'},
         works:{label:'Works',unit:'works',origin:'practitioner',confirmed:false,description:'The works of these types in this venue that year.'}}};
+  }else if(mart==='flow'){
+    // EVERY WORK APPRAISED, not only those given on: with Give the included works only, the rows are the included, and a
+    // flow drawn from them would have nothing excluded. The works Appraise works appraised are all of them, a table of works
+    // from anywhere; the search's works only where an older run carried no such list.
+    const all=input.literature?.appraised??input.literature?.works?.map(w=>w.key)??order;
+    const made=flowTable(input.literature?.decisions??[],all,input.literature?.identification);
+    table=made.table;lines.push(made.sentence);
+    const box=(name:string)=>made.table.rows.filter(r=>r.key.box===name&&!r.key.reason).reduce((s,r)=>s+Number(r.value),0);
+    counted.push(['fw:workCount',all.length],['fw:includedReportCount',box('Reports of included studies')]);
   }else if(mart==='classes'){
     // A ROW IS A CLASS OF A WORK (2026-12-04): a work in two classes is two rows, so counted by class each class's count
     // is its works.
@@ -101,8 +111,8 @@ export function martTable(node:WorkflowNode<'appraised_works_table'>,input:DataT
     table={kind:'data-table',keys:['work','stage','decision','criteria','words','by','by_id','at','in_force'],valueField:'n',rows,
       rowCount:rows.length,missingValueCount:rows.length,record:{one:'decision',many:'decisions'}};
   }
-  if(missing&&mart!=='journal-year'&&mart!=='decisions'&&mart!=='classes')counted.push(['fw:worksNotCarriedCount',missing]);
-  if(missing&&mart!=='journal-year'&&mart!=='decisions'&&mart!=='classes')lines.push(`${n(missing)} works were not carried whole from the search, so are in no row: `
+  if(missing&&!['journal-year','decisions','classes','flow'].includes(mart))counted.push(['fw:worksNotCarriedCount',missing]);
+  if(missing&&!['journal-year','decisions','classes','flow'].includes(mart))lines.push(`${n(missing)} works were not carried whole from the search, so are in no row: `
     +'a work added another way has only the columns of its table.');
   const facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n`
     +`<urn:fieldwork:run:${runId}:${node.id}> a prov:Entity; prov:wasDerivedFrom <urn:fieldwork:run:${runId}:${sourceNodeId}>; `

@@ -66,12 +66,16 @@
    ]
   },
   "apply_ruleset": {
-   "version": "0.22.1",
-   "released": "2026-12-08",
+   "version": "0.22.2",
+   "released": "2026-12-10",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Where a run could not read numbers written as text, the step's warning offers to read them as numbers on the step the records come from: the same declared repair as Data quality (experiment 117). The file is not changed, and Undo takes it back."
+     "kind": "fixed",
+     "description": "A number column whose table states its unit is offered to the rules with that unit, so it is not typed again. A column brought by Relate in millimetres was refused as a number that states no unit."
+    },
+    {
+     "kind": "fixed",
+     "description": "A unit declared on a column of the table, as Query tables with SQL's result with several columns of numbers declares them, is carried to the rules too; and a column named constructor or toString no longer stops the dialog (PR #42 review)."
     }
    ],
    "breaking": false,
@@ -155,12 +159,16 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.31.0",
-   "released": "2026-12-09",
+   "version": "0.32.0",
+   "released": "2026-12-10",
    "changes": [
     {
      "kind": "added",
-     "description": "A population pyramid can be drawn once per value of a further column, side by side on the same bands and scale, and on a percent scale: each bar a percent of its own pyramid's people, both sides together. A wide file's two columns, such as male and female, can be the two sides."
+     "description": "A PRISMA 2020 flow diagram, drawn from a table naming each box by its route, stage, box and reason, as Appraisal summaries gives it. Draw offers it where the table has those columns."
+    },
+    {
+     "kind": "fixed",
+     "description": "The PRISMA 2020 flow diagram draws its source or method note under it, where Configure… had offered it and it was never drawn; a flow table with no route draws a whole diagram; with four sources searched, the arrow to the duplicates box meets it. A flow with no route wraps its note to the diagram's width (second review)."
     }
    ],
    "breaking": false,
@@ -197,12 +205,20 @@
    "migrationFrom": []
   },
   "clip_raster": {
-   "version": "1.3.0",
-   "released": "2026-11-20",
+   "version": "1.4.1",
+   "released": "2026-12-10",
    "changes": [
     {
-     "kind": "minor",
-     "description": "The receipt names the boundary by its GeoJSON's SHA-256 instead of writing it out. The Inspector, the dialog and its sentence move out of app.ts."
+     "kind": "fixed",
+     "description": "Connecting a different study area copies that area's boundary as the cutline. The first one connected was kept, and a clip of Surigao's ground with Manila's box stopped: the study area and the raster do not overlap."
+    },
+    {
+     "kind": "fixed",
+     "description": "A key column the table declares numeric, such as a level the rules computed, is offered as the column holding the level."
+    },
+    {
+     "kind": "fixed",
+     "description": "A table connected to levels is read whether or not Configure… was applied, as its sentence says. One record holding two columns of numbers counts as one row, not two. A clip of a clip below a level no longer carries the first clip's level. The Inspector reads the level without the sentence's full stop (\"below 15 kept\", not \"below 15. kept\")."
     }
    ],
    "breaking": false,
@@ -370,12 +386,12 @@
    "migrationFrom": []
   },
   "group_table": {
-   "version": "0.12.0",
-   "released": "2026-12-09",
+   "version": "0.12.1",
+   "released": "2026-12-10",
    "changes": [
     {
-     "kind": "added",
-     "description": "The Inspector shows, read only, the SQL query that makes the step's table in SQLite from its input, for a sum, count, mean, minimum or maximum by groups. Shares, each row beside its group, a wide file totalled by its columns, a column read in its unit and the median are said as not shown yet."
+     "kind": "fixed",
+     "description": "As SQL shows a median as MEDIAN, which the SQLite build Fieldwork ships has, where it had said SQLite has none."
     }
    ],
    "breaking": false,
@@ -418,16 +434,16 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.58.0",
-   "released": "2026-12-09",
+   "version": "0.63.0",
+   "released": "2026-12-11",
    "changes": [
     {
      "kind": "added",
-     "description": "Draws contour lines (experiment 250): brown, thin, the major lines thicker, each major line labelled with its height at its middle, turned along it, 14 px on a white halo; a label that would overlap another is left out. On the interactive map the labels are placed again as the map moves. The key names the interval: \"Contour lines every 20 m, thicker every 100 m\"."
+     "description": "A Story map part in Configure…, while the project writes towards a story map: the column that orders the legs, the one that says how each was travelled, an icon for each way of travelling, and a table of the legs by name, each with Reverse to play it from its end. It replaces the separate Configure… in the story map (experiment 253)."
     },
     {
      "kind": "fixed",
-     "description": "Every line layer is in the key, as a line in its colour, with an arrowhead only where the lines mark their direction. Before, a map's line layers were keyed only over a street network: contours or a route over a study area, polygons or a raster had no entry, and a key line always carried an arrowhead."
+     "description": "Centre the inset on the study area finds the centre of an area whose parts a source wound opposite ways, or whose hole is wound as its outer ring. A raster drawn as hillshade alone is no longer said, in the step's facts, to be drawn in classes. From PR #42's review: the way of travelling chosen before the order column is kept in Configure…; a new order column clears each chapter's chosen legs, which were the old column's values. On a map of polygons, an inset picked on the map or centred on the study area is measured against the polygons drawn, not the study area alone; each inset frame is as tall as its drawing, without a key band it does not draw; a locator's enlarged part is grounded on the ground its drawing covers, not the whole layer. An interactive Moran map's curve no longer stays under the next map shown (second review)."
     }
    ],
    "breaking": false,
@@ -476,16 +492,16 @@
    "migrationFrom": []
   },
   "measure_distance": {
-   "version": "0.11.0",
-   "released": "2026-12-05",
+   "version": "0.12.0",
+   "released": "2026-12-10",
    "changes": [
     {
      "kind": "added",
-     "description": "Which candidate: the nearest, or the one each point names, a column of the points matched to a column of the candidates, in a straight line and along the streets. A point naming none, or a name no candidate carries, has no distance and says why; a point naming several is measured to the nearer of them, and the method counts it."
+     "description": "Each line carries its point’s attributes as point_<attribute>, the names its table gives them, so a Map or a story map can order the lines and say what each is from the lines alone. What a line says of itself, its name, point_id, nearest_id and distance, is never overwritten."
     },
     {
      "kind": "fixed",
-     "description": "The table of distances is keyed by point_id, one row for each point, so Table shows its columns as they are. Its header had read the table as a wide one and named a column after a value."
+     "description": "Within one run, work on a street network is kept while the run turns to another network and back, as the DRC example's three street sources do; it was done again each time."
     }
    ],
    "breaking": false,
@@ -687,12 +703,16 @@
    "migrationFrom": []
   },
   "relate_table": {
-   "version": "0.18.2",
-   "released": "2026-12-09",
+   "version": "0.20.0",
+   "released": "2026-12-10",
    "changes": [
     {
+     "kind": "added",
+     "description": "The Inspector shows, read only, the SQL query that makes the step's table in SQLite from its two inputs: a JOIN on the keys folded as the step folds them, with the unmatched rows dropped, kept under a name or kept empty, and one row per match where asked. Shown only where SQLite folds every key as the step does; a date within a period and names allowing for spelling are said to have no query yet."
+    },
+    {
      "kind": "fixed",
-     "description": "Before a run, Bring across offers the columns of a wide file that reach the second port, read from the file's settings through the steps between, not the names given to its columns once read (variable, value)."
+     "description": "Bringing more columns from a key whose only rows in the second table have an empty value no longer stops the run with an error; the row brings its other columns beside the empty cell. The receipt says rows kept with the value empty as such, where it said kept as \"undefined\". As SQL groups by the value brought, not its new name, where a name the second table has a column of read that column; and a kept category that looks like a number on a column of text, such as 007, is written as text (PR #42 review)."
     }
    ],
    "breaking": false,
@@ -712,32 +732,28 @@
    "migrationFrom": []
   },
   "sample_raster": {
-   "version": "0.12.0",
-   "released": "2026-12-09",
+   "version": "0.12.1",
+   "released": "2026-12-10",
    "changes": [
     {
      "kind": "added",
-     "description": "Several rasters read at points, each its own port, in order: a point takes its value from the first raster that holds one there; where none does, it is a no-data point if one covers it and outside if none does (2026-12-09: the sea-level example's eight tide gauges' cities, each with its own ground grid). The method says how many points each raster gave. Over areas, one raster is totalled as before; with several connected the step says so and stops."
+     "description": "Add another raster, in the Inspector: a raster chosen there is read beside those held, as a drop on the canvas adds one. Choosing on the raster's own list still replaces it."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "append_rows": {
-   "version": "0.8.0",
-   "released": "2026-12-09",
+   "version": "0.9.0",
+   "released": "2026-12-10",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Two wide files stacked gave a long table, and every step after read it as one: the stack now stays wide, one record per row of each file (the table widgets audit, 2026-12-08)."
-    },
-    {
-     "kind": "changed",
-     "description": "The Columns grid lists each file's own columns, its columns of numbers among them, and never the column the melt makes; a column of numbers can be stacked under another table's name for it. A new key numbers each record once, not each of its values."
+     "kind": "added",
+     "description": "The Inspector shows, read only, the SQL query that makes the step's table in SQLite from its inputs: UNION ALL, each table's columns lined up as the step lines them up, empty where a table has not got one, with the source column and the new key."
     },
     {
      "kind": "fixed",
-     "description": "Two wide files with the same keys and different columns were read back as one record: a record of one file lacking a column took the next file's as its own. Each record now has every column of the stack, a blank where its file had none (a second review of PR #39)."
+     "description": "As SQL no longer keeps a column under its own name as well as the name it is stacked under, where another table has a column of its old name (PR #42 review)."
     }
    ],
    "breaking": false,
@@ -878,16 +894,16 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.28.1",
-   "released": "2026-12-08",
+   "version": "0.29.0",
+   "released": "2026-12-10",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The button that opens a long list of key columns reads Include these columns…, not Choose key columns…: \"key\" read as a primary or secondary key."
+     "kind": "added",
+     "description": "A tide gauge's record from PSMSL, read under Your file: one station's annual or monthly .rlrdata, several stations' files chosen together, or the whole set (rlr_annual.zip, rlr_monthly.zip), as a table of one row per station and year or month, the file's flags kept as written and a year with no value kept as an empty row (the practitioner, 2026-12-10: \"let's build the tide gauge data reader so we can download them as tables\", and \"No years in a tide gauge is itself a finding\"). PSMSL lets no web page read its files, and states no terms for copies, so the file is the practitioner's download. The Tide gauges tab says where the records are."
     },
     {
      "kind": "fixed",
-     "description": "An Excel cell showing a time of day or a duration is read as a time, 04:30 or 26:30, not as a date in 1899; a formatted empty cell far below a table no longer stops the read, and one far to its right adds no empty columns (found by the review of 0.221). A short unit ending in s, such as ms, is no longer read as m."
+     "description": "A PSMSL monthly line with its days-missing field blank reads that cell as empty, not 0. Several stations' files chosen together are refused, naming the file, where one is not named by its station's number, such as a second download's 145 (1).rlrdata, which was taken and then skipped, unsaid (PR #42 review)."
     }
    ],
    "breaking": false,
@@ -1133,16 +1149,12 @@
    "migrationFrom": []
   },
   "find_literature_for_terms": {
-   "version": "0.7.0",
-   "released": "2026-12-08",
+   "version": "0.8.0",
+   "released": "2026-12-10",
    "changes": [
     {
-     "kind": "added",
-     "description": "Column holding the MeSH heading: each concept's MeSH headings searched beside its free-text terms, as [mh] in PubMed and PubMed Central and as KW: in Europe PMC; OpenAlex, Google Scholar and the hand-searched sources are told they get the free text only. A concept with a heading and no free-text term is refused, since OpenAlex and works not yet indexed would lose it."
-    },
-    {
-     "kind": "fixed",
-     "description": "A concept with no term and no MeSH heading is no longer said to have a MeSH heading."
+     "kind": "changed",
+     "description": "Its table carries what PRISMA 2020's first boxes count: what each source sent, the works left once duplicates by DOI were counted once, and the works added by hand, so Appraisal summaries can draw the flow from the search."
     }
    ],
    "breaking": false,
@@ -1161,24 +1173,32 @@
    "migrationFrom": []
   },
   "appraise_works": {
-   "version": "0.6.0",
-   "released": "2026-12-05",
+   "version": "0.7.0",
+   "released": "2026-12-10",
    "changes": [
     {
-     "kind": "added",
-     "description": "A paper's full text shows its tables and figures, each a part of its own after the section that holds it: its label and caption title, its caption and notes as paragraphs a passage can be kept from, and a table's cells as rows. A figure's image is not fetched; a link opens the article at Europe PMC. A paragraph holding a table no longer takes the table's cells into its words."
+     "kind": "changed",
+     "description": "The dialog shows the flow so far in PRISMA 2020's words: each stage and what left it, with reports sought and not retrieved, which the one sentence before left out."
+    },
+    {
+     "kind": "fixed",
+     "description": "The decisions travel with any table of works, not only one from Find literature, so Appraisal summaries' flow counts them; and it counts every work appraised, not only those Give the included works only passes on."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "appraised_works_table": {
-   "version": "0.3.0",
-   "released": "2026-12-05",
+   "version": "0.4.0",
+   "released": "2026-12-10",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Works by venue and year: one table with the venue type and work type as its first keys, so journals, preprint servers, repositories and works naming no venue add up to the works."
+     "kind": "added",
+     "description": "The PRISMA 2020 flow: one row per box of the flow diagram, from the records each source sent to the reports included, with works added by hand counted under other methods. It counts every work appraised, even where Appraise works gives the included only."
+    },
+    {
+     "kind": "fixed",
+     "description": "The PRISMA 2020 flow counts the works Appraise works appraised: from any table of works, and after Select rows, not the whole search."
     }
    ],
    "breaking": false,
@@ -1249,28 +1269,48 @@
    "migrationFrom": []
   },
   "spatial_autocorrelation": {
-   "version": "0.2.0",
-   "released": "2026-12-09",
+   "version": "0.3.0",
+   "released": "2026-12-10",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Each label is drawn in its own colour, in the order the key lists them: high among high red, low among low blue, high among low light orange, low among high light blue, not distinguishable from chance pale grey, an area left out white."
+     "kind": "added",
+     "description": "The layer it hands on carries Moran’s I, its z, its p and the number of shuffles, so a Map draws Moran’s I against chance under it: a bell curve of z with the bands at ±1.65, ±1.96 and ±2.58 and the run’s z marked. The curve is a normal approximation of the shuffles; p is counted from the shuffles and said beside it."
+    },
+    {
+     "kind": "fixed",
+     "description": "Under the map, a z not computed, or a run with no shuffles, is said as not computed, not as \"not distinguishable from chance\". A z of -1.96 and of 1.96 now fall in bands of the same strength, as do ±1.65 and ±2.58."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "contour_lines": {
-   "version": "0.2.0",
-   "released": "2026-12-09",
+   "version": "0.4.0",
+   "released": "2026-12-10",
    "changes": [
     {
      "kind": "added",
-     "description": "Several rasters, each its own port, traced at the same levels: the interval's levels taken over the range all of them hold (2026-12-09: the sea-level example's eight tide gauges' cities, eight ground grids). A raster dropped on the canvas where one is held is added, not swapped in."
+     "description": "Bands below each level, in Configure…: with a step set, the area below each level is given again for every step deeper, each band carrying its depth below the level and named for it. Map shades the bands in blues, darker for deeper, keyed by depth. The step's area counts the ground below each level once."
     },
     {
+     "kind": "fixed",
+     "description": "A band step of 0, below 0 or not a number gives one area per level, as with no step, where it looped without end; Configure… refuses an infinite step. A step finer than a millionth keeps its bands' depths apart. Rings of the area below are wound as RFC 7946 asks: the outer ring anticlockwise, a hole clockwise."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "query_tables": {
+   "version": "0.1.0",
+   "released": "2026-12-10",
+   "changes": [
+    {
      "kind": "added",
-     "description": "Levels from a table: a table connected to levels and one of its columns chosen in Configure…, each distinct number in it a level, so a level a step before computes moves the line (the practitioner, 2026-12-09: the sea level's contour from the workflow, not typed)."
+     "description": "Added (experiment 248). Runs one SQL query over the tables connected to it, in the SQLite the app already ships, and gives the result as a table. Each table is loaded as a file view, one row per record with the file's columns. A query that would change anything is refused before it runs. The result's number columns keep the units the inputs agree on, or take one the practitioner types. A form in Configure… writes the query clause by clause (from, join, keep rows, group, columns, keep groups, order), closing SQLite's silent pitfalls; a query changed by hand is kept until the form's is asked for."
+    },
+    {
+     "kind": "fixed",
+     "description": "A query that writes is refused even when it touches no row: the database is read-only once the tables are in, where a WITH … DELETE that matched nothing ran and gave a table of no columns. A table of keys, with no column of numbers, is read with its own columns only, where a column named \"\" was added. The tables are copied in one transaction. In the form, Order by names a joined column's table, where SQLite refused the bare name as ambiguous, and puts an empty text cell last as it says; Keep groups where stays shown while it holds a condition that blocks Apply; a divisor set back to none is forgotten; a column of text chosen as it is is not kept for a sum; Replace the query with the form's says why when the form cannot write one; and a ninth table or more is named, not \"undefined\" (PR #42 review)."
     }
    ],
    "breaking": false,

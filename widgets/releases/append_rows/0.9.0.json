@@ -1,0 +1,77 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:append_rows",
+ "nodeType": "append_rows",
+ "version": "0.9.0",
+ "title": "Append rows",
+ "released": "2026-12-10",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['append_rows']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": []
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "records",
+    "type": "table"
+   },
+   {
+    "name": "records_2",
+    "type": "table"
+   }
+  ],
+  "output": "table",
+  "optionalInputs": [],
+  "note": "Two tables in, one out: the rows of the second under the first, columns lined up by name. Both must have the same value column and unit; a key column only one has is empty on the other's rows."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No ontology mapping yet. The receipt names how many rows came from each table and every column only one of them has.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/append-rows.ts",
+   "src/append-ui.ts",
+   "src/column-matches.ts",
+   "src/core.ts",
+   "src/figure-words.ts",
+   "src/inspector-kit.ts",
+   "src/reference-period.ts",
+   "src/table-walkthrough.ts",
+   "src/table-walkthroughs.ts",
+   "src/sql-equivalent.ts"
+  ],
+  "definition": "src/append-rows.ts"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "The Inspector shows, read only, the SQL query that makes the step's table in SQLite from its inputs: UNION ALL, each table's columns lined up as the step lines them up, empty where a table has not got one, with the source column and the new key."
+  },
+  {
+   "kind": "fixed",
+   "description": "As SQL no longer keeps a column under its own name as well as the name it is stacked under, where another table has a column of its old name (PR #42 review)."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Unit tested on columns both, one and neither table hold, different value columns and units, and a source column that clashes. The Salmonella example uses it to stack 32 cases on 81 matched panel controls. Nothing here establishes that two tables are fit to be stacked. 0.2.1: tests/append-rows.test.mjs; tests/population-example-opens.browser.mjs; Chromium. 0.2.2: tests/salmonella-from-scratch.browser.mjs (the matched panel controls appended through the dialog, the sentence naming both labels); Chromium. 0.3.0: tests/table-walkthroughs.test.mjs holds the walkthrough to this step's own function under every choice it follows; tests/table-walkthroughs.browser.mjs opens it from Configure…, Chromium and WebKit. 0.5.1: tests/append-rows.test.mjs, one column under two names; the population example run end to end for Botswana in Chromium, 2026-11-23.\n\nTHE YEARS (experiment 230, 2026-11-24). Unit tested: all-silent says nothing; one year counted one way says nothing; a 2025 model under a 2022 census says three years apart and names both; three tables report 41 and not 3; the same year counted two ways is two periods; a silent table among stated ones is named; and the stacked table carries one period per source, labelled as the source column labels each row. 0.7.0: tests/append-rows.test.mjs (stacked under a chosen name; refused while the names differ; refused on a unit difference and on a name already a column). 0.7.2: tests/run-and-view-in-result.browser.mjs failed before the change (inspector-5); Chromium, 2026-12-04. 0.9.0: 2026-12-10: tests/sql-equivalent.test.mjs runs each query shown in SQLite (sql.js 1.14.1) on the step's inputs and compares the rows with the step's own; mutation-checked by leaving the stacked order unset, which it caught. tests/inspector-shows-the-sql.browser.mjs; Chromium. NOT established: WebKit, which CI runs. PR #42 review, tests/sql-equivalent.test.mjs: a column stacked under another name is not also kept under its own."
+ }
+}

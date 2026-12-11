@@ -9,7 +9,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
  *  `relateTable` makes from the same rows; and where the steps say the step stops, it does. */
 const every=[];
 for(const normalisation of ['fuzzy','exact'])for(const several of [true,false])
-  for(const [decision,label] of [['drop',''],['keep','Not known'],['','']])
+  for(const [decision,label] of [['drop',''],['keep','Not known'],['empty',''],['','']])
     every.push({normalisation,spelling:false,several,decision,label});
 
 test('what the walkthrough says lands in the result is what Relate makes, under every choice',()=>{

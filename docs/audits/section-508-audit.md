@@ -1,6 +1,6 @@
 # Section 508 audit
 
-_Created 2026-11-16 · Updated 2026-11-17_
+_Created 2026-11-16 · Updated 2026-12-11_
 
 **Status:** in progress. The automated floor measured, widened to every widget's Inspector and its dialogs, and in the gate, with no violation left, 2026-11-16; the canvas operable by keyboard; the other checks by hand not begun. An audit, not an experiment (the
 practitioner, 2026-11-16: *"It should not be an experiment but an audit"*): it checks the application against a
@@ -36,6 +36,9 @@ Does Fieldwork conform, where does it not, and what would it take?
 | Dialogs and tabs | 2.4.3 Focus order; 4.1.2 Name, role, value | Many dialogs, some built by hand; focus on open and close is unchecked across them |
 | The PDFs of a product | Section 508's rule for documents | Printed by the browser; whether the PDF is tagged depends on the browser |
 | Status messages (toasts, results said under a button) | 4.1.3 Status messages is WCAG 2.1, not 2.0, so outside 508's floor; checked anyway | Spoken or not depends on live regions |
+
+**The story map** is audited on its own, by this method: [story-map-wcag-audit.md](story-map-wcag-audit.md)
+(2026-12-11).
 
 ## The method
 

@@ -1,0 +1,80 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:measure_distance",
+ "version": "0.12.0",
+ "nodeType": "measure_distance",
+ "title": "Measure distance",
+ "released": "2026-12-10",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['measure_distance']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "shaclShapes": [],
+  "validationStatus": "application-only"
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "points",
+    "type": "points"
+   },
+   {
+    "name": "candidates",
+    "type": "points"
+   },
+   {
+    "name": "network",
+    "type": "network"
+   }
+  ],
+  "output": "distances",
+  "dynamicInputs": null
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "Dedicated semantic contract is not yet registered; do not infer one from the widget title.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/core.ts",
+   "src/app.ts",
+   "src/distance-ui.ts",
+   "src/spatial-walkthroughs.ts",
+   "src/street-routes.ts",
+   "src/network-search.ts",
+   "src/run-spatial.ts",
+   "kernel/src/network.rs",
+   "src/catchments.ts",
+   "src/network-measures.ts",
+   "src/nearest-neighbour.ts"
+  ],
+  "definition": "src/core.ts#TYPES"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "Each line carries its point’s attributes as point_<attribute>, the names its table gives them, so a Map or a story map can order the lines and say what each is from the lines alone. What a line says of itself, its name, point_id, nearest_id and distance, is never overwritten."
+  },
+  {
+   "kind": "fixed",
+   "description": "Within one run, work on a street network is kept while the run turns to another network and back, as the DRC example's three street sources do; it was done again each time."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "PR #42 REVIEW (2026-12-11). tests/a-network-is-prepared-once.test.mjs: two keyed networks asked about in turn, each worked once (seen failing: four). NOT measured: the DRC example's run time after the change.\n\nRepository regression coverage exists; this release entry does not certify a widget independently. 0.6.0: tests/distances-as-table.test.mjs checks the table and that a table port takes a distances result; tests/sea-level-from-scratch.browser.mjs builds both sea-level workflows on it (Chromium).\n\nTHE PREVIEW (2026-11-25). Browser tested on Chromium: tests/measure-distance-preview.browser.mjs drives four candidates to two and then to none, and asserts that every point then reports no distance. NOT established: that the preview's distances equal the run's to the last digit, which would need a test holding both. 0.7.1: the Chromium gate, 2026-11-26, with the browser tests that open its Inspector and Configure…; nothing it shows or does was meant to change. NOT established: WebKit, which CI runs.\n\nTHE PREVIEW DRAWS (2026-11-28). tests/measure-distance-preview.browser.mjs: three lines, four candidates strong, then two strong and two faint under a condition, then no line where none is eligible; Chromium, 2026-11-28, failing on the code before. NOT established: WebKit, which CI runs.\n\nALONG THE STREETS (0.9.0, 2026-12-04). tests/a-route-follows-the-streets.test.mjs: the three legs and their sum, the route through the junctions, the nearest by street rather than straight line, an unreached point, a route across two UTM zones, the table columns and the line layer; failing before the code. kernel/src/network.rs each_node_reached_names_the_node_it_was_reached_from. Juba to Bunia over two joined Geofabrik extracts in Chromium. NOT established: WebKit, which CI runs; agreement with OSMnx shortest_path on a shared graph, which a lab check would show. 0.10.0: tests/a-site-joins-the-largest-part.test.mjs (the hospital beside a stub reaches the ward along the street), failed first; Chromium, 2026-12-05.\n\nWHICH CANDIDATE (0.11.0, 2026-12-05). tests/the-candidate-each-point-names.test.mjs: each point to the candidate it names in a straight line and along the streets, a point naming none or a missing name with no distance and a reason, two named and the nearer counted; failing before the code. tests/the-candidate-each-point-names.browser.mjs: landings to markets in Chromium. NOT established: WebKit, which CI runs. The key: tests/a-distances-table-keeps-its-columns.test.mjs (2), failed first; Chromium, 2026-12-06.\n\nTHE POINT’S ATTRIBUTES ON ITS LINE (0.12.0, 2026-12-10). tests/a-route-follows-the-streets.test.mjs: a route along the streets and a straight line each carry point_pair, point_by and a number as point_km, and keep their own name and point_id; failing before the code. tests/a-story-map.browser.mjs orders the DRC example’s legs by point_pair (Chromium). NOT established: WebKit, which CI runs."
+ }
+}

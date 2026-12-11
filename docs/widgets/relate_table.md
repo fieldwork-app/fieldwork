@@ -1,6 +1,6 @@
 # Relate a column from another table
 
-_Created 2026-10-26 · Updated 2026-12-09_
+_Created 2026-10-26 · Updated 2026-12-11_
 
 **A join, narrowly.** It takes two tables that name the same subjects, and brings a *category* from the
 second one onto the rows of the first.
@@ -115,7 +115,7 @@ alone.
 ### The rows that did not match
 
 Where any key of the first table has no row in the second, **the step will not run until you say
-what to do**, under **Decisions** in the dialog. Neither choice is ticked to begin with: the two
+what to do**, under **Decisions** in the dialog. No choice is ticked to begin with: the
 answers give different totals and the result cannot be read for which one you got, so nothing here
 chooses for you.
 
@@ -123,6 +123,7 @@ chooses for you.
 | --- | --- |
 | **Drop them** | only the matched rows, and the totals the shares describe |
 | **Keep them under a category I name** | every row, and the totals of the whole first table |
+| **Keep them with the value left empty** | every row, the brought cell empty; a column of numbers stays numbers |
 
 Keeping needs a name, and it has to be yours — nothing here will invent a stratum the data never
 measured, and a name already used by the second table is refused so that unmeasured rows cannot
@@ -144,6 +145,14 @@ column — and a key column lands on every row, which is why **the row count doe
 
 Bringing *numbers* across would mean adding rows instead, and that is a different operation with a
 different way of going wrong: two tables can disagree about the same measure. It is not built.
+
+## As SQL
+
+After a run, the Inspector's **As SQL** shows the query that makes this step's table in SQLite from its two inputs, each
+named by its step: a `JOIN` on the keys, compared as this step compares them. Rows with no match are dropped by a `JOIN`,
+or kept by a `LEFT JOIN` under the name you gave or with the column empty. Nothing runs it. SQLite's `LOWER` changes A
+to Z only, so where a key holds another capital letter, such as É, or a tab, the Inspector says no query is shown. A
+date within a period and names allowing for spelling have no query yet.
 
 ## A date within a period, and a lag
 
@@ -226,6 +235,25 @@ see the city's NO₂?*, which matches satellite and ground readings on `site` an
 brings the ground reading, the second table's value, across.
 
 ## History
+
+### 2026-12-10 · The SQL it amounts to (0.20.0)
+
+The Inspector shows, read only, the SQL query that makes the step's table from its two inputs (experiment 248).
+
+**Fixed, 2026-12-11 (PR #42's review):** bringing more columns from a key whose only rows have an empty value no
+longer stops the run; the receipt says rows kept with the value empty as such; and **As SQL** is right where the column
+is brought under a name the second table already has, or kept under a category that looks like a number.
+
+### 2026-12-10 · An empty value is a row; keep unmatched rows with the value left empty (0.19.0)
+
+**Fixed:** a row of the second table whose value is empty was counted as no row, and the join asked for a decision
+about a key the second table holds. It is now matched, and brings an empty cell.
+
+**Added:** a third choice under Decisions, **Keep them with the value left empty**. Every row stays and the brought
+cell is empty. A column of numbers stays a column of numbers, so a rule after the join can still use it.
+
+**Fixed:** a column the second table declares a number, other than its value, is brought as a number with its unit.
+A shift the rules worked out in millimetres arrived as text.
 
 ### 2026-12-09 · A wide file's columns offered before a run (0.18.2)
 

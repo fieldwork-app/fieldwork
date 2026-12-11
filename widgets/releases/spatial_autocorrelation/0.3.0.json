@@ -1,0 +1,94 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:spatial_autocorrelation",
+ "version": "0.3.0",
+ "nodeType": "spatial_autocorrelation",
+ "title": "Spatial autocorrelation",
+ "released": "2026-12-10",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['spatial_autocorrelation']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "What is tested, a value or a rate; the value column, or the events and population columns; the number of shuffles and their seed. None is inferred."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "polygons",
+    "type": "polygons"
+   }
+  ],
+  "output": "polygons",
+  "optionalInputs": [],
+  "note": "A polygon layer whose areas carry the value, or the events and population, to test; out comes the same layer, each area carrying its local Moran's I, its p-value and its label, the label as the category a map shades by. The layer's Moran's I and its p-value are in the result sentence and the receipt."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "GAP, meaning no mapping to an external vocabulary, not that the terms are undeclared: fw:AutocorrelationComputation and fw:AutocorrelationResult are declared in ontology/runtime.ttl with their properties. The receipt states the column or columns tested, the rate standardisation, the neighbour rule, the weights, the shuffles and seed, the areas tested, linked, joined as islands and left out, Moran's I, its expected value and its p-value.",
+  "emits": {
+   "classes": [
+    "AutocorrelationComputation",
+    "AutocorrelationResult"
+   ],
+   "properties": [
+    "eventsField",
+    "excludedAreaCount",
+    "islandCount",
+    "moranExpected",
+    "moranI",
+    "neighbourLinkCount",
+    "neighbourRule",
+    "permutationP",
+    "populationField",
+    "randomSeed",
+    "rateStandardisation",
+    "replications",
+    "testedAreaCount",
+    "testedValueField",
+    "weightsStandardisation"
+   ]
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "kernel/src/moran.rs",
+   "kernel/src/neighbours.rs",
+   "src/app.ts",
+   "src/core.ts",
+   "src/kernel.ts",
+   "src/run-epidemiology.ts",
+   "src/spatial-autocorrelation-ui.ts",
+   "src/spatial-autocorrelation.ts",
+   "src/step-runners.ts",
+   "src/table-steps-ui.ts",
+   "src/types.ts",
+   "src/moran-curve.ts"
+  ],
+  "definition": "src/spatial-autocorrelation.ts"
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "The layer it hands on carries Moran’s I, its z, its p and the number of shuffles, so a Map draws Moran’s I against chance under it: a bell curve of z with the bands at ±1.65, ±1.96 and ±2.58 and the run’s z marked. The curve is a normal approximation of the shuffles; p is counted from the shuffles and said beside it."
+  },
+  {
+   "kind": "fixed",
+   "description": "Under the map, a z not computed, or a run with no shuffles, is said as not computed, not as \"not distinguishable from chance\". A z of -1.96 and of 1.96 now fall in bands of the same strength, as do ±1.65 and ±2.58."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "PR #42 REVIEW (2026-12-11). tests/moran-curve.test.mjs: z NaN with 0 shuffles says z and p not computed and places no band; an infinite z is at the end bands; ±1.65, ±1.96 and ±2.58 symmetric (seen failing). NOT CHANGED, for the practitioner: the curve's bands are two-sided normal p (1.65, 1.96, 2.58), and p beside them is esda's one-sided folded p from the shuffles, so z 1.75 is \"p < 0.10\" on the curve beside p = 0.04 from the shuffles. Each is labelled with where it comes from.\n\nkernel/src/neighbours.rs tests: the grid and its island against libpysal 4.15.1 list for list, and a corner shared against a gap of a millionth. kernel/src/moran.rs tests: a chain of seven areas against esda 2.10.0 (Moran, Moran_Local, Moran_Rate) to 1e-14, and esda's own assuncao_rate example. tests/spatial-autocorrelation.test.mjs: a 4 by 4 grid and an island against libpysal 4.15.1's Queen and attach_islands and esda 2.10.0, to 1e-12; the same seed repeating its p-values; parts of one unit as one area; an area with no value left out. 0.1.1: Validation Lab check 63 found six local p-values outside its criterion on whole-number layers, all from ties split by rounding; tests/spatial-autocorrelation.test.mjs failed before the repair (p 0.0078 for an exact 22/560) and passes after. Against exact enumeration of every draw, all local p-values within the criterion on four made-up layers; esda 2.10.0 splits the same ties by rounding, recorded in the check. 0.2.0: tests/cluster-map-key.test.mjs (each label's colour and the key's order, failed first on the missing colours); Chromium, 2026-12-09.\n\nMORAN’S I AGAINST CHANCE (2026-12-10). tests/moran-curve.test.mjs: the bands, a z beyond the scale, p as the shuffles count it, the layer carrying I, z and p, and the curve under its map’s write-up figure; tests/spatial-autocorrelation.browser.mjs: the curve once under a Map in Results (Chromium). The Brazil example’s three maps drawn with it by hand, z 8.88, 5.33 and 5.58. NOT established: WebKit, which CI runs; that a reader takes the curve as an approximation, as its caption says."
+ }
+}

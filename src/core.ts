@@ -68,6 +68,7 @@ export type StepRunner<T extends NodeType=NodeType>=(ctx:StepContext<T>)=>Promis
 import classification from '../widgets/classification.json' with {type:'json'};
 import {resolveRuleset,RETIRED_RULESETS,WRITTEN_IN_WORKFLOW} from './rulesets.js';
 import {appendPort,appendTableCount} from './append-rows.js';
+import {queryPort,queryTableCount,queryRefusal} from './query-tables.js';
 import {runDetail} from './run-progress.js';
 import {metadataFindings} from './column-metadata.js';
 import widgetRegistry from '../widgets/registry.json';
@@ -146,6 +147,10 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   regression:{title:'Regression',group:'Epidemiology',icon:'∿',color:'teal',
     description:'Logistic or Poisson regression of an outcome on an exposure, adjusted for other columns, from a table',
     inputs:[['records','table'],['design','design']],output:'table'},
+  // A TABLE BY A SQL QUERY (experiment 248): one or more tables in, a single SELECT over them, its rows out.
+  query_tables:{title:'Query tables with SQL',group:'Summaries',icon:'⌕',color:'teal',
+    description:'Make a table from one or more tables with a single SQL SELECT, the tables named by their steps',
+    inputs:[['records','table']],output:'table'},
   append_rows:{title:'Append rows',group:'Summaries',icon:'⊕',color:'teal',
     description:'Stack the rows of a second table under the first, lining columns up by name',
     inputs:[['records','table'],['records_2','table']],output:'table'},
@@ -260,8 +265,8 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
     description:'Read a raster, or satellite files, at each point or over each area: the cell\'s value at a point, the total of the cells in an area, and say where there is no value and why',
     inputs:[['points','points'],['areas','polygons'],['area','area'],['raster','raster'],['files','satellite-files']],output:'points'},
   // A RASTER'S LEVELS AS LINES (experiment 250): marching squares over the cell centres, each line carrying its height.
-  contour_lines:{title:'Contour lines',group:'Spatial operations',icon:'≋',color:'teal',description:'Lines joining cells of equal value in a raster, such as heights on an elevation model, at a stated interval or at the levels a table gives',inputs:[['raster','raster'],['levels','table']],output:'lines'},
-  clip_raster:{title:'Clip raster',group:'Spatial operations',icon:'✂',color:'teal',description:'Mask raster cells with a clipping boundary',inputs:[['area','area'],['raster','raster']],output:'raster'},
+  contour_lines:{title:'Contour lines',group:'Spatial operations',icon:'≋',color:'teal',description:'Lines joining cells of equal value in a raster, such as heights on an elevation model, at a stated interval or at the levels a table gives; or the area below each level, as polygons',inputs:[['raster','raster'],['levels','table']],output:'lines'},
+  clip_raster:{title:'Clip raster',group:'Spatial operations',icon:'✂',color:'teal',description:'Mask raster cells with a clipping boundary, and keep only those below a level where one is given',inputs:[['area','area'],['raster','raster'],['levels','table']],output:'raster'},
   // TRAVEL TIME OVER GROUND (experiment 231), for where the streets are not the way people move: a friction surface
   // states what crossing a metre of each cell costs, and the walk accumulates that cost cell to cell.
   // A COLUMN'S TERMS LINKED TO WIKIDATA (experiment 232). Semantic reasoning, beside Apply ruleset: attaching an
@@ -366,9 +371,18 @@ export function portAccepts(wanted:PortType|undefined,given:PortType|null):boole
 /** A DISTANCES RESULT AS A LINE LAYER (0.215): its routes along the streets where it has them, and otherwise a straight
  *  line from each point to its nearest candidate, which is what was measured. A point with no candidate has no line. */
 export function distancesAsLines(value:{rows?:NearestRow[];routes?:import('./types.js').LineLayer}|undefined):import('./types.js').LineLayer{
-  if(value?.routes)return structuredClone(value.routes);
+  // EACH LINE CARRIES ITS POINT'S ATTRIBUTES as `point_<attribute>`, the names the table gives them (experiment 251,
+  // 2026-12-10): a story map orders a journey's legs and says how each was travelled from the lines alone. What the
+  // line says of itself (its name, point_id, nearest_id, distance) is never overwritten.
+  const carried=(r:NearestRow|undefined,own:Record<string,string|number>)=>{const out={...own};
+    for(const [k,v] of Object.entries((r?.attributes??{}) as Record<string,unknown>)){const key=`point_${k}`;
+      if(k!=='id'&&!(key in out)&&(typeof v==='string'||(typeof v==='number'&&Number.isFinite(v))))out[key]=v;}
+    return out;};
+  if(value?.routes){const routes=structuredClone(value.routes),byId=new Map((value.rows??[]).map(r=>[r.id,r]));
+    for(const f of routes.features)f.properties=carried(byId.get(String(f.properties.point_id)),f.properties) as typeof f.properties;
+    return routes;}
   const features=(value?.rows??[]).filter(r=>r.coordinates&&r.center?.coordinates).map(r=>({type:'Feature' as const,id:`${r.id}-line`,
-    properties:{name:`${r.name} to ${r.center!.name}`,point_id:r.id,nearest_id:r.center!.id,...(typeof r.distance==='number'?{distance:r.distance,unit:r.unit}:{})},
+    properties:carried(r,{name:`${r.name} to ${r.center!.name}`,point_id:r.id,nearest_id:r.center!.id,...(typeof r.distance==='number'?{distance:r.distance,unit:r.unit}:{})}) as {name:string;[key:string]:string|number},
     geometry:{type:'LineString' as const,coordinates:[r.coordinates,r.center!.coordinates] as [number,number][]}}));
   return {kind:'lines',features,source:'straight lines'};
 }
@@ -472,6 +486,8 @@ export function outputOf(node:WorkflowNode):PortType|null{
   // THE UNION OFFER IS THE OUTPUT TYPE. Dissolved, the buffers are one scope, which is the only form the clip, the
   // street network and the facility search will take; kept apart, they are a layer you can see the overlaps in.
   if(node.type==='buffer_point')return node.params.yields==='polygons'?'polygons':'area';
+  // THE AREA BELOW EACH LEVEL (2026-12-10): Contour lines' polygons where it yields them.
+  if(node.type==='contour_lines'&&node.params.yields==='below')return 'polygons';
   if(node.type==='apply_ruleset')return node.params.ruleset?.output??null;
   if(node.type==='deduplicate_records'&&node.params.format==='table')return 'table';
   // THE OUTPUT FOLLOWS THE INPUT (experiment 205): satellite files give a table of places by period; a raster over areas
@@ -525,6 +541,8 @@ export function requiredInputs(node:WorkflowNode):[string,PortType][]{
   if(node.type==='sample_raster')return all.filter(([port])=>port===(node.params.source==='satellite-files'?'files':'raster'));
   // THE FIRST RASTER: a table of levels is a choice, and the rasters after the first are added as they are connected.
   if(node.type==='contour_lines')return all.filter(([port])=>port==='raster');
+  // A TABLE OF LEVELS IS A CHOICE on Clip raster too (2026-12-10): connected, the cells below its level are kept.
+  if(node.type==='clip_raster')return all.filter(([port])=>port!=='levels');
   // POINTS, LINES OR POLYGONS: the step buffers whichever is connected, so none is required on its own and the run
   // says so when nothing is. The same shape as the sampler above.
   if(node.type==='buffer_point')return [];
@@ -631,6 +649,8 @@ export function nodeInputs(node:WorkflowNode):[string,PortType][]{
   if(node.type==='chart_output')return [...TYPES.chart_output.inputs];
   // AS MANY TABLES AS THE PRACTITIONER ADDS, one port each, in order (experiment 181). Two is the floor and the
   // ports of a workflow saved before keep their names.
+  if(node.type==='query_tables')return Array.from({length:queryTableCount(node.params)},
+    (_,i)=>[queryPort(i),'table'] as [string,PortType]);
   if(node.type==='append_rows')return Array.from({length:appendTableCount(node.params)},
     (_,i)=>[appendPort(i),'table'] as [string,PortType]);
   if(node.type==='case_series')return node.params.source==='table'?[['cases','table']]:[['points','points']];
@@ -707,10 +727,17 @@ export function validateGeoJSON(data:unknown,{attributes=false}={}):PointCollect
     return normalized;
   })};
 }
+/** HOW MANY TIMES A WORKFLOW HAS BEEN COPIED TO BE VALIDATED, in this page (2026-12-10). Each copy is the whole workflow,
+ *  a 119 MB street network with it in the DRC example; the tests count them, and the page shows the count to its own
+ *  tests as `globalThis.__fieldworkWorkflowCopies`. */
+let copies=0;
+export const workflowCopies=()=>copies;
 export function validateWorkflow(raw:unknown):Workflow {
   if (!isRecord(raw) || raw.schema !== 'fieldwork/workflow/1' || !Array.isArray(raw.nodes) || !Array.isArray(raw.edges) || raw.nodes.length > 50 || raw.edges.length > 100) throw new Error('Invalid Fieldwork workflow. Maximum 50 nodes and 100 connections.');
-  // Individual node/edge fields are checked below before this value leaves the boundary.
+  // Individual node/edge fields are checked below before this value leaves the boundary. THE ONLY COPY: a caller need
+  // not copy first, since nothing here touches `raw` after this line.
   const w = structuredClone(raw) as unknown as Workflow, ids = new Set<string>();
+  copies++;(globalThis as {__fieldworkWorkflowCopies?:number}).__fieldworkWorkflowCopies=copies;
   referencedPDFs(w);
   assertProjectManifest(w);
   // Normalize historical heat sources before validation to preserve scalar attributes.
@@ -1097,6 +1124,13 @@ export function validateWorkflow(raw:unknown):Workflow {
       if(n.params.colorByCategory!==undefined&&typeof n.params.colorByCategory!=='boolean')throw new Error('Chart legend setting must be true or false.');
     }
     if(n.type==='clip_raster'&&n.params.cutline!==undefined){if(!n.params.cutline||!['bbox','polygon'].includes(n.params.cutline.selectionMode))throw new Error('Invalid clip boundary settings.');validateDrawnGeometry(n.params.cutline.geometry);}
+    if(n.type==='contour_lines'&&n.params.yields!==undefined&&n.params.yields!=='below')
+      throw new Error('Contour lines gives lines, or the area below each level as polygons.');
+    if(n.type==='contour_lines'&&n.params.bandStep!==undefined&&!(typeof n.params.bandStep==='number'&&Number.isFinite(n.params.bandStep)&&n.params.bandStep>0))
+      throw new Error('Contour lines’ bands below each level are a step of more than 0, in the raster’s unit.');
+    if(n.type==='clip_raster'&&n.params.below!==undefined){const b=n.params.below as {level?:unknown;levelColumn?:unknown};
+      if(typeof b!=='object'||b===null||(b.level!==undefined&&!(typeof b.level==='number'&&Number.isFinite(b.level)))||(b.levelColumn!==undefined&&typeof b.levelColumn!=='string'))
+        throw new Error('Clip raster keeps the cells below a level: a number, or a column of the table of levels.');}
     if(n.type==='raster_input'||n.type==='clip_raster'){if(typeof n.params.label!=='string'||!n.params.label.trim()||n.params.label.length>60)throw new Error('Raster node names require 1-60 characters.');if(n.type==='raster_input'&&n.params.asset)validateRasterAsset(n.params.asset);if(n.type==='clip_raster'){if(!n.params.method)throw new Error('Choose a raster mask method.');validateClipOptions(n.params);}}
     if(n.type==='appraise_works'){
       if(n.params.includedOnly!==undefined&&typeof n.params.includedOnly!=='boolean')throw new Error('Included only is yes or no.');
@@ -1135,8 +1169,8 @@ export function validateWorkflow(raw:unknown):Workflow {
       if(p.seed!==undefined&&!(Number.isInteger(p.seed)&&p.seed>=0&&p.seed<=4294967295))throw new Error('A layout seed is a whole number from 0 to 4,294,967,295.');}
     if(n.type==='appraise_works'&&n.params.classMode!==undefined&&!['single','multiple'].includes(n.params.classMode))
       throw new Error('Appraise works gives each work one class, or any number.');
-    if(n.type==='appraised_works_table'&&!['authors','countries','journal-year','decisions','classes'].includes(n.params.mart))
-      throw new Error('Choose which table Table of appraised works makes.');
+    if(n.type==='appraised_works_table'&&!['authors','countries','journal-year','decisions','classes','flow'].includes(n.params.mart))
+      throw new Error('Choose which summary Appraisal summaries makes.');
     if(n.type==='find_literature_for_terms'){
       if(typeof n.params.conceptColumn!=='string'||typeof n.params.termColumn!=='string')
         throw new Error('Choose which column of the terms table names the concept and which holds the term.');
@@ -1187,6 +1221,13 @@ export function validateWorkflow(raw:unknown):Workflow {
     if(n.type==='detect_unusual_counts'){if(typeof n.params.label!=='string'||!n.params.label.trim()||n.params.label.length>100)throw new Error('Name the detection using 1–100 characters.');detectSettings(n.params);}
     if(n.type==='append_rows'&&n.params.valuesAs!==undefined&&(typeof n.params.valuesAs!=='string'||!n.params.valuesAs.trim()))throw new Error('Name the value column the tables are stacked under, or leave each its own.');
     if(n.type==='append_rows'&&n.params.tableCount!==undefined&&(!Number.isInteger(n.params.tableCount)||n.params.tableCount<2))throw new Error('Append rows stacks two tables or more.');
+    if(n.type==='query_tables'&&n.params.tableCount!==undefined&&(!Number.isInteger(n.params.tableCount)||n.params.tableCount<1))throw new Error('Query tables with SQL reads one table or more.');
+    if(n.type==='query_tables'&&n.params.query!==undefined&&typeof n.params.query!=='string')throw new Error('A query is text.');
+    if(n.type==='query_tables'&&n.params.units!==undefined&&(typeof n.params.units!=='object'||n.params.units===null||Array.isArray(n.params.units)
+      ||Object.values(n.params.units).some(u=>typeof u!=='string')))throw new Error('Each declared unit is text, by its column.');
+    if(n.type==='query_tables'&&n.params.plan!==undefined&&(typeof n.params.plan!=='object'||n.params.plan===null
+      ||!Number.isInteger(n.params.plan.from)||!['where','group','columns','having','order'].every(k=>Array.isArray((n.params.plan as unknown as Record<string,unknown>)[k]))))
+      throw new Error('The query builder\'s form is a table to read from and its lists of parts.');
     if((n.type==='map_output'||n.type==='table_output'||n.type==='deduplicate_records')&&n.params.pointInputCount!==undefined&&(!Number.isInteger(n.params.pointInputCount)||n.params.pointInputCount<1||n.params.pointInputCount>MAX_POINT_LAYERS))throw new Error(`Use 1–${MAX_POINT_LAYERS} point input ports.`);
     if(n.type==='space_time_scan')validateScanParams(n.params as never);
     // THE ARRANGEMENT AND THE POLYGON INPUTS, checked as they arrive (Map's manual, History: panels; Collect polygon layers retired).
@@ -1280,11 +1321,14 @@ export class IncompleteWorkflow extends Error {constructor(message:string,readon
 /** A port in words: Append rows' tables by their order, as its dialog names them; any other by its name. */
 function portWords(node:WorkflowNode,port:string):string{
   const nth=port==='records'?1:Number(/^records_(\d+)$/.exec(port)?.[1]??0);
+  if(node.type==='query_tables'&&nth)return `${['first','second','third','fourth','fifth','sixth','seventh','eighth'][nth-1]??`table ${nth}`} table`;
   if(node.type==='append_rows'&&nth)return `${['first','second','third','fourth','fifth','sixth','seventh','eighth'][nth-1]??`table ${nth}`} table`;
   return `${port.replace(/_/g,' ')} input`;
 }
 
 export function executionPlan(workflow:Workflow) {return planOf(validateWorkflow(workflow));}
+/** The plan of a workflow `validateWorkflow` has already returned, without another copy. */
+export const executionPlanOf=(validated:Workflow)=>planOf(validated);
 /** The plan of a workflow already validated: a run validates once and plans from that (0.213, the warm-load audit; each
  *  validation copies the whole workflow, the open-access example's world boundary with it). */
 function planOf(w:Workflow) {
@@ -1313,6 +1357,9 @@ function planOf(w:Workflow) {
   // and the refusal names the node rather than the type, because a workflow can hold several.
   for(const n of w.nodes)if(n.type==='apply_ruleset'&&!n.params.ruleset)
     throw new IncompleteWorkflow(`Choose a ruleset for "${n.params.label||n.id}" before running. It decides what the step classifies and which inputs it takes.`);
+  // A QUERY NOT YET WRITTEN (experiment 248): the node stays a valid draft, and the run is refused naming it.
+  for(const n of w.nodes)if(n.type==='query_tables'&&queryRefusal(n.params.query))
+    throw new IncompleteWorkflow(`"${n.params.label||n.id}": ${queryRefusal(n.params.query)}`,n.id);
   const result:WorkflowNode[]=[], done=new Set<string>();
   function visit(node:WorkflowNode) {if(done.has(node.id))return;const inputs=requiredInputs(node);for(const [port] of inputs){if(node.type==='network_input'&&port==='area'&&!w.edges.some(e=>e.to===node.id&&e.port==='area'))continue;
       // The area is optional here: a country names the scope instead. Required only when the
@@ -1458,8 +1505,9 @@ export function cartographicAbove(w:Workflow,nodeId:string,seen=new Set<string>(
   return undefined;
 }
 export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProgress:(id:string,status:'running'|'done'|'failed')=>void=()=>{},
-  onValidated?:(validated:Workflow)=>void):Promise<WorkflowRun> {
-  workflow=validateWorkflow(workflow);
+  onValidated?:(validated:Workflow)=>void,options:{validated?:boolean}={}):Promise<WorkflowRun> {
+  // `validated`: the caller hands in what `validateWorkflow` returned and has not changed it since, so no second copy.
+  if(!options.validated)workflow=validateWorkflow(workflow);
   // The validated form, as a reload reads it back, for the caller to fingerprint before anything runs (kept-runs.ts).
   onValidated?.(workflow);
   const runId=crypto.randomUUID(), receipts:Receipt[]=[];
@@ -1662,6 +1710,13 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
       const sentence=String((value as {sentence?:unknown}).sentence??'').trim();
       if(sentence&&inWriteUp(node.params)){const note:MachinedNote={kind:'machined',id:`${node.id}:description`,section:figureSection(node.params,node.type),
         nodeId:node.id,text:`**${node.params.label||'Who infected whom'}.** ${sentence}`};
+        machined[node.id]=[note];withNote(receipts,runId,node.id,[note]);}
+    }
+    // A FLOW DIAGRAM SAYS WHAT IT DREW, as a transmission tree does (0.225).
+    if(node.type==='chart_output'&&isRecord(value)&&(value as {kind?:string}).kind==='prisma-flow'){
+      const sentence=String((value as {sentence?:unknown}).sentence??'').trim();
+      if(sentence&&inWriteUp(node.params)){const note:MachinedNote={kind:'machined',id:`${node.id}:description`,section:figureSection(node.params,node.type),
+        nodeId:node.id,text:`**${node.params.label||'PRISMA flow'}.** ${sentence}`};
         machined[node.id]=[note];withNote(receipts,runId,node.id,[note]);}
     }
     // A NETWORK SAYS WHAT IT DREW, in Results, as a transmission tree does (experiment 244, 2026-12-07: it wrote no note, so

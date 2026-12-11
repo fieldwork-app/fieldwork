@@ -40,7 +40,7 @@ export const GALLERY='gallery';
  *  projects alike). */
 export const galleryTakes=(kind:string|undefined|null):boolean=>!!kind&&kind!=='table'&&kind!=='two-by-two';
 export const PRODUCT_KINDS:readonly {kind:ProductKind;label:string}[]=[{kind:'publication',label:'Publication'},
-  {kind:GALLERY,label:'Gallery'},...FORMATS.map(f=>({kind:f.id,label:f.label}))];
+  {kind:GALLERY,label:'Gallery'},{kind:'story-map',label:'Story map'},...FORMATS.map(f=>({kind:f.id,label:f.label}))];
 export const isProductKind=(v:unknown):v is ProductKind=>PRODUCT_KINDS.some(k=>k.kind===v);
 /** WHAT IS WRITTEN IS KEPT BY ROLE, so it follows the person from one format to another. */
 export const roleKey=(role:string)=>`role:${role}`;
@@ -58,6 +58,9 @@ export function readLayout(value:string|undefined,kind:ProductKind='publication'
 export interface PublicationInput {
   /** Publication when absent. */
   kind?:ProductKind;
+  /** A STORY MAP'S SECTIONS AND JOURNEY (experiment 251), built when it is shown; `redraw` is called when one is moved or
+   *  its view or journey is kept. */
+  storyOf?:(redraw:()=>void)=>import('./story-map-view.js').StoryInput;
   /** The project's targets, which the draft offers first. */
   targets?:readonly string[];
   title:string;
@@ -133,9 +136,19 @@ export const PROMPTS={
   data:['Data availability','one or two sentences','Where a reader can obtain the data named here, and under what terms.'],
 } as const;
 /** The prompt for a stored key: a publication part's own, or the prompt the format gives the role. */
+const STORY_PROMPTS:Record<string,readonly [string,string,string]>={
+  title:['Title','up to 15 words','The problem the story answers.'],
+  storySubtitle:['Subtitle','one line','Where and when, in a few words.'],
+  storyIntroduction:['Introduction','one paragraph','Where and when this happens, and the question the chapters answer.'],
+  conclusion:['Conclusion','one paragraph','The problem again, and what the chapters showed about it.'],
+  storyAbout:['About the data and methods','one or two paragraphs','Where the data came from, and what was done with it.'],
+  storyCredits:['Sources and credits','as needed','The works the story draws on, and who to thank.']};
 export function promptFor(stored:string,kind:ProductKind='publication'):readonly [string,string,string]|undefined{
   if(!stored.startsWith('role:'))return PROMPTS[stored as keyof typeof PROMPTS];
   const role=stored.slice(5),format=FORMATS.find(f=>f.id===kind);
+  // A STORY MAP'S PARTS (experiment 253): what each is for, from what readers were found to remember (Song, Roth and
+  // others 2022: the problem far more than the place or the time).
+  if(kind==='story-map'&&STORY_PROMPTS[role])return STORY_PROMPTS[role];
   if(role==='title')return ['Title','up to 20 words','What happened, where and when.'];
   const section=format?.sections.find(x=>x.roles.includes(role));
   return format?.masthead.find(m=>m.role===role)?.prompt??section?.prompts?.[role]??section?.prompt
@@ -160,6 +173,10 @@ export function publicationMarkup(input:PublicationInput,esc:Escape):string{retu
 const slug=(text:string)=>text.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40).replace(/-+$/,'')||'table';
 /** A part that holds only prompts: its heading does not print, since the prompt does not. */
 const onlyPrompts=(html:string)=>!html.replace(/<div class="pub-prompt[^"]*"[^>]*>(?:(?!<div)[\s\S])*?<\/div>/g,'').trim();
+/** THE WORKS CITED, numbered in the order the notes' markers count them: the publication's list, and the story map's
+ *  (PR #42's review). */
+export const citedList=(cited:readonly Pick<ReferenceEntry,'text'>[],esc:Escape)=>
+  `<ol class="pub-references">${cited.map(e=>`<li>${esc(e.text)}</li>`).join('')}</ol>`;
 export function publicationParts(input:PublicationInput,esc:Escape):PublicationParts{
   const written=input.written??{};
   const kind:ProductKind=input.kind??'publication';
@@ -345,7 +362,7 @@ export function publicationParts(input:PublicationInput,esc:Escape):PublicationP
       interpretation:()=>rendered(discussion),limitations:()=>rendered(limitations),
       // THE SOURCES ONCE: a format that prints its data notes has said them there.
       references:()=>(sources.length&&!format.sections.some(x=>x.roles.includes('methods'))?`<ul class="pub-sources">${sources.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'')
-        +(cited.length?`<ol class="pub-references">${cited.map(e=>`<li>${esc(e.text)}</li>`).join('')}</ol>`:'')};
+        +(cited.length?citedList(cited,esc):'')};
     const hasRecord:Record<string,boolean>={background:introduction.length>0,situation:results.length>0,methods:methods.length+quality.length>0,
       interpretation:discussion.length>0,limitations:limitations.length>0,references:sources.length+cited.length>0};
     const roleBody=(role:string,section?:FormatSection)=>ROLES[role]?.source==='written'
@@ -414,7 +431,7 @@ export function publicationParts(input:PublicationInput,esc:Escape):PublicationP
     +heading('h3','Conclusions',closing)+closing;
   const dataBody=prompt('data')+(sources.length?`<ul class="pub-sources">${sources.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:'');
   const data=heading('h2','Data availability',dataBody)+dataBody;
-  const refs=`<h2>References</h2>`+(cited.length?`<ol class="pub-references">${cited.map(e=>`<li>${esc(e.text)}</li>`).join('')}</ol>`
+  const refs=`<h2>References</h2>`+(cited.length?citedList(cited,esc)
     :'<p>No works are cited yet.</p>');
   const appendix=equations.length?`<h2>Appendix: equations</h2>`+equations.map((e,at)=>
     `<div class="pub-equation"><p><strong>Equation A${at+1}.</strong>${e.from?` ${esc(e.from)}`:''}</p>`

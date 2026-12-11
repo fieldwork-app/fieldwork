@@ -1,6 +1,6 @@
 # Audit — the three target outputs against the documents they follow
 
-_Created 2026-11-19 · Updated 2026-11-19_
+_Created 2026-11-19 · Updated 2026-12-09_
 
 Asked by the practitioner on 2026-11-18: after the vegetation reader and Clip raster, a quality audit of the target
 outputs. Three drafts, each in the kind it is meant to show:

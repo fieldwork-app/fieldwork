@@ -1,6 +1,6 @@
 # Spatial autocorrelation
 
-_Created 2026-12-08 · Updated 2026-12-09_
+_Created 2026-12-08 · Updated 2026-12-11_
 
 ## What it does
 
@@ -42,6 +42,8 @@ It is a step that **takes a polygon layer** (`polygons`) and **gives a polygon l
 6. Connect the result to **Map** to shade each area by its label: high among high red, low among low blue, high among
    low light orange, low among high light blue, not distinguishable from chance pale grey, and an area left out white, or to **Table** to list each area's local Moran's I
    (`local_moran_i`), its p-value (`local_p`) and its label (`cluster`).
+7. Under the Map, **Moran's I against chance** places the run's z on a bell curve: the further right, the more alike
+   neighbours are; the further left, the more unlike. Read the p beside it: that is counted from the shuffles.
 
 ## What it will not do
 
@@ -53,6 +55,18 @@ It is a step that **takes a polygon layer** (`polygons`) and **gives a polygon l
 - It needs at least three areas with a value, and values that differ.
 
 ## History
+
+### 2026-12-10 · Moran's I against chance, under its map (0.3.0)
+
+**Added:** a Map of the tested layer draws, under the map, Moran's I against chance: a bell curve of z, shaded at
+±1.65, ±1.96 and ±2.58 from dispersed to clustered, with the run's z marked. A z beyond the drawn scale is marked at
+its edge with its value. z is how far Moran's I is from the shuffles' mean, in their standard deviations. The curve is
+a normal approximation of the shuffles; the p beside it is counted from the shuffles themselves. In the Brazil
+example, dengue per person is at z 5.58.
+
+**Fixed (PR #42 review, 2026-12-11):** Under the map, a z not computed, or a run with no shuffles, is said as not
+computed, not as "not distinguishable from chance". A z of -1.96 and of 1.96 now fall in bands of the same strength, as
+do ±1.65 and ±2.58.
 
 ### 2026-12-09 · No finding drawn pale grey (0.2.0)
 

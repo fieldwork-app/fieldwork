@@ -3,6 +3,7 @@
  *  the run's context rather than reaching into the executor. The text of each step is as it stood in the switch; a
  *  step that ended there now returns its value. */
 import {networkFromLines} from './network-from-lines.js';
+import {knowNetworkKey,keptByNetwork,networkWork} from './network-measures.js';
 import facilityRegisters from '../widgets/facility-registers.json' with {type:'json'};
 import {areaJoinReceipt,joinedPolygons,joinTableToAreas,keyColumnForRun} from './area-join.js';
 import {measureArea} from './area-measurement.js';
@@ -155,9 +156,13 @@ export async function runCatchmentSteps(ctx:StepContext<'network_input'|'voronoi
         :node.params.inputMethod==='extract'
         ?`"${node.params.label}" has no street network yet. Select it and choose a published .osm.pbf extract; running the workflow does not read one.`
         :`"${node.params.label}" has no street network yet. Select it and download one in Configure\u2026 \u2014 running the workflow does not start the download.`);
-    validateNetwork(network);
+    // CHECKED ONCE FOR WHAT IT IS (experiment 252): its content key goes with it, so the steps after it keep their work by it.
+    knowNetworkKey(network,node.params.dataRef);
+    keptByNetwork('checked',network,()=>{validateNetwork(network);networkWork.checked++;return true;});
   }
-  value=node.type==='network_input'?structuredClone(node.params.data):node.type==='voronoi'?voronoi(inputs.sites,inputs.area.boundary,node.params.zone,node.params.hemisphere):node.type==='isochrone'?await computeIsochrone(inputs.sites,inputs.network,node.params):node.type==='clip_polygons'?clipPolygons(inputs.polygons,inputs.area.boundary):summarizePolygons(inputs.polygons,inputs.points,node.params);
+  // THE RUN'S OWN COPY, passed on (experiment 252): the run already works on a copy of the workflow, and copying the
+  // network again took 586 ms on the DRC example's 119 MB network.
+  value=node.type==='network_input'?node.params.data:node.type==='voronoi'?voronoi(inputs.sites,inputs.area.boundary,node.params.zone,node.params.hemisphere):node.type==='isochrone'?await computeIsochrone(inputs.sites,inputs.network,node.params):node.type==='clip_polygons'?clipPolygons(inputs.polygons,inputs.area.boundary):summarizePolygons(inputs.polygons,inputs.points,node.params);
   if(node.type==='voronoi'||node.type==='isochrone')(value as Polygons).siteSourceNodeId=workflow.edges.find(e=>e.to===node.id&&e.port==='sites')!.from;
   // THE POINTS SUMMARIZED, NAMED BY THEIR LAYER (2026-11-27), so a Map draws them as that layer: its size, colour and
   // shape as set in Map's Configure…, the same in the preview and the result.

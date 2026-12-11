@@ -3,7 +3,7 @@
   "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question.",
   "lab": {
     "repository": "https://github.com/digital-twin-ph/validation-lab",
-    "commit": "6f586b1524dd692827949a4a9ad8db7bd72d88e6",
+    "commit": "6740cd92ae9e6150bfa541cedf2bfc3d21fde99e",
     "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:dive-deeper` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
   },
   "outcomes": {
@@ -713,10 +713,10 @@
     },
     {
       "widget": "urn:fieldwork:widget:sample_raster",
-      "coversRelease": "0.10.1",
+      "coversRelease": "0.12.1",
       "check": "42-sea-level-heights",
       "result": "content/results/check-42-sea-level-heights.json",
-      "sha256": "99c615cf2163ed781c3c29aae83d52fb1a18750291d80f84df5a43236e176cde",
+      "sha256": "baba54aa2d5baecd004ea7ccc556557bd75157987d7b7d8998803a100c1d3efc",
       "external": [
         "rasterio 1.5.2 (GDAL 3.12.2)",
         "scipy 1.18.1",
@@ -724,8 +724,8 @@
       ],
       "criterion": "EGM2008 and DTU25MSS at each AR6 site within 1e-9 m of SciPy's bilinear value over the nodes; each facility's ground exactly rasterio's cell, its nearest site the haversine minimum; every height within 1e-9 m of the declared arithmetic; every level equal, and the count of Reaches",
       "outcome": "agrees",
-      "measured": "Manila, the sea-level example's third workflow: EGM2008 and DTU25MSS at the AR6 site (bilinear, 43.0423 and 43.9426 m) within 1e-9 m of SciPy, 7 sites outside the window with no value on either side; 194 facilities, each ground height exactly rasterio's DeltaDTM cell, each nearest site the same, every height within 1e-9 m; 16 of 194 Reaches on both sides, none within 1 mm of the line. Agrees in CPython and in the browser kernel.",
-      "ranAt": "2026-11-26T13:42:18+00:00",
+      "measured": "Manila, the sea-level example's third workflow: EGM2008 and DTU25MSS at the AR6 site (bilinear, at PSMSL's position, 43.0092 and 43.9368 m) within 1e-9 m of SciPy, 7 sites outside the window with no value on either side; 194 facilities, each ground height exactly rasterio's DeltaDTM cell, each nearest site the same, every height within 1e-9 m with the shift the fixture declares, 0.02935 m, and every margin within 1e-6 mm; 16 of 194 Reaches on both sides, none within 1 mm of the line. Agrees in CPython; the browser kernel was not rerun at this release.",
+      "ranAt": "2026-12-10T15:53:27+00:00",
       "notEstablished": [
         "That a facility below the projected level will flood: no tide, surge, defence or drainage, and DeltaDTM is least certain at the coast.",
         "That the EGM2008 cut is PROJ's whole grid; its value at the gauge is checked against pyproj in Fieldwork's tests.",

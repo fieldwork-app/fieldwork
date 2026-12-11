@@ -1,0 +1,81 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:appraised_works_table",
+ "version": "0.4.0",
+ "nodeType": "appraised_works_table",
+ "title": "Appraisal summaries",
+ "released": "2026-12-10",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['appraised_works_table']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "Which table to make: authors, countries, journal-year, decisions, classes or flow."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "works",
+    "type": "table"
+   }
+  ],
+  "output": "table",
+  "optionalInputs": [],
+  "note": "Appraise works' table in; one of its marts out: one row per author of a work, one row per country of a work, works by journal and year, every decision with who and when, one row per class of a work, or the PRISMA 2020 flow."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No ontology mapping yet: the table is a prov:Entity derived from Appraise works’ output, and the receipt names which table it is and its row count in terms declared in ontology/fieldwork.ttl.",
+  "emits": {
+   "classes": [],
+   "properties": [
+    "includedReportCount",
+    "martName",
+    "recordCount",
+    "untypedWorkCount",
+    "withoutIssnCount",
+    "workCount",
+    "worksNotCarriedCount",
+    "worksWithoutAuthorsCount",
+    "worksWithoutClassCount",
+    "worksWithoutCountryCount"
+   ]
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/appraise-marts.ts",
+   "src/appraise-ui.ts",
+   "src/core.ts",
+   "src/prisma-flow.ts",
+   "src/run-tables.ts",
+   "src/types.ts"
+  ],
+  "definition": "src/appraise-marts.ts"
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "The PRISMA 2020 flow: one row per box of the flow diagram, from the records each source sent to the reports included, with works added by hand counted under other methods. It counts every work appraised, even where Appraise works gives the included only."
+  },
+  {
+   "kind": "fixed",
+   "description": "The PRISMA 2020 flow counts the works Appraise works appraised: from any table of works, and after Select rows, not the whole search."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "PR #42 REVIEW (2026-12-11). tests/prisma-flow.test.mjs, as Appraise works 0.7.0's note. NOT established: a flow after Select rows keeps the search's identification counts, which describe the whole search.\n\nTHE MARTS (2026-11-30). tests/appraise-works.test.mjs: the countries of a work once each, joined to the world's countries by code; every author kept; journal by year counted by ISSN; every decision, the changed one not in force; the included only followed. Node. tests/appraise-works.test.mjs: the country table's rows named as works in a country. 0.1.2: tests/run-and-view-in-result.browser.mjs failed before the change (inspector-5); Chromium, 2026-12-04. 0.2.0: the classes mart's test in tests/appraise-works.test.mjs failed first; Node, 2026-12-04.\n\nONE TABLE (0.3.0, 2026-12-05). tests/works-typed-as-their-sources-type-them.test.mjs: five works in four rows by type, adding up; failing before the code.\n\nTHE PRISMA 2020 FLOW (0.4.0, 2026-12-10). tests/appraise-works.test.mjs: the flow box by box, the same with the included only, and a work added by hand under other methods; failing before the code. Node. tests/prisma-flow.browser.mjs: from a kept search to the diagram; Chromium."
+ }
+}

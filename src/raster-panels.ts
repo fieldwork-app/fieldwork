@@ -27,11 +27,21 @@ export const DENSITY_RAMP=['#ffffb2','#fed976','#feb24c','#fd8d3c','#f03b20','#b
 export const RAMPS={YlOrRd:DENSITY_RAMP,viridis:['#440154','#414487','#2a788e','#22a884','#7ad151','#fde725']} as const;
 export type RampName=keyof typeof RAMPS;
 /** Map's choices for its raster panels, in Configure…; each absent is decided from the rasters' units. */
-export interface RasterShading {show?:'per-km2'|'cell-value'; ramp?:RampName; classes?:'quantile'|'equal'}
+/** (Here rather than in raster-image.ts so a worker-safe module, relief.ts, can size a drawing.) AT MOST `MAX_IMAGE_SIDE` PIXELS ON A SIDE (2026-11-17). JLT ran the Botswana WorldPop workflow in Chrome on Windows on
+ *  0.133.0 and the tab died, "Out of Memory". The window is about 11,000 x 11,000 cells, and it was drawn one pixel a
+ *  cell: an image buffer, a canvas, a PNG and the browser's decoded copy of it, each about half a gigabyte or more, for a
+ *  map 850 pixels wide. A larger window is now drawn with each pixel the mean of the cells with data in its block; the
+ *  cells themselves, and everything computed from them, are unchanged. */
+export const MAX_IMAGE_SIDE=2048;
+/** How many cells on a side one drawn pixel covers: 1 when the window fits. */
+export const rasterImageFactor=(m:{width:number;height:number},maxSide=MAX_IMAGE_SIDE)=>Math.max(1,Math.ceil(Math.max(m.width,m.height)/maxSide));
+export interface RasterShading {show?:'per-km2'|'cell-value'; ramp?:RampName; classes?:'quantile'|'equal';
+  /** A height raster drawn as hillshade, alone or under its colours (2026-12-10); absent, colours alone. One raster only. */
+  relief?:import('./relief.js').Relief}
 export const validRasterShading=(v:unknown):v is RasterShading=>{
   if(typeof v!=='object'||v===null||Array.isArray(v))return false;
   const o=v as Record<string,unknown>;
-  return Object.keys(o).every(k=>['show','ramp','classes'].includes(k))&&(o.show===undefined||o.show==='per-km2'||o.show==='cell-value')
+  return Object.keys(o).every(k=>['show','ramp','classes','relief'].includes(k))&&(o.relief===undefined||o.relief==='hillshade'||o.relief==='under')&&(o.show===undefined||o.show==='per-km2'||o.show==='cell-value')
     &&(o.ramp===undefined||Object.hasOwn(RAMPS,o.ramp as string))&&(o.classes===undefined||o.classes==='quantile'||o.classes==='equal');
 };
 

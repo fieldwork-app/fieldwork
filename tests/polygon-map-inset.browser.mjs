@@ -15,7 +15,7 @@ const build=inset=>({schema:'fieldwork/workflow/1',id:'i',label:'Inset',exampleI
   {id:'map',type:'map_output',x:400,y:60,params:{label:'Map',...(inset?{inset}:{})}},
 ],edges:[{id:'e1',from:'area',to:'map',port:'area'},{id:'e2',from:'layer',to:'map',port:'polygons'}]});
 const draw=async(page,inset)=>{
-  await page.goto('/?example=blank');
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
   await page.locator('#workflow-file').setInputFiles({name:'i.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(build(inset)))});
   await expect(page.locator('#workflow-state')).toContainText(/Run complete|Ready to run|Not ready/,{timeout:60000});
@@ -76,7 +76,7 @@ const aroundTheMine=inset=>{
   return w;
 };
 const placed=async(page,inset)=>{
-  await page.goto('/?example=blank');
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
   await page.locator('#workflow-file').setInputFiles({name:'i.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(aroundTheMine(inset)))});
   await expect(page.locator('#workflow-state')).toContainText(/Run complete|Ready to run|Not ready/,{timeout:60000});

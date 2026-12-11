@@ -74,7 +74,9 @@ function fillValues(out:RasterValues,raw:ArrayLike<number>,at:number,metadata:Pi
 export function rasterValues(raw:ArrayLike<number>,metadata:Pick<RasterMetadata,'noData'|'bytesPerPixel'|'sampleFormat'|'bits'>):RasterValues{
   const out=emptyValues(raw.length,metadata);fillValues(out,raw,0,metadata);return out;
 }
-export interface RasterGrid {metadata:RasterMetadata;values:RasterValues;asset:RasterAsset;boundary?:Boundary;mask?:{method:RasterMaskMethod;marginPixels?:number;inside:number;valid:number;outside:number}}
+export interface RasterGrid {metadata:RasterMetadata;values:RasterValues;asset:RasterAsset;boundary?:Boundary;mask?:{method:RasterMaskMethod;marginPixels?:number;inside:number;valid:number;outside:number};
+  /** Clip raster's cells below a level (2026-12-10): the level, the cells kept, of those with a value inside the boundary. */
+  below?:{level:number;kept:number;valid:number;column?:string}}
 function check(value:unknown,message:string):asserts value{if(!value)throw new Error(message);}
 export async function inspectRaster(blob:RasterSource):Promise<RasterMetadata>{
   // FIELDWORK'S OWN CHECKS, ON THE HEADER, before terrio reads a cell (experiment 221).
@@ -349,8 +351,9 @@ export function clipRaster(grid:RasterGrid,boundary:Boundary,options:RasterClipO
   for(let i=0;i<values.length;i++){const column=i%width,row=Math.floor(i/width),value=grid.values[(row+y0)*source.width+column+x0]!;
     if(!included(column+x0,row+y0)){outside++;values[i]=NaN;continue;}inside++;
     const v=value as number|null;if(v!==null&&Number.isFinite(v)){valid++;values[i]=v;}else values[i]=NaN;}
-  // The source's cells are not cloned on the way: only what describes them is.
-  const {values:_source,...rest}=grid;
+  // The source's cells are not cloned on the way: only what describes them is. Nor is a level an earlier clip kept the
+  // cells below: this clip keeps its own, or none (PR #42 review).
+  const {values:_source,below:_level,...rest}=grid;
   return {...structuredClone(rest),metadata:m,values,boundary:structuredClone(boundary),mask:{method,marginPixels,inside,valid,outside}};
 }
 

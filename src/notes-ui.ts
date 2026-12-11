@@ -60,6 +60,8 @@ export interface NoteContext {
   /** WHAT THIS NOTE BECOMES IN EACH TARGET the project writes towards (experiment 202, Stage A): the heading and length
    *  of the slot a note of this section and function fills. Absent or empty: the project names no target. */
   targetsFor?:(section:WriteUpPart,fn:string)=>{label:string;heading:string;length:string}[];
+  /** False where the story map is all the project writes towards: no IMRaD section or function is offered (experiment 253). */
+  imrad?:boolean;
   /** THE PROJECT'S OBJECTIVES, numbered (Stage B), for a Results note to say which it answers. */
   objectives?:()=>{id:string;n:number;text:string}[];
   /** THE TABLES, CHARTS AND MAPS IN THE PROJECT, by note key and a name a person can recognise, for a note to rest on. */
@@ -273,7 +275,11 @@ export function notesPanel(notes:readonly Note[],
   online='',
   /** WHAT THE PROJECT WRITES TOWARDS, each a draft to open (the practitioner, 2026-11-18: MERS with its sit rep unticked
    *  still offered "Publication"). None chosen, one plain Draft, which says nothing of a target. */
-  drafts:readonly {kind:string;label:string}[]=[]):string{
+  drafts:readonly {kind:string;label:string}[]=[],
+  /** A STORY MAP AS THE ONLY TARGET (experiment 253; the practitioner, 2026-12-10: "The target was just story map but the
+   *  IMRAD structure is still there"): the notes are listed by chapter, in the story's order, and the rest after them,
+   *  with no IMRaD part. Absent, the write-up's parts. */
+  story?:{chapters:readonly {heading:string;note?:string}[]}):string{
   const fromRun:Note[]=[...(machined||[])];
   const all=[...notes,...derived,...fromRun];
   const objectiveNo=new Map(objectivesOf(notes).map(o=>[o.id,o.n] as const));
@@ -320,29 +326,8 @@ export function notesPanel(notes:readonly Note[],
   // and `title` says why on each one while `.notes-readonly` says it once at the top.
   const blocked=run.readOnly
     ? ` disabled title="${esc(run.readOnly)}" aria-disabled="true"`:'';
-  const body=parts.map(part=>{
-    // NO NOTES OF ITS OWN IN REFERENCES. The practitioner, 2026-11-02: *"A Reference entry is there because
-    // there is an entry in the main body ... where provenance is known."* A work is cited from its note.
-    const assembled=part.section==='References';
-    const add=assembled?'':`<button class="button small" data-add-note="${esc(part.section)}"${blocked}>`
-      +`+ note</button>`;
-    const cited=part.section==='References'?referenceBlock(references,esc)+online:'';
-    if(!part.count&&!cited)return `<section class="notes-part is-empty" data-section="${esc(part.section)}">`
-      +`<h3>${esc(part.section)} <span class="muted">nothing yet</span>${add}</h3>`
-      +`<div class="notes-empty"><p class="muted">${esc(EMPTINESS[part.section]||'')}</p>`
-      +(assembled?'':`<button class="button" data-add-note="${esc(part.section)}"${blocked}>`
-      +`Add note to ${esc(part.section)}</button>`)+`</div></section>`;
-    // IN THE ORDER A PERSON PUT THEM, not re-sorted by function on every render. The function
-    // survives as the chip on the card; what it no longer does is bracket the part and undo a
-    // practitioner's arrangement. See `notesOfPart`.
-    const inPart=notesOfPart(all,part.section);
-    const extentOf=noteExtent(inPart);
-    return `<section class="notes-part" data-section="${esc(part.section)}">`
-      +`<h3>${esc(part.section)} <span class="muted">${part.count} note`
-      +`${part.count===1?'':'s'} · ${extentOf.words.toLocaleString()} words</span>${add}</h3>`
-      +cited
-      +`<div class="notes-drop" data-drop="${esc(part.section)}">`
-      +inPart.map(note=>{
+  /** ONE NOTE'S CARD, in a part of the write-up or under a story map's chapter (experiment 253). */
+  const card=(note:Note,section:string,drag=true)=>{
         const text=bodyOf(note);
         ordinal++;
         const id=noteKey(note);
@@ -357,8 +342,8 @@ export function notesPanel(notes:readonly Note[],
         // call that keeps a new one, so a card that can be picked up and never put down is the
         // same false affordance one control further on -- and its refusal blames the note's kind,
         // which in this state is not the reason.
-        return `<article class="notes-note k-${note.kind}" draggable="${run.readOnly||kept?'false':'true'}" `
-          +`data-note="${esc(id)}" data-section="${esc(part.section)}">`
+        return `<article class="notes-note k-${note.kind}" draggable="${!drag||run.readOnly||kept?'false':'true'}" `
+          +`data-note="${esc(id)}" data-section="${esc(section)}">`
           +`<div class="notes-labels">`
           +`<span class="ord">${ordinal}.</span>`
           +`<span class="notes-kind notes-kind-${note.kind}">${note.kind}</span>`
@@ -397,10 +382,50 @@ export function notesPanel(notes:readonly Note[],
                 ?`<p class="muted">${esc(note.detail)}</p>`:''))
           +`<p class="len muted">${words(text)} words · ${text.length} chars</p>`
           +`</article>`;
-      }).join('')
+  };
+  const body=parts.map(part=>{
+    // NO NOTES OF ITS OWN IN REFERENCES. The practitioner, 2026-11-02: *"A Reference entry is there because
+    // there is an entry in the main body ... where provenance is known."* A work is cited from its note.
+    const assembled=part.section==='References';
+    const add=assembled?'':`<button class="button small" data-add-note="${esc(part.section)}"${blocked}>`
+      +`+ note</button>`;
+    const cited=part.section==='References'?referenceBlock(references,esc)+online:'';
+    if(!part.count&&!cited)return `<section class="notes-part is-empty" data-section="${esc(part.section)}">`
+      +`<h3>${esc(part.section)} <span class="muted">nothing yet</span>${add}</h3>`
+      +`<div class="notes-empty"><p class="muted">${esc(EMPTINESS[part.section]||'')}</p>`
+      +(assembled?'':`<button class="button" data-add-note="${esc(part.section)}"${blocked}>`
+      +`Add note to ${esc(part.section)}</button>`)+`</div></section>`;
+    // IN THE ORDER A PERSON PUT THEM, not re-sorted by function on every render. The function
+    // survives as the chip on the card; what it no longer does is bracket the part and undo a
+    // practitioner's arrangement. See `notesOfPart`.
+    const inPart=notesOfPart(all,part.section);
+    const extentOf=noteExtent(inPart);
+    return `<section class="notes-part" data-section="${esc(part.section)}">`
+      +`<h3>${esc(part.section)} <span class="muted">${part.count} note`
+      +`${part.count===1?'':'s'} · ${extentOf.words.toLocaleString()} words</span>${add}</h3>`
+      +cited
+      +`<div class="notes-drop" data-drop="${esc(part.section)}">`
+      +inPart.map(note=>card(note,part.section)).join('')
       +`</div></section>`;
   }).join('');
 
+  if(story){
+    const inChapters=new Set(story.chapters.map(c=>c.note).filter(Boolean));
+    const noteOf=(id:string|undefined)=>id?all.find(n=>'id' in n&&n.id===id):undefined;
+    const chapters=story.chapters.map((c,i)=>{const note=noteOf(c.note);
+      return `<section class="notes-part" data-story-chapter="${i+1}"><h3>Chapter ${i+1} of ${story.chapters.length}: ${esc(c.heading)}</h3>`
+        +(note?card(note,note.section,false):`<p class="muted">No story note yet. Write it in the step’s Inspector, under In the story map.</p>`)+`</section>`;}).join('');
+    const others=all.filter(n=>!('id' in n&&inChapters.has(n.id)));
+    const add=`<button class="button small" data-add-note="Results"${blocked}>+ note</button>`;
+    return head
+      +(story.chapters.length?chapters:`<section class="notes-part is-empty"><h3>Chapters <span class="muted">none yet</span></h3>`
+        +`<p class="muted">Mark a step with In the story map in its Inspector: each marked step is a chapter.</p></section>`)
+      +`<section class="notes-part" data-story-others><h3>Other notes <span class="muted">${others.length} note${others.length===1?'':'s'}</span>${add}</h3>`
+      +`<p class="muted">Notes that are not a chapter’s story note. The story map does not show them.</p>`
+      +others.map(n=>card(n,n.section,false)).join('')+`</section>`
+      // WORKS CITED, as References lists them where IMRaD is shown (PR #42's review: a chapter's [1] pointed at nothing).
+      +(references.length?`<section class="notes-part" data-story-references><h3>Works cited</h3>${referenceBlock(references,esc)}${online}</section>`:'');
+  }
   return head+body;
 }
 
@@ -505,7 +530,11 @@ export function openNoteDialog(note:Note,context:NoteContext,esc:Escape){
   const functions=KNOWN_NOTE_FUNCTIONS.includes(fn)||!fn
     ?KNOWN_NOTE_FUNCTIONS:[...KNOWN_NOTE_FUNCTIONS,fn];
   // EACH LABEL NAMES ITS CONTROL (2026-11-09): a label beside a select, not tied to it, names nothing to a screen reader.
-  $('#note-coords').innerHTML=`<span class="field"><label${choose?' for="note-section"':''}>IMRaD section</label>`
+  // NO IMRaD WHERE NO TARGET USES IT (experiment 253): a story map's notes keep the section and function they have,
+  // unshown and unchanged.
+  const imrad=context.imrad!==false;
+  $('#note-coords').innerHTML=(!imrad?(choose?`<input type="hidden" id="note-section" value="${esc(note.section)}">`
+      +`<input type="hidden" id="note-function" value="${esc(fn)}">`:''):`<span class="field"><label${choose?' for="note-section"':''}>IMRaD section</label>`
     +(choose
       ?`<select id="note-section">${WRITE_UP_PARTS.filter(value=>value!=='References'||note.section==='References').map(value=>`<option value="${esc(value)}"`
         +`${value===note.section?' selected':''}>${esc(value)}</option>`).join('')}</select>`
@@ -515,7 +544,7 @@ export function openNoteDialog(note:Note,context:NoteContext,esc:Escape){
     +(choose
       ?`<select id="note-function">${options(functions,fn,'unstated')}</select>`
       :`<span class="fixed">${esc(fn||'unstated')}${fn?' — fixed':''}</span>`)
-    +`</span>`
+    +`</span>`)
     // WHOSE WORDS, AND WHOSE ARGUMENT, on an authored note only: a quotation is verbatim by its kind, and the other
     // two are this application's wording. Read-only where set and the note cannot be edited here.
     +(choose?['words','argument'].map(which=>{
@@ -529,7 +558,7 @@ export function openNoteDialog(note:Note,context:NoteContext,esc:Escape){
         .map(([name,list,v])=>`<span class="field"><label>${name}</label><span class="fixed">${esc(answerLabel(list as typeof NOTE_WORDS,v as string))}</span></span>`).join(''))
     +((choose||wordsWas||argumentWas)?`<p id="note-form-gloss" class="gloss">${esc(sourceGloss(wordsWas,argumentWas))}`
       +(hasManual('surface:notes')?` <button class="chip" id="note-form-examples">Examples</button>`:'')+`</p>`:'')
-    +(choose?`<div id="note-guide" class="note-guide">${guideHTML(note.section,esc)}</div>`:'')
+    +(choose&&imrad?`<div id="note-guide" class="note-guide">${guideHTML(note.section,esc)}</div>`:'')
     +`<span class="field"><label>Produced by</label>`
     // SAID RATHER THAN LEFT BLANK. A note with no workflow behind it is a fact about the note --
     // it is the author's own, and nothing will rewrite it on the next run.
@@ -541,7 +570,8 @@ export function openNoteDialog(note:Note,context:NoteContext,esc:Escape){
   if(examples)examples.onclick=()=>openManual('surface:notes','Notes',esc);
   if(manual&&widget)manual.onclick=()=>openManual(widget.type,widget.title,esc);
   const gloss=$('#note-gloss');
-  const sayGloss=(which:string)=>{gloss.textContent=which&&FUNCTION_GLOSS[which]
+  // NO IMRaD, NO GLOSS OF ITS FUNCTION (PR #42's review): a story map's note said what an IMRaD function does for a reader.
+  const sayGloss=(which:string)=>{gloss.textContent=!imrad?'':which&&FUNCTION_GLOSS[which]
     ?`${which} — ${FUNCTION_GLOSS[which]}`
     :which&&!KNOWN_NOTE_FUNCTIONS.includes(which)
     ?`${which} — a function this application does not name, kept as its author wrote it`
@@ -572,7 +602,9 @@ export function openNoteDialog(note:Note,context:NoteContext,esc:Escape){
   const tell=(of:string)=>{count.textContent=`${words(of)} words · ${of.length} chars`;};
   // IN EACH TARGET: the heading and length this note's role takes in each product the project writes towards.
   const targetsPanel=$('#note-targets');
-  const drawTargets=(sec:string,f:string)=>{const rows=context.targetsFor?.(sec as WriteUpPart,f)??[];
+  // AND NO "NO TARGET HAS A PLACE" (PR #42's review): a story map places a note by the chapter it is written for, not by
+  // its section and function, so what this panel says of those does not apply.
+  const drawTargets=(sec:string,f:string)=>{if(!imrad){targetsPanel.innerHTML='';return;}const rows=context.targetsFor?.(sec as WriteUpPart,f)??[];
     targetsPanel.innerHTML=rows.length?`<h4>In each target</h4><ul>${rows.map(r=>`<li><strong>${esc(r.label)}</strong>: ${esc(r.heading)}, ${esc(r.length)}</li>`).join('')}</ul>`
       :context.targetsFor?'<p class="muted">No target the project writes towards has a place for a note of this section and function.</p>':'';};
   drawTargets(note.section,fn);

@@ -27,13 +27,18 @@ export type ManualStep=
   /** A FILE OF THE EXAMPLE'S REPOSITORY, downloaded and chosen where a widget takes a file and not a URL (2026-11-08):
    *  the path is the repository's, at the commit the example is pinned to. */
   | {file:string; label:string; path:string; dialog?:string}
+  /** FILES DOWNLOADED FROM THEIR PUBLISHER, where its terms allow no copy in the example's repository (2026-12-10: PSMSL's
+   *  tide-gauge records): each name under `from`, downloaded and chosen together. */
+  | {file:string; label:string; download:{site:string; from:string; names:string[]}; dialog?:string}
   /** Several options of one list, named as the reader sees them: the boroughs among a level's units. */
   | {pick:string; label:string; values:string[]; dialog?:string}
   | {keyRole:string; value:'primary'|'secondary'|''; shown:string; dialog?:string}
   /** A VALUE EDITED BY HAND in a step's Data quality, under Records (experiment 214): the record as Records names it
    *  (a point's id, or `row N`), the column, and the value to type. */
   | {edit:string; record:string; column:string; value:string}
-  | {run:true}
+  /** A RUN; `stops` where it is meant to stop and ask for a decision, with words its notice says (2026-12-10: Relate asks
+   *  what to do with rows that have no match only once a run has found them). */
+  | {run:true; stops?:string}
   | {see:string; check?:string; appears?:string; timeout?:number}
   | {note:string};
 
@@ -65,6 +70,8 @@ export function validateManual(value:unknown):WorkedExampleManual{
       if('connect' in step){named(step.connect.from);named(step.connect.to);}
       if(('fill' in step||'choose' in step)&&step.in)named(step.in);
       if('edit' in step)named(step.edit);
+      if('file' in step&&'download' in step&&(!/^https:\/\//.test(step.download.from)||!step.download.names.length||step.download.names.some(n=>!/^[\w.-]+$/.test(n))))
+        throw new Error(`${where} downloads files: give an https address and the files' names.`);
     });
   }
   return manual;
@@ -93,6 +100,9 @@ export function stepSentence(step:ManualStep,types:Record<string,string>,title:(
   if('reuse' in step)return `Under ${bold('From this project',esc)} in the library, add the ${bold(title(step.reuse),esc)} `
     +`of “${esc(step.from)}”. It keeps that workflow's table and settings, so nothing is fetched or set up again.`;
   if('select' in step)return `Select ${node(step.select)} on the canvas.`;
+  // A SECOND RASTER (2026-12-10) has no input of its own until it is added, under Add another raster in the Inspector.
+  if('connect' in step&&/^raster_\d+$/.test(step.connect.port))return `Select ${node(step.connect.to)}, and under `
+    +`${bold('Add another raster',esc)} in the Inspector, choose ${node(step.connect.from)}: it is read beside the raster already held.`;
   if('connect' in step)return `Connect the output of ${node(step.connect.from)} to the <em>${esc(step.connect.port)}</em> `
     +`input of ${node(step.connect.to)}.`;
   if('click' in step)return sentence(`Press ${bold(step.label,esc)}.${step.opens?` The ${esc(step.opens)} ${surfaceKind(step.opens)} opens.`:''}`);
@@ -100,6 +110,9 @@ export function stepSentence(step:ManualStep,types:Record<string,string>,title:(
   // instead of typing we should offer it for labels, titles, subjects, URLs like the Zenodo one."*
   if('fill' in step)return sentence(`Set ${bold(step.label,esc)}${where(step.in)} to <code>${esc(step.value)}</code>`
     +`<button type="button" class="manual-copy" data-copy="${esc(step.value)}" aria-label="Copy ${esc(step.label)}">Copy</button>.`);
+  if('file' in step&&'download' in step){const d=step.download,many=d.names.length>1;
+    return sentence(`Download ${d.names.map(n=>`<code>${esc(n)}</code>`).join(', ')} from <a href="${esc(d.from)}" target="_blank" rel="noopener">${esc(d.site)}</a>, `
+      +`then choose ${many?'them together':'it'} under ${bold(step.label,esc)}.`);}
   if('file' in step)return sentence(`Download <code>${esc(step.path)}</code> from this example\u2019s repository, then choose it `
     +`under ${bold(step.label,esc)}.`);
   if('choose' in step)return sentence(`For ${bold(step.label,esc)}${where(step.in)}, choose ${bold(step.shown??step.value,esc)}.`);
@@ -109,7 +122,8 @@ export function stepSentence(step:ManualStep,types:Record<string,string>,title:(
   if('keyRole' in step)return sentence(`Make <code>${esc(step.keyRole)}</code> a ${bold(step.shown,esc)}.`);
   if('edit' in step)return `Open ${bold('Edit records…',esc)} of ${node(step.edit)}, and under ${bold('Records',esc)} set `
     +`<code>${esc(step.column)}</code> of ${bold(step.record,esc)} to <code>${esc(step.value)}</code>. It is kept as an edit on the step, with the value it replaced; the file is not changed.`;
-  if('run' in step)return `Press ${bold('Run workflow',esc)}.`;
+  if('run' in step)return step.stops?`Press ${bold('Run workflow',esc)}. It stops and asks a decision of you: \u201c${esc(step.stops)}\u201d.`
+    :`Press ${bold('Run workflow',esc)}.`;
   if('see' in step)return `You should see ${esc(step.see)}.`;
   return esc(step.note);
 }

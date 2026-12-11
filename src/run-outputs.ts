@@ -13,6 +13,7 @@ import {declaredUpstream,inDeclaredOrder,scalesOf} from './column-metadata.js';
 import {mapOutput} from './map-output.js';
 import {decisionPresentation} from './output-contract.js';
 import {isPolygonPort} from './polygon-layers.js';
+import {hillshadeOf,reliefWords} from './relief.js';
 import {drawnDensity,isRasterPort,MAX_DRAWN_SIDE,type PanelScale,pooledBreaks,RAMPS,rasterMeasure,singleRasterScale,thinnedOutline} from './raster-panels.js';
 import {rasterUnitsOf} from './raster-units.js';
 import type {RasterGrid} from './raster.js';
@@ -37,6 +38,20 @@ export async function runChartOutput(ctx:StepContext<'chart_output'>):Promise<un
       const arrived=inputs.records as unknown as (DisplayValue&{series?:unknown;
         kind?:string;keys?:string[];valueField?:string;chart?:ChartSummary})|undefined;
       if(!arrived)throw new Error('Connect a table to this Chart.');
+      // THE PRISMA 2020 FLOW DIAGRAM (0.225), drawn from a flow table's own rows, box by box.
+      if(node.params.figure==='flow'){
+        const {flowOf,flowSentence}=await import('./prisma-flow.js');
+        const flow=flowOf(arrived as unknown as import('./data-table.js').DataTable);
+        const sentence=flowSentence(flow);
+        const q=(v:string)=>JSON.stringify(v),n=(v:number)=>`"${v}"^^xsd:integer`;
+        const facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.\n`
+          +`<urn:fieldwork:run:${runId}:view:${node.id}> a fw:FlowDiagram, prov:Activity; `
+          +`prov:used <urn:fieldwork:run:${runId}:output:${recordsEdge.from}>; fw:flowStandard ${q('PRISMA 2020')}; `
+          +`fw:routesDrawn ${n(flow.routes.length)}; fw:includedReportCount ${n(flow.included)}.\n`;
+        value={kind:'prisma-flow',flow,sentence,rows:[],centers:[]} as unknown as DisplayValue;
+        receipts.push({nodeId:node.id,kind:'presentation',facts,rules:'',input:facts,conclusions:[],method:sentence});
+        return value;
+      }
       // WHO INFECTED WHOM, as chains over time (experiment 200, step 5): drawn from the table's own rows.
       if(node.params.figure==='tree'){
         const t=node.params.tree;
@@ -338,12 +353,16 @@ async function drawMap(ctx:StepContext<'map_output'>):Promise<unknown>{
     // ONE RASTER, SHADED BY THE PANELS' RULE (2026-11-17): its unit decides a count per km² or its value.
     const rasterScale=singleRasterScale(inputs.raster,workflow.nodes.find(n=>n.id===source)?.params.label||source,
       inputs.raster.asset?rasterUnitsOf(inputs.raster.asset)?.units:undefined,node.params.rasterShading);
+    // RELIEF (Map's manual, History: hillshade, 2026-12-10): the raster's heights shaded by GDAL, at the size they are drawn.
+    const reliefChosen=node.params.rasterShading?.relief;
+    const rasterRelief=reliefChosen?{...await hillshadeOf(inputs.raster),relief:reliefChosen}:undefined;
+    const reliefFact=(subject:string)=>rasterRelief?`${subject} fw:drawnAs ${JSON.stringify(reliefWords(rasterRelief.relief,rasterRelief))}^^<http://www.w3.org/2001/XMLSchema#string>.\n`:'';
     if(rasterLayers.length&&inputs.area){
       const mapped=mapOutput(node,{area:inputs.area,points:pointInputs()},runId);
-      value={...mapped.value,raster:inputs.raster,rasterScale} as unknown as DisplayValue;
+      value={...mapped.value,raster:inputs.raster,rasterScale,...(rasterRelief?{rasterRelief}:{})} as unknown as DisplayValue;
       if(mapped.receipt){
         mapped.receipt.facts+=`<urn:fieldwork:run:${runId}:map:${node.id}> `
-          +`prov:used <urn:fieldwork:run:${runId}:output:${source}>.\n`;
+          +`prov:used <urn:fieldwork:run:${runId}:output:${source}>.\n`+reliefFact(`<urn:fieldwork:run:${runId}:map:${node.id}>`);
         mapped.receipt.input=mapped.receipt.facts;
         mapped.receipt.method=`${mapped.receipt.method} The raster is drawn as ground beneath `
           +'the layers wired beside it; no resampling and no new inference.';
@@ -352,8 +371,9 @@ async function drawMap(ctx:StepContext<'map_output'>):Promise<unknown>{
       return value;
     }
     const shown=decisionPresentation(node,{kind:'raster-map',raster:inputs.raster,boundary:inputs.raster.boundary,rows:[],centers:[]},source,runId);
-    value={...shown.value,rasterScale} as unknown as DisplayValue;
-    shown.receipt.facts+=`<urn:fieldwork:run:${runId}:map:${node.id}> fw:drawnAs ${JSON.stringify(`${rasterScale.mode==='density'?`${rasterScale.label} of each cell's area on the sphere`:`${rasterScale.label}, as each cell holds it`}, in ${rasterScale.breaks.length+1} ${rasterScale.classes==='equal'?'equal steps':'quantile classes'}`)}^^<http://www.w3.org/2001/XMLSchema#string>.\n`;
+    value={...shown.value,rasterScale,...(rasterRelief?{rasterRelief}:{})} as unknown as DisplayValue;
+    // HILLSHADE ALONE draws no colours, so no classes are said (PR #42 review).
+    shown.receipt.facts+=reliefFact(`<urn:fieldwork:run:${runId}:map:${node.id}>`)+(reliefChosen==='hillshade'?'':`<urn:fieldwork:run:${runId}:map:${node.id}> fw:drawnAs ${JSON.stringify(`${rasterScale.mode==='density'?`${rasterScale.label} of each cell's area on the sphere`:`${rasterScale.label}, as each cell holds it`}, in ${rasterScale.breaks.length+1} ${rasterScale.classes==='equal'?'equal steps':'quantile classes'}`)}^^<http://www.w3.org/2001/XMLSchema#string>.\n`);
     shown.receipt.input=shown.receipt.facts;receipts.push(shown.receipt);return value;}// A MAP OF POINTS NEEDS SOMETHING TO PUT THEM ON. The relation every row carries -- inside,
     // on the boundary, outside -- is a relation TO the study area, so without one there is no
     // map to draw and `mapOutput` read `boundary` off nothing: "Cannot read properties of

@@ -1,10 +1,11 @@
 # 236 · Parameters recorded from literature
 
-_Created 2026-12-08 · Updated 2026-12-09_
+_Created 2026-12-08 · Updated 2026-12-10_
 
 **Status:** asked. Written before anything is built. The record format is checked against the nine Hagelloch sets
 and a mockup is drawn (2026-12-09); the practitioner read the mockup the same day and decided equations for derived
-values. Standards for model parameters are being researched.
+values. Standards for model parameters were researched the same day. On 2026-12-10 the record gained an optional
+interval, sample size and distribution.
 
 ## The question
 
@@ -161,6 +162,30 @@ which had a passage on every record.
 │ latent period · Pink Book · average 14 d · indirect     [Edit]   │
 └──────────────────────────────────────────────────────────────────┘
 ```
+
+## An interval, a sample size and a distribution, decided 2026-12-10
+
+The practitioner: *"For 236 yes to additional interval, sample size and distribution."* Each is optional, under
+`states`, and holds what the work reports, in its terms. A record still never converts. The numbers below are made up
+to show the shape.
+
+```json
+"states": {"what": "time from exposure to rash onset", "statistic": "median", "value": 12.5, "unit": "d",
+  "interval": {"lower": 11.8, "upper": 13.4, "level": 95, "kind": "confidence"},
+  "sampleSize": {"value": 154, "of": "cases"},
+  "distribution": {"name": "lognormal", "parameters": {"meanlog": 2.53, "sdlog": 0.19}, "as": "fitted by the authors"}}
+```
+
+- `interval.kind`: confidence, credible, range, interquartile range, or percentiles of the distribution. Spread between
+  people and uncertainty about an estimate are kept apart, which epireview's fields do not always do (the research
+  note). No `level` where the work states none.
+- `sampleSize.of`: what was counted, such as cases, households or contact pairs.
+- `distribution.name` from epiparameter's list (lognormal, gamma, Weibull, negative binomial, geometric, Poisson,
+  normal), its parameters in the form the work uses, and `as`: fitted by the authors, or named only. A work stating only
+  a fitted distribution leaves `statistic` and `value` empty.
+- Not yet: an interval on each of a distribution's own parameters, until a work in a set needs one.
+
+To do: draw the three rows in the mockup, and count how many of the nine Hagelloch sets' records would use each field.
 
 ## IDO and MIRA, checked 2026-12-09
 

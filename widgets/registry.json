@@ -131,7 +131,7 @@
   {
    "id": "urn:fieldwork:widget:apply_ruleset",
    "nodeType": "apply_ruleset",
-   "currentVersion": "0.22.1",
+   "currentVersion": "0.22.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -277,6 +277,11 @@
      "version": "0.22.1",
      "path": "widgets/releases/apply_ruleset/0.22.1.json",
      "sha256": "faf9a523530d6870b4346eb8e397bf0da5bdafbefe09d0d1a67c74d28a43c4d6"
+    },
+    {
+     "version": "0.22.2",
+     "path": "widgets/releases/apply_ruleset/0.22.2.json",
+     "sha256": "6f25fba9c726f5df4e981ac13aee7a4a6be48e652c92de4286959377d4f65ffc"
     }
    ]
   },
@@ -456,7 +461,7 @@
   {
    "id": "urn:fieldwork:widget:chart_output",
    "nodeType": "chart_output",
-   "currentVersion": "0.31.0",
+   "currentVersion": "0.32.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -712,6 +717,11 @@
      "version": "0.31.0",
      "path": "widgets/releases/chart_output/0.31.0.json",
      "sha256": "342fbacab13ebc729a3a88f8983dd04220967a0d52ee1ece6e7be70817df0116"
+    },
+    {
+     "version": "0.32.0",
+     "path": "widgets/releases/chart_output/0.32.0.json",
+     "sha256": "bed0e6521c156219324ef733cb48e241d01e286b03f70650f8aa2e1935398533"
     }
    ]
   },
@@ -792,7 +802,7 @@
   {
    "id": "urn:fieldwork:widget:clip_raster",
    "nodeType": "clip_raster",
-   "currentVersion": "1.3.0",
+   "currentVersion": "1.4.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -848,6 +858,16 @@
      "version": "1.3.0",
      "path": "widgets/releases/clip_raster/1.3.0.json",
      "sha256": "d42e6a90b366e61f2434720faf3403d4a2c69e81a0e069162bc439e2936fb7b1"
+    },
+    {
+     "version": "1.4.0",
+     "path": "widgets/releases/clip_raster/1.4.0.json",
+     "sha256": "84e24cf8d767b5a54896979d3a42ecc9dcd4fa9acca710e0f1b5677ce39e7792"
+    },
+    {
+     "version": "1.4.1",
+     "path": "widgets/releases/clip_raster/1.4.1.json",
+     "sha256": "2ca3671df6a6bdf41548f305669f7c3746a1063d2047f45f402b41cfa5dad4bf"
     }
    ]
   },
@@ -1229,7 +1249,7 @@
   {
    "id": "urn:fieldwork:widget:group_table",
    "nodeType": "group_table",
-   "currentVersion": "0.12.0",
+   "currentVersion": "0.12.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -1325,6 +1345,11 @@
      "version": "0.12.0",
      "path": "widgets/releases/group_table/0.12.0.json",
      "sha256": "b865c84bbb8376c389ddb31aaca2407887b616f2e84b0785a963fde768a9429d"
+    },
+    {
+     "version": "0.12.1",
+     "path": "widgets/releases/group_table/0.12.1.json",
+     "sha256": "774a1f7b43b6cda6cb608783bcea9c729aba1122bd04dbe888d56ad912d8ef3e"
     }
    ]
   },
@@ -1532,7 +1557,7 @@
   {
    "id": "urn:fieldwork:widget:map_output",
    "nodeType": "map_output",
-   "currentVersion": "0.58.0",
+   "currentVersion": "0.63.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2003,6 +2028,31 @@
      "version": "0.58.0",
      "path": "widgets/releases/map_output/0.58.0.json",
      "sha256": "fcb2bfc951eb4c8e8490b44e9479cce40b071e1eea2e9201667e0f2948a99bc9"
+    },
+    {
+     "version": "0.59.0",
+     "path": "widgets/releases/map_output/0.59.0.json",
+     "sha256": "714ea9aa634a7693eecdd9075ca5be39cac9c6791cb821ea1fd77eeafe00985d"
+    },
+    {
+     "version": "0.60.0",
+     "path": "widgets/releases/map_output/0.60.0.json",
+     "sha256": "22d5289975f8c8c4a61a5addfb642d8ed2bc446a0b46e7508de2f2d5ccf18bec"
+    },
+    {
+     "version": "0.61.0",
+     "path": "widgets/releases/map_output/0.61.0.json",
+     "sha256": "3fa970df953f466527b82a155d156199cfedf68b1c3b8a704eefd3b1e3518e82"
+    },
+    {
+     "version": "0.62.0",
+     "path": "widgets/releases/map_output/0.62.0.json",
+     "sha256": "8756e17d7d65da80b80e935c7add1fc9f2a5a6bcdf4ac7aba962d244e69a3c14"
+    },
+    {
+     "version": "0.63.0",
+     "path": "widgets/releases/map_output/0.63.0.json",
+     "sha256": "c259decd025b59ca9f1b89d893b35dc7cf4f43f0316c499292df0ebdbd3aaf28"
     }
    ]
   },
@@ -2078,7 +2128,7 @@
   {
    "id": "urn:fieldwork:widget:measure_distance",
    "nodeType": "measure_distance",
-   "currentVersion": "0.11.0",
+   "currentVersion": "0.12.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2134,6 +2184,11 @@
      "version": "0.11.0",
      "path": "widgets/releases/measure_distance/0.11.0.json",
      "sha256": "d195743e33fbd525409b77aac043a051bd4c2a3d0ae1fd353c65b9903fce1d9e"
+    },
+    {
+     "version": "0.12.0",
+     "path": "widgets/releases/measure_distance/0.12.0.json",
+     "sha256": "265e75fbdaa66745d00b8f8bd25704cb05500459b1841f8db547dbe2e6c5f1e4"
     }
    ],
    "previousNodeTypes": [
@@ -2900,7 +2955,7 @@
   {
    "id": "urn:fieldwork:widget:relate_table",
    "nodeType": "relate_table",
-   "currentVersion": "0.18.2",
+   "currentVersion": "0.20.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3051,6 +3106,16 @@
      "version": "0.18.2",
      "path": "widgets/releases/relate_table/0.18.2.json",
      "sha256": "868d9a13062430d7583ba0e0b3aaffaf77f4bc1df92d3f0cf9423bf31bd18d44"
+    },
+    {
+     "version": "0.19.0",
+     "path": "widgets/releases/relate_table/0.19.0.json",
+     "sha256": "aecb78543d6a79a1c5299a39b94f671788ca758e1536fcad5277e8639d8c3886"
+    },
+    {
+     "version": "0.20.0",
+     "path": "widgets/releases/relate_table/0.20.0.json",
+     "sha256": "16520646838e1b8fe1678fae9df7c75d3f0237faf4c730336c7344e7491b66bc"
     }
    ]
   },
@@ -3084,7 +3149,7 @@
   {
    "id": "urn:fieldwork:widget:sample_raster",
    "nodeType": "sample_raster",
-   "currentVersion": "0.12.0",
+   "currentVersion": "0.12.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -3175,13 +3240,18 @@
      "version": "0.12.0",
      "path": "widgets/releases/sample_raster/0.12.0.json",
      "sha256": "8e624fa004e931e415be8327b7f7338f96a5bab2b588b059e9838a41ca0f970a"
+    },
+    {
+     "version": "0.12.1",
+     "path": "widgets/releases/sample_raster/0.12.1.json",
+     "sha256": "2231a541857aeb039d4ce078a08f67e017bbacc8c5c3222694dbbac6b85c3864"
     }
    ]
   },
   {
    "id": "urn:fieldwork:widget:append_rows",
    "nodeType": "append_rows",
-   "currentVersion": "0.8.0",
+   "currentVersion": "0.9.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3252,6 +3322,11 @@
      "version": "0.8.0",
      "path": "widgets/releases/append_rows/0.8.0.json",
      "sha256": "711b3172a49985cec7914529f7912b2144af39f76af30ac292d2714acee86bb3"
+    },
+    {
+     "version": "0.9.0",
+     "path": "widgets/releases/append_rows/0.9.0.json",
+     "sha256": "4729b4ab92aaa4421d40dbd8412ecd65a4f7227be69262e2befd019ed372e9c0"
     }
    ]
   },
@@ -3674,7 +3749,7 @@
   {
    "id": "urn:fieldwork:widget:table_input",
    "nodeType": "table_input",
-   "currentVersion": "0.28.1",
+   "currentVersion": "0.29.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3875,6 +3950,11 @@
      "version": "0.28.1",
      "path": "widgets/releases/table_input/0.28.1.json",
      "sha256": "7a67bbae1f7857edc383266a9f0c02eb6dbdeb89e58c16b22d51eb3cda1390f3"
+    },
+    {
+     "version": "0.29.0",
+     "path": "widgets/releases/table_input/0.29.0.json",
+     "sha256": "9fd929bc7137b95f7128cc67ff50c5b1d139b1c51c716292d23ff664e400f8d6"
     }
    ]
   },
@@ -4611,7 +4691,7 @@
   {
    "id": "urn:fieldwork:widget:find_literature_for_terms",
    "nodeType": "find_literature_for_terms",
-   "currentVersion": "0.7.0",
+   "currentVersion": "0.8.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4662,6 +4742,11 @@
      "version": "0.7.0",
      "path": "widgets/releases/find_literature_for_terms/0.7.0.json",
      "sha256": "7fc5421a2884287d62f5302aaa0aadf14f55bdb822b2e5a1fc9e07fdb3fde9f4"
+    },
+    {
+     "version": "0.8.0",
+     "path": "widgets/releases/find_literature_for_terms/0.8.0.json",
+     "sha256": "c3f960ac2f2244d3181c5e60b21fb67fa1f444a971ef98f7173d3cca8fe2ca5d"
     }
    ]
   },
@@ -4695,7 +4780,7 @@
   {
    "id": "urn:fieldwork:widget:appraise_works",
    "nodeType": "appraise_works",
-   "currentVersion": "0.6.0",
+   "currentVersion": "0.7.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4741,13 +4826,18 @@
      "version": "0.6.0",
      "path": "widgets/releases/appraise_works/0.6.0.json",
      "sha256": "f1c13571fb3a58693f1961f5964d6e9aa88fc6f7e0bca45709d74794500076d7"
+    },
+    {
+     "version": "0.7.0",
+     "path": "widgets/releases/appraise_works/0.7.0.json",
+     "sha256": "5a8e6e77472e381b70ce8332f14467b5b098c7fa21e082a818b3906fd0be3e65"
     }
    ]
   },
   {
    "id": "urn:fieldwork:widget:appraised_works_table",
    "nodeType": "appraised_works_table",
-   "currentVersion": "0.3.0",
+   "currentVersion": "0.4.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4773,6 +4863,11 @@
      "version": "0.3.0",
      "path": "widgets/releases/appraised_works_table/0.3.0.json",
      "sha256": "de5f03779655da75310144201c3469b6873fa60ffeaeb048d850060492b9a5ac"
+    },
+    {
+     "version": "0.4.0",
+     "path": "widgets/releases/appraised_works_table/0.4.0.json",
+     "sha256": "e2266badcaff2c5010bd7b9234678d6d63e5828335973303965661f6279ac157"
     }
    ]
   },
@@ -4847,7 +4942,7 @@
   {
    "id": "urn:fieldwork:widget:spatial_autocorrelation",
    "nodeType": "spatial_autocorrelation",
-   "currentVersion": "0.2.0",
+   "currentVersion": "0.3.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4863,13 +4958,18 @@
      "version": "0.2.0",
      "path": "widgets/releases/spatial_autocorrelation/0.2.0.json",
      "sha256": "0530d49dae57c9dc80fe19cf16f5548bd5b970e91f4dbbb27832b3209fa6beea"
+    },
+    {
+     "version": "0.3.0",
+     "path": "widgets/releases/spatial_autocorrelation/0.3.0.json",
+     "sha256": "367abb33f68c6eb7b77a990eb8d6db1fff37373b176c0e27d9a8cbb558dec1c0"
     }
    ]
   },
   {
    "id": "urn:fieldwork:widget:contour_lines",
    "nodeType": "contour_lines",
-   "currentVersion": "0.2.0",
+   "currentVersion": "0.4.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4880,6 +4980,33 @@
      "version": "0.2.0",
      "path": "widgets/releases/contour_lines/0.2.0.json",
      "sha256": "64ac60982db63c8fd34d339aa574bd950db516d99a9d32ea8c59613831ad9f76"
+    },
+    {
+     "version": "0.3.0",
+     "path": "widgets/releases/contour_lines/0.3.0.json",
+     "sha256": "4227df5e0c0e182d775af0c0e93c25cd496a77f42003a3a7d9b6d909381f58ec"
+    },
+    {
+     "version": "0.3.1",
+     "path": "widgets/releases/contour_lines/0.3.1.json",
+     "sha256": "81d8ffd1f57915dca79d8e814b8c7e94bd0db3a03558a31f5e51b8c567961629"
+    },
+    {
+     "version": "0.4.0",
+     "path": "widgets/releases/contour_lines/0.4.0.json",
+     "sha256": "33f0b574eef882aacf7a5263bcf1ad717aef35fcc308222ea84b3c39fd716461"
+    }
+   ]
+  },
+  {
+   "id": "urn:fieldwork:widget:query_tables",
+   "nodeType": "query_tables",
+   "currentVersion": "0.1.0",
+   "releases": [
+    {
+     "version": "0.1.0",
+     "path": "widgets/releases/query_tables/0.1.0.json",
+     "sha256": "74f80cdc4d85a32c4ddd3c724d9fbfeee61a4dec4d8be9c81908382578fe803b"
     }
    ]
   }

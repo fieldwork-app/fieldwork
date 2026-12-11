@@ -130,14 +130,19 @@ test('records the rules cannot read are surfaced, and the notice can be read and
   await expect(offer).toHaveText('Read 63 values as numbers');
   await offer.click();
   await expect(alert).toHaveCount(0);
+  // EACH RUN AFTER IT WARNS AGAIN, of the 3 records with no value, and a warning stays until it is closed. It sits over
+  // the step clicked next, so it is closed first, as a person would (CI WebKit, 2026-12-09 and 12-10; 4 of 4 locally).
+  const closeWarning=async()=>{await expect(toast).toHaveClass(/visible/);await toast.locator('button').click();await expect(toast).not.toHaveClass(/visible/);};
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await closeWarning();
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="text-building"]').click();
   await expect(page.locator('#alert-details')).toHaveCount(0);
   await page.keyboard.press('ControlOrMeta+z');
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await closeWarning();
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="text-building"]').click();
 

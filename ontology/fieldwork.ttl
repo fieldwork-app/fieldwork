@@ -1555,6 +1555,14 @@ fw:rasterMaskMarginPixels a owl:DatatypeProperty;
   rdfs:comment "The outer margin in native pixels applied to the inclusion test, between 0 and 1. A margin is a grid distance, not metres, and is this prototype\u2019s own extension with no GDAL equivalent.".
 fw:rasterMarginPixels a owl:DatatypeProperty; rdfs:domain fw:RasterClipping; rdfs:range xsd:decimal;
   rdfs:comment "Outward cutline margin measured in native raster pixel coordinates, not metres.".
+fw:belowLevel a owl:DatatypeProperty; rdfs:domain fw:RasterClipping; rdfs:range xsd:decimal;
+  rdfs:label "The level the cells kept are below";
+  rdfs:comment "Added 2026-12-10, Clip raster 1.4.0: in the raster's own unit; a cell at the level is not below it. Typed, or the one number of a table's column (fw:belowLevelColumn).".
+fw:belowLevelColumn a owl:DatatypeProperty; rdfs:domain fw:RasterClipping; rdfs:range xsd:string;
+  rdfs:label "The column of a table that gave the level".
+fw:belowLevelCellCount a owl:DatatypeProperty; rdfs:range xsd:integer;
+  rdfs:label "Cells kept below the level";
+  rdfs:comment "Of the cells with a value inside the boundary (fw:validCellCount), those below fw:belowLevel.".
 fw:clipGeometry a owl:ObjectProperty; rdfs:domain fw:SpatialOperation; rdfs:range geo:Geometry;
   rdfs:comment "The actual cutline used by a raster clipping activity, distinct from the shared study area.".
 fw:sourcePixelWindow a owl:DatatypeProperty.

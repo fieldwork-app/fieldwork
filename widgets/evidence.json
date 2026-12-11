@@ -45,11 +45,11 @@
  "weakest": "exampleUseCount 0 and a lab check still owed. That is the bottom of the ladder and the population the pending exemption is about.",
  "note": "Derived by scripts/widget-evidence.mjs from the shipped example workflows, the node types declared for each pinned worked example in widgets/examples.json, and widgets/check-coverage.json. Never hand-edited. Use counts through a composition, because a micro_workflow node is its members. A pinned example in its own repository counts as one example use like any other, and is read from the catalogue declaration rather than from a clone, so this file does not depend on what any machine happens to have checked out. Field use is declared and empty: an empty top rung is a measurement, a missing one is a flattering omission.",
  "counts": {
-  "declared only": 3,
+  "declared only": 4,
   "example only": 7,
-  "parity only": 10,
+  "parity only": 9,
   "example, lab not applicable": 11,
-  "example+parity": 28,
+  "example+parity": 29,
   "neither applies": 2
  },
  "compositionsUsedByNoExample": [
@@ -208,19 +208,22 @@
   },
   {
    "nodeType": "clip_raster",
-   "exampleUses": [],
-   "exampleUseCount": 0,
+   "exampleUses": [
+    "sea-level-rise-philippines"
+   ],
+   "exampleUseCount": 1,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
-   "rung": "parity only"
+   "rung": "example+parity"
   },
   {
    "nodeType": "contour_lines",
    "exampleUses": [
-    "brazil-dengue-rj-2024"
+    "brazil-dengue-rj-2024",
+    "sea-level-rise-philippines"
    ],
-   "exampleUseCount": 1,
+   "exampleUseCount": 2,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -559,6 +562,15 @@
    "labOwed": false,
    "fieldUse": [],
    "rung": "parity only"
+  },
+  {
+   "nodeType": "query_tables",
+   "exampleUses": [],
+   "exampleUseCount": 0,
+   "lab": "awaiting",
+   "labOwed": true,
+   "fieldUse": [],
+   "rung": "declared only"
   },
   {
    "nodeType": "raster_input",

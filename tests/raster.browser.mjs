@@ -206,3 +206,40 @@ test('Clip raster\'s Inspector is the standard one, and its settings change only
  await expect(page.locator('.standard-sentence')).toContainText('whose centre is inside the boundary');
  await expect(page.locator('.standard-sentence')).toContainText('the connected study area');
 });
+
+/** ONLY THE CELLS BELOW A LEVEL (2026-12-10): typed in Configure…, refused where it is no number, said in the sentence; with
+ *  a table on levels, its column is asked for instead. */
+test('Clip raster keeps the cells below a level, typed or from a table of levels',async({page})=>{
+ await page.goto('/?example=blank');await page.locator('#workflow-file').setInputFiles({name:'raster.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(rasterWorkflow()))});
+ await page.locator('[data-view="workflow"]').click();await page.locator('.react-flow__node[data-id="raster-clip"]').click();
+ const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id==='raster-clip').params);
+ await page.locator('#configure-step').click();const dialog=page.locator('#clip-config');
+ await expect(dialog.locator('#clip-level')).toHaveCount(0);
+ await dialog.locator('#clip-below-on').check();
+ await dialog.locator('#clip-level').fill('');await dialog.locator('#clip-level').dispatchEvent('change');
+ await expect(dialog.locator('#config-apply')).toBeDisabled();await expect(dialog).toContainText('The level is a number');
+ await dialog.locator('#clip-level').fill('1.25');await dialog.locator('#clip-level').dispatchEvent('change');
+ await expect(dialog).toContainText('only the cells below 1.25');
+ await dialog.locator('#config-apply').click();await expect(dialog).toHaveCount(0);
+ expect((await saved()).below).toEqual({level:1.25});
+ await expect(page.locator('.standard-sentence')).toContainText('only the cells below 1.25');
+ // Unticked, the level goes.
+ await page.locator('#configure-step').click();await dialog.locator('#clip-below-on').uncheck();await dialog.locator('#config-apply').click();
+ expect((await saved()).below).toBeUndefined();
+ // A table on levels: its column is asked for.
+ const withTable=rasterWorkflow();
+ withTable.nodes.push({id:'levels',type:'table_input',x:310,y:340,params:{label:'Gauge levels',keys:['site'],valueField:'level_2100',unit:'m',
+   data:{kind:'data-table',keys:['site'],valueField:'level_2100',unit:'m',rows:[{key:{site:'145'},value:1.25}],rowCount:1,missingValueCount:0}}});
+ withTable.edges.push({id:'levels-clip',from:'levels',to:'raster-clip',port:'levels'});
+ await page.locator('#workflow-file').setInputFiles({name:'raster-levels.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(withTable))});
+ await page.locator('[data-view="workflow"]').click();await page.locator('.react-flow__node[data-id="raster-clip"]').click();
+ await expect(page.locator('#connect-levels')).toHaveValue('levels');
+ // Its one column of numbers is read without a choice; the gauge's number is a key, not a level.
+ await expect(page.locator('.standard-sentence')).toContainText('below the level in “level_2100” of “Gauge levels”');
+ await page.locator('#configure-step').click();
+ await expect(dialog.locator('#clip-level-column option')).toHaveText(['Choose a column','level_2100']);
+ await dialog.locator('#clip-level-column').selectOption('level_2100');
+ await dialog.locator('#config-apply').click();
+ expect((await saved()).below).toEqual({levelColumn:'level_2100'});
+ await expect(page.locator('.standard-sentence')).toContainText('below the level in “level_2100” of “Gauge levels”');
+});

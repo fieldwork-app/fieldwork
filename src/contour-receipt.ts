@@ -36,6 +36,31 @@ export function contourSentence(p:WorkflowNode<'contour_lines'>['params'],c:Cont
     +(p.majorEvery>0&&!p.levels?.length&&!from.fromColumn?` Every ${p.majorEvery}${p.majorEvery===2?'nd':p.majorEvery===3?'rd':'th'} level a major line, labelled with its height.`:'');
 }
 
+/** WHAT THE AREA BELOW EACH LEVEL SAYS IT DID (2026-12-10). */
+export interface BelowCounts {levels:number[]; empty:number[]; features:number; parts:number; areaM2:number}
+export function contourBelowReceipt(node:WorkflowNode<'contour_lines'>,grids:readonly RasterGrid[],c:BelowCounts,unit:string,runId:string,sourceIds:readonly string[],
+  from:ContourSource&{tableId?:string;bandStep?:number}={}):Receipt{
+  const activity=`<urn:fieldwork:run:${runId}:contours:${node.id}>`,result=`<urn:fieldwork:run:${runId}:output:${node.id}>`,
+    source=sourceIds.map(id=>`<urn:fieldwork:run:${runId}:output:${id}>`).join(', ')+(from.tableId?`, <urn:fieldwork:run:${runId}:output:${from.tableId}>`:'');
+  const u=unit?` ${unit}`:'',several=(from.rasters??1)>1,p=node.params;
+  const levels=from.fromColumn?`the ${c.levels.length===1?'level':'levels'} in "${from.fromColumn.column}" of ${from.fromColumn.table}, ${c.levels.join(', ')}${u}`
+    :p.levels?.length?`${c.levels.join(', ')}${u}`:`every ${p.interval}${u} from ${p.base}${u}`;
+  const km2=c.areaM2/1e6;
+  const method=`The area below ${levels}: ${c.features.toLocaleString('en')} polygon${c.features===1?'':'s'}${several?` over ${from.rasters} rasters`:''}, `
+    +`${c.parts.toLocaleString('en')} part${c.parts===1?'':'s'}, ${km2<10?+km2.toFixed(3):Math.round(km2).toLocaleString('en')} km² ${from.bandStep?'below the level':'in all'}.`
+    // DEPTH IN BANDS (2026-12-10): each band lies inside the one above it, so its area is not added to the total.
+    +(from.bandStep?` With it, bands every ${from.bandStep}${u} below each level, each the area at least that far below, drawn inside the one above it and shaded by its depth.`:'')
+    +(c.empty.length?` Nothing below ${c.empty.join(', ')}${u}.`:'')
+    +` Traced as the lines are, by marching squares between the centres of cells ${cellsSaid(grids.map(g=>g.metadata.resolution))}, each crossing placed by linear interpolation; `
+    +`a cell at a level counts as above it. A cell with no value counts as above, so it is a hole and is not filled; the area stops at the raster's outer cells' centres.`;
+  const facts='@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.\n'
+    +`${activity} a fw:ContourTracing, prov:Activity; prov:used ${source}; fw:contourMethod "marching-squares/linear/saddle-mean"; fw:contourYields "below"; `
+    +`fw:contourLevels ${JSON.stringify(c.levels.join(','))}${from.fromColumn?`; fw:contourLevelColumn ${JSON.stringify(from.fromColumn.column)}`:''}.\n`
+    +`${result} a fw:ContourAreaBelow, prov:Entity; prov:wasGeneratedBy ${activity}; prov:wasDerivedFrom ${source}; fw:polygonCount ${c.features}; `
+    +`fw:areaSquareMetres "${c.areaM2.toFixed(2)}"^^xsd:decimal${unit?`; fw:contourUnit ${JSON.stringify(unit)}`:''}.\n`;
+  return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],method} as unknown as Receipt;
+}
+
 export function contourReceipt(node:WorkflowNode<'contour_lines'>,grid:RasterGrid|readonly RasterGrid[],c:ContourCounts,unit:string,runId:string,sourceId:string|readonly string[],
   from:ContourSource&{tableId?:string}={}):Receipt{
   const activity=`<urn:fieldwork:run:${runId}:contours:${node.id}>`,result=`<urn:fieldwork:run:${runId}:output:${node.id}>`,

@@ -7,7 +7,7 @@ import {appendPort,appendSentence,appendTableCount,appendTables} from './append-
 import {deduplicatePoints,deduplicateReceipt,type DeduplicateResult,deduplicateTableReceipt} from './deduplicate-points.js';
 import {deduplicateTable} from './deduplicate-table.js';
 import {groupTable,besideName} from './group-table.js';
-import {machinedNotes,relateAtShifts,relateOutcome,relateReceiptFacts,relateShiftsReceiptFacts,relateTable} from './relate-table.js';
+import {keptSaid,machinedNotes,relateAtShifts,relateOutcome,relateReceiptFacts,relateShiftsReceiptFacts,relateTable} from './relate-table.js';
 import type {DisplayValue,Receipt} from './results.js';
 import {rangeSentence,selectRange,selectRows,selectFirst,firstSentence} from './select-rows.js';
 import type {StepContext} from './core.js';
@@ -117,8 +117,7 @@ export async function runRelateTable(ctx:StepContext<'relate_table'>):Promise<un
       +`, ${result.related} row${result.related===1?'':'s'} related`
       +(result.dropped?`, ${result.dropped} dropped for keys the second table does not carry `
         +'at the practitioner\u2019s declared choice':'')
-      +(result.kept?`, ${result.kept} kept as \u201c${decided?.label}\u201d at the `
-        +'practitioner\u2019s declared choice, a category the second table never measured':'')
+      +keptSaid(result)
       +(result.several?`; one row per match: ${result.several.keys} key${result.several.keys===1?'':'s'} matched several rows, adding ${result.several.addedRows} row${result.several.addedRows===1?'':'s'}`:'')
       +(shareText?`. Retained by variable \u2014 ${shareText}`:''),
     related:result.related,dropped:result.dropped,kept:result.kept,gaps:result.gaps,
@@ -199,6 +198,26 @@ export async function runGroupTable(ctx:StepContext<'group_table'>):Promise<unkn
     dropped:result.dropped,gaps:result.gaps,
     ...(result.blankKeys?{blankKeys:result.blankKeys}:{}),...(result.nearKeys?{nearKeys:result.nearKeys}:{})} as unknown as Receipt);
   return value;
+}
+
+/** QUERY TABLES WITH SQL (experiment 248): the tables connected, named by their steps, and the query's rows as a table.
+ *  The query is kept verbatim in the receipt, with the engine. */
+export async function runQueryTables(ctx:StepContext<'query_tables'>):Promise<unknown>{
+  const {inputs,node,receipts,workflow}=ctx;
+  const {queryTables,queryTableCount,queryPort,SQLITE_ENGINE}=await import('./query-tables.js');
+  const count=queryTableCount(node.params);
+  const tables=Array.from({length:count},(_,i)=>(inputs as unknown as Record<string,unknown>)[queryPort(i)] as
+    import('./data-table.js').DataTable|undefined);
+  const absent=tables.flatMap((t,i)=>t?.kind==='data-table'?[]:[i+1]);
+  if(absent.length)throw new Error(count===1?'Connect a table: this step queries it.'
+    :`Connect a table to every port: ${absent.map(i=>`table ${i}`).join(', ')} ${absent.length===1?'has':'have'} none. Remove a port you do not need.`);
+  const names=Array.from({length:count},(_,i)=>{const from=workflow.edges.find(e=>e.to===node.id&&e.port===queryPort(i))?.from;
+    const up=workflow.nodes.find(x=>x.id===from);return up?String((up.params as {label?:string}).label||TYPES[up.type]?.title||up.id):`table ${i+1}`;});
+  const {loadSQLite}=await import('./input-data.js');
+  const result=queryTables(await loadSQLite(),tables.map((table,i)=>({table:table!,name:names[i]!})),node.params);
+  receipts.push({nodeId:node.id,kind:'computation',method:result.sentence,query:node.params.query,engine:SQLITE_ENGINE,
+    tables:names,rowsIn:result.rowsIn,rowsOut:result.rowsOut,newColumns:result.newColumns,unitless:result.unitless} as unknown as Receipt);
+  return {...result.table,sentence:result.sentence} as unknown as DisplayValue;
 }
 
 export async function runAppendRows(ctx:StepContext<'append_rows'>):Promise<unknown>{

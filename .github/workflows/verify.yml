@@ -133,110 +133,6 @@ jobs:
           ref: ${{ steps.deeper.outputs.commit }}
           fetch-depth: 0
           path: dive-deeper-checkout
-      # AND THE WORKED EXAMPLE, for the third time and for the same reason. The unit suite reads
-      # ../example-1855-cholera-south-london/data/*.csv directly -- Table VIII, Table IX and
-      # Table XII are the subject of the relate, melt, rate and contingency tests, which assert
-      # against Snow's own published arithmetic rather than a fixture -- so on a clean runner
-      # they fail with ENOENT, and every push since 2026-10-26 has deployed with a red verify.
-      # The same clean-runner-versus-this-machine difference as the lab (2026-10-14) and the
-      # lessons (2026-10-20), reported for three days before anyone read the log. It is written
-      # down three times now: a test whose subject is a sibling repository needs that sibling
-      # checked out here, or the gate is only ever green where the developer happens to stand.
-      #
-      # Public, so no token: digital-twin-ph/example-1855-cholera-south-london, visibility public.
-      #
-      # Pinned at the commit widgets/examples.json pins, read by repository rather than by index
-      # so that a second pinned example cannot quietly take this checkout's place. The browser
-      # catalog test serves these same bytes and verifies their digest, so an unpinned checkout
-      # would be checked against something other than what the catalog claims.
-      - id: example
-        run: echo "commit=$(jq -r '.examples[] | select(.repository|endswith("/example-1855-cholera-south-london")) | .commit' widgets/examples.json)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v6
-        with:
-          repository: digital-twin-ph/example-1855-cholera-south-london
-          ref: ${{ steps.example.outputs.commit }}
-          fetch-depth: 0
-          path: example-south-london-checkout
-      # The other two worked examples, on the same terms: the browser tests rebuild each one from an
-      # empty canvas and open each from its pin, so without these checkouts both go unverified.
-      - id: oswego
-        run: echo "commit=$(jq -r '.examples[] | select(.repository|endswith("/example-1940-oswego-church-supper")) | .commit' widgets/examples.json)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v6
-        with:
-          repository: digital-twin-ph/example-1940-oswego-church-supper
-          ref: ${{ steps.oswego.outputs.commit }}
-          fetch-depth: 0
-          path: example-oswego-checkout
-      - id: nigeria
-        run: echo "commit=$(jq -r '.examples[] | select(.repository|endswith("/example-2024-nigeria-immunization")) | .commit' widgets/examples.json)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v6
-        with:
-          repository: digital-twin-ph/example-2024-nigeria-immunization
-          ref: ${{ steps.nigeria.outputs.commit }}
-          fetch-depth: 0
-          path: example-nigeria-checkout
-      - id: nyc
-        run: echo "commit=$(jq -r '.examples[] | select(.repository|endswith("/example-2025-nyc-ozone")) | .commit' widgets/examples.json)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v6
-        with:
-          repository: digital-twin-ph/example-2025-nyc-ozone
-          ref: ${{ steps.nyc.outputs.commit }}
-          fetch-depth: 0
-          path: example-nyc-checkout
-      - id: salmonella
-        run: echo "commit=$(jq -r '.examples[] | select(.repository|endswith("/example-2021-salmonella-germany")) | .commit' widgets/examples.json)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v6
-        with:
-          repository: digital-twin-ph/example-2021-salmonella-germany
-          ref: ${{ steps.salmonella.outputs.commit }}
-          fetch-depth: 0
-          path: example-salmonella-checkout
-      # The syndromic example feeds validation fixtures nssp-syndromes-001 and detect-unusual-counts-001; without
-      # this checkout the fixture gate reads its absence as a skip and passes without running them (PR #5 review).
-      - id: syndromic
-        run: echo "commit=$(jq -r '.examples[] | select(.repository|endswith("/example-2026-syndromic-surveillance")) | .commit' widgets/examples.json)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v6
-        with:
-          repository: digital-twin-ph/example-2026-syndromic-surveillance
-          ref: ${{ steps.syndromic.outputs.commit }}
-          fetch-depth: 0
-          path: example-syndromic-checkout
-      # MERS, BRAZIL DENGUE AND LOS ANGELES (2026-12-03): fixtures chains-mers-001, rate-rio-001, two-by-two-strata-001,
-      # regression-strata-brazil-001 and two-by-two-endometrial-001 read these examples at their pinned commits. Without
-      # them the nightly WebKit verify on main failed at `git -C` on 2026-12-03 (run 47050708676), before any browser test.
-      - id: mers
-        run: echo "commit=$(jq -r '.examples[] | select(.repository|endswith("/example-2015-mers-korea")) | .commit' widgets/examples.json)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v6
-        with:
-          repository: digital-twin-ph/example-2015-mers-korea
-          ref: ${{ steps.mers.outputs.commit }}
-          fetch-depth: 0
-          path: example-mers-checkout
-      - id: dengue
-        run: echo "commit=$(jq -r '.examples[] | select(.repository|endswith("/example-2024-brazil-dengue")) | .commit' widgets/examples.json)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v6
-        with:
-          repository: digital-twin-ph/example-2024-brazil-dengue
-          ref: ${{ steps.dengue.outputs.commit }}
-          fetch-depth: 0
-          path: example-dengue-checkout
-      - id: endometrial
-        run: echo "commit=$(jq -r '.examples[] | select(.repository|endswith("/example-1976-los-angeles-endometrial")) | .commit' widgets/examples.json)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v6
-        with:
-          repository: digital-twin-ph/example-1976-los-angeles-endometrial
-          ref: ${{ steps.endometrial.outputs.commit }}
-          fetch-depth: 0
-          path: example-endometrial-checkout
-      # LONDON IS NOT IN THE CATALOGUE YET, so widgets/examples.json has no commit to read. Validation fixture
-      # select-range-london-001 reads its Stata file, and CI failed on 2026-11-04 without it. Pinned here
-      # until London becomes a catalogue entry; then read it from examples.json like the others.
-      - uses: actions/checkout@v6
-        with:
-          repository: digital-twin-ph/example-2002-london-ozone
-          ref: 356884ab7796e50508b4ef3ca23e38a005963db4
-          fetch-depth: 0
-          path: example-london-checkout
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
@@ -271,19 +167,23 @@ jobs:
         run: mv validation-lab-checkout ../validation-lab
       - name: Place the lessons beside this repository
         run: mv dive-deeper-checkout ../dive-deeper
-      - name: Place the worked example beside this repository
-        run: mv example-south-london-checkout ../example-1855-cholera-south-london
-      - name: Place the other worked examples beside this repository
+      # EVERY WORKED EXAMPLE IN THE CATALOGUE, at the commit widgets/examples.json pins. Unit tests, validation
+      # fixtures and the browser suite read the examples from ../<repository>, so on a clean runner a missing one
+      # either fails (ENOENT, 2026-10-26; `git -C`, 2026-12-03) or is read as a skip and passes untested. Until
+      # 2026-12-10 each example had its own checkout step: eight catalogue entries had none and went unchecked,
+      # and London stayed on a commit written into this file after the catalogue had moved on (nightly run
+      # 48394413090, validate:examples). One loop over the catalogue means a new pin is checked out with no edit
+      # here. Public repositories, so no token. A shallow fetch of the pinned commit is enough: the checks read
+      # the files at that commit and `git show <pin>:<path>`, never the history.
+      - name: Place every catalogue example beside this repository, at its pin
         run: |
-          mv example-oswego-checkout ../example-1940-oswego-church-supper
-          mv example-nigeria-checkout ../example-2024-nigeria-immunization
-          mv example-salmonella-checkout ../example-2021-salmonella-germany
-          mv example-nyc-checkout ../example-2025-nyc-ozone
-          mv example-london-checkout ../example-2002-london-ozone
-          mv example-syndromic-checkout ../example-2026-syndromic-surveillance
-          mv example-mers-checkout ../example-2015-mers-korea
-          mv example-dengue-checkout ../example-2024-brazil-dengue
-          mv example-endometrial-checkout ../example-1976-los-angeles-endometrial
+          jq -r '.examples[] | "\(.repository) \(.commit)"' widgets/examples.json | while read -r repo commit; do
+            dir="../${repo##*/}"
+            git init -q "$dir"
+            git -C "$dir" fetch -q --depth 1 "$repo" "$commit"
+            git -C "$dir" checkout -q FETCH_HEAD
+            echo "${repo##*/} at ${commit:0:7}"
+          done
       - name: Type check, build and run regression tests
         if: matrix.shard == 1
         run: npm run check

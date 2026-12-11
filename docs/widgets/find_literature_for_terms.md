@@ -1,6 +1,6 @@
 # Find literature for each term
 
-_Created 2026-11-29 · Updated 2026-12-09_
+_Created 2026-11-29 · Updated 2026-12-10_
 
 ## What it does
 
@@ -100,6 +100,11 @@ OpenAlex gives 10,000 works without a key, and PubMed and PubMed Central each li
 by two sources are kept twice, since nothing else reliably says they are the same.
 
 ## History
+
+### 2026-12-10 · What the flow's first boxes count (0.8.0)
+
+The table carries what each source sent, the works left once duplicates by DOI are counted once, and the works added
+by hand, so **Appraisal summaries** can make the PRISMA 2020 flow.
 
 ### 2026-12-08 · MeSH headings beside the free text (0.7.0)
 

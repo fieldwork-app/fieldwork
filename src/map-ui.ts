@@ -16,7 +16,9 @@ import {densityImage} from './raster-image.js';
 import {rasterMapPlan} from './raster-map-plan.js';
 import type {DrawnDensity,PanelScale} from './raster-panels.js';
 import {basemapAvailable,basemapOf} from './basemaps.js';
-import {FOCUS_LIMIT,type Corner} from './map-inset.js';
+import {FOCUS_LIMIT,boxAroundArea,insetBoxOf,type Box,type Corner} from './map-inset.js';
+import {staticMapFrame} from './static-map.js';
+import {polygonMapBounds} from './catchment-output.js';
 import {isRasterPort} from './raster-panels.js';
 import {isPolygonPort} from './polygon-layers.js';
 import {isPointPort,MAX_POINT_LAYERS,LABEL_CEILING} from './point-layers.js';
@@ -24,6 +26,7 @@ import {LAYER_SHAPES,resolveLayerSymbol,type LayerShape,FIGURE_PALETTE,MARK_RADI
 import {TILE_DEFAULT_MAX_ZOOM,TILE_MAX_ZOOMS,TILE_SOURCE,drawnBounds,importTiles} from './tile-extract.js';
 import {DEFAULT_FIGURE_SECTIONS,figureSection,type FigureSection} from './notes.js';
 import {partsTable} from './map-parts-table.js';
+import {STORY_ICONS,STORY_ICON_WORDS,columnValues,iconForWord,legsInOrder,lineColumns,type StoryIcon,type StoryJourney} from './story-map.js';
 
 /** What Map is given beyond the kit every widget has. */
 export interface MapKit extends InspectorKit {
@@ -43,7 +46,13 @@ export interface MapKit extends InspectorKit {
   spanKm:()=>number|undefined;
   /** Where an output's figure goes in the write-up. */
   writeUpSelect:(n:WorkflowNode<'map_output'>)=>string;
+  /** THE STORY MAP'S JOURNEY (experiment 253), while the project writes towards a story map: the lines this workflow's
+   *  chapters draw in the last run, and the journey kept. Null otherwise. */
+  story:()=>{lines:StoryLine[];journey?:StoryJourney;writable:boolean}|null;
+  /** Keeps the journey with the project's story, and says so where it could not be kept. */
+  writeJourney:(journey:StoryJourney|undefined)=>boolean;
 }
+type StoryLine={properties?:Record<string,unknown>|null;geometry?:{type:string;coordinates:unknown}|null};
 
 let ctx:MapKit;
 const esc=(value:unknown)=>ctx.esc(value);
@@ -139,9 +148,16 @@ export function openMapConfig(nodeId:string){
   const node=getNode(ctx.workflow(),nodeId,'map_output');
   type Draft=WorkflowNode<'map_output'>['params']&{view?:'map'|'table'|'bars'};
   let note='';
+  // THE JOURNEY, drafted beside the Map's own settings and kept with the project's story on Apply (experiment 253).
+  const story=ctx.story();
+  let journey:StoryJourney|undefined=story?.journey?structuredClone(story.journey):undefined;
+  const journeyBefore=JSON.stringify(journey??null);
+  // THE WAY OF TRAVELLING CHOSEN BEFORE THE ORDER IS KEPT TOO (PR #42's review): a journey needs both, and the one chosen
+  // first was lost when the dialog drew again.
+  let modeHeld=journey?.mode??'';
   openConfigDialog<Draft>({
     id:'map-config',spatialReference:true,widget:'Map',step:node.params.label||TYPES.map_output.title,draft:structuredClone(node.params),
-    sections:draft=>({settings:mapSettings({...node,params:draft}),
+    sections:draft=>({settings:mapSettings({...node,params:draft})+(story?groupSections('Story map',mapStorySection(story,journey,modeHeld)):''),
       // THE MAP ITSELF, AS IT WILL LOOK (the practitioner, 2026-11-10: "the Preview is empty. I think it's helpful to be
       // able to preview the map esp if updating mark size and viewing PM Tiles"). The last run, drawn with the draft.
       preview:ctx.result()?.outputs.some(o=>o.nodeId===nodeId)
@@ -192,7 +208,29 @@ export function openMapConfig(nodeId:string){
         const picked=ctx.insetBoxFrom(previewMap,drawnNow);
         if(typeof picked==='string')note=picked;else{note='';draft.inset={...(draft.inset??{}),box:picked};}
         redraw();});
+      // THE INSET CENTRED ON THE STUDY AREA (the practitioner, 2026-12-10: "The center of the inset can be the centroid of the
+      // study area"): its centroid at the middle, the whole area inside. Any map with a study area, nothing to zoom.
+      root.querySelector('[data-inset-from-area]')?.addEventListener('click',()=>{
+        const drawnNow=ctx.result()?.outputs.find(o=>o.nodeId===nodeId),area=drawnNow?.boundary;
+        if(!area||(area.type!=='Polygon'&&area.type!=='MultiPolygon')){note='Run the workflow with a study area connected to centre the inset on it.';redraw();return;}
+        const picked=insetBoxOf(boxAroundArea(area as Parameters<typeof boxAroundArea>[0]),(polygonMapBounds(drawnNow)??staticMapFrame(drawnNow).bounds) as Box);
+        if(typeof picked==='string')note=picked==='This view shows nearly the whole map. Zoom in to the part to enlarge.'
+          ?'The study area is nearly the whole map, so an inset of it would repeat the map.':picked;
+        else{note='';draft.inset={...(draft.inset??{}),box:picked};}
+        redraw();});
       // THE INSET (Map's manual, History: the inset): its box is kept; which frame is large, the corner and the width are chosen here.
+      // THE STORY MAP'S JOURNEY: the two columns, an icon for each way of travelling, a leg reversed.
+      const journeyOf=():StoryJourney|undefined=>{
+        const order=root.querySelector<HTMLSelectElement>('#story-order')?.value??'',mode=root.querySelector<HTMLSelectElement>('#story-mode')?.value??'';
+        modeHeld=mode;
+        if(!order)return undefined;
+        return {order,mode,icons:journey?.mode===mode?journey.icons:{},...(journey?.order===order&&journey.reversed?.length?{reversed:journey.reversed}:{})};};
+      on('#story-order',()=>{journey=journeyOf();});
+      on('#story-mode',()=>{journey=journeyOf();});
+      on('[data-story-icon-for]',el=>{if(!journey)return;journey={...journey,icons:{...journey.icons,[el.dataset.storyIconFor!]:el.value as StoryIcon}};});
+      on('[data-story-reverse]',el=>{if(!journey)return;const leg=el.dataset.storyReverse!,now=new Set(journey.reversed??[]);
+        if(el.checked)now.add(leg);else now.delete(leg);
+        const {reversed:_,...rest}=journey;void _;journey=now.size?{...rest,reversed:[...now]}:rest;});
       on('[data-map-area]',el=>{const area=el.dataset.mapArea!,out=new Set(draft.leftOutAreas??[]);
         if(el.checked)out.delete(area);else out.add(area);
         const all=mapStudyAreas(ctx.workflow(),nodeId);
@@ -214,14 +252,14 @@ export function openMapConfig(nodeId:string){
         if(panels.length)draft.arrangement={...draft.arrangement,panels};else delete draft.arrangement;});
       on('[data-panel-title]',el=>{const panel=draft.arrangement?.panels.find(p=>p.layer===el.dataset.panelTitle);
         if(panel){const t=el.value.trim();if(t)panel.title=t;else delete panel.title;}});
-      const shade=(key:'show'|'ramp'|'classes',value:string)=>{const next={...(draft.rasterShading??{})} as Record<string,string>;
+      const shade=(key:'show'|'ramp'|'classes'|'relief',value:string)=>{const next={...(draft.rasterShading??{})} as Record<string,string>;
         if(value)next[key]=value;else delete next[key];
         if(Object.keys(next).length)draft.rasterShading=next as NonNullable<Draft['rasterShading']>;else delete draft.rasterShading;};
       on('#map-borders',el=>{const v=el.value;if(v==='very-thin'||v==='medium'||v==='thick')draft.areaBorders=v;else delete draft.areaBorders;});
-      on('#polygon-ramp',el=>{const v=el.value;if(v==='YlOrRd'||v==='viridis')draft.polygonRamp=v;else delete draft.polygonRamp;});
+      on('#polygon-ramp',el=>{const v=el.value;if(v==='YlOrRd'||v==='viridis'||v==='Blues')draft.polygonRamp=v;else delete draft.polygonRamp;});
       on('#polygon-shading',el=>{const v=el.value;if(v==='each'||v==='plain')draft.shadeFeatures=v;else delete draft.shadeFeatures;});
       on('#line-arrows',el=>{const v=el.value;if(v==='all'||v==='none')draft.lineArrows=v;else delete draft.lineArrows;});
-      on('#raster-show',el=>shade('show',el.value));on('#raster-ramp',el=>shade('ramp',el.value));on('#raster-classes',el=>shade('classes',el.value));
+      on('#raster-show',el=>shade('show',el.value));on('#raster-ramp',el=>shade('ramp',el.value));on('#raster-classes',el=>shade('classes',el.value));on('#raster-relief',el=>shade('relief',el.value));
       on('#polygon-presentation',el=>{
         draft.presentation=el.value==='interactive'?'interactive':'plot';
         // A BASEMAP THE NEW PRESENTATION CANNOT DRAW is set to none, and the person told, as the Inspector did.
@@ -298,6 +336,7 @@ export function openMapConfig(nodeId:string){
     },
     beforeRedraw:()=>{disposePreview?.();disposePreview=undefined;},
     apply:draft=>{
+      if(story?.writable&&JSON.stringify(journey??null)!==journeyBefore)ctx.writeJourney(journey);
       const {view,...params}=draft;
       if(view&&view!=='map'){ctx.change(w=>{const index=w.nodes.findIndex(x=>x.id===nodeId);
         w.nodes[index]={...w.nodes[index]!,type:'output',params:{label:params.label,view}} as never;});return;}
@@ -307,6 +346,33 @@ export function openMapConfig(nodeId:string){
   },esc);
 }
 let disposePreview:(()=>void)|undefined;let previewMap:import('leaflet').Map|undefined;
+/** THE STORY MAP, IN THE MAP'S CONFIGURE… (experiment 253; the practitioner, 2026-12-10: "The configuration for the story
+ *  map is not in the map configuration dialog", and "what is c1, c2, etc?"). Each leg by its own name, with its order,
+ *  how it was travelled, its icon and the way it plays. */
+function mapStorySection(story:NonNullable<ReturnType<MapKit['story']>>,journey:StoryJourney|undefined,modeHeld=''):string{
+  const {lines}=story,columns=lineColumns(lines),dis=story.writable?'':' disabled';
+  if(!columns.length)return `<p class="muted">The chapters in this workflow draw no lines, so the story map plays no journey. `
+    +`A step that measures distances, marked as a chapter, draws them.</p>`;
+  const options=(chosen:string|undefined)=>`<option value="">Choose a column</option>`
+    +columns.map(c=>`<option value="${esc(c)}"${c===chosen?' selected':''}>${esc(c)}</option>`).join('');
+  const iconOf=(mode:string):StoryIcon=>journey?.icons[mode]??iconForWord(mode);
+  const legs=journey?legsInOrder(lines,journey):[];
+  return `<p>The chapters in this workflow draw ${lines.length} line${lines.length===1?'':'s'}. Each is a leg of the journey: `
+    +`choose the column that puts the legs in order and the one that says how each was travelled.</p>`
+    +`<div class="field"><label class="field-label" for="story-order">Order of the legs</label><select id="story-order"${dis}>${options(journey?.order)}</select></div>`
+    +`<div class="field"><label class="field-label" for="story-mode">How each leg was travelled</label><select id="story-mode"${dis}>${options(journey?.mode??modeHeld)}</select></div>`
+    +(journey?.mode?`<p class="muted">An icon for each way of travelling, guessed from its word until you choose.</p>`
+      +columnValues(lines,journey.mode).map(v=>`<label class="story-icon-choice"><span>${esc(v)}</span><select data-story-icon-for="${esc(v)}"${dis}>`
+        +STORY_ICONS.map(i=>`<option value="${i}"${i===iconOf(v)?' selected':''}>${esc(STORY_ICON_WORDS[i])}</option>`).join('')+`</select></label>`).join(''):'')
+    +(legs.length?`<table class="story-legs-table" data-story-legs><caption class="muted">The legs, in the order they play. Reverse plays a leg from its end.</caption>`
+      +`<thead><tr><th scope="col">Leg</th><th scope="col">Order</th><th scope="col">Travelled by</th><th scope="col">Icon</th><th scope="col">Plays</th></tr></thead><tbody>`
+      +legs.map(l=>{const back=!!journey?.reversed?.includes(l.order);
+        return `<tr data-story-leg-row="${esc(l.order)}"><th scope="row">${esc(l.name||l.order)}</th><td>${esc(l.order)}</td><td>${esc(l.mode||'—')}</td>`
+          +`<td>${esc(STORY_ICON_WORDS[iconOf(l.mode)])}</td><td><label><input type="checkbox" data-story-reverse="${esc(l.order)}"${back?' checked':''}${dis}> `
+          +`Reverse</label> <span class="muted">${back?'end to start':'start to end'}</span></td></tr>`;}).join('')+`</tbody></table>`
+      :journey?'<p class="muted">No line has a value in the order column, so no leg plays.</p>':'')
+    +(story.writable?'':'<p class="muted">This project is shown, not changed, on this device.</p>');
+}
 /** ARRANGE: ONE MAP, OR PANELS SIDE BY SIDE (Map's manual, History: panels). The practitioner, 2026-11-13: "We should have the capability
  *  to arrange the maps in the Configure dialog." The panels are the polygon layers the last run drew, by name. */
 const drawnPolygonLayers=(nodeId:string):string[]=>{
@@ -318,8 +384,9 @@ const drawnPolygonLayers=(nodeId:string):string[]=>{
 /** AN INSET (Map's manual, History: the inset): picked on the interactive map in Results; here, which frame is large, where it goes, how big. */
 function mapInsetSection(n:WorkflowNode<'map_output'>):string{
   const i=n.params.inset;
-  const pick=`<button class="button small" type="button" data-inset-from-preview>Use the preview\u2019s view as the inset</button>`;
-  if(!i)return `<span class="inspector-section">Inset</span><p class="muted">No inset. Zoom the preview below, or the interactive `
+  const pick=`<div class="inspector-actions"><button class="button small" type="button" data-inset-from-area>Centre the inset on the study area</button>`
+    +`<button class="button small" type="button" data-inset-from-preview>Use the preview\u2019s view as the inset</button></div>`;
+  if(!i)return `<span class="inspector-section">Inset</span><p class="muted">No inset. Centre one on the study area, or zoom the preview below, or the interactive `
     +`map in Results, to the part to enlarge, and use that view as the inset.</p>`+pick;
   const opt=(v:string,label:string,at:string)=>`<option value="${v}" ${v===at?'selected':''}>${label}</option>`;
   return `<span class="inspector-section">Inset</span>`
@@ -359,7 +426,8 @@ function mapPolygonSection(n:WorkflowNode<'map_output'>):string{
     // THE COLOURS A VALUE IS SHADED IN (2026-12-09): the practitioner, on the Brazil example's ground temperature, *"does
     // not offer options for color hue for example YlOrRd"*. The rasters' two, with YlGnBu kept as the default.
     +'<div class="field"><label class="field-label" for="polygon-ramp">Colours for a value</label><select id="polygon-ramp">'
-    +([['','Yellow to blue (YlGnBu)'],['YlOrRd','Yellow to red (YlOrRd)'],['viridis','Viridis']] as [string,string][])
+    // BLUES (2026-12-10), for water and depth. Left at the first, a layer that asks for its own colours keeps them.
+    +([['','Yellow to blue (YlGnBu), or the layer\u2019s own'],['YlOrRd','Yellow to red (YlOrRd)'],['viridis','Viridis'],['Blues','Blues']] as [string,string][])
       .map(([v,t])=>`<option value="${v}" ${(n.params.polygonRamp??'')===v?'selected':''}>${t}</option>`).join('')
     +'</select></div>';
 }
@@ -400,6 +468,10 @@ function mapRasterSection(n:WorkflowNode<'map_output'>):string{
     +select('raster-show','Each cell shows',[['','From the raster\u2019s unit: a count per km², or the value'],['per-km2','A count, per km²'],['cell-value','The cell\u2019s value']],r.show)
     +select('raster-ramp','Colours',[['','From what is shown: yellow to red for a count, viridis for a value'],['YlOrRd','Yellow to red (YlOrRd)'],['viridis','Viridis']],r.ramp)
     +select('raster-classes','Classes',[['','Quantiles: about as many cells in each'],['equal','Equal steps from lowest to highest']],r.classes==='equal'?'equal':'')
+    // RELIEF FOR ONE RASTER (2026-12-10): heights drawn as hillshade. Panels and rasters on one map are not shaded.
+    +(ctx.workflow().edges.filter(e=>e.to===n.id&&isRasterPort(e.port)).length===1
+      ?select('raster-relief','Relief',[['','None: colours alone'],['under','Hillshade under the colours'],['hillshade','Hillshade alone, in grey']],r.relief)
+        +`<p class="muted">Hillshade reads the cells as heights in metres, lit from the north-west.</p>`:'')
     +`<p class="muted">Rasters in the same unit share one scale and one key, on one map or in panels.</p>`;
 }
 /** EACH STUDY AREA, a checkbox: unchecked, it is left out of the map (2026-11-22). */

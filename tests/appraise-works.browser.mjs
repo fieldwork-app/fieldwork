@@ -41,7 +41,7 @@ test('works are decided in a full-screen dialog, with who and when, and its mart
   // THE WHOLE WINDOW, the one exception.
   const box=await dialog.boundingBox(),view=page.viewportSize();
   expect(box.width).toBeGreaterThanOrEqual(view.width-2);
-  await expect(dialog.locator('[data-appraise-counts]')).toContainText('2 works: 0 screened');
+  await expect(dialog.locator('[data-appraise-counts]')).toContainText('2 works, 2 not yet screened');
   await expect(dialog.locator('[data-appraise-abstract]')).toContainText('An abstract about Kenya.');
   await expect(dialog.locator('[data-appraise-doi]')).toHaveAttribute('href','https://doi.org/10.1/a');
   // NO IDENTITY, NO DECISION.
@@ -71,7 +71,10 @@ test('works are decided in a full-screen dialog, with who and when, and its mart
   await dialog.locator('[data-stage="full-text"][data-criterion="population"]').check();
   await dialog.locator('[data-stage="full-text"][data-decide="include"]').click();
   await expect(dialog.locator('[data-appraise-stage="full-text"] .appraise-history li')).toHaveCount(2);
-  await expect(dialog.locator('[data-appraise-counts]')).toContainText('1 included; 1 not yet screened');
+  // THE FLOW SO FAR (0.225), in PRISMA 2020's words.
+  await expect(dialog.locator('[data-appraise-counts]')).toContainText('1 not yet screened');
+  await expect(dialog.locator('[data-appraise-counts]')).toContainText('Reports assessed for eligibility 1');
+  await expect(dialog.locator('[data-appraise-counts]')).toContainText('Reports included 1');
   await page.screenshot({path:'test-results/appraise-dialog.png'});
   await dialog.locator('#appraise-included-only').check();
   await dialog.locator('#config-apply').click();

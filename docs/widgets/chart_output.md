@@ -1,6 +1,6 @@
 # Chart
 
-_Created 2026-10-28 · Updated 2026-12-09_
+_Created 2026-10-28 · Updated 2026-12-11_
 
 **An output widget.** It draws bars: a set of labelled categories with a number each. It creates a
 named tab in Results and changes nothing about the data it is given.
@@ -61,6 +61,14 @@ filled from the workflow where the figure is drawn: the study area's country, wh
 study area, or its boundary's own name for them), and the year of a census read from **Census tables**. A copy of the
 workflow over another country reads that country. A word the workflow does not state is written as such, for example
 *[country not stated]*, never guessed. The dialog says what each reads here.
+
+### The PRISMA 2020 flow diagram
+
+Connect **Appraisal summaries** set to **The PRISMA 2020 flow**, or any table with the columns route, stage, box and
+reason. In **Configure…**, set **Draw** to *How did the works pass through the review? PRISMA 2020 flow diagram*.
+
+Each box is drawn with its count, in the stages Identification, Screening and Included. Works found by other methods,
+such as works added by hand, get a column of their own, which joins the first at the reports included.
 
 ### Who infected whom: a transmission tree
 
@@ -326,6 +334,16 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-10 · The PRISMA 2020 flow diagram (0.32.0)
+
+**Draw** offers *PRISMA 2020 flow diagram* for a table with the columns route, stage, box and reason, as
+**Appraisal summaries** gives for **The PRISMA 2020 flow**.
+
+**Fixed (PR #42 review, 2026-12-11):** The PRISMA 2020 flow diagram draws its source or method note under it, where
+Configure… had offered it and it was never drawn; a flow table with no route draws a whole diagram; with four sources
+searched, the arrow to the duplicates box meets it. A flow with no route wraps its note to the diagram's width, not
+one word a line.
 
 ### 2026-12-09 · Pyramids side by side, and a percent scale (0.31.0)
 

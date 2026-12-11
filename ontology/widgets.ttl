@@ -155,3 +155,5 @@
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/spatial_autocorrelation.md>.
 <urn:fieldwork:widget:contour_lines> a fw:WidgetDefinition; fw:nodeType "contour_lines"; rdfs:label "Contour lines";
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/contour_lines.md>.
+<urn:fieldwork:widget:query_tables> a fw:WidgetDefinition; fw:nodeType "query_tables"; rdfs:label "Query tables with SQL";
+  fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/query_tables.md>.

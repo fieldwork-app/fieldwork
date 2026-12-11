@@ -116,13 +116,16 @@ test('a template of every example workflow holding a raster can be made and open
   const {existsSync,readFileSync,readdirSync}=await import('node:fs');
   const {gunzipSync}=await import('node:zlib');
   const {validateWorkflow}=await import('../build/core.js');
+  const {hydrateWorkflow}=await import('../build/project.js');
   const root=new URL('../../',import.meta.url);
   const bundles=readdirSync(root).filter(d=>d.startsWith('example-')).map(d=>new URL(`${d}/fieldwork-project.json.gz`,root)).filter(existsSync);
   let checked=0;
   for(const bundle of bundles){
-    const {workflows}=JSON.parse(gunzipSync(readFileSync(bundle)).toString('utf8'));
+    // A BUNDLE'S WORKFLOWS ARE READ AS IMPORT READS THEM (2026-12-10): an export since the payload store keeps tables
+    // and areas once, under payloads, and each node holds a reference, so a workflow is whole only once hydrated.
+    const {workflows,payloads={}}=JSON.parse(gunzipSync(readFileSync(bundle)).toString('utf8'));
     for(const entry of workflows){
-      const source=entry.document??entry;
+      const source=hydrateWorkflow(entry.document??entry,payloads,true);
       if(!source.nodes?.some(n=>n.params?.asset))continue;
       const {workflow:made,cleared}=templateFrom(validateWorkflow(structuredClone(source)),{name:`${source.name} · template`,workflowKey:'p/template'});
       const opened=validateWorkflow(structuredClone(made));

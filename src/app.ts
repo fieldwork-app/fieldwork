@@ -2,7 +2,7 @@
 import {withObjectUrls,releaseObjectUrls,objectUrlsIn} from './object-urls.js';
 import './kernel.js';
 import {metresEast} from './earth.js';
-import {rulesAddColumns,candidateColumns} from './rule-columns.js';
+import {rulesAddColumns,candidateColumns,columnUnits} from './rule-columns.js';
 import {MAX_GROUND_LAYERS,groundPort,isGroundPort,linesPort,rulesetTakesRecords,followConnectedRecords} from './core.js';
 import {escapeHtml as esc} from './html-escape.js';
 import {noteImageDigest,noteImageFigure,noteImageKey,readNoteImagePayload,type NoteImage} from './note-image.js';
@@ -33,7 +33,7 @@ import {johnSnowExample} from './john-snow.js';
 import {CATCHMENT_TYPES} from './catchments.js';
 import {networkInspector,networkDownloadTick,type NetworkKit} from './network-input-ui.js';
 import {mountCatchmentMap,mountDensityPanel,mountDensityLayers,BASEMAP_OPTIONS,placeOnMap} from './catchment-map.js';
-import {catchmentPlot,polygonSvg,polygonPanelsSvg,panelColumns,catchmentFrame,polygonFrame} from './catchment-output.js';
+import {catchmentPlot,polygonSvg,polygonPanelsSvg,panelColumns,catchmentFrame,polygonFrame,polygonMapBounds} from './catchment-output.js';
 import {rasterMapPlan} from './raster-map-plan.js';
 import {rasterPanelsSvg,rasterOneMapSvg,overlapWords,densityImage,rampFor,scaleWords,drawnWords} from './raster-image.js';
 import {mapPresentation,standaloneMapSvg} from './map-communication.js';
@@ -71,6 +71,7 @@ import {onRunDetail} from './run-progress.js';
 import {appendLabel,appendPort,appendTableCount} from './append-rows.js';
 import {GRID_KEYS,gridReaderFor} from './satellite-grid-sample.js';
 import {treeSvg} from './transmission-tree.js';
+import {flowSvg} from './prisma-flow.js';
 import {findProductsInspector} from './satellite-products-ui.js';
 import {fetchRemoteTable,useDeviceCopies,archiveOnDevice,progressText} from './remote-table.js';
 import {describableColumns,fileRows,metadataFindings,entriesFrom,dictionaryKeyOf,scalesOf,type TableDictionary} from './column-metadata.js';
@@ -102,7 +103,7 @@ function updateParam(w:Workflow,id:string,key:string,value:unknown){Object.assig
 function replaceWorkflow(w:Workflow,next:Workflow){for(const key of Object.keys(w))Reflect.deleteProperty(w,key);Object.assign(w,next);}
 import {PORT_NAMES,PORT_GROUPS,PORT_ROLES,groupFor,shownPort,portBase} from './port-names.js';
 import {symbolOf,SYMBOL_WORDS,iconMarkup} from './port-symbols.js';
-import {TYPES,validateWorkflow,validateGeoJSON,executionPlan,executeWorkflow,nodeInputs,outputOf,portAccepts,pointsAsTable,polygonsAsTable,portSourceName,IncompleteWorkflow,MAX_AREA_INPUTS} from './core.js';
+import {TYPES,validateWorkflow,validateGeoJSON,executionPlan,executionPlanOf,executeWorkflow,nodeInputs,outputOf,portAccepts,pointsAsTable,polygonsAsTable,portSourceName,IncompleteWorkflow,MAX_AREA_INPUTS} from './core.js';
 import {suggestUTM,utmScaleFactor,workflowPositions} from './utm.js';
 import {mountCanvas} from './canvas.js';
 import {staticBoundaryMap,staticMapFrame} from './static-map.js';
@@ -118,9 +119,9 @@ import {chartFormName} from './chart-proposals.js';
 import {networkFormName} from './network-forms.js';
 import {planView,planMarkup,openPlanDialog,withPart,markedComplete,unmarked,type Plan} from './plan.js';
 import {auditTarget,auditableTargets,openAuditDialog} from './notes-audit.js';
-import {publicationParts,GALLERY,mapImageVisual,galleryTakes,promptFor,PRODUCT_KINDS,isProductKind,layoutKey,defaultLayout,type ProductKind,type PublicationInput,type AttachableTable} from './publication.js';
+import {publicationParts,citedList,GALLERY,mapImageVisual,galleryTakes,promptFor,PRODUCT_KINDS,isProductKind,layoutKey,defaultLayout,type ProductKind,type PublicationInput,type AttachableTable} from './publication.js';
 import {CHAIN_COLUMNS} from './transmission-chains.js';
-import {boxInside,composeInset,insetWidth,focusDiameter} from './map-inset.js';
+import {boxMeets,composeInset,insetWidth,focusDiameter,insetBoxOf,focusBox,drawnBounds} from './map-inset.js';
 import {notesPanel,openNoteDialog,noteKey} from './notes-ui.js';
 // THE WRITE-UP IS THE PROJECT'S. A run contributes its notes to a store the Notes tab reads
 // across every workflow of the project, rather than the tab reading the open run alone.
@@ -147,7 +148,11 @@ import {zipSync,strToU8} from 'fflate';
 import {referenceList} from './references.js';
 import {WRITE_UP_STORE,readWriteUp,entryForRun,recordEntry,writeUpOf,sourceOfNote,
   type WriteUp,type WriteUpEntry} from './write-up.js';
-import {typeset} from './prose.js';
+import {typeset,toHTML} from './prose.js';
+import {moranCurveSvg} from './moran-curve.js';
+import {STORY_MAP,insertInBuildOrder,moveMark,legsInOrder,groundOf,type Story,type StoryMark} from './story-map.js';
+import {mountStoryMap,storyPlaceOf,STORY_PART_FALLBACKS,type StorySection,type StoryInput,type StoryPlace} from './story-map-view.js';
+import {storyInspectorMarkup,wireStoryInspector} from './story-map-inspector.js';
 import {readNotes,WRITE_UP_PARTS,type Note,type WriteUpPart,moveNote,forkMachinedNote,
   UNWRITTEN,objectivesOf,type MachinedNote,FIGURE_SECTIONS,DEFAULT_FIGURE_SECTIONS,figureSection,LEFT_OUT,inWriteUp} from './notes.js';
 import {readAuthors,currentIdentity,attestIdentity,setCurrentIdentity,authorLabel,DEVICE_REPOSITORY_FIELDS,readRepository} from './identity.js';
@@ -198,7 +203,7 @@ import {initTheme,applyTheme,saveThemePreference,isThemePreference} from './them
 import {previewArea,prepareRasterPreview,rasterOfNode} from './raster-preview.js';
 import {polygonInspector,type PolygonKit} from './polygon-input-ui.js';
 import {contentHash} from './project-files.js';
-import {projectDocument,readProjectDocument,workflowOfProject,galleryMarksUnder,unbundledReferences,PROJECT_DOCUMENT_SCHEMA} from './project-document.js';
+import {projectDocument,readProjectDocument,workflowOfProject,galleryMarksUnder,storyUnder,unbundledReferences,PROJECT_DOCUMENT_SCHEMA} from './project-document.js';
 import {openPackageDialog} from './package-ui.js';
 import {syncProjectManifest} from './project-manifest.js';
 import {type GalleryMark,withDictionary,BUILT_IN_PROJECTS,WORKFLOW_LABELS,projectOfWorkflow,projectById,siblingAreas,newProject,validateProject,siblingInputs,payloadDigest,tableDataKey,dataPayloadKey,INLINE_DATA_LIMIT,payloadsOf,heldPayloadsOf,reconcilePayloadRefs,assignPayloadRefs,dehydrateWorkflow,hydrateWorkflow,projectSafety,unexportedWork,exportPredatesWork,type Project,type ProjectWork} from './project.js';
@@ -755,6 +760,7 @@ function chartDrawable(held:{run:WorkflowRun; workflow:Workflow},nodeId:string):
   const node=held.workflow.nodes.find((n):n is WorkflowNode<'chart_output'>=>n.id===nodeId&&n.type==='chart_output');
   if(!output||!node)return false;
   if(output.kind==='transmission-tree'&&output.tree)return true;
+  if(output.kind==='prisma-flow')return true;
   if(!(output.chart?.bins?.length||output.chart?.points))return false;
   return chartRenderer(node.params)==='vega-lite'||!!output.chart.interval||!!output.chart.panels?.length||!!output.chart.points;
 }
@@ -842,7 +848,7 @@ function divergedFromExample(key:string):boolean{
   return publishedShape.get(key)!==exampleRevision(workflow);
 }
 /** The example as it ships, as a saved copy holds it: through the same reading a saved copy goes through. */
-const publishedRevision=(key:string)=>exampleRevision(validateWorkflow(structuredClone(template(key))));
+const publishedRevision=(key:string)=>exampleRevision(validateWorkflow(template(key)));
 function recordRevision(key:string){
   try{const now=publishedRevision(key);
     localStorage.setItem(REVISIONS,JSON.stringify({...readRevisions(),[key]:now}));
@@ -924,8 +930,11 @@ function loadExample(key:string):Promise<void>{if(busy)return Promise.resolve();
   // A SAVED WORKFLOW THE APPLICATION REFUSES TO OPEN is a row that did nothing when chosen, which
   // is how one became unreachable AND undeletable. It now says what is wrong with it and offers
   // the one action left.
+  // VALIDATED ONCE: the check that it opens is the workflow that opens (2026-12-10; it was validated, and copied twice
+  // each time, here and again below).
+  let opened:Workflow|undefined;
   if(!isExampleKey(key)){
-    try{validateWorkflow(structuredClone(readSavedWorkflows()[key]));}
+    try{opened=validateWorkflow(readSavedWorkflows()[key]);}
     catch(error){
       const why=errorMessage(error);
       renderProjectOptions();render();
@@ -934,7 +943,7 @@ function loadExample(key:string):Promise<void>{if(busy)return Promise.resolve();
       return Promise.resolve();
     }
   }
-  save();let fromTemplate=true;try{const saved=readSavedWorkflows()[key];fromTemplate=!saved;workflow=saved?validateWorkflow(structuredClone(saved)):isExampleKey(key)?template(key):workflow;}catch(error){if(errorMessage(error).startsWith('Shared input data is missing')){toast(errorMessage(error),{tone:'failure'});return Promise.resolve();}if(isExampleKey(key))workflow=template(key);}if(!isExampleKey(key)){/* nothing published to compare against */}else if(fromTemplate)recordRevision(key);else setTimeout(()=>noticeIfRepublished(key),400);selected=key==='snow-geoprivacy'?'move':key.startsWith('snow-')?'catchments':key==='raster'?'raster-input':key==='old-naledi'?'access':'criteria';result=null;runWorkflow=null;activeOutputId=null;history=[];future=[];statuses={};dirty=true;save();renderLibrary();renderResults();render();switchView('workflow');setTimeout(()=>flow?.fit(),80);return fillFetchedTables().then(()=>key!=='blank'?showLastRun():undefined);}
+  save();let fromTemplate=true;try{const saved=readSavedWorkflows()[key];fromTemplate=!saved;workflow=opened??(saved?validateWorkflow(saved):isExampleKey(key)?template(key):workflow);}catch(error){if(errorMessage(error).startsWith('Shared input data is missing')){toast(errorMessage(error),{tone:'failure'});return Promise.resolve();}if(isExampleKey(key))workflow=template(key);}if(!isExampleKey(key)){/* nothing published to compare against */}else if(fromTemplate)recordRevision(key);else setTimeout(()=>noticeIfRepublished(key),400);selected=key==='snow-geoprivacy'?'move':key.startsWith('snow-')?'catchments':key==='raster'?'raster-input':key==='old-naledi'?'access':'criteria';result=null;runWorkflow=null;activeOutputId=null;history=[];future=[];statuses={};dirty=true;save();renderLibrary();renderResults();render();switchView('workflow');setTimeout(()=>flow?.fit(),80);return fillFetchedTables().then(()=>key!=='blank'?showLastRun():undefined);}
 /** Drop focus before the panel holding the focused control is rewritten.
  *
  *  Removing a focused input fires blur, and the blur handler re-renders underneath the removal
@@ -977,6 +986,8 @@ function valueFieldOf(up:WorkflowNode|undefined,seen=new Set<string>()):string|u
   // A SATELLITE SAMPLE'S VALUE is named by its product's layer, which the run writes as the table's value (2026-12-09).
   if(up.type==='sample_raster'&&up.params.source==='satellite-files')return sampledColumnOf(samplerProduct(up),up.params.layer);
   if(up.type==='detect_unusual_counts')return 'value';
+  // A QUERY'S VALUE is known once it has run (experiment 248): the columns are the query's.
+  if(up.type==='query_tables')return result?.tables?.[up.id]?.valueField||undefined;
   if(['select_rows','one_row_per_value','relate_table','append_rows','apply_ruleset','transmission_chains'].includes(up.type))return upstreamValueField(up,seen);
   // A COUNT IS NAMED "rows"; a sum, a mean or an extremum keeps the name of what it summarised (group-table.ts). Found
   // 2026-11-09: a Rate after Relate after a count was offered every column but the count.
@@ -1013,6 +1024,8 @@ function tableKeyColumns(node:WorkflowNode|undefined,seen=new Set<string>()):rea
       if(!below.length)return below;
       const added=rulesAdd(node);
       return [...new Set([...below,...added.categories,...(added.wideMeasure?[]:added.computed)])];}
+    // A QUERY'S COLUMNS are known once it has run (experiment 248).
+    case 'query_tables':return result?.tables?.[node.id]?.keys??[];
     // APPENDING KEEPS EVERY COLUMN EITHER TABLE HAS, and the source column if one is named.
     case 'append_rows':{
       const of=(port:string)=>{const up=workflow.edges.find(e=>e.to===node.id&&e.port===port);
@@ -1134,7 +1147,7 @@ function drawRunProgress(){
 /** THE WIDGETS WHOSE INSPECTOR FOLLOWS THE STANDARD (experiment 186): Name, Inputs, Settings, Result, the links,
  *  Actions, in that order and nothing else, with every setting in the widget's configuration dialog. One at a time,
  *  Relate first; the set grows as each widget is moved, and a check holds them to it. */
-export const STANDARD_INSPECTOR=new Set<NodeType>(['contour_lines','study_design','one_row_per_value','pool_estimates','spatial_autocorrelation','polygon_input','find_literature_for_terms','appraise_works','appraised_works_table','shape_table_as_network','network_output','line_input','search_satellite_catalog','find_satellite_products','transmission_chains','detect_unusual_counts','case_series','regression','point_input','chart_output','raster_input','sample_raster','measure_distance','table_output','relate_table','select_rows','table_input','find_health_facilities','group_table','apply_ruleset','map_output','deduplicate_records','rate','study_area','space_time_scan','map_image_input','two_by_two','append_rows','clip_raster','buffer_point','measure_area','clip_polygons','join_table_to_area','clip_points_to_area','summarize_points_to_polygon','summarize_hull','voronoi','isochrone','mean_center','donut_geomask','aggregate_points_to_h3_cell','reachable_nodes','snap_to_network','network_input','travel_over_ground','map_terms_to_vocabulary']);
+export const STANDARD_INSPECTOR=new Set<NodeType>(['query_tables','contour_lines','study_design','one_row_per_value','pool_estimates','spatial_autocorrelation','polygon_input','find_literature_for_terms','appraise_works','appraised_works_table','shape_table_as_network','network_output','line_input','search_satellite_catalog','find_satellite_products','transmission_chains','detect_unusual_counts','case_series','regression','point_input','chart_output','raster_input','sample_raster','measure_distance','table_output','relate_table','select_rows','table_input','find_health_facilities','group_table','apply_ruleset','map_output','deduplicate_records','rate','study_area','space_time_scan','map_image_input','two_by_two','append_rows','clip_raster','buffer_point','measure_area','clip_polygons','join_table_to_area','clip_points_to_area','summarize_points_to_polygon','summarize_hull','voronoi','isochrone','mean_center','donut_geomask','aggregate_points_to_h3_cell','reachable_nodes','snap_to_network','network_input','travel_over_ground','map_terms_to_vocabulary']);
 function samplerProduct(node:WorkflowNode){
   const up=(id:string,port:string)=>{const e=workflow.edges.find(x=>x.to===id&&x.port===port);return e?workflow.nodes.find(m=>m.id===e.from):undefined;};
   const search=up(node.id,'files'),find=search?up(search.id,'product'):undefined;
@@ -1471,6 +1484,7 @@ function connectOnCanvas(c:Connection){
 }
 function setConnection(w:Workflow,from:string|null,to:string,port:string){
   const target=w.nodes.find(n=>n.id===to);
+  const before=w.edges.find(e=>e.to===to&&e.port===port)?.from;
   // A GROUPED PORT (PORT_GROUPS) binds to the one of its ports the source fits, and replaces whatever else in the group was
   // connected: one raster or set of files, at one kind of place.
   if(target&&from&&PORT_GROUPS[target.type]){const source=w.nodes.find(n=>n.id===from);
@@ -1545,7 +1559,9 @@ function setConnection(w:Workflow,from:string|null,to:string,port:string){
   if(from&&target){const source=w.nodes.find(n=>n.id===from);
     if(source&&rulesetTakesRecords(target,port,outputOf(source)))followConnectedRecords(w,to,outputOf(source));}
   if(from)w.edges.push({id:`e-${Date.now()}`,from,to,port});
-  if(from&&port==='area'&&target?.type==='clip_raster'&&!target.params.cutline){
+  // A DIFFERENT STUDY AREA'S BOUNDARY IS COPIED (2026-12-10): a clip connected first to Manila's area and then to Surigao's
+  // kept Manila's, and its run stopped, "do not overlap".
+  if(from&&port==='area'&&target?.type==='clip_raster'&&(!target.params.cutline||(before!==undefined&&before!==from))){
     try{const {boundary,node}=previewArea(w,to),geometry=boundary.type==='MultiPolygon'&&boundary.coordinates.length===1?{type:'Polygon' as const,coordinates:boundary.coordinates[0]}:boundary;target.params.cutline={geometry:structuredClone(validateDrawnGeometry(geometry)),selectionMode:node.params.source==='drawn'?node.params.selectionMode:'polygon'};}catch{/* An unfinished or complex boundary remains linked until a supported cutline is applied. */}
   }
 }
@@ -1855,7 +1871,7 @@ function tableNodeSubtitle(p:WorkflowNode<'table_input'>['params']):string{
 function tableNodeColumns(p:WorkflowNode<'table_input'>['params']):string|undefined{
   return p.wide||!p.keys.length?undefined:fittedNames(p.keys,` \u2192 ${p.valueField}`).full;
 }
-function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=tableNodeSubtitle(n.params);const every=tableNodeColumns(n.params);if(every)d.more=`Columns: ${every}`;d.detail=n.params.data.rows.length?recordsSaid(declaredWide(n.params.data,n.params.wide)):'Choose a file in Configure\u2026';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · on the WGS84 ellipsoid`;}if(n.type==='appraised_works_table'){d.subtitle=MART_NAMES[n.params.mart]??'Choose which summary in Configure\u2026';}const mark=galleryMarkOf(n.id);if(mark)d.gallery=`In the gallery: its ${GALLERY_WORDS[mark.figure]}`;return d;}
+function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=tableNodeSubtitle(n.params);const every=tableNodeColumns(n.params);if(every)d.more=`Columns: ${every}`;d.detail=n.params.data.rows.length?recordsSaid(declaredWide(n.params.data,n.params.wide)):'Choose a file in Configure\u2026';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · on the WGS84 ellipsoid`;}if(n.type==='appraised_works_table'){d.subtitle=MART_NAMES[n.params.mart]??'Choose which summary in Configure\u2026';}const mark=galleryMarkOf(n.id);if(mark)d.gallery=`In the gallery: its ${GALLERY_WORDS[mark.figure]}`;const told=storyMarksOf(n.id).length;if(told)d.story=`In the story map: ${told===1?'one chapter':`${told} chapters`}`;return d;}
 /** WHAT A GALLERY MARK SAYS, in a reader's words. */
 const GALLERY_WORDS:Record<GalleryMark['figure'],string>={chart:'chart',map:'map',network:'network',image:'picture'};
 /** THE MARK ON A STEP, while the project is writing towards a gallery (the practitioner, 2026-12-06): shown on the canvas
@@ -1874,6 +1890,91 @@ function galleryInspectorLine(n:WorkflowNode):string{
   if(n.type!=='map_image_input'&&!inWriteUp(n.params as {section?:string}))
     return '<p class="standard-result">Left out of the write-up, so the gallery does not take it.</p>';
   return `<p class="standard-result">The gallery does not take it: ${n.type==='map_image_input'?'no picture is placed':'its figure is not a chart or a map'}.</p>`;
+}
+/** THE STORY MAP (experiment 251; the practitioner, 2026-12-10): the steps marked In the story map, while the project
+ *  writes towards one. Kept with the project, as its notes are; a shipped example's comes with it and is shown only. */
+const writingTowardsStory=()=>!!projectNow()?.targets?.includes(STORY_MAP);
+/** WHERE THE STORY MAP IS ALL THE PROJECT WRITES TOWARDS (experiment 253), its notes are kept by chapter and IMRaD is
+ *  not offered; with a publication or a report beside it, IMRaD stays. */
+const storyOnly=(project:Project|null|undefined)=>{const t=(project&&readProjects().find(p=>p.id===project.id)?.targets)??project?.targets??[];
+  return t.length===1&&t[0]===STORY_MAP;};
+/** A chapter's step by its own name, from its workflow as saved, where no title is written. */
+function chapterStepName(m:StoryMark):string{
+  const nodes=m.workflow===storageKey(workflow)?workflow.nodes:((readSavedWorkflows()[m.workflow] as {nodes?:WorkflowNode[]}|undefined)?.nodes??[]);
+  const n=nodes.find(x=>x.id===m.node);return n?(n.params as {label?:string}).label||TYPES[n.type].title:'A step';}
+/** A CHAPTER WHOSE STEP IS DELETED IS NO CHAPTER (PR #42's review: it stayed in the story map for good). Left out where
+ *  it is read, not removed when the step is, so undoing the delete brings the chapter back; the next change to the story
+ *  writes it without them. A workflow not saved on this device keeps its marks. */
+function liveMarks(marks:readonly StoryMark[]):StoryMark[]{
+  return marks.filter(m=>{const nodes=m.workflow===storageKey(workflow)?workflow.nodes
+    :(readSavedWorkflows()[m.workflow] as {nodes?:{id:string}[]}|undefined)?.nodes;
+    return !nodes||nodes.some(n=>n.id===m.node);});
+}
+function storyOfProject():Story|undefined{
+  const p=projectNow(),story=p?(readProjects().find(x=>x.id===p.id)??p).story:undefined;
+  return story?{...story,marks:liveMarks(story.marks)}:undefined;
+}
+function storyMarksOf(nodeId:string):StoryMark[]{
+  const key=storageKey(workflow);
+  return writingTowardsStory()?(storyOfProject()?.marks??[]).filter(m=>m.workflow===key&&m.node===nodeId):[];
+}
+/** The story, and the notes where a story note changed, in one write. */
+function writeStory(story:Story|undefined,notes?:Note[]):boolean{
+  const project=projectNow();if(!project)return false;
+  const stored=readProjects(),at=stored.findIndex(p=>p.id===project.id);if(at<0)return false;
+  const {story:_,...rest}=stored[at]!;void _;
+  const kept=story&&(story.marks.length||story.journey)?story:undefined;
+  stored[at]={...rest,...(kept?{story:kept}:{}),...(notes?{notes}:{})};
+  return writeProjects(stored);
+}
+/** THE LINES A STEP DRAWS in this run: every line of a Map, or the lines a Map draws from this step. */
+function storyLinesIn(run:WorkflowRun|null|undefined,nodeId:string,isMap:boolean){
+  return (run?.outputs??[]).flatMap(o=>((o as {lines?:(import('./types.js').LineLayer&{sourceNodeId:string})[]}).lines??[])
+    .filter(l=>(isMap&&o.nodeId===nodeId)||l.sourceNodeId===nodeId).flatMap(l=>l.features));
+}
+function storyInspectorSection(n:WorkflowNode):string{
+  if(!writingTowardsStory())return '';
+  const project=projectNow(),story=storyOfProject(),all=story?.marks??[];
+  const notes=(project&&readProjects().find(p=>p.id===project.id)?.notes)||project?.notes||[];
+  const lines=story?.journey?storyLinesIn(result,n.id,n.type==='map_output'):[];
+  return `<div data-story-inspector>${storyInspectorMarkup({esc,marks:storyMarksOf(n.id),placeOf:id=>all.findIndex(m=>m.id===id)+1,
+    sections:all.length,noteText:id=>{const note=notes.find(x=>x.id===id);return note?.kind==='authored'?note.text:'';},
+    readOnly:keptHere(project),legs:story?.journey?legsInOrder(lines,story.journey).filter((l,i,all)=>all.findIndex(x=>x.order===l.order)===i)
+      .map(l=>({order:l.order,name:l.name})):[],
+    stepName:(n.params as {label?:string}).label||n.type})}</div>`;
+}
+/** What marking, unmarking and writing in the Inspector do: each kept at once, the canvas mark redrawn with it. */
+function wireStorySection(n:WorkflowNode){
+  const host=optionalElement('[data-story-inspector]');if(!host)return;
+  const key=storageKey(workflow);
+  const story=()=>storyOfProject()??{marks:[]};
+  const kept=(next:Story,notes?:Note[])=>{if(!writeStory(next,notes))toast('That could not be kept on this device.',{tone:'failure'});render();};
+  // BUILD ORDER ([202]): the project's workflows in their order, each one's steps in theirs.
+  const rank=(m:StoryMark)=>{const keys=projectNow()?.workflows??[key];const w=keys.indexOf(m.workflow);
+    const nodes=m.workflow===key?workflow.nodes:((readSavedWorkflows()[m.workflow] as {nodes?:{id:string}[]}|undefined)?.nodes??[]);
+    return (w<0?keys.length:w)*100000+Math.max(0,nodes.findIndex(x=>x.id===m.node));};
+  const notesNow=()=>[...((projectNow()&&readProjects().find(p=>p.id===projectNow()!.id)?.notes)||[])] as Note[];
+  wireStoryInspector(host,{
+    mark:()=>{const s=story();kept({...s,marks:insertInBuildOrder(s.marks,{id:crypto.randomUUID(),workflow:key,node:n.id},rank)});},
+    unmark:()=>{const s=story();kept({...s,marks:s.marks.filter(m=>!(m.workflow===key&&m.node===n.id))});},
+    remove:id=>{const s=story();kept({...s,marks:s.marks.filter(m=>m.id!==id)});},
+    set:(id,patch)=>{const s=story();kept({...s,marks:s.marks.map(m=>{if(m.id!==id)return m;
+      const next:StoryMark={...m,...patch};
+      for(const k of ['title','date','dateEnd'] as const)if(!next[k])delete next[k];
+      // ABSENT IS EVERY LEG, EMPTY IS NONE (PR #42's review).
+      if(next.legs===undefined)delete next.legs;
+      if(next.dateEnd&&(!next.date||next.dateEnd<=next.date))delete next.dateEnd;
+      return next;})});},
+    // A STORY NOTE IS AN AUTHORED NOTE ABOUT THE STEP, so it is also in Notes and in every other draft.
+    note:(id,text)=>{const s=story(),m=s.marks.find(x=>x.id===id);if(!m)return;
+      const notes=notesNow(),words=text.trim(),at=notes.findIndex(x=>x.id===m.note);
+      if(at>=0&&notes[at]!.kind==='authored'){
+        if(words)notes[at]={...notes[at]!,text:words} as Note;else notes.splice(at,1);
+        kept(words?s:{...s,marks:s.marks.map(x=>x.id===id?(({note:_,...r})=>r)(x):x)},notes);return;}
+      if(!words)return;
+      const made:Note={kind:'authored',id:crypto.randomUUID(),section:n.type.endsWith('_output')?'Results':'Methods',text:words,about:n.id};
+      kept({...s,marks:s.marks.map(x=>x.id===id?{...x,note:made.id}:x)},[...notes,made]);},
+  });
 }
 function runEvidenceText(){return result?result.receipts.map(receiptText).join('\n\n')+(result.provenanceN3?'\n\n# WORKFLOW, WIDGET AND REFERENCE PROVENANCE (recorded metadata, not rule premises)\n'+result.provenanceN3:''):'';}
 // A DECLARATION NODE STATES FACTS AND INFERS NOTHING, which is a third kind and not a rule with
@@ -1956,7 +2057,7 @@ function candidateFields(workflow:Workflow,nodeId:string){
   const records=rowsFrom
     ?authoredSubjects({...rowsFrom,rows:(rowsFrom.rows??[]).slice(0,200)} as never).map(s=>s.properties)
     :(data?.features??[]).slice(0,200).map(feature=>feature.properties??{});
-  return candidateColumns(records);
+  return columnUnits(candidateColumns(records),rowsFrom as never);
 }
 
 /** What every ruleset downstream of this input has declared its columns to be.
@@ -2322,7 +2423,7 @@ function renderLibrary(search=''){
     const type=b.dataset.add as NodeType,sample=structuredClone(type==='measure_distance'?{type:'measure_distance' as const,params:{unit:'kilometres' as const}}
       :type==='facility_audit'?{type:'facility_audit' as const,params:{} as Record<string,never>}
       :type==='apply_ruleset'?{type:'apply_ruleset' as const,params:{label:'Apply ruleset',parameters:{}}}
-      :type==='point_grid'?{type:'point_grid' as const,params:{spacingM:250}}:type==='mean_center'?{type:'mean_center' as const,params:{label:'Mean center',zone:30,hemisphere:'north' as const}}:type==='comparison_map'?{type:'comparison_map' as const,params:{label:'Point comparison map'}}:type==='donut_geomask'?{type:'donut_geomask' as const,params:{label:'Donut geomasking',innerM:50,outerM:125,seed:42}}:type==='aggregate_points_to_h3_cell'?{type:'aggregate_points_to_h3_cell' as const,params:{label:'H3 cell aggregation',resolution:9,minOccupancy:2}}:type==='network_input'?{type:'network_input' as const,params:{label:'Street network',data:{nodes:[],edges:[],source:'Not prepared'},inputMethod:'file' as const,marginM:250}}:Object.hasOwn(CATCHMENT_TYPES,type)?[...johnSnowExample('snow-voronoi').nodes,...johnSnowExample('snow-isochrone').nodes].find(n=>n.type===type):type==='join_table_to_area'?{type:'join_table_to_area' as const,params:{label:'Values on the study area',keyField:'',normalisation:'fuzzy' as const}}:type==='regression'?{type:'regression' as const,params:{label:'Regression',family:'logistic' as const,outcome:'',exposure:{column:'',as:'categorical' as const},adjust:[],errors:'profile' as const}}:type==='append_rows'?{type:'append_rows' as const,params:{label:'Append rows'}}:type==='select_rows'?{type:'select_rows' as const,params:{label:'Select rows by value',keyColumn:'measure',values:[]}}:type==='one_row_per_value'?{type:'one_row_per_value' as const,params:{label:'One row per value'}}:type==='pool_estimates'?{type:'pool_estimates' as const,params:{label:'Pool estimates across studies',estimator:'paule-mandel' as const,hartungKnapp:true}}:type==='spatial_autocorrelation'?{type:'spatial_autocorrelation' as const,params:{label:'Spatial autocorrelation',measure:'value' as const,shuffles:999,seed:newScanSeed()}}:type==='contour_lines'?{type:'contour_lines' as const,params:{label:'Contour lines',interval:100,base:0,majorEvery:5,shape:CONTOUR_SHAPE,toleranceM:CONTOUR_TOLERANCE_M}}:type==='relate_table'?{type:'relate_table' as const,params:{label:'Relate a column from another table',on:'',bring:''}}:type==='transmission_chains'?{type:'transmission_chains' as const,params:{label:'Transmission chains'}}:type==='detect_unusual_counts'?{type:'detect_unusual_counts' as const,params:{label:'Detect unusual counts',timeField:'',method:'ears-c1' as const}}
+      :type==='point_grid'?{type:'point_grid' as const,params:{spacingM:250}}:type==='mean_center'?{type:'mean_center' as const,params:{label:'Mean center',zone:30,hemisphere:'north' as const}}:type==='comparison_map'?{type:'comparison_map' as const,params:{label:'Point comparison map'}}:type==='donut_geomask'?{type:'donut_geomask' as const,params:{label:'Donut geomasking',innerM:50,outerM:125,seed:42}}:type==='aggregate_points_to_h3_cell'?{type:'aggregate_points_to_h3_cell' as const,params:{label:'H3 cell aggregation',resolution:9,minOccupancy:2}}:type==='network_input'?{type:'network_input' as const,params:{label:'Street network',data:{nodes:[],edges:[],source:'Not prepared'},inputMethod:'file' as const,marginM:250}}:Object.hasOwn(CATCHMENT_TYPES,type)?[...johnSnowExample('snow-voronoi').nodes,...johnSnowExample('snow-isochrone').nodes].find(n=>n.type===type):type==='join_table_to_area'?{type:'join_table_to_area' as const,params:{label:'Values on the study area',keyField:'',normalisation:'fuzzy' as const}}:type==='regression'?{type:'regression' as const,params:{label:'Regression',family:'logistic' as const,outcome:'',exposure:{column:'',as:'categorical' as const},adjust:[],errors:'profile' as const}}:type==='append_rows'?{type:'append_rows' as const,params:{label:'Append rows'}}:type==='select_rows'?{type:'select_rows' as const,params:{label:'Select rows by value',keyColumn:'measure',values:[]}}:type==='query_tables'?{type:'query_tables' as const,params:{label:'Query tables with SQL'}}:type==='one_row_per_value'?{type:'one_row_per_value' as const,params:{label:'One row per value'}}:type==='pool_estimates'?{type:'pool_estimates' as const,params:{label:'Pool estimates across studies',estimator:'paule-mandel' as const,hartungKnapp:true}}:type==='spatial_autocorrelation'?{type:'spatial_autocorrelation' as const,params:{label:'Spatial autocorrelation',measure:'value' as const,shuffles:999,seed:newScanSeed()}}:type==='contour_lines'?{type:'contour_lines' as const,params:{label:'Contour lines',interval:100,base:0,majorEvery:5,shape:CONTOUR_SHAPE,toleranceM:CONTOUR_TOLERANCE_M}}:type==='relate_table'?{type:'relate_table' as const,params:{label:'Relate a column from another table',on:'',bring:''}}:type==='transmission_chains'?{type:'transmission_chains' as const,params:{label:'Transmission chains'}}:type==='detect_unusual_counts'?{type:'detect_unusual_counts' as const,params:{label:'Detect unusual counts',timeField:'',method:'ears-c1' as const}}
       :type==='line_input'?{type:'line_input' as const,params:{label:'Line layer',inputMethod:'file' as const}}:type==='group_table'?{type:'group_table' as const,params:{label:'Total within groups',by:[]}}:type==='space_time_scan'?{type:'space_time_scan' as const,params:{label:'Space-time scan',dateField:'',...SCAN_DEFAULTS,seed:newScanSeed()}}:type==='find_satellite_products'?{type:'find_satellite_products' as const,params:{label:'Find satellite products'}}:type==='search_satellite_catalog'?{type:'search_satellite_catalog' as const,params:{label:'Search a satellite catalog',from:'',until:''}}:type==='study_design'?{type:'study_design' as const,params:{label:'Study design',design:'cohort' as const,period:'',unitOfAnalysis:'',note:''}}:type==='two_by_two'?{type:'two_by_two' as const,params:{label:'Two-by-two table',exposureColumn:'',exposed:'',unexposed:'',outcomeColumn:'',caseValue:'',nonCaseValue:'',level:95 as const}}:type==='rate'?{type:'rate' as const,params:{label:'Rate with a denominator',numeratorField:'',denominatorField:'',denominatorUnit:'people' as const,rateKind:'proportion' as const,multiplier:100,minimumDenominator:20,numeratorPeriod:'',denominatorVintage:''}}:type==='case_series'?{type:'case_series' as const,params:{label:'Cases by period',dateField:'',dateKind:'onset' as const,period:'week' as const}}:type==='polygon_input'?{type:'polygon_input' as const,params:{label:'Polygon layer',data:{features:[]}}}:type==='map_image_input'?{type:'map_image_input' as const,params:{label:'Georeferenced map image',image:{width:0,height:0,bytes:0,sha256:''},bounds:[0,0,0,0] as [number,number,number,number],opacity:0.85}}:type==='table_input'?{type:'table_input' as const,params:{label:'Tabular data',keys:[],valueField:'',data:{kind:'data-table' as const,keys:[],valueField:'',rows:[],rowCount:0,missingValueCount:0}}}:type==='deduplicate_records'?{type:'deduplicate_records' as const,params:{label:'Deduplicated records',pointInputCount:2,nameField:'name',nameMatch:'fuzzy' as const,fuzzyThreshold:0.88,blockDistanceM:500,nearDistanceM:50,matchThreshold:2,reviewThreshold:1,decisions:[]}}:type==='clip_points_to_area'?{type:'clip_points_to_area' as const,params:{label:'Points inside the area',keepBoundary:true,showExcluded:true}}:type==='raster_input'?{type:'raster_input' as const,params:{label:'Raster input'}}:type==='fill_interior_gaps'?{type:'fill_interior_gaps' as const,params:{label:'Filled gaps'}}:type==='stack_polygons'?{type:'stack_polygons' as const,params:{label:'Collected polygon layers'}}:type==='travel_time_band'?{type:'travel_time_band' as const,params:{label:'Travel time band',minutes:5}}:type==='reachable_corridor'?{type:'reachable_corridor' as const,params:{label:'Reachable corridor',bufferM:25,zone:30,hemisphere:'north' as const}}:type==='reachable_nodes'?{type:'reachable_nodes' as const,params:{label:'Reachable junctions',minutes:10,speedMPerMin:80,direction:'outbound' as const,travelMode:'walking' as const}}:type==='snap_to_network'?{type:'snap_to_network' as const,params:{label:'Snap sites to the network',zone:30,hemisphere:'north' as const,maxSnapM:150}}:type==='summarize_combined_area'?{type:'summarize_combined_area' as const,params:{label:'Combined area',zone:30,hemisphere:'north' as const}}:type==='summarize_hull'?{type:'summarize_hull' as const,params:{label:'Convex hull',zone:30,hemisphere:'north' as const}}:type==='find_health_facilities'?{type:'find_health_facilities' as const,params:{label:'Find health facilities',source:'openstreetmap-live' as const,kinds:['hospital','clinic'],requireName:true,data:null,retrieved:null}}:type==='buffer_point'?{type:'buffer_point' as const,params:{label:'Geometry buffer',pointId:'',distanceM:5000}}:type==='sample_raster'?{type:'sample_raster' as const,params:{label:'Sample a raster',attribute:'',valueUnit:''}}:type==='travel_over_ground'?{type:'travel_over_ground' as const,params:{label:'Travel time over ground',attribute:'minutes'}}:type==='appraise_works'?{type:'appraise_works' as const,params:{label:'Appraise works'}}:type==='appraised_works_table'?{type:'appraised_works_table' as const,params:{label:'Appraisal summaries',mart:'authors' as const}}:type==='shape_table_as_network'?{type:'shape_table_as_network' as const,params:{label:'Shape as a network',shape:'links' as const,gives:'nodes' as const}}:type==='network_output'?{type:'network_output' as const,params:{label:'Network'}}:type==='find_literature_for_terms'?{type:'find_literature_for_terms' as const,params:{label:'Find literature for each term',conceptColumn:'',termColumn:'',sources:['openalex','europe-pmc','pmc','pubmed'] as ('openalex'|'europe-pmc'|'pmc'|'pubmed')[]}}
       :type==='map_terms_to_vocabulary'?{type:'map_terms_to_vocabulary' as const,params:{label:'Map to a vocabulary',column:'',decisions:{}}}:type==='clip_raster'?{type:'clip_raster' as const,params:{label:'Clipped raster',method:'all-touched' as const,marginPixels:0}}:type==='chart_output'?{type:'chart_output' as const,params:{label:'Chart'}}:type==='table_output'?newTableOutput():type==='map_output'?newMapOutput():type==='point_input'?newObservations():type==='measure_area'?newAreaMeasurement():['blank','coverage'].includes(exampleKey(workflow))&&type==='study_area'?newStudyArea():template(exampleKey(workflow)).nodes.find(n=>n.type===type));
     // Every zone-taking widget was defaulted to Soho's 30/north in the branches above, which is
@@ -2564,7 +2665,7 @@ function renderInspector(){
     content+=detectInspector.markup(n,stepKit());
   }else if(n.type==='line_input'){
     content+=lineInspector.markup(n,lineKit());
-  }else if(n.type==='regression'||n.type==='select_rows'||n.type==='one_row_per_value'||n.type==='pool_estimates'||n.type==='spatial_autocorrelation'||n.type==='group_table'||n.type==='two_by_two'){
+  }else if(n.type==='query_tables'||n.type==='regression'||n.type==='select_rows'||n.type==='one_row_per_value'||n.type==='pool_estimates'||n.type==='spatial_autocorrelation'||n.type==='group_table'||n.type==='two_by_two'){
     // MOVED OUT OF APP.TS (table-steps-ui.ts, 2026-11-22).
     content+=(TABLE_STEP_INSPECTORS[n.type as keyof typeof TABLE_STEP_INSPECTORS] as OwnInspector<NodeType>).markup(n as never,tableStepKit());
   }else if(n.type==='contour_lines'){
@@ -2618,6 +2719,7 @@ function renderInspector(){
   // A map can always take another point layer: there is no mode in which it cannot draw points.
   const galleryLine=galleryInspectorLine(n);
   if(galleryLine)content+=standardSection('Gallery',galleryLine);
+  content+=standardSection('Story map',storyInspectorSection(n));
   if(standard){
     // MANUAL · EVIDENCE · VERSION, the same three on every standard step, then the actions.
     const identity=widgetIdentity(n.type);
@@ -2653,6 +2755,17 @@ function renderInspector(){
         +`<select id="connect-${esc(port)}" class="connect-port" data-connect-port="${esc(port)}"><option value="">${offers.length?'Not connected':'Nothing in this workflow can feed this yet'}</option>`
         +offers.map(x=>`<option value="${esc(x.id)}"${x.id===now?' selected':''}>${esc(nameOf(x.id))}</option>`).join('')+`</select>`;
     }).join('');
+  // ANOTHER RASTER FROM THE INSPECTOR (2026-12-10). Sample a raster and Contour lines read several rasters, but only a
+  // drop on the canvas added one: choosing on the raster's list replaces it. The sea-level example's fifth workflow reads
+  // Manila's and Surigao's grids in one step, and a person who cannot hit a small port could not. Chosen here, a raster
+  // is added beside those held, as a drop adds it.
+  if(readsSeveralRasters(n)&&incoming.some(e=>e.port==='raster')){
+    const held=new Set(incoming.map(e=>e.from));
+    const offers=workflow.nodes.filter(x=>x.id!==n.id&&!held.has(x.id)&&outputOf(x)==='raster');
+    if(offers.length)content+=`<label class="field-label" for="connect-another-raster">Add another raster</label>`
+      +`<select id="connect-another-raster" data-another-raster><option value="">Choose a raster to read as well</option>`
+      +offers.map(x=>`<option value="${esc(x.id)}">${esc(nameOf(x.id))}</option>`).join('')+`</select>`;
+  }
   content+=``+`<div class="inspector-actions"><button id="duplicate-node" class="button small">Duplicate</button><button id="delete-node" class="button small danger">Remove node</button></div>`
     // SAID WHERE THE BUTTON IS (the Inspector audit, 2026-12-04): Delete and Backspace removed a selected node, and only
     // a connection's panel said so. In the ordinary text colour: a hint in grey goes unread.
@@ -2859,6 +2972,7 @@ function renderInspector(){
   // RELATE'S CONFIGURATION DIALOG (experiment 186). Given the columns each table declares and, where they resolve, the
   // tables themselves, so the preview is the join this draft would make. Only Apply writes.
   if(n.type==='relate_table')relateInspector.wire(n,relateKit(),document);
+  wireStorySection(n);
   optionalElement('#manage-references')?.addEventListener('click',()=>{let baseline=JSON.stringify(n.references||[]);openEvidenceEditor(n,refs=>{const current=workflow.nodes.find(x=>x.id===n.id);if(!current||JSON.stringify(current.references||[])!==baseline)throw new Error('The node changed while editing. Close and reopen its references.');const saved=change(w=>{required(w.nodes.find(x=>x.id===n.id)).references=structuredClone(refs);},{requirePersistence:true});if(saved)baseline=JSON.stringify(refs);return saved;});});
   optionalElement('#add-point-input')?.addEventListener('click',()=>change(w=>{const node=required(w.nodes.find(x=>x.id===n.id)) as WorkflowNode<'map_output'|'table_output'>;node.params.pointInputCount=(node.params.pointInputCount??1)+1;}));
   optionalElement('#remove-point-input')?.addEventListener('click',()=>change(w=>{const node=required(w.nodes.find(x=>x.id===n.id)) as WorkflowNode<'map_output'|'table_output'>,count=node.params.pointInputCount??1;if(count>1){w.edges=w.edges.filter(e=>!(e.to===n.id&&e.port===pointPort(count-1)));node.params.pointInputCount=count-1;}}));
@@ -3028,6 +3142,8 @@ function renderInspector(){
   if(n.type==='network_input')networkInspector.wire(n,networkKit(),document);
   if(n.type==='point_input')pointInspector.wire(n,pointKit(),document);
   document.querySelectorAll<HTMLSelectElement>('[data-connect-port]').forEach(el=>el.onchange=()=>{const port=el.dataset.connectPort!;change(w=>setConnection(w,el.value||null,n.id,port));});
+  document.querySelector<HTMLSelectElement>('[data-another-raster]')?.addEventListener('change',e=>{const from=(e.currentTarget as HTMLSelectElement).value;
+    if(from)connectOnCanvas({source:from,target:n.id,sourceHandle:'out',targetHandle:'raster'} as Connection);});
   // Reading, not editing: these redraw the Inspector and touch nothing that is saved, so they
   // go through renderInspector rather than change().
   $('#inspector-content').querySelectorAll<HTMLButtonElement>('[data-records-view]').forEach(el=>
@@ -3228,6 +3344,12 @@ function renderResults(){
     const spec=chartVegaSpec(output.chart,chartNode.params,chartContext);
     $('#bars-panel').innerHTML=`<p class="muted">${esc(output.chart.caption)} · ${output.chart.records!==undefined?`${output.chart.total.toLocaleString('en')} cases from ${output.chart.records.toLocaleString('en')} records`:`${output.chart.total.toLocaleString('en')} records`} · grouping: ${esc(output.chart.field)}</p>${output.chart.field==='total'?'<p class="notice">The chart source does not declare a physical unit for this numeric total. Check the source and method before interpreting it.</p>':''}<div id="vega-chart" role="figure" aria-label="${esc(output.chart.caption)}"></div><details><summary>Underlying chart values</summary><table><thead><tr><th>Category</th><th>Value</th></tr></thead><tbody>${output.chart.bins.map(b=>`<tr><td>${esc(b.label)}</td><td>${b.count}</td></tr>`).join('')}</tbody></table></details><details><summary>Vega-Lite specification</summary><pre>${esc(JSON.stringify(spec,null,2))}</pre></details>`;
     const host=$('#vega-chart');void renderVegaChart(host,output.chart,chartNode.params,chartContext).catch(e=>{if(host.isConnected)host.textContent=`Chart could not render: ${errorMessage(e)}. Underlying values remain available below.`;});
+  }else if((output as {kind?:string}|undefined)?.kind==='prisma-flow'){
+    // THE PRISMA 2020 FLOW DIAGRAM (0.225): its sentence above, in the result statement; the diagram here.
+    const carried=output as unknown as {flow:import('./prisma-flow.js').Flow};
+    const k=carried.flow.included;
+    $('#result-metrics').innerHTML=`<span class="metric"><b>${k.toLocaleString('en')}</b> ${k===1?'report':'reports'} of included studies</span>`;
+    $('#bars-panel').innerHTML=flowSvg(carried.flow,esc,fillWords(chartNode?.params.chartTitle,figureWords())||'',chartNode?.params.sourceNote);
   }else if((output as {tree?:unknown}|undefined)?.tree){
     // WHO INFECTED WHOM (experiment 200): the tree, its sentence above it.
     const carried=output as unknown as {tree:import('./transmission-tree.js').TransmissionTree;sentence:string};
@@ -3698,6 +3820,14 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
     const project=frame.project as (c:[number,number])=>[number,number];
     svg.insertAdjacentHTML('beforeend',fewMarkNames(result.rows??[],project,esc,mapNode?.params.labelField)+(grounded?'':bareMapCues(project,frame.bounds)));
   };
+  // THE INSET'S OWN GROUND (2026-12-10, the practitioner: "the inset does not have a basemap"): the tiles were fetched for
+  // the large frame only, so the small one, drawn over its own ground colour, stood blank beside a map with streets. The
+  // same basemap, fetched for the ground the small drawing covers and drawn inside its frame, under its layers.
+  const groundInset=async(box:[number,number,number,number],frame:{height:number;scale:number;project:(c:Position)=>[number,number]})=>{
+    const nested=svg.querySelector<SVGSVGElement>('svg[data-inset-frame]');
+    if(nested)await drawStaticBasemap(result,nested,{bounds:drawnBounds(box,frame.height,frame.scale),project:frame.project},
+      {workflow:o.offPage?.workflow??workflow,hidden});
+  };
   // GRID CELLS IN PANELS (Map's manual, History: panels): the static figure, every panel on one scale. FIRST, because the panels carry
   // the areas they are drawn within as polygons too, and the polygon branch drew those alone: Botswana's districts and
   // no cells in Notes (2026-11-14).
@@ -3734,6 +3864,7 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
     // whole, and the marks, the link lines and the ground all have to be placed in that same frame or they describe
     // a different map from the one drawn. Set by the composition below and read where those three are drawn.
     let composedMain:ReturnType<typeof polygonFrame>|null=null;
+    let insetGround:{box:[number,number,number,number];frame:{height:number;scale:number;project:(c:Position)=>[number,number]}}|undefined;
     if(banded){svg.setAttribute('viewBox','0 0 850 650');svg.innerHTML=catchmentPlot(result.polygons,esc,result.contextPoints);}
     // PANELS SIDE BY SIDE, on one scale (Map's manual, History: panels): each panel its own frame, so no single basemap or point overlay
     // projects onto the figure; those are drawn on one map only.
@@ -3749,20 +3880,26 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
       // polygon layers -- which is the same trap the too-small-layer note fell into earlier the same day.
       const insetOn=mapNode?.params.inset;
       const whole=polygonFrame(result.polygons,wiredArea,undefined,drawnLines);
-      if(insetOn&&whole&&boxInside(insetOn.box,whole.bounds)){
-        const part=polygonFrame(result.polygons,wiredArea,insetOn.box,drawnLines)!;
+      if(insetOn&&whole&&boxMeets(insetOn.box,whole.bounds)){
         const locator=insetOn.arrange==='locator';
+        // A FOCUS draws the square round the view's circle, so the circular frame holds the whole view (2026-12-10).
+        const partBox=locator?insetOn.box:focusBox(insetOn.box);
+        // EACH FRAME AS ITS DRAWING IS (PR #42's review): the key is drawn on one of the two, and the other's frame was
+        // still as tall as a key band, which put a focus's circle and its ring off its ground.
+        const part=polygonFrame(result.polygons,wiredArea,partBox,drawnLines,locator)!;
+        const wholeDrawn=locator?polygonFrame(result.polygons,wiredArea,undefined,drawnLines,false)!:whole;
         const shrink=850/(locator?insetWidth(insetOn):focusDiameter(insetOn,whole.height).diameter);
         const drawing=(content:string,f:{height:number;scale:number;project:(c:Position)=>[number,number]})=>
           ({content,height:f.height,project:f.project as (c:[number,number])=>[number,number],scale:f.scale});
         const composed=composeInset(
-          drawing(polygonSvg(result.polygons,esc,wiredArea,{markScale:locator?shrink:1,withKey:!locator,lines:drawnLines,lineArrows,borders:mapNode?.params.areaBorders}),whole),
-          drawing(polygonSvg(result.polygons,esc,wiredArea,{box:insetOn.box,markScale:locator?1:shrink,withKey:locator,lines:drawnLines,lineArrows,borders:mapNode?.params.areaBorders}),part),
+          drawing(polygonSvg(result.polygons,esc,wiredArea,{markScale:locator?shrink:1,withKey:!locator,lines:drawnLines,lineArrows,borders:mapNode?.params.areaBorders}),wholeDrawn),
+          drawing(polygonSvg(result.polygons,esc,wiredArea,{box:partBox,markScale:locator?1:shrink,withKey:locator,lines:drawnLines,lineArrows,borders:mapNode?.params.areaBorders}),part),
           insetOn,
           rows.filter(r=>r.coordinates).map(r=>r.coordinates as [number,number]),{},
           insetFeatures(result.boundary as Boundary|undefined,rows,(locator?part:whole).project as (c:[number,number])=>[number,number]));
         svg.innerHTML=composed.content;
         composedMain=locator?part:whole;
+        insetGround={box:locator?whole.bounds:partBox,frame:locator?wholeDrawn:part};
       }
       else svg.innerHTML=polygonSvg(result.polygons,esc,wiredArea,{lines:drawnLines,lineArrows,borders:mapNode?.params.areaBorders});
       applyFrame(svg,svg.innerHTML);
@@ -3790,6 +3927,7 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
          ...(o.selected?{focusId:rows.find(r=>`result:${r.id}`===o.selected)?.id}:{}),
          label:row=>[row.excluded?'Excluded':row.relation,row.layerLabel].filter(Boolean).join(' \u00b7 ')}));
     svg.querySelectorAll<SVGElement>('[data-line-layer]').forEach(el=>{el.style.display=hidden.has(el.dataset.lineLayer!)?'none':'';});
+    if(insetGround)await groundInset(insetGround.box,insetGround.frame);
     if(polygonGround)await ground({bounds:polygonGround.bounds,project:c=>polygonGround.project(c) as [number,number]});
     return true;
   }
@@ -3810,9 +3948,11 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
         +`<path d="${markPath(symbol.shape||'circle',x,y,radius)}" fill="${symbol.colour}" stroke="white" stroke-width="1.2"/></g>`;
     }).join('');
     const rasterLinks=(result as {links?:import('./map-links.js').MapLink[]}).links;
+    const rasterScale=(result as {rasterScale?:import('./raster-panels.js').PanelScale}).rasterScale,rasterRelief=(result as import("./results.js").DisplayValue).rasterRelief;
     svg.innerHTML=rasterSvg(result.raster,(rasterLinks?.length?linkLinesSvg(rasterLinks,rows,c=>frame.project(c) as [number,number],hidden):'')+marks,
-      (result as {rasterScale?:import('./raster-panels.js').PanelScale}).rasterScale);
-    applyFrame(svg,svg.innerHTML);
+      rasterScale,rasterRelief);
+    // FRAMED TO HOLD THE KEY rasterSvg draws below the cells (300 to 362), and the line on relief under it.
+    applyFrame(svg,rasterScale||rasterRelief?`<rect width="850" height="${rasterRelief&&rasterRelief.relief!=='hillshade'?395:375}"/>`:svg.innerHTML);
     return true;
   }
   if(result.pointTable){svg.innerHTML='';return false;}
@@ -3822,15 +3962,17 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
     const inset=mapNode?.params.inset,labels=mapNode?.params.labelField||{};
     const wholeFrame=staticMapFrame(result);
     // AN INSET OR A LOCATOR (Map's manual, History: the inset), where its box lies inside the map: the same layers drawn twice, composed.
-    if(inset&&boxInside(inset.box,wholeFrame.bounds)){
-      const partFrame=staticMapFrame(result,inset.box);
+    if(inset&&boxMeets(inset.box,wholeFrame.bounds)){
+      // A FOCUS draws the square round the view's circle, so the circular frame holds the whole view (2026-12-10).
+      const partBox=inset.arrange==='locator'?inset.box:focusBox(inset.box);
+      const partFrame=staticMapFrame(result,partBox);
       const drawing=(content:string,f:typeof wholeFrame)=>({content,height:f.height,project:f.project as (c:[number,number])=>[number,number],scale:f.scale});
       // THE SMALL FRAME'S MARKS KEEP THEIR SIZE ON THE PAGE: drawn larger by as much as the frame is shrunk.
       const locator=inset.arrange==='locator';
       // As wide as it is drawn: a focus circle may be held under the width chosen by the limit.
       const shrink=850/(locator?insetWidth(inset):focusDiameter(inset,wholeFrame.height).diameter);
       const composed=composeInset(drawing(staticBoundaryMap(result,o.selected??null,esc,statusLabel,labels,undefined,locator?shrink:1,mapNode?.params.lineArrows),wholeFrame),
-        drawing(staticBoundaryMap(result,o.selected??null,esc,statusLabel,labels,inset.box,locator?1:shrink,mapNode?.params.lineArrows),partFrame),inset,
+        drawing(staticBoundaryMap(result,o.selected??null,esc,statusLabel,labels,partBox,locator?1:shrink,mapNode?.params.lineArrows),partFrame),inset,
         result.rows.filter(r=>r.coordinates).map(r=>r.coordinates as [number,number]),
         insetNames(own.nodes.find(x=>x.id===own.edges.find(e=>e.to===mapNode?.id&&e.port==='area')?.from)?.params as AreaParams|undefined,inset.box,
           result.boundary as Boundary|undefined),
@@ -3839,6 +3981,7 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
       svg.innerHTML=composed.content;
       applyFrame(svg,svg.innerHTML);
       svg.querySelectorAll<SVGElement>('[data-place]').forEach(el=>{el.style.display=hidden.has(el.dataset.layer!)?'none':'';});
+      await groundInset(locator?wholeFrame.bounds:partBox,locator?wholeFrame:partFrame);
       await ground(inset.arrange==='locator'?partFrame:wholeFrame);
       return true;
     }
@@ -3860,12 +4003,9 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
  *  figure can draw one, a map over its study area. */
 /** The view on a Leaflet map as an inset's box: clipped to the whole map's extent, or a sentence saying why not. */
 function insetBoxFrom(map:import('leaflet').Map,shown:Output):[number,number,number,number]|string{
-  const b=map.getBounds(),whole=staticMapFrame(shown).bounds;
-  const clipped:[number,number,number,number]=[Math.max(b.getWest(),whole[0]),Math.max(b.getSouth(),whole[1]),Math.min(b.getEast(),whole[2]),Math.min(b.getNorth(),whole[3])];
-  if(!boxInside(clipped,whole))return 'This view is outside the map. Zoom to a part of it.';
-  if((clipped[2]-clipped[0])>=(whole[2]-whole[0])*0.9&&(clipped[3]-clipped[1])>=(whole[3]-whole[1])*0.9)
-    return 'This view shows nearly the whole map. Zoom in to the part to enlarge.';
-  return clipped;
+  const b=map.getBounds();
+  // A POLYGON MAP AGAINST ITS POLYGONS (PR #42's review), as the inset is drawn.
+  return insetBoxOf([b.getWest(),b.getSouth(),b.getEast(),b.getNorth()],polygonMapBounds(shown)??staticMapFrame(shown).bounds);
 }
 function insetPicker(mapNode:WorkflowNode<'map_output'>|undefined,shown:Output,map:import('leaflet').Map){
   // WHERE THE STATIC FIGURE CAN DRAW ONE. Polygons left this list on 2026-11-23: the polygon renderer composes an
@@ -3901,6 +4041,8 @@ function leftOutApplied<T extends Output|undefined>(out:T):T{
 function renderMap(){
   if(!resultsOnScreen())return;
   disposeCatchmentMap?.();disposeCatchmentMap=undefined;document.querySelector('#catchment-map-host')?.remove();document.querySelector('#polygon-method')?.remove();document.querySelector('#map-parts')?.remove();
+  // AN INTERACTIVE MORAN MAP'S CURVE SITS IN #map-panel ITSELF, so it goes with the map (PR #42's second review, 2026-12-11).
+  document.querySelector('#map-panel > .moran-curve')?.remove();
   const result=leftOutApplied(activeOutput()),svg=$('#map');
   // PRESENTATION IS LIVE, NOT BAKED INTO THE RUN. The node is read from the current workflow and
   // not from the snapshot as run, because a title, a key, a basemap and a mark's size change
@@ -4067,6 +4209,9 @@ function renderMap(){
       method.id='polygon-method';method.className='muted';
       method.textContent=result.polygons.notes.join(' ');
       $('#map-panel').insertBefore(method,$('#map-communication-key'));
+      // MORAN'S I AGAINST CHANCE, under the map of a layer Spatial autocorrelation tested (2026-12-10).
+      document.querySelector('#map-panel > .moran-curve')?.remove();
+      if(result.polygons.moran)method.insertAdjacentHTML('afterend',moranCurveSvg(result.polygons.moran,esc));
     }
     return;
   }
@@ -4078,6 +4223,7 @@ function renderMap(){
     const method=document.createElement('p');method.className='muted';
     method.id='polygon-method';method.textContent=result.polygons.notes.join(' ');
     note.append(method);
+    if(result.polygons.moran)note.insertAdjacentHTML('beforeend',moranCurveSvg(result.polygons.moran,esc));
   }
   void drawStaticFigure(svg,result,mapNode,{selected,hidden:hiddenMapLayers.get(result.nodeId)??new Set<string>()}).then(()=>{
     if(!parts)return;
@@ -4123,7 +4269,8 @@ function partsTableUnderMap(polygons:NonNullable<Output['polygons']>):{choose:(i
  *  checked against that digest, and kept on the device. A sheet the learner places is not touched: it has no image yet.
  *  Or from the example's repository at its pinned commit (2026-11-28): Snow's Map 2 at full resolution is 46 MB, too
  *  large to carry inside the project file, and `verifiedFile` refuses it unless its size and digest are the pinned ones. */
-async function fillPlacedImages():Promise<void>{
+/** Fills each placed map image's file into the workflow; true when one was filled, so the run's copy is taken again. */
+async function fillPlacedImages():Promise<boolean>{let filled=false;
   for(const n of workflow.nodes){
     if(n.type!=='map_image_input')continue;
     const p=(n as WorkflowNode<'map_image_input'>).params;
@@ -4147,8 +4294,9 @@ async function fillPlacedImages():Promise<void>{
       r.readAsDataURL(new Blob([bytes],{type:path.endsWith('.png')?'image/png':'image/jpeg'}));});
     const digest=await payloadDigest(data);
     if(!await keepDataset(digest,data))throw new Error(`${offered.filename} could not be kept on this device.`);
-    p.data=data;p.dataRef=digest;
+    p.data=data;p.dataRef=digest;filled=true;
   }
+  return filled;
 }
 const reason=reasoner(()=>new Worker('./build/reasoning-worker.js'));
 /** Named after a run: every ruleset this workflow pinned that a newer version supersedes.
@@ -4249,7 +4397,11 @@ async function run(){if(busy)return;
   // An unfinished workflow is told apart from a broken one. A canvas with no output yet is the
   // ordinary middle of building something, so it gets the plain notice tone, no console trace and
   // a state line that says what is true -- not "Run failed", which claims something went wrong.
-  try{executionPlan(workflow);}catch(e){
+  // VALIDATED ONCE, and that copy is the run's (2026-12-10): the plan was checked on one copy, the run took a second and
+  // validated it into a third, each the whole workflow; on the DRC example's 119 MB street network the page took 13.9 s
+  // to take the click.
+  let checked:Workflow;
+  try{checked=validateWorkflow(workflow);executionPlanOf(checked);}catch(e){
     if(e instanceof IncompleteWorkflow){runIncomplete=true;showIncomplete(e);render();return;}
     toast(errorMessage(e),{tone:'failure'});runFailed=true;render();console.error(e);return;}
   // AN EXAMPLE'S MAP IMAGE NOT YET PLACED IS NOT A FAILED RUN (the practitioner, 2026-11-28: "The run failed in the workflow
@@ -4257,12 +4409,17 @@ async function run(){if(busy)return;
   // the image; Run said "Run failed". It now says what it waits for, as Run workflows does, and points at the step.
   {const waiting=workflow.nodes.find(n=>n.type==='map_image_input'&&(n as WorkflowNode<'map_image_input'>).params.offered&&!(n as WorkflowNode<'map_image_input'>).params.image?.width);
    if(waiting){runIncomplete=true;showIncomplete(new IncompleteWorkflow(`${waiting.params.label||'The map image'} is not placed yet. Choose the image and place it in Configure\u2026, then run.`,waiting.id));render();return;}}
-  busy=true;runStartedAt=performance.now();statuses={};stoppedWhy=null;justFinished.clear();lastRunMs=null;keptRunAt=null;/* THE LAST RUN'S RASTER IS LET GO AS THIS ONE STARTS (2026-11-17): held while the next run loaded its own, two windows were in memory at once, measured on Nigeria at 100 m. */if(result?.outputs.some(o=>o.raster)){result=null;renderResults();}{const key=storageKey(workflow);if(key&&runsByWorkflow.get(key)?.run.outputs.some(o=>o.raster))runsByWorkflow.delete(key);}render();try{await fillPlacedImages();}catch(e){busy=false;queueMicrotask(runSettled);toast(errorMessage(e),{tone:'failure'});runFailed=true;render();return;}const snapshot=structuredClone(workflow);const started=performance.now();
+  busy=true;runStartedAt=performance.now();statuses={};stoppedWhy=null;justFinished.clear();lastRunMs=null;keptRunAt=null;/* THE LAST RUN'S RASTER IS LET GO AS THIS ONE STARTS (2026-11-17): held while the next run loaded its own, two windows were in memory at once, measured on Nigeria at 100 m. */if(result?.outputs.some(o=>o.raster)){result=null;renderResults();}{const key=storageKey(workflow);if(key&&runsByWorkflow.get(key)?.run.outputs.some(o=>o.raster))runsByWorkflow.delete(key);}render();/* THE FILLED WORKFLOW CHECKED INSIDE THE TRY THAT LETS GO OF THE PAGE (PR #42's review): a throw there left busy set. */let snapshot=checked;try{if(await fillPlacedImages())snapshot=validateWorkflow(workflow);}catch(e){busy=false;queueMicrotask(runSettled);toast(errorMessage(e),{tone:'failure'});runFailed=true;render();return;}
+  // THE PAGE DRAWS "RUNNING…" AND TAKES THE CLICK BEFORE THE FIRST STEP: without this the steps began inside the click,
+  // and nothing on the page answered until one of them waited on something. A frame, so the button is drawn; and at most
+  // 100 ms, since a hidden tab draws no frames and its run must still start.
+  await new Promise<void>(resolve=>{let gone=false;const go=()=>{if(!gone){gone=true;resolve();}};
+    requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,100);});const started=performance.now();
   // COMPARED AS IT WILL BE READ BACK: a reload validates the saved workflow, which fills in defaults a template leaves out
   // (a layer's spatial reference, a map's basemap), so the kept run is matched on the run's own validated copy, taken
   // before it runs. Validating a second copy for this cost about 4 s after a run of 250,000 points (0.213).
   let fingerprint:string|undefined;
-  try{const next=await executeWorkflow(snapshot,reason,(id,state)=>{statuses[id]=state;if(state==='done'){justFinished.add(id);setTimeout(()=>{justFinished.delete(id);if(!busy||statuses[id]==='done')flow?.update(playbackView(),selected,statuses);},FINISH_GLOW_MS);}flow?.update(playbackView(),selected,statuses);},validated=>{fingerprint=runFingerprint(validated);});lastRunMs=performance.now()-started;
+  try{const next=await executeWorkflow(snapshot,reason,(id,state)=>{statuses[id]=state;if(state==='done'){justFinished.add(id);setTimeout(()=>{justFinished.delete(id);if(!busy||statuses[id]==='done')flow?.update(playbackView(),selected,statuses);},FINISH_GLOW_MS);}flow?.update(playbackView(),selected,statuses);},validated=>{fingerprint=runFingerprint(validated);},{validated:true});lastRunMs=performance.now()-started;
     // THE CANVAS CAN MOVE WHILE A RUN IS IN FLIGHT, and this run is then nobody's results.
     //
     // `renderResults` discards a result whose workflow is no longer the open one -- the rule
@@ -4880,7 +5037,20 @@ function inspectorKit():InspectorKit{
 /** MAP'S KIT (map-ui.ts): the standard one, with the last run and what its figure and dialog need of the application. */
 function mapKit():MapKit{
   return {...inspectorKit(),result:()=>result,change:(edit,options)=>change(edit,options),renderResults,connect:setConnection,
-    ruleCategories:node=>rulesAdd(node).categories,insetBoxFrom,spanKm:workflowSpanKm,writeUpSelect};
+    ruleCategories:node=>rulesAdd(node).categories,insetBoxFrom,spanKm:workflowSpanKm,writeUpSelect,
+    // THE STORY MAP'S JOURNEY IN THE MAP'S CONFIGURE… (experiment 253): the lines this workflow's chapters draw.
+    story:()=>{if(!writingTowardsStory())return null;
+      const s=storyOfProject(),key=storageKey(workflow);
+      const lines=(s?.marks??[]).filter(m=>m.workflow===key).flatMap(m=>storyLinesIn(result,m.node,workflow.nodes.find(x=>x.id===m.node)?.type==='map_output'));
+      // A line drawn by a Map and by the step it draws from is one leg, not two.
+      const once=[...new Set(lines)];
+      return {lines:once,...(s?.journey?{journey:s.journey}:{}),writable:!keptHere(projectNow())};},
+    writeJourney:journey=>{const s=storyOfProject()??{marks:[]};const {journey:_,...rest}=s;void _;
+      // A NEW ORDER COLUMN NAMES OTHER LEGS (PR #42's review): the legs each chapter chose were values of the old column,
+      // and played nothing, so each chapter plays every leg again until chosen anew.
+      const marks=s.journey?.order===journey?.order?rest.marks:rest.marks.map(m=>{const {legs:__,...k}=m;void __;return k;});
+      const ok=writeStory(journey?{...rest,marks,journey}:{...rest,marks});
+      if(!ok)toast('The story map\u2019s journey could not be kept on this device.',{tone:'failure'});return ok;}};
 }
 function standardSection(name:string,body:string):string{
   // ABSENT WHERE IT HOLDS NOTHING (186: no Inputs for a step that takes none). Five steps showed an empty "Inputs"
@@ -5615,7 +5785,7 @@ function renderNotesView(){
   // four tables read as waiting), so here it is a learner's choice, an offered map image nobody has chosen.
   const waitingFor=(key:string):string|null=>{
     const saved=readSavedWorkflows()[key];
-    try{const w=saved?validateWorkflow(structuredClone(saved)):null;
+    try{const w=saved?validateWorkflow(saved):null;
       return w&&w.nodes.some(n=>n.type==='map_image_input'&&n.params.offered&&!n.params.image?.width)?waitsFor(w):null;}catch{return null;}
   };
   const nameOfKey=(key:string)=>{const saved=readSavedWorkflows()[key] as {name?:unknown}|undefined;
@@ -5662,6 +5832,8 @@ function renderNotesView(){
     // WHO INFECTED WHOM, as Results draws it (2026-11-15: MERS's tree reached Notes as its sentence and no figure).
     const tree=(output as {kind?:string;tree?:import('./transmission-tree.js').TransmissionTree}|undefined);
     if(tree?.kind==='transmission-tree'&&tree.tree&&node)return treeSvg(tree.tree,esc,fillWords(node.params.chartTitle,figureWords())||'');
+    const flow=(output as {kind?:string;flow?:import('./prisma-flow.js').Flow}|undefined);
+    if(flow?.kind==='prisma-flow'&&flow.flow&&node)return flowSvg(flow.flow,esc,fillWords(node.params.chartTitle,figureWords())||'',node.params.sourceNote);
     // EVERY ROW A MARK is drawn too (experiment 244, 2026-12-06): a form that draws its rows has points, not bins, and
     // reached the write-up as the table behind it.
     if(!chartDrawable(held,nodeId)||!output?.chart||!node)return null;
@@ -5795,7 +5967,9 @@ function renderNotesView(){
     figureOf,references,exampleLinksBlock(onlineLinks(project),esc),
     // THE DRAFTS OFFERED ARE THE TARGETS CHOSEN, as stored now.
     ((project&&readProjects().find(p=>p.id===project.id)?.targets)??project?.targets??[])
-      .map(id=>({kind:id,label:TARGETS.find(t=>t.id===id)?.label??id}))),'notes');
+      .map(id=>({kind:id,label:TARGETS.find(t=>t.id===id)?.label??id})),
+    // A STORY MAP AS THE ONLY TARGET (experiment 253): the notes by chapter, not by IMRaD part.
+    storyOnly(project)?{chapters:(storyOfProject()?.marks??[]).map(m=>({heading:m.title||chapterStepName(m),...(m.note?{note:m.note}:{})}))}:undefined),'notes');
   // THE OUTLINE OF WHAT THE PROJECT IS WRITING TOWARDS (experiment 202, Stage A), above the notes it is filled from.
   {const stored=project&&readProjects().find(p=>p.id===project.id);
    const targets=stored?.targets??project?.targets??[];
@@ -5843,6 +6017,58 @@ function renderNotesView(){
      const unmark=document.querySelector<HTMLButtonElement>('#notes-view [data-plan-unmark]');
      if(unmark)unmark.onclick=()=>{const plan=planOfProject();if(plan&&writePlan(unmarked(plan)))renderNotesView();};
    }}
+  // A STORY MAP'S SECTIONS (experiment 251), one per mark, from each workflow's run kept for the write-up, as the other
+  // drafts' figures are: nothing is run again to draw it.
+  const storyOf=(redraw:()=>void):StoryInput=>{
+    const stored=project?readProjects().find(p=>p.id===project.id)??project:undefined;
+    const story=stored?.story,notes=(stored?.notes??[]) as Note[];
+    const artifacts=(key:string)=>{const held=heldFor(key);
+      return held?{...held.run,mapSvg:mapSvgOf(held),chartSvg:chartSvgOf(held),networkSvg:networkSvgOf(held),presentationOf:presentationIn(appliedWorkflow(key,held))}:undefined;};
+    const coordsOf=(g:unknown):[number,number][]=>{const out:[number,number][]=[];
+      const walk=(v:unknown)=>{if(Array.isArray(v)&&typeof v[0]==='number'&&typeof v[1]==='number')out.push([v[0],v[1]]);else if(Array.isArray(v))v.forEach(walk);};
+      walk((g as {coordinates?:unknown}|undefined)?.coordinates);return out;};
+    const sections=liveMarks(story?.marks??[]).map((mark):StorySection=>{
+      const held=heldFor(mark.workflow),wf=held?.workflow,node=wf?.nodes.find(n=>n.id===mark.node);
+      const note=notes.find(n=>n.id===mark.note);
+      const isMap=node?.type==='map_output';
+      const mapNode=(isMap?node:wf?.nodes.find(n=>n.type==='map_output'&&wf.edges.some(e=>e.from===mark.node&&e.to===n.id))) as WorkflowNode<'map_output'>|undefined;
+      const out=mapNode?held!.run.outputs?.find(o=>o.nodeId===mapNode.id):undefined;
+      const layers=out as unknown as import('./catchment-map.js').MapLayers|undefined;
+      const lines=storyLinesIn(held?.run,mark.node,isMap);
+      // A LEG'S VALUE TRIMMED, as legsInOrder reads it (PR #42's review).
+      const chosen=story?.journey&&mark.legs?lines.filter(f=>mark.legs!.includes(String(f.properties?.[story.journey!.order]??'').trim())):lines;
+      const rows=(layers?.rows??[]).filter(r=>isMap||r.sourceNodeId===mark.node).flatMap(r=>r.coordinates?[r.coordinates as [number,number]]:[]);
+      let focus=[...chosen.flatMap(f=>coordsOf(f.geometry)),...rows];
+      // NOTHING OF ITS OWN TO FIT TO: the ground its map draws, whichever step is marked (PR #42's review).
+      if(!focus.length&&layers)focus=groundOf(layers);
+      const figure=node&&!isMap&&node.type.endsWith('_output')?figureFor(node.id,artifacts(mark.workflow),esc)??undefined:undefined;
+      const print=mapNode?figureFor(mapNode.id,artifacts(mark.workflow),esc)??undefined:undefined;
+      return {mark,...(print?{print}:{}),heading:mark.title||(node?.params as {label?:string}|undefined)?.label||'A step not yet run',
+        html:note?.kind==='authored'?toHTML(note.text):'',...(figure?{figure}:{}),lines,focus,
+        ...(out&&mapNode?{map:{key:`${mark.workflow}/${mapNode.id}`,layers:{...layers!,...(mapNode.params.lineArrows?{lineArrows:mapNode.params.lineArrows}:{})},
+          ...(out.contextPoints?{context:out.contextPoints}:{}),basemap:basemapOf(mapNode.params.basemap),
+          ...(mapNode.params.tileExtract?{tileExtract:mapNode.params.tileExtract}:{})}}:{})};
+    });
+    const change=(next:Story)=>{if(!writeStory(next))toast('That could not be kept on this device.',{tone:'failure'});redraw();};
+    // ITS WRITTEN PARTS (experiment 253), kept with the draft's other written parts: the title and subtitle as words, the
+    // rest as a note is shown.
+    const kept=stored?.publication??{},text=(...keys:string[])=>keys.map(k=>kept[k]?.trim()).find(Boolean)??'';
+    const parts:Record<string,string>={};
+    const also=(key:string)=>STORY_PART_FALLBACKS[key]??[];
+    for(const key of ['role:title','role:storySubtitle']){const t=text(key,...also(key));if(t)parts[key]=esc(t);}
+    for(const key of ['role:storyIntroduction','role:conclusion','role:storyAbout','role:storyCredits']){
+      const t=text(key,...also(key));if(t)parts[key]=toHTML(t);}
+    const writable=!!project&&!keptHere(project);
+    // WORKS CITED, listed as the publication lists them.
+    const cited=references.filter(r=>!r.uncited);
+    return {title:project?.name||workflow.name,byline:(project?.authors||[]).map(a=>a.name||a.login).join(', '),sections,parts,writable,
+      ...(cited.length?{references:citedList(cited,esc)}:{}),
+      ...(story?.journey?{journey:story.journey}:{}),esc,
+      save:(name,json)=>downloadBlob(name,new Blob([JSON.stringify(json,null,2)+'\n'],{type:'application/json'})),
+      ...(writable?{write:{
+        move:(id,by)=>change({...story!,marks:moveMark(story!.marks,id,by)}),
+        useView:(id,view)=>change({...story!,marks:story!.marks.map(m=>m.id===id?{...m,view}:m)})}}:{})};
+  };
   // THE DRAFT'S INPUT, as stored now: for Draft, and for the gallery the Notes tab shows.
   const draftInput=(kind:ProductKind|undefined):PublicationInput=>({
     ...(kind?{kind}:{}),
@@ -5852,7 +6078,7 @@ function renderNotesView(){
     date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),
     notes:[...(project?.notes||[]),...derived,...machined],sourceOf,workflowOf,visualInputs:visualInputs(),figureOf,figureNameOf,references,tableOf,
     // READ AS STORED NOW, not as when Notes was drawn: a kind or a layout set since then is kept, and must be what opens.
-    written:(project&&readProjects().find(p=>p.id===project.id)?.publication)||project?.publication,writable:!!project&&!keptHere(project)});
+    written:(project&&readProjects().find(p=>p.id===project.id)?.publication)||project?.publication,writable:!!project&&!keptHere(project),storyOf});
   // EVERY "Write" that opens the draft, the outline's among them.
   for(const opener of document.querySelectorAll<HTMLElement>('#notes-view [data-publication]'))opener.addEventListener('click',()=>openPublication(
     // A TARGET'S DRAFT OPENS AS THAT TARGET; a plain Draft as the kind last chosen.
@@ -5944,7 +6170,22 @@ function openPublication(input:PublicationInput,keep:(key:string,text:string)=>R
   // DRAFT AS: the project's targets first, then the other formats, kept apart.
   const chosen=PRODUCT_KINDS.filter(k=>input.targets?.includes(k.kind)),others=PRODUCT_KINDS.filter(k=>!input.targets?.includes(k.kind));
   const option=(k:typeof PRODUCT_KINDS[number])=>`<option value="${k.kind}"${k.kind===kind?' selected':''}>${esc(k.label)}</option>`;
-  const draw=()=>{const top=view!.scrollTop;parts=publicationParts({...input,kind},esc);
+  // A STORY MAP IS DRAWN LIVE (experiment 251), the narrative beside a map, not laid out as pages.
+  let disposeStory:(()=>void)|undefined;
+  const draw=()=>{
+    // DRAWN AGAIN WHERE IT WAS (PR #42's review): a chapter moved, a view kept or a part written drew the story map again
+    // at its introduction, focus on the page.
+    const was:StoryPlace|undefined=disposeStory?storyPlaceOf(view!.querySelector<HTMLElement>('[data-story-host]')):undefined;
+    disposeStory?.();disposeStory=undefined;view!.classList.toggle('showing-story',kind===STORY_MAP&&!!input.storyOf);
+    if(kind===STORY_MAP&&input.storyOf){
+      view!.innerHTML=`<div class="publication-bar"><button class="button" data-publication-back>Back to Notes</button>`
+        +`<label class="pub-kind">Draft as <select data-publication-kind>`
+        +(chosen.length?`<optgroup label="Writing towards">${chosen.map(option).join('')}</optgroup><optgroup label="Other formats">${others.map(option).join('')}</optgroup>`
+          :PRODUCT_KINDS.map(option).join(''))+`</select></label>`
+        +`<button class="button primary" data-publication-print>Print or save as PDF</button></div><div class="story-host" data-story-host></div>`;
+      disposeStory=mountStoryMap(view!.querySelector<HTMLElement>('[data-story-host]')!,{...input.storyOf(draw),...(was?{at:was}:{})});
+      void typeset(view!);return;}
+    const top=view!.scrollTop;parts=publicationParts({...input,kind},esc);
     view!.innerHTML=`<div class="publication-bar"><button class="button" data-publication-back>Back to Notes</button>`
       +`<label class="pub-kind">Draft as <select data-publication-kind>`
         +(chosen.length?`<optgroup label="Writing towards">${chosen.map(option).join('')}</optgroup><optgroup label="Other formats">${others.map(option).join('')}</optgroup>`
@@ -5977,6 +6218,9 @@ function openPublication(input:PublicationInput,keep:(key:string,text:string)=>R
   draw();
   redrawDraft=()=>{if(!view!.hidden&&!view!.querySelector('.pub-editor'))draw();};
   view.hidden=false;document.body.classList.add('showing-publication');
+  /** LEFT UNSAVED, BY CANCEL OR ESCAPE: focus back on the part's Write, as Save leaves it (PR #42's review: it was lost to
+   *  the page, WCAG 2.4.3). */
+  const leaveEditor=(key:string)=>{draw();view!.querySelector<HTMLElement>(`[data-pub-write="${key}"]`)?.focus();};
   // WRITING A PART IN PLACE: what it is for and its length above the box, the words counted as they are typed.
   view.onclick=event=>{
     const target=event.target as HTMLElement;
@@ -5984,8 +6228,11 @@ function openPublication(input:PublicationInput,keep:(key:string,text:string)=>R
     if(key){
       const part=view!.querySelector<HTMLElement>(`[data-pub-part="${key}"]`);if(!part)return;
       const [label,length,ask]=promptFor(key,kind)??[key,'',''];
-      const current=input.written?.[key]??'';
-      const editor=document.createElement('div');editor.className='pub-editor';
+      // WHAT IS SHOWN IS WHAT OPENS: a story map shows a publication's title or closing where its own part holds nothing,
+      // and its editor opened empty on them (PR #42's review).
+      const fallbacks=kind===STORY_MAP?STORY_PART_FALLBACKS[key]??[]:[];
+      const current=[key,...fallbacks].map(k=>input.written?.[k]).find(t=>t?.trim())??'';
+      const editor=document.createElement('div');editor.className='pub-editor';editor.dataset.pubEditing=key;
       editor.innerHTML=`<label class="pub-prompt-label" for="pub-text">${esc(label)} <span>\u00b7 ${esc(length)}</span></label>`
         +`<p>${esc(ask)}</p><textarea spellcheck="true" id="pub-text" rows="${key.endsWith('title')?2:6}">${esc(key.endsWith('title')&&!current?input.title:current)}</textarea>`
         +`<p class="pub-count" aria-live="polite"></p><div class="pub-editor-actions">`
@@ -5994,7 +6241,7 @@ function openPublication(input:PublicationInput,keep:(key:string,text:string)=>R
       const box=editor.querySelector('textarea')!,count=editor.querySelector<HTMLElement>('.pub-count')!;
       const counted=()=>{const n=box.value.split(/\s+/).filter(Boolean).length;count.textContent=`${n} word${n===1?'':'s'}`;};
       box.addEventListener('input',counted);counted();box.focus();
-      editor.querySelector('[data-pub-cancel]')!.addEventListener('click',draw);
+      editor.querySelector('[data-pub-cancel]')!.addEventListener('click',()=>leaveEditor(key));
       editor.querySelector('[data-pub-save]')!.addEventListener('click',()=>{
         const kept=keep(key,box.value);
         if(!kept){toast('That could not be kept on this device. Your words are still in the box.',{tone:'failure'});return;}
@@ -6010,10 +6257,13 @@ function openPublication(input:PublicationInput,keep:(key:string,text:string)=>R
   };
   // BACK TO NOTES REDRAWS THEM: the outline counts what the draft holds, and a title or abstract written there was
   // still "empty" in it until something else redrew Notes (the practitioner, 2026-11-16).
-  const close=()=>{view!.hidden=true;document.body.classList.remove('showing-publication');redrawDraft=null;view!.innerHTML='';releaseObjectUrls('draft');
+  const close=()=>{disposeStory?.();disposeStory=undefined;view!.classList.remove('showing-story');
+    view!.hidden=true;document.body.classList.remove('showing-publication');redrawDraft=null;view!.innerHTML='';releaseObjectUrls('draft');
     renderNotesView();
     (optionalElement('[data-publication]') as HTMLButtonElement|null)?.focus();};
-  view.onkeydown=event=>{if(event.key!=='Escape')return;if((event.target as HTMLElement).closest('.pub-editor'))draw();else close();};
+  view.onkeydown=event=>{if(event.key!=='Escape')return;
+    const editing=(event.target as HTMLElement).closest<HTMLElement>('.pub-editor')?.dataset.pubEditing;
+    if(editing!==undefined)leaveEditor(editing);else close();};
   view.querySelector<HTMLButtonElement>('[data-publication-back]')!.focus();
   void typeset(view);
 }
@@ -6081,6 +6331,7 @@ function writeInNoteDialog(note:Note){
   openNoteDialog(note,{
     imageOf:sha=>readNoteImagePayload(cachedPayload(noteImageKey(sha))),
     keepImage:(sha,payload)=>keepDataset(noteImageKey(sha),payload),
+    imrad:!storyOnly(projectNow()),
     targetsFor:(section,fn)=>{const p=projectNow();const t=(p&&readProjects().find(x=>x.id===p.id)?.targets)??p?.targets??[];
       return slotsForNote(t,section,fn);},
     objectives:()=>objectivesOf((projectNow()?.notes||[]) as Note[]),
@@ -6316,7 +6567,7 @@ function addWorkflowFromTemplate(sourceKey:string){
   // clearing left a workflow the application refuses to open was saved all the same, and the row
   // it created could not be loaded -- or, because deleting needed loading, removed.
   try{
-    report=templateFrom(validateWorkflow(structuredClone(saved)),{name,projectId:project.id,workflowKey:key});
+    report=templateFrom(validateWorkflow(saved),{name,projectId:project.id,workflowKey:key});
     report={...report,workflow:validateWorkflow(report.workflow)};
   }
   catch(error){toast(`A template of "${sourceName}" could not be made: ${errorMessage(error)}`,{tone:'failure'});return;}
@@ -7343,7 +7594,7 @@ async function projectRepositoryFileMap(project:Project):Promise<Map<string,stri
     for(const key of held){
       // The OPEN canvas as it stands, the same rule `exportProject` keeps: a practitioner looking
       // at their work would not expect an older copy in the file.
-      const source=key===storageKey(workflow)?workflow:validateWorkflow(structuredClone(saved[key]));
+      const source=key===storageKey(workflow)?workflow:validateWorkflow(saved[key]);
       workflows.push({key,document:await workflowDocument(source)});
     }
     // THE AUTHORED NOTES, AND DELIBERATELY NOT THE MACHINED ONES.
@@ -7429,7 +7680,7 @@ async function projectBackupFile(project:Project,options:{photos?:boolean}={}):P
     for(const key of held){
       // The OPEN canvas is exported as it stands, not as it was last written: the practitioner
       // sees it in front of them and would not expect an older copy in the file.
-      const source=key===storageKey(workflow)?workflow:validateWorkflow(structuredClone(saved[key]));
+      const source=key===storageKey(workflow)?workflow:validateWorkflow(saved[key]);
       validated.push(source);
       workflows.push({key,document:await workflowDocument(source)});
     }
@@ -7588,6 +7839,7 @@ async function importProjectDocument(raw:unknown,imported?:Workflow[]):Promise<s
   project.workflows=keys;
   // AND THE GALLERY'S MARKS, under the keys just given (review of PR #24, 2026-12-07).
   {const gallery=galleryMarksUnder(document,keys);if(Object.keys(gallery).length)project.gallery=gallery;}
+  {const story=storyUnder(document,keys);if(story)project.story=story;}
   if(!writeProjects([...existing,project]))throw new Error('The project could not be recorded on this device.');
   // Every workflow is written before any is opened, so a refusal half way through does not leave a
   // project claiming workflows that were never saved.
@@ -7715,7 +7967,7 @@ const projectListAction=async(event:Event)=>{
     try{
       const saved=readSavedWorkflows()[exportWorkflow];
       if(!saved)throw new Error('There is nothing saved under that workflow.');
-      const exported=await workflowDocument(validateWorkflow(structuredClone(saved)));
+      const exported=await workflowDocument(validateWorkflow(saved));
       const name=((saved as {name?:string}).name||exportWorkflow).replace(/[^a-z0-9]+/gi,'-').toLowerCase();
       download(`${name}.json`,JSON.stringify(exported,null,2));
       toast(`"${(saved as {name?:string}).name||exportWorkflow}" exported to a file. A workflow in a file is not at risk from a full store.`);

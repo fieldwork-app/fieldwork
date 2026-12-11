@@ -1,6 +1,6 @@
 # Fieldwork's glossary of terms
 
-_Created 2026-10-10 · Updated 2026-12-07_
+_Created 2026-10-10 · Updated 2026-12-11_
 
 ## Start here
 
@@ -461,6 +461,12 @@ is **Classify** — where a criterion is applied and an answer follows.
 | **Fieldwork story** | Several views and text as one product: a field report, story map, infographic or dashboard. Named by the practitioner on 2026-10-24 -- *"Let's just call it the fieldwork story for now"* -- and **provisional**: `for now` is part of the decision and is recorded rather than tidied away. This row read **Composition** until that day, when the practitioner ruled: *"We cannot use composition, that is for workflows."* It is -- `composition` is a saved sub-workflow used as one step, in `src/types.ts`, `composition-registry.ts`, `compositions.ts` and ten other files, and the Micro-workflow widget says so to a practitioner: *"A saved composition used as one step"*. The glossary's only definition of the word contradicted the shipped one | **Designed, not built** ([17](experiments/17-workflow-publication-products.md), [36](experiments/36-communication-layer.md)). Output nodes are terminal today, so composition needs an output contract that is not |
 
 **Two senses, and the built one wins.** `story map` is not the name either: it implies one map where this is a played sequence that may hold several maps, charts and tables, and it is a vendor's product name. `computational narrative` is taken by literate-computing notebooks and describes the wrong thing anyway -- a notebook interleaves code with prose, this interleaves evidence already produced with prose, and the computation is in the workflows. So the thing is the **Fieldwork story** and `story map` is one way of presenting one, not the thing itself. The name enters the glossary before anything is built under it, which is this project's own rule, and [133](experiments/133-the-planning-stage-and-historical-notes.md) is where it would be revised if a better one arrives.
+
+**Chapter** (2026-12-10, [253](experiments/253-a-story-maps-parts-and-chapters.md)): one step marked for a story map, with
+its heading, its story note, its map view and, where known, its date. The practitioner: *"Yes chapter is the word."* It
+was a **section** in [251](experiments/251-a-story-map.md). Not a **step**, which is a workflow's; not a slide, frame or
+page, which each name one view replacing another, where a story map's text scrolls beside a map that stays. A story map's
+other parts (introduction, conclusion, Explore, about the data and methods, sources and credits) are not chapters.
 
 Output ends at the export. **Releasing — publishing, sharing, redistributing — is
 outside Fieldwork**, and the application should not claim a stage it does not

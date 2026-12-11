@@ -177,7 +177,7 @@ export interface RelateGap {key:string; rows:number}
  *  nobody measured; a stratum the practitioner NAMES is declared rather than invented, and it
  *  appears in the receipt under their own words. */
 export interface UnmatchedDeclaration {
-  decision:'drop'|'keep';
+  decision:'drop'|'keep'|'empty';
   /** The category the kept rows carry. Required for `keep`, and refused where it is already a
    *  value the second table measured. */
   label?:string;
@@ -234,7 +234,7 @@ export interface RelateResult {
   normalisation:'exact'|'fuzzy';
   /** The decision this result was computed under, where one was needed. Carried so the receipt
    *  states it: the practitioner's choice is part of how the numbers were made. */
-  declared?:{decision:'drop'|'keep'; label?:string; reason?:string};
+  declared?:{decision:'drop'|'keep'|'empty'; label?:string; reason?:string};
 }
 
 const DEFAULT_NORMALISATION='fuzzy' as const;
@@ -303,6 +303,9 @@ interface RelatePlan {
   matches?:Map<string,LinkMatch>; matchColumn?:string;
   /** Whether the column brought is the second table's value, and its unit. */
   bringsValue:boolean; bringsUnit?:string;
+  /** THE BROUGHT COLUMNS THE SECOND TABLE DECLARES NUMERIC, other than its value, each with its unit (2026-12-10): a
+   *  column the rules computed stays a number when brought. */
+  numericBrought?:Record<string,string>;
   lookup:Map<string,string>;
   /** THE MORE COLUMNS brought, and for each key the distinct rows it matched: the brought value with theirs. */
   also:string[]; rowsOf?:Map<string,{value:string;extra:Record<string,string>}[]>;
@@ -439,8 +442,11 @@ function planRelate(left:DataTable,right:DataTable,request:RelateRequest):Relate
   // THE MORE COLUMNS, from the same rows: each key's distinct rows, as the brought value with theirs. A key whose rows
   // agree on the brought value but not on another column is as ambiguous, and is refused naming that column.
   const rowsOf=also.length?new Map<string,{value:string;extra:Record<string,string>}[]>():undefined;
+  // A KEY WHOSE ONLY ROWS HAVE AN EMPTY VALUE brings its other columns too, beside the empty cell (PR #42 review: it was
+  // matched below with no rows here, and building its row threw).
   if(rowsOf)for(const row of right.rows){
-    const value=broughtOf(row),key=rightKeyOf(row);
+    const key=rightKeyOf(row);
+    const value=broughtOf(row)??(key&&emptyFor.has(key)&&!lookup.has(key)&&row.value===null?'':undefined);
     if(value===undefined||!key)continue;
     const extra=Object.fromEntries(also.map(c=>[c,row.key[c]??'']));
     const list=rowsOf.get(key)??rowsOf.set(key,[]).get(key)!;
@@ -469,6 +475,12 @@ function planRelate(left:DataTable,right:DataTable,request:RelateRequest):Relate
           +`"${on}" is compared with punctuation folded; comparing it exactly would keep them apart.`
         :`Check whether "${on}" identifies one row of the second table.`));
   }
+
+  // A ROW WITH AN EMPTY VALUE IS A ROW (2026-12-10): a key whose only rows in the second table have an empty value is
+  // matched, and brings an empty cell. It was counted with the keys the second table has no row for, so the step asked
+  // whether to drop it or write a category in its place, where the table holds a row whose value is unknown (PSMSL's
+  // Legaspi, 522, in 1994).
+  for(const key of emptyFor)if(!lookup.has(key)){lookup.set(key,'');if(!all.has(key))all.set(key,['']);}
 
   // WHICH KEYS MATCH, before any row is built, so the decision is made against the gap and the
   // rows are constructed once with the answer known.
@@ -534,6 +546,8 @@ function planRelate(left:DataTable,right:DataTable,request:RelateRequest):Relate
   const each=rowsOf?new Map([...rowsOf].map(([k,list])=>[k,list.map(t=>t.value)])):all;
   return {on,keys,bring,as,normalisation,keyOf,lookup,also,...(rowsOf?{rowsOf}:{}),...(request.several==='each'?{lookupAll:each}:{}),fold,gaps,overlap,shares,...(matches?{matches,matchColumn}:{}),
     bringsValue,...(right.unit?{bringsUnit:right.unit}:{}),
+    ...(()=>{const n=Object.fromEntries([bring,...also].filter(c=>c!==right.valueField&&right.numericKeys&&c in right.numericKeys)
+      .map(c=>[c,right.numericKeys![c]!]));return Object.keys(n).length?{numericBrought:n}:{};})(),
     signature:gapSignature(gaps,normalisation),values,matched,left};
 }
 
@@ -570,8 +584,14 @@ function buildRows(plan:RelatePlan,label:string|undefined):DataTable {
   // it. A category is still text, and so is a value kept with a word for the unmatched. A NUMBER THE PRACTITIONER NAMES
   // (Hagelloch, experiment 200): a child nobody names as infector infected no one recorded, so a count brought from a
   // grouping by infector is 0 for them, not unknown. Typed and recorded as theirs, and the column stays a number.
-  const numeric=plan.bringsValue&&(label===undefined||isNumberLabel(label))
-    ?{numericKeys:{...left.numericKeys,[as]:plan.bringsUnit??''}}:{};
+  // KEPT WITH THE VALUE EMPTY (2026-12-10): the cell is empty, as a left join leaves it, and the column stays a number.
+  // A COLUMN THE SECOND TABLE DECLARES NUMERIC, other than its value (2026-12-10), is brought as a number with its unit,
+  // on the same terms: the first column brought carries a kept row's category, the others nothing.
+  const numberLabel=label===undefined||label===''||isNumberLabel(label);
+  const brought=Object.entries(plan.numericBrought??{}).filter(([c])=>c!==plan.bring||numberLabel)
+    .map(([c,unit])=>[c===plan.bring?as:c,unit] as const);
+  const declared={...(plan.bringsValue&&numberLabel?{[as]:plan.bringsUnit??''}:{}),...Object.fromEntries(brought)};
+  const numeric=Object.keys(declared).length?{numericKeys:{...left.numericKeys,...declared}}:{};
   return {...left,...numeric,keys:[...left.keys,as,...also,...(matchColumn?[matchColumn]:[])],rows,rowCount:rows.length,
     missingValueCount:rows.filter(row=>row.value===null).length};
 }
@@ -658,8 +678,9 @@ export function relateShape(left:DataTable,right:DataTable,request:RelateRequest
   right=asBrought(right,request);
   ({left,right,request}=alignToPeriods(left,right,request));
   const plan=planRelate(left,right,request);
-  const label=request.unmatched?.decision==='keep'?request.unmatched.label:undefined;
-  const refusal=labelRefusalFor(plan,label);
+  // KEPT WITH THE VALUE EMPTY (2026-12-10): every row stays, the brought cell empty, as a left join leaves it.
+  const label=request.unmatched?.decision==='keep'?request.unmatched.label:request.unmatched?.decision==='empty'?'':undefined;
+  const refusal=request.unmatched?.decision==='empty'?null:labelRefusalFor(plan,label);
   return {overlap:plan.overlap,shares:plan.shares,normalisation:plan.normalisation,
     signature:plan.signature,legacySignature:()=>legacyGapSignature(plan.gaps,plan.normalisation),values:plan.values,
     previews:{drop:buildRows(plan,undefined),
@@ -683,15 +704,15 @@ export function relateTable(left:DataTable,right:DataTable,request:RelateRequest
       +`${gaps.length===1?'has':'have'} no row in the second: `
       +`${gaps.slice(0,4).map(g=>`"${g.key}"`).join(', ')}`
       +(gaps.length>4?`, and ${gaps.length-4} more`:'')
-      +`. Under Decisions in Configure…, say whether to drop those rows or keep them under a category you name, `
-      +`because the two give different totals and the result cannot be read for which you got.`);
+      +`. Under Decisions in Configure…, say whether to drop those rows, keep them under a category you name, `
+      +`or keep them with the value left empty, because each gives different totals and the result cannot be read for which you got.`);
   if(declared&&!decisionMatches(declared.signature,{signature,legacySignature:()=>legacyGapSignature(gaps,normalisation)}))
     throw new Error('The data or the key comparison changed since you decided what to do with the '
       +'unmatched rows, so that decision no longer describes this gap. Open Configure… and decide '
       +'again.');
 
-  const label=declared?.decision==='keep'?(declared.label??''):undefined;
-  const refusal=labelRefusalFor(plan,label);
+  const label=declared?.decision==='keep'?(declared.label??''):declared?.decision==='empty'?'':undefined;
+  const refusal=declared?.decision==='empty'?null:labelRefusalFor(plan,label);
   if(refusal)throw new Error(refusal);
 
   const table=buildRows(plan,label===undefined?undefined:label.trim());
@@ -699,7 +720,7 @@ export function relateTable(left:DataTable,right:DataTable,request:RelateRequest
   const multiple=plan.lookupAll?[...new Set(left.rows.map(plan.keyOf))].map(k=>plan.lookupAll!.get(k)?.length??0).filter(n=>n>1):[];
   const several=plan.lookupAll?{keys:multiple.length,
     addedRows:left.rows.reduce((n,row)=>n+Math.max(0,(plan.lookupAll!.get(plan.keyOf(row))?.length??1)-1),0)}:undefined;
-  const values=label===undefined?plan.values:[...plan.values,label.trim()];
+  const values=label===undefined||declared?.decision==='empty'?plan.values:[...plan.values,label.trim()];
   return {table,related:plan.matched,
     dropped:label===undefined?left.rows.length-plan.matched:0,
     kept:label===undefined?0:left.rows.length-plan.matched,
@@ -707,6 +728,15 @@ export function relateTable(left:DataTable,right:DataTable,request:RelateRequest
     declared:declared?{decision:declared.decision,
       ...(declared.label?{label:declared.label.trim()}:{}),
       ...(declared.reason?{reason:declared.reason}:{})}:undefined};
+}
+
+/** THE KEPT ROWS, AS THE RECEIPT SAYS THEM: under the category named, or with the value empty, which names none (PR #42
+ *  review: said as kept as "undefined"). Empty when nothing was kept. */
+export function keptSaid(result:Pick<RelateResult,'kept'|'declared'>):string{
+  if(!result.kept)return '';
+  return result.declared?.decision==='empty'
+    ?`, ${result.kept} kept with the value empty at the practitioner’s declared choice`
+    :`, ${result.kept} kept as “${result.declared?.label??''}” at the practitioner’s declared choice, a category the second table never measured`;
 }
 
 /** WHAT THE STEP DID, kept on the run so the step itself can show it.
@@ -746,7 +776,7 @@ export interface RelateOutcome {
   overlap:RelateOverlap;
   shares:MeasureShare[];
   normalisation:'exact'|'fuzzy';
-  declared?:{decision:'drop'|'keep'; label?:string; reason?:string};
+  declared?:{decision:'drop'|'keep'|'empty'; label?:string; reason?:string};
 }
 
 /** THE MULTIPLIER A DROP PUTS ON A RATE, exactly.
@@ -800,7 +830,7 @@ const rounded=(share:number)=>`${(share*100).toFixed(1)}%`;
 export interface MachinedNoteInput {
   on:string; bring:string; normalisation:'exact'|'fuzzy';
   overlap:RelateOverlap; shares:MeasureShare[];
-  declared?:{decision:'drop'|'keep'; label?:string; reason?:string};
+  declared?:{decision:'drop'|'keep'|'empty'; label?:string; reason?:string};
 }
 
 export function machinedNotes(view:MachinedNoteInput,tables:{left:string;right:string}):MachinedNote[]{
@@ -818,12 +848,14 @@ export function machinedNotes(view:MachinedNoteInput,tables:{left:string;right:s
         ?declared.decision==='drop'
           ?`. The rows whose ${on} was absent from ${tables.right} were excluded`
             +(declared.reason?` (${declared.reason})`:'')+'.'
+          :declared.decision==='empty'?`. The rows whose ${on} was absent from ${tables.right} were retained, `
+            +`${bring} left empty`+(declared.reason?` (${declared.reason})`:'')+'.'
           :`. The rows whose ${on} was absent from ${tables.right} were retained and recorded as `
             +`\u201c${declared.label}\u201d, a category ${tables.right} does not measure`
             +(declared.reason?` (${declared.reason})`:'')+'.'
         :'. No row was excluded.')}];
 
-  if(!overlap.gaps.length||declared?.decision==='keep')return notes;
+  if(!overlap.gaps.length||declared?.decision==='keep'||declared?.decision==='empty')return notes;
 
   // WHAT THE EXCLUSION COST, and only where rows actually left: a second Methods sentence, the
   // one an epidemiology paper carries as "n were excluded because ..., leaving N". A share of

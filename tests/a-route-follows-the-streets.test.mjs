@@ -87,11 +87,28 @@ test('a distances result reads as a table with its legs and minutes, and as a li
   assert.equal(core.portAccepts('lines','distances'),true);
   const lines=core.distancesAsLines(r);
   assert.equal(lines.kind,'lines');assert.equal(lines.routes,true);
-  assert.deepEqual(lines.features,r.routes.features);
+  assert.deepEqual(lines.features.map(f=>f.geometry),r.routes.features.map(f=>f.geometry));
+  // Each route as measured, its point's attributes added beside what it says of itself (see below).
+  lines.features.forEach((f,i)=>{for(const [k,v] of Object.entries(r.routes.features[i].properties))assert.equal(f.properties[k],v,k);});
   // A straight-line result is a line from each point to its nearest candidate.
   const straight=core.distancesAsLines({...core.nearestPlaces(fc([home]),fc([clinic]),'metres'),centers:[clinic]});
   assert.deepEqual(straight.features[0].geometry.coordinates,[home.geometry.coordinates,clinic.geometry.coordinates]);
   assert.equal(straight.routes,undefined);
+});
+
+/* A LINE CARRIES ITS POINT'S ATTRIBUTES, as the table does, under the same names (experiment 251, 2026-12-10): a story
+ * map orders a journey's legs and draws how each was travelled from the lines alone, and a route had only its name. */
+test('each line carries its point\u2019s attributes as point_<attribute>, the names the table gives them', ()=>{
+  const leg=pt('home',at(0,-10),{pair:'c1-1',by:'road',km:4});
+  const r=routes.nearestAlongStreets(fc([leg]),fc([clinic]),network,{unit:'metres'});
+  const along=core.distancesAsLines(r).features[0].properties;
+  assert.equal(along.point_pair,'c1-1');assert.equal(along.point_by,'road');assert.equal(along.point_km,4);
+  assert.equal(along.point_name,'home');
+  assert.ok(core.distancesAsTable(r).keys.includes('point_pair'),'the table\u2019s name for it');
+  const straight=core.distancesAsLines({...core.nearestPlaces(fc([leg]),fc([clinic]),'metres'),centers:[clinic]}).features[0].properties;
+  assert.equal(straight.point_pair,'c1-1');assert.equal(straight.point_by,'road');
+  // What the line says of itself is kept: its name, and where it starts and ends.
+  assert.equal(along.name,'home to clinic');assert.equal(along.point_id,'home');
 });
 
 test('Measure distance takes a street network, and does not need one', ()=>{

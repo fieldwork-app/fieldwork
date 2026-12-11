@@ -43,3 +43,18 @@ export function candidateColumns(records:Record<string,unknown>[]):{attribute:st
     predicate:`fwa:${attribute.replace(/[^A-Za-z0-9]+(.)/g,(_,c:string)=>c.toUpperCase()).replace(/[^A-Za-z0-9]/g,'')}`,
     kind:kindOf(values),label:attribute}));
 }
+
+/** THE UNIT THE TABLE STATES, CARRIED TO THE RULES (2026-12-10). A number column the table declares, by its value
+ *  column's unit or a unit beside a numeric key, is offered with that unit, so it is not typed again. A column the
+ *  table states no unit for is left as it was, and the rules still ask for one. */
+export function columnUnits<C extends {attribute:string;kind:string}>(columns:C[],
+  table:{valueField?:string;unit?:string;numericKeys?:Record<string,string>;columns?:Record<string,{unit?:string}>}|undefined):(C&{unitLabel?:string})[]{
+  if(!table)return columns;
+  // A MAP, and a column's own unit read too (PR #42 review): a wide result of Query tables with SQL carries its units on
+  // its columns, and a column named constructor read the object's own property.
+  const units=new Map<string,string>();
+  for(const [c,m] of Object.entries(table.columns??{}))if(m?.unit?.trim())units.set(c,m.unit.trim());
+  for(const [c,u] of Object.entries(table.numericKeys??{}))if(u?.trim())units.set(c,u.trim());
+  if(table.valueField&&table.unit?.trim())units.set(table.valueField,table.unit.trim());
+  return columns.map(c=>c.kind==='number'&&units.has(c.attribute)?{...c,unitLabel:units.get(c.attribute)!}:c);
+}

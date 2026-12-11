@@ -59,6 +59,7 @@
  *  what stands where one cannot be.
  */
 import type {DataTable} from './data-table.js';
+import {moranCurveSvg} from './moran-curve.js';
 import type {ChartSummary} from './results.js';
 import type {Escape} from './types.js';
 import {tableViewOf,type TableView} from './table-viewer.js';
@@ -245,7 +246,9 @@ export function figureFor(nodeId:string,run:RunArtifacts|undefined,esc:Escape):s
   }
   if(output?.view==='map'){
     const svg=run.mapSvg?.(nodeId);
-    return svg?mapFigure(svg):mapFigurePlaceholder(nodeId,esc);
+    // MORAN'S I AGAINST CHANCE under a map of a layer Spatial autocorrelation tested (2026-12-10).
+    const moran=(output as {polygons?:{moran?:import('./moran-curve.js').MoranCurveInput}}).polygons?.moran;
+    return (svg?mapFigure(svg):mapFigurePlaceholder(nodeId,esc))+(moran?moranCurveSvg(moran,esc):'');
   }
   const asTable=tableFigure(table,output?.label,esc,run.presentationOf?.(nodeId));
   if(asTable)return asTable;

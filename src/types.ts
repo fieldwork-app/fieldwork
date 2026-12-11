@@ -25,6 +25,7 @@ export {BASEMAP_CHOICES,VECTOR_BASEMAP_CHOICES,isVectorBasemapChoice,basemapsFor
 // Imported as well as re-exported: a re-exported type is not in scope for the parameter types
 // further down this file.
 import type {BasemapChoice} from './basemaps.js';
+import type {QueryPlan} from './query-builder.js';
 
 export type AttributeType = 'text' | 'number' | 'integer' | 'boolean' | 'date' | 'datetime';
 export interface AttributeDefinition {key:string; type:AttributeType; allowedValues?:Scalar[]; defaultValue?:Scalar; label?:string}
@@ -362,6 +363,11 @@ export interface ParamsByType {
   detect_unusual_counts:{label:string;timeField:string;groupField?:string;method:import('./aberration.js').DetectMethod;
     baseline?:number;alpha?:number;minSigma?:number;baselinePeriods?:number;k?:number;h?:number;reset?:boolean;lambda?:number;L?:number;
     periodsPerYear?:number;years?:number;window?:number};
+  /** QUERY TABLES WITH SQL (experiment 248): a single SELECT over the tables connected, named by their steps' labels. */
+  query_tables:{label:string;query?:string;
+    /** How many tables it reads, 1 and up; absent is 1. */ tableCount?:number;
+    /** The unit of a column the query makes, declared on the step. */ units?:Record<string,string>;
+    /** The builder's form, kept so the dialog opens where it was left; the query alone runs. */ plan?:QueryPlan};
   append_rows:{label:string;nameSource?:boolean;sourceColumn?:string;firstLabel?:string;secondLabel?:string;newKey?:string;
     /** How many tables it stacks, 2 and up; absent is 2 (experiment 181). */ tableCount?:number;
     labels?:string[];labelsAreNumbers?:{unit:string};
@@ -756,8 +762,17 @@ export interface ParamsByType {
     rasterCount?:number;
     /** LEVELS FROM A TABLE (2026-12-09, the practitioner: the level "from the workflow"): each distinct number in this
      *  column of the table connected to `levels` is a level, so a level a step before computes moves the line. */
-    levelColumn?:string};
-  clip_raster:{label:string;method:'cell-center'|'all-touched';marginPixels?:number;cutline?:{geometry:Boundary;selectionMode:'bbox'|'polygon'|'circle'}};
+    levelColumn?:string;
+    /** THE AREA BELOW EACH LEVEL, AS POLYGONS (2026-12-10, the practitioner: "Why not both extend contour lines and clip
+     *  raster?"): the ground below a projected sea level, beside its line. Absent, lines. */
+    yields?:'below';
+    /** DEPTH IN BANDS (2026-12-10, the practitioner: "Depth, in bands"): with the area below each level, the area at least
+     *  this many of the raster's units below it, twice as many, and so on while any ground is that low. Absent, one area. */
+    bandStep?:number};
+  clip_raster:{label:string;method:'cell-center'|'all-touched';marginPixels?:number;cutline?:{geometry:Boundary;selectionMode:'bbox'|'polygon'|'circle'};
+    /** ONLY THE CELLS BELOW A LEVEL (2026-12-10), as well as inside the boundary: the level typed, or read from a column of
+     *  the table on `levels`, chosen or found as Contour lines finds its own. A cell at the level is not below it. */
+    below?:{level?:number;levelColumn?:string}};
   places:PointParams; centers:PointParams; point_input:ObservationParams; study_area:AreaParams;
   alert:{active:boolean|null; date:string};
   // The unit is a knob because baking one in is how three widgets came to implement one
@@ -796,7 +811,7 @@ export interface ParamsByType {
      *  there are any."* Absent is that rule: a hue per feature where the polygons are the subject, a neutral wash where
      *  points are drawn over them. `each` and `plain` say it outright. Shading by a VALUE is not this setting's
      *  business and is never suppressed: a table joined to the study area is data whatever else the map draws. */
-    shadeFeatures?:'each'|'plain'; /** THE COLOURS A VALUE IS SHADED IN on a polygon layer (2026-12-09): absent is YlGnBu. */ polygonRamp?:'YlOrRd'|'viridis'; /** MARK EACH LINE'S DIRECTION with an arrowhead at its end (2026-11-24). A LineString is ordered, so this only shows what the data already states. Absent means lines DRAWN BY HAND are marked and lines read from a file are not; 'all' and 'none' override that. See `marksDirection`. */ lineArrows?:'all'|'none'; /** Study areas left out of this map, by name (2026-11-22): a Polygon layer of study areas keeps them all. */ leftOutAreas?:string[]; section?:import('./notes.js').FigureSection|'none';
+    shadeFeatures?:'each'|'plain'; /** THE COLOURS A VALUE IS SHADED IN on a polygon layer (2026-12-09): absent is YlGnBu. */ polygonRamp?:'YlOrRd'|'viridis'|'Blues'; /** MARK EACH LINE'S DIRECTION with an arrowhead at its end (2026-11-24). A LineString is ordered, so this only shows what the data already states. Absent means lines DRAWN BY HAND are marked and lines read from a file are not; 'all' and 'none' override that. See `marksDirection`. */ lineArrows?:'all'|'none'; /** Study areas left out of this map, by name (2026-11-22): a Polygon layer of study areas keeps them all. */ leftOutAreas?:string[]; section?:import('./notes.js').FigureSection|'none';
     /** An enlarged part, or a locator, on the static figure (Map's manual, History: the inset), its box picked on the interactive map. */
     inset?:import('./map-inset.js').InsetSettings; pointInputCount?:number;
     /** How many polygon layers it takes, as `polygons`, `polygons_2` … (2026-11-13: Collect polygon layers retired). */
@@ -867,7 +882,7 @@ export interface ParamsByType {
   chart_output:{label:string; section?:import('./notes.js').FigureSection|'none';
     /** WHAT IS DRAWN: bars (the default), or who infected whom as chains over time (experiment 200, step 5), with the
      *  columns naming each case, its infector and its date. */
-    figure?:'bars'|'tree'|'pyramid'|'stacked'|'series'|import('./chart-points.js').PointForm;
+    figure?:'bars'|'tree'|'flow'|'pyramid'|'stacked'|'series'|import('./chart-points.js').PointForm;
     /** EVERY ROW A MARK (experiment 235): the columns the dots, range, heat map or two-number forms read. */
     points?:import('./chart-points.js').PointSettings;
     /** SERIES TOGETHER (2026-11-21): with figure 'series', each value of `panelsBy` drawn in one panel as bars, a line or a

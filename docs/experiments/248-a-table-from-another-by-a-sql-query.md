@@ -1,8 +1,8 @@
 # 248 · A table from another by a SQL query
 
-_Created 2026-12-09 · Updated 2026-12-09_
+_Created 2026-12-09 · Updated 2026-12-10_
 
-**Status:** asked; answered 2026-12-09; the smaller step first (question 6) is being built. Written before anything is built. The practitioner, 2026-12-09: *"Is it possible to actually produce
+**Status:** asked; answered 2026-12-09; the smaller step first (question 6) built for all four table steps, 2026-12-10; the SQL step's admission review written 2026-12-10, and the step built the same day as Query tables with SQL 0.1.0, with the visual builder in its dialog; the DuckDB check and a worked example remain. Written before anything is built. The practitioner, 2026-12-09: *"Is it possible to actually produce
 a table from another by SQL query?"*, then, told what it would meet: *"Yes as an experiment"*.
 
 ## The question
@@ -222,6 +222,144 @@ The SQL does not round a sum to the decimals of what it adds, as the step does; 
 which SQLite does only with an extension, so for most Relate steps the query would be marked as not shown. Its exact
 comparison is `LOWER(TRIM(…))`. Append rows is `UNION ALL` with the columns lined up and the source named.
 
+**Built 2026-12-10 for the other two (Relate a column from another table 0.20.0, Append rows 0.9.0).** Append rows is
+`UNION ALL`: each table's columns lined up as the step lines them up (a column stacked under another name, the values
+under one name), `''` for a key column a table has not got and `NULL` for a number, the source column as each table's
+label, and the new key as `ROW_NUMBER()` in the stacked order. Relate is a `JOIN` on the keys folded in the query:
+`LOWER(TRIM(…))`, and for the default comparison each punctuation character the keys hold replaced by a space and runs
+of spaces made one. SQLite's `LOWER` changes A to Z only and its `TRIM` removes spaces only, so the fold is checked on
+the step's own keys before the query is shown: a key it would fold otherwise, such as `ÉVORA` or a trailing tab, is
+named and no query is shown. Unmatched rows dropped is a `JOIN`; kept under a name or kept empty is a `LEFT JOIN` with
+`COALESCE`; one row per match keeps each distinct value in the second table's order. A date within a period and names
+allowing for spelling are said to have no query. A step's refusal, such as a key the second table gives two values, is
+said as its run says it.
+
+`tests/sql-equivalent.test.mjs` gains 9 checks (26 in all): three and two tables stacked, with a source, a new key, a
+column stacked under another name, values under one name and two wide files whose columns differ, and a refusal; keys
+with punctuation, case and spaces, the three decisions, the second table's value brought, one row per match, two key
+columns, a wide first table, and two keys SQLite cannot fold. All passed at once; each was then checked by breaking the
+built query: no punctuation folded (2 checks failed), no unmatched rows kept (4), a key's empty value brought beside its
+others (1, a check added for it), and the stacked order left unset (2). `tests/inspector-shows-the-sql.browser.mjs`
+shows both in the Inspector, Chromium.
+
+**A median is shown, 2026-12-10 (Total within groups 0.12.1).** The paragraphs above say SQLite has no median. SQLite
+on its own has none, but the sql.js build Fieldwork ships compiles in SQLite's extension functions, and its `median` is
+this step's: the middle value, or the mean of the middle two, empty cells skipped (1, 2, 10 and 20 give 6). [SQLite and
+DuckDB: the SQL each one runs](../audits/sqlite-and-duckdb-sql.md) had measured it on 2026-12-09 (23 in both engines);
+the step's message contradicted the project's own audit, and no check compared the two. Found while drafting the SQL
+step's review, below.
+
+**Not shown yet, each said in the Inspector:** a date within a period, names allowing for spelling, keys SQLite folds
+otherwise. Still to come: the SQL step, after its admission review, then the builder.
+
+## The SQL step: admission review, 2026-12-10
+
+Written before the step is built, as [the audit procedure](../audits/ontology-audit.md) asks, on the practitioner's
+answers above. Proposed name `query_tables`, titled **Query tables with SQL**, in Summaries beside Relate and Append
+rows. The name is the draft's; a node type is durable, so it is the practitioner's to change before it ships.
+
+**What it does.** One or more tables in. A single `SELECT` (or `WITH … SELECT`) written in Configure…, over the tables
+named by their steps' labels. Its rows out, as a table.
+
+| Check | Answer |
+| --- | --- |
+| **D1** · kind and place | **Primitive.** It decomposes into `WHERE`, `GROUP BY`, `JOIN` and `UNION ALL`, which four steps already make, but a distinction remains that does not follow from them: the plan is a query, written by the practitioner and kept verbatim, and it can combine those parts and add what no step does (a table joined with itself, `HAVING`, a running total). **On the palette**: the practitioner asked for it by name (*"produce a table from another by SQL query"*) and answered that it is for everyone (question 1). |
+| **D2** · exists already? | Searched: Select rows by value, Total within groups, Relate a column from another table, Append rows, Apply ruleset, One row per value. Each states its meaning in its settings; this step states only its query. None runs a query. Not the same operation, and none merges into it: they stay the stated ways to make a table, and their **As SQL** is the bridge to this one. |
+| **D3** · distinctions and how each is enforced | See the table below. |
+| **D4** · port and graph conditions | Inputs on `table` ports, as Append rows has them: `records`, `records_2`, … one more port per table. A non-table input is refused by the port type (**hard stop**). An empty query is a **validation rule** at run request; an unconfigured node stays a valid draft. Two inputs named alike (two steps with one label) is a **validation rule** over the edge set, named, since the query could not tell them apart. |
+| **D4a** · standard studs | `table` in, `table` out: the standard stud both ways. No new port type. |
+| **D5** · qualifiers on the input | A new column's unit is declared on the step, asked in Configure… as Apply ruleset asks it (question 5); undeclared, the result says which columns have no unit. A column passed through under its own name keeps the unit its input declared. The engine and its version are written into the receipt, not typed. |
+| **D6** · the workflow, end to end | Tables arrive (present) → the practitioner reads a step's **As SQL** (present) → writes or pastes a query in Configure… (missing: this step) → previews its rows (missing) → runs it and gets a table (missing) → charts, maps or tabulates it (present). Copying a step's As SQL into this step (missing) comes with it. |
+| **D7** · the name says what is done | *Query tables with SQL*: it queries, it reads tables, and SQL is the practitioner's word for how, so the method is named as `voronoi` and `isochrone` are. Ports `records`, `records_2`: what they carry, as on Append rows. Nothing in the name claims the query is right. |
+| **D8** · evidence tests the distinction | Each table step's As SQL, run through this step on the step's own input, must give the step's own table, so the four steps are its first reference. The lab then runs the same queries in DuckDB on the rows Fieldwork handed SQLite (*How it would be checked*, above). A real case: one worked example uses it for something no other step does (D10). |
+| **D8a** · port cases at three levels | A non-table refused at the port; an empty query, a write, two statements and a name no input has each refused with SQLite's or the step's message naming where; a query returning no rows gives an empty table, said, not refused. |
+| **D9** · effort, measured | A question asking for groups above a threshold needs Total within groups and Select rows today, two nodes; here one. Measured on a worked example when one uses it, before and after. It adds a palette entry, and answers questions no step could (a table joined with itself, a running total over dates, several of these at once). |
+| **D10** · a worked example | None yet. To be chosen when it is built: a question the example asks that no other step answers. Until then the gap is recorded here, not hidden. |
+
+**Its distinctions, and how each is enforced (D3).**
+
+| Distinction | Enforced as |
+| --- | --- |
+| *A query reads; it does not change a table.* Only one statement, starting `SELECT` or `WITH`, and run on a fresh database holding copies of the inputs and nothing else, so a write could change nothing even if one were attempted. A statement that changed a row is refused | **validation rule** (one statement, `SELECT`/`WITH`) and **run-time check** (rows changed after the run must be 0). A port type cannot see inside a query, so no hard stop is available |
+| *A wide file is one row per record.* Each input is loaded with the file's own columns, as As SQL shows it | **run-time check** by construction (`sqlRowsOf`), tested |
+| *A computed column has no unit unless declared.* | **validation rule** in Configure… offering the unit; **limitation** when left empty: the result says it, the run goes on (*diagnose, never refuse data*) |
+| *A query that runs is not a query that is right.* | **limitation**, stated in the result: rows in and rows out, columns new, nothing more |
+| *No cap on rows, query length or time.* | **out-of-scope decision**: no limit without a decision; a slow run is measured and recorded |
+| *The engine is SQLite as shipped (sql.js 1.14.1), whose extension functions include `median` and `stdev`.* | **run-time check**: the receipt names the engine and its version |
+
+**The result's columns.** A column whose every value is a number, or empty, is a column of numbers; any other is a
+key. One column of numbers is the table's value; several make a wide table, one row per record, as a wide file is
+read. A query that returns no column of numbers gives a table of keys only. Keys that identify a row are not inferred:
+none is declared, and the result says so.
+
+**What this review does not establish.** That the step is wanted at the size above; that a trainee learns SQL from it;
+that SQLite in a tab is fast enough on a large table. The name and the result's reading of columns are the draft's, for
+the practitioner to change.
+
+## The SQL step, built 2026-12-10
+
+**Query tables with SQL 0.1.0**, as the review above describes it, under its proposed name, which awaits the
+practitioner's review. One table or more in, on `records`, `records_2` and on, as many as **How many tables it reads**
+sets; each named in the query by its step's label. Each is loaded into a fresh SQLite database as its file view, one
+row per record with the file's columns. The query must start with `SELECT` or `WITH`; only its first statement is run,
+anything after it but comments is refused, and a query that changed a row (SQLite's `total_changes()`) is refused
+after it runs. Two columns of the result with one name are refused.
+
+The result is read back by its values: a column is numbers when every value in it that is not empty is a finite number
+and one is there. One such column makes a long table with that column's unit; none makes a table of keys; several make
+a wide one. A column passed through keeps the unit its inputs agree on; a new one takes the unit typed in
+Configure…, or is reported as having none.
+
+What is checked, in `tests/query-tables.test.mjs`: the As SQL of Total within groups, Select rows by value, Relate a
+column and Append rows, each run through this step on the step's own input, gives the step's own table; `HAVING` and a
+table joined with itself; the three shapes and their units; the refusals; an empty result. In
+`tests/query-tables.browser.mjs` (Chromium): two tables listed in the dialog, a join previewed, a unit asked and kept,
+the run, and a `DELETE` refused before Apply. The DuckDB check is not written.
+
+## The visual builder, designed 2026-12-10
+
+Option 1 above, in Query tables with SQL's own dialog, written before it is built. No new package: CodeMirror and
+`node-sql-parser` would each be a download to ask for, and the builder does not need them, because it writes the
+query rather than reading one.
+
+**What it is.** A form above the query, in plain words, one part for each clause. Each change writes the whole query
+into the box below it, where it can be read, copied, or changed by hand. The query is still the step's plan and the
+only thing that runs; the form is kept beside it so the dialog can open where it was left.
+
+| Part of the form | What it writes |
+| --- | --- |
+| **From**: one of the tables | `FROM "Table"` |
+| **Join with**: another table, a column of each that must match, and whether rows of the first without a match are kept, their new cells empty, or left out | `LEFT JOIN … ON …` or `JOIN … ON …` |
+| **Keep rows where**: a column, a comparison (is, is not, less than, at most, more than, at least, is empty, is not empty) and a value | `WHERE …`, joined by `AND` |
+| **Group by**: columns | `GROUP BY …`, and those columns first in the result |
+| **Columns**: a column as it is, or count of rows, sum, mean, smallest, largest or median of a column, or one column divided by another, times a number, each named | the `SELECT` list |
+| **Keep groups where**: a result column, a comparison and a number | `HAVING …` |
+| **Order by**: result columns, each ascending or descending | `ORDER BY … NULLS LAST` |
+
+**The SQLite pitfalls it closes**, from [the engine audit](../audits/sqlite-and-duckdb-sql.md): a division is written
+`1.0 * a / b`, so whole numbers are not divided as whole numbers; a ratio within groups is the sum over the sum, not a
+mean of ratios; an order puts empty cells last, as DuckDB does; a value compared with a column of numbers is written as
+a number, and one that is not a number is said, not compared as text; a column that is neither grouped nor summarised
+cannot be added while the rows are grouped, since SQLite would take it from one row of each group without saying which;
+an empty cell is `IS NULL OR = ''`, which holds for a key and a number column alike.
+
+**Changed by hand.** Once the query in the box is not the one the form writes, the form says so and stops writing.
+A button puts the form's query back. Nothing the practitioner typed is replaced without that press.
+
+**Not in it.** A table joined with itself, more than one join, `OR`, window functions (the previous row, a running
+total) and `WITH`: written by hand. The previous row within groups is Apply ruleset's already.
+
+**Built 2026-12-10**, as designed, in `src/query-builder.ts` (the plan and the SQL it writes) and
+`src/query-builder-ui.ts` (the form). An empty step opens with the form's query, every column of the first table, so
+the preview shows at once. A column's name follows what it holds until one is typed. Checked in
+`tests/query-builder.test.mjs`: each part writes its clause, and each query runs in the step to the rows meant. Six
+of the closed pitfalls were each broken in the built file and caught: `1.0 *` removed, `NULLS LAST` removed, a number
+compared as text, a ratio within groups not summed, a join always inner, an empty cell as `NULL` only. In
+`tests/query-tables.browser.mjs` (Chromium): a join, a group, a count and a rate built by the form, the query it
+writes, the rows previewed, a query changed by hand kept until the form's is asked for, and the form as it was left
+when the dialog opens again; and an axe scan of the dialog with the form filled, WCAG 2 A and AA in the light theme,
+with no violations. The scan of every dialog opens this one before any run, when the form is not shown.
+
 ## How it would be checked
 
 SQLite on its own is not a reference for itself: a check that runs the same query in the same engine shows only that
@@ -247,6 +385,6 @@ code. Then a lab check against DuckDB, and one worked example using it for somet
 
 ## What this does not establish
 
-- Anything yet: nothing is built.
+- That the step's result agrees with another engine: the DuckDB check is not written.
 - That practitioners want to write SQL, or that trainees learn it better here than elsewhere.
 - That SQLite in a browser tab is fast enough on a large table: not measured.

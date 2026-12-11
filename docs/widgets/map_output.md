@@ -1,6 +1,6 @@
 # Map
 
-_Created 2026-10-14 · Updated 2026-12-09_
+_Created 2026-10-14 · Updated 2026-12-11_
 
 **An output widget.** It draws what your workflow produced. It computes nothing, changes
 nothing and decides nothing — if a number looks wrong on the map, the step that produced it is
@@ -197,8 +197,9 @@ classes, 0, 1, 2 to 5 and 6 to 11, and the key says the tied values were kept in
 about equal numbers of places.
 
 **The colours are chosen in Configure… → Polygons → Colours for a value**: yellow to blue (YlGnBu), yellow to red
-(YlOrRd) or viridis. The lowest class is the lightest, except in viridis, which runs from dark to yellow. The figure,
-its key and the interactive map use the colours chosen.
+(YlOrRd), viridis or blues. The lowest class is the lightest, except in viridis, which runs from dark to yellow. The
+figure, its key and the interactive map use the colours chosen. Left at the first, a layer that asks for its own
+colours keeps them: Contour lines' bands below a level ask for blues.
 
 **The key has its own band under the map**, as tall as it needs, so a basemap never runs under the class labels.
 
@@ -272,6 +273,10 @@ and named in the layer list by its source and what it shows.
 value; **Colours**, yellow to red or viridis; **Classes**, quantiles (about as many cells in each) or equal steps from the
 lowest value to the highest.
 
+**Relief**, for a map of one raster, draws its cells as heights: **Hillshade under the colours** darkens each colour by
+the shade, and **Hillshade alone, in grey** draws the shade only. The light comes from the north-west, 45° above the
+horizon. The cells are read as metres.
+
 Side by side shows where layers differ. It does not say which is right, and the key says so. The population example
 shows four sources' shares of each district's people this way.
 
@@ -286,10 +291,12 @@ streets, not which building the marks are.
 
 ## An inset
 
-Where marks crowd each other at the scale of the whole map, enlarge a part of it beside the whole. On the interactive
-map in Results, zoom to the part and choose **Use this view as the inset**, on the map at its top left; or, for a map shown as a static figure,
-zoom the preview in **Configure…** and choose **Use the preview's view as the inset**. The view is kept as the inset's
-box. **Clear the inset** removes it.
+Where marks crowd each other at the scale of the whole map, enlarge a part of it beside the whole. In **Configure…**,
+**Centre the inset on the study area** centres it on the study area's centroid and holds the whole area. To enlarge
+another part, zoom the interactive map in Results and choose **Use this view as the inset**, on the map at its top left;
+or, for a map shown as a static figure, zoom the preview in **Configure…** and choose **Use the preview's view as the
+inset**. The view is kept as the inset's box, as it was on screen. **Clear the inset** removes it. The inset is drawn
+over the map's basemap.
 
 There are two kinds, each with its own shape, so a reader can tell them apart:
 
@@ -329,6 +336,14 @@ moves out. The static figure draws the last frame.
 
 On an interactive map, **Label parts with** chooses which attribute names a polygon part when it is clicked.
 The key it was joined on is shown beneath, so a layer keyed by `ID` can still be read by name.
+
+## A story map's journey
+
+While the project writes towards a story map, **Configure…** has a **Story map** part. It lists the lines this
+workflow's chapters draw, each a leg of the journey. Choose the column that puts the legs in order and the one that says
+how each was travelled; an icon is offered for each way of travelling, guessed from its word until you choose one. The
+table names each leg, with its order, how it was travelled, its icon and the way it plays. **Reverse** plays a leg from
+its end. A chapter's Inspector, under **In the story map**, chooses which of these legs it plays.
 
 ## Lines between records
 
@@ -374,6 +389,44 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-11 · A story map's journey in Configure… (0.63.0)
+
+**Added:** a **Story map** part in **Configure…**, while the project writes towards a story map: the column that orders
+the legs, the one that says how each was travelled, an icon for each, and a table of the legs by name with **Reverse**.
+It was a separate Configure… in the story map itself.
+
+**Fixed (PR #42 review, 2026-12-11):** Centre the inset on the study area finds the centre of an area whose parts a
+source wound opposite ways, or whose hole is wound as its outer ring. A raster drawn as hillshade alone is no longer
+said, in the step's facts, to be drawn in classes. An interactive Moran map's curve no longer stays under the next
+map shown.
+
+**Fixed,** from the pull request's review before release: the way of travelling chosen before the order column is
+kept; choosing another order column lets each chapter play every leg again, since the legs it chose were the old
+column's. On a map of polygons, an inset picked on the map or centred on the study area is measured against the
+polygons drawn, and was refused as nearly the whole map where they reach past the study area; an inset's frames are as
+tall as their drawings, and a locator's enlarged part is grounded on the tiles it covers.
+
+### 2026-12-10 · Blues for a polygon layer's value (0.62.0)
+
+**Added:** blues in **Configure… → Polygons → Colours for a value**, for water and depth. Left at the first choice, a
+layer that asks for its own colours, such as Contour lines' bands below a level, is shaded in them.
+
+### 2026-12-10 · The inset where it was picked (0.61.0)
+
+An inset picked from a view reaching past the map's edge is now centred where the view was, not moved toward the map.
+A focus inset's two circles cover the same ground, and the inset carries the basemap. **Centre the inset on the study
+area** is new in **Configure…**.
+
+### 2026-12-10 · Relief (0.60.0)
+
+**Relief**, in **Configure…** for a map of one raster, draws its cells as hillshade, under its colours or alone, with
+GDAL's own shading. The static figure now shows the raster's key in full; its lower part had been cut off.
+
+### 2026-12-10 · Moran's I against chance (0.59.0)
+
+Under a map of a layer Spatial autocorrelation tested, a bell curve of Moran's I against chance, with its caption and
+key: in Results, and under the map's figure in Notes and every draft.
 
 ### 2026-12-09 · Contour lines, labelled with their heights (0.58.0)
 

@@ -169,6 +169,8 @@ export interface MapLayers {
   raster?:import('./raster.js').RasterGrid;
   /** How that raster is shaded and keyed, by its unit (2026-11-17); absent on an older result. */
   rasterScale?:import('./raster-panels.js').PanelScale;
+  /** The hillshade drawn with it, when the Map asks for relief (2026-12-10). */
+  rasterRelief?:import('./relief.js').DrawnRelief&{relief:import('./relief.js').Relief};
   /** Points carried on a value rather than arriving at a port of their own. */
   rows?:{id:string;name:string;coordinates?:Position|null;status?:string;relation?:string;excluded?:boolean;sourceNodeId?:string;fill?:FillClass;pinClass?:string}[];
   /** What the fill channel stands for. The renderer prints the words and draws the classes; it
@@ -320,7 +322,7 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
     place(key,sheet.label,plate);});
   if(layers.raster?.metadata){
     const [west,south,east,north]=layers.raster.metadata.bounds;
-    const overlay=L.imageOverlay(rasterImage(layers.raster,undefined,layers.rasterScale),[[south,west],[north,east]],
+    const overlay=L.imageOverlay(rasterImage(layers.raster,undefined,layers.rasterScale,layers.rasterRelief),[[south,west],[north,east]],
       {opacity:.75,interactive:false,className:'raster-result-image'});
     if(!hiddenPort('raster')){overlay.addTo(map);all.addLayer(overlay);}
     // Named for its source and what it shows, not "Population raster" whatever it holds (2026-11-17).

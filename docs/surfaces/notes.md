@@ -1,6 +1,6 @@
 # Notes
 
-_Created 2026-11-07 · Updated 2026-12-06_
+_Created 2026-11-07 · Updated 2026-12-10_
 
 ## What it does
 
@@ -121,13 +121,25 @@ Both are optional and read **unstated** until answered. A note on your own data,
 ## The outline: what the project is writing towards
 
 A project names what it is writing towards, with its question: in **New project**, or later on the **Project** tab
-under **Writing towards**. One or more: a publication, a situation report, a surveillance report, a gallery. None yet
+under **Writing towards**. One or more: a publication, a situation report, a surveillance report, a gallery, a story map. None yet
 is fine.
 
 **Gallery** has no parts to fill. With it chosen, each step whose figure the gallery takes is marked **Gallery** on the
 canvas, and its Inspector says what the gallery takes from it: its chart, its map or its picture. A chart or map left out
 of the write-up is not taken, and the Inspector says so. The marks are worked out each time a workflow runs and kept
 with the project, so they travel in every backup.
+
+**Story map** has no parts to fill either. With it chosen, every step's Inspector has **In the story map**. Tick it and
+the step becomes a section of the story, marked **Story** on the canvas. Each section has:
+
+- a **Title**; left empty, the step's own name;
+- a **Story note**, the section's text, kept as a note of the project about that step, so Notes shows it too;
+- a **Date**, and a date it runs **To**, for the strip of dates under the map;
+- **Legs it plays**, where the step draws a journey's lines: tick the legs this section plays.
+
+**Mark again** makes another section of the same step, with its own title, note and legs: one Map can be one section
+per leg. **Remove this section** takes one away; unticking **In the story map** takes them all. A note written for a
+section stays in Notes.
 
 Once one is named, Notes opens on its **outline**: every part those products need, in reading order. Each part says:
 
@@ -206,6 +218,7 @@ chooses the kind:
 | --- | --- | --- |
 | Publication | a journal article | Title, abstract, Introduction, Methods, Results, Discussion, data availability, references, appendix |
 | Gallery | | The charts and maps alone, each with its caption and the workflow it came from |
+| Story map | | The marked steps, one section each, beside a map that moves to each and plays its journey |
 | Situation report, WHO style | WHO situation reports | Report number, data as of, highlights, situation in numbers, background, epidemiological update, risk assessment, preparedness and response, recommendations, data notes, references |
 | Situation report, OCHA style | UN OCHA situation reports | Report number, as of, highlights, key figures, situation overview, response, gaps and challenges, notes on the data, references, contacts |
 | Surveillance report, ECDC style | ECDC annual epidemiological reports | Reporting period, key facts, introduction, methods, epidemiology, discussion, public health implications, references |
@@ -221,6 +234,21 @@ part one format has and another does not is named on screen, not lost.
 its caption, and the workflow it came from is named under it. Tables are left out. Figures start at half width, two to
 a row; each can be made wider or narrower. Every figure is included to start: untick **Include** above one to leave it
 out, and tick it again to bring it back.
+
+**A story map** fills the screen: the sections on the left, a map on the right. Scroll, or press Tab, to move from one
+section to the next. The map moves to each section's place and plays its legs one after another, an icon travelling
+along each leg's line. With **Reduce motion** set on your computer, each leg is drawn whole with its icon at its end.
+Where sections have dates, a strip under the map lists them in date order; choose one to go to that section.
+
+- **Configure…** chooses the journey: the column that puts the legs in order, the column that says how each leg was
+  travelled, and an icon for each of its values: plane, boat, bus, car, on foot or none. Until it is chosen, the
+  sections and maps are shown and nothing is played.
+- **Move up** and **Move down** change a section's place in the story. New sections go in the order the steps were
+  built.
+- **Use this view** keeps the map as it is now for that section, in place of fitting it to the section's lines.
+- **Print or save as PDF** prints each section's text, with the map wherever it changes.
+
+A worked example that ships with Fieldwork shows its story map with no controls.
 
 **Each figure and table has a width and a place**, set above it:
 

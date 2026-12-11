@@ -1,0 +1,101 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:contour_lines",
+ "version": "0.4.0",
+ "nodeType": "contour_lines",
+ "title": "Contour lines",
+ "released": "2026-12-10",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['contour_lines']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "The interval and the level it counts from, or levels typed one by one; which levels are major (every fifth by default); how each line is drawn (as traced, simplified by Douglas-Peucker, or smoothed by one round of Chaikin and then simplified, the default, at 45 m) and the tolerance in metres. 0.2.0: or the column of a table connected to levels, each distinct number in it a level; the interval, typed levels and major lines are then not used. 0.3.0: yields, the area below each level as polygons in place of lines; polygons are drawn as traced, and major lines do not apply."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "raster",
+    "type": "raster"
+   },
+   {
+    "name": "levels",
+    "type": "table"
+   }
+  ],
+  "output": "lines",
+  "optionalInputs": [
+   "levels"
+  ],
+  "note": "A raster in, such as an elevation model from Raster input; out, a line layer, one feature per line, each carrying its height, whether it is major, and its name (the height and unit). 0.2.0: more rasters, each its own port (raster_2, raster_3, ...), made as rasters are connected, all traced at the same levels; and an optional table on levels. 0.3.0: out, a polygon layer where it yields the area below each level, one feature per level and raster, named by its level, with its area."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "GAP, meaning no mapping to an external vocabulary: fw:ContourTracing and fw:ContourLines are declared in ontology/runtime.ttl with their properties. The receipt states the method, the levels, how the lines were drawn and at what tolerance, and the count, positions and length of the lines. 0.2.0: fw:contourLevelColumn, where the levels come from a table; prov:used names every raster traced and the table. 0.3.0: fw:ContourAreaBelow and fw:contourYields; fw:polygonCount and fw:areaSquareMetres on the polygons.",
+  "emits": {
+   "classes": [
+    "ContourAreaBelow",
+    "ContourLines",
+    "ContourTracing"
+   ],
+   "properties": [
+    "areaSquareMetres",
+    "contourBase",
+    "contourInterval",
+    "contourLevelColumn",
+    "contourLevels",
+    "contourMethod",
+    "contourUnit",
+    "contourYields",
+    "lengthKm",
+    "levelCount",
+    "lineCount",
+    "lineShape",
+    "polygonCount",
+    "simplificationToleranceM",
+    "vertexCount"
+   ]
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/catchment-map.ts",
+   "src/contour-levels.ts",
+   "src/contour-lines-ui.ts",
+   "src/contour-lines.ts",
+   "src/contour-receipt.ts",
+   "src/core.ts",
+   "src/map-lines.ts",
+   "src/raster-panels.ts",
+   "src/run-raster.ts",
+   "src/step-runners.ts",
+   "src/types.ts"
+  ],
+  "definition": "src/contour-receipt.ts"
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "Bands below each level, in Configure…: with a step set, the area below each level is given again for every step deeper, each band carrying its depth below the level and named for it. Map shades the bands in blues, darker for deeper, keyed by depth. The step's area counts the ground below each level once."
+  },
+  {
+   "kind": "fixed",
+   "description": "A band step of 0, below 0 or not a number gives one area per level, as with no step, where it looped without end; Configure… refuses an infinite step. A step finer than a millionth keeps its bands' depths apart. Rings of the area below are wound as RFC 7946 asks: the outer ring anticlockwise, a hole clockwise."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "PR #42 REVIEW (2026-12-11). tests/contour-below.test.mjs: a step of 0, below 0, NaN or infinite gives the level alone (seen failing: a step of 0 ran out of memory); a step of 1e-7 gives four distinct depths; every outer ring anticlockwise and every hole clockwise (seen failing). NOT done: no ceiling on how many bands a step can make, which is the practitioner's decision; the dialog's refusal of an infinite step has no test of its own.\n\nBANDS BELOW EACH LEVEL (2026-12-10). tests/contour-below.test.mjs: the bands' depths for a step, none past the lowest cell, a step that does not divide the depth; each band inside the one above it, carrying its depth, level and name; the receipt's area counting each level once (each seen failing before). tests/contour-lines.browser.mjs (Chromium): bands drawn on Map in blues, darker for deeper, the key naming the depth below the level. The sea-level example's fifth workflow replayed from its manual with 0.5 m bands (stubbed geoid). NOT established: WebKit, which CI runs; how many bands a reader can tell apart, beyond the five classes the key draws.\n\ntests/contour-lines.test.mjs, as 0.1.0, and: one raster port per raster with only the first required; two rasters of different ranges traced at one set of levels, their ids apart; levels from a column, each distinct number once, a text cell not a level, a missing column named; the sentence says where the levels came from and how many rasters were traced. Lab check 66 covers the tracing of one raster; several rasters and a table's levels are not in it. 0.3.0: tests/contour-below.test.mjs (the whole raster below, a hollow, an island as a hole, a cell with no value as a hole, nothing below, two hollows apart, nesting three deep; the step's polygons, names, areas and receipt; a level with nothing below said) and tests/contour-lines.browser.mjs, Chromium (drawn on Map; Configure… switching back to lines removes the Map's polygon connection). NOT COMPARED with gdal_contour -p: the lab's GDAL (check 66) is a pending PR. Rings that touch at a cell beside one with no value may be nested wrongly: not established."
+ }
+}

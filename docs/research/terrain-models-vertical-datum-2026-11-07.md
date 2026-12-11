@@ -1,6 +1,6 @@
 # Open terrain models and the height they are measured from
 
-_Created 2026-11-07 · Updated 2026-11-09_
+_Created 2026-11-07 · Updated 2026-12-10_
 
 **Standing of this note.** A survey to decide whether a sea-level-rise question can be asked honestly in Fieldwork:
 which open terrain models state the surface their heights are measured from, under what licence, and how they are
@@ -203,6 +203,13 @@ the 7.5 cm between them is inside NAMRIA's stated 10 cm.
 around the gauge's 2002 move). So at the Manila gauge, **the 1995–2014 mean sea level stands about 0.965 m above
 EGM2008**, the surface DeltaDTM and Copernicus DEM measure from: ground they give as H stands about H − 0.965 m above
 AR6's baseline there.
+
+**Corrected 2026-12-10: 29.35 mm, not 37 mm.** The 37 mm compared the means of the years each window has. The two
+20-year means differ by the end years alone, since 1995–2012 is in both and cancels whatever its values, missing ones
+included: (2013 + 2014 − 1993 − 1994) / 20 = (7600 + 7511 − 7228 − 7296) / 20 = **29.35 mm**. So the 1995–2014 mean
+sea level stands about **0.957 m** above EGM2008 at the gauge, not 0.965 m. The count below does not move: still 16
+of 194, and none within 20 mm of the line. Found while building the sea-level example's fourth workflow, which works
+the shift out from PSMSL's annual means; Surigao's is 8.05 mm, and the other six gauges lack one of the four years.
 
 **Not established:** the sea surface's accuracy at the coast, where altimetry is least certain (`sigma` is DTU's model
 estimate, not a coastal validation); the 37 mm, from incomplete years; anything away from the gauges, where the offset

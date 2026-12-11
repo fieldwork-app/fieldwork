@@ -1,6 +1,6 @@
 # Sample a raster at points or over areas
 
-_Created 2026-11-09 · Updated 2026-12-09_
+_Created 2026-11-09 · Updated 2026-12-10_
 
 **A grid's value at each point, or its total over each area.** The ground's height at each clinic; the people a
 population grid places in each district; the satellite's NO₂ over each monitor, day by day.
@@ -222,6 +222,12 @@ The sea-level example: the ground's height at each facility, and the geoid and t
 dengue and New York ozone read satellite files with it.
 
 ## History
+
+### 2026-12-10 · Another raster from the Inspector (0.12.1)
+
+**Added:** **Add another raster** in the Inspector reads a raster beside those held, as a drop on the canvas does.
+Choosing on the raster's own list still replaces it. In the sea-level example one step reads the geoid at Manila's and
+Surigao's gauges, each from its own grid.
 
 ### 2026-12-09 · Several rasters at points (0.12.0)
 

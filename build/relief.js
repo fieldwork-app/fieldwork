@@ -1,0 +1,2 @@
+import{a,b,c,d}from"./chunks/chunk-Z3ZJYOL3.js";import"./chunks/chunk-SEWKECKJ.js";import"./chunks/chunk-FOJZBQ2Z.js";import"./chunks/chunk-3OABVQTH.js";import"./chunks/chunk-7EZIRHTV.js";import"./chunks/chunk-EIOC5VI7.js";import"./chunks/chunk-VWDXOZW5.js";import"./chunks/chunk-ZF3LRYWT.js";import"./chunks/chunk-KVMUXFPB.js";export{a as LIGHT,b as hillshadeOf,d as reliefWords,c as shadeColour};
+//# sourceMappingURL=relief.js.map

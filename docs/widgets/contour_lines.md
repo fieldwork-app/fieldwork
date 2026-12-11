@@ -1,6 +1,6 @@
 # Contour lines
 
-_Created 2026-12-09 · Updated 2026-12-09_
+_Created 2026-12-09 · Updated 2026-12-11_
 
 ## What it does
 
@@ -13,7 +13,17 @@ Each line carries its height. Every fifth level is a **major line**: Map draws i
 A line is placed between cell centres, where the level falls between their values. It is read from the raster, not
 measured there. Where a cell has no value, the line stops: nothing is filled in.
 
-It is a step that **takes a raster** (`raster`) and **gives lines**. It sits under **Spatial operations**.
+It is a step that **takes a raster** (`raster`) and **gives lines**, or **the area below each level** as polygons. It
+sits under **Spatial operations**.
+
+**The area below each level.** Chosen in **Configure…**, it gives polygons in place of lines: for each level, where
+the raster is below it, such as the ground below a sea level. A cell at the level is not below it. A cell with no value
+is left out, as a hole. The area stops at the centres of the raster's outer cells.
+
+**Bands below each level.** With a step set, such as 0.5 m, each level's area is given again for every step deeper:
+the ground at least 0.5 m below, at least 1 m below, and so on, each drawn inside the one above it. Map shades them in
+blues, darker for deeper, and its key says how far below the level each shade is. The step's area counts the ground
+below the level once, not once per band.
 
 **Several rasters.** Drop a second raster on the step and it is added as **Raster 2**, then **Raster 3**, and so on;
 nothing is replaced. Every raster is traced at the same levels, taken over the range all of them hold together, so a
@@ -29,14 +39,18 @@ interval.
 1. Connect a raster to **Contour lines**: **Raster input**, reading a GeoTIFF or the files of an elevation model, or
    **Clip raster**.
 2. Press **Configure…**. Choose:
+   - what **It gives**: a line at each level, or the area below each level, as polygons;
    - the **Interval**, in the raster's unit, such as 100 for every 100 m;
    - **Starting from**, the level the interval counts from, usually 0;
    - or type **these levels only**, such as 100, 250, 500;
    - or, where a table is connected to **Levels**, the column its levels are in;
+   - for the area below each level, **Bands below each level, every**: a step in the raster's unit, or empty for one
+     area per level;
    - which levels are **Major lines**: every fifth, by default;
    - **How each line is drawn**: as traced, simplified, or smoothed and then simplified, the one a new step starts
      with, and the tolerance in metres: 45 m to start, about half a cell of a 90 m elevation model.
-3. Press **Apply**, then connect the lines to **Map**, with the study area or a polygon layer.
+3. Press **Apply**, then connect the lines or polygons to **Map**, with the study area or a polygon layer. Changing
+   what it gives removes a connection the new output does not fit; **Configure…** says which before you apply.
 4. Run. The step says how many lines it drew, at how many levels, and how long they are in all.
 
 ## What it will not do
@@ -48,6 +62,28 @@ interval.
 - It does not draw contours over a raster on Map yet. They are drawn over a study area or a polygon layer.
 
 ## History
+
+### 2026-12-10 · Bands below each level (0.4.0)
+
+**Added:** **Bands below each level, every**, in **Configure…**, gives the area below each level again for every step
+deeper, each band carrying its depth below the level. Map shades them in blues, darker for deeper.
+
+**Fixed (PR #42 review, 2026-12-11):** A band step of 0, below 0 or not a number gives one area per level, as with no
+step, where it looped without end; Configure… refuses an infinite step. A step finer than a millionth keeps its bands'
+depths apart. Rings of the area below are wound as RFC 7946 asks: the outer ring anticlockwise, a hole clockwise.
+
+### 2026-12-10 · A computed level offered; another raster from the Inspector (0.3.1)
+
+**Fixed:** a level worked out by rules, such as the sea level at a tide gauge, is offered as the column of levels. Rules
+write it as a key column declared a number, and every key was left out. An identifier, such as a gauge's number, is
+still not offered.
+
+**Added:** **Add another raster** in the Inspector reads a raster beside those held, as a drop on the canvas does.
+
+### 2026-12-10 · The area below each level (0.3.0)
+
+Gives the area below each level as polygons, in place of lines, chosen in Configure…. A declared key, such as a tide
+gauge's number, is no longer offered as the column of levels.
 
 ### 2026-12-09 · Several rasters, and levels from a table (0.2.0)
 

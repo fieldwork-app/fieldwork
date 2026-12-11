@@ -100,7 +100,9 @@ export async function performManual(page,workflow,{timeout=120000,runTimeout=tim
       // Map and Point table keep their own lists: one per connected input, and one to add another, which binds to the
       // port the source's type belongs to (the Inspector audit, 2026-12-04, inspector-6).
       const adder=type==='map_output'?'#map-add-layer':type==='table_output'?'#table-add-input':undefined;
-      const list=await own.count()?own.first():page.locator(adder??`#connect-${group??step.connect.port}`);
+      // A RASTER BESIDE THOSE HELD (2026-12-10): raster_2 and on have no list until one is added, under Add another raster.
+      const another=/^raster_\d+$/.test(step.connect.port)&&!await page.locator(`#connect-${step.connect.port}`).count()?'#connect-another-raster':undefined;
+      const list=await own.count()?own.first():page.locator(another??adder??`#connect-${group??step.connect.port}`);
       await expect(list,{message:where}).toBeVisible();
       await list.selectOption(from);
       await expect.poll(async()=>(await saved(page)).edges.some(e=>e.from===from&&e.to===to&&e.port===step.connect.port),
@@ -124,6 +126,21 @@ export async function performManual(page,workflow,{timeout=120000,runTimeout=tim
       continue;
     }
     // A FILE OF THE REPOSITORY, as a person would choose it after downloading it: from the checkout beside this one.
+    // FILES FROM THEIR PUBLISHER (2026-12-10), downloaded once into an ignored cache, as a person downloads them.
+    if('file' in step&&step.download){
+      const {mkdir,writeFile,readFile:read}=await import('node:fs/promises');
+      const cache=new URL('../test-results/downloads/',import.meta.url);await mkdir(cache,{recursive:true});
+      const paths=[];
+      for(const name of step.download.names){
+        const at=new URL(name,cache);
+        try{await read(at);}catch{const r=await fetch(step.download.from+name);if(!r.ok)throw new Error(`${where}: ${step.download.from+name} answered ${r.status}.`);
+          await writeFile(at,Buffer.from(await r.arrayBuffer()));}
+        paths.push(at.pathname);
+      }
+      await sameLabel(page,step.file,step.label,where);
+      await page.locator(selectorOf(step.file)).first().setInputFiles(paths);
+      continue;
+    }
     if('file' in step){
       if(!repo)throw new Error(`${where} chooses a file of the repository; give performManual the checkout.`);
       const field=page.locator(selectorOf(step.file)).first();
@@ -190,6 +207,10 @@ export async function performManual(page,workflow,{timeout=120000,runTimeout=tim
       await expect(page.locator('#workflow-state')).toContainText(/Run complete|failed|stopped|not ready/i,{timeout:runTimeout});
       // A FAILED RUN SAYS WHY in the test's message: the notice it raised, which the page snapshot does not keep.
       const said=(await page.locator('#toast').textContent().catch(()=>''))?.replace(/\s+/g,' ').trim();
+      // A RUN MEANT TO STOP (2026-12-10): it stops, and its notice says what the manual says it will.
+      if(step.stops){await expect(page.locator('#workflow-state'),`${where}: the run is meant to stop`).not.toContainText('Run complete');
+        expect(said,`${where}: what the stop says`).toContain(step.stops);
+        await page.locator('#toast .toast-close, #toast button').first().click().catch(()=>{});continue;}
       await expect(page.locator('#workflow-state'),`${where}: the run${said?` -- the notice said: ${said}`:''}`).toContainText('Run complete');
       await view(page,'results');
       continue;

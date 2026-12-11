@@ -1,6 +1,6 @@
 # Appraise works
 
-_Created 2026-11-30 · Updated 2026-12-05_
+_Created 2026-11-30 · Updated 2026-12-11_
 
 ## What it does
 
@@ -22,7 +22,7 @@ not retrieved, excluded at full text, or included. A work you have not decided i
 1. Connect **Find literature for each term** to **Appraise works**, and search for the works there. Appraise works reads
    them from that search, so the workflow need not have run.
 2. Open your identity: a decision is recorded as yours, and refused without one.
-3. Press **Configure…**. It fills the window. The works are on the left; **Show** lists them by where they stand, and
+3. Press **Configure…**. It fills the window. At the top is the flow so far: each stage, and how many left it. The works are on the left; **Show** lists them by where they stand, and
    **Find by title or DOI** finds one.
 4. Choose a work. On the right are its title, authors, journal, year and open-access status, a link to open it at its
    DOI, and its abstract where the search kept one.
@@ -74,6 +74,15 @@ duplicate not caught by DOI. A full text you could not get is not one of them: i
 - It does not classify a work itself, or suggest a class.
 
 ## History
+
+### 2026-12-10 · The flow so far (0.7.0)
+
+The dialog shows each stage and how many left it, in PRISMA 2020's words, including reports sought and not retrieved.
+For the diagram, use **Appraisal summaries** and **Chart**.
+
+**Fixed (PR #42 review, 2026-12-11):** The decisions travel with any table of works, not only one from Find literature,
+so Appraisal summaries' flow counts them; and it counts every work appraised, not only those Give the included works
+only passes on.
 
 ### 2026-12-05 · Tables and figures in the full text (0.6.0)
 

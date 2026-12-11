@@ -15,7 +15,9 @@ export interface NodeDescription extends Record<string,unknown> {definition:Node
   /** What the subtitle could not hold, for the hover box: every column of a table of many (2026-12-04). */
   more?:string;detail:string;status?:string;glow?:boolean;alert?:string;
   /** What a gallery takes from this step, while the project is writing towards one (experiment 244). */
-  gallery?:string}
+  gallery?:string;
+  /** How many sections of the story map this step is, while the project is writing towards one (experiment 251). */
+  story?:string}
 export interface InputIn {port:string;kind:string;from:string}
 type OperationFlowNode=Node<NodeDescription,'operation'>;
 export interface CanvasAPI {update:(graph:Workflow,selection:string|null|undefined,statuses?:Record<string,string>)=>void;fit:()=>void;zoomIn:()=>void;zoomOut:()=>void;setBusy:(busy:boolean)=>void;
@@ -55,7 +57,7 @@ function OperationNode({id,data,selected}:NodeProps<OperationFlowNode>) {
   // A PORT IS A POINTER'S DROP TARGET, hidden from assistive technology (aria-hidden on each Handle): connecting by
   // keyboard or screen reader is the Inspector's list for each input (the Section 508 audit, 2026-11-16).
   return <div data-node-role={role} className={`node ${t.color} ${selected?'selected':''} ${data.status==='running'?'running':''} ${data.status==='failed'?'failed':''} ${data.glow?'just-finished':''} ${data.flagged??data.alert?'alerting':''}`}>
-    <div className="node-heading">{sourceSymbol(type)?<span className="node-icon"><Symbol symbol={sourceSymbol(type)!}/></span>:<span className="node-icon">{t.icon}</span>}<div><strong>{data.label}</strong><span className="node-id">{t.group}</span></div>{data.gallery&&<span className="node-gallery" data-gallery-mark title={data.gallery} aria-label={data.gallery}>Gallery</span>}</div>
+    <div className="node-heading">{sourceSymbol(type)?<span className="node-icon"><Symbol symbol={sourceSymbol(type)!}/></span>:<span className="node-icon">{t.icon}</span>}<div><strong>{data.label}</strong><span className="node-id">{t.group}</span></div>{data.gallery&&<span className="node-gallery" data-gallery-mark title={data.gallery} aria-label={data.gallery}>Gallery</span>}{data.story&&<span className="node-gallery" data-story-mark title={data.story} aria-label={data.story}>Story</span>}</div>
     {/* THE WIDGET'S OWN DESCRIPTION, THE SAME ON EVERY NODE OF ITS KIND, IS NOT ON THE CANVAS. From 2026-11-27 it showed
         on the selected node only; selected, a node grew by it over the node beneath (Hagelloch's Point data node, 145 to
         236 px on Chromium), and a click meant for that node landed on the selected one. The practitioner, 2026-11-28:
@@ -104,6 +106,11 @@ export function mountCanvas(container:HTMLElement,callbacks:CanvasCallbacks):Can
     const [nodes,setNodes,onNodesChange]=useNodesState<OperationFlowNode>([]),[edges,setEdges,onEdgesChange]=useEdgesState<Edge>([]),[busy,setBusy]=useState(false);
     const flow=useReactFlow<OperationFlowNode,Edge>();
     const initialized=useNodesInitialized(),[fitRequest,setFitRequest]=useState(0),fitted=useRef(0);
+    // A REVEAL WAITS FOR A FIT (2026-12-10): a node added while an import's fit was still animating was revealed from the
+    // viewport as it stood mid-animation, and the reveal's own animation stopped the fit there (168% of a fit from 180%
+    // to 104%, the map node under the toolbar). Fits asked for and finished are counted; a reveal asked for between them
+    // is kept and run when the last one settles, so it moves from the fitted view.
+    const fitsAsked=useRef(0),fitsSettled=useRef(0),revealAfterFit=useRef<string|null>(null);
     useEffect(()=>{
       if(fitRequest===fitted.current||!initialized||!nodes.length||nodes.some(n=>!n.measured?.width||!n.measured?.height))return;
       // Imported nodes enter React state before React Flow measures them.
@@ -117,7 +124,12 @@ export function mountCanvas(container:HTMLElement,callbacks:CanvasCallbacks):Can
         const drawnSize=(id:string)=>{const el=container.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(id)}"]`);
           return el?{width:el.offsetWidth,height:el.offsetHeight}:null;};
         if(!readyToFit(flow.getNodes(),nodes,drawnSize))return;
-        fitted.current=asked;void flow.fitView({padding:.16,duration:220});
+        fitted.current=asked;
+        // Settled when its animation ends, or when it would have: a pan during the fit interrupts the animation, and an
+        // interrupted one never resolves.
+        const settle=()=>{if(fitsSettled.current>=asked)return;fitsSettled.current=asked;
+          const id=revealAfterFit.current;if(id&&fitsSettled.current>=fitsAsked.current){revealAfterFit.current=null;api.reveal(id);}};
+        void flow.fitView({padding:.16,duration:220}).then(settle);setTimeout(settle,300);
       });
       return ()=>cancelAnimationFrame(frame);
     },[fitRequest,initialized,nodes,flow]);
@@ -133,7 +145,7 @@ export function mountCanvas(container:HTMLElement,callbacks:CanvasCallbacks):Can
         setEdges(graph.edges.map(e=>({id:e.id,source:e.from,sourceHandle:'out',target:e.to,targetHandle:shownPort((graph.nodes.find(n=>n.id===e.to)?.type??'') as NodeType,e.port),type:'default',
           selected:e.id===chosenEdge,style:e.id===chosenEdge?{stroke:'#0f4a3d',strokeWidth:4}:{stroke:'#9fb5a5',strokeWidth:1.7},interactionWidth:8})));
       };
-      api.fit=()=>setFitRequest(r=>r+1);api.zoomIn=()=>flow.zoomIn();api.zoomOut=()=>flow.zoomOut();api.setBusy=setBusy;
+      api.fit=()=>{fitsAsked.current++;setFitRequest(r=>r+1);};api.zoomIn=()=>flow.zoomIn();api.zoomOut=()=>flow.zoomOut();api.setBusy=setBusy;
       // A NEW NODE IS PLACED WHERE IT CAN BE SEEN (2026-11-28): the visible area, so a free place is looked for there first,
       // and a reveal for when there was none.
       api.visibleArea=()=>{const r=container.getBoundingClientRect();if(!r.width||!r.height)return null;
@@ -142,7 +154,7 @@ export function mountCanvas(container:HTMLElement,callbacks:CanvasCallbacks):Can
       // THE WHOLE NODE, not its corner (review of #8): a node placed beside a source near the edge began inside the view and
       // ran 300 px out of it, and a check of its top left did not scroll. Measured once drawn; scrolled, at the zoom as it
       // is, only where some of it is out of view.
-      api.reveal=id=>{let tries=0;const go=()=>{const n=flow.getNode(id);
+      api.reveal=id=>{if(fitsSettled.current<fitsAsked.current){revealAfterFit.current=id;return;}let tries=0;const go=()=>{const n=flow.getNode(id);
         if(!n?.measured?.width){if(++tries<10)requestAnimationFrame(go);return;}
         const w=n.measured.width,h=n.measured.height??0,view=api.visibleArea();
         if(!view)return;

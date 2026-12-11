@@ -175,6 +175,22 @@
         "data",
         "role:dataAvailability"
       ]
+    },
+    "storySubtitle": {
+      "source": "written",
+      "label": "Subtitle"
+    },
+    "storyIntroduction": {
+      "source": "written",
+      "label": "Introduction: where and when"
+    },
+    "storyAbout": {
+      "source": "written",
+      "label": "About the data and methods"
+    },
+    "storyCredits": {
+      "source": "written",
+      "label": "Sources and credits"
     }
   },
   "formats": [
@@ -1029,6 +1045,43 @@
         "role": "references",
         "heading": "References",
         "length": "numbered"
+      }
+    ],
+    "story-map": [
+      {
+        "role": "title",
+        "heading": "Title",
+        "length": "up to 15 words, stating the problem"
+      },
+      {
+        "role": "storySubtitle",
+        "heading": "Subtitle",
+        "length": "one line"
+      },
+      {
+        "role": "storyIntroduction",
+        "heading": "Introduction",
+        "length": "one paragraph"
+      },
+      {
+        "role": "conclusion",
+        "heading": "Conclusion",
+        "length": "one paragraph"
+      },
+      {
+        "role": "storyAbout",
+        "heading": "About the data and methods",
+        "length": "one or two paragraphs"
+      },
+      {
+        "role": "storyCredits",
+        "heading": "Sources and credits",
+        "length": "as needed"
+      },
+      {
+        "role": "references",
+        "heading": "Works cited",
+        "length": "as cited"
       }
     ]
   }

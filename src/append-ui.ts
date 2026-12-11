@@ -12,6 +12,7 @@ import {openWalkthrough} from './table-walkthrough.js';
 import {appendWalkthrough} from './table-walkthroughs.js';
 import {dataTableMarkup,wireTablePages} from './data-table-ui.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
+import {appendRowsSql,sqlSectionBody} from './sql-equivalent.js';
 import {appendTables,appendSentence,appendTableCount,appendLabel,appendPort,valueMismatch,columnGrid,placeColumn,renameStacked,lineUpOf,fileColumnsOf,type StackUnder} from './append-rows.js';
 
 type Params=ParamsByType['append_rows'];
@@ -195,6 +196,15 @@ export function openAppendConfig(view:AppendConfigView,esc:Escape):void{
 
 /** APPEND ROWS' INSPECTOR, out of app.ts (2026-11-20, touched for its columns grid): the name, the inputs, one sentence,
  *  Configure…, and what the last run did. */
+/** THE SQL THE STEP AMOUNTS TO, read only (experiment 248): its tables as UNION ALL, each named by its step. */
+function appendSql(n:import('./types.js').WorkflowNode<'append_rows'>,k:StepKit):string{
+  const w=k.workflow(),ports=Array.from({length:appendTableCount(n.params)},(_,i)=>appendPort(i));
+  const tables=ports.map(port=>k.tableOn(n.id,port));
+  const names=ports.map(port=>{const from=w.edges.find(e=>e.to===n.id&&e.port===port)?.from,up=w.nodes.find(x=>x.id===from);
+    return up?(up.params.label||k.title(up.type)):'';});
+  return k.section('As SQL',sqlSectionBody(tables.every(t=>t?.kind==='data-table'),
+    ()=>appendRowsSql(n.params,tables as DataTable[],names,appendTables,lineUpOf,appendLabel),k.esc,'the inputs'));
+}
 export const appendInspector:OwnInspector<'append_rows'>={
   markup:(n,kit)=>{const k=kit as StepKit,p=n.params,why=k.unfinished(n.id);
     return kit.section('Label',kit.name('append-label',p.label||k.title('append_rows')))
@@ -202,7 +212,8 @@ export const appendInspector:OwnInspector<'append_rows'>={
       +kit.section('Settings',`<p class="standard-sentence">${kit.esc(appendSettingsSentence(p))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')
       +kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">`
-        +`${kit.esc(why?`The last run could not compute this step: ${why}`:k.method(n.id)??'Not run yet.')}</p>`);},
+        +`${kit.esc(why?`The last run could not compute this step: ${why}`:k.method(n.id)??'Not run yet.')}</p>`)
+      +appendSql(n,k);},
   wire:(n,kit,root)=>{const k=kit as StepKit;
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
       const w=kit.workflow(),node=w.nodes.find(x=>x.id===n.id);

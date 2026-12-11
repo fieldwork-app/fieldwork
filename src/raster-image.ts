@@ -1,6 +1,7 @@
 import {cellAreaM2} from './earth.js';
 import {RAMPS,RASTER_POINT_COLOURS,classOfDensity,overlappingCells,type DrawnDensity,type PanelScale,type RampName,type RasterPoints,type RasterMapLayer} from './raster-panels.js';
 import type {RasterGrid} from './raster.js';
+import {shadeColour,type DrawnRelief,type Relief} from './relief.js';
 
 /** A raster window as a PNG data URL, for anything that draws one.
  *
@@ -10,17 +11,11 @@ import type {RasterGrid} from './raster.js';
  *  results map, including the ones with no raster at all. It needs a canvas and a grid and
  *  nothing else, so it sits where that is true.
  */
-/** AT MOST `MAX_IMAGE_SIDE` PIXELS ON A SIDE (2026-11-17). JLT ran the Botswana WorldPop workflow in Chrome on Windows on
- *  0.133.0 and the tab died, "Out of Memory". The window is about 11,000 x 11,000 cells, and it was drawn one pixel a
- *  cell: an image buffer, a canvas, a PNG and the browser's decoded copy of it, each about half a gigabyte or more, for a
- *  map 850 pixels wide. A larger window is now drawn with each pixel the mean of the cells with data in its block; the
- *  cells themselves, and everything computed from them, are unchanged. */
-export const MAX_IMAGE_SIDE=2048;
-/** How many cells on a side one drawn pixel covers: 1 when the window fits. */
-export const rasterImageFactor=(m:{width:number;height:number},maxSide=MAX_IMAGE_SIDE)=>Math.max(1,Math.ceil(Math.max(m.width,m.height)/maxSide));
+export {MAX_IMAGE_SIDE,rasterImageFactor} from './raster-panels.js';
+import {MAX_IMAGE_SIDE,rasterImageFactor} from './raster-panels.js';
 export function rasterImage(grid:Pick<RasterGrid,'metadata'|'values'>,maxSide=MAX_IMAGE_SIDE,
-    scale?:Pick<PanelScale,'mode'|'breaks'|'ramp'>):string{
-  if(scale)return shadedRasterImage(grid,maxSide,scale);
+    scale?:Pick<PanelScale,'mode'|'breaks'|'ramp'>,relief?:DrawnRelief&{relief:Relief}):string{
+  if(scale)return shadedRasterImage(grid,maxSide,scale,relief);
   const {metadata:m,values}=grid,factor=rasterImageFactor(m,maxSide),width=Math.ceil(m.width/factor),height=Math.ceil(m.height/factor);
   let min=Infinity,max=-Infinity;
   for(let i=0;i<values.length;i++){const value=values[i]!;if(Number.isFinite(value)){if(value<min)min=value;if(value>max)max=value;}}
@@ -34,6 +29,7 @@ export function rasterImage(grid:Pick<RasterGrid,'metadata'|'values'>,maxSide=MA
       for(let row=y*factor;row<Math.min(m.height,(y+1)*factor);row++){const base=row*m.width;
         for(let col=0;col<m.width;col++){const value=values[base+col]!;if(Number.isFinite(value)){const x=(col/factor)|0;sum[x]+=value;count[x]++;}}}
       for(let x=0;x<width;x++)if(count[x])paint((y*width+x)*4,sum[x]!/count[x]!);}}
+  withRelief(data,width,height,relief);
   context.putImageData(pixels,0,0);
   return canvas.toDataURL();
 }
@@ -41,7 +37,8 @@ export function rasterImage(grid:Pick<RasterGrid,'metadata'|'values'>,maxSide=MA
 /** A RASTER SHADED BY ITS SCALE (2026-11-17): each drawn pixel the count per km² of the cells under it, or their mean
  *  value, in the scale's classes and colours; clear where there is nothing to shade. At the raster's own resolution
  *  where it fits, as before. */
-function shadedRasterImage(grid:Pick<RasterGrid,'metadata'|'values'>,maxSide:number,scale:Pick<PanelScale,'mode'|'breaks'|'ramp'>):string{
+function shadedRasterImage(grid:Pick<RasterGrid,'metadata'|'values'>,maxSide:number,scale:Pick<PanelScale,'mode'|'breaks'|'ramp'>,
+    relief?:DrawnRelief&{relief:Relief}):string{
   const {metadata:m,values}=grid,factor=rasterImageFactor(m,maxSide),width=Math.ceil(m.width/factor),height=Math.ceil(m.height/factor);
   const noData=typeof m.noData==='number'?m.noData:undefined,[,oy]=m.origin as [number,number],[rx,ry]=m.resolution as [number,number];
   const colours=rampFor(scale.breaks,scale.ramp).map(hex=>[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)]);
@@ -59,8 +56,18 @@ function shadedRasterImage(grid:Pick<RasterGrid,'metadata'|'values'>,maxSide:num
     for(let x=0;x<width;x++){if(!weight[x])continue;
       const k=classOfDensity(sum[x]!/weight[x]!,scale.breaks,scale.mode);if(k<0)continue;
       data.set([...colours[k]!,255],(y*width+x)*4);}}
+  withRelief(data,width,height,relief);
   context.putImageData(pixels,0,0);
   return canvas.toDataURL();
+}
+/** HILLSHADE OVER THE DRAWN PIXELS (Map's manual, History: hillshade): alone it replaces the colours with grey; under them
+ *  it multiplies each. Computed at this same drawn size (relief.ts), so pixel i is shade i; a relief of another size is
+ *  from another drawing and is not applied. */
+function withRelief(data:Uint8ClampedArray,width:number,height:number,relief?:DrawnRelief&{relief:Relief}){
+  if(!relief||relief.width!==width||relief.height!==height)return;
+  for(let i=0;i<width*height;i++){const at=i*4,held=data[at+3]?[data[at]!,data[at+1]!,data[at+2]!]:undefined;
+    const drawn=shadeColour(held,relief.shade[i]!,relief.relief);
+    if(drawn){data[at]=drawn[0];data[at+1]=drawn[1];data[at+2]=drawn[2];data[at+3]=255;}else data[at+3]=0;}
 }
 /** THE KEY OF ONE SCALE, as SVG, from `top`: its classes, their edges, and two lines saying what is shaded. */
 export function scaleKeySvg(scale:PanelScale,top:number,words:{shade:string;classes:string},esc:(v:unknown)=>string):string{

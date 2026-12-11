@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-09_
+_Created 2026-10-10 · Updated 2026-12-11_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -617,7 +617,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      2026-12-07, an HIV program scientist's four questions): the pooling step needs its admission review before any code
      (*review written 2026-12-08, in 245. The practitioner, 2026-12-08: "Pooling start with logit then binomial-normal". The logit model built 2026-12-08 as Pool estimates across studies 0.1.0; lab check 62 agrees with statsmodels and scipy on ten made-up cases, 386 of 386 figures (validation-lab PR #9, merged; parity recorded, lab pinned at abbf7db). Agreement is not correctness: Gemini's review of #9 found the unfloored Hartung-Knapp gave identical studies an interval of no width, which statsmodels shares; the scale is now floored at 1 (the practitioner: "Floor the scale at 1"). Coverage is not established; still to do: the binomial-normal model, against a reference implementation by other authors; flagging left-out and repeated studies on the Data quality tab, which the review promised*);
      the widget gaps it found, not yet scheduled: an interval for a proportion in Rate with a denominator; a second
-     reviewer and their agreement in Appraise works; the PRISMA flow diagram in Appraisal summaries; a forest plot and the
+     reviewer and their agreement in Appraise works; the PRISMA flow diagram in Appraisal summaries (*built 2026-12-10, 0.225: Appraisal summaries gives the flow, Chart draws it*); a forest plot and the
      line at a value on an interval chart in Chart; reading a database's export in Find literature; a span matched to the
      periods it overlaps in Relate; an interval carried through Derive a value; studies and interval width on Map; an
      extraction form and a risk-of-bias step; a systematic-review format. **Small items** (the practitioner, 2026-12-07: *"Let's add small
@@ -735,7 +735,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         scale; the gallery workflow that draws the four.
      2. **[248](docs/experiments/248-a-table-from-another-by-a-sql-query.md)**, a table from another by a SQL query.
         Answered 2026-12-09: everyone, SQLite, a computed column's unit asked, each step's SQL shown first. Built for
-        Select rows and Total within groups; Relate a column and Append rows next, then the SQL step, then the builder.
+        Select rows and Total within groups; for Relate a column and Append rows 2026-12-10 (0.20.0, 0.9.0); the SQL
+        step, Query tables with SQL 0.1.0, built 2026-12-10 after its admission review, its name awaiting review, with
+        the visual builder in its dialog. Left: the DuckDB lab check and a worked example that uses it.
      3. **Drug resistance, HIV and TB**, from Gemini's research note
         (docs/research/drug-resistance-mutations-resources-2026-12-09.md), and the genomic epidemiology worked example
         (item 10) on the same ground: HIV and TB chosen by the practitioner. **Sources checked 2026-12-09**
@@ -784,14 +786,37 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      - **Experiment 236:** the mockup read by the practitioner 2026-12-09 (*"Mockup looks good"*); a derived or computed
        value shows its working as an equation in the parameter set; standards for model parameters researched
        (docs/research/model-parameter-standards-2026-12-09.md), five files downloaded on their yes and not yet read.
-       Open: whether the record gains an interval, a sample size and a distribution.
+       Decided 2026-12-10: the record gains an interval, a sample size and a distribution, optional, under `states`.
      - **0.224, opened 2026-12-09 from main after PR #40 merged** ([PR #41](https://github.com/fieldwork-app/fieldwork/pull/41)):
        several rasters in Sample a raster and Contour lines, contour levels from a table, Quick look in pages, and
        Tabular data's empty key cells counted as rows (the practitioner's Planner export; Task number as its primary
        key). The review of PR #41: six findings fixed, each with a test that failed first. The rest of item 12 moves on
        with it: Manila and the sea-level example (hospitals from PhilFacilities' copy of the DOH registry and from
-       OpenStreetMap, downloaded 2026-12-09, kept as two files by licence), 251, 248's rest, 249, 238, the genomic
-       example, and GDAL in check 66.
+       OpenStreetMap, downloaded 2026-12-09, kept as two files by licence), 251 (*2026-12-10: nobody recalls what this was; the number went to the story map*), 248's rest, 249, 238, the genomic
+       example, and GDAL in check 66. Merged 2026-12-10.
+     - **0.225, opened 2026-12-10 from main after PR #41 merged:** the nightly WebKit check fetches every catalogue
+       example at its pin (the practitioner: *"Yes to verify workflow change"*); the PRISMA 2020 flow diagram, 245's gap,
+       in Appraisal summaries and Chart, with the flow so far in Appraise works' dialog (the practitioner, 2026-12-10:
+       *"Yes in this batch"*); 236's record gains an interval, a sample size and a distribution (the practitioner,
+       2026-12-10: *"yes to additional interval, sample size and distribution"*), shape proposed, not yet written in. The sea-level example completed:
+       five workflows at PSMSL's gauge positions, the shift at 29.35 mm, Manila and Surigao, twenty notes (pinned at
+       f9d3f77); lab check 42 re-run after Gemini's review (validation-lab PR #14). **[251](docs/experiments/251-a-story-map.md),
+       the story map**, before 236 (the practitioner, 2026-12-10: *"Let's work on something low hanging before #1"*): Draft
+       as → Story map, the narrative beside a live map, steps marked as story map items, the two Ebola journeys into
+       Uganda played leg by leg; a date strip when sections carry dates. A Timeline after TimelineJS stays a later kind.
+       *Built 2026-12-10* (Chromium); the example pinned at cf4df78, its seven notes awaiting the practitioner's review;
+       Measure distance 0.12.0 carries each point's attributes on its lines.
+       **Moran's I against chance** (the practitioner, 2026-12-10, of an ArcGIS report: *"We should add this type of
+       diagram for Moran's I in the Brazil dengue example"*; asked, a bell curve with the shuffles named, beside its map):
+       built under every map of a tested layer (Spatial autocorrelation 0.3.0, Map 0.59.0); Brazil's dengue at z 5.58.
+       **Order from here** (the practitioner, 2026-12-10: *"Let's put 238 and GDAL for later. Let's do 6, 1, 2 and 4"*): the
+       sea-level elevation items (the DEM shown, hillshade and slope, the rasters' provenance; the ground below the
+       level as cells done in Clip raster 1.4.0), then 248's rest, then 249, then the genomic example. 238 and GDAL in
+       check 66 later. 236's record not placed in this order: after these unless the practitioner says otherwise.
+       **Hillshade in Map, slope later** (asked 2026-12-10, *"Hillshade in Map, slope later"*): Map's **Relief** draws one
+       raster's heights as hillshade, under its colours or alone, by GDAL's gdaldem (Map 0.60.0); the sea-level example's
+       fifth workflow maps each city's ground with it, and its six rasters carry their sources from the README. Slope
+       waits until a question needs it as a number.
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
 Recorded as said, not yet ordered among themselves; each to be written as an experiment before it is built.
@@ -3012,6 +3037,19 @@ contrast after Sierra Leone"*. The first pass is a review, not a build:
 _Carried over whole from the root `TODO.md` of 2026-10-10 in the merge above, headings
 demoted one level and nothing else changed. An item here is a decision to do it later._
 
+### Widget, node and step: one meaning each in the interface and the manual (raised 2026-12-11, after 0.225)
+
+The practitioner, 2026-12-11: *"I think we are introducing a potential drift in our fieldwork language, step, vs widget
+vs node. We have to disambiguate."* Then, on where the words come from: *"Widgets are the artifacts we see on the
+palette. Node comes from nodes and edges, which a workflow is. And steps because nodes in a workflow constitute
+steps."* And: *"I think we can stop at this stage and release after the conformance audit and Pause."*
+
+Found that day: the glossary's counting section defines a **workflow step** as one *execution* of a node, "not
+interchangeable with a node"; the manual pages say "step" about 390 times for the placed node, as the practitioner
+does, and "node" 61 times; experiment 253 and its glossary row for **Chapter** say "step" for the placed node. To
+settle after the release: the glossary's three rows (perhaps "a run of a step" for an execution), the withdrawn
+vocabulary, a sweep of the interface and manual, and a check that keeps the outcome. Nothing is renamed before then.
+
 ### Conflict events as a layer or a country repository (asked 2026-11-19, shelved the same day)
 
 Raised beside the tide-gauge research ([docs/research/tide-gauges-2026-11-19.md](docs/research/tide-gauges-2026-11-19.md)):
@@ -4757,6 +4795,26 @@ Built (experiment 167): NYC's 1.061 and Salmonella's 96 and 18 reproduced on the
 - Later, as the design said: conditional logistic regression for individually matched studies, interactions.
 
 ## Known and recorded, not yet scheduled
+
+- **Several CSVs from a folder, or a hierarchy of folders** (2026-12-10). The practitioner: *"what if we have a
+  scenario where we need to read several CSVs in a folder or a hierarchy of folders."* Today Tabular data reads one
+  file; several are accepted only when all are PSMSL's `.rlrdata` (0.29.0, bundled into one zip and read as one
+  table). Anything else is refused with "Choose one file".
+
+  **What the browser allows.** A file input with `webkitdirectory` picks a whole folder, subfolders included, in
+  Chromium, WebKit and Firefox; each file carries its path in the folder (`webkitRelativePath`). A zip of the folder
+  works the same way through `fflate`, already used for PSMSL. Neither needs a server.
+
+  **To settle with the practitioner before building:**
+  - Stacked into one table, with a column naming the file each row came from, or one table per file.
+  - Whether the folder names become columns, as in `country/2024/week-12.csv` giving country and year. The path
+    states them, so carrying them forward is the default: what the data states is carried, not typed again.
+  - Files whose columns differ: diagnosed on the widget and the data quality tab, never refused. Which file lacks
+    which column is the finding.
+  - No cap on the number of files or their total size unless one is decided.
+
+  Check the closest widgets first: Tabular data's reader and the PSMSL bundling are the base; this is widget
+  evolution, not a new widget and not an experiment.
 
 - **GeoPackage boundaries** (2026-12-08, [Gemini's review](docs/audits/code-review-2026-12-08.md)). `src/wkb.ts`
   decodes every WKB geometry and nothing in the application uses it; Point data's GeoPackage reader lists point layers

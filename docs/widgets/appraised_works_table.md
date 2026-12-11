@@ -1,6 +1,6 @@
 # Appraisal summaries
 
-_Created 2026-11-30 · Updated 2026-12-05_
+_Created 2026-11-30 · Updated 2026-12-11_
 
 ## What it does
 
@@ -14,10 +14,16 @@ canvas shows which it makes, so several side by side read apart:
 | Works by venue and year | venue type, work type, venue and year | venue_type, work_type, issn, journal, year; the number of works |
 | Every decision, with who and when | decision, a changed one included | work, stage, decision, criteria, words, by, by_id, at, in_force |
 | One row per class of a work | class each work was given in Appraise works | work, doi, class_id, class_name |
+| The PRISMA 2020 flow | box of the PRISMA 2020 flow diagram | route, stage, box, reason; n |
 
 It is a step that **takes a table** (`works`), Appraise works', and **gives a table**. It sits under **Semantic
 reasoning**. It follows what Appraise works gives: with **Give the included works only**, each table is of the
 included works.
+
+**The PRISMA 2020 flow** counts every work appraised, even with **Give the included works only**. Its first boxes come
+from **Find literature for each term**: what each source sent, and the duplicates by DOI counted once. Works you added
+by their DOI are counted under **Other methods**. To see it as a diagram, connect it to a **Chart** and set **Draw** to
+*PRISMA 2020 flow diagram*.
 
 Authors and countries are as the search's source described them. A country is an author's institution's country, as
 its two-letter ISO code (KE for Kenya). A work with authors in three countries is in three rows of the country table,
@@ -39,6 +45,14 @@ countries** in a study area, it maps them.
   row of the author or country tables.
 
 ## History
+
+### 2026-12-10 · The PRISMA 2020 flow (0.4.0)
+
+One row per box of the PRISMA 2020 flow diagram, from the records each source sent to the reports included. Works added
+by their DOI are counted under **Other methods**. **Chart** draws it as the diagram.
+
+**Fixed (PR #42 review, 2026-12-11):** The PRISMA 2020 flow counts the works Appraise works appraised: from any table of
+works, and after Select rows, not the whole search.
 
 ### 2026-12-05 · Works by venue and year, by type first (0.3.0)
 

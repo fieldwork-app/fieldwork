@@ -429,13 +429,15 @@ test('rows relate on several keys together, and the second table\'s value column
     rows:[row({point_id:'5-110',date:'2023-06-07'},21.4),row({point_id:'5-110',date:'2023-06-08'},18),
       row({point_id:'81-124',date:'2023-06-07'},null),row({point_id:'81-124',date:'2023-06-08'},15)],rowCount:4,missingValueCount:1};
   const request={on:'point_id',alsoOn:['date'],bring:'value',unmatched:undefined};
-  // Two monitor-days have a ground reading; the third's is empty, so it does not relate.
+  // The third monitor-day's ground reading is empty: since 2026-12-10 it relates, and brings an empty cell (a row with
+  // an empty value is a row; it took the category, which made the column text). Every key matches, so nothing is kept
+  // under the category.
   const shape=relateShape(satellite,ground,request);
-  assert.equal(shape.overlap.matched,2);
+  assert.equal(shape.overlap.matched,3);
   const kept={...request,unmatched:{decision:'keep',label:'no ground reading',signature:shape.signature}};
   const result=relateTable(satellite,ground,kept);
   assert.deepEqual(result.table.keys,['point_id','date','measure','value']);
-  assert.deepEqual(result.table.rows.map(r=>r.key.value),['21.4','18','no ground reading']);
+  assert.deepEqual(result.table.rows.map(r=>r.key.value),['21.4','18','']);
   // Matched on the first key alone, one monitor's two days would make the second table ambiguous.
   assert.throws(()=>relateTable(satellite,ground,{on:'point_id',bring:'value'}),/more than one "value"/);
   const outcome=relateOutcome(satellite,kept,result);

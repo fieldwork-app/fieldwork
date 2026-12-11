@@ -1,0 +1,74 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:query_tables",
+ "version": "0.1.0",
+ "nodeType": "query_tables",
+ "title": "Query tables with SQL",
+ "released": "2026-12-10",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['query_tables']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "The query as typed, how many tables it reads, a unit for any number column the query makes, and the builder's form if it was used. The query must be one SELECT (or WITH … SELECT); nothing else runs, and the form only writes it."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "records",
+    "type": "table"
+   }
+  ],
+  "output": "table",
+  "optionalInputs": [],
+  "note": "One table or more, each named in the query by the label of the step it comes from. Their ports are records, records_2, records_3 and so on, as many as the step is set to read."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No ontology mapping yet. The receipt states the query, the engine and its version, the tables and their names, the rows in and out, the columns the query made and any number column without a unit.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/core.ts",
+   "src/query-builder-ui.ts",
+   "src/query-builder.ts",
+   "src/query-tables-ui.ts",
+   "src/query-tables.ts",
+   "src/run-tables.ts",
+   "src/step-runners.ts",
+   "src/table-steps-ui.ts",
+   "src/types.ts",
+   "src/sql-equivalent.ts"
+  ],
+  "definition": "src/query-tables.ts"
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "Added (experiment 248). Runs one SQL query over the tables connected to it, in the SQLite the app already ships, and gives the result as a table. Each table is loaded as a file view, one row per record with the file's columns. A query that would change anything is refused before it runs. The result's number columns keep the units the inputs agree on, or take one the practitioner types. A form in Configure… writes the query clause by clause (from, join, keep rows, group, columns, keep groups, order), closing SQLite's silent pitfalls; a query changed by hand is kept until the form's is asked for."
+  },
+  {
+   "kind": "fixed",
+   "description": "A query that writes is refused even when it touches no row: the database is read-only once the tables are in, where a WITH … DELETE that matched nothing ran and gave a table of no columns. A table of keys, with no column of numbers, is read with its own columns only, where a column named \"\" was added. The tables are copied in one transaction. In the form, Order by names a joined column's table, where SQLite refused the bare name as ambiguous, and puts an empty text cell last as it says; Keep groups where stays shown while it holds a condition that blocks Apply; a divisor set back to none is forgotten; a column of text chosen as it is is not kept for a sum; Replace the query with the form's says why when the form cannot write one; and a ninth table or more is named, not \"undefined\" (PR #42 review)."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "tests/query-tables.test.mjs: the As SQL text of Total within groups, Select rows, Relate a column and Append rows, run through this step, gives each step's own table; HAVING and a self-join; the result's shapes and units; refusals; an empty result. tests/query-builder.test.mjs: each part of the form writes its clause and the query runs to the rows meant; dividing, ordering, comparing numbers, summing a ratio, joining and empty cells each checked by breaking it. tests/query-tables.browser.mjs (Chromium): the form builds a join, a group, a count and a rate; a query changed by hand is kept; Configure… previews, asks a unit, applies and runs. PR #42 review, tests/query-tables.test.mjs: a table of keys; a WITH that writes and touches no row; a comment holding -- inside /* */. tests/query-builder.test.mjs: order by a joined column, an empty text cell last both ways. tests/query-tables.browser.mjs (Chromium): the form never hides what blocks it, forgets a choice set back to none, and names a ninth table."
+ }
+}

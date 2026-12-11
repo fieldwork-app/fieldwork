@@ -3,7 +3,111 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.224.0 — In development
+## 0.225.0 — In development
+
+- **Fixed before release, from the release's review.**
+  - Story map: buttons and the part editor read clearly in the dark theme; on a small or zoomed screen the map no
+    longer covers the narrative; moving a chapter, **Use this view**, **Cancel** and Escape keep your place and focus;
+    works cited in a note are listed under **Works cited**; unticking every leg plays none; a story crossing a year
+    gives both years; printing leaves out **Write**, **Save** and "Not written yet". A StoryMapJS or TimelineJS file
+    read in leaves out places and dates it cannot use, and each saved file lists what it cannot carry.
+  - Map: a way of travelling chosen before the order column is kept, and a new order column plays every leg again;
+    a polygon map's inset frames the part shown, and **Centre the inset on the study area** finds the right centre
+    whichever way the boundary's rings are wound.
+  - Relate a column: more columns from a key whose only rows have an empty value no longer stop the run, and the
+    receipt no longer says "undefined". **As SQL** for Relate and Append rows matches the step when a name is shared,
+    a category looks like a number, or a column is stacked under another name.
+  - Query tables with SQL: a query that would write is refused even when it touches no row; a table of keys gains no
+    column named ""; in **Build the query**, ordering by a column two joined tables share works, empty cells come last,
+    a condition that blocks **Apply** is never hidden, and a ninth table is named.
+  - Bands below each level: a step of 0 or less no longer freezes the tab, and fine steps keep their bands apart.
+    Clip raster reads a connected table of levels without **Configure…** being applied.
+  - The PRISMA 2020 flow counts the decisions on works from any table, draws its source note, and draws whole with no
+    route or with four sources, its note wrapped to the diagram's width. Moran's I says when z or p was not computed, and
+    its curve no longer stays under the next map shown.
+  - Tabular data (PSMSL): a blank days-missing field is empty, not 0, and a file not named by its station is refused
+    by name. Apply ruleset fills in units declared on a table's columns. A street network is worked once per run
+    across several networks. A check that fails no longer leaves Run busy.
+- **Pause the journey.** A story map's moving legs can be paused where they are and played on, from a button above
+  the map. Found by the story map's WCAG audit, with two more fixed: Escape in the Save dialog closed the whole story
+  map, and in a narrow window the story map ran past the edge of the screen. See
+  [the audit](docs/audits/story-map-wcag-audit.md).
+- **A story map has parts and chapters.** Each marked step is a **chapter**, and the story map has an introduction,
+  a conclusion, **Explore** (every leg on the map, for the reader to look round), about the data and methods, and
+  sources and credits, each written in place. Where the story map is all a project writes towards, its notes are listed
+  by chapter, with no IMRaD part. The journey is set in the Map's **Configure…**: each leg by its name, with its icon
+  and **Reverse** to play it from its end (Map 0.63.0). **Save as StoryMapJS…** and **Save as TimelineJS…** write the
+  story for Knight Lab's tools, saying first what each cannot hold.
+- **The ground below a sea level, in bands of depth.** Contour lines' area below each level can now be given again
+  for every step deeper, set in **Configure…** as **Bands below each level, every**: at 0.5 m, the ground at least
+  0.5 m below, at least 1 m below, and so on. Map shades the bands in blues, darker for deeper, and keys them by depth
+  below the level; blues can also be chosen for any polygon layer's value (Contour lines 0.4.0, Map 0.62.0).
+- **Street networks run faster, and faster again the second time.** Finding a network's connected parts and counting
+  its junctions and dead ends now happen in Fieldwork's compiled kernel, and a network is checked and prepared once
+  for what it holds, not again on every run. On the DRC street-networks example's Uganda journeys a first run takes
+  3.0 s, not 4.1 s, and a second 1.8 s, not 3.7 s.
+- **The inset is where you picked it, over the basemap.** A view taken as the inset was cut to the map's extent, which
+  moved it off the part you had zoomed to; it is now kept as it was. A focus inset's circle on the map and its enlarged
+  circle now show the same ground, and the inset carries the map's basemap, which it never had. **Centre the inset on
+  the study area**, in **Configure…**, centres it on the study area's centroid (Map 0.61.0).
+- **Run answers at once on a large workflow.** Run copied and checked the whole workflow three times before its first
+  step, and opening a saved workflow did it twice; each is now done once, and the page shows **Running…** before the
+  first step. A run kept on the device no longer stores the workflow's data again. On the DRC street-networks example
+  (a 119 MB street network) Run is answered in 1.2 s, not 3.0 s, and in 4.2 s after a reload, not about 9 s.
+- **Query tables with SQL.** A new step under Summaries runs one SQL query you write over the tables connected to it,
+  each named by its step, and gives the rows as a table. The query runs in the SQLite Fieldwork already uses; one
+  that would change anything is refused before it runs. **Build the query** in **Configure…** writes the query part by
+  part: a join, conditions, groups, counts, sums and rates, and an order. A new column of numbers asks for its unit
+  (Query tables with SQL 0.1.0).
+- **Relate a column and Append rows show their SQL.** After a run, **As SQL** in each Inspector shows the query that
+  makes the step's table in SQLite: a `JOIN` for Relate, `UNION ALL` for Append rows, each input named by its step.
+  Relate shows it only where SQLite compares every key as the step does (Relate a column from another table 0.20.0,
+  Append rows 0.9.0). A median in Total within groups is shown as `MEDIAN`, which the SQLite Fieldwork uses has
+  (Total within groups 0.12.1).
+- **Hillshade on a map.** A Map of one raster draws its heights as hillshade, under its colours or alone in grey,
+  chosen under **Relief** in **Configure…**. The light is from the north-west; the shading is GDAL's. The static
+  figure of a raster now shows its key in full (Map 0.60.0).
+- **Moran's I against chance, under its map.** A map of a layer Spatial autocorrelation tested shows a bell curve of
+  z with the bands at ±1.65, ±1.96 and ±2.58 and the run's z marked, in Results, Notes and drafts. The curve is a
+  normal approximation; p is still counted from the shuffles and said beside it (Spatial autocorrelation 0.3.0, Map
+  0.59.0).
+- **A story map.** **Draft as → Story map** shows the project's story full screen: its sections on the left, a map on
+  the right that moves to each section and plays its journey, an icon travelling along each leg. A step becomes a
+  section with **In the story map** in its Inspector, where its title, story note, date and legs are written.
+  **Configure…** chooses which column orders the legs and which says how each was travelled, and the icon for each.
+  Under reduced motion each leg is drawn whole. The DRC street-networks example tells the two journeys that carried
+  Ebola into Uganda this way.
+- **A line carries its point's attributes.** Measure distance's lines carry the attributes of the point each starts
+  from, named as its table names them, `point_pair` and the like (Measure distance 0.12.0).
+- **The PRISMA 2020 flow diagram.** Appraisal summaries makes **The PRISMA 2020 flow**, one row per box, from the
+  records each source sent to the reports included; works added by their DOI are counted under other methods. Chart
+  draws it as the diagram, offered in Draw for a table with route, stage, box and reason (Appraisal summaries 0.4.0,
+  Chart 0.32.0, Find literature for each term 0.8.0). Studies are not counted: the last box counts reports.
+- **The flow so far in Appraise works.** The dialog shows each stage and how many left it, in PRISMA 2020's words,
+  where one sentence stood (Appraise works 0.7.0).
+- **Only the cells below a level.** Clip raster keeps the cells below a level typed in Configure…, or the one level
+  of a table connected to its new **Levels** input, such as the 2100 sea level in the ground's heights (Clip raster
+  1.4.0). A declared key is no longer offered as a column of levels, here or in Contour lines.
+- **The area below each level, as polygons.** Contour lines gives, in place of lines, the polygons where a raster is
+  below each level: the ground below a sea level, with its area (Contour lines 0.3.0).
+- **A tide gauge's record from PSMSL.** Tabular data reads PSMSL's annual and monthly means, one station's file or
+  the whole set, as a table; a year with no value is kept as an empty row (Tabular data 0.29.0).
+- **Unmatched rows kept with the value left empty.** Relate offers a third decision for rows with no match: keep
+  them with the brought cell empty, so a column of numbers stays numeric. A row whose value is empty now counts as
+  a match, not as a missing row (Relate 0.19.0).
+- **A column's unit carried to the rules.** Apply ruleset fills in the unit a table states for a number column, in
+  place of asking for it again (Apply ruleset 0.22.2).
+- **Another raster from the Inspector.** Sample a raster and Contour lines have **Add another raster**, so a second
+  raster is read beside the first without a drop on the canvas (Sample a raster 0.12.1, Contour lines 0.3.1).
+- **Fixes found building the sea-level example's fifth workflow.** Clip raster takes the boundary of the study area
+  connected, not the first one (1.4.1). A level worked out by rules is offered as a column of levels (Contour lines
+  0.3.1, Clip raster 1.4.1). Relate brings a column the second table declares a number as a number (0.19.0).
+- **An imported workflow stays fitted when a step is added at once.** A step added while the canvas was still fitting
+  an import stopped the fit part-way, zoomed in, with some steps out of view. The new step now waits for the fit.
+- **Every worked example checked out on the nightly WebKit check**, each at its pinned commit. Eight had no checkout
+  there, and London was checked out at an old commit.
+
+## 0.224.0
 
 - **Several rasters in one step.** Sample a raster and Contour lines each read more than one raster: drop another on
   the step and it is added beside the first, not in its place. At points, each takes its value from the first raster

@@ -190,6 +190,37 @@ export async function runContourLines(ctx:StepContext<'contour_lines'>):Promise<
   // ONE SET OF LEVELS FOR EVERY RASTER: the interval's levels over the range all of them hold.
   const ranges=grids.map(grid=>valueRange(grid.values)).filter((r):r is {min:number;max:number}=>!!r);
   const range=ranges.length?{min:Math.min(...ranges.map(r=>r.min)),max:Math.max(...ranges.map(r=>r.max))}:null;
+  const sources=wired.map(port=>workflow.edges.find(e=>e.to===node.id&&e.port===port)!.from);
+  // THE AREA BELOW EACH LEVEL, AS POLYGONS (2026-12-10): one feature per level and raster, named by its level.
+  if(p.yields==='below'){
+    const {areaBelow,contourLevels,bandsBelow}=await import('./contour-lines.js');
+    const step=p.bandStep;
+    const {polygonAreaM2}=await import('./earth.js');
+    const {contourBelowReceipt}=await import('./contour-receipt.js');
+    const levels=fromColumn?fromColumn.levels:p.levels?.length?[...p.levels].sort((a,b)=>a-b):range?contourLevels(range.min,range.max,p.interval,p.base):[];
+    const features:import('./catchments.js').Catchment[]=[],empty:number[]=[];
+    const u=unit?` ${unit}`:'';
+    for(const level of levels){let any=false;
+      grids.forEach((grid,i)=>{
+        const raster=grids.length>1?nameOf(sources[i]!):undefined;
+        // DEPTH IN BANDS (2026-12-10): the level, then a step below it, and on while any ground of this raster is lower.
+        for(const {below,depth} of step?bandsBelow(level,step,range?.min??level):[{below:level,depth:0}]){
+          const shape=areaBelow({width:grid.metadata.width,height:grid.metadata.height,origin:grid.metadata.origin,resolution:grid.metadata.resolution,values:grid.values},below);
+          if(!shape.coordinates.length)continue;any=true;
+          features.push({id:`${grids.length>1?`r${i+1}-`:''}below-${level}${step?`-d${depth}`:''}`,
+            name:`${depth?`At least ${depth}${u} below ${level}`:`Below ${level}`}${depth?'':u}${raster?`, ${raster}`:''}`,
+            geometry:shape,properties:{level,...(step?{depth,below}:{}),...(raster?{raster}:{})},
+            ...(step?{value:depth}:{}),areaSquareMetres:Number(polygonAreaM2(shape).toFixed(2))});
+        }
+      });
+      if(!any)empty.push(level);}
+    const receipt=contourBelowReceipt(node,grids,{levels,empty,features:features.length,parts:features.reduce((a,f)=>a+(f.geometry.type==='MultiPolygon'?f.geometry.coordinates.length:1),0),
+      areaM2:features.filter(f=>!(f.value as number|undefined)).reduce((a,f)=>a+(f.areaSquareMetres??0),0)},unit,runId,sources,{rasters:grids.length,...(step?{bandStep:step}:{}),...(fromColumn?{fromColumn,tableId:levelEdge!.from}:{})});
+    receipts.push(receipt);
+    // BANDED, the shade is the depth below the level, in blues unless the Map chooses other colours.
+    return {features,sites:[],method:receipt.method,crs:'CRS84',notes:[receipt.method],layerName:p.label||'Below each level',
+      ...(step?{valueName:`Depth below the level${unit?`, ${unit}`:''}`,ramp:'Blues' as const}:{valueName:'level'}),...(unit?{valueUnit:unit}:{})};
+  }
   const traced=grids.map((grid,i)=>contourLines({width:grid.metadata.width,height:grid.metadata.height,origin:grid.metadata.origin,
     resolution:grid.metadata.resolution,values:grid.values},{interval:p.interval,base:p.base,
     ...(fromColumn?{levels:fromColumn.levels}:p.levels?.length?{levels:p.levels}:{}),
@@ -198,7 +229,6 @@ export async function runContourLines(ctx:StepContext<'contour_lines'>):Promise<
   const sum=(k:'lines'|'closed'|'vertices'|'tracedVertices'|'lengthKm')=>traced.reduce((a,t)=>a+t.counts[k],0);
   const counts={levels:traced[0]!.counts.levels,lines:sum('lines'),closed:sum('closed'),vertices:sum('vertices'),
     tracedVertices:sum('tracedVertices'),lengthKm:sum('lengthKm'),min:range?.min??null,max:range?.max??null};
-  const sources=wired.map(port=>workflow.edges.find(e=>e.to===node.id&&e.port===port)!.from);
   const receipt=contourReceipt(node,grids,counts,unit,runId,sources,{rasters:grids.length,...(stated.length>1?{units:stated}:{}),
     ...(fromColumn?{fromColumn,tableId:levelEdge!.from}:{})});
   receipts.push(receipt);
@@ -210,7 +240,39 @@ export async function runClipRaster(ctx:StepContext<'clip_raster'>):Promise<unkn
   let value:unknown;
   if(inputs.raster?.asset?.streamed)throw new Error('This raster is too large to keep whole, so it is streamed, and a clip of it '
     +'would be as large. Connect it to Sample a raster instead, which reads it over areas or at points.');
-  const grid=clipRaster(inputs.raster,node.params.cutline?.geometry||inputs.area.boundary,node.params);value=grid;receipts.push(rasterReceipt(node,grid,inputs.area,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='raster')!.from));return value;
+  const below=node.params.below;
+  // THE LEVEL, FIRST (2026-12-10): read before any cell is touched, so a table that gives none stops the step at once.
+  // A CONNECTED TABLE IS READ whether or not Configure… was applied (PR #42 review), as the dialog's sentence says it is.
+  let level:{value:number;column?:string;table?:string}|undefined;
+  const levelEdge=workflow.edges.find(e=>e.to===node.id&&e.port==='levels');
+  const held=(inputs as unknown as {levels?:import('./data-table.js').DataTable}).levels;
+  if(below||(levelEdge&&held)){
+    if(levelEdge&&held){
+      const {levelsFromColumn,levelColumnFor}=await import('./contour-levels.js');
+      const column=levelColumnFor(held,below?.levelColumn);
+      const name=`“${workflow.nodes.find(n=>n.id===levelEdge.from)?.params.label||levelEdge.from}”`;
+      if(!column)throw new Error(`Choose the column of ${name} that holds the level, in Clip raster’s Configure…`);
+      const found=levelsFromColumn(held,column);
+      if(!found.length)throw new Error(`“${column}” of ${name} holds no number, so there is no level to keep the cells below.`);
+      // ITS RECORDS, as the file has them: one record of two columns of numbers is one row, not two (PR #42 review).
+      const {sqlRowsOf}=await import('./sql-equivalent.js');
+      const records=sqlRowsOf(held).rows.length;
+      if(records>1)throw new Error(`Clip raster keeps the cells below one level, and ${name} has ${records} rows. Choose one with Select rows first.`);
+      level={value:found[0]!,column,table:name};
+    }else if(typeof below?.level==='number'&&Number.isFinite(below.level))level={value:below.level};
+    else throw new Error('Give the level to keep the cells below: type it in Configure…, or connect a table of levels.');
+  }
+  const clipped=clipRaster(inputs.raster,node.params.cutline?.geometry||inputs.area.boundary,node.params);
+  let grid=clipped;
+  if(level){
+    // A CELL AT THE LEVEL IS NOT BELOW IT, as Contour lines counts a cell at the level as above.
+    const values=clipped.values instanceof Float64Array?new Float64Array(clipped.values.length):new Float32Array(clipped.values.length);
+    let kept=0,valid=0;
+    for(let i=0;i<values.length;i++){const v=clipped.values[i]!;if(!Number.isFinite(v)){values[i]=NaN;continue;}valid++;
+      if(v<level.value){values[i]=v;kept++;}else values[i]=NaN;}
+    grid={...clipped,values,below:{level:level.value,kept,valid,...(level.column?{column:level.column}:{})}} as typeof clipped;
+  }
+  value=grid;receipts.push(rasterReceipt(node,grid,inputs.area,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='raster')!.from,level));return value;
 }
 
 // A DECLARATION RUNS BY BEING TRUE. There is nothing to compute, so the step emits the

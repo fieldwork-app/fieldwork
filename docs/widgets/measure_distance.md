@@ -1,6 +1,6 @@
 # Measure distance
 
-_Created 2026-11-09 · Updated 2026-12-07_
+_Created 2026-11-09 · Updated 2026-12-11_
 
 **For each point, the nearest of a set of candidates, and how far it is**: in a straight line, or along the streets of
 a connected street network. Each facility's nearest tide gauge; each sampled location's nearest clinic; the route from a
@@ -82,6 +82,15 @@ The sea-level example (each facility's nearest tide gauge).
 hospital across the border to Bunia's.
 
 ## History
+
+### 2026-12-10 · Each line carries its point's attributes (0.12.0)
+
+**Added:** each line, along the streets or straight, carries the attributes of the point it starts from, named as its
+table names them: `point_pair`, `point_by`. A Map's line layer and a story map can then order the lines and say what
+each one is. The line's own name, `point_id`, `nearest_id` and distance are kept as they were.
+
+**Fixed (PR #42 review, 2026-12-11):** Within one run, work on a street network is kept while the run turns to another
+network and back, as the DRC example's three street sources do; it was done again each time.
 
 ### 2026-12-05 · Each point to the candidate it names (0.11.0)
 

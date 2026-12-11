@@ -1,2 +1,2 @@
-import{a,b,c,d}from"./chunks/chunk-J4QBEXJL.js";import"./chunks/chunk-OE3IP6FZ.js";import"./chunks/chunk-422PF7SP.js";import"./chunks/chunk-6L3RVNCD.js";import"./chunks/chunk-IC7GY5PK.js";import"./chunks/chunk-XM3OMJ6B.js";import"./chunks/chunk-KVMUXFPB.js";export{b as DEFAULT_SPELLING_THRESHOLD,a as LINK_WORDS,c as linkKey,d as linkNames};
+import{a,b,c,d}from"./chunks/chunk-7M2XQO4P.js";import"./chunks/chunk-YM7BMMZR.js";import"./chunks/chunk-422PF7SP.js";import"./chunks/chunk-ZQZKBEGR.js";import"./chunks/chunk-EIOC5VI7.js";import"./chunks/chunk-ZF3LRYWT.js";import"./chunks/chunk-KVMUXFPB.js";export{b as DEFAULT_SPELLING_THRESHOLD,a as LINK_WORDS,c as linkKey,d as linkNames};
 //# sourceMappingURL=spelling-match.js.map
