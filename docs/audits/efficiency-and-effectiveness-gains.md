@@ -95,6 +95,9 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-10 | Opening a saved workflow validates it once (0.225) | speed, memory | validated twice, each after an extra copy: four copies | one | as above | the same count, read through `__fieldworkWorkflowCopies` |
 | 2026-12-10 | A kept run holds its workflow's references, not its data (0.225) | speed, memory | the whole workflow stored with each kept run, read back in full to decide whether it applies: 1.6 s on the DRC example | references only; the data filled from the open workflow once the fingerprint matches. Reload to run complete 20.3 to 21.1 s, now 15.6 to 15.7 s, with the two rows above | as above | `tests/a-run-copies-the-workflow-once.browser.mjs`, red before |
 | 2026-12-10 | Street network work in the kernel, kept by what the network is (0.225) | speed | first Run 4.07 s, a second Run 3.70 s: the network input copied the 119 MB network (586 ms), the largest part keyed every street by text (431 ms), and the check (220 ms) and the routing preparation (154 ms) were done again on every run | first Run 3.03 s, a second Run 1.78 s: no copy; the parts and OSMnx's counts in the kernel (169 ms with numbering the junctions); the check, parts and preparation kept by the network's content key | the DRC example's workflow 7, 433,802 junctions, 1,049,403 segments; Chromium, tracing off, the CPU profiler sampling every 0.5 ms on both; click to *Run complete* | [252](../experiments/252-street-network-work-in-the-kernel.md) |
+| 2026-12-11 | gis-kernel-5: the area overlap check in the kernel | speed | 5.13 s; Canada 1,261 ms | 2.52 s; Canada 754 ms | geoBoundaries' 233 countries, median of five runs each, Node, the same Mac, copying each outline into the kernel included | [kernel audit](kernel-coverage-audit.md), `scripts/time-area-overlap.mjs` |
+| 2026-12-11 | gis-kernel-5 | effectiveness | – | the same answer for all 233 countries and 9,000 random outlines | the TypeScript as it ran, kept as the reference | `tests/area-overlap-kernel.test.mjs` |
+| 2026-12-11 | gis-kernel-5 | memory | 172,041 bytes of kernel | 217,255 bytes | the compiled kernel | the cost: allocation, sorting and vectors, which no module had used |
 
 ## Baselines
 
@@ -176,7 +179,6 @@ refused, and that workflow runs again on reload as before. Writing the run takes
 | Batch | Item | Kind | Measure, before and after |
 | --- | --- | --- | --- |
 | 0.213 | each kind of input pushed to the brink | capacity | table rows, layer vertices, raster cells, network junctions, satellite files, works in a search, caps lifted for the trial: the size at which the tab slows past use, runs out of memory, hangs or crashes, and what gave |
-| 0.213 | gis-kernel-5: overlap geometry | speed | time on the overlap tests' largest outlines |
 | 0.213 | bilinear sampling, convex hull, donut displacement | speed | time per point or per cell |
 | 0.213 | epi-kernel-1: one model fit | effectiveness | Farrington and regression agree with R on the same fit |
 | 0.214 | satellite files per period | calls, speed | files opened and time, a 48-file run (experiment 182) |

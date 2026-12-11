@@ -38,6 +38,9 @@ pub mod cells;
 /// Where a point stands to an area: inside, on its boundary, outside (gis-kernel-3, 2026-12-02).
 pub mod relation;
 
+/// Whether an outline can be measured by adding its parts (gis-kernel-5, 2026-12-11). The one module that allocates.
+pub mod overlap;
+
 /// The cheapest way over a street network, Dijkstra with a heap (gis-kernel-4, 2026-12-02).
 pub mod network;
 

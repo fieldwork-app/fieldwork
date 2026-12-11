@@ -36,6 +36,10 @@ No worked example uses it today.
 
 ## History
 
+### 2026-12-11 · The outline check runs in the kernel (0.4.2)
+
+The check that an outline can be measured by adding its parts is twice as fast. Its answers are the same.
+
 ### 2026-12-01 · A published outline whose parts overlap is not measured (0.4.0)
 
 An outline kept as it was published may have parts that overlap: one reaching into another outside its hole, or edges

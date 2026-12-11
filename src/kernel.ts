@@ -96,6 +96,11 @@ export interface Kernel {
   // 2 inside, 3 not a location). relation_run returns 0 where a ring is not closed.
   relation_prepare(polygons:number,rings:number,vertices:number,points:number):number; relation_ptr(which:number):number;
   relation_run(points:number):number;
+  // Whether an outline can be measured by adding its parts (kernel/src/overlap.rs, 2026-12-11; gis-kernel-5): coordinates
+  // f64 at overlap_ptr(0), each part's first ring u32 at 1, each ring's first vertex u32 at 2. overlap_run returns 0
+  // measurable, 1 a ring crosses itself, 2 runs back along itself, 3 a hole outside its part, 4 two holes sharing
+  // ground, 5 two parts sharing ground, -1 a ring of fewer than two vertices.
+  overlap_prepare(polygons:number,rings:number,vertices:number):number; overlap_ptr(which:number):number; overlap_run():number;
   // Which cells an area holds, centre inside or on it (kernel/src/cells.rs, 2026-12-02): edges in cells at cells_ptr(0);
   // cells_runs gives each row's count of runs at cells_ptr(1) and the runs [first, last] at cells_ptr(2), or -1.
   cells_prepare(edges:number):number; cells_ptr(which:number):number; cells_runs(first:number,rows:number):number;

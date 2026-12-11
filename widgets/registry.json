@@ -2111,7 +2111,7 @@
   {
    "id": "urn:fieldwork:widget:measure_area",
    "nodeType": "measure_area",
-   "currentVersion": "0.4.1",
+   "currentVersion": "0.4.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -2137,6 +2137,11 @@
      "version": "0.4.1",
      "path": "widgets/releases/measure_area/0.4.1.json",
      "sha256": "bd3a342771b95cd71433a731421eeb6c13009e2417cfb4e6bf70f7f3ce98ce9d"
+    },
+    {
+     "version": "0.4.2",
+     "path": "widgets/releases/measure_area/0.4.2.json",
+     "sha256": "ec18ce57c39b65ef3d12e0752529797caa51a6fddd88cec91123375e05aa8441"
     }
    ]
   },

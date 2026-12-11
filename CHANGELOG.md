@@ -24,6 +24,9 @@ shown in a local build is not a claim that it has been published.
 - **Regression gives no number for a separated term.** A category with no cases, no controls or no events is said to
   be separated. It had been given the ratio wherever the fit stopped: Salmonella's 80+ age group against the panel
   controls read 1.27e8. The exposure's estimate is unchanged (Regression 0.11.1).
+- **Measure area checks an outline twice as fast.** Whether an outline can be measured by adding its parts is checked
+  in the kernel: the world's 233 countries in 2.52 s, from 5.13 s; Canada in 754 ms, from 1,261 ms. The answers are
+  the same (Measure area 0.4.2).
 
 ## 0.226.0
 
