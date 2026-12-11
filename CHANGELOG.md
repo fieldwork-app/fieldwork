@@ -23,6 +23,14 @@ shown in a local build is not a claim that it has been published.
   both tails of the normal curve, so a z on the curve under the map has the p its band names; before, the p beside the
   curve was the shuffles' one-sided count and could disagree with the band. The shuffles' p is still stated beside it,
   and each area's p is unchanged. Agrees with esda's `z_rand` and `p_rand` (Spatial autocorrelation 0.4.0).
+- **Lab checks recorded.** Query tables with SQL is checked against DuckDB (lab check 67): eight queries agree, 32 of 32
+  figures, and four where the two engines are known to differ are recorded as findings. Spatial autocorrelation's check
+  against PySAL is run again for 0.4.0. Its name, Query tables with SQL, is accepted.
+- **Sixteen early release files no longer name another product.** Two-by-two 0.1.0 to 0.7.0, Deduplicate records
+  0.1.0 to 0.3.0, Rate ratio 0.2.0 and 0.3.0, and the first releases of Relate, Total within groups and Derive value
+  are reworded and their digests re-stamped; nothing about the widgets changed. A release on main is still never edited
+  otherwise: these are listed in `widgets/release-amendments.json`, each passing only with its recorded digest, and a
+  check fails if any tracked file names the product again.
 
 ## 0.225.0
 

@@ -34,10 +34,24 @@ function mainReleaseBlobs(){
   }
   return mainBlobs;
 }
-/** Whether a release file differs from the one main holds at its path; false where main has none. */
-export function releasedOnMain(path,bytes){
+/** AN AMENDMENT IS A DECISION, NOT A LOOPHOLE (2026-12-11). widgets/release-amendments.json lists each release the
+ *  practitioner decided to reword after it reached main, with the digest of the words decided; a file passes only with
+ *  exactly those bytes, so a second edit is caught as any edit is. */
+let amendmentsRead;
+function releaseAmendments(){
+  if(amendmentsRead===undefined){
+    const file=JSON.parse(readFileSync(localPath('widgets/release-amendments.json'),'utf8'));
+    check(file.schema==='fieldwork/release-amendments/1'&&Array.isArray(file.amendments),'Invalid release amendments');
+    amendmentsRead=new Map(file.amendments.map(a=>[a.path,a]));
+  }
+  return amendmentsRead;
+}
+/** Whether a release file differs from the one main holds at its path; false where main has none, or where it is an
+ *  amendment with the digest recorded. */
+export function releasedOnMain(path,bytes,amendments=releaseAmendments()){
   const blobs=mainReleaseBlobs(),before=blobs?.get(path);
-  return before!==undefined&&before!==blobId(bytes);
+  if(before===undefined||before===blobId(bytes))return false;
+  return amendments.get(path)?.sha256!==createHash('sha256').update(bytes).digest('hex');
 }
 function localPath(path){
   check(typeof path==='string' && path.length>0,'Missing local path');

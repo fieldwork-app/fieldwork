@@ -950,17 +950,17 @@
     {
      "version": "0.1.0",
      "path": "widgets/releases/deduplicate_records/0.1.0.json",
-     "sha256": "8385fa43aeb14d2a9e256301462704c368e72f5cd458acfb3cb3fe0d79edf4a7"
+     "sha256": "c144e7b49ba9ceafcf7134924edfbfe8b5b98f6f72a4eef997400452203d4f2d"
     },
     {
      "version": "0.2.0",
      "path": "widgets/releases/deduplicate_records/0.2.0.json",
-     "sha256": "46bec9637d0e9e71e448608176701343ae13484a63f9418fc6cd4c89df1de85b"
+     "sha256": "281e068a7908527476809e2b760b9fea2fd2ce77c4f97f728e6daf811158a90a"
     },
     {
      "version": "0.3.0",
      "path": "widgets/releases/deduplicate_records/0.3.0.json",
-     "sha256": "9bc9780b5879392a9c296f196b0ca1dc7ea23f4e9ea89375ff84d5040b936bf2"
+     "sha256": "1ce8875c2657534a841c0073d762d7054c6844cf488947f099e24aed213f988b"
     },
     {
      "version": "0.3.1",
@@ -1010,7 +1010,7 @@
     {
      "version": "0.1.0",
      "path": "widgets/releases/derive_value/0.1.0.json",
-     "sha256": "e6894d3e9e2c9691010e9ac74a5e097839c6b85132d2da9c1ef372475e53eeb4"
+     "sha256": "f53c1a28ad58efd572999930ae438a23b3fbbca2c411bce1c919e2a91642a389"
     },
     {
      "version": "1.0.0",
@@ -1254,7 +1254,7 @@
     {
      "version": "0.1.0",
      "path": "widgets/releases/group_table/0.1.0.json",
-     "sha256": "2a04907b33221b6eb4b985eb646a89130e33a5b8106e308dff8bd22652934fc1"
+     "sha256": "b876ead6e18046711ebbcd322bb538216bfea154a5ae4db7a32a957ce6ff81fa"
     },
     {
      "version": "0.2.0",
@@ -2874,12 +2874,12 @@
     {
      "version": "0.2.0",
      "path": "widgets/releases/rate_ratio/0.2.0.json",
-     "sha256": "5ec9dfad402e6e073d355c81842c57e744941e73e4daf8ce26cfada4cdf1964a"
+     "sha256": "057d3c7fa9a261761ab0233b50ce731e911802df56ebf0e4caf305e5ba98fafb"
     },
     {
      "version": "0.3.0",
      "path": "widgets/releases/rate_ratio/0.3.0.json",
-     "sha256": "a55dd065a3f1b2884a8528c55932db57a588d0137984cf7c294b115655783f8b"
+     "sha256": "dcced89cbd0208fd2e0d02ab164fefc0e5b8e4bd954577c0080c9065348f8737"
     },
     {
      "version": "1.0.0",
@@ -2965,7 +2965,7 @@
     {
      "version": "0.1.0",
      "path": "widgets/releases/relate_table/0.1.0.json",
-     "sha256": "0ef1f8764926acec0ca1b4bffb20d7b4c47d35927c3db474bd3c846cf2f12e02"
+     "sha256": "6f40e484a7ccfee609aa79cec10607d780aa4ee1c5b66c2d00c276fa00f14144"
     },
     {
      "version": "0.2.0",
@@ -4189,42 +4189,42 @@
     {
      "version": "0.1.0",
      "path": "widgets/releases/two_by_two/0.1.0.json",
-     "sha256": "ae3983905fa68681596e3111e2364c03fe9682d13c77847d652c4f04ec1f8c8c"
+     "sha256": "064570faccc35a609414df3b5418196bedcb5f76874a9525e6bd757673d73944"
     },
     {
      "version": "0.2.0",
      "path": "widgets/releases/two_by_two/0.2.0.json",
-     "sha256": "d0ba38485f894a8f6a80469c04d6049bdb191fab3e727ca88c6c4347ff2b3c31"
+     "sha256": "f81b891f11f335205459795aa4e93436a3eeeaa576ede11b7f38681e1b13dcb4"
     },
     {
      "version": "0.3.0",
      "path": "widgets/releases/two_by_two/0.3.0.json",
-     "sha256": "2dab9f48cd2c95daeca333bc069ebad1322f7c2353e54a5e4f89485531d3f592"
+     "sha256": "bbfd5648419b0e9529ca3212ec7e49f4a5cb2855467dc262927d251d7db09619"
     },
     {
      "version": "0.4.0",
      "path": "widgets/releases/two_by_two/0.4.0.json",
-     "sha256": "0dfd0d128e6ad4bd4c81a0254bb9c755eba39fc77bdc6f0469ff7e943ee4fb95"
+     "sha256": "e00c13b42f7b93f4b50368c9ed9449883cb91cfa5e3f24751467e537f7b4f125"
     },
     {
      "version": "0.5.0",
      "path": "widgets/releases/two_by_two/0.5.0.json",
-     "sha256": "65d8e397cf28168f5c743233b092ed0dc57dc224de01a9ff9633e6f1cdd16829"
+     "sha256": "c13fb07f0728a269cea8bc41f6eb15b69201f614fd6b7d09742acebcd7ac6b82"
     },
     {
      "version": "0.6.0",
      "path": "widgets/releases/two_by_two/0.6.0.json",
-     "sha256": "8ab98a2087ced942e291f9237c5e74f0a74baaf5babcc379a7a425a8d42931ae"
+     "sha256": "a3255a323d6cd0d01b1d9741d33fef065512bdfadc758bcd3d2babd09e4b0a7a"
     },
     {
      "version": "0.6.1",
      "path": "widgets/releases/two_by_two/0.6.1.json",
-     "sha256": "7a8185afe6ed55d5a53cc88388f935f9cd3a55f7f7527ac04b596f6b9f10fd17"
+     "sha256": "a24877259713ed601b4c9747fc5113d61a6925c246dce6bc8c90e08fadf72e3e"
     },
     {
      "version": "0.7.0",
      "path": "widgets/releases/two_by_two/0.7.0.json",
-     "sha256": "3171c91bc5adf4c8e883c97804944fbce5bfaa26ebf7e3479366b3ecaf12d8cb"
+     "sha256": "b7597f2fc9d7e5e7fe465971865554d054b793ca6db9bd3f6eed4cbf2e018f8b"
     },
     {
      "version": "0.7.1",

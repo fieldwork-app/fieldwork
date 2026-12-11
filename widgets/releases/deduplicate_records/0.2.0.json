@@ -52,7 +52,7 @@
         "file": "ontology/fieldwork.ttl"
       }
     ],
-    "note": "The vocabulary follows EPIAI RECORDLINK in the epi-info-ai repository rather than inventing a second set of words: candidate, class, thresholds, decision. Every threshold the run used is asserted, and every pair that was not a non-match is named with its score, its distance and its name similarity.",
+    "note": "The vocabulary follows an earlier record-linkage command rather than inventing a second set of words: candidate, class, thresholds, decision. Every threshold the run used is asserted, and every pair that was not a non-match is named with its score, its distance and its name similarity.",
     "emits": {
       "classes": [
         "DataTable",

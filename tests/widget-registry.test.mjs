@@ -43,6 +43,16 @@ test('a release merged to main is never edited; one still on its branch may be (
   assert.equal(releaseEditedSinceMain('widgets/releases/chart_output/0.27.0.json',Buffer.from('{"changes":["shade"]}'),released),false);
   assert.equal(releaseEditedSinceMain('widgets/releases/chart_output/0.28.0.json',Buffer.from('anything'),released),false);
 });
+test('an amendment the practitioner decided passes only with the digest it recorded (2026-12-11)',async()=>{
+  const {releasedOnMain}=await import('../scripts/validate-widgets.mjs');
+  const {createHash}=await import('node:crypto');
+  const {execFileSync}=await import('node:child_process');
+  let onMain;try{onMain=execFileSync('git',['ls-tree','-r','--name-only','origin/main','--','widgets/releases'],{encoding:'utf8'}).trim().split('\n')[0];}catch{return;}
+  const amended=Buffer.concat([execFileSync('git',['show',`origin/main:${onMain}`]),Buffer.from(' ')]);
+  const amendments=new Map([[onMain,{sha256:createHash('sha256').update(amended).digest('hex')}]]);
+  assert.equal(releasedOnMain(onMain,amended,amendments),false);
+  assert.equal(releasedOnMain(onMain,Buffer.concat([amended,Buffer.from(' ')]),amendments),true);
+});
 test('the blob id compared against main is git\'s own',async()=>{
   const {releasedOnMain}=await import('../scripts/validate-widgets.mjs');
   // Every release as committed at HEAD agrees with main or is new to this branch; a byte added to one on main is caught.
