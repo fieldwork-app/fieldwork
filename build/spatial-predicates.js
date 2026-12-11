@@ -1,2 +1,2 @@
-import{a,b,c,d}from"./chunks/chunk-HVZM4I53.js";import"./chunks/chunk-Y5Q4S2F3.js";import"./chunks/chunk-FIGKBLUD.js";import"./chunks/chunk-KVMUXFPB.js";export{c as GEOSPARQL_PREDICATE,d as partsTogether,b as pointRelation,a as pointRelations};
+import{a,b,c,d}from"./chunks/chunk-7LHRL54Z.js";import"./chunks/chunk-Y5Q4S2F3.js";import"./chunks/chunk-ST5KBRSD.js";import"./chunks/chunk-KVMUXFPB.js";export{c as GEOSPARQL_PREDICATE,d as partsTogether,b as pointRelation,a as pointRelations};
 //# sourceMappingURL=spatial-predicates.js.map
