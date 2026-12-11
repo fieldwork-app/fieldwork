@@ -736,7 +736,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      2. **[248](docs/experiments/248-a-table-from-another-by-a-sql-query.md)**, a table from another by a SQL query.
         Answered 2026-12-09: everyone, SQLite, a computed column's unit asked, each step's SQL shown first. Built for
         Select rows and Total within groups; for Relate a column and Append rows 2026-12-10 (0.20.0, 0.9.0); the SQL
-        step, Query tables with SQL 0.1.0, built 2026-12-10 after its admission review, its name awaiting review, with
+        step, Query tables with SQL 0.1.0, built 2026-12-10 after its admission review, its name accepted 2026-12-11 (*"Query tables with SQL is OK"*), with
         the visual builder in its dialog. Left: the DuckDB lab check and a worked example that uses it. **The example
         (the practitioner, 2026-12-11):** *"For SQL, we can just add a workflow to an existing worked example."* **Done
         2026-12-11** in 0.226: the sea-level example's sixth workflow, two SQL steps, one reading two tables (pinned at

@@ -251,10 +251,10 @@
    "title": "Query tables with SQL",
    "group": "Summaries",
    "fingerprint": "1f5f673121c9",
-   "verdict": "pending",
-   "reviewed": null,
-   "reviewedBy": null,
-   "note": "Proposed 2026-12-10 in experiment 248's admission review: what the step does and the language it is written in, so a reader who knows SQL finds it and one who does not knows what it asks for. Awaiting the practitioner's review."
+   "verdict": "accepted",
+   "reviewed": "2026-12-11",
+   "reviewedBy": "practitioner",
+   "note": "Proposed 2026-12-10 in experiment 248's admission review: what the step does and the language it is written in, so a reader who knows SQL finds it and one who does not knows what it asks for. Accepted 2026-12-11: \"Query tables with SQL is OK\"."
   },
   {
    "nodeType": "raster_input",

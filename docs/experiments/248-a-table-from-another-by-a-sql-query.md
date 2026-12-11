@@ -298,8 +298,8 @@ the practitioner to change.
 
 ## The SQL step, built 2026-12-10
 
-**Query tables with SQL 0.1.0**, as the review above describes it, under its proposed name, which awaits the
-practitioner's review. One table or more in, on `records`, `records_2` and on, as many as **How many tables it reads**
+**Query tables with SQL 0.1.0**, as the review above describes it, under its proposed name, accepted by the
+practitioner 2026-12-11 (*"Query tables with SQL is OK"*). One table or more in, on `records`, `records_2` and on, as many as **How many tables it reads**
 sets; each named in the query by its step's label. Each is loaded into a fresh SQLite database as its file view, one
 row per record with the file's columns. The query must start with `SELECT` or `WITH`; only its first statement is run,
 anything after it but comments is refused, and a query that changed a row (SQLite's `total_changes()`) is refused
