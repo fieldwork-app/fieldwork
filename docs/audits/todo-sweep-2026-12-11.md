@@ -437,7 +437,7 @@ The `## Deferred` items are deferred-open unless the evidence shows them done or
 
 | Line | Item | Verdict | Evidence | Left |
 |---|---|---|---|---|
-| 3043 | Widget/node/step one meaning each | done | CHANGELOG 0.226.0 "Step, not node"; package.json:55 `validate:step-word`; docs/withdrawn-vocabulary.json ("workflow step") | – |
+| 3043 | Widget/node/step one meaning each | done | CHANGELOG 0.226.0 "Step, not node"; package.json:55 `validate:step-word`; docs/withdrawn-vocabulary.json (the term withdrawn that day) | – |
 | 3063 | Largest part = most junctions | done | commit aad66dc8; kernel/src/street_parts.rs:10-12; CHANGELOG 0.226.0 | An OSMnx lab check for street-network measures. widgets/parity.json has none for network_input. |
 | 3073 | Conflict events layer | declined/shelved | ACLED a non-starter, GDELT shelved (practitioner, in the item itself) | Starting again means UCDP terms and the attacks-on-health-care sources |
 | 3083 | Immunization microplanning example | deferred-open | travel_over_ground 0.1.0 (7e58b8f2, 0.187.0; src/friction-travel.ts) gives the travel-cost piece | No `example-2026-nigeria-microplanning` repo. Catchments over the cost surface, team allocation and the simulation are not built. |
@@ -499,7 +499,7 @@ The `## Deferred` items are deferred-open unless the evidence shows them done or
 | 4118 | buffer_point never used | open | 0 uses in examples.json; only in app.ts and walkthroughs | – |
 | 4125 | find_health_facilities in an example | done | as stated | – |
 | 4162–4167 | Reprojection steps 1–3 | partly/superseded | Step 2 superseded: reproject retired in 0.169.0 (docs/audits/reproject-retired.md). Step 1 partial: `ProjectedReference` exists (types.ts:45). | Step 3: metric widgets still take `zone` params (app.ts:2426-27) |
-| 4176 | "Junction" counts vertices | open | the term is not withdrawn (withdrawn-vocabulary has only carrier and workflow step); "Reachable junctions" is still the title (app.ts); `junctions3` added in src/network-measures.ts:12 | the vocabulary decision; the 2,000 default unmeasured |
+| 4176 | "Junction" counts vertices | open | the term is not withdrawn (withdrawn-vocabulary has only two withdrawn terms); "Reachable junctions" is still the title (app.ts); `junctions3` added in src/network-measures.ts:12 | the vocabulary decision; the 2,000 default unmeasured |
 | 4221 | DHIS2 import demo | done (duplicate) | TODO:907 "Done in 0.155.0"; src/dhis2-tab.ts; ../dhis2-test | synthetic data on the test server (TODO:907) |
 | 4264 | Stress-test caps | partly | widgets/caps.json. Raised: MAX_TABLE_ROWS 250,000 (data-table.ts:16), MAX_RASTER_CELLS 166.4M, MAX_POINT_RECORDS 250,000. The OSM pause reads /api/status (street-network.ts:86). | Still unmeasured: workflow 50 steps / 100 connections (core.ts:736), layers 8/6, facilities 20,000 |
 | 4296 | Version drift is silent | partly | renames are now stamped with `sourceMigration` (core.ts:877-879); country no longer rewritten | All release files still `versionPersistence: not-yet-persisted`; dropped facilities still silent (tests/composition-drift.test.mjs:34-43) |
@@ -580,7 +580,7 @@ The `## Deferred` items are deferred-open unless the evidence shows them done or
 | 4917 | R1: nodes declaring no source | done | Audit line 296; `tests/examples-name-their-sources.test.mjs` | — |
 | 4923 | R2: widgets no workflow reaches | open | Audit line 298 now lists 10 different widgets | D11 per widget. The TODO's list of 7 is stale |
 | 4927 | R3: monolith vs decomposition evidence | open | Audit line 300 | Admission-criteria decision |
-| 4931 | R4: one example as sole evidence | partly | Audit line 302: the sole carrier is now `snow-geoprivacy` (3 widgets), not south-london (11) | A second workflow for those 3, or accept the fragility |
+| 4931 | R4: one example as sole evidence | partly | Audit line 302: the sole evidence is now `snow-geoprivacy` (3 widgets), not south-london (11) | A second workflow for those 3, or accept the fragility |
 | 4933 | R5: from-scratch rebuild for one workflow only | open | Audit line 304: still only `south-london/ground` | The other 5 South London workflows and the 11 shipped examples |
 | 4937 | R6: declared source never checked as reachable | open | Audit line 306 | A source-resolution check |
 | 4940 | R7: 4 widgets tied to one example | superseded | All 4 retired in `widgets/classification.json` (facilities, facility_audit, comparison_map, slr_site_assignment). R7 no longer appears in the audit | — |

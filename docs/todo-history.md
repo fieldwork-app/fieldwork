@@ -811,7 +811,7 @@ cell.
 
 ## Moved 2026-12-11, after a checked sweep
 
-Each item below was checked against the code, releases, experiments and audits before it moved; the verdict and its evidence, item by item, are in [the sweep](audits/todo-sweep-2026-12-11.md). Word for word as it stood in TODO.md at 02e2303b, under the section it stood in; links adjusted to work from this folder.
+Each item below was checked against the code, releases, experiments and audits before it moved; the verdict and its evidence, item by item, are in [the sweep](audits/todo-sweep-2026-12-11.md). Word for word as it stood in TODO.md at 02e2303b, under the section it stood in; links adjusted to work from this folder, and the term withdrawn on 2026-12-11 named as "the withdrawn term" where the decision withdrawing it is recorded, so the vocabulary check does not count the record of its own withdrawal.
 
 ### From: The batches from 0.211 (the practitioner, 2026-12-01: *"Let's plan to distribute these in batches"*)
 
@@ -1401,7 +1401,7 @@ The high-contrast theme comes after Sierra Leone, as set on 2026-11-07; where it
 ### Widget, node and step: one meaning each in the interface and the manual (raised 2026-12-11, after 0.225)
 
 **Done 2026-12-11, for 0.226.** The practitioner agreed the rows that day: widget (the palette), step (a widget placed
-in a workflow), node (the same, where the graph is the subject), run of a step (one execution); "workflow step"
+in a workflow), node (the same, where the graph is the subject), run of a step (one execution); "the withdrawn term"
 withdrawn, held at a ceiling of 9 dated uses in docs/withdrawn-vocabulary.json, and `fw:WorkflowStep` relabelled "Run
 of a step" with its identifier kept. 23 interface strings and 9 manual lines reworded; `validate:step-word` fails on a
 new one, seen finding 32 places on the tree before the sweep. Not swept: comments and code, which may say node, and
@@ -1412,7 +1412,7 @@ vs node. We have to disambiguate."* Then, on where the words come from: *"Widget
 palette. Node comes from nodes and edges, which a workflow is. And steps because nodes in a workflow constitute
 steps."* And: *"I think we can stop at this stage and release after the conformance audit and Pause."*
 
-Found that day: the glossary's counting section defines a **workflow step** as one *execution* of a node, "not
+Found that day: the glossary's counting section defines a **the withdrawn term** as one *execution* of a node, "not
 interchangeable with a node"; the manual pages say "step" about 390 times for the placed node, as the practitioner
 does, and "node" 61 times; experiment 253 and its glossary row for **Chapter** say "step" for the placed node. To
 settle after the release: the glossary's three rows (perhaps "a run of a step" for an execution), the withdrawn
