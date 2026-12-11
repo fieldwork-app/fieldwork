@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../src/normal-tail.ts"],
+  "sourcesContent": ["/** The upper tail of the standard normal, P(Z > x), through the complementary error function. Shared by Regression's\n *  Wald p-values and Spatial autocorrelation's z by formula. */\nexport function normalUpper(x:number):number{\n  // erfc by Numerical Recipes' Chebyshev fit, relative error below 1.2e-7.\n  const t=1/(1+0.5*x/Math.SQRT2);\n  const y=t*Math.exp(-(x*x/2)-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807\n    +t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));\n  return y/2;\n}\n"],
+  "mappings": "AAEO,SAASA,EAAYC,EAAgB,CAE1C,IAAMC,EAAE,GAAG,EAAE,GAAID,EAAE,KAAK,OAGxB,OAFQC,EAAE,KAAK,IAAI,EAAED,EAAEA,EAAE,GAAG,WAAWC,GAAG,WAAWA,GAAG,UAAWA,GAAG,UAAWA,GAAG,WAAYA,GAAG,UAChGA,GAAG,YAAYA,GAAG,WAAWA,GAAG,WAAYA,EAAE,iBAAkB,EAC1D,CACX",
+  "names": ["normalUpper", "x", "t"]
+}
