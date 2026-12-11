@@ -50,3 +50,18 @@ test('a colour under hillshade is multiplied by the shade; hillshade alone is gr
   assert.deepEqual(shadeColour(undefined,90,'hillshade'),[90,90,90]);
   assert.equal(shadeColour([200,100,50],0,'under'),undefined);
 });
+
+import {STEP_RUNNERS} from '../build/step-runners.js';
+// PR #42 review: a raster drawn as hillshade alone has no colours, yet the map's facts said it was drawn in quantile classes.
+test('a raster drawn as hillshade alone is not said to be drawn in classes; under colours, both are said', async()=>{
+  const raster={...grid(6,6,(c,r)=>100+c+r),boundary:{type:'Polygon',coordinates:[[[30,-0.006],[30.006,-0.006],[30.006,0],[30,0],[30,-0.006]]]}};
+  const drawnAs=async relief=>{const node={id:'map',type:'map_output',x:0,y:0,params:{label:'Map',rasterShading:{relief}}};
+    const ctx={inputs:{raster},node,receipts:[],runId:'r',values:new Map(),pointInputs:()=>({layers:[]}),
+      workflow:{nodes:[{id:'g',type:'raster_input',params:{label:'Heights'}},node],edges:[{id:'e',from:'g',to:'map',port:'raster'}]}};
+    await STEP_RUNNERS.map_output(ctx);
+    return ctx.receipts[0].facts.split('\n').filter(l=>l.includes('fw:drawnAs')).join('\n');};
+  const alone=await drawnAs('hillshade');
+  assert.match(alone,/hillshade, lit from/);
+  assert.doesNotMatch(alone,/classes|equal steps/);
+  assert.match(await drawnAs('under'),/classes|equal steps/);
+});

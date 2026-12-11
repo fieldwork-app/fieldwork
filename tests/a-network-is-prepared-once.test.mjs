@@ -40,3 +40,14 @@ test('a second run over the same network neither checks nor prepares it again',a
   await executeWorkflow(validateWorkflow(edited),ready);
   assert.equal(networkWork.checked,2);
 });
+
+// PR #42 review: work kept for the one network last asked about by key was lost each time a run turned to another of
+// its networks, as the DRC example's three street sources do, so one run did the same work again.
+test('within one run, two networks asked about in turn are each worked once',async()=>{
+  const {keptByNetwork,knowNetworkKey}=await import('../build/network-measures.js');
+  const a={nodes:[],edges:[]},b={nodes:[],edges:[]};
+  knowNetworkKey(a,'key-a');knowNetworkKey(b,'key-b');
+  let made=0;
+  for(const n of [a,b,a,b])keptByNetwork('slot',n,()=>++made);
+  assert.equal(made,2);
+});

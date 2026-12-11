@@ -242,7 +242,9 @@ export function appraisedTable(node:WorkflowNode<'appraise_works'>,input:DataTab
   const added=[...APPRAISAL_COLUMNS,...(classed?CLASS_COLUMNS:[])] as string[];
   const table:DataTable={...input,keys:[...input.keys.filter(k=>!added.includes(k)),...added],
     rows,rowCount:rows.length,missingValueCount:rows.filter(r=>r.value===null).length,record:{one:'work',many:'works'},
-    ...(input.literature?{literature:{...input.literature,decisions,...(classed?{classifications,classes:known}:{})}}:{}),
+    // THE DECISIONS TRAVEL WITH ANY TABLE OF WORKS, not only Find literature's (PR #42 review): the flow counts every work
+    // appraised, before Give the included works only takes the rest away.
+    literature:{works:[],...input.literature,decisions,appraised:keys,...(classed?{classifications,classes:known}:{})},
     columns:{...input.columns,
       standing:{label:'Standing',origin:'practitioner',confirmed:false,description:'Where the work stands: not screened, excluded at a stage, awaiting its full text, its full text not retrieved, or included.'},
       title_abstract:{label:'Title and abstract',origin:'practitioner',confirmed:false,description:'The decision in force on its title and abstract.'},

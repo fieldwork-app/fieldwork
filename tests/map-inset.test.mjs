@@ -191,3 +191,17 @@ test('an inset centred on the study area: its centroid at the middle, the whole 
   const two={type:'MultiPolygon',coordinates:[[[[0,0],[1,0],[1,1],[0,1],[0,0]]],[[[10,0],[13,0],[13,1],[10,1],[10,0]]]]};
   assert.ok(Math.abs(inset.areaCentroid(two)[0]-(0.5*1+11.5*3)/4)<1e-9);
 });
+// PR #42 review: parts wound opposite ways cancelled, and a hole wound as its outer ring added area.
+test('the centroid holds whichever way a source wound its rings, and a hole is taken out',()=>{
+  const ccw=[[0,0],[1,0],[1,1],[0,1],[0,0]],cw=[[10,0],[10,1],[13,1],[13,0],[10,0]];
+  const [x,y]=inset.areaCentroid({type:'MultiPolygon',coordinates:[[ccw],[cw]]});
+  assert.ok(Math.abs(x-(0.5*1+11.5*3)/4)<1e-9&&Math.abs(y-0.5)<1e-9,`centroid ${x},${y}`);
+  // A 4 by 4 square with its left-hand half taken out as a hole wound the same way: what is left centres near x 3.
+  const outer=[[0,0],[4,0],[4,4],[0,4],[0,0]],hole=[[0.0001,0.0001],[2,0.0001],[2,3.9999],[0.0001,3.9999],[0.0001,0.0001]];
+  const [hx]=inset.areaCentroid({type:'Polygon',coordinates:[outer,hole]});
+  assert.ok(Math.abs(hx-3)<1e-3,`with its hole out, centroid at ${hx}`);
+  // Far from the origin, a small area keeps its precision.
+  const far=[[179.5,-89.5],[179.5001,-89.5],[179.5001,-89.4999],[179.5,-89.4999],[179.5,-89.5]];
+  const [fx,fy]=inset.areaCentroid({type:'Polygon',coordinates:[far]});
+  assert.ok(Math.abs(fx-179.50005)<1e-9&&Math.abs(fy+89.49995)<1e-9,`${fx},${fy}`);
+});

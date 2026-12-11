@@ -64,6 +64,10 @@ its edge with its value. z is how far Moran's I is from the shuffles' mean, in t
 a normal approximation of the shuffles; the p beside it is counted from the shuffles themselves. In the Brazil
 example, dengue per person is at z 5.58.
 
+**Fixed (PR #42 review, 2026-12-11):** Under the map, a z not computed, or a run with no shuffles, is said as not
+computed, not as "not distinguishable from chance". A z of -1.96 and of 1.96 now fall in bands of the same strength, as
+do ±1.65 and ±2.58.
+
 ### 2026-12-09 · No finding drawn pale grey (0.2.0)
 
 On the Brazil example's map of dengue per person, most of the state was "not distinguishable from chance", and it was

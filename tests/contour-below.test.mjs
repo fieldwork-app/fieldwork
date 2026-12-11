@@ -114,3 +114,22 @@ test('blues are among the colours a value may be shaded in',async()=>{
   assert.deepEqual(SEQUENTIAL_RAMPS.Blues,['#eff3ff','#bdd7e7','#6baed6','#3182bd','#08519c']);
   assert.ok(isSequentialRamp('Blues'));
 });
+
+// PR #42 review: rings wound as RFC 7946 asks, the outer ring anticlockwise and a hole clockwise.
+const signed=ring=>{let a=0;for(let i=1;i<ring.length;i++)a+=ring[i-1][0]*ring[i][1]-ring[i][0]*ring[i-1][1];return a/2;};
+test('every outer ring is anticlockwise and every hole clockwise',()=>{
+  const ring=[[0,0,0,0,0,0,0],[0,10,10,10,10,10,0],[0,10,10,10,10,10,0],[0,10,10,0,10,10,0],[0,10,10,10,10,10,0],[0,10,10,10,10,10,0],[0,0,0,0,0,0,0]];
+  for(const g of [grid(ring),grid([[10,10,10],[10,0,10],[10,10,10]]),grid([[0,0,0],[0,0,0],[0,0,0]])])
+    for(const poly of areaBelow(g,5).coordinates)poly.forEach((r,i)=>assert.ok(i===0?signed(r)>0:signed(r)<0,`ring ${i} wound ${signed(r)}`));
+});
+
+import {bandsBelow} from '../build/contour-lines.js';
+// PR #42 review: a step of 0 or less looped for ever; a step finer than a millionth gave bands of one depth.
+test('bands below a level: a step that is not a number above 0 gives the level alone; a fine step keeps its depths apart',()=>{
+  for(const step of [0,-1,NaN,Infinity])assert.deepEqual(bandsBelow(10,step,0),[{below:10,depth:0}],`step ${step}`);
+  assert.deepEqual(bandsBelow(10,1,NaN),[{below:10,depth:0}]);
+  assert.deepEqual(bandsBelow(NaN,1,0),[]);
+  const fine=bandsBelow(1,1e-7,1-3.5e-7);
+  assert.deepEqual(fine.map(b=>b.depth),[0,1e-7,2e-7,3e-7]);
+  assert.deepEqual(bandsBelow(1,0.1,0.65).map(b=>b.below),[1,0.9,0.8,0.7]);
+});

@@ -7,6 +7,9 @@ import {inspectRaster,readRasterWindow,rasterWindow,clipRaster,rasterOverhang,ov
 import {SAVED_WINDOW_CELLS,SAVED_WINDOW_BYTES} from './raster-limits.js';
 import {verifiedProjectFile} from './evidence-storage.js';
 import {geometryWKT,CRS84,geometryByReference} from './study-area.js';
+/** THE LEVEL CLIP RASTER KEPT THE CELLS BELOW, read back from its facts as the number written there, without the full
+ *  stop that ends the sentence (PR #42 review: the Inspector said "6 cells below 15. kept"). */
+export const belowLevelOf=(facts:string):string|undefined=>/fw:belowLevel (-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)/i.exec(facts)?.[1];
 export function validateRasterAsset(asset:RasterAsset):void{
   validateRasterProvenance(asset?.provenance);const m=asset?.metadata;
   if(!asset||asset.mediaType!=='image/tiff'||!/^[a-f0-9]{64}$/.test(asset.sha256)||!Number.isSafeInteger(asset.bytes)||asset.bytes<8||asset.bytes>SAVED_WINDOW_BYTES||typeof asset.filename!=='string'||asset.filename.length>200||!m||!Number.isSafeInteger(m.width)||!Number.isSafeInteger(m.height)||m.width<1||m.height<1||m.width*m.height>SAVED_WINDOW_CELLS||m.crs!=='EPSG:4326'||m.rasterType!=='PixelIsArea'||!Array.isArray(m.origin)||m.origin.length!==2||!m.origin.every(Number.isFinite)||!Array.isArray(m.resolution)||m.resolution.length!==2||!(m.resolution[0]>0&&m.resolution[1]<0)||!Array.isArray(m.bounds)||m.bounds.length!==4||!m.bounds.every(Number.isFinite)||!asset.source||typeof asset.source.filename!=='string'||!Number.isSafeInteger(asset.source.bytes)||!Array.isArray(asset.window)||asset.window.length!==4||!asset.window.every(Number.isSafeInteger)||JSON.stringify(asset).length>200000)throw new Error('Invalid retained raster asset or metadata.');

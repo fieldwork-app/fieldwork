@@ -329,7 +329,7 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
     if(draft.figure==='flow'){
       if(!arrivedTable){host.innerHTML='<p class="muted">Run the workflow once to see the flow.</p>';return;}
       const {flowOf,flowSvg}=await import('./prisma-flow.js');
-      try{host.innerHTML=flowSvg(flowOf(arrivedTable),esc,draft.chartTitle||'');}
+      try{host.innerHTML=flowSvg(flowOf(arrivedTable),esc,draft.chartTitle||'',draft.sourceNote||'');}
       catch(e){host.innerHTML=`<p class="notice">${esc(errorMessage(e))}</p>`;}
       return;
     }

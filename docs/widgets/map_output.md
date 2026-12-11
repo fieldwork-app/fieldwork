@@ -396,6 +396,10 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 the legs, the one that says how each was travelled, an icon for each, and a table of the legs by name with **Reverse**.
 It was a separate Configure… in the story map itself.
 
+**Fixed (PR #42 review, 2026-12-11):** Centre the inset on the study area finds the centre of an area whose parts a
+source wound opposite ways, or whose hole is wound as its outer ring. A raster drawn as hillshade alone is no longer
+said, in the step's facts, to be drawn in classes.
+
 ### 2026-12-10 · Blues for a polygon layer's value (0.62.0)
 
 **Added:** blues in **Configure… → Polygons → Colours for a value**, for water and depth. Left at the first choice, a

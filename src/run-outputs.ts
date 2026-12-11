@@ -372,7 +372,8 @@ async function drawMap(ctx:StepContext<'map_output'>):Promise<unknown>{
     }
     const shown=decisionPresentation(node,{kind:'raster-map',raster:inputs.raster,boundary:inputs.raster.boundary,rows:[],centers:[]},source,runId);
     value={...shown.value,rasterScale,...(rasterRelief?{rasterRelief}:{})} as unknown as DisplayValue;
-    shown.receipt.facts+=reliefFact(`<urn:fieldwork:run:${runId}:map:${node.id}>`)+`<urn:fieldwork:run:${runId}:map:${node.id}> fw:drawnAs ${JSON.stringify(`${rasterScale.mode==='density'?`${rasterScale.label} of each cell's area on the sphere`:`${rasterScale.label}, as each cell holds it`}, in ${rasterScale.breaks.length+1} ${rasterScale.classes==='equal'?'equal steps':'quantile classes'}`)}^^<http://www.w3.org/2001/XMLSchema#string>.\n`;
+    // HILLSHADE ALONE draws no colours, so no classes are said (PR #42 review).
+    shown.receipt.facts+=reliefFact(`<urn:fieldwork:run:${runId}:map:${node.id}>`)+(reliefChosen==='hillshade'?'':`<urn:fieldwork:run:${runId}:map:${node.id}> fw:drawnAs ${JSON.stringify(`${rasterScale.mode==='density'?`${rasterScale.label} of each cell's area on the sphere`:`${rasterScale.label}, as each cell holds it`}, in ${rasterScale.breaks.length+1} ${rasterScale.classes==='equal'?'equal steps':'quantile classes'}`)}^^<http://www.w3.org/2001/XMLSchema#string>.\n`);
     shown.receipt.input=shown.receipt.facts;receipts.push(shown.receipt);return value;}// A MAP OF POINTS NEEDS SOMETHING TO PUT THEM ON. The relation every row carries -- inside,
     // on the boundary, outside -- is a relation TO the study area, so without one there is no
     // map to draw and `mapOutput` read `boundary` off nothing: "Cannot read properties of

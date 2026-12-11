@@ -340,6 +340,10 @@ it.
 **Draw** offers *PRISMA 2020 flow diagram* for a table with the columns route, stage, box and reason, as
 **Appraisal summaries** gives for **The PRISMA 2020 flow**.
 
+**Fixed (PR #42 review, 2026-12-11):** The PRISMA 2020 flow diagram draws its source or method note under it, where
+Configure… had offered it and it was never drawn; a flow table with no route draws a whole diagram; with four sources
+searched, the arrow to the duplicates box meets it.
+
 ### 2026-12-09 · Pyramids side by side, and a percent scale (0.31.0)
 
 A population pyramid can be drawn once per value of a further column, side by side on the same bands and scale, and on

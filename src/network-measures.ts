@@ -40,7 +40,9 @@ export function keptByNetwork<T>(slot:string,network:Network,make:()=>T):T{
   if(key&&lastKey?.key===key&&lastKey.slots.has(slot))return lastKey.slots.get(slot) as T;
   const made=make();
   if(key){if(lastKey?.key!==key)lastKey={key,slots:new Map()};lastKey.slots.set(slot,made);}
-  else{let m=objectKept.get(network);if(!m)objectKept.set(network,m=new Map());m.set(slot,made);}
+  // KEPT PER OBJECT TOO, keyed or not (PR #42 review): a run that turns from one network to another and back, as the DRC
+  // example's three street sources do, finds its work on the object it still holds. Weakly held, it goes with the run.
+  let m=objectKept.get(network);if(!m)objectKept.set(network,m=new Map());m.set(slot,made);
   return made;
 }
 let lastKey:{key:string;slots:Map<string,unknown>}|null=null;

@@ -114,7 +114,7 @@ export function areaBelow(grid:ContourGrid,level:number):{type:'MultiPolygon';co
   for(let r=0;r<grid.height;r++)for(let c=0;c<grid.width;c++){const v=grid.values[r*grid.width+c]!;values[(r+1)*W+c+1]=Number.isFinite(v)?v:Infinity;}
   const padded={width:W,height:H,origin:[grid.origin[0]-grid.resolution[0],grid.origin[1]-grid.resolution[1]] as const,resolution:grid.resolution,values};
   const {lines,at,snapped}=traceKeys(padded,level,true);
-  type Ring={points:[number,number][];probe:[number,number];box:[number,number,number,number];area:number};
+  type Ring={points:[number,number][];probe:[number,number];box:[number,number,number,number];area:number;signed:number};
   const rings:Ring[]=[];
   for(const keys of lines){
     // Snapped crossings repeat a centre: kept once.
@@ -127,7 +127,7 @@ export function areaBelow(grid:ContourGrid,level:number):{type:'MultiPolygon';co
     if(area===0)continue;
     // THE PROBE is a crossing on an edge between two values, which no other ring of this level passes through.
     const own=keys.find(k=>!snapped(k));
-    rings.push({points,probe:own!==undefined?at(own):points[0]!,box,area:Math.abs(area)/2});
+    rings.push({points,probe:own!==undefined?at(own):points[0]!,box,area:Math.abs(area)/2,signed:area});
   }
   const inside=(p:[number,number],ring:Ring)=>{
     if(p[0]<ring.box[0]||p[0]>ring.box[2]||p[1]<ring.box[1]||p[1]>ring.box[3])return false;
@@ -141,18 +141,25 @@ export function areaBelow(grid:ContourGrid,level:number):{type:'MultiPolygon';co
   rings.forEach((ring,i)=>rings.forEach((other,j)=>{
     if(i===j||other.area<=ring.area||!inside(ring.probe,other))return;
     depth[i]!++;if(parent[i]===-1||other.area<rings[parent[i]!]!.area)parent[i]=j;}));
+  // WOUND AS RFC 7946 ASKS (PR #42 review): an outer ring anticlockwise, a hole clockwise.
+  const wound=(ring:Ring,outer:boolean)=>(ring.signed>0)===outer?ring.points:ring.points.slice().reverse();
   const polygons=new Map<number,[number,number][][]>();
-  rings.forEach((ring,i)=>{if(depth[i]!%2===0)polygons.set(i,[ring.points]);});
-  rings.forEach((ring,i)=>{if(depth[i]!%2===1)polygons.get(parent[i]!)?.push(ring.points);});
+  rings.forEach((ring,i)=>{if(depth[i]!%2===0)polygons.set(i,[wound(ring,true)]);});
+  rings.forEach((ring,i)=>{if(depth[i]!%2===1)polygons.get(parent[i]!)?.push(wound(ring,false));});
   return {type:'MultiPolygon',coordinates:[...polygons.values()]};
 }
 
 /** THE BANDS BELOW A LEVEL (2026-12-10): the level, a step below it, two steps, and so on while any ground is lower,
- *  the lowest value held. Each is the level less a whole number of steps, rounded to a millionth so 0.1 steps add up. */
+ *  the lowest value held. Each is the level less a whole number of steps, rounded to the step's own decimals, and to a
+ *  millionth at least, so 0.1 steps add up and a finer step keeps its bands apart (PR #42 review). A step that is not a
+ *  number above 0, or no lowest value, gives the level alone: never a loop without end. */
 export function bandsBelow(level:number,step:number,lowest:number):{below:number;depth:number}[]{
+  if(!Number.isFinite(level))return [];
+  if(!(step>0)||!Number.isFinite(step)||!Number.isFinite(lowest))return [{below:level,depth:0}];
+  const decimals=Math.min(15,Math.max(6,-Math.floor(Math.log10(step))+3));
   const out:{below:number;depth:number}[]=[];
   for(let k=0;;k++){
-    const depth=Number((k*step).toFixed(6)),below=Number((level-k*step).toFixed(6));
+    const depth=k?Number((k*step).toFixed(decimals)):0,below=k?Number((level-k*step).toFixed(decimals)):level;
     if(k>0&&!(below>lowest))break;
     out.push({below,depth});
   }

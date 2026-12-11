@@ -80,6 +80,10 @@ duplicate not caught by DOI. A full text you could not get is not one of them: i
 The dialog shows each stage and how many left it, in PRISMA 2020's words, including reports sought and not retrieved.
 For the diagram, use **Appraisal summaries** and **Chart**.
 
+**Fixed (PR #42 review, 2026-12-11):** The decisions travel with any table of works, not only one from Find literature,
+so Appraisal summaries' flow counts them; and it counts every work appraised, not only those Give the included works
+only passes on.
+
 ### 2026-12-05 · Tables and figures in the full text (0.6.0)
 
 A paper's tables and figures are read with its text, each a part of its own, its caption and notes paragraphs a

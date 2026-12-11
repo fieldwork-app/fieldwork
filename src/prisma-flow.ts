@@ -114,7 +114,7 @@ export function flowOf(t:DataTable|null|undefined):Flow{
 /** THE DIAGRAM, as SVG, every style written on it so a download or a write-up draws it the same. Text at 15 px, titles 17:
  *  the practitioner reads at 14 and over. Each route is a column of boxes with the ones leaving it to its right; stages are
  *  bands down the left; the routes meet at the reports included. */
-export function flowSvg(f:Flow,esc:(s:string)=>string,title=''):string{
+export function flowSvg(f:Flow,esc:(s:string)=>string,title='',note=''):string{
   const font=15,line=21,pad=10,boxW=360,sideW=330,gap=36,band=34,left=16+band+12;
   const n=(x:number)=>`(n = ${x.toLocaleString('en')})`;
   const wrap=(s:string,width:number)=>{const max=Math.floor((width-2*pad)/(font*0.52));const out:string[]=[];let cur='';
@@ -146,7 +146,7 @@ export function flowSvg(f:Flow,esc:(s:string)=>string,title=''):string{
       side:[`Reports excluded ${n(b('Reports excluded')??0)}`,...r.excludedFor.map(([why,v])=>`${why} ${n(v)}`)]});
     return steps;};
   const all=f.routes.map(stepsOf);
-  const heights=[0,1,2,3].map(i=>Math.max(...all.map(s=>{const st=s[i];if(!st)return 0;
+  const heights=[0,1,2,3].map(i=>Math.max(0,...all.map(s=>{const st=s[i];if(!st)return 0;
     return Math.max(st.main.length?box(0,0,boxW,st.main).h:0,st.side?box(0,0,sideW,st.side).h:0);})));
   // A BAND HOLDS ITS WORD UPRIGHT, so Identification's row is at least as tall as the word is long; Screening spans three.
   const upright=(word:string)=>word.length*font*0.62+16;
@@ -159,7 +159,8 @@ export function flowSvg(f:Flow,esc:(s:string)=>string,title=''):string{
     all[ri].forEach((st,i)=>{if(!st.main.length)return;
       const m=box(x0,rowY[i],boxW,st.main);draw(m);
       if(above)arrow(x0+boxW/2,above.y+above.h,x0+boxW/2,m.y-2);
-      if(st.side){const s=box(x0+boxW+gap,rowY[i],sideW,st.side);draw(s);arrow(x0+boxW,m.y+m.h/2,s.x-2,m.y+m.h/2);}
+      // THE ARROW MEETS BOTH BOXES (PR #42 review): at the middle of the shorter, which both span, as each starts at the row's top.
+      if(st.side){const s=box(x0+boxW+gap,rowY[i],sideW,st.side);draw(s);const ay=m.y+Math.min(m.h,s.h)/2;arrow(x0+boxW,ay,s.x-2,ay);}
       above=m;});
     if(above)bottom.push({x:x0+boxW/2,y:above.y+above.h});});
   const incY=y;
@@ -167,7 +168,12 @@ export function flowSvg(f:Flow,esc:(s:string)=>string,title=''):string{
   bottom.forEach((b,i)=>i===0?arrow(b.x,b.y,b.x,inc.y-2):arrow(b.x,b.y,inc.x+inc.w+2,inc.y+inc.h/2,[b.x,inc.y+inc.h/2]));
   // THE INCLUDED BAND holds its word upright, so it is at least as tall as the word is long.
   const incBand=Math.max(inc.h,upright('Included'));
-  const height=inc.y+incBand+16;
+  // THE SOURCE OR METHOD NOTE, under the diagram, wrapped to its width (PR #42 review: the dialog offered it, and it
+  // was never drawn).
+  const noteLines=note.trim()?wrap(note.trim(),left+f.routes.length*routeW-gap-16):[];
+  const noteY=inc.y+incBand+16;
+  noteLines.forEach((l,i)=>parts.push(`<text x="16" y="${noteY+font+i*line}" font-size="${font}" fill="#3a3a3a" font-family="system-ui, sans-serif">${esc(l)}</text>`));
+  const height=noteY+(noteLines.length?noteLines.length*line+8:0);
   // THE STAGES, bands down the left, each beside the rows it holds.
   const stageBand=(name:string,y1:number,y2:number)=>{if(y2<=y1)return;const cx=16+band/2,cy=(y1+y2)/2;
     parts.unshift(`<rect x="16" y="${y1}" width="${band}" height="${y2-y1}" rx="4" fill="#dbe7f3" stroke="#3b3b3b" stroke-width="1"/>`
@@ -176,7 +182,8 @@ export function flowSvg(f:Flow,esc:(s:string)=>string,title=''):string{
   const lastScreen=heights.reduce((at,h,i)=>h?i:at,1);
   stageBand('Screening',rowY[1],rowY[lastScreen]+heights[lastScreen]);
   stageBand('Included',inc.y,inc.y+incBand);
-  const width=left+f.routes.length*routeW-gap+16;
+  // At least as wide as the included box, which a flow with no route still draws (PR #42 review).
+  const width=Math.max(left+boxW+16,left+f.routes.length*routeW-gap+16);
   const said=`PRISMA 2020 flow diagram: ${f.routes.map(r=>`${r.name}, ${r.identified.reduce((s,[,v])=>s+v,0).toLocaleString('en')} records identified`).join('; ')}; `
     +`${f.included.toLocaleString('en')} ${f.included===1?'report':'reports'} of included studies.`;
   return `<svg class="prisma-flow" viewBox="0 0 ${width} ${height}" width="${width}" role="img" aria-label="${esc(said)}" xmlns="http://www.w3.org/2000/svg">`

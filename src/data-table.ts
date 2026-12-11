@@ -59,7 +59,9 @@ export interface DataTable {
   literature?:{works:import('./literature-search.js').Work[];decisions?:import('./appraise-works.js').Decision[];
     classifications?:import('./appraise-works.js').Classification[];classes?:import('./appraise-works.js').ClassDef[];
     /** What the search found, for PRISMA 2020's identification boxes (0.225). */
-    identification?:import('./prisma-flow.js').Identification};
+    identification?:import('./prisma-flow.js').Identification;
+    /** Every work Appraise works appraised, before Give the included works only (PR #42 review): the flow's records. */
+    appraised?:string[]};
   /** The columns a person declared identify a row. Checked for uniqueness. Absent: all of `keys`. */
   primaryKey?:string[];
   /** Columns that group or link rows and may repeat. */

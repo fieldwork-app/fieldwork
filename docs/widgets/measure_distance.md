@@ -89,6 +89,9 @@ hospital across the border to Bunia's.
 table names them: `point_pair`, `point_by`. A Map's line layer and a story map can then order the lines and say what
 each one is. The line's own name, `point_id`, `nearest_id` and distance are kept as they were.
 
+**Fixed (PR #42 review, 2026-12-11):** Within one run, work on a street network is kept while the run turns to another
+network and back, as the DRC example's three street sources do; it was done again each time.
+
 ### 2026-12-05 · Each point to the candidate it names (0.11.0)
 
 **Which candidate** in **Configure…**: the nearest, or the one each point names, a column of the points matched to a

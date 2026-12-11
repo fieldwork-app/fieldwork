@@ -242,20 +242,24 @@ export async function runClipRaster(ctx:StepContext<'clip_raster'>):Promise<unkn
     +'would be as large. Connect it to Sample a raster instead, which reads it over areas or at points.');
   const below=node.params.below;
   // THE LEVEL, FIRST (2026-12-10): read before any cell is touched, so a table that gives none stops the step at once.
+  // A CONNECTED TABLE IS READ whether or not Configure… was applied (PR #42 review), as the dialog's sentence says it is.
   let level:{value:number;column?:string;table?:string}|undefined;
-  if(below){
-    const levelEdge=workflow.edges.find(e=>e.to===node.id&&e.port==='levels');
-    const held=(inputs as unknown as {levels?:import('./data-table.js').DataTable}).levels;
+  const levelEdge=workflow.edges.find(e=>e.to===node.id&&e.port==='levels');
+  const held=(inputs as unknown as {levels?:import('./data-table.js').DataTable}).levels;
+  if(below||(levelEdge&&held)){
     if(levelEdge&&held){
       const {levelsFromColumn,levelColumnFor}=await import('./contour-levels.js');
-      const column=levelColumnFor(held,below.levelColumn);
+      const column=levelColumnFor(held,below?.levelColumn);
       const name=`“${workflow.nodes.find(n=>n.id===levelEdge.from)?.params.label||levelEdge.from}”`;
       if(!column)throw new Error(`Choose the column of ${name} that holds the level, in Clip raster’s Configure…`);
       const found=levelsFromColumn(held,column);
       if(!found.length)throw new Error(`“${column}” of ${name} holds no number, so there is no level to keep the cells below.`);
-      if(held.rows.length>1)throw new Error(`Clip raster keeps the cells below one level, and ${name} has ${held.rows.length} rows. Choose one with Select rows first.`);
+      // ITS RECORDS, as the file has them: one record of two columns of numbers is one row, not two (PR #42 review).
+      const {sqlRowsOf}=await import('./sql-equivalent.js');
+      const records=sqlRowsOf(held).rows.length;
+      if(records>1)throw new Error(`Clip raster keeps the cells below one level, and ${name} has ${records} rows. Choose one with Select rows first.`);
       level={value:found[0]!,column,table:name};
-    }else if(typeof below.level==='number'&&Number.isFinite(below.level))level={value:below.level};
+    }else if(typeof below?.level==='number'&&Number.isFinite(below.level))level={value:below.level};
     else throw new Error('Give the level to keep the cells below: type it in Configure…, or connect a table of levels.');
   }
   const clipped=clipRaster(inputs.raster,node.params.cutline?.geometry||inputs.area.boundary,node.params);

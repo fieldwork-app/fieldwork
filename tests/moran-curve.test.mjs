@@ -54,3 +54,16 @@ test('the layer Spatial autocorrelation hands on carries its I, z and p, and its
   const plain=figureFor('map',{outputs:[{nodeId:'map',label:'Map',view:'map',polygons:layer}],mapSvg:()=>'<svg></svg>'},esc);
   assert.doesNotMatch(plain,/moran-curve/);
 });
+
+// PR #42 review: a z not computed was said to be "not distinguishable from chance"; an infinite z fell to the middle; and
+// -1.96 and +1.96 fell in bands of different strength.
+test('a z not computed is said as not computed, never as chance; the bands are the same on both sides', () => {
+  assert.equal(moranBand(NaN),undefined);
+  const none=moranCurveSvg({i:.1,expected:-.011,z:NaN,p:NaN,shuffles:0},esc);
+  assert.doesNotMatch(none,/not distinguishable from chance on the curve/i);
+  assert.match(none,/z not computed/);
+  assert.match(none,/p not computed: no shuffles/);
+  assert.equal(moranBand(Infinity).said,'Clustered, p < 0.01');
+  assert.equal(moranBand(-Infinity).said,'Dispersed, p < 0.01');
+  for(const t of [1.65,1.96,2.58])assert.equal(moranBand(-t).said.replace('Dispersed','Clustered'),moranBand(t).said,`±${t}`);
+});

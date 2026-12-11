@@ -62,3 +62,31 @@ test('a key declared numeric is a column of levels; an identifier key is not',as
   assert.ok(columns.includes('level_m'),`level_m offered: ${columns}`);
   assert.ok(!columns.includes('site_id'),'the gauge’s identifier is not');
 });
+
+import {clipRaster} from '../build/raster.js';
+// PR #42 review: a clip of a clip below a level carried the first clip's level and counts as its own.
+test('a clip of a clip below a level does not carry the first one\'s level',async()=>{
+  const first=await runClipRaster(ctx(node({below:{level:15}})));
+  assert.ok(first.below);
+  assert.equal(clipRaster(first,whole,{method:'cell-center'}).below,undefined);
+});
+
+import {belowLevelOf} from '../build/raster-workflow.js';
+// PR #42 review: the Inspector read the level from the facts with the sentence's full stop: "6 cells below 15. kept".
+test('the level is read back from the facts as the number it is, with or without a column after it',async()=>{
+  const typed=ctx(node({below:{level:15}}));await runClipRaster(typed);
+  assert.equal(belowLevelOf(typed.receipts[0].facts),'15');
+  const fromTable=ctx(node({below:{}}),levelsTable([['145','-1.5']]));await runClipRaster(fromTable);
+  assert.equal(belowLevelOf(fromTable.receipts[0].facts),'-1.5');
+  assert.equal(belowLevelOf('nothing here'),undefined);
+});
+
+// PR #42 review: a table connected to levels was read only once Configure had been applied, though the dialog's sentence
+// already said the cells below its level were kept; and one record with two columns of numbers counted as two rows.
+test('a connected table of levels is read without Configure applied, and one record of several columns is one row',async()=>{
+  const c=ctx(node(),levelsTable([['145','15']]));
+  assert.deepEqual(kept(await runClipRaster(c)).slice(0,4),[0,10,null,null]);
+  const two=declaredWide(wideDataTable({headers:['site','level_2050','level_2100'],rows:[['145','25','15']]},
+    {keys:['site'],valueFields:['level_2050','level_2100'],measureKey:'measure',valueField:'value'}),{keys:['site'],measureKey:'measure'});
+  assert.deepEqual(kept(await runClipRaster(ctx(node({below:{levelColumn:'level_2100'}}),two))).slice(0,4),[0,10,null,null]);
+});

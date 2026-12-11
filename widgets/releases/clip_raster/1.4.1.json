@@ -88,10 +88,14 @@
   {
    "kind": "fixed",
    "description": "A key column the table declares numeric, such as a level the rules computed, is offered as the column holding the level."
+  },
+  {
+   "kind": "fixed",
+   "description": "A table connected to levels is read whether or not Configure… was applied, as its sentence says. One record holding two columns of numbers counts as one row, not two. A clip of a clip below a level no longer carries the first clip's level. The Inspector reads the level without the sentence's full stop (\"below 15 kept\", not \"below 15. kept\")."
   }
  ],
  "evidence": {
   "status": "not-individually-certified",
-  "note": "Independently compared against rasterio 1.5.2 with GDAL 3.12.2 over a synthetic CRS84 grid and a concave, pixel-aligned cutline: cell centre inside agrees exactly; all touched differs by 2 of 146 cells, both GDAL-only and attributable to its line rasterizer. A unit test pins the convention at an exactly aligned border. The margin has no GDAL equivalent and is compared only against a dilation model, so it remains unvalidated. No claim is made about cartographic or scientific suitability. 1.1.1: tests/raster.test.mjs. 1.2.0: tests/raster.browser.mjs, Chromium. 1.2.1: by reading; the refusal's words. 1.4.0: tests/clip-below.test.mjs (a typed level, a cell at the level not kept, a table's column, the refusals for several rows, no number and no level, the port never required) and tests/raster.browser.mjs, Chromium (the dialog, the sentence, a table's column). Not compared with GDAL: a threshold on stored values, which gdal_calc would give, has not been run against it."
+  "note": "PR #42 REVIEW (2026-12-11). tests/clip-below.test.mjs: a connected table without Configure… applied, and one record of two value columns (seen failing); a clip of a clip below a level (seen failing); belowLevelOf reads 15 and -1.5 from the facts (the old pattern read \"15.\").\n\nIndependently compared against rasterio 1.5.2 with GDAL 3.12.2 over a synthetic CRS84 grid and a concave, pixel-aligned cutline: cell centre inside agrees exactly; all touched differs by 2 of 146 cells, both GDAL-only and attributable to its line rasterizer. A unit test pins the convention at an exactly aligned border. The margin has no GDAL equivalent and is compared only against a dilation model, so it remains unvalidated. No claim is made about cartographic or scientific suitability. 1.1.1: tests/raster.test.mjs. 1.2.0: tests/raster.browser.mjs, Chromium. 1.2.1: by reading; the refusal's words. 1.4.0: tests/clip-below.test.mjs (a typed level, a cell at the level not kept, a table's column, the refusals for several rows, no number and no level, the port never required) and tests/raster.browser.mjs, Chromium (the dialog, the sentence, a table's column). Not compared with GDAL: a threshold on stored values, which gdal_calc would give, has not been run against it."
  }
 }

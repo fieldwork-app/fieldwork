@@ -65,13 +65,21 @@ type Area={type:'Polygon';coordinates:number[][][]}|{type:'MultiPolygon';coordin
 /** THE CENTROID OF A STUDY AREA, weighted by area, holes taken out, in longitude and latitude (2026-12-10). */
 export function areaCentroid(area:Area):[number,number]{
   const polygons=area.type==='Polygon'?[area.coordinates]:area.coordinates;
+  // WHICHEVER WAY A SOURCE WOUND ITS RINGS (PR #42 review): each outer ring counted as area and each hole taken out,
+  // not by the sign its winding gives, which cancelled parts wound opposite ways. Measured from one of its own points,
+  // so an area far from 0° keeps its precision.
+  const [ox,oy]=polygons[0]?.[0]?.[0]??[0,0];
   let a=0,x=0,y=0;
-  for(const rings of polygons)for(const ring of rings)for(let i=0,j=ring.length-1;i<ring.length;j=i++){
-    const [x1,y1]=ring[j]!,[x2,y2]=ring[i]!,c=x1!*y2!-x2!*y1!;
-    a+=c;x+=(x1!+x2!)*c;y+=(y1!+y2!)*c;
-  }
+  for(const rings of polygons)rings.forEach((ring,r)=>{
+    let ra=0,rx=0,ry=0;
+    for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+      const x1=ring[j]![0]!-ox!,y1=ring[j]![1]!-oy!,x2=ring[i]![0]!-ox!,y2=ring[i]![1]!-oy!,c=x1*y2-x2*y1;
+      ra+=c;rx+=(x1+x2)*c;ry+=(y1+y2)*c;
+    }
+    const sign=(ra<0)===(r===0)?-1:1;a+=sign*ra;x+=sign*rx;y+=sign*ry;
+  });
   if(Math.abs(a)<1e-15){const pts=polygons.flat(2);return [pts.reduce((t,p)=>t+p[0]!,0)/pts.length,pts.reduce((t,p)=>t+p[1]!,0)/pts.length];}
-  return [x/(3*a),y/(3*a)];
+  return [x/(3*a)+ox!,y/(3*a)+oy!];
 }
 /** AN INSET CENTRED ON THE STUDY AREA (the practitioner, 2026-12-10: "The center of the inset can be the centroid of the
  *  study area"): the box round its centroid that holds the whole area. */

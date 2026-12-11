@@ -81,3 +81,53 @@ test('the dialog\'s flow: each stage and what left it, in PRISMA 2020\'s words, 
     assert.ok(text.includes(said),said);
   assert.match(html,/data-appraise-counts/);
 });
+
+import {appraisedTable} from '../build/appraise-works.js';
+import {martTable} from '../build/appraise-marts.js';
+// PR #42 review: works from a plain table (not Find literature) lost every decision on the way to the flow, and with
+// Give the included works only the records identified shrank to the included.
+test('the flow counts the decisions on works from any table, and every work appraised under Give the included works only',()=>{
+  const by={name:'Test Practitioner'};
+  const decisions=[{work:'a',stage:'title-abstract',decision:'include',reasons:[],by,at:'2026-12-04T10:00:00Z'},
+    {work:'a',stage:'full-text',decision:'include',reasons:[],by,at:'2026-12-04T10:01:00Z'},
+    {work:'b',stage:'title-abstract',decision:'exclude',reasons:[],by,at:'2026-12-04T10:02:00Z'}];
+  const input={kind:'data-table',keys:['work'],valueField:'n',rows:['a','b','c'].map(work=>({key:{work},value:1})),rowCount:3,missingValueCount:0};
+  for(const includedOnly of [false,true]){
+    const appraised=appraisedTable({id:'x',type:'appraise_works',params:{label:'A',appraisal:{decisions},includedOnly}},input,'r','s').value;
+    const flow=flowOf(martTable({id:'m',type:'appraised_works_table',params:{label:'M',mart:'flow'}},appraised,'r','x').value);
+    const b=flow.routes[0].boxes;
+    assert.equal(flow.routes[0].identified.reduce((s,[,v])=>s+v,0),3,`records identified, includedOnly ${includedOnly}`);
+    assert.equal(b.get('Records screened'),2,`screened, includedOnly ${includedOnly}`);
+    assert.equal(b.get('Records excluded'),1);assert.equal(flow.included,1);
+  }
+});
+
+// PR #42 review: Chart output's dialog offers a source or method note for the flow, and the diagram never drew it.
+test('the diagram draws its source or method note under it, at 14 px or more',()=>{
+  const svg=flowSvg(flowOf(one),s=>s,'Flow','Searched 1 March 2026; screened by two readers.');
+  assert.ok(svg.includes('Searched 1 March 2026; screened by two readers.'));
+  const [,,h]=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).map(Number);
+  const y=Number(svg.match(/<text[^>]*y="([\d.]+)"[^>]*>Searched/)[1]);
+  assert.ok(y<h,'inside the drawing');
+  for(const m of svg.matchAll(/font-size="(\d+)"/g))assert.ok(Number(m[1])>=14);
+});
+
+// PR #42 review: a flow table with no route drew Math.max() of nothing, -Infinity, into the SVG.
+test('a flow table holding only its included box draws a whole diagram, every number finite',()=>{
+  const svg=flowSvg(flowOf(table([row('','Included','Reports of included studies','',0)])),s=>s);
+  assert.doesNotMatch(svg,/Infinity|NaN/);
+  const [,w]=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).map(Number);
+  assert.ok(w>=360,'wide enough for the included box');
+});
+
+// PR #42 review: with four sources the Identification box is taller than its side box, and the arrow to the side box
+// pointed below it.
+test('the arrow to a side box meets the side box, however many sources were searched',()=>{
+  const four=table([...['OpenAlex','PubMed','Crossref','Europe PMC'].map(s=>row(D,'Identification','Records identified',s,10)),
+    ...one.rows.slice(2)]);
+  const svg=flowSvg(flowOf(four),s=>s);
+  const rects=[...svg.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" rx="4" fill="#ffffff"/g)].map(m=>m.slice(1).map(Number));
+  const arrows=[...svg.matchAll(/<path d="M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)"/g)].map(m=>m.slice(1).map(Number)).filter(([,y1,,y2])=>y1===y2);
+  assert.ok(arrows.length);
+  for(const [,y,x2] of arrows)assert.ok(rects.some(([x,top,,h])=>Math.abs(x-(x2+2))<0.5&&y>=top&&y<=top+h),`arrow at y ${y} meets its side box`);
+});

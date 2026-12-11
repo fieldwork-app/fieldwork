@@ -58,6 +58,11 @@ No worked example uses it today. The Old Naledi example did, until it was retire
 sea-level example, Surigao's ground was clipped with Manila's box, and the run stopped because they did not overlap. A
 level worked out by rules is now offered as the column holding the level.
 
+**Fixed (PR #42 review, 2026-12-11):** A table connected to levels is read whether or not Configure… was applied, as its
+sentence says. One record holding two columns of numbers counts as one row, not two. A clip of a clip below a level no
+longer carries the first clip's level. The Inspector reads the level without the sentence's full stop ("below 15 kept",
+not "below 15. kept").
+
 ### 2026-11-18 · The standard Inspector (1.2.0)
 
 Moved to the Inspector every touched widget takes (experiment 186): Name, Inputs, Settings with Configure…, Result.

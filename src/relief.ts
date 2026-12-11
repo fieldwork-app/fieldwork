@@ -49,10 +49,13 @@ export async function hillshadeOf(grid:Pick<RasterGrid,'metadata'|'values'>,maxS
   const [{terrio},{writeGeoTiff}]=await Promise.all([import('./terrio.js'),import('./raster.js')]);
   const t=await terrio();
   const source=t.open(writeGeoTiff(drawn.values,drawn.width,drawn.height,[ox,oy],resolution,'height, drawn'),'height.tif');
-  const shaded=t.dem(source,'hillshade',{xscale:METRES_PER_DEGREE_LON*Math.cos(middle),yscale:METRES_PER_DEGREE_LAT,
-    azimuth:LIGHT.azimuth,altitude:LIGHT.altitude,computeEdges:true});
-  const shade=Uint8Array.from(shaded.readBand(1) as ArrayLike<number>);
-  shaded.free();source.free();
+  // FREED WHETHER OR NOT GDAL ANSWERS (PR #42 review), so a failed shading leaves nothing held in the kernel's memory.
+  let shade:Uint8Array;
+  try{
+    const shaded=t.dem(source,'hillshade',{xscale:METRES_PER_DEGREE_LON*Math.cos(middle),yscale:METRES_PER_DEGREE_LAT,
+      azimuth:LIGHT.azimuth,altitude:LIGHT.altitude,computeEdges:true});
+    try{shade=Uint8Array.from(shaded.readBand(1) as ArrayLike<number>);}finally{shaded.free();}
+  }finally{source.free();}
   return {width:drawn.width,height:drawn.height,shade,azimuth:LIGHT.azimuth,altitude:LIGHT.altitude};
 }
 

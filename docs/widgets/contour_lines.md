@@ -68,6 +68,10 @@ interval.
 **Added:** **Bands below each level, every**, in **Configure…**, gives the area below each level again for every step
 deeper, each band carrying its depth below the level. Map shades them in blues, darker for deeper.
 
+**Fixed (PR #42 review, 2026-12-11):** A band step of 0, below 0 or not a number gives one area per level, as with no
+step, where it looped without end; Configure… refuses an infinite step. A step finer than a millionth keeps its bands'
+depths apart. Rings of the area below are wound as RFC 7946 asks: the outer ring anticlockwise, a hole clockwise.
+
 ### 2026-12-10 · A computed level offered; another raster from the Inspector (0.3.1)
 
 **Fixed:** a level worked out by rules, such as the sea level at a tide gauge, is offered as the column of levels. Rules

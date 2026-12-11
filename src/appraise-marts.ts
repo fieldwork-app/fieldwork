@@ -81,8 +81,9 @@ export function martTable(node:WorkflowNode<'appraised_works_table'>,input:DataT
         works:{label:'Works',unit:'works',origin:'practitioner',confirmed:false,description:'The works of these types in this venue that year.'}}};
   }else if(mart==='flow'){
     // EVERY WORK APPRAISED, not only those given on: with Give the included works only, the rows are the included, and a
-    // flow drawn from them would have nothing excluded. The works the search carried are all of them.
-    const all=input.literature?.works?.map(w=>w.key)??order;
+    // flow drawn from them would have nothing excluded. The works Appraise works appraised are all of them, a table of works
+    // from anywhere; the search's works only where an older run carried no such list.
+    const all=input.literature?.appraised??input.literature?.works?.map(w=>w.key)??order;
     const made=flowTable(input.literature?.decisions??[],all,input.literature?.identification);
     table=made.table;lines.push(made.sentence);
     const box=(name:string)=>made.table.rows.filter(r=>r.key.box===name&&!r.key.reason).reduce((s,r)=>s+Number(r.value),0);

@@ -42,7 +42,7 @@ export function contourSettingsSentence(p:Params,table?:string,column?:string):s
 }
 
 const BAND_WARNING='Bands below each level are a step greater than 0, or empty for one area per level.';
-const badBand=(d:Draft)=>d.yields==='below'&&d.bandStep.trim()!==''&&!(Number(d.bandStep)>0);
+const badBand=(d:Draft)=>d.yields==='below'&&d.bandStep.trim()!==''&&!(Number(d.bandStep)>0&&Number.isFinite(Number(d.bandStep)));
 type Draft={interval:string;base:string;levels:string;majorEvery:number;shape:ContourShape;toleranceM:string;levelColumn:string;yields:'lines'|'below';bandStep:string};
 
 /** The step feeding the levels port, by name, where one is connected. */

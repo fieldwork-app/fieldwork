@@ -51,6 +51,9 @@ countries** in a study area, it maps them.
 One row per box of the PRISMA 2020 flow diagram, from the records each source sent to the reports included. Works added
 by their DOI are counted under **Other methods**. **Chart** draws it as the diagram.
 
+**Fixed (PR #42 review, 2026-12-11):** The PRISMA 2020 flow counts the works Appraise works appraised: from any table of
+works, and after Select rows, not the whole search.
+
 ### 2026-12-05 · Works by venue and year, by type first (0.3.0)
 
 **Works by journal and year** is now **Works by venue and year**: one table with **venue_type** and **work_type** as

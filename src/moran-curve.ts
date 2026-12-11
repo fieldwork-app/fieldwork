@@ -13,8 +13,12 @@ export const MORAN_BANDS:readonly {from:number;to:number;colour:string;said:stri
   {from:1.65,to:1.96,colour:'#fdae61',said:'Clustered, p < 0.10'},
   {from:1.96,to:2.58,colour:'#f46d43',said:'Clustered, p < 0.05'},
   {from:2.58,to:Infinity,colour:'#d7191c',said:'Clustered, p < 0.01'}];
-/** Which band a z falls in. */
-export const moranBand=(z:number)=>MORAN_BANDS.find(b=>z>=b.from&&z<b.to)??MORAN_BANDS[3]!;
+/** Which band a z falls in, by its size, so -1.96 and 1.96 fall in bands of the same strength; a z at a critical value
+ *  is in the stronger band. No band for a z not computed: it is not "not distinguishable from chance" (PR #42 review). */
+export const moranBand=(z:number)=>{
+  if(Number.isNaN(z))return undefined;
+  const a=Math.abs(z),step=a>=2.58?3:a>=1.96?2:a>=1.65?1:0;
+  return MORAN_BANDS[step===0?3:z<0?3-step:3+step]!;};
 
 export function moranCurveSvg(r:MoranCurveInput,esc:(s:unknown)=>string):string{
   const W=640,H=300,left=40,right=W-40,base=200,top=40,span=4;
@@ -32,8 +36,8 @@ export function moranCurveSvg(r:MoranCurveInput,esc:(s:unknown)=>string):string{
   const fixed=(v:number,d:number)=>Number.isFinite(v)?v.toFixed(d):'not computed';
   const marker=Number.isFinite(r.z)?`<line x1="${at}" x2="${at}" y1="${top-8}" y2="${base}" stroke="#1a1a1a" stroke-width="2.5" stroke-dasharray="${beyond?'6 4':'none'}"/>`
     +`<text x="${at}" y="${top-14}" text-anchor="${r.z>span/2?'end':r.z<-span/2?'start':'middle'}" font-weight="600">z = ${fixed(r.z,2)}${beyond?(r.z>0?', beyond the scale →':' ← beyond the scale'):''}</text>`:'';
-  const pSaid=r.p<=1/(r.shuffles+1)+1e-12?`p ≤ ${fixed(1/(r.shuffles+1),3)}`:`p = ${fixed(r.p,3)}`;
-  const words=`Moran's I ${fixed(r.i,3)} (${fixed(r.expected,3)} expected with no pattern), z ${fixed(r.z,2)}: ${band.said.toLowerCase()} on the curve; ${pSaid} from ${r.shuffles} shuffles.`;
+  const pSaid=!(r.shuffles>0)?'p not computed: no shuffles':`${r.p<=1/(r.shuffles+1)+1e-12?`p ≤ ${fixed(1/(r.shuffles+1),3)}`:`p = ${fixed(r.p,3)}`} from ${r.shuffles} shuffles`;
+  const words=`Moran's I ${fixed(r.i,3)} (${fixed(r.expected,3)} expected with no pattern), z ${fixed(r.z,2)}: ${band?`${band.said.toLowerCase()} on the curve`:'not placed on the curve'}; ${pSaid}.`;
   return `<figure class="moran-curve"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(words)}" font-family="system-ui,sans-serif" font-size="15" fill="#1a1a1a">`
     +bands+outline+`<line x1="${left}" x2="${right}" y1="${base}" y2="${base}" stroke="#1a1a1a"/>`+ticks
     +`<text x="${x(-3.2)}" y="${base+44}" text-anchor="middle">Dispersed</text>`

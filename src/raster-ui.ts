@@ -11,7 +11,7 @@ import {rasterImage,rasterImageFactor,scaleKeySvg,scaleWords} from './raster-ima
 import {reliefWords} from './relief.js';
 export {rasterImage} from './raster-image.js';
 import {inspectRaster,rasterWindow,readRasterWindow,encodeRaster,savedWindowCells,rasterOverhang,overhangSentence,rasterFileByteLimit,MAX_RASTER_CELLS,overWindowLimit,reductionFactor,reduceWindow} from './raster.js';
-import {sessionFiles} from './raster-workflow.js';
+import {sessionFiles,belowLevelOf} from './raster-workflow.js';
 import {rasterUnitsOf} from './raster-units.js';
 import {rasterMeasure} from './raster-panels.js';
 import {contentHash} from './project-files.js';
@@ -378,7 +378,7 @@ export const rasterInspector:OwnInspector<'raster_input'|'clip_raster'>={
     const node=n as WorkflowNode<'clip_raster'>,facts=k.facts(n.id)??'';
     const count=(name:string)=>{const m=new RegExp(`fw:${name} (\\d+)`).exec(facts);return m?Number(m[1]):undefined;};
     const inside=count('insideCellCount'),valid=count('validCellCount'),below=count('belowLevelCellCount');
-    const level=/fw:belowLevel (-?[\d.e+-]+)/.exec(facts)?.[1];
+    const level=belowLevelOf(facts);
     const table=clipLevelTable(k,n.id),held=k.tableOn(n.id,'levels');
     return kit.section('Label',kit.name('clip-raster-label',node.params.label||'Clip raster'))
       +kit.section('Inputs',kit.inputs(n,{raster:'Raster to clip',area:'Study area, whose boundary is copied as the cutline',levels:'A table of one level, to keep the cells below it (optional)'}))

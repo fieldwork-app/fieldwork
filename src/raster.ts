@@ -351,8 +351,9 @@ export function clipRaster(grid:RasterGrid,boundary:Boundary,options:RasterClipO
   for(let i=0;i<values.length;i++){const column=i%width,row=Math.floor(i/width),value=grid.values[(row+y0)*source.width+column+x0]!;
     if(!included(column+x0,row+y0)){outside++;values[i]=NaN;continue;}inside++;
     const v=value as number|null;if(v!==null&&Number.isFinite(v)){valid++;values[i]=v;}else values[i]=NaN;}
-  // The source's cells are not cloned on the way: only what describes them is.
-  const {values:_source,...rest}=grid;
+  // The source's cells are not cloned on the way: only what describes them is. Nor is a level an earlier clip kept the
+  // cells below: this clip keeps its own, or none (PR #42 review).
+  const {values:_source,below:_level,...rest}=grid;
   return {...structuredClone(rest),metadata:m,values,boundary:structuredClone(boundary),mask:{method,marginPixels,inside,valid,outside}};
 }
 
