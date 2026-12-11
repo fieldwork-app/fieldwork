@@ -40,7 +40,9 @@ export function readMonthly(text:string,id:string):GaugeMonth[]{
   return text.split(/\r?\n/).filter(l=>l.trim()).map((line,i)=>{
     const f=fields(line);
     if(f.length<4||!/^\d{4}\.\d+$/.test(f[0]!)||!/^-?\d+$/.test(f[1]!))throw new Error(`Line ${i+1} of PSMSL station ${id}'s monthly file is not date; mean sea level; days missing; flag: “${line.trim()}”.`);
-    const t=Number(f[0]),year=Math.floor(t),month=Math.round((t-year)*12+0.5),v=Number(f[1]),days=Number(f[2]);
+    const t=Number(f[0]),year=Math.floor(t),month=Math.round((t-year)*12+0.5),v=Number(f[1]);
+    // A BLANK FIELD IS NOT NONE MISSING: Number('') is 0 (PR #42 review).
+    const days=f[2]!.trim()===''?NaN:Number(f[2]);
     return {psmsl_id:id,year,month,msl_mm:v===MISSING?null:v,missing_days:Number.isFinite(days)?days:null,attention_flag:f[3]!};
   });
 }
@@ -107,6 +109,10 @@ export function psmslSays(r:PsmslRead):string{
 export async function bundleRecords(files:readonly File[]):Promise<File>{
   const other=files.filter(f=>!/\.rlrdata$/i.test(f.name));
   if(other.length)throw new Error(`Choose one file, or several of PSMSL’s .rlrdata files. Not PSMSL’s: ${other.map(f=>f.name).join(', ')}.`);
+  // A NAME THAT IS NOT THE STATION'S NUMBER would be taken and then skipped, unsaid (PR #42 review).
+  const unnamed=files.filter(f=>stationOfName(f.name)===null);
+  if(unnamed.length)throw new Error(`PSMSL names each station’s file by its number, such as 145.rlrdata, and the station is read from that name. `
+    +`Rename ${unnamed.map(f=>f.name).join(', ')} to its station’s number.`);
   const {zipSync}=await import('fflate');
   const entries=Object.fromEntries(await Promise.all(files.map(async f=>[`data/${f.name}`,new Uint8Array(await f.arrayBuffer())] as const)));
   const ids=files.map(f=>stationOfName(f.name)).sort((a,b)=>Number(a)-Number(b));

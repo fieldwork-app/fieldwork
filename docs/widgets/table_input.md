@@ -287,6 +287,9 @@ It does not choose between rows that disagree. The table stays as read until a l
 Reads PSMSL's annual and monthly means, one station's file or the whole set, as a table under Your file; a year with
 no value is kept as an empty row.
 
+**Fixed, 2026-12-11 (PR #42's review):** a blank days-missing field in a monthly file is an empty cell, not 0; and
+several stations' files chosen together are refused, naming the file, where one is not named by its station's number.
+
 ### 2026-12-09 · Every row in Quick look
 
 Quick look showed the first 2,000 rows and no more. Its rows now come in pages of 2,000, with Previous and Next.

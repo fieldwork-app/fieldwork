@@ -7,7 +7,7 @@ import {appendPort,appendSentence,appendTableCount,appendTables} from './append-
 import {deduplicatePoints,deduplicateReceipt,type DeduplicateResult,deduplicateTableReceipt} from './deduplicate-points.js';
 import {deduplicateTable} from './deduplicate-table.js';
 import {groupTable,besideName} from './group-table.js';
-import {machinedNotes,relateAtShifts,relateOutcome,relateReceiptFacts,relateShiftsReceiptFacts,relateTable} from './relate-table.js';
+import {keptSaid,machinedNotes,relateAtShifts,relateOutcome,relateReceiptFacts,relateShiftsReceiptFacts,relateTable} from './relate-table.js';
 import type {DisplayValue,Receipt} from './results.js';
 import {rangeSentence,selectRange,selectRows,selectFirst,firstSentence} from './select-rows.js';
 import type {StepContext} from './core.js';
@@ -117,8 +117,7 @@ export async function runRelateTable(ctx:StepContext<'relate_table'>):Promise<un
       +`, ${result.related} row${result.related===1?'':'s'} related`
       +(result.dropped?`, ${result.dropped} dropped for keys the second table does not carry `
         +'at the practitioner\u2019s declared choice':'')
-      +(result.kept?`, ${result.kept} kept as \u201c${decided?.label}\u201d at the `
-        +'practitioner\u2019s declared choice, a category the second table never measured':'')
+      +keptSaid(result)
       +(result.several?`; one row per match: ${result.several.keys} key${result.several.keys===1?'':'s'} matched several rows, adding ${result.several.addedRows} row${result.several.addedRows===1?'':'s'}`:'')
       +(shareText?`. Retained by variable \u2014 ${shareText}`:''),
     related:result.related,dropped:result.dropped,kept:result.kept,gaps:result.gaps,

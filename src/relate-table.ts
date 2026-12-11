@@ -442,8 +442,11 @@ function planRelate(left:DataTable,right:DataTable,request:RelateRequest):Relate
   // THE MORE COLUMNS, from the same rows: each key's distinct rows, as the brought value with theirs. A key whose rows
   // agree on the brought value but not on another column is as ambiguous, and is refused naming that column.
   const rowsOf=also.length?new Map<string,{value:string;extra:Record<string,string>}[]>():undefined;
+  // A KEY WHOSE ONLY ROWS HAVE AN EMPTY VALUE brings its other columns too, beside the empty cell (PR #42 review: it was
+  // matched below with no rows here, and building its row threw).
   if(rowsOf)for(const row of right.rows){
-    const value=broughtOf(row),key=rightKeyOf(row);
+    const key=rightKeyOf(row);
+    const value=broughtOf(row)??(key&&emptyFor.has(key)&&!lookup.has(key)&&row.value===null?'':undefined);
     if(value===undefined||!key)continue;
     const extra=Object.fromEntries(also.map(c=>[c,row.key[c]??'']));
     const list=rowsOf.get(key)??rowsOf.set(key,[]).get(key)!;
@@ -725,6 +728,15 @@ export function relateTable(left:DataTable,right:DataTable,request:RelateRequest
     declared:declared?{decision:declared.decision,
       ...(declared.label?{label:declared.label.trim()}:{}),
       ...(declared.reason?{reason:declared.reason}:{})}:undefined};
+}
+
+/** THE KEPT ROWS, AS THE RECEIPT SAYS THEM: under the category named, or with the value empty, which names none (PR #42
+ *  review: said as kept as "undefined"). Empty when nothing was kept. */
+export function keptSaid(result:Pick<RelateResult,'kept'|'declared'>):string{
+  if(!result.kept)return '';
+  return result.declared?.decision==='empty'
+    ?`, ${result.kept} kept with the value empty at the practitioner’s declared choice`
+    :`, ${result.kept} kept as “${result.declared?.label??''}” at the practitioner’s declared choice, a category the second table never measured`;
 }
 
 /** WHAT THE STEP DID, kept on the run so the step itself can show it.

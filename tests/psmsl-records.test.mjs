@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {psmslTableRows,rlrKind,readMonthly,stationOfName} from '../build/psmsl-records.js';
+import {psmslTableRows,rlrKind,readMonthly,stationOfName,bundleRecords} from '../build/psmsl-records.js';
 
 /** PSMSL'S FILES READ AS A TABLE (2026-12-10). Lines as PSMSL writes them; Manila's 1993, 1994, 2013 and 2014 as its
  *  annual file has them, and a year with no value. */
@@ -34,4 +34,14 @@ test('not PSMSL’s: left to the other readers; a mangled line or mixed kinds ar
   assert.equal(stationOfName('data/145.rlrdata'),'145');
   assert.throws(()=>psmslTableRows([{name:'145.rlrdata',text:' 1993;  7228;N;000\n 1994; abc;N;000\n'}]),/Line 2 of PSMSL station 145/);
   assert.throws(()=>psmslTableRows([{name:'145.rlrdata',text:annual},{name:'146.rlrdata',text:monthly}]),/mix annual and monthly/);
+});
+
+/** PR #42 REVIEW. A blank days-missing field is not a month with none missing; and a file chosen with the others whose name
+ *  is not a station's number, as a second download names it, was taken and then skipped, unsaid. */
+test('a blank days-missing field is empty, and a file not named by its station is refused by name',async()=>{
+  assert.equal(readMonthly('  1993.0417;  7110;  ;000\n','145')[0].missing_days,null);
+  const file=(name,text)=>new File([text],name);
+  await assert.rejects(bundleRecords([file('145.rlrdata',annual),file('145 (1).rlrdata',annual)]),/145 \(1\)\.rlrdata/);
+  const zip=await bundleRecords([file('1708.rlrdata',' 1993;  7014;N;000\n'),file('145.rlrdata',annual)]);
+  assert.equal(zip.name,'psmsl-145-1708.zip');
 });

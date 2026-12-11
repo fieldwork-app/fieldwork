@@ -138,3 +138,47 @@ test('Configure… lists the tables, previews the query, asks the new column\'s 
   await expect(dialog).toContainText(/SELECT/);
   await expect(page.locator('#config-apply')).toBeDisabled();
 });
+
+/** THE FORM'S LOOSE ENDS (PR #42 review). A condition on groups left when the grouping goes was hidden and still blocked
+ *  Apply; a divisor set back to none was kept; a column chosen as it is stayed chosen for a sum it holds no numbers for;
+ *  more than eight tables were named "undefined"; and replacing the query with the form's did nothing, unsaid, while the
+ *  form could not write one. */
+test('the form never hides what blocks it, and forgets a choice set back to none',async({page})=>{
+  await open(page);
+  await page.locator('#configure-step').click();
+  const dialog=page.locator('#query-dialog'),apply=page.locator('#config-apply');
+  await page.locator('[data-qb-group="0:District"]').check();
+  await page.locator('#qb-having-add').click();
+  await page.locator('[data-qb-group="0:District"]').uncheck();
+  await expect(apply).toBeDisabled();
+  await expect(dialog).toContainText('Keep groups where: choose what to group by');
+  await expect(page.locator('#qb-having-remove-0')).toBeVisible();
+  await page.locator('#qb-having-remove-0').click();
+  await expect(apply).toBeEnabled();
+
+  await page.locator('#qb-col-add').click();
+  await choose(page,'#qb-col-kind-0','divided by');
+  await choose(page,'#qb-col-column-0','0:hours');
+  await choose(page,'#qb-col-over-0','0:hours');
+  await expect(apply).toBeEnabled();
+  await choose(page,'#qb-col-over-0','');
+  await expect(dialog).toContainText('choose the column to divide by');
+  await expect(apply).toBeDisabled();
+
+  await choose(page,'#qb-col-kind-0','as it is');
+  await choose(page,'#qb-col-column-0','0:District');
+  await choose(page,'#qb-col-kind-0','sum');
+  await expect(page.locator('#qb-col-column-0')).toHaveValue('');
+  await expect(dialog).toContainText('choose a column of the tables read');
+
+  // Changed by hand while the form cannot write a query: replacing it says why not.
+  await page.locator('#query-text').fill('SELECT 1 AS one');await page.locator('#query-text').dispatchEvent('change');
+  await page.locator('#qb-rewrite').click();
+  await expect(page.locator('.qb-hand')).toHaveCount(0);
+  await expect(dialog).toContainText('choose a column of the tables read');
+
+  await page.locator('#query-count').fill('9');await page.locator('#query-count').dispatchEvent('change');
+  await expect(dialog.locator('.query-tables li')).toHaveCount(9);
+  await expect(dialog.locator('.query-tables')).not.toContainText('undefined');
+  await expect(dialog.locator('.query-tables')).toContainText('"table 9"');
+});

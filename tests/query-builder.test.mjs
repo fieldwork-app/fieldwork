@@ -76,3 +76,17 @@ test('a total over every row, and what the form refuses to write',()=>{
   assert.match(p({...emptyPlan(),join:{table:0,left:'District',right:'District',unmatched:'keep'}}),/another table/);
   assert.match(p({...emptyPlan(),order:[{output:'Nope',descending:false}]}),/no column Nope/);
 });
+
+/** ORDER BY A COLUMN BOTH TABLES HAVE, AND EMPTY TEXT LAST (PR #42 review). Ordered by District on a join on District,
+ *  the bare name was both tables' and SQLite refused it as ambiguous; and an empty key cell is '', not NULL, so NULLS
+ *  LAST put it first, where the form says empty cells come last. */
+test('order by a joined column names its table, and an empty text cell comes last either way',()=>{
+  const joined=run({...emptyPlan(),join:{table:1,left:'District',right:'District',unmatched:'keep'},order:[{output:'District',descending:false}]});
+  assert.deepEqual(joined.rows.map(r=>r[1]),['North','North','South','']);
+  for(const descending of [false,true]){
+    const r=run({...emptyPlan(),order:[{output:'District',descending}]});
+    assert.equal(r.rows.at(-1)[1],'',`${descending?'descending':'ascending'}: the empty District last`);
+  }
+  const renamed=run({...emptyPlan(),columns:[{kind:'as it is',column:T('District'),as:'Area'},{kind:'as it is',column:T('Task'),as:'Task'}],order:[{output:'Area',descending:true}]});
+  assert.deepEqual(renamed.rows.map(r=>r[0]),['South','North','North','']);
+});

@@ -276,3 +276,22 @@ test('Relate: one row per match brings only the values a key has, not its empty 
   const left=long(['district'],'cases',[[{district:'BO'},1],[{district:'Kailahun'},2]]);
   checkRelate(left,right,{label:'R',on:'district',rightOn:'name',bring:'population',several:'each'});
 });
+
+/** PR #42 REVIEW, Relate's SQL. Brought as a name the second table already has a column of: GROUP BY that name read the
+ *  column, not the value brought. A kept category that looks like a number, on a column of text, stays text: '007' was
+ *  written 007, and SQLite gave 7. */
+test('Relate: brought under a name the second table has, and a kept category that looks like a number',()=>{
+  const p={label:'R',on:'district',rightOn:'name',bring:'type'};
+  const coded=long(['name','type','code'],'population',[[{name:'Bo',type:'urban',code:'BO'},1],[{name:'Bo',type:'urban',code:'B2'},2],[{name:'north east',type:'rural',code:'NE'},3]]);
+  for(const several of [undefined,'each'])
+    checkRelate(linelist,coded,decide(linelist,coded,{...p,bringAs:'code',...(several?{several}:{})},'drop'));
+  checkRelate(linelist,districts,decide(linelist,districts,p,'keep','007'));
+});
+
+/** PR #42 REVIEW, Append rows' SQL. A column stacked under another name, where another table has a column of its old
+ *  name: the moved column was also selected under its old name. */
+test('Append rows: a column stacked under another name is not also kept under its own',()=>{
+  const a=long(['region','province'],'cases',[[{region:'North',province:'P1'},1]]);
+  const b=long(['province','age'],'cases',[[{province:'South',age:'0-4'},2]]);
+  checkAppend([a,b],['A','B'],{label:'A',stackUnder:[{table:1,column:'province',as:'region'}]});
+});

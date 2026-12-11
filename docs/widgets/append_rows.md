@@ -108,6 +108,9 @@ A column a table has not got is empty on its rows. Nothing runs it.
 
 The Inspector shows, read only, the SQL query that makes the step's table from its inputs (experiment 248).
 
+**Fixed, 2026-12-11 (PR #42's review):** **As SQL** no longer keeps a column stacked under another name under its own
+name too.
+
 ### 2026-12-09 · Wide files stack as wide (0.8.0)
 
 **Fixed:** two wide files stacked gave a long table, and every step after read it as one. The stack is now wide, one

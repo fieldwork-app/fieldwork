@@ -110,9 +110,13 @@ export function planSql(plan:QueryPlan,tables:readonly PlanTable[]):{sql?:string
     if(made.problem)return made;having.push(made.sql!);}
   const order:string[]=[];
   for(const o of plan.order){
-    if(!byName(o.output))return {problem:`Order by: the result has no column ${o.output}.`};
-    // EMPTY CELLS LAST either way, as DuckDB orders them; SQLite alone would put them first.
-    order.push(`${ident(o.output)}${o.descending?' DESC':''} NULLS LAST`);}
+    const s=byName(o.output);
+    if(!s)return {problem:`Order by: the result has no column ${o.output}.`};
+    // EMPTY CELLS LAST either way, as DuckDB orders them; SQLite alone would put them first. A column as it is is
+    // ordered by its table and name, since a bare name both joined tables have is ambiguous; a text column's empty cell
+    // is '', not NULL, so it is made NULL to come last (PR #42 review).
+    const by=s.plain||!s.numbers?s.sql:ident(o.output);
+    order.push(`${s.numbers?by:`NULLIF(${by}, '')`}${o.descending?' DESC':''} NULLS LAST`);}
 
   const j=plan.join;
   const sql=['SELECT '+select.map(s=>s.plain?s.sql:`${s.sql} AS ${ident(s.as)}`).join(',\n       '),

@@ -81,3 +81,29 @@ test('a query giving no rows gives an empty table, not a refusal',()=>{
   const none=through([[cases,'Line list']],'SELECT region, cases FROM "Line list" WHERE cases > 100');
   assert.equal(none.rowsOut,0);assert.equal(none.table.rowCount,0);
 });
+
+/** A TABLE OF KEYS (PR #42 review): a list, or a query's result with no column of numbers, has no value column. It was
+ *  read with a column named "" of numbers, which SELECT * then gave back. */
+test('a table of keys is read with its own columns and no column named ""',()=>{
+  const list={kind:'data-table',keys:['region','zone'],valueField:'',rows:[{key:{region:'North',zone:'Z1'},value:null}],rowCount:1,missingValueCount:0};
+  assert.deepEqual(sqlRowsOf(list),{columns:['region','zone'],numbers:[],rows:[{region:'North',zone:'Z1'}]});
+  const all=through([[list,'Zones']],'SELECT * FROM "Zones"');
+  assert.deepEqual(all.table.keys,['region','zone']);
+  const again=through([[all.table,'Zones']],'SELECT * FROM "Zones"');
+  assert.deepEqual(again.table.keys,['region','zone'],'a table of keys a query made reads back the same');
+});
+
+/** A STATEMENT WITH WITH THAT CHANGES NOTHING STILL CHANGES (PR #42 review): `WITH … DELETE … WHERE 0` changed no row, so
+ *  the count of changes did not catch it, and it gave a table of no columns. The database is read-only once the inputs
+ *  are in, so a statement that would write is refused whether or not it touches a row. */
+test('a WITH that deletes, updates or inserts is refused even when it touches no row',()=>{
+  for(const q of ['WITH x AS (SELECT 1) DELETE FROM "Line list" WHERE 0',
+    'WITH x AS (SELECT 1) UPDATE "Line list" SET cases = 0 WHERE 0',
+    'WITH x AS (SELECT 1) INSERT INTO "Line list" SELECT * FROM "Line list" WHERE 0'])
+    assert.throws(()=>through([[cases,'Line list']],q),/only reads/,q);
+});
+
+test('a comment holding -- inside /* */ does not hide the query',()=>{
+  assert.equal(queryRefusal('/* -- a note */\nSELECT 1'),null);
+  assert.equal(through([[cases,'Line list']],'/* -- a note */\nSELECT region FROM "Line list"').rowsOut,6);
+});

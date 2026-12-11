@@ -14,3 +14,12 @@ test('a column the table declares numeric, and its value column, are offered wit
   assert.deepEqual(units,{msl_mm:'millimetre',msl_1994:'millimetre',msl_2013:'millimetre',count:undefined,psmsl_id:undefined});
   assert.deepEqual(columnUnits(offered,undefined),offered,'no table, nothing added');
 });
+
+/** PR #42 REVIEW. A table whose columns carry their units, as Query tables with SQL's wide result does, offered none of
+ *  them; and a column named as an object's own property, such as constructor, threw. */
+test('units declared on the table\'s columns are offered, and a column named constructor is a column',()=>{
+  const table={kind:'data-table',valueField:'value',keys:['district','measure'],columns:{rate:{unit:'per 1,000'},cases:{unit:'cases'}}};
+  const offered=[{attribute:'rate',kind:'number'},{attribute:'cases',kind:'number'},{attribute:'constructor',kind:'number'},{attribute:'toString',kind:'number'}];
+  const units=Object.fromEntries(columnUnits(offered,table).map(c=>[c.attribute,c.unitLabel]));
+  assert.deepEqual(units,{rate:'per 1,000',cases:'cases',constructor:undefined,toString:undefined});
+});

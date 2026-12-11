@@ -240,6 +240,10 @@ brings the ground reading, the second table's value, across.
 
 The Inspector shows, read only, the SQL query that makes the step's table from its two inputs (experiment 248).
 
+**Fixed, 2026-12-11 (PR #42's review):** bringing more columns from a key whose only rows have an empty value no
+longer stops the run; the receipt says rows kept with the value empty as such; and **As SQL** is right where the column
+is brought under a name the second table already has, or kept under a category that looks like a number.
+
 ### 2026-12-10 · An empty value is a row; keep unmatched rows with the value left empty (0.19.0)
 
 **Fixed:** a row of the second table whose value is empty was counted as no row, and the join asked for a decision

@@ -29,6 +29,8 @@ export const ident=(name:string)=>`"${name.replace(/"/g,'""')}"`;
 /** A text value in a query: single quotes, a single quote doubled. */
 export const literal=(value:string)=>`'${value.replace(/'/g,"''")}'`;
 const numberish=(v:string)=>v.trim()!==''&&Number.isFinite(Number(v));
+/** A kept label written as a number, as Relate reads one (`isNumberLabel` in relate-table.ts). */
+const isNumberLabel=(label:string)=>/^-?\d+(\.\d+)?$/.test(label.trim());
 
 /** THE TABLE THE QUERY READS: its columns, which hold numbers, and its rows, as the file has them. */
 export interface SqlTable {columns:string[]; numbers:string[]; rows:Record<string,string|number|null>[]}
@@ -40,7 +42,10 @@ export function sqlRowsOf(table:DataTable):SqlTable{
     return {columns:[...wide.subject,...wide.columns],numbers:wide.columns,rows};
   }
   const value=table.valueField;
-  const rows=table.rows.map(r=>({...Object.fromEntries(table.keys.map(k=>[k,String(r.key[k]??'')])),[value]:r.value??null}));
+  const keysOf=(r:DataTable['rows'][number])=>Object.fromEntries(table.keys.map(k=>[k,String(r.key[k]??'')]));
+  // A TABLE OF KEYS has no value column, and is read with its own columns only (PR #42 review).
+  if(!value)return {columns:[...table.keys],numbers:[],rows:table.rows.map(keysOf)};
+  const rows=table.rows.map(r=>({...keysOf(r),[value]:r.value??null}));
   return {columns:[...table.keys,value],numbers:[value],rows};
 }
 const measureOf=(table:DataTable)=>table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
@@ -163,7 +168,9 @@ export function appendRowsSql(p:ParamsByType['append_rows'],tables:DataTable[],n
     const valueAs=!table.wide&&p.valuesAs?.trim()&&table.valueField!==p.valuesAs.trim()?{[p.valuesAs.trim()]:table.valueField}:{};
     const columns=out.columns.filter(c=>c!==newKey).map(c=>{
       if(c===source)return `${literal(label(p,i))} AS ${ident(c)}`;
-      const from=under.find(m=>m.table===i&&m.as===c)?.column??(valueAs as Record<string,string>)[c]??(own.columns.includes(c)?c:undefined);
+      // A COLUMN MOVED UNDER ANOTHER NAME is not also kept under its own (PR #42 review).
+      const moved=under.some(m=>m.table===i&&m.column===c&&m.as!==c);
+      const from=under.find(m=>m.table===i&&m.as===c)?.column??(valueAs as Record<string,string>)[c]??(own.columns.includes(c)&&!moved?c:undefined);
       if(from===undefined)return `${out.numbers.includes(c)?'NULL':"''"} AS ${ident(c)}`;
       return from===c?ident(c):`${ident(from)} AS ${ident(c)}`;});
     return `  SELECT ${i+1} AS ${ident(part)}, rowid AS ${ident(at)}, ${columns.join(', ')}\n  FROM ${ident(names[i]||`table ${i+1}`)}`;});
@@ -215,9 +222,11 @@ export function relateTableSql(p:ParamsByType['relate_table'],left:DataTable,rig
   const a=freeName('first',[...held,leftName,rightName]),b=freeName('second',[...held,leftName,rightName,a]);
   const at=freeName('row_at',held),seen=freeName('seen',held),k=keys.map((_,i)=>freeName(`key_${i+1}`,held));
   const declared=result.declared?.decision,label=declared==='keep'?result.declared!.label??'':declared==='empty'?'':undefined;
-  const brought=ident(p.bring.trim());
+  const brought=ident(p.bring.trim()),broughtSql=bringsNumber?`COALESCE(${brought}, '')`:brought;
   const pick=(c:string)=>{
-    if(c===as)return label===undefined?`${b}.${ident(as)}`:`COALESCE(${b}.${ident(as)}, ${isFinite(Number(label))&&label!==''?label:literal(label)}) AS ${ident(as)}`;
+    // A KEPT CATEGORY IS WRITTEN AS A NUMBER only where the step makes it one: a number brought, and a label written as a
+    // number (PR #42 review: '007' on a column of text was written 007, and SQLite gave 7).
+    if(c===as)return label===undefined?`${b}.${ident(as)}`:`COALESCE(${b}.${ident(as)}, ${bringsNumber&&isNumberLabel(label)?label.trim():literal(label)}) AS ${ident(as)}`;
     if(also.includes(c))return label===undefined?`${b}.${ident(c)}`:`COALESCE(${b}.${ident(c)}, '') AS ${ident(c)}`;
     return `${a}.${ident(c)}`;};
   return {sql:[
@@ -231,11 +240,13 @@ export function relateTableSql(p:ParamsByType['relate_table'],left:DataTable,rig
     `  SELECT *, rowid AS ${ident(at)}, ${keys.map((c,i)=>`${foldSql(ident(c),fuzzy,chars,passes)} AS ${ident(k[i]!)}`).join(', ')}`,
     `  FROM ${ident(leftName)}`,
     `), ${b} AS (`,
-    `  SELECT ${[...k.map(ident),bringsNumber?`COALESCE(${brought}, '') AS ${ident(as)}`:as===p.bring.trim()?brought:`${brought} AS ${ident(as)}`,...also.map(ident)].join(', ')}, MIN(${ident(at)}) AS ${ident(seen)}`,
+    `  SELECT ${[...k.map(ident),bringsNumber?`${broughtSql} AS ${ident(as)}`:as===p.bring.trim()?brought:`${brought} AS ${ident(as)}`,...also.map(ident)].join(', ')}, MIN(${ident(at)}) AS ${ident(seen)}`,
     `  FROM (SELECT *, rowid AS ${ident(at)}, ${rightKeys.map((c,i)=>`${foldSql(ident(c),fuzzy,chars,passes)} AS ${ident(k[i]!)}`).join(', ')} FROM ${ident(rightName)})`,
     `  WHERE ${k.map(c=>`${ident(c)} <> ''`).join(' AND ')}`,
     ...(bringsNumber?[`    AND (${ident(p.bring.trim())} IS NOT NULL OR NOT EXISTS (SELECT 1 FROM ${ident(rightName)} AS ${ident('other')} WHERE ${rightKeys.map((c,i)=>`${foldSql(`${ident('other')}.${ident(c)}`,fuzzy,chars,passes)} = ${ident(k[i]!)}`).join(' AND ')} AND ${ident('other')}.${ident(p.bring.trim())} IS NOT NULL))`]:[]),
-    `  GROUP BY ${[...k.map(ident),ident(as),...also.map(ident)].join(', ')}`,
+    // GROUPED BY WHAT IS BROUGHT, not by its new name: a name the second table has a column of would read that column
+    // (PR #42 review).
+    `  GROUP BY ${[...k.map(ident),broughtSql,...also.map(ident)].join(', ')}`,
     `)`,
     `SELECT ${out.columns.map(pick).join(', ')}`,
     `FROM ${a} ${label===undefined?'':'LEFT '}JOIN ${b} ON ${k.map(c=>`${a}.${ident(c)} = ${b}.${ident(c)}`).join(' AND ')}`,

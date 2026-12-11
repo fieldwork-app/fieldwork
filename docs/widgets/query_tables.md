@@ -73,3 +73,8 @@ The form does not join a table with itself, join more than two tables, or write 
 ### 2026-12-10 · Added (0.1.0)
 
 Runs one SQL query over the tables connected to it and gives the result as a table.
+
+**Fixed, 2026-12-11 (PR #42's review):** a query that would write is refused even when it touches no row; a table with
+no column of numbers is read with its own columns only; in the form, **Order by** works on a column both joined tables
+have and puts empty cells last, **Keep groups where** stays shown while a condition in it blocks Apply, a divisor set
+back to none is forgotten, and a ninth table or more is named.

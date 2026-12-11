@@ -406,6 +406,9 @@ version is under **Decisions**: the step stays on the version it was built on un
 in. In the sea-level example, the years brought beside each other by Relate are in millimetres; the rules refused
 them as numbers stating no unit, and the unit had to be typed once per column.
 
+**Fixed, 2026-12-11 (PR #42's review):** a unit declared on one of the table's columns, as Query tables with SQL gives
+its columns of numbers, is filled in too; and a column named `constructor` no longer stops the dialog.
+
 ### 2026-12-08 · Read numbers written as text, from the warning (0.22.1)
 
 Where a run could not read numbers written as text, its warning offers **Read N values as numbers**, as **Data

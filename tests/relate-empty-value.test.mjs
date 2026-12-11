@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {relateTable,relateShape} from '../build/relate-table.js';
+import {relateTable,relateShape,keptSaid} from '../build/relate-table.js';
 
 /** A ROW WITH AN EMPTY VALUE IS A ROW (2026-12-10). PSMSL's annual means: Legaspi, 522, has a row for 1994 whose mean is
  *  empty. Relate said "no row in the second table" and asked whether to drop the gauge or write a category in its place,
@@ -55,4 +55,42 @@ test('a column the second table declares numeric is brought as a number, with it
   const r=relateTable(gauges,shifts,{on:'psmsl_id',bring:'shift_mm'});
   assert.equal(r.table.numericKeys?.shift_mm,'millimetres');
   assert.equal(r.table.rows.find(x=>x.key.psmsl_id==='145').key.shift_mm,'29.35');
+});
+
+/** MORE COLUMNS FROM A ROW WHOSE VALUE IS EMPTY (PR #42 review). Legaspi's 1994 row is matched with an empty mean; asking
+ *  for its station name as well threw a TypeError, because the rows the more columns come from skipped that row. */
+test('a key whose only row has an empty value brings its other columns too, once or one row per match',()=>{
+  const named=rows=>({kind:'data-table',keys:['psmsl_id','year','station'],valueField:'msl_mm',unit:'millimetre',rowCount:rows.length,
+    missingValueCount:rows.filter(r=>r[3]===null).length,rows:rows.map(([id,year,station,value])=>({key:{psmsl_id:id,year,station},value}))});
+  const right=named([['145','1994','Manila',7296],['522','1994','Legaspi',null]]);
+  for(const several of [undefined,'each']){
+    const request={on:'psmsl_id',bring:'msl_mm',bringAs:'msl_1994',alsoBring:['station'],...(several?{several}:{})};
+    const shape=relateShape(y1993,right,request);
+    const r=relateTable(y1993,right,{...request,unmatched:{decision:'drop',signature:shape.signature}});
+    const legaspi=r.table.rows.filter(x=>x.key.psmsl_id==='522');
+    assert.equal(legaspi.length,1,`${several??'one'}: Legaspi is one row`);
+    assert.equal(legaspi[0].key.msl_1994,'');
+    assert.equal(legaspi[0].key.station,'Legaspi');
+  }
+});
+
+test('a key with a value and an empty row is refused as two values, naming the empty cell, with more columns asked for',()=>{
+  const right={kind:'data-table',keys:['psmsl_id','station'],valueField:'msl_mm',unit:'millimetre',rowCount:3,missingValueCount:1,
+    rows:[{key:{psmsl_id:'145',station:'Manila'},value:7296},{key:{psmsl_id:'522',station:'Legaspi'},value:7100},{key:{psmsl_id:'522',station:'Legaspi'},value:null}]};
+  assert.throws(()=>relateShape(y1993,right,{on:'psmsl_id',bring:'msl_mm',alsoBring:['station']}),
+    e=>/more than one "msl_mm"/.test(e.message)&&/an empty cell/.test(e.message)&&!/undefined/.test(e.message));
+});
+
+/** THE RECEIPT SAYS WHAT WAS KEPT (PR #42 review): rows kept with the value empty were said as kept as "undefined", a
+ *  category the second table never measured. */
+test('the receipt says rows kept with the value empty, and rows kept under a category by its name',()=>{
+  const y2013=table([['145','2013',7600]],'msl_mm');
+  const request={on:'psmsl_id',bring:'msl_mm',bringAs:'msl_2013'};
+  const signature=relateShape(y1993,y2013,request).signature;
+  const empty=relateTable(y1993,y2013,{...request,unmatched:{decision:'empty',signature}});
+  assert.equal(keptSaid(empty),', 2 kept with the value empty at the practitioner’s declared choice');
+  const named=relateTable(y1993,y2013,{...request,unmatched:{decision:'keep',label:'no record',signature}});
+  assert.equal(keptSaid(named),', 2 kept as “no record” at the practitioner’s declared choice, a category the second table never measured');
+  const dropped=relateTable(y1993,y2013,{...request,unmatched:{decision:'drop',signature}});
+  assert.equal(keptSaid(dropped),'');
 });

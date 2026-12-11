@@ -62,7 +62,8 @@ export function builderMarkup(plan:QueryPlan,tables:readonly PlanTable[],esc:Esc
     +`<button type="button" class="button small" id="qb-col-add">Add a column</button></fieldset>`;
 
   const summarised=plan.group.length>0||plan.columns.some(o=>o.kind!=='as it is'&&o.kind!=='divided by');
-  const having=!summarised?'':`<fieldset class="qb-part"><legend>Keep groups where</legend>`
+  // SHOWN WHILE IT HOLDS A CONDITION, even with nothing summarised: hidden, it still blocked Apply (PR #42 review).
+  const having=!summarised&&!plan.having.length?'':`<fieldset class="qb-part"><legend>Keep groups where</legend>`
     +plan.having.map((h,i)=>`<div class="qb-row">`
       +`<select id="qb-having-output-${i}" aria-label="Column of the result">${options(results,h.output,esc,'Choose a column')}</select>`
       +compare(`qb-having-compare-${i}`,h.compare)
@@ -108,10 +109,12 @@ export function wireBuilder(root:HTMLElement,plan:QueryPlan,tables:readonly Plan
     else if(id.startsWith('qb-col-kind-')){const o=plan.columns[at(id)]!,was=autoName(o);o.kind=v as Summary;
       if(o.kind==='count of rows'){delete o.column;delete o.over;}
       if(o.kind!=='divided by'){delete o.over;delete o.times;}
+      // A COLUMN OF TEXT IS NOT KEPT for a summary of numbers, where the form no longer offers it (PR #42 review).
+      if(o.column&&o.kind!=='as it is'&&!tables[o.column.table]?.numbers.includes(o.column.column))delete o.column;
       renamed(o,was);}
     else if(id.startsWith('qb-col-column-')){const o=plan.columns[at(id)]!,was=autoName(o),c=columnOf(v);
       if(c)o.column=c;else delete o.column;renamed(o,was);}
-    else if(id.startsWith('qb-col-over-')){const c=columnOf(v);if(c)plan.columns[at(id)]!.over=c;}
+    else if(id.startsWith('qb-col-over-')){const o=plan.columns[at(id)]!,c=columnOf(v);if(c)o.over=c;else delete o.over;}
     else if(id.startsWith('qb-col-times-')){const n=Number(v);plan.columns[at(id)]!.times=Number.isFinite(n)&&v.trim()!==''?n:1;}
     else if(id.startsWith('qb-col-as-'))plan.columns[at(id)]!.as=v;
     else if(id.startsWith('qb-having-output-'))plan.having[at(id)]!.output=v;

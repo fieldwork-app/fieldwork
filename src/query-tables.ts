@@ -34,7 +34,7 @@ export const queryPort=(index:number):string=>index===0?'records':`records_${ind
 export const queryTableCount=(p:{tableCount?:number}):number=>Number.isInteger(p.tableCount)&&p.tableCount!>1?p.tableCount!:1;
 
 /** The query with its comments taken out, to read its first word. */
-const uncommented=(query:string)=>query.replace(/--[^\n]*/g,' ').replace(/\/\*[\s\S]*?\*\//g,' ').trim();
+const uncommented=(query:string)=>query.replace(/--[^\n]*|\/\*[\s\S]*?\*\//g,' ').trim();
 
 /** WHY A QUERY CANNOT RUN, before it runs, or null: nothing written, or a first word that is not SELECT or WITH. */
 export function queryRefusal(query:string|undefined):string|null{
@@ -78,13 +78,22 @@ export function queryTables(SQL:SqlJsStatic,inputs:readonly QueryInput[],params:
   const db=new SQL.Database();
   try{
     const rowsIn:number[]=[];
+    const inputNumbers=new Set<string>();
+    // ONE TRANSACTION for the copies: row by row, each insert was its own (PR #42 review measured 50,000 rows at 692 ms, 27 ms in one).
+    db.run('BEGIN');
     for(const {name,table} of inputs){
       const file=sqlRowsOf(table);rowsIn.push(file.rows.length);
+      for(const c of file.numbers)inputNumbers.add(c);
+      if(!file.columns.length)throw new Error(`"${name}" has no columns, so there is nothing to query in it.`);
       db.run(`CREATE TABLE ${ident(name)} (${file.columns.map(c=>`${ident(c)} ${file.numbers.includes(c)?'REAL':'TEXT'}`).join(', ')})`);
       const insert=db.prepare(`INSERT INTO ${ident(name)} VALUES (${file.columns.map(()=>'?').join(', ')})`);
       for(const row of file.rows)insert.run(file.columns.map(c=>row[c]??null));
       insert.free();
     }
+    db.run('COMMIT');
+    // READ-ONLY ONCE THE INPUTS ARE IN: a WITH … DELETE that matched no row changed nothing, so counting changes let it
+    // through (PR #42 review). SQLite now refuses any statement that would write; the count stays as a second check.
+    db.run('PRAGMA query_only = ON');
     const changes=()=>Number(db.exec('SELECT total_changes()')[0]!.values[0]![0]);
     const before=changes();
     // ONE STATEMENT: the first is run, and anything after it but comments is refused rather than ignored. The iterator
@@ -96,16 +105,20 @@ export function queryTables(SQL:SqlJsStatic,inputs:readonly QueryInput[],params:
       throw new Error('A query here is one statement, and this one has more. Remove what follows the first ";".');}
     const columns:string[]=statement.getColumnNames();
     const raw:unknown[][]=[];
-    try{while(statement.step())raw.push(statement.get());}finally{statement.free();}
-    if(changes()!==before)throw new Error('This query changed rows. A query here only reads: write it as a SELECT.');
+    const readOnly='This query changed rows. A query here only reads: write it as a SELECT.';
+    try{while(statement.step())raw.push(statement.get());}
+    catch(e){if(/readonly|read-only|query_only/i.test((e as Error).message))throw new Error(readOnly);throw e;}
+    finally{statement.free();}
+    if(changes()!==before)throw new Error(readOnly);
+    if(!columns.length)throw new Error('This query gives no columns. A query here reads: write it as a SELECT.');
     if(new Set(columns.map(c=>c.toLowerCase())).size!==columns.length){
       const twice=columns.find((c,i)=>columns.findIndex(d=>d.toLowerCase()===c.toLowerCase())!==i);
       throw new Error(`Two columns of the result are called "${twice}". Name each with AS.`);}
-    return resultTable(columns,raw,inputs,params,rowsIn);
+    return resultTable(columns,raw,inputs,params,rowsIn,inputNumbers);
   }finally{db.close();}
 }
 
-function resultTable(columns:string[],raw:unknown[][],inputs:readonly QueryInput[],params:QueryParams,rowsIn:number[]):QueryResult{
+function resultTable(columns:string[],raw:unknown[][],inputs:readonly QueryInput[],params:QueryParams,rowsIn:number[],inputNumbers:ReadonlySet<string>):QueryResult{
   const at=(c:string)=>columns.indexOf(c);
   const numbers=columns.filter(c=>{let any=false;
     for(const row of raw){const v=row[at(c)];if(v===null||v===undefined)continue;if(typeof v!=='number'||!Number.isFinite(v))return false;any=true;}
@@ -119,7 +132,6 @@ function resultTable(columns:string[],raw:unknown[][],inputs:readonly QueryInput
   const passed:Record<string,string>={};
   for(const c of numbers){const given=[...new Set(inputs.flatMap(i=>{const u=unitsOf(i.table)[c];return u?[u]:[];}))];if(given.length===1)passed[c]=given[0]!;}
   const unit=(c:string)=>declared[c]??passed[c];
-  const inputNumbers=new Set(inputs.flatMap(i=>sqlRowsOf(i.table).numbers));
   const newColumns=numbers.filter(c=>!inputNumbers.has(c));
   const unitless=numbers.filter(c=>!unit(c));
   const described=Object.fromEntries(numbers.filter(c=>unit(c)).map(c=>[c,{unit:unit(c)!,origin:(declared[c]?'practitioner':'file') as 'practitioner'|'file',confirmed:true}]));
