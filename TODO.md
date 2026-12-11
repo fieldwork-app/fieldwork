@@ -791,7 +791,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        **Built 2026-12-11:** all four, and the audit re-run (gis-kernel-7, nearest neighbour, and gis-kernel-8 found).
        Bilinear sampling was ported, measured slower below about 2,000 points, and left out.
        **Also 2026-12-11:** Reachable corridor and Travel time band retired into Network isochrone, on the
-       practitioner's word ([audit](docs/audits/reachable-corridor-retired.md)).
+       practitioner's word ([audit](docs/audits/reachable-corridor-retired.md)). **gis-kernel-7 built 2026-12-11**:
+       the nearest candidate and deduplication's pairs, bounded, in the kernel; check 42's nearest site moved to the
+       geodesic ([lab PR #17](https://github.com/digital-twin-ph/validation-lab/pull/17)), gis-kernel-6's last lab follow-up.
   - **0.228, efficiency, effectiveness and WCAG.**
     5. **Example load time split** among network, parse, kernel, runs and drawing; the DRC example's double hash
        (0.7 s) first; the remaining caps pushed to the brink and the limits ledger re-scanned (both). The drawn-line

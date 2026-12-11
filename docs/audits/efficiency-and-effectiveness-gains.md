@@ -107,6 +107,10 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-11 | Convex hull and donut | effectiveness | – | the TypeScript's answers to the bit, 300 hull cases and three donut seeds | the TypeScript kept as the reference | `tests/small-ports-kernel.test.mjs` |
 | 2026-12-11 | Bilinear sampling in the kernel, not kept | speed | 100 points 0.05 ms; 1,000 0.56 ms; 100,000 19.1 ms | 1.08 ms; 0.96 ms; 6.5 ms, and a 52 MB grid held in the kernel | a 0.1° world grid | [kernel audit](kernel-coverage-audit.md): slower at the sizes Sample raster meets |
 | 2026-12-11 | Kernel size after item 4 | memory | 221,871 bytes | 229,164 bytes | the compiled kernel, with hull and donut | – |
+| 2026-12-11 | gis-kernel-7: nearest candidate in the kernel, bounded | speed | 200 × 200 34 ms; 1,000 × 1,000 858 ms; 5,000 × 2,000 8,542 ms | 4 ms; 67 ms; 660 ms | points and candidates scattered over a 10° square in eastern DRC, median of three runs, Node, the same Mac | [kernel audit](kernel-coverage-audit.md), `scripts/time-nearest.mjs` |
+| 2026-12-11 | gis-kernel-7: deduplication's pairs in the kernel | speed and fewer calls | 1,000 records 218 ms; 4,000 3,445 ms; one geodesic every pair | 31 ms; 469 ms; a geodesic only where the bound cannot settle the pair | two layers, blocked at 500 m | `scripts/time-nearest.mjs` |
+| 2026-12-11 | gis-kernel-7 | effectiveness | – | the loop's answers, ties and metres included | the loop kept as the reference | `tests/nearest-kernel.test.mjs` |
+| 2026-12-11 | Kernel size after gis-kernel-7 | memory | 229,164 bytes | 231,482 bytes | the compiled kernel | – |
 
 ## Baselines
 

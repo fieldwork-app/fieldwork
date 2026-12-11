@@ -81,6 +81,10 @@ pub(crate) mod region;
 pub mod hull;
 pub mod donut;
 
+/// The nearest candidate and the pairs within a distance, the geodesic solved only where a bound cannot settle it
+/// (gis-kernel-7, 2026-12-11).
+pub mod nearest;
+
 fn ratio(numerator: f64, denominator: f64) -> f64 {
     if denominator > 0.0 {
         numerator / denominator

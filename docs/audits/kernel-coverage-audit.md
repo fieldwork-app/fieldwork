@@ -58,6 +58,7 @@ Georeference fitting, map insets and drawing order are interactive or drawing wo
 | small ports: convex hull | 2026-12-11 | `kernel/src/hull.rs` is `hullOf` ported: the monotone chain over points sorted in place, each half its own stack. The same ring to the bit as the TypeScript, kept as `tests/small-ports-reference.mjs`, over 300 seeded cases scattered, on a line, on a grid and repeated (`tests/small-ports-kernel.test.mjs`). A thousand points in 0.12 ms against 0.34; a hundred thousand in 7.2 ms against 32.9; a million in 80 ms against 602 (`scripts/time-small-ports.mjs`, median of seven). |
 | small ports: donut move | 2026-12-11 | `kernel/src/donut.rs` is `moveDonut`'s loop ported: the same generator drawn in the same order, each point sent along the geodesic in the kernel, one call for every point where there had been two a point. The same points to the bit, three seeds, one place and scattered ones. A hundred thousand points in 58.5 ms against 65.0; a thousand in 0.78 against 0.96. The geodesic is most of the time, so the gain is small. |
 | small ports: bilinear sampling | 2026-12-11 | **Ported, measured and left out.** A kernel version gave the TypeScript's values to the bit, but the grid must first be copied into the kernel's memory, and that memory is kept for good: a 0.1° world grid is 52 MB and 1.6 ms to copy. Over that grid, 100 points took 1.08 ms against 0.05; 1,000 points 0.96 ms against 0.56; 100,000 points 6.5 ms against 19.1. Sample raster reads facilities and survey points, hundreds to thousands, so the kernel would be slower where it is used and hold a second copy of the grid. Worth revisiting only if a grid comes to live in the kernel's memory from the moment it is read. Measured with the module built, then removed before commit. |
+| gis-kernel-7 | 2026-12-11 | `kernel/src/nearest.rs`: the nearest candidate, and the pairs within a distance that Deduplicate records blocks on, with a pair's geodesic solved only where a lower bound cannot rule it out. The bound is the great-circle distance on a sphere of radius a(1 − e²), 6,335,439 m, the ellipsoid's least radius of curvature: the ellipsoid's metric is pointwise at least that sphere's, so no path, the geodesic included, is shorter. Held below the geodesic over 200,000 random pairs, short and long, polar and across 180°. The nearest search starts from the candidate with the least bound. The same answers as the loop over every pair, kept as `tests/nearest-reference.mjs`: 400 searches and 40 deduplications, ties and metres included. Nearest of 2,000 for 5,000 points in 660 ms against 8,542; 4,000 records deduplicated in 469 ms against 3,445. Not established: the gain where candidates are all about equally far, a ring round the point, where no bound settles anything; there it is the loop's cost plus the bounds'. |
 
 ## Re-run, 2026-12-11
 
@@ -65,14 +66,14 @@ After gis-kernel-5, epi-kernel-1, earth-8 and the small ports. The kernel now ow
 density, travel time, the centre rule for cells, point in polygon, network search, the street network's parts, the
 Earth's geodesics and areas, the area overlap check, the convex hull and the donut's move. turf is gone from `src/`:
 JSTS, which `@turf/buffer` carries, still widens lines and areas in `geodesic-buffer.ts`, in a projection the kernel's
-geodesics define. The kernel is 229,164 bytes, from 172,041 before gis-kernel-5.
+geodesics define. The kernel is 229,164 bytes, from 172,041 before gis-kernel-5 (231,482 with gis-kernel-7).
 
 | Finding | What remains | Evidence |
 | --- | --- | --- |
-| gis-kernel-7 | Nearest neighbour compares every point with every candidate, each pair one geodesic solution through the kernel: n × m kernel calls, with no bound to skip candidates plainly farther than the best so far. | `src/nearest-neighbour.ts` `nearestOf` |
+| gis-kernel-7 | Nearest neighbour compares every point with every candidate, each pair one geodesic solution through the kernel: n × m kernel calls, with no bound to skip candidates plainly farther than the best so far. **Fixed 2026-12-11.** | `src/nearest-neighbour.ts` `nearestOf` |
 | gis-kernel-8 | Union and intersection are still polyclip-ts, in a UTM projection or in longitude and latitude (`buffer-point.ts` `dissolve`, `catchments.ts`), and the widening is JSTS. Both are libraries, not hand-written; listed so the next re-run checks them. | those files |
 
-Not established: whether gis-kernel-7 is slow at the sizes Fieldwork meets. It has not been timed.
+gis-kernel-7 was fixed the same day: the Fixed table above.
 
 ## Order proposed
 

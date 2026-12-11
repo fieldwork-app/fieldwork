@@ -130,6 +130,10 @@ similarity. A figure that reports a deduplicated count can therefore say what pr
 
 ## History
 
+### 2026-12-11 · Pairs are found in the kernel (0.8.1)
+
+Pairs within the blocking distance are found by the kernel, about seven times faster for a few thousand records. The pairs and their distances are the same.
+
 ### 2026-12-08 · The run's tables and the review in the dialog (0.8.0)
 
 The Inspector's **Result** held two tables of counts and the **Review pairs** button, where every other step shows one

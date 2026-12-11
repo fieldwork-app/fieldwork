@@ -960,7 +960,7 @@
   {
    "id": "urn:fieldwork:widget:deduplicate_records",
    "nodeType": "deduplicate_records",
-   "currentVersion": "0.8.0",
+   "currentVersion": "0.8.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -1011,6 +1011,11 @@
      "version": "0.8.0",
      "path": "widgets/releases/deduplicate_records/0.8.0.json",
      "sha256": "343cedbb6ddec6ba6f5ed55f5ccd7c58f0ed6810a47a4fe2b717899f60e390b4"
+    },
+    {
+     "version": "0.8.1",
+     "path": "widgets/releases/deduplicate_records/0.8.1.json",
+     "sha256": "9919098bb716d480d0afec5271295e34de4b5057098d463633e35112f2097833"
     }
    ],
    "previousNodeTypes": [
@@ -2163,7 +2168,7 @@
   {
    "id": "urn:fieldwork:widget:measure_distance",
    "nodeType": "measure_distance",
-   "currentVersion": "0.12.1",
+   "currentVersion": "0.12.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -2229,6 +2234,11 @@
      "version": "0.12.1",
      "path": "widgets/releases/measure_distance/0.12.1.json",
      "sha256": "16f881caad49d9e07965e833397dd5d25ed64ff1b81cba6774674be7588a6c7c"
+    },
+    {
+     "version": "0.12.2",
+     "path": "widgets/releases/measure_distance/0.12.2.json",
+     "sha256": "57fed4813bfc60e088374329482092602dcc491a63f70857f04a4bdd9d2361f8"
     }
    ],
    "previousNodeTypes": [

@@ -45,6 +45,10 @@ shown in a local build is not a claim that it has been published.
   the same code, and several time bands at once; the two steps were parts of it, run only through micro-workflows,
   which retired in November. No workflow used either. A saved workflow holding one refuses to open, naming it
   (Reachable corridor 1.0.0, Travel time band 1.0.0; docs/audits/reachable-corridor-retired.md).
+- **The nearest candidate and nearby pairs are found in the kernel.** Measure distance finds the nearest of 2,000
+  candidates for 5,000 points in 660 ms, from 8,542; Deduplicate records finds the pairs within its blocking distance
+  among 4,000 records in 469 ms, from 3,445. A pair is given a lower bound first and its geodesic solved only where the
+  bound cannot rule it out. The answers are the same (Measure distance 0.12.2, Deduplicate records 0.8.1).
 
 ## 0.226.0
 

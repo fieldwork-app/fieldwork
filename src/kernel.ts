@@ -130,6 +130,13 @@ export interface Kernel {
   hull_prepare(points:number):number; hull_ptr(which:number):number; hull_run():number;
   // The donut geomask's move (kernel/src/donut.rs): longitude and latitude at donut_ptr(), overwritten where each is moved.
   donut_prepare(points:number):number; donut_ptr():number; donut_run(innerM:number,outerM:number,seed:number):void;
+  // The nearest candidate (kernel/src/nearest.rs, gis-kernel-7): the point at nearest_ptr(0), candidates (lon, lat) at (1);
+  // nearest_run writes the candidate's index and its kilometres at (2) and returns the geodesics solved.
+  nearest_prepare(candidates:number):number; nearest_ptr(which:number):number; nearest_run():number;
+  // Pairs within a distance: points (lon, lat) at pairs_ptr(0), each one's group at (1); pairs_candidates bounds how many
+  // can be, pairs_room makes room for them, pairs_within writes (i, j, metres) at (2) and returns how many.
+  pairs_prepare(points:number):number; pairs_ptr(which:number):number; pairs_candidates(metres:number):number;
+  pairs_room(pairs:number):number; pairs_within(metres:number):number;
   // Pooling proportions across studies (kernel/src/pool.rs, experiment 245): events then totals at pool_ptr(0); four numbers a
   // study, then twelve of the pooled result, at pool_ptr(1). pool_run returns the studies pooled or a negative code.
   pool_prepare(studies:number):number; pool_ptr(which:number):number;
