@@ -740,7 +740,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         the visual builder in its dialog. Left: the DuckDB lab check and a worked example that uses it. **The example
         (the practitioner, 2026-12-11):** *"For SQL, we can just add a workflow to an existing worked example."* **Done
         2026-12-11** in 0.226: the sea-level example's sixth workflow, two SQL steps, one reading two tables (pinned at
-        1ddd9f9). The example's PSMSL rows taken out, PSMSL stating no licence. Left: the DuckDB lab check.
+        1ddd9f9). The example's PSMSL rows taken out, PSMSL stating no licence. **The DuckDB lab check done 2026-12-11:** check 67 (validation-lab PR #16), 32 of 32 figures agree; the four dialect queries differ as expected.
      3. **Drug resistance, HIV and TB**, from Gemini's research note
         (docs/research/drug-resistance-mutations-resources-2026-12-09.md), and the genomic epidemiology worked example
         (item 10) on the same ground: HIV and TB chosen by the practitioner. **Sources checked 2026-12-09**

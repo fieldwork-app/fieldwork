@@ -9,8 +9,8 @@
  "measuredAt": "2026-12-10",
  "counts": {
   "widgets": 62,
-  "covered": 38,
-  "awaiting": 10,
+  "covered": 39,
+  "awaiting": 9,
   "none": 13,
   "blocked": 1
  },
@@ -227,8 +227,8 @@
   {
    "nodeType": "query_tables",
    "expectation": "parity",
-   "check": null,
-   "computes": "Loads each table as its file view (keys as text, '' for empty; numbers as numbers, NULL for empty), runs one SELECT in SQLite and reads the result's columns back as keys or numbers with units. DuckDB, given the same rows and the same query, recomputes the result; the check compares them, and the four table steps' As SQL are its first queries."
+   "check": "67-query-tables-duckdb",
+   "computes": "Loads each table as its file view (keys as text, '' for empty; numbers as numbers, NULL for empty), runs one SELECT in SQLite and reads the result's columns back as keys or numbers with units. DuckDB, given the same rows and the same query, recomputes the result; check 67 compares them on eight portable queries and records four where the engines differ. The four table steps' As SQL are not among its queries yet."
   },
   {
    "nodeType": "raster_input",

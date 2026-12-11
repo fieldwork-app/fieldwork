@@ -2,7 +2,7 @@
 
 _Created 2026-12-09 · Updated 2026-12-11_
 
-**Status:** asked; answered 2026-12-09; the smaller step first (question 6) built for all four table steps, 2026-12-10; the SQL step's admission review written 2026-12-10, and the step built the same day as Query tables with SQL 0.1.0, with the visual builder in its dialog; the worked example added 2026-12-11 (the sea-level example's sixth workflow); the DuckDB check remains. Written before anything is built. The practitioner, 2026-12-09: *"Is it possible to actually produce
+**Status:** asked; answered 2026-12-09; the smaller step first (question 6) built for all four table steps, 2026-12-10; the SQL step's admission review written 2026-12-10, and the step built the same day as Query tables with SQL 0.1.0, with the visual builder in its dialog; the worked example added 2026-12-11 (the sea-level example's sixth workflow); the DuckDB check, lab check 67, merged 2026-12-11 (validation-lab PR #16): eight portable queries agree, 32 of 32 figures, and the four dialect queries differ as expected. Written before anything is built. The practitioner, 2026-12-09: *"Is it possible to actually produce
 a table from another by SQL query?"*, then, told what it would meet: *"Yes as an experiment"*.
 
 ## The question
@@ -314,7 +314,7 @@ What is checked, in `tests/query-tables.test.mjs`: the As SQL of Total within gr
 column and Append rows, each run through this step on the step's own input, gives the step's own table; `HAVING` and a
 table joined with itself; the three shapes and their units; the refusals; an empty result. In
 `tests/query-tables.browser.mjs` (Chromium): two tables listed in the dialog, a join previewed, a unit asked and kept,
-the run, and a `DELETE` refused before Apply. The DuckDB check is not written.
+the run, and a `DELETE` refused before Apply. The DuckDB check was written later, on 2026-12-11 (lab check 67).
 
 ## The visual builder, designed 2026-12-10
 
@@ -391,7 +391,7 @@ and choose. Two defects came with it, both fixed with tests that failed first (T
 files chosen together were recorded under a zip's name no file has and the digest of nothing; and a table whose rows
 are not kept said only "Import a table before running."
 
-**Not established:** the DuckDB check; that trainees can read a query of this length; why the gauges and AR6 differ.
+**Not established:** that trainees can read a query of this length; why the gauges and AR6 differ.
 
 ## How it would be checked
 
