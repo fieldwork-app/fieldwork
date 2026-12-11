@@ -59,7 +59,7 @@ const esc=(value:unknown)=>ctx.esc(value);
 const LAYER_COLOUR_NAMES=['blue','vermillion','bluish green','orange','reddish purple','sky blue'];
 const layerDefaultColour=(index:number)=>FIGURE_PALETTE[index%FIGURE_PALETTE.length]!;
 function getNode<K extends 'map_output'>(w:Workflow,id:string,type:K):WorkflowNode<K>{
-  const node=required(w.nodes.find(n=>n.id===id));if(node.type!==type)throw new Error('Node type changed while editing');return node as WorkflowNode<K>;
+  const node=required(w.nodes.find(n=>n.id===id));if(node.type!==type)throw new Error('Step type changed while editing');return node as WorkflowNode<K>;
 }
 
 /** WHICH ATTRIBUTE NAMES A PART, from what the last run drew. Interactive only: the static figure names

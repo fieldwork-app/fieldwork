@@ -3042,6 +3042,13 @@ demoted one level and nothing else changed. An item here is a decision to do it 
 
 ### Widget, node and step: one meaning each in the interface and the manual (raised 2026-12-11, after 0.225)
 
+**Done 2026-12-11, for 0.226.** The practitioner agreed the rows that day: widget (the palette), step (a widget placed
+in a workflow), node (the same, where the graph is the subject), run of a step (one execution); "workflow step"
+withdrawn, held at a ceiling of 9 dated uses in docs/withdrawn-vocabulary.json, and `fw:WorkflowStep` relabelled "Run
+of a step" with its identifier kept. 23 interface strings and 9 manual lines reworded; `validate:step-word` fails on a
+new one, seen finding 32 places on the tree before the sweep. Not swept: comments and code, which may say node, and
+History sections, which are dated records.
+
 The practitioner, 2026-12-11: *"I think we are introducing a potential drift in our fieldwork language, step, vs widget
 vs node. We have to disambiguate."* Then, on where the words come from: *"Widgets are the artifacts we see on the
 palette. Node comes from nodes and edges, which a workflow is. And steps because nodes in a workflow constitute

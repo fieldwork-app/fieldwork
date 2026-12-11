@@ -53,7 +53,7 @@ function implemented(w:Workflow,node:WorkflowNode<'study_design'>):ChecklistItem
   const items:ChecklistItem[]=[];
   if(investigatorAllocated(node.params))return [item('stopped',
     'No design is declared, because investigators allocated exposure',false,
-    'The five designs are observational. Computations run under neutral names. Change the answer on allocation, or remove this node.')];
+    'The five designs are observational. Computations run under neutral names. Change the answer on allocation, or remove this step.')];
 
   if(licence.estimates.length){
     // A REGRESSION IS A COMPARISON TOO, and reads the design's licences (experiment 176). The Rate ratio widget counted

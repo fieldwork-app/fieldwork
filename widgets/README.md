@@ -36,10 +36,10 @@ Then the mechanics, in order. Nothing here is generated for you except the last 
 | — | `widgets/classification.json` | **Derived — never hand-edit.** `build.mjs` regenerates it and `validate:widgets` fails if it is stale |
 
 **Terminology, because these are counted separately.** A **widget** is the versioned
-contract this registry lists; a **node** is one instance of a widget in one workflow; a
-**workflow step** is one execution of a node. Usage asks whether any example
-instantiates a widget; firing asks how many steps ran. They differ, because a shared
-upstream node executes once however many branches consume it.
+contract this registry lists; a **step** is one widget placed in one workflow (a **node**
+where the graph is the subject); a **run of a step** is one execution of it. Usage asks
+whether any example places a widget; firing asks how many runs of steps there were. They
+differ, because a step that several branches draw on runs once, not once per branch.
 
 **Widget usage.** `npm run usage:widgets` counts nodes per widget across the shipped
 examples and the frozen fixtures, and lists the widgets no example instantiates. A widget

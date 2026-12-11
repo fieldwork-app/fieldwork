@@ -27,7 +27,7 @@ quietly working with fewer.
 
 **Columns and their kinds.** Each attribute has a declared kind — number, text, or a term from a
 list you give. The data quality panel profiles a column, shows which values do not match its kind,
-and offers a repair. A repair is recorded with the node and appears in the run evidence; it never
+and offers a repair. A repair is recorded with the step and appears in the run evidence; it never
 overwrites what the file held.
 
 ## What you connect

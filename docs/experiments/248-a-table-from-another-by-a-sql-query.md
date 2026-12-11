@@ -1,6 +1,6 @@
 # 248 · A table from another by a SQL query
 
-_Created 2026-12-09 · Updated 2026-12-10_
+_Created 2026-12-09 · Updated 2026-12-11_
 
 **Status:** asked; answered 2026-12-09; the smaller step first (question 6) built for all four table steps, 2026-12-10; the SQL step's admission review written 2026-12-10, and the step built the same day as Query tables with SQL 0.1.0, with the visual builder in its dialog; the worked example added 2026-12-11 (the sea-level example's sixth workflow); the DuckDB check remains. Written before anything is built. The practitioner, 2026-12-09: *"Is it possible to actually produce
 a table from another by SQL query?"*, then, told what it would meet: *"Yes as an experiment"*.
@@ -366,6 +366,11 @@ The practitioner: *"For SQL, we can just add a workflow to an existing worked ex
 two table inputs to SQL widget"*. Chosen from three proposed (sea level, syndromic surveillance, Brazil dengue): the
 sea-level example's sixth workflow, [example-2026-sea-level-rise-philippines](https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines)
 at 1ddd9f9, *How much faster does the sea rise at Manila than at Surigao, and does AR6 say the same?*
+
+_Corrected 2026-12-11, at 7fe8508: the workflow's name field holds 80 characters, so the project kept that name cut off
+before its question mark, and `validate:examples` refused it as not a question. Found by the fast checks after the
+example was pinned. Now *How much faster does the sea rise at Manila than at Surigao, and does AR6 agree?*, 80
+characters._
 
 | Step | Reads | What no other step does |
 | --- | --- | --- |

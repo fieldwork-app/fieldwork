@@ -17,8 +17,8 @@ test('a table whose rows are not kept names the file to choose again',async({pag
   await page.waitForSelector('html[data-ready]');
   await page.locator('#workflow-file').setInputFiles({name:'w.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(workflow))});
   await page.locator('#run-button').click();
-  const notice=page.locator('#workflow-state').locator('..');
-  await expect(page.locator('body')).toContainText('rows are not kept in the project',{timeout:20000});
-  await expect(page.locator('body')).toContainText('145.rlrdata');
-  await expect(notice).not.toContainText('Import a table before running');
+  const toast=page.locator('#toast');
+  await expect(toast).toContainText('rows are not kept in the project',{timeout:20000});
+  await expect(toast).toContainText('145.rlrdata');
+  await expect(toast).not.toContainText('Import a table before running');
 });

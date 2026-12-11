@@ -32,7 +32,7 @@ test('each step\'s Result opens with what it carries, and a changed workflow dro
   await expect(page.locator('#inspector-content [data-carried]')).toContainText('1,000 rows');
   // A change to the workflow: the count was of the last run.
   page.on('dialog',d=>d.accept());
-  await page.locator('#inspector-content').getByRole('button',{name:'Remove node'}).click();
+  await page.locator('#inspector-content').getByRole('button',{name:'Remove step'}).click();
   await expect(page.locator('.react-flow__node[data-id="tab"]')).toHaveCount(0);
   await page.locator('.react-flow__node[data-id="pts"]').click();
   await expect(page.locator('#inspector-content [data-carried]')).toHaveCount(0);

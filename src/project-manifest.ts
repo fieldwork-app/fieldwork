@@ -49,7 +49,7 @@ export function assertProjectManifest(workflow:Workflow):void{
   // replaced on the next save. Refusing it would make every workflow saved before 2026-10-20
   // unloadable, which is a worse failure than carrying one stale manifest for one more save.
   if(isRecord(manifest)&&String(manifest.schema)==='fieldwork/project-manifest/1')return;
-  if(!isRecord(manifest)||manifest.schema!=='fieldwork/project-manifest/2'||!Number.isSafeInteger(manifest.revision)||manifest.revision<1||typeof manifest.updatedAt!=='string'||!Number.isFinite(Date.parse(manifest.updatedAt))||canonical(manifest.inventory)!==canonical(projectInventory(workflow)))throw new Error('Project manifest does not match its nodes, connections, records or references. Import a complete project.');
+  if(!isRecord(manifest)||manifest.schema!=='fieldwork/project-manifest/2'||!Number.isSafeInteger(manifest.revision)||manifest.revision<1||typeof manifest.updatedAt!=='string'||!Number.isFinite(Date.parse(manifest.updatedAt))||canonical(manifest.inventory)!==canonical(projectInventory(workflow)))throw new Error('Project manifest does not match its steps, connections, records or references. Import a complete project.');
 }
 export function syncProjectManifest(workflow:Workflow,touch=false):void{
   const inventory=projectInventory(workflow),previous=workflow.manifest;

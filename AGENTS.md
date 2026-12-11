@@ -87,7 +87,8 @@ practitioner wire three nodes to ask one question. D10 requires that some exampl
 widget — `npm run usage:widgets` reports which are at zero. D5, D6, D8 and D9 have
 never been applied and are proposals, not gates ([the rule audit](docs/audits/rule-audit.md)). Keep the three counted
 terms distinct in prose as well as in code: a **widget** is the versioned contract, a
-**node** is one instance of it in a workflow, a **workflow step** is one execution. Record the audit answers in
+**step** is one instance of it in a workflow (a **node** where the graph is the subject), a **run of a step** is one
+execution. "Workflow step" for an execution was withdrawn on 2026-12-11. Record the audit answers in
 the experiment record that proposes the primitive, and write that record before the
 implementation.
 

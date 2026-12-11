@@ -9,7 +9,7 @@ const legacy=JSON.parse(await readFile(new URL('./fixtures/old-naledi-source-202
  *  a candidate filter knob, the nearest-neighbour search, and travel_time. A widget that cannot be
  *  replaced by one other widget cannot be migrated, and the practitioner's rule is that such a
  *  workflow ceases to work **naming the widget**, rather than failing somewhere inside with
- *  "Incompatible node connection" as this did before.
+ *  "Incompatible step connection" as this did before.
  *
  *  The fixture is kept rather than rewritten: it is evidence of what a workflow looked like on
  *  that date, and frozen evidence does not get edited to keep a test green.

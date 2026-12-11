@@ -15,6 +15,10 @@ shown in a local build is not a claim that it has been published.
   records, which PSMSL gives no licence to copy; opened from its project, a workflow that reads them names the eight
   files to download and choose. Several PSMSL files chosen together are now recorded by their own names, with a digest
   of what they hold, not a zip's name and the digest of nothing (Tabular data 0.29.1).
+- **Step, not node, for a widget placed in a workflow.** The interface and the manual now say "step" where 32 places
+  said "node": **Remove step**, "Choose a step to inspect its settings", "Incompatible step connection" and the like.
+  "Node" stays where a network's nodes are meant, and in the code. The glossary defines widget, step, node and run of a
+  step, and withdraws "workflow step" for an execution; a check fails if "node" comes back for a placed widget.
 
 ## 0.225.0
 

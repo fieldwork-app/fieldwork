@@ -65,7 +65,7 @@ guessing.
 
 If your files differ by more than punctuation, this widget is the wrong tool and will tell you
 which rows it could not place. Fix the names at the source, where the correction is a fact about
-the data rather than a setting on a node.
+the data rather than a setting on a step.
 
 ## Reading what you get
 

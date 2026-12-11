@@ -215,7 +215,7 @@ table. Nothing else changes: the rows are the same.
 
 ## What the columns mean
 
-**Describe columns…** on the node opens a dialog for every column the table keeps: a **label**, a **unit** and a
+**Describe columns…** on the step opens a dialog for every column the table keeps: a **label**, a **unit** and a
 **description**. The column's name stays as the file spells it; the label is shown beside it, in a regression's
 terms and a chart's panels. Describing the columns is your step, and a data quality check: a column nobody has
 described is a finding in Data quality and in the write-up's Methods, never a reason to refuse the table.

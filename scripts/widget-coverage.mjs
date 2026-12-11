@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /** Widget coverage: which widgets do the worked examples exercise, and how often?
  *
- * A widget is the versioned contract; a node is one instance of it in a workflow; a
- * workflow step is one execution. This script counts nodes per widget across the shipped
+ * A widget is the versioned contract; a step (a node, in the graph) is one instance of it
+ * in a workflow; a run of a step is one execution. This script counts steps per widget across the shipped
  * examples and the frozen fixtures, because a widget no example instantiates is a widget
  * whose composition with the rest has never been demonstrated. It reports gaps; it does
  * not fail a build, since a deliberate gap is a legitimate state to record. */

@@ -68,7 +68,7 @@ test('rejected imports leave the current workflow and completed results intact',
     [w=>{w.schema='unknown';},'Invalid Fieldwork workflow'],
     [w=>{w.nodes.find(n=>n.id==='observations').params.data.features[0].properties.household_size='five';},'data type integer'],
     [w=>{w.nodes[0].params.spatialReference={datum:'WGS84',geodeticCRS:'EPSG:3857',geometryCRS:'EPSG:3857',axisOrder:'x-y',units:'metre'};},'CRS'],
-    [w=>{w.edges.find(e=>e.to==='map').port='area';},'Incompatible node connection'],
+    [w=>{w.edges.find(e=>e.to==='map').port='area';},'Incompatible step connection'],
   ]){
     // Mutating the SINGLE-layer form, so each refusal is the one under test rather than the
     // retired widget's layer-count refusal arriving first.

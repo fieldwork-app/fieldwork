@@ -65,7 +65,7 @@ Three consequences worth knowing:
 - **Upstream only.** A design declared downstream of a computation did not govern it, and a design
   on a parallel branch governs that branch and not this one.
 - **Two different designs are refused, never resolved.** Which study you are running is not a tie
-  this application may break. Two nodes *agreeing* on one design is fine — what cannot be resolved
+  this application may break. Two steps *agreeing* on one design is fine — what cannot be resolved
   is two answers to one question.
 - **`relate_table`, `group_table`, `derive_value` and `select_rows` carry nothing.** The walk
   passes through them, so a declaration does not have to be threaded along a chain.

@@ -98,7 +98,7 @@ import {element as $,optionalElement,control} from './dom.js';
 import {errorMessage,isRecord,required} from './guards.js';
 import {supersession} from './rulesets.js';
 import {orderOf,inRange,cellValues} from './select-rows.js';
-function getNode<K extends NodeType>(w:Workflow,id:string,type:K):WorkflowNode<K>{const node=required(w.nodes.find(n=>n.id===id));if(node.type!==type)throw new Error('Node type changed while editing');return node as WorkflowNode<K>;}
+function getNode<K extends NodeType>(w:Workflow,id:string,type:K):WorkflowNode<K>{const node=required(w.nodes.find(n=>n.id===id));if(node.type!==type)throw new Error('Step type changed while editing');return node as WorkflowNode<K>;}
 function updateParam(w:Workflow,id:string,key:string,value:unknown){Object.assign(required(w.nodes.find(n=>n.id===id)).params,{[key]:value});}
 function replaceWorkflow(w:Workflow,next:Workflow){for(const key of Object.keys(w))Reflect.deleteProperty(w,key);Object.assign(w,next);}
 import {PORT_NAMES,PORT_GROUPS,PORT_ROLES,groupFor,shownPort,portBase} from './port-names.js';
@@ -474,7 +474,7 @@ function markLinkedTabs(){
   $('#result-tabs').querySelectorAll<HTMLButtonElement>('[data-output]').forEach(tab=>{
     const linked=owned.has(required(tab.dataset.output));
     tab.classList.toggle('linked-to-selection',linked);
-    if(linked){tab.dataset.linked='true';tab.title='This result comes from the selected node';}
+    if(linked){tab.dataset.linked='true';tab.title='This result comes from the selected step';}
     else{delete tab.dataset.linked;tab.removeAttribute('title');}
   });
 }
@@ -2407,9 +2407,9 @@ function renderLibrary(search=''){
     flow?.fit();
     toast(`"${input.label}" added from "${input.workflowName}". `
       +(held
-        ?'The project holds one copy of its data; rename this node freely.'
-        :`This node holds a reference to the data and "${input.workflowName}" still holds its own `
-          +'copy, so the project holds two until that one is read in again. Rename this node freely.'));
+        ?'The project holds one copy of its data; rename this step freely.'
+        :`This step holds a reference to the data and "${input.workflowName}" still holds its own `
+          +'copy, so the project holds two until that one is read in again. Rename this step freely.'));
   });
   // EACH NODE'S BOX AS THE CANVAS DREW IT, in canvas units, so a new one is placed clear of it (2026-11-28).
   const drawnSizes=()=>new Map(workflow.nodes.map(n=>{const el=document.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(n.id)}"]`);
@@ -2615,7 +2615,7 @@ function renderInspector(){
   if(selected?.startsWith('result:')){renderEvidence(selected.slice(7));return;}
   if(selected?.startsWith('edge:')){renderConnection(selected.slice(5));return;}
   if(exampleKey(workflow)==='blank'&&!workflow.nodes.some(n=>n.id===selected)){$('#inspector-content').innerHTML='<div class="inspector-body"><p class="description">Add a Study area, then select it to draw the area on the map.</p></div';return;}
-  const n=workflow.nodes.find(n=>n.id===selected);if(!n){$('#inspector-content').innerHTML=`<div class="inspector-body"><p class="description">Choose a node to inspect its settings, or select a result to inspect its evidence.</p></div>`;return;}
+  const n=workflow.nodes.find(n=>n.id===selected);if(!n){$('#inspector-content').innerHTML=`<div class="inspector-body"><p class="description">Choose a step to inspect its settings, or select a result to inspect its evidence.</p></div>`;return;}
   // TWO SHAPES OF PANEL. A STANDARD ONE (186) is the title and six sections and nothing else: Label, Inputs, Settings,
   // Result, Learn and record, Actions. What the step does is its Settings sentence, said with its current settings, and
   // the Manual link is in Learn and record; so no description line or learn block opens it (the practitioner,
@@ -2766,7 +2766,7 @@ function renderInspector(){
       +`<select id="connect-another-raster" data-another-raster><option value="">Choose a raster to read as well</option>`
       +offers.map(x=>`<option value="${esc(x.id)}">${esc(nameOf(x.id))}</option>`).join('')+`</select>`;
   }
-  content+=``+`<div class="inspector-actions"><button id="duplicate-node" class="button small">Duplicate</button><button id="delete-node" class="button small danger">Remove node</button></div>`
+  content+=``+`<div class="inspector-actions"><button id="duplicate-node" class="button small">Duplicate</button><button id="delete-node" class="button small danger">Remove step</button></div>`
     // SAID WHERE THE BUTTON IS (the Inspector audit, 2026-12-04): Delete and Backspace removed a selected node, and only
     // a connection's panel said so. In the ordinary text colour: a hint in grey goes unread.
     +'<p class="inspector-hint">Delete or Backspace removes it too. Undo brings it back.</p>';
@@ -2838,7 +2838,7 @@ function renderInspector(){
           +(why?`<p class="notice notice-warning">The last run could not compute this step: ${esc(why)}${setAside?' It leads to no output yet, so the run went on without it.':' The run stopped here.'}</p>`
             :'<p class="description">This step emits a table, made when the workflow runs.</p>');
       }
-      // AT THE TOP, under what the widget does. Appended, it sat below "Remove node", 1,500 pixels
+      // AT THE TOP, under what the widget does. Appended, it sat below "Remove step", 1,500 pixels
       // down a long panel, and a practitioner reported on 2026-11-01 that these widgets had no way
       // to view their table. They had; nobody could find it. Measured on South London's workflow.
       // FIRST IN RESULT, ON EVERY STANDARD INSPECTOR (the Inspector audit, 2026-12-04, inspector-5): without a slot it
@@ -2973,7 +2973,7 @@ function renderInspector(){
   // tables themselves, so the preview is the join this draft would make. Only Apply writes.
   if(n.type==='relate_table')relateInspector.wire(n,relateKit(),document);
   wireStorySection(n);
-  optionalElement('#manage-references')?.addEventListener('click',()=>{let baseline=JSON.stringify(n.references||[]);openEvidenceEditor(n,refs=>{const current=workflow.nodes.find(x=>x.id===n.id);if(!current||JSON.stringify(current.references||[])!==baseline)throw new Error('The node changed while editing. Close and reopen its references.');const saved=change(w=>{required(w.nodes.find(x=>x.id===n.id)).references=structuredClone(refs);},{requirePersistence:true});if(saved)baseline=JSON.stringify(refs);return saved;});});
+  optionalElement('#manage-references')?.addEventListener('click',()=>{let baseline=JSON.stringify(n.references||[]);openEvidenceEditor(n,refs=>{const current=workflow.nodes.find(x=>x.id===n.id);if(!current||JSON.stringify(current.references||[])!==baseline)throw new Error('The step changed while editing. Close and reopen its references.');const saved=change(w=>{required(w.nodes.find(x=>x.id===n.id)).references=structuredClone(refs);},{requirePersistence:true});if(saved)baseline=JSON.stringify(refs);return saved;});});
   optionalElement('#add-point-input')?.addEventListener('click',()=>change(w=>{const node=required(w.nodes.find(x=>x.id===n.id)) as WorkflowNode<'map_output'|'table_output'>;node.params.pointInputCount=(node.params.pointInputCount??1)+1;}));
   optionalElement('#remove-point-input')?.addEventListener('click',()=>change(w=>{const node=required(w.nodes.find(x=>x.id===n.id)) as WorkflowNode<'map_output'|'table_output'>,count=node.params.pointInputCount??1;if(count>1){w.edges=w.edges.filter(e=>!(e.to===n.id&&e.port===pointPort(count-1)));node.params.pointInputCount=count-1;}}));
   document.querySelectorAll<HTMLInputElement>('#map-label,#table-label').forEach(el=>el.addEventListener('change',e=>change(w=>required(w.nodes.find(x=>x.id===n.id)).params.label=control(e).value.trim()||TYPES[n.type].title)));
@@ -3294,7 +3294,7 @@ function renderResults(){
   $('#release-download').hidden=!(exampleKey(workflow)==='snow-geoprivacy'&&!!output&&output.nodeId.startsWith('after-'));
   $('.results-panel').classList.toggle('spatial-results',['spatial-map','spatial-coverage'].includes(output?.kind||''));
   const ownedTabs=new Set(outputsOf(selected).map(o=>o.nodeId));
-  $('#result-tabs').innerHTML=(result?.outputs||[]).map(o=>`<button id="result-tab-${esc(o.nodeId)}" role="tab" aria-selected="${o.nodeId===activeOutputId}" tabindex="${o.nodeId===activeOutputId?0:-1}" aria-controls="${o.view}-panel" class="${o.nodeId===activeOutputId?'active':''}${ownedTabs.has(o.nodeId)?' linked-to-selection':''}" ${ownedTabs.has(o.nodeId)?'data-linked="true" title="This result comes from the selected node"':''} data-output="${esc(o.nodeId)}">${o.view==='table'?'☷':(o as {graph?:unknown}).graph?TYPES.network_output.icon:o.view==='bars'?'▥':'◈'} ${esc(o.label)}</button>`).join('');
+  $('#result-tabs').innerHTML=(result?.outputs||[]).map(o=>`<button id="result-tab-${esc(o.nodeId)}" role="tab" aria-selected="${o.nodeId===activeOutputId}" tabindex="${o.nodeId===activeOutputId?0:-1}" aria-controls="${o.view}-panel" class="${o.nodeId===activeOutputId?'active':''}${ownedTabs.has(o.nodeId)?' linked-to-selection':''}" ${ownedTabs.has(o.nodeId)?'data-linked="true" title="This result comes from the selected step"':''} data-output="${esc(o.nodeId)}">${o.view==='table'?'☷':(o as {graph?:unknown}).graph?TYPES.network_output.icon:o.view==='bars'?'▥':'◈'} ${esc(o.label)}</button>`).join('');
   const tabs=[...$('#result-tabs').querySelectorAll<HTMLButtonElement>('[data-output]')];
   tabs.forEach((b,i)=>{b.onclick=()=>{activeOutputId=b.dataset.output!;if(selected?.startsWith('result:'))selected=null;renderResults();render();$(`#result-tab-${activeOutputId}`).focus();};b.onkeydown=e=>{let next;if(e.key==='ArrowRight')next=(i+1)%tabs.length;if(e.key==='ArrowLeft')next=(i+tabs.length-1)%tabs.length;if(e.key==='Home')next=0;if(e.key==='End')next=tabs.length-1;if(next!==undefined){e.preventDefault();tabs[next].click();}};});
   $('#map-panel').hidden=!output||output.view!=='map';$('#table-panel').hidden=!output||output.view!=='table';$('#bars-panel').hidden=!output||output.view!=='bars';
@@ -8672,7 +8672,7 @@ $('#workflow-file').onchange=async e=>{let file=(control(e) as HTMLInputElement)
   if(owner&&!next.workflowKey){next.workflowKey=mintWorkflowKey(owner.id,projects);next.exampleId=undefined;}
   const persisted=change(w=>{replaceWorkflow(w,next);selected=next.nodes.find(n=>n.type==='output')?.id;},{requirePersistence:true});if(!persisted)throw new Error('Workflow could not be saved. The previous workflow is unchanged.');
   if(owner&&next.workflowKey&&!owner.workflows.includes(next.workflowKey)){owner.workflows=[...owner.workflows,next.workflowKey];writeProjects(projects);renderProjectOptions();}discardPreviousRun();renderLibrary();flow?.fit();markImported();toast('Workflow imported. Run it to update results.');}catch(err){toast(errorMessage(err),{tone:'failure'});}control(e).value='';};
-$('#geojson-file').onchange=async e=>{const file=(control(e) as HTMLInputElement).files?.[0];if(!file)return;try{if(file.size>5e6)throw new Error('GeoJSON file is too large (5 MB maximum).');const data=validateGeoJSON(JSON.parse(await file.text()));change(w=>{const n=w.nodes.find(n=>n.id===importNode);if(!n)throw new Error('Source node no longer exists.');updateParam(w,n.id,'data',data);});toast('Local geographic data loaded. Run to update results.');}catch(err){toast(errorMessage(err),{tone:'failure'});}control(e).value='';};
+$('#geojson-file').onchange=async e=>{const file=(control(e) as HTMLInputElement).files?.[0];if(!file)return;try{if(file.size>5e6)throw new Error('GeoJSON file is too large (5 MB maximum).');const data=validateGeoJSON(JSON.parse(await file.text()));change(w=>{const n=w.nodes.find(n=>n.id===importNode);if(!n)throw new Error('Source step no longer exists.');updateParam(w,n.id,'data',data);});toast('Local geographic data loaded. Run to update results.');}catch(err){toast(errorMessage(err),{tone:'failure'});}control(e).value='';};
 /** A RASTER'S CELLS, WRITTEN AS A LIST, no data as null, as a receipt always wrote them: a typed array (2026-11-13) would
  *  otherwise be written as an object keyed "0", "1", ... */
 const cellsAsList=(_key:string,value:unknown)=>value instanceof Float32Array||value instanceof Float64Array?Array.from(value,v=>Number.isNaN(v)?null:v):value;
