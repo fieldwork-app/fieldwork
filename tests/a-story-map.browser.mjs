@@ -83,6 +83,25 @@ test('the two journeys as a story map: seven sections, each leg played to its en
   await expect(host).toHaveAttribute('data-story-played','both',{timeout:5000});
   await expect(host.locator('.story-icon[data-story-done="true"]')).toHaveCount(5);
   await page.emulateMedia({reducedMotion:'no-preference'});
+  // PAUSED, AND PLAYED ON (WCAG 2.2.2; the practitioner, 2026-12-11): the moving icon holds where it is while paused, and
+  // the leg plays to its end once played on. The button is reached by keyboard and says which it does.
+  const pause=view.locator('[data-story-pause]');
+  await expect(pause).toHaveText('Pause the journey');
+  await expect(pause).toHaveAttribute('aria-pressed','false');
+  await sections.nth(1).focus();
+  const moving=host.locator('.story-icon');
+  await expect(moving).toHaveCount(1,{timeout:10000});
+  await pause.click();
+  await expect(pause).toHaveAttribute('aria-pressed','true');
+  await expect(pause).toHaveText('Play the journey');
+  const held=await moving.getAttribute('data-at');
+  await page.waitForTimeout(1500);
+  expect(await moving.getAttribute('data-at'),'the icon holds where it is').toBe(held);
+  await expect(moving).not.toHaveAttribute('data-story-done','true');
+  await pause.press('Enter');
+  await expect(pause).toHaveAttribute('aria-pressed','false');
+  await expect(host).toHaveAttribute('data-story-played','c1-road',{timeout:20000});
+  expect(near(await moving.getAttribute('data-at'),endOf('c1-1'))).toBe(true);
 
   // READ AT 16 PX OR MORE, every colour of the narrative at WCAG AA against what it sits on.
   const styles=await view.locator('.story-narrative').evaluate(root=>[...root.querySelectorAll('h1,h2,p,.story-text *')].filter(e=>e.textContent.trim())

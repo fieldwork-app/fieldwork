@@ -1,6 +1,6 @@
 # 251 · A story map: the two journeys that carried Ebola into Uganda
 
-_Created 2026-12-10 · Updated 2026-12-10_
+_Created 2026-12-10 · Updated 2026-12-11_
 
 **Status:** tried 2026-12-10: built and tested in Chromium; the practitioner observation is not yet made. Written before anything was built; the
 result is under **What was built** below. The practitioner, 2026-12-10: *"The story map, which was asked

@@ -3037,6 +3037,19 @@ contrast after Sierra Leone"*. The first pass is a review, not a build:
 _Carried over whole from the root `TODO.md` of 2026-10-10 in the merge above, headings
 demoted one level and nothing else changed. An item here is a decision to do it later._
 
+### Widget, node and step: one meaning each in the interface and the manual (raised 2026-12-11, after 0.225)
+
+The practitioner, 2026-12-11: *"I think we are introducing a potential drift in our fieldwork language, step, vs widget
+vs node. We have to disambiguate."* Then, on where the words come from: *"Widgets are the artifacts we see on the
+palette. Node comes from nodes and edges, which a workflow is. And steps because nodes in a workflow constitute
+steps."* And: *"I think we can stop at this stage and release after the conformance audit and Pause."*
+
+Found that day: the glossary's counting section defines a **workflow step** as one *execution* of a node, "not
+interchangeable with a node"; the manual pages say "step" about 390 times for the placed node, as the practitioner
+does, and "node" 61 times; experiment 253 and its glossary row for **Chapter** say "step" for the placed node. To
+settle after the release: the glossary's three rows (perhaps "a run of a step" for an execution), the withdrawn
+vocabulary, a sweep of the interface and manual, and a check that keeps the outcome. Nothing is renamed before then.
+
 ### Conflict events as a layer or a country repository (asked 2026-11-19, shelved the same day)
 
 Raised beside the tide-gauge research ([docs/research/tide-gauges-2026-11-19.md](docs/research/tide-gauges-2026-11-19.md)):

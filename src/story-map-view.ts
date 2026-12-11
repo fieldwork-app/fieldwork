@@ -100,7 +100,11 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
       +`<h2 id="story-p-explore">Explore</h2><p class="story-text">Every chapter’s journey is on the map. Zoom and move it to look round.</p></section>`:'')
     +part(about[0],about[1],'about')+part(credits[0],credits[1],'credits')
     +`<div class="story-end" aria-hidden="true"></div></div>`
-    +`<div class="story-stage" id="story-stage" tabindex="-1" aria-label="Map"><div class="story-map-host" data-story-map-host></div>`
+    +`<div class="story-stage" id="story-stage" tabindex="-1" aria-label="Map">`
+    // PAUSE (WCAG 2.2.2; the practitioner, 2026-12-11): a chapter's legs can move for longer than five seconds, so the
+    // movement can be held where it is and played on.
+    +(input.journey?`<div class="story-controls"><button type="button" class="button small" data-story-pause aria-pressed="false">Pause the journey</button></div>`:'')
+    +`<div class="story-map-host" data-story-map-host></div>`
     +(dated.length?`<div class="story-strip" role="group" aria-label="Chapters by date">${dated.map(s=>
       `<button type="button" class="story-day" data-story-go="${esc(s.mark.id)}">${esc(storyDateSaid(s.mark.date,s.mark.dateEnd))}`
         +`<span>${esc(s.heading)}</span></button>`).join('')}</div>`:'')
@@ -109,7 +113,7 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
   const mapHost=host.querySelector<HTMLElement>('[data-story-map-host]')!;
   const status=host.querySelector<HTMLElement>('[data-story-status]')!;
   let map:L.Map|undefined,shownKey:string|undefined,dispose:(()=>void)|undefined,played:L.LayerGroup|undefined;
-  let active='',playing=0;
+  let active='',playing=0,paused=false;
   const mount=(of:StoryMapOf)=>{
     if(shownKey===of.key&&map)return;
     dispose?.();mapHost.innerHTML='';map=undefined;
@@ -157,9 +161,13 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
     if(whole||still()){finish();return;}
     const zoom=m.getZoom(),px=latlngs.map(ll=>{const p=m.project(ll,zoom);return [p.x,p.y] as [number,number];});
     const length=px.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p[0]-px[i]![0],p[1]-px[i]![1]),0);
-    const ms=playMilliseconds(length),start=performance.now();
+    const ms=playMilliseconds(length);
+    let start=performance.now(),last=start;
     const frame=(now:number)=>{
       if(ticket!==playing){finish();return;}
+      // HELD WHILE PAUSED: the time paused is added to the start, so the leg goes on from where it stood.
+      if(paused){start+=now-last;last=now;requestAnimationFrame(frame);return;}
+      last=now;
       const t=Math.min(1,(now-start)/ms);
       if(t>=1){finish();return;}
       const {at:p,behind}=pointAlong(px,t);
@@ -225,6 +233,9 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
     const go=target.closest<HTMLElement>('[data-story-go]')?.dataset.storyGo;
     if(go){const el=stopEls.find(e=>e.dataset.storyStop===go);
       el?.scrollIntoView({behavior:still()?'auto':'smooth',block:'center'});if(el){el.focus({preventScroll:true});activate(go);}return;}
+    const pause=target.closest<HTMLButtonElement>('[data-story-pause]');
+    if(pause){paused=!paused;pause.setAttribute('aria-pressed',String(paused));
+      pause.textContent=paused?'Play the journey':'Pause the journey';mapHost.dataset.storyPaused=String(paused);return;}
     const saving=target.closest<HTMLElement>('[data-story-save]')?.dataset.storySave;
     if(saving==='storymapjs'||saving==='timelinejs'){offerSave(saving);return;}
     const id=target.closest<HTMLElement>('[data-story-section]')?.dataset.storySection;
@@ -253,8 +264,12 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
       +`</div><div class="dlg-actions"><button type="button" class="button primary" data-story-save-file>Save the file</button>`
       +`<button type="button" class="button" data-story-save-cancel>Cancel</button></div></div>`;
     host.append(dialog);
+    // ESCAPE CLOSES THIS DIALOG ONLY, and focus returns to the button that opened it (WCAG 2.4.3; found by the story map's
+    // conformance audit, 2026-12-11: Escape reached the draft's own handler and closed the whole story map).
+    const opener=host.querySelector<HTMLButtonElement>(`[data-story-save="${format}"]`);
+    dialog.addEventListener('keydown',event=>{if(event.key==='Escape')event.stopPropagation();});
     const close=()=>{dialog.close();dialog.remove();};
-    dialog.addEventListener('close',()=>dialog.remove());
+    dialog.addEventListener('close',()=>{dialog.remove();opener?.focus();});
     dialog.querySelector('[data-story-save-cancel]')!.addEventListener('click',close);
     dialog.querySelector('[data-story-save-file]')!.addEventListener('click',()=>{close();input.save!(`${slug(input.title)}-${format}.json`,json);});
     dialog.showModal();

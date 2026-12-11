@@ -5,6 +5,10 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.225.0 — In development
 
+- **Pause the journey.** A story map's moving legs can be paused where they are and played on, from a button above
+  the map. Found by the story map's WCAG audit, with two more fixed: Escape in the Save dialog closed the whole story
+  map, and in a narrow window the story map ran past the edge of the screen. See
+  [the audit](docs/audits/story-map-wcag-audit.md).
 - **A story map has parts and chapters.** Each marked step is a **chapter**, and the story map has an introduction,
   a conclusion, **Explore** (every leg on the map, for the reader to look round), about the data and methods, and
   sources and credits, each written in place. Where the story map is all a project writes towards, its notes are listed

@@ -37,6 +37,9 @@ Does Fieldwork conform, where does it not, and what would it take?
 | The PDFs of a product | Section 508's rule for documents | Printed by the browser; whether the PDF is tagged depends on the browser |
 | Status messages (toasts, results said under a button) | 4.1.3 Status messages is WCAG 2.1, not 2.0, so outside 508's floor; checked anyway | Spoken or not depends on live regions |
 
+**The story map** is audited on its own, by this method: [story-map-wcag-audit.md](story-map-wcag-audit.md)
+(2026-12-11).
+
 ## The method
 
 1. **An automated scan** of every surface: each tab, each dialog, each widget's Inspector, a worked example opened,

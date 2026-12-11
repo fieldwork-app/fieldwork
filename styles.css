@@ -1446,6 +1446,7 @@ th .column-label{display:block;font-weight:400;color:var(--muted);font-size:14px
 .story-chapter{font:600 16px/1.4 system-ui,sans-serif;color:#3a3a3a;margin:0}
 .story-subtitle{font-size:19px;color:#2a2a2a;margin:0 0 8px}
 .story-write{font:16px system-ui,sans-serif}
+.story-controls{display:flex;justify-content:flex-end;padding:8px 12px;border-bottom:1px solid #8a8a8a;background:#fff;font:16px system-ui,sans-serif}
 .story-save{display:flex;gap:8px;flex-wrap:wrap;font:16px system-ui,sans-serif}
 .story-save-dialog li{margin:6px 0;font-size:16px}
 .story-legs-table{width:100%;border-collapse:collapse;font-size:15px}
@@ -1473,8 +1474,17 @@ th .column-label{display:block;font-weight:400;color:var(--muted);font-size:14px
 .story-dates{display:flex;gap:10px;flex-wrap:wrap}
 .story-legs{border:0;padding:0;margin:6px 0}.story-legs label{display:inline-flex;gap:4px;margin-right:12px;font-size:15px}
 @media (max-width:760px){
-  .story-map{grid-template-columns:1fr;grid-template-rows:45vh 1fr}
+  .story-map{grid-template-columns:minmax(0,1fr);grid-template-rows:45vh 1fr}
   .story-stage{grid-row:1}.story-narrative{grid-row:2;border-right:0;border-top:1px solid #8a8a8a}
+  /* REFLOW AT 320 PX (WCAG 1.4.10; the story map's conformance audit, 2026-12-11): nothing here may be wider than the
+     window, so the narrow layout's column, the bar and its select may shrink to it. */
+  .story-narrative,.story-stage,.story-map-host,.story-map-inner{min-width:0;max-width:100%}
+  .story-map-inner .catchment-map-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .story-map-inner .catchment-map-toolbar label{display:flex;flex-wrap:wrap;gap:4px;max-width:100%}
+  .story-map-inner .catchment-map-toolbar select{max-width:100%}
+  .story-narrative{padding:16px 14px 0}
+  #publication-view.showing-story .publication-bar{flex-wrap:wrap;padding:8px}
+  .publication-bar .pub-kind{flex-wrap:wrap;max-width:100%}.publication-bar .pub-kind select{max-width:100%}
 }
 .publication-page{background:#fff;color:#111;max-width:46rem;margin:0 auto;padding:40px 48px;font:16px/1.6 Georgia,'Times New Roman',serif;box-shadow:0 1px 4px var(--shadow-10)}
 .publication-page h1{font-size:28px;line-height:1.25;margin:0 0 8px}
